@@ -11,7 +11,14 @@ namespace GTASDK
         {
             try
             {
-                GTAGame? game = DetectGame();
+                // Game detection (game + build) lives in GameInfo; null means the
+                // executable was not recognised and every plugin base is initialised.
+                GTAGame? game = GameInfo.Game;
+
+                Debug.WriteLine(string.Format(
+                    "[GTASDK.NET] Game: {0} | Build: {1} | {2} ({3} bytes, PE checksum 0x{4:X8}, fingerprint {5})",
+                    game, GameInfo.Version, GameInfo.ExecutablePath, GameInfo.FileSize,
+                    GameInfo.PeChecksum, GameInfo.IsFingerprintExact ? "exact" : "probe only"));
 
                 string pluginDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
                 var loader = new PluginsLoader(pluginDirectory, Environment.GetCommandLineArgs(), game);
@@ -23,36 +30,6 @@ namespace GTASDK
                 // An unhandled exception here would escape into the C++/CLI loader and
                 // terminate the game instead of failing gracefully.
                 PluginEventsManager.Report("GTASDK.NET initialization", ex);
-            }
-        }
-
-        /// <summary>
-        /// Identifies the game we were injected into, so only the plugin base class of that
-        /// game installs its hooks. Returns null when the executable is not recognised,
-        /// in which case every plugin base is initialised (previous behaviour).
-        /// </summary>
-        private static GTAGame? DetectGame()
-        {
-            try
-            {
-                string executable =
-                    Path.GetFileName(Process.GetCurrentProcess().MainModule.FileName) ?? string.Empty;
-
-                switch (executable.ToLowerInvariant())
-                {
-                    case "gta3.exe":
-                        return GTAGame.III;
-                    case "gta-vc.exe":
-                        return GTAGame.ViceCity;
-                    case "gta_sa.exe":
-                        return GTAGame.SanAndreas;
-                    default:
-                        return null;
-                }
-            }
-            catch
-            {
-                return null;
             }
         }
     }

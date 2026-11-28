@@ -93,9 +93,12 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
 ## 6. Tareas
 
 ### Fase A — Direcciones multi-versiones *(bloquea todo lo demás)*
-- [ ] `GameInfo`: detectar juego + build (III/VC/SA, 10en/11en/Steam) por checksum/bytes, no por un solo byte como `GameVersion`.
-- [ ] Base de datos de offsets por build (JSON embebido) con acceso por símbolo: `Addr.Get("CPed::FindPlayerPed")`.
+- [x] `GameInfo`: detectar juego + build (III/VC/SA, 10en/11en/Steam) por checksum/bytes, no por un solo byte como `GameVersion`.
+      Hecho: nombre del exe → juego; sonda `RVA 0x267BED` (byte leído del **archivo**, nunca de la memoria del proceso) → build de VC; fingerprint (tamaño 3.088.896 + PE CheckSum `0x2F4042`) como confirmación (`IsFingerprintExact`). **III y SA solo a nivel de juego: faltan sus probes.** `GameInfo.DetectFrom(ruta)` permite detectar builds fuera del proceso (tests/tools).
+- [x] Base de datos de offsets por build (JSON embebido) con acceso por símbolo: `Addr.Get("CPed::FindPlayerPed")`.
+      Hecho: `GTASDKNET/Base/offsets.json` (recurso embebido, admite comentarios `//`), parser propio de 2 niveles sin dependencias externas (evita binding failures dentro del juego). Tabla `ViceCity10en` con 72 símbolos. API: `Addr.Get/TryGet/GetOrDefault/Current/ActiveTable`; la tabla se elige por `GameInfo.Version` con fallback al default del juego.
 - [ ] Migrar **todas** las direcciones hardcoded de `ViceCity/`, `Generated/`, `*Plugin.cs` y `Scripting` (p.ej. `ScriptSpace 0x821280`, `ProcessOneCommand 0x44FBE0`, tick `0x405FA0`).
+      **Decisión: descartado por ahora** — el SDK usará solo `gta-vc.exe` 1.0 EN, así que las direcciones se quedan hardcodeadas. `Addr.Get` queda listo para cuando se reabra esta tarea.
 - [ ] `SignatureScanner` (AOB con `?`) como fallback de builds desconocidos.
 
 ### Fase B — Eventos de plugin-sdk

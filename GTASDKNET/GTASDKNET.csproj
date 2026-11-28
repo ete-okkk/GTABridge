@@ -71,7 +71,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Base\Addr.cs" />
     <Compile Include="Base\CVector2D.cs" />
+    <Compile Include="Base\GameInfo.cs" />
     <Compile Include="Base\IIIPlugin.cs" />
     <Compile Include="Base\SAPlugin.cs" />
     <Compile Include="Base\SourceCompiler.cs" />
@@ -120,8 +122,8 @@
     <Compile Include="ViceCity\CWorld.cs" />
     <Compile Include="ViceCity\ScriptCommands.cs" />
   </ItemGroup>
-  <ItemGroup />
   <ItemGroup>
+    <EmbeddedResource Include="Base\offsets.json" />
     <None Include="app.config" />
     <None Include="packages.config" />
   </ItemGroup>
