@@ -10,10 +10,25 @@ namespace GTASDK
 {
     public class Scripting
     {
+        /// <summary>
+        /// CTheScripts::ScriptSpace (Vice City 1.0 EN). Instruction pointers are stored
+        /// as an offset from this address.
+        /// </summary>
+        public const int ScriptSpaceBase = 0x821280;
+
+        /// <summary>Size of a CRunningScript instance.</summary>
+        private const int ScriptMemorySize = 0x88;
+        /// <summary>Size of the buffer holding a single command with its arguments.</summary>
+        private const int CommandBufferSize = 256;
+
+        private static readonly object Sync = new object();
+        private static IntPtr _scriptMemory;
+        private static IntPtr _commandMemory;
+
         public short OpCode;
         public Command this[ScriptCommands opcode]
         {
-            get { return new Command((short)opcode); }        
+            get { return new Command((short)opcode); }
         }
 
         public class Command
@@ -26,48 +41,129 @@ namespace GTASDK
 
             public void Call(params object[] args)
             {
-                byte[] buffer = new byte[256];
-                BinaryWriter buffWriter = new BinaryWriter(new MemoryStream(buffer));
-                buffWriter.Write(OpCode);
-                foreach (var arg in args)
-                {
-                    if (arg.GetType() == typeof(int))
-                    {
-                        buffWriter.Write((byte)0x1);
-                        buffWriter.Write((int)arg);
-                    }
-                    if (arg.GetType() == typeof(short))
-                    {
-                        buffWriter.Write((byte)0x5);
-                        buffWriter.Write((short)arg);
-                    }
-                    if (arg.GetType() == typeof(float))
-                    {
-                        buffWriter.Write((byte)0x6);
-                        buffWriter.Write((float)arg);
-                    }
-                    if (arg.GetType() == typeof(bool) || arg.GetType() == typeof(byte))
-                    {
-                        buffWriter.Write((byte)0x4);
-                        buffWriter.Write((byte)arg);
-                    }
-                }
-                IntPtr scriptptr = Memory.Allocate(0x88);
+                Scripting.Invoke(OpCode, args);
+            }
+        }
 
-                IntPtr scbufptr = Memory.Allocate((uint)buffer.Length);
-                Marshal.Copy(buffer, 0, scbufptr, buffer.Length);
+        /// <summary>
+        /// Executes one SCM command with the given arguments.
+        /// </summary>
+        /// <remarks>
+        /// The command runs on a private CRunningScript instance, but the game opcode
+        /// itself touches global game state: call it from the game thread (inside
+        /// <c>GameTicking</c>), not from a background thread of your own.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">An argument type has no SCM representation.</exception>
+        public static void Invoke(short opcode, params object[] args)
+        {
+            byte[] command = BuildCommand(opcode, args);
+            if (command.Length > CommandBufferSize)
+                throw new ArgumentException(string.Format(
+                    "The encoded command is {0} bytes long, only {1} are available.",
+                    command.Length, CommandBufferSize));
 
-                ViceCity.CRunningScript script = new ViceCity.CRunningScript(scriptptr);
+            lock (Sync)
+            {
+                EnsureBuffers();
+
+                // Both regions are reused by every call, so start from a known clean state.
+                Memory.ZeroMemory(_scriptMemory, ScriptMemorySize);
+                Memory.ZeroMemory(_commandMemory, CommandBufferSize);
+                Marshal.Copy(command, 0, _commandMemory, command.Length);
+
+                var script = new ViceCity.CRunningScript(_scriptMemory);
 
                 script.Name = "gta-sdk";
                 script.IsMission = false;
                 script.UseMissionCleanup = false;
-                script.NotFlag = Convert.ToBoolean((0x1B6 >> 15) & 1);
-                script.IP = scbufptr.ToInt32() - 0x821280;
+                script.NotFlag = false;
+                script.IP = _commandMemory.ToInt32() - ScriptSpaceBase;
                 script.ProcessOneCommand();
-
             }
+        }
 
+        private static void EnsureBuffers()
+        {
+            if (_scriptMemory == IntPtr.Zero)
+                _scriptMemory = Memory.AllocateZeroed(ScriptMemorySize, ScriptSpaceBase);
+
+            if (_commandMemory == IntPtr.Zero)
+                _commandMemory = Memory.AllocateZeroed(CommandBufferSize, ScriptSpaceBase);
+        }
+
+        private static byte[] BuildCommand(short opcode, object[] args)
+        {
+            using (var stream = new MemoryStream())
+            using (var writer = new BinaryWriter(stream))
+            {
+                writer.Write(opcode);
+
+                if (args != null)
+                {
+                    foreach (object arg in args)
+                        WriteArgument(writer, arg);
+                }
+
+                writer.Flush();
+                return stream.ToArray();
+            }
+        }
+
+        private static void WriteArgument(BinaryWriter writer, object arg)
+        {
+            if (arg == null)
+                throw new ArgumentNullException("arg", "Script command arguments cannot be null.");
+
+            // The byte after each value is the SCM type tag the game reads while
+            // collecting the parameters of the command.
+            switch (arg)
+            {
+                case int intValue:
+                    writer.Write((byte)0x01);
+                    writer.Write(intValue);
+                    break;
+                case uint uintValue:
+                    writer.Write((byte)0x01);
+                    writer.Write(unchecked((int)uintValue));
+                    break;
+                case short shortValue:
+                    writer.Write((byte)0x05);
+                    writer.Write(shortValue);
+                    break;
+                case ushort ushortValue:
+                    writer.Write((byte)0x05);
+                    writer.Write(unchecked((short)ushortValue));
+                    break;
+                case byte byteValue:
+                    writer.Write((byte)0x04);
+                    writer.Write(byteValue);
+                    break;
+                case sbyte sbyteValue:
+                    writer.Write((byte)0x04);
+                    writer.Write(unchecked((byte)sbyteValue));
+                    break;
+                case bool boolValue:
+                    writer.Write((byte)0x04);
+                    writer.Write((byte)(boolValue ? 1 : 0));
+                    break;
+                case float floatValue:
+                    writer.Write((byte)0x06);
+                    writer.Write(floatValue);
+                    break;
+                case double doubleValue:
+                    writer.Write((byte)0x06);
+                    writer.Write((float)doubleValue);
+                    break;
+                case Enum enumValue:
+                    writer.Write((byte)0x01);
+                    writer.Write(Convert.ToInt32(enumValue));
+                    break;
+                default:
+                    throw new NotSupportedException(string.Format(
+                        "'{0}' has no script command representation. Supported argument types are: " +
+                        "int, uint, short, ushort, byte, sbyte, bool, float, double and enums.",
+                        arg.GetType().FullName));
+            }
         }
     }
 

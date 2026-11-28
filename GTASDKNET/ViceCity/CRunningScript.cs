@@ -20,8 +20,9 @@ namespace GTASDK.ViceCity
 
         public string Name
         {
+            // 8 bytes: 7 characters plus the null terminator.
             get => Memory.ReadString(BaseAddress + 0x8, 7);
-            set => Memory.WriteString(BaseAddress + 0x8, value);
+            set => Memory.WriteString(BaseAddress + 0x8, value, 8);
         }
 
         public int IP

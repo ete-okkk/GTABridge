@@ -31,8 +31,16 @@ namespace GTASDK
             uint nSize,
             out int lpNumberOfBytesWritten
         );
-        [DllImport("Kernel32.dll", EntryPoint = "RtlZeroMemory", SetLastError = false)]
-        static extern void ZeroMemory(IntPtr dest, IntPtr size);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualAlloc(IntPtr lpAddress, uint dwSize, uint flAllocationType, uint flProtect);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualFree(IntPtr lpAddress, uint dwSize, uint dwFreeType);
+
+        private const uint MEM_COMMIT = 0x1000;
+        private const uint MEM_RESERVE = 0x2000;
+        private const uint MEM_RELEASE = 0x8000;
+        private const uint PAGE_READWRITE = 0x04;
         #endregion
 
         #region Reading & Writing
@@ -45,7 +53,9 @@ namespace GTASDK
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Set<T>(int pointer, T obj)
         {
-            Marshal.StructureToPtr<T>(obj, (IntPtr)pointer, true);
+            // fDeleteOld must be false: the target is raw game memory holding no
+            // managed/garbage-collected data, so "destroying" it would walk garbage pointers.
+            Marshal.StructureToPtr<T>(obj, (IntPtr)pointer, false);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -58,8 +68,9 @@ namespace GTASDK
         public static unsafe TDelegate CallVirtualFunction<TDelegate>(int vtablePointer, uint offset) where TDelegate : Delegate
         {
             var vtable = *(void***)vtablePointer; // a list of function pointers
-            var functionOffset = offset * sizeof(int); // offset to the function pointer from the start of the vtable
-            return Marshal.GetDelegateForFunctionPointer<TDelegate>((IntPtr)(vtable + functionOffset));
+            // vtable is a void**, so indexing already scales by the pointer size (4 bytes on x86);
+            // multiplying the offset as well would jump 16 bytes per slot.
+            return Marshal.GetDelegateForFunctionPointer<TDelegate>((IntPtr)vtable[offset]);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -160,109 +171,101 @@ namespace GTASDK
             newSpan.CopyTo(GetSpan<T>(pointer, length));
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static byte[] ReadByteArray(int pointer, uint size)
         {
-            List<byte> barr = new List<byte>();
-            for (int i = 0; i < size; i++) { barr.Add(ReadByte(pointer + i)); }
-            return barr.ToArray();
+            byte[] array = new byte[size];
+            if (size != 0)
+                Marshal.Copy((IntPtr)pointer, array, 0, (int)size);
+            return array;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void WriteByteArray(int pointer, byte[] array)
         {
-            for (int i = 0; i < array.Length; i++)
-            {
-                WriteByte(pointer + i, array[i]);
-            }
+            if (array == null || array.Length == 0)
+                return;
+            Marshal.Copy(array, 0, (IntPtr)pointer, array.Length);
         }
+
+        /// <summary>Returns an <paramref name="amount"/>-bit mask (bits counted from bit 0).</summary>
+        private static int BitMask(int amount)
+        {
+            if (amount <= 0) return 0;
+            if (amount >= 32) return -1; // 0xFFFFFFFF, "1 << 32" would shift back to 1
+            return (1 << amount) - 1;
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe int ReadBitsInt32(int bytePointer, byte position, int amount)
         {
             var byteValue = *(int*)bytePointer;
-            return (byteValue >> position) & (1 << amount);
+            return (byteValue >> position) & BitMask(amount);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe byte ReadBitsInt8(int bytePointer, byte position, byte amount)
         {
             var byteValue = *(byte*)bytePointer;
-            return (byte)((byteValue >> position) & (1 << amount));
+            return (byte)((byteValue >> position) & BitMask(amount));
         }
 
+        /// <summary>
+        /// Clears the inclusive bit range [startBit, endBit] of <paramref name="number"/> and
+        /// places <paramref name="value"/> (already shifted by the caller is NOT expected) there.
+        /// </summary>
         private static byte SetBits8(byte number, byte value, byte startBit, byte endBit)
         {
-            //  Create a mask to clear bits i 
-            // through j in n. EXAMPLE: i = 2, 
-            // j = 4. Result should be 11100011. 
-            // For simplicity, we'll use just 8 
-            // bits for the example.
+            if (startBit > endBit)
+                return number;
 
-            // will equal sequence of all ls 
             const int allOnes = ~0;
 
-            // ls before position j, then 0s.  
-            // left = 11100000 
+            // Bits above endBit, kept as they are: 11111...10000...
             var left = allOnes << (endBit + 1);
-
-            // l's after position i.  
-            // right = 00000011 
+            // Bits below startBit, kept as they are: ...000111
             var right = ((1 << startBit) - 1);
 
-            // All ls, except for 0s between i  
-            // and j. mask 11100011 
-            var mask = left | right;
-
-            // Clear bits j through i then put min there
-            // Clear bits j through i. 
+            var mask = left | right;          // everything outside [startBit, endBit]
             var nCleared = number & mask;
-
-            // Move m into correct position. 
             var mShifted = value << startBit;
 
-            // OR them, and we're done! 
             return (byte)(nCleared | mShifted);
         }
 
         private static int SetBits32(int number, int value, byte startBit, byte endBit)
         {
-            //  Create a mask to clear bits i 
-            // through j in n. EXAMPLE: i = 2, 
-            // j = 4. Result should be 11100011. 
-            // For simplicity, we'll use just 8 
-            // bits for the example.
+            if (startBit > endBit)
+                return number;
 
-            // will equal sequence of all ls 
             const int allOnes = ~0;
 
-            // ls before position j, then 0s.  
-            // left = 11100000 
             var left = allOnes << (endBit + 1);
-
-            // l's after position i.  
-            // right = 00000011 
             var right = ((1 << startBit) - 1);
 
-            // All ls, except for 0s between i  
-            // and j. mask 11100011 
             var mask = left | right;
-
-            // Clear bits j through i then put min there
-            // Clear bits j through i. 
             var nCleared = number & mask;
-
-            // Move m into correct position. 
             var mShifted = value << startBit;
 
-            // OR them, and we're done! 
             return nCleared | mShifted;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe void WriteBitsInt8(int bytePointer, byte position, byte amount, byte value)
         {
+            if (amount == 0)
+                return;
             var existingValue = *(byte*)bytePointer;
-            *(byte*)bytePointer = SetBits8(existingValue, value, position, (byte)(position + amount));
+            // SetBits8 takes an *inclusive* end bit, so the last bit is position + amount - 1.
+            *(byte*)bytePointer = SetBits8(existingValue, value, position, (byte)(position + amount - 1));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static unsafe void WriteBitsInt32(int bytePointer, byte position, int amount, int value)
+        {
+            if (amount == 0)
+                return;
+            var existingValue = *(int*)bytePointer;
+            *(int*)bytePointer = SetBits32(existingValue, value, position, (byte)(position + amount - 1));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -279,52 +282,204 @@ namespace GTASDK
             var valueByte = *(byte*)&value; // convert bool to byte, we might as well make it fast :P
             *(byte*)bytePointer = (byte)(existingValue ^ (-valueByte ^ existingValue) & (1 << bitIndex));
         }
-        // Length without Null terminator
+        /// <summary>
+        /// Reads a fixed-size ASCII buffer. The returned string never contains the null
+        /// terminator; a missing terminator is tolerated.
+        /// </summary>
         public static string ReadString(int pointer, uint length)
         {
-            return Encoding.ASCII.GetString(ReadByteArray(pointer, length + 1));
+            byte[] bytes = ReadByteArray(pointer, length);
+            int terminator = Array.IndexOf(bytes, (byte)0);
+            if (terminator < 0)
+                terminator = bytes.Length;
+            return Encoding.ASCII.GetString(bytes, 0, terminator);
         }
 
-        public static void WriteString(int pointer, string value)
+        /// <summary>
+        /// Writes a null-terminated ASCII string.
+        /// </summary>
+        /// <param name="maxLength">
+        /// Size in bytes of the destination buffer (terminator included). 0 = unbounded,
+        /// the terminator is written right after the text.
+        /// </param>
+        public static void WriteString(int pointer, string value, uint maxLength = 0)
         {
-            var bytearr = Encoding.ASCII.GetBytes(value);
-            WriteByteArray(pointer, bytearr);
+            if (value == null)
+                value = string.Empty;
+
+            byte[] bytearr = Encoding.ASCII.GetBytes(value);
+            int count = bytearr.Length;
+
+            if (maxLength > 0 && count > maxLength - 1)
+                count = (int)maxLength - 1;
+
+            if (count > 0)
+                Marshal.Copy(bytearr, 0, (IntPtr)pointer, count);
+
+            if (maxLength == 0 || count < maxLength)
+                WriteByte(pointer + count, 0);
         }
 
-        
         #endregion
 
         #region Patching
+        /// <summary>
+        /// Overwrites <paramref name="size"/> bytes with NOPs (0x90).
+        /// </summary>
+        /// <param name="returnOldBytes">
+        /// When true, the replaced bytes are read first and returned so they can be restored later.
+        /// </param>
         public static byte[] MakeNop(int pointer, uint size, bool returnOldBytes)
         {
-            if (returnOldBytes)
-            {
-                return ReadByteArray(pointer, size);
-            }
+            byte[] oldBytes = returnOldBytes ? ReadByteArray(pointer, size) : null;
 
             for (int i = 0; i < size; i++)
             {
                 WriteByte(pointer + i, 0x90);
             }
-            return null;
+            return oldBytes;
         }
 
         public static IntPtr Allocate(uint size)
         {
             return Marshal.AllocHGlobal((int)size);
         }
-        public static void ZeroMemory(IntPtr AtAddress, uint size)
+
+        /// <summary>
+        /// Allocates <paramref name="size"/> bytes of zero-initialized, read/write memory.
+        /// VirtualAlloc is used because committed pages come zero-filled, which avoids
+        /// reading garbage the first time the memory is used as a game structure.
+        /// </summary>
+        /// <param name="requiredAbove">
+        /// When not 0, the returned address is guaranteed to be greater than this value.
+        /// </param>
+        public static IntPtr AllocateZeroed(uint size, int requiredAbove = 0)
         {
-            ZeroMemory(AtAddress, size);
+            foreach (int preferred in new[] { 0x10000000, 0x20000000, 0x30000000, 0x50000000, 0x60000000 })
+            {
+                if (requiredAbove != 0 && preferred <= requiredAbove)
+                    continue;
+
+                IntPtr allocated = VirtualAlloc((IntPtr)preferred, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+                if (allocated == IntPtr.Zero)
+                    continue;
+
+                if (requiredAbove == 0 || allocated.ToInt32() > requiredAbove)
+                    return allocated;
+
+                VirtualFree(allocated, 0, MEM_RELEASE);
+            }
+
+            IntPtr fallback = VirtualAlloc(IntPtr.Zero, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+            if (fallback == IntPtr.Zero)
+                throw new OutOfMemoryException(string.Format("VirtualAlloc failed to allocate {0} bytes.", size));
+
+            if (requiredAbove != 0 && fallback.ToInt32() <= requiredAbove)
+                throw new OutOfMemoryException(
+                    string.Format("Could not allocate {0} bytes above 0x{1:X8}.", size, requiredAbove));
+
+            return fallback;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="size"/> bytes with zeroes. Implemented without Span/T so
+        /// it never drags System.Memory/System.Runtime.CompilerServices.Unsafe into the
+        /// game's assembly binding (which has no config file to redirect it).
+        /// </summary>
+        public static unsafe void ZeroMemory(IntPtr AtAddress, uint size)
+        {
+            if (size == 0)
+                return;
+
+            int length = (int)size;
+            int words = length / sizeof(int);
+
+            int* currentWord = (int*)AtAddress;
+            for (int i = 0; i < words; i++)
+                currentWord[i] = 0;
+
+            byte* currentByte = (byte*)AtAddress + words * sizeof(int);
+            for (int i = words * sizeof(int); i < length; i++)
+                currentByte[i] = 0;
         }
         #endregion
 
         #region Hooking
+        /// <summary>
+        /// Hooks installed through this method are kept alive for the lifetime of the
+        /// process. EasyHook uninstalls a hook from its finalizer as soon as nothing
+        /// references it, so discarding the returned handle would make the hook vanish
+        /// after a garbage collection.
+        /// </summary>
+        private static readonly List<HookHandle> RetainedHooks = new List<HookHandle>();
+
+        /// <summary>
+        /// Installs a detour. The handler does <b>not</b> call the original function
+        /// automatically: use <see cref="HookEx"/> when the hooked code must keep running.
+        /// </summary>
         public static LocalHook Hook(IntPtr Address, Delegate functionDelegate)
         {
-            var _hook = LocalHook.Create(Address, functionDelegate, null);
-            _hook.ThreadACL.SetExclusiveACL(new int[] { 0 });
-            return _hook;
+            HookHandle handle = HookEx(Address, functionDelegate);
+            lock (RetainedHooks)
+            {
+                RetainedHooks.Add(handle);
+            }
+            return handle.Hook;
+        }
+
+        /// <summary>
+        /// Installs a detour and exposes the trampoline of the original function so the
+        /// handler can forward the call (see <see cref="HookHandle.GetOriginal{TDelegate}"/>).
+        /// </summary>
+        public static HookHandle HookEx(IntPtr Address, Delegate functionDelegate)
+        {
+            var hook = LocalHook.Create(Address, functionDelegate, null);
+            // Intercept every thread (0 is only a placeholder that never matches a real thread).
+            hook.ThreadACL.SetExclusiveACL(new int[] { 0 });
+            return new HookHandle(hook);
+        }
+
+        /// <summary>
+        /// Keeps the EasyHook handle alive together with the trampoline used to call
+        /// the original (unhooked) function.
+        /// </summary>
+        public sealed class HookHandle : IDisposable
+        {
+            private readonly LocalHook _hook;
+            private readonly object _sync = new object();
+            private Delegate _original;
+
+            internal HookHandle(LocalHook hook)
+            {
+                _hook = hook;
+            }
+
+            public LocalHook Hook { get { return _hook; } }
+
+            /// <summary>Address of the trampoline that executes the original function.</summary>
+            public IntPtr OriginalAddress { get { return _hook.HookBypassAddress; } }
+
+            /// <summary>
+            /// Returns a delegate bound to the original function. A hook has a single
+            /// signature, so the delegate is created once and cached.
+            /// </summary>
+            public TDelegate GetOriginal<TDelegate>() where TDelegate : Delegate
+            {
+                if (_original == null)
+                {
+                    lock (_sync)
+                    {
+                        if (_original == null)
+                            _original = Marshal.GetDelegateForFunctionPointer<TDelegate>(_hook.HookBypassAddress);
+                    }
+                }
+                return (TDelegate)_original;
+            }
+
+            public void Dispose()
+            {
+                _hook.Dispose();
+            }
         }
         #endregion
     }
