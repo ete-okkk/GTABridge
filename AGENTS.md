@@ -102,8 +102,29 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
 - [ ] `SignatureScanner` (AOB con `?`) como fallback de builds desconocidos.
 
 ### Fase B — Eventos de plugin-sdk
-- [ ] Catálogo en `PluginEventsManager` (o `GameEvents`): `InitGame`, `GameTick` (ya existe), `Draw`/`DrawAfterFade`, `ProcessScripts`, `MissionStart/End`, `Wasted/Busted`, `Keyboard(key, up)`, `PreReset/PostReset` (D3D), `ExitGame` (liberar hooks).
-- [ ] Desuscripción/limpieza y des/habilitar plugin en caliente.
+- [x] Catálogo en `PluginEventsManager` (o `GameEvents`): `InitGame`, `GameTick` (ya existe), `Draw`/`DrawAfterFade`, `ProcessScripts`, `MissionStart/End`, `Wasted/Busted`, `Keyboard(key, up)`, `PreReset/PostReset` (D3D), `ExitGame` (liberar hooks).
+      Hecho: `GTASDKNET/Base/GameEvents.cs` (clase estática `GameEvents`), instalado por `Main.Init` **solo si** `GameInfo` dice VC 1.0 EN.
+      Direcciones (10en) verificadas dos veces: contra los `meta/*.h` de plugin-sdk y contra el desensamblado de `gta-vc.exe` (`dumpbin /disasm`).
+      | Evento | Gancho (entrada de función, cdecl) | Momento |
+      |---|---|---|
+      | `InitGame` | `InitialiseGame` 0x4A5C40 | después |
+      | `ExitGame` | `CGame::Shutdown` 0x4A49E0 | **antes** (liberar en caliente) |
+      | `GameProcess` | `CGame::Process` 0x4A4410 | después (aquí corren los sondeos de teclado/estado) |
+      | `ProcessScripts` | `CTheScripts::Process` 0x44FED0 | después |
+      | `InitScripts` | `CTheScripts::Init` 0x450330 | después |
+      | `Draw` | `Render2dStuff` 0x4A6190 | **antes** (queda por debajo del HUD) |
+      | `DrawHud` | `CHud::Draw` 0x557320 | después (encima del HUD) |
+      | `DrawAfterFade` | `CHud::DrawAfterFade` 0x5566E0 | después |
+      | `RestartGame` | `CGame::ReInitGameObjectVariables` 0x4A4850 | después (cargar/guardar) |
+      | `MissionStart`/`MissionEnd` | llamada (no gancho) a `CTheScripts::IsPlayerOnAMission` 0x44FE30 | transiciones por frame |
+      | `Wasted`/`Busted` | sondeo de `CWorld::Players[0].m_nPlayerState` (0x94AD28+0xCC, byte) | transiciones 0→1 / 0→2 |
+      | `Keyboard(key, up)` | sondeo de `GetAsyncKeyState` (1×/frame) | solo transiciones, sin repeats; además `IsKeyDown`/`IsKeyJustPressed`/`IsKeyJustReleased` |
+      `GameTick` sigue en `VCPlugin`, pero se eleva con `GameEvents.RaiseEvent` para que respete los mismos interruptores.
+      Seguridad: cada gancho ata su original **antes** de activarse (`Memory.HookEx(addr, handler, beforeActivate)`), y antes de enganchar se leen los bytes esperados de esa función **del fichero** (`GameInfo.TryReadImageBytes`) y se rechaza el gancho si no coinciden.
+      Pendiente de esta fase: `PreReset`/`PostReset` (los call-sites D3D 0x65CE83/0x65CDFB apuntan a rutinas sin prologue verificado; falta identificarlas) y probar todo en partida.
+- [x] Desuscripción/limpieza y des/habilitar plugin en caliente.
+      Hecho: `-=` normal de C#; `GameEvents.Enabled` (interruptor maestro), `GameEvents.SetPluginEnabled("Tipo.Plugin", false)` (omite a los suscriptores de ese tipo sin desuscribir; funciona con lambdas porque sube al tipo externo), `GameEvents.Uninstall()` (desengancha; nunca llamarse a sí mismo desde un handler).
+- Smoke test: `%TEMP%\opencode\phasea\PhaseATest.cs` → **59/59** (instalación guardada fuera del juego, idempotencia, verificación de las 10 direcciones contra el fichero, interruptores, aislamiento de excepciones y teclado con transiciones reales).
 
 ### Fase C — Input
 - [ ] `CPad` (estados de mando/teclado del juego) en vez de `GetKeyState` de Windows.

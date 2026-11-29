@@ -1,0 +1,705 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace GTASDK
+{
+    /// <summary>Subscriber of an event that carries no arguments.</summary>
+    public delegate void GameEventHandler();
+
+    /// <summary>
+    /// Subscriber of the keyboard event: a Windows virtual key code and whether the key was
+    /// released (true) or pressed (false).
+    /// </summary>
+    public delegate void KeyboardEventHandler(int keyCode, bool up);
+
+    /// <summary>
+    /// Catalog of game events (the equivalent of <c>plugin::Events</c> from plugin-sdk).
+    ///
+    /// Every event is backed by a detour installed with <see cref="Memory.HookEx"/> on the
+    /// entry of a real game function. Addresses are for <b>gta-vc.exe 1.0 EN</b> only and were
+    /// cross-checked twice: against the plugin-sdk <c>meta/*.h</c> headers (which declare the
+    /// address of each function) and against the disassembly of the executable, so the hooked
+    /// bytes really are the prologue of that function.
+    ///
+    /// Rules that apply to the whole catalog:
+    /// <list type="bullet">
+    /// <item>Subscribers are invoked on the game thread with <see cref="PluginEventsManager.SafeInvoke"/>,
+    /// so a broken plugin can never take the game down.</item>
+    /// <item>The original function always runs (before or after the event depending on the event),
+    /// so the game keeps working even with no subscriber at all.</item>
+    /// <item>Unsubscribe normally with <c>-=</c>; disable a whole plugin at runtime with
+    /// <see cref="SetPluginEnabled"/>; mute everything with <see cref="Enabled"/>.</item>
+    /// </list>
+    /// </summary>
+    public static class GameEvents
+    {
+        #region Hooked addresses (gta-vc.exe 1.0 EN)
+        /// <summary>
+        /// One hooked function: its name, its absolute address and the first bytes it must have
+        /// in the executable file (the "second gate" that refuses to hook a foreign build).
+        /// </summary>
+        private sealed class HookSpec
+        {
+            public readonly string Name;
+            public readonly int Address;
+            public readonly byte[] Prologue;
+
+            public HookSpec(string name, int address, byte[] prologue)
+            {
+                Name = name;
+                Address = address;
+                Prologue = prologue;
+            }
+        }
+
+        /// <summary>InitialiseGame: the game session (re)starts. plugin-sdk: initGameEvent.</summary>
+        private static readonly HookSpec SpecInitGame = new HookSpec("InitGame", 0x4A5C40,
+            new byte[] { 0x68, 0x94, 0xE5, 0x68, 0x00 }); // push 68E594h
+        /// <summary>CGame::Shutdown: the process is going away.</summary>
+        private static readonly HookSpec SpecExitGame = new HookSpec("ExitGame", 0x4A49E0,
+            new byte[] { 0x53, 0x56, 0x57, 0x55, 0x6A }); // push ebx; push esi; push edi; push ebp; push 0
+        /// <summary>CGame::Process: once per frame, drives the whole simulation.</summary>
+        private static readonly HookSpec SpecGameProcess = new HookSpec("GameProcess", 0x4A4410,
+            new byte[] { 0x53, 0x55, 0xE8, 0xA9, 0x72 });
+        /// <summary>CTheScripts::Process: runs the SCM scripts of the frame.</summary>
+        private static readonly HookSpec SpecProcessScripts = new HookSpec("ProcessScripts", 0x44FED0,
+            new byte[] { 0x53, 0x56, 0x57, 0x55, 0x83 });
+        /// <summary>CTheScripts::Init: the script space is (re)initialised.</summary>
+        private static readonly HookSpec SpecInitScripts = new HookSpec("InitScripts", 0x450330,
+            new byte[] { 0x53, 0x56, 0x57, 0x55, 0x83 });
+        /// <summary>Render2dStuff: starts the 2D (interface) drawing of the frame.</summary>
+        private static readonly HookSpec SpecDraw = new HookSpec("Draw", 0x4A6190,
+            new byte[] { 0x53, 0x83, 0xEC, 0x70, 0x6A });
+        /// <summary>CHud::DrawAfterFade: draws over the fade (plugin-sdk: CHud::DrawAfterFade).</summary>
+        private static readonly HookSpec SpecDrawAfterFade = new HookSpec("DrawAfterFade", 0x5566E0,
+            new byte[] { 0x53, 0x56, 0x55, 0x83, 0xEC });
+        /// <summary>CHud::Draw: draws the HUD (plugin-sdk: drawHudEvent).</summary>
+        private static readonly HookSpec SpecDrawHud = new HookSpec("DrawHud", 0x557320,
+            new byte[] { 0x53, 0x56, 0x57, 0x55, 0x81 });
+        /// <summary>CGame::ReInitGameObjectVariables: a game was loaded/restarted (plugin-sdk: restartGameEvent).</summary>
+        private static readonly HookSpec SpecRestartGame = new HookSpec("RestartGame", 0x4A4850,
+            new byte[] { 0x53, 0x55, 0xE8, 0x29, 0x7C });
+
+        /// <summary>
+        /// CTheScripts::IsPlayerOnAMission (cdecl bool()). Not hooked, only called once per
+        /// frame to raise MissionStart/MissionEnd, but its bytes are verified like the hooks.
+        /// </summary>
+        private static readonly HookSpec SpecIsPlayerOnAMission = new HookSpec("MissionStart/End", 0x44FE30,
+            new byte[] { 0x83, 0x3D, 0x48, 0x87, 0x97, 0x00 }); // cmp dword ptr [978748h], 0
+
+        private static readonly HookSpec[] Specs = new HookSpec[]
+        {
+            SpecInitGame, SpecExitGame, SpecGameProcess, SpecProcessScripts, SpecInitScripts,
+            SpecDraw, SpecDrawAfterFade, SpecDrawHud, SpecRestartGame, SpecIsPlayerOnAMission
+        };
+
+        /// <summary>CWorld::Players (CPlayerInfo[2]), player 0 starts here.</summary>
+        private const int PlayersAddress = 0x94AD28;
+        /// <summary>CPlayerInfo::m_nPlayerState (unsigned char) inside CPlayerInfo.</summary>
+        private const int PlayerStateOffset = 0xCC;
+
+        // ePlayerState (plugin-sdk CPlayerInfo.h)
+        private const byte PlayerStatePlaying = 0;
+        private const byte PlayerStateHasDied = 1;
+        private const byte PlayerStateHasBeenArrested = 2;
+        #endregion
+
+        #region Delegates and hook state
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void CdeclAction();
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate bool CdeclFunction();
+
+        /// <summary>Kept for the lifetime of the process: EasyHook unhooks from the finalizer.</summary>
+        private static readonly List<Memory.HookHandle> Hooks = new List<Memory.HookHandle>();
+
+        private static readonly object InstallLock = new object();
+        private static bool _installed;
+
+        private static CdeclFunction _initialiseGame;
+        private static CdeclFunction _cgameShutdown;
+        private static CdeclAction _cgameProcess;
+        private static CdeclAction _scriptsProcess;
+        private static CdeclAction _scriptsInit;
+        private static CdeclAction _render2dStuff;
+        private static CdeclAction _hudDrawAfterFade;
+        private static CdeclAction _hudDraw;
+        private static CdeclAction _reInitGameObjects;
+
+        /// <summary>CTheScripts::IsPlayerOnAMission, bound when its bytes match the build.</summary>
+        private static CdeclFunction _isPlayerOnAMission;
+        private static bool _missionStateSeeded;
+        private static bool _onMission;
+        #endregion
+
+        #region Events
+        /// <summary>The game session started (after InitialiseGame returns).</summary>
+        public static event GameEventHandler InitGame;
+
+        /// <summary>The game is shutting down (before CGame::Shutdown runs): release resources here.</summary>
+        public static event GameEventHandler ExitGame;
+
+        /// <summary>Once per frame after CGame::Process, i.e. after the simulation advanced.</summary>
+        public static event GameEventHandler GameProcess;
+
+        /// <summary>After the SCM scripts of the frame have been processed (after CTheScripts::Process).</summary>
+        public static event GameEventHandler ProcessScripts;
+
+        /// <summary>After the script space was initialised (after CTheScripts::Init).</summary>
+        public static event GameEventHandler InitScripts;
+
+        /// <summary>
+        /// Before the game draws the 2D interface of the frame (at the entry of Render2dStuff):
+        /// whatever the subscriber draws here ends up <b>below</b> the HUD.
+        /// </summary>
+        public static event GameEventHandler Draw;
+
+        /// <summary>After CHud::Draw: draw overlays on top of the HUD here.</summary>
+        public static event GameEventHandler DrawHud;
+
+        /// <summary>After CHud::DrawAfterFade: draws on top of the screen fade.</summary>
+        public static event GameEventHandler DrawAfterFade;
+
+        /// <summary>After CGame::ReInitGameObjectVariables: a new game or a save was loaded.</summary>
+        public static event GameEventHandler RestartGame;
+
+        /// <summary>The player entered a mission (IsPlayerOnAMission false -> true).</summary>
+        public static event GameEventHandler MissionStart;
+
+        /// <summary>The mission ended (IsPlayerOnAMission true -> false).</summary>
+        public static event GameEventHandler MissionEnd;
+
+        /// <summary>The player died (CPlayerInfo::m_nPlayerState of player 0: PLAYING -> HASDIED).</summary>
+        public static event GameEventHandler Wasted;
+
+        /// <summary>The player was arrested (PLAYING -> HASBEENARRESTED).</summary>
+        public static event GameEventHandler Busted;
+
+        /// <summary>A key was pressed or released (only transitions, no repeats).</summary>
+        public static event KeyboardEventHandler Keyboard;
+        #endregion
+
+        #region Runtime switches
+        private static bool _enabled = true;
+
+        /// <summary>
+        /// Master switch: while false no event of the catalog is raised (the game keeps running
+        /// because the original functions are always called).
+        /// </summary>
+        public static bool Enabled
+        {
+            get { return _enabled; }
+            set { _enabled = value; }
+        }
+
+        private static readonly HashSet<string> DisabledPlugins = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly object GateLock = new object();
+
+        /// <summary>
+        /// Enables or disables every event subscriber declared in the type
+        /// <paramref name="pluginTypeName"/> (the <c>FullName</c> of the plugin class) without
+        /// unsubscribing it. The plugin keeps loading normally; only its event handlers are skipped.
+        /// </summary>
+        public static void SetPluginEnabled(string pluginTypeName, bool enabled)
+        {
+            if (pluginTypeName == null)
+                return;
+
+            lock (GateLock)
+            {
+                if (enabled)
+                    DisabledPlugins.Remove(pluginTypeName);
+                else
+                    DisabledPlugins.Add(pluginTypeName);
+            }
+        }
+
+        /// <summary>False when <see cref="SetPluginEnabled"/> disabled the given type.</summary>
+        public static bool IsPluginEnabled(string pluginTypeName)
+        {
+            if (pluginTypeName == null)
+                return true;
+            lock (GateLock)
+                return !DisabledPlugins.Contains(pluginTypeName);
+        }
+
+        /// <summary>Current ePlayerState of player 0 (0 = playing, 1 = wasted, 2 = busted...).</summary>
+        public static byte PlayerState { get; private set; }
+
+        private static bool _playerStateSeeded;
+        #endregion
+
+        #region Installation
+        /// <summary>
+        /// Installs the event detours. Safe to call more than once and safe to call when the
+        /// running build is not Vice City 1.0 EN: in that case nothing is hooked (the addresses
+        /// would crash the game) and the reason is reported.
+        /// </summary>
+        public static void Install()
+        {
+            lock (InstallLock)
+            {
+                if (_installed)
+                    return;
+                _installed = true;
+
+                if (GameInfo.Game != GTAGame.ViceCity || GameInfo.Version != GTAVersion.ViceCity10en)
+                {
+                    PluginEventsManager.Report("GameEvents",
+                        string.Format(
+                            "Events not installed: addresses are only verified for Vice City 1.0 EN (detected {0} / {1}).",
+                            GameInfo.Game, GameInfo.Version));
+                    return;
+                }
+
+                InstallEvent<CdeclFunction>(SpecInitGame,
+                    new CdeclFunction(InitialiseGameHook),
+                    delegate(CdeclFunction original) { _initialiseGame = original; });
+
+                InstallEvent<CdeclFunction>(SpecExitGame,
+                    new CdeclFunction(CGameShutdownHook),
+                    delegate(CdeclFunction original) { _cgameShutdown = original; });
+
+                InstallEvent<CdeclAction>(SpecGameProcess,
+                    new CdeclAction(CGameProcessHook),
+                    delegate(CdeclAction original) { _cgameProcess = original; });
+
+                InstallEvent<CdeclAction>(SpecProcessScripts,
+                    new CdeclAction(ScriptsProcessHook),
+                    delegate(CdeclAction original) { _scriptsProcess = original; });
+
+                InstallEvent<CdeclAction>(SpecInitScripts,
+                    new CdeclAction(ScriptsInitHook),
+                    delegate(CdeclAction original) { _scriptsInit = original; });
+
+                InstallEvent<CdeclAction>(SpecDraw,
+                    new CdeclAction(Render2dStuffHook),
+                    delegate(CdeclAction original) { _render2dStuff = original; });
+
+                InstallEvent<CdeclAction>(SpecDrawAfterFade,
+                    new CdeclAction(HudDrawAfterFadeHook),
+                    delegate(CdeclAction original) { _hudDrawAfterFade = original; });
+
+                InstallEvent<CdeclAction>(SpecDrawHud,
+                    new CdeclAction(HudDrawHook),
+                    delegate(CdeclAction original) { _hudDraw = original; });
+
+                InstallEvent<CdeclAction>(SpecRestartGame,
+                    new CdeclAction(ReInitGameObjectsHook),
+                    delegate(CdeclAction original) { _reInitGameObjects = original; });
+
+                // MissionStart/MissionEnd are not backed by a detour: the game function is
+                // called once per frame and its transitions are turned into events.
+                string reason;
+                if (!Matches(SpecIsPlayerOnAMission, out reason))
+                {
+                    PluginEventsManager.Report("GameEvents.MissionStart/End", "Skipped: " + reason);
+                }
+                else
+                {
+                    try
+                    {
+                        _isPlayerOnAMission = Memory.CallFunction<CdeclFunction>(SpecIsPlayerOnAMission.Address);
+                    }
+                    catch (Exception ex)
+                    {
+                        PluginEventsManager.Report("GameEvents.MissionStart/End", ex);
+                    }
+                }
+            }
+        }
+
+        /// <summary>True once <see cref="Install"/> ran (with or without hooks).</summary>
+        public static bool Installed
+        {
+            get { lock (InstallLock) return _installed; }
+        }
+
+        /// <summary>Number of detours currently installed.</summary>
+        public static int HookCount
+        {
+            get { lock (InstallLock) return Hooks.Count; }
+        }
+
+        /// <summary>
+        /// Checks every hooked address against the executable <b>file</b> (never against the
+        /// running process). Returns null when all of them still look like Vice City 1.0 EN,
+        /// otherwise the name of the first address that does not match. Useful as a diagnostic
+        /// and by tests outside the game.
+        /// </summary>
+        public static string VerifyAddresses()
+        {
+            foreach (HookSpec spec in Specs)
+            {
+                string reason;
+                if (!Matches(spec, out reason))
+                    return spec.Name + ": " + reason;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Hooks one address. The original function is bound <b>before</b> the hook starts
+        /// intercepting threads, so the handler can never run with a missing trampoline; if the
+        /// binding fails the hook is never activated and the event is simply reported as missing.
+        /// </summary>
+        private static void InstallEvent<TOriginal>(HookSpec spec, Delegate handler,
+            Action<TOriginal> bindOriginal) where TOriginal : Delegate
+        {
+            string reason;
+            if (!Matches(spec, out reason))
+            {
+                PluginEventsManager.Report("GameEvents." + spec.Name,
+                    "Skipped: " + reason);
+                return;
+            }
+
+            try
+            {
+                Memory.HookHandle handle = Memory.HookEx((IntPtr)spec.Address, handler,
+                    delegate(Memory.HookHandle created) { bindOriginal(created.GetOriginal<TOriginal>()); });
+                Hooks.Add(handle);
+            }
+            catch (Exception ex)
+            {
+                PluginEventsManager.Report("GameEvents." + spec.Name, ex);
+            }
+        }
+
+        /// <summary>
+        /// Compares the target bytes of the spec in the executable file with its recorded
+        /// prologue. Returns false (with the reason) when they differ or the file cannot be
+        /// read, so nothing gets hooked on an unexpected build.
+        /// </summary>
+        private static bool Matches(HookSpec spec, out string reason)
+        {
+            byte[] actual;
+            if (!GameInfo.TryReadImageBytes(GameInfo.ExecutablePath, spec.Address, spec.Prologue.Length, out actual))
+            {
+                reason = string.Format("could not verify the bytes at 0x{0:X} in {1}.",
+                    spec.Address, GameInfo.ExecutablePath);
+                return false;
+            }
+
+            for (int i = 0; i < spec.Prologue.Length; i++)
+            {
+                if (actual[i] == spec.Prologue[i])
+                    continue;
+
+                reason = string.Format(
+                    "0x{0:X} does not look like Vice City 1.0 EN (expected {1:X2} {2:X2}..., found {3:X2} {4:X2}...).",
+                    spec.Address, spec.Prologue[0], spec.Prologue[1], actual[0], actual[1]);
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
+        /// <summary>
+        /// Unhooks everything. Must never be called from inside an event handler (EasyHook would
+        /// be asked to remove the detour that is currently executing).
+        /// </summary>
+        public static void Uninstall()
+        {
+            lock (InstallLock)
+            {
+                if (!_installed)
+                    return;
+
+                foreach (Memory.HookHandle hook in Hooks)
+                {
+                    try
+                    {
+                        hook.Dispose();
+                    }
+                    catch (Exception ex)
+                    {
+                        PluginEventsManager.Report("GameEvents.Uninstall", ex);
+                    }
+                }
+                Hooks.Clear();
+
+                _initialiseGame = null;
+                _cgameShutdown = null;
+                _cgameProcess = null;
+                _scriptsProcess = null;
+                _scriptsInit = null;
+                _render2dStuff = null;
+                _hudDrawAfterFade = null;
+                _hudDraw = null;
+                _reInitGameObjects = null;
+                _isPlayerOnAMission = null;
+                _missionStateSeeded = false;
+                _onMission = false;
+
+                _installed = false;
+            }
+        }
+        #endregion
+
+        #region Handlers (run on the game thread)
+        private static bool InitialiseGameHook()
+        {
+            bool result = _initialiseGame != null ? _initialiseGame() : false;
+            Raise(InitGame);
+            return result;
+        }
+
+        private static bool CGameShutdownHook()
+        {
+            // Before the game tears its subsystems down, so plugins can still use them.
+            Raise(ExitGame);
+            return _cgameShutdown != null ? _cgameShutdown() : false;
+        }
+
+        private static void CGameProcessHook()
+        {
+            if (_cgameProcess != null)
+                _cgameProcess();
+
+            try
+            {
+                PollMissionState();
+                PollPlayerState();
+                PollKeyboard();
+            }
+            catch (Exception ex)
+            {
+                PluginEventsManager.Report("GameEvents", ex);
+            }
+
+            Raise(GameProcess);
+        }
+
+        private static void ScriptsProcessHook()
+        {
+            if (_scriptsProcess != null)
+                _scriptsProcess();
+            Raise(ProcessScripts);
+        }
+
+        private static void ScriptsInitHook()
+        {
+            if (_scriptsInit != null)
+                _scriptsInit();
+            Raise(InitScripts);
+        }
+
+        private static void Render2dStuffHook()
+        {
+            // Raised at the entry: the interface of the frame is drawn after the subscribers.
+            Raise(Draw);
+            if (_render2dStuff != null)
+                _render2dStuff();
+        }
+
+        private static void HudDrawAfterFadeHook()
+        {
+            if (_hudDrawAfterFade != null)
+                _hudDrawAfterFade();
+            Raise(DrawAfterFade);
+        }
+
+        private static void HudDrawHook()
+        {
+            if (_hudDraw != null)
+                _hudDraw();
+            Raise(DrawHud);
+        }
+
+        private static void ReInitGameObjectsHook()
+        {
+            if (_reInitGameObjects != null)
+                _reInitGameObjects();
+            Raise(RestartGame);
+        }
+        #endregion
+
+        #region Raising
+        /// <summary>
+        /// Invokes <paramref name="handlers"/> honouring <see cref="Enabled"/> and the plugins
+        /// disabled through <see cref="SetPluginEnabled"/>. Each subscriber is invoked on its own
+        /// (see <see cref="PluginEventsManager.SafeInvoke"/>) and nothing thrown can cross the
+        /// native boundary. This is also how the classic <c>GameTicking</c> event is raised.
+        /// </summary>
+        public static void RaiseEvent(Delegate handlers, params object[] args)
+        {
+            Raise(handlers, args);
+        }
+
+        private static void Raise(Delegate handlers, params object[] args)
+        {
+            if (handlers == null || !_enabled)
+                return;
+
+            Delegate[] subscribers;
+            try
+            {
+                subscribers = handlers.GetInvocationList();
+            }
+            catch (Exception ex)
+            {
+                PluginEventsManager.Report("GameEvents", ex);
+                return;
+            }
+
+            for (int i = 0; i < subscribers.Length; i++)
+            {
+                Delegate subscriber = subscribers[i];
+                if (!IsSubscriberEnabled(subscriber))
+                    continue;
+
+                try
+                {
+                    PluginEventsManager.SafeInvoke(subscriber, args);
+                }
+                catch (Exception ex)
+                {
+                    PluginEventsManager.Report(subscriber, ex);
+                }
+            }
+        }
+
+        private static bool IsSubscriberEnabled(Delegate subscriber)
+        {
+            Type declaringType = subscriber.Method.DeclaringType;
+            if (declaringType == null)
+                return true;
+
+            // Lambdas and anonymous methods live in a compiler-generated nested type, so the
+            // gate is applied to the outermost type, which is what SetPluginEnabled receives.
+            while (declaringType.DeclaringType != null)
+                declaringType = declaringType.DeclaringType;
+
+            return IsPluginEnabled(declaringType.FullName);
+        }
+        #endregion
+
+        #region Keyboard
+        [DllImport("USER32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
+
+        private static readonly bool[] KeyDown = new bool[256];
+        private static readonly bool[] KeyPressed = new bool[256];
+        private static readonly bool[] KeyReleased = new bool[256];
+
+        /// <summary>True while the key is down (state of the current frame).</summary>
+        public static bool IsKeyDown(Keys key)
+        {
+            return KeyDown[(int)key];
+        }
+
+        /// <summary>True only on the frame the key went down (no repeats).</summary>
+        public static bool IsKeyJustPressed(Keys key)
+        {
+            return KeyPressed[(int)key];
+        }
+
+        /// <summary>True only on the frame the key was released.</summary>
+        public static bool IsKeyJustReleased(Keys key)
+        {
+            return KeyReleased[(int)key];
+        }
+
+        /// <summary>
+        /// Samples the keyboard once per frame and turns the Windows state into down/up
+        /// transitions, which is what <see cref="Keyboard"/>, <see cref="IsKeyJustPressed"/> and
+        /// <see cref="IsKeyJustReleased"/> report. Called from the GameProcess hook.
+        /// </summary>
+        private static void PollKeyboard()
+        {
+            Array.Clear(KeyPressed, 0, KeyPressed.Length);
+            Array.Clear(KeyReleased, 0, KeyReleased.Length);
+
+            for (int key = 1; key < KeyDown.Length; key++)
+            {
+                bool down = (GetAsyncKeyState(key) & 0x8000) != 0;
+                if (down == KeyDown[key])
+                    continue;
+
+                KeyDown[key] = down;
+                if (down)
+                    KeyPressed[key] = true;
+                else
+                    KeyReleased[key] = true;
+
+                KeyboardEventHandler handler = Keyboard;
+                if (handler != null)
+                    Raise(handler, key, !down);
+            }
+        }
+        #endregion
+
+        #region Mission start / end
+        /// <summary>
+        /// Calls CTheScripts::IsPlayerOnAMission once per frame and turns its transitions into
+        /// <see cref="MissionStart"/>/<see cref="MissionEnd"/>. The first sample only seeds the
+        /// state, so subscribing in the middle of a mission fires nothing. Called from the
+        /// GameProcess hook.
+        /// </summary>
+        private static void PollMissionState()
+        {
+            if (_isPlayerOnAMission == null)
+                return;
+
+            bool onMission = _isPlayerOnAMission();
+
+            if (!_missionStateSeeded)
+            {
+                _missionStateSeeded = true;
+                _onMission = onMission;
+                return;
+            }
+
+            if (onMission == _onMission)
+                return;
+
+            _onMission = onMission;
+
+            if (onMission)
+                Raise(MissionStart);
+            else
+                Raise(MissionEnd);
+        }
+        #endregion
+
+        #region Wasted / Busted
+        /// <summary>
+        /// Watches CPlayerInfo::m_nPlayerState of player 0 and raises <see cref="Wasted"/> or
+        /// <see cref="Busted"/> on the transition out of PLAYING. The first sample only seeds
+        /// the state, so subscribing in the middle of a death does not fire a spurious event.
+        /// Called from the GameProcess hook.
+        /// </summary>
+        private static void PollPlayerState()
+        {
+            byte state = Memory.ReadByte(PlayersAddress + PlayerStateOffset);
+
+            if (!_playerStateSeeded)
+            {
+                // First sample only: subscribing in the middle of a death must not fire anything.
+                _playerStateSeeded = true;
+                PlayerState = state;
+                return;
+            }
+
+            if (PlayerState == state)
+                return;
+
+            byte previous = PlayerState;
+            PlayerState = state;
+
+            if (previous != PlayerStatePlaying)
+                return;
+
+            if (state == PlayerStateHasDied)
+                Raise(Wasted);
+            else if (state == PlayerStateHasBeenArrested)
+                Raise(Busted);
+        }
+        #endregion
+    }
+}

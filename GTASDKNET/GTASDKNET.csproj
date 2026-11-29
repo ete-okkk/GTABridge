@@ -74,6 +74,7 @@
     <Compile Include="Base\Addr.cs" />
     <Compile Include="Base\CVector2D.cs" />
     <Compile Include="Base\GameInfo.cs" />
+    <Compile Include="Base\GameEvents.cs" />
     <Compile Include="Base\IIIPlugin.cs" />
     <Compile Include="Base\SAPlugin.cs" />
     <Compile Include="Base\SourceCompiler.cs" />

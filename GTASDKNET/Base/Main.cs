@@ -20,6 +20,11 @@ namespace GTASDK
                     game, GameInfo.Version, GameInfo.ExecutablePath, GameInfo.FileSize,
                     GameInfo.PeChecksum, GameInfo.IsFingerprintExact ? "exact" : "probe only"));
 
+                // Event catalog (plugin::Events equivalent). It hooks nothing when the running
+                // build is not Vice City 1.0 EN, and it must be in place before the plugins
+                // subscribe to it in their constructors.
+                GameEvents.Install();
+
                 string pluginDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
                 var loader = new PluginsLoader(pluginDirectory, Environment.GetCommandLineArgs(), game);
                 loader.LoadPluginAssemblies();

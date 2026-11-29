@@ -433,10 +433,26 @@ namespace GTASDK
         /// </summary>
         public static HookHandle HookEx(IntPtr Address, Delegate functionDelegate)
         {
+            return HookEx(Address, functionDelegate, null);
+        }
+
+        /// <summary>
+        /// Same as <see cref="HookEx(IntPtr, Delegate)"/> but <paramref name="beforeActivate"/>
+        /// runs after the detour and its trampoline exist and <b>before</b> the hook starts
+        /// intercepting threads. Bind the original function there: the handler can then never
+        /// be entered with a missing trampoline. If the callback throws, the hook is never
+        /// activated and the exception propagates to the caller (the game keeps running
+        /// unhooked at that address).
+        /// </summary>
+        public static HookHandle HookEx(IntPtr Address, Delegate functionDelegate, Action<HookHandle> beforeActivate)
+        {
             var hook = LocalHook.Create(Address, functionDelegate, null);
+            var handle = new HookHandle(hook);
+            if (beforeActivate != null)
+                beforeActivate(handle);
             // Intercept every thread (0 is only a placeholder that never matches a real thread).
             hook.ThreadACL.SetExclusiveACL(new int[] { 0 });
-            return new HookHandle(hook);
+            return handle;
         }
 
         /// <summary>

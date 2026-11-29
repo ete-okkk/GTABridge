@@ -62,7 +62,7 @@ namespace GTASDK.ViceCity
 
             // Skip the event while the game is paused.
             if (Memory.Read1bBool(IsPausedAddress) == false)
-                PluginEventsManager.SafeInvoke(GameTicking);
+                GameEvents.RaiseEvent(GameTicking);
         }
 
         public Scripting Command = new Scripting();

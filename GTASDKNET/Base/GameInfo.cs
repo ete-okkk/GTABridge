@@ -313,9 +313,9 @@ namespace GTASDK
             return true;
         }
 
-        /// <summary>Converts an RVA to a file offset using the section table and reads one byte.</summary>
-        private static byte? ReadByteAtRva(string path, byte[] header, int sectionTableOffset,
-            int sectionCount, int rva)
+        /// <summary>Converts an RVA to a file offset using the section table (null when the RVA
+        /// is not backed by file data, e.g. it belongs to a section without a file image).</summary>
+        private static long? MapRvaToOffset(byte[] header, int sectionTableOffset, int sectionCount, int rva)
         {
             long? offset = null;
 
@@ -343,6 +343,82 @@ namespace GTASDK
                 break;
             }
 
+            return offset;
+        }
+
+        /// <summary>
+        /// Reads <paramref name="count"/> raw bytes of the executable <b>image file</b> at the
+        /// given virtual address (the file, never the running process). Used to double-check
+        /// that a fixed address still holds the expected code before hooking it.
+        /// </summary>
+        public static bool TryReadImageBytes(string executablePath, int virtualAddress, int count, out byte[] data)
+        {
+            data = null;
+            if (string.IsNullOrEmpty(executablePath) || count <= 0)
+                return false;
+
+            byte[] header;
+            long fileSize;
+            if (!TryReadHeader(executablePath, out header, out fileSize))
+                return false;
+
+            uint peChecksum;
+            uint sizeOfImage;
+            int sectionTableOffset;
+            int sectionCount;
+            if (!TryParsePe(header, out peChecksum, out sizeOfImage, out sectionTableOffset, out sectionCount))
+                return false;
+
+            // ImageBase sits at optional header + 28 (PE32) or + 24 (PE32+); the RVA is the
+            // address relative to it.
+            int peOffset = BitConverter.ToInt32(header, 0x3C);
+            int optional = peOffset + 4 + 20;
+            ushort magic = BitConverter.ToUInt16(header, optional);
+            uint imageBase = BitConverter.ToUInt32(header, magic == 0x20B ? optional + 24 : optional + 28);
+
+            long rva = (long)virtualAddress - imageBase;
+            if (rva < 0 || rva > int.MaxValue)
+                return false;
+
+            long? offset = MapRvaToOffset(header, sectionTableOffset, sectionCount, (int)rva);
+            if (!offset.HasValue)
+                return false;
+
+            try
+            {
+                using (var stream = new FileStream(executablePath, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete))
+                {
+                    if (offset.Value + count > stream.Length)
+                        return false;
+
+                    stream.Seek(offset.Value, SeekOrigin.Begin);
+                    var buffer = new byte[count];
+                    int read = 0;
+                    while (read < count)
+                    {
+                        int chunk = stream.Read(buffer, read, count - read);
+                        if (chunk <= 0)
+                            return false;
+                        read += chunk;
+                    }
+
+                    data = buffer;
+                    return true;
+                }
+            }
+            catch
+            {
+                data = null;
+                return false;
+            }
+        }
+
+        /// <summary>Converts an RVA to a file offset using the section table and reads one byte.</summary>
+        private static byte? ReadByteAtRva(string path, byte[] header, int sectionTableOffset,
+            int sectionCount, int rva)
+        {
+            long? offset = MapRvaToOffset(header, sectionTableOffset, sectionCount, rva);
             if (!offset.HasValue)
                 return null;
 
