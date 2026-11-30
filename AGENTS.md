@@ -70,8 +70,10 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 ```
 
 - Hay que **lanzar `gta-vc.exe` desde su carpeta** (doble clic): si el CWD no contiene `gta-vc.exe`, `Managed()` deja la ruta vacía y el arranque revienta.
-- Verificación: `VCTest` abre consola (`AllocConsole`) y `Main.Init` imprime `[GTASDK.NET] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded VCTest.VCTest`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
+- Verificación: `Main.Init` imprime `[GTASDK.NET] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded VCTest.VCTest`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
 - Errores de arranque/carga van a la misma consola vía `PluginEventsManager.Report`.
+- **La consola la abre `Main.Init` (`EnsureConsole`) al principio, antes de cualquier escritura**, no el plugin: .NET cachea `Console.Out` en su primer uso con el handle vigente, así que un solo mensaje escrito mientras aún no hay consola (p.ej. el "events not installed" de `GameEvents.Install`, que corre antes de construir los plugins) deja **toda** la salida — banner incluido — pegada a un handle muerto, y sigue vacía aunque un plugin llame a `AllocConsole()` después (bug real: consola vacía en partida).
+- Traza de arranque a fichero: `%TEMP%\GTASDK.NET.startup.log` (se borra en cada arranque) → dice si `Init` corrió y hasta dónde. **Si la consola sale vacía, mirar ese fichero**: no existe = `Init` no corrió (loader/CWD); existe = ahí está el fallo.
 
 ---
 
