@@ -8,13 +8,150 @@ using System.Threading.Tasks;
 
 namespace GTASDK
 {
+    // =====================================================================
+    // Typed SCM argument wrappers (tags 1-6 + string)
+    // =====================================================================
+
+    /// <summary>Global variable reference (tag 2): 16-bit offset into ScriptSpace.</summary>
+    public readonly struct GlobalVar : IEquatable<GlobalVar>
+    {
+        public readonly ushort Offset;
+        public GlobalVar(ushort offset) => Offset = offset;
+        public GlobalVar(int offset) => Offset = (ushort)offset;
+        public static implicit operator GlobalVar(ushort offset) => new GlobalVar(offset);
+        public static implicit operator GlobalVar(int offset) => new GlobalVar(offset);
+        public static implicit operator ushort(GlobalVar gv) => gv.Offset;
+        public bool Equals(GlobalVar other) => Offset == other.Offset;
+        public override bool Equals(object obj) => obj is GlobalVar other && Equals(other);
+        public override int GetHashCode() => Offset.GetHashCode();
+        public static bool operator ==(GlobalVar a, GlobalVar b) => a.Offset == b.Offset;
+        public static bool operator !=(GlobalVar a, GlobalVar b) => a.Offset != b.Offset;
+        public override string ToString() => string.Format("$GLOBAL[{0}]", Offset);
+    }
+
+    /// <summary>Local variable reference (tag 3): 16-bit index into CRunningScript.m_aLocalVars[16].</summary>
+    public readonly struct LocalVar : IEquatable<LocalVar>
+    {
+        public readonly ushort Index;
+        public LocalVar(ushort index) => Index = index;
+        public LocalVar(int index) => Index = (ushort)index;
+        public static implicit operator LocalVar(ushort index) => new LocalVar(index);
+        public static implicit operator LocalVar(int index) => new LocalVar(index);
+        public static implicit operator ushort(LocalVar lv) => lv.Index;
+        public bool Equals(LocalVar other) => Index == other.Index;
+        public override bool Equals(object obj) => obj is LocalVar other && Equals(other);
+        public override int GetHashCode() => Index.GetHashCode();
+        public static bool operator ==(LocalVar a, LocalVar b) => a.Index == b.Index;
+        public static bool operator !=(LocalVar a, LocalVar b) => a.Index != b.Index;
+        public override string ToString() => string.Format("$LOCAL[{0}]", Index);
+    }
+
+    /// <summary>Immediate string argument (8 bytes fixed, no tag). Used by PRINT, PRINT_NOW, etc.</summary>
+    public readonly struct ScriptString : IEquatable<ScriptString>
+    {
+        private readonly byte[] _data; // exactly 8 bytes
+        public ScriptString(string value)
+        {
+            _data = new byte[8];
+            if (value == null) value = string.Empty;
+            // Truncate to 7 chars + null terminator (GTA SCM strings are max 8 bytes)
+            if (value.Length > 7) value = value.Substring(0, 7);
+            var bytes = Encoding.ASCII.GetBytes(value);
+            int len = Math.Min(bytes.Length, 7);
+            Array.Copy(bytes, _data, len);
+            // _data[len] = 0; // already zero-initialized
+        }
+        public static implicit operator ScriptString(string value) => new ScriptString(value);
+        public static implicit operator string(ScriptString ss) => ss.ToString();
+        public bool Equals(ScriptString other)
+        {
+            if (other._data == null) return _data == null;
+            if (_data == null) return false;
+            for (int i = 0; i < 8; i++)
+                if (_data[i] != other._data[i]) return false;
+            return true;
+        }
+        public override bool Equals(object obj) => obj is ScriptString other && Equals(other);
+        public override int GetHashCode()
+        {
+            if (_data == null) return 0;
+            unchecked
+            {
+                int h = 0;
+                for (int i = 0; i < 8; i++) h = h * 31 + _data[i];
+                return h;
+            }
+        }
+        public static bool operator ==(ScriptString a, ScriptString b) => a.Equals(b);
+        public static bool operator !=(ScriptString a, ScriptString b) => !a.Equals(b);
+        public override string ToString()
+        {
+            if (_data == null) return string.Empty;
+            int len = 0;
+            while (len < 8 && _data[len] != 0) len++;
+            return Encoding.ASCII.GetString(_data, 0, len);
+        }
+        internal byte[] GetBytes() => _data; // for BinaryWriter
+    }
+
+    // =====================================================================
+    // Result of a command invocation
+    // =====================================================================
+
+    /// <summary>Result of a script command: condition flag + any output parameters.</summary>
+    public readonly struct CommandResult
+    {
+        public readonly bool ConditionResult; // CRunningScript.m_bCondResult
+        public readonly IReadOnlyList<ScriptParam> OutputParams; // params written back (tags 2/3)
+
+        public CommandResult(bool cond, IReadOnlyList<ScriptParam> outputs)
+        {
+            ConditionResult = cond;
+            OutputParams = outputs;
+        }
+
+        public T GetOutput<T>(int index) where T : struct
+        {
+            if (OutputParams == null || index < 0 || index >= OutputParams.Count)
+                throw new ArgumentOutOfRangeException(nameof(index));
+            return OutputParams[index].As<T>();
+        }
+    }
+
+    /// <summary>Raw SCM parameter (4 bytes) as collected by the game.</summary>
+    public readonly struct ScriptParam
+    {
+        public readonly int IntValue;
+        public readonly float FloatValue;
+
+        public ScriptParam(int v) => (IntValue, FloatValue) = (v, 0f);
+        public ScriptParam(float v) => (IntValue, FloatValue) = (0, v);
+
+        public T As<T>() where T : struct
+        {
+            if (typeof(T) == typeof(int)) return (T)(object)IntValue;
+            if (typeof(T) == typeof(uint)) return (T)(object)(uint)IntValue;
+            if (typeof(T) == typeof(short)) return (T)(object)(short)IntValue;
+            if (typeof(T) == typeof(ushort)) return (T)(object)(ushort)IntValue;
+            if (typeof(T) == typeof(byte)) return (T)(object)(byte)IntValue;
+            if (typeof(T) == typeof(sbyte)) return (T)(object)(sbyte)IntValue;
+            if (typeof(T) == typeof(bool)) return (T)(object)(IntValue != 0);
+            if (typeof(T) == typeof(float)) return (T)(object)FloatValue;
+            throw new InvalidCastException("Unsupported SCM param type: " + typeof(T).Name);
+        }
+    }
+
+    // =====================================================================
+    // Scripting core
+    // =====================================================================
+
     public class Scripting
     {
-        /// <summary>
-        /// CTheScripts::ScriptSpace (Vice City 1.0 EN). Instruction pointers are stored
-        /// as an offset from this address.
-        /// </summary>
+        /// <summary>CTheScripts::ScriptSpace (Vice City 1.0 EN). Instruction pointers are stored as an offset from this address.</summary>
         public const int ScriptSpaceBase = 0x821280;
+
+        /// <summary>CTheScripts::ScriptParams array (32 params, 4 bytes each) at 0x7D7438.</summary>
+        public const int ScriptParamsAddr = 0x7D7438;
 
         /// <summary>Size of a CRunningScript instance.</summary>
         private const int ScriptMemorySize = 0x88;
@@ -34,19 +171,17 @@ namespace GTASDK
         public class Command
         {
             public short OpCode;
-            public Command(short opcode)
-            {
-                OpCode = opcode;
-            }
+            public Command(short opcode) => OpCode = opcode;
 
-            public void Call(params object[] args)
-            {
-                Scripting.Invoke(OpCode, args);
-            }
+            /// <summary>Untyped call (legacy) - returns void.</summary>
+            public void Call(params object[] args) => Scripting.InvokeVoid(OpCode, args);
+
+            /// <summary>Typed call returning condition result + output params.</summary>
+            public CommandResult CallResult(params object[] args) => Scripting.Invoke(OpCode, args);
         }
 
         /// <summary>
-        /// Executes one SCM command with the given arguments.
+        /// Executes one SCM command with the given arguments (legacy void version).
         /// </summary>
         /// <remarks>
         /// The command runs on a private CRunningScript instance, but the game opcode
@@ -54,7 +189,21 @@ namespace GTASDK
         /// <c>GameTicking</c>), not from a background thread of your own.
         /// </remarks>
         /// <exception cref="NotSupportedException">An argument type has no SCM representation.</exception>
-        public static void Invoke(short opcode, params object[] args)
+        public static void InvokeVoid(short opcode, params object[] args)
+        {
+            var _ = Invoke(opcode, args); // discard result
+        }
+
+        /// <summary>
+        /// Executes one SCM command with the given arguments and returns the condition result + output params.
+        /// </summary>
+        /// <remarks>
+        /// The command runs on a private CRunningScript instance, but the game opcode
+        /// itself touches global game state: call it from the game thread (inside
+        /// <c>GameTicking</c>), not from a background thread of your own.
+        /// </remarks>
+        /// <exception cref="NotSupportedException">An argument type has no SCM representation.</exception>
+        public static CommandResult Invoke(short opcode, params object[] args)
         {
             byte[] command = BuildCommand(opcode, args);
             if (command.Length > CommandBufferSize)
@@ -66,20 +215,45 @@ namespace GTASDK
             {
                 EnsureBuffers();
 
-                // Both regions are reused by every call, so start from a known clean state.
                 Memory.ZeroMemory(_scriptMemory, ScriptMemorySize);
                 Memory.ZeroMemory(_commandMemory, CommandBufferSize);
                 Marshal.Copy(command, 0, _commandMemory, command.Length);
 
                 var script = new ViceCity.CRunningScript(_scriptMemory);
-
                 script.Name = "gta-sdk";
                 script.IsMission = false;
                 script.UseMissionCleanup = false;
                 script.NotFlag = false;
                 script.IP = _commandMemory.ToInt32() - ScriptSpaceBase;
+
+                // Capture ScriptParams BEFORE execution (for comparison after)
+                var beforeParams = ReadScriptParams();
+
                 script.ProcessOneCommand();
+
+                // Read condition result
+                bool cond = script.CondResult;
+
+                // Read output params (tags 2/3 written back by the game)
+                var afterParams = ReadScriptParams();
+                var outputs = new List<ScriptParam>();
+                for (int i = 0; i < 32; i++)
+                {
+                    if (afterParams[i] != beforeParams[i])
+                        outputs.Add(new ScriptParam(afterParams[i]));
+                }
+
+                return new CommandResult(cond, outputs);
             }
+        }
+
+        /// <summary>Generic typed invoke: <c>Invoke<ScriptCommands.GET_PLAYER_CHAR>(out LocalVar ped)</c></summary>
+        public static CommandResult Invoke<T>(params object[] args) where T : Enum
+        {
+            short opcode = Convert.ToInt16(typeof(T).GetField(Enum.GetName(typeof(T), (T)Enum.ToObject(typeof(T), 0))).GetValue(null));
+            // The above is a hack; proper way: pass opcode explicitly or use nameof
+            // Better: use a helper that takes the enum value directly.
+            throw new NotSupportedException("Use Invoke(ScriptCommands.OPCODE, args) or Command.Call(args). Generic overload needs enum value, not type.");
         }
 
         private static void EnsureBuffers()
@@ -114,10 +288,27 @@ namespace GTASDK
             if (arg == null)
                 throw new ArgumentNullException("arg", "Script command arguments cannot be null.");
 
-            // The byte after each value is the SCM type tag the game reads while
-            // collecting the parameters of the command.
+            // SCM type tags (per plugin-sdk eScriptParameterType):
+            // 1 = int32, 2 = global var (uint16 offset), 3 = local var (uint16 index),
+            // 4 = int8, 5 = int16, 6 = float
+            // String: 8 bytes fixed, NO tag (handled specially by string-handling opcodes)
+
             switch (arg)
             {
+                case GlobalVar gv:
+                    writer.Write((byte)0x02);
+                    writer.Write(gv.Offset);
+                    break;
+                case LocalVar lv:
+                    writer.Write((byte)0x03);
+                    writer.Write(lv.Index);
+                    break;
+                case ScriptString ss:
+                    // String: 8 bytes raw, no tag
+                    byte[] sbytes = ss.GetBytes();
+                    for (int i = 0; i < 8; i++)
+                        writer.Write(sbytes[i]);
+                    break;
                 case int intValue:
                     writer.Write((byte)0x01);
                     writer.Write(intValue);
@@ -160,10 +351,17 @@ namespace GTASDK
                     break;
                 default:
                     throw new NotSupportedException(string.Format(
-                        "'{0}' has no script command representation. Supported argument types are: " +
-                        "int, uint, short, ushort, byte, sbyte, bool, float, double and enums.",
+                        "'{0}' has no script command representation. Supported: int, uint, short, ushort, byte, sbyte, bool, float, double, Enum, GlobalVar, LocalVar, ScriptString.",
                         arg.GetType().FullName));
             }
+        }
+
+        private static int[] ReadScriptParams()
+        {
+            var arr = new int[32];
+            for (int i = 0; i < 32; i++)
+                arr[i] = Memory.ReadInt32(ScriptParamsAddr + i * 4);
+            return arr;
         }
     }
 

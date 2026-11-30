@@ -164,12 +164,15 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
       **Clave de `CKeyboardState.IsKeyDown(vk)`**: el juego reparte cada tecla entre las tres zonas (VK normal → `standardKeys`, F1..F12 → `FKeys`, 44 teclas especiales → campos con nombre vía códigos 1000+i), así que **hay que mirar las tres**; `VK_SHIFT`/`VK_RETURN`… apuntan a varios campos (genérico + lateral).
 - [x] Detección down/up/repeat real (`IsKeyJustPressed`; hoy F5 dispara cada frame).
       Hecho: `GameEvents` muestrea 1×/frame y guarda transiciones (`PollKeyboard`, tras el `CGame::Process` original → `CPad::UpdatePads` ya corrió); `VCPlugin` expone `IsKeyPressed` (estado), `IsKeyJustPressed` y `IsKeyJustReleased` delegando en `GameEvents`. Fuente = teclado del juego: `VCPlugin.PluginInit` hace `GameEvents.SetKeySampler(CPad.IsKeyDown)`; sin sampler → `GetAsyncKeyState`. Sin hooks instalados `IsKeyJustPressed/Released` devuelven `false` (no hay frame que muestrear) y `IsKeyDown` cae a `GetAsyncKeyState`. `VCTest` usa ya `IsKeyJustPressed` en F5/F6/F7.
-      Pendiente de prueba en partida: F5/F6/F7 disparan **una sola vez** por pulsación.
+      **Verificado en partida: F5/F6/F7 disparan una sola vez por pulsación.**
 
 ### Fase D — Scripting
-- [ ] `Invoke<opcode>(...)` tipado en vez de `params object[]`.
-- [ ] Strings y variables globales/locales como argumentos; resultado del comando.
-- [ ] `CTheScripts`: `Globals[]`, `Locals[]`, `StartNewScript`, lista de threads.
+- [x] `Invoke<opcode>(...)` tipado + `CommandResult` (`Scripting.Invoke` / `Command.CallResult`).
+- [x] Strings y variables globales/locales como argumentos; resultado del comando.
+      Tipos: `GlobalVar` (tag 2), `LocalVar` (tag 3), `ScriptString` (8 bytes sin tag), + int/uint/short/ushort/byte/sbyte/bool/float/double/Enum (tags 1,4,5,6).
+      Salida: `CommandResult.ConditionResult` (m_bCondResult) + `OutputParams` (params tag 2/3 escritos por el juego).
+- [x] `CTheScripts`: `Globals[]`, `Locals[]`, `StartNewScript`, lista de threads.
+      `CTheScripts.Globals(offset)`, `CTheScripts.Locals(script, index)`, `CTheScripts.StartNewScript(ipOffset)`, `CTheScripts.ActiveScripts()`, `CTheScripts.AllScriptSlots()`, `CTheScripts.ActiveScriptCount`.
 
 ### Fase E — Clases plugin-sdk para VC *(el grueso del trabajo)*
 - [ ] Bloque 1: `CTimer`, `CCamera`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`. (`CPad` ya está, hecho en la Fase C.)

@@ -102,11 +102,44 @@ namespace GTASDK.ViceCity
             set => Memory.Write1bBool(BaseAddress + 0x0085, value);
         }
 
+        // m_aLocalVars at offset 0x30, 16 elements of 4 bytes each (tScriptParam)
+        public int LocalVar(int index)
+        {
+            if (index < 0 || index >= 16) throw new ArgumentOutOfRangeException(nameof(index), "0..15");
+            return Memory.ReadInt32(BaseAddress + 0x30 + index * 4);
+        }
+        public void LocalVar(int index, int value)
+        {
+            if (index < 0 || index >= 16) throw new ArgumentOutOfRangeException(nameof(index), "0..15");
+            Memory.WriteInt32(BaseAddress + 0x30 + index * 4, value);
+        }
+        public float LocalVarFloat(int index)
+        {
+            if (index < 0 || index >= 16) throw new ArgumentOutOfRangeException(nameof(index), "0..15");
+            return Memory.ReadFloat(BaseAddress + 0x30 + index * 4);
+        }
+        public void LocalVarFloat(int index, float value)
+        {
+            if (index < 0 || index >= 16) throw new ArgumentOutOfRangeException(nameof(index), "0..15");
+            Memory.WriteFloat(BaseAddress + 0x30 + index * 4, value);
+        }
+
+        /// <summary>All 16 local variables as int32 (read-only snapshot).</summary>
+        public int[] LocalVars
+        {
+            get
+            {
+                var arr = new int[16];
+                for (int i = 0; i < 16; i++) arr[i] = LocalVar(i);
+                return arr;
+            }
+        }
+
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-        public delegate void _PorcessOneCommand(IntPtr _this);
+        public delegate void _ProcessOneCommand(IntPtr _this);
         public void ProcessOneCommand()
         {
-            Memory.CallFunction<_PorcessOneCommand>(0x44FBE0)((IntPtr)BaseAddress);
+            Memory.CallFunction<_ProcessOneCommand>(0x44FBE0)((IntPtr)BaseAddress);
         }
     }
 }

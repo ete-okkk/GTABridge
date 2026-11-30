@@ -126,6 +126,7 @@
     <Compile Include="ViceCity\CWeather.fields.cs" />
     <Compile Include="ViceCity\CWorld.cs" />
     <Compile Include="ViceCity\ScriptCommands.cs" />
+<Compile Include="ViceCity\CTheScripts.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
