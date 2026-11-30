@@ -29,6 +29,21 @@ namespace GTASDK
                 var loader = new PluginsLoader(pluginDirectory, Environment.GetCommandLineArgs(), game);
                 loader.LoadPluginAssemblies();
                 loader.InitAllScripts();
+
+                // A plugin opens the console in its constructor (VCTest calls AllocConsole),
+                // so the outcome can only be reported once the plugins are constructed. Without
+                // this line a successful start would print nothing and be indistinguishable
+                // from a failed one.
+                Console.WriteLine(string.Format(
+                    "[GTASDK.NET] {0} {1} | {2} | hooks: {3} | plugins: {4}",
+                    game, GameInfo.Version, GameInfo.ExecutablePath,
+                    GameEvents.HookCount,
+                    loader.Classes == null ? 0 : loader.Classes.Count));
+                if (loader.Classes != null)
+                {
+                    foreach (Type plugin in loader.Classes)
+                        Console.WriteLine("[GTASDK.NET]   loaded " + plugin.FullName);
+                }
             }
             catch (Exception ex)
             {

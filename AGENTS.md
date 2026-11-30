@@ -55,6 +55,24 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
 
 **⚠️ El csproj es estilo viejo: al añadir un archivo .cs hay que meter `<Compile Include="..." />` a mano o no se compila.**
 
+### Instalar en el juego (VC)
+
+El juego ya trae **Ultimate ASI Loader** (`vorbisFile.dll`, busca `*.asi` en la raíz), así que el loader va como `.asi` en la raíz. `GTASDKLoader.asi` hace `Assembly.LoadFrom("GTASDK.NET\GTASDKNET.dll")` **relativo al directorio de trabajo**, y `Main.Init` toma esa misma carpeta como carpeta de plugins → todo va junto:
+
+```
+C:\Program Files (x86)\Grand Theft Auto Vice City\
+├── GTASDKLoader.asi                    ← desde %TEMP%\opencode\loader\ (o OutDir del build)
+└── GTASDK.NET\
+    ├── GTASDKNET.dll                   ← GTASDKNET\bin\Debug\
+    ├── VCTest.net.dll                  ← VCTest\bin\Debug\  (TODO .net.dll de aquí se carga)
+    ├── EasyHook.dll, EasyHook32.dll, EasyLoad32.dll
+    └── System.{Buffers,Collections.Immutable,Memory,Numerics.Vectors,Runtime.CompilerServices.Unsafe}.dll
+```
+
+- Hay que **lanzar `gta-vc.exe` desde su carpeta** (doble clic): si el CWD no contiene `gta-vc.exe`, `Managed()` deja la ruta vacía y el arranque revienta.
+- Verificación: `VCTest` abre consola (`AllocConsole`) y `Main.Init` imprime `[GTASDK.NET] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded VCTest.VCTest`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
+- Errores de arranque/carga van a la misma consola vía `PluginEventsManager.Report`.
+
 ---
 
 ## 3. Convenciones para escribir código aquí
