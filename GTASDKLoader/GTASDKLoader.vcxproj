@@ -89,6 +89,11 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
+  <!-- mscoree.lib oficial del SDK .NET Framework (lo necesita /clr para __CorDllMain@12).
+       Se puede sobreescribir con /p:NetFxSdkUm=<dir> si esta en otra ubicacion. -->
+  <PropertyGroup>
+    <NetFxSdkUm Condition="'$(NetFxSdkUm)'==''">$(MSBuildProgramFiles32)\Windows Kits\NETFXSDK\4.8\Lib\um</NetFxSdkUm>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -98,6 +103,7 @@
     </ClCompile>
     <Link>
       <AdditionalDependencies />
+      <AdditionalLibraryDirectories>$(NetFxSdkUm)\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -119,6 +125,7 @@
     </ClCompile>
     <Link>
       <AdditionalDependencies />
+      <AdditionalLibraryDirectories>$(NetFxSdkUm)\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
