@@ -25,7 +25,7 @@ namespace VCTest
 
         void GameTick()
         {
-            if (IsKeyPressed(Keys.F5)) // Spawn Ped
+            if (IsKeyJustPressed(Keys.F5)) // Spawn Ped (edge: fires once per press, not every frame)
             {
                 CStreaming.RequestModel(7, StreamingFlags.PriorityRequest);
                 CStreaming.LoadAllRequestedModels(false);
@@ -40,7 +40,7 @@ namespace VCTest
                 }
             }
 
-            if (IsKeyPressed(Keys.F6)) // Spawn Vehicle
+            if (IsKeyJustPressed(Keys.F6)) // Spawn Vehicle
             {
                 CStreaming.RequestModel(232, StreamingFlags.PriorityRequest);
                 CStreaming.LoadAllRequestedModels(false);
@@ -52,7 +52,7 @@ namespace VCTest
                 CWorld.Add(car);
             }
 
-            if (IsKeyPressed(Keys.F7))
+            if (IsKeyJustPressed(Keys.F7))
             {
                 // set_weather 5 (HURRICANE)
                 Command[ScriptCommands.FORCE_WEATHER_NOW].Call((byte)5);

@@ -436,6 +436,10 @@ namespace GTASDK
                 _missionStateSeeded = false;
                 _onMission = false;
 
+                // The per-frame sampler is gone with the hooks: the keyboard queries fall back
+                // to Windows until the catalog is installed again.
+                _keyboardPolled = false;
+
                 _installed = false;
             }
         }
@@ -587,37 +591,77 @@ namespace GTASDK
         private static readonly bool[] KeyPressed = new bool[256];
         private static readonly bool[] KeyReleased = new bool[256];
 
-        /// <summary>True while the key is down (state of the current frame).</summary>
-        public static bool IsKeyDown(Keys key)
-        {
-            return KeyDown[(int)key];
-        }
+        /// <summary>
+        /// Samples whether a key (Windows virtual-key code) is down in the running game. The
+        /// game layer registers it — Vice City hands over the keyboard buffers of
+        /// <c>CPad.NewKeyState</c> — so the catalog reports the very input the game sees.
+        /// While it is null (no game layer registered it) Windows is sampled instead.
+        /// Set once at startup, read from the game thread.
+        /// </summary>
+        private static Func<int, bool> _keySampler;
 
-        /// <summary>True only on the frame the key went down (no repeats).</summary>
-        public static bool IsKeyJustPressed(Keys key)
-        {
-            return KeyPressed[(int)key];
-        }
+        /// <summary>True once <see cref="PollKeyboard"/> has run at least once (hooks installed).</summary>
+        private static volatile bool _keyboardPolled;
 
-        /// <summary>True only on the frame the key was released.</summary>
-        public static bool IsKeyJustReleased(Keys key)
+        /// <summary>
+        /// Registers the function used to sample the keyboard of the game (see
+        /// <see cref="_keySampler"/>). Pass null to go back to sampling Windows.
+        /// </summary>
+        public static void SetKeySampler(Func<int, bool> sampler)
         {
-            return KeyReleased[(int)key];
+            _keySampler = sampler;
         }
 
         /// <summary>
-        /// Samples the keyboard once per frame and turns the Windows state into down/up
+        /// True while the key is down (state of the current frame). While the catalog is not
+        /// polling (hooks not installed) there is no frame state, so a live read of the Windows
+        /// key state is returned instead.
+        /// </summary>
+        public static bool IsKeyDown(Keys key)
+        {
+            if (_keyboardPolled)
+                return KeyDown[(int)key];
+            return (GetAsyncKeyState((int)key) & 0x8000) != 0;
+        }
+
+        /// <summary>
+        /// True only on the frame the key went down (no repeats). Requires the catalog to be
+        /// polling, i.e. the hooks of Vice City 1.0 EN installed; otherwise it is always false.
+        /// </summary>
+        public static bool IsKeyJustPressed(Keys key)
+        {
+            return _keyboardPolled && KeyPressed[(int)key];
+        }
+
+        /// <summary>
+        /// True only on the frame the key was released. Like <see cref="IsKeyJustPressed"/>,
+        /// it requires the catalog to be polling.
+        /// </summary>
+        public static bool IsKeyJustReleased(Keys key)
+        {
+            return _keyboardPolled && KeyReleased[(int)key];
+        }
+
+        /// <summary>
+        /// Samples the keyboard once per frame and turns the state of the frame into down/up
         /// transitions, which is what <see cref="Keyboard"/>, <see cref="IsKeyJustPressed"/> and
-        /// <see cref="IsKeyJustReleased"/> report. Called from the GameProcess hook.
+        /// <see cref="IsKeyJustReleased"/> report. The sample comes from the game when a sampler
+        /// was registered (<see cref="SetKeySampler"/>), from Windows otherwise. Called from the
+        /// GameProcess hook, after the original <c>CGame::Process</c> has already refreshed the
+        /// pads of the frame.
         /// </summary>
         private static void PollKeyboard()
         {
             Array.Clear(KeyPressed, 0, KeyPressed.Length);
             Array.Clear(KeyReleased, 0, KeyReleased.Length);
 
+            Func<int, bool> sampler = _keySampler;
+
             for (int key = 1; key < KeyDown.Length; key++)
             {
-                bool down = (GetAsyncKeyState(key) & 0x8000) != 0;
+                bool down = sampler != null
+                    ? sampler(key)
+                    : (GetAsyncKeyState(key) & 0x8000) != 0;
                 if (down == KeyDown[key])
                     continue;
 
@@ -631,6 +675,8 @@ namespace GTASDK
                 if (handler != null)
                     Raise(handler, key, !down);
             }
+
+            _keyboardPolled = true;
         }
         #endregion
 

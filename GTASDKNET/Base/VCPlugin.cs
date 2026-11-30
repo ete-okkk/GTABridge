@@ -6,9 +6,6 @@ namespace GTASDK.ViceCity
 {
     public class VCPlugin
     {
-        [DllImport("USER32.dll")]
-        static extern short GetKeyState(int nVirtKey);
-
         [DllImport("kernel32")]
         public static extern bool AllocConsole();
 
@@ -23,9 +20,30 @@ namespace GTASDK.ViceCity
         /// <summary>Boolean telling whether the game is paused.</summary>
         private const int IsPausedAddress = 0x869668;
 
+        /// <summary>
+        /// True while the key is down. Backed by the keyboard state of the game itself
+        /// (<c>CPad.NewKeyState</c>, sampled once per frame by <see cref="GameEvents"/>), so it
+        /// reports what the game sees; when the event catalog could not install its hooks it
+        /// degrades to a live read of the Windows key state.
+        /// </summary>
         public bool IsKeyPressed(Keys key)
         {
-            return (GetKeyState((int)key) & 0x8000) != 0;
+            return GameEvents.IsKeyDown(key);
+        }
+
+        /// <summary>
+        /// True only on the frame the key went down (no repeats): the edge the game reacts to.
+        /// Use this for one-shot actions (spawning, toggles) instead of <see cref="IsKeyPressed"/>.
+        /// </summary>
+        public bool IsKeyJustPressed(Keys key)
+        {
+            return GameEvents.IsKeyJustPressed(key);
+        }
+
+        /// <summary>True only on the frame the key was released.</summary>
+        public bool IsKeyJustReleased(Keys key)
+        {
+            return GameEvents.IsKeyJustReleased(key);
         }
 
         /// <summary>
@@ -39,6 +57,11 @@ namespace GTASDK.ViceCity
             {
                 if (_tickHook != null)
                     return;
+
+                // The event catalog samples the keyboard once per frame from CGame::Process;
+                // give it the keyboard buffers of the game so plugins see the same input.
+                GameEvents.SetKeySampler(CPad.IsKeyDown);
+
                 InstallHooks();
             }
         }

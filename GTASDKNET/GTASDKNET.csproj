@@ -95,6 +95,10 @@
     <Compile Include="Generated\ViceCity\CEntity.Methods.cs" />
     <Compile Include="Generated\ViceCity\CPopulation.Fields.cs" />
     <Compile Include="ViceCity\CCivilianPed.cs" />
+    <Compile Include="ViceCity\CControllerState.cs" />
+    <Compile Include="ViceCity\CPad.cs" />
+    <Compile Include="Generated\ViceCity\CPad.Fields.cs" />
+    <Compile Include="ViceCity\CKeyboardState.cs" />
     <Compile Include="Base\CVector.cs" />
     <Compile Include="Base\GameVersion.cs" />
     <Compile Include="Base\Main.cs" />

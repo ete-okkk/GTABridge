@@ -39,7 +39,19 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
 - **Este PC no tiene el targeting pack de .NET Framework 4.8** → sin `TargetFrameworkRootPath` sale `MSB3644`. Referencias ya descargadas en `...\Temp\opencode\nf48\build\` (paquete `Microsoft.NETFramework.ReferenceAssemblies.net48`). Si esa carpeta ya no existe, descargarla de nuevo (nuget.org, es un .zip) o instalar el *Developer Pack* de .NET 4.8.
 - Config **Debug compila, Release también** (Release necesitaba `/unsafe`; ya está en el csproj).
 - Si NO quieres tocar las carpetas de despliegue, pasa **siempre** `/p:OutputPath=bin\X\`.
-- Para validar consumidores: `VCTest`, `IIIExample`, `SAExample`, `VCVBExample` compilan todos.
+- Para validar consumidores: `VCTest`, `IIIExample`, `SAExample`, `VCVBExample` compilan todos. Solución completa: `& $MSB GTASDK.NET.sln /p:Configuration=Debug /p:OutputPath=bin\Debug\ /p:TargetFrameworkRootPath="$REF"`.
+
+### Compilar el loader (`GTASDKLoader` → `GTASDKLoader.asi`)
+
+```powershell
+& $MSB GTASDKLoader\GTASDKLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
+  /p:PlatformToolset=v145 /p:WindowsTargetPlatformVersion=10.0.26100.0 `
+  /p:OutDir="$env:TEMP\opencode\loader\" /p:TargetFrameworkRootPath="$REF" /v:minimal /nologo
+```
+
+- El vcxproj trae `PlatformToolset=v141` y SDK `10.0.17763.0`, **ninguno de los dos instalados** → hay que pasarlos a mano (sólo hay `v145` y `10.0.26100.0`). `OutDir` también, porque el del proyecto es `D:\GTAVC\` y D: no existe (aviso MSB8029 benigno).
+- `/clr` necesita `mscoree.lib` → **no generarlo ni fakearlo**: está en `C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\Lib\um\x86\mscoree.lib` (exporta `__CorDllMain@12`, exactamente lo que pide el CRT). El vcxproj lo referencia con la propiedad `NetFxSdkUm` (override: `/p:NetFxSdkUm=<dir>`).
+- Verificación: `dumpbin /imports GTASDKLoader.asi` → `mscoree.dll … _CorDllMain` **por nombre** (hint 76 = el export real de `SysWOW64\mscoree.dll`), así que resuelve en runtime.
 
 **⚠️ El csproj es estilo viejo: al añadir un archivo .cs hay que meter `<Compile Include="..." />` a mano o no se compila.**
 
@@ -69,7 +81,7 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
 6. `Scripting`/`Command.Call` debe correr **en el hilo del juego** (dentro de `GameTicking`), no en hilos propios. Buffers estáticos y con lock.
 7. Los argumentos de script soportados: `int, uint, short, ushort, byte, sbyte, bool, float, double, Enum`. Otros lanzan `NotSupportedException` (antes se ignoraban en silencio).
 8. `SourceCompiler` usa `csc.exe` del Framework → **las fuentes `.cs` en caliente son C# 5** (sin interpolación, `nameof`, expression-bodied). Un plugin precompilado `X.net.dll` puede usar C# moderno.
-9. No modifiques `GTASDKLoader/` salvo que el arranque se rompa: es lo único que arranca el SDK.
+9. No modifiques `GTASDKLoader/` salvo que el arranque se rompa: es lo único que arranca el SDK. (Único cambio hecho hasta hoy: apuntar `mscoree.lib` al del NETFXSDK 4.8 para que linkue `/clr` — ver §2; sin la librería oficial el `.asi` no se construye.)
 
 ---
 
@@ -124,11 +136,15 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
       Pendiente de esta fase: `PreReset`/`PostReset` (los call-sites D3D 0x65CE83/0x65CDFB apuntan a rutinas sin prologue verificado; falta identificarlas) y probar todo en partida.
 - [x] Desuscripción/limpieza y des/habilitar plugin en caliente.
       Hecho: `-=` normal de C#; `GameEvents.Enabled` (interruptor maestro), `GameEvents.SetPluginEnabled("Tipo.Plugin", false)` (omite a los suscriptores de ese tipo sin desuscribir; funciona con lambdas porque sube al tipo externo), `GameEvents.Uninstall()` (desengancha; nunca llamarse a sí mismo desde un handler).
-- Smoke test: `%TEMP%\opencode\phasea\PhaseATest.cs` → **59/59** (instalación guardada fuera del juego, idempotencia, verificación de las 10 direcciones contra el fichero, interruptores, aislamiento de excepciones y teclado con transiciones reales).
+- Smoke test: `%TEMP%\opencode\phasea\PhaseATest.cs` → **85/85** (instalación guardada fuera del juego, idempotencia, verificación de las 10 direcciones contra el fichero, interruptores, aislamiento de excepciones, teclado con transiciones reales + 26 checks de Fase C: tamaños/layout de `CControllerState`/`CPad`/`CKeyboardState`, `IsKeyDown` contra un buffer falso en las tres zonas del teclado, round-trip de campos de `CPad`). Se compila con Roslyn csc y `/platform:x86` contra `GTASDKNET\bin\Debug\GTASDKNET.dll`.
 
 ### Fase C — Input
-- [ ] `CPad` (estados de mando/teclado del juego) en vez de `GetKeyState` de Windows.
-- [ ] Detección down/up/repeat real (`IsKeyJustPressed`; hoy F5 dispara cada frame).
+- [x] `CPad` (estados de mando/teclado del juego) en vez de `GetKeyState` de Windows.
+      Hecho: `ViceCity/CPad.cs` (getters y `*JustDown` thiscall, `GetPad`/`UpdatePads`/`UpdateMouse`… cdecl, y los snapshots `TempKeyState` 0x864A00 → `NewKeyState` 0x7D15A8 → `OldKeyState` 0x7DDB88), `Generated/ViceCity/CPad.Fields.cs` (offsets, `_Size` 0x114), `ViceCity/CControllerState.cs` (struct de 21 `short`, 0x2A) y `ViceCity/CKeyboardState.cs` (0x270 = `FKeys[12]` + `standardKeys[256]` + 44 campos con nombre `esc..apps`).
+      **Clave de `CKeyboardState.IsKeyDown(vk)`**: el juego reparte cada tecla entre las tres zonas (VK normal → `standardKeys`, F1..F12 → `FKeys`, 44 teclas especiales → campos con nombre vía códigos 1000+i), así que **hay que mirar las tres**; `VK_SHIFT`/`VK_RETURN`… apuntan a varios campos (genérico + lateral).
+- [x] Detección down/up/repeat real (`IsKeyJustPressed`; hoy F5 dispara cada frame).
+      Hecho: `GameEvents` muestrea 1×/frame y guarda transiciones (`PollKeyboard`, tras el `CGame::Process` original → `CPad::UpdatePads` ya corrió); `VCPlugin` expone `IsKeyPressed` (estado), `IsKeyJustPressed` y `IsKeyJustReleased` delegando en `GameEvents`. Fuente = teclado del juego: `VCPlugin.PluginInit` hace `GameEvents.SetKeySampler(CPad.IsKeyDown)`; sin sampler → `GetAsyncKeyState`. Sin hooks instalados `IsKeyJustPressed/Released` devuelven `false` (no hay frame que muestrear) y `IsKeyDown` cae a `GetAsyncKeyState`. `VCTest` usa ya `IsKeyJustPressed` en F5/F6/F7.
+      Pendiente de prueba en partida: F5/F6/F7 disparan **una sola vez** por pulsación.
 
 ### Fase D — Scripting
 - [ ] `Invoke<opcode>(...)` tipado en vez de `params object[]`.
@@ -136,7 +152,7 @@ $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso ab
 - [ ] `CTheScripts`: `Globals[]`, `Locals[]`, `StartNewScript`, lista de threads.
 
 ### Fase E — Clases plugin-sdk para VC *(el grueso del trabajo)*
-- [ ] Bloque 1: `CPad`, `CTimer`, `CCamera`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`.
+- [ ] Bloque 1: `CTimer`, `CCamera`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`. (`CPad` ya está, hecho en la Fase C.)
 - [ ] Bloque 2: `CPedStats`, `CPedIntelligence`/`CTask`, `CEventHandler`, `CCarCtrl`, `CReferences`, `CPopulation` completo.
 - [ ] Bloque 3: `CRenderer`, `CModelInfo`/`CVehicleModelInfo`, `CTxdStore`, `CVisibilityPlugins`.
 - [ ] Bloque 4: `CCollision`/`CColModel`/`CColPoint`, `CPathFind`, `CRadar`, `CZone`, `CGarages`, `CScene`.

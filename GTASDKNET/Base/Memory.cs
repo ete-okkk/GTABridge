@@ -91,6 +91,18 @@ namespace GTASDK
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe void WriteRect(int pointer, CRect rect) => *(CRect*)pointer = rect;
 
+        /// <summary>
+        /// Reads a structure of an unmanaged type straight from game memory (no marshalling,
+        /// no intermediate buffer). The type layout must match the native one
+        /// (see <see cref="System.Runtime.InteropServices.StructLayoutAttribute"/>).
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static unsafe T ReadStruct<T>(int pointer) where T : unmanaged => *(T*)pointer;
+
+        /// <summary>Writes a structure of an unmanaged type straight into game memory.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static unsafe void WriteStruct<T>(int pointer, T value) where T : unmanaged => *(T*)pointer = value;
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe void CopyRegion(int target, int source, uint length)
         {
