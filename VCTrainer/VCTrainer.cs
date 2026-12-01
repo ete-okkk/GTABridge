@@ -56,6 +56,8 @@ namespace VCTrainer
         /// <summary>Altura de referencia del HUD de Vice City (RsGlobal se inicializa a 640x448).</summary>
         private const float BaseHeight = 448f;
 
+        private bool _hudLoggedOnce;
+
         public VCTrainer(string[] cmdLine)
         {
             _options = new[]
@@ -245,6 +247,12 @@ namespace VCTrainer
                 float h = CScreen.MaximumHeight;
                 if (w < 64f || h < 64f) { w = 640f; h = 448f; } // fallback seguro
                 float s = h / BaseHeight;                       // factor de resolucion
+
+                if (!_hudLoggedOnce)
+                {
+                    _hudLoggedOnce = true;
+                    Console.WriteLine($"[VCTrainer] HUD: espacio {w:0}x{h:0}, escala {s:0.###}");
+                }
 
                 // --- fuente HEADING (la de los titulos de GTA VC) ---
                 CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);
