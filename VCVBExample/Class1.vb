@@ -12,7 +12,7 @@ Public Class VBExample
 
     Public Sub GameTick() Handles MyBase.GameTicking
         If IsKeyPressed(Keys.F5) Then
-            CStreaming.RequestModel(7, StreamingFlags.GameRequest)
+            CStreaming.RequestModel(7, StreamingFlags.GameRequired)
             CStreaming.LoadAllRequestedModels(False)
             If CStreaming.GetInfoForModel(7).LoadState = StreamingLoadState.Loaded Then
                 Dim p = New CCivilianPed(PedType.CIVFEMALE, 7)

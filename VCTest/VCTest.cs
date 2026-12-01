@@ -66,6 +66,76 @@ namespace VCTest
             {
                 TestFaseEBloque5();
             }
+
+            // ===== Completar CStreaming / CWorld ===== (Home)
+            if (IsKeyJustPressed(Keys.Home))
+            {
+                TestStreamingWorld();
+            }
+        }
+
+        void TestStreamingWorld()
+        {
+            Console.WriteLine("===== CStreaming / CWorld TESTS =====");
+
+            var player = CPed.FindPlayerPed();
+            CVector ppos = player.Placement.pos;
+
+            // ---- CStreaming: globals + HasModelLoaded ----
+            try {
+                Console.WriteLine($"CStreaming: infoForModel@0x{CStreaming.InfoForModelAddress:X} numModelsRequested={CStreaming.NumModelsRequested} numPriorityRequests={CStreaming.NumPriorityRequests} currentPedGrp={CStreaming.CurrentPedGrp} disableStreaming={CStreaming.DisableStreaming}");
+                Console.WriteLine($"  HasModelLoaded(0)={CStreaming.HasModelLoaded(0)} HasModelLoaded(7)={CStreaming.HasModelLoaded(7)} HasModelLoaded(210)={CStreaming.HasModelLoaded(210)} IsObjectInCdImage(0)={CStreaming.IsObjectInCdImage(0)}");
+                var info = CStreaming.GetInfoForModel(0);
+                Console.WriteLine($"  info[0]: loadState={info.LoadState} flags=0x{info.Flags:X} modelIndex={info.ModelIndex} cdPosn=0x{info.CDPosition:X} cdSize={info.CDSize}");
+            } catch (Exception ex) { Console.WriteLine($"CStreaming error: {ex.Message}"); }
+
+            // ---- CWorld: players + grid ----
+            try {
+                Console.WriteLine($"CWorld: playerInFocus={CWorld.PlayerInFocus} scanCode={CWorld.CurrentScanCode} includeDeadPeds={CWorld.IncludeDeadPeds} includeBikers={CWorld.IncludeBikers} doingCarCollisions={CWorld.DoingCarCollisions}");
+                var cp = CWorld.Player;
+                Console.WriteLine($"  CWorld.Player: money={cp.Money} state={cp.PlayerState}");
+                Console.WriteLine($"  sector de jugador: ({CWorld.GetSectorIndexX(ppos.X)},{CWorld.GetSectorIndexY(ppos.Y)}) world=({CWorld.GetWorldX(CWorld.GetSectorIndexX(ppos.X)):F0},{CWorld.GetWorldY(CWorld.GetSectorIndexY(ppos.Y)):F0})");
+            } catch (Exception ex) { Console.WriteLine($"CWorld error: {ex.Message}"); }
+
+            // ---- CWorld: FindGroundZForCoord (comparar con Z del jugador) ----
+            try {
+                float gz = CWorld.FindGroundZForCoord(ppos.X, ppos.Y);
+                Console.WriteLine($"  FindGroundZForCoord({ppos.X:F1},{ppos.Y:F1})={gz:F2} (player Z={ppos.Z:F2})");
+            } catch (Exception ex) { Console.WriteLine($"FindGroundZForCoord error: {ex.Message}"); }
+
+            // ---- CWorld: líne of sight ----
+            try {
+                CVector from = ppos;
+                CVector above = new CVector(ppos.X, ppos.Y, ppos.Z + 5.0f);
+                bool clear = CWorld.GetIsLineOfSightClear(ref from, ref above, true, false, false, false, false, false, false);
+                Console.WriteLine($"  GetIsLineOfSightClear(player, player+5Z)={clear}");
+            } catch (Exception ex) { Console.WriteLine($"GetIsLineOfSightClear error: {ex.Message}"); }
+
+            // ---- CWorld: iteración (FindObjectsInRange) ----
+            try {
+                short maxCount = 16;
+                IntPtr entities = Memory.AllocateZeroed((uint)(maxCount * 4));
+                IntPtr count = Memory.AllocateZeroed(2);
+                CVector pos = ppos;
+                CWorld.FindObjectsInRange(ref pos, 30.0f, true, count, maxCount, entities, false, true, true, true, false);
+                short n = Memory.ReadInt16(count.ToInt32());
+                Console.WriteLine($"  FindObjectsInRange(player, 30, b2D) -> count={n}");
+                int show = Math.Min((int)n, 5);
+                for (int i = 0; i < show; i++) {
+                    int e = Memory.ReadInt32(entities.ToInt32() + i * 4);
+                    if (e == 0) continue;
+                    var ent = new CEntity((IntPtr)e);
+                    Console.WriteLine($"    entity[{i}] @0x{e:X} model={ent.ModelIndex}");
+                }
+            } catch (Exception ex) { Console.WriteLine($"FindObjectsInRange error: {ex.Message}"); }
+
+            // ---- CWorld: TestSphereAgainstWorld ----
+            try {
+                var hit = CWorld.TestSphereAgainstWorld(ppos, 5.0f, null, true, true, true, true, false, false);
+                Console.WriteLine($"  TestSphereAgainstWorld(player, r=5)={(hit != null ? "0x" + hit.BaseAddress.ToString("X") + " model=" + hit.ModelIndex : "null")}");
+            } catch (Exception ex) { Console.WriteLine($"TestSphereAgainstWorld error: {ex.Message}"); }
+
+            Console.WriteLine("===== FIN TESTS =====");
         }
 
         // Dibuja texto con CFont mientras _drawBloque5Text esté activo (se engancha al

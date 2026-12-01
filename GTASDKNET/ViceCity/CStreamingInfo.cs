@@ -1,66 +1,113 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Runtime.CompilerServices;
 
 namespace GTASDK.ViceCity
 {
-    public enum StreamingLoadState 
+    /// <summary>Estado de carga de un modelo (plugin-sdk CStreamingInfo.h).</summary>
+    public enum StreamingLoadState
     {
-        NotLoaded,
-        Loaded,
-        Requested,
-        Channeled,
-        Finishing
+        NotLoaded = 0,
+        Loaded = 1,
+        Requested = 2,
+        Channeled = 3,
+        Finishing = 4
     }
+
+    /// <summary>
+    /// Flags de streaming (plugin-sdk CStreamingInfo.h, <c>eStreamingFlags</c>).
+    /// <para><b>OJO</b>: los valores anteriores del wrapper (0x1/0x2/0x8/0x10) eran incorrectos.
+    /// Los reales son los de plugin-sdk: GAME_REQUIRED=0x2, MISSION_REQUIRED=0x4,
+    /// KEEP_IN_MEMORY=0x8, PRIORITY_REQUEST=0x10, SCM_COMMAND_FLAG=0x16.</para>
+    /// </summary>
     public enum StreamingFlags
     {
-        GameRequest = 0x1,
-        MissionRequest = 0x2,
-        PriorityRequest = 0x8,
-        NotVisible = 0x10
-    };
+        GameRequired = 0x2,
+        MissionRequired = 0x4,
+        KeepInMemory = 0x8,
+        PriorityRequest = 0x10,
+        ScmCommand = 0x16
+    }
 
-    
+    /// <summary>
+    /// CStreamingInfo wrapper (Vice City 1.0 EN). Size: <b>0x14</b>.
+    /// Layout verificado contra plugin-sdk (CStreamingInfo.h) y contra el desensamblado
+    /// (<c>CStreaming::LoadAllRequestedModels</c> 0x40B5F0 lee flags en base+0x9, CdPosn en
+    /// base+0xC y CdSize en base+0x10, con base = <see cref="CStreaming.InfoForModelAddress"/>).
+    /// <para><b>Corregido</b>: los offsets anteriores (ModelIndex 0xB, CdPosn 0xD, CdSize 0x11)
+    /// estaban desplazados +1.</para>
+    /// </summary>
     public class CStreamingInfo
     {
+        public const uint _Size = 0x14;
+
         public int BaseAddress;
 
         public CStreamingInfo(IntPtr Address) => BaseAddress = Address.ToInt32();
+        public CStreamingInfo(int Address) => BaseAddress = Address;
 
-        public CStreamingInfo Next => new CStreamingInfo((IntPtr)Memory.ReadInt32(BaseAddress + 0x0));
-        public CStreamingInfo Previous => new CStreamingInfo((IntPtr)Memory.ReadInt32(BaseAddress + 0x4));
+        public CStreamingInfo Next
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                int p = Memory.ReadInt32(BaseAddress + 0x0);
+                return p == 0 ? null : new CStreamingInfo(p);
+            }
+        }
 
+        public CStreamingInfo Previous
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                int p = Memory.ReadInt32(BaseAddress + 0x4);
+                return p == 0 ? null : new CStreamingInfo(p);
+            }
+        }
+
+        /// <summary>uchar @ 0x8 (ver <see cref="StreamingLoadState"/>).</summary>
         public StreamingLoadState LoadState
         {
-            get => (StreamingLoadState)(Memory.ReadByte(BaseAddress + 0x8));
-            set => Memory.WriteByte(BaseAddress + 0x8, Convert.ToByte(value));
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => (StreamingLoadState)Memory.ReadByte(BaseAddress + 0x8);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x8, (byte)value);
         }
 
-        public StreamingFlags Flags
+        /// <summary>uchar @ 0x9 (ver <see cref="StreamingFlags"/>).</summary>
+        public byte Flags
         {
-            get => (StreamingFlags)(Memory.ReadByte(BaseAddress + 0x9));
-            set => Memory.WriteByte(BaseAddress + 0x9, Convert.ToByte(value));
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + 0x9);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x9, value);
         }
 
+        /// <summary>short @ 0xA.</summary>
         public short ModelIndex
         {
-            get => Memory.ReadInt16(BaseAddress + 0xB);
-            set => Memory.WriteInt16(BaseAddress + 0xB, value);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadInt16(BaseAddress + 0xA);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt16(BaseAddress + 0xA, value);
         }
 
-        public int CDPosition
+        /// <summary>uint @ 0xC.</summary>
+        public uint CDPosition
         {
-            get => Memory.ReadInt32(BaseAddress + 0xD);
-            set => Memory.WriteInt32(BaseAddress + 0xD, value);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadUInt32(BaseAddress + 0xC);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteUInt32(BaseAddress + 0xC, value);
         }
 
-        public int CDSize
+        /// <summary>uint @ 0x10.</summary>
+        public uint CDSize
         {
-            get => Memory.ReadInt32(BaseAddress + 0x11);
-            set => Memory.WriteInt32(BaseAddress + 0x11, value);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadUInt32(BaseAddress + 0x10);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteUInt32(BaseAddress + 0x10, value);
         }
     }
-
 }
