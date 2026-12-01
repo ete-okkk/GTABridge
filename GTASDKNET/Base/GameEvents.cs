@@ -78,6 +78,9 @@ namespace GTASDK
         /// <summary>CHud::Draw: draws the HUD (plugin-sdk: drawHudEvent).</summary>
         private static readonly HookSpec SpecDrawHud = new HookSpec("DrawHud", 0x557320,
             new byte[] { 0x53, 0x56, 0x57, 0x55, 0x81 });
+        /// <summary>CMenuManager::PrintMap: draws the big map of the front-end (pause map).</summary>
+        private static readonly HookSpec SpecDrawMenuMap = new HookSpec("DrawMenuMap", 0x49A5B7,
+            new byte[] { 0x53, 0x56, 0x57, 0x55, 0x89 }); // push ebx; push esi; push edi; push ebp; mov ebx,ecx
         /// <summary>CGame::ReInitGameObjectVariables: a game was loaded/restarted (plugin-sdk: restartGameEvent).</summary>
         private static readonly HookSpec SpecRestartGame = new HookSpec("RestartGame", 0x4A4850,
             new byte[] { 0x53, 0x55, 0xE8, 0x29, 0x7C });
@@ -92,7 +95,7 @@ namespace GTASDK
         private static readonly HookSpec[] Specs = new HookSpec[]
         {
             SpecInitGame, SpecExitGame, SpecGameProcess, SpecProcessScripts, SpecInitScripts,
-            SpecDraw, SpecDrawAfterFade, SpecDrawHud, SpecRestartGame, SpecIsPlayerOnAMission
+            SpecDraw, SpecDrawAfterFade, SpecDrawHud, SpecDrawMenuMap, SpecRestartGame, SpecIsPlayerOnAMission
         };
 
         /// <summary>CWorld::Players (CPlayerInfo[2]), player 0 starts here.</summary>
@@ -114,6 +117,10 @@ namespace GTASDK
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool CdeclFunction();
 
+        /// <summary>Detour of a thiscall game function that takes no arguments (ecx = this).</summary>
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void ThisCallAction(IntPtr _this);
+
         /// <summary>Kept for the lifetime of the process: EasyHook unhooks from the finalizer.</summary>
         private static readonly List<Memory.HookHandle> Hooks = new List<Memory.HookHandle>();
 
@@ -128,6 +135,7 @@ namespace GTASDK
         private static CdeclAction _render2dStuff;
         private static CdeclAction _hudDrawAfterFade;
         private static CdeclAction _hudDraw;
+        private static ThisCallAction _printMap;
         private static CdeclAction _reInitGameObjects;
 
         /// <summary>CTheScripts::IsPlayerOnAMission, bound when its bytes match the build.</summary>
@@ -160,6 +168,14 @@ namespace GTASDK
 
         /// <summary>After CHud::Draw: draw overlays on top of the HUD here.</summary>
         public static event GameEventHandler DrawHud;
+
+        /// <summary>
+        /// After <c>CMenuManager::PrintMap</c>: the big map of the front-end (pause map) has just
+        /// been drawn, so this is the place to overlay on it (the front-end never runs
+        /// <see cref="DrawHud"/>). Check <see cref="ViceCity.CMenuManager.CurrentMenuPage"/> ==
+        /// <c>MENUPAGE_MAP</c> to know the map is the active page.
+        /// </summary>
+        public static event GameEventHandler DrawMenuMap;
 
         /// <summary>After CHud::DrawAfterFade: draws on top of the screen fade.</summary>
         public static event GameEventHandler DrawAfterFade;
@@ -287,6 +303,10 @@ namespace GTASDK
                 InstallEvent<CdeclAction>(SpecDrawHud,
                     new CdeclAction(HudDrawHook),
                     delegate(CdeclAction original) { _hudDraw = original; });
+
+                InstallEvent<ThisCallAction>(SpecDrawMenuMap,
+                    new ThisCallAction(PrintMapHook),
+                    delegate(ThisCallAction original) { _printMap = original; });
 
                 InstallEvent<CdeclAction>(SpecRestartGame,
                     new CdeclAction(ReInitGameObjectsHook),
@@ -432,6 +452,7 @@ namespace GTASDK
                 _render2dStuff = null;
                 _hudDrawAfterFade = null;
                 _hudDraw = null;
+                _printMap = null;
                 _reInitGameObjects = null;
                 _isPlayerOnAMission = null;
                 _missionStateSeeded = false;
@@ -514,6 +535,13 @@ namespace GTASDK
             if (_hudDraw != null)
                 _hudDraw();
             Raise(DrawHud);
+        }
+
+        private static void PrintMapHook(IntPtr _this)
+        {
+            if (_printMap != null)
+                _printMap(_this);
+            Raise(DrawMenuMap);
         }
 
         private static void ReInitGameObjectsHook()

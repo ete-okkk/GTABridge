@@ -67,9 +67,65 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _DrawAnyRectFn(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
             ref CRGBA c1, ref CRGBA c2, ref CRGBA c3, ref CRGBA c4);
+        /// <summary>
+        /// Dibuja un quad de 4 puntos arbitrarios. <b>OJO:</b> internamente es un <b>triangle
+        /// strip</b> de 4 vértices y su 2º triángulo se forma como <c>(v2,v1,v3)</c>, así que pasar
+        /// los puntos en <b>orden perimetral</b> (p.ej. SW→SE→NE→NW) produce un <b>"bowtie"</b>: un
+        /// triángulo sale invertido → una zona queda transparente y la opuesta con doble alpha.
+        /// Para quads/triángulos sueltos usa <see cref="DrawQuad"/>/<see cref="DrawTriangle"/>, que
+        /// evitan el problema.
+        /// </summary>
         public static void DrawAnyRect(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
             ref CRGBA c1, ref CRGBA c2, ref CRGBA c3, ref CRGBA c4)
             => Memory.CallFunction<_DrawAnyRectFn>(0x5779B0)(x1, y1, x2, y2, x3, y3, x4, y4, ref c1, ref c2, ref c3, ref c4);
+
+        /// <summary>
+        /// Dibuja un <b>triángulo</b> sólido del color <paramref name="color"/>. Evita el "bowtie"
+        /// de <see cref="DrawAnyRect"/> pasando el 4º vértice repetido (el strip pinta exactamente
+        /// un triángulo).
+        /// </summary>
+        public static void DrawTriangle(float x1, float y1, float x2, float y2, float x3, float y3, ref CRGBA color)
+            => DrawAnyRect(x1, y1, x2, y2, x3, y3, x3, y3, ref color, ref color, ref color, ref color);
+
+        /// <summary>
+        /// Dibuja un <b>quad convexo</b> con perímetro <c>p1→p2→p3→p4</c> como 2 triángulos exactos
+        /// (evita el "bowtie" de <see cref="DrawAnyRect"/>). Ver <see cref="DrawTriangle"/>.
+        /// </summary>
+        public static void DrawQuad(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, ref CRGBA color)
+        {
+            DrawTriangle(x1, y1, x2, y2, x3, y3, ref color);
+            DrawTriangle(x1, y1, x3, y3, x4, y4, ref color);
+        }
+
+        /// <summary>
+        /// Rellena un <b>polígono convexo</b> (puntos en cualquier orden) como un abanico de
+        /// triángulos desde su centroide. Los vértices se reordenan por ángulo alrededor del
+        /// centroide antes de triangular, así que es robusto y nunca genera "bowtie".
+        /// </summary>
+        public static void DrawConvexPolygon(CVector2D[] points, ref CRGBA color)
+        {
+            if (points == null || points.Length < 3)
+                return;
+
+            int n = points.Length;
+            float cx = 0f, cy = 0f;
+            for (int i = 0; i < n; i++) { cx += points[i].X; cy += points[i].Y; }
+            cx /= n; cy /= n;
+
+            var pts = new CVector2D[n];
+            Array.Copy(points, pts, n);
+            Array.Sort(pts, delegate (CVector2D a, CVector2D b)
+            {
+                return Math.Atan2(a.Y - cy, a.X - cx).CompareTo(Math.Atan2(b.Y - cy, b.X - cx));
+            });
+
+            for (int i = 0; i < n; i++)
+            {
+                CVector2D a = pts[i];
+                CVector2D b = pts[(i + 1) % n];
+                DrawTriangle(cx, cy, a.X, a.Y, b.X, b.Y, ref color);
+            }
+        }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _DrawRect4Fn(ref CRect rect, ref CRGBA c1, ref CRGBA c2, ref CRGBA c3, ref CRGBA c4);

@@ -30,6 +30,20 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <!-- Auto-copy to game folder on build -->
+  <Target Name="CopyToGameFolder" AfterTargets="Build">
+    <PropertyGroup>
+      <GameFolder>C:\Program Files (x86)\Grand Theft Auto Vice City\GTASDK.NET\</GameFolder>
+    </PropertyGroup>
+    <MakeDir Directories="$(GameFolder)" Condition="!Exists('$(GameFolder)')" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameFolder)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(GameFolder)" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    <!-- Copia también el SDK: si se añade una API nueva (p.ej. GameEvents.DrawMenuMap) y el
+         GTASDKNET.dll desplegado queda viejo, el plugin peta con MissingMethodException. -->
+    <Copy SourceFiles="$(TargetDir)GTASDKNET.dll" DestinationFolder="$(GameFolder)" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)GTASDKNET.dll')" />
+    <Copy SourceFiles="$(TargetDir)GTASDKNET.pdb" DestinationFolder="$(GameFolder)" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)GTASDKNET.pdb')" />
+    <Message Importance="high" Text="Copied $(TargetFileName) + GTASDKNET.dll to $(GameFolder)" />
+  </Target>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />

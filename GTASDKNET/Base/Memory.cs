@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 
 namespace GTASDK
 {
@@ -469,13 +470,22 @@ namespace GTASDK
         /// </summary>
         public static HookHandle HookEx(IntPtr Address, Delegate functionDelegate, Action<HookHandle> beforeActivate)
         {
-            var hook = LocalHook.Create(Address, functionDelegate, null);
-            var handle = new HookHandle(hook);
-            if (beforeActivate != null)
-                beforeActivate(handle);
-            // Intercept every thread (0 is only a placeholder that never matches a real thread).
-            hook.ThreadACL.SetExclusiveACL(new int[] { 0 });
-            return handle;
+            // EasyHook activates a detour through a global barrier (ThreadACL). Installing one from
+            // a thread that is already executing another detour (a plugin ctor running inside a
+            // hook, an event handler such as Tick/Draw, etc.) makes the new hook never intercept:
+            // it silently stays inert. To make HookEx safe from ANY context, the hook is built and
+            // activated on a dedicated, never-hooked thread and the caller waits for it, so the
+            // synchronous contract (the returned handle is already live) is kept.
+            return HookInstaller.Run(delegate
+            {
+                var hook = LocalHook.Create(Address, functionDelegate, null);
+                var handle = new HookHandle(hook);
+                if (beforeActivate != null)
+                    beforeActivate(handle);
+                // Intercept every thread (0 is only a placeholder that never matches a real thread).
+                hook.ThreadACL.SetExclusiveACL(new int[] { 0 });
+                return handle;
+            });
         }
 
         /// <summary>
@@ -517,7 +527,84 @@ namespace GTASDK
 
             public void Dispose()
             {
-                _hook.Dispose();
+                // Unhooking is sensitive to the same EasyHook barrier: route it through the
+                // dedicated thread so it is safe to call from inside a hook (e.g. ExitGame).
+                HookInstaller.Run(delegate { _hook.Dispose(); });
+            }
+        }
+
+        /// <summary>
+        /// Runs EasyHook install/uninstall work on a dedicated thread. EasyHook's activation
+        /// barrier makes a detour installed from inside another detour never take effect, so every
+        /// hook is built, activated and removed here. Callers block until the work is done, keeping
+        /// the synchronous behaviour of <see cref="HookEx"/> and <see cref="HookHandle.Dispose"/>.
+        /// </summary>
+        private static class HookInstaller
+        {
+            private static readonly object Sync = new object();
+            private static readonly Queue<Action> Pending = new Queue<Action>();
+            private static readonly SemaphoreSlim Signal = new SemaphoreSlim(0);
+            private static Thread _thread;
+
+            public static T Run<T>(Func<T> work)
+            {
+                if (Thread.CurrentThread == _thread)
+                    return work();
+
+                T result = default(T);
+                Exception error = null;
+                using (var done = new ManualResetEventSlim(false))
+                {
+                    lock (Sync)
+                    {
+                        EnsureThread();
+                        Pending.Enqueue(delegate
+                        {
+                            try { result = work(); }
+                            catch (Exception ex) { error = ex; }
+                            finally { done.Set(); }
+                        });
+                    }
+                    Signal.Release();
+                    done.Wait();
+                }
+
+                if (error != null)
+                    throw new InvalidOperationException("EasyHook operation failed on the installer thread.", error);
+                return result;
+            }
+
+            public static void Run(Action work)
+            {
+                Run<object>(delegate { work(); return null; });
+            }
+
+            private static void EnsureThread()
+            {
+                if (_thread != null)
+                    return;
+                _thread = new Thread(Loop)
+                {
+                    IsBackground = true,
+                    Name = "GTASDK.HookInstaller"
+                };
+                _thread.Start();
+            }
+
+            private static void Loop()
+            {
+                while (true)
+                {
+                    Signal.Wait();
+                    Action work;
+                    lock (Sync)
+                    {
+                        if (Pending.Count == 0)
+                            continue;
+                        work = Pending.Dequeue();
+                    }
+                    work();
+                }
             }
         }
         #endregion

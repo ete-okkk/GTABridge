@@ -58,14 +58,16 @@ namespace VCTerritory
         // =====================================================================
         //  Nativo
         // =====================================================================
-        private const int PrintMapAddr = 0x49A5B7; // CMenuManager::PrintMap (thiscall, sin args)
-
-        // FrontEndMenuManager (CMenuManager, 0x869630)
-        private const int FeMenuAddr        = 0x869630;
-        private const int OffDrawRadarOrMap = 0x35;
-        private const int OffMapZoom        = 0x40;
-        private const int OffMapBaseX       = 0x44;
-        private const int OffMapBaseY       = 0x48;
+        // FrontEndMenuManager (CMenuManager, 0x869630). Es una REFERENCIA (el objeto vive en 0x869630),
+        // no un puntero: se lee/usa directamente con `FeMenuAddr + offset`.
+        private const int FeMenuAddr         = 0x869630;
+        private const int OffDrawRadarOrMap  = 0x35; // m_bDrawRadarOrMap (solo 1 mientras se dibuja el mapa)
+        private const int OffCurrentMenuPage = 0xF8; // m_nCurrentMenuPage
+        private const int OffMapZoom         = 0x40; // m_fMapZoom
+        private const int OffMapBaseX        = 0x44; // m_fMapBaseX
+        private const int OffMapBaseY        = 0x48; // m_fMapBaseY
+        /// <summary>MENUPAGE_MAP: la página del mapa grande del menú.</summary>
+        private const int MenuPageMap = 6;
 
         // Constantes del layout del radar (.rdata @ 0x68FD00), leidas en runtime.
         private static readonly int[] KAddr =
@@ -83,6 +85,21 @@ namespace VCTerritory
         private static CRGBA _enemyEdge = new CRGBA(210, 120, 255, 235);
         private static CRGBA _yoursFill = new CRGBA(20, 190, 210, 110);
         private static CRGBA _yoursEdge = new CRGBA(120, 245, 255, 235);
+
+        /// <summary>
+        /// Dibuja (true) o no (false) el borde del territorio. Con false, radar y mapa grande
+        /// muestran SÓLO el relleno (<see cref="_enemyFill"/> / <see cref="_yoursFill"/>), y ambos
+        /// quedan idénticos en color y alpha.
+        /// </summary>
+        private static bool _drawBorder = false;
+
+        /// <summary>
+        /// Grosor del borde del territorio en píxeles. Lo comparten las TRES rutas de dibujo
+        /// (radar in-game, mapa por CSprite2d y mapa por D3D8) para que el radar y el mapa no se
+        /// vean distintos. Sólo se usa cuando <see cref="_drawBorder"/> es true.
+        /// </summary>
+        private static float _borderThick = 2.0f;
+
         private static CRGBA _colTitle  = new CRGBA(235, 130, 255, 255);
         private static CRGBA _colText   = new CRGBA(236, 244, 255, 255);
         private static CRGBA _colShadow = new CRGBA(0, 0, 0, 220);
@@ -94,16 +111,44 @@ namespace VCTerritory
         private static CRGBA _colBad    = new CRGBA(255, 90, 120, 255);
 
         // =====================================================================
-        //  Hook de PrintMap
+        //  Hooks nativos
         // =====================================================================
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-        private delegate void _ThisVoidFn(IntPtr _this);
+        // CRadar::DrawYouAreHereSprite (0x4C2980): el juego dibuja el marcador "estas aqui" del
+        // jugador (tanto en el radar in-game como en el MAPA del menu, llamado desde DrawBlips).
+        // Recibe las coordenadas de PANTALLA ya transformadas por la MISMA formula que usamos, asi
+        // que engancharlo nos da la posicion EXACTA del jugador en el mapa segun el propio juego.
+        // Se usa como punto de ANCLAJE para corregir cualquier desfase del overlay.
+        private static int YouAreHereAddr = 0x4C2980;
 
-        private static _ThisVoidFn _origPrintMap;
-        private static Memory.HookHandle _hPrintMap;
-        private static bool _hooksTried;
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _YouAreHereFn(float x, float y);
 
-        private static bool _dbgMapLogged, _dbgRadarLogged, _dbgZoneLogged, _dbgPrintMapLogged;
+        private static _YouAreHereFn _origYouAreHere;
+        private static Memory.HookHandle _hYouAreHere;
+
+        // Posicion (pantalla) del jugador en el mapa, calculada por el propio juego este frame.
+        private static float _gamePlayerSX, _gamePlayerSY;
+        private static bool _hasGamePlayerPos;
+        private static bool _dbgYouAreHereLogged;
+
+        private static bool _hooksInstalled;
+
+        private static bool _dbgRadarDetailLogged, _dbgZoneLogged, _dbgPrintMapLogged;
+        private static bool _dbgPrintMapRectLogged, _dbgD3DRectLogged;
+
+        // Guard anti-doble-dibujo: PrintMap corre ANTES del EndScene del mismo frame, así que
+        // marca esta bandera y EndScene (fallback D3D) la consume y la limpia.
+        private static bool _mapDrawnSinceEndScene;
+
+        // Parámetros del espacio radar del MAPA del menú, capturados en OnPrintMap (después del
+        // original, cuando CRadar::InitFrontEndMap ya corrió): origin=(0,0), range=1190, sin=0,
+        // cos=1 (north-up). NO se leen los globals en vivo al dibujar: fuera de PrintMap ya
+        // contienen los del radar in-game (origin=jugador, range=180..350) y el rect sale enorme
+        // y desfasado. Se inicializan con los valores de InitFrontEndMap por si el hook aún no
+        // ha corrido la primera vez.
+        private static float _mapRange = 1190.0f;   // CRadar::InitFrontEndMap (0x4C5B42 = 0x4494C000)
+        private static CVector2D _mapOrigin = new CVector2D(0f, 0f);
+        private static float _mapSin, _mapCos = 1.0f;
 
         // =====================================================================
         //  Vehiculo diferido
@@ -120,17 +165,22 @@ namespace VCTerritory
             GameTicking += Tick;
             GameEvents.Draw += OnDraw;        // HUD (debajo del HUD del juego)
             GameEvents.DrawHud += OnDrawHud;  // overlay del radar (encima del HUD)
+            GameEvents.DrawMenuMap += OnDrawMenuMap; // overlay del mapa grande del menú (front-end)
+
+            // Fallback: EndScene dispara siempre (frontend y partida) y permite dibujar el mapa
+            // por si el evento del mapa no llegase a dispararse.
+            D3D8Overlay.EndScene += OnD3DEndScene;
+
+            // Los hooks nativos se instalan directamente: Memory.HookEx ya es seguro desde cualquier
+            // contexto (el SDK los construye y activa en un hilo dedicado, evitando la barrera ACL de
+            // EasyHook que hacía que un detour instalado desde dentro de otro hook no interceptase).
+            InstallHooks();
+
             Console.WriteLine("[VCTerritory] F9 = overlay radar/mapa | F10 = cuadrado alrededor | F11 = zona real del juego");
         }
 
         private void Tick()
         {
-            if (!_hooksTried)
-            {
-                _hooksTried = true;
-                InstallHooks();
-            }
-
             try { TickCore(); }
             catch (Exception ex) { Console.WriteLine($"[VCTerritory] tick error: {ex.Message}"); }
         }
@@ -174,57 +224,211 @@ namespace VCTerritory
         // =====================================================================
         private static void InstallHooks()
         {
+            if (_hooksInstalled)
+                return;
+            _hooksInstalled = true;
+
+            // El mapa grande del menú se dibuja desde GameEvents.DrawMenuMap (el SDK ya engancha
+            // CMenuManager::PrintMap); aquí sólo queda el marcador "estás aquí", que se usa como
+            // ancla del overlay del mapa.
             try
             {
-                _hPrintMap = Memory.HookEx((IntPtr)PrintMapAddr, new _ThisVoidFn(OnPrintMap),
-                    h => _origPrintMap = h.GetOriginal<_ThisVoidFn>());
-                Console.WriteLine($"[VCTerritory] hook PrintMap=0x{PrintMapAddr:X} instalado");
+                _hYouAreHere = Memory.HookEx((IntPtr)YouAreHereAddr, new _YouAreHereFn(OnYouAreHere),
+                    h => _origYouAreHere = h.GetOriginal<_YouAreHereFn>());
+                Console.WriteLine($"[VCTerritory] hook DrawYouAreHereSprite=0x{YouAreHereAddr:X} instalado");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[VCTerritory] no se pudo enganchar PrintMap: {ex.Message}");
+                Console.WriteLine($"[VCTerritory] no se pudo enganchar DrawYouAreHereSprite: {ex.Message}");
             }
         }
 
-        private static void OnPrintMap(IntPtr _this)
+        /// <summary>
+        /// Hook de CRadar::DrawYouAreHereSprite(x,y): el juego nos pasa la posicion en PANTALLA del
+        /// jugador (radar o mapa) ya transformada. La guardamos como ancla del overlay del mapa.
+        /// </summary>
+        private static void OnYouAreHere(float x, float y)
         {
-            _origPrintMap(_this);
             try
             {
-                if (!_dbgPrintMapLogged)
+                _origYouAreHere(x, y);
+
+                int page = Memory.ReadByte(FeMenuAddr + OffCurrentMenuPage);
+                if (page != MenuPageMap)
+                    return;
+
+                _gamePlayerSX = x;
+                _gamePlayerSY = y;
+                _hasGamePlayerPos = true;
+
+                float fx = 0f, fy = 0f, px = 0f, py = 0f;
+                try
                 {
-                    _dbgPrintMapLogged = true;
-                    Console.WriteLine("[VCTerritory] PrintMap OK (mapa del menu)");
+                    CPed ped = CPed.FindPlayerPed();
+                    if (ped != null && ped.BaseAddress != 0)
+                    {
+                        CVector p = ped.Placement.pos;
+                        px = p.X; py = p.Y;
+                        WorldToScreenMap(px, py, out fx, out fy);
+                    }
                 }
-                if (Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap))
-                    DrawOverlayOnce();
+                catch { }
+
+                if (!_dbgYouAreHereLogged)
+                {
+                    _dbgYouAreHereLogged = true;
+                    Console.WriteLine(
+                        $"[VCTerritory] AQUI juego=({x:0},{y:0}) formula=({fx:0},{fy:0}) " +
+                        $"delta=({x - fx:0},{y - fy:0}) jugador=({px:0},{py:0})");
+                }
             }
             catch { }
         }
 
-        private static int _lastModeLogged = -1;
+        /// <summary>
+        /// Overlay del mapa grande del menú: se dibuja desde el evento <see cref="GameEvents.DrawMenuMap"/>
+        /// (el SDK lo dispara DESPUÉS de <c>CMenuManager::PrintMap</c>, con el mapa ya dibujado y los
+        /// render states 2D listos). Captura el espacio radar que dejó <c>CRadar::InitFrontEndMap</c>
+        /// (origen (0,0), rango 1190, sin=0, cos=1) para transformar el territorio.
+        /// </summary>
+        private static void OnDrawMenuMap()
+        {
+            try
+            {
+                CaptureMapTransform();
+
+                if (!_dbgPrintMapLogged)
+                {
+                    _dbgPrintMapLogged = true;
+                    Console.WriteLine("[VCTerritory] mapa del menú: dibujando overlay");
+                }
+
+                DrawMapOverlay();
+                _mapDrawnSinceEndScene = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[VCTerritory] OnDrawMenuMap error: {ex.Message}");
+            }
+        }
 
         private static void OnDrawHud()
         {
             try
             {
-                int mode = Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap) ? 1 : 0;
-                if (mode != _lastModeLogged)
-                {
-                    _lastModeLogged = mode;
-                    Console.WriteLine($"[VCTerritory] DrawHud modo={(mode == 1 ? "MAPA" : "RADAR")}");
-                }
-                DrawOverlayOnce();
+                // CHud::Draw solo corre en partida, nunca en el frontend: aquí va el radar.
+                DrawOverlay();
             }
             catch { }
         }
 
-        private static void DrawOverlayOnce()
+        private static int _d3dEndSceneFrame;
+        private static int _lastPage = -1;
+
+        private static void OnD3DEndScene(IntPtr device)
         {
-            // OJO: NO usar CTimer::FrameCounter como guard de "una vez por frame": al pausar
-            // (mapa del menu) el contador se CONGELA y bloquearia el dibujado para siempre.
-            // El overlay del radar y el del mapa salen por caminos distintos de todos modos.
-            DrawOverlay();
+            try
+            {
+                _d3dEndSceneFrame++;
+
+                // Detección fiable del mapa: m_nCurrentMenuPage == MENUPAGE_MAP (6).
+                // (m_bDrawRadarOrMap solo está a 1 DURANTE PrintMap, ya resuelto al llegar a EndScene.)
+                int page = Memory.ReadByte(FeMenuAddr + OffCurrentMenuPage);
+
+                if (page != _lastPage)
+                {
+                    _lastPage = page;
+                    Console.WriteLine($"[VCTerritory] menu page={page}{(page == MenuPageMap ? " (MAPA)" : "")} device=0x{device.ToInt32():X}");
+                }
+
+                // Fallback: si el hook de PrintMap no dibujó el mapa este frame, píntalo por D3D.
+                // (PrintMap corre antes que EndScene; su bandera la consumimos y limpiamos aquí.)
+                if (page == MenuPageMap && !_mapDrawnSinceEndScene)
+                    DrawMapOverlayD3D(device);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[VCTerritory] OnD3DEndScene error: {ex.Message}");
+            }
+            finally
+            {
+                _mapDrawnSinceEndScene = false;
+            }
+        }
+
+        /// <summary>Dibuja el overlay del mapa usando D3D8Overlay.FillRect (directo al device).</summary>
+        private static void DrawMapOverlayD3D(IntPtr device)
+        {
+            Territory t = _territory;
+            if (!_enabled || t == null) return;
+            EnsureK();
+
+            float w = CScreen.Width, h = CScreen.Height;
+            if (w < 64f || h < 64f) return;
+
+            CRGBA fill = t.Yours ? _yoursFill : _enemyFill;
+            CRGBA edge = t.Yours ? _yoursEdge : _enemyEdge;
+
+            float rx1, ry1, rx2, ry2;
+            MapScreenRect(t, out rx1, out ry1, out rx2, out ry2);
+
+            if (rx2 < 0f || ry2 < 0f || rx1 > w || ry1 > h) return;
+            rx1 = Math.Max(rx1, 0f); ry1 = Math.Max(ry1, 0f);
+            rx2 = Math.Min(rx2, w); ry2 = Math.Min(ry2, h);
+            if (rx2 - rx1 < 1f || ry2 - ry1 < 1f) return;
+
+            float thick = _drawBorder ? _borderThick : 0f;
+            int edgeColor = (edge.a << 24) | (edge.r << 16) | (edge.g << 8) | edge.b;
+            int fillColor = (fill.a << 24) | (fill.r << 16) | (fill.g << 8) | fill.b;
+
+            // Borde (4 rectángulos) + relleno interior.
+            if (_drawBorder)
+            {
+                D3D8Overlay.FillRect(rx1, ry1, rx2 - rx1, thick, edgeColor);
+                D3D8Overlay.FillRect(rx1, ry2 - thick, rx2 - rx1, thick, edgeColor);
+                D3D8Overlay.FillRect(rx1, ry1, thick, ry2 - ry1, edgeColor);
+                D3D8Overlay.FillRect(rx2 - thick, ry1, thick, ry2 - ry1, edgeColor);
+            }
+            if (rx2 - rx1 > thick * 2 && ry2 - ry1 > thick * 2)
+                D3D8Overlay.FillRect(rx1 + thick, ry1 + thick, rx2 - rx1 - thick * 2, ry2 - ry1 - thick * 2, fillColor);
+
+            if (!_dbgD3DRectLogged)
+            {
+                _dbgD3DRectLogged = true;
+                LogMapTransform("D3D", rx1, ry1, rx2, ry2);
+            }
+        }
+
+        /// <summary>
+        /// World -> screen para el MAPA del menú. Usa el espacio radar capturado en
+        /// <see cref="CaptureMapTransform"/> (origin=(0,0), range=1190, sin=0, cos=1), que es el
+        /// que <c>CRadar::InitFrontEndMap</c> prepara y el que usan los blips del mapa vía
+        /// <c>CRadar::DrawCoordBlip</c>. NO depende de los globals en vivo (fuera de PrintMap
+        /// valen los del radar in-game) ni de <c>m_bDrawRadarOrMap</c> (transitorio).
+        /// </summary>
+        private static void WorldToScreenMap(float wx, float wy, out float sx, out float sy)
+        {
+            float x = (wx - _mapOrigin.X) / _mapRange;
+            float y = (wy - _mapOrigin.Y) / _mapRange;
+            float ix = _mapSin * y + _mapCos * x;
+            float iy = _mapCos * y - _mapSin * x;
+            RadarToScreenMap(ix, iy, out sx, out sy);
+        }
+
+        /// <summary>Rama "map" de CRadar::TransformRadarPointToScreenSpace (VC 1.0 EN).</summary>
+        private static void RadarToScreenMap(float inX, float inY, out float outX, out float outY)
+        {
+            float sh = CScreen.Height;
+            float zoom = Memory.ReadFloat(FeMenuAddr + OffMapZoom);
+            float baseX = Memory.ReadFloat(FeMenuAddr + OffMapBaseX);
+            float baseY = Memory.ReadFloat(FeMenuAddr + OffMapBaseY);
+            // OJO: medido en partida (27 niveles de zoom), la X del mapa del menu usa el MISMO
+            // factor de escala que la Y: sh*K5 (= 715/448), NO sw*K2 (= 1366/640). El ratio
+            // gameX/nuestraX era exactamente (sh*K5)/(sw*K2) = 0.74775 en TODOS los zooms.
+            // Con sw*K2 la X salia ~34% mas ancha y desplazada a la derecha.
+            float scale = sh * K[5];
+            outX = (K[0] * zoom * inX + K[1] * zoom + baseX) * scale;
+            outY = (baseY - K[4] * zoom - K[3] * zoom * inY) * scale;
         }
 
         // =====================================================================
@@ -456,6 +660,7 @@ namespace VCTerritory
         // =====================================================================
         private static void DrawOverlay()
         {
+            // Solo se llama desde OnDrawHud (radar in-game).
             Territory t = _territory;
             if (!_enabled || t == null) return;
             EnsureK();
@@ -466,18 +671,45 @@ namespace VCTerritory
             CRGBA fill = t.Yours ? _yoursFill : _enemyFill;
             CRGBA edge = t.Yours ? _yoursEdge : _enemyEdge;
 
-            if (Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap))
-                DrawMap(t, w, h, ref fill, ref edge);
-            else
-                DrawRadar(t, ref fill, ref edge);
+            DrawRadar(t, ref fill, ref edge);
         }
 
-        /// <summary>Radar in-game. Usa el transform REAL del juego (rx para x, ry para y) y recorta a esa elipse.</summary>
+        /// <summary>Overlay del mapa grande (menú). Se llama desde OnPrintMap ANTES del original,
+        /// donde m_bDrawRadarOrMap == 1 garantizado. No chequea la bandera.</summary>
+        private static void DrawMapOverlay()
+        {
+            Territory t = _territory;
+            if (!_enabled || t == null) return;
+            EnsureK();
+
+            float w = CScreen.Width, h = CScreen.Height;
+            if (w < 64f || h < 64f) return;
+
+            CRGBA fill = t.Yours ? _yoursFill : _enemyFill;
+            CRGBA edge = t.Yours ? _yoursEdge : _enemyEdge;
+
+            DrawMap(t, w, h, ref fill, ref edge);
+        }
+
+        /// <summary>Radar in-game. Recorta el territorio al circulo del radar y lo dibuja.</summary>
         private static void DrawRadar(Territory t, ref CRGBA fill, ref CRGBA edge)
         {
             float cx, cy, rx, ry;
             RadarCircle(out cx, out cy, out rx, out ry);
             if (rx < 4f || ry < 4f) return;
+
+            if (!_dbgRadarDetailLogged)
+            {
+                _dbgRadarDetailLogged = true;
+                CVector2D rsC;
+                CRadar.TransformRealWorldPointToRadarSpace(out rsC,
+                    new CVector2D((t.MinX + t.MaxX) * 0.5f, (t.MinY + t.MaxY) * 0.5f));
+                Console.WriteLine(
+                    $"[VCTerritory] RADAR centro=({cx:0},{cy:0}) r={rx:0.0} " +
+                    $"origen=({CRadar.RadarOrigin.X:0},{CRadar.RadarOrigin.Y:0}) " +
+                    $"rango={CRadar.RadarRange:0} sin/cos=({CRadar.CachedSin:F3},{CRadar.CachedCos:F3}) " +
+                    $"centroTerr=({rsC.X:F3},{rsC.Y:F3})");
+            }
 
             float[] wx = { t.MinX, t.MaxX, t.MaxX, t.MinX };
             float[] wy = { t.MinY, t.MinY, t.MaxY, t.MaxY };
@@ -490,120 +722,184 @@ namespace VCTerritory
                 scr.Add(new CVector2D(sx, sy));
             }
 
-            // Recorta a la elipse del radar (rx, ry) — así encaja con el contenido del mapa.
+            // Recorta al circulo del radar (radio r uniforme).
+            float r = (rx + ry) * 0.5f; // rx == ry tras el fix; promedio por robustez
             var clip = new List<CVector2D>(32);
             for (int i = 0; i < 32; i++)
             {
                 double a = 2.0 * Math.PI * i / 32;
-                clip.Add(new CVector2D(cx + (float)Math.Cos(a) * rx, cy + (float)Math.Sin(a) * ry));
+                clip.Add(new CVector2D(cx + (float)Math.Cos(a) * r, cy + (float)Math.Sin(a) * r));
             }
             scr = ClipConvex(scr, clip, new CVector2D(cx, cy));
             if (scr.Count < 3) return;
 
-            if (!_dbgRadarLogged)
-            {
-                _dbgRadarLogged = true;
-                CVector2D rsC;
-                CRadar.TransformRealWorldPointToRadarSpace(out rsC,
-                    new CVector2D((t.MinX + t.MaxX) * 0.5f, (t.MinY + t.MaxY) * 0.5f));
-                Console.WriteLine($"[VCTerritory] RADAR: screen={CScreen.Width:0}x{CScreen.Height:0} centro=({cx:0},{cy:0}) " +
-                    $"rx={rx:0.0} ry={ry:0.0} origen=({CRadar.RadarOrigin.X:0},{CRadar.RadarOrigin.Y:0}) rango={CRadar.RadarRange:0} " +
-                    $"sin/cos=({CRadar.CachedSin:F3},{CRadar.CachedCos:F3}) centroRadar=({rsC.X:F3},{rsC.Y:F3})");
-            }
             DrawPolyFill(scr, ref fill);
-            DrawPolyBorder(scr, ref edge, 2.0f);
-
-            // Calibracion: cruz en el centro calculado del radar + borde de la elipse.
-            DrawCross(cx, cy, 7f, ref _calib);
-            for (int i = 0; i < clip.Count; i++)
-            {
-                CVector2D a = clip[i], b = clip[(i + 1) % clip.Count];
-                DrawSeg(a, b, 1.0f, ref _calib);
-            }
-        }
-
-        private static CRGBA _calib = new CRGBA(0, 255, 0, 180);
-
-        private static void DrawCross(float x, float y, float s, ref CRGBA c)
-        {
-            CRect h = new CRect(x - s, y - 0.75f, x + s, y + 0.75f);
-            CRect v = new CRect(x - 0.75f, y - s, x + 0.75f, y + s);
-            CSprite2d.DrawRect(ref h, ref c);
-            CSprite2d.DrawRect(ref v, ref c);
-        }
-
-        private static void DrawSeg(CVector2D a, CVector2D b, float thick, ref CRGBA c)
-        {
-            float dx = b.X - a.X, dy = b.Y - a.Y;
-            float len = (float)Math.Sqrt(dx * dx + dy * dy);
-            if (len < 0.5f) return;
-            float nx = -dy / len * thick * 0.5f, ny = dx / len * thick * 0.5f;
-            CSprite2d.DrawAnyRect(a.X - nx, a.Y - ny, a.X + nx, a.Y + ny,
-                b.X + nx, b.Y + ny, b.X - nx, b.Y - ny, ref c, ref c, ref c, ref c);
+            if (_drawBorder)
+                DrawPolyBorder(scr, ref edge, _borderThick);
         }
 
         /// <summary>Mapa del menú (north-up): rectángulo alineado con la pantalla.</summary>
         private static void DrawMap(Territory t, float w, float h, ref CRGBA fill, ref CRGBA edge)
         {
-            float[] wx = { t.MinX, t.MaxX, t.MaxX, t.MinX };
-            float[] wy = { t.MinY, t.MinY, t.MaxY, t.MaxY };
-
-            float rx1 = float.MaxValue, ry1 = float.MaxValue, rx2 = float.MinValue, ry2 = float.MinValue;
-            for (int i = 0; i < 4; i++)
-            {
-                float sx, sy;
-                WorldToScreen(wx[i], wy[i], out sx, out sy);
-                rx1 = Math.Min(rx1, sx); ry1 = Math.Min(ry1, sy);
-                rx2 = Math.Max(rx2, sx); ry2 = Math.Max(ry2, sy);
-            }
-
-            if (!_dbgMapLogged)
-            {
-                _dbgMapLogged = true;
-                Console.WriteLine($"[VCTerritory] MAPA: zoom={Memory.ReadFloat(FeMenuAddr + OffMapZoom):F2} base=({Memory.ReadFloat(FeMenuAddr + OffMapBaseX):F2},{Memory.ReadFloat(FeMenuAddr + OffMapBaseY):F2}) rect=({rx1:0},{ry1:0})-({rx2:0},{ry2:0})");
-            }
+            float rx1, ry1, rx2, ry2;
+            MapScreenRect(t, out rx1, out ry1, out rx2, out ry2);
 
             if (rx2 < 0f || ry2 < 0f || rx1 > w || ry1 > h) return;
             rx1 = Math.Max(rx1, 0f); ry1 = Math.Max(ry1, 0f);
             rx2 = Math.Min(rx2, w); ry2 = Math.Min(ry2, h);
             if (rx2 - rx1 < 1f || ry2 - ry1 < 1f) return;
 
-            float thick = 3f;
-            CRect rb = new CRect(rx1, ry1, rx2, ry2);
-            CSprite2d.DrawRect(ref rb, ref edge);
+            float thick = _drawBorder ? _borderThick : 0f;
+            if (_drawBorder)
+            {
+                CRect rb = new CRect(rx1, ry1, rx2, ry2);
+                CSprite2d.DrawRect(ref rb, ref edge);
+            }
             CRect rf = new CRect(rx1 + thick, ry1 + thick, rx2 - thick, ry2 - thick);
             if (rf.Right > rf.Left && rf.Bottom > rf.Top)
                 CSprite2d.DrawRect(ref rf, ref fill);
+
+            if (!_dbgPrintMapRectLogged)
+            {
+                _dbgPrintMapRectLogged = true;
+                LogMapTransform("PrintMap", rx1, ry1, rx2, ry2);
+            }
         }
 
+        /// <summary>Guarda el espacio radar que CRadar::InitFrontEndMap deja para el mapa del menú.</summary>
+        private static void CaptureMapTransform()
+        {
+            try
+            {
+                float range = CRadar.RadarRange;
+                if (range > 1f)
+                {
+                    _mapRange = range;
+                    _mapOrigin = CRadar.RadarOrigin;
+                    _mapSin = CRadar.CachedSin;
+                    _mapCos = CRadar.CachedCos;
+                }
+            }
+            catch { }
+        }
+
+        private static void LogMapTransform(string tag, float rx1, float ry1, float rx2, float ry2)
+        {
+            float zoom = Memory.ReadFloat(FeMenuAddr + OffMapZoom);
+            float baseX = Memory.ReadFloat(FeMenuAddr + OffMapBaseX);
+            float baseY = Memory.ReadFloat(FeMenuAddr + OffMapBaseY);
+            CVector2D origin = CRadar.RadarOrigin;
+            float range = CRadar.RadarRange;
+
+            float px = 0f, py = 0f, psx = 0f, psy = 0f;
+            try
+            {
+                CPed ped = CPed.FindPlayerPed();
+                if (ped != null && ped.BaseAddress != 0)
+                {
+                    CVector p = ped.Placement.pos;
+                    px = p.X; py = p.Y;
+                    WorldToScreenMap(px, py, out psx, out psy);
+                }
+            }
+            catch { }
+
+            Console.WriteLine(
+                $"[VCTerritory] MAPA[{tag}] rect=({rx1:0},{ry1:0})-({rx2:0},{ry2:0}) " +
+                $"zoom={zoom:F1} base=({baseX:F1},{baseY:F1}) range={range:F1} " +
+                $"origin=({origin.X:F1},{origin.Y:F1}) sin/cos=({CRadar.CachedSin:F2},{CRadar.CachedCos:F2}) " +
+                $"K0..K5=({K[0]:F4},{K[1]:F4},{K[2]:F5},{K[3]:F4},{K[4]:F4},{K[5]:F6}) " +
+                $"player=({px:0},{py:0})->({psx:0},{psy:0}) sw/sh=({CScreen.Width:0},{CScreen.Height:0})");
+        }
+
+        /// <summary>Rectángulo en pantalla (clamped a la pantalla) del territorio sobre el mapa del menú.</summary>
+        private static void MapScreenRect(Territory t, out float rx1, out float ry1, out float rx2, out float ry2)
+        {
+            // Correccion de anclaje: el juego dibuja el marcador del jugador en
+            // (_gamePlayerSX,_gamePlayerSY) (capturado en OnYouAreHere). Si nuestra formula da otra
+            // posicion para el MISMO jugador, aplicamos ese delta a todo el rect: corrige cualquier
+            // desfase del layout del mapa (constante por frame) sin tocar la escala.
+            float offX = 0f, offY = 0f;
+            if (_hasGamePlayerPos)
+            {
+                try
+                {
+                    CPed ped = CPed.FindPlayerPed();
+                    if (ped != null && ped.BaseAddress != 0)
+                    {
+                        CVector p = ped.Placement.pos;
+                        float fx, fy;
+                        WorldToScreenMap(p.X, p.Y, out fx, out fy);
+                        offX = _gamePlayerSX - fx;
+                        offY = _gamePlayerSY - fy;
+                    }
+                }
+                catch { }
+            }
+
+            float[] wx = { t.MinX, t.MaxX, t.MaxX, t.MinX };
+            float[] wy = { t.MinY, t.MinY, t.MaxY, t.MaxY };
+
+            rx1 = float.MaxValue; ry1 = float.MaxValue; rx2 = float.MinValue; ry2 = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                float sx, sy;
+                WorldToScreenMap(wx[i], wy[i], out sx, out sy);
+                sx += offX; sy += offY;
+                rx1 = Math.Min(rx1, sx); ry1 = Math.Min(ry1, sy);
+                rx2 = Math.Max(rx2, sx); ry2 = Math.Max(ry2, sy);
+            }
+        }
+
+        /// <summary>
+        /// Rellena un poligono convexo. IMPORTANTE: <c>CSprite2d::DrawAnyRect</c> renderiza un
+        /// <b>triangle strip</b> de 4 vertices y su 2o triangulo se forma como <c>(v2,v1,v3)</c>:
+        /// pasar un quad en orden perimetral produce un "bowtie" (un triangulo invertido) -&gt; una
+        /// zona queda transparente y la opuesta con doble alpha. Por eso aqui se dibuja un abanico
+        /// explicito desde el centroide, con cada triangulo como quad <c>(a,b,c,c)</c> (4o vertice
+        /// repetido) -&gt; exactamente UN triangulo, sin solape ni hueco.
+        /// </summary>
         private static void DrawPolyFill(List<CVector2D> poly, ref CRGBA c)
         {
-            if (poly.Count == 4)
+            int n = poly.Count;
+            if (n < 3) return;
+
+            float cx = 0f, cy = 0f;
+            for (int i = 0; i < n; i++) { cx += poly[i].X; cy += poly[i].Y; }
+            cx /= n; cy /= n;
+
+            // Orden perimetral garantizado (por angulo alrededor del centroide).
+            var pts = new List<CVector2D>(poly);
+            pts.Sort((p, q) =>
+                Math.Atan2(p.Y - cy, p.X - cx).CompareTo(Math.Atan2(q.Y - cy, q.X - cx)));
+
+            for (int i = 0; i < n; i++)
             {
-                CSprite2d.DrawAnyRect(poly[0].X, poly[0].Y, poly[1].X, poly[1].Y,
-                    poly[2].X, poly[2].Y, poly[3].X, poly[3].Y, ref c, ref c, ref c, ref c);
-                return;
-            }
-            for (int i = 1; i < poly.Count - 1; i++)
-            {
-                CSprite2d.DrawAnyRect(poly[0].X, poly[0].Y, poly[i].X, poly[i].Y,
-                    poly[i + 1].X, poly[i + 1].Y, poly[i + 1].X, poly[i + 1].Y, ref c, ref c, ref c, ref c);
+                CVector2D a = pts[i];
+                CVector2D b = pts[(i + 1) % n];
+                CSprite2d.DrawAnyRect(cx, cy, a.X, a.Y, b.X, b.Y, b.X, b.Y, ref c, ref c, ref c, ref c);
             }
         }
 
         private static void DrawPolyBorder(List<CVector2D> poly, ref CRGBA c, float thick)
         {
             float half = thick * 0.5f;
-            for (int i = 0; i < poly.Count; i++)
+            int n = poly.Count;
+            for (int i = 0; i < n; i++)
             {
                 CVector2D a = poly[i];
-                CVector2D b = poly[(i + 1) % poly.Count];
+                CVector2D b = poly[(i + 1) % n];
                 float dx = b.X - a.X, dy = b.Y - a.Y;
                 float len = (float)Math.Sqrt(dx * dx + dy * dy);
                 if (len < 0.5f) continue;
                 float nx = -dy / len * half, ny = dx / len * half;
-                CSprite2d.DrawAnyRect(a.X - nx, a.Y - ny, a.X + nx, a.Y + ny,
-                    b.X + nx, b.Y + ny, b.X - nx, b.Y - ny, ref c, ref c, ref c, ref c);
+                float x1 = a.X - nx, y1 = a.Y - ny;
+                float x2 = a.X + nx, y2 = a.Y + ny;
+                float x3 = b.X + nx, y3 = b.Y + ny;
+                float x4 = b.X - nx, y4 = b.Y - ny;
+                // Quad del borde (a-n, a+n, b+n, b-n) como 2 triangulos exactos (ver DrawPolyFill).
+                CSprite2d.DrawAnyRect(x1, y1, x2, y2, x3, y3, x3, y3, ref c, ref c, ref c, ref c);
+                CSprite2d.DrawAnyRect(x1, y1, x3, y3, x4, y4, x4, y4, ref c, ref c, ref c, ref c);
             }
         }
 
@@ -653,9 +949,33 @@ namespace VCTerritory
 
         private static void WorldToScreen(float wx, float wy, out float sx, out float sy)
         {
-            CVector2D rs;
-            CRadar.TransformRealWorldPointToRadarSpace(out rs, new CVector2D(wx, wy));
-            RadarToScreen(rs.X, rs.Y, out sx, out sy);
+            bool isMap = Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap);
+            if (isMap)
+            {
+                // Mapa del menú: north-up, transformación lineal simple desde world a radar space
+                // El radar space del mapa del menú tiene origen en el centro del mapa, 
+                // X+ = este, Y+ = norte (o sur, según convención). 
+                // Usamos la misma fórmula que RadarToScreen para mapa pero inversa.
+                float zoom = Memory.ReadFloat(FeMenuAddr + OffMapZoom);
+                float baseX = Memory.ReadFloat(FeMenuAddr + OffMapBaseX);
+                float baseY = Memory.ReadFloat(FeMenuAddr + OffMapBaseY);
+                // Radar space coords (aprox): mundo centrado en (0,0) -> radar space (0,0)
+                // El juego usa: worldX * zoom + baseX, worldY * zoom + baseY (con signos)
+                // Basado en RadarToScreen mapa: outX = (K[0]*zoom*inX + K[1]*zoom + baseX) * (sw*K[2])
+                // Para ir de world a radar space (inX, inY), asumimos que radar space = world * escala
+                // La escala del radar space a world es 1/zoom aproximadamente.
+                // Pero más simple: el radar space del menú usa coordenadas donde 1 unidad = 1 metro mundo * zoom
+                float rsX = wx * zoom;
+                float rsY = wy * zoom;
+                RadarToScreen(rsX, rsY, out sx, out sy);
+            }
+            else
+            {
+                // Radar in-game: usa la transformación del juego (rota con cámara)
+                CVector2D rs;
+                CRadar.TransformRealWorldPointToRadarSpace(out rs, new CVector2D(wx, wy));
+                RadarToScreen(rs.X, rs.Y, out sx, out sy);
+            }
         }
 
         // =====================================================================

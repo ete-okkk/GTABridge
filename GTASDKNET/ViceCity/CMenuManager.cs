@@ -148,6 +148,39 @@ namespace GTASDK.ViceCity
             set => Memory.Write1bBool(BaseAddress + 0x38, value);
         }
 
+        /// <summary>
+        /// bool <c>m_bDrawRadarOrMap</c> @ 0x35. Vale <b>1 solo mientras</b> el juego está
+        /// dibujando el mapa grande del menú (lo pone <c>CMenuManager::PrintMap</c> al entrar y lo
+        /// devuelve a 0 antes de volver), así que NO sirve para detectar "el mapa está abierto"
+        /// fuera de ese instante: para eso usa <see cref="CurrentMenuPage"/> == MENUPAGE_MAP.
+        /// </summary>
+        public bool DrawRadarOrMap
+        {
+            get => Memory.Read1bBool(BaseAddress + 0x35);
+            set => Memory.Write1bBool(BaseAddress + 0x35, value);
+        }
+
+        /// <summary>float <c>m_fMapZoom</c> @ 0x40 (mínimo/por defecto 162).</summary>
+        public float MapZoom
+        {
+            get => Memory.ReadFloat(BaseAddress + 0x40);
+            set => Memory.WriteFloat(BaseAddress + 0x40, value);
+        }
+
+        /// <summary>float <c>m_fMapBaseX</c> @ 0x44 (centro X del mapa, en unidades 640x448).</summary>
+        public float MapBaseX
+        {
+            get => Memory.ReadFloat(BaseAddress + 0x44);
+            set => Memory.WriteFloat(BaseAddress + 0x44, value);
+        }
+
+        /// <summary>float <c>m_fMapBaseY</c> @ 0x48 (centro Y del mapa, en unidades 640x448).</summary>
+        public float MapBaseY
+        {
+            get => Memory.ReadFloat(BaseAddress + 0x48);
+            set => Memory.WriteFloat(BaseAddress + 0x48, value);
+        }
+
         public bool WantToRestart
         {
             get => Memory.Read1bBool(BaseAddress + 0x39);

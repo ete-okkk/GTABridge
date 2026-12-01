@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -223,6 +224,9 @@ namespace GTASDK.ViceCity
         public static float LimitRadarPoint(ref CVector2D point)
         {
             float dist = point.Magnitude();
+            // Con el mapa grande abierto el punto no se recorta (plugin-sdk CRadar.cpp).
+            if (CMenuManager.FrontEndMenuManager.DrawRadarOrMap)
+                return dist;
             if (dist > 1.0f)
             {
                 point.X *= 1.0f / dist;
@@ -230,5 +234,84 @@ namespace GTASDK.ViceCity
             }
             return dist;
         }
+
+        // ---- Constantes de layout (0x68FD0C..0x68FD34) y transformaciones a pantalla ----
+
+        /// <summary>
+        /// Constante K del layout del radar/mapa (0x68FD0C + index*4). Índices usados por
+        /// <see cref="TransformRadarPointToScreenSpace"/>: 0..10.
+        /// </summary>
+        public static float LayoutConstant(int index) => Memory.ReadFloat(0x68FD0C + index * 4);
+
+        /// <summary>
+        /// CRadar::TransformRadarPointToScreenSpace(CVector2D&amp; out, CVector2D const&amp; in).
+        /// Elige la rama según el estado actual del juego (<c>m_bDrawRadarOrMap</c>). Para forzar
+        /// una rama usa <see cref="TransformRadarPointToScreenSpaceMap"/> o
+        /// <see cref="TransformRadarPointToScreenSpaceRadar"/>.
+        /// </summary>
+        public static void TransformRadarPointToScreenSpace(out CVector2D result, CVector2D point)
+        {
+            if (CMenuManager.FrontEndMenuManager.DrawRadarOrMap)
+                TransformRadarPointToScreenSpaceMap(out result, point);
+            else
+                TransformRadarPointToScreenSpaceRadar(out result, point);
+        }
+
+        /// <summary>
+        /// Rama <b>MAPA</b> del front-end (north-up). No depende de <c>m_bDrawRadarOrMap</c> (que
+        /// solo vale 1 DURANTE <c>CMenuManager::PrintMap</c>), así que es la que hay que usar al
+        /// dibujar sobre el mapa desde un hook/evento posterior a PrintMap.
+        ///
+        /// <para><b>OJO (medido en partida, 27 niveles de zoom):</b> la X usa el MISMO factor de
+        /// escala que la Y, <c>screenHeight * K5</c> (= height/448), y <b>no</b>
+        /// <c>screenWidth * K2</c> (= width/640) como dice el plugin-sdk. A 1366x715 el ratio entre
+        /// ambas era exactamente (715/448)/(1366/640) = 0.74775: con la fórmula del SDK la X salía
+        /// ~34% más ancha y desplazada. La Y del SDK sí es correcta.</para>
+        /// </summary>
+        public static void TransformRadarPointToScreenSpaceMap(out CVector2D result, CVector2D point)
+        {
+            CMenuManager menu = CMenuManager.FrontEndMenuManager;
+            float zoom = menu.MapZoom, baseX = menu.MapBaseX, baseY = menu.MapBaseY;
+            float scale = CScreen.Height * LayoutConstant(5); // K5 = 1/448 (uniforme en X e Y)
+            result = new CVector2D(
+                (LayoutConstant(0) * zoom * point.X + LayoutConstant(1) * zoom + baseX) * scale,
+                (baseY - LayoutConstant(4) * zoom - LayoutConstant(3) * zoom * point.Y) * scale);
+        }
+
+        /// <summary>
+        /// Rama <b>RADAR</b> in-game. El disco del radar es un CÍRCULO, así que la escala vertical
+        /// (<c>R</c>) vale para los DOS ejes (rx == ry); con la X del plugin-sdk el cuadrado se
+        /// deformaba y se desfasaba al girar la cámara.
+        /// </summary>
+        public static void TransformRadarPointToScreenSpaceRadar(out CVector2D result, CVector2D point)
+        {
+            float sh = CScreen.Height;
+            float r = LayoutConstant(9) * (sh * LayoutConstant(5)) * LayoutConstant(7);
+            result = new CVector2D(
+                point.X * r + r + LayoutConstant(8),
+                r + sh - LayoutConstant(10) * (sh * LayoutConstant(5)) - point.Y * r);
+        }
+
+        /// <summary>
+        /// Punto del mundo → pantalla, usando el estado actual del juego (mapa del menú o radar
+        /// in-game). Combina <see cref="TransformRealWorldPointToRadarSpace"/> con
+        /// <see cref="TransformRadarPointToScreenSpace"/>.
+        /// </summary>
+        public static void TransformRealWorldPointToScreenSpace(out CVector2D result, CVector2D point)
+        {
+            CVector2D radar;
+            TransformRealWorldPointToRadarSpace(out radar, point);
+            TransformRadarPointToScreenSpace(out result, radar);
+        }
+
+        /// <summary>
+        /// CRadar::ClipRadarPoly — 0x4C2280. Recorta un polígono (<c>CVector2D*</c>) al círculo del
+        /// radar. <paramref name="outPoints"/>/<paramref name="inPoints"/> son punteros a arrays de
+        /// CVector2D (8 bytes cada uno); devuelve el número de vértices del resultado.
+        /// </summary>
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int _ClipRadarPolyFn(IntPtr outPoints, IntPtr inPoints);
+        public static int ClipRadarPoly(IntPtr outPoints, IntPtr inPoints)
+            => Memory.CallFunction<_ClipRadarPolyFn>(0x4C2280)(outPoints, inPoints);
     }
 }
