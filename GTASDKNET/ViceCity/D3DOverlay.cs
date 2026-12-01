@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace GTASDK.ViceCity
 {
@@ -103,6 +105,52 @@ namespace GTASDK.ViceCity
 
         [DllImport("kernel32", CharSet = CharSet.Ansi, SetLastError = true)]
         private static extern IntPtr GetModuleHandleA(string name);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORY_BASIC_INFORMATION
+        {
+            public IntPtr BaseAddress;
+            public IntPtr AllocationBase;
+            public uint AllocationProtect;
+            public IntPtr RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
+        }
+
+        [DllImport("kernel32")]
+        private static extern int VirtualQuery(IntPtr lpAddress, ref MEMORY_BASIC_INFORMATION lpBuffer, int dwLength);
+
+        private const uint MEM_COMMIT = 0x1000;
+        private const uint PAGE_NOACCESS = 0x01;
+        private const uint PAGE_GUARD = 0x100;
+
+        /// <summary>
+        /// True when [address, address+size) is committed and readable. A native access violation
+        /// is a corrupted-state exception that .NET 4 cannot catch, so every read of a pointer we
+        /// did not create is checked here first.
+        /// </summary>
+        private static bool IsReadable(IntPtr address, int size)
+        {
+            long a = address.ToInt64();
+            if (a < 0x10000 || a > 0x7FFFFFFF)
+                return false;
+
+            var mbi = new MEMORY_BASIC_INFORMATION();
+            if (VirtualQuery(address, ref mbi, Marshal.SizeOf(typeof(MEMORY_BASIC_INFORMATION))) == 0)
+                return false;
+            if (mbi.State != MEM_COMMIT || (mbi.Protect & PAGE_NOACCESS) != 0 || (mbi.Protect & PAGE_GUARD) != 0)
+                return false;
+
+            long end = mbi.BaseAddress.ToInt64() + mbi.RegionSize.ToInt64();
+            return a + size <= end;
+        }
+
+        /// <summary>Reads a 32-bit pointer, returning <see cref="IntPtr.Zero"/> if it is not readable.</summary>
+        private static IntPtr SafeReadPointer(int address)
+        {
+            return IsReadable((IntPtr)address, 4) ? (IntPtr)Memory.ReadInt32(address) : IntPtr.Zero;
+        }
         #endregion
 
         /// <summary>The game's <c>IDirect3DDevice8*</c>, or <see cref="IntPtr.Zero"/> before the overlay installs.</summary>
@@ -111,9 +159,18 @@ namespace GTASDK.ViceCity
         /// <summary>True once the device was found and the vtable hooks are live.</summary>
         public static bool Installed { get { lock (Gate) return _installed; } }
 
-        /// <summary>Reads the game's <c>IDirect3DDevice8*</c> straight from the RenderWare global.</summary>
+        /// <summary>
+        /// The game's <c>IDirect3DDevice8*</c> once the overlay installed, otherwise the raw
+        /// RenderWare pointer (non-null as soon as the renderer is up).
+        /// </summary>
         public static IntPtr GetDevice()
         {
+            lock (Gate)
+            {
+                if (_device != IntPtr.Zero)
+                    return _device;
+            }
+
             try { return (IntPtr)Memory.ReadInt32(DeviceGlobal); }
             catch { return IntPtr.Zero; }
         }
@@ -130,29 +187,24 @@ namespace GTASDK.ViceCity
                 if (_installed)
                     return true;
 
-                IntPtr device = GetDevice();
+                string how;
+                IntPtr device = FindDevice(out how);
                 if (device == IntPtr.Zero)
-                    return false;
-
-                IntPtr vtable = (IntPtr)Memory.ReadInt32(device.ToInt32());
-                if (vtable == IntPtr.Zero)
-                    return false;
-
-                IntPtr endScene = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblEndScene * 4);
-                IntPtr present = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblPresent * 4);
-                IntPtr reset = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblReset * 4);
-
-                if (!IsInD3D8(endScene) || !IsInD3D8(present) || !IsInD3D8(reset))
                 {
-                    if (!_invalidReported)
+                    // Report once, as soon as the renderer is up but no D3D8 device could be found.
+                    if (!_invalidReported && GetDevice() != IntPtr.Zero)
                     {
                         _invalidReported = true;
                         PluginEventsManager.Report("D3D8Overlay",
-                            string.Format("device 0x{0:X} found but its vtable is not d3d8.dll; overlay not installed.",
-                                device.ToInt32()));
+                            "no IDirect3DDevice8 found. Diagnostics:\r\n" + Describe());
                     }
                     return false;
                 }
+
+                IntPtr vtable = (IntPtr)Memory.ReadInt32(device.ToInt32());
+                IntPtr endScene = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblEndScene * 4);
+                IntPtr present = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblPresent * 4);
+                IntPtr reset = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblReset * 4);
 
                 _device = device;
                 try
@@ -186,8 +238,8 @@ namespace GTASDK.ViceCity
 
                 _installed = true;
                 PluginEventsManager.Report("D3D8Overlay", string.Format(
-                    "D3D8 overlay on device 0x{0:X} (EndScene 0x{1:X}, Present 0x{2:X}, Reset 0x{3:X}).",
-                    device.ToInt32(), endScene.ToInt32(), present.ToInt32(), reset.ToInt32()));
+                    "D3D8 overlay on device 0x{0:X} [{4}] (EndScene 0x{1:X}, Present 0x{2:X}, Reset 0x{3:X}).",
+                    device.ToInt32(), endScene.ToInt32(), present.ToInt32(), reset.ToInt32(), how));
                 return true;
             }
         }
@@ -241,6 +293,119 @@ namespace GTASDK.ViceCity
             long baseAddr = module.ToInt64();
             // d3d8.dll is far smaller than 4 MB; a cheap window is enough for a sanity check.
             return addr >= baseAddr && addr < baseAddr + 0x400000;
+        }
+
+        /// <summary>
+        /// RenderWare keeps a handful of D3D8 pointers in consecutive globals (the raw
+        /// <c>IDirect3DDevice8*</c> plus wrapper/adapter objects). These are the candidates.
+        /// </summary>
+        private static readonly int[] CandidateGlobals =
+        {
+            0x7897A8, 0x7897A4, 0x7897AC, 0x7897B4, 0x7897B0, 0x7897C8, 0x789BF0, 0x789BF4, 0x789BF8
+        };
+
+        /// <summary>True when the pointer looks like an <c>IDirect3DDevice8</c> (its vtable lives in d3d8.dll).</summary>
+        private static bool LooksLikeD3D8Device(IntPtr obj)
+        {
+            if (obj == IntPtr.Zero)
+                return false;
+
+            IntPtr vtable = SafeReadPointer(obj.ToInt32());
+            if (vtable == IntPtr.Zero || !IsInD3D8(vtable))
+                return false;
+
+            return IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblReset * 4))
+                && IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblPresent * 4))
+                && IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblEndScene * 4));
+        }
+
+        /// <summary>
+        /// Finds the game's <c>IDirect3DDevice8*</c>. Tries each candidate global directly and,
+        /// for wrapper objects, scans their first fields for the wrapped device.
+        /// </summary>
+        private static IntPtr FindDevice(out string how)
+        {
+            foreach (int global in CandidateGlobals)
+            {
+                IntPtr obj = SafeReadPointer(global);
+                if (obj == IntPtr.Zero)
+                    continue;
+
+                if (LooksLikeD3D8Device(obj))
+                {
+                    how = string.Format("global 0x{0:X}", global);
+                    return obj;
+                }
+
+                // The global may hold a RenderWare wrapper; look for the device inside it.
+                for (int offset = 0; offset < 0x400; offset += 4)
+                {
+                    IntPtr inner = SafeReadPointer(obj.ToInt32() + offset);
+                    if (LooksLikeD3D8Device(inner))
+                    {
+                        how = string.Format("global 0x{0:X}+0x{1:X}", global, offset);
+                        return inner;
+                    }
+                }
+            }
+
+            how = null;
+            return IntPtr.Zero;
+        }
+
+        /// <summary>Human-readable dump of the D3D8 globals for the console (debug aid).</summary>
+        public static string Describe()
+        {
+            var sb = new StringBuilder();
+            try
+            {
+                IntPtr d3d8 = GetModuleHandleA("d3d8.dll");
+                sb.AppendLine(string.Format("d3d8.dll base = 0x{0:X} ({1})", d3d8.ToInt32(), ModuleOf(d3d8)));
+
+                foreach (int global in CandidateGlobals)
+                {
+                    IntPtr obj = SafeReadPointer(global);
+                    sb.AppendLine(string.Format("global 0x{0:X} = 0x{1:X} ({2})", global, obj.ToInt32(), ModuleOf(obj)));
+                    if (obj == IntPtr.Zero)
+                        continue;
+
+                    IntPtr vtable = SafeReadPointer(obj.ToInt32());
+                    sb.AppendLine(string.Format("    vtable = 0x{0:X} ({1})", vtable.ToInt32(), ModuleOf(vtable)));
+                    if (vtable == IntPtr.Zero)
+                        continue;
+
+                    foreach (int slot in new[] { 0, 2, 3, 14, 15, 34, 35, 36, 50, 72, 76 })
+                    {
+                        IntPtr fn = SafeReadPointer(vtable.ToInt32() + slot * 4);
+                        sb.AppendLine(string.Format("    vtbl[{0}] = 0x{1:X} ({2})", slot, fn.ToInt32(), ModuleOf(fn)));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sb.AppendLine("describe error: " + ex.Message);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Name of the loaded module that contains <paramref name="address"/> ("?" when none).</summary>
+        private static string ModuleOf(IntPtr address)
+        {
+            try
+            {
+                long a = address.ToInt64();
+                if (a == 0)
+                    return "null";
+
+                foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
+                {
+                    long b = m.BaseAddress.ToInt64();
+                    if (a >= b && a < b + m.ModuleMemorySize)
+                        return m.ModuleName;
+                }
+            }
+            catch { }
+            return "?";
         }
 
         #region Handlers (game/render thread)

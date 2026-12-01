@@ -176,6 +176,7 @@ namespace VCTest
                 Console.WriteLine($"  vtbl[14 Reset]=0x{Memory.ReadInt32(vt + 14 * 4):X}  vtbl[15 Present]=0x{Memory.ReadInt32(vt + 15 * 4):X}  vtbl[35 EndScene]=0x{Memory.ReadInt32(vt + 35 * 4):X}");
             }
             Console.WriteLine($"  EndScene calls={_endSceneCount}  Present calls={_presentCount}  (dibujo={_overlayDraw})");
+            Console.WriteLine(D3D8Overlay.Describe());
             Console.WriteLine("===== FIN TESTS =====");
         }
 
