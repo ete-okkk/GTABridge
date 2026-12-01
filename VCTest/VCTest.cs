@@ -9,7 +9,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 8, vehiculos).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 9, gameplay).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -60,105 +60,122 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 8 - Vehiculos (CAutoPilot, CCarGenerator, cTransmission, CCarAI, ...)
+        //  Bloque 9 - Gameplay (CPickups, CGangs, CDamageManager, CBulletInfo,
+        //  CShotInfo, CCoronas, CPointLights)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 8 (vehiculos) TESTS =====");
+            Console.WriteLine("===== BLOQUE 9 (gameplay) TESTS =====");
 
             // ---- Tamanos / layout ----
             try
             {
-                Console.WriteLine($"sizes: CAutoPilot=0x{Marshal.SizeOf(typeof(CAutoPilot)):X} CWheel=0x{Marshal.SizeOf(typeof(CWheel)):X} CDoor=0x{Marshal.SizeOf(typeof(CDoor)):X} tTransmissionGear=0x{Marshal.SizeOf(typeof(tTransmissionGear)):X}");
-                Console.WriteLine($"sizes: cTransmission=0x{cTransmission._Size:X} CCarGenerator=0x{CCarGenerator._Size:X}  (esperado: 0x74 / 0x28 / 0x24 / 0xC / 0x60 / 0x2C)");
+                Console.WriteLine($"sizes: CPickup=0x{CPickup._Size:X} tPickupMessage=0x{tPickupMessage._Size:X} CGangs=0x{CGangs._Size:X} CDamageManager=0x{CDamageManager._Size:X} CBulletInfo=0x{CBulletInfo._Size:X} CShotInfo=0x{CShotInfo._Size:X} CPointLight=0x{CPointLight._Size:X}  (esperado: 0x34/0x1C/0x18/0x18/0x2C/0x2C/0x2C)");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- cTransmission: ctor + InitGearRatios + calculo de marcha (sobre memoria propia) ----
+            // ---- Layout real: escribir el struct y comprobar los offsets NATIVOS crudos ----
+            // (no se usa Marshal.SizeOf: los structs con bool se marshalling a 4 bytes; el acceso
+            //  real del SDK es blittable, asi que comprobamos campo a campo en su offset nativo).
             try
             {
-                IntPtr tmem = Memory.AllocateZeroed(cTransmission._Size);
-                var tr = new cTransmission(tmem);
-                tr.Construct();
-                tr.InitGearRatios();
-                Console.WriteLine($"cTransmission @0x{tmem.ToInt32():X}: nGears={tr.NumberOfGears} driveType={tr.DriveType} engineType={tr.EngineType} maxSpeed={tr.MaxSpeed:F2} maxGearVel={tr.MaxGearVelocity:F2} engineAccel={tr.EngineAcceleration:F3}");
-                var g0 = tr.GetGear(0);
-                var g5 = tr.GetGear(5);
-                Console.WriteLine($"  gear[0]: maxVel={g0.m_fMaxVelocity:F2} up={g0.m_fChangeUpVelocity:F2} down={g0.m_fChangeDownVelocity:F2}");
-                Console.WriteLine($"  gear[5]: maxVel={g5.m_fMaxVelocity:F2} up={g5.m_fChangeUpVelocity:F2}");
+                int m = Memory.AllocateZeroed(0x40).ToInt32();
 
-                byte gear = 0;
-                tr.CalculateGearForSimpleCar(20.0f, ref gear);
-                Console.WriteLine($"  CalculateGearForSimpleCar(20) -> gear={gear}");
+                Memory.WriteStruct(m, new CBulletInfo { WeaponType = eWeaponType.WEAPONTYPE_PYTHON, DestroyTime = 0x11223344, Exists = true, Position = new CVector(1f, 2f, 3f), Velocity = new CVector(4f, 5f, 6f), Damage = 42 });
+                Console.WriteLine($"CBulletInfo layout: w@0x0={Memory.ReadInt32(m + 0x0)} dt@0x8=0x{Memory.ReadInt32(m + 0x8):X} exists@0xC={Memory.ReadByte(m + 0xC)} posX@0x10={Memory.ReadFloat(m + 0x10)} velZ@0x24={Memory.ReadFloat(m + 0x24)} dmg@0x28={Memory.ReadInt16(m + 0x28)}");
 
-                float gas = 1.0f, a2 = 0f, a3 = 0f;
-                byte cg = gear;
-                float acc = tr.CalculateDriveAcceleration(ref gas, ref cg, ref a2, ref a3, false);
-                Console.WriteLine($"  CalculateDriveAcceleration(gas=1) -> {acc:F3} gear={cg} arg2={a2:F3}");
+                Memory.WriteStruct(m, new CShotInfo { WeaponType = eWeaponType.WEAPONTYPE_M4, Origin = new CVector(7f, 8f, 9f), Range = 55.5f, FlameVar = 1.25f, InUse = true });
+                Console.WriteLine($"CShotInfo   layout: w@0x0={Memory.ReadInt32(m + 0x0)} origX@0x4={Memory.ReadFloat(m + 0x4)} tgtOffZ@0x18={Memory.ReadFloat(m + 0x18)} range@0x1C={Memory.ReadFloat(m + 0x1C)} flame@0x24={Memory.ReadFloat(m + 0x24)} inUse@0x28={Memory.ReadByte(m + 0x28)}");
+
+                Memory.WriteStruct(m, new CPointLight { Posn = new CVector(10f, 11f, 12f), Direction = new CVector(0f, 0f, -1f), Range = 20f, ColorRed = 1f, ColorGreen = 0.5f, ColorBlue = 0.25f, Type = 3, FogType = 1, GenerateShadows = false });
+                Console.WriteLine($"CPointLight layout: posX@0x0={Memory.ReadFloat(m + 0x0)} dirZ@0x14={Memory.ReadFloat(m + 0x14)} range@0x18={Memory.ReadFloat(m + 0x18)} red@0x1C={Memory.ReadFloat(m + 0x1C)} blue@0x24={Memory.ReadFloat(m + 0x24)} type@0x28={Memory.ReadByte(m + 0x28)} fog@0x29={Memory.ReadByte(m + 0x29)} shadows@0x2A={Memory.ReadByte(m + 0x2A)}");
+
+                Memory.WriteStruct(m, new CGangs { nVehicleModel = 130, nPedModel0 = 1, nPedModel1 = 2, uUnknown = 9, nWeapon0 = 17, nWeapon1 = 19 });
+                Console.WriteLine($"CGangs      layout: veh@0x0={Memory.ReadInt32(m + 0x0)} ped1@0x8={Memory.ReadInt32(m + 0x8)} unk@0xC={Memory.ReadByte(m + 0xC)} wep0@0x10={Memory.ReadInt32(m + 0x10)} wep1@0x14={Memory.ReadInt32(m + 0x14)}");
             }
-            catch (Exception ex) { Console.WriteLine($"cTransmission error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"layout error: {ex.Message}"); }
 
-            // ---- CCarGenerator: array global real (aCarGenerators @ 0xA0DC94) ----
+            // ---- CPickups: globales + array real + ModelForWeapon (pura) ----
             try
             {
-                int n = CCarGenerator.NumCarGenerators;
-                Console.WriteLine($"CCarGenerator: array@0x{CCarGenerator.CarGeneratorsAddress:X} count={n}");
-                int show = Math.Min(n, 3);
-                for (int i = 0; i < show; i++)
+                Console.WriteLine($"CPickups: aPickUps@0x{CPickups.PickUpsAddress:X} (max {CPickups.MaxPickUps}) aMessages@0x{CPickups.MessagesAddress:X} NumMessages={CPickups.NumMessages} CollectedIndex={CPickups.CollectedPickUpIndex}");
+                var pk0 = CPickups.GetPickUp(0);
+                var pk1 = CPickups.GetPickUp(1);
+                Console.WriteLine($"  pickup[0]: model={pk0.ModelId} type={pk0.PickupType} removed={pk0.Removed} effects={pk0.Effects} pos=({pk0.Pos.X:F1},{pk0.Pos.Y:F1},{pk0.Pos.Z:F1}) key='{pk0.TextKey}'");
+                Console.WriteLine($"  pickup[1]: model={pk1.ModelId} type={pk1.PickupType} removed={pk1.Removed}");
+                Console.WriteLine($"  ModelForWeapon(PISTOL={eWeaponType.WEAPONTYPE_PISTOL}) -> {CPickups.ModelForWeapon(eWeaponType.WEAPONTYPE_PISTOL)}");
+                Console.WriteLine($"  ModelForWeapon(SHOTGUN={eWeaponType.WEAPONTYPE_SHOTGUN}) -> {CPickups.ModelForWeapon(eWeaponType.WEAPONTYPE_SHOTGUN)}");
+                Console.WriteLine($"  ModelForWeapon(ARMOUR={eWeaponType.WEAPONTYPE_ARMOUR}) -> {CPickups.ModelForWeapon(eWeaponType.WEAPONTYPE_ARMOUR)}");
+            }
+            catch (Exception ex) { Console.WriteLine($"CPickups error: {ex.Message}"); }
+
+            // ---- CGangs: array global + ChooseGangPedModel ----
+            try
+            {
+                Console.WriteLine($"CGangs: Gang@0x{CGangs.GangAddress:X} AttackWithCops@0x{CGangs.GangAttackWithCopsAddress:X}");
+                for (int i = 0; i < 3; i++)
                 {
-                    var gen = CCarGenerator.GetCarGenerator(i);
-                    Console.WriteLine($"  gen[{i}]: model={gen.ModelId} pos=({gen.Position.X:F1},{gen.Position.Y:F1},{gen.Position.Z:F1}) angle={gen.Angle:F1} enabled={gen.Enabled} inRange={gen.CheckIfWithinRangeOfAnyPlayers()}");
+                    var g = CGangs.GetGang(i);
+                    Console.WriteLine($"  gang[{i}]: vehicle={g.nVehicleModel} peds=({g.nPedModel0},{g.nPedModel1}) weapons=({g.nWeapon0},{g.nWeapon1}) attackCops={CGangs.GetGangAttackWithCops(i)} choosePed={CGangs.ChooseGangPedModel((short)i)}");
                 }
             }
-            catch (Exception ex) { Console.WriteLine($"CCarGenerator error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CGangs error: {ex.Message}"); }
 
-            // ---- CCarGenerator: Setup / SwitchOn / SwitchOff (buffer propio, sin tocar el juego) ----
+            // ---- CDamageManager: ciclo de vida nativo completo sobre memoria propia ----
             try
             {
-                IntPtr cmem = Memory.AllocateZeroed(CCarGenerator._Size);
-                var gen = new CCarGenerator(cmem);
-                uint idx = gen.Setup(100, 200, 10, 90f, 130, 1, 2, 0, 0, 0, 100, 600);
-                gen.SwitchOn();
-                Console.WriteLine($"CCarGenerator.Setup -> ret={idx} model={gen.ModelId} pos=({gen.Position.X:F0},{gen.Position.Y:F0},{gen.Position.Z:F0}) angle={gen.Angle:F0} prim={gen.PrimaryColor} sec={gen.SecondaryColor} minDelay={gen.MinDelay} maxDelay={gen.MaxDelay} enabled={gen.Enabled}");
-                gen.SwitchOff();
-                Console.WriteLine($"  SwitchOff -> enabled={gen.Enabled}");
+                IntPtr dmem = Memory.AllocateZeroed(CDamageManager._Size);
+                var dm = new CDamageManager(dmem);
+                dm.ResetDamageStatus();
+                dm.SetDoorStatus(eDoors.DOOR_FRONT_LEFT, 2);
+                dm.SetEngineStatus(1);
+                dm.SetWheelStatus((int)eWheels.WHEEL_FRONT_LEFT, 1);
+                dm.SetLightStatus(eLights.LIGHT_FRONT_LEFT, 2);
+                Console.WriteLine($"CDamageManager @0x{dmem.ToInt32():X}: doorLF={dm.GetDoorStatus(eDoors.DOOR_FRONT_LEFT)} engine={dm.GetEngineStatus()} wheelFL={dm.GetWheelStatus((int)eWheels.WHEEL_FRONT_LEFT)} lightFL={dm.GetLightStatus(eLights.LIGHT_FRONT_LEFT)} lightBits=0x{dm.LightBits:X}");
+                bool applied = dm.ApplyDamage(tComponent.COMPONENT_DOOR_LF, 300f, 0f);
+                Console.WriteLine($"  ApplyDamage(DOOR_LF,300) -> {applied}, doorLF={dm.GetDoorStatus(eDoors.DOOR_FRONT_LEFT)}");
+                dm.FuckCarCompletely();
+                Console.WriteLine($"  FuckCarCompletely -> engine={dm.GetEngineStatus()} wheelFL={dm.GetWheelStatus((int)eWheels.WHEEL_FRONT_LEFT)}");
+                bool panelDamaged = dm.ProgressPanelDamage((byte)ePanels.WING_FRONT_LEFT);
+                Console.WriteLine($"  ProgressPanelDamage(WING_FL) -> {panelDamaged} panelBits=0x{dm.PanelBits:X}");
+                dm.ResetDamageStatus();
+                Console.WriteLine($"  ResetDamageStatus -> engine={dm.GetEngineStatus()} lightBits=0x{dm.LightBits:X} panelBits=0x{dm.PanelBits:X}");
             }
-            catch (Exception ex) { Console.WriteLine($"CCarGenerator scratch error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CDamageManager error: {ex.Message}"); }
 
-            // ---- CAutoPilot / CWheel / CDoor: round-trip por memoria (sin nativos) ----
+            // ---- CBulletInfo / CShotInfo: array global ----
             try
             {
-                var ap = new CAutoPilot();
-                ap.m_nCarMission = eCarMission.MISSION_GOTOCOORDS;
-                ap.m_nDrivingStyle = eCarDrivingStyle.DRIVINGSTYLE_AVOID_CARS;
-                ap.m_nAnimationId = eCarTempAction.TEMPACT_GOFORWARD;
-                ap.m_vecDestinationCoors = new CVector(1, 2, 3);
-                ap.m_nPathFindNodesCount = 4;
-                ap.m_aPathFindNodesInfo0 = new CNodeAddress(2, 7);
-
-                IntPtr amem = Memory.AllocateZeroed(CAutoPilot._Size);
-                Memory.WriteStruct(amem.ToInt32(), ap);
-                var ap2 = Memory.ReadStruct<CAutoPilot>(amem.ToInt32());
-                Console.WriteLine($"CAutoPilot round-trip: mission={ap2.m_nCarMission} style={ap2.m_nDrivingStyle} anim={ap2.m_nAnimationId} dest=({ap2.m_vecDestinationCoors.X},{ap2.m_vecDestinationCoors.Y},{ap2.m_vecDestinationCoors.Z}) count={ap2.m_nPathFindNodesCount} node0=({ap2.m_aPathFindNodesInfo0.m_wAreaId},{ap2.m_aPathFindNodesInfo0.m_wNodeId})");
-                Console.WriteLine($"CWheel=0x{CWheel._Size:X} CDoor=0x{CDoor._Size:X}");
+                Console.WriteLine($"CBulletInfo: aBulletInfos@0x{CBulletInfo.BulletInfosAddress:X} (max {CBulletInfo.MaxBulletInfos})");
+                var bi = CBulletInfo.GetBulletInfo(0);
+                Console.WriteLine($"  bullet[0]: weapon={bi.WeaponType} exists={bi.Exists} dmg={bi.Damage} pos=({bi.Position.X:F1},{bi.Position.Y:F1},{bi.Position.Z:F1})");
+                Console.WriteLine($"CShotInfo: aShotInfos@0x{CShotInfo.ShotInfosAddress:X} (max {CShotInfo.MaxShotInfos})");
+                var si = CShotInfo.GetShotInfo(0);
+                Console.WriteLine($"  shot[0]: weapon={si.WeaponType} inUse={si.InUse} range={si.Range:F1} origin=({si.Origin.X:F1},{si.Origin.Y:F1},{si.Origin.Z:F1})");
             }
-            catch (Exception ex) { Console.WriteLine($"CAutoPilot error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CBulletInfo/CShotInfo error: {ex.Message}"); }
 
-            // ---- CCarAI (cdecl): seleccion de mision de policia segun nivel de busqueda (puro) ----
+            // ---- CCoronas: globales ----
             try
             {
-                Console.WriteLine($"CCarAI: policeCarMission={CCarAI.FindPoliceCarMissionForWantedLevel()} policeBoatMission={CCarAI.FindPoliceBoatMissionForWantedLevel()}");
-                var veh = cAudioManager.FindVehicleOfPlayer();
-                if (veh != null)
-                    Console.WriteLine($"  (vehiculo del jugador) FindPoliceCarSpeedForWantedLevel={CCarAI.FindPoliceCarSpeedForWantedLevel(veh)}");
-                else
-                    Console.WriteLine("  (no estas conduciendo: se omite FindPoliceCarSpeedForWantedLevel)");
+                Console.WriteLine($"CCoronas: aCoronas@0x{CCoronas.CoronasAddress:X}->0x{CCoronas.Coronas.ToInt32():X} gpCoronaTexture@0x{CCoronas.CoronaTextureAddress:X}->0x{CCoronas.CoronaTexture.ToInt32():X}");
+                Console.WriteLine($"  SunBlockedByClouds={CCoronas.SunBlockedByClouds} LightsMult={CCoronas.LightsMult:F3} ChangeBrightnessImmediately={CCoronas.ChangeBrightnessImmediately} LastCamLook={CCoronas.LastCamLook}");
             }
-            catch (Exception ex) { Console.WriteLine($"CCarAI error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CCoronas error: {ex.Message}"); }
 
-            // ---- CTrafficLights (cdecl): implementado; no se llama (tiene side effects sobre el mundo) ----
-            Console.WriteLine("CTrafficLights: DisplayActualLight/LightForPeds/ScanForLightsOnMap/ShouldCarStopForBridge/ShouldCarStopForLight implementados");
+            // ---- CPointLights: globales + array + GenerateLightsAffectingObject ----
+            try
+            {
+                Console.WriteLine($"CPointLights: NumLights={CPointLights.NumLights} NextCachedValue={CPointLights.NextCachedValue} aLights@0x{CPointLights.LightsAddress:X}");
+                var pl = CPointLights.GetLight(0);
+                Console.WriteLine($"  light[0]: type={pl.Type} fog={pl.FogType} shadows={pl.GenerateShadows} range={pl.Range:F2} pos=({pl.Posn.X:F1},{pl.Posn.Y:F1},{pl.Posn.Z:F1}) red={pl.ColorRed:F2}");
+                var probe = new CVector(0f, 0f, 0f);
+                float illum = CPointLights.GenerateLightsAffectingObject(ref probe);
+                Console.WriteLine($"  GenerateLightsAffectingObject((0,0,0)) -> {illum:F4}");
+            }
+            catch (Exception ex) { Console.WriteLine($"CPointLights error: {ex.Message}"); }
 
+            Console.WriteLine("CPickups/CBulletInfo/CShotInfo/CCoronas/CPointLights: el resto de funciones tienen side effects sobre el mundo y NO se invocan");
             Console.WriteLine("===== FIN TESTS =====");
         }
 

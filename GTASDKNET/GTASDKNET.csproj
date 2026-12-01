@@ -207,6 +207,14 @@
     <Compile Include="ViceCity\CCarGenerator.cs" />
     <Compile Include="ViceCity\CCarAI.cs" />
     <Compile Include="ViceCity\CTrafficLights.cs" />
+    <Compile Include="ViceCity\CPickups.cs" />
+    <Compile Include="ViceCity\CGangs.cs" />
+    <Compile Include="ViceCity\CDamageManager.cs" />
+    <Compile Include="ViceCity\CBulletInfo.cs" />
+    <Compile Include="ViceCity\CShotInfo.cs" />
+    <Compile Include="ViceCity\CCoronas.cs" />
+    <Compile Include="ViceCity\CPointLight.cs" />
+    <Compile Include="ViceCity\CPointLights.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
