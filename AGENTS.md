@@ -174,8 +174,90 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 - [x] `CTheScripts`: `Globals[]`, `Locals[]`, `StartNewScript`, lista de threads.
       `CTheScripts.Globals(offset)`, `CTheScripts.Locals(script, index)`, `CTheScripts.StartNewScript(ipOffset)`, `CTheScripts.ActiveScripts()`, `CTheScripts.AllScriptSlots()`, `CTheScripts.ActiveScriptCount`.
 
+---
+
+### 📋 Fase D — Detalles técnicos validados en partida (commit 5a9ea92)
+
+**Archivos nuevos/modificados:**
+| Archivo | Qué añade |
+|---------|-----------|
+| `ScriptCommands.cs` | `GlobalVar` (tag 2), `LocalVar` (tag 3), `ScriptString` (8 bytes sin tag), `CommandResult` (`ConditionResult` + `OutputParams`), `Invoke`/`CallResult` tipados, compat `InvokeVoid`/`Call` |
+| `CTheScripts.cs` | `Globals/GlobalsFloat`, `Locals/LocalsFloat`, `StartNewScript(ipOffset)`, `ActiveScripts()`, `AllScriptSlots()`, `ActiveScriptCount`, `Read/WriteStringFromScriptSpace` |
+| `CRunningScript.cs` | `LocalVar(index)`, `LocalVarFloat(index)`, `LocalVars[]` snapshot |
+
+**Fixes críticos post-testing en partida (commit 5a9ea92):**
+
+*Problema:* `ActiveScripts` crasheaba al leer `Name` (puntero inválido en lista enlazada) y `StartNewScript(0x1000)` spawnaba ped extra.
+
+**`CRunningScript.cs` — validación de punteros:**
+```csharp
+// Next/Previous: validan puntero ≠ 0, ≠ self-loop, alineado
+public CRunningScript Next { get { int p=Mem.ReadInt32(Base+0); return (p!=0&&p!=Base)?new(p):null; } }
+
+// Name: try/catch + rango user-space (≤0x7FFFFFFF)
+get { try { int a=Base+8; if(a<0x10000||a>0x7FFFFFFF)return"<inv>"; return Mem.ReadString(a,7); } catch{return"<err>";} }
+```
+
+**`CTheScripts.cs` — lista enlazada robusta:**
+```csharp
+// ActiveScriptsHead: valida pActiveScripts (user-space, alineado)
+get { int p=Mem.ReadInt32(0x975338); if(p==0||p<0x10000||p>0x7FFFFFFF||(p&3)!=0)return null; return new(p); }
+
+// ActiveScripts/ActiveScriptCount: HashSet anti-ciclos
+while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
+```
+
+**Direcciones VC 1.0 EN confirmadas/usadas en Fase D:**
+| Símbolo | Dirección | Uso |
+|---------|-----------|-----|
+| `ScriptSpace` | `0x821280` | Base globals + bytecode |
+| `ScriptParams` | `0x7D7438` | 32 params × 4 bytes (inputs/outputs) |
+| `pActiveScripts` | `0x975338` | Head lista enlazada scripts activos |
+| `ScriptsArray` | `0x7DFC40` | Pool estático `CRunningScript[128]` |
+| `ScriptSize` | `0x88` | `sizeof(CRunningScript)` |
+| `StartNewScript` | `0x450270` | Cdecl, retorna `CRunningScript*` |
+| `ProcessOneCommand` | `0x44FBE0` | Thiscall |
+| `CollectParameters` | `0x451010` | Thiscall, tags 1-6 + string 8b sin tag |
+| `m_aLocalVars` | `CRunningScript+0x30` | 16 × `tScriptParam` (4 bytes c/u) |
+| `m_bCondResult` | `CRunningScript+0x79` | Flag condición |
+
+**Encoding SCM (ground truth desde desensamblado `gta-vc.exe`):**
+| Tag | Tipo | Tamaño | Notas |
+|-----|------|--------|-------|
+| `0x01` | `int32` / `uint32` / `Enum` | 4 | Inmediato |
+| `0x02` | Global var | 2 | Offset `ushort` desde `ScriptSpace` |
+| `0x03` | Local var | 2 | Índice `ushort` 0..15 → `m_aLocalVars[i]` |
+| `0x04` | `int8` / `bool` / `byte` / `sbyte` | 1 | Inmediato |
+| `0x05` | `int16` / `uint16` | 2 | Inmediato |
+| `0x06` | `float` / `double` | 4 | Inmediato |
+| *(ninguno)* | `string` | 8 | **Sin tag**, 8 bytes raw (ASCII, null-padded) — PRINT, PRINT_NOW, etc. |
+
+**Output params:** Tags `0x02`/`0x03` se escriben de vuelta por el juego en `ScriptParams` tras `ProcessOneCommand`.
+
+**Lecciones / Gotchas para futuras fases:**
+- **Validar SIEMPRE punteros** antes de dereferenciar en listas enlazadas del juego (Next/Prev/pActiveScripts). El kernel space (>0x7FFFFFFF) y self-loops crashean.
+- **Detectar ciclos** en listas enlazadas con `HashSet<int>` (visited addresses) — el juego puede tener corrupción o bucles.
+- **`cond=False` en script temporal** es normal: nuestro `CRunningScript` privado no mantiene estado de condición igual que los scripts reales. **Los output params SÍ funcionan** (comparar `ScriptParams` antes/después).
+- **`StartNewScript` con offset aleatorio es peligroso**: `0x1000` cae dentro de `main.scm` → ejecuta bytecode real → spawnea entidades. Usar offsets de entry points conocidos o no testear aleatoriamente.
+- **`ScriptString` = 8 bytes fijos sin tag**: `Encoding.ASCII.GetBytes`, truncar a 7 chars + null. Los opcodes de string (PRINT_NOW, etc.) leen 8 bytes y luego llaman a helper `0x584F30`.
+- **`CollectParameters` (0x451010)** usa `m_nIp` (offset 0x10) como puntero al bytecode. El handler de cada opcode decide qué tags leer.
+- **`ScriptParams` @ 0x7D7438**: array de 32 `int32`. Leer antes/después de `ProcessOneCommand` detecta outputs (tags 2/3 modificados).
+
 ### Fase E — Clases plugin-sdk para VC *(el grueso del trabajo)*
-- [ ] Bloque 1: `CTimer`, `CCamera`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`. (`CPad` ya está, hecho en la Fase C.)
+- [x] Bloque 1: `CTimer`, `CCamera`/`CCam`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject` (+ `CWanted`). (`CPad` ya está, hecho en la Fase C.)
+      Hecho: compila en Debug/Release; pendiente de probar en partida (tecla **F9** ejecuta tests read-only).
+      Offsets y direcciones tomados **directamente del plugin-sdk local** (`C:\Users\ete\plugin-sdk\plugin-sdk\plugin_vc\game_vc\*.h/.cpp`), no inventados:
+      | Clase | Notas / direcciones clave (VC 1.0 EN) |
+      |---|---|
+      | `CTimer` | Estático. Globals: `TimeInMilliseconds` 0x974B2C, `TimeScale` 0x97F264, `FrameCounter` 0xA0D898, `UserPause` 0xA10B36, `CodePause` 0xA10B76. Métodos: `Update` 0x4D0F30, `Initialise` 0x4D1300, `Suspend` 0x4D0ED0, `Resume` 0x4D0E50 |
+      | `CCamera`/`CCam` | `TheCamera` @ **0x7E4688**. `m_asCams` @ +0x188 (3×`CCam.Size` 0x1CC). `m_nActiveCam` +0x76, `m_bWideScreenOn` +0x6D, `m_bFading` +0x86B. Métodos: `Process` 0x46C58C, `Fade` 0x46FBCB, `CamShake` 0x46FF21, `SetMotionBlur` 0x46BA00 |
+      | `CPlayerPed` (extiende `CPed`, tam. **0x6D8**) | `SetWantedLevel` 0x532090, `SetWantedLevelNoDrop` 0x532070, `GetWantedLevel` 0x599B20, `ClearAdrenaline` 0x531CC0, `ClearWeaponTarget` 0x533B30, `MakeChangesForNewWeapon` 0x534450/0x534580, `GetPlayerInfoForThisPlayerPed` 0x531D40 |
+      | `CPlayerInfo` (tam. **0x170**) | Array `CWorld::Players` @ **0x94AD28**. `m_pPed` +0x0, `m_nMoney` +0xA0, `m_nPlayerState` +0xCC (byte), `m_szSkinName` +0x14C |
+      | `CWeapon` (tam. **0x18**) | `IsTypeMelee` 0x5C9B90, `IsType2Handed` 0x5C9B50, `HasWeaponAmmoToBeUsed` 0x5C8AB0, `Reload` 0x5CA3C0. Enum `eWeaponType` 0..47 (VC) |
+      | `CWeaponInfo` (tam. **0x64**) | Array `aWeaponInfo[37]` (puntero en **0x782A14**). `GetWeaponInfo` 0x5D5710, `LoadWeaponData` 0x5D5250 |
+      | `CObject` (extiende `CPhysical`, tam. **0x194**) | `Init` 0x4E3E50, `CanBeDeleted` 0x4E3E20, `ObjectDamage` 0x4E0990, `RefModelInfo` 0x4E0970, `DeleteAllMissionObjects` 0x4E0820. `nNoTempObjects` @ 0xA10A64 |
+      | `CWanted` (tam. **0x210**) | `m_nWantedLevel` +0x20, `m_nChaosLevel` +0x0 |
+      **Gotcha de compilación**: el `csproj` viejo exige registrar cada `.cs` a mano; además, si el **tipo delegado** y el **campo `static readonly`** comparten nombre sale `CS0102` → usar sufijo distinto (p. ej. delegado `_VoidFn`, campo `_Init`).
 - [ ] Bloque 2: `CPedStats`, `CPedIntelligence`/`CTask`, `CEventHandler`, `CCarCtrl`, `CReferences`, `CPopulation` completo.
 - [ ] Bloque 3: `CRenderer`, `CModelInfo`/`CVehicleModelInfo`, `CTxdStore`, `CVisibilityPlugins`.
 - [ ] Bloque 4: `CCollision`/`CColModel`/`CColPoint`, `CPathFind`, `CRadar`, `CZone`, `CGarages`, `CScene`.
