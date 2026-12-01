@@ -16,6 +16,7 @@ GTASDKNET/                 ← el SDK (net48, csproj VIEJO estilo MSBuild)
   GTASDKNET.csproj
 GTASDKLoader/              ← C++/CLI, DllMain → hilo → GTASDK.Main.Init (NO CAMBIAR sin motivo)
 VCTest/  IIIExample/  SAExample/  VCVBExample/   ← plugins de ejemplo
+VCVehicleSpawner/          ← mod de ejemplo: spawner de vehículos por nombre (F1/F2/F3/F4)
 packages/                  ← NuGet restore (gitignored, ya restaurado)
 ```
 
