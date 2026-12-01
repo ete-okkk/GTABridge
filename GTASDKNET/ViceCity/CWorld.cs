@@ -39,8 +39,15 @@ namespace GTASDK.ViceCity
         public const int ForceProcessControlAddress = 0xA10B4A;   // bool
         public const int SecondShiftAddress = 0xA10B70;           // bool
         public const int IncludeCarTyresAddress = 0xA10B96;       // bool
-        /// <summary>CSector CWorld::ms_aSectors[6400] @ 0x792D30 (CSector sin wrapper).</summary>
+        /// <summary>CSector CWorld::ms_aSectors[6400] @ 0x792D30 (array de 80x80 sectores de 50x50).</summary>
         public const int SectorsAddress = 0x792D30;
+
+        /// <summary>CWorld::ms_aSectors[index] (0..6399).</summary>
+        public static CSector GetSector(int index) => new CSector(SectorsAddress + index * CSector._Size);
+        /// <summary>CWorld::ms_aSectors[y*80 + x].</summary>
+        public static CSector GetSector(int x, int y) => GetSector(y * NumSectorsX + x);
+        /// <summary>CWorld::ms_aSectors[GetSectorIndexY(y)*80 + GetSectorIndexX(x)].</summary>
+        public static CSector GetSectorForCoors(float wx, float wy) => GetSector(GetSectorIndexX(wx), GetSectorIndexY(wy));
 
         /// <summary>CWorld::Players[i] (CPlayerInfo).</summary>
         public static CPlayerInfo GetPlayer(int index) => new CPlayerInfo(PlayersAddress + index * PlayerInfoSize);

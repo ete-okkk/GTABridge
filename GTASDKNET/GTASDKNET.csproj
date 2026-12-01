@@ -266,6 +266,15 @@
     <Compile Include="ViceCity\CCrane.cs" />
     <Compile Include="ViceCity\CCranes.cs" />
     <Compile Include="ViceCity\CStoredCollPoly.cs" />
+    <Compile Include="ViceCity\CSector.cs" />
+    <Compile Include="ViceCity\CRouteNode.cs" />
+    <Compile Include="ViceCity\COcclusion.cs" />
+    <Compile Include="ViceCity\CTreadable.cs" />
+    <Compile Include="ViceCity\cBuoyancy.cs" />
+    <Compile Include="ViceCity\CWindModifiers.cs" />
+    <Compile Include="ViceCity\CLink.cs" />
+    <Compile Include="ViceCity\CLinkList.cs" />
+    <Compile Include="ViceCity\CProjectile.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

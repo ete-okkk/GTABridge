@@ -10,7 +10,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 15, gameplay/mundo).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 16, mundo/colision/containers).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -61,116 +61,146 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 15 - Gameplay/mundo (CBuilding, CDummy, CDummyObject, CCopPed,
-        //  CEmergencyPed, CPlayerSkin, CGameLogic, CRubbish, CEscalators, CCrane,
-        //  CCranes, CStoredCollPoly, COneSheet)
+        //  Bloque 16 - Mundo/colision/containers
+        //  (CSector, CRouteNode, COcclusion/COccluder/CActiveOccluder/ActiveOccluderLine,
+        //   CTreadable, cBuoyancy, CWindModifiers/CWindModifier, CLink<T>, CLinkList<T>, CProjectile)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 15 (gameplay/mundo) TESTS =====");
+            Console.WriteLine("===== BLOQUE 16 (mundo/colision/containers) TESTS =====");
 
             // ---- Tamanos ----
             try
             {
-                Console.WriteLine($"sizes: CBuilding=0x{CBuilding._Size:X} CDummy=0x{CDummy._Size:X} CDummyObject=0x{CDummyObject._Size:X} " +
-                    $"CCopPed=0x{CCopPed._Size:X} CEmergencyPed=0x{CEmergencyPed._Size:X} CPlayerSkinData=0x{CPlayerSkinData._Size:X} " +
-                    $"COneSheet=0x{COneSheet._Size:X} CStoredCollPoly=0x{CStoredCollPoly._Size:X}  (esperado: 0x64/0x68/0x68/0x62C/0x60C/0x308/0x44/0x28)");
-                Console.WriteLine($"marshalled: CStoredCollPoly=0x{Marshal.SizeOf(typeof(CStoredCollPoly)):X} (con bool -> puede diferir)");
+                Console.WriteLine($"sizes: CSector=0x{CSector._Size:X} CRouteNode=0x{CRouteNode._Size:X} " +
+                    $"COccluder=0x{COccluder._Size:X} CActiveOccluder=0x{CActiveOccluder._Size:X} ActiveOccluderLine=0x{ActiveOccluderLine._Size:X} " +
+                    $"CTreadable=0x{CTreadable._Size:X} cBuoyancy=0x{cBuoyancy._Size:X} CWindModifier=0x{CWindModifier._Size:X} CProjectile=0x{CProjectile._Size:X}");
+                Console.WriteLine($"  esperado: 0x28/0x10/0x10/0x80/0x14/0x64/0xCC/0x10/0x194");
+                Console.WriteLine($"CLink<void*>=0x{CLink<IntPtr>._Size:X} CLinkList<void*>=0x{CLinkList<IntPtr>._Size:X}  (esperado: 0xC/0x34)");
+                Console.WriteLine($"marshalled: CRouteNode=0x{Marshal.SizeOf(typeof(CRouteNode)):X} CWindModifier=0x{Marshal.SizeOf(typeof(CWindModifier)):X}  (esperado: 0x10/0x10)");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- Validadores estaticos (null -> false, sin deref) ----
+            // ---- CRouteNode (global gaRoutes[200] @ 0x708018) ----
             try
             {
-                Console.WriteLine($"CBuilding.IsBuildingPointerValid(null)={CBuilding.IsBuildingPointerValid(null)}  (esperado False)");
-                Console.WriteLine($"CDummy.IsDummyPointerValid(null)={CDummy.IsDummyPointerValid(null)}  (esperado False)");
+                var r0 = CRouteNode.GetRouteNode(0);
+                var r1 = CRouteNode.GetRouteNode(1);
+                Console.WriteLine($"CRouteNode: gaRoutes@0x{CRouteNode.GaRoutesAddress:X} node0.route@0x0={r0.Route} node0.pos@0x4=({r0.Position.X:F1},{r0.Position.Y:F1},{r0.Position.Z:F1})");
+                Console.WriteLine($"  node1.route={r1.Route} node1.pos=({r1.Position.X:F1},{r1.Position.Y:F1},{r1.Position.Z:F1})");
+                short pt = 5;
+                Console.WriteLine($"  GetPointPosition({pt})=({CRouteNode.GetPointPosition(pt).X:F1},{CRouteNode.GetPointPosition(pt).Y:F1},{CRouteNode.GetPointPosition(pt).Z:F1})");
+                Console.WriteLine($"  GetRouteStart(0)={CRouteNode.GetRouteStart(0)} GetRouteThisPointIsOn({pt})={CRouteNode.GetRouteThisPointIsOn(pt)}");
             }
-            catch (Exception ex) { Console.WriteLine($"validators error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CRouteNode error: {ex.Message}"); }
 
-            // ---- Globales: CEscalators / CPlayerSkin / CRubbish ----
+            // ---- COcclusion globales ----
             try
             {
-                Console.WriteLine($"CEscalators: NumEscalators@0x{CEscalators.NumEscalatorsAddress:X}={CEscalators.NumEscalators}");
-                Console.WriteLine($"CPlayerSkin: m_txdSlot@0x{CPlayerSkin.TxdSlotAddress:X}={CPlayerSkin.TxdSlot} gpPlayerClump@0x{CPlayerSkin.PlayerClumpAddress:X}=0x{CPlayerSkin.PlayerClump.ToInt32():X}");
-                Console.WriteLine($"CRubbish: aSheets@0x{CRubbish.SheetsAddress:X} StartMoversList@0x{CRubbish.StartMoversListAddress:X} gpRubbishTexture@0x{CRubbish.RubbishTextureAddress:X} (textura0={Memory.ReadInt32(CRubbish.RubbishTextureAddress)})");
+                Console.WriteLine($"COcclusion: NumOccludersOnMap@0x{COcclusion.NumOccludersOnMapAddress:X}={COcclusion.NumOccludersOnMap} " +
+                    $"NumActiveOccluders@0x{COcclusion.NumActiveOccludersAddress:X}={COcclusion.NumActiveOccluders}");
+                Console.WriteLine($"  FarAwayList@0x{COcclusion.FarAwayListAddress:X}={COcclusion.FarAwayList} NearbyList@0x{COcclusion.NearbyListAddress:X}={COcclusion.NearbyList} " +
+                    $"ListWalkThroughFA@0x{COcclusion.ListWalkThroughFAAddress:X}={COcclusion.ListWalkThroughFA}");
+                Console.WriteLine($"  aActiveOccluders@0x{COcclusion.ActiveOccludersAddress:X} aOccluders@0x{COcclusion.OccludersAddress:X}");
+                Console.WriteLine($"  gCenterOnScreen@0x{COcclusion.CenterOnScreenAddress:X} gMaxX@0x{COcclusion.MaxXInOccluderAddress:X}={Memory.ReadFloat(COcclusion.MaxXInOccluderAddress):F1} gMinX={Memory.ReadFloat(COcclusion.MinXInOccluderAddress):F1}");
+                // Pura matematica sobre floats (no dereferencia nada): segura.
+                Console.WriteLine($"  DoesInfiniteLineTouchScreen(0,0,1,0)={COcclusion.DoesInfiniteLineTouchScreen(0f, 0f, 1f, 0f)}");
             }
-            catch (Exception ex) { Console.WriteLine($"globals error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"COcclusion globals error: {ex.Message}"); }
 
-            // ---- CCopPed sobre memoria propia (layout 0x62C) ----
+            // ---- COcclusion consultas sobre la posicion del jugador ----
             try
             {
-                int m = Memory.AllocateZeroed(CCopPed._Size).ToInt32();
-                CCopPed cop = new CCopPed(m);
-                cop.Field5F4 = 0x11223344;
-                cop.AbseilPos = 1.25f;
-                cop.CopType = (uint)eCopType.COP_TYPE_SWAT1;
-                cop.ThrowsSpikeTrap = true;
-                cop.HeliAbseil = (IntPtr)0x55667788;
-                cop.RopeIdentifier = 0xAABBCCDD;
-                Console.WriteLine($"CCopPed scratch: f5F4@0x5F4=0x{Memory.ReadInt32(m + 0x5F4):X} abseil@0x604={Memory.ReadFloat(m + 0x604)} " +
-                    $"copType@0x608={Memory.ReadUInt32(m + 0x608)} spike@0x60C={Memory.ReadByte(m + 0x60C)} heli@0x610=0x{Memory.ReadInt32(m + 0x610):X} rope@0x614=0x{Memory.ReadUInt32(m + 0x614):X}");
-                Console.WriteLine($"  (esperado: 0x11223344/1.25/2/1/0x55667788/0xAABBCCDD)");
-            }
-            catch (Exception ex) { Console.WriteLine($"CCopPed error: {ex.Message}"); }
-
-            // ---- CEmergencyPed sobre memoria propia (layout 0x60C) ----
-            try
-            {
-                int m = Memory.AllocateZeroed(CEmergencyPed._Size).ToInt32();
-                CEmergencyPed em = new CEmergencyPed(m);
-                em.Field5F4 = 0x0A0B0C0D;
-                em.Field608 = 0x01020304;
-                Console.WriteLine($"CEmergencyPed scratch: f5F4@0x5F4=0x{Memory.ReadInt32(m + 0x5F4):X} f608@0x608=0x{Memory.ReadInt32(m + 0x608):X}");
-            }
-            catch (Exception ex) { Console.WriteLine($"CEmergencyPed error: {ex.Message}"); }
-
-            // ---- CStoredCollPoly (struct) ----
-            try
-            {
-                int m = Memory.AllocateZeroed(CStoredCollPoly._Size).ToInt32();
-                var poly = new CStoredCollPoly
+                CPlayerPed ped = CWorld.Player.Ped;
+                if (ped != null)
                 {
-                    Vertex0 = new CVector(1, 2, 3),
-                    Vertex1 = new CVector(4, 5, 6),
-                    Vertex2 = new CVector(7, 8, 9),
-                    IsActual = true
-                };
-                Memory.WriteStruct(m, poly);
-                var r = Memory.ReadStruct<CStoredCollPoly>(m);
-                Console.WriteLine($"CStoredCollPoly scratch: v0@0x0=({r.Vertex0.X},{r.Vertex0.Y},{r.Vertex0.Z}) v2@0x18=({r.Vertex2.X},{r.Vertex2.Y},{r.Vertex2.Z}) isActual@0x24={Memory.ReadByte(m + 0x24)}");
+                    CVector pos = ped.Placement.pos;
+                    Console.WriteLine($"COcclusion queries @ player ({pos.X:F1},{pos.Y:F1},{pos.Z:F1}): " +
+                        $"IsPositionOccluded={COcclusion.IsPositionOccluded(pos, 1.0f)} IsAABoxOccluded={COcclusion.IsAABoxOccluded(pos, 1.0f, 1.0f, 2.0f)}");
+                }
+                else Console.WriteLine("COcclusion queries: player ped null");
             }
-            catch (Exception ex) { Console.WriteLine($"CStoredCollPoly error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"COcclusion queries error: {ex.Message}"); }
 
-            // ---- COneSheet sobre memoria propia (layout 0x44) ----
+            // ---- COccluder / CActiveOccluder layout sobre memoria propia ----
             try
             {
-                int m = Memory.AllocateZeroed(COneSheet._Size).ToInt32();
-                COneSheet sh = new COneSheet(m);
-                sh.Active = true;
-                sh.MovementActive = true;
-                sh.Timer = 111;
-                sh.Duration = 222;
-                sh.Angle = 0.5f;
-                sh.Next = (IntPtr)0x11112222;
-                Console.WriteLine($"COneSheet scratch: active@0x1C={Memory.ReadByte(m + 0x1C)} moveActive@0x1D={Memory.ReadByte(m + 0x1D)} " +
-                    $"timer@0x20={Memory.ReadUInt32(m + 0x20)} dur@0x24={Memory.ReadUInt32(m + 0x24)} angle@0x34={Memory.ReadFloat(m + 0x34)} next@0x3C=0x{Memory.ReadInt32(m + 0x3C):X}");
-            }
-            catch (Exception ex) { Console.WriteLine($"COneSheet error: {ex.Message}"); }
+                int m = Memory.AllocateZeroed(CActiveOccluder._Size).ToInt32();
+                var ao = new CActiveOccluder(m);
+                ao.LinesCount = 3;
+                ao.Radius = 12.5f;
+                ao.GetLine(1).Length = 4.25f;
+                ao.GetLine(1).Origin = new CVector2D(1f, 2f);
+                Console.WriteLine($"CActiveOccluder scratch: linesCount@0x78={Memory.ReadInt32(m + 0x78)} radius@0x7C={Memory.ReadFloat(m + 0x7C)} " +
+                    $"line1.len@0x24={Memory.ReadFloat(m + 0x14 + 0x10)} line1.origin@0x14=({Memory.ReadVector2D(m + 0x14).X},{Memory.ReadVector2D(m + 0x14).Y})");
 
-            // ---- CPlayerSkinData sobre memoria propia (layout 0x308) ----
+                int c = Memory.AllocateZeroed(COccluder._Size).ToInt32();
+                var oc = new COccluder(c);
+                oc.Length = 100; oc.Width = 20; oc.Height = 30; oc.X = 1; oc.Y = 2; oc.Z = 3; oc.Angle = 90; oc.ListIndex = 7;
+                Console.WriteLine($"COccluder scratch: len@0x0={Memory.ReadInt16(c + 0x0)} w@0x2={Memory.ReadInt16(c + 0x2)} h@0x4={Memory.ReadInt16(c + 0x4)} " +
+                    $"x@0x6={Memory.ReadInt16(c + 0x6)} angle@0xC={Memory.ReadUInt16(c + 0xC)} listIndex@0xE={Memory.ReadInt16(c + 0xE)}");
+            }
+            catch (Exception ex) { Console.WriteLine($"COccluder layout error: {ex.Message}"); }
+
+            // ---- cBuoyancy (singleton mod_Buoyancy @ 0x978940) ----
             try
             {
-                int m = Memory.AllocateZeroed(CPlayerSkinData._Size).ToInt32();
-                CPlayerSkinData sd = new CPlayerSkinData(m);
-                sd.SkinId = 42;
-                Memory.WriteString(m + 0x4, "disp", 16);
-                Memory.WriteString(m + 0x104, "orig", 16);
-                Console.WriteLine($"CPlayerSkinData scratch: skinId@0x0={Memory.ReadInt32(m + 0x0)} nameDisplayed@0x4=\"{sd.SkinNameDisplayed}\" nameOriginal@0x104=\"{sd.SkinNameOriginal}\"");
+                cBuoyancy b = cBuoyancy.Instance;
+                Console.WriteLine($"cBuoyancy: mod_Buoyancy@0x{cBuoyancy.InstanceAddress:X} waterLevel@0x64={b.WaterLevel:F2} buoyancy@0x6C={b.Buoyancy:F3} " +
+                    $"haveVolume@0x98={b.HaveVolume} isBoat@0xBA={b.IsBoat} volUnderWater@0xBC={b.VolumeUnderWater:F3} dimMax@0x70=({b.DimMax.X:F2},{b.DimMax.Y:F2},{b.DimMax.Z:F2})");
             }
-            catch (Exception ex) { Console.WriteLine($"CPlayerSkinData error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"cBuoyancy error: {ex.Message}"); }
 
-            Console.WriteLine("CGameLogic / CCrane / CCranes / CRubbish: implementados; NO se invocan aqui (mutan estado / requieren contexto).");
+            // ---- CWindModifiers (global Array @ 0x7FFD38, Number @ 0xA0D1F0) ----
+            try
+            {
+                Console.WriteLine($"CWindModifiers: Number@0x{CWindModifiers.NumberAddress:X}={CWindModifiers.Number} Array@0x{CWindModifiers.ArrayAddress:X}");
+                for (int i = 0; i < Math.Min(CWindModifiers.Number, 3); i++)
+                {
+                    var wm = CWindModifiers.GetModifier(i);
+                    Console.WriteLine($"  modifier[{i}]: pos@0x0=({wm.Pos.X:F1},{wm.Pos.Y:F1},{wm.Pos.Z:F1}) type@0xC={wm.Type}");
+                }
+            }
+            catch (Exception ex) { Console.WriteLine($"CWindModifiers error: {ex.Message}"); }
+
+            // ---- CSector (CWorld::ms_aSectors[6400] @ 0x792D30) ----
+            try
+            {
+                CPlayerPed ped = CWorld.Player.Ped;
+                if (ped != null)
+                {
+                    CVector pos = ped.Placement.pos;
+                    CSector sec = CWorld.GetSectorForCoors(pos.X, pos.Y);
+                    Console.WriteLine($"CSector: player coors=({pos.X:F1},{pos.Y:F1}) sector=({CWorld.GetSectorIndexX(pos.X)},{CWorld.GetSectorIndexY(pos.Y)}) @0x{sec.BaseAddress:X}");
+                    Console.WriteLine($"  buildingHead={Head(sec.BuildingList)} objectHead={Head(sec.ObjectList)} vehicleHead={Head(sec.VehicleList)} " +
+                        $"pedHead={Head(sec.PedList)} dummyHead={Head(sec.DummyList)}");
+                }
+                else Console.WriteLine("CSector: player ped null");
+            }
+            catch (Exception ex) { Console.WriteLine($"CSector error: {ex.Message}"); }
+
+            // ---- CLink<T> / CLinkList<T> (templates managed) ----
+            try
+            {
+                int m = Memory.AllocateZeroed(CLinkList<IntPtr>._Size).ToInt32();
+                var list = new CLinkList<IntPtr>(m);
+                list.UsedListHead.Next = list.UsedListTail;
+                list.UsedListTail.Prev = list.UsedListHead;
+                Console.WriteLine($"CLink/CLinkList: header@0x0 next@0x8=0x{Memory.ReadInt32(m + 0x8):X} tail.prev@0xC+0x4=0x{Memory.ReadInt32(m + 0xC + 0x4):X} links@0x30=0x{Memory.ReadInt32(m + 0x30):X}");
+                var link = new CLink<IntPtr>(m);
+                link.Data = (IntPtr)0xDEADBEEF;
+                Console.WriteLine($"  CLink data@0x0=0x{Memory.ReadInt32(m + 0x0):X} (esperado 0xDEADBEEF)");
+            }
+            catch (Exception ex) { Console.WriteLine($"CLink error: {ex.Message}"); }
+
+            Console.WriteLine("CTreadable / CProjectile: implementados; NO se instancian aqui (operator new/cTor mutan el mundo).");
             Console.WriteLine("===== FIN TESTS =====");
+        }
+
+        static string Head(CPtrList l)
+        {
+            try { var n = l.m_pHead; return n != null ? $"0x{n.BaseAddress:X}" : "null"; }
+            catch { return "err"; }
         }
 
         // ===== D3D8 overlay =====
