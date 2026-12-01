@@ -236,14 +236,25 @@ namespace VCTest
             } catch (Exception ex) { Console.WriteLine($"CRadar error: {ex.Message}"); }
 
             // ---- CTheZones / CZone / CZoneInfo ----
+            // CZone mide 0x38 (NO 0x20): name[8] + 6 float (bounds 0x8..0x1C) + extras.
+            // Las 3 arrays de CZone (nav 0x94B990, info 0x862508, mapa 0x78BD20) usan stride 0x38;
+            // el array de CZoneInfo (0x7FA370) usa stride 0x44. Ver AGENTS.md.
             try {
                 Console.WriteLine($"CTheZones: level={CTheZones.CurrLevel} mapZones={CTheZones.TotalNumberOfMapZones} infoZones={CTheZones.TotalNumberOfInfoZones} navZones={CTheZones.TotalNumberOfNavigationZones} audioZones={CTheZones.NumberOfAudioZones}");
-                var z0 = CTheZones.GetZoneInfoByIndex(0);
-                Console.WriteLine($"  infoZone[0]: name='{z0.Name}' text='{z0.Text}' type={z0.Type} box=({z0.X1},{z0.Y1},{z0.Z1})-({z0.X2},{z0.Y2},{z0.Z2})");
+                var nav0 = CTheZones.GetNavigationZoneByIndex(0);
+                Console.WriteLine($"  navZone[0] @0x{nav0.BaseAddress:X}: name='{nav0.Name}' type={nav0.Flags} box=({nav0.X1:F1},{nav0.Y1:F1},{nav0.Z1:F1})-({nav0.X2:F1},{nav0.Y2:F1},{nav0.Z2:F1}) infoIdx={nav0.ZoneInfoIndex}/{nav0.ZoneInfoIndex2}");
+                var nav1 = CTheZones.GetNavigationZone(1);
+                Console.WriteLine($"  GetNavigationZone(1) @0x{nav1.BaseAddress:X}: name='{nav1.Name}' box=({nav1.X1:F1},{nav1.Y1:F1},{nav1.Z1:F1})-({nav1.X2:F1},{nav1.Y2:F1},{nav1.Z2:F1})");
+                var info0 = CTheZones.GetInfoZoneByIndex(0);
+                Console.WriteLine($"  infoZone[0] @0x{info0.BaseAddress:X}: name='{info0.Name}' type={info0.Flags} box=({info0.X1:F1},{info0.Y1:F1},{info0.Z1:F1})-({info0.X2:F1},{info0.Y2:F1},{info0.Z2:F1})");
+                short byLabel = CTheZones.FindZoneByLabelAndReturnIndex("BEACH", eZoneType.ZONE_NAVIG);
+                Console.WriteLine($"  FindZoneByLabelAndReturnIndex('BEACH', NAVIG)={byLabel}");
                 var lvl = CTheZones.GetLevelFromPosition(ref ppos);
                 Console.WriteLine($"  GetLevelFromPosition(player)={lvl}");
-                var zoneHere = CTheZones.GetZoneInfo(ref ppos, 1);
-                Console.WriteLine($"  GetZoneInfo(player,1)={(zoneHere != null ? "'" + zoneHere.Name + "'" : "null")}");
+                var ziHere = CTheZones.GetZoneInfo(ref ppos, 1);
+                Console.WriteLine($"  GetZoneInfo(player,1)={(ziHere != null ? "CZoneInfo @0x" + ziHere.BaseAddress.ToString("X") + " carDensity=" + ziHere.CarDensity + " pedDensity=" + ziHere.PedDensity : "null")}");
+                bool inside = CTheZones.PointLiesWithinZone(ref ppos, nav0);
+                Console.WriteLine($"  PointLiesWithinZone(player, navZone[0])={inside}");
                 IntPtr zi = Memory.AllocateZeroed(0x44);
                 var czInfo = new CZoneInfo(zi);
                 short r = CTheZones.GetZoneInfoForTimeOfDay(ref ppos, czInfo);
@@ -254,6 +265,7 @@ namespace VCTest
             try {
                 Console.WriteLine($"sizes: CSphere={Marshal.SizeOf(typeof(CSphere)):X} CBox={Marshal.SizeOf(typeof(CBox)):X} CColSphere={Marshal.SizeOf(typeof(CColSphere)):X} CColBox={Marshal.SizeOf(typeof(CColBox)):X} CColPoint={Marshal.SizeOf(typeof(CColPoint)):X} CColLine={Marshal.SizeOf(typeof(CColLine)):X}");
                 Console.WriteLine($"sizes: CPathNode={Marshal.SizeOf(typeof(CPathNode)):X} CNodeAddress={Marshal.SizeOf(typeof(CNodeAddress)):X} CCarPathLinkAddress={Marshal.SizeOf(typeof(CCarPathLinkAddress)):X} tRadarTrace={Marshal.SizeOf(typeof(tRadarTrace)):X} CVector={Marshal.SizeOf(typeof(CVector)):X}");
+                Console.WriteLine($"sizes(const): CZone=0x{CTheZones.ZoneSize:X} CZoneInfo=0x{CTheZones.ZoneInfoSize:X}");
             } catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
             Console.WriteLine("===== FIN TESTS =====");
