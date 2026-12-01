@@ -14,14 +14,17 @@ namespace GTASDK.ViceCity
         private const int IsPositionClearOfCarsAddr = 0x52FBA0;
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _FindZCoorForPedFn(ref CVector posn);
         private static readonly _FindZCoorForPedFn _FindZCoorForPed = Memory.CallFunction<_FindZCoorForPedFn>(FindZCoorForPedAddr);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IsPositionClearForPedFn(ref CVector posn, float arg1, int arg2, out IntPtr entity);
         private static readonly _IsPositionClearForPedFn _IsPositionClearForPed = Memory.CallFunction<_IsPositionClearForPedFn>(IsPositionClearForPedAddr);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IsPositionClearOfCarsFn(ref CVector posn);
         private static readonly _IsPositionClearOfCarsFn _IsPositionClearOfCars = Memory.CallFunction<_IsPositionClearOfCarsFn>(IsPositionClearOfCarsAddr);
 

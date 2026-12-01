@@ -92,6 +92,7 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate IntPtr _GetGameCamPositionFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisBoolFn(IntPtr _this);
 
         private static readonly _ThisVoidFn _Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);

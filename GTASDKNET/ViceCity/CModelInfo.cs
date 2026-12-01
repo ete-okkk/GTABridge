@@ -52,6 +52,7 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _NoArgPtrFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IBoolFn(int modelId);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _StrRefIntPtrFn(string name, ref int modelId);

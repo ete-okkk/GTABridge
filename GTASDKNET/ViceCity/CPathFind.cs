@@ -46,6 +46,7 @@ namespace GTASDK.ViceCity
             => Memory.CallFunction<_FindNodeClosestToCoors>(0x437150)((IntPtr)BaseAddress, position, type, dist, b1, b2, b3, b4);
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _GeneratePedCreationCoors(IntPtr _this, float a1, float a2, float a3, float a4,
             float a5, float a6, IntPtr outCoors, IntPtr outI1, IntPtr outI2, IntPtr outF, IntPtr matrix);
 
@@ -55,6 +56,7 @@ namespace GTASDK.ViceCity
             => Memory.CallFunction<_GeneratePedCreationCoors>(0x437B10)((IntPtr)BaseAddress, a1, a2, a3, a4, a5, a6, outCoors, outI1, outI2, outF, matrix);
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _GenerateCarCreationCoors(IntPtr _this, float a1, float a2, float a3, float a4,
             float a5, float a6, bool b, IntPtr outCoors, IntPtr outI1, IntPtr outI2, IntPtr outF, bool b2);
 

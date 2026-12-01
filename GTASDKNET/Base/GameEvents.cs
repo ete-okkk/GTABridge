@@ -111,6 +111,7 @@ namespace GTASDK
         private delegate void CdeclAction();
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool CdeclFunction();
 
         /// <summary>Kept for the lifetime of the process: EasyHook unhooks from the finalizer.</summary>

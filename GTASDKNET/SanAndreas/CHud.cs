@@ -79,6 +79,7 @@ namespace GTASDK.SanAndreas
         }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _HelpMessageDisplayed();
         public static bool HelpMessageDisplayed()
         {

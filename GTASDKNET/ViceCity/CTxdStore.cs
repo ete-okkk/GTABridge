@@ -48,8 +48,10 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _StrFn(string name);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IStreamBoolFn(int index, IntPtr stream);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IStrBoolFn(int index, string filename);
 
         private static readonly _IPtrFn Call_AddRef = Memory.CallFunction<_IPtrFn>(AddRefAddr);

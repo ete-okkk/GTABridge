@@ -82,6 +82,7 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrVoidFn(IntPtr p);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _PtrBoolFn(IntPtr p);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate float _PtrFloatFn(IntPtr p);
@@ -90,12 +91,15 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate sbyte _PtrSByteFn(IntPtr p);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _UIntVecBoolFn(uint model, CVector coord);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _FFBoolFn(float a, float b);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate float _PtrPtrFFFn(IntPtr p, IntPtr q, float a, float b);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _PtrVecBoolFn(IntPtr p, CVector v, bool b);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _PtrFFPtrFn(IntPtr p, float a, float b, IntPtr q);

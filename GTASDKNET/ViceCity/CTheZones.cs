@@ -178,6 +178,7 @@ namespace GTASDK.ViceCity
             => Memory.CallFunction<_FindZoneByLabel>(0x4DD5F0)(name, type);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _PointLiesWithinZone(ref CVector point, IntPtr zone);
 
         /// <summary>CTheZones::PointLiesWithinZone(CVector const*, CZone*) — 0x4DD750.</summary>

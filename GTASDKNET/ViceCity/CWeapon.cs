@@ -35,6 +35,7 @@ namespace GTASDK.ViceCity
         private const int ReloadAddr = 0x5CA3C0;
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisBoolFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);

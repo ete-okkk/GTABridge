@@ -42,6 +42,7 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _IntFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _BoolFn();
 
         private static readonly _VoidFn _EndUserPause = Memory.CallFunction<_VoidFn>(EndUserPauseAddr);
