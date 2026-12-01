@@ -83,9 +83,10 @@ public class CambiarSkin : VCPlugin
     {
         if (IsKeyJustPressed(Keys.O))
         {
-            // 1) Pedir la carga del modelo en el slot 1 (opcode + API nativa, no bloqueante)
+            // 1) Pedir la carga en el slot 1. SOLO por opcode: el string va en el buffer
+            //    persistente del SDK. La version nativa RequestSpecialChar(string) deja un
+            //    puntero colgante (el marshaler libera el buffer y el juego guarda el puntero).
             Scripting.Invoke((short)ScriptCommands.LOAD_SPECIAL_CHARACTER, 1, new ScriptString(Skin));
-            CStreaming.RequestSpecialChar(1, Skin, (int)StreamingFlags.GameRequired);
             _loading = true;
             _frames = 0;
         }
@@ -93,8 +94,9 @@ public class CambiarSkin : VCPlugin
         if (!_loading) return;
         _frames++;
 
-        // 2) Esperar SIN bloquear: el streaming lo carga solo. (No llames a 038B: es bloqueante.)
-        if (!CStreaming.HasSpecialCharLoaded(1))
+        // 2) Esperar SIN bloquear. OJO: el slot del opcode es 1-based, pero
+        //    CStreaming.HasSpecialCharLoaded es 0-based -> slot 1 => indice 0.
+        if (!CStreaming.HasSpecialCharLoaded(0))
         {
             if (_frames >= 600) { _loading = false; Console.WriteLine("no cargó " + Skin); }
             return;
@@ -123,6 +125,13 @@ public class CambiarSkin : VCPlugin
 <ul>
   <li><b>El nombre es el DFF real:</b> no todos llevan prefijo <code>ig</code>. Lance es
       <code>BUDDY</code>. Si no carga, revisa el nombre en tu <code>gta3.img</code>.</li>
+  <li><b>El índice de <code>HasSpecialCharLoaded</code> es 0-based:</b> el slot de <code>023C</code>
+      es 1-based, así que el slot 1 se comprueba con <code>HasSpecialCharLoaded(0)</code>.</li>
+  <li><b>No uses <code>CStreaming.RequestSpecialChar(string)</code>:</b> el marshaler libera el buffer
+      del string al volver de la llamada y el juego guarda el puntero → crash. Usa el opcode
+      <code>023C</code>.</li>
+  <li><b>El nombre solo resuelve tras cargar:</b> <code>CModelInfo.GetModelInfo("BUDDY")</code> devuelve
+      <code>-1</code> hasta que <code>023C</code> lo carga (después, p. ej., 109).</li>
   <li><b>No bloquees con 038B:</b> sondea <code>CStreaming.HasSpecialCharLoaded</code> cada frame;
       llamar a <code>LOAD_ALL_MODELS_NOW</code> (0x38B) en bucle congela el juego.</li>
   <li><b>Handle del actor:</b> los opcodes piden el <b>handle de script</b> (el de
