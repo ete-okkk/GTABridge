@@ -10,7 +10,7 @@ namespace VCVehicleSpawner
     ///
     /// Flujo:
     ///   F5 -> vehículo anterior        F6 -> vehículo siguiente
-    ///   F7 -> spawnear el seleccionado (junto al jugador, con color aleatorio)
+    ///   F7 -> spawnear el seleccionado (DELANTE del jugador, con color aleatorio)
     ///
     /// NOTA de teclas: F1/F2/F3 son las teclas de REPLAY de Vice City; usarlas
     /// congela el juego. F5/F6/F7 están libres y son las que usa este plugin
@@ -40,6 +40,17 @@ namespace VCVehicleSpawner
         /// <summary>Offsets de color en CVehicle (plugin-sdk CVehicle.h).</summary>
         private const int VehiclePrimaryColorOffset = 0x1A0;
         private const int VehicleSecondaryColorOffset = 0x1A1;
+
+        /// <summary>
+        /// Offset del vector "hacia delante" dentro de CMatrix. plugin-sdk declara
+        /// <c>GetForward() { return up; }</c> y el campo <c>up</c> está en 0x10
+        /// (verificado en el desensamblado: <c>CPlaceable::SetHeading</c> 0x4BBA80 →
+        /// <c>CMatrix::SetRotateZ</c> 0x4DF3B0 escribe (cos h, sin h, 0) en [this+0x10]).
+        /// </summary>
+        private const int ForwardOffset = 0x10;
+
+        /// <summary>Distancia (unidades del mundo) por delante del jugador donde aparece el coche.</summary>
+        private const float SpawnDistance = 5.0f;
 
         private int _index;
 
@@ -103,7 +114,29 @@ namespace VCVehicleSpawner
 
                 var car = new CAutomobile(id, 1) { State = 4 };
 
-                CVector pos = CPed.FindPlayerPed().Placement.pos;
+                // Spawn DELANTE del jugador (no encima, para no aplastarlo).
+                // El forward horizontal sale del campo en 0x10 de la matriz del jugador.
+                CPed player = CPed.FindPlayerPed();
+                CPlaceable place = player.Placement;
+                CVector forward = Memory.ReadVector(place.BaseAddress + ForwardOffset);
+
+                float fx = forward.X, fy = forward.Y;
+                float len = (float)Math.Sqrt(fx * fx + fy * fy);
+                if (len < 0.0001f)
+                {
+                    // Matriz degenerada: asume norte (+Y) para no dividir por cero.
+                    fx = 0f;
+                    fy = 1f;
+                }
+                else
+                {
+                    fx /= len;
+                    fy /= len;
+                }
+
+                CVector pos = place.pos;
+                pos.X += fx * SpawnDistance;
+                pos.Y += fy * SpawnDistance;
                 pos.Z += 1.0f;
                 car.Placement.pos = pos;
 
