@@ -15,6 +15,14 @@ GTASDKDocs.page({
 </p>
 
 <div class="callout info">
+  <span class="callout-title">Referencia API por clase</span>
+  Busca cualquier tipo en la barra superior (p. ej. <code>CFont</code>, <code>CWorld</code> o
+  <code>PrintString</code>) o entra al <a href="#/api-index">índice de clases</a>. Cada clase, struct y
+  enum tiene <b>su propia página</b> con constructores, métodos, propiedades, campos, firmas y
+  parámetros, generada desde el código fuente.
+</div>
+
+<div class="callout info">
   <span class="callout-title">Estado del proyecto</span>
   El objetivo inmediato es dejar <b>Vice City 1.0 EN</b> completamente wrappeado respecto a
   plugin-sdk. III y San Andreas van al final.
@@ -22,12 +30,12 @@ GTASDKDocs.page({
 
 <h2>Empieza por aquí</h2>
 <div class="card-grid">
+  <a class="card" href="#/api-index"><h3>Referencia API</h3><p>313 clases, structs y enums con sus miembros.</p></a>
   <a class="card" href="#/quickstart"><h3>Quickstart</h3><p>Compila el SDK, despliega y arranca tu primer plugin.</p></a>
   <a class="card" href="#/tutorial-plugin"><h3>Tu primer plugin</h3><p>Tutorial paso a paso, de cero a funcionar.</p></a>
   <a class="card" href="#/arquitectura"><h3>Arquitectura</h3><p>Mapa del repo y flujo de arranque del loader.</p></a>
   <a class="card" href="#/guia-hooks"><h3>Guía de hooks</h3><p>Cómo enganchar funciones nativas con HookEx.</p></a>
   <a class="card" href="#/guia-eventos"><h3>Eventos</h3><p>InitGame, Draw, DrawHud, teclado y más.</p></a>
-  <a class="card" href="#/ref-vicecity"><h3>Referencia Vice City</h3><p>Clases y subsistemas ya wrappeados.</p></a>
 </div>
 
 <h2>Para resolver cosas concretas</h2>

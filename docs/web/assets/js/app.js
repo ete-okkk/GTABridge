@@ -38,6 +38,7 @@
       html += '<div class="nav-group"><div class="nav-group-title">' +
         Docs.escapeHtml(grp.title) + '</div><ul class="nav-list">';
       for (var i = 0; i < pages.length; i++) {
+        if (pages[i].nav === false) continue;   // páginas de clase: solo por búsqueda/índice
         html += '<li><a class="nav-link" href="#/' + pages[i].id + '" data-id="' +
           pages[i].id + '">' + Docs.escapeHtml(pages[i].title) + '</a></li>';
       }
@@ -54,12 +55,15 @@
   }
 
   /* -------------------------------------------------------------- Render */
-  function currentId() {
+  function currentRoute() {
     var h = location.hash.replace(/^#\/?/, '');
-    return h || (Docs.pages[0] && Docs.pages[0].id);
+    var at = h.indexOf('@');
+    var id = at >= 0 ? h.slice(0, at) : h;
+    var anchor = at >= 0 ? h.slice(at + 1) : '';
+    return { id: id || (Docs.pages[0] && Docs.pages[0].id), anchor: anchor };
   }
 
-  function render(id) {
+  function render(id, anchor) {
     var page = Docs.byId(id) || Docs.pages[0];
     if (!page) {
       contentEl.innerHTML = '<article class="doc"><h1>Sin páginas</h1>' +
@@ -69,13 +73,21 @@
     contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
     Docs.highlightAll(contentEl);
     bindCopyButtons();
-    setActive(page.id);
+    setActive(page.nav === false ? 'api-index' : page.id);
     document.title = page.title + ' — GTASDK.NET';
-    window.scrollTo(0, 0);
     closeMobileNav();
+
+    if (anchor) {
+      var el = document.getElementById(anchor);
+      if (el) { el.scrollIntoView(); return; }
+    }
+    window.scrollTo(0, 0);
   }
 
-  function route() { render(currentId()); }
+  function route() {
+    var r = currentRoute();
+    render(r.id, r.anchor);
+  }
 
   /* ------------------------------------------------------- Copiar código */
   function bindCopyButtons() {
@@ -125,7 +137,9 @@
         title: p.title,
         group: p.group,
         tags: (p.tags || []).join(' '),
-        text: (Docs.stripTags(p.body) + ' ' + (p.summary || '')).toLowerCase()
+        text: p.searchText
+          ? p.searchText
+          : (Docs.stripTags(p.body) + ' ' + (p.summary || '')).toLowerCase()
       });
     }
   }
@@ -134,14 +148,14 @@
     query = String(query || '').trim().toLowerCase();
     if (!query) return [];
     var terms = query.split(/\s+/);
-    var res = [];
+    var out = [];
 
+    // Páginas
     for (var i = 0; i < index.length; i++) {
       var it = index[i];
       var title = it.title.toLowerCase();
       var tags = it.tags.toLowerCase();
       var score = 0, ok = true;
-
       for (var t = 0; t < terms.length; t++) {
         var term = terms[t];
         var inTitle = title.indexOf(term) >= 0;
@@ -152,11 +166,28 @@
         score += inTags ? 4 : 0;
         score += inText ? 1 : 0;
       }
-      if (ok) res.push({ it: it, score: score });
+      if (ok) out.push({ score: score, id: it.id, title: it.title, group: it.group, sub: groupTitle(it.group) });
     }
 
-    res.sort(function (a, b) { return b.score - a.score; });
-    return res.slice(0, 12).map(function (r) { return r.it; });
+    // Miembros de clase (CFont.PrintString, etc.)
+    if (Docs.apiSearch) {
+      for (var a = 0; a < Docs.apiSearch.length; a++) {
+        var e = Docs.apiSearch[a];
+        var label = e.label.toLowerCase();
+        var mscore = 0, mok = true;
+        for (var k = 0; k < terms.length; k++) {
+          var mt = terms[k];
+          var inLabel = label.indexOf(mt) >= 0;
+          var inText = e.text.indexOf(mt) >= 0;
+          if (!inLabel && !inText) { mok = false; break; }
+          mscore += inLabel ? 8 : 1;
+        }
+        if (mok) out.push({ score: mscore, id: e.id, anchor: e.anchor, title: e.label, group: 'clases', sub: e.kind });
+      }
+    }
+
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out.slice(0, 14);
   }
 
   function renderSearchResults(list) {
@@ -167,9 +198,11 @@
     }
     var html = '';
     for (var i = 0; i < list.length; i++) {
-      html += '<a class="sr-item" href="#/' + list[i].id + '">' +
-        '<span class="sr-title">' + Docs.escapeHtml(list[i].title) + '</span>' +
-        '<span class="sr-group">' + Docs.escapeHtml(groupTitle(list[i].group)) + '</span></a>';
+      var it = list[i];
+      var href = '#/' + it.id + (it.anchor ? '@' + it.anchor : '');
+      html += '<a class="sr-item" href="' + href + '">' +
+        '<span class="sr-title">' + Docs.escapeHtml(it.title) + '</span>' +
+        '<span class="sr-group">' + Docs.escapeHtml(it.sub || groupTitle(it.group)) + '</span></a>';
     }
     searchResultsEl.innerHTML = html;
     searchResultsEl.hidden = false;

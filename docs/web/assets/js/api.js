@@ -1,0 +1,266 @@
+/* =====================================================================
+   GTASDK.NET — Referencia API (renderizador)
+   Convierte Docs.apiData (generado por tools/gen-api.js) en una página
+   por tipo, más un índice. Sin dependencias.
+   ===================================================================== */
+(function () {
+  var Docs = window.GTASDKDocs;
+  if (!Docs || !Docs.apiData) return;
+
+  var TYPES = Docs.apiData.types;
+
+  /* ------------------------------------------------------------ helpers */
+  function esc(s) { return Docs.escapeHtml(s == null ? '' : String(s)); }
+
+  function code(src) { return Docs.code('csharp', src); }
+
+  function truncate(s, n) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= n) return s;
+    return s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…';
+  }
+
+  var KIND_LABEL = {
+    'class': 'clase', 'struct': 'struct', 'enum': 'enum',
+    'interface': 'interfaz', 'constructor': 'constructor',
+    'method': 'método', 'property': 'propiedad', 'field': 'campo',
+    'event': 'evento', 'delegate': 'delegado'
+  };
+  var KIND_BADGE = {
+    'class': 'badge', 'struct': 'badge', 'enum': 'badge',
+    'constructor': 'badge ok', 'method': 'badge', 'property': 'badge warn',
+    'field': 'badge todo', 'event': 'badge', 'delegate': 'badge'
+  };
+
+  function typeKindLabel(t) {
+    var base = { 'class': 'clase', 'struct': 'struct', 'enum': 'enum', 'interface': 'interfaz' }[t.kind] || t.kind;
+    if (t.kind === 'class') {
+      if (/\bstatic\b/.test(t.mods)) base = 'clase estática';
+      else if (/\babstract\b/.test(t.mods)) base = 'clase abstracta';
+    }
+    return base;
+  }
+
+  function declLine(t) {
+    var mods = t.mods ? t.mods + ' ' : '';
+    var s = 'public ' + mods + t.kind + ' ' + t.name;
+    if (t.base) s += ' : ' + t.base;
+    return s;
+  }
+
+  /* ---------------------------------------------------- render de un tipo */
+  /* Anclas de miembro únicas: contador por kind+nombre (resumen y detalle coinciden). */
+  function buildAnchors(t) {
+    var counters = {};
+    var map = new Map();
+    for (var i = 0; i < t.members.length; i++) {
+      var m = t.members[i];
+      if (!m.name) continue;
+      var k = m.kind + '|' + m.name;
+      counters[k] = (counters[k] || 0) + 1;
+      map.set(m, 'm-' + m.name + (counters[k] > 1 ? '-' + (counters[k] - 1) : ''));
+    }
+    return map;
+  }
+
+  function renderMember(t, m, anchor) {
+    var h = '<h3 class="api-member" id="' + esc(anchor) + '">' +
+      '<span class="api-member-name">' + esc(m.name || '(anónimo)') + '</span> ' +
+      '<span class="' + (KIND_BADGE[m.kind] || 'badge') + '">' + KIND_LABEL[m.kind] + '</span>' +
+      (m.isStatic ? ' <span class="badge todo">static</span>' : '') +
+      '</h3>';
+    h += code(m.sig);
+    if (m.summary) h += '<p>' + esc(m.summary) + '</p>';
+    if (m.returnsDoc) h += '<p class="api-returns"><b>Devuelve:</b> ' + esc(m.returnsDoc) + '</p>';
+
+    if (m.params && m.params.length) {
+      h += '<table class="api-params"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody>';
+      for (var i = 0; i < m.params.length; i++) {
+        var p = m.params[i];
+        var mods = (p.mods && p.mods.length) ? p.mods.join(' ') + ' ' : '';
+        h += '<tr><td><code>' + esc(p.name || '—') + '</code></td><td><code>' + esc(mods + p.type) + '</code></td><td>' +
+          esc(p.summary || '') + '</td></tr>';
+      }
+      h += '</tbody></table>';
+    }
+    if (m.note) h += '<p class="muted small">' + esc(m.note) + '</p>';
+    return h;
+  }
+
+  function renderSection(title, members, t, anchors) {
+    if (!members.length) return '';
+    var h = '<h2>' + title + '</h2>';
+    for (var i = 0; i < members.length; i++) h += renderMember(t, members[i], anchors.get(members[i]));
+    return h;
+  }
+
+  function renderEnumValues(t) {
+    if (!t.enumValues.length) return '';
+    var h = '<h2>Valores</h2><table><thead><tr><th>Nombre</th><th>Valor</th><th>Descripción</th></tr></thead><tbody>';
+    for (var i = 0; i < t.enumValues.length; i++) {
+      var v = t.enumValues[i];
+      h += '<tr><td><code>' + esc(v.name) + '</code></td><td><code>' + esc(v.value || '') + '</code></td><td>' +
+        esc(v.summary || '') + '</td></tr>';
+    }
+    return h + '</tbody></table>';
+  }
+
+  function renderSummaryTable(t, anchors) {
+    var groups = [
+      ['Constructores', 'constructor'],
+      ['Propiedades', 'property'],
+      ['Métodos', 'method'],
+      ['Campos', 'field'],
+      ['Eventos', 'event'],
+      ['Delegados', 'delegate']
+    ];
+    var rows = '';
+    for (var g = 0; g < groups.length; g++) {
+      var list = t.members.filter(function (m) { return m.kind === groups[g][1]; });
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (!m.name) continue;
+        rows += '<tr><td><a href="#/' + esc(t.id) + '@' + esc(anchors.get(m)) + '"><code>' + esc(m.name) + '</code></a></td>' +
+          '<td><span class="' + (KIND_BADGE[m.kind] || 'badge') + '">' + KIND_LABEL[m.kind] + '</span></td>' +
+          '<td>' + esc(truncate(m.summary, 110)) + '</td></tr>';
+      }
+    }
+    if (!rows) return '';
+    return '<h2>Resumen de miembros</h2><table class="api-summary"><thead><tr><th>Miembro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody>' +
+      rows + '</tbody></table>';
+  }
+
+  function renderType(t) {
+    var anchors = buildAnchors(t);
+    var h = '';
+    h += '<nav class="api-breadcrumb"><a href="#/api-index">Referencia API</a> <span>/</span> <span>' + esc(t.ns) + '</span></nav>';
+    h += '<h1>' + esc(t.name) + ' <span class="' + (KIND_BADGE[t.kind] || 'badge') + '">' + esc(typeKindLabel(t)) + '</span></h1>';
+    h += '<div class="api-meta">';
+    h += '<code>' + esc(t.ns) + '</code>';
+    if (t.base) h += ' <span>· hereda de</span> <code>' + esc(t.base) + '</code>';
+    if (t.size) h += ' <span>· tamaño</span> <code>' + esc(t.size) + '</code>';
+    h += ' <span class="api-src">· fuente <code>' + esc(t.file + ':' + t.line) + '</code></span>';
+    h += '</div>';
+    if (t.summary) h += '<p class="lead">' + esc(t.summary) + '</p>';
+    if (t.remarks) h += '<p class="muted">' + esc(t.remarks) + '</p>';
+
+    h += '<h2>Declaración</h2>' + code(declLine(t));
+
+    if (t.kind === 'enum') {
+      h += renderEnumValues(t);
+      return h;
+    }
+
+    h += renderSummaryTable(t, anchors);
+    h += renderSection('Constructores', t.members.filter(function (m) { return m.kind === 'constructor'; }), t, anchors);
+    h += renderSection('Propiedades', t.members.filter(function (m) { return m.kind === 'property'; }), t, anchors);
+    h += renderSection('Métodos', t.members.filter(function (m) { return m.kind === 'method'; }), t, anchors);
+    h += renderSection('Campos', t.members.filter(function (m) { return m.kind === 'field'; }), t, anchors);
+    h += renderSection('Eventos', t.members.filter(function (m) { return m.kind === 'event'; }), t, anchors);
+    h += renderSection('Delegados', t.members.filter(function (m) { return m.kind === 'delegate'; }), t, anchors);
+    return h;
+  }
+
+  /* --------------------------------------------------- búsqueda de miembros */
+  Docs.apiSearch = [];
+  for (var ti = 0; ti < TYPES.length; ti++) {
+    var t = TYPES[ti];
+    var anchors = buildAnchors(t);
+    for (var mi = 0; mi < t.members.length; mi++) {
+      var m = t.members[mi];
+      if (!m.name) continue;
+      Docs.apiSearch.push({
+        id: t.id,
+        anchor: anchors.get(m),
+        label: t.name + '.' + m.name,
+        kind: KIND_LABEL[m.kind] || m.kind,
+        text: (t.name + ' ' + m.name + ' ' + (m.summary || '')).toLowerCase()
+      });
+    }
+  }
+
+  /* ------------------------------------------------------- página por tipo */
+  for (var k = 0; k < TYPES.length; k++) {
+    (function (t) {
+      var cache = null;
+      var p = {
+        id: t.id,
+        group: 'clases',
+        title: t.name,
+        order: 9999,
+        summary: truncate(t.summary, 140),
+        tags: [t.name, t.kind, t.ns, 'api', 'clase'].concat(t.members.slice(0, 12).map(function (m) { return m.name; })),
+        api: true,
+        nav: false,
+        searchText: (t.name + ' ' + t.ns + ' ' + t.summary + ' ' +
+          t.members.map(function (m) { return m.name; }).join(' ')).toLowerCase()
+      };
+      Object.defineProperty(p, 'body', { get: function () { return cache || (cache = renderType(t)); } });
+      Docs.page(p);
+    })(TYPES[k]);
+  }
+
+  /* ----------------------------------------------------------- índice API */
+  var byNs = {};
+  for (var n = 0; n < TYPES.length; n++) {
+    var tt = TYPES[n];
+    (byNs[tt.ns] = byNs[tt.ns] || []).push(tt);
+  }
+  var nsNames = Object.keys(byNs).sort();
+
+  function indexSection(ns) {
+    var list = byNs[ns].slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var h = '<h2 id="ns-' + esc(ns.replace(/\./g, '-')) + '">' + esc(ns) + ' <span class="muted small">(' + list.length + ')</span></h2>';
+    h += '<div class="api-index-grid">';
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      h += '<a class="api-index-item" href="#/' + esc(t.id) + '" data-name="' + esc((t.name + ' ' + t.summary).toLowerCase()) + '">' +
+        '<span class="api-index-name">' + esc(t.name) + '</span>' +
+        '<span class="api-index-kind">' + KIND_LABEL[t.kind] + '</span>' +
+        '<span class="api-index-desc">' + esc(truncate(t.summary, 90)) + '</span></a>';
+    }
+    return h + '</div>';
+  }
+
+  var indexBody = '';
+  indexBody += '<h1>Referencia API</h1>';
+  indexBody += '<p class="lead">' + TYPES.length + ' tipos públicos del SDK (clases, structs y enums), ' +
+    'con sus métodos, propiedades, campos, firmas y parámetros. Se genera automáticamente desde el código fuente.</p>';
+  indexBody += '<div class="api-filter"><input id="apiFilter" type="search" placeholder="Filtrar por nombre o descripción…" ' +
+    'oninput="GTASDKDocs.apiFilter(this.value)" autocomplete="off" spellcheck="false"></div>';
+  indexBody += '<div id="apiList">';
+  for (var s = 0; s < nsNames.length; s++) indexBody += indexSection(nsNames[s]);
+  indexBody += '</div>';
+
+  Docs.page({
+    id: 'api-index',
+    group: 'clases',
+    title: 'Índice de clases',
+    order: 1,
+    summary: 'Todas las clases, structs y enums del SDK, por namespace.',
+    tags: ['api', 'referencia', 'clases', 'tipos', 'indice', 'indice de clases'],
+    api: true,
+    body: indexBody
+  });
+
+  /* ------------------------------------------------------------- filtro */
+  Docs.apiFilter = function (q) {
+    q = String(q || '').trim().toLowerCase();
+    var items = document.querySelectorAll('#apiList .api-index-item');
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var hit = !q || it.getAttribute('data-name').indexOf(q) >= 0;
+      it.style.display = hit ? '' : 'none';
+    }
+    var sections = document.querySelectorAll('#apiList h2');
+    for (var j = 0; j < sections.length; j++) {
+      var grid = sections[j].nextElementSibling;
+      if (!grid) continue;
+      var any = false;
+      var kids = grid.children;
+      for (var c = 0; c < kids.length; c++) if (kids[c].style.display !== 'none') { any = true; break; }
+      sections[j].style.display = any ? '' : 'none';
+      grid.style.display = any ? '' : 'none';
+    }
+  };
+})();
