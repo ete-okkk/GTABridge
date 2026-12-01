@@ -1,0 +1,246 @@
+/* =====================================================================
+   GTASDK.NET — Documentación local
+   App: barra lateral, router por hash, render, búsqueda y copiar código.
+   ===================================================================== */
+(function () {
+  var Docs = window.GTASDKDocs;
+
+  var contentEl, navEl, sidebarEl, searchInput, searchResultsEl, menuBtn;
+
+  /* ---------------------------------------------------------- Navegación */
+  function pagesOfGroup(groupId) {
+    var list = [];
+    for (var i = 0; i < Docs.pages.length; i++) {
+      if (Docs.pages[i].group === groupId) list.push(Docs.pages[i]);
+    }
+    list.sort(function (a, b) {
+      var oa = (a.order == null) ? 9999 : a.order;
+      var ob = (b.order == null) ? 9999 : b.order;
+      return oa - ob;
+    });
+    return list;
+  }
+
+  function groupTitle(id) {
+    for (var i = 0; i < Docs.groups.length; i++) {
+      if (Docs.groups[i].id === id) return Docs.groups[i].title;
+    }
+    return id;
+  }
+
+  function buildNav() {
+    var html = '';
+    for (var g = 0; g < Docs.groups.length; g++) {
+      var grp = Docs.groups[g];
+      var pages = pagesOfGroup(grp.id);
+      if (!pages.length) continue;
+
+      html += '<div class="nav-group"><div class="nav-group-title">' +
+        Docs.escapeHtml(grp.title) + '</div><ul class="nav-list">';
+      for (var i = 0; i < pages.length; i++) {
+        html += '<li><a class="nav-link" href="#/' + pages[i].id + '" data-id="' +
+          pages[i].id + '">' + Docs.escapeHtml(pages[i].title) + '</a></li>';
+      }
+      html += '</ul></div>';
+    }
+    navEl.innerHTML = html;
+  }
+
+  function setActive(id) {
+    var links = navEl.querySelectorAll('.nav-link');
+    for (var i = 0; i < links.length; i++) {
+      links[i].classList.toggle('active', links[i].getAttribute('data-id') === id);
+    }
+  }
+
+  /* -------------------------------------------------------------- Render */
+  function currentId() {
+    var h = location.hash.replace(/^#\/?/, '');
+    return h || (Docs.pages[0] && Docs.pages[0].id);
+  }
+
+  function render(id) {
+    var page = Docs.byId(id) || Docs.pages[0];
+    if (!page) {
+      contentEl.innerHTML = '<article class="doc"><h1>Sin páginas</h1>' +
+        '<p class="muted">Registra páginas con <code>GTASDKDocs.page({...})</code>.</p></article>';
+      return;
+    }
+    contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
+    Docs.highlightAll(contentEl);
+    bindCopyButtons();
+    setActive(page.id);
+    document.title = page.title + ' — GTASDK.NET';
+    window.scrollTo(0, 0);
+    closeMobileNav();
+  }
+
+  function route() { render(currentId()); }
+
+  /* ------------------------------------------------------- Copiar código */
+  function bindCopyButtons() {
+    var pres = contentEl.querySelectorAll('pre.code');
+    for (var i = 0; i < pres.length; i++) {
+      (function (pre) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copiar';
+        btn.addEventListener('click', function () {
+          var code = pre.querySelector('code');
+          copyText(code ? code.textContent : '');
+          btn.textContent = '¡Copiado!';
+          setTimeout(function () { btn.textContent = 'Copiar'; }, 1200);
+        });
+        pre.appendChild(btn);
+      })(pres[i]);
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text);
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  /* ------------------------------------------------------------ Búsqueda */
+  var index = [];
+
+  function buildIndex() {
+    index = [];
+    for (var i = 0; i < Docs.pages.length; i++) {
+      var p = Docs.pages[i];
+      index.push({
+        id: p.id,
+        title: p.title,
+        group: p.group,
+        tags: (p.tags || []).join(' '),
+        text: (Docs.stripTags(p.body) + ' ' + (p.summary || '')).toLowerCase()
+      });
+    }
+  }
+
+  function search(query) {
+    query = String(query || '').trim().toLowerCase();
+    if (!query) return [];
+    var terms = query.split(/\s+/);
+    var res = [];
+
+    for (var i = 0; i < index.length; i++) {
+      var it = index[i];
+      var title = it.title.toLowerCase();
+      var tags = it.tags.toLowerCase();
+      var score = 0, ok = true;
+
+      for (var t = 0; t < terms.length; t++) {
+        var term = terms[t];
+        var inTitle = title.indexOf(term) >= 0;
+        var inTags = tags.indexOf(term) >= 0;
+        var inText = it.text.indexOf(term) >= 0;
+        if (!inTitle && !inTags && !inText) { ok = false; break; }
+        score += inTitle ? 6 : 0;
+        score += inTags ? 4 : 0;
+        score += inText ? 1 : 0;
+      }
+      if (ok) res.push({ it: it, score: score });
+    }
+
+    res.sort(function (a, b) { return b.score - a.score; });
+    return res.slice(0, 12).map(function (r) { return r.it; });
+  }
+
+  function renderSearchResults(list) {
+    if (!list.length) {
+      searchResultsEl.innerHTML = '<div class="sr-empty">Sin resultados</div>';
+      searchResultsEl.hidden = false;
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      html += '<a class="sr-item" href="#/' + list[i].id + '">' +
+        '<span class="sr-title">' + Docs.escapeHtml(list[i].title) + '</span>' +
+        '<span class="sr-group">' + Docs.escapeHtml(groupTitle(list[i].group)) + '</span></a>';
+    }
+    searchResultsEl.innerHTML = html;
+    searchResultsEl.hidden = false;
+  }
+
+  function closeSearch() {
+    if (searchResultsEl) searchResultsEl.hidden = true;
+  }
+
+  /* --------------------------------------------------------- Nav móvil */
+  function toggleMobileNav() { document.body.classList.toggle('nav-open'); }
+  function closeMobileNav() { document.body.classList.remove('nav-open'); }
+
+  /* ----------------------------------------------------------------- Init */
+  function init() {
+    contentEl = document.getElementById('content');
+    navEl = document.getElementById('nav');
+    sidebarEl = document.getElementById('sidebar');
+    searchInput = document.getElementById('searchInput');
+    searchResultsEl = document.getElementById('searchResults');
+    menuBtn = document.getElementById('menuBtn');
+
+    buildNav();
+    buildIndex();
+    route();
+
+    window.addEventListener('hashchange', route);
+
+    if (menuBtn) menuBtn.addEventListener('click', toggleMobileNav);
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        var q = searchInput.value;
+        if (!q.trim()) { closeSearch(); return; }
+        renderSearchResults(search(q));
+      });
+      searchInput.addEventListener('focus', function () {
+        if (searchInput.value.trim()) renderSearchResults(search(searchInput.value));
+      });
+    }
+
+    if (searchResultsEl) {
+      searchResultsEl.addEventListener('click', function () {
+        closeSearch();
+        searchInput.value = '';
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== document) {
+        if (el.className && String(el.className).indexOf('search') >= 0) return;
+        el = el.parentNode;
+      }
+      closeSearch();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        if (searchInput) searchInput.focus();
+      } else if (e.key === 'Escape') {
+        closeSearch();
+        if (searchInput) searchInput.blur();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

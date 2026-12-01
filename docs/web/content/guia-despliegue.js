@@ -1,0 +1,68 @@
+GTASDKDocs.page({
+  id: 'guia-despliegue',
+  group: 'guias',
+  title: 'Despliegue y troubleshooting',
+  order: 3,
+  summary: 'Cómo instalar, qué mirar cuando algo falla y la lista de síntomas típicos.',
+  tags: ['despliegue', 'deploy', 'instalar', 'troubleshooting', 'errores', 'consola', 'log', 'missingmethod', 'hooks 0'],
+  body: `
+<h1>Despliegue y troubleshooting</h1>
+<p class="lead">El arranque tiene varios puntos donde puede fallar. Esta es la guía para
+diagnosticarlo rápido.</p>
+
+<h2>Qué se despliega y dónde</h2>
+${Docs.text`
+Grand Theft Auto Vice City\\
+├── GTASDKLoader.asi                 <- se carga por Ultimate ASI Loader (*.asi en la raiz)
+└── GTASDK.NET\\
+    ├── GTASDKNET.dll                <- el SDK
+    ├── MiPlugin.net.dll             <- TODO *.net.dll de aqui se carga
+    ├── EasyHook.dll, EasyHook32.dll, EasyLoad32.dll
+    └── System.Buffers/Collections.Immutable/Memory/Numerics.Vectors/Runtime.CompilerServices.Unsafe.dll
+`}
+<p>El plugin también puede ser fuente <code>.cs</code>/<code>.vb</code> (compilada en caliente,
+C# 5).</p>
+
+<h2>Orden de diagnóstico</h2>
+<ol>
+  <li><b>¿Existe la consola?</b> La abre <code>Main.Init</code> al principio.</li>
+  <li><b>¿Existe <code>%TEMP%\\\\GTASDK.NET.startup.log</code>?</b> Se borra en cada arranque.
+      Si no existe, <code>Init</code> no corrió (problema de loader o de CWD).</li>
+  <li><b>¿Cuántos hooks?</b> El banner dice <code>hooks: N</code>. Si N=0, el build no es 1.0 EN.</li>
+  <li><b>¿Cuántos plugins?</b> <code>plugins: N</code> y un <code>loaded X.Y</code> por cada uno.</li>
+</ol>
+
+<h2>Síntomas y causas</h2>
+<table>
+  <thead><tr><th>Síntoma</th><th>Causa probable</th></tr></thead>
+  <tbody>
+    <tr><td><code>hooks: 0</code></td><td>Build distinto de VC 1.0 EN. <code>GameEvents</code> no engancha; no habrá eventos.</td></tr>
+    <tr><td>Consola vacía</td><td>Un mensaje escrito antes de que exista la consola deja toda la salida pegada a un handle muerto. Mira el startup log.</td></tr>
+    <tr><td>Plugin que “desaparece”</td><td>Excepción en el ctor (típicamente <code>MissingMethodException</code>): SDK desplegado desfasado.</td></tr>
+    <tr><td>Crash al arrancar</td><td>El juego no se lanzó desde su carpeta (el CWD no contiene <code>gta-vc.exe</code>).</td></tr>
+    <tr><td>Eventos que no se disparan</td><td>N=0 hooks, o un hook anidado dentro de otro hook del SDK.</td></tr>
+    <tr><td>Crash <code>0xC0000005</code> al crear entidades</td><td>Subclase incorrecta (p. ej. moto como <code>CAutomobile</code>). Usa <code>CVehicle.Create</code>.</td></tr>
+    <tr><td><code>FileLoadException</code> de <code>System.Runtime.CompilerServices.Unsafe</code></td><td>Uso de <code>Span&lt;T&gt;</code>/<code>Memory&lt;T&gt;</code> en el juego (no hay binding redirects).</td></tr>
+  </tbody>
+</table>
+
+<h2>Regla de oro del despliegue</h2>
+<div class="callout danger">
+  <span class="callout-title">SDK y plugins siempre en pareja</span>
+  Un <code>GTASDKNET.dll</code> viejo con plugins nuevos revienta en el ctor y el plugin no se
+  carga (sin crash, simplemente no está). Recompila y copia <b>ambos</b> a la vez.
+</div>
+
+<h2>No escribas en la carpeta del juego al compilar</h2>
+${Docs.bash`
+& $MSB GTASDKNET\\GTASDKNET.csproj /p:Configuration=Debug /p:OutputPath=bin\\Debug\\ /p:TargetFrameworkRootPath="$REF"
+`}
+<p>Pasa siempre <code>/p:OutputPath</code> para no pisar el despliegue mientras pruebas.</p>
+
+<h2>Ver también</h2>
+<div class="card-grid">
+  <a class="card" href="#/quickstart"><h3>Quickstart →</h3><p>Build y despliegue desde cero.</p></a>
+  <a class="card" href="#/guia-d3d8"><h3>Overlay D3D8 →</h3><p>El caso especial de Windowed Mode.</p></a>
+</div>
+`
+});

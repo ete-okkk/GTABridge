@@ -1,0 +1,100 @@
+GTASDKDocs.page({
+  id: 'home',
+  group: 'inicio',
+  title: 'Introducción',
+  order: 1,
+  summary: 'Qué es GTASDK.NET, qué ofrece y por dónde empezar.',
+  tags: ['gtasdk', 'sdk', 'plugin', 'mod', 'vice city', 'introduccion', 'overview'],
+  body: `
+<h1>GTASDK.NET</h1>
+<p class="lead">
+  SDK en C# para crear <b>plugins y mods</b> de <b>GTA III</b>, <b>Vice City</b> y
+  <b>San Andreas</b>. Es un wrapper de <a href="https://github.com/DK22Pac/plugin-sdk" target="_blank" rel="noopener">plugin-sdk</a>
+  (DK22Pac) que expone las clases, funciones y estructuras internas del juego a .NET,
+  con eventos por frame, hooks, scripting y overlay Direct3D.
+</p>
+
+<div class="callout info">
+  <span class="callout-title">Estado del proyecto</span>
+  El objetivo inmediato es dejar <b>Vice City 1.0 EN</b> completamente wrappeado respecto a
+  plugin-sdk. III y San Andreas van al final.
+</div>
+
+<h2>Empieza por aquí</h2>
+<div class="card-grid">
+  <a class="card" href="#/quickstart"><h3>Quickstart</h3><p>Compila el SDK, despliega y arranca tu primer plugin.</p></a>
+  <a class="card" href="#/tutorial-plugin"><h3>Tu primer plugin</h3><p>Tutorial paso a paso, de cero a funcionar.</p></a>
+  <a class="card" href="#/arquitectura"><h3>Arquitectura</h3><p>Mapa del repo y flujo de arranque del loader.</p></a>
+  <a class="card" href="#/guia-hooks"><h3>Guía de hooks</h3><p>Cómo enganchar funciones nativas con HookEx.</p></a>
+  <a class="card" href="#/guia-eventos"><h3>Eventos</h3><p>InitGame, Draw, DrawHud, teclado y más.</p></a>
+  <a class="card" href="#/ref-vicecity"><h3>Referencia Vice City</h3><p>Clases y subsistemas ya wrappeados.</p></a>
+</div>
+
+<h2>Para resolver cosas concretas</h2>
+<div class="card-grid">
+  <a class="card" href="#/recetas-vehiculos"><h3>Recetas y snippets</h3><p>Spawnear vehículos, HUD, opcodes, jugador…</p></a>
+  <a class="card" href="#/ejemplos"><h3>Mods de ejemplo</h3><p>Cuatro mods completos como plantilla.</p></a>
+  <a class="card" href="#/recomendaciones"><h3>Recomendaciones</h3><p>Rendimiento, hilos, hooks y estructura.</p></a>
+  <a class="card" href="#/guia-despliegue"><h3>Despliegue</h3><p>Instalar y diagnosticar fallos.</p></a>
+  <a class="card" href="#/guia-d3d8"><h3>Overlay D3D8</h3><p>El crash con Windowed Mode y sus salidas.</p></a>
+  <a class="card" href="#/gotchas"><h3>Reglas duras</h3><p>Las trampas que ya nos costaron un crash.</p></a>
+  <a class="card" href="#/glosario"><h3>Glosario</h3><p>Definiciones de los términos técnicos.</p></a>
+</div>
+
+<h2>¿Qué puedes hacer con él?</h2>
+<ul>
+  <li><b>Leer y escribir el estado del juego</b>: entidades, jugador, vehículos, armas, clima, reloj, estadísticas, zonas, radar…</li>
+  <li><b>Enganchar funciones nativas</b> (detours) y llamar al original, con <code>Memory.HookEx</code>.</li>
+  <li><b>Suscribirte a eventos</b> por frame y de ciclo de juego (<code>GameEvents</code>).</li>
+  <li><b>Ejecutar opcodes de script</b> desde .NET (<code>Scripting.Invoke</code>) y manipular variables globales/locales.</li>
+  <li><b>Crear entidades</b> (vehículos, objetos, peds) usando las fábricas correctas.</li>
+  <li><b>Dibujar</b> HUD propio con <code>CFont</code>/<code>CSprite2d</code> o un overlay <b>Direct3D 8</b>.</li>
+</ul>
+
+<h2>Un vistazo rápido</h2>
+${Docs.csharp`
+using GTASDK;
+using GTASDK.ViceCity;
+
+public class MiPlugin : VCPlugin
+{
+    public MiPlugin(string[] cmdLine)
+    {
+        GameTicking += OnTick;
+        GameEvents.DrawHud += OnHud;
+    }
+
+    private void OnTick()
+    {
+        if (IsKeyJustPressed(Keys.F5))
+        {
+            CPlayerPed ped = CPlayerPed.FindPlayerPed();
+            Console.WriteLine($"vida = {ped.Health}");
+        }
+    }
+
+    private void OnHud()
+    {
+        CFont.PrintString(40, 60, "Hola desde GTASDK.NET");
+    }
+}
+`}
+
+<div class="callout tip">
+  <span class="callout-title">Convención de nombre</span>
+  Un plugin precompilado debe llamarse <code>X.net.dll</code> y colocarse en la carpeta
+  <code>GTASDK.NET</code> del juego. El loader también compila fuentes <code>.cs</code>/<code>.vb</code>
+  en caliente (C# 5).
+</div>
+
+<h2>Cobertura actual</h2>
+<table>
+  <thead><tr><th>Juego</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr><td>Vice City (1.0 EN)</td><td><span class="badge ok">En desarrollo activo</span> — práctica totalidad de los headers de plugin-sdk VC</td></tr>
+    <tr><td>GTA III</td><td><span class="badge todo">Pendiente</span></td></tr>
+    <tr><td>San Andreas</td><td><span class="badge todo">Pendiente</span></td></tr>
+  </tbody>
+</table>
+`
+});

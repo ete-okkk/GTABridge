@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTASDK.NET — Documentación</title>
+  <meta name="description" content="Documentación local del SDK GTASDK.NET (GTA III / Vice City / San Andreas).">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Mostrar u ocultar menú">☰</button>
+    <a class="brand" href="#/">
+      <span class="brand-mark">GTASDK<span class="accent">.NET</span></span>
+      <span class="brand-sub">Documentación</span>
+    </a>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="Buscar clases, funciones, guías…   (pulsa /)" autocomplete="off" spellcheck="false" aria-label="Buscar">
+      <div class="search-results" id="searchResults" hidden></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <nav id="nav" aria-label="Navegación"></nav>
+    </aside>
+    <main class="content" id="content" role="main"></main>
+  </div>
+
+  <noscript>
+    <p style="padding:24px">Esta documentación necesita JavaScript (es una web local sin servidor).</p>
+  </noscript>
+
+  <!-- =================================================================
+       Carga de contenido. Cada página se registra con GTASDKDocs.page({...}).
+       Para añadir una página nueva: crea el fichero en content/ y añade aquí
+       su <script>. El orden de los scripts no importa (app.js va el último).
+       ================================================================= -->
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/highlight.js"></script>
+
+  <!-- Inicio -->
+  <script src="content/home.js"></script>
+
+  <!-- Empezar -->
+  <script src="content/quickstart.js"></script>
+  <script src="content/arquitectura.js"></script>
+  <script src="content/tutorial-plugin.js"></script>
+
+  <!-- Guías -->
+  <script src="content/guia-hooks.js"></script>
+  <script src="content/guia-eventos.js"></script>
+  <script src="content/guia-despliegue.js"></script>
+  <script src="content/guia-d3d8.js"></script>
+  <script src="content/recomendaciones.js"></script>
+
+  <!-- Referencia -->
+  <script src="content/ref-vicecity.js"></script>
+  <script src="content/ref-entidades.js"></script>
+  <script src="content/ref-mundo.js"></script>
+  <script src="content/ref-scripting.js"></script>
+  <script src="content/ref-dibujo.js"></script>
+  <script src="content/ref-input.js"></script>
+
+  <!-- Ejemplos -->
+  <script src="content/ejemplos.js"></script>
+  <script src="content/ejemplo-spawner.js"></script>
+  <script src="content/ejemplo-trainer.js"></script>
+  <script src="content/ejemplo-territory.js"></script>
+  <script src="content/ejemplo-vctest.js"></script>
+
+  <!-- Recetas -->
+  <script src="content/recetas-vehiculos.js"></script>
+  <script src="content/recetas-hud.js"></script>
+  <script src="content/recetas-scripting.js"></script>
+  <script src="content/recetas-jugador.js"></script>
+  <script src="content/recetas-teclado.js"></script>
+
+  <!-- Internals / gotchas -->
+  <script src="content/gotchas.js"></script>
+  <script src="content/glosario.js"></script>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
