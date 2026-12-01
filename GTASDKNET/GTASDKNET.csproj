@@ -275,6 +275,20 @@
     <Compile Include="ViceCity\CLink.cs" />
     <Compile Include="ViceCity\CLinkList.cs" />
     <Compile Include="ViceCity\CProjectile.cs" />
+    <Compile Include="ViceCity\CControllerConfigManager.cs" />
+    <Compile Include="ViceCity\CMouseControllerState.cs" />
+    <Compile Include="ViceCity\CMousePointerStateHelper.cs" />
+    <Compile Include="ViceCity\CRestart.cs" />
+    <Compile Include="ViceCity\CReplay.cs" />
+    <Compile Include="ViceCity\CMovie.cs" />
+    <Compile Include="ViceCity\CPhone.cs" />
+    <Compile Include="ViceCity\CPhoneInfo.cs" />
+    <Compile Include="ViceCity\COnscreenTimer.cs" />
+    <Compile Include="ViceCity\CCurrentVehicle.cs" />
+    <Compile Include="ViceCity\CUserDisplay.cs" />
+    <Compile Include="ViceCity\CDarkel.cs" />
+    <Compile Include="ViceCity\CSceneEdit.cs" />
+    <Compile Include="ViceCity\cSampleManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

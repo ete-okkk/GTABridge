@@ -10,7 +10,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 16, mundo/colision/containers).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 17, front-end/sistema).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -33,7 +33,6 @@ namespace VCTest
             AllocConsole();
             GameTicking += GameTick;
 
-            // D3D8 overlay: dibuja un cuadro sobre la escena terminada mientras _overlayDraw este ON.
             D3D8Overlay.EndScene += OnEndScene;
             D3D8Overlay.Present += OnPresent;
             D3D8Overlay.PreReset += OnPreReset;
@@ -42,13 +41,11 @@ namespace VCTest
 
         void GameTick()
         {
-            // ===== Bloque actual: F8 lo ejecuta todo =====
             if (IsKeyJustPressed(Keys.F8))
             {
                 RunCurrentTests();
             }
 
-            // ===== D3D8 overlay: Insert = toggle dibujo, Delete = estado =====
             if (IsKeyJustPressed(Keys.Insert))
             {
                 _overlayDraw = !_overlayDraw;
@@ -61,146 +58,160 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 16 - Mundo/colision/containers
-        //  (CSector, CRouteNode, COcclusion/COccluder/CActiveOccluder/ActiveOccluderLine,
-        //   CTreadable, cBuoyancy, CWindModifiers/CWindModifier, CLink<T>, CLinkList<T>, CProjectile)
+        //  Bloque 17 - Front-end / sistema
+        //  (CControllerConfigManager, CMouseControllerState, CMousePointerStateHelper,
+        //   CRestart, CReplay, CMovie, CPhone, CPhoneInfo, COnscreenTimer, CCurrentVehicle,
+        //   CUserDisplay, CDarkel, CSceneEdit, cSampleManager)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 16 (mundo/colision/containers) TESTS =====");
+            Console.WriteLine("===== BLOQUE 17 (front-end/sistema) TESTS =====");
 
             // ---- Tamanos ----
             try
             {
-                Console.WriteLine($"sizes: CSector=0x{CSector._Size:X} CRouteNode=0x{CRouteNode._Size:X} " +
-                    $"COccluder=0x{COccluder._Size:X} CActiveOccluder=0x{CActiveOccluder._Size:X} ActiveOccluderLine=0x{ActiveOccluderLine._Size:X} " +
-                    $"CTreadable=0x{CTreadable._Size:X} cBuoyancy=0x{cBuoyancy._Size:X} CWindModifier=0x{CWindModifier._Size:X} CProjectile=0x{CProjectile._Size:X}");
-                Console.WriteLine($"  esperado: 0x28/0x10/0x10/0x80/0x14/0x64/0xCC/0x10/0x194");
-                Console.WriteLine($"CLink<void*>=0x{CLink<IntPtr>._Size:X} CLinkList<void*>=0x{CLinkList<IntPtr>._Size:X}  (esperado: 0xC/0x34)");
-                Console.WriteLine($"marshalled: CRouteNode=0x{Marshal.SizeOf(typeof(CRouteNode)):X} CWindModifier=0x{Marshal.SizeOf(typeof(CWindModifier)):X}  (esperado: 0x10/0x10)");
+                Console.WriteLine($"sizes: CControllerConfigManager=0x{CControllerConfigManager._Size:X} CMouseControllerState=0x{CMouseControllerState._Size:X} " +
+                    $"CMousePointerStateHelper=0x{CMousePointerStateHelper._Size:X} CMovie=0x{CMovie._Size:X} CPhone=0x{CPhone._Size:X} " +
+                    $"CPhoneInfo=0x{CPhoneInfo._Size:X} COnscreenTimer=0x{COnscreenTimer._Size:X} COnscreenTimerEntry=0x{COnscreenTimerEntry._Size:X} " +
+                    $"CCurrentVehicle=0x{CCurrentVehicle._Size:X} cSampleManager=0x{cSampleManager._Size:X} tSample=0x{tSample._Size:X}");
+                Console.WriteLine("  esperado: 0x158C/0x10/0x2/0x24/0x34/0xA30/0xF4/0x3C/0x4/0x30D08/0x14");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- CRouteNode (global gaRoutes[200] @ 0x708018) ----
+            // ---- CControllerConfigManager (global ControlsManager @ 0x9B491C) ----
             try
             {
-                var r0 = CRouteNode.GetRouteNode(0);
-                var r1 = CRouteNode.GetRouteNode(1);
-                Console.WriteLine($"CRouteNode: gaRoutes@0x{CRouteNode.GaRoutesAddress:X} node0.route@0x0={r0.Route} node0.pos@0x4=({r0.Position.X:F1},{r0.Position.Y:F1},{r0.Position.Z:F1})");
-                Console.WriteLine($"  node1.route={r1.Route} node1.pos=({r1.Position.X:F1},{r1.Position.Y:F1},{r1.Position.Z:F1})");
-                short pt = 5;
-                Console.WriteLine($"  GetPointPosition({pt})=({CRouteNode.GetPointPosition(pt).X:F1},{CRouteNode.GetPointPosition(pt).Y:F1},{CRouteNode.GetPointPosition(pt).Z:F1})");
-                Console.WriteLine($"  GetRouteStart(0)={CRouteNode.GetRouteStart(0)} GetRouteThisPointIsOn({pt})={CRouteNode.GetRouteThisPointIsOn(pt)}");
+                var cm = CControllerConfigManager.Instance;
+                Console.WriteLine($"ControlsManager@0x{CControllerConfigManager.InstanceAddress:X} firstCapture@0x0={cm.FirstCapture} mouseAssociated@0x1588={cm.MouseAssociated} " +
+                    $"numActions={CControllerConfigManager.NumActions}");
+                var act = cm.GetAction((int)e_ControllerAction.PED_FIREWEAPON);
+                Console.WriteLine($"  action[PED_FIREWEAPON]@0xFF8: key0=(code=0x{act.Key0.KeyCode:X},prio={act.Key0.Priority}) key1.code=0x{act.Key1.KeyCode:X}");
+                Console.WriteLine($"  actionName[3]=\"{cm.GetActionName(3)}\" buttonStates[0]={cm.GetButtonState(0)}");
             }
-            catch (Exception ex) { Console.WriteLine($"CRouteNode error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CControllerConfigManager error: {ex.Message}"); }
 
-            // ---- COcclusion globales ----
+            // ---- CMousePointerStateHelper (global @ 0xA10A4C) + GetMouseSetUp ----
             try
             {
-                Console.WriteLine($"COcclusion: NumOccludersOnMap@0x{COcclusion.NumOccludersOnMapAddress:X}={COcclusion.NumOccludersOnMap} " +
-                    $"NumActiveOccluders@0x{COcclusion.NumActiveOccludersAddress:X}={COcclusion.NumActiveOccluders}");
-                Console.WriteLine($"  FarAwayList@0x{COcclusion.FarAwayListAddress:X}={COcclusion.FarAwayList} NearbyList@0x{COcclusion.NearbyListAddress:X}={COcclusion.NearbyList} " +
-                    $"ListWalkThroughFA@0x{COcclusion.ListWalkThroughFAAddress:X}={COcclusion.ListWalkThroughFA}");
-                Console.WriteLine($"  aActiveOccluders@0x{COcclusion.ActiveOccludersAddress:X} aOccluders@0x{COcclusion.OccludersAddress:X}");
-                Console.WriteLine($"  gCenterOnScreen@0x{COcclusion.CenterOnScreenAddress:X} gMaxX@0x{COcclusion.MaxXInOccluderAddress:X}={Memory.ReadFloat(COcclusion.MaxXInOccluderAddress):F1} gMinX={Memory.ReadFloat(COcclusion.MinXInOccluderAddress):F1}");
-                // Pura matematica sobre floats (no dereferencia nada): segura.
-                Console.WriteLine($"  DoesInfiniteLineTouchScreen(0,0,1,0)={COcclusion.DoesInfiniteLineTouchScreen(0f, 0f, 1f, 0f)}");
+                var mph = CMousePointerStateHelper.Instance;
+                Console.WriteLine($"MousePointerStateHelper@0x{CMousePointerStateHelper.InstanceAddress:X} invertV={mph.InvertV} invertH={mph.InvertH}");
+                var ms = mph.GetMouseSetUp();
+                Console.WriteLine($"  GetMouseSetUp: lmb={ms.Lmb} rmb={ms.Rmb} mmb={ms.Mmb} wheelUp={ms.WheelUp} wheelDown={ms.WheelDown} bmx1={ms.Bmx1} bmx2={ms.Bmx2} x={ms.X:F1} y={ms.Y:F1}");
             }
-            catch (Exception ex) { Console.WriteLine($"COcclusion globals error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CMousePointerStateHelper error: {ex.Message}"); }
 
-            // ---- COcclusion consultas sobre la posicion del jugador ----
+            // ---- CRestart ----
             try
             {
-                CPlayerPed ped = CWorld.Player.Ped;
-                if (ped != null)
-                {
-                    CVector pos = ped.Placement.pos;
-                    Console.WriteLine($"COcclusion queries @ player ({pos.X:F1},{pos.Y:F1},{pos.Z:F1}): " +
-                        $"IsPositionOccluded={COcclusion.IsPositionOccluded(pos, 1.0f)} IsAABoxOccluded={COcclusion.IsAABoxOccluded(pos, 1.0f, 1.0f, 2.0f)}");
-                }
-                else Console.WriteLine("COcclusion queries: player ped null");
+                Console.WriteLine($"CRestart: NumHospitalRestarts@0x{CRestart.NumberOfHospitalRestartsAddress:X}={CRestart.NumberOfHospitalRestarts} " +
+                    $"NumPoliceRestarts@0x{CRestart.NumberOfPoliceRestartsAddress:X}={CRestart.NumberOfPoliceRestarts}");
+                var hp = CRestart.GetHospitalRestartPoint(0);
+                var pp = CRestart.GetPoliceRestartPoint(0);
+                Console.WriteLine($"  hospital[0]=({hp.X:F1},{hp.Y:F1},{hp.Z:F1}) heading={CRestart.GetHospitalRestartHeading(0):F2} | police[0]=({pp.X:F1},{pp.Y:F1},{pp.Z:F1})");
+                Console.WriteLine($"  override@0x{CRestart.OverridePositionAddress:X}=({CRestart.OverridePosition.X:F1},{CRestart.OverridePosition.Y:F1},{CRestart.OverridePosition.Z:F1}) heading={CRestart.OverrideHeading:F2} bOverride={CRestart.OverrideRestart}");
             }
-            catch (Exception ex) { Console.WriteLine($"COcclusion queries error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CRestart error: {ex.Message}"); }
 
-            // ---- COccluder / CActiveOccluder layout sobre memoria propia ----
+            // ---- CReplay ----
+            try { Console.WriteLine($"CReplay.Mode@0x{CReplay.ModeAddress:X}={CReplay.Mode}"); }
+            catch (Exception ex) { Console.WriteLine($"CReplay error: {ex.Message}"); }
+
+            // ---- CMovie sobre memoria propia (ctor 0x606720 es trivial) ----
             try
             {
-                int m = Memory.AllocateZeroed(CActiveOccluder._Size).ToInt32();
-                var ao = new CActiveOccluder(m);
-                ao.LinesCount = 3;
-                ao.Radius = 12.5f;
-                ao.GetLine(1).Length = 4.25f;
-                ao.GetLine(1).Origin = new CVector2D(1f, 2f);
-                Console.WriteLine($"CActiveOccluder scratch: linesCount@0x78={Memory.ReadInt32(m + 0x78)} radius@0x7C={Memory.ReadFloat(m + 0x7C)} " +
-                    $"line1.len@0x24={Memory.ReadFloat(m + 0x14 + 0x10)} line1.origin@0x14=({Memory.ReadVector2D(m + 0x14).X},{Memory.ReadVector2D(m + 0x14).Y})");
-
-                int c = Memory.AllocateZeroed(COccluder._Size).ToInt32();
-                var oc = new COccluder(c);
-                oc.Length = 100; oc.Width = 20; oc.Height = 30; oc.X = 1; oc.Y = 2; oc.Z = 3; oc.Angle = 90; oc.ListIndex = 7;
-                Console.WriteLine($"COccluder scratch: len@0x0={Memory.ReadInt16(c + 0x0)} w@0x2={Memory.ReadInt16(c + 0x2)} h@0x4={Memory.ReadInt16(c + 0x4)} " +
-                    $"x@0x6={Memory.ReadInt16(c + 0x6)} angle@0xC={Memory.ReadUInt16(c + 0xC)} listIndex@0xE={Memory.ReadInt16(c + 0xE)}");
+                int m = Memory.AllocateZeroed(CMovie._Size).ToInt32();
+                CMovie.Construct((IntPtr)m);
+                var mv = new CMovie(m);
+                mv.CurrentMovieCommand = 7;
+                mv.CurrentPosition = new CVector(1, 2, 3);
+                mv.Actor = 5; mv.ModelId = 130;
+                Console.WriteLine($"CMovie scratch: cmd@0x0={Memory.ReadInt32(m + 0x0)} pos@0x4=({Memory.ReadVector(m + 0x4).X},{Memory.ReadVector(m + 0x4).Y},{Memory.ReadVector(m + 0x4).Z}) " +
+                    $"actor@0x1C={Memory.ReadInt16(m + 0x1C)} modelId@0x22={Memory.ReadInt16(m + 0x22)}");
             }
-            catch (Exception ex) { Console.WriteLine($"COccluder layout error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CMovie error: {ex.Message}"); }
 
-            // ---- cBuoyancy (singleton mod_Buoyancy @ 0x978940) ----
+            // ---- CPhone sobre memoria propia ----
             try
             {
-                cBuoyancy b = cBuoyancy.Instance;
-                Console.WriteLine($"cBuoyancy: mod_Buoyancy@0x{cBuoyancy.InstanceAddress:X} waterLevel@0x64={b.WaterLevel:F2} buoyancy@0x6C={b.Buoyancy:F3} " +
-                    $"haveVolume@0x98={b.HaveVolume} isBoat@0xBA={b.IsBoat} volUnderWater@0xBC={b.VolumeUnderWater:F3} dimMax@0x70=({b.DimMax.X:F2},{b.DimMax.Y:F2},{b.DimMax.Z:F2})");
+                int m = Memory.AllocateZeroed(CPhone._Size).ToInt32();
+                CPhone.Construct((IntPtr)m);
+                var ph = new CPhone(m);
+                ph.Pos = new CVector(10, 20, 30);
+                ph.StartTimer = 999;
+                ph.State = 2;
+                ph.PlayerIsClose = true;
+                Memory.WriteInt32(m + 0xC, 0x12345678);
+                Console.WriteLine($"CPhone scratch: pos@0x0=({Memory.ReadVector(m + 0x0).X},{Memory.ReadVector(m + 0x0).Y},{Memory.ReadVector(m + 0x0).Z}) " +
+                    $"msg0ptr@0xC=0x{Memory.ReadInt32(m + 0xC):X} startTimer@0x24={Memory.ReadInt32(m + 0x24)} state@0x2C={Memory.ReadInt32(m + 0x2C)} close@0x30={Memory.ReadByte(m + 0x30)}");
             }
-            catch (Exception ex) { Console.WriteLine($"cBuoyancy error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CPhone error: {ex.Message}"); }
 
-            // ---- CWindModifiers (global Array @ 0x7FFD38, Number @ 0xA0D1F0) ----
+            // ---- CPhoneInfo (globales) ----
             try
             {
-                Console.WriteLine($"CWindModifiers: Number@0x{CWindModifiers.NumberAddress:X}={CWindModifiers.Number} Array@0x{CWindModifiers.ArrayAddress:X}");
-                for (int i = 0; i < Math.Min(CWindModifiers.Number, 3); i++)
-                {
-                    var wm = CWindModifiers.GetModifier(i);
-                    Console.WriteLine($"  modifier[{i}]: pos@0x0=({wm.Pos.X:F1},{wm.Pos.Y:F1},{wm.Pos.Z:F1}) type@0xC={wm.Type}");
-                }
+                Console.WriteLine($"CPhoneInfo: size=0x{CPhoneInfo._Size:X} phoneEnCtlTimer@0x{CPhoneInfo.PhoneEnableControlsTimerAddress:X}={CPhoneInfo.PhoneEnableControlsTimer} " +
+                    $"displaying@0x{CPhoneInfo.DisplayingPhoneMessageAddress:X}={CPhoneInfo.DisplayingPhoneMessage} pickingUp@0x{CPhoneInfo.PickingUpPhoneAddress:X}={CPhoneInfo.PickingUpPhone}");
+                Console.WriteLine($"  pPhoneDisplayingMessages@0x{CPhoneInfo.PhoneDisplayingMessagesAddress:X}=0x{(CPhoneInfo.PhoneDisplayingMessages != null ? CPhoneInfo.PhoneDisplayingMessages.BaseAddress : 0):X} " +
+                    $"pCallBackPed@0x{CPhoneInfo.CallBackPedAddress:X}=0x{(CPhoneInfo.CallBackPed != null ? CPhoneInfo.CallBackPed.BaseAddress : 0):X}");
             }
-            catch (Exception ex) { Console.WriteLine($"CWindModifiers error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CPhoneInfo error: {ex.Message}"); }
 
-            // ---- CSector (CWorld::ms_aSectors[6400] @ 0x792D30) ----
+            // ---- CUserDisplay / COnscreenTimer (globales) ----
             try
             {
-                CPlayerPed ped = CWorld.Player.Ped;
-                if (ped != null)
-                {
-                    CVector pos = ped.Placement.pos;
-                    CSector sec = CWorld.GetSectorForCoors(pos.X, pos.Y);
-                    Console.WriteLine($"CSector: player coors=({pos.X:F1},{pos.Y:F1}) sector=({CWorld.GetSectorIndexX(pos.X)},{CWorld.GetSectorIndexY(pos.Y)}) @0x{sec.BaseAddress:X}");
-                    Console.WriteLine($"  buildingHead={Head(sec.BuildingList)} objectHead={Head(sec.ObjectList)} vehicleHead={Head(sec.VehicleList)} " +
-                        $"pedHead={Head(sec.PedList)} dummyHead={Head(sec.DummyList)}");
-                }
-                else Console.WriteLine("CSector: player ped null");
+                Console.WriteLine($"CUserDisplay: OnscnTimer@0x{CUserDisplay.OnscnTimerAddress:X} CurrentVehicle@0x{CUserDisplay.CurrentVehicleAddress:X} " +
+                    $"curVeh=0x{(CUserDisplay.CurrentVehicle.CurrentVehicle != null ? CUserDisplay.CurrentVehicle.CurrentVehicle.BaseAddress : 0):X}");
+                var ot = CUserDisplay.OnscnTimer;
+                Console.WriteLine($"  OnscnTimer.display@0xF0={ot.Display} frozen@0xF1={ot.TimerFrozen} clock0.enabled@0x38={ot.GetClock(0).Enabled} counter0.enabled@0x3C+0x3A={ot.GetCounter(0).Enabled}");
             }
-            catch (Exception ex) { Console.WriteLine($"CSector error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CUserDisplay error: {ex.Message}"); }
 
-            // ---- CLink<T> / CLinkList<T> (templates managed) ----
+            // ---- COnscreenTimerEntry / CounterEntry layout sobre memoria propia ----
             try
             {
-                int m = Memory.AllocateZeroed(CLinkList<IntPtr>._Size).ToInt32();
-                var list = new CLinkList<IntPtr>(m);
-                list.UsedListHead.Next = list.UsedListTail;
-                list.UsedListTail.Prev = list.UsedListHead;
-                Console.WriteLine($"CLink/CLinkList: header@0x0 next@0x8=0x{Memory.ReadInt32(m + 0x8):X} tail.prev@0xC+0x4=0x{Memory.ReadInt32(m + 0xC + 0x4):X} links@0x30=0x{Memory.ReadInt32(m + 0x30):X}");
-                var link = new CLink<IntPtr>(m);
-                link.Data = (IntPtr)0xDEADBEEF;
-                Console.WriteLine($"  CLink data@0x0=0x{Memory.ReadInt32(m + 0x0):X} (esperado 0xDEADBEEF)");
+                int m = Memory.AllocateZeroed(COnscreenTimer._Size).ToInt32();
+                var ot = new COnscreenTimer(m);
+                ot.Display = true;
+                ot.TimerFrozen = true;
+                ot.GetClock(0).VarId = 0xAA;
+                ot.GetCounter(0).VarId = 0xBB;
+                ot.GetCounter(0).Type = 4;
+                Console.WriteLine($"COnscreenTimer scratch: display@0xF0={Memory.ReadByte(m + 0xF0)} frozen@0xF1={Memory.ReadByte(m + 0xF1)} " +
+                    $"clock0.varId@0x0=0x{Memory.ReadUInt32(m + 0x0):X} counter0.varId@0x3C=0x{Memory.ReadUInt32(m + 0x3C):X} counter0.type@0x3C+0xE={Memory.ReadUInt16(m + 0x3C + 0xE)}");
             }
-            catch (Exception ex) { Console.WriteLine($"CLink error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"COnscreenTimer error: {ex.Message}"); }
 
-            Console.WriteLine("CTreadable / CProjectile: implementados; NO se instancian aqui (operator new/cTor mutan el mundo).");
+            // ---- CDarkel ----
+            try
+            {
+                Console.WriteLine($"CDarkel: Status@0x{CDarkel.StatusAddress:X}={CDarkel.Status} ModelToKill@0x{CDarkel.ModelToKillAddress:X}={CDarkel.ModelToKill} " +
+                    $"TimeLimit@0x{CDarkel.TimeLimitAddress:X}={CDarkel.TimeLimit} KillsNeeded={CDarkel.KillsNeeded} bProperKillFrenzy={CDarkel.ProperKillFrenzy}");
+                Console.WriteLine($"  FrenzyOnGoing()={CDarkel.FrenzyOnGoing()} ReadStatus()={CDarkel.ReadStatus()} (lecturas puras)");
+            }
+            catch (Exception ex) { Console.WriteLine($"CDarkel error: {ex.Message}"); }
+
+            // ---- CSceneEdit ----
+            try
+            {
+                Console.WriteLine($"CSceneEdit: EditOn@0x{CSceneEdit.EditOnAddress:X}={CSceneEdit.EditOn} Recording={CSceneEdit.Recording} " +
+                    $"NumActors@0x{CSceneEdit.NumActorsAddress:X}={CSceneEdit.NumActors} NumVehicles={CSceneEdit.NumVehicles} NumMovieCommands={CSceneEdit.NumMovieCommands}");
+                Console.WriteLine($"  m_nWeaponType@0x{CSceneEdit.WeaponTypeAddress:X}={(uint)CSceneEdit.WeaponType} m_nPedmodelId={CSceneEdit.PedModelId}");
+            }
+            catch (Exception ex) { Console.WriteLine($"CSceneEdit error: {ex.Message}"); }
+
+            // ---- cSampleManager (global @ 0x983B90) ----
+            try
+            {
+                var sm = cSampleManager.Instance;
+                Console.WriteLine($"SampleManager@0x{cSampleManager.InstanceAddress:X}: effectsVol={sm.EffectsVolume} musicVol={sm.MusicVolume} mp3Boost={sm.MP3BoostVolume} " +
+                    $"mono={sm.MonoMode} initialised@0x56={sm.Initialised} providers@0x57={sm.NumberOfProviders}");
+                Console.WriteLine($"  cdRomRootPath=\"{sm.CDRomRootPath}\" mp3FilesPath=\"{sm.MP3FilesPath}\" sample[0].freq={sm.GetSample(0).Frequency}");
+                Console.WriteLine($"  IsMP3RadioChannelAvailable()={cSampleManager.IsMP3RadioChannelAvailable()}");
+            }
+            catch (Exception ex) { Console.WriteLine($"cSampleManager error: {ex.Message}"); }
+
+            Console.WriteLine("CSceneEdit/CPhoneInfo/COnscreenTimer: los metodos que mutan estado NO se invocan.");
             Console.WriteLine("===== FIN TESTS =====");
-        }
-
-        static string Head(CPtrList l)
-        {
-            try { var n = l.m_pHead; return n != null ? $"0x{n.BaseAddress:X}" : "null"; }
-            catch { return "err"; }
         }
 
         // ===== D3D8 overlay =====
@@ -226,8 +237,6 @@ namespace VCTest
 
         void DrawOverlayQuad()
         {
-            // El overlay guarda/restaura el estado del device alrededor, asi que es seguro
-            // llamarlo desde dentro de la escena del juego.
             D3D8Overlay.FillRect(20f, 20f, 200f, 70f, unchecked((int)0xA0FF00FF));
         }
 

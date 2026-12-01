@@ -277,12 +277,16 @@ tablas de direcciones por bloque). Los Bloques 13–14 se validaron con la tecla
 * **Bloque 15:** `CBuilding`, `CDummy`, `CDummyObject`, `CCopPed` (+ `eCopType`), `CEmergencyPed`,
   `CPlayerSkin` (+ `CPlayerSkinData`), `CGameLogic`, `CRubbish` (+ `COneSheet`), `CEscalators`,
   `CCrane`, `CCranes`, `CStoredCollPoly`.
+* **Bloque 16:** `CSector`, `CRouteNode`, `COcclusion`/`COccluder`/`CActiveOccluder`/`ActiveOccluderLine`,
+  `CTreadable`, `cBuoyancy`, `CWindModifiers`/`CWindModifier`, `CLink<T>`/`CLinkList<T>`, `CProjectile`.
 
 ### Implementado, pendiente de validar en partida
-* **Bloque 16 (mundo/colisión/containers):** `CSector`, `CRouteNode`,
-  `COcclusion`/`COccluder`/`CActiveOccluder`/`ActiveOccluderLine`, `CTreadable`, `cBuoyancy`,
-  `CWindModifiers`/`CWindModifier`, `CLink<T>`/`CLinkList<T>`, `CProjectile`. Compilan y están
-  desplegados; falta ejecutarlos en `gta-vc.exe` con **F8**.
+* **Bloque 17 (front-end/sistema):** `CControllerConfigManager` (+ `e_ControllerAction`/
+  `eControllerType`/`CControllerKey`/`CControllerAction`), `CMouseControllerState`,
+  `CMousePointerStateHelper`, `CRestart`, `CReplay`, `CMovie`, `CPhone`/`CPhoneInfo`,
+  `COnscreenTimer`/`COnscreenTimerEntry`/`COnscreenCounterEntry`, `CCurrentVehicle`, `CUserDisplay`,
+  `CDarkel`, `CSceneEdit`, `cSampleManager`/`tSample`. Compilan y están desplegados; falta ejecutarlos
+  en `gta-vc.exe` con **F8**.
 
 ### Intencionadamente **no** implementado (no hay ground truth en plugin-sdk VC)
 `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage` (vacía).
@@ -292,11 +296,6 @@ La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
 `ViceCity\*.cs` + `Generated\ViceCity\*.cs` (quitando sufijos `.fields`/`.methods`):
 
 **Efectos / render:** `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`.
-
-**Front-end / sistema:** `CControllerConfigManager`, `CMouseControllerState`,
-`CMousePointerStateHelper`, `CReplay`, `CRestart`, `CMovie`,
-`CPhone`, `CPhoneInfo`, `COnscreenTimer`, `CUserDisplay`, `CDarkel`,
-`CSceneEdit`, `cSampleManager`.
 
 **Particles:** `CParticle`, `cParticleSystemMgr`, `tParticleSystemData`, `tParticleType`.
 
@@ -309,13 +308,10 @@ La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
 > `CMenuManager` ya está implementado (Bloque 5); figura aquí sólo por el matcher automático.
 
 ### Prioridad sugerida para seguir
-1. **Front-end/sistema** (`CControllerConfigManager`, `CMouseControllerState`,
-   `CMousePointerStateHelper`, `CRestart`, `CReplay`, `CMovie`, `CPhone`/`CPhoneInfo`,
-   `COnscreenTimer`, `CUserDisplay`, `CDarkel`, `CSceneEdit`, `cSampleManager`).
-2. **Particles + render restante** (`CParticle`, `cParticleSystemMgr`, `tParticleSystemData`/
+1. **Partículas + render restante** (`CParticle`, `cParticleSystemMgr`, `tParticleSystemData`/
    `tParticleType`, `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`, `CPager`,
    `tCamPathSplines`, `tQueuedMode`, `NodeName`, `RwObjectNameIdAssocation`, `DRAW_FADE_STATE`,
-   `common`).
+   `common`). Último bloque de la Fase E.
 
 
 ---
