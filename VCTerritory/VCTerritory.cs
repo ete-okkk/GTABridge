@@ -104,7 +104,6 @@ namespace VCTerritory
         private static bool _hooksTried;
 
         private static bool _dbgMapLogged, _dbgRadarLogged, _dbgZoneLogged, _dbgPrintMapLogged;
-        private static int _lastDrawnFrame = -1;
 
         // =====================================================================
         //  Vehiculo diferido
@@ -203,19 +202,28 @@ namespace VCTerritory
             catch { }
         }
 
+        private static int _lastModeLogged = -1;
+
         private static void OnDrawHud()
         {
-            try { DrawOverlayOnce(); }
+            try
+            {
+                int mode = Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap) ? 1 : 0;
+                if (mode != _lastModeLogged)
+                {
+                    _lastModeLogged = mode;
+                    Console.WriteLine($"[VCTerritory] DrawHud modo={(mode == 1 ? "MAPA" : "RADAR")}");
+                }
+                DrawOverlayOnce();
+            }
             catch { }
         }
 
         private static void DrawOverlayOnce()
         {
-            int frame;
-            try { frame = Memory.ReadInt32(0xA0D898); } // CTimer::FrameCounter
-            catch { frame = Environment.TickCount; }
-            if (frame == _lastDrawnFrame) return;
-            _lastDrawnFrame = frame;
+            // OJO: NO usar CTimer::FrameCounter como guard de "una vez por frame": al pausar
+            // (mapa del menu) el contador se CONGELA y bloquearia el dibujado para siempre.
+            // El overlay del radar y el del mapa salen por caminos distintos de todos modos.
             DrawOverlay();
         }
 
@@ -493,7 +501,16 @@ namespace VCTerritory
             if (!_dbgRadarLogged)
             {
                 _dbgRadarLogged = true;
-                Console.WriteLine($"[VCTerritory] RADAR: screen={CScreen.Width:0}x{CScreen.Height:0} centro=({cx:0},{cy:0}) r={r:0.0} sin/cos=({CRadar.CachedSin:F3},{CRadar.CachedCos:F3})");
+                CVector2D rsC;
+                CRadar.TransformRealWorldPointToRadarSpace(out rsC,
+                    new CVector2D((t.MinX + t.MaxX) * 0.5f, (t.MinY + t.MaxY) * 0.5f));
+                float x1r, y1r, x2r, y2r;
+                RadarToScreen(1f, 0f, out x1r, out y1r);
+                RadarToScreen(0f, 1f, out x2r, out y2r);
+                Console.WriteLine($"[VCTerritory] RADAR: screen={CScreen.Width:0}x{CScreen.Height:0} centro=({cx:0},{cy:0}) " +
+                    $"rx={Math.Abs(x1r - cx):0.0} ry={Math.Abs(y2r - cy):0.0} r={r:0.0} " +
+                    $"origen=({CRadar.RadarOrigin.X:0},{CRadar.RadarOrigin.Y:0}) rango={CRadar.RadarRange:0} " +
+                    $"sin/cos=({CRadar.CachedSin:F3},{CRadar.CachedCos:F3}) centroRadar=({rsC.X:F3},{rsC.Y:F3})");
             }
 
             DrawPolyFill(scr, ref fill);
