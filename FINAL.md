@@ -275,6 +275,12 @@ tablas de direcciones por bloque). Los Bloques 13–14 se validaron con la tecla
   `CPedIceCreamVanAttractor`, `CPedPizzaAttractor`, `CPedSeatAttractor`, `CPedShelterAttractor`,
   `CPedStopAttractor`), `CPedIK` (+ `LimbOrientation`/`LimbMovementInfo`).
 
+### Implementado, pendiente de validar en partida
+* **Bloque 15 (gameplay/mundo):** `CBuilding`, `CDummy`, `CDummyObject`, `CCopPed`, `CEmergencyPed`,
+  `CPlayerSkin` (+ `CPlayerSkinData`), `CGameLogic`, `CRubbish` (+ `COneSheet`), `CEscalators`,
+  `CCrane`, `CCranes`, `CStoredCollPoly`. Compilan y están desplegados; falta ejecutarlos en
+  `gta-vc.exe` con **F8**.
+
 ### Intencionadamente **no** implementado (no hay ground truth en plugin-sdk VC)
 `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage` (vacía).
 
@@ -284,20 +290,18 @@ La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
 
 **Efectos / render:** `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`.
 
-**Gameplay / mundo:** `CBuilding`, `CDummy`, `CDummyObject`, `CCopPed`, `CEmergencyPed`,
-`CPlayerSkin`, `CGameLogic`, `CRubbish`, `CEscalators`, `CCrane`, `CCranes`, `CStoredCollPoly`,
-`CSector`, `CRouteNode`, `COcclusion`, `cBuoyancy`, `CWindModifiers`, `CTreadable`.
+**Gameplay / mundo:** `CSector`, `CRouteNode`, `COcclusion`, `cBuoyancy`, `CWindModifiers`,
+`CTreadable`, `CProjectile`, `CLink`, `CLinkList`.
 
 **Front-end / sistema:** `CControllerConfigManager`, `CMouseControllerState`,
-`CMousePointerStateHelper`, `CMenuManager` *(ver nota)*, `CReplay`, `CRestart`, `CMovie`,
-`CPhone`, `CPhoneInfo`, `COnscreenTimer`, `CUserDisplay`, `CDarkel`, `CGameLogic`,
+`CMousePointerStateHelper`, `CReplay`, `CRestart`, `CMovie`,
+`CPhone`, `CPhoneInfo`, `COnscreenTimer`, `CUserDisplay`, `CDarkel`,
 `CSceneEdit`, `cSampleManager`.
 
 **Particles:** `CParticle`, `cParticleSystemMgr`, `tParticleSystemData`, `tParticleType`.
 
-**Contenedores / misc:** `CLink`, `CLinkList`, `COneSheet`, `CPager`, `CProjectile`,
-`tCamPathSplines`, `tQueuedMode`, `RwObjectNameIdAssocation`, `NodeName`, `DRAW_FADE_STATE`,
-`common`.
+**Contenedores / misc:** `CPager`, `tCamPathSplines`, `tQueuedMode`, `RwObjectNameIdAssocation`,
+`NodeName`, `DRAW_FADE_STATE`, `common`.
 
 > **Nota:** `CRect` y `CFontDetails` ya existen (en `Base\CRect.cs` y dentro de `CFont.cs`);
 > `cDMAudio`/`cAudioManager`/`cAudioScriptObject` están en `cAudio.cs`;
@@ -305,11 +309,15 @@ La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
 > `CMenuManager` ya está implementado (Bloque 5); figura aquí sólo por el matcher automático.
 
 ### Prioridad sugerida para seguir
-1. **Gameplay/mundo** (`CBuilding`, `CDummy`/`CDummyObject`, `CCopPed`/`CEmergencyPed`,
-   `CGameLogic`, `CRubbish`, `CEscalators`, `CCrane`/`CCranes`).
-2. **Front-end/sistema** (`CRestart`, `CReplay`, `CControllerConfigManager`,
-   `CMouseControllerState`, `COnscreenTimer`, `CUserDisplay`, `CDarkel`).
-3. **Particles** (`CParticle`, `cParticleSystemMgr`).
+1. **Mundo/colisión/containers** (`CSector`, `CRouteNode`, `COcclusion`, `CTreadable`, `cBuoyancy`,
+   `CWindModifiers`, `CLink`/`CLinkList`, `CProjectile`).
+2. **Front-end/sistema** (`CControllerConfigManager`, `CMouseControllerState`,
+   `CMousePointerStateHelper`, `CRestart`, `CReplay`, `CMovie`, `CPhone`/`CPhoneInfo`,
+   `COnscreenTimer`, `CUserDisplay`, `CDarkel`, `CSceneEdit`, `cSampleManager`).
+3. **Particles + render restante** (`CParticle`, `cParticleSystemMgr`, `tParticleSystemData`/
+   `tParticleType`, `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`, `CPager`,
+   `tCamPathSplines`, `tQueuedMode`, `NodeName`, `RwObjectNameIdAssocation`, `DRAW_FADE_STATE`,
+   `common`).
 
 
 ---

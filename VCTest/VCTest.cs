@@ -10,8 +10,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloques 13-14,
-    /// efectos/render + attractors/IK).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 15, gameplay/mundo).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -62,150 +61,115 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloques 13-14 - Efectos/render (C3dMarkers, CBulletTraces, CWeaponEffects,
-        //  CMotionBlurStreaks, CShinyTexts, CClouds, CTimeCycle, CWaterCannons,
-        //  CStinger) + Attractors/IK (CPedAttractor*, CPedIK)
+        //  Bloque 15 - Gameplay/mundo (CBuilding, CDummy, CDummyObject, CCopPed,
+        //  CEmergencyPed, CPlayerSkin, CGameLogic, CRubbish, CEscalators, CCrane,
+        //  CCranes, CStoredCollPoly, COneSheet)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUES 13-14 (efectos/render + attractors/IK) TESTS =====");
+            Console.WriteLine("===== BLOQUE 15 (gameplay/mundo) TESTS =====");
 
-            // ---- Tamanos (los structs con bool NO se validan con Marshal.SizeOf) ----
+            // ---- Tamanos ----
             try
             {
-                Console.WriteLine($"sizes: C3dMarker=0x{C3dMarker._Size:X} CBulletTrace=0x{CBulletTrace._Size:X} " +
-                    $"CRegisteredMotionBlurStreak=0x{CRegisteredMotionBlurStreak._Size:X} CRegisteredShinyText=0x{CRegisteredShinyText._Size:X} " +
-                    $"CWaterCannon=0x{CWaterCannon._Size:X} CWeaponEffects=0x{CWeaponEffects._Size:X} CStinger=0x{CStinger._Size:X}  " +
-                    "(esperado: 0x78/0x2C/0x54/0x58/0x19C/0x1C/0x234)");
-                Console.WriteLine($"sizes: CPedAttractor=0x{CPedAttractor._Size:X} CPedAttractorManager=0x{CPedAttractorManager._Size:X} " +
-                    $"CPedIK=0x{CPedIK._Size:X} LimbOrientation=0x{Marshal.SizeOf(typeof(LimbOrientation)):X} " +
-                    $"LimbMovementInfo=0x{Marshal.SizeOf(typeof(LimbMovementInfo)):X}  (esperado: 0x64/0x54/0x28/0x8/0x18)");
-                Console.WriteLine($"marshalled (structs sin bool): CRegisteredShinyText=0x{Marshal.SizeOf(typeof(CRegisteredShinyText)):X} " +
-                    $"CRegisteredShinyText con 4 CVector + 4 texcoords + CRGBA = 0x58");
+                Console.WriteLine($"sizes: CBuilding=0x{CBuilding._Size:X} CDummy=0x{CDummy._Size:X} CDummyObject=0x{CDummyObject._Size:X} " +
+                    $"CCopPed=0x{CCopPed._Size:X} CEmergencyPed=0x{CEmergencyPed._Size:X} CPlayerSkinData=0x{CPlayerSkinData._Size:X} " +
+                    $"COneSheet=0x{COneSheet._Size:X} CStoredCollPoly=0x{CStoredCollPoly._Size:X}  (esperado: 0x64/0x68/0x68/0x62C/0x60C/0x308/0x44/0x28)");
+                Console.WriteLine($"marshalled: CStoredCollPoly=0x{Marshal.SizeOf(typeof(CStoredCollPoly)):X} (con bool -> puede diferir)");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- Posicion del jugador para los efectos ----
-            CPed ped = CPed.FindPlayerPed();
-            CVector pp = ped != null ? ped.Placement.pos : new CVector(0, 0, 0);
-            Console.WriteLine($"player: ped={(ped != null)} pos=({pp.X:F1},{pp.Y:F1},{pp.Z:F1})");
-
-            // ---- C3dMarkers: array global + PlaceMarker (crea un marcador visible) ----
+            // ---- Validadores estaticos (null -> false, sin deref) ----
             try
             {
-                int before = C3dMarkers.NumActiveMarkers;
-                CVector mpos = new CVector(pp.X, pp.Y, pp.Z + 1.0f);
-                C3dMarker mk = C3dMarkers.PlaceMarker(0x1234, (ushort)e3dMarkerType.MARKERTYPE_ARROW,
-                    ref mpos, 3.0f, 255, 60, 180, 255, 0, 0f, 0);
-                int after = C3dMarkers.NumActiveMarkers;
-                Console.WriteLine($"C3dMarkers: array@0x{C3dMarkers.MarkerArrayAddress:X} clumps@0x{C3dMarkers.RpClumpArray.ToInt32():X} " +
-                    $"NumActive {before}->{after} marca={(mk != null)}");
-                if (mk != null)
-                    Console.WriteLine($"  marker: type@0x50={mk.Type} ident@0x54=0x{mk.Identifier:X} size@0x6C={mk.Size} stdSize@0x68={mk.StdSize} colour={mk.Colour} pos=({mk.Matrix.pos.X:F1},{mk.Matrix.pos.Y:F1},{mk.Matrix.pos.Z:F1})");
-                Console.WriteLine("  (nota: los marcadores 3D son one-shot por frame; el juego los re-coloca CADA frame. Un unico PlaceMarker se ve ~1 frame.)");
+                Console.WriteLine($"CBuilding.IsBuildingPointerValid(null)={CBuilding.IsBuildingPointerValid(null)}  (esperado False)");
+                Console.WriteLine($"CDummy.IsDummyPointerValid(null)={CDummy.IsDummyPointerValid(null)}  (esperado False)");
             }
-            catch (Exception ex) { Console.WriteLine($"C3dMarkers error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"validators error: {ex.Message}"); }
 
-            // ---- CWeaponEffects: MarkTarget escribe gCrossHair (0x9786EC) ----
+            // ---- Globales: CEscalators / CPlayerSkin / CRubbish ----
             try
             {
-                CWeaponEffects.MarkTarget(pp, 255, 80, 200, 255, 2.5f);
-                CWeaponEffects g = CWeaponEffects.Global;
-                Console.WriteLine($"CWeaponEffects: gCrossHair@0x{CWeaponEffects.GlobalAddress:X} active@0x0={g.Active} " +
-                    $"posn@0x4=({g.Position.X:F1},{g.Position.Y:F1},{g.Position.Z:F1}) color@0x10={g.Color} size@0x14={g.Size}");
-                CWeaponEffects.ClearCrossHair();
-                Console.WriteLine($"  tras ClearCrossHair: active={g.Active}");
+                Console.WriteLine($"CEscalators: NumEscalators@0x{CEscalators.NumEscalatorsAddress:X}={CEscalators.NumEscalators}");
+                Console.WriteLine($"CPlayerSkin: m_txdSlot@0x{CPlayerSkin.TxdSlotAddress:X}={CPlayerSkin.TxdSlot} gpPlayerClump@0x{CPlayerSkin.PlayerClumpAddress:X}=0x{CPlayerSkin.PlayerClump.ToInt32():X}");
+                Console.WriteLine($"CRubbish: aSheets@0x{CRubbish.SheetsAddress:X} StartMoversList@0x{CRubbish.StartMoversListAddress:X} gpRubbishTexture@0x{CRubbish.RubbishTextureAddress:X} (textura0={Memory.ReadInt32(CRubbish.RubbishTextureAddress)})");
             }
-            catch (Exception ex) { Console.WriteLine($"CWeaponEffects error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"globals error: {ex.Message}"); }
 
-            // ---- CBulletTraces: AddTrace (crea una trazadora de bala) ----
+            // ---- CCopPed sobre memoria propia (layout 0x62C) ----
             try
             {
-                CVector from = new CVector(pp.X, pp.Y + 1f, pp.Z + 0.6f);
-                CVector to = new CVector(pp.X + 5f, pp.Y + 1f, pp.Z + 0.6f);
-                CBulletTraces.AddTrace(ref from, ref to, 0.3f, 1200, 200);
-                CBulletTrace t0 = CBulletTraces.GetTrace(0);
-                Console.WriteLine($"CBulletTraces: aTraces@0x{CBulletTraces.TracesAddress:X} trace0: exists@0x18={t0.Exists} " +
-                    $"origin=({t0.Origin.X:F1},{t0.Origin.Y:F1},{t0.Origin.Z:F1}) target=({t0.Target.X:F1},{t0.Target.Y:F1},{t0.Target.Z:F1}) r@0x24={t0.Radius} life@0x20={t0.LifeTime}");
+                int m = Memory.AllocateZeroed(CCopPed._Size).ToInt32();
+                CCopPed cop = new CCopPed(m);
+                cop.Field5F4 = 0x11223344;
+                cop.AbseilPos = 1.25f;
+                cop.CopType = (uint)eCopType.COP_TYPE_SWAT1;
+                cop.ThrowsSpikeTrap = true;
+                cop.HeliAbseil = (IntPtr)0x55667788;
+                cop.RopeIdentifier = 0xAABBCCDD;
+                Console.WriteLine($"CCopPed scratch: f5F4@0x5F4=0x{Memory.ReadInt32(m + 0x5F4):X} abseil@0x604={Memory.ReadFloat(m + 0x604)} " +
+                    $"copType@0x608={Memory.ReadUInt32(m + 0x608)} spike@0x60C={Memory.ReadByte(m + 0x60C)} heli@0x610=0x{Memory.ReadInt32(m + 0x610):X} rope@0x614=0x{Memory.ReadUInt32(m + 0x614):X}");
+                Console.WriteLine($"  (esperado: 0x11223344/1.25/2/1/0x55667788/0xAABBCCDD)");
             }
-            catch (Exception ex) { Console.WriteLine($"CBulletTraces error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CCopPed error: {ex.Message}"); }
 
-            // ---- CMotionBlurStreaks: RegisterStreak (CVector por valor) ----
+            // ---- CEmergencyPed sobre memoria propia (layout 0x60C) ----
             try
             {
-                CVector l = new CVector(pp.X, pp.Y, pp.Z);
-                CVector r = new CVector(pp.X, pp.Y + 2f, pp.Z + 2f);
-                CMotionBlurStreaks.RegisterStreak(0x99, 255, 40, 160, l, r);
-                CRegisteredMotionBlurStreak s0 = CMotionBlurStreaks.GetStreak(0);
-                Console.WriteLine($"CMotionBlurStreaks: aStreaks@0x{CMotionBlurStreaks.StreaksAddress:X} streak0: id@0x0={s0.Id} " +
-                    $"exists@0x50={s0.Exists} color@0x4={s0.Color} L0@0x8=({s0.LeftPoint0.X:F1},{s0.LeftPoint0.Y:F1},{s0.LeftPoint0.Z:F1}) R0@0x2C=({s0.RightPoint0.X:F1},{s0.RightPoint0.Y:F1},{s0.RightPoint0.Z:F1})");
+                int m = Memory.AllocateZeroed(CEmergencyPed._Size).ToInt32();
+                CEmergencyPed em = new CEmergencyPed(m);
+                em.Field5F4 = 0x0A0B0C0D;
+                em.Field608 = 0x01020304;
+                Console.WriteLine($"CEmergencyPed scratch: f5F4@0x5F4=0x{Memory.ReadInt32(m + 0x5F4):X} f608@0x608=0x{Memory.ReadInt32(m + 0x608):X}");
             }
-            catch (Exception ex) { Console.WriteLine($"CMotionBlurStreaks error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CEmergencyPed error: {ex.Message}"); }
 
-            // ---- Estado de CShinyTexts / CClouds / CTimeCycle / CWaterCannons ----
+            // ---- CStoredCollPoly (struct) ----
             try
             {
-                Console.WriteLine($"CShinyTexts: aShinyTexts@0x{CShinyTexts.ShinyTextsAddress:X} NumShinyTexts@0x{CShinyTexts.NumShinyTextsAddress:X}={CShinyTexts.NumShinyTexts}");
-                Console.WriteLine("CClouds/CTimeCycle: implementados (Init/Render/Update/Initialise); NO se invocan (los llama el juego por frame).");
-
-                CWaterCannon c0 = CWaterCannons.GetCannon(0);
-                Console.WriteLine($"CWaterCannons: aCannons@0x{CWaterCannons.CannonsAddress:X} cannon0: creator@0x0=0x{c0.Creator.ToInt32():X} " +
-                    $"sections@0x4={c0.SectionsCount} time@0x8={c0.CreationTime} (inactivo -> 0)");
-            }
-            catch (Exception ex) { Console.WriteLine($"coronas/cannons error: {ex.Message}"); }
-
-            // ---- CStinger sobre memoria propia (layout 0x234) ----
-            try
-            {
-                int m = Memory.AllocateZeroed(CStinger._Size).ToInt32();
-                CStinger st = new CStinger(m);
-                st.IsDeployed = true;
-                st.TimeOfDeploy = 0xAABBCCDD;
-                st.SpikeState = 7;
-                st.Owner = (IntPtr)0x11223344;
-                Console.WriteLine($"CStinger scratch: deployed@0x0={Memory.ReadByte(m + 0x0)} time@0x4=0x{Memory.ReadUInt32(m + 0x4):X} " +
-                    $"owner@0x22C=0x{Memory.ReadInt32(m + 0x22C):X} state@0x230={Memory.ReadByte(m + 0x230)}  (esperado: 1/0xAABBCCDD/0x11223344/7)");
-            }
-            catch (Exception ex) { Console.WriteLine($"CStinger error: {ex.Message}"); }
-
-            // ---- CPedAttractorManager: instancia global + conteos de vectores ----
-            try
-            {
-                CPedAttractorManager mgr = CPedAttractorManager.GetPedAttractorManager();
-                Console.WriteLine($"CPedAttractorManager: pedAttrMgr@0x{CPedAttractorManager.PedAttrMgrAddress:X}=0x{CPedAttractorManager.PedAttrMgr.ToInt32():X} mgr={(mgr != null)}");
-                if (mgr != null)
+                int m = Memory.AllocateZeroed(CStoredCollPoly._Size).ToInt32();
+                var poly = new CStoredCollPoly
                 {
-                    Console.WriteLine($"  counts: atm={mgr.AtmAttractorCount} seat={mgr.SeatAttractorCount} stop={mgr.StopAttractorCount} " +
-                        $"pizza={mgr.PizzaAttractorCount} shelter={mgr.ShelterAttractorCount} icecream={mgr.IceCreamAttractorCount} vehToEffect={mgr.VehicleToEffectCount}");
-                    CPedAttractor a = mgr.GetAttractor(0x0, 0) ?? mgr.GetAttractor(0xC, 0) ?? mgr.GetAttractor(0x18, 0)
-                        ?? mgr.GetAttractor(0x24, 0) ?? mgr.GetAttractor(0x30, 0) ?? mgr.GetAttractor(0x3C, 0);
-                    if (a != null)
-                        Console.WriteLine($"  attractor0: type(vtable[2])={a.GetAttractorType()} maxPeds@0x20={a.MaxPedsInAttractor} " +
-                            $"queueDist@0x24={a.QueueDistance} waitTime(vtable[0])={a.GetHeadOfQueueWaitTime():F2} regPeds={a.GetNoOfRegisteredPeds()}");
-                    else
-                        Console.WriteLine("  (ningun attractor activo ahora mismo; estructura del manager verificada)");
-                }
+                    Vertex0 = new CVector(1, 2, 3),
+                    Vertex1 = new CVector(4, 5, 6),
+                    Vertex2 = new CVector(7, 8, 9),
+                    IsActual = true
+                };
+                Memory.WriteStruct(m, poly);
+                var r = Memory.ReadStruct<CStoredCollPoly>(m);
+                Console.WriteLine($"CStoredCollPoly scratch: v0@0x0=({r.Vertex0.X},{r.Vertex0.Y},{r.Vertex0.Z}) v2@0x18=({r.Vertex2.X},{r.Vertex2.Y},{r.Vertex2.Z}) isActual@0x24={Memory.ReadByte(m + 0x24)}");
             }
-            catch (Exception ex) { Console.WriteLine($"CPedAttractorManager error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CStoredCollPoly error: {ex.Message}"); }
 
-            // ---- CPedIK: globales LimbMovementInfo + layout 0x28 ----
+            // ---- COneSheet sobre memoria propia (layout 0x44) ----
             try
             {
-                LimbMovementInfo hi = CPedIK.HeadInfo;
-                Console.WriteLine($"CPedIK: ms_headInfo@0x{CPedIK.HeadInfoAddress:X} maxYaw={hi.MaxYaw:F3} minYaw={hi.MinYaw:F3} maxPitch={hi.MaxPitch:F3} minPitch={hi.MinPitch:F3}");
-                Console.WriteLine($"  ms_torsoInfo@0x{CPedIK.TorsoInfoAddress:X} maxYaw={CPedIK.TorsoInfo.MaxYaw:F3} " +
-                    $"ms_upperArmInfo@0x{CPedIK.UpperArmInfoAddress:X} maxYaw={CPedIK.UpperArmInfo.MaxYaw:F3} " +
-                    $"ms_lowerArmInfo@0x{CPedIK.LowerArmInfoAddress:X} maxYaw={CPedIK.LowerArmInfo.MaxYaw:F3}");
-
-                int m = Memory.AllocateZeroed(CPedIK._Size).ToInt32();
-                CPedIK ik = new CPedIK(m);
-                ik.Head = new LimbOrientation { Yaw = 1.5f, Pitch = -0.25f };
-                ik.Flags = 0x5;
-                Console.WriteLine($"  CPedIK scratch: head.yaw@0x4={Memory.ReadFloat(m + 0x4):F2} head.pitch@0x8={Memory.ReadFloat(m + 0x8):F2} " +
-                    $"flags@0x24=0x{Memory.ReadUInt32(m + 0x24):X} (aimsWithArm={ik.AimsWithArm} gunPointed={ik.GunPointedSuccessfully})");
+                int m = Memory.AllocateZeroed(COneSheet._Size).ToInt32();
+                COneSheet sh = new COneSheet(m);
+                sh.Active = true;
+                sh.MovementActive = true;
+                sh.Timer = 111;
+                sh.Duration = 222;
+                sh.Angle = 0.5f;
+                sh.Next = (IntPtr)0x11112222;
+                Console.WriteLine($"COneSheet scratch: active@0x1C={Memory.ReadByte(m + 0x1C)} moveActive@0x1D={Memory.ReadByte(m + 0x1D)} " +
+                    $"timer@0x20={Memory.ReadUInt32(m + 0x20)} dur@0x24={Memory.ReadUInt32(m + 0x24)} angle@0x34={Memory.ReadFloat(m + 0x34)} next@0x3C=0x{Memory.ReadInt32(m + 0x3C):X}");
             }
-            catch (Exception ex) { Console.WriteLine($"CPedIK error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"COneSheet error: {ex.Message}"); }
 
+            // ---- CPlayerSkinData sobre memoria propia (layout 0x308) ----
+            try
+            {
+                int m = Memory.AllocateZeroed(CPlayerSkinData._Size).ToInt32();
+                CPlayerSkinData sd = new CPlayerSkinData(m);
+                sd.SkinId = 42;
+                Memory.WriteString(m + 0x4, "disp", 16);
+                Memory.WriteString(m + 0x104, "orig", 16);
+                Console.WriteLine($"CPlayerSkinData scratch: skinId@0x0={Memory.ReadInt32(m + 0x0)} nameDisplayed@0x4=\"{sd.SkinNameDisplayed}\" nameOriginal@0x104=\"{sd.SkinNameOriginal}\"");
+            }
+            catch (Exception ex) { Console.WriteLine($"CPlayerSkinData error: {ex.Message}"); }
+
+            Console.WriteLine("CGameLogic / CCrane / CCranes / CRubbish: implementados; NO se invocan aqui (mutan estado / requieren contexto).");
             Console.WriteLine("===== FIN TESTS =====");
         }
 

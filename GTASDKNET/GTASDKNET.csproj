@@ -253,6 +253,19 @@
     <Compile Include="ViceCity\CPedShelterAttractor.cs" />
     <Compile Include="ViceCity\CPedStopAttractor.cs" />
     <Compile Include="ViceCity\CPedIK.cs" />
+    <Compile Include="ViceCity\CBuilding.cs" />
+    <Compile Include="ViceCity\CDummy.cs" />
+    <Compile Include="ViceCity\CDummyObject.cs" />
+    <Compile Include="ViceCity\CCopPed.cs" />
+    <Compile Include="ViceCity\CEmergencyPed.cs" />
+    <Compile Include="ViceCity\CPlayerSkin.cs" />
+    <Compile Include="ViceCity\COneSheet.cs" />
+    <Compile Include="ViceCity\CRubbish.cs" />
+    <Compile Include="ViceCity\CGameLogic.cs" />
+    <Compile Include="ViceCity\CEscalators.cs" />
+    <Compile Include="ViceCity\CCrane.cs" />
+    <Compile Include="ViceCity\CCranes.cs" />
+    <Compile Include="ViceCity\CStoredCollPoly.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
