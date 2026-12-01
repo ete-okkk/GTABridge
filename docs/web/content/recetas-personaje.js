@@ -8,9 +8,20 @@ GTASDKDocs.page({
          'igbuddy', 'arma', 'm4', 'give_weapon', 'opcode', '023c', '0352', '0353', 'dress', 'undress'],
   body: `
 <h1>Cambiar el modelo del jugador y darle un arma</h1>
-<p class="lead">En Vice City, cambiar la apariencia de Tommy se hace con <b>personajes especiales</b>: se
-carga un modelo por nombre en un <i>slot</i> y se aplica al actor del jugador. Dar un arma es un opcode
-aparte. Todo se hace desde <code>GameTicking</code> (hilo del juego).</p>
+<div class="callout danger">
+  <span class="callout-title">Cambiar el modelo del jugador a un PERSONAJE ESPECIAL no funciona limpio</span>
+  Probado en partida: cargar un personaje especial (p. ej. Lance) y aplicarlo con
+  <code>0352</code>/<code>0353</code> <b>sí</b> intercambia el modelo y el TXD (el modelo cambia), pero
+  la <b>animación del jugador</b> (grupo 30) no casa con el esqueleto del personaje especial, así que
+  las <b>texturas salen barajadas y el movimiento se rompe</b>. Poner el grupo de animación al del
+  personaje rompe del todo la animación del jugador (no dispara, no sprinta, no se agacha).<br>
+  Vía limpia: las <b>skins oficiales de Tommy</b> (<code>PLAYER2</code>…<code>PLAY9</code>,
+  <code>PLAY10</code>…<code>PLAY12</code>), que <b>sí</b> comparten esqueleto y funcionan con
+  <code>0352</code>/<code>0353</code>. Dar armas, en cambio, funciona perfecto (abajo).
+</div>
+<p class="lead">Dar un arma a Tommy con su munición es un opcode y funciona de forma fiable. Cambiar su
+apariencia a un <b>personaje especial</b> (Lance, Diaz…) carga el modelo pero deja el
+<i>skinning</i>/animación rotos (ver arriba). Todo se hace desde <code>GameTicking</code> (hilo del juego).</p>
 
 <h2>La secuencia</h2>
 <table>
@@ -59,8 +70,8 @@ aparte. Todo se hace desde <code>GameTicking</code> (hilo del juego).</p>
   <code>IGDIAZ</code>. Si el modelo no carga, comprueba el nombre dentro de tu <code>gta3.img</code>.
 </div>
 
-<h2>Código completo</h2>
-<p>Al pulsar <b>O</b>: carga a Lance, lo aplica al jugador y le da una <b>M4 con 60 balas</b>.</p>
+<h2>Dar el arma (funciona)</h2>
+<p>Al pulsar <b>O</b>: <b>M4 con 60 balas</b>. Es lo que funciona de forma fiable.</p>
 ${Docs.csharp`
 using System;
 using System.Windows.Forms;
@@ -68,57 +79,46 @@ using GTASDK;
 using GTASDK.ViceCity;
 
 [PluginInfo(Author = "demo", Version = "1.0")]
-public class CambiarSkin : VCPlugin
+public class DarM4 : VCPlugin
 {
-    private const string Skin = "BUDDY";   // Lance (buddy.dff)
-    private bool _loading;
-    private int _frames;
-
-    public CambiarSkin(string[] cmdLine)
+    public DarM4(string[] cmdLine)
     {
         GameTicking += OnTick;
     }
 
     private void OnTick()
     {
-        if (IsKeyJustPressed(Keys.O))
-        {
-            // 1) Pedir la carga en el slot 1. SOLO por opcode: el string va en el buffer
-            //    persistente del SDK. La version nativa RequestSpecialChar(string) deja un
-            //    puntero colgante (el marshaler libera el buffer y el juego guarda el puntero).
-            Scripting.Invoke((short)ScriptCommands.LOAD_SPECIAL_CHARACTER, 1, new ScriptString(Skin));
-            _loading = true;
-            _frames = 0;
-        }
+        if (!IsKeyJustPressed(Keys.O)) return;
 
-        if (!_loading) return;
-        _frames++;
-
-        // 2) Esperar SIN bloquear. OJO: el slot del opcode es 1-based, pero
-        //    CStreaming.HasSpecialCharLoaded es 0-based -> slot 1 => indice 0.
-        if (!CStreaming.HasSpecialCharLoaded(0))
-        {
-            if (_frames >= 600) { _loading = false; Console.WriteLine("no cargó " + Skin); }
-            return;
-        }
-        _loading = false;
-
-        // Handle de script del actor del jugador (el mismo que $PLAYER_ACTOR)
-        int actor = CPools.GetPedRef(CPed.FindPlayerPed());
-
-        // 3) Aplicar el modelo  4) refrescar el actor
-        Scripting.Invoke((short)ScriptCommands.UNDRESS_CHAR, actor, new ScriptString(Skin));
-        Scripting.Invoke((short)ScriptCommands.DRESS_CHAR, actor);
-
-        // 5) Cargar el modelo del arma y darla (M4 = 26) con 60 balas
+        // M4 = 26 (eWeaponType.WEAPONTYPE_M4), 60 balas.
+        // Cargar el modelo del arma antes de darla.
         int m4Model = CWeaponInfo.GetWeaponInfo(eWeaponType.WEAPONTYPE_M4).ModelId;
         CStreaming.RequestModel(m4Model, (int)StreamingFlags.PriorityRequest);
         CStreaming.LoadAllRequestedModels(false);
 
-        Scripting.Invoke((short)ScriptCommands.GIVE_WEAPON_TO_CHAR, actor,
-            (int)eWeaponType.WEAPONTYPE_M4, 60);
+        // 0 = handle del jugador 1 ($PLAYER_CHAR en los scripts).
+        Scripting.Invoke((short)ScriptCommands.GIVE_WEAPON_TO_PLAYER,
+            0, (int)eWeaponType.WEAPONTYPE_M4, 60);
     }
 }
+`}
+
+<h2>Cambiar la skin (con limitaciones)</h2>
+<p>Para cargar un personaje especial y aplicarlo al jugador, la secuencia real del juego es
+<code>023C</code> (cargar) + <code>0352</code> (intercambia el modelo y el TXD) + <code>0353</code>
+(reconstruye el clump y re-añade el ped), forzando la carga entre medias. <b>Funciona</b> en el sentido
+de que el modelo cambia, pero con un personaje especial el <i>skinning</i> queda roto (ver el aviso de
+arriba). Con las <b>skins oficiales</b> de Tommy sí queda bien:</p>
+${Docs.csharp`
+// Ejemplo: skin oficial (comparte esqueleto con Tommy) -> queda bien
+int actor = CPools.GetPedRef(CPed.FindPlayerPed());
+Scripting.Invoke((short)ScriptCommands.UNDRESS_CHAR, actor, new ScriptString("PLAYER2"));
+CStreaming.LoadAllRequestedModels(false);
+Scripting.Invoke((short)ScriptCommands.DRESS_CHAR, actor);
+
+// Volver a Tommy
+Scripting.Invoke((short)ScriptCommands.UNDRESS_CHAR, actor, new ScriptString("PLAYER"));
+Scripting.Invoke((short)ScriptCommands.DRESS_CHAR, actor);
 `}
 
 <h2>Detalles que importan</h2>
