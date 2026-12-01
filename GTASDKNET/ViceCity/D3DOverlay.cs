@@ -90,6 +90,7 @@ namespace GTASDK.ViceCity
         private static bool _installed;
         private static IntPtr _device;
         private static bool _invalidReported;
+        private static readonly HashSet<int> _hookedAddresses = new HashSet<int>();
 
         private static EndSceneFn _origEndScene;
         private static PresentFn _origPresent;
@@ -188,7 +189,7 @@ namespace GTASDK.ViceCity
                     return true;
 
                 string how;
-                IntPtr device = FindDevice(out how);
+                IntPtr device = FindRenderDevice(out how);
                 if (device == IntPtr.Zero)
                 {
                     // Report once, as soon as the renderer is up but no D3D8 device could be found.
@@ -201,33 +202,37 @@ namespace GTASDK.ViceCity
                     return false;
                 }
 
-                IntPtr vtable = (IntPtr)Memory.ReadInt32(device.ToInt32());
-                IntPtr endScene = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblEndScene * 4);
-                IntPtr present = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblPresent * 4);
-                IntPtr reset = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + VtblReset * 4);
-
                 _device = device;
+                var report = new StringBuilder();
+                report.AppendLine("  device found at " + how + ".");
+
                 try
                 {
-                    Memory.HookHandle hEnd = Memory.HookEx(endScene, new EndSceneFn(EndSceneHook),
-                        delegate(Memory.HookHandle h) { _origEndScene = h.GetOriginal<EndSceneFn>(); });
-                    Hooks.Add(hEnd);
+                    IntPtr dvtable = SafeReadPointer(device.ToInt32());
 
-                    Memory.HookHandle hPresent = Memory.HookEx(present, new PresentFn(PresentHook),
-                        delegate(Memory.HookHandle h) { _origPresent = h.GetOriginal<PresentFn>(); });
-                    Hooks.Add(hPresent);
+                    // EndScene(35) is raised before the original: the scene is still open.
+                    HookSlot(device, dvtable, VtblEndScene, "EndScene",
+                        new EndSceneFn(EndSceneHook),
+                        delegate(Memory.HookHandle h) { _origEndScene = h.GetOriginal<EndSceneFn>(); },
+                        report);
 
-                    Memory.HookHandle hReset = Memory.HookEx(reset, new ResetFn(ResetHook),
-                        delegate(Memory.HookHandle h) { _origReset = h.GetOriginal<ResetFn>(); });
-                    Hooks.Add(hReset);
+                    HookSlot(device, dvtable, VtblPresent, "Present",
+                        new PresentFn(PresentHook),
+                        delegate(Memory.HookHandle h) { _origPresent = h.GetOriginal<PresentFn>(); },
+                        report);
+
+                    HookSlot(device, dvtable, VtblReset, "Reset",
+                        new ResetFn(ResetHook),
+                        delegate(Memory.HookHandle h) { _origReset = h.GetOriginal<ResetFn>(); },
+                        report);
 
                     // Cache the device methods used by the drawing helpers.
-                    _setRenderState = Method<SetRenderStateFn>(vtable, VtblSetRenderState);
-                    _setTexture = Method<SetTextureFn>(vtable, VtblSetTexture);
-                    _setTextureStageState = Method<SetTextureStageStateFn>(vtable, VtblSetTextureStageState);
-                    _setVertexShader = Method<SetVertexShaderFn>(vtable, VtblSetVertexShader);
-                    _drawPrimitiveUp = Method<DrawPrimitiveUpFn>(vtable, VtblDrawPrimitiveUP);
-                    _clear = Method<ClearFn>(vtable, VtblClear);
+                    _setRenderState = Method<SetRenderStateFn>(dvtable, VtblSetRenderState);
+                    _setTexture = Method<SetTextureFn>(dvtable, VtblSetTexture);
+                    _setTextureStageState = Method<SetTextureStageStateFn>(dvtable, VtblSetTextureStageState);
+                    _setVertexShader = Method<SetVertexShaderFn>(dvtable, VtblSetVertexShader);
+                    _drawPrimitiveUp = Method<DrawPrimitiveUpFn>(dvtable, VtblDrawPrimitiveUP);
+                    _clear = Method<ClearFn>(dvtable, VtblClear);
                 }
                 catch (Exception ex)
                 {
@@ -236,10 +241,21 @@ namespace GTASDK.ViceCity
                     return false;
                 }
 
+                if (_hookedAddresses.Count == 0)
+                {
+                    if (!_invalidReported)
+                    {
+                        _invalidReported = true;
+                        PluginEventsManager.Report("D3D8Overlay",
+                            "device found but no native d3d8 Present/EndScene/Reset to hook.\r\n" + report);
+                    }
+                    UninstallLocked();
+                    return false;
+                }
+
                 _installed = true;
                 PluginEventsManager.Report("D3D8Overlay", string.Format(
-                    "D3D8 overlay on device 0x{0:X} [{4}] (EndScene 0x{1:X}, Present 0x{2:X}, Reset 0x{3:X}).",
-                    device.ToInt32(), endScene.ToInt32(), present.ToInt32(), reset.ToInt32(), how));
+                    "D3D8 overlay installed (device 0x{0:X}).\r\n{1}", _device.ToInt32(), report));
                 return true;
             }
         }
@@ -262,6 +278,7 @@ namespace GTASDK.ViceCity
                 catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.Uninstall", ex); }
             }
             Hooks.Clear();
+            _hookedAddresses.Clear();
 
             _origEndScene = null;
             _origPresent = null;
@@ -304,26 +321,26 @@ namespace GTASDK.ViceCity
             0x7897A8, 0x7897A4, 0x7897AC, 0x7897B4, 0x7897B0, 0x7897C8, 0x789BF0, 0x789BF4, 0x789BF8
         };
 
-        /// <summary>True when the pointer looks like an <c>IDirect3DDevice8</c> (its vtable lives in d3d8.dll).</summary>
-        private static bool LooksLikeD3D8Device(IntPtr obj)
+        /// <summary>
+        /// True when the pointer looks like a Direct3D object of this process: its vtable lives in
+        /// <c>d3d8.dll</c>. Individual vtable slots may be replaced by the Windows AppCompat shim
+        /// (<c>apphelp.dll</c>), so only the vtable itself is required to be in d3d8.dll.
+        /// </summary>
+        private static bool IsD3D8Object(IntPtr obj)
         {
             if (obj == IntPtr.Zero)
                 return false;
 
             IntPtr vtable = SafeReadPointer(obj.ToInt32());
-            if (vtable == IntPtr.Zero || !IsInD3D8(vtable))
-                return false;
-
-            return IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblReset * 4))
-                && IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblPresent * 4))
-                && IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblEndScene * 4));
+            return vtable != IntPtr.Zero && IsInD3D8(vtable);
         }
 
         /// <summary>
-        /// Finds the game's <c>IDirect3DDevice8*</c>. Tries each candidate global directly and,
-        /// for wrapper objects, scans their first fields for the wrapped device.
+        /// Finds the game's <c>IDirect3DDevice8*</c>: the first candidate object whose vtable lives
+        /// in <c>d3d8.dll</c> and whose <c>Present</c>(15) and <c>EndScene</c>(35) slots are real
+        /// d3d8 entries. (Individual other slots may be AppCompat shims and are handled later.)
         /// </summary>
-        private static IntPtr FindDevice(out string how)
+        private static IntPtr FindRenderDevice(out string how)
         {
             foreach (int global in CandidateGlobals)
             {
@@ -331,17 +348,17 @@ namespace GTASDK.ViceCity
                 if (obj == IntPtr.Zero)
                     continue;
 
-                if (LooksLikeD3D8Device(obj))
+                if (IsRenderDevice(obj))
                 {
                     how = string.Format("global 0x{0:X}", global);
                     return obj;
                 }
 
-                // The global may hold a RenderWare wrapper; look for the device inside it.
+                // The global may hold a wrapper; look for the device inside its first fields.
                 for (int offset = 0; offset < 0x400; offset += 4)
                 {
                     IntPtr inner = SafeReadPointer(obj.ToInt32() + offset);
-                    if (LooksLikeD3D8Device(inner))
+                    if (IsRenderDevice(inner))
                     {
                         how = string.Format("global 0x{0:X}+0x{1:X}", global, offset);
                         return inner;
@@ -351,6 +368,42 @@ namespace GTASDK.ViceCity
 
             how = null;
             return IntPtr.Zero;
+        }
+
+        private static bool IsRenderDevice(IntPtr obj)
+        {
+            if (!IsD3D8Object(obj))
+                return false;
+
+            IntPtr vtable = SafeReadPointer(obj.ToInt32());
+            return IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblPresent * 4))
+                && IsInD3D8(SafeReadPointer(vtable.ToInt32() + VtblEndScene * 4));
+        }
+
+        /// <summary>
+        /// Detours one vtable slot of a device object. Slots whose function is not a real d3d8
+        /// entry (AppCompat shims) are reported and skipped. Each function is hooked only once.
+        /// </summary>
+        private static void HookSlot(IntPtr device, IntPtr vtable, int slot, string name,
+            Delegate handler, Action<Memory.HookHandle> bindOriginal, StringBuilder report)
+        {
+            IntPtr fn = SafeReadPointer(vtable.ToInt32() + slot * 4);
+            if (!IsInD3D8(fn))
+            {
+                report.AppendLine(string.Format("  {0} (slot {1}) on 0x{2:X} is not d3d8 ({3}); skipped.",
+                    name, slot, device.ToInt32(), ModuleOf(fn)));
+                return;
+            }
+
+            if (!_hookedAddresses.Add(fn.ToInt32()))
+            {
+                report.AppendLine(string.Format("  {0} already hooked at 0x{1:X}.", name, fn.ToInt32()));
+                return;
+            }
+
+            Memory.HookHandle hook = Memory.HookEx(fn, handler, bindOriginal);
+            Hooks.Add(hook);
+            report.AppendLine(string.Format("  {0} hooked at 0x{1:X} (device 0x{2:X}).", name, fn.ToInt32(), device.ToInt32()));
         }
 
         /// <summary>Human-readable dump of the D3D8 globals for the console (debug aid).</summary>
