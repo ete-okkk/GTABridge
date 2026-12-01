@@ -264,9 +264,8 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 ## 8. Estado de la cobertura (VC)
 
 ### Implementado y validado en partida
-Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–14** (ver `AGENTS.md` §5 para las
-tablas de direcciones por bloque). Los Bloques 13–14 se validaron con la tecla **F8** en `VCTest`
-(marcador 3D, crosshair, trazadora de bala, motion-blur streak, manager de attractors, `CPedIK`).
+Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–18** (ver `AGENTS.md` §5 para las
+tablas de direcciones por bloque). Todo se validó con la tecla **F8** en `VCTest`.
 
 * **Bloque 13:** `C3dMarker`/`C3dMarkers`, `CBulletTrace`/`CBulletTraces`, `CMotionBlurStreaks`/
   `CRegisteredMotionBlurStreak`, `CShinyTexts`/`CRegisteredShinyText`, `CWeaponEffects`,
@@ -283,13 +282,13 @@ tablas de direcciones por bloque). Los Bloques 13–14 se validaron con la tecla
   `CControllerAction`), `CMouseControllerState`, `CMousePointerStateHelper`, `CRestart`, `CReplay`,
   `CMovie`, `CPhone`/`CPhoneInfo`, `COnscreenTimer`/`COnscreenTimerEntry`/`COnscreenCounterEntry`,
   `CCurrentVehicle`, `CUserDisplay`, `CDarkel`, `CSceneEdit`, `cSampleManager`/`tSample`.
-
-### Implementado, pendiente de validar en partida
-* **Bloque 18 (partículas/render):** `CParticle` (+ `tParticleType`), `tParticleSystemData` (+ `eParticleSystemDataFlags`),
+* **Bloque 18:** `CParticle` (+ `tParticleType`), `tParticleSystemData` (+ `eParticleSystemDataFlags`),
   `cParticleSystemMgr`, `CDraw`, `CShadowCamera`, `CCutsceneShadow` (+ `eShadowCameraType`/`RwSphere`),
   `CBrightLights`/`CBrightLight`, `CPager`, `NodeName`, `Common`, `tCamPathSplines`, `tQueuedMode`,
-  `RwObjectNameIdAssocation` (+ `DRAW_FADE_STATE`). Compilan y están desplegados; falta ejecutarlos en
-  `gta-vc.exe` con **F8**.
+  `RwObjectNameIdAssocation` (+ `DRAW_FADE_STATE`).
+
+### Implementado, pendiente de validar en partida
+* (ninguno — los 18 bloques de la Fase E están validados en partida)
 
 ### Intencionadamente **no** implementado (no hay ground truth en plugin-sdk VC)
 `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage` (vacía).
