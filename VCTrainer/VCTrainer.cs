@@ -44,24 +44,26 @@ namespace VCTrainer
         private Weather _weather = Weather.Sunny;
 
         // Colores del HUD (campos para poder pasarlos por 'ref' a los setters de CFont/CSprite2d).
-        private CRGBA _colTitle = new CRGBA(255, 210, 60, 255);   // oro (titulo)
-        private CRGBA _colNormal = new CRGBA(235, 235, 235, 255); // blanco
-        private CRGBA _colSel = new CRGBA(150, 255, 150, 255);    // verde (seleccion)
-        private CRGBA _colStatus = new CRGBA(180, 220, 255, 255); // azul claro
+        // Paleta "Vice City": rosa/magenta + cian sobre morado oscuro.
+        private CRGBA _colTitle = new CRGBA(255, 90, 190, 255);   // rosa fuerte (titulo)
+        private CRGBA _colNormal = new CRGBA(236, 244, 255, 255); // blanco azulado
+        private CRGBA _colSel = new CRGBA(90, 240, 255, 255);     // cian (seleccion)
+        private CRGBA _colStatus = new CRGBA(255, 150, 215, 255); // rosa claro
         private CRGBA _colShadow = new CRGBA(0, 0, 0, 210);
-        private CRGBA _colPanel = new CRGBA(8, 10, 26, 190);      // fondo del panel
-        private CRGBA _colBorder = new CRGBA(255, 210, 60, 220);  // borde dorado
-        private CRGBA _colSelBar = new CRGBA(60, 90, 140, 170);   // barra de seleccion
-        private CRGBA _colSep = new CRGBA(255, 210, 60, 150);     // separador
+        private CRGBA _colPanel = new CRGBA(46, 4, 58, 200);      // morado oscuro (fondo)
+        private CRGBA _colBorder = new CRGBA(255, 40, 160, 235);  // rosa (borde exterior)
+        private CRGBA _colBorder2 = new CRGBA(90, 240, 255, 200); // cian (borde interior)
+        private CRGBA _colSelBar = new CRGBA(255, 40, 160, 130);  // rosa translucido (seleccion)
+        private CRGBA _colSep = new CRGBA(255, 40, 160, 180);     // rosa (separador)
 
         /// <summary>Altura de referencia del HUD de Vice City (RsGlobal se inicializa a 640x448).</summary>
         private const float BaseHeight = 448f;
 
         // Escala del HUD (multiplicada por H/448). Ajusta aquí el tamaño del panel/texto.
-        private const float HudScaleX = 0.28f;
-        private const float HudScaleY = 0.58f;
-        private const float HudPad = 8f;    // padding del panel (x H/448)
-        private const float HudLineH = 11f; // alto de linea (x H/448)
+        private const float HudScaleX = 0.34f;
+        private const float HudScaleY = 0.70f;
+        private const float HudPad = 9f;     // padding del panel (x H/448)
+        private const float HudLineH = 13f;  // alto de linea (x H/448)
 
         private bool _hudLoggedOnce;
         private bool _hudVisible = true;
@@ -301,11 +303,14 @@ namespace VCTrainer
                         $"escala {s:0.###}, texto {contentW:0}, panel {panelX:0}+{panelW:0}");
                 }
 
-                // --- panel: borde (exterior) + fondo (interior) ---
+                // --- panel: doble borde (rosa + cian) + fondo (morado) ---
+                float bt = Math.Max(2f, 2f * s); // grosor del borde
                 CRect outer = new CRect(panelX, panelY, panelX + panelW, panelY + panelH);
-                CRect inner = new CRect(panelX + 2f, panelY + 2f, panelX + panelW - 2f, panelY + panelH - 2f);
-                CSprite2d.DrawRect(ref outer, ref _colBorder);
-                CSprite2d.DrawRect(ref inner, ref _colPanel);
+                CRect mid = new CRect(panelX + bt, panelY + bt, panelX + panelW - bt, panelY + panelH - bt);
+                CRect inner = new CRect(panelX + bt * 2f, panelY + bt * 2f, panelX + panelW - bt * 2f, panelY + panelH - bt * 2f);
+                CSprite2d.DrawRect(ref outer, ref _colBorder);   // rosa
+                CSprite2d.DrawRect(ref mid, ref _colBorder2);    // cian
+                CSprite2d.DrawRect(ref inner, ref _colPanel);    // fondo morado
 
                 // --- titulo (centrado) ---
                 CFont.SetColor(ref _colTitle);
