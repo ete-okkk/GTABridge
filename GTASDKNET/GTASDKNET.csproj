@@ -227,6 +227,13 @@
     <Compile Include="ViceCity\CAnimBlendClumpData.cs" />
     <Compile Include="ViceCity\CCutsceneMgr.cs" />
     <Compile Include="ViceCity\CCutsceneObject.cs" />
+    <Compile Include="ViceCity\CFileMgr.cs" />
+    <Compile Include="ViceCity\CFileLoader.cs" />
+    <Compile Include="ViceCity\CIniFile.cs" />
+    <Compile Include="ViceCity\CDirectory.cs" />
+    <Compile Include="ViceCity\C_PcSave.cs" />
+    <Compile Include="ViceCity\GenericGameStorage.cs" />
+    <Compile Include="ViceCity\CStore.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using GTASDK;
@@ -9,7 +10,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 11, animacion/cutscene).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 12, ficheros/config).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -60,63 +61,113 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 11 - Animacion / cutscene (AnimBlendFrameData, AnimAssociationData,
-        //  CAnimationStyleDescriptor, CAnimBlendAssocGroup, CAnimBlendClumpData,
-        //  CCutsceneMgr, CCutsceneObject)
+        //  Bloque 12 - Ficheros / config (CFileMgr, CFileLoader, CIniFile,
+        //  CDirectory, C_PcSave, GenericGameStorage, CStore<T>)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 11 (animacion/cutscene) TESTS =====");
+            Console.WriteLine("===== BLOQUE 12 (ficheros/config) TESTS =====");
 
             // ---- Tamanos ----
             try
             {
-                Console.WriteLine($"sizes: AnimBlendFrameData=0x{Marshal.SizeOf(typeof(AnimBlendFrameData)):X} AnimAssociationData=0x{Marshal.SizeOf(typeof(AnimAssociationData)):X} CAnimationStyleDescriptor=0x{Marshal.SizeOf(typeof(CAnimationStyleDescriptor)):X} CAnimBlendAssocGroup=0x{Marshal.SizeOf(typeof(CAnimBlendAssocGroup)):X} CAnimBlendClumpData=0x{Marshal.SizeOf(typeof(CAnimBlendClumpData)):X}  (esperado: 0x18/0x2C/0x18/0x14/0x14)");
+                Console.WriteLine($"sizes: CDirectory=0x{CDirectory._Size:X} DirectoryInfo=0x{CDirectory.DirectoryInfo._Size:X} C_PcSave=0x{C_PcSave._Size:X}  (esperado: 0xC/0x20/0x4)");
+                Console.WriteLine($"marshalled: DirectoryInfo=0x{Marshal.SizeOf(typeof(CDirectory.DirectoryInfo)):X}");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- Layout: escribir structs y comprobar offsets nativos crudos ----
+            // ---- CFileMgr: globales (dirName / rootDirName) ----
+            try
+            {
+                Console.WriteLine($"CFileMgr: ms_dirName@0x{CFileMgr.DirNameAddress:X} dword=0x{Memory.ReadInt32(CFileMgr.DirNameAddress):X} str=\"{CFileMgr.DirName}\"");
+                Console.WriteLine($"CFileMgr: ms_rootDirName@0x{CFileMgr.RootDirNameAddress:X} dword=0x{Memory.ReadInt32(CFileMgr.RootDirNameAddress):X} str=\"{CFileMgr.RootDirName}\"");
+            }
+            catch (Exception ex) { Console.WriteLine($"CFileMgr globals error: {ex.Message}"); }
+
+            // ---- CFileMgr: round-trip real de fichero (write -> close -> open -> read) ----
+            try
+            {
+                const string tmpName = "gtasdk_fmgr_test.tmp";
+                byte[] payload = Encoding.ASCII.GetBytes("GTASDK-FMGR-OK");
+                IntPtr wbuf = Memory.AllocateZeroed(64);
+                Memory.WriteByteArray(wbuf.ToInt32(), payload);
+
+                int written = -1, read = -1, seekOk = -1, err = -1;
+                int fw = CFileMgr.OpenFileForWriting(tmpName);
+                Console.WriteLine($"CFileMgr.OpenFileForWriting(\"{tmpName}\") -> handle={fw}");
+                if (fw != 0)
+                {
+                    written = CFileMgr.Write(fw, wbuf, payload.Length);
+                    err = CFileMgr.GetErrorReadWrite(fw);
+                    CFileMgr.CloseFile(fw);
+                }
+
+                int fr = CFileMgr.OpenFile(tmpName, "rb");
+                IntPtr rbuf = Memory.AllocateZeroed(64);
+                Console.WriteLine($"CFileMgr.OpenFile(\"{tmpName}\",\"rb\") -> handle={fr}");
+                if (fr != 0)
+                {
+                    seekOk = CFileMgr.Seek(fr, 0, 0) ? 1 : 0;
+                    read = CFileMgr.Read(fr, rbuf, 64);
+                    CFileMgr.CloseFile(fr);
+                }
+                string got = Memory.ReadString(rbuf.ToInt32(), 32);
+                Console.WriteLine($"  written={written} err={err} read={read} seekOk={seekOk} got=\"{got}\"  (esperado: 13 bytes y \"GTASDK-FMGR-OK\")");
+                try { System.IO.File.Delete(tmpName); } catch { }
+            }
+            catch (Exception ex) { Console.WriteLine($"CFileMgr round-trip error: {ex.Message}"); }
+
+            // ---- CDirectory: layout + FindItem sobre memoria propia ----
             try
             {
                 int m = Memory.AllocateZeroed(0x40).ToInt32();
+                var dir = new CDirectory(m) { Entries = IntPtr.Zero, Capacity = 0, NumEntries = 0 };
+                bool found = dir.FindItem("nope", out uint off, out uint sz);
+                Console.WriteLine($"CDirectory: entries@0x0=0x{Memory.ReadInt32(m + 0x0):X} cap@0x4={Memory.ReadUInt32(m + 0x4)} num@0x8={Memory.ReadUInt32(m + 0x8)} FindItem(\"nope\")={found} (off={off} size={sz})");
 
-                Memory.WriteStruct(m, new AnimBlendFrameData { Flags = 0xAABBCCDD, Offset = new CVector(1f, 2f, 3f), Frame = (IntPtr)0x1234, NodeId = 7 });
-                Console.WriteLine($"AnimBlendFrameData: flags@0x0=0x{Memory.ReadUInt32(m + 0x0):X} offX@0x4={Memory.ReadFloat(m + 0x4)} frame@0x10=0x{Memory.ReadInt32(m + 0x10):X} nodeId@0x14={Memory.ReadUInt32(m + 0x14)}");
-
-                Memory.WriteStruct(m, new AnimAssociationData { NumBlendNodes = 3, AnimGroup = 5, BlendAmount = 0.25f, AnimId = 12, Flags = 0x10 });
-                Console.WriteLine($"AnimAssociationData: nodes@0x8={Memory.ReadUInt16(m + 0x8)} group@0xA={Memory.ReadUInt16(m + 0xA)} blend@0x14={Memory.ReadFloat(m + 0x14)} animId@0x28={Memory.ReadInt16(m + 0x28)} flags@0x2A=0x{Memory.ReadUInt16(m + 0x2A):X}");
-
-                Memory.WriteStruct(m, new CAnimBlendAssocGroup { AnimBlock = (IntPtr)0xAAAA, Associations = (IntPtr)0xBBBB, NumAnimations = 9, IdOffset = 2, GroupId = 4 });
-                Console.WriteLine($"CAnimBlendAssocGroup: animBlock@0x0=0x{Memory.ReadInt32(m + 0x0):X} assoc@0x4=0x{Memory.ReadInt32(m + 0x4):X} num@0x8={Memory.ReadUInt32(m + 0x8)} idOff@0xC={Memory.ReadInt32(m + 0xC)} group@0x10={Memory.ReadInt32(m + 0x10)}");
-
-                Memory.WriteStruct(m, new CAnimationStyleDescriptor { ModelIndex = 130, AnimsCount = 8 });
-                Console.WriteLine($"CAnimationStyleDescriptor: modelIdx@0x8={Memory.ReadInt32(m + 0x8)} anims@0xC={Memory.ReadInt32(m + 0xC)}");
-
-                Memory.WriteStruct(m, new CAnimBlendClumpData { NumFrames = 4, PedPositionPtr = (IntPtr)0xDDDD, FramesPtr = (IntPtr)0xCCCC });
-                Console.WriteLine($"CAnimBlendClumpData: listNext@0x0=0x{Memory.ReadInt32(m + 0x0):X} numFrames@0x8={Memory.ReadInt32(m + 0x8)} pedPos@0xC=0x{Memory.ReadInt32(m + 0xC):X} frames@0x10=0x{Memory.ReadInt32(m + 0x10):X}");
+                // Layout de DirectoryInfo por offsets nativos crudos.
+                int e = Memory.AllocateZeroed(0x20).ToInt32();
+                Memory.WriteUInt32(e + 0x0, 0xAABBCCDD);
+                Memory.WriteUInt32(e + 0x4, 0x11223344);
+                Memory.WriteByteArray(e + 0x8, Encoding.ASCII.GetBytes("hello\0"));
+                var di = Memory.ReadStruct<CDirectory.DirectoryInfo>(e);
+                Console.WriteLine($"  DirectoryInfo: offset@0x0=0x{di.Offset:X} size@0x4=0x{di.Size:X} name=\"{di.NameString}\" (raw@0x8=\"{Memory.ReadString(e + 0x8, 24)}\")");
             }
-            catch (Exception ex) { Console.WriteLine($"layout error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CDirectory error: {ex.Message}"); }
 
-            // ---- CCutsceneMgr: globales + GetCutsceneTimeInMilliseconds ----
+            // ---- C_PcSave + GenericGameStorage ----
             try
             {
-                Console.WriteLine($"CCutsceneMgr: running={CCutsceneMgr.Running} numObjs={CCutsceneMgr.NumCutsceneObjs} objPtr=0x{CCutsceneMgr.CutsceneObjects.ToInt32():X} namePtr=0x{CCutsceneMgr.CutsceneName.ToInt32():X} timeMs={CCutsceneMgr.GetCutsceneTimeInMilliseconds()}");
-            }
-            catch (Exception ex) { Console.WriteLine($"CCutsceneMgr error: {ex.Message}"); }
+                var pc = C_PcSave.Instance;
+                Console.WriteLine($"C_PcSave: PcSaveHelper@0x{C_PcSave.InstanceAddress:X} errorCode={pc.ErrorCode} ({(uint)pc.ErrorCode})");
 
-            // ---- CCutsceneObject: offsets de los campos nuevos (sobre memoria propia) ----
+                int m = Memory.AllocateZeroed(C_PcSave._Size).ToInt32();
+                var pc2 = new C_PcSave(m);
+                pc2.ErrorCode = eSaveStatus.SAVESTATUS_ERR_LOAD_OPEN;
+                Console.WriteLine($"  scratch: errorCode@0x0={Memory.ReadUInt32(m + 0x0)} ({pc2.ErrorCode})  (esperado: 4)");
+
+                Console.WriteLine($"GenericGameStorage: b_FoundRecentSavedGameWantToLoad@0x{GenericGameStorage.FoundRecentSavedGameWantToLoadAddress:X}={GenericGameStorage.FoundRecentSavedGameWantToLoad}");
+            }
+            catch (Exception ex) { Console.WriteLine($"C_PcSave/GenericGameStorage error: {ex.Message}"); }
+
+            // ---- CStore<T> sobre memoria propia ----
             try
             {
-                int m = Memory.AllocateZeroed(CCutsceneObject._Size).ToInt32();
-                var co = new CCutsceneObject(m);
-                co.CutsceneShadow = (IntPtr)0x1111;
-                co.AttachTo = (IntPtr)0x2222;
-                co.AttachmentObject = (IntPtr)0x3333;
-                Console.WriteLine($"CCutsceneObject (size 0x{CCutsceneObject._Size:X}): shadow@0x194=0x{Memory.ReadInt32(m + 0x194):X} attachTo@0x198=0x{Memory.ReadInt32(m + 0x198):X} attachObj@0x19C=0x{Memory.ReadInt32(m + 0x19C):X}");
+                int cap = 3;
+                int m = Memory.AllocateZeroed((uint)(CStore<int>.StoreOffset + cap * CStore<int>.ElementSize)).ToInt32();
+                var store = new CStore<int>(m, cap);
+                store.Clear();
+                IntPtr i0 = store.Alloc();
+                IntPtr i1 = store.Alloc();
+                Console.WriteLine($"CStore<int>: elemSize={CStore<int>.ElementSize} allocPtr@0x0={Memory.ReadInt32(m + 0x0)} i0=+0x{i0.ToInt32() - m:X} i1=+0x{i1.ToInt32() - m:X} (esperado +0x4/+0x8)");
+                Console.WriteLine($"  GetIndex(i0)={store.GetIndex(i0)} GetIndex(i1)={store.GetIndex(i1)} GetItem(2)=+0x{store.GetItem(2).ToInt32() - m:X}");
+                store.Clear();
+                Console.WriteLine($"  tras Clear: allocPtr={store.AllocPtr}");
             }
-            catch (Exception ex) { Console.WriteLine($"CCutsceneObject error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CStore error: {ex.Message}"); }
 
-            Console.WriteLine("CCutsceneObject: ctor/CreateShadow NO se invocan (crean sombras/recursos RW)");
+            Console.WriteLine("CFileLoader (21 metodos): implementado, NO se invoca (carga ficheros / muta el mundo).");
+            Console.WriteLine("CIniFile::LoadIniFile NO se invoca (recarga configuracion).");
             Console.WriteLine("===== FIN TESTS =====");
         }
 
