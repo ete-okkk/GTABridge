@@ -119,6 +119,7 @@ namespace VCTerritory
         private static bool _hooksTried;
         private static bool _dbgMapLogged;
         private static bool _dbgRadarLogged;
+        private static bool _dbgHudLogged;
         private static bool _zoneDiagLogged;
 
         // =====================================================================
@@ -135,6 +136,7 @@ namespace VCTerritory
         {
             GameTicking += Tick;
             GameEvents.Draw += OnDraw;
+            GameEvents.DrawHud += OnDrawHud; // overlay ENCIMA del HUD/radar (infra GameEvents, probada)
             Console.WriteLine("[VCTerritory] F9 = overlay radar/mapa | F10 = cuadrado alrededor | F11 = zona real del juego");
         }
 
@@ -166,7 +168,14 @@ namespace VCTerritory
             if (!_placedOnce && player != null && player.IsPlaying)
             {
                 _placedOnce = true;
-                PlaceSquare(p, true);
+                // Auto: coloca el territorio DELANTE del jugador (asi no lo captura nada mas
+                // aparecer). F10 lo recoloca a tus pies para probar la captura.
+                CVector fwd = Memory.ReadVector(ped.Placement.BaseAddress + 0x10);
+                float fx = fwd.X, fy = fwd.Y;
+                float len = (float)Math.Sqrt(fx * fx + fy * fy);
+                if (len > 0.001f) { fx /= len; fy /= len; } else { fx = 0f; fy = 1f; }
+                CVector center = new CVector(p.X + fx * 140f, p.Y + fy * 140f, p.Z);
+                PlaceSquare(center, true);
             }
             if (!_placedOnce)
                 return;
@@ -216,7 +225,7 @@ namespace VCTerritory
             try
             {
                 if (!Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap))
-                    DrawOverlay();
+                    DrawOverlayOnce();
             }
             catch { /* el HUD nunca debe tumbar el frame */ }
         }
@@ -227,9 +236,40 @@ namespace VCTerritory
             try
             {
                 if (Memory.Read1bBool(FeMenuAddr + OffDrawRadarOrMap))
-                    DrawOverlay();
+                    DrawOverlayOnce();
             }
             catch { }
+        }
+
+        /// <summary>
+        /// Camino PRINCIPAL del overlay: se dibuja desde <see cref="GameEvents.DrawHud"/> (que engancha
+        /// <c>CHud::Draw</c> 0x557320 y se lanza DESPUES del HUD) → queda por encima del radar/mapa.
+        /// </summary>
+        private static void OnDrawHud()
+        {
+            try
+            {
+                if (!_dbgHudLogged)
+                {
+                    _dbgHudLogged = true;
+                    Console.WriteLine("[VCTerritory] DrawHud OK (dibujando overlay encima del HUD)");
+                }
+                DrawOverlayOnce();
+            }
+            catch { }
+        }
+
+        private static int _lastDrawnFrame = -1;
+
+        /// <summary>Dibuja como mucho una vez por frame (lo pueden invocar varios caminos).</summary>
+        private static void DrawOverlayOnce()
+        {
+            int frame;
+            try { frame = Memory.ReadInt32(0xA0D898); } // CTimer::FrameCounter
+            catch { frame = Environment.TickCount; }
+            if (frame == _lastDrawnFrame) return;
+            _lastDrawnFrame = frame;
+            DrawOverlay();
         }
 
         // =====================================================================
@@ -740,21 +780,27 @@ namespace VCTerritory
                 p.Y < CWorld.WorldMinY - 400f || p.Y > CWorld.WorldMaxY + 400f)
                 return false;
 
-            int idx;
-            try { idx = CTheZones.FindInformationZoneForPosition(ref p); }
+            // OJO: FindInformationZoneForPosition devuelve un PUNTERO al CZone (no un indice):
+            // p.ej. 0x862658 = 0x862508 + 6*0x38 = &InfoZoneArray[6]. Se soportan las dos
+            // interpretaciones y se valida la direccion ANTES de leer (una AV nativa no se captura).
+            int v;
+            try { v = CTheZones.FindInformationZoneForPosition(ref p); }
             catch { return false; }
 
-            int count = CTheZones.TotalNumberOfInfoZones;
             if (!_zoneDiagLogged)
             {
                 _zoneDiagLogged = true;
-                Console.WriteLine($"[VCTerritory] zona: pos=({p.X:0},{p.Y:0}) idx={idx} totalInfoZones={count}");
+                Console.WriteLine($"[VCTerritory] zona: pos=({p.X:0},{p.Y:0}) ret=0x{v:X} ({v})");
             }
 
-            if (idx < 0 || idx > 8192) return false;
-            if (count > 0 && idx >= count) return false;
+            int addr;
+            if (v > 0x10000 && v <= 0x7FFFFFFF)
+                addr = v;                                                       // puntero al CZone
+            else if (v >= 0 && v < 8192)
+                addr = CTheZones.InfoZoneArrayAddress + v * CTheZones.ZoneSize;  // indice
+            else
+                return false;
 
-            int addr = CTheZones.InfoZoneArrayAddress + idx * CTheZones.ZoneSize;
             if (!IsReadable(addr, CTheZones.ZoneSize))
                 return false;
 
