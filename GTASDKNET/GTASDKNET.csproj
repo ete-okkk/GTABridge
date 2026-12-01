@@ -234,6 +234,25 @@
     <Compile Include="ViceCity\C_PcSave.cs" />
     <Compile Include="ViceCity\GenericGameStorage.cs" />
     <Compile Include="ViceCity\CStore.cs" />
+    <Compile Include="ViceCity\CTimeCycle.cs" />
+    <Compile Include="ViceCity\CClouds.cs" />
+    <Compile Include="ViceCity\C3dMarker.cs" />
+    <Compile Include="ViceCity\C3dMarkers.cs" />
+    <Compile Include="ViceCity\CBulletTrace.cs" />
+    <Compile Include="ViceCity\CWeaponEffects.cs" />
+    <Compile Include="ViceCity\CMotionBlurStreaks.cs" />
+    <Compile Include="ViceCity\CShinyTexts.cs" />
+    <Compile Include="ViceCity\CWaterCannons.cs" />
+    <Compile Include="ViceCity\CStinger.cs" />
+    <Compile Include="ViceCity\CPedAttractor.cs" />
+    <Compile Include="ViceCity\CPedAttractorManager.cs" />
+    <Compile Include="ViceCity\CPedAtmAttractor.cs" />
+    <Compile Include="ViceCity\CPedIceCreamVanAttractor.cs" />
+    <Compile Include="ViceCity\CPedPizzaAttractor.cs" />
+    <Compile Include="ViceCity\CPedSeatAttractor.cs" />
+    <Compile Include="ViceCity\CPedShelterAttractor.cs" />
+    <Compile Include="ViceCity\CPedStopAttractor.cs" />
+    <Compile Include="ViceCity\CPedIK.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

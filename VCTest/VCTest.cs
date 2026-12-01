@@ -10,7 +10,8 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 12, ficheros/config).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloques 13-14,
+    /// efectos/render + attractors/IK).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -61,113 +62,149 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 12 - Ficheros / config (CFileMgr, CFileLoader, CIniFile,
-        //  CDirectory, C_PcSave, GenericGameStorage, CStore<T>)
+        //  Bloques 13-14 - Efectos/render (C3dMarkers, CBulletTraces, CWeaponEffects,
+        //  CMotionBlurStreaks, CShinyTexts, CClouds, CTimeCycle, CWaterCannons,
+        //  CStinger) + Attractors/IK (CPedAttractor*, CPedIK)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 12 (ficheros/config) TESTS =====");
+            Console.WriteLine("===== BLOQUES 13-14 (efectos/render + attractors/IK) TESTS =====");
 
-            // ---- Tamanos ----
+            // ---- Tamanos (los structs con bool NO se validan con Marshal.SizeOf) ----
             try
             {
-                Console.WriteLine($"sizes: CDirectory=0x{CDirectory._Size:X} DirectoryInfo=0x{CDirectory.DirectoryInfo._Size:X} C_PcSave=0x{C_PcSave._Size:X}  (esperado: 0xC/0x20/0x4)");
-                Console.WriteLine($"marshalled: DirectoryInfo=0x{Marshal.SizeOf(typeof(CDirectory.DirectoryInfo)):X}");
+                Console.WriteLine($"sizes: C3dMarker=0x{C3dMarker._Size:X} CBulletTrace=0x{CBulletTrace._Size:X} " +
+                    $"CRegisteredMotionBlurStreak=0x{CRegisteredMotionBlurStreak._Size:X} CRegisteredShinyText=0x{CRegisteredShinyText._Size:X} " +
+                    $"CWaterCannon=0x{CWaterCannon._Size:X} CWeaponEffects=0x{CWeaponEffects._Size:X} CStinger=0x{CStinger._Size:X}  " +
+                    "(esperado: 0x78/0x2C/0x54/0x58/0x19C/0x1C/0x234)");
+                Console.WriteLine($"sizes: CPedAttractor=0x{CPedAttractor._Size:X} CPedAttractorManager=0x{CPedAttractorManager._Size:X} " +
+                    $"CPedIK=0x{CPedIK._Size:X} LimbOrientation=0x{Marshal.SizeOf(typeof(LimbOrientation)):X} " +
+                    $"LimbMovementInfo=0x{Marshal.SizeOf(typeof(LimbMovementInfo)):X}  (esperado: 0x64/0x54/0x28/0x8/0x18)");
+                Console.WriteLine($"marshalled (structs sin bool): CRegisteredShinyText=0x{Marshal.SizeOf(typeof(CRegisteredShinyText)):X} " +
+                    $"CRegisteredShinyText con 4 CVector + 4 texcoords + CRGBA = 0x58");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- CFileMgr: globales (dirName / rootDirName) ----
+            // ---- Posicion del jugador para los efectos ----
+            CPed ped = CPed.FindPlayerPed();
+            CVector pp = ped != null ? ped.Placement.pos : new CVector(0, 0, 0);
+            Console.WriteLine($"player: ped={(ped != null)} pos=({pp.X:F1},{pp.Y:F1},{pp.Z:F1})");
+
+            // ---- C3dMarkers: array global + PlaceMarker (crea un marcador visible) ----
             try
             {
-                Console.WriteLine($"CFileMgr: ms_dirName@0x{CFileMgr.DirNameAddress:X} dword=0x{Memory.ReadInt32(CFileMgr.DirNameAddress):X} str=\"{CFileMgr.DirName}\"");
-                Console.WriteLine($"CFileMgr: ms_rootDirName@0x{CFileMgr.RootDirNameAddress:X} dword=0x{Memory.ReadInt32(CFileMgr.RootDirNameAddress):X} str=\"{CFileMgr.RootDirName}\"");
+                int before = C3dMarkers.NumActiveMarkers;
+                CVector mpos = new CVector(pp.X, pp.Y, pp.Z + 1.0f);
+                C3dMarker mk = C3dMarkers.PlaceMarker(0x1234, (ushort)e3dMarkerType.MARKERTYPE_ARROW,
+                    ref mpos, 3.0f, 255, 60, 180, 255, 0, 0f, 0);
+                int after = C3dMarkers.NumActiveMarkers;
+                Console.WriteLine($"C3dMarkers: array@0x{C3dMarkers.MarkerArrayAddress:X} clumps@0x{C3dMarkers.RpClumpArray.ToInt32():X} " +
+                    $"NumActive {before}->{after} marca={(mk != null)}");
+                if (mk != null)
+                    Console.WriteLine($"  marker: type@0x50={mk.Type} ident@0x54=0x{mk.Identifier:X} size@0x6C={mk.Size} stdSize@0x68={mk.StdSize} colour={mk.Colour} pos=({mk.Matrix.pos.X:F1},{mk.Matrix.pos.Y:F1},{mk.Matrix.pos.Z:F1})");
             }
-            catch (Exception ex) { Console.WriteLine($"CFileMgr globals error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"C3dMarkers error: {ex.Message}"); }
 
-            // ---- CFileMgr: round-trip real de fichero (write -> close -> open -> read) ----
+            // ---- CWeaponEffects: MarkTarget escribe gCrossHair (0x9786EC) ----
             try
             {
-                const string tmpName = "gtasdk_fmgr_test.tmp";
-                byte[] payload = Encoding.ASCII.GetBytes("GTASDK-FMGR-OK");
-                IntPtr wbuf = Memory.AllocateZeroed(64);
-                Memory.WriteByteArray(wbuf.ToInt32(), payload);
+                CWeaponEffects.MarkTarget(pp, 255, 80, 200, 255, 2.5f);
+                CWeaponEffects g = CWeaponEffects.Global;
+                Console.WriteLine($"CWeaponEffects: gCrossHair@0x{CWeaponEffects.GlobalAddress:X} active@0x0={g.Active} " +
+                    $"posn@0x4=({g.Position.X:F1},{g.Position.Y:F1},{g.Position.Z:F1}) color@0x10={g.Color} size@0x14={g.Size}");
+                CWeaponEffects.ClearCrossHair();
+                Console.WriteLine($"  tras ClearCrossHair: active={g.Active}");
+            }
+            catch (Exception ex) { Console.WriteLine($"CWeaponEffects error: {ex.Message}"); }
 
-                int written = -1, read = -1, seekOk = -1, err = -1;
-                int fw = CFileMgr.OpenFileForWriting(tmpName);
-                Console.WriteLine($"CFileMgr.OpenFileForWriting(\"{tmpName}\") -> handle={fw}");
-                if (fw != 0)
+            // ---- CBulletTraces: AddTrace (crea una trazadora de bala) ----
+            try
+            {
+                CVector from = new CVector(pp.X, pp.Y + 1f, pp.Z + 0.6f);
+                CVector to = new CVector(pp.X + 5f, pp.Y + 1f, pp.Z + 0.6f);
+                CBulletTraces.AddTrace(ref from, ref to, 0.3f, 1200, 200);
+                CBulletTrace t0 = CBulletTraces.GetTrace(0);
+                Console.WriteLine($"CBulletTraces: aTraces@0x{CBulletTraces.TracesAddress:X} trace0: exists@0x18={t0.Exists} " +
+                    $"origin=({t0.Origin.X:F1},{t0.Origin.Y:F1},{t0.Origin.Z:F1}) target=({t0.Target.X:F1},{t0.Target.Y:F1},{t0.Target.Z:F1}) r@0x24={t0.Radius} life@0x20={t0.LifeTime}");
+            }
+            catch (Exception ex) { Console.WriteLine($"CBulletTraces error: {ex.Message}"); }
+
+            // ---- CMotionBlurStreaks: RegisterStreak (CVector por valor) ----
+            try
+            {
+                CVector l = new CVector(pp.X, pp.Y, pp.Z);
+                CVector r = new CVector(pp.X, pp.Y + 2f, pp.Z + 2f);
+                CMotionBlurStreaks.RegisterStreak(0x99, 255, 40, 160, l, r);
+                CRegisteredMotionBlurStreak s0 = CMotionBlurStreaks.GetStreak(0);
+                Console.WriteLine($"CMotionBlurStreaks: aStreaks@0x{CMotionBlurStreaks.StreaksAddress:X} streak0: id@0x0={s0.Id} " +
+                    $"exists@0x50={s0.Exists} color@0x4={s0.Color} L0@0x8=({s0.LeftPoint0.X:F1},{s0.LeftPoint0.Y:F1},{s0.LeftPoint0.Z:F1}) R0@0x2C=({s0.RightPoint0.X:F1},{s0.RightPoint0.Y:F1},{s0.RightPoint0.Z:F1})");
+            }
+            catch (Exception ex) { Console.WriteLine($"CMotionBlurStreaks error: {ex.Message}"); }
+
+            // ---- Estado de CShinyTexts / CClouds / CTimeCycle / CWaterCannons ----
+            try
+            {
+                Console.WriteLine($"CShinyTexts: aShinyTexts@0x{CShinyTexts.ShinyTextsAddress:X} NumShinyTexts@0x{CShinyTexts.NumShinyTextsAddress:X}={CShinyTexts.NumShinyTexts}");
+                Console.WriteLine("CClouds/CTimeCycle: implementados (Init/Render/Update/Initialise); NO se invocan (los llama el juego por frame).");
+
+                CWaterCannon c0 = CWaterCannons.GetCannon(0);
+                Console.WriteLine($"CWaterCannons: aCannons@0x{CWaterCannons.CannonsAddress:X} cannon0: creator@0x0=0x{c0.Creator.ToInt32():X} " +
+                    $"sections@0x4={c0.SectionsCount} time@0x8={c0.CreationTime} (inactivo -> 0)");
+            }
+            catch (Exception ex) { Console.WriteLine($"coronas/cannons error: {ex.Message}"); }
+
+            // ---- CStinger sobre memoria propia (layout 0x234) ----
+            try
+            {
+                int m = Memory.AllocateZeroed(CStinger._Size).ToInt32();
+                CStinger st = new CStinger(m);
+                st.IsDeployed = true;
+                st.TimeOfDeploy = 0xAABBCCDD;
+                st.SpikeState = 7;
+                st.Owner = (IntPtr)0x11223344;
+                Console.WriteLine($"CStinger scratch: deployed@0x0={Memory.ReadByte(m + 0x0)} time@0x4=0x{Memory.ReadUInt32(m + 0x4):X} " +
+                    $"owner@0x22C=0x{Memory.ReadInt32(m + 0x22C):X} state@0x230={Memory.ReadByte(m + 0x230)}  (esperado: 1/0xAABBCCDD/0x11223344/7)");
+            }
+            catch (Exception ex) { Console.WriteLine($"CStinger error: {ex.Message}"); }
+
+            // ---- CPedAttractorManager: instancia global + conteos de vectores ----
+            try
+            {
+                CPedAttractorManager mgr = CPedAttractorManager.GetPedAttractorManager();
+                Console.WriteLine($"CPedAttractorManager: pedAttrMgr@0x{CPedAttractorManager.PedAttrMgrAddress:X}=0x{CPedAttractorManager.PedAttrMgr.ToInt32():X} mgr={(mgr != null)}");
+                if (mgr != null)
                 {
-                    written = CFileMgr.Write(fw, wbuf, payload.Length);
-                    err = CFileMgr.GetErrorReadWrite(fw);
-                    CFileMgr.CloseFile(fw);
+                    Console.WriteLine($"  counts: atm={mgr.AtmAttractorCount} seat={mgr.SeatAttractorCount} stop={mgr.StopAttractorCount} " +
+                        $"pizza={mgr.PizzaAttractorCount} shelter={mgr.ShelterAttractorCount} icecream={mgr.IceCreamAttractorCount} vehToEffect={mgr.VehicleToEffectCount}");
+                    CPedAttractor a = mgr.GetAttractor(0x0, 0) ?? mgr.GetAttractor(0xC, 0) ?? mgr.GetAttractor(0x18, 0)
+                        ?? mgr.GetAttractor(0x24, 0) ?? mgr.GetAttractor(0x30, 0) ?? mgr.GetAttractor(0x3C, 0);
+                    if (a != null)
+                        Console.WriteLine($"  attractor0: type(vtable[2])={a.GetAttractorType()} maxPeds@0x20={a.MaxPedsInAttractor} " +
+                            $"queueDist@0x24={a.QueueDistance} waitTime(vtable[0])={a.GetHeadOfQueueWaitTime():F2} regPeds={a.GetNoOfRegisteredPeds()}");
+                    else
+                        Console.WriteLine("  (ningun attractor activo ahora mismo; estructura del manager verificada)");
                 }
-
-                int fr = CFileMgr.OpenFile(tmpName, "rb");
-                IntPtr rbuf = Memory.AllocateZeroed(64);
-                Console.WriteLine($"CFileMgr.OpenFile(\"{tmpName}\",\"rb\") -> handle={fr}");
-                if (fr != 0)
-                {
-                    seekOk = CFileMgr.Seek(fr, 0, 0) ? 1 : 0;
-                    read = CFileMgr.Read(fr, rbuf, 64);
-                    CFileMgr.CloseFile(fr);
-                }
-                string got = Memory.ReadString(rbuf.ToInt32(), 32);
-                Console.WriteLine($"  written={written} err={err} read={read} seekOk={seekOk} got=\"{got}\"  (esperado: 13 bytes y \"GTASDK-FMGR-OK\")");
-                try { System.IO.File.Delete(tmpName); } catch { }
             }
-            catch (Exception ex) { Console.WriteLine($"CFileMgr round-trip error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CPedAttractorManager error: {ex.Message}"); }
 
-            // ---- CDirectory: layout + FindItem sobre memoria propia ----
+            // ---- CPedIK: globales LimbMovementInfo + layout 0x28 ----
             try
             {
-                int m = Memory.AllocateZeroed(0x40).ToInt32();
-                var dir = new CDirectory(m) { Entries = IntPtr.Zero, Capacity = 0, NumEntries = 0 };
-                bool found = dir.FindItem("nope", out uint off, out uint sz);
-                Console.WriteLine($"CDirectory: entries@0x0=0x{Memory.ReadInt32(m + 0x0):X} cap@0x4={Memory.ReadUInt32(m + 0x4)} num@0x8={Memory.ReadUInt32(m + 0x8)} FindItem(\"nope\")={found} (off={off} size={sz})");
+                LimbMovementInfo hi = CPedIK.HeadInfo;
+                Console.WriteLine($"CPedIK: ms_headInfo@0x{CPedIK.HeadInfoAddress:X} maxYaw={hi.MaxYaw:F3} minYaw={hi.MinYaw:F3} maxPitch={hi.MaxPitch:F3} minPitch={hi.MinPitch:F3}");
+                Console.WriteLine($"  ms_torsoInfo@0x{CPedIK.TorsoInfoAddress:X} maxYaw={CPedIK.TorsoInfo.MaxYaw:F3} " +
+                    $"ms_upperArmInfo@0x{CPedIK.UpperArmInfoAddress:X} maxYaw={CPedIK.UpperArmInfo.MaxYaw:F3} " +
+                    $"ms_lowerArmInfo@0x{CPedIK.LowerArmInfoAddress:X} maxYaw={CPedIK.LowerArmInfo.MaxYaw:F3}");
 
-                // Layout de DirectoryInfo por offsets nativos crudos.
-                int e = Memory.AllocateZeroed(0x20).ToInt32();
-                Memory.WriteUInt32(e + 0x0, 0xAABBCCDD);
-                Memory.WriteUInt32(e + 0x4, 0x11223344);
-                Memory.WriteByteArray(e + 0x8, Encoding.ASCII.GetBytes("hello\0"));
-                var di = Memory.ReadStruct<CDirectory.DirectoryInfo>(e);
-                Console.WriteLine($"  DirectoryInfo: offset@0x0=0x{di.Offset:X} size@0x4=0x{di.Size:X} name=\"{di.NameString}\" (raw@0x8=\"{Memory.ReadString(e + 0x8, 24)}\")");
+                int m = Memory.AllocateZeroed(CPedIK._Size).ToInt32();
+                CPedIK ik = new CPedIK(m);
+                ik.Head = new LimbOrientation { Yaw = 1.5f, Pitch = -0.25f };
+                ik.Flags = 0x5;
+                Console.WriteLine($"  CPedIK scratch: head.yaw@0x4={Memory.ReadFloat(m + 0x4):F2} head.pitch@0x8={Memory.ReadFloat(m + 0x8):F2} " +
+                    $"flags@0x24=0x{Memory.ReadUInt32(m + 0x24):X} (aimsWithArm={ik.AimsWithArm} gunPointed={ik.GunPointedSuccessfully})");
             }
-            catch (Exception ex) { Console.WriteLine($"CDirectory error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CPedIK error: {ex.Message}"); }
 
-            // ---- C_PcSave + GenericGameStorage ----
-            try
-            {
-                var pc = C_PcSave.Instance;
-                Console.WriteLine($"C_PcSave: PcSaveHelper@0x{C_PcSave.InstanceAddress:X} errorCode={pc.ErrorCode} ({(uint)pc.ErrorCode})");
-
-                int m = Memory.AllocateZeroed(C_PcSave._Size).ToInt32();
-                var pc2 = new C_PcSave(m);
-                pc2.ErrorCode = eSaveStatus.SAVESTATUS_ERR_LOAD_OPEN;
-                Console.WriteLine($"  scratch: errorCode@0x0={Memory.ReadUInt32(m + 0x0)} ({pc2.ErrorCode})  (esperado: 4)");
-
-                Console.WriteLine($"GenericGameStorage: b_FoundRecentSavedGameWantToLoad@0x{GenericGameStorage.FoundRecentSavedGameWantToLoadAddress:X}={GenericGameStorage.FoundRecentSavedGameWantToLoad}");
-            }
-            catch (Exception ex) { Console.WriteLine($"C_PcSave/GenericGameStorage error: {ex.Message}"); }
-
-            // ---- CStore<T> sobre memoria propia ----
-            try
-            {
-                int cap = 3;
-                int m = Memory.AllocateZeroed((uint)(CStore<int>.StoreOffset + cap * CStore<int>.ElementSize)).ToInt32();
-                var store = new CStore<int>(m, cap);
-                store.Clear();
-                IntPtr i0 = store.Alloc();
-                IntPtr i1 = store.Alloc();
-                Console.WriteLine($"CStore<int>: elemSize={CStore<int>.ElementSize} allocPtr@0x0={Memory.ReadInt32(m + 0x0)} i0=+0x{i0.ToInt32() - m:X} i1=+0x{i1.ToInt32() - m:X} (esperado +0x4/+0x8)");
-                Console.WriteLine($"  GetIndex(i0)={store.GetIndex(i0)} GetIndex(i1)={store.GetIndex(i1)} GetItem(2)=+0x{store.GetItem(2).ToInt32() - m:X}");
-                store.Clear();
-                Console.WriteLine($"  tras Clear: allocPtr={store.AllocPtr}");
-            }
-            catch (Exception ex) { Console.WriteLine($"CStore error: {ex.Message}"); }
-
-            Console.WriteLine("CFileLoader (21 metodos): implementado, NO se invoca (carga ficheros / muta el mundo).");
-            Console.WriteLine("CIniFile::LoadIniFile NO se invoca (recarga configuracion).");
             Console.WriteLine("===== FIN TESTS =====");
         }
 

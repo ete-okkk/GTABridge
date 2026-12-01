@@ -265,6 +265,16 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–12** (ver `AGENTS.md` §5 para las
 tablas de direcciones por bloque).
 
+### Implementado, pendiente de validar en partida
+**Fase E Bloques 13–14** (efectos/render + attractors/IK). Compilan y están desplegados;
+falta ejecutarlos en `gta-vc.exe` con **F8**:
+* **Bloque 13:** `C3dMarker`/`C3dMarkers`, `CBulletTrace`/`CBulletTraces`, `CMotionBlurStreaks`/
+  `CRegisteredMotionBlurStreak`, `CShinyTexts`/`CRegisteredShinyText`, `CWeaponEffects`,
+  `CWaterCannon`/`CWaterCannons`, `CStinger`, `CClouds`, `CTimeCycle`.
+* **Bloque 14:** `CPedAttractor` + `CPedAttractorManager` + subclases (`CPedAtmAttractor`,
+  `CPedIceCreamVanAttractor`, `CPedPizzaAttractor`, `CPedSeatAttractor`, `CPedShelterAttractor`,
+  `CPedStopAttractor`), `CPedIK` (+ `LimbOrientation`/`LimbMovementInfo`).
+
 ### Intencionadamente **no** implementado (no hay ground truth en plugin-sdk VC)
 `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage` (vacía).
 
@@ -272,13 +282,7 @@ tablas de direcciones por bloque).
 La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
 `ViceCity\*.cs` + `Generated\ViceCity\*.cs` (quitando sufijos `.fields`/`.methods`):
 
-**Efectos / render:** `C3dMarker`, `C3dMarkers`, `CBulletTrace`, `CBulletTraces`, `CClouds`,
-`CShinyTexts`, `CStinger`, `CMotionBlurStreaks`, `CRegisteredMotionBlurStreak`, `CWeaponEffects`,
-`CWaterCannons`, `CTimeCycle`, `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`.
-
-**Attractors / IK:** `CPedAttractor`, `CPedAttractorManager`, `CPedAtmAttractor`,
-`CPedIceCreamVanAttractor`, `CPedPizzaAttractor`, `CPedSeatAttractor`, `CPedShelterAttractor`,
-`CPedStopAttractor`, `CPedIK`.
+**Efectos / render:** `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`.
 
 **Gameplay / mundo:** `CBuilding`, `CDummy`, `CDummyObject`, `CCopPed`, `CEmergencyPed`,
 `CPlayerSkin`, `CGameLogic`, `CRubbish`, `CEscalators`, `CCrane`, `CCranes`, `CStoredCollPoly`,
@@ -301,9 +305,12 @@ La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
 > `CMenuManager` ya está implementado (Bloque 5); figura aquí sólo por el matcher automático.
 
 ### Prioridad sugerida para seguir
-1. **Efectos/render** (`C3dMarkers`, `CBulletTraces`, `CTimeCycle`, `CWaterCannons`,
-   `CWeaponEffects`, `CClouds`, `CShinyTexts`, `CStinger`, `CMotionBlurStreaks`).
-2. **Attractors/IK** (`CPedAttractor*`, `CPedIK`).
+1. **Gameplay/mundo** (`CBuilding`, `CDummy`/`CDummyObject`, `CCopPed`/`CEmergencyPed`,
+   `CGameLogic`, `CRubbish`, `CEscalators`, `CCrane`/`CCranes`).
+2. **Front-end/sistema** (`CRestart`, `CReplay`, `CControllerConfigManager`,
+   `CMouseControllerState`, `COnscreenTimer`, `CUserDisplay`, `CDarkel`).
+3. **Particles** (`CParticle`, `cParticleSystemMgr`).
+
 
 ---
 
