@@ -56,8 +56,17 @@ namespace GTASDK
             if (error == null)
                 return;
 
-            string message = string.Format("[GTASDK.NET] {0}: {1}", source, error);
+            ReportMessage(string.Format("[GTASDK.NET] {0}: {1}", source, error));
+        }
 
+        /// <summary>Reports an informational message raised by the SDK itself.</summary>
+        public static void Report(object source, string message)
+        {
+            ReportMessage(string.Format("[GTASDK.NET] {0}: {1}", source, message));
+        }
+
+        private static void ReportMessage(string message)
+        {
             lock (Sync)
             {
                 if (!ReportedErrors.Add(message))
@@ -76,12 +85,6 @@ namespace GTASDK
             {
                 // No console attached: the debugger output above is the fallback.
             }
-        }
-
-        /// <summary>Reports an error raised by the SDK itself.</summary>
-        public static void Report(object source, string message)
-        {
-            Report(source, new Exception(message));
         }
     }
 }

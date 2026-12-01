@@ -343,16 +343,52 @@ namespace GTASDK.ViceCity
             return Marshal.GetDelegateForFunctionPointer<TDelegate>(fn);
         }
 
+        private static long _d3d8Base;
+        private static long _d3d8End;
+        private static bool _d3d8RangeKnown;
+
+        /// <summary>
+        /// Resolves the real [base, base+size) window of <c>d3d8.dll</c> once. Using a fixed
+        /// window is not safe: other modules (e.g. <c>apphelp.dll</c>) can be loaded right above
+        /// it and would be mistaken for d3d8 code.
+        /// </summary>
+        private static void EnsureD3D8Range()
+        {
+            if (_d3d8RangeKnown)
+                return;
+            _d3d8RangeKnown = true;
+
+            try
+            {
+                long baseAddr = GetModuleHandleA("d3d8.dll").ToInt64();
+                _d3d8Base = baseAddr;
+                _d3d8End = baseAddr;
+                if (baseAddr == 0)
+                    return;
+
+                foreach (ProcessModule module in Process.GetCurrentProcess().Modules)
+                {
+                    if (module.BaseAddress.ToInt64() == baseAddr)
+                    {
+                        _d3d8End = baseAddr + module.ModuleMemorySize;
+                        break;
+                    }
+                }
+
+                if (_d3d8End <= _d3d8Base)
+                    _d3d8End = _d3d8Base + 0x100000;
+            }
+            catch
+            {
+                // Leave the range empty; IsInD3D8 then always returns false.
+            }
+        }
+
         private static bool IsInD3D8(IntPtr address)
         {
-            IntPtr module = GetModuleHandleA("d3d8.dll");
-            if (module == IntPtr.Zero)
-                return false;
-
+            EnsureD3D8Range();
             long addr = address.ToInt64();
-            long baseAddr = module.ToInt64();
-            // d3d8.dll is far smaller than 4 MB; a cheap window is enough for a sanity check.
-            return addr >= baseAddr && addr < baseAddr + 0x400000;
+            return _d3d8Base != 0 && addr >= _d3d8Base && addr < _d3d8End;
         }
 
         /// <summary>
