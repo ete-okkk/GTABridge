@@ -510,7 +510,6 @@ namespace VCTerritory
                     $"rx={rx:0.0} ry={ry:0.0} origen=({CRadar.RadarOrigin.X:0},{CRadar.RadarOrigin.Y:0}) rango={CRadar.RadarRange:0} " +
                     $"sin/cos=({CRadar.CachedSin:F3},{CRadar.CachedCos:F3}) centroRadar=({rsC.X:F3},{rsC.Y:F3})");
             }
-
             DrawPolyFill(scr, ref fill);
             DrawPolyBorder(scr, ref edge, 2.0f);
 
@@ -632,9 +631,12 @@ namespace VCTerritory
             }
             else
             {
-                float w = sw * K[2] * K[6];
-                outX = inX * w * K[7] + w * K[7] + K[8];
-                outY = K[9] * (sh * K[5]) * K[7] + sh - K[10] * (sh * K[5]) - inY * (K[9] * (sh * K[5])) * K[7];
+                // El disco del radar es un CIRCULO: la escala vertical (R) vale para los DOS ejes.
+                // (La formula de plugin-sdk usa screenWidth para X -> rx != ry -> el cuadrado del
+                //  territorio se deforma y se desfasa al girar. Ver VCTerritory/ISSUES.md.)
+                float R = K[9] * (sh * K[5]) * K[7];
+                outX = inX * R + R + K[8];
+                outY = R + sh - K[10] * (sh * K[5]) - inY * R;
             }
         }
 
