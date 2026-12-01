@@ -245,7 +245,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 
 ### Fase E — Clases plugin-sdk para VC *(el grueso del trabajo)*
 - [x] Bloque 1: `CTimer`, `CCamera`/`CCam`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject` (+ `CWanted`). (`CPad` ya está, hecho en la Fase C.)
-      Hecho: compila en Debug/Release; pendiente de probar en partida (tecla **F9** ejecuta tests read-only).
+      **Validado en partida** (tecla **F9**): CTimer (`frame`, `dt=1.6667`, `ts=1.0`), CCamera/CCam (`mode=4` FOLLOW_PED, `fov=70`, `dist=3.70`), CPlayerPed/CPlayerInfo (`state=PLAYING`, `maxHealth=100`), CWanted, CWeaponInfo(PYTHON) (`range=30`, `damage=135`), CObject. Sin crash.
       Offsets y direcciones tomados **directamente del plugin-sdk local** (`C:\Users\ete\plugin-sdk\plugin-sdk\plugin_vc\game_vc\*.h/.cpp`), no inventados:
       | Clase | Notas / direcciones clave (VC 1.0 EN) |
       |---|---|
@@ -258,7 +258,15 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
       | `CObject` (extiende `CPhysical`, tam. **0x194**) | `Init` 0x4E3E50, `CanBeDeleted` 0x4E3E20, `ObjectDamage` 0x4E0990, `RefModelInfo` 0x4E0970, `DeleteAllMissionObjects` 0x4E0820. `nNoTempObjects` @ 0xA10A64 |
       | `CWanted` (tam. **0x210**) | `m_nWantedLevel` +0x20, `m_nChaosLevel` +0x0 |
       **Gotcha de compilación**: el `csproj` viejo exige registrar cada `.cs` a mano; además, si el **tipo delegado** y el **campo `static readonly`** comparten nombre sale `CS0102` → usar sufijo distinto (p. ej. delegado `_VoidFn`, campo `_Init`).
-- [ ] Bloque 2: `CPedStats`, `CPedIntelligence`/`CTask`, `CEventHandler`, `CCarCtrl`, `CReferences`, `CPopulation` completo.
+- [x] Bloque 2 (VC): `CPedStats`, `CPedType`, `CPedPlacement`, `CCarCtrl` + `CPopulation` (ya estaba generado).
+      Hecho y compilado; pendiente de probar en partida (tecla **F10**). Offsets/direcciones desde plugin-sdk VC:
+      | Clase | Notas / direcciones clave (VC 1.0 EN) |
+      |---|---|
+      | `CPedStats` (tam. **0x34**) | array `ms_apPedStats[40]` (ptr en **0x938828**); `Initialise` 0x530260, `LoadPedStats` 0x530020, `GetPedStatType` 0x52FFC0. Enum `ePersonalityType` 0..39 |
+      | `CPedType` (tam. **0x20**) | array `ms_apPedType[23]` (ptr en **0xA0DA64**); `Initialise` 0x530F00, `LoadPedData` 0x530B90, `FindPedType` 0x530860, `FindPedFlag` 0x530480 |
+      | `CPedPlacement` | `FindZCoorForPed` 0x52FA60, `IsPositionClearForPed` 0x52FBD0, `IsPositionClearOfCars` 0x52FBA0 |
+      | `CCarCtrl` | estático; `Init` 0x4293D0, `GenerateRandomCars` 0x4292A0, `ChoosePoliceCarModel` 0x426850, `ChooseCarModel` 0x426AA0, `AddToVehicleArray` 0x426820 (+~35 más) |
+      **Nota**: `CPedIntelligence`, `CTask`/`CTaskManager`, `CEventHandler`, `CReferences` **no existen en plugin-sdk VC** (son abstracciones de SA). En VC el equivalente está embebido en `CPed`. Por eso el Bloque 2 de VC se limita a stats/tipos/población/tráfico.
 - [ ] Bloque 3: `CRenderer`, `CModelInfo`/`CVehicleModelInfo`, `CTxdStore`, `CVisibilityPlugins`.
 - [ ] Bloque 4: `CCollision`/`CColModel`/`CColPoint`, `CPathFind`, `CRadar`, `CZone`, `CGarages`, `CScene`.
 - [ ] Bloque 5 (presentación): `CFont`, `CText`, `CRGBA`, `CSprite2d`, `CMenuManager`, `CPauseMenu`, overlay D3D9.
