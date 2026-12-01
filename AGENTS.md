@@ -103,6 +103,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 7. Los argumentos de script soportados: `int, uint, short, ushort, byte, sbyte, bool, float, double, Enum`. Otros lanzan `NotSupportedException` (antes se ignoraban en silencio).
 8. `SourceCompiler` usa `csc.exe` del Framework → **las fuentes `.cs` en caliente son C# 5** (sin interpolación, `nameof`, expression-bodied). Un plugin precompilado `X.net.dll` puede usar C# moderno.
 9. No modifiques `GTASDKLoader/` salvo que el arranque se rompa: es lo único que arranca el SDK. (Único cambio hecho hasta hoy: apuntar `mscoree.lib` al del NETFXSDK 4.8 para que linkue `/clr` — ver §2; sin la librería oficial el `.asi` no se construye.)
+10. **Ojo con las funciones del juego que GUARDAN el puntero al texto** (no lo copian) y lo leen más tarde (típicamente al renderizar). Pasarles un `string` de .NET crashea: el marshaler crea un buffer temporal que se libera al volver de la llamada, dejando un puntero colgante (cuelgue real en `CMessages::AddBigMessage`). Caso confirmado (VC 1.0 EN): `CMessages::AddBigMessage` 0x584050 hace `mov [edx+861010h], ebx` con `ebx` = puntero recibido. Solución: pasar un `IntPtr` a un buffer nativo persistente (`Marshal.AllocHGlobal`/`Memory.Allocate`) e implementar el delegado con `IntPtr` en vez de `string`. (Los opcodes de script como `PRINT_NOW` sí copian, por eso `Scripting` funciona con `ScriptString`.)
 
 ---
 

@@ -11,6 +11,13 @@ namespace GTASDK.ViceCity
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void _AddBigMessage([MarshalAs(UnmanagedType.LPWStr)]string s, int t, short st);
+        /// <summary>
+        /// ¡OJO! CMessages::AddBigMessage NO copia el texto: guarda el PUNTERO y lo
+        /// lee al renderizar (varios frames después). Pasar un <see cref="string"/> de
+        /// .NET deja un puntero colgante (el buffer temporal del marshaler se libera al
+        /// volver) y cuelga el juego. Usa un buffer nativo persistente con el delegado
+        /// <c>AddBigMessagePtrFn</c> (ver VCVehicleSpawner).
+        /// </summary>
         public static void AddBigMessage(string Message, int Time, short Style)
         {
             Memory.CallFunction<_AddBigMessage>(0x584050)(Message, Time, Style);
