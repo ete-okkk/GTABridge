@@ -201,6 +201,8 @@ Para **cada** clase del wrapper, comprueba en este orden:
 | `CPointLights`, `CBulletInfo`, `CShotInfo` | structs con `bool` | validar por **offsets nativos crudos**, no `Marshal.SizeOf` |
 | `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision` | — | **no existen** (o vacíos) en plugin-sdk VC → **no** se implementan |
 | `CGarage` | clase vacía | sin ground truth → no se implementa |
+| `C3dMarkers` | — | los marcadores 3D son **one-shot por frame**: `C3dMarkers::Render` 0x570BA0 dibuja cada marcador con `m_bIsUsed` y acto seguido hace `mov byte [ebp+0x52],0` (0x570C4C) y `inc NumActiveMarkers`. El juego (scripts) **vuelve a llamar** a `PlaceMarkerSet`/`PlaceMarker` **cada frame** mientras quiere mostrarlo → un único `PlaceMarker` sólo se ve 1 frame. |
+
 
 > Añade aquí cada nuevo *gotcha* que descubras. Este es el registro central.
 
@@ -262,12 +264,10 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 ## 8. Estado de la cobertura (VC)
 
 ### Implementado y validado en partida
-Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–12** (ver `AGENTS.md` §5 para las
-tablas de direcciones por bloque).
+Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–14** (ver `AGENTS.md` §5 para las
+tablas de direcciones por bloque). Los Bloques 13–14 se validaron con la tecla **F8** en `VCTest`
+(marcador 3D, crosshair, trazadora de bala, motion-blur streak, manager de attractors, `CPedIK`).
 
-### Implementado, pendiente de validar en partida
-**Fase E Bloques 13–14** (efectos/render + attractors/IK). Compilan y están desplegados;
-falta ejecutarlos en `gta-vc.exe` con **F8**:
 * **Bloque 13:** `C3dMarker`/`C3dMarkers`, `CBulletTrace`/`CBulletTraces`, `CMotionBlurStreaks`/
   `CRegisteredMotionBlurStreak`, `CShinyTexts`/`CRegisteredShinyText`, `CWeaponEffects`,
   `CWaterCannon`/`CWaterCannons`, `CStinger`, `CClouds`, `CTimeCycle`.

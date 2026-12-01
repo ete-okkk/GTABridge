@@ -102,6 +102,7 @@ namespace VCTest
                     $"NumActive {before}->{after} marca={(mk != null)}");
                 if (mk != null)
                     Console.WriteLine($"  marker: type@0x50={mk.Type} ident@0x54=0x{mk.Identifier:X} size@0x6C={mk.Size} stdSize@0x68={mk.StdSize} colour={mk.Colour} pos=({mk.Matrix.pos.X:F1},{mk.Matrix.pos.Y:F1},{mk.Matrix.pos.Z:F1})");
+                Console.WriteLine("  (nota: los marcadores 3D son one-shot por frame; el juego los re-coloca CADA frame. Un unico PlaceMarker se ve ~1 frame.)");
             }
             catch (Exception ex) { Console.WriteLine($"C3dMarkers error: {ex.Message}"); }
 
