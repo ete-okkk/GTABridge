@@ -339,7 +339,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
       **Nota (`m_nModelIndex`)**: el campo @ **0xA** es un `short` con signo correcto, pero el juego lo **inicializa a -1** (`or word ptr [...+0Ah],0FFFFh` en `CStreaming::Init` 0x4100C6..) y sólo lo asigna al pasar por `RequestModel`. Para modelos permanentes (p.ej. el 0/jugador) sale **-1**: hay que usar el **índice del array**, no el campo.
 
 ### Fase I — Overlay Direct3D (D3D8)
-- [x] **Overlay Direct3D** (`ViceCity/D3DOverlay.cs`). VC **es D3D8** (`gta-vc.exe` importa `Direct3DCreate8` de `d3d8.dll`; los "d3d9" que aparecen en el binario son sólo nombres de ficheros fuente de RenderWare). El overlay expone el `IDirect3DDevice8*` del juego y eventos por frame/reset. Test en partida: tecla **Insert** (toggle dibujo de un quad) / **Delete** (estado). **Pendiente de probar en partida.**
+- [x] **Overlay Direct3D** (`ViceCity/D3DOverlay.cs`). VC **es D3D8** (`gta-vc.exe` importa `Direct3DCreate8` de `d3d8.dll`; los "d3d9" que aparecen en el binario son sólo nombres de ficheros fuente de RenderWare). El overlay expone el `IDirect3DDevice8*` del juego y eventos por frame/reset. Test en partida: tecla **Insert** (toggle dibujo de un rectángulo) / **Delete** (estado). **Validado en partida** (EndScene/Present = 1/frame, sin corromper el render con `FillRect`).
       | Elemento | Notas (VC 1.0 EN) |
       |---|---|
       | Device global | **0x7897A8** = `IDirect3DDevice8*` (RenderWare lo libera por su vtable al apagar: 0x65BC82 `call [edx+8]`). **NO** usar `plugin-sdk common.cpp` `GetD3DDevice` (0x662EF0): está obsoleto para 1.0 EN (nadie lo referencia). |
