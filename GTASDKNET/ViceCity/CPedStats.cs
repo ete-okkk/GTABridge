@@ -60,8 +60,12 @@ namespace GTASDK.ViceCity
         /// <summary>sizeof(CPedStats) nativo.</summary>
         public const int Size = 0x34;
 
-        /// <summary>Puntero al array CPedStats* ms_apPedStats[40].</summary>
-        private const int ms_apPedStatsPtrAddr = 0x938828;
+        // NOTA: aunque plugin-sdk declara ms_apPedStats como referencia a array,
+        // el binario (gta-vc.exe 1.0 EN) la indexa DIRECTAMENTE:
+        //   mov dword ptr [ecx*4 + 0x938828], eax   (en CPedStats::Initialise 0x530260)
+        // Por eso el array de punteros CPedStats*[40] está EN 0x938828 (sin indirección).
+        /// <summary>Base del array CPedStats* ms_apPedStats[40] (dirección directa).</summary>
+        private const int ms_apPedStatsAddr = 0x938828;
 
         public int BaseAddress;
 
@@ -108,9 +112,7 @@ namespace GTASDK.ViceCity
         public static CPedStats GetByIndex(int index)
         {
             if (index < 0 || index >= 40) throw new ArgumentOutOfRangeException(nameof(index), "0..39");
-            int arrayBase = Memory.ReadInt32(ms_apPedStatsPtrAddr);
-            if (arrayBase == 0) return null;
-            int ptr = Memory.ReadInt32(arrayBase + index * 4);
+            int ptr = Memory.ReadInt32(ms_apPedStatsAddr + index * 4);
             return ptr != 0 ? new CPedStats(ptr) : null;
         }
 

@@ -15,8 +15,8 @@ namespace GTASDK.ViceCity
         /// <summary>sizeof(CPedType) nativo.</summary>
         public const int Size = 0x20;
 
-        /// <summary>Puntero al array CPedType* ms_apPedType[23].</summary>
-        private const int ms_apPedTypePtrAddr = 0xA0DA64;
+        /// <summary>Base del array CPedType* ms_apPedType[23] (dirección directa, verificado en disasm).</summary>
+        private const int ms_apPedTypeAddr = 0xA0DA64;
 
         public int BaseAddress;
 
@@ -65,9 +65,7 @@ namespace GTASDK.ViceCity
         public static CPedType GetByIndex(int index)
         {
             if (index < 0 || index >= 23) throw new ArgumentOutOfRangeException(nameof(index), "0..22");
-            int arrayBase = Memory.ReadInt32(ms_apPedTypePtrAddr);
-            if (arrayBase == 0) return null;
-            int ptr = Memory.ReadInt32(arrayBase + index * 4);
+            int ptr = Memory.ReadInt32(ms_apPedTypeAddr + index * 4);
             return ptr != 0 ? new CPedType(ptr) : null;
         }
 

@@ -93,18 +93,26 @@ namespace VCTest
 
             // CPedStats
             try {
+                Console.WriteLine($"CPedStats raw[0]=0x{Memory.ReadInt32(0x938828):X} raw[1]=0x{Memory.ReadInt32(0x93882C):X}");
                 var ps = CPedStats.GetByIndex(0);
                 if (ps != null)
                     Console.WriteLine($"CPedStats[0]: personality={ps.Personality} name='{ps.Name}' flee={ps.FleeDistance} fear={ps.Fear} temper={ps.Temper} attack={ps.AttackStrength}");
                 else Console.WriteLine("CPedStats[0]=null");
+                var ps1 = CPedStats.GetByIndex(1);
+                if (ps1 != null)
+                    Console.WriteLine($"CPedStats[1]: personality={ps1.Personality} name='{ps1.Name}' flee={ps1.FleeDistance} fear={ps1.Fear}");
             } catch (Exception ex) { Console.WriteLine($"CPedStats error: {ex.Message}"); }
 
             // CPedType
             try {
+                Console.WriteLine($"CPedType raw[0]=0x{Memory.ReadInt32(0xA0DA64):X} raw[1]=0x{Memory.ReadInt32(0xA0DA68):X}");
                 var pt = CPedType.GetByIndex(0);
                 if (pt != null)
                     Console.WriteLine($"CPedType[0]: type=0x{pt.Type:X} threat=0x{pt.Threat:X} avoid=0x{pt.Avoid:X}");
                 else Console.WriteLine("CPedType[0]=null");
+                var pt1 = CPedType.GetByIndex(1);
+                if (pt1 != null)
+                    Console.WriteLine($"CPedType[1]: type=0x{pt1.Type:X} threat=0x{pt1.Threat:X}");
             } catch (Exception ex) { Console.WriteLine($"CPedType error: {ex.Message}"); }
 
             // CCarCtrl
