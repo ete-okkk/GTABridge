@@ -39,7 +39,14 @@ node docs/web/tools/gen-api.js
 ```
 
 El generador lee `GTASDKNET/Base`, `GTASDKNET/ViceCity` y `GTASDKNET/Generated/ViceCity`,
-fusiona las clases `partial` y emite `content/api-data.js`.
+fusiona las clases `partial` y emite:
+
+- `content/api-data.js` — datos para la web.
+- `api.json` — el mismo contenido en JSON puro (para herramientas e IA).
+
+Cada miembro incluye su **descripción** (de los comentarios XML del código o generada
+automáticamente a partir del nombre, tipo y parámetros), la **dirección nativa** (`nativo 0x…`) y,
+en propiedades/campos, el **offset** (`offset 0x…`) del objeto.
 
 ### Buscar
 

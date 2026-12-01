@@ -185,8 +185,15 @@
       (m.isStatic ? ' <span class="badge todo">static</span>' : '') +
       '</h3>';
     h += code(m.sig);
-    if (m.summary) h += '<p>' + esc(m.summary) + '</p>';
+    if (m.summary) h += '<p>' + esc(m.summary) + (m.auto ? ' <span class="api-auto" title="Descripción generada automáticamente">auto</span>' : '') + '</p>';
     if (m.returnsDoc) h += '<p class="api-returns"><b>Devuelve:</b> ' + esc(m.returnsDoc) + '</p>';
+
+    if (m.addr || m.offset) {
+      h += '<div class="api-meta api-meta-member">';
+      if (m.addr) h += '<span class="api-chip">nativo <code>' + esc(m.addr) + '</code></span>';
+      if (m.offset) h += '<span class="api-chip">offset <code>' + esc(m.offset) + '</code></span>';
+      h += '</div>';
+    }
 
     if (m.params && m.params.length) {
       h += '<table class="api-params"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody>';
