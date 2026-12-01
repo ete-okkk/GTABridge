@@ -154,11 +154,11 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate uint _UIntBool(uint colour, bool bright);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int _TypeVecUIntDisplay(eBlipType type, ref CVector pos, uint colour, eBlipDisplay display);
+        private delegate int _TypeVecUIntDisplay(eBlipType type, CVector pos, uint colour, eBlipDisplay display);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _TypeIntUIntDisplay(eBlipType type, int handle, uint colour, eBlipDisplay display);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void _VecUIntFloat(ref CVector pos, uint colour, float radius);
+        private delegate void _VecUIntFloat(CVector pos, uint colour, float radius);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _ShowTrace(float x, float y, uint size, byte red, byte green, byte blue, byte alpha, byte type);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -180,14 +180,17 @@ namespace GTASDK.ViceCity
         public static void LoadTextures() => Memory.CallFunction<_Void>(0x4C5DC0)();
         public static void RemoveRadarSections() => Memory.CallFunction<_Void>(0x4C2930)();
         public static void SetBlipSprite(int i, int icon) => Memory.CallFunction<_IntInt>(0x4C3780)(i, icon);
-        public static int SetCoordBlip(eBlipType type, ref CVector pos, uint colour, eBlipDisplay display)
-            => Memory.CallFunction<_TypeVecUIntDisplay>(0x4C3C80)(type, ref pos, colour, display);
+        /// <summary>CRadar::SetCoordBlip — 0x4C3C80. OJO: el CVector va <b>por valor</b> (12 bytes), no por referencia (plugin-sdk dice <c>CVector const&amp;</c> pero el binario lo pasa por valor).</summary>
+        public static int SetCoordBlip(eBlipType type, CVector pos, uint colour, eBlipDisplay display)
+            => Memory.CallFunction<_TypeVecUIntDisplay>(0x4C3C80)(type, pos, colour, display);
         public static void SetEntityBlip(eBlipType type, int handle, uint colour, eBlipDisplay display)
             => Memory.CallFunction<_TypeIntUIntDisplay>(0x4C3B40)(type, handle, colour, display);
-        public static int SetShortRangeCoordBlip(eBlipType type, ref CVector pos, uint colour, eBlipDisplay display)
-            => Memory.CallFunction<_TypeVecUIntDisplay>(0x4C3C00)(type, ref pos, colour, display);
-        public static void ShowRadarMarker(ref CVector pos, uint colour, float radius)
-            => Memory.CallFunction<_VecUIntFloat>(0x4C3100)(ref pos, colour, radius);
+        /// <summary>CRadar::SetShortRangeCoordBlip — 0x4C3C00 (CVector por valor).</summary>
+        public static int SetShortRangeCoordBlip(eBlipType type, CVector pos, uint colour, eBlipDisplay display)
+            => Memory.CallFunction<_TypeVecUIntDisplay>(0x4C3C00)(type, pos, colour, display);
+        /// <summary>CRadar::ShowRadarMarker — 0x4C3100 (CVector por valor).</summary>
+        public static void ShowRadarMarker(CVector pos, uint colour, float radius)
+            => Memory.CallFunction<_VecUIntFloat>(0x4C3100)(pos, colour, radius);
         public static void ShowRadarTraceWithHeight(float x, float y, uint size, byte red, byte green, byte blue, byte alpha, byte type)
             => Memory.CallFunction<_ShowTrace>(0x4C32F0)(x, y, size, red, green, blue, alpha, type);
         public static void Shutdown() => Memory.CallFunction<_Void>(0x4C6030)();

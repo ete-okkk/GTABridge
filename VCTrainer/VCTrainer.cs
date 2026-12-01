@@ -196,7 +196,7 @@ namespace VCTrainer
             CVector pos = ped.Placement.pos;
             // SetCoordBlip asigna un tRadarTrace persistente (visible en radar/mapa);
             // ShowRadarMarker solo dibuja un marcador de mundo.
-            int idx = CRadar.SetCoordBlip(eBlipType.BLIP_COORD, ref pos,
+            int idx = CRadar.SetCoordBlip(eBlipType.BLIP_COORD, pos,
                 (uint)eBlipColour.BLIP_COLOUR_YELLOW, eBlipDisplay.BLIP_DISPLAY_BOTH);
             Console.WriteLine($"[VCTrainer]   blip idx={idx} @ ({pos.X:0},{pos.Y:0})");
         }
