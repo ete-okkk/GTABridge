@@ -27,39 +27,7 @@ namespace VCTest
 
         void GameTick()
         {
-            if (IsKeyJustPressed(Keys.F5)) // Spawn Ped (edge: fires once per press, not every frame)
-            {
-                CStreaming.RequestModel(7, StreamingFlags.PriorityRequest);
-                CStreaming.LoadAllRequestedModels(false);
-                if (CStreaming.GetInfoForModel(7).LoadState == StreamingLoadState.Loaded)
-                {
-                    CCivilianPed p = new CCivilianPed(PedType.CIVFEMALE, 7);
-                    CVector playerpos = CPed.FindPlayerPed().Placement.pos;
-                    p.Placement.pos = playerpos;
-                    CWorld.Add(p);
-                    Console.WriteLine($"Spawned with address 0x{p.BaseAddress:X} model id {p.ModelIndex} at {p.Placement.pos.X} {p.Placement.pos.Y} {p.Placement.pos.Z}");
-                    
-                }
-            }
-
-            if (IsKeyJustPressed(Keys.F6)) // Spawn Vehicle
-            {
-                CStreaming.RequestModel(232, StreamingFlags.PriorityRequest);
-                CStreaming.LoadAllRequestedModels(false);
-                CAutomobile car = new CAutomobile(232, 1);
-                car.State = 4;
-                var pos = CPed.FindPlayerPed().Placement.pos;
-                car.Placement.pos = pos;
-                Console.WriteLine($"232 is loaded at address {car.BaseAddress:X}");
-                CWorld.Add(car);
-            }
-
-            if (IsKeyJustPressed(Keys.F7))
-            {
-                // set_weather 5 (HURRICANE)
-                Command[ScriptCommands.FORCE_WEATHER_NOW].Call((byte)5);
-                
-            }
+            // (F5-F7 los usa el plugin VCVehicleSpawner; aquí quedan los tests de fase F8-F11.)
 
             // ===== Fase D test keys =====
             if (IsKeyJustPressed(Keys.F8))

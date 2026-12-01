@@ -1,6 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows.Forms;
 using GTASDK;
 using GTASDK.ViceCity;
@@ -11,9 +9,12 @@ namespace VCVehicleSpawner
     /// Mod de ejemplo: spawner de vehículos por NOMBRE.
     ///
     /// Flujo:
-    ///   F1 -> vehículo anterior        F2 -> vehículo siguiente
-    ///   F3 -> spawnear el seleccionado (junto al jugador, con color aleatorio)
-    ///   F4 -> borrar el último spawneado
+    ///   F5 -> vehículo anterior        F6 -> vehículo siguiente
+    ///   F7 -> spawnear el seleccionado (junto al jugador, con color aleatorio)
+    ///
+    /// NOTA de teclas: F1/F2/F3 son las teclas de REPLAY de Vice City; usarlas
+    /// congela el juego. F5/F6/F7 están libres y son las que usa este plugin
+    /// (VCTest liberó F5-F7 y solo reserva F8-F11 para tests).
     ///
     /// El id de modelo NO está hardcodeado: se resuelve por nombre con
     /// <see cref="CModelInfo.GetModelInfo(string, out int)"/> (Fase E, Bloque 3),
@@ -36,77 +37,45 @@ namespace VCVehicleSpawner
             "oceanic", "sabre", "virgo"
         };
 
-        // CMessages::AddBigMessage (0x584050) NO copia el texto: guarda el PUNTERO
-        // y lo lee durante el render (varios frames después). Un string de .NET se
-        // marshaliza a un buffer temporal que se libera al volver de la llamada, así
-        // que hay que darle un buffer nativo que siga vivo.
-        private static readonly IntPtr BigMessageBuffer = Memory.Allocate(0x400);
-
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void AddBigMessagePtrFn(IntPtr text, uint time, ushort style);
-        private static readonly AddBigMessagePtrFn Call_AddBigMessage = Memory.CallFunction<AddBigMessagePtrFn>(0x584050);
-
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void CWorldRemoveFn(IntPtr entity);
-        private static readonly CWorldRemoveFn Call_CWorldRemove = Memory.CallFunction<CWorldRemoveFn>(0x4DB310);
-
         /// <summary>Offsets de color en CVehicle (plugin-sdk CVehicle.h).</summary>
         private const int VehiclePrimaryColorOffset = 0x1A0;
         private const int VehicleSecondaryColorOffset = 0x1A1;
 
         private int _index;
-        private int _lastSpawnedAddr;
 
         public VCVehicleSpawner(string[] cmdLine)
         {
             GameTicking += Tick;
-            Console.WriteLine("[VCVehicleSpawner] F1 = anterior | F2 = siguiente | F3 = spawnear | F4 = borrar último");
-            PrintSelection();
+            Console.WriteLine("[VCVehicleSpawner] F5 = anterior | F6 = siguiente | F7 = spawnear");
         }
 
         private void Tick()
         {
-            if (IsKeyJustPressed(Keys.F1))
+            if (IsKeyJustPressed(Keys.F5))
             {
                 _index = (_index - 1 + VehicleNames.Length) % VehicleNames.Length;
                 Announce();
             }
 
-            if (IsKeyJustPressed(Keys.F2))
+            if (IsKeyJustPressed(Keys.F6))
             {
                 _index = (_index + 1) % VehicleNames.Length;
                 Announce();
             }
 
-            if (IsKeyJustPressed(Keys.F3))
+            if (IsKeyJustPressed(Keys.F7))
             {
                 SpawnSelected();
-            }
-
-            if (IsKeyJustPressed(Keys.F4))
-            {
-                DeleteLast();
             }
         }
 
         private string CurrentName => VehicleNames[_index];
 
-        /// <summary>Log de consola de la selección actual (sin tocar la GUI del juego).</summary>
-        private void PrintSelection()
-        {
-            int id;
-            CBaseModelInfo mi = CModelInfo.GetModelInfo(CurrentName, out id);
-            string label = mi != null
-                ? $"{CurrentName.ToUpperInvariant()} (#{id})"
-                : $"{CurrentName.ToUpperInvariant()} (?)";
-            Console.WriteLine($"[VCVehicleSpawner] {_index + 1}/{VehicleNames.Length}: {label}");
-        }
-
-        /// <summary>Selección + aviso en pantalla (solo desde el tick del juego).</summary>
         private void Announce()
         {
-            PrintSelection();
-            ShowBig(CurrentName.ToUpperInvariant());
+            string name = CurrentName;
+            Console.WriteLine($"[VCVehicleSpawner] {_index + 1}/{VehicleNames.Length}: {name.ToUpperInvariant()}");
+            ShowOnScreen(name.ToUpperInvariant());
         }
 
         private void SpawnSelected()
@@ -148,10 +117,9 @@ namespace VCVehicleSpawner
                 Memory.WriteByte(car.BaseAddress + VehicleSecondaryColorOffset, sec);
 
                 CWorld.Add(car);
-                _lastSpawnedAddr = car.BaseAddress;
 
                 Console.WriteLine($"[VCVehicleSpawner] '{name}' (#{id}) @0x{car.BaseAddress:X} color {prim}/{sec}");
-                ShowBig($"{name.ToUpperInvariant()} SPAWNED");
+                ShowOnScreen(name.ToUpperInvariant());
             }
             catch (Exception ex)
             {
@@ -159,45 +127,17 @@ namespace VCVehicleSpawner
             }
         }
 
-        private void DeleteLast()
-        {
-            try
-            {
-                if (_lastSpawnedAddr == 0)
-                {
-                    Console.WriteLine("[VCVehicleSpawner] no hay nada que borrar");
-                    return;
-                }
-
-                Call_CWorldRemove((IntPtr)_lastSpawnedAddr);
-                Console.WriteLine($"[VCVehicleSpawner] borrado @0x{_lastSpawnedAddr:X}");
-                _lastSpawnedAddr = 0;
-                ShowBig("DELETED");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[VCVehicleSpawner] error al borrar: {ex.Message}");
-            }
-        }
-
         /// <summary>
-        /// Muestra un texto grande en pantalla. El buffer es estático y persistente
-        /// porque el juego guarda el puntero (ver comentario de <see cref="BigMessageBuffer"/>).
+        /// Aviso en pantalla por el camino PROBADO: opcode de script PRINT_NOW con
+        /// <see cref="ScriptString"/> (el opcode copia la cadena, a diferencia de
+        /// CMessages::AddBigMessage). El texto se limita a 7 caracteres (tamaño de ScriptString).
         /// </summary>
-        private static void ShowBig(string text)
+        private static void ShowOnScreen(string text)
         {
             try
             {
-                byte[] bytes = Encoding.Unicode.GetBytes(text ?? string.Empty);
-
-                const int maxBytes = 0x400 - 2; // deja hueco para el wchar nulo final
-                if (bytes.Length > maxBytes)
-                    bytes = Encoding.Unicode.GetBytes(text.Substring(0, maxBytes / 2));
-
-                Marshal.Copy(bytes, 0, BigMessageBuffer, bytes.Length);
-                Marshal.WriteInt16(BigMessageBuffer, bytes.Length, 0);
-
-                Call_AddBigMessage(BigMessageBuffer, 1500, 1);
+                string t = text.Length > 7 ? text.Substring(0, 7) : text;
+                Scripting.Invoke((short)ScriptCommands.PRINT_NOW, new ScriptString(t), 1500);
             }
             catch
             {
