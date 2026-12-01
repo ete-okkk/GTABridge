@@ -14,6 +14,121 @@
 
   function code(src) { return Docs.code('csharp', src); }
 
+  /* Ejemplos curados para las clases más usadas (se muestran en su página). */
+  var EXAMPLES = {
+    CFont:
+      '// Dibujar texto encima del HUD (desde GameEvents.DrawHud)\n' +
+      'CFont.SetBackgroundOff();\n' +
+      'CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);\n' +
+      'CFont.SetScale(1.0f, 1.8f);\n' +
+      'CFont.SetColor(ref new CRGBA(255, 255, 255, 255));\n' +
+      'CFont.PrintString(40, 60, "GTASDK.NET");\n' +
+      '\n' +
+      '// Medir (sentence: true para la linea completa)\n' +
+      'float w = CFont.GetStringWidth("GTASDK.NET", true);\n' +
+      'CFont.PrintString((CScreen.Width - w) / 2, 90, "centrado");',
+    CSprite2d:
+      '// Rectangulo relleno (misma funcion que usa el juego para los subtitulos)\n' +
+      'var c = new CRGBA(20, 190, 210, 110);\n' +
+      'CSprite2d.DrawRect(100, 100, 200, 60, ref c);   // x, y, ancho, alto\n' +
+      '\n' +
+      '// Poligono (p. ej. radar rotado)\n' +
+      'CSprite2d.DrawConvexPolygon(points, ref c);',
+    CScreen:
+      'float s = CScreen.Height / 448.0f;     // escala respecto a la referencia de VC\n' +
+      'float cx = CScreen.CenterX, cy = CScreen.CenterY;',
+    CWorld:
+      'CWorld.Add(veh);                        // registrar en el mundo\n' +
+      'CWorld.Remove(veh);                     // quitarlo\n' +
+      'float z = CWorld.FindGroundZForCoord(x, y);\n' +
+      '\n' +
+      'CVector a = pedA.Placement.pos, b = pedB.Placement.pos;\n' +
+      'bool clear = CWorld.GetIsLineOfSightClear(ref a, ref b,\n' +
+      '    true, true, true, true, true, false, false);',
+    CVehicle:
+      '// Crea SIEMPRE la subclase correcta (coche/moto/barco/heli/avion)\n' +
+      'CVehicle v = CVehicle.Create(210, 1);   // 210 = "comet"\n' +
+      'v.Placement.pos = new CVector(x, y, z + 1);\n' +
+      'CWorld.Add(v);',
+    CModelInfo:
+      'int id;\n' +
+      'CBaseModelInfo mi = CModelInfo.GetModelInfo("comet", out id);\n' +
+      'if (mi != null && CModelInfo.IsVehicleModel(id))\n' +
+      '{\n' +
+      '    var vm = (CVehicleModelInfo)mi;\n' +
+      '    Console.WriteLine(vm.GameName + " rueda=" + vm.WheelSize);\n' +
+      '}',
+    CStreaming:
+      'CStreaming.RequestModel(210, StreamingFlags.PriorityRequest);\n' +
+      'CStreaming.LoadAllRequestedModels(true);\n' +
+      'if (CStreaming.HasModelLoaded(210)) { /* ya se puede crear */ }',
+    CPed:
+      'CPed ped = CPed.FindPlayerPed();\n' +
+      'ped.Health = 100.0f;\n' +
+      'ped.Armour = 50.0f;\n' +
+      'CVector p = ped.Placement.pos;',
+    CPlayerPed:
+      'CPlayerPed ped = CPed.FindPlayerPed();\n' +
+      'ped.SetWantedLevel(3);\n' +
+      'ped.ClearWeaponTarget();',
+    CPlayerInfo:
+      'CPlayerInfo p = CPlayerInfo.Player1;\n' +
+      'p.Money += 1000;\n' +
+      'p.InfiniteSprint = true;\n' +
+      'p.MaxHealth = 200;\n' +
+      'if (p.IsPlaying) { /* en partida */ }',
+    CRadar:
+      'int blip = CRadar.SetCoordBlip(\n' +
+      '    eBlipType.BLIP_COORD, pos,\n' +
+      '    (uint)eBlipColour.BLIP_COLOUR_CYAN,\n' +
+      '    eBlipDisplay.BLIP_DISPLAY_BOTH);\n' +
+      '// ...\n' +
+      'CRadar.ClearBlip(blip);',
+    CWeather:
+      'CWeather.ForceWeatherNow(Weather.Rainy);   // cambio inmediato\n' +
+      'CWeather.ForceWeather(Weather.Sunny);      // con transicion',
+    CClock:
+      'CClock.SetGameClock(20, 0);                  // 20:00\n' +
+      'bool night = CClock.GetIsTimeInRange(21, 5);',
+    Scripting:
+      '// Desde GameTicking (hilo del juego)\n' +
+      'Scripting.Invoke((short)ScriptCommands.ADD_EXPLOSION, x, y, z, 2, false);\n' +
+      'Scripting.Invoke((short)ScriptCommands.PRINT_NOW, new ScriptString("HOLA"), 1500);',
+    CTheScripts:
+      'int v = CTheScripts.Globals(0x1234);\n' +
+      'CTheScripts.Globals(0x1234, v + 1);\n' +
+      'foreach (CRunningScript s in CTheScripts.ActiveScripts()) { /* ... */ }',
+    GameEvents:
+      'GameTicking += OnTick;              // 1x por frame (desde VCPlugin)\n' +
+      'GameEvents.Draw += OnDraw;          // antes del HUD\n' +
+      'GameEvents.DrawHud += OnHud;        // encima del HUD\n' +
+      'GameEvents.DrawMenuMap += OnMap;    // mapa grande del menu\n' +
+      'GameEvents.Keyboard += OnKey;       // (keyCode, up)',
+    Memory:
+      'int addr = Memory.ReadInt32(0x94AD28);\n' +
+      'float f  = Memory.ReadFloat(0x97F264);\n' +
+      'Memory.WriteFloat(0x97F264, 1.0f);\n' +
+      '\n' +
+      '// Hook con acceso al original\n' +
+      '_h = Memory.HookEx((IntPtr)0x4E2C90, new _Fn(OnCall),\n' +
+      '    h => _orig = h.GetOriginal<_Fn>());',
+    CPad:
+      'CPad pad = CPad.GetPad(0);\n' +
+      'short steer = pad.GetSteeringLeftRight();\n' +
+      'bool  sprint = pad.GetSprint();',
+    CRGBA:
+      'var rosa = new CRGBA(255, 45, 149, 255);\n' +
+      'CFont.SetColor(ref rosa);',
+    C3dMarkers:
+      'var pos = new CVector(x, y, z);\n' +
+      'C3dMarkers.PlaceMarker(0x1234, (ushort)e3dMarkerType.MARKERTYPE_CYLINDER, ref pos,\n' +
+      '    3.0f, 255, 45, 149, 200, 0, 1.0f, 0);',
+    CCamera:
+      '// CamShake escala con la distancia al punto -> pasa la posicion del jugador\n' +
+      'CVector p = CPed.FindPlayerPed().Placement.pos;\n' +
+      'CCamera.TheCamera.CamShake(0.5f, p.X, p.Y, p.Z);'
+  };
+
   function truncate(s, n) {
     s = String(s || '').replace(/\s+/g, ' ').trim();
     if (s.length <= n) return s;
@@ -145,6 +260,8 @@
     if (t.remarks) h += '<p class="muted">' + esc(t.remarks) + '</p>';
 
     h += '<h2>Declaración</h2>' + code(declLine(t));
+
+    if (EXAMPLES[t.id]) h += '<h2>Ejemplo</h2>' + code(EXAMPLES[t.id]);
 
     if (t.kind === 'enum') {
       h += renderEnumValues(t);
