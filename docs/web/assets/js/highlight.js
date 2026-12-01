@@ -92,7 +92,7 @@
   Docs.highlight = highlight;
 
   Docs.highlightAll = function (root) {
-    var nodes = (root || document).querySelectorAll('pre.code > code');
+    var nodes = (root || document).querySelectorAll('pre.code > code[data-lang="csharp"]');
     for (var k = 0; k < nodes.length; k++) {
       var el = nodes[k];
       // Evita re-resaltar si ya se hizo.

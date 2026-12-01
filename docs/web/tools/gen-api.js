@@ -355,6 +355,11 @@ const SPECIAL_M = {
   'RwV3d.x': 'Coordenada X.',
   'RwV3d.y': 'Coordenada Y.',
   'RwV3d.z': 'Coordenada Z.',
+  'CVector.X': 'Componente X (coordenada).',
+  'CVector.Y': 'Componente Y (coordenada).',
+  'CVector.Z': 'Componente Z (altura).',
+  'CVector2D.X': 'Componente X (coordenada).',
+  'CVector2D.Y': 'Componente Y (coordenada).',
   'CAutoPilot.unknown': 'Bytes reservados (relleno sin uso conocido).',
   'tPickupMessage.fW': 'Anchura del mensaje en píxeles.',
   'tPickupMessage.fH': 'Altura del mensaje en píxeles.'
@@ -512,14 +517,16 @@ function analyzeFile(file, defaultNs) {
         }
         const full = collectFull(stripped, i);
         const meta = extractMeta(full);
-        if (meta.addr) member.addr = meta.addr;
-        if (meta.offset) member.offset = meta.offset;
-        if (!member.offset && member.note) {
-          const nm = /offset\s+(0x[0-9A-Fa-f]+|\d+)/.exec(member.note);
-          if (nm) member.offset = nm[1].indexOf('0x') === 0 ? nm[1].toLowerCase() : ('0x' + Number(nm[1]).toString(16));
+        for (const mm of expandMember(member, decl)) {
+          if (meta.addr) mm.addr = meta.addr;
+          if (meta.offset) mm.offset = meta.offset;
+          if (!mm.offset && mm.note) {
+            const nm = /offset\s+(0x[0-9A-Fa-f]+|\d+)/.exec(mm.note);
+            if (nm) mm.offset = nm[1].indexOf('0x') === 0 ? nm[1].toLowerCase() : ('0x' + Number(nm[1]).toString(16));
+          }
+          t.members.push(mm);
+          if (mm.kind === 'field' && mm.name === '_Size' && mm.init) t.size = mm.init;
         }
-        t.members.push(member);
-        if (member.kind === 'field' && member.name === '_Size' && member.init) t.size = member.init;
       }
     }
 
@@ -561,8 +568,7 @@ function propertyHasSet(lines, start) {
   return /\bset\b/.test(body);
 }
 
-function buildMember(decl, type, doc, note) {
-  const raw = decl.text;
+function buildMember(decl, type, doc, note) {  const raw = decl.text;
   const term = decl.term;
   const d = raw.trim();
 
@@ -644,6 +650,29 @@ function buildMember(decl, type, doc, note) {
     sig: d + ';', isStatic: /\bstatic\b/.test(d), isConst: /\bconst\b/.test(d), isReadonly: /\breadonly\b/.test(d),
     summary: doc.summary || '', note
   };
+}
+
+/* Desdobla declaraciones con varios nombres: "public float X, Y, Z;" -> X, Y, Z. */
+function expandMember(m, decl) {
+  if (m.kind !== 'field') return [m];
+  const noInit = decl.text.replace(/\s*=\s*[\s\S]*$/, '').trim();
+  const mods = /^(?:(?:public|protected|private|internal|static|readonly|const|volatile|unsafe|new|fixed)\s+)*/.exec(noInit)[0];
+  const rest = noInit.slice(mods.length).trim();          // "float X, Y, Z"
+  const sp = rest.indexOf(' ');
+  if (sp < 0) return [m];
+  const typeStr = rest.slice(0, sp).trim();               // "float"
+  const namesPart = rest.slice(sp + 1).trim();            // "X, Y, Z"
+  if (!typeStr || namesPart.indexOf(',') < 0) return [m];
+  const names = namesPart.split(',').map(s => s.trim()).filter(Boolean);
+  if (names.length < 2) return [m];
+  const prefix = mods + typeStr;
+  return names.map(n => {
+    const c = Object.assign({}, m);
+    c.name = n;
+    c.type = typeStr;
+    c.sig = prefix + ' ' + n + ';';
+    return c;
+  });
 }
 
 /* --------------------------------------------------------------- main */

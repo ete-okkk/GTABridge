@@ -72,6 +72,9 @@
     var text = String(src == null ? '' : src)
       .replace(/^\n/, '')
       .replace(/\s+$/, '');
+    // En bash/text/xml las barras invertidas se escriben dobles por comodidad de edición;
+    // se colapsan a una sola (en C# NO, porque "\\" es parte del literal).
+    if ((lang || 'csharp') !== 'csharp') text = text.replace(/\\\\/g, '\\');
     return '<pre class="code"><code data-lang="' + (lang || 'csharp') + '">' +
       Docs.escapeHtml(text) + '</code></pre>';
   };

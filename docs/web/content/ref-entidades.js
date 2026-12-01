@@ -58,17 +58,17 @@ CVector p = e.Placement.pos;     // leer posición
 p.Z += 1.0f;
 e.Placement.pos = p;             // escribir posición (teleport)
 
-// Colocar un vehículo mirando a una dirección
+// Colocar un vehículo y orientarlo
 CVehicle v = CVehicle.Create(210, 0);
-CVector fwd = v.Placement.GetForward();   // CMatrix
 v.Placement.pos = p;
+CVector fwd = v.Placement.at;     // vector "hacia delante" (offset 0x10 de la matriz)
 `}
 
 <div class="callout info">
   <span class="callout-title">Placement es la matriz</span>
-  <code>CEntity.Placement</code> expone la <code>CMatrix</code> embebida en el offset 0x4. El campo
-  <code>pos</code> es la traslación; <code>GetForward()</code>/<code>GetRight()</code>/
-  <code>GetUp()</code> devuelven los ejes. En VC el <i>forward</i> es el campo <b>0x10</b> de la matriz.
+  <code>CEntity.Placement</code> expone la <code>CMatrix</code> embebida en el offset 0x4. Sus ejes:
+  <code>right</code> (0x0), <code>at</code> (0x10) y <code>up</code> (0x20), más <code>pos</code> (0x30).
+  El vector <b>hacia delante</b> es el de <b>0x10</b> (en el wrapper, <code>Placement.at</code>).
 </div>
 
 <h2>Peds</h2>

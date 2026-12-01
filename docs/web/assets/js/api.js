@@ -8,6 +8,8 @@
   if (!Docs || !Docs.apiData) return;
 
   var TYPES = Docs.apiData.types;
+  var BY_NAME = {};
+  for (var bi = 0; bi < TYPES.length; bi++) BY_NAME[TYPES[bi].name] = TYPES[bi];
 
   /* ------------------------------------------------------------ helpers */
   function esc(s) { return Docs.escapeHtml(s == null ? '' : String(s)); }
@@ -259,7 +261,11 @@
     h += '<h1>' + esc(t.name) + ' <span class="' + (KIND_BADGE[t.kind] || 'badge') + '">' + esc(typeKindLabel(t)) + '</span></h1>';
     h += '<div class="api-meta">';
     h += '<code>' + esc(t.ns) + '</code>';
-    if (t.base) h += ' <span>· hereda de</span> <code>' + esc(t.base) + '</code>';
+    if (t.base) {
+      var bn = baseName(t);
+      var bt = bn && BY_NAME[bn];
+      h += ' <span>· hereda de</span> ' + (bt ? '<a href="#/' + esc(bt.id) + '"><code>' + esc(bt.name) + '</code></a>' : '<code>' + esc(t.base) + '</code>');
+    }
     if (t.size) h += ' <span>· tamaño</span> <code>' + esc(t.size) + '</code>';
     h += ' <span class="api-src">· fuente <code>' + esc(t.file + ':' + t.line) + '</code></span>';
     h += '</div>';
@@ -272,6 +278,7 @@
 
     if (t.kind === 'enum') {
       h += renderEnumValues(t);
+      h += renderRelated(t);
       return h;
     }
 
@@ -282,7 +289,82 @@
     h += renderSection('Campos', t.members.filter(function (m) { return m.kind === 'field'; }), t, anchors);
     h += renderSection('Eventos', t.members.filter(function (m) { return m.kind === 'event'; }), t, anchors);
     h += renderSection('Delegados', t.members.filter(function (m) { return m.kind === 'delegate'; }), t, anchors);
+    h += renderInherited(t);
+    h += renderRelated(t);
     return h;
+  }
+
+  /* ---------------------------------------------------- herencia / relacionados */
+  function baseName(t) {
+    if (!t.base) return null;
+    var b = t.base.split(',')[0].trim().replace(/<.*$/, '').trim();
+    return b || null;
+  }
+
+  function ancestors(t) {
+    var out = [], cur = t, guard = 0;
+    while (guard++ < 12) {
+      var bn = baseName(cur);
+      var bt = bn && BY_NAME[bn];
+      if (!bt) break;
+      out.push(bt); cur = bt;
+    }
+    return out;
+  }
+
+  function renderInherited(t) {
+    var anc = ancestors(t);
+    if (!anc.length) return '';
+    var h = '<h2>Miembros heredados</h2>';
+    for (var a = 0; a < anc.length; a++) {
+      var at = anc[a];
+      var aAnchors = buildAnchors(at);
+      var list = at.members.filter(function (m) { return m.name; });
+      if (!list.length) continue;
+      h += '<h3>De <a href="#/' + esc(at.id) + '">' + esc(at.name) + '</a></h3>';
+      h += '<ul class="api-inherited">';
+      for (var j = 0; j < list.length; j++) {
+        var m = list[j];
+        h += '<li><a href="#/' + esc(at.id) + '@' + esc(aAnchors.get(m)) + '"><code>' + esc(m.name) + '</code></a> ' +
+          '<span class="api-inherited-kind">' + KIND_LABEL[m.kind] + '</span></li>';
+      }
+      h += '</ul>';
+    }
+    return h;
+  }
+
+  /* Enlaces curados "Ver también" por clase. */
+  var RELATED = {
+    CFont: [['#/recetas-hud', 'Receta: HUD propio'], ['#/ref-dibujo', 'Guía: dibujo']],
+    CSprite2d: [['#/recetas-hud', 'Receta: HUD propio'], ['#/ref-dibujo', 'Guía: dibujo']],
+    CScreen: [['#/ref-dibujo', 'Guía: dibujo'], ['#/recetas-hud', 'Receta: HUD propio']],
+    CWorld: [['#/recetas-vehiculos', 'Receta: spawnear vehículo'], ['#/ref-mundo', 'Guía: mundo y streaming']],
+    CVehicle: [['#/recetas-vehiculos', 'Receta: spawnear vehículo'], ['#/ejemplo-spawner', 'Mod: spawner']],
+    CModelInfo: [['#/ref-mundo', 'Guía: mundo y streaming'], ['#/recetas-vehiculos', 'Receta: spawnear vehículo']],
+    CStreaming: [['#/ref-mundo', 'Guía: mundo y streaming']],
+    CPed: [['#/ref-entidades', 'Guía: entidades'], ['#/recetas-jugador', 'Receta: jugador']],
+    CPlayerPed: [['#/recetas-jugador', 'Receta: jugador'], ['#/ejemplo-trainer', 'Mod: trainer']],
+    CPlayerInfo: [['#/recetas-jugador', 'Receta: jugador'], ['#/ref-entidades', 'Guía: entidades']],
+    CRadar: [['#/ejemplo-territory', 'Mod: territorios'], ['#/ref-mundo', 'Guía: mundo']],
+    CWeather: [['#/ejemplo-trainer', 'Mod: trainer']],
+    CClock: [['#/ejemplo-trainer', 'Mod: trainer']],
+    Scripting: [['#/ref-scripting', 'Guía: scripting'], ['#/recetas-scripting', 'Receta: opcodes']],
+    ScriptCommands: [['#/ref-scripting', 'Guía: scripting'], ['#/recetas-scripting', 'Receta: opcodes']],
+    GameEvents: [['#/guia-eventos', 'Guía: eventos']],
+    Memory: [['#/guia-hooks', 'Guía: hooks']],
+    CPad: [['#/ref-input', 'Guía: input']],
+    D3D8Overlay: [['#/guia-d3d8', 'Guía: overlay D3D8']],
+    CTheZones: [['#/ejemplo-territory', 'Mod: territorios'], ['#/ref-mundo', 'Guía: mundo']]
+  };
+
+  function renderRelated(t) {
+    var rel = RELATED[t.id];
+    if (!rel || !rel.length) return '';
+    var h = '<h2>Ver también</h2><div class="card-grid">';
+    for (var i = 0; i < rel.length; i++) {
+      h += '<a class="card" href="' + rel[i][0] + '"><h3>' + esc(rel[i][1]) + '</h3></a>';
+    }
+    return h + '</div>';
   }
 
   /* --------------------------------------------------- búsqueda de miembros */

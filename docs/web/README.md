@@ -46,7 +46,8 @@ fusiona las clases `partial` y emite:
 
 Cada miembro incluye su **descripción** (de los comentarios XML del código o generada
 automáticamente a partir del nombre, tipo y parámetros), la **dirección nativa** (`nativo 0x…`) y,
-en propiedades/campos, el **offset** (`offset 0x…`) del objeto.
+en propiedades/campos, el **offset** (`offset 0x…`) del objeto. Las páginas de clase también
+listan los **miembros heredados** (con enlace a la clase base) y enlaces "Ver también".
 
 ### Buscar
 

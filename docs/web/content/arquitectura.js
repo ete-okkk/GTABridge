@@ -2,7 +2,7 @@ GTASDKDocs.page({
   id: 'arquitectura',
   group: 'empezar',
   title: 'Arquitectura',
-  order: 2,
+  order: 3,
   summary: 'Mapa del repositorio y flujo de arranque del loader hasta los plugins.',
   tags: ['arquitectura', 'estructura', 'repo', 'loader', 'pluginsloader', 'main', 'flujo'],
   body: `

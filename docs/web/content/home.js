@@ -28,10 +28,19 @@ GTASDKDocs.page({
   plugin-sdk. III y San Andreas van al final.
 </div>
 
+<div class="callout warn">
+  <span class="callout-title">Requiere GTA Vice City 1.0 EN</span>
+  Las direcciones del SDK son las de <code>gta-vc.exe</code> <b>1.0 EN</b>. En otro build las
+  direcciones no coinciden y el juego crashea. <code>GameInfo</code> lo detecta y solo instala los
+  eventos si coincide (mira <code>hooks: N</code> en la consola). Ver
+  <a href="#/ref-teclas">versiones</a>.
+</div>
+
 <h2>Empieza por aquí</h2>
 <div class="card-grid">
   <a class="card" href="#/api-index"><h3>Referencia API</h3><p>313 clases, structs y enums con sus miembros.</p></a>
   <a class="card" href="#/quickstart"><h3>Quickstart</h3><p>Compila el SDK, despliega y arranca tu primer plugin.</p></a>
+  <a class="card" href="#/plantilla-proyecto"><h3>Plantilla de proyecto</h3><p>El .csproj listo para copiar y pegar.</p></a>
   <a class="card" href="#/tutorial-plugin"><h3>Tu primer plugin</h3><p>Tutorial paso a paso, de cero a funcionar.</p></a>
   <a class="card" href="#/arquitectura"><h3>Arquitectura</h3><p>Mapa del repo y flujo de arranque del loader.</p></a>
   <a class="card" href="#/guia-hooks"><h3>Guía de hooks</h3><p>Cómo enganchar funciones nativas con HookEx.</p></a>

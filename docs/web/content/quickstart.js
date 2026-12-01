@@ -18,8 +18,14 @@ GTASDKDocs.page({
   <li><b>GTA Vice City 1.0 EN</b> con <i>Ultimate ASI Loader</i> (el juego ya trae <code>vorbisFile.dll</code>).</li>
 </ul>
 
-<h2>1. Compilar el SDK</h2>
-${Docs.bash`
+<div class="callout tip">
+  <span class="callout-title">¿Vas a escribir un plugin?</span>
+  No hace falta que adivines el proyecto: copia la
+  <a href="#/plantilla-proyecto">plantilla de proyecto (.csproj)</a>, que ya trae net48, AnyCPU,
+  la referencia al SDK y la copia automática a la carpeta del juego.
+</div>
+
+<h2>1. Compilar el SDK</h2>${Docs.bash`
 $MSB = "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe"
 $REF = "$env:TEMP\\opencode\\nf48\\build\\"
 

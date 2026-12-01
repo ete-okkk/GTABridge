@@ -2,7 +2,7 @@ GTASDKDocs.page({
   id: 'tutorial-plugin',
   group: 'empezar',
   title: 'Tu primer plugin (tutorial)',
-  order: 3,
+  order: 4,
   summary: 'Tutorial paso a paso: de un proyecto vacío a un plugin que lee el juego y dibuja.',
   tags: ['tutorial', 'primer plugin', 'paso a paso', 'principiante', 'hola mundo', 'proyecto'],
   body: `

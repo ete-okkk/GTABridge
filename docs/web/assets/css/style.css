@@ -458,6 +458,19 @@ pre.code:hover .copy-btn { opacity: 1; }
 }
 .api-chip code { background: none; border: none; padding: 0; color: var(--accent-2); }
 
+ul.api-inherited {
+  list-style: none;
+  margin: 8px 0 18px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+ul.api-inherited li { margin: 0; font-size: 13px; }
+ul.api-inherited code { background: none; border: none; padding: 0; color: var(--accent-2); }
+ul.api-inherited a:hover code { text-decoration: underline; }
+.api-inherited-kind { font-size: 10px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.4px; }
+
 table.api-params { margin: 12px 0 4px; font-size: 13.5px; }
 table.api-params th { font-size: 11px; }
 

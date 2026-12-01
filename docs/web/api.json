@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T17:12:24.662Z",
+ "generatedAt": "2026-12-01T17:19:19.354Z",
  "count": 313,
  "types": [
   {
@@ -9891,10 +9891,49 @@
     },
     {
      "kind": "field",
-     "name": "Key3",
-     "type": "CControllerKey Key0, Key1, Key2,",
+     "name": "Key0",
+     "type": "CControllerKey",
      "init": null,
-     "sig": "public CControllerKey Key0, Key1, Key2, Key3;",
+     "sig": "public CControllerKey Key0;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Key0.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Key1",
+     "type": "CControllerKey",
+     "init": null,
+     "sig": "public CControllerKey Key1;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Key1.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Key2",
+     "type": "CControllerKey",
+     "init": null,
+     "sig": "public CControllerKey Key2;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Key2.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Key3",
+     "type": "CControllerKey",
+     "init": null,
+     "sig": "public CControllerKey Key3;",
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
@@ -58095,14 +58134,40 @@
    "members": [
     {
      "kind": "field",
-     "name": "Z",
-     "type": "float X, Y,",
+     "name": "X",
+     "type": "float",
      "init": null,
-     "sig": "public float X, Y, Z;",
+     "sig": "public float X;",
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "Z.",
+     "summary": "Componente X (coordenada).",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Y",
+     "type": "float",
+     "init": null,
+     "sig": "public float Y;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Componente Y (coordenada).",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Z",
+     "type": "float",
+     "init": null,
+     "sig": "public float Z;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Componente Z (altura).",
      "note": "",
      "auto": true
     },
@@ -58616,7 +58681,7 @@
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "X.",
+     "summary": "Componente X (coordenada).",
      "note": "",
      "auto": true
     },
@@ -58629,7 +58694,7 @@
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "Y.",
+     "summary": "Componente Y (coordenada).",
      "note": "",
      "auto": true
     },

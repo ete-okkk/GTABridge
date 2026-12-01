@@ -73,7 +73,7 @@ public bool Spawn(string name)
     <tr><td>Comprobar <code>LoadState</code></td><td><code>LoadAllRequestedModels</code> puede tardar más de un frame; reintenta.</td></tr>
     <tr><td><code>CVehicle.Create</code></td><td>Elige la subclase por <code>eVehicleType</code>. Crear una moto como <code>CAutomobile</code> crashea.</td></tr>
     <tr><td><code>car.State = 4</code></td><td>Estado “colocado”; evita que el juego lo recoloque raro.</td></tr>
-    <tr><td>Forward en 0x10</td><td>En VC el <i>forward</i> de la matriz es el campo 0x10 (<code>GetForward() { return up; }</code>).</td></tr>
+    <tr><td>Forward en 0x10</td><td>En VC el <i>forward</i> de la matriz es el campo 0x10 (en el wrapper, <code>Placement.at</code>).</td></tr>
     <tr><td><code>CWorld.Add</code></td><td>Sin esto, la entidad existe pero no entra en el mundo.</td></tr>
   </tbody>
 </table>
