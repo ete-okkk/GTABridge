@@ -9,7 +9,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 10, handling).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 11, animacion/cutscene).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -60,101 +60,63 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 10 - Handling (cHandlingDataMgr, tHandlingData, tBikeHandlingData,
-        //  tBoatHandlingData, tFlyingHandlingData)
+        //  Bloque 11 - Animacion / cutscene (AnimBlendFrameData, AnimAssociationData,
+        //  CAnimationStyleDescriptor, CAnimBlendAssocGroup, CAnimBlendClumpData,
+        //  CCutsceneMgr, CCutsceneObject)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 10 (handling) TESTS =====");
+            Console.WriteLine("===== BLOQUE 11 (animacion/cutscene) TESTS =====");
 
-            // ---- Tamanos / layout ----
+            // ---- Tamanos ----
             try
             {
-                Console.WriteLine($"sizes: tHandlingData=0x{tHandlingData._Size:X} tBikeHandlingData=0x{tBikeHandlingData._Size:X} tBoatHandlingData=0x{tBoatHandlingData._Size:X} tFlyingHandlingData=0x{tFlyingHandlingData._Size:X} cHandlingDataMgr=0x{cHandlingDataMgr._Size:X}  (esperado: 0xDC/0x40/0x3C/0x4C/0x61FC)");
-                Console.WriteLine($"marshalled: tBike=0x{Marshal.SizeOf(typeof(tBikeHandlingData)):X} tBoat=0x{Marshal.SizeOf(typeof(tBoatHandlingData)):X} tFlying=0x{Marshal.SizeOf(typeof(tFlyingHandlingData)):X}");
+                Console.WriteLine($"sizes: AnimBlendFrameData=0x{Marshal.SizeOf(typeof(AnimBlendFrameData)):X} AnimAssociationData=0x{Marshal.SizeOf(typeof(AnimAssociationData)):X} CAnimationStyleDescriptor=0x{Marshal.SizeOf(typeof(CAnimationStyleDescriptor)):X} CAnimBlendAssocGroup=0x{Marshal.SizeOf(typeof(CAnimBlendAssocGroup)):X} CAnimBlendClumpData=0x{Marshal.SizeOf(typeof(CAnimBlendClumpData)):X}  (esperado: 0x18/0x2C/0x18/0x14/0x14)");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- gHandlingDataMgr: escalares ----
+            // ---- Layout: escribir structs y comprobar offsets nativos crudos ----
             try
             {
-                var mgr = cHandlingDataMgr.Instance;
-                Console.WriteLine($"gHandlingDataMgr @0x{cHandlingDataMgr.InstanceAddress:X}: field0={mgr.Field0:F4} field4={mgr.Field4:F4} field8={mgr.Field8:F4} fieldC={mgr.FieldC:F4} field10={mgr.Field10:F4}");
-            }
-            catch (Exception ex) { Console.WriteLine($"mgr scalars error: {ex.Message}"); }
+                int m = Memory.AllocateZeroed(0x40).ToInt32();
 
-            // ---- Vehicle handling: GetHandlingId(nombre) -> indice -> datos ----
+                Memory.WriteStruct(m, new AnimBlendFrameData { Flags = 0xAABBCCDD, Offset = new CVector(1f, 2f, 3f), Frame = (IntPtr)0x1234, NodeId = 7 });
+                Console.WriteLine($"AnimBlendFrameData: flags@0x0=0x{Memory.ReadUInt32(m + 0x0):X} offX@0x4={Memory.ReadFloat(m + 0x4)} frame@0x10=0x{Memory.ReadInt32(m + 0x10):X} nodeId@0x14={Memory.ReadUInt32(m + 0x14)}");
+
+                Memory.WriteStruct(m, new AnimAssociationData { NumBlendNodes = 3, AnimGroup = 5, BlendAmount = 0.25f, AnimId = 12, Flags = 0x10 });
+                Console.WriteLine($"AnimAssociationData: nodes@0x8={Memory.ReadUInt16(m + 0x8)} group@0xA={Memory.ReadUInt16(m + 0xA)} blend@0x14={Memory.ReadFloat(m + 0x14)} animId@0x28={Memory.ReadInt16(m + 0x28)} flags@0x2A=0x{Memory.ReadUInt16(m + 0x2A):X}");
+
+                Memory.WriteStruct(m, new CAnimBlendAssocGroup { AnimBlock = (IntPtr)0xAAAA, Associations = (IntPtr)0xBBBB, NumAnimations = 9, IdOffset = 2, GroupId = 4 });
+                Console.WriteLine($"CAnimBlendAssocGroup: animBlock@0x0=0x{Memory.ReadInt32(m + 0x0):X} assoc@0x4=0x{Memory.ReadInt32(m + 0x4):X} num@0x8={Memory.ReadUInt32(m + 0x8)} idOff@0xC={Memory.ReadInt32(m + 0xC)} group@0x10={Memory.ReadInt32(m + 0x10)}");
+
+                Memory.WriteStruct(m, new CAnimationStyleDescriptor { ModelIndex = 130, AnimsCount = 8 });
+                Console.WriteLine($"CAnimationStyleDescriptor: modelIdx@0x8={Memory.ReadInt32(m + 0x8)} anims@0xC={Memory.ReadInt32(m + 0xC)}");
+
+                Memory.WriteStruct(m, new CAnimBlendClumpData { NumFrames = 4, PedPositionPtr = (IntPtr)0xDDDD, FramesPtr = (IntPtr)0xCCCC });
+                Console.WriteLine($"CAnimBlendClumpData: listNext@0x0=0x{Memory.ReadInt32(m + 0x0):X} numFrames@0x8={Memory.ReadInt32(m + 0x8)} pedPos@0xC=0x{Memory.ReadInt32(m + 0xC):X} frames@0x10=0x{Memory.ReadInt32(m + 0x10):X}");
+            }
+            catch (Exception ex) { Console.WriteLine($"layout error: {ex.Message}"); }
+
+            // ---- CCutsceneMgr: globales + GetCutsceneTimeInMilliseconds ----
             try
             {
-                var mgr = cHandlingDataMgr.Instance;
-                int id = mgr.GetHandlingId("LANDSTAL");
-                Console.WriteLine($"GetHandlingId(\"LANDSTAL\") -> {id}");
-                int[] probar = (id >= 0 && id < cHandlingDataMgr.VehicleHandlingCount) ? new[] { id } : new[] { 0, 1 };
-                foreach (int i in probar)
-                {
-                    var h = mgr.GetVehicleHandling(i);
-                    var t = h.TransmissionData;
-                    Console.WriteLine($"  vehHandling[{i}]: id={h.VehicleId} mass={h.Mass:F0} turnMass={h.TurnMass:F0} dim=({h.Dimensions.X:F2},{h.Dimensions.Y:F2},{h.Dimensions.Z:F2}) comZ={h.CentreOfMass.Z:F3} sub={h.PercentSubmerged} buoy={h.BuoyancyForce:F2}");
-                    Console.WriteLine($"    transmission: nGears={t.NumberOfGears} driveType={t.DriveType} engineType={t.EngineType} maxSpeed={t.MaxSpeed:F1} engineAccel={t.EngineAcceleration:F3}");
-                    Console.WriteLine($"    misc: brakeDecel={h.BrakeDeceleration:F2} brakeBias={h.BrakeBias:F2} steerLock={h.SteeringLock:F2} tractionLoss={h.TractionLoss:F3} collDmgMult={h.CollisionDamageMultiplier:F3} monetary={h.MonetaryValue} frontLights={h.FrontLights} rearLights={h.RearLights}");
-                }
+                Console.WriteLine($"CCutsceneMgr: running={CCutsceneMgr.Running} numObjs={CCutsceneMgr.NumCutsceneObjs} objPtr=0x{CCutsceneMgr.CutsceneObjects.ToInt32():X} namePtr=0x{CCutsceneMgr.CutsceneName.ToInt32():X} timeMs={CCutsceneMgr.GetCutsceneTimeInMilliseconds()}");
             }
-            catch (Exception ex) { Console.WriteLine($"vehicle handling error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CCutsceneMgr error: {ex.Message}"); }
 
-            // ---- Bike / Flying / Boat ----
+            // ---- CCutsceneObject: offsets de los campos nuevos (sobre memoria propia) ----
             try
             {
-                var mgr = cHandlingDataMgr.Instance;
-                var b = mgr.GetBikeHandling(0);
-                Console.WriteLine($"bikeHandling[0]: id={b.VehicleId} maxLean={b.MaxLean:F2} desLean={b.DesLean:F2} wheelieAng={b.WheelieAng:F2} stoppieAng={b.StoppieAng:F2}");
-                var fl = mgr.GetFlyingHandling(0);
-                Console.WriteLine($"flyingHandling[0]: id={fl.VehicleId} thrust={fl.Thrust:F2} yaw={fl.Yaw:F4} roll={fl.Roll:F4} pitch={fl.Pitch:F4} moveRes={fl.MoveRes:F2}");
-                var bo = mgr.GetBoatHandling(0);
-                Console.WriteLine($"boatHandling[0]: id={bo.VehicleId} thrustY={bo.ThrustY:F2} thrustZ={bo.ThrustZ:F2} aqPlaneForce={bo.AqPlaneForce:F2} waveAudioMult={bo.WaveAudioMult:F2}");
+                int m = Memory.AllocateZeroed(CCutsceneObject._Size).ToInt32();
+                var co = new CCutsceneObject(m);
+                co.CutsceneShadow = (IntPtr)0x1111;
+                co.AttachTo = (IntPtr)0x2222;
+                co.AttachmentObject = (IntPtr)0x3333;
+                Console.WriteLine($"CCutsceneObject (size 0x{CCutsceneObject._Size:X}): shadow@0x194=0x{Memory.ReadInt32(m + 0x194):X} attachTo@0x198=0x{Memory.ReadInt32(m + 0x198):X} attachObj@0x19C=0x{Memory.ReadInt32(m + 0x19C):X}");
             }
-            catch (Exception ex) { Console.WriteLine($"bike/flying/boat error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"CCutsceneObject error: {ex.Message}"); }
 
-            // ---- GetFlyingPointer / GetBoatPointer: punteros dentro del array ----
-            try
-            {
-                var mgr = cHandlingDataMgr.Instance;
-                IntPtr fp = mgr.GetFlyingPointer(0);
-                IntPtr bp = mgr.GetBoatPointer(0);
-                int expF = cHandlingDataMgr.InstanceAddress + cHandlingDataMgr.FlyingHandlingOffset;
-                int expB = cHandlingDataMgr.InstanceAddress + cHandlingDataMgr.BoatHandlingOffset;
-                Console.WriteLine($"GetFlyingPointer(0)=0x{fp.ToInt32():X} (esperado 0x{expF:X})");
-                Console.WriteLine($"GetBoatPointer(0)=0x{bp.ToInt32():X} (esperado 0x{expB:X})");
-                if (fp != IntPtr.Zero)
-                {
-                    var fl2 = Memory.ReadStruct<tFlyingHandlingData>(fp.ToInt32());
-                    Console.WriteLine($"  flying[0] via ptr: id={fl2.VehicleId} thrust={fl2.Thrust:F2}");
-                }
-            }
-            catch (Exception ex) { Console.WriteLine($"pointer error: {ex.Message}"); }
-
-            // ---- ConvertDataToGameUnits sobre memoria propia stock ----
-            try
-            {
-                var mgr = cHandlingDataMgr.Instance;
-                IntPtr mem = Memory.AllocateZeroed(tHandlingData._Size);
-                var h = new tHandlingData(mem);
-                h.Mass = 2000f; h.TurnMass = 5000f; h.BrakeDeceleration = 8f; h.CollisionDamageMultiplier = 1f; h.SeatOffsetDistance = 0.5f;
-                mgr.ConvertDataToGameUnits(h);
-                Console.WriteLine($"ConvertDataToGameUnits(scratch): mass={h.Mass:F1} turnMass={h.TurnMass:F1} brakeDecel={h.BrakeDeceleration:F2} collDmgMult={h.CollisionDamageMultiplier:F4} seatOffset={h.SeatOffsetDistance:F3}");
-            }
-            catch (Exception ex) { Console.WriteLine($"ConvertDataToGameUnits error: {ex.Message}"); }
-
-            // ---- Round-trip de structs (bike/flying/boat) por memoria ----
-            try
-            {
-                IntPtr mem = Memory.AllocateZeroed(tBikeHandlingData._Size);
-                Memory.WriteStruct(mem.ToInt32(), new tBikeHandlingData { VehicleId = 77, MaxLean = 0.5f, DesLean = 0.1f });
-                var b2 = Memory.ReadStruct<tBikeHandlingData>(mem.ToInt32());
-                Console.WriteLine($"tBikeHandlingData round-trip: id={b2.VehicleId} maxLean={b2.MaxLean} desLean={b2.DesLean}");
-            }
-            catch (Exception ex) { Console.WriteLine($"struct round-trip error: {ex.Message}"); }
-
-            Console.WriteLine("cHandlingDataMgr: Initialise/LoadHandlingData/FindExactWord NO se invocan (side effects / recarga de fichero)");
+            Console.WriteLine("CCutsceneObject: ctor/CreateShadow NO se invocan (crean sombras/recursos RW)");
             Console.WriteLine("===== FIN TESTS =====");
         }
 

@@ -220,6 +220,13 @@
     <Compile Include="ViceCity\tBoatHandlingData.cs" />
     <Compile Include="ViceCity\tFlyingHandlingData.cs" />
     <Compile Include="ViceCity\cHandlingDataMgr.cs" />
+    <Compile Include="ViceCity\AnimBlendFrameData.cs" />
+    <Compile Include="ViceCity\AnimAssociationData.cs" />
+    <Compile Include="ViceCity\CAnimationStyleDescriptor.cs" />
+    <Compile Include="ViceCity\CAnimBlendAssocGroup.cs" />
+    <Compile Include="ViceCity\CAnimBlendClumpData.cs" />
+    <Compile Include="ViceCity\CCutsceneMgr.cs" />
+    <Compile Include="ViceCity\CCutsceneObject.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
