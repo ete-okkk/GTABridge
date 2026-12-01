@@ -20,11 +20,24 @@ namespace VCTest
         private readonly Scripting _scripting = new Scripting();
         private bool _drawBloque5Text;
 
+        // D3D8 overlay test state.
+        private bool _overlayDraw = true;
+        private int _endSceneCount;
+        private int _presentCount;
+        private bool _overlayReported;
+        private IntPtr _quadVerts = IntPtr.Zero;
+
         public VCTest(string[] cmdLine)
         {
             AllocConsole();
             GameTicking += GameTick;
             GameEvents.Draw += OnDraw;
+
+            // D3D8 overlay: draw a quad over the finished scene while _overlayDraw is on.
+            D3D8Overlay.EndScene += OnEndScene;
+            D3D8Overlay.Present += OnPresent;
+            D3D8Overlay.PreReset += OnPreReset;
+            D3D8Overlay.PostReset += OnPostReset;
         }
 
         void GameTick()
@@ -78,6 +91,92 @@ namespace VCTest
             {
                 TestFaseEBloque6();
             }
+
+            // ===== D3D8 overlay ===== (Insert = toggle dibujo, Delete = estado)
+            if (IsKeyJustPressed(Keys.Insert))
+            {
+                _overlayDraw = !_overlayDraw;
+                Console.WriteLine($"[D3D8] dibujo de overlay = {_overlayDraw}  (installed={D3D8Overlay.Installed}, device=0x{D3D8Overlay.Device.ToInt32():X})");
+            }
+            if (IsKeyJustPressed(Keys.Delete))
+            {
+                TestD3DOverlay();
+            }
+        }
+
+        // ===== D3D8 overlay =====
+        void OnEndScene(IntPtr device)
+        {
+            _endSceneCount++;
+            if (!_overlayDraw)
+                return;
+
+            try { DrawOverlayQuad(); }
+            catch (Exception ex) { Console.WriteLine($"[D3D8] draw error: {ex.Message}"); }
+
+            if (!_overlayReported)
+            {
+                _overlayReported = true;
+                Console.WriteLine($"[D3D8] EndScene OK (device=0x{device.ToInt32():X}): quad magenta dibujado arriba-izquierda");
+            }
+        }
+
+        void OnPresent(IntPtr device) { _presentCount++; }
+        void OnPreReset(IntPtr device) { Console.WriteLine($"[D3D8] PreReset  device=0x{device.ToInt32():X}"); }
+        void OnPostReset(IntPtr device) { Console.WriteLine($"[D3D8] PostReset device=0x{device.ToInt32():X}"); }
+
+        void DrawOverlayQuad()
+        {
+            if (D3D8Overlay.Device == IntPtr.Zero)
+                return;
+            if (_quadVerts == IntPtr.Zero)
+                _quadVerts = Marshal.AllocHGlobal(4 * 20);
+
+            float x0 = 20f, y0 = 20f, x1 = 220f, y1 = 90f;
+            int color = unchecked((int)0xA0FF00FF);
+            WriteD3DVertex(_quadVerts, 0, x0, y0, color);
+            WriteD3DVertex(_quadVerts, 1, x1, y0, color);
+            WriteD3DVertex(_quadVerts, 2, x0, y1, color);
+            WriteD3DVertex(_quadVerts, 3, x1, y1, color);
+
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_LIGHTING, 0);
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_ZENABLE, 0);
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_CULLMODE, D3D8Overlay.D3DCULL_NONE);
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_FOGENABLE, 0);
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_ALPHABLENDENABLE, 1);
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_SRCBLEND, D3D8Overlay.D3DBLEND_SRCALPHA);
+            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_DESTBLEND, D3D8Overlay.D3DBLEND_INVSRCALPHA);
+            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_COLOROP, D3D8Overlay.D3DTOP_SELECTARG1);
+            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_COLORARG1, D3D8Overlay.D3DTA_DIFFUSE);
+            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_ALPHAOP, D3D8Overlay.D3DTOP_SELECTARG1);
+            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_ALPHAARG1, D3D8Overlay.D3DTA_DIFFUSE);
+            D3D8Overlay.SetVertexShader(D3D8Overlay.D3DFVF_XYZRHW | D3D8Overlay.D3DFVF_DIFFUSE);
+            D3D8Overlay.DrawPrimitiveUP(D3D8Overlay.D3DPT_TRIANGLESTRIP, 2, _quadVerts, 20);
+        }
+
+        void WriteD3DVertex(IntPtr baseAddress, int index, float x, float y, int color)
+        {
+            int p = baseAddress.ToInt32() + index * 20;
+            Memory.WriteFloat(p, x);        // x
+            Memory.WriteFloat(p + 4, y);    // y
+            Memory.WriteFloat(p + 8, 0f);   // z
+            Memory.WriteFloat(p + 12, 1f);  // rhw
+            Memory.WriteInt32(p + 16, color);
+        }
+
+        void TestD3DOverlay()
+        {
+            Console.WriteLine("===== D3D8 OVERLAY TESTS =====");
+            IntPtr dev = D3D8Overlay.GetDevice();
+            Console.WriteLine($"installed={D3D8Overlay.Installed} device=0x{dev.ToInt32():X}");
+            if (dev != IntPtr.Zero)
+            {
+                int vt = Memory.ReadInt32(dev.ToInt32());
+                Console.WriteLine($"  vtable=0x{vt:X}");
+                Console.WriteLine($"  vtbl[14 Reset]=0x{Memory.ReadInt32(vt + 14 * 4):X}  vtbl[15 Present]=0x{Memory.ReadInt32(vt + 15 * 4):X}  vtbl[35 EndScene]=0x{Memory.ReadInt32(vt + 35 * 4):X}");
+            }
+            Console.WriteLine($"  EndScene calls={_endSceneCount}  Present calls={_presentCount}  (dibujo={_overlayDraw})");
+            Console.WriteLine("===== FIN TESTS =====");
         }
 
         void TestFaseEBloque6()

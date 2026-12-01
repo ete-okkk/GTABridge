@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace GTASDK.ViceCity
@@ -63,6 +64,37 @@ namespace GTASDK.ViceCity
                 GameEvents.SetKeySampler(CPad.IsKeyDown);
 
                 InstallHooks();
+
+                // Bring the D3D8 overlay up on its own thread: the renderer does not exist yet at
+                // this point, and installing an EasyHook detour from inside another hook could
+                // block on EasyHook's ACL barrier.
+                StartD3DOverlay();
+            }
+        }
+
+        private static Thread _d3dThread;
+
+        private static void StartD3DOverlay()
+        {
+            if (_d3dThread != null)
+                return;
+
+            _d3dThread = new Thread(D3DOverlayLoop)
+            {
+                IsBackground = true,
+                Name = "GTASDK.D3D8Overlay"
+            };
+            _d3dThread.Start();
+        }
+
+        private static void D3DOverlayLoop()
+        {
+            // Wait for the renderer to create its device, then install the vtable hooks once.
+            while (!D3D8Overlay.Installed)
+            {
+                if (D3D8Overlay.GetDevice() != IntPtr.Zero)
+                    D3D8Overlay.TryInstall();
+                Thread.Sleep(100);
             }
         }
 

@@ -184,6 +184,7 @@
     <Compile Include="ViceCity\CProjectileInfo.cs" />
     <Compile Include="ViceCity\CAnimManager.cs" />
     <Compile Include="ViceCity\cAudio.cs" />
+    <Compile Include="ViceCity\D3DOverlay.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
