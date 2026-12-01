@@ -248,12 +248,6 @@ namespace VCTrainer
                 if (w < 64f || h < 64f) { w = 640f; h = 448f; } // fallback seguro
                 float s = h / BaseHeight;                       // factor de resolucion
 
-                if (!_hudLoggedOnce)
-                {
-                    _hudLoggedOnce = true;
-                    Console.WriteLine($"[VCTrainer] HUD: espacio {w:0}x{h:0}, escala {s:0.###}");
-                }
-
                 // --- fuente HEADING (la de los titulos de GTA VC) ---
                 CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);
                 CFont.SetPropOn();
@@ -283,6 +277,13 @@ namespace VCTrainer
                 contentW = Math.Max(contentW, TextWidth(status));
                 float panelW = contentW + pad * 2f;
                 float panelX = (w - panelW) * 0.5f;
+
+                if (!_hudLoggedOnce)
+                {
+                    _hudLoggedOnce = true;
+                    Console.WriteLine(
+                        $"[VCTrainer] HUD: espacio {w:0}x{h:0}, escala {s:0.###}, anchoTexto {contentW:0}, panel {panelX:0}+{panelW:0}");
+                }
 
                 // --- panel: borde (exterior) + fondo (interior) ---
                 CRect outer = new CRect(panelX, panelY, panelX + panelW, panelY + panelH);
@@ -342,7 +343,9 @@ namespace VCTrainer
         /// <summary>Ancho del texto en el espacio del HUD (CFont::GetStringWidth).</summary>
         private static float TextWidth(string text)
         {
-            float w = CFont.GetStringWidth(text, false);
+            // OJO: el 2º argumento debe ser TRUE; con FALSE GetStringWidth (0x550650) se detiene
+            // en el primer espacio (mide solo la primera palabra) -> panel demasiado estrecho.
+            float w = CFont.GetStringWidth(text, true);
             return w > 0f ? w : 0f;
         }
 
