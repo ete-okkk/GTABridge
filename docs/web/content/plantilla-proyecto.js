@@ -43,6 +43,8 @@ ${Docs.xml`
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <!-- Carpeta del juego donde se despliega el plugin. Se puede sobrescribir: /p:GameFolder=... -->
+    <GameFolder Condition=" '$(GameFolder)' == '' ">C:\\Program Files (x86)\\Grand Theft Auto Vice City\\GTASDK.NET\\</GameFolder>
   </PropertyGroup>
 
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -61,9 +63,6 @@ ${Docs.xml`
 
   <!-- Copia automatica al terminar el build (plugin + GTASDKNET.dll) -->
   <Target Name="CopyToGameFolder" AfterTargets="Build">
-    <PropertyGroup>
-      <GameFolder>C:\\Program Files (x86)\\Grand Theft Auto Vice City\\GTASDK.NET\\</GameFolder>
-    </PropertyGroup>
     <MakeDir Directories="$(GameFolder)" Condition="!Exists('$(GameFolder)')" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameFolder)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(GameFolder)" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />

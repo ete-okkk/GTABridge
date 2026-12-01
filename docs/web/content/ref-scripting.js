@@ -121,6 +121,7 @@ CRunningScript s2 = CTheScripts.StartNewScript(0x1000);
 <h2>Ver también</h2>
 <div class="card-grid">
   <a class="card" href="#/recetas-scripting"><h3>Receta: opcodes →</h3><p>Casos concretos.</p></a>
+  <a class="card" href="#/recetas-personaje"><h3>Receta: personaje especial →</h3><p>Cambiar el modelo del jugador y dar armas.</p></a>
   <a class="card" href="#/ref-mundo"><h3>Mundo →</h3><p>Alternativas nativas a los opcodes.</p></a>
 </div>
 `

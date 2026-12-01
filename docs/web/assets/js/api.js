@@ -223,7 +223,15 @@
     var h = '<h2>Valores</h2><table><thead><tr><th>Nombre</th><th>Valor</th><th>Descripción</th></tr></thead><tbody>';
     for (var i = 0; i < t.enumValues.length; i++) {
       var v = t.enumValues[i];
-      h += '<tr><td><code>' + esc(v.name) + '</code></td><td><code>' + esc(v.value || '') + '</code></td><td>' +
+      var val = esc(v.value || '');
+      if (typeof v.num === 'number') {
+        var hex = '0x' + v.num.toString(16).toUpperCase();
+        var dec = String(v.num);
+        var primary = (v.value && /^0x/i.test(v.value)) ? hex : dec;
+        var alt = primary === dec ? hex : dec;
+        val = primary + ' <span class="muted small">' + alt + '</span>';
+      }
+      h += '<tr><td><code>' + esc(v.name) + '</code></td><td><code>' + val + '</code></td><td>' +
         esc(v.summary || '') + '</td></tr>';
     }
     return h + '</tbody></table>';

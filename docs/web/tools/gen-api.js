@@ -533,12 +533,25 @@ function analyzeFile(file, defaultNs) {
     // enum: valores
     if (stack.length && stack[stack.length - 1].type.kind === 'enum'
         && depth === stack[stack.length - 1].depth + 1) {
-      const em = /^\s*([A-Za-z_]\w*)\s*(?:=\s*([^,;]+?))?\s*[,;]?/.exec(line);
+      const et = stack[stack.length - 1].type;
+      // El valor puede ser decimal, hex (0x1B1) o una expresión. Se captura completo
+      // (greedy + anclado a fin de línea) para no truncarlo a su primer carácter.
+      const em = /^\s*([A-Za-z_]\w*)\s*(?:=\s*([^,;]+))?\s*[,;]?\s*$/.exec(line);
       if (em && !RE_MEMBER.test(line)) {
         const d = docsAbove(lines, i);
-        stack[stack.length - 1].type.enumValues.push({
+        const raw = em[2] ? em[2].trim() : null;
+        let num = null;
+        if (raw != null) {
+          if (/^0x[0-9a-f]+$/i.test(raw)) num = parseInt(raw, 16);
+          else if (/^-?\d+$/.test(raw)) num = parseInt(raw, 10);
+        } else if (typeof et._enumPrev === 'number') {
+          num = et._enumPrev + 1;   // valor implícito: anterior + 1
+        }
+        if (typeof num === 'number') et._enumPrev = num;
+        et.enumValues.push({
           name: em[1],
-          value: em[2] ? em[2].trim() : null,
+          value: raw != null ? raw : (num != null ? String(num) : null),
+          num: num,
           summary: parseXml(d.xml).summary || ''
         });
       }
@@ -733,6 +746,7 @@ function main() {
   // Descripciones automáticas para lo que no tenga doc XML
   let autoCount = 0, paramCount = 0;
   for (const t of all) {
+    delete t._enumPrev;
     describeType(t);
     for (const m of t.members) {
       const d = describeMember(t, m);
