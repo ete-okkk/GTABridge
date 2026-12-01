@@ -181,7 +181,7 @@ namespace VCTest
 
         void TestFaseEBloque4()
         {
-            Console.WriteLine("===== FASE E BLOQUE 4 TESTS =====");
+            Console.WriteLine("===== FASE E BLOQUE 4 TESTS ===== [build v2: bool-marshal-fix]");
 
             var player = CPed.FindPlayerPed();
             CVector ppos = player.Placement.pos;
@@ -254,7 +254,10 @@ namespace VCTest
                 var ziHere = CTheZones.GetZoneInfo(ref ppos, 1);
                 Console.WriteLine($"  GetZoneInfo(player,1)={(ziHere != null ? "CZoneInfo @0x" + ziHere.BaseAddress.ToString("X") + " carDensity=" + ziHere.CarDensity + " pedDensity=" + ziHere.PedDensity : "null")}");
                 bool inside = CTheZones.PointLiesWithinZone(ref ppos, nav0);
-                Console.WriteLine($"  PointLiesWithinZone(player, navZone[0])={inside}");
+                bool managedInside = ppos.X >= nav0.X1 && ppos.X <= nav0.X2
+                                  && ppos.Y >= nav0.Y1 && ppos.Y <= nav0.Y2
+                                  && ppos.Z >= nav0.Z1 && ppos.Z <= nav0.Z2;
+                Console.WriteLine($"  PointLiesWithinZone(player, navZone[0])={inside}  (managed={managedInside}; px={ppos.X:F1} navX=[{nav0.X1:F1},{nav0.X2:F1}])");
                 IntPtr zi = Memory.AllocateZeroed(0x44);
                 var czInfo = new CZoneInfo(zi);
                 short r = CTheZones.GetZoneInfoForTimeOfDay(ref ppos, czInfo);
