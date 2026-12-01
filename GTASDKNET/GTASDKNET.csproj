@@ -123,6 +123,7 @@
     <Compile Include="ViceCity\CPlaceable.cs" />
     <Compile Include="ViceCity\CRunningScript.cs" />
     <Compile Include="Base\CRect.cs" />
+    <Compile Include="Base\CRGBA.cs" />
     <Compile Include="ViceCity\CStreaming.cs" />
     <Compile Include="ViceCity\CStreamingInfo.cs" />
     <Compile Include="ViceCity\CVehicle.fields.cs" />
@@ -174,6 +175,11 @@
     <Compile Include="ViceCity\CZoneInfo.cs" />
     <Compile Include="ViceCity\CTheZones.cs" />
     <Compile Include="ViceCity\CScene.cs" />
+    <Compile Include="ViceCity\CText.cs" />
+    <Compile Include="ViceCity\CFont.cs" />
+    <Compile Include="ViceCity\CSprite2d.cs" />
+    <Compile Include="ViceCity\CScreen.cs" />
+    <Compile Include="ViceCity\CMenuManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

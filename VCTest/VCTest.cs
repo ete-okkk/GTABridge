@@ -18,11 +18,13 @@ namespace VCTest
     public class VCTest : VCPlugin
     {
         private readonly Scripting _scripting = new Scripting();
+        private bool _drawBloque5Text;
 
         public VCTest(string[] cmdLine)
         {
             AllocConsole();
             GameTicking += GameTick;
+            GameEvents.Draw += OnDraw;
         }
 
         void GameTick()
@@ -58,6 +60,103 @@ namespace VCTest
             {
                 TestFaseEBloque4();
             }
+
+            // ===== Fase E Bloque 5 test keys ===== (F8-F12 ya ocupadas -> F4)
+            if (IsKeyJustPressed(Keys.F4))
+            {
+                TestFaseEBloque5();
+            }
+        }
+
+        // Dibuja texto con CFont mientras _drawBloque5Text esté activo (se engancha al
+        // evento Draw = entrada de Render2dStuff).
+        void OnDraw()
+        {
+            if (!_drawBloque5Text) return;
+            try {
+                CRGBA yellow = new CRGBA(255, 255, 0, 255);
+                CRGBA white = new CRGBA(255, 255, 255, 255);
+                CFont.SetScale(0.45f, 0.9f);
+                CFont.SetBackgroundOff();
+                CFont.SetFontStyle((short)eFontStyle.FONT_STANDARD);
+                CFont.SetColor(ref yellow);
+                CFont.PrintString(0.05f, 0.05f, "GTASDK - Bloque 5 (CFont/CText/CRGBA)");
+                CFont.SetColor(ref white);
+                CFont.PrintString(0.05f, 0.09f, "dibujado on-screen OK");
+            } catch (Exception ex) { Console.WriteLine("OnDraw error: " + ex.Message); }
+        }
+
+        void TestFaseEBloque5()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 5 TESTS =====");
+
+            // ---- CRGBA (managed) ----
+            try {
+                CRGBA c = new CRGBA(0x11, 0x22, 0x33, 0x44);
+                Console.WriteLine($"CRGBA: {c} ToInt=0x{c.ToInt():X8} ToIntARGB=0x{c.ToIntARGB():X8} size={Marshal.SizeOf(typeof(CRGBA))}");
+                CRGBA c2 = new CRGBA(0x44332211u);
+                Console.WriteLine($"  from uint 0x44332211 -> {c2}");
+            } catch (Exception ex) { Console.WriteLine($"CRGBA error: {ex.Message}"); }
+
+            // ---- CScreen ----
+            try {
+                Console.WriteLine($"CScreen: {CScreen.Width}x{CScreen.Height} (max {CScreen.MaximumWidth}x{CScreen.MaximumHeight}) center=({CScreen.CenterX},{CScreen.CenterY})");
+            } catch (Exception ex) { Console.WriteLine($"CScreen error: {ex.Message}"); }
+
+            // ---- CText / GXT ----
+            try {
+                CText t = CText.TheText;
+                CKeyArray ka = t.KeyArray;
+                Console.WriteLine($"CText.TheText @0x{t.BaseAddress:X}: keys={ka.Count} entries@0x{ka.Entries.ToInt32():X} data.numChars={t.Data.NumChars} encoding={t.Encoding}");
+                for (int i = 0; i < Math.Min(8, ka.Count); i++) {
+                    CKeyEntry e = ka[i];
+                    if (e == null) continue;
+                    string txt = e.Text ?? "<null>";
+                    if (txt.Length > 40) txt = txt.Substring(0, 40) + "...";
+                    Console.WriteLine($"  key[{i}] '{e.Key}' = '{txt}'");
+                }
+                if (ka.Count > 0) {
+                    string k0 = ka[0].Key;
+                    string v0 = t.Get(k0) ?? "<null>";
+                    if (v0.Length > 40) v0 = v0.Substring(0, 40) + "...";
+                    Console.WriteLine($"  Get('{k0}') -> '{v0}'");
+                }
+            } catch (Exception ex) { Console.WriteLine($"CText error: {ex.Message}"); }
+
+            // ---- CFont.Details / RenderState ----
+            try {
+                CFontDetails d = CFont.Details;
+                Console.WriteLine($"CFont.Details @0x{d.BaseAddress:X}: color={d.Color} scale=({d.Scale.X:F2},{d.Scale.Y:F2}) alpha={d.Alpha:F2} style={d.FontStyle} propOn={d.PropOn} shadowPos={d.ShadowPos} dropColor={d.DropColor}");
+                CFontRenderState rs = CFont.RenderState;
+                Console.WriteLine($"CFont.RenderState @0x{rs.BaseAddress:X}: pos=({rs.TextPosX:F1},{rs.TextPosY:F1}) size=({rs.TextSizeX:F2},{rs.TextSizeY:F2}) color={rs.Color} style={rs.FontStyle}");
+            } catch (Exception ex) { Console.WriteLine($"CFont error: {ex.Message}"); }
+
+            // ---- CFont.GetStringWidth ----
+            try {
+                float w = CFont.GetStringWidth("GTASDK", false);
+                Console.WriteLine($"CFont.GetStringWidth('GTASDK',false)={w:F2}");
+            } catch (Exception ex) { Console.WriteLine($"GetStringWidth error: {ex.Message}"); }
+
+            // ---- CSprite2d globales ----
+            try {
+                Console.WriteLine($"CSprite2d: nearScreenZ={CSprite2d.NearScreenZ:F4} recipNearClip={CSprite2d.RecipNearClip:F6} nextBufferIndex={CSprite2d.NextBufferIndex} nextBufferVertex={CSprite2d.NextBufferVertex} vertices@0x{CSprite2d.Vertices.ToInt32():X}");
+            } catch (Exception ex) { Console.WriteLine($"CSprite2d error: {ex.Message}"); }
+
+            // ---- CMenuManager ----
+            try {
+                CMenuManager mm = CMenuManager.FrontEndMenuManager;
+                Console.WriteLine($"CMenuManager @0x{mm.BaseAddress:X}: active={mm.MenuActive} page={mm.CurrentMenuPage} gameNotLoaded={mm.GameNotLoaded} lang={mm.PrefsLanguage} videoMode={mm.PrefsVideoMode}/{mm.DisplayVideoMode} hud={mm.PrefsShowHud} subtitles={mm.PrefsShowSubtitles} sfx={mm.PrefsSfxVolume} music={mm.PrefsMusicVolume}");
+            } catch (Exception ex) { Console.WriteLine($"CMenuManager error: {ex.Message}"); }
+
+            // ---- Tamaños ----
+            try {
+                Console.WriteLine($"sizes: CRGBA={Marshal.SizeOf(typeof(CRGBA)):X} CFontDetails=0x{CFontDetails._Size:X} CFontRenderState=0x{CFontRenderState._Size:X} CKeyEntry=0x{CKeyEntry._Size:X} CKeyArray=0x{CKeyArray._Size:X} CData=0x{CData._Size:X} CText=0x{CText._Size:X} CSprite2d=0x{CSprite2d._Size:X}");
+            } catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
+
+            _drawBloque5Text = !_drawBloque5Text;
+            Console.WriteLine($"  (dibujado on-screen CFont: {(_drawBloque5Text ? "ON" : "OFF")})");
+
+            Console.WriteLine("===== FIN TESTS =====");
         }
 
         void TestFaseEBloque2()

@@ -308,6 +308,17 @@ namespace GTASDK
         }
 
         /// <summary>
+        /// Reads a null-terminated UTF-16 (wchar_t) string from game memory. Returns null
+        /// when <paramref name="pointer"/> is null.
+        /// </summary>
+        public static string ReadUnicodeString(IntPtr pointer)
+        {
+            if (pointer == IntPtr.Zero)
+                return null;
+            return Marshal.PtrToStringUni(pointer);
+        }
+
+        /// <summary>
         /// Writes a null-terminated ASCII string.
         /// </summary>
         /// <param name="maxLength">
