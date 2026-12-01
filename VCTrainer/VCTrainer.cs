@@ -42,12 +42,19 @@ namespace VCTrainer
         // Estado de los "cheats" de tipo toggle.
         private Weather _weather = Weather.Sunny;
 
-        // Colores del HUD (locales para poder pasarlos por 'ref').
-        private CRGBA _colTitle = new CRGBA(255, 220, 60, 255);
-        private CRGBA _colNormal = new CRGBA(235, 235, 235, 255);
-        private CRGBA _colSel = new CRGBA(120, 255, 120, 255);
-        private CRGBA _colStatus = new CRGBA(180, 220, 255, 255);
-        private CRGBA _colShadow = new CRGBA(0, 0, 0, 200);
+        // Colores del HUD (campos para poder pasarlos por 'ref' a los setters de CFont/CSprite2d).
+        private CRGBA _colTitle = new CRGBA(255, 210, 60, 255);   // oro (titulo)
+        private CRGBA _colNormal = new CRGBA(235, 235, 235, 255); // blanco
+        private CRGBA _colSel = new CRGBA(150, 255, 150, 255);    // verde (seleccion)
+        private CRGBA _colStatus = new CRGBA(180, 220, 255, 255); // azul claro
+        private CRGBA _colShadow = new CRGBA(0, 0, 0, 210);
+        private CRGBA _colPanel = new CRGBA(8, 10, 26, 190);      // fondo del panel
+        private CRGBA _colBorder = new CRGBA(255, 210, 60, 220);  // borde dorado
+        private CRGBA _colSelBar = new CRGBA(60, 90, 140, 170);   // barra de seleccion
+        private CRGBA _colSep = new CRGBA(255, 210, 60, 150);     // separador
+
+        /// <summary>Altura de referencia del HUD de Vice City (RsGlobal se inicializa a 640x448).</summary>
+        private const float BaseHeight = 448f;
 
         public VCTrainer(string[] cmdLine)
         {
@@ -221,39 +228,126 @@ namespace VCTrainer
 
         // =====================================================================
         //  HUD (se dibuja cada frame desde el evento Draw)
+        //
+        //  Estilo "GTA Vice City": panel centrado en pantalla, con fondo y borde
+        //  dorado, y la fuente HEADING (FONT_HEADING) para los titulos.
+        //
+        //  Geometria: el HUD de VC vive en un espacio de 640x448 (RsGlobal). Se lee
+        //  la resolucion real (CScreen.MaximumWidth/Height) y se escala todo por
+        //  'H / 448' para que el tamano sea proporcional a la resolucion.
         // =====================================================================
 
         private void OnDraw()
         {
             try
             {
-                CFont.SetScale(0.42f, 0.9f);
-                CFont.SetFontStyle(1);
+                float w = CScreen.MaximumWidth;
+                float h = CScreen.MaximumHeight;
+                if (w < 64f || h < 64f) { w = 640f; h = 448f; } // fallback seguro
+                float s = h / BaseHeight;                       // factor de resolucion
+
+                // --- fuente HEADING (la de los titulos de GTA VC) ---
+                CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);
+                CFont.SetPropOn();
+                CFont.SetJustifyOff();
+                CFont.SetRightJustifyOff();
+                CFont.SetCentreOff();
+                CFont.SetBackgroundOff();
+                CFont.SetScale(0.55f * s, 1.1f * s);
                 CFont.SetDropShadowPosition(1);
                 CFont.SetDropColor(ref _colShadow);
 
-                CFont.SetColor(ref _colTitle);
-                CFont.PrintString(20f, 28f, "[VCTrainer]  F12 = siguiente   F4 = ejecutar");
+                string title = "[ VCTRAINER ]   F12 = siguiente    F4 = ejecutar";
+                string status = BuildStatus();
 
-                float y = 46f;
-                for (int i = 0; i < _options.Length; i++)
+                int n = _options.Length;
+                float pad = 12f * s;
+                float lineH = 18f * s;
+
+                // altura = pad + titulo + separador + n opciones + separador + estado + pad
+                int totalLines = n + 4;
+                float panelH = pad * 2f + lineH * totalLines;
+                float panelY = (h - panelH) * 0.5f;
+
+                // ancho = el texto mas largo + padding
+                float contentW = TextWidth(title);
+                for (int i = 0; i < n; i++) contentW = Math.Max(contentW, TextWidth(OptionLine(i)));
+                contentW = Math.Max(contentW, TextWidth(status));
+                float panelW = contentW + pad * 2f;
+                float panelX = (w - panelW) * 0.5f;
+
+                // --- panel: borde (exterior) + fondo (interior) ---
+                CRect outer = new CRect(panelX, panelY, panelX + panelW, panelY + panelH);
+                CRect inner = new CRect(panelX + 2f, panelY + 2f, panelX + panelW - 2f, panelY + panelH - 2f);
+                CSprite2d.DrawRect(ref outer, ref _colBorder);
+                CSprite2d.DrawRect(ref inner, ref _colPanel);
+
+                // --- titulo (centrado) ---
+                CFont.SetColor(ref _colTitle);
+                DrawCentered(title, panelY + pad, w);
+
+                float sepY = panelY + pad + lineH * 1.35f;
+                DrawSeparator(panelX + pad * 0.5f, panelX + panelW - pad * 0.5f, sepY, s);
+
+                // --- opciones ---
+                float y = sepY + lineH * 0.55f;
+                for (int i = 0; i < n; i++)
                 {
-                    if (i == _index) CFont.SetColor(ref _colSel);
-                    else CFont.SetColor(ref _colNormal);
-                    string line = (i == _index ? ">> " : "   ") + (i + 1) + ". " + _options[i].Name;
-                    CFont.PrintString(20f, y, line);
-                    y += 12f;
+                    string line = OptionLine(i);
+                    float tx = (w - TextWidth(line)) * 0.5f;
+
+                    if (i == _index)
+                    {
+                        CRect sel = new CRect(panelX + 4f, y - 1f, panelX + panelW - 4f, y + lineH - 2f);
+                        CSprite2d.DrawRect(ref sel, ref _colSelBar);
+                        CFont.SetColor(ref _colSel);
+                    }
+                    else
+                    {
+                        CFont.SetColor(ref _colNormal);
+                    }
+
+                    CFont.PrintString(tx, y, line);
+                    y += lineH;
                 }
 
-                // Línea de estado en vivo.
-                string status = BuildStatus();
+                // --- separador + estado (centrado) ---
+                float sepY2 = y + lineH * 0.15f;
+                DrawSeparator(panelX + pad * 0.5f, panelX + panelW - pad * 0.5f, sepY2, s);
+
                 CFont.SetColor(ref _colStatus);
-                CFont.PrintString(20f, y + 6f, status);
+                DrawCentered(status, sepY2 + lineH * 0.55f, w);
             }
             catch
             {
                 // El HUD es opcional; nunca debe tumbar el frame de dibujado del juego.
             }
+        }
+
+        /// <summary>Texto de una opcion, con prefijo de seleccion de ancho fijo (2 chars).</summary>
+        private string OptionLine(int i)
+        {
+            string prefix = (i == _index) ? "> " : "  ";
+            return prefix + (i + 1) + ". " + _options[i].Name;
+        }
+
+        /// <summary>Ancho del texto en el espacio del HUD (CFont::GetStringWidth).</summary>
+        private static float TextWidth(string text)
+        {
+            float w = CFont.GetStringWidth(text, false);
+            return w > 0f ? w : 0f;
+        }
+
+        private static void DrawCentered(string text, float y, float screenW)
+        {
+            float x = (screenW - TextWidth(text)) * 0.5f;
+            CFont.PrintString(x, y, text);
+        }
+
+        private void DrawSeparator(float x1, float x2, float y, float scale)
+        {
+            CRect r = new CRect(x1, y, x2, y + Math.Max(1f, scale));
+            CSprite2d.DrawRect(ref r, ref _colSep);
         }
 
         private string BuildStatus()
