@@ -122,13 +122,18 @@ namespace GTASDK.ViceCity
             set => Memory.WriteUInt32(BaseAddress + 0x10, value);
         }
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate IntPtr _VoidPtrFn();
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate IntPtr _ThisPtrFn(IntPtr _this);
 
-        /// <summary>cAudioManager::FindVehicleOfPlayer() — 0x5F5A60 (estático).</summary>
+        /// <summary>
+        /// cAudioManager::FindVehicleOfPlayer() — 0x5F5A60.
+        /// El binario lo invoca en <b>thiscall</b> con <c>ecx = &amp;AudioManager</c>
+        /// (el call-site en 0x5F9F40 hace <c>mov ecx, 78D718h</c>). plugin-sdk lo declara
+        /// <c>static</c>, pero pasar <c>ecx</c> es inocuo en ambos casos.
+        /// </summary>
         public static CVehicle FindVehicleOfPlayer()
         {
-            IntPtr p = Memory.CallFunction<_VoidPtrFn>(0x5F5A60)();
+            IntPtr p = Memory.CallFunction<_ThisPtrFn>(0x5F5A60)((IntPtr)AudioManagerAddress);
             return p == IntPtr.Zero ? null : new CVehicle(p);
         }
     }

@@ -151,10 +151,13 @@ namespace GTASDK.ViceCity
             set => Memory.WriteInt32(NumAnimBlocksAddress, value);
         }
 
-        public static IntPtr Animations => (IntPtr)Memory.ReadInt32(AnimationsAddress);
-        public static IntPtr AnimBlocks => (IntPtr)Memory.ReadInt32(AnimBlocksAddress);
+        // ms_aAnimations (0x7F3D28), ms_aAnimBlocks (0x7DB428) y ms_aAnimAssocDefinitions (0x6857B0)
+        // son arrays DIRECTOS: el binario los indexa como [reg + 0xADDR] (p.ej. `add ebp,7DB428h`).
+        // En cambio ms_aAnimAssocGroups (0x9B5F0C) es un PUNTERO (`mov eax,ds:[009B5F0Ch]`).
+        public static IntPtr Animations => (IntPtr)AnimationsAddress;
+        public static IntPtr AnimBlocks => (IntPtr)AnimBlocksAddress;
         public static IntPtr AnimAssocGroups => (IntPtr)Memory.ReadInt32(AnimAssocGroupsAddress);
-        public static IntPtr AnimAssocDefinitions => (IntPtr)Memory.ReadInt32(AnimAssocDefinitionsAddress);
+        public static IntPtr AnimAssocDefinitions => (IntPtr)AnimAssocDefinitionsAddress;
 
         /// <summary>Bloque i del array global (ms_aAnimBlocks @ 0x7DB428, stride 0x20).</summary>
         public static CAnimBlock GetAnimBlock(int index) => new CAnimBlock(AnimBlocksAddress + index * (int)CAnimBlock._Size);
