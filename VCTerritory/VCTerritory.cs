@@ -119,6 +119,7 @@ namespace VCTerritory
         private static bool _hooksTried;
         private static bool _dbgMapLogged;
         private static bool _dbgRadarLogged;
+        private static bool _zoneDiagLogged;
 
         // =====================================================================
         //  Spawn diferido de vehiculo (streaming)
@@ -145,17 +146,30 @@ namespace VCTerritory
                 InstallHooks();
             }
 
+            try { TickCore(); }
+            catch (Exception ex) { Console.WriteLine($"[VCTerritory] tick error: {ex.Message}"); }
+        }
+
+        private void TickCore()
+        {
             CPed ped = CPed.FindPlayerPed();
             if (ped == null || ped.BaseAddress == 0)
                 return;
 
             CVector p = ped.Placement.pos;
+            if (!IsFinite(p.X) || !IsFinite(p.Y) || !IsFinite(p.Z))
+                return;
 
-            if (!_placedOnce)
+            // No auto-colocar hasta estar REALMENTE en partida: en el menu el ped existe pero la
+            // posicion puede ser basura y las busquedas de zona devuelven indices invalidos.
+            CPlayerInfo player = CPlayerInfo.Player1;
+            if (!_placedOnce && player != null && player.IsPlaying)
             {
                 _placedOnce = true;
                 PlaceSquare(p, true);
             }
+            if (!_placedOnce)
+                return;
 
             if (IsKeyJustPressed(Keys.F9))
             {
@@ -240,39 +254,35 @@ namespace VCTerritory
 
         private static void PlaceGameZone(CVector p)
         {
-            int idx = CTheZones.FindInformationZoneForPosition(ref p);
-            if (idx < 0)
+            float zx1, zy1, zz1, zx2, zy2, zz2;
+            string zname;
+            if (!TryGetInfoZone(p, out zx1, out zy1, out zz1, out zx2, out zy2, out zz2, out zname))
             {
-                Console.WriteLine("[VCTerritory] F11: el jugador no esta en ninguna zona de informacion");
+                Console.WriteLine("[VCTerritory] F11: el jugador no esta en una info-zone valida");
                 return;
             }
 
-            CZone z = CTheZones.GetInfoZoneByIndex(idx);
-            if (z == null)
-                return;
-
-            float x1 = Math.Min(z.X1, z.X2), x2 = Math.Max(z.X1, z.X2);
-            float y1 = Math.Min(z.Y1, z.Y2), y2 = Math.Max(z.Y1, z.Y2);
+            float x1 = Math.Min(zx1, zx2), x2 = Math.Max(zx1, zx2);
+            float y1 = Math.Min(zy1, zy2), y2 = Math.Max(zy1, zy2);
             float w = x2 - x1, h = y2 - y1;
 
             // Valida unos limites razonables; si no, cae al cuadrado.
             if (w < 40f || h < 40f || w > 1200f || h > 1200f)
             {
-                Console.WriteLine($"[VCTerritory] F11: zona '{z.Name}' con limites no razonables ({w:0}x{h:0}); usando cuadrado");
+                Console.WriteLine($"[VCTerritory] F11: zona '{zname}' con limites no razonables ({w:0}x{h:0}); usando cuadrado");
                 PlaceSquare(p, false);
                 return;
             }
 
-            string nm = Sanitize(z.Name);
             var t = new Territory
             {
-                Name = string.IsNullOrEmpty(nm) ? "ZONA" : nm,
+                Name = string.IsNullOrEmpty(zname) ? "ZONA" : zname,
                 MinX = x1, MaxX = x2, MinY = y1, MaxY = y2
             };
             _territory = t;
             _wasInside = false;
             Note($"ZONA: {t.Name}", 2600);
-            Console.WriteLine($"[VCTerritory] F11 zona real '{t.Name}' idx={idx} ({w:0}x{h:0})");
+            Console.WriteLine($"[VCTerritory] F11 zona real '{t.Name}' ({w:0}x{h:0})");
         }
 
         // =====================================================================
@@ -705,16 +715,111 @@ namespace VCTerritory
         // =====================================================================
         private static string GetZoneName(CVector p)
         {
+            float x1, y1, z1, x2, y2, z2;
+            string name;
+            if (!TryGetInfoZone(p, out x1, out y1, out z1, out x2, out y2, out z2, out name))
+                return null;
+            return name;
+        }
+
+        /// <summary>
+        /// Devuelve limites y nombre de la info-zone del juego que contiene <paramref name="p"/>.
+        /// TODO va validado (indice + rango + VirtualQuery): una AV nativa NO la captura try/catch
+        /// (regla dura 13), asi que hay que comprobar la direccion ANTES de leer.
+        /// Array de info-zones = 0x862508, stride 0x38 (verificado contra el binario).
+        /// </summary>
+        private static bool TryGetInfoZone(CVector p, out float x1, out float y1, out float z1,
+            out float x2, out float y2, out float z2, out string name)
+        {
+            x1 = y1 = z1 = x2 = y2 = z2 = 0f;
+            name = null;
+
+            if (!IsFinite(p.X) || !IsFinite(p.Y) || !IsFinite(p.Z))
+                return false;
+            if (p.X < CWorld.WorldMinX - 400f || p.X > CWorld.WorldMaxX + 400f ||
+                p.Y < CWorld.WorldMinY - 400f || p.Y > CWorld.WorldMaxY + 400f)
+                return false;
+
+            int idx;
+            try { idx = CTheZones.FindInformationZoneForPosition(ref p); }
+            catch { return false; }
+
+            int count = CTheZones.TotalNumberOfInfoZones;
+            if (!_zoneDiagLogged)
+            {
+                _zoneDiagLogged = true;
+                Console.WriteLine($"[VCTerritory] zona: pos=({p.X:0},{p.Y:0}) idx={idx} totalInfoZones={count}");
+            }
+
+            if (idx < 0 || idx > 8192) return false;
+            if (count > 0 && idx >= count) return false;
+
+            int addr = CTheZones.InfoZoneArrayAddress + idx * CTheZones.ZoneSize;
+            if (!IsReadable(addr, CTheZones.ZoneSize))
+                return false;
+
+            x1 = Memory.ReadFloat(addr + 0x8);
+            y1 = Memory.ReadFloat(addr + 0xC);
+            z1 = Memory.ReadFloat(addr + 0x10);
+            x2 = Memory.ReadFloat(addr + 0x14);
+            y2 = Memory.ReadFloat(addr + 0x18);
+            z2 = Memory.ReadFloat(addr + 0x1C);
+            name = Sanitize(SafeReadString(addr + 0x0, 8));
+            return true;
+        }
+
+        // ---------------------------------------------------------------------
+        //  Lectura segura de memoria (guarda contra punteros invalidos)
+        // ---------------------------------------------------------------------
+        private static bool IsFinite(float f) => !float.IsNaN(f) && !float.IsInfinity(f);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORY_BASIC_INFORMATION
+        {
+            public IntPtr BaseAddress;
+            public IntPtr AllocationBase;
+            public uint AllocationProtect;
+            public IntPtr RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualQuery(IntPtr lpAddress, out MEMORY_BASIC_INFORMATION lpBuffer, IntPtr dwLength);
+
+        private static int _mbiSize = -1;
+
+        /// <summary>¿Es seguro leer <paramref name="size"/> bytes a partir de <paramref name="addr"/>?</summary>
+        private static bool IsReadable(int addr, int size)
+        {
+            if (addr <= 0) return false;
             try
             {
-                int idx = CTheZones.FindInformationZoneForPosition(ref p);
-                if (idx < 0) return null;
-                CZone z = CTheZones.GetInfoZoneByIndex(idx);
-                if (z == null) return null;
-                string n = Sanitize(z.Name);
-                return string.IsNullOrEmpty(n) ? null : n;
+                if (_mbiSize < 0)
+                    _mbiSize = Marshal.SizeOf(typeof(MEMORY_BASIC_INFORMATION));
+
+                MEMORY_BASIC_INFORMATION mbi;
+                if (VirtualQuery((IntPtr)addr, out mbi, (IntPtr)_mbiSize) == IntPtr.Zero)
+                    return false;
+                if (mbi.State != 0x1000) // MEM_COMMIT
+                    return false;
+                const uint PAGE_GUARD = 0x100;
+                const uint PAGE_NOACCESS = 0x01;
+                if ((mbi.Protect & PAGE_GUARD) != 0 || (mbi.Protect & PAGE_NOACCESS) != 0)
+                    return false;
+
+                long end = (long)addr + size;
+                long regionEnd = mbi.BaseAddress.ToInt64() + mbi.RegionSize.ToInt64();
+                return end <= regionEnd;
             }
-            catch { return null; }
+            catch { return false; }
+        }
+
+        private static string SafeReadString(int addr, int len)
+        {
+            if (!IsReadable(addr, len)) return null;
+            try { return Memory.ReadString(addr, (uint)len); } catch { return null; }
         }
 
         private static string Sanitize(string s)
