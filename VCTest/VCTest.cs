@@ -258,6 +258,25 @@ namespace VCTest
                                   && ppos.Y >= nav0.Y1 && ppos.Y <= nav0.Y2
                                   && ppos.Z >= nav0.Z1 && ppos.Z <= nav0.Z2;
                 Console.WriteLine($"  PointLiesWithinZone(player, navZone[0])={inside}  (managed={managedInside}; px={ppos.X:F1} navX=[{nav0.X1:F1},{nav0.X2:F1}])");
+
+                // Prueba DEFINITIVA del fix de marshaling de bool (regla dura 14): se recorre
+                // TODAS las zonas de navegación comparando el retorno nativo con el cálculo
+                // managed. Si el fix funciona, "mismatches" debe ser 0 y solo unas pocas zonas
+                // deben contener al jugador (las que NO lo contienen devuelven False -> si el
+                // bug de BOOL-4-bytes siguiera, aqui saldrian mismatches).
+                int mism = 0, natN = 0, manN = 0;
+                string hit = "";
+                for (int i = 0; i < CTheZones.TotalNumberOfNavigationZones; i++) {
+                    var z = CTheZones.GetNavigationZoneByIndex(i);
+                    bool nat = CTheZones.PointLiesWithinZone(ref ppos, z);
+                    bool man = ppos.X >= z.X1 && ppos.X <= z.X2
+                            && ppos.Y >= z.Y1 && ppos.Y <= z.Y2
+                            && ppos.Z >= z.Z1 && ppos.Z <= z.Z2;
+                    if (nat) { natN++; hit += z.Name + " "; }
+                    if (man) manN++;
+                    if (nat != man) { mism++; Console.WriteLine($"  MISMATCH nav[{i}] '{z.Name}' native={nat} managed={man}"); }
+                }
+                Console.WriteLine($"  nav zones containing player: native={natN} managed={manN} mismatches={mism} [{hit.Trim()}]");
                 IntPtr zi = Memory.AllocateZeroed(0x44);
                 var czInfo = new CZoneInfo(zi);
                 short r = CTheZones.GetZoneInfoForTimeOfDay(ref ppos, czInfo);
