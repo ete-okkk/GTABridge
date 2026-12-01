@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace GTASDK.ViceCity
 {
@@ -15,6 +16,21 @@ namespace GTASDK.ViceCity
         private const int PlayerInfoSize = 0x170;
 
         private static CPlayerInfo[] _playersCache;
+
+        // --- Cambio de modelo/skin del jugador (VC 1.0 EN) ---
+        // CPlayerInfo::SetPlayerSkin(char const*) 0x4BBB70 (thiscall)
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _SetPlayerSkinFn(IntPtr _this, IntPtr skinName);
+        private static readonly _SetPlayerSkinFn _SetPlayerSkin = Memory.CallFunction<_SetPlayerSkinFn>(0x4BBB70);
+
+        // CPlayerInfo::LoadPlayerSkin() 0x4BBB30 / DeletePlayerSkin() 0x4BBB10
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisVoidFn(IntPtr _this);
+        private static readonly _ThisVoidFn _LoadPlayerSkin = Memory.CallFunction<_ThisVoidFn>(0x4BBB30);
+        private static readonly _ThisVoidFn _DeletePlayerSkin = Memory.CallFunction<_ThisVoidFn>(0x4BBB10);
+
+        // Buffer nativo persistente para el nombre (la funcion guarda el puntero, regla 10).
+        private static IntPtr _skinNameBuffer;
 
         /// <summary>Obtiene un jugador por índice (0-7).</summary>
         public static CPlayerInfo GetPlayer(int index)
@@ -412,6 +428,25 @@ namespace GTASDK.ViceCity
 
         /// <summary>¿El jugador ha sido arrestado?</summary>
         public bool HasBeenArrested => PlayerState == ePlayerState.PLAYERSTATE_HASBEENARRESTED;
+
+        /// <summary>
+        /// Cambia el modelo/skin del jugador por NOMBRE (llama a <c>CPlayerInfo::SetPlayerSkin</c> 0x4BBB70).
+        /// El modelo debe estar cargado antes (p. ej. con <see cref="CStreaming.RequestSpecialChar"/> /
+        /// el opcode <c>023C LOAD_SPECIAL_CHARACTER</c>). Es la via correcta: <c>CEntity.SetModelIndex</c>
+        /// a pelo deja el clump del jugador inconsistente y el juego se cae.
+        /// </summary>
+        public void SetPlayerSkin(string skinName)
+        {
+            if (_skinNameBuffer == IntPtr.Zero) _skinNameBuffer = Memory.Allocate(32);
+            Memory.WriteString(_skinNameBuffer.ToInt32(), skinName, 32);
+            _SetPlayerSkin((IntPtr)BaseAddress, _skinNameBuffer);
+        }
+
+        /// <summary>Carga la skin actual del jugador (<c>CPlayerInfo::LoadPlayerSkin</c> 0x4BBB30).</summary>
+        public void LoadPlayerSkin() => _LoadPlayerSkin((IntPtr)BaseAddress);
+
+        /// <summary>Elimina la skin actual del jugador (<c>CPlayerInfo::DeletePlayerSkin</c> 0x4BBB10).</summary>
+        public void DeletePlayerSkin() => _DeletePlayerSkin((IntPtr)BaseAddress);
     }
 
     /// <summary>Estado del jugador (from plugin-sdk ePlayerState).</summary>

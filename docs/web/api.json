@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T17:40:52.054Z",
+ "generatedAt": "2026-12-01T18:07:53.615Z",
  "count": 313,
  "types": [
   {
@@ -38206,7 +38206,7 @@
    "summary": "CPlayerInfo wrapper (Vice City 1.0 EN). Size: 0x170. Array de 8 jugadores en CWorld::Players @ 0x94AD28. Offsets verificados contra plugin-sdk (CPlayerInfo.h).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CPlayerInfo.cs",
-   "line": 11,
+   "line": 12,
    "members": [
     {
      "kind": "method",
@@ -38708,6 +38708,47 @@
      "isStatic": false,
      "summary": "¿El jugador ha sido arrestado?",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetPlayerSkin",
+     "returns": "void",
+     "params": [
+      {
+       "name": "skinName",
+       "type": "string",
+       "mods": [],
+       "summary": "Skin nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetPlayerSkin(string skinName)",
+     "isStatic": false,
+     "summary": "Cambia el modelo/skin del jugador por NOMBRE (llama a CPlayerInfo::SetPlayerSkin 0x4BBB70). El modelo debe estar cargado antes (p. ej. con / el opcode 023C LOAD_SPECIAL_CHARACTER ). Es la via correcta: CEntity.SetModelIndex a pelo deja el clump del jugador inconsistente y el juego se cae.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadPlayerSkin",
+     "returns": "void",
+     "params": [],
+     "sig": "public void LoadPlayerSkin()",
+     "isStatic": false,
+     "summary": "Carga la skin actual del jugador ( CPlayerInfo::LoadPlayerSkin 0x4BBB30).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DeletePlayerSkin",
+     "returns": "void",
+     "params": [],
+     "sig": "public void DeletePlayerSkin()",
+     "isStatic": false,
+     "summary": "Elimina la skin actual del jugador ( CPlayerInfo::DeletePlayerSkin 0x4BBB10).",
+     "returnsDoc": "",
      "note": ""
     }
    ],
@@ -68276,7 +68317,7 @@
    "summary": "Estado del jugador (from plugin-sdk ePlayerState).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CPlayerInfo.cs",
-   "line": 418,
+   "line": 453,
    "members": [],
    "enumValues": [
     {
