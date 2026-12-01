@@ -472,31 +472,33 @@ namespace VCTerritory
                 DrawRadar(t, ref fill, ref edge);
         }
 
-        /// <summary>Radar in-game: polígono en espacio-radar recortado a la circunferencia, escala UNIFORME.</summary>
+        /// <summary>Radar in-game. Usa el transform REAL del juego (rx para x, ry para y) y recorta a esa elipse.</summary>
         private static void DrawRadar(Territory t, ref CRGBA fill, ref CRGBA edge)
         {
-            float cx, cy, r;
-            RadarCircle(out cx, out cy, out r);
-            if (r < 4f) return;
+            float cx, cy, rx, ry;
+            RadarCircle(out cx, out cy, out rx, out ry);
+            if (rx < 4f || ry < 4f) return;
 
             float[] wx = { t.MinX, t.MaxX, t.MaxX, t.MinX };
             float[] wy = { t.MinY, t.MinY, t.MaxY, t.MaxY };
 
-            var poly = new List<CVector2D>(4);
+            var scr = new List<CVector2D>(4);
             for (int i = 0; i < 4; i++)
             {
-                CVector2D rs;
-                CRadar.TransformRealWorldPointToRadarSpace(out rs, new CVector2D(wx[i], wy[i]));
-                poly.Add(rs);
+                float sx, sy;
+                WorldToScreen(wx[i], wy[i], out sx, out sy);
+                scr.Add(new CVector2D(sx, sy));
             }
 
-            // Recorta a la circunferencia unidad (32-gono) — el radar es REDONDO.
-            poly = ClipToCircle(poly, 32, 1.0f);
-            if (poly.Count < 3) return;
-
-            var scr = new List<CVector2D>(poly.Count);
-            for (int i = 0; i < poly.Count; i++)
-                scr.Add(new CVector2D(cx + poly[i].X * r, cy - poly[i].Y * r));
+            // Recorta a la elipse del radar (rx, ry) — así encaja con el contenido del mapa.
+            var clip = new List<CVector2D>(32);
+            for (int i = 0; i < 32; i++)
+            {
+                double a = 2.0 * Math.PI * i / 32;
+                clip.Add(new CVector2D(cx + (float)Math.Cos(a) * rx, cy + (float)Math.Sin(a) * ry));
+            }
+            scr = ClipConvex(scr, clip, new CVector2D(cx, cy));
+            if (scr.Count < 3) return;
 
             if (!_dbgRadarLogged)
             {
@@ -504,17 +506,41 @@ namespace VCTerritory
                 CVector2D rsC;
                 CRadar.TransformRealWorldPointToRadarSpace(out rsC,
                     new CVector2D((t.MinX + t.MaxX) * 0.5f, (t.MinY + t.MaxY) * 0.5f));
-                float x1r, y1r, x2r, y2r;
-                RadarToScreen(1f, 0f, out x1r, out y1r);
-                RadarToScreen(0f, 1f, out x2r, out y2r);
                 Console.WriteLine($"[VCTerritory] RADAR: screen={CScreen.Width:0}x{CScreen.Height:0} centro=({cx:0},{cy:0}) " +
-                    $"rx={Math.Abs(x1r - cx):0.0} ry={Math.Abs(y2r - cy):0.0} r={r:0.0} " +
-                    $"origen=({CRadar.RadarOrigin.X:0},{CRadar.RadarOrigin.Y:0}) rango={CRadar.RadarRange:0} " +
+                    $"rx={rx:0.0} ry={ry:0.0} origen=({CRadar.RadarOrigin.X:0},{CRadar.RadarOrigin.Y:0}) rango={CRadar.RadarRange:0} " +
                     $"sin/cos=({CRadar.CachedSin:F3},{CRadar.CachedCos:F3}) centroRadar=({rsC.X:F3},{rsC.Y:F3})");
             }
 
             DrawPolyFill(scr, ref fill);
             DrawPolyBorder(scr, ref edge, 2.0f);
+
+            // Calibracion: cruz en el centro calculado del radar + borde de la elipse.
+            DrawCross(cx, cy, 7f, ref _calib);
+            for (int i = 0; i < clip.Count; i++)
+            {
+                CVector2D a = clip[i], b = clip[(i + 1) % clip.Count];
+                DrawSeg(a, b, 1.0f, ref _calib);
+            }
+        }
+
+        private static CRGBA _calib = new CRGBA(0, 255, 0, 180);
+
+        private static void DrawCross(float x, float y, float s, ref CRGBA c)
+        {
+            CRect h = new CRect(x - s, y - 0.75f, x + s, y + 0.75f);
+            CRect v = new CRect(x - 0.75f, y - s, x + 0.75f, y + s);
+            CSprite2d.DrawRect(ref h, ref c);
+            CSprite2d.DrawRect(ref v, ref c);
+        }
+
+        private static void DrawSeg(CVector2D a, CVector2D b, float thick, ref CRGBA c)
+        {
+            float dx = b.X - a.X, dy = b.Y - a.Y;
+            float len = (float)Math.Sqrt(dx * dx + dy * dy);
+            if (len < 0.5f) return;
+            float nx = -dy / len * thick * 0.5f, ny = dx / len * thick * 0.5f;
+            CSprite2d.DrawAnyRect(a.X - nx, a.Y - ny, a.X + nx, a.Y + ny,
+                b.X + nx, b.Y + ny, b.X - nx, b.Y - ny, ref c, ref c, ref c, ref c);
         }
 
         /// <summary>Mapa del menú (north-up): rectángulo alineado con la pantalla.</summary>
@@ -612,18 +638,15 @@ namespace VCTerritory
             }
         }
 
-        /// <summary>Centro y radio (uniforme) del radar in-game.</summary>
-        private static void RadarCircle(out float cx, out float cy, out float r)
+        /// <summary>Centro y radios (x/y SEPARADOS) del radar in-game, segun el transform real del juego.</summary>
+        private static void RadarCircle(out float cx, out float cy, out float rx, out float ry)
         {
             float x1, y1, x2, y2;
             RadarToScreen(0f, 0f, out cx, out cy);
             RadarToScreen(1f, 0f, out x1, out y1);
             RadarToScreen(0f, 1f, out x2, out y2);
-            float rx = Math.Abs(x1 - cx);
-            float ry = Math.Abs(y2 - cy);
-            // Escala UNIFORME (media): si se usaran rx/ry distintos, el cuadrado del territorio
-            // se convertiria en rombo al girar el radar (bug observado en partida).
-            r = (rx + ry) * 0.5f;
+            rx = Math.Abs(x1 - cx);
+            ry = Math.Abs(y2 - cy);
         }
 
         private static void WorldToScreen(float wx, float wy, out float sx, out float sy)
