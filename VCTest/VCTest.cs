@@ -91,6 +91,12 @@ namespace VCTest
                 TestFaseEBloque6();
             }
 
+            // ===== Fase E Bloque 7 (fundacional) ===== (PageUp)
+            if (IsKeyJustPressed(Keys.PageUp))
+            {
+                TestFaseEBloque7();
+            }
+
             // ===== D3D8 overlay ===== (Insert = toggle dibujo, Delete = estado)
             if (IsKeyJustPressed(Keys.Insert))
             {
@@ -144,6 +150,92 @@ namespace VCTest
             }
             Console.WriteLine($"  EndScene calls={_endSceneCount}  Present calls={_presentCount}  (dibujo={_overlayDraw})");
             Console.WriteLine(D3D8Overlay.Describe());
+            Console.WriteLine("===== FIN TESTS =====");
+        }
+
+        void TestFaseEBloque7()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 7 (fundacional) TESTS =====");
+
+            var player = CPed.FindPlayerPed();
+            CVector ppos = player.Placement.pos;
+
+            // ---- CVector operators (fix: antes usaban l.X en las 3 componentes) ----
+            try {
+                CVector a = new CVector(1, 2, 3);
+                CVector b = new CVector(10, 20, 30);
+                CVector sum = a + b;
+                CVector scaled = a * 2f;
+                Console.WriteLine($"CVector: (1,2,3)+(10,20,30)=({sum.X},{sum.Y},{sum.Z})  (1,2,3)*2=({scaled.X},{scaled.Y},{scaled.Z})");
+            } catch (Exception ex) { Console.WriteLine($"CVector error: {ex.Message}"); }
+
+            // ---- CGeneral (matemáticas) ----
+            try {
+                Console.WriteLine($"CGeneral: GetATanOfXY(0,1)={CGeneral.GetATanOfXY(0, 1):F4} LimitAngle(370)={CGeneral.LimitAngle(370f):F2} LimitRadianAngle(7)={CGeneral.LimitRadianAngle(7f):F4}");
+                Console.WriteLine($"  GetAngleBetweenPoints((0,0),(1,1))={CGeneral.GetAngleBetweenPoints(0, 0, 1, 1):F2} GetRadianAngleBetweenPoints((0,0),(1,1))={CGeneral.GetRadianAngleBetweenPoints(0, 0, 1, 1):F4}");
+                Console.WriteLine($"  GetNodeHeadingFromVector(0,1)={CGeneral.GetNodeHeadingFromVector(0, 1)} (1,0)={CGeneral.GetNodeHeadingFromVector(1, 0)} (1,1)={CGeneral.GetNodeHeadingFromVector(1, 1)}");
+                float r1 = 0, r2 = 0;
+                byte roots = CGeneral.SolveQuadratic(1, -3, 2, ref r1, ref r2); // x^2-3x+2 -> roots 1,2
+                Console.WriteLine($"  SolveQuadratic(1,-3,2) roots={roots} x1={r1:F3} x2={r2:F3}");
+            } catch (Exception ex) { Console.WriteLine($"CGeneral error: {ex.Message}"); }
+
+            // ---- CQuaternion ----
+            try {
+                IntPtr qmem = Memory.AllocateZeroed(0x10);
+                var q = new CQuaternion(qmem);
+                q.imag = new CVector(0, 0, 0);
+                q.real = 0;
+                q.Normalise();
+                Console.WriteLine($"CQuaternion @0x{qmem.ToInt32():X}: tras Normalise() imag=({q.imag.X},{q.imag.Y},{q.imag.Z}) real={q.real}  size=0x{CQuaternion._Size:X}");
+                var qa = new CQuaternion(Memory.AllocateZeroed(0x10));
+                qa.imag = new CVector(0, 0, 0); qa.real = 1; // identity
+                var qb = new CQuaternion(Memory.AllocateZeroed(0x10));
+                qb.imag = new CVector(0, 0, 0); qb.real = 1;
+                var qr = new CQuaternion(Memory.AllocateZeroed(0x10));
+                qr.Multiply(qa, qb);
+                Console.WriteLine($"  Multiply(identity,identity) -> imag=({qr.imag.X},{qr.imag.Y},{qr.imag.Z}) real={qr.real}");
+                CVector axis; float angle;
+                qr.GetAxisAngle(out axis, out angle);
+                Console.WriteLine($"  GetAxisAngle -> axis=({axis.X:F2},{axis.Y:F2},{axis.Z:F2}) angle={angle:F3}");
+            } catch (Exception ex) { Console.WriteLine($"CQuaternion error: {ex.Message}"); }
+
+            // ---- CSprite ----
+            try {
+                CVector world = new CVector(ppos.X, ppos.Y, ppos.Z + 1.0f);
+                CVector screen; float sw, sh;
+                bool ok = CSprite.CalcScreenCoors(ref world, out screen, out sw, out sh, true);
+                Console.WriteLine($"CSprite.CalcScreenCoors(player+1Z)={ok} screen=({screen.X:F1},{screen.Y:F1},{screen.Z:F1}) w={sw:F3} h={sh:F3}");
+            } catch (Exception ex) { Console.WriteLine($"CSprite error: {ex.Message}"); }
+
+            // ---- CClock ----
+            try {
+                Console.WriteLine($"CClock: {CClock.GameClockHours:D2}:{CClock.GameClockMinutes:D2}:{CClock.GameClockSeconds:D2} msPerMin={CClock.MillisecondsPerGameMinute} stored={CClock.ClockHasBeenStored}");
+                Console.WriteLine($"  GetIsTimeInRange(0,12)={CClock.GetIsTimeInRange(0, 12)} GetGameClockMinutesUntil(0,0)={CClock.GetGameClockMinutesUntil(0, 0)}");
+            } catch (Exception ex) { Console.WriteLine($"CClock error: {ex.Message}"); }
+
+            // ---- CStats ----
+            try {
+                Console.WriteLine($"CStats: peopleKilledByPlayer={CStats.PeopleKilledByPlayer} carsExploded={CStats.CarsExploded} missionsPassed={CStats.MissionsPassed} progress={CStats.GetPercentageProgress():F2}%");
+                Console.WriteLine($"  FindCriminalRatingNumber()={CStats.FindCriminalRatingNumber()} rating='{CStats.ReadAnsiString(CStats.FindCriminalRatingStringPtr())}'");
+                Console.WriteLine($"  FavoriteRadioStation(0)={CStats.GetFavoriteRadioStation(0):F3} PedsKilledOfThisType(0)={CStats.GetPedsKilledOfThisType(0)}");
+            } catch (Exception ex) { Console.WriteLine($"CStats error: {ex.Message}"); }
+
+            // ---- CPools ----
+            try {
+                var pedPool = CPools.PedPool;
+                var vehPool = CPools.VehiclePool;
+                Console.WriteLine($"CPools: pedPool@0x{CPools.PedPoolAddress:X} size={pedPool?.m_nSize} used={pedPool?.GetNoOfUsedSpaces()}");
+                Console.WriteLine($"  vehPool@0x{CPools.VehiclePoolAddress:X} size={vehPool?.m_nSize} used={vehPool?.GetNoOfUsedSpaces()}");
+                int pedRef = CPools.GetPedRef(player);
+                var back = CPools.GetPed(pedRef);
+                Console.WriteLine($"  GetPedRef(player)=0x{pedRef:X} GetPed(ref)={(back != null ? "0x" + back.BaseAddress.ToString("X") : "null")}");
+            } catch (Exception ex) { Console.WriteLine($"CPools error: {ex.Message}"); }
+
+            // ---- Contenedores / tamaños ----
+            try {
+                Console.WriteLine($"CPool=0x{CPool._Size:X} CPtrNode=0x{CPtrNode._Size:X} CPtrList=0x{CPtrList._Size:X} CEntryInfoNode=0x{CEntryInfoNode._Size:X} CEntryInfoList=0x{CEntryInfoList._Size:X}");
+            } catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
+
             Console.WriteLine("===== FIN TESTS =====");
         }
 

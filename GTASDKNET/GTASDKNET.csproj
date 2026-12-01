@@ -185,6 +185,17 @@
     <Compile Include="ViceCity\CAnimManager.cs" />
     <Compile Include="ViceCity\cAudio.cs" />
     <Compile Include="ViceCity\D3DOverlay.cs" />
+    <Compile Include="ViceCity\CPool.cs" />
+    <Compile Include="ViceCity\CPools.cs" />
+    <Compile Include="ViceCity\CPtrNode.cs" />
+    <Compile Include="ViceCity\CPtrList.cs" />
+    <Compile Include="ViceCity\CEntryInfoNode.cs" />
+    <Compile Include="ViceCity\CEntryInfoList.cs" />
+    <Compile Include="ViceCity\CGeneral.cs" />
+    <Compile Include="ViceCity\CQuaternion.cs" />
+    <Compile Include="ViceCity\CSprite.cs" />
+    <Compile Include="ViceCity\CClock.cs" />
+    <Compile Include="ViceCity\CStats.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

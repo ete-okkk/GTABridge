@@ -130,35 +130,35 @@ namespace GTASDK
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator +(CVector l, CVector r)
-            => new CVector(l.X + r.X, l.X + r.Y, l.Z + r.Z);
+            => new CVector(l.X + r.X, l.Y + r.Y, l.Z + r.Z);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator -(CVector l, CVector r)
-            => new CVector(l.X - r.X, l.X - r.Y, l.Z - r.Z);
+            => new CVector(l.X - r.X, l.Y - r.Y, l.Z - r.Z);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator *(CVector l, CVector r)
-            => new CVector(l.X * r.X, l.X * r.Y, l.Z * r.Z);
+            => new CVector(l.X * r.X, l.Y * r.Y, l.Z * r.Z);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator *(CVector l, float multiplier)
-            => new CVector(l.X * multiplier, l.X * multiplier, l.Z * multiplier);
+            => new CVector(l.X * multiplier, l.Y * multiplier, l.Z * multiplier);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator *(float multiplier, CVector l)
-            => new CVector(l.X * multiplier, l.X * multiplier, l.Z * multiplier);
+            => new CVector(l.X * multiplier, l.Y * multiplier, l.Z * multiplier);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator /(CVector l, CVector r)
-            => new CVector(l.X / r.X, l.X / r.Y, l.Z / r.Z);
+            => new CVector(l.X / r.X, l.Y / r.Y, l.Z / r.Z);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator /(CVector l, float divisor)
-            => new CVector(l.X / divisor, l.X / divisor, l.Z / divisor);
+            => new CVector(l.X / divisor, l.Y / divisor, l.Z / divisor);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static CVector operator /(float divisor, CVector l)
-            => new CVector(divisor / l.X, divisor / l.X, divisor / l.Z);
+            => new CVector(divisor / l.X, divisor / l.Y, divisor / l.Z);
 
     }
 }
