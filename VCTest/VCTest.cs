@@ -72,6 +72,63 @@ namespace VCTest
             {
                 TestStreamingWorld();
             }
+
+            // ===== Fase E Bloque 6 (gameplay) ===== (End)
+            if (IsKeyJustPressed(Keys.End))
+            {
+                TestFaseEBloque6();
+            }
+        }
+
+        void TestFaseEBloque6()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 6 TESTS =====");
+
+            var player = CPed.FindPlayerPed();
+            CVector ppos = player.Placement.pos;
+
+            // ---- CFireManager ----
+            try {
+                CFireManager fm = CFireManager.FireManager;
+                Console.WriteLine($"CFireManager @0x{fm.BaseAddress:X}: maxFireGenerations={fm.MaxFireGenerationsAllowed}");
+                int active = 0;
+                for (int i = 0; i < CFireManager.MaxNumFires; i++) if (fm.GetFire(i).Active) active++;
+                Console.WriteLine($"  fires activos: {active}/{CFireManager.MaxNumFires}   IsScriptFireExtinguished(0)={fm.IsScriptFireExtinguished(0)}");
+            } catch (Exception ex) { Console.WriteLine($"CFireManager error: {ex.Message}"); }
+
+            // ---- CProjectileInfo ----
+            try {
+                int inUse = 0;
+                for (int i = 0; i < 32; i++) if (CProjectileInfo.GetByIndex(i).InUse) inUse++;
+                Console.WriteLine($"CProjectileInfo: array@0x{CProjectileInfo.ProjectileArrayAddress:X} en uso={inUse}/32");
+            } catch (Exception ex) { Console.WriteLine($"CProjectileInfo error: {ex.Message}"); }
+
+            // ---- CAnimManager ----
+            try {
+                Console.WriteLine($"CAnimManager: numAnimations={CAnimManager.NumAnimations} numAnimBlocks={CAnimManager.NumAnimBlocks} assocGroups@0x{CAnimManager.AnimAssocGroups.ToInt32():X}");
+                int idx = CAnimManager.GetAnimationBlockIndex("ped");
+                Console.WriteLine($"  GetAnimationBlockIndex('ped')={idx}");
+                CAnimBlock blk = CAnimManager.GetAnimationBlock("ped");
+                if (blk != null)
+                    Console.WriteLine($"  GetAnimationBlock('ped'): name='{blk.Name}' loaded={blk.Loaded} refs={blk.Refs} startAnim={blk.StartAnimation} count={blk.AnimationCount}");
+                else Console.WriteLine("  GetAnimationBlock('ped')=null");
+            } catch (Exception ex) { Console.WriteLine($"CAnimManager error: {ex.Message}"); }
+
+            // ---- Audio ----
+            try {
+                cAudioManager am = cAudioManager.AudioManager;
+                Console.WriteLine($"cAudioManager @0x{am.BaseAddress:X}: initialised={am.IsInitialised} surround={am.IsSurround} activeSamples={am.ActiveSamples} speedOfSound={am.SpeedOfSound:F1} timer={am.Timer}");
+                Console.WriteLine($"  cDMAudio @0x{cDMAudio.DMAudioAddress:X} mp3Available={cDMAudio.DMAudio.IsMP3RadioChannelAvailable()}");
+                CVehicle veh = cAudioManager.FindVehicleOfPlayer();
+                Console.WriteLine($"  FindVehicleOfPlayer()={(veh != null ? "0x" + veh.BaseAddress.ToString("X") + " model=" + veh.ModelIndex : "null")}");
+            } catch (Exception ex) { Console.WriteLine($"Audio error: {ex.Message}"); }
+
+            // ---- Tamaños ----
+            try {
+                Console.WriteLine($"sizes: CFire=0x{CFire._Size:X} CFireManager=0x{CFireManager._Size:X} CProjectileInfo=0x{CProjectileInfo._Size:X} CAnimBlock=0x{CAnimBlock._Size:X} CAnimBlendAssociation=0x{CAnimBlendAssociation._Size:X} cAudioManager=0x{cAudioManager._Size:X} cAudioScriptObject=0x{cAudioScriptObject._Size:X}");
+            } catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
+
+            Console.WriteLine("===== FIN TESTS =====");
         }
 
         void TestStreamingWorld()

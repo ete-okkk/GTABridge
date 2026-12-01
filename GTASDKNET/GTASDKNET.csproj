@@ -180,6 +180,10 @@
     <Compile Include="ViceCity\CSprite2d.cs" />
     <Compile Include="ViceCity\CScreen.cs" />
     <Compile Include="ViceCity\CMenuManager.cs" />
+    <Compile Include="ViceCity\CFire.cs" />
+    <Compile Include="ViceCity\CProjectileInfo.cs" />
+    <Compile Include="ViceCity\CAnimManager.cs" />
+    <Compile Include="ViceCity\cAudio.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
