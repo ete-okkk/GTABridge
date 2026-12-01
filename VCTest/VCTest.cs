@@ -202,10 +202,12 @@ namespace VCTest
                     var cm = new CColModel(col);
                     var bs = cm.BoundSphere;
                     var bb = cm.BoundBox;
-                    Console.WriteLine($"CColModel: loaded={cm.Loaded} spheres={cm.NumSpheres} boxes={cm.NumBoxes} tris={cm.NumTriangles} lines={cm.NumLines} colStore={cm.ColStoreIndex} linkPtr={cm.GetLinkPtr()}");
+                    Console.WriteLine($"CColModel: loaded={cm.Loaded} spheres={cm.NumSpheres} boxes={cm.NumBoxes} tris={cm.NumTriangles} lines={cm.NumLines} colStore={cm.ColStoreIndex}");
                     Console.WriteLine($"  boundSphere: r={bs.m_fRadius:F3} c=({bs.m_vecCenter.X:F2},{bs.m_vecCenter.Y:F2},{bs.m_vecCenter.Z:F2})");
                     Console.WriteLine($"  boundBox: min=({bb.m_vecMin.X:F2},{bb.m_vecMin.Y:F2},{bb.m_vecMin.Z:F2}) max=({bb.m_vecMax.X:F2},{bb.m_vecMax.Y:F2},{bb.m_vecMax.Z:F2})");
-                    Console.WriteLine($"  spheresPtr=0x{cm.SpheresPtr.ToInt32():X} boxesPtr=0x{cm.BoxesPtr.ToInt32():X} vertsPtr=0x{cm.VerticesPtr.ToInt32():X}");
+                    Console.WriteLine($"  spheresPtr=0x{cm.SpheresPtr.ToInt32():X} boxesPtr=0x{cm.BoxesPtr.ToInt32():X} vertsPtr=0x{cm.VerticesPtr.ToInt32():X} triPlanesPtr=0x{cm.TrianglePlanesPtr.ToInt32():X}");
+                    // OJO: CColModel::GetLinkPtr (0x416A70) DESREFERENCIA m_pTrianglePlanes (0x48);
+                    // con null → AV no capturable. No se llama aquí a propósito.
                 }
             } catch (Exception ex) { Console.WriteLine($"CColModel error: {ex.Message}"); }
 

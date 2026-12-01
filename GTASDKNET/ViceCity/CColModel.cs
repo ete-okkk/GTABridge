@@ -137,7 +137,16 @@ namespace GTASDK.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate int _IntThis(IntPtr _this);
 
-        /// <summary>CColModel::GetLinkPtr() — 0x416A70.</summary>
+        /// <summary>
+        /// CColModel::GetLinkPtr() — 0x416A70.
+        /// <para>
+        /// <b>PELIGROSO</b>: el original <b>desreferencia</b> <c>m_pTrianglePlanes</c> (0x48)
+        /// —&gt; <c>((char*)planes + numTriangles*0x14 + 3) &amp; ~3</c> y lee un dword. Si
+        /// <c>m_pTrianglePlanes</c> es null devuelve AV en dirección 0, que en .NET 4 <b>NO</b>
+        /// es capturable por <c>try/catch</c> (corrupted state exception) y tumba el juego.
+        /// Comprueba <see cref="TrianglePlanesPtr"/> antes de llamar.
+        /// </para>
+        /// </summary>
         public int GetLinkPtr()
             => Memory.CallFunction<_IntThis>(0x416A70)((IntPtr)BaseAddress);
 
