@@ -91,6 +91,11 @@
     <Compile Include="SanAndreas\CHud.cs" />
     <Compile Include="ViceCity\CAutomobile.fields.cs" />
     <Compile Include="ViceCity\CAutomobile.methods.cs" />
+    <Compile Include="ViceCity\CBike.cs" />
+    <Compile Include="ViceCity\CBoat.cs" />
+    <Compile Include="ViceCity\CHeli.cs" />
+    <Compile Include="ViceCity\CPlane.cs" />
+    <Compile Include="ViceCity\CTrain.cs" />
     <Compile Include="Generated\ViceCity\CEntity.Fields.cs" />
     <Compile Include="Generated\ViceCity\CEntity.Methods.cs" />
     <Compile Include="Generated\ViceCity\CPopulation.Fields.cs" />

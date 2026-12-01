@@ -112,7 +112,10 @@ namespace VCVehicleSpawner
                     return;
                 }
 
-                var car = new CAutomobile(id, 1) { State = 4 };
+                // Crea el TIPO correcto (coche/moto/barco/heli/avión) según el modelo.
+                // Crear una moto como CAutomobile revienta el juego (CMatrix::Attach).
+                CVehicle car = CVehicle.Create(id, 1);
+                car.State = 4;
 
                 // Spawn DELANTE del jugador (no encima, para no aplastarlo).
                 // El forward horizontal sale del campo en 0x10 de la matriz del jugador.
