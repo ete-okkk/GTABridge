@@ -16,7 +16,7 @@ GTASDKNET/                 ← el SDK (net48, csproj VIEJO estilo MSBuild)
   GTASDKNET.csproj
 GTASDKLoader/              ← C++/CLI, DllMain → hilo → GTASDK.Main.Init (NO CAMBIAR sin motivo)
 VCTest/  IIIExample/  SAExample/  VCVBExample/   ← plugins de ejemplo
-VCVehicleSpawner/          ← mod de ejemplo: spawner de vehículos por nombre (F1/F2/F3/F4)
+VCVehicleSpawner/          ← mod de ejemplo: spawner de vehículos por nombre (F5/F6/F7)
 packages/                  ← NuGet restore (gitignored, ya restaurado)
 ```
 
@@ -309,10 +309,19 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 - [ ] Migrar a SDK-style csproj / NuGet (`GTASDK.NET` + `.VC`).
 - [ ] README con quickstart y ejemplos reales.
 
+### Mods de ejemplo (validación funcional end-to-end)
+- [x] `VCVehicleSpawner/` — spawner de vehículos por NOMBRE. Proyecto independiente (`VCVehicleSpawner.net.dll`), añadido a la solución y desplegado junto a `VCTest.net.dll` → cubre el pendiente de **2 plugins a la vez**.
+  **Validado en partida**: **F5** anterior · **F6** siguiente · **F7** spawnear. El log confirma `comet (#210)`, `voodoo (#142)` con colores aleatorios y sin cuelgues.
+  - Id por nombre con `CModelInfo.GetModelInfo(name, out id)` + `CModelInfo.IsVehicleModel` (nada hardcodeado).
+  - Streaming real (`CStreaming.RequestModel` + `LoadAllRequestedModels`) y spawn de `CAutomobile` en `CWorld` (`CWorld::Add` 0x4DB3F0); borrar con `CWorld::Remove` 0x4DB310.
+  - Color por `CVehicleModelInfo.ChooseVehicleColour` → `CVehicle+0x1A0/0x1A1`.
+  - **Spawn delante del jugador**: el forward horizontal es el campo de `CMatrix` en **0x10** (plugin-sdk `GetForward(){return up;}`; `CPlaceable::SetHeading` 0x4BBA80 → `CMatrix::SetRotateZ` 0x4DF3B0 escribe `(cos h, sin h, 0)` en `[this+0x10]`). Posición = `player.pos + forward * 5.0` (+1 en Z). Si te sale encima, sube/baja `SpawnDistance`.
+  - **Teclas**: F1/F2/F3 son las de **replay** en VC → congelan si se enganchan desde un plugin; por eso el mod usa F5/F6/F7 y `VCTest` liberó F5-F7 (solo reserva F8-F11).
+  - Aviso on-screen por el camino probado: opcode `PRINT_NOW` con `ScriptString` (copia la cadena; limitado a 7 caracteres). **No** usar `CMessages::AddBigMessage` con `string` (regla 10).
+
 ### Verificación en partida (bloqueante antes de dar por cerrada una fase)
-- [ ] Cargar `VCTest` en VC: **F5** spawn peatón, **F6** vehículo, **F7** clima.
+- [x] Cargar `VCTest` + `VCVehicleSpawner` a la vez en VC: `plugins: 2` y `GameTicking` 1×/frame.
 - [ ] Comprobar que **los cutscenes siguen funcionando** (el hook del tick debe llamar al original).
-- [ ] Probar 2 plugins a la vez → `GameTicking` debe dispararse **1 vez** por frame.
 
 ### Último — III y SA
 - [ ] Reutilizar todo lo anterior en III y SA (clases + detección de build + eventos + input + scripting).
