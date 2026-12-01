@@ -663,7 +663,8 @@ namespace GTASDK.ViceCity
 
         private static int ResetHook(IntPtr device, IntPtr presentationParameters)
         {
-            // A D3D8 state block is a device resource: drop it before the device is reset.
+            // A D3D8 state block is a device resource: drop it before the device is reset. It is
+            // recreated lazily by SaveState() on the next draw, so no device work happens here.
             ReleaseStateBlock();
 
             try { GameEvents.RaiseEvent(PreReset, device); }
@@ -672,14 +673,14 @@ namespace GTASDK.ViceCity
             int hr = _origReset != null ? _origReset(device, presentationParameters) : 0;
 
             // The device object (or its vtable) may have been recreated by the reset: refresh the
-            // cached pointer and the drawing methods from the live global, then recreate the state.
+            // cached pointer, but only if it still looks like a real D3D8 device (never touch freed
+            // memory after a renderer teardown).
             IntPtr live = SafeReadPointer(DeviceGlobal);
-            if (live != IntPtr.Zero)
+            if (live != IntPtr.Zero && IsRenderDevice(live))
             {
                 _device = live;
                 RebindDeviceMethods();
             }
-            CreateStateBlock();
 
             try { GameEvents.RaiseEvent(PostReset, device); }
             catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.PostReset", ex); }
@@ -749,7 +750,10 @@ namespace GTASDK.ViceCity
         public static void SaveState()
         {
             IntPtr device = Device;
-            if (device == IntPtr.Zero || _captureStateBlock == null || _stateBlockToken == 0) return;
+            if (device == IntPtr.Zero || _captureStateBlock == null) return;
+            if (_stateBlockToken == 0)
+                CreateStateBlock();           // lazily (re)create after a Reset
+            if (_stateBlockToken == 0) return;
             _captureStateBlock(device, _stateBlockToken);
         }
 
