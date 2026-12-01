@@ -134,7 +134,9 @@ namespace VCTrainer
         {
             CPlayerPed ped = CPlayerInfo.Player1.Ped;
             if (ped == null || ped.BaseAddress == 0) return;
-            int lvl = Math.Min(6, ped.GetWantedLevel() + 1);
+            CWanted w = ped.Wanted;
+            int cur = w != null ? (int)w.WantedLevel : 0;
+            int lvl = Math.Min(6, cur + 1);
             ped.SetWantedLevel(lvl);
             Console.WriteLine($"[VCTrainer]   busqueda -> {lvl}");
         }
@@ -156,7 +158,16 @@ namespace VCTrainer
 
         private void OpCamShake()
         {
-            CCamera.TheCamera.CamShake(0.7f, 0f, 0f, 0f);
+            // CamShake escala la sacudida segun la DISTANCIA al punto (x,y,z): hay que pasar una
+            // posicion cercana (la del jugador), no el origen.
+            CPed ped = CPed.FindPlayerPed();
+            float x = 0f, y = 0f, z = 0f;
+            if (ped != null)
+            {
+                CVector p = ped.Placement.pos;
+                x = p.X; y = p.Y; z = p.Z;
+            }
+            CCamera.TheCamera.CamShake(1.0f, x, y, z);
             Console.WriteLine("[VCTrainer]   camara: CamShake");
         }
 
@@ -172,7 +183,9 @@ namespace VCTrainer
             pos.X += fwd.X * 6f;
             pos.Y += fwd.Y * 6f;
 
-            CWorld.TriggerExplosion(ref pos, 4f, 20f, null, false);
+            // ADD_EXPLOSION (opcode 0x20C) crea una explosion VISIBLE en el punto. CWorld::TriggerExplosion
+            // solo afecta a entidades dentro del radio (en una calle vacia no se ve nada).
+            Scripting.Invoke((short)ScriptCommands.ADD_EXPLOSION, pos.X, pos.Y, pos.Z, 0);
             Console.WriteLine($"[VCTrainer]   explosion @ ({pos.X:0},{pos.Y:0},{pos.Z:0})");
         }
 
@@ -181,8 +194,11 @@ namespace VCTrainer
             CPed ped = CPed.FindPlayerPed();
             if (ped == null) return;
             CVector pos = ped.Placement.pos;
-            CRadar.ShowRadarMarker(ref pos, 0, 2.0f);
-            Console.WriteLine($"[VCTrainer]   blip @ ({pos.X:0},{pos.Y:0})");
+            // SetCoordBlip asigna un tRadarTrace persistente (visible en radar/mapa);
+            // ShowRadarMarker solo dibuja un marcador de mundo.
+            int idx = CRadar.SetCoordBlip(eBlipType.BLIP_COORD, ref pos,
+                (uint)eBlipColour.BLIP_COLOUR_YELLOW, eBlipDisplay.BLIP_DISPLAY_BOTH);
+            Console.WriteLine($"[VCTrainer]   blip idx={idx} @ ({pos.X:0},{pos.Y:0})");
         }
 
         private void OpSprint()
@@ -249,7 +265,11 @@ namespace VCTrainer
                 health = (int)ped.Health;
                 armour = (int)ped.Armour;
                 CPlayerPed pp = ped as CPlayerPed;
-                if (pp != null) wanted = pp.GetWantedLevel();
+                if (pp != null)
+                {
+                    CWanted w = pp.Wanted;
+                    if (w != null) wanted = (int)w.WantedLevel;
+                }
             }
 
             CPlayerInfo pi = CPlayerInfo.Player1;
