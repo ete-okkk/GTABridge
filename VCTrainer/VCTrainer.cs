@@ -282,7 +282,8 @@ namespace VCTrainer
                 {
                     _hudLoggedOnce = true;
                     Console.WriteLine(
-                        $"[VCTrainer] HUD: espacio {w:0}x{h:0}, escala {s:0.###}, anchoTexto {contentW:0}, panel {panelX:0}+{panelW:0}");
+                        $"[VCTrainer] HUD: max {w:0}x{h:0}, screen {CScreen.Width}x{CScreen.Height}, " +
+                        $"escala {s:0.###}, texto {contentW:0}, panel {panelX:0}+{panelW:0}");
                 }
 
                 // --- panel: borde (exterior) + fondo (interior) ---
