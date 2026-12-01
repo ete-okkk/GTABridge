@@ -13,6 +13,7 @@ namespace VCTrainer
     /// <list type="bullet">
     ///   <item><c>F12</c> — siguiente opción del menú</item>
     ///   <item><c>F4</c> — ejecutar la opción seleccionada</item>
+    ///   <item><c>H</c> — mostrar / ocultar el HUD</item>
     /// </list>
     ///
     /// <para><b>HUD</b>: se dibuja con <see cref="CFont"/> cada frame desde el evento
@@ -56,7 +57,14 @@ namespace VCTrainer
         /// <summary>Altura de referencia del HUD de Vice City (RsGlobal se inicializa a 640x448).</summary>
         private const float BaseHeight = 448f;
 
+        // Escala del HUD (multiplicada por H/448). Ajusta aquí el tamaño del panel/texto.
+        private const float HudScaleX = 0.28f;
+        private const float HudScaleY = 0.58f;
+        private const float HudPad = 8f;    // padding del panel (x H/448)
+        private const float HudLineH = 11f; // alto de linea (x H/448)
+
         private bool _hudLoggedOnce;
+        private bool _hudVisible = true;
 
         public VCTrainer(string[] cmdLine)
         {
@@ -79,11 +87,17 @@ namespace VCTrainer
             GameTicking += Tick;
             GameEvents.Draw += OnDraw; // HUD por frame
 
-            Console.WriteLine("[VCTrainer] F12 = siguiente | F4 = ejecutar | HUD en 'Draw' (CFont)");
+            Console.WriteLine("[VCTrainer] F12 = siguiente | F4 = ejecutar | H = mostrar/ocultar HUD");
         }
 
         private void Tick()
         {
+            if (IsKeyJustPressed(Keys.H))
+            {
+                _hudVisible = !_hudVisible;
+                Console.WriteLine($"[VCTrainer] HUD {(_hudVisible ? "ON" : "OFF")}");
+            }
+
             if (IsKeyJustPressed(Keys.F12))
             {
                 _index = (_index + 1) % _options.Length;
@@ -241,6 +255,7 @@ namespace VCTrainer
 
         private void OnDraw()
         {
+            if (!_hudVisible) return; // H = mostrar/ocultar
             try
             {
                 float w = CScreen.MaximumWidth;
@@ -255,16 +270,16 @@ namespace VCTrainer
                 CFont.SetRightJustifyOff();
                 CFont.SetCentreOff();
                 CFont.SetBackgroundOff();
-                CFont.SetScale(0.55f * s, 1.1f * s);
+                CFont.SetScale(HudScaleX * s, HudScaleY * s);
                 CFont.SetDropShadowPosition(1);
                 CFont.SetDropColor(ref _colShadow);
 
-                string title = "[ VCTRAINER ]   F12 = siguiente    F4 = ejecutar";
+                string title = "[ VCTRAINER ]   F12 = siguiente   F4 = ejecutar   H = ocultar";
                 string status = BuildStatus();
 
                 int n = _options.Length;
-                float pad = 12f * s;
-                float lineH = 18f * s;
+                float pad = HudPad * s;
+                float lineH = HudLineH * s;
 
                 // altura = pad + titulo + separador + n opciones + separador + estado + pad
                 int totalLines = n + 4;
