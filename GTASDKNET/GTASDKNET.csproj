@@ -196,6 +196,17 @@
     <Compile Include="ViceCity\CSprite.cs" />
     <Compile Include="ViceCity\CClock.cs" />
     <Compile Include="ViceCity\CStats.cs" />
+    <Compile Include="ViceCity\eCarMission.cs" />
+    <Compile Include="ViceCity\eCarTempAction.cs" />
+    <Compile Include="ViceCity\eCarDrivingStyle.cs" />
+    <Compile Include="ViceCity\tTransmissionGear.cs" />
+    <Compile Include="ViceCity\cTransmission.cs" />
+    <Compile Include="ViceCity\CWheel.cs" />
+    <Compile Include="ViceCity\CDoor.cs" />
+    <Compile Include="ViceCity\CAutoPilot.cs" />
+    <Compile Include="ViceCity\CCarGenerator.cs" />
+    <Compile Include="ViceCity\CCarAI.cs" />
+    <Compile Include="ViceCity\CTrafficLights.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
