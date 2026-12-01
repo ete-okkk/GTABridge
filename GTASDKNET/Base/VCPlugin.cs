@@ -89,6 +89,15 @@ namespace GTASDK.ViceCity
 
         private static void D3DOverlayLoop()
         {
+            // The overlay can be opted out (see D3D8Overlay.RuntimeEnabled) for setups where
+            // hooking the D3D8 device methods interferes with other renderer mods.
+            if (!D3D8Overlay.RuntimeEnabled)
+            {
+                PluginEventsManager.Report("D3D8Overlay",
+                    "disabled via GTASDK_D3D8_OVERLAY=0 / d3d8_overlay.off; renderer hooks not installed.");
+                return;
+            }
+
             // Wait for the renderer to create its device, then install the vtable hooks once.
             while (!D3D8Overlay.Installed)
             {

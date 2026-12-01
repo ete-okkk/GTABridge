@@ -123,6 +123,7 @@ namespace GTASDK.ViceCity
         private static DeleteStateBlockFn _deleteStateBlock;
         private static uint _stateBlockToken;
         private static IntPtr _quadVertices = IntPtr.Zero;
+        private static bool? _runtimeEnabledCache;
 
         [DllImport("kernel32", CharSet = CharSet.Ansi, SetLastError = true)]
         private static extern IntPtr GetModuleHandleA(string name);
@@ -181,6 +182,49 @@ namespace GTASDK.ViceCity
         public static bool Installed { get { lock (Gate) return _installed; } }
 
         /// <summary>
+        /// Whether the overlay may install its D3D8 detours. Some setups (notably windowed-mode
+        /// mods that reset/recreate the device on resize) interact badly with hooking
+        /// <c>IDirect3DDevice8::Reset</c>/<c>Present</c>/<c>EndScene</c>; this lets the user opt out
+        /// without recompiling.
+        /// <list type="bullet">
+        /// <item>Environment variable <c>GTASDK_D3D8_OVERLAY</c> = <c>0</c>/<c>off</c>/<c>false</c>.</item>
+        /// <item>A marker file named <c>d3d8_overlay.off</c> next to <c>GTASDKNET.dll</c>.</item>
+        /// </list>
+        /// </summary>
+        public static bool RuntimeEnabled
+        {
+            get
+            {
+                if (_runtimeEnabledCache.HasValue)
+                    return _runtimeEnabledCache.Value;
+
+                bool enabled = true;
+                try
+                {
+                    string env = Environment.GetEnvironmentVariable("GTASDK_D3D8_OVERLAY");
+                    if (!string.IsNullOrEmpty(env) &&
+                        (env == "0" || env.Equals("off", StringComparison.OrdinalIgnoreCase) ||
+                         env.Equals("false", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        enabled = false;
+                    }
+
+                    string asmDir = System.IO.Path.GetDirectoryName(
+                        System.Reflection.Assembly.GetExecutingAssembly().Location);
+                    if (!string.IsNullOrEmpty(asmDir) &&
+                        System.IO.File.Exists(System.IO.Path.Combine(asmDir, "d3d8_overlay.off")))
+                    {
+                        enabled = false;
+                    }
+                }
+                catch { }
+
+                _runtimeEnabledCache = enabled;
+                return enabled;
+            }
+        }
+
+        /// <summary>
         /// The game's <c>IDirect3DDevice8*</c> once the overlay installed, otherwise the raw
         /// RenderWare pointer (non-null as soon as the renderer is up).
         /// </summary>
@@ -207,6 +251,9 @@ namespace GTASDK.ViceCity
             {
                 if (_installed)
                     return true;
+
+                if (!RuntimeEnabled)
+                    return false;
 
                 string how;
                 IntPtr device = FindRenderDevice(out how);
@@ -260,10 +307,8 @@ namespace GTASDK.ViceCity
                     _applyStateBlock = Method<ApplyStateBlockFn>(dvtable, VtblApplyStateBlock);
                     _deleteStateBlock = Method<DeleteStateBlockFn>(dvtable, VtblDeleteStateBlock);
 
-                    uint token = 0;
-                    if (_createStateBlock(device, D3DSBT_ALL, ref token) >= 0 && token != 0)
-                        _stateBlockToken = token;
-                    else
+                    CreateStateBlock();
+                    if (_stateBlockToken == 0)
                         report.AppendLine("  (warning: could not create the state block; drawing may alter game state)");
                 }
                 catch (Exception ex)
@@ -312,12 +357,7 @@ namespace GTASDK.ViceCity
             Hooks.Clear();
             _hookedAddresses.Clear();
 
-            if (_deleteStateBlock != null && _stateBlockToken != 0)
-            {
-                try { _deleteStateBlock(_device, _stateBlockToken); }
-                catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.Uninstall", ex); }
-            }
-            _stateBlockToken = 0;
+            ReleaseStateBlock();
 
             _origEndScene = null;
             _origPresent = null;
@@ -341,6 +381,68 @@ namespace GTASDK.ViceCity
         {
             IntPtr fn = (IntPtr)Memory.ReadInt32(vtable.ToInt32() + index * 4);
             return Marshal.GetDelegateForFunctionPointer<TDelegate>(fn);
+        }
+
+        /// <summary>
+        /// (Re)binds the device methods used by the drawing helpers from the live device's vtable.
+        /// Safe to call after a <c>Reset</c>, when the device object may have been replaced.
+        /// </summary>
+        private static void RebindDeviceMethods()
+        {
+            try
+            {
+                IntPtr dvtable = SafeReadPointer(_device.ToInt32());
+                if (dvtable == IntPtr.Zero)
+                    return;
+
+                _setRenderState = Method<SetRenderStateFn>(dvtable, VtblSetRenderState);
+                _setTexture = Method<SetTextureFn>(dvtable, VtblSetTexture);
+                _setTextureStageState = Method<SetTextureStageStateFn>(dvtable, VtblSetTextureStageState);
+                _setVertexShader = Method<SetVertexShaderFn>(dvtable, VtblSetVertexShader);
+                _drawPrimitiveUp = Method<DrawPrimitiveUpFn>(dvtable, VtblDrawPrimitiveUP);
+                _clear = Method<ClearFn>(dvtable, VtblClear);
+                _createStateBlock = Method<CreateStateBlockFn>(dvtable, VtblCreateStateBlock);
+                _captureStateBlock = Method<CaptureStateBlockFn>(dvtable, VtblCaptureStateBlock);
+                _applyStateBlock = Method<ApplyStateBlockFn>(dvtable, VtblApplyStateBlock);
+                _deleteStateBlock = Method<DeleteStateBlockFn>(dvtable, VtblDeleteStateBlock);
+            }
+            catch (Exception ex)
+            {
+                PluginEventsManager.Report("D3D8Overlay.RebindDeviceMethods", ex);
+            }
+        }
+
+        /// <summary>
+        /// Releases the overlay's D3D8 state block. A state block is a device resource, so it must
+        /// be released <b>before</b> <c>IDirect3DDevice8::Reset</c> and recreated afterwards.
+        /// </summary>
+        private static void ReleaseStateBlock()
+        {
+            if (_deleteStateBlock != null && _stateBlockToken != 0)
+            {
+                try { _deleteStateBlock(_device, _stateBlockToken); }
+                catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.ReleaseStateBlock", ex); }
+            }
+            _stateBlockToken = 0;
+        }
+
+        /// <summary>Creates the overlay's <c>D3DSBT_ALL</c> state block on the current device.</summary>
+        private static void CreateStateBlock()
+        {
+            _stateBlockToken = 0;
+            if (_createStateBlock == null || _device == IntPtr.Zero)
+                return;
+
+            try
+            {
+                uint token = 0;
+                if (_createStateBlock(_device, D3DSBT_ALL, ref token) >= 0 && token != 0)
+                    _stateBlockToken = token;
+            }
+            catch (Exception ex)
+            {
+                PluginEventsManager.Report("D3D8Overlay.CreateStateBlock", ex);
+            }
         }
 
         private static long _d3d8Base;
@@ -561,10 +663,23 @@ namespace GTASDK.ViceCity
 
         private static int ResetHook(IntPtr device, IntPtr presentationParameters)
         {
+            // A D3D8 state block is a device resource: drop it before the device is reset.
+            ReleaseStateBlock();
+
             try { GameEvents.RaiseEvent(PreReset, device); }
             catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.PreReset", ex); }
 
             int hr = _origReset != null ? _origReset(device, presentationParameters) : 0;
+
+            // The device object (or its vtable) may have been recreated by the reset: refresh the
+            // cached pointer and the drawing methods from the live global, then recreate the state.
+            IntPtr live = SafeReadPointer(DeviceGlobal);
+            if (live != IntPtr.Zero)
+            {
+                _device = live;
+                RebindDeviceMethods();
+            }
+            CreateStateBlock();
 
             try { GameEvents.RaiseEvent(PostReset, device); }
             catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.PostReset", ex); }
