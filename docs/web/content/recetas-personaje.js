@@ -16,14 +16,19 @@ aparte. Todo se hace desde <code>GameTicking</code> (hilo del juego).</p>
 <table>
   <thead><tr><th>Paso</th><th>Opcode</th><th>Valor</th><th>Qué hace</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td><code>LOAD_SPECIAL_CHARACTER</code></td><td>0x23C</td><td>Carga el modelo (DFF) en un slot (1–21).</td></tr>
-    <tr><td>2</td><td><code>LOAD_ALL_MODELS_NOW</code></td><td>0x38B</td><td>Procesa la petición de carga.</td></tr>
-    <tr><td>3</td><td><code>HAS_SPECIAL_CHARACTER_LOADED</code></td><td>0x23D</td><td>Espera a que el modelo esté cargado.</td></tr>
-    <tr><td>4</td><td><code>UNDRESS_CHAR</code></td><td>0x352</td><td><b>set_actor … skin_to 'NOMBRE'</b> — aplica el modelo.</td></tr>
-    <tr><td>5</td><td><code>DRESS_CHAR</code></td><td>0x353</td><td><b>refresh_actor</b> — reconstruye el actor con el modelo nuevo.</td></tr>
-    <tr><td>6</td><td><code>GIVE_WEAPON_TO_CHAR</code></td><td>0x1B2</td><td>Da arma + munición al actor.</td></tr>
+    <tr><td>1</td><td><code>LOAD_SPECIAL_CHARACTER</code></td><td>0x23C</td><td>Carga el modelo (DFF) en un slot (1–21). Equivale a <code>CStreaming.RequestSpecialChar</code>.</td></tr>
+    <tr><td>2</td><td><code>HAS_SPECIAL_CHARACTER_LOADED</code></td><td>0x23D</td><td>Espera a que esté cargado (sondea cada frame; <b>no</b> uses 0x38B en bucle).</td></tr>
+    <tr><td>3</td><td><code>UNDRESS_CHAR</code></td><td>0x352</td><td><b>set_actor … skin_to 'NOMBRE'</b> — aplica el modelo.</td></tr>
+    <tr><td>4</td><td><code>DRESS_CHAR</code></td><td>0x353</td><td><b>refresh_actor</b> — reconstruye el actor con el modelo nuevo.</td></tr>
+    <tr><td>5</td><td><code>GIVE_WEAPON_TO_CHAR</code></td><td>0x1B2</td><td>Da arma + munición al actor.</td></tr>
   </tbody>
 </table>
+<div class="callout danger">
+  <span class="callout-title">No llames a 038B en bucle</span>
+  <code>038B LOAD_ALL_MODELS_NOW</code> («load all models now») es <b>bloqueante</b>: si el modelo
+  aún no está cargado, se queda esperando y el <b>juego va a cámara lenta</b>. En un plugin deja que
+  el <i>streaming</i> cargue solo y limítate a sondear <code>CStreaming.HasSpecialCharLoaded</code>.
+</div>
 <div class="callout warn">
   <span class="callout-title">Los nombres de los opcodes engañan</span>
   En el SDK, <code>UNDRESS_CHAR</code> (0x352) es en realidad <b>set_actor skin_to</b> y
@@ -33,11 +38,11 @@ aparte. Todo se hace desde <code>GameTicking</code> (hilo del juego).</p>
 </div>
 
 <h2>Personajes especiales de VC</h2>
-<p>El nombre es el del modelo <code>.dff</code>. Hay 21 slots (1–21). Algunos útiles:</p>
+<p>El nombre es el del modelo <code>.dff</code> dentro de <code>gta3.img</code>. Hay 21 slots (1–21). Algunos útiles:</p>
 <table>
-  <thead><tr><th>Nombre</th><th>Personaje</th></tr></thead>
+  <thead><tr><th>Nombre (DFF)</th><th>Personaje</th></tr></thead>
   <tbody>
-    <tr><td><code>IGBUDDY</code></td><td><b>Lance Vance</b></td></tr>
+    <tr><td><code>BUDDY</code></td><td><b>Lance Vance</b> (ojo: <b>sin</b> prefijo <code>ig</code>)</td></tr>
     <tr><td><code>IGDIAZ</code></td><td>Ricardo Diaz</td></tr>
     <tr><td><code>IGKEN</code></td><td>Ken Rosenberg</td></tr>
     <tr><td><code>IGPHIL</code></td><td>Phil Cassidy</td></tr>
@@ -47,6 +52,12 @@ aparte. Todo se hace desde <code>GameTicking</code> (hilo del juego).</p>
     <tr><td><code>PLAYER</code></td><td>Tommy (modelo por defecto; para volver a él).</td></tr>
   </tbody>
 </table>
+<div class="callout warn">
+  <span class="callout-title">El nombre debe ser el del DFF real</span>
+  No todos los personajes usan el prefijo <code>ig</code>. En una instalación verificada,
+  <b>Lance es <code>BUDDY</code></b> (<code>buddy.dff</code>) y no <code>IGBUDDY</code>; Diaz sí es
+  <code>IGDIAZ</code>. Si el modelo no carga, comprueba el nombre dentro de tu <code>gta3.img</code>.
+</div>
 
 <h2>Código completo</h2>
 <p>Al pulsar <b>O</b>: carga a Lance, lo aplica al jugador y le da una <b>M4 con 60 balas</b>.</p>
@@ -59,6 +70,7 @@ using GTASDK.ViceCity;
 [PluginInfo(Author = "demo", Version = "1.0")]
 public class CambiarSkin : VCPlugin
 {
+    private const string Skin = "BUDDY";   // Lance (buddy.dff)
     private bool _loading;
     private int _frames;
 
@@ -71,33 +83,32 @@ public class CambiarSkin : VCPlugin
     {
         if (IsKeyJustPressed(Keys.O))
         {
-            // 1) Pedir la carga del modelo de Lance (IGBUDDY) en el slot 1
-            Scripting.Invoke((short)ScriptCommands.LOAD_SPECIAL_CHARACTER, 1, new ScriptString("IGBUDDY"));
+            // 1) Pedir la carga del modelo en el slot 1 (opcode + API nativa, no bloqueante)
+            Scripting.Invoke((short)ScriptCommands.LOAD_SPECIAL_CHARACTER, 1, new ScriptString(Skin));
+            CStreaming.RequestSpecialChar(1, Skin, (int)StreamingFlags.GameRequired);
             _loading = true;
             _frames = 0;
         }
 
         if (!_loading) return;
-
-        // 2) Procesar la carga (cada frame hasta que esté lista)
-        Scripting.Invoke((short)ScriptCommands.LOAD_ALL_MODELS_NOW);
         _frames++;
 
+        // 2) Esperar SIN bloquear: el streaming lo carga solo. (No llames a 038B: es bloqueante.)
         if (!CStreaming.HasSpecialCharLoaded(1))
         {
-            if (_frames >= 300) { _loading = false; Console.WriteLine("no cargó IGBUDDY; cancelado"); }
-            return;   // no aplicar el modelo hasta que esté cargado
+            if (_frames >= 600) { _loading = false; Console.WriteLine("no cargó " + Skin); }
+            return;
         }
         _loading = false;
 
         // Handle de script del actor del jugador (el mismo que $PLAYER_ACTOR)
         int actor = CPools.GetPedRef(CPed.FindPlayerPed());
 
-        // 4) Aplicar el modelo  5) refrescar el actor
-        Scripting.Invoke((short)ScriptCommands.UNDRESS_CHAR, actor, new ScriptString("IGBUDDY"));
+        // 3) Aplicar el modelo  4) refrescar el actor
+        Scripting.Invoke((short)ScriptCommands.UNDRESS_CHAR, actor, new ScriptString(Skin));
         Scripting.Invoke((short)ScriptCommands.DRESS_CHAR, actor);
 
-        // 6) Cargar el modelo del arma y darla (M4 = 26) con 60 balas
+        // 5) Cargar el modelo del arma y darla (M4 = 26) con 60 balas
         int m4Model = CWeaponInfo.GetWeaponInfo(eWeaponType.WEAPONTYPE_M4).ModelId;
         CStreaming.RequestModel(m4Model, (int)StreamingFlags.PriorityRequest);
         CStreaming.LoadAllRequestedModels(false);
@@ -110,12 +121,14 @@ public class CambiarSkin : VCPlugin
 
 <h2>Detalles que importan</h2>
 <ul>
+  <li><b>El nombre es el DFF real:</b> no todos llevan prefijo <code>ig</code>. Lance es
+      <code>BUDDY</code>. Si no carga, revisa el nombre en tu <code>gta3.img</code>.</li>
+  <li><b>No bloquees con 038B:</b> sondea <code>CStreaming.HasSpecialCharLoaded</code> cada frame;
+      llamar a <code>LOAD_ALL_MODELS_NOW</code> (0x38B) en bucle congela el juego.</li>
   <li><b>Handle del actor:</b> los opcodes piden el <b>handle de script</b> (el de
       <code>$PLAYER_ACTOR</code>), no el puntero. <code>CPools.GetPedRef(ped)</code> lo devuelve.</li>
-  <li><b>Strings de 7 caracteres:</b> <code>ScriptString</code> son 8 bytes fijos (7 + null). "IGBUDDY"
-      cabe justo; un nombre más largo se trunca.</li>
-  <li><b>La carga tarda frames:</b> no apliques el modelo en el mismo frame; espera con
-      <code>CStreaming.HasSpecialCharLoaded</code> (o el opcode 0x23D).</li>
+  <li><b>Strings de 7 caracteres:</b> <code>ScriptString</code> son 8 bytes fijos (7 + null).
+      <code>BUDDY</code> cabe de sobra; un nombre más largo se trunca.</li>
   <li><b>M4 = 26:</b> el id de arma es <code>eWeaponType.WEAPONTYPE_M4</code>.</li>
   <li><b>El arma necesita su modelo:</b> carga el modelo del arma antes de darla
       (<code>CWeaponInfo.GetWeaponInfo(...).ModelId</code> + <code>CStreaming.RequestModel</code>).</li>
