@@ -78,6 +78,12 @@ namespace VCTest
             {
                 TestFaseEBloque2();
             }
+
+            // ===== Fase E Bloque 3 test keys =====
+            if (IsKeyJustPressed(Keys.F11))
+            {
+                TestFaseEBloque3();
+            }
         }
 
         void TestFaseEBloque2()
@@ -126,6 +132,75 @@ namespace VCTest
                 bool ok = CPedPlacement.FindZCoorForPed(ref pos);
                 Console.WriteLine($"CPedPlacement.FindZCoorForPed: {ok} Z={pos.Z:F2}");
             } catch (Exception ex) { Console.WriteLine($"CPedPlacement error: {ex.Message}"); }
+
+            Console.WriteLine("===== FIN TESTS =====");
+        }
+
+        void TestFaseEBloque3()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 3 TESTS =====");
+
+            // CModelInfo básico
+            try {
+                Console.WriteLine($"CModelInfo: count={CModelInfo.ModelInfoCount} ptrs@0x{CModelInfo.ModelInfoPtrsAddress:X}");
+                var mi0 = CModelInfo.GetModelInfo(0);
+                if (mi0 != null)
+                    Console.WriteLine($"  model[0]: name='{mi0.Name}' type={mi0.ModelType} refCount={mi0.RefCount} txd={mi0.TxdIndex} colModel=0x{mi0.ColModel.ToInt32():X}");
+                else Console.WriteLine("  model[0]=null");
+                var mi7 = CModelInfo.GetModelInfo(7);
+                if (mi7 != null)
+                    Console.WriteLine($"  model[7]: name='{mi7.Name}' type={mi7.ModelType} refCount={mi7.RefCount}");
+            } catch (Exception ex) { Console.WriteLine($"CModelInfo error: {ex.Message}"); }
+
+            // Predicados de tipo
+            try {
+                Console.WriteLine($"  IsPedModel(0)={CModelInfo.IsPedModel(0)} IsVehicleModel(0)={CModelInfo.IsVehicleModel(0)}");
+                Console.WriteLine($"  IsPedModel(7)={CModelInfo.IsPedModel(7)} IsVehicleModel(7)={CModelInfo.IsVehicleModel(7)}");
+                Console.WriteLine($"  IsPedModel(232)={CModelInfo.IsPedModel(232)} IsVehicleModel(232)={CModelInfo.IsVehicleModel(232)}");
+                Console.WriteLine($"  GetVehicleModelType(232)={CModelInfo.GetVehicleModelType(232)} IsCarModel={CModelInfo.IsCarModel(232)} IsBikeModel={CModelInfo.IsBikeModel(232)} IsBoatModel={CModelInfo.IsBoatModel(232)}");
+            } catch (Exception ex) { Console.WriteLine($"CModelInfo predicates error: {ex.Message}"); }
+
+            // CVehicleModelInfo de un coche conocido
+            try {
+                var vmi = CModelInfo.GetModelInfo(232) as CVehicleModelInfo;
+                if (vmi != null)
+                    Console.WriteLine($"  CVehicleModelInfo(232): gameName='{vmi.GameName}' type={vmi.VehicleType} wheelSize={vmi.WheelSize:F2} doors={vmi.NumDoors} class={vmi.VehicleClass} handling={vmi.HandlingId}");
+                else Console.WriteLine("  CVehicleModelInfo(232)=null");
+            } catch (Exception ex) { Console.WriteLine($"CVehicleModelInfo error: {ex.Message}"); }
+
+            // Búsqueda por nombre
+            try {
+                int id;
+                var byName = CModelInfo.GetModelInfo("landstal", out id);
+                Console.WriteLine($"  GetModelInfo('landstal') -> {(byName != null ? $"id={id} type={byName.ModelType}" : "null")}");
+            } catch (Exception ex) { Console.WriteLine($"GetModelInfo(name) error: {ex.Message}"); }
+
+            // FindNextModel
+            try {
+                Console.WriteLine($"  FindNextModel(PED,0)={CModelInfo.FindNextModel(eModelInfoType.MODEL_INFO_PED, 0)} FindNextModel(VEHICLE,0)={CModelInfo.FindNextModel(eModelInfoType.MODEL_INFO_VEHICLE, 0)}");
+            } catch (Exception ex) { Console.WriteLine($"FindNextModel error: {ex.Message}"); }
+
+            // Stores (m_nCount de cada CStore)
+            try {
+                Console.WriteLine($"  stores: clump={Memory.ReadUInt32(CModelInfo.ClumpModelStoreAddress)} ped={Memory.ReadUInt32(CModelInfo.PedModelStoreAddress)} simple={Memory.ReadUInt32(CModelInfo.SimpleModelStoreAddress)} time={Memory.ReadUInt32(CModelInfo.TimeModelStoreAddress)} vehicle={Memory.ReadUInt32(CModelInfo.VehicleModelStoreAddress)} weapon={Memory.ReadUInt32(CModelInfo.WeaponModelStoreAddress)}");
+            } catch (Exception ex) { Console.WriteLine($"stores error: {ex.Message}"); }
+
+            // CTxdStore
+            try {
+                int slot = CTxdStore.FindTxdSlot("generic");
+                Console.WriteLine($"  CTxdStore: pool@0x{CTxdStore.TxdPoolAddress:X} size={CTxdStore.TxdPoolSize} FindTxdSlot('generic')={slot}");
+                var txd = CTxdStore.GetTxd(slot);
+                if (txd != null)
+                    Console.WriteLine($"  TxdDef[{slot}]: name='{txd.Name}' refCount={txd.RefCount} rwDict=0x{txd.RwDictionary.ToInt32():X}");
+                Console.WriteLine($"  GetNumRefs(slot {slot})={CTxdStore.GetNumRefs(slot)}");
+            } catch (Exception ex) { Console.WriteLine($"CTxdStore error: {ex.Message}"); }
+
+            // CRenderer
+            try {
+                Console.WriteLine($"CRenderer: visibleEntities={CRenderer.NoOfVisibleEntities} ptrs@0x{CRenderer.VisibleEntityPtrsAddress:X}");
+                var e = CRenderer.GetVisibleEntity(0);
+                if (e != null) Console.WriteLine($"  visible[0] base=0x{e.BaseAddress:X} model={e.ModelIndex}");
+            } catch (Exception ex) { Console.WriteLine($"CRenderer error: {ex.Message}"); }
 
             Console.WriteLine("===== FIN TESTS =====");
         }

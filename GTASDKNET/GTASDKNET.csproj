@@ -140,6 +140,20 @@
 <Compile Include="ViceCity\CPedType.cs" />
 <Compile Include="ViceCity\CPedPlacement.cs" />
 <Compile Include="ViceCity\CCarCtrl.cs" />
+    <Compile Include="ViceCity\eModelInfoType.cs" />
+    <Compile Include="ViceCity\eVehicleType.cs" />
+    <Compile Include="ViceCity\CBaseModelInfo.cs" />
+    <Compile Include="ViceCity\CSimpleModelInfo.cs" />
+    <Compile Include="ViceCity\CClumpModelInfo.cs" />
+    <Compile Include="ViceCity\CTimeModelInfo.cs" />
+    <Compile Include="ViceCity\CWeaponModelInfo.cs" />
+    <Compile Include="ViceCity\CVehicleModelInfo.cs" />
+    <Compile Include="ViceCity\CPedModelInfo.cs" />
+    <Compile Include="ViceCity\CModelInfo.cs" />
+    <Compile Include="ViceCity\TxdDef.cs" />
+    <Compile Include="ViceCity\CTxdStore.cs" />
+    <Compile Include="ViceCity\CRenderer.cs" />
+    <Compile Include="ViceCity\CVisibilityPlugins.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
