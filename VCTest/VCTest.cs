@@ -52,6 +52,12 @@ namespace VCTest
             {
                 TestFaseEBloque3();
             }
+
+            // ===== Fase E Bloque 4 test keys =====
+            if (IsKeyJustPressed(Keys.F12))
+            {
+                TestFaseEBloque4();
+            }
         }
 
         void TestFaseEBloque2()
@@ -169,6 +175,84 @@ namespace VCTest
                 var e = CRenderer.GetVisibleEntity(0);
                 if (e != null) Console.WriteLine($"  visible[0] base=0x{e.BaseAddress:X} model={e.ModelIndex}");
             } catch (Exception ex) { Console.WriteLine($"CRenderer error: {ex.Message}"); }
+
+            Console.WriteLine("===== FIN TESTS =====");
+        }
+
+        void TestFaseEBloque4()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 4 TESTS =====");
+
+            var player = CPed.FindPlayerPed();
+            CVector ppos = player.Placement.pos;
+            Console.WriteLine($"player pos = ({ppos.X:F2},{ppos.Y:F2},{ppos.Z:F2})");
+
+            // ---- CScene ----
+            try {
+                var scene = CScene.Scene;
+                Console.WriteLine($"CScene: world=0x{scene.World.ToInt32():X} camera=0x{scene.Camera.ToInt32():X}");
+            } catch (Exception ex) { Console.WriteLine($"CScene error: {ex.Message}"); }
+
+            // ---- CColModel (vía el colmodel de un modelo cargado) ----
+            try {
+                var mi = CModelInfo.GetModelInfo(0); // player model
+                IntPtr col = mi != null ? mi.ColModel : IntPtr.Zero;
+                Console.WriteLine($"CModelInfo(0).ColModel = 0x{col.ToInt32():X}");
+                if (col != IntPtr.Zero) {
+                    var cm = new CColModel(col);
+                    var bs = cm.BoundSphere;
+                    var bb = cm.BoundBox;
+                    Console.WriteLine($"CColModel: loaded={cm.Loaded} spheres={cm.NumSpheres} boxes={cm.NumBoxes} tris={cm.NumTriangles} lines={cm.NumLines} colStore={cm.ColStoreIndex} linkPtr={cm.GetLinkPtr()}");
+                    Console.WriteLine($"  boundSphere: r={bs.m_fRadius:F3} c=({bs.m_vecCenter.X:F2},{bs.m_vecCenter.Y:F2},{bs.m_vecCenter.Z:F2})");
+                    Console.WriteLine($"  boundBox: min=({bb.m_vecMin.X:F2},{bb.m_vecMin.Y:F2},{bb.m_vecMin.Z:F2}) max=({bb.m_vecMax.X:F2},{bb.m_vecMax.Y:F2},{bb.m_vecMax.Z:F2})");
+                    Console.WriteLine($"  spheresPtr=0x{cm.SpheresPtr.ToInt32():X} boxesPtr=0x{cm.BoxesPtr.ToInt32():X} vertsPtr=0x{cm.VerticesPtr.ToInt32():X}");
+                }
+            } catch (Exception ex) { Console.WriteLine($"CColModel error: {ex.Message}"); }
+
+            // ---- CPathFind ----
+            try {
+                var paths = CPathFind.ThePaths;
+                var n0 = paths.GetNode(0);
+                var p0 = n0.GetPosition();
+                Console.WriteLine($"CPathFind.ThePaths @0x{paths.BaseAddress:X} nodes={CPathFind.NodeCount}");
+                Console.WriteLine($"  node[0]: data1=0x{n0.m_wPathData1:X} data2=0x{n0.m_wPathData2:X} pos=({p0.X:F1},{p0.Y:F1},{p0.Z:F1})");
+                int nid = paths.FindNodeClosestToCoors(ppos, 0, 30.0f, false, false, false, false);
+                Console.WriteLine($"  FindNodeClosestToCoors(player,0,30) = {nid}");
+            } catch (Exception ex) { Console.WriteLine($"CPathFind error: {ex.Message}"); }
+
+            // ---- CRadar ----
+            try {
+                Console.WriteLine($"CRadar: cachedCos={CRadar.CachedCos:F3} cachedSin={CRadar.CachedSin:F3} range={CRadar.RadarRange:F1} origin=({CRadar.RadarOrigin.X:F1},{CRadar.RadarOrigin.Y:F1}) legendCounter={CRadar.MapLegendCounter}");
+                var tr = CRadar.GetTrace(0);
+                Console.WriteLine($"  trace[0]: colour={tr.m_nColour} type={tr.m_nBlipType} inUse={tr.m_bInUse} pos=({tr.m_vecPos.X:F1},{tr.m_vecPos.Y:F1},{tr.m_vecPos.Z:F1})");
+                Console.WriteLine($"  GetRadarTraceColour(RED,false)=0x{CRadar.GetRadarTraceColour((uint)eBlipColour.BLIP_COLOUR_RED, false):X8}");
+                var world = new CVector2D(ppos.X, ppos.Y);
+                CVector2D radar, back;
+                CRadar.TransformRealWorldPointToRadarSpace(out radar, world);
+                CRadar.TransformRadarPointToRealWorldSpace(out back, radar);
+                Console.WriteLine($"  transform round-trip: world=({world.X:F1},{world.Y:F1}) radar=({radar.X:F3},{radar.Y:F3}) back=({back.X:F1},{back.Y:F1})");
+            } catch (Exception ex) { Console.WriteLine($"CRadar error: {ex.Message}"); }
+
+            // ---- CTheZones / CZone / CZoneInfo ----
+            try {
+                Console.WriteLine($"CTheZones: level={CTheZones.CurrLevel} mapZones={CTheZones.TotalNumberOfMapZones} infoZones={CTheZones.TotalNumberOfInfoZones} navZones={CTheZones.TotalNumberOfNavigationZones} audioZones={CTheZones.NumberOfAudioZones}");
+                var z0 = CTheZones.GetZoneInfoByIndex(0);
+                Console.WriteLine($"  infoZone[0]: name='{z0.Name}' text='{z0.Text}' type={z0.Type} box=({z0.X1},{z0.Y1},{z0.Z1})-({z0.X2},{z0.Y2},{z0.Z2})");
+                var lvl = CTheZones.GetLevelFromPosition(ref ppos);
+                Console.WriteLine($"  GetLevelFromPosition(player)={lvl}");
+                var zoneHere = CTheZones.GetZoneInfo(ref ppos, 1);
+                Console.WriteLine($"  GetZoneInfo(player,1)={(zoneHere != null ? "'" + zoneHere.Name + "'" : "null")}");
+                IntPtr zi = Memory.AllocateZeroed(0x44);
+                var czInfo = new CZoneInfo(zi);
+                short r = CTheZones.GetZoneInfoForTimeOfDay(ref ppos, czInfo);
+                Console.WriteLine($"  GetZoneInfoForTimeOfDay(player)={r} carDensity={czInfo.CarDensity} pedDensity={czInfo.PedDensity}");
+            } catch (Exception ex) { Console.WriteLine($"CTheZones error: {ex.Message}"); }
+
+            // ---- Verificación de tamaños (layout) ----
+            try {
+                Console.WriteLine($"sizes: CSphere={Marshal.SizeOf(typeof(CSphere)):X} CBox={Marshal.SizeOf(typeof(CBox)):X} CColSphere={Marshal.SizeOf(typeof(CColSphere)):X} CColBox={Marshal.SizeOf(typeof(CColBox)):X} CColPoint={Marshal.SizeOf(typeof(CColPoint)):X} CColLine={Marshal.SizeOf(typeof(CColLine)):X}");
+                Console.WriteLine($"sizes: CPathNode={Marshal.SizeOf(typeof(CPathNode)):X} CNodeAddress={Marshal.SizeOf(typeof(CNodeAddress)):X} CCarPathLinkAddress={Marshal.SizeOf(typeof(CCarPathLinkAddress)):X} tRadarTrace={Marshal.SizeOf(typeof(tRadarTrace)):X} CVector={Marshal.SizeOf(typeof(CVector)):X}");
+            } catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
             Console.WriteLine("===== FIN TESTS =====");
         }

@@ -159,6 +159,21 @@
     <Compile Include="ViceCity\CTxdStore.cs" />
     <Compile Include="ViceCity\CRenderer.cs" />
     <Compile Include="ViceCity\CVisibilityPlugins.cs" />
+    <Compile Include="ViceCity\CSphere.cs" />
+    <Compile Include="ViceCity\CBox.cs" />
+    <Compile Include="ViceCity\CColSphere.cs" />
+    <Compile Include="ViceCity\CColBox.cs" />
+    <Compile Include="ViceCity\CColPoint.cs" />
+    <Compile Include="ViceCity\CColLine.cs" />
+    <Compile Include="ViceCity\CColModel.cs" />
+    <Compile Include="ViceCity\CNodeAddress.cs" />
+    <Compile Include="ViceCity\CPathNode.cs" />
+    <Compile Include="ViceCity\CPathFind.cs" />
+    <Compile Include="ViceCity\CRadar.cs" />
+    <Compile Include="ViceCity\CZone.cs" />
+    <Compile Include="ViceCity\CZoneInfo.cs" />
+    <Compile Include="ViceCity\CTheZones.cs" />
+    <Compile Include="ViceCity\CScene.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
