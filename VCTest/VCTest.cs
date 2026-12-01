@@ -66,6 +66,56 @@ namespace VCTest
             {
                 TestFaseDScripting();
             }
+
+            // ===== Fase E Bloque 1 test keys =====
+            if (IsKeyJustPressed(Keys.F9))
+            {
+                TestFaseEBloque1();
+            }
+        }
+
+        void TestFaseEBloque1()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 1 TESTS =====");
+
+            // CTimer
+            try {
+                Console.WriteLine($"CTimer: ms={CTimer.TimeInMilliseconds} frame={CTimer.FrameCounter} dt={CTimer.TimeStep:F4} ts={CTimer.TimeScale:F2} paused={CTimer.IsPaused}");
+            } catch (Exception ex) { Console.WriteLine($"CTimer error: {ex.Message}"); }
+
+            // CCamera + CCam
+            try {
+                var cam = CCamera.TheCamera;
+                var cpos = cam.GetGameCamPosition();
+                Console.WriteLine($"CCamera: FOV_Wide={cam.FOV_Wide_Screen:F2} activeCam={cam.ActiveCamIndex} fading={cam.Fading} camPos=({cpos.X:F2},{cpos.Y:F2},{cpos.Z:F2})");
+                var ac = cam.ActiveCam;
+                Console.WriteLine($"  CCam: mode={ac.CamMode} fov={ac.FOV:F2} dist={ac.Distance:F2} src=({ac.Source.X:F2},{ac.Source.Y:F2},{ac.Source.Z:F2})");
+            } catch (Exception ex) { Console.WriteLine($"CCamera error: {ex.Message}"); }
+
+            // CPlayerPed + CPlayerInfo + CWanted
+            try {
+                var pp = new CPlayerPed(CPed.FindPlayerPed().BaseAddress);
+                var info = pp.GetPlayerInfo();
+                Console.WriteLine($"CPlayerPed: wanted={pp.GetWantedLevel()} moveSpeed={pp.MoveSpeed:F2} stamina={pp.CurrentStamina:F1} slot={pp.SelectedWepSlot}");
+                if (info != null)
+                    Console.WriteLine($"CPlayerInfo: money=${info.Money} state={info.PlayerState} skin='{info.SkinName}' maxHealth={info.MaxHealth} sprint={info.InfiniteSprint}");
+                var w = pp.Wanted;
+                if (w != null) Console.WriteLine($"CWanted: level={w.WantedLevel} chaos={w.ChaosLevel}");
+            } catch (Exception ex) { Console.WriteLine($"CPlayerPed error: {ex.Message}"); }
+
+            // CWeaponInfo
+            try {
+                var wi = CWeaponInfo.GetWeaponInfo(eWeaponType.WEAPONTYPE_PYTHON);
+                if (wi != null)
+                    Console.WriteLine($"CWeaponInfo(PYTHON): fire={wi.WeaponFire} range={wi.Range} damage={wi.Damage} slot={wi.WeaponSlot} model={wi.ModelId}");
+            } catch (Exception ex) { Console.WriteLine($"CWeaponInfo error: {ex.Message}"); }
+
+            // CObject
+            try {
+                Console.WriteLine($"CObject.NoTempObjects={CObject.NoTempObjects}");
+            } catch (Exception ex) { Console.WriteLine($"CObject error: {ex.Message}"); }
+
+            Console.WriteLine("===== FIN TESTS =====");
         }
 
         void TestFaseDScripting()

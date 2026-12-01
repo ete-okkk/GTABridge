@@ -1,0 +1,301 @@
+using System;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace GTASDK.ViceCity
+{
+    /// <summary>
+    /// CObject wrapper (Vice City 1.0 EN). Extiende CPhysical. Size: 0x194.
+    /// Offsets verificados contra plugin-sdk (CObject.h) y direcciones de
+    /// métodos contra CObject.cpp (10en).
+    /// </summary>
+    public class CObject : CPhysical
+    {
+        public CObject(IntPtr address) : base(address) { }
+
+        public CObject(int address) : base((IntPtr)address) { }
+
+        /// <summary>Dirección del contador global nNoTempObjects.</summary>
+        private const int nNoTempObjectsAddr = 0xA10A64;
+
+        // --- Direcciones de métodos (VC 1.0 EN) ---
+        private const int InitAddr = 0x4E3E50;
+        private const int CanBeDeletedAddr = 0x4E3E20;
+        private const int ObjectDamageAddr = 0x4E0990;
+        private const int RefModelInfoAddr = 0x4E0970;
+        private const int DeleteAllMissionObjectsAddr = 0x4E0820;
+        private const int DeleteAllTempObjectsAddr = 0x4E08A0;
+        private const int DeleteAllTempObjectsInAreaAddr = 0x4E0720;
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisVoidFn(IntPtr _this);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate bool _ThisBoolFn(IntPtr _this);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisFloatFn(IntPtr _this, float value);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisIntFn(IntPtr _this, int value);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _VoidFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _VectorFloatFn(CVector point, float radius);
+
+        private static readonly _ThisVoidFn _Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
+        private static readonly _ThisBoolFn _CanBeDeleted = Memory.CallFunction<_ThisBoolFn>(CanBeDeletedAddr);
+        private static readonly _ThisFloatFn _ObjectDamage = Memory.CallFunction<_ThisFloatFn>(ObjectDamageAddr);
+        private static readonly _ThisIntFn _RefModelInfo = Memory.CallFunction<_ThisIntFn>(RefModelInfoAddr);
+        private static readonly _VoidFn _DeleteAllMissionObjects = Memory.CallFunction<_VoidFn>(DeleteAllMissionObjectsAddr);
+        private static readonly _VoidFn _DeleteAllTempObjects = Memory.CallFunction<_VoidFn>(DeleteAllTempObjectsAddr);
+        private static readonly _VectorFloatFn _DeleteAllTempObjectsInArea = Memory.CallFunction<_VectorFloatFn>(DeleteAllTempObjectsInAreaAddr);
+
+        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        private const int m_matDummyInitialOffset = 0x120;      // CMatrix
+        private const int m_fAttachForceOffset = 0x168;
+        private const int m_nObjectTypeOffset = 0x16C;
+        private const int m_nObjectFlagsOffset = 0x16D;         // 2 bytes (bitfield)
+        private const int m_nBonusValueOffset = 0x16F;
+        private const int m_wCostValueOffset = 0x170;
+        private const int m_fDamageMultiplierOffset = 0x174;
+        private const int m_CollisionDamageTypeOffset = 0x178;
+        private const int m_nSpecialCollisionTypeOffset = 0x179;
+        private const int m_bCameraAvoidsOffset = 0x17A;
+        private const int m_nBounceScoreOffset = 0x17B;
+        private const int m_dwObjectTimerOffset = 0x180;
+        private const int m_wRefModelIdOffset = 0x184;
+        private const int m_pInitialSurfaceOffset = 0x188;
+        private const int m_pContactPhysicalOffset = 0x18C;
+        private const int m_nCarColorOffset = 0x190;            // byte[2]
+
+        /// <summary>Contador global de objetos temporales.</summary>
+        public static byte NoTempObjects
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(nNoTempObjectsAddr);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(nNoTempObjectsAddr, value);
+        }
+
+        /// <summary>Tipo de objeto (eObjectType).</summary>
+        public eObjectType ObjectType
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => (eObjectType)Memory.ReadByte(BaseAddress + m_nObjectTypeOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nObjectTypeOffset, (byte)value);
+        }
+
+        /// <summary>Fuerza de adherencia.</summary>
+        public float AttachForce
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadFloat(BaseAddress + m_fAttachForceOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteFloat(BaseAddress + m_fAttachForceOffset, value);
+        }
+
+        /// <summary>Byte 0 de las banderas del objeto.</summary>
+        public byte ObjectFlags
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_nObjectFlagsOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nObjectFlagsOffset, value);
+        }
+
+        // --- Helpers de bits (byte 0) ---
+        public bool IsPickupObject
+        {
+            get => (ObjectFlags & (1 << 0)) != 0;
+            set => SetFlagBit(0, value);
+        }
+        public bool DoCircleEffect
+        {
+            get => (ObjectFlags & (1 << 1)) != 0;
+            set => SetFlagBit(1, value);
+        }
+        public bool RenderPickupQuantity
+        {
+            get => (ObjectFlags & (1 << 2)) != 0;
+            set => SetFlagBit(2, value);
+        }
+        public bool RenderPickupAvailability
+        {
+            get => (ObjectFlags & (1 << 3)) != 0;
+            set => SetFlagBit(3, value);
+        }
+        public bool WindowMinorCollisionDamage
+        {
+            get => (ObjectFlags & (1 << 4)) != 0;
+            set => SetFlagBit(4, value);
+        }
+        public bool HasWindowBeenBrokenByMelee
+        {
+            get => (ObjectFlags & (1 << 5)) != 0;
+            set => SetFlagBit(5, value);
+        }
+        public bool HasObjectExplosionTriggered
+        {
+            get => (ObjectFlags & (1 << 6)) != 0;
+            set => SetFlagBit(6, value);
+        }
+        public bool IsVehicleComponent
+        {
+            get => (ObjectFlags & (1 << 7)) != 0;
+            set => SetFlagBit(7, value);
+        }
+
+        private void SetFlagBit(int bit, bool value)
+        {
+            byte f = ObjectFlags;
+            if (value) f |= (byte)(1 << bit); else f &= (byte)~(1 << bit);
+            ObjectFlags = f;
+        }
+
+        /// <summary>Valor de bonus (para pickups).</summary>
+        public byte BonusValue
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_nBonusValueOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nBonusValueOffset, value);
+        }
+
+        /// <summary>Valor de coste.</summary>
+        public ushort CostValue
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadUInt16(BaseAddress + m_wCostValueOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteUInt16(BaseAddress + m_wCostValueOffset, value);
+        }
+
+        /// <summary>Multiplicador de daño.</summary>
+        public float DamageMultiplier
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadFloat(BaseAddress + m_fDamageMultiplierOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteFloat(BaseAddress + m_fDamageMultiplierOffset, value);
+        }
+
+        /// <summary>Tipo de daño de colisión.</summary>
+        public byte CollisionDamageType
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_CollisionDamageTypeOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_CollisionDamageTypeOffset, value);
+        }
+
+        /// <summary>Tipo de colisión especial.</summary>
+        public byte SpecialCollisionType
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_nSpecialCollisionTypeOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nSpecialCollisionTypeOffset, value);
+        }
+
+        /// <summary>La cámara evita este objeto.</summary>
+        public bool CameraAvoids
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.Read1bBool(BaseAddress + m_bCameraAvoidsOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.Write1bBool(BaseAddress + m_bCameraAvoidsOffset, value);
+        }
+
+        /// <summary>Puntuación de rebote.</summary>
+        public byte BounceScore
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_nBounceScoreOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nBounceScoreOffset, value);
+        }
+
+        /// <summary>Temporizador del objeto (ms).</summary>
+        public int ObjectTimer
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadInt32(BaseAddress + m_dwObjectTimerOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt32(BaseAddress + m_dwObjectTimerOffset, value);
+        }
+
+        /// <summary>ID del modelo referenciado.</summary>
+        public short RefModelId
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadInt16(BaseAddress + m_wRefModelIdOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt16(BaseAddress + m_wRefModelIdOffset, value);
+        }
+
+        /// <summary>Superficie inicial.</summary>
+        public CEntity InitialSurface
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => new CEntity((IntPtr)Memory.ReadInt32(BaseAddress + m_pInitialSurfaceOffset));
+        }
+
+        /// <summary>Entidad física de contacto.</summary>
+        public CPhysical ContactPhysical
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => new CPhysical((IntPtr)Memory.ReadInt32(BaseAddress + m_pContactPhysicalOffset));
+        }
+
+        /// <summary>Color de coche 1 (para componentes de vehículo).</summary>
+        public byte CarColor1
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_nCarColorOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nCarColorOffset, value);
+        }
+
+        /// <summary>Color de coche 2.</summary>
+        public byte CarColor2
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + m_nCarColorOffset + 1);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + m_nCarColorOffset + 1, value);
+        }
+
+        // --- Métodos ---
+
+        /// <summary>Inicializa el objeto (tras crearlo).</summary>
+        public void Init() => _Init((IntPtr)BaseAddress);
+
+        /// <summary>¿Se puede borrar el objeto?</summary>
+        public bool CanBeDeleted() => _CanBeDeleted((IntPtr)BaseAddress);
+
+        /// <summary>Aplica daño al objeto.</summary>
+        public void ObjectDamage(float damage) => _ObjectDamage((IntPtr)BaseAddress, damage);
+
+        /// <summary>Referencia la info del modelo (incrementa ref count).</summary>
+        public void RefModelInfo(int modelIndex) => _RefModelInfo((IntPtr)BaseAddress, modelIndex);
+
+        /// <summary>Borra todos los objetos de misión.</summary>
+        public static void DeleteAllMissionObjects() => _DeleteAllMissionObjects();
+
+        /// <summary>Borra todos los objetos temporales.</summary>
+        public static void DeleteAllTempObjects() => _DeleteAllTempObjects();
+
+        /// <summary>Borra todos los objetos temporales en un área.</summary>
+        public static void DeleteAllTempObjectsInArea(CVector point, float radius) => _DeleteAllTempObjectsInArea(point, radius);
+    }
+
+    /// <summary>Tipo de objeto (from plugin-sdk eObjectType).</summary>
+    public enum eObjectType : byte
+    {
+        OBJECT_NA = 0,
+        OBJECT_MAP = 1,
+        OBJECT_MISSION = 2,
+        OBJECT_TEMPORARY = 3,
+        OBJECT_CUTSCENE = 4,
+        OBJECT_STINGER = 5
+    }
+}

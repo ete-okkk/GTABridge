@@ -127,6 +127,15 @@
     <Compile Include="ViceCity\CWorld.cs" />
     <Compile Include="ViceCity\ScriptCommands.cs" />
 <Compile Include="ViceCity\CTheScripts.cs" />
+<Compile Include="ViceCity\CTimer.cs" />
+<Compile Include="ViceCity\CCam.cs" />
+<Compile Include="ViceCity\CCamera.cs" />
+<Compile Include="ViceCity\CPlayerPed.cs" />
+<Compile Include="ViceCity\CPlayerInfo.cs" />
+<Compile Include="ViceCity\CWeapon.cs" />
+<Compile Include="ViceCity\CWeaponInfo.cs" />
+<Compile Include="ViceCity\CObject.cs" />
+<Compile Include="ViceCity\CWanted.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
