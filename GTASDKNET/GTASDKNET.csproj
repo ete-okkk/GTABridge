@@ -215,6 +215,11 @@
     <Compile Include="ViceCity\CCoronas.cs" />
     <Compile Include="ViceCity\CPointLight.cs" />
     <Compile Include="ViceCity\CPointLights.cs" />
+    <Compile Include="ViceCity\tHandlingData.cs" />
+    <Compile Include="ViceCity\tBikeHandlingData.cs" />
+    <Compile Include="ViceCity\tBoatHandlingData.cs" />
+    <Compile Include="ViceCity\tFlyingHandlingData.cs" />
+    <Compile Include="ViceCity\cHandlingDataMgr.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />

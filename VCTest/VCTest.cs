@@ -9,7 +9,7 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 9, gameplay).
+    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 10, handling).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// <para>
@@ -60,122 +60,101 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 9 - Gameplay (CPickups, CGangs, CDamageManager, CBulletInfo,
-        //  CShotInfo, CCoronas, CPointLights)
+        //  Bloque 10 - Handling (cHandlingDataMgr, tHandlingData, tBikeHandlingData,
+        //  tBoatHandlingData, tFlyingHandlingData)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 9 (gameplay) TESTS =====");
+            Console.WriteLine("===== BLOQUE 10 (handling) TESTS =====");
 
             // ---- Tamanos / layout ----
             try
             {
-                Console.WriteLine($"sizes: CPickup=0x{CPickup._Size:X} tPickupMessage=0x{tPickupMessage._Size:X} CGangs=0x{CGangs._Size:X} CDamageManager=0x{CDamageManager._Size:X} CBulletInfo=0x{CBulletInfo._Size:X} CShotInfo=0x{CShotInfo._Size:X} CPointLight=0x{CPointLight._Size:X}  (esperado: 0x34/0x1C/0x18/0x18/0x2C/0x2C/0x2C)");
+                Console.WriteLine($"sizes: tHandlingData=0x{tHandlingData._Size:X} tBikeHandlingData=0x{tBikeHandlingData._Size:X} tBoatHandlingData=0x{tBoatHandlingData._Size:X} tFlyingHandlingData=0x{tFlyingHandlingData._Size:X} cHandlingDataMgr=0x{cHandlingDataMgr._Size:X}  (esperado: 0xDC/0x40/0x3C/0x4C/0x61FC)");
+                Console.WriteLine($"marshalled: tBike=0x{Marshal.SizeOf(typeof(tBikeHandlingData)):X} tBoat=0x{Marshal.SizeOf(typeof(tBoatHandlingData)):X} tFlying=0x{Marshal.SizeOf(typeof(tFlyingHandlingData)):X}");
             }
             catch (Exception ex) { Console.WriteLine($"sizeof error: {ex.Message}"); }
 
-            // ---- Layout real: escribir el struct y comprobar los offsets NATIVOS crudos ----
-            // (no se usa Marshal.SizeOf: los structs con bool se marshalling a 4 bytes; el acceso
-            //  real del SDK es blittable, asi que comprobamos campo a campo en su offset nativo).
+            // ---- gHandlingDataMgr: escalares ----
             try
             {
-                int m = Memory.AllocateZeroed(0x40).ToInt32();
-
-                Memory.WriteStruct(m, new CBulletInfo { WeaponType = eWeaponType.WEAPONTYPE_PYTHON, DestroyTime = 0x11223344, Exists = true, Position = new CVector(1f, 2f, 3f), Velocity = new CVector(4f, 5f, 6f), Damage = 42 });
-                Console.WriteLine($"CBulletInfo layout: w@0x0={Memory.ReadInt32(m + 0x0)} dt@0x8=0x{Memory.ReadInt32(m + 0x8):X} exists@0xC={Memory.ReadByte(m + 0xC)} posX@0x10={Memory.ReadFloat(m + 0x10)} velZ@0x24={Memory.ReadFloat(m + 0x24)} dmg@0x28={Memory.ReadInt16(m + 0x28)}");
-
-                Memory.WriteStruct(m, new CShotInfo { WeaponType = eWeaponType.WEAPONTYPE_M4, Origin = new CVector(7f, 8f, 9f), Range = 55.5f, FlameVar = 1.25f, InUse = true });
-                Console.WriteLine($"CShotInfo   layout: w@0x0={Memory.ReadInt32(m + 0x0)} origX@0x4={Memory.ReadFloat(m + 0x4)} tgtOffZ@0x18={Memory.ReadFloat(m + 0x18)} range@0x1C={Memory.ReadFloat(m + 0x1C)} flame@0x24={Memory.ReadFloat(m + 0x24)} inUse@0x28={Memory.ReadByte(m + 0x28)}");
-
-                Memory.WriteStruct(m, new CPointLight { Posn = new CVector(10f, 11f, 12f), Direction = new CVector(0f, 0f, -1f), Range = 20f, ColorRed = 1f, ColorGreen = 0.5f, ColorBlue = 0.25f, Type = 3, FogType = 1, GenerateShadows = false });
-                Console.WriteLine($"CPointLight layout: posX@0x0={Memory.ReadFloat(m + 0x0)} dirZ@0x14={Memory.ReadFloat(m + 0x14)} range@0x18={Memory.ReadFloat(m + 0x18)} red@0x1C={Memory.ReadFloat(m + 0x1C)} blue@0x24={Memory.ReadFloat(m + 0x24)} type@0x28={Memory.ReadByte(m + 0x28)} fog@0x29={Memory.ReadByte(m + 0x29)} shadows@0x2A={Memory.ReadByte(m + 0x2A)}");
-
-                Memory.WriteStruct(m, new CGangs { nVehicleModel = 130, nPedModel0 = 1, nPedModel1 = 2, uUnknown = 9, nWeapon0 = 17, nWeapon1 = 19 });
-                Console.WriteLine($"CGangs      layout: veh@0x0={Memory.ReadInt32(m + 0x0)} ped1@0x8={Memory.ReadInt32(m + 0x8)} unk@0xC={Memory.ReadByte(m + 0xC)} wep0@0x10={Memory.ReadInt32(m + 0x10)} wep1@0x14={Memory.ReadInt32(m + 0x14)}");
+                var mgr = cHandlingDataMgr.Instance;
+                Console.WriteLine($"gHandlingDataMgr @0x{cHandlingDataMgr.InstanceAddress:X}: field0={mgr.Field0:F4} field4={mgr.Field4:F4} field8={mgr.Field8:F4} fieldC={mgr.FieldC:F4} field10={mgr.Field10:F4}");
             }
-            catch (Exception ex) { Console.WriteLine($"layout error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"mgr scalars error: {ex.Message}"); }
 
-            // ---- CPickups: globales + array real + ModelForWeapon (pura) ----
+            // ---- Vehicle handling: GetHandlingId(nombre) -> indice -> datos ----
             try
             {
-                Console.WriteLine($"CPickups: aPickUps@0x{CPickups.PickUpsAddress:X} (max {CPickups.MaxPickUps}) aMessages@0x{CPickups.MessagesAddress:X} NumMessages={CPickups.NumMessages} CollectedIndex={CPickups.CollectedPickUpIndex}");
-                var pk0 = CPickups.GetPickUp(0);
-                var pk1 = CPickups.GetPickUp(1);
-                Console.WriteLine($"  pickup[0]: model={pk0.ModelId} type={pk0.PickupType} removed={pk0.Removed} effects={pk0.Effects} pos=({pk0.Pos.X:F1},{pk0.Pos.Y:F1},{pk0.Pos.Z:F1}) key='{pk0.TextKey}'");
-                Console.WriteLine($"  pickup[1]: model={pk1.ModelId} type={pk1.PickupType} removed={pk1.Removed}");
-                Console.WriteLine($"  ModelForWeapon(PISTOL={eWeaponType.WEAPONTYPE_PISTOL}) -> {CPickups.ModelForWeapon(eWeaponType.WEAPONTYPE_PISTOL)}");
-                Console.WriteLine($"  ModelForWeapon(SHOTGUN={eWeaponType.WEAPONTYPE_SHOTGUN}) -> {CPickups.ModelForWeapon(eWeaponType.WEAPONTYPE_SHOTGUN)}");
-                Console.WriteLine($"  ModelForWeapon(ARMOUR={eWeaponType.WEAPONTYPE_ARMOUR}) -> {CPickups.ModelForWeapon(eWeaponType.WEAPONTYPE_ARMOUR)}");
-            }
-            catch (Exception ex) { Console.WriteLine($"CPickups error: {ex.Message}"); }
-
-            // ---- CGangs: array global + ChooseGangPedModel ----
-            try
-            {
-                Console.WriteLine($"CGangs: Gang@0x{CGangs.GangAddress:X} AttackWithCops@0x{CGangs.GangAttackWithCopsAddress:X}");
-                for (int i = 0; i < 3; i++)
+                var mgr = cHandlingDataMgr.Instance;
+                int id = mgr.GetHandlingId("LANDSTAL");
+                Console.WriteLine($"GetHandlingId(\"LANDSTAL\") -> {id}");
+                int[] probar = (id >= 0 && id < cHandlingDataMgr.VehicleHandlingCount) ? new[] { id } : new[] { 0, 1 };
+                foreach (int i in probar)
                 {
-                    var g = CGangs.GetGang(i);
-                    Console.WriteLine($"  gang[{i}]: vehicle={g.nVehicleModel} peds=({g.nPedModel0},{g.nPedModel1}) weapons=({g.nWeapon0},{g.nWeapon1}) attackCops={CGangs.GetGangAttackWithCops(i)} choosePed={CGangs.ChooseGangPedModel((short)i)}");
+                    var h = mgr.GetVehicleHandling(i);
+                    var t = h.TransmissionData;
+                    Console.WriteLine($"  vehHandling[{i}]: id={h.VehicleId} mass={h.Mass:F0} turnMass={h.TurnMass:F0} dim=({h.Dimensions.X:F2},{h.Dimensions.Y:F2},{h.Dimensions.Z:F2}) comZ={h.CentreOfMass.Z:F3} sub={h.PercentSubmerged} buoy={h.BuoyancyForce:F2}");
+                    Console.WriteLine($"    transmission: nGears={t.NumberOfGears} driveType={t.DriveType} engineType={t.EngineType} maxSpeed={t.MaxSpeed:F1} engineAccel={t.EngineAcceleration:F3}");
+                    Console.WriteLine($"    misc: brakeDecel={h.BrakeDeceleration:F2} brakeBias={h.BrakeBias:F2} steerLock={h.SteeringLock:F2} tractionLoss={h.TractionLoss:F3} collDmgMult={h.CollisionDamageMultiplier:F3} monetary={h.MonetaryValue} frontLights={h.FrontLights} rearLights={h.RearLights}");
                 }
             }
-            catch (Exception ex) { Console.WriteLine($"CGangs error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"vehicle handling error: {ex.Message}"); }
 
-            // ---- CDamageManager: ciclo de vida nativo completo sobre memoria propia ----
+            // ---- Bike / Flying / Boat ----
             try
             {
-                IntPtr dmem = Memory.AllocateZeroed(CDamageManager._Size);
-                var dm = new CDamageManager(dmem);
-                dm.ResetDamageStatus();
-                dm.SetDoorStatus(eDoors.DOOR_FRONT_LEFT, 2);
-                dm.SetEngineStatus(1);
-                dm.SetWheelStatus((int)eWheels.WHEEL_FRONT_LEFT, 1);
-                dm.SetLightStatus(eLights.LIGHT_FRONT_LEFT, 2);
-                Console.WriteLine($"CDamageManager @0x{dmem.ToInt32():X}: doorLF={dm.GetDoorStatus(eDoors.DOOR_FRONT_LEFT)} engine={dm.GetEngineStatus()} wheelFL={dm.GetWheelStatus((int)eWheels.WHEEL_FRONT_LEFT)} lightFL={dm.GetLightStatus(eLights.LIGHT_FRONT_LEFT)} lightBits=0x{dm.LightBits:X}");
-                bool applied = dm.ApplyDamage(tComponent.COMPONENT_DOOR_LF, 300f, 0f);
-                Console.WriteLine($"  ApplyDamage(DOOR_LF,300) -> {applied}, doorLF={dm.GetDoorStatus(eDoors.DOOR_FRONT_LEFT)}");
-                dm.FuckCarCompletely();
-                Console.WriteLine($"  FuckCarCompletely -> engine={dm.GetEngineStatus()} wheelFL={dm.GetWheelStatus((int)eWheels.WHEEL_FRONT_LEFT)}");
-                bool panelDamaged = dm.ProgressPanelDamage((byte)ePanels.WING_FRONT_LEFT);
-                Console.WriteLine($"  ProgressPanelDamage(WING_FL) -> {panelDamaged} panelBits=0x{dm.PanelBits:X}");
-                dm.ResetDamageStatus();
-                Console.WriteLine($"  ResetDamageStatus -> engine={dm.GetEngineStatus()} lightBits=0x{dm.LightBits:X} panelBits=0x{dm.PanelBits:X}");
+                var mgr = cHandlingDataMgr.Instance;
+                var b = mgr.GetBikeHandling(0);
+                Console.WriteLine($"bikeHandling[0]: id={b.VehicleId} maxLean={b.MaxLean:F2} desLean={b.DesLean:F2} wheelieAng={b.WheelieAng:F2} stoppieAng={b.StoppieAng:F2}");
+                var fl = mgr.GetFlyingHandling(0);
+                Console.WriteLine($"flyingHandling[0]: id={fl.VehicleId} thrust={fl.Thrust:F2} yaw={fl.Yaw:F4} roll={fl.Roll:F4} pitch={fl.Pitch:F4} moveRes={fl.MoveRes:F2}");
+                var bo = mgr.GetBoatHandling(0);
+                Console.WriteLine($"boatHandling[0]: id={bo.VehicleId} thrustY={bo.ThrustY:F2} thrustZ={bo.ThrustZ:F2} aqPlaneForce={bo.AqPlaneForce:F2} waveAudioMult={bo.WaveAudioMult:F2}");
             }
-            catch (Exception ex) { Console.WriteLine($"CDamageManager error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"bike/flying/boat error: {ex.Message}"); }
 
-            // ---- CBulletInfo / CShotInfo: array global ----
+            // ---- GetFlyingPointer / GetBoatPointer: punteros dentro del array ----
             try
             {
-                Console.WriteLine($"CBulletInfo: aBulletInfos@0x{CBulletInfo.BulletInfosAddress:X} (max {CBulletInfo.MaxBulletInfos})");
-                var bi = CBulletInfo.GetBulletInfo(0);
-                Console.WriteLine($"  bullet[0]: weapon={bi.WeaponType} exists={bi.Exists} dmg={bi.Damage} pos=({bi.Position.X:F1},{bi.Position.Y:F1},{bi.Position.Z:F1})");
-                Console.WriteLine($"CShotInfo: aShotInfos@0x{CShotInfo.ShotInfosAddress:X} (max {CShotInfo.MaxShotInfos})");
-                var si = CShotInfo.GetShotInfo(0);
-                Console.WriteLine($"  shot[0]: weapon={si.WeaponType} inUse={si.InUse} range={si.Range:F1} origin=({si.Origin.X:F1},{si.Origin.Y:F1},{si.Origin.Z:F1})");
+                var mgr = cHandlingDataMgr.Instance;
+                IntPtr fp = mgr.GetFlyingPointer(0);
+                IntPtr bp = mgr.GetBoatPointer(0);
+                int expF = cHandlingDataMgr.InstanceAddress + cHandlingDataMgr.FlyingHandlingOffset;
+                int expB = cHandlingDataMgr.InstanceAddress + cHandlingDataMgr.BoatHandlingOffset;
+                Console.WriteLine($"GetFlyingPointer(0)=0x{fp.ToInt32():X} (esperado 0x{expF:X})");
+                Console.WriteLine($"GetBoatPointer(0)=0x{bp.ToInt32():X} (esperado 0x{expB:X})");
+                if (fp != IntPtr.Zero)
+                {
+                    var fl2 = Memory.ReadStruct<tFlyingHandlingData>(fp.ToInt32());
+                    Console.WriteLine($"  flying[0] via ptr: id={fl2.VehicleId} thrust={fl2.Thrust:F2}");
+                }
             }
-            catch (Exception ex) { Console.WriteLine($"CBulletInfo/CShotInfo error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"pointer error: {ex.Message}"); }
 
-            // ---- CCoronas: globales ----
+            // ---- ConvertDataToGameUnits sobre memoria propia stock ----
             try
             {
-                Console.WriteLine($"CCoronas: aCoronas@0x{CCoronas.CoronasAddress:X}->0x{CCoronas.Coronas.ToInt32():X} gpCoronaTexture@0x{CCoronas.CoronaTextureAddress:X}->0x{CCoronas.CoronaTexture.ToInt32():X}");
-                Console.WriteLine($"  SunBlockedByClouds={CCoronas.SunBlockedByClouds} LightsMult={CCoronas.LightsMult:F3} ChangeBrightnessImmediately={CCoronas.ChangeBrightnessImmediately} LastCamLook={CCoronas.LastCamLook}");
+                var mgr = cHandlingDataMgr.Instance;
+                IntPtr mem = Memory.AllocateZeroed(tHandlingData._Size);
+                var h = new tHandlingData(mem);
+                h.Mass = 2000f; h.TurnMass = 5000f; h.BrakeDeceleration = 8f; h.CollisionDamageMultiplier = 1f; h.SeatOffsetDistance = 0.5f;
+                mgr.ConvertDataToGameUnits(h);
+                Console.WriteLine($"ConvertDataToGameUnits(scratch): mass={h.Mass:F1} turnMass={h.TurnMass:F1} brakeDecel={h.BrakeDeceleration:F2} collDmgMult={h.CollisionDamageMultiplier:F4} seatOffset={h.SeatOffsetDistance:F3}");
             }
-            catch (Exception ex) { Console.WriteLine($"CCoronas error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"ConvertDataToGameUnits error: {ex.Message}"); }
 
-            // ---- CPointLights: globales + array + GenerateLightsAffectingObject ----
+            // ---- Round-trip de structs (bike/flying/boat) por memoria ----
             try
             {
-                Console.WriteLine($"CPointLights: NumLights={CPointLights.NumLights} NextCachedValue={CPointLights.NextCachedValue} aLights@0x{CPointLights.LightsAddress:X}");
-                var pl = CPointLights.GetLight(0);
-                Console.WriteLine($"  light[0]: type={pl.Type} fog={pl.FogType} shadows={pl.GenerateShadows} range={pl.Range:F2} pos=({pl.Posn.X:F1},{pl.Posn.Y:F1},{pl.Posn.Z:F1}) red={pl.ColorRed:F2}");
-                var probe = new CVector(0f, 0f, 0f);
-                float illum = CPointLights.GenerateLightsAffectingObject(ref probe);
-                Console.WriteLine($"  GenerateLightsAffectingObject((0,0,0)) -> {illum:F4}");
+                IntPtr mem = Memory.AllocateZeroed(tBikeHandlingData._Size);
+                Memory.WriteStruct(mem.ToInt32(), new tBikeHandlingData { VehicleId = 77, MaxLean = 0.5f, DesLean = 0.1f });
+                var b2 = Memory.ReadStruct<tBikeHandlingData>(mem.ToInt32());
+                Console.WriteLine($"tBikeHandlingData round-trip: id={b2.VehicleId} maxLean={b2.MaxLean} desLean={b2.DesLean}");
             }
-            catch (Exception ex) { Console.WriteLine($"CPointLights error: {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"struct round-trip error: {ex.Message}"); }
 
-            Console.WriteLine("CPickups/CBulletInfo/CShotInfo/CCoronas/CPointLights: el resto de funciones tienen side effects sobre el mundo y NO se invocan");
+            Console.WriteLine("cHandlingDataMgr: Initialise/LoadHandlingData/FindExactWord NO se invocan (side effects / recarga de fichero)");
             Console.WriteLine("===== FIN TESTS =====");
         }
 
