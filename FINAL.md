@@ -279,39 +279,32 @@ tablas de direcciones por bloque). Los Bloques 13–14 se validaron con la tecla
   `CCrane`, `CCranes`, `CStoredCollPoly`.
 * **Bloque 16:** `CSector`, `CRouteNode`, `COcclusion`/`COccluder`/`CActiveOccluder`/`ActiveOccluderLine`,
   `CTreadable`, `cBuoyancy`, `CWindModifiers`/`CWindModifier`, `CLink<T>`/`CLinkList<T>`, `CProjectile`.
+* **Bloque 17:** `CControllerConfigManager` (+ `e_ControllerAction`/`eControllerType`/`CControllerKey`/
+  `CControllerAction`), `CMouseControllerState`, `CMousePointerStateHelper`, `CRestart`, `CReplay`,
+  `CMovie`, `CPhone`/`CPhoneInfo`, `COnscreenTimer`/`COnscreenTimerEntry`/`COnscreenCounterEntry`,
+  `CCurrentVehicle`, `CUserDisplay`, `CDarkel`, `CSceneEdit`, `cSampleManager`/`tSample`.
 
 ### Implementado, pendiente de validar en partida
-* **Bloque 17 (front-end/sistema):** `CControllerConfigManager` (+ `e_ControllerAction`/
-  `eControllerType`/`CControllerKey`/`CControllerAction`), `CMouseControllerState`,
-  `CMousePointerStateHelper`, `CRestart`, `CReplay`, `CMovie`, `CPhone`/`CPhoneInfo`,
-  `COnscreenTimer`/`COnscreenTimerEntry`/`COnscreenCounterEntry`, `CCurrentVehicle`, `CUserDisplay`,
-  `CDarkel`, `CSceneEdit`, `cSampleManager`/`tSample`. Compilan y están desplegados; falta ejecutarlos
-  en `gta-vc.exe` con **F8**.
+* **Bloque 18 (partículas/render):** `CParticle` (+ `tParticleType`), `tParticleSystemData` (+ `eParticleSystemDataFlags`),
+  `cParticleSystemMgr`, `CDraw`, `CShadowCamera`, `CCutsceneShadow` (+ `eShadowCameraType`/`RwSphere`),
+  `CBrightLights`/`CBrightLight`, `CPager`, `NodeName`, `Common`, `tCamPathSplines`, `tQueuedMode`,
+  `RwObjectNameIdAssocation` (+ `DRAW_FADE_STATE`). Compilan y están desplegados; falta ejecutarlos en
+  `gta-vc.exe` con **F8**.
 
 ### Intencionadamente **no** implementado (no hay ground truth en plugin-sdk VC)
 `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage` (vacía).
+`common.cpp GetD3DDevice` (0x662EF0, obsoleto para 1.0 EN — usar `D3D8Overlay`).
 
 ### Pendiente (headers de plugin-sdk VC **sin wrapper** todavía)
-La lista se obtiene comparando los `.h` de `plugin_vc\game_vc\` con nuestros
-`ViceCity\*.cs` + `Generated\ViceCity\*.cs` (quitando sufijos `.fields`/`.methods`):
-
-**Efectos / render:** `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`.
-
-**Particles:** `CParticle`, `cParticleSystemMgr`, `tParticleSystemData`, `tParticleType`.
-
-**Contenedores / misc:** `CPager`, `tCamPathSplines`, `tQueuedMode`, `RwObjectNameIdAssocation`,
-`NodeName`, `DRAW_FADE_STATE`, `common`.
+**Ninguno.** Con el Bloque 18 quedan cubiertos los 199 headers `.h` de `plugin_vc\game_vc\` (salvo
+los listados como "intencionadamente no implementado" y `CGarage`, que está vacía).
 
 > **Nota:** `CRect` y `CFontDetails` ya existen (en `Base\CRect.cs` y dentro de `CFont.cs`);
 > `cDMAudio`/`cAudioManager`/`cAudioScriptObject` están en `cAudio.cs`;
 > `CAnimBlendAssociation`/`CAnimBlock`/`CFireManager` en `CAnimManager.cs`/`CFire.cs`.
-> `CMenuManager` ya está implementado (Bloque 5); figura aquí sólo por el matcher automático.
 
-### Prioridad sugerida para seguir
-1. **Partículas + render restante** (`CParticle`, `cParticleSystemMgr`, `tParticleSystemData`/
-   `tParticleType`, `CDraw`, `CShadowCamera`, `CCutsceneShadow`, `CBrightLights`, `CPager`,
-   `tCamPathSplines`, `tQueuedMode`, `NodeName`, `RwObjectNameIdAssocation`, `DRAW_FADE_STATE`,
-   `common`). Último bloque de la Fase E.
+### Siguiente paso
+* **III y SA**: reutilizar todo lo anterior (clases + detección de build + eventos + input + scripting) — §6 de `AGENTS.md`.
 
 
 ---

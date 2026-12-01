@@ -289,6 +289,21 @@
     <Compile Include="ViceCity\CDarkel.cs" />
     <Compile Include="ViceCity\CSceneEdit.cs" />
     <Compile Include="ViceCity\cSampleManager.cs" />
+    <Compile Include="ViceCity\tParticleType.cs" />
+    <Compile Include="ViceCity\tParticleSystemData.cs" />
+    <Compile Include="ViceCity\CParticle.cs" />
+    <Compile Include="ViceCity\cParticleSystemMgr.cs" />
+    <Compile Include="ViceCity\CDraw.cs" />
+    <Compile Include="ViceCity\CShadowCamera.cs" />
+    <Compile Include="ViceCity\CCutsceneShadow.cs" />
+    <Compile Include="ViceCity\CBrightLights.cs" />
+    <Compile Include="ViceCity\CPager.cs" />
+    <Compile Include="ViceCity\NodeName.cs" />
+    <Compile Include="ViceCity\common.cs" />
+    <Compile Include="ViceCity\tCamPathSplines.cs" />
+    <Compile Include="ViceCity\tQueuedMode.cs" />
+    <Compile Include="ViceCity\RwObjectNameIdAssocation.cs" />
+    <Compile Include="ViceCity\DRAW_FADE_STATE.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
