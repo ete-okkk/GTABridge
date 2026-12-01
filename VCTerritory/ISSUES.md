@@ -88,6 +88,10 @@ radar NO se dibuja con él (se dibuja con un radio aparte).
 3. Alternativa rápida a probar: usar **`ry`** como radio uniforme (`r = ry`) en vez de la media →
    el alto ya cuadra; si el ancho se queda corto, entonces `rx` debe ser igual a `ry` (disco redondo
    de radio `ry`).
+   → **APLICADO en el último commit**: `RadarToScreen` (rama radar) ahora usa la escala vertical
+   `R = K[9]*(sh*K[5])*K[7]` **para los dos ejes** (`outX = inX*R + R + K[8]`) → `rx == ry` (círculo,
+   sin deformación). **FALTA probar en partida** si el centro (que ahora sale `(R+K[8], R+sh-K[10]*(sh*K[5]))`)
+   coincide con el del radar y si el radio cuadra; la cruz/elipse verde de calibración lo dice al momento.
 4. La **calibración verde** (cruz + elipse en `DrawRadar`) ya está puesta para iterar rápido; quitarla
    cuando cuadre.
 
