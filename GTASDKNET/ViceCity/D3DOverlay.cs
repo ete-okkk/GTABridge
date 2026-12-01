@@ -41,6 +41,12 @@ namespace GTASDK.ViceCity
         public const int VtblEndScene = 35;
         public const int VtblClear = 36;
         public const int VtblSetRenderState = 50;
+        public const int VtblBeginStateBlock = 52;
+        public const int VtblEndStateBlock = 53;
+        public const int VtblApplyStateBlock = 54;
+        public const int VtblCaptureStateBlock = 55;
+        public const int VtblDeleteStateBlock = 56;
+        public const int VtblCreateStateBlock = 57;
         public const int VtblSetTexture = 61;
         public const int VtblSetTextureStageState = 63;
         public const int VtblDrawPrimitive = 70;
@@ -70,6 +76,14 @@ namespace GTASDK.ViceCity
         private delegate int DrawPrimitiveUpFn(IntPtr device, int primitiveType, uint primitiveCount, IntPtr vertexData, uint stride);
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate int ClearFn(IntPtr device, uint rectCount, IntPtr rects, uint flags, uint color, float z, uint stencil);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int CreateStateBlockFn(IntPtr device, int type, ref uint token);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int CaptureStateBlockFn(IntPtr device, uint token);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int ApplyStateBlockFn(IntPtr device, uint token);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int DeleteStateBlockFn(IntPtr device, uint token);
         #endregion
 
         #region Events
@@ -103,6 +117,12 @@ namespace GTASDK.ViceCity
         private static SetVertexShaderFn _setVertexShader;
         private static DrawPrimitiveUpFn _drawPrimitiveUp;
         private static ClearFn _clear;
+        private static CreateStateBlockFn _createStateBlock;
+        private static CaptureStateBlockFn _captureStateBlock;
+        private static ApplyStateBlockFn _applyStateBlock;
+        private static DeleteStateBlockFn _deleteStateBlock;
+        private static uint _stateBlockToken;
+        private static IntPtr _quadVertices = IntPtr.Zero;
 
         [DllImport("kernel32", CharSet = CharSet.Ansi, SetLastError = true)]
         private static extern IntPtr GetModuleHandleA(string name);
@@ -233,6 +253,18 @@ namespace GTASDK.ViceCity
                     _setVertexShader = Method<SetVertexShaderFn>(dvtable, VtblSetVertexShader);
                     _drawPrimitiveUp = Method<DrawPrimitiveUpFn>(dvtable, VtblDrawPrimitiveUP);
                     _clear = Method<ClearFn>(dvtable, VtblClear);
+
+                    // State block used to save/restore the device around the overlay drawing.
+                    _createStateBlock = Method<CreateStateBlockFn>(dvtable, VtblCreateStateBlock);
+                    _captureStateBlock = Method<CaptureStateBlockFn>(dvtable, VtblCaptureStateBlock);
+                    _applyStateBlock = Method<ApplyStateBlockFn>(dvtable, VtblApplyStateBlock);
+                    _deleteStateBlock = Method<DeleteStateBlockFn>(dvtable, VtblDeleteStateBlock);
+
+                    uint token = 0;
+                    if (_createStateBlock(device, D3DSBT_ALL, ref token) >= 0 && token != 0)
+                        _stateBlockToken = token;
+                    else
+                        report.AppendLine("  (warning: could not create the state block; drawing may alter game state)");
                 }
                 catch (Exception ex)
                 {
@@ -280,6 +312,13 @@ namespace GTASDK.ViceCity
             Hooks.Clear();
             _hookedAddresses.Clear();
 
+            if (_deleteStateBlock != null && _stateBlockToken != 0)
+            {
+                try { _deleteStateBlock(_device, _stateBlockToken); }
+                catch (Exception ex) { PluginEventsManager.Report("D3D8Overlay.Uninstall", ex); }
+            }
+            _stateBlockToken = 0;
+
             _origEndScene = null;
             _origPresent = null;
             _origReset = null;
@@ -289,6 +328,10 @@ namespace GTASDK.ViceCity
             _setVertexShader = null;
             _drawPrimitiveUp = null;
             _clear = null;
+            _createStateBlock = null;
+            _captureStateBlock = null;
+            _applyStateBlock = null;
+            _deleteStateBlock = null;
 
             _installed = false;
             _device = IntPtr.Zero;
@@ -545,6 +588,75 @@ namespace GTASDK.ViceCity
             if (device == IntPtr.Zero || _clear == null) return;
             _clear(device, count, rects, flags, color, z, stencil);
         }
+
+        /// <summary>
+        /// Saves the whole device state into the overlay's state block so a drawing routine can
+        /// change it freely and undo it with <see cref="RestoreState"/>. Skipping this leaves
+        /// RenderWare's assumptions broken (depth test off, culling off, texture stages changed…)
+        /// and corrupts the game's rendering.
+        /// </summary>
+        public static void SaveState()
+        {
+            IntPtr device = Device;
+            if (device == IntPtr.Zero || _captureStateBlock == null || _stateBlockToken == 0) return;
+            _captureStateBlock(device, _stateBlockToken);
+        }
+
+        /// <summary>Restores the state captured by the last <see cref="SaveState"/>.</summary>
+        public static void RestoreState()
+        {
+            IntPtr device = Device;
+            if (device == IntPtr.Zero || _applyStateBlock == null || _stateBlockToken == 0) return;
+            _applyStateBlock(device, _stateBlockToken);
+        }
+
+        /// <summary>
+        /// Draws a solid, screen-space, alpha-blended rectangle. The device state is saved and
+        /// restored around the draw, so the game's rendering is left untouched.
+        /// </summary>
+        public static void FillRect(float x, float y, float width, float height, int argb)
+        {
+            IntPtr device = Device;
+            if (device == IntPtr.Zero || _drawPrimitiveUp == null)
+                return;
+
+            if (_quadVertices == IntPtr.Zero)
+                _quadVertices = Marshal.AllocHGlobal(4 * 20);
+
+            float right = x + width, bottom = y + height;
+            WriteVertex(_quadVertices, 0, x, y, argb);
+            WriteVertex(_quadVertices, 1, right, y, argb);
+            WriteVertex(_quadVertices, 2, x, bottom, argb);
+            WriteVertex(_quadVertices, 3, right, bottom, argb);
+
+            SaveState();
+
+            _setRenderState(device, D3DRS_LIGHTING, 0);
+            _setRenderState(device, D3DRS_ZENABLE, 0);
+            _setRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE);
+            _setRenderState(device, D3DRS_FOGENABLE, 0);
+            _setRenderState(device, D3DRS_ALPHABLENDENABLE, 1);
+            _setRenderState(device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+            _setRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+            _setTextureStageState(device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+            _setTextureStageState(device, 0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+            _setTextureStageState(device, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+            _setTextureStageState(device, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+            _setVertexShader(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+            _drawPrimitiveUp(device, D3DPT_TRIANGLESTRIP, 2, _quadVertices, 20);
+
+            RestoreState();
+        }
+
+        private static void WriteVertex(IntPtr baseAddress, int index, float x, float y, int argb)
+        {
+            int p = baseAddress.ToInt32() + index * 20;
+            Memory.WriteFloat(p, x);        // x
+            Memory.WriteFloat(p + 4, y);    // y
+            Memory.WriteFloat(p + 8, 0f);   // z
+            Memory.WriteFloat(p + 12, 1f);  // rhw
+            Memory.WriteInt32(p + 16, argb);
+        }
         #endregion
 
         #region D3D8 constants
@@ -590,6 +702,9 @@ namespace GTASDK.ViceCity
 
         // Clear flags
         public const int D3DCLEAR_TARGET = 0x1;
+
+        // D3DSTATEBLOCKTYPE
+        public const int D3DSBT_ALL = 1;
         #endregion
     }
 }

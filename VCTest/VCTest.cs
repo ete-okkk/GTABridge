@@ -21,11 +21,10 @@ namespace VCTest
         private bool _drawBloque5Text;
 
         // D3D8 overlay test state.
-        private bool _overlayDraw = true;
+        private bool _overlayDraw;
         private int _endSceneCount;
         private int _presentCount;
         private bool _overlayReported;
-        private IntPtr _quadVerts = IntPtr.Zero;
 
         public VCTest(string[] cmdLine)
         {
@@ -127,41 +126,9 @@ namespace VCTest
 
         void DrawOverlayQuad()
         {
-            if (D3D8Overlay.Device == IntPtr.Zero)
-                return;
-            if (_quadVerts == IntPtr.Zero)
-                _quadVerts = Marshal.AllocHGlobal(4 * 20);
-
-            float x0 = 20f, y0 = 20f, x1 = 220f, y1 = 90f;
-            int color = unchecked((int)0xA0FF00FF);
-            WriteD3DVertex(_quadVerts, 0, x0, y0, color);
-            WriteD3DVertex(_quadVerts, 1, x1, y0, color);
-            WriteD3DVertex(_quadVerts, 2, x0, y1, color);
-            WriteD3DVertex(_quadVerts, 3, x1, y1, color);
-
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_LIGHTING, 0);
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_ZENABLE, 0);
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_CULLMODE, D3D8Overlay.D3DCULL_NONE);
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_FOGENABLE, 0);
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_ALPHABLENDENABLE, 1);
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_SRCBLEND, D3D8Overlay.D3DBLEND_SRCALPHA);
-            D3D8Overlay.SetRenderState(D3D8Overlay.D3DRS_DESTBLEND, D3D8Overlay.D3DBLEND_INVSRCALPHA);
-            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_COLOROP, D3D8Overlay.D3DTOP_SELECTARG1);
-            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_COLORARG1, D3D8Overlay.D3DTA_DIFFUSE);
-            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_ALPHAOP, D3D8Overlay.D3DTOP_SELECTARG1);
-            D3D8Overlay.SetTextureStageState(0, D3D8Overlay.D3DTSS_ALPHAARG1, D3D8Overlay.D3DTA_DIFFUSE);
-            D3D8Overlay.SetVertexShader(D3D8Overlay.D3DFVF_XYZRHW | D3D8Overlay.D3DFVF_DIFFUSE);
-            D3D8Overlay.DrawPrimitiveUP(D3D8Overlay.D3DPT_TRIANGLESTRIP, 2, _quadVerts, 20);
-        }
-
-        void WriteD3DVertex(IntPtr baseAddress, int index, float x, float y, int color)
-        {
-            int p = baseAddress.ToInt32() + index * 20;
-            Memory.WriteFloat(p, x);        // x
-            Memory.WriteFloat(p + 4, y);    // y
-            Memory.WriteFloat(p + 8, 0f);   // z
-            Memory.WriteFloat(p + 12, 1f);  // rhw
-            Memory.WriteInt32(p + 16, color);
+            // The overlay saves/restores the device state around this, so it is safe to call
+            // from inside the game's scene.
+            D3D8Overlay.FillRect(20f, 20f, 200f, 70f, unchecked((int)0xA0FF00FF));
         }
 
         void TestD3DOverlay()
