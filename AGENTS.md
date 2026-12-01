@@ -112,15 +112,14 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 ## 5. Estado real de la cobertura VC vs plugin-sdk
 
 **Existe hoy (VC):** `CEntity`, `CPlaceable`, `CPhysical`, `CPed`, `CCivilianPed`, `CVehicle` (+ `CVehicle.Create` fábrica por tipo), `CAutomobile`, `CBike`, `CBoat`, `CHeli`, `CPlane`, `CTrain`, `CWorld`, `CStreaming`, `CStreamingInfo`, `CRunningScript`, `CMessages`, `CHud`, `CWeather`, `CGame`, `CMatrix`, `CPopulation`, `Scripting` (+ enum `ScriptCommands`), `CVector/CVector2D/CRect`.
+Además (Fases C/E): `CPad`/`CControllerState`/`CKeyboardState`, `CTimer`, `CCamera`/`CCam`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`, `CWanted`, `CPedStats`, `CPedType`, `CPedPlacement`, `CCarCtrl`, `CRenderer`, `CModelInfo`/`CVehicleModelInfo`/`CBaseModelInfo` (+ `CSimpleModelInfo`/`CClumpModelInfo`/`CTimeModelInfo`/`CWeaponModelInfo`/`CPedModelInfo`), `CTxdStore`/`TxdDef`, `CVisibilityPlugins`, y (Bloque 4) `CColModel`/`CColPoint`/`CColSphere`/`CColBox`/`CColLine`/`CSphere`/`CBox`, `CPathFind`/`CPathNode`/`CNodeAddress`/`CCarPathLinkAddress`, `CRadar`/`tRadarTrace` (+ enums `eBlip*`), `CTheZones`/`CZone`/`CZoneInfo`, `CScene`.
 
 **No existe (prioridad para "VC = plugin-sdk"):**
-1. `CPad`, `CTimer`, `CCamera`/`CCam`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`.
-2. `CPedStats`, `CPedIntelligence`/`CTask*`, `CEventHandler`, `CCarCtrl`, `CPopulation` completo, `CReferences`.
-3. `CRenderer`, `CModelInfo`/`CVehicleModelInfo`/`CBaseModelInfo`, `CTxdStore`, `CVisibilityPlugins`.
-4. `CCollision`/`CColModel`/`CColPoint`, `CPathFind`, `CRadar`, `CZone`, `CGarages`, `CScene`.
-5. `CFont`, `CText`, `CRGBA`, `CSprite2d`, `CScreen`, `CMenuManager`, `CPauseMenu` (dibujo/overlay).
-6. `CTheScripts` (+ globals/locales), `CCheat`, `CProjectileInfo`, `CExplosion`, `CFire`/`CFireManager`.
-7. `CAudio`/`CAudioEngine`, `CAnimManager`, `CQuaternion`/`CRwMat`, `CBox`/`CLine`.
+1. Bloque 5 (presentación): `CFont`, `CText`, `CRGBA`, `CSprite2d`, `CScreen`, `CMenuManager`, `CPauseMenu`, overlay D3D9.
+2. Bloque 6: `CCheat`, `CProjectileInfo`, `CExplosion`, `CFire`/`CFireManager`.
+3. Bloque 7: `CAudio`/`CAudioEngine`, `CAnimManager`, `CQuaternion`/`CRwMat`, `CLine`.
+4. `CCollision` (no existe en plugin-sdk VC → sin ground truth de direcciones), `CGarage` (clase VACÍA en plugin-sdk VC), `CPedIntelligence`/`CTask*`/`CEventHandler`/`CReferences` (no existen en plugin-sdk VC: en VC están embebidos en `CPed`).
+5. Completar `CStreaming` (`HasModelLoaded`, `RemoveModel`, `SetModelAsDeleted`, `RequestSpecialModel`…) y `CWorld` (`Remove`, `FindPlayer`, iteración).
 
 **Infra que falta:** catálogo de eventos de plugin-sdk (`Draw`, `ProcessScripts`, `InitGame`, `ExitGame`, `Keyboard`, `Wasted/Busted`, `VehicleRender`…) — `PluginEventsManager` solo tiene `SafeInvoke`; tablas de offsets por versión; generador de `Generated/` (no está en el repo); tests en el repo; logging a archivo; hot-reload.
 
@@ -288,7 +287,25 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
       | `CRenderer` | `ms_nNoOfVisibleEntities` @ 0xA0D1E4 (int), `ms_aVisibleEntityPtrs` = array DIRECTO en 0x7D54F8. |
       | `CVisibilityPlugins` | `SetAtomicRenderCallback` 0x581940 (cdecl). |
       **Gotcha**: `CModelInfo::FromAddress` elige la subclase por `m_nType` (@0x19, int8) → `GetModelInfo(id)` devuelve el wrapper correcto; `as CVehicleModelInfo` (o cast) para los campos derivados. En `CWeaponModelInfo`, `Init()` oculta el de `CSimpleModelInfo` (direcciones distintas, 0x629C70 vs 0x56F770) → declarado con `new`.
-- [ ] Bloque 4: `CCollision`/`CColModel`/`CColPoint`, `CPathFind`, `CRadar`, `CZone`, `CGarages`, `CScene`.
+- [x] Bloque 4: colisiones (`CColModel`, `CColPoint`, `CColSphere`, `CColBox`, `CColLine`, `CSphere`, `CBox`), `CPathFind`/`CPathNode`/`CNodeAddress`/`CCarPathLinkAddress`, `CRadar`/`tRadarTrace`, `CTheZones`/`CZone`/`CZoneInfo`, `CScene`. **Pendiente de probar en partida (tecla F12).**
+      Offsets/direcciones desde plugin-sdk VC (`CCol*.h`, `CPathFind.*`, `CRadar.*`, `CZone*.*`, `CTheZones.*`, `CScene.*`), verificados contra el desensamblado (`vc.disasm`).
+      | Clase | Notas / direcciones clave (VC 1.0 EN) |
+      |---|---|
+      | `CSphere` (0x10) | centro 0x0, radio 0xC. |
+      | `CColSphere` (**0x14**) | centro 0x0, radio 0xC, **material 0x10, flags 0x11**. `Set` 0x4173A0, `IntersectRay` 0x417260. |
+      | `CBox` (0x18) | min 0x0, max 0xC. |
+      | `CColBox` (**0x1C**) | min 0x0, max 0xC, **material 0x18, flags 0x19**. `Set` 0x4108D0. |
+      | `CColPoint` (0x28) | point 0x0, field_C 0xC, normal 0x10, field_1C 0x1C, surfaceA/pieceA/surfaceB/pieceB 0x20-0x23, field_24 0x24. |
+      | `CColLine` (0x1C) | start 0x0, gapC 0xC, end 0x10. |
+      | `CColModel` (0x4C) | **boundSphere es `CSphere` (0x10), NO `CColSphere`**; boundBox (CBox) 0x10; numSpheres 0x28, numBoxes 0x2A, numTriangles 0x2C, numLines 0x2E, colStoreIndex 0x2F, bLoaded 0x30, pSpheres 0x34, pLines 0x38, pBoxes 0x3C, pVertices 0x40, pTriangles 0x44, pTrianglePlanes 0x48. Ctor 0x417120, `CalculateTrianglePlanes` 0x416AE0, `GetLinkPtr` 0x416A70, `GetTrianglePoint` 0x416B40, `RemoveCollisionVolumes` 0x4169B0, `RemoveTrianglePlanes` 0x416AB0, `operator new` 0x417100, `operator delete` 0x4170E0. |
+      | `CPathFind` | `ThePaths` @ **0x9B6E5C**; `nodes[9650]` (CPathNode 0x14, `GetPosition()` = w/8). `FindNodeClosestToCoors` 0x437150, `GeneratePedCreationCoors` 0x437B10, `GenerateCarCreationCoors` 0x4382B0. |
+      | `CRadar` | `cachedCos` 0x704840, `cachedSin` 0x70483C, `vec2DRadarOrigin` 0x704734, `m_radarRange` 0x974BEC, `ms_RadarTrace` 0x7D7D38 (tRadarTrace 0x38), `MapLegendCounter` 0xA10A40. `Initialise` 0x4C6200, `SetCoordBlip` 0x4C3C80, `SetEntityBlip` 0x4C3B40, `ShowRadarMarker` 0x4C3100, `ClearBlip` 0x4C3990, `GetRadarTraceColour` 0x4C3050. Transformaciones (`TransformRealWorldPointToRadarSpace` / `TransformRadarPointToRealWorldSpace`) reimplementadas en C# (sólo usan sen/cos/rango/origen). |
+      | `CTheZones` | `m_CurrLevel` 0x97F204, `TotalNumberOfMapZones` 0xA10A32, `TotalNumberOfInfoZones` 0xA1096A, `TotalNumberOfNavigationZones` 0xA10A58, `NumberOfAudioZones` 0xA10A46, `FindIndex` 0xA1096C. Arrays `ZoneInfoArray` 0x7FA370, `MapZoneArray` 0x78BD20, `NavigationZoneArray` 0x94B990, `AudioZoneArray` 0x9787B8. `GetZoneInfo` 0x4DCEA0, `GetLevelFromPosition` 0x4DD300, `GetZoneInfoForTimeOfDay` 0x4DC500, `FindZoneByLabelAndReturnIndex` 0x4DD5F0, `PointLiesWithinZone` 0x4DD750, `Update` 0x4DDDF0. |
+      | `CZone` (0x20) | name 0x0[8], text 0x8[8], x1 0x10…z2 0x1A (6×short), _zoneExtraIndexInfo 0x1C, type 0x1E, townNumber 0x1F. `GetTranslatedName` 0x4DE4B0. |
+      | `CZoneInfo` (0x44) | carDensity 0x0, carThreshold[9] 0x2, boatThreshold[2] 0x14, gangThreshold[9] 0x18, copThreshold 0x2A, pedDensity 0x2C, gangPedThreshold[9] 0x2E, copPedThreshold 0x40, pedGroup 0x42. |
+      | `CScene` (0x8) | `Scene` @ **0x8100B8**; m_pWorld 0x0, m_pCamera 0x4. |
+      **GOTCHA (header plugin-sdk VC incorrecto)**: `VALIDATE_SIZE(CColSphere, 0x10)` y `VALIDATE_SIZE(CColBox, 0x18)` son **FALSOS**. El desensamblado (`CColSphere::Set` 0x4173A0 escribe material@0x10/flags@0x11; `CColBox::Set` 0x4108D0 escribe material@0x18/flags@0x19; los bucles de copia usan `stride 0x14` y `0x1C`) demuestra que miden **0x14** y **0x1C**. Además `CColModel::m_boundSphere` es un `CSphere` (0x10) y **no** un `CColSphere`.
+      **No implementado**: `CCollision` no existe en plugin-sdk VC (no hay ground truth); `CGarage` está vacío en plugin-sdk VC.
 - [ ] Bloque 5 (presentación): `CFont`, `CText`, `CRGBA`, `CSprite2d`, `CMenuManager`, `CPauseMenu`, overlay D3D9.
 - [ ] Bloque 6: `CTheScripts`, `CCheat`, `CProjectileInfo`, `CExplosion`, `CFire`, `CAudio`, `CAnimManager`.
 - [ ] Completar `CStreaming` (faltan `HasModelLoaded`, `RemoveModel`, `SetModelAsDeleted`, `RequestSpecialModel`…) y `CWorld` (`Remove`, `FindPlayer`, iteración).

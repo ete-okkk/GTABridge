@@ -27,7 +27,7 @@ namespace VCTest
 
         void GameTick()
         {
-            // (F5-F7 los usa el plugin VCVehicleSpawner; aquí quedan los tests de fase F8-F11.)
+            // (F5-F7 los usa el plugin VCVehicleSpawner; aquí quedan los tests de fase F8-F12.)
 
             // ===== Fase D test keys =====
             if (IsKeyJustPressed(Keys.F8))
