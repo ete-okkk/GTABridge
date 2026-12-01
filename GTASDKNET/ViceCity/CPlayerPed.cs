@@ -104,7 +104,7 @@ namespace GTASDK.ViceCity
         }
 
         /// <summary>Velocidad de movimiento actual.</summary>
-        public float MoveSpeed
+        public new float MoveSpeed
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => Memory.ReadFloat(BaseAddress + m_fMoveSpeedOffset);

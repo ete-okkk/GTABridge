@@ -72,6 +72,54 @@ namespace VCTest
             {
                 TestFaseEBloque1();
             }
+
+            // ===== Fase E Bloque 2 test keys =====
+            if (IsKeyJustPressed(Keys.F10))
+            {
+                TestFaseEBloque2();
+            }
+        }
+
+        void TestFaseEBloque2()
+        {
+            Console.WriteLine("===== FASE E BLOQUE 2 TESTS =====");
+
+            // CPopulation (ya generado)
+            try {
+                Console.WriteLine($"CPopulation: totalPeds={CPopulation.TotalPeds} civ={CPopulation.TotalCivPeds} gang={CPopulation.TotalGangPeds} max={CPopulation.MaxNumberOfPedsInUse} density={CPopulation.PedDensityMultiplier:F2}");
+                Console.WriteLine($"  NumCivMale={CPopulation.NumCivMale} NumCivFemale={CPopulation.NumCivFemale} NumCop={CPopulation.NumCop}");
+                Console.WriteLine($"  IsMale(7)={CPopulation.IsMale(7)} IsFemale(7)={CPopulation.IsFemale(7)}");
+            } catch (Exception ex) { Console.WriteLine($"CPopulation error: {ex.Message}"); }
+
+            // CPedStats
+            try {
+                var ps = CPedStats.GetByIndex(0);
+                if (ps != null)
+                    Console.WriteLine($"CPedStats[0]: personality={ps.Personality} name='{ps.Name}' flee={ps.FleeDistance} fear={ps.Fear} temper={ps.Temper} attack={ps.AttackStrength}");
+                else Console.WriteLine("CPedStats[0]=null");
+            } catch (Exception ex) { Console.WriteLine($"CPedStats error: {ex.Message}"); }
+
+            // CPedType
+            try {
+                var pt = CPedType.GetByIndex(0);
+                if (pt != null)
+                    Console.WriteLine($"CPedType[0]: type=0x{pt.Type:X} threat=0x{pt.Threat:X} avoid=0x{pt.Avoid:X}");
+                else Console.WriteLine("CPedType[0]=null");
+            } catch (Exception ex) { Console.WriteLine($"CPedType error: {ex.Message}"); }
+
+            // CCarCtrl
+            try {
+                Console.WriteLine($"CCarCtrl: ChoosePoliceCarModel={CCarCtrl.ChoosePoliceCarModel()} ChooseCarModel(0)={CCarCtrl.ChooseCarModel(0)}");
+            } catch (Exception ex) { Console.WriteLine($"CCarCtrl error: {ex.Message}"); }
+
+            // CPedPlacement
+            try {
+                var pos = CPed.FindPlayerPed().Placement.pos;
+                bool ok = CPedPlacement.FindZCoorForPed(ref pos);
+                Console.WriteLine($"CPedPlacement.FindZCoorForPed: {ok} Z={pos.Z:F2}");
+            } catch (Exception ex) { Console.WriteLine($"CPedPlacement error: {ex.Message}"); }
+
+            Console.WriteLine("===== FIN TESTS =====");
         }
 
         void TestFaseEBloque1()

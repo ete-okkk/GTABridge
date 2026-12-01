@@ -136,6 +136,10 @@
 <Compile Include="ViceCity\CWeaponInfo.cs" />
 <Compile Include="ViceCity\CObject.cs" />
 <Compile Include="ViceCity\CWanted.cs" />
+<Compile Include="ViceCity\CPedStats.cs" />
+<Compile Include="ViceCity\CPedType.cs" />
+<Compile Include="ViceCity\CPedPlacement.cs" />
+<Compile Include="ViceCity\CCarCtrl.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Base\offsets.json" />
