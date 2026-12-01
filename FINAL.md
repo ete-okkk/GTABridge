@@ -192,6 +192,7 @@ Para **cada** clase del wrapper, comprueba en este orden:
 | `CPlayerPed::GetWantedLevel` 0x599B20 | `CPlayerPed` | es **`CWanted::GetWantedLevel`** (`mov eax,[ecx+0x20]`, `m_nWantedLevel`@+0x20) → usar `ped.Wanted` |
 | `CRadar::SetCoordBlip` 0x4C3C80 / `SetShortRangeCoordBlip` 0x4C3C00 / `ShowRadarMarker` 0x4C3100 | `CVector const&` | **`CVector` por VALOR** (12 bytes en pila: `[esp+8/0xC/0x10]`) |
 | `CFont::SetColor/SetBackgroundColor/SetDropColor` | `CRGBA` por valor | **`CRGBA` por puntero** (`mov dl,[ebx]`) → `ref CRGBA` |
+| `CFont::GetStringWidth` 0x550650 | — | el 2º parámetro es **`sentence`**: con **`false` se detiene en el primer espacio** (mide sólo la primera palabra). Para medir la cadena completa hay que pasar **`true`** |
 | `CWeaponModelInfo::Init` | — | oculta `CSimpleModelInfo::Init` (direcciones distintas) → declarar `new` |
 | `CIniFile::LoadIniFile` | `0x56D070` | el cuerpo delega en **0x627FE0** |
 | `CPlayerPed::GetWantedLevel`/`SetWantedLevel` | — | ver arriba: leer/escribir vía `CWanted` |
