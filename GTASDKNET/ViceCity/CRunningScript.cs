@@ -14,14 +14,41 @@ namespace GTASDK.ViceCity
 
         public CRunningScript(IntPtr Address) => BaseAddress = Address.ToInt32();
 
-        public CRunningScript Next => new CRunningScript((IntPtr)Memory.ReadInt32(BaseAddress + 0x0));
-        public CRunningScript Previous => new CRunningScript((IntPtr)Memory.ReadInt32(BaseAddress + 0x4));
+        public CRunningScript Next
+        {
+            get
+            {
+                int ptr = Memory.ReadInt32(BaseAddress + 0x0);
+                return (ptr != 0 && ptr != BaseAddress) ? new CRunningScript((IntPtr)ptr) : null;
+            }
+        }
+        public CRunningScript Previous
+        {
+            get
+            {
+                int ptr = Memory.ReadInt32(BaseAddress + 0x4);
+                return (ptr != 0 && ptr != BaseAddress) ? new CRunningScript((IntPtr)ptr) : null;
+            }
+        }
 
 
         public string Name
         {
             // 8 bytes: 7 characters plus the null terminator.
-            get => Memory.ReadString(BaseAddress + 0x8, 7);
+            get
+            {
+                try
+                {
+                    int nameAddr = BaseAddress + 0x8;
+                    // Validate address is in reasonable range (avoid kernel space > 0x7FFFFFFF)
+                    if (nameAddr < 0x10000 || nameAddr > 0x7FFFFFFF) return "<invalid>";
+                    return Memory.ReadString(nameAddr, 7);
+                }
+                catch
+                {
+                    return "<error>";
+                }
+            }
             set => Memory.WriteString(BaseAddress + 0x8, value, 8);
         }
 

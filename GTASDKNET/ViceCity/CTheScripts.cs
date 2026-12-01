@@ -122,9 +122,18 @@ namespace GTASDK.ViceCity
         {
             get
             {
-                int ptr = Memory.ReadInt32(PActiveScriptsAddr);
-                if (ptr == 0) return null;
-                return new CRunningScript((IntPtr)ptr);
+                try
+                {
+                    int ptr = Memory.ReadInt32(PActiveScriptsAddr);
+                    // Validate pointer: non-zero, aligned, in reasonable range (avoid kernel space > 0x7FFFFFFF)
+                    if (ptr == 0 || ptr < 0x10000 || ptr > 0x7FFFFFFF || (ptr & 3) != 0)
+                        return null;
+                    return new CRunningScript((IntPtr)ptr);
+                }
+                catch
+                {
+                    return null;
+                }
             }
         }
 
@@ -132,8 +141,12 @@ namespace GTASDK.ViceCity
         public static IEnumerable<CRunningScript> ActiveScripts()
         {
             var current = ActiveScriptsHead;
+            var visited = new HashSet<int>();
             while (current != null)
             {
+                // Detect cycles
+                if (!visited.Add(current.BaseAddress))
+                    break;
                 yield return current;
                 current = current.Next;
             }
@@ -168,8 +181,11 @@ namespace GTASDK.ViceCity
             {
                 int count = 0;
                 var current = ActiveScriptsHead;
+                var visited = new HashSet<int>();
                 while (current != null)
                 {
+                    if (!visited.Add(current.BaseAddress))
+                        break;
                     count++;
                     current = current.Next;
                 }
