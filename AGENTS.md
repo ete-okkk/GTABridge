@@ -104,12 +104,13 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 8. `SourceCompiler` usa `csc.exe` del Framework → **las fuentes `.cs` en caliente son C# 5** (sin interpolación, `nameof`, expression-bodied). Un plugin precompilado `X.net.dll` puede usar C# moderno.
 9. No modifiques `GTASDKLoader/` salvo que el arranque se rompa: es lo único que arranca el SDK. (Único cambio hecho hasta hoy: apuntar `mscoree.lib` al del NETFXSDK 4.8 para que linkue `/clr` — ver §2; sin la librería oficial el `.asi` no se construye.)
 10. **Ojo con las funciones del juego que GUARDAN el puntero al texto** (no lo copian) y lo leen más tarde (típicamente al renderizar). Pasarles un `string` de .NET crashea: el marshaler crea un buffer temporal que se libera al volver de la llamada, dejando un puntero colgante (cuelgue real en `CMessages::AddBigMessage`). Caso confirmado (VC 1.0 EN): `CMessages::AddBigMessage` 0x584050 hace `mov [edx+861010h], ebx` con `ebx` = puntero recibido. Solución: pasar un `IntPtr` a un buffer nativo persistente (`Marshal.AllocHGlobal`/`Memory.Allocate`) e implementar el delegado con `IntPtr` en vez de `string`. (Los opcodes de script como `PRINT_NOW` sí copian, por eso `Scripting` funciona con `ScriptString`.)
+11. **Al crear entidades, usa la CLASE correcta para el modelo.** `CVehicle`, `CPed`, etc. tienen subclases con layouts y vtables distintos (`CAutomobile`/`CBike`/`CBoat`/`CHeli`/`CPlane`/`CTrain`). Crear una moto como `CAutomobile` descuadra las ruedas y el juego acaba en `CMatrix::Attach` (0x4DFB00) con puntero nulo → **crash silencioso 0xC0000005**. Usa la fábrica `CVehicle.Create(modelIndex, createdBy)`, que replica el despacho que el propio juego hace en el handler `CREATE_CAR` (jump table `0x6DB7C4` por `eVehicleType`).
 
 ---
 
 ## 5. Estado real de la cobertura VC vs plugin-sdk
 
-**Existe hoy (VC):** `CEntity`, `CPlaceable`, `CPhysical`, `CPed`, `CCivilianPed`, `CVehicle`, `CAutomobile`, `CWorld`, `CStreaming`, `CStreamingInfo`, `CRunningScript`, `CMessages`, `CHud`, `CWeather`, `CGame`, `CMatrix`, `CPopulation`, `Scripting` (+ enum `ScriptCommands`), `CVector/CVector2D/CRect`.
+**Existe hoy (VC):** `CEntity`, `CPlaceable`, `CPhysical`, `CPed`, `CCivilianPed`, `CVehicle` (+ `CVehicle.Create` fábrica por tipo), `CAutomobile`, `CBike`, `CBoat`, `CHeli`, `CPlane`, `CTrain`, `CWorld`, `CStreaming`, `CStreamingInfo`, `CRunningScript`, `CMessages`, `CHud`, `CWeather`, `CGame`, `CMatrix`, `CPopulation`, `Scripting` (+ enum `ScriptCommands`), `CVector/CVector2D/CRect`.
 
 **No existe (prioridad para "VC = plugin-sdk"):**
 1. `CPad`, `CTimer`, `CCamera`/`CCam`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject`.
@@ -313,7 +314,8 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 - [x] `VCVehicleSpawner/` — spawner de vehículos por NOMBRE. Proyecto independiente (`VCVehicleSpawner.net.dll`), añadido a la solución y desplegado junto a `VCTest.net.dll` → cubre el pendiente de **2 plugins a la vez**.
   **Validado en partida**: **F5** anterior · **F6** siguiente · **F7** spawnear. El log confirma `comet (#210)`, `voodoo (#142)` con colores aleatorios y sin cuelgues.
   - Id por nombre con `CModelInfo.GetModelInfo(name, out id)` + `CModelInfo.IsVehicleModel` (nada hardcodeado).
-  - Streaming real (`CStreaming.RequestModel` + `LoadAllRequestedModels`) y spawn de `CAutomobile` en `CWorld` (`CWorld::Add` 0x4DB3F0); borrar con `CWorld::Remove` 0x4DB310.
+  - Streaming real (`CStreaming.RequestModel` + `LoadAllRequestedModels`) y spawn con **`CVehicle.Create(id, createdBy)`** (fábrica por tipo) en `CWorld` (`CWorld::Add` 0x4DB3F0); borrar con `CWorld::Remove` 0x4DB310.
+  - **Crear el TIPO correcto es obligatorio** (fix del crash 0xC0000005 en `CMatrix::Attach` 0x4DFB00 al spawnear una moto como `CAutomobile`): `CVehicle.Create` replica el despacho del handler `CREATE_CAR` del juego (jump table `0x6DB7C4`, indexada por `eVehicleType`): AUTOMOBILE→`CAutomobile`(0x5DC/ctor 0x59E620), BOAT→`CBoat`(0x4C0/0x5A6470), TRAIN→`CTrain`(0x2FC/0x5B2D00), HELI→`CHeli`(0x360/0x5AF7F0), PLANE→`CPlane`(0x2B4/0x5B2B50), BIKE→`CBike`(0x4EC/0x615740). Los ctors reciben `(int modelIndex, byte createdBy)` y se invocan tras `CVehicle::operator new` (0x5BAB20).
   - Color por `CVehicleModelInfo.ChooseVehicleColour` → `CVehicle+0x1A0/0x1A1`.
   - **Spawn delante del jugador**: el forward horizontal es el campo de `CMatrix` en **0x10** (plugin-sdk `GetForward(){return up;}`; `CPlaceable::SetHeading` 0x4BBA80 → `CMatrix::SetRotateZ` 0x4DF3B0 escribe `(cos h, sin h, 0)` en `[this+0x10]`). Posición = `player.pos + forward * 5.0` (+1 en Z). Si te sale encima, sube/baja `SpawnDistance`.
   - **Teclas**: F1/F2/F3 son las de **replay** en VC → congelan si se enganchan desde un plugin; por eso el mod usa F5/F6/F7 y `VCTest` liberó F5-F7 (solo reserva F8-F11).
