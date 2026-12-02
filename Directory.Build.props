@@ -1,0 +1,68 @@
+<Project>
+
+  <!--
+    Propiedades comunes a todos los proyectos gestionados del repo.
+
+    Se aplica SOLO a los proyectos SDK-style (los que declaran Sdk="Microsoft.NET.Sdk").
+    Los .csproj antiguos congelados (IIIExample, SAExample) y el .vcxproj del loader
+    siguen como estaban: no llevan esta configuracion.
+
+    El porque: este SDK se inyecta en gta-vc.exe (proceso de 32 bits) y solo soporta
+    VC 1.0 EN. Cualquier proyecto .NET del repo tiene que salir igual: net48, x86 y
+    C# 7.3 (el mismo lenguaje que acepta SourceCompiler en caliente, para que un
+    fragmento pegado en un plugin precompilado se comporte igual).
+  -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x86</PlatformTarget>
+    <Deterministic>true</Deterministic>
+
+    <!-- Salida plana (bin\Debug\ en vez de bin\Debug\net48\): el juego no entiende de TFM. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+    <!--
+      Version unica. AssemblyVersion se queda en major.0.0.0 A PROPOSITO: el assembly no
+      esta firmado con nombre fuerte y el binding es por nombre simple, asi que subir el
+      AssemblyVersion en un minor no aporta nada y solo arriesga. Lo que ve el usuario
+      (banner, log, Explorador) es FileVersion/InformationalVersion = Version.
+    -->
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+    <!-- Version limpia en el banner/log: sin "+<sha>" (el SHA es del ultimo commit, no del codigo). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+    <!--
+      Documentacion XML: se emite en la Fase 4 (Game + cobertura de sumarios). Hasta
+      entonces el .xml no aporta IntelliSense util y CS1591 inundaria el log.
+    -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!--
+      Analyzers en modo minimo: las reglas de "esto casi seguro es un bug" sin el ruido
+      de las ~200 sugerencias de estilo en un codigo de 235 archivos.
+    -->
+    <AnalysisMode>Minimum</AnalysisMode>
+
+    <!-- Local no rompe; la CI (Fase 3) es la que decide con -warnaserror. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!--
+    Carpeta de despliegue (donde viven GTASDKNET.dll y los *.net.dll).
+
+    Valor, por orden de prioridad:
+      1. local.props            (overrides de la maquina; gitignored)
+      2. variable de entorno GTASDK_GAME_FOLDER
+    Sin ninguno de los dos, `Deploy` falla con un mensaje claro. No hay rutas de
+    maquina cableadas en el repo.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
+
+  <PropertyGroup>
+    <GameFolder Condition="'$(GameFolder)' == ''">$(GTASDK_GAME_FOLDER)</GameFolder>
+  </PropertyGroup>
+
+</Project>

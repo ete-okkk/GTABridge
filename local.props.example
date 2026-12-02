@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Copia este archivo a `local.props` (mismo directorio, no se versiona) y pon la
+    ruta de tu carpeta de plugins: la que contiene GTASDKNET.dll.
+
+    Ejemplo (Windows):
+      <GTASDK_GAME_FOLDER>D:\Juegos\GTA Vice City\GTASDK.NET</GTASDK_GAME_FOLDER>
+
+    Alternativa sin crear el archivo: variable de entorno GTASDK_GAME_FOLDER.
+
+    Ojo: es la carpeta de PLUGINS (dentro del juego), no la raiz donde esta gta-vc.exe.
+    Es la misma carpeta que se pasa como `GameFolder` a los target `Deploy`.
+  -->
+  <PropertyGroup>
+    <GTASDK_GAME_FOLDER></GTASDK_GAME_FOLDER>
+  </PropertyGroup>
+</Project>

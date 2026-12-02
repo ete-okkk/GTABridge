@@ -32,9 +32,9 @@
 
 | Recurso | Ruta |
 |---|---|
-| **plugin-sdk (VC) — ground truth inicial** | `C:\Users\ete\plugin-sdk\plugin-sdk\plugin_vc\game_vc\` (`.h`, `.cpp`, `meta/`) |
+| **plugin-sdk (VC) — ground truth inicial** | `<ruta a plugin-sdk>\plugin-sdk\plugin_vc\game_vc\` (`.h`, `.cpp`, `meta/`) |
 | **Binario del juego** | `C:\Program Files (x86)\Grand Theft Auto Vice City\gta-vc.exe` |
-| **Desensamblado completo** | `C:\Users\ete\AppData\Local\Temp\opencode\vc_full.disasm` (dumpbin; **ojo: se desincroniza**, ver §3) |
+| **Desensamblado completo** | `<dump de gta-vc.exe>.disasm` (dumpbin; **ojo: se desincroniza**, ver §3) |
 | **Nuestro SDK** | `GTASDKNET\ViceCity\*.cs` + `GTASDKNET\Generated\ViceCity\*.cs` |
 | **Build** | `MSBuild.exe` + `TargetFrameworkRootPath` (ver §7) |
 
@@ -248,15 +248,10 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
    y en la tabla de §5 de este documento.
 5. Compila y **despliega**:
    ```powershell
-   $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
-   $REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"
-   & $MSB "C:\Users\ete\Documents\gtasdk\clone\GTASDK.NET.sln" /p:Configuration=Debug `
-       /p:OutputPath=bin\Debug\ /p:TargetFrameworkRootPath="$REF" /v:minimal /nologo
-   # copiar las DLLs a la carpeta de despliegue (con el juego CERRADO):
-   #   C:\Program Files (x86)\Grand Theft Auto Vice City\GTASDK.NET\
+   dotnet build GTASDK.NET.Managed.slnf -t:Deploy
    ```
-   > El `csproj` es estilo **viejo**: al añadir un `.cs` hay que meter `<Compile Include="..." />`
-   > a mano en `GTASDKNET.csproj`.
+   > Los `csproj` son **SDK-style**: no hay que registrar los `.cs` a mano. El destino del
+   > despliegue es `GTASDK_GAME_FOLDER` / `local.props` (ver `docs/build.md`).
 6. **Prueba en partida** (regla 12) antes de marcar el bloque como hecho.
 
 ---

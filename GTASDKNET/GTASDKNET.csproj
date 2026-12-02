@@ -1,336 +1,68 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GTASDK.NET — el runtime del SDK (GTASDKNET.dll).
+
+    Ya no hay lista de <Compile Include>: cualquier .cs que se ponga bajo GTASDKNET\
+    se compila solo. Las propiedades comunes (net48, x86, C# 7.3, version) estan en
+    Directory.Build.props.
+  -->
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{26A0F3DE-4643-494A-8380-9DC6E4A6FEF0}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>GTASDK</RootNamespace>
     <AssemblyName>GTASDKNET</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-    <LangVersion>7.3</LangVersion>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>..\..\GTA III\mss\GTASDK.NET\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+
+    <!-- Memory/hooks y los wrappers crudos de estructuras del juego. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Deploy: copia el runtime completo (ver Directory.Build.targets). -->
+    <GTASDKDeploy>true</GTASDKDeploy>
+    <GTASDKDeployWholeOutput>true</GTASDKDeployWholeOutput>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  <PropertyGroup>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="EasyHook, Version=2.7.7097.0, Culture=neutral, PublicKeyToken=4b580fca19d0b0c5, processorArchitecture=MSIL">
-      <HintPath>..\packages\EasyHook.2.7.7097\lib\net40\EasyHook.dll</HintPath>
-    </Reference>
+    <!--
+      Antes: packages.config + HintPath a ..\packages\...
+      Ahora: PackageReference, restaurado por NuGet en cualquier maquina.
+      EasyHook 2.7.7097 es la version con la que esta validado en partida: no subir sin
+      una matriz de validacion completa (ver AGENTS, Fase 6).
+    -->
+    <PackageReference Include="EasyHook" Version="2.7.7097" />
+    <PackageReference Include="System.Buffers" Version="4.5.1" />
+    <PackageReference Include="System.Collections.Immutable" Version="1.5.0" />
+    <PackageReference Include="System.Memory" Version="4.5.4" />
+    <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Referencias del .NET Framework que usan los wrappers (Forms para Keys, Drawing, etc.). -->
     <Reference Include="System" />
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Collections.Immutable, Version=1.2.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Collections.Immutable.1.5.0\lib\netstandard2.0\System.Collections.Immutable.dll</HintPath>
-    </Reference>
     <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
-    <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.7.0\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
-    </Reference>
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Runtime.Remoting" />
     <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="Base\Addr.cs" />
-    <Compile Include="Base\CVector2D.cs" />
-    <Compile Include="Base\GameInfo.cs" />
-    <Compile Include="Base\GameEvents.cs" />
-    <Compile Include="Base\IIIPlugin.cs" />
-    <Compile Include="Base\SAPlugin.cs" />
-    <Compile Include="Base\SourceCompiler.cs" />
-    <Compile Include="Base\PluginOptionsAttribute.cs" />
-    <Compile Include="Base\PluginInfoAttribute.cs" />
-    <Compile Include="Generated\ViceCity\CPed.Fields.cs" />
-    <Compile Include="Generated\ViceCity\CPed.Methods.cs" />
-    <Compile Include="Generated\ViceCity\CPopulation.Methods.cs" />
-    <Compile Include="Generated\ViceCity\CVehicle.Fields.cs" />
-    <Compile Include="Generated\ViceCity\CVehicle.Methods.cs" />
-    <Compile Include="Generated\ViceCity\ePedType.cs" />
-    <Compile Include="III\CHud.cs" />
-    <Compile Include="SanAndreas\CEntity.fields.cs" />
-    <Compile Include="SanAndreas\CHud.cs" />
-    <Compile Include="ViceCity\CAutomobile.fields.cs" />
-    <Compile Include="ViceCity\CAutomobile.methods.cs" />
-    <Compile Include="ViceCity\CBike.cs" />
-    <Compile Include="ViceCity\CBoat.cs" />
-    <Compile Include="ViceCity\CHeli.cs" />
-    <Compile Include="ViceCity\CPlane.cs" />
-    <Compile Include="ViceCity\CTrain.cs" />
-    <Compile Include="Generated\ViceCity\CEntity.Fields.cs" />
-    <Compile Include="Generated\ViceCity\CEntity.Methods.cs" />
-    <Compile Include="Generated\ViceCity\CPopulation.Fields.cs" />
-    <Compile Include="ViceCity\CCivilianPed.cs" />
-    <Compile Include="ViceCity\CControllerState.cs" />
-    <Compile Include="ViceCity\CPad.cs" />
-    <Compile Include="Generated\ViceCity\CPad.Fields.cs" />
-    <Compile Include="ViceCity\CKeyboardState.cs" />
-    <Compile Include="Base\CVector.cs" />
-    <Compile Include="Base\Diagnostics.cs" />
-    <Compile Include="Base\GameVersion.cs" />
-    <Compile Include="Base\Main.cs" />
-    <Compile Include="Base\Memory.cs" />
-    <Compile Include="Base\VCPlugin.cs" />
-    <Compile Include="Base\PluginEventsManager.cs" />
-    <Compile Include="Base\PluginsLoader.cs" />
-    <Compile Include="Base\PluginManifest.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="ViceCity\CEntity.cs" />
-    <Compile Include="ViceCity\CGame.cs" />
-    <Compile Include="ViceCity\CHud.cs" />
-    <Compile Include="ViceCity\CMatrix.cs" />
-    <Compile Include="ViceCity\CMessages.cs" />
-    <Compile Include="ViceCity\CPed.fields.cs" />
-    <Compile Include="ViceCity\CPed.methods.cs" />
-    <Compile Include="ViceCity\CPhysical.fields.cs" />
-    <Compile Include="ViceCity\CPlaceable.cs" />
-    <Compile Include="ViceCity\CRunningScript.cs" />
-    <Compile Include="Base\CRect.cs" />
-    <Compile Include="Base\CRGBA.cs" />
-    <Compile Include="ViceCity\CStreaming.cs" />
-    <Compile Include="ViceCity\CStreamingInfo.cs" />
-    <Compile Include="ViceCity\CVehicle.fields.cs" />
-    <Compile Include="ViceCity\CVehicle.methods.cs" />
-    <Compile Include="ViceCity\CWeather.methods.cs" />
-    <Compile Include="ViceCity\CWeather.fields.cs" />
-    <Compile Include="ViceCity\CWorld.cs" />
-    <Compile Include="ViceCity\ScriptCommands.cs" />
-<Compile Include="ViceCity\CTheScripts.cs" />
-<Compile Include="ViceCity\CTimer.cs" />
-<Compile Include="ViceCity\CCam.cs" />
-<Compile Include="ViceCity\CCamera.cs" />
-<Compile Include="ViceCity\CPlayerPed.cs" />
-<Compile Include="ViceCity\CPlayerInfo.cs" />
-<Compile Include="ViceCity\CWeapon.cs" />
-<Compile Include="ViceCity\CWeaponInfo.cs" />
-<Compile Include="ViceCity\CObject.cs" />
-<Compile Include="ViceCity\CWanted.cs" />
-<Compile Include="ViceCity\CPedStats.cs" />
-<Compile Include="ViceCity\CPedType.cs" />
-<Compile Include="ViceCity\CPedPlacement.cs" />
-<Compile Include="ViceCity\CCarCtrl.cs" />
-    <Compile Include="ViceCity\eModelInfoType.cs" />
-    <Compile Include="ViceCity\eVehicleType.cs" />
-    <Compile Include="ViceCity\CBaseModelInfo.cs" />
-    <Compile Include="ViceCity\CSimpleModelInfo.cs" />
-    <Compile Include="ViceCity\CClumpModelInfo.cs" />
-    <Compile Include="ViceCity\CTimeModelInfo.cs" />
-    <Compile Include="ViceCity\CWeaponModelInfo.cs" />
-    <Compile Include="ViceCity\CVehicleModelInfo.cs" />
-    <Compile Include="ViceCity\CPedModelInfo.cs" />
-    <Compile Include="ViceCity\CModelInfo.cs" />
-    <Compile Include="ViceCity\TxdDef.cs" />
-    <Compile Include="ViceCity\CTxdStore.cs" />
-    <Compile Include="ViceCity\CRenderer.cs" />
-    <Compile Include="ViceCity\CVisibilityPlugins.cs" />
-    <Compile Include="ViceCity\CSphere.cs" />
-    <Compile Include="ViceCity\CBox.cs" />
-    <Compile Include="ViceCity\CColSphere.cs" />
-    <Compile Include="ViceCity\CColBox.cs" />
-    <Compile Include="ViceCity\CColPoint.cs" />
-    <Compile Include="ViceCity\CColLine.cs" />
-    <Compile Include="ViceCity\CColModel.cs" />
-    <Compile Include="ViceCity\CNodeAddress.cs" />
-    <Compile Include="ViceCity\CPathNode.cs" />
-    <Compile Include="ViceCity\CPathFind.cs" />
-    <Compile Include="ViceCity\CRadar.cs" />
-    <Compile Include="ViceCity\CZone.cs" />
-    <Compile Include="ViceCity\CZoneInfo.cs" />
-    <Compile Include="ViceCity\CTheZones.cs" />
-    <Compile Include="ViceCity\CScene.cs" />
-    <Compile Include="ViceCity\CText.cs" />
-    <Compile Include="ViceCity\CFont.cs" />
-    <Compile Include="ViceCity\CSprite2d.cs" />
-    <Compile Include="ViceCity\CScreen.cs" />
-    <Compile Include="ViceCity\CMenuManager.cs" />
-    <Compile Include="ViceCity\CFire.cs" />
-    <Compile Include="ViceCity\CProjectileInfo.cs" />
-    <Compile Include="ViceCity\CAnimManager.cs" />
-    <Compile Include="ViceCity\cAudio.cs" />
-    <Compile Include="ViceCity\D3DOverlay.cs" />
-    <Compile Include="ViceCity\CPool.cs" />
-    <Compile Include="ViceCity\CPools.cs" />
-    <Compile Include="ViceCity\CPtrNode.cs" />
-    <Compile Include="ViceCity\CPtrList.cs" />
-    <Compile Include="ViceCity\CEntryInfoNode.cs" />
-    <Compile Include="ViceCity\CEntryInfoList.cs" />
-    <Compile Include="ViceCity\CGeneral.cs" />
-    <Compile Include="ViceCity\CQuaternion.cs" />
-    <Compile Include="ViceCity\CSprite.cs" />
-    <Compile Include="ViceCity\CClock.cs" />
-    <Compile Include="ViceCity\CStats.cs" />
-    <Compile Include="ViceCity\eCarMission.cs" />
-    <Compile Include="ViceCity\eCarTempAction.cs" />
-    <Compile Include="ViceCity\eCarDrivingStyle.cs" />
-    <Compile Include="ViceCity\tTransmissionGear.cs" />
-    <Compile Include="ViceCity\cTransmission.cs" />
-    <Compile Include="ViceCity\CWheel.cs" />
-    <Compile Include="ViceCity\CDoor.cs" />
-    <Compile Include="ViceCity\CAutoPilot.cs" />
-    <Compile Include="ViceCity\CCarGenerator.cs" />
-    <Compile Include="ViceCity\CCarAI.cs" />
-    <Compile Include="ViceCity\CTrafficLights.cs" />
-    <Compile Include="ViceCity\CPickups.cs" />
-    <Compile Include="ViceCity\CGangs.cs" />
-    <Compile Include="ViceCity\CDamageManager.cs" />
-    <Compile Include="ViceCity\CBulletInfo.cs" />
-    <Compile Include="ViceCity\CShotInfo.cs" />
-    <Compile Include="ViceCity\CCoronas.cs" />
-    <Compile Include="ViceCity\CPointLight.cs" />
-    <Compile Include="ViceCity\CPointLights.cs" />
-    <Compile Include="ViceCity\tHandlingData.cs" />
-    <Compile Include="ViceCity\tBikeHandlingData.cs" />
-    <Compile Include="ViceCity\tBoatHandlingData.cs" />
-    <Compile Include="ViceCity\tFlyingHandlingData.cs" />
-    <Compile Include="ViceCity\cHandlingDataMgr.cs" />
-    <Compile Include="ViceCity\AnimBlendFrameData.cs" />
-    <Compile Include="ViceCity\AnimAssociationData.cs" />
-    <Compile Include="ViceCity\CAnimationStyleDescriptor.cs" />
-    <Compile Include="ViceCity\CAnimBlendAssocGroup.cs" />
-    <Compile Include="ViceCity\CAnimBlendClumpData.cs" />
-    <Compile Include="ViceCity\CCutsceneMgr.cs" />
-    <Compile Include="ViceCity\CCutsceneObject.cs" />
-    <Compile Include="ViceCity\CFileMgr.cs" />
-    <Compile Include="ViceCity\CFileLoader.cs" />
-    <Compile Include="ViceCity\CIniFile.cs" />
-    <Compile Include="ViceCity\CDirectory.cs" />
-    <Compile Include="ViceCity\C_PcSave.cs" />
-    <Compile Include="ViceCity\GenericGameStorage.cs" />
-    <Compile Include="ViceCity\CStore.cs" />
-    <Compile Include="ViceCity\CTimeCycle.cs" />
-    <Compile Include="ViceCity\CClouds.cs" />
-    <Compile Include="ViceCity\C3dMarker.cs" />
-    <Compile Include="ViceCity\C3dMarkers.cs" />
-    <Compile Include="ViceCity\CBulletTrace.cs" />
-    <Compile Include="ViceCity\CWeaponEffects.cs" />
-    <Compile Include="ViceCity\CMotionBlurStreaks.cs" />
-    <Compile Include="ViceCity\CShinyTexts.cs" />
-    <Compile Include="ViceCity\CWaterCannons.cs" />
-    <Compile Include="ViceCity\CStinger.cs" />
-    <Compile Include="ViceCity\CPedAttractor.cs" />
-    <Compile Include="ViceCity\CPedAttractorManager.cs" />
-    <Compile Include="ViceCity\CPedAtmAttractor.cs" />
-    <Compile Include="ViceCity\CPedIceCreamVanAttractor.cs" />
-    <Compile Include="ViceCity\CPedPizzaAttractor.cs" />
-    <Compile Include="ViceCity\CPedSeatAttractor.cs" />
-    <Compile Include="ViceCity\CPedShelterAttractor.cs" />
-    <Compile Include="ViceCity\CPedStopAttractor.cs" />
-    <Compile Include="ViceCity\CPedIK.cs" />
-    <Compile Include="ViceCity\CBuilding.cs" />
-    <Compile Include="ViceCity\CDummy.cs" />
-    <Compile Include="ViceCity\CDummyObject.cs" />
-    <Compile Include="ViceCity\CCopPed.cs" />
-    <Compile Include="ViceCity\CEmergencyPed.cs" />
-    <Compile Include="ViceCity\CPlayerSkin.cs" />
-    <Compile Include="ViceCity\COneSheet.cs" />
-    <Compile Include="ViceCity\CRubbish.cs" />
-    <Compile Include="ViceCity\CGameLogic.cs" />
-    <Compile Include="ViceCity\CEscalators.cs" />
-    <Compile Include="ViceCity\CCrane.cs" />
-    <Compile Include="ViceCity\CCranes.cs" />
-    <Compile Include="ViceCity\CStoredCollPoly.cs" />
-    <Compile Include="ViceCity\CSector.cs" />
-    <Compile Include="ViceCity\CRouteNode.cs" />
-    <Compile Include="ViceCity\COcclusion.cs" />
-    <Compile Include="ViceCity\CTreadable.cs" />
-    <Compile Include="ViceCity\cBuoyancy.cs" />
-    <Compile Include="ViceCity\CWindModifiers.cs" />
-    <Compile Include="ViceCity\CLink.cs" />
-    <Compile Include="ViceCity\CLinkList.cs" />
-    <Compile Include="ViceCity\CProjectile.cs" />
-    <Compile Include="ViceCity\CControllerConfigManager.cs" />
-    <Compile Include="ViceCity\CMouseControllerState.cs" />
-    <Compile Include="ViceCity\CMousePointerStateHelper.cs" />
-    <Compile Include="ViceCity\CRestart.cs" />
-    <Compile Include="ViceCity\CReplay.cs" />
-    <Compile Include="ViceCity\CMovie.cs" />
-    <Compile Include="ViceCity\CPhone.cs" />
-    <Compile Include="ViceCity\CPhoneInfo.cs" />
-    <Compile Include="ViceCity\COnscreenTimer.cs" />
-    <Compile Include="ViceCity\CCurrentVehicle.cs" />
-    <Compile Include="ViceCity\CUserDisplay.cs" />
-    <Compile Include="ViceCity\CDarkel.cs" />
-    <Compile Include="ViceCity\CSceneEdit.cs" />
-    <Compile Include="ViceCity\cSampleManager.cs" />
-    <Compile Include="ViceCity\tParticleType.cs" />
-    <Compile Include="ViceCity\tParticleSystemData.cs" />
-    <Compile Include="ViceCity\CParticle.cs" />
-    <Compile Include="ViceCity\cParticleSystemMgr.cs" />
-    <Compile Include="ViceCity\CDraw.cs" />
-    <Compile Include="ViceCity\CShadowCamera.cs" />
-    <Compile Include="ViceCity\CCutsceneShadow.cs" />
-    <Compile Include="ViceCity\CBrightLights.cs" />
-    <Compile Include="ViceCity\CPager.cs" />
-    <Compile Include="ViceCity\NodeName.cs" />
-    <Compile Include="ViceCity\common.cs" />
-    <Compile Include="ViceCity\tCamPathSplines.cs" />
-    <Compile Include="ViceCity\tQueuedMode.cs" />
-    <Compile Include="ViceCity\RwObjectNameIdAssocation.cs" />
-    <Compile Include="ViceCity\DRAW_FADE_STATE.cs" />
-  </ItemGroup>
-  <ItemGroup>
+    <!-- Tabla de direcciones por simbolo: recurso embebido del propio assembly. -->
+    <None Remove="Base\offsets.json" />
     <EmbeddedResource Include="Base\offsets.json" />
-    <None Include="app.config" />
-    <None Include="packages.config" />
   </ItemGroup>
+
   <ItemGroup>
-    <Content Include="EasyHook32.dll">
+    <!--
+      DLLs nativas de EasyHook. El paquete NuGet solo trae el assembly gestionado;
+      estas van versionadas en el repo porque son las que el loader carga en x86.
+    -->
+    <None Update="EasyHook32.dll;EasyHook32Svc.exe;EasyHook64.dll;EasyHook64Svc.exe;EasyLoad32.dll;EasyLoad64.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="EasyHook32Svc.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="EasyHook64.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="EasyHook64Svc.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="EasyLoad32.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="EasyLoad64.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    </None>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
 </Project>

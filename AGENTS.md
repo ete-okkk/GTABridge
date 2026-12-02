@@ -18,36 +18,58 @@ GTASDKLoader/              ← C++/CLI, DllMain → hilo → GTASDK.Main.Init (N
 VCTest/  IIIExample/  SAExample/  VCVBExample/   ← plugins de ejemplo
 VCVehicleSpawner/          ← mod de ejemplo: spawner de vehículos por nombre (F5/F6/F7)
 VCTrainer/                 ← mod de ejemplo: trainer con HUD propio (F12/F4)
-docs/                      ← documentación (p.ej. docs/D3D8Overlay.md)
+docs/                      ← documentación (p.ej. docs/D3D8Overlay.md, docs/build.md)
 FINAL.md                   ← guía de verificación de fidelidad respecto a plugin-sdk
-packages/                  ← NuGet restore (gitignored, ya restaurado)
+Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
+Directory.Build.targets    ← target `Deploy` (único camino a la carpeta del juego)
+local.props                ← overrides de la máquina (gitignored, ver local.props.example)
 ```
 
 **Flujo de arranque:** `GTASDKLoader.dll` (inyectado) → `GTASDK.Main.Init()` → `PluginsLoader` (lee `<carpeta>\*.net.dll`, `*.cs`, `*.vb`) → `PluginInit()` 1× por tipo base → ctor de cada plugin → hook de tick → evento `GameTicking`.
 
 **Despliegue real (importante):**
-- Carpeta de plugins = `C:\Users\ete\Documents\gtasdk\GTAVC\GTASDK.NET\` (VC) y `...\GTA III\mss\GTASDK.NET\` (III).
-- `VCTest` Debug escribe `VCTest.net.dll` **directo en `GTAVC\GTASDK.NET\`**. `GTASDKNET.csproj` Debug escribe en `GTA III\mss\GTASDK.NET\`.
+- **Una sola variable**: `GameFolder` = `GTASDK_GAME_FOLDER` o `local.props` (raíz, gitignored). Es la **carpeta de plugins** (`<juego>\GTASDK.NET`), no la raíz del juego.
+- `Build` **no** toca el juego; `Deploy` copia (`dotnet build -t:Deploy`). El runtime (`GTASDKNET.dll` + `EasyHook*` + `System.*`) se despliega una sola vez, desde `GTASDKNET`; cada plugin copia su `X.net.dll` y la copia recién compilada de `GTASDKNET.dll`.
 - El juego carga `*.net.dll` (convención: **el plugin precompilado debe llamarse `X.net.dll`**), o fuentes `.cs`/`.vb` compiladas en caliente.
 
 ---
 
 ## 2. Compilar (obligatorio leer)
 
+Los cinco proyectos gestionados (`GTASDKNET` + `VCTest`, `VCVehicleSpawner`, `VCTrainer`,
+`VCTerritory`) son **SDK-style** (`Microsoft.NET.Sdk`): los `.cs` se incluyen solos, las
+dependencias son `PackageReference` y no queda ninguna ruta de máquina en el repo.
+
 ```powershell
-$MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
-& $MSB GTASDKNET\GTASDKNET.csproj /p:Configuration=Debug /p:OutputPath=bin\Debug\ /v:quiet /nologo
+dotnet build GTASDK.NET.Managed.slnf              # SDK + 4 mods (Debug)
+dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
+dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 ```
 
-- **El targeting pack de .NET Framework 4.8 SÍ está instalado** (lo trae VS 18), así que **NO hace falta `TargetFrameworkRootPath`**. Verificado: compilan sin el flag el SDK, los plugins y el loader (`/clr`).
-- *Sólo si en otra máquina falta el pack* (error `MSB3644`): añadir `/p:TargetFrameworkRootPath="C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"` (referencias del paquete `Microsoft.NETFramework.ReferenceAssemblies.net48`; si la carpeta ya no existe, bajarlo de nuget.org) o instalar el *Developer Pack* de .NET 4.8. Los scripts de `vc-plugins` (`nuevo_plugin.ps1` / `compilar_plugin.ps1`) y `PluginVC\build.bat` detectan si falta el pack y lo añaden solos.
-- Config **Debug compila, Release también** (Release necesitaba `/unsafe`; ya está en el csproj).
-- Si NO quieres tocar las carpetas de despliegue, pasa **siempre** `/p:OutputPath=bin\X\`.
-- Para validar consumidores: `VCTest`, `IIIExample`, `SAExample`, `VCVBExample` compilan todos. Solución completa: `& $MSB GTASDK.NET.sln /p:Configuration=Debug /p:OutputPath=bin\Debug\`.
+- **`GTASDK.NET.Managed.slnf`** = la solución sin `GTASDKLoader` (C++/CLI). Es lo que se construye
+  con `dotnet build`; el loader sigue necesitando MSBuild de VS (abajo).
+- **`Deploy`** es el único camino a la carpeta del juego y **no** se ejecuta al compilar. Destino:
+  `GameFolder` = variable de entorno **`GTASDK_GAME_FOLDER`** o `local.props` en la raíz (gitignored;
+  copiar de `local.props.example`). Apunta a la **carpeta de plugins** (`<juego>\GTASDK.NET`).
+  Sin ninguna de las dos, `Deploy` falla con un mensaje claro (no hay rutas cableadas).
+- **El targeting pack de .NET Framework 4.8 SÍ está instalado** (lo trae VS 18), así que **NO hace
+  falta `TargetFrameworkRootPath`**. *Sólo si en otra máquina falta el pack* (`MSB3644`): instalar el
+  *Developer Pack* de .NET 4.8 o añadir el paquete `Microsoft.NETFramework.ReferenceAssemblies.net48`
+  + `/p:TargetFrameworkRootPath=...\build\`.
+- **Visual Studio**: si el MSBuild/IDE de VS no tiene el componente **.NET SDK**, no resuelve
+  `Microsoft.NET.Sdk` (`MSB4236` / `No se ha podido resolver el SDK`) → usar **`dotnet build`**
+  (o instalar ese componente desde el Instalador de VS). En esta máquina el `dotnet` del sistema sí
+  lo resuelve; `msbuild` de VS necesita ese componente (o `MSBuildSDKsPath`, ver `docs/build.md`).
+- Detalle de build, despliegue y problemas conocidos: **`docs/build.md`**.
+- Versionado: `<Version>` vive en `Directory.Build.props` (`AssemblyVersion` se queda en
+  `1.0.0.0` a propósito, contrato §5.6 del plan). Ver `MODERNIZATION AND FUTURE.md`.
+- Para validar los ejemplos congelados de III/SA: `dotnet build IIIExample\IIIExample.csproj` y
+  `dotnet build SAExample\SAExample.csproj` (siguen siendo old-style y no entran en el `.slnf`).
 
 ### Compilar el loader (`GTASDKLoader` → `GTASDKLoader.asi`)
 
 ```powershell
+$MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
 & $MSB GTASDKLoader\GTASDKLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
   /p:PlatformToolset=v145 /p:WindowsTargetPlatformVersion=10.0.26100.0 `
   /p:OutDir="$env:TEMP\opencode\loader\" /v:minimal /nologo
@@ -57,7 +79,8 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
 - `/clr` necesita `mscoree.lib` → **no generarlo ni fakearlo**: está en `C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\Lib\um\x86\mscoree.lib` (exporta `__CorDllMain@12`, exactamente lo que pide el CRT). El vcxproj lo referencia con la propiedad `NetFxSdkUm` (override: `/p:NetFxSdkUm=<dir>`).
 - Verificación: `dumpbin /imports GTASDKLoader.asi` → `mscoree.dll … _CorDllMain` **por nombre** (hint 76 = el export real de `SysWOW64\mscoree.dll`), así que resuelve en runtime.
 
-**⚠️ El csproj es estilo viejo: al añadir un archivo .cs hay que meter `<Compile Include="..." />` a mano o no se compila.**
+**✅ Los csproj son SDK-style: al añadir un `.cs` bajo `GTASDKNET\` (o el mod) se compila solo.**
+Ya no hay que registrar `<Compile Include="..." />` a mano (era el trámite que quitó la Fase 1).
 
 ### Instalar en el juego (VC)
 
@@ -266,7 +289,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 ### Fase E — Clases plugin-sdk para VC *(el grueso del trabajo)*
 - [x] Bloque 1: `CTimer`, `CCamera`/`CCam`, `CPlayerPed`/`CPlayerInfo`, `CWeapon`/`CWeaponInfo`, `CObject` (+ `CWanted`). (`CPad` ya está, hecho en la Fase C.)
       **Validado en partida** (tecla **F9**): CTimer (`frame`, `dt=1.6667`, `ts=1.0`), CCamera/CCam (`mode=4` FOLLOW_PED, `fov=70`, `dist=3.70`), CPlayerPed/CPlayerInfo (`state=PLAYING`, `maxHealth=100`), CWanted, CWeaponInfo(PYTHON) (`range=30`, `damage=135`), CObject. Sin crash.
-      Offsets y direcciones tomados **directamente del plugin-sdk local** (`C:\Users\ete\plugin-sdk\plugin-sdk\plugin_vc\game_vc\*.h/.cpp`), no inventados:
+      Offsets y direcciones tomados **directamente del plugin-sdk local** (`<ruta al repo de plugin-sdk>\plugin-sdk\plugin_vc\game_vc\*.h/.cpp`), no inventados:
       | Clase | Notas / direcciones clave (VC 1.0 EN) |
       |---|---|
       | `CTimer` | Estático. Globals: `TimeInMilliseconds` 0x974B2C, `TimeScale` 0x97F264, `FrameCounter` 0xA0D898, `UserPause` 0xA10B36, `CodePause` 0xA10B76. Métodos: `Update` 0x4D0F30, `Initialise` 0x4D1300, `Suspend` 0x4D0ED0, `Resume` 0x4D0E50 |

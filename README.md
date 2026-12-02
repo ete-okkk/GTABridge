@@ -22,7 +22,7 @@ sockets, files, `async` — is plain .NET, because the plugin runs inside the ga
 |---|---|
 | Game | GTA Vice City **1.0 EN** (`gta-vc.exe`, 3 088 896 bytes) |
 | Runtime | .NET Framework 4.8 (already present in Windows 10/11) |
-| To build | Visual Studio 2022/2026 with the .NET Framework 4.8 targeting pack |
+| To build | .NET SDK (6.0+) **or** Visual Studio 2022/2026 with the .NET Framework 4.8 targeting pack |
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
 
 ## Install in five steps
@@ -67,6 +67,17 @@ public class HelloPlugin : VCPlugin
 
 Every field and method the SDK exposes is documented in the generated API reference in
 [`docs/web`](docs/web/) (open `docs/web/index.html`).
+
+## Building the SDK and the samples
+
+```powershell
+dotnet build GTASDK.NET.Managed.slnf              # SDK + the four sample mods
+dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # ...and copy them into the game folder
+```
+
+Deployment needs `local.props` (copy `local.props.example`) or the `GTASDK_GAME_FOLDER`
+environment variable pointing at the **plugins** folder (`<game>\GTASDK.NET`). Full details,
+troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 
 ## Something is broken
 

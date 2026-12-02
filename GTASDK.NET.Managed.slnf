@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "GTASDK.NET.sln",
+    "projects": [
+      "GTASDKNET\\GTASDKNET.csproj",
+      "VCTest\\VCTest.csproj",
+      "VCVehicleSpawner\\VCVehicleSpawner.csproj",
+      "VCTrainer\\VCTrainer.csproj",
+      "VCTerritory\\VCTerritory.csproj"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+# GTASDK.NET — reglas de estilo
+#
+# Solo lo que evita discusiones y ruido: el resto lo decide el autor.
+# Los analyzers van en modo "Minimum" (Directory.Build.props); aqui se afinan
+# severidades sueltas.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,vbproj,props,targets,slnf,json,xml,config,ruleset}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{cs,vb}]
+indent_size = 4
+
+# --- C# ---
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = false:suggestion
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_prefer_braces = true:suggestion
+
+# Usings ordenados y fuera del namespace (estilo del repo).
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:suggestion
+
+# --- Diagnosticos ---
+# Documentacion XML: se emite en la Fase 4; hasta entonces no molestamos.
+dotnet_diagnostic.CS1591.severity = none
+
+# Campos/campos privados sin usar: el SDK lee y escribe memoria del juego via
+# wrappers, y hay "settings" que solo usa el mod que los configura.
+dotnet_diagnostic.CS0649.severity = none
+
+# El codigo antiguo usa nombres como `xs`, `yp` (coordenadas del juego).
+dotnet_diagnostic.IDE1006.severity = none
