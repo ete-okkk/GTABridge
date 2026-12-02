@@ -526,7 +526,7 @@ namespace GTASDK
 
         /// <summary>
         /// Identifier of the plugin whose code the current thread is running, or null when
-        /// it is SDK code. <see cref="Info"/>, <see cref="Warn"/>, <see cref="Error"/> and
+        /// it is SDK code. <see cref="Info"/>, <see cref="Warn"/>, <see cref="Error(string)"/> and
         /// <see cref="Breadcrumb"/> prefix every line written under a context with
         /// <c>[Id]</c>, so a log with several mods says who wrote each line.
         /// </summary>
