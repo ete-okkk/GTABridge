@@ -68,6 +68,9 @@ public class HelloPlugin : VCPlugin
 Every field and method the SDK exposes is documented in the generated API reference in
 [`docs/web`](docs/web/) (open `docs/web/index.html`).
 
+To start a new mod, copy the smallest sample (`VCTest/`) and rename it: the whole `.csproj` is a
+dozen lines. See [`docs/build.md`](docs/build.md) §7.
+
 ## Building the SDK and the samples
 
 ```powershell

@@ -168,3 +168,48 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
 - `OutDir` es obligatorio porque el del proyecto es una ruta fija que puede no existir.
 - Salida: `GTASDKLoader.asi` → se copia a la **raíz** del juego (junto a `gta-vc.exe`), no a
   `GTASDK.NET\`.
+
+---
+
+## 7. Empezar un mod nuevo
+
+Hasta que exista la plantilla (`dotnet new gtasdk-vc-plugin`, Fase 2), lo más rápido es copiar el
+mod de ejemplo más pequeño (`VCTest\`) y renombrarlo. El `.csproj` **completo** es esto:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MiMod.net</AssemblyName>   <!-- el loader sólo lee *.net.dll -->
+    <GTASDKDeploy>true</GTASDKDeploy>        <!-- habilita `dotnet build -t:Deploy` -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GTASDKNET\GTASDKNET.csproj" />
+  </ItemGroup>
+</Project>
+```
+
+El resto (net48, x86, C# 7.3, versión) lo pone `Directory.Build.props`. El plugin es **una clase**:
+
+```csharp
+using GTASDK;
+using GTASDK.ViceCity;
+
+[PluginInfo(Author = "yo", Version = "1.0", Id = "MiMod", Game = "VC")]
+public class MiMod : VCPlugin
+{
+    public MiMod() { GameEvents.GameTick += OnTick; }
+
+    private void OnTick()
+    {
+        if (IsKeyJustPressed(Keys.F5)) { /* ... */ }
+    }
+}
+```
+
+- **No llames a `VCPlugin.PluginInit()`**: el loader lo hace una sola vez por proceso antes de
+  construir los plugins. (El andamiaje `PluginVC\` antiguo lo pedía y por eso se retiró.)
+- Tick → `GameEvents.GameTick`; dibujo por frame → `GameEvents.Draw` / `GameEvents.DrawHud`
+  (`Draw` va antes del HUD del juego, `DrawHud` después: úsalo para un HUD encima del radar).
+- Teclas: `IsKeyJustPressed` / `IsKeyJustReleased` (transiciones reales), `IsKeyDown` (estado).
+- Compila con `dotnet build -t:Deploy` (§3) y arranca el juego desde su carpeta.
