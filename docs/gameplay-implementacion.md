@@ -10,9 +10,11 @@
 > la captura, el coche (`infernus`) y la limpieza de **U** (blips de ped, coche y territorio
 > incluidos). **Fase 2 cerrada en partida (2026-12):** `MissionScope` (el taxi, su blip y el modelo
 > se liberan solos a los 6 s), `Roads` (nodo y rumbo) y `Zone.At` (`STREET3`, `LEVEL_BEACH`,
-> densidades 10/12). `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/`Plane`/`Tank`
-> están implementados y pendientes de una pasada específica. Tests puros en verde (128). Los
-> métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
+> densidades 10/12). El tour **G** validó `MapObject`, `Pickup`, `Stats` y `Audio`, y dejó
+> `Camera`, `Fx` y `Hud` invocados sin AV pero pendientes de confirmación visual. `Gang`,
+> `Garage`, `Restart`, `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/`Plane`/`Tank` están implementados y
+> pendientes de una pasada específica. Tests puros en verde (128). Los métodos del catálogo que la
+> demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
@@ -53,11 +55,11 @@
 | `Car` | `Car.cs` | Núcleo y subconjunto de la demo **Verified**; el resto del catálogo, `Implementado` |
 | `Player` | `Player.cs` | **Verified** (dinero, vida y búsqueda leídos en la demo) |
 | `Blip` + `BlipColor` | `Blip.cs` | **Verified** (creación, color, handle y `Remove`) |
-| `MapObject` | `MapObject.cs` | Implementado; tour **G** pendiente |
-| `Sphere` / `Pickup` | `Sphere.cs`, `Pickup.cs` | `Sphere` **Verified** (crear/quitar en la demo); `Pickup` implementado, tour **G** pendiente |
-| `World` / `Clock` / `Camera` / `Fx` | `World.cs`, `Clock.cs`, `Camera.cs`, `Fx.cs` | `World.GroundZ` y `Clock` **Verified**; `Camera`/`Fx`, tour **G** pendiente |
-| `Text` / `Hud` | `Text.cs`, `Hud.cs` | Núcleo **Verified**; `Hud.ShowHelp`, tour **G** pendiente |
-| `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | Implementado; tour **G** pendiente |
+| `MapObject` | `MapObject.cs` | **Verified** en el tour: `barrel1` creado con posición y limpieza; el resto del catálogo, `Implementado` |
+| `Sphere` / `Pickup` | `Sphere.cs`, `Pickup.cs` | `Sphere` **Verified**; `Pickup.CreateMoney`, blip y limpieza **Verified** en el tour; recogida y resto del catálogo, `Implementado` |
+| `World` / `Clock` / `Camera` / `Fx` | `World.cs`, `Clock.cs`, `Camera.cs`, `Fx.cs` | `World.GroundZ` y `Clock` **Verified**; `Camera`/`Fx` invocados sin AV en el tour, falta confirmación visual |
+| `Text` / `Hud` | `Text.cs`, `Hud.cs` | `Text` núcleo **Verified**; `Hud.ShowHelp` invocado sin AV en el tour, falta confirmación visual |
+| `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | `Stats` (lecturas) y `Audio.PlayMissionPassedTune` **Verified** en el tour; escrituras y resto del catálogo, `Implementado` |
 | `Territory` / `TerritoryManager` | `Territory.cs`, `TerritoryVisual.cs` | **Verified**: área en radar/mapa, captura, blips y limpieza |
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
@@ -780,16 +782,25 @@ repetirlos en partida la próxima vez que se toque esa ruta.
 `Plane`/`Tank` cambian estado global o necesitan escenarios concretos; no se meten en la demo
 automática para no dejar efectos permanentes en la partida del usuario.
 
-### 6.7 Criterio de cierre del tour de catálogo — **pendiente**
+### 6.7 Criterio de cierre del tour de catálogo — **en curso**
 
-- [ ] **G** crea un `MapObject` (blip verde) y un `Pickup` de dinero (blip azul) sin AV.
-- [ ] `Stats` y `Camera` se leen sin excepción; `Hud.ShowHelp` muestra la ayuda.
-- [ ] `Fx.Corona` se ve durante 2 s y `Audio` suena la melodía de misión superada.
-- [ ] Al terminar, objeto, pickup, blips y modelo desaparecen solos (sin `Delete` en la demo).
-- [ ] Pulsar **U** durante **G** corta el tour y no deja restos.
-- [ ] El log recoge `tour objeto`, `tour pickup`, `tour HUD y cámara` y `tour audio`.
-- [ ] Si todo pasa, mover `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y `Audio` a
-      `Verified` en §2 y en el plan.
+- [x] **G** crea un `MapObject` (`barrel1`, handle 7425) con blip verde y un `Pickup` de dinero
+      (handle 131072) con blip azul, sin AV.
+- [x] `Stats` (`0/0/0,0%`) y `Camera` se leen sin excepción; `Hud.ShowHelp` se invoca.
+- [x] `Audio` suena la melodía de misión superada.
+- [x] Al terminar, objeto, pickup, blips y modelo desaparecen solos (confirmado en pantalla).
+- [ ] `Fx.Corona` y el `Shake` de cámara, confirmados visualmente (la corona ya se dibuja cada
+      frame en vez de cada 100 ms).
+- [ ] Pulsar **U** durante **G** corta el tour y no deja restos (no se probó en esta pasada).
+- [x] El log recoge `tour objeto`, `tour pickup`, `tour HUD y cámara` y `tour audio`.
+
+**Evidencia (2026-12, 18:57):** el tour arrancó a las 18:57:19 y terminó a las 18:57:22. El log
+muestra `stats asesinatos=0 coches=0 progreso=0,0%`, `tour objeto MapObject(7425) (barrel1) en
+149,5, -840,9`, `tour pickup Pickup(131072) de 100`, `tour HUD y cámara onScreen=True` y `tour
+audio (melodía de misión superada)`. El usuario confirma que, sin pulsar **U**, el objeto, el
+pickup y sus blips desaparecieron solos al cerrar el scope y que sonó la melodía. La posición del
+objeto (unos 65 m al este del spawn) corresponde a un jugador que se había movido antes de pulsar
+**G**, no a un error de offsets.
 
 ---
 

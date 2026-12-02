@@ -313,15 +313,21 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: tour pickup " + money + " de 100");
 
                 Hud.ShowHelp("GTASDK.Gameplay: tour activo. Objeto verde, dinero azul y corona.");
+                CVector camPosition = Camera.Position;
                 Diagnostics.Info("GTASDK.Gameplay: tour HUD y cámara onScreen=" +
-                    Camera.IsPointOnScreen(origin, 2f) + " pos=" + Camera.Position);
+                    Camera.IsPointOnScreen(origin, 2f) + " pos=" +
+                    camPosition.X.ToString("0.0") + ", " + camPosition.Y.ToString("0.0") + ", " +
+                    camPosition.Z.ToString("0.0"));
 
                 Camera.Shake(100);
 
-                // DRAW_CORONA lasts one frame: repeat it for a moment, like a real script would.
-                float remaining = 3f;
-                while (remaining > 0f && Game.IsPlaying && !_stopRequested)
+                // DRAW_CORONA lasts one frame: draw it every frame for ~2 s so it is visible,
+                // exactly like a script would in its main loop.
+                for (int frame = 0; frame < 120; frame++)
                 {
+                    if (!Game.IsPlaying || _stopRequested)
+                        break;
+
                     if (Game.Input.IsKeyJustPressed(Keys.U))
                     {
                         _stopRequested = true;
@@ -329,9 +335,8 @@ namespace VCGameplayDemo
                     }
 
                     Fx.Corona(origin + new CVector(forward.X * 3f, forward.Y * 3f, 1.2f),
-                        1.5f, 1, 0, 255, 220, 0);
-                    yield return Wait.Ms(100);
-                    remaining -= 0.1f;
+                        2f, 1, 0, 255, 220, 0);
+                    yield return null;
                 }
 
                 if (!_stopRequested)
