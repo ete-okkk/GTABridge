@@ -241,7 +241,35 @@ namespace GTASDK
         #region IPlugin lifecycle
 
         private static readonly object LifecycleLock = new object();
-        private static readonly List<IPlugin> LifecyclePlugins = new List<IPlugin>();
+
+        /// <summary>
+        /// A plugin plus the delegates cached when it was attached. Caching <c>OnTick</c>/
+        /// <c>OnDraw</c> avoids allocating a bound delegate for every plugin on every frame.
+        /// </summary>
+        private sealed class LifecycleEntry
+        {
+            public readonly IPlugin Plugin;
+            public readonly Action Tick;
+            public readonly Action Draw;
+            public readonly Action Shutdown;
+
+            public LifecycleEntry(IPlugin plugin)
+            {
+                Plugin = plugin;
+                Tick = plugin.OnTick;
+                Draw = plugin.OnDraw;
+                Shutdown = plugin.Shutdown;
+            }
+        }
+
+        private static readonly List<LifecycleEntry> LifecyclePlugins = new List<LifecycleEntry>();
+
+        /// <summary>
+        /// Immutable snapshot read by the per-frame dispatchers. Rebuilt only when a plugin
+        /// is attached, so a frame never allocates or takes <see cref="LifecycleLock"/>.
+        /// </summary>
+        private static volatile LifecycleEntry[] _lifecycleSnapshot = new LifecycleEntry[0];
+
         private static bool _lifecycleHooked;
 
         /// <summary>
@@ -261,7 +289,8 @@ namespace GTASDK
                     _lifecycleHooked = true;
                 }
 
-                LifecyclePlugins.Add(plugin);
+                LifecyclePlugins.Add(new LifecycleEntry(plugin));
+                _lifecycleSnapshot = LifecyclePlugins.ToArray();
             }
 
             Diagnostics.Debug("[GTASDK.NET]   lifecycle " + DescribePlugin(type));
@@ -269,29 +298,23 @@ namespace GTASDK
 
         private static void DispatchTick()
         {
-            IPlugin[] plugins; Snapshot(out plugins);
-            foreach (IPlugin plugin in plugins)
-                SafeCallback(plugin, plugin.OnTick);
+            LifecycleEntry[] plugins = _lifecycleSnapshot;
+            for (int i = 0; i < plugins.Length; i++)
+                SafeCallback(plugins[i].Plugin, plugins[i].Tick);
         }
 
         private static void DispatchDraw()
         {
-            IPlugin[] plugins; Snapshot(out plugins);
-            foreach (IPlugin plugin in plugins)
-                SafeCallback(plugin, plugin.OnDraw);
+            LifecycleEntry[] plugins = _lifecycleSnapshot;
+            for (int i = 0; i < plugins.Length; i++)
+                SafeCallback(plugins[i].Plugin, plugins[i].Draw);
         }
 
         private static void DispatchShutdown()
         {
-            IPlugin[] plugins; Snapshot(out plugins);
-            foreach (IPlugin plugin in plugins)
-                SafeCallback(plugin, plugin.Shutdown);
-        }
-
-        private static void Snapshot(out IPlugin[] plugins)
-        {
-            lock (LifecycleLock)
-                plugins = LifecyclePlugins.ToArray();
+            LifecycleEntry[] plugins = _lifecycleSnapshot;
+            for (int i = 0; i < plugins.Length; i++)
+                SafeCallback(plugins[i].Plugin, plugins[i].Shutdown);
         }
 
         private static void SafeCallback(IPlugin plugin, Action callback)

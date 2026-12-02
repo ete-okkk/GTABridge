@@ -93,6 +93,23 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
+        public void TypedRaiseEventCoversTickingAndDeviceEvents()
+        {
+            int ticks = 0;
+            GTASDK.ViceCity.VCPlugin.GameTickingHanlder ticking = delegate { ticks++; };
+
+            GameEvents.RaiseEvent(ticking);
+            Assert.Equal(1, ticks);
+
+            IntPtr seenDevice = IntPtr.Zero;
+            GTASDK.ViceCity.D3DDeviceEventHandler device =
+                delegate (IntPtr d) { seenDevice = d; };
+
+            GameEvents.RaiseEvent(device, (IntPtr)0x1234);
+            Assert.Equal((IntPtr)0x1234, seenDevice);
+        }
+
+        [Fact]
         public void KeyboardRaisesOneEventPerTransition()
         {
             var down = new HashSet<int>();

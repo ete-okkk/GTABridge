@@ -34,8 +34,9 @@ lo carga y crea el tipo correcto delante del jugador con un color aleatorio vál
 <div class="callout danger">
   <span class="callout-title">El bug que originó la fábrica</span>
   Spawnear una moto como <code>CAutomobile</code> descuadraba las ruedas y el juego acababa en
-  <code>CMatrix::Attach</code> con puntero nulo. De ahí <code>CVehicle.Create</code>, que replica el
-  despacho del handler <code>CREATE_CAR</code>.
+  <code>CMatrix::Attach</code> con puntero nulo; un modelo <code>plane</code> como
+  <code>CAutomobile</code> hace AV en el constructor. De ahí <code>CVehicle.Create</code>, que usa la
+  tabla de clases del juego (<code>0x6DB7C4</code>) por tipo de modelo.
 </div>
 
 <h2>Estructura del proyecto</h2>

@@ -89,9 +89,10 @@ CVector fwd = v.Placement.at;     // vector "hacia delante" (offset 0x10 de la m
 <div class="callout danger">
   <span class="callout-title">Crea siempre la subclase correcta</span>
   Una moto creada como <code>CAutomobile</code> descuadra las ruedas y el juego acaba en
-  <code>CMatrix::Attach</code> con puntero nulo → <b>crash silencioso</b>. Usa
-  <code>CVehicle.Create(modelIndex, createdBy)</code>, que replica el despacho del juego
-  (<code>CREATE_CAR</code>) y elige <code>CAutomobile</code>/<code>CBike</code>/<code>CBoat</code>/
+  <code>CMatrix::Attach</code> con puntero nulo → <b>crash silencioso</b>. Un avión
+  (<code>deaddodo</code>) creado como <code>CAutomobile</code> hace AV en el constructor. Usa
+  <code>CVehicle.Create(modelIndex, createdBy)</code>, que despacha por el tipo del <code>.ide</code>
+  (tabla de clases <code>0x6DB7C4</code>) y elige <code>CAutomobile</code>/<code>CBike</code>/<code>CBoat</code>/
   <code>CHeli</code>/<code>CPlane</code>/<code>CTrain</code> según <code>eVehicleType</code>.
 </div>
 ${Docs.csharp`

@@ -1,5 +1,5 @@
 {
- "count": 330,
+ "count": 322,
  "types": [
   {
    "id": "_CMatrix",
@@ -596,159 +596,6 @@
    ],
    "enumValues": [],
    "size": "0x18"
-  },
-  {
-   "id": "BuildProbe",
-   "name": "BuildProbe",
-   "kind": "class",
-   "mods": "sealed",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "One distinguishable byte of a specific build, plus optional file fingerprints.",
-   "remarks": "",
-   "file": "GTASDKNET/Base/GameInfo.cs",
-   "line": 22,
-   "members": [
-    {
-     "kind": "field",
-     "name": "Version",
-     "type": "GTAVersion",
-     "init": null,
-     "sig": "public readonly GTAVersion Version;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Version.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "ProbeRva",
-     "type": "int",
-     "init": null,
-     "sig": "public readonly int ProbeRva;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Relative address of the distinguishing byte (image base is not included).",
-     "note": ""
-    },
-    {
-     "kind": "field",
-     "name": "ProbeValue",
-     "type": "byte",
-     "init": null,
-     "sig": "public readonly byte ProbeValue;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Probe valor.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "FileSize",
-     "type": "long",
-     "init": null,
-     "sig": "public readonly long FileSize;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Expected file size in bytes, 0 = not recorded for this build.",
-     "note": ""
-    },
-    {
-     "kind": "field",
-     "name": "PeChecksum",
-     "type": "uint",
-     "init": null,
-     "sig": "public readonly uint PeChecksum;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Expected PE optional header checksum, 0 = not recorded for this build.",
-     "note": ""
-    },
-    {
-     "kind": "constructor",
-     "name": "BuildProbe",
-     "returns": "",
-     "params": [
-      {
-       "name": "version",
-       "type": "GTAVersion",
-       "mods": [],
-       "summary": "Version.",
-       "auto": true
-      },
-      {
-       "name": "probeRva",
-       "type": "int",
-       "mods": [],
-       "summary": "Probe rva.",
-       "auto": true
-      },
-      {
-       "name": "probeValue",
-       "type": "byte",
-       "mods": [],
-       "summary": "Probe valor.",
-       "auto": true
-      },
-      {
-       "name": "fileSize",
-       "type": "long",
-       "mods": [],
-       "summary": "Fichero tamaño.",
-       "auto": true
-      },
-      {
-       "name": "peChecksum",
-       "type": "uint",
-       "mods": [],
-       "summary": "Pe checksum.",
-       "auto": true
-      }
-     ],
-     "sig": "public BuildProbe(GTAVersion version, int probeRva, byte probeValue, long fileSize = 0, uint peChecksum = 0)",
-     "isStatic": false,
-     "summary": "Construye una instancia de BuildProbe sobre una dirección nativa.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "FingerprintMatches",
-     "returns": "bool",
-     "params": [
-      {
-       "name": "fileSize",
-       "type": "long",
-       "mods": [],
-       "summary": "Fichero tamaño.",
-       "auto": true
-      },
-      {
-       "name": "peChecksum",
-       "type": "uint",
-       "mods": [],
-       "summary": "Pe checksum.",
-       "auto": true
-      }
-     ],
-     "sig": "public bool FingerprintMatches(long fileSize, uint peChecksum)",
-     "isStatic": false,
-     "summary": "Fingerprint matches.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    }
-   ],
-   "enumValues": [],
-   "size": null
   },
   {
    "id": "C_PcSave",
@@ -59514,7 +59361,7 @@
      ],
      "sig": "public static CVehicle Create(int modelIndex, byte createdBy)",
      "isStatic": true,
-     "summary": "Crea un vehículo con la misma clase que el handler CREATE_CAR del juego (VC 1.0 EN: 0x44A1F3): barco → , moto → y todo lo demás → . El handler real sólo llama a CModelInfo::IsBoatModel (0x55F540) y a CModelInfo::IsBikeModel (0x55F4E0); no hay ramas para coche, helicóptero, avión ni tren. En Vice City los helicópteros y aviones del script son y vuelan por los flags del handling (ver ). y son las clases del sistema ambiental (helicópteros de policía/aleatorios y aviones con ruta), que el juego instancia con sus propios ctors. no se usa: Vice City no tiene modelos de tren en los .ide . Es imprescindible respetar el despacho: crear una moto como descuadra el layout y el juego acaba en CMatrix::Attach (0x4DFB00) con un puntero nulo en las ruedas → cuelgue (0xC0000005).",
+     "summary": "Crea un vehículo de la subclase correcta según el tipo del modelo ( ), siguiendo la tabla de clases del juego (VC 1.0 EN: 0x6DB7C4, dentro de 0x621230). Esa tabla no es el handler de script CREATE_CAR (0x44A1F3): el handler sólo distingue barco y moto y crea para todo lo demás, lo que revienta con los modelos plane . Esta fábrica elige por el tipo del .ide : bike → , boat → , heli → , plane → , train → y car → . Por qué no vale imitar CREATE_CAR : crear un con un modelo plane (p. ej. deaddodo , #181) deja nulos los nodos que espera y el juego hace una AV (0xC0000005) ya en el constructor — verificado en partida. El juego crea los aviones como (0x5B1DEF lo hace con deaddodo ) y los helicópteros ambientales como (0x5ACB3E con chopper ). Del mismo modo, una moto como acaba en CMatrix::Attach (0x4DFB00) con un puntero nulo en las ruedas. Ojo: el tipo del .ide no decide si el vehículo vuela. En Vice City maverick , hunter , sparrow … están declarados car y se crean como ; lo que los hace volar son los flags del handling, que se consultan con .",
      "returnsDoc": "",
      "note": ""
     },
@@ -70107,24 +69954,74 @@
      "params": [
       {
        "name": "handlers",
-       "type": "Delegate",
+       "type": "GameEventHandler",
+       "mods": [],
+       "summary": "Handlers.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RaiseEvent(GameEventHandler handlers)",
+     "isStatic": true,
+     "summary": "Invokes honouring and the plugins disabled through . Each subscriber is invoked on its own (see ) and nothing thrown can cross the native boundary. This is also how the classic GameTicking event is raised.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RaiseEvent",
+     "returns": "void",
+     "params": [
+      {
+       "name": "handlers",
+       "type": "KeyboardEventHandler",
        "mods": [],
        "summary": "Handlers.",
        "auto": true
       },
       {
-       "name": "args",
-       "type": "object[]",
-       "mods": [
-        "params"
-       ],
-       "summary": "Args.",
+       "name": "keyCode",
+       "type": "int",
+       "mods": [],
+       "summary": "Key code.",
+       "auto": true
+      },
+      {
+       "name": "up",
+       "type": "bool",
+       "mods": [],
+       "summary": "Up.",
        "auto": true
       }
      ],
-     "sig": "public static void RaiseEvent(Delegate handlers, params object[] args)",
+     "sig": "public static void RaiseEvent(KeyboardEventHandler handlers, int keyCode, bool up)",
      "isStatic": true,
-     "summary": "Invokes honouring and the plugins disabled through . Each subscriber is invoked on its own (see ) and nothing thrown can cross the native boundary. This is also how the classic GameTicking event is raised.",
+     "summary": "Raises the keyboard event (typed, no reflection).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RaiseEvent",
+     "returns": "void",
+     "params": [
+      {
+       "name": "handlers",
+       "type": "ViceCity.D3DDeviceEventHandler",
+       "mods": [],
+       "summary": "Handlers.",
+       "auto": true
+      },
+      {
+       "name": "device",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Device.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RaiseEvent(ViceCity.D3DDeviceEventHandler handlers, IntPtr device)",
+     "isStatic": true,
+     "summary": "Raises a Direct3D device event (typed, no reflection).",
      "returnsDoc": "",
      "note": ""
     },
@@ -72173,131 +72070,6 @@
    "size": null
   },
   {
-   "id": "HookInstaller",
-   "name": "HookInstaller",
-   "kind": "class",
-   "mods": "static",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "Runs EasyHook install/uninstall work on a dedicated thread. EasyHook's activation barrier makes a detour installed from inside another detour never take effect, so every hook is built, activated and removed here. Callers block until the work is done, keeping the synchronous behaviour of and .",
-   "remarks": "",
-   "file": "GTASDKNET/Base/Memory.cs",
-   "line": 668,
-   "members": [
-    {
-     "kind": "method",
-     "name": "Run",
-     "returns": "T",
-     "params": [
-      {
-       "name": "work",
-       "type": "Func<T>",
-       "mods": [],
-       "summary": "Work.",
-       "auto": true
-      }
-     ],
-     "sig": "public static T Run<T>(Func<T> work)",
-     "isStatic": true,
-     "summary": "Ejecuta un trabajo en el hilo dedicado al instalador de hooks (evita el bloqueo de EasyCLR).",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    }
-   ],
-   "enumValues": [],
-   "size": null
-  },
-  {
-   "id": "HookSpec",
-   "name": "HookSpec",
-   "kind": "class",
-   "mods": "sealed",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "One hooked function: its name, its absolute address and the first bytes it must have in the executable file (the \"second gate\" that refuses to hook a foreign build).",
-   "remarks": "",
-   "file": "GTASDKNET/Base/GameEvents.cs",
-   "line": 43,
-   "members": [
-    {
-     "kind": "field",
-     "name": "Name",
-     "type": "string",
-     "init": null,
-     "sig": "public readonly string Name;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Nombre.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "Address",
-     "type": "int",
-     "init": null,
-     "sig": "public readonly int Address;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Dirección.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "Prologue",
-     "type": "byte[]",
-     "init": null,
-     "sig": "public readonly byte[] Prologue;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": true,
-     "summary": "Prologue.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "constructor",
-     "name": "HookSpec",
-     "returns": "",
-     "params": [
-      {
-       "name": "name",
-       "type": "string",
-       "mods": [],
-       "summary": "Nombre.",
-       "auto": true
-      },
-      {
-       "name": "address",
-       "type": "int",
-       "mods": [],
-       "summary": "Dirección nativa.",
-       "auto": true
-      },
-      {
-       "name": "prologue",
-       "type": "byte[]",
-       "mods": [],
-       "summary": "Prologue.",
-       "auto": true
-      }
-     ],
-     "sig": "public HookSpec(string name, int address, byte[] prologue)",
-     "isStatic": false,
-     "summary": "Construye una instancia de HookSpec sobre una dirección nativa.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    }
-   ],
-   "enumValues": [],
-   "size": null
-  },
-  {
    "id": "IIIPlugin",
    "name": "IIIPlugin",
    "kind": "class",
@@ -72489,121 +72261,6 @@
      "summary": ""
     }
    ],
-   "size": null
-  },
-  {
-   "id": "JsonReader",
-   "name": "JsonReader",
-   "kind": "class",
-   "mods": "sealed",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "Minimal reader for the two-level offsets file: objects of string keys whose values are addresses written as \"0xNNNN\" strings or plain numbers.",
-   "remarks": "",
-   "file": "GTASDKNET/Base/Addr.cs",
-   "line": 260,
-   "members": [
-    {
-     "kind": "constructor",
-     "name": "JsonReader",
-     "returns": "",
-     "params": [
-      {
-       "name": "text",
-       "type": "string",
-       "mods": [],
-       "summary": "Texto.",
-       "auto": true
-      }
-     ],
-     "sig": "public JsonReader(string text)",
-     "isStatic": false,
-     "summary": "Construye una instancia de JsonReader sobre una dirección nativa.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "Peek",
-     "returns": "char",
-     "params": [],
-     "sig": "public char Peek()",
-     "isStatic": false,
-     "summary": "Peek.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "Read",
-     "returns": "char",
-     "params": [],
-     "sig": "public char Read()",
-     "isStatic": false,
-     "summary": "Read.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "Expect",
-     "returns": "void",
-     "params": [
-      {
-       "name": "expected",
-       "type": "char",
-       "mods": [],
-       "summary": "Expected.",
-       "auto": true
-      }
-     ],
-     "sig": "public void Expect(char expected)",
-     "isStatic": false,
-     "summary": "Expect.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "SkipWhitespaceAndComments",
-     "returns": "void",
-     "params": [],
-     "sig": "public void SkipWhitespaceAndComments()",
-     "isStatic": false,
-     "summary": "Skip whitespace and comments.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "ReadString",
-     "returns": "string",
-     "params": [],
-     "sig": "public string ReadString()",
-     "isStatic": false,
-     "summary": "Read cadena.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "ReadAddress",
-     "returns": "int",
-     "params": [],
-     "sig": "public int ReadAddress()",
-     "isStatic": false,
-     "summary": "Reads an address written as \"0xNNNN\", \"NNNN\" (decimal) or a JSON number.",
-     "returnsDoc": "",
-     "note": ""
-    }
-   ],
-   "enumValues": [],
    "size": null
   },
   {
@@ -74629,166 +74286,6 @@
    "auto": true
   },
   {
-   "id": "MemoryBasicInformation",
-   "name": "MemoryBasicInformation",
-   "kind": "struct",
-   "mods": "",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "Struct MemoryBasicInformation. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
-   "remarks": "",
-   "file": "GTASDKNET/Base/Memory.cs",
-   "line": 47,
-   "members": [
-    {
-     "kind": "field",
-     "name": "BaseAddress",
-     "type": "IntPtr",
-     "init": null,
-     "sig": "public IntPtr BaseAddress;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Dirección base del objeto en memoria.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "AllocationBase",
-     "type": "IntPtr",
-     "init": null,
-     "sig": "public IntPtr AllocationBase;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Allocation base.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "AllocationProtect",
-     "type": "uint",
-     "init": null,
-     "sig": "public uint AllocationProtect;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Allocation protect.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "RegionSize",
-     "type": "IntPtr",
-     "init": null,
-     "sig": "public IntPtr RegionSize;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Region tamaño.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "State",
-     "type": "uint",
-     "init": null,
-     "sig": "public uint State;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Estado.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "Protect",
-     "type": "uint",
-     "init": null,
-     "sig": "public uint Protect;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Protect.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "Type",
-     "type": "uint",
-     "init": null,
-     "sig": "public uint Type;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Tipo.",
-     "note": "",
-     "auto": true
-    }
-   ],
-   "enumValues": [],
-   "size": null,
-   "auto": true
-  },
-  {
-   "id": "MiniDumpExceptionInformation",
-   "name": "MiniDumpExceptionInformation",
-   "kind": "struct",
-   "mods": "",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "MINIDUMP_EXCEPTION_INFORMATION from minidumpapiset.h . This is not an EXCEPTION_POINTERS . MiniDumpWriteDump takes a pointer to this struct as its ExceptionParam , and handing it the raw EXCEPTION_POINTERS instead makes dbghelp read a bogus thread id and a bogus pointer, so the call fails with ERROR_PARTIAL_COPY (299) and writes a 0-byte dump. That is the trap that made this look like \"dbghelp is broken\". ClientPointers must be FALSE (0) when dumping the current process: it tells dbghelp that the pointers are in the dump target's address space, not in a debugger's one.",
-   "remarks": "",
-   "file": "GTASDKNET/Base/Diagnostics.cs",
-   "line": 103,
-   "members": [
-    {
-     "kind": "field",
-     "name": "ThreadId",
-     "type": "int",
-     "init": null,
-     "sig": "public int ThreadId;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Id of the thread that raised the exception (not the dumping thread).",
-     "note": ""
-    },
-    {
-     "kind": "field",
-     "name": "ExceptionPointers",
-     "type": "IntPtr",
-     "init": null,
-     "sig": "public IntPtr ExceptionPointers;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "The EXCEPTION_POINTERS* the OS handed to the handler.",
-     "note": ""
-    },
-    {
-     "kind": "field",
-     "name": "ClientPointers",
-     "type": "int",
-     "init": null,
-     "sig": "public int ClientPointers;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "FALSE: the structures live in the target process (this one).",
-     "note": ""
-    }
-   ],
-   "enumValues": [],
-   "size": null
-  },
-  {
    "id": "MoveLimbResult",
    "name": "MoveLimbResult",
    "kind": "enum",
@@ -75588,89 +75085,6 @@
    ],
    "size": null,
    "auto": true
-  },
-  {
-   "id": "Parser",
-   "name": "Parser",
-   "kind": "class",
-   "mods": "sealed",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "Recursive-descent reader over the source text.",
-   "remarks": "",
-   "file": "GTASDKNET/Base/Json.cs",
-   "line": 133,
-   "members": [
-    {
-     "kind": "constructor",
-     "name": "Parser",
-     "returns": "",
-     "params": [
-      {
-       "name": "text",
-       "type": "string",
-       "mods": [],
-       "summary": "Texto.",
-       "auto": true
-      }
-     ],
-     "sig": "public Parser(string text)",
-     "isStatic": false,
-     "summary": "Construye una instancia de Parser sobre una dirección nativa.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "property",
-     "name": "Position",
-     "type": "int",
-     "accessors": "get;",
-     "sig": "public int Position { get; }",
-     "isStatic": false,
-     "summary": "Posición.",
-     "valueDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "property",
-     "name": "AtEnd",
-     "type": "bool",
-     "accessors": "get;",
-     "sig": "public bool AtEnd { get; }",
-     "isStatic": false,
-     "summary": "At end.",
-     "valueDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "ReadValue",
-     "returns": "JsonValue",
-     "params": [],
-     "sig": "public JsonValue ReadValue()",
-     "isStatic": false,
-     "summary": "Read valor.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "SkipTrivia",
-     "returns": "void",
-     "params": [],
-     "sig": "public void SkipTrivia()",
-     "isStatic": false,
-     "summary": "Skips whitespace and // / /* */ comments.",
-     "returnsDoc": "",
-     "note": ""
-    }
-   ],
-   "enumValues": [],
-   "size": null
   },
   {
    "id": "PedAction",
@@ -76713,11 +76127,63 @@
    "mods": "static",
    "ns": "GTASDK",
    "base": null,
-   "summary": "Raises game events in a way that a single misbehaving plugin can never take the whole game down: every subscriber of an event is invoked on its own, inside its own try/catch, and failures are reported instead of crossing the native boundary (which would crash the process).",
+   "summary": "Raises game events in a way that a single misbehaving plugin can never take the whole game down: every subscriber of an event is invoked on its own, inside its own try/catch, and failures are reported instead of crossing the native boundary (which would crash the process). The parameterless and keyboard overloads exist for the per-frame paths: they call the subscriber directly instead of going through , which allocates an argument array, boxes every value and reflects on the method on every call. The generic overload is kept for one-off events.",
    "remarks": "",
    "file": "GTASDKNET/Base/PluginEventsManager.cs",
-   "line": 12,
+   "line": 20,
    "members": [
+    {
+     "kind": "method",
+     "name": "SafeInvoke",
+     "returns": "void",
+     "params": [
+      {
+       "name": "handler",
+       "type": "GameEventHandler",
+       "mods": [],
+       "summary": "Handler.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SafeInvoke(GameEventHandler handler)",
+     "isStatic": true,
+     "summary": "Invokes every subscriber of a parameterless event (the per-frame hot path). Exceptions are caught and reported per subscriber, so one broken plugin does not hide the events of the others.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SafeInvoke",
+     "returns": "void",
+     "params": [
+      {
+       "name": "handler",
+       "type": "KeyboardEventHandler",
+       "mods": [],
+       "summary": "Handler.",
+       "auto": true
+      },
+      {
+       "name": "keyCode",
+       "type": "int",
+       "mods": [],
+       "summary": "Key code.",
+       "auto": true
+      },
+      {
+       "name": "up",
+       "type": "bool",
+       "mods": [],
+       "summary": "Up.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SafeInvoke(KeyboardEventHandler handler, int keyCode, bool up)",
+     "isStatic": true,
+     "summary": "Invokes every subscriber of the keyboard event without reflection.",
+     "returnsDoc": "",
+     "note": ""
+    },
     {
      "kind": "method",
      "name": "SafeInvoke",
@@ -76742,7 +76208,7 @@
      ],
      "sig": "public static void SafeInvoke(Delegate handler, params object[] args)",
      "isStatic": true,
-     "summary": "Invokes every subscriber of . Exceptions are caught and reported per subscriber, so one broken plugin does not hide the events of the others.",
+     "summary": "Invokes every subscriber of with the given arguments. Kept for events that carry arbitrary arguments; prefer the typed overloads on the per-frame paths.",
      "returnsDoc": "",
      "note": ""
     },
@@ -77128,176 +76594,6 @@
    ],
    "enumValues": [],
    "size": null
-  },
-  {
-   "id": "PluginsLoader",
-   "name": "PluginsLoader",
-   "kind": "class",
-   "mods": "",
-   "ns": "GTASDK",
-   "base": null,
-   "summary": "Clase PluginsLoader. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
-   "remarks": "",
-   "file": "GTASDKNET/Base/PluginsLoader.cs",
-   "line": 15,
-   "members": [
-    {
-     "kind": "field",
-     "name": "Assemblies",
-     "type": "IList<Assembly>",
-     "init": "new List<Assembly>()",
-     "sig": "public IList<Assembly> Assemblies = new List<Assembly>();",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Assemblies.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "Classes",
-     "type": "IReadOnlyList<Type>",
-     "init": null,
-     "sig": "public IReadOnlyList<Type> Classes;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Classes.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "constructor",
-     "name": "PluginsLoader",
-     "returns": "",
-     "params": [
-      {
-       "name": "directory",
-       "type": "string",
-       "mods": [],
-       "summary": "Directory.",
-       "auto": true
-      },
-      {
-       "name": "this(directory",
-       "type": "string[] commandLine) :",
-       "mods": [],
-       "summary": "This(directory.",
-       "auto": true
-      },
-      {
-       "name": "",
-       "type": "commandLine",
-       "mods": [],
-       "summary": ""
-      },
-      {
-       "name": "",
-       "type": "null",
-       "mods": [],
-       "summary": ""
-      }
-     ],
-     "sig": "public PluginsLoader(string directory, string[] commandLine) : this(directory, commandLine, null)",
-     "isStatic": false,
-     "summary": "Construye una instancia de PluginsLoader sobre una dirección nativa.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "constructor",
-     "name": "PluginsLoader",
-     "returns": "",
-     "params": [
-      {
-       "name": "directory",
-       "type": "string",
-       "mods": [],
-       "summary": "Directory.",
-       "auto": true
-      },
-      {
-       "name": "commandLine",
-       "type": "string[]",
-       "mods": [],
-       "summary": "Command línea.",
-       "auto": true
-      },
-      {
-       "name": "game",
-       "type": "GTAGame?",
-       "mods": [],
-       "summary": "Juego.",
-       "auto": true
-      }
-     ],
-     "sig": "public PluginsLoader(string directory, string[] commandLine, GTAGame? game)",
-     "isStatic": false,
-     "summary": "Construye una instancia de PluginsLoader sobre una dirección nativa.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "LoadPluginAssemblies",
-     "returns": "void",
-     "params": [],
-     "sig": "public void LoadPluginAssemblies()",
-     "isStatic": false,
-     "summary": "Carga plugin assemblies.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "InitAllScripts",
-     "returns": "void",
-     "params": [],
-     "sig": "public void InitAllScripts()",
-     "isStatic": false,
-     "summary": "Inicializa all scripts.",
-     "returnsDoc": "",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "method",
-     "name": "DescribePlugin",
-     "returns": "string",
-     "params": [
-      {
-       "name": "plugin",
-       "type": "Type",
-       "mods": [],
-       "summary": "Plugin.",
-       "auto": true
-      }
-     ],
-     "sig": "public static string DescribePlugin(Type plugin)",
-     "isStatic": true,
-     "summary": "Human-readable label of a plugin: full type name plus its declared version and identifier. This is what the log and the crash report show, so a bug report can name the exact build that failed.",
-     "returnsDoc": "",
-     "note": ""
-    },
-    {
-     "kind": "method",
-     "name": "DescribeLoadedPlugins",
-     "returns": "string",
-     "params": [],
-     "sig": "public static string DescribeLoadedPlugins()",
-     "isStatic": true,
-     "summary": "Plugin list written into the crash report: plugin, base class and description.",
-     "returnsDoc": "",
-     "note": ""
-    }
-   ],
-   "enumValues": [],
-   "size": null,
-   "auto": true
   },
   {
    "id": "RwObjectNameIdAssocation",

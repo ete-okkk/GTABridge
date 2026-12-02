@@ -32,19 +32,19 @@ namespace GTASDKNET.Smoke
     {
         // =====================================================================
         //  Modelos: uno de CADA subclase de CVehicle (regla dura 12).
-        //  En Vice City el handler CREATE_CAR (0x44A1F3) sólo distingue barco y
-        //  moto: todo lo demás (coches, helicópteros y aviones) es CAutomobile y
-        //  lo que hace volar a maverick/deaddodo son los flags del handling.
-        //  CHeli y CPlane son el sistema ambiental: el juego los crea con sus
-        //  propios ctors, así que se prueban aparte.
+        //  CVehicle.Create despacha por el tipo del .ide (tabla 0x6DB7C4), NO por
+        //  el handler CREATE_CAR: crear CAutomobile con un modelo plane hace AV.
+        //  maverick es `car` -> CAutomobile, pero vuela por el handling
+        //  (GetVehicleAppearance == HELI).
         // =====================================================================
         private static readonly string[] VehicleModels =
         {
-            "landstal",  // car        -> CAutomobile
-            "pcj600",    // bike       -> CBike
-            "speeder",   // boat       -> CBoat
-            "maverick",  // helicopter -> CAutomobile (vuela por handling)
-            "deaddodo",  // plane      -> CAutomobile (vuela por handling)
+            "landstal",  // car   -> CAutomobile
+            "pcj600",    // bike  -> CBike
+            "speeder",   // boat  -> CBoat
+            "maverick",  // car   -> CAutomobile (vuela por handling)
+            "chopper",   // heli  -> CHeli
+            "deaddodo",  // plane -> CPlane
         };
 
         private static readonly string[] VehicleExpected =
@@ -53,7 +53,8 @@ namespace GTASDKNET.Smoke
             "CBike",
             "CBoat",
             "CAutomobile",
-            "CAutomobile",
+            "CHeli",
+            "CPlane",
         };
 
         /// <summary>Frames to sample events before checking them (~2 seconds at 30 fps).</summary>
@@ -284,10 +285,6 @@ namespace GTASDKNET.Smoke
             for (int i = 0; i < VehicleModels.Length; i++)
                 CheckVehicleClass(VehicleModels[i], CVehicle.Create, VehicleExpected[i], 1);
 
-            // Subclases que CREATE_CAR nunca devuelve: las instancia el sistema ambiental
-            // con sus propios ctors (0x5AF7F0 y 0x5B2B50).
-            CheckVehicleClass("chopper", (id, by) => new CHeli(id, by), "CHeli", 4);
-            CheckVehicleClass("deaddodo", (id, by) => new CPlane(id, by), "CPlane", 4);
             Report("CTrain: Vice City no tiene modelos de tren en los .ide (omitido)");
         }
 
@@ -317,6 +314,11 @@ namespace GTASDKNET.Smoke
                     Report("vehiculo '" + model + "' (#" + id + "): aun cargando, se omite");
                     return;
                 }
+
+                // Marca ANTES de entrar en el ctor nativo: si vuelve a haber una AV, el
+                // ultimo breadcrumb dice exactamente que modelo la provoca (regla 13).
+                Diagnostics.Breadcrumb("smoke: creando " + model + " (#" + id + ") como " + expected);
+                Report("creando '" + model + "' (#" + id + ") como " + expected + "...");
 
                 CVehicle vehicle = create(id, createdBy);
                 if (vehicle == null || vehicle.BaseAddress == 0)

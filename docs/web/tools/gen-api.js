@@ -484,7 +484,7 @@ function analyzeFile(file, defaultNs) {
   let ns = defaultNs;
 
   const RE_NS = /^\s*namespace\s+([A-Za-z0-9_.]+)/;
-  const RE_TYPE = /^\s*(?:(?:public|internal|protected|private)\s+)?((?:(?:static|sealed|abstract|partial|readonly|unsafe)\s+)*)(class|struct|enum|interface)\s+([A-Za-z_]\w*)\s*(?::\s*([^{]+))?/;
+  const RE_TYPE = /^\s*((?:public|internal|protected|private)\s+)?((?:(?:static|sealed|abstract|partial|readonly|unsafe)\s+)*)(class|struct|enum|interface)\s+([A-Za-z_]\w*)\s*(?::\s*([^{]+))?/;
   const RE_MEMBER = /^\s*(public|protected)\s+/;
 
   for (let i = 0; i < stripped.length; i++) {
@@ -495,25 +495,31 @@ function analyzeFile(file, defaultNs) {
 
     const tm = RE_TYPE.exec(line);
     if (tm) {
-      const mods = tm[1].trim();
-      const kind = tm[2];
-      const name = tm[3];
-      const base = tm[4] ? tm[4].trim().replace(/\s*where\b.*$/, '') : null;
-      const docs = parseXml(docsAbove(lines, i).xml);
-      const note = docsAbove(lines, i).note;
-      const t = {
-        id: name, name, kind, mods, ns,
-        base: base && !/^I[A-Z]/.test(base) ? base : (base || null),
-        summary: docs.summary || '',
-        remarks: docs.remarks || '',
-        file: relPath,
-        line: i + 1,
-        members: [],
-        enumValues: [],
-        size: null
-      };
-      types.push(t);
-      stack.push({ type: t, depth: depth });
+      const access = (tm[1] || '').trim();
+      const mods = tm[2].trim();
+      const kind = tm[3];
+      const name = tm[4];
+      const base = tm[5] ? tm[5].trim().replace(/\s*where\b.*$/, '') : null;
+
+      // Solo la superficie pública (y protected, para quien herede). Un tipo privado
+      // anidado no forma parte de la API que ve un mod.
+      if (access !== 'private' && access !== 'internal') {
+        const docs = parseXml(docsAbove(lines, i).xml);
+        const note = docsAbove(lines, i).note;
+        const t = {
+          id: name, name, kind, mods, ns,
+          base: base && !/^I[A-Z]/.test(base) ? base : (base || null),
+          summary: docs.summary || '',
+          remarks: docs.remarks || '',
+          file: relPath,
+          line: i + 1,
+          members: [],
+          enumValues: [],
+          size: null
+        };
+        types.push(t);
+        stack.push({ type: t, depth: depth });
+      }
     }
 
     // Miembro directo de un tipo (profundidad = tipo + 1)

@@ -216,6 +216,12 @@ namespace GTASDK
         private static readonly object GateLock = new object();
 
         /// <summary>
+        /// True while at least one plugin is muted. The common case (nothing disabled) avoids
+        /// taking <see cref="GateLock"/> for every subscriber of every event on every frame.
+        /// </summary>
+        private static volatile bool _anyDisabledPlugins;
+
+        /// <summary>
         /// Enables or disables every event subscriber declared in the type
         /// <paramref name="pluginTypeName"/> (the <c>FullName</c> of the plugin class) without
         /// unsubscribing it. The plugin keeps loading normally; only its event handlers are skipped.
@@ -231,13 +237,15 @@ namespace GTASDK
                     DisabledPlugins.Remove(pluginTypeName);
                 else
                     DisabledPlugins.Add(pluginTypeName);
+
+                _anyDisabledPlugins = DisabledPlugins.Count != 0;
             }
         }
 
         /// <summary>False when <see cref="SetPluginEnabled"/> disabled the given type.</summary>
         public static bool IsPluginEnabled(string pluginTypeName)
         {
-            if (pluginTypeName == null)
+            if (pluginTypeName == null || !_anyDisabledPlugins)
                 return true;
             lock (GateLock)
                 return !DisabledPlugins.Contains(pluginTypeName);
@@ -471,14 +479,14 @@ namespace GTASDK
         private static bool InitialiseGameHook()
         {
             bool result = _initialiseGame != null ? _initialiseGame() : false;
-            Raise(InitGame);
+            RaiseEvent(InitGame);
             return result;
         }
 
         private static bool CGameShutdownHook()
         {
             // Before the game tears its subsystems down, so plugins can still use them.
-            Raise(ExitGame);
+            RaiseEvent(ExitGame);
             return _cgameShutdown != null ? _cgameShutdown() : false;
         }
 
@@ -498,27 +506,27 @@ namespace GTASDK
                 PluginEventsManager.Report("GameEvents", ex);
             }
 
-            Raise(GameProcess);
+            RaiseEvent(GameProcess);
         }
 
         private static void ScriptsProcessHook()
         {
             if (_scriptsProcess != null)
                 _scriptsProcess();
-            Raise(ProcessScripts);
+            RaiseEvent(ProcessScripts);
         }
 
         private static void ScriptsInitHook()
         {
             if (_scriptsInit != null)
                 _scriptsInit();
-            Raise(InitScripts);
+            RaiseEvent(InitScripts);
         }
 
         private static void Render2dStuffHook()
         {
             // Raised at the entry: the interface of the frame is drawn after the subscribers.
-            Raise(Draw);
+            RaiseEvent(Draw);
             if (_render2dStuff != null)
                 _render2dStuff();
         }
@@ -527,28 +535,28 @@ namespace GTASDK
         {
             if (_hudDrawAfterFade != null)
                 _hudDrawAfterFade();
-            Raise(DrawAfterFade);
+            RaiseEvent(DrawAfterFade);
         }
 
         private static void HudDrawHook()
         {
             if (_hudDraw != null)
                 _hudDraw();
-            Raise(DrawHud);
+            RaiseEvent(DrawHud);
         }
 
         private static void PrintMapHook(IntPtr _this)
         {
             if (_printMap != null)
                 _printMap(_this);
-            Raise(DrawMenuMap);
+            RaiseEvent(DrawMenuMap);
         }
 
         private static void ReInitGameObjectsHook()
         {
             if (_reInitGameObjects != null)
                 _reInitGameObjects();
-            Raise(RestartGame);
+            RaiseEvent(RestartGame);
         }
         #endregion
 
@@ -559,26 +567,58 @@ namespace GTASDK
         /// (see <see cref="PluginEventsManager.SafeInvoke"/>) and nothing thrown can cross the
         /// native boundary. This is also how the classic <c>GameTicking</c> event is raised.
         /// </summary>
-        public static void RaiseEvent(Delegate handlers, params object[] args)
+        public static void RaiseEvent(GameEventHandler handlers)
         {
-            Raise(handlers, args);
+            RaiseEach(handlers, InvokeGameEvent);
         }
 
-        private static void Raise(Delegate handlers, params object[] args)
+        /// <summary>Raises the keyboard event (typed, no reflection).</summary>
+        public static void RaiseEvent(KeyboardEventHandler handlers, int keyCode, bool up)
         {
-            if (handlers == null || !_enabled)
-                return;
+            RaiseEach(handlers, InvokeKeyboardEvent, keyCode, up);
+        }
 
+        /// <summary>Raises a Direct3D device event (typed, no reflection).</summary>
+        public static void RaiseEvent(ViceCity.D3DDeviceEventHandler handlers, IntPtr device)
+        {
+            RaiseEach(handlers, InvokeDeviceEvent, device);
+        }
+
+        /// <summary>Raises the classic per-frame <c>GameTicking</c> event (typed, no reflection).</summary>
+        public static void RaiseEvent(ViceCity.VCPlugin.GameTickingHanlder handlers)
+        {
+            RaiseEach(handlers, InvokeTickingEvent);
+        }
+
+        /// <summary>
+        /// Generic overload for events with arbitrary arguments. Prefer the typed overloads on
+        /// per-frame paths: this one boxes the arguments and reflects on the method.
+        /// </summary>
+        public static void RaiseEvent(Delegate handlers, params object[] args)
+        {
+            RaiseEach(handlers, InvokeDynamic, args);
+        }
+
+        private static readonly Action<Delegate> InvokeGameEvent =
+            delegate (Delegate subscriber) { ((GameEventHandler)subscriber)(); };
+
+        private static readonly Action<Delegate> InvokeTickingEvent =
+            delegate (Delegate subscriber) { ((ViceCity.VCPlugin.GameTickingHanlder)subscriber)(); };
+
+        private static readonly Action<Delegate, IntPtr> InvokeDeviceEvent =
+            delegate (Delegate subscriber, IntPtr device) { ((ViceCity.D3DDeviceEventHandler)subscriber)(device); };
+
+        private static readonly Action<Delegate, int, bool> InvokeKeyboardEvent =
+            delegate (Delegate subscriber, int key, bool up) { ((KeyboardEventHandler)subscriber)(key, up); };
+
+        private static readonly Action<Delegate, object[]> InvokeDynamic =
+            delegate (Delegate subscriber, object[] args) { subscriber.DynamicInvoke(args); };
+
+        private static void RaiseEach(Delegate handlers, Action<Delegate> invoke)
+        {
             Delegate[] subscribers;
-            try
-            {
-                subscribers = handlers.GetInvocationList();
-            }
-            catch (Exception ex)
-            {
-                PluginEventsManager.Report("GameEvents", ex);
+            if (!TryGetSubscribers(handlers, out subscribers))
                 return;
-            }
 
             for (int i = 0; i < subscribers.Length; i++)
             {
@@ -588,12 +628,77 @@ namespace GTASDK
 
                 try
                 {
-                    PluginEventsManager.SafeInvoke(subscriber, args);
+                    invoke(subscriber);
                 }
                 catch (Exception ex)
                 {
                     PluginEventsManager.Report(subscriber, ex);
                 }
+            }
+        }
+
+        private static void RaiseEach<TArg>(Delegate handlers, Action<Delegate, TArg> invoke, TArg arg)
+        {
+            Delegate[] subscribers;
+            if (!TryGetSubscribers(handlers, out subscribers))
+                return;
+
+            for (int i = 0; i < subscribers.Length; i++)
+            {
+                Delegate subscriber = subscribers[i];
+                if (!IsSubscriberEnabled(subscriber))
+                    continue;
+
+                try
+                {
+                    invoke(subscriber, arg);
+                }
+                catch (Exception ex)
+                {
+                    PluginEventsManager.Report(subscriber, ex);
+                }
+            }
+        }
+
+        private static void RaiseEach<TArg1, TArg2>(Delegate handlers,
+            Action<Delegate, TArg1, TArg2> invoke, TArg1 arg1, TArg2 arg2)
+        {
+            Delegate[] subscribers;
+            if (!TryGetSubscribers(handlers, out subscribers))
+                return;
+
+            for (int i = 0; i < subscribers.Length; i++)
+            {
+                Delegate subscriber = subscribers[i];
+                if (!IsSubscriberEnabled(subscriber))
+                    continue;
+
+                try
+                {
+                    invoke(subscriber, arg1, arg2);
+                }
+                catch (Exception ex)
+                {
+                    PluginEventsManager.Report(subscriber, ex);
+                }
+            }
+        }
+
+        private static bool TryGetSubscribers(Delegate handlers, out Delegate[] subscribers)
+        {
+            subscribers = null;
+            if (handlers == null || !_enabled)
+                return false;
+
+            try
+            {
+                subscribers = handlers.GetInvocationList();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                PluginEventsManager.Report("GameEvents", ex);
+                return false;
             }
         }
 
@@ -702,7 +807,7 @@ namespace GTASDK
 
                 KeyboardEventHandler handler = Keyboard;
                 if (handler != null)
-                    Raise(handler, key, !down);
+                    RaiseEvent(handler, key, !down);
             }
 
             _keyboardPolled = true;
@@ -736,9 +841,9 @@ namespace GTASDK
             _onMission = onMission;
 
             if (onMission)
-                Raise(MissionStart);
+                RaiseEvent(MissionStart);
             else
-                Raise(MissionEnd);
+                RaiseEvent(MissionEnd);
         }
         #endregion
 
@@ -771,9 +876,9 @@ namespace GTASDK
                 return;
 
             if (state == PlayerStateHasDied)
-                Raise(Wasted);
+                RaiseEvent(Wasted);
             else if (state == PlayerStateHasBeenArrested)
-                Raise(Busted);
+                RaiseEvent(Busted);
         }
         #endregion
     }

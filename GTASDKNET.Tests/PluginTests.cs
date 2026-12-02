@@ -26,6 +26,26 @@ namespace GTASDKNET.Tests
             Assert.True(secondRan);
         }
 
+        [Fact]
+        public void TypedSafeInvokeIsolatesThrowingSubscribers()
+        {
+            bool secondRan = false;
+            GameEventHandler broken = delegate { throw new InvalidOperationException("boom"); };
+            GameEventHandler healthy = delegate { secondRan = true; };
+
+            PluginEventsManager.SafeInvoke(broken + healthy);
+            Assert.True(secondRan);
+
+            int seenKey = 0;
+            bool seenUp = false;
+            KeyboardEventHandler brokenKey = delegate (int key, bool up) { throw new InvalidOperationException("boom"); };
+            KeyboardEventHandler healthyKey = delegate (int key, bool up) { seenKey = key; seenUp = up; };
+
+            PluginEventsManager.SafeInvoke(brokenKey + healthyKey, 65, true);
+            Assert.Equal(65, seenKey);
+            Assert.True(seenUp);
+        }
+
         private class DerivedPlugin : VCPlugin { }
         private class DeeperPlugin : DerivedPlugin { }
 
