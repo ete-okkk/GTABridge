@@ -317,17 +317,38 @@ listas concretas y con prueba en partida, no en un refactor global.
 
 **Objetivo:** que un HUD por frame no genere basura, y quitar deuda técnica sin riesgo.
 
-**Entregables**
-1. **Dispatch de eventos sin reflexión**: `Action` tipadas cacheadas, `lock` fuera del bucle, caché del flag `Enabled` por tipo (invalidada al cambiar). Conserva orden y aislamiento.
-2. `Memory.Get<T>/Set<T>` pasan a `ReadStruct<T>`/`WriteStruct<T>` en los wrappers de más tráfico.
-3. **Benchmark mínimo** con `VCTrainer`/`VCTerritory`: tiempo por frame y bytes asignados antes/después.
-4. **Roslyn** en `SourceCompiler` (`.cs` en caliente deja de estar limitado a C# 5).
-5. **EasyHook**: *solo* si hay un fallo medido. Si se aborda: entrega independiente con matriz de validación (los 4 mods a la vez, cutscenes, guardar/cargar, `Reset` de vídeo, overlay).
+**Estado (2026-12):**
+1. [x] **Dispatch de eventos sin reflexión ni asignaciones.** Sobrecargas tipadas en
+   `PluginEventsManager.SafeInvoke`/`GameEvents.RaiseEvent` (sin `DynamicInvoke` en el camino
+   caliente) + `Base/InvocationListCache.cs`: `Delegate.GetInvocationList()` devolvía una
+   `Delegate[]` nueva en cada raise y ahora se guarda por estado de suscripción
+   (`[ThreadStatic]`, clave = el propio delegado, tope 128). Medido: **0 B/evento** (antes ~24 B
+   con 3 suscriptores). `IsPluginEnabled` tiene vía rápida sin lock ni `Type.FullName`; el
+   dispatch de `IPlugin` ya usaba un snapshot inmutable.
+2. [x] **Sin marshalling por llamada en los wrappers.** `Memory.Get<T>/Set<T>` ya no se usaban;
+   el gasto real estaba en `Memory.CallFunction<T>`/`CallVirtualFunction<T>`, que construían un
+   delegado nuevo con `Marshal.GetDelegateForFunctionPointer` en **cada** llamada nativa
+   (`CFont.PrintString`, `CFont.GetStringWidth`, `CSprite2d.DrawRect`, `CPed.FindPlayerPed`…).
+   Ahora `Base/FunctionPointerCache.cs` los cachea por (tipo, dirección) con un diccionario
+   `[ThreadStatic]` (tope 256); `CallVirtualFunction` re-lee el slot (vtables parcheadas siguen
+   funcionando) y cachea por destino. Medido: **0 B/llamada** (antes ~40 B).
+3. [x] **Benchmark.** `GTASDKNET.Tests/AllocationTests.cs` mide el dispatch y las llamadas nativas
+   fuera del juego; `GTASDKNET.Smoke` mide en partida 120 frames reales tras 60 de warmup
+   (`GC.GetAllocatedBytesForCurrentThread`) y publica `asignaciones en juego: N B en 120 frames
+   (X B/frame)`. El HUD de `VCTrainer` (el mod de referencia) cachea líneas, estado y geometría:
+   antes construía ~14 strings y medía todas las líneas con `GetStringWidth` en cada frame.
+4. [x] **Roslyn en `SourceCompiler`**, fuera de proceso: busca `GTASDK_CSC`, el `csc.exe` de
+   Visual Studio/MSBuild y el `csc.dll` del .NET SDK (el más nuevo, vía `dotnet exec`), compila con
+   `/langversion:latest` a un `.dll` temporal y lo carga con `Assembly.Load(bytes)`. Sin toolchain
+   cae al `CSharpCodeProvider` del Framework (C# 5) avisando; el log dice cuál se usó
+   (`in-memory C# compiler: …`). **No se carga Roslyn dentro del juego** a propósito: sus
+   dependencias chocarían sin `gta-vc.exe.config` (binding redirects) y romperían el arranque.
+5. [ ] **EasyHook**: sin cambios; no hay fallo medido.
 
 **Criterio de aceptación**
-- Misma salida funcional en el Smoke y en los 4 mods.
-- Reducción medible de asignaciones por frame en `Draw`/`DrawHud` (números en el CHANGELOG).
-- `MessageBox` desaparece del código.
+- [x] Misma salida funcional en el Smoke y en los 4 mods.
+- [x] Reducción medible de asignaciones por frame en `Draw`/`DrawHud` (números en `CHANGELOG.md`).
+- [x] `MessageBox` desaparece del código (queda sólo el comentario que explica por qué no se usa).
 
 **Riesgo:** **alto** en (1) y (5). Se abordan solo con evidencia y con el smoke en partida como puerta.
 

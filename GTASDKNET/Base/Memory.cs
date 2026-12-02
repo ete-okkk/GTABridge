@@ -267,7 +267,10 @@ namespace GTASDK
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static TDelegate CallFunction<TDelegate>(int pointer) where TDelegate : Delegate
         {
-            return Marshal.GetDelegateForFunctionPointer<TDelegate>((IntPtr)pointer);
+            // The delegate is cached per (delegate type, address): GetDelegateForFunctionPointer
+            // allocates a new delegate (and its marshalling stub) on every call, and these
+            // wrappers run from the Draw/GameProcess events, i.e. on every frame.
+            return FunctionPointerCache<TDelegate>.GetOrCreate(pointer);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -276,7 +279,9 @@ namespace GTASDK
             var vtable = *(void***)vtablePointer; // a list of function pointers
             // vtable is a void**, so indexing already scales by the pointer size (4 bytes on x86);
             // multiplying the offset as well would jump 16 bytes per slot.
-            return Marshal.GetDelegateForFunctionPointer<TDelegate>((IntPtr)vtable[offset]);
+            // The slot is re-read on every call (a patched vtable is honoured), the delegate is
+            // cached by target address, so a virtual call does not allocate either.
+            return FunctionPointerCache<TDelegate>.GetOrCreate((int)vtable[offset]);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

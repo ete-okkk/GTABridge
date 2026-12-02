@@ -111,6 +111,10 @@ namespace GTASDK
                 GameEvents.Install();
 
                 var loader = new PluginsLoader(pluginDirectory, Environment.GetCommandLineArgs(), game);
+                // Which compiler handles hot `.cs` sources: with a toolchain installed it is
+                // Roslyn (modern C#), otherwise the framework provider (C# 5). It is logged so
+                // a modder does not have to guess why interpolation/nameof did not compile.
+                Diagnostics.Info("[GTASDK.NET] in-memory C# compiler: " + SourceCompiler.CSharpCompilerName);
                 loader.LoadPluginAssemblies();
                 loader.InitAllScripts();
 

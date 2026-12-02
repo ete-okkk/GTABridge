@@ -34,7 +34,7 @@ namespace GTASDK
             if (handler == null)
                 return;
 
-            Delegate[] subscribers = handler.GetInvocationList();
+            Delegate[] subscribers = InvocationListCache.Get(handler);
             for (int i = 0; i < subscribers.Length; i++)
             {
                 try
@@ -54,7 +54,7 @@ namespace GTASDK
             if (handler == null)
                 return;
 
-            Delegate[] subscribers = handler.GetInvocationList();
+            Delegate[] subscribers = InvocationListCache.Get(handler);
             for (int i = 0; i < subscribers.Length; i++)
             {
                 try
@@ -78,7 +78,7 @@ namespace GTASDK
             if (handler == null)
                 return;
 
-            Delegate[] subscribers = handler.GetInvocationList();
+            Delegate[] subscribers = InvocationListCache.Get(handler);
             for (int i = 0; i < subscribers.Length; i++)
             {
                 try

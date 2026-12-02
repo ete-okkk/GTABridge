@@ -1,0 +1,53 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
+
+## [Sin publicar]
+
+### Rendimiento (Fase 6)
+
+- **Dispatch de eventos sin asignaciones.** `GameEvents.RaiseEvent` y
+  `PluginEventsManager.SafeInvoke` llamaban a `Delegate.GetInvocationList()` en cada evento y en
+  cada frame, lo que reservaba una `Delegate[]` nueva por raise. Ahora la lista se cachea por
+  estado de suscripción (`Base/InvocationListCache.cs`, `[ThreadStatic]`, tope 128).
+  - `GameEvents.RaiseEvent`: **0 B/evento** con 3 suscriptores (antes ~24 B).
+  - `PluginEventsManager.SafeInvoke`: **0 B/invocación** (antes ~24-32 B).
+  - `IsPluginEnabled`: vía rápida sin lock ni `Type.FullName` cuando no hay plugins desactivados.
+- **Llamadas nativas sin delegado nuevo.** `Memory.CallFunction<T>` construía un delegado con
+  `Marshal.GetDelegateForFunctionPointer` en cada uso (~40 B por llamada, más el stub de
+  marshalling). Los wrappers de dibujo (`CFont.PrintString`, `CFont.GetStringWidth`,
+  `CSprite2d.DrawRect`, `CPed.FindPlayerPed`…) lo hacían en cada frame. Ahora se cachean por
+  (tipo, dirección) en `Base/FunctionPointerCache.cs` (`[ThreadStatic]`, tope 256);
+  `CallVirtualFunction` re-lee el slot de la vtable y cachea por destino.
+  - `Memory.CallFunction`: **0 B/llamada** (antes ~40 B).
+- **HUD de `VCTrainer`**: cachea las líneas de opción (12 strings), el estado y la geometría del
+  panel; antes construía ~14 strings y medía todos los textos con `GetStringWidth` en cada frame.
+  Un frame estable con el HUD visible ya no genera strings.
+- **Medición en partida**: `GTASDKNET.Smoke` reporta `asignaciones en juego: N B en 120 frames
+  (X B/frame)` medido con `GC.GetAllocatedBytesForCurrentThread()` sobre frames reales, con todos
+  los mods cargados.
+
+### Cambios
+
+- **Fuentes `.cs` en caliente con C# moderno (Roslyn).** `SourceCompiler` compila con el
+  `csc.exe` de Roslyn de Visual Studio/MSBuild o con el `csc.dll` del .NET SDK (`dotnet exec`),
+  fuera del proceso del juego, con `/langversion:latest`. Si no hay toolchain se usa el
+  `CSharpCodeProvider` del Framework (C# 5) y se avisa. `GTASDK_CSC` permite forzar un compilador
+  concreto. El compilador en uso se escribe en el log al arrancar (`in-memory C# compiler: …`).
+  No se carga Roslyn dentro de `gta-vc.exe`: sus dependencias chocarían sin binding redirects.
+- **Listas enlazadas del juego validadas** (Fase 5.3): `Memory.IsValidPointer`,
+  `Memory.TryReadPointer(addr, targetSize)` y el walker común `Memory.WalkLinkedList` (corta en
+  null, puntero corrupto, ciclo y tope). `CPtrList.Nodes()`, `CEntryInfoList.Nodes()` y
+  `CTheScripts.ActiveScripts()` los usan; `CPtrNode`, `CEntryInfoNode`, `CRunningScript` y
+  `CStreamingInfo` exponen `IsValid` y `Next`/`Previous` seguros.
+- **Generador de `Generated/`** (`tools/Generator`) con modo `--check` en CI.
+
+## [1.2.0]
+
+- Overlay D3D8 **opt-in** (`GTASDK_D3D8_OVERLAY=1` o fichero `d3d8_overlay.on`), desactivado por
+  defecto por su interacción con mods de ventana.
+- Endurecimiento de `Reset` del overlay (state block liberado/recreado, re-bind del device).
+- `GTASDKNET.Tests` (xUnit, net48/x86) y `GTASDKNET.Smoke` en partida; CI con build
+  `-warnaserror`, tests, docs de API y paquetes.
+- Paquete `GTASDK.NET.VC` + plantilla `dotnet new gtasdk-vc-plugin`.

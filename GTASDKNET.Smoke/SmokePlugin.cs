@@ -80,6 +80,16 @@ namespace GTASDKNET.Smoke
         private int _endScene;
         private int _present;
 
+        // Per-frame allocation probe: measures the managed garbage of a steady-state frame
+        // (SDK events + the HUD of the mods), started only after the checks are done so their
+        // own strings do not pollute the sample.
+        private const int AllocationWarmupFrames = 60;
+        private const int AllocationSampleFrames = 120;
+        private long _allocationStartBytes;
+        private int _allocationWarmup;
+        private int _allocationSample;
+        private bool _allocationReported;
+
         public SmokePlugin(string[] cmdLine)
         {
             _autoRun = IsTrue(Environment.GetEnvironmentVariable("GTASDK_SMOKE"));
@@ -125,6 +135,8 @@ namespace GTASDKNET.Smoke
         {
             _gameTick++;
             _frame++;
+
+            SampleAllocations();
 
             if (IsKeyJustPressed(Keys.F7))
                 Run();
@@ -491,6 +503,40 @@ namespace GTASDKNET.Smoke
             {
                 Check("CMessages lanzo " + ex.GetType().Name, false, 0);
             }
+        }
+
+        /// <summary>
+        /// Measures the managed allocations of a steady-state frame. It starts after the checks
+        /// (so their strings are not counted) and skips a warmup, so the number is what a
+        /// gameplay frame really costs: the SDK event dispatch has to be 0 bytes and anything
+        /// left comes from the HUD of the loaded mods.
+        /// </summary>
+        private void SampleAllocations()
+        {
+            if (!_reported || _allocationReported)
+                return;
+
+            if (_allocationSample == 0)
+            {
+                if (++_allocationWarmup < AllocationWarmupFrames)
+                    return;
+                _allocationStartBytes = GC.GetAllocatedBytesForCurrentThread();
+            }
+
+            if (++_allocationSample < AllocationSampleFrames)
+                return;
+
+            _allocationReported = true;
+            long total = GC.GetAllocatedBytesForCurrentThread() - _allocationStartBytes;
+            double perFrame = total / (double)AllocationSampleFrames;
+
+            Report(string.Format(CultureInfo.InvariantCulture,
+                "asignaciones en juego: {0} B en {1} frames ({2:F1} B/frame, ~{3:F1} KB/s a 30 fps)",
+                total, AllocationSampleFrames, perFrame, perFrame * 30.0 / 1024.0));
+
+            // A gross regression (a per-frame array or a rebuilt string per event) shows up
+            // here as tens of KB per frame; the HUD of the mods is far below this gate.
+            Check("asignaciones por frame < 64 KB", perFrame < 65536, (int)perFrame);
         }
 
         /// <summary>

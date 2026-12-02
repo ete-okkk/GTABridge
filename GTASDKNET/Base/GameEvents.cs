@@ -251,6 +251,18 @@ namespace GTASDK
                 return !DisabledPlugins.Contains(pluginTypeName);
         }
 
+        /// <summary>
+        /// Same as <see cref="IsPluginEnabled(string)"/> without materialising the type name:
+        /// <c>Type.FullName</c> is only computed when something is actually muted.
+        /// </summary>
+        internal static bool IsPluginEnabled(Type pluginType)
+        {
+            if (pluginType == null || !_anyDisabledPlugins)
+                return true;
+            lock (GateLock)
+                return !DisabledPlugins.Contains(pluginType.FullName);
+        }
+
         /// <summary>Current ePlayerState of player 0 (0 = playing, 1 = wasted, 2 = busted...).</summary>
         public static byte PlayerState { get; private set; }
 
@@ -692,7 +704,9 @@ namespace GTASDK
 
             try
             {
-                subscribers = handlers.GetInvocationList();
+                // Cached per thread: the invocation list only changes when a subscriber is
+                // added or removed, so this does not allocate on the per-frame path.
+                subscribers = InvocationListCache.Get(handlers);
                 return true;
             }
             catch (Exception ex)
@@ -704,6 +718,11 @@ namespace GTASDK
 
         private static bool IsSubscriberEnabled(Delegate subscriber)
         {
+            // Fast path: with nothing muted there is no need to walk the type tree or to
+            // materialise FullName (a string) for every subscriber on every frame.
+            if (!_anyDisabledPlugins)
+                return true;
+
             Type declaringType = subscriber.Method.DeclaringType;
             if (declaringType == null)
                 return true;
@@ -713,7 +732,7 @@ namespace GTASDK
             while (declaringType.DeclaringType != null)
                 declaringType = declaringType.DeclaringType;
 
-            return IsPluginEnabled(declaringType.FullName);
+            return IsPluginEnabled(declaringType);
         }
         #endregion
 

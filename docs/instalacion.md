@@ -45,6 +45,10 @@ Grand Theft Auto Vice City\
    `dotnet build -t:Deploy` (ver [`build.md`](build.md) §3).
 3. Pon los plugins **en esa misma carpeta**, con nombre **`X.net.dll`** (el loader solo lee
    `*.net.dll`, además de fuentes `*.cs`/`*.vb` que compila en caliente).
+   Las fuentes `.cs` en caliente usan **Roslyn** si la máquina tiene Visual Studio o el .NET SDK
+   (admiten C# moderno); si no, se compilan con el compilador del Framework (C# 5) y el log lo
+   avisa con la línea `in-memory C# compiler: …`. Para forzar un compilador concreto:
+   `set GTASDK_CSC=C:\ruta\a\csc.exe`.
 4. Arranca **`gta-vc.exe` desde su carpeta** (doble clic; no vale un acceso directo cuyo directorio
    de trabajo sea otro, porque el loader resuelve `GTASDK.NET\` relativo a él).
 

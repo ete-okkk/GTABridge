@@ -72505,7 +72505,7 @@
    "summary": "Keeps the EasyHook handle alive together with the trampoline used to call the original (unhooked) function.",
    "remarks": "",
    "file": "GTASDKNET/Base/Memory.cs",
-   "line": 705,
+   "line": 710,
    "members": [
     {
      "kind": "property",
@@ -72932,7 +72932,7 @@
    "summary": "Enum Lang. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
    "remarks": "",
    "file": "GTASDKNET/Base/SourceCompiler.cs",
-   "line": 13,
+   "line": 35,
    "members": [],
    "enumValues": [
     {
@@ -86879,11 +86879,22 @@
    "mods": "",
    "ns": "GTASDK",
    "base": null,
-   "summary": "Clase SourceCompiler. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "summary": "Compiles in-memory plugin source code (the hot .cs / .vb path of ). C# is compiled with Roslyn when the machine has a toolchain (Visual Studio's MSBuild or the .NET SDK), so a hot .cs plugin can use modern C# instead of the C# 5 that the .NET Framework csc.exe understands. Roslyn is executed out of process : no Roslyn assembly is loaded into gta-vc.exe , where a binding mismatch with the System.Memory / System.Collections.Immutable copies the SDK ships would be a FileLoadException at startup (the game has no gta-vc.exe.config to redirect versions). Without a toolchain the in-process framework provider is used as a fallback (C# 5) and the reason is reported, so a modder knows why interpolation or nameof do not compile. GTASDK_CSC overrides the compiler path (a csc.exe or a csc.dll ).",
    "remarks": "",
    "file": "GTASDKNET/Base/SourceCompiler.cs",
-   "line": 11,
+   "line": 33,
    "members": [
+    {
+     "kind": "property",
+     "name": "CSharpCompilerName",
+     "type": "string",
+     "accessors": "get;",
+     "sig": "public static string CSharpCompilerName { get; }",
+     "isStatic": true,
+     "summary": "Description of the compiler used for hot C# sources, e.g. Roslyn (.NET SDK) or CodeDom (C# 5) . Logged at startup and asserted by the tests.",
+     "valueDoc": "",
+     "note": ""
+    },
     {
      "kind": "method",
      "name": "Compile",
@@ -86916,8 +86927,7 @@
     }
    ],
    "enumValues": [],
-   "size": null,
-   "auto": true
+   "size": null
   },
   {
    "id": "StreamingFlags",

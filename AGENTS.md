@@ -162,7 +162,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 5. **Direcciones hardcodeadas = VC 1.0 EN**. Si no coincide el build, el juego crashea. Ver Fase A.
 6. `Scripting`/`Command.Call` debe correr **en el hilo del juego** (dentro de `GameTicking`), no en hilos propios. Buffers estáticos y con lock.
 7. Los argumentos de script soportados: `int, uint, short, ushort, byte, sbyte, bool, float, double, Enum`. Otros lanzan `NotSupportedException` (antes se ignoraban en silencio).
-8. `SourceCompiler` usa `csc.exe` del Framework → **las fuentes `.cs` en caliente son C# 5** (sin interpolación, `nameof`, expression-bodied). Un plugin precompilado `X.net.dll` puede usar C# moderno.
+8. `SourceCompiler` compila las fuentes `.cs` en caliente con **Roslyn fuera de proceso** (Visual Studio/MSBuild o el .NET SDK; override `GTASDK_CSC`), así que admiten C# moderno. Sin toolchain cae al `csc.exe` del Framework (**C# 5**) y lo avisa; el log dice cuál se usó (`in-memory C# compiler: …`). VB sigue con `VBCodeProvider`. Un plugin precompilado `X.net.dll` puede usar C# moderno siempre.
 9. No modifiques `GTASDKLoader/` salvo que el arranque se rompa: es lo único que arranca el SDK. (Único cambio hecho hasta hoy: apuntar `mscoree.lib` al del NETFXSDK 4.8 para que linkue `/clr` — ver §2; sin la librería oficial el `.asi` no se construye.)
 10. **Ojo con las funciones del juego que GUARDAN el puntero al texto** (no lo copian) y lo leen más tarde (típicamente al renderizar). Pasarles un `string` de .NET crashea: el marshaler crea un buffer temporal que se libera al volver de la llamada, dejando un puntero colgante (cuelgue real en `CMessages::AddBigMessage`). Caso confirmado (VC 1.0 EN): `CMessages::AddBigMessage` 0x584050 hace `mov [edx+861010h], ebx` con `ebx` = puntero recibido. Solución: pasar un `IntPtr` a un buffer nativo persistente (`Marshal.AllocHGlobal`/`Memory.Allocate`) e implementar el delegado con `IntPtr` en vez de `string`. (Los opcodes de script como `PRINT_NOW` sí copian, por eso `Scripting` funciona con `ScriptString`.) **`CMessages` ya lo hace solo**: todos sus métodos públicos copian el texto a un anillo de buffers nativos persistentes (`PinMessage`, 32×2048 `wchar_t`, ~128 KB; más 4×8192 para las utilidades que escriben) y usan delegados con `IntPtr`; los delegados antiguos con `string` se eliminaron.
 11. **Al crear entidades, usa la CLASE correcta para el modelo.** `CVehicle`, `CPed`, etc. tienen subclases con layouts y vtables distintos (`CAutomobile`/`CBike`/`CBoat`/`CHeli`/`CPlane`/`CTrain`). Usa la fábrica `CVehicle.Create(modelIndex, createdBy)`, que despacha **por el tipo del `.ide` (`eVehicleType`, tabla de clases 0x6DB7C4)**: `bike → CBike`, `boat → CBoat`, `heli → CHeli`, `plane → CPlane`, `train → CTrain`, `car → CAutomobile`. **No imites el handler `CREATE_CAR` (0x44A1F3)**: sólo distingue barco y moto y crea `CAutomobile` para todo lo demás, lo que **revienta** con los modelos `plane` (crear `CAutomobile` con `deaddodo` #181 hace AV 0xC0000005 ya en el ctor — verificado en partida). El juego crea los aviones como `CPlane` (0x5B1DEF con `deaddodo`) y los helicópteros ambientales como `CHeli` (0x5ACB3E con `chopper`); una moto como `CAutomobile` acaba en `CMatrix::Attach` (0x4DFB00) con puntero nulo. Ojo: el tipo del `.ide` **no** decide si vuela — `maverick`/`hunter`/`sparrow` están declarados `car` y son `CAutomobile`; lo que los hace volar son los bits 16-19 de `tHandlingData::uFlags`, que se consultan con `CVehicle.GetVehicleAppearance` (0x5BAA80). `CTrain` no se usa en VC (no hay modelos de tren).
@@ -646,7 +646,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 | 2 — distribución | hecha | `pack.ps1`, `packaging/`, `templates/`, `docs/instalacion.md` |
 | 3 — tests + CI | hecha | `GTASDKNET.Tests/`, `GTASDKNET.Smoke/`, `.github/workflows/ci.yml`, `release.ps1` |
 | 4 — API de entrada | hecha | `Base/Game*.cs`, `Base/IPlugin.cs`, `Base/Settings.cs`, `Base/PluginGraph.cs`, `docs/fachada-game.md` |
-| 6 — rendimiento | parcial | eventos y dispatch de `IPlugin` sin reflexión ni asignaciones por frame (`Base/PluginEventsManager.cs`, `Base/GameEvents.cs`, `Base/PluginsLoader.cs`) |
+| 6 — rendimiento | hecha | eventos sin asignaciones (`Base/InvocationListCache.cs`, `Base/FunctionPointerCache.cs`), Roslyn fuera de proceso (`Base/SourceCompiler.cs`), medida en partida (`GTASDKNET.Smoke`) |
 
 ### Fase 6 — detalles que no son obvios
 
@@ -663,8 +663,33 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   (`_anyDisabledPlugins == false`) no se toma el lock por suscriptor/evento/frame.
 - **`gen-api.js` solo documenta superficie pública**: ignora tipos `private`/`internal`. Si un tipo
   interno desaparece de `api.json`, es intencionado.
-- Pendiente de la fase: `ReadStruct`/`WriteStruct` en los wrappers de más tráfico, benchmark
-  formal de asignaciones por frame y Roslyn en `SourceCompiler` (hoy C# 5).
+- **Lista de invocación cacheada** (`Base/InvocationListCache.cs`): `Delegate.GetInvocationList()`
+  alocaba una `Delegate[]` en **cada** raise de **cada** evento por frame. El delegado del evento es
+  inmutable, así que la instancia es la clave (cambia al suscribir/desuscribir); la caché es
+  `[ThreadStatic]`, con tope de 128 entradas y comparador por referencia. Medido en
+  `GTASDKNET.Tests/AllocationTests.cs`: **0 B/evento** con 3 suscriptores (antes ~24 B).
+- **Delegados nativos cacheados** (`Base/FunctionPointerCache.cs`): `Memory.CallFunction<T>` llamaba a
+  `Marshal.GetDelegateForFunctionPointer` en cada uso, y eso crea un delegado nuevo (más su stub de
+  marshalling) por llamada: `CFont.PrintString`, `CFont.GetStringWidth`, `CSprite2d.DrawRect`,
+  `CPed.FindPlayerPed`... lo hacían en cada frame de `Draw`. Ahora se cachea por
+  (tipo de delegado, dirección) en un diccionario `[ThreadStatic]` (tope 256 entradas), y
+  `CallVirtualFunction` re-lee el slot de la vtable y cachea por la dirección destino (un vtable
+  parcheado se sigue respetando). Medido: **0 B/llamada** (antes ~40 B).
+- **Benchmark en partida**: `GTASDKNET.Smoke` mide las asignaciones gestionadas de 120 frames de
+  juego real (tras 60 de warmup y sólo cuando ya terminaron las comprobaciones) con
+  `GC.GetAllocatedBytesForCurrentThread()` y las reporta como `asignaciones en juego: N B en 120
+  frames (X B/frame)`. Es la cifra que incluye el SDK + el HUD de los mods cargados.
+- **Roslyn fuera de proceso** (`SourceCompiler`): las fuentes `.cs` en caliente ya **no** están
+  limitadas a C# 5. `SourceCompiler` busca, por orden, `GTASDK_CSC` (override), el `csc.exe` de
+  Roslyn de Visual Studio/MSBuild (`…\MSBuild\Current\Bin\Roslyn\csc.exe`, corre sobre .NET
+  Framework) y el `csc.dll` del .NET SDK (vía `dotnet exec`, el más nuevo). Compila a un `.dll`
+  temporal con `/langversion:latest`, lo carga con `Assembly.Load(bytes)` y borra el directorio.
+  **A propósito NO se carga Roslyn dentro de `gta-vc.exe`**: sus dependencias
+  (`System.Collections.Immutable`, `System.Memory`, `System.Runtime.CompilerServices.Unsafe`)
+  chocarían sin binding redirects (no hay `gta-vc.exe.config`) y reventaría el arranque. Si no hay
+  toolchain se usa el `CSharpCodeProvider` del Framework (C# 5) y se avisa; si el toolchain existe
+  pero no arranca, también se cae al fallback. `SourceCompiler.CSharpCompilerName` se escribe en el
+  log al arrancar (`in-memory C# compiler: …`). VB sigue con `VBCodeProvider`.
 
 ### Fase 2 — detalles que no son obvios
 

@@ -68,6 +68,30 @@ namespace VCTrainer
         private bool _hudLoggedOnce;
         private bool _hudVisible = true;
 
+        // =====================================================================
+        //  Cache del HUD
+        //  El HUD se dibuja desde el evento Draw, en el hilo del juego: cada string que se
+        //  construye por frame es basura que el GC recoge a mitad de frame. Solo cambia al
+        //  cambiar de opcion (F12), de resolucion o de un valor del estado, asi que se cachea.
+        // =====================================================================
+        private static readonly string Title =
+            "[ VCTRAINER ]   F12 = siguiente   F4 = ejecutar   H = ocultar";
+
+        private string[] _optionLines;
+        private int _optionLinesIndex = -1;
+
+        private string _statusText;
+        private int _statusHours = -1, _statusMinutes = -1, _statusHealth = -1,
+                    _statusArmour = -1, _statusWanted = -1, _statusMoney = int.MinValue;
+        private bool _statusSprint;
+
+        private float _layoutScale = -1f;
+        private float _layoutWidth, _layoutHeight;
+        private float _layoutPad, _layoutLineH;
+        private float _layoutPanelX, _layoutPanelY, _layoutPanelW, _layoutPanelH, _layoutTextW;
+        private int _layoutIndex = -1;
+        private string _layoutStatus;
+
         public VCTrainer(string[] cmdLine)
         {
             _options = new[]
@@ -85,6 +109,7 @@ namespace VCTrainer
                 new Option("Sprint infinito (toggle)",      OpSprint),
                 new Option("Teletransporte aereo (+40 Z)",  OpTeleportUp),
             };
+            _optionLines = new string[_options.Length];
 
             GameTicking += Tick;
             GameEvents.Draw += OnDraw; // HUD por frame
@@ -276,24 +301,21 @@ namespace VCTrainer
                 CFont.SetDropShadowPosition(1);
                 CFont.SetDropColor(ref _colShadow);
 
-                string title = "[ VCTRAINER ]   F12 = siguiente   F4 = ejecutar   H = ocultar";
-                string status = BuildStatus();
+                string title = Title;
+                string status = StatusText();
+
+                EnsureOptionLines();
+                EnsureLayout(w, h, s, status);
 
                 int n = _options.Length;
-                float pad = HudPad * s;
-                float lineH = HudLineH * s;
+                float pad = _layoutPad;
+                float lineH = _layoutLineH;
 
-                // altura = pad + titulo + separador + n opciones + separador + estado + pad
-                int totalLines = n + 4;
-                float panelH = pad * 2f + lineH * totalLines;
-                float panelY = (h - panelH) * 0.5f;
-
-                // ancho = el texto mas largo + padding
-                float contentW = TextWidth(title);
-                for (int i = 0; i < n; i++) contentW = Math.Max(contentW, TextWidth(OptionLine(i)));
-                contentW = Math.Max(contentW, TextWidth(status));
-                float panelW = contentW + pad * 2f;
-                float panelX = (w - panelW) * 0.5f;
+                float panelH = _layoutPanelH;
+                float panelY = _layoutPanelY;
+                float contentW = _layoutTextW;
+                float panelW = _layoutPanelW;
+                float panelX = _layoutPanelX;
 
                 if (!_hudLoggedOnce)
                 {
@@ -323,7 +345,7 @@ namespace VCTrainer
                 float y = sepY + lineH * 0.55f;
                 for (int i = 0; i < n; i++)
                 {
-                    string line = OptionLine(i);
+                    string line = _optionLines[i];
                     float tx = (w - TextWidth(line)) * 0.5f;
 
                     if (i == _index)
@@ -354,11 +376,58 @@ namespace VCTrainer
             }
         }
 
-        /// <summary>Texto de una opcion, con prefijo de seleccion de ancho fijo (2 chars).</summary>
-        private string OptionLine(int i)
+        /// <summary>
+        /// Rebuilds the option lines only when the selection changes (F12): the prefix and the
+        /// geometry depend on the selected index, nothing else.
+        /// </summary>
+        private void EnsureOptionLines()
         {
-            string prefix = (i == _index) ? "> " : "  ";
-            return prefix + (i + 1) + ". " + _options[i].Name;
+            if (_optionLines != null && _optionLinesIndex == _index)
+                return;
+
+            _optionLinesIndex = _index;
+            for (int i = 0; i < _options.Length; i++)
+            {
+                string prefix = (i == _index) ? "> " : "  ";
+                _optionLines[i] = prefix + (i + 1) + ". " + _options[i].Name;
+            }
+        }
+
+        /// <summary>
+        /// Recomputes the panel geometry only when the inputs it depends on change: the
+        /// resolution, the selected option (its "&gt; " prefix is wider than "  ") or the status
+        /// text. Measuring every line with <c>CFont.GetStringWidth</c> on every frame was the
+        /// other half of the per-frame cost of the HUD.
+        /// </summary>
+        private void EnsureLayout(float w, float h, float s, string status)
+        {
+            if (s == _layoutScale && w == _layoutWidth && h == _layoutHeight &&
+                _index == _layoutIndex && ReferenceEquals(status, _layoutStatus))
+                return;
+
+            _layoutScale = s;
+            _layoutWidth = w;
+            _layoutHeight = h;
+            _layoutIndex = _index;
+            _layoutStatus = status;
+
+            int n = _options.Length;
+            _layoutPad = HudPad * s;
+            _layoutLineH = HudLineH * s;
+
+            // altura = pad + titulo + separador + n opciones + separador + estado + pad
+            _layoutPanelH = _layoutPad * 2f + _layoutLineH * (n + 4);
+            _layoutPanelY = (h - _layoutPanelH) * 0.5f;
+
+            // ancho = el texto mas largo + padding
+            float contentW = TextWidth(Title);
+            for (int i = 0; i < n; i++)
+                contentW = Math.Max(contentW, TextWidth(_optionLines[i]));
+            contentW = Math.Max(contentW, TextWidth(status));
+
+            _layoutTextW = contentW;
+            _layoutPanelW = contentW + _layoutPad * 2f;
+            _layoutPanelX = (w - _layoutPanelW) * 0.5f;
         }
 
         /// <summary>Ancho del texto en el espacio del HUD (CFont::GetStringWidth).</summary>
@@ -382,7 +451,11 @@ namespace VCTrainer
             CSprite2d.DrawRect(ref r, ref _colSep);
         }
 
-        private string BuildStatus()
+        /// <summary>
+        /// Status line of the HUD. It is rebuilt only when one of the values it shows changes
+        /// (health, money, clock...), so a steady frame reuses the same string instance.
+        /// </summary>
+        private string StatusText()
         {
             int health = 0, armour = 0, wanted = 0;
             CPed ped = CPed.FindPlayerPed();
@@ -400,11 +473,29 @@ namespace VCTrainer
 
             CPlayerInfo pi = CPlayerInfo.Player1;
             int money = pi != null ? pi.Money : 0;
+            bool sprint = pi != null && pi.InfiniteSprint;
 
-            return string.Format(
+            int hours = CClock.GameClockHours;
+            int minutes = CClock.GameClockMinutes;
+
+            if (_statusText != null &&
+                hours == _statusHours && minutes == _statusMinutes &&
+                health == _statusHealth && armour == _statusArmour &&
+                wanted == _statusWanted && money == _statusMoney && sprint == _statusSprint)
+                return _statusText;
+
+            _statusHours = hours;
+            _statusMinutes = minutes;
+            _statusHealth = health;
+            _statusArmour = armour;
+            _statusWanted = wanted;
+            _statusMoney = money;
+            _statusSprint = sprint;
+
+            _statusText = string.Format(
                 "Hora {0:00}:{1:00}   Vida {2}   Chaleco {3}   Busqueda {4}   $ {5}   SprintInf {6}",
-                CClock.GameClockHours, CClock.GameClockMinutes, health, armour, wanted, money,
-                pi != null && pi.InfiniteSprint ? "ON" : "OFF");
+                hours, minutes, health, armour, wanted, money, sprint ? "ON" : "OFF");
+            return _statusText;
         }
     }
 }

@@ -300,7 +300,8 @@ dotnet new install .\artifacts\GTASDK.NET.VC.Templates.1.2.0.nupkg
 | `AddrTests` | tabla embebida `offsets.json` (round-trip, espacio de usuario) |
 | `PluginTests` | `SafeInvoke`, descubrimiento de la clase base y reglas del manifiesto |
 | `DiagnosticsTests` | niveles, retención, `GTASDK_LOG*`, `GTASDK_DISABLE`, caché de duplicados |
-| `SourceCompilerTests` | que un plugin en `.cs` compila contra las referencias del SDK |
+| `SourceCompilerTests` | que un plugin en `.cs` compila contra las referencias del SDK; con toolchain, que admite C# moderno |
+| `AllocationTests` | que el dispatch de eventos y `Memory.CallFunction` no asignan memoria (0 B/llamada) |
 | `GameInfoTests` | ejecutable desconocido/inexistente y, **si hay juego**, fingerprint y bytes de las funciones |
 
 ```powershell
