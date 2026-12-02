@@ -418,8 +418,10 @@ retocar una escala en el JSON y aplicarla sin reiniciar; el `site.zip` se descar
 run de CI.
 
 **Validación M1:** build/deploy/watcher probados con `.\dev.ps1 -Once -NoLaunch` y un cambio real;
-`Settings.Reload` cubierto por dos tests (aplica solo claves presentes; sin fichero válido no toca el
-objeto). Queda por probar en partida el relanzamiento automático y la recarga desde `OnTick`.
+`Settings.Reload` cubierto por tests (aplica solo claves presentes; sin fichero válido no toca el
+objeto). La primera prueba en partida destapó dos fallos reales, ya corregidos: `Settings` buscaba el
+JSON en `logs\` (nunca lo encontraba) y `dev.ps1` compilaba con el juego abierto, fallaba el deploy
+por el DLL bloqueado y aun así relanzaba. Queda repetir la prueba A/B en partida.
 
 #### M2 — Diagnóstico y convivencia *(≈2–3 días)*
 

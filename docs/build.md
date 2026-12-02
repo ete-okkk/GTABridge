@@ -127,8 +127,10 @@ Para no repetir "parar el juego -> build -> Deploy -> arrancar -> cargar partida
 ```
 
 Lee `GameFolder` igual que `Deploy` (primero `local.props`, luego `GTASDK_GAME_FOLDER`) y deriva
-`gta-vc.exe` de la carpeta padre; `-GameExe` lo sobreescribe. No hay hot-reload real: los assemblies
-no se pueden descargar del AppDomain, asi que cada cambio es un relanzamiento.
+`gta-vc.exe` de la carpeta padre; `-GameExe` lo sobreescribe. Si el juego está abierto, lo cierra
+**antes** de copiar (mantiene los DLL bloqueados) y lo relanza al terminar: guarda la partida antes
+de tocar código, porque el cierre no pregunta. No hay hot-reload real: los assemblies no se pueden
+descargar del AppDomain, así que cada cambio es un relanzamiento.
 
 ---
 

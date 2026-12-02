@@ -7,11 +7,12 @@
     Sustituye el ciclo manual "parar el juego -> build -> -t:Deploy -> arrancar ->
     cargar partida" por un solo comando:
 
-      1. compila el proyecto indicado con el target Deploy (una vez al arrancar);
+      1. compila el proyecto indicado (una vez al arrancar);
       2. vigila los fuentes (*.cs, *.csproj, *.props, ...) ignorando bin/obj/.git/docs;
       3. agrupa las rafagas de cambios (debounce), vuelve a compilar y desplegar;
-      4. si el juego esta abierto, lo cierra y lo relanza para cargar el DLL nuevo
-         (-NoRestart deja que lo cierres tu; luego pulsa Enter en la consola).
+      4. si el juego esta abierto, lo cierra ANTES de copiar (mantiene los DLL
+         bloqueados) y lo relanza al terminar. Guarda la partida antes de cambiar
+         codigo: el cierre no pregunta. -NoRestart deja que lo cierres tu.
 
     No hay hot-reload real: los assemblies viven en el AppDomain por defecto y .NET
     Framework no los puede descargar. Ver docs/plan-modernizacion.md (Fase 8).
@@ -32,16 +33,15 @@
     la carpeta de plugins (o si se usa una instalacion portatil con otro nombre).
 
 .PARAMETER Once
-    Compila y despliega una vez y sale, sin vigilar. No cierra un juego que ya este
-    abierto (solo lo lanza si no lo esta), para que se pueda probar el script sin
-    interrumpir una partida.
+    Compila, despliega y sale, sin vigilar. Si el juego esta abierto, lo cierra para
+    poder copiar (salvo -NoRestart) y lo relanza. Util para CI o para probar el script.
 
 .PARAMETER NoLaunch
     Compila y despliega, pero no arranca el juego. Implica no reiniciarlo tampoco.
 
 .PARAMETER NoRestart
-    Si el juego esta abierto al terminar un build, no lo cierra: avisa y espera a que
-    lo cierres tu (pulsa Enter en la consola para relanzarlo).
+    Si el juego esta abierto, no lo cierra: avisa y deja que lo cierres tu. El deploy
+    fallara mientras siga abierto; al cerrarlo, pulsa Enter para reintentarlo.
 
 .PARAMETER Smoke
     Arranca el juego con GTASDK_SMOKE=1 (el plugin de smoke se ejecuta solo).
@@ -165,38 +165,51 @@ function Stop-Game {
     }
 }
 
-function Restart-GameAfterBuild {
-    if ($NoLaunch) { return }
-
-    if (-not (Get-GameProcesses)) {
-        Start-Game
-        return
-    }
-
-    if ($NoRestart) {
-        Say "el juego sigue abierto; el DLL nuevo ya esta desplegado" Yellow
-        Say "cierra el juego y pulsa Enter para relanzarlo" Yellow
-        return
-    }
-
-    Say "reiniciando el juego para cargar el codigo nuevo" Yellow
-    Stop-Game
-    Start-Game
-}
-
 function Invoke-Build {
+    $script:deployBlocked = $false
     $started = Get-Date
     Say "compilando $Project ($Configuration)..." Cyan
 
-    & dotnet build $script:projectPath -c $Configuration -t:Deploy --nologo -v:minimal
+    # 1) Solo compilar: si hay un error, el juego sigue abierto y no se toca nada.
+    & dotnet build $script:projectPath -c $Configuration --nologo -v:minimal | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        $seconds = [int]((Get-Date) - $started).TotalSeconds
+        Say "build FALLIDO en ${seconds}s; el juego no se ha tocado" Red
+        return $false
+    }
+
+    # 2) Desplegar. gta-vc.exe mantiene los DLL abiertos, asi que hay que cerrarlo
+    #    antes de copiar; -NoRestart/-NoLaunch dejan esa decision al usuario.
+    $stopped = $false
+    if (Get-GameProcesses) {
+        if ($NoLaunch) {
+            Say "el juego esta abierto y -NoLaunch no lo cierra: el deploy puede fallar" Yellow
+        }
+        elseif ($NoRestart) {
+            Say "el juego esta abierto (-NoRestart): cierralo y pulsa Enter para reintentar el deploy" Yellow
+        }
+        else {
+            Say "cerrando el juego para poder desplegar (guarda antes de cambiar codigo)" Yellow
+            Stop-Game
+            $stopped = $true
+        }
+    }
+
+    & dotnet build $script:projectPath -c $Configuration -t:Deploy --nologo -v:minimal | Out-Host
     $exitCode = $LASTEXITCODE
     $seconds = [int]((Get-Date) - $started).TotalSeconds
 
     if ($exitCode -ne 0) {
-        Say "build FALLIDO en ${seconds}s; no se despliega ni se relanza" Red
+        Say "deploy FALLIDO en ${seconds}s" Red
+        $script:deployBlocked = [bool](Get-GameProcesses)
+        if ($stopped) {
+            Say "relanzando la version anterior" Yellow
+            Start-Game
+        }
         return $false
     }
 
+    $script:deployBlocked = $false
     Say "build + deploy OK en ${seconds}s -> $script:pluginsFolder" Green
     return $true
 }
@@ -236,8 +249,17 @@ function Watch {
 
             if ($change.TimedOut) {
                 if (Read-EnterKey) {
-                    if (Get-GameProcesses) {
-                        Say "el juego sigue abierto; cierralo para relanzarlo" Yellow
+                    if ($script:deployBlocked) {
+                        if (Get-GameProcesses) {
+                            Say "el juego sigue abierto; cierralo y pulsa Enter para reintentar el deploy" Yellow
+                        }
+                        else {
+                            Say "reintentando el despliegue..." Cyan
+                            if (Invoke-Build) { Start-Game }
+                        }
+                    }
+                    elseif (Get-GameProcesses) {
+                        Say "el juego ya esta abierto" Yellow
                     }
                     else {
                         Start-Game
@@ -256,7 +278,7 @@ function Watch {
             }
 
             if (Invoke-Build) {
-                Restart-GameAfterBuild
+                Start-Game
             }
             else {
                 Say "corrige el error y guarda; el siguiente cambio reintenta" Yellow
@@ -304,13 +326,11 @@ Say "  plugins   $script:pluginsFolder"
 Say "  juego     $script:gameExe"
 Say "  vigila    *.cs *.csproj *.props *.targets *.config *.resx *.slnf (Ctrl+C para salir)"
 if ($Once) { Say "  modo      una sola pasada (-Once)" }
-if ($NoRestart) { Say "  reinicio  manual (-NoRestart): pulsa Enter tras cerrar el juego" }
+if ($NoRestart) { Say "  reinicio  manual (-NoRestart): cierra el juego y pulsa Enter para reintentar el deploy" }
 
+$script:deployBlocked = $false
 $firstBuildOk = Invoke-Build
-if ($firstBuildOk) {
-    # Al arrancar no se mata un juego abierto: solo se lanza si no lo esta.
-    if (-not (Get-GameProcesses)) { Start-Game }
-}
+if ($firstBuildOk) { Start-Game }
 
 if ($Once) {
     if ($firstBuildOk) { exit 0 }

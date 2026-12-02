@@ -18,6 +18,21 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`VCTest`** estrena un ajuste de ejemplo (`VCTest.json`): lo lee al arrancar y **F2** llama a
   `Settings.Reload`, imprimiendo en consola los valores nuevos. Sirve de prueba end-to-end de la
   recarga en caliente.
+
+### Corregido
+
+- **`Settings` leía el JSON en `logs\`.** `PluginDirectory` usaba `Diagnostics.Directory`, que es la
+  carpeta del log (`<plugins>\logs`), no la de los plugins: con la configuración por defecto ningún
+  `MiMod.json` se encontraba y todo se quedaba en los valores por defecto (afectaba a `VCGameDemo` y
+  a cualquier mod con ajustes). Ahora el fichero se resuelve junto al ensamblado que declara la clase
+  de ajustes (`MiMod.net.dll` → `MiMod.json`), con fallback a la carpeta del SDK y a la del log para
+  assemblies compilados en memoria. Dos tests nuevos cubren `Get` y `Reload` sobre disco (102).
+- **`dev.ps1` compilaba con el juego abierto y aun así relanzaba.** `Deploy` fallaba al copiar el
+  `X.net.dll` bloqueado por `gta-vc.exe`, y el resultado del build se mezclaba con la salida de
+  `dotnet` (una función que emitía texto siempre era "verdadera"). Ahora compila primero sin tocar el
+  juego, cierra `gta-vc.exe` justo antes de copiar, relanza solo si el deploy fue bien y devuelve el
+  juego con la versión anterior si el deploy falla. Con `-NoRestart`, Enter reintenta el deploy
+  cuando el juego ya está cerrado.
 - **API web descargable**: la CI sube `docs/web` como artifact `api-site` mientras GitHub Pages no
   esté disponible para el repo privado.
 - **`docs/depuracion.md`**: attach de Visual Studio, breakpoints, AV nativa, breadcrumbs y minidump.

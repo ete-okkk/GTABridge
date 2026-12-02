@@ -18,8 +18,8 @@ namespace GTASDK
     /// </para>
     ///
     /// <para>
-    /// File lookup, in order (relative to the folder that holds <c>GTASDKNET.dll</c>, i.e. the
-    /// plugin folder):
+    /// File lookup, in order (relative to the folder that holds the assembly which declares the
+    /// settings class, i.e. the plugin folder that holds <c>MiMod.net.dll</c>):
     /// </para>
     /// <list type="number">
     ///   <item><c>&lt;id&gt;.json</c></item>
@@ -70,7 +70,7 @@ namespace GTASDK
 
             JsonValue root;
             string file;
-            if (!TryReadObject(id, "using defaults", out root, out file))
+            if (!TryReadObject(id, typeof(T).Assembly, "using defaults", out root, out file))
                 return settings;
 
             var problems = new List<string>();
@@ -121,7 +121,7 @@ namespace GTASDK
 
             JsonValue root;
             string file;
-            if (!TryReadObject(id, "keeping the current values", out root, out file))
+            if (!TryReadObject(id, typeof(T).Assembly, "keeping the current values", out root, out file))
                 return false;
 
             var problems = new List<string>();
@@ -136,14 +136,16 @@ namespace GTASDK
         }
 
         /// <summary>
-        /// Reads <c>&lt;id&gt;.json</c> (or <c>&lt;id&gt;/plugin.json</c>) and checks that it is
-        /// a JSON object. Returns false after logging why, so both <see cref="Get{T}(string)"/>
-        /// and <see cref="Reload{T}(T, string)"/> can fall back to what they already have.
+        /// Reads <c>&lt;id&gt;.json</c> (or <c>&lt;id&gt;/plugin.json</c>) next to
+        /// <paramref name="owner"/> and checks that it is a JSON object. Returns false after
+        /// logging why, so both <see cref="Get{T}(string)"/> and
+        /// <see cref="Reload{T}(T, string)"/> can fall back to what they already have.
         /// </summary>
-        private static bool TryReadObject(string id, string fallback, out JsonValue root, out string file)
+        private static bool TryReadObject(string id, Assembly owner, string fallback,
+                                          out JsonValue root, out string file)
         {
             root = null;
-            file = FindFile(id);
+            file = FindFile(id, owner);
             if (file == null)
             {
                 Diagnostics.Debug("[settings] " + id + ": no file, " + fallback);
@@ -182,28 +184,47 @@ namespace GTASDK
             return true;
         }
 
-        /// <summary>Folder the plugins are loaded from (where <c>GTASDKNET.dll</c> lives).</summary>
-        private static string PluginDirectory
+        /// <summary>
+        /// Folder that holds the settings file: the one of the assembly that declares the
+        /// settings class (the plugin's <c>X.net.dll</c>). Falls back to the SDK folder and,
+        /// last, to the parent of the log folder, for assemblies compiled in memory
+        /// (<see cref="SourceCompiler"/>), whose <see cref="Assembly.Location"/> is empty.
+        /// </summary>
+        private static string DirectoryFrom(Assembly owner)
         {
-            get
+            string directory = LocationOf(owner);
+            if (!string.IsNullOrEmpty(directory))
+                return directory;
+
+            directory = LocationOf(Assembly.GetExecutingAssembly());
+            if (!string.IsNullOrEmpty(directory))
+                return directory;
+
+            string logs = Diagnostics.Directory;
+            if (!string.IsNullOrEmpty(logs))
+                return Path.GetDirectoryName(logs.TrimEnd(Path.DirectorySeparatorChar));
+
+            return null;
+        }
+
+        private static string LocationOf(Assembly assembly)
+        {
+            if (assembly == null)
+                return null;
+            try
             {
-                string directory = Diagnostics.Directory;
-                if (!string.IsNullOrEmpty(directory))
-                    return directory;
-                try
-                {
-                    return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                }
-                catch (Exception)
-                {
-                    return null;
-                }
+                string location = assembly.Location;
+                return string.IsNullOrEmpty(location) ? null : Path.GetDirectoryName(location);
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
-        private static string FindFile(string id)
+        private static string FindFile(string id, Assembly owner)
         {
-            string directory = PluginDirectory;
+            string directory = DirectoryFrom(owner);
             if (string.IsNullOrEmpty(directory))
                 return null;
 

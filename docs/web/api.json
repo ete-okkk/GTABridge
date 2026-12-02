@@ -86788,7 +86788,7 @@
    "mods": "static",
    "ns": "GTASDK",
    "base": null,
-   "summary": "Per-plugin configuration, read from a JSON file next to the plugin. A plugin declares a plain class with public fields or properties and default values; fills it from disk, keeping the default of every value the file does not mention. A missing file is not an error (the defaults are the configuration), and a malformed file is reported in the log and also falls back to the defaults: a typo in a configuration must never prevent the game from starting. File lookup, in order (relative to the folder that holds GTASDKNET.dll , i.e. the plugin folder): &lt;id&gt;.json &lt;id&gt;/plugin.json public sealed class MySettings { public int SpawnDistance = 5; // default, used when the file has no such key public string Message = \"Hello\"; public bool DrawHud = true; } var settings = Settings.Get&lt;MySettings&gt;(); // MiMod.json next to MiMod.net.dll",
+   "summary": "Per-plugin configuration, read from a JSON file next to the plugin. A plugin declares a plain class with public fields or properties and default values; fills it from disk, keeping the default of every value the file does not mention. A missing file is not an error (the defaults are the configuration), and a malformed file is reported in the log and also falls back to the defaults: a typo in a configuration must never prevent the game from starting. File lookup, in order (relative to the folder that holds the assembly which declares the settings class, i.e. the plugin folder that holds MiMod.net.dll ): &lt;id&gt;.json &lt;id&gt;/plugin.json public sealed class MySettings { public int SpawnDistance = 5; // default, used when the file has no such key public string Message = \"Hello\"; public bool DrawHud = true; } var settings = Settings.Get&lt;MySettings&gt;(); // MiMod.json next to MiMod.net.dll",
    "remarks": "",
    "file": "GTASDKNET/Base/Settings.cs",
    "line": 40,
@@ -86868,7 +86868,7 @@
    "summary": "Maps a parsed JSON object onto the fields and properties of a settings class. Kept separate from so it can be tested without touching the disk or the log.",
    "remarks": "",
    "file": "GTASDKNET/Base/Settings.cs",
-   "line": 255,
+   "line": 276,
    "members": [
     {
      "kind": "method",

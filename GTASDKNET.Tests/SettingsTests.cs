@@ -85,15 +85,44 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
-        public void ReloadAppliesOnlyTheKeysPresentInTheFile()
+        public void GetReadsTheFileNextToTheSettingsAssembly()
         {
-            string directory = TestSupport.NewTempDirectory("settings-reload");
+            string directory = Path.GetDirectoryName(typeof(SettingsTests).Assembly.Location);
             string id = typeof(SettingsTests).Assembly.GetName().Name;
             string file = Path.Combine(directory, id + ".json");
 
             try
             {
-                using (new TestSupport.EnvScope("GTASDK_LOGDIR", directory))
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", TestSupport.NewTempDirectory("settings-get")))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    File.WriteAllText(file, "{ \"spawnDistance\": 11, \"message\": \"from-file\" }");
+
+                    var settings = Settings.Get<Basic>();
+                    Assert.Equal(11, settings.SpawnDistance);
+                    Assert.Equal("from-file", settings.Message);
+                    Assert.True(settings.DrawHud);       // not in the file: default
+                }
+            }
+            finally
+            {
+                try { File.Delete(file); } catch { }
+                TestSupport.ResetDiagnostics();
+            }
+        }
+
+        [Fact]
+        public void ReloadAppliesOnlyTheKeysPresentInTheFile()
+        {
+            string directory = Path.GetDirectoryName(typeof(SettingsTests).Assembly.Location);
+            string id = typeof(SettingsTests).Assembly.GetName().Name;
+            string file = Path.Combine(directory, id + ".json");
+
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", TestSupport.NewTempDirectory("settings-logs")))
                 {
                     TestSupport.ResetDiagnostics();
                     Diagnostics.Init();
@@ -117,6 +146,7 @@ namespace GTASDKNET.Tests
             }
             finally
             {
+                try { File.Delete(file); } catch { }
                 TestSupport.ResetDiagnostics();
             }
         }
@@ -124,11 +154,13 @@ namespace GTASDKNET.Tests
         [Fact]
         public void ReloadWithoutAValidFileLeavesTheTargetUntouched()
         {
-            string directory = TestSupport.NewTempDirectory("settings-empty");
+            string directory = Path.GetDirectoryName(typeof(SettingsTests).Assembly.Location);
+            string brokenId = "BrokenFormat-" + System.Guid.NewGuid().ToString("N");
+            string brokenFile = Path.Combine(directory, brokenId + ".json");
 
             try
             {
-                using (new TestSupport.EnvScope("GTASDK_LOGDIR", directory))
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", TestSupport.NewTempDirectory("settings-empty")))
                 {
                     TestSupport.ResetDiagnostics();
                     Diagnostics.Init();
@@ -137,19 +169,20 @@ namespace GTASDKNET.Tests
                     settings.SpawnDistance = 9;
                     settings.Message = "keep";
 
-                    Assert.False(Settings.Reload(settings));     // no file
+                    Assert.False(Settings.Reload(settings));     // no file for this assembly
                     Assert.Equal(9, settings.SpawnDistance);
                     Assert.Equal("keep", settings.Message);
 
-                    File.WriteAllText(Path.Combine(directory, "BrokenFormat.json"), "{ nope");
+                    File.WriteAllText(brokenFile, "{ nope");
                     var broken = new Basic();
-                    Assert.False(Settings.Reload(broken, "BrokenFormat"));
+                    Assert.False(Settings.Reload(broken, brokenId));
                     Assert.Equal(5, broken.SpawnDistance);
                     Assert.Equal("default", broken.Message);
                 }
             }
             finally
             {
+                try { File.Delete(brokenFile); } catch { }
                 TestSupport.ResetDiagnostics();
             }
         }

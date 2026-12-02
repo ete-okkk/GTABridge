@@ -99,7 +99,8 @@ en un callback se registra y se aísla: no detiene a los demás plugins ni al ju
 
 ## Configuración por plugin
 
-`Settings.Get<T>()` busca, en la carpeta que contiene `GTASDKNET.dll`:
+`Settings.Get<T>()` busca, junto al ensamblado que declara la clase de ajustes (normalmente la
+carpeta de plugins, la que contiene `MiMod.net.dll` y `GTASDKNET.dll`):
 
 1. `<Id>.json` — el id es el nombre del ensamblado donde está declarada la clase de ajustes, sin
    `.net` (`MiMod.net.dll` → `MiMod.json`).

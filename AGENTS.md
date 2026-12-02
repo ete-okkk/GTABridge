@@ -12,8 +12,8 @@ y sus métodos llaman a las funciones del binario.
 ## Estado (2026-12)
 
 - Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1
-  implementada (dev loop, `Settings.Reload` con tests, `api-site` en CI, guía de depuración); falta
-  probar el relanzamiento y la recarga en partida. M2/M3 pendientes.
+  implementada y con los dos fallos de la primera prueba en partida corregidos (ruta del JSON de
+  `Settings` y orden build/cierre en `dev.ps1`); falta repetir la prueba A/B. M2/M3 pendientes.
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).

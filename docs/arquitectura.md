@@ -89,11 +89,12 @@ dotnet run --project tools\Generator -- --check   # falla si Generated/ no está
   `Microsoft.NET.Sdk` (`MSB4236` / `No se ha podido resolver el SDK`) → usar **`dotnet build`**
   (o instalar ese componente desde el Instalador de VS). En esta máquina el `dotnet` del sistema sí
   lo resuelve; `msbuild` de VS necesita ese componente (o `MSBuildSDKsPath`, ver `docs/build.md`).
-- **`dev.ps1`** es el bucle de desarrollo (Fase 8): compila con `-t:Deploy`, vigila
+- **`dev.ps1`** es el bucle de desarrollo (Fase 8): compila, vigila
   `*.cs/*.csproj/*.props/*.targets/*.config/*.resx/*.slnf` (ignora `bin`, `obj`, `.git`, `docs`) y,
-  tras un debounce, recompila y relanza `gta-vc.exe`. Deriva el ejecutable de la carpeta padre de
-  `GameFolder`. `-Once -NoLaunch` para CI/pruebas, `-NoRestart` para cerrar el juego a mano y
-  `-Smoke` para arrancar con `GTASDK_SMOKE=1`.
+  tras un debounce, recompila, **cierra `gta-vc.exe` antes de copiar** (mantiene los DLL bloqueados),
+  despliega y relanza. Deriva el ejecutable de la carpeta padre de `GameFolder`.
+  `-Once -NoLaunch` para CI/pruebas, `-NoRestart` para cerrar el juego a mano (Enter reintenta el
+  deploy) y `-Smoke` para arrancar con `GTASDK_SMOKE=1`.
 - Detalle de build, despliegue y problemas conocidos: **`docs/build.md`**.
 - Versionado: `<Version>` vive en `Directory.Build.props` (`AssemblyVersion` se queda en
   `1.0.0.0` a propósito, contrato §5.6 del plan). Ver
@@ -314,7 +315,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - [ ] Cierre/restauración de hooks en `ExitGame`: `GameEvents.Uninstall()` existe, pero **no** se llama desde el handler (desinstalar dentro de un hook es peligroso); falta un cierre diferido probado.
 
 ### Fase H — Tooling
-- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 101 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
+- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 102 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
 - [x] **Generador de `Generated/`** publicado en `tools/Generator` (net8, fuera del `.slnf`): un JSON por tipo en `tools/Generator/spec/`, emisor determinista (LF y salto final) y `--check` en CI ("regenerar = diff vacío"). Reproduce byte a byte los 10 ficheros de `Generated/ViceCity`; el único cambio fue normalizar el salto de línea final. No se referencia desde el runtime.
 - [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTASDK.NET.VC` + plantilla).
 - [x] README con quickstart y ejemplos reales.
@@ -453,7 +454,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 
 ### Fase 3 — detalles que no son obvios
 
-- **`GTASDKNET.Tests` (xUnit, net48, x86, 101 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+- **`GTASDKNET.Tests` (xUnit, net48, x86, 102 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
   Porta los checks de los harnesses de `%TEMP%` que no necesitan el juego (memoria, layouts,
   SCM, math, `Addr`, manifiesto, diagnóstico, `SourceCompiler`). Los que sí necesitan el
   ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTASDK_VC_EXE` y, si no
