@@ -41,11 +41,12 @@ jobs:
         shell: pwsh
         run: |
           node docs/web/tools/gen-api.js
-          $diff = git status --porcelain -- docs/web/content/api-data.js docs/web/api.json
-          if ($diff) {
+          # --ignore-cr-at-eol: el contenido es lo que importa. Con .gitattributes los
+          # generados son siempre LF, pero asi el paso no depende de core.autocrlf.
+          git diff --quiet --ignore-cr-at-eol -- docs/web/content/api-data.js docs/web/api.json
+          if ($LASTEXITCODE -ne 0) {
             Write-Host "La referencia API no esta regenerada:" -ForegroundColor Red
-            Write-Host $diff
-            git --no-pager diff --stat -- docs/web
+            git --no-pager diff --stat --ignore-cr-at-eol -- docs/web
             exit 1
           }
 

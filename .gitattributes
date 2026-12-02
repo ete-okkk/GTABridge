@@ -1,0 +1,10 @@
+# Normalizacion de finales de linea.
+#
+# Los ficheros de la referencia API los escribe docs/web/tools/gen-api.js siempre con \n y
+# la CI compara el resultado con lo commiteado ("API reference is up to date"). Sin esta
+# regla, un checkout con core.autocrlf=true deja CRLF en el worktree y el paso falla
+# aunque el contenido sea identico (status lo marca como modificado y el diff sale vacio).
+* text=auto
+
+docs/web/api.json             text eol=lf
+docs/web/content/api-data.js  text eol=lf
