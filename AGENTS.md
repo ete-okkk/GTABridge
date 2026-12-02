@@ -750,11 +750,13 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   `ProcessScripts`), comprueba el overlay D3D8 (`EndScene`/`Present`) y crea **un vehículo de cada
   subtipo** vía `CVehicle.Create` (`landstal`/`pcj600`/`speeder`/`maverick`/`chopper`/`deaddodo`;
   regla dura 12) y valida `CMessages` (utilidades de cadena + que `AddBigMessage`/`AddMessage`
-  conservan el puntero de nuestro buffer persistente), todo al log y con un `SMOKE OK`/`SMOKE FAIL`
-  final.
-  Se activa con `GTASDK_SMOKE=1` (a los ~60 frames de estar jugando) o con **F7**. Lo que no se
-  puede automatizar sin tocar la partida del jugador (guardar/cargar, cutscenes, wasted/busted)
-  se lista en el log como manual.
+  conservan el puntero de nuestro buffer persistente) y mide las asignaciones de 120 frames reales
+  (tras 60 de warmup), todo al log.
+  Se activa con `GTASDK_SMOKE=1` (a los ~60 frames de estar jugando) o con **F7**. El veredicto
+  `SMOKE OK`/`SMOKE FAIL` **sale al final**, después de la sonda de asignaciones (avisa antes con
+  `midiendo asignaciones: …`): hay que dejar el juego corriendo unos segundos tras la última
+  comprobación. Lo que no se puede automatizar sin tocar la partida del jugador (guardar/cargar,
+  cutscenes, wasted/busted) se lista en el log como manual.
 - **CI** (`.github/workflows/ci.yml`, `windows-latest`): build del `.slnf` + tests + smoke con
   `-warnaserror`, `dotnet test`, `gen-api.js` **y fallo si `api.json`/`api-data.js` cambian**, y
   `pack.ps1` con los `.nupkg` como artefacto. `GTASDKLoader` **no** se compila en CI (`v141` y

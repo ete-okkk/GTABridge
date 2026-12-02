@@ -190,6 +190,17 @@ namespace GTASDKNET.Smoke
             CheckMessages();
             ReportManual();
 
+            // The verdict waits for the allocation probe: it needs real frames after the checks,
+            // and printing "SMOKE OK" first made people close the game before the number showed
+            // up (the log ended right there, with the probe still pending). Saying it out loud
+            // also explains the few seconds between the last check and the verdict.
+            Report(string.Format(CultureInfo.InvariantCulture,
+                "midiendo asignaciones: {0} frames de warmup + {1} de medida (no cierres el juego)...",
+                AllocationWarmupFrames, AllocationSampleFrames));
+        }
+
+        private void ReportVerdict()
+        {
             Report(_failures == 0
                 ? "=== SMOKE OK ==="
                 : "=== SMOKE FAIL: " + _failures + " comprobacion(es) ===");
@@ -537,6 +548,9 @@ namespace GTASDKNET.Smoke
             // A gross regression (a per-frame array or a rebuilt string per event) shows up
             // here as tens of KB per frame; the HUD of the mods is far below this gate.
             Check("asignaciones por frame < 64 KB", perFrame < 65536, (int)perFrame);
+
+            // The run is only over once the probe reported, so the verdict is the last line.
+            ReportVerdict();
         }
 
         /// <summary>

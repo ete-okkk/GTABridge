@@ -335,8 +335,11 @@ los mods de ejemplo) y, opcionalmente, etiqueta y abre el borrador en GitHub.
 
 Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
 
-1. En partida, con `GTASDK_SMOKE=1`, `GTASDKNET.Smoke` escribe `SMOKE OK` en el log
-   (eventos por frame, overlay D3D8 y un vehículo de cada subtipo).
+1. En partida, con `GTASDK_SMOKE=1` (o pulsando **F7**), `GTASDKNET.Smoke` escribe `SMOKE OK`
+   en el log (eventos por frame, overlay D3D8, un vehículo de cada subtipo y las asignaciones por
+   frame). El veredicto **llega unos segundos después** de las comprobaciones: la sonda de
+   asignaciones necesita 180 frames reales, así que no cierres ni pauses el juego en cuanto veas
+   la última comprobación (el log avisa con `midiendo asignaciones: …`).
 2. Guardar y cargar partida, y entrar/salir de una cutscene.
 3. Los mods de ejemplo cargan a la vez.
 

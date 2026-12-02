@@ -26,7 +26,8 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   Un frame estable con el HUD visible ya no genera strings.
 - **Medición en partida**: `GTASDKNET.Smoke` reporta `asignaciones en juego: N B en 120 frames
   (X B/frame)` medido con `GC.GetAllocatedBytesForCurrentThread()` sobre frames reales, con todos
-  los mods cargados.
+  los mods cargados. El veredicto `SMOKE OK`/`SMOKE FAIL` se imprime **después** de la sonda (antes
+  salía primero y el log se quedaba sin el número si se cerraba el juego al verlo).
 
 ### Cambios
 
