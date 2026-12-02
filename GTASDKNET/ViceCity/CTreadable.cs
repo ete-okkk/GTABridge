@@ -21,9 +21,9 @@ namespace GTASDK.ViceCity
         private delegate void _ThisCtorFn(IntPtr _this);
 
         /// <summary>CTreadable::operator new — 0x407FF0.</summary>
-        public static IntPtr OperatorNew(uint size) => Memory.CallFunction<_NewFn>(0x407FF0)(size);
+        public new static IntPtr OperatorNew(uint size) => Memory.CallFunction<_NewFn>(0x407FF0)(size);
 
         /// <summary>CTreadable::CTreadable — 0x408020 (thiscall via cdecl shim).</summary>
-        public static void Construct(IntPtr address) => Memory.CallFunction<_ThisCtorFn>(0x408020)(address);
+        public new static void Construct(IntPtr address) => Memory.CallFunction<_ThisCtorFn>(0x408020)(address);
     }
 }

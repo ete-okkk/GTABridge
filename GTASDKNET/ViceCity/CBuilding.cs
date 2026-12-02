@@ -10,7 +10,7 @@ namespace GTASDK.ViceCity
     /// </summary>
     public class CBuilding : CEntity
     {
-        public const uint _Size = 0x64;
+        public new const uint _Size = 0x64;
 
         public CBuilding(IntPtr address) : base(address) { }
         public CBuilding(int address) : base((IntPtr)address) { }

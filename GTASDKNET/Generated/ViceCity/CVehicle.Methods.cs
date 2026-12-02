@@ -7,7 +7,7 @@ namespace GTASDK.ViceCity
 {
     public partial class CVehicle
     {
-        public static class Hook
+        public new static class Hook
         {
 
         }

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plugin de verificacion en partida (Fase 3).
+
+    No es un mod de ejemplo: es el sustituto de las pruebas manuales por bloques para
+    lo que solo se puede comprobar dentro de gta-vc.exe (entidades reales, eventos por
+    frame, overlay D3D8). Todo lo que se puede probar fuera del juego vive en
+    GTASDKNET.Tests.
+
+    Se activa con GTASDK_SMOKE=1 (auto al empezar partida) o con F7 en partida. Escribe
+    todo al log (GTASDKNET\logs) y un resumen SMOKE OK / SMOKE FAIL.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>GTASDKNET.Smoke</RootNamespace>
+    <AssemblyName>GTASDKNET.Smoke.net</AssemblyName>
+    <GTASDKDeploy>true</GTASDKDeploy>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GTASDKNET\GTASDKNET.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -140,6 +140,20 @@ function splitParams(s) {
   return out.filter(Boolean);
 }
 
+/* Quita TODOS los modificadores iniciales. Un solo .replace(/^.../g) solo quita el
+   primero (la bandera g no repite anclas '^'), y dejaba tipos como "static int" o
+   "new const uint". */
+const MODIFIER = /^(?:public|protected|private|internal|static|virtual|override|abstract|sealed|new|unsafe|async|extern|partial|implicit|explicit|readonly|const|volatile)\s+/;
+
+function stripModifiers(s) {
+  let previous;
+  do {
+    previous = s;
+    s = s.replace(MODIFIER, '').trim();
+  } while (s !== previous);
+  return s;
+}
+
 function parseParam(p) {
   p = p.replace(/\s*=\s*[^=].*$/, '').trim();          // quita valor por defecto
   const mods = [];
@@ -608,15 +622,14 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
     before = before.replace(/<[^<>]*>\s*$/, '').trim();   // quita el <T> de un método genérico
     const nm = /([A-Za-z_]\w*)$/.exec(before);
     let name = nm ? nm[1] : '';
-    let retType = before.slice(0, before.length - name.length)
-      .replace(/^(?:public|protected|private|internal|static|virtual|override|abstract|sealed|new|unsafe|async|extern|partial|implicit|explicit)\s+/g, '').trim();
+    let retType = stripModifiers(before.slice(0, before.length - name.length));
 
     if (/\boperator\b/.test(before)) {
       const oi = before.indexOf('operator');
-      retType = before.slice(0, oi).replace(/^(?:public|protected|private|internal|static|virtual|override|abstract|sealed|new|unsafe|async|extern|partial|implicit|explicit)\s+/g, '').trim();
+      retType = stripModifiers(before.slice(0, oi));
       name = 'operator ' + before.slice(oi + 8).trim();
     } else if (/\bthis\b\s*$/.test(before)) {
-      retType = before.replace(/\bthis\b\s*$/, '').replace(/^(?:public|protected|private|internal|static|virtual|override|abstract|sealed|new|unsafe|readonly|extern|partial)\s+/g, '').trim();
+      retType = stripModifiers(before.replace(/\bthis\b\s*$/, ''));
       name = 'this[]';
     }
 
@@ -644,7 +657,7 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
     else { const fb = /([A-Za-z_]\w*)\s*\[/.exec(nameSrc); if (fb) name = fb[1]; }   // fixed byte x[11]
   }
   const before = name ? d.slice(0, d.lastIndexOf(name)) : d;
-  const type2 = before.replace(/^(?:public|protected|private|internal|static|virtual|override|abstract|sealed|new|readonly|const|unsafe|volatile)\s+/g, '').trim();
+  const type2 = stripModifiers(before);
 
   if (isProp) {
     const hasSet = /\bset\b/.test(d);
@@ -761,7 +774,6 @@ function main() {
   }
 
   const data = {
-    generatedAt: new Date().toISOString(),
     count: all.length,
     types: all
   };

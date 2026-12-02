@@ -92,6 +92,17 @@ Deployment needs `local.props` (copy `local.props.example`) or the `GTASDK_GAME_
 environment variable pointing at the **plugins** folder (`<game>\GTASDK.NET`). Full details,
 troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 
+Everything that can be checked without the game runs in CI on every push:
+
+```powershell
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 47 tests: memory, layouts, SCM, manifest...
+.\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
+```
+
+The part that needs `gta-vc.exe` is covered by `GTASDKNET.Smoke` (`GTASDK_SMOKE=1`, or `F7`):
+it counts the per-frame events, checks the D3D8 overlay and creates one vehicle of each subtype,
+then writes `SMOKE OK` to the log.
+
 ## Something is broken
 
 A native crash (`0xC0000005`) cannot be caught from .NET, so the SDK writes what it was doing to

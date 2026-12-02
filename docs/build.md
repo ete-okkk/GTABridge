@@ -1,8 +1,8 @@
 # Compilar y desplegar GTASDK.NET
 
 > **Alcance:** GTA Vice City **1.0 EN**, .NET Framework **4.8**, **x86**.
-> Esta página es para quien va a tocar el SDK o los mods de ejemplo, no para instalar el mod
-> (eso está en el README).
+> Esta pÃ¡gina es para quien va a tocar el SDK o los mods de ejemplo, no para instalar el mod
+> (eso estÃ¡ en el README).
 
 ---
 
@@ -11,9 +11,9 @@
 | | |
 |---|---|
 | .NET SDK | 6.0 o superior (probado con 11.0). Trae `dotnet build` y el MSBuild que necesitamos. |
-| Target pack | .NET Framework **4.8** (lo instala Visual Studio; también sirve el *Developer Pack*). |
+| Target pack | .NET Framework **4.8** (lo instala Visual Studio; tambiÃ©n sirve el *Developer Pack*). |
 | Windows | Obligatorio: `net48` solo compila en Windows. |
-| Para el loader | MSBuild de Visual Studio (el proyecto es C++/CLI, ver §6). |
+| Para el loader | MSBuild de Visual Studio (el proyecto es C++/CLI, ver Â§6). |
 
 Comprobar:
 
@@ -33,22 +33,22 @@ dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a la carpeta del juego
 ```
 
-`GTASDK.NET.Managed.slnf` es una **filtro de solución**: la solución real (`GTASDK.NET.sln`) sin el
+`GTASDK.NET.Managed.slnf` es una **filtro de soluciÃ³n**: la soluciÃ³n real (`GTASDK.NET.sln`) sin el
 proyecto C++/CLI, que no lo entiende el SDK de .NET. El SDK y los cuatro mods salen en
-`<proyecto>\bin\<Configuración>\`.
+`<proyecto>\bin\<ConfiguraciÃ³n>\`.
 
-> `dotnet build GTASDK.NET.sln` también funciona (la configuración `Any CPU` no selecciona el
-> `.vcxproj`), pero además compila los ejemplos congelados de III/SA —y `IIIExample` sigue
-> escribiendo en su ruta antigua de `GTA III`—, así que para el día a día usa el `.slnf`.
+> `dotnet build GTASDK.NET.sln` tambiÃ©n funciona (la configuraciÃ³n `Any CPU` no selecciona el
+> `.vcxproj`), pero ademÃ¡s compila los ejemplos congelados de III/SA â€”y `IIIExample` sigue
+> escribiendo en su ruta antigua de `GTA III`â€”, asÃ­ que para el dÃ­a a dÃ­a usa el `.slnf`.
 
-- Añadir un archivo `.cs` a `GTASDKNET\` **no requiere tocar ningún `.csproj`**: los proyectos son
+- AÃ±adir un archivo `.cs` a `GTASDKNET\` **no requiere tocar ningÃºn `.csproj`**: los proyectos son
   SDK-style y compilan todo lo que haya en la carpeta.
-- Las dependencias (EasyHook, `System.Memory`…) se restauran con NuGet automáticamente.
+- Las dependencias (EasyHook, `System.Memory`â€¦) se restauran con NuGet automÃ¡ticamente.
 
-### ¿Y si uso MSBuild de Visual Studio?
+### Â¿Y si uso MSBuild de Visual Studio?
 
-Funciona, siempre que la instalación de VS tenga el componente **.NET SDK** (Instalador de Visual
-Studio → *Componentes individuales* → *.NET SDK*). Sin ese componente, el MSBuild de VS no sabe
+Funciona, siempre que la instalaciÃ³n de VS tenga el componente **.NET SDK** (Instalador de Visual
+Studio â†’ *Componentes individuales* â†’ *.NET SDK*). Sin ese componente, el MSBuild de VS no sabe
 resolver `Microsoft.NET.Sdk` y falla con:
 
 ```
@@ -58,23 +58,23 @@ error MSB4236: El SDK "Microsoft.NET.Sdk" especificado no se pudo encontrar.
 Dos salidas:
 
 1. **Usar `dotnet build`** (recomendado; es lo que usa la CI).
-2. Darle a VS el SDK del sistema (sólo si no puedes instalar el componente):
+2. Darle a VS el SDK del sistema (sÃ³lo si no puedes instalar el componente):
 
    ```powershell
    $env:MSBuildSDKsPath = (Join-Path (Split-Path (Get-Command dotnet).Source) "sdk\<version>\Sdks")
    $env:MSBuildEnableWorkloadResolver = "false"
    ```
 
-   Se puede comprobar cuál es la ruta con `dotnet --list-sdks`.
+   Se puede comprobar cuÃ¡l es la ruta con `dotnet --list-sdks`.
 
-> El proyecto **C++/CLI** (`GTASDKLoader`) no se compila con `dotnet build`: usa MSBuild de VS (§6).
+> El proyecto **C++/CLI** (`GTASDKLoader`) no se compila con `dotnet build`: usa MSBuild de VS (Â§6).
 
 ---
 
 ## 3. Desplegar en el juego
 
-`Build` **no** copia nada a la carpeta del juego. El único camino es el target `Deploy`, que necesita
-saber dónde desplegar. Hay dos formas, la misma variable:
+`Build` **no** copia nada a la carpeta del juego. El Ãºnico camino es el target `Deploy`, que necesita
+saber dÃ³nde desplegar. Hay dos formas, la misma variable:
 
 **A. `local.props`** (recomendado; no se versiona):
 
@@ -86,31 +86,31 @@ notepad local.props
 ```xml
 <Project>
   <PropertyGroup>
-    <!-- La carpeta de PLUGINS: donde está GTASDKNET.dll, dentro del juego. -->
+    <!-- La carpeta de PLUGINS: donde estÃ¡ GTASDKNET.dll, dentro del juego. -->
     <GTASDK_GAME_FOLDER>D:\Juegos\GTA Vice City\GTASDK.NET</GTASDK_GAME_FOLDER>
   </PropertyGroup>
 </Project>
 ```
 
-**B. variable de entorno** (útil en scripts):
+**B. variable de entorno** (Ãºtil en scripts):
 
 ```powershell
 $env:GTASDK_GAME_FOLDER = "D:\Juegos\GTA Vice City\GTASDK.NET"
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy
 ```
 
-Qué copia cada proyecto:
+QuÃ© copia cada proyecto:
 
-| Proyecto | Qué despliega |
+| Proyecto | QuÃ© despliega |
 |---|---|
 | `GTASDKNET` | El runtime completo: `GTASDKNET.dll`, `.pdb`, `EasyHook*.dll`, `System.*.dll` |
-| Cada mod | Su `X.net.dll` + `.pdb`, y la copia recién compilada de `GTASDKNET.dll` |
+| Cada mod | Su `X.net.dll` + `.pdb`, y la copia reciÃ©n compilada de `GTASDKNET.dll` |
 
 Con el juego **abierto** la copia puede fallar (`Access denied`): cierra `gta-vc.exe` antes de
 desplegar.
 
-Después, arranca `gta-vc.exe` **desde su carpeta** y mira el log
-(`GTASDK.NET\logs\gtasdk-<fecha>.log`): la primera línea lleva la versión y la última del arranque,
+DespuÃ©s, arranca `gta-vc.exe` **desde su carpeta** y mira el log
+(`GTASDK.NET\logs\gtasdk-<fecha>.log`): la primera lÃ­nea lleva la versiÃ³n y la Ãºltima del arranque,
 `hooks: 10 | plugins: N`. `hooks: 0` significa que el `.exe` no es VC 1.0 EN (o que el *fingerprint*
 no coincide): el SDK no instala nada.
 
@@ -118,46 +118,46 @@ no coincide): el SDK no instala nada.
 
 ## 4. Estructura del build
 
-| Archivo | Qué hace |
+| Archivo | QuÃ© hace |
 |---|---|
-| `Directory.Build.props` | `net48`, `x86`, `LangVersion 7.3`, versión, `GameFolder` |
+| `Directory.Build.props` | `net48`, `x86`, `LangVersion 7.3`, versiÃ³n, `GameFolder` |
 | `Directory.Build.targets` | Target `Deploy` de los mods **del repo** |
-| `local.props` | Overrides de la máquina (gitignored) |
-| `GTASDK.NET.Managed.slnf` | Solución filtrada para `dotnet build` |
+| `local.props` | Overrides de la mÃ¡quina (gitignored) |
+| `GTASDK.NET.Managed.slnf` | SoluciÃ³n filtrada para `dotnet build` |
 | `.editorconfig` | Estilo y severidades de analyzers |
-| `pack.ps1` | Construye los `.nupkg` (§8) |
+| `pack.ps1` | Construye los `.nupkg` (Â§8) |
 | `packaging/GTASDK.NET.VC/` | Csproj del paquete + `build/*.props`/`*.targets` |
 | `packaging/GTASDK.NET.VC.Templates/` | Csproj del paquete de plantillas |
 | `templates/gtasdk-vc-plugin/` | Plantilla `dotnet new` (fuente de ese paquete) |
 
-**Versión:** `<Version>` vive en `Directory.Build.props`. `AssemblyVersion` se queda
-deliberadamente en `1.0.0.0`: el assembly no está firmado con nombre fuerte y el binding es por
-nombre simple, así que subirlo en un *minor* no aporta nada y sí puede romper. Lo que ve el usuario
+**VersiÃ³n:** `<Version>` vive en `Directory.Build.props`. `AssemblyVersion` se queda
+deliberadamente en `1.0.0.0`: el assembly no estÃ¡ firmado con nombre fuerte y el binding es por
+nombre simple, asÃ­ que subirlo en un *minor* no aporta nada y sÃ­ puede romper. Lo que ve el usuario
 (banner y log) es `FileVersion`/`InformationalVersion`.
 
 **`Properties\AssemblyInfo.cs`:** ya no existe. Los proyectos SDK-style generan los atributos de
-assembly (`AssemblyVersion`, `FileVersion`, `InformationalVersion`, `Title`…) desde las propiedades
-del `.csproj`, así que mantener el archivo a mano solo producía duplicados (`CS0579`). Si algún día
-hace falta un atributo que el SDK no genera (`InternalsVisibleTo`, por ejemplo), se añade en un
+assembly (`AssemblyVersion`, `FileVersion`, `InformationalVersion`, `Title`â€¦) desde las propiedades
+del `.csproj`, asÃ­ que mantener el archivo a mano solo producÃ­a duplicados (`CS0579`). Si algÃºn dÃ­a
+hace falta un atributo que el SDK no genera (`InternalsVisibleTo`, por ejemplo), se aÃ±ade en un
 `.cs` suelto, **no** reactivando `AssemblyInfo.cs`.
 
 ---
 
 ## 5. Problemas conocidos
 
-| Síntoma | Causa / solución |
+| SÃ­ntoma | Causa / soluciÃ³n |
 |---|---|
-| `MSB3644: no se encontraron las referencias para .NETFramework,Version=v4.8` | Falta el *Developer Pack* de 4.8. Instálalo o añade `/p:TargetFrameworkRootPath=...`. |
-| `MSB4236: El SDK "Microsoft.NET.Sdk" ... no se pudo encontrar` | MSBuild de VS sin el componente .NET SDK. Usa `dotnet build` (§2). |
-| `ERROR al compilar` en `Deploy`: *GTASDK_GAME_FOLDER no está definido* | Falta `local.props` o la variable de entorno (§3). |
-| `Access denied` al desplegar | El juego está abierto. |
-| El plugin carga una versión vieja del SDK | Compilaste sólo el mod sin `Deploy`: el target copia también `GTASDKNET.dll` recién compilado. Si sigues viéndolo, comprueba la ruta de `GameFolder`. |
+| `MSB3644: no se encontraron las referencias para .NETFramework,Version=v4.8` | Falta el *Developer Pack* de 4.8. InstÃ¡lalo o aÃ±ade `/p:TargetFrameworkRootPath=...`. |
+| `MSB4236: El SDK "Microsoft.NET.Sdk" ... no se pudo encontrar` | MSBuild de VS sin el componente .NET SDK. Usa `dotnet build` (Â§2). |
+| `ERROR al compilar` en `Deploy`: *GTASDK_GAME_FOLDER no estÃ¡ definido* | Falta `local.props` o la variable de entorno (Â§3). |
+| `Access denied` al desplegar | El juego estÃ¡ abierto. |
+| El plugin carga una versiÃ³n vieja del SDK | Compilaste sÃ³lo el mod sin `Deploy`: el target copia tambiÃ©n `GTASDKNET.dll` reciÃ©n compilado. Si sigues viÃ©ndolo, comprueba la ruta de `GameFolder`. |
 
 ---
 
-## 6. El loader (C++/CLI) — MSBuild de Visual Studio
+## 6. El loader (C++/CLI) â€” MSBuild de Visual Studio
 
-`GTASDKLoader` no se ha tocado y se compila aparte (no entra en la solución filtrada):
+`GTASDKLoader` no se ha tocado y se compila aparte (no entra en la soluciÃ³n filtrada):
 
 ```powershell
 $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
@@ -170,7 +170,7 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
   `PlatformToolset` y `WindowsTargetPlatformVersion` con lo que haya instalado (`v145` /
   `10.0.26100.0` en VS 18).
 - `OutDir` es obligatorio porque el del proyecto es una ruta fija que puede no existir.
-- Salida: `GTASDKLoader.asi` → se copia a la **raíz** del juego (junto a `gta-vc.exe`), no a
+- Salida: `GTASDKLoader.asi` â†’ se copia a la **raÃ­z** del juego (junto a `gta-vc.exe`), no a
   `GTASDK.NET\`.
 
 ---
@@ -185,7 +185,7 @@ dotnet new gtasdk-vc-plugin -n MiMod --Author "Tu nombre"
 ```
 
 Genera el proyecto con `PackageReference GTASDK.NET.VC`, `Plugin.cs`, `.gitignore` y
-`local.props.example`. Después:
+`local.props.example`. DespuÃ©s:
 
 ```powershell
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins
@@ -220,10 +220,10 @@ El `.csproj` **completo** es esto:
 </Project>
 ```
 
-`AssemblyName` y las `Reference` se declaran **también** aquí, no solo en el paquete: en el primer
-`dotnet build`, MSBuild restaura el paquete y evalúa el proyecto en la misma pasada, así que sus
-`.props`/`.targets` todavía no existen. Sin estas líneas el primer build fallaría (`Keys` sin
-`System.Windows.Forms`) o generaría `MiMod.dll` en vez de `MiMod.net.dll`. El paquete los repite
+`AssemblyName` y las `Reference` se declaran **tambiÃ©n** aquÃ­, no solo en el paquete: en el primer
+`dotnet build`, MSBuild restaura el paquete y evalÃºa el proyecto en la misma pasada, asÃ­ que sus
+`.props`/`.targets` todavÃ­a no existen. Sin estas lÃ­neas el primer build fallarÃ­a (`Keys` sin
+`System.Windows.Forms`) o generarÃ­a `MiMod.dll` en vez de `MiMod.net.dll`. El paquete los repite
 como red de seguridad para el resto de builds.
 
 Si el mod vive **dentro de este repo** (como `VCTest`), no uses el paquete: `ProjectReference` a
@@ -250,11 +250,11 @@ public class MiMod : VCPlugin
 ```
 
 - **No llames a `VCPlugin.PluginInit()`**: el loader lo hace una sola vez por proceso antes de
-  construir los plugins. (El andamiaje `PluginVC\` antiguo lo pedía y por eso se retiró.)
-- Tick → `GameTicking`; dibujo por frame → eventos estáticos `GameEvents.Draw` / `GameEvents.DrawHud`
-  (`Draw` va antes del HUD del juego, `DrawHud` después: úsalo para un HUD encima del radar).
+  construir los plugins. (El andamiaje `PluginVC\` antiguo lo pedÃ­a y por eso se retirÃ³.)
+- Tick â†’ `GameTicking`; dibujo por frame â†’ eventos estÃ¡ticos `GameEvents.Draw` / `GameEvents.DrawHud`
+  (`Draw` va antes del HUD del juego, `DrawHud` despuÃ©s: Ãºsalo para un HUD encima del radar).
 - Teclas: `IsKeyJustPressed` / `IsKeyJustReleased` (transiciones reales), `IsKeyPressed` (estado).
-- Compila con `dotnet build -t:Deploy` (§3) y arranca el juego desde su carpeta.
+- Compila con `dotnet build -t:Deploy` (Â§3) y arranca el juego desde su carpeta.
 
 ---
 
@@ -267,15 +267,71 @@ public class MiMod : VCPlugin
 
 | Paquete | Contenido |
 |---|---|
-| `GTASDK.NET.VC.<versión>.nupkg` | `lib/net48/GTASDKNET.dll` + `.xml`, `build/` (target `Deploy`, nombre `X.net.dll`, referencias de framework) y `build/native/` (nativas de EasyHook) |
-| `GTASDK.NET.VC.Templates.<versión>.nupkg` | plantilla `dotnet new gtasdk-vc-plugin` |
+| `GTASDK.NET.VC.<versiÃ³n>.nupkg` | `lib/net48/GTASDKNET.dll` + `.xml`, `build/` (target `Deploy`, nombre `X.net.dll`, referencias de framework) y `build/native/` (nativas de EasyHook) |
+| `GTASDK.NET.VC.Templates.<versiÃ³n>.nupkg` | plantilla `dotnet new gtasdk-vc-plugin` |
 
 `GTASDKNET.xml` se genera **solo al empaquetar** (con `NoWarn=1591`), no en el build normal: la
 cobertura completa de sumarios llega en la Fase 4.
 
-Para probar sin publicar en nuget.org, instala la plantilla desde el `.nupkg` y añade `artifacts\`
+Para probar sin publicar en nuget.org, instala la plantilla desde el `.nupkg` y aÃ±ade `artifacts\`
 como fuente local en el `nuget.config` del mod:
 
 ```powershell
 dotnet new install .\artifacts\GTASDK.NET.VC.Templates.1.1.0.nupkg
 ```
+
+---
+
+## 9. Tests (fuera del juego)
+
+`GTASDKNET.Tests` es un proyecto xUnit (`net48`, x86) que comprueba lo que **no** necesita
+`gta-vc.exe`:
+
+| Grupo | Qué fija |
+|---|---|
+| `MemoryTests` | lecturas/escrituras, bits, cadenas, `MakeNop`, `CallVirtualFunction` |
+| `LayoutTests` | tamaños `_Size` de los 60+ structs, offsets de campos y `Marshal.SizeOf` de los blittable |
+| `ScriptingTests` | encoding SCM: tags 0x01..0x06, `GlobalVar`/`LocalVar`/`ScriptString` |
+| `MathTests` | operadores de `CVector` componente a componente, `CRGBA`, `CMatrix` |
+| `AddrTests` | tabla embebida `offsets.json` (round-trip, espacio de usuario) |
+| `PluginTests` | `SafeInvoke`, descubrimiento de la clase base y reglas del manifiesto |
+| `DiagnosticsTests` | niveles, retención, `GTASDK_LOG*`, `GTASDK_DISABLE`, caché de duplicados |
+| `SourceCompilerTests` | que un plugin en `.cs` compila contra las referencias del SDK |
+| `GameInfoTests` | ejecutable desconocido/inexistente y, **si hay juego**, fingerprint y bytes de las funciones |
+
+```powershell
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj --filter "FullyQualifiedName~LayoutTests"
+```
+
+Los tests que necesitan el ejecutable buscan `GTASDK_VC_EXE` y, si no, la ruta típica de
+instalación; cuando no hay ninguna **no fallan**: se saltan. Eso es lo que permite que la CI
+(`.github/workflows/ci.yml`, `windows-latest`) esté verde sin juego.
+
+**No toques un tipo con delegados nativos en un test fuera del juego.** `CQuaternion`,
+`CWheel`… inicializan campos estáticos con `Marshal.GetDelegateForFunctionPointer(0x4DFD30…)`
+y, fuera de `gta-vc.exe`, esa dirección no está mapeada: se produce una AV nativa (0xC0000005)
+que `try/catch` **no** captura. Los tamaños de esos tipos se comprueban con sus constantes
+(`LayoutTests`), que no inicializan la clase.
+
+---
+
+## 10. Release
+
+```powershell
+.\release.ps1 -Version 1.2.0                # tests + paquetes + zip (no publica)
+.\release.ps1 -Version 1.2.0 -Tag           # además crea el tag v1.2.0
+.\release.ps1 -Version 1.2.0 -Tag -Publish  # además crea el borrador de release con gh
+```
+
+El script exige árbol limpio y rama `master`, pasa los tests, empaqueta con `pack.ps1`, deja
+`artifacts\GTASDK.NET.VC-<versión>.zip` (runtime completo + `GTASDKLoader.asi` si existe +
+los mods de ejemplo) y, opcionalmente, etiqueta y abre el borrador en GitHub.
+
+Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
+
+1. En partida, con `GTASDK_SMOKE=1`, `GTASDKNET.Smoke` escribe `SMOKE OK` en el log
+   (eventos por frame, overlay D3D8 y un vehículo de cada subtipo).
+2. Guardar y cargar partida, y entrar/salir de una cutscene.
+3. Los mods de ejemplo cargan a la vez.
+

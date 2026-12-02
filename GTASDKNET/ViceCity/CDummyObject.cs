@@ -24,6 +24,6 @@ namespace GTASDK.ViceCity
             => Memory.CallFunction<_ThisObjFn>(0x4E05D0)(address, object_ != null ? (IntPtr)object_.BaseAddress : IntPtr.Zero);
 
         /// <summary>CDummyObject::CDummyObject() — 0x4E0640.</summary>
-        public static void Construct(IntPtr address) => Memory.CallFunction<_ThisVoidFn>(0x4E0640)(address);
+        public new static void Construct(IntPtr address) => Memory.CallFunction<_ThisVoidFn>(0x4E0640)(address);
     }
 }

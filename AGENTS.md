@@ -23,8 +23,12 @@ FINAL.md                   ← guía de verificación de fidelidad respecto a pl
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
 Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
 pack.ps1                   ← empaqueta GTASDK.NET.VC y GTASDK.NET.VC.Templates en artifacts\
+release.ps1                ← tests + paquetes + zip instalable (+ tag / borrador de release)
 packaging/                 ← csproj de los paquetes; packaging/GTASDK.NET.VC/build/ = props/targets que viajan en el .nupkg
 templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente del paquete de plantillas)
+GTASDKNET.Tests/           ← tests xUnit fuera del juego (net48, x86)
+GTASDKNET.Smoke/           ← plugin de verificación en partida (GTASDK_SMOKE=1, F7)
+.github/workflows/ci.yml   ← CI: build + tests + docs al día + paquetes
 local.props                ← overrides de la máquina (gitignored, ver local.props.example)
 ```
 
@@ -48,6 +52,8 @@ dotnet build GTASDK.NET.Managed.slnf              # SDK + 4 mods (Debug)
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 .\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj # tests fuera del juego (Fase 3)
+.\release.ps1 -Version 1.2.0                       # tests + paquetes + zip (Fase 3)
 ```
 
 - **`GTASDK.NET.Managed.slnf`** = la solución sin `GTASDKLoader` (C++/CLI). Es lo que se construye
@@ -629,7 +635,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 | 0 — diagnóstico | hecha | `Base/Diagnostics.cs`, `tools/CrashTest/`, `docs/reportar-bug.md` |
 | 1 — build moderno | hecha | csproj SDK-style, `Directory.Build.props/.targets`, `.slnf` |
 | 2 — distribución | hecha | `pack.ps1`, `packaging/`, `templates/`, `docs/instalacion.md` |
-| 3 — tests + CI | pendiente | — |
+| 3 — tests + CI | hecha | `GTASDKNET.Tests/`, `GTASDKNET.Smoke/`, `.github/workflows/ci.yml`, `release.ps1` |
 
 ### Fase 2 — detalles que no son obvios
 
@@ -657,3 +663,46 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 - **Probar el paquete sin publicar:** `artifacts/` como fuente local en el `nuget.config` del mod.
   El criterio de aceptación (Fase 2) es `dotnet new` → `dotnet build` → `-t:Deploy` → el log
   muestra el plugin cargado.
+
+### Fase 3 — detalles que no son obvios
+
+- **`GTASDKNET.Tests` (xUnit, net48, x86, 47 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+  Porta los checks de los harnesses de `%TEMP%` que no necesitan el juego (memoria, layouts,
+  SCM, math, `Addr`, manifiesto, diagnóstico, `SourceCompiler`). Los que sí necesitan el
+  ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTASDK_VC_EXE` y, si no
+  está, la ruta típica; sin juego **se saltan** (la CI no tiene VC). La CI los trata igual.
+- **GOTCHA: `Marshal.GetDelegateForFunctionPointer` sobre una dirección NO mapeada produce una
+  AV (0xC0000005) en el acto**, no un error gestionado. Muchos wrappers (`CQuaternion`, `CWheel`…)
+  tienen campos estáticos `static readonly _Fn = Memory.CallFunction<_Fn>(0x4DFD30)`, así que
+  **tocar el tipo** fuera de `gta-vc.exe` mata el proceso (fue justo lo que rompía un test de
+  `CQuaternion`). Los tests solo comprueban sus constantes `_Size` (que no inicializan la clase,
+  porque son `const`). Regla: en tests fuera del juego, nunca instancies un wrapper con
+  delegados nativos; si hace falta el layout, usa `typeof(T)` + constantes.
+- **`Diagnostics.Init` es una vez por proceso** (es el camino real de arranque). Para probar los
+  interruptores en un solo proceso, `TestSupport.ResetDiagnostics()` cierra el log y pone
+  `_initialised = false` por reflexión; sin eso el segundo `Init()` no relee el entorno.
+  `[assembly: CollectionBehavior(DisableTestParallelization = true)]` es obligatorio: el SDK es
+  estado estático.
+- **`gen-api.js` es determinista**: se quitó `generatedAt` del `api.json` (cambiaba en cada
+  ejecución y hacía imposible el "falla si hay diff" de la CI) y `stripModifiers()` quita **todos**
+  los modificadores iniciales (un `.replace(/^.../g)` solo quitaba el primero: aparecían tipos
+  como `static int` o `new const uint`). Si cambias el SDK, `node docs/web/tools/gen-api.js` y
+  commitea `api.json` + `content/api-data.js`.
+- **`-warnaserror` limpio:** los 11 `CS0108` que había (constantes `_Size` y `Hook`/`Construct`
+  ocultando los de la clase base) se resolvieron con `new`. La CI compila con
+  `-warnaserror`; no reintroduzcas ocultaciones sin `new`.
+- **`GTASDKNET.Smoke`** sustituye el "probar a mano bloque por bloque" para lo que solo se ve en
+  partida: cuenta eventos por frame (`GameTick`, `GameProcess`, `Draw`, `DrawHud`,
+  `ProcessScripts`), comprueba el overlay D3D8 (`EndScene`/`Present`) y crea **un vehículo de cada
+  subtipo** (`CVehicle.Create`, regla dura 12), todo al log y con un `SMOKE OK`/`SMOKE FAIL` final.
+  Se activa con `GTASDK_SMOKE=1` (a los ~60 frames de estar jugando) o con **F7**. Lo que no se
+  puede automatizar sin tocar la partida del jugador (guardar/cargar, cutscenes, wasted/busted)
+  se lista en el log como manual.
+- **CI** (`.github/workflows/ci.yml`, `windows-latest`): build del `.slnf` + tests + smoke con
+  `-warnaserror`, `dotnet test`, `gen-api.js` **y fallo si `api.json`/`api-data.js` cambian**, y
+  `pack.ps1` con los `.nupkg` como artefacto. `GTASDKLoader` **no** se compila en CI (`v141` y
+  `10.0.17763.0` no están en la imagen).
+- **`release.ps1 -Version X.Y.Z`**: exige árbol limpio y `master`, pasa los tests, empaqueta,
+  deja `artifacts\GTASDK.NET.VC-<versión>.zip` (runtime + loader si existe + mods) y con `-Tag`
+  crea `vX.Y.Z` (`-Publish` añade el borrador con `gh`). La puerta en partida sigue siendo humana.
+

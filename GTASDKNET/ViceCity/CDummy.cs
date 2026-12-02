@@ -10,7 +10,7 @@ namespace GTASDK.ViceCity
     /// </summary>
     public class CDummy : CEntity
     {
-        public const uint _Size = 0x68;
+        public new const uint _Size = 0x68;
 
         public CDummy(IntPtr address) : base(address) { }
         public CDummy(int address) : base((IntPtr)address) { }

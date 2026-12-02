@@ -11,7 +11,7 @@ namespace GTASDK.ViceCity
     /// </summary>
     public class CCutsceneObject : CObject
     {
-        public const uint _Size = 0x1A0;
+        public new const uint _Size = 0x1A0;
 
         public CCutsceneObject(IntPtr address) : base(address) { }
         public CCutsceneObject(int address) : base((IntPtr)address) { }

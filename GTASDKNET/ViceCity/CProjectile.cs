@@ -9,7 +9,7 @@ namespace GTASDK.ViceCity
     /// </summary>
     public class CProjectile : CObject
     {
-        public const uint _Size = 0x194;
+        public new const uint _Size = 0x194;
 
         public CProjectile(IntPtr address) : base(address) { }
         public CProjectile(int address) : base((IntPtr)address) { }
