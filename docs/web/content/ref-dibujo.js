@@ -87,8 +87,9 @@ float zoom = m.MapZoom;
 
 <h2>D3D8Overlay — dibujo con Direct3D 8</h2>
 <p>VC es D3D8. El overlay expone el <code>IDirect3DDevice8*</code> del juego y engancha
-<code>EndScene</code>/<code>Present</code>. Desde <code>EndScene</code> la escena sigue abierta:
-es el sitio para dibujar <b>encima de todo</b>.</p>
+<code>EndScene</code>/<code>Present</code>. Está <b>desactivado por defecto</b>: actívalo con
+<code>GTASDK_D3D8_OVERLAY=1</code> o con el marcador <code>d3d8_overlay.on</code>. Desde
+<code>EndScene</code> la escena sigue abierta: es el sitio para dibujar <b>encima de todo</b>.</p>
 ${Docs.csharp`
 D3D8Overlay.EndScene += () =>
 {
@@ -111,9 +112,9 @@ if (D3D8Overlay.Installed) { IntPtr dev = D3D8Overlay.GetDevice(); }
 <div class="callout danger">
   <span class="callout-title">Overlay + Windowed Mode</span>
   Un mod <i>Windowed Mode</i> que recrea el device al redimensionar dispara un AV en la ruta de
-  teardown del juego. Para desactivar el overlay sin recompilar: variable
-  <code>GTASDK_D3D8_OVERLAY=0</code> o fichero <code>d3d8_overlay.off</code> junto a
-  <code>GTASDKNET.dll</code>.
+  teardown del juego. El overlay está <b>desactivado por defecto</b>; solo se activa con
+  <code>GTASDK_D3D8_OVERLAY=1</code> o el marcador <code>d3d8_overlay.on</code> junto a
+  <code>GTASDKNET.dll</code>. Para forzarlo off: <code>=0</code> o <code>d3d8_overlay.off</code>.
 </div>
 
 <h2>Ver también</h2>

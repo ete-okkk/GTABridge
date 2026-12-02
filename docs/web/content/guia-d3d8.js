@@ -26,8 +26,9 @@ GTASDKDocs.page({
     <tr><td><code>PreReset</code> / <code>PostReset</code></td><td>Al cambiar resolución u opciones de vídeo. Bajo un <i>shim</i> de compatibilidad (slot 14 en <code>apphelp.dll</code>) se omite y no se disparan.</td></tr>
   </tbody>
 </table>
-<p><b>El overlay está activo por defecto</b>: no hay que hacer nada. Sólo se desactiva con la
-variable de entorno o el fichero marcador de más abajo (ambos leídos una vez al arrancar).</p>
+<p><b>El overlay está desactivado por defecto</b> (seguro con Windowed Mode y otros mods de
+render). Para usarlo hay que activarlo con la variable de entorno o el fichero marcador de más
+abajo (ambos leídos una vez al arrancar).</p>
 <p>La vtable de <code>d3d8.h</code>: <code>Reset</code>=14, <code>Present</code>=15,
 <code>BeginScene</code>=34, <code>EndScene</code>=35, <code>DrawPrimitiveUP</code>=72… El ABI COM
 <code>__stdcall</code> pasa <code>this</code> como primer argumento de pila.</p>
@@ -54,19 +55,20 @@ gta-vc.exe 0x65D8F9  ->  mov edx,[eax]   con [0x7897B0] invalido  ->  AV 0xC0000
   <li>Opt-out en runtime sin recompilar (ver abajo).</li>
 </ul>
 
-<h2>Opt-out en runtime</h2>
-<p>El overlay se instala siempre desde <code>VCPlugin.PluginInit</code> (una vez por proceso). Para
-hacer A/B contra Windowed Mode, desactívalo:</p>
+<h2>Activación en runtime</h2>
+<p>El overlay <b>no se instala por defecto</b>. Se activa (opt-in) desde
+<code>VCPlugin.PluginInit</code> con una de estas dos, leída una vez por proceso:</p>
 ${Docs.text`
-Variable de entorno:  GTASDK_D3D8_OVERLAY=0    (o off / false)
-Fichero marcador:     d3d8_overlay.off         junto a GTASDKNET.dll
+Variable de entorno:  GTASDK_D3D8_OVERLAY=1    (o on / true)
+Fichero marcador:     d3d8_overlay.on         junto a GTASDKNET.dll
 `}
-<p>Con el overlay desactivado, el hilo de instalación no engancha nada.</p>
+<p>Y se fuerza a desactivado con <code>GTASDK_D3D8_OVERLAY=0</code> (o <code>off</code>/<code>false</code>)
+o con <code>d3d8_overlay.off</code>; si existen ambos marcadores, gana el <code>.off</code>.</p>
 
 <h2>Alternativas si te afecta el crash</h2>
 <ol>
-  <li><b>Desactivar el overlay</b> (arriba) — solución inmediata. Los mods que solo usan
-      <code>CFont</code>/<code>CSprite2d</code> (eventos <code>Draw</code>/<code>DrawHud</code>)
+  <li><b>Dejar el overlay desactivado</b> (es lo de por defecto) — solución inmediata. Los mods que
+      solo usan <code>CFont</code>/<code>CSprite2d</code> (eventos <code>Draw</code>/<code>DrawHud</code>)
       siguen funcionando; <code>VCTerritory</code> está diseñado para ello.</li>
   <li><b>No usar Windowed Mode</b> (o usar uno que no recree el device): es la causa raíz del AV.</li>
   <li><b>Windowed Mode con device estable</b>: algunos forks no llaman a <code>Reset</code> al
@@ -78,8 +80,9 @@ Fichero marcador:     d3d8_overlay.off         junto a GTASDKNET.dll
 
 <div class="callout tip">
   <span class="callout-title">Recomendación</span>
-  Si juegas con Windowed Mode que recrea el device, pon <code>d3d8_overlay.off</code>. Si necesitas
-  el overlay, juega a pantalla completa o con un Windowed Mode que no recree el device.
+  Si juegas con Windowed Mode que recrea el device, deja el overlay desactivado (el valor por
+  defecto). Si necesitas el overlay, juega a pantalla completa o con un Windowed Mode que no
+  recree el device, y actívalo con <code>GTASDK_D3D8_OVERLAY=1</code>.
 </div>
 
 <h2>Ver también</h2>

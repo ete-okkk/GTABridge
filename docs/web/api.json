@@ -65754,7 +65754,7 @@
      "accessors": "get;",
      "sig": "public static bool RuntimeEnabled { get; }",
      "isStatic": true,
-     "summary": "Whether the overlay may install its D3D8 detours. Some setups (notably windowed-mode mods that reset/recreate the device on resize) interact badly with hooking IDirect3DDevice8::Reset / Present / EndScene ; this lets the user opt out without recompiling. Environment variable GTASDK_D3D8_OVERLAY = 0 / off / false . A marker file named d3d8_overlay.off next to GTASDKNET.dll .",
+     "summary": "Whether the overlay may install its D3D8 detours. Disabled by default : some setups (notably windowed-mode mods that reset/recreate the device on resize) interact badly with hooking IDirect3DDevice8::Reset / Present / EndScene , so a plugin that needs the device has to opt in without recompiling: Environment variable GTASDK_D3D8_OVERLAY = 1 / on / true ; 0 / off / false keeps it off. A marker file named d3d8_overlay.on next to GTASDKNET.dll ; d3d8_overlay.off keeps it off. If both markers exist, d3d8_overlay.off wins.",
      "valueDoc": "",
      "note": ""
     },

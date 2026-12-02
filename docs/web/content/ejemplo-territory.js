@@ -42,8 +42,8 @@ partículas y coche de tu banda).</p>
 </div>
 <div class="callout tip">
   <span class="callout-title">Funciona sin el overlay D3D8</span>
-  El mod está pensado para funcionar con el overlay D3D8 desactivado
-  (<code>d3d8_overlay.off</code> / <code>GTASDK_D3D8_OVERLAY=0</code>).
+  El mod está pensado para funcionar con el overlay D3D8 desactivado, que es el valor por defecto
+  (usa <code>CFont</code>/<code>CSprite2d</code>, no el device).
 </div>
 `
 });

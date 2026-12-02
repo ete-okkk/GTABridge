@@ -81,7 +81,7 @@ Se puede permitir de forma explícita con `GTASDK_ALLOWPATCHEDEXE=1`, aceptando 
 | El plugin no aparece en la lista | Comprueba el nombre (`X.net.dll`), que esté en `GTASDK.NET\` y el `Game`/`MinSdk` de `[PluginInfo]`. |
 | `Access denied` al desplegar | `gta-vc.exe` está abierto: ciérralo antes de copiar. |
 | El juego crashea al arrancar | Arranca con `GTASDK_SAFEMODE=1` (ni hooks ni plugins). Si así arranca, el culpable es un plugin: bisecciona con `GTASDK_DISABLE=Id1,Id2`. |
-| Crash con el mod *Windowed Mode* al cambiar de resolución | Prueba `GTASDK_D3D8_OVERLAY=0` (o crea un archivo `d3d8_overlay.off` junto a `GTASDKNET.dll`). Desactiva solo el overlay D3D8 del SDK. |
+| Crash con el mod *Windowed Mode* al cambiar de resolución | El overlay D3D8 está desactivado por defecto; si lo activaste, quitarlo (`GTASDK_D3D8_OVERLAY=0` o `d3d8_overlay.off` junto a `GTASDKNET.dll`). El resto del SDK sigue funcionando. |
 
 Variables de entorno útiles (todas opcionales):
 
@@ -94,7 +94,7 @@ Variables de entorno útiles (todas opcionales):
 | `GTASDK_DISABLE=Id1,Id2` | Omite esos plugins (por `[PluginInfo(Id=...)]` o nombre de clase). |
 | `GTASDK_MINIDUMP=0` | No genera minidumps. |
 | `GTASDK_ALLOWPATCHEDEXE=1` | Permite un `.exe` parcheado con las mismas direcciones. |
-| `GTASDK_D3D8_OVERLAY=0` | Desactiva el overlay Direct3D 8 (está activo por defecto; ver `D3D8Overlay.md`). |
+| `GTASDK_D3D8_OVERLAY=1` | Activa el overlay Direct3D 8 (**desactivado por defecto**; acepta `0`/`off`/`false` para forzarlo off). Ver `D3D8Overlay.md`. |
 
 Los logs viven en `GTASDK.NET\logs\` (se conservan los 10 últimos). Ante un crash nativo
 (`0xC0000005`) se crea `logs\crash-<fecha>\` con `dump.dmp`, el log de la sesión y los *breadcrumbs*;

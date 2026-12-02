@@ -147,14 +147,17 @@ namespace GTASDK.ViceCity
         public static bool Installed { get { lock (Gate) return _installed; } }
 
         /// <summary>
-        /// Whether the overlay may install its D3D8 detours. Some setups (notably windowed-mode
-        /// mods that reset/recreate the device on resize) interact badly with hooking
-        /// <c>IDirect3DDevice8::Reset</c>/<c>Present</c>/<c>EndScene</c>; this lets the user opt out
-        /// without recompiling.
+        /// Whether the overlay may install its D3D8 detours. <b>Disabled by default</b>: some setups
+        /// (notably windowed-mode mods that reset/recreate the device on resize) interact badly
+        /// with hooking <c>IDirect3DDevice8::Reset</c>/<c>Present</c>/<c>EndScene</c>, so a plugin
+        /// that needs the device has to opt in without recompiling:
         /// <list type="bullet">
-        /// <item>Environment variable <c>GTASDK_D3D8_OVERLAY</c> = <c>0</c>/<c>off</c>/<c>false</c>.</item>
-        /// <item>A marker file named <c>d3d8_overlay.off</c> next to <c>GTASDKNET.dll</c>.</item>
+        /// <item>Environment variable <c>GTASDK_D3D8_OVERLAY</c> = <c>1</c>/<c>on</c>/<c>true</c>;
+        /// <c>0</c>/<c>off</c>/<c>false</c> keeps it off.</item>
+        /// <item>A marker file named <c>d3d8_overlay.on</c> next to <c>GTASDKNET.dll</c>;
+        /// <c>d3d8_overlay.off</c> keeps it off.</item>
         /// </list>
+        /// If both markers exist, <c>d3d8_overlay.off</c> wins.
         /// </summary>
         public static bool RuntimeEnabled
         {
@@ -163,23 +166,33 @@ namespace GTASDK.ViceCity
                 if (_runtimeEnabledCache.HasValue)
                     return _runtimeEnabledCache.Value;
 
-                bool enabled = true;
+                bool enabled = false;
                 try
                 {
                     string env = Environment.GetEnvironmentVariable("GTASDK_D3D8_OVERLAY");
-                    if (!string.IsNullOrEmpty(env) &&
-                        (env == "0" || env.Equals("off", StringComparison.OrdinalIgnoreCase) ||
-                         env.Equals("false", StringComparison.OrdinalIgnoreCase)))
+                    if (!string.IsNullOrEmpty(env))
                     {
-                        enabled = false;
+                        env = env.Trim();
+                        if (env == "0" || env.Equals("off", StringComparison.OrdinalIgnoreCase) ||
+                            env.Equals("false", StringComparison.OrdinalIgnoreCase))
+                        {
+                            enabled = false;
+                        }
+                        else if (env == "1" || env.Equals("on", StringComparison.OrdinalIgnoreCase) ||
+                                 env.Equals("true", StringComparison.OrdinalIgnoreCase))
+                        {
+                            enabled = true;
+                        }
                     }
 
                     string asmDir = System.IO.Path.GetDirectoryName(
                         System.Reflection.Assembly.GetExecutingAssembly().Location);
-                    if (!string.IsNullOrEmpty(asmDir) &&
-                        System.IO.File.Exists(System.IO.Path.Combine(asmDir, "d3d8_overlay.off")))
+                    if (!string.IsNullOrEmpty(asmDir))
                     {
-                        enabled = false;
+                        if (System.IO.File.Exists(System.IO.Path.Combine(asmDir, "d3d8_overlay.on")))
+                            enabled = true;
+                        if (System.IO.File.Exists(System.IO.Path.Combine(asmDir, "d3d8_overlay.off")))
+                            enabled = false;
                     }
                 }
                 catch { }

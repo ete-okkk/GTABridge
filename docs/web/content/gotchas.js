@@ -56,10 +56,11 @@ GTASDKDocs.page({
 <p>El overlay D3D8 engancha <code>Reset</code>. Un mod <i>Windowed Mode</i> que recrea el device al
 redimensionar provoca un AV en la ruta de teardown del juego (<code>0x65D8F9</code>), <b>no</b> en
 código nuestro. Mitigaciones: liberar/recrear el state block alrededor de <code>Reset</code>, refrescar
-el puntero del device, y un <b>opt-out</b> sin recompilar:</p>
+el puntero del device, y <b>desactivarlo por defecto</b> (opt-in explícito):</p>
 ${Docs.text`
-variable de entorno:  GTASDK_D3D8_OVERLAY=0   (o off / false)
-fichero:              d3d8_overlay.off  junto a GTASDKNET.dll
+activar:  GTASDK_D3D8_OVERLAY=1        (o on / true)
+          d3d8_overlay.on              junto a GTASDKNET.dll
+forzar off: GTASDK_D3D8_OVERLAY=0      (o d3d8_overlay.off)
 `}
 `
 });

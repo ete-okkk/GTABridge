@@ -80,7 +80,7 @@ WARN  [GTASDK.NET]   skipped MyMod.MyPlugin (disabled by GTASDK_DISABLE (VCTerri
 | `GTASDK_SAFEMODE` | `1` sin hooks ni plugins | desactivado |
 | `GTASDK_DISABLE` | lista separada por comas | vacío |
 | `GTASDK_MINIDUMP` | `0` no escribe volcado | volcado activo |
-| `GTASDK_D3D8_OVERLAY` | `0` no engancha el overlay D3D8 | activo |
+| `GTASDK_D3D8_OVERLAY` | `1`/`on`/`true` activa el overlay D3D8; `0`/`off`/`false` lo fuerza off | desactivado |
 | `GTASDK_ALLOWPATCHEDEXE` | `1` instala hooks aunque el `.exe` no coincida con el build de referencia | desactivado |
 
 ---

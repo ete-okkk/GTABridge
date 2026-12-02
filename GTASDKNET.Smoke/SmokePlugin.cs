@@ -98,7 +98,7 @@ namespace GTASDKNET.Smoke
             D3D8Overlay.Present += OnPresent;
 
             string overlay = !D3D8Overlay.RuntimeEnabled
-                ? "desactivado por opt-out"
+                ? "desactivado (por defecto)"
                 : D3D8Overlay.Installed ? "instalado" : "pendiente (hilo de instalacion)";
 
             Report(string.Format(
@@ -275,7 +275,8 @@ namespace GTASDKNET.Smoke
 
             if (!enabled)
             {
-                Report("D3D8Overlay: desactivado por GTASDK_D3D8_OVERLAY=0 / d3d8_overlay.off (omitido)");
+                Report("D3D8Overlay: desactivado por defecto " +
+                    "(GTASDK_D3D8_OVERLAY=1 o d3d8_overlay.on para activarlo)");
                 return;
             }
 
