@@ -25,7 +25,7 @@ namespace GTASDK
     ///
     /// Rules that apply to the whole catalog:
     /// <list type="bullet">
-    /// <item>Subscribers are invoked on the game thread with <see cref="PluginEventsManager.SafeInvoke"/>,
+    /// <item>Subscribers are invoked on the game thread with <see cref="PluginEventsManager.SafeInvoke(GameEventHandler)"/>,
     /// so a broken plugin can never take the game down.</item>
     /// <item>The original function always runs (before or after the event depending on the event),
     /// so the game keeps working even with no subscriber at all.</item>
@@ -564,7 +564,7 @@ namespace GTASDK
         /// <summary>
         /// Invokes <paramref name="handlers"/> honouring <see cref="Enabled"/> and the plugins
         /// disabled through <see cref="SetPluginEnabled"/>. Each subscriber is invoked on its own
-        /// (see <see cref="PluginEventsManager.SafeInvoke"/>) and nothing thrown can cross the
+        /// (see <see cref="PluginEventsManager.SafeInvoke(GameEventHandler)"/>) and nothing thrown can cross the
         /// native boundary. This is also how the classic <c>GameTicking</c> event is raised.
         /// </summary>
         public static void RaiseEvent(GameEventHandler handlers)
