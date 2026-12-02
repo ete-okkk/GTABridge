@@ -14,10 +14,11 @@
 > `Camera`, `Fx` y `Hud` están `Verified` (log y confirmación visual). El lote **B** se pasó en
 > partida con la demo 0.4.2: `Gang` (9 slots), `Txd` (`intro`), `Phone` (sonó 3 veces) y
 > `Restart` funcionaron sin AV; `Garage` creó el handle y abrió/cerró, pero la demo usaba el tipo
-> 15 (ignora `Close`) y esperaba 1 s. La 0.4.3 corrige ambas cosas (tipo 19, 4 s, cabina
-> reutilizada) y queda la pasada final para marcar el lote. `Rc`/`Heli`/`Boat`/`Plane`/`Tank`
-> siguen pendientes de una pasada específica. Tests puros en verde (131). Los métodos del
-> catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
+> 15 (ignora `Close`) y esperaba 1 s. La 0.4.4 corrige ambas cosas (tipo 19, 4 s, cabina
+> reutilizada) y el garaje ya dio `open=True closed=True` en partida; queda abierto que la misma
+> cabina vuelva a sonar en pulsaciones posteriores (ver [`TODO.md`](TODO.md)). `Rc`/`Heli`/`Boat`/
+> `Plane`/`Tank` siguen pendientes de una pasada específica. Tests puros en verde (131). Los
+> métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
@@ -67,7 +68,7 @@
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
-| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Lote **B** ejercitado en partida (0.4.2) salvo el cierre del garaje; la 0.4.3 lo corrige y queda la pasada final (§6.8) |
+| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Lote **B** ejercitado en partida (0.4.2) salvo el cierre del garaje; la 0.4.4 lo corrige y queda la pasada final (§6.8) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
 | Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (128 casos totales, 18 de gameplay) |
@@ -896,27 +897,27 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 - [x] **B** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
 - [x] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
       romper el HUD ni el radar.
-- [ ] `Phone.Grab` encuentra una cabina a menos de 100 m (o devuelve un teléfono inválido sin
+- [x] `Phone.Grab` encuentra una cabina a menos de 100 m (o devuelve un teléfono inválido sin
       llamar al opcode); `TurnOn` lo activa y `TurnOff` lo apaga sin AV, aunque la cabina esté lejos
       de la cámara (en ese caso no se oye). Pulsar **B** varias veces reutiliza el mismo
       `Phone(n)` y no consume las cabinas vecinas.
-- [ ] `Garage.Create` devuelve un handle, `Open`/`Close` no lanzan y, con el tipo
+- [ ] Reactivar la misma cabina vuelve a sonar en cada pulsación. Hoy el estado se activa y se
+      apaga, pero solo se oye la primera vez (ver [`TODO.md`](TODO.md) §1).
+- [x] `Garage.Create` devuelve un handle, `Open`/`Close` no lanzan y, con el tipo
       `ForScriptToOpenAndClose` y 4 s de espera, `IsOpen`/`IsClosed` dan `True`. El garaje se crea
       una sola vez por sesión y lejos de la ciudad.
 - [x] `Restart.OverrideNext` + `CancelOverride` no lanzan y no cambian el respawn actual.
-- [ ] El log recoge `gang`, `txd`, `teléfono`, `garaje` y `restart`; no hay AV ni excepciones.
+- [x] El log recoge `gang`, `txd`, `teléfono`, `garaje` y `restart`; no hay AV ni excepciones.
 - [ ] Si todo pasa, mover `Gang` (lecturas y escritura), `Txd`, `Phone`, `Garage` y `Restart` a
       `Verified` en §2 y en el plan.
 
-**Evidencia (2026-12-02, 19:43–19:45, demo 0.4.2, `gtasdk-2026-12-02_194303.log`):** el lote se
-ejecutó varias veces sin AV ni excepciones. Los nueve `Gang` se leyeron (Cuban coche 164, peds
-83/84) y el cubano se reescribió con sus valores; `Txd` cargó `intro`, envió el sprite 1 y lo
-retiró; `Restart` aplicó y canceló el override; el `Garage(0)` se creó una vez, `Open`/`Close` no
-lanzaron y llegó a `open=True` en una pulsación posterior. Dos cosas quedaron mal en la demo, no
-en la API: `Phone.Grab` consumió una cabina por pulsación (`Phone(0)`, `Phone(1)`, `Phone(2)`;
-el usuario confirma que sonó tres veces y luego dejó de sonar, §5.20) y el garaje usaba el tipo 15
-(ignora `Close`) con esperas de 1 s (§5.21). La 0.4.3 reutiliza la cabina cercana y usa el tipo 19
-con 4 s; falta la pasada final.
+**Evidencia (2026-12-02, 19:43–19:56, demo 0.4.2/0.4.3, `gtasdk-2026-12-02_194303.log` y
+`gtasdk-2026-12-02_195418.log`):** el lote se ejecutó varias veces sin AV ni excepciones. Los nueve
+`Gang` se leyeron (Cuban coche 164, peds 83/84) y el cubano se reescribió con sus valores; `Txd`
+cargó `intro`, envió el sprite 1 y lo retiró; `Restart` aplicó y canceló el override; el
+`Garage(0)` se creó una vez y, con el tipo 19 y 4 s, dio `open=True closed=True`; `Phone(0)` se
+reutilizó en las cinco pulsaciones de 0.4.3. Lo que sigue abierto es solo la reactivación audible
+de esa misma cabina (suena la primera vez), anotado en `TODO.md` §1.
 
 ---
 

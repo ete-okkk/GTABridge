@@ -26,8 +26,9 @@ y sus métodos llaman a las funciones del binario.
   con limpieza automática por script, `Roads` y `Zone` validados con **R** (taxi, nodo con rumbo,
   limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). El lote **B** de `VCGameplayDemo` se pasó en
   partida (demo 0.4.2): `Gang` (9 slots), `Txd`, `Phone` (sonó 3 veces) y `Restart` sin AV; el
-  cierre del `Garage` quedó pendiente de tipo/espera y la 0.4.3 lo corrige, junto con la
-  reutilización de la cabina. Los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
+  cierre del `Garage` quedó pendiente de tipo/espera y la 0.4.4 lo corrige, junto con la
+  reutilización de la cabina. Queda abierto que la misma cabina vuelva a sonar en pulsaciones
+  posteriores (ver [`TODO.md`](TODO.md)). Los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
   pendientes. El catálogo de Fase 1
   (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) quedó **Verified** con
   el tour **G** de `VCGameplayDemo` (log y confirmación visual).
@@ -142,4 +143,5 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |
 | Qué adjuntar al reportar un bug | [`docs/reportar-bug.md`](docs/reportar-bug.md) |
 | Plan de modernización y estado de cada fase | [`docs/plan-modernizacion.md`](docs/plan-modernizacion.md) |
+| Cabos sueltos detectados en partida (no bloquean el build) | [`TODO.md`](TODO.md) |
 | Referencia API navegable (se publica en GitHub Pages) | [`docs/web/`](docs/web/) |

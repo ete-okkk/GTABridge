@@ -25,7 +25,7 @@ namespace VCGameplayDemo
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.3", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.4", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
@@ -381,6 +381,8 @@ namespace VCGameplayDemo
         private IEnumerator StatefulTour()
         {
             CVector origin = Game.Player.Placement.pos;
+            bool garageOpen = false;
+            bool garageClosed = false;
 
             // Gang: read all nine slots, then write back the Cuban slot with its own values.
             for (int i = 0; i < 9; i++)
@@ -506,12 +508,12 @@ namespace VCGameplayDemo
             {
                 _statefulGarage.Open();
                 yield return Wait.Ms(4000);
-                bool opened = _statefulGarage.IsOpen;
+                garageOpen = _statefulGarage.IsOpen;
                 _statefulGarage.Close();
                 yield return Wait.Ms(4000);
-                bool closed = _statefulGarage.IsClosed;
+                garageClosed = _statefulGarage.IsClosed;
                 Diagnostics.Info("GTASDK.Gameplay: garaje " + _statefulGarage +
-                    " open=" + opened + " closed=" + closed);
+                    " open=" + garageOpen + " closed=" + garageClosed);
             }
             else
             {
@@ -523,7 +525,11 @@ namespace VCGameplayDemo
             Restart.CancelOverride();
             Diagnostics.Info("GTASDK.Gameplay: restart override aplicado y cancelado");
 
-            Text.Print("Lote de estado: gang, txd, teléfono, garaje y restart probados.", 4000);
+            string garageState = _statefulGarage.Exists
+                ? "garaje open=" + garageOpen + " closed=" + garageClosed
+                : "garaje sin handle";
+            Text.Print("Lote de estado: gang, txd, teléfono, " + garageState +
+                " y restart probados.", 6000);
             Diagnostics.Info("GTASDK.Gameplay: lote de estado terminado");
         }
 
