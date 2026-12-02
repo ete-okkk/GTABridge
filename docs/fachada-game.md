@@ -101,7 +101,8 @@ en un callback se registra y se aísla: no detiene a los demás plugins ni al ju
 
 `Settings.Get<T>()` busca, en la carpeta que contiene `GTASDKNET.dll`:
 
-1. `<Id>.json` — el id es el nombre del ensamblado sin `.net` (`MiMod.net.dll` → `MiMod.json`).
+1. `<Id>.json` — el id es el nombre del ensamblado donde está declarada la clase de ajustes, sin
+   `.net` (`MiMod.net.dll` → `MiMod.json`).
 2. `<Id>/plugin.json`.
 
 Las claves que faltan conservan el valor por defecto del campo o propiedad. El fichero admite

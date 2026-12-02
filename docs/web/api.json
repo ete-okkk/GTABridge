@@ -86855,7 +86855,7 @@
      ],
      "sig": "public static T Get<T>() where T : new()",
      "isStatic": true,
-     "summary": "Loads the settings of the calling plugin. The identifier is the assembly name without the .net suffix the SDK forces on plugin assemblies ( MiMod.net.dll reads MiMod.json ).",
+     "summary": "Loads the settings of the calling plugin. The identifier is the assembly the settings class is declared in, without the .net suffix the SDK forces on plugin assemblies ( MiMod.net.dll reads MiMod.json ). The type is used instead of the call stack on purpose: GetCallingAssembly depends on inlining, and a settings class reused by two plugins is, by definition, the configuration of the assembly that declares it.",
      "returnsDoc": "",
      "note": ""
     }
@@ -86873,7 +86873,7 @@
    "summary": "Maps a parsed JSON object onto the fields and properties of a settings class. Kept separate from so it can be tested without touching the disk or the log.",
    "remarks": "",
    "file": "GTASDKNET/Base/Settings.cs",
-   "line": 181,
+   "line": 186,
    "members": [
     {
      "kind": "method",

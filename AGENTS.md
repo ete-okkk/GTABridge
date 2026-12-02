@@ -735,11 +735,13 @@ Doc para el modder: **`docs/fachada-game.md`**.
   inline** (`OwnThread` se ignora): el primer tick puede llegar antes de que termine un
   constructor lanzado en otro hilo. El despachador envuelve cada callback en `try/catch` porque
   es **un solo suscriptor** llamando a N plugins (el aislamiento de `SafeInvoke` no basta ahí).
-- **`Settings.Get<T>()`** usa `Assembly.GetCallingAssembly()` con `[MethodImpl(NoInlining)]` para
-  deducir el id (`MiMod.net.dll` → `MiMod.json`); si no, `Settings.Get<T>("MiMod")`. El JSON se
-  parsea con un lector propio (`Base/Json.cs`, admite comentarios) porque dentro del juego una
-  dependencia que no resuelve es un `FileNotFoundException` en el arranque. Un fichero mal formado
-  o una clave desconocida se avisa y se siguen usando los defaults.
+- **`Settings.Get<T>()`** deduce el id del **ensamblado donde está declarada la clase de ajustes**
+  (`typeof(T).Assembly`, `MiMod.net` → `MiMod`), no de la pila: `GetCallingAssembly` depende del
+  inlining y devolvería `GTASDKNET` si el JIT no inlinea `Get<T>()`. Si la clase vive en otro
+  ensamblado, `Settings.Get<T>("MiMod")`. El JSON se parsea con un lector propio
+  (`Base/Json.cs`, admite comentarios) porque dentro del juego una dependencia que no resuelve es
+  un `FileNotFoundException` en el arranque. Un fichero mal formado o una clave desconocida se
+  avisa y se siguen usando los defaults.
 - **`PluginGraph`** (público y testeado, como `PluginManifest`) resuelve `Priority`/`DependsOn`
   antes de construir nada: filtrado iterativo (una dependencia que se cae arrastra a sus
   dependientes) y luego orden estable por prioridad con la regla "dependencia antes que

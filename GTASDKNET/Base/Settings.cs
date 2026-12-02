@@ -40,15 +40,21 @@ namespace GTASDK
     public static class Settings
     {
         /// <summary>
-        /// Loads the settings of the calling plugin. The identifier is the assembly name
-        /// without the <c>.net</c> suffix the SDK forces on plugin assemblies
-        /// (<c>MiMod.net.dll</c> reads <c>MiMod.json</c>).
+        /// Loads the settings of the calling plugin. The identifier is the assembly the
+        /// settings class is declared in, without the <c>.net</c> suffix the SDK forces on
+        /// plugin assemblies (<c>MiMod.net.dll</c> reads <c>MiMod.json</c>).
+        ///
+        /// <para>
+        /// The type is used instead of the call stack on purpose: <c>GetCallingAssembly</c>
+        /// depends on inlining, and a settings class reused by two plugins is, by definition,
+        /// the configuration of the assembly that declares it.
+        /// </para>
         /// </summary>
         /// <typeparam name="T">Settings class: public parameterless constructor, public fields/properties, default values.</typeparam>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static T Get<T>() where T : new()
         {
-            return Get<T>(IdFromCallingAssembly());
+            return Get<T>(IdFromAssembly(typeof(T).Assembly));
         }
 
         /// <summary>
@@ -151,14 +157,13 @@ namespace GTASDK
         }
 
         /// <summary>
-        /// Assembly name of the caller without the <c>.net</c> suffix (and without <c>.dll</c>).
+        /// Assembly name without the <c>.net</c> suffix (and without <c>.dll</c>), which is the
+        /// name the SDK gives to a plugin assembly (<c>MiMod.net</c> → <c>MiMod</c>).
         /// </summary>
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static string IdFromCallingAssembly()
+        private static string IdFromAssembly(Assembly assembly)
         {
             try
             {
-                Assembly assembly = Assembly.GetCallingAssembly();
                 string name = assembly.GetName().Name;
                 if (name.EndsWith(".net", StringComparison.OrdinalIgnoreCase))
                     name = name.Substring(0, name.Length - 4);
