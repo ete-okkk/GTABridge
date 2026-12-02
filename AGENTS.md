@@ -24,11 +24,11 @@ y sus métodos llaman a las funciones del binario.
   `World`, `Clock`, `Text`/`Hud`, `Territory` con área en radar/mapa y captura, y `Car` con
   streaming explícito; limpieza completa con **U**). Fase 2 **cerrada en partida**: `MissionScope`
   con limpieza automática por script, `Roads` y `Zone` validados con **R** (taxi, nodo con rumbo,
-  limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). `Gang`, `Garage`, `Restart`, `Phone`, `Txd`,
-  `Rc`/`Heli`/`Boat`/`Plane`/`Tank` están implementados y pendientes de una pasada específica. El
-  resto del catálogo de Fase 1 (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud`
-  ampliado): el tour **G** de `VCGameplayDemo` validó `MapObject`, `Pickup`, `Stats` y `Audio`;
-  `Camera`, `Fx` y `Hud` quedan invocados sin AV pero pendientes de confirmación visual.
+  limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). `Gang`, `Garage`, `Restart`, `Phone`, `Txd`
+  se ejercitan con el lote **H** de `VCGameplayDemo` (pendiente de la pasada en partida); los
+  vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen pendientes. El catálogo de Fase 1
+  (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) quedó **Verified** con
+  el tour **G** de `VCGameplayDemo` (log y confirmación visual).
   `VCTerritory` se retiró como mod. Ver
   [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).

@@ -20,19 +20,28 @@ namespace VCGameplayDemo
     ///   <item>Run a catalog tour with <b>G</b>: <see cref="MapObject"/>, <see cref="Pickup"/>,
     ///     <see cref="Stats"/>, <see cref="Hud"/>, <see cref="Fx"/>, <see cref="Camera"/> and
     ///     <see cref="Audio"/>, also inside a <see cref="MissionScope"/>.</item>
+    ///   <item>Run the stateful batch with <b>H</b>: <see cref="Gang"/>, <see cref="Txd"/>,
+    ///     <see cref="Phone"/>, <see cref="Garage"/> and <see cref="Restart"/>.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.3.0", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.0", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,H",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
-            "misión con limpieza automática, tour del catálogo y wait.")]
+            "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
     public sealed class GameplayDemoScript : Script
     {
         private static readonly string[] ObjectCandidates =
         {
             "crate", "barrel1", "barrel2", "bin", "hydrant", "table"
         };
+
+        // Public phone from the Sanny example (Ocean Beach), used when the player is not
+        // already standing next to one.
+        private static readonly CVector KnownPhone = new CVector(198f, -881f, 9f);
+
+        // VC has no destroy-garage command, so create exactly one per session, far from the map.
+        private static Garage _statefulGarage;
 
         private bool _stopRequested;
 
@@ -102,7 +111,7 @@ namespace VCGameplayDemo
 
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
-                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, U = salir.", 8000);
+                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, H = estado, U = salir.", 8000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -177,6 +186,13 @@ namespace VCGameplayDemo
                         // Fase 1 pendiente: object, pickup, stats, HUD, FX, camera and audio,
                         // all inside their own scope and deleted without a finally.
                         yield return CatalogTour();
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.H))
+                    {
+                        // Stateful batch: gang table, txd, phone, garage and restart. It reads
+                        // before writing so the world ends the pass exactly as it started.
+                        yield return StatefulTour();
                     }
 
                     territories.Update(Game.Player.Placement.pos);
@@ -348,6 +364,157 @@ namespace VCGameplayDemo
                         4000);
                 }
             }
+        }
+
+        /// <summary>
+        /// Stateful batch: <see cref="Gang"/>, <see cref="Txd"/>, <see cref="Phone"/>,
+        /// <see cref="Garage"/> and <see cref="Restart"/>. The gang values are read and written
+        /// back unchanged, the dictionary is loaded and removed, the phone rings for a moment,
+        /// one script garage is created per session (VC has no garage destroy command) and the
+        /// respawn override is applied and cancelled. Nothing is left in a changed state.
+        /// </summary>
+        private IEnumerator StatefulTour()
+        {
+            CVector origin = Game.Player.Placement.pos;
+
+            // Gang: read all nine slots, then write back the Cuban slot with its own values.
+            for (int i = 0; i < 9; i++)
+            {
+                GangId gang = (GangId)i;
+                int ped0, ped1, weapon0, weapon1;
+                int carId = Gang.GetCarModelId(gang);
+                Gang.GetPedModelIds(gang, out ped0, out ped1);
+                Gang.GetWeaponIds(gang, out weapon0, out weapon1);
+                Diagnostics.Info("GTASDK.Gameplay: gang " + gang + " coche=" + carId +
+                    " peds=" + ped0 + "/" + ped1 + " armas=" + weapon0 + "/" + weapon1);
+            }
+
+            try
+            {
+                GangId cuban = GangId.Cuban;
+                int carId = Gang.GetCarModelId(cuban);
+                int ped0, ped1, weapon0, weapon1;
+                Gang.GetPedModelIds(cuban, out ped0, out ped1);
+                Gang.GetWeaponIds(cuban, out weapon0, out weapon1);
+                Gang.SetCarModel(cuban, Model.FromId(carId));
+                Gang.SetPedModels(cuban, Model.FromId(ped0), Model.FromId(ped1));
+                Gang.SetWeapons(cuban, (eWeaponType)weapon0, (eWeaponType)weapon1);
+                Gang.SetAttackPlayerWithCops(GangId.Gang9, false);
+                Diagnostics.Info("GTASDK.Gameplay: gang " + cuban +
+                    " reescrito con sus mismos valores (sin cambio neto)");
+            }
+            catch (GameplayException e)
+            {
+                Diagnostics.Warn("GTASDK.Gameplay: gang sin escritura: " + e.Message);
+            }
+
+            // Txd: load a frontend dictionary (not used during gameplay) and a sprite, then
+            // remove it. Unloading cannot break the HUD: it is a script-loaded dictionary.
+            bool txdLoaded = false;
+            try
+            {
+                Txd.LoadDictionary("fronten1");
+                txdLoaded = true;
+            }
+            catch (GameplayException e)
+            {
+                Diagnostics.Warn("GTASDK.Gameplay: txd sin cargar: " + e.Message);
+            }
+
+            if (txdLoaded)
+            {
+                yield return Wait.Ms(500);
+                Txd.LoadSprite(1, "fronten1");
+                Diagnostics.Info("GTASDK.Gameplay: txd fronten1 con sprite 1 cargado");
+                yield return Wait.Ms(300);
+                Txd.Remove();
+                Diagnostics.Info("GTASDK.Gameplay: txd fronten1 retirado");
+            }
+
+            // Phone: ring the nearest public phone for a moment.
+            Phone publicPhone = FindPhoneNear(origin);
+            if (publicPhone.Exists)
+            {
+                publicPhone.TurnOn();
+                Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " sonando");
+                yield return Wait.Ms(1200);
+                publicPhone.TurnOff();
+                Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " apagado");
+            }
+            else
+            {
+                Diagnostics.Warn("GTASDK.Gameplay: sin teléfono público cerca; " +
+                    "acércate a una cabina y pulsa H otra vez.");
+            }
+
+            // Garage: create one per session outside the map, then open and close it.
+            if (!_statefulGarage.Exists)
+            {
+                CVector far = new CVector(-1600f, 1600f, 20f);
+                _statefulGarage = Garage.Create(
+                    far + new CVector(-4f, -4f, 0f),
+                    far + new CVector(0f, -6f, 0f),
+                    far + new CVector(4f, 4f, 4f),
+                    GarageType.ForScriptToOpen);
+                Diagnostics.Info("GTASDK.Gameplay: garaje " + _statefulGarage +
+                    " creado fuera del mapa (una vez por sesión)");
+            }
+
+            if (_statefulGarage.Exists)
+            {
+                _statefulGarage.Open();
+                yield return Wait.Ms(1000);
+                bool opened = _statefulGarage.IsOpen;
+                _statefulGarage.Close();
+                yield return Wait.Ms(1000);
+                bool closed = _statefulGarage.IsClosed;
+                Diagnostics.Info("GTASDK.Gameplay: garaje " + _statefulGarage +
+                    " open=" + opened + " closed=" + closed);
+            }
+            else
+            {
+                Diagnostics.Warn("GTASDK.Gameplay: el juego no creó el garaje (handle inválido).");
+            }
+
+            // Restart: transient override, cancelled right away.
+            Restart.OverrideNext(origin + new CVector(5f, 0f, 0f), 90f);
+            Restart.CancelOverride();
+            Diagnostics.Info("GTASDK.Gameplay: restart override aplicado y cancelado");
+
+            Text.Print("Lote de estado: gang, txd, teléfono, garaje y restart probados.", 4000);
+            Diagnostics.Info("GTASDK.Gameplay: lote de estado terminado");
+        }
+
+        /// <summary>
+        /// Finds a public phone: first at the player, then at the known Ocean Beach phone, then
+        /// in rings around the player. Returns an invalid <see cref="Phone"/> if none is near.
+        /// </summary>
+        private static Phone FindPhoneNear(CVector origin)
+        {
+            Phone phone = Phone.Grab(origin);
+            if (phone.Exists)
+                return phone;
+
+            phone = Phone.Grab(KnownPhone);
+            if (phone.Exists)
+                return phone;
+
+            for (int radius = 4; radius <= 32; radius *= 2)
+            {
+                for (int step = 0; step < 8; step++)
+                {
+                    double angle = System.Math.PI * step / 4.0;
+                    CVector point = origin + new CVector(
+                        (float)System.Math.Cos(angle) * radius,
+                        (float)System.Math.Sin(angle) * radius,
+                        0f);
+                    phone = Phone.Grab(point);
+                    if (phone.Exists)
+                        return phone;
+                }
+            }
+
+            return default(Phone);
         }
 
         /// <summary>
