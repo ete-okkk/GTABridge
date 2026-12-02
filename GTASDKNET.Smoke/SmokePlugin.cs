@@ -31,18 +31,29 @@ namespace GTASDKNET.Smoke
     public class SmokePlugin : VCPlugin, IPlugin
     {
         // =====================================================================
-        //  Modelos: uno de CADA subtipo de CVehicle (regla dura 12).
-        //  Crear una moto como CAutomobile termina en CMatrix::Attach con puntero
-        //  nulo, asi que el smoke tiene que tocar todos los constructores.
+        //  Modelos: uno de CADA subclase de CVehicle (regla dura 12).
+        //  En Vice City el handler CREATE_CAR (0x44A1F3) sólo distingue barco y
+        //  moto: todo lo demás (coches, helicópteros y aviones) es CAutomobile y
+        //  lo que hace volar a maverick/deaddodo son los flags del handling.
+        //  CHeli y CPlane son el sistema ambiental: el juego los crea con sus
+        //  propios ctors, así que se prueban aparte.
         // =====================================================================
         private static readonly string[] VehicleModels =
         {
-            "landstal",  // AUTOMOBILE
-            "pcj600",    // BIKE
-            "speeder",   // BOAT
-            "maverick",  // HELI
-            "dodo",      // PLANE
-            "freight",   // TRAIN
+            "landstal",  // car        -> CAutomobile
+            "pcj600",    // bike       -> CBike
+            "speeder",   // boat       -> CBoat
+            "maverick",  // helicopter -> CAutomobile (vuela por handling)
+            "deaddodo",  // plane      -> CAutomobile (vuela por handling)
+        };
+
+        private static readonly string[] VehicleExpected =
+        {
+            "CAutomobile",
+            "CBike",
+            "CBoat",
+            "CAutomobile",
+            "CAutomobile",
         };
 
         /// <summary>Frames to sample events before checking them (~2 seconds at 30 fps).</summary>
@@ -270,49 +281,69 @@ namespace GTASDKNET.Smoke
 
         private void CheckVehicles()
         {
-            foreach (string model in VehicleModels)
+            for (int i = 0; i < VehicleModels.Length; i++)
+                CheckVehicleClass(VehicleModels[i], CVehicle.Create, VehicleExpected[i], 1);
+
+            // Subclases que CREATE_CAR nunca devuelve: las instancia el sistema ambiental
+            // con sus propios ctors (0x5AF7F0 y 0x5B2B50).
+            CheckVehicleClass("chopper", (id, by) => new CHeli(id, by), "CHeli", 4);
+            CheckVehicleClass("deaddodo", (id, by) => new CPlane(id, by), "CPlane", 4);
+            Report("CTrain: Vice City no tiene modelos de tren en los .ide (omitido)");
+        }
+
+        /// <summary>
+        /// Streams <paramref name="model"/>, creates it with <paramref name="create"/>,
+        /// detaches it from the world and checks the resulting subclass.
+        /// </summary>
+        private void CheckVehicleClass(string model, Func<int, byte, CVehicle> create,
+            string expected, byte createdBy)
+        {
+            try
             {
-                try
+                int id;
+                CBaseModelInfo info = CModelInfo.GetModelInfo(model, out id);
+
+                if (info == null || !CModelInfo.IsVehicleModel(id))
                 {
-                    int id;
-                    CBaseModelInfo info = CModelInfo.GetModelInfo(model, out id);
-
-                    if (info == null || !CModelInfo.IsVehicleModel(id))
-                    {
-                        Check("modelo '" + model + "' resuelve", false, 0);
-                        continue;
-                    }
-
-                    CStreaming.RequestModel(id, StreamingFlags.PriorityRequest);
-                    CStreaming.LoadAllRequestedModels(false);
-
-                    if (CStreaming.GetInfoForModel(id).LoadState != StreamingLoadState.Loaded)
-                    {
-                        Report("vehiculo '" + model + "' (#" + id + "): aun cargando, se omite");
-                        continue;
-                    }
-
-                    // Correct subclass, same dispatch the game uses in CREATE_CAR.
-                    CVehicle vehicle = CVehicle.Create(id, 1);
-                    if (vehicle == null || vehicle.BaseAddress == 0)
-                    {
-                        Check("crear '" + model + "'", false, 0);
-                        continue;
-                    }
-
-                    vehicle.State = 4; // abandonado por el jugador
-
-                    // Detached from the world immediately: the run must not leave cars
-                    // around the player. The pool slot stays until the game exits.
-                    CWorld.Remove(vehicle);
-
-                    Check("crear '" + model + "' (#" + id + ") -> " + vehicle.GetType().Name,
-                        true, 0);
+                    Check("modelo '" + model + "' resuelve", false, 0);
+                    return;
                 }
-                catch (Exception ex)
+
+                CStreaming.RequestModel(id, StreamingFlags.PriorityRequest);
+                CStreaming.LoadAllRequestedModels(false);
+
+                if (CStreaming.GetInfoForModel(id).LoadState != StreamingLoadState.Loaded)
                 {
-                    Check("crear '" + model + "' lanzo " + ex.GetType().Name, false, 0);
+                    Report("vehiculo '" + model + "' (#" + id + "): aun cargando, se omite");
+                    return;
                 }
+
+                CVehicle vehicle = create(id, createdBy);
+                if (vehicle == null || vehicle.BaseAddress == 0)
+                {
+                    Check("crear '" + model + "'", false, 0);
+                    return;
+                }
+
+                vehicle.State = 4; // abandonado por el jugador
+
+                // Detached from the world immediately: the run must not leave cars
+                // around the player. The pool slot stays until the game exits.
+                CWorld.Remove(vehicle);
+
+                string actual = vehicle.GetType().Name;
+                Check("crear '" + model + "' (#" + id + ") -> " + actual, actual == expected, 0);
+
+                // El tipo del .ide no dice si vuela: lo dice el handling.
+                if (model == "maverick")
+                {
+                    Check("maverick: GetVehicleAppearance() == HELI",
+                        vehicle.GetVehicleAppearance() == eVehicleAppearance.VEHICLE_APPEARANCE_HELI, 0);
+                }
+            }
+            catch (Exception ex)
+            {
+                Check("crear '" + model + "' lanzo " + ex.GetType().Name, false, 0);
             }
         }
 

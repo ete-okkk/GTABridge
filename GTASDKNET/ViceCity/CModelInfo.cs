@@ -170,6 +170,18 @@ namespace GTASDK.ViceCity
             return mi != null && mi.GetModelType() == eModelInfoType.MODEL_INFO_VEHICLE;
         }
 
+        /// <summary>
+        /// Tipo declarado en el <c>.ide</c> (<c>eVehicleType</c>): <c>car</c>, <c>boat</c>,
+        /// <c>bike</c>, <c>heli</c>, <c>plane</c> o <c>train</c>.
+        ///
+        /// <para>
+        /// <b>No</b> dice cómo se comporta el modelo ni qué clase crea el juego: en Vice City
+        /// los helicópteros y aviones están declarados como <c>car</c> (<c>maverick</c>,
+        /// <c>hunter</c>, <c>sparrow</c>…). Para eso usa
+        /// <see cref="CVehicle.GetVehicleAppearance"/> sobre una instancia (bits 16-19 del
+        /// handling) y <see cref="CVehicle.Create"/> para crearla como el script.
+        /// </para>
+        /// </summary>
         public static eVehicleType GetVehicleModelType(int modelId)
         {
             CBaseModelInfo mi = GetModelInfo(modelId);
@@ -181,8 +193,11 @@ namespace GTASDK.ViceCity
         public static bool IsBikeModel(int modelId) => Call_IsBikeModel(modelId);
         public static bool IsCarModel(int modelId) => Call_IsCarModel(modelId);
         public static bool IsBoatModel(int modelId) => Call_IsBoatModel(modelId);
+        /// <summary>¿El <c>.ide</c> lo declara <c>heli</c>? (En VC casi ninguno: los helicópteros son <c>car</c>; ver <see cref="GetVehicleModelType"/>.)</summary>
         public static bool IsHeliModel(int modelId) => GetVehicleModelType(modelId) == eVehicleType.VEHICLE_HELI;
+        /// <summary>¿El <c>.ide</c> lo declara <c>plane</c>? (En VC sólo <c>deaddodo</c> y <c>airtrain</c>.)</summary>
         public static bool IsPlaneModel(int modelId) => GetVehicleModelType(modelId) == eVehicleType.VEHICLE_PLANE;
+        /// <summary>¿El <c>.ide</c> lo declara <c>train</c>? (Vice City no tiene ninguno.)</summary>
         public static bool IsTrainModel(int modelId) => GetVehicleModelType(modelId) == eVehicleType.VEHICLE_TRAIN;
 
         // No existen en Vice City.

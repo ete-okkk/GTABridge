@@ -1,5 +1,5 @@
 {
- "count": 329,
+ "count": 330,
  "types": [
   {
    "id": "_CMatrix",
@@ -24122,10 +24122,9 @@
      ],
      "sig": "public static eVehicleType GetVehicleModelType(int modelId)",
      "isStatic": true,
-     "summary": "Devuelve el tipo de vehículo (eVehicleType) del modelo.",
+     "summary": "Tipo declarado en el .ide ( eVehicleType ): car , boat , bike , heli , plane o train . No dice cómo se comporta el modelo ni qué clase crea el juego: en Vice City los helicópteros y aviones están declarados como car ( maverick , hunter , sparrow …). Para eso usa sobre una instancia (bits 16-19 del handling) y para crearla como el script.",
      "returnsDoc": "",
-     "note": "",
-     "auto": true
+     "note": ""
     },
     {
      "kind": "method",
@@ -24202,10 +24201,9 @@
      ],
      "sig": "public static bool IsHeliModel(int modelId)",
      "isStatic": true,
-     "summary": "Comprueba si helicóptero modelo.",
+     "summary": "¿El .ide lo declara heli ? (En VC casi ninguno: los helicópteros son car ; ver .)",
      "returnsDoc": "",
-     "note": "",
-     "auto": true
+     "note": ""
     },
     {
      "kind": "method",
@@ -24222,10 +24220,9 @@
      ],
      "sig": "public static bool IsPlaneModel(int modelId)",
      "isStatic": true,
-     "summary": "Comprueba si avión modelo.",
+     "summary": "¿El .ide lo declara plane ? (En VC sólo deaddodo y airtrain .)",
      "returnsDoc": "",
-     "note": "",
-     "auto": true
+     "note": ""
     },
     {
      "kind": "method",
@@ -24242,10 +24239,9 @@
      ],
      "sig": "public static bool IsTrainModel(int modelId)",
      "isStatic": true,
-     "summary": "Comprueba si tren modelo.",
+     "summary": "¿El .ide lo declara train ? (Vice City no tiene ninguno.)",
      "returnsDoc": "",
-     "note": "",
-     "auto": true
+     "note": ""
     },
     {
      "kind": "method",
@@ -59489,6 +59485,17 @@
     },
     {
      "kind": "method",
+     "name": "GetVehicleAppearance",
+     "returns": "eVehicleAppearance",
+     "params": [],
+     "sig": "public eVehicleAppearance GetVehicleAppearance()",
+     "isStatic": false,
+     "summary": "CVehicle::GetVehicleAppearance (VC 1.0 EN: 0x5BAA80): cómo se comporta el vehículo, leído de los bits 16-19 de tHandlingData::uFlags (0 = coche, 0x10000 = moto, 0x20000 = helicóptero, 0x40000 = avión, 0x80000 = barco). En Vice City esto es lo que decide si un modelo vuela, no la clase ni el tipo del .ide : el maverick está declarado como car y el juego lo crea como , pero sus flags de handling lo hacen volar como helicóptero ( ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Create",
      "returns": "CVehicle",
      "params": [
@@ -59502,12 +59509,12 @@
        "name": "createdBy",
        "type": "byte",
        "mods": [],
-       "summary": "Tipo de creación (1 = normal, 2 = script/misión)."
+       "summary": "Tipo de creación ( eVehicleCreatedBy : 1 = tráfico aleatorio, 2 = script/misión, 3 = aparcado, 4 = permanente)."
       }
      ],
      "sig": "public static CVehicle Create(int modelIndex, byte createdBy)",
      "isStatic": true,
-     "summary": "Crea un vehículo del tipo correcto a partir del id de modelo, replicando el despacho por que hace el handler CREATE_CAR del juego (jump table 0x6DB7C4, VC 1.0 EN). Es imprescindible: crear, por ejemplo, una moto como descuadra el layout y el juego acaba en CMatrix::Attach (0x4DFB00) con un puntero nulo en las ruedas → cuelgue (0xC0000005).",
+     "summary": "Crea un vehículo con la misma clase que el handler CREATE_CAR del juego (VC 1.0 EN: 0x44A1F3): barco → , moto → y todo lo demás → . El handler real sólo llama a CModelInfo::IsBoatModel (0x55F540) y a CModelInfo::IsBikeModel (0x55F4E0); no hay ramas para coche, helicóptero, avión ni tren. En Vice City los helicópteros y aviones del script son y vuelan por los flags del handling (ver ). y son las clases del sistema ambiental (helicópteros de policía/aleatorios y aviones con ruta), que el juego instancia con sus propios ctors. no se usa: Vice City no tiene modelos de tren en los .ide . Es imprescindible respetar el despacho: crear una moto como descuadra el layout y el juego acaba en CMatrix::Attach (0x4DFB00) con un puntero nulo en las ruedas → cuelgue (0xC0000005).",
      "returnsDoc": "",
      "note": ""
     },
@@ -69074,6 +69081,52 @@
      "name": "GRADIENT",
      "value": "3",
      "num": 3,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
+   "id": "eVehicleAppearance",
+   "name": "eVehicleAppearance",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK.ViceCity",
+   "base": null,
+   "summary": "Cómo se comporta un vehículo, según plugin-sdk VC ( eVehicleApperance , con la errata original corregida). Lo devuelve leyendo los bits 16-19 de tHandlingData::uFlags . No confundir con , que es el tipo declarado en el .ide ( car / boat / bike / heli / plane ). En Vice City los helicópteros y aviones están declarados como car : lo que los hace volar es este valor.",
+   "remarks": "",
+   "file": "GTASDKNET/ViceCity/eVehicleAppearance.cs",
+   "line": 15,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "VEHICLE_APPEARANCE_AUTOMOBILE",
+     "value": "1",
+     "num": 1,
+     "summary": ""
+    },
+    {
+     "name": "VEHICLE_APPEARANCE_BIKE",
+     "value": "2",
+     "num": 2,
+     "summary": ""
+    },
+    {
+     "name": "VEHICLE_APPEARANCE_HELI",
+     "value": "3",
+     "num": 3,
+     "summary": ""
+    },
+    {
+     "name": "VEHICLE_APPEARANCE_BOAT",
+     "value": "4",
+     "num": 4,
+     "summary": ""
+    },
+    {
+     "name": "VEHICLE_APPEARANCE_PLANE",
+     "value": "5",
+     "num": 5,
      "summary": ""
     }
    ],
