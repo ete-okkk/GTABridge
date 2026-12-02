@@ -24,9 +24,11 @@ y sus métodos llaman a las funciones del binario.
   `World`, `Clock`, `Text`/`Hud`, `Territory` con área en radar/mapa y captura, y `Car` con
   streaming explícito; limpieza completa con **U**). Fase 2 **cerrada en partida**: `MissionScope`
   con limpieza automática por script, `Roads` y `Zone` validados con **R** (taxi, nodo con rumbo,
-  limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). `Gang`, `Garage`, `Restart`, `Phone`, `Txd`
-  se ejercitan con el lote **B** de `VCGameplayDemo` (pendiente de la pasada en partida); los
-  vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen pendientes. El catálogo de Fase 1
+  limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). El lote **B** de `VCGameplayDemo` se pasó en
+  partida (demo 0.4.2): `Gang` (9 slots), `Txd`, `Phone` (sonó 3 veces) y `Restart` sin AV; el
+  cierre del `Garage` quedó pendiente de tipo/espera y la 0.4.3 lo corrige, junto con la
+  reutilización de la cabina. Los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
+  pendientes. El catálogo de Fase 1
   (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) quedó **Verified** con
   el tour **G** de `VCGameplayDemo` (log y confirmación visual).
   `VCTerritory` se retiró como mod. Ver

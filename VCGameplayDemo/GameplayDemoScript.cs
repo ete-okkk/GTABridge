@@ -25,7 +25,7 @@ namespace VCGameplayDemo
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.2", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.3", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
@@ -42,6 +42,11 @@ namespace VCGameplayDemo
 
         // VC has no destroy-garage command, so create exactly one per session, far from the map.
         private static Garage _statefulGarage;
+
+        // GRAB_PHONE reserves a booth for the whole session (even after TurnOff), so reuse the
+        // handle while the player is next to it instead of consuming the neighbours on every
+        // press. Moving to another phone area grabs one new booth.
+        private static Phone _statefulPhone;
 
         private bool _stopRequested;
 
@@ -431,24 +436,60 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: txd intro retirado");
             }
 
-            // Phone: ring the nearest public phone for a moment.
-            Phone publicPhone = FindPhoneNear(origin);
+            // Phone: ring a nearby public phone. GRAB_PHONE reserves the booth for the rest of
+            // the session (the script range never shrinks, not even after TURN_PHONE_OFF), so
+            // reuse the reserved booth while the player is close enough to hear it (the game
+            // rings it when the camera is within 60 m). Staying put reuses the same handle
+            // instead of consuming the neighbouring booths; moving to another phone area
+            // grabs one new booth.
+            if (_statefulPhone.Exists && !IsPhoneClose(_statefulPhone, origin))
+                _statefulPhone = default(Phone);
+            if (!_statefulPhone.Exists)
+                _statefulPhone = FindPhoneNear(origin);
+
+            Phone publicPhone = _statefulPhone;
             if (publicPhone.Exists)
             {
-                publicPhone.TurnOn();
-                Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone +
-                    " activado (suena si la cámara está cerca de la cabina)");
-                yield return Wait.Ms(1200);
-                publicPhone.TurnOff();
-                Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " apagado");
+                bool ringing = false;
+                try
+                {
+                    publicPhone.TurnOn();
+                    ringing = true;
+                }
+                catch (GameplayException e)
+                {
+                    // The cached handle can outlive a save load.
+                    _statefulPhone = default(Phone);
+                    Diagnostics.Warn("GTASDK.Gameplay: teléfono caducado: " + e.Message);
+                }
+
+                if (ringing)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone +
+                        " activado (suena si la cámara está cerca de la cabina)");
+                    yield return Wait.Ms(1200);
+                    try
+                    {
+                        publicPhone.TurnOff();
+                        Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " apagado");
+                    }
+                    catch (GameplayException e)
+                    {
+                        _statefulPhone = default(Phone);
+                        Diagnostics.Warn("GTASDK.Gameplay: teléfono caducado: " + e.Message);
+                    }
+                }
             }
             else
             {
-                Diagnostics.Warn("GTASDK.Gameplay: sin teléfono público a menos de 100 m; " +
-                    "acércate a una cabina y pulsa B otra vez.");
+                Diagnostics.Warn("GTASDK.Gameplay: sin cabina libre a menos de 100 m; " +
+                    "GRAB_PHONE reserva una cabina por llamada, así que si ya gastaste las de " +
+                    "esta zona hay que reiniciar la partida.");
             }
 
-            // Garage: create one per session outside the map, then open and close it.
+            // Garage: create one per session outside the map, then open and close it. The door
+            // is a state machine that moves ~0.035 units per frame, so a full swing takes about
+            // four seconds; the type must be ForScriptToOpenAndClose or Close is ignored.
             if (!_statefulGarage.Exists)
             {
                 CVector far = new CVector(-1600f, 1600f, 20f);
@@ -456,7 +497,7 @@ namespace VCGameplayDemo
                     far + new CVector(-4f, -4f, 0f),
                     far + new CVector(0f, -6f, 0f),
                     far + new CVector(4f, 4f, 4f),
-                    GarageType.ForScriptToOpen);
+                    GarageType.ForScriptToOpenAndClose);
                 Diagnostics.Info("GTASDK.Gameplay: garaje " + _statefulGarage +
                     " creado fuera del mapa (una vez por sesión)");
             }
@@ -464,10 +505,10 @@ namespace VCGameplayDemo
             if (_statefulGarage.Exists)
             {
                 _statefulGarage.Open();
-                yield return Wait.Ms(1000);
+                yield return Wait.Ms(4000);
                 bool opened = _statefulGarage.IsOpen;
                 _statefulGarage.Close();
-                yield return Wait.Ms(1000);
+                yield return Wait.Ms(4000);
                 bool closed = _statefulGarage.IsClosed;
                 Diagnostics.Info("GTASDK.Gameplay: garaje " + _statefulGarage +
                     " open=" + opened + " closed=" + closed);
@@ -497,6 +538,22 @@ namespace VCGameplayDemo
                 return phone;
 
             return Phone.Grab(KnownPhone);
+        }
+
+        /// <summary>True when the reserved booth is close enough for the camera to hear it.</summary>
+        private static bool IsPhoneClose(Phone phone, CVector position)
+        {
+            try
+            {
+                CVector booth = phone.Position;
+                float dx = booth.X - position.X;
+                float dy = booth.Y - position.Y;
+                return dx * dx + dy * dy <= 60f * 60f;
+            }
+            catch (GameplayException)
+            {
+                return false;
+            }
         }
 
         /// <summary>

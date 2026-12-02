@@ -11,10 +11,13 @@
 > incluidos). **Fase 2 cerrada en partida (2026-12):** `MissionScope` (el taxi, su blip y el modelo
 > se liberan solos a los 6 s), `Roads` (nodo y rumbo) y `Zone.At` (`STREET3`, `LEVEL_BEACH`,
 > densidades 10/12). El tour **G** quedó cerrado: `MapObject`, `Pickup`, `Stats`, `Audio`,
-> `Camera`, `Fx` y `Hud` están `Verified` (log y confirmación visual). `Gang`, `Garage`, `Restart`,
-> `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/`Plane`/`Tank` están implementados y pendientes de una
-> pasada específica (lote **B**). Tests puros en verde (128). Los métodos del catálogo que la demo
-> no ejercita siguen `Implementado`, no `Verified`.
+> `Camera`, `Fx` y `Hud` están `Verified` (log y confirmación visual). El lote **B** se pasó en
+> partida con la demo 0.4.2: `Gang` (9 slots), `Txd` (`intro`), `Phone` (sonó 3 veces) y
+> `Restart` funcionaron sin AV; `Garage` creó el handle y abrió/cerró, pero la demo usaba el tipo
+> 15 (ignora `Close`) y esperaba 1 s. La 0.4.3 corrige ambas cosas (tipo 19, 4 s, cabina
+> reutilizada) y queda la pasada final para marcar el lote. `Rc`/`Heli`/`Boat`/`Plane`/`Tank`
+> siguen pendientes de una pasada específica. Tests puros en verde (131). Los métodos del
+> catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
@@ -64,7 +67,7 @@
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
-| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Implementado; lote **B** de la demo listo, pendiente de la pasada en partida (§6.8) |
+| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Lote **B** ejercitado en partida (0.4.2) salvo el cierre del garaje; la 0.4.3 lo corrige y queda la pasada final (§6.8) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
 | Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (128 casos totales, 18 de gameplay) |
@@ -672,11 +675,34 @@ entidades, no deshace ajustes globales.
   Así la API nunca reproduce el camino `-1`. De paso se añadió `CPhoneInfo.GlobalAddress`
   (`0x817CF0`) al wrapper y se quitó de la demo el barrido en anillos, que ya era redundante
   (un radio menor que 100 m lo cubre la primera búsqueda).
-- **Nota:** la cabina solo suena si la cámara está a menos de 60 m (`m_visibleToCam`); el estado
+- **Nota 1:** `GRAB_PHONE` **reserva la cabina para toda la sesión**. El juego la mueve al rango
+  de script `m_aPhones[0..m_nScriptPhonesMax)`, que solo crece; `TURN_PHONE_OFF` solo cambia el
+  estado y no la devuelve al montón. Por eso, pulsar **B** varias veces junto a tres cabinas las
+  gastaba de una en una (`Phone(0)`, `Phone(1)`, `Phone(2)` y luego «sin cabina»). La demo
+  reutiliza el handle mientras la cabina esté a menos de 60 m (el radio en el que se oye); al
+  cambiar de zona graba una nueva. Un mod debe hacer lo mismo: `Grab` una vez por misión o zona,
+  no por frame.
+- **Nota 2:** la cabina solo suena si la cámara está a menos de 60 m (`m_visibleToCam`); el estado
   sí se activa y se apaga siempre. Para oírla, pulsa **B** cerca de una cabina.
 - **Prueba:** build y tests en verde; falta la pasada en partida con **B**.
 - **Regla:** antes de llamar a una función nativa que indexa una tabla con un resultado de
   búsqueda, comprueba que la búsqueda encontró algo. El juego no siempre valida `-1`.
+
+### 5.21 El garaje de script tarda ~2 s por hoja y `Close` no hace nada con el tipo 15
+
+- **Síntoma:** en la misma pasada, el log decía `garaje Garage(0) open=False closed=False` y, en
+  pulsaciones posteriores, `open=True closed=False`. Nunca se veía `closed=True`.
+- **Causa:** dos cosas a la vez. (1) La demo creaba `GarageType.ForScriptToOpen` (15), y
+  `CGarage::Update` para ese tipo solo trata `GS_OPENING`: no tiene rama `GS_CLOSING`, así que
+  `CLOSE_GARAGE` deja el garaje atascado en `GS_CLOSING` e `IsClosed` es siempre falso. El tipo
+  que abre y cierra es `ForScriptToOpenAndClose` (19). (2) La puerta es una máquina de estados:
+  `m_fDoorPos` avanza `0.035 * ms_fTimeStep` por frame (≈2,3 s por recorrido completo, no
+  instantáneo) y la demo solo esperaba 1 s.
+- **Solución:** la demo usa el tipo 19 y espera 4 s tras `Open` y tras `Close`. El log pasa a
+  `open=True closed=True`. La API no cambia: `Open`/`Close` son peticiones, no efectos inmediatos.
+- **Prueba:** build y tests en verde; falta la pasada en partida con **B**.
+- **Regla:** elige el `GarageType` por su comportamiento real (15 solo abre; 19 abre y cierra) y
+  no consultes `IsOpen`/`IsClosed` antes de que termine la animación.
 
 ---
 
@@ -867,18 +893,30 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 
 ### 6.8 Criterio de cierre del lote de estado — **pendiente**
 
-- [ ] **B** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
-- [ ] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
+- [x] **B** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
+- [x] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
       romper el HUD ni el radar.
 - [ ] `Phone.Grab` encuentra una cabina a menos de 100 m (o devuelve un teléfono inválido sin
       llamar al opcode); `TurnOn` lo activa y `TurnOff` lo apaga sin AV, aunque la cabina esté lejos
-      de la cámara (en ese caso no se oye).
-- [ ] `Garage.Create` devuelve un handle, `Open`/`Close` no lanzan y `IsOpen`/`IsClosed` responden.
-      El garaje se crea una sola vez por sesión y lejos de la ciudad.
-- [ ] `Restart.OverrideNext` + `CancelOverride` no lanzan y no cambian el respawn actual.
+      de la cámara (en ese caso no se oye). Pulsar **B** varias veces reutiliza el mismo
+      `Phone(n)` y no consume las cabinas vecinas.
+- [ ] `Garage.Create` devuelve un handle, `Open`/`Close` no lanzan y, con el tipo
+      `ForScriptToOpenAndClose` y 4 s de espera, `IsOpen`/`IsClosed` dan `True`. El garaje se crea
+      una sola vez por sesión y lejos de la ciudad.
+- [x] `Restart.OverrideNext` + `CancelOverride` no lanzan y no cambian el respawn actual.
 - [ ] El log recoge `gang`, `txd`, `teléfono`, `garaje` y `restart`; no hay AV ni excepciones.
 - [ ] Si todo pasa, mover `Gang` (lecturas y escritura), `Txd`, `Phone`, `Garage` y `Restart` a
       `Verified` en §2 y en el plan.
+
+**Evidencia (2026-12-02, 19:43–19:45, demo 0.4.2, `gtasdk-2026-12-02_194303.log`):** el lote se
+ejecutó varias veces sin AV ni excepciones. Los nueve `Gang` se leyeron (Cuban coche 164, peds
+83/84) y el cubano se reescribió con sus valores; `Txd` cargó `intro`, envió el sprite 1 y lo
+retiró; `Restart` aplicó y canceló el override; el `Garage(0)` se creó una vez, `Open`/`Close` no
+lanzaron y llegó a `open=True` en una pulsación posterior. Dos cosas quedaron mal en la demo, no
+en la API: `Phone.Grab` consumió una cabina por pulsación (`Phone(0)`, `Phone(1)`, `Phone(2)`;
+el usuario confirma que sonó tres veces y luego dejó de sonar, §5.20) y el garaje usaba el tipo 15
+(ignora `Close`) con esperas de 1 s (§5.21). La 0.4.3 reutiliza la cabina cercana y usa el tipo 19
+con 4 s; falta la pasada final.
 
 ---
 

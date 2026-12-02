@@ -34,6 +34,22 @@ namespace GTASDK.Gameplay
             get { return _bound && Handle >= 0; }
         }
 
+        /// <summary>
+        /// World position of the booth (the game ignores Z when grabbing). Throws a
+        /// <see cref="GameplayException"/> when the handle is no longer usable, for example
+        /// after loading another save.
+        /// </summary>
+        public CVector Position
+        {
+            get
+            {
+                if (!Exists || !IsUsable(Handle))
+                    throw GameplayException.Stale("teléfono", "Phone.Position");
+
+                return CPhoneInfo.Instance.GetPhone(Handle).Pos;
+            }
+        }
+
         /// <summary>Finds the phone at a 2D position (the game ignores Z).</summary>
         public static Phone Grab(CVector position)
         {
@@ -43,6 +59,12 @@ namespace GTASDK.Gameplay
         /// <summary>
         /// Finds the phone at an X/Y position. Returns an invalid <see cref="Phone"/> when there
         /// is no booth within 100 m, which is the radius the game uses.
+        ///
+        /// <para>
+        /// A successful grab <b>reserves that booth for the rest of the session</b>: the game
+        /// moves it into a script-only range that never shrinks, and <see cref="TurnOff"/> does
+        /// not release it. Grab once and keep the handle instead of calling this every frame.
+        /// </para>
         /// </summary>
         public static Phone Grab(float x, float y)
         {

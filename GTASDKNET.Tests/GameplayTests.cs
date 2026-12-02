@@ -93,6 +93,14 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
+        public void PhonePositionStaysOffTheGameUntilTheHandleIsBound()
+        {
+            // default(Phone).Handle is 0, not -1, so Position must check _bound before it
+            // touches gPhoneInfo: a test host has nothing at 0x817CF0.
+            Assert.Throws<GameplayException>(() => default(Phone).Position);
+        }
+
+        [Fact]
         public void AdoptingAThreadDoesNotAttachTheGame()
         {
             // The runtime learns the game thread from a real GameProcess/RestartGame event.
