@@ -436,7 +436,8 @@ del JSON sin reiniciar y el dev loop cerró, desplegó y relanzó el juego con e
    declaran la misma tecla. No registra nada: es documentación y diagnóstico.
 5. [x] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
    vieron (`RestartGame`, `MissionStart/End`, `CCutsceneMgr.Running`, transición de estado del
-   jugador, `Wasted`/`Busted`). Implementado; pendiente la pasada manual de aceptación.
+   jugador, `Wasted`/`Busted`) más el aviso de cada `GTAVCsf#.b` recién escrito. Implementado;
+   pendiente la pasada manual de aceptación.
 
 **Validación M2.1–M2.3:** `Diagnostics.Once` y el contexto/tinte de log cubiertos por tests fuera del
 juego (108); los alias de `SetPluginEnabled` también. **Probado en partida (2026-12):** F1 escribió

@@ -496,8 +496,9 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   cutscenes, wasted/busted) se lista en el log como manual.
   `GTASDK_SMOKE=guided` **no ejecuta la batería**: imprime el checklist y registra lo que el jugador
   hace (`RestartGame`, `MissionStart/End`, transiciones de `CCutsceneMgr.Running` y del estado del
-  jugador, `Wasted`/`Busted`). En ese modo **F7** muestra el estado acumulado y `Shutdown` escribe el
-  resumen; es la evidencia que se adjunta a un bug de guardado/cutscene.
+  jugador, `Wasted`/`Busted`) y avisa cuando aparece un `GTAVCsf#.b` recién escrito (guardado hecho
+  con el menú, CLEO o un mod; el smoke no guarda). En ese modo **F7** muestra el estado acumulado y
+  `Shutdown` escribe el resumen; es la evidencia que se adjunta a un bug de guardado/cutscene.
 - **CI** (`.github/workflows/ci.yml`, `windows-latest`): build del `.slnf` + tests + smoke con
   `-warnaserror`, `dotnet test`, `gen-api.js` **y fallo si `api.json`/`api-data.js` cambian**, y
   `pack.ps1` con los `.nupkg` como artefacto. `GTASDKLoader` **no** se compila en CI (`v141` y

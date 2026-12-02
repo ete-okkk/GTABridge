@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using GTASDK;
@@ -83,6 +84,14 @@ namespace GTASDKNET.Smoke
         private bool _guidedStateSeeded;
         private bool _guidedWasted;
         private bool _guidedBusted;
+        private int _guidedSaves;
+        private string _guidedSaveName;
+        private DateTime _guidedSaveStamp;
+        private int _guidedSaveProbe;
+        private bool _guidedTickLogged;
+
+        /// <summary>Frames between checks of the save folder (~1 second at 30 fps).</summary>
+        private const int SaveProbeFrames = 30;
 
         // Event counters.
         private int _gameTick;
@@ -146,11 +155,15 @@ namespace GTASDKNET.Smoke
             GameEvents.Wasted += OnGuidedWasted;
             GameEvents.Busted += OnGuidedBusted;
 
+            // Seed the stamp so the saves already on disk are not reported as new.
+            string existing;
+            _guidedSaveStamp = NewestSaveStamp(out existing);
+
             Report("=== modo guiado: haz estos pasos y mira el log ===");
             Report("  1. carga una partida (debe salir 'RestartGame')");
-            Report("  2. guarda y vuelve a cargar (otro 'RestartGame')");
-            Report("  3. entra y sali de una cutscene (empieza/termina)");
-            Report("  4. deja que te maten o arresten (Wasted/Busted)");
+            Report("  2. guarda (se detecta el fichero GTAVCsf#.b) y vuelve a cargar (otro 'RestartGame')");
+            Report("  3. si tu partida tiene cutscenes o misiones, entra y sal; si no, saltalo");
+            Report("  4. deja que te maten o arresten (Wasted/Busted); con VCTrainer, estrellas y espera");
             Report("  F7 = estado acumulado; al salir se escribe el resumen");
         }
 
@@ -253,6 +266,12 @@ namespace GTASDKNET.Smoke
         /// </summary>
         private void SampleGuided()
         {
+            if (!_guidedTickLogged)
+            {
+                _guidedTickLogged = true;
+                Report("guiado: ticks activos (el plugin recibe OnTick)");
+            }
+
             bool cutscene = CCutsceneMgr.Running;
             if (cutscene != _guidedCutsceneRunning)
             {
@@ -280,14 +299,71 @@ namespace GTASDKNET.Smoke
                 _guidedLastState = state;
                 Report("guiado: estado del jugador " + state + " (" + DescribePlayerState(state) + ")");
             }
+
+            ProbeSaves();
+        }
+
+        /// <summary>
+        /// Notices the save the player writes (CLEO, menu or a mod) by watching the mtime of
+        /// <c>GTAVCsf#.b</c>. It never saves: the guided run only records evidence, so a
+        /// stripped <c>main.scm</c> without cutscenes can still cover save/load.
+        /// </summary>
+        private void ProbeSaves()
+        {
+            if (++_guidedSaveProbe < SaveProbeFrames)
+                return;
+            _guidedSaveProbe = 0;
+
+            string name;
+            DateTime stamp = NewestSaveStamp(out name);
+            if (stamp <= _guidedSaveStamp)
+                return;
+
+            _guidedSaveStamp = stamp;
+            _guidedSaves++;
+            _guidedSaveName = name;
+            Report(string.Format(CultureInfo.InvariantCulture,
+                "guiado: guardado escrito #{0} ({1}, {2:HH:mm:ss})",
+                _guidedSaves, name ?? "?", stamp));
+        }
+
+        /// <summary>Newest <c>GTAVCsf#.b</c> in the VC save folder, or <see cref="DateTime.MinValue"/>.</summary>
+        private static DateTime NewestSaveStamp(out string name)
+        {
+            name = null;
+            try
+            {
+                string dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "GTA Vice City User Files");
+                if (!Directory.Exists(dir))
+                    return DateTime.MinValue;
+
+                DateTime newest = DateTime.MinValue;
+                foreach (string file in Directory.GetFiles(dir, "GTAVCsf*.b"))
+                {
+                    DateTime stamp = File.GetLastWriteTime(file);
+                    if (stamp > newest)
+                    {
+                        newest = stamp;
+                        name = Path.GetFileName(file);
+                    }
+                }
+                return newest;
+            }
+            catch (Exception)
+            {
+                return DateTime.MinValue;
+            }
         }
 
         private void ReportGuidedStatus()
         {
             Report(string.Format(CultureInfo.InvariantCulture,
-                "guiado estado: RestartGame={0}, misiones={1}/{2}, cutscenes={3}/{4}, " +
-                "wasted={5}, busted={6}, frames={7}, playerState={8} ({9})",
-                _guidedRestarts, _guidedMissionStarts, _guidedMissionEnds,
+                "guiado estado: RestartGame={0}, guardados={1} ({2}), misiones={3}/{4}, " +
+                "cutscenes={5}/{6}, wasted={7}, busted={8}, frames={9}, playerState={10} ({11})",
+                _guidedRestarts, _guidedSaves, _guidedSaveName ?? "-",
+                _guidedMissionStarts, _guidedMissionEnds,
                 _guidedCutsceneStarts, _guidedCutsceneEnds, _guidedWasted, _guidedBusted,
                 _frame, GameEvents.PlayerState, DescribePlayerState(GameEvents.PlayerState)));
         }

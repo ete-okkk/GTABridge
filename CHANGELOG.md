@@ -40,8 +40,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   al arrancar si dos declaran la misma (los ejemplos ya declaran `F6`/`F7` duplicados). No registra
   ni intercepta nada: cada plugin sigue consultando sus teclas.
 - **Smoke guiado**: `GTASDK_SMOKE=guided` no ejecuta la batería automática; imprime el checklist y
-  registra `RestartGame`, `MissionStart/End`, transiciones de cutscene y del estado del jugador y
-  `Wasted`/`Busted`. **F7** muestra el estado acumulado y `Shutdown` escribe el resumen.
+  registra `RestartGame`, `MissionStart/End`, transiciones de cutscene y del estado del jugador,
+  `Wasted`/`Busted`, y el aviso de cada `GTAVCsf#.b` recién escrito. **F7** muestra el estado
+  acumulado y `Shutdown` escribe el resumen.
 
 ### Corregido
 
