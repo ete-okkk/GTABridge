@@ -379,7 +379,7 @@ puerta de 64 KB/frame; `=== SMOKE OK ===` después de la sonda.
 
 ---
 
-### Fase 8 — Experiencia de modder *(≈6–7 días · P2)* — **en curso (2026-12)**
+### Fase 8 — Experiencia de modder *(≈6–7 días · P2)* — **cerrada (2026-12)**
 
 > **Objetivo:** que el trabajo diario de un modder —cambiar una línea, verla en el juego, entender por
 > qué falla y convivir con otros mods— deje de costar minutos por iteración. La API ya está completa;
@@ -670,9 +670,9 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 5 · Símbolos + codegen | 2 d | P2 | — |
 | 6 · Perf + dependencias | 3 d | P2 | — (cerrada) |
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
-| 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
+| 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) — cerrada |
 
-**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1, M2.1–M2.5 y M3.1–M3.4 validadas)**. Pendiente de la
+**Estado:** fases 0–8 cerradas; **Fase 8 validada en partida** (M1, M2.1–M2.5 y M3.1–M3.4). Pendiente de la
 puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto de
 requisitos ya están cubiertos.
 
@@ -845,8 +845,8 @@ Ver §5.3. Requisitos mínimos: versión de SDK (del log), mod + otros plugins, 
 
 ## Anexo D — Orden de ejecución recomendado
 
-> Histórico: es el orden con el que se ejecutaron las fases (0→1→2→3→4/5→6→7). Todas están cerradas.
-> La Fase 8 (M1→M2→M3) es trabajo posterior y **no** es requisito de la puerta de publicación.
+> Histórico: es el orden con el que se ejecutaron las fases (0→1→2→3→4/5→6→7). Todas están cerradas,
+> incluida la Fase 8 (M1→M2→M3), que era trabajo posterior y **no** requisito de la puerta de publicación.
 
 ```
 Fase 0 ─┬─> Fase 1 ─> Fase 2 ─> Fase 3 ─┬─> Fase 4 ─> Fase 6
