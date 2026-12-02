@@ -13,6 +13,12 @@ namespace GTASDK.ViceCity
         public const int _Size = 0xA30;
         public const int MaxPhones = 50;
 
+        /// <summary>Singleton <c>gPhoneInfo</c> (verificado en el binario: <c>Update</c> se llama con <c>ecx=0x817CF0</c>).</summary>
+        public const int GlobalAddress = 0x817CF0;
+
+        /// <summary><c>gPhoneInfo</c>: la tabla de cabinas que usa el juego.</summary>
+        public static CPhoneInfo Instance => new CPhoneInfo(GlobalAddress);
+
         // ---- Globales ----
         public const int PhoneEnableControlsTimerAddress = 0x7030E0;
         public const int DisplayingPhoneMessageAddress = 0x7030E4;

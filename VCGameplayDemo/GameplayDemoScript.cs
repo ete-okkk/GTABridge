@@ -25,7 +25,7 @@ namespace VCGameplayDemo
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.1", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.2", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
@@ -436,15 +436,16 @@ namespace VCGameplayDemo
             if (publicPhone.Exists)
             {
                 publicPhone.TurnOn();
-                Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " sonando");
+                Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone +
+                    " activado (suena si la cámara está cerca de la cabina)");
                 yield return Wait.Ms(1200);
                 publicPhone.TurnOff();
                 Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " apagado");
             }
             else
             {
-                Diagnostics.Warn("GTASDK.Gameplay: sin teléfono público cerca; " +
-                    "acércate a una cabina y pulsa H otra vez.");
+                Diagnostics.Warn("GTASDK.Gameplay: sin teléfono público a menos de 100 m; " +
+                    "acércate a una cabina y pulsa B otra vez.");
             }
 
             // Garage: create one per session outside the map, then open and close it.
@@ -486,8 +487,8 @@ namespace VCGameplayDemo
         }
 
         /// <summary>
-        /// Finds a public phone: first at the player, then at the known Ocean Beach phone, then
-        /// in rings around the player. Returns an invalid <see cref="Phone"/> if none is near.
+        /// Finds a public phone: first at the player, then at the known Ocean Beach phone.
+        /// Returns an invalid <see cref="Phone"/> if none is within the game's 100 m grab radius.
         /// </summary>
         private static Phone FindPhoneNear(CVector origin)
         {
@@ -495,26 +496,7 @@ namespace VCGameplayDemo
             if (phone.Exists)
                 return phone;
 
-            phone = Phone.Grab(KnownPhone);
-            if (phone.Exists)
-                return phone;
-
-            for (int radius = 4; radius <= 32; radius *= 2)
-            {
-                for (int step = 0; step < 8; step++)
-                {
-                    double angle = System.Math.PI * step / 4.0;
-                    CVector point = origin + new CVector(
-                        (float)System.Math.Cos(angle) * radius,
-                        (float)System.Math.Sin(angle) * radius,
-                        0f);
-                    phone = Phone.Grab(point);
-                    if (phone.Exists)
-                        return phone;
-                }
-            }
-
-            return default(Phone);
+            return Phone.Grab(KnownPhone);
         }
 
         /// <summary>

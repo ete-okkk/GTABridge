@@ -650,6 +650,34 @@ entidades, no deshace ajustes globales.
 - **Regla:** todo argumento de tipo `string` que viaje a un opcode debe pasar por `ScriptString` y
   respetar el límite de 7 caracteres. Los nombres de modelo no van por ahí (se resuelven a id).
 
+### 5.20 `GrabPhone` sin cabina cerca corrompe la tabla y crashea en `Update`
+
+- **Síntoma:** al pulsar **B**, el lote llegaba a `teléfono Phone(0) activado` y el juego moría con
+  una AV nativa (minidump `crash-20261202-193042`): `0xC0000005` en `0x0043CB2B`, leyendo la
+  dirección `0x5B`. Los pasos siguientes (garaje, restart) no llegaron a ejecutarse.
+- **Causa:** es un bug del propio juego. `CPhoneInfo::GrabPhone` (0x43C490) busca la cabina más
+  cercana a menos de 100 m y empieza con el índice a `-1`. Si **no hay ninguna** en ese radio no
+  corta: escribe `m_aPhones[-1].m_nState = 3` (que cae en `m_nMax`, dejándolo en 3), intercambia
+  un `CPhone` basura con el slot 0 y **devuelve 0 igualmente**. `TURN_PHONE_ON` pone ese slot a
+  estado 9 y, en el siguiente `CPhoneInfo::Update` (0x43C600), la rama de visibilidad hace
+  `m_pEntity->m_randomSeed`. El dump lo confirma: `EIP=0x43CB2B` (`movzx eax, word [ecx+5Ah]`),
+  `ECX=1` (el `m_pEntity` basura), `EBX=0x817CF0` (`gPhoneInfo`) y el faulting address `0x5B`.
+  La demo grababa primero en la posición del jugador (Ocean Beach, ~83/-848), donde no hay cabina
+  a menos de 100 m; la cabina conocida está en 198/-881.
+- **Solución:** `Phone.Grab` replica la búsqueda del juego **antes** de llamar al opcode:
+  recorre `gPhoneInfo.m_aPhones[m_nScriptPhonesMax..m_nMax)` (base `0x817CF0`), exige
+  `m_pEntity` legible y distancia 2D < 100 m, y devuelve `default(Phone)` si no hay candidata,
+  sin tocar la tabla. Después valida que el handle devuelto esté dentro del rango de script y que
+  su entidad siga siendo legible; `TurnOn` vuelve a comprobarlo antes de armar el estado 9.
+  Así la API nunca reproduce el camino `-1`. De paso se añadió `CPhoneInfo.GlobalAddress`
+  (`0x817CF0`) al wrapper y se quitó de la demo el barrido en anillos, que ya era redundante
+  (un radio menor que 100 m lo cubre la primera búsqueda).
+- **Nota:** la cabina solo suena si la cámara está a menos de 60 m (`m_visibleToCam`); el estado
+  sí se activa y se apaga siempre. Para oírla, pulsa **B** cerca de una cabina.
+- **Prueba:** build y tests en verde; falta la pasada en partida con **B**.
+- **Regla:** antes de llamar a una función nativa que indexa una tabla con un resultado de
+  búsqueda, comprueba que la búsqueda encontró algo. El juego no siempre valida `-1`.
+
 ---
 
 ## 6. Validación
@@ -695,11 +723,11 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
    terminar con la melodía de misión superada. A los pocos segundos el objeto, el pickup, sus
    blips y el modelo deben desaparecer solos; la ayuda y la corona son efectos del juego.
 9. Pulsa **B**: lote de estado. Lee los nueve slots de `Gang`, reescribe el cubano con sus mismos
-   valores, carga y retira el diccionario `intro`, busca un teléfono público cerca del jugador
-   (si no hay, avisa), lo hace sonar 1,2 s y lo apaga, crea un garaje de script fuera del mapa
-   (una sola vez por sesión, porque VC no tiene comando para destruirlo) y lo abre/cierra, y
-   aplica y cancela un `Restart.OverrideNext`. No debe cambiar nada visible ni dejar un garaje
-   dentro de la ciudad.
+   valores, carga y retira el diccionario `intro`, busca un teléfono público a menos de 100 m del
+   jugador (o usa la cabina conocida de Ocean Beach), lo activa 1,2 s y lo apaga, crea un garaje de
+   script fuera del mapa (una sola vez por sesión, porque VC no tiene comando para destruirlo) y lo
+   abre/cierra, y aplica y cancela un `Restart.OverrideNext`. No debe cambiar nada visible ni dejar
+   un garaje dentro de la ciudad.
 10. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
     `GTASDK.Gameplay: demo terminada.`
 11. Abre el log (`<plugins>\logs\...` o la consola) y busca:
@@ -718,7 +746,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
     - `[VCGameplayDemo] GTASDK.Gameplay: tour audio (melodía de misión superada)`
     - `[VCGameplayDemo] GTASDK.Gameplay: gang Cuban coche=... peds=... armas=...`
     - `[VCGameplayDemo] GTASDK.Gameplay: txd intro con sprite 1 enviado` / `retirado`
-    - `[VCGameplayDemo] GTASDK.Gameplay: teléfono Phone(n) sonando` / `apagado`
+    - `[VCGameplayDemo] GTASDK.Gameplay: teléfono Phone(n) activado...` / `apagado`
     - `[VCGameplayDemo] GTASDK.Gameplay: garaje Garage(n) ... open=... closed=...`
     - `[VCGameplayDemo] GTASDK.Gameplay: restart override aplicado y cancelado`
     - `[VCGameplayDemo] GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
@@ -813,7 +841,7 @@ otra partida con un scope abierto están cubiertos por los tests puros de `Missi
 repetirlos en partida la próxima vez que se toque esa ruta.
 
 **Pendiente de ejercitar:** `Gang`, `Garage`, `Restart`, `Phone`, `Txd` se ejercitan con el lote
-**H** de la demo (§6.8). `Rc`/`Heli`/`Boat`/`Plane`/`Tank` cambian estado global o necesitan
+**B** de la demo (§6.8). `Rc`/`Heli`/`Boat`/`Plane`/`Tank` cambian estado global o necesitan
 escenarios concretos y quedan para una pasada específica.
 
 ### 6.7 Criterio de cierre del tour de catálogo — **cerrado**
@@ -842,8 +870,9 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 - [ ] **B** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
 - [ ] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
       romper el HUD ni el radar.
-- [ ] `Phone.Grab` encuentra una cabina (o avisa de que no hay ninguna cerca); `TurnOn` la hace
-      sonar y `TurnOff` la apaga.
+- [ ] `Phone.Grab` encuentra una cabina a menos de 100 m (o devuelve un teléfono inválido sin
+      llamar al opcode); `TurnOn` lo activa y `TurnOff` lo apaga sin AV, aunque la cabina esté lejos
+      de la cámara (en ese caso no se oye).
 - [ ] `Garage.Create` devuelve un handle, `Open`/`Close` no lanzan y `IsOpen`/`IsClosed` responden.
       El garaje se crea una sola vez por sesión y lejos de la ciudad.
 - [ ] `Restart.OverrideNext` + `CancelOverride` no lanzan y no cambian el respawn actual.

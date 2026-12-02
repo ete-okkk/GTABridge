@@ -39163,6 +39163,29 @@
     },
     {
      "kind": "field",
+     "name": "GlobalAddress",
+     "type": "int",
+     "init": "0x817CF0",
+     "sig": "public const int GlobalAddress = 0x817CF0;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Singleton gPhoneInfo (verificado en el binario: Update se llama con ecx=0x817CF0 ).",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Instance",
+     "type": "CPhoneInfo",
+     "accessors": "get;",
+     "sig": "public static CPhoneInfo Instance { get; }",
+     "isStatic": true,
+     "summary": "gPhoneInfo : la tabla de cabinas que usa el juego.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
      "name": "PhoneEnableControlsTimerAddress",
      "type": "int",
      "init": "0x7030E0",
@@ -84295,7 +84318,7 @@
    "summary": "A public phone (Sanny's Phone ). Grab it at a 2D position, then turn it on to ring or off to stop it. Phone phone = Phone.Grab(new CVector(198f, -881f, 9f)); phone.TurnOn();",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Phone.cs",
-   "line": 14,
+   "line": 15,
    "members": [
     {
      "kind": "field",
@@ -84361,7 +84384,7 @@
      ],
      "sig": "public static Phone Grab(float x, float y)",
      "isStatic": true,
-     "summary": "Finds the phone at an X/Y position.",
+     "summary": "Finds the phone at an X/Y position. Returns an invalid when there is no booth within 100 m, which is the radius the game uses.",
      "returnsDoc": "",
      "note": ""
     },
