@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using GTASDK;
 using GTASDK.ViceCity;
@@ -110,6 +112,136 @@ namespace GTASDKNET.Tests
             {
                 Marshal.FreeHGlobal(entity);
                 Marshal.FreeHGlobal(vtable);
+            }
+        }
+
+        [Fact]
+        public void IsValidPointerRejectsNullUnalignedAndOutOfRange()
+        {
+            IntPtr block = Marshal.AllocHGlobal(64);
+            try
+            {
+                int address = block.ToInt32();
+
+                Assert.True(Memory.IsValidPointer(address, 16));
+                Assert.True(Memory.IsValidPointer(block, 16));
+
+                Assert.False(Memory.IsValidPointer(0, 4));
+                Assert.False(Memory.IsValidPointer(0x10, 4));
+                Assert.False(Memory.IsValidPointer(unchecked((int)0x80000000), 4)); // kernel space
+                Assert.False(Memory.IsValidPointer(0x1000, 4));                    // unmapped
+
+                // The wrappers expect 4-byte aligned objects; one byte past the start is a
+                // corrupt pointer, not a valid node (it would misread every field).
+                Assert.False(Memory.IsValidPointer(address + 1, 4));
+                Assert.True(Memory.IsValidPointer(address + 1, 4, 1)); // alignment check disabled
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(block);
+            }
+        }
+
+        [Fact]
+        public void TryReadPointerHonoursTheTargetSize()
+        {
+            IntPtr target = Marshal.AllocHGlobal(16);
+            IntPtr holder = Marshal.AllocHGlobal(4);
+            try
+            {
+                Memory.WriteInt32(holder.ToInt32(), target.ToInt32());
+
+                int pointer;
+                Assert.True(Memory.TryReadPointer(holder.ToInt32(), 4, out pointer));
+                Assert.Equal(target.ToInt32(), pointer);
+
+                // A node is only usable if the whole node is readable; a huge size can never
+                // fit in user space, so the check must fail and return zero.
+                Assert.False(Memory.TryReadPointer(holder.ToInt32(), 0x7FFFFFF0, out pointer));
+                Assert.Equal(0, pointer);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(holder);
+                Marshal.FreeHGlobal(target);
+            }
+        }
+
+        [Fact]
+        public void WalkLinkedListFollowsLinksAndStopsAtNull()
+        {
+            IntPtr nodes = Marshal.AllocHGlobal(3 * 0xC);
+            try
+            {
+                int n0 = nodes.ToInt32();
+                int n1 = n0 + 0xC;
+                int n2 = n1 + 0xC;
+
+                Memory.WriteInt32(n0 + 0x8, n1); // CPtrNode.m_pPrev
+                Memory.WriteInt32(n1 + 0x8, n2);
+                Memory.WriteInt32(n2 + 0x8, 0);  // end of list
+
+                Assert.Equal(new[] { n0, n1, n2 },
+                    new List<int>(Memory.WalkLinkedList(n0, 0xC, 0x8)).ToArray());
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(nodes);
+            }
+        }
+
+        [Fact]
+        public void WalkLinkedListBreaksCyclesAndCapsTheWalk()
+        {
+            IntPtr nodes = Marshal.AllocHGlobal(3 * 0xC);
+            try
+            {
+                int n0 = nodes.ToInt32();
+                int n1 = n0 + 0xC;
+                int n2 = n1 + 0xC;
+
+                Memory.WriteInt32(n0 + 0x8, n1);
+                Memory.WriteInt32(n1 + 0x8, n2);
+                Memory.WriteInt32(n2 + 0x8, n0); // cycle back to the head
+
+                var walked = new List<int>(Memory.WalkLinkedList(n0, 0xC, 0x8));
+                Assert.Equal(3, walked.Count);
+                Assert.Equal(3, walked.Distinct().Count());
+
+                // A cap bounds a chain that is long but not cyclic.
+                Memory.WriteInt32(n2 + 0x8, 0);
+                Assert.Equal(2, new List<int>(Memory.WalkLinkedList(n0, 0xC, 0x8, 2)).Count);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(nodes);
+            }
+        }
+
+        [Fact]
+        public void WalkLinkedListRejectsInvalidHeadsAndLinks()
+        {
+            Assert.Empty(Memory.WalkLinkedList(0, 0xC, 0x8));
+            Assert.Empty(Memory.WalkLinkedList(0x10, 0xC, 0x8));
+            Assert.Empty(Memory.WalkLinkedList(0x1000, 0xC, 0x8));
+
+            IntPtr node = Marshal.AllocHGlobal(0xC);
+            try
+            {
+                int n = node.ToInt32();
+                Memory.ZeroMemory(node, 0xC); // link must start as null, not allocator garbage
+                Assert.Equal(new[] { n }, Memory.WalkLinkedList(n, 0xC, 0x8).ToArray());
+
+                // The node itself is fine; the corrupt link stops the walk after yielding it.
+                Memory.WriteInt32(n + 0x8, 0x1000);
+                Assert.Equal(new[] { n }, Memory.WalkLinkedList(n, 0xC, 0x8).ToArray());
+
+                // Unaligned head: rejected before any field is read.
+                Assert.Empty(Memory.WalkLinkedList(n + 1, 0xC, 0x8));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(node);
             }
         }
     }

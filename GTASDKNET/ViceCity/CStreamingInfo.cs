@@ -45,13 +45,22 @@ namespace GTASDK.ViceCity
         public CStreamingInfo(IntPtr Address) => BaseAddress = Address.ToInt32();
         public CStreamingInfo(int Address) => BaseAddress = Address;
 
+        /// <summary>True when this streaming entry address passes the pointer checks.</summary>
+        public bool IsValid
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.IsValidPointer(BaseAddress, (int)_Size);
+        }
+
         public CStreamingInfo Next
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                int p = Memory.ReadInt32(BaseAddress + 0x0);
-                return p == 0 ? null : new CStreamingInfo(p);
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x0, (int)_Size, out p)
+                    ? new CStreamingInfo(p)
+                    : null;
             }
         }
 
@@ -60,8 +69,10 @@ namespace GTASDK.ViceCity
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                int p = Memory.ReadInt32(BaseAddress + 0x4);
-                return p == 0 ? null : new CStreamingInfo(p);
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x4, (int)_Size, out p)
+                    ? new CStreamingInfo(p)
+                    : null;
             }
         }
 

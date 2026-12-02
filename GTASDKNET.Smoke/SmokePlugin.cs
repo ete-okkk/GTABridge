@@ -174,6 +174,7 @@ namespace GTASDKNET.Smoke
             CheckOverlay();
             CheckFacade();
             CheckVehicles();
+            CheckLinkedLists();
             CheckMessages();
             ReportManual();
 
@@ -352,6 +353,82 @@ namespace GTASDKNET.Smoke
             catch (Exception ex)
             {
                 Check("crear '" + model + "' lanzo " + ex.GetType().Name, false, 0);
+            }
+        }
+
+        /// <summary>
+        /// Linked lists of the game: traverses a real sector through <see cref="CPtrList.Nodes"/>
+        /// (pointer validation + cycle detection per node) and the active script list through
+        /// <see cref="CTheScripts.ActiveScripts"/>. A corrupt node would otherwise be a native
+        /// access violation, which .NET Framework 4 cannot catch (rule 13).
+        /// </summary>
+        private void CheckLinkedLists()
+        {
+            try
+            {
+                CPlayerPed player = Game.Player;
+                if (player == null)
+                {
+                    Report("listas enlazadas: sin jugador, omitido");
+                    return;
+                }
+
+                CVector pos = player.Placement.pos;
+                CSector sector = CWorld.GetSectorForCoors(pos.X, pos.Y);
+
+                string[] names =
+                {
+                    "building", "buildingOverlap", "object", "objectOverlap",
+                    "vehicle", "vehicleOverlap", "ped", "pedOverlap", "dummy", "dummyOverlap",
+                };
+                CPtrList[] lists =
+                {
+                    sector.BuildingList, sector.BuildingOverlapList,
+                    sector.ObjectList, sector.ObjectOverlapList,
+                    sector.VehicleList, sector.VehicleOverlapList,
+                    sector.PedList, sector.PedOverlapList,
+                    sector.DummyList, sector.DummyOverlapList,
+                };
+
+                int total = 0;
+                int badTargets = 0;
+                for (int i = 0; i < lists.Length; i++)
+                {
+                    int count = 0;
+                    foreach (CPtrNode node in lists[i].Nodes())
+                    {
+                        count++;
+                        IntPtr target = node.m_pVoid;
+                        // Every sector list holds CEntity subclasses (vtable at +0).
+                        if (target != IntPtr.Zero && !Memory.IsValidObject(target.ToInt32()))
+                            badTargets++;
+                    }
+
+                    total += count;
+                    if (count > 0)
+                        Report("sector '" + names[i] + "': " + count + " nodo(s)");
+                }
+
+                Check("CWorld: el sector del jugador tiene nodos", total > 0, total);
+                Check("CPtrList: m_pVoid de todos los nodos es valido", badTargets == 0, 0);
+
+                int scripts = 0;
+                int badScripts = 0;
+                foreach (CRunningScript script in CTheScripts.ActiveScripts())
+                {
+                    if (!script.IsValid)
+                        badScripts++;
+                    scripts++;
+                }
+
+                Check("CRunningScript: todos los activos son legibles", badScripts == 0, 0);
+                Check("CTheScripts.ActiveScriptCount coincide con el recorrido",
+                    CTheScripts.ActiveScriptCount == scripts, scripts);
+                Report("scripts activos: " + scripts);
+            }
+            catch (Exception ex)
+            {
+                Check("listas enlazadas lanzaron " + ex.GetType().Name, false, 0);
             }
         }
 

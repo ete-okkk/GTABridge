@@ -256,23 +256,23 @@ Además (Fases C/E): `CPad`/`CControllerState`/`CKeyboardState`, `CTimer`, `CCam
 
 *Problema:* `ActiveScripts` crasheaba al leer `Name` (puntero inválido en lista enlazada) y `StartNewScript(0x1000)` spawnaba ped extra.
 
-**`CRunningScript.cs` — validación de punteros:**
-```csharp
-// Next/Previous: validan puntero ≠ 0, ≠ self-loop, alineado
-public CRunningScript Next { get { int p=Mem.ReadInt32(Base+0); return (p!=0&&p!=Base)?new(p):null; } }
+**Validación de punteros (Fase 5.3, generalizada):**
 
-// Name: try/catch + rango user-space (≤0x7FFFFFFF)
-get { try { int a=Base+8; if(a<0x10000||a>0x7FFFFFFF)return"<inv>"; return Mem.ReadString(a,7); } catch{return"<err>";} }
+```csharp
+// Memoria: un puntero solo es usable si es non-null, user-space, alineado y con sus
+// bytes legibles. TryReadPointer(targetSize) valida el nodo completo, no solo 4 bytes.
+Mem.IsValidPointer(addr, size, alignment);
+Mem.TryReadPointer(addr, targetSize, out ptr);
+
+// Cualquier lista enlazada se recorre con el walker comun: valida cabeza, nodo y enlace,
+// corta en null / puntero corrupto / ciclo (HashSet) y tiene tope (DefaultMaxListNodes).
+foreach (int node in Mem.WalkLinkedList(head, nodeSize, linkOffset)) { ... }
 ```
 
-**`CTheScripts.cs` — lista enlazada robusta:**
-```csharp
-// ActiveScriptsHead: valida pActiveScripts (user-space, alineado)
-get { int p=Mem.ReadInt32(0x975338); if(p==0||p<0x10000||p>0x7FFFFFFF||(p&3)!=0)return null; return new(p); }
-
-// ActiveScripts/ActiveScriptCount: HashSet anti-ciclos
-while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
-```
+Los wrappers exponen `IsValid` y un iterador seguro: `CPtrList.Nodes()`,
+`CEntryInfoList.Nodes()`, `CTheScripts.ActiveScripts()`; `CPtrNode`/`CEntryInfoNode`/
+`CRunningScript`/`CStreamingInfo` validan `Next`/`Previous` y sus setters no escriben en
+memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = node.Next`.
 
 **Direcciones VC 1.0 EN confirmadas/usadas en Fase D:**
 | Símbolo | Dirección | Uso |
@@ -302,8 +302,8 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 **Output params:** Tags `0x02`/`0x03` se escriben de vuelta por el juego en `ScriptParams` tras `ProcessOneCommand`.
 
 **Lecciones / Gotchas para futuras fases:**
-- **Validar SIEMPRE punteros** antes de dereferenciar en listas enlazadas del juego (Next/Prev/pActiveScripts). El kernel space (>0x7FFFFFFF) y self-loops crashean.
-- **Detectar ciclos** en listas enlazadas con `HashSet<int>` (visited addresses) — el juego puede tener corrupción o bucles.
+- **Validar SIEMPRE punteros** antes de dereferenciar en listas enlazadas del juego. Usa `Memory.WalkLinkedList` (o los iteradores `Nodes()`/`ActiveScripts()`): valida que el nodo esté completo, corta en kernel space, enlaces corruptos y self-loops.
+- **Detectar ciclos** con el `HashSet<int>` interno de `Memory.WalkLinkedList` (el juego puede tener corrupción o bucles) y respetar `DefaultMaxListNodes` como tope.
 - **`cond=False` en script temporal** es normal: nuestro `CRunningScript` privado no mantiene estado de condición igual que los scripts reales. **Los output params SÍ funcionan** (comparar `ScriptParams` antes/después).
 - **`StartNewScript` con offset aleatorio es peligroso**: `0x1000` cae dentro de `main.scm` → ejecuta bytecode real → spawnea entidades. Usar offsets de entry points conocidos o no testear aleatoriamente.
 - **`ScriptString` = 8 bytes fijos sin tag**: `Encoding.ASCII.GetBytes`, truncar a 7 chars + null. Los opcodes de string (PRINT_NOW, etc.) leen 8 bytes y luego llaman a helper `0x584F30`.

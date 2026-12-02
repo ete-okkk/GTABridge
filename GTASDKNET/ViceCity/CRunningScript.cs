@@ -10,24 +10,38 @@ namespace GTASDK.ViceCity
 {
     public class CRunningScript
     {
+        /// <summary>Size of a CRunningScript instance (plugin-sdk <c>VALIDATE_SIZE</c>).</summary>
+        public const int _Size = 0x88;
+
         public int BaseAddress;
 
         public CRunningScript(IntPtr Address) => BaseAddress = Address.ToInt32();
+
+        /// <summary>True when this script address passes the pointer checks (size 0x88 readable).</summary>
+        public bool IsValid
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.IsValidPointer(BaseAddress, _Size);
+        }
 
         public CRunningScript Next
         {
             get
             {
-                int ptr = Memory.ReadInt32(BaseAddress + 0x0);
-                return (ptr != 0 && ptr != BaseAddress) ? new CRunningScript((IntPtr)ptr) : null;
+                int ptr;
+                if (!Memory.TryReadPointer(BaseAddress + 0x0, _Size, out ptr) || ptr == BaseAddress)
+                    return null;
+                return new CRunningScript((IntPtr)ptr);
             }
         }
         public CRunningScript Previous
         {
             get
             {
-                int ptr = Memory.ReadInt32(BaseAddress + 0x4);
-                return (ptr != 0 && ptr != BaseAddress) ? new CRunningScript((IntPtr)ptr) : null;
+                int ptr;
+                if (!Memory.TryReadPointer(BaseAddress + 0x4, _Size, out ptr) || ptr == BaseAddress)
+                    return null;
+                return new CRunningScript((IntPtr)ptr);
             }
         }
 
@@ -37,19 +51,14 @@ namespace GTASDK.ViceCity
             // 8 bytes: 7 characters plus the null terminator.
             get
             {
-                try
-                {
-                    int nameAddr = BaseAddress + 0x8;
-                    // Validate address is in reasonable range (avoid kernel space > 0x7FFFFFFF)
-                    if (nameAddr < 0x10000 || nameAddr > 0x7FFFFFFF) return "<invalid>";
-                    return Memory.ReadString(nameAddr, 7);
-                }
-                catch
-                {
-                    return "<error>";
-                }
+                int nameAddr = BaseAddress + 0x8;
+                return Memory.IsReadable(nameAddr, 8) ? Memory.ReadString(nameAddr, 7) : "<invalid>";
             }
-            set => Memory.WriteString(BaseAddress + 0x8, value, 8);
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x8, 8))
+                    Memory.WriteString(BaseAddress + 0x8, value, 8);
+            }
         }
 
         public int IP

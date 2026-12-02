@@ -126,16 +126,7 @@ namespace GTASDK
         /// <param name="pointer">Target address, or 0 when it is not usable.</param>
         public static bool TryReadPointer(int address, out int pointer)
         {
-            pointer = 0;
-            if (!IsReadable(address, 4))
-                return false;
-
-            int value = ReadInt32(address);
-            if (value == 0 || !IsReadable(value, 4))
-                return false;
-
-            pointer = value;
-            return true;
+            return TryReadPointer(address, 4, out pointer);
         }
 
         /// <summary>Same as <see cref="TryReadPointer(int, out int)"/> for an <see cref="IntPtr"/>.</summary>
@@ -145,6 +136,99 @@ namespace GTASDK
             bool ok = TryReadPointer(address.ToInt32(), out value);
             pointer = (IntPtr)value;
             return ok;
+        }
+
+        /// <summary>
+        /// Reads a 32-bit pointer stored at <paramref name="address"/> and verifies that the
+        /// target is a usable object pointer: non-null, inside user space, aligned to
+        /// <paramref name="alignment"/> and with <paramref name="targetSize"/> readable bytes.
+        ///
+        /// <para>
+        /// The size matters for linked lists: checking only 4 bytes lets a node whose tail falls
+        /// on an unmapped page pass the check and fault later when a field is read.
+        /// </para>
+        /// </summary>
+        /// <param name="address">Where the pointer is stored.</param>
+        /// <param name="targetSize">Bytes that must be readable at the target.</param>
+        /// <param name="pointer">Target address, or 0 when it is not usable.</param>
+        /// <param name="alignment">Required alignment of the target (1 disables the check).</param>
+        public static bool TryReadPointer(int address, int targetSize, out int pointer, int alignment = 4)
+        {
+            pointer = 0;
+            if (!IsReadable(address, 4))
+                return false;
+
+            int value = ReadInt32(address);
+            if (!IsValidPointer(value, targetSize, alignment))
+                return false;
+
+            pointer = value;
+            return true;
+        }
+
+        /// <summary>
+        /// True when <paramref name="address"/> can be handed to a wrapper: it is not null,
+        /// it is inside user space, it is aligned and <paramref name="size"/> bytes are readable.
+        /// </summary>
+        /// <param name="address">Address to validate.</param>
+        /// <param name="size">Bytes that must be readable from <paramref name="address"/>.</param>
+        /// <param name="alignment">Required alignment (1 disables the check).</param>
+        public static bool IsValidPointer(int address, int size, int alignment = 4)
+        {
+            if (address < 0x10000 || address > 0x7FFFFFFF)
+                return false;
+            if (alignment > 1 && (address & (alignment - 1)) != 0)
+                return false;
+            return IsReadable(address, size);
+        }
+
+        /// <summary>Same as <see cref="IsValidPointer(int, int, int)"/> for an <see cref="IntPtr"/>.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool IsValidPointer(IntPtr address, int size, int alignment = 4)
+        {
+            return IsValidPointer(address.ToInt32(), size, alignment);
+        }
+
+        /// <summary>Default safety cap for <see cref="WalkLinkedList"/>.</summary>
+        public const int DefaultMaxListNodes = 65536;
+
+        /// <summary>
+        /// Walks a game linked list without ever dereferencing an unchecked pointer.
+        ///
+        /// <para>
+        /// The head, every node (at least <paramref name="nodeSize"/> readable bytes) and every
+        /// link are validated with <see cref="IsValidPointer"/>. The walk stops on a null or
+        /// corrupt link, when a node repeats (a cycle) and after <paramref name="maxNodes"/>
+        /// nodes, so corrupt game data cannot hang the game or fault the process. The native
+        /// access violation it would otherwise cause is a corrupted-state exception that
+        /// .NET Framework 4 cannot catch (see the safety notes in <see cref="IsReadable"/>).
+        /// </para>
+        /// </summary>
+        /// <param name="head">First node address, or 0 for an empty list.</param>
+        /// <param name="nodeSize">Bytes that must be readable at each node.</param>
+        /// <param name="linkOffset">Offset of the "next node" pointer inside the node.</param>
+        /// <param name="maxNodes">Hard cap on visited nodes.</param>
+        public static IEnumerable<int> WalkLinkedList(int head, int nodeSize, int linkOffset,
+            int maxNodes = DefaultMaxListNodes)
+        {
+            var visited = new HashSet<int>();
+            int current = head;
+
+            while (IsValidPointer(current, nodeSize))
+            {
+                // A repeat is a cycle; the cap bounds a corrupt chain that never repeats.
+                if (visited.Count >= maxNodes || !visited.Add(current))
+                    yield break;
+
+                yield return current;
+
+                // The link may legitimately be null (end of list), so it is read directly:
+                // TryReadPointer treats null as "no target", which is the same stop here.
+                if (!IsValidPointer(current + linkOffset, 4))
+                    yield break;
+
+                current = ReadInt32(current + linkOffset);
+            }
         }
 
         /// <summary>

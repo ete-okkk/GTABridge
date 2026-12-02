@@ -122,34 +122,26 @@ namespace GTASDK.ViceCity
         {
             get
             {
-                try
-                {
-                    int ptr = Memory.ReadInt32(PActiveScriptsAddr);
-                    // Validate pointer: non-zero, aligned, in reasonable range (avoid kernel space > 0x7FFFFFFF)
-                    if (ptr == 0 || ptr < 0x10000 || ptr > 0x7FFFFFFF || (ptr & 3) != 0)
-                        return null;
-                    return new CRunningScript((IntPtr)ptr);
-                }
-                catch
-                {
-                    return null;
-                }
+                int ptr;
+                return Memory.TryReadPointer(PActiveScriptsAddr, CRunningScript._Size, out ptr)
+                    ? new CRunningScript((IntPtr)ptr)
+                    : null;
             }
         }
 
-        /// <summary>Iterate all active scripts in the linked list.</summary>
+        /// <summary>
+        /// Iterate all active scripts in the linked list. The traversal validates every node and
+        /// stops on a corrupt pointer, a cycle or <see cref="Memory.DefaultMaxListNodes"/>.
+        /// </summary>
         public static IEnumerable<CRunningScript> ActiveScripts()
         {
-            var current = ActiveScriptsHead;
-            var visited = new HashSet<int>();
-            while (current != null)
-            {
-                // Detect cycles
-                if (!visited.Add(current.BaseAddress))
-                    break;
-                yield return current;
-                current = current.Next;
-            }
+            int head;
+            if (!Memory.TryReadPointer(PActiveScriptsAddr, CRunningScript._Size, out head))
+                yield break;
+
+            // m_pNext @0x0 is the link the game uses (plugin-sdk CRunningScript.m_pNext).
+            foreach (int address in Memory.WalkLinkedList(head, CRunningScript._Size, 0x0))
+                yield return new CRunningScript((IntPtr)address);
         }
 
         /// <summary>Get the static script pool array (128 slots).</summary>
@@ -159,7 +151,7 @@ namespace GTASDK.ViceCity
                 throw new ArgumentOutOfRangeException(nameof(index));
             int addr = ScriptsArrayAddr + index * ScriptSize;
             // Check if active (m_bIsActive at 0x78)
-            if (Memory.Read1bBool(addr + 0x78))
+            if (Memory.IsReadable(addr + 0x78, 1) && Memory.Read1bBool(addr + 0x78))
                 return new CRunningScript((IntPtr)addr);
             return null;
         }
@@ -174,21 +166,14 @@ namespace GTASDK.ViceCity
             }
         }
 
-        /// <summary>Number of active scripts (traverses linked list).</summary>
+        /// <summary>Number of active scripts (traverses the validated linked list).</summary>
         public static int ActiveScriptCount
         {
             get
             {
                 int count = 0;
-                var current = ActiveScriptsHead;
-                var visited = new HashSet<int>();
-                while (current != null)
-                {
-                    if (!visited.Add(current.BaseAddress))
-                        break;
+                foreach (CRunningScript _ in ActiveScripts())
                     count++;
-                    current = current.Next;
-                }
                 return count;
             }
         }

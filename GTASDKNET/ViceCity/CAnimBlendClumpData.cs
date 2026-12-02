@@ -19,8 +19,24 @@ namespace GTASDK.ViceCity
         public IntPtr PedPositionPtr;   // 0xC (CVector*)
         public IntPtr FramesPtr;        // 0x10 (AnimBlendFrameData*)
 
-        public CVector GetPedPosition(int i) => Memory.ReadVector(PedPositionPtr.ToInt32() + i * 0xC);
+        public CVector GetPedPosition(int i)
+        {
+            if (i < 0)
+                throw new ArgumentOutOfRangeException(nameof(i));
+            int address = PedPositionPtr.ToInt32() + i * 0xC;
+            if (!Memory.IsReadable(address, 0xC))
+                throw new ArgumentOutOfRangeException(nameof(i), "m_pvecPedPosition no es legible en ese indice.");
+            return Memory.ReadVector(address);
+        }
+
         public AnimBlendFrameData GetFrame(int i)
-            => Memory.ReadStruct<AnimBlendFrameData>(FramesPtr.ToInt32() + i * (int)AnimBlendFrameData._Size);
+        {
+            if (i < 0 || i >= NumFrames)
+                throw new ArgumentOutOfRangeException(nameof(i), "El indice debe estar en 0..m_nNumFrames-1.");
+            int address = FramesPtr.ToInt32() + i * (int)AnimBlendFrameData._Size;
+            if (!Memory.IsReadable(address, (int)AnimBlendFrameData._Size))
+                throw new ArgumentOutOfRangeException(nameof(i), "m_pFrames no es legible en ese indice.");
+            return Memory.ReadStruct<AnimBlendFrameData>(address);
+        }
     }
 }

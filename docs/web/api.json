@@ -16487,7 +16487,7 @@
    "summary": "CEntryInfoList wrapper (Vice City 1.0 EN): reversed list of . Layout (plugin-sdk CEntryInfoList.h): m_pLastEntry @0x0; size 0x4.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CEntryInfoList.cs",
-   "line": 12,
+   "line": 13,
    "members": [
     {
      "kind": "field",
@@ -16534,6 +16534,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when the list header address passes the pointer checks.",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -16594,6 +16605,18 @@
      "sig": "public void Remove(CEntryInfoNode node)",
      "isStatic": false,
      "summary": "Unlinks a node (inline in the header; ported verbatim).",
+     "returnsDoc": "",
+     "note": "",
+     "offset": "0x0"
+    },
+    {
+     "kind": "method",
+     "name": "Nodes",
+     "returns": "IEnumerable<CEntryInfoNode>",
+     "params": [],
+     "sig": "public IEnumerable<CEntryInfoNode> Nodes()",
+     "isStatic": false,
+     "summary": "Walks the list from the tail following m_pPrev , which is the link maintains. Every node is validated and the walk stops on a corrupt link, a cycle or .",
      "returnsDoc": "",
      "note": "",
      "offset": "0x0"
@@ -16659,6 +16682,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when this node address passes the pointer checks (size 0x14 readable).",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -43116,7 +43150,7 @@
    "summary": "CPtrList wrapper (Vice City 1.0 EN): singly linked, reversed list of . Layout (plugin-sdk CPtrList.h): m_pHead @0x0; size 0x4.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CPtrList.cs",
-   "line": 11,
+   "line": 12,
    "members": [
     {
      "kind": "field",
@@ -43163,6 +43197,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when the list header address passes the pointer checks.",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -43238,6 +43283,18 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Nodes",
+     "returns": "IEnumerable<CPtrNode>",
+     "params": [],
+     "sig": "public IEnumerable<CPtrNode> Nodes()",
+     "isStatic": false,
+     "summary": "Walks the list from the head following m_pPrev , which is the link maintains (the plugin-sdk list is built \"backwards\": the head is the newest node and m_pPrev reaches the older ones). Every node is validated and the walk stops on a corrupt link, a cycle or .",
+     "returnsDoc": "",
+     "note": "",
+     "offset": "0x0"
     }
    ],
    "enumValues": [],
@@ -43300,6 +43357,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when this node address passes the pointer checks (size 0xC readable).",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -47118,11 +47186,23 @@
    "mods": "",
    "ns": "GTASDK.ViceCity",
    "base": null,
-   "summary": "Clase CRunningScript. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "summary": "Clase CRunningScript. Envuelve la estructura nativa del juego (Vice City 1.0 EN). Tamaño nativo: 0x88 bytes.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CRunningScript.cs",
    "line": 11,
    "members": [
+    {
+     "kind": "field",
+     "name": "_Size",
+     "type": "int",
+     "init": "0x88",
+     "sig": "public const int _Size = 0x88;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Size of a CRunningScript instance (plugin-sdk VALIDATE_SIZE ).",
+     "note": ""
+    },
     {
      "kind": "field",
      "name": "BaseAddress",
@@ -47155,6 +47235,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when this script address passes the pointer checks (size 0x88 readable).",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -47471,7 +47562,7 @@
     }
    ],
    "enumValues": [],
-   "size": null,
+   "size": "0x88",
    "auto": true
   },
   {
@@ -55780,6 +55871,17 @@
     },
     {
      "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when this streaming entry address passes the pointer checks.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "Next",
      "type": "CStreamingInfo",
      "accessors": "get;",
@@ -56367,7 +56469,7 @@
      "params": [],
      "sig": "public static IEnumerable<CRunningScript> ActiveScripts()",
      "isStatic": true,
-     "summary": "Iterate all active scripts in the linked list.",
+     "summary": "Iterate all active scripts in the linked list. The traversal validates every node and stops on a corrupt pointer, a cycle or .",
      "returnsDoc": "",
      "note": ""
     },
@@ -56408,7 +56510,7 @@
      "accessors": "get;",
      "sig": "public static int ActiveScriptCount { get; }",
      "isStatic": true,
-     "summary": "Number of active scripts (traverses linked list).",
+     "summary": "Number of active scripts (traverses the validated linked list).",
      "valueDoc": "",
      "note": ""
     },
@@ -72403,7 +72505,7 @@
    "summary": "Keeps the EasyHook handle alive together with the trampoline used to call the original (unhooked) function.",
    "remarks": "",
    "file": "GTASDKNET/Base/Memory.cs",
-   "line": 621,
+   "line": 705,
    "members": [
     {
      "kind": "property",
@@ -73321,6 +73423,122 @@
      "sig": "public static bool TryReadPointer(int address, out int pointer)",
      "isStatic": true,
      "summary": "Reads a 32-bit pointer stored at and verifies that the pointer itself is readable. Returns false (and a zero pointer) instead of handing back null or garbage, which is what a new CEntity(ptr) would then dereference.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryReadPointer",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "address",
+       "type": "int",
+       "mods": [],
+       "summary": "Where the pointer is stored."
+      },
+      {
+       "name": "targetSize",
+       "type": "int",
+       "mods": [],
+       "summary": "Bytes that must be readable at the target."
+      },
+      {
+       "name": "pointer",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Target address, or 0 when it is not usable."
+      },
+      {
+       "name": "alignment",
+       "type": "int",
+       "mods": [],
+       "summary": "Required alignment of the target (1 disables the check)."
+      }
+     ],
+     "sig": "public static bool TryReadPointer(int address, int targetSize, out int pointer, int alignment = 4)",
+     "isStatic": true,
+     "summary": "Reads a 32-bit pointer stored at and verifies that the target is a usable object pointer: non-null, inside user space, aligned to and with readable bytes. The size matters for linked lists: checking only 4 bytes lets a node whose tail falls on an unmapped page pass the check and fault later when a field is read.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsValidPointer",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "address",
+       "type": "int",
+       "mods": [],
+       "summary": "Address to validate."
+      },
+      {
+       "name": "size",
+       "type": "int",
+       "mods": [],
+       "summary": "Bytes that must be readable from ."
+      },
+      {
+       "name": "alignment",
+       "type": "int",
+       "mods": [],
+       "summary": "Required alignment (1 disables the check)."
+      }
+     ],
+     "sig": "public static bool IsValidPointer(int address, int size, int alignment = 4)",
+     "isStatic": true,
+     "summary": "True when can be handed to a wrapper: it is not null, it is inside user space, it is aligned and bytes are readable.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultMaxListNodes",
+     "type": "int",
+     "init": "65536",
+     "sig": "public const int DefaultMaxListNodes = 65536;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Default safety cap for .",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "WalkLinkedList",
+     "returns": "IEnumerable<int>",
+     "params": [
+      {
+       "name": "head",
+       "type": "int",
+       "mods": [],
+       "summary": "First node address, or 0 for an empty list."
+      },
+      {
+       "name": "nodeSize",
+       "type": "int",
+       "mods": [],
+       "summary": "Bytes that must be readable at each node."
+      },
+      {
+       "name": "linkOffset",
+       "type": "int",
+       "mods": [],
+       "summary": "Offset of the \"next node\" pointer inside the node."
+      },
+      {
+       "name": "maxNodes",
+       "type": "int",
+       "mods": [],
+       "summary": "Hard cap on visited nodes."
+      }
+     ],
+     "sig": "public static IEnumerable<int> WalkLinkedList(int head, int nodeSize, int linkOffset,             int maxNodes = DefaultMaxListNodes)",
+     "isStatic": true,
+     "summary": "Walks a game linked list without ever dereferencing an unchecked pointer. The head, every node (at least readable bytes) and every link are validated with . The walk stops on a null or corrupt link, when a node repeats (a cycle) and after nodes, so corrupt game data cannot hang the game or fault the process. The native access violation it would otherwise cause is a corrupted-state exception that .NET Framework 4 cannot catch (see the safety notes in ).",
      "returnsDoc": "",
      "note": ""
     },

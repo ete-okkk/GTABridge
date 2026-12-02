@@ -18,26 +18,57 @@ namespace GTASDK.ViceCity
         public CPtrNode(IntPtr baseAddress) { BaseAddress = baseAddress.ToInt32(); }
         public CPtrNode(int baseAddress) { BaseAddress = baseAddress; }
 
+        /// <summary>True when this node address passes the pointer checks (size 0xC readable).</summary>
+        public bool IsValid
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.IsValidPointer(BaseAddress, _Size);
+        }
+
         /// <summary>Usually a pointer to a <c>CEntity</c>.</summary>
         public IntPtr m_pVoid
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x0);
-            set => Memory.WriteInt32(BaseAddress + 0x0, value.ToInt32());
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x0, 4, out p) ? (IntPtr)p : IntPtr.Zero;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x0, 4))
+                    Memory.WriteInt32(BaseAddress + 0x0, value.ToInt32());
+            }
         }
 
         public CPtrNode m_pNext
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get { int p = Memory.ReadInt32(BaseAddress + 0x4); return p != 0 ? new CPtrNode(p) : null; }
-            set => Memory.WriteInt32(BaseAddress + 0x4, value != null ? value.BaseAddress : 0);
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x4, _Size, out p) ? new CPtrNode(p) : null;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x4, 4))
+                    Memory.WriteInt32(BaseAddress + 0x4, value != null ? value.BaseAddress : 0);
+            }
         }
 
         public CPtrNode m_pPrev
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get { int p = Memory.ReadInt32(BaseAddress + 0x8); return p != 0 ? new CPtrNode(p) : null; }
-            set => Memory.WriteInt32(BaseAddress + 0x8, value != null ? value.BaseAddress : 0);
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x8, _Size, out p) ? new CPtrNode(p) : null;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x8, 4))
+                    Memory.WriteInt32(BaseAddress + 0x8, value != null ? value.BaseAddress : 0);
+            }
         }
 
         // CPtrNode::operator new/delete (0x4C1520 / 0x4C1500), cdecl.

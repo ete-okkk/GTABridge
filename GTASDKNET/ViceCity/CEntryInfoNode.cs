@@ -19,40 +19,97 @@ namespace GTASDK.ViceCity
         public CEntryInfoNode(IntPtr baseAddress) { BaseAddress = baseAddress.ToInt32(); }
         public CEntryInfoNode(int baseAddress) { BaseAddress = baseAddress; }
 
+        /// <summary>True when this node address passes the pointer checks (size 0x14 readable).</summary>
+        public bool IsValid
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.IsValidPointer(BaseAddress, _Size);
+        }
+
         public CPtrList m_pPtrList
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get { int p = Memory.ReadInt32(BaseAddress + 0x0); return p != 0 ? new CPtrList(p) : null; }
-            set => Memory.WriteInt32(BaseAddress + 0x0, value != null ? value.BaseAddress : 0);
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x0, CPtrList._Size, out p)
+                    ? new CPtrList(p)
+                    : null;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x0, 4))
+                    Memory.WriteInt32(BaseAddress + 0x0, value != null ? value.BaseAddress : 0);
+            }
         }
 
         public CPtrNode m_pPtrNode
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get { int p = Memory.ReadInt32(BaseAddress + 0x4); return p != 0 ? new CPtrNode(p) : null; }
-            set => Memory.WriteInt32(BaseAddress + 0x4, value != null ? value.BaseAddress : 0);
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x4, CPtrNode._Size, out p)
+                    ? new CPtrNode(p)
+                    : null;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x4, 4))
+                    Memory.WriteInt32(BaseAddress + 0x4, value != null ? value.BaseAddress : 0);
+            }
         }
 
         /// <summary>Pointer to the owning <c>CSector</c> (raw address; CSector is a plain aggregate).</summary>
         public IntPtr m_pSector
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x8);
-            set => Memory.WriteInt32(BaseAddress + 0x8, value.ToInt32());
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x8, CSector._Size, out p)
+                    ? (IntPtr)p
+                    : IntPtr.Zero;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x8, 4))
+                    Memory.WriteInt32(BaseAddress + 0x8, value.ToInt32());
+            }
         }
 
         public CEntryInfoNode m_pNext
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get { int p = Memory.ReadInt32(BaseAddress + 0xC); return p != 0 ? new CEntryInfoNode(p) : null; }
-            set => Memory.WriteInt32(BaseAddress + 0xC, value != null ? value.BaseAddress : 0);
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0xC, _Size, out p)
+                    ? new CEntryInfoNode(p)
+                    : null;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0xC, 4))
+                    Memory.WriteInt32(BaseAddress + 0xC, value != null ? value.BaseAddress : 0);
+            }
         }
 
         public CEntryInfoNode m_pPrev
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get { int p = Memory.ReadInt32(BaseAddress + 0x10); return p != 0 ? new CEntryInfoNode(p) : null; }
-            set => Memory.WriteInt32(BaseAddress + 0x10, value != null ? value.BaseAddress : 0);
+            get
+            {
+                int p;
+                return Memory.TryReadPointer(BaseAddress + 0x10, _Size, out p)
+                    ? new CEntryInfoNode(p)
+                    : null;
+            }
+            set
+            {
+                if (Memory.IsReadable(BaseAddress + 0x10, 4))
+                    Memory.WriteInt32(BaseAddress + 0x10, value != null ? value.BaseAddress : 0);
+            }
         }
 
         // CEntryInfoNode::operator new/delete (0x489BD0 / 0x489BB0), cdecl.

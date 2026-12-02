@@ -287,8 +287,17 @@ Cada fase declara: **objetivo**, **entregables**, **criterio de aceptación** (v
    `tools/Generator/spec/`, emisor determinista (LF, salto final) y modo `--check`. La CI ejecuta
    `dotnet run --project tools\Generator -- --check`; los 10 ficheros actuales se reproducen
    exactamente (el único cambio fue normalizar el salto de línea final).
-3. [ ] Generalizar el patrón `TryRead` + validación de punteros de `CTheScripts`/`CRunningScript`
-   a todas las listas enlazadas.
+3. [x] **Listas enlazadas validadas** de forma general: `Memory.IsValidPointer(addr, size, alignment)`
+   y `Memory.TryReadPointer(addr, targetSize, out ptr)` comprueban el nodo **completo** (no solo 4
+   bytes) y la alineación; `Memory.WalkLinkedList(head, nodeSize, linkOffset)` es el walker común
+   (valida cabeza/nodo/enlace, corta en null, puntero corrupto, ciclo `HashSet<int>` y tope
+   `DefaultMaxListNodes`). `CPtrList.Nodes()` y `CEntryInfoList.Nodes()` lo usan; `CPtrNode`,
+   `CEntryInfoNode`, `CRunningScript`, `CStreamingInfo`, `CPtrList` y `CEntryInfoList` exponen
+   `IsValid` y `Next`/`Previous` seguros (los setters ya no escriben en memoria ilegible).
+   `CTheScripts.ActiveScripts()`/`ActiveScriptCount` se unificaron sobre el walker.
+   Cubierto por 5 tests del walker fuera del juego y por `CheckLinkedLists()` en el Smoke
+   (recorre el sector real del jugador y la lista de scripts activos). **Pendiente la ejecución en
+   partida (F7)** para cerrar el punto.
 
 *(`SignatureScanner` eliminado del plan: con VC 1.0 EN fija no tiene caso de uso.)*
 
