@@ -296,8 +296,10 @@ Cada fase declara: **objetivo**, **entregables**, **criterio de aceptación** (v
    `IsValid` y `Next`/`Previous` seguros (los setters ya no escriben en memoria ilegible).
    `CTheScripts.ActiveScripts()`/`ActiveScriptCount` se unificaron sobre el walker.
    Cubierto por 5 tests del walker fuera del juego y por `CheckLinkedLists()` en el Smoke
-   (recorre el sector real del jugador y la lista de scripts activos). **Pendiente la ejecución en
-   partida (F7)** para cerrar el punto.
+   (recorre el sector real del jugador y la lista de scripts activos). **Verificado en partida**
+   (`gtasdk-2026-12-02_100234.log`, F7): sector del jugador con 23 nodos (building 5,
+   buildingOverlap 12, object 5, ped 1), `m_pVoid` de todos válido, 1 script activo legible,
+   `ActiveScriptCount` coincide y `=== SMOKE OK ===`.
 
 *(`SignatureScanner` eliminado del plan: con VC 1.0 EN fija no tiene caso de uso.)*
 
