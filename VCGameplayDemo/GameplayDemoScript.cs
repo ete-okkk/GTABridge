@@ -17,15 +17,23 @@ namespace VCGameplayDemo
     ///   <item>Let the user test a car and a territory with <b>C</b> and <b>T</b>.</item>
     ///   <item>Run a self-contained mission with <b>R</b>: <see cref="MissionScope"/> plus
     ///     <see cref="Roads"/> and <see cref="Zone"/>, cleaned up without a <c>finally</c>.</item>
+    ///   <item>Run a catalog tour with <b>G</b>: <see cref="MapObject"/>, <see cref="Pickup"/>,
+    ///     <see cref="Stats"/>, <see cref="Hud"/>, <see cref="Fx"/>, <see cref="Camera"/> and
+    ///     <see cref="Audio"/>, also inside a <see cref="MissionScope"/>.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.2.0", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.3.0", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
-            "misión con limpieza automática y wait.")]
+            "misión con limpieza automática, tour del catálogo y wait.")]
     public sealed class GameplayDemoScript : Script
     {
+        private static readonly string[] ObjectCandidates =
+        {
+            "crate", "barrel1", "barrel2", "bin", "hydrant", "table"
+        };
+
         private bool _stopRequested;
 
         protected override IEnumerator Main()
@@ -94,7 +102,7 @@ namespace VCGameplayDemo
 
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
-                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, U = salir.", 8000);
+                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, U = salir.", 8000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -162,6 +170,13 @@ namespace VCGameplayDemo
                         // Fase 2: a mission in a box. Everything it creates is registered in
                         // its own scope; there is no manual bookkeeping below.
                         yield return MiniMission();
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.G))
+                    {
+                        // Fase 1 pendiente: object, pickup, stats, HUD, FX, camera and audio,
+                        // all inside their own scope and deleted without a finally.
+                        yield return CatalogTour();
                     }
 
                     territories.Update(Game.Player.Placement.pos);
@@ -241,6 +256,124 @@ namespace VCGameplayDemo
                 if (!_stopRequested)
                     Text.Print("Fin de la misión: taxi, blip y modelo se liberan solos.", 4000);
             }
+        }
+
+        /// <summary>
+        /// Catalog tour: exercises the classes the base demo does not touch, one log line each,
+        /// inside a <see cref="MissionScope"/>. The scope deletes the object, the pickup, their
+        /// blips and releases the object model when the block ends.
+        /// </summary>
+        private IEnumerator CatalogTour()
+        {
+            using (MissionScope.Begin("Tour"))
+            {
+                CVector origin = Game.Player.Placement.pos;
+                CVector forward = Game.Player.Placement.at;
+                float length = (float)System.Math.Sqrt((double)forward.X * forward.X +
+                    (double)forward.Y * forward.Y);
+                if (length < 0.0001f)
+                {
+                    forward.X = 0f;
+                    forward.Y = 1f;
+                }
+                else
+                {
+                    forward.X /= length;
+                    forward.Y /= length;
+                }
+
+                CVector right = new CVector(forward.Y, -forward.X, 0f);
+
+                Diagnostics.Info("GTASDK.Gameplay: tour con MissionScope; stats asesinatos=" +
+                    Stats.PeopleKilledByPlayer + " coches=" + Stats.CarsExploded +
+                    " progreso=" + Stats.Percentage.ToString("0.0") + "%");
+
+                Model objectModel;
+                if (TryFindObjectModel(out objectModel))
+                {
+                    Text.Print("Tour: cargando " + objectModel + "...", 3000);
+                    yield return Streaming.LoadModel(objectModel);
+
+                    MapObject mapObject = MapObject.Create(objectModel,
+                        origin + new CVector(forward.X * 4f, forward.Y * 4f, 0f), 45f);
+                    mapObject.AddBlip(BlipColor.Green);
+                    Diagnostics.Info("GTASDK.Gameplay: tour objeto " + mapObject + " (" +
+                        objectModel + ") en " + mapObject.Position.X.ToString("0.0") + ", " +
+                        mapObject.Position.Y.ToString("0.0"));
+                }
+                else
+                {
+                    Diagnostics.Warn("GTASDK.Gameplay: tour sin objeto: ningún modelo candidato " +
+                        "existe como objeto en este .ide.");
+                }
+
+                Pickup money = Pickup.CreateMoney(100,
+                    origin + new CVector(right.X * 2f, right.Y * 2f, 0.6f));
+                money.AddBlip(BlipColor.LightBlue);
+                Diagnostics.Info("GTASDK.Gameplay: tour pickup " + money + " de 100");
+
+                Hud.ShowHelp("GTASDK.Gameplay: tour activo. Objeto verde, dinero azul y corona.");
+                Diagnostics.Info("GTASDK.Gameplay: tour HUD y cámara onScreen=" +
+                    Camera.IsPointOnScreen(origin, 2f) + " pos=" + Camera.Position);
+
+                Camera.Shake(100);
+
+                // DRAW_CORONA lasts one frame: repeat it for a moment, like a real script would.
+                float remaining = 3f;
+                while (remaining > 0f && Game.IsPlaying && !_stopRequested)
+                {
+                    if (Game.Input.IsKeyJustPressed(Keys.U))
+                    {
+                        _stopRequested = true;
+                        break;
+                    }
+
+                    Fx.Corona(origin + new CVector(forward.X * 3f, forward.Y * 3f, 1.2f),
+                        1.5f, 1, 0, 255, 220, 0);
+                    yield return Wait.Ms(100);
+                    remaining -= 0.1f;
+                }
+
+                if (!_stopRequested)
+                {
+                    Audio.PlayMissionPassedTune();
+                    Diagnostics.Info("GTASDK.Gameplay: tour audio (melodía de misión superada)");
+                    Diagnostics.Info("GTASDK.Gameplay: tour terminado; el scope limpia solo");
+                    Text.Print("Tour terminado: objeto, pickup, blips y modelo se liberan solos.",
+                        4000);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Tries the known object model names and returns the first one that exists in this
+        /// build as a simple/clump object. Avoids hardcoding one name that may not be in a modded
+        /// <c>.ide</c>.
+        /// </summary>
+        private static bool TryFindObjectModel(out Model model)
+        {
+            for (int i = 0; i < ObjectCandidates.Length; i++)
+            {
+                try
+                {
+                    Model candidate = Model.Find(ObjectCandidates[i]);
+                    if (!candidate.IsValid || candidate.IsPed || candidate.IsVehicle)
+                        continue;
+                    if (candidate.Type != eModelInfoType.MODEL_INFO_SIMPLE &&
+                        candidate.Type != eModelInfoType.MODEL_INFO_CLUMP)
+                        continue;
+
+                    model = candidate;
+                    return true;
+                }
+                catch (GameplayException)
+                {
+                    // Name absent from this .ide: try the next candidate.
+                }
+            }
+
+            model = default(Model);
+            return false;
         }
     }
 }

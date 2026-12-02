@@ -27,8 +27,9 @@ y sus métodos llaman a las funciones del binario.
   limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). `Gang`, `Garage`, `Restart`, `Phone`, `Txd`,
   `Rc`/`Heli`/`Boat`/`Plane`/`Tank` están implementados y pendientes de una pasada específica. El
   resto del catálogo de Fase 1 (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud`
-  ampliado) está implementado y pendiente de ejercitar. `VCTerritory` se retiró como mod. Ver
-  [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
+  ampliado) está implementado y pendiente de ejercitar con el tour **G** de `VCGameplayDemo`
+  (`MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera`, `Audio`). `VCTerritory` se retiró como
+  mod. Ver [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).
 - Pendiente: hot-reload real (descartado: sin AppDomain aislado no se puede recargar un assembly;
   se usa `dev.ps1`), cierre de hooks en `ExitGame` (descartado) y `EasyHook` (sin fallo medido).

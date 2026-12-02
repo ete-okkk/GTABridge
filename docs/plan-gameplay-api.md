@@ -686,7 +686,9 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > automática a los 6 s y la zona real (`STREET3`, `LEVEL_BEACH`, densidades 10/12); el fallo de
 > `Zone.At` tratando el `CZone*` como índice quedó documentado y corregido en
 > `gameplay-implementacion.md` §5.18. `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y los vehículos
-> especiales siguen `Implementado`.
+> especiales siguen `Implementado`. El catálogo restante (`MapObject`, `Pickup`, `Stats`, `Hud`,
+> `Fx`, `Camera`, `Audio`) se ejercita con el tour **G** de la demo, pendiente de la pasada en
+> partida (§6.7).
 
 Total realista: **5–7 semanas a tiempo parcial** para la capa de comandos, sin contar la
 distribución (NuGet/devkit), que es un trabajo paralelo e independiente.

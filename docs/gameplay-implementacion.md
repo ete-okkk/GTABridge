@@ -53,11 +53,11 @@
 | `Car` | `Car.cs` | Núcleo y subconjunto de la demo **Verified**; el resto del catálogo, `Implementado` |
 | `Player` | `Player.cs` | **Verified** (dinero, vida y búsqueda leídos en la demo) |
 | `Blip` + `BlipColor` | `Blip.cs` | **Verified** (creación, color, handle y `Remove`) |
-| `MapObject` | `MapObject.cs` | Implementado; **no ejercitado en la demo** |
-| `Sphere` / `Pickup` | `Sphere.cs`, `Pickup.cs` | `Sphere` **Verified** (crear/quitar en la demo); `Pickup` implementado |
-| `World` / `Clock` / `Camera` / `Fx` | `World.cs`, `Clock.cs`, `Camera.cs`, `Fx.cs` | `World.GroundZ` y `Clock` **Verified**; el resto implementado |
-| `Text` / `Hud` | `Text.cs`, `Hud.cs` | Núcleo **Verified**; catálogo ampliado pendiente |
-| `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | Implementado; **no ejercitado en la demo** |
+| `MapObject` | `MapObject.cs` | Implementado; tour **G** pendiente |
+| `Sphere` / `Pickup` | `Sphere.cs`, `Pickup.cs` | `Sphere` **Verified** (crear/quitar en la demo); `Pickup` implementado, tour **G** pendiente |
+| `World` / `Clock` / `Camera` / `Fx` | `World.cs`, `Clock.cs`, `Camera.cs`, `Fx.cs` | `World.GroundZ` y `Clock` **Verified**; `Camera`/`Fx`, tour **G** pendiente |
+| `Text` / `Hud` | `Text.cs`, `Hud.cs` | Núcleo **Verified**; `Hud.ShowHelp`, tour **G** pendiente |
+| `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | Implementado; tour **G** pendiente |
 | `Territory` / `TerritoryManager` | `Territory.cs`, `TerritoryVisual.cs` | **Verified**: área en radar/mapa, captura, blips y limpieza |
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
@@ -651,7 +651,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 2. Arranca VC 1.0 EN y **carga una partida** (no vale el menú).
 3. A los pocos segundos debe aparecer el mensaje
    `GTASDK.Gameplay: cargando male01...` y después
-   `Ped con M4. T = territorio, C = coche, R = misión, U = salir.`
+   `Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, U = salir.`
 4. Debe haber un ped cerca del jugador, con un M4, y un blip rojo en el radar.
 5. Pulsa **T**: aparece un territorio de 60×60 con un área morada translúcida y borde en el
    radar y en el mapa (abre el mapa con **Esc**), además de un blip rojo. Sal del cuadrado y
@@ -664,23 +664,33 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
    y mostrar el **nombre real de la zona** (por ejemplo `Little Havana`, nunca `(sin zona)`) con
    su nivel y densidades. A los 6 s el taxi, su blip y el modelo deben desaparecer **sin** que la
    demo los borre a mano; en el log no debe quedar ningún `Delete`/`Remove` de la misión.
-8. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
+8. Pulsa **G**: tour del catálogo dentro de `MissionScope.Begin("Tour")`. Debe pedir un objeto
+   (`crate` o el primer candidato válido), crear el objeto con blip verde y un pickup de dinero
+   con blip azul, enseñar una ayuda del HUD, agitar la cámara y dibujar una corona durante 2 s, y
+   terminar con la melodía de misión superada. A los pocos segundos el objeto, el pickup, sus
+   blips y el modelo deben desaparecer solos; la ayuda y la corona son efectos del juego.
+9. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
    `GTASDK.Gameplay: demo terminada.`
-9. Abre el log (`<plugins>\logs\...` o la consola) y busca:
-   - `[VCGameplayDemo] GTASDK.Gameplay: partida detectada; pidiendo male01...`
-   - `[VCGameplayDemo] GTASDK.Gameplay: ped Ped(n) creado con M4 en ...`
-   - `[VCGameplayDemo] GTASDK.Gameplay: blip Blip(n) añadido`
-   - `[VCGameplayDemo] GTASDK.Gameplay: sphere Sphere(n) creada`
-   - `[VCGameplayDemo] GTASDK.Gameplay: territorio 'DEMO' creado...`
-   - `[VCGameplayDemo] GTASDK.Gameplay: territorio capturado 'DEMO'`
-   - `[VCGameplayDemo] GTASDK.Gameplay: coche Car(n) creado; blip Blip(n)`
-   - `[VCGameplayDemo] GTASDK.Gameplay: misión en RoadNode(...) (nivel ..., zona ...)`
-   - `[VCGameplayDemo] GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
-   - Cualquier `GTASDK.Gameplay` con `no está cargado`, `handle` o `hilo`.
-   - `Unhandled exception` o un minidump.
-10. Prueba también:
-    - Pulsar **U** mientras corre la misión de **R**: el scope abierto se cierra al parar el
-      script y no quedan taxi ni blip.
+10. Abre el log (`<plugins>\logs\...` o la consola) y busca:
+    - `[VCGameplayDemo] GTASDK.Gameplay: partida detectada; pidiendo male01...`
+    - `[VCGameplayDemo] GTASDK.Gameplay: ped Ped(n) creado con M4 en ...`
+    - `[VCGameplayDemo] GTASDK.Gameplay: blip Blip(n) añadido`
+    - `[VCGameplayDemo] GTASDK.Gameplay: sphere Sphere(n) creada`
+    - `[VCGameplayDemo] GTASDK.Gameplay: territorio 'DEMO' creado...`
+    - `[VCGameplayDemo] GTASDK.Gameplay: territorio capturado 'DEMO'`
+    - `[VCGameplayDemo] GTASDK.Gameplay: coche Car(n) creado; blip Blip(n)`
+    - `[VCGameplayDemo] GTASDK.Gameplay: misión en RoadNode(...) (nivel ..., zona ...)`
+    - `[VCGameplayDemo] GTASDK.Gameplay: tour con MissionScope; stats asesinatos=...`
+    - `[VCGameplayDemo] GTASDK.Gameplay: tour objeto MapObject(n) (...)`
+    - `[VCGameplayDemo] GTASDK.Gameplay: tour pickup Pickup(n) de 100`
+    - `[VCGameplayDemo] GTASDK.Gameplay: tour HUD y cámara onScreen=...`
+    - `[VCGameplayDemo] GTASDK.Gameplay: tour audio (melodía de misión superada)`
+    - `[VCGameplayDemo] GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
+    - Cualquier `GTASDK.Gameplay` con `no está cargado`, `handle` o `hilo`.
+    - `Unhandled exception` o un minidump.
+11. Prueba también:
+    - Pulsar **U** mientras corre la misión de **R** (o el tour de **G**): el scope abierto se
+      cierra al parar el script y no quedan taxi, objeto ni pickup.
     - Cargar otra partida con el ped/coche/territorio vivos: el script debe reiniciarse y no
       quedar basura (los scopes abiertos se descartan sin llamar a opcodes).
     - Salir al menú y volver a entrar: `Game.IsPlaying` vuelve a activar el flujo.
@@ -770,14 +780,25 @@ repetirlos en partida la próxima vez que se toque esa ruta.
 `Plane`/`Tank` cambian estado global o necesitan escenarios concretos; no se meten en la demo
 automática para no dejar efectos permanentes en la partida del usuario.
 
+### 6.7 Criterio de cierre del tour de catálogo — **pendiente**
+
+- [ ] **G** crea un `MapObject` (blip verde) y un `Pickup` de dinero (blip azul) sin AV.
+- [ ] `Stats` y `Camera` se leen sin excepción; `Hud.ShowHelp` muestra la ayuda.
+- [ ] `Fx.Corona` se ve durante 2 s y `Audio` suena la melodía de misión superada.
+- [ ] Al terminar, objeto, pickup, blips y modelo desaparecen solos (sin `Delete` en la demo).
+- [ ] Pulsar **U** durante **G** corta el tour y no deja restos.
+- [ ] El log recoge `tour objeto`, `tour pickup`, `tour HUD y cámara` y `tour audio`.
+- [ ] Si todo pasa, mover `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y `Audio` a
+      `Verified` en §2 y en el plan.
+
 ---
 
 ## 7. Próximos pasos
 
 1. **Fase 2 cerrada** (§6.6). Siguiente pasada en partida: `Gang`/`Garage`/`Restart`/`Phone`/
    `Txd` y los vehículos especiales, que cambian estado global y necesitan escenarios concretos.
-2. **Ejercitar en partida** las clases que la demo no toca: `MapObject`, `Pickup`, `Stats`,
-   `Audio`, `Fx`, `Camera` y el resto de `Hud`; ir marcándolas `Verified` una a una.
+2. **Ejercitar el tour de catálogo** con **G** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`,
+   `Fx`, `Camera` y `Audio`; marcar cada pieza `Verified` tras el log.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
    `Ported/Verified/Unsafe/NotPorted` y `--check` en CI. El catálogo actual es la referencia de
    firmas, no la fuente definitiva.
