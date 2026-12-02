@@ -232,6 +232,68 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
+        public void RecentLinesKeepsTheLastFormattedLinesInOrder()
+        {
+            string dir = NewLogDirectory();
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", dir))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    Diagnostics.Info("first-line");
+                    Diagnostics.Warn("second-line");
+                    Diagnostics.Info("third-line");
+
+                    string[] all = Diagnostics.RecentLines(10);
+                    Assert.Equal(3, all.Length);
+                    Assert.Contains("first-line", all[0]);
+                    Assert.Contains("WARN ", all[1]);
+                    Assert.Contains("third-line", all[2]);
+
+                    // Asking for fewer lines returns the newest ones, still oldest first.
+                    string[] last = Diagnostics.RecentLines(2);
+                    Assert.Equal(2, last.Length);
+                    Assert.Contains("second-line", last[0]);
+                    Assert.Contains("third-line", last[1]);
+
+                    Assert.Empty(Diagnostics.RecentLines(0));
+                    Assert.Empty(Diagnostics.RecentLines(-1));
+                }
+            }
+            finally
+            {
+                TestSupport.ResetDiagnostics();
+            }
+        }
+
+        [Fact]
+        public void RecentLinesSurviveWithoutTheLogFile()
+        {
+            string dir = NewLogDirectory();
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", dir, "GTASDK_LOG", "0"))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    Diagnostics.Info("memory-only");
+
+                    Assert.Null(Diagnostics.LogFile);
+                    string[] lines = Diagnostics.RecentLines(1);
+                    Assert.Single(lines);
+                    Assert.Contains("memory-only", lines[0]);
+                }
+            }
+            finally
+            {
+                TestSupport.ResetDiagnostics();
+            }
+        }
+
+        [Fact]
         public void PluginContextPrefixesLinesAndBreadcrumbs()
         {
             string dir = NewLogDirectory();

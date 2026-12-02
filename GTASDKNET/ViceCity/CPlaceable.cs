@@ -14,5 +14,22 @@ namespace GTASDK.ViceCity
         {
             BaseAddress = address.ToInt32();
         }
+
+        private const int SetHeadingAddress = 0x4BBA80;   // CPlaceable::SetHeading (plugin-sdk VC)
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _SetHeadingFn(IntPtr _this, float heading);
+
+        private static readonly _SetHeadingFn Call_SetHeading =
+            Memory.CallFunction<_SetHeadingFn>(SetHeadingAddress);
+
+        /// <summary>
+        /// <c>CPlaceable::SetHeading</c> (VC 1.0 EN: 0x4BBA80): orienta la matriz hacia
+        /// <paramref name="heading"/> (radianes, como el resto del juego). La posición no cambia.
+        /// </summary>
+        public void SetHeading(float heading)
+        {
+            Call_SetHeading((IntPtr)BaseAddress, heading);
+        }
     }
 }

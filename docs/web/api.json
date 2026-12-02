@@ -1,5 +1,5 @@
 {
- "count": 322,
+ "count": 324,
  "types": [
   {
    "id": "_CMatrix",
@@ -38460,6 +38460,25 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "SetHeading",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heading",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetHeading(float heading)",
+     "isStatic": false,
+     "summary": "CPlaceable::SetHeading (VC 1.0 EN: 0x4BBA80): orienta la matriz hacia (radianes, como el resto del juego). La posición no cambia.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -66948,6 +66967,25 @@
     },
     {
      "kind": "method",
+     "name": "RecentLines",
+     "returns": "string[]",
+     "params": [
+      {
+       "name": "count",
+       "type": "int",
+       "mods": [],
+       "summary": "Número de elementos.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string[] RecentLines(int count)",
+     "isStatic": true,
+     "summary": "The last lines written to the log (already formatted, with time and level), oldest first. They stay in memory even with GTASDK_LOG=0 , so an on-screen overlay ( ) works without touching the disk.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Breadcrumb",
      "returns": "void",
      "params": [
@@ -70154,7 +70192,7 @@
    "id": "Game",
    "name": "Game",
    "kind": "class",
-   "mods": "static",
+   "mods": "static partial",
    "ns": "GTASDK",
    "base": null,
    "summary": "Entry point for a mod: the few things almost every plugin needs, without knowing CWorld.Players[0] , CPools or common.FindPlayerPed . This class is purely additive: every member either returns an existing SDK wrapper or null . Nothing here changes the semantics of the wrappers, so an existing plugin keeps working exactly as before. Null instead of garbage. Anything that comes from the game (the player ped, the vehicle the player is in) may not exist yet — at the main menu there is no player ped at all. Every accessor validates the pointer with first and returns null when it cannot be trusted, because a native access violation cannot be caught in .NET Framework 4. using GTASDK; using System.Windows.Forms; void OnTick() { if (Game.Player == null) return; // menu, death fade, loading if (Game.Input.IsKeyJustPressed(Keys.F5)) Game.Player.Money += 1000; }",
@@ -70162,6 +70200,17 @@
    "file": "GTASDKNET/Base/Game.cs",
    "line": 36,
    "members": [
+    {
+     "kind": "property",
+     "name": "IsShuttingDown",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsShuttingDown { get; }",
+     "isStatic": true,
+     "summary": "True from onwards: the game is closing, so and stop touching the native subsystems. Reading still works while the pointers live.",
+     "valueDoc": "",
+     "note": ""
+    },
     {
      "kind": "property",
      "name": "Player",
@@ -70268,6 +70317,59 @@
      "isStatic": true,
      "summary": "Radar blips.",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Hud",
+     "type": "GameHud",
+     "accessors": "get;",
+     "sig": "public static GameHud Hud { get; }",
+     "isStatic": true,
+     "summary": "Text on screen with the game font (draw callbacks only).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultVehicleSpawnDistance",
+     "type": "float",
+     "init": "5.0f",
+     "sig": "public const float DefaultVehicleSpawnDistance = 5.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Distancia por defecto (unidades del mundo) entre el jugador y el vehículo.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SpawnVehicle",
+     "returns": "CVehicle",
+     "params": [
+      {
+       "name": "model",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre del modelo en el .ide (minúsculas, como lo ve )."
+      },
+      {
+       "name": "inFrontOfPlayer",
+       "type": "bool",
+       "mods": [],
+       "summary": "true (por defecto) lo coloca delante; false en la posición del jugador."
+      },
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [],
+       "summary": "Distancia por delante del jugador (solo si )."
+      }
+     ],
+     "sig": "public static CVehicle SpawnVehicle(string model, bool inFrontOfPlayer = true,             float distance = DefaultVehicleSpawnDistance)",
+     "isStatic": true,
+     "summary": "Crea un vehículo del modelo (nombre del .ide , p. ej. \"infernus\" ) delante del jugador y lo añade al mundo. Encapsula la receta completa, que es fácil de hacer mal: resolver el id por nombre, pedir el modelo a , esperar a que cargue, crear la subclase correcta con (coche, moto, barco, helicóptero o avión según el tipo del .ide ), pintarlo con un color válido para ese modelo y añadirlo con . El vehículo aparece orientado hacia donde mira el jugador. Se llama desde el hilo del juego ( OnTick / OnDraw ), como el resto de la fachada. Devuelve null —sin lanzar— si ahora mismo no hay partida, si el nombre no es un vehículo o si el modelo aún está cargando; en el último caso la petición queda hecha y basta con volver a llamar en el siguiente tick. if (Game.Input.IsKeyJustPressed(Keys.F5)) Game.SpawnVehicle(\"pcj600\"); // una moto, 5 unidades delante",
+     "returnsDoc": "El vehículo, o null si no se pudo crear.",
      "note": ""
     }
    ],
@@ -70694,6 +70796,247 @@
      "sig": "public static bool IsKeyJustReleased(Keys key)",
      "isStatic": true,
      "summary": "True only on the frame the key was released. Like , it requires the catalog to be polling.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "GameHud",
+   "name": "GameHud",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Text on screen with the game font, exposed as . Es la ruta que ya usa VCTrainer ( con una escala proporcional a la resolución), empaquetada para que un mod no tenga que recordar la secuencia de setters. Llámalo desde un callback de dibujo ( OnDraw , o ): los setters de son estado global, así que cada llamada los vuelve a fijar. Fuera de partida no dibuja y no falla : devuelve false en el menú, la pantalla de carga o durante la muerte. La fuente del juego depende de recursos que solo existen con una partida cargada. public void OnDraw() { Game.Hud.Print(\"F5: coche\", 20f, 20f); Game.Hud.PrintCentered(\"Misión completada\", Game.Hud.Height * 0.25f); }",
+   "remarks": "",
+   "file": "GTASDKNET/Base/GameHud.cs",
+   "line": 30,
+   "members": [
+    {
+     "kind": "field",
+     "name": "BaseHeight",
+     "type": "float",
+     "init": "448f",
+     "sig": "public const float BaseHeight = 448f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Altura de referencia del juego: la escala del texto se calcula contra ella.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "BaseScaleX",
+     "type": "float",
+     "init": "0.34f",
+     "sig": "public const float BaseScaleX = 0.34f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Escala horizontal de para scale = 1 a 448p.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "BaseScaleY",
+     "type": "float",
+     "init": "0.70f",
+     "sig": "public const float BaseScaleY = 0.70f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Escala vertical de para scale = 1 a 448p.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Width",
+     "type": "float",
+     "accessors": "get;",
+     "sig": "public float Width { get; }",
+     "isStatic": false,
+     "summary": "Ancho de la pantalla en píxeles (640 si el juego aún no lo dice).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Height",
+     "type": "float",
+     "accessors": "get;",
+     "sig": "public float Height { get; }",
+     "isStatic": false,
+     "summary": "Alto de la pantalla en píxeles (448 si el juego aún no lo dice).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LineHeight",
+     "returns": "float",
+     "params": [
+      {
+       "name": "scale",
+       "type": "float",
+       "mods": [],
+       "summary": "Escala.",
+       "auto": true
+      }
+     ],
+     "sig": "public float LineHeight(float scale = 1f)",
+     "isStatic": false,
+     "summary": "Alto de una línea con en píxeles, para separar varias líneas sin adivinar.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Print",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      },
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "scale",
+       "type": "float",
+       "mods": [],
+       "summary": "Escala.",
+       "auto": true
+      },
+      {
+       "name": "color",
+       "type": "CRGBA?",
+       "mods": [],
+       "summary": "Color.",
+       "auto": true
+      },
+      {
+       "name": "style",
+       "type": "eFontStyle",
+       "mods": [],
+       "summary": "Estilo.",
+       "auto": true
+      },
+      {
+       "name": "alignment",
+       "type": "eFontAlignment",
+       "mods": [],
+       "summary": "Alignment.",
+       "auto": true
+      },
+      {
+       "name": "shadow",
+       "type": "bool",
+       "mods": [],
+       "summary": "Shadow.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Print(string text, float x, float y,             float scale = 1f,             CRGBA? color = null,             eFontStyle style = eFontStyle.FONT_STANDARD,             eFontAlignment alignment = eFontAlignment.ALIGN_LEFT,             bool shadow = true)",
+     "isStatic": false,
+     "summary": "Dibuja una línea de texto en coordenadas de pantalla (en píxeles, con el mismo espacio que usa ). es un multiplicador sobre el tamaño de referencia (1 ≈ el texto que usa VCTrainer ); el tamaño real se ajusta solo a la resolución.",
+     "returnsDoc": "false si no se dibujó (sin partida, texto vacío o fallo de la fuente).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PrintCentered",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "scale",
+       "type": "float",
+       "mods": [],
+       "summary": "Escala.",
+       "auto": true
+      },
+      {
+       "name": "color",
+       "type": "CRGBA?",
+       "mods": [],
+       "summary": "Color.",
+       "auto": true
+      },
+      {
+       "name": "style",
+       "type": "eFontStyle",
+       "mods": [],
+       "summary": "Estilo.",
+       "auto": true
+      },
+      {
+       "name": "shadow",
+       "type": "bool",
+       "mods": [],
+       "summary": "Shadow.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool PrintCentered(string text, float y,             float scale = 1f,             CRGBA? color = null,             eFontStyle style = eFontStyle.FONT_STANDARD,             bool shadow = true)",
+     "isStatic": false,
+     "summary": "Como pero centrado horizontalmente en la pantalla.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Measure",
+     "returns": "float",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      },
+      {
+       "name": "scale",
+       "type": "float",
+       "mods": [],
+       "summary": "Escala.",
+       "auto": true
+      }
+     ],
+     "sig": "public float Measure(string text, float scale = 1f)",
+     "isStatic": false,
+     "summary": "Ancho del texto en píxeles con la escala y estilo por defecto de .",
      "returnsDoc": "",
      "note": ""
     }
@@ -73432,6 +73775,88 @@
      "summary": ""
     }
    ],
+   "size": null
+  },
+  {
+   "id": "LogOverlay",
+   "name": "LogOverlay",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Optional overlay with the last lines of the log, drawn on top of the game with from . Está desactivado por defecto y no se engancha a nada hasta que lo pides. Es la forma rápida de ver en pantalla lo que un mod acaba de escribir sin salir a mirar el fichero (útil en pruebas con el juego en pantalla completa o en otra máquina): if (Game.Input.IsKeyJustPressed(Keys.F8)) LogOverlay.Enabled = !LogOverlay.Enabled; LogOverlay.Lines = 8; // 1..40, por defecto 12 LogOverlay.Scale = 0.7f; // tamaño del texto LogOverlay.Color = new CRGBA(255, 255, 160); No sustituye al fichero: los mismos mensajes siguen en . El anillo en memoria se llena con lo que pasa el filtro de nivel ( GTASDK_LOGLEVEL ), así que con GTASDK_LOGLEVEL=Debug también se ven las líneas de depuración.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/LogOverlay.cs",
+   "line": 28,
+   "members": [
+    {
+     "kind": "property",
+     "name": "Enabled",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool Enabled { get; set; }",
+     "isStatic": true,
+     "summary": "Activa o desactiva el overlay. Al activarlo se suscribe a ; al desactivarlo se da de baja. Cámbialo desde un tick (hilo del juego), no desde otro hilo.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Lines",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public static int Lines { get; set; }",
+     "isStatic": true,
+     "summary": "Cuántas líneas se muestran (1..40). Por defecto 12.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Scale",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float Scale { get; set; }",
+     "isStatic": true,
+     "summary": "Multiplicador del tamaño del texto (ver ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "X",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float X { get; set; }",
+     "isStatic": true,
+     "summary": "Coordenada X del overlay, en píxeles de pantalla.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Y",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float Y { get; set; }",
+     "isStatic": true,
+     "summary": "Coordenada Y de la primera línea, en píxeles de pantalla.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Color",
+     "type": "CRGBA",
+     "accessors": "get; set;",
+     "sig": "public static CRGBA Color { get; set; }",
+     "isStatic": true,
+     "summary": "Color del texto (por defecto un amarillo claro).",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
    "size": null
   },
   {

@@ -5,6 +5,29 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Experiencia de modder (Fase 8 · M3)
+
+- **`Game.SpawnVehicle(nombre|id, delanteDelJugador, distancia)`**: crea un vehículo delante del
+  jugador con la receta completa (`RequestModel` + `LoadAllRequestedModels` con reintento,
+  `CVehicle.Create` con la subclase del `.ide`, color válido para el modelo, orientación y
+  `CWorld.Add`). Devuelve `null` sin lanzar si no hay partida, el nombre no es un vehículo o el
+  modelo sigue cargando; la petición queda hecha para el siguiente tick. `CPlaceable.SetHeading`
+  expone la orientación (0x4BBA80) que usa.
+- **`Game.Hud`** (`Print`, `PrintCentered`, `Measure`, `LineHeight`): texto con `CFont` y la escala
+  ajustada a la resolución, listo para `OnDraw`/`Draw`. Fuera de partida no dibuja y devuelve
+  `false`.
+- **`LogOverlay`**: overlay opcional con las últimas líneas del log (`DrawAfterFade`), **desactivado
+  por defecto**; `Diagnostics.RecentLines(n)` expone el anillo en memoria (también con
+  `GTASDK_LOG=0`).
+- **Plantilla**: `Plugin.cs` baja a ~30 líneas y usa `Game.SpawnVehicle`/`Game.Hud` sin tocar
+  `CStreaming`; declara `G,R` (letras: F5 suele estar cogida por CLEO para guardar), recarga
+  `MiMod.json` en caliente y estrena `dev.ps1`.
+- **Ejemplos**: `VCVehicleSpawner` usa `Game.SpawnVehicle` y `Game.Hud` (J/K seleccionan, L crea,
+  `O` alterna el overlay del log); los nombres de la lista se corrigieron a los reales de
+  `data/default.ide` (`trash`, `peren`, `blistac`, `washing`, `rancher`). El smoke comprueba la
+  fachada (`infernus` → `CAutomobile`, `pcj600` → `CBike`, nombre inexistente → `null`,
+  `Game.Hud.Measure > 0`).
+
 ### Experiencia de modder (Fase 8 · M1)
 
 - **`dev.ps1`**: bucle de desarrollo. Vigila fuentes (`*.cs`, `*.csproj`, `*.props`, `*.targets`,

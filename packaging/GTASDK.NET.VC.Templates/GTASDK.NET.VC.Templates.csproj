@@ -16,7 +16,8 @@
 
     <!-- Es un paquete de contenido: no aporta ensamblados ni dependencias. -->
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
-    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <!-- dev.ps1 es contenido de la plantilla (se copia al proyecto), no un script de instalacion. -->
+    <NoWarn>$(NoWarn);NU5110;NU5111;NU5128</NoWarn>
 
     <!-- Sin esto NuGet omite .gitignore (empieza por punto) del paquete. -->
     <NoDefaultExcludes>true</NoDefaultExcludes>
@@ -34,7 +35,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="..\..\templates\gtasdk-vc-plugin\**\*" PackagePath="content/" />
+    <!-- Los bin/obj locales de la plantilla no viajan al paquete. -->
+    <Content Include="..\..\templates\gtasdk-vc-plugin\**\*" PackagePath="content/"
+             Exclude="..\..\templates\gtasdk-vc-plugin\bin\**;..\..\templates\gtasdk-vc-plugin\obj\**" />
     <None Update="README.md" Pack="true" PackagePath="" />
   </ItemGroup>
 

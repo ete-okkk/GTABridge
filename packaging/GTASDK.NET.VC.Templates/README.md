@@ -7,9 +7,9 @@ dotnet new install GTASDK.NET.VC.Templates
 dotnet new gtasdk-vc-plugin -n MiMod
 ```
 
-Genera el `.csproj` (con `PackageReference` a `GTASDK.NET.VC`), `Plugin.cs`, `.gitignore`,
-`local.props.example` y un README de cuatro pasos. Parámetros: `-n` (nombre), `-author`
-(autor del mod) y `-game vc`.
+Genera el `.csproj` (con `PackageReference` a `GTASDK.NET.VC`), `Plugin.cs`, `dev.ps1`,
+`.gitignore`, `local.props.example` y un README de cuatro pasos. Parámetros: `-n` (nombre),
+`-author` (autor del mod) y `-game vc`.
 
 Después:
 

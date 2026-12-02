@@ -55,6 +55,8 @@ public sealed class MiConfig
 | `Game.Input` | `GameInput` | `IsKeyDown` / `IsKeyJustPressed` / `IsKeyJustReleased`. |
 | `Game.World` | `GameWorld` | `PlayerPosition`, `FindGroundZ`, `HasLineOfSight`, `Add`/`Remove`. |
 | `Game.Radar` | `GameRadar` | `AddCoordBlip`, `AddEntityBlip`, `RemoveBlip`. |
+| `Game.Hud` | `GameHud` | `Print`, `PrintCentered`, `Measure`, `LineHeight` (desde `OnDraw`). |
+| `Game.SpawnVehicle(...)` | `CVehicle` o `null` | Crea delante del jugador con la clase correcta; no hay que tocar `CStreaming`. |
 
 Atajos que añade la fachada a los wrappers existentes:
 
@@ -96,6 +98,62 @@ Implementar `GTASDK.IPlugin` es opcional y sustituye a suscribirse a mano:
 Un plugin que implementa `IPlugin` se construye **siempre inline** (se ignora `OwnThread`): el
 primer tick puede llegar antes de que termine un constructor lanzado en otro hilo. Una excepción
 en un callback se registra y se aísla: no detiene a los demás plugins ni al juego.
+
+## Vehículos: `Game.SpawnVehicle`
+
+Crear un coche a mano tiene una receta larga y con trampas: resolver el id por nombre, pedir el
+modelo, esperar a que el streaming lo cargue, crear **la subclase correcta** (`CAutomobile`,
+`CBike`, `CBoat`, `CHeli`, `CPlane` o `CTrain`), pintarlo con un color válido para ese modelo y
+añadirlo al mundo. `Game.SpawnVehicle` hace todo eso en el hilo del juego:
+
+```csharp
+if (Game.Input.IsKeyJustPressed(Keys.F5))
+{
+    CVehicle car = Game.SpawnVehicle("infernus");       // 5 unidades delante del jugador
+    if (car == null)
+        Diagnostics.Warn("no se pudo crear el coche; mira el motivo en el log");
+}
+```
+
+- Acepta el nombre del `.ide` (`"pcj600"`, `"maverick"`…) o el id de `CModelInfo`.
+- `Game.SpawnVehicle("maverick")` crea un `CAutomobile` porque el `.ide` lo declara `car`; que
+  vuele lo decide el handling (`GetVehicleAppearance`). La fábrica sigue el tipo del `.ide`, que es
+  lo que el juego espera para no reventar en el constructor.
+- Si el jugador acaba de morir, no hay partida o el modelo aún está cargando, devuelve `null`
+  (sin excepción). En el caso de carga, la petición queda hecha: vuelve a llamarlo en el
+  siguiente tick.
+- El vehículo queda como permanente (no se lo lleva el tráfico) y orientado hacia donde mira el
+  jugador. `distance` cambia la separación; `inFrontOfPlayer: false` lo coloca en la posición del
+  jugador.
+
+## Texto en pantalla: `Game.Hud`
+
+`Game.Hud` es `CFont` con la escala ya ajustada a la resolución. Llámalo desde un callback de
+dibujo (`OnDraw`, `GameEvents.Draw` o `GameEvents.DrawAfterFade`):
+
+```csharp
+public void OnDraw()
+{
+    Game.Hud.Print("F5: coche", 20f, 20f);                          // coordenadas de pantalla
+    Game.Hud.PrintCentered("Misión completada", 80f, 1.2f);         // escala 1.2x
+    Game.Hud.Print("rojo", 20f, 60f, 1f, CRGBA.Red, eFontStyle.FONT_HEADING);
+}
+```
+
+Cada llamada vuelve a fijar estilo, escala, color y sombra (los setters de `CFont` son estado
+global). Fuera de partida no dibuja y devuelve `false`; nunca tumba el frame. `Measure` y
+`LineHeight` sirven para colocar varias líneas sin números mágicos.
+
+Para ver el propio log encima del juego, `LogOverlay` es un overlay **opt-in y desactivado por
+defecto** con las últimas líneas de `Diagnostics` (también con `GTASDK_LOG=0`):
+
+```csharp
+if (Game.Input.IsKeyJustPressed(Keys.F8))
+    LogOverlay.Enabled = !LogOverlay.Enabled;
+
+LogOverlay.Lines = 8;      // 1..40
+LogOverlay.Scale = 0.7f;
+```
 
 ## Configuración por plugin
 
@@ -175,8 +233,7 @@ más prioridad.
 
 ## Qué no cubre (todavía)
 
-- **HUD**: para dibujar texto propio se sigue usando `GameEvents.Draw` + `CFont`/`CSprite2d`
-  (la ruta validada en `VCTrainer`). `CHud::SetHelpMessage` no se expone en la fachada porque el
-  juego guarda punteros a texto y hay que pasarle un buffer nativo persistente (regla 10 de
-  [`gotchas.md`](gotchas.md)).
+- **HUD del juego**: `Game.Hud` cubre dibujar texto propio con `CFont`, pero
+  `CHud::SetHelpMessage` no se expone en la fachada porque el juego guarda punteros a texto y hay
+  que pasarle un buffer nativo persistente (regla 10 de [`gotchas.md`](gotchas.md)).
 - **Eventos**: la fachada no inventa eventos nuevos; están en `GameEvents`.

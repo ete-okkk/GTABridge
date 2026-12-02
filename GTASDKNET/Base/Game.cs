@@ -33,8 +33,33 @@ namespace GTASDK
     /// }
     /// </code>
     /// </summary>
-    public static class Game
+    public static partial class Game
     {
+        private static bool _shuttingDown;
+
+        static Game()
+        {
+            // Raised before CGame::Shutdown tears the subsystems down. The facade uses it to
+            // stop drawing/creating while the process is going away: CFont and the renderer
+            // are destroyed in that window and calling them then is an access violation.
+            GameEvents.ExitGame += OnExitGame;
+        }
+
+        private static void OnExitGame()
+        {
+            _shuttingDown = true;
+        }
+
+        /// <summary>
+        /// True from <see cref="GameEvents.ExitGame"/> onwards: the game is closing, so
+        /// <see cref="SpawnVehicle(string, bool, float)"/> and <see cref="Hud"/> stop touching the
+        /// native subsystems. Reading <see cref="Player"/> still works while the pointers live.
+        /// </summary>
+        public static bool IsShuttingDown
+        {
+            get { return _shuttingDown; }
+        }
+
         /// <summary>
         /// Player 1 (<c>CWorld::Players[0]</c>), or <c>null</c> when there is no playable ped
         /// right now: main menu, loading screen, while dead or arrested. Callers must check
@@ -118,5 +143,8 @@ namespace GTASDK
 
         /// <summary>Radar blips.</summary>
         public static GameRadar Radar { get; } = new GameRadar();
+
+        /// <summary>Text on screen with the game font (draw callbacks only).</summary>
+        public static GameHud Hud { get; } = new GameHud();
     }
 }

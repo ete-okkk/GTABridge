@@ -77,6 +77,9 @@ namespace GTASDKNET.Tests
             var once = (System.Collections.IDictionary)type.GetField("OnceEntries", Flags).GetValue(null);
             once.Clear();
 
+            var recent = (Queue<string>)type.GetField("Recent", Flags).GetValue(null);
+            recent.Clear();
+
             type.GetField("_pluginContext", Flags).SetValue(null, null);
         }
 

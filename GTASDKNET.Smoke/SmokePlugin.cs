@@ -526,7 +526,33 @@ namespace GTASDKNET.Smoke
             for (int i = 0; i < VehicleModels.Length; i++)
                 CheckVehicleClass(VehicleModels[i], CVehicle.Create, VehicleExpected[i], 1);
 
+            CheckFacadeVehicleSpawn();
+
             Report("CTrain: Vice City no tiene modelos de tren en los .ide (omitido)");
+        }
+
+        /// <summary>
+        /// Runs the facade path end to end: <see cref="Game.SpawnVehicle(string, bool, float)"/>
+        /// (model request + correct subclass + colour + add) and <see cref="Game.Hud"/>.
+        /// </summary>
+        private void CheckFacadeVehicleSpawn()
+        {
+            CVehicle car = Game.SpawnVehicle("infernus");
+            Check("Game.SpawnVehicle('infernus') -> CAutomobile",
+                car != null && car.GetType() == typeof(CAutomobile), 0);
+            if (car != null)
+                CWorld.Remove(car);
+
+            CVehicle bike = Game.SpawnVehicle("pcj600");
+            Check("Game.SpawnVehicle('pcj600') -> CBike",
+                bike != null && bike.GetType() == typeof(CBike), 0);
+            if (bike != null)
+                CWorld.Remove(bike);
+
+            Check("Game.SpawnVehicle('no-existe') devuelve null",
+                Game.SpawnVehicle("no-existe") == null, 0);
+
+            Check("Game.Hud.Measure('SMOKE') > 0", Game.Hud.Measure("SMOKE") > 0f, 0);
         }
 
         /// <summary>

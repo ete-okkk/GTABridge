@@ -8,7 +8,7 @@ Todos los ejemplos viven en la raíz del repo para no romper rutas relativas del
 | Proyecto | Qué demuestra | Teclas |
 |---|---|---|
 | `VCTest/` | Banco de pruebas interactivo: ejecuta los bloques de clases del SDK y escribe el resultado en el log | **F8** (siguiente bloque) · **F2** (releer `VCTest.json` con `Settings.Reload`) · **F3** (pausar `VCTrainer`/`VCGameDemo`) · **F1** (`Diagnostics.Once`) |
-| `VCVehicleSpawner/` | Spawner de vehículos **por nombre** (`CModelInfo` + `CStreaming` + `CVehicle.Create`), con color aleatorio | **F5** anterior · **F6** siguiente · **F7** spawnear |
+| `VCVehicleSpawner/` | Spawner de vehículos **por nombre** con `Game.SpawnVehicle` (la fachada pide el modelo, crea la clase correcta y pinta) y aviso con `Game.Hud` | **J** anterior · **K** siguiente · **L** spawnear · **O** overlay del log |
 | `VCTrainer/` | HUD propio con `CFont`/`CSprite2d` desde `GameEvents.Draw`; menú de 12 acciones (hora, clima, salud, búsqueda, dinero, cámara, explosión, blip, sprint, teleport) | **F12** siguiente · **F4** ejecutar · **H** ocultar HUD |
 | `VCTerritory/` | Territorios estilo SA en VC: overlay en radar y mapa, borde en el mundo, captura por permanencia | **F9** overlay · **F10** recolocar · **F11** usar zona real |
 | `VCGameDemo/` | Ejemplo mínimo escrito solo con la fachada `Game` + `Settings` | **F6** dinero + blip · **Shift+F6** curar |

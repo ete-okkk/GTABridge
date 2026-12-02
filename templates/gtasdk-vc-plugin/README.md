@@ -7,20 +7,34 @@ Creado con la plantilla de [GTASDK.NET](../../docs/build.md). El juego objetivo 
    **plugins** del juego (`...\Grand Theft Auto Vice City\GTASDK.NET`).
 2. `dotnet build -t:Deploy` — compila y copia el plugin **y** el runtime del SDK.
 3. Arranca `gta-vc.exe` **desde su carpeta**. En el log (`GTASDK.NET\logs\`) debe aparecer
-   `MiMod` cargado; dentro del juego, `F5` escribe en la consola.
+   `MiMod` cargado; dentro del juego, **G** crea delante del jugador el vehículo de `MiMod.json`
+   y **R** relee ese fichero sin reiniciar.
+
+Para iterar sin cerrar y abrir el juego a mano:
+
+```powershell
+.\dev.ps1              # vigila, compila, despliega y (re)lanza el juego
+.\dev.ps1 -Once        # una sola pasada
+```
 
 Todo el código del plugin está en `Plugin.cs`. El assembly sale como `MiMod.net.dll` sin tocar el
 `.csproj`: es el nombre que el loader busca.
 
-El plugin empieza con la fachada `Game` (`Game.IsPlaying`, `Game.Player`, `Game.Input`,
-`Game.World`, `Game.Radar`) e implementa `IPlugin`, así que el loader le da `OnTick`/`OnDraw`/
-`Shutdown` sin suscripciones manuales. Guía completa: [`docs/fachada-game.md`](../../docs/fachada-game.md).
+El plugin empieza con la fachada `Game`: `Game.SpawnVehicle` hace la receta completa del vehículo
+(pedir el modelo, esperar a que cargue, crear la subclase correcta, pintarlo y añadirlo al mundo)
+sin tocar `CStreaming`, y `Game.Hud.Print` dibuja texto con la fuente del juego desde `OnDraw`.
+Implementa `IPlugin`, así que el loader le da `OnTick`/`OnDraw`/`Shutdown` sin suscripciones
+manuales. Guía completa: [`docs/fachada-game.md`](../../docs/fachada-game.md).
 
 Para dar valores propios, crea `MiMod.json` junto al `.dll` (las claves que falten usan los
 valores por defecto del campo de `Config`):
 
 ```json
 {
-  "saludo": "buenas"
+  "vehiculo": "pcj600"
 }
 ```
+
+`Settings.Reload` (R en este ejemplo) aplica los cambios en caliente; una clave borrada conserva
+el último valor. Si quieres ver el log en pantalla mientras juegas puedes activar el overlay
+opcional desde tu código con `LogOverlay.Enabled = true` (desactivado por defecto).

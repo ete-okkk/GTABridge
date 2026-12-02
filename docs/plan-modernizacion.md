@@ -239,9 +239,9 @@ Cada fase declara: **objetivo**, **entregables**, **criterio de aceptación** (v
 > `Memory.IsReadable`/`TryReadPointer`), helpers (`CEntity.IsValid`, `CPed.Vehicle`,
 > `CVehicle.Driver`/pasajeros), `IPlugin` + despacho en `PluginsLoader`, `Settings.Get<T>` con
 > lector JSON propio, `[PluginOptions(Priority, DependsOn)]` resuelto en `PluginGraph` (testeado)
-> y el ejemplo `VCGameDemo`. **No incluido**: `Game.Hud` (el HUD sigue siendo
-> `GameEvents.Draw` + `CFont`), `readonly struct` de `CVector`/`CMatrix` (romper el layout
-> existente no compensa) y la cobertura XML al 80 % (ampliada, no cerrada).
+> y el ejemplo `VCGameDemo`. **No incluido**: `readonly struct` de `CVector`/`CMatrix` (romper el
+> layout existente no compensa) y la cobertura XML al 80 % (ampliada, no cerrada). `Game.Hud`
+> llegó después, en M3 de la Fase 8.
 
 **Objetivo:** empezar un mod sin conocer `CWorld.Players[0]`, `CPools` ni `common.FindPlayerPed`.
 
@@ -463,14 +463,35 @@ false)` detiene de verdad su tick; guardar/cargar deja evidencia suficiente para
 
 #### M3 — API cómoda *(≈2–3 días)*
 
-1. [ ] **`Game.SpawnVehicle(modelo, delanteDelJugador)`**: encapsula `RequestModel` + `LoadAllRequestedModels`
-   con reintento + `CVehicle.Create` (clase correcta) + color + `Add`, en el hilo del juego.
-2. [ ] **Helper de HUD** (`Game.Hud.Print`/`DrawText`) sobre `CFont`, seguro fuera de partida.
-3. [ ] **Plantilla actualizada**: `dev.ps1`, hotkeys declaradas, config recargable y ejemplo mínimo.
-4. [ ] **Overlay de log opcional** (últimas N líneas con `CFont` desde `DrawAfterFade`), opt-in.
+1. [x] **`Game.SpawnVehicle(modelo, delanteDelJugador)`**: encapsula `RequestModel` +
+   `LoadAllRequestedModels` con reintento + `CVehicle.Create` (clase correcta) + color + `Add`,
+   en el hilo del juego. **Validado en partida** con `VCVehicleSpawner` (J/K/L): crea coches y
+   motos por nombre (`infernus`, `pcj600`, …) sin tocar `CStreaming`; un nombre inexistente
+   devuelve `null` y no lanza.
+2. [x] **Helper de HUD** (`Game.Hud.Print`/`DrawText`) sobre `CFont`, seguro fuera de partida.
+   **Validado en partida** (`Print`, `PrintCentered`, `Measure`, `LineHeight`); no dibuja en el
+   menú/carga ni durante `Game.IsShuttingDown`.
+3. [x] **Plantilla actualizada**: `dev.ps1`, hotkeys declaradas, config recargable y ejemplo mínimo.
+   **Validado** generando una instancia con `dotnet new`, compilando y desplegando con `dev.ps1
+   -Once` contra feed/carpeta temporales (ejemplo de ~30 líneas con `Game.SpawnVehicle` y
+   `Game.Hud`; teclas G/R para no chocar con el guardado de CLEO en F5).
+4. [x] **Overlay de log opcional** (últimas N líneas con `CFont` desde `DrawAfterFade`), opt-in.
+   **Validado en partida** (`O` alterna `LogOverlay`; desactivado por defecto, dibuja desde
+   `DrawAfterFade` y se apaga con `Game.IsShuttingDown`).
 
 **Criterio de aceptación:** el ejemplo mínimo de la plantilla baja de ~60 a ~20 líneas y no toca
 `CStreaming` a mano. El overlay no se activa por defecto.
+
+**Validación en partida (2026-12):** `VCVehicleSpawner` reescrito sobre la fachada (J/K cambian de
+modelo, L crea, O alterna el overlay) se probó con una partida cargada: los coches y motos se crean
+delante del jugador con la subclase correcta, `Game.Hud` pinta el modelo seleccionado y las
+confirmaciones, y el overlay muestra el anillo del log sin caídas. Los tres nombres que fallaron en
+la primera pasada (`trashm`, `perennial`, `blista`) eran erróneos en la lista del ejemplo y se
+corrigieron a los reales de `data/default.ide` (`trash`, `peren`, `blistac`, `washing`, `rancher`);
+`Game.SpawnVehicle` devolvía `null` con aviso en el log, como debe. La plantilla se validó aparte con
+`dotnet new` + `dev.ps1 -Once`. Los cierres anómalos que aparecieron antes (`0x6560BF`, `0x649BA8` en
+`RwRenderStateSet` con RenderWare ya apagado) no volvieron a reproducirse; las teclas del ejemplo se
+separaron de las de CLEO (F5 guarda) para descartar la convivencia.
 
 **Riesgo:** bajo en M1 (solo tooling y una lectura de JSON); medio en M2 (toca el despacho caliente,
 por eso la vía rápida); bajo en M3 (aditivo). Ninguna entrega cambia la semántica de un miembro
@@ -651,7 +672,7 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
 | 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
 
-**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 y M2.1–M2.5 validadas)**. Pendiente de la
+**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1, M2.1–M2.5 y M3.1–M3.4 validadas)**. Pendiente de la
 puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto de
 requisitos ya están cubiertos.
 

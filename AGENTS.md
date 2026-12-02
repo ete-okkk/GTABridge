@@ -11,10 +11,11 @@ y sus métodos llaman a las funciones del binario.
 
 ## Estado (2026-12)
 
-- Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1 y
-  M2.1–M2.5 implementadas y **validadas en partida** (dev loop, prefijo `[Id]` en el log,
-  `Diagnostics.Once`, apagado real de `IPlugin`, teclas declaradas con aviso de conflictos, smoke
-  guiado con guardado/carga y Busted en un `main.scm` sin cutscenes); M3 pendiente.
+- Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1,
+  M2.1–M2.5 y **M3.1–M3.4 implementadas y validadas en partida** (dev loop, prefijo `[Id]` en el
+  log, `Diagnostics.Once`, apagado real de `IPlugin`, teclas declaradas con aviso de conflictos,
+  smoke guiado con guardado/carga y Busted en un `main.scm` sin cutscenes; `Game.SpawnVehicle`,
+  `Game.Hud`, `LogOverlay` y plantilla nueva probados con `VCVehicleSpawner` J/K/L/O).
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).

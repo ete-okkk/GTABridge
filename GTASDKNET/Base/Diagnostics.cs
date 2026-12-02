@@ -56,11 +56,15 @@ namespace GTASDK
         /// <summary>How many log files are kept on disk before the oldest is deleted.</summary>
         private const int MaxLogFiles = 10;
 
+        /// <summary>How many recent formatted lines are kept in memory (for the on-screen log overlay).</summary>
+        private const int RecentCapacity = 100;
+
         private const int MiniDumpNormal = 0x00000000;
         private const int MiniDumpWithHandleData = 0x00000004;
 
         private static readonly object Sync = new object();
         private static readonly Queue<string> Breadcrumbs = new Queue<string>(BreadcrumbCapacity);
+        private static readonly Queue<string> Recent = new Queue<string>(RecentCapacity);
 
         /// <summary>
         /// Plugin whose code the current thread is running, or null. Thread-static because
@@ -457,6 +461,10 @@ namespace GTASDK
 
             lock (Sync)
             {
+                Recent.Enqueue(line);
+                while (Recent.Count > RecentCapacity)
+                    Recent.Dequeue();
+
                 if (_writer != null)
                 {
                     try { _writer.WriteLine(line); }
@@ -695,6 +703,43 @@ namespace GTASDK
                     OnceEntries.Clear();
                 else
                     OnceEntries.Remove(key);
+            }
+        }
+
+        #endregion
+
+        #region Recent lines
+
+        /// <summary>
+        /// The last <paramref name="count"/> lines written to the log (already formatted, with
+        /// time and level), oldest first. They stay in memory even with <c>GTASDK_LOG=0</c>, so an
+        /// on-screen overlay (<see cref="LogOverlay"/>) works without touching the disk.
+        /// </summary>
+        public static string[] RecentLines(int count)
+        {
+            if (count <= 0)
+                return new string[0];
+
+            lock (Sync)
+            {
+                if (count > Recent.Count)
+                    count = Recent.Count;
+
+                var result = new string[count];
+                int skip = Recent.Count - count;
+                int index = 0;
+                foreach (string line in Recent)
+                {
+                    if (skip > 0)
+                    {
+                        skip--;
+                        continue;
+                    }
+
+                    result[index++] = line;
+                }
+
+                return result;
             }
         }
 
