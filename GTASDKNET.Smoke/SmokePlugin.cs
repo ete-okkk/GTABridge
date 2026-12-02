@@ -170,6 +170,7 @@ namespace GTASDKNET.Smoke
             CheckOverlay();
             CheckFacade();
             CheckVehicles();
+            CheckMessages();
             ReportManual();
 
             Report(_failures == 0
@@ -346,6 +347,62 @@ namespace GTASDKNET.Smoke
             catch (Exception ex)
             {
                 Check("crear '" + model + "' lanzo " + ex.GetType().Name, false, 0);
+            }
+        }
+
+        /// <summary>
+        /// <see cref="CMessages"/>: the native functions keep the pointer they receive
+        /// (rule 10). These checks exercise the string utilities and prove that
+        /// <c>AddBigMessage</c>/<c>AddMessage</c> really store the persistent buffer we pin
+        /// instead of a temporary .NET string pointer.
+        /// </summary>
+        private void CheckMessages()
+        {
+            try
+            {
+                short length = CMessages.GetWideStringLength("GTASDK");
+                Check("CMessages.GetWideStringLength('GTASDK') == 6", length == 6, length);
+
+                Check("CMessages.WideStringCompare(cadenas iguales)",
+                    CMessages.WideStringCompare("GTASDK", "GTASDK", 6), 0);
+                Check("CMessages.WideStringCompare(cadenas distintas)",
+                    !CMessages.WideStringCompare("GTASDK", "GTAXDK", 6), 0);
+
+                Check("CMessages.WideStringCopy('Vice City', 4) == 'Vice'",
+                    CMessages.WideStringCopy("Vice City", 4) == "Vice", 0);
+
+                // AddBigMessage stores the pointer at 0x861010 + style*0xB0 and reads it at
+                // render time. If it kept a .NET temporary the game would crash there.
+                const string big = "GTASDK BIG MESSAGE";
+                CMessages.AddBigMessage(big, 4000, 0);
+                int bigPtr = Memory.ReadInt32(0x861010);
+                bool bigOk = Memory.IsReadable(bigPtr, sizeof(char))
+                    && Memory.ReadUnicodeString((IntPtr)bigPtr) == big;
+                Check("CMessages.AddBigMessage conserva nuestro buffer", bigOk, 0);
+
+                // AddMessage stores the pointer in one of the 8 slots at 0x9458D0. Clear
+                // them first so the first free slot always exists.
+                const string small = "GTASDK SMALL MESSAGE";
+                CMessages.ClearSmallMessagesOnly();
+                CMessages.AddMessage(small, 4000, 0);
+                bool smallOk = false;
+                for (int i = 0; i < 8; i++)
+                {
+                    int ptr = Memory.ReadInt32(0x9458D0 + i * 0x2C);
+                    if (Memory.IsReadable(ptr, sizeof(char))
+                        && Memory.ReadUnicodeString((IntPtr)ptr) == small)
+                    {
+                        smallOk = true;
+                        break;
+                    }
+                }
+                Check("CMessages.AddMessage conserva nuestro buffer", smallOk, 0);
+
+                CMessages.ClearAllMessagesDisplayedByGame();
+            }
+            catch (Exception ex)
+            {
+                Check("CMessages lanzo " + ex.GetType().Name, false, 0);
             }
         }
 

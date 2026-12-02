@@ -23207,19 +23207,41 @@
    "mods": "static",
    "ns": "GTASDK.ViceCity",
    "base": null,
-   "summary": "Clase CMessages. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "summary": "CMessages (Vice City 1.0 EN): mensajes pequeños y grandes en pantalla. Regla dura 10: estas funciones no copian el texto. Guardan el puntero que reciben en sus propias estructuras (los mensajes grandes en 0x861010 + style*0xB0 y los pequeños en 0x9458D0 + slot*0x2C ) y lo leen al renderizar, varios frames después. Pasar un de .NET deja un puntero colgante (el marshaler libera su buffer temporal al volver) y cuelga el juego. Por eso los métodos públicos copian el texto a un buffer nativo persistente (un anillo de buffers que nunca se liberan; 4 KB cada uno). El juego guarda hasta 8 mensajes pequeños y unos pocos grandes a la vez, así que el anillo evita reutilizar un buffer que todavía se esté mostrando. Si necesitas más control, usa y guarda el .",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CMessages.cs",
-   "line": 10,
+   "line": 25,
    "members": [
     {
-     "kind": "delegate",
-     "name": "_AddBigMessage",
-     "sig": "public delegate void _AddBigMessage([MarshalAs(UnmanagedType.LPWStr)]string s, int t, short st);",
+     "kind": "field",
+     "name": "MaxMessageLength",
+     "type": "int",
+     "init": "MessageBufferChars - 1",
+     "sig": "public const int MaxMessageLength = MessageBufferChars - 1;",
      "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "",
-     "auto": true
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Longitud máxima (en caracteres) que conserva ; el resto se trunca. El juego, además, sólo muestra los primeros 255 caracteres.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PinMessage",
+     "returns": "IntPtr",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IntPtr PinMessage(string text)",
+     "isStatic": true,
+     "summary": "Copia a un buffer nativo persistente (UTF-16, null-terminated, truncado a ) y devuelve su puntero. El buffer no se libera: el anillo entero son ~192 KB y así el juego nunca lee un puntero colgante.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -23250,19 +23272,10 @@
      ],
      "sig": "public static void AddBigMessage(string Message, int Time, short Style)",
      "isStatic": true,
-     "summary": "¡OJO! CMessages::AddBigMessage NO copia el texto: guarda el PUNTERO y lo lee al renderizar (varios frames después). Pasar un de .NET deja un puntero colgante (el buffer temporal del marshaler se libera al volver) y cuelga el juego. Usa un buffer nativo persistente con el delegado AddBigMessagePtrFn (ver VCVehicleSpawner).",
+     "summary": "CMessages::AddBigMessage (0x584050). El texto se copia a un buffer persistente, así que este método es seguro (la versión que recibe un y lo pasa directamente NO lo es; ver la nota de la clase).",
      "returnsDoc": "",
      "note": "",
      "addr": "0x584050"
-    },
-    {
-     "kind": "delegate",
-     "name": "_AddBigMessageQ",
-     "sig": "public delegate void _AddBigMessageQ([MarshalAs(UnmanagedType.LPWStr)]string s, int t, short st);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "",
-     "auto": true
     },
     {
      "kind": "method",
@@ -23293,20 +23306,86 @@
      ],
      "sig": "public static void AddBigMessageQ(string Message, int Time, short Style)",
      "isStatic": true,
-     "summary": "Añade big message q.",
+     "summary": "CMessages::AddBigMessageQ (0x583F40), con buffer persistente.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x583f40",
-     "auto": true
+     "addr": "0x583f40"
     },
     {
-     "kind": "delegate",
-     "name": "_AddMessage",
-     "sig": "public delegate void _AddMessage([MarshalAs(UnmanagedType.LPWStr)]string s, int t, short f);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "void CMessages::AddBigMessageWithNumber(ushort *pString, uint time, ushort style, int number, int number2, int number3, int number4, int number5, int number6)\t0x583350",
-     "auto": true
+     "kind": "method",
+     "name": "AddBigMessageWithNumber",
+     "returns": "void",
+     "params": [
+      {
+       "name": "Message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      },
+      {
+       "name": "Time",
+       "type": "int",
+       "mods": [],
+       "summary": "Tiempo.",
+       "auto": true
+      },
+      {
+       "name": "Style",
+       "type": "short",
+       "mods": [],
+       "summary": "Estilo.",
+       "auto": true
+      },
+      {
+       "name": "number1",
+       "type": "int",
+       "mods": [],
+       "summary": "Number1.",
+       "auto": true
+      },
+      {
+       "name": "number2",
+       "type": "int",
+       "mods": [],
+       "summary": "Number2.",
+       "auto": true
+      },
+      {
+       "name": "number3",
+       "type": "int",
+       "mods": [],
+       "summary": "Number3.",
+       "auto": true
+      },
+      {
+       "name": "number4",
+       "type": "int",
+       "mods": [],
+       "summary": "Number4.",
+       "auto": true
+      },
+      {
+       "name": "number5",
+       "type": "int",
+       "mods": [],
+       "summary": "Number5.",
+       "auto": true
+      },
+      {
+       "name": "number6",
+       "type": "int",
+       "mods": [],
+       "summary": "Number6.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddBigMessageWithNumber(string Message, int Time, short Style,             int number1, int number2, int number3, int number4, int number5, int number6)",
+     "isStatic": true,
+     "summary": "CMessages::AddBigMessageWithNumber (0x583350).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x583350"
     },
     {
      "kind": "method",
@@ -23337,20 +23416,10 @@
      ],
      "sig": "public static void AddMessage(string Message, int Time, short Flag)",
      "isStatic": true,
-     "summary": "Añade message.",
+     "summary": "CMessages::AddMessage (0x584410), con buffer persistente.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x584410",
-     "auto": true
-    },
-    {
-     "kind": "delegate",
-     "name": "_AddMessageJumpQ",
-     "sig": "public delegate void _AddMessageJumpQ([MarshalAs(UnmanagedType.LPWStr)]string s, int t, short f);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "",
-     "auto": true
+     "addr": "0x584410"
     },
     {
      "kind": "method",
@@ -23381,20 +23450,162 @@
      ],
      "sig": "public static void AddMessageJumpQ(string Message, int Time, short Flag)",
      "isStatic": true,
-     "summary": "Añade message jump q.",
+     "summary": "CMessages::AddMessageJumpQ (0x584300), con buffer persistente.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x584300",
-     "auto": true
+     "addr": "0x584300"
     },
     {
-     "kind": "delegate",
-     "name": "_AddMessageJumpQWithString",
-     "sig": "public delegate void _AddMessageJumpQWithString([MarshalAs(UnmanagedType.LPWStr)]string s, int t, short f, [MarshalAs(UnmanagedType.LPWStr)]string s2);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "void CMessages::AddMessageJumpQWithNumber(ushort *pString, uint time, ushort flag, int number, int number2, int number3, int number4, int number5, int number6)\t0x583440",
-     "auto": true
+     "kind": "method",
+     "name": "AddMessageWithNumber",
+     "returns": "void",
+     "params": [
+      {
+       "name": "Message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      },
+      {
+       "name": "Time",
+       "type": "int",
+       "mods": [],
+       "summary": "Tiempo.",
+       "auto": true
+      },
+      {
+       "name": "Flag",
+       "type": "short",
+       "mods": [],
+       "summary": "Flag.",
+       "auto": true
+      },
+      {
+       "name": "number1",
+       "type": "int",
+       "mods": [],
+       "summary": "Number1.",
+       "auto": true
+      },
+      {
+       "name": "number2",
+       "type": "int",
+       "mods": [],
+       "summary": "Number2.",
+       "auto": true
+      },
+      {
+       "name": "number3",
+       "type": "int",
+       "mods": [],
+       "summary": "Number3.",
+       "auto": true
+      },
+      {
+       "name": "number4",
+       "type": "int",
+       "mods": [],
+       "summary": "Number4.",
+       "auto": true
+      },
+      {
+       "name": "number5",
+       "type": "int",
+       "mods": [],
+       "summary": "Number5.",
+       "auto": true
+      },
+      {
+       "name": "number6",
+       "type": "int",
+       "mods": [],
+       "summary": "Number6.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddMessageWithNumber(string Message, int Time, short Flag,             int number1, int number2, int number3, int number4, int number5, int number6)",
+     "isStatic": true,
+     "summary": "CMessages::AddMessageWithNumber (0x583560).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x583560"
+    },
+    {
+     "kind": "method",
+     "name": "AddMessageJumpQWithNumber",
+     "returns": "void",
+     "params": [
+      {
+       "name": "Message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      },
+      {
+       "name": "Time",
+       "type": "int",
+       "mods": [],
+       "summary": "Tiempo.",
+       "auto": true
+      },
+      {
+       "name": "Flag",
+       "type": "short",
+       "mods": [],
+       "summary": "Flag.",
+       "auto": true
+      },
+      {
+       "name": "number1",
+       "type": "int",
+       "mods": [],
+       "summary": "Number1.",
+       "auto": true
+      },
+      {
+       "name": "number2",
+       "type": "int",
+       "mods": [],
+       "summary": "Number2.",
+       "auto": true
+      },
+      {
+       "name": "number3",
+       "type": "int",
+       "mods": [],
+       "summary": "Number3.",
+       "auto": true
+      },
+      {
+       "name": "number4",
+       "type": "int",
+       "mods": [],
+       "summary": "Number4.",
+       "auto": true
+      },
+      {
+       "name": "number5",
+       "type": "int",
+       "mods": [],
+       "summary": "Number5.",
+       "auto": true
+      },
+      {
+       "name": "number6",
+       "type": "int",
+       "mods": [],
+       "summary": "Number6.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddMessageJumpQWithNumber(string Message, int Time, short Flag,             int number1, int number2, int number3, int number4, int number5, int number6)",
+     "isStatic": true,
+     "summary": "CMessages::AddMessageJumpQWithNumber (0x583440).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x583440"
     },
     {
      "kind": "method",
@@ -23432,11 +23643,119 @@
      ],
      "sig": "public static void AddMessageJumpQWithString(string Message1, int Time, short Flag, string Message2)",
      "isStatic": true,
-     "summary": "Añade message jump qwith cadena.",
+     "summary": "CMessages::AddMessageJumpQWithString (0x583220).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x583220",
-     "auto": true
+     "addr": "0x583220"
+    },
+    {
+     "kind": "method",
+     "name": "AddToPreviousBriefArray",
+     "returns": "void",
+     "params": [
+      {
+       "name": "Message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      },
+      {
+       "name": "n1",
+       "type": "int",
+       "mods": [],
+       "summary": "N1.",
+       "auto": true
+      },
+      {
+       "name": "n2",
+       "type": "int",
+       "mods": [],
+       "summary": "N2.",
+       "auto": true
+      },
+      {
+       "name": "n3",
+       "type": "int",
+       "mods": [],
+       "summary": "N3.",
+       "auto": true
+      },
+      {
+       "name": "n4",
+       "type": "int",
+       "mods": [],
+       "summary": "N4.",
+       "auto": true
+      },
+      {
+       "name": "n5",
+       "type": "int",
+       "mods": [],
+       "summary": "N5.",
+       "auto": true
+      },
+      {
+       "name": "n6",
+       "type": "int",
+       "mods": [],
+       "summary": "N6.",
+       "auto": true
+      },
+      {
+       "name": "Str",
+       "type": "string",
+       "mods": [],
+       "summary": "Str.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddToPreviousBriefArray(string Message,             int n1, int n2, int n3, int n4, int n5, int n6, string Str)",
+     "isStatic": true,
+     "summary": "CMessages::AddToPreviousBriefArray (0x583DE0).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x583de0"
+    },
+    {
+     "kind": "method",
+     "name": "ClearThisBigPrint",
+     "returns": "void",
+     "params": [
+      {
+       "name": "Message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ClearThisBigPrint(string Message)",
+     "isStatic": true,
+     "summary": "CMessages::ClearThisBigPrint (0x582CF0). Compara por contenido.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x582cf0"
+    },
+    {
+     "kind": "method",
+     "name": "ClearThisPrint",
+     "returns": "void",
+     "params": [
+      {
+       "name": "Message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ClearThisPrint(string Message)",
+     "isStatic": true,
+     "summary": "CMessages::ClearThisPrint (0x582FA0). Compara por contenido.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x582fa0"
     },
     {
      "kind": "method",
@@ -23517,55 +23836,137 @@
      "auto": true
     },
     {
-     "kind": "delegate",
-     "name": "_InsertStringInString",
-     "sig": "public delegate void _InsertStringInString([MarshalAs(UnmanagedType.LPWStr)]string s1, [MarshalAs(UnmanagedType.LPWStr)]string s2);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
+     "kind": "method",
+     "name": "InsertNumberInString",
+     "returns": "string",
+     "params": [
+      {
+       "name": "Text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      },
+      {
+       "name": "number1",
+       "type": "int",
+       "mods": [],
+       "summary": "Number1.",
+       "auto": true
+      },
+      {
+       "name": "number2",
+       "type": "int",
+       "mods": [],
+       "summary": "Number2.",
+       "auto": true
+      },
+      {
+       "name": "number3",
+       "type": "int",
+       "mods": [],
+       "summary": "Number3.",
+       "auto": true
+      },
+      {
+       "name": "number4",
+       "type": "int",
+       "mods": [],
+       "summary": "Number4.",
+       "auto": true
+      },
+      {
+       "name": "number5",
+       "type": "int",
+       "mods": [],
+       "summary": "Number5.",
+       "auto": true
+      },
+      {
+       "name": "number6",
+       "type": "int",
+       "mods": [],
+       "summary": "Number6.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string InsertNumberInString(string Text,             int number1, int number2, int number3, int number4, int number5, int number6)",
+     "isStatic": true,
+     "summary": "CMessages::InsertNumberInString (0x583C80): sustituye los marcadores de por números y devuelve el resultado. El destino es un buffer ancho del SDK (la inserción alarga el texto), así que no deja punteros colgantes.",
+     "returnsDoc": "",
      "note": "",
-     "auto": true
+     "addr": "0x583c80"
+    },
+    {
+     "kind": "method",
+     "name": "InsertPlayerControlKeysInString",
+     "returns": "string",
+     "params": [
+      {
+       "name": "Text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string InsertPlayerControlKeysInString(string Text)",
+     "isStatic": true,
+     "summary": "CMessages::InsertPlayerControlKeysInString (0x5836B0): el juego escribe en el buffer (sustituye los marcadores de teclas), por eso se copia a un buffer del anillo y se devuelve el texto resultante.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x5836b0"
+    },
+    {
+     "kind": "method",
+     "name": "InsertPlayerControlerKeysInString",
+     "returns": "string",
+     "params": [
+      {
+       "name": "String",
+       "type": "string",
+       "mods": [],
+       "summary": "Cadena.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string InsertPlayerControlerKeysInString(string String)",
+     "isStatic": true,
+     "summary": "Alias con el nombre original (typo incluido) del SDK.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
      "name": "InsertStringInString",
-     "returns": "void",
+     "returns": "string",
      "params": [
       {
-       "name": "String1",
+       "name": "Text",
        "type": "string",
        "mods": [],
-       "summary": "String1.",
+       "summary": "Texto.",
        "auto": true
       },
       {
-       "name": "String2",
+       "name": "Str",
        "type": "string",
        "mods": [],
-       "summary": "String2.",
+       "summary": "Str.",
        "auto": true
       }
      ],
-     "sig": "public static void InsertStringInString(string String1, string String2)",
+     "sig": "public static string InsertStringInString(string Text, string Str)",
      "isStatic": true,
-     "summary": "Insert cadena entrada cadena.",
+     "summary": "CMessages::InsertStringInString (0x583AF0): inserta en y devuelve el resultado. El primer argumento nativo es un buffer escribible; la versión vieja le pasaba un de .NET.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x583af0",
-     "auto": true
-    },
-    {
-     "kind": "delegate",
-     "name": "_WideStringCompare",
-     "sig": "public delegate void _WideStringCompare([MarshalAs(UnmanagedType.LPWStr)]string s1, [MarshalAs(UnmanagedType.LPWStr)]string s2, short len);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "",
-     "auto": true
+     "addr": "0x583af0"
     },
     {
      "kind": "method",
      "name": "WideStringCompare",
-     "returns": "void",
+     "returns": "bool",
      "params": [
       {
        "name": "String1",
@@ -23589,52 +23990,39 @@
        "auto": true
       }
      ],
-     "sig": "public static void WideStringCompare(string String1, string String2, short lengthToCompare)",
+     "sig": "public static bool WideStringCompare(string String1, string String2, short lengthToCompare)",
      "isStatic": true,
-     "summary": "Wide cadena compare.",
+     "summary": "CMessages::WideStringCompare (0x5848D0). El wrapper viejo apuntaba a 0x583AF0 ( InsertStringInString ) y no devolvía nada.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x583af0",
-     "auto": true
-    },
-    {
-     "kind": "delegate",
-     "name": "_InsertPlayerControlKeysInString",
-     "sig": "public delegate void _InsertPlayerControlKeysInString([MarshalAs(UnmanagedType.LPWStr)]string s);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "",
-     "auto": true
+     "addr": "0x5848d0"
     },
     {
      "kind": "method",
-     "name": "InsertPlayerControlerKeysInString",
-     "returns": "void",
+     "name": "WideStringCopy",
+     "returns": "string",
      "params": [
       {
-       "name": "String",
+       "name": "Source",
        "type": "string",
        "mods": [],
-       "summary": "Cadena.",
+       "summary": "Source.",
+       "auto": true
+      },
+      {
+       "name": "lengthToCopy",
+       "type": "short",
+       "mods": [],
+       "summary": "Length to copy.",
        "auto": true
       }
      ],
-     "sig": "public static void InsertPlayerControlerKeysInString(string String)",
+     "sig": "public static string WideStringCopy(string Source, short lengthToCopy)",
      "isStatic": true,
-     "summary": "Insert jugador controler keys entrada cadena.",
+     "summary": "CMessages::WideStringCopy (0x584940): copia hasta caracteres de y devuelve el resultado.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5836b0",
-     "auto": true
-    },
-    {
-     "kind": "delegate",
-     "name": "_GetWideStringLength",
-     "sig": "public delegate short _GetWideStringLength([MarshalAs(UnmanagedType.LPWStr)] string String);",
-     "isStatic": false,
-     "summary": "Tipo de delegado para enlazar una función nativa.",
-     "note": "",
-     "auto": true
+     "addr": "0x584940"
     },
     {
      "kind": "method",
@@ -23651,16 +24039,14 @@
      ],
      "sig": "public static short GetWideStringLength(string String)",
      "isStatic": true,
-     "summary": "Devuelve wide cadena length.",
+     "summary": "CMessages::GetWideStringLength (0x5849A0).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5849a0",
-     "auto": true
+     "addr": "0x5849a0"
     }
    ],
    "enumValues": [],
-   "size": null,
-   "auto": true
+   "size": null
   },
   {
    "id": "CModelInfo",
