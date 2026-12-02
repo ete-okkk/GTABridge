@@ -17,7 +17,7 @@ namespace GTASDK
     /// <summary>
     /// Catalog of game events (the equivalent of <c>plugin::Events</c> from plugin-sdk).
     ///
-    /// Every event is backed by a detour installed with <see cref="Memory.HookEx"/> on the
+    /// Every event is backed by a detour installed with <see cref="Memory.HookEx(IntPtr, Delegate)"/> on the
     /// entry of a real game function. Addresses are for <b>gta-vc.exe 1.0 EN</b> only and were
     /// cross-checked twice: against the plugin-sdk <c>meta/*.h</c> headers (which declare the
     /// address of each function) and against the disassembly of the executable, so the hooked

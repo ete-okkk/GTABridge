@@ -322,6 +322,8 @@ namespace GTASDK
         /// <summary>
         /// Writes a null-terminated ASCII string.
         /// </summary>
+        /// <param name="pointer">Destination buffer.</param>
+        /// <param name="value">Text to write; null is treated as an empty string.</param>
         /// <param name="maxLength">
         /// Size in bytes of the destination buffer (terminator included). 0 = unbounded,
         /// the terminator is written right after the text.
@@ -350,6 +352,8 @@ namespace GTASDK
         /// <summary>
         /// Overwrites <paramref name="size"/> bytes with NOPs (0x90).
         /// </summary>
+        /// <param name="pointer">First byte to overwrite.</param>
+        /// <param name="size">How many bytes to overwrite.</param>
         /// <param name="returnOldBytes">
         /// When true, the replaced bytes are read first and returned so they can be restored later.
         /// </param>
@@ -374,6 +378,7 @@ namespace GTASDK
         /// VirtualAlloc is used because committed pages come zero-filled, which avoids
         /// reading garbage the first time the memory is used as a game structure.
         /// </summary>
+        /// <param name="size">Number of bytes to reserve.</param>
         /// <param name="requiredAbove">
         /// When not 0, the returned address is guaranteed to be greater than this value.
         /// </param>
@@ -439,7 +444,7 @@ namespace GTASDK
 
         /// <summary>
         /// Installs a detour. The handler does <b>not</b> call the original function
-        /// automatically: use <see cref="HookEx"/> when the hooked code must keep running.
+        /// automatically: use <see cref="HookEx(IntPtr, Delegate)"/> when the hooked code must keep running.
         /// </summary>
         public static LocalHook Hook(IntPtr Address, Delegate functionDelegate)
         {
@@ -537,7 +542,7 @@ namespace GTASDK
         /// Runs EasyHook install/uninstall work on a dedicated thread. EasyHook's activation
         /// barrier makes a detour installed from inside another detour never take effect, so every
         /// hook is built, activated and removed here. Callers block until the work is done, keeping
-        /// the synchronous behaviour of <see cref="HookEx"/> and <see cref="HookHandle.Dispose"/>.
+        /// the synchronous behaviour of <see cref="HookEx(IntPtr, Delegate)"/> and <see cref="HookHandle.Dispose"/>.
         /// </summary>
         private static class HookInstaller
         {

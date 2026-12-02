@@ -6,14 +6,16 @@ using System.Threading.Tasks;
 
 namespace GTASDK
 {
+    /// <summary>
+    /// Options for a plugin class.
+    /// </summary>
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
     public class PluginOptionsAttribute : Attribute
     {
+        /// <summary>True when the plugin is loaded on its own thread instead of the game's thread.</summary>
         public bool OwnThread;
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="OwnThread">Indicates whether the plugin is loaded on its own thread or game's thread.</param>
+
+        /// <summary>Creates the attribute with its default values (own thread enabled).</summary>
         public PluginOptionsAttribute()
         {
 

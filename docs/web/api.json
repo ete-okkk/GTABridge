@@ -71446,7 +71446,7 @@
    "summary": "Keeps the EasyHook handle alive together with the trampoline used to call the original (unhooked) function.",
    "remarks": "",
    "file": "GTASDKNET/Base/Memory.cs",
-   "line": 495,
+   "line": 500,
    "members": [
     {
      "kind": "property",
@@ -71508,7 +71508,7 @@
    "summary": "Runs EasyHook install/uninstall work on a dedicated thread. EasyHook's activation barrier makes a detour installed from inside another detour never take effect, so every hook is built, activated and removed here. Callers block until the work is done, keeping the synchronous behaviour of and .",
    "remarks": "",
    "file": "GTASDKNET/Base/Memory.cs",
-   "line": 542,
+   "line": 547,
    "members": [
     {
      "kind": "method",
@@ -73401,15 +73401,13 @@
        "name": "pointer",
        "type": "int",
        "mods": [],
-       "summary": "Pointer.",
-       "auto": true
+       "summary": "Destination buffer."
       },
       {
        "name": "value",
        "type": "string",
        "mods": [],
-       "summary": "Valor.",
-       "auto": true
+       "summary": "Text to write; null is treated as an empty string."
       },
       {
        "name": "maxLength",
@@ -73433,15 +73431,13 @@
        "name": "pointer",
        "type": "int",
        "mods": [],
-       "summary": "Pointer.",
-       "auto": true
+       "summary": "First byte to overwrite."
       },
       {
        "name": "size",
        "type": "uint",
        "mods": [],
-       "summary": "Tamaño.",
-       "auto": true
+       "summary": "How many bytes to overwrite."
       },
       {
        "name": "returnOldBytes",
@@ -73485,8 +73481,7 @@
        "name": "size",
        "type": "uint",
        "mods": [],
-       "summary": "Tamaño.",
-       "auto": true
+       "summary": "Number of bytes to reserve."
       },
       {
        "name": "requiredAbove",
@@ -75882,10 +75877,10 @@
    "mods": "",
    "ns": "GTASDK",
    "base": "Attribute",
-   "summary": "Clase PluginOptionsAttribute (deriva de Attribute). Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "summary": "Options for a plugin class.",
    "remarks": "",
    "file": "GTASDKNET/Base/PluginOptionsAttribute.cs",
-   "line": 10,
+   "line": 13,
    "members": [
     {
      "kind": "field",
@@ -75896,9 +75891,8 @@
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "Own thread.",
-     "note": "",
-     "auto": true
+     "summary": "True when the plugin is loaded on its own thread instead of the game's thread.",
+     "note": ""
     },
     {
      "kind": "constructor",
@@ -75907,15 +75901,13 @@
      "params": [],
      "sig": "public PluginOptionsAttribute()",
      "isStatic": false,
-     "summary": "Construye una instancia de PluginOptionsAttribute sobre una dirección nativa.",
+     "summary": "Creates the attribute with its default values (own thread enabled).",
      "returnsDoc": "",
-     "note": "",
-     "auto": true
+     "note": ""
     }
    ],
    "enumValues": [],
-   "size": null,
-   "auto": true
+   "size": null
   },
   {
    "id": "PluginsLoader",
@@ -85400,7 +85392,7 @@
      ],
      "sig": "public static CommandResult Invoke<T>(params object[] args) where T : Enum",
      "isStatic": true,
-     "summary": "Generic typed invoke: Invoke (out LocalVar ped)",
+     "summary": "Generic typed invoke: Invoke&lt;ScriptCommands.GET_PLAYER_CHAR&gt;(out LocalVar ped)",
      "returnsDoc": "",
      "note": ""
     }

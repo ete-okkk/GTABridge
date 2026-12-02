@@ -247,7 +247,7 @@ namespace GTASDK
             }
         }
 
-        /// <summary>Generic typed invoke: <c>Invoke<ScriptCommands.GET_PLAYER_CHAR>(out LocalVar ped)</c></summary>
+        /// <summary>Generic typed invoke: <c>Invoke&lt;ScriptCommands.GET_PLAYER_CHAR&gt;(out LocalVar ped)</c></summary>
         public static CommandResult Invoke<T>(params object[] args) where T : Enum
         {
             short opcode = Convert.ToInt16(typeof(T).GetField(Enum.GetName(typeof(T), (T)Enum.ToObject(typeof(T), 0))).GetValue(null));
