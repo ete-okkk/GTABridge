@@ -5,6 +5,20 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Experiencia de modder (Fase 8 · M1)
+
+- **`dev.ps1`**: bucle de desarrollo. Vigila fuentes (`*.cs`, `*.csproj`, `*.props`, `*.targets`,
+  `*.config`, `*.resx`, `*.slnf`), agrupa ráfagas, compila con `-t:Deploy` y relanza `gta-vc.exe`.
+  Ignora `bin`, `obj`, `.git`, `artifacts` y `docs`. Lee `GameFolder` de `local.props` o
+  `GTASDK_GAME_FOLDER`; `-Once`, `-NoLaunch`, `-NoRestart`, `-Smoke`, `-Project` y `-GameExe`.
+- **`Settings.Reload<T>(T)` / `Reload<T>(T, id)`**: relee el JSON sobre una instancia existente sin
+  reiniciar el juego. Solo aplica las claves presentes (una clave borrada conserva el último valor)
+  y devuelve `false` sin tocar el objeto si el fichero falta o es inválido. Documentado en
+  `docs/fachada-game.md`.
+- **API web descargable**: la CI sube `docs/web` como artifact `api-site` mientras GitHub Pages no
+  esté disponible para el repo privado.
+- **`docs/depuracion.md`**: attach de Visual Studio, breakpoints, AV nativa, breadcrumbs y minidump.
+
 ### Documentación y proyecto (Fase 7)
 
 - **`AGENTS.md` pasa a ser un índice** (~110 líneas). El detalle se reparte en

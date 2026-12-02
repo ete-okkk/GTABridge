@@ -11,11 +11,15 @@ y sus métodos llaman a las funciones del binario.
 
 ## Estado (2026-12)
 
-- Fases 0–7 de la modernización cerradas. Cobertura VC completa respecto a plugin-sdk (199 headers,
-  bloques 1–18), verificada en partida con el smoke y los mods de ejemplo.
+- Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1
+  implementada (dev loop, `Settings.Reload` con tests, `api-site` en CI, guía de depuración); falta
+  probar el relanzamiento y la recarga en partida. M2/M3 pendientes.
+- Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
+  el smoke y los mods de ejemplo.
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).
-- Pendiente: validación manual de guardado/carga, cutscenes y Wasted/Busted; hot-reload; cierre
-  diferido de hooks en `ExitGame`; `EasyHook` sin cambios (no hay fallo medido). Detalle en
+- Pendiente: hot-reload real (descartado: sin AppDomain aislado no se puede recargar un assembly;
+  se usa `dev.ps1`), cierre de hooks en `ExitGame` (descartado), smoke guiado de guardado/cutscenes
+  (M2) y `EasyHook` (sin fallo medido). Detalle en
   [`docs/plan-modernizacion.md`](docs/plan-modernizacion.md).
 
 ## Mapa del repo
@@ -34,6 +38,7 @@ tools/Generator/          ← genera GTASDKNET/Generated desde tools/Generator/s
 packaging/ templates/     ← paquetes NuGet GTASDK.NET.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy
+dev.ps1                   ← bucle de desarrollo: vigila, compila, despliega y (re)lanza el juego
 pack.ps1 / release.ps1    ← paquetes en artifacts/; tests + zip instalable (+ tag/release)
 local.props               ← rutas de la máquina (gitignored; ver local.props.example)
 ```
@@ -52,6 +57,7 @@ Un plugin precompilado **debe llamarse `X.net.dll`**.
 dotnet build GTASDK.NET.Managed.slnf              # SDK + mods + tests + smoke (Debug)
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
+.\dev.ps1                                         # vigila + compila + despliega + relanza el juego
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
 dotnet run --project tools\Generator              # regenera GTASDKNET\Generated
 dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
@@ -61,9 +67,9 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 ```
 
 - CI (`.github/workflows/ci.yml`): build `-warnaserror`, tests, API y `Generated/` al día, paquetes,
-  y publicación de `docs/web` en GitHub Pages. El loader C++/CLI **no** se compila en CI (necesita
-  el toolset `v141`, que no está en la imagen): se compila en local con MSBuild de VS, ver
-  [`docs/build.md`](docs/build.md).
+  artefacto `api-site` (`docs/web` descargable) y publicación en GitHub Pages cuando el repo sea
+  público. El loader C++/CLI **no** se compila en CI (necesita el toolset `v141`, que no está en la
+  imagen): se compila en local con MSBuild de VS, ver [`docs/build.md`](docs/build.md).
 - `docs/web/content/api-data.js` es **generado y no se commitea**; `docs/web/api.json` sí (es la
   instantánea contra la que la CI comprueba que la API está al día).
 
@@ -111,6 +117,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Instalar el SDK y compilar (incluido el loader C++/CLI) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
+| Depurar un plugin (attach, breakpoints, AV nativa, minidump) | [`docs/depuracion.md`](docs/depuracion.md) |
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |
 | Qué adjuntar al reportar un bug | [`docs/reportar-bug.md`](docs/reportar-bug.md) |
 | Plan de modernización y estado de cada fase | [`docs/plan-modernizacion.md`](docs/plan-modernizacion.md) |

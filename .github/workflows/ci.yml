@@ -51,6 +51,16 @@ jobs:
             exit 1
           }
 
+      # Mientras GitHub Pages no este disponible (repo privado en el plan gratuito), la web
+      # se publica como artifact descargable en cada run. El workflow pages.yml la publica
+      # sola cuando el repo sea publico.
+      - name: Upload API site
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-site
+          path: docs/web
+          if-no-files-found: error
+
       # Fase 5: Generated/ es salida de tools/Generator, no codigo editado a mano.
       - name: Generated sources are up to date
         shell: pwsh

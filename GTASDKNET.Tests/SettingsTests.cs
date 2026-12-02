@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using GTASDK;
 using Xunit;
 
@@ -81,6 +82,76 @@ namespace GTASDKNET.Tests
             Assert.False(JsonValue.TryParse("[1, 2", out value, out error));
             Assert.False(JsonValue.TryParse("", out value, out error));
             Assert.False(JsonValue.TryParse("{\"a\":1} basura", out value, out error));
+        }
+
+        [Fact]
+        public void ReloadAppliesOnlyTheKeysPresentInTheFile()
+        {
+            string directory = TestSupport.NewTempDirectory("settings-reload");
+            string id = typeof(SettingsTests).Assembly.GetName().Name;
+            string file = Path.Combine(directory, id + ".json");
+
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", directory))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    File.WriteAllText(file, "{ \"spawnDistance\": 42, \"drawHud\": false }");
+
+                    var settings = new Basic();
+                    Assert.True(Settings.Reload(settings));
+                    Assert.Equal(42, settings.SpawnDistance);
+                    Assert.False(settings.DrawHud);
+                    Assert.Equal("default", settings.Message);   // not in the file
+                    Assert.Equal(1.0f, settings.Scale);          // not in the file
+
+                    // A key removed from the file keeps the last value, not the default.
+                    settings.Message = "edited";
+                    File.WriteAllText(file, "{ \"spawnDistance\": 7 }");
+                    Assert.True(Settings.Reload(settings));
+                    Assert.Equal(7, settings.SpawnDistance);
+                    Assert.Equal("edited", settings.Message);
+                }
+            }
+            finally
+            {
+                TestSupport.ResetDiagnostics();
+            }
+        }
+
+        [Fact]
+        public void ReloadWithoutAValidFileLeavesTheTargetUntouched()
+        {
+            string directory = TestSupport.NewTempDirectory("settings-empty");
+
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", directory))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    var settings = new Basic();
+                    settings.SpawnDistance = 9;
+                    settings.Message = "keep";
+
+                    Assert.False(Settings.Reload(settings));     // no file
+                    Assert.Equal(9, settings.SpawnDistance);
+                    Assert.Equal("keep", settings.Message);
+
+                    File.WriteAllText(Path.Combine(directory, "BrokenFormat.json"), "{ nope");
+                    var broken = new Basic();
+                    Assert.False(Settings.Reload(broken, "BrokenFormat"));
+                    Assert.Equal(5, broken.SpawnDistance);
+                    Assert.Equal("default", broken.Message);
+                }
+            }
+            finally
+            {
+                TestSupport.ResetDiagnostics();
+            }
         }
 
         [Fact]

@@ -96,6 +96,7 @@ It generates the `.csproj` (with the `GTASDK.NET.VC` package), `Plugin.cs`, `.gi
 ```powershell
 dotnet build GTASDK.NET.Managed.slnf              # SDK + the sample mods + tests + smoke
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # ...and copy them into the game folder
+.\dev.ps1                                         # watch, build, deploy and relaunch on save
 ```
 
 Deployment needs `local.props` (copy `local.props.example`) or the `GTASDK_GAME_FOLDER`
@@ -105,7 +106,7 @@ troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 99 tests: memory, layouts, SCM, manifest, settings...
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 101 tests: memory, layouts, SCM, manifest, settings...
 .\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
 ```
 
@@ -118,7 +119,8 @@ then writes `SMOKE OK` to the log.
 A native crash (`0xC0000005`) cannot be caught from .NET, so the SDK writes what it was doing to
 a log and, when it can, a minidump. **Read the log before anything else** — and if you are going
 to report the problem, follow [`docs/reportar-bug.md`](docs/reportar-bug.md), which explains
-which files to attach so the report can actually be investigated.
+which files to attach so the report can actually be investigated. For breakpoints, attaching
+Visual Studio and reading a dump, see [`docs/depuracion.md`](docs/depuracion.md).
 
 ## For help & support
 

@@ -86811,6 +86811,48 @@
      "summary": "Loads the settings of the calling plugin. The identifier is the assembly the settings class is declared in, without the .net suffix the SDK forces on plugin assemblies ( MiMod.net.dll reads MiMod.json ). The type is used instead of the call stack on purpose: GetCallingAssembly depends on inlining, and a settings class reused by two plugins is, by definition, the configuration of the assembly that declares it.",
      "returnsDoc": "",
      "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Reload",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "target",
+       "type": "T",
+       "mods": [],
+       "summary": "Instance to update. Left untouched when the file is missing or invalid."
+      }
+     ],
+     "sig": "public static bool Reload<T>(T target) where T : class",
+     "isStatic": true,
+     "summary": "Re-reads the settings file over an instance that already exists, so a plugin can apply changes without restarting the game. Only the keys present in the file are touched: a value removed from the JSON keeps whatever the target had (unlike , which starts from a fresh instance with the defaults).",
+     "returnsDoc": "true when the file was read and applied (even with zero keys); false otherwise.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Reload",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "target",
+       "type": "T",
+       "mods": [],
+       "summary": "Instance to update."
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "mods": [],
+       "summary": "File name base ( MiMod → MiMod.json )."
+      }
+     ],
+     "sig": "public static bool Reload<T>(T target, string id) where T : class",
+     "isStatic": true,
+     "summary": "Same as but reading the file of the plugin called .",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -86826,7 +86868,7 @@
    "summary": "Maps a parsed JSON object onto the fields and properties of a settings class. Kept separate from so it can be tested without touching the disk or the log.",
    "remarks": "",
    "file": "GTASDKNET/Base/Settings.cs",
-   "line": 186,
+   "line": 255,
    "members": [
     {
      "kind": "method",

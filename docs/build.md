@@ -114,6 +114,22 @@ DespuÃ©s, arranca `gta-vc.exe` **desde su carpeta** y mira el log
 `hooks: 10 | plugins: N`. `hooks: 0` significa que el `.exe` no es VC 1.0 EN (o que el *fingerprint*
 no coincide): el SDK no instala nada.
 
+### 3.1 Bucle de desarrollo (`dev.ps1`)
+
+Para no repetir "parar el juego -> build -> Deploy -> arrancar -> cargar partida" en cada cambio:
+
+```powershell
+.\dev.ps1                    # vigila, compila, despliega y relanza al guardar
+.\dev.ps1 -Once -NoLaunch    # una pasada (CI, comprobar el script)
+.\dev.ps1 -NoRestart         # no cierra el juego: lo cierras tu y pulsas Enter
+.\dev.ps1 -Once -Smoke       # arranca con GTASDK_SMOKE=1
+.\dev.ps1 -Project VCTrainer\VCTrainer.csproj   # vigila/despliega un solo mod
+```
+
+Lee `GameFolder` igual que `Deploy` (primero `local.props`, luego `GTASDK_GAME_FOLDER`) y deriva
+`gta-vc.exe` de la carpeta padre; `-GameExe` lo sobreescribe. No hay hot-reload real: los assemblies
+no se pueden descargar del AppDomain, asi que cada cambio es un relanzamiento.
+
 ---
 
 ## 4. Estructura del build

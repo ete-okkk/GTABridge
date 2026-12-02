@@ -68,11 +68,86 @@ namespace GTASDK
             if (string.IsNullOrEmpty(id))
                 id = typeof(T).Name;
 
-            string file = FindFile(id);
+            JsonValue root;
+            string file;
+            if (!TryReadObject(id, "using defaults", out root, out file))
+                return settings;
+
+            var problems = new List<string>();
+            int applied = SettingsBinder.Fill(settings, root, string.Empty, problems);
+
+            foreach (string problem in problems)
+                Diagnostics.Warn("[settings] " + id + ": " + problem);
+
+            Diagnostics.Info("[settings] " + id + ": " + applied + " value(s) from " + Path.GetFileName(file));
+            return settings;
+        }
+
+        /// <summary>
+        /// Re-reads the settings file over an instance that already exists, so a plugin can
+        /// apply changes without restarting the game. Only the keys present in the file are
+        /// touched: a value removed from the JSON keeps whatever the target had (unlike
+        /// <see cref="Get{T}()"/>, which starts from a fresh instance with the defaults).
+        /// </summary>
+        /// <typeparam name="T">Settings class of the target; decides the file name.</typeparam>
+        /// <param name="target">Instance to update. Left untouched when the file is missing or invalid.</param>
+        /// <returns><c>true</c> when the file was read and applied (even with zero keys); <c>false</c> otherwise.</returns>
+        /// <remarks>
+        /// Call it from the game thread (for example <c>OnTick</c>) after a key press or a
+        /// file watch, never from a background watcher: the fields belong to the plugin and
+        /// the rest of the SDK assumes the game thread.
+        /// </remarks>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool Reload<T>(T target) where T : class
+        {
+            if (target == null)
+                throw new ArgumentNullException("target");
+            return Reload(target, IdFromAssembly(typeof(T).Assembly));
+        }
+
+        /// <summary>
+        /// Same as <see cref="Reload{T}(T)"/> but reading the file of the plugin called
+        /// <paramref name="id"/>.
+        /// </summary>
+        /// <typeparam name="T">Settings class of the target.</typeparam>
+        /// <param name="target">Instance to update.</param>
+        /// <param name="id">File name base (<c>MiMod</c> → <c>MiMod.json</c>).</param>
+        public static bool Reload<T>(T target, string id) where T : class
+        {
+            if (target == null)
+                throw new ArgumentNullException("target");
+            if (string.IsNullOrEmpty(id))
+                id = typeof(T).Name;
+
+            JsonValue root;
+            string file;
+            if (!TryReadObject(id, "keeping the current values", out root, out file))
+                return false;
+
+            var problems = new List<string>();
+            int applied = SettingsBinder.Fill(target, root, string.Empty, problems);
+
+            foreach (string problem in problems)
+                Diagnostics.Warn("[settings] " + id + ": " + problem);
+
+            Diagnostics.Info("[settings] " + id + ": reloaded " + applied + " value(s) from " +
+                             Path.GetFileName(file));
+            return true;
+        }
+
+        /// <summary>
+        /// Reads <c>&lt;id&gt;.json</c> (or <c>&lt;id&gt;/plugin.json</c>) and checks that it is
+        /// a JSON object. Returns false after logging why, so both <see cref="Get{T}(string)"/>
+        /// and <see cref="Reload{T}(T, string)"/> can fall back to what they already have.
+        /// </summary>
+        private static bool TryReadObject(string id, string fallback, out JsonValue root, out string file)
+        {
+            root = null;
+            file = FindFile(id);
             if (file == null)
             {
-                Diagnostics.Debug("[settings] " + id + ": no file, using defaults");
-                return settings;
+                Diagnostics.Debug("[settings] " + id + ": no file, " + fallback);
+                return false;
             }
 
             string text;
@@ -83,34 +158,28 @@ namespace GTASDK
             catch (Exception ex)
             {
                 Diagnostics.Warn("[settings] " + id + ": cannot read " + file + " (" + ex.Message +
-                                 "); using defaults");
-                return settings;
+                                 "); " + fallback);
+                return false;
             }
 
-            JsonValue root;
             string error;
-            if (!JsonValue.TryParse(text, out root, out error))
+            if (!JsonValue.TryParse(text, out root, out error) || root == null)
             {
                 Diagnostics.Warn("[settings] " + id + ": " + Path.GetFileName(file) +
-                                 " is not valid JSON (" + error + "); using defaults");
-                return settings;
+                                 " is not valid JSON (" + error + "); " + fallback);
+                root = null;
+                return false;
             }
 
             if (root.Kind != JsonKind.Object)
             {
                 Diagnostics.Warn("[settings] " + id + ": " + Path.GetFileName(file) +
-                                 " must contain a JSON object; using defaults");
-                return settings;
+                                 " must contain a JSON object; " + fallback);
+                root = null;
+                return false;
             }
 
-            var problems = new List<string>();
-            int applied = SettingsBinder.Fill(settings, root, string.Empty, problems);
-
-            foreach (string problem in problems)
-                Diagnostics.Warn("[settings] " + id + ": " + problem);
-
-            Diagnostics.Info("[settings] " + id + ": " + applied + " value(s) from " + Path.GetFileName(file));
-            return settings;
+            return true;
         }
 
         /// <summary>Folder the plugins are loaded from (where <c>GTASDKNET.dll</c> lives).</summary>

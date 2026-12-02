@@ -109,6 +109,16 @@ Las claves que faltan conservan el valor por defecto del campo o propiedad. El f
 comentarios `//` y `/* */`. Un fichero mal formado **no impide arrancar**: se avisa en el log y se
 usan los valores por defecto. Una clave desconocida también se avisa (suele ser un typo).
 
+`Settings.Reload<T>(config)` vuelve a leer el fichero sobre el objeto que ya tienes, sin reiniciar el
+juego: solo cambia las claves presentes en el JSON (una clave borrada conserva el último valor) y
+devuelve `false` si el fichero falta o no es válido, dejando el objeto intacto. Llámalo desde
+`OnTick` (o tras una tecla), nunca desde un `FileSystemWatcher` en otro hilo:
+
+```csharp
+if (Game.Input.IsKeyJustPressed(Keys.F9))
+    Settings.Reload(_config);
+```
+
 ## Orden de carga dependencias
 
 ```csharp

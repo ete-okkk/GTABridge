@@ -25,9 +25,11 @@ docs/gotchas.md            ← reglas duras y trampas confirmadas
 docs/verificacion.md       ← método de verificación contra gta-vc.exe
 docs/compatibilidad.md     ← builds, SO, ASI, Windowed Mode
 docs/ejemplos.md           ← mods y herramientas de ejemplo (teclas y estado)
-docs/plan-modernizacion.md ← plan y estado de las fases 0-7
+docs/depuracion.md         ← attach, breakpoints, AV nativa, minidump
+docs/plan-modernizacion.md ← plan y estado de las fases 0-8
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
 Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
+dev.ps1                    ← bucle de desarrollo: vigila, compila, despliega y relanza el juego
 pack.ps1 / release.ps1     ← paquetes NuGet; tests + zip instalable (+ tag / borrador de release)
 packaging/                 ← csproj de los paquetes; packaging/GTASDK.NET.VC/build/ = props/targets del .nupkg
 templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente del paquete de plantillas)
@@ -58,6 +60,7 @@ las dependencias son `PackageReference` y no queda ninguna ruta de máquina en e
 dotnet build GTASDK.NET.Managed.slnf              # SDK + mods + tests + smoke (Debug)
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
+.\dev.ps1                                         # vigila + compila + despliega + relanza el juego
 .\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj # tests fuera del juego (Fase 3)
 dotnet run --project tools\Generator              # regenera GTASDKNET\Generated\ViceCity
@@ -86,6 +89,11 @@ dotnet run --project tools\Generator -- --check   # falla si Generated/ no está
   `Microsoft.NET.Sdk` (`MSB4236` / `No se ha podido resolver el SDK`) → usar **`dotnet build`**
   (o instalar ese componente desde el Instalador de VS). En esta máquina el `dotnet` del sistema sí
   lo resuelve; `msbuild` de VS necesita ese componente (o `MSBuildSDKsPath`, ver `docs/build.md`).
+- **`dev.ps1`** es el bucle de desarrollo (Fase 8): compila con `-t:Deploy`, vigila
+  `*.cs/*.csproj/*.props/*.targets/*.config/*.resx/*.slnf` (ignora `bin`, `obj`, `.git`, `docs`) y,
+  tras un debounce, recompila y relanza `gta-vc.exe`. Deriva el ejecutable de la carpeta padre de
+  `GameFolder`. `-Once -NoLaunch` para CI/pruebas, `-NoRestart` para cerrar el juego a mano y
+  `-Smoke` para arrancar con `GTASDK_SMOKE=1`.
 - Detalle de build, despliegue y problemas conocidos: **`docs/build.md`**.
 - Versionado: `<Version>` vive en `Directory.Build.props` (`AssemblyVersion` se queda en
   `1.0.0.0` a propósito, contrato §5.6 del plan). Ver
@@ -306,7 +314,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - [ ] Cierre/restauración de hooks en `ExitGame`: `GameEvents.Uninstall()` existe, pero **no** se llama desde el handler (desinstalar dentro de un hook es peligroso); falta un cierre diferido probado.
 
 ### Fase H — Tooling
-- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 99 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
+- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 101 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
 - [x] **Generador de `Generated/`** publicado en `tools/Generator` (net8, fuera del `.slnf`): un JSON por tipo en `tools/Generator/spec/`, emisor determinista (LF y salto final) y `--check` en CI ("regenerar = diff vacío"). Reproduce byte a byte los 10 ficheros de `Generated/ViceCity`; el único cambio fue normalizar el salto de línea final. No se referencia desde el runtime.
 - [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTASDK.NET.VC` + plantilla).
 - [x] README con quickstart y ejemplos reales.
@@ -354,7 +362,24 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 | 2 — distribución | hecha | `pack.ps1`, `packaging/`, `templates/`, `docs/instalacion.md` |
 | 3 — tests + CI | hecha | `GTASDKNET.Tests/`, `GTASDKNET.Smoke/`, `.github/workflows/ci.yml`, `release.ps1` |
 | 4 — API de entrada | hecha | `Base/Game*.cs`, `Base/IPlugin.cs`, `Base/Settings.cs`, `Base/PluginGraph.cs`, `docs/fachada-game.md` |
+| 5 — símbolos + codegen | hecha | `tools/Generator/`, `GTASDKNET/Generated/` |
 | 6 — rendimiento | hecha | eventos sin asignaciones (`Base/InvocationListCache.cs`, `Base/FunctionPointerCache.cs`), Roslyn fuera de proceso (`Base/SourceCompiler.cs`), medida en partida (`GTASDKNET.Smoke`) |
+| 7 — documentación | hecha | `AGENTS.md` partido, `docs/` y `docs/web`, Pages desde CI |
+| 8 — experiencia de modder | M1 hecha; M2/M3 pendientes | `dev.ps1`, `Settings.Reload`, `docs/depuracion.md` |
+
+### Fase 8 — detalles que no son obvios
+
+- **No hay hot-reload de assemblies.** `PluginsLoader` (`Assembly.LoadFrom`) y `SourceCompiler`
+  (`Assembly.Load(bytes)`) cargan en el AppDomain por defecto, y .NET Framework no lo puede
+  descargar. Un AppDomain por plugin rompería hooks, delegados y eventos estáticos: el sustituto es
+  `dev.ps1` (compilar + desplegar + relanzar).
+- **`Settings.Reload<T>(instancia)`** relee el JSON sobre un objeto existente; solo toca las claves
+  presentes (una clave borrada del JSON conserva el último valor, no vuelve al default). Se llama en
+  el hilo del juego, desde `OnTick` o tras una tecla, nunca desde el watcher.
+- **`docs/web` como artefacto**: mientras Pages no esté disponible para el repo privado, la CI sube
+  `docs/web` como `api-site`; el workflow `pages.yml` publica solo cuando el repo sea público.
+- La validación manual de guardado/cutscene/Wasted sigue pendiente y será un **smoke guiado** (M2),
+  no una forzada del estado del juego.
 
 ### Fase 6 — detalles que no son obvios
 
@@ -428,7 +453,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 
 ### Fase 3 — detalles que no son obvios
 
-- **`GTASDKNET.Tests` (xUnit, net48, x86, 99 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+- **`GTASDKNET.Tests` (xUnit, net48, x86, 101 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
   Porta los checks de los harnesses de `%TEMP%` que no necesitan el juego (memoria, layouts,
   SCM, math, `Addr`, manifiesto, diagnóstico, `SourceCompiler`). Los que sí necesitan el
   ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTASDK_VC_EXE` y, si no

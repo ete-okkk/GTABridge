@@ -379,6 +379,81 @@ puerta de 64 KB/frame; `=== SMOKE OK ===` después de la sonda.
 
 ---
 
+### Fase 8 — Experiencia de modder *(≈6–7 días · P2)* — **en curso (2026-12)**
+
+> **Objetivo:** que el trabajo diario de un modder —cambiar una línea, verla en el juego, entender por
+> qué falla y convivir con otros mods— deje de costar minutos por iteración. La API ya está completa;
+> lo que falta es el entorno que la rodea.
+
+**Diagnóstico.** Hoy un cambio de HUD son 40–90 s y varios pasos manuales: parar el juego, compilar,
+`-t:Deploy`, arrancar, cargar partida. Con dos mods, un log de 4 plugins no dice quién escribió cada
+línea. Y apagar un plugin en runtime (`SetPluginEnabled`) **no detiene su `OnTick`**, porque el
+suscriptor del ciclo de vida es `PluginsLoader.DispatchTick`, no el tipo del plugin.
+
+**Lo que NO entra (y por qué):**
+
+| Descartado | Motivo |
+|---|---|
+| Hot-reload real de assemblies | `Assembly.LoadFrom`/`Assembly.Load` caen en el AppDomain por defecto y .NET Framework no permite descargarlos. Un AppDomain por plugin rompería hooks, delegados y eventos estáticos. Se sustituye por el dev loop |
+| Desenganchar hooks en `ExitGame` | El proceso está terminando: no hay nada que restaurar y `Uninstall` desde dentro del hook es la operación más propensa a inestabilidad |
+| Forzar guardado/cutscene/Wasted en el smoke | Puede corromper la partida del jugador. Se sustituye por smoke **guiado** con evidencia en el log |
+| Sustituir EasyHook | Sigue sin haber un fallo medido. Solo se toca con uno reproducible |
+
+#### M1 — Bucle de iteración *(≈2 días)*
+
+1. [x] **`dev.ps1`**: vigila `*.cs`/`*.csproj`/`app.config`, agrupa ráfagas (debounce), compila con
+   `-t:Deploy` y, si el juego no está corriendo, lo lanza. Flags `-Once`, `-NoLaunch`, `-GameExe` y
+   `-Project` para probarlo sin el juego. Lee `GameFolder` de `local.props`/`GTASDK_GAME_FOLDER` y
+   deriva la carpeta del juego (el `Deploy` apunta a la carpeta de **plugins**).
+2. [x] **`Settings.Reload<T>(T target)`**: vuelve a leer el JSON sobre una instancia existente (solo
+   las claves presentes; el resto conserva su valor) y devuelve si se aplicó. Se llama desde
+   `OnTick`, nunca desde el watcher: el estado del mod se toca en el hilo del juego.
+3. [x] **`docs/web` como artifact de CI** (`api-site`): descargable mientras GitHub Pages no esté
+   disponible para el repo privado.
+4. [x] **`docs/depuracion.md`**: attach de Visual Studio a `gta-vc.exe`, breakpoints en `OnTick`,
+   "Just My Code", por qué una AV nativa no la para el depurador, breadcrumbs y minidump.
+
+**Criterio de aceptación:** cambiar una línea del HUD y verla en el juego con **un solo comando**;
+retocar una escala en el JSON y aplicarla sin reiniciar; el `site.zip` se descarga desde cualquier
+run de CI.
+
+**Validación M1:** build/deploy/watcher probados con `.\dev.ps1 -Once -NoLaunch` y un cambio real;
+`Settings.Reload` cubierto por dos tests (aplica solo claves presentes; sin fichero válido no toca el
+objeto). Queda por probar en partida el relanzamiento automático y la recarga desde `OnTick`.
+
+#### M2 — Diagnóstico y convivencia *(≈2–3 días)*
+
+1. [ ] **Prefijo de plugin en el log**: contexto ambiental `[MiMod]` durante construcción,
+   `OnTick`/`OnDraw`/`Shutdown` y eventos, sin cambiar la firma de `Diagnostics`.
+2. [ ] **`Diagnostics.Once(clave, …)`**: un error por frame no llena el log; la primera vez se escribe
+   y las siguientes se cuentan.
+3. [ ] **Apagado real de `IPlugin`**: `PluginsLoader` consulta `GameEvents.IsPluginEnabled` en el
+   despacho (vía rápida si no hay ninguno desactivado) y acepta el `Id` además del nombre de tipo.
+4. [ ] **Teclas declaradas**: `Hotkeys = "F5,F7"` en `PluginInfo`; al arrancar se avisa si dos plugins
+   declaran la misma tecla.
+5. [ ] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
+   vieron (`RestartGame`, `CCutsceneMgr.Running`, transición de estado del jugador).
+
+**Criterio de aceptación:** dos mods con la misma tecla lo dicen en el log; `SetPluginEnabled("MiMod",
+false)` detiene de verdad su tick; guardar/cargar deja evidencia suficiente para el triage.
+
+#### M3 — API cómoda *(≈2–3 días)*
+
+1. [ ] **`Game.SpawnVehicle(modelo, delanteDelJugador)`**: encapsula `RequestModel` + `LoadAllRequestedModels`
+   con reintento + `CVehicle.Create` (clase correcta) + color + `Add`, en el hilo del juego.
+2. [ ] **Helper de HUD** (`Game.Hud.Print`/`DrawText`) sobre `CFont`, seguro fuera de partida.
+3. [ ] **Plantilla actualizada**: `dev.ps1`, hotkeys declaradas, config recargable y ejemplo mínimo.
+4. [ ] **Overlay de log opcional** (últimas N líneas con `CFont` desde `DrawAfterFade`), opt-in.
+
+**Criterio de aceptación:** el ejemplo mínimo de la plantilla baja de ~60 a ~20 líneas y no toca
+`CStreaming` a mano. El overlay no se activa por defecto.
+
+**Riesgo:** bajo en M1 (solo tooling y una lectura de JSON); medio en M2 (toca el despacho caliente,
+por eso la vía rápida); bajo en M3 (aditivo). Ninguna entrega cambia la semántica de un miembro
+público existente.
+
+---
+
 ## 5. El ciclo de vida del mod: reportar → triage → corregir → publicar
 
 > Esta es la sección que responde a la preocupación central: **"en teoría compila, pero es el modder quien encuentra los bugs; ¿cómo saco una versión corregida sin romper lo que ya funcionaba?"**
@@ -407,7 +482,7 @@ Todo esto lo produce la Fase 0; aquí está *por qué* cada cosa existe:
 |---|---|---|
 | `logs\gtasdk-<fecha>.log` | Cabecera (`GTASDK x.y.z`, build VC, hooks, plugins + versiones), niveles, cada línea con `tick` | Saber qué versión exacta corría |
 | Breadcrumbs | Últimas ~200 acciones con plugin y función | Localizar la llamada que precedió al AV |
-| `logs\crash-<ts>\` | `.dmp` + copia del log + `plugins.txt` | Análisis post-mortem del AV |
+| `logs\crash-<ts>\` | `.dmp` + `session.log` + `context.txt` (plugins y breadcrumbs) | Análisis post-mortem del AV |
 | `%TEMP%\GTASDK.NET.startup.log` (ya existe) | Traza de arranque | Distinguir "no arrancó" de "arrancó y petó" |
 | Cabecera de entorno | Versión de Windows, si hay Windowed Mode / ASI ajenos | Descartar interacciones conocidas |
 | `GTASDK_SAFEMODE` / `GTASDK_DISABLE` | Bisección sin borrar archivos | Aislar el culpable en 2 ejecuciones |
@@ -550,9 +625,11 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 5 · Símbolos + codegen | 2 d | P2 | — |
 | 6 · Perf + dependencias | 3 d | P2 | — (cerrada) |
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
+| 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
 
-**Estado:** fases 0–7 cerradas. Pendiente de la puerta de publicación: resolver licencia/titularidad
-(§8.2) y la beta cerrada (§9.3); el resto de requisitos ya están cubiertos.
+**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1)**. Pendiente de la puerta de publicación:
+resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto de requisitos ya están
+cubiertos.
 
 **Total ≈ 20 días de trabajo efectivo** (≈5–7 semanas a tiempo parcial).
 **Ruta mínima viable (P0) ≈ 6 días** para que un tercero pueda crear un mod sin ayuda.
@@ -685,14 +762,14 @@ AGENTS.md                          ← índice corto para agentes
 README.md  CHANGELOG.md  LICENSE
 docs/
   arquitectura.md  cobertura-vc.md  gotchas.md  verificacion.md
-  build.md  instalacion.md  fachada-game.md  D3D8Overlay.md
+  build.md  instalacion.md  fachada-game.md  D3D8Overlay.md  depuracion.md
   reportar-bug.md  compatibilidad.md  ejemplos.md  plan-modernizacion.md
   web/                             ← web estática; api-data.js generado en CI
 GTASDKNET/  GTASDKLoader/  GTASDKNET.Tests/  GTASDKNET.Smoke/
 VCTest/  VCVehicleSpawner/  VCTrainer/  VCTerritory/  VCGameDemo/
 VCVBExample/  IIIExample/  SAExample/        ← congelados
 tools/Generator/  packaging/  templates/gtasdk-vc-plugin/
-pack.ps1  release.ps1
+dev.ps1  pack.ps1  release.ps1
 ```
 
 Los mods de ejemplo se quedan en la raíz (no en `samples/`) para no romper las rutas relativas del
@@ -724,6 +801,7 @@ Ver §5.3. Requisitos mínimos: versión de SDK (del log), mod + otros plugins, 
 ## Anexo D — Orden de ejecución recomendado
 
 > Histórico: es el orden con el que se ejecutaron las fases (0→1→2→3→4/5→6→7). Todas están cerradas.
+> La Fase 8 (M1→M2→M3) es trabajo posterior y **no** es requisito de la puerta de publicación.
 
 ```
 Fase 0 ─┬─> Fase 1 ─> Fase 2 ─> Fase 3 ─┬─> Fase 4 ─> Fase 6
@@ -747,3 +825,4 @@ Fase 0 ─┬─> Fase 1 ─> Fase 2 ─> Fase 3 ─┬─> Fase 4 ─> Fase 6
 | v1 | inicial | Propuesta completa: fases 0–7 + ciclo de vida del mod |
 | v2 | — | **VC 1.0 EN fijado como estándar permanente** (fuera `SignatureScanner` y multi-build); **§9 puerta de publicación** privado → público; Fase 5 reducida a 2 días; total 20 días |
 | v3 | 2026-12 | **Fases 0–7 cerradas.** Fase 6 medida en partida (3176 B/frame con 6 plugins). Fase 7: `AGENTS.md` partido en `arquitectura`/`cobertura-vc`/`gotchas`, `compatibilidad.md`, Pages desde CI y `api-data.js` fuera del repo; `CONTRIBUTING.md` descartado (proyecto cerrado, solo VC) |
+| v4 | 2026-12 | **Fase 8 añadida** (experiencia de modder): M1 dev loop + `Settings.Reload`, M2 diagnóstico/convivencia, M3 API cómoda. Hot-reload real, desenganche en `ExitGame` y smoke forzado quedan explícitamente fuera |

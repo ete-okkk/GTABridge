@@ -53,6 +53,18 @@ C# 5).</p>
   carga (sin crash, simplemente no está). Recompila y copia <b>ambos</b> a la vez.
 </div>
 
+<h2>Bucle de desarrollo</h2>
+<p>En el repo, <code>.\dev.ps1</code> sustituye al ciclo manual: compila con <code>Deploy</code>,
+vigila los fuentes, agrupa las ráfagas y relanza <code>gta-vc.exe</code> al guardar. Lee
+<code>GameFolder</code> igual que el build y deriva el ejecutable de la carpeta padre.</p>
+${Docs.bash`
+.\\dev.ps1                    # vigila, compila, despliega y relanza
+.\\dev.ps1 -Once -NoLaunch    # una sola pasada
+.\\dev.ps1 -NoRestart         # cierra tú el juego y pulsa Enter
+`}
+<p>No hay hot-reload real: los assemblies viven en el AppDomain por defecto y .NET Framework no los
+puede descargar. Cada cambio es un relanzamiento.</p>
+
 <h2>No escribas en la carpeta del juego al compilar</h2>
 ${Docs.bash`
 & $MSB GTASDKNET\\GTASDKNET.csproj /p:Configuration=Debug /p:OutputPath=bin\\Debug\\ /p:TargetFrameworkRootPath="$REF"
