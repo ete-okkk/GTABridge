@@ -358,6 +358,8 @@ Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
    frame). El veredicto **llega unos segundos después** de las comprobaciones: la sonda de
    asignaciones necesita 180 frames reales, así que no cierres ni pauses el juego en cuanto veas
    la última comprobación (el log avisa con `midiendo asignaciones: …`).
-2. Guardar y cargar partida, y entrar/salir de una cutscene.
+2. Guardar y cargar partida, y entrar/salir de una cutscene. Con `GTASDK_SMOKE=guided` el log deja
+   evidencia de esos pasos (`RestartGame`, transiciones de cutscene y del estado del jugador) para
+   adjuntar al reporte.
 3. Los mods de ejemplo cargan a la vez.
 

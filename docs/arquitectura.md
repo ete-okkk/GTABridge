@@ -34,7 +34,7 @@ pack.ps1 / release.ps1     ← paquetes NuGet; tests + zip instalable (+ tag / b
 packaging/                 ← csproj de los paquetes; packaging/GTASDK.NET.VC/build/ = props/targets del .nupkg
 templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente del paquete de plantillas)
 GTASDKNET.Tests/           ← tests xUnit fuera del juego (net48, x86)
-GTASDKNET.Smoke/           ← plugin de verificación en partida (GTASDK_SMOKE=1, F7)
+GTASDKNET.Smoke/           ← plugin de verificación en partida (GTASDK_SMOKE=1/guided, F7)
 tools/Generator/           ← genera GTASDKNET\Generated desde spec JSON (net8; fuera del .slnf)
 .github/workflows/ci.yml   ← CI: build + tests + docs al día + Generated al día + paquetes
 .github/workflows/pages.yml ← publica docs/web en GitHub Pages (cuando el repo sea público)
@@ -381,8 +381,9 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   el hilo del juego, desde `OnTick` o tras una tecla, nunca desde el watcher.
 - **`docs/web` como artefacto**: mientras Pages no esté disponible para el repo privado, la CI sube
   `docs/web` como `api-site`; el workflow `pages.yml` publica solo cuando el repo sea público.
-- La validación manual de guardado/cutscene/Wasted sigue pendiente y será un **smoke guiado** (M2),
-  no una forzada del estado del juego.
+- La validación manual de guardado/cutscene/Wasted la cubre el **smoke guiado** (`GTASDK_SMOKE=guided`,
+  M2): no fuerza el estado del juego, imprime el checklist y registra los eventos que el jugador
+  provoca, para adjuntarlos a un reporte.
 
 ### Fase 6 — detalles que no son obvios
 
@@ -493,6 +494,10 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   `midiendo asignaciones: …`): hay que dejar el juego corriendo unos segundos tras la última
   comprobación. Lo que no se puede automatizar sin tocar la partida del jugador (guardar/cargar,
   cutscenes, wasted/busted) se lista en el log como manual.
+  `GTASDK_SMOKE=guided` **no ejecuta la batería**: imprime el checklist y registra lo que el jugador
+  hace (`RestartGame`, `MissionStart/End`, transiciones de `CCutsceneMgr.Running` y del estado del
+  jugador, `Wasted`/`Busted`). En ese modo **F7** muestra el estado acumulado y `Shutdown` escribe el
+  resumen; es la evidencia que se adjunta a un bug de guardado/cutscene.
 - **CI** (`.github/workflows/ci.yml`, `windows-latest`): build del `.slnf` + tests + smoke con
   `-warnaserror`, `dotnet test`, `gen-api.js` **y fallo si `api.json`/`api-data.js` cambian**, y
   `pack.ps1` con los `.nupkg` como artefacto. `GTASDKLoader` **no** se compila en CI (`v141` y

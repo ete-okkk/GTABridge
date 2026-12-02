@@ -19,7 +19,10 @@ namespace GTASDKNET.Smoke
     /// </para>
     /// <para>
     /// <b>Activation</b>: <c>GTASDK_SMOKE=1</c> runs it automatically a few seconds after
-    /// the player starts; <c>F7</c> runs it on demand. Without either it stays idle.
+    /// the player starts; <c>GTASDK_SMOKE=guided</c> does not run the checks: it prints a
+    /// short checklist and records the events a human exercises (load/save, cutscene,
+    /// Wasted/Busted) as evidence for a bug report. <c>F7</c> runs the checks on demand
+    /// (in guided mode it prints the state gathered so far instead).
     /// </para>
     /// </summary>
     [PluginInfo(
@@ -62,11 +65,24 @@ namespace GTASDKNET.Smoke
         private const int SamplingFrames = 60;
 
         private readonly bool _autoRun;
+        private readonly bool _guided;
 
         private int _frame;
         private bool _samplingDone;
         private bool _reported;
         private int _failures;
+
+        // Guided mode: evidence of the manual steps, not a pass/fail suite.
+        private int _guidedRestarts;
+        private int _guidedMissionStarts;
+        private int _guidedMissionEnds;
+        private int _guidedCutsceneStarts;
+        private int _guidedCutsceneEnds;
+        private bool _guidedCutsceneRunning;
+        private byte _guidedLastState;
+        private bool _guidedStateSeeded;
+        private bool _guidedWasted;
+        private bool _guidedBusted;
 
         // Event counters.
         private int _gameTick;
@@ -93,7 +109,9 @@ namespace GTASDKNET.Smoke
 
         public SmokePlugin(string[] cmdLine)
         {
-            _autoRun = IsTrue(Environment.GetEnvironmentVariable("GTASDK_SMOKE"));
+            string mode = Environment.GetEnvironmentVariable("GTASDK_SMOKE");
+            _guided = string.Equals((mode ?? string.Empty).Trim(), "guided", StringComparison.OrdinalIgnoreCase);
+            _autoRun = !_guided && IsTrue(mode);
 
             // The per-frame tick arrives through IPlugin.OnTick, which is the lifecycle the
             // loader wires (GameTicking is no longer subscribed by hand here). Counting from it
@@ -113,8 +131,57 @@ namespace GTASDKNET.Smoke
                 : D3D8Overlay.Installed ? "instalado" : "pendiente (hilo de instalacion)";
 
             Report(string.Format(
-                "listo. auto={0} (GTASDK_SMOKE=1) | F7 = ejecutar ahora | D3D8: {1}",
-                _autoRun, overlay));
+                "listo. auto={0} (GTASDK_SMOKE=1) | guiado={1} (GTASDK_SMOKE=guided) | F7 = {2} | D3D8: {3}",
+                _autoRun, _guided, _guided ? "estado guiado" : "ejecutar ahora", overlay));
+
+            if (_guided)
+                StartGuided();
+        }
+
+        private void StartGuided()
+        {
+            GameEvents.RestartGame += OnGuidedRestart;
+            GameEvents.MissionStart += OnGuidedMissionStart;
+            GameEvents.MissionEnd += OnGuidedMissionEnd;
+            GameEvents.Wasted += OnGuidedWasted;
+            GameEvents.Busted += OnGuidedBusted;
+
+            Report("=== modo guiado: haz estos pasos y mira el log ===");
+            Report("  1. carga una partida (debe salir 'RestartGame')");
+            Report("  2. guarda y vuelve a cargar (otro 'RestartGame')");
+            Report("  3. entra y sali de una cutscene (empieza/termina)");
+            Report("  4. deja que te maten o arresten (Wasted/Busted)");
+            Report("  F7 = estado acumulado; al salir se escribe el resumen");
+        }
+
+        private void OnGuidedRestart()
+        {
+            _guidedRestarts++;
+            Report("guiado: RestartGame #" + _guidedRestarts + " (partida cargada o reiniciada)");
+        }
+
+        private void OnGuidedMissionStart()
+        {
+            _guidedMissionStarts++;
+            Report("guiado: MissionStart #" + _guidedMissionStarts);
+        }
+
+        private void OnGuidedMissionEnd()
+        {
+            _guidedMissionEnds++;
+            Report("guiado: MissionEnd #" + _guidedMissionEnds);
+        }
+
+        private void OnGuidedWasted()
+        {
+            _guidedWasted = true;
+            Report("guiado: Wasted (estado " + GameEvents.PlayerState + ")");
+        }
+
+        private void OnGuidedBusted()
+        {
+            _guidedBusted = true;
+            Report("guiado: Busted (estado " + GameEvents.PlayerState + ")");
         }
 
         private static bool IsTrue(string value)
@@ -137,10 +204,18 @@ namespace GTASDKNET.Smoke
             _gameTick++;
             _frame++;
 
+            if (_guided)
+                SampleGuided();
+
             SampleAllocations();
 
             if (IsKeyJustPressed(Keys.F7))
-                Run();
+            {
+                if (_guided)
+                    ReportGuidedStatus();
+                else
+                    Run();
+            }
 
             if (!_autoRun || _reported || _samplingDone)
                 return;
@@ -167,6 +242,65 @@ namespace GTASDKNET.Smoke
         public void Shutdown()
         {
             _shutdownCalled = true;
+            if (_guided)
+                ReportGuidedStatus();
+        }
+
+        /// <summary>
+        /// Guided mode: records the events a human exercises (cutscene transitions and the
+        /// player state), so a bug report can say what was seen without turning this into a
+        /// pass/fail suite.
+        /// </summary>
+        private void SampleGuided()
+        {
+            bool cutscene = CCutsceneMgr.Running;
+            if (cutscene != _guidedCutsceneRunning)
+            {
+                _guidedCutsceneRunning = cutscene;
+                if (cutscene)
+                {
+                    _guidedCutsceneStarts++;
+                    Report("guiado: cutscene empieza (#" + _guidedCutsceneStarts + ")");
+                }
+                else
+                {
+                    _guidedCutsceneEnds++;
+                    Report("guiado: cutscene termina (#" + _guidedCutsceneEnds + ")");
+                }
+            }
+
+            byte state = GameEvents.PlayerState;
+            if (!_guidedStateSeeded)
+            {
+                _guidedStateSeeded = true;
+                _guidedLastState = state;
+            }
+            else if (state != _guidedLastState)
+            {
+                _guidedLastState = state;
+                Report("guiado: estado del jugador " + state + " (" + DescribePlayerState(state) + ")");
+            }
+        }
+
+        private void ReportGuidedStatus()
+        {
+            Report(string.Format(CultureInfo.InvariantCulture,
+                "guiado estado: RestartGame={0}, misiones={1}/{2}, cutscenes={3}/{4}, " +
+                "wasted={5}, busted={6}, frames={7}, playerState={8} ({9})",
+                _guidedRestarts, _guidedMissionStarts, _guidedMissionEnds,
+                _guidedCutsceneStarts, _guidedCutsceneEnds, _guidedWasted, _guidedBusted,
+                _frame, GameEvents.PlayerState, DescribePlayerState(GameEvents.PlayerState)));
+        }
+
+        private static string DescribePlayerState(byte state)
+        {
+            switch (state)
+            {
+                case 0: return "jugando";
+                case 1: return "wasted";
+                case 2: return "busted";
+                default: return "desconocido";
+            }
         }
 
         // =====================================================================

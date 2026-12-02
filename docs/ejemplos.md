@@ -17,7 +17,7 @@ Todos los ejemplos viven en la raíz del repo para no romper rutas relativas del
 
 | Proyecto | Qué es |
 |---|---|
-| `GTASDKNET.Smoke/` | Plugin de verificación en partida. Cuenta eventos por frame, comprueba el overlay, crea un vehículo de cada subtipo, valida `CMessages` y mide asignaciones. Se activa con `GTASDK_SMOKE=1` o **F7**, y deja `SMOKE OK`/`SMOKE FAIL` en el log |
+| `GTASDKNET.Smoke/` | Plugin de verificación en partida. Cuenta eventos por frame, comprueba el overlay, crea un vehículo de cada subtipo, valida `CMessages` y mide asignaciones. Se activa con `GTASDK_SMOKE=1` o **F7** (deja `SMOKE OK`/`SMOKE FAIL`); con `GTASDK_SMOKE=guided` imprime un checklist y registra la evidencia de guardar/cargar, cutscene y Wasted/Busted |
 | `GTASDKNET.Tests/` | Tests xUnit fuera del juego (memoria, layouts, SCM, manifiesto, settings, asignaciones). Lo que necesita `gta-vc.exe` se salta si no está |
 | `tools/Generator/` | Genera `GTASDKNET/Generated/ViceCity` desde `tools/Generator/spec/*.json`; `--check` en CI |
 | `tools/CrashTest/` | Fuerza una AV nativa para verificar logs, breadcrumbs y minidump. **Solo en una instalación de pruebas** |

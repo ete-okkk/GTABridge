@@ -13,8 +13,8 @@ y sus métodos llaman a las funciones del binario.
 
 - Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1 y
   M2.1–M2.4 implementadas y **validadas en partida** (dev loop, prefijo `[Id]` en el log,
-  `Diagnostics.Once`, apagado real de `IPlugin`, teclas declaradas con aviso de conflictos); M2.5 y
-  M3 pendientes.
+  `Diagnostics.Once`, apagado real de `IPlugin`, teclas declaradas con aviso de conflictos); M2.5
+  implementada, pendiente la pasada guiada; M3 pendiente.
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).

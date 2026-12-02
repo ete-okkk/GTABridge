@@ -24,6 +24,10 @@ artefactos para el fallo nativo.
 
 # Arrancar con el smoke automático
 .\dev.ps1 -Once -Smoke
+
+# Smoke guiado: checklist + evidencia de guardar/cargar, cutscene y Wasted/Busted
+$env:GTASDK_SMOKE = 'guided'
+.\dev.ps1
 ```
 
 ## 1. Adjuntar Visual Studio

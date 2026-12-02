@@ -434,8 +434,9 @@ del JSON sin reiniciar y el dev loop cerró, desplegó y relanzó el juego con e
    despacho (vía rápida si no hay ninguno desactivado) y acepta el `Id` además del nombre de tipo.
 4. [x] **Teclas declaradas**: `Hotkeys = "F5,F7"` en `PluginInfo`; al arrancar se avisa si dos plugins
    declaran la misma tecla. No registra nada: es documentación y diagnóstico.
-5. [ ] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
-   vieron (`RestartGame`, `CCutsceneMgr.Running`, transición de estado del jugador).
+5. [x] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
+   vieron (`RestartGame`, `MissionStart/End`, `CCutsceneMgr.Running`, transición de estado del
+   jugador, `Wasted`/`Busted`). Implementado; pendiente la pasada manual de aceptación.
 
 **Validación M2.1–M2.3:** `Diagnostics.Once` y el contexto/tinte de log cubiertos por tests fuera del
 juego (108); los alias de `SetPluginEnabled` también. **Probado en partida (2026-12):** F1 escribió
@@ -641,9 +642,9 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
 | 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
 
-**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 y M2.1–M2.4 validadas, M2.5 pendiente)**. Pendiente
-de la puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto
-de requisitos ya están cubiertos.
+**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 y M2.1–M2.4 validadas, M2.5 implementada)**.
+Pendiente de la puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada
+(§9.3); el resto de requisitos ya están cubiertos.
 
 **Total ≈ 20 días de trabajo efectivo** (≈5–7 semanas a tiempo parcial).
 **Ruta mínima viable (P0) ≈ 6 días** para que un tercero pueda crear un mod sin ayuda.

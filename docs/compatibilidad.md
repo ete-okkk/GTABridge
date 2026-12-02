@@ -43,7 +43,7 @@ plugins** y lo deja escrito en el log. `hooks: 0` en la consola significa exacta
 | Otros ASI (CLEO, SilentPatch, ASI Loader propio…) | Sin garantía | Se documenta el caso si aparece un fallo reproducible; usa `GTASDK_DISABLE`/`GTASDK_SAFEMODE=1` para bisectar |
 | Antivirus / SmartScreen | Falsos positivos posibles | La inyección de un `.asi` y `EasyHook` son técnicas que algunos AV marcan; no es exclusivo de este SDK |
 | Reproducir un fallo | `GTASDK_SAFEMODE=1` (sin hooks ni plugins) y `GTASDK_DISABLE=Id1,Id2` | Ver [`reportar-bug.md`](reportar-bug.md) |
-| Guardar/cargar, cutscenes, Wasted/Busted | Rutas manuales | No se automatizan en el smoke; se prueban a mano antes de cerrar una fase |
+| Guardar/cargar, cutscenes, Wasted/Busted | Rutas manuales | No se automatizan en el smoke; con `GTASDK_SMOKE=guided` el log deja evidencia (`RestartGame`, cutscene, estado del jugador) |
 
 ## Lo que el SDK no hace
 

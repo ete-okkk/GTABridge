@@ -39,6 +39,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **Teclas declaradas**: `PluginInfo.Hotkeys` documenta las teclas de cada plugin y el loader avisa
   al arrancar si dos declaran la misma (los ejemplos ya declaran `F6`/`F7` duplicados). No registra
   ni intercepta nada: cada plugin sigue consultando sus teclas.
+- **Smoke guiado**: `GTASDK_SMOKE=guided` no ejecuta la batería automática; imprime el checklist y
+  registra `RestartGame`, `MissionStart/End`, transiciones de cutscene y del estado del jugador y
+  `Wasted`/`Busted`. **F7** muestra el estado acumulado y `Shutdown` escribe el resumen.
 
 ### Corregido
 
