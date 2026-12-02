@@ -368,8 +368,13 @@ namespace GTASDKNET.Smoke
                 Check("CMessages.WideStringCompare(cadenas distintas)",
                     !CMessages.WideStringCompare("GTASDK", "GTAXDK", 6), 0);
 
-                Check("CMessages.WideStringCopy('Vice City', 4) == 'Vice'",
-                    CMessages.WideStringCopy("Vice City", 4) == "Vice", 0);
+                // lengthToCopy is the destination buffer size: the native version keeps at most
+                // lengthToCopy - 1 chars and NUL-terminates (same convention as the game's own
+                // call sites, which pass the buffer capacity).
+                Check("CMessages.WideStringCopy('Vice City', 5) == 'Vice'",
+                    CMessages.WideStringCopy("Vice City", 5) == "Vice", 0);
+                Check("CMessages.WideStringCopy('Vice City', 4) == 'Vic' (deja hueco al NUL)",
+                    CMessages.WideStringCopy("Vice City", 4) == "Vic", 0);
 
                 // AddBigMessage stores the pointer at 0x861010 + style*0xB0 and reads it at
                 // render time. If it kept a .NET temporary the game would crash there.

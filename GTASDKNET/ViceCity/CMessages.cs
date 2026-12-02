@@ -337,6 +337,13 @@ namespace GTASDK.ViceCity
         /// <summary>
         /// <c>CMessages::WideStringCompare</c> (0x5848D0). El wrapper viejo apuntaba a
         /// 0x583AF0 (<c>InsertStringInString</c>) y no devolvía nada.
+        ///
+        /// <para>
+        /// A diferencia de <see cref="WideStringCopy"/>, aquí <paramref name="lengthToCompare"/>
+        /// es el <b>número de caracteres a comparar</b> (el bucle compara con
+        /// <c>i &lt; lengthToCompare</c>), no el tamaño de un buffer. Compara las longitudes
+        /// completas y luego hasta <paramref name="lengthToCompare"/> caracteres.
+        /// </para>
         /// </summary>
         public static bool WideStringCompare(string String1, string String2, short lengthToCompare)
         {
@@ -351,15 +358,23 @@ namespace GTASDK.ViceCity
         private delegate void _WideStringCopyFn(IntPtr dest, IntPtr src, ushort lengthToCopy);
 
         /// <summary>
-        /// <c>CMessages::WideStringCopy</c> (0x584940): copia hasta
-        /// <paramref name="lengthToCopy"/> caracteres de <paramref name="Source"/> y devuelve
-        /// el resultado.
+        /// <c>CMessages::WideStringCopy</c> (0x584940): copia <paramref name="Source"/> a un
+        /// buffer temporal y devuelve el resultado.
+        ///
+        /// <para>
+        /// <b><paramref name="lengthToCopy"/> es el TAMAÑO del buffer destino</b>, no el número
+        /// de caracteres a copiar: el original reserva un hueco para el terminador, así que
+        /// copia como mucho <c>lengthToCopy - 1</c> caracteres y escribe el NUL en
+        /// <c>[lengthToCopy - 1]</c> (verificado en el desensamblado: <c>dec ebp</c> sobre el
+        /// argumento y el bucle sale con <c>i &gt;= lengthToCopy - 1</c>; los call-sites del
+        /// juego pasan el tamaño del buffer, p.ej. <c>push 100h</c> para 256 <c>wchar_t</c>).
+        /// </para>
         /// </summary>
         public static string WideStringCopy(string Source, short lengthToCopy)
         {
             IntPtr source = PinMessage(Source);
             IntPtr dest = Pin(null, WideBuffers, ref _nextWideBuffer, WideBufferChars);
-            uint length = Clamp(lengthToCopy, WideBufferChars - 1);
+            uint length = Clamp(lengthToCopy, WideBufferChars);
             Memory.CallFunction<_WideStringCopyFn>(0x584940)(
                 dest, source, (ushort)length);
             return Memory.ReadUnicodeString(dest);

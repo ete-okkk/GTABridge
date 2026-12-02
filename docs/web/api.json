@@ -23992,7 +23992,7 @@
      ],
      "sig": "public static bool WideStringCompare(string String1, string String2, short lengthToCompare)",
      "isStatic": true,
-     "summary": "CMessages::WideStringCompare (0x5848D0). El wrapper viejo apuntaba a 0x583AF0 ( InsertStringInString ) y no devolvía nada.",
+     "summary": "CMessages::WideStringCompare (0x5848D0). El wrapper viejo apuntaba a 0x583AF0 ( InsertStringInString ) y no devolvía nada. A diferencia de , aquí es el número de caracteres a comparar (el bucle compara con i &lt; lengthToCompare ), no el tamaño de un buffer. Compara las longitudes completas y luego hasta caracteres.",
      "returnsDoc": "",
      "note": "",
      "addr": "0x5848d0"
@@ -24019,7 +24019,7 @@
      ],
      "sig": "public static string WideStringCopy(string Source, short lengthToCopy)",
      "isStatic": true,
-     "summary": "CMessages::WideStringCopy (0x584940): copia hasta caracteres de y devuelve el resultado.",
+     "summary": "CMessages::WideStringCopy (0x584940): copia a un buffer temporal y devuelve el resultado. es el TAMAÑO del buffer destino , no el número de caracteres a copiar: el original reserva un hueco para el terminador, así que copia como mucho lengthToCopy - 1 caracteres y escribe el NUL en [lengthToCopy - 1] (verificado en el desensamblado: dec ebp sobre el argumento y el bucle sale con i &gt;= lengthToCopy - 1 ; los call-sites del juego pasan el tamaño del buffer, p.ej. push 100h para 256 wchar_t ).",
      "returnsDoc": "",
      "note": "",
      "addr": "0x584940"
