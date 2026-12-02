@@ -11,6 +11,9 @@ namespace VCTest
     /// Harness de validacion en partida del SDK.
     /// <para>
     /// <b>Teclas</b>: <c>F2</c> = releer <c>VCTest.json</c> (<see cref="Settings.Reload{T}(T)"/>).
+    /// <c>F3</c> = activar/desactivar <c>VCTrainer</c> y <c>VCGameDemo</c> en caliente
+    /// (<see cref="GameEvents.SetPluginEnabled"/>): deben parar su HUD/teclas y el tick del segundo.
+    /// <c>F1</c> = probar <see cref="Diagnostics.Once"/> (el mismo aviso cinco veces).
     /// <c>F8</c> = ejecutar los tests del bloque actual (Bloque 18, particulas/render).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
@@ -28,6 +31,7 @@ namespace VCTest
         private readonly Config _config;
 
         private bool _overlayDraw;
+        private bool _modsEnabled = true;
         private int _endSceneCount;
         private int _presentCount;
         private bool _overlayReported;
@@ -36,7 +40,7 @@ namespace VCTest
         {
             AllocConsole();
             _config = Settings.Get<Config>();
-            Console.WriteLine($"[settings] VCTest.json: message=\"{_config.Message}\" scale={_config.Scale:F2}  (F2 = releer)");
+            Diagnostics.Info($"[settings] VCTest.json: message=\"{_config.Message}\" scale={_config.Scale:F2}  (F2 = releer)");
             GameTicking += GameTick;
 
             D3D8Overlay.EndScene += OnEndScene;
@@ -50,7 +54,26 @@ namespace VCTest
             if (IsKeyJustPressed(Keys.F2))
             {
                 bool ok = Settings.Reload(_config);
-                Console.WriteLine($"[settings] Reload -> {ok}; message=\"{_config.Message}\" scale={_config.Scale:F2}");
+                Diagnostics.Info($"[settings] Reload -> {ok}; message=\"{_config.Message}\" scale={_config.Scale:F2}");
+            }
+
+            if (IsKeyJustPressed(Keys.F3))
+            {
+                _modsEnabled = !_modsEnabled;
+                // VCTrainer se apaga por sus suscriptores de eventos; VCGameDemo por el
+                // despacho de IPlugin (antes seguia tickeando aunque estuviera "apagado").
+                GameEvents.SetPluginEnabled("VCTrainer", _modsEnabled);
+                GameEvents.SetPluginEnabled("VCGameDemo", _modsEnabled);
+                Diagnostics.Info($"[convivencia] VCTrainer/VCGameDemo enabled={_modsEnabled} (F3 alterna; deben parar las teclas del trainer y la pasta de F6)");
+            }
+
+            if (IsKeyJustPressed(Keys.F1))
+            {
+                for (int i = 0; i < 5; i++)
+                    Diagnostics.Once("vctest-once-demo", LogLevel.Warn,
+                        "Once demo: este aviso se escribe una sola vez y las repeticiones se cuentan");
+                Diagnostics.Info($"[once] count={Diagnostics.OnceCount("vctest-once-demo")} (F1 otra vez tras el reset)");
+                Diagnostics.ResetOnce("vctest-once-demo");
             }
 
             if (IsKeyJustPressed(Keys.F8))
@@ -61,7 +84,7 @@ namespace VCTest
             if (IsKeyJustPressed(Keys.Insert))
             {
                 _overlayDraw = !_overlayDraw;
-                Console.WriteLine($"[D3D8] dibujo de overlay = {_overlayDraw}  (installed={D3D8Overlay.Installed}, device=0x{D3D8Overlay.Device.ToInt32():X})");
+                Diagnostics.Info($"[D3D8] dibujo de overlay = {_overlayDraw}  (installed={D3D8Overlay.Installed}, device=0x{D3D8Overlay.Device.ToInt32():X})");
             }
             if (IsKeyJustPressed(Keys.Delete))
             {

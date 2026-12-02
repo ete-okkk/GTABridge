@@ -106,7 +106,7 @@ troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 102 tests: memory, layouts, SCM, manifest, settings...
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 106 tests: memory, layouts, SCM, manifest, settings, diagnostics...
 .\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
 ```
 

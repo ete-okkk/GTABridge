@@ -66575,7 +66575,7 @@
    "summary": "File logging, breadcrumbs and crash dumps for the SDK and for plugins. Why this exists: the SDK runs inside a 2003 game process addressed by hardcoded absolute addresses. When something goes wrong the process usually dies with a native access violation (0xC0000005), and in .NET 4 a corrupted-state exception can not be caught by try/catch : there is no stack trace, no message and no witness. Without a log written to disk (with the last actions recorded as breadcrumbs) every bug report is \"it crashed\" and nothing can be investigated. Everything here is optional and fail-safe: it never throws into the game, never blocks and does nothing at all when disabled.",
    "remarks": "Environment switches (read once, at ): GTASDK_LOG=0 No log file (console only). GTASDK_LOGLEVEL=Trace|Debug|Info|Warn|Error Minimum level written. Default Info . GTASDK_LOGDIR=&lt;path&gt; Where the log lives. Default &lt;plugins&gt;\\logs . GTASDK_CONSOLE=0 Do not allocate a console window. GTASDK_SAFEMODE=1 Load the SDK but install no hooks and no plugins (bisection). GTASDK_DISABLE=Id1,Id2 Skip those plugins without deleting files (bisection). GTASDK_MINIDUMP=0 Do not write a crash dump on a native exception.",
    "file": "GTASDKNET/Base/Diagnostics.cs",
-   "line": 50,
+   "line": 51,
    "members": [
     {
      "kind": "property",
@@ -66835,6 +66835,114 @@
      "sig": "public static void Flush()",
      "isStatic": true,
      "summary": "Flushes the log file. Called before an operation that can crash the process.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PluginContext",
+     "type": "string",
+     "accessors": "get;",
+     "sig": "public static string PluginContext { get; }",
+     "isStatic": true,
+     "summary": "Identifier of the plugin whose code the current thread is running, or null when it is SDK code. , , and prefix every line written under a context with [Id] , so a log with several mods says who wrote each line.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Once",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "key",
+       "type": "string",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      },
+      {
+       "name": "level",
+       "type": "LogLevel",
+       "mods": [],
+       "summary": "Nivel.",
+       "auto": true
+      },
+      {
+       "name": "message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Once(string key, LogLevel level, string message)",
+     "isStatic": true,
+     "summary": "Writes at only the first time it is called with the same ; later calls only increment the counter. It is the tool for an error that can repeat every frame without turning the log into gigabytes: the first occurrence keeps the full context, the rest stay counted and can be queried with .",
+     "returnsDoc": "True when the message was written (first occurrence of the key).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Once",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "key",
+       "type": "string",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      },
+      {
+       "name": "message",
+       "type": "string",
+       "mods": [],
+       "summary": "Message.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Once(string key, string message)",
+     "isStatic": true,
+     "summary": "Overload of at warning level.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "OnceCount",
+     "returns": "int",
+     "params": [
+      {
+       "name": "key",
+       "type": "string",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int OnceCount(string key)",
+     "isStatic": true,
+     "summary": "How many times was called with the key (1 means it was written exactly once), or 0 when the key was never used.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ResetOnce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "key",
+       "type": "string",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ResetOnce(string key)",
+     "isStatic": true,
+     "summary": "Forgets the counter of so the next with that key writes again. A null key clears every counter.",
      "returnsDoc": "",
      "note": ""
     },
@@ -70176,7 +70284,7 @@
    "summary": "Catalog of game events (the equivalent of plugin::Events from plugin-sdk). Every event is backed by a detour installed with on the entry of a real game function. Addresses are for gta-vc.exe 1.0 EN only and were cross-checked twice: against the plugin-sdk meta/*.h headers (which declare the address of each function) and against the disassembly of the executable, so the hooked bytes really are the prologue of that function. Rules that apply to the whole catalog: Subscribers are invoked on the game thread with , so a broken plugin can never take the game down. The original function always runs (before or after the event depending on the event), so the game keeps working even with no subscriber at all. Unsubscribe normally with -= ; disable a whole plugin at runtime with ; mute everything with .",
    "remarks": "",
    "file": "GTASDKNET/Base/GameEvents.cs",
-   "line": 36,
+   "line": 37,
    "members": [
     {
      "kind": "event",
@@ -70346,7 +70454,7 @@
      ],
      "sig": "public static void SetPluginEnabled(string pluginTypeName, bool enabled)",
      "isStatic": true,
-     "summary": "Enables or disables every event subscriber declared in the type (the FullName of the plugin class) without unsubscribing it. The plugin keeps loading normally; only its event handlers are skipped.",
+     "summary": "Enables or disables every event subscriber and lifecycle callback of a plugin without unloading it. The plugin keeps its state and subscriptions; its OnTick , OnDraw , Shutdown and event handlers are simply skipped. The plugin can be named by its , its class name or its full type name; matching is case-insensitive. Disabling an unknown name is harmless, which lets a mod mute a plugin that may not be installed ( SetPluginEnabled(\"VCTrainer\", false) ).",
      "returnsDoc": "",
      "note": ""
     },
@@ -73284,7 +73392,7 @@
    "summary": "Severity of a message written by .",
    "remarks": "",
    "file": "GTASDKNET/Base/Diagnostics.cs",
-   "line": 12,
+   "line": 13,
    "members": [],
    "enumValues": [
     {

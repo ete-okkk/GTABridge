@@ -187,5 +187,62 @@ namespace GTASDKNET.Tests
                 GameInfo.DetectFrom(null);
             }
         }
+
+        [PluginInfo(Id = "AliasFromAttribute")]
+        private class AliasPlugin
+        {
+            public static string Seen;
+
+            public static void Handler()
+            {
+                Seen = Diagnostics.PluginContext;
+            }
+        }
+
+        [Fact]
+        public void SetPluginEnabledAcceptsTheDeclaredId()
+        {
+            Diagnostics.RegisterPlugin(typeof(AliasPlugin));
+            GameEvents.RegisterPluginAliases(typeof(AliasPlugin));
+
+            try
+            {
+                Assert.True(GameEvents.IsPluginEnabled(typeof(AliasPlugin)));
+
+                GameEvents.SetPluginEnabled("AliasFromAttribute", false);
+                Assert.False(GameEvents.IsPluginEnabled(typeof(AliasPlugin)));
+                Assert.False(GameEvents.IsPluginEnabled("AliasPlugin"));
+                Assert.False(GameEvents.IsPluginEnabled(typeof(AliasPlugin).FullName));
+
+                GameEvents.SetPluginEnabled("AliasFromAttribute", true);
+                Assert.True(GameEvents.IsPluginEnabled(typeof(AliasPlugin)));
+            }
+            finally
+            {
+                GameEvents.SetPluginEnabled("AliasFromAttribute", true);
+                GameEvents.SetPluginEnabled("AliasPlugin", true);
+                GameEvents.SetPluginEnabled(typeof(AliasPlugin).FullName, true);
+            }
+        }
+
+        [Fact]
+        public void EventSubscribersRunUnderTheirPluginContext()
+        {
+            Diagnostics.RegisterPlugin(typeof(AliasPlugin));
+
+            GameEventHandler handler = AliasPlugin.Handler;
+            try
+            {
+                AliasPlugin.Seen = null;
+                GameEvents.RaiseEvent(handler);
+
+                Assert.Equal("AliasFromAttribute", AliasPlugin.Seen);
+                Assert.Null(Diagnostics.PluginContext);
+            }
+            finally
+            {
+                AliasPlugin.Seen = null;
+            }
+        }
     }
 }

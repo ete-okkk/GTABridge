@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -212,8 +213,15 @@ namespace GTASDK
             set { _enabled = value; }
         }
 
-        private static readonly HashSet<string> DisabledPlugins = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> DisabledPlugins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static readonly object GateLock = new object();
+
+        /// <summary>
+        /// Every name a loaded plugin answers to: <c>FullName</c>, class name and
+        /// <see cref="PluginInfoAttribute.Id"/>. Filled by the loader, so the hot path can
+        /// resolve a mute without reading attributes.
+        /// </summary>
+        private static readonly Dictionary<Type, string[]> PluginAliases = new Dictionary<Type, string[]>();
 
         /// <summary>
         /// True while at least one plugin is muted. The common case (nothing disabled) avoids
@@ -222,9 +230,16 @@ namespace GTASDK
         private static volatile bool _anyDisabledPlugins;
 
         /// <summary>
-        /// Enables or disables every event subscriber declared in the type
-        /// <paramref name="pluginTypeName"/> (the <c>FullName</c> of the plugin class) without
-        /// unsubscribing it. The plugin keeps loading normally; only its event handlers are skipped.
+        /// Enables or disables every event subscriber and lifecycle callback of a plugin
+        /// without unloading it. The plugin keeps its state and subscriptions; its
+        /// <c>OnTick</c>, <c>OnDraw</c>, <c>Shutdown</c> and event handlers are simply skipped.
+        ///
+        /// <para>
+        /// The plugin can be named by its <see cref="PluginInfoAttribute.Id"/>, its class
+        /// name or its full type name; matching is case-insensitive. Disabling an unknown
+        /// name is harmless, which lets a mod mute a plugin that may not be installed
+        /// (<c>SetPluginEnabled("VCTrainer", false)</c>).
+        /// </para>
         /// </summary>
         public static void SetPluginEnabled(string pluginTypeName, bool enabled)
         {
@@ -242,25 +257,103 @@ namespace GTASDK
             }
         }
 
+        /// <summary>True while at least one plugin is muted (fast-path flag for the dispatchers).</summary>
+        internal static bool AnyPluginDisabled
+        {
+            get { return _anyDisabledPlugins; }
+        }
+
+        /// <summary>
+        /// Registers the names of a loaded plugin so <see cref="SetPluginEnabled"/> accepts
+        /// any of them. Called by <see cref="PluginsLoader"/> before the plugin is built.
+        /// </summary>
+        internal static void RegisterPluginAliases(Type pluginType)
+        {
+            if (pluginType == null)
+                return;
+
+            var names = new List<string>(3);
+            if (!string.IsNullOrEmpty(pluginType.FullName))
+                names.Add(pluginType.FullName);
+            if (!names.Contains(pluginType.Name))
+                names.Add(pluginType.Name);
+
+            try
+            {
+                PluginInfoAttribute info = pluginType.GetCustomAttribute<PluginInfoAttribute>();
+                if (info != null && !string.IsNullOrEmpty(info.Id) && !names.Contains(info.Id))
+                    names.Add(info.Id);
+            }
+            catch
+            {
+                // Without the attribute the type name still works.
+            }
+
+            lock (GateLock)
+                PluginAliases[pluginType] = names.ToArray();
+        }
+
         /// <summary>False when <see cref="SetPluginEnabled"/> disabled the given type.</summary>
         public static bool IsPluginEnabled(string pluginTypeName)
         {
             if (pluginTypeName == null || !_anyDisabledPlugins)
                 return true;
+
             lock (GateLock)
-                return !DisabledPlugins.Contains(pluginTypeName);
+            {
+                if (DisabledPlugins.Contains(pluginTypeName))
+                    return false;
+
+                // The caller may name the plugin by another of its aliases (Id, class name
+                // or full name); resolve it so both directions of the mute agree.
+                foreach (KeyValuePair<Type, string[]> pair in PluginAliases)
+                {
+                    string[] aliases = pair.Value;
+                    bool matches = false;
+                    for (int i = 0; i < aliases.Length; i++)
+                    {
+                        if (string.Equals(aliases[i], pluginTypeName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            matches = true;
+                            break;
+                        }
+                    }
+
+                    if (matches)
+                        return !IsAnyAliasDisabled(aliases);
+                }
+
+                return true;
+            }
         }
 
         /// <summary>
         /// Same as <see cref="IsPluginEnabled(string)"/> without materialising the type name:
-        /// <c>Type.FullName</c> is only computed when something is actually muted.
+        /// the aliases are only consulted when something is actually muted.
         /// </summary>
         internal static bool IsPluginEnabled(Type pluginType)
         {
             if (pluginType == null || !_anyDisabledPlugins)
                 return true;
+
             lock (GateLock)
+            {
+                string[] aliases;
+                if (PluginAliases.TryGetValue(pluginType, out aliases))
+                    return !IsAnyAliasDisabled(aliases);
+
                 return !DisabledPlugins.Contains(pluginType.FullName);
+            }
+        }
+
+        private static bool IsAnyAliasDisabled(string[] aliases)
+        {
+            for (int i = 0; i < aliases.Length; i++)
+            {
+                if (DisabledPlugins.Contains(aliases[i]))
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>Current ePlayerState of player 0 (0 = playing, 1 = wasted, 2 = busted...).</summary>
@@ -638,6 +731,7 @@ namespace GTASDK
                 if (!IsSubscriberEnabled(subscriber))
                     continue;
 
+                string previous = Diagnostics.EnterPlugin(Diagnostics.LabelFor(subscriber.Method.DeclaringType));
                 try
                 {
                     invoke(subscriber);
@@ -645,6 +739,10 @@ namespace GTASDK
                 catch (Exception ex)
                 {
                     PluginEventsManager.Report(subscriber, ex);
+                }
+                finally
+                {
+                    Diagnostics.ExitPlugin(previous);
                 }
             }
         }
@@ -661,6 +759,7 @@ namespace GTASDK
                 if (!IsSubscriberEnabled(subscriber))
                     continue;
 
+                string previous = Diagnostics.EnterPlugin(Diagnostics.LabelFor(subscriber.Method.DeclaringType));
                 try
                 {
                     invoke(subscriber, arg);
@@ -668,6 +767,10 @@ namespace GTASDK
                 catch (Exception ex)
                 {
                     PluginEventsManager.Report(subscriber, ex);
+                }
+                finally
+                {
+                    Diagnostics.ExitPlugin(previous);
                 }
             }
         }
@@ -685,6 +788,7 @@ namespace GTASDK
                 if (!IsSubscriberEnabled(subscriber))
                     continue;
 
+                string previous = Diagnostics.EnterPlugin(Diagnostics.LabelFor(subscriber.Method.DeclaringType));
                 try
                 {
                     invoke(subscriber, arg1, arg2);
@@ -692,6 +796,10 @@ namespace GTASDK
                 catch (Exception ex)
                 {
                     PluginEventsManager.Report(subscriber, ex);
+                }
+                finally
+                {
+                    Diagnostics.ExitPlugin(previous);
                 }
             }
         }

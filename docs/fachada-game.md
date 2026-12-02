@@ -120,6 +120,36 @@ if (Game.Input.IsKeyJustPressed(Keys.F9))
     Settings.Reload(_config);
 ```
 
+## Diagnóstico y convivencia
+
+Cada línea del log y cada breadcrumb salen prefijados con `[Id]` del plugin que los escribió (el
+`Id` de `PluginInfo`, o el nombre de la clase si no se declara). No hay que hacer nada: el SDK pone
+el contexto al construir el plugin, en `OnTick`/`OnDraw`/`Shutdown` y alrededor de cada suscriptor de
+`GameEvents`, así que un log con varios mods dice quién escribió cada línea.
+
+Para un aviso que puede repetirse cada frame, `Diagnostics.Once` escribe la primera vez y cuenta el
+resto, sin llenar el log. El contador se consulta con `OnceCount` y aparece en el `context.txt` del
+crash como «Suppressed repeats»:
+
+```csharp
+Diagnostics.Once("MiMod: sin coche", LogLevel.Warn, "no hay coche que seguir");
+...
+int veces = Diagnostics.OnceCount("MiMod: sin coche");   // 1 = escrito una vez
+Diagnostics.ResetOnce("MiMod: sin coche");               // permite que vuelva a escribirse
+```
+
+`GameEvents.SetPluginEnabled` apaga un plugin **de verdad** en caliente: se saltan sus callbacks
+`OnTick`/`OnDraw`/`Shutdown` y sus handlers de eventos, sin descargarlo ni perder su estado. Acepta el
+`Id`, el nombre de la clase o el nombre completo, sin distinguir mayúsculas:
+
+```csharp
+GameEvents.SetPluginEnabled("VCTrainer", false);   // pausa
+GameEvents.SetPluginEnabled("VCTrainer", true);    // reanuda
+```
+
+Desactivar un nombre que no está instalado no es un error: un mod puede apagar un plugin opcional
+sin comprobar antes si está cargado.
+
 ## Orden de carga dependencias
 
 ```csharp

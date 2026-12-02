@@ -421,20 +421,26 @@ run de CI.
 `Settings.Reload` cubierto por tests (aplica solo claves presentes; sin fichero válido no toca el
 objeto). La primera prueba en partida destapó dos fallos reales, ya corregidos: `Settings` buscaba el
 JSON en `logs\` (nunca lo encontraba) y `dev.ps1` compilaba con el juego abierto, fallaba el deploy
-por el DLL bloqueado y aun así relanzaba. Queda repetir la prueba A/B en partida.
+por el DLL bloqueado y aun así relanzaba. **Validada en partida (2026-12):** F2 aplicó los dos valores
+del JSON sin reiniciar y el dev loop cerró, desplegó y relanzó el juego con el DLL nuevo.
 
 #### M2 — Diagnóstico y convivencia *(≈2–3 días)*
 
-1. [ ] **Prefijo de plugin en el log**: contexto ambiental `[MiMod]` durante construcción,
+1. [x] **Prefijo de plugin en el log**: contexto ambiental `[MiMod]` durante construcción,
    `OnTick`/`OnDraw`/`Shutdown` y eventos, sin cambiar la firma de `Diagnostics`.
-2. [ ] **`Diagnostics.Once(clave, …)`**: un error por frame no llena el log; la primera vez se escribe
-   y las siguientes se cuentan.
-3. [ ] **Apagado real de `IPlugin`**: `PluginsLoader` consulta `GameEvents.IsPluginEnabled` en el
+2. [x] **`Diagnostics.Once(clave, …)`**: un error por frame no llena el log; la primera vez se escribe
+   y las siguientes se cuentan (`OnceCount`, `ResetOnce`; el total va al `context.txt` del crash).
+3. [x] **Apagado real de `IPlugin`**: `PluginsLoader` consulta `GameEvents.IsPluginEnabled` en el
    despacho (vía rápida si no hay ninguno desactivado) y acepta el `Id` además del nombre de tipo.
 4. [ ] **Teclas declaradas**: `Hotkeys = "F5,F7"` en `PluginInfo`; al arrancar se avisa si dos plugins
    declaran la misma tecla.
 5. [ ] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
    vieron (`RestartGame`, `CCutsceneMgr.Running`, transición de estado del jugador).
+
+**Validación M2.1–M2.3:** `Diagnostics.Once` y el contexto/tinte de log cubiertos por tests fuera del
+juego (106); los alias de `SetPluginEnabled` también. Falta la prueba en partida: `VCTest` (F3)
+desactiva `VCTrainer` y `VCGameDemo` y (F1) dispara cinco veces el mismo `Once`; en el log deben verse
+las líneas `[VCTest]` y una sola repetición del aviso.
 
 **Criterio de aceptación:** dos mods con la misma tecla lo dicen en el log; `SetPluginEnabled("MiMod",
 false)` detiene de verdad su tick; guardar/cargar deja evidencia suficiente para el triage.
@@ -629,9 +635,9 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
 | 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
 
-**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1)**. Pendiente de la puerta de publicación:
-resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto de requisitos ya están
-cubiertos.
+**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 validada, M2.1–M2.3 implementadas)**. Pendiente
+de la puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto
+de requisitos ya están cubiertos.
 
 **Total ≈ 20 días de trabajo efectivo** (≈5–7 semanas a tiempo parcial).
 **Ruta mínima viable (P0) ≈ 6 días** para que un tercero pueda crear un mod sin ayuda.

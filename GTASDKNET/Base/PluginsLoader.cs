@@ -152,6 +152,11 @@ namespace GTASDK
             {
                 try
                 {
+                    // Registered before the constructor: from the very first log line the
+                    // plugin is labelled, and SetPluginEnabled already accepts its Id.
+                    Diagnostics.RegisterPlugin(plugin);
+                    GameEvents.RegisterPluginAliases(plugin);
+
                     Type baseType = FindPluginBase(plugin, pluginBases);
 
                     if (initializedBases.Add(baseType))
@@ -227,6 +232,7 @@ namespace GTASDK
 
         private object SafeConstruct(ConstructorInfo constructor, object[] arguments)
         {
+            string previous = Diagnostics.EnterPlugin(Diagnostics.LabelFor(constructor.DeclaringType));
             try
             {
                 return constructor.Invoke(arguments);
@@ -235,6 +241,10 @@ namespace GTASDK
             {
                 PluginEventsManager.Report(constructor.DeclaringType != null ? constructor.DeclaringType.FullName : "?", Unwrap(ex));
                 return null;
+            }
+            finally
+            {
+                Diagnostics.ExitPlugin(previous);
             }
         }
 
@@ -249,13 +259,17 @@ namespace GTASDK
         private sealed class LifecycleEntry
         {
             public readonly IPlugin Plugin;
+            public readonly Type Type;
+            public readonly string Label;
             public readonly Action Tick;
             public readonly Action Draw;
             public readonly Action Shutdown;
 
-            public LifecycleEntry(IPlugin plugin)
+            public LifecycleEntry(IPlugin plugin, Type type)
             {
                 Plugin = plugin;
+                Type = type;
+                Label = Diagnostics.LabelFor(type) ?? type.Name;
                 Tick = plugin.OnTick;
                 Draw = plugin.OnDraw;
                 Shutdown = plugin.Shutdown;
@@ -289,7 +303,7 @@ namespace GTASDK
                     _lifecycleHooked = true;
                 }
 
-                LifecyclePlugins.Add(new LifecycleEntry(plugin));
+                LifecyclePlugins.Add(new LifecycleEntry(plugin, type));
                 _lifecycleSnapshot = LifecyclePlugins.ToArray();
             }
 
@@ -299,22 +313,47 @@ namespace GTASDK
         private static void DispatchTick()
         {
             LifecycleEntry[] plugins = _lifecycleSnapshot;
+            bool gate = GameEvents.AnyPluginDisabled;
             for (int i = 0; i < plugins.Length; i++)
-                SafeCallback(plugins[i].Plugin, plugins[i].Tick);
+                Run(plugins[i], plugins[i].Tick, gate);
         }
 
         private static void DispatchDraw()
         {
             LifecycleEntry[] plugins = _lifecycleSnapshot;
+            bool gate = GameEvents.AnyPluginDisabled;
             for (int i = 0; i < plugins.Length; i++)
-                SafeCallback(plugins[i].Plugin, plugins[i].Draw);
+                Run(plugins[i], plugins[i].Draw, gate);
         }
 
         private static void DispatchShutdown()
         {
             LifecycleEntry[] plugins = _lifecycleSnapshot;
+            bool gate = GameEvents.AnyPluginDisabled;
             for (int i = 0; i < plugins.Length; i++)
-                SafeCallback(plugins[i].Plugin, plugins[i].Shutdown);
+                Run(plugins[i], plugins[i].Shutdown, gate);
+        }
+
+        /// <summary>
+        /// Runs one lifecycle callback under the plugin context, or skips it when the plugin
+        /// was muted with <see cref="GameEvents.SetPluginEnabled"/>. The gate is only checked
+        /// when something is actually muted, so the normal frame takes no lock and does not
+        /// walk the type tree.
+        /// </summary>
+        private static void Run(LifecycleEntry entry, Action callback, bool gate)
+        {
+            if (gate && !GameEvents.IsPluginEnabled(entry.Type))
+                return;
+
+            string previous = Diagnostics.EnterPlugin(entry.Label);
+            try
+            {
+                SafeCallback(entry.Plugin, callback);
+            }
+            finally
+            {
+                Diagnostics.ExitPlugin(previous);
+            }
         }
 
         private static void SafeCallback(IPlugin plugin, Action callback)

@@ -189,5 +189,87 @@ namespace GTASDKNET.Tests
                 TestSupport.ResetDiagnostics();
             }
         }
+
+        [Fact]
+        public void OnceWritesTheFirstLineAndCountsTheRest()
+        {
+            string dir = NewLogDirectory();
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", dir))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    Assert.True(Diagnostics.Once("frame-warn", LogLevel.Warn, "once-line"));
+                    Assert.False(Diagnostics.Once("frame-warn", LogLevel.Warn, "once-line"));
+                    Assert.False(Diagnostics.Once("frame-warn", LogLevel.Warn, "once-line"));
+                    Assert.Equal(3, Diagnostics.OnceCount("frame-warn"));
+
+                    Assert.True(Diagnostics.Once("another", "unique-line"));
+                    Assert.Equal(1, Diagnostics.OnceCount("another"));
+                    Assert.Equal(0, Diagnostics.OnceCount("never-used"));
+
+                    Diagnostics.Flush();
+                    string text = TestSupport.ReadShared(Diagnostics.LogFile);
+                    Assert.Equal(1, TestSupport.CountOccurrences(text, "once-line"));
+                    Assert.Equal(1, TestSupport.CountOccurrences(text, "unique-line"));
+
+                    // Resetting one key lets it be written again; null resets all of them.
+                    Diagnostics.ResetOnce("frame-warn");
+                    Assert.Equal(0, Diagnostics.OnceCount("frame-warn"));
+                    Assert.True(Diagnostics.Once("frame-warn", LogLevel.Warn, "once-line"));
+
+                    Diagnostics.ResetOnce(null);
+                    Assert.Equal(0, Diagnostics.OnceCount("frame-warn"));
+                    Assert.Equal(0, Diagnostics.OnceCount("another"));
+                }
+            }
+            finally
+            {
+                TestSupport.ResetDiagnostics();
+            }
+        }
+
+        [Fact]
+        public void PluginContextPrefixesLinesAndBreadcrumbs()
+        {
+            string dir = NewLogDirectory();
+            try
+            {
+                using (new TestSupport.EnvScope("GTASDK_LOGDIR", dir))
+                {
+                    TestSupport.ResetDiagnostics();
+                    Diagnostics.Init();
+
+                    string previous = Diagnostics.EnterPlugin("VCTest");
+                    try
+                    {
+                        Assert.Equal("VCTest", Diagnostics.PluginContext);
+                        Diagnostics.Info("inside-plugin");
+                        Diagnostics.Breadcrumb("plugin-crumb");
+                    }
+                    finally
+                    {
+                        Diagnostics.ExitPlugin(previous);
+                    }
+
+                    Assert.Null(Diagnostics.PluginContext);
+                    Diagnostics.Info("outside-plugin");
+                    Diagnostics.Error("dump");
+                    Diagnostics.Flush();
+
+                    string text = TestSupport.ReadShared(Diagnostics.LogFile);
+                    Assert.Contains("[VCTest] inside-plugin", text);
+                    Assert.Contains("[VCTest] plugin-crumb", text);
+                    Assert.Contains("outside-plugin", text);
+                    Assert.DoesNotContain("[VCTest] outside-plugin", text);
+                }
+            }
+            finally
+            {
+                TestSupport.ResetDiagnostics();
+            }
+        }
     }
 }

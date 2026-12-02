@@ -19,6 +19,24 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `Settings.Reload`, imprimiendo en consola los valores nuevos. Sirve de prueba end-to-end de la
   recarga en caliente.
 
+### Experiencia de modder (Fase 8 · M2)
+
+- **Prefijo `[Id]` en el log**: el SDK pone un contexto ambiental por hilo al construir el plugin,
+  en `OnTick`/`OnDraw`/`Shutdown` y alrededor de cada suscriptor de `GameEvents`; cada línea y
+  breadcrumb dice qué mod la escribió (`PluginInfo.Id` o el nombre de la clase). Se consulta con
+  `Diagnostics.PluginContext`, sin cambiar ninguna firma.
+- **`Diagnostics.Once(clave, nivel, mensaje)`**: escribe la primera aparición y cuenta las
+  siguientes; `OnceCount`/`ResetOnce` consultan y reinician el contador. Un error por frame deja de
+  llenar el log, y el `context.txt` del crash muestra cuántas veces se repitió.
+- **Apagado real de `IPlugin`**: `SetPluginEnabled` ahora detiene de verdad `OnTick`/`OnDraw`/
+  `Shutdown` (antes solo saltaba los handlers de eventos, porque el suscriptor del ciclo de vida es
+  `PluginsLoader`). Acepta el `Id`, el nombre de la clase o el nombre completo, sin distinguir
+  mayúsculas. El despacho solo consulta la puerta cuando hay algún plugin desactivado, así que el
+  frame normal no toma locks.
+- **`VCTest`**: F3 desactiva/reactiva `VCTrainer` y `VCGameDemo` en caliente (eventos y ciclo de vida
+  `IPlugin`) y F1 demuestra `Once` (cinco llamadas, un solo aviso); sus mensajes pasan por
+  `Diagnostics` para verse con el prefijo.
+
 ### Corregido
 
 - **`Settings` leía el JSON en `logs\`.** `PluginDirectory` usaba `Diagnostics.Directory`, que es la
@@ -26,7 +44,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `MiMod.json` se encontraba y todo se quedaba en los valores por defecto (afectaba a `VCGameDemo` y
   a cualquier mod con ajustes). Ahora el fichero se resuelve junto al ensamblado que declara la clase
   de ajustes (`MiMod.net.dll` → `MiMod.json`), con fallback a la carpeta del SDK y a la del log para
-  assemblies compilados en memoria. Dos tests nuevos cubren `Get` y `Reload` sobre disco (102).
+  assemblies compilados en memoria. Dos tests nuevos cubren `Get` y `Reload` sobre disco.
 - **`dev.ps1` compilaba con el juego abierto y aun así relanzaba.** `Deploy` fallaba al copiar el
   `X.net.dll` bloqueado por `gta-vc.exe`, y el resultado del build se mezclaba con la salida de
   `dotnet` (una función que emitía texto siempre era "verdadera"). Ahora compila primero sin tocar el

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -60,6 +61,28 @@ namespace GTASDK
 
         private static readonly object Sync = new object();
         private static readonly Queue<string> Breadcrumbs = new Queue<string>(BreadcrumbCapacity);
+
+        /// <summary>
+        /// Plugin whose code the current thread is running, or null. Thread-static because
+        /// every callback of the SDK runs on the game thread but a plugin is free to use its
+        /// own threads: the prefix must follow the caller, not the process.
+        /// </summary>
+        [ThreadStatic]
+        private static string _pluginContext;
+
+        /// <summary>Identifier of each plugin type, resolved once when it is loaded.</summary>
+        private static readonly ConcurrentDictionary<Type, string> PluginLabels =
+            new ConcurrentDictionary<Type, string>();
+
+        /// <summary>First message of every <see cref="Once(string, LogLevel, string)"/> key.</summary>
+        private sealed class OnceEntry
+        {
+            public int Count;
+            public string Message;
+        }
+
+        private static readonly Dictionary<string, OnceEntry> OnceEntries =
+            new Dictionary<string, OnceEntry>(StringComparer.Ordinal);
 
         private static bool _initialised;
         private static bool _enabled = true;
@@ -449,7 +472,7 @@ namespace GTASDK
 
         private static string Format(LogLevel level, string message)
         {
-            return DateTime.Now.ToString("HH:mm:ss.fff") + " " + Label(level) + " " + message;
+            return DateTime.Now.ToString("HH:mm:ss.fff") + " " + Label(level) + " " + ContextPrefix() + message;
         }
 
         private static string Label(LogLevel level)
@@ -491,6 +514,192 @@ namespace GTASDK
 
         #endregion
 
+        #region Plugin context
+
+        /// <summary>
+        /// Identifier of the plugin whose code the current thread is running, or null when
+        /// it is SDK code. <see cref="Info"/>, <see cref="Warn"/>, <see cref="Error"/> and
+        /// <see cref="Breadcrumb"/> prefix every line written under a context with
+        /// <c>[Id]</c>, so a log with several mods says who wrote each line.
+        /// </summary>
+        public static string PluginContext
+        {
+            get { return _pluginContext; }
+        }
+
+        /// <summary>
+        /// Remembers the label used in the log for a plugin type: its
+        /// <see cref="PluginInfoAttribute.Id"/> when declared, otherwise the class name.
+        /// Called by the loader before the plugin is constructed.
+        /// </summary>
+        internal static void RegisterPlugin(Type pluginType)
+        {
+            if (pluginType == null)
+                return;
+
+            string label = null;
+            try
+            {
+                PluginInfoAttribute info = pluginType.GetCustomAttribute<PluginInfoAttribute>();
+                if (info != null)
+                    label = info.Id;
+            }
+            catch
+            {
+                // Reflection must never be the reason a plugin is not labelled.
+            }
+
+            if (string.IsNullOrEmpty(label))
+                label = pluginType.Name;
+
+            PluginLabels[pluginType] = label;
+        }
+
+        /// <summary>
+        /// Label of the plugin that owns <paramref name="type"/>. Lambdas and anonymous
+        /// methods live in compiler-generated nested types, so the walk climbs to the
+        /// outermost declared type. Returns null for SDK types (no prefix).
+        /// </summary>
+        internal static string LabelFor(Type type)
+        {
+            if (type == null)
+                return null;
+
+            string label;
+            if (PluginLabels.TryGetValue(type, out label))
+                return label;
+
+            Type current = type.DeclaringType;
+            while (current != null)
+            {
+                if (PluginLabels.TryGetValue(current, out label))
+                {
+                    PluginLabels.TryAdd(type, label);
+                    return label;
+                }
+                current = current.DeclaringType;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Sets the plugin context of the current thread and returns the previous one, which
+        /// the caller must restore with <see cref="ExitPlugin"/> in a <c>finally</c>. A null
+        /// label keeps the current context: SDK code called from a plugin keeps the prefix.
+        /// </summary>
+        internal static string EnterPlugin(string label)
+        {
+            if (label == null)
+                return _pluginContext;
+
+            string previous = _pluginContext;
+            _pluginContext = label;
+            return previous;
+        }
+
+        /// <summary>Restores the context returned by <see cref="EnterPlugin"/>.</summary>
+        internal static void ExitPlugin(string previous)
+        {
+            _pluginContext = previous;
+        }
+
+        private static string ContextPrefix()
+        {
+            string label = _pluginContext;
+            return label == null ? string.Empty : "[" + label + "] ";
+        }
+
+        #endregion
+
+        #region Once
+
+        /// <summary>
+        /// Writes <paramref name="message"/> at <paramref name="level"/> only the first time
+        /// it is called with the same <paramref name="key"/>; later calls only increment the
+        /// counter. It is the tool for an error that can repeat every frame without turning
+        /// the log into gigabytes: the first occurrence keeps the full context, the rest
+        /// stay counted and can be queried with <see cref="OnceCount"/>.
+        /// </summary>
+        /// <returns>True when the message was written (first occurrence of the key).</returns>
+        public static bool Once(string key, LogLevel level, string message)
+        {
+            if (message == null)
+                return false;
+
+            // A null or empty key has nothing to deduplicate: behave like the plain call.
+            if (string.IsNullOrEmpty(key))
+            {
+                Write(level, message);
+                if (level == LogLevel.Error)
+                    DumpBreadcrumbs();
+                return true;
+            }
+
+            bool first;
+            lock (Sync)
+            {
+                OnceEntry entry;
+                if (OnceEntries.TryGetValue(key, out entry))
+                {
+                    entry.Count++;
+                    first = false;
+                }
+                else
+                {
+                    OnceEntries[key] = new OnceEntry { Count = 1, Message = message };
+                    first = true;
+                }
+            }
+
+            if (!first)
+                return false;
+
+            Write(level, message);
+            if (level == LogLevel.Error)
+                DumpBreadcrumbs();
+            return true;
+        }
+
+        /// <summary>Overload of <see cref="Once(string, LogLevel, string)"/> at warning level.</summary>
+        public static bool Once(string key, string message)
+        {
+            return Once(key, LogLevel.Warn, message);
+        }
+
+        /// <summary>
+        /// How many times <see cref="Once(string, LogLevel, string)"/> was called with the
+        /// key (1 means it was written exactly once), or 0 when the key was never used.
+        /// </summary>
+        public static int OnceCount(string key)
+        {
+            if (key == null)
+                return 0;
+
+            lock (Sync)
+            {
+                OnceEntry entry;
+                return OnceEntries.TryGetValue(key, out entry) ? entry.Count : 0;
+            }
+        }
+
+        /// <summary>
+        /// Forgets the counter of <paramref name="key"/> so the next <see cref="Once(string, LogLevel, string)"/>
+        /// with that key writes again. A null key clears every counter.
+        /// </summary>
+        public static void ResetOnce(string key)
+        {
+            lock (Sync)
+            {
+                if (key == null)
+                    OnceEntries.Clear();
+                else
+                    OnceEntries.Remove(key);
+            }
+        }
+
+        #endregion
+
         #region Breadcrumbs
 
         /// <summary>
@@ -517,7 +726,7 @@ namespace GTASDK
 
             EnsureInitialised();
 
-            string entry = DateTime.Now.ToString("HH:mm:ss.fff") + " " + message;
+            string entry = DateTime.Now.ToString("HH:mm:ss.fff") + " " + ContextPrefix() + message;
             lock (Sync)
             {
                 if (Breadcrumbs.Count >= BreadcrumbCapacity)
@@ -810,6 +1019,28 @@ namespace GTASDK
                         text.AppendLine("    " + entry);
                 }
                 text.AppendLine();
+
+                // Repeats suppressed by Diagnostics.Once: they filled the session log with a
+                // single line, but here the exact number is what tells whether the condition
+                // was a one-off or the plugin was failing every frame.
+                lock (Sync)
+                {
+                    bool any = false;
+                    foreach (KeyValuePair<string, OnceEntry> pair in OnceEntries)
+                    {
+                        if (pair.Value.Count <= 1)
+                            continue;
+                        if (!any)
+                        {
+                            text.AppendLine("Suppressed repeats (Diagnostics.Once):");
+                            any = true;
+                        }
+                        text.AppendLine("    " + pair.Value.Count + " x " + pair.Value.Message);
+                    }
+                    if (any)
+                        text.AppendLine();
+                }
+
                 text.AppendLine("Plugins:");
                 text.AppendLine(PluginsLoader.DescribeLoadedPlugins());
 

@@ -11,9 +11,10 @@ y sus métodos llaman a las funciones del binario.
 
 ## Estado (2026-12)
 
-- Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1
-  implementada y con los dos fallos de la primera prueba en partida corregidos (ruta del JSON de
-  `Settings` y orden build/cierre en `dev.ps1`); falta repetir la prueba A/B. M2/M3 pendientes.
+- Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1 validada
+  en partida (dev loop, `Settings.Reload` y los dos fallos que destapó la primera prueba, ya
+  corregidos); M2.1–M2.3 implementadas (prefijo `[Id]` en el log, `Diagnostics.Once`, apagado real de
+  `IPlugin`), pendientes de la prueba en partida; M2.4/M2.5 y M3 pendientes.
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).

@@ -73,6 +73,11 @@ namespace GTASDKNET.Tests
 
             var crumbs = (Queue<string>)type.GetField("Breadcrumbs", Flags).GetValue(null);
             crumbs.Clear();
+
+            var once = (System.Collections.IDictionary)type.GetField("OnceEntries", Flags).GetValue(null);
+            once.Clear();
+
+            type.GetField("_pluginContext", Flags).SetValue(null, null);
         }
 
         /// <summary>Sets environment variables for the duration of a <c>using</c> block.</summary>
