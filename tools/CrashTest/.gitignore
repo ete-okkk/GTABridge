@@ -1,0 +1,4 @@
+# The plugin is built here (see README.md); only the source is tracked.
+*.net.dll
+*.net.pdb
+*.pdb

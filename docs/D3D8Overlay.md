@@ -73,6 +73,22 @@ El overlay está **desactivado** si se cumple **cualquiera** de estas dos condic
 2. **Fichero marcador** `d3d8_overlay.off` en la carpeta donde está `GTASDKNET.dll`
    (normalmente `…\Grand Theft Auto Vice City\GTASDK.NET\`).
 
+> **«Desactivado por defecto» significa que el paquete de instalación trae el marcador**, no que
+> el código tenga otro valor por defecto: `D3D8Overlay.RuntimeEnabled` arranca en `true` y sólo
+> se apaga si ve la variable o el fichero. Por eso, si **falta** `d3d8_overlay.off` (lo borraste,
+> o actualizaste copiando sólo `GTASDKNET.dll` sobre una carpeta limpia), el overlay **se instala
+> solo** y el log lo dice: `D3D8 overlay installed (device 0x…)`. Es exactamente lo que pasó
+> durante las pruebas de la Fase 0: el marcador desapareció un rato y el overlay volvió a
+> engancharse sin que nadie lo pidiera.
+>
+> Si no quieres depender de que el fichero sobreviva a las actualizaciones, usa la variable de
+> entorno (opción B): no se puede perder al copiar carpetas.
+>
+> Y cuando el juego corre bajo un *shim* de compatibilidad (`apphelp.dll`), el log añade
+> `Reset (slot 14) … is not d3d8 (apphelp.dll); skipped.` Es **normal**: `EndScene` y `Present`
+> quedan enganchados y sólo se omite `Reset`, porque no se puede detourar código ajeno al
+> renderer.
+
 ### Desactivarlo (recomendado si usas Windowed Mode)
 
 ```powershell

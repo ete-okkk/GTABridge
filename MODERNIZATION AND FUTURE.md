@@ -1,0 +1,668 @@
+# GTASDK.NET — Modernización y Futuro
+
+> **Estado:** propuesta abierta (v2)
+> **Ámbito:** GTA Vice City **1.0 EN** — build único, fijo y permanente
+> **Runtime:** .NET Framework **4.8 / x86** — sin cambios
+> **Publicación:** repo privado hasta superar la puerta de calidad de §9
+> **Objetivo:** que crear, depurar y **actualizar** un mod de VC deje de depender de conocimiento tribal, y que publicar una versión corregida sea un proceso de minutos, no de días.
+
+---
+
+## 0. Resumen ejecutivo
+
+El SDK ya está **funcionalmente completo** para VC: 18 bloques de clases cerrados, overlay D3D8, scripting, eventos, 4 mods de ejemplo validados en partida. El problema ya **no es cobertura de API**, es todo lo que rodea al mod:
+
+| Dimensión | Hoy | Objetivo |
+|---|---|---|
+| Compilar | Editar a mano 233 `<Compile Include>` | Globbing (SDK-style csproj) |
+| Referenciar | `HintPath` a `C:\Users\ete\...` | `PackageReference` (NuGet) |
+| Desplegar | 3 rutas absolutas distintas y `build.bat` | Target `Deploy` con una sola variable |
+| Descubrir la API | Leer 235 archivos `.cs` | IntelliSense con XML docs + fachada `Game` |
+| Saber qué rompió | Consola efímera + diálogo de Windows | Log a fichero + breadcrumbs + minidump |
+| Publicar una corrección | Manual, sin memoria de lo que cambió | CI + SemVer + `release.ps1` |
+
+**La pieza que hoy no existe y que más duele a medio plazo es el ciclo de soporte**: el SDK arranca dentro de un proceso ajeno (GTA VC), con direcciones hardcodeadas y errores nativos que `try/catch` no captura. Cuando un modder reporte "mi mod peta al guardar", sin instrumentación no hay nada que investigar. Este documento dedica la **sección 5** íntegra a ese ciclo: qué captura el SDK, qué te manda el modder, cómo se triage, cómo se corrige sin romper a los demás, y cómo se publica la versión.
+
+---
+
+## 1. Diagnóstico (con evidencia del repo)
+
+| # | Dolor | Evidencia |
+|---|---|---|
+| 1 | **Build frágil**: 233 `<Compile Include>` manuales | `GTASDKNET/GTASDKNET.csproj`; AGENTS §2: "al añadir un `.cs` hay que meterlo a mano o no se compila" |
+| 2 | **Rutas de máquina en el repo** | `GTASDKNET.csproj` Debug escribe en `..\..\GTA III\mss\GTASDK.NET\` (el SDK de VC se despliega **en la carpeta de GTA III**); `VCTest.csproj` en `..\..\GTAVC\...`; `PluginVC/TuPlugin.csproj` con `HintPath C:\Users\ete\...`; `build.bat` con `C:\Program Files (x86)\Grand Theft Auto Vice City` |
+| 3 | **Sin tests ni CI** | No hay `.github/`, ni proyecto de tests. El harness (85 checks) vive en `%TEMP%\opencode\phasea\PhaseATest.cs` |
+| 4 | **Sin NuGet ni plantilla** | `PluginVC/` es una carpeta con `build.bat`, `TuPlugin.csproj` y un README con pasos manuales |
+| 5 | **Sin IntelliSense documentado** | 4.518 miembros públicos vs 1.565 `<summary>` (~35 %); el csproj **no emite** `DocumentationFile` |
+| 6 | **Versión sin significado** | `GTASDKNET/Properties/AssemblyInfo.cs`: `AssemblyVersion 1.0.0.0` fija desde 2020 |
+| 7 | **Errores invisibles** | `Main.EnsureConsole` abre consola siempre; `SourceCompiler` bloquea con `MessageBox.Show`; no hay log a fichero (solo la traza de arranque `%TEMP%\GTASDK.NET.startup.log`) |
+| 8 | **Diagnóstico imposible ante crash nativo** | AGENTS regla 13: un AV `0xC0000005` **no** lo captura `try/catch` en .NET 4. Sin breadcrumbs, no se sabe qué plugin ni qué llamada lo provocó |
+| 9 | **Dedupe roto** | `PluginEventsManager.ReportMessage`: al pasar de 50 errores hace `ReportedErrors.Remove(message)`, borrando el mensaje recién insertado |
+| 10 | **Coste por frame** | `GameEvents.Raise` → `GetInvocationList()` + `DynamicInvoke` + `lock` por suscriptor en `GameTick`/`Draw`/`DrawHud` |
+| 11 | **2.223 direcciones hex hardcodeadas** vs **73 símbolos** en `Base/offsets.json` | Migración explícitamente diferida (AGENTS Fase A) |
+| 12 | **Doc buena escondida** | `README.md` raíz = 15 líneas; no menciona `docs/web` (2 MB de `api.json` commiteado) |
+| 13 | **Dependencia en fin de vida** | EasyHook 2.7.7097 vía `packages.config`, sin mantenimiento |
+| 14 | **Sin contrato al cargar** | Un plugin compilado contra un SDK más nuevo falla con `MissingMethodException` sin explicación |
+
+---
+
+## 2. Alcance y decisiones
+
+### 2.1 Dentro
+- Tooling: csproj, NuGet, plantilla, CI, release automatizado.
+- Diagnóstico: logging, breadcrumbs, minidump, interruptores de bisección.
+- DX de API: fachada `Game`, helpers de seguridad, docs XML.
+- Mantenibilidad: símbolos, generador de `Generated/`, dispatch de eventos.
+- **Ciclo de soporte completo** (reporte → triage → fix → release).
+
+### 2.2 Fuera (decidido)
+| Descartado | Motivo |
+|---|---|
+| GTA III y GTA SA | Sin interés del usuario. `IIIExample`/`SAExample` se marcan como WIP congelado; no se tocan `III/` ni `SanAndreas/` |
+| Probes de `gta3.exe`/`gta_sa.exe` en `GameInfo` | Consecuencia de lo anterior |
+| Migración a .NET 8/9 | Obligaría a reescribir `GTASDKLoader` (C++/CLI, `/clr`, `mscoree.lib`) y el host. No aporta al modder |
+| VC 1.1 / Steam / cualquier otra build | **Cerrado y permanente: VC 1.0 EN es el estándar del proyecto.** Se construyó sobre 1.0 EN y se mantiene solo en 1.0 EN. `SignatureScanner`, tablas multi-build y probes de build salen del plan definitivamente |
+| Sustituir EasyHook | Solo con un fallo medido y reproducible. Es el punto de mayor riesgo del SDK |
+
+### 2.3 Principio rector
+> **Todo cambio del SDK es aditivo.** Un mod compilado contra 1.0 debe cargar en 1.x sin recompilar.
+
+### 2.4 Consecuencias de fijar VC 1.0 EN
+
+Que el objetivo sea una única build no es una limitación: **simplifica** el diseño y ahorra trabajo real.
+
+| Consecuencia | Efecto |
+|---|---|
+| Las 2.223 direcciones son estables | No hace falta detección por firma ni tabla por build |
+| `GameInfo` se queda en VC 1.0 EN | El fingerprint (tamaño 3.088.896 + PE checksum `0x2F4042`) pasa de "confirmación" a **puerta de seguridad**: si no coincide, el SDK **no instala hooks** y lo dice en el log |
+| `Addr`/`offsets.json` se mantiene solo por orden interno | Un único sitio por dirección, no por portabilidad |
+| La matriz de validación es cerrada | "Funciona en VC 1.0 EN" es una afirmación verificable, no una aspiración |
+| El README lo dice en la primera línea | Evita el 90 % de los reportes inútiles ("no me va en el Steam") |
+
+**Añadir a la Fase 0:** si `GameInfo.IsFingerprintExact == false`, el SDK arranca en modo degradado — sin hooks, sin plugins, con un mensaje claro en el log (y un aviso on-screen opcional). Hoy las direcciones equivocadas significan crash; con esta puerta, significan un error legible.
+
+---
+
+## 3. Contrato de compatibilidad
+
+Estas son las reglas que el plan **no puede violar**, porque cada una rompe mods ya publicados. Se documentan en `docs/compatibilidad.md` y se revisan en cada release (sección 5.7).
+
+1. **No eliminar ni renombrar miembros públicos.** Primero `[Obsolete("...", false)]`, se mantiene ≥1 minor, se elimina solo en un MAJOR.
+2. **No cambiar la semántica de un miembro existente.** `CWorld.Players[0].Ped`, `CVehicle.Create`, `Scripting.Invoke`, `CFont.PrintString` se comportan igual. Las mejoras van en la fachada nueva (`Game.*`) o en miembros nuevos (`TryGetPlayer`, `IsValid`).
+3. **`GameEvents.Raise` conserva**: orden de suscripción, aislamiento por suscriptor (try/catch individual) y firmas de los delegados. La reescritura por rendimiento es **interna**.
+4. **`PluginInfo` es opcional.** Sin `Game`/`Id` se infiere del tipo base como hoy. Un manifiesto ausente nunca impide cargar; como mucho emite un aviso en el log.
+5. **El núcleo del SDK vive una sola vez** en `GTASDK.NET\GTASDKNET.dll`. El paquete NuGet es de compilación + props de deploy, **no** duplica el runtime.
+6. **Nombres públicos del SDK no se tocan** (`GTASDKNET`, namespaces `GTASDK`, `GTASDK.ViceCity`). El assembly no está firmado con nombre fuerte, así que el binding es por nombre simple: renombrarlo sí rompería en runtime.
+7. **La convención `X.net.dll` y la carpeta de plugins no cambian.**
+
+---
+
+## 4. Hoja de ruta por fases
+
+Cada fase declara: **objetivo**, **entregables**, **criterio de aceptación** (verificable, no opinable) y **riesgo**.
+
+---
+
+### Fase 0 — Cimientos de diagnóstico y DX *(≈2 días · P0)*
+
+**Objetivo:** que cualquier fallo en partida deje rastro en disco, y que el modder pueda aislar culpables sin borrar archivos.
+
+**Entregables**
+
+1. **Log a fichero** (`Base/Diagnostics.cs`)
+   - Destino: `<carpeta plugins>\logs\gtasdk-<fecha>.log` (rotación por sesión, máx. N ficheros).
+   - Niveles: `Error`, `Warn`, `Info`, `Debug`, `Trace`.
+   - Control por entorno: `GTASDK_LOG=0|1`, `GTASDK_LOGLEVEL=Info`, `GTASDK_LOGDIR=<ruta>`.
+   - Línea de cabecera al arrancar (sustituye/amplía el banner actual):
+     ```
+     [GTASDK 1.2.0] VC 10en | CWD=... | hooks=12 | plugins=3
+     [plugins] VCTest 1.0.0 | VCTrainer 1.0.3 | VCTerritory 0.9.1
+     ```
+   - **Escritura síncrona con `Flush()` en cada línea de nivel `Error`/`Warn`** para que sobreviva a un AV.
+2. **Breadcrumbs** (`Diagnostics.Breadcrumb(string)`)
+   - Ring buffer en memoria (últimas ~200 entradas) + volcado inmediato en `Error`.
+   - Convención: cada plugin marca acciones de riesgo antes de llamar a código nativo:
+     ```csharp
+     Diagnostics.Breadcrumb("VCTerritory: PlaceMarker");
+     C3dMarkers.PlaceMarker(...);
+     ```
+   - Es la **única** forma práctica de saber qué pasó antes de un `0xC0000005` (regla dura 13).
+3. **Minidump opcional** (`Diagnostics.EnableCrashDumps()`)
+   - `kernel32!AddVectoredExceptionHandler` + `dbghelp!MiniDumpWriteDump` vía P/Invoke (no requiere tocar `GTASDKLoader`).
+   - Volcado + último log + lista de plugins en `logs\crash-<timestamp>\`.
+   - Desactivable por `GTASDK_MINIDUMP=0`.
+4. **Interruptores de bisección**
+   - `GTASDK_SAFEMODE=1` → carga el SDK, **no** instala hooks ni plugins. Sirve para separar "el SDK rompe el juego" de "un mod rompe el juego".
+   - `GTASDK_DISABLE=VCTerritory,VCTrainer` → omite plugins por `Id` (o por nombre de tipo si no hay manifiesto) sin tocar archivos.
+   - `GTASDK_D3D8_OVERLAY=0` ya existe; se documenta junto a los demás.
+5. **Consola opcional**: `GTASDK_CONSOLE=0` para no abrir ventana (por defecto sigue abriéndose).
+6. **Manifiesto de plugin opcional**: ampliar `PluginInfo` con `Id`, `Name`, `Game`, `MinSdk`, `Description`. `PluginsLoader` valida y avisa (nunca bloquea).
+7. **Arreglos menores**
+   - `PluginEventsManager.ReportMessage`: el dedupe debe expulsar el **más antiguo**, no el recién añadido.
+   - `SourceCompiler`: eliminar `MessageBox.Show`; error → log + `Console`, devolver `null`.
+8. **README raíz real**: qué es, requisitos, instalación en 5 pasos, enlace a `docs/web`, enlace a `docs/reportar-bug.md`.
+
+**Criterio de aceptación**
+- Ejecutar VC con `GTASDK_LOGLEVEL=Debug` y los 3 mods → aparece un `.log` con cabecera de versión y lista de plugins.
+- Con `GTASDK_DISABLE=VCTerritory` → el log confirma que ese plugin se omitió y el juego arranca normal.
+- Con `GTASDK_SAFEMODE=1` → juego arranca, `hooks=0`, ningún plugin cargado.
+- Provocar un AV a propósito en un plugin de pruebas → existe `logs\crash-*\` y el log muestra el último breadcrumb.
+- Un plugin con `PluginInfo.Game="SA"` cargado en VC → se ignora **con aviso explícito**, no en silencio.
+
+**Riesgo:** bajo. Todo es aditivo. El único punto delicado es el VEH; va desactivado por defecto hasta validarlo.
+
+---
+
+### Fase 1 — Build moderno *(≈2 días · P0)*
+
+**Objetivo:** añadir un archivo `.cs` deja de ser un trámite, y el build no depende de la máquina de nadie.
+
+**Entregables**
+1. **SDK-style csproj** para `GTASDKNET`, `VCTest`, `VCVehicleSpawner`, `VCTrainer`, `VCTerritory`:
+   `<Project Sdk="Microsoft.NET.Sdk">`, `TargetFramework net48`, `PlatformTarget x86`, `AllowUnsafeBlocks`, `GenerateAssemblyInfo=false` (convive con `Properties\AssemblyInfo.cs`).
+2. **`Directory.Build.props`** raíz: `LangVersion`, `TreatWarningsAsErrors` (selectivo), `DocumentationFile` (ver Fase 4), rutas de deploy comunes.
+3. **`PackageReference`** sustituyendo `packages.config` + `HintPath`; borrar `packages/`.
+4. **Target `Deploy`** único:
+   ```xml
+   <PropertyGroup>
+     <GameFolder Condition="'$(GameFolder)'==''">$(GTASDK_GAME_FOLDER)</GameFolder>
+   </PropertyGroup>
+   ```
+   Con `local.props` (gitignored) para overrides. **Se eliminan las tres rutas absolutas** actuales, incluido el bug de que el SDK de VC se copie a la carpeta de GTA III.
+5. **`.editorconfig`** + analyzers básicos (público documentado = warning, no error al principio).
+6. Verificar `msbuild` **y** `dotnet build`. El loader C++/CLI sigue con MSBuild de VS (documentado en `docs/build.md`).
+
+**Criterio de aceptación**
+- Añadir `Foo.cs` a `GTASDKNET/ViceCity/` y compilar sin tocar el csproj.
+- Clonar en una ruta distinta y compilar sin editar un solo archivo (solo `local.props`).
+- `Deploy` copia al `GTASDK_GAME_FOLDER` correcto en Debug y Release.
+- La solución completa compila con `dotnet build` (salvo el proyecto C++/CLI).
+
+**Riesgo:** medio-bajo. El único tropiezo esperable es `AssemblyInfo` duplicado y el orden de `Compile` (no existe con globbing).
+
+---
+
+### Fase 2 — Distribución: NuGet + plantilla *(≈2 días · P0)*
+
+**Objetivo:** crear un mod VC en menos de 2 minutos, sin XML y sin rutas absolutas.
+
+**Entregables**
+1. **Paquete `GTASDK.NET.VC`**
+   - `lib/net48/GTASDKNET.dll` + `GTASDKNET.xml` (IntelliSense).
+   - `build/GTASDK.NET.VC.props`: define el target `Deploy`, copia `EasyHook32.dll` y los `System.*` necesarios, y valida que `GTASDK_GAME_FOLDER` esté definido (error claro si no).
+   - Nomenclatura del assembly de salida forzada a `$(AssemblyName).net.dll` para que el juego lo cargue.
+2. **Plantilla `dotnet new gtasdk-vc-plugin`** (+ `--help` decente)
+   - Genera: csproj, `Plugin.cs` con `PluginInfo` relleno, `.gitignore`, `local.props.template`, README de 10 líneas.
+   - Parámetros: `--name`, `--author`, `--game vc`.
+3. **Retirar `PluginVC/TuPlugin.csproj` y `build.bat`**; el README apunta a la plantilla.
+4. **`docs/instalacion.md`**: instalar loader `.asi`, carpeta `GTASDK.NET\`, ejecutar desde su carpeta, comprobar el banner.
+
+**Criterio de aceptación**
+- `dotnet new gtasdk-vc-plugin -n MiMod` → `dotnet build` → `dotnet build -t:Deploy` → el `.net.dll` está en la carpeta del juego → arranca VC → el log muestra `MiMod 1.0.0` cargado.
+- Un mod que referencie el paquete **no** duplica `GTASDKNET.dll` en su salida.
+
+**Riesgo:** bajo. Es empaquetado.
+
+---
+
+### Fase 3 — Tests + CI + release pipeline *(≈3 días · P1)*
+
+**Objetivo:** ninguna versión llega al modder sin haber pasado por lo mismo.
+
+**Entregables**
+1. **`GTASDKNET.Tests`** (xUnit, `net48`, x86): portar los 85 checks del harness de `%TEMP%` — `Addr`, `Memory`, `SourceCompiler`, `CVector`/`CMatrix`/`CRGBA`, codificación SCM, verificación de layouts y de las direcciones contra el fichero del exe.
+2. **`GTASDKNET.Smoke`** — plugin de verificación en partida que sustituye a `VCTest`: ejecuta por bloques y escribe todo al log (`GTASDK_ SMOKE=1`). Incluye obligatoriamente:
+   - crear **un vehículo de cada subtipo** (regla dura 12),
+   - disparar **cada evento** (`Draw`, `DrawHud`, `GameTick`, `ProcessScripts`, `Wasted`…),
+   - guardar/cargar partida, entrar/salir de cutscene,
+   - `D3D8Overlay` presente y `EndScene` = 1/frame.
+3. **GitHub Actions** (`windows-latest`):
+   - `restore → build (SDK + samples) → test`,
+   - `node docs/web/tools/gen-api.js` y **fallar si `content/api-data.js` tiene diff**,
+   - artefactos: zip del SDK, `GTASDKLoader.asi`, `.nupkg`.
+4. **`release.ps1 -Version 1.2.1`**: hace todo lo mecánico (ver 5.7).
+
+**Criterio de aceptación**
+- Un PR que rompe un layout → CI rojo sin intervención humana.
+- Un PR que añade un tipo público sin `<summary>` → aviso.
+- Un cambio de dirección sin regenerar docs → CI rojo.
+- `release.ps1` produce artefactos instalables y un borrador de release desde un tag limpio.
+
+**Riesgo:** bajo. Coste: mantener los tests cuando cambien direcciones verificadas.
+
+---
+
+### Fase 4 — API de entrada: `Game` + seguridad *(≈4 días · P1)*
+
+**Objetivo:** empezar un mod sin conocer `CWorld.Players[0]`, `CPools` ni `common.FindPlayerPed`.
+
+**Entregables**
+1. **Fachada `Game`** (namespace `GTASDK`), *puramente aditiva*:
+   ```csharp
+   Game.Player            // CPlayerPed o null
+   Game.Player.Vehicle    // CVehicle o null
+   Game.Player.Money
+   Game.World / Game.Camera / Game.Hud / Game.Script / Game.Input / Game.Radar
+   Game.IsPlaying         // CPlayerInfo.Player1.IsPlaying
+   ```
+   Todo con validación de puntero (`VirtualQuery`) y devolviendo `null` en vez de basura.
+2. **Helpers de seguridad**: `TryGetPlayer(out CPlayerPed)`, `Entity.IsValid`, `Ped.Vehicle`, `Vehicle.Driver`, `readonly struct` para `CVector`/`CMatrix` (sin romper el layout existente: se añaden, no se convierten).
+3. **Ciclo de vida**: interfaz opcional
+   ```csharp
+   interface IPlugin { void OnTick(); void OnDraw(); void Shutdown(); }
+   ```
+   Si existe, el loader la invoca; **`PluginInit()` nunca la llama el usuario** (se corrige el README, que hoy lo sugiere).
+4. **Config por plugin**: `plugins/<Id>/plugin.json` (o `<MiMod>.json`), con `Settings.Get<T>()` y valores por defecto.
+5. **Orden y dependencias**: `[PluginOptions(Priority = 100, DependsOn = "OtroMod")]`, resuelto en `PluginsLoader`.
+6. **Documentación XML** hasta un objetivo razonable (≥80 % de miembros públicos de las clases que un mod toca: `CPed`, `CVehicle`, `CPlayerPed`, `CWorld`, `CStreaming`, `CFont`, `CSprite2d`, `Scripting`, `GameEvents`, `Memory`), emitida al `.xml`.
+
+**Criterio de aceptación**
+- Un plugin nuevo de 30 líneas que usa **solo** `Game.*` compila y funciona en partida.
+- `Game.Player` en el menú principal devuelve `null` sin lanzar ni crashear.
+- Un `plugin.json` malformado no impide arrancar (aviso + defaults).
+- `DependsOn` inexistente → el plugin se omite con aviso claro.
+
+**Riesgo:** medio. El riesgo real no es el código nuevo, es **tocar** los wrappers viejos: prohibido cambiar firmas o semántica (regla 2 del contrato).
+
+---
+
+### Fase 5 — Mantenibilidad: símbolos y codegen *(≈2 días · P2)*
+
+**Objetivo:** una dirección se declara en un sitio, no en 2.223.
+
+**Entregables**
+1. Migrar los literales de `ViceCity/` y `Generated/` a `Base/offsets.json` (de 73 → cobertura real), con **constantes generadas** (`Addresses.g.cs`) para que el coste en runtime sea cero.
+2. **Publicar el generador de `Generated/`** como proyecto de consola (`tools/Generator`), hoy ausente del repo.
+3. Generalizar el patrón `TryRead` + validación de punteros de `CTheScripts`/`CRunningScript` a todas las listas enlazadas.
+
+*(`SignatureScanner` eliminado del plan: con VC 1.0 EN fija no tiene caso de uso.)*
+
+**Criterio de aceptación**
+- Cero literales `0x` fuera de `Generated/` y `Addresses.g.cs` en `ViceCity/`.
+- Regenerar `Generated/` produce un diff vacío.
+- El Smoke sigue verde.
+
+**Riesgo:** medio. Es un refactor masivo con mucho ruido en el diff; hacerlo **después** de tener tests (Fase 3) es obligatorio, no opcional.
+
+---
+
+### Fase 6 — Rendimiento y dependencias *(≈3 días · P2)*
+
+**Objetivo:** que un HUD por frame no genere basura, y quitar deuda técnica sin riesgo.
+
+**Entregables**
+1. **Dispatch de eventos sin reflexión**: `Action` tipadas cacheadas, `lock` fuera del bucle, caché del flag `Enabled` por tipo (invalidada al cambiar). Conserva orden y aislamiento.
+2. `Memory.Get<T>/Set<T>` pasan a `ReadStruct<T>`/`WriteStruct<T>` en los wrappers de más tráfico.
+3. **Benchmark mínimo** con `VCTrainer`/`VCTerritory`: tiempo por frame y bytes asignados antes/después.
+4. **Roslyn** en `SourceCompiler` (`.cs` en caliente deja de estar limitado a C# 5).
+5. **EasyHook**: *solo* si hay un fallo medido. Si se aborda: entrega independiente con matriz de validación (los 4 mods a la vez, cutscenes, guardar/cargar, `Reset` de vídeo, overlay).
+
+**Criterio de aceptación**
+- Misma salida funcional en el Smoke y en los 4 mods.
+- Reducción medible de asignaciones por frame en `Draw`/`DrawHud` (números en el CHANGELOG).
+- `MessageBox` desaparece del código.
+
+**Riesgo:** **alto** en (1) y (5). Se abordan solo con evidencia y con el smoke en partida como puerta.
+
+---
+
+### Fase 7 — Documentación y comunidad *(≈2 días · P3)*
+
+1. Publicar `docs/web` en GitHub Pages desde CI (dejar de commitear `api-data.js` de 2 MB).
+2. Partir `AGENTS.md` (600+ líneas, arquitectura de facto) en `docs/arquitectura.md` + `docs/gotchas.md`, dejando `AGENTS.md` como índice corto.
+3. `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/compatibilidad.md`, `docs/reportar-bug.md`.
+4. `samples/` con los 4 mods; `IIIExample`/`SAExample` marcados como *congelados*.
+
+---
+
+## 5. El ciclo de vida del mod: reportar → triage → corregir → publicar
+
+> Esta es la sección que responde a la preocupación central: **"en teoría compila, pero es el modder quien encuentra los bugs; ¿cómo saco una versión corregida sin romper lo que ya funcionaba?"**
+
+### 5.1 Por qué un SDK "que compila" falla en partida
+
+El SDK no corre en su propio proceso: **inyecta código en un binario de 2003 con direcciones absolutas**. Los modos de fallo no son los de una librería normal:
+
+| Modo de fallo | Por qué no lo ve el compilador | Detección |
+|---|---|---|
+| Offset equivocado | El tipo compila igual; se lee basura | Lectura incorrecta, comportamiento raro |
+| Layout/vtable erróneo | `partial class` con los mismos campos puede tener otro tamaño real | Crash en `CMatrix::Attach` (caso motos) |
+| AV nativo (`0xC0000005`) | No lo captura `try/catch` (.NET 4, regla 13) | **Solo** breadcrumbs + minidump |
+| Reentrada de hook | El hook llama a la dirección que enganchó | Cuelgue o stack overflow |
+| Interacción con otro mod | Dos hooks sobre la misma función | Solo visible con los 4 mods juntos |
+| Interacción con mods ajenos | Windowed Mode recrea el device → AV en el `Reset` del juego (documentado) | Solo con matriz de compatibilidad |
+| Cutscene / guardado | Ruta que casi nadie ejercita | Smoke obligatorio |
+
+**Conclusión de diseño:** el SDK debe ser **observable**. Sin Fase 0, cualquier reporte es "a mí me peta" y no hay nada que investigar.
+
+### 5.2 Qué debe poder capturar el SDK (requisitos de telemetría local)
+
+Todo esto lo produce la Fase 0; aquí está *por qué* cada cosa existe:
+
+| Artefacto | Contenido | Para qué |
+|---|---|---|
+| `logs\gtasdk-<fecha>.log` | Cabecera (`GTASDK x.y.z`, build VC, hooks, plugins + versiones), niveles, cada línea con `tick` | Saber qué versión exacta corría |
+| Breadcrumbs | Últimas ~200 acciones con plugin y función | Localizar la llamada que precedió al AV |
+| `logs\crash-<ts>\` | `.dmp` + copia del log + `plugins.txt` | Análisis post-mortem del AV |
+| `%TEMP%\GTASDK.NET.startup.log` (ya existe) | Traza de arranque | Distinguir "no arrancó" de "arrancó y petó" |
+| Cabecera de entorno | Versión de Windows, si hay Windowed Mode / ASI ajenos | Descartar interacciones conocidas |
+| `GTASDK_SAFEMODE` / `GTASDK_DISABLE` | Bisección sin borrar archivos | Aislar el culpable en 2 ejecuciones |
+
+**Regla de oro:** el log se escribe en disco con `Flush()` en cada `Error`. Un AV mata el proceso; un buffer en memoria se pierde.
+
+### 5.3 Lo que el modder te manda
+
+Plantilla `docs/reportar-bug.md`, copiable. **Sin estos 6 campos, no se puede triage**:
+
+```markdown
+### BUG-<n>: <título en una línea>
+- **SDK:** 1.2.0   (línea 1 del log)
+- **Mod:** MiMod 0.4.1  (o "solo SDK / VCTest")
+- **Otros plugins:** VCTrainer 1.0.3, VCVehicleSpawner 0.2.0
+- **GPU/D3D8:** Windowed Mode mod: sí/no
+- **Esperado:** al pulsar F10 aparece el territorio
+- **Real:** cuelgue con 0xC0000005 al entrar en el territorio
+- **Pasos:** 1) cargar partida guardada 2) F10 3) caminar 3 s al norte
+- **Reproducible:** 3 de 5 veces
+- **Adjuntos:** gtasdk-2026-05-01.log + crash-20260501-1830\  (o el log pegado)
+- **Bisección:** con GTASDK_DISABLE=VCTerritory desaparece
+```
+
+**Atajo para el lote que me vas a pasar:** un bloque `### BUG-<n>` por incidencia, sin prosa. Con eso puedo clasificar todos de una vez, proponer parches y redactar el CHANGELOG en una sola pasada.
+
+### 5.4 Triage (clasificar antes de tocar código)
+
+Cada reporte cae en una de cinco categorías. **La categoría determina quién lo arregla**:
+
+| Cat. | Significado | Acción | ¿Release? |
+|---|---|---|---|
+| **SDK-BUG** | Fallo del SDK (offset, layout, wrapper, dispatch) | Parche + test de regresión | Sí, patch |
+| **SDK-GAP** | Falta API o envoltorio | Nuevo miembro/`Game.*` | Sí, minor |
+| **MOD-BUG** | El mod usa mal la API | Documentar + mejorar mensaje de error; opcional helper | No (o patch de docs) |
+| **LIMITACIÓN** | El juego no permite eso (p. ej. marcadores one-shot por frame) | Documentar en `gotchas.md` | No |
+| **ENTORNO** | Windowed Mode, ASI ajeno, antivirus, build incorrecto | Nota en `compatibilidad.md` | No |
+
+**Étiquetas de seguimiento:** `needs-repro`, `blocked`, `wontfix` (con motivo), `duplicate`.
+
+**Criterio de entrada (Definition of Ready):** versión de SDK en el log, pasos, y una salida de bisección (`safemode` / `disable`) **cuando el fallo sea un crash o cuelgue**. Si no, se pide y se queda en `needs-repro`.
+
+**Criterio de salida (Definition of Done):**
+1. Existe una reproducción (mínimo: plugin de Smoke o un mod del repo).
+2. Existe un test que **falla antes** y pasa después (unitario si es matemática/layout; en partida si es nativo).
+3. El Smoke sigue verde.
+4. Entrada en `CHANGELOG.md` con el ID del bug.
+
+### 5.5 De bug a corrección (protocolo)
+
+```
+Reporte → Triage → Repro → ¿Es SDK? ─ no → respuesta + doc/helper
+                                    └ sí → fix en rama → test → Smoke en partida → CHANGELOG → release
+```
+
+**Regla anti-pánico:** si el bug es un **AV**, *no* se "prueba a ver si peta" (regla 13). Se lee el breadcrumb, se valida el puntero con `VirtualQuery`, y se añade la comprobación al wrapper. Un `try/catch` no arregla un AV; solo lo esconde hasta el siguiente frame.
+
+**Regla de aislamiento:** ningún fix de un reporte puede cambiar la semántica de un miembro público ya existente (contrato §3). Si el fix "ideal" lo requiere, se hace de dos formas: se arregla el comportamiento roto (si era un bug) **o** se añade un miembro nuevo `TryX`/`XSafe` y se deja el viejo marcado `[Obsolete]`. Se decide y **se anota en el CHANGELOG**.
+
+### 5.6 Versionado (SemVer 2.0)
+
+| Cambio | Versión |
+|---|---|
+| Eliminar/renombrar miembro público, cambiar semántica, cambiar conjunto de hooks por defecto | **MAJOR** |
+| Nuevas clases, miembros, eventos, `Game.*`, soporte de otra build | **MINOR** |
+| Fix de offset, de wrapper, de layout, del dispatch, del log | **PATCH** |
+
+**Mecánica del assembly** (importante porque el SDK no está firmado con nombre fuerte):
+- `AssemblyVersion` = `major.0.0.0` → **no cambia entre minors ni patches**; elimina cualquier riesgo de binding.
+- `AssemblyFileVersion` / `InformationalVersion` = `1.2.1` → lo que se ve en el log y en el Explorador.
+- Fuente única: `<Version>` en `Directory.Build.props` (ver Fase 1). `AssemblyInfo.cs` deja de tener la versión a mano.
+
+**Contrato de carga:** al arrancar, `PluginsLoader` compara `PluginInfo.MinSdk`/`BuildSdk` con la versión cargada:
+- plugin compilado contra versión **mayor** que la instalada → **aviso** con mensaje accionable ("actualiza GTASDK.NET a ≥1.3.0"), y se intenta cargar (puede funcionar).
+- plugin con `MinSdk` mayor → se **omite** con aviso (aquí sí, porque sabemos que no funcionará).
+
+**Ventana de deprecación:** `[Obsolete]` en el minor N → eliminación en el MAJOR siguiente, nunca antes de 2 releases.
+
+### 5.7 Proceso de release (checklist ejecutable)
+
+Automatizado en `tools/release.ps1 -Version 1.2.1`. Un solo comando hace 1–8; el resto son puertas humanas.
+
+1. **Rama limpia** desde `main`; `git status` vacío.
+2. **Bump** de `<Version>` → `1.2.1`.
+3. **`CHANGELOG.md`**: mover `[Unreleased]` → `[1.2.1] - 2026-05-01`, con secciones `Added / Fixed / Changed / Deprecated / Breaks?`. Cada entrada referencia su `BUG-n`.
+4. **Build + tests** (`msbuild` Release, `dotnet test`).
+5. **Smoke en partida** (puerta humana, obligatoria): los 4 mods a la vez, checklist de Fase 3.
+6. **Regenerar docs** (`node docs/web/tools/gen-api.js`); si hay diff, commit.
+7. **Tag** `v1.2.1` y `git push --tags`.
+8. **CI de release** (solo en tags): artefactos `.zip` + `.nupkg`, `nuget push` con secreto.
+9. **GitHub Release**: notas = resumen manual + `CHANGELOG`; adjuntos: `GTASDK.NET-1.2.1.zip`, `GTASDKLoader.asi`, `GTASDK.NET.VC.1.2.1.nupkg`.
+10. **Post-release**: bump a `1.2.2-dev`; publicar `compatibility.md` (tabla de escenarios validados: VC 1.0 EN, Windowed Mode sí/no, cutscenes, guardado).
+
+**Tiempo objetivo por release:** 30–45 min (de los cuales 15 son jugar el Smoke).
+
+### 5.8 Hotfix (cuando el bug es grave y ya está publicado)
+
+```
+main ──●──●──●──────────●── (1.2.2)
+        \              /
+         hotfix/1.2.1 ●   (1.2.1 → 1.2.1.1 o directamente 1.2.2)
+```
+
+- Se ramifica de **el tag afectado**, no de `main`, para no arrastrar trabajo a medias.
+- Solo el fix + su test + CHANGELOG. Nada de features.
+- Se publica como **PATCH** (1.2.2).
+- Si el fix toca un offset compartido, el Smoke se ejecuta **completo**, no solo el caso del bug.
+- La release anterior **se mantiene descargable** (nunca se borra un tag publicado).
+
+**Cuándo NO es hotfix:** si requiere cambiar API pública (→ minor) o si el bug solo afecta a un mod concreto y se puede resolver en el mod (→ parche de documentación/helper en el siguiente minor).
+
+### 5.9 Distribución, pinning y downgrade
+
+- **El modder fija versión**: `PackageReference Include="GTASDK.NET.VC" Version="1.2.*"` (o exacta). Un patch nunca le rompe; un minor le añade cosas.
+- **Compatibilidad declarada**: `GTASDK.NET 1.x` = todos los 1.y cargan mods compilados contra 1.z. Si algún día hace falta romper, es `2.0.0` y se mantiene `1.9.x` con fixes críticos durante ≥6 meses.
+- **Downgrade sin dramas**: las releases antiguas siguen adjuntas; el zip contiene el `GTASDKNET.dll` + `GTASDKLoader.asi` de esa versión. Reemplazar la carpeta es el "rollback".
+- **Diagnóstico de versión mixta**: si el `GTASDKNET.dll` instalado no es el que espera el plugin, el log lo dice en la cabecera y el `MinSdk` lo confirma.
+
+### 5.10 Notas de release para el modder (no para el mantenedor)
+
+El `CHANGELOG` es técnico; el modder necesita otra cosa. Cada release incluye tres bloques fijos:
+
+1. **"Qué tienes que hacer"** → `Nada` / `Recompilar` / `Actualizar el paquete a ≥x.y.z`.
+2. **"Qué se arregla"** → en lenguaje de jugador ("ya no se cuelga al guardar dentro de un territorio").
+3. **"Qué se rompe"** → normalmente `nada`; si hay deprecación, se dice aquí con la fecha de eliminación.
+
+Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportamiento de un miembro existente cambia por ser un bug (siempre con justificación y alternativa).
+
+---
+
+## 6. Estimación
+
+| Fase | Esfuerzo | Prioridad | Bloquea a |
+|---|---|---|---|
+| 0 · Diagnóstico + DX | 2 d | P0 | 3, 5 (todo lo demás depende de poder ver fallos) |
+| 1 · Build moderno | 2 d | P0 | 2, 3 |
+| 2 · NuGet + plantilla | 2 d | P0 | adopción por terceros |
+| 3 · Tests + CI + release | 3 d | P1 | calidad de cada release |
+| 4 · `Game` + seguridad | 4 d | P1 | onboarding real |
+| 5 · Símbolos + codegen | 2 d | P2 | — |
+| 6 · Perf + dependencias | 3 d | P2 | — |
+| 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) |
+
+**Total ≈ 20 días de trabajo efectivo** (≈5–7 semanas a tiempo parcial).
+**Ruta mínima viable (P0) ≈ 6 días** para que un tercero pueda crear un mod sin ayuda.
+**Ruta mínima para abrir el repo ≈ 14 días** (Fases 0–4 + 7, ver §9).
+
+---
+
+## 7. Riesgos y mitigaciones
+
+| Riesgo | Prob. | Impacto | Mitigación |
+|---|---|---|---|
+| Se rompe un mod existente | Media | Alto | Contrato §3 + CI con los 4 mods + `[Obsolete]` |
+| El refactor de símbolos (F5) introduce errores silenciosos | Media | Alto | Solo **después** de F3; diff mecánico; Smoke completo |
+| El minidump/VEH desestabiliza el juego | Media | Medio | Desactivado por defecto; `GTASDK_MINIDUMP=0` |
+| EasyHook sigue sin mantenimiento | Alta | Medio | Ya aislado tras `Memory.HookEx`; reemplazo solo con fallo medido |
+| El modder no manda logs (reportes inútiles) | Alta | Medio | Plantilla obligatoria + `reportar-bug.md` + breadcrumbs automáticos |
+| "Compila pero peta en partida" | Media | Alto | Regla dura 12: la fase no se cierra sin caso en partida; Smoke en cada release |
+| `docs/web` se pudre | Media | Bajo | Regeneración en CI con diff-check |
+| Ámbito creep hacia III/SA | Media | Medio | §2.2 congelado explícitamente |
+
+---
+
+## 8. Decisiones
+
+### 8.1 Resueltas
+
+| Decisión | Resolución | Impacto en el plan |
+|---|---|---|
+| Build objetivo | **VC 1.0 EN, fijo y permanente.** Es el estándar sobre el que se construyó y el único que se mantendrá | Fuera `SignatureScanner`, probes de build y tablas multi-versión; Fase 5 baja a 2 días; `GameInfo` se refuerza como puerta de seguridad (§2.4) |
+| III / SA | Fuera, sin interés | `IIIExample`/`SAExample` congelados |
+| Runtime | .NET Framework 4.8 / x86, sin migración | El loader C++/CLI no se toca |
+| Amplitud de cambios | Solo aditivos (contrato §3) | Cada fase respeta §3 o se rechaza |
+| Visibilidad | **Público a futuro**, pero **privado hasta cumplir la puerta de calidad de §9** | §9 pasa a ser un bloqueante de publicación |
+
+### 8.2 Abiertas (no bloquean el arranque)
+
+1. **¿Se retira `VCTest`** en favor de `GTASDKNET.Smoke` (misma función, salida a log)? Recomendado: sí, en la Fase 3.
+2. **¿Se aceptan contribuciones externas** al hacerse público? Si sí: `CONTRIBUTING.md`, plantilla de PR, `main` protegida y revisión obligatoria.
+3. **Titularidad del copyright**: `LICENSE` es MIT con `Copyright (c) 2020 Zeyad A.` Hay que decidir si se mantiene, se añade el titular actual o se usa `GTASDK.NET contributors` **antes** de publicar.
+
+---
+
+## 9. De privado a público: la puerta de calidad
+
+> **Decisión:** el repo será público, pero **no hasta que cumpla el estándar**. Publicar un SDK inyectable a medio terminar tiene un coste asimétrico: cada usuario que llega, falla y se va no vuelve, y cada issue de la primera semana se convierte en soporte no remunerado. La puerta existe para que el día 1 sea un lanzamiento, no una beta abierta por accidente.
+
+### 9.1 Auditoría de lo que hoy bloquea la publicación
+
+| # | Hallazgo | Dónde | Por qué bloquea |
+|---|---|---|---|
+| 1 | **Rutas con el nombre de usuario** | `PluginVC/TuPlugin.csproj`, `PluginVC/build.bat`, `AGENTS.md` (`C:\Users\ete\...`) | Filtra el entorno del mantenedor y no funciona en ninguna otra máquina |
+| 2 | **Ruta absoluta al juego** | `VCTerritory.csproj` (`C:\Program Files (x86)\...`) | Idem; además impide compilar sin VC instalado en esa ruta |
+| 3 | **El SDK de VC se despliega en la carpeta de GTA III** | `GTASDKNET.csproj` (`..\..\GTA III\mss\GTASDK.NET\`) | Bug visible a la primera inspección del csproj |
+| 4 | **Sin tests ni CI** | raíz del repo | No hay forma de verificar una contribución ni de bloquear una regresión |
+| 5 | **Sin CHANGELOG y con versión fósil** | `Properties/AssemblyInfo.cs` → `1.0.0.0` | Un usuario no puede saber qué cambió entre dos descargas |
+| 6 | **`packages.config` + `packages/` gitignorado** | raíz + 5 csproj | Restore frágil, dependencias sin versionar de forma estándar |
+| 7 | **Artefacto generado de 2 MB commiteado** | `docs/web/api.json` | Ruido en cada PR y fuente de conflictos |
+| 8 | **README de 15 líneas** | `README.md` | No explica qué es, ni cómo instalar, ni enlaza la documentación real |
+| 9 | **La arquitectura vive en `AGENTS.md`** (600+ líneas) | `AGENTS.md` | Es documentación de facto en un archivo que no es para usuarios |
+| 10 | **Licencia con titular ajeno al trabajo actual** | `LICENSE` (MIT, `2020 Zeyad A.`) | Hay que resolverlo antes de recibir contribuciones |
+
+Ninguno es grave **si se corrige en privado**. Todos son graves **en público**.
+
+### 9.2 Puerta de publicación (checklist bloqueante)
+
+Cada punto tiene fase asignada y criterio verificable. **Si uno falla, no se publica.**
+
+| # | Requisito | Fase | Criterio de "pasa" |
+|---|---|---|---|
+| 1 | Build reproducible desde clon limpio | 1 | `dotnet build` + `msbuild` sin editar ningún archivo (solo `local.props`) |
+| 2 | Cero rutas de máquina en el repo | 0 / 1 | `grep -r "C:\\\\Users"` y `"Program Files"` → 0 resultados |
+| 3 | Deploy por una sola variable | 1 | `GTASDK_GAME_FOLDER` funciona en dos rutas distintas |
+| 4 | Tests + CI verde | 3 | PR con regresión → CI rojo sin intervención |
+| 5 | Release automatizado e instalable | 3 | `release.ps1` genera zip + `.nupkg` + `.asi` desde un tag limpio |
+| 6 | Documentación de usuario | 4 / 7 | README + `instalacion.md` + API publicada en Pages |
+| 7 | Versionado y CHANGELOG | 3 / 5.6 | Primer `1.0.0` con notas legibles |
+| 8 | Canal de reporte | 0 | `reportar-bug.md` + plantilla de issue + log/breadcrumbs funcionando |
+| 9 | Compatibilidad declarada | 0 / 3 | `compatibilidad.md` con la matriz VC 1.0 EN |
+| 10 | Licencia y titularidad resueltas | §8.2 | `LICENSE` correcto + mención en README |
+| 11 | Sin artefactos generados ni binarios | 7 | `api-data.js` fuera del repo; `.gitignore` cubre logs/dumps |
+| 12 | Estado de soporte explícito | 7 | README: "VC 1.0 EN únicamente · mantenido por una persona · sin fechas prometidas" |
+
+**Ruta mínima hasta la puerta: Fases 0 → 1 → 2 → 3 → 7 (≈14 días).** La Fase 4 (`Game` + docs XML) se recomienda incluirla: es lo que separa "funciona" de "se puede usar".
+
+### 9.3 Beta cerrada antes de abrir el repo
+
+Antes de hacerlo público, 2–3 modders **reales** (no tú) reciben el `.zip` con `docs/instalacion.md` y `docs/reportar-bug.md`. Objetivo: descubrir la fricción de instalación y las trampas de la API con gente que no conoce el código.
+
+**Criterios para cerrar la beta:**
+- 3 mods creados desde cero sin ayuda del mantenedor.
+- 0 crashes reportados **sin** log adjunto (la telemetría de §5.2 funciona).
+- Menos de 2 preguntas de soporte por modder y semana.
+- Ningún bug `P0` abierto.
+- Tiempo medio de instalación desde cero < 15 min (medido).
+
+Los resultados de la beta se vuelcan al `CHANGELOG` y a `gotchas.md`: es la primera cosecha del ciclo de §5.
+
+### 9.4 Qué no entra nunca en el repo público
+
+- `gta-vc.exe`, `gta3.img`, `models/`, `audio/` ni ningún asset de Rockstar.
+- Partidas guardadas, logs, minidumps, capturas.
+- Claves de NuGet, tokens y `local.props` personales.
+- `packages/` y cualquier DLL de terceros sin licencia compatible.
+
+### 9.5 Después de publicar
+
+- `main` protegida; PR obligatorio con CI verde.
+- Plantillas de issue (`bug`, `feature`, `crash`) alineadas con §5.3.
+- `SECURITY.md` mínimo: cómo reportar en privado y qué se considera vulnerabilidad.
+- Política de soporte en el README, en una línea, sin ambigüedad.
+- **Un solo canal oficial de release**: GitHub Releases + NuGet. Nada de builds sueltos en Discord.
+
+---
+
+## Anexo A — Estructura objetivo del repo
+
+```
+Directory.Build.props          ← versión, framework, rutas de deploy
+Directory.Packages.props       ← versiones centralizadas (opcional)
+.editorconfig
+.github/workflows/ci.yml       ← build + test + docs-diff
+.github/workflows/release.yml  ← solo en tags
+docs/
+  arquitectura.md  gotchas.md  build.md  instalacion.md
+  reportar-bug.md  compatibilidad.md  CHANGELOG.md
+  web/                          ← generado, desplegado por CI
+src/GTASDK.NET/  (o GTASDKNET/ como ahora)
+src/GTASDK.NET.Loader/          ← C++/CLI, sin cambios
+tests/GTASDKNET.Tests/
+samples/{VehicleSpawner,Trainer,Territory,Smoke}/
+tools/{Generator,release.ps1,new-plugin/}
+templates/gtasdk-vc-plugin/
+```
+
+## Anexo B — Plantilla de issue (copiable)
+
+Ver §5.3. Requisitos mínimos: versión de SDK (del log), mod + otros plugins, pasos, esperado vs real, log adjunto, y bisección con `GTASDK_SAFEMODE`/`GTASDK_DISABLE` si hay crash.
+
+## Anexo C — Checklist de release (imprimible)
+
+```
+[ ] Rama main limpia
+[ ] <Version> = x.y.z
+[ ] CHANGELOG: [Unreleased] → [x.y.z] con BUG-ids
+[ ] Build Release OK (SDK + 4 mods)
+[ ] dotnet test OK
+[ ] SMOKE EN PARTIDA (4 mods, subtypes, eventos, guardar, cutscene, overlay)
+[ ] docs regeneradas, sin diff pendiente
+[ ] tag vX.Y.Z
+[ ] CI release: zip + nupkg + asi
+[ ] GitHub Release con notas para el modder (3 bloques de §5.10)
+[ ] bump a x.y.(z+1)-dev
+[ ] compatibility.md actualizado
+```
+
+---
+
+## Anexo D — Orden de ejecución recomendado
+
+```
+Fase 0 ─┬─> Fase 1 ─> Fase 2 ─> Fase 3 ─┬─> Fase 4 ─> Fase 6
+        │                              └─> Fase 5
+        └─> (reportar-bug.md desde el día 1)      Fase 7 en paralelo
+                                                        │
+                                    ┌───────────────────┘
+                                    ▼
+                        PUERTA DE PUBLICACIÓN (§9)
+                     beta cerrada → repo público
+```
+
+**Primer bloque concreto a implementar:** `Fase 0 completa + Fase 1 csproj`, en ese orden. Aporta el mayor valor perceptible (logs + bisectores + build que no se rompe) con el riesgo más bajo, y **habilita** todo lo demás: sin log, cada bug reportado cuesta horas; con log, minutos.
+
+**Segundo bloque:** `Fase 2 + Fase 3` (NuGet, plantilla, CI y release). Es lo que convierte "un SDK que funciona" en "un paquete que otra persona puede usar", y es el requisito duro para abrir el repo.
+
+### Anexo E — Estado del documento
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| v1 | inicial | Propuesta completa: fases 0–7 + ciclo de vida del mod |
+| v2 | — | **VC 1.0 EN fijado como estándar permanente** (fuera `SignatureScanner` y multi-build); **§9 puerta de publicación** privado → público; Fase 5 reducida a 2 días; total 20 días |

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace GTASDK
 {
@@ -14,6 +13,7 @@ namespace GTASDK
     {
         private static readonly object Sync = new object();
         private static readonly HashSet<string> ReportedErrors = new HashSet<string>();
+        private static readonly Queue<string> ReportedOrder = new Queue<string>();
         private const int MaxReportedErrors = 50;
 
         /// <summary>
@@ -47,44 +47,44 @@ namespace GTASDK
         }
 
         /// <summary>
-        /// Writes an error to the debugger output and to the console (if the SDK allocated
-        /// one). Repeated identical errors are de-duplicated so a failure on every frame
-        /// does not flood the log.
+        /// Reports a plugin failure. Goes to the log file and to the console (if the SDK
+        /// allocated one). Repeated identical errors are de-duplicated so a failure on
+        /// every frame does not flood the log.
         /// </summary>
         public static void Report(object source, Exception error)
         {
             if (error == null)
                 return;
 
-            ReportMessage(string.Format("[GTASDK.NET] {0}: {1}", source, error));
+            ReportMessage(string.Format("[GTASDK.NET] {0}: {1}", source, error), true);
         }
 
         /// <summary>Reports an informational message raised by the SDK itself.</summary>
         public static void Report(object source, string message)
         {
-            ReportMessage(string.Format("[GTASDK.NET] {0}: {1}", source, message));
+            ReportMessage(string.Format("[GTASDK.NET] {0}: {1}", source, message), false);
         }
 
-        private static void ReportMessage(string message)
+        private static void ReportMessage(string message, bool isError)
         {
             lock (Sync)
             {
                 if (!ReportedErrors.Add(message))
                     return;
 
-                if (ReportedErrors.Count > MaxReportedErrors)
-                    ReportedErrors.Remove(message); // keep de-duplicating, but never grow forever
+                ReportedOrder.Enqueue(message);
+
+                // Evict the OLDEST message. The previous implementation removed the one
+                // that had just been added, which never shrank the set and let the newest
+                // error repeat on every frame.
+                while (ReportedOrder.Count > MaxReportedErrors)
+                    ReportedErrors.Remove(ReportedOrder.Dequeue());
             }
 
-            Debug.WriteLine(message);
-            try
-            {
-                Console.WriteLine(message);
-            }
-            catch
-            {
-                // No console attached: the debugger output above is the fallback.
-            }
+            if (isError)
+                Diagnostics.Error(message);
+            else
+                Diagnostics.Warn(message);
         }
     }
 }

@@ -36,21 +36,21 @@ packages/                  ← NuGet restore (gitignored, ya restaurado)
 
 ```powershell
 $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
-$REF = "C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"   ← ver aviso abajo
-& $MSB GTASDKNET\GTASDKNET.csproj /p:Configuration=Debug /p:OutputPath=bin\Debug\ /p:TargetFrameworkRootPath="$REF" /v:quiet /nologo
+& $MSB GTASDKNET\GTASDKNET.csproj /p:Configuration=Debug /p:OutputPath=bin\Debug\ /v:quiet /nologo
 ```
 
-- **Este PC no tiene el targeting pack de .NET Framework 4.8** → sin `TargetFrameworkRootPath` sale `MSB3644`. Referencias ya descargadas en `...\Temp\opencode\nf48\build\` (paquete `Microsoft.NETFramework.ReferenceAssemblies.net48`). Si esa carpeta ya no existe, descargarla de nuevo (nuget.org, es un .zip) o instalar el *Developer Pack* de .NET 4.8.
+- **El targeting pack de .NET Framework 4.8 SÍ está instalado** (lo trae VS 18), así que **NO hace falta `TargetFrameworkRootPath`**. Verificado: compilan sin el flag el SDK, los plugins y el loader (`/clr`).
+- *Sólo si en otra máquina falta el pack* (error `MSB3644`): añadir `/p:TargetFrameworkRootPath="C:\Users\ete\AppData\Local\Temp\opencode\nf48\build\"` (referencias del paquete `Microsoft.NETFramework.ReferenceAssemblies.net48`; si la carpeta ya no existe, bajarlo de nuget.org) o instalar el *Developer Pack* de .NET 4.8. Los scripts de `vc-plugins` (`nuevo_plugin.ps1` / `compilar_plugin.ps1`) y `PluginVC\build.bat` detectan si falta el pack y lo añaden solos.
 - Config **Debug compila, Release también** (Release necesitaba `/unsafe`; ya está en el csproj).
 - Si NO quieres tocar las carpetas de despliegue, pasa **siempre** `/p:OutputPath=bin\X\`.
-- Para validar consumidores: `VCTest`, `IIIExample`, `SAExample`, `VCVBExample` compilan todos. Solución completa: `& $MSB GTASDK.NET.sln /p:Configuration=Debug /p:OutputPath=bin\Debug\ /p:TargetFrameworkRootPath="$REF"`.
+- Para validar consumidores: `VCTest`, `IIIExample`, `SAExample`, `VCVBExample` compilan todos. Solución completa: `& $MSB GTASDK.NET.sln /p:Configuration=Debug /p:OutputPath=bin\Debug\`.
 
 ### Compilar el loader (`GTASDKLoader` → `GTASDKLoader.asi`)
 
 ```powershell
 & $MSB GTASDKLoader\GTASDKLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
   /p:PlatformToolset=v145 /p:WindowsTargetPlatformVersion=10.0.26100.0 `
-  /p:OutDir="$env:TEMP\opencode\loader\" /p:TargetFrameworkRootPath="$REF" /v:minimal /nologo
+  /p:OutDir="$env:TEMP\opencode\loader\" /v:minimal /nologo
 ```
 
 - El vcxproj trae `PlatformToolset=v141` y SDK `10.0.17763.0`, **ninguno de los dos instalados** → hay que pasarlos a mano (sólo hay `v145` y `10.0.26100.0`). `OutDir` también, porque el del proyecto es `D:\GTAVC\` y D: no existe (aviso MSB8029 benigno).
@@ -78,6 +78,19 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 - Errores de arranque/carga van a la misma consola vía `PluginEventsManager.Report`.
 - **La consola la abre `Main.Init` (`EnsureConsole`) al principio, antes de cualquier escritura**, no el plugin: .NET cachea `Console.Out` en su primer uso con el handle vigente, así que un solo mensaje escrito mientras aún no hay consola (p.ej. el "events not installed" de `GameEvents.Install`, que corre antes de construir los plugins) deja **toda** la salida — banner incluido — pegada a un handle muerto, y sigue vacía aunque un plugin llame a `AllocConsole()` después (bug real: consola vacía en partida).
 - Traza de arranque a fichero: `%TEMP%\GTASDK.NET.startup.log` (se borra en cada arranque) → dice si `Init` corrió y hasta dónde. **Si la consola sale vacía, mirar ese fichero**: no existe = `Init` no corrió (loader/CWD); existe = ahí está el fallo.
+
+### Diagnóstico y bisección (`Base/Diagnostics.cs`, Fase 0)
+
+- **Log a fichero**: `<carpeta plugins>\logs\gtasdk-<fecha>.log` (uno por sesión, se conservan los 10 últimos). Niveles `Trace/Debug/Info/Warn/Error`. `AutoFlush` en cada línea → sobrevive a un AV. `Diagnostics.Info/Warn/Error/Debug/Trace`; `Error` además **vuelca los breadcrumbs**.
+- **Breadcrumbs** (`Diagnostics.Breadcrumb("X: PlaceMarker")`): ring buffer de 200 en memoria, se vuelcan al log en `Error`/crash. Regla 13: **marcar ANTES** de toda llamada nativa que pueda AVAR; una AV no la captura `try/catch` en .NET 4, así que el breadcrumb es la única prueba.
+- **Minidump**: `AddVectoredExceptionHandler` + `dbghelp!MiniDumpWriteDump` (sin tocar el loader) → `logs\crash-<fecha>\{dump.dmp, session.log, context.txt}`. **Trampa resuelta**: el `ExceptionParam` de `MiniDumpWriteDump` es **`MINIDUMP_EXCEPTION_INFORMATION`** (ThreadId + `EXCEPTION_POINTERS*` + `ClientPointers=0`), **no** un `EXCEPTION_POINTERS`; pasar el struct equivocado da `FALSE` + `ERROR_PARTIAL_COPY` (299) y un `dump.dmp` de 0 bytes. Además el volcado se hace **en un hilo auxiliar** con espera acotada (20 s): en el hilo del VEH dbghelp falla.
+- **Interruptores** (leídos una vez en `Diagnostics.Init`, todos opcionales): `GTASDK_LOG=0`, `GTASDK_LOGLEVEL`, `GTASDK_LOGDIR`, `GTASDK_CONSOLE=0`, `GTASDK_SAFEMODE=1` (ni hooks ni plugins), `GTASDK_DISABLE=Id1,Id2`, `GTASDK_MINIDUMP=0`, `GTASDK_ALLOWPATCHEDEXE=1`, `GTASDK_D3D8_OVERLAY=0`.
+- **Puerta del fingerprint** (plan §2.4): si `GameInfo.Version == ViceCity10en` pero `!IsFingerprintExact` → **no instala hooks ni carga plugins** y lo dice en el log. Un `.exe` parcheado (no-CD/widescreen) conserva las direcciones: se permite con `GTASDK_ALLOWPATCHEDEXE=1` (aviso explícito). Otra build: nunca.
+- **Manifiesto**: `PluginInfo` acepta `Id`, `Name`, `Game`, `MinSdk`, `Description` (todos opcionales; `[PluginInfo(Author, Version)]` sigue valiendo). Las reglas viven en `PluginManifest.GetSkipReason(type, game, out reason)` (público y testeado); `PluginsLoader` **avisa siempre** de lo que omite, nunca en silencio.
+- `PluginInfoAttribute` **no** puede tener el mismo nombre que un tipo delegado/campo en el mismo ámbito (`CS0102`).
+- Tests fuera del juego: `%TEMP%\opencode\phase0\Phase0Test.cs` (45 checks: log/niveles/rotación, breadcrumbs, dedupe, manifiesto, `Main.Init` en safemode, dump real forzando un AV). Se compila con Roslyn csc `/platform:x86` **copiando todos los `.dll` de `bin\Debug`** junto al `.exe` (si no, `FileNotFoundException`).
+- Doc para el modder: `docs/reportar-bug.md` (qué adjuntar, cómo subir el nivel de log, cómo bisectar).
+- Plugin de prueba del diagnóstico: `tools/CrashTest/` (`CrashTest.net.dll`). `Ctrl+F6` en partida fuerza una AV nativa; `CRASHTEST_AUTO=0` la fuerza desde el constructor (sin cargar partida, porque `GameTicking` **no corre en el menú**). Verificado en partida: `0xC0000005` → `logs\crash-*\` con `dump.dmp` real (~366 KB), `context.txt` con breadcrumbs y `session.log`.
 
 ---
 

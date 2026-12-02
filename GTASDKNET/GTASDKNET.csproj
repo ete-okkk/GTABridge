@@ -105,12 +105,14 @@
     <Compile Include="Generated\ViceCity\CPad.Fields.cs" />
     <Compile Include="ViceCity\CKeyboardState.cs" />
     <Compile Include="Base\CVector.cs" />
+    <Compile Include="Base\Diagnostics.cs" />
     <Compile Include="Base\GameVersion.cs" />
     <Compile Include="Base\Main.cs" />
     <Compile Include="Base\Memory.cs" />
     <Compile Include="Base\VCPlugin.cs" />
     <Compile Include="Base\PluginEventsManager.cs" />
     <Compile Include="Base\PluginsLoader.cs" />
+    <Compile Include="Base\PluginManifest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ViceCity\CEntity.cs" />
     <Compile Include="ViceCity\CGame.cs" />

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using GTASDK.III;
@@ -61,7 +62,10 @@ namespace GTASDK
                         case ".dll":
                             // *.net.dll is the convention for pre-compiled plugins.
                             if (file.EndsWith(".net.dll", StringComparison.OrdinalIgnoreCase))
+                            {
+                                Diagnostics.Debug("[GTASDK.NET]   assembly " + Path.GetFileName(file));
                                 Assemblies.Add(Assembly.LoadFrom(file));
+                            }
                             break;
 
                         case ".cs":
@@ -113,12 +117,25 @@ namespace GTASDK
                 {
                     if (type.IsAbstract)
                         continue;
-                    if (FindPluginBase(type, pluginBases) != null)
-                        classes.Add(type);
+                    if (FindPluginBase(type, pluginBases) == null)
+                        continue;
+
+                    string reason;
+                    if (!ShouldLoad(type, out reason))
+                    {
+                        // Never silent: a plugin that is not loaded for a declared reason
+                        // must say so, otherwise "my mod does not work" has no witness.
+                        Diagnostics.Warn("[GTASDK.NET]   skipped " +
+                            DescribePlugin(type) + " (" + reason + ")");
+                        continue;
+                    }
+
+                    classes.Add(type);
                 }
             }
 
             Classes = classes;
+            RememberLoaded(classes, pluginBases);
 
             // The SDK hooks must be installed exactly once per game, not once per plugin:
             // every extra install would hook the same address again and duplicate the events.
@@ -208,6 +225,69 @@ namespace GTASDK
             {
                 PluginEventsManager.Report(constructor.DeclaringType != null ? constructor.DeclaringType.FullName : "?", Unwrap(ex));
             }
+        }
+
+        private static readonly object DescriptionsLock = new object();
+        private static string _loadedDescriptions = "(none)";
+
+        /// <summary>
+        /// Human-readable label of a plugin: full type name plus its declared version and
+        /// identifier. This is what the log and the crash report show, so a bug report can
+        /// name the exact build that failed.
+        /// </summary>
+        public static string DescribePlugin(Type plugin)
+        {
+            if (plugin == null)
+                return "?";
+
+            PluginInfoAttribute info = plugin.GetCustomAttribute<PluginInfoAttribute>();
+            if (info == null || string.IsNullOrEmpty(info.Version))
+                return plugin.FullName;
+
+            if (!string.IsNullOrEmpty(info.Id) && !string.Equals(info.Id, plugin.Name, StringComparison.Ordinal))
+                return plugin.FullName + " [" + info.Id + " " + info.Version + "]";
+
+            return plugin.FullName + " [" + info.Version + "]";
+        }
+
+        /// <summary>Plugin list written into the crash report: plugin, base class and description.</summary>
+        public static string DescribeLoadedPlugins()
+        {
+            lock (DescriptionsLock)
+                return _loadedDescriptions;
+        }
+
+        private static void RememberLoaded(IList<Type> classes, Type[] pluginBases)
+        {
+            var text = new StringBuilder();
+            foreach (Type type in classes)
+            {
+                PluginInfoAttribute info = type.GetCustomAttribute<PluginInfoAttribute>();
+                Type baseType = FindPluginBase(type, pluginBases);
+
+                text.Append("  ").Append(DescribePlugin(type));
+                if (baseType != null)
+                    text.Append("  (").Append(baseType.Name).Append(')');
+                if (info != null && !string.IsNullOrEmpty(info.Description))
+                    text.Append(" - ").Append(info.Description);
+                text.AppendLine();
+            }
+
+            lock (DescriptionsLock)
+            {
+                string value = text.ToString().TrimEnd();
+                _loadedDescriptions = value.Length == 0 ? "(none)" : value;
+            }
+        }
+
+        /// <summary>
+        /// Decides whether a plugin type is loaded. The rules live in
+        /// <see cref="PluginManifest.GetSkipReason"/> so they can be documented, tested and
+        /// queried without a game; this only adapts the signature.
+        /// </summary>
+        private bool ShouldLoad(Type type, out string reason)
+        {
+            return PluginManifest.GetSkipReason(type, _game, out reason) == null;
         }
 
         private static bool OwnsThread(Type plugin)

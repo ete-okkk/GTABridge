@@ -3,13 +3,82 @@
 </p>
 
 ## What is GTASDK.NET?
-A .NET SDK for creating plugins and mods for GTA
 
-## Is that another native(script) hook?
-No. GTASDK.NET allows you to write .NET dll that can be injected and call the game real functions and alter the variables like if the game was made in .NET
+A .NET SDK for writing plugins and mods for **Grand Theft Auto: Vice City**, in C#.
 
-## What else I can do with it?
-Beside calling game functions, You are on the process with .NET environment! you can do anything that .NET gives you. Design your form and show it, get SharpDX and draw some lines, It's up to your imagination!
+It is a .NET wrapper over [plugin-sdk](https://github.com/DK22Pac/plugin-sdk): the game classes
+(`CPed`, `CVehicle`, `CWorld`, `CCamera`, `CFont`…) are C# objects with the real memory layout,
+and calling one of their methods calls the game's own function. Everything else — LINQ, forms,
+sockets, files, `async` — is plain .NET, because the plugin runs inside the game process.
+
+> **Scope.** The SDK targets **GTA Vice City 1.0 EN and only that build.** The addresses are
+> hardcoded absolute addresses taken from it; running on another executable makes the game
+> crash, and that is a deliberate trade: one build, fully supported, instead of four builds
+> half-supported. GTA III and San Andreas are not supported.
+
+## Requirements
+
+| | |
+|---|---|
+| Game | GTA Vice City **1.0 EN** (`gta-vc.exe`, 3 088 896 bytes) |
+| Runtime | .NET Framework 4.8 (already present in Windows 10/11) |
+| To build | Visual Studio 2022/2026 with the .NET Framework 4.8 targeting pack |
+| Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
+
+## Install in five steps
+
+1. Copy `GTASDKLoader.asi` into the game folder (next to `gta-vc.exe`).
+2. Copy the `GTASDK.NET` folder (with `GTASDKNET.dll`, `EasyHook32.dll` and the `System.*.dll`
+   files) into the same folder.
+3. Put your plugins there too. **A plugin must be named `X.net.dll`** — the loader reads
+   `*.net.dll`, plus `*.cs` / `*.vb` sources, which are compiled on the fly.
+4. Start `gta-vc.exe` **from its own folder** (double click, not a shortcut with another
+   working directory).
+5. A console opens with the startup banner and `GTASDK.NET\logs\` gets a log:
+
+   ```
+   [GTASDK.NET] ViceCity 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
+   [plugins] VCTest [1.0.0] | VCTrainer [1.0.3] | VCTerritory [0.9.1]
+   ```
+
+   `hooks: 0` means the executable is not VC 1.0 EN and no event will fire.
+
+## A plugin is one class
+
+```csharp
+using GTASDK;
+using GTASDK.ViceCity;
+
+[PluginInfo(Author = "you", Version = "1.0.0", Id = "HelloMoney", Game = "VC")]
+public class HelloPlugin : VCPlugin
+{
+    public HelloPlugin()
+    {
+        GameEvents.GameTick += OnTick;
+    }
+
+    private void OnTick()
+    {
+        if (IsKeyJustPressed(Keys.F5))
+            CWorld.Players[0].Money += 1000;
+    }
+}
+```
+
+Every field and method the SDK exposes is documented in the generated API reference in
+[`docs/web`](docs/web/) (open `docs/web/index.html`).
+
+## Something is broken
+
+A native crash (`0xC0000005`) cannot be caught from .NET, so the SDK writes what it was doing to
+a log and, when it can, a minidump. **Read the log before anything else** — and if you are going
+to report the problem, follow [`docs/reportar-bug.md`](docs/reportar-bug.md), which explains
+which files to attach so the report can actually be investigated.
 
 ## For help & support
-join our discord server: https://discord.gg/M5KmxDH
+
+Discord: https://discord.gg/M5KmxDH
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).

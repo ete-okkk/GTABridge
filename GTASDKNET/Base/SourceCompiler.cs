@@ -5,7 +5,6 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Windows.Forms;
 
 namespace GTASDK
 {
@@ -98,9 +97,10 @@ namespace GTASDK
                         origin, error.Line, error.Column, error.ErrorNumber, error.ErrorText));
                 }
 
+                // Reported to the log and the console. Never a modal dialog: a MessageBox
+                // from inside the game process blocks the render thread and, when the game
+                // is started windowed or minimised, looks like a freeze.
                 PluginEventsManager.Report(origin, message.ToString());
-                MessageBox.Show(message.ToString(), "GTASDK.NET - Plugin compilation error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             return null;
