@@ -1,0 +1,122 @@
+using System;
+using GTASDK.ViceCity;
+
+namespace GTASDK
+{
+    /// <summary>
+    /// Entry point for a mod: the few things almost every plugin needs, without knowing
+    /// <c>CWorld.Players[0]</c>, <c>CPools</c> or <c>common.FindPlayerPed</c>.
+    ///
+    /// <para>
+    /// This class is purely additive: every member either returns an existing SDK wrapper or
+    /// <c>null</c>. Nothing here changes the semantics of the wrappers, so an existing plugin
+    /// keeps working exactly as before.
+    /// </para>
+    ///
+    /// <para>
+    /// <b>Null instead of garbage.</b> Anything that comes from the game (the player ped, the
+    /// vehicle the player is in) may not exist yet — at the main menu there is no player ped at
+    /// all. Every accessor validates the pointer with <see cref="Memory.IsReadable(IntPtr, int)"/> first and
+    /// returns <c>null</c> when it cannot be trusted, because a native access violation cannot
+    /// be caught in .NET Framework 4.
+    /// </para>
+    ///
+    /// <code>
+    /// using GTASDK;
+    /// using System.Windows.Forms;
+    ///
+    /// void OnTick()
+    /// {
+    ///     if (Game.Player == null) return;            // menu, death fade, loading
+    ///     if (Game.Input.IsKeyJustPressed(Keys.F5))
+    ///         Game.Player.Money += 1000;
+    /// }
+    /// </code>
+    /// </summary>
+    public static class Game
+    {
+        /// <summary>
+        /// Player 1 (<c>CWorld::Players[0]</c>), or <c>null</c> when there is no playable ped
+        /// right now: main menu, loading screen, while dead or arrested. Callers must check
+        /// for null; that is the whole point of the facade.
+        /// </summary>
+        public static CPlayerPed Player
+        {
+            get
+            {
+                CPlayerPed player;
+                return TryGetPlayer(out player) ? player : null;
+            }
+        }
+
+        /// <summary>
+        /// Null-safe form of <see cref="Player"/>: returns false (and a null player) instead
+        /// of throwing or handing back a wrapper around a dead pointer.
+        /// </summary>
+        /// <param name="player">Player ped, or null when there is none.</param>
+        public static bool TryGetPlayer(out CPlayerPed player)
+        {
+            player = null;
+
+            // The player ped is created when a game is started and released on the way back to
+            // the menu, so the pointer is the real gate; the state check only filters the
+            // states in which the ped exists but is not playable (dead, arrested, failed).
+            CPlayerInfo info = CPlayerInfo.Player1;
+            if (info.PlayerState != ePlayerState.PLAYERSTATE_PLAYING)
+                return false;
+
+            int pointer;
+            if (!Memory.TryReadPointer(info.BaseAddress, out pointer))
+                return false;
+            if (!CEntity.IsValidAddress(pointer))
+                return false;
+
+            player = new CPlayerPed((IntPtr)pointer);
+            return true;
+        }
+
+        /// <summary>
+        /// True while a game is being played (the player ped exists and is in the playing
+        /// state). It is the condition to check before touching <see cref="Player"/>,
+        /// <see cref="World"/> or <see cref="Radar"/> from a tick handler.
+        /// </summary>
+        public static bool IsPlaying
+        {
+            get
+            {
+                CPlayerPed player;
+                return TryGetPlayer(out player);
+            }
+        }
+
+        /// <summary>Player 1 info slot (money, state, skin, wanted...).</summary>
+        public static CPlayerInfo PlayerInfo
+        {
+            get { return CPlayerInfo.Player1; }
+        }
+
+        /// <summary>The game camera (<c>TheCamera</c>).</summary>
+        public static CCamera Camera
+        {
+            get { return CCamera.TheCamera; }
+        }
+
+        /// <summary>
+        /// Scripting bridge (SCM opcodes). Call it from the game thread, i.e. from a tick or
+        /// draw handler: the opcodes mutate global game state.
+        /// </summary>
+        public static Scripting Script
+        {
+            get { return Scripting.Shared; }
+        }
+
+        /// <summary>Keyboard / pad queries (the same state the game reads).</summary>
+        public static GameInput Input { get; } = new GameInput();
+
+        /// <summary>World helpers: ground height, line of sight, add/remove entities.</summary>
+        public static GameWorld World { get; } = new GameWorld();
+
+        /// <summary>Radar blips.</summary>
+        public static GameRadar Radar { get; } = new GameRadar();
+    }
+}

@@ -128,50 +128,15 @@ namespace GTASDK.ViceCity
         [DllImport("kernel32", CharSet = CharSet.Ansi, SetLastError = true)]
         private static extern IntPtr GetModuleHandleA(string name);
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MEMORY_BASIC_INFORMATION
-        {
-            public IntPtr BaseAddress;
-            public IntPtr AllocationBase;
-            public uint AllocationProtect;
-            public IntPtr RegionSize;
-            public uint State;
-            public uint Protect;
-            public uint Type;
-        }
-
-        [DllImport("kernel32")]
-        private static extern int VirtualQuery(IntPtr lpAddress, ref MEMORY_BASIC_INFORMATION lpBuffer, int dwLength);
-
-        private const uint MEM_COMMIT = 0x1000;
-        private const uint PAGE_NOACCESS = 0x01;
-        private const uint PAGE_GUARD = 0x100;
-
         /// <summary>
-        /// True when [address, address+size) is committed and readable. A native access violation
-        /// is a corrupted-state exception that .NET 4 cannot catch, so every read of a pointer we
-        /// did not create is checked here first.
+        /// Reads a 32-bit pointer, returning <see cref="IntPtr.Zero"/> when either the field or
+        /// its target is not readable. The check lives in <see cref="Memory.IsReadable(IntPtr, int)"/> so the
+        /// whole SDK shares one implementation (and one set of tests).
         /// </summary>
-        private static bool IsReadable(IntPtr address, int size)
-        {
-            long a = address.ToInt64();
-            if (a < 0x10000 || a > 0x7FFFFFFF)
-                return false;
-
-            var mbi = new MEMORY_BASIC_INFORMATION();
-            if (VirtualQuery(address, ref mbi, Marshal.SizeOf(typeof(MEMORY_BASIC_INFORMATION))) == 0)
-                return false;
-            if (mbi.State != MEM_COMMIT || (mbi.Protect & PAGE_NOACCESS) != 0 || (mbi.Protect & PAGE_GUARD) != 0)
-                return false;
-
-            long end = mbi.BaseAddress.ToInt64() + mbi.RegionSize.ToInt64();
-            return a + size <= end;
-        }
-
-        /// <summary>Reads a 32-bit pointer, returning <see cref="IntPtr.Zero"/> if it is not readable.</summary>
         private static IntPtr SafeReadPointer(int address)
         {
-            return IsReadable((IntPtr)address, 4) ? (IntPtr)Memory.ReadInt32(address) : IntPtr.Zero;
+            int pointer;
+            return Memory.TryReadPointer(address, out pointer) ? (IntPtr)pointer : IntPtr.Zero;
         }
         #endregion
 

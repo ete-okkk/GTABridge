@@ -42,6 +42,127 @@ namespace GTASDK
         private const uint MEM_RESERVE = 0x2000;
         private const uint MEM_RELEASE = 0x8000;
         private const uint PAGE_READWRITE = 0x04;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MemoryBasicInformation
+        {
+            public IntPtr BaseAddress;
+            public IntPtr AllocationBase;
+            public uint AllocationProtect;
+            public IntPtr RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern int VirtualQuery(IntPtr lpAddress, ref MemoryBasicInformation lpBuffer, int dwLength);
+
+        private const uint PAGE_NOACCESS = 0x01;
+        private const uint PAGE_GUARD = 0x100;
+        #endregion
+
+        #region Safety
+
+        /// <summary>
+        /// True when the range [<paramref name="address"/>, address + <paramref name="size"/>)
+        /// is committed and readable in this process.
+        ///
+        /// <para>
+        /// A native access violation is a corrupted-state exception that .NET Framework 4
+        /// cannot catch, so <c>try/catch</c> is not a safety net: a pointer that comes from the
+        /// game (a model, a ped, a list node) must be checked here <b>before</b> it is
+        /// dereferenced. Every helper in the SDK that takes an address from the game goes
+        /// through this method.
+        /// </para>
+        /// </summary>
+        /// <param name="address">First byte of the range.</param>
+        /// <param name="size">Length of the range in bytes. 0 checks only that the address is inside user space.</param>
+        public static bool IsReadable(IntPtr address, int size)
+        {
+            long cursor = address.ToInt64();
+            if (cursor <= 0 || cursor > 0x7FFFFFFF)
+                return false;
+            if (size <= 0)
+                return true;
+            if (cursor + size > 0x7FFFFFFF)
+                return false;
+
+            // A range may span two regions (the first one ends before the range does), so the
+            // query is repeated from the end of each region instead of assuming one big block.
+            long remaining = size;
+            while (remaining > 0)
+            {
+                var info = new MemoryBasicInformation();
+                if (VirtualQuery((IntPtr)cursor, ref info, Marshal.SizeOf(typeof(MemoryBasicInformation))) == 0)
+                    return false;
+                if (info.State != MEM_COMMIT ||
+                    (info.Protect & PAGE_NOACCESS) != 0 ||
+                    (info.Protect & PAGE_GUARD) != 0)
+                    return false;
+
+                long regionEnd = info.BaseAddress.ToInt64() + info.RegionSize.ToInt64();
+                if (regionEnd <= cursor)
+                    return false;
+
+                long step = Math.Min(remaining, regionEnd - cursor);
+                cursor += step;
+                remaining -= step;
+            }
+
+            return true;
+        }
+
+        /// <summary>Convenience overload: the range [address, address + size) is readable.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool IsReadable(int address, int size) => IsReadable((IntPtr)address, size);
+
+        /// <summary>
+        /// Reads a 32-bit pointer stored at <paramref name="address"/> and verifies that the
+        /// pointer itself is readable. Returns false (and a zero pointer) instead of handing
+        /// back null or garbage, which is what a <c>new CEntity(ptr)</c> would then dereference.
+        /// </summary>
+        /// <param name="address">Where the pointer is stored.</param>
+        /// <param name="pointer">Target address, or 0 when it is not usable.</param>
+        public static bool TryReadPointer(int address, out int pointer)
+        {
+            pointer = 0;
+            if (!IsReadable(address, 4))
+                return false;
+
+            int value = ReadInt32(address);
+            if (value == 0 || !IsReadable(value, 4))
+                return false;
+
+            pointer = value;
+            return true;
+        }
+
+        /// <summary>Same as <see cref="TryReadPointer(int, out int)"/> for an <see cref="IntPtr"/>.</summary>
+        public static bool TryReadPointer(IntPtr address, out IntPtr pointer)
+        {
+            int value;
+            bool ok = TryReadPointer(address.ToInt32(), out value);
+            pointer = (IntPtr)value;
+            return ok;
+        }
+
+        /// <summary>
+        /// True when <paramref name="address"/> looks like a live game object: the object and the
+        /// vtable pointer it starts with are both readable.
+        ///
+        /// <para>
+        /// This is the check behind <c>CEntity.IsValid</c>. It lives in <see cref="Memory"/> so
+        /// it can be unit-tested: touching an entity type outside <c>gta-vc.exe</c> runs its
+        /// static initialisers, which build delegates over unmapped addresses and kill the
+        /// process (see the tests README).
+        /// </para>
+        /// </summary>
+        public static bool IsValidObject(int address)
+        {
+            int vtable;
+            return TryReadPointer(address, out vtable);
+        }
         #endregion
 
         #region Reading & Writing

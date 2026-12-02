@@ -56,7 +56,7 @@ Se abre una consola y se escribe un log en `GTASDK.NET\logs\gtasdk-<fecha>.log`.
 parecerse a:
 
 ```
-[GTASDK.NET] version 1.1.0 | fingerprint: exact
+[GTASDK.NET] version 1.2.0 | fingerprint: exact
 [GTASDK.NET] VC 10en | C:\...\gta-vc.exe | hooks: 10 | plugins: 2
 [GTASDK.NET]   loaded MiMod
 ```

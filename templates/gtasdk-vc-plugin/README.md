@@ -11,3 +11,16 @@ Creado con la plantilla de [GTASDK.NET](../../docs/build.md). El juego objetivo 
 
 Todo el código del plugin está en `Plugin.cs`. El assembly sale como `MiMod.net.dll` sin tocar el
 `.csproj`: es el nombre que el loader busca.
+
+El plugin empieza con la fachada `Game` (`Game.IsPlaying`, `Game.Player`, `Game.Input`,
+`Game.World`, `Game.Radar`) e implementa `IPlugin`, así que el loader le da `OnTick`/`OnDraw`/
+`Shutdown` sin suscripciones manuales. Guía completa: [`docs/fachada-game.md`](../../docs/fachada-game.md).
+
+Para dar valores propios, crea `MiMod.json` junto al `.dll` (las claves que falten usan los
+valores por defecto del campo de `Config`):
+
+```json
+{
+  "saludo": "buenas"
+}
+```

@@ -28,7 +28,7 @@ namespace GTASDKNET.Smoke
         Id = "GTASDKNET.Smoke",
         Game = "VC",
         Description = "Verificacion en partida del SDK (eventos, entidades, overlay D3D8).")]
-    public class SmokePlugin : VCPlugin
+    public class SmokePlugin : VCPlugin, IPlugin
     {
         // =====================================================================
         //  Modelos: uno de CADA subtipo de CVehicle (regla dura 12).
@@ -57,6 +57,8 @@ namespace GTASDKNET.Smoke
 
         // Event counters.
         private int _gameTick;
+        private int _drawLifecycle;
+        private bool _shutdownCalled;
         private int _gameProcess;
         private int _draw;
         private int _drawHud;
@@ -70,10 +72,9 @@ namespace GTASDKNET.Smoke
         {
             _autoRun = IsTrue(Environment.GetEnvironmentVariable("GTASDK_SMOKE"));
 
-            // GameTicking is the per-frame tick of the plugin base class; the static
-            // catalog carries the rest. Counting from both proves the two paths are alive.
-            GameTicking += OnTick;
-
+            // The per-frame tick arrives through IPlugin.OnTick, which is the lifecycle the
+            // loader wires (GameTicking is no longer subscribed by hand here). Counting from it
+            // proves that route, not just the plugin base class.
             GameEvents.GameProcess += () => _gameProcess++;
             GameEvents.Draw += () => _draw++;
             GameEvents.DrawHud += () => _drawHud++;
@@ -103,7 +104,8 @@ namespace GTASDKNET.Smoke
         private void OnEndScene(IntPtr device) { _endScene++; }
         private void OnPresent(IntPtr device) { _present++; }
 
-        private void OnTick()
+        /// <summary>IPlugin: once per frame, from the <c>GameTicking</c> edge.</summary>
+        public void OnTick()
         {
             _gameTick++;
             _frame++;
@@ -126,6 +128,18 @@ namespace GTASDKNET.Smoke
             Run();
         }
 
+        /// <summary>IPlugin: once per frame, from <c>CHud::Draw</c> (above the HUD of the game).</summary>
+        public void OnDraw()
+        {
+            _drawLifecycle++;
+        }
+
+        /// <summary>IPlugin: the game is shutting down.</summary>
+        public void Shutdown()
+        {
+            _shutdownCalled = true;
+        }
+
         // =====================================================================
         //  Checks
         // =====================================================================
@@ -139,8 +153,10 @@ namespace GTASDKNET.Smoke
             _failures = 0;
 
             Report("=== GTASDKNET.Smoke: verificacion en partida ===");
+            CheckLifecycle();
             CheckEvents();
             CheckOverlay();
+            CheckFacade();
             CheckVehicles();
             ReportManual();
 
@@ -149,9 +165,84 @@ namespace GTASDKNET.Smoke
                 : "=== SMOKE FAIL: " + _failures + " comprobacion(es) ===");
         }
 
+        /// <summary>
+        /// The loader wires <see cref="IPlugin"/> (OnTick/OnDraw/Shutdown) for plugins that
+        /// implement it. OnTick is the only per-frame source now, so these counters prove the
+        /// lifecycle route and not the old hand-written subscription.
+        /// </summary>
+        private void CheckLifecycle()
+        {
+            Check("IPlugin.OnTick (via loader)", _gameTick > 0, _gameTick);
+            Check("IPlugin.OnDraw (via loader)", _drawLifecycle > 0, _drawLifecycle);
+            Report("IPlugin.Shutdown: se comprueba al salir del juego (" +
+                   (_shutdownCalled ? "ya llamado" : "aun no") + ")");
+        }
+
+        /// <summary>
+        /// The <see cref="Game"/> facade: the route a new mod takes. Everything must answer
+        /// without throwing, and agree with the wrappers it delegates to.
+        /// </summary>
+        private void CheckFacade()
+        {
+            try
+            {
+                Check("Game.IsPlaying", Game.IsPlaying, 0);
+
+                CPlayerPed player = Game.Player;
+                Check("Game.Player no es null", player != null, 0);
+                if (player == null)
+                    return;
+
+                Check("Game.Player.IsValid", player.IsValid, 0);
+                Check("Game.Player.PositionOrZero", player.PositionOrZero != default(CVector), 0);
+                Check("Game.Player.Money == CWorld.Players[0].Money",
+                    player.Money == CPlayerInfo.Player1.Money, 0);
+                Check("Game.Script == Scripting.Shared",
+                    ReferenceEquals(Game.Script, Scripting.Shared), 0);
+                Check("Game.World.PlayerPosition == ped.pos",
+                    Game.World.PlayerPosition == player.Placement.pos, 0);
+
+                // Keyboard through the facade (the state is live, so only "does not throw").
+                Game.Input.IsKeyDown(Keys.F7);
+                Report("Game.Input: consulta de teclado sin excepcion");
+
+                // Ground height under the player: the same route the trainer uses.
+                CVector pos = player.Placement.pos;
+                float ground = Game.World.FindGroundZ(pos.X, pos.Y);
+                Report(string.Format(CultureInfo.InvariantCulture,
+                    "Game.World.FindGroundZ({0:F1}, {1:F1}) = {2:F1}", pos.X, pos.Y, ground));
+
+                // Vehicle accessors only when the player is actually inside one.
+                CVehicle vehicle = player.Vehicle;
+                if (vehicle == null)
+                {
+                    Report("Game.Player.Vehicle: null (el jugador va a pie, es lo esperado)");
+                }
+                else
+                {
+                    Check("Game.Player.Vehicle válido", vehicle.IsValid, 0);
+                    Check("CVehicle.Driver es el jugador",
+                        ReferenceEquals(vehicle.Driver, null) == false &&
+                        vehicle.Driver.BaseAddress == player.BaseAddress, 0);
+                    Report(string.Format(CultureInfo.InvariantCulture,
+                        "vehiculo: salud={0:F0} color={1}/{2} pasajeros={3}",
+                        vehicle.Health, vehicle.PrimaryColor, vehicle.SecondaryColor, vehicle.NumPassengers));
+                }
+
+                // Radar: create and clear a blip at the player position.
+                int blip = Game.Radar.AddCoordBlip(pos);
+                Check("Game.Radar.AddCoordBlip", blip >= 0, 0);
+                if (blip >= 0)
+                    Game.Radar.RemoveBlip(blip);
+            }
+            catch (Exception ex)
+            {
+                Check("Game facade lanzo " + ex.GetType().Name, false, 0);
+            }
+        }
+
         private void CheckEvents()
         {
-            Check("GameTicking (tick del plugin)", _gameTick > 0, _gameTick);
             Check("GameEvents.GameProcess", _gameProcess > 0, _gameProcess);
             Check("GameEvents.Draw", _draw > 0, _draw);
             Check("GameEvents.DrawHud", _drawHud > 0, _drawHud);

@@ -18,7 +18,8 @@ GTASDKLoader/              ← C++/CLI, DllMain → hilo → GTASDK.Main.Init (N
 VCTest/  IIIExample/  SAExample/  VCVBExample/   ← plugins de ejemplo
 VCVehicleSpawner/          ← mod de ejemplo: spawner de vehículos por nombre (F5/F6/F7)
 VCTrainer/                 ← mod de ejemplo: trainer con HUD propio (F12/F4)
-docs/                      ← documentación (p.ej. docs/D3D8Overlay.md, docs/build.md, docs/instalacion.md)
+VCGameDemo/                ← mod de ejemplo mínimo: solo la fachada `Game` + `Settings` (F6)
+docs/                      ← documentación (p.ej. docs/D3D8Overlay.md, docs/fachada-game.md, docs/build.md)
 FINAL.md                   ← guía de verificación de fidelidad respecto a plugin-sdk
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
 Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
@@ -48,7 +49,7 @@ Los cinco proyectos gestionados (`GTASDKNET` + `VCTest`, `VCVehicleSpawner`, `VC
 dependencias son `PackageReference` y no queda ninguna ruta de máquina en el repo.
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + 4 mods + tests + smoke (Debug)
+dotnet build GTASDK.NET.Managed.slnf              # SDK + 5 mods + tests + smoke (Debug)
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 .\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
@@ -636,6 +637,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 | 1 — build moderno | hecha | csproj SDK-style, `Directory.Build.props/.targets`, `.slnf` |
 | 2 — distribución | hecha | `pack.ps1`, `packaging/`, `templates/`, `docs/instalacion.md` |
 | 3 — tests + CI | hecha | `GTASDKNET.Tests/`, `GTASDKNET.Smoke/`, `.github/workflows/ci.yml`, `release.ps1` |
+| 4 — API de entrada | hecha | `Base/Game*.cs`, `Base/IPlugin.cs`, `Base/Settings.cs`, `Base/PluginGraph.cs`, `docs/fachada-game.md` |
 
 ### Fase 2 — detalles que no son obvios
 
@@ -666,7 +668,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 
 ### Fase 3 — detalles que no son obvios
 
-- **`GTASDKNET.Tests` (xUnit, net48, x86, 47 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+- **`GTASDKNET.Tests` (xUnit, net48, x86, 68 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
   Porta los checks de los harnesses de `%TEMP%` que no necesitan el juego (memoria, layouts,
   SCM, math, `Addr`, manifiesto, diagnóstico, `SourceCompiler`). Los que sí necesitan el
   ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTASDK_VC_EXE` y, si no
@@ -705,4 +707,44 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 - **`release.ps1 -Version X.Y.Z`**: exige árbol limpio y `master`, pasa los tests, empaqueta,
   deja `artifacts\GTASDK.NET.VC-<versión>.zip` (runtime + loader si existe + mods) y con `-Tag`
   crea `vX.Y.Z` (`-Publish` añade el borrador con `gh`). La puerta en partida sigue siendo humana.
+
+### Fase 4 — detalles que no son obvios
+
+Doc para el modder: **`docs/fachada-game.md`**.
+
+- **`Game` es aditiva por contrato.** `Game.Player`, `Game.Input`, `Game.World`, `Game.Radar`,
+  `Game.Camera` y `Game.Script` devuelven wrappers que ya existían; no cambian ninguna firma ni la
+  semántica de los wrappers viejos (regla 2 del contrato del plan). `Game.Script` es
+  `Scripting.Shared`, una instancia más; el estado real está en buffers estáticos del SDK.
+- **`Game.Player` es `null` más veces de las que parece**: menú principal, carga, fundido de
+  muerte (`PLAYERSTATE_HASDIED`), arresto y misión fallida. Es a propósito: `IsPlaying` es el
+  gate que evita tocar punteros muertos. En el menú `m_pPed` vale 0, que es lo que devuelve el
+  `null` (el estado por defecto del slot es `PLAYING`, así que **el estado solo no basta**).
+- **La validación vive en `Memory`**, no en `CEntity`: `Memory.IsReadable` (VirtualQuery por
+  regiones, no por bloque), `Memory.TryReadPointer` y `Memory.IsValidObject`. Motivo: tocar
+  `CEntity`/`CPed`/`CPlayerInfo` fuera de `gta-vc.exe` ejecuta sus inicializadores estáticos
+  (`static readonly _Fn = Memory.CallFunction(0x...)`) y **mata el test host con una AV**. Los
+  tests cubren la lógica en `Memory` y los wrappers solo se ejercitan en partida (smoke).
+  `D3DOverlay` ya no tiene su copia de `VirtualQuery`/`IsReadable`: usa la de `Memory`.
+- **Offsets nuevos verificados contra plugin-sdk `CVehicle.h`**: `m_pDriver` **0x1A8**,
+  `m_passengers[8]` 0x1AC, `m_nNumPassengers` 0x1CC, `m_nMaxPassengers` 0x1D0, `m_nCreatedBy`
+  0x1F8, `m_fHealth` 0x204 (los colores 0x1A0/0x1A1 que ya usaba `VCVehicleSpawner` cuadran).
+  En `CPed`, `m_pVehicle` @ **0x3A8** y el flag `byteIsInVehicle` @ 0x3AC.
+- **`IPlugin`**: si el plugin lo implementa, el loader engancha `GameTicking`→`OnTick`,
+  `GameEvents.Draw`→`OnDraw` y `GameEvents.ExitGame`→`Shutdown`, y **fuerza la construcción
+  inline** (`OwnThread` se ignora): el primer tick puede llegar antes de que termine un
+  constructor lanzado en otro hilo. El despachador envuelve cada callback en `try/catch` porque
+  es **un solo suscriptor** llamando a N plugins (el aislamiento de `SafeInvoke` no basta ahí).
+- **`Settings.Get<T>()`** usa `Assembly.GetCallingAssembly()` con `[MethodImpl(NoInlining)]` para
+  deducir el id (`MiMod.net.dll` → `MiMod.json`); si no, `Settings.Get<T>("MiMod")`. El JSON se
+  parsea con un lector propio (`Base/Json.cs`, admite comentarios) porque dentro del juego una
+  dependencia que no resuelve es un `FileNotFoundException` en el arranque. Un fichero mal formado
+  o una clave desconocida se avisa y se siguen usando los defaults.
+- **`PluginGraph`** (público y testeado, como `PluginManifest`) resuelve `Priority`/`DependsOn`
+  antes de construir nada: filtrado iterativo (una dependencia que se cae arrastra a sus
+  dependientes) y luego orden estable por prioridad con la regla "dependencia antes que
+  dependiente". Una dependencia de sí mismo se ignora (typo, no deadlock).
+- **Ejemplo del criterio de aceptación**: `VCGameDemo/` (F6 = dinero + blip, Shift+F6 = curar),
+  escrito solo con `Game.*` + `Settings`, desplegado por el `Deploy` normal. `GTASDKNET.Smoke`
+  comprueba la fachada y el ciclo `IPlugin` en partida (`CheckLifecycle`/`CheckFacade`).
 

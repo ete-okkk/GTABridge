@@ -1,5 +1,5 @@
 {
- "count": 317,
+ "count": 329,
  "types": [
   {
    "id": "_CMatrix",
@@ -14969,7 +14969,7 @@
    "mods": "partial",
    "ns": "GTASDK.ViceCity",
    "base": null,
-   "summary": "Clase CEntity. Envuelve la estructura nativa del juego (Vice City 1.0 EN). Tamaño nativo: 0x64U bytes.",
+   "summary": "Pointer validation for (and every subclass). Entity pointers come from the game (a ped list, a vehicle seed, a callback) and can be stale: the entity may have been removed from the world and its slot reused or freed. Reading one of those produces a native access violation, which .NET Framework 4 cannot catch, so the pointer is checked before anything is read from it.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CEntity.cs",
    "line": 11,
@@ -15025,6 +15025,57 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x4898b0"
+    },
+    {
+     "kind": "method",
+     "name": "IsValidAddress",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "address",
+       "type": "int",
+       "mods": [],
+       "summary": "Address to check. 0 is never valid."
+      }
+     ],
+     "sig": "public static bool IsValidAddress(int address)",
+     "isStatic": true,
+     "summary": "True when looks like a live entity: the address and the vtable pointer it starts with are readable and lie in user space.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "Instance form of ; never touches this entity's memory.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PositionOrZero",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector PositionOrZero { get; }",
+     "isStatic": false,
+     "summary": "World position of the entity, or default when the entity pointer is not valid. Reading on a stale pointer is an access violation, so use this on anything you did not create yourself.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "As",
+     "returns": "T",
+     "params": [],
+     "sig": "public T As<T>() where T : CEntity",
+     "isStatic": false,
+     "summary": "Casts the entity to when it is valid, or returns null. The caller is responsible for knowing the concrete type (the SDK does not walk the vtable to guess it: CEntity.Type is a 3-bit field that cannot tell a ped from an object).",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "field",
@@ -16577,8 +16628,7 @@
     }
    ],
    "enumValues": [],
-   "size": "0x64U",
-   "auto": true
+   "size": "0x64U"
   },
   {
    "id": "CEntryInfoList",
@@ -26279,7 +26329,7 @@
    "summary": "Clase Command. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/ScriptCommands.cs",
-   "line": 171,
+   "line": 179,
    "members": [
     {
      "kind": "field",
@@ -31143,7 +31193,7 @@
    "mods": "partial",
    "ns": "GTASDK.ViceCity",
    "base": "CPhysical",
-   "summary": "Clase CPed (deriva de CPhysical). Envuelve la estructura nativa del juego (Vice City 1.0 EN). Tamaño nativo: 0x0U bytes.",
+   "summary": "Vehicle accessors for . In Vice City the ped does not keep a \"current vehicle\" pointer in a single place the way San Andreas does: CPed::m_pVehicle (@ 0x3A8) is the vehicle the ped is in or entering, and it can be stale while the ped is leaving it. Both facts are handled here instead of in every mod.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CPed.fields.cs",
    "line": 310,
@@ -33223,6 +33273,28 @@
      "auto": true
     },
     {
+     "kind": "property",
+     "name": "Vehicle",
+     "type": "CVehicle",
+     "accessors": "get;",
+     "sig": "public CVehicle Vehicle { get; }",
+     "isStatic": false,
+     "summary": "Vehicle the ped is inside, or null when the ped is on foot or the pointer is stale.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsInVehicle",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsInVehicle { get; }",
+     "isStatic": false,
+     "summary": "Raw byte the game sets while the ped is inside a vehicle. Unlike it is a plain flag, so it also tells whether a null vehicle was expected (\"on foot\") or the pointer is temporarily empty (\"getting out\").",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "field",
      "name": "_Size",
      "type": "uint",
@@ -33248,8 +33320,7 @@
     }
    ],
    "enumValues": [],
-   "size": "0x0U",
-   "auto": true
+   "size": "0x0U"
   },
   {
    "id": "CPedAtmAttractor",
@@ -39043,6 +39114,28 @@
      "isStatic": false,
      "summary": "Obtiene una posición segura (0..5).",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PlayerInfo",
+     "type": "CPlayerInfo",
+     "accessors": "get;",
+     "sig": "public CPlayerInfo PlayerInfo { get; }",
+     "isStatic": false,
+     "summary": "CPlayerInfo del jugador 1 ( CWorld::Players[0] ). En Vice City el jugador principal es siempre el índice 0; hace lo mismo pero llamando a la función nativa.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Money",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public int Money { get; set; }",
+     "isStatic": false,
+     "summary": "Dinero del jugador 1 (atajo de CWorld::Players[0].Money ).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -59232,11 +59325,118 @@
    "mods": "partial",
    "ns": "GTASDK.ViceCity",
    "base": "CPhysical",
-   "summary": "Clase CVehicle (deriva de CPhysical). Envuelve la estructura nativa del juego (Vice City 1.0 EN). Tamaño nativo: 0x0U bytes.",
+   "summary": "Occupants and the handful of fields a mod reads on almost every vehicle, taken from plugin-sdk's CVehicle.h (Vice City 1.0 EN). Only the part of the class the SDK already documented is exposed here; the rest of the layout stays in the plugin-sdk wrapper set.",
    "remarks": "",
-   "file": "GTASDKNET/ViceCity/CVehicle.fields.cs",
-   "line": 9,
+   "file": "GTASDKNET/ViceCity/CVehicle.extras.cs",
+   "line": 12,
    "members": [
+    {
+     "kind": "property",
+     "name": "Driver",
+     "type": "CPed",
+     "accessors": "get;",
+     "sig": "public CPed Driver { get; }",
+     "isStatic": false,
+     "summary": "Driver of the vehicle, or null when there is none or the pointer is stale.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetPassenger",
+     "returns": "CPed",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public CPed GetPassenger(int index)",
+     "isStatic": false,
+     "summary": "Passenger at (0..7), or null when there is none.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "NumPassengers",
+     "type": "byte",
+     "accessors": "get;",
+     "sig": "public byte NumPassengers { get; }",
+     "isStatic": false,
+     "summary": "Number of passengers currently inside (the driver is not counted).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "MaxPassengers",
+     "type": "byte",
+     "accessors": "get;",
+     "sig": "public byte MaxPassengers { get; }",
+     "isStatic": false,
+     "summary": "Maximum number of passengers the model allows.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "CreatedBy",
+     "type": "byte",
+     "accessors": "get; set;",
+     "sig": "public byte CreatedBy { get; set; }",
+     "isStatic": false,
+     "summary": "Who created the vehicle ( eVehicleCreatedBy ): random traffic, mission, parked or permanent.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Health",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public float Health { get; set; }",
+     "isStatic": false,
+     "summary": "Vehicle health ( CVehicle::m_fHealth ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PrimaryColor",
+     "type": "byte",
+     "accessors": "get; set;",
+     "sig": "public byte PrimaryColor { get; set; }",
+     "isStatic": false,
+     "summary": "Colour slot painted on the primary body work (0..255).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "SecondaryColor",
+     "type": "byte",
+     "accessors": "get; set;",
+     "sig": "public byte SecondaryColor { get; set; }",
+     "isStatic": false,
+     "summary": "Colour slot painted on the secondary body work (0..255).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "CurrentGear",
+     "type": "byte",
+     "accessors": "get;",
+     "sig": "public byte CurrentGear { get; }",
+     "isStatic": false,
+     "summary": "Gear the transmission is in (only meaningful while the engine runs).",
+     "valueDoc": "",
+     "note": ""
+    },
     {
      "kind": "constructor",
      "name": "CVehicle",
@@ -59337,8 +59537,7 @@
     }
    ],
    "enumValues": [],
-   "size": "0x0U",
-   "auto": true
+   "size": "0x0U"
   },
   {
    "id": "CVehicleModelInfo",
@@ -69456,6 +69655,130 @@
    "size": null
   },
   {
+   "id": "Game",
+   "name": "Game",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Entry point for a mod: the few things almost every plugin needs, without knowing CWorld.Players[0] , CPools or common.FindPlayerPed . This class is purely additive: every member either returns an existing SDK wrapper or null . Nothing here changes the semantics of the wrappers, so an existing plugin keeps working exactly as before. Null instead of garbage. Anything that comes from the game (the player ped, the vehicle the player is in) may not exist yet — at the main menu there is no player ped at all. Every accessor validates the pointer with first and returns null when it cannot be trusted, because a native access violation cannot be caught in .NET Framework 4. using GTASDK; using System.Windows.Forms; void OnTick() { if (Game.Player == null) return; // menu, death fade, loading if (Game.Input.IsKeyJustPressed(Keys.F5)) Game.Player.Money += 1000; }",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Game.cs",
+   "line": 36,
+   "members": [
+    {
+     "kind": "property",
+     "name": "Player",
+     "type": "CPlayerPed",
+     "accessors": "get;",
+     "sig": "public static CPlayerPed Player { get; }",
+     "isStatic": true,
+     "summary": "Player 1 ( CWorld::Players[0] ), or null when there is no playable ped right now: main menu, loading screen, while dead or arrested. Callers must check for null; that is the whole point of the facade.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryGetPlayer",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "player",
+       "type": "CPlayerPed",
+       "mods": [
+        "out"
+       ],
+       "summary": "Player ped, or null when there is none."
+      }
+     ],
+     "sig": "public static bool TryGetPlayer(out CPlayerPed player)",
+     "isStatic": true,
+     "summary": "Null-safe form of : returns false (and a null player) instead of throwing or handing back a wrapper around a dead pointer.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsPlaying",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsPlaying { get; }",
+     "isStatic": true,
+     "summary": "True while a game is being played (the player ped exists and is in the playing state). It is the condition to check before touching , or from a tick handler.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PlayerInfo",
+     "type": "CPlayerInfo",
+     "accessors": "get;",
+     "sig": "public static CPlayerInfo PlayerInfo { get; }",
+     "isStatic": true,
+     "summary": "Player 1 info slot (money, state, skin, wanted...).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Camera",
+     "type": "CCamera",
+     "accessors": "get;",
+     "sig": "public static CCamera Camera { get; }",
+     "isStatic": true,
+     "summary": "The game camera ( TheCamera ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Script",
+     "type": "Scripting",
+     "accessors": "get;",
+     "sig": "public static Scripting Script { get; }",
+     "isStatic": true,
+     "summary": "Scripting bridge (SCM opcodes). Call it from the game thread, i.e. from a tick or draw handler: the opcodes mutate global game state.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Input",
+     "type": "GameInput",
+     "accessors": "get;",
+     "sig": "public static GameInput Input { get; }",
+     "isStatic": true,
+     "summary": "Keyboard / pad queries (the same state the game reads).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "World",
+     "type": "GameWorld",
+     "accessors": "get;",
+     "sig": "public static GameWorld World { get; }",
+     "isStatic": true,
+     "summary": "World helpers: ground height, line of sight, add/remove entities.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Radar",
+     "type": "GameRadar",
+     "accessors": "get;",
+     "sig": "public static GameRadar Radar { get; }",
+     "isStatic": true,
+     "summary": "Radar blips.",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "GameEvents",
    "name": "GameEvents",
    "kind": "class",
@@ -70020,6 +70343,187 @@
    "size": null
   },
   {
+   "id": "GameInput",
+   "name": "GameInput",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Keyboard queries against the state the game itself reads ( CPad ), exposed as . samples the buffers once per frame, after the game has updated them, so the \"just pressed\" / \"just released\" variants are real edges: they are true on exactly one frame. Use those for one-shot actions (spawn, toggle) instead of , which stays true while the key is held. Before the event catalog is installed (unrecognised executable) the edges cannot be sampled and return false; the live state still works through the Windows key state.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/GameInput.cs",
+   "line": 21,
+   "members": [
+    {
+     "kind": "method",
+     "name": "IsKeyDown",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "key",
+       "type": "Keys",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsKeyDown(Keys key)",
+     "isStatic": false,
+     "summary": "True while the key is held down.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsKeyJustPressed",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "key",
+       "type": "Keys",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsKeyJustPressed(Keys key)",
+     "isStatic": false,
+     "summary": "True only on the frame the key went down (no auto-repeat).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsKeyJustReleased",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "key",
+       "type": "Keys",
+       "mods": [],
+       "summary": "Key.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsKeyJustReleased(Keys key)",
+     "isStatic": false,
+     "summary": "True only on the frame the key was released.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "GameRadar",
+   "name": "GameRadar",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Radar blips, exposed as . A blip is a slot of CRadar::ms_RadarTrace ; returns the index so it can be changed or removed later. Keep the index: the game reuses slots and clearing the wrong one hides somebody else's marker.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/GameRadar.cs",
+   "line": 14,
+   "members": [
+    {
+     "kind": "method",
+     "name": "AddCoordBlip",
+     "returns": "int",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "colour",
+       "type": "uint",
+       "mods": [],
+       "summary": "Color.",
+       "auto": true
+      },
+      {
+       "name": "display",
+       "type": "eBlipDisplay",
+       "mods": [],
+       "summary": "Modo de visualización.",
+       "auto": true
+      }
+     ],
+     "sig": "public int AddCoordBlip(CVector position,             uint colour = (uint)eBlipColour.BLIP_COLOUR_RED,             eBlipDisplay display = eBlipDisplay.BLIP_DISPLAY_BOTH)",
+     "isStatic": false,
+     "summary": "Adds a blip at a world position and returns its index (or -1 if the game has no free slot). is one of the BLIP_COLOUR_* values of .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AddEntityBlip",
+     "returns": "void",
+     "params": [
+      {
+       "name": "type",
+       "type": "eBlipType",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      },
+      {
+       "name": "handle",
+       "type": "int",
+       "mods": [],
+       "summary": "Handle (referencia al pool).",
+       "auto": true
+      },
+      {
+       "name": "colour",
+       "type": "uint",
+       "mods": [],
+       "summary": "Color.",
+       "auto": true
+      },
+      {
+       "name": "display",
+       "type": "eBlipDisplay",
+       "mods": [],
+       "summary": "Modo de visualización.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AddEntityBlip(eBlipType type, int handle,             uint colour = (uint)eBlipColour.BLIP_COLOUR_RED,             eBlipDisplay display = eBlipDisplay.BLIP_DISPLAY_BOTH)",
+     "isStatic": false,
+     "summary": "Adds a blip that follows an entity, identified by its handle.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveBlip",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public void RemoveBlip(int index)",
+     "isStatic": false,
+     "summary": "Removes the blip at .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "GameVersion",
    "name": "GameVersion",
    "kind": "class",
@@ -70079,6 +70583,123 @@
    "enumValues": [],
    "size": null,
    "auto": true
+  },
+  {
+   "id": "GameWorld",
+   "name": "GameWorld",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "The handful of operations a mod needs day to day, exposed as . These are thin wrappers, not a second implementation: every method forwards to the documented function. They exist so the common case (ground height under the player, is there a wall between two points, add or remove an entity) does not require the caller to remember the flags of the full signatures.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/GameWorld.cs",
+   "line": 16,
+   "members": [
+    {
+     "kind": "property",
+     "name": "PlayerPosition",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector PlayerPosition { get; }",
+     "isStatic": false,
+     "summary": "World position of the player, or default (0,0,0) when there is no player. Check if (0,0,0) is a meaningful position for you.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FindGroundZ",
+     "returns": "float",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public float FindGroundZ(float x, float y)",
+     "isStatic": false,
+     "summary": "Height of the ground at (x, y), as the game computes it.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "HasLineOfSight",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "origin",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Origin.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Objetivo.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool HasLineOfSight(CVector origin, CVector target)",
+     "isStatic": false,
+     "summary": "True when nothing blocks the straight line between and . Checks buildings, vehicles, peds and objects (the flags the missions use most).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Add",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "entity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Entidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Add(CEntity entity)",
+     "isStatic": false,
+     "summary": "Adds an entity to the world so the game processes and renders it. The wrapper is checked first: handing a stale pointer to the game is a native access violation.",
+     "returnsDoc": "False when the entity pointer is not valid.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Remove",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "entity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Entidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Remove(CEntity entity)",
+     "isStatic": false,
+     "summary": "Removes an entity from the world. Same validation as .",
+     "returnsDoc": "False when the entity pointer is not valid.",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
   },
   {
    "id": "GenericGameStorage",
@@ -71446,7 +72067,7 @@
    "summary": "Keeps the EasyHook handle alive together with the trampoline used to call the original (unhooked) function.",
    "remarks": "",
    "file": "GTASDKNET/Base/Memory.cs",
-   "line": 500,
+   "line": 621,
    "members": [
     {
      "kind": "property",
@@ -71508,7 +72129,7 @@
    "summary": "Runs EasyHook install/uninstall work on a dedicated thread. EasyHook's activation barrier makes a detour installed from inside another detour never take effect, so every hook is built, activated and removed here. Callers block until the work is done, keeping the synchronous behaviour of and .",
    "remarks": "",
    "file": "GTASDKNET/Base/Memory.cs",
-   "line": 547,
+   "line": 668,
    "members": [
     {
      "kind": "method",
@@ -71716,6 +72337,108 @@
    "auto": true
   },
   {
+   "id": "IPlugin",
+   "name": "IPlugin",
+   "kind": "interface",
+   "mods": "",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Optional lifecycle for a plugin. Implement it in the plugin class and the loader wires the three callbacks, so the plugin does not have to subscribe to the events by hand. [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"HelloWorld\")] public class HelloPlugin : VCPlugin, IPlugin { public void OnTick() { /* once per frame, game thread */ } public void OnDraw() { /* once per frame, after the HUD of the game */ } public void Shutdown() { /* game is closing */ } } The callbacks run on the game thread. A plugin that implements this interface is always constructed inline (its OwnThread option is ignored): the first tick can arrive before a constructor started on another thread has finished, and a half-built plugin receiving is a crash waiting to happen. An exception thrown by one of these callbacks is reported and isolated: it does not stop the other plugins and it does not stop the game loop.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/IPlugin.cs",
+   "line": 29,
+   "members": [],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "JsonException",
+   "name": "JsonException",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": "Exception",
+   "summary": "Thrown when a document is not valid JSON.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Json.cs",
+   "line": 20,
+   "members": [
+    {
+     "kind": "constructor",
+     "name": "JsonException",
+     "returns": "",
+     "params": [
+      {
+       "name": "base(message",
+       "type": "string message) :",
+       "mods": [],
+       "summary": "Base(message.",
+       "auto": true
+      }
+     ],
+     "sig": "public JsonException(string message) : base(message)",
+     "isStatic": false,
+     "summary": "Creates the exception with a message.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "JsonKind",
+   "name": "JsonKind",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Kind of a .",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Json.cs",
+   "line": 9,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Null",
+     "value": null,
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Bool",
+     "value": null,
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Number",
+     "value": null,
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "String",
+     "value": null,
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Array",
+     "value": null,
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Object",
+     "value": null,
+     "num": null,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "JsonReader",
    "name": "JsonReader",
    "kind": "class",
@@ -71823,6 +72546,177 @@
      "sig": "public int ReadAddress()",
      "isStatic": false,
      "summary": "Reads an address written as \"0xNNNN\", \"NNNN\" (decimal) or a JSON number.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "JsonValue",
+   "name": "JsonValue",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Minimal JSON reader used for plugin settings ( ). The SDK does not depend on a JSON library on purpose: a plugin's assembly is loaded inside gta-vc.exe , where a missing or mismatched dependency is a FileNotFoundException at startup, not a compile error. This parser handles the subset a configuration file needs (objects, arrays, strings, numbers, booleans, null), including // and /* */ comments, which makes the files far easier to annotate.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Json.cs",
+   "line": 38,
+   "members": [
+    {
+     "kind": "property",
+     "name": "Kind",
+     "type": "JsonKind",
+     "accessors": "get; set;",
+     "sig": "public JsonKind Kind { get; set; }",
+     "isStatic": false,
+     "summary": "What the value holds; only the matching field is meaningful.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Bool",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool Bool { get; set; }",
+     "isStatic": false,
+     "summary": "Boolean payload (when is ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Number",
+     "type": "double",
+     "accessors": "get; set;",
+     "sig": "public double Number { get; set; }",
+     "isStatic": false,
+     "summary": "Numeric payload (when is ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Text",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public string Text { get; set; }",
+     "isStatic": false,
+     "summary": "Text payload (when is ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Items",
+     "type": "List<JsonValue>",
+     "accessors": "get; set;",
+     "sig": "public List<JsonValue> Items { get; set; }",
+     "isStatic": false,
+     "summary": "Items of an array (when is ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Members",
+     "type": "Dictionary<string, JsonValue>",
+     "accessors": "get; set;",
+     "sig": "public Dictionary<string, JsonValue> Members { get; set; }",
+     "isStatic": false,
+     "summary": "Members of an object, case-insensitive keys (when is ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Null",
+     "type": "JsonValue",
+     "accessors": "get;",
+     "sig": "public static JsonValue Null { get; }",
+     "isStatic": true,
+     "summary": "The JSON null value.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Parse",
+     "returns": "JsonValue",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      }
+     ],
+     "sig": "public static JsonValue Parse(string text)",
+     "isStatic": true,
+     "summary": "Parses as a JSON document.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryParse",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "JsonValue",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Valor.",
+       "auto": true
+      },
+      {
+       "name": "error",
+       "type": "string",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Error.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryParse(string text, out JsonValue value, out string error)",
+     "isStatic": true,
+     "summary": "Tries to parse ; on failure returns false and a message. Used by the settings loader, which must keep the game running on a broken file.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "this[]",
+     "type": "JsonValue this[string name",
+     "accessors": "get;",
+     "sig": "public JsonValue this[string name] { get; }",
+     "isStatic": false,
+     "summary": "Member lookup by name (case-insensitive), or null.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Describe",
+     "returns": "string",
+     "params": [],
+     "sig": "public string Describe()",
+     "isStatic": false,
+     "summary": "Short description used in error messages (\"string\", \"object at ...\").",
      "returnsDoc": "",
      "note": ""
     }
@@ -72283,6 +73177,75 @@
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "IsReadable",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "address",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "First byte of the range."
+      },
+      {
+       "name": "size",
+       "type": "int",
+       "mods": [],
+       "summary": "Length of the range in bytes. 0 checks only that the address is inside user space."
+      }
+     ],
+     "sig": "public static bool IsReadable(IntPtr address, int size)",
+     "isStatic": true,
+     "summary": "True when the range [ , address + ) is committed and readable in this process. A native access violation is a corrupted-state exception that .NET Framework 4 cannot catch, so try/catch is not a safety net: a pointer that comes from the game (a model, a ped, a list node) must be checked here before it is dereferenced. Every helper in the SDK that takes an address from the game goes through this method.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryReadPointer",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "address",
+       "type": "int",
+       "mods": [],
+       "summary": "Where the pointer is stored."
+      },
+      {
+       "name": "pointer",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Target address, or 0 when it is not usable."
+      }
+     ],
+     "sig": "public static bool TryReadPointer(int address, out int pointer)",
+     "isStatic": true,
+     "summary": "Reads a 32-bit pointer stored at and verifies that the pointer itself is readable. Returns false (and a zero pointer) instead of handing back null or garbage, which is what a new CEntity(ptr) would then dereference.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsValidObject",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "address",
+       "type": "int",
+       "mods": [],
+       "summary": "Dirección nativa.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsValidObject(int address)",
+     "isStatic": true,
+     "summary": "True when looks like a live game object: the object and the vtable pointer it starts with are both readable. This is the check behind CEntity.IsValid . It lives in so it can be unit-tested: touching an entity type outside gta-vc.exe runs its static initialisers, which build delegates over unmapped addresses and kill the process (see the tests README).",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -73613,16 +74576,16 @@
    "auto": true
   },
   {
-   "id": "MEMORY_BASIC_INFORMATION",
-   "name": "MEMORY_BASIC_INFORMATION",
+   "id": "MemoryBasicInformation",
+   "name": "MemoryBasicInformation",
    "kind": "struct",
    "mods": "",
-   "ns": "GTASDK.ViceCity",
+   "ns": "GTASDK",
    "base": null,
-   "summary": "Struct MEMORY_BASIC_INFORMATION. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "summary": "Struct MemoryBasicInformation. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
    "remarks": "",
-   "file": "GTASDKNET/ViceCity/D3DOverlay.cs",
-   "line": 132,
+   "file": "GTASDKNET/Base/Memory.cs",
+   "line": 47,
    "members": [
     {
      "kind": "field",
@@ -74572,6 +75535,89 @@
    ],
    "size": null,
    "auto": true
+  },
+  {
+   "id": "Parser",
+   "name": "Parser",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Recursive-descent reader over the source text.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Json.cs",
+   "line": 133,
+   "members": [
+    {
+     "kind": "constructor",
+     "name": "Parser",
+     "returns": "",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Texto.",
+       "auto": true
+      }
+     ],
+     "sig": "public Parser(string text)",
+     "isStatic": false,
+     "summary": "Construye una instancia de Parser sobre una dirección nativa.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Position { get; }",
+     "isStatic": false,
+     "summary": "Posición.",
+     "valueDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "AtEnd",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool AtEnd { get; }",
+     "isStatic": false,
+     "summary": "At end.",
+     "valueDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ReadValue",
+     "returns": "JsonValue",
+     "params": [],
+     "sig": "public JsonValue ReadValue()",
+     "isStatic": false,
+     "summary": "Read valor.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "SkipTrivia",
+     "returns": "void",
+     "params": [],
+     "sig": "public void SkipTrivia()",
+     "isStatic": false,
+     "summary": "Skips whitespace and // / /* */ comments.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
   },
   {
    "id": "PedAction",
@@ -75678,6 +76724,103 @@
    "size": null
   },
   {
+   "id": "PluginGraph",
+   "name": "PluginGraph",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Turns the plugin types found in the plugin folder into the order they are constructed in, dropping the ones whose declared dependencies are not going to be loaded. The rules live here — not in — so they can be tested without the game, the same way holds the \"why was it skipped\" rules. Every decision produces a message: a plugin that does not load must never fail silently. [PluginOptions(Priority = n)] : lower first, default 0, ties keep the original order (the order the assemblies were found in). [PluginOptions(DependsOn = \"A,B\")] : the plugin is skipped when any dependency is missing, disabled or itself skipped. A dependency of a lower priority is still constructed first.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/PluginGraph.cs",
+   "line": 27,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Resolve",
+     "returns": "IList<Type>",
+     "params": [
+      {
+       "name": "plugins",
+       "type": "IList<Type>",
+       "mods": [],
+       "summary": "Plugin types, in discovery order."
+      },
+      {
+       "name": "messages",
+       "type": "IList<string>",
+       "mods": [],
+       "summary": "Receives one human-readable line per skipped plugin (may be null)."
+      }
+     ],
+     "sig": "public static IList<Type> Resolve(IList<Type> plugins, IList<string> messages)",
+     "isStatic": true,
+     "summary": "Orders and removes the ones with unmet dependencies.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IdentifiersOf",
+     "returns": "IEnumerable<string>",
+     "params": [
+      {
+       "name": "plugin",
+       "type": "Type",
+       "mods": [],
+       "summary": "Plugin.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IEnumerable<string> IdentifiersOf(Type plugin)",
+     "isStatic": true,
+     "summary": "Identifiers a plugin answers to (its declared Id and its class name).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DependenciesOf",
+     "returns": "string[]",
+     "params": [
+      {
+       "name": "plugin",
+       "type": "Type",
+       "mods": [],
+       "summary": "Plugin.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string[] DependenciesOf(Type plugin)",
+     "isStatic": true,
+     "summary": "Declared dependencies of a plugin, split and trimmed (never null).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PriorityOf",
+     "returns": "int",
+     "params": [
+      {
+       "name": "plugin",
+       "type": "Type",
+       "mods": [],
+       "summary": "Plugin.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int PriorityOf(Type plugin)",
+     "isStatic": true,
+     "summary": "Declared load priority (0 when there is no ).",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "PluginInfoAttribute",
    "name": "PluginInfoAttribute",
    "kind": "class",
@@ -75880,7 +77023,7 @@
    "summary": "Options for a plugin class.",
    "remarks": "",
    "file": "GTASDKNET/Base/PluginOptionsAttribute.cs",
-   "line": 13,
+   "line": 9,
    "members": [
     {
      "kind": "field",
@@ -75895,13 +77038,37 @@
      "note": ""
     },
     {
+     "kind": "field",
+     "name": "Priority",
+     "type": "int",
+     "init": null,
+     "sig": "public int Priority;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Load order: lower values are constructed first (default 0). Ties keep the order in which the assemblies were found, which is what a plugin that only has to come \"before the others\" needs. A declared dependency always wins over this number.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DependsOn",
+     "type": "string",
+     "init": null,
+     "sig": "public string DependsOn;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Comma-separated plugin identifiers this plugin needs. Each one is matched against the Id of and the class name (both, case-insensitively). If any of them is not going to be loaded, this plugin is skipped with a message in the log instead of running half-initialised: a plugin that continues without its dependency fails later, somewhere unrelated.",
+     "note": ""
+    },
+    {
      "kind": "constructor",
      "name": "PluginOptionsAttribute",
      "returns": "",
      "params": [],
      "sig": "public PluginOptionsAttribute()",
      "isStatic": false,
-     "summary": "Creates the attribute with its default values (own thread enabled).",
+     "summary": "Creates the attribute with its default values (own thread enabled, priority 0).",
      "returnsDoc": "",
      "note": ""
     }
@@ -76401,7 +77568,7 @@
    "summary": "Enum ScriptCommands (deriva de short). Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/ScriptCommands.cs",
-   "line": 368,
+   "line": 376,
    "members": [],
    "enumValues": [
     {
@@ -85320,6 +86487,18 @@
      "auto": true
     },
     {
+     "kind": "field",
+     "name": "Shared",
+     "type": "Scripting",
+     "init": "new Scripting()",
+     "sig": "public static readonly Scripting Shared = new Scripting();",
+     "isStatic": true,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Shared instance used by , so a plugin can write Game.Script[ScriptCommands.ADD_EXPLOSION].Call(...) without creating one. The instance holds no state ( is only used by the legacy path), so sharing it is safe.",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "InvokeVoid",
      "returns": "void",
@@ -85644,6 +86823,97 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Settings",
+   "name": "Settings",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Per-plugin configuration, read from a JSON file next to the plugin. A plugin declares a plain class with public fields or properties and default values; fills it from disk, keeping the default of every value the file does not mention. A missing file is not an error (the defaults are the configuration), and a malformed file is reported in the log and also falls back to the defaults: a typo in a configuration must never prevent the game from starting. File lookup, in order (relative to the folder that holds GTASDKNET.dll , i.e. the plugin folder): &lt;id&gt;.json &lt;id&gt;/plugin.json public sealed class MySettings { public int SpawnDistance = 5; // default, used when the file has no such key public string Message = \"Hello\"; public bool DrawHud = true; } var settings = Settings.Get&lt;MySettings&gt;(); // MiMod.json next to MiMod.net.dll",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Settings.cs",
+   "line": 40,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Get",
+     "returns": "T",
+     "params": [
+      {
+       "name": "new(",
+       "type": ") where T :",
+       "mods": [],
+       "summary": "New(.",
+       "auto": true
+      }
+     ],
+     "sig": "public static T Get<T>() where T : new()",
+     "isStatic": true,
+     "summary": "Loads the settings of the calling plugin. The identifier is the assembly name without the .net suffix the SDK forces on plugin assemblies ( MiMod.net.dll reads MiMod.json ).",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "SettingsBinder",
+   "name": "SettingsBinder",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Maps a parsed JSON object onto the fields and properties of a settings class. Kept separate from so it can be tested without touching the disk or the log.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/Settings.cs",
+   "line": 181,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Fill",
+     "returns": "int",
+     "params": [
+      {
+       "name": "target",
+       "type": "object",
+       "mods": [],
+       "summary": "Objetivo.",
+       "auto": true
+      },
+      {
+       "name": "source",
+       "type": "JsonValue",
+       "mods": [],
+       "summary": "Source.",
+       "auto": true
+      },
+      {
+       "name": "prefix",
+       "type": "string",
+       "mods": [],
+       "summary": "Prefix.",
+       "auto": true
+      },
+      {
+       "name": "problems",
+       "type": "IList<string>",
+       "mods": [],
+       "summary": "Problems.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int Fill(object target, JsonValue source, string prefix, IList<string> problems)",
+     "isStatic": true,
+     "summary": "Fills from and returns how many members were set. Unmatched keys are added to ; a bad value is reported there too and leaves the default in place.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],

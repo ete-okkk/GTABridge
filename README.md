@@ -52,20 +52,25 @@ using GTASDK;
 using GTASDK.ViceCity;
 
 [PluginInfo(Author = "you", Version = "1.0.0", Id = "HelloMoney", Game = "VC")]
-public class HelloPlugin : VCPlugin
+public class HelloPlugin : VCPlugin, IPlugin
 {
-    public HelloPlugin()
+    public void OnTick()
     {
-        GameTicking += OnTick;
+        if (!Game.IsPlaying) return;                 // menu, loading, death fade...
+        if (Game.Input.IsKeyJustPressed(Keys.F5))    // one shot per press
+            Game.Player.Money += 1000;
     }
 
-    private void OnTick()
-    {
-        if (IsKeyJustPressed(Keys.F5))
-            CWorld.Players[0].Money += 1000;
-    }
+    public void OnDraw() { }
+    public void Shutdown() { }
 }
 ```
+
+`Game` is the facade a new mod should start with: `Game.Player` (and
+`Game.Player.Vehicle`, `Game.Player.Money`), `Game.Input`, `Game.World`, `Game.Radar`,
+`Game.Camera`, `Game.Script`. Everything coming from the game is pointer-checked and returns
+`null` instead of crashing. Implementing `IPlugin` is optional: the loader wires
+`OnTick`/`OnDraw`/`Shutdown` for you (see [`docs/fachada-game.md`](docs/fachada-game.md)).
 
 Every field and method the SDK exposes is documented in the generated API reference in
 [`docs/web`](docs/web/) (open `docs/web/index.html`).
@@ -95,7 +100,7 @@ troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 47 tests: memory, layouts, SCM, manifest...
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 68 tests: memory, layouts, SCM, manifest, settings...
 .\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
 ```
 

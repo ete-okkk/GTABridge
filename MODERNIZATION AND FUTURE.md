@@ -234,6 +234,15 @@ Cada fase declara: **objetivo**, **entregables**, **criterio de aceptación** (v
 
 ### Fase 4 — API de entrada: `Game` + seguridad *(≈4 días · P1)*
 
+> **Estado: hecha** (ver `docs/fachada-game.md` y `AGENTS.md` §7). Entregado: `Game`
+> (`Player`/`PlayerInfo`/`IsPlaying`/`Camera`/`Script`/`Input`/`World`/`Radar` con
+> `Memory.IsReadable`/`TryReadPointer`), helpers (`CEntity.IsValid`, `CPed.Vehicle`,
+> `CVehicle.Driver`/pasajeros), `IPlugin` + despacho en `PluginsLoader`, `Settings.Get<T>` con
+> lector JSON propio, `[PluginOptions(Priority, DependsOn)]` resuelto en `PluginGraph` (testeado)
+> y el ejemplo `VCGameDemo`. **No incluido**: `Game.Hud` (el HUD sigue siendo
+> `GameEvents.Draw` + `CFont`), `readonly struct` de `CVector`/`CMatrix` (romper el layout
+> existente no compensa) y la cobertura XML al 80 % (ampliada, no cerrada).
+
 **Objetivo:** empezar un mod sin conocer `CWorld.Players[0]`, `CPools` ni `common.FindPlayerPed`.
 
 **Entregables**

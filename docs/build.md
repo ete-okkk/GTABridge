@@ -28,13 +28,13 @@ Si `dotnet` no existe, instala el **.NET SDK** desde <https://dotnet.microsoft.c
 ## 2. Compilar (3 comandos)
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + los 4 mods + tests + smoke, Debug
+dotnet build GTASDK.NET.Managed.slnf              # SDK + los 5 mods + tests + smoke, Debug
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a la carpeta del juego
 ```
 
 `GTASDK.NET.Managed.slnf` es una **filtro de soluciÃ³n**: la soluciÃ³n real (`GTASDK.NET.sln`) sin el
-proyecto C++/CLI, que no lo entiende el SDK de .NET. El SDK y los cuatro mods salen en
+proyecto C++/CLI, que no lo entiende el SDK de .NET. El SDK y los cinco mods salen en
 `<proyecto>\bin\<ConfiguraciÃ³n>\`.
 
 > `dotnet build GTASDK.NET.sln` tambiÃ©n funciona (la configuraciÃ³n `Any CPU` no selecciona el
@@ -215,7 +215,7 @@ El `.csproj` **completo** es esto:
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="GTASDK.NET.VC" Version="1.1.0" />
+    <PackageReference Include="GTASDK.NET.VC" Version="1.*" />
   </ItemGroup>
 </Project>
 ```
@@ -225,6 +225,10 @@ El `.csproj` **completo** es esto:
 `.props`/`.targets` todavÃ­a no existen. Sin estas lÃ­neas el primer build fallarÃ­a (`Keys` sin
 `System.Windows.Forms`) o generarÃ­a `MiMod.dll` en vez de `MiMod.net.dll`. El paquete los repite
 como red de seguridad para el resto de builds.
+
+La versión del `PackageReference` es **flotante** (`1.*`) a propósito: la plantilla no puede
+clavarse a una versión concreta del SDK porque se quedaría atrás en la siguiente publicación y el
+mod compilaría contra una API vieja sin avisar. Si quieres congelarla, cámbiala en tu proyecto.
 
 Si el mod vive **dentro de este repo** (como `VCTest`), no uses el paquete: `ProjectReference` a
 `GTASDKNET\GTASDKNET.csproj`, `<GTASDKDeploy>true</GTASDKDeploy>` y
@@ -277,7 +281,7 @@ Para probar sin publicar en nuget.org, instala la plantilla desde el `.nupkg` y 
 como fuente local en el `nuget.config` del mod:
 
 ```powershell
-dotnet new install .\artifacts\GTASDK.NET.VC.Templates.1.1.0.nupkg
+dotnet new install .\artifacts\GTASDK.NET.VC.Templates.1.2.0.nupkg
 ```
 
 ---

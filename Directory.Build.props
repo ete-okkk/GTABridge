@@ -28,15 +28,17 @@
       AssemblyVersion en un minor no aporta nada y solo arriesga. Lo que ve el usuario
       (banner, log, Explorador) es FileVersion/InformationalVersion = Version.
     -->
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <!-- Version limpia en el banner/log: sin "+<sha>" (el SHA es del ultimo commit, no del codigo). -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
     <!--
-      Documentacion XML: se emite en la Fase 4 (Game + cobertura de sumarios). Hasta
-      entonces el .xml no aporta IntelliSense util y CS1591 inundaria el log.
+      Documentacion XML: el paquete la emite (pack.ps1 pasa -p:GenerateDocumentationFile=true)
+      para que el modder tenga IntelliSense. En el build normal del repo sigue apagada porque la
+      cobertura de sumarios aun no llega al 100% y CS1591 inundaria el log; activarla sin cerrar
+      la cobertura es ruido, no informacion.
     -->
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
 

@@ -270,6 +270,23 @@ namespace GTASDK.ViceCity
             return Memory.ReadVector(BaseAddress + m_vecSafePosOffset + index * 12);
         }
 
+        /// <summary>
+        /// CPlayerInfo del jugador 1 (<c>CWorld::Players[0]</c>). En Vice City el jugador
+        /// principal es siempre el índice 0; <see cref="GetPlayerInfo"/> hace lo mismo pero
+        /// llamando a la función nativa.
+        /// </summary>
+        public CPlayerInfo PlayerInfo
+        {
+            get { return CPlayerInfo.Player1; }
+        }
+
+        /// <summary>Dinero del jugador 1 (atajo de <c>CWorld::Players[0].Money</c>).</summary>
+        public int Money
+        {
+            get { return CPlayerInfo.Player1.Money; }
+            set { CPlayerInfo.Player1.Money = value; }
+        }
+
         // --- Métodos ---
 
         /// <summary>Obtiene el CPlayerInfo de este CPlayerPed.</summary>

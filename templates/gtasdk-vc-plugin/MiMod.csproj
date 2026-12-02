@@ -25,7 +25,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="GTASDK.NET.VC" Version="1.1.0" />
+    <!--
+      Version flotante a proposito: la plantilla no puede pedir una version concreta del SDK
+      porque se quedaria atras en cuanto se publique la siguiente (y el mod compilaria contra
+      una API vieja sin saberlo). `1.*` resuelve el ultimo 1.x del feed configurado. Si
+      necesitas congelar una version, cambia esta linea en tu proyecto: es tuya.
+    -->
+    <PackageReference Include="GTASDK.NET.VC" Version="1.*" />
   </ItemGroup>
 
 </Project>

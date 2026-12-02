@@ -168,6 +168,14 @@ namespace GTASDK
             get { return new Command((short)opcode); }
         }
 
+        /// <summary>
+        /// Shared instance used by <see cref="GTASDK.Game.Script"/>, so a plugin can write
+        /// <c>Game.Script[ScriptCommands.ADD_EXPLOSION].Call(...)</c> without creating one.
+        /// The instance holds no state (<see cref="OpCode"/> is only used by the legacy
+        /// <see cref="Command"/> path), so sharing it is safe.
+        /// </summary>
+        public static readonly Scripting Shared = new Scripting();
+
         public class Command
         {
             public short OpCode;

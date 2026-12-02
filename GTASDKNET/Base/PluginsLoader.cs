@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -134,6 +134,13 @@ namespace GTASDK
                 }
             }
 
+            // Order + dependencies: a plugin whose DependsOn is not going to be loaded is
+            // dropped here (with a message) instead of running half-initialised.
+            var graphMessages = new List<string>();
+            classes = PluginGraph.Resolve(classes, graphMessages).ToList();
+            foreach (string message in graphMessages)
+                Diagnostics.Warn("[GTASDK.NET]   " + message);
+
             Classes = classes;
             RememberLoaded(classes, pluginBases);
 
@@ -155,7 +162,9 @@ namespace GTASDK
                             initMethod.Invoke(null, null);
                     }
 
-                    InvokeConstructor(plugin);
+                    object instance = InvokeConstructor(plugin);
+                    if (instance is IPlugin)
+                        AttachLifecycle((IPlugin)instance, plugin);
                 }
                 catch (Exception ex)
                 {
@@ -164,7 +173,7 @@ namespace GTASDK
             }
         }
 
-        private void InvokeConstructor(Type plugin)
+        private object InvokeConstructor(Type plugin)
         {
             ConstructorInfo constructor = null;
             object[] arguments = null;
@@ -197,7 +206,9 @@ namespace GTASDK
                 throw new MissingMethodException(
                     "Plugins must expose a public constructor taking string[] (command line) or none at all.");
 
-            if (OwnsThread(plugin))
+            // A lifecycle plugin is always built inline: OnTick can arrive before a constructor
+            // running on another thread has finished, and a half-built plugin is a crash.
+            if (OwnsThread(plugin) && !typeof(IPlugin).IsAssignableFrom(plugin))
             {
                 // Keep the previous behaviour: the plugin runs on its own thread so a
                 // long-running constructor cannot stall the SDK initialisation.
@@ -207,25 +218,97 @@ namespace GTASDK
                     IsBackground = true
                 };
                 thread.Start();
+                return null;
             }
-            else
-            {
-                // [PluginOptions(OwnThread = false)] runs the constructor inline (initialisation thread).
-                SafeConstruct(constructor, arguments);
-            }
+
+            // [PluginOptions(OwnThread = false)] runs the constructor inline (initialisation thread).
+            return SafeConstruct(constructor, arguments);
         }
 
-        private void SafeConstruct(ConstructorInfo constructor, object[] arguments)
+        private object SafeConstruct(ConstructorInfo constructor, object[] arguments)
         {
             try
             {
-                constructor.Invoke(arguments);
+                return constructor.Invoke(arguments);
             }
             catch (Exception ex)
             {
                 PluginEventsManager.Report(constructor.DeclaringType != null ? constructor.DeclaringType.FullName : "?", Unwrap(ex));
+                return null;
             }
         }
+
+        #region IPlugin lifecycle
+
+        private static readonly object LifecycleLock = new object();
+        private static readonly List<IPlugin> LifecyclePlugins = new List<IPlugin>();
+        private static bool _lifecycleHooked;
+
+        /// <summary>
+        /// Subscribes the <see cref="IPlugin"/> callbacks to the SDK events (once) and keeps the
+        /// instance alive: the events hold it, but keeping the list makes the intent explicit
+        /// and lets <see cref="PluginsLoader"/> stop calling it after a failure.
+        /// </summary>
+        private static void AttachLifecycle(IPlugin plugin, Type type)
+        {
+            lock (LifecycleLock)
+            {
+                if (!_lifecycleHooked)
+                {
+                    VCPlugin.GameTicking += DispatchTick;
+                    GameEvents.Draw += DispatchDraw;
+                    GameEvents.ExitGame += DispatchShutdown;
+                    _lifecycleHooked = true;
+                }
+
+                LifecyclePlugins.Add(plugin);
+            }
+
+            Diagnostics.Debug("[GTASDK.NET]   lifecycle " + DescribePlugin(type));
+        }
+
+        private static void DispatchTick()
+        {
+            IPlugin[] plugins; Snapshot(out plugins);
+            foreach (IPlugin plugin in plugins)
+                SafeCallback(plugin, plugin.OnTick);
+        }
+
+        private static void DispatchDraw()
+        {
+            IPlugin[] plugins; Snapshot(out plugins);
+            foreach (IPlugin plugin in plugins)
+                SafeCallback(plugin, plugin.OnDraw);
+        }
+
+        private static void DispatchShutdown()
+        {
+            IPlugin[] plugins; Snapshot(out plugins);
+            foreach (IPlugin plugin in plugins)
+                SafeCallback(plugin, plugin.Shutdown);
+        }
+
+        private static void Snapshot(out IPlugin[] plugins)
+        {
+            lock (LifecycleLock)
+                plugins = LifecyclePlugins.ToArray();
+        }
+
+        private static void SafeCallback(IPlugin plugin, Action callback)
+        {
+            try
+            {
+                callback();
+            }
+            catch (Exception ex)
+            {
+                // GameEvents isolates its own subscribers, but this dispatcher is a single
+                // subscriber calling N plugins: one failure must not skip the rest.
+                PluginEventsManager.Report(plugin.GetType().FullName, ex);
+            }
+        }
+
+        #endregion
 
         private static readonly object DescriptionsLock = new object();
         private static string _loadedDescriptions = "(none)";
