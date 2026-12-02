@@ -48,7 +48,7 @@ Los cinco proyectos gestionados (`GTASDKNET` + `VCTest`, `VCVehicleSpawner`, `VC
 dependencias son `PackageReference` y no queda ninguna ruta de máquina en el repo.
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + 4 mods (Debug)
+dotnet build GTASDK.NET.Managed.slnf              # SDK + 4 mods + tests + smoke (Debug)
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 .\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
@@ -639,7 +639,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 
 ### Fase 2 — detalles que no son obvios
 
-- **Dos `Deploy`, mismo contrato.** El del repo (`Directory.Build.targets`) sirve a los 4 mods de
+- **Dos `Deploy`, mismo contrato.** El del repo (`Directory.Build.targets`) sirve a los mods del
   ejemplo y copia solo el plugin + `GTASDKNET.dll`. El del paquete
   (`packaging/GTASDK.NET.VC/build/GTASDK.NET.VC.targets`) copia **todo** el output (plugin,
   `GTASDKNET.dll`, `EasyHook*.dll`, `System.*.dll`) porque un mod externo no tiene el runtime

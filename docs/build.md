@@ -28,7 +28,7 @@ Si `dotnet` no existe, instala el **.NET SDK** desde <https://dotnet.microsoft.c
 ## 2. Compilar (3 comandos)
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + los 4 mods, Debug
+dotnet build GTASDK.NET.Managed.slnf              # SDK + los 4 mods + tests + smoke, Debug
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a la carpeta del juego
 ```

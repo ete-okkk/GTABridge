@@ -6,7 +6,9 @@
       "VCTest\\VCTest.csproj",
       "VCVehicleSpawner\\VCVehicleSpawner.csproj",
       "VCTrainer\\VCTrainer.csproj",
-      "VCTerritory\\VCTerritory.csproj"
+      "VCTerritory\\VCTerritory.csproj",
+      "GTASDKNET.Tests\\GTASDKNET.Tests.csproj",
+      "GTASDKNET.Smoke\\GTASDKNET.Smoke.csproj"
     ]
   }
 }

@@ -29,13 +29,8 @@ jobs:
       - name: Restore toolchain
         run: dotnet --info
 
-      - name: Build SDK + sample mods
+      - name: Build SDK, samples, tests and smoke
         run: dotnet build GTASDK.NET.Managed.slnf -c Release --nologo -warnaserror
-
-      - name: Build tests and smoke plugin
-        run: |
-          dotnet build GTASDKNET.Tests\GTASDKNET.Tests.csproj -c Release --nologo -warnaserror
-          dotnet build GTASDKNET.Smoke\GTASDKNET.Smoke.csproj -c Release --nologo -warnaserror
 
       # Los tests que necesitan gta-vc.exe (fingerprint, bytes de las funciones) se
       # saltan solos cuando no hay juego instalado: en el runner no lo hay.
