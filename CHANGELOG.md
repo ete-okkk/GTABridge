@@ -39,6 +39,10 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ### Corregido
 
+- **Test `CallVirtualFunctionReadsTheRightSlot` (AV intermitente en CI).** El delegado que daba el
+  puntero de función era un temporal de `Marshal.GetFunctionPointerForDelegate<AddDelegate>(Add)`:
+  el GC podía recogerlo antes de la llamada indirecta y el thunk quedaba colgante. Ahora se guarda
+  en una variable y se mantiene vivo con `GC.KeepAlive` hasta después de invocarlo.
 - **`Settings` leía el JSON en `logs\`.** `PluginDirectory` usaba `Diagnostics.Directory`, que es la
   carpeta del log (`<plugins>\logs`), no la de los plugins: con la configuración por defecto ningún
   `MiMod.json` se encontraba y todo se quedaba en los valores por defecto (afectaba a `VCGameDemo` y

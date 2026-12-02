@@ -175,7 +175,12 @@ namespace GTASDKNET.Tests
         {
             IntPtr entries = Marshal.AllocHGlobal(3 * IntPtr.Size);
             IntPtr vtable = Marshal.AllocHGlobal(IntPtr.Size);
-            IntPtr fn = Marshal.GetFunctionPointerForDelegate<AddDelegate>(Add);
+
+            // The delegate must stay rooted: the thunk returned by
+            // GetFunctionPointerForDelegate dies with it, and the GC can collect a
+            // method-group temporary before the indirect call (intermittent AV in CI).
+            AddDelegate add = Add;
+            IntPtr fn = Marshal.GetFunctionPointerForDelegate(add);
             try
             {
                 for (int i = 0; i < 3; i++)
@@ -190,6 +195,7 @@ namespace GTASDKNET.Tests
             {
                 Marshal.FreeHGlobal(entries);
                 Marshal.FreeHGlobal(vtable);
+                GC.KeepAlive(add);
             }
         }
     }
