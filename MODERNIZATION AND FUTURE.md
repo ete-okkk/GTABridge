@@ -277,21 +277,28 @@ Cada fase declara: **objetivo**, **entregables**, **criterio de aceptación** (v
 
 ### Fase 5 — Mantenibilidad: símbolos y codegen *(≈2 días · P2)*
 
-**Objetivo:** una dirección se declara en un sitio, no en 2.223.
+**Objetivo:** que `Generated/` sea reproducible y que las listas enlazadas del juego no se lean a ciegas.
 
-**Entregables**
-1. Migrar los literales de `ViceCity/` y `Generated/` a `Base/offsets.json` (de 73 → cobertura real), con **constantes generadas** (`Addresses.g.cs`) para que el coste en runtime sea cero.
-2. **Publicar el generador de `Generated/`** como proyecto de consola (`tools/Generator`), hoy ausente del repo.
-3. Generalizar el patrón `TryRead` + validación de punteros de `CTheScripts`/`CRunningScript` a todas las listas enlazadas.
+**Estado (2026-12):**
+1. ~~Migrar los 2.223 literales de `ViceCity/` a `Base/offsets.json` + `Addresses.g.cs`.~~
+   **Descartado** por la decisión de `AGENTS.md` (solo VC 1.0 EN, direcciones hardcodeadas). `Addr` y
+   `offsets.json` se quedan como API opcional para herramientas, sin migración masiva.
+2. [x] **Generador de `Generated/` publicado** en `tools/Generator`: un spec JSON por tipo en
+   `tools/Generator/spec/`, emisor determinista (LF, salto final) y modo `--check`. La CI ejecuta
+   `dotnet run --project tools\Generator -- --check`; los 10 ficheros actuales se reproducen
+   exactamente (el único cambio fue normalizar el salto de línea final).
+3. [ ] Generalizar el patrón `TryRead` + validación de punteros de `CTheScripts`/`CRunningScript`
+   a todas las listas enlazadas.
 
 *(`SignatureScanner` eliminado del plan: con VC 1.0 EN fija no tiene caso de uso.)*
 
 **Criterio de aceptación**
-- Cero literales `0x` fuera de `Generated/` y `Addresses.g.cs` en `ViceCity/`.
-- Regenerar `Generated/` produce un diff vacío.
-- El Smoke sigue verde.
+- [x] Regenerar `Generated/` produce un diff vacío (lo verifica la CI).
+- [x] El Smoke sigue verde.
+- [ ] Cero literales `0x` fuera de `Generated/` — descartado junto con el punto 1.
 
-**Riesgo:** medio. Es un refactor masivo con mucho ruido en el diff; hacerlo **después** de tener tests (Fase 3) es obligatorio, no opcional.
+**Riesgo:** medio. La parte de codegen ya está cerrada; la validación de punteros se toca por
+listas concretas y con prueba en partida, no en un refactor global.
 
 ---
 

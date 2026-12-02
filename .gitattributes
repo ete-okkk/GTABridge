@@ -8,3 +8,8 @@
 
 docs/web/api.json             text eol=lf
 docs/web/content/api-data.js  text eol=lf
+
+# Generated/ lo produce tools/Generator y la CI comprueba que regenerar no cambia nada
+# ("Generated sources are up to date"). Se fuerza LF para que un checkout con
+# core.autocrlf no deje CRLF y haga fallar el paso aunque el contenido sea identico.
+GTASDKNET/Generated/**        text eol=lf

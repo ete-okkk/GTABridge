@@ -1,0 +1,9 @@
+{
+  "kind": "class",
+  "name": "CPed",
+  "size": "0x0",
+  "newSize": true,
+  "hookNew": true,
+  "fields": [],
+  "members": []
+}

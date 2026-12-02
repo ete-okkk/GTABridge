@@ -29,7 +29,8 @@ packaging/                 ← csproj de los paquetes; packaging/GTASDK.NET.VC/b
 templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente del paquete de plantillas)
 GTASDKNET.Tests/           ← tests xUnit fuera del juego (net48, x86)
 GTASDKNET.Smoke/           ← plugin de verificación en partida (GTASDK_SMOKE=1, F7)
-.github/workflows/ci.yml   ← CI: build + tests + docs al día + paquetes
+tools/Generator/           ← genera GTASDKNET\Generated desde spec JSON (net8; fuera del .slnf)
+.github/workflows/ci.yml   ← CI: build + tests + docs al día + Generated al día + paquetes
 local.props                ← overrides de la máquina (gitignored, ver local.props.example)
 ```
 
@@ -54,6 +55,8 @@ dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 .\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj # tests fuera del juego (Fase 3)
+dotnet run --project tools\Generator              # regenera GTASDKNET\Generated\ViceCity
+dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
 .\release.ps1 -Version 1.2.0                       # tests + paquetes + zip (Fase 3)
 ```
 
@@ -140,6 +143,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 - **Clases por juego**: `namespace GTASDK.ViceCity` / `.III` / `.SanAndreas`. Raíz `GTASDK` (`Memory`, `Scripting`, `Main`, atributos).
 - **Entidades = `partial class` con `public int BaseAddress`** + ctor `(IntPtr)`. Dos mitades:
   - `ViceCity/CPed.fields.cs` (mano) y `Generated/ViceCity/CPed.Fields.cs` (offsets) → **el generado usa `// Nombre at offset 0xNN`, const `_Size`, y `MethodImpl(AggressiveInlining)` en cada getter/setter**. Respeta ese patrón exacto.
+  - **`Generated/` no se edita a mano**: el tipo vive en `tools/Generator/spec/<Tipo>.json` y se regenera con `dotnet run --project tools\Generator`; la CI ejecuta `-- --check` y falla si hay diff. Formato del spec en `tools/Generator/README.md`.
   - Métodos nativos: `[UnmanagedFunctionPointer(CallingConvention.ThisCall)] delegate void X(IntPtr _this, ...)` y llamar con `Memory.CallFunction<...>(0xADDRESS)((IntPtr)BaseAddress, args)`. `Cdecl` cuando no hay `this`.
 - **Eventos**: cada base de juego tiene `public static event GameTickingHanlder GameTicking;` y se suscribe `GameTicking += MiTick;` en el ctor del plugin.
 - **Lanzar eventos**: SIEMPRE `PluginEventsManager.SafeInvoke(GameTicking)` (nunca `?.Invoke()`): aísla excepciones por suscriptor.
@@ -592,7 +596,7 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 
 ### Fase H — Tooling
 - [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 70 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
-- [ ] Publicar el generador de `Generated/*.cs` como proyecto de consola (lee JSON de offsets y emite los partials).
+- [x] **Generador de `Generated/`** publicado en `tools/Generator` (net8, fuera del `.slnf`): un JSON por tipo en `tools/Generator/spec/`, emisor determinista (LF y salto final) y `--check` en CI ("regenerar = diff vacío"). Reproduce byte a byte los 10 ficheros de `Generated/ViceCity`; el único cambio fue normalizar el salto de línea final. No se referencia desde el runtime.
 - [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTASDK.NET.VC` + plantilla).
 - [x] README con quickstart y ejemplos reales.
 

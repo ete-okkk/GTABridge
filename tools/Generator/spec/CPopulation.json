@@ -1,0 +1,131 @@
+{
+  "kind": "class",
+  "name": "CPopulation",
+  "size": "0x0",
+  "fields": [
+    { "kind": "static", "native": "int", "name": "AllRandomPedsThisType", "address": "0x694DC4" },
+    { "kind": "static", "native": "unsigned int", "name": "MaxNumberOfPedsInUse", "address": "0x694DC8" },
+    { "kind": "static", "native": "unsigned char", "name": "CountDownToPedsAtStart", "address": "0xA10AE9" },
+    { "kind": "static", "native": "unsigned int", "name": "TotalPeds", "address": "0xA1069C" },
+    { "kind": "static", "native": "unsigned int", "name": "TotalCivPeds", "address": "0x97F284" },
+    { "kind": "static", "native": "unsigned int", "name": "TotalGangPeds", "address": "0x94DDB8" },
+    { "kind": "static", "native": "unsigned int", "name": "TotalCarPassengerPeds", "address": "0xA0FD3C" },
+    { "kind": "static", "native": "unsigned int", "name": "TotalMissionPeds", "address": "0x9B5F70" },
+    { "kind": "static", "native": "unsigned int", "name": "NumCivMale", "address": "0x978800" },
+    { "kind": "static", "native": "unsigned int", "name": "NumCivFemale", "address": "0x9B5F50" },
+    { "kind": "static", "native": "unsigned int", "name": "NumCop", "address": "0x94DDCC" },
+    { "kind": "static", "native": "unsigned int", "name": "NumEmergency", "address": "0xA0D1D0" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang1", "address": "0x9786DC" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang2", "address": "0x9786D4" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang3", "address": "0x9786D8" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang4", "address": "0x978708" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang5", "address": "0x97870C" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang6", "address": "0x9786E0" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang7", "address": "0x9786E8" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang8", "address": "0x9786C8" },
+    { "kind": "static", "native": "unsigned int", "name": "NumGang9", "address": "0x9786CC" },
+    { "kind": "static", "native": "unsigned int", "name": "NumDummy", "address": "0x9785F0" },
+    { "kind": "static", "native": "float", "name": "PedDensityMultiplier", "address": "0x694DC0" },
+    { "kind": "static", "native": "bool", "name": "ZoneChangeHasHappened", "address": "0xA10B31" },
+    { "kind": "static", "native": "unsigned int", "name": "NumMiamiViceCops", "address": "0x9753FC" }
+  ],
+  "members": [
+    { "kind": "method", "name": "AddDeadPedInFrontOfCar", "return": "CPed*", "managedReturn": "CPed",
+      "address": "0x53B180", "convention": "Cdecl",
+      "params": [
+        { "native": "CVector&", "name": "posn" },
+        { "native": "CVehicle*", "name": "vehicle", "wrap": "CVehicle" }
+      ] },
+    { "kind": "method", "name": "AddPed", "return": "CPed*", "managedReturn": "CPed",
+      "address": "0x53B600", "convention": "Cdecl",
+      "params": [
+        { "native": "ePedType", "name": "pedType" },
+        { "native": "unsigned int", "name": "modelIndex" },
+        { "native": "CVector&", "name": "posn" },
+        { "native": "int", "name": "arg3" }
+      ] },
+    { "kind": "method", "name": "AddPedInCar", "return": "CPed*", "managedReturn": "CPed",
+      "address": "0x53A8A0", "convention": "Cdecl",
+      "params": [
+        { "native": "CVehicle*", "name": "vehicle", "wrap": "CVehicle" },
+        { "native": "bool", "name": "driver" }
+      ] },
+    { "kind": "method", "name": "AddToPopulation", "return": "void", "address": "0x53BA80", "convention": "Cdecl",
+      "params": [
+        { "native": "float", "name": "arg0" },
+        { "native": "float", "name": "arg1" },
+        { "native": "float", "name": "arg2" },
+        { "native": "float", "name": "arg3" }
+      ] },
+    { "kind": "method", "name": "CanJeerAtStripper", "return": "int", "address": "0x53A670", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "modelIndex" } ] },
+    { "kind": "method", "name": "CanSolicitPlayerInCar", "return": "int", "address": "0x53A6A0", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "modelIndex" } ] },
+    { "kind": "method", "name": "CanSolicitPlayerOnFoot", "return": "int", "address": "0x53A6C0", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "modelIndex" } ] },
+    { "kind": "method", "name": "ChooseCivilianCoupleOccupations", "return": "void", "address": "0x53AE90", "convention": "Cdecl",
+      "params": [
+        { "native": "int", "name": "arg0" },
+        { "native": "int&", "name": "arg1" },
+        { "native": "int&", "name": "arg2" }
+      ] },
+    { "kind": "method", "name": "ChooseCivilianOccupation", "return": "int", "address": "0x53B070", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "arg0" } ] },
+    { "kind": "method", "name": "ChooseNextCivilianOccupation", "return": "int", "address": "0x53AFD0", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "arg0" } ] },
+    { "kind": "method", "name": "ConvertAllObjectsToDummyObjects", "return": "void", "address": "0x53D430", "convention": "Cdecl" },
+    { "kind": "method", "name": "ConvertToDummyObject", "return": "void", "address": "0x53D290", "convention": "Cdecl",
+      "params": [ { "native": "CObject*", "name": "aobject" } ] },
+    { "kind": "method", "name": "ConvertToRealObject", "return": "void", "address": "0x53D340", "convention": "Cdecl",
+      "params": [ { "native": "CDummyObject*", "name": "dummyObject" } ] },
+    { "kind": "method", "name": "GeneratePedsAtStartOfGame", "return": "void", "address": "0x53E3E0", "convention": "Cdecl" },
+    { "kind": "method", "name": "Initialise", "return": "void", "address": "0x53EAF0", "convention": "Cdecl" },
+    { "kind": "method", "name": "IsFemale", "return": "int", "address": "0x53AD50", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "modelIndex" } ] },
+    { "kind": "method", "name": "IsMale", "return": "int", "address": "0x53ADF0", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "modelIndex" } ] },
+    { "kind": "method", "name": "IsSkateable", "return": "int", "address": "0x53ACA0", "convention": "Cdecl",
+      "params": [ { "native": "CVector&", "name": "point" } ] },
+    { "kind": "method", "name": "IsSunbather", "return": "int", "address": "0x53A6F0", "convention": "Cdecl",
+      "params": [ { "native": "int", "name": "modelIndex" } ] },
+    { "kind": "method", "name": "LoadPedGroups", "return": "void", "address": "0x53E9C0", "convention": "Cdecl" },
+    { "kind": "method", "name": "ManagePopulation", "return": "void", "address": "0x53D690", "convention": "Cdecl" },
+    { "kind": "method", "name": "PlaceCouple", "return": "void", "address": "0x5388F0", "convention": "Cdecl",
+      "params": [
+        { "native": "ePedType", "name": "pedType1" },
+        { "native": "int", "name": "modelIndex1" },
+        { "native": "ePedType", "name": "pedType2" },
+        { "native": "int", "name": "modelIndex2" },
+        { "native": "CVector", "name": "posn" }
+      ] },
+    { "kind": "method", "name": "PlaceGangMembersInCircle", "return": "void", "address": "0x5397F0", "convention": "Cdecl",
+      "params": [
+        { "native": "ePedType", "name": "pedType" },
+        { "native": "int", "name": "modelIndex" },
+        { "native": "CVector&", "name": "posn" }
+      ] },
+    { "kind": "method", "name": "PlaceGangMembersInFormation", "return": "void", "address": "0x539FC0", "convention": "Cdecl",
+      "params": [
+        { "native": "ePedType", "name": "pedType" },
+        { "native": "int", "name": "modelIndex" },
+        { "native": "CVector&", "name": "posn" }
+      ] },
+    { "kind": "method", "name": "PlaceMallPedsAsStationaryGroup", "return": "void", "address": "0x538E90", "convention": "Cdecl",
+      "params": [
+        { "native": "CVector&", "name": "posn" },
+        { "native": "int", "name": "modelIndex" }
+      ] },
+    { "kind": "method", "name": "RemovePed", "return": "void", "address": "0x53B160", "convention": "Cdecl",
+      "params": [ { "native": "CPed*", "name": "ped", "wrap": "CPed" } ] },
+    { "kind": "method", "name": "RemovePedsIfThePoolGetsFull", "return": "void", "address": "0x53D560", "convention": "Cdecl" },
+    { "kind": "method", "name": "TestSafeForRealObject", "return": "int", "address": "0x53CF80", "convention": "Cdecl",
+      "params": [ { "native": "CDummyObject*", "name": "dummyObject" } ] },
+    { "kind": "method", "name": "Update", "return": "void", "address": "0x53E5F0", "convention": "Cdecl",
+      "params": [ { "native": "bool", "name": "generatePeds" } ] },
+    { "kind": "method", "name": "UpdatePedCount", "return": "void", "address": "0x53A720", "convention": "Cdecl",
+      "params": [
+        { "native": "ePedType", "name": "pedType" },
+        { "native": "unsigned char", "name": "updateState" }
+      ] }
+  ]
+}

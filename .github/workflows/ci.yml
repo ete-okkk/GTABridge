@@ -50,6 +50,16 @@ jobs:
             exit 1
           }
 
+      # Fase 5: Generated/ es salida de tools/Generator, no codigo editado a mano.
+      - name: Generated sources are up to date
+        shell: pwsh
+        run: |
+          dotnet run --project tools\Generator -c Release -- --check
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "GTASDKNET/Generated no esta regenerado: corre 'dotnet run --project tools/Generator'" -ForegroundColor Red
+            exit 1
+          }
+
       - name: Pack NuGet
         shell: pwsh
         run: |
