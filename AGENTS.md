@@ -25,7 +25,7 @@ y sus métodos llaman a las funciones del binario.
   streaming explícito; limpieza completa con **U**). Fase 2 **cerrada en partida**: `MissionScope`
   con limpieza automática por script, `Roads` y `Zone` validados con **R** (taxi, nodo con rumbo,
   limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). `Gang`, `Garage`, `Restart`, `Phone`, `Txd`
-  se ejercitan con el lote **H** de `VCGameplayDemo` (pendiente de la pasada en partida); los
+  se ejercitan con el lote **B** de `VCGameplayDemo` (pendiente de la pasada en partida); los
   vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen pendientes. El catálogo de Fase 1
   (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) quedó **Verified** con
   el tour **G** de `VCGameplayDemo` (log y confirmación visual).

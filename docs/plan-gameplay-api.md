@@ -686,7 +686,7 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > automática a los 6 s y la zona real (`STREET3`, `LEVEL_BEACH`, densidades 10/12); el fallo de
 > `Zone.At` tratando el `CZone*` como índice quedó documentado y corregido en
 > `gameplay-implementacion.md` §5.18. `Gang`, `Garage`, `Restart`, `Phone`, `Txd` se ejercitan
-> con el lote **H** de la demo (pendiente de la pasada en partida, §6.8); los vehículos especiales
+> con el lote **B** de la demo (pendiente de la pasada en partida, §6.8); los vehículos especiales
 > siguen `Implementado`. El tour **G** quedó cerrado: `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`,
 > `Camera` y `Audio` están `Verified` tras el log y la confirmación visual (§6.7).
 

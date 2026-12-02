@@ -20,13 +20,13 @@ namespace VCGameplayDemo
     ///   <item>Run a catalog tour with <b>G</b>: <see cref="MapObject"/>, <see cref="Pickup"/>,
     ///     <see cref="Stats"/>, <see cref="Hud"/>, <see cref="Fx"/>, <see cref="Camera"/> and
     ///     <see cref="Audio"/>, also inside a <see cref="MissionScope"/>.</item>
-    ///   <item>Run the stateful batch with <b>H</b>: <see cref="Gang"/>, <see cref="Txd"/>,
+    ///   <item>Run the stateful batch with <b>B</b>: <see cref="Gang"/>, <see cref="Txd"/>,
     ///     <see cref="Phone"/>, <see cref="Garage"/> and <see cref="Restart"/>.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.0", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,H",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.1", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
     public sealed class GameplayDemoScript : Script
@@ -111,7 +111,7 @@ namespace VCGameplayDemo
 
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
-                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, H = estado, U = salir.", 8000);
+                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, B = estado, U = salir.", 8000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -188,7 +188,7 @@ namespace VCGameplayDemo
                         yield return CatalogTour();
                     }
 
-                    if (Game.Input.IsKeyJustPressed(Keys.H))
+                    if (Game.Input.IsKeyJustPressed(Keys.B))
                     {
                         // Stateful batch: gang table, txd, phone, garage and restart. It reads
                         // before writing so the world ends the pass exactly as it started.

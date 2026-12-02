@@ -13,7 +13,7 @@
 > densidades 10/12). El tour **G** quedó cerrado: `MapObject`, `Pickup`, `Stats`, `Audio`,
 > `Camera`, `Fx` y `Hud` están `Verified` (log y confirmación visual). `Gang`, `Garage`, `Restart`,
 > `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/`Plane`/`Tank` están implementados y pendientes de una
-> pasada específica (lote **H**). Tests puros en verde (128). Los métodos del catálogo que la demo
+> pasada específica (lote **B**). Tests puros en verde (128). Los métodos del catálogo que la demo
 > no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
@@ -64,7 +64,7 @@
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
-| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Implementado; lote **H** de la demo listo, pendiente de la pasada en partida (§6.8) |
+| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Implementado; lote **B** de la demo listo, pendiente de la pasada en partida (§6.8) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
 | Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (128 casos totales, 18 de gameplay) |
@@ -629,8 +629,9 @@ entidades, no deshace ajustes globales.
 
 ### 5.19 Un `string` crudo en `ScriptCall` lanza `NotSupportedException`
 
-- **Síntoma:** al pulsar **H**, el lote llegaba a `Txd.LoadDictionary("fronten1")` y el script
-  moría con `System.NotSupportedException: 'System.String' has no script command representation`
+- **Síntoma:** al pulsar **H** (la tecla del lote en ese momento), el script llegaba a
+  `Txd.LoadDictionary("fronten1")` y moría con
+  `System.NotSupportedException: 'System.String' has no script command representation`
   (log 2026-12-02 19:22). El juego seguía vivo; solo se detenía la demo.
 - **Causa:** los opcodes de script no aceptan `string` de .NET: el argumento tiene que ser un
   `ScriptString` (8 bytes fijos, sin tag). `Txd.LoadDictionary`/`LoadSprite` pasaban `string`
@@ -643,7 +644,9 @@ entidades, no deshace ajustes globales.
   (los strings SCM son 7 caracteres + terminador; `fronten1` son 8 y se habría truncado a
   `fronten`). La demo usa ahora `intro`, que cabe. Se añadieron dos tests puros (130 en total)
   que comprueban que ambos helpers rechazan nombres/claves malas fuera del juego.
-- **Prueba:** build y tests en verde; falta la pasada en partida con **H**.
+- **Extra:** el arranque avisó de que **H** también estaba declarada por `VCTrainer` (mostrar/ocultar
+  su HUD); pulsarla ejecutaba las dos cosas. El lote pasa a la tecla **B** para no chocar.
+- **Prueba:** build y tests en verde; falta la pasada en partida con **B**.
 - **Regla:** todo argumento de tipo `string` que viaje a un opcode debe pasar por `ScriptString` y
   respetar el límite de 7 caracteres. Los nombres de modelo no van por ahí (se resuelven a id).
 
@@ -673,7 +676,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 2. Arranca VC 1.0 EN y **carga una partida** (no vale el menú).
 3. A los pocos segundos debe aparecer el mensaje
    `GTASDK.Gameplay: cargando male01...` y después
-   `Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, H = estado, U = salir.`
+   `Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, B = estado, U = salir.`
 4. Debe haber un ped cerca del jugador, con un M4, y un blip rojo en el radar.
 5. Pulsa **T**: aparece un territorio de 60×60 con un área morada translúcida y borde en el
    radar y en el mapa (abre el mapa con **Esc**), además de un blip rojo. Sal del cuadrado y
@@ -691,7 +694,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
    con blip azul, enseñar una ayuda del HUD, agitar la cámara y dibujar una corona durante 2 s, y
    terminar con la melodía de misión superada. A los pocos segundos el objeto, el pickup, sus
    blips y el modelo deben desaparecer solos; la ayuda y la corona son efectos del juego.
-9. Pulsa **H**: lote de estado. Lee los nueve slots de `Gang`, reescribe el cubano con sus mismos
+9. Pulsa **B**: lote de estado. Lee los nueve slots de `Gang`, reescribe el cubano con sus mismos
    valores, carga y retira el diccionario `intro`, busca un teléfono público cerca del jugador
    (si no hay, avisa), lo hace sonar 1,2 s y lo apaga, crea un garaje de script fuera del mapa
    (una sola vez por sesión, porque VC no tiene comando para destruirlo) y lo abre/cierra, y
@@ -836,7 +839,7 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 
 ### 6.8 Criterio de cierre del lote de estado — **pendiente**
 
-- [ ] **H** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
+- [ ] **B** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
 - [ ] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
       romper el HUD ni el radar.
 - [ ] `Phone.Grab` encuentra una cabina (o avisa de que no hay ninguna cerca); `TurnOn` la hace
@@ -853,7 +856,7 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 ## 7. Próximos pasos
 
 1. **Fase 2 cerrada** (§6.6). Siguiente pasada en partida: `Gang`/`Garage`/`Restart`/`Phone`/
-   `Txd` (lote **H** de la demo) y los vehículos especiales, que cambian estado global y
+   `Txd` (lote **B** de la demo) y los vehículos especiales, que cambian estado global y
    necesitan escenarios concretos.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
