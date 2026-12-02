@@ -432,15 +432,21 @@ del JSON sin reiniciar y el dev loop cerró, desplegó y relanzó el juego con e
    y las siguientes se cuentan (`OnceCount`, `ResetOnce`; el total va al `context.txt` del crash).
 3. [x] **Apagado real de `IPlugin`**: `PluginsLoader` consulta `GameEvents.IsPluginEnabled` en el
    despacho (vía rápida si no hay ninguno desactivado) y acepta el `Id` además del nombre de tipo.
-4. [ ] **Teclas declaradas**: `Hotkeys = "F5,F7"` en `PluginInfo`; al arrancar se avisa si dos plugins
-   declaran la misma tecla.
+4. [x] **Teclas declaradas**: `Hotkeys = "F5,F7"` en `PluginInfo`; al arrancar se avisa si dos plugins
+   declaran la misma tecla. No registra nada: es documentación y diagnóstico.
 5. [ ] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
    vieron (`RestartGame`, `CCutsceneMgr.Running`, transición de estado del jugador).
 
 **Validación M2.1–M2.3:** `Diagnostics.Once` y el contexto/tinte de log cubiertos por tests fuera del
-juego (106); los alias de `SetPluginEnabled` también. Falta la prueba en partida: `VCTest` (F3)
-desactiva `VCTrainer` y `VCGameDemo` y (F1) dispara cinco veces el mismo `Once`; en el log deben verse
-las líneas `[VCTest]` y una sola repetición del aviso.
+juego (108); los alias de `SetPluginEnabled` también. **Probado en partida (2026-12):** F1 escribió
+el aviso una sola vez y `[once] count=5`; F3 alternó `VCTrainer`/`VCGameDemo` (False/True) y todas
+las líneas salieron con el prefijo `[VCTest]`. Los cierres que aparecieron durante la prueba eran del
+script de misiones de CLEO (`RpAnimBlendClumpGetAssociation`, con la pila llena de frames de
+`cleo_redux.asi`), no del SDK: con `cleo\Mod` fuera de la carpeta de CLEO la sesión se mantuvo viva.
+
+**Validación M2.4:** los ejemplos declaran `F6` (`VCGameDemo` y `VCVehicleSpawner`) y `F7`
+(`GTASDKNET.Smoke` y `VCVehicleSpawner`); el log de arranque muestra los dos avisos de conflicto sin
+que nadie haya pulsado nada. Tests de `ParseHotkeys` y del aviso único por conflicto (108).
 
 **Criterio de aceptación:** dos mods con la misma tecla lo dicen en el log; `SetPluginEnabled("MiMod",
 false)` detiene de verdad su tick; guardar/cargar deja evidencia suficiente para el triage.
@@ -635,7 +641,7 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
 | 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
 
-**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 validada, M2.1–M2.3 implementadas)**. Pendiente
+**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 y M2.1–M2.4 validadas, M2.5 pendiente)**. Pendiente
 de la puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto
 de requisitos ya están cubiertos.
 

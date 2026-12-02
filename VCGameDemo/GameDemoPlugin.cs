@@ -25,6 +25,7 @@ namespace VCGameDemo
     /// </list>
     /// </summary>
     [PluginInfo(Author = "GTASDK.NET", Version = "1.0.0", Id = "VCGameDemo", Game = "VC",
+        Hotkeys = "F6,Shift+F6",
         Description = "Ejemplo minimo usando solo la fachada Game.")]
     public class GameDemoPlugin : VCPlugin, IPlugin
     {

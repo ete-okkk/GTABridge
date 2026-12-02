@@ -28,7 +28,7 @@ namespace VCTerritory
     /// <para><b>Teclas</b>: <c>F9</c> overlay on/off · <c>F10</c> cuadrado en el jugador ·
     /// <c>F11</c> zona real del juego. Entra en un territorio enemigo y quédate dentro 12 s para capturarlo.</para>
     /// </summary>
-    [PluginInfo(Author = "EightyVice", Version = "1.0")]
+    [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "F9,F10,F11")]
     public class VCTerritory : VCPlugin
     {
         // =====================================================================

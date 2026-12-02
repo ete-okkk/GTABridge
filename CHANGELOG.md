@@ -36,6 +36,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`VCTest`**: F3 desactiva/reactiva `VCTrainer` y `VCGameDemo` en caliente (eventos y ciclo de vida
   `IPlugin`) y F1 demuestra `Once` (cinco llamadas, un solo aviso); sus mensajes pasan por
   `Diagnostics` para verse con el prefijo.
+- **Teclas declaradas**: `PluginInfo.Hotkeys` documenta las teclas de cada plugin y el loader avisa
+  al arrancar si dos declaran la misma (los ejemplos ya declaran `F6`/`F7` duplicados). No registra
+  ni intercepta nada: cada plugin sigue consultando sus teclas.
 
 ### Corregido
 

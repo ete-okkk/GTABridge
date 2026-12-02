@@ -150,6 +150,17 @@ GameEvents.SetPluginEnabled("VCTrainer", true);    // reanuda
 Desactivar un nombre que no está instalado no es un error: un mod puede apagar un plugin opcional
 sin comprobar antes si está cargado.
 
+## Teclas declaradas
+
+`[PluginInfo(Hotkeys = "F5,F7")]` declara las teclas que atiende el plugin. Es documentación y
+diagnóstico: al arrancar el SDK escribe qué teclas declara cada uno y **avisa si dos plugins declaran
+la misma**. No registra ni intercepta nada; cada plugin sigue consultando sus propias teclas:
+
+```csharp
+[PluginInfo(Author = "yo", Version = "1.0", Hotkeys = "F5,F7")]
+public class MiMod : VCPlugin { ... }
+```
+
 ## Orden de carga dependencias
 
 ```csharp

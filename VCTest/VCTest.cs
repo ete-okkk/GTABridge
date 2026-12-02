@@ -18,7 +18,7 @@ namespace VCTest
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// </summary>
-    [PluginInfo(Author = "EightyVice", Version = "1.0")]
+    [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "F1,F2,F3,F8,Insert,Delete")]
     public class VCTest : VCPlugin
     {
         /// <summary>Ajustes de ejemplo para probar la recarga en caliente (VCTest.json).</summary>

@@ -21,7 +21,7 @@ namespace VCVehicleSpawner
     /// se comprueba con <see cref="CModelInfo.IsVehicleModel"/> y el color se elige
     /// con <see cref="CVehicleModelInfo.ChooseVehicleColour"/>.
     /// </summary>
-    [PluginInfo(Author = "EightyVice", Version = "1.0")]
+    [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "F5,F6,F7")]
     public class VCVehicleSpawner : VCPlugin
     {
         /// <summary>Nombres de modelo (vehicles.ide, en minúsculas tal como los ve CModelInfo).</summary>

@@ -77061,7 +77061,7 @@
    "summary": "Describes a plugin. Everything except and is optional: plugins written before these fields existed keep working unchanged. The SDK reads this attribute at load time to log the plugin version (needed to reproduce a bug report), to honour GTASDK_DISABLE and to refuse a plugin built for another game or for a newer SDK with an actionable message instead of a MissingMethodException later on.",
    "remarks": "",
    "file": "GTASDKNET/Base/PluginInfoAttribute.cs",
-   "line": 30,
+   "line": 31,
    "members": [
     {
      "kind": "field",
@@ -77145,6 +77145,18 @@
      "isConst": false,
      "isReadonly": false,
      "summary": "One-line description of what the plugin does.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Hotkeys",
+     "type": "string",
+     "init": null,
+     "sig": "public string Hotkeys;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Comma-separated keys the plugin handles, e.g. \"F5,F7\" or \"F6,Shift+F6\" . It is documentation for the user and for the SDK: at startup it warns when two plugins declare the same key, but it does not register or intercept anything (each plugin keeps polling its own keys).",
      "note": ""
     }
    ],

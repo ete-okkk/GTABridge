@@ -27,6 +27,7 @@ namespace GTASDKNET.Smoke
         Version = "1.0.0",
         Id = "GTASDKNET.Smoke",
         Game = "VC",
+        Hotkeys = "F7",
         Description = "Verificacion en partida del SDK (eventos, entidades, overlay D3D8).")]
     public class SmokePlugin : VCPlugin, IPlugin
     {

@@ -143,6 +143,7 @@ namespace GTASDK
 
             Classes = classes;
             RememberLoaded(classes, pluginBases);
+            ReportHotkeys(classes);
 
             // The SDK hooks must be installed exactly once per game, not once per plugin:
             // every extra install would hook the same address again and duplicate the events.
@@ -400,6 +401,63 @@ namespace GTASDK
         {
             lock (DescriptionsLock)
                 return _loadedDescriptions;
+        }
+
+        /// <summary>
+        /// Reports the hotkeys declared with <see cref="PluginInfoAttribute.Hotkeys"/> and warns
+        /// when two plugins declare the same one. The SDK does not register them: the warning
+        /// exists so a conflict is visible in the log instead of being discovered in game.
+        /// </summary>
+        internal static void ReportHotkeys(IEnumerable<Type> classes)
+        {
+            if (classes == null)
+                return;
+
+            var declared = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (Type type in classes)
+            {
+                PluginInfoAttribute info = type.GetCustomAttribute<PluginInfoAttribute>();
+                if (info == null || string.IsNullOrEmpty(info.Hotkeys))
+                    continue;
+
+                string label = !string.IsNullOrEmpty(info.Id) ? info.Id : type.Name;
+                var own = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (string key in ParseHotkeys(info.Hotkeys))
+                {
+                    string normalized = key.ToUpperInvariant();
+                    if (!own.Add(normalized))
+                        continue; // the same key twice in one attribute is not a conflict
+
+                    string owner;
+                    if (declared.TryGetValue(normalized, out owner))
+                    {
+                        Diagnostics.Warn("[GTASDK.NET] hotkey " + key + " declared by " +
+                            owner + " and " + label + " (both react when the game has focus)");
+                    }
+                    else
+                    {
+                        declared[normalized] = label;
+                        Diagnostics.Debug("[GTASDK.NET]   hotkey " + key + " -> " + label);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Splits <c>"F5, F7;F9"</c> into its keys, trimming the blanks.</summary>
+        internal static IEnumerable<string> ParseHotkeys(string hotkeys)
+        {
+            if (string.IsNullOrEmpty(hotkeys))
+                yield break;
+
+            string[] parts = hotkeys.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string key = parts[i].Trim();
+                if (key.Length != 0)
+                    yield return key;
+            }
         }
 
         private static void RememberLoaded(IList<Type> classes, Type[] pluginBases)

@@ -147,7 +147,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 - **Minidump**: `AddVectoredExceptionHandler` + `dbghelp!MiniDumpWriteDump` (sin tocar el loader) → `logs\crash-<fecha>\{dump.dmp, session.log, context.txt}`. **Trampa resuelta**: el `ExceptionParam` de `MiniDumpWriteDump` es **`MINIDUMP_EXCEPTION_INFORMATION`** (ThreadId + `EXCEPTION_POINTERS*` + `ClientPointers=0`), **no** un `EXCEPTION_POINTERS`; pasar el struct equivocado da `FALSE` + `ERROR_PARTIAL_COPY` (299) y un `dump.dmp` de 0 bytes. Además el volcado se hace **en un hilo auxiliar** con espera acotada (20 s): en el hilo del VEH dbghelp falla.
 - **Interruptores** (leídos una vez en `Diagnostics.Init`, todos opcionales): `GTASDK_LOG=0`, `GTASDK_LOGLEVEL`, `GTASDK_LOGDIR`, `GTASDK_CONSOLE=0`, `GTASDK_SAFEMODE=1` (ni hooks ni plugins), `GTASDK_DISABLE=Id1,Id2`, `GTASDK_MINIDUMP=0`, `GTASDK_ALLOWPATCHEDEXE=1`, `GTASDK_D3D8_OVERLAY` (el overlay D3D8 está **desactivado por defecto**; `=1`/`on`/`true` o el marcador `d3d8_overlay.on` lo activan).
 - **Puerta del fingerprint** (plan §2.4): si `GameInfo.Version == ViceCity10en` pero `!IsFingerprintExact` → **no instala hooks ni carga plugins** y lo dice en el log. Un `.exe` parcheado (no-CD/widescreen) conserva las direcciones: se permite con `GTASDK_ALLOWPATCHEDEXE=1` (aviso explícito). Otra build: nunca.
-- **Manifiesto**: `PluginInfo` acepta `Id`, `Name`, `Game`, `MinSdk`, `Description` (todos opcionales; `[PluginInfo(Author, Version)]` sigue valiendo). Las reglas viven en `PluginManifest.GetSkipReason(type, game, out reason)` (público y testeado); `PluginsLoader` **avisa siempre** de lo que omite, nunca en silencio.
+- **Manifiesto**: `PluginInfo` acepta `Id`, `Name`, `Game`, `MinSdk`, `Description` y `Hotkeys` (todos opcionales; `[PluginInfo(Author, Version)]` sigue valiendo). Las reglas viven en `PluginManifest.GetSkipReason(type, game, out reason)` (público y testeado); `PluginsLoader` **avisa siempre** de lo que omite, nunca en silencio. `Hotkeys` solo documenta las teclas y hace que el loader avise al arrancar si dos plugins declaran la misma.
 - `PluginInfoAttribute` **no** puede tener el mismo nombre que un tipo delegado/campo en el mismo ámbito (`CS0102`).
 - Tests fuera del juego: `%TEMP%\opencode\phase0\Phase0Test.cs` (45 checks: log/niveles/rotación, breadcrumbs, dedupe, manifiesto, `Main.Init` en safemode, dump real forzando un AV). Se compila con Roslyn csc `/platform:x86` **copiando todos los `.dll` de `bin\Debug`** junto al `.exe` (si no, `FileNotFoundException`).
 - Doc para el modder: `docs/reportar-bug.md` (qué adjuntar, cómo subir el nivel de log, cómo bisectar).
@@ -317,7 +317,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - [ ] Cierre/restauración de hooks en `ExitGame`: `GameEvents.Uninstall()` existe, pero **no** se llama desde el handler (desinstalar dentro de un hook es peligroso); falta un cierre diferido probado.
 
 ### Fase H — Tooling
-- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 106 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
+- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 108 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
 - [x] **Generador de `Generated/`** publicado en `tools/Generator` (net8, fuera del `.slnf`): un JSON por tipo en `tools/Generator/spec/`, emisor determinista (LF y salto final) y `--check` en CI ("regenerar = diff vacío"). Reproduce byte a byte los 10 ficheros de `Generated/ViceCity`; el único cambio fue normalizar el salto de línea final. No se referencia desde el runtime.
 - [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTASDK.NET.VC` + plantilla).
 - [x] README con quickstart y ejemplos reales.
@@ -456,7 +456,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 
 ### Fase 3 — detalles que no son obvios
 
-- **`GTASDKNET.Tests` (xUnit, net48, x86, 106 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+- **`GTASDKNET.Tests` (xUnit, net48, x86, 108 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
   Porta los checks de los harnesses de `%TEMP%` que no necesitan el juego (memoria, layouts,
   SCM, math, `Addr`, manifiesto, diagnóstico, `SourceCompiler`). Los que sí necesitan el
   ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTASDK_VC_EXE` y, si no

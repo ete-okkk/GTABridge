@@ -23,7 +23,7 @@ namespace VCTrainer
     /// <c>CPlayerInfo</c>, <c>CCamera</c>, <c>CWorld</c> (explosiones), <c>CRadar</c>, <c>CMatrix</c>,
     /// <c>CFont</c>/<c>CRGBA</c> y el input del juego (<c>IsKeyJustPressed</c>).</para>
     /// </summary>
-    [PluginInfo(Author = "EightyVice", Version = "1.0")]
+    [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "F4,F12,H")]
     public class VCTrainer : VCPlugin
     {
         /// <summary>Una opción del menú: nombre + acción.</summary>

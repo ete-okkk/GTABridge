@@ -22,7 +22,8 @@ namespace GTASDK
     ///     Name = "Territory Mod",
     ///     Game = "VC",
     ///     MinSdk = "1.0.0",
-    ///     Description = "Gang territories with radar and map overlay.")]
+    ///     Description = "Gang territories with radar and map overlay.",
+    ///     Hotkeys = "F9,F10,F11")]
     /// public class TerritoryPlugin : VCPlugin { }
     /// </code>
     /// </example>
@@ -59,5 +60,13 @@ namespace GTASDK
 
         /// <summary>One-line description of what the plugin does.</summary>
         public string Description;
+
+        /// <summary>
+        /// Comma-separated keys the plugin handles, e.g. <c>"F5,F7"</c> or
+        /// <c>"F6,Shift+F6"</c>. It is documentation for the user and for the SDK: at startup
+        /// it warns when two plugins declare the same key, but it does not register or
+        /// intercept anything (each plugin keeps polling its own keys).
+        /// </summary>
+        public string Hotkeys;
     }
 }
