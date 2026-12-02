@@ -26,6 +26,20 @@ reales al juego.</p>
   <li>Pulsa <b>F8</b> y mira la consola.</li>
 </ol>
 
+<h2>Recarga de ajustes en caliente</h2>
+<p><code>VCTest</code> lee <code>VCTest.json</code> (en la carpeta de plugins) al arrancar. Si no
+existe, créalo con <code>{ "message": "hola", "scale": 1.5 }</code>. Edita el fichero con el juego
+abierto y pulsa <b>F2</b>: <code>Settings.Reload</code> vuelve a leerlo sobre la instancia viva y la
+consola muestra los valores nuevos. Es la prueba end-to-end de la recarga sin reiniciar.</p>
+${Docs.bash`
+notepad "C:\\Program Files (x86)\\Grand Theft Auto Vice City\\GTASDK.NET\\VCTest.json"
+`}
+<div class="callout">
+  <span class="callout-title">Solo cambia las claves presentes</span>
+  Si borras una clave del JSON, <code>Reload</code> conserva el último valor; vuelve a
+  <code>Settings.Get</code> (reiniciar) si quieres los defaults.
+</div>
+
 <div class="callout danger">
   <span class="callout-title">El smoke test no basta</span>
   <code>VCTest</code> valida instalación de hooks, direcciones, tamaños y aislamiento, pero <b>no
@@ -34,7 +48,8 @@ reales al juego.</p>
 </div>
 
 <h2>Convención de teclas</h2>
-<p>Para no chocar con los otros mods, <code>VCTest</code> solo usa <b>F8–F11</b> y liberó F5–F7 para
-el spawner.</p>
+<p>Para no chocar con los otros mods, <code>VCTest</code> usa <b>F2</b> (recarga de ajustes),
+<b>F8</b> (tests), <b>Insert</b> (dibujo del overlay) y <b>Delete</b> (estado del overlay); liberó
+F5–F7 para el spawner.</p>
 `
 });

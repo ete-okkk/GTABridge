@@ -10,13 +10,23 @@ namespace VCTest
     /// <summary>
     /// Harness de validacion en partida del SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F8</c> = ejecutar los tests del bloque actual (Bloque 18, particulas/render).
+    /// <b>Teclas</b>: <c>F2</c> = releer <c>VCTest.json</c> (<see cref="Settings.Reload{T}(T)"/>).
+    /// <c>F8</c> = ejecutar los tests del bloque actual (Bloque 18, particulas/render).
     /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
     /// </para>
     /// </summary>
     [PluginInfo(Author = "EightyVice", Version = "1.0")]
     public class VCTest : VCPlugin
     {
+        /// <summary>Ajustes de ejemplo para probar la recarga en caliente (VCTest.json).</summary>
+        public sealed class Config
+        {
+            public string Message = "hola desde VCTest.json";
+            public float Scale = 1.0f;
+        }
+
+        private readonly Config _config;
+
         private bool _overlayDraw;
         private int _endSceneCount;
         private int _presentCount;
@@ -25,6 +35,8 @@ namespace VCTest
         public VCTest(string[] cmdLine)
         {
             AllocConsole();
+            _config = Settings.Get<Config>();
+            Console.WriteLine($"[settings] VCTest.json: message=\"{_config.Message}\" scale={_config.Scale:F2}  (F2 = releer)");
             GameTicking += GameTick;
 
             D3D8Overlay.EndScene += OnEndScene;
@@ -35,6 +47,12 @@ namespace VCTest
 
         void GameTick()
         {
+            if (IsKeyJustPressed(Keys.F2))
+            {
+                bool ok = Settings.Reload(_config);
+                Console.WriteLine($"[settings] Reload -> {ok}; message=\"{_config.Message}\" scale={_config.Scale:F2}");
+            }
+
             if (IsKeyJustPressed(Keys.F8))
             {
                 RunCurrentTests();

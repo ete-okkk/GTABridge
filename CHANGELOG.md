@@ -15,6 +15,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   reiniciar el juego. Solo aplica las claves presentes (una clave borrada conserva el último valor)
   y devuelve `false` sin tocar el objeto si el fichero falta o es inválido. Documentado en
   `docs/fachada-game.md`.
+- **`VCTest`** estrena un ajuste de ejemplo (`VCTest.json`): lo lee al arrancar y **F2** llama a
+  `Settings.Reload`, imprimiendo en consola los valores nuevos. Sirve de prueba end-to-end de la
+  recarga en caliente.
 - **API web descargable**: la CI sube `docs/web` como artifact `api-site` mientras GitHub Pages no
   esté disponible para el repo privado.
 - **`docs/depuracion.md`**: attach de Visual Studio, breakpoints, AV nativa, breadcrumbs y minidump.
