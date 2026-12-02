@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    Se importa al principio del proyecto que referencia el paquete.
+
+    El loader solo carga `*.net.dll`, asi que el assembly de un mod se llama
+    `<Nombre>.net` sin que el usuario tenga que acordarse.
+  -->
+  <PropertyGroup>
+    <AssemblyName Condition="'$(AssemblyName)' == ''">$(MSBuildProjectName).net</AssemblyName>
+
+    <!-- Salida plana: el juego no entiende de carpetas por TFM. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+</Project>

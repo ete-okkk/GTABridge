@@ -1,0 +1,107 @@
+# Instalar GTASDK.NET en GTA Vice City
+
+> Para el jugador: qué copiar y dónde. Para **crear** un mod, [`build.md`](build.md) §7.
+
+---
+
+## 1. Requisitos
+
+| | |
+|---|---|
+| Juego | GTA Vice City **1.0 EN** — `gta-vc.exe` de 3 088 896 bytes. No sirve la versión de Steam ni el *re-release*. |
+| Runtime | .NET Framework **4.8** (Windows 10/11 ya lo trae). |
+| Loader | Ultimate ASI Loader. La instalación de VC ya trae `vorbisFile.dll`, que carga todos los `*.asi` de la raíz: no hay que instalar nada más. |
+
+El SDK comprueba el ejecutable al arrancar. Si no es exactamente VC 1.0 EN **no instala hooks ni
+carga plugins**, y lo dice en el log: es intencionado, porque las direcciones están sacadas de ese
+binario y en otro build el juego crashea en silencio.
+
+---
+
+## 2. Instalación
+
+```
+Grand Theft Auto Vice City\
+├── gta-vc.exe
+├── vorbisFile.dll                 ← Ultimate ASI Loader (ya venía con el juego)
+├── GTASDKLoader.asi               ← 1. el loader
+└── GTASDK.NET\                    ← 2. el runtime y los mods
+    ├── GTASDKNET.dll
+    ├── EasyHook.dll
+    ├── EasyHook32.dll
+    ├── EasyLoad32.dll
+    ├── System.Buffers.dll
+    ├── System.Collections.Immutable.dll
+    ├── System.Memory.dll
+    ├── System.Numerics.Vectors.dll
+    ├── System.Runtime.CompilerServices.Unsafe.dll
+    ├── MiMod.net.dll              ← 3. tus plugins
+    └── logs\                      ← 4. se crea solo
+```
+
+1. Copia **`GTASDKLoader.asi`** a la raíz del juego, junto a `gta-vc.exe`.
+2. Copia la carpeta **`GTASDK.NET\`** con `GTASDKNET.dll`, `EasyHook*.dll` y los `System.*.dll`.
+   Si instalas un mod ya compilado, todo eso viene en su zip; si compilas tú, lo deja
+   `dotnet build -t:Deploy` (ver [`build.md`](build.md) §3).
+3. Pon los plugins **en esa misma carpeta**, con nombre **`X.net.dll`** (el loader solo lee
+   `*.net.dll`, además de fuentes `*.cs`/`*.vb` que compila en caliente).
+4. Arranca **`gta-vc.exe` desde su carpeta** (doble clic; no vale un acceso directo cuyo directorio
+   de trabajo sea otro, porque el loader resuelve `GTASDK.NET\` relativo a él).
+
+---
+
+## 3. Comprobar que ha arrancado
+
+Se abre una consola y se escribe un log en `GTASDK.NET\logs\gtasdk-<fecha>.log`. La cabecera debe
+parecerse a:
+
+```
+[GTASDK.NET] version 1.1.0 | fingerprint: exact
+[GTASDK.NET] VC 10en | C:\...\gta-vc.exe | hooks: 10 | plugins: 2
+[GTASDK.NET]   loaded MiMod
+```
+
+| Línea | Significado |
+|---|---|
+| `hooks: 10` | Los eventos del SDK están enganchados. Correcto. |
+| `hooks: 0` | El `.exe` no es VC 1.0 EN (o el *fingerprint* no coincide): **no se instala nada**. |
+| `plugins: N` | Plugins cargados. `0` con un `*.net.dll` en la carpeta: el log dice por qué se omitió (juego equivocado, `MinSdk` mayor, `Id` desactivado…). |
+
+Si el `.exe` es VC 1.0 EN pero está parcheado (no-CD, widescreen…), el SDK se niega por defecto.
+Se puede permitir de forma explícita con `GTASDK_ALLOWPATCHEDEXE=1`, aceptando el riesgo.
+
+---
+
+## 4. Problemas frecuentes
+
+| Síntoma | Causa / solución |
+|---|---|
+| La consola sale **vacía** | Mira `%TEMP%\GTASDK.NET.startup.log`: dice si `Init` llegó a correr. Si no existe, el problema es el loader o el directorio de trabajo. |
+| `hooks: 0` | El ejecutable no es VC 1.0 EN. No hay nada que arreglar en el SDK. |
+| El plugin no aparece en la lista | Comprueba el nombre (`X.net.dll`), que esté en `GTASDK.NET\` y el `Game`/`MinSdk` de `[PluginInfo]`. |
+| `Access denied` al desplegar | `gta-vc.exe` está abierto: ciérralo antes de copiar. |
+| El juego crashea al arrancar | Arranca con `GTASDK_SAFEMODE=1` (ni hooks ni plugins). Si así arranca, el culpable es un plugin: bisecciona con `GTASDK_DISABLE=Id1,Id2`. |
+| Crash con el mod *Windowed Mode* al cambiar de resolución | Prueba `GTASDK_D3D8_OVERLAY=0` (o crea un archivo `d3d8_overlay.off` junto a `GTASDKNET.dll`). Desactiva solo el overlay D3D8 del SDK. |
+
+Variables de entorno útiles (todas opcionales):
+
+| Variable | Efecto |
+|---|---|
+| `GTASDK_LOGLEVEL=Debug` | Más detalle en el log (`Trace`/`Debug`/`Info`/`Warn`/`Error`). |
+| `GTASDK_LOG=0` | No escribe log a archivo. |
+| `GTASDK_CONSOLE=0` | No abre la consola. |
+| `GTASDK_SAFEMODE=1` | No instala hooks ni carga plugins. |
+| `GTASDK_DISABLE=Id1,Id2` | Omite esos plugins (por `[PluginInfo(Id=...)]` o nombre de clase). |
+| `GTASDK_MINIDUMP=0` | No genera minidumps. |
+| `GTASDK_ALLOWPATCHEDEXE=1` | Permite un `.exe` parcheado con las mismas direcciones. |
+| `GTASDK_D3D8_OVERLAY=0` | Desactiva el overlay Direct3D 8. |
+
+Los logs viven en `GTASDK.NET\logs\` (se conservan los 10 últimos). Ante un crash nativo
+(`0xC0000005`) se crea `logs\crash-<fecha>\` con `dump.dmp`, el log de la sesión y los *breadcrumbs*;
+para reportarlo sigue [`reportar-bug.md`](reportar-bug.md).
+
+---
+
+## 5. Desinstalar
+
+Borra `GTASDKLoader.asi` y la carpeta `GTASDK.NET\`. No se toca nada más del juego.

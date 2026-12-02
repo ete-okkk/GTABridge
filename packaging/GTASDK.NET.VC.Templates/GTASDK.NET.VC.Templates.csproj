@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Paquete `GTASDK.NET.VC.Templates`: la plantilla `dotnet new gtasdk-vc-plugin`.
+
+    Uso:
+      dotnet new install GTASDK.NET.VC.Templates
+      dotnet new gtasdk-vc-plugin -n MiMod
+    (parametro opcional Author para firmar el plugin)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>true</IsPackable>
+
+    <!-- Es un paquete de contenido: no aporta ensamblados ni dependencias. -->
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+
+    <!-- Sin esto NuGet omite .gitignore (empieza por punto) del paquete. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <PackageId>GTASDK.NET.VC.Templates</PackageId>
+    <Title>Plantilla de GTASDK.NET para GTA Vice City</Title>
+    <Description>Plantilla `dotnet new` para crear un plugin de GTA Vice City 1.0 EN con GTASDK.NET.</Description>
+    <Authors>GTASDK.NET</Authors>
+    <PackageTags>gta;vice-city;modding;template;dotnet-new</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ete-okkk/GTASDKNET</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageType>Template</PackageType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\templates\gtasdk-vc-plugin\**\*" PackagePath="content/" />
+    <None Update="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>

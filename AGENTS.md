@@ -18,10 +18,13 @@ GTASDKLoader/              ← C++/CLI, DllMain → hilo → GTASDK.Main.Init (N
 VCTest/  IIIExample/  SAExample/  VCVBExample/   ← plugins de ejemplo
 VCVehicleSpawner/          ← mod de ejemplo: spawner de vehículos por nombre (F5/F6/F7)
 VCTrainer/                 ← mod de ejemplo: trainer con HUD propio (F12/F4)
-docs/                      ← documentación (p.ej. docs/D3D8Overlay.md, docs/build.md)
+docs/                      ← documentación (p.ej. docs/D3D8Overlay.md, docs/build.md, docs/instalacion.md)
 FINAL.md                   ← guía de verificación de fidelidad respecto a plugin-sdk
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
-Directory.Build.targets    ← target `Deploy` (único camino a la carpeta del juego)
+Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
+pack.ps1                   ← empaqueta GTASDK.NET.VC y GTASDK.NET.VC.Templates en artifacts\
+packaging/                 ← csproj de los paquetes; packaging/GTASDK.NET.VC/build/ = props/targets que viajan en el .nupkg
+templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente del paquete de plantillas)
 local.props                ← overrides de la máquina (gitignored, ver local.props.example)
 ```
 
@@ -44,10 +47,18 @@ dependencias son `PackageReference` y no queda ninguna ruta de máquina en el re
 dotnet build GTASDK.NET.Managed.slnf              # SDK + 4 mods (Debug)
 dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
+.\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
 ```
 
 - **`GTASDK.NET.Managed.slnf`** = la solución sin `GTASDKLoader` (C++/CLI). Es lo que se construye
   con `dotnet build`; el loader sigue necesitando MSBuild de VS (abajo).
+- **Dos `Deploy` distintos, mismo contrato:** los mods **del repo** usan el de
+  `Directory.Build.targets` (`GTASDKDeploy=true`); un mod **externo** que referencia el paquete
+  `GTASDK.NET.VC` usa el de `packaging/GTASDK.NET.VC/build/GTASDK.NET.VC.targets`, que además
+  fuerza `X.net.dll` y copia el runtime completo. No dupliques uno dentro del otro.
+- **`pack.ps1`** compila `GTASDKNET` en Release con documentación XML y empaqueta
+  `GTASDK.NET.VC` + `GTASDK.NET.VC.Templates`. La plantilla vive en `templates/gtasdk-vc-plugin/`
+  y se prueba con `dotnet new install .\artifacts\...nupkg`.
 - **`Deploy`** es el único camino a la carpeta del juego y **no** se ejecuta al compilar. Destino:
   `GameFolder` = variable de entorno **`GTASDK_GAME_FOLDER`** o `local.props` en la raíz (gitignored;
   copiar de `local.props.example`). Apunta a la **carpeta de plugins** (`<juego>\GTASDK.NET`).
@@ -572,8 +583,8 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 ### Fase H — Tooling
 - [ ] **Portar el harness de pruebas al repo** como `GTASDKNET.Tests` (hoy vive en `%TEMP%\opencode\gtasdk-test\Test.cs`, 38 checks: lecturas, bits, NOP, vtable, strings, compilación de plugin, codificación SCM). Se compila con Roslyn csc y `/platform:x86`.
 - [ ] Publicar el generador de `Generated/*.cs` como proyecto de consola (lee JSON de offsets y emite los partials).
-- [ ] Migrar a SDK-style csproj / NuGet (`GTASDK.NET` + `.VC`).
-- [ ] README con quickstart y ejemplos reales.
+- [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTASDK.NET.VC` + plantilla).
+- [x] README con quickstart y ejemplos reales.
 
 ### Mods de ejemplo (validación funcional end-to-end)
 - [x] `VCVehicleSpawner/` — spawner de vehículos por NOMBRE. Proyecto independiente (`VCVehicleSpawner.net.dll`), añadido a la solución y desplegado junto a `VCTest.net.dll` → cubre el pendiente de **2 plugins a la vez**.
@@ -608,3 +619,41 @@ while(cur!=null){ if(!vis.Add(cur.Base))break; yield return cur; cur=cur.Next; }
 
 ### Último — III y SA
 - [ ] Reutilizar todo lo anterior en III y SA (clases + detección de build + eventos + input + scripting).
+
+---
+
+## 7. Modernización (`MODERNIZATION AND FUTURE.md`) — estado
+
+| Fase | Estado | Dónde vive |
+|---|---|---|
+| 0 — diagnóstico | hecha | `Base/Diagnostics.cs`, `tools/CrashTest/`, `docs/reportar-bug.md` |
+| 1 — build moderno | hecha | csproj SDK-style, `Directory.Build.props/.targets`, `.slnf` |
+| 2 — distribución | hecha | `pack.ps1`, `packaging/`, `templates/`, `docs/instalacion.md` |
+| 3 — tests + CI | pendiente | — |
+
+### Fase 2 — detalles que no son obvios
+
+- **Dos `Deploy`, mismo contrato.** El del repo (`Directory.Build.targets`) sirve a los 4 mods de
+  ejemplo y copia solo el plugin + `GTASDKNET.dll`. El del paquete
+  (`packaging/GTASDK.NET.VC/build/GTASDK.NET.VC.targets`) copia **todo** el output (plugin,
+  `GTASDKNET.dll`, `EasyHook*.dll`, `System.*.dll`) porque un mod externo no tiene el runtime
+  desplegado. No metas uno dentro del otro.
+- **GOTCHA: en el primer `dotnet build` los `.props`/`.targets` del paquete aún no existen.**
+  MSBuild restaura y evalúa en la misma pasada, así que el `nuget.g.props` todavía no está. Por eso
+  la plantilla declara **también** en el csproj `AssemblyName`, `AppendTargetFrameworkToOutputPath`
+  y las `Reference` de `System.Windows.Forms`/`System.Drawing`. Si tocas la plantilla, mantén esas
+  líneas; el paquete las repite como red de seguridad para el resto de builds.
+- **GOTCHA: `X.net.dll`.** El sufijo se fuerza en el `.targets` (`AssemblyName`, `TargetName` y
+  `TargetPath` recalculado), que se importa **después** de `Microsoft.Common.targets`; hacerlo en un
+  `.props` no basta si el proyecto ya definió `AssemblyName` en su csproj.
+- **GOTCHA: las nativas de EasyHook no viajan solas.** El paquete de EasyHook 2.7.7097 las trae como
+  `content`, que `PackageReference` ignora. `pack.ps1` las mete en `build/native/` y el target
+  `_GTASDKCopyNativeRuntime` las copia a `$(TargetDir)`. Sin `EasyHook32.dll` los hooks no arrancan.
+- **GOTCHA: MSBuild build server.** Si reempaquetas con la **misma versión** y pruebas en el mismo
+  proyecto, el server reutiliza la evaluación vieja del paquete: `dotnet build-server shutdown` +
+  borrar `obj/` (o subir la versión). No es un problema del usuario final.
+- **Plantilla:** los símbolos se llaman `Author`/`Game`, así que las opciones son `--Author` y
+  `--Game`. Con el símbolo en minúscula, `dotnet new` lo expone como `--param:author`.
+- **Probar el paquete sin publicar:** `artifacts/` como fuente local en el `nuget.config` del mod.
+  El criterio de aceptación (Fase 2) es `dotnet new` → `dotnet build` → `-t:Deploy` → el log
+  muestra el plugin cargado.

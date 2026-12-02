@@ -121,10 +121,14 @@ no coincide): el SDK no instala nada.
 | Archivo | Qué hace |
 |---|---|
 | `Directory.Build.props` | `net48`, `x86`, `LangVersion 7.3`, versión, `GameFolder` |
-| `Directory.Build.targets` | Target `Deploy` |
+| `Directory.Build.targets` | Target `Deploy` de los mods **del repo** |
 | `local.props` | Overrides de la máquina (gitignored) |
 | `GTASDK.NET.Managed.slnf` | Solución filtrada para `dotnet build` |
 | `.editorconfig` | Estilo y severidades de analyzers |
+| `pack.ps1` | Construye los `.nupkg` (§8) |
+| `packaging/GTASDK.NET.VC/` | Csproj del paquete + `build/*.props`/`*.targets` |
+| `packaging/GTASDK.NET.VC.Templates/` | Csproj del paquete de plantillas |
+| `templates/gtasdk-vc-plugin/` | Plantilla `dotnet new` (fuente de ese paquete) |
 
 **Versión:** `<Version>` vive en `Directory.Build.props`. `AssemblyVersion` se queda
 deliberadamente en `1.0.0.0`: el assembly no está firmado con nombre fuerte y el binding es por
@@ -173,32 +177,70 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
 
 ## 7. Empezar un mod nuevo
 
-Hasta que exista la plantilla (`dotnet new gtasdk-vc-plugin`, Fase 2), lo más rápido es copiar el
-mod de ejemplo más pequeño (`VCTest\`) y renombrarlo. El `.csproj` **completo** es esto:
+### Con la plantilla (recomendado)
+
+```powershell
+dotnet new install GTASDK.NET.VC.Templates
+dotnet new gtasdk-vc-plugin -n MiMod --Author "Tu nombre"
+```
+
+Genera el proyecto con `PackageReference GTASDK.NET.VC`, `Plugin.cs`, `.gitignore` y
+`local.props.example`. Después:
+
+```powershell
+Copy-Item local.props.example local.props   # y edita la carpeta de plugins
+dotnet build -t:Deploy
+```
+
+### A mano
+
+El `.csproj` **completo** es esto:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
     <OutputType>Library</OutputType>
-    <AssemblyName>MiMod.net</AssemblyName>   <!-- el loader sólo lee *.net.dll -->
-    <GTASDKDeploy>true</GTASDKDeploy>        <!-- habilita `dotnet build -t:Deploy` -->
+
+    <AssemblyName>MiMod.net</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\GTASDKNET\GTASDKNET.csproj" />
+    <!-- Referencias de framework: no viajan dentro de un paquete NuGet. -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GTASDK.NET.VC" Version="1.1.0" />
   </ItemGroup>
 </Project>
 ```
 
-El resto (net48, x86, C# 7.3, versión) lo pone `Directory.Build.props`. El plugin es **una clase**:
+`AssemblyName` y las `Reference` se declaran **también** aquí, no solo en el paquete: en el primer
+`dotnet build`, MSBuild restaura el paquete y evalúa el proyecto en la misma pasada, así que sus
+`.props`/`.targets` todavía no existen. Sin estas líneas el primer build fallaría (`Keys` sin
+`System.Windows.Forms`) o generaría `MiMod.dll` en vez de `MiMod.net.dll`. El paquete los repite
+como red de seguridad para el resto de builds.
+
+Si el mod vive **dentro de este repo** (como `VCTest`), no uses el paquete: `ProjectReference` a
+`GTASDKNET\GTASDKNET.csproj`, `<GTASDKDeploy>true</GTASDKDeploy>` y
+`<AssemblyName>X.net</AssemblyName>`; `Directory.Build.props` pone el resto.
+
+### El plugin es una clase
 
 ```csharp
+using System.Windows.Forms;
 using GTASDK;
 using GTASDK.ViceCity;
 
 [PluginInfo(Author = "yo", Version = "1.0", Id = "MiMod", Game = "VC")]
 public class MiMod : VCPlugin
 {
-    public MiMod() { GameEvents.GameTick += OnTick; }
+    public MiMod() { GameTicking += OnTick; }   // tick por frame, hilo del juego
 
     private void OnTick()
     {
@@ -209,7 +251,31 @@ public class MiMod : VCPlugin
 
 - **No llames a `VCPlugin.PluginInit()`**: el loader lo hace una sola vez por proceso antes de
   construir los plugins. (El andamiaje `PluginVC\` antiguo lo pedía y por eso se retiró.)
-- Tick → `GameEvents.GameTick`; dibujo por frame → `GameEvents.Draw` / `GameEvents.DrawHud`
+- Tick → `GameTicking`; dibujo por frame → eventos estáticos `GameEvents.Draw` / `GameEvents.DrawHud`
   (`Draw` va antes del HUD del juego, `DrawHud` después: úsalo para un HUD encima del radar).
-- Teclas: `IsKeyJustPressed` / `IsKeyJustReleased` (transiciones reales), `IsKeyDown` (estado).
+- Teclas: `IsKeyJustPressed` / `IsKeyJustReleased` (transiciones reales), `IsKeyPressed` (estado).
 - Compila con `dotnet build -t:Deploy` (§3) y arranca el juego desde su carpeta.
+
+---
+
+## 8. Empaquetar el SDK (NuGet)
+
+```powershell
+.\pack.ps1                    # Release -> artifacts\
+.\pack.ps1 -Version 1.2.0     # sobreescribe <Version> de Directory.Build.props
+```
+
+| Paquete | Contenido |
+|---|---|
+| `GTASDK.NET.VC.<versión>.nupkg` | `lib/net48/GTASDKNET.dll` + `.xml`, `build/` (target `Deploy`, nombre `X.net.dll`, referencias de framework) y `build/native/` (nativas de EasyHook) |
+| `GTASDK.NET.VC.Templates.<versión>.nupkg` | plantilla `dotnet new gtasdk-vc-plugin` |
+
+`GTASDKNET.xml` se genera **solo al empaquetar** (con `NoWarn=1591`), no en el build normal: la
+cobertura completa de sumarios llega en la Fase 4.
+
+Para probar sin publicar en nuget.org, instala la plantilla desde el `.nupkg` y añade `artifacts\`
+como fuente local en el `nuget.config` del mod:
+
+```powershell
+dotnet new install .\artifacts\GTASDK.NET.VC.Templates.1.1.0.nupkg
+```

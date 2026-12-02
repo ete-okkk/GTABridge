@@ -37,15 +37,17 @@ sockets, files, `async` — is plain .NET, because the plugin runs inside the ga
 5. A console opens with the startup banner and `GTASDK.NET\logs\` gets a log:
 
    ```
-   [GTASDK.NET] ViceCity 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
+   [GTASDK.NET] VC 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
    [plugins] VCTest [1.0.0] | VCTrainer [1.0.3] | VCTerritory [0.9.1]
    ```
 
    `hooks: 0` means the executable is not VC 1.0 EN and no event will fire.
+   Full walkthrough and troubleshooting: [`docs/instalacion.md`](docs/instalacion.md).
 
 ## A plugin is one class
 
 ```csharp
+using System.Windows.Forms;
 using GTASDK;
 using GTASDK.ViceCity;
 
@@ -54,7 +56,7 @@ public class HelloPlugin : VCPlugin
 {
     public HelloPlugin()
     {
-        GameEvents.GameTick += OnTick;
+        GameTicking += OnTick;
     }
 
     private void OnTick()
@@ -68,8 +70,16 @@ public class HelloPlugin : VCPlugin
 Every field and method the SDK exposes is documented in the generated API reference in
 [`docs/web`](docs/web/) (open `docs/web/index.html`).
 
-To start a new mod, copy the smallest sample (`VCTest/`) and rename it: the whole `.csproj` is a
-dozen lines. See [`docs/build.md`](docs/build.md) §7.
+Start a new mod with the template — no XML, no absolute paths:
+
+```powershell
+dotnet new install GTASDK.NET.VC.Templates
+dotnet new gtasdk-vc-plugin -n MiMod --Author "Your name"
+dotnet build -t:Deploy
+```
+
+It generates the `.csproj` (with the `GTASDK.NET.VC` package), `Plugin.cs`, `.gitignore` and
+`local.props.example`. Details: [`docs/build.md`](docs/build.md) §7.
 
 ## Building the SDK and the samples
 

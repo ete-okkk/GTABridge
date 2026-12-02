@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "GTASDK.NET",
+  "classifications": [ "GTA", "Vice City", "Mod" ],
+  "identity": "GTASDK.NET.VC.Plugin",
+  "name": "GTASDK.NET: plugin para GTA Vice City",
+  "shortName": "gtasdk-vc-plugin",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "MiMod",
+  "preferNameDirectory": true,
+  "symbols": {
+    "Author": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Autor del mod (va en [PluginInfo]).",
+      "defaultValue": "Tu nombre",
+      "replaces": "AUTOR"
+    },
+    "Game": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "Juego objetivo. Hoy el SDK solo soporta VC 1.0 EN.",
+      "choices": [
+        { "choice": "vc", "description": "GTA Vice City 1.0 EN" }
+      ],
+      "defaultValue": "vc"
+    }
+  },
+  "primaryOutputs": [
+    { "path": "MiMod.csproj" }
+  ]
+}
