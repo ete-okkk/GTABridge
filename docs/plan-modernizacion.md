@@ -436,8 +436,8 @@ del JSON sin reiniciar y el dev loop cerró, desplegó y relanzó el juego con e
    declaran la misma tecla. No registra nada: es documentación y diagnóstico.
 5. [x] **Smoke guiado** (`GTASDK_SMOKE=guided`): pasos en consola/log y registro de qué eventos se
    vieron (`RestartGame`, `MissionStart/End`, `CCutsceneMgr.Running`, transición de estado del
-   jugador, `Wasted`/`Busted`) más el aviso de cada `GTAVCsf#.b` recién escrito. Implementado;
-   pendiente la pasada manual de aceptación.
+   jugador, `Wasted`/`Busted`) más el aviso de cada `GTAVCsf#.b` recién escrito. **Validado en
+   partida (2026-12).**
 
 **Validación M2.1–M2.3:** `Diagnostics.Once` y el contexto/tinte de log cubiertos por tests fuera del
 juego (108); los alias de `SetPluginEnabled` también. **Probado en partida (2026-12):** F1 escribió
@@ -449,6 +449,14 @@ script de misiones de CLEO (`RpAnimBlendClumpGetAssociation`, con la pila llena 
 **Validación M2.4:** los ejemplos declaran `F6` (`VCGameDemo` y `VCVehicleSpawner`) y `F7`
 (`GTASDKNET.Smoke` y `VCVehicleSpawner`); el log de arranque muestra los dos avisos de conflicto sin
 que nadie haya pulsado nada. Tests de `ParseHotkeys` y del aviso único por conflicto (108).
+
+**Validación M2.5 (2026-12, `gtasdk-2026-12-02_133245.log`):** con `GTASDK_SMOKE=guided` y el
+`main.scm` stripped del usuario (sin cutscenes ni misiones normales) el log registró
+`ticks activos`, el guardado escrito por el menú de CLEO (`guardado escrito #1 (GTAVCsf1.b, …)`),
+la recarga (`RestartGame #1`), el arresto (`Busted`, estado 2 → 0), el estado parcial de F7 y el
+resumen de `Shutdown` al salir por el menú. Los pasos de misión/cutscene quedaron en `0/0`, que es
+lo esperado en ese `main.scm`; el modo no los exige. La salida fue limpia en esta pasada (el
+`0x6560BF` de una sesión anterior, dentro de `gta-vc.exe`, no reapareció).
 
 **Criterio de aceptación:** dos mods con la misma tecla lo dicen en el log; `SetPluginEnabled("MiMod",
 false)` detiene de verdad su tick; guardar/cargar deja evidencia suficiente para el triage.
@@ -643,9 +651,9 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
 | 8 · Experiencia de modder | 6–7 d | P2 | — (mejora el día a día; no bloquea publicar) |
 
-**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 y M2.1–M2.4 validadas, M2.5 implementada)**.
-Pendiente de la puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada
-(§9.3); el resto de requisitos ya están cubiertos.
+**Estado:** fases 0–7 cerradas; **Fase 8 en curso (M1 y M2.1–M2.5 validadas)**. Pendiente de la
+puerta de publicación: resolver licencia/titularidad (§8.2) y la beta cerrada (§9.3); el resto de
+requisitos ya están cubiertos.
 
 **Total ≈ 20 días de trabajo efectivo** (≈5–7 semanas a tiempo parcial).
 **Ruta mínima viable (P0) ≈ 6 días** para que un tercero pueda crear un mod sin ayuda.

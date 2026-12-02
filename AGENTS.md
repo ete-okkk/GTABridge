@@ -12,15 +12,15 @@ y sus métodos llaman a las funciones del binario.
 ## Estado (2026-12)
 
 - Fases 0–7 de la modernización cerradas. Fase 8 (experiencia de modder) **en curso**: M1 y
-  M2.1–M2.4 implementadas y **validadas en partida** (dev loop, prefijo `[Id]` en el log,
-  `Diagnostics.Once`, apagado real de `IPlugin`, teclas declaradas con aviso de conflictos); M2.5
-  implementada, pendiente la pasada guiada; M3 pendiente.
+  M2.1–M2.5 implementadas y **validadas en partida** (dev loop, prefijo `[Id]` en el log,
+  `Diagnostics.Once`, apagado real de `IPlugin`, teclas declaradas con aviso de conflictos, smoke
+  guiado con guardado/carga y Busted en un `main.scm` sin cutscenes); M3 pendiente.
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).
 - Pendiente: hot-reload real (descartado: sin AppDomain aislado no se puede recargar un assembly;
-  se usa `dev.ps1`), cierre de hooks en `ExitGame` (descartado), smoke guiado de guardado/cutscenes
-  (M2) y `EasyHook` (sin fallo medido). Detalle en
+  se usa `dev.ps1`), cierre de hooks en `ExitGame` (descartado) y `EasyHook` (sin fallo medido).
+  Detalle en
   [`docs/plan-modernizacion.md`](docs/plan-modernizacion.md).
 
 ## Mapa del repo
