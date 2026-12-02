@@ -18,6 +18,7 @@ const OUT = path.join(WEB, 'content', 'api-data.js');
 const SOURCES = [
   { dir: 'GTASDKNET/Base', ns: 'GTASDK' },
   { dir: 'GTASDKNET/ViceCity', ns: 'GTASDK.ViceCity' },
+  { dir: 'GTASDKNET/Gameplay', ns: 'GTASDK.Gameplay' },
   { dir: 'GTASDKNET/Generated/ViceCity', ns: 'GTASDK.ViceCity' }
 ];
 

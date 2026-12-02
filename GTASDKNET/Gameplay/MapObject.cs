@@ -1,0 +1,301 @@
+using System;
+using GTASDK.ViceCity;
+
+namespace GTASDK.Gameplay
+{
+    /// <summary>
+    /// A dynamic map object. It is the task-oriented counterpart of <see cref="CObject"/>
+    /// (Sanny calls these "objects"). Like <see cref="Ped.Create(Model, CVector, float)"/> and
+    /// <see cref="Car.Create(Model, CVector, float)"/>, <see cref="Create"/> does not load the
+    /// model: request it first with <see cref="Streaming"/>.
+    /// </summary>
+    public readonly struct MapObject : IEquatable<MapObject>
+    {
+        private readonly bool _bound;
+
+        /// <summary>The raw <c>CObject</c> wrapper, or <c>null</c> when the handle is stale.</summary>
+        public readonly CObject Raw;
+
+        /// <summary>SCM handle used by every opcode. <c>-1</c> when it could not be resolved.</summary>
+        public readonly int Handle;
+
+        private MapObject(CObject raw, int handle)
+        {
+            Raw = raw;
+            Handle = handle;
+            _bound = true;
+        }
+
+        /// <summary>True while the object still exists in the pool.</summary>
+        public bool Exists
+        {
+            get
+            {
+                if (!_bound)
+                    return false;
+
+                CPool pool = CPools.ObjectPool;
+                if (pool != null && Handle >= 0)
+                {
+                    IntPtr pointer = pool.GetAtRef(Handle);
+                    if (pointer == IntPtr.Zero && Handle < pool.m_nSize)
+                        pointer = pool.GetAt(Handle);
+
+                    if (pointer == IntPtr.Zero)
+                        return false;
+
+                    return Raw == null || pointer.ToInt32() == Raw.BaseAddress;
+                }
+
+                return Raw != null && Raw.IsValid;
+            }
+        }
+
+        /// <summary>World position.</summary>
+        public CVector Position
+        {
+            get
+            {
+                Ensure("MapObject.Position");
+                return Raw.Placement.pos;
+            }
+            set
+            {
+                Ensure("MapObject.Position");
+                Raw.Placement.pos = value;
+            }
+        }
+
+        /// <summary>Heading in degrees (Sanny convention).</summary>
+        public float Heading
+        {
+            get
+            {
+                if (!Exists || Handle < 0)
+                    return 0f;
+
+                int[] locals = ScriptCall.Run(ScriptCommands.GET_OBJECT_HEADING, Handle, new LocalVar(0));
+                return ScriptCall.FloatAt(locals, 0);
+            }
+            set
+            {
+                Ensure("MapObject.Heading");
+                if (Handle >= 0)
+                    ScriptCall.Call(ScriptCommands.SET_OBJECT_HEADING, Handle, value);
+                else
+                    Raw.Placement.SetHeading(value * (float)System.Math.PI / 180f);
+            }
+        }
+
+        /// <summary>True when the object is in water.</summary>
+        public bool IsInWater
+        {
+            get { return Check(ScriptCommands.IS_OBJECT_IN_WATER); }
+        }
+
+        /// <summary>True when the object is visible on screen.</summary>
+        public bool IsOnScreen
+        {
+            get { return Check(ScriptCommands.IS_OBJECT_ON_SCREEN); }
+        }
+
+        /// <summary>True when the object has received damage.</summary>
+        public bool HasBeenDamaged
+        {
+            get { return Check(ScriptCommands.HAS_OBJECT_BEEN_DAMAGED); }
+        }
+
+        /// <summary>True when the object has collided with something.</summary>
+        public bool HasCollided
+        {
+            get { return Check(ScriptCommands.HAS_OBJECT_COLLIDED_WITH_ANYTHING); }
+        }
+
+        /// <summary>
+        /// Creates an object. The model must already be loaded.
+        /// </summary>
+        public static MapObject Create(Model model, CVector position, float headingDegrees = 0f)
+        {
+            GameplayRuntime.EnsureGameThread();
+
+            if (!model.IsValid)
+                throw GameplayException.BadModel(model.ToString());
+
+            if (!CStreaming.HasModelLoaded(model.Id))
+                throw GameplayException.ModelNotLoaded("MapObject.Create", model);
+
+            Diagnostics.Breadcrumb("GTASDK.Gameplay MapObject.Create: modelo #" + model.Id);
+            int[] locals = ScriptCall.Run(ScriptCommands.CREATE_OBJECT, model.Id,
+                position.X, position.Y, position.Z, new LocalVar(0));
+
+            int handle = ScriptCall.IntAt(locals, 0);
+            if (handle < 0)
+                throw new GameplayException(
+                    "MapObject.Create: el juego no pudo crear el objeto " + model + ".\n" +
+                    "        Comprueba que la pool de objetos no esté llena y que el modelo sea válido.");
+
+            MapObject mapObject = FromHandle(handle);
+            if (!mapObject.Exists)
+                throw new GameplayException(
+                    "MapObject.Create: el juego devolvió el handle " + handle +
+                    " pero no hay un CObject en la pool.");
+
+            if (headingDegrees != 0f)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_HEADING, handle, headingDegrees);
+
+            return mapObject;
+        }
+
+        /// <summary>Wraps an SCM object handle.</summary>
+        public static MapObject FromHandle(int handle)
+        {
+            return new MapObject(GameplayRuntime.ResolveObject(handle), handle);
+        }
+
+        /// <summary>Wraps a <see cref="CObject"/> obtained from the SDK.</summary>
+        public static MapObject From(CObject raw)
+        {
+            if (raw == null || !raw.IsValid)
+                return default(MapObject);
+            return new MapObject(raw, GameplayRuntime.HandleFor(raw));
+        }
+
+        /// <summary>Moves the object.</summary>
+        public void SetPosition(CVector position)
+        {
+            Ensure("MapObject.SetPosition");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_COORDINATES, Handle,
+                    position.X, position.Y, position.Z);
+            else
+                Raw.Placement.pos = position;
+        }
+
+        /// <summary>Sets the 3D rotation (Euler angles, radians).</summary>
+        public void SetRotation(CVector rotation)
+        {
+            Ensure("MapObject.SetRotation");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_ROTATION, Handle,
+                    rotation.X, rotation.Y, rotation.Z);
+        }
+
+        /// <summary>Sets the object velocity in world units per frame.</summary>
+        public void SetVelocity(CVector velocity)
+        {
+            Ensure("MapObject.SetVelocity");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_VELOCITY, Handle,
+                    velocity.X, velocity.Y, velocity.Z);
+        }
+
+        /// <summary>Adds to the current velocity.</summary>
+        public void AddVelocity(CVector velocity)
+        {
+            Ensure("MapObject.AddVelocity");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.ADD_TO_OBJECT_VELOCITY, Handle,
+                    velocity.X, velocity.Y, velocity.Z);
+        }
+
+        /// <summary>Enables or disables collision.</summary>
+        public void SetCollision(bool state)
+        {
+            Ensure("MapObject.SetCollision");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_COLLISION, Handle, state);
+        }
+
+        /// <summary>Makes the object dynamic (affected by physics).</summary>
+        public void SetDynamic(bool state)
+        {
+            Ensure("MapObject.SetDynamic");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_DYNAMIC, Handle, state);
+        }
+
+        /// <summary>Freezes the object in place.</summary>
+        public void Freeze(bool state = true)
+        {
+            Ensure("MapObject.Freeze");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.FREEZE_OBJECT_POSITION, Handle, state);
+        }
+
+        /// <summary>Draws the object after the rest of the scene.</summary>
+        public void SetDrawLast(bool state)
+        {
+            Ensure("MapObject.SetDrawLast");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_OBJECT_DRAW_LAST, Handle, state);
+        }
+
+        /// <summary>Adds a radar blip for this object.</summary>
+        public Blip AddBlip(BlipColor color = BlipColor.Red, BlipDisplay display = BlipDisplay.Both)
+        {
+            return Blip.AddForObject(this, color, display);
+        }
+
+        /// <summary>Lets the game delete the object when it is far away.</summary>
+        public void MarkAsNoLongerNeeded()
+        {
+            if (Exists && Handle >= 0)
+                ScriptCall.Call(ScriptCommands.MARK_OBJECT_AS_NO_LONGER_NEEDED, Handle);
+        }
+
+        /// <summary>Deletes the object.</summary>
+        public void Delete()
+        {
+            if (!Exists)
+                return;
+
+            if (Handle >= 0)
+            {
+                ScriptCall.Call(ScriptCommands.DELETE_OBJECT, Handle);
+                return;
+            }
+
+            CWorld.Remove(Raw);
+        }
+
+        private bool Check(ScriptCommands opcode)
+        {
+            return Exists && Handle >= 0 && ScriptCall.Condition(opcode, Handle);
+        }
+
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("objeto", action);
+        }
+
+        public static implicit operator CObject(MapObject mapObject) => mapObject.Raw;
+
+        public static implicit operator MapObject(CObject raw) => From(raw);
+
+        public bool Equals(MapObject other)
+        {
+            if (_bound != other._bound)
+                return false;
+            if (Handle >= 0 && other.Handle >= 0)
+                return Handle == other.Handle;
+
+            int a = Raw == null ? 0 : Raw.BaseAddress;
+            int b = other.Raw == null ? 0 : other.Raw.BaseAddress;
+            return a == b;
+        }
+
+        public override bool Equals(object obj) => obj is MapObject other && Equals(other);
+
+        public override int GetHashCode() => Handle >= 0 ? Handle : (Raw == null ? 0 : Raw.BaseAddress);
+
+        public static bool operator ==(MapObject a, MapObject b) => a.Equals(b);
+
+        public static bool operator !=(MapObject a, MapObject b) => !a.Equals(b);
+
+        public override string ToString()
+        {
+            return Exists ? "MapObject(" + Handle + ")" : "MapObject(invalid)";
+        }
+    }
+}

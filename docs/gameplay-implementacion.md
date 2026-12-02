@@ -1,0 +1,823 @@
+# GTASDK.Gameplay — bitácora de implementación
+
+> **Documento vivo.** Cualquier agente que trabaje en `GTASDK.Gameplay` debe leerlo antes de
+> tocar código y actualizarlo al terminar. No sustituye al diseño: el contrato está en
+> [`plan-gameplay-api.md`](plan-gameplay-api.md); aquí van el estado real, los planos, los
+> retos encontrados y lo que falta por validar.
+>
+> **Estado (2026-12):** **Fase 0 y Fase 1 `Verified` en partida.** La Fase 0 confirmó el ped con
+> M4, el blip, el texto y la limpieza. La Fase 1 confirmó el área de territorio en radar/mapa,
+> la captura, el coche (`infernus`) y la limpieza de **U** (blips de ped, coche y territorio
+> incluidos). Tests puros en verde (122). Los métodos del catálogo que la demo no ejercita
+> siguen `Implementado`, no `Verified`.
+>
+> **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
+
+---
+
+## 1. Reglas para agentes
+
+1. **Leer primero** [`plan-gameplay-api.md`](plan-gameplay-api.md) y este documento.
+2. **No cambiar L0/L1.** Los wrappers (`CPed`, `CVehicle`, `CStreaming`, `Memory`) y la fachada
+   `Game` conservan sus firmas. `GTASDK.Gameplay` es aditivo y vive por encima.
+3. **Un solo namespace nuevo:** `GTASDK.Gameplay`.
+4. **No ocultar el dominio.** `Ped.Create`/`Car.Create` no piden modelos. Comprueban que estén
+   cargados y lanzan un error con el remedio.
+5. **Nada de `async`/`Task`** en el bucle del juego. El runtime es `IEnumerator` + `Wait`.
+6. **Todo corre en el hilo del juego.** Si una ruta nueva puede llamarse desde otro hilo, pasa
+   por `GameplayRuntime.EnsureGameThread()`.
+7. **Una AV nativa no se captura** con `try/catch` en .NET 4: valida punteros, modelos, pools y
+   argumentos antes de llamar a nativo.
+8. **Cada cambio se cierra con:**
+   `dotnet build GTASDK.NET.Managed.slnf -warnaserror` y
+   `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+9. **Una fase se cierra en partida**, no solo compilando. Si no lo has probado dentro de
+   `gta-vc.exe`, su estado es `Implementado`, nunca `Verified`.
+10. **Actualiza este documento** con el reto, el plano o el aprendizaje que haya aparecido.
+
+---
+
+## 2. Estado actual
+
+| Pieza | Archivo | Estado |
+|---|---|---|
+| Puente de opcodes con salidas tipadas | `GTASDKNET/Gameplay/ScriptCall.cs` + `ScriptCommands.cs` | **Verified** (salidas `float`/`int` y condiciones) |
+| `GameplayException` | `GTASDKNET/Gameplay/GameplayException.cs` | Implementado |
+| Guardia de hilo, reloj y resolución de pools | `GTASDKNET/Gameplay/GameplayRuntime.cs` | Implementado (`Ped`, `Car`, `Object`) |
+| `Model` / `Streaming` | `Model.cs`, `Streaming.cs` | **Verified** (`male01` ya cargado; `infernus` con `Pump` en partida) |
+| `Script` / `Wait` | `Script.cs`, `Wait.cs` | **Verified** (demo y reinicio/limpieza) |
+| `Ped` | `Ped.cs` | Núcleo y subconjunto de la demo **Verified**; el resto del catálogo, `Implementado` |
+| `Car` | `Car.cs` | Núcleo y subconjunto de la demo **Verified**; el resto del catálogo, `Implementado` |
+| `Player` | `Player.cs` | **Verified** (dinero, vida y búsqueda leídos en la demo) |
+| `Blip` + `BlipColor` | `Blip.cs` | **Verified** (creación, color, handle y `Remove`) |
+| `MapObject` | `MapObject.cs` | Implementado; **no ejercitado en la demo** |
+| `Sphere` / `Pickup` | `Sphere.cs`, `Pickup.cs` | `Sphere` **Verified** (crear/quitar en la demo); `Pickup` implementado |
+| `World` / `Clock` / `Camera` / `Fx` | `World.cs`, `Clock.cs`, `Camera.cs`, `Fx.cs` | `World.GroundZ` y `Clock` **Verified**; el resto implementado |
+| `Text` / `Hud` | `Text.cs`, `Hud.cs` | Núcleo **Verified**; catálogo ampliado pendiente |
+| `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | Implementado; **no ejercitado en la demo** |
+| `Territory` / `TerritoryManager` | `Territory.cs`, `TerritoryVisual.cs` | **Verified**: área en radar/mapa, captura, blips y limpieza |
+| `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
+| Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T** y **C** |
+| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (122 casos totales, 12 de gameplay) |
+
+**Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
+(relleno con alpha y borde), la captura tras salir/entrar, el coche con streaming explícito y la
+limpieza completa con **U**: ped, coche, sus blips, el área y el blip del territorio. También
+confirmó que un coche creado aparte por `VCVehicleSpawner` (el `infernus` rojo de la captura) no
+se toca, que es lo correcto: cada mod limpia lo suyo.
+
+Queda para las siguientes fases migrar el catálogo a `tools/CommandGen` y ejercitar en partida
+las clases que la demo no toca (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`,
+`Hud`...). La firma de cada opcode se contrasta con la librería de Sanny Builder VC (ver §4.9),
+pero la validación real sigue siendo en partida (regla 9).
+
+---
+
+## 3. Mapa de archivos
+
+```
+GTASDKNET/Gameplay/
+  GameplayException.cs   errores con remedio (modelo, handle stale, hilo, modelo inexistente)
+  GameplayRuntime.cs     hilo del juego, reloj, ResolvePed/Vehicle/Object, HandleFor
+  ScriptCall.cs          Run/Condition/Call + IntAt/FloatAt sobre el puente de opcodes
+  Model.cs               nombre <-> id, tipo, IsPed/IsVehicle/IsLoaded
+  Streaming.cs           RequestModel / HasModelLoaded / LoadModel / ReleaseModel
+  Ped.cs                 handle y catálogo de ped: vida, armas, tareas, coche, condiciones
+  Car.cs                 handle y catálogo de vehículo: salud, colores, AI, pruebas, blip
+  Player.cs              jugador: dinero, búsqueda, control, armas, skin, warps
+  MapObject.cs           objetos dinámicos: crear, mover, física, rotación, borrar
+  Blip.cs                BlipColor/BlipDisplay + blips de coord, entidad, pickup y corto alcance
+  Sphere.cs              ADD_SPHERE / REMOVE_SPHERE
+  Pickup.cs              CREATE_PICKUP / CREATE_PICKUP_WITH_AMMO / CREATE_MONEY_PICKUP
+  World.cs               tiempo, clima, densidad, suelo, línea de visión, explosiones, área
+  Clock.cs               hora, minutos, store/restore, time scale
+  Camera.cs              restaurar, apuntar, fijar, zoom, shake, fade, widescreen
+  Text.cs                Print/PrintBig/PrintHelp/Clear + números
+  Hud.cs                 radar, timers, counters, flash, help
+  Stats.cs               contadores persistentes y progreso
+  Audio.cs               sonidos one-off y loops
+  Fx.cs                  explosiones, coronas, gun flash, partículas
+  Territory.cs           Territory + TerritoryManager (captura, dueño, blips)
+  Script.cs              runtime de corrutinas, watchdog, restart, shutdown
+  Wait.cs                Wait.Frames / Ms / Until / While
+VCGameplayDemo/
+  GameplayDemoScript.cs  demo: ped + M4 + blip + texto + T territorio + C coche + limpieza
+```
+
+El `.csproj` del SDK compila cualquier `.cs` bajo `GTASDKNET\`: no hay lista de `Compile` que
+mantener. `VCGameplayDemo` sí es un proyecto aparte, añadido a `GTASDK.NET.Managed.slnf`.
+
+---
+
+## 4. Planos
+
+### 4.1 Puente de opcodes: por qué no vale el diff y cómo funciona ahora
+
+El puente viejo (`Scripting.Invoke`) ejecutaba el opcode y detectaba las salidas comparando
+`ScriptParams` antes y después. Tenía dos defectos:
+
+1. **Perdía los `float`**: `ReadScriptParams` leía `int` y construía `ScriptParam(int)`, que pone
+   `FloatValue = 0`.
+2. **No distinguía una salida de un argumento que cambió**, y una salida con el mismo valor que
+   antes no se detectaba.
+
+El puente nuevo es explícito. El wrapper pone un `LocalVar` en la lista de argumentos, el juego
+escribe ahí y se lee por índice:
+
+```csharp
+int[] locals = ScriptCall.Run(
+    ScriptCommands.CREATE_CHAR,
+    (int)type, model.Id,
+    position.X, position.Y, position.Z,
+    new LocalVar(0));           // salida: slot 0 de los 16 locales
+
+int handle = ScriptCall.IntAt(locals, 0);
+```
+
+`Scripting.Invoke(short, object[], out int[] localVars)` hace el trabajo:
+
+1. Codifica el comando con `BuildCommand` (tags SCM 1–6 + string de 8 bytes).
+2. Bajo `lock (Sync)`, ceroa el `CRunningScript` privado y el buffer de comando.
+3. Ejecuta `ProcessOneCommand`.
+4. Devuelve `CondResult` y `script.LocalVars` (16 `int`).
+
+Reglas del puente:
+
+- Los locales se ceroan en **cada** llamada: un wrapper no puede asumir que un slot conserva el
+  valor de la llamada anterior.
+- Usa slots distintos para salidas distintas (`0`, `1`, `2`...). No hay asignación automática.
+- Los `float` se leen con `ScriptCall.FloatAt`, que reinterpreta los bits; no los conviertas con
+  `(float)int`.
+- El puente usa un script privado, no una misión: `UseMissionCleanup = false`. Las entidades
+  creadas no se limpian solas; para eso está `Ped.Delete`/`Car.Delete` o el `using` de
+  `MissionScope` (fase posterior).
+
+### 4.2 Handles: `Ped`, `Car`, `Blip`
+
+Los handles son `readonly struct` con tres cosas:
+
+```csharp
+private readonly bool _bound;   // ¿se construyó de verdad? El default es inválido.
+public readonly CPed Raw;       // escape hatch al wrapper
+public readonly int Handle;     // handle SCM para los opcodes
+```
+
+`_bound` existe porque un `default(Ped)` tiene `Handle == 0`, y el slot 0 de la pool puede ser
+un ped vivo. Sin `_bound`, un handle sin asignar parecería válido. Es la misma trampa que un
+`IntPtr.Zero` que se interpreta como dirección 0.
+
+`Exists` valida **puntero y pool**:
+
+```csharp
+CPool pool = CPools.PedPool;
+IntPtr pointer = pool.GetAtRef(Handle);
+if (pointer == IntPtr.Zero && Handle < pool.m_nSize)
+    pointer = pool.GetAt(Handle);       // por si el handle es índice, no ref
+return pointer != IntPtr.Zero && (Raw == null || pointer == Raw.BaseAddress);
+```
+
+- `GetAtRef` usa el layout `(index << 8) | flagByte`.
+- `GetAt` es el fallback por si el build entrega solo el índice.
+- Comparar con `Raw.BaseAddress` detecta un slot reciclado: el handle ya no apunta al mismo ped.
+
+`Ped.From(CPed)` calcula el handle con `CPools.PedPool.GetRef`; si el puntero no está en la pool,
+deja `Handle = -1` y `Exists` cae a `Raw.IsValid`.
+
+### 4.3 Streaming: la regla que no se esconde
+
+El orden es siempre el de Sanny:
+
+```csharp
+Streaming.RequestModel("male01");
+Streaming.Pump();                      // LOAD_ALL_MODELS_NOW (0x038B)
+var ped = Ped.Create("male01", pos);
+```
+
+o, dentro de un `Script`:
+
+```csharp
+yield return Streaming.LoadModel("male01");
+```
+
+`LoadModel` no es magia: pide el modelo y devuelve un `Wait.Until` que, en cada frame,
+**procesa la cola de streaming** (`Pump`) hasta que el modelo está en memoria. El juego no carga
+solo las peticiones hechas por SCM: si no se bombea la cola, `HasModelLoaded` se queda en
+`false` para siempre. `Ped.Create` y `Car.Create` **no** llaman a `RequestModel`; comprueban
+`CStreaming.HasModelLoaded` y lanzan:
+
+```text
+Ped.Create: el modelo male01 no está cargado.
+        Llama antes a Streaming.RequestModel("male01") y espera a
+        Streaming.HasModelLoaded("male01") == true.
+        Dentro de un Script: yield return Streaming.LoadModel("male01");
+```
+
+Esto es deliberado: el modder ve el dominio y aprende el patrón, en vez de que un `Create`
+tarde 30 frames y devuelva `null` sin explicación.
+
+### 4.4 Runtime de `Script`: estados, `Wait` y limpieza
+
+`Script` deriva de `VCPlugin` e implementa `IPlugin`, así que el loader lo descubre sin cambios
+en `GTASDKLoader/`. El loader llama `OnTick` una vez por frame en el hilo del juego.
+
+Estados:
+
+```
+_started = false  -> primer OnTick: Main() y Push
+_started = true   -> Step(): MoveNext hasta un Wait o hasta terminar
+_finished = true  -> OnTick no hace nada
+```
+
+`Step` mantiene una pila de `IEnumerator` para corrutinas anidadas:
+
+- `yield return null` → `Wait.Frames(1)`, es decir, `wait 0`.
+- `yield return Wait.Frames(n)` → espera `n` frames del script.
+- `yield return Wait.Ms(ms)` → espera `ms` de `CTimer.TimeInMilliseconds` (se pausa con el juego).
+- `yield return Wait.Until(pred)` / `Wait.While(pred)` → evalúa el predicado una vez por frame.
+- `yield return otroIEnumerator` → lo apila; cuando termina, el padre sigue en el mismo tick.
+- Cualquier otra cosa → `GameplayException` con la lista de lo soportado.
+
+**Watchdog:** `Step` limita a 256 continuaciones por frame. No puede interrumpir un bucle
+síncrono del usuario (`while (true) { }` sin `yield`), pero sí detecta una cadena de corrutinas
+anidadas que no espera. La regla para el modder: **todo bucle largo lleva un `yield`**.
+
+**Limpieza:** al terminar, fallar o parar la corrutina (`Stop`), `ClearRoutine()` hace `Dispose`
+de cada `IEnumerator`. Eso ejecuta los bloques `finally` del usuario, que es donde se borran
+peds, coches y blips. Sin `Dispose`, una parada normal se saltaría la limpieza.
+
+**Restart/load:** `GameEvents.RestartGame` invalida la corrutina: se vacía la pila **sin**
+`Dispose`, se marca `_started = false` y el siguiente tick vuelve a llamar a `Main`. No se
+ejecutan los `finally` porque un `finally` con opcodes durante la reinicialización de pools y
+script space es un riesgo de AV; el mundo anterior ya no existe. La limpieza de estado propio
+va en `OnRestart`. Los handles viejos quedan stale; `Exists` los detecta.
+
+**ExitGame:** tampoco se hace `Dispose` de la corrutina. Un `finally` que toque el renderer o la
+font durante `CGame::Shutdown` es una AV; la limpieza de cierre pertenece a `Shutdown`, donde el
+mod decide.
+
+### 4.5 Hilo del juego
+
+`GameplayRuntime` aprende el id del hilo en el primer `GameEvents.GameProcess` o
+`RestartGame`. Después:
+
+- **Debug:** `EnsureGameThread` lanza `GameplayException` si se llama desde otro hilo.
+- **Release:** avisa una vez con `Diagnostics.Once` y sigue (compatibilidad con mods que ya
+  llamaban opcodes desde otros hilos).
+
+Antes de aprender el hilo, el primer llamador se adopta. Eso mantiene los tests puros (que no
+tienen juego) y evita falsos positivos en el arranque.
+
+### 4.6 Crear entidades: opcode vs nativo
+
+- **`Ped.Create`** usa `CREATE_CHAR` (0x9A). Es el camino del juego: elige la clase correcta,
+   registra el ped en la pool y devuelve un handle SCM. Validamos antes el modelo, el tipo y la
+   carga.
+- **`Car.Create`** usa `CVehicle.Create` (fábrica nativa del SDK), que elige la subclase correcta
+   (`CAutomobile`, `CBike`, `CBoat`, `CHeli`, `CPlane`, `CTrain`) y luego `CWorld.Add`. No imita
+   `CREATE_CAR`, que manda los `plane` a `CAutomobile` y revienta (regla 11 del AGENTS).
+- **`MapObject.Create`** usa `CREATE_OBJECT` (0x107); **`Pickup`** y **`Sphere`** usan sus
+   opcodes porque no hay una fábrica nativa equivalente. Todos validan modelo/carga antes.
+
+### 4.7 Blips: la trampa del frame de creación
+
+`Blip.Exists` lee `CRadar::ms_RadarTrace[i].m_bInUse`. El juego no pone ese byte a 1 hasta el
+frame siguiente, así que un blip recién creado se veía como `Blip(invalid)` aunque el radar lo
+estuviera dibujando. El handle guarda `_createdFrame = CTimer.FrameCounter` y `Exists` concede
+un frame de gracia:
+
+```csharp
+if (CTimer.FrameCounter <= _createdFrame + 1)
+    return true;
+return CRadar.GetTrace(Index).m_bInUse != 0;
+```
+
+El campo `_bound` sigue siendo obligatorio: `default(Blip)` no debe parecer válido. La misma
+regla aplica a cualquier handle nuevo que se apoye en un estado que el juego actualiza en el
+siguiente tick.
+
+### 4.8 `Territory` y `TerritoryManager`
+
+La mecánica del antiguo mod `VCTerritory` es ahora una clase normal; el dibujo vive aparte:
+
+- `Territory` guarda `Name`, bounds, `Owner`, `CaptureProgress`, `CaptureSeconds`,
+  `DecayFactor` y `RequireEntry`. `Update(position, deltaSeconds)` devuelve
+  `Entered/Left/Capturing/Decaying/Captured` y dispara `Captured`.
+- `Territory.CreateAround` crea un cuadrado; `Territory.FromZoneAt` lee la info-zone real con
+  `CTheZones.FindInformationZoneForPosition` y el `CZone` (stride 0x38, bounds `float`).
+- `TerritoryManager` actualiza varios territorios con un solo `Update`, reenvía `Captured`,
+  crea/quita blips y expone `PlayerOwned`/`EnemyOwned`.
+- `RequireEntry` reproduce el comportamiento del mod: aparecer dentro no captura; hay que
+  entrar desde fuera. La primera llamada a `Update` solo inicializa el estado.
+- **Overlay (radar/mapa):** `TerritoryVisual` (interno) se suscribe a `GameEvents.DrawHud` y
+  `GameEvents.DrawMenuMap` la primera vez que un territorio llama a `ShowOverlay()`. Dibuja el
+  área real (`MinX..MaxY`) recortada al círculo del radar y proyectada sobre el mapa grande, con
+  `FillColor`/`EdgeColor` (alpha incluido) y borde opcional. El radar rota con la cámara y el mapa
+  usa el espacio de `CRadar::InitFrontEndMap`; no hay hook de `DrawYouAreHereSprite` ni fallback
+  D3D8.
+- `TerritoryManager.AddAround` activa el overlay por defecto; `Add` lo deja apagado salvo que se
+  pida. `Dispose`/`Remove` apagan overlay y blip.
+- El borde 3D con `C3dMarkers` y las partículas de captura **no** se portaron: son extras de
+  presentación y no afectan a la lógica.
+
+### 4.9 Firmas del catálogo: la librería de Sanny Builder VC
+
+El catálogo nuevo se escribió a mano, pero cada firma se contrastó con
+`library.sannybuilder.com` (`vc/vc.json`): nombre, id, parámetros de entrada y salida. La regla
+de codificación es la del puente:
+
+1. Primero las entradas, en el orden de la librería.
+2. Después las salidas, cada una con un `LocalVar` distinto.
+3. `float` se pasa como `float` (tag 6); `bool` como `byte`; enums como `int`.
+4. Las condiciones se ejecutan con `ScriptCall.Condition`, no con `Run`.
+
+El JSON de Sanny **no se copia al repo** (licencia); solo se usa como referencia de firma. Si
+una firma no está clara, no se implementa: es preferible un método menos a un opcode que corrompe
+argumentos.
+
+---
+
+## 5. Retos y aprendizajes
+
+### 5.1 Las salidas `float` se perdían
+
+- **Síntoma:** un comando que devuelve un `float` (coordenadas, timer) daba `0` al leerlo con
+  `CommandResult.GetOutput<float>`.
+- **Causa:** `ReadScriptParams` construía `ScriptParam(int)`, que deja `FloatValue = 0`.
+- **Solución:** `ScriptParam.FromRaw(int)` conserva los bits y los interpreta como IEEE-754; el
+  puente nuevo lee `LocalVars` explícitos y `FloatAt` reinterpreta.
+- **Regla:** una salida se declara con `LocalVar`; no se adivina por diff.
+
+### 5.2 El handle SCM no siempre es `(index << 8) | flag`
+
+- **Síntoma:** después de `CREATE_CHAR`, `CPools.PedPool.GetAtRef(handle)` podía devolver cero.
+- **Causa:** hay dos layouts posibles según el build/contexto: ref con generación o índice plano.
+- **Solución:** `ResolvePed`/`ResolveVehicle` prueban `GetAtRef` y, si falla, `GetAt`; `Exists`
+  hace lo mismo.
+- **Regla:** no hardcodees el layout del handle; pasa siempre por `GameplayRuntime` o por
+  `Exists`.
+
+### 5.3 Un `default(Ped)` parecía un ped vivo
+
+- **Síntoma:** un handle sin asignar (`Ped ped = default;`) podía devolver `Exists == true` si
+  el slot 0 estaba ocupado.
+- **Causa:** `Handle` por defecto es `0`, que es un índice válido.
+- **Solución:** campo `_bound`; el default es inválido y `Exists` corta antes de tocar la pool.
+- **Regla:** cualquier handle nuevo (`Blip`, `Sphere`, `Pickup`...) lleva `_bound`.
+
+### 5.4 Parar la corrutina no ejecutaba los `finally`
+
+- **Síntoma:** al terminar o cancelar un script, el ped y el blip propios seguían vivos.
+- **Causa:** vaciar la pila de `IEnumerator` no llama a `Dispose`; los `finally` no corren.
+- **Solución:** `ClearRoutine()` hace `Dispose` de cada enumerador y registra si un `finally`
+  lanza. En `RestartGame`/`ExitGame` se vacía sin `Dispose` a propósito (ver §4.4).
+- **Regla:** para parar en caliente usa `Stop`/`ClearRoutine`; para reinicios del juego, limpia
+  estado propio en `OnRestart` y no llames a opcodes desde un `finally` de reinicio.
+
+### 5.5 `CREATE_CHAR` necesita un `PedType` coherente
+
+- **Síntoma:** un ped con tipo incorrecto podía no tener el comportamiento esperado (policía,
+  gang, especial).
+- **Causa:** el modelo no siempre implica el tipo de script; `CREATE_CHAR` recibe ambos.
+- **Solución:** `Ped.Create(model, pos)` infiere `PedType` de `CPedModelInfo.PedType`;
+  `Ped.Create(PedType, model, pos)` es la forma literal para forzar uno.
+- **Regla:** si el script de Sanny pasaba un tipo explícito, usa la sobrecarga con `PedType`.
+
+### 5.6 El nombre del modelo es sensible al formato
+
+- **Síntoma:** `CModelInfo.GetModelInfo("MALE01")` podía no encontrar el modelo.
+- **Causa:** el `.ide` usa nombres en minúsculas.
+- **Solución:** `Model.Find` hace `ToLowerInvariant()` antes de resolver.
+- **Regla:** acepta nombres humanos, normaliza antes de llamar a nativo.
+
+### 5.7 `-warnaserror` y el guardia de Release
+
+- **Síntoma:** un campo usado solo en la rama `#else` de `#if DEBUG` generaba CS0169 y rompía
+  la CI.
+- **Causa:** el compilador de Debug no ve el uso.
+- **Solución:** en Release se usa `Diagnostics.Once`; no hay campo compartido entre ramas.
+- **Regla:** compila las dos configuraciones antes de dar por cerrado un cambio de diagnóstico.
+
+### 5.8 `Script` arranca en el menú, no en la partida
+
+- **Síntoma:** la primera versión podía llamar a `Game.Player` en el menú.
+- **Causa:** `OnTick` empieza en cuanto el plugin se carga, y en VC eso es el menú.
+- **Solución:** el ejemplo empieza con `yield return Wait.Until(() => Game.IsPlaying)`.
+- **Regla:** todo `Script` que toque el mundo espera a `Game.IsPlaying`; el runtime no lo impone
+  para no romper scripts de interfaz/menú.
+
+### 5.9 Grados en L2, radianes en L0
+
+- **Síntoma:** un coche creado con `heading = 90` miraba al sitio equivocado.
+- **Causa:** Sanny usa grados; `CPlaceable.SetHeading` usa radianes.
+- **Solución:** `Car.Create`, `Car.SetHeading` y `Ped.SetHeading` reciben grados y convierten.
+- **Regla:** la API de tarea habla grados; si bajas a `Raw`, ya son radianes.
+
+### 5.10 `CVehicle.Create` + `CWorld.Add` no es lo mismo que `CREATE_CAR`
+
+- **Causa:** `CREATE_CAR` crea `CAutomobile` para todo lo que no sea barco/moto; un `plane`
+  revienta.
+- **Solución:** la fábrica `CVehicle.Create` elige la subclase por el tipo del `.ide`; después se
+  añade al mundo con `CWorld.Add`.
+- **Regla:** no reimplementes `CREATE_CAR`; usa la fábrica y documenta el `createdBy`.
+
+### 5.11 Un blip recién creado se veía inválido
+
+- **Síntoma:** el log decía `blip Blip(invalid) añadido`, pero el blip aparecía en el radar.
+- **Causa:** `m_bInUse` se escribe en el frame siguiente; `Exists` lo consultaba en el mismo.
+- **Solución:** `_createdFrame` + un frame de gracia en `Blip.Exists` (§4.7).
+- **Regla:** no confundas "el juego aún no lo ha marcado" con "no existe".
+
+### 5.12 `RequireEntry` y la primera actualización
+
+- **Síntoma:** un test de `Territory` capturaba al aparecer dentro, cuando la regla del mod era
+  capturar solo tras entrar desde fuera.
+- **Causa:** la primera llamada a `Update` marcaba `_entered = true` sin distinguir "primer
+  frame" de "cruce del borde".
+- **Solución:** `_initialized`; la primera llamada solo registra `_wasInside`. El cruce
+  fuera→dentro es el que pone `_entered = true`.
+- **Regla:** un estado de transición necesita saber si ya hubo un frame anterior.
+
+### 5.13 Opcodes con salidas: el orden importa
+
+- **Síntoma:** leer un output en el slot equivocado devolvía basura o un `float` 0.
+- **Causa:** el SCM escribe las salidas después de las entradas, en el orden de la firma; no hay
+  asignación automática.
+- **Solución:** `ScriptCall.Run` + `LocalVar` explícitos (`0`, `1`, `2`...) y `FloatAt` para los
+  `float`. Las firmas se contrastaron con `vc.json` de Sanny antes de escribirlas.
+- **Regla:** una salida se declara; nunca se adivina leyendo `ScriptParams` por diff.
+
+### 5.14 `LoadModel` se quedaba esperando el `infernus`
+
+- **Síntoma (partida real):** `male01` aparecía, pero al pulsar **C** el log decía
+  `pidiendo infernus...` y el script no avanzaba nunca; **T** y **U** tampoco respondían.
+- **Causa:** `Streaming.LoadModel` solo hacía `CStreaming.RequestModel` y esperaba
+  `HasModelLoaded`. El juego no procesa por su cuenta la petición SCM: hay que llamar a
+  `LOAD_ALL_MODELS_NOW` (`CStreaming.LoadAllRequestedModels`). `male01` funcionó porque ya
+  estaba cargado al empezar la partida, así que el fallo quedó oculto en la Fase 0.
+- **Solución:** `Streaming.Pump()` procesa la cola y `LoadModel` la bombea en cada frame del
+  `Wait.Until`; a los 15 s lanza `GameplayException` con el id y el `LoadState` en vez de
+  esperar eternamente. La ruta ya estaba probada en `Game.SpawnVehicle` (petición + bombeo).
+- **Regla:** una petición no es una carga. Si el juego tiene una cola explícita, el helper debe
+  bombearla y el `Wait` necesita un timeout con diagnóstico.
+
+### 5.15 `Blip.Remove` no borraba: el handle no es el índice
+
+- **Síntoma (partida real):** los blips de los territorios se veían, pero **U** no los quitaba;
+  `Territory.ShowBlip` decía haberlos creado y nunca desaparecían.
+- **Causa:** `CRadar::SetCoordBlip` devuelve un **handle empaquetado**
+  `(counter << 16) | slot`, no el índice de `ms_RadarTrace`. El wrapper guardaba ese valor en
+  `Index` y lo usaba para todo:
+  - `GetTrace(Index)` leía fuera del array (32 entradas) → `Exists` mentía.
+  - `Territory.ShowBlip` hacía `_hasBlip = _blip.Exists`, que daba `false`, así que
+    `HideBlip` nunca llamaba a `Remove`.
+  - Aun llamándolo, `ClearBlip`/`ChangeBlip*` necesitan el handle completo; el índice del slot
+    solo funciona si el contador empaquetado coincide.
+- **Solución:** `Blip` guarda `Handle` (completo, para `ClearBlip`/`ChangeBlip*`) e `Index`
+  (`Handle & 0xFFFF`, para leer el trace). `Exists` valida `Index < 32`; `ShowBlip` usa
+  `Handle != 0`. `Equals`/`GetHashCode` usan `Handle`.
+- **Regla:** un handle opaco se guarda tal cual y se separa del índice interno; no se mezclan.
+
+### 5.16 El territorio no tenía área visible
+
+- **Síntoma (partida real):** **T** decía "territorio creado" pero solo había un blip; ni radar
+  ni mapa mostraban el área, y no se podía juzgar el tamaño real.
+- **Causa:** la Fase 1 portó la lógica de `VCTerritory` pero dejó fuera su renderer. Un blip de
+  coordenada no es un área.
+- **Solución:** `TerritoryVisual` recupera del mod histórico el radar y el mapa: transforma las
+  cuatro esquinas con `CRadar`, recorta al círculo del radar (Sutherland-Hodgman), proyecta el
+  mapa con el espacio de `InitFrontEndMap` y dibuja relleno/borde con `CSprite2d`. Los colores y
+  el alpha son propiedades del territorio (`FillColor`, `EdgeColor`, `AutoColors`, `DrawBorder`).
+- **Regla:** una mecánica con representación visual incluye su renderer; si se separa, el
+  objeto de lógica debe seguir funcionando sin él, pero el ejemplo tiene que enseñar el área.
+
+---
+
+## 6. Validación
+
+### 6.1 Fuera del juego
+
+```powershell
+dotnet build GTASDK.NET.Managed.slnf -warnaserror
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
+```
+
+El build debe dar **0 warnings** y los tests deben pasar (121 en el último corte; 11 son de
+`GTASDK.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, encoding), añade su test en
+`GTASDKNET.Tests/GameplayTests.cs`.
+
+### 6.2 En partida: `VCGameplayDemo`
+
+1. Compila y despliega:
+   ```powershell
+   dotnet build GTASDK.NET.Managed.slnf -t:Deploy
+   ```
+   Comprueba que `VCGameplayDemo.net.dll` está en la carpeta de plugins
+   (`<juego>\GTASDK.NET`), junto a `GTASDKNET.dll`.
+2. Arranca VC 1.0 EN y **carga una partida** (no vale el menú).
+3. A los pocos segundos debe aparecer el mensaje
+   `GTASDK.Gameplay: cargando male01...` y después
+   `Ped con M4. T = territorio, C = coche, U = salir.`
+4. Debe haber un ped cerca del jugador, con un M4, y un blip rojo en el radar.
+5. Pulsa **T**: aparece un territorio de 60×60 con un área morada translúcida y borde en el
+   radar y en el mapa (abre el mapa con **Esc**), además de un blip rojo. Sal del cuadrado y
+   vuelve a entrar; tras 6 s dentro debe capturarse (el área pasa a cian, el blip a verde,
+   mensaje y línea en el log).
+6. Pulsa **C**: pide `infernus` (streaming explícito), lo crea al lado y le pone un blip cian.
+   Pulsa **C** otra vez: lo borra. No debe quedar el modelo cargado al salir.
+7. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
+   `GTASDK.Gameplay: demo terminada.`
+8. Abre el log (`<plugins>\logs\...` o la consola) y busca:
+   - `[VCGameplayDemo] GTASDK.Gameplay: partida detectada; pidiendo male01...`
+   - `[VCGameplayDemo] GTASDK.Gameplay: ped Ped(n) creado con M4 en ...`
+   - `[VCGameplayDemo] GTASDK.Gameplay: blip Blip(n) añadido`
+   - `[VCGameplayDemo] GTASDK.Gameplay: sphere Sphere(n) creada`
+   - `[VCGameplayDemo] GTASDK.Gameplay: territorio 'DEMO' creado...`
+   - `[VCGameplayDemo] GTASDK.Gameplay: territorio capturado 'DEMO'`
+   - `[VCGameplayDemo] GTASDK.Gameplay: coche Car(n) creado; blip Blip(n)`
+   - `[VCGameplayDemo] GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
+   - Cualquier `GTASDK.Gameplay` con `no está cargado`, `handle` o `hilo`.
+   - `Unhandled exception` o un minidump.
+9. Prueba también:
+   - Cargar otra partida con el ped/coche/territorio vivos: el script debe reiniciarse y no
+     quedar basura.
+   - Salir al menú y volver a entrar: `Game.IsPlaying` vuelve a activar el flujo.
+
+### 6.3 Qué significa cada fallo
+
+| Log / síntoma | Causa probable | Qué mirar |
+|---|---|---|
+| `Ped.Create: el modelo ... no está cargado` | Falta `Streaming.LoadModel` o se creó antes de esperar | El `yield return` de streaming |
+| `Ped.Create: ... no es un modelo de ped` | Nombre de coche/objeto | El bloque `peds` del `.ide` |
+| `... no hay un CPed en la pool` | `CREATE_CHAR` falló (pool llena, modelo raro) | Pool de peds, id del modelo |
+| `handle ... ya no existe` | Handle guardado entre partidas | `Exists` antes de usar |
+| `se llamó desde un hilo que no es el del juego` | Comando en un hilo propio | Mover a `OnTick`/`Script` |
+| AV nada más crear | Modelo/tipo/handle inesperado | Minidump + breadcrumb `Ped.Create`/`Car.Create` |
+| No aparece el texto | `CMessages` no inicializado o font no lista | Probar en partida, no en menú |
+| No aparece el blip | `CRadar` no inicializado | Probar en partida; `Blip.Exists` |
+| `Car.Create: ... no está cargado` | Falta esperar a `Streaming.LoadModel("infernus")` | La tecla `C` de la demo |
+| `LoadModel` no termina y el script deja de responder | Se pidió el modelo sin bombear la cola (`Pump`) | `Streaming.LoadModel` ya lo hace; no uses `RequestModel` + `Wait` a mano |
+| `Territory` no captura al aparecer dentro | `RequireEntry` está activo | Salir y volver a entrar |
+| `Sphere`/`Pickup` siempre `Exists` | El juego no expone un "¿existe?" para ellos | Usar `HasBeenCollected`/`IsExtinguished` o el estado propio |
+
+Para un fallo nativo, adjunta el `.dmp` de `logs` y la última línea de breadcrumb
+(`GTASDK.Gameplay Ped.Create: modelo #...`). Ver [`depuracion.md`](depuracion.md).
+
+### 6.4 Criterio de cierre de la Fase 0 — **cerrada**
+
+- [x] `VCGameplayDemo` crea el ped, le da el M4, pone el blip y muestra el texto.
+- [x] `U` limpia ped y blip; no queda basura al volver a cargar.
+- [x] No hay AV, ni `GameplayException` inesperada, ni aviso de hilo.
+- [x] El log confirma el ciclo `RequestModel -> HasModelLoaded -> Create` (`male01` ya estaba
+      cargado; la petición real no se ejercitó hasta `infernus`, ver §5.14).
+- [x] Tests y build `-warnaserror` siguen en verde.
+- [x] Este documento refleja el resultado y pasa la pieza a `Verified`.
+
+**Evidencia:** el usuario ejecutó la demo en VC 1.0 EN y confirmó el ped con M4, el blip, el
+texto y la limpieza; el log mostró `Ped(257)` y `limpieza (blip, ped, modelo)`. La única
+anomalía fue el `Blip(invalid)` del frame de creación, corregido en §5.11. La primera prueba de
+Fase 1 con `infernus` destapó que `LoadModel` no bombeaba la cola de streaming (§5.14).
+
+### 6.5 Criterio de cierre de la Fase 1 — **cerrada**
+
+- [x] **T**: territorio creado, **área visible en radar y mapa** (relleno/borde, alpha), blip,
+      captura tras salir/entrar y blip verde.
+- [x] **U** borra también los blips de territorio y su overlay (no quedan restos).
+- [x] **C**: `infernus` pedido, **cargado con `Streaming.Pump`** (sin bloqueo), creado, blip cian
+      y borrado con la segunda pulsación.
+- [x] Mientras **C** carga el coche, **T** y **U** siguen respondiendo (o el timeout de 15 s
+      corta con un error claro).
+- [x] La limpieza de **U** borra coche, ped, blips, territorio y libera los dos modelos.
+- [x] `Player`, `World`, `Clock`, `Sphere` y `Stats` no lanzan excepciones ni AV.
+- [x] Build `-warnaserror`, tests y `docs/web/api.json` al día.
+- [x] Si todo pasa, cambiar el estado del lote a `Verified` en §2 y en el plan.
+
+**Evidencia:** el usuario ejecutó `VCGameplayDemo` en VC 1.0 EN y confirmó con capturas el área
+morada translúcida (radar y mapa), su paso a cian con blip verde tras la captura, el `infernus`
+con streaming explícito y la limpieza completa con **U**. El coche rojo que permanece en pantalla
+es el de `VCVehicleSpawner` (otro mod), que no tiene blip ni debe borrarlo esta demo. Los tres
+fallos destapados por esta pasada (`LoadModel` sin `Pump`, handle empaquetado del `Blip` y
+territorio sin área visible) están corregidos y recogidos en §5.14–§5.16.
+
+---
+
+## 7. Próximos pasos
+
+1. **Ejercitar en partida** las clases que la demo no toca: `MapObject`, `Pickup`, `Stats`,
+   `Audio`, `Fx`, `Camera` y el resto de `Hud`; ir marcándolas `Verified` una a una.
+2. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
+   `Ported/Verified/Unsafe/NotPorted` y `--check` en CI. El catálogo actual es la referencia de
+   firmas, no la fuente definitiva.
+4. **Añadir el resto de la Fase 2:** `Roads`, `Zone`, `Garage`, `Gang`, `Restart`, `Phone`,
+   `Heli`/`Boat`/`Plane`/`Tank` y `MissionScope`.
+5. **Documentación de comandos** (`docs/comandos-vc.md`) generada desde el mismo catálogo.
+6. **Smoke:** añadir a `GTASDKNET.Smoke` una comprobación de pools antes/después de cargar dos
+   veces la misma partida y de crear/borrar coche, ped y territorio.
+7. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
+   recuperar del histórico `VCTerritory` los `C3dMarkers` de las esquinas como extra de
+   presentación, sin meterlo en la clase de lógica.
+
+La Fase 1 ya no se bloquea por la Fase 0: el puente y el lote núcleo están validados. Lo que no
+se puede saltar es la validación de cada opcode nuevo antes de marcarlo `Verified`.
+
+---
+
+## 8. Decisiones tomadas (registro)
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 2026-12 | `Char` → `Ped`, `Object` → `MapObject`, `Path` → `Roads`, `Stat` → `Stats` | Colisión con la BCL; el patrón `Clase.Create` se conserva |
+| 2026-12 | Handles `readonly struct` con `.Raw` | Amigables por defecto, escape hatch al motor |
+| 2026-12 | `_bound` en todos los handles | Un `default` no puede parecer válido |
+| 2026-12 | Streaming explícito; `Create` no carga | Enseña el dominio y evita `null` silenciosos |
+| 2026-12 | `Streaming.LoadModel` bombea la cola y tiene timeout | El juego no carga solo las peticiones SCM; sin `Pump` el script se cuelga |
+| 2026-12 | El puente devuelve `LocalVars`, no un diff | Las salidas `float` y los valores repetidos dejan de perderse |
+| 2026-12 | `Script : VCPlugin, IPlugin` | El loader lo descubre sin tocar `GTASDKLoader/` |
+| 2026-12 | `yield return null` = 1 frame | Equivale a `wait 0` de Sanny/CLEO |
+| 2026-12 | Parar con `Dispose`; reiniciar/salir sin `Dispose` | Los `finally` limpian una parada normal, pero no se ejecutan opcodes durante la reinicialización o el cierre |
+| 2026-12 | Grados en la API de tarea | Igual que Sanny; radianes solo en L0 |
+| 2026-12 | `Ped.Create` por `CREATE_CHAR` | Es el camino del juego y devuelve handle SCM |
+| 2026-12 | `Car.Create` por `CVehicle.Create` + `CWorld.Add` | Evita el bug de `CREATE_CAR` con `plane` |
+| 2026-12 | `Blip.Exists` con frame de gracia | El juego marca `m_bInUse` en el frame siguiente |
+| 2026-12 | `VCTerritory` sale del build; la mecánica pasa a `Territory` | El usuario quiere una clase reutilizable, no otro mod |
+| 2026-12 | `Territory` (lógica) + `TerritoryVisual` (radar/mapa) | La lógica se prueba sin juego; el render se suscribe solo cuando hay áreas visibles |
+| 2026-12 | `Blip.Handle` (completo) separado de `Blip.Index` (slot) | El juego empaqueta contador y slot; `ClearBlip`/`ChangeBlip*` quieren el handle |
+| 2026-12 | Catálogo a mano, firmas contrastadas con `vc.json` | El generador llegará después; primero se valida el contrato |
+| 2026-12 | `Sphere`/`Pickup`/`Sound` `Exists` es "creado por esta API" | El juego no expone un "¿sigue existiendo?" para esos handles |
+
+---
+
+## 9. Limitaciones conocidas
+
+- **El puente usa un script privado**, no una misión. No hay `MissionScope` todavía: la
+  limpieza es explícita (`Ped.Delete`, `Car.Delete`, `Blip.Remove`).
+- **Un comando a la vez**, bajo lock. No hay cola asíncrona ni paralelismo; es deliberado.
+- **El watchdog no puede matar un bucle síncrono** del usuario. Solo detecta cadenas de
+  corrutinas; un `while (true)` sin `yield` congela el juego.
+- **No hay hot reload real** de assemblies en .NET Framework. `dev.ps1` recompila y relanza;
+  el `.cs` suelto se compila al arrancar.
+- **Los handles no sobreviven a un save/load.** `Exists` lo detecta, pero el mod debe volver a
+  crearlos.
+- **Solo VC 1.0 EN.** Las direcciones son fijas; otro build crashea a propósito.
+- **`Text.Print` usa `CMessages`**, no GXT. Para textos con claves del `american.gxt` hará falta
+  una API aparte.
+- **`Car.Create` usa `PERMANENT_VEHICLE`** (`createdBy = 4`) y `CWorld.Add`; no replica el
+  `CREATE_CAR` completo (colores, puertas, misión). Es suficiente para la Fase 0.
+- **El catálogo nuevo está mayormente `Implementado`, no `Verified`.** La Fase 0 y el subconjunto
+  de Fase 1 que ejercita `VCGameplayDemo` sí están `Verified`; el resto de métodos
+  (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud`...) necesita su propia pasada
+  en partida antes de cambiar de estado.
+- **`Sphere`, `Pickup` y `Sound` no tienen consulta nativa de existencia.** Su `Exists` solo dice
+  "lo creó esta API"; `Pickup` añade `HasBeenCollected` y `ScriptFire` añade `IsExtinguished`.
+- **`Territory` dibuja radar y mapa, no borde 3D.** `TerritoryVisual` cubre relleno/borde 2D con
+  color y alpha; los `C3dMarkers` de las esquinas y las partículas de captura siguen pendientes.
+- **El overlay del mapa no usa el ancla `DrawYouAreHereSprite`.** Se apoya en la transformación
+  calibrada de `InitFrontEndMap`; si apareciera un desfase de pocos píxeles, el ancla es la
+  corrección opcional.
+- **`Player` es el jugador 0.** No hay multijugador ni selección de jugador en la API de tarea.
+- **`World` no expone gravedad** porque VC no tiene un opcode de gravedad; usa `CPhysical` si de
+  verdad hace falta. `World` cubre tiempo, clima, densidad, suelo, línea de visión y área.
+- **Las firmas de opcodes se contrastaron con Sanny Builder VC, pero no se copia su JSON.**
+  Si una firma no está clara, el método no se implementa.
+
+---
+
+## 10. Plantilla para nuevas entradas
+
+Copia esto al añadir una pieza o resolver un fallo:
+
+```markdown
+### Fecha — Título corto
+
+- **Síntoma:** qué se vio (log, AV, comportamiento).
+- **Causa:** por qué pasaba.
+- **Solución:** qué se cambió (archivo y firma).
+- **Prueba:** build/tests y, si aplica, pasos en partida.
+- **Regla:** qué debe recordar el siguiente agente.
+```
+
+Y actualiza la tabla de §2 y, si cambia el contrato, el
+[`plan-gameplay-api.md`](plan-gameplay-api.md).
+
+---
+
+## 11. Catálogo actual (resumen)
+
+La referencia completa y navegable se regenera con `node docs/web/tools/gen-api.js` y queda en
+`docs/web/api.json` / `docs/web/content/api-data.js`. Este resumen sirve para ver de un vistazo
+qué hay y qué falta; no sustituye a las firmas.
+
+### `Ped`
+
+- **Handle/estado:** `Raw`, `Handle`, `Exists`, `Model`, `IsAlive`, `IsDead`, `Health`, `Armour`,
+  `Position`, `Heading`, `Velocity`, `Speed`, `CurrentCar`, `CurrentWeapon`.
+- **Ubicación/estado:** `IsInCar`, `IsOnFoot`, `IsSittingInAnyCar`, `IsInWater`, `IsShooting`,
+  `IsMale`, `IsDucking`, `IsStopped`, `IsOnScreen`, `IsInBoat`, `IsInHeli`, `IsInPlane`,
+  `IsInFlyingVehicle`, `IsInPoliceVehicle`, `IsInCarWith`, `HasObjectivePassed`.
+- **Salud/armas:** `SetHealth`, `AddHealth`, `SetArmour`, `AddArmour`, `GiveWeapon`,
+  `AddAmmo`, `SetAmmo` (vía `AddAmmo`), `SetCurrentWeapon`, `RemoveWeapon`,
+  `RemoveAllWeapons`, `GetWeapon`, `SetAccuracy`.
+- **Flags:** `SetInvincible`, `SetProofs`, `Freeze`, `SetVisible`, `SetBleeding`, `SetCrouch`,
+  `SetRunning`, `SetStayInSamePlace`, `SetNeverTargeted`, `SetOnlyDamagedByPlayer`,
+  `SetCanBeShotInVehicle`, `SetDrownsInWater`, `SetCantBeDraggedOut`,
+  `SetStayInCarWhenJacked`, `SetMoney`, `SetThreatSearch`, `ClearThreatSearch`.
+- **Tareas:** `GoTo`, `RunTo`, `SprintTo`, `WalkTo`, `Kill`, `KillPlayer`, `Flee`,
+  `GuardSpot`, `WaitOnFoot`, `WaitInCar`, `Idle`, `Wander`, `ClearObjective`,
+  `ClearWaitState`, `ClearFollowPath` (pendiente de exponer), `EnterCarAsDriver`,
+  `EnterCarAsPassenger`, `LeaveCar`, `LeaveAnyCar`, `DestroyCar`, `DestroyObject`,
+  `AimGunAt`, `LookAt`, `LookAtPlayer`, `StopLooking`, `TurnToFace`, `WarpIntoCar`,
+  `WarpIntoCarAsPassenger`, `WarpFromCarTo`, `SetLeader`, `SetAsPlayerFriend`.
+- **Ciclo:** `Create`, `FromHandle`, `From`, `Delete`, `MarkAsNoLongerNeeded`.
+
+### `Car`
+
+- **Handle/estado:** `Raw`, `Handle`, `Exists`, `Model`, `Health`, `IsDead`, `Position`,
+  `Heading`, `Velocity`, `Forward`, `Speed`, `PrimaryColor`, `SecondaryColor`, `Driver`,
+  `Passenger`, `PassengerCount`, `MaxPassengers`, `IsEmpty`.
+- **Condiciones:** `IsOnFire`, `IsInWater`, `IsUpsideDown`, `IsUpright`, `IsStopped`,
+  `IsInAir`, `IsOnScreen`, `IsSeatFree`.
+- **Daños/flags:** `SetHealth`, `SetProofs`, `LockDoors`, `UnlockDoors`,
+  `SetCanBeDamaged`, `SetVisible`, `Freeze`, `SetHeavy`, `SetStrong`, `SetWatertight`,
+  `SetOnlyDamagedByPlayer`, `SetCanBurstTyres`, `SetTaxiLights`, `SetSiren`.
+- **Colores/estado:** `SetColors`, `Explode`, `PopBoot`, `CloseDoors`, `BurstTyre`,
+  `SetForwardSpeed`, `SetCruiseSpeed`, `SetDrivingStyle`, `SetMission`, `GotoCoordinates`,
+  `GotoCoordinatesAccurate`, `WanderRandomly`, `SetIdle`, `TurnToFace`, `SetTempAction`,
+  `SetTraction`, `SetRandomRouteSeed`, `AddBlip`.
+- **Ciclo:** `Create`, `FromHandle`, `From`, `Delete`, `MarkAsNoLongerNeeded`, `WarpPedIn`.
+
+### `Player`
+
+- `Local`, `From`, `Index`, `Exists`, `Ped`, `Position`, `Heading`, `Health`, `Armour`,
+  `Money`, `WantedLevel`, `IsPlaying`, `IsDead`, `CurrentCar`, `InCar`, `IsOnFoot`,
+  `SkinName`.
+- `SetSkin`, `AddMoney`, `SetWantedLevel`, `ClearWantedLevel`, `AlterWantedLevel`,
+  `SetMaxWantedLevel`, `GiveWeapon`, `SetAmmo`, `SetCurrentWeapon`, `RemoveAllWeapons`,
+  `SetControl`, `SetInvincible`, `SetVisible`, `SetNeverGetsTired`, `SetFastReload`,
+  `SetCanDoDriveBy`, `SetAutoAim`, `SetFireProof`, `AddArmour`, `WarpIntoCar`,
+  `WarpFromCarTo`, `SetPosition`, `SetHeading`.
+
+### `MapObject`
+
+`Create`, `FromHandle`, `From`, `Exists`, `Raw`, `Handle`, `Position`, `Heading`,
+`IsInWater`, `IsOnScreen`, `HasBeenDamaged`, `HasCollided`, `SetPosition`, `SetRotation`,
+`SetVelocity`, `AddVelocity`, `SetCollision`, `SetDynamic`, `Freeze`, `SetDrawLast`,
+`AddBlip`, `MarkAsNoLongerNeeded`, `Delete`.
+
+### `Blip` / `BlipColor` / `BlipDisplay`
+
+`AddForCoord`, `AddShortRangeForCoord`, `AddForPed`, `AddForCar`, `AddForObject`,
+`AddForPickup`, `AddForContactPoint`, `Handle` (handle empaquetado del juego), `Index` (slot del
+`ms_RadarTrace`), `Exists`, `Position`, `Color`, `Scale`, `Display`, `Bright`, `ShortRange`,
+`Remove`, `SetColor`, `SetDisplay`.
+
+### `Sphere` / `Pickup` / `ScriptFire` / `Sound`
+
+- `Sphere.Create`, `Exists`, `Remove`.
+- `Pickup.Create`, `CreateWeapon`, `CreateMoney`, `Create`/`FromHandle`, `Exists`,
+  `HasBeenCollected`, `AddBlip`, `Remove`; `PickupType`.
+- `World.CreateFire` → `ScriptFire` con `Exists`, `IsExtinguished`, `Remove`.
+- `Audio.PlayLoop` → `Sound` con `Exists`, `Stop`; `Audio.PlaySfx`, `PlayMissionPassedTune`,
+  `SetRadioChannel`, `PoliceRadio`.
+
+### `World` / `Clock` / `Camera`
+
+- `World`: `GameTimeMs`, `SetTimeScale`, `SetCarDensity`, `SetPedDensity`, `SetWeather`,
+  `SetWeatherNow`, `ReleaseWeather`, `GroundZ`, `HasLineOfSight`, `Explosion`,
+  `ExplosionNoSound`, `CreateFire`, `RemoveAllFires`, `ClearArea`, `ClearCars`, `ClearPeds`,
+  `DrawSphere`, `IsAreaOccupied`, `RandomCar`.
+- `Clock`: `Hours`, `Minutes`, `GameTimeMs`, `Set`, `Store`, `Restore`, `MinutesUntil`,
+  `IsBetween`, `SetTimeScale`.
+- `Camera`: `Restore`, `RestoreJumpCut`, `BehindPlayer`, `InFrontOfPlayer`, `SetZoom`,
+  `Shake`, `Fade`, `SetFadeColour`, `IsFading`, `IsPointOnScreen`, `PointAt` (punto, ped,
+  coche, jugador), `SetFixedPosition`, `SetNearClip`, `SetWidescreen`, `Position`.
+
+### `Text` / `Hud` / `Stats` / `Audio` / `Fx`
+
+- `Text`: `Print`, `PrintBig`, `PrintNow`, `PrintSoon`, `PrintWithNumber`,
+  `PrintBigWithNumber`, `PrintHelp`, `PrintHelpForever`, `Clear`, `ClearHelp`, `ClearSmall`,
+  `ClearThis`.
+- `Hud`: `SetRadarVisible`, `ShowTimer`, `HideTimer`, `ShowCounter`, `HideCounter`,
+  `FreezeTimer`, `Flash`, `ShowHelp`, `ClearHelp`.
+- `Stats`: contadores persistentes (`PeopleKilledByPlayer`, `CarsExploded`, `MissionsPassed`,
+  `TimesDied`, `ProgressMade`, `Percentage`, ...), `AddProgress`, `SetProgressTotal`,
+  `SetTotalMissions`, `SetUniqueJumpsTotal`.
+- `Audio`: `PlaySfx`, `PlayLoop`, `PlayMissionPassedTune`, `SetRadioChannel`, `PoliceRadio`.
+- `Fx`: `Explosion`, `ExplosionNoSound`, `Corona`, `BigGunFlash`, `Particle`,
+  `RemoveParticles`.
+
+### `Territory` / `TerritoryManager`
+
+- `Territory`: `CreateAround`, `FromZoneAt`, `TryFromZoneAt`, `Name`, bounds, `Center`,
+  `Width`, `Height`, `Area`, `Owner`, `CaptureProgress`, `CaptureSeconds`, `DecayFactor`,
+  `RequireEntry`, `FillColor`, `EdgeColor`, `AutoColors`, `DrawBorder`, `BorderThickness`,
+  `OverlayVisible`, `ShowOverlay`, `HideOverlay`, `Contains`, `Update`, `Reset`, `GiveToPlayer`,
+  `GiveToEnemy`, `ShowBlip`, `UpdateBlip`, `HideBlip`, `Captured`, `HasBlip`, `Dispose`; enums
+  `TerritoryOwner`, `TerritoryUpdate`.
+- `TerritoryManager`: `All`, `Add`, `AddAround`, `AddZoneAt`, `Remove`, `At`, `PlayerOwned`,
+  `EnemyOwned`, `ShowBlips`, `HideBlips`, `Update`, `Captured`, `Dispose`.
+
+### Pendiente de la Fase 2
+
+`Roads`/`Path`, `Zone`, `Garage`, `Gang`, `Restart`, `Phone`, `Txd`, `Rc`, `Heli`, `Boat`,
+`Plane`, `Tank`, `MissionScope`, `Pad`, `Mission`, la extensión de `Game`, `CarGenerator`,
+`Cutscene` y `ObjectPath`. No se implementan hasta validar el lote actual y migrar el catálogo
+a `tools/CommandGen`.

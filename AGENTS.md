@@ -18,6 +18,14 @@ y sus métodos llaman a las funciones del binario.
   `LogOverlay` y plantilla nueva probados con `VCVehicleSpawner` J/K/L/O).
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
+- **`GTASDK.Gameplay`** (capa de comandos y scripts estilo Sanny, encima de los wrappers): Fase 0
+  **validada en partida** (puente de opcodes, `Model`, `Streaming`, `Ped`, `Car`, `Script`/`Wait`,
+  blip y limpieza) y Fase 1 **validada en partida** con `VCGameplayDemo` (`Player`, `Sphere`,
+  `World`, `Clock`, `Text`/`Hud`, `Territory` con área en radar/mapa y captura, y `Car` con
+  streaming explícito; limpieza completa con **U**). El resto del catálogo de Fase 1
+  (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) está implementado y
+  pendiente de ejercitar. `VCTerritory` se retiró como mod. Ver
+  [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).
 - Pendiente: hot-reload real (descartado: sin AppDomain aislado no se puede recargar un assembly;
   se usa `dev.ps1`), cierre de hooks en `ExitGame` (descartado) y `EasyHook` (sin fallo medido).
@@ -34,7 +42,7 @@ GTASDKNET/                ← el SDK: Base/ (Memory, loader, eventos, diagnósti
 GTASDKLoader/             ← C++/CLI: DllMain → hilo → GTASDK.Main.Init (no cambiar sin motivo)
 GTASDKNET.Tests/          ← xUnit fuera del juego (net48, x86)
 GTASDKNET.Smoke/          ← plugin de verificación en partida (GTASDK_SMOKE=1 o F7)
-VCTest/ VCVehicleSpawner/ VCTrainer/ VCTerritory/ VCGameDemo/   ← mods de ejemplo (en .slnf)
+VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/   ← mods de ejemplo (en .slnf)
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/ejemplos.md)
 tools/Generator/          ← genera GTASDKNET/Generated desde tools/Generator/spec (net8, fuera de .slnf)
 packaging/ templates/     ← paquetes NuGet GTASDK.NET.VC + plantilla dotnet new
@@ -118,6 +126,8 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Compatibilidad (builds, Windows, ASI, Windowed Mode, .NET) | [`docs/compatibilidad.md`](docs/compatibilidad.md) |
 | Instalar el SDK y compilar (incluido el loader C++/CLI) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
+| Capa de comandos y scripts (`GTASDK.Gameplay`): diseño del port de Sanny Builder | [`docs/plan-gameplay-api.md`](docs/plan-gameplay-api.md) |
+| Bitácora de implementación de `GTASDK.Gameplay` (estado, retos, planos y validación) | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
 | Depurar un plugin (attach, breakpoints, AV nativa, minidump) | [`docs/depuracion.md`](docs/depuracion.md) |
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |

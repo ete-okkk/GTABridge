@@ -1,0 +1,114 @@
+using GTASDK.ViceCity;
+
+namespace GTASDK.Gameplay
+{
+    /// <summary>
+    /// Explicit streaming, exactly like Sanny Builder: request, load, create. Nothing here
+    /// loads a model behind the modder's back.
+    ///
+    /// <code>
+    /// Streaming.RequestModel("male01");
+    /// Streaming.Pump();                                  // LOAD_ALL_MODELS_NOW
+    /// var ped = Ped.Create("male01", pos);
+    /// </code>
+    ///
+    /// <para>Dentro de un <see cref="Script"/>, la forma corta es una sola línea:</para>
+    /// <code>
+    /// yield return Streaming.LoadModel("male01");
+    /// </code>
+    ///
+    /// <para>
+    /// Una petición SCM no se carga sola: el juego necesita que alguien procese la cola
+    /// (<c>LOAD_ALL_MODELS_NOW</c>). <see cref="Pump"/> hace eso y <see cref="LoadModel"/>
+    /// lo repite cada frame hasta que el modelo está en memoria.
+    /// </para>
+    /// </summary>
+    public static class Streaming
+    {
+        /// <summary>
+        /// Asks the streaming system for the model. <paramref name="priority"/> uses
+        /// <c>PRIORITY_REQUEST</c> (the flag <c>REQUEST_MODEL</c> uses in a mission).
+        /// </summary>
+        public static void RequestModel(Model model, bool priority = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!model.IsValid)
+                throw GameplayException.BadModel(model.ToString());
+
+            CStreaming.RequestModel(model.Id,
+                priority ? StreamingFlags.PriorityRequest : StreamingFlags.MissionRequired);
+        }
+
+        /// <summary>True when the model is already in memory.</summary>
+        public static bool HasModelLoaded(Model model)
+        {
+            GameplayRuntime.EnsureGameThread();
+            return model.IsValid && CStreaming.HasModelLoaded(model.Id);
+        }
+
+        /// <summary>
+        /// Processes the streaming queue now (Sanny's <c>LOAD_ALL_MODELS_NOW</c>, 0x038B).
+        /// Call it after <see cref="RequestModel"/> if you do not use <see cref="LoadModel"/>.
+        /// </summary>
+        public static void Pump(bool onlyPriorityRequests = false)
+        {
+            GameplayRuntime.EnsureGameThread();
+            CStreaming.LoadAllRequestedModels(onlyPriorityRequests);
+        }
+
+        /// <summary>
+        /// Requests the model and returns a <see cref="Wait"/> that finishes when it is loaded,
+        /// pumping the streaming queue every frame (the game does not load SCM requests by
+        /// itself). It throws <see cref="GameplayException"/> if the model does not arrive
+        /// within <paramref name="timeoutSeconds"/>, instead of waiting forever.
+        /// </summary>
+        public static Wait LoadModel(Model model, float timeoutSeconds = 15f)
+        {
+            RequestModel(model);
+
+            bool started = false;
+            int startMs = 0;
+
+            return Wait.Until(() =>
+            {
+                if (HasModelLoaded(model))
+                    return true;
+
+                Pump();
+
+                if (HasModelLoaded(model))
+                    return true;
+
+                int now = GameplayRuntime.NowMilliseconds;
+                if (!started)
+                {
+                    started = true;
+                    startMs = now;
+                    return false;
+                }
+
+                if (timeoutSeconds > 0f && now - startMs >= (int)(timeoutSeconds * 1000f))
+                {
+                    throw new GameplayException(
+                        "Streaming.LoadModel: \"" + model + "\" (#" + model.Id +
+                        ") no se cargó en " + timeoutSeconds.ToString("0") + " s (estado: " +
+                        CStreaming.GetInfoForModel(model.Id).LoadState + ").\n" +
+                        "        Comprueba que el nombre está en el .ide y que el juego no está " +
+                        "cargando otra cosa.");
+                }
+
+                return false;
+            });
+        }
+
+        /// <summary>Marks the model as no longer needed (<c>MARK_MODEL_AS_NO_LONGER_NEEDED</c>).</summary>
+        public static void ReleaseModel(Model model)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!model.IsValid)
+                return;
+
+            ScriptCall.Call(ScriptCommands.MARK_MODEL_AS_NO_LONGER_NEEDED, model.Id);
+        }
+    }
+}

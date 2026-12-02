@@ -41,7 +41,7 @@ Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 
    ```
    [GTASDK.NET] VC 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
-   [plugins] VCTest [1.0.0] | VCTrainer [1.0.3] | VCTerritory [0.9.1]
+   [plugins] VCTest [1.0.0] | VCTrainer [1.0.3] | VCGameplayDemo [0.2.0]
    ```
 
    `hooks: 0` means the executable is not VC 1.0 EN and no event will fire.

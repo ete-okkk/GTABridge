@@ -143,7 +143,7 @@ try {
     }
 
     # Plugins de ejemplo/smoke: opcionales, pero el smoke es la puerta en partida.
-    foreach ($mod in @("GTASDKNET.Smoke", "VCTest", "VCTrainer", "VCVehicleSpawner", "VCTerritory")) {
+    foreach ($mod in @("GTASDKNET.Smoke", "VCTest", "VCTrainer", "VCVehicleSpawner", "VCGameplayDemo")) {
         $dll = Join-Path $root "$mod\bin\$Configuration\$mod.net.dll"
         if (Test-Path $dll) { Copy-Item $dll (Join-Path $stage "$mod.net.dll") }
     }
@@ -200,7 +200,7 @@ try {
     Write-Host ""
     Write-Host "  Antes de publicar, en partida (GTASDK_SMOKE=1):" -ForegroundColor Yellow
     Write-Host "    - GTASDKNET.Smoke escribe 'SMOKE OK' en logs\gtasdk-<fecha>.log"
-    Write-Host "    - los 4 mods de ejemplo cargan a la vez y los cutscenes siguen bien"
+    Write-Host "    - los mods de ejemplo cargan a la vez (incluido VCGameplayDemo) y los cutscenes siguen bien"
     Write-Host "    - guardar/cargar partida y entrar/salir de una cutscene (checklist manual)"
 }
 finally {

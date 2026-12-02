@@ -6,8 +6,8 @@
       "VCTest\\VCTest.csproj",
       "VCVehicleSpawner\\VCVehicleSpawner.csproj",
       "VCTrainer\\VCTrainer.csproj",
-      "VCTerritory\\VCTerritory.csproj",
       "VCGameDemo\\VCGameDemo.csproj",
+      "VCGameplayDemo\\VCGameplayDemo.csproj",
       "GTASDKNET.Tests\\GTASDKNET.Tests.csproj",
       "GTASDKNET.Smoke\\GTASDKNET.Smoke.csproj"
     ]

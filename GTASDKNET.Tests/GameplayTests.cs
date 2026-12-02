@@ -1,0 +1,207 @@
+using System;
+using GTASDK;
+using GTASDK.Gameplay;
+using Xunit;
+
+namespace GTASDKNET.Tests
+{
+    /// <summary>
+    /// Pure parts of <c>GTASDK.Gameplay</c>: the wait conditions and the value handles that
+    /// must be safe to touch before the game exists (a default handle is invalid, not a live
+    /// pointer at address 0).
+    /// </summary>
+    public class GameplayTests
+    {
+        [Fact]
+        public void UntilWaitsForTheCondition()
+        {
+            int value = 0;
+            Wait wait = Wait.Until(() => value > 0);
+            wait.Start(10, 1000);
+
+            Assert.False(wait.IsSatisfied(11, 1000));
+            value = 1;
+            Assert.True(wait.IsSatisfied(12, 1000));
+        }
+
+        [Fact]
+        public void WhileWaitsUntilTheConditionIsFalse()
+        {
+            bool value = true;
+            Wait wait = Wait.While(() => value);
+            wait.Start(0, 0);
+
+            Assert.False(wait.IsSatisfied(1, 10));
+            value = false;
+            Assert.True(wait.IsSatisfied(2, 20));
+        }
+
+        [Fact]
+        public void FramesUseTheFrameClock()
+        {
+            Wait wait = Wait.Frames(3);
+            wait.Start(100, 0);
+
+            Assert.False(wait.IsSatisfied(100, 0));
+            Assert.False(wait.IsSatisfied(102, 0));
+            Assert.True(wait.IsSatisfied(103, 0));
+        }
+
+        [Fact]
+        public void MillisecondsUseTheGameClock()
+        {
+            Wait wait = Wait.Ms(500);
+            wait.Start(0, 1000);
+
+            Assert.False(wait.IsSatisfied(0, 1499));
+            Assert.True(wait.IsSatisfied(0, 1500));
+        }
+
+        [Fact]
+        public void ReusingAWaitRestartsItsClock()
+        {
+            Wait wait = Wait.Frames(2);
+            wait.Start(0, 0);
+            Assert.False(wait.IsSatisfied(1, 0));
+
+            wait.Start(10, 0);
+            Assert.False(wait.IsSatisfied(11, 0));
+            Assert.True(wait.IsSatisfied(12, 0));
+        }
+
+        [Fact]
+        public void DefaultHandlesAreInvalidAndSafe()
+        {
+            Assert.False(default(Model).IsValid);
+            Assert.False(default(Ped).Exists);
+            Assert.False(default(Car).Exists);
+            Assert.False(default(Blip).Exists);
+            Assert.False(default(MapObject).Exists);
+            Assert.False(default(Sphere).Exists);
+            Assert.False(default(Pickup).Exists);
+            Assert.False(default(Sound).Exists);
+            Assert.False(default(ScriptFire).Exists);
+            Assert.False(default(Player).Exists);
+            Assert.True(default(Ped).IsDead);
+            Assert.True(default(Car).IsDead);
+        }
+
+        [Fact]
+        public void TerritoryContainsItsBounds()
+        {
+            Territory territory = Territory.CreateAround(new GTASDK.CVector(100f, 200f, 0f), 10f);
+
+            Assert.True(territory.Contains(new GTASDK.CVector(100f, 200f, 0f)));
+            Assert.True(territory.Contains(new GTASDK.CVector(110f, 210f, 0f)));
+            Assert.False(territory.Contains(new GTASDK.CVector(110.1f, 200f, 0f)));
+            Assert.Equal(20f, territory.Width);
+            Assert.Equal(400f, territory.Area);
+        }
+
+        [Fact]
+        public void TerritoryOnlyCapturesAfterEntering()
+        {
+            Territory territory = new Territory("TEST", 0f, 0f, 10f, 10f);
+            territory.CaptureSeconds = 1f;
+
+            // Spawn inside: it does not count until the player leaves and enters again.
+            Assert.Equal(TerritoryUpdate.None,
+                territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.1f));
+            Assert.Equal(0f, territory.CaptureProgress);
+
+            // Leave and enter.
+            Assert.Equal(TerritoryUpdate.Left,
+                territory.Update(new GTASDK.CVector(20f, 20f, 0f), 0.1f));
+            Assert.Equal(TerritoryUpdate.Entered,
+                territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.1f));
+
+            // One second inside captures (delta is capped at 0.25 per call).
+            Assert.Equal(TerritoryUpdate.Capturing,
+                territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f));
+            territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f);
+            territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f);
+            Assert.Equal(TerritoryUpdate.Captured,
+                territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f));
+            Assert.Equal(TerritoryOwner.Player, territory.Owner);
+        }
+
+        [Fact]
+        public void TerritoryProgressDecaysWhenLeaving()
+        {
+            Territory territory = new Territory("TEST", 0f, 0f, 10f, 10f);
+            territory.CaptureSeconds = 1f;
+            territory.DecayFactor = 2f;
+
+            territory.Update(new GTASDK.CVector(20f, 20f, 0f), 0.1f);
+            territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.1f);
+            territory.Update(new GTASDK.CVector(5f, 5f, 0f), 0.5f);
+            Assert.True(territory.CaptureProgress > 0f);
+
+            Assert.Equal(TerritoryUpdate.Left,
+                territory.Update(new GTASDK.CVector(20f, 20f, 0f), 0.1f));
+            Assert.True(territory.CaptureProgress < 0.5f);
+        }
+
+        [Fact]
+        public void TerritoryManagerForwardsCapture()
+        {
+            TerritoryManager manager = new TerritoryManager();
+            Territory territory = manager.Add(new Territory("TEST", 0f, 0f, 10f, 10f));
+            territory.CaptureSeconds = 1f;
+
+            Territory captured = null;
+            manager.Captured += t => captured = t;
+
+            manager.Update(new GTASDK.CVector(20f, 20f, 0f), 0.1f);
+            manager.Update(new GTASDK.CVector(5f, 5f, 0f), 0.1f);
+            manager.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f);
+            manager.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f);
+            manager.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f);
+            manager.Update(new GTASDK.CVector(5f, 5f, 0f), 0.25f);
+
+            Assert.Same(territory, captured);
+            Assert.Equal(TerritoryOwner.Player, territory.Owner);
+            manager.Dispose();
+        }
+
+        [Fact]
+        public void RawScriptParamKeepsFloatBits()
+        {
+            int raw = BitConverter.ToInt32(BitConverter.GetBytes(12.5f), 0);
+            ScriptParam param = ScriptParam.FromRaw(raw);
+
+            Assert.Equal(raw, param.IntValue);
+            Assert.Equal(12.5f, param.FloatValue);
+            Assert.Equal(12.5f, param.As<float>());
+        }
+
+        [Fact]
+        public void TerritoryOverlayFollowsOwnerAndKeepsCustomColors()
+        {
+            Territory territory = Territory.CreateAround(new GTASDK.CVector(0f, 0f, 0f), 10f);
+
+            Assert.True(territory.AutoColors);
+            Assert.False(territory.OverlayVisible);
+
+            territory.ShowOverlay();
+            Assert.True(territory.OverlayVisible);
+
+            CRGBA enemyFill = territory.FillColor;
+            territory.GiveToPlayer();
+            Assert.NotEqual(enemyFill, territory.FillColor);
+            Assert.Equal(TerritoryOwner.Player, territory.Owner);
+
+            territory.HideOverlay();
+            Assert.False(territory.OverlayVisible);
+
+            territory.AutoColors = false;
+            CRGBA custom = new CRGBA(1, 2, 3, 4);
+            territory.FillColor = custom;
+            territory.GiveToEnemy();
+
+            Assert.Equal(custom, territory.FillColor);
+            Assert.Equal(1, territory.FillColor.r);
+            Assert.Equal(4, territory.FillColor.a);
+        }
+    }
+}

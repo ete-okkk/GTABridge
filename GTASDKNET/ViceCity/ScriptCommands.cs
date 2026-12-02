@@ -127,6 +127,16 @@ namespace GTASDK
         public ScriptParam(int v) => (IntValue, FloatValue) = (v, 0f);
         public ScriptParam(float v) => (IntValue, FloatValue) = (0, v);
 
+        private ScriptParam(int raw, float asFloat) => (IntValue, FloatValue) = (raw, asFloat);
+
+        /// <summary>
+        /// Rebuilds a parameter from the 4 raw bytes the game left in <c>ScriptParams</c>.
+        /// <see cref="IntValue"/> keeps the bits and <see cref="FloatValue"/> interprets them
+        /// as IEEE-754, so an output variable written by a float opcode is no longer lost.
+        /// </summary>
+        public static ScriptParam FromRaw(int raw)
+            => new ScriptParam(raw, BitConverter.ToSingle(BitConverter.GetBytes(raw), 0));
+
         public T As<T>() where T : struct
         {
             if (typeof(T) == typeof(int)) return (T)(object)IntValue;
@@ -213,6 +223,24 @@ namespace GTASDK
         /// <exception cref="NotSupportedException">An argument type has no SCM representation.</exception>
         public static CommandResult Invoke(short opcode, params object[] args)
         {
+            int[] ignored;
+            return Invoke(opcode, args, out ignored);
+        }
+
+        /// <summary>
+        /// Executes one SCM command and returns both the condition result and a snapshot of the
+        /// 16 local variables of the private script, <b>after</b> the command ran.
+        ///
+        /// <para>
+        /// This is the primitive the typed <c>GTASDK.Gameplay</c> catalog uses: the caller puts
+        /// a <see cref="LocalVar"/> in the argument list, the game writes the output there and
+        /// the caller reads it back by index. It avoids guessing which parameters changed (the
+        /// old diff-based detection dropped float outputs and could not tell an output equal to
+        /// its previous value).
+        /// </para>
+        /// </summary>
+        public static CommandResult Invoke(short opcode, object[] args, out int[] localVars)
+        {
             byte[] command = BuildCommand(opcode, args);
             if (command.Length > CommandBufferSize)
                 throw new ArgumentException(string.Format(
@@ -248,9 +276,10 @@ namespace GTASDK
                 for (int i = 0; i < 32; i++)
                 {
                     if (afterParams[i] != beforeParams[i])
-                        outputs.Add(new ScriptParam(afterParams[i]));
+                        outputs.Add(ScriptParam.FromRaw(afterParams[i]));
                 }
 
+                localVars = script.LocalVars;
                 return new CommandResult(cond, outputs);
             }
         }
