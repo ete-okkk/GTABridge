@@ -1,0 +1,34 @@
+# Mods y herramientas de ejemplo
+
+Todos los ejemplos viven en la raíz del repo para no romper rutas relativas del `.slnf`, del target
+`Deploy` ni de esta documentación. Los que se construyen están en **`GTASDK.NET.Managed.slnf`**.
+
+## Mods de ejemplo (se compilan y despliegan)
+
+| Proyecto | Qué demuestra | Teclas |
+|---|---|---|
+| `VCTest/` | Banco de pruebas interactivo: ejecuta los bloques de clases del SDK y escribe el resultado en el log | **F8** (siguiente bloque) |
+| `VCVehicleSpawner/` | Spawner de vehículos **por nombre** (`CModelInfo` + `CStreaming` + `CVehicle.Create`), con color aleatorio | **F5** anterior · **F6** siguiente · **F7** spawnear |
+| `VCTrainer/` | HUD propio con `CFont`/`CSprite2d` desde `GameEvents.Draw`; menú de 12 acciones (hora, clima, salud, búsqueda, dinero, cámara, explosión, blip, sprint, teleport) | **F12** siguiente · **F4** ejecutar · **H** ocultar HUD |
+| `VCTerritory/` | Territorios estilo SA en VC: overlay en radar y mapa, borde en el mundo, captura por permanencia | **F9** overlay · **F10** recolocar · **F11** usar zona real |
+| `VCGameDemo/` | Ejemplo mínimo escrito solo con la fachada `Game` + `Settings` | **F6** dinero + blip · **Shift+F6** curar |
+
+## Herramientas
+
+| Proyecto | Qué es |
+|---|---|
+| `GTASDKNET.Smoke/` | Plugin de verificación en partida. Cuenta eventos por frame, comprueba el overlay, crea un vehículo de cada subtipo, valida `CMessages` y mide asignaciones. Se activa con `GTASDK_SMOKE=1` o **F7**, y deja `SMOKE OK`/`SMOKE FAIL` en el log |
+| `GTASDKNET.Tests/` | Tests xUnit fuera del juego (memoria, layouts, SCM, manifiesto, settings, asignaciones). Lo que necesita `gta-vc.exe` se salta si no está |
+| `tools/Generator/` | Genera `GTASDKNET/Generated/ViceCity` desde `tools/Generator/spec/*.json`; `--check` en CI |
+| `tools/CrashTest/` | Fuerza una AV nativa para verificar logs, breadcrumbs y minidump. **Solo en una instalación de pruebas** |
+
+## Ejemplos congelados / legacy
+
+| Proyecto | Estado |
+|---|---|
+| `IIIExample/` | **Congelado.** Ejemplo de GTA III; no entra en `.slnf` ni en CI y no se mantiene |
+| `SAExample/` | **Congelado.** Ejemplo de San Andreas; no entra en `.slnf` ni en CI y no se mantiene |
+| `VCVBExample/` | **Legacy.** Ejemplo de plugin en VB.NET de las primeras versiones: usa una API que ya cambió (`StreamingFlags.GameRequired`, `E:\MemorySharp\...`) y no compila. Se conserva solo como referencia histórica |
+
+El SDK sigue soportando fuentes `.vb` en caliente (`VBCodeProvider`); lo que no hay es un ejemplo
+VB actualizado.

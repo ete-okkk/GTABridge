@@ -5,7 +5,25 @@
    ===================================================================== */
 (function () {
   var Docs = window.GTASDKDocs;
-  if (!Docs || !Docs.apiData) return;
+  if (!Docs) return;
+  if (!Docs.apiData) {
+    /* api-data.js es generado y no se commitea: en GitHub Pages lo crea el workflow; en
+       local hay que ejecutar tools/gen-api.js. Sin el, la web sigue funcionando salvo la API. */
+    Docs.page({
+      id: 'api-index',
+      group: 'clases',
+      title: 'Referencia API',
+      order: 0,
+      summary: 'Genera content/api-data.js para ver la referencia de clases.',
+      tags: ['api', 'referencia', 'generar'],
+      body: '<h1>Referencia API</h1>' +
+        '<p>Falta <code>docs/web/content/api-data.js</code>. Es un fichero generado y no se ' +
+        'commitea: en la web publicada lo crea la CI y en local se genera con:</p>' +
+        Docs.bash`node docs/web/tools/gen-api.js` +
+        '<p>Despues recarga esta pagina.</p>'
+    });
+    return;
+  }
 
   var TYPES = Docs.apiData.types;
   var BY_NAME = {};

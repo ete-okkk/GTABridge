@@ -1,0 +1,62 @@
+name: Pages
+
+# Publica docs/web en GitHub Pages. La referencia API (content/api-data.js) NO se commitea:
+# se genera aqui desde el codigo C# en cada publicacion, asi que la web se puede editar
+# (estilos, paginas) y el siguiente push la reconstruye.
+#
+# Requisito: Pages habilitado en el repo (Settings -> Pages -> Source: GitHub Actions).
+# GitHub Pages no esta disponible para repositorios PRIVADOS en el plan gratuito: el job se
+# salta mientras el repo sea privado y se activa solo cuando sea publico (o si se cambia el
+# `if` en un plan que soporte Pages privados).
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate API reference
+        run: node docs/web/tools/gen-api.js
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Intenta habilitar Pages (Source: GitHub Actions) si aun no lo esta.
+          enablement: true
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

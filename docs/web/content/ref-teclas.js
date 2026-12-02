@@ -72,6 +72,6 @@ if (IsKeyJustReleased(Keys.Space)) { /* ... */ }
   solo se instala si coincide (verás <code>hooks: N</code> en la consola; <code>0</code> = no es 1.0 EN).
 </div>
 <p>La detección se hace por el nombre del ejecutable + sonda de bytes + <i>fingerprint</i>
-(tamaño + PE checksum). III y San Andreas aún no están soportados.</p>
+(tamaño + PE checksum). GTA III y San Andreas están congelados y no forman parte del alcance.</p>
 `
 });

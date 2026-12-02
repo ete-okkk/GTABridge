@@ -317,7 +317,10 @@ listas concretas y con prueba en partida, no en un refactor global.
 
 **Objetivo:** que un HUD por frame no genere basura, y quitar deuda técnica sin riesgo.
 
-**Estado (2026-12):**
+**Estado: cerrada (2026-12).** Medición final en partida (`gtasdk-2026-12-02_103548.log`,
+6 plugins cargados): **381 120 B en 120 frames = 3176 B/frame (~93 KB/s a 30 fps)**, por debajo de la
+puerta de 64 KB/frame; `=== SMOKE OK ===` después de la sonda.
+
 1. [x] **Dispatch de eventos sin reflexión ni asignaciones.** Sobrecargas tipadas en
    `PluginEventsManager.SafeInvoke`/`GameEvents.RaiseEvent` (sin `DynamicInvoke` en el camino
    caliente) + `Base/InvocationListCache.cs`: `Delegate.GetInvocationList()` devolvía una
@@ -354,12 +357,25 @@ listas concretas y con prueba en partida, no en un refactor global.
 
 ---
 
-### Fase 7 — Documentación y comunidad *(≈2 días · P3)*
+### Fase 7 — Documentación y comunidad *(≈2 días · P3)* — **cerrada (2026-12)**
 
-1. Publicar `docs/web` en GitHub Pages desde CI (dejar de commitear `api-data.js` de 2 MB).
-2. Partir `AGENTS.md` (600+ líneas, arquitectura de facto) en `docs/arquitectura.md` + `docs/gotchas.md`, dejando `AGENTS.md` como índice corto.
-3. `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/compatibilidad.md`, `docs/reportar-bug.md`.
-4. `samples/` con los 4 mods; `IIIExample`/`SAExample` marcados como *congelados*.
+1. [x] **`docs/web` publicado en GitHub Pages desde CI.** El workflow `pages.yml` genera
+   `content/api-data.js`, empaqueta `docs/web` y lo publica. GitHub Pages no existe para repos
+   privados en el plan gratuito: el job se salta mientras el repo sea privado y se activa cuando
+   sea público. `api-data.js` ya **no se commitea** (`.gitignore`); `api.json` se queda como
+   instantánea contra la que la CI comprueba que la API está al día. La web se puede seguir editando
+   (estilos, páginas) y cada push la reconstruye.
+2. [x] **`AGENTS.md` partido** en [`arquitectura.md`](arquitectura.md) (mapa, build, convenciones,
+   estado de fases) + [`cobertura-vc.md`](cobertura-vc.md) (las tablas de offsets y direcciones) +
+   [`gotchas.md`](gotchas.md) (las 14 reglas y las trampas). `AGENTS.md` queda como índice de ~110
+   líneas con lo imprescindible.
+3. [x] [`compatibilidad.md`](compatibilidad.md) y [`verificacion.md`](verificacion.md) (antes
+   `FINAL.md`). `CHANGELOG.md` ya existía. **`CONTRIBUTING.md` no se crea**: el proyecto es cerrado
+   y solo VC; no se aceptan contribuciones.
+4. [x] Mods de ejemplo documentados como tales (siguen en la raíz para no romper rutas de build y
+   despliegue). `IIIExample`/`SAExample`/`VCVBExample` marcados como **congelados** en
+   `AGENTS.md`/`arquitectura.md`; fuera del `.slnf` y de CI. Limpieza: `FINAL.md` y el plan salen
+   de la raíz a `docs/`.
 
 ---
 
@@ -532,8 +548,11 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 | 3 · Tests + CI + release | 3 d | P1 | calidad de cada release |
 | 4 · `Game` + seguridad | 4 d | P1 | onboarding real |
 | 5 · Símbolos + codegen | 2 d | P2 | — |
-| 6 · Perf + dependencias | 3 d | P2 | — |
-| 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) |
+| 6 · Perf + dependencias | 3 d | P2 | — (cerrada) |
+| 7 · Docs + comunidad | 2 d | P3 | **Publicación** (§9) — cerrada |
+
+**Estado:** fases 0–7 cerradas. Pendiente de la puerta de publicación: resolver licencia/titularidad
+(§8.2) y la beta cerrada (§9.3); el resto de requisitos ya están cubiertos.
 
 **Total ≈ 20 días de trabajo efectivo** (≈5–7 semanas a tiempo parcial).
 **Ruta mínima viable (P0) ≈ 6 días** para que un tercero pueda crear un mod sin ayuda.
@@ -570,9 +589,13 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 
 ### 8.2 Abiertas (no bloquean el arranque)
 
-1. **¿Se retira `VCTest`** en favor de `GTASDKNET.Smoke` (misma función, salida a log)? Recomendado: sí, en la Fase 3.
-2. **¿Se aceptan contribuciones externas** al hacerse público? Si sí: `CONTRIBUTING.md`, plantilla de PR, `main` protegida y revisión obligatoria.
-3. **Titularidad del copyright**: `LICENSE` es MIT con `Copyright (c) 2020 Zeyad A.` Hay que decidir si se mantiene, se añade el titular actual o se usa `GTASDK.NET contributors` **antes** de publicar.
+1. **¿Se retira `VCTest`** en favor de `GTASDKNET.Smoke`? **No**: ambos se quedan. `VCTest` es el
+   banco de pruebas interactivo (tecla F8) y el Smoke es la puerta automática.
+2. **Contribuciones externas:** **descartadas por ahora.** El proyecto es cerrado y solo VC; no hay
+   `CONTRIBUTING.md`, plantilla de PR ni revisión de terceros. Se reconsiderará si cambia el alcance.
+3. **Titularidad del copyright**: `LICENSE` es MIT con `Copyright (c) 2020 Zeyad A.` Hay que decidir
+   si se mantiene, se añade el titular actual o se usa `GTASDK.NET contributors` **antes** de
+   publicar.
 
 ---
 
@@ -581,6 +604,9 @@ Y un cuarto opcional: **"Cambios de comportamiento"**, solo cuando el comportami
 > **Decisión:** el repo será público, pero **no hasta que cumpla el estándar**. Publicar un SDK inyectable a medio terminar tiene un coste asimétrico: cada usuario que llega, falla y se va no vuelve, y cada issue de la primera semana se convierte en soporte no remunerado. La puerta existe para que el día 1 sea un lanzamiento, no una beta abierta por accidente.
 
 ### 9.1 Auditoría de lo que hoy bloquea la publicación
+
+> **Auditoría histórica** (estado anterior a las fases 0–7). Las filas 1–9 y 11 están resueltas; la
+> comprobación vigente es la checklist de §9.2.
 
 | # | Hallazgo | Dónde | Por qué bloquea |
 |---|---|---|---|
@@ -608,12 +634,12 @@ Cada punto tiene fase asignada y criterio verificable. **Si uno falla, no se pub
 | 3 | Deploy por una sola variable | 1 | `GTASDK_GAME_FOLDER` funciona en dos rutas distintas |
 | 4 | Tests + CI verde | 3 | PR con regresión → CI rojo sin intervención |
 | 5 | Release automatizado e instalable | 3 | `release.ps1` genera zip + `.nupkg` + `.asi` desde un tag limpio |
-| 6 | Documentación de usuario | 4 / 7 | README + `instalacion.md` + API publicada en Pages |
+| 6 | Documentación de usuario | 4 / 7 | README + `instalacion.md` + API publicada en Pages (workflow `pages.yml`; requiere repo público o plan con Pages privado) |
 | 7 | Versionado y CHANGELOG | 3 / 5.6 | Primer `1.0.0` con notas legibles |
 | 8 | Canal de reporte | 0 | `reportar-bug.md` + plantilla de issue + log/breadcrumbs funcionando |
-| 9 | Compatibilidad declarada | 0 / 3 | `compatibilidad.md` con la matriz VC 1.0 EN |
+| 9 | Compatibilidad declarada | 0 / 3 | [`compatibilidad.md`](compatibilidad.md) con la matriz VC 1.0 EN |
 | 10 | Licencia y titularidad resueltas | §8.2 | `LICENSE` correcto + mención en README |
-| 11 | Sin artefactos generados ni binarios | 7 | `api-data.js` fuera del repo; `.gitignore` cubre logs/dumps |
+| 11 | Sin artefactos generados ni binarios | 7 | `api-data.js` fuera del repo (generado en CI); `.gitignore` cubre logs/dumps |
 | 12 | Estado de soporte explícito | 7 | README: "VC 1.0 EN únicamente · mantenido por una persona · sin fechas prometidas" |
 
 **Ruta mínima hasta la puerta: Fases 0 → 1 → 2 → 3 → 7 (≈14 días).** La Fase 4 (`Game` + docs XML) se recomienda incluirla: es lo que separa "funciona" de "se puede usar".
@@ -648,25 +674,29 @@ Los resultados de la beta se vuelcan al `CHANGELOG` y a `gotchas.md`: es la prim
 
 ---
 
-## Anexo A — Estructura objetivo del repo
+## Anexo A — Estructura del repo (real, 2026-12)
 
 ```
-Directory.Build.props          ← versión, framework, rutas de deploy
-Directory.Packages.props       ← versiones centralizadas (opcional)
-.editorconfig
-.github/workflows/ci.yml       ← build + test + docs-diff
-.github/workflows/release.yml  ← solo en tags
+Directory.Build.props / Directory.Build.targets   ← framework, versión y Deploy
+.editorconfig  .gitattributes  .gitignore
+.github/workflows/ci.yml          ← build + tests + API/Generated al día + paquetes
+.github/workflows/pages.yml       ← publica docs/web en GitHub Pages
+AGENTS.md                          ← índice corto para agentes
+README.md  CHANGELOG.md  LICENSE
 docs/
-  arquitectura.md  gotchas.md  build.md  instalacion.md
-  reportar-bug.md  compatibilidad.md  CHANGELOG.md
-  web/                          ← generado, desplegado por CI
-src/GTASDK.NET/  (o GTASDKNET/ como ahora)
-src/GTASDK.NET.Loader/          ← C++/CLI, sin cambios
-tests/GTASDKNET.Tests/
-samples/{VehicleSpawner,Trainer,Territory,Smoke}/
-tools/{Generator,release.ps1,new-plugin/}
-templates/gtasdk-vc-plugin/
+  arquitectura.md  cobertura-vc.md  gotchas.md  verificacion.md
+  build.md  instalacion.md  fachada-game.md  D3D8Overlay.md
+  reportar-bug.md  compatibilidad.md  ejemplos.md  plan-modernizacion.md
+  web/                             ← web estática; api-data.js generado en CI
+GTASDKNET/  GTASDKLoader/  GTASDKNET.Tests/  GTASDKNET.Smoke/
+VCTest/  VCVehicleSpawner/  VCTrainer/  VCTerritory/  VCGameDemo/
+VCVBExample/  IIIExample/  SAExample/        ← congelados
+tools/Generator/  packaging/  templates/gtasdk-vc-plugin/
+pack.ps1  release.ps1
 ```
+
+Los mods de ejemplo se quedan en la raíz (no en `samples/`) para no romper las rutas relativas del
+`.slnf`, del `Deploy` ni de los docs; el coste de moverlos no aporta nada funcional.
 
 ## Anexo B — Plantilla de issue (copiable)
 
@@ -693,6 +723,8 @@ Ver §5.3. Requisitos mínimos: versión de SDK (del log), mod + otros plugins, 
 
 ## Anexo D — Orden de ejecución recomendado
 
+> Histórico: es el orden con el que se ejecutaron las fases (0→1→2→3→4/5→6→7). Todas están cerradas.
+
 ```
 Fase 0 ─┬─> Fase 1 ─> Fase 2 ─> Fase 3 ─┬─> Fase 4 ─> Fase 6
         │                              └─> Fase 5
@@ -714,3 +746,4 @@ Fase 0 ─┬─> Fase 1 ─> Fase 2 ─> Fase 3 ─┬─> Fase 4 ─> Fase 6
 |---|---|---|
 | v1 | inicial | Propuesta completa: fases 0–7 + ciclo de vida del mod |
 | v2 | — | **VC 1.0 EN fijado como estándar permanente** (fuera `SignatureScanner` y multi-build); **§9 puerta de publicación** privado → público; Fase 5 reducida a 2 días; total 20 días |
+| v3 | 2026-12 | **Fases 0–7 cerradas.** Fase 6 medida en partida (3176 B/frame con 6 plugins). Fase 7: `AGENTS.md` partido en `arquitectura`/`cobertura-vc`/`gotchas`, `compatibilidad.md`, Pages desde CI y `api-data.js` fuera del repo; `CONTRIBUTING.md` descartado (proyecto cerrado, solo VC) |

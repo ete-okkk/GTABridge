@@ -5,6 +5,23 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Documentación y proyecto (Fase 7)
+
+- **`AGENTS.md` pasa a ser un índice** (~110 líneas). El detalle se reparte en
+  `docs/arquitectura.md` (mapa, build, convenciones, estado de fases), `docs/cobertura-vc.md`
+  (offsets y direcciones por clase) y `docs/gotchas.md` (las 14 reglas y las trampas confirmadas).
+- **Documentación nueva**: `docs/compatibilidad.md` (build, SO, ASI, Windowed Mode, D3D8),
+  `docs/ejemplos.md` (mods y herramientas, teclas y estado) y `docs/verificacion.md` (antes
+  `FINAL.md`). El plan de modernización se mueve a `docs/plan-modernizacion.md`.
+- **Alcance explícito**: solo GTA Vice City 1.0 EN. GTA III, San Andreas y `IIIExample`/`SAExample`
+  quedan congelados; `VCVBExample` se marca como legacy. No hay `CONTRIBUTING.md`: el proyecto es
+  cerrado.
+- **GitHub Pages automático** (`.github/workflows/pages.yml`): cada push a `master` regenera la
+  referencia API y publica `docs/web`. `content/api-data.js` deja de commitearse (se genera en CI y
+  en local); `api.json` se queda como instantánea para el chequeo de la CI.
+- Limpieza: `FINAL.md` y el plan salen de la raíz a `docs/`; el documento de la web ya no menciona
+  III/SA como pendientes.
+
 ### Rendimiento (Fase 6)
 
 - **Dispatch de eventos sin asignaciones.** `GameEvents.RaiseEvent` y

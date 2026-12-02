@@ -46,9 +46,9 @@ GTASDKLoader.asi  ->  Main.Init()  ->  PluginsLoader  ->  PluginInit()  ->  ctor
 <table>
   <thead><tr><th>Tipo base</th><th>Juego</th><th>Estado</th></tr></thead>
   <tbody>
-    <tr><td><code>GTASDK.ViceCity.VCPlugin</code></td><td>Vice City</td><td><span class="badge ok">Funcional</span></td></tr>
-    <tr><td><code>GTASDK.III.IIIPlugin</code></td><td>GTA III</td><td><span class="badge todo">Pendiente</span></td></tr>
-    <tr><td><code>GTASDK.SanAndreas.SAPlugin</code></td><td>San Andreas</td><td><span class="badge todo">Pendiente</span></td></tr>
+    <tr><td><code>GTASDK.ViceCity.VCPlugin</code></td><td>Vice City 1.0 EN</td><td><span class="badge ok">Funcional</span></td></tr>
+    <tr><td><code>GTASDK.III.IIIPlugin</code></td><td>GTA III</td><td><span class="badge todo">Congelado</span></td></tr>
+    <tr><td><code>GTASDK.SanAndreas.SAPlugin</code></td><td>San Andreas</td><td><span class="badge todo">Congelado</span></td></tr>
   </tbody>
 </table>
 <p>Tu plugin hereda de uno de ellos y se suscribe a sus eventos estáticos.</p>
@@ -56,8 +56,7 @@ GTASDKLoader.asi  ->  Main.Init()  ->  PluginsLoader  ->  PluginInit()  ->  ctor
 <h2>Carpeta de plugins</h2>
 <p>La carpeta de plugins es la que contiene <code>GTASDKNET.dll</code>. En el despliegue real:</p>
 ${Docs.text`
-Vice City:  C:\\Users\\<usuario>\\Documents\\gtasdk\\GTAVC\\GTASDK.NET\\
-GTA III:    ...\\GTA III\\mss\\GTASDK.NET\\
+Vice City:  <juego>\\GTASDK.NET\\
 `}
 
 <div class="callout info">

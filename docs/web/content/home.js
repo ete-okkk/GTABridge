@@ -8,8 +8,8 @@ GTASDKDocs.page({
   body: `
 <h1>GTASDK.NET</h1>
 <p class="lead">
-  SDK en C# para crear <b>plugins y mods</b> de <b>GTA III</b>, <b>Vice City</b> y
-  <b>San Andreas</b>. Es un wrapper de <a href="https://github.com/DK22Pac/plugin-sdk" target="_blank" rel="noopener">plugin-sdk</a>
+  SDK en C# para crear <b>plugins y mods</b> de <b>GTA Vice City 1.0 EN</b>. Es un wrapper de
+  <a href="https://github.com/DK22Pac/plugin-sdk" target="_blank" rel="noopener">plugin-sdk</a>
   (DK22Pac) que expone las clases, funciones y estructuras internas del juego a .NET,
   con eventos por frame, hooks, scripting y overlay Direct3D.
 </p>
@@ -24,8 +24,8 @@ GTASDKDocs.page({
 
 <div class="callout info">
   <span class="callout-title">Estado del proyecto</span>
-  El objetivo inmediato es dejar <b>Vice City 1.0 EN</b> completamente wrappeado respecto a
-  plugin-sdk. III y San Andreas van al final.
+  El objetivo del proyecto es dejar <b>Vice City 1.0 EN</b> completamente wrappeado respecto a
+  plugin-sdk. GTA III y San Andreas están <b>congelados</b>: no son parte del alcance.
 </div>
 
 <div class="callout warn">
@@ -108,9 +108,9 @@ public class MiPlugin : VCPlugin
 <table>
   <thead><tr><th>Juego</th><th>Estado</th></tr></thead>
   <tbody>
-    <tr><td>Vice City (1.0 EN)</td><td><span class="badge ok">En desarrollo activo</span> — práctica totalidad de los headers de plugin-sdk VC</td></tr>
-    <tr><td>GTA III</td><td><span class="badge todo">Pendiente</span></td></tr>
-    <tr><td>San Andreas</td><td><span class="badge todo">Pendiente</span></td></tr>
+    <tr><td>Vice City (1.0 EN)</td><td><span class="badge ok">Completo</span> — los 199 headers de plugin-sdk VC (bloques 1–18)</td></tr>
+    <tr><td>GTA III</td><td><span class="badge todo">Congelado</span></td></tr>
+    <tr><td>San Andreas</td><td><span class="badge todo">Congelado</span></td></tr>
   </tbody>
 </table>
 `

@@ -1,11 +1,28 @@
-# GTASDK.NET — Documentación local
+# GTASDK.NET — Documentación web
 
-Web de documentación **estática** (HTML/CSS/JS puro, sin dependencias ni paso de build).
-Se abre con doble clic y funciona **offline**.
+Web de documentación **estática** (HTML/CSS/JS puro, sin dependencias ni paso de build). Se abre con
+doble clic y funciona **offline**, salvo la referencia API hasta que se genera.
 
-## Abrir
+## Publicación
 
-Doble clic en `index.html` (o arrástralo a un navegador). No necesita servidor.
+Cada push a `master` publica esta carpeta en **GitHub Pages** (`.github/workflows/pages.yml`), que
+regenera antes `content/api-data.js` desde el código C#. Eso permite seguir editando estilos y
+páginas sin tocar el workflow: el siguiente push reconstruye el sitio.
+
+- URL: `https://ete-okkk.github.io/GTASDKNET/`
+- Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). GitHub Pages no
+  está disponible para repositorios **privados** en el plan gratuito, así que el workflow se salta
+  mientras el repo sea privado y se activa solo cuando sea público.
+
+## Abrir en local
+
+```powershell
+node docs/web/tools/gen-api.js     # crea content/api-data.js (no se commitea)
+```
+
+Después, doble clic en `index.html` (o arrástralo a un navegador). No necesita servidor. Sin el
+paso anterior la web funciona, pero el grupo **Referencia API** muestra un aviso en lugar de las
+clases.
 
 ## Estructura
 
@@ -20,10 +37,11 @@ docs/web/
 │       ├── api.js             <- renderiza la referencia API (una página por clase)
 │       └── app.js             <- navegación, router por hash, búsqueda, copiar código
 ├── content/
-│   ├── api-data.js            <- GENERADO: datos de los tipos (no editar a mano)
+│   ├── api-data.js            <- GENERADO en CI/local (gitignored; no editar a mano)
 │   └── *.js                   <- una página de contenido por fichero
+├── api.json                   <- instantánea de la API (commiteada; la CI comprueba que está al día)
 └── tools/
-    └── gen-api.js             <- genera content/api-data.js desde el código C# del SDK
+    └── gen-api.js             <- genera content/api-data.js y api.json desde el código C#
 ```
 
 ## Referencia API (por clase)
@@ -38,16 +56,18 @@ Regenerar tras cambiar el SDK:
 node docs/web/tools/gen-api.js
 ```
 
-El generador lee `GTASDKNET/Base`, `GTASDKNET/ViceCity` y `GTASDKNET/Generated/ViceCity`,
-fusiona las clases `partial` y emite:
+El generador lee `GTASDKNET/Base`, `GTASDKNET/ViceCity` y `GTASDKNET/Generated/ViceCity`, fusiona
+las clases `partial` y emite:
 
-- `content/api-data.js` — datos para la web.
-- `api.json` — el mismo contenido en JSON puro (para herramientas e IA).
+- `content/api-data.js` — datos para la web (generado, no se commitea).
+- `api.json` — el mismo contenido en JSON puro, para herramientas e IA. **Sí se commitea**: es la
+  instantánea contra la que la CI verifica que la API está al día.
 
-Cada miembro incluye su **descripción** (de los comentarios XML del código o generada
-automáticamente a partir del nombre, tipo y parámetros), la **dirección nativa** (`nativo 0x…`) y,
-en propiedades/campos, el **offset** (`offset 0x…`) del objeto. Las páginas de clase también
-listan los **miembros heredados** (con enlace a la clase base) y enlaces "Ver también".
+Los dos se escriben siempre con `\n` (ver `.gitattributes`). Cada miembro incluye su
+**descripción** (de los comentarios XML del código o generada automáticamente a partir del nombre,
+tipo y parámetros), la **dirección nativa** (`nativo 0x…`) y, en propiedades/campos, el **offset**
+(`offset 0x…`). Las páginas de clase también listan los **miembros heredados** (con enlace a la
+clase base) y enlaces "Ver también".
 
 ### Buscar
 

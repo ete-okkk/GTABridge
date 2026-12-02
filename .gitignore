@@ -3,6 +3,10 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# Referencia API generada por docs/web/tools/gen-api.js: se reconstruye en CI y en el
+# despliegue de GitHub Pages. api.json si se commitea (es la instantanea que valida la CI).
+docs/web/content/api-data.js
+
 # Overrides locales del build (rutas de la maquina). Ver local.props.example.
 local.props
 

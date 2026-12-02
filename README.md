@@ -22,8 +22,11 @@ sockets, files, `async` — is plain .NET, because the plugin runs inside the ga
 |---|---|
 | Game | GTA Vice City **1.0 EN** (`gta-vc.exe`, 3 088 896 bytes) |
 | Runtime | .NET Framework 4.8 (already present in Windows 10/11) |
-| To build | .NET SDK (6.0+) **or** Visual Studio 2022/2026 with the .NET Framework 4.8 targeting pack |
+| To build | .NET SDK 8 **or** Visual Studio 2022/2026 with the .NET Framework 4.8 targeting pack |
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
+
+Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
+[`docs/compatibilidad.md`](docs/compatibilidad.md).
 
 ## Install in five steps
 
@@ -72,8 +75,10 @@ public class HelloPlugin : VCPlugin, IPlugin
 `null` instead of crashing. Implementing `IPlugin` is optional: the loader wires
 `OnTick`/`OnDraw`/`Shutdown` for you (see [`docs/fachada-game.md`](docs/fachada-game.md)).
 
-Every field and method the SDK exposes is documented in the generated API reference in
-[`docs/web`](docs/web/) (open `docs/web/index.html`).
+Every field and method the SDK exposes is documented in the generated API reference at
+**https://ete-okkk.github.io/GTASDKNET/** (built from [`docs/web`](docs/web/) on every push once the
+repository is public). To read it offline, run `node docs/web/tools/gen-api.js` and open
+`docs/web/index.html`.
 
 Start a new mod with the template — no XML, no absolute paths:
 
@@ -89,7 +94,7 @@ It generates the `.csproj` (with the `GTASDK.NET.VC` package), `Plugin.cs`, `.gi
 ## Building the SDK and the samples
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + the four sample mods
+dotnet build GTASDK.NET.Managed.slnf              # SDK + the sample mods + tests + smoke
 dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # ...and copy them into the game folder
 ```
 
@@ -100,7 +105,7 @@ troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 68 tests: memory, layouts, SCM, manifest, settings...
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 99 tests: memory, layouts, SCM, manifest, settings...
 .\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
 ```
 

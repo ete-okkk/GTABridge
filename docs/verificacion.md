@@ -1,4 +1,4 @@
-# FINAL.md — Verificación de fidelidad respecto a *plugin-sdk* (GTA Vice City)
+# Verificación de fidelidad respecto a *plugin-sdk* (GTA Vice City)
 
 > **Para qué sirve este documento.**
 > Esta guía describe **cómo comprobar, clase por clase y función por función, que lo que
@@ -17,7 +17,8 @@
 1. **Ground truth = `gta-vc.exe` 1.0 EN.** plugin-sdk es el punto de partida (nombres de
    clase, campos y direcciones), **nunca la palabra final**.
 2. **"Compila" ≠ "funciona".** Una clase no se da por cerrada hasta **probarla en partida**
-   (regla dura 12 de `AGENTS.md`). El smoke test es condición **necesaria, no suficiente**.
+   (regla dura 12 de [`gotchas.md`](gotchas.md)). El smoke test es condición **necesaria, no
+   suficiente**.
 3. **Una violación de acceso nativa (AV, `0xC0000005`) no la captura `try/catch`** en .NET 4
    (es una *corrupted state exception*). Nunca "pruebes a ver si peta" una función que pueda
    desreferenciar un puntero nulo: **comprueba los punteros antes de llamarla** (regla 13).
@@ -197,7 +198,7 @@ Para **cada** clase del wrapper, comprueba en este orden:
 | `CIniFile::LoadIniFile` | `0x56D070` | el cuerpo delega en **0x627FE0** |
 | `CPlayerPed::GetWantedLevel`/`SetWantedLevel` | — | ver arriba: leer/escribir vía `CWanted` |
 | `CVehicle` (creación) | — | usar la fábrica **`CVehicle.Create`** según `eVehicleType` (jump table `0x6DB7C4`); crear el subtipo correcto (`CAutomobile/CBike/CBoat/CHeli/CPlane/CTrain`) o **AV silenciosa** |
-| `CCutsceneMgr` / `CCutsceneObject` | — | globales y offsets confirmados (ver `AGENTS.md`, Bloque 11) |
+| `CCutsceneMgr` / `CCutsceneObject` | — | globales y offsets confirmados (ver [`cobertura-vc.md`](cobertura-vc.md), Bloque 11) |
 | `CPointLights`, `CBulletInfo`, `CShotInfo` | structs con `bool` | validar por **offsets nativos crudos**, no `Marshal.SizeOf` |
 | `CCheat`, `CExplosion`, `CPauseMenu`, `CCollision` | — | **no existen** (o vacíos) en plugin-sdk VC → **no** se implementan |
 | `CGarage` | clase vacía | sin ground truth → no se implementa |
@@ -244,8 +245,9 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
    # offset de campo: busca la instrucción que lo toca
    DumpVa 0xADDR 0x60
    ```
-4. Si discrepan, **corrige el wrapper** y **documenta el gotcha** en `AGENTS.md` (§ correspondiente)
-   y en la tabla de §5 de este documento.
+4. Si discrepan, **corrige el wrapper** y **documenta el gotcha** en
+   [`cobertura-vc.md`](cobertura-vc.md) (bloque correspondiente) y en la tabla de §5 de este
+   documento.
 5. Compila y **despliega**:
    ```powershell
    dotnet build GTASDK.NET.Managed.slnf -t:Deploy
@@ -259,8 +261,9 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 ## 8. Estado de la cobertura (VC)
 
 ### Implementado y validado en partida
-Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–18** (ver `AGENTS.md` §5 para las
-tablas de direcciones por bloque). Todo se validó con la tecla **F8** en `VCTest`.
+Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–18** (ver
+[`cobertura-vc.md`](cobertura-vc.md) para las tablas de direcciones por bloque). Todo se validó con
+la tecla **F8** en `VCTest`.
 
 * **Bloque 13:** `C3dMarker`/`C3dMarkers`, `CBulletTrace`/`CBulletTraces`, `CMotionBlurStreaks`/
   `CRegisteredMotionBlurStreak`, `CShinyTexts`/`CRegisteredShinyText`, `CWeaponEffects`,
@@ -298,7 +301,7 @@ los listados como "intencionadamente no implementado" y `CGarage`, que está vac
 > `CAnimBlendAssociation`/`CAnimBlock`/`CFireManager` en `CAnimManager.cs`/`CFire.cs`.
 
 ### Siguiente paso
-* **III y SA**: reutilizar todo lo anterior (clases + detección de build + eventos + input + scripting) — §6 de `AGENTS.md`.
+* **III y SA**: congelados hasta nuevo aviso (ver [`plan-modernizacion.md`](plan-modernizacion.md)).
 
 
 ---
@@ -323,7 +326,10 @@ los listados como "intencionadamente no implementado" y `CGarage`, que está vac
 
 ## 10. Enlaces internos
 
-* `AGENTS.md` — plan por fases/bloques y tablas de direcciones por bloque.
+* [`arquitectura.md`](arquitectura.md) — mapa, flujo de arranque y estado de las fases.
+* [`cobertura-vc.md`](cobertura-vc.md) — tablas de direcciones y offsets por bloque.
+* [`gotchas.md`](gotchas.md) — las 14 reglas duras y las trampas confirmadas.
+* [`plan-modernizacion.md`](plan-modernizacion.md) — plan y estado de la modernización.
 * `docs/D3D8Overlay.md` — qué hacía el overlay D3D8, por qué se desactivó y cómo reactivarlo.
 * `GTASDKNET/Base/GameInfo.cs`, `GTASDKNET/Base/offsets.json` — detección de build y tabla de
   offsets por símbolo (Fase A).

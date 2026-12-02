@@ -126,5 +126,5 @@ más prioridad.
 - **HUD**: para dibujar texto propio se sigue usando `GameEvents.Draw` + `CFont`/`CSprite2d`
   (la ruta validada en `VCTrainer`). `CHud::SetHelpMessage` no se expone en la fachada porque el
   juego guarda punteros a texto y hay que pasarle un buffer nativo persistente (regla 10 de
-  `AGENTS.md`).
+  [`gotchas.md`](gotchas.md)).
 - **Eventos**: la fachada no inventa eventos nuevos; están en `GameEvents`.
