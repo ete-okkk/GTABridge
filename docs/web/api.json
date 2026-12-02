@@ -59259,10 +59259,10 @@
    "mods": "static",
    "ns": "GTASDK.ViceCity",
    "base": null,
-   "summary": "CTheZones wrapper (Vice City 1.0 EN). Solo datos y funciones estáticas (cdecl). OJO : el header de plugin-sdk VC es engañoso con las arrays. El binario usa: NavigationZoneArray @ 0x94B990 → [N] con stride 0x38 . Info zones @ 0x862508 → [169] con stride 0x38 (array sin nombre en plugin-sdk). MapZoneArray @ 0x78BD20 → [N] con stride 0x38 . ZoneInfoArray @ 0x7FA370 → [N] con stride 0x44 (¡NO es CZone!). AudioZoneArray @ 0x9787B8 → ushort [N] (índices dentro de la array de navegación). Verificado en el desensamblado: GetNavigationZone (0x4DCC20) = 0x94B990 + i*0x38 ; GetZoneInfo (0x4DCEA0) busca en 0x862508 (stride 0x38) y devuelve 0x7FA370 + índice*0x44 (un *); FindZoneByLabelAndReturnIndex (0x4DD5F0) usa 0x94B990/0x862508/0x78BD20 con stride 0x38.",
+   "summary": "CTheZones wrapper (Vice City 1.0 EN). Solo datos y funciones estáticas (cdecl). OJO : el header de plugin-sdk VC es engañoso con las arrays. El binario usa: NavigationZoneArray @ 0x94B990 → [N] con stride 0x38 . Info zones @ 0x862508 → [169] con stride 0x38 (array sin nombre en plugin-sdk). MapZoneArray @ 0x78BD20 → [N] con stride 0x38 . ZoneInfoArray @ 0x7FA370 → [N] con stride 0x44 (¡NO es CZone!). AudioZoneArray @ 0x9787B8 → short [N] (índices dentro de la array de navegación; -1 = libre). Verificado en el desensamblado: GetNavigationZone (0x4DCC20) = 0x94B990 + i*0x38 ; GetZoneInfo (0x4DCEA0) busca en 0x862508 (stride 0x38) y devuelve 0x7FA370 + índice*0x44 (un *); FindZoneByLabelAndReturnIndex (0x4DD5F0) usa 0x94B990/0x862508/0x78BD20 con stride 0x38. Cuidado con los retornos: FindInformationZoneForPosition y FindSmallestNavigationZoneForPosition devuelven un * (puntero a la array), no un índice; FindAudioZone devuelve un índice short dentro de AudioZoneArray (o -1). Tratar el puntero como índice hacía que cayera siempre en zona inválida.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CTheZones.cs",
-   "line": 34,
+   "line": 41,
    "members": [
     {
      "kind": "field",
@@ -59321,7 +59321,7 @@
      "isStatic": false,
      "isConst": true,
      "isReadonly": false,
-     "summary": "ushort AudioZoneArray @ 0x9787B8 (stride 0x2).",
+     "summary": "short AudioZoneArray @ 0x9787B8 (stride 0x2).",
      "note": ""
     },
     {
@@ -59606,7 +59606,7 @@
     {
      "kind": "method",
      "name": "FindInformationZoneForPosition",
-     "returns": "int",
+     "returns": "CZone",
      "params": [
       {
        "name": "point",
@@ -59618,12 +59618,53 @@
        "auto": true
       }
      ],
-     "sig": "public static int FindInformationZoneForPosition(ref CVector point)",
+     "sig": "public static CZone FindInformationZoneForPosition(ref CVector point)",
      "isStatic": true,
-     "summary": "CTheZones::FindInformationZoneForPosition(CVector const*) — 0x4DD160 (devuelve índice).",
+     "summary": "CTheZones::FindInformationZoneForPosition(CVector const*) — 0x4DD160. Devuelve un * (nunca null : si el punto no cae en ninguna info-zone devuelve InfoZoneArray[0] , la zona CITYINF que cubre el mapa).",
      "returnsDoc": "",
      "note": "",
      "addr": "0x4dd160"
+    },
+    {
+     "kind": "method",
+     "name": "FindAudioZoneIndex",
+     "returns": "short",
+     "params": [
+      {
+       "name": "point",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Punto.",
+       "auto": true
+      }
+     ],
+     "sig": "public static short FindAudioZoneIndex(ref CVector point)",
+     "isStatic": true,
+     "summary": "CTheZones::FindAudioZone(CVector*) — 0x4DC370. Devuelve el índice dentro de AudioZoneArray , o -1. La zona se resuelve con .",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4dc370"
+    },
+    {
+     "kind": "method",
+     "name": "GetAudioZoneByIndex",
+     "returns": "CZone",
+     "params": [
+      {
+       "name": "i",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CZone GetAudioZoneByIndex(int i)",
+     "isStatic": true,
+     "summary": "Zona de navegación apuntada por AudioZoneArray[i] (índice -1 → null ).",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -59642,10 +59683,9 @@
      ],
      "sig": "public static CZone FindAudioZone(ref CVector point)",
      "isStatic": true,
-     "summary": "CTheZones::FindAudioZone(CVector*) — 0x4DC370. Devuelve CZone* (zona de navegación).",
+     "summary": "Zona de audio que contiene el punto, o null .",
      "returnsDoc": "",
-     "note": "",
-     "addr": "0x4dc370"
+     "note": ""
     },
     {
      "kind": "method",
@@ -67701,10 +67741,10 @@
    "mods": "",
    "ns": "GTASDK.ViceCity",
    "base": null,
-   "summary": "CZone wrapper (Vice City 1.0 EN). Size: 0x38 . OJO : el header de plugin-sdk VC ( CZone.h ) es incorrecto para Vice City (declara name[8]+text[8] y límites short en 0x10..0x1A, tamaño 0x20). El binario usa un CZone de 0x38 bytes con límites en float : CZone::PointLiesWithinZone (0x4DD750) compara el punto contra floats en [this+0x8],[this+0xC],[this+0x10] y [this+0x14],[this+0x18],[this+0x1C] . CTheZones::GetNavigationZone (0x4DCC20) = 0x94B990 + i*0x38 . CTheZones::FindZoneByLabelAndReturnIndex (0x4DD5F0) compara el nombre de 8 bytes en [this] / [this+4] . CTheZones::LoadOneZone (0x4DBB80) escribe floats en +0x8..+0x1C y campos hasta +0x34 (stride 0x38 en todas las arrays).",
+   "summary": "CZone wrapper (Vice City 1.0 EN). Size: 0x38 . OJO : el header de plugin-sdk VC ( CZone.h ) es incorrecto para Vice City (declara name[8]+text[8] y límites short en 0x10..0x1A, tamaño 0x20). El binario usa un CZone de 0x38 bytes con límites en float : CZone::PointLiesWithinZone (0x4DD750) compara el punto contra floats en [this+0x8],[this+0xC],[this+0x10] y [this+0x14],[this+0x18],[this+0x1C] . CTheZones::GetNavigationZone (0x4DCC20) = 0x94B990 + i*0x38 . CTheZones::FindZoneByLabelAndReturnIndex (0x4DD5F0) compara el nombre de 8 bytes en [this] / [this+4] . CTheZones::LoadOneZone (0x4DBB80) escribe floats en +0x8..+0x1C y campos hasta +0x34 (stride 0x38 en todas las arrays). Layout completo: name[8] en 0x0, límites float 0x8..0x1C, eZoneType 0x20, eLevelName 0x24, zoneinfoDay/Night 0x28/0x2A y child/parent/next 0x2C/0x30/0x34.",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CZone.cs",
-   "line": 38,
+   "line": 41,
    "members": [
     {
      "kind": "field",
@@ -67836,78 +67876,78 @@
     },
     {
      "kind": "property",
-     "name": "Flags",
-     "type": "uint",
+     "name": "Type",
+     "type": "eZoneType",
      "accessors": "get; set;",
-     "sig": "public uint Flags { get; set; }",
+     "sig": "public eZoneType Type { get; set; }",
      "isStatic": false,
-     "summary": "Campo en 0x20 (uint). El init del array de info-zones lo pone a 2.",
+     "summary": "eZoneType en 0x20 (4 bytes): 0/1 navegación, 2 info, 3 mapa.",
      "valueDoc": "",
      "note": ""
     },
     {
      "kind": "property",
-     "name": "Field24",
-     "type": "uint",
+     "name": "Level",
+     "type": "eLevelName",
      "accessors": "get; set;",
-     "sig": "public uint Field24 { get; set; }",
+     "sig": "public eLevelName Level { get; set; }",
      "isStatic": false,
-     "summary": "Campo en 0x24 (uint).",
+     "summary": "eLevelName en 0x24: isla a la que pertenece la zona.",
      "valueDoc": "",
      "note": ""
     },
     {
      "kind": "property",
-     "name": "ZoneInfoIndex",
+     "name": "ZoneInfoDay",
      "type": "ushort",
      "accessors": "get; set;",
-     "sig": "public ushort ZoneInfoIndex { get; set; }",
+     "sig": "public ushort ZoneInfoDay { get; set; }",
      "isStatic": false,
-     "summary": "Índice (ushort) dentro del array de CZoneInfo (usado por CTheZones::GetZoneInfo).",
+     "summary": "zoneinfoDay en 0x28: índice dentro de ZoneInfoArray para el día.",
      "valueDoc": "",
      "note": ""
     },
     {
      "kind": "property",
-     "name": "ZoneInfoIndex2",
+     "name": "ZoneInfoNight",
      "type": "ushort",
      "accessors": "get; set;",
-     "sig": "public ushort ZoneInfoIndex2 { get; set; }",
+     "sig": "public ushort ZoneInfoNight { get; set; }",
      "isStatic": false,
-     "summary": "Segundo índice (ushort) dentro del array de CZoneInfo.",
+     "summary": "zoneinfoNight en 0x2A: índice dentro de ZoneInfoArray para la noche.",
      "valueDoc": "",
      "note": ""
     },
     {
      "kind": "property",
-     "name": "NavigationZone",
+     "name": "Child",
      "type": "IntPtr",
      "accessors": "get;",
-     "sig": "public IntPtr NavigationZone { get; }",
+     "sig": "public IntPtr Child { get; }",
      "isStatic": false,
-     "summary": "Puntero (CZone*) en 0x2C (apunta al array de navegación).",
+     "summary": "child (CZone*) en 0x2C: primera zona hija en la jerarquía.",
      "valueDoc": "",
      "note": ""
     },
     {
      "kind": "property",
-     "name": "PZone30",
+     "name": "Parent",
      "type": "IntPtr",
      "accessors": "get;",
-     "sig": "public IntPtr PZone30 { get; }",
+     "sig": "public IntPtr Parent { get; }",
      "isStatic": false,
-     "summary": "Puntero (CZone*) en 0x30.",
+     "summary": "parent (CZone*) en 0x30.",
      "valueDoc": "",
      "note": ""
     },
     {
      "kind": "property",
-     "name": "PZone34",
+     "name": "Next",
      "type": "IntPtr",
      "accessors": "get;",
-     "sig": "public IntPtr PZone34 { get; }",
+     "sig": "public IntPtr Next { get; }",
      "isStatic": false,
-     "summary": "Puntero (CZone*) en 0x34.",
+     "summary": "next (CZone*) en 0x34: siguiente hermana dentro del padre.",
      "valueDoc": "",
      "note": ""
     }
@@ -99205,7 +99245,7 @@
    "summary": "A small collection of territories that updates all of them with one call. It also forwards the event and owns the blips and overlays. var manager = new TerritoryManager(); manager.Add(Territory.FromZoneAt(Player.Local.Position)); manager.ShowBlips(); while (Game.IsPlaying) { manager.Update(Player.Local.Position); yield return null; }",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Territory.cs",
-   "line": 443,
+   "line": 434,
    "members": [
     {
      "kind": "property",
@@ -103125,7 +103165,7 @@
    "summary": "Map-zone queries and density commands (Sanny's Zone class), plus a convenience snapshot for the current position. ZoneInfo zone = Zone.At(Player.Local.Position); Text.Print(\"Estás en \" + zone.Name, 3000); , , and change the game's global zone tables. They are the Sanny commands, not a temporary per-script override.",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Zone.cs",
-   "line": 71,
+   "line": 74,
    "members": [
     {
      "kind": "method",
@@ -103660,7 +103700,7 @@
      "isStatic": false,
      "isConst": false,
      "isReadonly": true,
-     "summary": "Car density configured for the zone (day and night share this snapshot).",
+     "summary": "Car density configured for the zone at the current time of day (the native table keeps a day slot and a night slot).",
      "note": ""
     },
     {
@@ -103672,7 +103712,7 @@
      "isStatic": false,
      "isConst": false,
      "isReadonly": true,
-     "summary": "Ped density configured for the zone.",
+     "summary": "Ped density configured for the zone at the current time of day.",
      "note": ""
     },
     {

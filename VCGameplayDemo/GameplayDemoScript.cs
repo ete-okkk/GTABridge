@@ -216,9 +216,10 @@ namespace VCGameplayDemo
                 taxi.AddBlip(BlipColor.Yellow);
 
                 ZoneInfo zone = Zone.At(Game.Player.Placement.pos);
-                string zoneName = zone.IsValid ? zone.Name : "(desconocida)";
+                string zoneName = zone.IsValid ? zone.Name : "(sin zona)";
                 Diagnostics.Info("GTASDK.Gameplay: misión en " + node +
-                    " (nivel " + zone.Level + ", zona " + zoneName + ")");
+                    " (nivel " + zone.Level + ", zona " + zoneName + ", densidad coches " +
+                    zone.CarDensity + "/peds " + zone.PedDensity + ")");
                 Text.Print("Misión: zona " + zoneName + ", taxi en " + node.Position.X.ToString("0") +
                     ", " + node.Position.Y.ToString("0") + ". 6 s...", 6000);
 

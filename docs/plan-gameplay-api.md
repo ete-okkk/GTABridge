@@ -681,8 +681,11 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > `Roads` (`RoadNode`/`StraightRoad`), `Zone` (`ZoneInfo`/`DayOrNight`), `Gang`, `Garage`,
 > `Restart`, `Phone`, `Txd` y vehículos especiales (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`).
 > `MissionScope` registra automáticamente ped, coche, objeto, blip, esfera, pickup, fuego y los
-> modelos pedidos por `Streaming.LoadModel`; la limpieza es por script, así que dos misiones
-> simultáneas no se pisan. La demo lo ejercita con **R** (taxi + blip + modelo + zona/nodo).
+> > modelos pedidos por `Streaming.LoadModel`; la limpieza es por script, así que dos misiones
+> simultáneas no se pisan. La primera pasada de **R** confirmó la creación del taxi y la limpieza
+> automática a los 6 s; destapó que `Zone.At` trataba el `CZone*` de
+> `FindInformationZoneForPosition` como índice, corregido y pendiente de repetir la prueba. Detalle
+> en `gameplay-implementacion.md` §5.18 y §6.6.
 
 Total realista: **5–7 semanas a tiempo parcial** para la capa de comandos, sin contar la
 distribución (NuGet/devkit), que es un trabajo paralelo e independiente.

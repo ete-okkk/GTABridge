@@ -113,8 +113,9 @@ CRadar.ShowRadarMarker(pos, (uint)eBlipColour.BLIP_COLOUR_YELLOW, 4.0f);
 <h2>Zonas, reloj y clima</h2>
 ${Docs.csharp`
 // Zona real del juego bajo un punto
-int idx = CTheZones.FindInformationZoneForPosition(ref pos);  // devuelve un PUNTERO
-CZoneInfo zi = CTheZones.GetZoneInfo(ref pos, 0);
+CZone zone = CTheZones.FindInformationZoneForPosition(ref pos);  // CZone*, nunca null
+string name = zone.Name;                                         // p.ej. "MIAMIDOW"
+CZoneInfo zi = CTheZones.GetZoneInfo(ref pos, 1);                // 1 = día, 0 = noche
 eLevelName level = CTheZones.GetLevelFromPosition(ref pos);
 
 // Reloj
@@ -127,9 +128,10 @@ CWeather.ForceWeatherNow(Weather.Rainy);   // cambia ya
 CWeather.ForceWeather(Weather.Hurricane);  // transición
 `}
 <div class="callout warn">
-  <span class="callout-title">FindInformationZoneForPosition devuelve un puntero</span>
-  No un índice: devuelve la dirección del <code>CZone</code> dentro del array de info-zones
-  (stride 0x38). Valida la dirección antes de leer el nombre.
+  <span class="callout-title">FindInformationZoneForPosition devuelve un CZone*, no un índice</span>
+  El wrapper ya devuelve el <code>CZone</code> resuelto, pero internamente es la dirección dentro
+  del array de info-zones (stride 0x38): nunca lo trates como índice y valida la dirección antes
+  de leer el nombre.
 </div>
 
 <h2>Estadísticas y progreso</h2>

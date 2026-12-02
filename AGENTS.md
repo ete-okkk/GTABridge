@@ -22,11 +22,12 @@ y sus métodos llaman a las funciones del binario.
   **validada en partida** (puente de opcodes, `Model`, `Streaming`, `Ped`, `Car`, `Script`/`Wait`,
   blip y limpieza) y Fase 1 **validada en partida** con `VCGameplayDemo` (`Player`, `Sphere`,
   `World`, `Clock`, `Text`/`Hud`, `Territory` con área en radar/mapa y captura, y `Car` con
-  streaming explícito; limpieza completa con **U**). Fase 2 **implementada** (`MissionScope` con
+  streaming explícito; limpieza completa con **U**). Fase 2 **en validación**: `MissionScope` con
   limpieza automática por script, `Roads`, `Zone`, `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y
-  `Rc`/`Heli`/`Boat`/`Plane`/`Tank`), pendiente de la pasada en partida con **R**. El resto del
-  catálogo de Fase 1 (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado)
-  está implementado y pendiente de ejercitar. `VCTerritory` se retiró como mod. Ver
+  `Rc`/`Heli`/`Boat`/`Plane`/`Tank`; la primera pasada de **R** confirmó el taxi y su limpieza a
+  los 6 s y destapó un puntero tratado como índice en `Zone.At` (corregido, pendiente de repetir).
+  El resto del catálogo de Fase 1 (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud`
+  ampliado) está implementado y pendiente de ejercitar. `VCTerritory` se retiró como mod. Ver
   [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).
 - Pendiente: hot-reload real (descartado: sin AppDomain aislado no se puede recargar un assembly;

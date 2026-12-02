@@ -22,13 +22,20 @@ namespace GTASDK.ViceCity
     /// <item>Info zones @ 0x862508 → <see cref="CZone"/>[169] con <b>stride 0x38</b> (array sin nombre en plugin-sdk).</item>
     /// <item><c>MapZoneArray</c> @ 0x78BD20 → <see cref="CZone"/>[N] con <b>stride 0x38</b>.</item>
     /// <item><c>ZoneInfoArray</c> @ 0x7FA370 → <see cref="CZoneInfo"/>[N] con <b>stride 0x44</b> (¡NO es CZone!).</item>
-    /// <item><c>AudioZoneArray</c> @ 0x9787B8 → <c>ushort</c>[N] (índices dentro de la array de navegación).</item>
+    /// <item><c>AudioZoneArray</c> @ 0x9787B8 → <c>short</c>[N] (índices dentro de la array de navegación; -1 = libre).</item>
     /// </list>
     /// <para>
     /// Verificado en el desensamblado: <c>GetNavigationZone</c> (0x4DCC20) = <c>0x94B990 + i*0x38</c>;
     /// <c>GetZoneInfo</c> (0x4DCEA0) busca en 0x862508 (stride 0x38) y devuelve
     /// <c>0x7FA370 + índice*0x44</c> (un <see cref="CZoneInfo"/>*); <c>FindZoneByLabelAndReturnIndex</c>
     /// (0x4DD5F0) usa 0x94B990/0x862508/0x78BD20 con stride 0x38.
+    /// </para>
+    /// <para>
+    /// <b>Cuidado con los retornos:</b> <c>FindInformationZoneForPosition</c> y
+    /// <c>FindSmallestNavigationZoneForPosition</c> devuelven un <see cref="CZone"/>* (puntero a la
+    /// array), no un índice; <c>FindAudioZone</c> devuelve un índice <c>short</c> dentro de
+    /// <c>AudioZoneArray</c> (o -1). Tratar el puntero como índice hacía que
+    /// <see cref="GTASDK.Gameplay.Zone.At"/> cayera siempre en zona inválida.
     /// </para>
     /// </summary>
     public static class CTheZones
@@ -48,7 +55,7 @@ namespace GTASDK.ViceCity
         public const int NavigationZoneArrayAddress = 0x94B990;
         /// <summary>Info zones @ 0x862508 (stride 0x38). No está en el header de plugin-sdk.</summary>
         public const int InfoZoneArrayAddress = 0x862508;
-        /// <summary><c>ushort AudioZoneArray</c> @ 0x9787B8 (stride 0x2).</summary>
+        /// <summary><c>short AudioZoneArray</c> @ 0x9787B8 (stride 0x2).</summary>
         public const int AudioZoneArrayAddress = 0x9787B8;
 
         /// <summary>Tamaño de un CZone (0x38).</summary>
@@ -154,20 +161,41 @@ namespace GTASDK.ViceCity
         }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int _FindInformationZoneForPosition(ref CVector point);
+        private delegate IntPtr _FindInformationZoneForPosition(ref CVector point);
 
-        /// <summary>CTheZones::FindInformationZoneForPosition(CVector const*) — 0x4DD160 (devuelve índice).</summary>
-        public static int FindInformationZoneForPosition(ref CVector point)
-            => Memory.CallFunction<_FindInformationZoneForPosition>(0x4DD160)(ref point);
+        /// <summary>
+        /// CTheZones::FindInformationZoneForPosition(CVector const*) — 0x4DD160.
+        /// Devuelve un <see cref="CZone"/>* (nunca <c>null</c>: si el punto no cae en ninguna
+        /// info-zone devuelve <c>InfoZoneArray[0]</c>, la zona <c>CITYINF</c> que cubre el mapa).
+        /// </summary>
+        public static CZone FindInformationZoneForPosition(ref CVector point)
+        {
+            IntPtr p = Memory.CallFunction<_FindInformationZoneForPosition>(0x4DD160)(ref point);
+            return p == IntPtr.Zero ? null : new CZone(p);
+        }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate IntPtr _FindAudioZone(ref CVector point);
+        private delegate short _FindAudioZone(ref CVector point);
 
-        /// <summary>CTheZones::FindAudioZone(CVector*) — 0x4DC370. Devuelve CZone* (zona de navegación).</summary>
+        /// <summary>
+        /// CTheZones::FindAudioZone(CVector*) — 0x4DC370. Devuelve el índice dentro de
+        /// <c>AudioZoneArray</c>, o -1. La zona se resuelve con <see cref="GetAudioZoneByIndex"/>.
+        /// </summary>
+        public static short FindAudioZoneIndex(ref CVector point)
+            => Memory.CallFunction<_FindAudioZone>(0x4DC370)(ref point);
+
+        /// <summary>Zona de navegación apuntada por <c>AudioZoneArray[i]</c> (índice -1 → <c>null</c>).</summary>
+        public static CZone GetAudioZoneByIndex(int i)
+        {
+            short navigationIndex = Memory.ReadInt16(AudioZoneArrayAddress + i * 2);
+            return navigationIndex < 0 ? null : GetNavigationZoneByIndex(navigationIndex);
+        }
+
+        /// <summary>Zona de audio que contiene el punto, o <c>null</c>.</summary>
         public static CZone FindAudioZone(ref CVector point)
         {
-            IntPtr p = Memory.CallFunction<_FindAudioZone>(0x4DC370)(ref point);
-            return p == IntPtr.Zero ? null : new CZone(p);
+            short index = FindAudioZoneIndex(ref point);
+            return index < 0 ? null : GetAudioZoneByIndex(index);
         }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

@@ -33,6 +33,9 @@ namespace GTASDK.ViceCity
     /// 8 bytes en <c>[this]</c>/<c>[this+4]</c>.</item>
     /// <item><c>CTheZones::LoadOneZone</c> (0x4DBB80) escribe floats en +0x8..+0x1C y campos
     /// hasta +0x34 (stride 0x38 en todas las arrays).</item>
+    /// <item>Layout completo: <c>name[8]</c> en 0x0, límites <c>float</c> 0x8..0x1C,
+    /// <c>eZoneType</c> 0x20, <c>eLevelName</c> 0x24, <c>zoneinfoDay/Night</c> 0x28/0x2A y
+    /// <c>child/parent/next</c> 0x2C/0x30/0x34.</item>
     /// </list>
     /// </summary>
     public class CZone
@@ -52,13 +55,13 @@ namespace GTASDK.ViceCity
         private const int x2Offset = 0x14;
         private const int y2Offset = 0x18;
         private const int z2Offset = 0x1C;
-        private const int flagsOffset = 0x20;
-        private const int field24Offset = 0x24;
-        private const int zoneInfoIndexOffset = 0x28;
-        private const int zoneInfoIndex2Offset = 0x2A;
-        private const int pNavigationZoneOffset = 0x2C;
-        private const int pZone30Offset = 0x30;
-        private const int pZone34Offset = 0x34;
+        private const int typeOffset = 0x20;
+        private const int levelOffset = 0x24;
+        private const int zoneInfoDayOffset = 0x28;
+        private const int zoneInfoNightOffset = 0x2A;
+        private const int childOffset = 0x2C;
+        private const int parentOffset = 0x30;
+        private const int nextOffset = 0x34;
 
         /// <summary>name[8] — etiqueta de la zona (comparada por FindZoneByLabelAndReturnIndex).</summary>
         public string Name => Memory.ReadString(BaseAddress + nameOffset, 8);
@@ -111,61 +114,61 @@ namespace GTASDK.ViceCity
             set => Memory.WriteFloat(BaseAddress + z2Offset, value);
         }
 
-        /// <summary>Campo en 0x20 (uint). El init del array de info-zones lo pone a 2.</summary>
-        public uint Flags
+        /// <summary><c>eZoneType</c> en 0x20 (4 bytes): 0/1 navegación, 2 info, 3 mapa.</summary>
+        public eZoneType Type
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadUInt32(BaseAddress + flagsOffset);
+            get => (eZoneType)Memory.ReadUInt32(BaseAddress + typeOffset);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteUInt32(BaseAddress + flagsOffset, value);
+            set => Memory.WriteUInt32(BaseAddress + typeOffset, (uint)value);
         }
 
-        /// <summary>Campo en 0x24 (uint).</summary>
-        public uint Field24
+        /// <summary><c>eLevelName</c> en 0x24: isla a la que pertenece la zona.</summary>
+        public eLevelName Level
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadUInt32(BaseAddress + field24Offset);
+            get => (eLevelName)Memory.ReadUInt32(BaseAddress + levelOffset);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteUInt32(BaseAddress + field24Offset, value);
+            set => Memory.WriteUInt32(BaseAddress + levelOffset, (uint)value);
         }
 
-        /// <summary>Índice (ushort) dentro del array de CZoneInfo (usado por CTheZones::GetZoneInfo).</summary>
-        public ushort ZoneInfoIndex
+        /// <summary><c>zoneinfoDay</c> en 0x28: índice dentro de <c>ZoneInfoArray</c> para el día.</summary>
+        public ushort ZoneInfoDay
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadUInt16(BaseAddress + zoneInfoIndexOffset);
+            get => Memory.ReadUInt16(BaseAddress + zoneInfoDayOffset);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteUInt16(BaseAddress + zoneInfoIndexOffset, value);
+            set => Memory.WriteUInt16(BaseAddress + zoneInfoDayOffset, value);
         }
 
-        /// <summary>Segundo índice (ushort) dentro del array de CZoneInfo.</summary>
-        public ushort ZoneInfoIndex2
+        /// <summary><c>zoneinfoNight</c> en 0x2A: índice dentro de <c>ZoneInfoArray</c> para la noche.</summary>
+        public ushort ZoneInfoNight
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadUInt16(BaseAddress + zoneInfoIndex2Offset);
+            get => Memory.ReadUInt16(BaseAddress + zoneInfoNightOffset);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteUInt16(BaseAddress + zoneInfoIndex2Offset, value);
+            set => Memory.WriteUInt16(BaseAddress + zoneInfoNightOffset, value);
         }
 
-        /// <summary>Puntero (CZone*) en 0x2C (apunta al array de navegación).</summary>
-        public IntPtr NavigationZone
+        /// <summary><c>child</c> (CZone*) en 0x2C: primera zona hija en la jerarquía.</summary>
+        public IntPtr Child
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => (IntPtr)Memory.ReadInt32(BaseAddress + pNavigationZoneOffset);
+            get => (IntPtr)Memory.ReadInt32(BaseAddress + childOffset);
         }
 
-        /// <summary>Puntero (CZone*) en 0x30.</summary>
-        public IntPtr PZone30
+        /// <summary><c>parent</c> (CZone*) en 0x30.</summary>
+        public IntPtr Parent
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => (IntPtr)Memory.ReadInt32(BaseAddress + pZone30Offset);
+            get => (IntPtr)Memory.ReadInt32(BaseAddress + parentOffset);
         }
 
-        /// <summary>Puntero (CZone*) en 0x34.</summary>
-        public IntPtr PZone34
+        /// <summary><c>next</c> (CZone*) en 0x34: siguiente hermana dentro del padre.</summary>
+        public IntPtr Next
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => (IntPtr)Memory.ReadInt32(BaseAddress + pZone34Offset);
+            get => (IntPtr)Memory.ReadInt32(BaseAddress + nextOffset);
         }
     }
 }

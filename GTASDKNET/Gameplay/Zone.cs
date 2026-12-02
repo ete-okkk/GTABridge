@@ -24,10 +24,13 @@ namespace GTASDK.Gameplay
         /// <summary>Island level of the position.</summary>
         public readonly eLevelName Level;
 
-        /// <summary>Car density configured for the zone (day and night share this snapshot).</summary>
+        /// <summary>
+        /// Car density configured for the zone at the current time of day (the native table keeps
+        /// a day slot and a night slot).
+        /// </summary>
         public readonly int CarDensity;
 
-        /// <summary>Ped density configured for the zone.</summary>
+        /// <summary>Ped density configured for the zone at the current time of day.</summary>
         public readonly int PedDensity;
 
         internal ZoneInfo(string name, eLevelName level, int carDensity, int pedDensity)
@@ -76,20 +79,21 @@ namespace GTASDK.Gameplay
             GameplayRuntime.EnsureGameThread();
 
             CVector point = position;
-            int index = CTheZones.FindInformationZoneForPosition(ref point);
-            if (index < 0 || index >= CTheZones.TotalNumberOfInfoZones)
+            CZone zone = CTheZones.FindInformationZoneForPosition(ref point);
+            if (zone == null || !Memory.IsReadable(zone.BaseAddress, (int)CZone._Size))
                 return default(ZoneInfo);
 
-            CZone zone = CTheZones.GetInfoZoneByIndex(index);
-            if (zone == null)
-                return default(ZoneInfo);
+            // The native table keeps two CZoneInfo slots per zone; the same day/night switch the
+            // game uses for traffic density decides which one applies (see Zones.cpp).
+            bool day = CClock.GetIsTimeInRange(8, 19);
+            int infoIndex = day ? zone.ZoneInfoDay : zone.ZoneInfoNight;
 
             int carDensity = 0;
             int pedDensity = 0;
-            if (zone.ZoneInfoIndex < CTheZones.TotalNumberOfInfoZones)
+            if (infoIndex < CTheZones.TotalNumberOfInfoZones * 2)
             {
-                CZoneInfo info = CTheZones.GetZoneInfoByIndex(zone.ZoneInfoIndex);
-                if (info != null)
+                CZoneInfo info = CTheZones.GetZoneInfoByIndex(infoIndex);
+                if (info != null && Memory.IsReadable(info.BaseAddress, CTheZones.ZoneInfoSize))
                 {
                     carDensity = info.CarDensity;
                     pedDensity = info.PedDensity;

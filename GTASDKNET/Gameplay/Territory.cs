@@ -195,28 +195,19 @@ namespace GTASDK.Gameplay
             if (!IsFinite(position.X) || !IsFinite(position.Y) || !IsFinite(position.Z))
                 return null;
 
-            int value;
+            CZone zone;
             try
             {
-                value = CTheZones.FindInformationZoneForPosition(ref position);
+                zone = CTheZones.FindInformationZoneForPosition(ref position);
             }
             catch
             {
                 return null;
             }
 
-            int address;
-            if (value > 0x10000)
-                address = value;
-            else if (value >= 0 && value < 8192)
-                address = CTheZones.InfoZoneArrayAddress + value * CTheZones.ZoneSize;
-            else
+            if (zone == null || !Memory.IsReadable(zone.BaseAddress, (int)CZone._Size))
                 return null;
 
-            if (!Memory.IsReadable(address, (int)CZone._Size))
-                return null;
-
-            CZone zone = new CZone(address);
             float x1 = Math.Min(zone.X1, zone.X2);
             float x2 = Math.Max(zone.X1, zone.X2);
             float y1 = Math.Min(zone.Y1, zone.Y2);
