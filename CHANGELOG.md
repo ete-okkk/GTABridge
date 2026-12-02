@@ -17,8 +17,10 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   quedan congelados; `VCVBExample` se marca como legacy. No hay `CONTRIBUTING.md`: el proyecto es
   cerrado.
 - **GitHub Pages automático** (`.github/workflows/pages.yml`): cada push a `master` regenera la
-  referencia API y publica `docs/web`. `content/api-data.js` deja de commitearse (se genera en CI y
-  en local); `api.json` se queda como instantánea para el chequeo de la CI.
+  referencia API y publica `docs/web`. Queda **listo pero inactivo** mientras el repo sea privado
+  (Pages no existe para repos privados en el plan gratuito); se activa al hacerlo público.
+  `content/api-data.js` deja de commitearse (se genera en CI y en local); `api.json` se queda como
+  instantánea para el chequeo de la CI.
 - Limpieza: `FINAL.md` y el plan salen de la raíz a `docs/`; el documento de la web ya no menciona
   III/SA como pendientes.
 
