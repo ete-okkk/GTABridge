@@ -82,7 +82,9 @@ namespace GTASDK.Gameplay
             int[] locals = ScriptCall.Run(ScriptCommands.CREATE_PICKUP, model.Id, (int)type,
                 position.X, position.Y, position.Z, new LocalVar(0));
             int handle = ScriptCall.IntAt(locals, 0);
-            return handle < 0 ? default(Pickup) : new Pickup(handle);
+            Pickup pickup = handle < 0 ? default(Pickup) : new Pickup(handle);
+            MissionScope.Track(pickup);
+            return pickup;
         }
 
         /// <summary>Creates a weapon pickup with ammo.</summary>
@@ -99,7 +101,9 @@ namespace GTASDK.Gameplay
                 (int)PickupType.OnStreetSlow, ammo, position.X, position.Y, position.Z,
                 new LocalVar(0));
             int handle = ScriptCall.IntAt(locals, 0);
-            return handle < 0 ? default(Pickup) : new Pickup(handle);
+            Pickup pickup = handle < 0 ? default(Pickup) : new Pickup(handle);
+            MissionScope.Track(pickup);
+            return pickup;
         }
 
         /// <summary>Creates a money pickup.</summary>
@@ -109,7 +113,9 @@ namespace GTASDK.Gameplay
             int[] locals = ScriptCall.Run(ScriptCommands.CREATE_MONEY_PICKUP,
                 position.X, position.Y, position.Z, amount, new LocalVar(0));
             int handle = ScriptCall.IntAt(locals, 0);
-            return handle < 0 ? default(Pickup) : new Pickup(handle);
+            Pickup pickup = handle < 0 ? default(Pickup) : new Pickup(handle);
+            MissionScope.Track(pickup);
+            return pickup;
         }
 
         /// <summary>Wraps a pickup handle obtained from an opcode.</summary>

@@ -83,22 +83,25 @@ namespace GTASDK.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
 
-            if (_finished)
-                return;
-
-            if (!_started)
-                StartScript();
-
-            if (_finished)
-                return;
-
-            try
+            using (ScriptContext.Enter(this))
             {
-                Step();
-            }
-            catch (Exception ex)
-            {
-                Fail(ex);
+                if (_finished)
+                    return;
+
+                if (!_started)
+                    StartScript();
+
+                if (_finished)
+                    return;
+
+                try
+                {
+                    Step();
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                }
             }
         }
 
@@ -110,7 +113,10 @@ namespace GTASDK.Gameplay
         /// <summary>Stops the coroutine and releases its event subscriptions.</summary>
         public virtual void Shutdown()
         {
-            Stop();
+            using (ScriptContext.Enter(this))
+            {
+                Stop();
+            }
             Unsubscribe();
         }
 
@@ -266,6 +272,12 @@ namespace GTASDK.Gameplay
 
         private void NotifyStopped()
         {
+            // A script can end (or fail, or be shut down) while a MissionScope is still open.
+            // Close it here so the classic mission leak does not depend on the modder
+            // remembering a finally block. On a game restart/exit the scope is already marked
+            // gone and does not call opcodes.
+            MissionScope.CleanupForScript(this);
+
             try
             {
                 OnScriptStopped();

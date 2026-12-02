@@ -143,6 +143,7 @@ namespace GTASDK.Gameplay
             if (headingDegrees != 0f)
                 ScriptCall.Call(ScriptCommands.SET_OBJECT_HEADING, handle, headingDegrees);
 
+            MissionScope.Track(mapObject);
             return mapObject;
         }
 

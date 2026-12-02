@@ -8,8 +8,10 @@
 > **Estado (2026-12):** **Fase 0 y Fase 1 `Verified` en partida.** La Fase 0 confirmó el ped con
 > M4, el blip, el texto y la limpieza. La Fase 1 confirmó el área de territorio en radar/mapa,
 > la captura, el coche (`infernus`) y la limpieza de **U** (blips de ped, coche y territorio
-> incluidos). Tests puros en verde (122). Los métodos del catálogo que la demo no ejercita
-> siguen `Implementado`, no `Verified`.
+> incluidos). **Fase 2 `Implementado`** (`MissionScope`, `Roads`, `Zone`, `Gang`, `Garage`,
+> `Restart`, `Phone`, `Txd`, `Rc`/`Heli`/`Boat`/`Plane`/`Tank`), pendiente de la pasada en partida
+> con la tecla **R** de la demo. Tests puros en verde (128). Los métodos del catálogo que la demo
+> no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
@@ -57,8 +59,12 @@
 | `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | Implementado; **no ejercitado en la demo** |
 | `Territory` / `TerritoryManager` | `Territory.cs`, `TerritoryVisual.cs` | **Verified**: área en radar/mapa, captura, blips y limpieza |
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
-| Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T** y **C** |
-| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (122 casos totales, 12 de gameplay) |
+| `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | Implementado; cubierto por tests puros y por **R** en la demo |
+| `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | Implementado; consultas de solo lectura usadas por **R** |
+| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Implementado; sin ejercitar en partida (cambian estado global) |
+| `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
+| Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T** y **C**; **R** pendiente de la pasada de Fase 2 |
+| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (128 casos totales, 18 de gameplay) |
 
 **Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
 (relleno con alpha y borde), la captura tras salir/entrar, el coche con streaming explícito y la
@@ -68,8 +74,16 @@ se toca, que es lo correcto: cada mod limpia lo suyo.
 
 Queda para las siguientes fases migrar el catálogo a `tools/CommandGen` y ejercitar en partida
 las clases que la demo no toca (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`,
-`Hud`...). La firma de cada opcode se contrasta con la librería de Sanny Builder VC (ver §4.9),
-pero la validación real sigue siendo en partida (regla 9).
+`Hud`, `Gang`, `Garage`, `Restart`, `Phone`, `Txd`, `Rc`...). La firma de cada opcode se contrasta
+con la librería de Sanny Builder VC (ver §4.9), pero la validación real sigue siendo en partida
+(regla 9).
+
+**Fase 2 abierta (2026-12).** El lote nuevo (`MissionScope`, `Roads`, `Zone`, `Gang`, `Garage`,
+`Restart`, `Phone`, `Txd`, `Rc`/`Heli`/`Boat`/`Plane`/`Tank`) compila y los tests puros pasan.
+`MissionScope` es la pieza central: las entidades, blips y modelos creados dentro de un
+`using (MissionScope.Begin(...))` se limpian solos, por script, sin `finally`. La demo lo enseña
+con **R** (taxi + blip + modelo + consulta de zona/nodo de carretera). El resto del lote sigue
+`Implementado` hasta que la pasada en partida lo confirme.
 
 ---
 
@@ -98,10 +112,21 @@ GTASDKNET/Gameplay/
   Audio.cs               sonidos one-off y loops
   Fx.cs                  explosiones, coronas, gun flash, partículas
   Territory.cs           Territory + TerritoryManager (captura, dueño, blips)
+  MissionScope.cs        limpieza automática por script de entidades, blips y modelos
+  ScriptContext.cs       script en curso (ambient, por hilo) para aislar scopes
+  Roads.cs               RoadNode/StraightRoad y consultas del grafo de tráfico (Path de Sanny)
+  Zone.cs                DayOrNight, ZoneInfo, consultas y densidad de zonas
+  Gang.cs                GangId y relaciones con bandas
+  Garage.cs              GarageType, compra de propiedades y estado de garajes
+  Restart.cs             hospital/policía, override del próximo respawn
+  Phone.cs               teléfonos públicos (grab, ring on/off)
+  Txd.cs                 diccionarios de texturas y sprites del HUD
+  SpecialVehicles.cs     Rc, Heli, Boat, Plane, Tank
   Script.cs              runtime de corrutinas, watchdog, restart, shutdown
   Wait.cs                Wait.Frames / Ms / Until / While
 VCGameplayDemo/
-  GameplayDemoScript.cs  demo: ped + M4 + blip + texto + T territorio + C coche + limpieza
+  GameplayDemoScript.cs  demo: ped + M4 + blip + texto + T territorio + C coche + R misión
+                         con MissionScope + limpieza
 ```
 
 El `.csproj` del SDK compila cualquier `.cs` bajo `GTASDKNET\`: no hay lista de `Compile` que
@@ -243,7 +268,10 @@ anidadas que no espera. La regla para el modder: **todo bucle largo lleva un `yi
 
 **Limpieza:** al terminar, fallar o parar la corrutina (`Stop`), `ClearRoutine()` hace `Dispose`
 de cada `IEnumerator`. Eso ejecuta los bloques `finally` del usuario, que es donde se borran
-peds, coches y blips. Sin `Dispose`, una parada normal se saltaría la limpieza.
+peds, coches y blips. Sin `Dispose`, una parada normal se saltaría la limpieza. Antes de
+`OnScriptStopped`, `NotifyStopped` cierra los `MissionScope` que dejó abiertos ese script
+(§4.10): aunque el modder olvide el `using` o un `yield break` se salte el `finally`, la misión
+no filtra entidades.
 
 **Restart/load:** `GameEvents.RestartGame` invalida la corrutina: se vacía la pila **sin**
 `Dispose`, se marca `_started = false` y el siguiente tick vuelve a llamar a `Main`. No se
@@ -265,7 +293,11 @@ mod decide.
   llamaban opcodes desde otros hilos).
 
 Antes de aprender el hilo, el primer llamador se adopta. Eso mantiene los tests puros (que no
-tienen juego) y evita falsos positivos en el arranque.
+tienen juego) y evita falsos positivos en el arranque. **La adopción no marca el runtime como
+conectado:** `IsAttached` solo pasa a `true` cuando llega un `GameProcess`/`RestartGame` real. Es
+la diferencia entre "sé qué hilo eres" y "detrás hay un `gta-vc.exe` con pools y `CTimer`"; sin
+ella, un test que llamaba a `EnsureGameThread` hacía que el siguiente `MissionScope.Cleanup` leyera
+direcciones del juego (ver §5.17).
 
 ### 4.6 Crear entidades: opcode vs nativo
 
@@ -333,6 +365,55 @@ de codificación es la del puente:
 El JSON de Sanny **no se copia al repo** (licencia); solo se usa como referencia de firma. Si
 una firma no está clara, no se implementa: es preferible un método menos a un opcode que corrompe
 argumentos.
+
+### 4.10 `MissionScope`: limpieza por script, sin `finally`
+
+El patrón clásico de Sanny es crear coches, peds y blips y borrarlos a mano al final. Si el
+script falla, se cancela o el modder olvida una línea, la partida se queda con basura. `MissionScope`
+recoge lo que se crea dentro de un bloque y lo limpia solo:
+
+```csharp
+using (MissionScope.Begin("Taxi"))
+{
+    yield return Streaming.LoadModel("taxi");
+    Car taxi = Car.Create("taxi", Roads.GetClosestCarNode(pos).Position);
+    taxi.AddBlip(BlipColor.Yellow);
+    ...
+}   // taxi, blip y modelo liberados; no hay finally
+```
+
+Piezas:
+
+- **`ScriptContext`** guarda el `Script` en curso en un `[ThreadStatic]`. `Script.OnTick` y
+  `Script.Shutdown` entran con `using (ScriptContext.Enter(this))`, así que cualquier `Create`
+  anidado sabe a qué script pertenece. El juego es monohilo: el `ThreadStatic` no es un modelo de
+  concurrencia, solo evita que un scope capture el trabajo de otro script que corre en el mismo tick.
+- **Registro automático.** `Ped.Create`, `Car.Create`, `MapObject.Create`, todas las rutas de
+  `Blip`, `Sphere.Create`, `Pickup.Create*` y `World.CreateFire` llaman a `MissionScope.Track`;
+  `Streaming.LoadModel` registra el modelo **solo si no estaba cargado antes** (el scope nunca
+  descarga un modelo que no pidió).
+- **Propiedad por script.** `ActiveScopes` es una lista con lock; `Begin` guarda
+  `ScriptContext.Current` como dueño y `Current`/`ScopeForCurrentContext` buscan el último scope
+  de *ese* dueño. Un `Create` hecho por el script B jamás cae en el scope del script A.
+- **Anidamiento.** Varios scopes del mismo script se cierran de dentro hacia fuera:
+  `ActiveScopes` se recorre al revés y `Dispose` es idempotente.
+- **Orden de limpieza.** Primero los callbacks de `OnCleanup` (todavía pueden inspeccionar las
+  entidades), luego blips, coches (antes que sus ocupantes), peds, objetos, pickups, esferas,
+  fuegos y al final los modelos. Cada borrado va en su `try/catch`: un fallo no impide limpiar el
+  resto.
+- **Sin `finally` en el ejemplo.** El cierre automático al terminar el script (`CleanupForScript`)
+  cubre el caso de que el `using` esté dentro de una corrutina que se cancela.
+- **Reinicio/salida.** `MissionScope` se suscribe una sola vez (constructor estático) a
+  `RestartGame`/`ExitGame`; en ese caso marca `_worldGone`, vacía las listas y **no llama a
+  opcodes**, porque las pools y el mundo ya no son los mismos. Los `Create` posteriores empiezan
+  scopes nuevos.
+- **Fuera del juego.** Si `GameplayRuntime.IsAttached` es falso (tests puros) o `Game.IsPlaying`
+  es falso (menú), el scope ejecuta solo los callbacks y suelta las referencias: nunca toca
+  memoria del juego.
+
+**Cuándo no usarlo.** `Garage` no tiene opcode de borrado en VC; es estado de sesión y no se
+registra. Lo mismo vale para los cambios globales de `Zone`, `Gang` y `Restart`: el scope limpia
+entidades, no deshace ajustes globales.
 
 ---
 
@@ -490,6 +571,26 @@ argumentos.
 - **Regla:** una mecánica con representación visual incluye su renderer; si se separa, el
   objeto de lógica debe seguir funcionando sin él, pero el ejemplo tiene que enseñar el área.
 
+### 5.17 El testhost se colgaba al mezclar `Territory` y `MissionScope`
+
+- **Síntoma:** cada test de `GameplayTests` pasaba por separado, pero la clase completa colgaba
+  el `testhost.net48.x86.exe` (y a veces caía otro test cualquiera de la suite). El último test
+  "en ejecución" cambiaba entre pasadas.
+- **Causa:** `GameplayRuntime.EnsureGameThread` adoptaba el primer hilo que llamaba y lo guardaba
+  en `_gameThreadId`. `IsAttached` se derivaba de ese campo, así que el primer test que tocaba una
+  ruta con `EnsureGameThread` (`Territory.ShowOverlay`) convertía el proceso de test en "juego
+  conectado". Después, `MissionScope.Cleanup` veía `IsAttached == true` y evaluaba `Game.IsPlaying`,
+  que lee `CPools::Players` en las direcciones fijas de VC. En el testhost no hay `gta-vc.exe`
+  detrás: AV nativa, que .NET 4 no captura con `try/catch` (regla 13).
+- **Solución:** separar "hilo conocido" de "motor conectado". `_attached` solo lo pone
+  `CaptureGameThread`, que únicamente se ejecuta desde `GameEvents.GameProcess`/`RestartGame`;
+  `IsAttached` y `GameplayRuntime.NowMilliseconds` usan `_attached`, y la adopción de
+  `EnsureGameThread` solo habilita la comprobación de hilo.
+- **Prueba:** `dotnet test` completo en verde (128), incluida `GameplayTests` en una sola pasada.
+- **Regla:** un flag "estoy dentro del juego" no puede inferirse de "alguien llamó primero";
+  solo un evento real del motor lo demuestra. En tests puros, ninguna ruta debe evaluar
+  `Game.IsPlaying` ni `CTimer`.
+
 ---
 
 ## 6. Validación
@@ -501,9 +602,9 @@ dotnet build GTASDK.NET.Managed.slnf -warnaserror
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
 ```
 
-El build debe dar **0 warnings** y los tests deben pasar (121 en el último corte; 11 son de
-`GTASDK.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, encoding), añade su test en
-`GTASDKNET.Tests/GameplayTests.cs`.
+El build debe dar **0 warnings** y los tests deben pasar (128 en el último corte; 18 son de
+`GTASDK.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, MissionScope, encoding),
+añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 
 ### 6.2 En partida: `VCGameplayDemo`
 
@@ -516,7 +617,7 @@ El build debe dar **0 warnings** y los tests deben pasar (121 en el último cort
 2. Arranca VC 1.0 EN y **carga una partida** (no vale el menú).
 3. A los pocos segundos debe aparecer el mensaje
    `GTASDK.Gameplay: cargando male01...` y después
-   `Ped con M4. T = territorio, C = coche, U = salir.`
+   `Ped con M4. T = territorio, C = coche, R = misión, U = salir.`
 4. Debe haber un ped cerca del jugador, con un M4, y un blip rojo en el radar.
 5. Pulsa **T**: aparece un territorio de 60×60 con un área morada translúcida y borde en el
    radar y en el mapa (abre el mapa con **Esc**), además de un blip rojo. Sal del cuadrado y
@@ -524,9 +625,13 @@ El build debe dar **0 warnings** y los tests deben pasar (121 en el último cort
    mensaje y línea en el log).
 6. Pulsa **C**: pide `infernus` (streaming explícito), lo crea al lado y le pone un blip cian.
    Pulsa **C** otra vez: lo borra. No debe quedar el modelo cargado al salir.
-7. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
+7. Pulsa **R**: arranca una misión de 6 s con `MissionScope.Begin("Demo")`. Debe pedir `taxi`,
+   crearlo en el nodo de carretera más cercano (con el rumbo del nodo), ponerle un blip amarillo
+   y mostrar la zona actual. A los 6 s el taxi, su blip y el modelo deben desaparecer **sin**
+   que la demo los borre a mano; en el log no debe quedar ningún `Delete`/`Remove` de la misión.
+8. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
    `GTASDK.Gameplay: demo terminada.`
-8. Abre el log (`<plugins>\logs\...` o la consola) y busca:
+9. Abre el log (`<plugins>\logs\...` o la consola) y busca:
    - `[VCGameplayDemo] GTASDK.Gameplay: partida detectada; pidiendo male01...`
    - `[VCGameplayDemo] GTASDK.Gameplay: ped Ped(n) creado con M4 en ...`
    - `[VCGameplayDemo] GTASDK.Gameplay: blip Blip(n) añadido`
@@ -534,13 +639,16 @@ El build debe dar **0 warnings** y los tests deben pasar (121 en el último cort
    - `[VCGameplayDemo] GTASDK.Gameplay: territorio 'DEMO' creado...`
    - `[VCGameplayDemo] GTASDK.Gameplay: territorio capturado 'DEMO'`
    - `[VCGameplayDemo] GTASDK.Gameplay: coche Car(n) creado; blip Blip(n)`
+   - `[VCGameplayDemo] GTASDK.Gameplay: misión en RoadNode(...) (nivel ..., zona ...)`
    - `[VCGameplayDemo] GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
    - Cualquier `GTASDK.Gameplay` con `no está cargado`, `handle` o `hilo`.
    - `Unhandled exception` o un minidump.
-9. Prueba también:
-   - Cargar otra partida con el ped/coche/territorio vivos: el script debe reiniciarse y no
-     quedar basura.
-   - Salir al menú y volver a entrar: `Game.IsPlaying` vuelve a activar el flujo.
+10. Prueba también:
+    - Pulsar **U** mientras corre la misión de **R**: el scope abierto se cierra al parar el
+      script y no quedan taxi ni blip.
+    - Cargar otra partida con el ped/coche/territorio vivos: el script debe reiniciarse y no
+      quedar basura (los scopes abiertos se descartan sin llamar a opcodes).
+    - Salir al menú y volver a entrar: `Game.IsPlaying` vuelve a activar el flujo.
 
 ### 6.3 Qué significa cada fallo
 
@@ -598,21 +706,35 @@ es el de `VCVehicleSpawner` (otro mod), que no tiene blip ni debe borrarlo esta 
 fallos destapados por esta pasada (`LoadModel` sin `Pump`, handle empaquetado del `Blip` y
 territorio sin área visible) están corregidos y recogidos en §5.14–§5.16.
 
+### 6.6 Criterio de cierre de la Fase 2 — **pendiente**
+
+- [ ] **R** crea taxi + blip + modelo dentro de `MissionScope` y consulta `Roads`/`Zone` sin AV.
+- [ ] Al terminar los 6 s, taxi, blip y modelo desaparecen solos (sin `Delete` en la demo).
+- [ ] Pulsar **U** durante la misión cierra el scope y no deja restos.
+- [ ] El resto de la demo (**T**, **C**, **U**) sigue funcionando igual que en la Fase 1.
+- [ ] Cargar otra partida con una misión abierta no dispara opcodes sobre el mundo viejo.
+- [ ] Build `-warnaserror`, tests (128) y `docs/web/api.json` al día.
+- [ ] Si todo pasa, mover `MissionScope`/`Roads`/`Zone`/`Rc`... a `Verified` en §2 y en el plan.
+
+**Pendiente de ejercitar:** `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/
+`Plane`/`Tank` cambian estado global o necesitan escenarios concretos; no se meten en la demo
+automática para no dejar efectos permanentes en la partida del usuario.
+
 ---
 
 ## 7. Próximos pasos
 
-1. **Ejercitar en partida** las clases que la demo no toca: `MapObject`, `Pickup`, `Stats`,
+1. **Cerrar la Fase 2 en partida** con **R** (§6.6): `MissionScope`, `Roads` y `Zone`; luego
+   `Gang`/`Garage`/`Restart`/`Phone`/`Txd` y los vehículos especiales en una pasada aparte.
+2. **Ejercitar en partida** las clases que la demo no toca: `MapObject`, `Pickup`, `Stats`,
    `Audio`, `Fx`, `Camera` y el resto de `Hud`; ir marcándolas `Verified` una a una.
-2. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
+3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
    `Ported/Verified/Unsafe/NotPorted` y `--check` en CI. El catálogo actual es la referencia de
    firmas, no la fuente definitiva.
-4. **Añadir el resto de la Fase 2:** `Roads`, `Zone`, `Garage`, `Gang`, `Restart`, `Phone`,
-   `Heli`/`Boat`/`Plane`/`Tank` y `MissionScope`.
-5. **Documentación de comandos** (`docs/comandos-vc.md`) generada desde el mismo catálogo.
-6. **Smoke:** añadir a `GTASDKNET.Smoke` una comprobación de pools antes/después de cargar dos
+4. **Documentación de comandos** (`docs/comandos-vc.md`) generada desde el mismo catálogo.
+5. **Smoke:** añadir a `GTASDKNET.Smoke` una comprobación de pools antes/después de cargar dos
    veces la misma partida y de crear/borrar coche, ped y territorio.
-7. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
+6. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
    recuperar del histórico `VCTerritory` los `C3dMarkers` de las esquinas como extra de
    presentación, sin meterlo en la clase de lógica.
 
@@ -643,13 +765,17 @@ se puede saltar es la validación de cada opcode nuevo antes de marcarlo `Verifi
 | 2026-12 | `Blip.Handle` (completo) separado de `Blip.Index` (slot) | El juego empaqueta contador y slot; `ClearBlip`/`ChangeBlip*` quieren el handle |
 | 2026-12 | Catálogo a mano, firmas contrastadas con `vc.json` | El generador llegará después; primero se valida el contrato |
 | 2026-12 | `Sphere`/`Pickup`/`Sound` `Exists` es "creado por esta API" | El juego no expone un "¿sigue existiendo?" para esos handles |
+| 2026-12 | `MissionScope` por script vía `ScriptContext` (`[ThreadStatic]`) | Dos scripts pueden tener una misión abierta sin capturar entidades ajenas |
+| 2026-12 | `Streaming.LoadModel` registra el modelo en el scope solo si no estaba cargado | La limpieza no descarga recursos que el mod no pidió |
+| 2026-12 | `MissionScope` no registra `Garage`/`Gang`/`Zone`/`Restart` | No hay opcode de borrado o son ajustes globales de sesión |
+| 2026-12 | `IsAttached` solo lo activa un evento real del juego | Adoptar el hilo en `EnsureGameThread` no puede habilitar lecturas nativas en tests (§5.17) |
 
 ---
 
 ## 9. Limitaciones conocidas
 
-- **El puente usa un script privado**, no una misión. No hay `MissionScope` todavía: la
-  limpieza es explícita (`Ped.Delete`, `Car.Delete`, `Blip.Remove`).
+- **El puente usa un script privado**, no una misión. Para limpiar hay `MissionScope` o los
+  `Delete`/`Remove` explícitos; el puente no activa el cleanup de misión del juego.
 - **Un comando a la vez**, bajo lock. No hay cola asíncrona ni paralelismo; es deliberado.
 - **El watchdog no puede matar un bucle síncrono** del usuario. Solo detecta cadenas de
   corrutinas; un `while (true)` sin `yield` congela el juego.
@@ -815,9 +941,47 @@ qué hay y qué falta; no sustituye a las firmas.
 - `TerritoryManager`: `All`, `Add`, `AddAround`, `AddZoneAt`, `Remove`, `At`, `PlayerOwned`,
   `EnemyOwned`, `ShowBlips`, `HideBlips`, `Update`, `Captured`, `Dispose`.
 
-### Pendiente de la Fase 2
+### `MissionScope` / `ScriptContext`
 
-`Roads`/`Path`, `Zone`, `Garage`, `Gang`, `Restart`, `Phone`, `Txd`, `Rc`, `Heli`, `Boat`,
-`Plane`, `Tank`, `MissionScope`, `Pad`, `Mission`, la extensión de `Game`, `CarGenerator`,
-`Cutscene` y `ObjectPath`. No se implementan hasta validar el lote actual y migrar el catálogo
-a `tools/CommandGen`.
+- `MissionScope.Begin(name)`, `Current`, `Name`, `IsActive`, `EntityCount`, `ModelCount`,
+  `OnCleanup`, `Cleanup`, `Dispose`; `ScriptContext` es interno.
+- Registro automático desde `Ped.Create`, `Car.Create`, `MapObject.Create`, `Blip.*`,
+  `Sphere.Create`, `Pickup.Create*`, `World.CreateFire` y `Streaming.LoadModel`.
+
+### `Roads` / `Zone`
+
+- `Roads`: `SwitchOn`, `SwitchOff`, `SwitchPedOn`, `SwitchPedOff`, `GetClosestCarNode`,
+  `GetClosestPedNode`, `GetClosestCarNodeWithHeading`, `GetNthClosestCarNode`,
+  `GetClosestStraightRoad`; valores `RoadNode` (posición, rumbo en grados) y `StraightRoad`.
+- `Zone`: `At`, `NameAt`, `LevelAt`, `IsPlayerIn`, `IsPedIn`, `GetRandomChar`, `SetCarInfo`,
+  `SetPedInfo`, `SetCivilianCarInfo`, `SetGroup`; `DayOrNight`, `ZoneInfo`.
+
+### `Gang` / `Garage` / `Restart` / `Phone` / `Txd`
+
+- `Gang`: `GangId`, `SetPedModels`, `SetCarModel`, `SetWeapons`, `SetAttackPlayerWithCops`,
+  `GetCarModelId`, `GetPedModelIds`, `GetWeaponIds`.
+- `Garage`: `GarageType`, `Garage.Create`, `FromHandle`, `Exists`, `SetTargetCarForMission`,
+  `IsCarInMission`, `ChangeType`, `HasResprayHappened`, `Open`, `Close`, `IsOpen`, `IsClosed`,
+  `SetRotatingDoor`, `HasSlotBeenFilled`, `NoSpecialCamera`, `SetMaximumNumberOfCars`.
+- `Restart`: `AddHospital`, `AddPolice`, `OverrideNext`, `CancelOverride`.
+- `Phone`: `Grab`, `FromHandle`, `Exists`, `TurnOn`, `TurnOff`.
+- `Txd`: `LoadDictionary`, `LoadSprite`, `Remove`.
+
+### `Rc` / `Heli` / `Boat` / `Plane` / `Tank`
+
+- `Rc`: `GiveCar`, `GiveModel`, `GetCar`, `BlowUpBuggy`, `RemoveBuggy`, `SetDetonate`,
+  `SetDetonateOnContact`.
+- `Heli`: `GotoCoords`, `SetOrientation`, `ClearOrientation`, `SetStabiliser`, `FireHunterGun`,
+  `MakeComeCrashingDown`.
+- `Boat`: `Goto`, `Stop`, `SetCruiseSpeed`, `Anchor`.
+- `Plane`: `GotoCoords`.
+- `Tank`: `SetDetonateCars`.
+
+### `Mission`
+
+- `Mission.Finish`, `Mission.Fail`, `Mission.LoadAndLaunch`; la limpieza de entidades es de
+  `MissionScope`.
+
+### Pendiente de fases posteriores
+
+`Pad`, extensión de `Game` con comandos Sanny, `CarGenerator`, `Cutscene` y `ObjectPath`.

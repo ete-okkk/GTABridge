@@ -149,7 +149,9 @@ namespace GTASDK.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
             int handle = CRadar.SetCoordBlip(eBlipType.BLIP_COORD, position, (uint)color, (eBlipDisplay)display);
-            return handle < 0 ? default(Blip) : new Blip(handle);
+            Blip blip = handle < 0 ? default(Blip) : new Blip(handle);
+            MissionScope.Track(blip);
+            return blip;
         }
 
         /// <summary>Adds a blip that only appears when the player is close.</summary>
@@ -159,7 +161,9 @@ namespace GTASDK.Gameplay
             GameplayRuntime.EnsureGameThread();
             int handle = CRadar.SetShortRangeCoordBlip(eBlipType.BLIP_COORD, position, (uint)color,
                 (eBlipDisplay)display);
-            return handle < 0 ? default(Blip) : new Blip(handle);
+            Blip blip = handle < 0 ? default(Blip) : new Blip(handle);
+            MissionScope.Track(blip);
+            return blip;
         }
 
         /// <summary>Adds a blip attached to a ped (it follows the ped).</summary>
@@ -197,7 +201,9 @@ namespace GTASDK.Gameplay
             GameplayRuntime.EnsureGameThread();
             int handle = CRadar.SetCoordBlip(eBlipType.BLIP_CONTACTPOINT, position, (uint)color,
                 (eBlipDisplay)display);
-            return handle < 0 ? default(Blip) : new Blip(handle);
+            Blip blip = handle < 0 ? default(Blip) : new Blip(handle);
+            MissionScope.Track(blip);
+            return blip;
         }
 
         private static Blip AddForEntity(ScriptCommands opcode, int entityHandle, BlipColor color,
@@ -215,6 +221,7 @@ namespace GTASDK.Gameplay
             Blip blip = new Blip(handle);
             blip.Color = color;
             blip.Display = display;
+            MissionScope.Track(blip);
             return blip;
         }
 

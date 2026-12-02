@@ -4,7 +4,9 @@
 > cerrada en partida**: catálogo núcleo de `Ped`, `Car`, `Player`, `MapObject`, `Blip`, `Sphere`,
 > `Pickup`, `World`, `Clock`, `Camera`, `Text`, `Hud`, `Stats`, `Audio`, `Fx` y `Territory`
 > compilado y con el subconjunto de la demo validado (territorio en radar/mapa, captura, coche y
-> limpieza); el resto de métodos sigue `Implementado`. La bitácora de implementación, retos y
+> limpieza); el resto de métodos sigue `Implementado`. **Fase 2 implementada** (`MissionScope`,
+> `Roads`, `Zone`, `Gang`, `Garage`, `Restart`, `Phone`, `Txd`, `Rc`/`Heli`/`Boat`/`Plane`/`Tank`),
+> pendiente de la pasada en partida con la tecla **R**. La bitácora de implementación, retos y
 > planos vive en [`gameplay-implementacion.md`](gameplay-implementacion.md).
 > **Ámbito:** GTA Vice City **1.0 EN** (build único, direcciones fijas).
 > **Runtime:** .NET Framework **4.8 / x86**, C# **7.3**.
@@ -573,7 +575,7 @@ No es necesario para el MVP: `Script` ya son cinco líneas.
 `MissionScope` se usa así:
 
 ```csharp
-using (Mission.Begin("Taxi"))
+using (MissionScope.Begin("Taxi"))
 {
     var taxi = Car.Create("taxi", pos);
     ...
@@ -674,6 +676,13 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > la demo o el smoke los ejerciten. No se ha añadido todavía `tools/CommandGen`: el catálogo se
 > escribió a mano contra las firmas de la librería de Sanny Builder VC. El estado detallado está
 > en [`gameplay-implementacion.md`](gameplay-implementacion.md).
+>
+> **Fase 2 (2026-12):** implementado (no `Verified` todavía) `MissionScope` + `ScriptContext`,
+> `Roads` (`RoadNode`/`StraightRoad`), `Zone` (`ZoneInfo`/`DayOrNight`), `Gang`, `Garage`,
+> `Restart`, `Phone`, `Txd` y vehículos especiales (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`).
+> `MissionScope` registra automáticamente ped, coche, objeto, blip, esfera, pickup, fuego y los
+> modelos pedidos por `Streaming.LoadModel`; la limpieza es por script, así que dos misiones
+> simultáneas no se pisan. La demo lo ejercita con **R** (taxi + blip + modelo + zona/nodo).
 
 Total realista: **5–7 semanas a tiempo parcial** para la capa de comandos, sin contar la
 distribución (NuGet/devkit), que es un trabajo paralelo e independiente.
@@ -722,7 +731,7 @@ Cada comando `Verified` tiene un ID de smoke. La CI no puede ejecutar el juego, 
 2. Un script de Sanny de 20 opcodes se traduce con la tabla del Anexo A en **< 30 minutos**.
 3. Los comandos que ejercitan `VCGameplayDemo` y el smoke están `Verified` en partida; el resto
    del catálogo conserva su estado `Implementado` hasta su propia pasada.
-4. Los tests actuales (122) siguen pasando y los plugins viejos cargan sin recompilar.
+4. Los tests actuales (128) siguen pasando y los plugins viejos cargan sin recompilar.
 5. Cargar dos veces no deja entidades, blips ni textos.
 6. `dotnet run --project tools\CommandGen -- --check` está limpio.
 

@@ -64,6 +64,12 @@ namespace GTASDK.Gameplay
         /// </summary>
         public static Wait LoadModel(Model model, float timeoutSeconds = 15f)
         {
+            // If a mission scope is open, it owns this request: cleanup will release the model
+            // after deleting the entities that use it. A model that was already loaded is left
+            // alone, so the scope never unloads something it did not request.
+            if (model.IsValid && !HasModelLoaded(model))
+                MissionScope.TrackModel(model);
+
             RequestModel(model);
 
             bool started = false;

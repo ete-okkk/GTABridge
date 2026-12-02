@@ -156,7 +156,9 @@ namespace GTASDK.Gameplay
             GameplayRuntime.EnsureGameThread();
             int[] locals = ScriptCall.Run(ScriptCommands.START_SCRIPT_FIRE,
                 position.X, position.Y, position.Z, new LocalVar(0));
-            return ScriptFire.FromHandle(ScriptCall.IntAt(locals, 0));
+            ScriptFire fire = ScriptFire.FromHandle(ScriptCall.IntAt(locals, 0));
+            MissionScope.Track(fire);
+            return fire;
         }
 
         /// <summary>Removes every script fire.</summary>

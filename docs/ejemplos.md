@@ -11,11 +11,11 @@ Todos los ejemplos viven en la raíz del repo para no romper rutas relativas del
 | `VCVehicleSpawner/` | Spawner de vehículos **por nombre** con `Game.SpawnVehicle` (la fachada pide el modelo, crea la clase correcta y pinta) y aviso con `Game.Hud` | **J** anterior · **K** siguiente · **L** spawnear · **O** overlay del log |
 | `VCTrainer/` | HUD propio con `CFont`/`CSprite2d` desde `GameEvents.Draw`; menú de 12 acciones (hora, clima, salud, búsqueda, dinero, cámara, explosión, blip, sprint, teleport) | **F12** siguiente · **F4** ejecutar · **H** ocultar HUD |
 | `VCGameDemo/` | Ejemplo mínimo escrito solo con la fachada `Game` + `Settings` | **F6** dinero + blip · **Shift+F6** curar |
-| `VCGameplayDemo/` | Vertical slice de `GTASDK.Gameplay`: streaming explícito, `Ped.Create`, arma, blip, texto, `Wait`, `Sphere`, `World`, `Player`, `Territory` (área en radar/mapa) y `Car`, con limpieza en `finally` | Automático al cargar partida · **U** terminar · **T** territorio · **C** crear/borrar coche |
+| `VCGameplayDemo/` | Vertical slice de `GTASDK.Gameplay`: streaming explícito, `Ped.Create`, arma, blip, texto, `Wait`, `Sphere`, `World`, `Player`, `Territory` (área en radar/mapa), `Car` y una misión con `MissionScope` + `Roads`/`Zone` que se limpia sola | Automático al cargar partida · **U** terminar · **T** territorio · **C** crear/borrar coche · **R** misión con `MissionScope` |
 
 > `VCTerritory/` se retiró como mod de ejemplo. Su mecánica (límites, dueño, captura por
-> permanencia y blip) vive ahora en `GTASDK.Gameplay.Territory` y `TerritoryManager`; el overlay
-> de radar/mapa es una mejora de renderizado pendiente, no un requisito de la clase.
+> permanencia y blip) vive ahora en `GTASDK.Gameplay.Territory` y `TerritoryManager`, y su overlay
+> de radar/mapa en `TerritoryVisual`.
 
 ## Herramientas
 

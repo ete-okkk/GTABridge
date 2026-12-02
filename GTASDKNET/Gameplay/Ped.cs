@@ -212,6 +212,7 @@ namespace GTASDK.Gameplay
             if (headingDegrees != 0f)
                 ScriptCall.Call(ScriptCommands.SET_CHAR_HEADING, handle, headingDegrees);
 
+            MissionScope.Track(ped);
             return ped;
         }
 

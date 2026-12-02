@@ -12,6 +12,12 @@ namespace GTASDK.Gameplay
     {
         private static int _gameThreadId;
 
+        // Only a real game event sets this. EnsureGameThread also adopts the first caller (so
+        // pure C# tests keep working), but that adoption must NOT make the runtime think the
+        // engine is alive: a test host has no gta-vc.exe behind the hardcoded addresses, and
+        // reading them is an uncatchable access violation.
+        private static volatile bool _attached;
+
         static GameplayRuntime()
         {
             // Both events run on the game thread. The first one to fire tells us which thread
@@ -24,6 +30,17 @@ namespace GTASDK.Gameplay
         {
             if (_gameThreadId == 0)
                 _gameThreadId = Thread.CurrentThread.ManagedThreadId;
+            _attached = true;
+        }
+
+        /// <summary>
+        /// True once a real game event has told the runtime which thread owns the engine.
+        /// Pure C# tests stay unattached and never call game memory by accident: adopting a
+        /// thread (see <see cref="EnsureGameThread"/>) only enables the thread check.
+        /// </summary>
+        public static bool IsAttached
+        {
+            get { return _attached; }
         }
 
         /// <summary>
@@ -58,7 +75,7 @@ namespace GTASDK.Gameplay
         /// </summary>
         public static int NowMilliseconds
         {
-            get { return _gameThreadId != 0 ? CTimer.TimeInMilliseconds : Environment.TickCount; }
+            get { return _attached ? CTimer.TimeInMilliseconds : Environment.TickCount; }
         }
 
         /// <summary>Pointer for an SCM ped handle, trying both handle layouts used by the builds.</summary>

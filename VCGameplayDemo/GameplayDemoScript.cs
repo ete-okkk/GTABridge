@@ -15,14 +15,19 @@ namespace VCGameplayDemo
     ///   <item>Create a ped next to the player, give it an M4 and exercise the Ped surface.</item>
     ///   <item>Add a radar blip and show a message.</item>
     ///   <item>Let the user test a car and a territory with <b>C</b> and <b>T</b>.</item>
+    ///   <item>Run a self-contained mission with <b>R</b>: <see cref="MissionScope"/> plus
+    ///     <see cref="Roads"/> and <see cref="Zone"/>, cleaned up without a <c>finally</c>.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
     [PluginInfo(Author = "GTASDK.NET", Version = "0.2.0", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C",
-        Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio y wait.")]
+        Hotkeys = "U,T,C,R",
+        Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
+            "misión con limpieza automática y wait.")]
     public sealed class GameplayDemoScript : Script
     {
+        private bool _stopRequested;
+
         protected override IEnumerator Main()
         {
             // Main menu / loading: nothing to do yet.
@@ -89,7 +94,7 @@ namespace VCGameplayDemo
 
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
-                Text.Print("Ped con M4. T = territorio, C = coche, U = salir.", 8000);
+                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, U = salir.", 8000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -98,7 +103,8 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: ground Z=" +
                     World.GroundZ(playerPosition.X, playerPosition.Y).ToString("0.00"));
 
-                while (Game.IsPlaying && !Game.Input.IsKeyJustPressed(Keys.U))
+                while (Game.IsPlaying && !_stopRequested &&
+                    !Game.Input.IsKeyJustPressed(Keys.U))
                 {
                     if (Game.Input.IsKeyJustPressed(Keys.T))
                     {
@@ -151,6 +157,13 @@ namespace VCGameplayDemo
                         }
                     }
 
+                    if (Game.Input.IsKeyJustPressed(Keys.R))
+                    {
+                        // Fase 2: a mission in a box. Everything it creates is registered in
+                        // its own scope; there is no manual bookkeeping below.
+                        yield return MiniMission();
+                    }
+
                     territories.Update(Game.Player.Placement.pos);
                     yield return null;
                 }
@@ -173,6 +186,60 @@ namespace VCGameplayDemo
 
             if (Game.IsPlaying)
                 Text.Print("GTASDK.Gameplay: demo terminada.", 3000);
+        }
+
+        /// <summary>A new game or a load starts the demo from scratch.</summary>
+        protected override void OnRestart()
+        {
+            _stopRequested = false;
+        }
+
+        /// <summary>
+        /// Self-contained mission: model + car + blip live inside a <see cref="MissionScope"/>,
+        /// which deletes them when the block ends. Compare with the manual cleanup in
+        /// <see cref="Main"/>: this one needs no finally and cannot leak on an early return.
+        /// </summary>
+        private IEnumerator MiniMission()
+        {
+            using (MissionScope.Begin("Demo"))
+            {
+                yield return Streaming.LoadModel("taxi");
+
+                RoadNode node = Roads.GetClosestCarNodeWithHeading(Game.Player.Placement.pos);
+                if (!node.IsValid || (node.Position.X == 0f && node.Position.Y == 0f))
+                {
+                    Diagnostics.Warn("GTASDK.Gameplay: sin nodo de carretera cerca; usando al jugador.");
+                    node = Roads.GetClosestCarNode(Game.Player.Placement.pos);
+                }
+
+                Car taxi = Car.Create("taxi", node.Position, node.Heading);
+                taxi.AddBlip(BlipColor.Yellow);
+
+                ZoneInfo zone = Zone.At(Game.Player.Placement.pos);
+                string zoneName = zone.IsValid ? zone.Name : "(desconocida)";
+                Diagnostics.Info("GTASDK.Gameplay: misión en " + node +
+                    " (nivel " + zone.Level + ", zona " + zoneName + ")");
+                Text.Print("Misión: zona " + zoneName + ", taxi en " + node.Position.X.ToString("0") +
+                    ", " + node.Position.Y.ToString("0") + ". 6 s...", 6000);
+
+                float remaining = 6f;
+                while (remaining > 0f && Game.IsPlaying && !_stopRequested)
+                {
+                    if (Game.Input.IsKeyJustPressed(Keys.U))
+                    {
+                        // Abort by ending the demo: the using disposes the scope and the taxi,
+                        // its blip and the model disappear even though nobody deletes them.
+                        _stopRequested = true;
+                        break;
+                    }
+
+                    yield return Wait.Ms(250);
+                    remaining -= 0.25f;
+                }
+
+                if (!_stopRequested)
+                    Text.Print("Fin de la misión: taxi, blip y modelo se liberan solos.", 4000);
+            }
         }
     }
 }

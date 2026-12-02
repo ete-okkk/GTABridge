@@ -1,5 +1,5 @@
 {
- "count": 355,
+ "count": 375,
  "types": [
   {
    "id": "_CMatrix",
@@ -1371,6 +1371,119 @@
      "summary": ""
     }
    ],
+   "size": null
+  },
+  {
+   "id": "Boat",
+   "name": "Boat",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Boat commands (Sanny's Boat class) on a .",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
+   "line": 123,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Goto",
+     "returns": "void",
+     "params": [
+      {
+       "name": "boat",
+       "type": "Car",
+       "mods": [],
+       "summary": "Barco.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Goto(Car boat, CVector position)",
+     "isStatic": true,
+     "summary": "Sails the boat to a position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Stop",
+     "returns": "void",
+     "params": [
+      {
+       "name": "boat",
+       "type": "Car",
+       "mods": [],
+       "summary": "Barco.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Stop(Car boat)",
+     "isStatic": true,
+     "summary": "Turns the engine off.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCruiseSpeed",
+     "returns": "void",
+     "params": [
+      {
+       "name": "boat",
+       "type": "Car",
+       "mods": [],
+       "summary": "Barco.",
+       "auto": true
+      },
+      {
+       "name": "maxSpeed",
+       "type": "float",
+       "mods": [],
+       "summary": "Máximo velocidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetCruiseSpeed(Car boat, float maxSpeed)",
+     "isStatic": true,
+     "summary": "Sets the boat's maximum cruise speed.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Anchor",
+     "returns": "void",
+     "params": [
+      {
+       "name": "boat",
+       "type": "Car",
+       "mods": [],
+       "summary": "Barco.",
+       "auto": true
+      },
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Anchor(Car boat, bool state)",
+     "isStatic": true,
+     "summary": "Anchors or releases the boat.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
    "size": null
   },
   {
@@ -69128,6 +69241,34 @@
    "size": null
   },
   {
+   "id": "DayOrNight",
+   "name": "DayOrNight",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Day or night slot used by the zone-density commands.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Zone.cs",
+   "line": 7,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Night",
+     "value": "0",
+     "num": 0,
+     "summary": ""
+    },
+    {
+     "name": "Day",
+     "value": "1",
+     "num": 1,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "Diagnostics",
    "name": "Diagnostics",
    "kind": "class",
@@ -74424,6 +74565,877 @@
    "size": null
   },
   {
+   "id": "Gang",
+   "name": "Gang",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Gang configuration (Sanny's Gang class): which ped models, car and weapons each gang uses. These commands change the global gang table used by the traffic system, so they are aimed at total conversions and mission scripts, not at spawning one ped. Gang.SetPedModels(GangId.Cuban, \"cuban1\", \"cuban2\"); Gang.SetCarModel(GangId.Cuban, \"cubanhermes\"); Gang.SetWeapons(GangId.Cuban, eWeaponType.WEAPONTYPE_PISTOL, eWeaponType.WEAPONTYPE_UZI); The models must be valid .ide entries. As with every entity in this layer, loading is explicit: the streaming system must have them when a member actually spawns.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Gang.cs",
+   "line": 36,
+   "members": [
+    {
+     "kind": "method",
+     "name": "SetPedModels",
+     "returns": "void",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "model1",
+       "type": "Model",
+       "mods": [],
+       "summary": "Model1.",
+       "auto": true
+      },
+      {
+       "name": "model2",
+       "type": "Model",
+       "mods": [],
+       "summary": "Model2.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetPedModels(GangId gang, Model model1, Model model2)",
+     "isStatic": true,
+     "summary": "Sets the two pedestrian models a gang uses.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCarModel",
+     "returns": "void",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetCarModel(GangId gang, Model model)",
+     "isStatic": true,
+     "summary": "Sets the car model a gang drives.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetWeapons",
+     "returns": "void",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "primary",
+       "type": "eWeaponType",
+       "mods": [],
+       "summary": "Primary.",
+       "auto": true
+      },
+      {
+       "name": "secondary",
+       "type": "eWeaponType",
+       "mods": [],
+       "summary": "Secondary.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetWeapons(GangId gang, eWeaponType primary, eWeaponType secondary)",
+     "isStatic": true,
+     "summary": "Sets the two weapons a gang can use.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetAttackPlayerWithCops",
+     "returns": "void",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetAttackPlayerWithCops(GangId gang, bool state)",
+     "isStatic": true,
+     "summary": "Makes the gang act as law enforcement towards the player ( SET_GANG_ATTACK_PLAYER_WITH_COPS ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetCarModelId",
+     "returns": "int",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int GetCarModelId(GangId gang)",
+     "isStatic": true,
+     "summary": "Vehicle model id currently assigned to the gang.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetPedModelIds",
+     "returns": "void",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "first",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Primero.",
+       "auto": true
+      },
+      {
+       "name": "second",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Second.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void GetPedModelIds(GangId gang, out int first, out int second)",
+     "isStatic": true,
+     "summary": "Ped model ids currently assigned to the gang.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetWeaponIds",
+     "returns": "void",
+     "params": [
+      {
+       "name": "gang",
+       "type": "GangId",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "first",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Primero.",
+       "auto": true
+      },
+      {
+       "name": "second",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Second.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void GetWeaponIds(GangId gang, out int first, out int second)",
+     "isStatic": true,
+     "summary": "Weapon ids currently assigned to the gang.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "GangId",
+   "name": "GangId",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Gang slots used by the VC SCM commands (0-8).",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Gang.cs",
+   "line": 7,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Cuban",
+     "value": "0",
+     "num": 0,
+     "summary": ""
+    },
+    {
+     "name": "Haitian",
+     "value": "1",
+     "num": 1,
+     "summary": ""
+    },
+    {
+     "name": "Street",
+     "value": "2",
+     "num": 2,
+     "summary": ""
+    },
+    {
+     "name": "Diaz",
+     "value": "3",
+     "num": 3,
+     "summary": ""
+    },
+    {
+     "name": "Security",
+     "value": "4",
+     "num": 4,
+     "summary": ""
+    },
+    {
+     "name": "Biker",
+     "value": "5",
+     "num": 5,
+     "summary": ""
+    },
+    {
+     "name": "Player",
+     "value": "6",
+     "num": 6,
+     "summary": ""
+    },
+    {
+     "name": "Golfer",
+     "value": "7",
+     "num": 7,
+     "summary": ""
+    },
+    {
+     "name": "Gang9",
+     "value": "8",
+     "num": 8,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
+   "id": "Garage",
+   "name": "Garage",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTASDK.Gameplay",
+   "base": "IEquatable<Garage>",
+   "summary": "A script-created garage (Sanny's Garage handle). The game has no command to destroy one in VC, so treat it as part of the mission's world: create it once, then open/close or change its type. Garage garage = Garage.Create(bottomLeft, doorFront, topRight, GarageType.Mission); garage.SetTargetCarForMission(taxi); if (garage.IsCarInMission) { ... }",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Garage.cs",
+   "line": 54,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Handle",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Handle;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Garage index returned by the game.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Exists",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Exists { get; }",
+     "isStatic": false,
+     "summary": "True while the handle was created by this API. VC does not expose a \"does this garage exist\" condition; the handle is stable for the session.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Create",
+     "returns": "Garage",
+     "params": [
+      {
+       "name": "bottomLeft",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Bottom left.",
+       "auto": true
+      },
+      {
+       "name": "front",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Front.",
+       "auto": true
+      },
+      {
+       "name": "topRight",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Top right.",
+       "auto": true
+      },
+      {
+       "name": "type",
+       "type": "GarageType",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Garage Create(CVector bottomLeft, CVector front, CVector topRight,             GarageType type)",
+     "isStatic": true,
+     "summary": "Creates a garage. and are opposite corners; is the 2D door-facing point (its Z is ignored by the SCM command).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FromHandle",
+     "returns": "Garage",
+     "params": [
+      {
+       "name": "handle",
+       "type": "int",
+       "mods": [],
+       "summary": "Handle (referencia al pool).",
+       "auto": true
+      }
+     ],
+     "sig": "public static Garage FromHandle(int handle)",
+     "isStatic": true,
+     "summary": "Wraps a garage index obtained from an opcode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetTargetCarForMission",
+     "returns": "void",
+     "params": [
+      {
+       "name": "car",
+       "type": "Car",
+       "mods": [],
+       "summary": "Coche.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetTargetCarForMission(Car car)",
+     "isStatic": false,
+     "summary": "The garage only accepts this vehicle.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsCarInMission",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsCarInMission { get; }",
+     "isStatic": false,
+     "summary": "True when a vehicle is inside the mission garage.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ChangeType",
+     "returns": "void",
+     "params": [
+      {
+       "name": "type",
+       "type": "GarageType",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ChangeType(GarageType type)",
+     "isStatic": false,
+     "summary": "Changes the garage behaviour.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "HasResprayHappened",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HasResprayHappened { get; }",
+     "isStatic": false,
+     "summary": "True when the garage has resprayed the player's car.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Open",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Open()",
+     "isStatic": false,
+     "summary": "Opens the garage door.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Close",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Close()",
+     "isStatic": false,
+     "summary": "Closes the garage door.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsOpen",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsOpen { get; }",
+     "isStatic": false,
+     "summary": "True while the door is open.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsClosed",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsClosed { get; }",
+     "isStatic": false,
+     "summary": "True while the door is closed.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetRotatingDoor",
+     "returns": "void",
+     "params": [],
+     "sig": "public void SetRotatingDoor()",
+     "isStatic": false,
+     "summary": "Makes the door swing open instead of sliding.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "HasSlotBeenFilled",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "importSlot",
+       "type": "int",
+       "mods": [],
+       "summary": "Import slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool HasSlotBeenFilled(int importSlot)",
+     "isStatic": false,
+     "summary": "True when an import/export slot has been filled.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "NoSpecialCamera",
+     "returns": "void",
+     "params": [],
+     "sig": "public void NoSpecialCamera()",
+     "isStatic": false,
+     "summary": "Disables the special camera inside this garage.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetMaximumNumberOfCars",
+     "returns": "void",
+     "params": [
+      {
+       "name": "max",
+       "type": "int",
+       "mods": [],
+       "summary": "Máximo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetMaximumNumberOfCars(int max)",
+     "isStatic": false,
+     "summary": "Maximum number of cars a save garage accepts before it opens.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "Garage",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(Garage other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Devuelve hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Garage",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Garage",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(Garage a, Garage b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Garage",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Garage",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(Garage a, Garage b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "GarageType",
+   "name": "GarageType",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Garage types accepted by SET_GARAGE (VC SCM values).",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Garage.cs",
+   "line": 6,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "None",
+     "value": "0",
+     "num": 0,
+     "summary": ""
+    },
+    {
+     "name": "Mission",
+     "value": "1",
+     "num": 1,
+     "summary": ""
+    },
+    {
+     "name": "BombShop1",
+     "value": "2",
+     "num": 2,
+     "summary": ""
+    },
+    {
+     "name": "BombShop2",
+     "value": "3",
+     "num": 3,
+     "summary": ""
+    },
+    {
+     "name": "BombShop3",
+     "value": "4",
+     "num": 4,
+     "summary": ""
+    },
+    {
+     "name": "Respray",
+     "value": "5",
+     "num": 5,
+     "summary": ""
+    },
+    {
+     "name": "CollectorsItems",
+     "value": "6",
+     "num": 6,
+     "summary": ""
+    },
+    {
+     "name": "CollectSpecificCars",
+     "value": "7",
+     "num": 7,
+     "summary": ""
+    },
+    {
+     "name": "CollectCars1",
+     "value": "8",
+     "num": 8,
+     "summary": ""
+    },
+    {
+     "name": "CollectCars2",
+     "value": "9",
+     "num": 9,
+     "summary": ""
+    },
+    {
+     "name": "CollectCars3",
+     "value": "10",
+     "num": 10,
+     "summary": ""
+    },
+    {
+     "name": "ForCarToComeOutOf",
+     "value": "11",
+     "num": 11,
+     "summary": ""
+    },
+    {
+     "name": "SixtySeconds",
+     "value": "12",
+     "num": 12,
+     "summary": ""
+    },
+    {
+     "name": "Crusher",
+     "value": "13",
+     "num": 13,
+     "summary": ""
+    },
+    {
+     "name": "MissionKeepCar",
+     "value": "14",
+     "num": 14,
+     "summary": ""
+    },
+    {
+     "name": "ForScriptToOpen",
+     "value": "15",
+     "num": 15,
+     "summary": ""
+    },
+    {
+     "name": "HideoutOne",
+     "value": "16",
+     "num": 16,
+     "summary": ""
+    },
+    {
+     "name": "HideoutTwo",
+     "value": "17",
+     "num": 17,
+     "summary": ""
+    },
+    {
+     "name": "HideoutThree",
+     "value": "18",
+     "num": 18,
+     "summary": ""
+    },
+    {
+     "name": "ForScriptToOpenAndClose",
+     "value": "19",
+     "num": 19,
+     "summary": ""
+    },
+    {
+     "name": "KeepsOpeningForSpecificCar",
+     "value": "20",
+     "num": 20,
+     "summary": ""
+    },
+    {
+     "name": "MissionKeepCarRemainClosed",
+     "value": "21",
+     "num": 21,
+     "summary": ""
+    },
+    {
+     "name": "CollectCars4",
+     "value": "22",
+     "num": 22,
+     "summary": ""
+    },
+    {
+     "name": "ForScriptToOpenForCar",
+     "value": "23",
+     "num": 23,
+     "summary": ""
+    },
+    {
+     "name": "HideoutFour",
+     "value": "24",
+     "num": 24,
+     "summary": ""
+    },
+    {
+     "name": "HideoutFive",
+     "value": "25",
+     "num": 25,
+     "summary": ""
+    },
+    {
+     "name": "HideoutSix",
+     "value": "26",
+     "num": 26,
+     "summary": ""
+    },
+    {
+     "name": "HideoutSeven",
+     "value": "27",
+     "num": 27,
+     "summary": ""
+    },
+    {
+     "name": "HideoutEight",
+     "value": "28",
+     "num": 28,
+     "summary": ""
+    },
+    {
+     "name": "HideoutNine",
+     "value": "29",
+     "num": 29,
+     "summary": ""
+    },
+    {
+     "name": "HideoutTen",
+     "value": "30",
+     "num": 30,
+     "summary": ""
+    },
+    {
+     "name": "HideoutEleven",
+     "value": "31",
+     "num": 31,
+     "summary": ""
+    },
+    {
+     "name": "HideoutTwelve",
+     "value": "32",
+     "num": 32,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "GenericGameStorage",
    "name": "GenericGameStorage",
    "kind": "class",
@@ -74761,6 +75773,164 @@
    ],
    "size": null,
    "auto": true
+  },
+  {
+   "id": "Heli",
+   "name": "Heli",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Helicopter commands (Sanny's Heli class) on a .",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
+   "line": 76,
+   "members": [
+    {
+     "kind": "method",
+     "name": "GotoCoords",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heli",
+       "type": "Car",
+       "mods": [],
+       "summary": "Helicóptero.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "speed",
+       "type": "int",
+       "mods": [],
+       "summary": "Velocidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void GotoCoords(Car heli, CVector position, int speed)",
+     "isStatic": true,
+     "summary": "Makes the helicopter fly to a position at a speed.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetOrientation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heli",
+       "type": "Car",
+       "mods": [],
+       "summary": "Helicóptero.",
+       "auto": true
+      },
+      {
+       "name": "headingDegrees",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo degrees.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetOrientation(Car heli, float headingDegrees)",
+     "isStatic": true,
+     "summary": "Forces the helicopter's heading in degrees, relative to north.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ClearOrientation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heli",
+       "type": "Car",
+       "mods": [],
+       "summary": "Helicóptero.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ClearOrientation(Car heli)",
+     "isStatic": true,
+     "summary": "Clears the forced heading.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetStabiliser",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heli",
+       "type": "Car",
+       "mods": [],
+       "summary": "Helicóptero.",
+       "auto": true
+      },
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetStabiliser(Car heli, bool state)",
+     "isStatic": true,
+     "summary": "Limits how much the helicopter can tilt.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireHunterGun",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heli",
+       "type": "Car",
+       "mods": [],
+       "summary": "Helicóptero.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void FireHunterGun(Car heli)",
+     "isStatic": true,
+     "summary": "Fires the Hunter cannon.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "MakeComeCrashingDown",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heli",
+       "type": "Car",
+       "mods": [],
+       "summary": "Helicóptero.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void MakeComeCrashingDown(Car heli)",
+     "isStatic": true,
+     "summary": "Makes the helicopter crash and explode.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
   },
   {
    "id": "Hook",
@@ -79048,6 +80218,207 @@
    "auto": true
   },
   {
+   "id": "Mission",
+   "name": "Mission",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Mission-level opcodes that are not entity handles: finish, fail and launch a mission from the main.scm table. Use for the entities and models a mission creates. This class is for the mission state itself, the commands Sanny exposes as Mission.Finish , Mission.Fail and Mission.LoadAndLaunchInternal .",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Mission.cs",
+   "line": 13,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Finish",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Finish()",
+     "isStatic": true,
+     "summary": "Resets the mission flags ( MISSION_HAS_FINISHED ), the way the final command of a Sanny mission does. It does not delete entities: that is 's job.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Fail",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Fail()",
+     "isStatic": true,
+     "summary": "Fails the active mission and runs its cleanup routine.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadAndLaunch",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadAndLaunch(int index)",
+     "isStatic": true,
+     "summary": "Loads a mission from the list in the main.scm header. This is an advanced command: index 0 is usually the first mission slot of the original game.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "MissionScope",
+   "name": "MissionScope",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK.Gameplay",
+   "base": "IDisposable",
+   "summary": "Automatic cleanup for everything a mission creates: using (MissionScope.Begin(\"Taxi\")) { yield return Streaming.LoadModel(\"taxi\"); Car taxi = Car.Create(\"taxi\", Player.Local.Position); Ped driver = Ped.Create(\"male01\", taxi.Position); Blip blip = Blip.AddForCar(taxi, BlipColor.Yellow); ... } // taxi, driver, blip and the model are gone: no finally, no bookkeeping. Entities created through , , , , , and register themselves while a scope owned by the current is active. Models requested by are released too. The scope is safe on a game restart or exit: and discard the handles without calling opcodes, because the old world is already gone. If a script ends while a scope is still open, the runtime cleans that scope before . Scopes are per script. Two scripts can have a mission open at the same time; an entity created by script B is never captured by script A's scope. A scope opened outside a script (for example in OnTick ) is synchronous and captures the current caller.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/MissionScope.cs",
+   "line": 42,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Begin",
+     "returns": "MissionScope",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static MissionScope Begin(string name = null)",
+     "isStatic": true,
+     "summary": "Opens a scope owned by the script that is running right now.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Current",
+     "type": "MissionScope",
+     "accessors": "get;",
+     "sig": "public static MissionScope Current { get; }",
+     "isStatic": true,
+     "summary": "Innermost scope of the current script, or null when there is none.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Name",
+     "type": "string",
+     "accessors": "get;",
+     "sig": "public string Name { get; }",
+     "isStatic": false,
+     "summary": "Name shown in logs and by .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsActive",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsActive { get; }",
+     "isStatic": false,
+     "summary": "False after or a world reset.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "EntityCount",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int EntityCount { get; }",
+     "isStatic": false,
+     "summary": "Entities (peds, cars, objects, blips...) currently tracked.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "ModelCount",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int ModelCount { get; }",
+     "isStatic": false,
+     "summary": "Models that this scope will release on cleanup.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "OnCleanup",
+     "returns": "MissionScope",
+     "params": [
+      {
+       "name": "cleanup",
+       "type": "Action",
+       "mods": [],
+       "summary": "Cleanup.",
+       "auto": true
+      }
+     ],
+     "sig": "public MissionScope OnCleanup(Action cleanup)",
+     "isStatic": false,
+     "summary": "Registers a custom cleanup. It runs before the tracked entities are deleted, so it can still inspect them (save a position, award a score, remove a marker...). A restart/load skips it along with the native cleanup: the old world is gone.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Cleanup",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Cleanup()",
+     "isStatic": false,
+     "summary": "Runs the cleanup now. It is idempotent: calling it twice (or letting using dispose the scope afterwards) does nothing the second time.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Dispose",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Dispose()",
+     "isStatic": false,
+     "summary": "Dispose.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Model",
    "name": "Model",
    "kind": "struct",
@@ -82875,6 +84246,229 @@
    "auto": true
   },
   {
+   "id": "Phone",
+   "name": "Phone",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTASDK.Gameplay",
+   "base": "IEquatable<Phone>",
+   "summary": "A public phone (Sanny's Phone ). Grab it at a 2D position, then turn it on to ring or off to stop it. Phone phone = Phone.Grab(new CVector(198f, -881f, 9f)); phone.TurnOn();",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Phone.cs",
+   "line": 14,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Handle",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Handle;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Phone index returned by GRAB_PHONE .",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Exists",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Exists { get; }",
+     "isStatic": false,
+     "summary": "True while the handle is a phone returned by the game.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Grab",
+     "returns": "Phone",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Phone Grab(CVector position)",
+     "isStatic": true,
+     "summary": "Finds the phone at a 2D position (the game ignores Z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Grab",
+     "returns": "Phone",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Phone Grab(float x, float y)",
+     "isStatic": true,
+     "summary": "Finds the phone at an X/Y position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FromHandle",
+     "returns": "Phone",
+     "params": [
+      {
+       "name": "handle",
+       "type": "int",
+       "mods": [],
+       "summary": "Handle (referencia al pool).",
+       "auto": true
+      }
+     ],
+     "sig": "public static Phone FromHandle(int handle)",
+     "isStatic": true,
+     "summary": "Wraps a phone index obtained from an opcode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TurnOn",
+     "returns": "void",
+     "params": [],
+     "sig": "public void TurnOn()",
+     "isStatic": false,
+     "summary": "Makes the phone ring.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TurnOff",
+     "returns": "void",
+     "params": [],
+     "sig": "public void TurnOff()",
+     "isStatic": false,
+     "summary": "Stops the phone ringing.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "Phone",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(Phone other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Devuelve hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Phone",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Phone",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(Phone a, Phone b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Phone",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Phone",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(Phone a, Phone b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Pickup",
    "name": "Pickup",
    "kind": "struct",
@@ -83298,6 +84892,55 @@
      "summary": ""
     }
    ],
+   "size": null
+  },
+  {
+   "id": "Plane",
+   "name": "Plane",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Plane commands (Sanny's Plane class) on a .",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
+   "line": 156,
+   "members": [
+    {
+     "kind": "method",
+     "name": "GotoCoords",
+     "returns": "void",
+     "params": [
+      {
+       "name": "plane",
+       "type": "Car",
+       "mods": [],
+       "summary": "Avión.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "speed",
+       "type": "int",
+       "mods": [],
+       "summary": "Velocidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void GotoCoords(Car plane, CVector position, int speed)",
+     "isStatic": true,
+     "summary": "Makes the AI fly the plane to a position.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
    "size": null
   },
   {
@@ -84552,6 +86195,657 @@
      "sig": "public PluginOptionsAttribute()",
      "isStatic": false,
      "summary": "Creates the attribute with its default values (own thread enabled, priority 0).",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Rc",
+   "name": "Rc",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Remote-controlled vehicles (Sanny's Rc class). Give the player control of a car or a custom model, then detonate or end RC mode.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
+   "line": 10,
+   "members": [
+    {
+     "kind": "method",
+     "name": "GiveCar",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "headingDegrees",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo degrees.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void GiveCar(CVector position, float headingDegrees)",
+     "isStatic": true,
+     "summary": "Gives the player control of an RC car at a position and heading.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GiveModel",
+     "returns": "void",
+     "params": [
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "headingDegrees",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo degrees.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void GiveModel(Model model, CVector position, float headingDegrees)",
+     "isStatic": true,
+     "summary": "Gives the player control of a specific vehicle model in RC mode. The model must be loaded first: yield return Streaming.LoadModel(\"rcbandit\") .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetCar",
+     "returns": "Car",
+     "params": [],
+     "sig": "public static Car GetCar()",
+     "isStatic": true,
+     "summary": "The player's current RC vehicle, or an invalid .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "BlowUpBuggy",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void BlowUpBuggy()",
+     "isStatic": true,
+     "summary": "Detonates the RC buggy.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveBuggy",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void RemoveBuggy()",
+     "isStatic": true,
+     "summary": "Leaves remote-control mode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetDetonate",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetDetonate(bool state)",
+     "isStatic": true,
+     "summary": "Enables or disables manual RC detonation.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetDetonateOnContact",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetDetonateOnContact(bool state)",
+     "isStatic": true,
+     "summary": "Makes the RC vehicle detonate on contact.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Restart",
+   "name": "Restart",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Respawn points (Sanny's Restart class): where the player appears after dying or being arrested, and the one-shot override used by missions. Restart.OverrideNext(checkpoint, 180f); ... Restart.CancelOverride();",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Restart.cs",
+   "line": 13,
+   "members": [
+    {
+     "kind": "method",
+     "name": "AddHospital",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "headingDegrees",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo degrees.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddHospital(CVector position, float headingDegrees)",
+     "isStatic": true,
+     "summary": "Adds a hospital respawn point (after death).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AddPolice",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "headingDegrees",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo degrees.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddPolice(CVector position, float headingDegrees)",
+     "isStatic": true,
+     "summary": "Adds a police-station respawn point (after arrest).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "OverrideNext",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "headingDegrees",
+       "type": "float",
+       "mods": [],
+       "summary": "Rumbo degrees.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void OverrideNext(CVector position, float headingDegrees)",
+     "isStatic": true,
+     "summary": "Forces the next respawn to use this position and heading.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "CancelOverride",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void CancelOverride()",
+     "isStatic": true,
+     "summary": "Cancels .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "RoadNode",
+   "name": "RoadNode",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTASDK.Gameplay",
+   "base": "IEquatable<RoadNode>",
+   "summary": "A point on the vehicle or pedestrian path graph. is a real world coordinate; is in degrees, the same unit Sanny's get_closest_car_node_with_heading stores in the angle output.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Roads.cs",
+   "line": 10,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Position",
+     "type": "CVector",
+     "init": null,
+     "sig": "public readonly CVector Position;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Posición.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Heading",
+     "type": "float",
+     "init": null,
+     "sig": "public readonly float Heading;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Rumbo.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "HasHeading",
+     "type": "bool",
+     "init": null,
+     "sig": "public readonly bool HasHeading;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Comprueba si rumbo.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True when the game returned a node.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "RoadNode",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(RoadNode other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Devuelve hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "RoadNode",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "RoadNode",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(RoadNode a, RoadNode b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "RoadNode",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "RoadNode",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(RoadNode a, RoadNode b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Roads",
+   "name": "Roads",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Pathfinding helpers (Sanny's Path class). They answer the questions a mission asks before spawning something: where is the nearest road, which way does it face, and how do I close this area to traffic? RoadNode node = Roads.GetClosestCarNode(Player.Local.Position); Car car = Car.Create(\"taxi\", node.Position, node.Heading);",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Roads.cs",
+   "line": 110,
+   "members": [
+    {
+     "kind": "method",
+     "name": "SwitchOn",
+     "returns": "void",
+     "params": [
+      {
+       "name": "cornerA",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina a.",
+       "auto": true
+      },
+      {
+       "name": "cornerB",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina b.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SwitchOn(CVector cornerA, CVector cornerB)",
+     "isStatic": true,
+     "summary": "Enables all car paths inside the box defined by two opposite corners.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SwitchOff",
+     "returns": "void",
+     "params": [
+      {
+       "name": "cornerA",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina a.",
+       "auto": true
+      },
+      {
+       "name": "cornerB",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina b.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SwitchOff(CVector cornerA, CVector cornerB)",
+     "isStatic": true,
+     "summary": "Disables all car paths inside the box defined by two opposite corners.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SwitchPedOn",
+     "returns": "void",
+     "params": [
+      {
+       "name": "cornerA",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina a.",
+       "auto": true
+      },
+      {
+       "name": "cornerB",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina b.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SwitchPedOn(CVector cornerA, CVector cornerB)",
+     "isStatic": true,
+     "summary": "Enables all pedestrian paths inside the box.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SwitchPedOff",
+     "returns": "void",
+     "params": [
+      {
+       "name": "cornerA",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina a.",
+       "auto": true
+      },
+      {
+       "name": "cornerB",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Esquina b.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SwitchPedOff(CVector cornerA, CVector cornerB)",
+     "isStatic": true,
+     "summary": "Disables all pedestrian paths inside the box.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetClosestCarNode",
+     "returns": "RoadNode",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static RoadNode GetClosestCarNode(CVector position)",
+     "isStatic": true,
+     "summary": "Nearest car-path node to a world position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetClosestPedNode",
+     "returns": "RoadNode",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static RoadNode GetClosestPedNode(CVector position)",
+     "isStatic": true,
+     "summary": "Nearest pedestrian-path node to a world position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetClosestCarNodeWithHeading",
+     "returns": "RoadNode",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static RoadNode GetClosestCarNodeWithHeading(CVector position)",
+     "isStatic": true,
+     "summary": "Nearest car-path node plus the heading a car should use to sit on the road ( GET_CLOSEST_CAR_NODE_WITH_HEADING ). The angle is in degrees.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetNthClosestCarNode",
+     "returns": "RoadNode",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "n",
+       "type": "int",
+       "mods": [],
+       "summary": "N.",
+       "auto": true
+      }
+     ],
+     "sig": "public static RoadNode GetNthClosestCarNode(CVector position, int n)",
+     "isStatic": true,
+     "summary": "Gets the nth car-path node closest to a position (1 is the nearest).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetClosestStraightRoad",
+     "returns": "StraightRoad",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "minDistance",
+       "type": "float",
+       "mods": [],
+       "summary": "Mínimo distancia.",
+       "auto": true
+      },
+      {
+       "name": "maxDistance",
+       "type": "float",
+       "mods": [],
+       "summary": "Máximo distancia.",
+       "auto": true
+      }
+     ],
+     "sig": "public static StraightRoad GetClosestStraightRoad(CVector position, float minDistance = 0f,             float maxDistance = 9999f)",
+     "isStatic": true,
+     "summary": "Two car-path nodes that form a straight stretch near . Useful to spawn traffic that is already aligned with the road.",
      "returnsDoc": "",
      "note": ""
     }
@@ -95347,6 +97641,85 @@
    "size": null
   },
   {
+   "id": "StraightRoad",
+   "name": "StraightRoad",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Two consecutive car-path nodes and the direction between them.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Roads.cs",
+   "line": 73,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Node1",
+     "type": "RoadNode",
+     "init": null,
+     "sig": "public readonly RoadNode Node1;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Node1.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Node2",
+     "type": "RoadNode",
+     "init": null,
+     "sig": "public readonly RoadNode Node2;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Node2.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Heading",
+     "type": "float",
+     "init": null,
+     "sig": "public readonly float Heading;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Rumbo.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "Comprueba si valid.",
+     "valueDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Streaming",
    "name": "Streaming",
    "kind": "class",
@@ -95561,6 +97934,48 @@
      "summary": ""
     }
    ],
+   "size": null
+  },
+  {
+   "id": "Tank",
+   "name": "Tank",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Tank commands (Sanny's Tank class) on a .",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
+   "line": 168,
+   "members": [
+    {
+     "kind": "method",
+     "name": "SetDetonateCars",
+     "returns": "void",
+     "params": [
+      {
+       "name": "tank",
+       "type": "Car",
+       "mods": [],
+       "summary": "Tank.",
+       "auto": true
+      },
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetDetonateCars(Car tank, bool state)",
+     "isStatic": true,
+     "summary": "Enables or disables detonating cars on contact.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
    "size": null
   },
   {
@@ -99397,6 +101812,78 @@
    "size": "0xC"
   },
   {
+   "id": "Txd",
+   "name": "Txd",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Texture-dictionary commands (Sanny's Txd class). Load a dictionary, load the sprites the HUD needs, then remove the dictionary when the mission ends. Txd.LoadDictionary(\"mymission\"); Txd.LoadSprite(1, \"myicon\"); Hud.DrawSprite(1, ...); Txd.Remove();",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Txd.cs",
+   "line": 14,
+   "members": [
+    {
+     "kind": "method",
+     "name": "LoadDictionary",
+     "returns": "void",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadDictionary(string name)",
+     "isStatic": true,
+     "summary": "Loads a texture dictionary by name ( LOAD_TEXTURE_DICTIONARY ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadSprite",
+     "returns": "void",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "textureName",
+       "type": "string",
+       "mods": [],
+       "summary": "Textura nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadSprite(int slot, string textureName)",
+     "isStatic": true,
+     "summary": "Loads a sprite from the most recently loaded dictionary.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Remove",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Remove()",
+     "isStatic": true,
+     "summary": "Unloads every dictionary and sprite loaded through these commands.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "TxdDef",
    "name": "TxdDef",
    "kind": "class",
@@ -100623,6 +103110,594 @@
      "summary": "Picks a random car of a model inside a box.",
      "returnsDoc": "",
      "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Zone",
+   "name": "Zone",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Map-zone queries and density commands (Sanny's Zone class), plus a convenience snapshot for the current position. ZoneInfo zone = Zone.At(Player.Local.Position); Text.Print(\"Estás en \" + zone.Name, 3000); , , and change the game's global zone tables. They are the Sanny commands, not a temporary per-script override.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Zone.cs",
+   "line": 71,
+   "members": [
+    {
+     "kind": "method",
+     "name": "At",
+     "returns": "ZoneInfo",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static ZoneInfo At(CVector position)",
+     "isStatic": true,
+     "summary": "Information zone and island level at a world position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "NameAt",
+     "returns": "string",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string NameAt(CVector position)",
+     "isStatic": true,
+     "summary": "Name of the information zone at a position, or an empty string.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LevelAt",
+     "returns": "eLevelName",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static eLevelName LevelAt(CVector position)",
+     "isStatic": true,
+     "summary": "Island level at a position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsPlayerIn",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsPlayerIn(string zoneKey)",
+     "isStatic": true,
+     "summary": "True while the player is inside the named zone ( IS_PLAYER_IN_ZONE ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsPedIn",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "ped",
+       "type": "Ped",
+       "mods": [],
+       "summary": "Ped.",
+       "auto": true
+      },
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsPedIn(Ped ped, string zoneKey)",
+     "isStatic": true,
+     "summary": "True while the ped is inside the named zone ( IS_CHAR_IN_ZONE ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetRandomChar",
+     "returns": "Ped",
+     "params": [
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      },
+      {
+       "name": "civilian",
+       "type": "bool",
+       "mods": [],
+       "summary": "Civilian.",
+       "auto": true
+      },
+      {
+       "name": "gang",
+       "type": "bool",
+       "mods": [],
+       "summary": "Banda.",
+       "auto": true
+      },
+      {
+       "name": "criminalOrProstitute",
+       "type": "bool",
+       "mods": [],
+       "summary": "Criminal or prostitute.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Ped GetRandomChar(string zoneKey, bool civilian = true, bool gang = true,             bool criminalOrProstitute = true)",
+     "isStatic": true,
+     "summary": "A random pedestrian already spawned in the zone.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCarInfo",
+     "returns": "void",
+     "params": [
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      },
+      {
+       "name": "dayOrNight",
+       "type": "DayOrNight",
+       "mods": [],
+       "summary": "Day or night.",
+       "auto": true
+      },
+      {
+       "name": "density",
+       "type": "int",
+       "mods": [],
+       "summary": "Density.",
+       "auto": true
+      },
+      {
+       "name": "cuban",
+       "type": "int",
+       "mods": [],
+       "summary": "Cuban.",
+       "auto": true
+      },
+      {
+       "name": "haitian",
+       "type": "int",
+       "mods": [],
+       "summary": "Haitian.",
+       "auto": true
+      },
+      {
+       "name": "street",
+       "type": "int",
+       "mods": [],
+       "summary": "Street.",
+       "auto": true
+      },
+      {
+       "name": "diaz",
+       "type": "int",
+       "mods": [],
+       "summary": "Diaz.",
+       "auto": true
+      },
+      {
+       "name": "security",
+       "type": "int",
+       "mods": [],
+       "summary": "Security.",
+       "auto": true
+      },
+      {
+       "name": "biker",
+       "type": "int",
+       "mods": [],
+       "summary": "Biker.",
+       "auto": true
+      },
+      {
+       "name": "player",
+       "type": "int",
+       "mods": [],
+       "summary": "Jugador.",
+       "auto": true
+      },
+      {
+       "name": "golfer",
+       "type": "int",
+       "mods": [],
+       "summary": "Golfer.",
+       "auto": true
+      },
+      {
+       "name": "gang9",
+       "type": "int",
+       "mods": [],
+       "summary": "Gang9.",
+       "auto": true
+      },
+      {
+       "name": "cop",
+       "type": "int",
+       "mods": [],
+       "summary": "Policía.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetCarInfo(string zoneKey, DayOrNight dayOrNight, int density,             int cuban, int haitian, int street, int diaz, int security, int biker, int player,             int golfer, int gang9, int cop)",
+     "isStatic": true,
+     "summary": "Sets the cars, gang and cop density a zone uses to spawn traffic ( SET_ZONE_CAR_INFO ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetPedInfo",
+     "returns": "void",
+     "params": [
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      },
+      {
+       "name": "dayOrNight",
+       "type": "DayOrNight",
+       "mods": [],
+       "summary": "Day or night.",
+       "auto": true
+      },
+      {
+       "name": "density",
+       "type": "int",
+       "mods": [],
+       "summary": "Density.",
+       "auto": true
+      },
+      {
+       "name": "cuban",
+       "type": "int",
+       "mods": [],
+       "summary": "Cuban.",
+       "auto": true
+      },
+      {
+       "name": "haitian",
+       "type": "int",
+       "mods": [],
+       "summary": "Haitian.",
+       "auto": true
+      },
+      {
+       "name": "street",
+       "type": "int",
+       "mods": [],
+       "summary": "Street.",
+       "auto": true
+      },
+      {
+       "name": "diaz",
+       "type": "int",
+       "mods": [],
+       "summary": "Diaz.",
+       "auto": true
+      },
+      {
+       "name": "security",
+       "type": "int",
+       "mods": [],
+       "summary": "Security.",
+       "auto": true
+      },
+      {
+       "name": "biker",
+       "type": "int",
+       "mods": [],
+       "summary": "Biker.",
+       "auto": true
+      },
+      {
+       "name": "player",
+       "type": "int",
+       "mods": [],
+       "summary": "Jugador.",
+       "auto": true
+      },
+      {
+       "name": "golfer",
+       "type": "int",
+       "mods": [],
+       "summary": "Golfer.",
+       "auto": true
+      },
+      {
+       "name": "gang9",
+       "type": "int",
+       "mods": [],
+       "summary": "Gang9.",
+       "auto": true
+      },
+      {
+       "name": "cop",
+       "type": "int",
+       "mods": [],
+       "summary": "Policía.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetPedInfo(string zoneKey, DayOrNight dayOrNight, int density,             int cuban, int haitian, int street, int diaz, int security, int biker, int player,             int golfer, int gang9, int cop)",
+     "isStatic": true,
+     "summary": "Sets the pedestrians, gang members and cops a zone uses to spawn peds ( SET_ZONE_PED_INFO ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCivilianCarInfo",
+     "returns": "void",
+     "params": [
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      },
+      {
+       "name": "dayOrNight",
+       "type": "DayOrNight",
+       "mods": [],
+       "summary": "Day or night.",
+       "auto": true
+      },
+      {
+       "name": "normal",
+       "type": "int",
+       "mods": [],
+       "summary": "Normal.",
+       "auto": true
+      },
+      {
+       "name": "poor",
+       "type": "int",
+       "mods": [],
+       "summary": "Poor.",
+       "auto": true
+      },
+      {
+       "name": "rich",
+       "type": "int",
+       "mods": [],
+       "summary": "Rich.",
+       "auto": true
+      },
+      {
+       "name": "executive",
+       "type": "int",
+       "mods": [],
+       "summary": "Executive.",
+       "auto": true
+      },
+      {
+       "name": "worker",
+       "type": "int",
+       "mods": [],
+       "summary": "Worker.",
+       "auto": true
+      },
+      {
+       "name": "big",
+       "type": "int",
+       "mods": [],
+       "summary": "Big.",
+       "auto": true
+      },
+      {
+       "name": "taxi",
+       "type": "int",
+       "mods": [],
+       "summary": "Taxi.",
+       "auto": true
+      },
+      {
+       "name": "moped",
+       "type": "int",
+       "mods": [],
+       "summary": "Moped.",
+       "auto": true
+      },
+      {
+       "name": "motorbike",
+       "type": "int",
+       "mods": [],
+       "summary": "Motorbike.",
+       "auto": true
+      },
+      {
+       "name": "leisureBoat",
+       "type": "int",
+       "mods": [],
+       "summary": "Leisure barco.",
+       "auto": true
+      },
+      {
+       "name": "workerBoat",
+       "type": "int",
+       "mods": [],
+       "summary": "Worker barco.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetCivilianCarInfo(string zoneKey, DayOrNight dayOrNight, int normal,             int poor, int rich, int executive, int worker, int big, int taxi, int moped,             int motorbike, int leisureBoat, int workerBoat)",
+     "isStatic": true,
+     "summary": "Sets the civilian car/boat class mix used by a zone.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetGroup",
+     "returns": "void",
+     "params": [
+      {
+       "name": "zoneKey",
+       "type": "string",
+       "mods": [],
+       "summary": "Zona key.",
+       "auto": true
+      },
+      {
+       "name": "dayOrNight",
+       "type": "DayOrNight",
+       "mods": [],
+       "summary": "Day or night.",
+       "auto": true
+      },
+      {
+       "name": "pedGroup",
+       "type": "int",
+       "mods": [],
+       "summary": "Ped group.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetGroup(string zoneKey, DayOrNight dayOrNight, int pedGroup)",
+     "isStatic": true,
+     "summary": "Assigns a pedestrian group from pedgrp.dat to a zone.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "ZoneInfo",
+   "name": "ZoneInfo",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Read-only snapshot of the information zone under a world position. It is a value, not a live pointer: take a new snapshot with when the player moves.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Zone.cs",
+   "line": 17,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Name",
+     "type": "string",
+     "init": null,
+     "sig": "public readonly string Name;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Zone label from the .zon / .ide data (for example MIAMIDOW ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Level",
+     "type": "eLevelName",
+     "init": null,
+     "sig": "public readonly eLevelName Level;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Island level of the position.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "CarDensity",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int CarDensity;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Car density configured for the zone (day and night share this snapshot).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "PedDensity",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int PedDensity;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Ped density configured for the zone.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "Comprueba si valid.",
+     "valueDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
     }
    ],
    "enumValues": [],

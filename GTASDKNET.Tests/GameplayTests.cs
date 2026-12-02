@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GTASDK;
 using GTASDK.Gameplay;
 using Xunit;
@@ -82,8 +83,141 @@ namespace GTASDKNET.Tests
             Assert.False(default(Sound).Exists);
             Assert.False(default(ScriptFire).Exists);
             Assert.False(default(Player).Exists);
+            Assert.False(default(Garage).Exists);
+            Assert.False(default(Phone).Exists);
+            Assert.False(default(RoadNode).IsValid);
+            Assert.False(default(StraightRoad).IsValid);
+            Assert.False(default(ZoneInfo).IsValid);
             Assert.True(default(Ped).IsDead);
             Assert.True(default(Car).IsDead);
+        }
+
+        [Fact]
+        public void AdoptingAThreadDoesNotAttachTheGame()
+        {
+            // The runtime learns the game thread from a real GameProcess/RestartGame event.
+            // Adopting the first caller only enables the thread check; it must not make
+            // MissionScope believe it can read gta-vc.exe memory (see §5.17 of the bitácora).
+            Assert.False(GameplayRuntime.IsAttached);
+
+            GameplayRuntime.EnsureGameThread();
+
+            Assert.False(GameplayRuntime.IsAttached);
+        }
+
+        [Fact]
+        public void MissionScopeRunsCustomCleanupOnce()
+        {
+            int calls = 0;
+
+            using (MissionScope scope = MissionScope.Begin("test"))
+            {
+                scope.OnCleanup(() => calls++);
+                Assert.True(scope.IsActive);
+                Assert.Same(scope, MissionScope.Current);
+            }
+
+            Assert.Equal(1, calls);
+            Assert.Null(MissionScope.Current);
+        }
+
+        [Fact]
+        public void MissionScopeCleansInnerScopeFirst()
+        {
+            List<string> order = new List<string>();
+
+            using (MissionScope outer = MissionScope.Begin("outer"))
+            {
+                outer.OnCleanup(() => order.Add("outer"));
+
+                using (MissionScope inner = MissionScope.Begin("inner"))
+                {
+                    inner.OnCleanup(() => order.Add("inner"));
+                }
+            }
+
+            Assert.Equal(new[] { "inner", "outer" }, order);
+        }
+
+        [Fact]
+        public void MissionScopeDoesNotCaptureAnotherScriptsWork()
+        {
+            TestScript owner = new TestScript();
+            int ownerCalls = 0;
+            int otherCalls = 0;
+
+            try
+            {
+                using (ScriptContext.Enter(owner))
+                {
+                    MissionScope scope = MissionScope.Begin("owner");
+                    scope.OnCleanup(() => ownerCalls++);
+
+                    using (ScriptContext.Enter(owner))
+                    {
+                        MissionScope.TrackCleanup(() => ownerCalls++);
+                    }
+                }
+
+                // No script is running now: this cleanup must not land in owner's scope.
+                MissionScope.TrackCleanup(() => otherCalls++);
+
+                MissionScope cleanup = null;
+                using (ScriptContext.Enter(owner))
+                {
+                    cleanup = MissionScope.Current;
+                }
+                Assert.NotNull(cleanup);
+                cleanup.Cleanup();
+            }
+            finally
+            {
+                owner.Shutdown();
+            }
+
+            Assert.Equal(2, ownerCalls);
+            Assert.Equal(0, otherCalls);
+        }
+
+        [Fact]
+        public void MissionScopeCleansWhenItsScriptStops()
+        {
+            TestScript owner = new TestScript();
+            int calls = 0;
+
+            try
+            {
+                using (ScriptContext.Enter(owner))
+                {
+                    MissionScope scope = MissionScope.Begin("auto");
+                    scope.OnCleanup(() => calls++);
+                }
+
+                Assert.True(MissionScope.Current == null);
+                MissionScope.CleanupForScript(owner);
+            }
+            finally
+            {
+                owner.Shutdown();
+            }
+
+            Assert.Equal(1, calls);
+        }
+
+        [Fact]
+        public void GangAndGarageEnumValuesMatchTheSannyLibrary()
+        {
+            Assert.Equal(0, (int)GangId.Cuban);
+            Assert.Equal(3, (int)GangId.Diaz);
+            Assert.Equal(8, (int)GangId.Gang9);
+
+            Assert.Equal(0, (int)GarageType.None);
+            Assert.Equal(5, (int)GarageType.Respray);
+            Assert.Equal(13, (int)GarageType.Crusher);
+            Assert.Equal(32, (int)GarageType.HideoutTwelve);
+
+            Assert.Equal(0, (int)DayOrNight.Night);
+            Assert.Equal(1, (int)DayOrNight.Day);
         }
 
         [Fact]
@@ -202,6 +336,11 @@ namespace GTASDKNET.Tests
             Assert.Equal(custom, territory.FillColor);
             Assert.Equal(1, territory.FillColor.r);
             Assert.Equal(4, territory.FillColor.a);
+        }
+
+        /// <summary>A real Script instance only to give MissionScope a stable owner.</summary>
+        private sealed class TestScript : Script
+        {
         }
     }
 }

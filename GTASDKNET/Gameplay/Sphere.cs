@@ -40,7 +40,9 @@ namespace GTASDK.Gameplay
             int[] locals = ScriptCall.Run(ScriptCommands.ADD_SPHERE,
                 position.X, position.Y, position.Z, radius, new LocalVar(0));
             int handle = ScriptCall.IntAt(locals, 0);
-            return handle < 0 ? default(Sphere) : new Sphere(handle);
+            Sphere sphere = handle < 0 ? default(Sphere) : new Sphere(handle);
+            MissionScope.Track(sphere);
+            return sphere;
         }
 
         /// <summary>Removes the sphere.</summary>

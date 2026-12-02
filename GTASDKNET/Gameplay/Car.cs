@@ -205,7 +205,9 @@ namespace GTASDK.Gameplay
             CWorld.Add(vehicle);
 
             int handle = GameplayRuntime.HandleFor(vehicle);
-            return new Car(vehicle, handle);
+            Car car = new Car(vehicle, handle);
+            MissionScope.Track(car);
+            return car;
         }
 
         /// <summary>Wraps an SCM vehicle handle; returns an invalid handle when it is stale.</summary>
