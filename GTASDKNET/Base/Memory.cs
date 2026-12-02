@@ -197,11 +197,11 @@ namespace GTASDK
         ///
         /// <para>
         /// The head, every node (at least <paramref name="nodeSize"/> readable bytes) and every
-        /// link are validated with <see cref="IsValidPointer"/>. The walk stops on a null or
+        /// link are validated with <see cref="IsValidPointer(int, int, int)"/>. The walk stops on a null or
         /// corrupt link, when a node repeats (a cycle) and after <paramref name="maxNodes"/>
         /// nodes, so corrupt game data cannot hang the game or fault the process. The native
         /// access violation it would otherwise cause is a corrupted-state exception that
-        /// .NET Framework 4 cannot catch (see the safety notes in <see cref="IsReadable"/>).
+        /// .NET Framework 4 cannot catch (see the safety notes in <see cref="IsReadable(int, int)"/>).
         /// </para>
         /// </summary>
         /// <param name="head">First node address, or 0 for an empty list.</param>
