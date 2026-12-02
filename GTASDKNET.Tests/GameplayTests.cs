@@ -221,6 +221,25 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
+        public void TxdRejectsBadNamesBeforeTouchingTheGame()
+        {
+            // SCM strings are 7 chars + null. Validating before the thread check keeps the
+            // error friendly even when the test runs outside the game.
+            Assert.Throws<GameplayException>(() => Txd.LoadDictionary(""));
+            Assert.Throws<GameplayException>(() => Txd.LoadDictionary("toolongname"));
+            Assert.Throws<GameplayException>(() => Txd.LoadSprite(1, "toolongname"));
+        }
+
+        [Fact]
+        public void ZoneRejectsBadKeysBeforeTouchingTheGame()
+        {
+            Assert.Throws<GameplayException>(() => Zone.IsPlayerIn(""));
+            Assert.Throws<GameplayException>(() => Zone.IsPlayerIn("TOOLONGKEY"));
+            Assert.Throws<GameplayException>(() => Zone.SetGroup("TOOLONGKEY",
+                DayOrNight.Day, 0));
+        }
+
+        [Fact]
         public void TerritoryContainsItsBounds()
         {
             Territory territory = Territory.CreateAround(new GTASDK.CVector(100f, 200f, 0f), 10f);

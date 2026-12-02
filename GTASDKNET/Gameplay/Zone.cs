@@ -121,9 +121,10 @@ namespace GTASDK.Gameplay
         /// <summary>True while the player is inside the named zone (<c>IS_PLAYER_IN_ZONE</c>).</summary>
         public static bool IsPlayerIn(string zoneKey)
         {
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
             return ScriptCall.Condition(ScriptCommands.IS_PLAYER_IN_ZONE,
-                Player.Local.Index, zoneKey);
+                Player.Local.Index, key);
         }
 
         /// <summary>True while the ped is inside the named zone (<c>IS_CHAR_IN_ZONE</c>).</summary>
@@ -132,17 +133,19 @@ namespace GTASDK.Gameplay
             if (!ped.Exists || ped.Handle < 0)
                 return false;
 
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
-            return ScriptCall.Condition(ScriptCommands.IS_CHAR_IN_ZONE, ped.Handle, zoneKey);
+            return ScriptCall.Condition(ScriptCommands.IS_CHAR_IN_ZONE, ped.Handle, key);
         }
 
         /// <summary>A random pedestrian already spawned in the zone.</summary>
         public static Ped GetRandomChar(string zoneKey, bool civilian = true, bool gang = true,
             bool criminalOrProstitute = true)
         {
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
             int[] locals = ScriptCall.Run(ScriptCommands.GET_RANDOM_CHAR_IN_ZONE,
-                zoneKey, civilian, gang, criminalOrProstitute, new LocalVar(0));
+                key, civilian, gang, criminalOrProstitute, new LocalVar(0));
 
             Ped ped = Ped.FromHandle(ScriptCall.IntAt(locals, 0));
             MissionScope.Track(ped);
@@ -157,9 +160,11 @@ namespace GTASDK.Gameplay
             int cuban, int haitian, int street, int diaz, int security, int biker, int player,
             int golfer, int gang9, int cop)
         {
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
-            ScriptCall.Call(ScriptCommands.SET_ZONE_CAR_INFO, zoneKey, (int)dayOrNight, density,
-                cuban, haitian, street, diaz, security, biker, player, golfer, gang9, cop);
+            ScriptCall.Call(ScriptCommands.SET_ZONE_CAR_INFO, key, (int)dayOrNight,
+                density, cuban, haitian, street, diaz, security, biker, player, golfer, gang9,
+                cop);
         }
 
         /// <summary>
@@ -170,9 +175,11 @@ namespace GTASDK.Gameplay
             int cuban, int haitian, int street, int diaz, int security, int biker, int player,
             int golfer, int gang9, int cop)
         {
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
-            ScriptCall.Call(ScriptCommands.SET_ZONE_PED_INFO, zoneKey, (int)dayOrNight, density,
-                cuban, haitian, street, diaz, security, biker, player, golfer, gang9, cop);
+            ScriptCall.Call(ScriptCommands.SET_ZONE_PED_INFO, key, (int)dayOrNight,
+                density, cuban, haitian, street, diaz, security, biker, player, golfer, gang9,
+                cop);
         }
 
         /// <summary>Sets the civilian car/boat class mix used by a zone.</summary>
@@ -180,8 +187,9 @@ namespace GTASDK.Gameplay
             int poor, int rich, int executive, int worker, int big, int taxi, int moped,
             int motorbike, int leisureBoat, int workerBoat)
         {
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
-            ScriptCall.Call(ScriptCommands.SET_ZONE_CIVILIAN_CAR_INFO, zoneKey,
+            ScriptCall.Call(ScriptCommands.SET_ZONE_CIVILIAN_CAR_INFO, key,
                 (int)dayOrNight, normal, poor, rich, executive, worker, big, taxi, moped,
                 motorbike, leisureBoat, workerBoat);
         }
@@ -189,8 +197,26 @@ namespace GTASDK.Gameplay
         /// <summary>Assigns a pedestrian group from <c>pedgrp.dat</c> to a zone.</summary>
         public static void SetGroup(string zoneKey, DayOrNight dayOrNight, int pedGroup)
         {
+            ScriptString key = Key(zoneKey);
             GameplayRuntime.EnsureGameThread();
-            ScriptCall.Call(ScriptCommands.SET_ZONE_GROUP, zoneKey, (int)dayOrNight, pedGroup);
+            ScriptCall.Call(ScriptCommands.SET_ZONE_GROUP, key, (int)dayOrNight, pedGroup);
+        }
+
+        /// <summary>
+        /// Wraps a GXT zone key as the 8-byte SCM string the opcodes expect. SCM strings are
+        /// 7 characters plus the null terminator, so a longer key would be silently truncated.
+        /// </summary>
+        private static ScriptString Key(string zoneKey)
+        {
+            if (string.IsNullOrEmpty(zoneKey))
+                throw new GameplayException("Zone: la clave de zona está vacía.\n" +
+                    "        Usa una clave GXT de 7 caracteres como \"STREET3\" o \"BEACH\".");
+            if (zoneKey.Length > 7)
+                throw new GameplayException("Zone: la clave '" + zoneKey + "' tiene " +
+                    zoneKey.Length + " caracteres y el máximo es 7.\n" +
+                    "        Usa la clave GXT corta (\"STREET3\", \"BEACH\", ...).");
+
+            return new ScriptString(zoneKey);
         }
     }
 }

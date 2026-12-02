@@ -101,7 +101,9 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 6. `Scripting` y `Command.Call` corren **en el hilo del juego** (`GameTicking`), nunca en hilos
    propios; buffers estáticos y con lock.
 7. Argumentos de script admitidos: `int, uint, short, ushort, byte, sbyte, bool, float, double,
-   Enum`; el resto lanza `NotSupportedException`. Los strings de script son `ScriptString` (8 bytes).
+   Enum`; el resto lanza `NotSupportedException`. Los strings de script son `ScriptString`
+   (8 bytes: 7 caracteres + terminador) y hay que envolverlos explícitamente; un `string` crudo
+   falla en partida (le pasó a `Txd` y `Zone`, ver §5.19 de `docs/gameplay-implementacion.md`).
 8. `SourceCompiler` compila las fuentes `.cs` con **Roslyn fuera de proceso** (C# moderno); sin
    toolchain cae a C# 5 y lo avisa. Roslyn **nunca** se carga dentro del juego. VB sigue con
    `VBCodeProvider`.

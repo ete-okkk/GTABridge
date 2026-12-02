@@ -409,11 +409,11 @@ namespace VCGameplayDemo
             }
 
             // Txd: load a frontend dictionary (not used during gameplay) and a sprite, then
-            // remove it. Unloading cannot break the HUD: it is a script-loaded dictionary.
+            // remove it. SCM strings are 7 chars + null, so the name must be short.
             bool txdLoaded = false;
             try
             {
-                Txd.LoadDictionary("fronten1");
+                Txd.LoadDictionary("intro");
                 txdLoaded = true;
             }
             catch (GameplayException e)
@@ -424,11 +424,11 @@ namespace VCGameplayDemo
             if (txdLoaded)
             {
                 yield return Wait.Ms(500);
-                Txd.LoadSprite(1, "fronten1");
-                Diagnostics.Info("GTASDK.Gameplay: txd fronten1 con sprite 1 cargado");
+                Txd.LoadSprite(1, "intro");
+                Diagnostics.Info("GTASDK.Gameplay: txd intro con sprite 1 enviado");
                 yield return Wait.Ms(300);
                 Txd.Remove();
-                Diagnostics.Info("GTASDK.Gameplay: txd fronten1 retirado");
+                Diagnostics.Info("GTASDK.Gameplay: txd intro retirado");
             }
 
             // Phone: ring the nearest public phone for a moment.

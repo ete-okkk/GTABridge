@@ -101858,10 +101858,10 @@
    "mods": "static",
    "ns": "GTASDK.Gameplay",
    "base": null,
-   "summary": "Texture-dictionary commands (Sanny's Txd class). Load a dictionary, load the sprites the HUD needs, then remove the dictionary when the mission ends. Txd.LoadDictionary(\"mymission\"); Txd.LoadSprite(1, \"myicon\"); Hud.DrawSprite(1, ...); Txd.Remove();",
+   "summary": "Texture-dictionary commands (Sanny's Txd class). Load a dictionary, load the sprites the HUD needs, then remove the dictionary when the mission ends. Names go to the game as 8-byte SCM strings (7 characters plus the null terminator), so keep dictionary and sprite names at 7 characters or fewer; longer names throw instead of being silently truncated. Txd.LoadDictionary(\"mytxd\"); Txd.LoadSprite(1, \"myicon\"); Txd.Remove();",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Txd.cs",
-   "line": 14,
+   "line": 19,
    "members": [
     {
      "kind": "method",

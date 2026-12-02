@@ -627,6 +627,26 @@ entidades, no deshace ajustes globales.
   plugin-sdk ni en la memoria de una tanda anterior. Un puntero tratado como índice compila y solo
   se nota en partida.
 
+### 5.19 Un `string` crudo en `ScriptCall` lanza `NotSupportedException`
+
+- **Síntoma:** al pulsar **H**, el lote llegaba a `Txd.LoadDictionary("fronten1")` y el script
+  moría con `System.NotSupportedException: 'System.String' has no script command representation`
+  (log 2026-12-02 19:22). El juego seguía vivo; solo se detenía la demo.
+- **Causa:** los opcodes de script no aceptan `string` de .NET: el argumento tiene que ser un
+  `ScriptString` (8 bytes fijos, sin tag). `Txd.LoadDictionary`/`LoadSprite` pasaban `string`
+  directo. Al revisar la misma firma apareció el mismo fallo en **todos** los comandos de `Zone`
+  con clave GXT (`IsPlayerIn`, `IsPedIn`, `GetRandomChar`, `SetCarInfo`, `SetPedInfo`,
+  `SetCivilianCarInfo`, `SetGroup`): habrían lanzado la misma excepción en cuanto se usaran.
+  `Text`/`Hud` ya lo hacían bien.
+- **Solución:** `Txd` y `Zone` envuelven el nombre en `ScriptString` mediante un helper que valida
+  antes de tocar el juego: vacío o más de 7 caracteres lanza `GameplayException` con el motivo
+  (los strings SCM son 7 caracteres + terminador; `fronten1` son 8 y se habría truncado a
+  `fronten`). La demo usa ahora `intro`, que cabe. Se añadieron dos tests puros (130 en total)
+  que comprueban que ambos helpers rechazan nombres/claves malas fuera del juego.
+- **Prueba:** build y tests en verde; falta la pasada en partida con **H**.
+- **Regla:** todo argumento de tipo `string` que viaje a un opcode debe pasar por `ScriptString` y
+  respetar el límite de 7 caracteres. Los nombres de modelo no van por ahí (se resuelven a id).
+
 ---
 
 ## 6. Validación
@@ -672,7 +692,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
    terminar con la melodía de misión superada. A los pocos segundos el objeto, el pickup, sus
    blips y el modelo deben desaparecer solos; la ayuda y la corona son efectos del juego.
 9. Pulsa **H**: lote de estado. Lee los nueve slots de `Gang`, reescribe el cubano con sus mismos
-   valores, carga y retira el diccionario `fronten1`, busca un teléfono público cerca del jugador
+   valores, carga y retira el diccionario `intro`, busca un teléfono público cerca del jugador
    (si no hay, avisa), lo hace sonar 1,2 s y lo apaga, crea un garaje de script fuera del mapa
    (una sola vez por sesión, porque VC no tiene comando para destruirlo) y lo abre/cierra, y
    aplica y cancela un `Restart.OverrideNext`. No debe cambiar nada visible ni dejar un garaje
@@ -694,7 +714,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
     - `[VCGameplayDemo] GTASDK.Gameplay: tour HUD y cámara onScreen=...`
     - `[VCGameplayDemo] GTASDK.Gameplay: tour audio (melodía de misión superada)`
     - `[VCGameplayDemo] GTASDK.Gameplay: gang Cuban coche=... peds=... armas=...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: txd fronten1 con sprite 1 cargado` / `retirado`
+    - `[VCGameplayDemo] GTASDK.Gameplay: txd intro con sprite 1 enviado` / `retirado`
     - `[VCGameplayDemo] GTASDK.Gameplay: teléfono Phone(n) sonando` / `apagado`
     - `[VCGameplayDemo] GTASDK.Gameplay: garaje Garage(n) ... open=... closed=...`
     - `[VCGameplayDemo] GTASDK.Gameplay: restart override aplicado y cancelado`
@@ -817,7 +837,7 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 ### 6.8 Criterio de cierre del lote de estado — **pendiente**
 
 - [ ] **H** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
-- [ ] `Txd.LoadDictionary("fronten1")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
+- [ ] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
       romper el HUD ni el radar.
 - [ ] `Phone.Grab` encuentra una cabina (o avisa de que no hay ninguna cerca); `TurnOn` la hace
       sonar y `TurnOff` la apaga.
