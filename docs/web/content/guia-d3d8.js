@@ -23,9 +23,11 @@ GTASDKDocs.page({
   <tbody>
     <tr><td><code>EndScene</code></td><td>Antes del original: la escena sigue abierta → dibuja <b>encima de todo</b>.</td></tr>
     <tr><td><code>Present</code></td><td>Antes del original.</td></tr>
-    <tr><td><code>PreReset</code> / <code>PostReset</code></td><td>Al cambiar resolución u opciones de vídeo.</td></tr>
+    <tr><td><code>PreReset</code> / <code>PostReset</code></td><td>Al cambiar resolución u opciones de vídeo. Bajo un <i>shim</i> de compatibilidad (slot 14 en <code>apphelp.dll</code>) se omite y no se disparan.</td></tr>
   </tbody>
 </table>
+<p><b>El overlay está activo por defecto</b>: no hay que hacer nada. Sólo se desactiva con la
+variable de entorno o el fichero marcador de más abajo (ambos leídos una vez al arrancar).</p>
 <p>La vtable de <code>d3d8.h</code>: <code>Reset</code>=14, <code>Present</code>=15,
 <code>BeginScene</code>=34, <code>EndScene</code>=35, <code>DrawPrimitiveUP</code>=72… El ABI COM
 <code>__stdcall</code> pasa <code>this</code> como primer argumento de pila.</p>

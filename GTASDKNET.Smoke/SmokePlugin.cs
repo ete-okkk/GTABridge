@@ -97,9 +97,13 @@ namespace GTASDKNET.Smoke
             D3D8Overlay.EndScene += OnEndScene;
             D3D8Overlay.Present += OnPresent;
 
+            string overlay = !D3D8Overlay.RuntimeEnabled
+                ? "desactivado por opt-out"
+                : D3D8Overlay.Installed ? "instalado" : "pendiente (hilo de instalacion)";
+
             Report(string.Format(
-                "listo. auto={0} (GTASDK_SMOKE=1) | F7 = ejecutar ahora | overlay={1}",
-                _autoRun, D3D8Overlay.Installed));
+                "listo. auto={0} (GTASDK_SMOKE=1) | F7 = ejecutar ahora | D3D8: {1}",
+                _autoRun, overlay));
         }
 
         private static bool IsTrue(string value)

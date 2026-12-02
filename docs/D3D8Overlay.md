@@ -1,7 +1,7 @@
 # Overlay Direct3D 8 (`D3D8Overlay`)
 
-Documento de referencia del overlay D3D8 del SDK: **qué hacía**, **por qué se desactivó por
-defecto** y **cómo volver a activarlo**.
+Documento de referencia del overlay D3D8 del SDK: **qué hace**, **por qué existe el opt-out** y
+**cómo activarlo/desactivarlo**.
 
 > Archivo: `GTASDKNET/ViceCity/D3DOverlay.cs` (clase `GTASDK.ViceCity.D3D8Overlay`).
 
@@ -34,7 +34,7 @@ lanzado desde `VCPlugin.PluginInit()`.
 
 ---
 
-## 2. Por qué se desactivó por defecto
+## 2. Por qué existe el opt-out (Windowed Mode)
 
 Con el **mod "Windowed Mode"** de VC, **redimensionar la ventana** hacía que el juego:
 
@@ -60,34 +60,32 @@ coexistencia con ese mod concreto.
   (`IsRenderDevice`), evitando tocar memoria liberada.
 - **Opt-out** (`D3D8Overlay.RuntimeEnabled`) — ver abajo.
 
-Aun así, mientras se use el mod de ventana, **dejar el overlay desactivado**.
+Aun así, mientras se use el mod de ventana, conviene **dejar el overlay desactivado** (ver §3).
 
 ---
 
-## 3. Cómo volver a activarlo
+## 3. Activarlo y desactivarlo
 
-El overlay está **desactivado** si se cumple **cualquiera** de estas dos condiciones
-(`D3D8Overlay.RuntimeEnabled`):
+**El overlay está ACTIVO por defecto**: el código arranca con `D3D8Overlay.RuntimeEnabled = true`
+y el paquete **no** incluye ningún marcador. Si no hay variable ni fichero, se instala solo y el
+log lo dice (`D3D8 overlay installed (device 0x…)`).
+
+Sólo se **desactiva** si se cumple **cualquiera** de estas dos condiciones
+(`D3D8Overlay.RuntimeEnabled`, leído una vez por proceso):
 
 1. **Variable de entorno** `GTASDK_D3D8_OVERLAY` con valor `0`, `off` o `false`.
 2. **Fichero marcador** `d3d8_overlay.off` en la carpeta donde está `GTASDKNET.dll`
    (normalmente `…\Grand Theft Auto Vice City\GTASDK.NET\`).
 
-> **«Desactivado por defecto» significa que el paquete de instalación trae el marcador**, no que
-> el código tenga otro valor por defecto: `D3D8Overlay.RuntimeEnabled` arranca en `true` y sólo
-> se apaga si ve la variable o el fichero. Por eso, si **falta** `d3d8_overlay.off` (lo borraste,
-> o actualizaste copiando sólo `GTASDKNET.dll` sobre una carpeta limpia), el overlay **se instala
-> solo** y el log lo dice: `D3D8 overlay installed (device 0x…)`. Es exactamente lo que pasó
-> durante las pruebas de la Fase 0: el marcador desapareció un rato y el overlay volvió a
-> engancharse sin que nadie lo pidiera.
+> La variable de entorno es la forma duradera: no se pierde al copiar/actualizar carpetas. El
+> marcador es cómodo para un A/B puntual, pero si actualizas copiando sólo `GTASDKNET.dll` sobre
+> una carpeta limpia **desaparece** y el overlay vuelve a activarse solo.
 >
-> Si no quieres depender de que el fichero sobreviva a las actualizaciones, usa la variable de
-> entorno (opción B): no se puede perder al copiar carpetas.
->
-> Y cuando el juego corre bajo un *shim* de compatibilidad (`apphelp.dll`), el log añade
+> Cuando el juego corre bajo un *shim* de compatibilidad (`apphelp.dll`), el log añade
 > `Reset (slot 14) … is not d3d8 (apphelp.dll); skipped.` Es **normal**: `EndScene` y `Present`
 > quedan enganchados y sólo se omite `Reset`, porque no se puede detourar código ajeno al
-> renderer.
+> renderer. Consecuencia: en esas máquinas `PreReset`/`PostReset` **no se disparan** aunque
+> cambies la resolución (el slot 14 no apunta a `d3d8.dll`).
 
 ### Desactivarlo (recomendado si usas Windowed Mode)
 

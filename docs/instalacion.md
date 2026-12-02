@@ -94,7 +94,7 @@ Variables de entorno útiles (todas opcionales):
 | `GTASDK_DISABLE=Id1,Id2` | Omite esos plugins (por `[PluginInfo(Id=...)]` o nombre de clase). |
 | `GTASDK_MINIDUMP=0` | No genera minidumps. |
 | `GTASDK_ALLOWPATCHEDEXE=1` | Permite un `.exe` parcheado con las mismas direcciones. |
-| `GTASDK_D3D8_OVERLAY=0` | Desactiva el overlay Direct3D 8. |
+| `GTASDK_D3D8_OVERLAY=0` | Desactiva el overlay Direct3D 8 (está activo por defecto; ver `D3D8Overlay.md`). |
 
 Los logs viven en `GTASDK.NET\logs\` (se conservan los 10 últimos). Ante un crash nativo
 (`0xC0000005`) se crea `logs\crash-<fecha>\` con `dump.dmp`, el log de la sesión y los *breadcrumbs*;
