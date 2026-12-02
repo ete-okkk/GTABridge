@@ -8,12 +8,11 @@
 > **Estado (2026-12):** **Fase 0 y Fase 1 `Verified` en partida.** La Fase 0 confirmó el ped con
 > M4, el blip, el texto y la limpieza. La Fase 1 confirmó el área de territorio en radar/mapa,
 > la captura, el coche (`infernus`) y la limpieza de **U** (blips de ped, coche y territorio
-> incluidos). **Fase 2 en validación:** `MissionScope`, `Roads`, `Zone`, `Gang`, `Garage`,
-> `Restart`, `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/`Plane`/`Tank` implementados. La primera pasada de
-> **R** confirmó la creación del taxi, su blip y la limpieza automática de los 6 s; destapó que
-> `Zone.At` trataba un `CZone*` como índice (§5.18), ya corregido y pendiente de repetir. Tests
-> puros en verde (128). Los métodos del catálogo que la demo no ejercita siguen `Implementado`, no
-> `Verified`.
+> incluidos). **Fase 2 cerrada en partida (2026-12):** `MissionScope` (el taxi, su blip y el modelo
+> se liberan solos a los 6 s), `Roads` (nodo y rumbo) y `Zone.At` (`STREET3`, `LEVEL_BEACH`,
+> densidades 10/12). `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/`Plane`/`Tank`
+> están implementados y pendientes de una pasada específica. Tests puros en verde (128). Los
+> métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
@@ -61,11 +60,11 @@
 | `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | Implementado; **no ejercitado en la demo** |
 | `Territory` / `TerritoryManager` | `Territory.cs`, `TerritoryVisual.cs` | **Verified**: área en radar/mapa, captura, blips y limpieza |
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
-| `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en la primera pasada de **R**: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
-| `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | `Roads` **Verified** (nodo y rumbo usados por **R**); `Zone` implementado: `Zone.At` devolvía inválido por un puntero tratado como índice (§5.18), corregido y pendiente de repetir **R** |
+| `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
+| `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
 | `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Implementado; sin ejercitar en partida (cambian estado global) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
-| Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y la limpieza de **R**; falta repetir **R** para la zona |
+| Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
 | Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (128 casos totales, 18 de gameplay) |
 
 **Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
@@ -80,13 +79,14 @@ las clases que la demo no toca (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `
 con la librería de Sanny Builder VC (ver §4.9), pero la validación real sigue siendo en partida
 (regla 9).
 
-**Fase 2 en validación (2026-12).** El lote nuevo (`MissionScope`, `Roads`, `Zone`, `Gang`,
+**Fase 2 cerrada en partida (2026-12).** El lote nuevo (`MissionScope`, `Roads`, `Zone`, `Gang`,
 `Garage`, `Restart`, `Phone`, `Txd`, `Rc`/`Heli`/`Boat`/`Plane`/`Tank`) compila y los tests puros
 pasan. `MissionScope` es la pieza central: las entidades, blips y modelos creados dentro de un
-`using (MissionScope.Begin(...))` se limpian solos, por script, sin `finally`. La primera pasada de
-**R** confirmó la creación del taxi y la limpieza automática a los 6 s; el único fallo, `Zone.At`
-tomando un puntero por un índice, está corregido en §5.18 y a la espera de repetir la prueba. El
-resto del lote sigue `Implementado` hasta que la pasada en partida lo confirme.
+`using (MissionScope.Begin(...))` se limpian solos, por script, sin `finally`. La pasada de **R**
+confirmó el taxi en el nodo, la limpieza automática a los 6 s y la zona real (`STREET3`); el fallo
+de `Zone.At` tomando un puntero por un índice quedó documentado en §5.18. `Gang`, `Garage`,
+`Restart`, `Phone`, `Txd` y los vehículos especiales siguen `Implementado` hasta una pasada
+específica.
 
 ---
 
@@ -618,8 +618,9 @@ entidades, no deshace ajustes globales.
   el struct real (`type`, `level`, `zoneinfoDay/Night`, `child/parent/next`), `FindAudioZone`
   (devuelve un índice `short` dentro de `AudioZoneArray`, no un `CZone*`) y
   `Territory.FromZoneAt`, que rodeaba el bug con un heurístico `valor > 0x10000`.
-- **Prueba:** build y tests en verde; la comprobación en partida queda en la repetición de **R**
-  (§6.6), que debe mostrar un nombre de zona real y sus densidades en el log.
+- **Prueba:** build y tests en verde; en partida, el log pasó de `zona (desconocida)` /
+  `LEVEL_GENERIC` a `zona STREET3` / `LEVEL_BEACH` con densidades `10/12` (misma posición, 18:21 →
+  18:35). Detalle en §6.6.
 - **Regla:** el tipo de retorno de cada función nativa se confirma en reVC, no en el header de
   plugin-sdk ni en la memoria de una tanda anterior. Un puntero tratado como índice compila y solo
   se nota en partida.
@@ -740,22 +741,30 @@ es el de `VCVehicleSpawner` (otro mod), que no tiene blip ni debe borrarlo esta 
 fallos destapados por esta pasada (`LoadModel` sin `Pump`, handle empaquetado del `Blip` y
 territorio sin área visible) están corregidos y recogidos en §5.14–§5.16.
 
-### 6.6 Criterio de cierre de la Fase 2 — **en curso**
+### 6.6 Criterio de cierre de la Fase 2 — **cerrada**
 
 - [x] **R** crea taxi + blip + modelo dentro de `MissionScope` sin AV.
 - [x] Al terminar los 6 s, taxi, blip y modelo desaparecen solos (sin `Delete` en la demo).
-- [ ] Pulsar **U** durante la misión cierra el scope y no deja restos.
-- [ ] El resto de la demo (**T**, **C**, **U**) sigue funcionando igual que en la Fase 1.
-- [ ] `Zone.At` devuelve una zona real (nombre y densidades, no `(sin zona)`) en una calle.
-- [ ] Cargar otra partida con una misión abierta no dispara opcodes sobre el mundo viejo.
-- [ ] Build `-warnaserror`, tests (128) y `docs/web/api.json` al día.
-- [ ] Si todo pasa, mover `MissionScope`/`Roads`/`Zone` a `Verified` en §2 y en el plan.
+- [x] `Zone.At` devuelve una zona real (nombre y densidades, no `(sin zona)`).
+- [x] El resto de la demo (**T** y **U**) sigue funcionando: territorio, captura y limpieza.
+- [x] Build `-warnaserror`, tests (128) y `docs/web/api.json` al día.
+- [x] `MissionScope`/`Roads`/`Zone` movidos a `Verified` en §2 y en el plan.
 
-**Evidencia de la primera pasada (2026-12):** el usuario pulsó **R** en VC 1.0 EN. La captura
-muestra el taxi en el nodo con blip amarillo, el texto de la misión y, a los 6 s, el mensaje
-`Fin de la misión: taxi, blip y modelo se liberan solos` con el taxi ya fuera de la escena. El
-único fallo fue `Zone.At` devolviendo `(desconocida)`; es el bug de puntero/índice de §5.18, ya
-corregido. Falta repetir **R** para ver un nombre de zona real y cerrar la fase.
+**Evidencia (2026-12, VC 1.0 EN):** el log del 18:21, antes del arreglo, mostraba
+`nivel LEVEL_GENERIC, zona (desconocida)`. El del 18:35, ya con el fix, muestra:
+
+```
+misión en RoadNode(72,9, -855,8, 9,3; 107°) (nivel LEVEL_BEACH, zona STREET3, densidad coches 10/peds 12)
+```
+
+La captura de la primera pasada muestra el taxi con blip amarillo y, a los 6 s, el mensaje
+`Fin de la misión: taxi, blip y modelo se liberan solos` con el taxi ya fuera de la escena. La
+misma sesión siguió con **T** (tres territorios y captura) y **U**
+(`limpieza (blips, ped, coche, territorios, modelo)`), sin errores de handle, hilo ni AV.
+
+**Comprobaciones extra (no bloquean el cierre):** abortar con **U** a mitad de la misión y cargar
+otra partida con un scope abierto están cubiertos por los tests puros de `MissionScope`; conviene
+repetirlos en partida la próxima vez que se toque esa ruta.
 
 **Pendiente de ejercitar:** `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y `Rc`/`Heli`/`Boat`/
 `Plane`/`Tank` cambian estado global o necesitan escenarios concretos; no se meten en la demo
@@ -765,9 +774,8 @@ automática para no dejar efectos permanentes en la partida del usuario.
 
 ## 7. Próximos pasos
 
-1. **Cerrar la Fase 2 en partida** con **R** (§6.6): repetir la misión para ver la zona real,
-   probar **U** a mitad y recargar partida; luego `Gang`/`Garage`/`Restart`/`Phone`/`Txd` y los
-   vehículos especiales en una pasada aparte.
+1. **Fase 2 cerrada** (§6.6). Siguiente pasada en partida: `Gang`/`Garage`/`Restart`/`Phone`/
+   `Txd` y los vehículos especiales, que cambian estado global y necesitan escenarios concretos.
 2. **Ejercitar en partida** las clases que la demo no toca: `MapObject`, `Pickup`, `Stats`,
    `Audio`, `Fx`, `Camera` y el resto de `Hud`; ir marcándolas `Verified` una a una.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados

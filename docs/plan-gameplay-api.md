@@ -682,10 +682,11 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > `Restart`, `Phone`, `Txd` y vehículos especiales (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`).
 > `MissionScope` registra automáticamente ped, coche, objeto, blip, esfera, pickup, fuego y los
 > > modelos pedidos por `Streaming.LoadModel`; la limpieza es por script, así que dos misiones
-> simultáneas no se pisan. La primera pasada de **R** confirmó la creación del taxi y la limpieza
-> automática a los 6 s; destapó que `Zone.At` trataba el `CZone*` de
-> `FindInformationZoneForPosition` como índice, corregido y pendiente de repetir la prueba. Detalle
-> en `gameplay-implementacion.md` §5.18 y §6.6.
+> simultáneas no se pisan. La pasada de **R** en partida confirmó la creación del taxi, la limpieza
+> automática a los 6 s y la zona real (`STREET3`, `LEVEL_BEACH`, densidades 10/12); el fallo de
+> `Zone.At` tratando el `CZone*` como índice quedó documentado y corregido en
+> `gameplay-implementacion.md` §5.18. `Gang`, `Garage`, `Restart`, `Phone`, `Txd` y los vehículos
+> especiales siguen `Implementado`.
 
 Total realista: **5–7 semanas a tiempo parcial** para la capa de comandos, sin contar la
 distribución (NuGet/devkit), que es un trabajo paralelo e independiente.
