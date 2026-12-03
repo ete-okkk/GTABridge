@@ -67,6 +67,49 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `Wasted`/`Busted`, y el aviso de cada `GTAVCsf#.b` recién escrito. **F7** muestra el estado
   acumulado y `Shutdown` escribe el resumen.
 
+### GTASDK.Gameplay (vehículos especiales)
+
+- **Lote V `Verified` en partida (demo 0.5.3, 2026-12-03)**: `Rc`, `Heli`, `Boat`, `Plane` y `Tank`
+  se ejecutaron completos con **V** sin AV ni excepciones
+  (`gtasdk-2026-12-03_103126.log`): RC 010C/0409/046E/04DB, helicóptero 04A2/0564, barco
+  02D3/0323/02D4 con 30,5 m de avance y `z=6,0`, avión 04D2 y tanque 0493. El usuario confirmó
+  visualmente que el barco flota y navega, y que helicóptero, avión y tanque se ven bien. §6.9.
+- **`VCGameplayDemo` 0.5.3 · barco**: la búsqueda de agua usaba “`FindGroundZFor3DCoord` devuelve
+  `false`”, que también es cierto fuera del mapa o donde falta colisión; el `speeder` acababa en
+  `z=-79,9`. Ahora usa la tabla real del juego (`CWaterLevel.GetWaterLevelNoWaves`), exige que no
+  haya colisión por encima de la superficie y lo crea en `nivel + 0,5 m`. Nuevo
+  `GTASDKNET/ViceCity/CWaterLevel.cs` con `GetWaterLevel` (0x5C2C80),
+  `GetWaterLevelNoWaves` (0x5C2BE0) e `IsInWaterTable`, que valida el rectángulo de la tabla antes
+  de llamar porque la VC 1.0 original no comprueba los índices. Documentado en §5.26.
+- **`VCGameplayDemo` 0.5.2 · tecla V**: lote de aceptación de `Rc` (`GiveCar`, `GiveModel`,
+  `GetCar`, `SetDetonate`, `SetDetonateOnContact`, `BlowUpBuggy`, `RemoveBuggy`), `Heli`
+  (`GotoCoords`, `SetOrientation`, `ClearOrientation`, `SetStabiliser`, `FireHunterGun`,
+  `MakeComeCrashingDown`), `Boat` (`Goto`, `Stop`, `SetCruiseSpeed`, `Anchor`), `Plane`
+  (`GotoCoords`) y `Tank` (`SetDetonateCars`). Cada comando se ejecuta sobre un vehículo
+  desechable y el `MissionScope` limpia coches y modelos; el bloque RC restaura al jugador, los
+  flags de detonación y el nivel de búsqueda en un `finally`.
+- **`VCGameplayDemo` 0.5.2 · visibilidad del lote especial**: el `hunter` nace a 1,5 m del suelo
+  y se le dejan 7 s de rotor (04A2 no lo mueve hasta `m_aWheelSpeed[1] > 0.15`); el tanque nace
+  delante y dura 4 s; el avión sigue siendo `deaddodo` porque en el `.ide` de VC es el único
+  modelo `plane` (y `CPlane` lo ata a `flight2.dat`; `04D2` se ejecuta pero no manda). La cámara
+  sigue a helicóptero, barco, avión y tanque con modo explícito (18/22) y `SwitchJumpCut` (2), y
+  se restaura con `RestoreJumpCut`, también en el `finally`. Documentado en §5.24 y §5.25.
+- **`CPlane` inicializa su ruta**: el constructor nativo deja `m_nPlaneId` y `m_nCurPathNode`
+  sin escribir y `CPlane::ProcessControl` los usa como índices. El wrapper los pone a 0 y expone
+  `PlaneId`, `CurrentPathNode` e `IsTempPlane` (0x2A0/0x2A4/0x2B3), evitando leer basura de la
+  pool al crear un `deaddodo` desde script.
+- **`Camera.PointAt` ya no usa `MODE_NONE` por defecto**: en VC, `MODE_NONE` se resuelve contra el
+  target *anterior*, así que pedir la cámara de un coche estando a pie daba `MODE_FOLLOWPED` sobre
+  un vehículo y dejaba la vista fija con cielo gris. `PointAt(Car)` usa `ModeCamOnAString` (18),
+  `PointAt(Ped)`/`PointAtPlayer` usan `ModeFollowPed` (4), el switchstyle por defecto pasa a
+  `SwitchJumpCut` (2) y se exponen las constantes `ModeFixed`, `ModeBehindBoat` y `SwitchSmooth`.
+- **`Rc.GiveCar` exige `rcbandit` cargado.** Los opcodes `010C`/`046E` no piden el modelo y el
+  juego puede crashear si falta; ahora lanzan `GameplayException.ModelNotLoaded` con la misma
+  comprobación que `Rc.GiveModel`. Documentado en `docs/gameplay-implementacion.md` §5.23.
+- **Detección de agua para la prueba del barco**: la demo usa `CWorld::FindGroundZFor3DCoord`
+  (sin colisión debajo = agua) para encontrar un punto de mar cerca del jugador, en vez de
+  depender de coordenadas fijas.
+
 ### Corregido
 
 - **`CPhone.PlayerIsClose` era `m_visibleToCam`.** El header de plugin-sdk nombra el byte 0x30

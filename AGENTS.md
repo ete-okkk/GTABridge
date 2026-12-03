@@ -28,8 +28,12 @@ y sus métodos llaman a las funciones del binario.
   **`Verified`** en partida (demo 0.4.6): `Gang` (9 slots), `Txd`, `Phone` (5 pulsaciones con
   timbre y sacudida sincronizados), `Garage` (`open=True closed=True`) y `Restart`, sin AV. El
   timbre de la cabina resultó ser la fase de 1880 ms de `CPhoneInfo::Update` (§5.22), no la
-  reutilización del handle. Los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
-  pendientes. El catálogo de Fase 1
+  reutilización del handle. La demo **0.5.3** añade el lote de vehículos especiales con **V**
+  (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) y quedó **`Verified`** en partida el 2026-12-03. En 0.5.2 ya
+  se vieron bien el helicóptero, el `deaddodo` y el tanque; 0.5.3 corrigió el barco, que aparecía
+  bajo el mapa porque el agua se detectaba como “no hay suelo” (§5.26 de
+  `docs/gameplay-implementacion.md`). El
+  catálogo de Fase 1
   (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) quedó **Verified** con
   el tour **G** de `VCGameplayDemo` (log y confirmación visual).
   `VCTerritory` se retiró como mod. Ver

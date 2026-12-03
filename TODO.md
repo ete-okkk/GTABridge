@@ -6,10 +6,8 @@
 
 ## Abierto
 
-Nada abierto. El timbre de la cabina se cerró el 2026-12-03: era la fase de 1880 ms de
-`CPhoneInfo::Update`, no la reutilización del handle. La demo 0.4.6 alinea el encendido con la
-mitad silenciosa y el lote **B** quedó `Verified` (ver `docs/gameplay-implementacion.md` §5.22
-y §6.8).
+- Nada pendiente del lote de vehículos especiales: se cerró en partida el 2026-12-03 con la demo
+  0.5.3, incluido el barco (§5.26 y §6.9 de `docs/gameplay-implementacion.md`).
 
 ## Notas
 
@@ -17,6 +15,5 @@ y §6.8).
   desde que se pulsa **B** hasta que suena pueden pasar hasta ~1,9 s. Cada lote tarda ~10 s.
 - El garaje de la demo se crea en `(-1600, 1600, 20)`, fuera del mapa y sin puerta física: es
   invisible a propósito; se valida por las consultas `IsOpen`/`IsClosed`, no yendo a mirarlo.
-- Pendientes de una pasada específica, sin entrada propia todavía: vehículos especiales
-  (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) y clases que faltan (`Pad`, `CarGenerator`, `Cutscene`,
-  `ObjectPath`).
+- Pendientes sin entrada propia todavía: las clases que faltan (`Pad`, `CarGenerator`,
+  `Cutscene`, `ObjectPath`).

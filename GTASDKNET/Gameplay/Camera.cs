@@ -8,6 +8,24 @@ namespace GTASDK.Gameplay
     /// </summary>
     public static class Camera
     {
+        /// <summary>Standard on-foot camera (<c>MODE_FOLLOWPED</c>).</summary>
+        public const int ModeFollowPed = 4;
+
+        /// <summary>Fixed camera (<c>MODE_FIXED</c>).</summary>
+        public const int ModeFixed = 15;
+
+        /// <summary>Standard vehicle camera, also used by helis and planes (<c>MODE_CAM_ON_A_STRING</c>).</summary>
+        public const int ModeCamOnAString = 18;
+
+        /// <summary>Boat camera (<c>MODE_BEHINDBOAT</c>).</summary>
+        public const int ModeBehindBoat = 22;
+
+        /// <summary>Interpolate from the current shot to the new one.</summary>
+        public const int SwitchSmooth = 1;
+
+        /// <summary>Cut straight to the new shot.</summary>
+        public const int SwitchJumpCut = 2;
+
         /// <summary>Hands the camera back to the game.</summary>
         public static void Restore()
         {
@@ -79,7 +97,12 @@ namespace GTASDK.Gameplay
         }
 
         /// <summary>Points the script camera at a fixed position.</summary>
-        public static void PointAt(CVector position, int switchStyle = 0)
+        /// <param name="position">World position to look at.</param>
+        /// <param name="switchStyle">
+        /// <see cref="SwitchSmooth"/> or <see cref="SwitchJumpCut"/>. Never pass <c>0</c>:
+        /// the VC camera only understands those two values and otherwise ignores the command.
+        /// </param>
+        public static void PointAt(CVector position, int switchStyle = SwitchJumpCut)
         {
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.POINT_CAMERA_AT_POINT,
@@ -87,14 +110,19 @@ namespace GTASDK.Gameplay
         }
 
         /// <summary>Points the script camera at the player.</summary>
-        public static void PointAtPlayer(int mode = 0, int switchStyle = 0)
+        /// <param name="mode">Camera mode; defaults to <see cref="ModeFollowPed"/>.</param>
+        /// <param name="switchStyle"><see cref="SwitchSmooth"/> or <see cref="SwitchJumpCut"/>.</param>
+        public static void PointAtPlayer(int mode = ModeFollowPed, int switchStyle = SwitchJumpCut)
         {
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.POINT_CAMERA_AT_PLAYER, 0, mode, switchStyle);
         }
 
         /// <summary>Points the script camera at a ped.</summary>
-        public static void PointAt(Ped ped, int mode = 0, int switchStyle = 0)
+        /// <param name="ped">Ped to follow.</param>
+        /// <param name="mode">Camera mode; defaults to <see cref="ModeFollowPed"/>.</param>
+        /// <param name="switchStyle"><see cref="SwitchSmooth"/> or <see cref="SwitchJumpCut"/>.</param>
+        public static void PointAt(Ped ped, int mode = ModeFollowPed, int switchStyle = SwitchJumpCut)
         {
             if (ped.Exists)
             {
@@ -103,8 +131,19 @@ namespace GTASDK.Gameplay
             }
         }
 
-        /// <summary>Points the script camera at a vehicle.</summary>
-        public static void PointAt(Car car, int mode = 0, int switchStyle = 0)
+        /// <summary>
+        /// Points the script camera at a vehicle. Boats need <see cref="ModeBehindBoat"/>:
+        /// pass it explicitly, the default is the car/heli/plane camera.
+        /// </summary>
+        /// <param name="car">Vehicle to follow.</param>
+        /// <param name="mode">
+        /// Camera mode. The default is <see cref="ModeCamOnAString"/> on purpose: in VC,
+        /// <c>MODE_NONE</c> (0) is resolved against the <b>previous</b> entity, so a ped on
+        /// screen turns a vehicle request into the on-foot camera and leaves the view frozen.
+        /// </param>
+        /// <param name="switchStyle"><see cref="SwitchSmooth"/> or <see cref="SwitchJumpCut"/>.</param>
+        public static void PointAt(Car car, int mode = ModeCamOnAString,
+            int switchStyle = SwitchJumpCut)
         {
             if (car.Exists)
             {

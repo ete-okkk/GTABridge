@@ -10,9 +10,21 @@ namespace GTASDK.Gameplay
     public static class Rc
     {
         /// <summary>Gives the player control of an RC car at a position and heading.</summary>
+        /// <remarks>
+        /// The game moves the camera and the controls to an <c>rcbandit</c>. That model must be
+        /// loaded first (<c>yield return Streaming.LoadModel("rcbandit")</c>): opcode
+        /// <c>010C</c> does not request it and the game may crash if it is not in memory. The
+        /// command is meant to be used while the player is inside a vehicle; on foot the player
+        /// stays controllable while the RC car also responds.
+        /// </remarks>
         public static void GiveCar(CVector position, float headingDegrees)
         {
             GameplayRuntime.EnsureGameThread();
+
+            Model bandit = Model.Find("rcbandit");
+            if (!Streaming.HasModelLoaded(bandit))
+                throw GameplayException.ModelNotLoaded("Rc.GiveCar", bandit);
+
             ScriptCall.Call(ScriptCommands.GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER,
                 Player.Local.Index, position.X, position.Y, position.Z, headingDegrees);
         }
@@ -156,6 +168,13 @@ namespace GTASDK.Gameplay
     public static class Plane
     {
         /// <summary>Makes the AI fly the plane to a position.</summary>
+        /// <remarks>
+        /// Opcode <c>04D2</c> only works on a real AI plane. In Vice City the stock
+        /// <c>plane</c> models are <c>deaddodo</c>/<c>airtrain</c>, which are <c>CPlane</c> and follow
+        /// <c>data/paths/flight*.dat</c>: the call is safe but the path wins. <c>skimmer</c> is a
+        /// <c>CBoat</c> and <c>dodo</c> is not in the VC <c>.ide</c>, so there is no free AI plane to
+        /// steer with this command.
+        /// </remarks>
         public static void GotoCoords(Car plane, CVector position, int speed)
         {
             Require(plane, "Plane.GotoCoords");

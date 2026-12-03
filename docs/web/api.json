@@ -1,5 +1,5 @@
 {
- "count": 375,
+ "count": 376,
  "types": [
   {
    "id": "_CMatrix",
@@ -1383,7 +1383,7 @@
    "summary": "Boat commands (Sanny's Boat class) on a .",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
-   "line": 123,
+   "line": 135,
    "members": [
     {
      "kind": "method",
@@ -2490,6 +2490,78 @@
    "line": 9,
    "members": [
     {
+     "kind": "field",
+     "name": "ModeFollowPed",
+     "type": "int",
+     "init": "4",
+     "sig": "public const int ModeFollowPed = 4;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Standard on-foot camera ( MODE_FOLLOWPED ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "ModeFixed",
+     "type": "int",
+     "init": "15",
+     "sig": "public const int ModeFixed = 15;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Fixed camera ( MODE_FIXED ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "ModeCamOnAString",
+     "type": "int",
+     "init": "18",
+     "sig": "public const int ModeCamOnAString = 18;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Standard vehicle camera, also used by helis and planes ( MODE_CAM_ON_A_STRING ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "ModeBehindBoat",
+     "type": "int",
+     "init": "22",
+     "sig": "public const int ModeBehindBoat = 22;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Boat camera ( MODE_BEHINDBOAT ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "SwitchSmooth",
+     "type": "int",
+     "init": "1",
+     "sig": "public const int SwitchSmooth = 1;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Interpolate from the current shot to the new one.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "SwitchJumpCut",
+     "type": "int",
+     "init": "2",
+     "sig": "public const int SwitchJumpCut = 2;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Cut straight to the new shot.",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Restore",
      "returns": "void",
@@ -2676,18 +2748,16 @@
        "name": "position",
        "type": "CVector",
        "mods": [],
-       "summary": "Posición.",
-       "auto": true
+       "summary": "World position to look at."
       },
       {
        "name": "switchStyle",
        "type": "int",
        "mods": [],
-       "summary": "Switch style.",
-       "auto": true
+       "summary": "or . Never pass 0 : the VC camera only understands those two values and otherwise ignores the command."
       }
      ],
-     "sig": "public static void PointAt(CVector position, int switchStyle = 0)",
+     "sig": "public static void PointAt(CVector position, int switchStyle = SwitchJumpCut)",
      "isStatic": true,
      "summary": "Points the script camera at a fixed position.",
      "returnsDoc": "",
@@ -2702,18 +2772,16 @@
        "name": "mode",
        "type": "int",
        "mods": [],
-       "summary": "Mode.",
-       "auto": true
+       "summary": "Camera mode; defaults to ."
       },
       {
        "name": "switchStyle",
        "type": "int",
        "mods": [],
-       "summary": "Switch style.",
-       "auto": true
+       "summary": "or ."
       }
      ],
-     "sig": "public static void PointAtPlayer(int mode = 0, int switchStyle = 0)",
+     "sig": "public static void PointAtPlayer(int mode = ModeFollowPed, int switchStyle = SwitchJumpCut)",
      "isStatic": true,
      "summary": "Points the script camera at the player.",
      "returnsDoc": "",
@@ -2728,25 +2796,22 @@
        "name": "ped",
        "type": "Ped",
        "mods": [],
-       "summary": "Ped.",
-       "auto": true
+       "summary": "Ped to follow."
       },
       {
        "name": "mode",
        "type": "int",
        "mods": [],
-       "summary": "Mode.",
-       "auto": true
+       "summary": "Camera mode; defaults to ."
       },
       {
        "name": "switchStyle",
        "type": "int",
        "mods": [],
-       "summary": "Switch style.",
-       "auto": true
+       "summary": "or ."
       }
      ],
-     "sig": "public static void PointAt(Ped ped, int mode = 0, int switchStyle = 0)",
+     "sig": "public static void PointAt(Ped ped, int mode = ModeFollowPed, int switchStyle = SwitchJumpCut)",
      "isStatic": true,
      "summary": "Points the script camera at a ped.",
      "returnsDoc": "",
@@ -41199,6 +41264,42 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "PlaneId",
+     "type": "short",
+     "accessors": "get; set;",
+     "sig": "public short PlaneId { get; set; }",
+     "isStatic": false,
+     "summary": "Índice de ruta ( m_nPlaneId , 0x2A0). El constructor nativo no lo inicializa.",
+     "valueDoc": "",
+     "note": "",
+     "offset": "0x2a0"
+    },
+    {
+     "kind": "property",
+     "name": "CurrentPathNode",
+     "type": "short",
+     "accessors": "get; set;",
+     "sig": "public short CurrentPathNode { get; set; }",
+     "isStatic": false,
+     "summary": "Nodo actual de la ruta ( m_nCurPathNode , 0x2A4).",
+     "valueDoc": "",
+     "note": "",
+     "offset": "0x2a4"
+    },
+    {
+     "kind": "property",
+     "name": "IsTempPlane",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool IsTempPlane { get; set; }",
+     "isStatic": false,
+     "summary": "Marca de avión temporal de CPlane::UpdatePlanes (0x2B3).",
+     "valueDoc": "",
+     "note": "",
+     "offset": "0x2b3"
+    },
+    {
      "kind": "constructor",
      "name": "CPlane",
      "returns": "",
@@ -63859,6 +63960,351 @@
    "size": null
   },
   {
+   "id": "CWaterLevel",
+   "name": "CWaterLevel",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTASDK.ViceCity",
+   "base": null,
+   "summary": "CWaterLevel wrapper (Vice City 1.0 EN). Solo las consultas de nivel de agua; la malla, las olas y el render siguen en el juego. Direcciones verificadas contra plugin-sdk / gtamods (VC 1.0 EN).",
+   "remarks": "La tabla interna del juego es un grid de 128×128 sectores de 32×32 unidades que cubre x ∈ [-2448, 1648) e y ∈ [-2048, 2048) (el eje X va desplazado por ). El binario de VC 1.0 no comprueba los índices: un punto fuera de ese rango lee fuera de la tabla. Esta clase valida el punto antes de llamar a la función nativa.",
+   "file": "GTASDKNET/ViceCity/CWaterLevel.cs",
+   "line": 18,
+   "members": [
+    {
+     "kind": "field",
+     "name": "SmallSectorSize",
+     "type": "float",
+     "init": "32.0f",
+     "sig": "public const float SmallSectorSize = 32.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Tamaño de un sector de la tabla de agua.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "NumSmallSectors",
+     "type": "int",
+     "init": "128",
+     "sig": "public const int NumSmallSectors = 128;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Número de sectores por eje ( MAX_SMALL_SECTORS ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "WaterXOffset",
+     "type": "float",
+     "init": "400.0f",
+     "sig": "public const float WaterXOffset = 400.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Desplazamiento del eje X de la tabla ( WATER_X_OFFSET ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "WaterZOffset",
+     "type": "float",
+     "init": "0.5f",
+     "sig": "public const float WaterZOffset = 0.5f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Altura a la que se crea una entidad flotante ( WATER_Z_OFFSET ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "NoWater",
+     "type": "sbyte",
+     "init": "-128",
+     "sig": "public const sbyte NoWater = -128;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Valor de aWaterFineBlockList para un sector sin agua.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "QueryMinX",
+     "type": "float",
+     "init": "-2448.0f",
+     "sig": "public const float QueryMinX = -2448.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Primer X con sector válido (y + ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "QueryMaxX",
+     "type": "float",
+     "init": "1648.0f",
+     "sig": "public const float QueryMaxX = 1648.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Primer X fuera de la tabla.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "QueryMinY",
+     "type": "float",
+     "init": "-2048.0f",
+     "sig": "public const float QueryMinY = -2048.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Primer Y con sector válido.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "QueryMaxY",
+     "type": "float",
+     "init": "2048.0f",
+     "sig": "public const float QueryMaxY = 2048.0f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Primer Y fuera de la tabla.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsInWaterTable",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsInWaterTable(float x, float y)",
+     "isStatic": true,
+     "summary": "True si , cae dentro de la tabla de agua. Fuera de este rectángulo las funciones nativas leen fuera de límites.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetWaterLevel",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Z.",
+       "auto": true
+      },
+      {
+       "name": "level",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Nivel.",
+       "auto": true
+      },
+      {
+       "name": "dontCheckZ",
+       "type": "bool",
+       "mods": [],
+       "summary": "Si es false , devuelve false cuando el agua está más de 3 m por encima de (el punto queda muy por debajo de la superficie)."
+      }
+     ],
+     "sig": "public static bool GetWaterLevel(float x, float y, float z, out float level, bool dontCheckZ)",
+     "isStatic": true,
+     "summary": "Nivel de agua con olas en el punto ( CWaterLevel::GetWaterLevel , 0x5C2C80).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x5c2c80"
+    },
+    {
+     "kind": "method",
+     "name": "GetWaterLevel",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Z.",
+       "auto": true
+      },
+      {
+       "name": "level",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Nivel.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool GetWaterLevel(float x, float y, float z, out float level)",
+     "isStatic": true,
+     "summary": "Nivel de agua con olas y comprobación de Z (comportamiento del opcode).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetWaterLevelNoWaves",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "level",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Nivel.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool GetWaterLevelNoWaves(float x, float y, out float level)",
+     "isStatic": true,
+     "summary": "Nivel de agua sin olas ( CWaterLevel::GetWaterLevelNoWaves , 0x5C2BE0). Es el valor estable de la tabla e ignora la Z: úsalo para saber si un punto es agua y a qué altura está la superficie.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetWaterLevelNoWaves",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Z.",
+       "auto": true
+      },
+      {
+       "name": "level",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Nivel.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool GetWaterLevelNoWaves(float x, float y, float z, out float level)",
+     "isStatic": true,
+     "summary": "Nivel de agua sin olas con la firma nativa completa (incluye , que la función ignora).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x5c2be0"
+    },
+    {
+     "kind": "method",
+     "name": "IsWaterAt",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsWaterAt(float x, float y)",
+     "isStatic": true,
+     "summary": "True si la tabla marca agua en , .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "CWeapon",
    "name": "CWeapon",
    "kind": "class",
@@ -75857,7 +76303,7 @@
    "summary": "Helicopter commands (Sanny's Heli class) on a .",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
-   "line": 76,
+   "line": 88,
    "members": [
     {
      "kind": "method",
@@ -84988,7 +85434,7 @@
    "summary": "Plane commands (Sanny's Plane class) on a .",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
-   "line": 156,
+   "line": 168,
    "members": [
     {
      "kind": "method",
@@ -98030,7 +98476,7 @@
    "summary": "Tank commands (Sanny's Tank class) on a .",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/SpecialVehicles.cs",
-   "line": 168,
+   "line": 187,
    "members": [
     {
      "kind": "method",

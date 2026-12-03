@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Windows.Forms;
 using GTASDK;
@@ -22,13 +23,16 @@ namespace VCGameplayDemo
     ///     <see cref="Audio"/>, also inside a <see cref="MissionScope"/>.</item>
     ///   <item>Run the stateful batch with <b>B</b>: <see cref="Gang"/>, <see cref="Txd"/>,
     ///     <see cref="Phone"/>, <see cref="Garage"/> and <see cref="Restart"/>.</item>
+    ///   <item>Run the special-vehicle batch with <b>V</b>: <see cref="Rc"/>, <see cref="Heli"/>,
+    ///     <see cref="Boat"/>, <see cref="Plane"/> and <see cref="Tank"/> on throwaway vehicles.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.6", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,B",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.5.3", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B,V",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
-            "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
+            "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
+            "especiales y wait.")]
     public sealed class GameplayDemoScript : Script
     {
         private static readonly string[] ObjectCandidates =
@@ -120,7 +124,8 @@ namespace VCGameplayDemo
 
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
-                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, B = estado, U = salir.", 8000);
+                Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, " +
+                    "B = estado, V = vehículos especiales, U = salir.", 8000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -202,6 +207,13 @@ namespace VCGameplayDemo
                         // Stateful batch: gang table, txd, phone, garage and restart. It reads
                         // before writing so the world ends the pass exactly as it started.
                         yield return StatefulTour();
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.V))
+                    {
+                        // Special vehicles: RC, heli, boat, plane and tank. Each command runs on
+                        // a throwaway vehicle and the RC block restores the player and flags.
+                        yield return SpecialVehicleTour();
                     }
 
                     territories.Update(Game.Player.Placement.pos);
@@ -559,6 +571,529 @@ namespace VCGameplayDemo
             Text.Print("Lote de estado: gang, txd, teléfono, " + garageState +
                 " y restart probados.", 6000);
             Diagnostics.Info("GTASDK.Gameplay: lote de estado terminado");
+        }
+
+        /// <summary>
+        /// Special vehicles: <see cref="Rc"/>, <see cref="Heli"/>, <see cref="Boat"/>,
+        /// <see cref="Plane"/> and <see cref="Tank"/>. Every one of them changes global engine
+        /// state (RC mode, autopilot, contact detonation), so each command runs on a throwaway
+        /// vehicle inside a <see cref="MissionScope"/>; the RC block also restores the player,
+        /// the detonation flags and the wanted level in a <c>finally</c>.
+        /// </summary>
+        private IEnumerator SpecialVehicleTour()
+        {
+            CVector origin = Game.Player.Placement.pos;
+            CVector forward = HorizontalForward(origin);
+
+            Diagnostics.Info("GTASDK.Gameplay: vehículos especiales desde " +
+                origin.X.ToString("0.0") + ", " + origin.Y.ToString("0.0"));
+            Text.Print("Vehículos especiales: RC, helicóptero, barco, avión y tanque.", 5000);
+
+            int wanted = Player.Local.WantedLevel;
+            bool playerInPlatform = false;
+            bool rcActive = false;
+            bool cameraHeld = false;
+            Car platform = default(Car);
+
+            using (MissionScope.Begin("Especiales"))
+            {
+                try
+                {
+                    // --- RC -------------------------------------------------------
+                    // 010C is meant for a player who is inside a vehicle, and both 010C and
+                    // 046E crash if the RC model is not loaded. Warp the player into a
+                    // throwaway car instead of touching the car the user may be driving.
+                    if (Player.Local.Ped.IsOnFoot)
+                    {
+                        Text.Print("RC: cargando landstal, rcbandit y rcgoblin...", 4000);
+                        yield return Streaming.LoadModel("landstal");
+                        yield return Streaming.LoadModel("rcbandit");
+                        yield return Streaming.LoadModel("rcgoblin");
+
+                        CVector platformPosition = GroundPoint(origin, forward, 3f);
+                        platform = Car.Create("landstal", platformPosition, 0f);
+                        Player.Local.WarpIntoCar(platform);
+                        playerInPlatform = true;
+                        yield return WaitWithAbort(0.5f);
+
+                        Rc.SetDetonate(false);
+                        Rc.SetDetonateOnContact(false);
+
+                        // CRemote::GivePlayerRemoteControlledCar always creates a CAutomobile
+                        // and snaps it to the ground, so keep the Bandit far enough away that
+                        // blowing it up cannot reach the player (0409 is a real explosion).
+                        CVector rcPosition = GroundPoint(origin, forward, 30f);
+                        Rc.GiveCar(rcPosition, 0f);
+                        rcActive = true;
+                        yield return WaitWithAbort(1f);
+                        Car rcCar = Rc.GetCar();
+                        LogSpecialVehicle("rc 010C (bandit)", rcCar);
+                        int rcCarHandle = rcCar.Handle;
+
+                        Rc.SetDetonate(true);
+                        Rc.SetDetonateOnContact(false);
+                        Diagnostics.Info("GTASDK.Gameplay: rc 048A/04D6 detonate=true contacto=false");
+                        Rc.BlowUpBuggy();
+                        yield return WaitWithAbort(3f);
+                        rcActive = false;
+                        Car afterBlow = Rc.GetCar();
+                        Diagnostics.Info("GTASDK.Gameplay: rc 0409 detonado; coche=" + afterBlow +
+                            " mismo=" + (afterBlow.Exists && afterBlow.Handle == rcCarHandle));
+                        // The RC explosion counts as the player's action; drop the stars so the
+                        // rest of the batch is not interrupted by cops. The finally restores
+                        // whatever level the player had before pressing V.
+                        Player.Local.ClearWantedLevel();
+
+                        // 046E with a different RC model, and the quiet exit (04DB). Keep it
+                        // close so the log proves the model substitution; no explosion here.
+                        Rc.SetDetonate(false);
+                        Rc.SetDetonateOnContact(false);
+                        CVector goblinPosition = GroundPoint(origin, forward, 12f);
+                        Rc.GiveModel("rcgoblin", goblinPosition, 0f);
+                        rcActive = true;
+                        yield return WaitWithAbort(1f);
+                        Car rcGoblin = Rc.GetCar();
+                        LogSpecialVehicle("rc 046E (goblin)", rcGoblin);
+                        int rcGoblinHandle = rcGoblin.Handle;
+
+                        Rc.RemoveBuggy();
+                        yield return WaitWithAbort(3f);
+                        rcActive = false;
+                        Car afterRemove = Rc.GetCar();
+                        Diagnostics.Info("GTASDK.Gameplay: rc 04DB salido; coche=" + afterRemove +
+                            " mismo=" + (afterRemove.Exists && afterRemove.Handle == rcGoblinHandle));
+
+                        // Back on foot for the rest of the batch: a player left in the
+                        // platform car could drive it into the tank or the heli.
+                        if (!_stopRequested)
+                        {
+                            Player.Local.WarpFromCarTo(origin);
+                            playerInPlatform = false;
+                            yield return WaitWithAbort(0.3f);
+                            platform.Delete();
+                        }
+                    }
+                    else
+                    {
+                        Diagnostics.Warn("GTASDK.Gameplay: RC omitido; pulsa V a pie (010C " +
+                            "espera al jugador en un vehículo y la demo lo mete ella misma).");
+                        Text.Print("RC omitido: baja del coche y pulsa V otra vez.", 5000);
+                    }
+
+                    // --- Heli -----------------------------------------------------
+                    if (!_stopRequested)
+                    {
+                        Text.Print("Helicóptero: cargando hunter (espera el rotor)...", 4000);
+                        yield return Streaming.LoadModel("hunter");
+
+                        // CAutomobile::ProcessControl only spins the rotor up to 0.22 at
+                        // 0.001 per frame, and CCarCtrl::SteerAIHeliTowardsTargetCoors does
+                        // nothing until m_aWheelSpeed[1] > 0.15. Spawned 50 m up, the Hunter
+                        // hit the ground before the rotor was ready. Start just above the
+                        // road, let it spin up on screen and only then fly with 04A2.
+                        CVector heliStart = GroundPoint(origin, forward, 35f);
+                        heliStart.Z += 1.5f;
+                        CVector heliTarget = AirPoint(origin, forward, 110f, 35f);
+                        Car heli = Car.Create("hunter", heliStart, 0f);
+                        Blip.AddForCar(heli, BlipColor.Cyan);
+                        Camera.PointAt(heli, Camera.ModeCamOnAString, Camera.SwitchJumpCut);
+                        cameraHeld = true;
+                        LogSpecialVehicle("heli creado (hunter)", heli);
+
+                        Heli.SetStabiliser(heli, true);
+                        Heli.SetOrientation(heli, 90f);
+                        yield return WaitWithAbort(0.5f);
+                        Heli.ClearOrientation(heli);
+                        Diagnostics.Info("GTASDK.Gameplay: heli 04DF/04D0/04D1 estabilizador y " +
+                            "orientación aplicados");
+                        LogCamera("heli", heli);
+
+                        CVector heliBefore = heli.Exists ? heli.Position : heliStart;
+                        Heli.GotoCoords(heli, heliTarget, 30);
+                        yield return WaitWithAbort(3f);
+                        LogSpecialVehicle("heli 3 s de 04A2 (rotor)", heli, heliBefore);
+                        yield return WaitWithAbort(4f);
+                        LogSpecialVehicle("heli 7 s de 04A2 (vuelo)", heli, heliBefore);
+
+                        Heli.FireHunterGun(heli);
+                        yield return WaitWithAbort(0.5f);
+                        Heli.MakeComeCrashingDown(heli);
+                        yield return WaitWithAbort(2.5f);
+                        LogSpecialVehicle("heli tras 0564", heli);
+                        Camera.RestoreJumpCut();
+                        cameraHeld = false;
+                        heli.Delete();
+                        Diagnostics.Info("GTASDK.Gameplay: heli ejercitado (04A2/04D0/04D1/" +
+                            "04DF/0541/0564)");
+                    }
+
+                    // --- Boat -----------------------------------------------------
+                    CVector water = default(CVector);
+                    bool hasWater = !_stopRequested && TryFindWaterNear(origin, out water);
+                    if (!_stopRequested)
+                    {
+                        if (hasWater)
+                        {
+                            Text.Print("Barco: cargando speeder...", 4000);
+                            yield return Streaming.LoadModel("speeder");
+
+                            // The search already returned the surface level (no waves) plus
+                            // WATER_Z_OFFSET, so the hull starts floating. Use the boat camera
+                            // (MODE_BEHINDBOAT); MODE_CAM_ON_A_STRING is for land/air vehicles.
+                            CVector boatStart = water;
+                            Car boat = Car.Create("speeder", boatStart, 0f);
+                            Blip.AddForCar(boat, BlipColor.LightBlue);
+                            Camera.PointAt(boat, Camera.ModeBehindBoat, Camera.SwitchJumpCut);
+                            cameraHeld = true;
+                            LogSpecialVehicle("barco creado (speeder)", boat);
+                            Diagnostics.Info("GTASDK.Gameplay: barco en agua detectada en " +
+                                water.X.ToString("0.0") + ", " + water.Y.ToString("0.0") +
+                                " (nivel " + (water.Z - CWaterLevel.WaterZOffset).ToString("0.0") +
+                                ", a " + HorizontalDistance(origin, water).ToString("0") + " m)");
+                            yield return WaitWithAbort(0.3f);
+                            LogCamera("barco", boat);
+
+                            CVector outward = HorizontalDirection(origin, water);
+                            CVector boatTarget = new CVector(water.X + outward.X * 80f,
+                                water.Y + outward.Y * 80f, water.Z);
+                            Boat.SetCruiseSpeed(boat, 20f);
+                            CVector boatBefore = boat.Exists ? boat.Position : boatStart;
+                            Boat.Goto(boat, boatTarget);
+                            yield return WaitWithAbort(3f);
+                            LogSpecialVehicle("barco tras 3 s de 02D3", boat, boatBefore);
+
+                            Boat.Anchor(boat, true);
+                            yield return WaitWithAbort(0.5f);
+                            Boat.Anchor(boat, false);
+                            Boat.Stop(boat);
+                            Diagnostics.Info("GTASDK.Gameplay: barco 0323/02D4 anclado, " +
+                                "desanclado y motor apagado");
+                            Camera.RestoreJumpCut();
+                            cameraHeld = false;
+                            boat.Delete();
+                        }
+                        else
+                        {
+                            Diagnostics.Warn("GTASDK.Gameplay: sin agua a menos de 640 m; " +
+                                "el barco se omite. Pulsa V cerca de la costa para probarlo.");
+                            Text.Print("Barco omitido: no hay agua cerca. Prueba V en la costa.",
+                                5000);
+                        }
+                    }
+
+                    // --- Plane ----------------------------------------------------
+                    if (!_stopRequested)
+                    {
+                        Text.Print("Avión: cargando deaddodo...", 4000);
+                        yield return Streaming.LoadModel("deaddodo");
+
+                        // In VC the only `plane` model is `deaddodo` (a CPlane tied to
+                        // data/paths/flight2.dat); `skimmer` is a CBoat and `dodo` is not in
+                        // the stock .ide. 04D2 can be called on the CPlane without an AV, but
+                        // CPlane::ProcessControl always wins and keeps it on the banner route.
+                        // Let the first frame snap it to that route before focusing the camera.
+                        CVector planeStart;
+                        if (hasWater)
+                            planeStart = new CVector(water.X, water.Y, 100f);
+                        else
+                            planeStart = new CVector(origin.X, origin.Y, origin.Z + 120f);
+                        CVector planeTarget = new CVector(planeStart.X + forward.X * 250f,
+                            planeStart.Y + forward.Y * 250f, planeStart.Z);
+                        Car plane = Car.Create("deaddodo", planeStart, 0f);
+                        Blip.AddForCar(plane, BlipColor.Magenta);
+                        yield return WaitWithAbort(0.5f);
+                        Camera.PointAt(plane, Camera.ModeCamOnAString, Camera.SwitchJumpCut);
+                        cameraHeld = true;
+                        yield return WaitWithAbort(0.3f);
+                        LogCamera("avión", plane);
+                        LogSpecialVehicle("avión en ruta de pancarta (deaddodo)", plane);
+
+                        CVector planeBefore = plane.Exists ? plane.Position : planeStart;
+                        Plane.GotoCoords(plane, planeTarget, 40);
+                        yield return WaitWithAbort(1f);
+                        LogSpecialVehicle("avión 1 s de 04D2", plane, planeBefore);
+                        yield return WaitWithAbort(2f);
+                        LogSpecialVehicle("avión 3 s de 04D2 (ruta CPlane)", plane, planeBefore);
+                        Camera.RestoreJumpCut();
+                        cameraHeld = false;
+                        plane.Delete();
+                        Diagnostics.Info("GTASDK.Gameplay: avión ejercitado (04D2) sobre CPlane; " +
+                            "la ruta flight2.dat manda sobre el destino");
+                    }
+
+                    // --- Tank -----------------------------------------------------
+                    if (!_stopRequested)
+                    {
+                        Text.Print("Tanque: cargando rhino...", 4000);
+                        yield return Streaming.LoadModel("rhino");
+
+                        // In front of the player, not off to the right, and long enough to
+                        // actually see it (the old 0.3 s hold was impossible to notice).
+                        CVector tankPosition = GroundPoint(origin, forward, 14f);
+                        tankPosition.Z += 0.5f;
+                        Car tank = Car.Create("rhino", tankPosition, 0f);
+                        Blip.AddForCar(tank, BlipColor.Red);
+                        Camera.PointAt(tank, Camera.ModeCamOnAString, Camera.SwitchJumpCut);
+                        cameraHeld = true;
+                        yield return WaitWithAbort(0.3f);
+                        LogCamera("tanque", tank);
+                        LogSpecialVehicle("tanque creado (rhino)", tank);
+
+                        Tank.SetDetonateCars(tank, true);
+                        yield return WaitWithAbort(2f);
+                        Diagnostics.Info("GTASDK.Gameplay: tanque 0493 contacto=true");
+                        Tank.SetDetonateCars(tank, false);
+                        yield return WaitWithAbort(2f);
+                        Diagnostics.Info("GTASDK.Gameplay: tanque 0493 contacto=false");
+                        Camera.RestoreJumpCut();
+                        cameraHeld = false;
+                        tank.Delete();
+                    }
+
+                    if (!_stopRequested)
+                    {
+                        Diagnostics.Info("GTASDK.Gameplay: vehículos especiales terminados; el " +
+                            "scope limpia coches y modelos");
+                        Text.Print("Vehículos especiales probados: RC, helicóptero, barco, " +
+                            "avión y tanque.", 6000);
+                    }
+                }
+                finally
+                {
+                    if (Game.IsPlaying)
+                    {
+                        try
+                        {
+                            // The script camera is an override; leaving it attached to a
+                            // car that the scope is about to delete would leave a dangling
+                            // target.
+                            if (cameraHeld)
+                            {
+                                Camera.RestoreJumpCut();
+                                cameraHeld = false;
+                            }
+
+                            // Leaving RC mode is mandatory: otherwise the camera stays on the
+                            // RC vehicle even after the demo has ended.
+                            if (rcActive)
+                            {
+                                Diagnostics.Info("GTASDK.Gameplay: saliendo del modo RC en la " +
+                                    "limpieza");
+                                Rc.RemoveBuggy();
+                            }
+
+                            Rc.SetDetonate(false);
+                            Rc.SetDetonateOnContact(false);
+
+                            if (playerInPlatform && Player.Local.Exists)
+                                Player.Local.WarpFromCarTo(origin);
+
+                            Player.Local.SetWantedLevel(wanted);
+                        }
+                        catch (Exception e)
+                        {
+                            Diagnostics.Warn("GTASDK.Gameplay: limpieza de vehículos " +
+                                "especiales: " + e.Message);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Waits for game time while keeping <b>U</b> alive. The plain <see cref="Wait.Ms"/>
+        /// does not look at the keyboard, and the RC sequence needs an abort that still runs
+        /// the <c>finally</c> that leaves RC mode.
+        /// </summary>
+        private IEnumerator WaitWithAbort(float seconds)
+        {
+            int steps = (int)(seconds * 10f);
+            for (int i = 0; i < steps; i++)
+            {
+                if (!Game.IsPlaying || _stopRequested)
+                    yield break;
+
+                if (Game.Input.IsKeyJustPressed(Keys.U))
+                {
+                    _stopRequested = true;
+                    yield break;
+                }
+
+                yield return Wait.Ms(100);
+            }
+        }
+
+        /// <summary>A ground-level point <paramref name="meters"/> ahead of the player.</summary>
+        private static CVector GroundPoint(CVector origin, CVector forward, float meters)
+        {
+            CVector point = new CVector(origin.X + forward.X * meters,
+                origin.Y + forward.Y * meters, 0f);
+            point.Z = World.GroundZ(point.X, point.Y) + 0.5f;
+            return point;
+        }
+
+        /// <summary>An airborne point <paramref name="meters"/> ahead and above the ground.</summary>
+        private static CVector AirPoint(CVector origin, CVector forward, float meters,
+            float height)
+        {
+            CVector point = new CVector(origin.X + forward.X * meters,
+                origin.Y + forward.Y * meters, 0f);
+            point.Z = World.GroundZ(point.X, point.Y) + height;
+            return point;
+        }
+
+        /// <summary>Normalised 2D direction from <paramref name="from"/> to <paramref name="to"/>.</summary>
+        private static CVector HorizontalDirection(CVector from, CVector to)
+        {
+            float dx = to.X - from.X;
+            float dy = to.Y - from.Y;
+            float length = (float)System.Math.Sqrt((double)dx * dx + (double)dy * dy);
+            if (length < 0.0001f)
+                return new CVector(0f, 1f, 0f);
+            return new CVector(dx / length, dy / length, 0f);
+        }
+
+        /// <summary>Horizontal (X/Y) distance between two points.</summary>
+        private static float HorizontalDistance(CVector from, CVector to)
+        {
+            float dx = to.X - from.X;
+            float dy = to.Y - from.Y;
+            return (float)System.Math.Sqrt((double)dx * dx + (double)dy * dy);
+        }
+
+        /// <summary>Normalised 2D forward vector of the player, safe at 0,0.</summary>
+        private static CVector HorizontalForward(CVector origin)
+        {
+            CVector forward = Game.Player.Placement.at;
+            forward.Z = 0f;
+            float length = (float)System.Math.Sqrt((double)forward.X * forward.X +
+                (double)forward.Y * forward.Y);
+            if (length < 0.0001f)
+                return new CVector(0f, 1f, 0f);
+            return new CVector(forward.X / length, forward.Y / length, 0f);
+        }
+
+        /// <summary>
+        /// Finds open water near the player using the real water table. The old check
+        /// (<c>CWorld::FindGroundZFor3DCoord</c> returning <c>false</c>) also accepted points
+        /// outside the map, which is how the boat ended up under it.
+        /// </summary>
+        /// <remarks>
+        /// A point qualifies when <see cref="CWaterLevel.GetWaterLevelNoWaves"/> finds a water
+        /// block (surface level, no waves) <b>and</b> there is no collision above that surface
+        /// (a 32 m water sector can also contain pavement, a pier or the beach). Rings start at
+        /// 80 m and stop at 640 m so the boat lands in the sea but stays near the player. The
+        /// returned point already includes <see cref="CWaterLevel.WaterZOffset"/> so the hull
+        /// starts floating, not buried.
+        /// </remarks>
+        private static bool TryFindWaterNear(CVector origin, out CVector water)
+        {
+            IntPtr ground = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
+            try
+            {
+                for (int distance = 80; distance <= 640; distance += 80)
+                {
+                    for (int angle = 0; angle < 360; angle += 10)
+                    {
+                        double radians = angle * System.Math.PI / 180.0;
+                        float x = origin.X + (float)System.Math.Cos(radians) * distance;
+                        float y = origin.Y + (float)System.Math.Sin(radians) * distance;
+
+                        // Stay inside the playable map; off-map sectors are all ocean.
+                        if (x < CWorld.WorldMinX || x >= CWorld.WorldMaxX ||
+                            y < CWorld.WorldMinY || y >= CWorld.WorldMaxY)
+                        {
+                            continue;
+                        }
+
+                        float level;
+                        if (!CWaterLevel.GetWaterLevelNoWaves(x, y, out level))
+                            continue;
+
+                        // The water table is per 32 m sector: reject a point whose collision
+                        // reaches above the surface (shore, seawall, pier, bridge).
+                        Memory.WriteByte(ground.ToInt32(), 0);
+                        CWorld.FindGroundZFor3DCoord(x, y, level + 2f, ground);
+                        if (Memory.ReadByte(ground.ToInt32()) != 0)
+                            continue;
+
+                        water = new CVector(x, y, level + CWaterLevel.WaterZOffset);
+                        return true;
+                    }
+                }
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(ground);
+            }
+
+            water = default(CVector);
+            return false;
+        }
+
+        /// <summary>Logs handle, position, health and native appearance of a vehicle.</summary>
+        private static void LogSpecialVehicle(string phase, Car car)
+        {
+            LogSpecialVehicle(phase, car, null);
+        }
+
+        /// <summary>
+        /// Same as <see cref="LogSpecialVehicle(string,Car)"/>, plus how far it moved from
+        /// <paramref name="before"/> (used to prove the autopilot opcodes actually did something).
+        /// </summary>
+        private static void LogSpecialVehicle(string phase, Car car, CVector? before)
+        {
+            if (!car.Exists)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: " + phase + ": vehículo inválido (" +
+                    car.Handle + ")");
+                return;
+            }
+
+            CVector position = car.Position;
+            string moved = "";
+            if (before.HasValue)
+            {
+                float dx = position.X - before.Value.X;
+                float dy = position.Y - before.Value.Y;
+                float dz = position.Z - before.Value.Z;
+                float distance = (float)System.Math.Sqrt((double)dx * dx + (double)dy * dy +
+                    (double)dz * dz);
+                moved = " avance=" + distance.ToString("0.0") + "m";
+            }
+
+            Diagnostics.Info("GTASDK.Gameplay: " + phase + ": " + car +
+                " modelo=" + car.Model +
+                " pos=" + position.X.ToString("0.0") + ", " + position.Y.ToString("0.0") +
+                ", " + position.Z.ToString("0.0") +
+                " salud=" + car.Health.ToString("0") +
+                " estado=" + (car.Raw != null ? car.Raw.State.ToString() : "?") +
+                " velocidad=" + car.Speed.ToString("0.00") +
+                " tipo=" + (car.Raw != null ? car.Raw.GetVehicleAppearance().ToString() : "?") +
+                moved);
+        }
+
+        /// <summary>
+        /// Logs the real camera position relative to <paramref name="car"/> after a script-camera
+        /// change. If the camera is still next to the player, this line makes it obvious.
+        /// </summary>
+        private static void LogCamera(string phase, Car car)
+        {
+            if (!car.Exists)
+                return;
+
+            CVector cam = Camera.Position;
+            CVector position = car.Position;
+            float dx = cam.X - position.X;
+            float dy = cam.Y - position.Y;
+            float dz = cam.Z - position.Z;
+            float distance = (float)System.Math.Sqrt((double)dx * dx + (double)dy * dy +
+                (double)dz * dz);
+            Diagnostics.Info("GTASDK.Gameplay: cámara " + phase + ": cam=" +
+                cam.X.ToString("0.0") + ", " + cam.Y.ToString("0.0") + ", " +
+                cam.Z.ToString("0.0") + " vehículo=" + position.X.ToString("0.0") + ", " +
+                position.Y.ToString("0.0") + ", " + position.Z.ToString("0.0") +
+                " distancia=" + distance.ToString("0.0") + "m");
         }
 
         /// <summary>

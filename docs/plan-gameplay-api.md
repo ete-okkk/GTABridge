@@ -6,9 +6,11 @@
 > compilado y con el subconjunto de la demo validado (territorio en radar/mapa, captura, coche y
 > limpieza); el resto de métodos sigue `Implementado`. **Fase 2 cerrada en partida**:
 > `MissionScope`, `Roads`, `Zone` y el lote **B** (`Gang`, `Garage`, `Restart`, `Phone`, `Txd`)
-> están `Verified`; los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
-> `Implementado`, pendientes de una pasada específica. La bitácora de implementación, retos y
-> planos vive en [`gameplay-implementacion.md`](gameplay-implementacion.md).
+> están `Verified`; los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) también quedaron
+> `Verified` en la pasada **V** de la demo **0.5.3** (2026-12-03), con el barco corregido para usar
+> la tabla real de agua.
+> La bitácora de implementación, retos y planos vive en
+> [`gameplay-implementacion.md`](gameplay-implementacion.md).
 > **Ámbito:** GTA Vice City **1.0 EN** (build único, direcciones fijas).
 > **Runtime:** .NET Framework **4.8 / x86**, C# **7.3**.
 > **Objetivo:** que un mod ambicioso (menús, misiones, conversión total) se pueda escribir
@@ -679,9 +681,12 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > en [`gameplay-implementacion.md`](gameplay-implementacion.md).
 >
 > **Fase 2 (2026-12):** cerrada en partida. `MissionScope` + `ScriptContext`, `Roads`
-> (`RoadNode`/`StraightRoad`), `Zone` (`ZoneInfo`/`DayOrNight`) y el lote **B** (`Gang`, `Garage`,
-> `Restart`, `Phone`, `Txd`) están `Verified`; los vehículos especiales (`Rc`, `Heli`, `Boat`,
-> `Plane`, `Tank`) siguen `Implementado`. `MissionScope` registra automáticamente ped, coche,
+> (`RoadNode`/`StraightRoad`), `Zone` (`ZoneInfo`/`DayOrNight`), el lote **B** (`Gang`, `Garage`,
+> `Restart`, `Phone`, `Txd`) y el lote **V** de vehículos especiales (`Rc`, `Heli`, `Boat`,
+> `Plane`, `Tank`) están `Verified`; el detalle de los opcodes RC, del modelo obligatorio, del
+> modo de cámara de script, de la ruta de `deaddodo` y de la detección de agua con `CWaterLevel`
+> está en §5.23–§5.26 de la bitácora. `MissionScope` registra
+> automáticamente ped, coche,
 > objeto, blip, esfera, pickup, fuego y los modelos pedidos por `Streaming.LoadModel`; la limpieza
 > es por script, así que dos misiones simultáneas no se pisan. La pasada de **R** en partida
 > confirmó la creación del taxi, la limpieza automática a los 6 s y la zona real (`STREET3`,

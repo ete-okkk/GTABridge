@@ -15,8 +15,11 @@
 > **cerrado y `Verified`** el 2026-12-03 con la demo 0.4.6: `Gang` (9 slots), `Txd` (`intro`),
 > `Phone` (5 pulsaciones con timbre y sacudida sincronizados), `Garage` (`open=True closed=True`)
 > y `Restart`, sin AV. El único cabo abierto era el timbre de la cabina, que resultó ser la fase
-> de 1880 ms de `CPhoneInfo::Update` (§5.22), no la reutilización. `Rc`/`Heli`/`Boat`/`Plane`/
-> `Tank` siguen pendientes de una pasada específica. Tests puros en verde (131). Los
+> de 1880 ms de `CPhoneInfo::Update` (§5.22), no la reutilización. La demo **0.5.3** añade el
+> lote de vehículos especiales con **V** (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`) y quedó
+> **cerrado y `Verified`** en partida el 2026-12-03: helicóptero, barco, `deaddodo` y tanque
+> visibles, barco flotando tras corregir la detección de agua (§5.26) y sin AV. Tests puros en
+> verde (134). Los
 > métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
@@ -68,9 +71,9 @@
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
 | `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | **Verified** (lote **B**, demo 0.4.6: 9 slots de `Gang`, `Txd intro`, 5 pulsaciones de `Phone` con timbre y sacudida sincronizados, `Garage` tipo 19 con `open=True closed=True` y `Restart` sin AV) |
-| `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
+| `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | **Verified** (lote **V**, demo 0.5.3, `gtasdk-2026-12-03_103126.log`: RC 010C/0409/046E/04DB, heli 04A2/0564, barco 02D3/0323/02D4, avión 04D2 y tanque 0493, sin AV) |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
-| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (131 casos totales, 18 de gameplay) |
+| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (134 casos totales, 18 de gameplay) |
 
 **Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
 (relleno con alpha y borde), la captura tras salir/entrar, el coche con streaming explícito y la
@@ -90,8 +93,8 @@ pasan. `MissionScope` es la pieza central: las entidades, blips y modelos creado
 `using (MissionScope.Begin(...))` se limpian solos, por script, sin `finally`. La pasada de **R**
 confirmó el taxi en el nodo, la limpieza automática a los 6 s y la zona real (`STREET3`); el fallo
 de `Zone.At` tomando un puntero por un índice quedó documentado en §5.18. `Gang`, `Garage`,
-`Restart`, `Phone`, `Txd` y los vehículos especiales siguen `Implementado` hasta una pasada
-específica.
+`Restart`, `Phone` y `Txd` se cerraron en el lote **B**; los vehículos especiales se cerraron en
+la pasada **V** de 0.5.3 (§6.9).
 
 ---
 
@@ -733,6 +736,113 @@ entidades, no deshace ajustes globales.
   de 3,76 s o enciéndela en la mitad par del reloj de juego. No interpretes la sacudida como
   prueba de que el timbre ya sonó.
 
+### 5.23 Los opcodes RC exigen el modelo cargado y el jugador dentro de un vehículo
+
+- **Síntoma/riesgo:** `010C` y `046E` no piden el modelo por sí mismos. La wiki de GTAMods avisa
+  de que el juego **puede crashear** si el modelo RC no está en memoria; `Rc.GiveCar` confiaba en
+  que el llamador lo hubiera cargado.
+- **Causa:** `CRemote::GivePlayerRemoteControlledCar` crea el vehículo directamente
+  (`new CAutomobile(model, MISSION_VEHICLE)`) y lee su handling, sin pasar por
+  `CStreaming::RequestModel`. Además, `010C` está pensado para ejecutarse con el jugador dentro de
+  un vehículo: deshabilita el coche del jugador (`STATUS_PLAYER_DISABLED`) y mueve la cámara al RC.
+  A pie el jugador sigue siendo controlable mientras también responde el RC.
+- **Solución:** `Rc.GiveCar` resuelve `rcbandit` y lanza
+  `GameplayException.ModelNotLoaded` si no está cargado, igual que `Rc.GiveModel`. La demo 0.5.3
+  carga `rcbandit`/`rcgoblin` y mete al jugador en un `landstal` desechable antes de llamar; al
+  terminar lo saca con `WarpFromCarTo` y el `MissionScope` limpia el coche.
+- **Detalle del motor:** el handler nativo **pega el RC al suelo**
+  (`FindGroundZFor3DCoord`), así que la Z que se pasa no sirve para dejarlo en el aire. `0409` y
+  `04DB` no son inmediatos: `CRemote::TakeRemoteControlledCarFromPlayer` marca la salida y el
+  juego hace el fundido en los frames siguientes (la demo espera 3 s).
+- **Regla:** antes de `Rc.GiveCar`/`Rc.GiveModel`, `Streaming.LoadModel` del modelo RC y, para
+  `010C`, el jugador dentro de un coche. No encadenes dos sesiones RC sin esperar al fundido de
+  salida.
+
+### 5.24 El helicóptero AI necesita rotor y la cámara de script, modo explícito
+
+- **Síntoma:** con la demo 0.5.0 el `hunter` se creaba a 50 m de altura y, tras 04A2, solo caía
+  30 m sin desplazarse en horizontal; el usuario no lo vio volar.
+- **Causa:** `CCarCtrl::SteerAIHeliTowardsTargetCoors` empieza con
+  `if (m_aWheelSpeed[1] < 0.15f) return;`. El rotor sube a **0.001 por frame** en
+  `CAutomobile::ProcessControl` (y otros 0.001 en el propio `SteerAIHeli`), así que el umbral
+  tarda ~2,5 s en alcanzarse. Mientras tanto el helicóptero cae: la demo esperaba solo 3 s y lo
+  creaba demasiado alto, de modo que solo se veía el descenso. `SET_HELI_STABILISER` (04DF) solo
+  pone `bHeliMinimumTilt`; no acelera el rotor.
+- **Solución en la demo 0.5.2:** crear el `hunter` a `GroundPoint + 1,5 m`, llamar a 04A2 y dejar
+  **7 s** de rotor/vuelo antes de disparar y estrellar. La cámara de script sigue al helicóptero,
+  al barco, al avión y al tanque, de modo que se ven aunque estén lejos; se restaura con
+  `Camera.RestoreJumpCut()` (también en el `finally`).
+- **Trampa de la cámara (demo 0.5.1):** `Camera.PointAt(car, 0, 1)` dejaba la cámara fija detrás
+  del jugador y la mitad superior de la pantalla en gris. `POINT_CAMERA_AT_CAR` acaba en
+  `CCamera::TakeControl`, y en VC el modo `MODE_NONE` (0) se resuelve contra el **target
+  anterior**, no el nuevo. Como el target anterior es el jugador (un ped), el juego elige
+  `MODE_FOLLOWPED` (4) y luego lo aplica a un vehículo: el proceso de cámara de peatón lee campos
+  de coche y la vista queda rota. En 0.5.2 se pasa el modo explícito: **18**
+  (`MODE_CAM_ON_A_STRING`) para coche/heli/avión/tanque y **22** (`MODE_BEHINDBOAT`) para el
+  barco. El switchstyle **2** es *jump cut* (corte); el 1 es interpolación y el 0 no hace nada.
+  `Camera.PointAt(Car)` ya no usa 0 por defecto y expone `Camera.ModeCamOnAString`,
+  `Camera.ModeBehindBoat`, `Camera.SwitchSmooth` y `Camera.SwitchJumpCut`.
+- **Regla:** no des por hecho que un helicóptero AI vuela en el primer segundo. Cuenta con el
+  spin-up del rotor y no lo crees en el aire si no quieres verlo caer. Para la cámara de script,
+  pasa siempre modo y switchstyle explícitos; `0` no significa “elige tú” en Vice City.
+
+### 5.25 `deaddodo` es un `CPlane` con ruta fija; 04D2 no lo desplaza
+
+- **Síntoma:** el avión `deaddodo` se creaba en el agua a 120 m y, al segundo de 04D2, aparecía a
+  2.838 m de distancia (de `797, -1.025` a `-1.199, 991`), con `avance=2838,6m`.
+- **Causa:** el modelo `deaddodo` no es un avión normal. El juego lo instancia como `CPlane`, y
+  `CPlane::ProcessControl` no usa el *autopilot*: recalcula la posición desde
+  `data/paths/flight2.dat` (`PlanePath2Position[m_nPlaneId]`) en cada frame. El `04D2` se aplica,
+  pero el siguiente frame de física devuelve el avión a su ruta de pancarta. El salto de 2,8 km es
+  el primer *snap* a esa ruta, no una eyección.
+- **Lo que no vale como alternativa:** en el `.ide` de VC el único modelo `plane` es `deaddodo`
+  (y `airtrain`); `skimmer` está declarado `boat` y se crea como `CBoat`, y `dodo` no existe en
+  el `.ide` de Vice City (solo queda la línea `DODO` en `handling.cfg`). No hay, por tanto, un
+  `CAutomobile` de avión con el que `TellPlaneToGoToCoors` pueda volar de verdad.
+- **Solución en la demo 0.5.2:** crear el `deaddodo`, dejar **0,5 s** para que el primer frame lo
+  pegue a su ruta, enfocar la cámara y llamar a `Plane.GotoCoords` para verificar que 04D2 se
+  codifica y se ejecuta sin AV. El log avisa de que la ruta `flight2.dat` manda; no se usa el
+  desplazamiento como prueba de 04D2.
+- **Inicialización obligatoria:** el constructor nativo de `CPlane` no escribe `m_nPlaneId`
+  (0x2A0) ni `m_nCurPathNode` (0x2A4), y `CPlane::ProcessControl` indexa
+  `PlanePath2Position[m_nPlaneId]` y el array de nodos con ellos. La pool reutiliza memoria, así
+  que un valor basura es un acceso fuera de límites. `CPlane` ahora los pone a 0 en el
+  constructor y expone `PlaneId`, `CurrentPathNode` e `IsTempPlane` (0x2B3).
+- **Regla:** un modelo de avión no implica física de avión. Si el vehículo sigue una ruta
+  pregrabada (banner, airtrain), `04D2` no lo controla. En VC no hay un avión AI libre con modelo
+  stock, así que `Plane.GotoCoords` se valida como “opcode seguro”, no como “el avión obedece”.
+
+### 5.26 “No hay suelo” no es agua: el barco aparecía bajo el mapa
+
+- **Síntoma:** en la pasada 0.5.2 el `speeder` se creaba en `182,1, -1150,0, 6,5` y a los 3 s
+  estaba en `z=-79,9`, debajo del mapa, en vez de flotar y navegar.
+- **Causa:** `TryFindWaterNear` consideraba agua cualquier punto donde
+  `CWorld::FindGroundZFor3DCoord` devolviera `false`. Eso solo significa “no hay colisión debajo”:
+  también es cierto fuera del mapa, sobre geometría sin *collision* cargada y en huecos de la
+  ciudad. El punto elegido (160 m al oeste del jugador) no tenía agua en la tabla real del juego.
+  `CBoat` no encontró superficie y cayó hasta el límite.
+- **Tabla real:** Vice City no decide el agua con la colisión, sino con
+  `data/WATERPRO.DAT` (o `water.dat` si falta): un grid de 128×128 sectores de 32×32 con el nivel
+  de cada sector. `CWaterLevel::GetWaterLevelNoWaves` (0x5C2BE0) devuelve ese nivel y `false` si el
+  sector es `NO_WATER` (-128). La tabla ya descarta los sectores tapados por tierra y las bolsas
+  aisladas de agua.
+- **Trampa de seguridad:** el binario de VC 1.0 **no comprueba los índices** del grid (el
+  `FIX_BUGS` de reVC añade ese chequeo). La tabla cubre `x ∈ [-2448, 1648)` e `y ∈ [-2048, 2048)`
+  (el eje X va desplazado 400 unidades). Llamar fuera de ese rectángulo es una lectura fuera de
+  límites y puede ser una AV, no un `false`.
+- **Solución en la demo 0.5.3:** nuevo `GTASDKNET/ViceCity/CWaterLevel.cs` con
+  `GetWaterLevel` (0x5C2C80) y `GetWaterLevelNoWaves` (0x5C2BE0), validando el punto antes de
+  llamar. La demo busca agua con la tabla (sin olas), exige que no haya colisión por encima de la
+  superficie (un sector de 32 m puede contener playa o un pantalán) y crea el `speeder` en
+  `nivel + WATER_Z_OFFSET` (0,5 m). El mismo punto se usa para la ruta del barco y para la altura
+  del avión.
+- **Comprobación offline de la tabla:** `WATERPRO.DAT` mide 21.444 bytes = 4 + 48×4 + 48×16 +
+  64×64 + 128×128, exactamente el layout que lee el juego. El sector de `182,1, -1150,0` (donde
+  cayó el barco) es `NO_WATER`; desde el jugador de `336,7, -1108,6` el primer sector con agua de
+  la tabla está 400 m al este (`736,7, -1108,6`, nivel 6,0), que es donde debe aparecer el barco.
+- **Regla:** para saber si hay agua, pregunta a `CWaterLevel`; no deduzcas agua de la ausencia de
+  colisión. Y valida el rectángulo de la tabla antes de llamar: la VC 1.0 original no lo hace.
+
 ---
 
 ## 6. Validación
@@ -744,7 +854,7 @@ dotnet build GTASDK.NET.Managed.slnf -warnaserror
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
 ```
 
-El build debe dar **0 warnings** y los tests deben pasar (131 en el último corte; 18 son de
+El build debe dar **0 warnings** y los tests deben pasar (134 en el último corte; 18 son de
 `GTASDK.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, MissionScope, encoding),
 añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 
@@ -895,9 +1005,8 @@ misma sesión siguió con **T** (tres territorios y captura) y **U**
 otra partida con un scope abierto están cubiertos por los tests puros de `MissionScope`; conviene
 repetirlos en partida la próxima vez que se toque esa ruta.
 
-**Pendiente de ejercitar:** `Gang`, `Garage`, `Restart`, `Phone`, `Txd` se ejercitan con el lote
-**B** de la demo (§6.8). `Rc`/`Heli`/`Boat`/`Plane`/`Tank` cambian estado global o necesitan
-escenarios concretos y quedan para una pasada específica.
+**Ejercitados en partida:** `Rc`/`Heli`/`Boat`/`Plane`/`Tank` se validaron con **V** en la demo
+0.5.3 (§6.9); el barco necesitó la corrección de detección de agua de §5.26.
 
 ### 6.7 Criterio de cierre del tour de catálogo — **cerrado**
 
@@ -955,13 +1064,68 @@ va `3 → 9 → 3` y a los 2 s el log ya muestra `half=ring`; no hay `pickingUp`
 usuario confirma que la sacudida de la cabina y el sonido empiezan juntos en las cinco. Sin AV ni
 excepciones.
 
+### 6.9 Criterio de cierre del lote de vehículos especiales — **cerrada**
+
+- [x] **V** a pie carga `landstal`/`rcbandit`/`rcgoblin`, mete al jugador en el coche temporal y
+      ejecuta `Rc.GiveCar` (010C) sin AV; `Rc.GetCar` devuelve un `Car` válido con modelo
+      `rcbandit` y `GetVehicleAppearance() == AUTOMOBILE`.
+- [x] `Rc.SetDetonate`/`SetDetonateOnContact` y `Rc.BlowUpBuggy` (0409) se ejecutan sin AV; el
+      fundido devuelve la cámara y el coche RC deja de existir (`mismo=False`).
+- [x] `Rc.GiveModel("rcgoblin")` (046E) cambia el modelo RC y `Rc.RemoveBuggy` (04DB) sale sin
+      explosión; el segundo fundido también termina.
+- [x] `Heli.SetStabiliser`/`SetOrientation`/`ClearOrientation`/`GotoCoords`/`FireHunterGun`/
+      `MakeComeCrashingDown` se ejecutan sobre un `hunter` sin AV y el log muestra avance tras 04A2
+      (el helicóptero vuela y se estrella lejos).
+- [x] `Boat.SetCruiseSpeed`/`Goto`/`Anchor`/`Stop` se ejecutan sobre un `speeder` en agua detectada
+      por la demo; el log muestra avance tras 02D3.
+- [x] `Plane.GotoCoords` (04D2) se ejecuta sobre un `deaddodo` sin AV; el log avisa de que la
+      ruta `flight2.dat` manda (en VC no hay avión AI libre con modelo stock, §5.25).
+- [x] `Tank.SetDetonateCars` (0493) se ejecuta sobre un `rhino` sin AV.
+- [x] Al terminar, el `MissionScope` deja la escena sin coches ni modelos del lote, el jugador
+      vuelve a pie y el nivel de búsqueda es el de antes de pulsar **V**.
+- [x] Si todo pasa, mover `Rc`/`Heli`/`Boat`/`Plane`/`Tank` a `Verified` en §2 y en el plan.
+
+**Notas de la demo 0.5.3:** el barco necesita agua a menos de 640 m; la búsqueda usa
+`CWaterLevel.GetWaterLevelNoWaves` (tabla real, no “falta de suelo”) y exige que no haya colisión
+por encima de la superficie. Se crea en `nivel + 0,5 m`, así que flota desde el primer frame
+(§5.26). Si no encuentra agua, se omite con un aviso y se puede repetir **V** en la costa. El RC
+Bandit se detona a 30 m para que la explosión no alcance al jugador. El helicóptero aparece a 35 m
+delante, a 1,5 m del suelo, y se le dejan 7 s de rotor antes de estrellarlo. La cámara sigue a
+helicóptero, barco, avión y tanque con modo explícito (`ModeCamOnAString` 18 / `ModeBehindBoat` 22)
+y `SwitchJumpCut` 2; se restaura con `RestoreJumpCut`. El tanque aparece 14 m delante y se mantiene
+4 s. El avión es un `deaddodo` sobre el agua (o a 120 m sobre el jugador); tras 0,5 s se pega a
+`flight2.dat`, la cámara lo sigue y se llama a 04D2, que se ejecuta pero no manda sobre la ruta
+(§5.25). Cada `PointAt` va seguido de una línea
+`cámara <vehículo>: cam=... vehículo=... distancia=...m`; si la cámara no se movió, esa distancia
+lo delata aunque el log del vehículo sea correcto.
+
+**Evidencia:** la pasada con **V** de la demo 0.5.1 quedó registrada en
+`gtasdk-2026-12-03_095851.log`: RC limpio (010C/046E/0409/04DB), helicóptero con `estado=3` y 25 m
+de avance, barco con 31 m de avance y tanque sin AV. El usuario confirmó que la cámara se quedaba
+fija detrás del jugador con el cielo gris al seguir helicóptero, barco, avión y tanque; el log
+mostró además el salto de 2.838 m del `deaddodo`. En la pasada de 0.5.2
+(`gtasdk-2026-12-03_101918.log`) el usuario confirmó que **helicóptero, `deaddodo` y tanque ya se
+ven bien** (cámara a 17,5 m, 13,7 m y 11,3 m respectivamente), pero el barco seguía debajo del mapa
+(`182,1, -1150,0, 6,5` → `z=-79,9`), que es el fallo de §5.26 corregido en 0.5.3. El giro a la
+derecha del helicóptero tras disparar es la caída de `0564` (`MakeComeCrashingDown`), no un fallo.
+
+**Cierre (2026-12-03, demo 0.5.3, `gtasdk-2026-12-03_103126.log`):** pasada completa con **V** sin
+AV ni excepciones. RC: `010C` con `bandit` válido, `0409` deja `mismo=False`, `046E` cambia a
+`goblin` y `04DB` sale limpio. Helicóptero: cámara a 17,5 m, 1,2 m y 24,7 m de avance y `0564` a
+69,8 m de altura. Barco: agua real en `814,5, -1020,9` (nivel 6,0, a 400 m), cámara a 19,4 m,
+`z=6,0` y **30,5 m de avance** tras 02D3. Avión: cámara a 13,2 m y 75,7 m recorridos por
+`flight2.dat`. Tanque: cámara a 11,3 m y 0493 `contacto=true/false`. El usuario confirma
+visualmente que el barco flota y navega, y que helicóptero, avión y tanque se ven bien. El
+`MissionScope` cierra con `limpieza (blips, ped, coche, territorios, modelo)`. Lote **cerrado**;
+`Rc`, `Heli`, `Boat`, `Plane` y `Tank` pasan a `Verified`.
+
 ---
 
 ## 7. Próximos pasos
 
-1. **Fase 2 y lote B cerrados** (§6.6, §6.8). Siguiente pasada en partida: los vehículos
-   especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`), que cambian estado global y necesitan
-   escenarios concretos.
+1. **Fase 2 y lotes B y V cerrados** (§6.6, §6.8, §6.9). El siguiente frente es la migración del
+   catálogo y las comprobaciones de pools del smoke; no queda ningún lote de la demo pendiente de
+   pasada en partida.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
