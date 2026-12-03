@@ -32,7 +32,21 @@ namespace GTASDK.ViceCity
         }
 
         public int State { get => Memory.ReadInt32(BaseAddress + 0x2C); set => Memory.WriteInt32(BaseAddress + 0x2C, value); }
-        public bool PlayerIsClose { get => Memory.Read1bBool(BaseAddress + 0x30); set => Memory.Write1bBool(BaseAddress + 0x30, value); }
+
+        /// <summary>
+        /// m_bVisibleToCam @0x30. El juego solo procesa la cabina (sacudida y timbre) cuando este
+        /// byte está a 1; se pone a 1 al acercarse a menos de 60 m y a 0 al pasar de 100 m.
+        /// <para>
+        /// El header de plugin-sdk lo llama <c>m_bPlayerIsClose</c>, pero el código reverso de VC
+        /// (<c>CPhoneInfo::Update</c>) lo usa como <c>m_visibleToCam</c> y no existe ningún
+        /// <c>m_bPlayerIsClose</c> en el binario.
+        /// </para>
+        /// </summary>
+        public bool VisibleToCam { get => Memory.Read1bBool(BaseAddress + 0x30); set => Memory.Write1bBool(BaseAddress + 0x30, value); }
+
+        /// <summary>Nombre histórico de VisibleToCam (el header de plugin-sdk lo llama PlayerIsClose).</summary>
+        [Obsolete("El byte 0x30 es m_bVisibleToCam; usa VisibleToCam.")]
+        public bool PlayerIsClose { get => VisibleToCam; set => VisibleToCam = value; }
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _CtorFn(IntPtr _this);

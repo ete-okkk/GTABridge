@@ -11,13 +11,12 @@
 > incluidos). **Fase 2 cerrada en partida (2026-12):** `MissionScope` (el taxi, su blip y el modelo
 > se liberan solos a los 6 s), `Roads` (nodo y rumbo) y `Zone.At` (`STREET3`, `LEVEL_BEACH`,
 > densidades 10/12). El tour **G** quedó cerrado: `MapObject`, `Pickup`, `Stats`, `Audio`,
-> `Camera`, `Fx` y `Hud` están `Verified` (log y confirmación visual). El lote **B** se pasó en
-> partida con la demo 0.4.2: `Gang` (9 slots), `Txd` (`intro`), `Phone` (sonó 3 veces) y
-> `Restart` funcionaron sin AV; `Garage` creó el handle y abrió/cerró, pero la demo usaba el tipo
-> 15 (ignora `Close`) y esperaba 1 s. La 0.4.4 corrige ambas cosas (tipo 19, 4 s, cabina
-> reutilizada) y el garaje ya dio `open=True closed=True` en partida; queda abierto que la misma
-> cabina vuelva a sonar en pulsaciones posteriores (ver [`TODO.md`](TODO.md)). `Rc`/`Heli`/`Boat`/
-> `Plane`/`Tank` siguen pendientes de una pasada específica. Tests puros en verde (131). Los
+> `Camera`, `Fx` y `Hud` están `Verified` (log y confirmación visual). El lote **B** quedó
+> **cerrado y `Verified`** el 2026-12-03 con la demo 0.4.6: `Gang` (9 slots), `Txd` (`intro`),
+> `Phone` (5 pulsaciones con timbre y sacudida sincronizados), `Garage` (`open=True closed=True`)
+> y `Restart`, sin AV. El único cabo abierto era el timbre de la cabina, que resultó ser la fase
+> de 1880 ms de `CPhoneInfo::Update` (§5.22), no la reutilización. `Rc`/`Heli`/`Boat`/`Plane`/
+> `Tank` siguen pendientes de una pasada específica. Tests puros en verde (131). Los
 > métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
@@ -68,10 +67,10 @@
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
 | `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
-| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | Lote **B** ejercitado en partida (0.4.2) salvo el cierre del garaje; la 0.4.4 lo corrige y queda la pasada final (§6.8) |
+| `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | **Verified** (lote **B**, demo 0.4.6: 9 slots de `Gang`, `Txd intro`, 5 pulsaciones de `Phone` con timbre y sacudida sincronizados, `Garage` tipo 19 con `open=True closed=True` y `Restart` sin AV) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | Implementado; sin ejercitar en partida |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
-| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (128 casos totales, 18 de gameplay) |
+| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (131 casos totales, 18 de gameplay) |
 
 **Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
 (relleno con alpha y borde), la captura tras salir/entrar, el coche con streaming explícito y la
@@ -683,8 +682,9 @@ entidades, no deshace ajustes globales.
   reutiliza el handle mientras la cabina esté a menos de 60 m (el radio en el que se oye); al
   cambiar de zona graba una nueva. Un mod debe hacer lo mismo: `Grab` una vez por misión o zona,
   no por frame.
-- **Nota 2:** la cabina solo suena si la cámara está a menos de 60 m (`m_visibleToCam`); el estado
-  sí se activa y se apaga siempre. Para oírla, pulsa **B** cerca de una cabina.
+- **Nota 2:** la cabina solo se procesa si es visible para la cámara (`m_visibleToCam`, a menos de
+  60 m) y el timbre, además, depende de la fase de 1880 ms (§5.22); el estado sí se activa y se
+  apaga siempre. Para oírla, pulsa **B** cerca de una cabina y deja tiempo al siguiente flanco.
 - **Prueba:** build y tests en verde; falta la pasada en partida con **B**.
 - **Regla:** antes de llamar a una función nativa que indexa una tabla con un resultado de
   búsqueda, comprueba que la búsqueda encontró algo. El juego no siempre valida `-1`.
@@ -705,6 +705,34 @@ entidades, no deshace ajustes globales.
 - **Regla:** elige el `GarageType` por su comportamiento real (15 solo abre; 19 abre y cierra) y
   no consultes `IsOpen`/`IsClosed` antes de que termine la animación.
 
+### 5.22 `TURN_PHONE_ON` no es un timbre: es una fase de 1880 ms
+
+- **Síntoma:** la misma cabina se encendía y apagaba sin AV, pero el timbre sonaba solo algunas
+  veces y, cuando sonaba, parecía llegar tarde respecto a la sacudida del teléfono. En la pasada
+  del 2026-12-03 (8 pulsaciones de 3 s) la mayoría no sonó.
+- **Diagnóstico:** la instrumentación de la demo 0.4.5 descartó las dos primeras hipótesis. En
+  `gtasdk-2026-12-03_084903.log` el estado va siempre `3 → 9 → 3`, `pickingUp=False`,
+  `callBackPed=0x0`, `displaying=False`, `displayPtr=0x0` y `visible=1`, con la cámara entre 1 y
+  10 m. No hay descolgado ni problema de visibilidad.
+- **Causa:** `CPhoneInfo::Update` no enciende un timbre continuo. Divide `CTimer` en mitades de
+  **1880 ms**: en la mitad impar sacude la cabina y, **solo al entrar en ella**, dispara
+  `SCRIPT_SOUND_PAYPHONE_RINGING` (`phoneRings` compara con el tiempo del frame anterior). El
+  opcode `TURN_PHONE_ON` solo pone `m_nState = 9`; no reinicia la fase. Si se enciende durante la
+  mitad impar, la cabina se sacude en silencio hasta la mitad impar siguiente (hasta 3,76 s
+  después) y una ventana de 1,2–3 s puede apagarla antes del flanco. El código reverso de VC
+  (`src/control/Phones.cpp`, `CPhoneInfo::Update`) lo confirma.
+- **Solución:** `Phone.TurnOn` documenta la cadencia; `CPhone.VisibleToCam` sustituye al nombre
+  engañoso `PlayerIsClose` del header de plugin-sdk (el byte 0x30 es `m_visibleToCam`). La demo
+  0.4.6 espera a la mitad silenciosa antes de encender y la deja 4 s, de modo que la primera
+  sacudida y el sonido empiezan juntos.
+- **Prueba:** confirmado en partida el 2026-12-03 con la demo 0.4.6
+  (`gtasdk-2026-12-03_090205.log`): las 5 pulsaciones de **B** reutilizan `Phone(0)`, el
+  encendido cae en `half=silent` y a los 2 s ya está en `half=ring`, sin descolgado ni cambios de
+  visibilidad. El usuario confirma que la sacudida y el sonido empiezan juntos.
+- **Regla:** un estado 9 no garantiza sonido inmediato. Para oír una cabina, déjala encendida más
+  de 3,76 s o enciéndela en la mitad par del reloj de juego. No interpretes la sacudida como
+  prueba de que el timbre ya sonó.
+
 ---
 
 ## 6. Validación
@@ -716,7 +744,7 @@ dotnet build GTASDK.NET.Managed.slnf -warnaserror
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
 ```
 
-El build debe dar **0 warnings** y los tests deben pasar (128 en el último corte; 18 son de
+El build debe dar **0 warnings** y los tests deben pasar (131 en el último corte; 18 son de
 `GTASDK.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, MissionScope, encoding),
 añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 
@@ -892,7 +920,7 @@ cuadro de ayuda, la corona y el temblor de cámara. La posición del objeto (uno
 spawn) corresponde a un jugador que se había movido antes de pulsar **G**, no a un error de
 offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 
-### 6.8 Criterio de cierre del lote de estado — **pendiente**
+### 6.8 Criterio de cierre del lote de estado — **cerrada**
 
 - [x] **B** lee los nueve slots de `Gang` sin AV y escribe el cubano con sus mismos valores.
 - [x] `Txd.LoadDictionary("intro")` + `Txd.LoadSprite` + `Txd.Remove` se ejecutan sin AV y sin
@@ -901,14 +929,16 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
       llamar al opcode); `TurnOn` lo activa y `TurnOff` lo apaga sin AV, aunque la cabina esté lejos
       de la cámara (en ese caso no se oye). Pulsar **B** varias veces reutiliza el mismo
       `Phone(n)` y no consume las cabinas vecinas.
-- [ ] Reactivar la misma cabina vuelve a sonar en cada pulsación. Hoy el estado se activa y se
-      apaga, pero solo se oye la primera vez (ver [`TODO.md`](TODO.md) §1).
+- [x] Reactivar la misma cabina vuelve a sonar en cada pulsación. **Confirmado en 0.4.6:** el
+      estado se activa y se apaga, y el timbre suena en cada pulsación. La causa era la fase de
+      1880 ms de `CPhoneInfo::Update` (§5.22), no la reutilización; la demo alinea el encendido
+      con la mitad silenciosa y la deja 4 s.
 - [x] `Garage.Create` devuelve un handle, `Open`/`Close` no lanzan y, con el tipo
       `ForScriptToOpenAndClose` y 4 s de espera, `IsOpen`/`IsClosed` dan `True`. El garaje se crea
       una sola vez por sesión y lejos de la ciudad.
 - [x] `Restart.OverrideNext` + `CancelOverride` no lanzan y no cambian el respawn actual.
 - [x] El log recoge `gang`, `txd`, `teléfono`, `garaje` y `restart`; no hay AV ni excepciones.
-- [ ] Si todo pasa, mover `Gang` (lecturas y escritura), `Txd`, `Phone`, `Garage` y `Restart` a
+- [x] Si todo pasa, mover `Gang` (lecturas y escritura), `Txd`, `Phone`, `Garage` y `Restart` a
       `Verified` en §2 y en el plan.
 
 **Evidencia (2026-12-02, 19:43–19:56, demo 0.4.2/0.4.3, `gtasdk-2026-12-02_194303.log` y
@@ -916,16 +946,22 @@ offsets. Queda como comprobación opcional el corte con **U** a mitad del tour.
 `Gang` se leyeron (Cuban coche 164, peds 83/84) y el cubano se reescribió con sus valores; `Txd`
 cargó `intro`, envió el sprite 1 y lo retiró; `Restart` aplicó y canceló el override; el
 `Garage(0)` se creó una vez y, con el tipo 19 y 4 s, dio `open=True closed=True`; `Phone(0)` se
-reutilizó en las cinco pulsaciones de 0.4.3. Lo que sigue abierto es solo la reactivación audible
-de esa misma cabina (suena la primera vez), anotado en `TODO.md` §1.
+reutilizó en las cinco pulsaciones de 0.4.3.
+
+**Cierre (2026-12-03, demo 0.4.6, `gtasdk-2026-12-03_090205.log`):** cinco pulsaciones de **B**
+reutilizan `Phone(0)`. En cada una, `TurnOn` cae en `half=silent` (con `visible=True`), el estado
+va `3 → 9 → 3` y a los 2 s el log ya muestra `half=ring`; no hay `pickingUp`, `callBackPed` ni
+`displaying`. El garaje da `open=True closed=True` y `Restart` aplica y cancela el override. El
+usuario confirma que la sacudida de la cabina y el sonido empiezan juntos en las cinco. Sin AV ni
+excepciones.
 
 ---
 
 ## 7. Próximos pasos
 
-1. **Fase 2 cerrada** (§6.6). Siguiente pasada en partida: `Gang`/`Garage`/`Restart`/`Phone`/
-   `Txd` (lote **B** de la demo) y los vehículos especiales, que cambian estado global y
-   necesitan escenarios concretos.
+1. **Fase 2 y lote B cerrados** (§6.6, §6.8). Siguiente pasada en partida: los vehículos
+   especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`), que cambian estado global y necesitan
+   escenarios concretos.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados

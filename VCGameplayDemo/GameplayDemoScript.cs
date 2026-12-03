@@ -25,7 +25,7 @@ namespace VCGameplayDemo
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.4", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.4.6", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado y wait.")]
@@ -39,6 +39,10 @@ namespace VCGameplayDemo
         // Public phone from the Sanny example (Ocean Beach), used when the player is not
         // already standing next to one.
         private static readonly CVector KnownPhone = new CVector(198f, -881f, 9f);
+
+        // CPhoneInfo::Update flips the booth every 1880 ms of game time; the ring sound only
+        // fires when the odd (shaking) half starts. See Phone.TurnOn.
+        private const int PhoneRingHalfMs = 1880;
 
         // VC has no destroy-garage command, so create exactly one per session, far from the map.
         private static Garage _statefulGarage;
@@ -452,10 +456,24 @@ namespace VCGameplayDemo
             Phone publicPhone = _statefulPhone;
             if (publicPhone.Exists)
             {
+                // The ring is phase-driven, not an on/off state: turning the booth on during
+                // the shaking half makes it shake silently until the next cycle. Wait for the
+                // silent half so the first ring edge starts the shake and the sound together.
+                if (PhoneRingingHalf)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone +
+                        " esperando la mitad silenciosa para alinear el timbre");
+                    yield return Wait.Until(() => !PhoneRingingHalf);
+                }
+
                 bool ringing = false;
                 try
                 {
+                    // Diagnostic build (TODO.md §1): dump the native state around every
+                    // transition so the next in-game pass can tell which hypothesis is right.
+                    LogPhoneState("antes de encender", publicPhone);
                     publicPhone.TurnOn();
+                    LogPhoneState("recién encendido", publicPhone);
                     ringing = true;
                 }
                 catch (GameplayException e)
@@ -469,10 +487,20 @@ namespace VCGameplayDemo
                 {
                     Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone +
                         " activado (suena si la cámara está cerca de la cabina)");
-                    yield return Wait.Ms(1200);
+
+                    // Four seconds cover the whole 3.76 s ring cycle, so at least one
+                    // even→odd edge always falls inside the window.
+                    for (int second = 1; second <= 4; second++)
+                    {
+                        yield return Wait.Ms(1000);
+                        LogPhoneState("encendido " + second + " s", publicPhone);
+                    }
+
                     try
                     {
+                        LogPhoneState("antes de apagar", publicPhone);
                         publicPhone.TurnOff();
+                        LogPhoneState("recién apagado", publicPhone);
                         Diagnostics.Info("GTASDK.Gameplay: teléfono " + publicPhone + " apagado");
                     }
                     catch (GameplayException e)
@@ -560,6 +588,62 @@ namespace VCGameplayDemo
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Dumps the native booth state around each transition: state, the visible-to-camera
+        /// byte at 0x30, the ring half, the global pick-up/callback pointers and the
+        /// camera/player distance. Diagnostic helper for the phone cadence (§5.22); useful
+        /// whenever the stateful batch changes.
+        /// </summary>
+        private static void LogPhoneState(string phase, Phone phone)
+        {
+            if (!phone.Exists)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: teléfono " + phone + " " + phase +
+                    ": handle inválido");
+                return;
+            }
+
+            CPhoneInfo info = CPhoneInfo.Instance;
+            CPhone raw = info.GetPhone(phone.Handle);
+            CVector booth = raw.Pos;
+            CVector camera = CCamera.TheCamera.GetGameCamPosition();
+            CVector player = Game.Player.Placement.pos;
+
+            float cameraDx = booth.X - camera.X;
+            float cameraDy = booth.Y - camera.Y;
+            float cameraDz = booth.Z - camera.Z;
+            float cameraDistance = (float)System.Math.Sqrt(
+                cameraDx * cameraDx + cameraDy * cameraDy + cameraDz * cameraDz);
+
+            float playerDx = booth.X - player.X;
+            float playerDy = booth.Y - player.Y;
+            float playerDistance = (float)System.Math.Sqrt(
+                playerDx * playerDx + playerDy * playerDy);
+
+            int flags = Memory.ReadByte(raw.BaseAddress + 0x30);
+            int callBackPed = Memory.ReadInt32(CPhoneInfo.CallBackPedAddress);
+            int displaying = Memory.ReadInt32(CPhoneInfo.PhoneDisplayingMessagesAddress);
+            int gameTime = CTimer.TimeInMilliseconds;
+
+            Diagnostics.Info("GTASDK.Gameplay: teléfono " + phone + " " + phase +
+                ": state=" + raw.State +
+                " visible=" + ((flags & 0x01) != 0) +
+                " half=" + (((gameTime / PhoneRingHalfMs) % 2 == 1) ? "ring" : "silent") +
+                " gameTime=" + gameTime +
+                " pickingUp=" + CPhoneInfo.PickingUpPhone +
+                " callBackPed=0x" + callBackPed.ToString("X") +
+                " displaying=" + CPhoneInfo.DisplayingPhoneMessage +
+                " displayPtr=0x" + displaying.ToString("X") +
+                " camera=" + cameraDistance.ToString("0.0") + "m" +
+                " player=" + playerDistance.ToString("0.0") + "m");
+        }
+
+        /// <summary>True during the shaking half of the 1880 ms ring cycle.</summary>
+        private static bool PhoneRingingHalf
+        {
+            get { return (CTimer.TimeInMilliseconds / PhoneRingHalfMs) % 2 == 1; }
         }
 
         /// <summary>

@@ -4,9 +4,10 @@
 > cerrada en partida**: catálogo núcleo de `Ped`, `Car`, `Player`, `MapObject`, `Blip`, `Sphere`,
 > `Pickup`, `World`, `Clock`, `Camera`, `Text`, `Hud`, `Stats`, `Audio`, `Fx` y `Territory`
 > compilado y con el subconjunto de la demo validado (territorio en radar/mapa, captura, coche y
-> limpieza); el resto de métodos sigue `Implementado`. **Fase 2 implementada** (`MissionScope`,
-> `Roads`, `Zone`, `Gang`, `Garage`, `Restart`, `Phone`, `Txd`, `Rc`/`Heli`/`Boat`/`Plane`/`Tank`),
-> pendiente de la pasada en partida con la tecla **R**. La bitácora de implementación, retos y
+> limpieza); el resto de métodos sigue `Implementado`. **Fase 2 cerrada en partida**:
+> `MissionScope`, `Roads`, `Zone` y el lote **B** (`Gang`, `Garage`, `Restart`, `Phone`, `Txd`)
+> están `Verified`; los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
+> `Implementado`, pendientes de una pasada específica. La bitácora de implementación, retos y
 > planos vive en [`gameplay-implementacion.md`](gameplay-implementacion.md).
 > **Ámbito:** GTA Vice City **1.0 EN** (build único, direcciones fijas).
 > **Runtime:** .NET Framework **4.8 / x86**, C# **7.3**.
@@ -677,18 +678,18 @@ Cada fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`)
 > escribió a mano contra las firmas de la librería de Sanny Builder VC. El estado detallado está
 > en [`gameplay-implementacion.md`](gameplay-implementacion.md).
 >
-> **Fase 2 (2026-12):** implementado (no `Verified` todavía) `MissionScope` + `ScriptContext`,
-> `Roads` (`RoadNode`/`StraightRoad`), `Zone` (`ZoneInfo`/`DayOrNight`), `Gang`, `Garage`,
-> `Restart`, `Phone`, `Txd` y vehículos especiales (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`).
-> `MissionScope` registra automáticamente ped, coche, objeto, blip, esfera, pickup, fuego y los
-> > modelos pedidos por `Streaming.LoadModel`; la limpieza es por script, así que dos misiones
-> simultáneas no se pisan. La pasada de **R** en partida confirmó la creación del taxi, la limpieza
-> automática a los 6 s y la zona real (`STREET3`, `LEVEL_BEACH`, densidades 10/12); el fallo de
-> `Zone.At` tratando el `CZone*` como índice quedó documentado y corregido en
-> `gameplay-implementacion.md` §5.18. `Gang`, `Garage`, `Restart`, `Phone`, `Txd` se ejercitan
-> con el lote **B** de la demo (pendiente de la pasada en partida, §6.8); los vehículos especiales
-> siguen `Implementado`. El tour **G** quedó cerrado: `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`,
-> `Camera` y `Audio` están `Verified` tras el log y la confirmación visual (§6.7).
+> **Fase 2 (2026-12):** cerrada en partida. `MissionScope` + `ScriptContext`, `Roads`
+> (`RoadNode`/`StraightRoad`), `Zone` (`ZoneInfo`/`DayOrNight`) y el lote **B** (`Gang`, `Garage`,
+> `Restart`, `Phone`, `Txd`) están `Verified`; los vehículos especiales (`Rc`, `Heli`, `Boat`,
+> `Plane`, `Tank`) siguen `Implementado`. `MissionScope` registra automáticamente ped, coche,
+> objeto, blip, esfera, pickup, fuego y los modelos pedidos por `Streaming.LoadModel`; la limpieza
+> es por script, así que dos misiones simultáneas no se pisan. La pasada de **R** en partida
+> confirmó la creación del taxi, la limpieza automática a los 6 s y la zona real (`STREET3`,
+> `LEVEL_BEACH`, densidades 10/12); el fallo de `Zone.At` tratando el `CZone*` como índice quedó
+> documentado y corregido en `gameplay-implementacion.md` §5.18. El lote **B** se cerró el
+> 2026-12-03 con la demo 0.4.6 (§6.8); el timbre de la cabina era la fase de 1880 ms de
+> `CPhoneInfo::Update` (§5.22). El tour **G** quedó cerrado: `MapObject`, `Pickup`, `Stats`,
+> `Hud`, `Fx`, `Camera` y `Audio` están `Verified` tras el log y la confirmación visual (§6.7).
 
 Total realista: **5–7 semanas a tiempo parcial** para la capa de comandos, sin contar la
 distribución (NuGet/devkit), que es un trabajo paralelo e independiente.

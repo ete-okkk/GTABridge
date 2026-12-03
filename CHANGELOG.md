@@ -69,6 +69,16 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ### Corregido
 
+- **`CPhone.PlayerIsClose` era `m_visibleToCam`.** El header de plugin-sdk nombra el byte 0x30
+  como `m_bPlayerIsClose`, pero el binario (y el código reverso de VC) lo usa como
+  `m_visibleToCam`: es el flag que decide si la cabina se procesa. Se añade
+  `CPhone.VisibleToCam` y `PlayerIsClose` queda como alias obsoleto.
+- **El timbre de la cabina no es un estado, es una fase de 1880 ms.** `Phone.TurnOn` solo pone
+  `m_nState = 9`; el sonido se dispara al entrar en la mitad impar del reloj de juego. La demo
+  `VCGameplayDemo` 0.4.6 alinea el encendido con la mitad silenciosa y espera 4 s, y `Phone.TurnOn`
+  documenta la cadencia. Antes, con ventanas de 1,2–3 s, el timbre sonaba solo algunas veces.
+  **Confirmado en partida:** 5 pulsaciones con la sacudida y el sonido empezando juntos.
+
 - **Test `CallVirtualFunctionReadsTheRightSlot` (AV intermitente en CI).** El delegado que daba el
   puntero de función era un temporal de `Marshal.GetFunctionPointerForDelegate<AddDelegate>(Add)`:
   el GC podía recogerlo antes de la llamada indirecta y el thunk quedaba colgante. Ahora se guarda

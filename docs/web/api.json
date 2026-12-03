@@ -39088,16 +39088,26 @@
     },
     {
      "kind": "property",
+     "name": "VisibleToCam",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool VisibleToCam { get; set; }",
+     "isStatic": false,
+     "summary": "m_bVisibleToCam @0x30. El juego solo procesa la cabina (sacudida y timbre) cuando este byte está a 1; se pone a 1 al acercarse a menos de 60 m y a 0 al pasar de 100 m. El header de plugin-sdk lo llama m_bPlayerIsClose , pero el código reverso de VC ( CPhoneInfo::Update ) lo usa como m_visibleToCam y no existe ningún m_bPlayerIsClose en el binario.",
+     "valueDoc": "",
+     "note": "",
+     "offset": "0x30"
+    },
+    {
+     "kind": "property",
      "name": "PlayerIsClose",
      "type": "bool",
      "accessors": "get; set;",
      "sig": "public bool PlayerIsClose { get; set; }",
      "isStatic": false,
-     "summary": "Jugador is close.",
+     "summary": "Nombre histórico de VisibleToCam (el header de plugin-sdk lo llama PlayerIsClose).",
      "valueDoc": "",
-     "note": "",
-     "offset": "0x30",
-     "auto": true
+     "note": ""
     },
     {
      "kind": "method",

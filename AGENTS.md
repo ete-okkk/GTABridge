@@ -24,11 +24,11 @@ y sus métodos llaman a las funciones del binario.
   `World`, `Clock`, `Text`/`Hud`, `Territory` con área en radar/mapa y captura, y `Car` con
   streaming explícito; limpieza completa con **U**). Fase 2 **cerrada en partida**: `MissionScope`
   con limpieza automática por script, `Roads` y `Zone` validados con **R** (taxi, nodo con rumbo,
-  limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). El lote **B** de `VCGameplayDemo` se pasó en
-  partida (demo 0.4.2): `Gang` (9 slots), `Txd`, `Phone` (sonó 3 veces) y `Restart` sin AV; el
-  cierre del `Garage` quedó pendiente de tipo/espera y la 0.4.4 lo corrige, junto con la
-  reutilización de la cabina. Queda abierto que la misma cabina vuelva a sonar en pulsaciones
-  posteriores (ver [`TODO.md`](TODO.md)). Los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
+  limpieza a los 6 s y zona `STREET3`/`LEVEL_BEACH`). El lote **B** de `VCGameplayDemo` quedó
+  **`Verified`** en partida (demo 0.4.6): `Gang` (9 slots), `Txd`, `Phone` (5 pulsaciones con
+  timbre y sacudida sincronizados), `Garage` (`open=True closed=True`) y `Restart`, sin AV. El
+  timbre de la cabina resultó ser la fase de 1880 ms de `CPhoneInfo::Update` (§5.22), no la
+  reutilización del handle. Los vehículos especiales (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) siguen
   pendientes. El catálogo de Fase 1
   (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud` ampliado) quedó **Verified** con
   el tour **G** de `VCGameplayDemo` (log y confirmación visual).

@@ -93,6 +93,14 @@ namespace GTASDK.Gameplay
         }
 
         /// <summary>Makes the phone ring.</summary>
+        /// <remarks>
+        /// The game does not start a continuous ring: <c>CPhoneInfo::Update</c> splits the game
+        /// clock into 1880 ms halves. The booth shakes during the odd half and the sound
+        /// (<c>SCRIPT_SOUND_PAYPHONE_RINGING</c>) only fires <b>on entering</b> that half.
+        /// <c>TurnOn</c> does not reset the phase: if called during the odd half, the booth
+        /// shakes silently until the next odd half (up to 3.76 s later). To always hear it, keep
+        /// it on for at least 3.76 s or turn it on during the even half.
+        /// </remarks>
         public void TurnOn()
         {
             Ensure("Phone.TurnOn");
