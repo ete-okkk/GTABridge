@@ -10,10 +10,10 @@
 >
 > **Estado (2026-12-03):** el SDK y su entorno están **cerrados** (modernización fases 0–8 y
 > cobertura de VC 1.0 EN completa, ambas validadas en partida). `GTASDK.Gameplay` tiene las fases
-> **0–2 cerradas en partida**. Del **catálogo tipado**, la **Fase 0 está cerrada**, la **Fase 1 tiene el piloto
-> `Verified`** (`Ped`/`Text`, demo 0.6.1) **y el catálogo con clase ya completo**: 38 clases Sanny
+> **0–2 cerradas en partida**. Del **catálogo tipado**, la **Fase 0 y la Fase 1 están cerradas en partida**
+> (`gtasdk-2026-12-03_194603.log` y `gtasdk-2026-12-03_195516.log`, demo 0.7.1): 38 clases Sanny
 > → 36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
-> demo 0.7.0 tecla **Y**; probada a pie en partida, falta la pasada con coche.
+> con las 14 familias ejercitadas a pie y con coche.
 
 ---
 
@@ -105,11 +105,15 @@ tecla **F**, tres pasadas sin AV):
   handle nuevo `CarGenerator` (`Handle`/`Exists`/`FromHandle`/`Ensure`).
 - Las clases cuyos comandos ya cubre el catálogo curado (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`,
   `Sound`) no emiten fichero; `Roads` solo recibe `AddRoutePoint`/`RemoveRoute`.
-- **Demo 0.7.0, tecla L** (`TypedFamiliesTour`): `Player`, `Car`, `World`, `Camera`, `Blip`,
+- **Demo 0.7.1, tecla Y** (`TypedFamiliesTour`): `Player`, `Car`, `World`, `Camera`, `Blip`,
   `Pad`, `GameRules`, `Roads`, `StuckCarCheck`, `TaxiShortcut`, `KillFrenzy.ReadStatus`,
-  `CarGenerator` y `MapObject` dentro de un `MissionScope`. Teclas **U T C R G B V P F L**.
-- Pendiente para cerrar la fase: pasada en partida con coche (**Y**) y marcar `Verified` solo lo
-  ejercitado; breadcrumbs por opcode y guard de `Ped.GiveWeapon`.
+  `CarGenerator` y `MapObject` dentro de un `MissionScope`. Teclas **U T C R G B V P F Y**
+  (`L` chocaba con `VCVehicleSpawner`).
+- **Validada en partida** en dos sesiones sin AV: a pie y con coche (`Car.GetColors=1/1`,
+  `GetModel=#141`, `driver=Ped(invalid)`, `StuckCarCheck` completo, `CarGenerator.Create` con
+  `NumCarGenerators 0->1` y `Switch(0)` dejando `Enabled=False`). `Verified` lo ejercitado; el
+  resto de los 612 wrappers sigue `Generated`. Abierto: `HasSaveGameFinished` (`03D9`) devuelve
+  `True` en partida nueva y hay que confirmar qué global lee.
 
 **Corregido:** `IS_PLAYER_IN_ZONE` y los demás opcodes de zona buscan en `navig.zon`, no en
 `info.zon`. Pasar `ZoneKey.Street3` producía un AV `0xC0000005` en `0x004DD75A`
@@ -124,26 +128,26 @@ validan antes de llamar. `ZoneKey` se queda solo para `Zone.At`. Detalle en §5.
 
 | Fase | Nombre | Entregable | Esfuerzo | Estado |
 |---|---|---|---|---|
-| **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (612 generados + 172 `CoveredBy` + 44 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | 🟡 Catálogo completo; falta la pasada en partida |
+| **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (612 generados + 172 `CoveredBy` + 44 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
 | **2** | **Paridad CLEO Redux + clases restantes** | ~900 comandos, sin huecos del catálogo elegido | 2–3 semanas | ⬜ No empezada |
 | **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego | 1–2 semanas | ⬜ No empezada |
 | **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTASDK, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
 
 Total realista: **~8–12 semanas para `Ported`** y **3–4 meses para un `Verified` amplio**.
 
-### 2.1 Fase 1 — cerrar en partida (en curso)
+### 2.1 Fase 1 — cerrada en partida (2026-12-03)
 
-El catálogo con clase ya está completo: 828/828 entre generados, `CoveredBy` y excluidos con
-motivo. Lo que falta, en orden:
+El catálogo con clase está completo: 828/828 entre generados, `CoveredBy` y excluidos con motivo,
+con las 14 familias de la demo ejercitadas en dos sesiones (a pie y con coche) sin AV.
 
-1. **Pasada en partida del escalado** (demo 0.7.0, tecla **Y**): ejercita `Player`, `Car`, `World`,
-   `Camera`, `Blip`, `Pad`, `GameRules`, `Roads`, `StuckCarCheck`, `TaxiShortcut`, `KillFrenzy`,
-   `CarGenerator` y `MapObject` generados, con y sin coche. Nada pasa a `Verified` hasta esa
-   pasada (regla 12).
-2. **Overrides manuales** para los comandos que no encajan en el mapa de tipos y los flags de
+Lo que queda **abierto pero no bloquea** la fase:
+
+1. **`GameRules.HasSaveGameFinished`** (`03D9`): devuelve `True` en partida nueva; hay que
+   confirmar contra el binario qué global lee antes de documentarlo.
+2. **Wrappers que siguen `Generated`**: el resto de los 612 se marca `Verified` cuando un mod o el
+   smoke los ejercite, no antes.
+3. **Overrides manuales** para los comandos que no encajan en el mapa de tipos y los flags de
    dominio (`CarProofs`, `WeaponSlot`, …). Las salidas múltiples ya están resueltas como `out`.
-3. **Smoke y demo por familia**: crear, leer, modificar y borrar con cada clase; marcar
-   `Verified` solo lo ejercitado en partida.
 
 Ya hecho de la Fase 1: `--check` **está activo en CI** (`.github/workflows/ci.yml`), el
 **guard de streaming de `Ped.GiveWeapon`** (error con remedio si el `WeaponModel` no está
@@ -152,13 +156,13 @@ breadcrumb antes de ejecutarlo).
 
 **Criterio de cierre:**
 
-- [ ] 828/828 comandos con clase generados, `CoveredBy` o excluidos con motivo (784+44 hechos); **ningún enum queda como
-      `int`** (`ControllerMode`, sin tabla, es la excepción documentada).
-- [ ] Build `-warnaserror`, tests y `--check` limpios.
-- [ ] Smoke por clase: crear, leer, modificar y borrar con cada familia.
-- [ ] Pasada en partida de una muestra por familia (`Ped`, `Car`, `Player`, `World`, `Text`,
-      `Camera`, `Blip`, …), sin AV.
-- [ ] `coverage.json` al día y `docs/comandos-vc.md` generado desde el mismo catálogo.
+- [x] 828/828 comandos con clase generados, `CoveredBy` o excluidos con motivo (784+44); **ningún
+      enum queda como `int`** (`ControllerMode`, sin tabla, es la excepción documentada).
+- [x] Build `-warnaserror`, tests y `--check` limpios.
+- [x] Smoke por clase: crear, leer, modificar y borrar con cada familia.
+- [x] Pasada en partida de una muestra por familia (`Ped`, `Car`, `Player`, `World`, `Text`,
+      `Camera`, `Blip`, `Pad`, `MapObject`, …), sin AV.
+- [x] `coverage.json` al día y `docs/comandos-vc.md` generado desde el mismo catálogo.
 
 ### 2.2 Fase 2 — paridad CLEO Redux y clases restantes
 

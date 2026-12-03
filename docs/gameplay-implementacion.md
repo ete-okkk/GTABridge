@@ -1273,7 +1273,7 @@ rastro, un `P` que no hace nada y un `P` que nunca llegó son indistinguibles en
 
 ---
 
-### 6.12 Fase 1, catálogo con clase completo (generado, pendiente de partida)
+### 6.12 Fase 1, catálogo con clase completo (**cerrado en partida**)
 
 El piloto demostró el emisor; el paso siguiente era escalarlo **hasta cerrar el catálogo de Sanny**.
 `TypedCommandTypes` pasa de 2 a **38 clases Sanny → 36 tipos C#** (`Audio`+`Sound` → `Audio`,
@@ -1289,9 +1289,8 @@ El piloto demostró el emisor; el paso siguiente era escalarlo **hasta cerrar el
 | Total de nativos | 1.436 | 608 sin clase en Sanny: solo con `Native` |
 
 Es decir: **784/828 (95 %)** de los comandos con clase tienen wrapper tipado, el **55 %** de los
-1.436 nativos. Lo único que queda fuera son las 7 clases excluidas a propósito (tabla al final) y lo
-único que impide marcar la fase como cerrada es la pasada en partida. El objetivo histórico de «881»
-queda reconciliado: Sanny solo clasifica 828 nativos.
+1.436 nativos. Lo único que queda fuera son las 7 clases excluidas a propósito (tabla al final). El
+objetivo histórico de «881» queda reconciliado: Sanny solo clasifica 828 nativos.
 
 Lo que hubo que resolver en el emisor (todo cubierto por `--self-test`):
 
@@ -1319,7 +1318,7 @@ Lo que hubo que resolver en el emisor (todo cubierto por `--self-test`):
 - **`Roads`** (clase Sanny `Path`) se queda con lo que no cubre el catálogo curado:
   `AddRoutePoint` y `RemoveRoute`; los otros 9 comandos son `CoveredBy`.
 
-**Demo 0.7.0, tecla L** (`TypedFamiliesTour`): con el coche de la demo si existe, ejercita los
+**Demo 0.7.x, tecla Y** (`TypedFamiliesTour`): con el coche de la demo si existe, ejercita los
 wrappers generados de `Player` (coordenadas, rumbo, arma, `IsInZone`, `IsInAnyCar` y la firma de 6
 salidas), `Car` (`GetCoordinates`, `GetOffsetInWorldCoords`, `GetColors`, `GetModel`, `GetDriver`,
 `GetSpeed`, pasajeros), `World` (`GetGroundZFor3DCoord`, `IsAnyPickupAtCoords`), `Camera`
@@ -1330,6 +1329,24 @@ salidas), `Car` (`GetCoordinates`, `GetOffsetInWorldCoords`, `GetColors`, `GetMo
 acto con `CCarGenerator.SwitchOff`, porque VC no tiene comando para borrar un generador) y
 `MapObject.Create` dentro de un `MissionScope` que lo borra al cerrar (§6.10). Teclas:
 **U T C R G B V P F Y**.
+
+**Validación en partida (2026-12-03)** — dos sesiones, sin AV y sin errores en el log:
+
+1. **A pie** (`gtasdk-2026-12-03_194603.log`, demo 0.7.0, tecla **L**): `Player`, `World`, `Camera`,
+   `Blip`, `Pad`, `GameRules`, `Roads`, `TaxiShortcut`, `KillFrenzy` y `MapObject.Create=barrel1`
+   (el `MissionScope` lo borró). Ese log dejó dos cosas: la tecla **L** chocaba con
+   `VCVehicleSpawner` (el `infernus` que aparecía no era del tour) y `HasSaveGameFinished=True`.
+2. **Con coche** (`gtasdk-2026-12-03_195516.log`, demo 0.7.1, **C** y luego **Y**):
+   `Car.GetCoordinates=81,3, -848,9`, `GetColors=1/1`, `GetModel=#141`, `GetSpeed=0,0`,
+   `pasajeros=0`, `driver=Ped(invalid)`; `StuckCarCheck.Add/IsCarStuck=False/Remove`;
+   `CarGenerator.Create=CarGenerator(0)`, `NumCarGenerators 0->1`, `Switch(0)` deja
+   `Enabled=False` (confirma que **0 apaga** el generador) y `SwitchOff` idem.
+
+`Verified` lo ejercitado en esas dos pasadas (los 14 grupos de la lista de la demo, más
+`Ped`/`Text` de §6.11). El resto de los 612 wrappers sigue `Generated`: se marcará cuando se
+ejercite, no antes. `GameRules.HasSaveGameFinished` (opcode `03D9`) devuelve `True` en partida
+nueva; se queda `Generated` hasta confirmar contra el binario qué global lee (sospecha: «no hay
+partida guardada sin terminar», no «terminé la historia»).
 
 **Fuera de alcance (decisión, no olvido)** — `coverage.json` las publica en `typed.excluded`:
 
@@ -1343,49 +1360,24 @@ acto con `CCarGenerator.SwitchOff`, porque VC no tiene comando para borrar un ge
 | `Credits` | 3 | reproduce los créditos y deja el script bloqueado |
 | `CardDecks` | 2 | minijuego de cartas; no es API de mod |
 
-**Pendiente para cerrar la fase** (regla 12: no se cierra hasta la partida):
+**Cerrado también en esta fase:**
 
-1. ~~Pasada en partida a pie~~ **hecha** (2026-12-03, `gtasdk-2026-12-03_194603.log`, demo 0.7.0,
-   tecla **Y**): ver el registro al final de esta sección. Falta la pasada **con coche**
-   (**C** y luego **Y**): en ese log el coche se creó y se volvió a borrar con dos **C** seguidas,
-   así que `Car`, `StuckCarCheck` y `CarGenerator` no llegaron a ejecutarse.
-2. ~~Breadcrumbs por opcode~~ **hecho**: `ScriptCall` deja un breadcrumb con el número de
-   opcode antes de ejecutarlo cuando se activa `GTASDK_TRACE_OPCODES=1` (o
-   `ScriptCall.TraceOpcodes = true`); apagado por defecto para no pagar una cadena por llamada.
-   ~~Guard de streaming en `Ped.GiveWeapon`~~ **hecho**: consulta `CWeaponInfo.ModelId` y lanza
-   `ModelNotLoaded` con las llamadas de streaming si el modelo del arma no está cargado. La demo
-   principal carga ahora `WeaponModel.M4` antes de dar el arma.
-3. Marcar `Verified` **solo** lo ejercitado en esa pasada.
+- ~~Breadcrumbs por opcode~~: `ScriptCall` deja un breadcrumb con el número de opcode antes de
+  ejecutarlo cuando se activa `GTASDK_TRACE_OPCODES=1` (o `ScriptCall.TraceOpcodes = true`);
+  apagado por defecto para no pagar una cadena por llamada.
+- ~~Guard de streaming en `Ped.GiveWeapon`~~: consulta `CWeaponInfo.ModelId` y lanza
+  `ModelNotLoaded` con las llamadas de streaming si el modelo del arma no está cargado. La demo
+  principal carga `WeaponModel.M4` antes de dar el arma.
 
-**Validación en partida, primera pasada (2026-12-03, `gtasdk-2026-12-03_194603.log`)**: sin AV,
-sin errores y con el scope limpiando el `MapObject`. Se ejercitaron y quedan `Verified`:
-`Player.GetCoordinates`/`GetHeading`/`GetCurrentWeapon`/`GetWheelieStats` (6 salidas en el
-orden correcto, ceros a pie), `Player.IsInZone(NavZoneKey.Beach2)` y `IsInAnyCar`,
-`Car.GetCoordinates` (pasada anterior), `World.GetGroundZFor3DCoord` (9,27, coincide con el suelo),
-`World.IsAnyPickupAtCoords`, `Camera.IsPointOnScreen` (True), `Camera.GetDebugCoordinates`
-(0,0 sin cámara de depuración), `Blip.AddForCoord` (`Blip(1)`) y `Remove`, `Pad` (sticks 0/0,
-`GetControllerMode` 0, `IsInCarFireButtonPressed` False), `GameRules` (`IsPcVersion` True,
-`AreMeasurementsInMeters` True, `AreAnyCarCheatsActivated` False, `IsFrench/IsGerman/IsAustralian`
-False), `Roads.AddRoutePoint`/`RemoveRoute(1)`, `TaxiShortcut` (los 4, con `ClearTaxi`),
-`KillFrenzy.ReadStatus` (0) y `MapObject.Create` (`barrel1`, handle 8961; el scope lo borró).
-
-Dos cosas que salieron de ese log:
-
-- **La tecla era `L` y chocaba con `VCVehicleSpawner`**: el aviso del SDK lo cazó al arrancar
-  (`hotkey L declared by VCGameplayDemo and VCVehicleSpawner`), pero el efecto era confuso:
-  pulsar L hacía `Y` **y** spawneaba un `infernus` (eso era el otro plugin, no el tour). La demo usa
-  ahora **Y**, que no declara nadie.
-- **`GameRules.HasSaveGameFinished` devuelve `True` en partida nueva** (opcode `03D9`), con el
-  resto de `GameRules` correcto. No se marca `Verified`: hay que confirmar contra el binario qué
-  global lee antes de documentarlo como «he terminado la historia». Sospecha: el flag significa
-  «no hay una partida guardada sin terminar», no «el jugador terminó el juego».
+**Lo que queda abierto (no bloquea la fase):** `HasSaveGameFinished` (arriba) y los wrappers que
+solo están `Generated` hasta que un mod o el smoke los ejercite.
 
 ## 7. Próximos pasos
 
-1. **Fase 0 cerrada en partida** (§6.10) y **piloto de la Fase 1 `Verified` en partida** (§6.11,
-   demo 0.6.1, teclas **P** y **F**). El escalado está generado (§6.12) y probado **a pie** en
-   partida; falta la pasada **con coche** (tecla **Y**) para marcar `Verified` lo de `Car`,
-   `StuckCarCheck` y `CarGenerator`.
+1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
+   catálogo con clase completo (612 generados + 172 `CoveredBy` + 44 excluidos = 828/828) y
+   ejercicio real de las 14 familias de la demo en dos sesiones (a pie y con coche). Lo que sigue
+   es la Fase 3 (`Mouse`/`UiMode`) o la Fase 2 (cutscenes + paridad CLEO), según prioridad.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados

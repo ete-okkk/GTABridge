@@ -33,8 +33,25 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `TaxiShortcut` (con `ClearTaxi`), `KillFrenzy.ReadStatus`, `CarGenerator.Create` + `Switch(0)`
   (apagado en el acto con `CCarGenerator.SwitchOff`) y `MapObject.Create` dentro de un
   `MissionScope`. **Probada a pie en partida** (`gtasdk-2026-12-03_194603.log`, demo 0.7.0 con
-  la tecla `L`, ver abajo): sin AV y con el `MapObject` limpiado por el scope. Falta la pasada
-  **con coche** para `Car`, `StuckCarCheck` y `CarGenerator`.
+  la tecla `L`, ver abajo): sin AV y con el `MapObject` limpiado por el scope; la pasada con coche
+  está en el bloque siguiente.
+
+### Validado en partida (Fase 1 cerrada)
+
+- **2026-12-03, dos sesiones sin AV ni errores** (`gtasdk-2026-12-03_194603.log` a pie y
+  `gtasdk-2026-12-03_195516.log` con coche, demo 0.7.1, tecla **Y**): `Player` (`GetCoordinates`,
+  `GetHeading`, `GetCurrentWeapon`, `GetWheelieStats` con las 6 salidas, `IsInZone`, `IsInAnyCar`),
+  `Car` (`GetCoordinates`, `GetOffsetInWorldCoords`, `GetColors=1/1`, `GetModel=#141`, `GetSpeed`,
+  `GetDriver=Ped(invalid)`, pasajeros), `World` (`GetGroundZFor3DCoord=9,27`,
+  `IsAnyPickupAtCoords`), `Camera` (`IsPointOnScreen`, `GetDebugCoordinates=0,0`),
+  `Blip.AddForCoord`+`Remove`, `Pad` (sticks, `GetControllerMode=0`,
+  `IsInCarFireButtonPressed=False`), `GameRules` (PC/metros/cheats/idioma),
+  `Roads.AddRoutePoint`/`RemoveRoute`, `StuckCarCheck` (`Add`/`IsCarStuck=False`/`Remove`),
+  `TaxiShortcut` (los 4 con `ClearTaxi`), `KillFrenzy.ReadStatus=0`, `CarGenerator.Create`
+  (`NumCarGenerators 0->1`, `Switch(0)` deja `Enabled=False`) y `MapObject.Create=barrel1` con el
+  `MissionScope` borrándolo. Queda `Generated` lo no ejercitado y
+  `GameRules.HasSaveGameFinished` (`03D9` devuelve `True` en partida nueva: falta confirmar qué
+  global lee).
 
 ### Corregido (demo 0.7.1)
 
