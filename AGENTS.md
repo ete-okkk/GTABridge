@@ -46,7 +46,7 @@ y sus métodos llaman a las funciones del binario.
   cerrada en partida** y **piloto de la Fase 1 `Verified`** (demo **0.6.1**, tecla **F**,
   `gtasdk-2026-12-03_181903.log`). El **catálogo con clase ya está generado**: 38 clases Sanny →
   36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`), 44 excluidos con motivo
-  (`Math`, `Cutscene` y compañía, en `coverage.json`), demo **0.7.0** tecla **L**
+  (`Math`, `Cutscene` y compañía, en `coverage.json`), demo **0.7.0** tecla **Y**
   (`TypedFamiliesTour`), pendiente solo de la pasada en partida. Después, `Mouse`/`UiMode`
   (`Fase 3`). Detalle en
   §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en

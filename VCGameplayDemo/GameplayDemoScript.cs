@@ -30,15 +30,18 @@ namespace VCGameplayDemo
     ///     <c>GxtKey.M_PASS</c> and <see cref="Native"/>.</item>
     ///   <item>Run the generated-wrapper batch with <b>F</b>: <see cref="Ped"/> (Sanny
     ///     <c>Char</c>) and <see cref="Text"/>.</item>
-    ///   <item>Run the typed-families batch with <b>L</b>: the generated wrappers of
+    ///   <item>Run the typed-families batch with <b>Y</b>: the generated wrappers of
     ///     <see cref="Player"/>, <see cref="Car"/>, <see cref="World"/>, <see cref="Camera"/>,
-    ///     <see cref="Blip"/>, <see cref="Pad"/> and <see cref="MapObject"/> (lecturas y un
-    ///     objeto en un scope).</item>
+    ///     <see cref="Blip"/>, <see cref="Pad"/>, <see cref="GameRules"/>, <see cref="Roads"/>,
+    ///     <see cref="StuckCarCheck"/>, <see cref="TaxiShortcut"/>, <see cref="KillFrenzy"/>,
+    ///     <see cref="CarGenerator"/> and <see cref="MapObject"/> (reads plus one object in a
+    ///     scope). Key <b>Y</b> is free: <b>L</b> belongs to <c>VCVehicleSpawner</c> and the
+    ///     loader warns about the collision.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.0", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,B,V,P,F,L",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.1", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B,V,P,F,Y",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
             "especiales, catálogo tipado (Fase 0), wrappers de Ped/Text y familias tipadas " +
@@ -73,7 +76,7 @@ namespace VCGameplayDemo
         // the main loop was not stepped (game paused, window unfocused...).
         private static readonly Keys[] WatchedKeys =
         {
-            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.L
+            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.Y
         };
 
         /// <summary>
@@ -178,7 +181,7 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
                 Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, " +
                     "B = estado, V = vehículos especiales, P = catálogo tipado, " +
-                    "F = Ped/Text, L = familias tipadas, U = salir.", 9000);
+                    "F = Ped/Text, Y = familias tipadas, U = salir.", 9000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -284,7 +287,7 @@ namespace VCGameplayDemo
                         yield return CatalogPhase1Tour();
                     }
 
-                    if (Game.Input.IsKeyJustPressed(Keys.L))
+                    if (Game.Input.IsKeyJustPressed(Keys.Y))
                     {
                         // Phase 1 families: Player/Car/World/Camera/Blip/Pad/MapObject wrappers,
                         // driven with the demo car and one object inside a MissionScope.

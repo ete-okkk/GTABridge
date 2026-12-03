@@ -27,13 +27,24 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`CarGenerator`** (struct curado nuevo): `CREATE_CAR_GENERATOR` devuelve el handle y `Switch`
   permite apagarlo; VC no tiene comando para borrar un generador, así que se documenta como parte
   del mundo de la misión.
-- **`VCGameplayDemo` 0.7.0**, tecla **L** (`TypedFamiliesTour`): wrappers generados de `Player`
+- **`VCGameplayDemo` 0.7.1**, tecla **Y** (`TypedFamiliesTour`): wrappers generados de `Player`
   (incluidas las 6 salidas de `GetWheelieStats`), `Car` (si hay coche), `World`, `Camera`,
   `Blip.AddForCoord`, `Pad`, `GameRules`, `Roads.AddRoutePoint`/`RemoveRoute`, `StuckCarCheck`,
   `TaxiShortcut` (con `ClearTaxi`), `KillFrenzy.ReadStatus`, `CarGenerator.Create` + `Switch(0)`
   (apagado en el acto con `CCarGenerator.SwitchOff`) y `MapObject.Create` dentro de un
-  `MissionScope`. **Pendiente de la pasada en partida**: nada nuevo se marca `Verified` hasta
-  entonces (regla 12).
+  `MissionScope`. **Probada a pie en partida** (`gtasdk-2026-12-03_194603.log`, demo 0.7.0 con
+  la tecla `L`, ver abajo): sin AV y con el `MapObject` limpiado por el scope. Falta la pasada
+  **con coche** para `Car`, `StuckCarCheck` y `CarGenerator`.
+
+### Corregido (demo 0.7.1)
+
+- **La tecla de familias tipadas era `L` y chocaba con `VCVehicleSpawner`** (que spawnea un
+  `infernus` con `L`). El aviso de `Hotkeys` lo detectaba al arrancar, pero en partida el efecto
+  era confuso: el tour corría **y** aparecía un coche que no era suyo. Ahora es **Y**, una tecla
+  que no declara ningún plugin.
+- **`GameRules.HasSaveGameFinished`** devuelve `True` en partida nueva (opcode `03D9`); queda
+  `Generated` y anotado como pendiente de verificar contra el binario, porque el resto de
+  `GameRules` sí coincide con lo esperado.
 
 ### Catálogo Sanny (Fase 1, piloto)
 

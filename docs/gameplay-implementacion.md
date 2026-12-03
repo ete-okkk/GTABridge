@@ -1329,7 +1329,7 @@ salidas), `Car` (`GetCoordinates`, `GetOffsetInWorldCoords`, `GetColors`, `GetMo
 `ClearTaxi` al final), `KillFrenzy.ReadStatus`, `CarGenerator.Create` + `Switch(0)` (apagado en el
 acto con `CCarGenerator.SwitchOff`, porque VC no tiene comando para borrar un generador) y
 `MapObject.Create` dentro de un `MissionScope` que lo borra al cerrar (§6.10). Teclas:
-**U T C R G B V P F L**.
+**U T C R G B V P F Y**.
 
 **Fuera de alcance (decisión, no olvido)** — `coverage.json` las publica en `typed.excluded`:
 
@@ -1345,9 +1345,10 @@ acto con `CCarGenerator.SwitchOff`, porque VC no tiene comando para borrar un ge
 
 **Pendiente para cerrar la fase** (regla 12: no se cierra hasta la partida):
 
-1. Pasar **L** en partida (con y sin coche) y anotar el log; los sospechosos si algo peta son el
-   orden de las salidas `out`, `Player.Create`, el `Track` del `MapObject`,
-   `CarGenerator.Create`/`Switch` y `Roads.AddRoutePoint`.
+1. ~~Pasada en partida a pie~~ **hecha** (2026-12-03, `gtasdk-2026-12-03_194603.log`, demo 0.7.0,
+   tecla **Y**): ver el registro al final de esta sección. Falta la pasada **con coche**
+   (**C** y luego **Y**): en ese log el coche se creó y se volvió a borrar con dos **C** seguidas,
+   así que `Car`, `StuckCarCheck` y `CarGenerator` no llegaron a ejecutarse.
 2. ~~Breadcrumbs por opcode~~ **hecho**: `ScriptCall` deja un breadcrumb con el número de
    opcode antes de ejecutarlo cuando se activa `GTASDK_TRACE_OPCODES=1` (o
    `ScriptCall.TraceOpcodes = true`); apagado por defecto para no pagar una cadena por llamada.
@@ -1356,11 +1357,35 @@ acto con `CCarGenerator.SwitchOff`, porque VC no tiene comando para borrar un ge
    principal carga ahora `WeaponModel.M4` antes de dar el arma.
 3. Marcar `Verified` **solo** lo ejercitado en esa pasada.
 
+**Validación en partida, primera pasada (2026-12-03, `gtasdk-2026-12-03_194603.log`)**: sin AV,
+sin errores y con el scope limpiando el `MapObject`. Se ejercitaron y quedan `Verified`:
+`Player.GetCoordinates`/`GetHeading`/`GetCurrentWeapon`/`GetWheelieStats` (6 salidas en el
+orden correcto, ceros a pie), `Player.IsInZone(NavZoneKey.Beach2)` y `IsInAnyCar`,
+`Car.GetCoordinates` (pasada anterior), `World.GetGroundZFor3DCoord` (9,27, coincide con el suelo),
+`World.IsAnyPickupAtCoords`, `Camera.IsPointOnScreen` (True), `Camera.GetDebugCoordinates`
+(0,0 sin cámara de depuración), `Blip.AddForCoord` (`Blip(1)`) y `Remove`, `Pad` (sticks 0/0,
+`GetControllerMode` 0, `IsInCarFireButtonPressed` False), `GameRules` (`IsPcVersion` True,
+`AreMeasurementsInMeters` True, `AreAnyCarCheatsActivated` False, `IsFrench/IsGerman/IsAustralian`
+False), `Roads.AddRoutePoint`/`RemoveRoute(1)`, `TaxiShortcut` (los 4, con `ClearTaxi`),
+`KillFrenzy.ReadStatus` (0) y `MapObject.Create` (`barrel1`, handle 8961; el scope lo borró).
+
+Dos cosas que salieron de ese log:
+
+- **La tecla era `L` y chocaba con `VCVehicleSpawner`**: el aviso del SDK lo cazó al arrancar
+  (`hotkey L declared by VCGameplayDemo and VCVehicleSpawner`), pero el efecto era confuso:
+  pulsar L hacía `Y` **y** spawneaba un `infernus` (eso era el otro plugin, no el tour). La demo usa
+  ahora **Y**, que no declara nadie.
+- **`GameRules.HasSaveGameFinished` devuelve `True` en partida nueva** (opcode `03D9`), con el
+  resto de `GameRules` correcto. No se marca `Verified`: hay que confirmar contra el binario qué
+  global lee antes de documentarlo como «he terminado la historia». Sospecha: el flag significa
+  «no hay una partida guardada sin terminar», no «el jugador terminó el juego».
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **piloto de la Fase 1 `Verified` en partida** (§6.11,
-   demo 0.6.1, teclas **P** y **F**). El escalado está generado y compilando (§6.12); falta la
-   pasada en partida con la tecla **L** antes de marcar nada `Verified`.
+   demo 0.6.1, teclas **P** y **F**). El escalado está generado (§6.12) y probado **a pie** en
+   partida; falta la pasada **con coche** (tecla **Y**) para marcar `Verified` lo de `Car`,
+   `StuckCarCheck` y `CarGenerator`.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados

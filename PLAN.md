@@ -13,7 +13,7 @@
 > **0–2 cerradas en partida**. Del **catálogo tipado**, la **Fase 0 está cerrada**, la **Fase 1 tiene el piloto
 > `Verified`** (`Ped`/`Text`, demo 0.6.1) **y el catálogo con clase ya completo**: 38 clases Sanny
 > → 36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
-> demo 0.7.0 tecla **L**; solo falta la pasada en partida.
+> demo 0.7.0 tecla **Y**; probada a pie en partida, falta la pasada con coche.
 
 ---
 
@@ -108,7 +108,7 @@ tecla **F**, tres pasadas sin AV):
 - **Demo 0.7.0, tecla L** (`TypedFamiliesTour`): `Player`, `Car`, `World`, `Camera`, `Blip`,
   `Pad`, `GameRules`, `Roads`, `StuckCarCheck`, `TaxiShortcut`, `KillFrenzy.ReadStatus`,
   `CarGenerator` y `MapObject` dentro de un `MissionScope`. Teclas **U T C R G B V P F L**.
-- Pendiente para cerrar la fase: pasada en partida con **L** y marcar `Verified` solo lo
+- Pendiente para cerrar la fase: pasada en partida con coche (**Y**) y marcar `Verified` solo lo
   ejercitado; breadcrumbs por opcode y guard de `Ped.GiveWeapon`.
 
 **Corregido:** `IS_PLAYER_IN_ZONE` y los demás opcodes de zona buscan en `navig.zon`, no en
@@ -136,7 +136,7 @@ Total realista: **~8–12 semanas para `Ported`** y **3–4 meses para un `Verif
 El catálogo con clase ya está completo: 828/828 entre generados, `CoveredBy` y excluidos con
 motivo. Lo que falta, en orden:
 
-1. **Pasada en partida del escalado** (demo 0.7.0, tecla **L**): ejercita `Player`, `Car`, `World`,
+1. **Pasada en partida del escalado** (demo 0.7.0, tecla **Y**): ejercita `Player`, `Car`, `World`,
    `Camera`, `Blip`, `Pad`, `GameRules`, `Roads`, `StuckCarCheck`, `TaxiShortcut`, `KillFrenzy`,
    `CarGenerator` y `MapObject` generados, con y sin coche. Nada pasa a `Verified` hasta esa
    pasada (regla 12).
