@@ -424,9 +424,13 @@ namespace GTASDK.CommandGen
             sb.Append("comandos marcados como no soportados. Los comandos de control SCM (`GOTO`, labels)\n");
             sb.Append("no se pueden ejecutar desde C#.\n\n");
 
-            sb.Append("## Wrappers tipados (Fase 1, piloto)\n\n");
+            sb.Append("## Wrappers tipados (Fase 1)\n\n");
             sb.Append("Los wrappers generados viven en `Generated/Commands/*.g.cs`. Los comandos que ya\n");
             sb.Append("cubre un miembro curado no se duplican: se cuentan como `CoveredBy`.\n\n");
+            sb.Append("Convenciones del emisor: una salida es el valor de vuelta, tres floats son un\n");
+            sb.Append("`CVector` y el resto son parametros `out` en el orden de Sanny. Los `Create`\n");
+            sb.Append("comprueban que el modelo este cargado (sin pedirlo) y registran el handle en el\n");
+            sb.Append("`MissionScope` activo, igual que los wrappers curados.\n\n");
             sb.Append("| Clase Sanny | Tipo C# | Wrappers | CoveredBy |\n|---|---|---:|---:|\n");
             foreach (var mapping in TypedCommandTypes.OrderBy(m => m.Value, StringComparer.Ordinal))
             {
@@ -437,6 +441,14 @@ namespace GTASDK.CommandGen
             }
 
             sb.Append('\n');
+            sb.Append("Clases fuera de alcance a proposito (no generan wrappers):\n\n");
+            sb.Append("| Clase Sanny | Comandos | Motivo |\n|---|---:|---|\n");
+            foreach (var excluded in ExcludedClassReport(natives))
+            {
+                sb.Append("| `").Append(excluded.Class).Append("` | ").Append(excluded.Commands)
+                    .Append(" | ").Append(Escape(excluded.Reason)).Append(" |\n");
+            }
+
             sb.Append("## Opcodes\n\n");
             sb.Append("| Opcode | Sanny | Clase | Miembro | Tipo | Argumentos |\n");
             sb.Append("|---|---|---|---|---|---|\n");
@@ -535,7 +547,7 @@ namespace GTASDK.CommandGen
             var doc = new CoverageDoc
             {
                 Phase = 1,
-                Status = "phase1-pilot",
+                Status = "phase1",
                 SannyVersion = natives.SannyVersion,
                 SannyCommit = natives.SannyCommit,
                 Natives = new CoverageNatives
@@ -568,9 +580,12 @@ namespace GTASDK.CommandGen
                 },
                 Typed = new CoverageTyped
                 {
-                    Classes = TypedCommandTypes.Values.OrderBy(v => v, StringComparer.Ordinal).ToList(),
+                    Classes = TypedCommandTypes.Values.Distinct(StringComparer.Ordinal)
+                        .OrderBy(v => v, StringComparer.Ordinal).ToList(),
                     Generated = TypedCommandTypes.Keys.Sum(k => CountEmittedCommands(natives, k, enums)),
                     CoveredBy = TypedCommandTypes.Keys.Sum(k => CountCuratedCoveredCommands(natives, k)),
+                    ExcludedTotal = CountExcludedCommands(natives),
+                    Excluded = ExcludedClassReport(natives),
                     Total = natives.Commands.Count,
                 },
                 EntryPoints = new List<string>
@@ -615,6 +630,8 @@ namespace GTASDK.CommandGen
             public List<string> Classes { get; set; }
             public int Generated { get; set; }
             public int CoveredBy { get; set; }
+            public int ExcludedTotal { get; set; }
+            public List<ExcludedClass> Excluded { get; set; }
             public int Total { get; set; }
         }
 

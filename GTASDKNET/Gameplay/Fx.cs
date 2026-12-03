@@ -6,7 +6,7 @@ namespace GTASDK.Gameplay
     /// Visual effects: explosions, coronas, big gun flashes and simple particles. They are
     /// one-frame/one-shot effects; the game owns their lifetime.
     /// </summary>
-    public static class Fx
+    public static partial class Fx
     {
         /// <summary>Creates an explosion (alias of <see cref="World.Explosion"/>).</summary>
         public static void Explosion(CVector position, eExplosionType type)

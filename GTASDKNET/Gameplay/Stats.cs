@@ -7,7 +7,7 @@ namespace GTASDK.Gameplay
     /// in the stats menu and use for 100% progress; unlike mission variables, they survive a
     /// save.
     /// </summary>
-    public static class Stats
+    public static partial class Stats
     {
         public static int PeopleKilledByPlayer
         {

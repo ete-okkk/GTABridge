@@ -9,19 +9,102 @@ namespace GTASDK.CommandGen
     internal static partial class Emit
     {
         /// <summary>
-        /// Clases Sanny del piloto de la Fase 1. El valor es el tipo C# sobre el que se
-        /// emiten los wrappers (Char -&gt; Ped porque el SDK llama Ped al wrapper curado).
+        /// Clases Sanny con wrapper tipado. El valor es el tipo C# sobre el que se emiten
+        /// (Char -&gt; Ped porque el SDK llama Ped al wrapper curado).
         /// </summary>
         private static readonly Dictionary<string, string> TypedCommandTypes =
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
+                { "Audio", "Audio" },
+                { "Blip", "Blip" },
+                { "Boat", "Boat" },
+                { "Camera", "Camera" },
+                { "Car", "Car" },
+                { "CarGenerator", "CarGenerator" },
                 { "Char", "Ped" },
+                { "Clock", "Clock" },
+                { "Fx", "Fx" },
+                { "Game", "GameRules" },
+                { "Gang", "Gang" },
+                { "Garage", "Garage" },
+                { "Heli", "Heli" },
+                { "Hud", "Hud" },
+                { "KillFrenzy", "KillFrenzy" },
+                { "Mission", "Mission" },
+                { "Object", "MapObject" },
+                { "Pad", "Pad" },
+                { "Path", "Roads" },
+                { "Phone", "Phone" },
+                { "Pickup", "Pickup" },
+                { "Plane", "Plane" },
+                { "Player", "Player" },
+                { "Rc", "Rc" },
+                { "Restart", "Restart" },
+                { "ScriptFire", "ScriptFire" },
+                { "Shortcut", "TaxiShortcut" },
+                { "Sound", "Audio" },
+                { "Sphere", "Sphere" },
+                { "Stat", "Stats" },
+                { "Streaming", "Streaming" },
+                { "StuckCarCheck", "StuckCarCheck" },
+                { "Tank", "Tank" },
                 { "Text", "Text" },
+                { "Txd", "Txd" },
+                { "Weather", "World" },
+                { "World", "World" },
+                { "Zone", "Zone" },
+            };
+
+        /// <summary>
+        /// Clases Sanny que se dejan fuera a proposito. Sin esto el hueco seria un olvido
+        /// silencioso: <c>coverage.json</c> las publica con su motivo.
+        /// </summary>
+        private static readonly Dictionary<string, string> ExcludedClasses =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "CardDecks", "minijuego de cartas; no es API de mod" },
+                { "Credits", "reproduce los creditos y deja el script bloqueado" },
+                { "Cutscene", "necesita los .cut del guion original; Fase 2" },
+                { "CutsceneObject", "solo existe dentro de una cutscene cargada; Fase 2" },
+                { "Debugger", "dibujo de lineas de depuracion; el SDK ya tiene LogOverlay" },
+                { "Math", "son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica" },
+                { "ObjectPath", "rutas de objetos de cutscene; Fase 2" },
             };
 
         /// <summary>Clases cuyo tipo C# es estatico: todos sus wrappers son static.</summary>
+        /// <summary>Una clase Sanny que se deja fuera a proposito, con su motivo.</summary>
+        internal sealed class ExcludedClass
+        {
+            public string Class { get; set; }
+            public int Commands { get; set; }
+            public string Reason { get; set; }
+        }
+
         private static readonly HashSet<string> StaticCommandHosts =
-            new HashSet<string>(StringComparer.Ordinal) { "Text" };
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Audio", "Boat", "Camera", "Clock", "Fx", "Game", "Gang", "Heli", "Hud",
+                "KillFrenzy", "Mission", "Pad", "Path", "Plane", "Rc", "Restart", "Shortcut",
+                "Sound", "Stat", "Streaming", "StuckCarCheck", "Tank", "Text", "Txd",
+                "World", "Zone",
+            };
+
+        /// <summary>
+        /// Miembro que representa al receptor del comando. Casi todos los wrappers son un
+        /// handle SCM, pero <c>Player</c> se identifica por indice.
+        /// </summary>
+        private static readonly Dictionary<string, string> SelfAccessors =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Player", "Index" },
+            };
+
+        /// <summary>Handles que <see cref="MissionScope"/> sabe borrar al cerrar el scope.</summary>
+        private static readonly HashSet<string> TrackedHandles =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Blip", "Car", "MapObject", "Ped", "Pickup", "ScriptFire", "Sphere",
+            };
 
         /// <summary>
         /// Comandos que ya cubre un miembro curado con la misma firma. Se marcan como
@@ -30,9 +113,49 @@ namespace GTASDK.CommandGen
         private static readonly Dictionary<string, string> CuratedCommandCoverage =
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
+                { "Blip.Remove", "Blip.Remove" },
+                { "Boat.Anchor", "Boat.Anchor(Car, bool)" },
+                { "Boat.Goto", "Boat.Goto(Car, CVector)" },
+                { "Boat.SetCruiseSpeed", "Boat.SetCruiseSpeed(Car, float)" },
+                { "Boat.Stop", "Boat.Stop(Car)" },
+                { "Camera.Restore", "Camera.Restore" },
+                { "Camera.SetNearClip", "Camera.SetNearClip" },
+                { "Camera.SetZoom", "Camera.SetZoom" },
+                { "Camera.Shake", "Camera.Shake" },
+                { "Car.Delete", "Car.Delete" },
+                { "Car.Explode", "Car.Explode" },
+                { "Car.IsDead", "Car.IsDead" },
+                { "Car.IsInWater", "Car.IsInWater" },
+                { "Car.IsOnFire", "Car.IsOnFire" },
+                { "Car.IsOnScreen", "Car.IsOnScreen" },
+                { "Car.IsStopped", "Car.IsStopped" },
+                { "Car.IsUpright", "Car.IsUpright" },
+                { "Car.LockDoors", "Car.LockDoors" },
+                { "Car.MarkAsNoLongerNeeded", "Car.MarkAsNoLongerNeeded" },
+                { "Car.PopBoot", "Car.PopBoot" },
+                { "Car.SetCanBeDamaged", "Car.SetCanBeDamaged" },
+                { "Car.SetCruiseSpeed", "Car.SetCruiseSpeed" },
+                { "Car.SetDrivingStyle", "Car.SetDrivingStyle" },
+                { "Car.SetForwardSpeed", "Car.SetForwardSpeed" },
+                { "Car.SetHeading", "Car.SetHeading" },
+                { "Car.SetHeavy", "Car.SetHeavy" },
+                { "Car.SetIdle", "Car.SetIdle" },
+                { "Car.SetMission", "Car.SetMission" },
+                { "Car.SetOnlyDamagedByPlayer", "Car.SetOnlyDamagedByPlayer" },
+                { "Car.SetProofs", "Car.SetProofs" },
+                { "Car.SetRandomRouteSeed", "Car.SetRandomRouteSeed" },
+                { "Car.SetStrong", "Car.SetStrong" },
+                { "Car.SetTaxiLights", "Car.SetTaxiLights" },
+                { "Car.SetTraction", "Car.SetTraction" },
+                { "Car.SetWatertight", "Car.SetWatertight" },
+                { "Car.WanderRandomly", "Car.WanderRandomly" },
                 { "Char.AddAmmo", "Ped.AddAmmo(WeaponType, int)" },
+                { "Char.ClearThreatSearch", "Ped.ClearThreatSearch" },
+                { "Char.ClearWaitState", "Ped.ClearWaitState" },
                 { "Char.Delete", "Ped.Delete" },
+                { "Char.GetWeaponInSlot", "Ped.GetWeapon(int)" },
                 { "Char.GiveWeapon", "Ped.GiveWeapon(WeaponType, int)" },
+                { "Char.IsDead", "Ped.IsDead" },
                 { "Char.IsDucking", "Ped.IsDucking" },
                 { "Char.IsInAnyCar", "Ped.IsInCar" },
                 { "Char.IsInCar", "Ped.IsInCarWith(Car)" },
@@ -42,9 +165,6 @@ namespace GTASDK.CommandGen
                 { "Char.IsOnScreen", "Ped.IsOnScreen" },
                 { "Char.IsShooting", "Ped.IsShooting" },
                 { "Char.IsSittingInAnyCar", "Ped.IsSittingInAnyCar" },
-                { "Char.IsDead", "Ped.IsDead" },
-                { "Char.ClearThreatSearch", "Ped.ClearThreatSearch" },
-                { "Char.ClearWaitState", "Ped.ClearWaitState" },
                 { "Char.MarkAsNoLongerNeeded", "Ped.MarkAsNoLongerNeeded" },
                 { "Char.RemoveAllWeapons", "Ped.RemoveAllWeapons" },
                 { "Char.SetAccuracy", "Ped.SetAccuracy(int)" },
@@ -69,19 +189,135 @@ namespace GTASDK.CommandGen
                 { "Char.SetVisible", "Ped.SetVisible(bool)" },
                 { "Char.StopLooking", "Ped.StopLooking" },
                 { "Char.WarpIntoCar", "Ped.WarpIntoCar(Car)" },
-                { "Char.GetWeaponInSlot", "Ped.GetWeapon(int)" },
+                { "Clock.Restore", "Clock.Restore" },
+                { "Clock.SetTimeScale", "Clock.SetTimeScale" },
+                { "Clock.Store", "Clock.Store" },
+                { "Gang.SetAttackPlayerWithCops", "Gang.SetAttackPlayerWithCops" },
+                { "Gang.SetCarModel", "Gang.SetCarModel" },
+                { "Gang.SetPedModels", "Gang.SetPedModels" },
+                { "Gang.SetWeapons", "Gang.SetWeapons" },
+                { "Garage.ChangeType", "Garage.ChangeType" },
+                { "Garage.Close", "Garage.Close" },
+                { "Garage.HasResprayHappened", "Garage.HasResprayHappened" },
+                { "Garage.HasSlotBeenFilled", "Garage.HasSlotBeenFilled" },
+                { "Garage.IsCarInMission", "Garage.IsCarInMission" },
+                { "Garage.IsClosed", "Garage.IsClosed" },
+                { "Garage.IsOpen", "Garage.IsOpen" },
+                { "Garage.Open", "Garage.Open" },
+                { "Garage.SetMaximumNumberOfCars", "Garage.SetMaximumNumberOfCars" },
+                { "Garage.SetRotatingDoor", "Garage.SetRotatingDoor" },
+                { "Garage.SetTargetCarForMission", "Garage.SetTargetCarForMission" },
+                { "Heli.ClearOrientation", "Heli.ClearOrientation(Car)" },
+                { "Heli.FireHunterGun", "Heli.FireHunterGun(Car)" },
+                { "Heli.GotoCoords", "Heli.GotoCoords(Car, CVector, int)" },
+                { "Heli.MakeComeCrashingDown", "Heli.MakeComeCrashingDown(Car)" },
+                { "Heli.SetOrientation", "Heli.SetOrientation(Car, float)" },
+                { "Heli.SetStabiliser", "Heli.SetStabiliser(Car, bool)" },
+                { "Hud.FreezeTimer", "Hud.FreezeTimer" },
+                { "Mission.Fail", "Mission.Fail" },
+                { "Mission.Finish", "Mission.Finish" },
+                { "Object.Delete", "MapObject.Delete" },
+                { "Object.HasBeenDamaged", "MapObject.HasBeenDamaged" },
+                { "Object.IsInWater", "MapObject.IsInWater" },
+                { "Object.IsOnScreen", "MapObject.IsOnScreen" },
+                { "Object.MarkAsNoLongerNeeded", "MapObject.MarkAsNoLongerNeeded" },
+                { "Object.SetCollision", "MapObject.SetCollision" },
+                { "Object.SetDrawLast", "MapObject.SetDrawLast" },
+                { "Object.SetDynamic", "MapObject.SetDynamic" },
+                { "Pad.IsButtonPressed", "Pad.IsButtonPressed" },
+                { "Path.GetClosestCarNode", "Roads.GetClosestCarNode(CVector)" },
+                { "Path.GetClosestCarNodeWithHeading", "Roads.GetClosestCarNodeWithHeading(CVector)" },
+                { "Path.GetClosestCharNode", "Roads.GetClosestPedNode(CVector)" },
+                { "Path.GetClosestStraightRoad", "Roads.GetClosestStraightRoad(CVector, float, float)" },
+                { "Path.GetNthClosestCarNode", "Roads.GetNthClosestCarNode(CVector, int)" },
+                { "Path.SwitchPedRoadsOff", "Roads.SwitchPedOff(CVector, CVector)" },
+                { "Path.SwitchPedRoadsOn", "Roads.SwitchPedOn(CVector, CVector)" },
+                { "Path.SwitchRoadsOff", "Roads.SwitchOff(CVector, CVector)" },
+                { "Path.SwitchRoadsOn", "Roads.SwitchOn(CVector, CVector)" },
+                { "Phone.Grab", "Phone.Grab" },
+                { "Phone.TurnOff", "Phone.TurnOff" },
+                { "Phone.TurnOn", "Phone.TurnOn" },
+                { "Pickup.HasBeenCollected", "Pickup.HasBeenCollected" },
+                { "Pickup.Remove", "Pickup.Remove" },
+                { "Plane.GotoCoords", "Plane.GotoCoords(Car, CVector, int)" },
+                { "Player.AddArmour", "Player.AddArmour" },
+                { "Player.ClearWantedLevel", "Player.ClearWantedLevel" },
+                { "Player.GiveWeapon", "Player.GiveWeapon" },
+                { "Player.IsDead", "Player.IsDead" },
+                { "Player.IsOnFoot", "Player.IsOnFoot" },
+                { "Player.IsPlaying", "Player.IsPlaying" },
+                { "Player.RemoveAllWeapons", "Player.RemoveAllWeapons" },
+                { "Player.SetAmmo", "Player.SetAmmo" },
+                { "Player.SetAutoAim", "Player.SetAutoAim" },
+                { "Player.SetCanDoDriveBy", "Player.SetCanDoDriveBy" },
+                { "Player.SetControl", "Player.SetControl" },
+                { "Player.SetCurrentWeapon", "Player.SetCurrentWeapon" },
+                { "Player.SetFastReload", "Player.SetFastReload" },
+                { "Player.SetHeading", "Player.SetHeading" },
+                { "Player.SetNeverGetsTired", "Player.SetNeverGetsTired" },
+                { "Player.SetVisible", "Player.SetVisible" },
+                { "Player.WarpIntoCar", "Player.WarpIntoCar" },
+                { "Rc.BlowUpBuggy", "Rc.BlowUpBuggy" },
+                { "Rc.GetCar", "Rc.GetCar" },
+                { "Rc.GiveCarToPlayer", "Rc.GiveCar(CVector, float)" },
+                { "Rc.GiveModelToPlayer", "Rc.GiveModel(Model, CVector, float)" },
+                { "Rc.RemoveBuggy", "Rc.RemoveBuggy" },
+                { "Rc.SetEnableDetonate", "Rc.SetDetonate(bool)" },
+                { "Rc.SetEnableDetonateOnContact", "Rc.SetDetonateOnContact(bool)" },
+                { "Restart.CancelOverride", "Restart.CancelOverride" },
+                { "ScriptFire.IsExtinguished", "ScriptFire.IsExtinguished" },
+                { "ScriptFire.Remove", "ScriptFire.Remove" },
+                { "Sound.AddContinuous", "Audio.PlayLoop" },
+                { "Sound.AddOneOffSound", "Audio.PlaySfx" },
+                { "Sound.Remove", "Sound.Stop" },
+                { "Sphere.Remove", "Sphere.Remove" },
+                { "Stat.SetProgressTotal", "Stats.SetProgressTotal" },
+                { "Stat.SetUniqueJumpsTotal", "Stats.SetUniqueJumpsTotal" },
+                { "Streaming.HasModelLoaded", "Streaming.HasModelLoaded" },
+                { "Tank.SetDetonateCars", "Tank.SetDetonateCars(Car, bool)" },
                 { "Text.ClearHelp", "Text.ClearHelp" },
                 { "Text.PrintHelp", "Text.PrintHelp(GxtKey)" },
+                { "Txd.Remove", "Txd.Remove" },
+                { "Weather.Force", "World.SetWeather(Weather)" },
+                { "Weather.ForceNow", "World.SetWeatherNow(Weather)" },
+                { "Weather.Release", "World.ReleaseWeather" },
+                { "Zone.GetRandomChar", "Zone.GetRandomChar" },
+                { "Zone.SetCarInfo", "Zone.SetCarInfo" },
+                { "Zone.SetGroup", "Zone.SetGroup" },
+                { "Zone.SetPedInfo", "Zone.SetPedInfo" },
             };
 
         private static readonly Dictionary<string, string> EnumAliases =
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "GangType", "GangId" },
+                // WeatherType no se genera: el SDK ya expone CWeather.Weather (short).
+                { "WeatherType", "Weather" },
             };
 
         private static readonly HashSet<string> ExternalEnums =
             new HashSet<string>(StringComparer.Ordinal) { "PedType", "MoveState", "GangType" };
+
+        /// <summary>
+        /// Tipos que Sanny usa en <c>vc.json</c> pero que no estan en su tabla de enums (no hay
+        /// valores que generar). Se emiten como <c>int</c>, que es como los trata Sanny; queda
+        /// documentado en el comentario del wrapper.
+        /// </summary>
+        private static readonly HashSet<string> IntFallbackTypes =
+            new HashSet<string>(StringComparer.Ordinal) { "ControllerMode" };
+
+        /// <summary>Tipos de handle con <c>FromHandle</c> y <c>Handle</c> publicos.</summary>
+        private static readonly Dictionary<string, string> HandleStructs =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Blip", "Blip" },
+                { "CarGenerator", "CarGenerator" },
+                { "Garage", "Garage" },
+                { "Phone", "Phone" },
+                { "Pickup", "Pickup" },
+                { "ScriptFire", "ScriptFire" },
+                { "Sphere", "Sphere" },
+            };
 
         internal static IEnumerable<KeyValuePair<string, string>> EmitTypedCommandFiles(
             NativeSnapshot snapshot, EnumSnapshot enums)
@@ -94,6 +330,11 @@ namespace GTASDK.CommandGen
                     .Where(c => string.Equals(c.Class, mapping.Key, StringComparison.Ordinal))
                     .Where(c => !IsCuratedCovered(c))
                     .ToList();
+
+                // Una clase sin comandos propios no genera fichero: declararia un partial
+                // vacio que el tipo curado (estatico) tendria que aceptar.
+                if (commands.Count == 0)
+                    continue;
 
                 string code = EmitTypedCommandFile(mapping.Key, mapping.Value, commands, enumNames);
                 yield return new KeyValuePair<string, string>(
@@ -132,6 +373,25 @@ namespace GTASDK.CommandGen
             return count;
         }
 
+        /// <summary>Clases fuera de alcance con su motivo, para coverage.json y la doc.</summary>
+        internal static List<ExcludedClass> ExcludedClassReport(NativeSnapshot snapshot)
+        {
+            return ExcludedClasses.OrderBy(e => e.Key, StringComparer.Ordinal)
+                .Select(e => new ExcludedClass
+                {
+                    Class = e.Key,
+                    Commands = snapshot.Commands.Count(c => string.Equals(c.Class, e.Key,
+                        StringComparison.Ordinal)),
+                    Reason = e.Value,
+                })
+                .ToList();
+        }
+
+        internal static int CountExcludedCommands(NativeSnapshot snapshot)
+        {
+            return snapshot.Commands.Count(c => c.Class != null && ExcludedClasses.ContainsKey(c.Class));
+        }
+
         internal static int CountCuratedCoveredCommands(NativeSnapshot snapshot, string sannyClass)
         {
             return snapshot.Commands.Count(c => string.Equals(c.Class, sannyClass,
@@ -149,7 +409,7 @@ namespace GTASDK.CommandGen
             var sb = new StringBuilder();
             sb.Append("// <auto-generated />\n");
             sb.Append("// Generado por tools/CommandGen desde vc.json. No editar a mano.\n");
-            sb.Append("// Fase 1 (piloto): wrappers tipados de la clase Sanny '").Append(sannyClass)
+            sb.Append("// Fase 1: wrappers tipados de la clase Sanny '").Append(sannyClass)
                 .Append("'.\n\n");
             sb.Append("using System;\n");
             sb.Append("using GTASDK.ViceCity;\n\n");
@@ -194,16 +454,11 @@ namespace GTASDK.CommandGen
             if (command.Condition && outputs.Count > 0)
                 return;
 
+            // Un solo retorno: el valor de vuelta. Varios: parametros out (Sanny los llama
+            // salidas; C# no tiene tuplas en 7.3 sin ValueTuple, y out es explicito).
             string returnType = null;
-            if (constructor)
-            {
-                if (outputs.Count != 1)
-                    return;
-                returnType = OutputType(outputs[0].Type, enumNames);
-                if (returnType == null)
-                    return;
-            }
-            else if (outputs.Count == 1)
+            bool outParameters = false;
+            if (outputs.Count == 1)
             {
                 returnType = OutputType(outputs[0].Type, enumNames);
                 if (returnType == null)
@@ -215,7 +470,15 @@ namespace GTASDK.CommandGen
             }
             else if (outputs.Count > 1)
             {
-                return;
+                outParameters = true;
+                foreach (NativeArg output in outputs)
+                {
+                    string outType = OutputType(output.Type, enumNames);
+                    if (outType == null)
+                        return;
+                    parameterTypes.Add("out " + outType);
+                    parameterNames.Add(Naming.Identifier(output.Name));
+                }
             }
 
             string member = Naming.Identifier(command.Member);
@@ -230,7 +493,7 @@ namespace GTASDK.CommandGen
                 sb.Append(sanny);
                 sb.Append("        public bool ").Append(member).Append("\n        {\n");
                 sb.Append("            get\n            {\n");
-                AppendGuardAndCondition(sb, command, typeName, inputs);
+                AppendGuardAndCondition(sb, command, sannyClass, typeName, inputs);
                 sb.Append("            }\n        }\n\n");
                 return;
             }
@@ -252,16 +515,31 @@ namespace GTASDK.CommandGen
                 sb.Append("            Ensure(\"").Append(typeName).Append('.').Append(member)
                     .Append("\");\n");
 
+            // Un Create con un modelo sin cargar deja la entidad invisible (o peta en la pool):
+            // el wrapper lo dice antes de tocar el motor, sin cargar nada por su cuenta.
+            if (command.Constructor)
+            {
+                for (int i = 0; i < inputs.Count; i++)
+                {
+                    if (!inputs[i].Type.StartsWith("model_", StringComparison.Ordinal))
+                        continue;
+                    sb.Append("            if (!").Append(parameterNames[i]).Append(".IsLoaded)\n");
+                    sb.Append("                throw GameplayException.ModelNotLoaded(\"")
+                        .Append(typeName).Append('.').Append(member).Append("\", ")
+                        .Append(parameterNames[i]).Append(");\n");
+                }
+            }
+
             var callArgs = new List<string>();
             if (!isStatic)
-                callArgs.Add("Handle");
+                callArgs.Add(SelfExpression(sannyClass));
             for (int i = 0; i < inputs.Count; i++)
                 callArgs.Add(PassArgument(inputs[i].Type, parameterNames[i], enumNames));
             for (int i = 0; i < outputs.Count; i++)
                 callArgs.Add("new LocalVar(" + i + ")");
 
             string call = "ScriptCall." + (command.Condition ? "Condition" :
-                (outputs.Count == 0 && !constructor ? "Call" : "Run"));
+                (outputs.Count == 0 ? "Call" : "Run"));
             string args = string.Join(", ", callArgs);
 
             if (command.Condition)
@@ -269,12 +547,34 @@ namespace GTASDK.CommandGen
                 sb.Append("            return ").Append(call).Append('(')
                     .Append(InvokeArguments(command.Id, args)).Append(");\n");
             }
-            else if (constructor || outputs.Count > 0)
+            else if (outParameters)
             {
                 sb.Append("            int[] locals = ").Append(call).Append('(')
                     .Append(InvokeArguments(command.Id, args)).Append(");\n");
-                sb.Append("            return ").Append(OutputExpression(outputs, returnType, enumNames))
-                    .Append(";\n");
+                for (int i = 0; i < outputs.Count; i++)
+                {
+                    sb.Append("            ").Append(parameterNames[parameterTypes.Count - outputs.Count + i])
+                        .Append(" = ").Append(OutputExpression(outputs[i], enumNames, i)).Append(";\n");
+                }
+            }
+            else if (outputs.Count > 0)
+            {
+                sb.Append("            int[] locals = ").Append(call).Append('(')
+                    .Append(InvokeArguments(command.Id, args)).Append(");\n");
+                if (command.Constructor && TrackedHandles.Contains(returnType))
+                {
+                    // Un handle creado desde un scope se borra solo al cerrarlo, igual que
+                    // los Create() curados. Sin scope activo el registro no hace nada.
+                    sb.Append("            ").Append(returnType).Append(" handle = ")
+                        .Append(OutputExpression(outputs, returnType, enumNames)).Append(";\n");
+                    sb.Append("            MissionScope.Track(handle);\n");
+                    sb.Append("            return handle;\n");
+                }
+                else
+                {
+                    sb.Append("            return ").Append(OutputExpression(outputs, returnType, enumNames))
+                        .Append(";\n");
+                }
             }
             else
             {
@@ -286,16 +586,23 @@ namespace GTASDK.CommandGen
         }
 
         private static void AppendGuardAndCondition(StringBuilder sb, NativeCommand command,
-            string typeName, List<NativeArg> inputs)
+            string sannyClass, string typeName, List<NativeArg> inputs)
         {
             sb.Append("                Ensure(\"").Append(typeName).Append('.')
                 .Append(Naming.Identifier(command.Member)).Append("\");\n");
-            var args = new List<string> { "Handle" };
+            var args = new List<string> { SelfExpression(sannyClass) };
             foreach (NativeArg input in inputs)
                 args.Add(PassArgument(input.Type, Naming.Identifier(input.Name), null));
 
             sb.Append("                return ScriptCall.Condition(")
                 .Append(InvokeArguments(command.Id, string.Join(", ", args))).Append(");\n");
+        }
+
+        /// <summary>Expresion del receptor del comando (handle o indice de jugador).</summary>
+        private static string SelfExpression(string sannyClass)
+        {
+            string accessor;
+            return SelfAccessors.TryGetValue(sannyClass, out accessor) ? accessor : "Handle";
         }
 
         private static string InvokeArguments(string opcode, string args)
@@ -326,6 +633,10 @@ namespace GTASDK.CommandGen
                     return "GxtKey";
                 case "zone_key":
                     return "NavZoneKey";
+                case "SfxMission":
+                    // Sanny lo declara string (no hay enum de valores); el puente quiere
+                    // ScriptString, no un string crudo.
+                    return "ScriptString";
                 case "model_any":
                 case "model_char":
                 case "model_vehicle":
@@ -342,6 +653,12 @@ namespace GTASDK.CommandGen
                 case "Blip":
                     return "Blip";
             }
+
+            string handleInput;
+            if (HandleStructs.TryGetValue(type, out handleInput))
+                return handleInput;
+            if (IntFallbackTypes.Contains(type))
+                return "int";
 
             return EnumType(type, enumNames);
         }
@@ -379,6 +696,12 @@ namespace GTASDK.CommandGen
                     return "Blip";
             }
 
+            string handleOutput;
+            if (HandleStructs.TryGetValue(type, out handleOutput))
+                return handleOutput;
+            if (IntFallbackTypes.Contains(type))
+                return "int";
+
             return EnumType(type, enumNames);
         }
 
@@ -410,11 +733,13 @@ namespace GTASDK.CommandGen
                 case "Char":
                 case "Car":
                 case "Object":
-                case "Blip":
                     return expression + ".Handle";
                 case "Player":
                     return expression + ".Index";
             }
+
+            if (HandleStructs.ContainsKey(type))
+                return expression + ".Handle";
 
             return expression;
         }
@@ -428,29 +753,55 @@ namespace GTASDK.CommandGen
                     "ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2))";
             }
 
-            string type = outputs[0].Type;
+            return OutputExpression(outputs[0], enumNames, 0);
+        }
+
+        /// <summary>Expresion que lee una salida del array de locales.</summary>
+        private static string OutputExpression(NativeArg output, HashSet<string> enumNames, int index)
+        {
+            string read = "ScriptCall.IntAt(locals, " + index + ")";
+            string type = output.Type;
             switch (type)
             {
                 case "float":
-                    return "ScriptCall.FloatAt(locals, 0)";
+                    return "ScriptCall.FloatAt(locals, " + index + ")";
                 case "bool":
-                    return "ScriptCall.IntAt(locals, 0) != 0";
+                    return read + " != 0";
                 case "model_any":
                 case "model_char":
                 case "model_vehicle":
                 case "model_object":
-                    return "Model.FromId(ScriptCall.IntAt(locals, 0))";
+                    return "Model.FromId(" + read + ")";
                 case "Char":
-                    return "Ped.FromHandle(ScriptCall.IntAt(locals, 0))";
+                    return "Ped.FromHandle(" + read + ")";
                 case "Car":
-                    return "Car.FromHandle(ScriptCall.IntAt(locals, 0))";
+                    return "Car.FromHandle(" + read + ")";
                 case "Object":
-                    return "MapObject.FromHandle(ScriptCall.IntAt(locals, 0))";
+                    return "MapObject.FromHandle(" + read + ")";
+                case "Blip":
+                    return "Blip.FromHandle(" + read + ")";
+                case "Garage":
+                    return "Garage.FromHandle(" + read + ")";
+                case "Phone":
+                    return "Phone.FromHandle(" + read + ")";
+                case "Pickup":
+                    return "Pickup.FromHandle(" + read + ")";
+                case "ScriptFire":
+                    return "ScriptFire.FromHandle(" + read + ")";
+                case "Sphere":
+                    return "Sphere.FromHandle(" + read + ")";
+                case "CarGenerator":
+                    return "CarGenerator.FromHandle(" + read + ")";
+                case "Player":
+                    return "Player.From(" + read + ")";
             }
 
-            if (enumNames != null && EnumType(type, enumNames) != null)
-                return "(" + returnType + ")ScriptCall.IntAt(locals, 0)";
-            return "ScriptCall.IntAt(locals, 0)";
+            if (IntFallbackTypes.Contains(type))
+                return read;
+            string enumType = EnumType(type, enumNames);
+            if (enumNames != null && enumType != null)
+                return "(" + enumType + ")" + read;
+            return read;
         }
     }
 }

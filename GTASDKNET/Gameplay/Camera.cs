@@ -6,7 +6,7 @@ namespace GTASDK.Gameplay
     /// Camera commands. The script camera is a temporary override; call
     /// <see cref="Restore"/> when the set piece ends or the player loses control forever.
     /// </summary>
-    public static class Camera
+    public static partial class Camera
     {
         /// <summary>Standard on-foot camera (<c>MODE_FOLLOWPED</c>).</summary>
         public const int ModeFollowPed = 4;

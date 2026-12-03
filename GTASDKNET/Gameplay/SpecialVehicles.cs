@@ -7,7 +7,7 @@ namespace GTASDK.Gameplay
     /// Remote-controlled vehicles (Sanny's <c>Rc</c> class). Give the player control of a car
     /// or a custom model, then detonate or end RC mode.
     /// </summary>
-    public static class Rc
+    public static partial class Rc
     {
         /// <summary>Gives the player control of an RC car at a position and heading.</summary>
         /// <remarks>
@@ -85,7 +85,7 @@ namespace GTASDK.Gameplay
     }
 
     /// <summary>Helicopter commands (Sanny's <c>Heli</c> class) on a <see cref="Car"/>.</summary>
-    public static class Heli
+    public static partial class Heli
     {
         /// <summary>Makes the helicopter fly to a position at a speed.</summary>
         public static void GotoCoords(Car heli, CVector position, int speed)
@@ -132,7 +132,7 @@ namespace GTASDK.Gameplay
     }
 
     /// <summary>Boat commands (Sanny's <c>Boat</c> class) on a <see cref="Car"/>.</summary>
-    public static class Boat
+    public static partial class Boat
     {
         /// <summary>Sails the boat to a position.</summary>
         public static void Goto(Car boat, CVector position)
@@ -165,7 +165,7 @@ namespace GTASDK.Gameplay
     }
 
     /// <summary>Plane commands (Sanny's <c>Plane</c> class) on a <see cref="Car"/>.</summary>
-    public static class Plane
+    public static partial class Plane
     {
         /// <summary>Makes the AI fly the plane to a position.</summary>
         /// <remarks>
@@ -184,7 +184,7 @@ namespace GTASDK.Gameplay
     }
 
     /// <summary>Tank commands (Sanny's <c>Tank</c> class) on a <see cref="Car"/>.</summary>
-    public static class Tank
+    public static partial class Tank
     {
         /// <summary>Enables or disables detonating cars on contact.</summary>
         public static void SetDetonateCars(Car tank, bool state)

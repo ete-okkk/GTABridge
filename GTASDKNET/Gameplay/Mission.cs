@@ -10,7 +10,7 @@ namespace GTASDK.Gameplay
     /// <c>Mission.Finish</c>, <c>Mission.Fail</c> and <c>Mission.LoadAndLaunchInternal</c>.
     /// </para>
     /// </summary>
-    public static class Mission
+    public static partial class Mission
     {
         /// <summary>
         /// Resets the mission flags (<c>MISSION_HAS_FINISHED</c>), the way the final command of

@@ -54,7 +54,7 @@ namespace GTASDK.Gameplay
     /// if (garage.IsCarInMission) { ... }
     /// </code>
     /// </summary>
-    public readonly struct Garage : IEquatable<Garage>
+    public readonly partial struct Garage : IEquatable<Garage>
     {
         private readonly bool _bound;
 

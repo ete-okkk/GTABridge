@@ -1273,11 +1273,94 @@ rastro, un `P` que no hace nada y un `P` que nunca llegó son indistinguibles en
 
 ---
 
+### 6.12 Fase 1, catálogo con clase completo (generado, pendiente de partida)
+
+El piloto demostró el emisor; el paso siguiente era escalarlo **hasta cerrar el catálogo de Sanny**.
+`TypedCommandTypes` pasa de 2 a **38 clases Sanny → 36 tipos C#** (`Audio`+`Sound` → `Audio`,
+`Weather` → `World`, `Path` → `Roads`, `Shortcut` → `TaxiShortcut`) y
+`CuratedCommandCoverage` de 42 a **172** entradas. Resultado en `coverage.json`:
+
+| | Comandos | |
+|---|---:|---|
+| Generados (`Generated/Commands/*.g.cs`, 39 ficheros) | **612** | |
+| `CoveredBy` (catálogo curado) | **172** | |
+| Fuera de alcance, documentado | **44** | 7 clases |
+| **Con clase en Sanny** | **828** | |
+| Total de nativos | 1.436 | 608 sin clase en Sanny: solo con `Native` |
+
+Es decir: **784/828 (95 %)** de los comandos con clase tienen wrapper tipado, el **55 %** de los
+1.436 nativos. Lo único que queda fuera son las 7 clases excluidas a propósito (tabla al final) y lo
+único que impide marcar la fase como cerrada es la pasada en partida. El objetivo histórico de «881»
+queda reconciliado: Sanny solo clasifica 828 nativos.
+
+Lo que hubo que resolver en el emisor (todo cubierto por `--self-test`):
+
+- **Salidas múltiples como `out`** en el orden de Sanny, no solo una: `Car.GetColors(out color1,
+  out color2)`, `Player.GetWheelieStats` (6), `Pad.GetPositionOfAnalogueSticks` (4). Una salida
+  sigue siendo el valor de vuelta y tres `float` siguen siendo `CVector`.
+- **Constructores sin caso especial**: un `Create` static devuelve el handle, comprueba antes que el
+  `model_*` esté cargado (`GameplayException.ModelNotLoaded`: el emisor no pide el modelo) y
+  registra el handle en el `MissionScope` activo (`MissionScope.Track`) para `Ped`, `Car`,
+  `MapObject`, `Blip`, `Pickup`, `ScriptFire` y `Sphere`.
+- **Receptor implícito por clase**: `Player` usa `Index`, el resto `Handle`; un comando static (o de
+  un host static como `World`) no toca el receptor.
+- **`SfxMission`** no tiene tabla de enums (Sanny lo declara texto): se emite `ScriptString`, nunca
+  un `string` crudo (regla 7). Así entra `Audio.LoadMissionAudio`.
+- **`WeatherType`** está en `SkipEnums` porque el SDK ya expone `CWeather.Weather`; el alias del
+  emisor evita un segundo enum con los mismos valores.
+- **Clases de vehículos especiales, sonido y clima**: `Rc`, `Heli`, `Boat`, `Plane`, `Tank` y
+  `Sound` quedan solo como `CoveredBy`; `Weather` mapea a `World` porque `World.SetWeather`,
+  `SetWeatherNow` y `ReleaseWeather` ya cubren 3 de sus 4 comandos. Sin comandos propios no se emite
+  fichero (un partial vacío rompería el tipo curado).
+- **Nombres que chocan**: `Game` → `GameRules` (la fachada del SDK ya es `GTASDK.Game`) y
+  `Shortcut` → `TaxiShortcut` (`System.Windows.Forms.Shortcut`, que usan las demos para las teclas).
+- **`CarGenerator`** necesita un handle propio: struct curado nuevo (`Handle`, `Exists`,
+  `FromHandle`, `Ensure`) para la salida de `CREATE_CAR_GENERATOR` y el receptor de `Switch`.
+- **`Roads`** (clase Sanny `Path`) se queda con lo que no cubre el catálogo curado:
+  `AddRoutePoint` y `RemoveRoute`; los otros 9 comandos son `CoveredBy`.
+
+**Demo 0.7.0, tecla L** (`TypedFamiliesTour`): con el coche de la demo si existe, ejercita los
+wrappers generados de `Player` (coordenadas, rumbo, arma, `IsInZone`, `IsInAnyCar` y la firma de 6
+salidas), `Car` (`GetCoordinates`, `GetOffsetInWorldCoords`, `GetColors`, `GetModel`, `GetDriver`,
+`GetSpeed`, pasajeros), `World` (`GetGroundZFor3DCoord`, `IsAnyPickupAtCoords`), `Camera`
+(`IsPointOnScreen`, `GetDebugCoordinates`), `Blip.AddForCoord`, `Pad` (`GetPositionOfAnalogueSticks`,
+`GetControllerMode`, `IsInCarFireButtonPressed`), `GameRules` (7 lecturas), `Roads.AddRoutePoint` /
+`RemoveRoute`, `StuckCarCheck` (`Add`/`IsCarStuck`/`Remove`), `TaxiShortcut` (los 4 comandos, con
+`ClearTaxi` al final), `KillFrenzy.ReadStatus`, `CarGenerator.Create` + `Switch(0)` (apagado en el
+acto con `CCarGenerator.SwitchOff`, porque VC no tiene comando para borrar un generador) y
+`MapObject.Create` dentro de un `MissionScope` que lo borra al cerrar (§6.10). Teclas:
+**U T C R G B V P F L**.
+
+**Fuera de alcance (decisión, no olvido)** — `coverage.json` las publica en `typed.excluded`:
+
+| Clase | Comandos | Motivo |
+|---|---:|---|
+| `Math` | 15 | son macros sobre variables de script (`ABS_VAR_INT`, …): un `out` de C# no reproduce su semántica |
+| `Cutscene` | 11 | necesita los `.cut` del guion original; Fase 2 |
+| `CutsceneObject` | 5 | solo existe dentro de una cutscene cargada; Fase 2 |
+| `ObjectPath` | 5 | rutas de objetos de cutscene; Fase 2 |
+| `Debugger` | 3 | dibujo de líneas de depuración; el SDK ya tiene `LogOverlay` |
+| `Credits` | 3 | reproduce los créditos y deja el script bloqueado |
+| `CardDecks` | 2 | minijuego de cartas; no es API de mod |
+
+**Pendiente para cerrar la fase** (regla 12: no se cierra hasta la partida):
+
+1. Pasar **L** en partida (con y sin coche) y anotar el log; los sospechosos si algo peta son el
+   orden de las salidas `out`, `Player.Create`, el `Track` del `MapObject`,
+   `CarGenerator.Create`/`Switch` y `Roads.AddRoutePoint`.
+2. ~~Breadcrumbs por opcode~~ **hecho**: `ScriptCall` deja un breadcrumb con el número de
+   opcode antes de ejecutarlo cuando se activa `GTASDK_TRACE_OPCODES=1` (o
+   `ScriptCall.TraceOpcodes = true`); apagado por defecto para no pagar una cadena por llamada.
+   ~~Guard de streaming en `Ped.GiveWeapon`~~ **hecho**: consulta `CWeaponInfo.ModelId` y lanza
+   `ModelNotLoaded` con las llamadas de streaming si el modelo del arma no está cargado. La demo
+   principal carga ahora `WeaponModel.M4` antes de dar el arma.
+3. Marcar `Verified` **solo** lo ejercitado en esa pasada.
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **piloto de la Fase 1 `Verified` en partida** (§6.11,
-   demo 0.6.1, teclas **P** y **F**). Lo siguiente es escalar el emisor al resto de clases hasta
-   los 881.
+   demo 0.6.1, teclas **P** y **F**). El escalado está generado y compilando (§6.12); falta la
+   pasada en partida con la tecla **L** antes de marcar nada `Verified`.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
@@ -1534,6 +1617,27 @@ qué hay y qué falta; no sustituye a las firmas.
 - `Mission.Finish`, `Mission.Fail`, `Mission.LoadAndLaunch`; la limpieza de entidades es de
   `MissionScope`.
 
+### Generados de la Fase 1
+
+Los escribe `tools/CommandGen` en `GTASDKNET/Gameplay/Generated/Commands/*.g.cs`; no se editan a
+mano y cada uno lleva `[Sanny("OPCODE", 0xNNNN, ClassName = "Clase")]`. Añaden a las clases
+curadas lo que aún no existía o no estaba cubierto:
+
+- `Player`: coordenadas, rumbo, arma actual, dinero, `GetWheelieStats` (6 salidas) y las
+  condiciones de instancia sin argumentos como propiedades.
+- `Car`: lecturas (`GetCoordinates`, `GetModel`, `GetDriver`, `GetColors`, `GetSpeed`, …), acciones
+  de puertas/ruedas y `Create(Model, x, y, z)` con guard de streaming y `Track`.
+- `Ped`, `MapObject`, `Blip`, `Pickup`, `ScriptFire`, `Sphere`: el resto de comandos de la clase
+  Sanny que no cubre el catálogo curado.
+- `World`, `Camera`, `Clock`, `Fx`, `Hud`, `Audio`, `Stats`, `Streaming`, `Text`, `Txd`, `Zone`,
+  `Gang`, `Garage`, `Mission`, `Phone`, `Restart`, `Pad`: comandos estáticos y de instancia de cada
+  familia.
+- `GameRules` (clase Sanny `Game`: wanted, policía, coleccionables, riot, idioma), `Roads`
+  (`Path`: `AddRoutePoint`/`RemoveRoute`), `TaxiShortcut` (`Shortcut`: pickup/dropoff de la carrera
+  de taxi), `StuckCarCheck`, `KillFrenzy`, `CarGenerator` (handle nuevo con
+  `Handle`/`Exists`/`FromHandle`/`Ensure`).
+
 ### Pendiente de fases posteriores
 
-`Pad`, extensión de `Game` con comandos Sanny, `CarGenerator`, `Cutscene` y `ObjectPath`.
+`Cutscene`, `CutsceneObject` y `ObjectPath` (Fase 2), `Math` (macros sobre variables de script),
+`Debugger`, `Credits` y `CardDecks` (fuera de alcance, con el motivo en `coverage.json`).

@@ -101,10 +101,33 @@ namespace GTASDK.CommandGen
                 "{\"id\":\"00BA\",\"name\":\"PRINT_BIG\",\"class\":\"Text\"," +
                 "\"member\":\"PrintBig\",\"num_params\":3,\"input\":[" +
                 "{\"name\":\"key\",\"type\":\"gxt_key\"},{\"name\":\"time\",\"type\":\"int\"}," +
-                "{\"name\":\"style\",\"type\":\"TextStyle\"}],\"attrs\":{\"is_static\":true}}]}]}";
+                "{\"name\":\"style\",\"type\":\"TextStyle\"}],\"attrs\":{\"is_static\":true}}," +
+                "{\"id\":\"03F3\",\"name\":\"GET_CAR_COLOURS\",\"class\":\"Car\"," +
+                "\"member\":\"GetColors\",\"num_params\":3,\"input\":[" +
+                "{\"name\":\"self\",\"type\":\"Car\"}],\"output\":[" +
+                "{\"name\":\"color1\",\"type\":\"int\"}," +
+                "{\"name\":\"color2\",\"type\":\"int\"}]}," +
+                "{\"id\":\"0054\",\"name\":\"GET_PLAYER_COORDINATES\",\"class\":\"Player\"," +
+                "\"member\":\"GetCoordinates\",\"num_params\":4,\"input\":[" +
+                "{\"name\":\"self\",\"type\":\"Player\"}],\"output\":[" +
+                "{\"name\":\"x\",\"type\":\"float\"},{\"name\":\"y\",\"type\":\"float\"}," +
+                "{\"name\":\"z\",\"type\":\"float\"}]}," +
+                "{\"id\":\"0213\",\"name\":\"ADD_BLIP_FOR_PICKUP\",\"class\":\"Blip\"," +
+                "\"member\":\"AddForPickup\",\"num_params\":2,\"input\":[" +
+                "{\"name\":\"pickup\",\"type\":\"Pickup\"}],\"output\":[" +
+                "{\"name\":\"handle\",\"type\":\"Blip\"}]," +
+                "\"attrs\":{\"is_constructor\":true}}," +
+                "{\"id\":\"0210\",\"name\":\"CREATE_PICKUP\",\"class\":\"Pickup\"," +
+                "\"member\":\"Create\",\"num_params\":5,\"input\":[" +
+                "{\"name\":\"modelId\",\"type\":\"model_object\"}," +
+                "{\"name\":\"pickupType\",\"type\":\"PickupType\"}," +
+                "{\"name\":\"x\",\"type\":\"float\"},{\"name\":\"y\",\"type\":\"float\"}," +
+                "{\"name\":\"z\",\"type\":\"float\"}],\"output\":[" +
+                "{\"name\":\"handle\",\"type\":\"Pickup\"}]," +
+                "\"attrs\":{\"is_constructor\":true}}]}]}";
 
             NativeSnapshot natives = Sources.BuildNatives(json);
-            EnumSnapshot enums = Sources.BuildEnums("{\"TextStyle\":{\"Middle\":1}}");
+            EnumSnapshot enums = Sources.BuildEnums("{\"TextStyle\":{\"Middle\":1},\"PickupType\":{\"None\":0}}");
             var files = Emit.EmitTypedCommandFiles(natives, enums)
                 .ToDictionary(f => f.Key, f => f.Value);
 
@@ -119,6 +142,28 @@ namespace GTASDK.CommandGen
             Check(text.Contains("public static void PrintBig(GxtKey key, int time, TextStyle style)"),
                 "emisor: firma tipada de Text");
             Check(text.Contains("key.ToScriptString()"), "emisor: GxtKey al puente");
+
+            string car = files["GTASDKNET/Gameplay/Generated/Commands/Car.g.cs"];
+            Check(car.Contains("public void GetColors(out int color1, out int color2)"),
+                "emisor: varias salidas como parametros out");
+            Check(car.Contains("color2 = ScriptCall.IntAt(locals, 1);"),
+                "emisor: cada out lee su local");
+
+            string player = files["GTASDKNET/Gameplay/Generated/Commands/Player.g.cs"];
+            Check(player.Contains("ScriptCall.Run((ScriptCommands)0x0054, Index,"),
+                "emisor: Player usa Index como receptor");
+
+            string blip = files["GTASDKNET/Gameplay/Generated/Commands/Blip.g.cs"];
+            Check(blip.Contains("AddForPickup(Pickup pickup)") && blip.Contains("pickup.Handle"),
+                "emisor: handle de entrada como .Handle");
+            Check(blip.Contains("Blip handle = Blip.FromHandle(ScriptCall.IntAt(locals, 0));"),
+                "emisor: constructor devuelve el handle tipado");
+
+            string pickup = files["GTASDKNET/Gameplay/Generated/Commands/Pickup.g.cs"];
+            Check(pickup.Contains("if (!modelId.IsLoaded)") &&
+                pickup.Contains("GameplayException.ModelNotLoaded(\"Pickup.Create\", modelId)") &&
+                pickup.Contains("MissionScope.Track(handle);"),
+                "emisor: constructor de handle se registra en el scope");
         }
 
         private static void GameDataTests()

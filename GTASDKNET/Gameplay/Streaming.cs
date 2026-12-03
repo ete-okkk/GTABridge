@@ -23,7 +23,7 @@ namespace GTASDK.Gameplay
     /// lo repite cada frame hasta que el modelo está en memoria.
     /// </para>
     /// </summary>
-    public static class Streaming
+    public static partial class Streaming
     {
         /// <summary>
         /// Asks the streaming system for the model. <paramref name="priority"/> uses

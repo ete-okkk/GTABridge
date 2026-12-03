@@ -13,7 +13,7 @@ namespace GTASDK.Gameplay
     /// if (Pad.IsButtonPressed(PadId.Pad1, Button.Cross)) { ... }
     /// </code>
     /// </summary>
-    public static class Pad
+    public static partial class Pad
     {
         /// <summary>True while the key is down in the current frame.</summary>
         public static bool IsKeyPressed(KeyCode key)

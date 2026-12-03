@@ -16,7 +16,7 @@ namespace GTASDK.Gameplay
     /// Txd.Remove();
     /// </code>
     /// </summary>
-    public static class Txd
+    public static partial class Txd
     {
         /// <summary>Loads a texture dictionary by name (<c>LOAD_TEXTURE_DICTIONARY</c>).</summary>
         public static void LoadDictionary(string name)

@@ -107,7 +107,7 @@ namespace GTASDK.Gameplay
     /// Car car = Car.Create("taxi", node.Position, node.Heading);
     /// </code>
     /// </summary>
-    public static class Roads
+    public static partial class Roads
     {
         /// <summary>Enables all car paths inside the box defined by two opposite corners.</summary>
         public static void SwitchOn(CVector cornerA, CVector cornerB)

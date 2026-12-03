@@ -12,7 +12,7 @@ namespace GTASDK.Gameplay
     /// phone.TurnOn();
     /// </code>
     /// </summary>
-    public readonly struct Phone : IEquatable<Phone>
+    public readonly partial struct Phone : IEquatable<Phone>
     {
         // Same radius the game uses inside CPhoneInfo::GrabPhone.
         private const float GrabRadius = 100f;

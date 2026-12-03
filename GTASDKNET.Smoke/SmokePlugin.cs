@@ -519,6 +519,21 @@ namespace GTASDKNET.Smoke
                     Math.Abs(coords.GetFloat(1) - pos.Y) < 1f &&
                     Math.Abs(coords.GetFloat(2) - pos.Z) < 1f, 0);
 
+                // Fase 1: wrappers generados de solo lectura. No crean nada, así que el smoke
+                // sigue sin dejar estado que limpiar (lo que crea y borra es la demo).
+                CVector typedCoords = Player.Local.GetCoordinates();
+                Check("Player.GetCoordinates generado",
+                    Math.Abs(typedCoords.X - pos.X) < 1f && Math.Abs(typedCoords.Y - pos.Y) < 1f, 0);
+                Check("Player.GetHeading generado", Player.Local.GetHeading() >= 0f, 0);
+                Check("GameRules.IsPcVersion", GameRules.IsPcVersion(), 0);
+                Report("GameRules idioma: FR=" + GameRules.IsFrench() + ", DE=" + GameRules.IsGerman() +
+                    ", AU=" + GameRules.IsAustralian());
+                Report("GameRules coleccionables=" + GameRules.GetCollectablesCollected() +
+                    ", medición en metros=" + GameRules.AreMeasurementsInMeters());
+                Report("Pad.GetControllerMode=" + Pad.GetControllerMode());
+                Report("Camera.IsPointOnScreen=" +
+                    Camera.IsPointOnScreen(pos.X, pos.Y, pos.Z, 2f));
+
                 // La condición puede ser true o false según dónde esté el jugador; lo que se
                 // valida es que el opcode se ejecute y devuelva un bool sin AV.
                 Native.Check("IS_PLAYER_IN_ZONE", 0, ZoneKey.Street3);

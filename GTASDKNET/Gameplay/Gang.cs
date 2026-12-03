@@ -33,7 +33,7 @@ namespace GTASDK.Gameplay
     /// loading is explicit: the streaming system must have them when a member actually spawns.
     /// </para>
     /// </summary>
-    public static class Gang
+    public static partial class Gang
     {
         /// <summary>Sets the two pedestrian models a gang uses.</summary>
         public static void SetPedModels(GangId gang, Model model1, Model model2)

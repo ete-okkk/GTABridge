@@ -84,7 +84,7 @@ namespace GTASDK.Gameplay
     /// not a temporary per-script override.
     /// </para>
     /// </summary>
-    public static class Zone
+    public static partial class Zone
     {
         /// <summary>Information zone and island level at a world position.</summary>
         public static ZoneInfo At(CVector position)

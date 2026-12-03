@@ -8,7 +8,7 @@ namespace GTASDK.Gameplay
     /// (<c>ADD_SPHERE</c> / <c>REMOVE_SPHERE</c>). It is not a renderable sphere; use
     /// <see cref="World.DrawSphere"/> if a visual debug sphere is needed.
     /// </summary>
-    public readonly struct Sphere : IEquatable<Sphere>
+    public readonly partial struct Sphere : IEquatable<Sphere>
     {
         private readonly bool _bound;
 
@@ -51,6 +51,18 @@ namespace GTASDK.Gameplay
             if (!Exists)
                 return;
             ScriptCall.Call(ScriptCommands.REMOVE_SPHERE, Handle);
+        }
+
+        /// <summary>Wraps a sphere handle obtained from an opcode.</summary>
+        public static Sphere FromHandle(int handle)
+        {
+            return handle < 0 ? default(Sphere) : new Sphere(handle);
+        }
+
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("sphere", action);
         }
 
         public bool Equals(Sphere other) => _bound == other._bound && Handle == other.Handle;

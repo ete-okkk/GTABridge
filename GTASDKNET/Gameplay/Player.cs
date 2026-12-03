@@ -17,7 +17,7 @@ namespace GTASDK.Gameplay
     /// <para>All methods check that a game is being played; in the menu they do nothing or
     /// return <c>false</c>.</para>
     /// </summary>
-    public readonly struct Player : IEquatable<Player>
+    public readonly partial struct Player : IEquatable<Player>
     {
         private readonly bool _bound;
 
@@ -395,6 +395,12 @@ namespace GTASDK.Gameplay
         }
 
         public static implicit operator Ped(Player player) => player.Ped;
+
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("jugador", action);
+        }
 
         public bool Equals(Player other) => _bound == other._bound && Index == other.Index;
 

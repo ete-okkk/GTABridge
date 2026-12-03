@@ -30,14 +30,19 @@ namespace VCGameplayDemo
     ///     <c>GxtKey.M_PASS</c> and <see cref="Native"/>.</item>
     ///   <item>Run the generated-wrapper batch with <b>F</b>: <see cref="Ped"/> (Sanny
     ///     <c>Char</c>) and <see cref="Text"/>.</item>
+    ///   <item>Run the typed-families batch with <b>L</b>: the generated wrappers of
+    ///     <see cref="Player"/>, <see cref="Car"/>, <see cref="World"/>, <see cref="Camera"/>,
+    ///     <see cref="Blip"/>, <see cref="Pad"/> and <see cref="MapObject"/> (lecturas y un
+    ///     objeto en un scope).</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.6.1", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,B,V,P,F",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.0", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B,V,P,F,L",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
-            "especiales, catálogo tipado (Fase 0) y wait.")]
+            "especiales, catálogo tipado (Fase 0), wrappers de Ped/Text y familias tipadas " +
+            "(Fase 1) y wait.")]
     public sealed class GameplayDemoScript : Script
     {
         private static readonly string[] ObjectCandidates =
@@ -68,7 +73,7 @@ namespace VCGameplayDemo
         // the main loop was not stepped (game paused, window unfocused...).
         private static readonly Keys[] WatchedKeys =
         {
-            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F
+            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.L
         };
 
         /// <summary>
@@ -112,6 +117,9 @@ namespace VCGameplayDemo
 
             // Explicit streaming, like Sanny: request -> wait -> create.
             yield return Streaming.LoadModel("male01");
+            // GIVE_WEAPON_TO_CHAR does not request the weapon model: without it the ped owns
+            // the M4 but nothing appears in its hands (Ped.GiveWeapon now throws in that case).
+            yield return Streaming.LoadModel(WeaponModel.M4);
 
             CVector playerPosition = Game.Player.Placement.pos;
             CVector forward = Game.Player.Placement.at;
@@ -169,7 +177,8 @@ namespace VCGameplayDemo
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
                 Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, " +
-                    "B = estado, V = vehículos especiales, P = catálogo tipado, U = salir.", 8000);
+                    "B = estado, V = vehículos especiales, P = catálogo tipado, " +
+                    "F = Ped/Text, L = familias tipadas, U = salir.", 9000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -275,6 +284,13 @@ namespace VCGameplayDemo
                         yield return CatalogPhase1Tour();
                     }
 
+                    if (Game.Input.IsKeyJustPressed(Keys.L))
+                    {
+                        // Phase 1 families: Player/Car/World/Camera/Blip/Pad/MapObject wrappers,
+                        // driven with the demo car and one object inside a MissionScope.
+                        yield return TypedFamiliesTour(car);
+                    }
+
                     territories.Update(Game.Player.Placement.pos);
                     yield return null;
                 }
@@ -292,6 +308,7 @@ namespace VCGameplayDemo
                 ped.Delete();
                 if (carModelLoaded)
                     Streaming.ReleaseModel("infernus");
+                Streaming.ReleaseModel(WeaponModel.M4);
                 Streaming.ReleaseModel("male01");
             }
 
@@ -779,6 +796,186 @@ namespace VCGameplayDemo
                 ped.Delete();
                 Diagnostics.Info("GTASDK.Gameplay Fase 1: ped liberado");
             }
+        }
+
+        /// <summary>
+        /// Fase 1 (familias): ejecuta wrappers generados de <see cref="Player"/>, <see cref="Car"/>,
+        /// <see cref="World"/>, <see cref="Camera"/>, <see cref="Blip"/>, <see cref="Pad"/> y
+        /// <see cref="MapObject"/>. Son lecturas y un unico objeto dentro de un
+        /// <see cref="MissionScope"/>: la pasada termina en el mismo estado en que empieza.
+        /// </summary>
+        private IEnumerator TypedFamiliesTour(Car demoCar)
+        {
+            CVector origin = Game.Player.Placement.pos;
+            CVector forward = HorizontalForward(origin);
+
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: familias tipadas " +
+                "(Player/Car/World/Camera/Blip/Pad/MapObject)");
+            Text.Print("Fase 1: familias tipadas. Mira el log.", 3000);
+
+            // --- Player: lecturas, incluida la unica firma con 6 salidas ----------
+            CVector playerCoords = Player.Local.GetCoordinates();
+            float playerHeading = Player.Local.GetHeading();
+            WeaponType weapon = Player.Local.GetCurrentWeapon();
+            int twoWheelsTime, wheelieTime, stoppieTime;
+            float twoWheelsDistance, wheelieDistance, stoppieDistance;
+            Player.Local.GetWheelieStats(out twoWheelsTime, out twoWheelsDistance,
+                out wheelieTime, out wheelieDistance, out stoppieTime, out stoppieDistance);
+            bool playerInZone = Player.Local.IsInZone(NavZoneKey.Beach2);
+            bool playerInAnyCar = Player.Local.IsInAnyCar;
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: Player.GetCoordinates=" +
+                playerCoords.X.ToString("0.0") + ", " + playerCoords.Y.ToString("0.0") +
+                ", heading=" + playerHeading.ToString("0.0") +
+                ", weapon=" + weapon + ", IsInZone(BEACH2)=" + playerInZone +
+                ", IsInAnyCar=" + playerInAnyCar +
+                ", wheelie(s)=" + (twoWheelsTime / 1000f).ToString("0.0") +
+                "/" + (wheelieTime / 1000f).ToString("0.0") +
+                "/" + (stoppieTime / 1000f).ToString("0.0"));
+
+            // --- Car: el coche de la demo, si el usuario pulso C antes --------------
+            if (demoCar.Exists)
+            {
+                CVector carCoords = demoCar.GetCoordinates();
+                CVector carOffset = demoCar.GetOffsetInWorldCoords(0f, 1f, 0f);
+                int color1, color2;
+                demoCar.GetColors(out color1, out color2);
+                Model carModel = demoCar.GetModel();
+                Ped driver = demoCar.GetDriver();
+                Diagnostics.Info("GTASDK.Gameplay Fase 1: Car.GetCoordinates=" +
+                    carCoords.X.ToString("0.0") + ", " + carCoords.Y.ToString("0.0") +
+                    ", offset=" + carOffset.Y.ToString("0.0") +
+                    ", GetColors=" + color1 + "/" + color2 +
+                    ", GetModel=" + carModel + ", GetSpeed=" +
+                    demoCar.GetSpeed().ToString("0.0") +
+                    ", pasajeros=" + demoCar.GetNumberOfPassengers() +
+                    ", driver=" + driver);
+            }
+            else
+            {
+                Diagnostics.Info("GTASDK.Gameplay Fase 1: sin coche; pulsa C y repite L " +
+                    "para probar los wrappers de Car");
+            }
+
+            // --- World / Camera: queries sin estado --------------------------------
+            float groundZ = World.GetGroundZFor3DCoord(origin.X, origin.Y, origin.Z + 2f);
+            bool pickupAtCoords = World.IsAnyPickupAtCoords(origin.X, origin.Y, origin.Z);
+            bool pointOnScreen = Camera.IsPointOnScreen(origin.X, origin.Y, origin.Z, 2f);
+            CVector debugCamera = Camera.GetDebugCoordinates();
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: World.GetGroundZFor3DCoord=" +
+                groundZ.ToString("0.00") + ", IsAnyPickupAtCoords=" + pickupAtCoords +
+                ", Camera.IsPointOnScreen=" + pointOnScreen +
+                ", GetDebugCoordinates=" + debugCamera.X.ToString("0.0") + ", " +
+                debugCamera.Y.ToString("0.0"));
+
+            // --- Blip generado (ADD_BLIP_FOR_COORD) --------------------------------
+            Blip typedBlip = Blip.AddForCoord(origin.X, origin.Y, origin.Z);
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: Blip.AddForCoord -> " + typedBlip);
+            typedBlip.Remove();
+
+            // --- Pad: sticks y modo de control -------------------------------------
+            int leftX, leftY, rightX, rightY;
+            Pad.GetPositionOfAnalogueSticks(PadId.Pad1, out leftX, out leftY, out rightX, out rightY);
+            int controllerMode = Pad.GetControllerMode();
+            bool fireInCar = Pad.IsInCarFireButtonPressed();
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: Pad sticks=" + leftX + "/" + leftY +
+                " " + rightX + "/" + rightY + ", GetControllerMode=" + controllerMode +
+                ", IsInCarFireButtonPressed=" + fireInCar);
+
+            // --- GameRules: solo lecturas de configuracion --------------------------
+            int collectables = GameRules.GetCollectablesCollected();
+            bool pcVersion = GameRules.IsPcVersion();
+            bool french = GameRules.IsFrench();
+            bool german = GameRules.IsGerman();
+            bool australian = GameRules.IsAustralian();
+            bool metrics = GameRules.AreMeasurementsInMeters();
+            bool carCheats = GameRules.AreAnyCarCheatsActivated();
+            bool saveFinished = GameRules.HasSaveGameFinished();
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: GameRules PC=" + pcVersion +
+                ", FR=" + french + ", DE=" + german + ", AU=" + australian +
+                ", metros=" + metrics + ", cheatsDeCoche=" + carCheats +
+                ", partidaTerminada=" + saveFinished + ", coleccionables=" + collectables);
+
+            // --- Roads (clase Sanny Path): ruta de la taxi, reversible -------------
+            CVector routePoint = GroundPoint(origin, forward, 8f);
+            Roads.AddRoutePoint(1, routePoint.X, routePoint.Y, routePoint.Z);
+            Roads.RemoveRoute(1);
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: Roads.AddRoutePoint/RemoveRoute(1) en " +
+                routePoint.X.ToString("0.0") + ", " + routePoint.Y.ToString("0.0"));
+
+            // --- StuckCarCheck y Shortcut: reversibles -----------------------------
+            if (demoCar.Exists)
+            {
+                StuckCarCheck.Add(demoCar, 5f, 2000);
+                bool stuck = StuckCarCheck.IsCarStuck(demoCar);
+                StuckCarCheck.Remove(demoCar);
+                Diagnostics.Info("GTASDK.Gameplay Fase 1: StuckCarCheck.Add/IsCarStuck=" +
+                    stuck + "/Remove ejecutados");
+
+                // 014B devuelve el indice del generador; se apaga en el acto para no
+                // dejar trafico nuevo en la partida (VC no tiene "borrar generador").
+                CVector generatorPoint = GroundPoint(origin, forward, 12f);
+                int generatorsBefore = CCarGenerator.NumCarGenerators;
+                CarGenerator generator = CarGenerator.Create(generatorPoint.X,
+                    generatorPoint.Y, generatorPoint.Z, 0f, demoCar.GetModel(),
+                    0, 0, false, 0, 0, 30000, 60000);
+                if (generator.Exists)
+                {
+                    CCarGenerator native = CCarGenerator.GetCarGenerator(generator.Handle);
+                    generator.Switch(0);
+                    bool enabledAfterSwitch = native.Enabled != 0;
+                    native.SwitchOff();
+                    Diagnostics.Info("GTASDK.Gameplay Fase 1: CarGenerator.Create=" +
+                        generator + ", NumCarGenerators " + generatorsBefore + "->" +
+                        CCarGenerator.NumCarGenerators + ", Switch(0) deja Enabled=" +
+                        enabledAfterSwitch + ", SwitchOff deja Enabled=" +
+                        (native.Enabled != 0));
+                }
+            }
+
+            CVector pickup = GroundPoint(origin, forward, 16f);
+            CVector dropoff = GroundPoint(origin, forward, 60f);
+            TaxiShortcut.SetPickupPoint(pickup.X, pickup.Y, pickup.Z, 0f);
+            TaxiShortcut.SetDropoffPointForMission(dropoff.X, dropoff.Y, dropoff.Z, 0f);
+            TaxiShortcut.SetUpTaxi(pickup.X, pickup.Y, pickup.Z, 0f,
+                dropoff.X, dropoff.Y, dropoff.Z, 0f);
+            TaxiShortcut.ClearTaxi();
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: TaxiShortcut.SetPickupPoint/" +
+                "SetDropoffPointForMission/SetUpTaxi/ClearTaxi ejecutados");
+
+            // --- KillFrenzy: solo la condicion de estado ---------------------------
+            int frenzyStatus = KillFrenzy.ReadStatus();
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: KillFrenzy.ReadStatus=" + frenzyStatus);
+
+            // --- MapObject tipado, borrado por el scope ----------------------------
+            using (MissionScope.Begin("Familias"))
+            {
+                Model objectModel;
+                if (TryFindObjectModel(out objectModel))
+                {
+                    yield return Streaming.LoadModel(objectModel);
+
+                    CVector point = GroundPoint(origin, forward, 4f);
+                    MapObject mapObject = MapObject.Create(objectModel,
+                        point.X, point.Y, point.Z);
+                    CVector objectCoords = mapObject.GetCoordinates();
+                    float objectHeading = mapObject.GetHeading();
+                    bool collided = mapObject.HasCollidedWithAnything;
+                    Diagnostics.Info("GTASDK.Gameplay Fase 1: MapObject.Create=" + mapObject +
+                        " (" + objectModel + "), GetCoordinates=" +
+                        objectCoords.X.ToString("0.0") + ", " + objectCoords.Y.ToString("0.0") +
+                        ", GetHeading=" + objectHeading.ToString("0.0") +
+                        ", HasCollidedWithAnything=" + collided +
+                        "; el scope lo borra al cerrar");
+                }
+                else
+                {
+                    Diagnostics.Info("GTASDK.Gameplay Fase 1: sin modelo de objeto comun; " +
+                        "MapObject no probado");
+                }
+            }
+
+            Text.Print("Fase 1: familias tipadas OK (mira el log).", 2500);
+            yield return Wait.Ms(1500);
         }
 
         private IEnumerator SpecialVehicleTour()

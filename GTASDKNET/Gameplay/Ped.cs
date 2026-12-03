@@ -259,13 +259,44 @@ namespace GTASDK.Gameplay
         }
 
         /// <summary>Gives a weapon with <paramref name="ammo"/> bullets.</summary>
+        /// <remarks>
+        /// The weapon is a separate model (<see cref="WeaponModel"/>): if it is not loaded the ped
+        /// owns the weapon logically but nothing appears in its hands. Like
+        /// <see cref="Create(Model, CVector, float)"/>, this wrapper does not stream behind your
+        /// back: it throws with the calls to add.
+        /// </remarks>
         public void GiveWeapon(eWeaponType weapon, int ammo = 1)
         {
             Ensure("Ped.GiveWeapon");
             if (Handle < 0)
                 throw GameplayException.Stale("ped", "Ped.GiveWeapon");
 
+            EnsureWeaponModelLoaded(weapon, "Ped.GiveWeapon");
             ScriptCall.Call(ScriptCommands.GIVE_WEAPON_TO_CHAR, Handle, (int)weapon, ammo);
+        }
+
+        /// <summary>
+        /// Checks that the weapon model is loaded. It requests nothing: the mod decides when to
+        /// stream (explicit streaming rule) and this only avoids the invisible weapon.
+        /// </summary>
+        private static void EnsureWeaponModelLoaded(eWeaponType weapon, string action)
+        {
+            // Fists, armour and the damage "types" (ANYMELEE, EXPLOSION, ...) have no
+            // model to load, and a model id of 0 is not a valid model either.
+            if ((int)weapon <= (int)eWeaponType.WEAPONTYPE_UNARMED ||
+                (int)weapon >= (int)eWeaponType.WEAPONTYPE_ARMOUR)
+                return;
+
+            CWeaponInfo info = CWeaponInfo.GetWeaponInfo(weapon);
+            int modelId = info == null ? -1 : info.ModelId;
+            if (modelId <= 0)
+                return;
+
+            Model model = Model.FromId(modelId);
+            if (!model.IsValid || Streaming.HasModelLoaded(model))
+                return;
+
+            throw GameplayException.ModelNotLoaded(action, model);
         }
 
         /// <summary>Gives a weapon using the typed Sanny <see cref="WeaponType"/> enum.</summary>

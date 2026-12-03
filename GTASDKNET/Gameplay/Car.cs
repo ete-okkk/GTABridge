@@ -18,7 +18,7 @@ namespace GTASDK.Gameplay
     /// does not load the model: it verifies it and explains the fix if it is missing.
     /// </para>
     /// </summary>
-    public readonly struct Car : IEquatable<Car>
+    public readonly partial struct Car : IEquatable<Car>
     {
         private readonly bool _bound;
 

@@ -9,7 +9,7 @@ namespace GTASDK.Gameplay
     /// <see cref="Car.Create(Model, CVector, float)"/>, <see cref="Create"/> does not load the
     /// model: request it first with <see cref="Streaming"/>.
     /// </summary>
-    public readonly struct MapObject : IEquatable<MapObject>
+    public readonly partial struct MapObject : IEquatable<MapObject>
     {
         private readonly bool _bound;
 

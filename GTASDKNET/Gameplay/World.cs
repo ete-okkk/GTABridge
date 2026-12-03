@@ -6,7 +6,7 @@ namespace GTASDK.Gameplay
     /// A script fire (<c>START_SCRIPT_FIRE</c>). Keep the handle to extinguish it; a fire that
     /// is never removed is a leaked script fire.
     /// </summary>
-    public readonly struct ScriptFire
+    public readonly partial struct ScriptFire
     {
         private readonly bool _bound;
 
@@ -49,6 +49,12 @@ namespace GTASDK.Gameplay
                 ScriptCall.Call(ScriptCommands.REMOVE_SCRIPT_FIRE, Handle);
         }
 
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("fuego", action);
+        }
+
         public override string ToString()
         {
             return Exists ? "ScriptFire(" + Handle + ")" : "ScriptFire(invalid)";
@@ -59,7 +65,7 @@ namespace GTASDK.Gameplay
     /// World-level commands: time, weather, density, ground, explosions and area cleanup.
     /// They are global and therefore static; they do not need an entity handle.
     /// </summary>
-    public static class World
+    public static partial class World
     {
         /// <summary>Current game time in milliseconds.</summary>
         public static int GameTimeMs

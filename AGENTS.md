@@ -43,10 +43,14 @@ y sus métodos llaman a las funciones del binario.
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** catálogo de comandos y parámetros tipados ([`PLAN.md`](PLAN.md)). **Fase 0
-  cerrada en partida**; **Fase 1 en curso** con el piloto `Ped`/`Text` (189 wrappers generados;
-  **validado en partida** el 2026-12-03 con la demo **0.6.1**, tecla **F**,
-  `gtasdk-2026-12-03_181903.log`). Después, el resto de los 881 nativos tipados y
-  `Mouse`/`UiMode` (`Fase 3`). La secuencia unificada está en [`PLAN.md`](PLAN.md).
+  cerrada en partida** y **piloto de la Fase 1 `Verified`** (demo **0.6.1**, tecla **F**,
+  `gtasdk-2026-12-03_181903.log`). El **catálogo con clase ya está generado**: 38 clases Sanny →
+  36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`), 44 excluidos con motivo
+  (`Math`, `Cutscene` y compañía, en `coverage.json`), demo **0.7.0** tecla **L**
+  (`TypedFamiliesTour`), pendiente solo de la pasada en partida. Después, `Mouse`/`UiMode`
+  (`Fase 3`). Detalle en
+  §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en
+  [`PLAN.md`](PLAN.md).
   Ojo con las zonas: `ZoneKey` es de `info.zon` (solo `Zone.At`); los opcodes de zona usan
   `NavZoneKey` (`navig.zon`, comparación byte a byte). Un `ZoneKey` en `IS_PLAYER_IN_ZONE` cae en
   AV (`0x004DD75A`); está documentado en §5.29 de `docs/gameplay-implementacion.md`.

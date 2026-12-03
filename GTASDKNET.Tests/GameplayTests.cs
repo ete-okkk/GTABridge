@@ -365,6 +365,44 @@ namespace GTASDKNET.Tests
             Assert.Equal(4, territory.FillColor.a);
         }
 
+        [Fact]
+        public void CarGeneratorHandleIsInertUntilBound()
+        {
+            CarGenerator unbound = default(CarGenerator);
+
+            Assert.False(unbound.Exists);
+            Assert.False(CarGenerator.FromHandle(-1).Exists);
+            Assert.Equal("CarGenerator(invalid)", unbound.ToString());
+
+            CarGenerator bound = CarGenerator.FromHandle(3);
+
+            Assert.True(bound.Exists);
+            Assert.Equal(3, bound.Handle);
+            Assert.Equal("CarGenerator(3)", bound.ToString());
+            Assert.True(bound == CarGenerator.FromHandle(3));
+            Assert.True(bound != CarGenerator.FromHandle(4));
+        }
+
+        [Fact]
+        public void OpcodeTraceIsOptIn()
+        {
+            // The breadcrumb per opcode is a debugging tool, not a hot path: a mod that runs
+            // commands every frame must not pay a string per call unless it asks for it.
+            bool previous = ScriptCall.TraceOpcodes;
+            try
+            {
+                ScriptCall.TraceOpcodes = false;
+                Assert.False(ScriptCall.TraceOpcodes);
+
+                ScriptCall.TraceOpcodes = true;
+                Assert.True(ScriptCall.TraceOpcodes);
+            }
+            finally
+            {
+                ScriptCall.TraceOpcodes = previous;
+            }
+        }
+
         /// <summary>A real Script instance only to give MissionScope a stable owner.</summary>
         private sealed class TestScript : Script
         {

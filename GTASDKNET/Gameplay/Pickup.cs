@@ -40,7 +40,7 @@ namespace GTASDK.Gameplay
     /// <see cref="CreateWeapon(Model, int, CVector)"/> or <see cref="CreateMoney(int, CVector)"/>.
     /// The model must already be loaded, like every other entity in this layer.
     /// </summary>
-    public readonly struct Pickup : IEquatable<Pickup>
+    public readonly partial struct Pickup : IEquatable<Pickup>
     {
         private readonly bool _bound;
 
@@ -140,6 +140,12 @@ namespace GTASDK.Gameplay
         }
 
         public bool Equals(Pickup other) => _bound == other._bound && Handle == other.Handle;
+
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("pickup", action);
+        }
 
         public override bool Equals(object obj) => obj is Pickup other && Equals(other);
 

@@ -5,6 +5,36 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Catálogo Sanny (Fase 1, catálogo con clase completo)
+
+- **612 wrappers generados** (antes 189) en `GTASDKNET/Gameplay/Generated/Commands/` (39 ficheros)
+  para **38 clases Sanny → 36 tipos** (`Ped`, `Player`, `Car`, `MapObject`, `Stats`, `World`,
+  `Text`, `Camera`, `Blip`, `Garage`, `Hud`, `Streaming`, `Audio`, `Pickup`, `Clock`, `Fx`,
+  `ScriptFire`, `Pad`, `Zone`, `Gang`, `Restart`, `Phone`, `Sphere`, `Mission`, `Txd`, `GameRules`,
+  `Roads`, `TaxiShortcut`, `StuckCarCheck`, `KillFrenzy`, `CarGenerator`, …) con **172
+  `CoveredBy`**: **784/828** comandos con clase (95 %) y 55 % de los 1.436 nativos.
+- **44 comandos de 7 clases quedan excluidos a propósito** y publicados en `coverage.json`
+  (`typed.excluded`) con su motivo: `Math` (macros sobre variables de script), `Cutscene`,
+  `CutsceneObject`, `ObjectPath` (Fase 2), `Debugger`, `Credits` y `CardDecks`. Los otros 608
+  nativos no tienen clase en Sanny y solo se alcanzan con `Native`.
+- Emisor: **salidas múltiples como parámetros `out`** en el orden de Sanny (`Car.GetColors`,
+  `Player.GetWheelieStats` con 6, `Pad.GetPositionOfAnalogueSticks` con 4); `Create` comprueba
+  `ModelNotLoaded` **sin pedir el modelo** y registra el handle en el `MissionScope` activo;
+  `SfxMission` se emite como `ScriptString` (nunca un `string` crudo); receptor `Index` para
+  `Player` y `Handle` para el resto; una clase cuyos comandos ya cubre el catálogo curado no emite
+  fichero. Nombres sin colisión: `Game` → `GameRules`, `Shortcut` → `TaxiShortcut`,
+  `Weather` → `World`, `Path` → `Roads`. Alias `WeatherType` → `CWeather.Weather`.
+- **`CarGenerator`** (struct curado nuevo): `CREATE_CAR_GENERATOR` devuelve el handle y `Switch`
+  permite apagarlo; VC no tiene comando para borrar un generador, así que se documenta como parte
+  del mundo de la misión.
+- **`VCGameplayDemo` 0.7.0**, tecla **L** (`TypedFamiliesTour`): wrappers generados de `Player`
+  (incluidas las 6 salidas de `GetWheelieStats`), `Car` (si hay coche), `World`, `Camera`,
+  `Blip.AddForCoord`, `Pad`, `GameRules`, `Roads.AddRoutePoint`/`RemoveRoute`, `StuckCarCheck`,
+  `TaxiShortcut` (con `ClearTaxi`), `KillFrenzy.ReadStatus`, `CarGenerator.Create` + `Switch(0)`
+  (apagado en el acto con `CCarGenerator.SwitchOff`) y `MapObject.Create` dentro de un
+  `MissionScope`. **Pendiente de la pasada en partida**: nada nuevo se marca `Verified` hasta
+  entonces (regla 12).
+
 ### Catálogo Sanny (Fase 1, piloto)
 
 - **Corregido: AV al ejecutar `IS_PLAYER_IN_ZONE` con una clave de `info.zon`.** Los opcodes de

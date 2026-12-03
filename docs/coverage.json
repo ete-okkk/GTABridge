@@ -1,6 +1,6 @@
 {
   "Phase": 1,
-  "Status": "phase1-pilot",
+  "Status": "phase1",
   "SannyVersion": "0.408",
   "SannyCommit": "4ea6da3c50e25a4607df826dd1114b290549cfde",
   "Natives": {
@@ -45,11 +45,83 @@
   },
   "Typed": {
     "Classes": [
+      "Audio",
+      "Blip",
+      "Boat",
+      "Camera",
+      "Car",
+      "CarGenerator",
+      "Clock",
+      "Fx",
+      "GameRules",
+      "Gang",
+      "Garage",
+      "Heli",
+      "Hud",
+      "KillFrenzy",
+      "MapObject",
+      "Mission",
+      "Pad",
       "Ped",
-      "Text"
+      "Phone",
+      "Pickup",
+      "Plane",
+      "Player",
+      "Rc",
+      "Restart",
+      "Roads",
+      "ScriptFire",
+      "Sphere",
+      "Stats",
+      "Streaming",
+      "StuckCarCheck",
+      "Tank",
+      "TaxiShortcut",
+      "Text",
+      "Txd",
+      "World",
+      "Zone"
     ],
-    "Generated": 189,
-    "CoveredBy": 42,
+    "Generated": 612,
+    "CoveredBy": 172,
+    "ExcludedTotal": 44,
+    "Excluded": [
+      {
+        "Class": "CardDecks",
+        "Commands": 2,
+        "Reason": "minijuego de cartas; no es API de mod"
+      },
+      {
+        "Class": "Credits",
+        "Commands": 3,
+        "Reason": "reproduce los creditos y deja el script bloqueado"
+      },
+      {
+        "Class": "Cutscene",
+        "Commands": 11,
+        "Reason": "necesita los .cut del guion original; Fase 2"
+      },
+      {
+        "Class": "CutsceneObject",
+        "Commands": 5,
+        "Reason": "solo existe dentro de una cutscene cargada; Fase 2"
+      },
+      {
+        "Class": "Debugger",
+        "Commands": 3,
+        "Reason": "dibujo de lineas de depuracion; el SDK ya tiene LogOverlay"
+      },
+      {
+        "Class": "Math",
+        "Commands": 15,
+        "Reason": "son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica"
+      },
+      {
+        "Class": "ObjectPath",
+        "Commands": 5,
+        "Reason": "rutas de objetos de cutscene; Fase 2"
+      }
+    ],
     "Total": 1436
   },
   "EntryPoints": [

@@ -24,16 +24,68 @@ float x = r.GetFloat(0);
 comandos marcados como no soportados. Los comandos de control SCM (`GOTO`, labels)
 no se pueden ejecutar desde C#.
 
-## Wrappers tipados (Fase 1, piloto)
+## Wrappers tipados (Fase 1)
 
 Los wrappers generados viven en `Generated/Commands/*.g.cs`. Los comandos que ya
 cubre un miembro curado no se duplican: se cuentan como `CoveredBy`.
 
+Convenciones del emisor: una salida es el valor de vuelta, tres floats son un
+`CVector` y el resto son parametros `out` en el orden de Sanny. Los `Create`
+comprueban que el modelo este cargado (sin pedirlo) y registran el handle en el
+`MissionScope` activo, igual que los wrappers curados.
+
 | Clase Sanny | Tipo C# | Wrappers | CoveredBy |
 |---|---|---:|---:|
+| `Audio` | `Audio` | 14 | 0 |
+| `Sound` | `Audio` | 0 | 3 |
+| `Blip` | `Blip` | 17 | 1 |
+| `Boat` | `Boat` | 0 | 4 |
+| `Camera` | `Camera` | 18 | 4 |
+| `Car` | `Car` | 62 | 27 |
+| `CarGenerator` | `CarGenerator` | 2 | 0 |
+| `Clock` | `Clock` | 4 | 3 |
+| `Fx` | `Fx` | 7 | 0 |
+| `Game` | `GameRules` | 23 | 0 |
+| `Gang` | `Gang` | 0 | 4 |
+| `Garage` | `Garage` | 2 | 11 |
+| `Heli` | `Heli` | 0 | 6 |
+| `Hud` | `Hud` | 15 | 1 |
+| `KillFrenzy` | `KillFrenzy` | 2 | 0 |
+| `Object` | `MapObject` | 25 | 8 |
+| `Mission` | `Mission` | 1 | 2 |
+| `Pad` | `Pad` | 4 | 1 |
 | `Char` | `Ped` | 158 | 40 |
+| `Phone` | `Phone` | 0 | 3 |
+| `Pickup` | `Pickup` | 7 | 2 |
+| `Plane` | `Plane` | 0 | 1 |
+| `Player` | `Player` | 115 | 17 |
+| `Rc` | `Rc` | 0 | 7 |
+| `Restart` | `Restart` | 3 | 1 |
+| `Path` | `Roads` | 2 | 9 |
+| `ScriptFire` | `ScriptFire` | 3 | 2 |
+| `Sphere` | `Sphere` | 2 | 1 |
+| `Stat` | `Stats` | 34 | 2 |
+| `Streaming` | `Streaming` | 15 | 1 |
+| `StuckCarCheck` | `StuckCarCheck` | 3 | 0 |
+| `Tank` | `Tank` | 0 | 1 |
+| `Shortcut` | `TaxiShortcut` | 4 | 0 |
 | `Text` | `Text` | 31 | 2 |
+| `Txd` | `Txd` | 2 | 1 |
+| `Weather` | `World` | 1 | 3 |
+| `World` | `World` | 35 | 0 |
+| `Zone` | `Zone` | 1 | 4 |
 
+Clases fuera de alcance a proposito (no generan wrappers):
+
+| Clase Sanny | Comandos | Motivo |
+|---|---:|---|
+| `CardDecks` | 2 | minijuego de cartas; no es API de mod |
+| `Credits` | 3 | reproduce los creditos y deja el script bloqueado |
+| `Cutscene` | 11 | necesita los .cut del guion original; Fase 2 |
+| `CutsceneObject` | 5 | solo existe dentro de una cutscene cargada; Fase 2 |
+| `Debugger` | 3 | dibujo de lineas de depuracion; el SDK ya tiene LogOverlay |
+| `Math` | 15 | son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica |
+| `ObjectPath` | 5 | rutas de objetos de cutscene; Fase 2 |
 ## Opcodes
 
 | Opcode | Sanny | Clase | Miembro | Tipo | Argumentos |

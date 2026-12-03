@@ -19,10 +19,35 @@ namespace GTASDK.Gameplay
     /// </summary>
     public static class ScriptCall
     {
+        private static bool _traceOpcodes;
+
+        /// <summary>
+        /// Optional opcode trace: before running a command it leaves a breadcrumb with its
+        /// number, so an AV in the log names the exact opcode instead of a class method.
+        /// It is off by default because formatting a string per call is measurable in a mod
+        /// that runs commands every frame; enable it with <c>GTASDK_TRACE_OPCODES=1</c> (or
+        /// this property, before the call that crashes) while debugging.
+        /// </summary>
+        public static bool TraceOpcodes
+        {
+            get { return _traceOpcodes; }
+            set { _traceOpcodes = value; }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(
+            System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static void Trace(ScriptCommands opcode)
+        {
+            if (!_traceOpcodes)
+                return;
+            Diagnostics.Breadcrumb("opcode 0x" + ((int)opcode).ToString("X4"));
+        }
+
         /// <summary>Runs a command and returns its local variables after execution.</summary>
         public static int[] Run(ScriptCommands opcode, params object[] args)
         {
             GameplayRuntime.EnsureGameThread();
+            Trace(opcode);
             int[] locals;
             Scripting.Invoke((short)opcode, args, out locals);
             return locals;
@@ -32,6 +57,7 @@ namespace GTASDK.Gameplay
         public static bool Condition(ScriptCommands opcode, params object[] args)
         {
             GameplayRuntime.EnsureGameThread();
+            Trace(opcode);
             int[] ignored;
             return Scripting.Invoke((short)opcode, args, out ignored).ConditionResult;
         }
@@ -40,7 +66,15 @@ namespace GTASDK.Gameplay
         public static void Call(ScriptCommands opcode, params object[] args)
         {
             GameplayRuntime.EnsureGameThread();
+            Trace(opcode);
             Scripting.InvokeVoid((short)opcode, args);
+        }
+
+        static ScriptCall()
+        {
+            string raw = Environment.GetEnvironmentVariable("GTASDK_TRACE_OPCODES");
+            _traceOpcodes = raw == "1" || string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(raw, "on", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>Reads a local variable that a command wrote as an integer.</summary>

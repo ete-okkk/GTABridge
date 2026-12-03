@@ -42,7 +42,7 @@ namespace GTASDK.Gameplay
     /// silently does nothing because the game checks the counter.
     /// </para>
     /// </summary>
-    public readonly struct Blip : IEquatable<Blip>
+    public readonly partial struct Blip : IEquatable<Blip>
     {
         /// <summary>CRadar::ms_RadarTrace has 32 slots in VC (re3 NUMRADARBLIPS).</summary>
         private const int RadarTraceCount = 32;
@@ -233,6 +233,12 @@ namespace GTASDK.Gameplay
             CRadar.ClearBlip(Handle);
         }
 
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("blip", action);
+        }
+
         /// <summary>Changes the colour of an existing blip.</summary>
         public void SetColor(BlipColor color)
         {
@@ -243,6 +249,12 @@ namespace GTASDK.Gameplay
         public void SetDisplay(BlipDisplay display)
         {
             Display = display;
+        }
+
+        /// <summary>Wraps a blip handle obtained from an opcode.</summary>
+        public static Blip FromHandle(int handle)
+        {
+            return handle <= 0 ? default(Blip) : new Blip(handle);
         }
 
         public bool Equals(Blip other) => _bound == other._bound && Handle == other.Handle;

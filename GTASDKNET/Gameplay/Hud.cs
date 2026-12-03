@@ -6,7 +6,7 @@ namespace GTASDK.Gameplay
     /// HUD commands: radar visibility, on-screen timers and counters, help boxes and flashing.
     /// Text is in <see cref="Text"/>; the two share the same font and message system.
     /// </summary>
-    public static class Hud
+    public static partial class Hud
     {
         /// <summary>Shows or hides the radar.</summary>
         public static void SetRadarVisible(bool visible)

@@ -47,7 +47,7 @@ namespace GTASDK.Gameplay
     /// (<c>ScriptSound</c>); this layer keeps them as an <see cref="int"/> so a mod can also use
     /// a documented raw id from the SCM reference.
     /// </summary>
-    public static class Audio
+    public static partial class Audio
     {
         /// <summary>Plays a one-off 3D sound.</summary>
         public static void PlaySfx(CVector position, int soundId)

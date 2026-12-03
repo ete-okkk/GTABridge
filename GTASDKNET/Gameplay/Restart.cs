@@ -10,7 +10,7 @@ namespace GTASDK.Gameplay
     /// Restart.CancelOverride();
     /// </code>
     /// </summary>
-    public static class Restart
+    public static partial class Restart
     {
         /// <summary>Adds a hospital respawn point (after death).</summary>
         public static void AddHospital(CVector position, float headingDegrees)

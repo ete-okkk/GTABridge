@@ -6,7 +6,7 @@ namespace GTASDK.Gameplay
     /// Game clock helpers. Hours and minutes are the values shown by the HUD; the clock is the
     /// native <see cref="CClock"/>, not a separate timer.
     /// </summary>
-    public static class Clock
+    public static partial class Clock
     {
         /// <summary>Current hour (0-23).</summary>
         public static int Hours

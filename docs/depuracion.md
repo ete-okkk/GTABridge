@@ -125,6 +125,7 @@ lleno.
 |---|---|
 | `GTASDK_SAFEMODE=1` | Carga el SDK pero **no instala hooks ni plugins**. Separa "falla el SDK" de "falla un mod" |
 | `GTASDK_DISABLE=MiMod,OtroMod` | Omite esos plugins (por `Id` o nombre de clase). El resto carga normal |
+| `GTASDK_TRACE_OPCODES=1` | Breadcrumb con el número de opcode antes de cada comando de `GTASDK.Gameplay`: el dump/log dice **qué opcode** cayó, no solo qué método |
 | `GTASDK_LOGLEVEL=Debug` | Añade detalle de settings, hooks y carga |
 | `GTASDK_LOGLEVEL=Trace` | Todo; útil para ver el orden exacto de eventos |
 | `GTASDK_LOG=0` | Sin fichero (solo consola) |
