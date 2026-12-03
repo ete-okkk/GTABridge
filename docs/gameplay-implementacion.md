@@ -1,9 +1,8 @@
 # GTASDK.Gameplay — bitácora de implementación
 
 > **Documento vivo.** Cualquier agente que trabaje en `GTASDK.Gameplay` debe leerlo antes de
-> tocar código y actualizarlo al terminar. No sustituye al diseño: el contrato está en
-> [`plan-gameplay-api.md`](plan-gameplay-api.md); aquí van el estado real, los planos, los
-> retos encontrados y lo que falta por validar.
+> tocar código y actualizarlo al terminar. El plan y el contrato viven en [`PLAN.md`](../PLAN.md);
+> aquí van el estado real, los planos, los retos encontrados y lo que falta por validar.
 >
 > **Estado (2026-12):** **Fase 0 y Fase 1 `Verified` en partida.** La Fase 0 confirmó el ped con
 > M4, el blip, el texto y la limpieza. La Fase 1 confirmó el área de territorio en radar/mapa,
@@ -19,7 +18,11 @@
 > lote de vehículos especiales con **V** (`Rc`, `Heli`, `Boat`, `Plane`, `Tank`) y quedó
 > **cerrado y `Verified`** en partida el 2026-12-03: helicóptero, barco, `deaddodo` y tanque
 > visibles, barco flotando tras corregir la detección de agua (§5.26) y sin AV. Tests puros en
-> verde (134). Los
+> verde (140). **Catálogo tipado (Fase 0) cerrado en partida** (§5.27, §6.10): `tools/CommandGen`,
+> tabla de los 1.436 nativos, `Native`, 46 enums, `Model`/`WeaponModel`/`ObjectModel`/`ZoneKey`/`GxtKey`
+> y el lote **P** de la demo 0.6.0, validado en partida el 2026-12-03
+> (`gtasdk-2026-12-03_170944.log` y revalidación visual con el M4 cargado en
+> `gtasdk-2026-12-03_171725.log`) sin AV. Los
 > métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
@@ -28,7 +31,7 @@
 
 ## 1. Reglas para agentes
 
-1. **Leer primero** [`plan-gameplay-api.md`](plan-gameplay-api.md) y este documento.
+1. **Leer primero** [`../PLAN.md`](../PLAN.md) y este documento.
 2. **No cambiar L0/L1.** Los wrappers (`CPed`, `CVehicle`, `CStreaming`, `Memory`) y la fachada
    `Game` conservan sus firmas. `GTASDK.Gameplay` es aditivo y vive por encima.
 3. **Un solo namespace nuevo:** `GTASDK.Gameplay`.
@@ -843,6 +846,78 @@ entidades, no deshace ajustes globales.
 - **Regla:** para saber si hay agua, pregunta a `CWaterLevel`; no deduzcas agua de la ausencia de
   colisión. Y valida el rectángulo de la tabla antes de llamar: la VC 1.0 original no lo hace.
 
+### 5.27 `vc.json` no es una lista plana y el GXT no es `TKEY` de 8 bytes
+
+- **Síntoma:** el primer intento de generador leía `vc.json.commands` (no existe) y parseaba el
+  GXT como claves de 8 bytes con offset aparte (0 claves). También asumía que `enums.json` siempre
+  trae números, pero `SeatId`, `KeyCode`, `WaitState`, etc. usan `null` para auto-incremento.
+- **Forma real de `vc.json`:** `{ meta, extensions: [{ name, commands: [...] }] }`. Solo
+  `extensions[name=default]` son los 1.436 nativos de VC; `CLEO`, `audio`, `imgui`, `file`, `ini`,
+  `clipboard`, `bitwise` y `memory` son extensiones (y los opcodes `0Axx` no existen en el motor
+  vanilla). El generador guarda solo `default`.
+- **Forma real del GXT:** cabecera `TABL` (uint32 tamaño), después bloques `TKEY`/`TDAT`. Cada
+  entrada de `TKEY` son **4 bytes de offset + 8 bytes de clave** (12 bytes por clave); de ahí salen
+  las 2.449 claves. El texto vive en `TDAT` y no se lee nunca.
+- **Enums:** un miembro con `null` vale `anterior + 1` (empezando en 0). `KeyCode.LeftButton = 1`,
+  `Cancel = 3`, `Back = 8` solo cuadran con esa regla. `SfxMission` y `FileMode` son strings y no
+  se emiten como enums de C#.
+- **Nombres:** `male01 -&gt; Male01`, `infernus -&gt; Infernus`, `wheel_rim -&gt; WheelRim`,
+  `M60 -&gt; M60`, `HFYST -&gt; HFYST`; `CONSTRU -&gt; Constru` para zonas. Si dos nombres
+  normalizados chocan, el generador falla en vez de elegir uno.
+- **Resultado:** `tools/CommandGen` con `--refresh-data`/`--generate`/`--check`/`--self-test`,
+  snapshots commiteados, `NativeTable.g.cs` con 1.436 entradas, 46 enums generados (857 miembros),
+  126 peds + 107 vehículos, 37 armas, 317 objetos comunes, 44 zonas y 2.449 claves GXT.
+
+### 5.28 `GiveWeapon` sin streaming: el arma existe pero no se dibuja
+
+- **Síntoma:** en la pasada **P**, el ped `male01` no parecía llevar el M4 aunque el log decía
+  `WeaponType.M4=26`. No había AV: el arma simplemente era invisible.
+- **Causa:** el modelo del arma (`m4`, #280) es un **modelo aparte**. `Ped.Create` exige
+  `male01` cargado, pero `Ped.GiveWeapon`/`GIVE_WEAPON_TO_CHAR` no pide el modelo del arma. Sin
+  `CStreaming` cargado no hay nada que dibujar en la mano.
+- **Solución:** `yield return Streaming.LoadModel(WeaponModel.M4)` antes de `GiveWeapon`,
+  `SetCurrentWeapon(WeaponType.M4)` para que sea el arma activa y `ReleaseModel` en el `finally`.
+  El M4 va en el **slot 6** de `weapon.dat` (`WeaponSlot.Slot6`), no en el 5.
+- **Evidencia:** `gtasdk-2026-12-03_171725.log`: `current=WEAPONTYPE_M4`, `m4Loaded=True`;
+  confirmación visual del ped con el M4 en la mano.
+- **Regla:** un arma es `WeaponType` (lógica) + `WeaponModel` (modelo). Cargar el segundo antes
+  de darla. Pendiente para la Fase 1: que `Ped.GiveWeapon` valide el modelo o lo cargue y dé un
+  error con remedio, en vez de dejar un arma invisible.
+
+### 5.29 `IS_PLAYER_IN_ZONE` usa `navig.zon`, no `info.zon` (AV 0x004DD75A)
+
+- **Síntoma:** al pulsar **P** en la demo 0.6.1, el lote tipado imprimía hasta
+  `coche Car(769) ... seatFree=True` y el juego caía con `Unhandled Exception: c0000005` en
+  `004DD75A` (`crash-20261203-175142`, y antes `crash-20261203-172031`). En las pasadas del
+  2026-12-03 17:10 y 17:20 el **mismo código** había impreso
+  `Zone.IsPlayerIn(ZoneKey.Street3)=False` sin caerse: el fallo era intermitente.
+- **Causa:** el manejador del opcode `0121` (`0x445C40`) llama a
+  `CTheZones::FindZoneByLabelAndReturnIndex(label, 0)`, y el tipo `0` es la tabla de **zonas de
+  navegación** (`0x94B990`, la que carga `data/navig.zon`), no las zonas informativas de
+  `info.zon`. La comparación copia la etiqueta con `strcpy` y compara **8 bytes exactos**: la caja
+  importa. `ZoneKey.Street3` vale `street3` (de `info.zon`), que no está en `navig.zon`
+  (`BEACH1`, `BEACH2`, `BEACH3`, `DTOWN`, `A_PORT`, `STARI`, `PORNI`, `GOLFC`, `JUNKY`, `DOCKS`,
+  `HAVANA`, `HAITI`), así que la búsqueda devuelve `0xFFFF`. El manejador comprueba `si == 0xFFFF`
+  pero **solo** para no avanzar el puntero del script; sigue llamando a
+  `CTheZones::GetNavigationZone(0xFFFF)` = `0x94B990 + 0xFFFF * 0x38` = `0xCCB958`, y
+  `PointLiesWithinZone` (0x4DD750) hace `fcom dword ptr [ecx+8]` en `0x4DD75A` sobre esa
+  dirección. Si `0xCCB960` está mapeada (heap/.NET/DLL de esa sesión) la lectura devuelve basura y
+  la condición es `False`; si no, AV. De ahí la intermitencia.
+- **Solución:** dos tablas, dos tipos. `NavZoneKey` se genera desde `navig.zon` (12 etiquetas,
+  `StringComparer.Ordinal`, constructor `internal`) y es lo que aceptan
+  `Zone.IsPlayerIn`/`IsPedIn`/`GetRandomChar`/`SetCarInfo`/`SetPedInfo`/`SetCivilianCarInfo`/
+  `SetGroup`, el wrapper generado `Ped.IsInZone` y `Native` para los argumentos `zone_key`.
+  `ZoneKey` (`info.zon`) se queda para `Zone.At`. Las sobrecargas de `string` validan la etiqueta
+  contra `NavZoneKey.KnownKeys` **antes** de ejecutar el opcode y lanzan `GameplayException` con
+  la lista válida; un `ZoneKey` ya no compila en esas llamadas.
+- **Evidencia:** desensamblado de `gta-vc.exe` 1.0 EN (`0x445C40`–`0x445C87`, `0x4DD5F0`,
+  `0x4DD750`) y `data/navig.zon`; `crash-20261203-175142/context.txt` (breadcrumb
+  `Car.Create: modelo #141` + AV en `0x004DD75A`).
+- **Regla:** si un nativo indexa una tabla por una cadena, la validación va en la capa managed.
+  Un `0xFFFF`/`-1` del juego no es "no encontrado": suele ser un puntero `base + índice * stride`
+  fuera de rango. Y un `False` de una sesión no demuestra que la llamada sea correcta (aquí
+  leía memoria no mapeada por suerte).
+
 ---
 
 ## 6. Validación
@@ -1119,13 +1194,90 @@ visualmente que el barco flota y navega, y que helicóptero, avión y tanque se 
 `MissionScope` cierra con `limpieza (blips, ped, coche, territorios, modelo)`. Lote **cerrado**;
 `Rc`, `Heli`, `Boat`, `Plane` y `Tank` pasan a `Verified`.
 
+### 6.10 Criterio de cierre del catálogo tipado (Fase 0) — **cerrada en partida**
+
+- [x] `tools/CommandGen` (net8) con `--refresh-data`, `--generate`, `--check` y `--self-test`.
+- [x] Snapshots commiteados: `natives.json`, `enums.json`, `models.json`, `zones.json`,
+      `gxt-keys.json`; `--check` no necesita el juego ni red.
+- [x] `NativeTable.g.cs` con los 1.436 nativos y `Native.Call/Check/Run/Get<T>` con validación de
+      nombre, aridad, tipo, `Enum.IsDefined` y tipo de modelo.
+- [x] 46 enums generados (857 miembros) y alias en `PedType`/`Weather`/`PickupType`/`GarageType`.
+- [x] `Model` (126 peds + 107 vehículos), `WeaponModel` (37), `ObjectModel` (317 comunes),
+      `ZoneKey` (44) y `NavZoneKey` (12) y `GxtKey` (2.449), resueltos por nombre y cacheados.
+- [x] Overloads tipados en `Text`, `Ped`, `Player`, `Car`, `Camera`, `Zone`, `Gang`, `World` y
+      `Pad` (teclas y botones).
+- [x] `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json` generados; CI con
+      `--self-test` y `--check`; `docs/web/api.json` regenerado.
+- [x] Build `-warnaserror`, 144 tests y `--check` limpios.
+- [x] Pasada en partida con **P** (demo 0.6.0): `TextFont`, `TextStyle`, `Model.Male01`,
+      `WeaponType.M4`, `Native.Call`/`Check`/`Run`. Validada el 2026-12-03
+      (`gtasdk-2026-12-03_170944.log`, 17:10:22): ped `Ped(513)` con `WeaponType.M4=26`,
+      coche `Car(769)` con `AvoidCars` y `seatFree=True`, `Native.Check`/`Run`/`Call` correctos y
+      limpieza a los 2,5 s. El `$-1` que muestra `M_PASS` es el placeholder de dinero del GXT:
+      `PRINT_BIG` no pasa número (es cosmético, no un fallo).
+- [x] **Corrección del 2026-12-03:** el `Zone.IsPlayerIn(ZoneKey.Street3)` del lote no era un
+      `False` válido: la etiqueta no existía en `navig.zon` y el juego leía
+      `0x94B990 + 0xFFFF * 0x38`; según la sesión devolvía basura o caía en `0x4DD75A` (§5.29).
+      Ahora la demo usa `NavZoneKey.Beach2` (el jugador está en `BEACH2`) y la API no acepta un
+      `ZoneKey` en los opcodes de zona.
+- [x] Revalidación visual del arma (2026-12-03, `gtasdk-2026-12-03_171725.log`): el primer pase
+      daba el M4 pero no cargaba `WeaponModel.M4`, así que el arma no se dibujaba (§5.28). El
+      lote ya carga el modelo, llama a `SetCurrentWeapon` y el ped se ve con el M4 en la mano;
+      `current=WEAPONTYPE_M4`, `m4Loaded=True`, `slot6` (el M4 va en el slot 6 de `weapon.dat`).
+
+### 6.11 Fase 1, piloto `Ped`/`Text` (cerrado en partida)
+
+La Fase 1 arranca con las dos clases que mejor prueban el emisor sin crear una API enorme.
+`tools/CommandGen` emite ahora `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y
+`Text.g.cs` desde `natives.json`:
+
+- **189 wrappers**: 158 de `Ped` (clase Sanny `Char`) y 31 de `Text`.
+- **42 `CoveredBy`**: 40 comandos de `Char` y 2 de `Text` ya tienen un miembro curado con la
+  misma firma (por ejemplo `Ped.Delete`, `Ped.IsDead`, `Text.ClearHelp`); se marcan en
+  `CuratedCommandCoverage` y no se duplican.
+- **Tipos**: `gxt_key` → `GxtKey`, `zone_key` → `NavZoneKey`, `model_*` → `Model`, `Char` → `Ped`,
+  `Car` → `Car`, `Object` → `MapObject`, enums Sanny → enum de Gameplay (o `PedType`/`MoveState`
+  del SDK); `string` → `ScriptString`.
+- **Salidas**: una salida tipada; tres `float` se devuelven como `CVector`; los constructores
+  (`CREATE_CHAR`, `CREATE_CHAR_AS_PASSENGER`, ...) devuelven el handle ya envuelto en `Ped`.
+- **Condiciones**: `bool`; las de instancia sin argumentos se emiten como propiedad
+  (`ped.IsInAnyCar`). Las condiciones con salidas y los comandos con tipos no representables se
+  dejan fuera hasta que exista un override.
+- Los wrappers de instancia llaman al `Ensure` privado del `Ped` parcial y pasan `Handle` al
+  puente de opcodes; los estáticos no tocan el handle del receptor.
+- `coverage.json` gana `typed.generated` (189) y `typed.coveredBy` (42); `docs/comandos-vc.md`
+  añade la tabla por clase.
+
+La demo **0.6.1** añade la tecla **F**: crea un ped con el `CREATE_CHAR` generado, lee
+`GetCoordinates`/`GetOffsetInWorldCoords`/`GetHealth`, comprueba `DoesExist`, `IsInCar` e
+`IsInZone(NavZoneKey.Beach2)`, ejecuta `SetIdle` y `Text.Display`/`DisplayWithNumber`/`ClearPrints`,
+y borra el ped **a los 2,5 s** (es un ped de prueba: la desaparición es la limpieza del `finally`,
+no un fallo).
+
+**Validación en partida (2026-12-03, `gtasdk-2026-12-03_181903.log`):** tres pasadas con **F**
+sin AV; `Ped.Create=Ped(769/1025/1281)`, `GetCoordinates=84,0, -848,8, 11,8`,
+`offset=85,0, -848,8, 11,8`, `GetHealth=100`, `DoesExist=True`, `IsInCar=False`,
+`IsInZone(BEACH2)=True`, comandos de `Text` ejecutados y `Fase 1: ped liberado` a los 2,5 s. La
+misma sesión revalidó **P** con `Zone.IsPlayerIn(NavZoneKey.Beach2)=True` y
+`Native.Check(IS_PLAYER_IN_ZONE, BEACH2)=True`. Queda `Verified` lo que ejercita la demo (el
+constructor, lecturas, condición, acción y los cuatro comandos de `Text`); el resto de wrappers
+sigue `Generated` hasta que se ejercite.
+
+La misma demo registra un rastro de teclas (`GameEvents.Keyboard`) para sus atajos
+(**U T C R G B V P F**): cada pulsación deja en el log
+`GTASDK.Gameplay: tecla <nombre> recibida (VK <código>)`. Sirve para separar los tres casos
+posibles cuando un atajo no responde: la tecla no llega al juego (ventana sin foco), llega pero
+el bucle no la ve (`GameTicking` no se emite mientras el juego está en pausa; el borde
+`IsKeyJustPressed` se pierde) o el atajo se ejecutó y falló (queda la línea de error). Sin ese
+rastro, un `P` que no hace nada y un `P` que nunca llegó son indistinguibles en el log.
+
 ---
 
 ## 7. Próximos pasos
 
-1. **Fase 2 y lotes B y V cerrados** (§6.6, §6.8, §6.9). El siguiente frente es la migración del
-   catálogo y las comprobaciones de pools del smoke; no queda ningún lote de la demo pendiente de
-   pasada en partida.
+1. **Fase 0 cerrada en partida** (§6.10) y **piloto de la Fase 1 `Verified` en partida** (§6.11,
+   demo 0.6.1, teclas **P** y **F**). Lo siguiente es escalar el emisor al resto de clases hasta
+   los 881.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
@@ -1222,8 +1374,7 @@ Copia esto al añadir una pieza o resolver un fallo:
 - **Regla:** qué debe recordar el siguiente agente.
 ```
 
-Y actualiza la tabla de §2 y, si cambia el contrato, el
-[`plan-gameplay-api.md`](plan-gameplay-api.md).
+Y actualiza la tabla de §2 y, si cambia el contrato, el [`PLAN.md`](../PLAN.md).
 
 ---
 

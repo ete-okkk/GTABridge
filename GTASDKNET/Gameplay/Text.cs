@@ -7,7 +7,7 @@ namespace GTASDK.Gameplay
     /// (not a GXT key) and uses the persistent-buffer path of <see cref="CMessages"/>, so the
     /// game never keeps a pointer to a marshaled temporary string.
     /// </summary>
-    public static class Text
+    public static partial class Text
     {
         /// <summary>Shows a short message immediately for <paramref name="durationMs"/>.</summary>
         public static void Print(string message, int durationMs = 5000)
@@ -57,6 +57,42 @@ namespace GTASDK.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
             CHud.SetHelpMessage(message ?? string.Empty, quick, false);
+        }
+
+        /// <summary>Sets the font used by the following text commands (<c>CFont::SetFontStyle</c>).</summary>
+        public static void SetFont(TextFont font)
+        {
+            GameplayRuntime.EnsureGameThread();
+            CFont.SetFontStyle((short)font);
+        }
+
+        /// <summary>Shows a GXT key immediately (Sanny's <c>PRINT</c>).</summary>
+        public static void Print(GxtKey key, int durationMs = 5000)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.PRINT, key.ToScriptString(), durationMs, 0);
+        }
+
+        /// <summary>Shows a big GXT key immediately (Sanny's <c>PRINT_BIG</c>).</summary>
+        public static void PrintBig(GxtKey key, int durationMs = 5000)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.PRINT_BIG, key.ToScriptString(), durationMs,
+                (int)TextStyle.Middle);
+        }
+
+        /// <summary>Shows a big GXT key with a <see cref="TextStyle"/>.</summary>
+        public static void PrintBig(GxtKey key, TextStyle style, int durationMs = 5000)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.PRINT_BIG, key.ToScriptString(), durationMs, (int)style);
+        }
+
+        /// <summary>Shows a GXT key in the help box (Sanny's <c>PRINT_HELP</c>).</summary>
+        public static void PrintHelp(GxtKey key)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.PRINT_HELP, key.ToScriptString());
         }
 
         /// <summary>Shows a help box that stays until <see cref="ClearHelp"/>.</summary>

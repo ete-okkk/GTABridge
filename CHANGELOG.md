@@ -5,6 +5,33 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Catálogo Sanny (Fase 1, piloto)
+
+- **Corregido: AV al ejecutar `IS_PLAYER_IN_ZONE` con una clave de `info.zon`.** Los opcodes de
+  zona (`IS_PLAYER_IN_ZONE`, `IS_CHAR_IN_ZONE`, `SET_ZONE_*`, `GET_RANDOM_CHAR_IN_ZONE`) buscan en
+  la tabla de **navegación** (`data/navig.zon`) y comparan la etiqueta byte a byte. Pasar
+  `ZoneKey.Street3` (`street3`) hacía que el juego calculase `0x94B990 + 0xFFFF * 0x38` y leyese
+  `0xCCB958`; según la sesión devolvía `False` o caía con `0xC0000005` en `0x004DD75A`. Nuevo
+  `NavZoneKey` (12 etiquetas de `navig.zon`, comparación ordinal) para `Zone.IsPlayerIn`/`IsPedIn`/
+  `GetRandomChar`/`SetZone*`, `Ped.IsInZone` generado y los argumentos `zone_key` de `Native`; las
+  sobrecargas de `string` validan antes de llamar. `ZoneKey` se queda para `Zone.At` (`info.zon`).
+- **189 wrappers tipados** de las clases Sanny `Char` y `Text` en
+  `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs`: constructores, acciones,
+  condiciones (`bool`/propiedad), salidas (`CVector` para tres floats) y `[Sanny]` con
+  `ClassName`. Los 42 comandos que ya cubre el catálogo curado se marcan `CoveredBy` y no se
+  duplican.
+- **`CommandGen`** emite los wrappers por clase, actualiza `coverage.json`
+  (`typed.generated`/`typed.coveredBy`) y `docs/comandos-vc.md`; `--check` recorre
+  `Generated/` en subcarpetas y borra `.g.cs` huérfanos.
+- **`VCGameplayDemo` 0.6.1**, tecla **F**: ejercita el piloto en partida (constructor, lectura,
+  acción, condiciones y `Text.Display`). **Validado en partida el 2026-12-03**
+  (`gtasdk-2026-12-03_181903.log`): tres pasadas sin AV, `Ped.Create=Ped(769/1025/1281)`,
+  `GetHealth=100`, `DoesExist=True`, `IsInCar=False`, `IsInZone(BEACH2)=True`, `Text` OK y el ped de
+  prueba se libera a los 2,5 s; **P** también revalidada con `Zone.IsPlayerIn(NavZoneKey.Beach2)=True`.
+  La demo registra además un rastro de sus atajos con `GameEvents.Keyboard`
+  (`tecla <nombre> recibida (VK <n>)`) para distinguir una tecla que no llega de un borde perdido
+  mientras el juego está en pausa.
+
 ### Experiencia de modder (Fase 8 · M3)
 
 - **`Game.SpawnVehicle(nombre|id, delanteDelJugador, distancia)`**: crea un vehículo delante del
@@ -149,7 +176,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   (offsets y direcciones por clase) y `docs/gotchas.md` (las 14 reglas y las trampas confirmadas).
 - **Documentación nueva**: `docs/compatibilidad.md` (build, SO, ASI, Windowed Mode, D3D8),
   `docs/ejemplos.md` (mods y herramientas, teclas y estado) y `docs/verificacion.md` (antes
-  `FINAL.md`). El plan de modernización se mueve a `docs/plan-modernizacion.md`.
+  `FINAL.md`). El plan de modernización se movió a `docs/plan-modernizacion.md` (hoy `PLAN.md`).
 - **Alcance explícito**: solo GTA Vice City 1.0 EN. GTA III, San Andreas y `IIIExample`/`SAExample`
   quedan congelados; `VCVBExample` se marca como legacy. No hay `CONTRIBUTING.md`: el proyecto es
   cerrado.

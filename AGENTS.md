@@ -39,10 +39,17 @@ y sus métodos llaman a las funciones del binario.
   `VCTerritory` se retiró como mod. Ver
   [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
 - Rendimiento medido en partida: **3176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame).
-- Pendiente: hot-reload real (descartado: sin AppDomain aislado no se puede recargar un assembly;
-  se usa `dev.ps1`), cierre de hooks en `ExitGame` (descartado) y `EasyHook` (sin fallo medido).
-  Detalle en
-  [`docs/plan-modernizacion.md`](docs/plan-modernizacion.md).
+- Descartado por decisión: hot-reload real (sin AppDomain aislado no se puede recargar un assembly;
+  se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
+  Detalle en [`PLAN.md`](PLAN.md) §1.1.
+- **Prioridad actual:** catálogo de comandos y parámetros tipados ([`PLAN.md`](PLAN.md)). **Fase 0
+  cerrada en partida**; **Fase 1 en curso** con el piloto `Ped`/`Text` (189 wrappers generados;
+  **validado en partida** el 2026-12-03 con la demo **0.6.1**, tecla **F**,
+  `gtasdk-2026-12-03_181903.log`). Después, el resto de los 881 nativos tipados y
+  `Mouse`/`UiMode` (`Fase 3`). La secuencia unificada está en [`PLAN.md`](PLAN.md).
+  Ojo con las zonas: `ZoneKey` es de `info.zon` (solo `Zone.At`); los opcodes de zona usan
+  `NavZoneKey` (`navig.zon`, comparación byte a byte). Un `ZoneKey` en `IS_PLAYER_IN_ZONE` cae en
+  AV (`0x004DD75A`); está documentado en §5.29 de `docs/gameplay-implementacion.md`.
 
 ## Mapa del repo
 
@@ -57,6 +64,7 @@ GTASDKNET.Smoke/          ← plugin de verificación en partida (GTASDK_SMOKE=1
 VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/   ← mods de ejemplo (en .slnf)
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/ejemplos.md)
 tools/Generator/          ← genera GTASDKNET/Generated desde tools/Generator/spec (net8, fuera de .slnf)
+tools/CommandGen/         ← genera el catálogo de GTASDK.Gameplay (nativos, enums, modelos, zonas, GXT)
 packaging/ templates/     ← paquetes NuGet GTASDK.NET.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy
@@ -140,12 +148,12 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Compatibilidad (builds, Windows, ASI, Windowed Mode, .NET) | [`docs/compatibilidad.md`](docs/compatibilidad.md) |
 | Instalar el SDK y compilar (incluido el loader C++/CLI) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
-| Capa de comandos y scripts (`GTASDK.Gameplay`): diseño del port de Sanny Builder | [`docs/plan-gameplay-api.md`](docs/plan-gameplay-api.md) |
-| Bitácora de implementación de `GTASDK.Gameplay` (estado, retos, planos y validación) | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
+| Capa de comandos y scripts (`GTASDK.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
+| Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
+| Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
+| Catálogos de enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
 | Depurar un plugin (attach, breakpoints, AV nativa, minidump) | [`docs/depuracion.md`](docs/depuracion.md) |
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |
 | Qué adjuntar al reportar un bug | [`docs/reportar-bug.md`](docs/reportar-bug.md) |
-| Plan de modernización y estado de cada fase | [`docs/plan-modernizacion.md`](docs/plan-modernizacion.md) |
-| Cabos sueltos detectados en partida (no bloquean el build) | [`TODO.md`](TODO.md) |
 | Referencia API navegable (se publica en GitHub Pages) | [`docs/web/`](docs/web/) |

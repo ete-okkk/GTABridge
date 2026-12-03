@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GTASDK.ViceCity;
 
 namespace GTASDK.Gameplay
@@ -14,8 +15,12 @@ namespace GTASDK.Gameplay
     /// <see cref="Streaming.LoadModel(Model)"/>, then the entity.
     /// </para>
     /// </summary>
-    public readonly struct Model : IEquatable<Model>
+    public readonly partial struct Model : IEquatable<Model>
     {
+        private static readonly Dictionary<string, Model> CatalogCache =
+            new Dictionary<string, Model>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object CatalogLock = new object();
+
         private readonly bool _bound;
 
         /// <summary>Model id in <c>CModelInfo</c>.</summary>
@@ -91,6 +96,29 @@ namespace GTASDK.Gameplay
                 throw GameplayException.BadModel(id.ToString());
 
             return new Model(id, null);
+        }
+
+        /// <summary>
+        /// Resolves a catalog name (<c>Model.Male01</c>, <c>WeaponModel.M4</c>) once and caches
+        /// the result. The id is never hardcoded, so total conversions that rewrite the
+        /// <c>.ide</c> keep working.
+        /// </summary>
+        internal static Model FromCatalog(string name)
+        {
+            Model cached;
+            lock (CatalogLock)
+            {
+                if (CatalogCache.TryGetValue(name, out cached))
+                    return cached;
+            }
+
+            Model model = Find(name);
+            lock (CatalogLock)
+            {
+                CatalogCache[name] = model;
+            }
+
+            return model;
         }
 
         public static implicit operator Model(string name) => Find(name);

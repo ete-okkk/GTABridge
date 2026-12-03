@@ -37,7 +37,10 @@ namespace GTASDK.Gameplay
         HideoutNine = 29,
         HideoutTen = 30,
         HideoutEleven = 31,
-        HideoutTwelve = 32
+        HideoutTwelve = 32,
+
+        // Alias Sanny (GarageType); el nombre original de Sanny empieza por digito.
+        _60Seconds = SixtySeconds
     }
 
     /// <summary>

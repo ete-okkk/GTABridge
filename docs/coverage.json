@@ -1,0 +1,72 @@
+{
+  "Phase": 1,
+  "Status": "phase1-pilot",
+  "SannyVersion": "0.408",
+  "SannyCommit": "4ea6da3c50e25a4607df826dd1114b290549cfde",
+  "Natives": {
+    "Total": 1436,
+    "Conditions": 279,
+    "Actions": 1157,
+    "Classed": 828,
+    "NoClass": 608,
+    "Unsupported": 451,
+    "Branch": 3
+  },
+  "Enums": {
+    "Generated": 46,
+    "Reused": [
+      "BlipColor",
+      "BlipDisplay",
+      "DayOrNight",
+      "FileMode",
+      "GangType",
+      "GarageType",
+      "ImGuiCol",
+      "ImGuiCond",
+      "ImGuiStyleVar",
+      "MoveState",
+      "PedType",
+      "PickupType",
+      "SeekOrigin",
+      "SfxMission",
+      "WeatherType"
+    ],
+    "Members": 857
+  },
+  "Catalogs": {
+    "Models": 233,
+    "Peds": 126,
+    "Vehicles": 107,
+    "Weapons": 37,
+    "ObjectsIde": 4142,
+    "ObjectsCommon": 317,
+    "Zones": 44,
+    "GxtKeys": 2449
+  },
+  "Typed": {
+    "Classes": [
+      "Ped",
+      "Text"
+    ],
+    "Generated": 189,
+    "CoveredBy": 42,
+    "Total": 1436
+  },
+  "EntryPoints": [
+    "Native.Call",
+    "Native.Check",
+    "Native.Run",
+    "Native.Get<T>",
+    "Text.SetFont",
+    "Text.PrintBig(GxtKey)",
+    "Ped.GiveWeapon(WeaponType)",
+    "Ped.SetAnimGroup",
+    "Ped.SetPersonality",
+    "Car.SetMission",
+    "Car.LockDoors",
+    "Car.SetDrivingStyle",
+    "Car.IsSeatFree",
+    "Zone.IsPlayerIn(NavZoneKey)",
+    "Pad.IsKeyPressed"
+  ]
+}

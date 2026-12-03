@@ -60,6 +60,12 @@ namespace GTASDK.Gameplay
                 (int)secondary);
         }
 
+        /// <summary>Sets gang weapons with the typed Sanny <see cref="WeaponType"/> enum.</summary>
+        public static void SetWeapons(GangId gang, WeaponType primary, WeaponType secondary)
+        {
+            SetWeapons(gang, (eWeaponType)(int)primary, (eWeaponType)(int)secondary);
+        }
+
         /// <summary>
         /// Makes the gang act as law enforcement towards the player
         /// (<c>SET_GANG_ATTACK_PLAYER_WITH_COPS</c>).

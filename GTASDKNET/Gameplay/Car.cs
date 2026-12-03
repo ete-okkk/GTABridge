@@ -358,6 +358,12 @@ namespace GTASDK.Gameplay
             return Ped.From(Raw.GetPassenger(seat));
         }
 
+        /// <summary>Passenger in a typed seat (Sanny's <see cref="SeatId"/>).</summary>
+        public Ped Passenger(SeatId seat)
+        {
+            return Passenger((int)seat);
+        }
+
         /// <summary>True when the vehicle has no driver.</summary>
         public bool IsEmpty
         {
@@ -413,6 +419,12 @@ namespace GTASDK.Gameplay
                 ScriptCall.Condition(ScriptCommands.IS_CAR_PASSENGER_SEAT_FREE, Handle, seat);
         }
 
+        /// <summary>True when the typed seat is free (Sanny's <see cref="SeatId"/>).</summary>
+        public bool IsSeatFree(SeatId seat)
+        {
+            return IsSeatFree((int)seat);
+        }
+
         /// <summary>Sets exact health (the opcode takes an integer).</summary>
         public void SetHealth(float health)
         {
@@ -439,6 +451,14 @@ namespace GTASDK.Gameplay
             Ensure("Car.LockDoors");
             if (Handle >= 0)
                 ScriptCall.Call(ScriptCommands.LOCK_CAR_DOORS, Handle, locked ? 2 : 1);
+        }
+
+        /// <summary>Locks the doors with the exact Sanny <see cref="CarLock"/> state.</summary>
+        public void LockDoors(CarLock state)
+        {
+            Ensure("Car.LockDoors");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.LOCK_CAR_DOORS, Handle, (int)state);
         }
 
         /// <summary>Unlocks the doors (Sanny's <c>LOCK_CAR_DOORS car 2</c>).</summary>
@@ -572,6 +592,12 @@ namespace GTASDK.Gameplay
                 ScriptCall.Call(ScriptCommands.BURST_CAR_TYRE, Handle, tyre);
         }
 
+        /// <summary>Bursts a typed wheel (Sanny's <see cref="WheelId"/>).</summary>
+        public void BurstTyre(WheelId wheel)
+        {
+            BurstTyre((int)wheel);
+        }
+
         /// <summary>Sets the forward speed (negative reverses).</summary>
         public void SetForwardSpeed(float speed)
         {
@@ -596,12 +622,24 @@ namespace GTASDK.Gameplay
                 ScriptCall.Call(ScriptCommands.SET_CAR_DRIVING_STYLE, Handle, style);
         }
 
+        /// <summary>AI driving style with the typed Sanny enum.</summary>
+        public void SetDrivingStyle(DrivingMode style)
+        {
+            SetDrivingStyle((int)style);
+        }
+
         /// <summary>AI mission (Sanny's <c>CarMission</c>).</summary>
         public void SetMission(int mission)
         {
             Ensure("Car.SetMission");
             if (Handle >= 0)
                 ScriptCall.Call(ScriptCommands.SET_CAR_MISSION, Handle, mission);
+        }
+
+        /// <summary>AI mission with the typed Sanny enum.</summary>
+        public void SetMission(CarMission mission)
+        {
+            SetMission((int)mission);
         }
 
         /// <summary>Makes the AI drive to a coordinate.</summary>

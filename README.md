@@ -26,7 +26,8 @@ sockets, files, `async` — is plain .NET, because the plugin runs inside the ga
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
 
 Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
-[`docs/compatibilidad.md`](docs/compatibilidad.md).
+[`docs/compatibilidad.md`](docs/compatibilidad.md). What is already done and what comes next:
+[`PLAN.md`](PLAN.md).
 
 ## Install in five steps
 
@@ -106,7 +107,7 @@ troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 108 tests: memory, layouts, SCM, manifest, settings, diagnostics...
+dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 144 tests: memory, layouts, SCM, manifest, settings, diagnostics...
 .\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
 ```
 

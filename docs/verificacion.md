@@ -301,7 +301,7 @@ los listados como "intencionadamente no implementado" y `CGarage`, que está vac
 > `CAnimBlendAssociation`/`CAnimBlock`/`CFireManager` en `CAnimManager.cs`/`CFire.cs`.
 
 ### Siguiente paso
-* **III y SA**: congelados hasta nuevo aviso (ver [`plan-modernizacion.md`](plan-modernizacion.md)).
+* **III y SA**: congelados hasta nuevo aviso (ver [`../PLAN.md`](../PLAN.md)).
 
 
 ---
@@ -329,7 +329,7 @@ los listados como "intencionadamente no implementado" y `CGarage`, que está vac
 * [`arquitectura.md`](arquitectura.md) — mapa, flujo de arranque y estado de las fases.
 * [`cobertura-vc.md`](cobertura-vc.md) — tablas de direcciones y offsets por bloque.
 * [`gotchas.md`](gotchas.md) — las 14 reglas duras y las trampas confirmadas.
-* [`plan-modernizacion.md`](plan-modernizacion.md) — plan y estado de la modernización.
+* [`../PLAN.md`](../PLAN.md) — qué está hecho y qué sigue (fases 1–4).
 * `docs/D3D8Overlay.md` — qué hacía el overlay D3D8, por qué se desactivó y cómo reactivarlo.
 * `GTASDKNET/Base/GameInfo.cs`, `GTASDKNET/Base/offsets.json` — detección de build y tabla de
   offsets por símbolo (Fase A).

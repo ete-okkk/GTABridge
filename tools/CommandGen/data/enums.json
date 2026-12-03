@@ -1,0 +1,4512 @@
+{
+  "source": "sannybuilder/library vc/enums.json",
+  "enums": [
+    {
+      "name": "PedType",
+      "members": [
+        {
+          "name": "Player1",
+          "value": 0
+        },
+        {
+          "name": "Player2",
+          "value": 1
+        },
+        {
+          "name": "Player3",
+          "value": 2
+        },
+        {
+          "name": "Player4",
+          "value": 3
+        },
+        {
+          "name": "CivMale",
+          "value": 4
+        },
+        {
+          "name": "CivFemale",
+          "value": 5
+        },
+        {
+          "name": "Cop",
+          "value": 6
+        },
+        {
+          "name": "Gang1",
+          "value": 7
+        },
+        {
+          "name": "Gang2",
+          "value": 8
+        },
+        {
+          "name": "Gang3",
+          "value": 9
+        },
+        {
+          "name": "Gang4",
+          "value": 10
+        },
+        {
+          "name": "Gang5",
+          "value": 11
+        },
+        {
+          "name": "Gang6",
+          "value": 12
+        },
+        {
+          "name": "Gang7",
+          "value": 13
+        },
+        {
+          "name": "Gang8",
+          "value": 14
+        },
+        {
+          "name": "Gang9",
+          "value": 15
+        },
+        {
+          "name": "Emergency",
+          "value": 16
+        },
+        {
+          "name": "Fireman",
+          "value": 17
+        },
+        {
+          "name": "Criminal",
+          "value": 18
+        },
+        {
+          "name": "Bum",
+          "value": 19
+        },
+        {
+          "name": "Prostitute",
+          "value": 20
+        },
+        {
+          "name": "Special",
+          "value": 21
+        }
+      ]
+    },
+    {
+      "name": "Fade",
+      "members": [
+        {
+          "name": "Out",
+          "value": 0
+        },
+        {
+          "name": "In",
+          "value": 1
+        },
+        {
+          "name": "None",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "WeaponType",
+      "members": [
+        {
+          "name": "Unarmed",
+          "value": 0
+        },
+        {
+          "name": "BrassKnuckles",
+          "value": 1
+        },
+        {
+          "name": "Screwdriver",
+          "value": 2
+        },
+        {
+          "name": "GolfClub",
+          "value": 3
+        },
+        {
+          "name": "NightStick",
+          "value": 4
+        },
+        {
+          "name": "Knife",
+          "value": 5
+        },
+        {
+          "name": "BaseballBat",
+          "value": 6
+        },
+        {
+          "name": "Hammer",
+          "value": 7
+        },
+        {
+          "name": "Cleaver",
+          "value": 8
+        },
+        {
+          "name": "Machete",
+          "value": 9
+        },
+        {
+          "name": "Katana",
+          "value": 10
+        },
+        {
+          "name": "Chainsaw",
+          "value": 11
+        },
+        {
+          "name": "Grenade",
+          "value": 12
+        },
+        {
+          "name": "DetonatorGrenade",
+          "value": 13
+        },
+        {
+          "name": "Teargas",
+          "value": 14
+        },
+        {
+          "name": "Molotov",
+          "value": 15
+        },
+        {
+          "name": "Rocket",
+          "value": 16
+        },
+        {
+          "name": "Pistol",
+          "value": 17
+        },
+        {
+          "name": "Python",
+          "value": 18
+        },
+        {
+          "name": "Shotgun",
+          "value": 19
+        },
+        {
+          "name": "Spas12",
+          "value": 20
+        },
+        {
+          "name": "Stubby",
+          "value": 21
+        },
+        {
+          "name": "Tec9",
+          "value": 22
+        },
+        {
+          "name": "Uzi",
+          "value": 23
+        },
+        {
+          "name": "SilencedIngram",
+          "value": 24
+        },
+        {
+          "name": "Mp5",
+          "value": 25
+        },
+        {
+          "name": "M4",
+          "value": 26
+        },
+        {
+          "name": "Ruger",
+          "value": 27
+        },
+        {
+          "name": "Sniper",
+          "value": 28
+        },
+        {
+          "name": "Laserscope",
+          "value": 29
+        },
+        {
+          "name": "RocketLauncher",
+          "value": 30
+        },
+        {
+          "name": "Flamethrower",
+          "value": 31
+        },
+        {
+          "name": "M60",
+          "value": 32
+        },
+        {
+          "name": "Minigun",
+          "value": 33
+        },
+        {
+          "name": "Detonator",
+          "value": 34
+        },
+        {
+          "name": "Helicannon",
+          "value": 35
+        },
+        {
+          "name": "Camera",
+          "value": 36
+        },
+        {
+          "name": "Health",
+          "value": 37
+        },
+        {
+          "name": "Armour",
+          "value": 38
+        },
+        {
+          "name": "RammedByCar",
+          "value": 39
+        },
+        {
+          "name": "RunOverByCar",
+          "value": 40
+        },
+        {
+          "name": "Explosion",
+          "value": 41
+        },
+        {
+          "name": "UziDriveby",
+          "value": 42
+        },
+        {
+          "name": "Drowning",
+          "value": 43
+        },
+        {
+          "name": "Fall",
+          "value": 44
+        },
+        {
+          "name": "Unidentified",
+          "value": 45
+        },
+        {
+          "name": "AnyMelee",
+          "value": 46
+        },
+        {
+          "name": "AnyWeapon",
+          "value": 47
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "members": [
+        {
+          "name": "LeftStickX",
+          "value": 0
+        },
+        {
+          "name": "LeftStickY",
+          "value": 1
+        },
+        {
+          "name": "RightStickX",
+          "value": 2
+        },
+        {
+          "name": "RightStickY",
+          "value": 3
+        },
+        {
+          "name": "LeftShoulder1",
+          "value": 4
+        },
+        {
+          "name": "LeftShoulder2",
+          "value": 5
+        },
+        {
+          "name": "RightShoulder1",
+          "value": 6
+        },
+        {
+          "name": "RightShoulder2",
+          "value": 7
+        },
+        {
+          "name": "DpadUp",
+          "value": 8
+        },
+        {
+          "name": "DpadDown",
+          "value": 9
+        },
+        {
+          "name": "DpadLeft",
+          "value": 10
+        },
+        {
+          "name": "DpadRight",
+          "value": 11
+        },
+        {
+          "name": "Start",
+          "value": 12
+        },
+        {
+          "name": "Select",
+          "value": 13
+        },
+        {
+          "name": "Square",
+          "value": 14
+        },
+        {
+          "name": "Triangle",
+          "value": 15
+        },
+        {
+          "name": "Cross",
+          "value": 16
+        },
+        {
+          "name": "Circle",
+          "value": 17
+        },
+        {
+          "name": "LeftShock",
+          "value": 18
+        },
+        {
+          "name": "RightShock",
+          "value": 19
+        }
+      ]
+    },
+    {
+      "name": "AnimGroup",
+      "members": [
+        {
+          "name": "Man",
+          "value": 0
+        },
+        {
+          "name": "Van",
+          "value": 1
+        },
+        {
+          "name": "Coach",
+          "value": 2
+        },
+        {
+          "name": "Bikes",
+          "value": 3
+        },
+        {
+          "name": "Bikev",
+          "value": 4
+        },
+        {
+          "name": "Bikeh",
+          "value": 5
+        },
+        {
+          "name": "Biked",
+          "value": 6
+        },
+        {
+          "name": "Unarmed",
+          "value": 7
+        },
+        {
+          "name": "Screwdrv",
+          "value": 8
+        },
+        {
+          "name": "Knife",
+          "value": 9
+        },
+        {
+          "name": "Baseball",
+          "value": 10
+        },
+        {
+          "name": "Golfclub",
+          "value": 11
+        },
+        {
+          "name": "Chainsaw",
+          "value": 12
+        },
+        {
+          "name": "Python",
+          "value": 13
+        },
+        {
+          "name": "Colt45",
+          "value": 14
+        },
+        {
+          "name": "Shotgun",
+          "value": 15
+        },
+        {
+          "name": "Buddy",
+          "value": 16
+        },
+        {
+          "name": "Tec",
+          "value": 17
+        },
+        {
+          "name": "Uzi",
+          "value": 18
+        },
+        {
+          "name": "Rifle",
+          "value": 19
+        },
+        {
+          "name": "M60",
+          "value": 20
+        },
+        {
+          "name": "Sniper",
+          "value": 21
+        },
+        {
+          "name": "Grenade",
+          "value": 22
+        },
+        {
+          "name": "Flame",
+          "value": 23
+        },
+        {
+          "name": "Medic",
+          "value": 24
+        },
+        {
+          "name": "Sunbathe",
+          "value": 25
+        },
+        {
+          "name": "Playidles",
+          "value": 26
+        },
+        {
+          "name": "Riot",
+          "value": 27
+        },
+        {
+          "name": "Strip",
+          "value": 28
+        },
+        {
+          "name": "Lance",
+          "value": 29
+        },
+        {
+          "name": "Player",
+          "value": 30
+        },
+        {
+          "name": "PlayerRocket",
+          "value": 31
+        },
+        {
+          "name": "Player1Armed",
+          "value": 32
+        },
+        {
+          "name": "Player2Armed",
+          "value": 33
+        },
+        {
+          "name": "PlayerBbbat",
+          "value": 34
+        },
+        {
+          "name": "PlayerCsaw",
+          "value": 35
+        },
+        {
+          "name": "Shuffle",
+          "value": 36
+        },
+        {
+          "name": "Oldman",
+          "value": 37
+        },
+        {
+          "name": "Gang1",
+          "value": 38
+        },
+        {
+          "name": "Gang2",
+          "value": 39
+        },
+        {
+          "name": "Fatman",
+          "value": 40
+        },
+        {
+          "name": "OldFatman",
+          "value": 41
+        },
+        {
+          "name": "Jogger",
+          "value": 42
+        },
+        {
+          "name": "Woman",
+          "value": 43
+        },
+        {
+          "name": "Shopping",
+          "value": 44
+        },
+        {
+          "name": "BusyWoman",
+          "value": 45
+        },
+        {
+          "name": "SexyWoman",
+          "value": 46
+        },
+        {
+          "name": "FatWoman",
+          "value": 47
+        },
+        {
+          "name": "OldWoman",
+          "value": 48
+        },
+        {
+          "name": "JogWoman",
+          "value": 49
+        },
+        {
+          "name": "PanicChunky",
+          "value": 50
+        },
+        {
+          "name": "Skate",
+          "value": 51
+        },
+        {
+          "name": "PlayerBack",
+          "value": 52
+        },
+        {
+          "name": "PlayerLeft",
+          "value": 53
+        },
+        {
+          "name": "PlayerRight",
+          "value": 54
+        },
+        {
+          "name": "RocketBack",
+          "value": 55
+        },
+        {
+          "name": "RocketLeft",
+          "value": 56
+        },
+        {
+          "name": "RocketRight",
+          "value": 57
+        },
+        {
+          "name": "CsawBack",
+          "value": 58
+        },
+        {
+          "name": "CsawLeft",
+          "value": 59
+        },
+        {
+          "name": "CsawRight",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "name": "TimerDirection",
+      "members": [
+        {
+          "name": "Up",
+          "value": 0
+        },
+        {
+          "name": "Down",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "TextStyle",
+      "members": [
+        {
+          "name": "Middle",
+          "value": 1
+        },
+        {
+          "name": "BottomRight",
+          "value": 2
+        },
+        {
+          "name": "GreenBottomRight",
+          "value": 3
+        },
+        {
+          "name": "MiddleSmaller",
+          "value": 4
+        },
+        {
+          "name": "MiddleSmallerHigher",
+          "value": 5
+        },
+        {
+          "name": "BlueMiddleSmaller",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "CounterDisplay",
+      "members": [
+        {
+          "name": "Number",
+          "value": 0
+        },
+        {
+          "name": "Bar",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "WeatherType",
+      "members": [
+        {
+          "name": "Sunny",
+          "value": 0
+        },
+        {
+          "name": "Cloudy",
+          "value": 1
+        },
+        {
+          "name": "Rainy",
+          "value": 2
+        },
+        {
+          "name": "Foggy",
+          "value": 3
+        },
+        {
+          "name": "ExtraSunny",
+          "value": 4
+        },
+        {
+          "name": "Hurricane",
+          "value": 5
+        },
+        {
+          "name": "ExtraColours",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "MoveState",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Still",
+          "value": 1
+        },
+        {
+          "name": "Walk",
+          "value": 2
+        },
+        {
+          "name": "Jog",
+          "value": 3
+        },
+        {
+          "name": "Run",
+          "value": 4
+        },
+        {
+          "name": "Sprint",
+          "value": 5
+        },
+        {
+          "name": "Thrown",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "CarMission",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Cruise",
+          "value": 1
+        },
+        {
+          "name": "RamPlayerFaraway",
+          "value": 2
+        },
+        {
+          "name": "RamPlayerClose",
+          "value": 3
+        },
+        {
+          "name": "BlockPlayerFaraway",
+          "value": 4
+        },
+        {
+          "name": "BlockPlayerClose",
+          "value": 5
+        },
+        {
+          "name": "BlockPlayerHandbrakeStop",
+          "value": 6
+        },
+        {
+          "name": "WaitForDeletion",
+          "value": 7
+        },
+        {
+          "name": "GotoCoords",
+          "value": 8
+        },
+        {
+          "name": "GotoCoordsStraight",
+          "value": 9
+        },
+        {
+          "name": "EmergencyVehicleStop",
+          "value": 10
+        },
+        {
+          "name": "StopForever",
+          "value": 11
+        },
+        {
+          "name": "GotoCoordsAccurate",
+          "value": 12
+        },
+        {
+          "name": "GotoCoordsStraightAccurate",
+          "value": 13
+        },
+        {
+          "name": "GotoCoordsAsthecrowSwims",
+          "value": 14
+        },
+        {
+          "name": "RamCarFaraway",
+          "value": 15
+        },
+        {
+          "name": "RamCarClose",
+          "value": 16
+        },
+        {
+          "name": "BlockCarFaraway",
+          "value": 17
+        },
+        {
+          "name": "BlockCarClose",
+          "value": 18
+        },
+        {
+          "name": "BlockCarHandbrakeStop",
+          "value": 19
+        },
+        {
+          "name": "HeliFlyToCoors",
+          "value": 20
+        },
+        {
+          "name": "AttackPlayer",
+          "value": 21
+        },
+        {
+          "name": "PlaneFlyToCoors",
+          "value": 22
+        },
+        {
+          "name": "HeliLand",
+          "value": 23
+        },
+        {
+          "name": "SlowlyDriveTowardsPlayer1",
+          "value": 24
+        },
+        {
+          "name": "SlowlyDriveTowardsPlayer2",
+          "value": 25
+        },
+        {
+          "name": "BlockPlayerForwardAndBack",
+          "value": 26
+        }
+      ]
+    },
+    {
+      "name": "FlareType",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Sun",
+          "value": 1
+        },
+        {
+          "name": "Headlights",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "CameraMode",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "TopDown",
+          "value": 1
+        },
+        {
+          "name": "GTAClassic",
+          "value": 2
+        },
+        {
+          "name": "BehindCar",
+          "value": 3
+        },
+        {
+          "name": "FollowPed",
+          "value": 4
+        },
+        {
+          "name": "Aiming",
+          "value": 5
+        },
+        {
+          "name": "Debug",
+          "value": 6
+        },
+        {
+          "name": "Sniper",
+          "value": 7
+        },
+        {
+          "name": "RocketLauncher",
+          "value": 8
+        },
+        {
+          "name": "ModelView",
+          "value": 9
+        },
+        {
+          "name": "Bill",
+          "value": 10
+        },
+        {
+          "name": "Syphon",
+          "value": 11
+        },
+        {
+          "name": "Circle",
+          "value": 12
+        },
+        {
+          "name": "CheezyZoom",
+          "value": 13
+        },
+        {
+          "name": "WheelCam",
+          "value": 14
+        },
+        {
+          "name": "Fixed",
+          "value": 15
+        },
+        {
+          "name": "FirstPerson",
+          "value": 16
+        },
+        {
+          "name": "Flyby",
+          "value": 17
+        },
+        {
+          "name": "CamOnAString",
+          "value": 18
+        },
+        {
+          "name": "Reaction",
+          "value": 19
+        },
+        {
+          "name": "FollowPedWithBind",
+          "value": 20
+        },
+        {
+          "name": "Chris",
+          "value": 21
+        },
+        {
+          "name": "BehindBoat",
+          "value": 22
+        },
+        {
+          "name": "PlayerFallenWater",
+          "value": 23
+        },
+        {
+          "name": "CamOnTrainRoof",
+          "value": 24
+        },
+        {
+          "name": "CamRunningSideTrain",
+          "value": 25
+        },
+        {
+          "name": "BloodOnTheTracks",
+          "value": 26
+        },
+        {
+          "name": "ImThePassengerWooWoo",
+          "value": 27
+        },
+        {
+          "name": "SyphonCrimInFront",
+          "value": 28
+        },
+        {
+          "name": "PedDeadBaby",
+          "value": 29
+        },
+        {
+          "name": "PillowsPaps",
+          "value": 30
+        },
+        {
+          "name": "LookAtCars",
+          "value": 31
+        },
+        {
+          "name": "ArrestCamOne",
+          "value": 32
+        },
+        {
+          "name": "ArrestCamTwo",
+          "value": 33
+        },
+        {
+          "name": "M16FirstPerson",
+          "value": 34
+        },
+        {
+          "name": "SpecialFixedForSyphon",
+          "value": 35
+        },
+        {
+          "name": "FightCam",
+          "value": 36
+        },
+        {
+          "name": "TopDownPed",
+          "value": 37
+        },
+        {
+          "name": "Lighthouse",
+          "value": 38
+        },
+        {
+          "name": "SniperRunabout",
+          "value": 39
+        },
+        {
+          "name": "RocketLauncherRunabout",
+          "value": 40
+        },
+        {
+          "name": "FirstPersonRunabout",
+          "value": 41
+        },
+        {
+          "name": "M16FirstPersonRunabout",
+          "value": 42
+        },
+        {
+          "name": "FightCamRunabout",
+          "value": 43
+        },
+        {
+          "name": "Editor",
+          "value": 44
+        },
+        {
+          "name": "HelicannonFirstPerson",
+          "value": 45
+        },
+        {
+          "name": "Camera",
+          "value": 46
+        }
+      ]
+    },
+    {
+      "name": "DayOrNight",
+      "members": [
+        {
+          "name": "Night",
+          "value": 0
+        },
+        {
+          "name": "Day",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "HudObject",
+      "members": [
+        {
+          "name": "Armor",
+          "value": 3
+        },
+        {
+          "name": "Health",
+          "value": 4
+        },
+        {
+          "name": "Radar",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "name": "StuntType",
+      "members": [
+        {
+          "name": "NoStunt",
+          "value": 0
+        },
+        {
+          "name": "Insane",
+          "value": 1
+        },
+        {
+          "name": "PerfectInsane",
+          "value": 2
+        },
+        {
+          "name": "DoubleInsane",
+          "value": 3
+        },
+        {
+          "name": "PerfectDoubleInsane",
+          "value": 4
+        },
+        {
+          "name": "TripleInsane",
+          "value": 5
+        },
+        {
+          "name": "PerfectTripleInsane",
+          "value": 6
+        },
+        {
+          "name": "QuadrupleInsane",
+          "value": 7
+        },
+        {
+          "name": "PerfectQuadrupleInsane",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "name": "ExplosionType",
+      "members": [
+        {
+          "name": "Grenade",
+          "value": 0
+        },
+        {
+          "name": "Molotov",
+          "value": 1
+        },
+        {
+          "name": "Rocket",
+          "value": 2
+        },
+        {
+          "name": "Car",
+          "value": 3
+        },
+        {
+          "name": "CarQuick",
+          "value": 4
+        },
+        {
+          "name": "Boat",
+          "value": 5
+        },
+        {
+          "name": "Heli",
+          "value": 6
+        },
+        {
+          "name": "Heli2",
+          "value": 7
+        },
+        {
+          "name": "Mine",
+          "value": 8
+        },
+        {
+          "name": "Barrel",
+          "value": 9
+        },
+        {
+          "name": "TankGrenade",
+          "value": 10
+        },
+        {
+          "name": "HeliBomb",
+          "value": 11
+        }
+      ]
+    },
+    {
+      "name": "PedStat",
+      "members": [
+        {
+          "name": "Player",
+          "value": 0
+        },
+        {
+          "name": "Cop",
+          "value": 1
+        },
+        {
+          "name": "Medic",
+          "value": 2
+        },
+        {
+          "name": "Fire",
+          "value": 3
+        },
+        {
+          "name": "Gang1",
+          "value": 4
+        },
+        {
+          "name": "Gang2",
+          "value": 5
+        },
+        {
+          "name": "Gang3",
+          "value": 6
+        },
+        {
+          "name": "Gang4",
+          "value": 7
+        },
+        {
+          "name": "Gang5",
+          "value": 8
+        },
+        {
+          "name": "Gang6",
+          "value": 9
+        },
+        {
+          "name": "Gang7",
+          "value": 10
+        },
+        {
+          "name": "StreetGuy",
+          "value": 11
+        },
+        {
+          "name": "SuitGuy",
+          "value": 12
+        },
+        {
+          "name": "SensibleGuy",
+          "value": 13
+        },
+        {
+          "name": "GeekGuy",
+          "value": 14
+        },
+        {
+          "name": "OldGuy",
+          "value": 15
+        },
+        {
+          "name": "ToughGuy",
+          "value": 16
+        },
+        {
+          "name": "StreetGirl",
+          "value": 17
+        },
+        {
+          "name": "SuitGirl",
+          "value": 18
+        },
+        {
+          "name": "SensibleGirl",
+          "value": 19
+        },
+        {
+          "name": "GeekGirl",
+          "value": 20
+        },
+        {
+          "name": "OldGirl",
+          "value": 21
+        },
+        {
+          "name": "ToughGirl",
+          "value": 22
+        },
+        {
+          "name": "TrampMale",
+          "value": 23
+        },
+        {
+          "name": "TrampFemale",
+          "value": 24
+        },
+        {
+          "name": "Tourist",
+          "value": 25
+        },
+        {
+          "name": "Prostitute",
+          "value": 26
+        },
+        {
+          "name": "Criminal",
+          "value": 27
+        },
+        {
+          "name": "Busker",
+          "value": 28
+        },
+        {
+          "name": "TaxiDriver",
+          "value": 29
+        },
+        {
+          "name": "Psycho",
+          "value": 30
+        },
+        {
+          "name": "Steward",
+          "value": 31
+        },
+        {
+          "name": "Sportsfan",
+          "value": 32
+        },
+        {
+          "name": "Shopper",
+          "value": 33
+        },
+        {
+          "name": "OldShopper",
+          "value": 34
+        },
+        {
+          "name": "BeachGuy",
+          "value": 35
+        },
+        {
+          "name": "BeachGirl",
+          "value": 36
+        },
+        {
+          "name": "Skater",
+          "value": 37
+        },
+        {
+          "name": "StdMission",
+          "value": 38
+        },
+        {
+          "name": "Coward",
+          "value": 39
+        }
+      ]
+    },
+    {
+      "name": "SwitchType",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Interpolation",
+          "value": 1
+        },
+        {
+          "name": "JumpCut",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "BlipDisplay",
+      "members": [
+        {
+          "name": "Neither",
+          "value": 0
+        },
+        {
+          "name": "MarkerOnly",
+          "value": 1
+        },
+        {
+          "name": "BlipOnly",
+          "value": 2
+        },
+        {
+          "name": "Both",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "ShadowTextureType",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Car",
+          "value": 1
+        },
+        {
+          "name": "Ped",
+          "value": 2
+        },
+        {
+          "name": "Explosion",
+          "value": 3
+        },
+        {
+          "name": "Heli",
+          "value": 4
+        },
+        {
+          "name": "Headlights",
+          "value": 5
+        },
+        {
+          "name": "Blood",
+          "value": 6
+        },
+        {
+          "name": "Bike",
+          "value": 7
+        },
+        {
+          "name": "Rcbaron",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "name": "BlipColor",
+      "members": [
+        {
+          "name": "Red",
+          "value": 0
+        },
+        {
+          "name": "Green",
+          "value": 1
+        },
+        {
+          "name": "LightBlue",
+          "value": 2
+        },
+        {
+          "name": "Gray",
+          "value": 3
+        },
+        {
+          "name": "Yellow",
+          "value": 4
+        },
+        {
+          "name": "Magenta",
+          "value": 5
+        },
+        {
+          "name": "Cyan",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "TempAction",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Wait",
+          "value": 1
+        },
+        {
+          "name": "Reverse",
+          "value": 2
+        },
+        {
+          "name": "HandbrakeTurnLeft",
+          "value": 3
+        },
+        {
+          "name": "HandbrakeTurnRight",
+          "value": 4
+        },
+        {
+          "name": "HandbrakeStraight",
+          "value": 5
+        },
+        {
+          "name": "TurnLeft",
+          "value": 6
+        },
+        {
+          "name": "TurnRight",
+          "value": 7
+        },
+        {
+          "name": "GoForward",
+          "value": 8
+        },
+        {
+          "name": "SwerveLeft",
+          "value": 9
+        },
+        {
+          "name": "SwerveRight",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "name": "CarDoor",
+      "members": [
+        {
+          "name": "Hood",
+          "value": 0
+        },
+        {
+          "name": "Trunk",
+          "value": 1
+        },
+        {
+          "name": "LeftFrontDoor",
+          "value": 2
+        },
+        {
+          "name": "RightFrontDoor",
+          "value": 3
+        },
+        {
+          "name": "LeftRearDoor",
+          "value": 4
+        },
+        {
+          "name": "RightRearDoor",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "name": "GarageType",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Mission",
+          "value": 1
+        },
+        {
+          "name": "BombShop1",
+          "value": 2
+        },
+        {
+          "name": "BombShop2",
+          "value": 3
+        },
+        {
+          "name": "BombShop3",
+          "value": 4
+        },
+        {
+          "name": "Respray",
+          "value": 5
+        },
+        {
+          "name": "CollectorsItems",
+          "value": 6
+        },
+        {
+          "name": "CollectSpecificCars",
+          "value": 7
+        },
+        {
+          "name": "CollectCars1",
+          "value": 8
+        },
+        {
+          "name": "CollectCars2",
+          "value": 9
+        },
+        {
+          "name": "CollectCars3",
+          "value": 10
+        },
+        {
+          "name": "ForCarToComeOutOf",
+          "value": 11
+        },
+        {
+          "name": "_60Seconds",
+          "value": 12
+        },
+        {
+          "name": "Crusher",
+          "value": 13
+        },
+        {
+          "name": "MissionKeepCar",
+          "value": 14
+        },
+        {
+          "name": "ForScriptToOpen",
+          "value": 15
+        },
+        {
+          "name": "HideoutOne",
+          "value": 16
+        },
+        {
+          "name": "HideoutTwo",
+          "value": 17
+        },
+        {
+          "name": "HideoutThree",
+          "value": 18
+        },
+        {
+          "name": "ForScriptToOpenAndClose",
+          "value": 19
+        },
+        {
+          "name": "KeepsOpeningForSpecificCar",
+          "value": 20
+        },
+        {
+          "name": "MissionKeepCarRemainClosed",
+          "value": 21
+        },
+        {
+          "name": "CollectCars4",
+          "value": 22
+        },
+        {
+          "name": "ForScriptToOpenForCar",
+          "value": 23
+        },
+        {
+          "name": "HideoutFour",
+          "value": 24
+        },
+        {
+          "name": "HideoutFive",
+          "value": 25
+        },
+        {
+          "name": "HideoutSix",
+          "value": 26
+        },
+        {
+          "name": "HideoutSeven",
+          "value": 27
+        },
+        {
+          "name": "HideoutEight",
+          "value": 28
+        },
+        {
+          "name": "HideoutNine",
+          "value": 29
+        },
+        {
+          "name": "HideoutTen",
+          "value": 30
+        },
+        {
+          "name": "HideoutEleven",
+          "value": 31
+        },
+        {
+          "name": "HideoutTwelve",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "name": "ScrollbarMessage",
+      "members": [
+        {
+          "name": "Hotring",
+          "value": 0
+        },
+        {
+          "name": "Bloodring",
+          "value": 1
+        },
+        {
+          "name": "Dirtring",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "SetPieceType",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "TwoCopCarsInAlley",
+          "value": 1
+        },
+        {
+          "name": "CarBlockingPlayerFromSide",
+          "value": 2
+        },
+        {
+          "name": "CarRammingPlayerFromSide",
+          "value": 3
+        },
+        {
+          "name": "CreateCopperOnFoot",
+          "value": 4
+        },
+        {
+          "name": "CreateTwoCoppersOnFoot",
+          "value": 5
+        },
+        {
+          "name": "TwoCarsBlockingPlayerFromSide",
+          "value": 6
+        },
+        {
+          "name": "TwoCarsRammingPlayerFromSide",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "name": "MissionAudioSlot",
+      "members": [
+        {
+          "name": "Slot1",
+          "value": 1
+        },
+        {
+          "name": "Slot2",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "Clothing",
+      "members": [
+        {
+          "name": "Street",
+          "value": 1
+        },
+        {
+          "name": "Soiree",
+          "value": 2
+        },
+        {
+          "name": "Coveralls",
+          "value": 3
+        },
+        {
+          "name": "CountryClub",
+          "value": 4
+        },
+        {
+          "name": "Havana",
+          "value": 5
+        },
+        {
+          "name": "Cop",
+          "value": 6
+        },
+        {
+          "name": "BankJob",
+          "value": 7
+        },
+        {
+          "name": "Casual",
+          "value": 8
+        },
+        {
+          "name": "MrVercetti",
+          "value": 9
+        },
+        {
+          "name": "TrackSuitBlack",
+          "value": 10
+        },
+        {
+          "name": "TrackSuitRed",
+          "value": 11
+        },
+        {
+          "name": "Frankie",
+          "value": 12
+        },
+        {
+          "name": "McTommy",
+          "value": 13
+        }
+      ]
+    },
+    {
+      "name": "AnnouncementTrack",
+      "members": [
+        {
+          "name": "BridgeClosed",
+          "value": 0
+        },
+        {
+          "name": "BridgeOpen",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Interior",
+      "members": [
+        {
+          "name": "MainMap",
+          "value": 0
+        },
+        {
+          "name": "Hotel",
+          "value": 1
+        },
+        {
+          "name": "Mansion",
+          "value": 2
+        },
+        {
+          "name": "Bank",
+          "value": 3
+        },
+        {
+          "name": "Mall",
+          "value": 4
+        },
+        {
+          "name": "StripClub",
+          "value": 5
+        },
+        {
+          "name": "Lawyers",
+          "value": 6
+        },
+        {
+          "name": "CoffeeShop",
+          "value": 7
+        },
+        {
+          "name": "ConcertHall",
+          "value": 8
+        },
+        {
+          "name": "Studio",
+          "value": 9
+        },
+        {
+          "name": "RifleRange",
+          "value": 10
+        },
+        {
+          "name": "BikerBar",
+          "value": 11
+        },
+        {
+          "name": "PoliceStation",
+          "value": 12
+        },
+        {
+          "name": "Everywhere",
+          "value": 13
+        },
+        {
+          "name": "Dirt",
+          "value": 14
+        },
+        {
+          "name": "Blood",
+          "value": 15
+        },
+        {
+          "name": "Ovalring",
+          "value": 16
+        },
+        {
+          "name": "MalibuClub",
+          "value": 17
+        },
+        {
+          "name": "PrintWorks",
+          "value": 18
+        }
+      ]
+    },
+    {
+      "name": "ScriptSound",
+      "members": [
+        {
+          "name": "SoundBankAlarmLoop",
+          "value": 0
+        },
+        {
+          "name": "SoundPartMissionComplete",
+          "value": 1
+        },
+        {
+          "name": "SoundPoliceCellDoorSlidingLoop",
+          "value": 2
+        },
+        {
+          "name": "SoundPoliceCellDoorClunk",
+          "value": 3
+        },
+        {
+          "name": "SoundGarageDoorSlidingLoop",
+          "value": 4
+        },
+        {
+          "name": "SoundGarageDoorClunk",
+          "value": 5
+        },
+        {
+          "name": "SoundSnoringLoop",
+          "value": 6
+        },
+        {
+          "name": "SoundRaceStart3",
+          "value": 7
+        },
+        {
+          "name": "SoundRaceStart2",
+          "value": 8
+        },
+        {
+          "name": "SoundRaceStart1",
+          "value": 9
+        },
+        {
+          "name": "SoundRaceStartGo",
+          "value": 10
+        },
+        {
+          "name": "SoundShootingRangeTargetMovingLoop",
+          "value": 11
+        },
+        {
+          "name": "SoundShootingRangeTargetHit",
+          "value": 12
+        },
+        {
+          "name": "SoundAmmunationBuyWeapon",
+          "value": 13
+        },
+        {
+          "name": "SoundAmmunationBuyWeaponDenied",
+          "value": 14
+        },
+        {
+          "name": "SoundWmycwTicketSpeech",
+          "value": 15
+        },
+        {
+          "name": "SoundImranArmBomb",
+          "value": 16
+        },
+        {
+          "name": "SoundAndySniperShot",
+          "value": 17
+        },
+        {
+          "name": "SoundWillieCardSwipe",
+          "value": 18
+        },
+        {
+          "name": "SoundMaleAmbulanceOuch",
+          "value": 19
+        },
+        {
+          "name": "SoundFemaleAmbulanceOuch",
+          "value": 20
+        },
+        {
+          "name": "SoundBuildingBar1",
+          "value": 21
+        },
+        {
+          "name": "SoundBuildingBar2",
+          "value": 22
+        },
+        {
+          "name": "SoundBuildingBar3",
+          "value": 23
+        },
+        {
+          "name": "SoundBuildingBar4",
+          "value": 24
+        },
+        {
+          "name": "SoundBuildingBikerBar",
+          "value": 25
+        },
+        {
+          "name": "SoundBuildingChurch",
+          "value": 26
+        },
+        {
+          "name": "SoundBuildingClub",
+          "value": 27
+        },
+        {
+          "name": "SoundBuildingCuba1",
+          "value": 28
+        },
+        {
+          "name": "SoundBuildingCuba2",
+          "value": 29
+        },
+        {
+          "name": "SoundBuildingVoodoo",
+          "value": 30
+        },
+        {
+          "name": "SoundBuildingMusicShop",
+          "value": 31
+        },
+        {
+          "name": "SoundBuildingStripclub1",
+          "value": 32
+        },
+        {
+          "name": "SoundBuildingStripclub2",
+          "value": 33
+        },
+        {
+          "name": "SoundBuildingSupersweep",
+          "value": 34
+        },
+        {
+          "name": "SoundSeaplaneLowFuel",
+          "value": 35
+        },
+        {
+          "name": "SoundNewBuildingBar1",
+          "value": 36
+        },
+        {
+          "name": "SoundNewBuildingBar2",
+          "value": 37
+        },
+        {
+          "name": "SoundNewBuildingBar3",
+          "value": 38
+        },
+        {
+          "name": "SoundNewBuildingBar4",
+          "value": 39
+        },
+        {
+          "name": "SoundNewBuildingMalibu1",
+          "value": 40
+        },
+        {
+          "name": "SoundNewBuildingMalibu2",
+          "value": 41
+        },
+        {
+          "name": "SoundNewBuildingMalibu3",
+          "value": 42
+        },
+        {
+          "name": "SoundNewBuildingStrip1",
+          "value": 43
+        },
+        {
+          "name": "SoundNewBuildingStrip2",
+          "value": 44
+        },
+        {
+          "name": "SoundNewBuildingStrip3",
+          "value": 45
+        },
+        {
+          "name": "SoundNewBuildingChurch",
+          "value": 46
+        },
+        {
+          "name": "SoundNewBuildingFan1",
+          "value": 47
+        },
+        {
+          "name": "SoundNewBuildingFan2",
+          "value": 48
+        },
+        {
+          "name": "SoundNewBuildingInsect1",
+          "value": 49
+        },
+        {
+          "name": "SoundNewBuildingInsect2",
+          "value": 50
+        },
+        {
+          "name": "SoundNewWaterfall",
+          "value": 51
+        },
+        {
+          "name": "SoundBulletHitGround1",
+          "value": 52
+        },
+        {
+          "name": "SoundBulletHitGround2",
+          "value": 53
+        },
+        {
+          "name": "SoundBulletHitGround3",
+          "value": 54
+        },
+        {
+          "name": "SoundBulletHitWater",
+          "value": 55
+        },
+        {
+          "name": "SoundPayphoneRinging",
+          "value": 56
+        },
+        {
+          "name": "SoundGlassBreakL",
+          "value": 57
+        },
+        {
+          "name": "SoundGlassBreakS",
+          "value": 58
+        },
+        {
+          "name": "SoundGlassCrack",
+          "value": 59
+        },
+        {
+          "name": "SoundGlassLightBreak",
+          "value": 60
+        },
+        {
+          "name": "SoundBoxDestroyed1",
+          "value": 61
+        },
+        {
+          "name": "SoundBoxDestroyed2",
+          "value": 62
+        },
+        {
+          "name": "SoundMetalCollision",
+          "value": 63
+        },
+        {
+          "name": "SoundTireCollision",
+          "value": 64
+        },
+        {
+          "name": "SoundHitBall",
+          "value": 65
+        },
+        {
+          "name": "SoundGunshellDrop",
+          "value": 66
+        },
+        {
+          "name": "SoundGunshellDropSoft",
+          "value": 67
+        },
+        {
+          "name": "SoundTotal",
+          "value": 68
+        },
+        {
+          "name": "SoundInvalid",
+          "value": 69
+        }
+      ]
+    },
+    {
+      "name": "WaitState",
+      "members": [
+        {
+          "name": "False",
+          "value": 0
+        },
+        {
+          "name": "TrafficLights",
+          "value": 1
+        },
+        {
+          "name": "CrossRoad",
+          "value": 2
+        },
+        {
+          "name": "CrossRoadLook",
+          "value": 3
+        },
+        {
+          "name": "LookPed",
+          "value": 4
+        },
+        {
+          "name": "LookShop",
+          "value": 5
+        },
+        {
+          "name": "LookAccident",
+          "value": 6
+        },
+        {
+          "name": "FaceoffGang",
+          "value": 7
+        },
+        {
+          "name": "Doubleback",
+          "value": 8
+        },
+        {
+          "name": "HitWall",
+          "value": 9
+        },
+        {
+          "name": "Turn180",
+          "value": 10
+        },
+        {
+          "name": "Surprise",
+          "value": 11
+        },
+        {
+          "name": "Stuck",
+          "value": 12
+        },
+        {
+          "name": "LookAbout",
+          "value": 13
+        },
+        {
+          "name": "PlayAnimDuck",
+          "value": 14
+        },
+        {
+          "name": "PlayAnimCower",
+          "value": 15
+        },
+        {
+          "name": "PlayAnimTaxi",
+          "value": 16
+        },
+        {
+          "name": "PlayanimHandsUp",
+          "value": 17
+        },
+        {
+          "name": "PlayAnimHandsCower",
+          "value": 18
+        },
+        {
+          "name": "PlayAnimChat",
+          "value": 19
+        },
+        {
+          "name": "FinishFlee",
+          "value": 20
+        },
+        {
+          "name": "SitDown",
+          "value": 21
+        },
+        {
+          "name": "SitDownRvrs",
+          "value": 22
+        },
+        {
+          "name": "SitUp",
+          "value": 23
+        },
+        {
+          "name": "SitIdle",
+          "value": 24
+        },
+        {
+          "name": "UseAtm",
+          "value": 25
+        },
+        {
+          "name": "SunBathePre",
+          "value": 26
+        },
+        {
+          "name": "SunBatheDown",
+          "value": 27
+        },
+        {
+          "name": "SunBatheIdle",
+          "value": 28
+        },
+        {
+          "name": "Riot",
+          "value": 29
+        },
+        {
+          "name": "FastFall",
+          "value": 30
+        },
+        {
+          "name": "Bomber",
+          "value": 31
+        },
+        {
+          "name": "Stripper",
+          "value": 32
+        },
+        {
+          "name": "GroundAttack",
+          "value": 33
+        },
+        {
+          "name": "LanceSitting",
+          "value": 34
+        },
+        {
+          "name": "PlayAnimHandsUpSimple",
+          "value": 35
+        }
+      ]
+    },
+    {
+      "name": "ObjBuyIceCreamStatus",
+      "members": [
+        {
+          "name": "Failed",
+          "value": 0
+        },
+        {
+          "name": "Success",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "CarLock",
+      "members": [
+        {
+          "name": "NotUsed",
+          "value": 0
+        },
+        {
+          "name": "Unlocked",
+          "value": 1
+        },
+        {
+          "name": "Locked",
+          "value": 2
+        },
+        {
+          "name": "LockoutPlayerOnly",
+          "value": 3
+        },
+        {
+          "name": "LockedPlayerInside",
+          "value": 4
+        },
+        {
+          "name": "LockedInitially",
+          "value": 5
+        },
+        {
+          "name": "ForceShutDoors",
+          "value": 6
+        },
+        {
+          "name": "SkipShutDoors",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "name": "PickupType",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "InShop",
+          "value": 1
+        },
+        {
+          "name": "OnStreet",
+          "value": 2
+        },
+        {
+          "name": "Once",
+          "value": 3
+        },
+        {
+          "name": "OnceTimeout",
+          "value": 4
+        },
+        {
+          "name": "OnceTimeoutSlow",
+          "value": 5
+        },
+        {
+          "name": "Collectable1",
+          "value": 6
+        },
+        {
+          "name": "InShopOutOfStock",
+          "value": 7
+        },
+        {
+          "name": "Money",
+          "value": 8
+        },
+        {
+          "name": "MineInactive",
+          "value": 9
+        },
+        {
+          "name": "MineArmed",
+          "value": 10
+        },
+        {
+          "name": "NauticalMineInactive",
+          "value": 11
+        },
+        {
+          "name": "NauticalMineArmed",
+          "value": 12
+        },
+        {
+          "name": "FloatingPackage",
+          "value": 13
+        },
+        {
+          "name": "FloatingPackageFloating",
+          "value": 14
+        },
+        {
+          "name": "OnStreetSlow",
+          "value": 15
+        },
+        {
+          "name": "AssetRevenue",
+          "value": 16
+        },
+        {
+          "name": "PropertyLocked",
+          "value": 17
+        },
+        {
+          "name": "PropertyForSale",
+          "value": 18
+        }
+      ]
+    },
+    {
+      "name": "ParticleObject",
+      "members": [
+        {
+          "name": "PavementSteam",
+          "value": 0
+        },
+        {
+          "name": "PavementSteamSlowmotion",
+          "value": 1
+        },
+        {
+          "name": "WallSteam",
+          "value": 2
+        },
+        {
+          "name": "WallSteamSlowmotion",
+          "value": 3
+        },
+        {
+          "name": "DarkSmoke",
+          "value": 4
+        },
+        {
+          "name": "FireHydrant",
+          "value": 5
+        },
+        {
+          "name": "CarWaterSplash",
+          "value": 6
+        },
+        {
+          "name": "PedWaterSplash",
+          "value": 7
+        },
+        {
+          "name": "SplashesAround",
+          "value": 8
+        },
+        {
+          "name": "SmallFire",
+          "value": 9
+        },
+        {
+          "name": "BigFire",
+          "value": 10
+        },
+        {
+          "name": "DryIce",
+          "value": 11
+        },
+        {
+          "name": "DryIceSlowmotion",
+          "value": 12
+        },
+        {
+          "name": "WaterFountainVert",
+          "value": 13
+        },
+        {
+          "name": "WaterFountainHoriz",
+          "value": 14
+        },
+        {
+          "name": "FireTrail",
+          "value": 15
+        },
+        {
+          "name": "SmokeTrail",
+          "value": 16
+        },
+        {
+          "name": "FireballAndSmoke",
+          "value": 17
+        },
+        {
+          "name": "RocketTrail",
+          "value": 18
+        },
+        {
+          "name": "ExplosionOnce",
+          "value": 19
+        },
+        {
+          "name": "CatalinasGunflash",
+          "value": 20
+        },
+        {
+          "name": "CatalinasShotgunflash",
+          "value": 21
+        }
+      ]
+    },
+    {
+      "name": "EntityStatus",
+      "members": [
+        {
+          "name": "Player",
+          "value": 0
+        },
+        {
+          "name": "PlayerPlaybackFromBuffer",
+          "value": 1
+        },
+        {
+          "name": "Simple",
+          "value": 2
+        },
+        {
+          "name": "Physics",
+          "value": 3
+        },
+        {
+          "name": "Abandoned",
+          "value": 4
+        },
+        {
+          "name": "Wrecked",
+          "value": 5
+        },
+        {
+          "name": "TrainMoving",
+          "value": 6
+        },
+        {
+          "name": "TrainNotMoving",
+          "value": 7
+        },
+        {
+          "name": "Heli",
+          "value": 8
+        },
+        {
+          "name": "Plane",
+          "value": 9
+        },
+        {
+          "name": "PlayerRemote",
+          "value": 10
+        },
+        {
+          "name": "PlayerDisabled",
+          "value": 11
+        }
+      ]
+    },
+    {
+      "name": "RadarSprite",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Centre",
+          "value": 1
+        },
+        {
+          "name": "MapHere",
+          "value": 2
+        },
+        {
+          "name": "North",
+          "value": 3
+        },
+        {
+          "name": "Avery",
+          "value": 4
+        },
+        {
+          "name": "Biker",
+          "value": 5
+        },
+        {
+          "name": "Cortez",
+          "value": 6
+        },
+        {
+          "name": "Diaz",
+          "value": 7
+        },
+        {
+          "name": "Kent",
+          "value": 8
+        },
+        {
+          "name": "Lawyer",
+          "value": 9
+        },
+        {
+          "name": "Phil",
+          "value": 10
+        },
+        {
+          "name": "Bikers",
+          "value": 11
+        },
+        {
+          "name": "Boatyard",
+          "value": 12
+        },
+        {
+          "name": "Malibuclub",
+          "value": 13
+        },
+        {
+          "name": "Cubans",
+          "value": 14
+        },
+        {
+          "name": "Film",
+          "value": 15
+        },
+        {
+          "name": "Gun",
+          "value": 16
+        },
+        {
+          "name": "Haitians",
+          "value": 17
+        },
+        {
+          "name": "Hardware",
+          "value": 18
+        },
+        {
+          "name": "Savehouse",
+          "value": 19
+        },
+        {
+          "name": "Stripclub",
+          "value": 20
+        },
+        {
+          "name": "Ice",
+          "value": 21
+        },
+        {
+          "name": "Kcabs",
+          "value": 22
+        },
+        {
+          "name": "Lovefist",
+          "value": 23
+        },
+        {
+          "name": "Printworks",
+          "value": 24
+        },
+        {
+          "name": "Property",
+          "value": 25
+        },
+        {
+          "name": "Sunyard",
+          "value": 26
+        },
+        {
+          "name": "Spray",
+          "value": 27
+        },
+        {
+          "name": "Tshirt",
+          "value": 28
+        },
+        {
+          "name": "Tommy",
+          "value": 29
+        },
+        {
+          "name": "Phone",
+          "value": 30
+        },
+        {
+          "name": "RadioWildstyle",
+          "value": 31
+        },
+        {
+          "name": "RadioFlash",
+          "value": 32
+        },
+        {
+          "name": "RadioKchat",
+          "value": 33
+        },
+        {
+          "name": "RadioFever",
+          "value": 34
+        },
+        {
+          "name": "RadioVrock",
+          "value": 35
+        },
+        {
+          "name": "RadioVcpr",
+          "value": 36
+        },
+        {
+          "name": "RadioEspantoso",
+          "value": 37
+        },
+        {
+          "name": "RadioEmotion",
+          "value": 38
+        },
+        {
+          "name": "RadioWave",
+          "value": 39
+        }
+      ]
+    },
+    {
+      "name": "FollowRoute",
+      "members": [
+        {
+          "name": "Invalid",
+          "value": 0
+        },
+        {
+          "name": "Once",
+          "value": 1
+        },
+        {
+          "name": "BackForward",
+          "value": 2
+        },
+        {
+          "name": "Loop",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "Property",
+      "members": [
+        {
+          "name": "Malibu",
+          "value": 0
+        },
+        {
+          "name": "Printworks",
+          "value": 1
+        },
+        {
+          "name": "FilmStudio",
+          "value": 2
+        },
+        {
+          "name": "IceCream",
+          "value": 3
+        },
+        {
+          "name": "CarShowroom",
+          "value": 4
+        },
+        {
+          "name": "Taxico",
+          "value": 5
+        },
+        {
+          "name": "Boatyard",
+          "value": 6
+        },
+        {
+          "name": "StripClub",
+          "value": 7
+        },
+        {
+          "name": "Vicepoint",
+          "value": 8
+        },
+        {
+          "name": "LinksView",
+          "value": 9
+        },
+        {
+          "name": "ElSwanko",
+          "value": 10
+        },
+        {
+          "name": "WashingtonStreet",
+          "value": 11
+        },
+        {
+          "name": "OceanHeights",
+          "value": 12
+        },
+        {
+          "name": "SkumoleShack",
+          "value": 13
+        },
+        {
+          "name": "HymanCondo",
+          "value": 14
+        }
+      ]
+    },
+    {
+      "name": "Bone",
+      "members": [
+        {
+          "name": "Root",
+          "value": 0
+        },
+        {
+          "name": "Pelvis",
+          "value": 1
+        },
+        {
+          "name": "Spine",
+          "value": 2
+        },
+        {
+          "name": "Spine1",
+          "value": 3
+        },
+        {
+          "name": "Neck",
+          "value": 4
+        },
+        {
+          "name": "Head",
+          "value": 5
+        },
+        {
+          "name": "RClavicle",
+          "value": 21
+        },
+        {
+          "name": "RUpperarm",
+          "value": 22
+        },
+        {
+          "name": "RForearm",
+          "value": 23
+        },
+        {
+          "name": "RHand",
+          "value": 24
+        },
+        {
+          "name": "RFingers",
+          "value": 25
+        },
+        {
+          "name": "LClavicle",
+          "value": 31
+        },
+        {
+          "name": "LUpperarm",
+          "value": 32
+        },
+        {
+          "name": "LForearm",
+          "value": 33
+        },
+        {
+          "name": "LHand",
+          "value": 34
+        },
+        {
+          "name": "LFingers",
+          "value": 35
+        },
+        {
+          "name": "LThigh",
+          "value": 41
+        },
+        {
+          "name": "LCalf",
+          "value": 42
+        },
+        {
+          "name": "LFoot",
+          "value": 43
+        },
+        {
+          "name": "RThigh",
+          "value": 51
+        },
+        {
+          "name": "RCalf",
+          "value": 52
+        },
+        {
+          "name": "RFoot",
+          "value": 53
+        }
+      ]
+    },
+    {
+      "name": "GangType",
+      "members": [
+        {
+          "name": "Cuban",
+          "value": 0
+        },
+        {
+          "name": "Haitian",
+          "value": 1
+        },
+        {
+          "name": "Street",
+          "value": 2
+        },
+        {
+          "name": "Diaz",
+          "value": 3
+        },
+        {
+          "name": "Security",
+          "value": 4
+        },
+        {
+          "name": "Biker",
+          "value": 5
+        },
+        {
+          "name": "Player",
+          "value": 6
+        },
+        {
+          "name": "Golfer",
+          "value": 7
+        },
+        {
+          "name": "Gang9",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "name": "WeaponSlot",
+      "members": [
+        {
+          "name": "Slot1",
+          "value": 1
+        },
+        {
+          "name": "Slot2",
+          "value": 2
+        },
+        {
+          "name": "Slot3",
+          "value": 3
+        },
+        {
+          "name": "Slot4",
+          "value": 4
+        },
+        {
+          "name": "Slot5",
+          "value": 5
+        },
+        {
+          "name": "Slot6",
+          "value": 6
+        },
+        {
+          "name": "Slot7",
+          "value": 7
+        },
+        {
+          "name": "Slot8",
+          "value": 8
+        },
+        {
+          "name": "Slot9",
+          "value": 9
+        },
+        {
+          "name": "Slot10",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "name": "WanderDirection",
+      "members": [
+        {
+          "name": "North",
+          "value": 0
+        },
+        {
+          "name": "NorthEast",
+          "value": 1
+        },
+        {
+          "name": "East",
+          "value": 2
+        },
+        {
+          "name": "SouthEast",
+          "value": 3
+        },
+        {
+          "name": "South",
+          "value": 4
+        },
+        {
+          "name": "SouthWest",
+          "value": 5
+        },
+        {
+          "name": "West",
+          "value": 6
+        },
+        {
+          "name": "NorthWest",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "name": "RadioChannel",
+      "members": [
+        {
+          "name": "Wildstyle",
+          "value": 0
+        },
+        {
+          "name": "FlashFM",
+          "value": 1
+        },
+        {
+          "name": "KChat",
+          "value": 2
+        },
+        {
+          "name": "Fever",
+          "value": 3
+        },
+        {
+          "name": "VRock",
+          "value": 4
+        },
+        {
+          "name": "VCPR",
+          "value": 5
+        },
+        {
+          "name": "RadioEspantoso",
+          "value": 6
+        },
+        {
+          "name": "Emotion",
+          "value": 7
+        },
+        {
+          "name": "Wave",
+          "value": 8
+        },
+        {
+          "name": "Ambient",
+          "value": 9
+        },
+        {
+          "name": "Off",
+          "value": 10
+        },
+        {
+          "name": "Police",
+          "value": 23
+        }
+      ]
+    },
+    {
+      "name": "CoronaType",
+      "members": [
+        {
+          "name": "Star",
+          "value": 0
+        },
+        {
+          "name": "Normal",
+          "value": 1
+        },
+        {
+          "name": "Moon",
+          "value": 2
+        },
+        {
+          "name": "Reflect",
+          "value": 3
+        },
+        {
+          "name": "Headlight",
+          "value": 4
+        },
+        {
+          "name": "Hex",
+          "value": 5
+        },
+        {
+          "name": "Circle",
+          "value": 6
+        },
+        {
+          "name": "Ring",
+          "value": 7
+        },
+        {
+          "name": "Streak",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "name": "PlayerMood",
+      "members": [
+        {
+          "name": "Calm",
+          "value": 0
+        },
+        {
+          "name": "PissedOff",
+          "value": 1
+        },
+        {
+          "name": "Angry",
+          "value": 2
+        },
+        {
+          "name": "Wisecracking",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "Font",
+      "members": [
+        {
+          "name": "Bank",
+          "value": 0
+        },
+        {
+          "name": "Standard",
+          "value": 1
+        },
+        {
+          "name": "Heading",
+          "value": 2
+        },
+        {
+          "name": "Japanese",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "SeekOrigin",
+      "members": [
+        {
+          "name": "Begin",
+          "value": 0
+        },
+        {
+          "name": "Current",
+          "value": 1
+        },
+        {
+          "name": "End",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "KeyCode",
+      "members": [
+        {
+          "name": "LeftButton",
+          "value": 1
+        },
+        {
+          "name": "RightButton",
+          "value": 2
+        },
+        {
+          "name": "Cancel",
+          "value": 3
+        },
+        {
+          "name": "MiddleButton",
+          "value": 4
+        },
+        {
+          "name": "CustomButton1",
+          "value": 5
+        },
+        {
+          "name": "CustomButton2",
+          "value": 6
+        },
+        {
+          "name": "Back",
+          "value": 8
+        },
+        {
+          "name": "Tab",
+          "value": 9
+        },
+        {
+          "name": "Clear",
+          "value": 12
+        },
+        {
+          "name": "Return",
+          "value": 13
+        },
+        {
+          "name": "Shift",
+          "value": 16
+        },
+        {
+          "name": "Ctrl",
+          "value": 17
+        },
+        {
+          "name": "Pause",
+          "value": 19
+        },
+        {
+          "name": "Capital",
+          "value": 20
+        },
+        {
+          "name": "Kana",
+          "value": 21
+        },
+        {
+          "name": "Junja",
+          "value": 23
+        },
+        {
+          "name": "Final",
+          "value": 24
+        },
+        {
+          "name": "Kanji",
+          "value": 25
+        },
+        {
+          "name": "Escape",
+          "value": 27
+        },
+        {
+          "name": "Convert",
+          "value": 28
+        },
+        {
+          "name": "NonConvert",
+          "value": 29
+        },
+        {
+          "name": "Accept",
+          "value": 30
+        },
+        {
+          "name": "ModeChange",
+          "value": 31
+        },
+        {
+          "name": "Space",
+          "value": 32
+        },
+        {
+          "name": "Prior",
+          "value": 33
+        },
+        {
+          "name": "Next",
+          "value": 34
+        },
+        {
+          "name": "End",
+          "value": 35
+        },
+        {
+          "name": "Home",
+          "value": 36
+        },
+        {
+          "name": "Left",
+          "value": 37
+        },
+        {
+          "name": "Up",
+          "value": 38
+        },
+        {
+          "name": "Right",
+          "value": 39
+        },
+        {
+          "name": "Down",
+          "value": 40
+        },
+        {
+          "name": "Select",
+          "value": 41
+        },
+        {
+          "name": "Print",
+          "value": 42
+        },
+        {
+          "name": "Execute",
+          "value": 43
+        },
+        {
+          "name": "Snapshot",
+          "value": 44
+        },
+        {
+          "name": "Insert",
+          "value": 45
+        },
+        {
+          "name": "Delete",
+          "value": 46
+        },
+        {
+          "name": "Help",
+          "value": 47
+        },
+        {
+          "name": "Num0",
+          "value": 48
+        },
+        {
+          "name": "Num1",
+          "value": 49
+        },
+        {
+          "name": "Num2",
+          "value": 50
+        },
+        {
+          "name": "Num3",
+          "value": 51
+        },
+        {
+          "name": "Num4",
+          "value": 52
+        },
+        {
+          "name": "Num5",
+          "value": 53
+        },
+        {
+          "name": "Num6",
+          "value": 54
+        },
+        {
+          "name": "Num7",
+          "value": 55
+        },
+        {
+          "name": "Num8",
+          "value": 56
+        },
+        {
+          "name": "Num9",
+          "value": 57
+        },
+        {
+          "name": "A",
+          "value": 65
+        },
+        {
+          "name": "B",
+          "value": 66
+        },
+        {
+          "name": "C",
+          "value": 67
+        },
+        {
+          "name": "D",
+          "value": 68
+        },
+        {
+          "name": "E",
+          "value": 69
+        },
+        {
+          "name": "F",
+          "value": 70
+        },
+        {
+          "name": "G",
+          "value": 71
+        },
+        {
+          "name": "H",
+          "value": 72
+        },
+        {
+          "name": "I",
+          "value": 73
+        },
+        {
+          "name": "J",
+          "value": 74
+        },
+        {
+          "name": "K",
+          "value": 75
+        },
+        {
+          "name": "L",
+          "value": 76
+        },
+        {
+          "name": "M",
+          "value": 77
+        },
+        {
+          "name": "N",
+          "value": 78
+        },
+        {
+          "name": "O",
+          "value": 79
+        },
+        {
+          "name": "P",
+          "value": 80
+        },
+        {
+          "name": "Q",
+          "value": 81
+        },
+        {
+          "name": "R",
+          "value": 82
+        },
+        {
+          "name": "S",
+          "value": 83
+        },
+        {
+          "name": "T",
+          "value": 84
+        },
+        {
+          "name": "U",
+          "value": 85
+        },
+        {
+          "name": "V",
+          "value": 86
+        },
+        {
+          "name": "W",
+          "value": 87
+        },
+        {
+          "name": "X",
+          "value": 88
+        },
+        {
+          "name": "Y",
+          "value": 89
+        },
+        {
+          "name": "Z",
+          "value": 90
+        },
+        {
+          "name": "LeftWin",
+          "value": 91
+        },
+        {
+          "name": "RightWin",
+          "value": 92
+        },
+        {
+          "name": "Apps",
+          "value": 93
+        },
+        {
+          "name": "Sleep",
+          "value": 95
+        },
+        {
+          "name": "NumPad0",
+          "value": 96
+        },
+        {
+          "name": "NumPad1",
+          "value": 97
+        },
+        {
+          "name": "NumPad2",
+          "value": 98
+        },
+        {
+          "name": "NumPad3",
+          "value": 99
+        },
+        {
+          "name": "NumPad4",
+          "value": 100
+        },
+        {
+          "name": "NumPad5",
+          "value": 101
+        },
+        {
+          "name": "NumPad6",
+          "value": 102
+        },
+        {
+          "name": "NumPad7",
+          "value": 103
+        },
+        {
+          "name": "NumPad8",
+          "value": 104
+        },
+        {
+          "name": "NumPad9",
+          "value": 105
+        },
+        {
+          "name": "Multiply",
+          "value": 106
+        },
+        {
+          "name": "Add",
+          "value": 107
+        },
+        {
+          "name": "Separator",
+          "value": 108
+        },
+        {
+          "name": "Subtract",
+          "value": 109
+        },
+        {
+          "name": "Decimal",
+          "value": 110
+        },
+        {
+          "name": "Divide",
+          "value": 111
+        },
+        {
+          "name": "F1",
+          "value": 112
+        },
+        {
+          "name": "F2",
+          "value": 113
+        },
+        {
+          "name": "F3",
+          "value": 114
+        },
+        {
+          "name": "F4",
+          "value": 115
+        },
+        {
+          "name": "F5",
+          "value": 116
+        },
+        {
+          "name": "F6",
+          "value": 117
+        },
+        {
+          "name": "F7",
+          "value": 118
+        },
+        {
+          "name": "F8",
+          "value": 119
+        },
+        {
+          "name": "F9",
+          "value": 120
+        },
+        {
+          "name": "F10",
+          "value": 121
+        },
+        {
+          "name": "F11",
+          "value": 122
+        },
+        {
+          "name": "F12",
+          "value": 123
+        },
+        {
+          "name": "F13",
+          "value": 124
+        },
+        {
+          "name": "F14",
+          "value": 125
+        },
+        {
+          "name": "F15",
+          "value": 126
+        },
+        {
+          "name": "F16",
+          "value": 127
+        },
+        {
+          "name": "F17",
+          "value": 128
+        },
+        {
+          "name": "F18",
+          "value": 129
+        },
+        {
+          "name": "F19",
+          "value": 130
+        },
+        {
+          "name": "F20",
+          "value": 131
+        },
+        {
+          "name": "F21",
+          "value": 132
+        },
+        {
+          "name": "F22",
+          "value": 133
+        },
+        {
+          "name": "F23",
+          "value": 134
+        },
+        {
+          "name": "F24",
+          "value": 135
+        },
+        {
+          "name": "NumLock",
+          "value": 144
+        },
+        {
+          "name": "Scroll",
+          "value": 145
+        },
+        {
+          "name": "OemFjjisho",
+          "value": 146
+        },
+        {
+          "name": "OemFjmasshou",
+          "value": 147
+        },
+        {
+          "name": "OemFjtouroku",
+          "value": 148
+        },
+        {
+          "name": "OemFjloya",
+          "value": 149
+        },
+        {
+          "name": "OemFjroya",
+          "value": 150
+        },
+        {
+          "name": "LeftShift",
+          "value": 160
+        },
+        {
+          "name": "RightShift",
+          "value": 161
+        },
+        {
+          "name": "LeftControl",
+          "value": 162
+        },
+        {
+          "name": "RightControl",
+          "value": 163
+        },
+        {
+          "name": "LeftMenu",
+          "value": 164
+        },
+        {
+          "name": "RightMenu",
+          "value": 165
+        },
+        {
+          "name": "BrowserBack",
+          "value": 166
+        },
+        {
+          "name": "BrowserForward",
+          "value": 167
+        },
+        {
+          "name": "BrowserRefresh",
+          "value": 168
+        },
+        {
+          "name": "BrowserStop",
+          "value": 169
+        },
+        {
+          "name": "BrowserSearch",
+          "value": 170
+        },
+        {
+          "name": "BrowserFavorites",
+          "value": 171
+        },
+        {
+          "name": "BrowserHome",
+          "value": 172
+        },
+        {
+          "name": "VolumeMute",
+          "value": 173
+        },
+        {
+          "name": "VolumeDown",
+          "value": 174
+        },
+        {
+          "name": "VolumeUp",
+          "value": 175
+        },
+        {
+          "name": "MediaNextTrack",
+          "value": 176
+        },
+        {
+          "name": "MediaPrevTrack",
+          "value": 177
+        },
+        {
+          "name": "MediaStop",
+          "value": 178
+        },
+        {
+          "name": "MediaPlaypause",
+          "value": 179
+        },
+        {
+          "name": "LaunchMail",
+          "value": 180
+        },
+        {
+          "name": "LaunchMediaselect",
+          "value": 181
+        },
+        {
+          "name": "LaunchApp1",
+          "value": 182
+        },
+        {
+          "name": "LaunchApp2",
+          "value": 183
+        },
+        {
+          "name": "Oem1",
+          "value": 186
+        },
+        {
+          "name": "OemPlus",
+          "value": 187
+        },
+        {
+          "name": "OemComma",
+          "value": 188
+        },
+        {
+          "name": "OemMinus",
+          "value": 189
+        },
+        {
+          "name": "OemPeriod",
+          "value": 190
+        },
+        {
+          "name": "Oem2",
+          "value": 191
+        },
+        {
+          "name": "Oem3",
+          "value": 192
+        },
+        {
+          "name": "Abntc1",
+          "value": 193
+        },
+        {
+          "name": "Abntc2",
+          "value": 194
+        },
+        {
+          "name": "Oem4",
+          "value": 219
+        },
+        {
+          "name": "Oem5",
+          "value": 220
+        },
+        {
+          "name": "Oem6",
+          "value": 221
+        },
+        {
+          "name": "Oem7",
+          "value": 222
+        },
+        {
+          "name": "Oem8",
+          "value": 223
+        },
+        {
+          "name": "OemAx",
+          "value": 225
+        },
+        {
+          "name": "Oem102",
+          "value": 226
+        },
+        {
+          "name": "IcoHelp",
+          "value": 227
+        },
+        {
+          "name": "Ico00",
+          "value": 228
+        },
+        {
+          "name": "Processkey",
+          "value": 229
+        },
+        {
+          "name": "Icoclear",
+          "value": 230
+        },
+        {
+          "name": "Packet",
+          "value": 231
+        },
+        {
+          "name": "OemReset",
+          "value": 233
+        },
+        {
+          "name": "OemJump",
+          "value": 234
+        },
+        {
+          "name": "OemPa1",
+          "value": 235
+        },
+        {
+          "name": "OemPa2",
+          "value": 236
+        },
+        {
+          "name": "OemPa3",
+          "value": 237
+        },
+        {
+          "name": "OemWsctrl",
+          "value": 238
+        },
+        {
+          "name": "OemCusel",
+          "value": 239
+        },
+        {
+          "name": "OemAttn",
+          "value": 240
+        },
+        {
+          "name": "OemFinish",
+          "value": 241
+        },
+        {
+          "name": "OemCopy",
+          "value": 242
+        },
+        {
+          "name": "OemAuto",
+          "value": 243
+        },
+        {
+          "name": "OemEnlw",
+          "value": 244
+        },
+        {
+          "name": "OemBackTab",
+          "value": 245
+        },
+        {
+          "name": "Attn",
+          "value": 246
+        },
+        {
+          "name": "Crsel",
+          "value": 247
+        },
+        {
+          "name": "Exsel",
+          "value": 248
+        },
+        {
+          "name": "Ereof",
+          "value": 249
+        },
+        {
+          "name": "Play",
+          "value": 250
+        },
+        {
+          "name": "Zoom",
+          "value": 251
+        },
+        {
+          "name": "Noname",
+          "value": 252
+        },
+        {
+          "name": "Pa1",
+          "value": 253
+        },
+        {
+          "name": "OemClear",
+          "value": 254
+        }
+      ]
+    },
+    {
+      "name": "ImGuiCond",
+      "members": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Always",
+          "value": 1
+        },
+        {
+          "name": "Once",
+          "value": 2
+        },
+        {
+          "name": "FirstUseEver",
+          "value": 4
+        },
+        {
+          "name": "Appearing",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "name": "PadId",
+      "members": [
+        {
+          "name": "Pad1",
+          "value": 0
+        },
+        {
+          "name": "Pad2",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "ImGuiCol",
+      "members": [
+        {
+          "name": "Text",
+          "value": 0
+        },
+        {
+          "name": "TextDisabled",
+          "value": 1
+        },
+        {
+          "name": "WindowBg",
+          "value": 2
+        },
+        {
+          "name": "ChildBg",
+          "value": 3
+        },
+        {
+          "name": "PopupBg",
+          "value": 4
+        },
+        {
+          "name": "Border",
+          "value": 5
+        },
+        {
+          "name": "BorderShadow",
+          "value": 6
+        },
+        {
+          "name": "FrameBg",
+          "value": 7
+        },
+        {
+          "name": "FrameBgHovered",
+          "value": 8
+        },
+        {
+          "name": "FrameBgActive",
+          "value": 9
+        },
+        {
+          "name": "TitleBg",
+          "value": 10
+        },
+        {
+          "name": "TitleBgActive",
+          "value": 11
+        },
+        {
+          "name": "TitleBgCollapsed",
+          "value": 12
+        },
+        {
+          "name": "MenuBarBg",
+          "value": 13
+        },
+        {
+          "name": "ScrollbarBg",
+          "value": 14
+        },
+        {
+          "name": "ScrollbarGrab",
+          "value": 15
+        },
+        {
+          "name": "ScrollbarGrabHovered",
+          "value": 16
+        },
+        {
+          "name": "ScrollbarGrabActive",
+          "value": 17
+        },
+        {
+          "name": "CheckMark",
+          "value": 18
+        },
+        {
+          "name": "SliderGrab",
+          "value": 19
+        },
+        {
+          "name": "SliderGrabActive",
+          "value": 20
+        },
+        {
+          "name": "Button",
+          "value": 21
+        },
+        {
+          "name": "ButtonHovered",
+          "value": 22
+        },
+        {
+          "name": "ButtonActive",
+          "value": 23
+        },
+        {
+          "name": "Header",
+          "value": 24
+        },
+        {
+          "name": "HeaderHovered",
+          "value": 25
+        },
+        {
+          "name": "HeaderActive",
+          "value": 26
+        },
+        {
+          "name": "Separator",
+          "value": 27
+        },
+        {
+          "name": "SeparatorHovered",
+          "value": 28
+        },
+        {
+          "name": "SeparatorActive",
+          "value": 29
+        },
+        {
+          "name": "ResizeGrip",
+          "value": 30
+        },
+        {
+          "name": "ResizeGripHovered",
+          "value": 31
+        },
+        {
+          "name": "ResizeGripActive",
+          "value": 32
+        },
+        {
+          "name": "Tab",
+          "value": 33
+        },
+        {
+          "name": "TabHovered",
+          "value": 34
+        },
+        {
+          "name": "TabActive",
+          "value": 35
+        },
+        {
+          "name": "TabUnfocused",
+          "value": 36
+        },
+        {
+          "name": "TabUnfocusedActive",
+          "value": 37
+        },
+        {
+          "name": "PlotLines",
+          "value": 38
+        },
+        {
+          "name": "PlotLinesHovered",
+          "value": 39
+        },
+        {
+          "name": "PlotHistogram",
+          "value": 40
+        },
+        {
+          "name": "PlotHistogramHovered",
+          "value": 41
+        },
+        {
+          "name": "TableHeaderBg",
+          "value": 42
+        },
+        {
+          "name": "TableBorderStrong",
+          "value": 43
+        },
+        {
+          "name": "TableBorderLight",
+          "value": 44
+        },
+        {
+          "name": "TableRowBg",
+          "value": 45
+        },
+        {
+          "name": "TableRowBgAlt",
+          "value": 46
+        },
+        {
+          "name": "TextSelectedBg",
+          "value": 47
+        },
+        {
+          "name": "DragDropTarget",
+          "value": 48
+        },
+        {
+          "name": "NavHighlight",
+          "value": 49
+        },
+        {
+          "name": "NavWindowingHighlight",
+          "value": 50
+        },
+        {
+          "name": "NavWindowingDimBg",
+          "value": 51
+        },
+        {
+          "name": "ModalWindowDimBg",
+          "value": 52
+        }
+      ]
+    },
+    {
+      "name": "ImGuiStyleVar",
+      "members": [
+        {
+          "name": "Alpha",
+          "value": 0
+        },
+        {
+          "name": "DisabledAlpha",
+          "value": 1
+        },
+        {
+          "name": "WindowPadding",
+          "value": 2
+        },
+        {
+          "name": "WindowRounding",
+          "value": 3
+        },
+        {
+          "name": "WindowBorderSize",
+          "value": 4
+        },
+        {
+          "name": "WindowMinSize",
+          "value": 5
+        },
+        {
+          "name": "WindowTitleAlign",
+          "value": 6
+        },
+        {
+          "name": "ChildRounding",
+          "value": 7
+        },
+        {
+          "name": "ChildBorderSize",
+          "value": 8
+        },
+        {
+          "name": "PopupRounding",
+          "value": 9
+        },
+        {
+          "name": "PopupBorderSize",
+          "value": 10
+        },
+        {
+          "name": "FramePadding",
+          "value": 11
+        },
+        {
+          "name": "FrameRounding",
+          "value": 12
+        },
+        {
+          "name": "FrameBorderSize",
+          "value": 13
+        },
+        {
+          "name": "ItemSpacing",
+          "value": 14
+        },
+        {
+          "name": "ItemInnerSpacing",
+          "value": 15
+        },
+        {
+          "name": "IndentSpacing",
+          "value": 16
+        },
+        {
+          "name": "CellPadding",
+          "value": 17
+        },
+        {
+          "name": "ScrollbarSize",
+          "value": 18
+        },
+        {
+          "name": "ScrollbarRounding",
+          "value": 19
+        },
+        {
+          "name": "GrabMinSize",
+          "value": 20
+        },
+        {
+          "name": "GrabRounding",
+          "value": 21
+        },
+        {
+          "name": "TabRounding",
+          "value": 22
+        },
+        {
+          "name": "ButtonTextAlign",
+          "value": 23
+        },
+        {
+          "name": "SelectableTextAlign",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "name": "DrivingMode",
+      "members": [
+        {
+          "name": "StopForCars",
+          "value": 0
+        },
+        {
+          "name": "SlowDownForCars",
+          "value": 1
+        },
+        {
+          "name": "AvoidCars",
+          "value": 2
+        },
+        {
+          "name": "PloughThrough",
+          "value": 3
+        },
+        {
+          "name": "StopForCarsIgnoreLights",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "name": "WheelId",
+      "members": [
+        {
+          "name": "FrontLeft",
+          "value": 0
+        },
+        {
+          "name": "RearLeft",
+          "value": 1
+        },
+        {
+          "name": "FrontRight",
+          "value": 2
+        },
+        {
+          "name": "RearRight",
+          "value": 3
+        },
+        {
+          "name": "Any",
+          "value": 4
+        },
+        {
+          "name": "BikeFront",
+          "value": 0
+        },
+        {
+          "name": "BikeRear",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "SeatId",
+      "members": [
+        {
+          "name": "FrontRight",
+          "value": 0
+        },
+        {
+          "name": "RearLeft",
+          "value": 1
+        },
+        {
+          "name": "RearRight",
+          "value": 2
+        },
+        {
+          "name": "Passenger4",
+          "value": 3
+        },
+        {
+          "name": "Passenger5",
+          "value": 4
+        },
+        {
+          "name": "Passenger6",
+          "value": 5
+        },
+        {
+          "name": "Passenger7",
+          "value": 6
+        },
+        {
+          "name": "Passenger8",
+          "value": 7
+        },
+        {
+          "name": "BikeRear",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "Facing",
+      "members": [
+        {
+          "name": "Forward",
+          "value": 0
+        },
+        {
+          "name": "Left",
+          "value": 1
+        },
+        {
+          "name": "Back",
+          "value": 2
+        },
+        {
+          "name": "Right",
+          "value": 3
+        }
+      ]
+    }
+  ]
+}

@@ -22,8 +22,8 @@ Además (Fases C/E): `CPad`/`CControllerState`/`CKeyboardState`, `CTimer`, `CCam
 
 **Infraestructura:** eventos de plugin-sdk, generador de `Generated/`, tests fuera del juego,
 logging a archivo con breadcrumbs/minidump, fachada `Game` y publicación de la API: hechos (Fases
-0–6). Pendiente: hot-reload y cierre diferido de hooks en `ExitGame`; ver
-[`plan-modernizacion.md`](plan-modernizacion.md).
+0–6). Descartados por decisión: hot-reload y cierre diferido de hooks en `ExitGame`; ver
+[`../PLAN.md`](../PLAN.md) §1.1.
 
 ## Fase E - clases de plugin-sdk para VC (bloques 1-18)
 

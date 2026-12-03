@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using GTASDK;
+using GTASDK.Gameplay;
 using GTASDK.ViceCity;
 
 namespace GTASDKNET.Smoke
@@ -396,6 +397,7 @@ namespace GTASDKNET.Smoke
             CheckEvents();
             CheckOverlay();
             CheckFacade();
+            CheckGameplayCatalog();
             CheckVehicles();
             CheckLinkedLists();
             CheckMessages();
@@ -490,6 +492,41 @@ namespace GTASDKNET.Smoke
             catch (Exception ex)
             {
                 Check("Game facade lanzo " + ex.GetType().Name, false, 0);
+            }
+        }
+
+        /// <summary>
+        /// Fase 0 del catálogo: comprueba en partida que los nombres generados resuelven y que
+        /// <see cref="Native"/> ejecuta opcodes por nombre. No crea entidades, así que no deja
+        /// nada que limpiar.
+        /// </summary>
+        private void CheckGameplayCatalog()
+        {
+            try
+            {
+                Check("Model.Male01 resuelve a ped", Model.Male01.IsPed, 0);
+                Check("Model.Infernus resuelve a vehículo", Model.Infernus.IsVehicle, 0);
+                Check("WeaponModel.M4 resuelve", WeaponModel.M4.IsValid, 0);
+                Check("ObjectModel.Money resuelve", ObjectModel.Money.IsValid, 0);
+                Check("ZoneKey.Street3", ZoneKey.Street3.Key == "street3", 0);
+                Check("GxtKey.M_PASS", GxtKey.M_PASS.Key == "M_PASS", 0);
+                Check("Native conoce SET_PLAYER_HEALTH", Native.Exists("SET_PLAYER_HEALTH"), 0);
+
+                CVector pos = Game.Player.PositionOrZero;
+                NativeResult coords = Native.Run("GET_PLAYER_COORDINATES", 0);
+                Check("Native.Run GET_PLAYER_COORDINATES",
+                    Math.Abs(coords.GetFloat(0) - pos.X) < 1f &&
+                    Math.Abs(coords.GetFloat(1) - pos.Y) < 1f &&
+                    Math.Abs(coords.GetFloat(2) - pos.Z) < 1f, 0);
+
+                // La condición puede ser true o false según dónde esté el jugador; lo que se
+                // valida es que el opcode se ejecute y devuelva un bool sin AV.
+                Native.Check("IS_PLAYER_IN_ZONE", 0, ZoneKey.Street3);
+                Report("Native.Check IS_PLAYER_IN_ZONE ejecutado");
+            }
+            catch (Exception ex)
+            {
+                Check("catálogo Gameplay lanzó " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
         }
 

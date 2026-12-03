@@ -142,12 +142,24 @@ namespace GTASDK.Gameplay
                 (int)type);
         }
 
+        /// <summary>Creates an explosion with the typed Sanny <see cref="ExplosionType"/>.</summary>
+        public static void Explosion(CVector position, ExplosionType type)
+        {
+            Explosion(position, (eExplosionType)(int)type);
+        }
+
         /// <summary>Creates a silent explosion.</summary>
         public static void ExplosionNoSound(CVector position, eExplosionType type)
         {
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.ADD_EXPLOSION_NO_SOUND, position.X, position.Y,
                 position.Z, (int)type);
+        }
+
+        /// <summary>Creates a silent explosion with the typed enum.</summary>
+        public static void ExplosionNoSound(CVector position, ExplosionType type)
+        {
+            ExplosionNoSound(position, (eExplosionType)(int)type);
         }
 
         /// <summary>Starts a script fire and returns its handle.</summary>

@@ -26,7 +26,7 @@ docs/verificacion.md       ← método de verificación contra gta-vc.exe
 docs/compatibilidad.md     ← builds, SO, ASI, Windowed Mode
 docs/ejemplos.md           ← mods y herramientas de ejemplo (teclas y estado)
 docs/depuracion.md         ← attach, breakpoints, AV nativa, minidump
-docs/plan-modernizacion.md ← plan y estado de las fases 0-8
+PLAN.md                    ← qué está hecho y qué sigue (fases 1–4)
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
 Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
 dev.ps1                    ← bucle de desarrollo: vigila, compila, despliega y relanza el juego
@@ -36,6 +36,7 @@ templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente 
 GTASDKNET.Tests/           ← tests xUnit fuera del juego (net48, x86)
 GTASDKNET.Smoke/           ← plugin de verificación en partida (GTASDK_SMOKE=1/guided, F7)
 tools/Generator/           ← genera GTASDKNET\Generated desde spec JSON (net8; fuera del .slnf)
+tools/CommandGen/          ← genera el catálogo de GTASDK.Gameplay (net8; fuera del .slnf)
 .github/workflows/ci.yml   ← CI: build + tests + docs al día + Generated al día + paquetes
 .github/workflows/pages.yml ← publica docs/web en GitHub Pages (cuando el repo sea público)
 local.props                ← overrides de la máquina (gitignored, ver local.props.example)
@@ -65,6 +66,8 @@ dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj # tests fuera del juego (Fase 3)
 dotnet run --project tools\Generator              # regenera GTASDKNET\Generated\ViceCity
 dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
+dotnet run --project tools\CommandGen             # regenera el catálogo de GTASDK.Gameplay
+dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no está al día (CI)
 .\release.ps1 -Version 1.2.0                       # tests + paquetes + zip (Fase 3)
 ```
 
@@ -97,8 +100,8 @@ dotnet run --project tools\Generator -- --check   # falla si Generated/ no está
   deploy) y `-Smoke` para arrancar con `GTASDK_SMOKE=1`.
 - Detalle de build, despliegue y problemas conocidos: **`docs/build.md`**.
 - Versionado: `<Version>` vive en `Directory.Build.props` (`AssemblyVersion` se queda en
-  `1.0.0.0` a propósito, contrato §5.6 del plan). Ver
-  [`plan-modernizacion.md`](plan-modernizacion.md).
+  `1.0.0.0` a propósito, contrato de versionado de `PLAN.md` §5). Ver
+  [`../PLAN.md`](../PLAN.md).
 - `IIIExample/` y `SAExample/` están **congelados**: siguen siendo old-style y no entran en el
   `.slnf` ni en CI; no se compilan ni se tocan.
 

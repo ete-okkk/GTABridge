@@ -118,6 +118,12 @@ namespace GTASDK.Gameplay
             ScriptCall.Call(ScriptCommands.POINT_CAMERA_AT_PLAYER, 0, mode, switchStyle);
         }
 
+        /// <summary>Points at the player with the typed camera and switch enums.</summary>
+        public static void PointAtPlayer(CameraMode mode, SwitchType switchStyle = SwitchType.JumpCut)
+        {
+            PointAtPlayer((int)mode, (int)switchStyle);
+        }
+
         /// <summary>Points the script camera at a ped.</summary>
         /// <param name="ped">Ped to follow.</param>
         /// <param name="mode">Camera mode; defaults to <see cref="ModeFollowPed"/>.</param>
@@ -129,6 +135,13 @@ namespace GTASDK.Gameplay
                 GameplayRuntime.EnsureGameThread();
                 ScriptCall.Call(ScriptCommands.POINT_CAMERA_AT_CHAR, ped.Handle, mode, switchStyle);
             }
+        }
+
+        /// <summary>Points at a ped with the typed camera and switch enums.</summary>
+        public static void PointAt(Ped ped, CameraMode mode,
+            SwitchType switchStyle = SwitchType.JumpCut)
+        {
+            PointAt(ped, (int)mode, (int)switchStyle);
         }
 
         /// <summary>
@@ -150,6 +163,13 @@ namespace GTASDK.Gameplay
                 GameplayRuntime.EnsureGameThread();
                 ScriptCall.Call(ScriptCommands.POINT_CAMERA_AT_CAR, car.Handle, mode, switchStyle);
             }
+        }
+
+        /// <summary>Points at a vehicle with the typed camera and switch enums.</summary>
+        public static void PointAt(Car car, CameraMode mode,
+            SwitchType switchStyle = SwitchType.JumpCut)
+        {
+            PointAt(car, (int)mode, (int)switchStyle);
         }
 
         /// <summary>Fixes the camera at a position, looking along <paramref name="upOffset"/>.</summary>

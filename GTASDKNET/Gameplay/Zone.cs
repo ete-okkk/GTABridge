@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GTASDK.ViceCity;
 
 namespace GTASDK.Gameplay
@@ -66,6 +67,18 @@ namespace GTASDK.Gameplay
     /// </code>
     ///
     /// <para>
+    /// <see cref="At"/> reads the <b>information</b> zones (<c>info.zon</c>, the detailed ones)
+    /// and returns a <see cref="ZoneInfo"/>. Everything that takes a zone label
+    /// (<see cref="IsPlayerIn(string)"/>, <see cref="IsPedIn"/>, <see cref="SetCarInfo"/>,
+    /// <see cref="SetPedInfo"/>, <see cref="SetCivilianCarInfo"/>, <see cref="SetGroup"/> and
+    /// <see cref="GetRandomChar"/>) runs a Sanny opcode that searches the <b>navigation</b> zones
+    /// of <c>navig.zon</c> and compares the label byte by byte. That is why those overloads take
+    /// <see cref="NavZoneKey"/>, not <see cref="ZoneKey"/>: passing an <c>info.zon</c> key to
+    /// <c>IS_PLAYER_IN_ZONE</c> crashes the game (0xC0000005, see the
+    /// <see cref="NavZoneKey"/> remarks).
+    /// </para>
+    ///
+    /// <para>
     /// <see cref="SetCarInfo"/>, <see cref="SetPedInfo"/>, <see cref="SetCivilianCarInfo"/> and
     /// <see cref="SetGroup"/> change the game's global zone tables. They are the Sanny commands,
     /// not a temporary per-script override.
@@ -118,31 +131,47 @@ namespace GTASDK.Gameplay
             return zone.IsValid ? zone.Level : eLevelName.LEVEL_GENERIC;
         }
 
-        /// <summary>True while the player is inside the named zone (<c>IS_PLAYER_IN_ZONE</c>).</summary>
-        public static bool IsPlayerIn(string zoneKey)
+        /// <summary>
+        /// True while the player is inside the navigation zone (<c>IS_PLAYER_IN_ZONE</c>).
+        /// The label must be one of the <c>navig.zon</c> keys; an unknown one throws instead of
+        /// reaching the game, which would dereference a bogus pointer and crash.
+        /// </summary>
+        public static bool IsPlayerIn(string navZoneKey)
         {
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             return ScriptCall.Condition(ScriptCommands.IS_PLAYER_IN_ZONE,
                 Player.Local.Index, key);
         }
 
-        /// <summary>True while the ped is inside the named zone (<c>IS_CHAR_IN_ZONE</c>).</summary>
-        public static bool IsPedIn(Ped ped, string zoneKey)
+        /// <summary>True while the player is inside the typed navigation zone.</summary>
+        public static bool IsPlayerIn(NavZoneKey navZoneKey)
+        {
+            return IsPlayerIn(navZoneKey.Key);
+        }
+
+        /// <summary>True while the ped is inside the navigation zone (<c>IS_CHAR_IN_ZONE</c>).</summary>
+        public static bool IsPedIn(Ped ped, string navZoneKey)
         {
             if (!ped.Exists || ped.Handle < 0)
                 return false;
 
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             return ScriptCall.Condition(ScriptCommands.IS_CHAR_IN_ZONE, ped.Handle, key);
         }
 
-        /// <summary>A random pedestrian already spawned in the zone.</summary>
-        public static Ped GetRandomChar(string zoneKey, bool civilian = true, bool gang = true,
+        /// <summary>True while the ped is inside the typed navigation zone.</summary>
+        public static bool IsPedIn(Ped ped, NavZoneKey navZoneKey)
+        {
+            return IsPedIn(ped, navZoneKey.Key);
+        }
+
+        /// <summary>A random pedestrian already spawned in the navigation zone.</summary>
+        public static Ped GetRandomChar(string navZoneKey, bool civilian = true, bool gang = true,
             bool criminalOrProstitute = true)
         {
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             int[] locals = ScriptCall.Run(ScriptCommands.GET_RANDOM_CHAR_IN_ZONE,
                 key, civilian, gang, criminalOrProstitute, new LocalVar(0));
@@ -152,42 +181,67 @@ namespace GTASDK.Gameplay
             return ped;
         }
 
+        /// <summary>A random pedestrian already spawned in the typed navigation zone.</summary>
+        public static Ped GetRandomChar(NavZoneKey navZoneKey, bool civilian = true, bool gang = true,
+            bool criminalOrProstitute = true)
+        {
+            return GetRandomChar(navZoneKey.Key, civilian, gang, criminalOrProstitute);
+        }
+
         /// <summary>
         /// Sets the cars, gang and cop density a zone uses to spawn traffic
         /// (<c>SET_ZONE_CAR_INFO</c>).
         /// </summary>
-        public static void SetCarInfo(string zoneKey, DayOrNight dayOrNight, int density,
+        public static void SetCarInfo(string navZoneKey, DayOrNight dayOrNight, int density,
             int cuban, int haitian, int street, int diaz, int security, int biker, int player,
             int golfer, int gang9, int cop)
         {
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.SET_ZONE_CAR_INFO, key, (int)dayOrNight,
                 density, cuban, haitian, street, diaz, security, biker, player, golfer, gang9,
                 cop);
         }
 
+        /// <summary>Typed overload of <see cref="SetCarInfo(string, DayOrNight, int, int, int, int, int, int, int, int, int, int, int)"/>.</summary>
+        public static void SetCarInfo(NavZoneKey navZoneKey, DayOrNight dayOrNight, int density,
+            int cuban, int haitian, int street, int diaz, int security, int biker, int player,
+            int golfer, int gang9, int cop)
+        {
+            SetCarInfo(navZoneKey.Key, dayOrNight, density, cuban, haitian, street, diaz, security,
+                biker, player, golfer, gang9, cop);
+        }
+
         /// <summary>
         /// Sets the pedestrians, gang members and cops a zone uses to spawn peds
         /// (<c>SET_ZONE_PED_INFO</c>).
         /// </summary>
-        public static void SetPedInfo(string zoneKey, DayOrNight dayOrNight, int density,
+        public static void SetPedInfo(string navZoneKey, DayOrNight dayOrNight, int density,
             int cuban, int haitian, int street, int diaz, int security, int biker, int player,
             int golfer, int gang9, int cop)
         {
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.SET_ZONE_PED_INFO, key, (int)dayOrNight,
                 density, cuban, haitian, street, diaz, security, biker, player, golfer, gang9,
                 cop);
         }
 
+        /// <summary>Typed overload of <see cref="SetPedInfo(string, DayOrNight, int, int, int, int, int, int, int, int, int, int, int)"/>.</summary>
+        public static void SetPedInfo(NavZoneKey navZoneKey, DayOrNight dayOrNight, int density,
+            int cuban, int haitian, int street, int diaz, int security, int biker, int player,
+            int golfer, int gang9, int cop)
+        {
+            SetPedInfo(navZoneKey.Key, dayOrNight, density, cuban, haitian, street, diaz, security,
+                biker, player, golfer, gang9, cop);
+        }
+
         /// <summary>Sets the civilian car/boat class mix used by a zone.</summary>
-        public static void SetCivilianCarInfo(string zoneKey, DayOrNight dayOrNight, int normal,
+        public static void SetCivilianCarInfo(string navZoneKey, DayOrNight dayOrNight, int normal,
             int poor, int rich, int executive, int worker, int big, int taxi, int moped,
             int motorbike, int leisureBoat, int workerBoat)
         {
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.SET_ZONE_CIVILIAN_CAR_INFO, key,
                 (int)dayOrNight, normal, poor, rich, executive, worker, big, taxi, moped,
@@ -195,28 +249,44 @@ namespace GTASDK.Gameplay
         }
 
         /// <summary>Assigns a pedestrian group from <c>pedgrp.dat</c> to a zone.</summary>
-        public static void SetGroup(string zoneKey, DayOrNight dayOrNight, int pedGroup)
+        public static void SetGroup(string navZoneKey, DayOrNight dayOrNight, int pedGroup)
         {
-            ScriptString key = Key(zoneKey);
+            ScriptString key = Key(navZoneKey);
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.SET_ZONE_GROUP, key, (int)dayOrNight, pedGroup);
         }
 
-        /// <summary>
-        /// Wraps a GXT zone key as the 8-byte SCM string the opcodes expect. SCM strings are
-        /// 7 characters plus the null terminator, so a longer key would be silently truncated.
-        /// </summary>
-        private static ScriptString Key(string zoneKey)
+        /// <summary>Typed overload of <see cref="SetGroup(string, DayOrNight, int)"/>.</summary>
+        public static void SetGroup(NavZoneKey navZoneKey, DayOrNight dayOrNight, int pedGroup)
         {
-            if (string.IsNullOrEmpty(zoneKey))
-                throw new GameplayException("Zone: la clave de zona está vacía.\n" +
-                    "        Usa una clave GXT de 7 caracteres como \"STREET3\" o \"BEACH\".");
-            if (zoneKey.Length > 7)
-                throw new GameplayException("Zone: la clave '" + zoneKey + "' tiene " +
-                    zoneKey.Length + " caracteres y el máximo es 7.\n" +
-                    "        Usa la clave GXT corta (\"STREET3\", \"BEACH\", ...).");
+            SetGroup(navZoneKey.Key, dayOrNight, pedGroup);
+        }
 
-            return new ScriptString(zoneKey);
+        /// <summary>
+        /// Wraps a navigation zone label as the 8-byte SCM string the opcodes expect, after
+        /// checking it against <c>navig.zon</c>. SCM strings are 7 characters plus the null
+        /// terminator, and the game compares all 8 bytes byte by byte.
+        /// </summary>
+        private static ScriptString Key(string navZoneKey)
+        {
+            if (string.IsNullOrEmpty(navZoneKey))
+                throw new GameplayException("Zone: la etiqueta de navegación está vacía.\n" +
+                    "        Usa NavZoneKey.Beach1, NavZoneKey.Docks, ...");
+
+            if (navZoneKey.Length > 7)
+                throw new GameplayException("Zone: la etiqueta '" + navZoneKey + "' tiene " +
+                    navZoneKey.Length + " caracteres y el máximo es 7.\n" +
+                    "        Usa la etiqueta corta de navig.zon (\"BEACH1\", \"DTOWN\", ...).");
+
+            if (!NavZoneKey.KnownKeys.Contains(navZoneKey))
+                throw new GameplayException("Zone: '" + navZoneKey + "' no es una zona de " +
+                    "navegación de navig.zon.\n" +
+                    "        Las válidas son: " +
+                    string.Join(", ", NavZoneKey.KnownKeys.OrderBy(k => k, StringComparer.Ordinal)) +
+                    ".\n        ZoneKey (info.zon) no vale para los opcodes de zona: el juego " +
+                    "no encuentra la etiqueta y acaba en una AV.");
+
+            return new ScriptString(navZoneKey);
         }
     }
 }

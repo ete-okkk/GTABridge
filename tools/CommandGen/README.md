@@ -1,0 +1,71 @@
+# tools/CommandGen
+
+Genera el catálogo de comandos de `GTASDK.Gameplay` y sus catálogos de datos:
+
+- `GTASDKNET/Gameplay/Generated/NativeTable.g.cs` — los 1.436 nativos de VC 1.0 EN.
+- `GTASDKNET/Gameplay/Generated/Enums.g.cs` — los enums de Sanny que no existen ya en el SDK.
+- `GTASDKNET/Gameplay/Generated/Models.g.cs` — peds y vehículos.
+- `GTASDKNET/Gameplay/Generated/WeaponModels.g.cs` — los 37 modelos de arma.
+- `GTASDKNET/Gameplay/Generated/ObjectModels.g.cs` — objetos comunes.
+- `GTASDKNET/Gameplay/Generated/Zones.g.cs` — las 44 zonas de `info.zon`.
+- `GTASDKNET/Gameplay/Generated/GxtKeys.g.cs` — las 2.449 claves del GXT.
+- `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs` — piloto de la Fase 1:
+  wrappers tipados de las clases Sanny `Char` y `Text`, con `[Sanny]` y `CoveredBy`.
+- `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json`.
+
+Es una herramienta net8, no forma parte del SDK (net48/x86). Los ficheros generados se
+commitean; la CI comprueba que están al día.
+
+## Uso
+
+```powershell
+# Regenerar tras cambiar cualquier snapshot o plantilla
+dotnet run --project tools\CommandGen -- --generate
+
+# Comprobar sin escribir (CI)
+dotnet run --project tools\CommandGen -- --check
+
+# Pruebas del parser, los nombres y los conteos
+dotnet run --project tools\CommandGen -- --self-test
+
+# Refrescar todo (requiere red y una instalación de VC 1.0 EN)
+dotnet run --project tools\CommandGen -- --refresh-data
+
+# Solo una fuente
+dotnet run --project tools\CommandGen -- --refresh-sanny
+dotnet run --project tools\CommandGen -- --refresh-game --game-root "D:\GTA Vice City"
+```
+
+`--refresh-sanny` descarga `vc.json` y `enums.json` del commit fijado
+`4ea6da3c50e25a4607df826dd1114b290549cfde` de `sannybuilder/library`. No se vendoriza el JSON
+completo: los snapshots (`data/natives.json`, `data/enums.json`) solo guardan opcodes, nombres,
+tipos y valores, que son datos factuales, y no copian descripciones ni texto del GXT.
+
+`--refresh-game` lee `data/default.ide`, `data/maps/**/*.ide`, `data/info.zon` y
+`TEXT/american.gxt`. La raíz del juego se resuelve en este orden:
+
+1. `--game-root`.
+2. `GTASDK_VC_ROOT`.
+3. El padre de `GTASDK_GAME_FOLDER` (la carpeta de plugins).
+4. `local.props`.
+5. `C:\Program Files (x86)\Grand Theft Auto Vice City`.
+
+## Datos y reglas
+
+| Snapshot | Fuente | Contenido |
+|---|---|---|
+| `data/natives.json` | `vc/vc.json` (commit fijado) | opcode, nombre, clase, miembro, argumentos, flags |
+| `data/enums.json` | `vc/enums.json` | enums y valores; `null` se resuelve con auto-incremento |
+| `data/models.json` | `.ide` | id, nombre, tipo y fichero de origen |
+| `data/zones.json` | `info.zon` | claves de zona (máx. 7 caracteres) |
+| `data/gxt-keys.json` | `american.gxt` (TKEY) | claves (máx. 7 caracteres), nunca el texto |
+
+- Los modelos se resuelven **por nombre** en runtime; el id del `.ide` solo se documenta.
+- Las colisiones de nombre normalizado **hacen fallar el generador**; no se elige una al azar.
+- Los enums que ya existen en el SDK (`PedType`, `Weather`, `PickupType`, `GarageType`,
+  `BlipColor`, `BlipDisplay`, `DayOrNight`, `GangId`) no se duplican.
+- `Font` se emite como `TextFont` para no chocar con `System.Drawing.Font`.
+- `SfxMission` y `FileMode` son strings en Sanny: no se generan como enums.
+- Los wrappers que ya cubre un miembro curado se omiten con `CoveredBy` (`CuratedCommandCoverage`
+  en `EmitCommands.cs`) en vez de duplicar la firma.
+- La salida es determinista y LF; `--check` también detecta `.cs` sobrantes en `Generated/`.

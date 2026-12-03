@@ -47,7 +47,7 @@ namespace GTASDK.Gameplay
         }
     }
 
-    public readonly struct Ped : IEquatable<Ped>
+    public readonly partial struct Ped : IEquatable<Ped>
     {
         private readonly bool _bound;
 
@@ -266,6 +266,46 @@ namespace GTASDK.Gameplay
                 throw GameplayException.Stale("ped", "Ped.GiveWeapon");
 
             ScriptCall.Call(ScriptCommands.GIVE_WEAPON_TO_CHAR, Handle, (int)weapon, ammo);
+        }
+
+        /// <summary>Gives a weapon using the typed Sanny <see cref="WeaponType"/> enum.</summary>
+        public void GiveWeapon(WeaponType weapon, int ammo = 1)
+        {
+            GiveWeapon((eWeaponType)(int)weapon, ammo);
+        }
+
+        /// <summary>Adds ammo for a weapon using the typed Sanny enum.</summary>
+        public void AddAmmo(WeaponType weapon, int ammo)
+        {
+            AddAmmo((eWeaponType)(int)weapon, ammo);
+        }
+
+        /// <summary>Sets the held weapon using the typed Sanny enum.</summary>
+        public void SetCurrentWeapon(WeaponType weapon)
+        {
+            SetCurrentWeapon((eWeaponType)(int)weapon);
+        }
+
+        /// <summary>Removes one weapon using the typed Sanny enum.</summary>
+        public void RemoveWeapon(WeaponType weapon)
+        {
+            RemoveWeapon((eWeaponType)(int)weapon);
+        }
+
+        /// <summary>Sets the animation group (<c>SET_ANIM_GROUP_FOR_CHAR</c>).</summary>
+        public void SetAnimGroup(AnimGroup group)
+        {
+            Ensure("Ped.SetAnimGroup");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_ANIM_GROUP_FOR_CHAR, Handle, (int)group);
+        }
+
+        /// <summary>Sets the personality/stat profile (<c>SET_CHAR_PERSONALITY</c>).</summary>
+        public void SetPersonality(PedStat stat)
+        {
+            Ensure("Ped.SetPersonality");
+            if (Handle >= 0)
+                ScriptCall.Call(ScriptCommands.SET_CHAR_PERSONALITY, Handle, (int)stat);
         }
 
         /// <summary>Deletes the ped through the same opcode a Sanny script uses.</summary>

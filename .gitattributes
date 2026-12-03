@@ -13,3 +13,10 @@ docs/web/content/api-data.js  text eol=lf
 # ("Generated sources are up to date"). Se fuerza LF para que un checkout con
 # core.autocrlf no deje CRLF y haga fallar el paso aunque el contenido sea identico.
 GTASDKNET/Generated/**        text eol=lf
+
+# Catalogo de GTASDK.Gameplay (tools/CommandGen) y sus snapshots.
+GTASDKNET/Gameplay/Generated/**  text eol=lf
+tools/CommandGen/data/*.json     text eol=lf
+docs/comandos-vc.md              text eol=lf
+docs/catalogos-vc.md             text eol=lf
+docs/coverage.json               text eol=lf

@@ -10,6 +10,7 @@ namespace GTASDK.Gameplay
     /// </summary>
     public enum PickupType
     {
+        None = 0,
         InShop = 1,
         OnStreet = 2,
         Once = 3,
@@ -30,7 +31,8 @@ namespace GTASDK.Gameplay
         WeaponPickup = OnStreetSlow,
         AssetRevenue = 16,
         PropertyLocked = 17,
-        PropertyForsale = 18
+        PropertyForsale = 18,
+        PropertyForSale = PropertyForsale
     }
 
     /// <summary>

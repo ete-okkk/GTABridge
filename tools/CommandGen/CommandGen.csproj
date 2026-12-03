@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Generador del catalogo de comandos de GTASDK.Gameplay.
+
+    Igual que tools/Generator: es una herramienta de desarrollo net8, no forma parte
+    del SDK (net48, x86) ni se referencia desde GTASDKNET.dll. Los ficheros que emite
+    se commitean y la CI comprueba que estan al dia.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>LatestMajor</RollForward>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <AssemblyName>GTASDK.CommandGen</AssemblyName>
+    <RootNamespace>GTASDK.CommandGen</RootNamespace>
+  </PropertyGroup>
+
+</Project>

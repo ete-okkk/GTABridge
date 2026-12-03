@@ -25,14 +25,19 @@ namespace VCGameplayDemo
     ///     <see cref="Phone"/>, <see cref="Garage"/> and <see cref="Restart"/>.</item>
     ///   <item>Run the special-vehicle batch with <b>V</b>: <see cref="Rc"/>, <see cref="Heli"/>,
     ///     <see cref="Boat"/>, <see cref="Plane"/> and <see cref="Tank"/> on throwaway vehicles.</item>
+    ///   <item>Run the typed-catalog batch with <b>P</b>: enums, <c>Model.Male01</c>,
+    ///     <c>WeaponType.M4</c>, <c>ZoneKey.Street3</c>, <c>NavZoneKey.Beach2</c>,
+    ///     <c>GxtKey.M_PASS</c> and <see cref="Native"/>.</item>
+    ///   <item>Run the generated-wrapper batch with <b>F</b>: <see cref="Ped"/> (Sanny
+    ///     <c>Char</c>) and <see cref="Text"/>.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.5.3", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,B,V",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.6.1", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B,V,P,F",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
-            "especiales y wait.")]
+            "especiales, catálogo tipado (Fase 0) y wait.")]
     public sealed class GameplayDemoScript : Script
     {
         private static readonly string[] ObjectCandidates =
@@ -57,6 +62,45 @@ namespace VCGameplayDemo
         private static Phone _statefulPhone;
 
         private bool _stopRequested;
+
+        // Keys the demo listens to. The Keyboard event is traced with the virtual-key code so
+        // the log tells whether a press reached the SDK at all, even when the per-frame edge of
+        // the main loop was not stepped (game paused, window unfocused...).
+        private static readonly Keys[] WatchedKeys =
+        {
+            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F
+        };
+
+        /// <summary>
+        /// Logs every press of a demo hotkey. <see cref="GameEvents.Keyboard"/> is raised from
+        /// the per-frame keyboard sample (see <see cref="GameEvents"/>), so this line appears
+        /// even if the main loop was waiting at that moment.
+        /// </summary>
+        private void OnKeyboard(int keyCode, bool up)
+        {
+            if (up)
+                return;
+
+            for (int i = 0; i < WatchedKeys.Length; i++)
+            {
+                if ((int)WatchedKeys[i] != keyCode)
+                    continue;
+                Diagnostics.Info("GTASDK.Gameplay: tecla " + (Keys)keyCode +
+                    " recibida (VK " + keyCode + ")");
+                return;
+            }
+        }
+
+        protected override void OnScriptStarted()
+        {
+            GameEvents.Keyboard -= OnKeyboard;
+            GameEvents.Keyboard += OnKeyboard;
+        }
+
+        protected override void OnScriptStopped()
+        {
+            GameEvents.Keyboard -= OnKeyboard;
+        }
 
         protected override IEnumerator Main()
         {
@@ -125,7 +169,7 @@ namespace VCGameplayDemo
                 blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
                 Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, " +
-                    "B = estado, V = vehículos especiales, U = salir.", 8000);
+                    "B = estado, V = vehículos especiales, P = catálogo tipado, U = salir.", 8000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -133,6 +177,8 @@ namespace VCGameplayDemo
                 sphere.Remove();
                 Diagnostics.Info("GTASDK.Gameplay: ground Z=" +
                     World.GroundZ(playerPosition.X, playerPosition.Y).ToString("0.00"));
+                Diagnostics.Info("GTASDK.Gameplay: listo; P = Fase 0 (catálogo tipado), " +
+                    "F = Fase 1 (Ped/Text), U = salir");
 
                 while (Game.IsPlaying && !_stopRequested &&
                     !Game.Input.IsKeyJustPressed(Keys.U))
@@ -214,6 +260,19 @@ namespace VCGameplayDemo
                         // Special vehicles: RC, heli, boat, plane and tank. Each command runs on
                         // a throwaway vehicle and the RC block restores the player and flags.
                         yield return SpecialVehicleTour();
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.P))
+                    {
+                        // Phase 0 catalog: typed enums, Model/WeaponModel/ObjectModel, ZoneKey and
+                        // NavZoneKey, GxtKey and the Native escape hatch.
+                        yield return CatalogPhase0Tour();
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.F))
+                    {
+                        // Phase 1 pilot: the generated wrappers of Ped (Sanny Char) and Text.
+                        yield return CatalogPhase1Tour();
                     }
 
                     territories.Update(Game.Player.Placement.pos);
@@ -481,8 +540,8 @@ namespace VCGameplayDemo
                 bool ringing = false;
                 try
                 {
-                    // Diagnostic build (TODO.md §1): dump the native state around every
-                    // transition so the next in-game pass can tell which hypothesis is right.
+                    // Diagnóstico de partida: volcar el estado nativo en cada transición
+                    // para que la siguiente pasada en el juego confirme la hipótesis.
                     LogPhoneState("antes de encender", publicPhone);
                     publicPhone.TurnOn();
                     LogPhoneState("recién encendido", publicPhone);
@@ -580,6 +639,148 @@ namespace VCGameplayDemo
         /// vehicle inside a <see cref="MissionScope"/>; the RC block also restores the player,
         /// the detonation flags and the wanted level in a <c>finally</c>.
         /// </summary>
+        /// <summary>
+        /// Fase 0: comprueba que los catálogos generados existen y que <see cref="Native"/>
+        /// ejecuta opcodes por nombre. Crea un ped y un coche con los tipos nuevos y los borra.
+        /// </summary>
+        private IEnumerator CatalogPhase0Tour()
+        {
+            CVector origin = Game.Player.Placement.pos;
+            Ped ped = default(Ped);
+            Car car = default(Car);
+            bool carLoaded = false;
+            bool weaponLoaded = false;
+
+            Diagnostics.Info("GTASDK.Gameplay Fase 0: Model.Male01=" + Model.Male01 +
+                " (ped=" + Model.Male01.IsPed + "), Model.Infernus=" + Model.Infernus +
+                " (vehiculo=" + Model.Infernus.IsVehicle + ")");
+            Diagnostics.Info("GTASDK.Gameplay Fase 0: WeaponModel.M4=" + WeaponModel.M4 +
+                ", ObjectModel.Money=" + ObjectModel.Money);
+            Diagnostics.Info("GTASDK.Gameplay Fase 0: ZoneKey.Street3=" + ZoneKey.Street3 +
+                ", GxtKey.M_PASS=" + GxtKey.M_PASS);
+
+            Text.SetFont(TextFont.Standard);
+            Text.Print("Catalogo tipado: enums, modelos, zonas y GXT.", 3000);
+            Text.PrintBig(GxtKey.M_PASS, TextStyle.Middle, 2500);
+
+            try
+            {
+                yield return Streaming.LoadModel(Model.Male01);
+                ped = Ped.Create(PedType.CivMale, Model.Male01,
+                    origin + new CVector(2f, 0f, 0.5f), 180f);
+
+                // The weapon is a separate model: without streaming it the ped owns the M4
+                // but the game has nothing to draw in his hand.
+                yield return Streaming.LoadModel(WeaponModel.M4);
+                weaponLoaded = true;
+                ped.GiveWeapon(WeaponType.M4, 100);
+                ped.SetCurrentWeapon(WeaponType.M4);
+                ped.SetAnimGroup(AnimGroup.Gang1);
+                ped.SetPersonality(PedStat.Psycho);
+                WeaponInfo weapon = ped.GetWeapon((int)WeaponSlot.Slot6);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: ped " + ped + " con WeaponType.M4=" +
+                    (int)WeaponType.M4 + ", current=" + ped.CurrentWeapon +
+                    ", slot6=" + weapon + " model=#" + weapon.ModelId +
+                    ", m4Loaded=" + Streaming.HasModelLoaded(WeaponModel.M4));
+
+                yield return Streaming.LoadModel(Model.Infernus);
+                carLoaded = true;
+                car = Car.Create(Model.Infernus, origin + new CVector(5f, 0f, 0.5f), 90f);
+                car.SetMission(CarMission.None);
+                car.SetDrivingStyle(DrivingMode.AvoidCars);
+                car.LockDoors(CarLock.Locked);
+                bool seatFree = car.IsSeatFree(SeatId.FrontRight);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: coche " + car + " mission=None, " +
+                    "driving=AvoidCars, seatFree=" + seatFree);
+
+                bool inZone = Zone.IsPlayerIn(NavZoneKey.Beach2);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: Zone.IsPlayerIn(NavZoneKey.Beach2)=" +
+                    inZone);
+
+                bool nativeInZone = Native.Check("IS_PLAYER_IN_ZONE", 0, NavZoneKey.Beach2);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: Native.Check(IS_PLAYER_IN_ZONE, " +
+                    "BEACH2)=" + nativeInZone);
+
+                NativeResult coords = Native.Run("GET_PLAYER_COORDINATES", 0);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: Native.Run(GET_PLAYER_COORDINATES)=" +
+                    coords.GetFloat(0).ToString("0.00") + ", " +
+                    coords.GetFloat(1).ToString("0.00") + ", " +
+                    coords.GetFloat(2).ToString("0.00"));
+
+                Native.Call("SET_PLAYER_HEALTH", 0, 100);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: Native.Call(SET_PLAYER_HEALTH) ok; " +
+                    "Pad.IsKeyPressed(KeyCode.F7)=" + Pad.IsKeyPressed(KeyCode.F7));
+
+                yield return Wait.Ms(2500);
+            }
+            finally
+            {
+                car.Delete();
+                ped.Delete();
+                if (weaponLoaded)
+                    Streaming.ReleaseModel(WeaponModel.M4);
+                if (carLoaded)
+                    Streaming.ReleaseModel(Model.Infernus);
+                Diagnostics.Info("GTASDK.Gameplay Fase 0: ped, coche y modelos m4/infernus " +
+                    "liberados");
+            }
+        }
+
+        /// <summary>
+        /// Fase 1 (piloto): ejecuta wrappers generados de <see cref="Ped"/> (clase Sanny
+        /// <c>Char</c>) y <see cref="Text"/>. Cubre constructor, acción, condiciones,
+        /// propiedades y salidas, sin tocar nada que ya cubra el catálogo curado.
+        /// </summary>
+        private IEnumerator CatalogPhase1Tour()
+        {
+            CVector origin = Game.Player.Placement.pos;
+            Ped ped = default(Ped);
+
+            Diagnostics.Info("GTASDK.Gameplay Fase 1: wrappers generados de Ped y Text");
+            Text.Print("Fase 1: wrappers de Ped y Text. El ped se borra en 2,5 s.", 3000);
+
+            try
+            {
+                yield return Streaming.LoadModel(Model.Male01);
+
+                // CREATE_CHAR generado: constructor static con x/y/z y salida Char.
+                ped = Ped.Create(PedType.CivMale, Model.Male01,
+                    origin.X + 1f, origin.Y + 1f, origin.Z + 0.5f);
+                ped.SetIdle();
+
+                CVector coords = ped.GetCoordinates();
+                CVector offset = ped.GetOffsetInWorldCoords(1f, 0f, 0f);
+                int health = ped.GetHealth();
+                bool exists = Ped.DoesExist(ped.Handle);
+                bool inAnyCar = ped.IsInCar;
+                bool inZone = ped.IsInZone(NavZoneKey.Beach2);
+
+                Diagnostics.Info("GTASDK.Gameplay Fase 1: Ped.Create=" + ped +
+                    ", GetCoordinates=" + coords.X.ToString("0.0") + ", " +
+                    coords.Y.ToString("0.0") + ", " + coords.Z.ToString("0.0") +
+                    ", offset=" + offset.X.ToString("0.0") + ", " +
+                    offset.Y.ToString("0.0") + ", " + offset.Z.ToString("0.0") +
+                    ", GetHealth=" + health + ", DoesExist=" + exists +
+                    ", IsInCar=" + inAnyCar + ", IsInZone(BEACH2)=" + inZone);
+
+                // DISPLAY_TEXT y DISPLAY_TEXT_WITH_NUMBER generados (static, GxtKey).
+                Text.UseCommands(true);
+                Text.Display(0.02f, 0.02f, GxtKey.M_PASS);
+                Text.DisplayWithNumber(0.02f, 0.05f, GxtKey.M_PASS, 100);
+                Text.ClearPrints();
+                Text.UseCommands(false);
+                Diagnostics.Info("GTASDK.Gameplay Fase 1: Text.UseCommands, Display, " +
+                    "DisplayWithNumber y ClearPrints ejecutados");
+
+                yield return Wait.Ms(2500);
+            }
+            finally
+            {
+                ped.Delete();
+                Diagnostics.Info("GTASDK.Gameplay Fase 1: ped liberado");
+            }
+        }
+
         private IEnumerator SpecialVehicleTour()
         {
             CVector origin = Game.Player.Placement.pos;

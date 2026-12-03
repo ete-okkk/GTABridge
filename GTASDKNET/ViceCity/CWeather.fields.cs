@@ -13,7 +13,11 @@ namespace GTASDK.ViceCity
         Rainy = 2,
         Foggy = 3,
         Sunnier = 4,
-        Hurricane = 5
+        Hurricane = 5,
+
+        // Alias Sanny (WeatherType). ExtraColours solo es valido como valor de script.
+        ExtraSunny = Sunnier,
+        ExtraColours = 6
     }
 
 

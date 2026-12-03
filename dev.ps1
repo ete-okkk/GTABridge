@@ -15,7 +15,7 @@
          codigo: el cierre no pregunta. -NoRestart deja que lo cierres tu.
 
     No hay hot-reload real: los assemblies viven en el AppDomain por defecto y .NET
-    Framework no los puede descargar. Ver docs/plan-modernizacion.md (Fase 8).
+    Framework no los puede descargar. Ver PLAN.md §1.1 (Fase 8).
 
     La carpeta de destino es la de PLUGINS (<juego>\GTASDK.NET), la misma que usa
     `Deploy`. Se lee de local.props (tiene prioridad) o de GTASDK_GAME_FOLDER; el

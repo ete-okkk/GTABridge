@@ -265,6 +265,24 @@ namespace GTASDK.Gameplay
                 ScriptCall.Call(ScriptCommands.GIVE_WEAPON_TO_PLAYER, Index, (int)weapon, ammo);
         }
 
+        /// <summary>Gives a weapon using the typed Sanny <see cref="WeaponType"/> enum.</summary>
+        public void GiveWeapon(WeaponType weapon, int ammo = 1)
+        {
+            GiveWeapon((eWeaponType)(int)weapon, ammo);
+        }
+
+        /// <summary>Sets ammo for a weapon the player owns, using the typed Sanny enum.</summary>
+        public void SetAmmo(WeaponType weapon, int ammo)
+        {
+            SetAmmo((eWeaponType)(int)weapon, ammo);
+        }
+
+        /// <summary>Sets the held weapon using the typed Sanny enum.</summary>
+        public void SetCurrentWeapon(WeaponType weapon)
+        {
+            SetCurrentWeapon((eWeaponType)(int)weapon);
+        }
+
         /// <summary>Sets ammo for a weapon the player owns.</summary>
         public void SetAmmo(eWeaponType weapon, int ammo)
         {

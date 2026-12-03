@@ -32,7 +32,31 @@ namespace GTASDK.ViceCity
         PROSTITUTE,
         SPECIAL,
         UNUSED2,
-        NUM_PEDTYPES
+        NUM_PEDTYPES,
+
+        // Alias Sanny (enums.json). No se crea un segundo PedType.
+        Player1 = PLAYER1,
+        Player2 = PLAYER2,
+        Player3 = PLAYER3,
+        Player4 = PLAYER4,
+        CivMale = CIVMALE,
+        CivFemale = CIVFEMALE,
+        Cop = COP,
+        Gang1 = GANG1,
+        Gang2 = GANG2,
+        Gang3 = GANG3,
+        Gang4 = GANG4,
+        Gang5 = GANG5,
+        Gang6 = GANG6,
+        Gang7 = GANG7,
+        Gang8 = GANG8,
+        Gang9 = GANG9,
+        Emergency = EMERGENCY,
+        Fireman = FIREMAN,
+        Criminal = CRIMINAL,
+        Bum = UNUSED1,
+        Prostitute = PROSTITUTE,
+        Special = SPECIAL
     }
 
     public enum PedAction
