@@ -333,8 +333,10 @@ namespace GTASDK.Gameplay
 
         /// <summary>
         /// Blends an animation using the ped's current animation group (CLEO's
-        /// <c>PLAY_ANIMATION</c>). <paramref name="animationId"/> is the index inside that
-        /// group; the group is read from <c>CPed::m_nAnimGroupId</c>.
+        /// <c>PLAY_ANIMATION</c>). <paramref name="animationId"/> is the global animation id
+        /// (the one Sanny lists) and must fall inside that group's block; the group is read from
+        /// <c>CPed::m_nAnimGroupId</c>. Returns null when the id is not in the group, so a wrong
+        /// id cannot reach the native function.
         /// </summary>
         public CAnimBlendAssociation PlayAnimation(int animationId, float blend = 4f)
         {

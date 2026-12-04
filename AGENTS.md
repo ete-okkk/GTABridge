@@ -58,7 +58,7 @@ y sus métodos llaman a las funciones del binario.
   reaplicado al volver), el anidado, los 50 toggles, el cierre por `MissionScope`, Wasted con
   reanudación, cargar partida, **X**/**N** en coche y pantalla completa. Único pendiente, sin
   bloquear: **X** en una cutscene. La **Fase 2** (cutscenes + paridad CLEO) está **implementada
-  en el árbol** el 2026-12-04, demo **0.8.0**: 5 clases nuevas (`Cutscene`, `CutsceneObject`,
+  en el árbol** el 2026-12-04, demo **0.8.1**: 5 clases nuevas (`Cutscene`, `CutsceneObject`,
   `ObjectPath`, `CardDecks`, `Debugger`, 638 wrappers en total) y extras nativos (`Car` marchas/
   motor/luces, `Weapon`, `World` random y clima, `Streaming` nombre de vehículo,
   `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat`); teclas **E** (extras),

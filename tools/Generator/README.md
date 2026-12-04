@@ -63,8 +63,8 @@ Un fichero por tipo en `spec/`:
 | `static` | `native`, `name`, `address` | getter/setter sobre una dirección absoluta |
 | `struct` | `type`, `name`, `offset` | `ReadStruct<T>`/`WriteStruct<T>` |
 | `object` | `type`, `name`, `offset`, `size` | `new T(...)` y copia por `Memory.CopyRegion` |
-| `pointer` | `type`, `name`, `offset` | `IntPtr` (placeholder: expone la **dirección** del campo) |
-| `vtable` | `name`, `offset`, `visibility` | `IntPtr` del puntero a vtable (`internal` en `CEntity`) |
+| `pointer` | `type`, `name`, `offset` | `IntPtr` con el valor del campo (`Memory.ReadInt32`, la **dirección apuntada**) |
+| `vtable` | `name`, `offset`, `visibility` | `IntPtr` a la **dirección del campo** (lo que espera `CallVirtualFunction`; `internal` en `CEntity`) |
 | `padding` | `name`, `offset`, `size` | `Span<byte>` privado (`GetSpan`/`WriteSpan`) |
 | `bitfield` | `native`, `size`, `bits[]` | grupo de bits; cada bit `{ name, offset, bit, width, bool }` |
 | `union` | `unionOf`, `members[]` | comentarios `Beginning/End of union` + miembros |

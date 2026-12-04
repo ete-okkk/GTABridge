@@ -11,7 +11,7 @@ namespace GTASDK.ViceCity
     /// </summary>
     public class CWeaponInfo
     {
-        private const int aWeaponInfoPtrAddr = 0x782A14;   // CWeaponInfo (*)[37]
+        private const int aWeaponInfoAddr = 0x782A14;      // CWeaponInfo aWeaponInfo[37]
         private const int WeaponInfoSize = 0x64;
 
         public int BaseAddress;
@@ -77,13 +77,15 @@ namespace GTASDK.ViceCity
         /// <summary>Apaga el sistema de armas.</summary>
         public static void Shutdown() => _Shutdown();
 
-        /// <summary>Obtiene la info por índice del array aWeaponInfo (0..36).</summary>
+        /// <summary>
+        /// Obtiene la info por índice del array aWeaponInfo (0..36). El array es estático en
+        /// 0x782A14 (lo confirma <c>GetWeaponInfo</c> en 0x5D5710: <c>lea eax,[type*0x64+0x782A14]</c>);
+        /// no hay un puntero intermedio que leer.
+        /// </summary>
         public static CWeaponInfo GetByIndex(int index)
         {
             if (index < 0 || index >= 37) throw new ArgumentOutOfRangeException(nameof(index), "0..36");
-            int arrayBase = Memory.ReadInt32(aWeaponInfoPtrAddr);
-            if (arrayBase == 0) return null;
-            return new CWeaponInfo(arrayBase + index * WeaponInfoSize);
+            return new CWeaponInfo(aWeaponInfoAddr + index * WeaponInfoSize);
         }
 
         /// <summary>Tipo de disparo.</summary>

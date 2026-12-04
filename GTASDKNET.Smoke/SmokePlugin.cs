@@ -577,8 +577,9 @@ namespace GTASDKNET.Smoke
                     Camera.IsPointOnScreen(pos.X, pos.Y, pos.Z, 2f));
 
                 // La condición puede ser true o false según dónde esté el jugador; lo que se
-                // valida es que el opcode se ejecute y devuelva un bool sin AV.
-                Native.Check("IS_PLAYER_IN_ZONE", 0, ZoneKey.Street3);
+                // valida es que el opcode se ejecute y devuelva un bool sin AV. Tiene que ser
+                // NavZoneKey (navig.zon): un ZoneKey de info.zon cae en AV.
+                Native.Check("IS_PLAYER_IN_ZONE", 0, NavZoneKey.Beach1);
                 Report("Native.Check IS_PLAYER_IN_ZONE ejecutado");
             }
             catch (Exception ex)

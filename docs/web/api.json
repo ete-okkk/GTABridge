@@ -5926,6 +5926,30 @@
      "auto": true
     },
     {
+     "kind": "field",
+     "name": "AnimAssocGroupSize",
+     "type": "int",
+     "init": "0x14",
+     "sig": "public const int AnimAssocGroupSize = 0x14;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Size of one CAnimBlendAssocGroup in ms_aAnimAssocGroups .",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "AnimBlendClumpOffsetAddress",
+     "type": "int",
+     "init": "0x978798",
+     "sig": "public const int AnimBlendClumpOffsetAddress = 0x978798;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Offset of the RpAnimBlendClumpData* inside an RpClump , stored by RpAnimBlendPluginAttach (0x978798). Zero means the plugin is not attached.",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "NumAnimations",
      "type": "int",
@@ -6157,6 +6181,82 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x405940"
+    },
+    {
+     "kind": "property",
+     "name": "AnimBlendClumpOffset",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int AnimBlendClumpOffset { get; }",
+     "isStatic": true,
+     "summary": "Offset of the animation data pointer inside an RwClump (0x978798).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "InitClumpAnimation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "clump",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Clump.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void InitClumpAnimation(IntPtr clump)",
+     "isStatic": true,
+     "summary": "RpAnimBlendClumpInit(RpClump*) — 0x407520. Allocates the clump's RpAnimBlendClumpData ; a clump without it crashes BlendAnimation . Only call it when returns zero (calling it again would allocate a second block and leak the first one).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x407520"
+    },
+    {
+     "kind": "method",
+     "name": "GetClumpAnimationData",
+     "returns": "IntPtr",
+     "params": [
+      {
+       "name": "clump",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Clump.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IntPtr GetClumpAnimationData(IntPtr clump)",
+     "isStatic": true,
+     "summary": "*(RpAnimBlendClumpData**)((char*)clump + offset) , or zero when the clump has no animation data (or the plugin is not attached). Reads memory only, never calls.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "HasAnimation",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "assocGroupId",
+       "type": "int",
+       "mods": [],
+       "summary": "Asociación group identificador.",
+       "auto": true
+      },
+      {
+       "name": "animationId",
+       "type": "int",
+       "mods": [],
+       "summary": "Animación identificador.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool HasAnimation(int assocGroupId, int animationId)",
+     "isStatic": true,
+     "summary": "True when falls inside the group's table. The game's GetAnimation (0x401180) indexes m_pAssociations without bounds checks, so an out-of-range id reads past the array. This is a pure memory read.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -38679,7 +38779,7 @@
      ],
      "sig": "public CAnimBlendAssociation PlayAnimation(int assocGroupId, int animationId, float blend)",
      "isStatic": false,
-     "summary": "Blends an animation onto the ped's RenderWare clump ( CAnimManager::BlendAnimation , 0x405640). is a Sanny AnimGroup value and an index inside that group; is the blend/speed the engine uses. Returns the association the game created, or null when the ped has no clump or the animation does not exist. A native AV is not impossible here, so the clump pointer is validated first; the animation id is the caller's responsibility.",
+     "summary": "Blends an animation onto the ped's RenderWare clump ( CAnimManager::BlendAnimation , 0x405640). is a Sanny AnimGroup value and the global animation id (as Sanny lists it), which must fall inside that group's block; is the blend/speed the engine uses. Returns the association the game created, or null when the ped has no clump, the clump has no animation data (it is initialised first, as the engine does), or the animation id is not inside the group. Both checks matter: the native function dereferences the clump's RpAnimBlendClumpData and indexes the group without bounds checks, so a bad clump or id is an access violation, not an exception.",
      "returnsDoc": "",
      "note": ""
     },
@@ -69929,7 +70029,7 @@
      ],
      "sig": "public static CWeaponInfo GetByIndex(int index)",
      "isStatic": true,
-     "summary": "Obtiene la info por índice del array aWeaponInfo (0..36).",
+     "summary": "Obtiene la info por índice del array aWeaponInfo (0..36). El array es estático en 0x782A14 (lo confirma GetWeaponInfo en 0x5D5710: lea eax,[type*0x64+0x782A14] ); no hay un puntero intermedio que leer.",
      "returnsDoc": "",
      "note": ""
     },
@@ -78201,7 +78301,7 @@
    "summary": "Tipo de disparo (from plugin-sdk eWeaponFire).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CWeaponInfo.cs",
-   "line": 235,
+   "line": 237,
    "members": [],
    "enumValues": [
     {
@@ -133131,7 +133231,7 @@
      ],
      "sig": "public CAnimBlendAssociation PlayAnimation(int animationId, float blend = 4f)",
      "isStatic": false,
-     "summary": "Blends an animation using the ped's current animation group (CLEO's PLAY_ANIMATION ). is the index inside that group; the group is read from CPed::m_nAnimGroupId .",
+     "summary": "Blends an animation using the ped's current animation group (CLEO's PLAY_ANIMATION ). is the global animation id (the one Sanny lists) and must fall inside that group's block; the group is read from CPed::m_nAnimGroupId . Returns null when the id is not in the group, so a wrong id cannot reach the native function.",
      "returnsDoc": "",
      "note": ""
     },

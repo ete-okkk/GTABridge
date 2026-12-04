@@ -16,7 +16,7 @@
 > con las 14 familias ejercitadas a pie y con coche.
 >
 > **Siguiente:** **Fase 2 (CLEO + cutscenes)** — implementada en el árbol el 2026-12-04 (demo
-> **0.8.0**, teclas **E**/**A**/**W**); falta la pasada en partida y cerrarla. La **Fase 3
+> **0.8.1**, teclas **E**/**A**/**W**); falta la pasada en partida y cerrarla. La **Fase 3
 > (ratón/UI)** quedó **cerrada en partida** el 2026-12-04 (núcleo, demo 0.7.6, logs `_085631`,
 > `_090606`, `_091608`): cursor al instante, `Visible`/`Captured`, `UiMode` anidable, gate en
 > `CPad::UpdateMouse`, menú de pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`,
@@ -183,7 +183,7 @@ breadcrumb antes de ejecutarlo).
 > `CurrentWeather`, `Streaming.GetNameOfVehicleModel`, `Camera.IsWidescreen`,
 > `Ped.PlayAnimation`, `Pad.TestCheat` y `Debugger.Line`. `Fx.DrawShadow` queda fuera: VC no
 > expone `CShadows` en plugin-sdk y el SDK no adivina direcciones. `--objects=all` emite los
-> 4.142 objetos de los `.ide`. Demo **0.8.0** con **E** (extras), **A** (cutscene real de
+> 4.142 objetos de los `.ide`. Demo **0.8.1** con **E** (extras), **A** (cutscene real de
 > `cuts.img`, también sirve para la prueba pendiente de la Fase 3) y **W** (ObjectPath/CardDecks/Debugger).
 
 **Clases que faltaban:** `Cutscene`, `CarGenerator`, `ObjectPath`, `CutsceneObject`,

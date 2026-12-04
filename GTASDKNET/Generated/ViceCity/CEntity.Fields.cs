@@ -26,21 +26,21 @@ namespace GTASDK.ViceCity
         // RwObject at offset 0x4C
         public IntPtr RwObject
         {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)(BaseAddress + 0x4C);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x4C);
             [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteInt32(BaseAddress + 0x4C, value.ToInt32());
         }
         // PLACEHOLDER: Expose raw IntPtr
         // RpAtomic at offset 0x4C
         public IntPtr RwAtomic
         {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)(BaseAddress + 0x4C);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x4C);
             [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteInt32(BaseAddress + 0x4C, value.ToInt32());
         }
         // PLACEHOLDER: Expose raw IntPtr
         // RpClump at offset 0x4C
         public IntPtr RwClump
         {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)(BaseAddress + 0x4C);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x4C);
             [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteInt32(BaseAddress + 0x4C, value.ToInt32());
         }
         // End of union
@@ -306,7 +306,7 @@ namespace GTASDK.ViceCity
         // CReference at offset 0x60
         public IntPtr FirstRef
         {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)(BaseAddress + 0x60);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x60);
             [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteInt32(BaseAddress + 0x60, value.ToInt32());
         }
     }

@@ -36,3 +36,7 @@
 | `CTheZones.FindInformationZoneForPosition` | Devuelve un **puntero** a `CZone`, no un índice | `arquitectura.md` §6 / `cobertura-vc.md` |
 | Overlay D3D8 + Windowed Mode | El teardown del juego/mod puede AVAR al recrear el device; overlay opt-in | `D3D8Overlay.md` |
 | Roslyn dentro del juego | Sin binding redirects revienta; compila **fuera de proceso** | Regla 8 |
+| `CEntity.RwObject/RwAtomic/RwClump` | El placeholder del generador devolvía la **dirección del campo**, no el puntero; pasarlo a `BlendAnimation` da AV en `0x405704` | `gameplay-implementacion.md` §6.14 |
+| `aWeaponInfo` | El array `CWeaponInfo[37]` **está en** `0x782A14` (`lea eax,[tipo*0x64+0x782A14]`); no hay puntero intermedio que leer | `gameplay-implementacion.md` §6.14 |
+| `CAnimManager::GetAnimation` | Indexa `m_pAssociations` **sin comprobar límites**; un `animationId` fuera del grupo lee memoria ajena | `gameplay-implementacion.md` §6.14 |
+| `RpAnimBlendClumpData` | `BlendAnimation` desreferencia `*(clump+offset)`; si el clump no está inicializado, hay que llamar a `RpAnimBlendClumpInit` (`0x407520`) | `gameplay-implementacion.md` §6.14 |

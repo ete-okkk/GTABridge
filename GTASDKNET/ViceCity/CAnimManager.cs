@@ -139,6 +139,15 @@ namespace GTASDK.ViceCity
 
         public const int NumAnimAssocDefinitions = 61;
 
+        /// <summary>Size of one <c>CAnimBlendAssocGroup</c> in <c>ms_aAnimAssocGroups</c>.</summary>
+        public const int AnimAssocGroupSize = 0x14;
+
+        /// <summary>
+        /// Offset of the <c>RpAnimBlendClumpData*</c> inside an <c>RpClump</c>, stored by
+        /// <c>RpAnimBlendPluginAttach</c> (0x978798). Zero means the plugin is not attached.
+        /// </summary>
+        public const int AnimBlendClumpOffsetAddress = 0x978798;
+
         public static int NumAnimations
         {
             get => Memory.ReadInt32(NumAnimationsAddress);
@@ -218,6 +227,81 @@ namespace GTASDK.ViceCity
             IntPtr p = Memory.CallFunction<_GetAssocIntFn>(0x405960)(assocGroupId, animationId);
             return p == IntPtr.Zero ? null : new CAnimBlendAssociation(p);
         }
+
+        #region Animación de un clump (plugin RpAnimBlend)
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ClumpAction(IntPtr clump);
+
+        /// <summary>Offset of the animation data pointer inside an RwClump (0x978798).</summary>
+        public static int AnimBlendClumpOffset => Memory.ReadInt32(AnimBlendClumpOffsetAddress);
+
+        /// <summary>
+        /// <c>RpAnimBlendClumpInit(RpClump*)</c> — 0x407520. Allocates the clump's
+        /// <c>RpAnimBlendClumpData</c>; a clump without it crashes <c>BlendAnimation</c>.
+        /// Only call it when <see cref="GetClumpAnimationData"/> returns zero (calling it again
+        /// would allocate a second block and leak the first one).
+        /// </summary>
+        public static void InitClumpAnimation(IntPtr clump)
+        {
+            if (clump == IntPtr.Zero)
+                return;
+            Memory.CallFunction<_ClumpAction>(0x407520)(clump);
+        }
+
+        /// <summary>
+        /// <c>*(RpAnimBlendClumpData**)((char*)clump + offset)</c>, or zero when the clump has no
+        /// animation data (or the plugin is not attached). Reads memory only, never calls.
+        /// </summary>
+        public static IntPtr GetClumpAnimationData(IntPtr clump)
+        {
+            if (clump == IntPtr.Zero)
+                return IntPtr.Zero;
+
+            int offset = AnimBlendClumpOffset;
+            if (offset <= 0)
+                return IntPtr.Zero;
+
+            int field = clump.ToInt32() + offset;
+            if (!Memory.IsReadable(field, 4))
+                return IntPtr.Zero;
+
+            return (IntPtr)Memory.ReadInt32(field);
+        }
+
+        /// <summary>
+        /// True when <paramref name="animationId"/> falls inside the group's table. The game's
+        /// <c>GetAnimation</c> (0x401180) indexes <c>m_pAssociations</c> without bounds checks, so
+        /// an out-of-range id reads past the array. This is a pure memory read.
+        /// </summary>
+        public static bool HasAnimation(int assocGroupId, int animationId)
+        {
+            if (assocGroupId < 0 || assocGroupId >= NumAnimAssocDefinitions)
+                return false;
+            if (animationId < 0)
+                return false;
+
+            IntPtr groups = AnimAssocGroups;
+            if (groups == IntPtr.Zero)
+                return false;
+
+            int group = groups.ToInt32() + assocGroupId * AnimAssocGroupSize;
+            if (!Memory.IsReadable(group, 0x10))
+                return false;
+
+            int count = Memory.ReadInt32(group + 0x8);    // m_nNumAnimations
+            int idOffset = Memory.ReadInt32(group + 0xC); // m_nIdOffset
+            int associations = Memory.ReadInt32(group + 0x4); // m_pAssociations
+
+            long index = (long)animationId - idOffset;
+            if (count <= 0 || index < 0 || index >= count || associations == 0)
+                return false;
+
+            // GetAnimation builds m_pAssociations + index * 0x3C without checking anything.
+            return Memory.IsReadable(associations + (int)index * 0x3C, 0x3C);
+        }
+
+        #endregion
         #endregion
     }
 }

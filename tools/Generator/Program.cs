@@ -379,15 +379,27 @@ namespace GTASDK.Generator
                 case "pointer":
                 {
                     var sb = new StringBuilder();
-                    if (string.Equals(field.Kind, "pointer", StringComparison.Ordinal))
+                    bool isPointer = string.Equals(field.Kind, "pointer", StringComparison.Ordinal);
+                    if (isPointer)
                     {
                         sb.Append("        // PLACEHOLDER: Expose raw IntPtr\n");
                         sb.Append("        // ").Append(field.Type).Append(" at offset ").Append(Hex(field.Offset)).Append('\n');
                     }
                     AppendDocs(sb, field.Docs);
                     sb.Append("        ").Append(field.Visibility ?? "public").Append(" IntPtr ").Append(field.Name).Append("\n        {\n");
-                    sb.Append("            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)(BaseAddress + ")
-                        .Append(Hex(field.Offset)).Append(");\n");
+                    if (isPointer)
+                    {
+                        // Pointer fields hold the target address, not the address of the field.
+                        sb.Append("            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)Memory.ReadInt32(BaseAddress + ")
+                            .Append(Hex(field.Offset)).Append(");\n");
+                    }
+                    else
+                    {
+                        // The vtable field is the object address: CallVirtualFunction reads the
+                        // vtable pointer from there, so it must stay (BaseAddress + offset).
+                        sb.Append("            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (IntPtr)(BaseAddress + ")
+                            .Append(Hex(field.Offset)).Append(");\n");
+                    }
                     sb.Append("            [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteInt32(BaseAddress + ")
                         .Append(Hex(field.Offset)).Append(", value.ToInt32());\n");
                     sb.Append("        }");

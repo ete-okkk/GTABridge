@@ -1614,8 +1614,9 @@ riesgo queda cerrado.
     sobre `CPools` (sin listas auxiliares); `World.CurrentWeather` = `CWeather::NewWeather`.
   - `Streaming.GetNameOfVehicleModel`: `CVehicleModelInfo::m_szGameName` (0x32).
   - `Camera.IsWidescreen`: `TheCamera` (`0x7E4688`) + `0x6D`.
-  - `Ped.PlayAnimation`: `CAnimManager::BlendAnimation` sobre `m_pRwObject` (0x4C), con el clump
-    validado antes de llamar.
+  - `Ped.PlayAnimation`: `CAnimManager::BlendAnimation` sobre `m_pRwObject` (0x4C), comprobando
+    antes el clump, su `RpAnimBlendClumpData` (se inicializa con `RpAnimBlendClumpInit`, 0x407520)
+    y que el `animationId` caiga dentro del grupo (`GetAnimation` no comprueba límites).
   - `Pad.TestCheat`/`ResetCheats`: `CPad::AddToPCCheatString` carácter a carácter.
 - **`CPools.ObjectPool`** usa el stride real `0x1A0` (`CPool<CObject, CCutsceneObject>`); antes
   era 0 y `GetAt` no podía iterar objetos.
@@ -1625,18 +1626,19 @@ riesgo queda cerrado.
 - **Fuera de alcance:** `Fx.DrawShadow`. VC no expone `CShadows` en plugin-sdk; no se adivina una
   dirección ni se usa el opcode `016F` de CLEO. `Sfx` se cubre con `Audio`/`Sound`.
 
-**Guion de prueba en partida (demo 0.8.0).** El smoke (`F7`) añade `CheckPhase2`, que solo lee:
+**Guion de prueba en partida (demo 0.8.1).** El smoke (`F7`) añade `CheckPhase2`, que solo lee:
 `Cutscene.Running`/`GetTime`/`HasFinished`/`WasSkipped`, `Camera.IsWidescreen`, clima,
 `Streaming.GetNameOfVehicleModel(Model.Infernus)`, modelo y tipo de `WeaponType.M4`, y un
 `World.Random*InSphere(40)` de cada pool.
 
 1. **E — extras** (a pie y repetir con **C** para el coche):
    - Log esperado: `Weather.CurrentWeather=...`, `Camera.IsWidescreen=...`,
-     `Streaming.GetNameOfVehicleModel(infernus)='infernus'`, `Weapon.GetModel(M4)=#...`,
-     `Random*InSphere(40) ped=... car=... object=...`.
+     `Streaming.GetNameOfVehicleModel(infernus)='INFERNS'`, `Weapon.GetModel(M4)=#280`,
+     `GetTypeForModel=#26`, `slot=6`, `Random*InSphere(40) ped=... car=... object=...`.
    - Con coche: `gears=5/6`, `gear=...`, `engine=True`, `lights=...`, toggle y **restauración**
      (`coche restaurado engine=... lights=...`).
-   - `Ped.PlayAnimation(0)=ok` (o `sin asociación`, sin AV) y `Debugger.Line dibujada`.
+   - `Ped.PlayAnimation grupo=... animación 0 válida=...` y después `Ped.PlayAnimation(0)=ok`
+     (o `sin asociación`, sin AV) y `Debugger.Line dibujada`.
    - `Pad.TestCheat(inválido) + ResetCheats`; el mundo no cambia.
 2. **W — CardDecks/ObjectPath/Debugger**: `ObjectPath.Initialise(0, 1)` (y `Clear` si el handle
    es válido), `CardDecks.Shuffle(0) + FetchNextCard=...` y otra `Debugger.Line`; no debe quedar
@@ -1653,6 +1655,30 @@ riesgo queda cerrado.
 5. Repetir **A** después de un `Wasted`/cargar partida no debe dejar `Cutscene.Running=true` ni
    un cursor capturado.
 
+**Fallos de la primera pasada en partida (2026-12-04, `gtasdk-2026-12-04_102318.log`).** El smoke
+pasó, pero **E** crasheó con AV `0xC0000005` en `0x405704`, justo después de `Random*InSphere(40)`
+y antes de imprimir `Ped.PlayAnimation`. Tres cosas, todas corregidas:
+
+- **`CEntity.RwObject` devolvía la dirección del campo, no el puntero.** El generador emitía
+  `get => (IntPtr)(BaseAddress + 0x4C)` para los campos `kind: pointer` (placeholder). `0x4C` es
+  la unión `RwObject`/`RwAtomic`/`RwClump`, así que `PlayAnimation` pasaba `&ped->m_pRwObject` a
+  `BlendAnimation`: el `add edi,[0x978798]; mov edi,[edi]` leía dentro del `CPed` y `mov esi,[edi]`
+  en `0x405704` reventaba. Ahora el getter hace `Memory.ReadInt32(BaseAddress + offset)`; **la
+  vtable sigue devolviendo la dirección del campo** porque es lo que espera
+  `Memory.CallVirtualFunction` (lee `*(void***)object`). Regenerado `CEntity.Fields.cs`; el resto
+  de campos `pointer` del SDK son esos cuatro.
+- **`CWeaponInfo.GetByIndex` leía un puntero que no existe.** `0x782A14` **es** el array
+  `CWeaponInfo[37]` (lo confirma `GetWeaponInfo` en `0x5D5710`: `lea eax,[tipo*0x64+0x782A14]`);
+  el código antiguo hacía `Memory.ReadInt32(0x782A14)` y luego indexaba desde ahí, así que
+  `GetTypeForModel(M4)` devolvía `#0` (Unarmed). Ahora indexa directamente en `0x782A14`.
+- **El smoke pasaba `ZoneKey.Street3` a `IS_PLAYER_IN_ZONE`**, que exige `NavZoneKey`
+  (`navig.zon`); lanzaba `GameplayException` (no AV). Ahora usa `NavZoneKey.Beach1`.
+
+Además, `PlayAnimation` ya no confía en que el `animationId` exista: `CAnimManager.HasAnimation`
+lee `m_nNumAnimations`/`m_nIdOffset` del grupo (stride `0x14`) y descarta los ids fuera de rango
+antes de llamar, porque `CAnimBlendAssocGroup::GetAnimation` (`0x401180`) sólo hace
+`m_pAssociations + (id - idOffset) * 0x3C`, sin comprobar nada.
+
 **Criterio de cierre:** los tres logs anteriores sin AV, con los `Verified` por clase en
 `coverage.json` y `PLAN.md` §2.2 marcada como cerrada. Lo que no se pueda probar (por ejemplo
 `ObjectPath`, que necesita una misión que haya grabado una ruta) se queda como `Generated` y
@@ -1666,7 +1692,7 @@ documentado, no como `Verified`.
    (`Mouse`/`UiMode`) **cerró en partida el 2026-12-04** (§6.13): núcleo, `Captured`, menú de
    pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación,
    cargar partida, coche y pantalla completa; queda solo la cutscene como pendiente sin bloquear.
-   La **Fase 2** está **implementada en el árbol** (§6.14, demo 0.8.0 con **E**/**A**/**W**);
+   La **Fase 2** está **implementada en el árbol** (§6.14, demo 0.8.1 con **E**/**A**/**W**);
    falta la pasada en partida para cerrarla.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.

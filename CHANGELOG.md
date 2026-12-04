@@ -7,9 +7,19 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ### Cutscenes, clases restantes y extras (Fase 2, implementada el 2026-12-04)
 
-> Demo **0.8.0** con **E** (extras nativos), **A** (cutscene real de `anim/cuts.img`, que también
-> ejercita `CutsceneObject` y la prueba pendiente de la Fase 3) y **W** (`CardDecks`/`Debugger`).
-> Pendiente la pasada en partida para marcar la fase como cerrada.
+> Demo **0.8.1** con **E** (extras nativos), **A** (cutscene real de `anim/cuts.img`, que también
+> ejercita `CutsceneObject` y la prueba pendiente de la Fase 3) y **W**
+> (`ObjectPath`/`CardDecks`/`Debugger`). La primera pasada de **E** (demo 0.8.0) encontró y corrigió
+> un AV en `Ped.PlayAnimation` (ver más abajo). Pendiente la pasada en partida para cerrar la fase.
+
+- **Corregido tras la primera pasada en partida** (`gtasdk-2026-12-04_102318.log`, AV en
+  `0x405704`): `CEntity.RwObject`/`RwAtomic`/`RwClump` devolvían la **dirección del campo** en vez
+  del puntero (placeholder del generador; `_vtable` sigue igual porque `CallVirtualFunction` espera
+  la dirección del objeto). `Weapon.GetTypeForModel` fallaba porque `CWeaponInfo.GetByIndex` leía
+  un puntero inexistente en `0x782A14` (ahí **está** el array `CWeaponInfo[37]`). `PlayAnimation`
+  ahora comprueba `CAnimManager.HasAnimation` (límites del grupo), inicializa el
+  `RpAnimBlendClumpData` del clump con `RpAnimBlendClumpInit` (`0x407520`) si falta, y el smoke usa
+  `NavZoneKey.Beach1` en `IS_PLAYER_IN_ZONE`.
 
 - **5 clases Sanny nuevas** en `GTASDKNET/Gameplay/Generated/Commands/`: `Cutscene` (11),
   `CutsceneObject` (5), `ObjectPath` (5), `CardDecks` (2) y `Debugger` (3). El catálogo pasa a

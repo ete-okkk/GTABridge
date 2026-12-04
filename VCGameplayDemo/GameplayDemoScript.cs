@@ -55,7 +55,7 @@ namespace VCGameplayDemo
     ///     UI scope and the keys work again as soon as the player is back.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.8.0", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.8.1", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B,V,P,F,Y,X,N,M,Q,S",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
@@ -723,6 +723,9 @@ namespace VCGameplayDemo
 
             if (ped.Exists)
             {
+                int groupId = ped.Raw == null ? -1 : ped.Raw.AnimGroupId;
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: Ped.PlayAnimation grupo=" + groupId +
+                    " animación 0 válida=" + CAnimManager.HasAnimation(groupId, 0));
                 CAnimBlendAssociation animation = ped.PlayAnimation(0, 4f);
                 Diagnostics.Info("GTASDK.Gameplay Fase 2: Ped.PlayAnimation(0)=" +
                     (animation == null ? "sin asociación" : "ok"));
