@@ -32,12 +32,14 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   restaura.
 - **`CPad.NewMouseControllerState`/`OldMouseControllerState`** (0x94D788/0x936908) expuestos como
   wrappers de solo lectura.
-- **`VCGameplayDemo` 0.7.5**, teclas **X**, **N**, **M**, **Q** y **S**: **X** alterna `UiMode`,
+- **`VCGameplayDemo` 0.7.6**, teclas **X**, **N**, **M**, **Q** y **S**: **X** alterna `UiMode`,
   muestra posición, delta y botones y deja `CLICK: izquierdo/derecho/central pulsado/soltado` en el
   log por cada flanco; con la UI abierta, **N** alterna `Captured` para validar `ClipCursor` y su
   liberación al perder el foco; **M** abre una segunda `UiMode` anidada, **Q** ejecuta 50 toggles
   de `Visible`/`Captured` y **S** abre una `UiMode` dentro de un `MissionScope` para validar que el
-  scope la cierra. **`GTASDKNET.Smoke`** añade `CheckMouse` (posición, `Visible` ida y vuelta,
+  scope la cierra. La demo **sobrevive a Wasted/Busted** (0.7.6): el bucle espera al respawn en vez
+  de terminar, los eventos cierran la UI con el mundo aún vivo y las teclas vuelven al reaparecer.
+  **`GTASDKNET.Smoke`** añade `CheckMouse` (posición, `Visible` ida y vuelta,
   `UiMode` abierto y cerrado). Tests offline nuevos (`MouseTests`).
 - **Botones**: además de `NewMouseControllerState`, `Poll` fusiona el estado físico con
   `GetAsyncKeyState` cuando la ventana del juego está en primer plano, porque

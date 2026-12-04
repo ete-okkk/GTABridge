@@ -49,10 +49,12 @@ namespace VCGameplayDemo
     ///   <item>Run the UI lifecycle test with <b>S</b>: opens a <see cref="UiMode"/> inside a
     ///     <see cref="MissionScope"/> and lets the scope close it, so the automatic cleanup is
     ///     exercised without <c>using</c> on the UI scope.</item>
-    ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
+    ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up. Death and
+    ///     arrest do not end the demo any more: the loop waits for the respawn, closes any open
+    ///     UI scope and the keys work again as soon as the player is back.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.5", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.6", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B,V,P,F,Y,X,N,M,Q,S",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
@@ -127,11 +129,50 @@ namespace VCGameplayDemo
         {
             GameEvents.Keyboard -= OnKeyboard;
             GameEvents.Keyboard += OnKeyboard;
+            // Death and arrest do not restart the script: the loop survives them (see Main),
+            // but the UI scope must be dropped because ResetAll has already given the cursor back.
+            GameEvents.Wasted -= OnWasted;
+            GameEvents.Wasted += OnWasted;
+            GameEvents.Busted -= OnBusted;
+            GameEvents.Busted += OnBusted;
+        }
+
+        /// <summary>
+        /// Wasted: close the UI scopes while the world still exists (a Dispose here restores the
+        /// cursor through the normal path) and let the loop wait for the respawn. The ped, car
+        /// and territories the demo created are not touched: the demo keeps running.
+        /// </summary>
+        private void OnWasted()
+        {
+            CloseUiScopes("Wasted");
+        }
+
+        /// <summary>Busted: same as <see cref="OnWasted"/>.</summary>
+        private void OnBusted()
+        {
+            CloseUiScopes("Busted");
+        }
+
+        private void CloseUiScopes(string reason)
+        {
+            if (_nestedUiMode != null)
+            {
+                _nestedUiMode.Dispose();
+                _nestedUiMode = null;
+            }
+            if (_uiMode != null)
+            {
+                _uiMode.Dispose();
+                _uiMode = null;
+            }
+            Diagnostics.Info("GTASDK.Gameplay: " + reason + "; UI cerrada, esperando a reaparecer");
         }
 
         protected override void OnScriptStopped()
         {
             GameEvents.Keyboard -= OnKeyboard;
+            GameEvents.Wasted -= OnWasted;
+            GameEvents.Busted -= OnBusted;
             if (_nestedUiMode != null)
             {
                 _nestedUiMode.Dispose();
@@ -226,9 +267,33 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: listo; P = Fase 0 (catálogo tipado), " +
                     "F = Fase 1 (Ped/Text), U = salir");
 
-                while (Game.IsPlaying && !_stopRequested &&
-                    !Game.Input.IsKeyJustPressed(Keys.U))
+                // The loop outlives Wasted/Busted: the script is not restarted on death, so
+                // leaving the loop used to end the demo and lose X/N for good. While the game
+                // is not playable (death fade, arrest, loading) the body is skipped: the
+                // player ped is gone and even reading Player.Placement would be invalid.
+                bool wasPlaying = true;
+                while (!_stopRequested && !Game.Input.IsKeyJustPressed(Keys.U))
                 {
+                    if (!Game.IsPlaying)
+                    {
+                        if (wasPlaying)
+                        {
+                            wasPlaying = false;
+                            Diagnostics.Info("GTASDK.Gameplay: partida no jugable (muerte/busted/" +
+                                "carga); la demo espera, U sigue saliendo");
+                        }
+                        yield return null;
+                        continue;
+                    }
+
+                    if (!wasPlaying)
+                    {
+                        wasPlaying = true;
+                        Diagnostics.Info("GTASDK.Gameplay: partida reanudada; demo activa otra vez " +
+                            "(X/N/M/Q/S disponibles)");
+                        Text.Print("Demo reanudada tras reaparecer; X/N/M/Q/S disponibles.", 5000);
+                    }
+
                     if (Game.Input.IsKeyJustPressed(Keys.T))
                     {
                         Territory territory = territories.AddAround(Game.Player.Placement.pos,
@@ -332,6 +397,15 @@ namespace VCGameplayDemo
                     {
                         // Phase 3: UI mode owns the cursor and suspends the look/fire. X toggles
                         // it; the periodic print shows position, delta and buttons.
+                        if (_uiMode != null && !UiMode.IsActive)
+                        {
+                            // The scope was closed out-of-band (UiMode.ResetAll on death, arrest
+                            // or load). Forget it so the first X opens a fresh UI instead of
+                            // spending the press disposing an inert scope.
+                            _uiMode = null;
+                            _nestedUiMode = null;
+                            Diagnostics.Info("GTASDK.Gameplay: scope UI obsoleto olvidado");
+                        }
                         if (_uiMode != null)
                         {
                             // Tear the nested scope down first so the cursor request is fully
@@ -466,8 +540,9 @@ namespace VCGameplayDemo
             {
                 // This runs on a normal end or on an exception. A game restart/load is
                 // different: the script is reset without disposing, so the old world is gone
-                // and this cleanup is not needed (and must not call opcodes).
-                Diagnostics.Info("GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)");
+                // and this cleanup is not needed (and must not call opcodes). The same applies
+                // when U is pressed while dead/arrested: the player ped is not playable, so the
+                // opcode cleanup is skipped and only the pure managed state is dropped.
                 if (_nestedUiMode != null)
                 {
                     _nestedUiMode.Dispose();
@@ -478,15 +553,26 @@ namespace VCGameplayDemo
                     _uiMode.Dispose();
                     _uiMode = null;
                 }
-                territories.Dispose();
-                carBlip.Remove();
-                car.Delete();
-                blip.Remove();
-                ped.Delete();
-                if (carModelLoaded)
-                    Streaming.ReleaseModel("infernus");
-                Streaming.ReleaseModel(WeaponModel.M4);
-                Streaming.ReleaseModel("male01");
+
+                if (!Game.IsPlaying)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: limpieza de entidades omitida " +
+                        "(sin partida jugable)");
+                }
+                else
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, " +
+                        "modelo)");
+                    territories.Dispose();
+                    carBlip.Remove();
+                    car.Delete();
+                    blip.Remove();
+                    ped.Delete();
+                    if (carModelLoaded)
+                        Streaming.ReleaseModel("infernus");
+                    Streaming.ReleaseModel(WeaponModel.M4);
+                    Streaming.ReleaseModel("male01");
+                }
             }
 
             if (Game.IsPlaying)
@@ -501,6 +587,7 @@ namespace VCGameplayDemo
             // scopes so the next X opens a fresh one.
             _uiMode = null;
             _nestedUiMode = null;
+            Diagnostics.Info("GTASDK.Gameplay: nueva partida/carga; demo reiniciada");
         }
 
         /// <summary>

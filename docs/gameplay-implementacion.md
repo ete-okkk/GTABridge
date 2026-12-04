@@ -1466,11 +1466,12 @@ solo están `Generated` hasta que un mod o el smoke los ejercite.
   usa `MouseAssociated = false` como plan B y lo restaura.
 - `UiMode` (`Gameplay/UiMode.cs`): anidable, `Depth`/`IsActive`, `Dispose` idempotente, inerte
   fuera de partida, limpieza con `MissionScope` y `RestartGame`/`ExitGame`/`Wasted`/`Busted`.
-- **`VCGameplayDemo`** 0.7.5, teclas **X** y **N**: **X** alterna `UiMode` con posición/delta/
+- **`VCGameplayDemo`** 0.7.6, teclas **X** y **N**: **X** alterna `UiMode` con posición/delta/
   botones en pantalla, `CLICK: ...` por cada flanco y crosshair de respaldo para fullscreen; con la
   UI abierta, **N** alterna `Captured` (`ClipCursor` al cliente + liberación al perder foco).
   Ayudas de la matriz: **M** segunda UI anidada, **Q** 50 toggles de `Visible`/`Captured` y **S**
-  `UiMode` dentro de `MissionScope` (lo cierra el scope).
+  `UiMode` dentro de `MissionScope` (lo cierra el scope). La demo **sobrevive a Wasted/Busted**: el
+  bucle espera al respawn, cierra la UI y las teclas vuelven sin reiniciar el script.
 - Smoke con `CheckMouse` (posición, ida y vuelta de `Visible`, `UiMode` abierto/cerrado).
 - Tests offline de la parte pura (`MouseTests`: delta, reset, edges, rueda, botones y el mapeo de
   los siete `MouseButton`).
@@ -1510,6 +1511,17 @@ solo están `Generated` hasta que un mod o el smoke los ejercite.
   de ventana y el clip siguió al rect correcto.
 - **X** cerró la UI con `Captured=True` → `cursor oculto` + `clip liberado` + `UiMode: cerrado`.
 - Clics L/R/M y rueda abajo, sin errores ni `crash-*`; limpieza final por **U**.
+
+**Demo 0.7.6 (2026-12-04): la demo sobrevive a Wasted/Busted.** Morir cerraba el bucle
+(`while (Game.IsPlaying …)`), así que el `finally` limpiaba y el script terminaba: al reaparecer ya no
+había **X**/**N** y los pasos 6 y 7 de la matriz no se podían repetir. Ahora el bucle sigue vivo con
+`while (!_stopRequested && !U)` y una guarda `if (!Game.IsPlaying) { …; yield return null;
+continue; }` que no toca `Player` ni opcodes mientras el jugador no es jugable. `Wasted`/`Busted`
+(manejadores nuevos, suscritos en `OnScriptStarted`) cierran los `UiMode` con el mundo aún vivo, y al
+volver a `PLAYING` la demo imprime `partida reanudada` y las teclas vuelven sin reiniciar el script.
+El botón **X** descarta un scope obsoleto (`_uiMode != null && !UiMode.IsActive`) en vez de gastar la
+pulsación en un `Dispose` inerte, y el `finally` omite la limpieza de entidades si no hay partida
+jugable (regla 13: no llamar opcodes con el mundo muerto).
 
 **Falta (criterio de cierre, regla 12):**
 

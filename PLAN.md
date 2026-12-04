@@ -228,10 +228,12 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
 8. **Delta en fullscreen exclusivo**: si el juego recentra el cursor cada frame, `Position` puede
    quedarse clavada; medir y, si pasa, acumular el delta crudo de `CPad::UpdateMouse`.
 
-**Ayudas de la demo 0.7.5 para esta matriz:** **M** abre una segunda `UiMode` anidada (profundidad
+**Ayudas de la demo 0.7.6 para esta matriz:** **M** abre una segunda `UiMode` anidada (profundidad
 2), **Q** ejecuta 50 toggles seguidos de `Visible`/`Captured` (cada transición deja su línea en el
 log) y **S** abre una `UiMode` dentro de un `MissionScope` y deja que el scope la cierre. La demo
-sigue con **N** para `Captured` y **X** para el modo UI normal.
+sigue con **N** para `Captured` y **X** para el modo UI normal, y desde 0.7.6 **sobrevive a
+Wasted/Busted** (el bucle espera al respawn) para poder repetir los pasos de coche y fullscreen sin
+reiniciar el juego.
 
 **Punto de partida (ya existe, no hay que envolver nada nuevo):**
 
@@ -372,7 +374,8 @@ el prólogo de la función no coincide con el build, **no** instalar el hook y r
 `J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H` (Trainer), `F6` y
 `Shift+F6` (GameDemo), `F7` (Smoke). Libres para la demo: `A D E I W Z`. **X** es la de
 `UiMode` desde 0.7.2, **N** alterna `Captured` desde 0.7.4 y **M**/**Q**/**S** son las ayudas de
-la matriz desde 0.7.5 (UI anidada, estrés de 50 toggles y cierre por `MissionScope`).
+la matriz desde 0.7.5 (UI anidada, estrés de 50 toggles y cierre por `MissionScope`). La demo 0.7.6
+sobrevive a Wasted/Busted, así que la matriz de coche y fullscreen se puede repetir sin relanzar.
 
 ### 2.4 Fase 4 — cierre y experiencia de modder
 
