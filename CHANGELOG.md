@@ -11,9 +11,10 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 > recentrado al abrir, look/disparo bloqueados y `CLICK: ...` de izquierdo, derecho, central y
 > rueda arriba/abajo. El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, demo 0.7.4) se validaron
 > además `Captured` con **N** (`ClipCursor` + recentrado), el menú de pausa y `Alt+Tab` (clip
-> liberado al perder foco y reaplicado al volver). Queda el resto de la matriz de casos límite
-> (pantalla completa exclusiva, anidado, Wasted/Busted, guardar/cargar, coche/cutscene y 50
-> toggles); ver `PLAN.md` §2.3.
+> liberado al perder foco y reaplicado al volver). La misma fecha, con `_090606.log` (0.7.5) y
+> `_091608.log` (0.7.6): anidado (**M**), 50 toggles (**Q**), cierre por `MissionScope` (**S**),
+> `Captured` en ambos sentidos, Wasted con la demo reanudada, cargar partida y **X**/**N** en
+> coche. Quedan pantalla completa exclusiva y cutscene; ver `PLAN.md` §2.3.
 
 - **`Game.Mouse`** (`GameMouse`): `Position` en píxeles de cliente (`GetCursorPos` +
   `ScreenToClient`), `Delta` por frame, `IsDown`/`JustPressed`/`JustReleased`, `Visible`,

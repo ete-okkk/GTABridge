@@ -1523,6 +1523,38 @@ El botón **X** descarta un scope obsoleto (`_uiMode != null && !UiMode.IsActive
 pulsación en un `Dispose` inerte, y el `finally` omite la limpieza de entidades si no hay partida
 jugable (regla 13: no llamar opcodes con el mundo muerto).
 
+**Cuarta pasada en partida (2026-12-04 09:06 y 09:16, `gtasdk-2026-12-04_090606.log` con 0.7.5 y
+`gtasdk-2026-12-04_091608.log` con 0.7.6):**
+
+- **M anidado**: `UiMode anidado abierto, profundidad 2` → `cerrado, profundidad 1` → **X** cierra a
+  0 sin dejar profundidad atascada.
+- **Q estrés**: 50/50 con `Visibilidad`/`Captured` alternando en cada ciclo y cierre
+  `estrés UI completado; Visible=True Captured=False`; el contador de `ShowCursor` no se desborda.
+- **S cierre por `MissionScope`**: cuatro ciclos, siempre `MissionScope terminado; UiMode cerrado |
+  Captured=False Visible=False` y el look vuelve solo.
+- **N** en ambos sentidos (True y False) y menú de pausa con `Captured=True` (clip liberado al abrir,
+  reactivado al cerrar) más varios ciclos de `Alt+Tab`.
+- **Wasted**: con 0.7.6 el script sobrevive (`Wasted; UI cerrada`, `partida no jugable`, y 4 s
+  después `partida reanudada`); **C** (crear coche del demo), **F** y **X**/**N** vuelven a
+  responder tras reaparecer.
+- **Cargar partida**: `partida detectada` otra vez, demo reiniciada y UI cerrada; sin cursor
+  fantasma.
+- **En coche**: **X** + **N** con el ratón en el coche del demo y otro `infernus` del spawner; look
+  bloqueado y clics correctos.
+- La ventana del juego estaba en el segundo monitor `(1366,23)-(2806,870)`, así que el clip usa el
+  rect correcto en multimonitor.
+
+**Observación abierta (2026-12-04): el menú de pausa acumula luces.** En la sesión `_091608.log`
+(con **X**/**N** sin usar) el usuario vio que al pausar de noche los brillos del mundo (farolas,
+faros del coche) crecían por frame y los FPS se hundían. No es del ratón ni de la demo: en el build
+`gta-vc.exe` 1.0 EN, el frame maestro (`0x4A5D80`) reinicia `CPointLights::NumLights` en cada frame
+(`0x4A5D96`), y con `CMenuManager::MenuActive` (`0x869668`) **salta el render 3D** (`0x4A5E20` →
+`0x4A6098`) y **no llama** a `Render2dStuff` (`0x4A6190`, donde el SDK dispara `Draw`) ni a
+`CHud::Draw` (`0x557320`); `CGame::Process` (`0x4A4410`) retorna antes de `CCoronas::Update`
+(`0x4A44CC`). Es decir: ni el SDK ni los plugins dibujan ni tocan luces con el menú abierto, así que
+la acumulación viene del propio motor a FPS alto o de otra capa (CLEO Redux/Windowed Mode ASI).
+Para aislarlo: pausar de noche con *Frame Limiter* ON, y repetir renombrando `GTASDKLoader.asi`.
+
 **Falta (criterio de cierre, regla 12):**
 
 - [x] `Visible`/`Captured` al instante: cursor visible/oculto sin parpadeo y recentrado al abrir
@@ -1530,20 +1562,21 @@ jugable (regla 13: no llamar opcodes con el mundo muerto).
 - [x] `Alt+Tab`: el clip se libera al perder el foco y se reaplica al volver
       (`gtasdk-2026-12-04_085631.log`, seis ciclos).
 - [x] `Captured` real: **N** aplica `ClipCursor` al cliente y centra; el menú de pausa y el cierre
-      de `UiMode` lo liberan (`gtasdk-2026-12-04_085631.log`). El camino `N` → `Captured = False`
-      no se pulsó, pero la liberación pasó por las otras dos vías.
-- [ ] Estrés de 50 toggles seguidos: en la sesión hubo ~9 ciclos de **X** y 6 de foco, sin
-      desbalanceo visible, pero no los 50 del criterio.
+      de `UiMode` lo liberan (`gtasdk-2026-12-04_085631.log`, y ambos sentidos en
+      `gtasdk-2026-12-04_090606.log`).
+- [x] Estrés de 50 toggles seguidos: 50/50 en `gtasdk-2026-12-04_090606.log` con
+      `Visible=True Captured=False` al terminar y el cursor estable.
 - [x] `UiMode` activo: el ratón no gira la cámara ni dispara; al salir el look vuelve sin salto
       (visto el 2026-12-03).
 - [x] Clics izquierdo/derecho/central y rueda con `IsDown`/`JustPressed`/`JustReleased`
-      (`gtasdk-2026-12-03_212024.log`: `CLICK: ...` de cada botón). X1/X2 sin probar (el ratón de
-      la sesión no los tiene).
+      (`gtasdk-2026-12-03_212024.log`: `CLICK: ...` de cada botón; L/R de nuevo el 2026-12-04).
+      X1/X2 sin probar (el ratón de la sesión no los tiene).
 - [x] Menú de pausa: no pisa el cursor del front-end y libera el clip
-      (`gtasdk-2026-12-04_085631.log`).
-- [ ] Matriz restante: pantalla completa exclusiva (con y sin Windowed Mode ASI), `UiMode`
-      anidado, fin de misión con la UI abierta, Wasted/Busted, cargar/guardar y a pie/en
-      coche/cutscene. El AV al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31).
+      (`gtasdk-2026-12-04_085631.log` y `_090606.log`).
+- [x] `UiMode` anidado (**M**), cierre por `MissionScope` (**S**) y Wasted con reanudación de la
+      demo 0.7.6 (`gtasdk-2026-12-04_090606.log` y `_091608.log`).
+- [ ] Matriz restante: pantalla completa exclusiva (con y sin Windowed Mode ASI) y cutscene. El AV
+      al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31).
 - [ ] Cursor en fullscreen exclusivo: el del sistema no se compone; decidir si se queda el `+`
       de respaldo o se añade un cursor propio con `D3D8Overlay`.
 - [x] Evidencia en el log y `api.json` regenerado.

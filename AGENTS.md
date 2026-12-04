@@ -54,11 +54,11 @@ y sus métodos llaman a las funciones del binario.
   abierta (`ClipCursor`) y **M**/**Q**/**S** para la matriz (UI anidada, 50 toggles y cierre por
   `MissionScope`); además **sobrevive a Wasted/Busted** (bucle con guarda y espera al respawn) para
   poder repetir los pasos de coche y fullscreen sin relanzar el juego. El 2026-12-04
-  (`gtasdk-2026-12-04_085631.log`) quedaron validados
-  `Captured`, el menú de pausa y `Alt+Tab` (clip liberado al perder foco y reaplicado al volver).
-  Queda la matriz restante (pantalla completa exclusiva, anidado, Wasted/Busted, guardar/cargar,
-  coche/cutscene y 50 toggles), listada en [`PLAN.md`](PLAN.md) §2.3; después, la Fase 2
-  (cutscenes + paridad CLEO).
+  (`gtasdk-2026-12-04_085631.log`, `_090606.log` y `_091608.log`) quedaron validados
+  `Captured`, el menú de pausa, `Alt+Tab` (clip liberado al perder foco y reaplicado al volver),
+  el anidado, los 50 toggles, el cierre por `MissionScope`, Wasted con reanudación, cargar partida
+  y **X**/**N** en coche. Quedan pantalla completa exclusiva y cutscene, listadas en
+  [`PLAN.md`](PLAN.md) §2.3; después, la Fase 2 (cutscenes + paridad CLEO).
   Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
   `True` en partida nueva) y los wrappers que siguen `Generated` hasta que se ejerciten.
   Detalle en §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en

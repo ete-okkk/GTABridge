@@ -352,14 +352,15 @@ idempotente: dos `Dispose()` no deben desbalancear el contador.
 
 **Criterio de cierre (regla 12: en partida, no solo compilando):**
 
-- [ ] `Mouse.Visible`/`Captured` conmutan al instante, sin el retardo de `ShowCursor` y sin
-      desbalancear el contador (50 toggles + `Alt+Tab`). ✅ Instantáneo y `Alt+Tab` validados el
-      2026-12-04; falta la ráfaga de 50.
+- [x] `Mouse.Visible`/`Captured` conmutan al instante, sin el retardo de `ShowCursor` y sin
+      desbalancear el contador (50 toggles + `Alt+Tab`). ✅ 2026-12-04: `Alt+Tab` y la ráfaga de 50
+      (**Q**, `gtasdk-2026-12-04_090606.log`, termina en `Visible=True Captured=False`).
 - [x] Con `UiMode` activo, mover el ratón no mueve la cámara ni dispara; al salir, el look vuelve
       sin salto (gracias a `ClearMouseHistory`). Validado el 2026-12-03.
 - [ ] Matriz de la lista anterior sin AV, sin cursor fantasma y sin cursor capturado al salir.
-      ✅ `Captured`, menú de pausa y `Alt+Tab` (2026-12-04); faltan fullscreen, anidado,
-      Wasted/Busted, guardar/cargar y coche/cutscene.
+      ✅ `Captured`, menú de pausa, `Alt+Tab`, anidado (**M**), cierre por `MissionScope` (**S**),
+      Wasted con reanudación, cargar partida y en coche (2026-12-04, `_090606.log` y `_091608.log`);
+      faltan pantalla completa exclusiva y cutscene.
 - [x] Build `-warnaserror`, tests y `--check` limpios; `--check` **no** se toca (el ratón no entra
       en el catálogo Sanny).
 - [x] Demo (teclas **X**/**N**) y smoke con evidencia en el log; documentación y `api.json` al día.
