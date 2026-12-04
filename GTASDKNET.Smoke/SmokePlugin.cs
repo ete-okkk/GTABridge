@@ -397,6 +397,7 @@ namespace GTASDKNET.Smoke
             CheckEvents();
             CheckOverlay();
             CheckFacade();
+            CheckMouse();
             CheckGameplayCatalog();
             CheckVehicles();
             CheckLinkedLists();
@@ -492,6 +493,46 @@ namespace GTASDKNET.Smoke
             catch (Exception ex)
             {
                 Check("Game facade lanzo " + ex.GetType().Name, false, 0);
+            }
+        }
+
+        /// <summary>
+        /// Fase 3: the mouse facade is read-only (position/delta/buttons) and the cursor and
+        /// <see cref="UiMode"/> requests go back to where they were. Everything here runs in
+        /// gameplay, so <see cref="UiMode.Begin"/> must be active (not inert).
+        /// </summary>
+        private void CheckMouse()
+        {
+            try
+            {
+                CVector2D position = Game.Mouse.Position;
+                Check("Game.Mouse.Position no NaN",
+                    !float.IsNaN(position.X) && !float.IsNaN(position.Y), 0);
+
+                bool before = Game.Mouse.Visible;
+                Game.Mouse.Visible = true;
+                Check("Game.Mouse.Visible = true", Game.Mouse.Visible, 0);
+                Game.Mouse.Visible = before;
+                Check("Game.Mouse.Visible restaurado", Game.Mouse.Visible == before, 0);
+
+                Report(string.Format(CultureInfo.InvariantCulture,
+                    "Game.Mouse: pos=({0:F0},{1:F0}) delta=({2:F0},{3:F0}) L/R/M={4}/{5}/{6}",
+                    position.X, position.Y, Game.Mouse.Delta.X, Game.Mouse.Delta.Y,
+                    Game.Mouse.IsDown(MouseButton.Left),
+                    Game.Mouse.IsDown(MouseButton.Right),
+                    Game.Mouse.IsDown(MouseButton.Middle)));
+
+                using (UiMode.Begin())
+                {
+                    Check("UiMode.IsActive en partida", UiMode.IsActive, 0);
+                    Check("UiMode.Depth >= 1", UiMode.Depth >= 1, 0);
+                }
+
+                Check("UiMode.IsActive tras Dispose", !UiMode.IsActive, 0);
+            }
+            catch (Exception ex)
+            {
+                Check("Game.Mouse lanzo " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
         }
 

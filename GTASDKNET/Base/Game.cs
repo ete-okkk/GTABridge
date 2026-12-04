@@ -138,6 +138,15 @@ namespace GTASDK
         /// <summary>Keyboard / pad queries (the same state the game reads).</summary>
         public static GameInput Input { get; } = new GameInput();
 
+        /// <summary>
+        /// Mouse position, delta and buttons, plus the cursor requests
+        /// (<see cref="GameMouse.Visible"/> / <see cref="GameMouse.Captured"/>).
+        /// </summary>
+        public static GameMouse Mouse
+        {
+            get { return GameMouse.Shared; }
+        }
+
         /// <summary>World helpers: ground height, line of sight, add/remove entities.</summary>
         public static GameWorld World { get; } = new GameWorld();
 

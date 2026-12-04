@@ -201,6 +201,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
       | `DrawHud` | `CHud::Draw` 0x557320 | después (encima del HUD) |
       | `DrawAfterFade` | `CHud::DrawAfterFade` 0x5566E0 | después |
       | `RestartGame` | `CGame::ReInitGameObjectVariables` 0x4A4850 | después (cargar/guardar) |
+      | `CPad::UpdateMouse` (no es evento) | 0x4AD820 | siempre llama al original; con `UiMode` copia el ratón para `Game.Mouse` y pone a cero el estado del pad (gate del look/disparo) |
       | `MissionStart`/`MissionEnd` | llamada (no gancho) a `CTheScripts::IsPlayerOnAMission` 0x44FE30 | transiciones por frame |
       | `Wasted`/`Busted` | sondeo de `CWorld::Players[0].m_nPlayerState` (0x94AD28+0xCC, byte) | transiciones 0→1 / 0→2 |
       | `Keyboard(key, up)` | sondeo de `GetAsyncKeyState` (1×/frame) | solo transiciones, sin repeats; además `IsKeyDown`/`IsKeyJustPressed`/`IsKeyJustReleased` |

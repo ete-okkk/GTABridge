@@ -85,6 +85,13 @@ namespace GTASDK
         /// <summary>CGame::ReInitGameObjectVariables: a game was loaded/restarted (plugin-sdk: restartGameEvent).</summary>
         private static readonly HookSpec SpecRestartGame = new HookSpec("RestartGame", 0x4A4850,
             new byte[] { 0x53, 0x55, 0xE8, 0x29, 0x7C });
+        /// <summary>
+        /// CPad::UpdateMouse: reads the mouse into the pad once per frame. It is not an event:
+        /// the detour is the gate <c>UiMode</c> uses to stop the look/fire while a mod owns the
+        /// cursor (see <see cref="GameMouse.SuppressLook"/>).
+        /// </summary>
+        private static readonly HookSpec SpecUpdateMouse = new HookSpec("UpdateMouse", 0x4AD820,
+            new byte[] { 0x53, 0x83, 0xEC, 0x20, 0x89 }); // push ebx; sub esp,20h; mov [esp+8],ecx
 
         /// <summary>
         /// CTheScripts::IsPlayerOnAMission (cdecl bool()). Not hooked, only called once per
@@ -96,7 +103,8 @@ namespace GTASDK
         private static readonly HookSpec[] Specs = new HookSpec[]
         {
             SpecInitGame, SpecExitGame, SpecGameProcess, SpecProcessScripts, SpecInitScripts,
-            SpecDraw, SpecDrawAfterFade, SpecDrawHud, SpecDrawMenuMap, SpecRestartGame, SpecIsPlayerOnAMission
+            SpecDraw, SpecDrawAfterFade, SpecDrawHud, SpecDrawMenuMap, SpecRestartGame,
+            SpecUpdateMouse, SpecIsPlayerOnAMission
         };
 
         /// <summary>CWorld::Players (CPlayerInfo[2]), player 0 starts here.</summary>
@@ -138,6 +146,7 @@ namespace GTASDK
         private static CdeclAction _hudDraw;
         private static ThisCallAction _printMap;
         private static CdeclAction _reInitGameObjects;
+        private static CdeclAction _updateMouse;
 
         /// <summary>CTheScripts::IsPlayerOnAMission, bound when its bytes match the build.</summary>
         private static CdeclFunction _isPlayerOnAMission;
@@ -425,6 +434,10 @@ namespace GTASDK
                     new CdeclAction(ReInitGameObjectsHook),
                     delegate(CdeclAction original) { _reInitGameObjects = original; });
 
+                InstallEvent<CdeclAction>(SpecUpdateMouse,
+                    new CdeclAction(UpdateMouseHook),
+                    delegate(CdeclAction original) { _updateMouse = original; });
+
                 // MissionStart/MissionEnd are not backed by a detour: the game function is
                 // called once per frame and its transitions are turned into events.
                 string reason;
@@ -456,6 +469,15 @@ namespace GTASDK
         public static int HookCount
         {
             get { lock (InstallLock) return Hooks.Count; }
+        }
+
+        /// <summary>
+        /// True when the <c>CPad::UpdateMouse</c> gate could be installed. <c>UiMode</c> uses it
+        /// to choose between the hook and the <c>MouseAssociated</c> fallback.
+        /// </summary>
+        internal static bool MouseLookGateAvailable
+        {
+            get { lock (InstallLock) return _updateMouse != null; }
         }
 
         /// <summary>
@@ -567,6 +589,7 @@ namespace GTASDK
                 _hudDraw = null;
                 _printMap = null;
                 _reInitGameObjects = null;
+                _updateMouse = null;
                 _isPlayerOnAMission = null;
                 _missionStateSeeded = false;
                 _onMission = false;
@@ -662,6 +685,25 @@ namespace GTASDK
             if (_reInitGameObjects != null)
                 _reInitGameObjects();
             RaiseEvent(RestartGame);
+        }
+
+        /// <summary>
+        /// Gate of <c>CPad::UpdateMouse</c>. The original always runs (it is what samples the
+        /// mouse and feeds <see cref="Game.Mouse"/>), but while a <c>UiMode</c> is active its
+        /// pad-facing result is copied for the mod and then zeroed, so the game cannot move the
+        /// camera or fire. The original is reached through the trampoline, never through the
+        /// hooked address (that would recurse).
+        /// </summary>
+        private static void UpdateMouseHook()
+        {
+            if (_updateMouse != null)
+                _updateMouse();
+
+            if (!GameMouse.SuppressLook)
+                return;
+
+            GameMouse.CaptureSuppressedMouse();
+            GameMouse.ZeroPadMouseState();
         }
         #endregion
 

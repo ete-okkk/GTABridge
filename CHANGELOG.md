@@ -5,6 +5,43 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Ratón y UI (Fase 3, núcleo validado en partida el 2026-12-03)
+
+> Validado con `VCGameplayDemo` 0.7.3 y `gtasdk-2026-12-03_212024.log`: cursor al instante,
+> recentrado al abrir, look/disparo bloqueados y `CLICK: ...` de izquierdo, derecho, central y
+> rueda arriba/abajo. El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, demo 0.7.4) se validaron
+> además `Captured` con **N** (`ClipCursor` + recentrado), el menú de pausa y `Alt+Tab` (clip
+> liberado al perder foco y reaplicado al volver). Queda el resto de la matriz de casos límite
+> (pantalla completa exclusiva, anidado, Wasted/Busted, guardar/cargar, coche/cutscene y 50
+> toggles); ver `PLAN.md` §2.3.
+
+- **`Game.Mouse`** (`GameMouse`): `Position` en píxeles de cliente (`GetCursorPos` +
+  `ScreenToClient`), `Delta` por frame, `IsDown`/`JustPressed`/`JustReleased`, `Visible`,
+  `Captured` y `ResetDelta`.
+- **`Visible`/`Captured`**: `ShowCursor` re-afirmado cada frame (VC lo vuelve a ocultar) +
+  detours en `user32!ShowCursor`/`SetCursor` mientras la UI manda (ignoran los `FALSE` del juego y
+  reponen `IDC_ARROW`), `ClipCursor` al rect de cliente + recentrado, clip liberado al perder el
+  foco y restauración en `ExitGame`/`RestartGame`. No toca el cursor del front-end
+  (`CMenuManager.MenuActive`).
+- **`UiMode`** (`GTASDK.Gameplay`): scope anidable que pide el cursor, lo centra al abrir y
+  suspende look/disparo; `Dispose` idempotente, inerte fuera de partida y cerrado por
+  `MissionScope`, `RestartGame`, `ExitGame`, `Wasted` y `Busted`.
+- **Gate del look**: hook en `CPad::UpdateMouse` 0x4AD820 (prólogo verificado contra el `.exe`).
+  Llama al original, copia `NewMouseControllerState` para `Game.Mouse` y pone a cero el estado de
+  pad que consume el juego. Si el prólogo no coincide, `UiMode` usa `MouseAssociated = false` y lo
+  restaura.
+- **`CPad.NewMouseControllerState`/`OldMouseControllerState`** (0x94D788/0x936908) expuestos como
+  wrappers de solo lectura.
+- **`VCGameplayDemo` 0.7.4**, teclas **X** y **N**: **X** alterna `UiMode`, muestra posición,
+  delta y botones y deja `CLICK: izquierdo/derecho/central pulsado/soltado` en el log por cada
+  flanco; con la UI abierta, **N** alterna `Captured` para validar `ClipCursor` y su liberación al
+  perder el foco (0.7.3 fue la versión que cerró el núcleo con **X**). **`GTASDKNET.Smoke`** añade
+  `CheckMouse` (posición, `Visible` ida y vuelta, `UiMode` abierto y cerrado). Tests offline nuevos
+  (`MouseTests`).
+- **Botones**: además de `NewMouseControllerState`, `Poll` fusiona el estado físico con
+  `GetAsyncKeyState` cuando la ventana del juego está en primer plano, porque
+  `CPad::UpdateMouse` tiene salidas tempranas que pueden saltarse la copia de un frame.
+
 ### Catálogo Sanny (Fase 1, catálogo con clase completo)
 
 - **612 wrappers generados** (antes 189) en `GTASDKNET/Gameplay/Generated/Commands/` (39 ficheros)

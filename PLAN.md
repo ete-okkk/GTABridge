@@ -15,8 +15,10 @@
 > → 36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
 > con las 14 familias ejercitadas a pie y con coche.
 >
-> **Siguiente:** **Fase 3 (ratón/UI)** — brief completo para el agente que la tome en **§2.3**.
-> La Fase 2 (CLEO + cutscenes) es independiente y puede hacerse antes o después.
+> **Siguiente:** **Fase 3 (ratón/UI)** — núcleo **validado en partida** (demo 0.7.3, tecla **X**)
+> el 2026-12-03 (`gtasdk-2026-12-03_212024.log`): cursor al instante, recentrado, bloqueo de
+> look/disparo y clics L/R/M + rueda. Queda la matriz de casos límite (brief en **§2.3**). La
+> Fase 2 (CLEO + cutscenes) es independiente y puede hacerse antes o después.
 
 ---
 
@@ -133,7 +135,7 @@ validan antes de llamar. `ZoneKey` se queda solo para `Zone.At`. Detalle en §5.
 |---|---|---|---|---|
 | **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (612 generados + 172 `CoveredBy` + 44 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
 | **2** | **Paridad CLEO Redux + clases restantes** | ~900 comandos, sin huecos del catálogo elegido | 2–3 semanas | ⬜ No empezada |
-| **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego (**brief listo en §2.3**) | 1–2 semanas | ⬜ Siguiente |
+| **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego (**brief en §2.3**) | 1–2 semanas | 🟢 Núcleo validado en partida; falta matriz |
 | **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTASDK, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
 
 Total realista: **~8–12 semanas para `Ported`** y **3–4 meses para un `Verified` amplio**.
@@ -195,6 +197,37 @@ Se puede adelantar por clases si un mod concreto necesita `Cutscene` o `CarGener
 pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a los mods a
 "hackear" `ShowCursor` a mano y acaba con el cursor duplicado, pegado o con la cámara girando.
 
+> **Estado (núcleo validado en partida el 2026-12-03, `gtasdk-2026-12-03_212024.log`):**
+> `Game.Mouse`, `Visible`/`Captured`, `UiMode` y el gate en `CPad::UpdateMouse` están en el árbol
+> (demo 0.7.3). Confirmado en partida: cursor visible/oculto **al instante**, recentrado al abrir,
+> look y disparo bloqueados, y `IsDown`/`JustPressed`/`JustReleased` de izquierdo, derecho, central
+> y rueda arriba/abajo (líneas `CLICK: ...`). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, demo
+> **0.7.4**) se validaron además **`Captured`** con **N** (`ClipCursor` + recentrado), el **menú de
+> pausa** (no pisa el cursor del front-end y libera el clip) y **`Alt+Tab`** (clip liberado al
+> perder el foco y reaplicado al volver, seis ciclos). Queda la matriz restante de abajo; no bloquea
+> el uso normal de la API.
+
+**Pendiente para retomar la Fase 3 (solo la matriz; el código ya está):**
+
+1. **Ventana vs pantalla completa**: repetir con y sin `III.VC.SA.WindowedMode.asi`. En fullscreen
+   exclusivo el cursor del sistema no se compone: comprobar que el `+` de respaldo sigue y decidir
+   si se documenta como limitación o se añade un cursor propio con `D3D8Overlay`.
+2. **Menú de pausa** (`CMenuManager.MenuActive`) con `UiMode` abierto: ✅ **validado el 2026-12-04**
+   (`gtasdk-2026-12-04_085631.log`): no pisa el cursor del front-end y el clip se libera y se
+   reaplica al cerrar el menú.
+3. **Anidado y ciclo de vida**: dos scopes a la vez, `UiMode` abierto cuando termina `MissionScope`
+   o la misión; `Wasted`/`Busted`.
+4. **Guardar/cargar y salir**: sin cursor fantasma, sin cámara bloqueada. El AV al cerrar **con
+   F7** es el preexistente de `SpawnVehicle` (§5.31), no de esta fase; probar el cierre sin smoke.
+5. **Contextos**: a pie, en coche (look con ratón) y durante una cutscene.
+6. **Estrés**: 50 toggles de `Visible`/`Captured` seguidos (contador de `ShowCursor` equilibrado) y
+   `Alt+Tab`. El demo **0.7.4** trae **N** (con la UI abierta) para `Captured`; ✅ `Alt+Tab` y
+   `ClipCursor` validados el 2026-12-04 (seis ciclos de foco), falta la ráfaga de 50.
+7. **Botones X1/X2**: solo si el ratón de prueba los tiene; el estado sale de
+   `CMouseControllerState.Bmx1/Bmx2` y del `GetAsyncKeyState` de `VK_XBUTTON1/2`.
+8. **Delta en fullscreen exclusivo**: si el juego recentra el cursor cada frame, `Position` puede
+   quedarse clavada; medir y, si pasa, acumular el delta crudo de `CPad::UpdateMouse`.
+
 **Punto de partida (ya existe, no hay que envolver nada nuevo):**
 
 | Pieza | Dónde | Datos |
@@ -214,7 +247,7 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
 | Overlay para dibujar cursor | `ViceCity/D3DOverlay.cs` (`D3D8Overlay.EndScene`) | opcional, si se quiere un cursor propio |
 | Eventos | `GameEvents.GameProcess/Draw/DrawHud/RestartGame/ExitGame` | para refrescar estado y limpiar |
 
-**Entregable de API (propuesta; ajústala si el código pide otra cosa, pero no la compliques):**
+**Entregable de API (implementado; `GameMouse` es una instancia única como `GameInput`, así que se usa como `Game.Mouse`):**
 
 ```csharp
 namespace GTASDK
@@ -222,15 +255,16 @@ namespace GTASDK
     public enum MouseButton { Left, Right, Middle, WheelUp, WheelDown, X1, X2 }
 
     /// <summary>Ratón del sistema y del juego. Todo en el hilo del juego.</summary>
-    public static class GameMouse      // expuesto como Game.Mouse
+    public sealed class GameMouse      // instancia única: Game.Mouse
     {
-        public static bool Visible { get; set; }      // ShowCursor balanceado (contador propio)
-        public static bool Captured { get; set; }     // ClipCursor a la ventana + recentrado
-        public static CVector2D Position { get; }     // píxeles de ventana, no de mundo
-        public static CVector2D Delta { get; }        // movimiento de ESTE frame, sin escalar
-        public static bool IsDown(MouseButton button);
-        public static bool JustPressed(MouseButton button);
-        public static void ResetDelta();              // = CPad.ClearMouseHistory + delta 0
+        public bool Visible { get; set; }      // ShowCursor balanceado (contador propio)
+        public bool Captured { get; set; }     // ClipCursor a la ventana + recentrado
+        public CVector2D Position { get; }     // píxeles de ventana, no de mundo
+        public CVector2D Delta { get; }        // movimiento de ESTE frame, sin escalar
+        public bool IsDown(MouseButton button);
+        public bool JustPressed(MouseButton button);
+        public bool JustReleased(MouseButton button);
+        public void ResetDelta();              // = CPad.ClearMouseHistory + delta 0
     }
 }
 
@@ -312,13 +346,16 @@ idempotente: dos `Dispose()` no deben desbalancear el contador.
 **Criterio de cierre (regla 12: en partida, no solo compilando):**
 
 - [ ] `Mouse.Visible`/`Captured` conmutan al instante, sin el retardo de `ShowCursor` y sin
-      desbalancear el contador (50 toggles + `Alt+Tab`).
-- [ ] Con `UiMode` activo, mover el ratón no mueve la cámara ni dispara; al salir, el look vuelve
-      sin salto (gracias a `ClearMouseHistory`).
+      desbalancear el contador (50 toggles + `Alt+Tab`). ✅ Instantáneo y `Alt+Tab` validados el
+      2026-12-04; falta la ráfaga de 50.
+- [x] Con `UiMode` activo, mover el ratón no mueve la cámara ni dispara; al salir, el look vuelve
+      sin salto (gracias a `ClearMouseHistory`). Validado el 2026-12-03.
 - [ ] Matriz de la lista anterior sin AV, sin cursor fantasma y sin cursor capturado al salir.
-- [ ] Build `-warnaserror`, tests y `--check` limpios; `--check` **no** se toca (el ratón no entra
+      ✅ `Captured`, menú de pausa y `Alt+Tab` (2026-12-04); faltan fullscreen, anidado,
+      Wasted/Busted, guardar/cargar y coche/cutscene.
+- [x] Build `-warnaserror`, tests y `--check` limpios; `--check` **no** se toca (el ratón no entra
       en el catálogo Sanny).
-- [ ] Demo (tecla **X**) y smoke con evidencia en el log; documentación y `api.json` al día.
+- [x] Demo (teclas **X**/**N**) y smoke con evidencia en el log; documentación y `api.json` al día.
 
 **Trampas que ya conocemos y aplican aquí:** hooks en campo estático (EasyHook los suelta desde el
 finalizer) y trampolín para no recursar; nada de `Span<T>`; nada de hilos propios; nada de
@@ -326,9 +363,10 @@ finalizer) y trampolín para no recursar; nada de `Span<T>`; nada de hilos propi
 el prólogo de la función no coincide con el build, **no** instalar el hook y reportarlo
 (`PluginEventsManager.Report`), como ya hace `GameEvents`.
 
-**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `U T C R G B V P F Y` (GameplayDemo),
+**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `U T C R G B V P F Y X N` (GameplayDemo),
 `J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H` (Trainer), `F6` y
-`Shift+F6` (GameDemo), `F7` (Smoke). Libres para la demo: `A D E I M N Q S W X Z` — usa **X**.
+`Shift+F6` (GameDemo), `F7` (Smoke). Libres para la demo: `A D E I M Q S W Z`. **X** es la de
+`UiMode` desde 0.7.2 y **N** alterna `Captured` desde 0.7.4.
 
 ### 2.4 Fase 4 — cierre y experiencia de modder
 

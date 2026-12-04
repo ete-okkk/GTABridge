@@ -47,8 +47,16 @@ y sus métodos llaman a las funciones del binario.
   `gtasdk-2026-12-03_195516.log` con coche, demo **0.7.1**, tecla **Y**): 38 clases Sanny → 36
   tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo
   (`Math`, `Cutscene` y compañía, en `coverage.json`), con las 14 familias de la demo
-  ejercitadas sin AV. Lo siguiente es `Mouse`/`UiMode` (`Fase 3`) o la Fase 2 (cutscenes +
-  paridad CLEO). Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
+  ejercitadas sin AV. Lo siguiente es `Mouse`/`UiMode` (`Fase 3`): **núcleo validado en partida**
+  el 2026-12-03 (`gtasdk-2026-12-03_212024.log`, demo **0.7.3**, tecla **X**): `Game.Mouse`,
+  `Visible`/`Captured`, `UiMode`, gate en `CPad::UpdateMouse`, cursor al instante, recentrado y
+  `CLICK: ...` de L/R/M y rueda. La demo **0.7.4** añade **N** para alternar `Captured` con la UI
+  abierta (`ClipCursor`). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`) quedaron validados
+  `Captured`, el menú de pausa y `Alt+Tab` (clip liberado al perder foco y reaplicado al volver).
+  Queda la matriz restante (pantalla completa exclusiva, anidado, Wasted/Busted, guardar/cargar,
+  coche/cutscene y 50 toggles), listada en [`PLAN.md`](PLAN.md) §2.3; después, la Fase 2
+  (cutscenes + paridad CLEO).
+  Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
   `True` en partida nueva) y los wrappers que siguen `Generated` hasta que se ejerciten.
   Detalle en §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en
   [`PLAN.md`](PLAN.md).

@@ -71,6 +71,29 @@ namespace GTASDK.ViceCity
         }
         #endregion
 
+        #region Mouse state (static globals, gta-vc.exe 1.0 EN)
+        /// <summary>Raw mouse state of the frame, written by <see cref="UpdateMouse"/>.</summary>
+        private const int NewMouseControllerStateAddress = 0x94D788;
+        /// <summary>Raw mouse state of the previous frame.</summary>
+        private const int OldMouseControllerStateAddress = 0x936908;
+
+        /// <summary>
+        /// Mouse buttons and axes the game sampled this frame. Read it instead of calling
+        /// <c>CMousePointerStateHelper.GetMouseSetUp</c> again: the game already consumed the
+        /// movement of the frame, so a second call would desynchronise the look.
+        /// </summary>
+        public static CMouseControllerState NewMouseControllerState
+        {
+            get { return Memory.ReadStruct<CMouseControllerState>(NewMouseControllerStateAddress); }
+        }
+
+        /// <summary>Mouse state of the previous frame (compare it with <see cref="NewMouseControllerState"/>).</summary>
+        public static CMouseControllerState OldMouseControllerState
+        {
+            get { return Memory.ReadStruct<CMouseControllerState>(OldMouseControllerStateAddress); }
+        }
+        #endregion
+
         #region Static (cdecl) functions
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _GetPad(int padNumber);

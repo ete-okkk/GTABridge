@@ -56,6 +56,7 @@ public sealed class MiConfig
 | `Game.World` | `GameWorld` | `PlayerPosition`, `FindGroundZ`, `HasLineOfSight`, `Add`/`Remove`. |
 | `Game.Radar` | `GameRadar` | `AddCoordBlip`, `AddEntityBlip`, `RemoveBlip`. |
 | `Game.Hud` | `GameHud` | `Print`, `PrintCentered`, `Measure`, `LineHeight` (desde `OnDraw`). |
+| `Game.Mouse` | `GameMouse` | `Position`, `Delta`, `IsDown`/`JustPressed`, `Visible`, `Captured`, `ResetDelta`. |
 | `Game.SpawnVehicle(...)` | `CVehicle` o `null` | Crea delante del jugador con la clase correcta; no hay que tocar `CStreaming`. |
 
 Atajos que añade la fachada a los wrappers existentes:
@@ -155,6 +156,57 @@ LogOverlay.Lines = 8;      // 1..40
 LogOverlay.Scale = 0.7f;
 ```
 
+## Ratón y modo UI: `Game.Mouse` + `UiMode`
+
+`Game.Mouse` expone el ratón del sistema y del juego, ya muestreado una vez por frame:
+
+```csharp
+CVector2D pos = Game.Mouse.Position;          // píxeles de cliente, no unidades de mundo
+CVector2D delta = Game.Mouse.Delta;           // movimiento de ESTE frame
+if (Game.Mouse.JustPressed(MouseButton.Left))
+    Seleccionar(pos);
+
+bool visible = Game.Mouse.Visible;            // petición, con contador propio de ShowCursor
+bool captured = Game.Mouse.Captured;          // ClipCursor a la ventana + recentrado
+```
+
+- `Position` sale de `GetCursorPos` + `ScreenToClient` sobre la ventana del juego.
+- `Delta` es la diferencia de posición entre frames; `ResetDelta()` la pone a cero y llama a
+  `CPad::ClearMouseHistory`, que es lo que evita el salto de cámara al entrar o salir de una UI.
+- Los botones y la rueda salen del estado que el juego muestrea en `CPad::UpdateMouse`; no se
+  vuelve a llamar a `GetMouseSetUp` (consumiría el movimiento del frame). Como
+  `CPad::UpdateMouse` puede saltarse la copia en un frame (pads refrescándose, dispositivo
+  DirectInput no adquirido), los botones se fusionan con `GetAsyncKeyState` mientras la ventana del
+  juego está en primer plano; la rueda sigue viniendo del juego.
+- `Visible` se re-afirma en cada frame (`ShowCursor` + `SetCursor(IDC_ARROW)`) porque VC vuelve a
+  ocultar el cursor durante el juego. Además, mientras la UI manda, se enganchan
+  `user32!ShowCursor`/`SetCursor` para ignorar los `FALSE` del juego y reponer la flecha; con el
+  menú del juego abierto los detours dejan pasar todo.
+
+Para menús, mapas o inventarios, envuelve el bloque con `UiMode`:
+
+```csharp
+using (GTASDK.Gameplay.UiMode.Begin())
+{
+    // dibuja el menú y lee Game.Mouse
+}
+// cursor y look restaurados; la cámara no da un salto
+```
+
+Mientras el scope vive, `CPad::UpdateMouse` sigue muestreando el ratón (para `Game.Mouse`) pero su
+estado de pad se pone a cero: mover el ratón **no** gira la cámara ni dispara. Los scopes se pueden
+anidar; el primero pide el cursor y el último lo devuelve. Al abrir el primero, el cursor se centra
+en la ventana: ocultarlo no lo congela, así que sin eso la siguiente UI empezaría donde haya
+quedado el cursor invisible. `MissionScope`, `RestartGame`, `ExitGame`, `Wasted` y `Busted` cierran
+cualquier UI abierta, así que una carga o una muerte no dejan cursor fantasma ni cámara bloqueada.
+Si el build no permite enganchar `CPad::UpdateMouse`, `UiMode` cae a `MouseAssociated = false` y lo
+restaura al cerrar.
+
+`UiMode.Begin()` fuera de partida (menú principal, carga, fundido de muerte) devuelve un scope
+inerte: se puede usar siempre con `using` sin comprobar `Game.IsPlaying`.
+
+> No lo usa el front-end: con `CMenuManager.MenuActive`, `Game.Mouse.Visible` no toca el cursor del
+> juego. El mod dibuja su propia UI con `Text`/`Game.Hud` o el overlay D3D8.
 ## Configuración por plugin
 
 `Settings.Get<T>()` busca, junto al ensamblado que declara la clase de ajustes (normalmente la

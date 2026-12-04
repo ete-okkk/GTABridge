@@ -1,5 +1,5 @@
 {
- "count": 436,
+ "count": 439,
  "types": [
   {
    "id": "_CMatrix",
@@ -35638,6 +35638,28 @@
      "isStatic": true,
      "summary": "True only on the frame the key was released: up now, down on the previous frame.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "NewMouseControllerState",
+     "type": "CMouseControllerState",
+     "accessors": "get;",
+     "sig": "public static CMouseControllerState NewMouseControllerState { get; }",
+     "isStatic": true,
+     "summary": "Mouse buttons and axes the game sampled this frame. Read it instead of calling CMousePointerStateHelper.GetMouseSetUp again: the game already consumed the movement of the frame, so a second call would desynchronise the look.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "OldMouseControllerState",
+     "type": "CMouseControllerState",
+     "accessors": "get;",
+     "sig": "public static CMouseControllerState OldMouseControllerState { get; }",
+     "isStatic": true,
+     "summary": "Mouse state of the previous frame (compare it with ).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -78885,6 +78907,17 @@
     },
     {
      "kind": "property",
+     "name": "Mouse",
+     "type": "GameMouse",
+     "accessors": "get;",
+     "sig": "public static GameMouse Mouse { get; }",
+     "isStatic": true,
+     "summary": "Mouse position, delta and buttons, plus the cursor requests ( / ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "World",
      "type": "GameWorld",
      "accessors": "get;",
@@ -79883,6 +79916,134 @@
      "sig": "public bool IsKeyJustReleased(Keys key)",
      "isStatic": false,
      "summary": "True only on the frame the key was released.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "GameMouse",
+   "name": "GameMouse",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "Mouse of the system and of the game, exposed as . Everything is sampled once per frame from the game process (after CGame::Process ), so is the movement of this frame and / are real edges. Read it from OnTick / OnDraw or from a script, like the rest of the facade. Cursor ownership. and are requests, not direct Win32 calls. The SDK keeps its own ShowCursor balance (Win32 counts calls per thread, so calling it with true/false at random ends up with a duplicated or invisible cursor), and never touches the cursor while the front-end menu is open ( CMenuManager.MenuActive ). On and both requests are dropped and the cursor and the clip are restored, so a crash or a load cannot leave the game with a ghost cursor.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/GameMouse.cs",
+   "line": 152,
+   "members": [
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector2D",
+     "accessors": "get;",
+     "sig": "public CVector2D Position { get; }",
+     "isStatic": false,
+     "summary": "Cursor position in client pixels of the game window (not world units).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Delta",
+     "type": "CVector2D",
+     "accessors": "get;",
+     "sig": "public CVector2D Delta { get; }",
+     "isStatic": false,
+     "summary": "Mouse movement of this frame, in client pixels.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsDown",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "button",
+       "type": "MouseButton",
+       "mods": [],
+       "summary": "Button.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsDown(MouseButton button)",
+     "isStatic": false,
+     "summary": "True while the button (or wheel gesture) is held.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "JustPressed",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "button",
+       "type": "MouseButton",
+       "mods": [],
+       "summary": "Button.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool JustPressed(MouseButton button)",
+     "isStatic": false,
+     "summary": "True only on the frame the button went down.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "JustReleased",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "button",
+       "type": "MouseButton",
+       "mods": [],
+       "summary": "Button.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool JustReleased(MouseButton button)",
+     "isStatic": false,
+     "summary": "True only on the frame the button was released.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Visible",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool Visible { get; set; }",
+     "isStatic": false,
+     "summary": "True while the mod asks for the system cursor. The SDK balances ShowCursor itself and yields the cursor to the front-end while its menu is open; setting it to the value it already has is a no-op.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Captured",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool Captured { get; set; }",
+     "isStatic": false,
+     "summary": "True while the cursor is clipped to the client area of the game window and was recentred once. Like , the request is dropped on exit/restart.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ResetDelta",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ResetDelta()",
+     "isStatic": false,
+     "summary": "Forgets the movement accumulated so far and clears the history of the game, so entering/leaving a UI does not spin the camera with the jump of the cursor.",
      "returnsDoc": "",
      "note": ""
     }
@@ -121736,6 +121897,64 @@
    "size": null
   },
   {
+   "id": "MouseButton",
+   "name": "MouseButton",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK",
+   "base": null,
+   "summary": "System mouse button, including the two vertical wheel gestures.",
+   "remarks": "",
+   "file": "GTASDKNET/Base/GameMouse.cs",
+   "line": 8,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Left",
+     "value": "0",
+     "num": 0,
+     "summary": ""
+    },
+    {
+     "name": "Right",
+     "value": "1",
+     "num": 1,
+     "summary": ""
+    },
+    {
+     "name": "Middle",
+     "value": "2",
+     "num": 2,
+     "summary": ""
+    },
+    {
+     "name": "WheelUp",
+     "value": "3",
+     "num": 3,
+     "summary": ""
+    },
+    {
+     "name": "WheelDown",
+     "value": "4",
+     "num": 4,
+     "summary": ""
+    },
+    {
+     "name": "X1",
+     "value": "5",
+     "num": 5,
+     "summary": ""
+    },
+    {
+     "name": "X2",
+     "value": "6",
+     "num": 6,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "MoveLimbResult",
    "name": "MoveLimbResult",
    "kind": "enum",
@@ -160522,6 +160741,66 @@
      "isStatic": false,
      "summary": "Nombre del TXD (m_szName, char[20]).",
      "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "UiMode",
+   "name": "UiMode",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTASDK.Gameplay",
+   "base": "IDisposable",
+   "summary": "Temporary UI mode: while it is alive the game stops moving the camera and firing with the mouse, and the system cursor is shown for the mod's own menus, maps or inventories. using (UiMode.Begin()) { // draw the menu and read Game.Mouse... } // cursor restored, look restored, no jump Scopes are nestable: the first takes the cursor and suspends the look, the last gives everything back. When a is active the UI is closed with it, and a game restart, exit, death or arrest also restores the cursor (a load must never leave a ghost cursor or a blocked camera). The first scope also centres the cursor in the game window: hiding it does not freeze it, so otherwise the next menu would start wherever the invisible cursor wandered to. The gate is the CPad::UpdateMouse detour of . If it could not be installed (an unexpected build), falls back to CControllerConfigManager.MouseAssociated = false , which is restored on the last .",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/UiMode.cs",
+   "line": 35,
+   "members": [
+    {
+     "kind": "property",
+     "name": "IsActive",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsActive { get; }",
+     "isStatic": true,
+     "summary": "True while at least one UI scope is open.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Depth",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Depth { get; }",
+     "isStatic": true,
+     "summary": "Number of nested calls currently open.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Begin",
+     "returns": "UiMode",
+     "params": [],
+     "sig": "public static UiMode Begin()",
+     "isStatic": true,
+     "summary": "Enters UI mode. Returns an inert scope when a game is not being played (main menu, loading, death fade), so callers can always use using without checking.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Dispose",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Dispose()",
+     "isStatic": false,
+     "summary": "Leaves UI mode. Idempotent: disposing twice (or after a world reset) is harmless.",
+     "returnsDoc": "",
      "note": ""
     }
    ],

@@ -918,6 +918,81 @@ entidades, no deshace ajustes globales.
   fuera de rango. Y un `False` de una sesión no demuestra que la llamada sea correcta (aquí
   leía memoria no mapeada por suerte).
 
+### 5.30 El cursor del sistema se vuelve a ocultar cada frame
+
+`ShowCursor(TRUE)` una sola vez **no** basta en VC: el juego (o el Windowed Mode) vuelve a ocultar
+el cursor durante el frame, así que la petición de `Game.Mouse.Visible` se queda en "coordenadas
+sí, cursor no". Medido en partida el 2026-12-03: con `UiMode` activo, `Game.Mouse.Position` cambia
+y el look está bloqueado, pero el cursor no se ve.
+
+**Solución:** `Visible` no es un `ShowCursor(TRUE)` de una sola vez. En cada `GameProcess` y en
+`DrawHud`, mientras la petición siga viva y la ventana esté en primer plano:
+- `ShowCursor(TRUE)` hasta que el contador llegue a 0; si ya estaba visible (>= 0), se deshace el
+  incremento para que el contador no crezca.
+- `SetCursor(LoadCursor(NULL, IDC_ARROW))` para reponer la flecha que el `WM_SETCURSOR` del juego
+  deja en `NULL`.
+
+Eso solo no basta: VC vuelve a ocultarlo **después** del re-assert, así que el cursor aparece un
+instante y desaparece (parpadeo). Por eso `GameMouse` instala, la primera vez que un mod pide
+`Visible`, dos detours en `user32!ShowCursor` y `user32!SetCursor`:
+- con la UI activa y sin menú, ignora los `ShowCursor(FALSE)` del juego;
+- sustituye `SetCursor(NULL)` por `IDC_ARROW`.
+Con el front-end abierto (`MenuActive`) los detours dejan pasar todo: el menú conserva su cursor.
+Al soltar, `ShowCursor(FALSE)` hasta quedar por debajo de 0.
+
+**Pantalla completa:** en fullscreen exclusivo de D3D8 el cursor del sistema no se compone sobre
+el swap chain, así que `ShowCursor`/`SetCursor` pueden devolver éxito sin que se vea nada. Para ese
+caso la demo 0.7.3 dibuja un `+` rojo en `OnDraw` con `Game.Hud` en la posición de `Game.Mouse`
+(cursor de respaldo); un mod puede dibujar su propia flecha con el overlay D3D8.
+
+**Evidencia:** `gtasdk-2026-12-03_203251.log` (X a las 20:33:22, `UiMode: activo`, coordenadas
+cambiando, sin cursor) y la pasada de revalidación posterior. El usuario confirmó el 2026-12-03 que
+con los detours el cursor se muestra y se oculta **al instante** (los `SetCursor` del juego ya no lo
+borran a mitad de frame).
+
+### 5.31 Cerrar con el smoke: la AV es de `gta-vc.exe`, no del ratón
+
+Al cerrar por el menú después de **F7**, `crash-20261203-203357`: AV `0xC0000005` en
+`0x006657E8` (`.text` de `gta-vc.exe`; `mov esi,[edi+0x10]` con `edi = 0`) y últimos breadcrumbs
+`Game.SpawnVehicle: creando modelo #141/#191`. El **mismo patrón** ya estaba el 2026-12-02
+(`crash-20261202-140159`, AV en `0x00649BA8`, mismos breadcrumbs), antes de la Fase 3. Es un fallo
+de cierre de la partida con los vehículos que crea el smoke (que se sacan del mundo pero dejan el
+slot de la pool hasta salir), no del hook del ratón. Queda como deuda aparte.
+
+### 5.32 Los botones del ratón: `0x94D788` + fusión con `GetAsyncKeyState`
+
+`CPad::UpdateMouse` (0x4AD820) escribe los siete botones en `0x94D788..0x94D78E`
+(`Lmb`, `Rmb`, `Mmb`, `WheelUp`, `WheelDown`, `Bmx1`, `Bmx2`) al final del frame, desde los bytes
+que devuelve `CMousePointerStateHelper::GetMouseSetUp` (`& 0x80`, o sea 0/0x80) y el delta de rueda.
+El desensamblado lo confirma:
+
+```
+0x4AD9B9  A2 88 D7 94 00   mov [0x94D788], al   ; Lmb
+0x4AD9C8  88 15 89 D7 94 00 mov [0x94D789], dl  ; Rmb
+...
+0x4ADA01  A2 8E D7 94 00   mov [0x94D78E], al   ; Bmx2
+```
+
+El detour copia ese estado **después** de llamar al original, así que `Game.Mouse` lo ve aunque
+luego se ponga a cero para que el juego no gire la cámara.
+
+Pero el mismo `CPad::UpdateMouse` tiene salidas tempranas (`[0x813D3C]`, `GetMouseSetUp < 0`) que
+pueden saltarse la copia en un frame; con el estado del pad a cero, ese frame se leería como "todo
+suelto". Para que un clic no se pierda, `Poll` **fusiona** el estado del juego con
+`GetAsyncKeyState(VK_LBUTTON/VK_RBUTTON/VK_MBUTTON/VK_XBUTTON1/2)`, y solo si el juego está en
+partida y su ventana está en primer plano (un clic en otra ventana no cuenta). La rueda sigue
+viniendo del estado del juego (no es una tecla).
+
+**Demo 0.7.3:** cada flanco de `JustPressed`/`JustReleased` deja una línea
+`GTASDK.Gameplay: CLICK: izquierdo pulsado/soltado` en el log y un rótulo verde 2 s junto al `+`;
+el estado mantenido (`L/R/M/W+/W-/X1/X2`) se dibuja cada frame al lado del cursor. La línea de
+estado de 500 ms sola se perdía los clics normales (un clic dura menos que el muestreo).
+
+**Validado en partida (2026-12-03 21:20, `gtasdk-2026-12-03_212024.log`):** `CLICK: izquierdo`,
+`derecho`, `central`, `rueda arriba` y `rueda abajo` con sus flancos pulsado/soltado; el cursor
+aparece y se oculta al instante (`GameMouse: cursor visible` / `cursor oculto`) y el cierre es
+limpio (sin F7). X1/X2 no se probaron (el ratón de la sesión no los tiene).
+
 ---
 
 ## 6. Validación
@@ -1372,12 +1447,107 @@ partida guardada sin terminar», no «terminé la historia»).
 **Lo que queda abierto (no bloquea la fase):** `HasSaveGameFinished` (arriba) y los wrappers que
 solo están `Generated` hasta que un mod o el smoke los ejercite.
 
+## 6.13 Fase 3 - ratón / UI (núcleo validado en partida; falta la matriz)
+
+**Implementado** (compila, 153 tests y `CommandGen --check` limpios; falta la pasada en partida):
+
+- `Game.Mouse` (`Base/GameMouse.cs`): `Position` (`GetCursorPos` + `ScreenToClient`), `Delta`
+  (posición del frame menos la anterior), `IsDown`/`JustPressed`/`JustReleased`, `Visible`,
+  `Captured` y `ResetDelta`.
+- `CPad.NewMouseControllerState`/`OldMouseControllerState` (0x94D788/0x936908) como fuente de
+  botones y rueda. **No** se vuelve a llamar a `GetMouseSetUp`: el juego ya consumió el
+  movimiento del frame.
+- `Visible` con contador propio de `ShowCursor` y `Captured` con `ClipCursor` al rect de cliente
+  + `SetCursorPos` al centro. El clip se suelta si la ventana pierde el foco y el cursor del
+  front-end (`CMenuManager.MenuActive`) no se toca.
+- Gate del look: hook en `CPad::UpdateMouse` 0x4AD820 (prólogo `53 83 EC 20 89`). Llama al
+  original, copia `NewMouseControllerState` para `Game.Mouse` y pone a cero `PCTempMouseState` de
+  los dos pads y el estado del ratón que consume el juego. Si el prólogo no coincide, `UiMode`
+  usa `MouseAssociated = false` como plan B y lo restaura.
+- `UiMode` (`Gameplay/UiMode.cs`): anidable, `Depth`/`IsActive`, `Dispose` idempotente, inerte
+  fuera de partida, limpieza con `MissionScope` y `RestartGame`/`ExitGame`/`Wasted`/`Busted`.
+- **`VCGameplayDemo`** 0.7.4, teclas **X** y **N**: **X** alterna `UiMode` con posición/delta/
+  botones en pantalla, `CLICK: ...` por cada flanco y crosshair de respaldo para fullscreen; con la
+  UI abierta, **N** alterna `Captured` (`ClipCursor` al cliente + liberación al perder foco).
+- Smoke con `CheckMouse` (posición, ida y vuelta de `Visible`, `UiMode` abierto/cerrado).
+- Tests offline de la parte pura (`MouseTests`: delta, reset, edges, rueda, botones y el mapeo de
+  los siete `MouseButton`).
+
+**Primera pasada en partida (2026-12-03 20:32, `gtasdk-2026-12-03_203251.log`):**
+
+- Gate OK: `hooks: 11` (los 10 anteriores + `UpdateMouse`); **X** abre y cierra `UiMode` y mover el
+  ratón **no** gira la cámara ni dispara. `Game.Mouse.Position` cambia y el smoke da
+  `Game.Mouse.Position no NaN` y `UiMode` abierto/cerrado.
+- El cursor parpadeaba con el re-assert por frame → corregido con los detours de
+  `ShowCursor`/`SetCursor` (§5.30); el usuario confirmó que ahora aparece y se oculta al instante.
+- La UI se abre centrada: `UiMode.Begin` llama a `GameMouse.CenterCursor()` (ocultar el cursor no lo
+  congela). Confirmado en partida.
+- Al cerrar por el menú después del smoke salió una AV en `gta-vc.exe` (`0x006657E8`) con los
+  breadcrumbs de `SpawnVehicle`: es un fallo **preexistente** del cierre con los vehículos del
+  smoke, no del ratón (§5.31).
+
+**Segunda pasada en partida (2026-12-03 21:20, `gtasdk-2026-12-03_212024.log`):**
+
+- **X** → `GameMouse: detour de ShowCursor instalado`, `detour de SetCursor instalado`,
+  `cursor visible; ventana (1366,38)-(2806,885) pantalla 1366x768`; cerrar con X →
+  `cursor oculto` al instante.
+- Clics con la UI abierta: `CLICK: izquierdo pulsado/soltado`, `derecho`, `central` y
+  `rueda arriba/abajo` (los tres primeros con ambos flancos). Confirma que el estado del juego y
+  la fusión con `GetAsyncKeyState` llegan a `IsDown`/`JustPressed`/`JustReleased`.
+- Cierre limpio sin F7 (el AV del cierre es solo con el smoke, §5.31).
+
+**Tercera pasada en partida (2026-12-04 08:56, `gtasdk-2026-12-04_085631.log`, demo 0.7.4):**
+
+- **N** con la UI abierta → `GameMouse: clip activo (1366,38)-(2806,885); cursor al centro` y
+  `Captured = True` (tres veces en la sesión). El cursor queda atado a la ventana.
+- **Menú de pausa** con `Captured=True`: `GameMouse.Visible: menu del juego activo; el cursor lo
+  gestiona el juego` + `clip liberado`; al cerrar el menú, `clip activo` otra vez. El front-end
+  conserva su cursor.
+- **Alt+Tab** repetido (~60 s con seis ciclos): `clip liberado` al perder el foco y `clip activo`
+  al volver, sin AV. El rect pasó de `(1366,0)-(2806,900)` a `(1366,38)-(2806,885)` según el modo
+  de ventana y el clip siguió al rect correcto.
+- **X** cerró la UI con `Captured=True` → `cursor oculto` + `clip liberado` + `UiMode: cerrado`.
+- Clics L/R/M y rueda abajo, sin errores ni `crash-*`; limpieza final por **U**.
+
+**Falta (criterio de cierre, regla 12):**
+
+- [x] `Visible`/`Captured` al instante: cursor visible/oculto sin parpadeo y recentrado al abrir
+      (`gtasdk-2026-12-03_212024.log`).
+- [x] `Alt+Tab`: el clip se libera al perder el foco y se reaplica al volver
+      (`gtasdk-2026-12-04_085631.log`, seis ciclos).
+- [x] `Captured` real: **N** aplica `ClipCursor` al cliente y centra; el menú de pausa y el cierre
+      de `UiMode` lo liberan (`gtasdk-2026-12-04_085631.log`). El camino `N` → `Captured = False`
+      no se pulsó, pero la liberación pasó por las otras dos vías.
+- [ ] Estrés de 50 toggles seguidos: en la sesión hubo ~9 ciclos de **X** y 6 de foco, sin
+      desbalanceo visible, pero no los 50 del criterio.
+- [x] `UiMode` activo: el ratón no gira la cámara ni dispara; al salir el look vuelve sin salto
+      (visto el 2026-12-03).
+- [x] Clics izquierdo/derecho/central y rueda con `IsDown`/`JustPressed`/`JustReleased`
+      (`gtasdk-2026-12-03_212024.log`: `CLICK: ...` de cada botón). X1/X2 sin probar (el ratón de
+      la sesión no los tiene).
+- [x] Menú de pausa: no pisa el cursor del front-end y libera el clip
+      (`gtasdk-2026-12-04_085631.log`).
+- [ ] Matriz restante: pantalla completa exclusiva (con y sin Windowed Mode ASI), `UiMode`
+      anidado, fin de misión con la UI abierta, Wasted/Busted, cargar/guardar y a pie/en
+      coche/cutscene. El AV al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31).
+- [ ] Cursor en fullscreen exclusivo: el del sistema no se compone; decidir si se queda el `+`
+      de respaldo o se añade un cursor propio con `D3D8Overlay`.
+- [x] Evidencia en el log y `api.json` regenerado.
+
+**Riesgo abierto:** si en pantalla completa el juego recentra el cursor cada frame, `Position` podría
+quedarse clavada y habrá que acumular el delta crudo del juego. El emisor de la cámara se confirmó:
+el gate sobre `CPad::UpdateMouse` basta (el look no responde con la UI abierta), así que ese primer
+riesgo queda cerrado.
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
    catálogo con clase completo (612 generados + 172 `CoveredBy` + 44 excluidos = 828/828) y
-   ejercicio real de las 14 familias de la demo en dos sesiones (a pie y con coche). Lo que sigue
-   es la Fase 3 (`Mouse`/`UiMode`) o la Fase 2 (cutscenes + paridad CLEO), según prioridad.
+   ejercicio real de las 14 familias de la demo en dos sesiones (a pie y con coche). La **Fase 3**
+   (`Mouse`/`UiMode`) tiene el núcleo validado en partida (§6.13) y el 2026-12-04 se validaron
+   `Captured`, el menú de pausa y `Alt+Tab`; queda la matriz restante (pantalla completa exclusiva,
+   anidado, Wasted/Busted, guardar/cargar, coche/cutscene y el estrés de 50 toggles). Después queda
+   la Fase 2 (cutscenes + paridad CLEO).
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
@@ -1389,6 +1559,10 @@ solo están `Generated` hasta que un mod o el smoke los ejercite.
 6. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
    recuperar del histórico `VCTerritory` los `C3dMarkers` de las esquinas como extra de
    presentación, sin meterlo en la clase de lógica.
+7. **AV preexistente al cerrar con el smoke** (§5.31): los vehículos de `GTASDKNET.Smoke` se sacan
+   del mundo pero dejan su slot en la pool y el cierre revienta en `gta-vc.exe` (`0x006657E8`). Es
+   anterior a la Fase 3; aislarlo (liberar del todo los vehículos del smoke antes de salir) y
+   dejarlo sin AV.
 
 La Fase 1 ya no se bloquea por la Fase 0: el puente y el lote núcleo están validados. Lo que no
 se puede saltar es la validación de cada opcode nuevo antes de marcarlo `Verified`.

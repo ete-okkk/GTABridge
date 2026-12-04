@@ -37,15 +37,22 @@ namespace VCGameplayDemo
     ///     <see cref="CarGenerator"/> and <see cref="MapObject"/> (reads plus one object in a
     ///     scope). Key <b>Y</b> is free: <b>L</b> belongs to <c>VCVehicleSpawner</c> and the
     ///     loader warns about the collision.</item>
+    ///   <item>Toggle the mouse/UI mode with <b>X</b> (<see cref="UiMode"/>): the system cursor
+    ///     appears, moving the mouse does not turn the camera or fire, and the status line shows
+    ///     <see cref="Game.Mouse"/> position, delta and buttons; every left/right/middle click
+    ///     (and wheel gesture) is logged as <c>CLICK: ...</c> and drawn next to the crosshair.
+    ///     <b>X</b> again restores the look without a jump. With the UI open, <b>N</b> toggles
+    ///     <see cref="GameMouse.Captured"/> so the <c>ClipCursor</c> path (and its release when
+    ///     the window loses focus) can be exercised in the field.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.1", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,B,V,P,F,Y",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.4", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B,V,P,F,Y,X,N",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
-            "especiales, catálogo tipado (Fase 0), wrappers de Ped/Text y familias tipadas " +
-            "(Fase 1) y wait.")]
+            "especiales, catálogo tipado (Fase 0), wrappers de Ped/Text, familias tipadas " +
+            "(Fase 1), ratón/UI (Fase 3) y wait.")]
     public sealed class GameplayDemoScript : Script
     {
         private static readonly string[] ObjectCandidates =
@@ -71,12 +78,23 @@ namespace VCGameplayDemo
 
         private bool _stopRequested;
 
+        // Phase 3: the UI mode owns the cursor and suspends the mouse look while it is open.
+        private UiMode _uiMode;
+        private int _lastUiStatusMs;
+
+        // Last click (edge) seen while the UI is open. The periodic status line only samples
+        // every 500 ms, which misses normal clicks, so edges are also logged and drawn.
+        private string _lastClickLabel;
+        private int _lastClickMs;
+        private const int ClickLabelMs = 2000;
+
         // Keys the demo listens to. The Keyboard event is traced with the virtual-key code so
         // the log tells whether a press reached the SDK at all, even when the per-frame edge of
         // the main loop was not stepped (game paused, window unfocused...).
         private static readonly Keys[] WatchedKeys =
         {
-            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.Y
+            Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.Y, Keys.X,
+            Keys.N
         };
 
         /// <summary>
@@ -108,6 +126,11 @@ namespace VCGameplayDemo
         protected override void OnScriptStopped()
         {
             GameEvents.Keyboard -= OnKeyboard;
+            if (_uiMode != null)
+            {
+                _uiMode.Dispose();
+                _uiMode = null;
+            }
         }
 
         protected override IEnumerator Main()
@@ -181,7 +204,7 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
                 Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, " +
                     "B = estado, V = vehículos especiales, P = catálogo tipado, " +
-                    "F = Ped/Text, Y = familias tipadas, U = salir.", 9000);
+                    "F = Ped/Text, Y = familias tipadas, X = ratón/UI, U = salir.", 9000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -294,6 +317,73 @@ namespace VCGameplayDemo
                         yield return TypedFamiliesTour(car);
                     }
 
+                    if (Game.Input.IsKeyJustPressed(Keys.X))
+                    {
+                        // Phase 3: UI mode owns the cursor and suspends the look/fire. X toggles
+                        // it; the periodic print shows position, delta and buttons.
+                        if (_uiMode != null)
+                        {
+                            _uiMode.Dispose();
+                            _uiMode = null;
+                            Text.Print("UI: cerrada; el ratón vuelve a mover la cámara.", 3000);
+                            Diagnostics.Info("GTASDK.Gameplay: UiMode cerrado");
+                        }
+                        else
+                        {
+                            _uiMode = UiMode.Begin();
+                            _lastUiStatusMs = CTimer.TimeInMilliseconds;
+                            if (UiMode.IsActive)
+                            {
+                                Text.Print("UI activa: mueve el ratón (no gira la cámara) y haz clic " +
+                                    "para ver CLICK: ...; X para salir.", 6000);
+                                Diagnostics.Info("GTASDK.Gameplay: UiMode activo, profundidad " +
+                                    UiMode.Depth);
+                            }
+                            else
+                            {
+                                Diagnostics.Info("GTASDK.Gameplay: UiMode inerte (sin partida)");
+                            }
+                        }
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.N))
+                    {
+                        // Phase 3 matrix helper: Captured is not part of the normal flow, but
+                        // ClipCursor (and releasing it on focus loss) needs a key. It only makes
+                        // sense while the UI owns the cursor; UiMode restores it on close.
+                        if (_uiMode != null && UiMode.IsActive)
+                        {
+                            Game.Mouse.Captured = !Game.Mouse.Captured;
+                            Text.Print("UI: Captured = " + (Game.Mouse.Captured ? "on (cursor atado a " +
+                                "la ventana)" : "off (cursor libre)") + ".", 3000);
+                            Diagnostics.Info("GTASDK.Gameplay: Captured = " + Game.Mouse.Captured);
+                        }
+                        else
+                        {
+                            Text.Print("UI: Captured solo con la UI abierta; pulsa X primero.", 3000);
+                            Diagnostics.Info("GTASDK.Gameplay: Captured ignorado (UI cerrada)");
+                        }
+                    }
+
+                    if (_uiMode != null && UiMode.IsActive)
+                    {
+                        TrackMouseClicks();
+                    }
+
+                    if (_uiMode != null && UiMode.IsActive &&
+                        CTimer.TimeInMilliseconds - _lastUiStatusMs >= 500)
+                    {
+                        _lastUiStatusMs = CTimer.TimeInMilliseconds;
+                        CVector2D mousePosition = Game.Mouse.Position;
+                        CVector2D mouseDelta = Game.Mouse.Delta;
+                        Text.Print("UI " + mousePosition.X.ToString("0") + "," +
+                            mousePosition.Y.ToString("0") +
+                            " d=" + mouseDelta.X.ToString("0") + "," +
+                            mouseDelta.Y.ToString("0") +
+                            " " + DescribeMouseButtons() +
+                            " cap=" + (Game.Mouse.Captured ? "on" : "off"), 1200);
+                    }
+
                     territories.Update(Game.Player.Placement.pos);
                     yield return null;
                 }
@@ -304,6 +394,11 @@ namespace VCGameplayDemo
                 // different: the script is reset without disposing, so the old world is gone
                 // and this cleanup is not needed (and must not call opcodes).
                 Diagnostics.Info("GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)");
+                if (_uiMode != null)
+                {
+                    _uiMode.Dispose();
+                    _uiMode = null;
+                }
                 territories.Dispose();
                 carBlip.Remove();
                 car.Delete();
@@ -323,6 +418,88 @@ namespace VCGameplayDemo
         protected override void OnRestart()
         {
             _stopRequested = false;
+            // The world reset already released the cursor (UiMode.ResetAll); forget the old
+            // scope so the next X opens a fresh one.
+            _uiMode = null;
+        }
+
+        /// <summary>
+        /// Visible pointer for the UI: even when the game runs in exclusive fullscreen (where
+        /// the Windows cursor cannot be composited), the demo draws a small crosshair at
+        /// <see cref="Game.Mouse"/> position so the position/delta readout has a visual anchor.
+        /// A click shorter than the 500 ms status sample would be invisible, so the held
+        /// buttons and the last click edge are drawn right next to it.
+        /// </summary>
+        public override void OnDraw()
+        {
+            if (_uiMode == null || !UiMode.IsActive)
+                return;
+
+            CVector2D position = Game.Mouse.Position;
+            Game.Hud.Print("+", position.X - 4f, position.Y - 8f, 1.2f, CRGBA.Red);
+            Game.Hud.Print(DescribeMouseButtons() + (Game.Mouse.Captured ? " cap" : string.Empty),
+                position.X + 12f, position.Y - 6f, 0.9f, CRGBA.White);
+
+            if (_lastClickLabel != null &&
+                CTimer.TimeInMilliseconds - _lastClickMs < ClickLabelMs)
+            {
+                Game.Hud.Print(_lastClickLabel, position.X + 12f, position.Y + 10f,
+                    1f, CRGBA.Green);
+            }
+        }
+
+        /// <summary>
+        /// Turns the edge of each button into one log line and a short-lived label. The
+        /// periodic status line only samples every 500 ms, which misses a normal click; this
+        /// runs every frame and looks at <see cref="GameMouse.JustPressed"/> /
+        /// <see cref="GameMouse.JustReleased"/>.
+        /// </summary>
+        private void TrackMouseClicks()
+        {
+            TrackClick(MouseButton.Left, "izquierdo");
+            TrackClick(MouseButton.Right, "derecho");
+            TrackClick(MouseButton.Middle, "central");
+
+            if (Game.Mouse.JustPressed(MouseButton.WheelUp))
+                RegisterClick("rueda arriba");
+            if (Game.Mouse.JustPressed(MouseButton.WheelDown))
+                RegisterClick("rueda abajo");
+        }
+
+        private void TrackClick(MouseButton button, string name)
+        {
+            if (Game.Mouse.JustPressed(button))
+                RegisterClick(name + " pulsado");
+            else if (Game.Mouse.JustReleased(button))
+                RegisterClick(name + " soltado");
+        }
+
+        private void RegisterClick(string label)
+        {
+            _lastClickLabel = "CLICK: " + label;
+            _lastClickMs = CTimer.TimeInMilliseconds;
+            Diagnostics.Info("GTASDK.Gameplay: " + _lastClickLabel);
+        }
+
+        /// <summary>Compact L/R/M/wheel/X1/X2 string for the UI status line.</summary>
+        private static string DescribeMouseButtons()
+        {
+            string buttons = string.Empty;
+            if (Game.Mouse.IsDown(MouseButton.Left))
+                buttons += "L";
+            if (Game.Mouse.IsDown(MouseButton.Right))
+                buttons += "R";
+            if (Game.Mouse.IsDown(MouseButton.Middle))
+                buttons += "M";
+            if (Game.Mouse.IsDown(MouseButton.WheelUp))
+                buttons += "W+";
+            if (Game.Mouse.IsDown(MouseButton.WheelDown))
+                buttons += "W-";
+            if (Game.Mouse.IsDown(MouseButton.X1))
+                buttons += "X1";
+            if (Game.Mouse.IsDown(MouseButton.X2))
+                buttons += "X2";
+            return buttons.Length == 0 ? "-" : buttons;
         }
 
         /// <summary>
