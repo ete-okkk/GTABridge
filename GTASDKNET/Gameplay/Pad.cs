@@ -60,9 +60,34 @@ namespace GTASDK.Gameplay
             return Value(nativePad.NewState, button) == 0 && Value(nativePad.OldState, button) != 0;
         }
 
-        private static short Value(CControllerState state, Button button)
+        /// <summary>
+        /// Feeds a cheat string to the game (CLEO's <c>TEST_CHEAT</c>). The characters are
+        /// appended to the same cheat buffer the keyboard uses, so the next frame runs the
+        /// cheat exactly as if it had been typed.
+        /// </summary>
+        public static void TestCheat(string input)
         {
-            switch ((int)button)
+            GameplayRuntime.EnsureGameThread();
+            if (string.IsNullOrEmpty(input))
+                return;
+
+            CPad pad = CPad.GetPad(0);
+            if (pad == null || pad.BaseAddress == 0)
+                return;
+
+            for (int i = 0; i < input.Length; i++)
+                pad.AddToPCCheatString((byte)input[i]);
+        }
+
+        /// <summary>Clears the keyboard cheat buffer (<c>CPad::ResetCheats</c>).</summary>
+        public static void ResetCheats()
+        {
+            GameplayRuntime.EnsureGameThread();
+            CPad.ResetCheats();
+        }
+
+        private static short Value(CControllerState state, Button button)
+        {            switch ((int)button)
             {
                 case 0: return state.LeftStickX;
                 case 1: return state.LeftStickY;

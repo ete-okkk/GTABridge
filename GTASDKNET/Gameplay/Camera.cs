@@ -33,6 +33,19 @@ namespace GTASDK.Gameplay
             ScriptCall.Call(ScriptCommands.RESTORE_CAMERA);
         }
 
+        /// <summary>
+        /// True when the engine is rendering the widescreen (cinematic) mode
+        /// (<c>CCamera::m_bWideScreenOn</c>). CLEO's <c>IS_CAMERA_IN_WIDESCREEN_MODE</c>.
+        /// </summary>
+        public static bool IsWidescreen
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CCamera.TheCamera.WideScreenOn;
+            }
+        }
+
         /// <summary>Restores the camera with a jump cut (no interpolation).</summary>
         public static void RestoreJumpCut()
         {

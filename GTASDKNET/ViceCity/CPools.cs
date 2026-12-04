@@ -44,6 +44,7 @@ namespace GTASDK.ViceCity
         // --- Well-known object strides (sizeof(B)). Only needed to iterate m_pObjects. ---
         public const int ColModelObjectSize = 0x4C;
         public const int AudioScriptObjectSize = 0x14;
+        public const int ObjectObjectSize = 0x1A0;   // CPool<CObject, CCutsceneObject>
         public const int PedObjectSize = 0x6D8;      // CPlayerPed (CPool<CPed, CPlayerPed>)
         public const int EntryInfoNodeSize = 0x14;
         public const int PtrNodeSize = 0xC;
@@ -55,7 +56,7 @@ namespace GTASDK.ViceCity
             return p != IntPtr.Zero ? new CPool(p, objectSize) : null;
         }
 
-        public static CPool ObjectPool => PoolAt(ObjectPoolAddress, 0);
+        public static CPool ObjectPool => PoolAt(ObjectPoolAddress, ObjectObjectSize);
         public static CPool ColModelPool => PoolAt(ColModelPoolAddress, ColModelObjectSize);
         public static CPool AudioScriptObjectPool => PoolAt(AudioScriptObjectPoolAddress, AudioScriptObjectSize);
         public static CPool TreadablePool => PoolAt(TreadablePoolAddress, 0);

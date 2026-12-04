@@ -45,20 +45,26 @@ y sus métodos llaman a las funciones del binario.
 - **Prioridad actual:** catálogo de comandos y parámetros tipados ([`PLAN.md`](PLAN.md)). **Fases 0
   y 1 cerradas en partida** (2026-12-03: `gtasdk-2026-12-03_194603.log` a pie y
   `gtasdk-2026-12-03_195516.log` con coche, demo **0.7.1**, tecla **Y**): 38 clases Sanny → 36
-  tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo
-  (`Math`, `Cutscene` y compañía, en `coverage.json`), con las 14 familias de la demo
-  ejercitadas sin AV. La **Fase 3** (`Mouse`/`UiMode`) quedó **cerrada en partida el 2026-12-04**:
-  núcleo validado el 2026-12-03 (`gtasdk-2026-12-03_212024.log`, demo **0.7.3**, tecla **X**:
-  `Game.Mouse`, `Visible`/`Captured`, `UiMode`, gate en `CPad::UpdateMouse`, cursor al instante,
-  recentrado y `CLICK: ...` de L/R/M y rueda). La demo **0.7.6** añade **N** para alternar
-  `Captured` con la UI abierta (`ClipCursor`) y **M**/**Q**/**S** para la matriz (UI anidada, 50
-  toggles y cierre por `MissionScope`); además **sobrevive a Wasted/Busted** (bucle con guarda y
-  espera al respawn). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, `_090606.log` y
-  `_091608.log`) quedaron validados `Captured`, el menú de pausa, `Alt+Tab` (clip liberado al
-  perder foco y reaplicado al volver), el anidado, los 50 toggles, el cierre por `MissionScope`,
-  Wasted con reanudación, cargar partida, **X**/**N** en coche y pantalla completa. Único
-  pendiente, sin bloquear: **X** en una cutscene. Lo siguiente es la Fase 2 (cutscenes + paridad
-  CLEO), ver [`PLAN.md`](PLAN.md) §2.3 y §2.2.
+  tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
+  con las 14 familias de la demo ejercitadas sin AV. La **Fase 3** (`Mouse`/`UiMode`) quedó
+  **cerrada en partida el 2026-12-04**: núcleo validado el 2026-12-03
+  (`gtasdk-2026-12-03_212024.log`, demo **0.7.3**, tecla **X**: `Game.Mouse`,
+  `Visible`/`Captured`, `UiMode`, gate en `CPad::UpdateMouse`, cursor al instante, recentrado y
+  `CLICK: ...` de L/R/M y rueda). La demo **0.7.6** añade **N** para alternar `Captured` con la
+  UI abierta (`ClipCursor`) y **M**/**Q**/**S** para la matriz (UI anidada, 50 toggles y cierre
+  por `MissionScope`); además **sobrevive a Wasted/Busted** (bucle con guarda y espera al
+  respawn). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, `_090606.log` y `_091608.log`)
+  quedaron validados `Captured`, el menú de pausa, `Alt+Tab` (clip liberado al perder foco y
+  reaplicado al volver), el anidado, los 50 toggles, el cierre por `MissionScope`, Wasted con
+  reanudación, cargar partida, **X**/**N** en coche y pantalla completa. Único pendiente, sin
+  bloquear: **X** en una cutscene. La **Fase 2** (cutscenes + paridad CLEO) está **implementada
+  en el árbol** el 2026-12-04, demo **0.8.0**: 5 clases nuevas (`Cutscene`, `CutsceneObject`,
+  `ObjectPath`, `CardDecks`, `Debugger`, 638 wrappers en total) y extras nativos (`Car` marchas/
+  motor/luces, `Weapon`, `World` random y clima, `Streaming` nombre de vehículo,
+  `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat`); teclas **E** (extras),
+  **A** (cutscene de `cuts.img`, también cubre la prueba pendiente de la Fase 3) y **W**
+  (`ObjectPath`/`CardDecks`/`Debugger`). Falta la pasada en partida para cerrarla. Ver [`PLAN.md`](PLAN.md)
+  §2.3 y §2.2.
   Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
   `True` en partida nueva) y los wrappers que siguen `Generated` hasta que se ejerciten.
   Detalle en §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en

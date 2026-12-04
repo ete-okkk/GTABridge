@@ -1,3 +1,4 @@
+using System;
 using GTASDK.ViceCity;
 
 namespace GTASDK.Gameplay
@@ -44,6 +45,23 @@ namespace GTASDK.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
             return model.IsValid && CStreaming.HasModelLoaded(model.Id);
+        }
+
+        /// <summary>
+        /// The game name of a vehicle model (<c>CVehicleModelInfo::m_szGameName</c>), or null
+        /// when the id is not a vehicle. CLEO's <c>GET_NAME_OF_VEHICLE_MODEL</c>.
+        /// </summary>
+        public static string GetNameOfVehicleModel(Model model)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!model.IsValid || !model.IsVehicle)
+                return null;
+
+            CBaseModelInfo info = CModelInfo.GetModelInfo(model.Id);
+            if (info == null || info.ModelType != eModelInfoType.MODEL_INFO_VEHICLE)
+                return null;
+
+            return new CVehicleModelInfo((IntPtr)info.BaseAddress).GameName;
         }
 
         /// <summary>

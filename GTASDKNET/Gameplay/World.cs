@@ -1,3 +1,4 @@
+using System;
 using GTASDK.ViceCity;
 
 namespace GTASDK.Gameplay
@@ -237,6 +238,138 @@ namespace GTASDK.Gameplay
             int[] locals = ScriptCall.Run(ScriptCommands.GET_RANDOM_CAR_OF_TYPE_IN_AREA,
                 min.X, min.Y, max.X, max.Y, model.Id, new LocalVar(0));
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
+        }
+
+        // Reservoir sampling over the live pool. It is the same shape as CLEO's
+        // GET_RANDOM_*_IN_SPHERE: one uniform pick, without allocating a list of candidates.
+        private static readonly Random RandomSource = new Random();
+
+        /// <summary>
+        /// The current weather type (<c>CWeather::NewWeather</c>). CLEO's
+        /// <c>GET_CURRENT_WEATHER</c>.
+        /// </summary>
+        public static Weather CurrentWeather
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CWeather.NewWeather;
+            }
+        }
+
+        /// <summary>
+        /// A live ped within <paramref name="radius"/> of <paramref name="center"/>, or an
+        /// invalid handle when there is none. <paramref name="skipDead"/> ignores peds with no
+        /// health (CLEO's default).
+        /// </summary>
+        public static Ped RandomCharInSphere(CVector center, float radius, bool skipDead = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return default(Ped);
+
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return default(Ped);
+
+            int found = 0;
+            CPed chosen = null;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CPed ped = new CPed(pointer);
+                if (!ped.IsValid)
+                    continue;
+                if (skipDead && ped.Health <= 0f)
+                    continue;
+                if (DistanceSquared(ped.Placement.pos, center) > radius * radius)
+                    continue;
+
+                found++;
+                if (RandomSource.Next(found) == 0)
+                    chosen = ped;
+            }
+
+            return chosen == null ? default(Ped) : Ped.From(chosen);
+        }
+
+        /// <summary>A live car within a sphere, or an invalid handle when there is none.</summary>
+        public static Car RandomCarInSphere(CVector center, float radius, bool skipWrecked = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return default(Car);
+
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return default(Car);
+
+            int found = 0;
+            CVehicle chosen = null;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CVehicle vehicle = new CVehicle(pointer);
+                if (!vehicle.IsValid)
+                    continue;
+                if (skipWrecked && vehicle.Health <= 0f)
+                    continue;
+                if (DistanceSquared(vehicle.Placement.pos, center) > radius * radius)
+                    continue;
+
+                found++;
+                if (RandomSource.Next(found) == 0)
+                    chosen = vehicle;
+            }
+
+            return chosen == null ? default(Car) : Car.From(chosen);
+        }
+
+        /// <summary>A live object within a sphere, or an invalid handle when there is none.</summary>
+        public static MapObject RandomObjectInSphere(CVector center, float radius)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return default(MapObject);
+
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return default(MapObject);
+
+            int found = 0;
+            CObject chosen = null;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CObject mapObject = new CObject(pointer);
+                if (!mapObject.IsValid)
+                    continue;
+                if (DistanceSquared(mapObject.Placement.pos, center) > radius * radius)
+                    continue;
+
+                found++;
+                if (RandomSource.Next(found) == 0)
+                    chosen = mapObject;
+            }
+
+            return chosen == null ? default(MapObject) : MapObject.From(chosen);
+        }
+
+        private static float DistanceSquared(CVector a, CVector b)
+        {
+            float x = a.X - b.X;
+            float y = a.Y - b.Y;
+            float z = a.Z - b.Z;
+            return x * x + y * y + z * z;
         }
     }
 }

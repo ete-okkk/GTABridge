@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using GTASDK;
 using GTASDK.Gameplay;
 using Xunit;
@@ -384,9 +385,79 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
-        public void OpcodeTraceIsOptIn()
+        public void CutsceneAndObjectPathHandlesAreInertUntilBound()
         {
-            // The breadcrumb per opcode is a debugging tool, not a hot path: a mod that runs
+            CutsceneObject cutsceneObject = default(CutsceneObject);
+            Assert.False(cutsceneObject.Exists);
+            Assert.False(CutsceneObject.FromHandle(-1).Exists);
+            Assert.Equal("CutsceneObject(invalid)", cutsceneObject.ToString());
+
+            CutsceneObject cutsceneBound = CutsceneObject.FromHandle(7);
+            Assert.True(cutsceneBound.Exists);
+            Assert.Equal(7, cutsceneBound.Handle);
+            Assert.Equal("CutsceneObject(7)", cutsceneBound.ToString());
+            Assert.True(cutsceneBound == CutsceneObject.FromHandle(7));
+            Assert.True(cutsceneBound != CutsceneObject.FromHandle(8));
+
+            ObjectPath path = default(ObjectPath);
+            Assert.False(path.Exists);
+            Assert.False(ObjectPath.FromHandle(-1).Exists);
+            Assert.Equal("ObjectPath(invalid)", path.ToString());
+
+            ObjectPath pathBound = ObjectPath.FromHandle(2);
+            Assert.True(pathBound.Exists);
+            Assert.Equal(2, pathBound.Handle);
+            Assert.Equal("ObjectPath(2)", pathBound.ToString());
+            Assert.True(pathBound != ObjectPath.FromHandle(3));
+        }
+
+        [Fact]
+        public void Phase2GeneratedClassesArePresentAndCarrySannyMetadata()
+        {
+            MethodInfo load = typeof(Cutscene).GetMethod("Load", new[] { typeof(ScriptString) });
+            Assert.NotNull(load);
+            Assert.Equal("LOAD_CUTSCENE", load.GetCustomAttribute<SannyAttribute>().Name);
+
+            MethodInfo create = typeof(CutsceneObject).GetMethod("Create", new[] { typeof(Model) });
+            Assert.NotNull(create);
+            Assert.Equal(typeof(CutsceneObject), create.ReturnType);
+            Assert.Equal("CREATE_CUTSCENE_OBJECT",
+                create.GetCustomAttribute<SannyAttribute>().Name);
+
+            MethodInfo initialise = typeof(ObjectPath).GetMethod("Initialise",
+                new[] { typeof(int), typeof(float) });
+            Assert.NotNull(initialise);
+            Assert.Equal(typeof(ObjectPath), initialise.ReturnType);
+            Assert.Equal("INITIALISE_OBJECT_PATH",
+                initialise.GetCustomAttribute<SannyAttribute>().Name);
+
+            Assert.NotNull(typeof(CardDecks).GetMethod("Shuffle", new[] { typeof(int) }));
+            Assert.NotNull(typeof(CardDecks).GetMethod("FetchNextCard", Type.EmptyTypes));
+            Assert.NotNull(typeof(Debugger).GetMethod("Line",
+                new[] { typeof(float), typeof(float), typeof(float),
+                        typeof(float), typeof(float), typeof(float) }));
+
+            // Fase 2 extras: they are native C# members, not CLEO opcodes.
+            Assert.NotNull(typeof(Camera).GetProperty("IsWidescreen"));
+            Assert.NotNull(typeof(Weapon).GetMethod("GetModel", new[] { typeof(WeaponType) }));
+            Assert.NotNull(typeof(Weapon).GetMethod("GetTypeForModel", new[] { typeof(Model) }));
+            Assert.NotNull(typeof(Streaming).GetMethod("GetNameOfVehicleModel",
+                new[] { typeof(Model) }));
+            Assert.NotNull(typeof(World).GetProperty("CurrentWeather"));
+            Assert.NotNull(typeof(World).GetMethod("RandomCharInSphere",
+                new[] { typeof(CVector), typeof(float), typeof(bool) }));
+            Assert.NotNull(typeof(World).GetMethod("RandomCarInSphere",
+                new[] { typeof(CVector), typeof(float), typeof(bool) }));
+            Assert.NotNull(typeof(World).GetMethod("RandomObjectInSphere",
+                new[] { typeof(CVector), typeof(float) }));
+            Assert.NotNull(typeof(Ped).GetMethod("PlayAnimation",
+                new[] { typeof(int), typeof(float) }));
+            Assert.NotNull(typeof(Pad).GetMethod("TestCheat", new[] { typeof(string) }));
+        }
+
+        [Fact]
+        public void OpcodeTraceIsOptIn()
+        {            // The breadcrumb per opcode is a debugging tool, not a hot path: a mod that runs
             // commands every frame must not pay a string per call unless it asks for it.
             bool previous = ScriptCall.TraceOpcodes;
             try

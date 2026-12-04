@@ -399,6 +399,7 @@ namespace GTASDKNET.Smoke
             CheckFacade();
             CheckMouse();
             CheckGameplayCatalog();
+            CheckPhase2();
             CheckVehicles();
             CheckLinkedLists();
             CheckMessages();
@@ -586,9 +587,50 @@ namespace GTASDKNET.Smoke
             }
         }
 
-        private void CheckEvents()
+        /// <summary>
+        /// Fase 2: clases y extras nuevos. Solo lecturas y consultas de pool, para que el smoke
+        /// siga sin dejar estado que limpiar; lo que crea y borra lo prueba la demo interactiva.
+        /// </summary>
+        private void CheckPhase2()
         {
-            Check("GameEvents.GameProcess", _gameProcess > 0, _gameProcess);
+            try
+            {
+                CVector pos = Game.Player.PositionOrZero;
+
+                Report("Cutscene: running=" + Cutscene.Running +
+                    " time=" + Cutscene.TimeMilliseconds +
+                    " finished=" + Cutscene.HasFinished() +
+                    " skipped=" + Cutscene.WasSkipped());
+
+                Report("Camera.IsWidescreen=" + Camera.IsWidescreen);
+
+                string infernusName = Streaming.GetNameOfVehicleModel(Model.Infernus);
+                Check("Streaming.GetNameOfVehicleModel(infernus)",
+                    !string.IsNullOrEmpty(infernusName), 0);
+                Report("nombre de infernus='" + infernusName + "'");
+
+                Model m4Model = Weapon.GetModel(WeaponType.M4);
+                Check("Weapon.GetModel(M4) resuelve", m4Model.IsValid, 0);
+                Check("Weapon.GetTypeForModel(M4) vuelve a M4",
+                    Weapon.GetTypeForModel(m4Model) == WeaponType.M4, 0);
+                Report("M4 model=#" + m4Model.Id + " slot=" + Weapon.GetSlot(WeaponType.M4));
+
+                Report("Weather actual=" + World.CurrentWeather);
+
+                Ped nearPed = World.RandomCharInSphere(pos, 40f);
+                Car nearCar = World.RandomCarInSphere(pos, 40f);
+                MapObject nearObject = World.RandomObjectInSphere(pos, 40f);
+                Report("World.Random*InSphere(40): ped=" + nearPed + " car=" + nearCar +
+                    " object=" + nearObject);
+            }
+            catch (Exception ex)
+            {
+                Check("Fase 2 lanzó " + ex.GetType().Name + ": " + ex.Message, false, 0);
+            }
+        }
+
+        private void CheckEvents()
+        {            Check("GameEvents.GameProcess", _gameProcess > 0, _gameProcess);
             Check("GameEvents.Draw", _draw > 0, _draw);
             Check("GameEvents.DrawHud", _drawHud > 0, _drawHud);
             Check("GameEvents.ProcessScripts", _processScripts > 0, _processScripts);

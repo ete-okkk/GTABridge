@@ -1,5 +1,5 @@
 {
- "count": 439,
+ "count": 445,
  "types": [
   {
    "id": "_CMatrix",
@@ -3976,6 +3976,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "IsWidescreen",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsWidescreen { get; }",
+     "isStatic": true,
+     "summary": "True when the engine is rendering the widescreen (cinematic) mode ( CCamera::m_bWideScreenOn ). CLEO's IS_CAMERA_IN_WIDESCREEN_MODE .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "RestoreJumpCut",
      "returns": "void",
@@ -7255,6 +7266,50 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "NumberOfGears",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int NumberOfGears { get; }",
+     "isStatic": false,
+     "summary": "Number of gears of the handling block (1..6).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "CurrentGear",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int CurrentGear { get; }",
+     "isStatic": false,
+     "summary": "Gear the transmission is in (only meaningful while the engine is on).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "EngineOn",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool EngineOn { get; set; }",
+     "isStatic": false,
+     "summary": "Engine state ( CVehicle::bEngineOn ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "LightsOn",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool LightsOn { get; set; }",
+     "isStatic": false,
+     "summary": "True when the vehicle lights are on ( CVehicle::bLightsOn ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "operator CVehicle",
      "returns": "implicit",
@@ -8747,6 +8802,53 @@
    ],
    "enumValues": [],
    "size": null
+  },
+  {
+   "id": "CardDecks",
+   "name": "CardDecks",
+   "kind": "class",
+   "mods": "static partial",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Clase CardDecks. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Generated/Commands/CardDecks.g.cs",
+   "line": 10,
+   "members": [
+    {
+     "kind": "method",
+     "name": "FetchNextCard",
+     "returns": "int",
+     "params": [],
+     "sig": "public static int FetchNextCard()",
+     "isStatic": true,
+     "summary": "Sanny FETCH_NEXT_CARD .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Shuffle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "type",
+       "type": "int",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Shuffle(int type)",
+     "isStatic": true,
+     "summary": "Sanny SHUFFLE_CARD_DECKS .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null,
+   "auto": true
   },
   {
    "id": "CarDoor",
@@ -38545,9 +38647,42 @@
    "base": "CPhysical",
    "summary": "Vehicle accessors for . In Vice City the ped does not keep a \"current vehicle\" pointer in a single place the way San Andreas does: CPed::m_pVehicle (@ 0x3A8) is the vehicle the ped is in or entering, and it can be stale while the ped is leaving it. Both facts are handled here instead of in every mod.",
    "remarks": "",
-   "file": "GTASDKNET/ViceCity/CPed.fields.cs",
-   "line": 334,
+   "file": "GTASDKNET/ViceCity/CPed.animation.cs",
+   "line": 5,
    "members": [
+    {
+     "kind": "method",
+     "name": "PlayAnimation",
+     "returns": "CAnimBlendAssociation",
+     "params": [
+      {
+       "name": "assocGroupId",
+       "type": "int",
+       "mods": [],
+       "summary": "Asociación group identificador.",
+       "auto": true
+      },
+      {
+       "name": "animationId",
+       "type": "int",
+       "mods": [],
+       "summary": "Animación identificador.",
+       "auto": true
+      },
+      {
+       "name": "blend",
+       "type": "float",
+       "mods": [],
+       "summary": "Mezcla.",
+       "auto": true
+      }
+     ],
+     "sig": "public CAnimBlendAssociation PlayAnimation(int assocGroupId, int animationId, float blend)",
+     "isStatic": false,
+     "summary": "Blends an animation onto the ped's RenderWare clump ( CAnimManager::BlendAnimation , 0x405640). is a Sanny AnimGroup value and an index inside that group; is the blend/speed the engine uses. Returns the association the game created, or null when the ped has no clump or the animation does not exist. A native AV is not impossible here, so the clump pointer is validated first; the animation id is the caller's responsibility.",
+     "returnsDoc": "",
+     "note": ""
+    },
     {
      "kind": "constructor",
      "name": "CPed",
@@ -48053,6 +48188,19 @@
      "isConst": true,
      "isReadonly": false,
      "summary": "Audio script object tamaño.",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "ObjectObjectSize",
+     "type": "int",
+     "init": "0x1A0",
+     "sig": "public const int ObjectObjectSize = 0x1A0;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Object object tamaño.",
      "note": "",
      "auto": true
     },
@@ -65812,6 +65960,498 @@
    "size": null
   },
   {
+   "id": "Cutscene",
+   "name": "Cutscene",
+   "kind": "class",
+   "mods": "static partial",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Mission cutscenes (Sanny Cutscene ). The generated half is the raw opcode mapping; this half adds the string overloads and the state the game already tracks. A cutscene needs its .cut animations to be present in the installation (the original anim/cuts.img ). only asks the game to load it; the script must call and wait for before . Cutscene.Load(\"tax_1\"); Cutscene.Start(); while (!Cutscene.HasFinished()) yield return null; Cutscene.Clear();",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Cutscene.cs",
+   "line": 24,
+   "members": [
+    {
+     "kind": "property",
+     "name": "Running",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool Running { get; }",
+     "isStatic": true,
+     "summary": "True while a cutscene is running (native CCutsceneMgr::Running ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "TimeMilliseconds",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int TimeMilliseconds { get; }",
+     "isStatic": true,
+     "summary": "Time into the current cutscene in milliseconds (native query).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Load",
+     "returns": "void",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Load(string name)",
+     "isStatic": true,
+     "summary": "Asks the game to load a cutscene by its 7-character name.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadUncompressedAnim",
+     "returns": "void",
+     "params": [
+      {
+       "name": "animation",
+       "type": "string",
+       "mods": [],
+       "summary": "Animación.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadUncompressedAnim(string animation)",
+     "isStatic": true,
+     "summary": "Loads an uncompressed animation by name (7-character Sanny string).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetAnimToLoop",
+     "returns": "void",
+     "params": [
+      {
+       "name": "animName",
+       "type": "string",
+       "mods": [],
+       "summary": "Animación nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetAnimToLoop(string animName)",
+     "isStatic": true,
+     "summary": "Marks an animation as looping, by name (7-character Sanny string).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Clear",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Clear()",
+     "isStatic": true,
+     "summary": "Sanny CLEAR_CUTSCENE .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "CreateDustEffectForHeli",
+     "returns": "void",
+     "params": [
+      {
+       "name": "heliObject",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "Helicóptero object.",
+       "auto": true
+      },
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      },
+      {
+       "name": "density",
+       "type": "int",
+       "mods": [],
+       "summary": "Density.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void CreateDustEffectForHeli(CutsceneObject heliObject, float radius, int density)",
+     "isStatic": true,
+     "summary": "Sanny CREATE_DUST_EFFECT_FOR_CUTSCENE_HELI .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DisableShadows",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void DisableShadows()",
+     "isStatic": true,
+     "summary": "Sanny DISABLE_CUTSCENE_SHADOWS .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetTime",
+     "returns": "int",
+     "params": [],
+     "sig": "public static int GetTime()",
+     "isStatic": true,
+     "summary": "Sanny GET_CUTSCENE_TIME .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "HasFinished",
+     "returns": "bool",
+     "params": [],
+     "sig": "public static bool HasFinished()",
+     "isStatic": true,
+     "summary": "Sanny HAS_CUTSCENE_FINISHED .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetOffset",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Z.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetOffset(float x, float y, float z)",
+     "isStatic": true,
+     "summary": "Sanny SET_CUTSCENE_OFFSET .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Start",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Start()",
+     "isStatic": true,
+     "summary": "Sanny START_CUTSCENE .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "WasSkipped",
+     "returns": "bool",
+     "params": [],
+     "sig": "public static bool WasSkipped()",
+     "isStatic": true,
+     "summary": "Sanny WAS_CUTSCENE_SKIPPED .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "CutsceneObject",
+   "name": "CutsceneObject",
+   "kind": "struct",
+   "mods": "readonly partial",
+   "ns": "GTASDK.Gameplay",
+   "base": "IEquatable<CutsceneObject>",
+   "summary": "A cutscene object (Sanny CutsceneObject ). It only exists while a cutscene is loaded: the game creates it with CREATE_CUTSCENE_OBJECT and drops it with CLEAR_CUTSCENE . Keep the value in a local and do not use it after the cutscene. Cutscene.Load(\"tax_1\"); CutsceneObject taxi = CutsceneObject.Create(Model.Taxi); taxi.SetAnim(\"taxi_drive\");",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/CutsceneObject.cs",
+   "line": 16,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Handle",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Handle;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "SCM variable the game uses as the cutscene object.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Exists",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Exists { get; }",
+     "isStatic": false,
+     "summary": "True while the handle was produced by the game.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FromHandle",
+     "returns": "CutsceneObject",
+     "params": [
+      {
+       "name": "handle",
+       "type": "int",
+       "mods": [],
+       "summary": "Handle (referencia al pool).",
+       "auto": true
+      }
+     ],
+     "sig": "public static CutsceneObject FromHandle(int handle)",
+     "isStatic": true,
+     "summary": "Wraps a handle obtained from an opcode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetAnim",
+     "returns": "void",
+     "params": [
+      {
+       "name": "animation",
+       "type": "string",
+       "mods": [],
+       "summary": "Animación.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetAnim(string animation)",
+     "isStatic": false,
+     "summary": "Starts an animation by name (7-character Sanny string).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(CutsceneObject other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Devuelve hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(CutsceneObject a, CutsceneObject b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(CutsceneObject a, CutsceneObject b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "AttachToBone",
+     "returns": "void",
+     "params": [
+      {
+       "name": "char_",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "Char.",
+       "auto": true
+      },
+      {
+       "name": "boneId",
+       "type": "Bone",
+       "mods": [],
+       "summary": "Bone identificador.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AttachToBone(CutsceneObject char_, Bone boneId)",
+     "isStatic": false,
+     "summary": "Sanny ATTACH_CUTSCENE_OBJECT_TO_BONE .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AttachToComponent",
+     "returns": "void",
+     "params": [
+      {
+       "name": "char_",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "Char.",
+       "auto": true
+      },
+      {
+       "name": "frameName",
+       "type": "ScriptString",
+       "mods": [],
+       "summary": "Frame nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AttachToComponent(CutsceneObject char_, ScriptString frameName)",
+     "isStatic": false,
+     "summary": "Sanny ATTACH_CUTSCENE_OBJECT_TO_COMPONENT .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AttachToVehicle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "vehicle",
+       "type": "Car",
+       "mods": [],
+       "summary": "Vehículo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AttachToVehicle(Car vehicle)",
+     "isStatic": false,
+     "summary": "Sanny ATTACH_CUTSCENE_OBJECT_TO_VEHICLE .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Create",
+     "returns": "CutsceneObject",
+     "params": [
+      {
+       "name": "modelId",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo identificador.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CutsceneObject Create(Model modelId)",
+     "isStatic": true,
+     "summary": "Sanny CREATE_CUTSCENE_OBJECT .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "CVector",
    "name": "CVector",
    "kind": "struct",
@@ -66980,6 +67620,50 @@
      "sig": "public byte CurrentGear { get; }",
      "isStatic": false,
      "summary": "Gear the transmission is in (only meaningful while the engine runs).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "EngineOn",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool EngineOn { get; set; }",
+     "isStatic": false,
+     "summary": "True when the engine is running ( bEngineOn ). The game keeps it off for parked and destroyed cars; writing it also affects the engine sound.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "LightsOn",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool LightsOn { get; set; }",
+     "isStatic": false,
+     "summary": "True when the lights are switched on ( bLightsOn ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "HandlingData",
+     "type": "tHandlingData",
+     "accessors": "get;",
+     "sig": "public tHandlingData HandlingData { get; }",
+     "isStatic": false,
+     "summary": "The handling block this vehicle uses, or null when the pointer is stale.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "NumberOfGears",
+     "type": "byte",
+     "accessors": "get;",
+     "sig": "public byte NumberOfGears { get; }",
+     "isStatic": false,
+     "summary": "Number of gears of this vehicle's handling (1..6).",
      "valueDoc": "",
      "note": ""
     },
@@ -74152,6 +74836,99 @@
     }
    ],
    "size": null
+  },
+  {
+   "id": "Debugger",
+   "name": "Debugger",
+   "kind": "class",
+   "mods": "static partial",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Clase Debugger. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Generated/Commands/Debugger.g.cs",
+   "line": 10,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Disable",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Disable()",
+     "isStatic": true,
+     "summary": "Sanny DEBUG_OFF .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Enable",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Enable()",
+     "isStatic": true,
+     "summary": "Sanny DEBUG_ON .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Line",
+     "returns": "void",
+     "params": [
+      {
+       "name": "f1",
+       "type": "float",
+       "mods": [],
+       "summary": "F1.",
+       "auto": true
+      },
+      {
+       "name": "f2",
+       "type": "float",
+       "mods": [],
+       "summary": "F2.",
+       "auto": true
+      },
+      {
+       "name": "f3",
+       "type": "float",
+       "mods": [],
+       "summary": "F3.",
+       "auto": true
+      },
+      {
+       "name": "f4",
+       "type": "float",
+       "mods": [],
+       "summary": "F4.",
+       "auto": true
+      },
+      {
+       "name": "f5",
+       "type": "float",
+       "mods": [],
+       "summary": "F5.",
+       "auto": true
+      },
+      {
+       "name": "f6",
+       "type": "float",
+       "mods": [],
+       "summary": "F6.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Line(float f1, float f2, float f3, float f4, float f5, float f6)",
+     "isStatic": true,
+     "summary": "Sanny LINE .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null,
+   "auto": true
   },
   {
    "id": "Diagnostics",
@@ -126955,6 +127732,256 @@
    "size": null
   },
   {
+   "id": "ObjectPath",
+   "name": "ObjectPath",
+   "kind": "struct",
+   "mods": "readonly partial",
+   "ns": "GTASDK.Gameplay",
+   "base": "IEquatable<ObjectPath>",
+   "summary": "A pre-recorded object path (Sanny ObjectPath ). The game records the path when the mission is authored; the script only starts an object on it and changes its speed. ObjectPath path = ObjectPath.Initialise(1, 1.0f); path.Start(myObject); path.SetSpeed(0.5f); path.Clear();",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Generated/Commands/ObjectPath.g.cs",
+   "line": 10,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Clear",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Clear()",
+     "isStatic": false,
+     "summary": "Sanny CLEAR_OBJECT_PATH .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Initialise",
+     "returns": "ObjectPath",
+     "params": [
+      {
+       "name": "pathId",
+       "type": "int",
+       "mods": [],
+       "summary": "Ruta identificador.",
+       "auto": true
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "mods": [],
+       "summary": "Anchura.",
+       "auto": true
+      }
+     ],
+     "sig": "public static ObjectPath Initialise(int pathId, float width)",
+     "isStatic": true,
+     "summary": "Sanny INITIALISE_OBJECT_PATH .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetPosition",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "float",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetPosition(float position)",
+     "isStatic": false,
+     "summary": "Sanny SET_OBJECT_PATH_POSITION .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetSpeed",
+     "returns": "void",
+     "params": [
+      {
+       "name": "speed",
+       "type": "float",
+       "mods": [],
+       "summary": "Velocidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetSpeed(float speed)",
+     "isStatic": false,
+     "summary": "Sanny SET_OBJECT_PATH_SPEED .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Start",
+     "returns": "void",
+     "params": [
+      {
+       "name": "object_",
+       "type": "MapObject",
+       "mods": [],
+       "summary": "Object.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Start(MapObject object_)",
+     "isStatic": false,
+     "summary": "Sanny START_OBJECT_ON_PATH .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Handle",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Handle;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "SCM variable the game uses as the path descriptor.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Exists",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Exists { get; }",
+     "isStatic": false,
+     "summary": "True while the handle was produced by the game.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FromHandle",
+     "returns": "ObjectPath",
+     "params": [
+      {
+       "name": "handle",
+       "type": "int",
+       "mods": [],
+       "summary": "Handle (referencia al pool).",
+       "auto": true
+      }
+     ],
+     "sig": "public static ObjectPath FromHandle(int handle)",
+     "isStatic": true,
+     "summary": "Wraps a handle obtained from an opcode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "ObjectPath",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(ObjectPath other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Devuelve hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "ObjectPath",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "ObjectPath",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(ObjectPath a, ObjectPath b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "ObjectPath",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "ObjectPath",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(ObjectPath a, ObjectPath b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To cadena.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Pad",
    "name": "Pad",
    "kind": "class",
@@ -127201,6 +128228,36 @@
      "sig": "public static bool IsButtonJustReleased(PadId pad, Button button)",
      "isStatic": true,
      "summary": "True only on the frame the gamepad button was released.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TestCheat",
+     "returns": "void",
+     "params": [
+      {
+       "name": "input",
+       "type": "string",
+       "mods": [],
+       "summary": "Input.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void TestCheat(string input)",
+     "isStatic": true,
+     "summary": "Feeds a cheat string to the game (CLEO's TEST_CHEAT ). The characters are appended to the same cheat buffer the keyboard uses, so the next frame runs the cheat exactly as if it had been typed.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ResetCheats",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ResetCheats()",
+     "isStatic": true,
+     "summary": "Clears the keyboard cheat buffer ( CPad::ResetCheats ).",
      "returnsDoc": "",
      "note": ""
     }
@@ -132049,6 +133106,65 @@
      "sig": "public void SetAnimGroup(AnimGroup group)",
      "isStatic": false,
      "summary": "Sets the animation group ( SET_ANIM_GROUP_FOR_CHAR ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PlayAnimation",
+     "returns": "CAnimBlendAssociation",
+     "params": [
+      {
+       "name": "animationId",
+       "type": "int",
+       "mods": [],
+       "summary": "Animación identificador.",
+       "auto": true
+      },
+      {
+       "name": "blend",
+       "type": "float",
+       "mods": [],
+       "summary": "Mezcla.",
+       "auto": true
+      }
+     ],
+     "sig": "public CAnimBlendAssociation PlayAnimation(int animationId, float blend = 4f)",
+     "isStatic": false,
+     "summary": "Blends an animation using the ped's current animation group (CLEO's PLAY_ANIMATION ). is the index inside that group; the group is read from CPed::m_nAnimGroupId .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PlayAnimation",
+     "returns": "CAnimBlendAssociation",
+     "params": [
+      {
+       "name": "group",
+       "type": "AnimGroup",
+       "mods": [],
+       "summary": "Group.",
+       "auto": true
+      },
+      {
+       "name": "animationId",
+       "type": "int",
+       "mods": [],
+       "summary": "Animación identificador.",
+       "auto": true
+      },
+      {
+       "name": "blend",
+       "type": "float",
+       "mods": [],
+       "summary": "Mezcla.",
+       "auto": true
+      }
+     ],
+     "sig": "public CAnimBlendAssociation PlayAnimation(AnimGroup group, int animationId, float blend = 4f)",
+     "isStatic": false,
+     "summary": "Blends an animation from an explicit Sanny animation group.",
      "returnsDoc": "",
      "note": ""
     },
@@ -154966,6 +156082,25 @@
     },
     {
      "kind": "method",
+     "name": "GetNameOfVehicleModel",
+     "returns": "string",
+     "params": [
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string GetNameOfVehicleModel(Model model)",
+     "isStatic": true,
+     "summary": "The game name of a vehicle model ( CVehicleModelInfo::m_szGameName ), or null when the id is not a vehicle. CLEO's GET_NAME_OF_VEHICLE_MODEL .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Pump",
      "returns": "void",
      "params": [
@@ -161558,6 +162693,79 @@
    "size": null
   },
   {
+   "id": "Weapon",
+   "name": "Weapon",
+   "kind": "class",
+   "mods": "static partial",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "Weapon metadata (CLEO's Weapon class). It reads the game's aWeaponInfo table; it does not give or remove weapons. Use for that.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/Weapon.cs",
+   "line": 10,
+   "members": [
+    {
+     "kind": "method",
+     "name": "GetModel",
+     "returns": "Model",
+     "params": [
+      {
+       "name": "weaponType",
+       "type": "WeaponType",
+       "mods": [],
+       "summary": "Arma tipo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Model GetModel(WeaponType weaponType)",
+     "isStatic": true,
+     "summary": "Model that represents a weapon type in the world/hand.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetTypeForModel",
+     "returns": "WeaponType",
+     "params": [
+      {
+       "name": "modelId",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo identificador.",
+       "auto": true
+      }
+     ],
+     "sig": "public static WeaponType GetTypeForModel(Model modelId)",
+     "isStatic": true,
+     "summary": "Weapon type whose model is (CLEO's GET_WEAPONTYPE_FOR_MODEL ). Returns WeaponType.Unarmed when the model does not belong to any weapon.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetSlot",
+     "returns": "int",
+     "params": [
+      {
+       "name": "weaponType",
+       "type": "WeaponType",
+       "mods": [],
+       "summary": "Arma tipo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int GetSlot(WeaponType weaponType)",
+     "isStatic": true,
+     "summary": "Zero-based weapon slot (0..9) from aWeaponInfo .",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "WeaponInfo",
    "name": "WeaponInfo",
    "kind": "struct",
@@ -164710,6 +165918,109 @@
      "sig": "public static Car RandomCar(CVector min, CVector max, Model model)",
      "isStatic": true,
      "summary": "Picks a random car of a model inside a box.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "CurrentWeather",
+     "type": "Weather",
+     "accessors": "get;",
+     "sig": "public static Weather CurrentWeather { get; }",
+     "isStatic": true,
+     "summary": "The current weather type ( CWeather::NewWeather ). CLEO's GET_CURRENT_WEATHER .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RandomCharInSphere",
+     "returns": "Ped",
+     "params": [
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      },
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      },
+      {
+       "name": "skipDead",
+       "type": "bool",
+       "mods": [],
+       "summary": "Skip muerto.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Ped RandomCharInSphere(CVector center, float radius, bool skipDead = true)",
+     "isStatic": true,
+     "summary": "A live ped within of , or an invalid handle when there is none. ignores peds with no health (CLEO's default).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RandomCarInSphere",
+     "returns": "Car",
+     "params": [
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      },
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      },
+      {
+       "name": "skipWrecked",
+       "type": "bool",
+       "mods": [],
+       "summary": "Skip wrecked.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Car RandomCarInSphere(CVector center, float radius, bool skipWrecked = true)",
+     "isStatic": true,
+     "summary": "A live car within a sphere, or an invalid handle when there is none.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RandomObjectInSphere",
+     "returns": "MapObject",
+     "params": [
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      },
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      }
+     ],
+     "sig": "public static MapObject RandomObjectInSphere(CVector center, float radius)",
+     "isStatic": true,
+     "summary": "A live object within a sphere, or an invalid handle when there is none.",
      "returnsDoc": "",
      "note": ""
     }

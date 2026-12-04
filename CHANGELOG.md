@@ -5,6 +5,35 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Cutscenes, clases restantes y extras (Fase 2, implementada el 2026-12-04)
+
+> Demo **0.8.0** con **E** (extras nativos), **A** (cutscene real de `anim/cuts.img`, que también
+> ejercita `CutsceneObject` y la prueba pendiente de la Fase 3) y **W** (`CardDecks`/`Debugger`).
+> Pendiente la pasada en partida para marcar la fase como cerrada.
+
+- **5 clases Sanny nuevas** en `GTASDKNET/Gameplay/Generated/Commands/`: `Cutscene` (11),
+  `CutsceneObject` (5), `ObjectPath` (5), `CardDecks` (2) y `Debugger` (3). El catálogo pasa a
+  **638 wrappers** (+26) y **172 `CoveredBy`**; `coverage.json` solo deja fuera `Credits` y `Math`
+  con motivo. `CutsceneObject` y `ObjectPath` tienen handle parcial curado (`FromHandle`, `Exists`,
+  `ToString`) y `Cutscene` añade sobrecargas con `string`, `Running` y `TimeMilliseconds`.
+- **Extras nativos** (comportamiento de CLEO, sin depender de CLEO instalado):
+  `Car.NumberOfGears`/`CurrentGear`/`EngineOn`/`LightsOn` (bits `m_nVehicleFlags`, handling en
+  `0x120`), `Weapon.GetModel` y `GetTypeForModel` (`aWeaponInfo`), `World.RandomCharInSphere`,
+  `RandomCarInSphere`, `RandomObjectInSphere` (reservorio sobre las pools, sin lista auxiliar) y
+  `World.CurrentWeather`, `Streaming.GetNameOfVehicleModel` (`CVehicleModelInfo::m_szGameName`),
+  `Camera.IsWidescreen` (`TheCamera` + 0x6D), `Ped.PlayAnimation` (`CAnimManager::BlendAnimation`
+  sobre `m_pRwObject`), `Pad.TestCheat`/`ResetCheats` (`CPad::AddToPCCheatString`).
+- **`CPools.ObjectPool`** usa el stride real del pool (`0x1A0`, `CPool<CObject, CCutsceneObject>`);
+  antes era 0 y `GetAt` no podía iterar objetos.
+- **`tools/CommandGen --objects=all`** emite los **4.142 objetos** de los `.ide`; por defecto se
+  mantienen los 317 comunes para no inflar `ObjectModel`.
+- **`GTASDKNET.Smoke`**: `CheckPhase2` lee `Cutscene`, cámara, clima, nombre de vehículo, armas y
+  un `Random*InSphere` de cada pool.
+- **Tests**: 155, con handles de `CutsceneObject`/`ObjectPath` y la presencia/metadatos `[Sanny]`
+  de las clases y extras nuevos.
+- **Fuera de alcance:** `Fx.DrawShadow` (VC no expone `CShadows` en plugin-sdk; no se adivina una
+  dirección ni se usa el opcode `016F` de CLEO).
+
 ### Ratón y UI (Fase 3, cerrada en partida el 2026-12-04)
 
 > Validado con `VCGameplayDemo` 0.7.3 y `gtasdk-2026-12-03_212024.log`: cursor al instante,

@@ -40,6 +40,9 @@ namespace GTASDK.CommandGen
                         case "--game-root":
                             options.GameRoot = args[++i];
                             break;
+                        case "--objects=all":
+                            options.ObjectsAll = true;
+                            break;
                         case "-h":
                         case "--help":
                             PrintHelp();
@@ -73,7 +76,8 @@ namespace GTASDK.CommandGen
                 GxtSnapshot gxt;
                 LoadSnapshots(out natives, out enums, out models, out zones, out gxt);
 
-                Dictionary<string, string> outputs = Emit.BuildOutputs(natives, enums, models, zones, gxt);
+                Dictionary<string, string> outputs = Emit.BuildOutputs(natives, enums, models, zones, gxt,
+                    options.ObjectsAll);
 
                 if (options.Check)
                     return CheckOutputs(outputs);
@@ -96,7 +100,7 @@ namespace GTASDK.CommandGen
         private static void PrintHelp()
         {
             Console.WriteLine("uso: GTASDK.CommandGen [--generate | --check | --refresh-data | --self-test]");
-            Console.WriteLine("      [--refresh-sanny] [--refresh-game] [--game-root DIR]");
+            Console.WriteLine("      [--refresh-sanny] [--refresh-game] [--game-root DIR] [--objects=all]");
             Console.WriteLine();
             Console.WriteLine("  --generate       regenera GTASDKNET/Gameplay/Generated y docs/");
             Console.WriteLine("  --check          falla si el arbol no esta regenerado (CI)");
@@ -105,6 +109,7 @@ namespace GTASDK.CommandGen
             Console.WriteLine("  --refresh-game   solo lee default.ide, info.zon y american.gxt");
             Console.WriteLine("  --game-root DIR  raiz de GTA Vice City 1.0 EN (no la carpeta de plugins)");
             Console.WriteLine("  --self-test      pruebas del parser y de los nombres");
+            Console.WriteLine("  --objects=all    emite los 4.142 objetos de los .ide (por defecto, los 317 comunes)");
         }
 
         private static void RefreshSanny()
@@ -253,6 +258,7 @@ namespace GTASDK.CommandGen
             public bool RefreshSanny;
             public bool RefreshGame;
             public bool SelfTest;
+            public bool ObjectsAll;
             public string GameRoot;
         }
     }

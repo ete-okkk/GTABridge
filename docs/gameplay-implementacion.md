@@ -1595,6 +1595,69 @@ quedarse clavada y habrá que acumular el delta crudo del juego. El emisor de la
 el gate sobre `CPad::UpdateMouse` basta (el look no responde con la UI abierta), así que ese primer
 riesgo queda cerrado.
 
+## 6.14 Fase 2 — cutscenes, clases restantes y extras (implementada el 2026-12-04)
+
+**Qué entró.** Las 5 clases Sanny que quedaban: `Cutscene`, `CutsceneObject`, `ObjectPath`,
+`CardDecks` y `Debugger`. El catálogo pasa a **638 wrappers** (+26) y **172 `CoveredBy`**;
+`coverage.json` solo deja fuera `Credits` y `Math` con motivo. `CarGenerator`, `StuckCarCheck`,
+`KillFrenzy` y `Shortcut` ya estaban desde la Fase 1.
+
+- **`CutsceneObject` y `ObjectPath`** son handles de script parciales: `FromHandle`, `Handle`,
+  `Exists`, igualdad y `ToString`; los métodos del catálogo (`Create`, `SetAnim`, `Start`, ...)
+  son los opcodes generados. `Cutscene` añade sobrecargas con `string` (envuelven `ScriptString`),
+  `Running` (global de `CCutsceneMgr`) y `TimeMilliseconds` (`0x405F60`).
+- **Extras nativos** (no opcodes de CLEO; el SDK no depende de CLEO instalado):
+  - `Car.NumberOfGears`/`CurrentGear`/`EngineOn`/`LightsOn`: `m_pHandlingData` @ `0x120` y el
+    bloque de flags `0x1F9` (`bEngineOn` bit 4, `bLightsOn` bit 6).
+  - `Weapon.GetModel`/`GetTypeForModel`/`GetSlot`: `aWeaponInfo[37]` y `CWeaponInfo`.
+  - `World.RandomCharInSphere`/`RandomCarInSphere`/`RandomObjectInSphere`: reservorio uniforme
+    sobre `CPools` (sin listas auxiliares); `World.CurrentWeather` = `CWeather::NewWeather`.
+  - `Streaming.GetNameOfVehicleModel`: `CVehicleModelInfo::m_szGameName` (0x32).
+  - `Camera.IsWidescreen`: `TheCamera` (`0x7E4688`) + `0x6D`.
+  - `Ped.PlayAnimation`: `CAnimManager::BlendAnimation` sobre `m_pRwObject` (0x4C), con el clump
+    validado antes de llamar.
+  - `Pad.TestCheat`/`ResetCheats`: `CPad::AddToPCCheatString` carácter a carácter.
+- **`CPools.ObjectPool`** usa el stride real `0x1A0` (`CPool<CObject, CCutsceneObject>`); antes
+  era 0 y `GetAt` no podía iterar objetos.
+- **`--objects=all`** en `tools/CommandGen`: emite los 4.142 objetos de los `.ide` en
+  `ObjectModels.g.cs`. Por defecto siguen los 317 comunes (default.ide + generic.ide) para no
+  inflar el catálogo.
+- **Fuera de alcance:** `Fx.DrawShadow`. VC no expone `CShadows` en plugin-sdk; no se adivina una
+  dirección ni se usa el opcode `016F` de CLEO. `Sfx` se cubre con `Audio`/`Sound`.
+
+**Guion de prueba en partida (demo 0.8.0).** El smoke (`F7`) añade `CheckPhase2`, que solo lee:
+`Cutscene.Running`/`GetTime`/`HasFinished`/`WasSkipped`, `Camera.IsWidescreen`, clima,
+`Streaming.GetNameOfVehicleModel(Model.Infernus)`, modelo y tipo de `WeaponType.M4`, y un
+`World.Random*InSphere(40)` de cada pool.
+
+1. **E — extras** (a pie y repetir con **C** para el coche):
+   - Log esperado: `Weather.CurrentWeather=...`, `Camera.IsWidescreen=...`,
+     `Streaming.GetNameOfVehicleModel(infernus)='infernus'`, `Weapon.GetModel(M4)=#...`,
+     `Random*InSphere(40) ped=... car=... object=...`.
+   - Con coche: `gears=5/6`, `gear=...`, `engine=True`, `lights=...`, toggle y **restauración**
+     (`coche restaurado engine=... lights=...`).
+   - `Ped.PlayAnimation(0)=ok` (o `sin asociación`, sin AV) y `Debugger.Line dibujada`.
+   - `Pad.TestCheat(inválido) + ResetCheats`; el mundo no cambia.
+2. **W — CardDecks/ObjectPath/Debugger**: `ObjectPath.Initialise(0, 1)` (y `Clear` si el handle
+   es válido), `CardDecks.Shuffle(0) + FetchNextCard=...` y otra `Debugger.Line`; no debe quedar
+   nada en pantalla ni en el mundo.
+3. **A — cutscene**: `Cutscene.Load(tax_1)`, `CutsceneObject ...`, `START_CUTSCENE`, espera con
+   timeout (5 s a que arranque, 15 s a que acabe) y `Cutscene.Clear()`.
+   - Log esperado: `cutscene running=... time=... ms`, `cutscene fin ... finished=... skipped=...`,
+     `Cutscene.Clear()`.
+   - **Prueba pendiente de la Fase 3:** con la cutscene en marcha, pulsar **X** y comprobar que el
+     cursor aparece, el look no responde, **X** cierra y no queda cursor ni clip al salir. Es el
+     único caso que faltaba de §6.13.
+   - Si `anim/cuts.img` no existe, la demo lo dice y se salta la prueba (no es un fallo del SDK).
+4. **C + E** (coche) y **C + W** para repetir los extras con vehículo; **U** sale.
+5. Repetir **A** después de un `Wasted`/cargar partida no debe dejar `Cutscene.Running=true` ni
+   un cursor capturado.
+
+**Criterio de cierre:** los tres logs anteriores sin AV, con los `Verified` por clase en
+`coverage.json` y `PLAN.md` §2.2 marcada como cerrada. Lo que no se pueda probar (por ejemplo
+`ObjectPath`, que necesita una misión que haya grabado una ruta) se queda como `Generated` y
+documentado, no como `Verified`.
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
@@ -1603,7 +1666,8 @@ riesgo queda cerrado.
    (`Mouse`/`UiMode`) **cerró en partida el 2026-12-04** (§6.13): núcleo, `Captured`, menú de
    pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación,
    cargar partida, coche y pantalla completa; queda solo la cutscene como pendiente sin bloquear.
-   Ahora toca la Fase 2 (cutscenes + paridad CLEO).
+   La **Fase 2** está **implementada en el árbol** (§6.14, demo 0.8.0 con **E**/**A**/**W**);
+   falta la pasada en partida para cerrarla.
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados

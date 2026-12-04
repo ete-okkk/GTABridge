@@ -15,11 +15,13 @@
 > → 36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
 > con las 14 familias ejercitadas a pie y con coche.
 >
-> **Siguiente:** **Fase 2 (CLEO + cutscenes)**, independiente. La **Fase 3 (ratón/UI)** quedó
-> **cerrada en partida** el 2026-12-04 (núcleo, demo 0.7.6, logs `_085631`, `_090606`, `_091608`):
-> cursor al instante, `Visible`/`Captured`, `UiMode` anidable, gate en `CPad::UpdateMouse`, menú de
-> pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación, cargar
-> partida, en coche y pantalla completa. Queda como pendiente sin bloquear la cutscene (§2.3).
+> **Siguiente:** **Fase 2 (CLEO + cutscenes)** — implementada en el árbol el 2026-12-04 (demo
+> **0.8.0**, teclas **E**/**A**/**W**); falta la pasada en partida y cerrarla. La **Fase 3
+> (ratón/UI)** quedó **cerrada en partida** el 2026-12-04 (núcleo, demo 0.7.6, logs `_085631`,
+> `_090606`, `_091608`): cursor al instante, `Visible`/`Captured`, `UiMode` anidable, gate en
+> `CPad::UpdateMouse`, menú de pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`,
+> Wasted con reanudación, cargar partida, en coche y pantalla completa. Queda como pendiente sin
+> bloquear la cutscene (§2.3), que la demo de la Fase 2 ejercita con **A**.
 
 ---
 
@@ -135,7 +137,7 @@ validan antes de llamar. `ZoneKey` se queda solo para `Zone.At`. Detalle en §5.
 | Fase | Nombre | Entregable | Esfuerzo | Estado |
 |---|---|---|---|---|
 | **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (612 generados + 172 `CoveredBy` + 44 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
-| **2** | **Paridad CLEO Redux + clases restantes** | ~900 comandos, sin huecos del catálogo elegido | 2–3 semanas | ⬜ No empezada |
+| **2** | **Paridad CLEO Redux + clases restantes** | `638` wrappers tipados, extras nativos y `--objects=all`; sin huecos salvo `Credits`/`Math` | 2–3 semanas | 🟡 Implementada; falta validación en partida |
 | **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego (**brief en §2.3**) | 1–2 semanas | ✅ Cerrada en partida (2026-12-04); cutscene como pendiente sin bloquear |
 | **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTASDK, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
 
@@ -172,22 +174,39 @@ breadcrumb antes de ejecutarlo).
 
 ### 2.2 Fase 2 — paridad CLEO Redux y clases restantes
 
-**Clases que faltan:** `Cutscene`, `CarGenerator`, `ObjectPath`, `CutsceneObject`,
+> **Estado (2026-12-04): implementada en el árbol; falta la pasada en partida.** Las 5 clases
+> Sanny que quedaban (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`) ya
+> generan wrappers tipados (`638` en total, `172` `CoveredBy`); `CarGenerator`, `StuckCarCheck`,
+> `KillFrenzy` y `Shortcut` ya estaban desde la Fase 1. `Credits` (3) y `Math` (15) siguen
+> excluidas con motivo. Los extras se implementaron como **C# nativo**, no como opcodes de CLEO:
+> marchas/motor/luces (`Car`), `Weapon.GetModel`/`GetTypeForModel`, `World.Random*InSphere` y
+> `CurrentWeather`, `Streaming.GetNameOfVehicleModel`, `Camera.IsWidescreen`,
+> `Ped.PlayAnimation`, `Pad.TestCheat` y `Debugger.Line`. `Fx.DrawShadow` queda fuera: VC no
+> expone `CShadows` en plugin-sdk y el SDK no adivina direcciones. `--objects=all` emite los
+> 4.142 objetos de los `.ide`. Demo **0.8.0** con **E** (extras), **A** (cutscene real de
+> `cuts.img`, también sirve para la prueba pendiente de la Fase 3) y **W** (ObjectPath/CardDecks/Debugger).
+
+**Clases que faltaban:** `Cutscene`, `CarGenerator`, `ObjectPath`, `CutsceneObject`,
 `StuckCarCheck`, `KillFrenzy`, `CardDecks`, `Shortcut`, `Debugger`.
 
-**Extras de clases existentes:**
+**Extras de clases existentes (implementados como C# nativo):**
 
-- `Car`: `GetNumberOfGears`, `GetCurrentGear`, `IsEngineOn`, `SetEngineOn`.
-- `Weapon`: `GetWeaponTypeModel`, `GetWeaponTypeForModel`.
-- `World`: `GetRandomCharInSphere`, `GetRandomCarInSphere`, `GetRandomObjectInSphere`.
-- `Streaming`: `GetNameOfVehicleModel`. `Weather`: `GetCurrentWeather`.
-  `Camera`: `IsWidescreen`. `Char`: `PlayAnimation`. `Fx`: `DrawShadow`.
-- `Pad`: `TestCheat` y lo que falte de teclas/botones. `Sfx` y catálogo completo de objetos
-  (`--objects=all` como opción).
-- ~25–30 comandos de CLEO útil.
+- `Car`: `NumberOfGears`, `CurrentGear`, `EngineOn`/`LightsOn` (lectura y escritura).
+- `Weapon`: `GetModel` (`GetWeaponTypeModel`) y `GetTypeForModel` (`GetWeaponTypeForModel`).
+- `World`: `RandomCharInSphere`, `RandomCarInSphere`, `RandomObjectInSphere` y
+  `CurrentWeather` (algoritmo de reservorio sobre las pools).
+- `Streaming`: `GetNameOfVehicleModel`. `Camera`: `IsWidescreen`.
+  `Ped` (Sanny `Char`): `PlayAnimation`. `Pad`: `TestCheat` y `ResetCheats`.
+- `Cutscene` (strings cómodos), `CutsceneObject` y `ObjectPath` (handles parciales), `CardDecks`
+  y `Debugger.Line` en el catálogo generado.
+- `--objects=all` como opción del generador (4.142 objetos de los `.ide`); por defecto siguen
+  los 317 comunes para no inflar `ObjectModel`.
+- `Sfx` se cubre con el catálogo existente de `Audio`/`Sound`; no hay una tabla `Sfx` aparte.
+- **Fuera de alcance:** `Fx.DrawShadow`. VC no expone `CShadows` en plugin-sdk; no se inventa una
+  dirección ni se depende del opcode `016F` de CLEO (el SDK no depende de CLEO instalado).
 
-**Criterio de cierre:** ~900 comandos, `coverage.json` sin huecos del catálogo elegido, smoke por
-clase y pasada en partida de cada clase nueva.
+**Criterio de cierre:** `coverage.json` sin huecos del catálogo elegido (solo `Credits` y `Math`
+excluidas con motivo), smoke por clase y pasada en partida de cada clase nueva.
 
 Se puede adelantar por clases si un mod concreto necesita `Cutscene` o `CarGenerator` antes.
 
@@ -402,7 +421,7 @@ Parte de la documentación de la Fase 4 puede hacerse en paralelo con la Fase 2.
 Fase 0 (catálogo) ✅
   └─► Fase 1 (828/828 comandos con clase) ✅
         ├─► Fase 3 (Mouse/UI) ✅ 2026-12-04 ─┐   en cualquier orden;
-        └─► Fase 2 (CLEO + cutscenes) ⬅ siguiente ┴─► Fase 4 (cierre y experiencia de modder)
+        └─► Fase 2 (CLEO + cutscenes) 🟡 implementada, falta partida ┴─► Fase 4 (cierre y experiencia de modder)
 ```
 
 - La Fase 1 era el salto grande y ya está: el SDK pasó de un catálogo curado de ~300 comandos a

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Windows.Forms;
 using GTASDK;
 using GTASDK.Gameplay;
@@ -54,7 +55,7 @@ namespace VCGameplayDemo
     ///     UI scope and the keys work again as soon as the player is back.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.6", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.8.0", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "U,T,C,R,G,B,V,P,F,Y,X,N,M,Q,S",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
@@ -102,7 +103,7 @@ namespace VCGameplayDemo
         private static readonly Keys[] WatchedKeys =
         {
             Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.Y, Keys.X,
-            Keys.N, Keys.M, Keys.Q, Keys.S
+            Keys.N, Keys.M, Keys.Q, Keys.S, Keys.E, Keys.A, Keys.W
         };
 
         /// <summary>
@@ -256,7 +257,8 @@ namespace VCGameplayDemo
                 Diagnostics.Info("GTASDK.Gameplay: blip " + blip + " añadido");
                 Text.Print("Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, " +
                     "B = estado, V = vehículos especiales, P = catálogo tipado, " +
-                    "F = Ped/Text, Y = familias tipadas, X = ratón/UI, U = salir.", 9000);
+                    "F = Ped/Text, Y = familias, X = ratón/UI, E = extras Fase 2, A = cutscene, " +
+                    "W = clases Fase 2, U = salir.", 9000);
 
                 // One safe sphere and one read-only world query validate the new classes.
                 Sphere sphere = Sphere.Create(position, 1f);
@@ -513,6 +515,27 @@ namespace VCGameplayDemo
                         }
                     }
 
+                    if (Game.Input.IsKeyJustPressed(Keys.E))
+                    {
+                        // Fase 2: extras nativos que no son opcodes de Sanny (gears, engine,
+                        // weather, widescreen, nombre del modelo, armas, random in sphere, cheat
+                        // y la animación nativa del ped).
+                        yield return Phase2ExtrasTour(car, ped);
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.A))
+                    {
+                        // Fase 2: cutscene real de cuts.img. También es la prueba que faltaba de
+                        // la Fase 3 (X con una cutscene en marcha) y de CutsceneObject.
+                        yield return CutsceneTour();
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.W))
+                    {
+                        // Fase 2: las clases que no necesitan una misión (CardDecks y Debugger).
+                        yield return Phase2ClassesTour();
+                    }
+
                     if (_uiMode != null && UiMode.IsActive)
                     {
                         TrackMouseClicks();
@@ -622,8 +645,7 @@ namespace VCGameplayDemo
         /// <see cref="GameMouse.JustReleased"/>.
         /// </summary>
         private void TrackMouseClicks()
-        {
-            TrackClick(MouseButton.Left, "izquierdo");
+        {            TrackClick(MouseButton.Left, "izquierdo");
             TrackClick(MouseButton.Right, "derecho");
             TrackClick(MouseButton.Middle, "central");
 
@@ -674,6 +696,176 @@ namespace VCGameplayDemo
         /// toggles. Every transition leaves a log line, so the session log shows whether the
         /// <c>ShowCursor</c> counter and the clip stayed balanced.
         /// </summary>
+        /// <summary>
+        /// Fase 2: extras que no son opcodes de Sanny. Todo es reversible: el motor, las luces y
+        /// el cheat se restauran, y las consultas solo leen.
+        /// </summary>
+        private IEnumerator Phase2ExtrasTour(Car car, Ped ped)
+        {
+            Diagnostics.Info("GTASDK.Gameplay Fase 2 extras: inicio");
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Weather.CurrentWeather=" +
+                World.CurrentWeather + ", Camera.IsWidescreen=" + Camera.IsWidescreen);
+
+            string infernusName = Streaming.GetNameOfVehicleModel(Model.Infernus);
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Streaming.GetNameOfVehicleModel(infernus)='" +
+                (infernusName ?? "<null>") + "'");
+
+            Model m4 = Weapon.GetModel(WeaponType.M4);
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Weapon.GetModel(M4)=#" + m4.Id +
+                ", GetTypeForModel=#" + (int)Weapon.GetTypeForModel(m4) +
+                ", slot=" + Weapon.GetSlot(WeaponType.M4));
+
+            CVector center = Game.Player.PositionOrZero;
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Random*InSphere(40) ped=" +
+                World.RandomCharInSphere(center, 40f) +
+                " car=" + World.RandomCarInSphere(center, 40f) +
+                " object=" + World.RandomObjectInSphere(center, 40f));
+
+            if (ped.Exists)
+            {
+                CAnimBlendAssociation animation = ped.PlayAnimation(0, 4f);
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: Ped.PlayAnimation(0)=" +
+                    (animation == null ? "sin asociación" : "ok"));
+                yield return Wait.Ms(1200);
+            }
+
+            if (car.Exists)
+            {
+                bool engine = car.EngineOn;
+                bool lights = car.LightsOn;
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: coche gears=" + car.NumberOfGears +
+                    " gear=" + car.CurrentGear + " engine=" + engine + " lights=" + lights);
+                car.EngineOn = !engine;
+                car.LightsOn = !lights;
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: tras toggle engine=" + car.EngineOn +
+                    " lights=" + car.LightsOn);
+                car.EngineOn = engine;
+                car.LightsOn = lights;
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: coche restaurado engine=" +
+                    car.EngineOn + " lights=" + car.LightsOn);
+            }
+            else
+            {
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: pulsa C antes para probar marchas/" +
+                    "motor en el coche");
+            }
+
+            // The cheat is intentionally invalid: it exercises the buffer without changing
+            // the world, then the buffer is cleared.
+            Pad.TestCheat("ZZZZZZZZ");
+            Pad.ResetCheats();
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Pad.TestCheat(inválido) + ResetCheats");
+
+            CVector p = Game.Player.PositionOrZero;
+            Debugger.Line(p.X, p.Y, p.Z, p.X, p.Y, p.Z + 3f);
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Debugger.Line dibujada");
+            yield return Wait.Ms(500);
+
+            Diagnostics.Info("GTASDK.Gameplay Fase 2 extras: fin");
+        }
+
+        /// <summary>
+        /// Fase 2: cutscene real de <c>anim/cuts.img</c>. Sirve además para la prueba pendiente
+        /// de la Fase 3 (X con la cutscene en marcha) y para <see cref="CutsceneObject"/>.
+        /// </summary>
+        private IEnumerator CutsceneTour()
+        {
+            string cuts = FindCutsceneImage();
+            if (cuts == null)
+            {
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: no encuentro anim/cuts.img; cutscene " +
+                    "omitida");
+                Text.Print("No encuentro anim/cuts.img; la prueba de cutscene se omite.", 4000);
+                yield break;
+            }
+
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Cutscene.Load(tax_1) desde " + cuts);
+            try
+            {
+                Cutscene.Load("tax_1");
+                CutsceneObject taxi = CutsceneObject.Create(Model.Male01);
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: CutsceneObject " + taxi);
+                Cutscene.Start();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Info("GTASDK.Gameplay Fase 2 cutscene: " + ex.GetType().Name +
+                    ": " + ex.Message);
+                Cutscene.Clear();
+                yield break;
+            }
+
+            int start = World.GameTimeMs;
+            yield return Wait.Until(() => Cutscene.Running ||
+                World.GameTimeMs - start > 5000);
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: cutscene running=" + Cutscene.Running +
+                " time=" + Cutscene.GetTime() + " ms");
+
+            Text.Print("Cutscene de prueba. Prueba X encima y luego espera.", 6000);
+            yield return Wait.Until(() => Cutscene.HasFinished() || !Cutscene.Running ||
+                World.GameTimeMs - start > 15000);
+
+            try
+            {
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: cutscene fin running=" + Cutscene.Running +
+                    " finished=" + Cutscene.HasFinished() +
+                    " skipped=" + Cutscene.WasSkipped() +
+                    " time=" + Cutscene.GetTime() + " ms");
+            }
+            finally
+            {
+                Cutscene.Clear();
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: Cutscene.Clear()");
+            }
+        }
+
+        /// <summary>Fase 2: las clases que no necesitan una misión en marcha.</summary>
+        private IEnumerator Phase2ClassesTour()
+        {
+            Diagnostics.Info("GTASDK.Gameplay Fase 2 clases: inicio");
+
+            ObjectPath path = ObjectPath.Initialise(0, 1f);
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: ObjectPath " + path);
+            if (path.Exists)
+            {
+                path.Clear();
+                Diagnostics.Info("GTASDK.Gameplay Fase 2: ObjectPath.Clear()");
+            }
+
+            CardDecks.Shuffle(0);
+            int card = CardDecks.FetchNextCard();
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: CardDecks.Shuffle(0) + FetchNextCard=" +
+                card);
+
+            CVector p = Game.Player.PositionOrZero;
+            Debugger.Line(p.X, p.Y, p.Z, p.X, p.Y, p.Z + 2f);
+            Diagnostics.Info("GTASDK.Gameplay Fase 2: Debugger.Line ejecutada");
+            yield return Wait.Ms(500);
+
+            Diagnostics.Info("GTASDK.Gameplay Fase 2 clases: fin (CutsceneObject se prueba con A)");
+        }
+
+        private static string FindCutsceneImage()
+        {
+            string[] roots =
+            {
+                Directory.GetCurrentDirectory(),
+                Path.GetDirectoryName(Path.GetDirectoryName(
+                    typeof(GameplayDemoScript).Assembly.Location)),
+            };
+
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (string.IsNullOrEmpty(roots[i]))
+                    continue;
+                string path = Path.Combine(roots[i], "anim", "cuts.img");
+                if (File.Exists(path))
+                    return path;
+            }
+
+            return null;
+        }
+
         private IEnumerator StressUiToggles()
         {
             Diagnostics.Info("GTASDK.Gameplay: estrés UI: 50 toggles de Visible y Captured");

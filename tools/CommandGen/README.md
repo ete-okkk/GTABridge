@@ -11,6 +11,8 @@ Genera el catálogo de comandos de `GTASDK.Gameplay` y sus catálogos de datos:
 - `GTASDKNET/Gameplay/Generated/GxtKeys.g.cs` — las 2.449 claves del GXT.
 - `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs` — piloto de la Fase 1:
   wrappers tipados de las clases Sanny `Char` y `Text`, con `[Sanny]` y `CoveredBy`.
+- `GTASDKNET/Gameplay/Generated/Commands/*.g.cs` — Fase 2: `Cutscene`, `CutsceneObject`,
+  `ObjectPath`, `CardDecks`, `Debugger` y el resto de clases con wrapper tipado.
 - `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json`.
 
 Es una herramienta net8, no forma parte del SDK (net48/x86). Los ficheros generados se
@@ -24,6 +26,9 @@ dotnet run --project tools\CommandGen -- --generate
 
 # Comprobar sin escribir (CI)
 dotnet run --project tools\CommandGen -- --check
+
+# Emitir los 4.142 objetos de los .ide en vez de los 317 comunes
+dotnet run --project tools\CommandGen -- --generate --objects=all
 
 # Pruebas del parser, los nombres y los conteos
 dotnet run --project tools\CommandGen -- --self-test

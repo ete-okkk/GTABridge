@@ -24,7 +24,7 @@ float x = r.GetFloat(0);
 comandos marcados como no soportados. Los comandos de control SCM (`GOTO`, labels)
 no se pueden ejecutar desde C#.
 
-## Wrappers tipados (Fase 1)
+## Wrappers tipados (Fases 1 y 2)
 
 Los wrappers generados viven en `Generated/Commands/*.g.cs`. Los comandos que ya
 cubre un miembro curado no se duplican: se cuentan como `CoveredBy`.
@@ -43,7 +43,11 @@ comprueban que el modelo este cargado (sin pedirlo) y registran el handle en el
 | `Camera` | `Camera` | 18 | 4 |
 | `Car` | `Car` | 62 | 27 |
 | `CarGenerator` | `CarGenerator` | 2 | 0 |
+| `CardDecks` | `CardDecks` | 2 | 0 |
 | `Clock` | `Clock` | 4 | 3 |
+| `Cutscene` | `Cutscene` | 11 | 0 |
+| `CutsceneObject` | `CutsceneObject` | 5 | 0 |
+| `Debugger` | `Debugger` | 3 | 0 |
 | `Fx` | `Fx` | 7 | 0 |
 | `Game` | `GameRules` | 23 | 0 |
 | `Gang` | `Gang` | 0 | 4 |
@@ -53,6 +57,7 @@ comprueban que el modelo este cargado (sin pedirlo) y registran el handle en el
 | `KillFrenzy` | `KillFrenzy` | 2 | 0 |
 | `Object` | `MapObject` | 25 | 8 |
 | `Mission` | `Mission` | 1 | 2 |
+| `ObjectPath` | `ObjectPath` | 5 | 0 |
 | `Pad` | `Pad` | 4 | 1 |
 | `Char` | `Ped` | 158 | 40 |
 | `Phone` | `Phone` | 0 | 3 |
@@ -79,13 +84,8 @@ Clases fuera de alcance a proposito (no generan wrappers):
 
 | Clase Sanny | Comandos | Motivo |
 |---|---:|---|
-| `CardDecks` | 2 | minijuego de cartas; no es API de mod |
 | `Credits` | 3 | reproduce los creditos y deja el script bloqueado |
-| `Cutscene` | 11 | necesita los .cut del guion original; Fase 2 |
-| `CutsceneObject` | 5 | solo existe dentro de una cutscene cargada; Fase 2 |
-| `Debugger` | 3 | dibujo de lineas de depuracion; el SDK ya tiene LogOverlay |
 | `Math` | 15 | son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica |
-| `ObjectPath` | 5 | rutas de objetos de cutscene; Fase 2 |
 ## Opcodes
 
 | Opcode | Sanny | Clase | Miembro | Tipo | Argumentos |

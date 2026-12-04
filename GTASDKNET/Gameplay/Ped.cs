@@ -331,6 +331,24 @@ namespace GTASDK.Gameplay
                 ScriptCall.Call(ScriptCommands.SET_ANIM_GROUP_FOR_CHAR, Handle, (int)group);
         }
 
+        /// <summary>
+        /// Blends an animation using the ped's current animation group (CLEO's
+        /// <c>PLAY_ANIMATION</c>). <paramref name="animationId"/> is the index inside that
+        /// group; the group is read from <c>CPed::m_nAnimGroupId</c>.
+        /// </summary>
+        public CAnimBlendAssociation PlayAnimation(int animationId, float blend = 4f)
+        {
+            Ensure("Ped.PlayAnimation");
+            return Raw.PlayAnimation(Raw.AnimGroupId, animationId, blend);
+        }
+
+        /// <summary>Blends an animation from an explicit Sanny animation group.</summary>
+        public CAnimBlendAssociation PlayAnimation(AnimGroup group, int animationId, float blend = 4f)
+        {
+            Ensure("Ped.PlayAnimation");
+            return Raw.PlayAnimation((int)group, animationId, blend);
+        }
+
         /// <summary>Sets the personality/stat profile (<c>SET_CHAR_PERSONALITY</c>).</summary>
         public void SetPersonality(PedStat stat)
         {

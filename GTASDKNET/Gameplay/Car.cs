@@ -722,6 +722,56 @@ namespace GTASDK.Gameplay
                 ScriptCall.Call(ScriptCommands.WARP_CHAR_INTO_CAR, ped.Handle, Handle);
         }
 
+        /// <summary>Number of gears of the handling block (1..6).</summary>
+        public int NumberOfGears
+        {
+            get
+            {
+                Ensure("Car.NumberOfGears");
+                return Raw.NumberOfGears;
+            }
+        }
+
+        /// <summary>Gear the transmission is in (only meaningful while the engine is on).</summary>
+        public int CurrentGear
+        {
+            get
+            {
+                Ensure("Car.CurrentGear");
+                return Raw.CurrentGear;
+            }
+        }
+
+        /// <summary>Engine state (<c>CVehicle::bEngineOn</c>).</summary>
+        public bool EngineOn
+        {
+            get
+            {
+                Ensure("Car.EngineOn");
+                return Raw.EngineOn;
+            }
+            set
+            {
+                Ensure("Car.EngineOn");
+                Raw.EngineOn = value;
+            }
+        }
+
+        /// <summary>True when the vehicle lights are on (<c>CVehicle::bLightsOn</c>).</summary>
+        public bool LightsOn
+        {
+            get
+            {
+                Ensure("Car.LightsOn");
+                return Raw.LightsOn;
+            }
+            set
+            {
+                Ensure("Car.LightsOn");
+                Raw.LightsOn = value;
+            }
+        }
+
         private bool Check(ScriptCommands opcode)
         {
             return Exists && Handle >= 0 && ScriptCall.Condition(opcode, Handle);

@@ -18,7 +18,11 @@ namespace GTASDK.ViceCity
         private const int m_apPassengersOffset = 0x1AC;   // CPed*[8]
         private const int m_nNumPassengersOffset = 0x1CC;
         private const int m_nMaxPassengersOffset = 0x1D0;
+        private const int m_pHandlingDataOffset = 0x120;
         private const int m_nCreatedByOffset = 0x1F8;
+        // First byte of the CVehicle flag block (b01..b08). bEngineOn is bit 4 and bLightsOn
+        // is bit 6 (plugin-sdk CVehicle.h); the block starts right after m_nCreatedBy.
+        private const int m_nVehicleFlagsOffset = 0x1F9;
         private const int m_fHealthOffset = 0x204;
         private const int m_nCurrentGearOffset = 0x208;
 
@@ -102,6 +106,62 @@ namespace GTASDK.ViceCity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get { return Memory.ReadByte(BaseAddress + m_nCurrentGearOffset); }
+        }
+
+        /// <summary>
+        /// True when the engine is running (<c>bEngineOn</c>). The game keeps it off for parked
+        /// and destroyed cars; writing it also affects the engine sound.
+        /// </summary>
+        public bool EngineOn
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get { return (Memory.ReadByte(BaseAddress + m_nVehicleFlagsOffset) & 0x10) != 0; }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set
+            {
+                byte flags = Memory.ReadByte(BaseAddress + m_nVehicleFlagsOffset);
+                Memory.WriteByte(BaseAddress + m_nVehicleFlagsOffset,
+                    (byte)(value ? (flags | 0x10) : (flags & ~0x10)));
+            }
+        }
+
+        /// <summary>True when the lights are switched on (<c>bLightsOn</c>).</summary>
+        public bool LightsOn
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get { return (Memory.ReadByte(BaseAddress + m_nVehicleFlagsOffset) & 0x40) != 0; }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set
+            {
+                byte flags = Memory.ReadByte(BaseAddress + m_nVehicleFlagsOffset);
+                Memory.WriteByte(BaseAddress + m_nVehicleFlagsOffset,
+                    (byte)(value ? (flags | 0x40) : (flags & ~0x40)));
+            }
+        }
+
+        /// <summary>The handling block this vehicle uses, or null when the pointer is stale.</summary>
+        public tHandlingData HandlingData
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                int pointer;
+                if (!Memory.TryReadPointer(BaseAddress + m_pHandlingDataOffset, out pointer) ||
+                    pointer == 0)
+                    return null;
+                return new tHandlingData(pointer);
+            }
+        }
+
+        /// <summary>Number of gears of this vehicle's handling (1..6).</summary>
+        public byte NumberOfGears
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                tHandlingData handling = HandlingData;
+                return handling == null ? (byte)0 : handling.TransmissionData.NumberOfGears;
+            }
         }
     }
 }

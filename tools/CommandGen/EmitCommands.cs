@@ -20,9 +20,13 @@ namespace GTASDK.CommandGen
                 { "Boat", "Boat" },
                 { "Camera", "Camera" },
                 { "Car", "Car" },
+                { "CardDecks", "CardDecks" },
                 { "CarGenerator", "CarGenerator" },
                 { "Char", "Ped" },
                 { "Clock", "Clock" },
+                { "Cutscene", "Cutscene" },
+                { "CutsceneObject", "CutsceneObject" },
+                { "Debugger", "Debugger" },
                 { "Fx", "Fx" },
                 { "Game", "GameRules" },
                 { "Gang", "Gang" },
@@ -32,6 +36,7 @@ namespace GTASDK.CommandGen
                 { "KillFrenzy", "KillFrenzy" },
                 { "Mission", "Mission" },
                 { "Object", "MapObject" },
+                { "ObjectPath", "ObjectPath" },
                 { "Pad", "Pad" },
                 { "Path", "Roads" },
                 { "Phone", "Phone" },
@@ -62,13 +67,8 @@ namespace GTASDK.CommandGen
         private static readonly Dictionary<string, string> ExcludedClasses =
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                { "CardDecks", "minijuego de cartas; no es API de mod" },
                 { "Credits", "reproduce los creditos y deja el script bloqueado" },
-                { "Cutscene", "necesita los .cut del guion original; Fase 2" },
-                { "CutsceneObject", "solo existe dentro de una cutscene cargada; Fase 2" },
-                { "Debugger", "dibujo de lineas de depuracion; el SDK ya tiene LogOverlay" },
                 { "Math", "son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica" },
-                { "ObjectPath", "rutas de objetos de cutscene; Fase 2" },
             };
 
         /// <summary>Clases cuyo tipo C# es estatico: todos sus wrappers son static.</summary>
@@ -83,10 +83,10 @@ namespace GTASDK.CommandGen
         private static readonly HashSet<string> StaticCommandHosts =
             new HashSet<string>(StringComparer.Ordinal)
             {
-                "Audio", "Boat", "Camera", "Clock", "Fx", "Game", "Gang", "Heli", "Hud",
-                "KillFrenzy", "Mission", "Pad", "Path", "Plane", "Rc", "Restart", "Shortcut",
-                "Sound", "Stat", "Streaming", "StuckCarCheck", "Tank", "Text", "Txd",
-                "World", "Zone",
+                "Audio", "Boat", "Camera", "CardDecks", "Clock", "Cutscene", "Debugger", "Fx",
+                "Game", "Gang", "Heli", "Hud", "KillFrenzy", "Mission", "Pad", "Path", "Plane",
+                "Rc", "Restart", "Shortcut", "Sound", "Stat", "Streaming", "StuckCarCheck",
+                "Tank", "Text", "Txd", "World", "Zone",
             };
 
         /// <summary>
@@ -312,7 +312,9 @@ namespace GTASDK.CommandGen
             {
                 { "Blip", "Blip" },
                 { "CarGenerator", "CarGenerator" },
+                { "CutsceneObject", "CutsceneObject" },
                 { "Garage", "Garage" },
+                { "ObjectPath", "ObjectPath" },
                 { "Phone", "Phone" },
                 { "Pickup", "Pickup" },
                 { "ScriptFire", "ScriptFire" },
@@ -792,6 +794,10 @@ namespace GTASDK.CommandGen
                     return "Sphere.FromHandle(" + read + ")";
                 case "CarGenerator":
                     return "CarGenerator.FromHandle(" + read + ")";
+                case "CutsceneObject":
+                    return "CutsceneObject.FromHandle(" + read + ")";
+                case "ObjectPath":
+                    return "ObjectPath.FromHandle(" + read + ")";
                 case "Player":
                     return "Player.From(" + read + ")";
             }
