@@ -5,12 +5,27 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
-### Cutscenes, clases restantes y extras (Fase 2, implementada el 2026-12-04)
+### Cutscenes, clases restantes y extras (Fase 2, cerrada en partida el 2026-12-04)
 
 > Demo **0.8.1** con **E** (extras nativos), **A** (cutscene real de `anim/cuts.img`, que también
-> ejercita `CutsceneObject` y la prueba pendiente de la Fase 3) y **W**
-> (`ObjectPath`/`CardDecks`/`Debugger`). La primera pasada de **E** (demo 0.8.0) encontró y corrigió
-> un AV en `Ped.PlayAnimation` (ver más abajo). Pendiente la pasada en partida para cerrar la fase.
+> ejercita `CutsceneObject`) y **W** (`ObjectPath`/`CardDecks`/`Debugger`). La pasada de cierre
+> (`gtasdk-2026-12-04_113654.log`) no encontró AV ni excepciones. La primera pasada de **E**
+> (demo 0.8.0) encontró y corrigió un AV en `Ped.PlayAnimation` (ver más abajo). Después de
+> cerrar la fase, la demo se redujo a la **0.9.0** (ejemplo mínimo **F9**/**U**).
+
+- **Demo 0.9.0 — se retiraron los tours de las fases 0–3.** `VCGameplayDemo` ya no mapea
+  **T**/**C**/**R**/**G**/**B**/**V**/**P**/**F**/**Y**/**X**/**N**/**M**/**Q**/**S** ni
+  **E**/**A**/**W** al arrancar. **A**/**W**/**S** son las teclas de movimiento del jugador y
+  arrancaban una cutscene, un tour o la UI al caminar; además el arranque seguía anunciando
+  `P = Fase 0`, `F = Fase 1` como si fueran la prioridad. Ahora la demo es inerte al cargar
+  partida: **F9** monta/limpia un ejemplo mínimo (streaming explícito, ped con M4, blip,
+  `infernus`, esfera, `GroundZ` y limpieza) y **U** sale. El código de los tours queda en el
+  historial de git y su validación en `docs/gameplay-implementacion.md` §6.14.
+- **Validación de cierre**: `GetTypeForModel(M4)=#26`, `PlayAnimation(0)=ok`, marchas/motor/luces
+  con toggle y restauración, `ObjectPath`/`CardDecks`/`Debugger`, y `Cutscene` (`tax_1`)
+  terminada o saltada con `Clear()` sin AV. `tax_1` dura ~89,8 s; el timeout de 15 s de la demo
+  cortó tres pasadas. **X** durante la cutscene no se pudo ejercitar (el tour bloqueaba el bucle
+  y la X solo llegó como evento de teclado): sigue pendiente en `PLAN.md` §2.3.
 
 - **Corregido tras la primera pasada en partida** (`gtasdk-2026-12-04_102318.log`, AV en
   `0x405704`): `CEntity.RwObject`/`RwAtomic`/`RwClump` devolvían la **dirección del campo** en vez

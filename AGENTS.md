@@ -57,14 +57,17 @@ y sus métodos llaman a las funciones del binario.
   quedaron validados `Captured`, el menú de pausa, `Alt+Tab` (clip liberado al perder foco y
   reaplicado al volver), el anidado, los 50 toggles, el cierre por `MissionScope`, Wasted con
   reanudación, cargar partida, **X**/**N** en coche y pantalla completa. Único pendiente, sin
-  bloquear: **X** en una cutscene. La **Fase 2** (cutscenes + paridad CLEO) está **implementada
-  en el árbol** el 2026-12-04, demo **0.8.1**: 5 clases nuevas (`Cutscene`, `CutsceneObject`,
-  `ObjectPath`, `CardDecks`, `Debugger`, 638 wrappers en total) y extras nativos (`Car` marchas/
-  motor/luces, `Weapon`, `World` random y clima, `Streaming` nombre de vehículo,
-  `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat`); teclas **E** (extras),
-  **A** (cutscene de `cuts.img`, también cubre la prueba pendiente de la Fase 3) y **W**
-  (`ObjectPath`/`CardDecks`/`Debugger`). Falta la pasada en partida para cerrarla. Ver [`PLAN.md`](PLAN.md)
-  §2.3 y §2.2.
+  bloquear: **X** en una cutscene. La **Fase 2** (cutscenes + paridad CLEO) quedó **cerrada en
+  partida el 2026-12-04** (`gtasdk-2026-12-04_113654.log`, demo 0.8.1): 5 clases nuevas
+  (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`, 638 wrappers en total)
+  y extras nativos (`Car` marchas/motor/luces, `Weapon`, `World` random y clima, `Streaming`
+  nombre de vehículo, `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat`); teclas
+  **E** (extras), **A** (cutscene de `cuts.img`) y **W** (`ObjectPath`/`CardDecks`/`Debugger`).
+  Después de cerrarla, `VCGameplayDemo` se redujo a un **ejemplo mínimo** (demo **0.9.0**, **F9**
+  monta/limpia y **U** sale): los tours de las fases 0–3 se retiraron porque **A**/**W**/**S**
+  chocaban con el movimiento del jugador y mantenían pruebas viejas mapeadas en cada arranque.
+  El histórico queda en §6.14 de `docs/gameplay-implementacion.md`. Ver [`PLAN.md`](PLAN.md)
+  §2.2 y §2.3.
   Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
   `True` en partida nueva) y los wrappers que siguen `Generated` hasta que se ejerciten.
   Detalle en §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en

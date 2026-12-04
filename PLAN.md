@@ -8,20 +8,20 @@
 >
 > **Regla:** una fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`).
 >
-> **Estado (2026-12-03):** el SDK y su entorno están **cerrados** (modernización fases 0–8 y
+> **Estado (2026-12-04):** el SDK y su entorno están **cerrados** (modernización fases 0–8 y
 > cobertura de VC 1.0 EN completa, ambas validadas en partida). `GTASDK.Gameplay` tiene las fases
-> **0–2 cerradas en partida**. Del **catálogo tipado**, la **Fase 0 y la Fase 1 están cerradas en partida**
-> (`gtasdk-2026-12-03_194603.log` y `gtasdk-2026-12-03_195516.log`, demo 0.7.1): 38 clases Sanny
-> → 36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
-> con las 14 familias ejercitadas a pie y con coche.
+> **0–2 cerradas en partida** y la **Fase 3** también. Del **catálogo tipado**, la **Fase 0 y la
+> Fase 1 están cerradas en partida** (`gtasdk-2026-12-03_194603.log` y
+> `gtasdk-2026-12-03_195516.log`, demo 0.7.1): 38 clases Sanny → 36 tipos, **784/828**
+> comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo, con las 14 familias
+> ejercitadas a pie y con coche.
 >
-> **Siguiente:** **Fase 2 (CLEO + cutscenes)** — implementada en el árbol el 2026-12-04 (demo
-> **0.8.1**, teclas **E**/**A**/**W**); falta la pasada en partida y cerrarla. La **Fase 3
-> (ratón/UI)** quedó **cerrada en partida** el 2026-12-04 (núcleo, demo 0.7.6, logs `_085631`,
-> `_090606`, `_091608`): cursor al instante, `Visible`/`Captured`, `UiMode` anidable, gate en
-> `CPad::UpdateMouse`, menú de pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`,
-> Wasted con reanudación, cargar partida, en coche y pantalla completa. Queda como pendiente sin
-> bloquear la cutscene (§2.3), que la demo de la Fase 2 ejercita con **A**.
+> **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. La **Fase 2 (CLEO + cutscenes)**
+> cerró en partida el 2026-12-04 (`gtasdk-2026-12-04_113654.log`, demo 0.8.1, teclas
+> **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
+> **F9**/**U**) sin los tours antiguos. De la **Fase 3** solo queda pendiente, sin bloquear,
+> **X** durante una cutscene: el log no lo cierra porque el tour de la demo bloqueaba el bucle
+> y la X solo llegó como evento de teclado, no como `UiMode`.
 
 ---
 
@@ -61,7 +61,8 @@ Fases **0, 1 y 2 cerradas en partida**:
   `World`, `Clock`, `Camera`, `Text`, `Hud`, `Stats`, `Audio`, `Fx`, `Pad`, `Mission`, `Roads`,
   `Zone`, `Gang`, `Garage`, `Phone`, `Txd`, `Restart` y vehículos especiales
   (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`).
-- Validado con `VCGameplayDemo` (teclas **T/G/R/B/V/U** y las del catálogo tipado); el barco se
+- Validado con `VCGameplayDemo` (teclas **T/G/R/B/V/U** y las del catálogo tipado; ese fue el
+  arnés hasta la demo 0.8.1, hoy reducida a un ejemplo mínimo **F9**/**U**); el barco se
   corrigió al detectar el agua con la tabla real (`CWaterLevel`).
 - Bitácora, planos y trampas: [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
 
@@ -137,7 +138,7 @@ validan antes de llamar. `ZoneKey` se queda solo para `Zone.At`. Detalle en §5.
 | Fase | Nombre | Entregable | Esfuerzo | Estado |
 |---|---|---|---|---|
 | **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (612 generados + 172 `CoveredBy` + 44 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
-| **2** | **Paridad CLEO Redux + clases restantes** | `638` wrappers tipados, extras nativos y `--objects=all`; sin huecos salvo `Credits`/`Math` | 2–3 semanas | 🟡 Implementada; falta validación en partida |
+| **2** | **Paridad CLEO Redux + clases restantes** | `638` wrappers tipados, extras nativos y `--objects=all`; sin huecos salvo `Credits`/`Math` | 2–3 semanas | ✅ Cerrada en partida (2026-12-04) |
 | **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego (**brief en §2.3**) | 1–2 semanas | ✅ Cerrada en partida (2026-12-04); cutscene como pendiente sin bloquear |
 | **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTASDK, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
 
@@ -174,17 +175,24 @@ breadcrumb antes de ejecutarlo).
 
 ### 2.2 Fase 2 — paridad CLEO Redux y clases restantes
 
-> **Estado (2026-12-04): implementada en el árbol; falta la pasada en partida.** Las 5 clases
-> Sanny que quedaban (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`) ya
-> generan wrappers tipados (`638` en total, `172` `CoveredBy`); `CarGenerator`, `StuckCarCheck`,
-> `KillFrenzy` y `Shortcut` ya estaban desde la Fase 1. `Credits` (3) y `Math` (15) siguen
-> excluidas con motivo. Los extras se implementaron como **C# nativo**, no como opcodes de CLEO:
-> marchas/motor/luces (`Car`), `Weapon.GetModel`/`GetTypeForModel`, `World.Random*InSphere` y
-> `CurrentWeather`, `Streaming.GetNameOfVehicleModel`, `Camera.IsWidescreen`,
-> `Ped.PlayAnimation`, `Pad.TestCheat` y `Debugger.Line`. `Fx.DrawShadow` queda fuera: VC no
-> expone `CShadows` en plugin-sdk y el SDK no adivina direcciones. `--objects=all` emite los
-> 4.142 objetos de los `.ide`. Demo **0.8.1** con **E** (extras), **A** (cutscene real de
-> `cuts.img`, también sirve para la prueba pendiente de la Fase 3) y **W** (ObjectPath/CardDecks/Debugger).
+> **Estado (2026-12-04): cerrada en partida** (`gtasdk-2026-12-04_113654.log`, demo **0.8.1**).
+> Las 5 clases Sanny que quedaban (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`,
+> `Debugger`) generan wrappers tipados (`638` en total, `172` `CoveredBy`); `CarGenerator`,
+> `StuckCarCheck`, `KillFrenzy` y `Shortcut` ya estaban desde la Fase 1. `Credits` (3) y `Math`
+> (15) siguen excluidas con motivo. Los extras se implementaron como **C# nativo**, no como
+> opcodes de CLEO: marchas/motor/luces (`Car`), `Weapon.GetModel`/`GetTypeForModel`,
+> `World.Random*InSphere` y `CurrentWeather`, `Streaming.GetNameOfVehicleModel`,
+> `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat` y `Debugger.Line`. `Fx.DrawShadow`
+> queda fuera: VC no expone `CShadows` en plugin-sdk y el SDK no adivina direcciones.
+> `--objects=all` emite los 4.142 objetos de los `.ide`. La demo **0.8.1** usó **E** (extras),
+> **A** (cutscene real de `cuts.img`) y **W** (ObjectPath/CardDecks/Debugger); después se redujo
+> a la **0.9.0** (ejemplo mínimo **F9**/**U**) porque **A**/**W**/**S** chocaban con el
+> movimiento del jugador y mantenían mapeadas pruebas viejas en cada arranque.
+>
+> `tax_1` dura unos **89,8 s**; el timeout de 15 s de la demo cortó tres pasadas, pero la que se
+> dejó saltar dio `finished=True skipped=True` y `Cutscene.Clear()` sin AV. **X** durante la
+> cutscene **no** se pudo ejercitar: el tour era una corrutina que bloqueaba el bucle principal y
+> la X solo llegó como evento de teclado. Sigue pendiente y sin bloquear en §2.3.
 
 **Clases que faltaban:** `Cutscene`, `CarGenerator`, `ObjectPath`, `CutsceneObject`,
 `StuckCarCheck`, `KillFrenzy`, `CardDecks`, `Shortcut`, `Debugger`.
@@ -206,7 +214,9 @@ breadcrumb antes de ejecutarlo).
   dirección ni se depende del opcode `016F` de CLEO (el SDK no depende de CLEO instalado).
 
 **Criterio de cierre:** `coverage.json` sin huecos del catálogo elegido (solo `Credits` y `Math`
-excluidas con motivo), smoke por clase y pasada en partida de cada clase nueva.
+excluidas con motivo), smoke por clase y pasada en partida de cada clase nueva. **Cumplido** el
+2026-12-04 con el log de arriba. `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated`:
+necesitan una ruta grabada por una misión; `Initialise` y `Clear` sí se ejercitaron.
 
 Se puede adelantar por clases si un mod concreto necesita `Cutscene` o `CarGenerator` antes.
 
@@ -242,7 +252,10 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
 4. **Guardar/cargar y salir**: ✅ cargar validado (`_090606.log`, 09:08:52) sin cursor fantasma;
    el AV al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31), probado sin smoke.
 5. **Contextos**: ✅ a pie y en coche (look con ratón); ⏳ durante una cutscene, **pendiente sin
-   bloquear** (no había cutscene disponible en la sesión).
+   bloquear**. El intento del 2026-12-04 (`gtasdk-2026-12-04_113654.log`) **no lo cierra**: el
+   tour de cutscene era una corrutina que bloqueaba el bucle de la demo, así que la **X** solo
+   llegó como evento de teclado y `UiMode` nunca se abrió. Se probará cuando se vuelva a añadir
+   un tour no bloqueante.
 6. **Estrés**: 50 toggles de `Visible`/`Captured` seguidos (contador de `ShowCursor` equilibrado) y
    `Alt+Tab`. El demo **0.7.4** trae **N** (con la UI abierta) para `Captured`; ✅ `Alt+Tab` y
    `ClipCursor` validados el 2026-12-04 (seis ciclos de foco), falta la ráfaga de 50.
@@ -251,12 +264,14 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
 8. **Delta en fullscreen exclusivo**: si el juego recentra el cursor cada frame, `Position` puede
    quedarse clavada; medir y, si pasa, acumular el delta crudo de `CPad::UpdateMouse`.
 
-**Ayudas de la demo 0.7.6 para esta matriz:** **M** abre una segunda `UiMode` anidada (profundidad
-2), **Q** ejecuta 50 toggles seguidos de `Visible`/`Captured` (cada transición deja su línea en el
-log) y **S** abre una `UiMode` dentro de un `MissionScope` y deja que el scope la cierre. La demo
-sigue con **N** para `Captured` y **X** para el modo UI normal, y desde 0.7.6 **sobrevive a
-Wasted/Busted** (el bucle espera al respawn) para poder repetir los pasos de coche y fullscreen sin
-reiniciar el juego.
+**Ayudas de la demo 0.7.6 para esta matriz (histórico):** **M** abría una segunda `UiMode`
+anidada (profundidad 2), **Q** ejecutaba 50 toggles seguidos de `Visible`/`Captured` (cada
+transición deja su línea en el log) y **S** abría una `UiMode` dentro de un `MissionScope` y
+dejaba que el scope la cerrara. La demo seguía con **N** para `Captured` y **X** para el modo UI
+normal, y desde 0.7.6 **sobrevivía a Wasted/Busted** (el bucle esperaba al respawn) para poder
+repetir los pasos de coche y fullscreen sin reiniciar el juego. Esos tours se retiraron de
+`VCGameplayDemo` en la 0.9.0: quedan en el historial de git y en §6.14 de
+`docs/gameplay-implementacion.md`.
 
 **Punto de partida (ya existe, no hay que envolver nada nuevo):**
 
@@ -397,12 +412,13 @@ finalizer) y trampolín para no recursar; nada de `Span<T>`; nada de hilos propi
 el prólogo de la función no coincide con el build, **no** instalar el hook y reportarlo
 (`PluginEventsManager.Report`), como ya hace `GameEvents`.
 
-**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `U T C R G B V P F Y X N M Q S` (GameplayDemo),
-`J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H` (Trainer), `F6` y
-`Shift+F6` (GameDemo), `F7` (Smoke). Libres para la demo: `A D E I W Z`. **X** es la de
-`UiMode` desde 0.7.2, **N** alterna `Captured` desde 0.7.4 y **M**/**Q**/**S** son las ayudas de
-la matriz desde 0.7.5 (UI anidada, estrés de 50 toggles y cierre por `MissionScope`). La demo 0.7.6
-sobrevive a Wasted/Busted, así que la matriz de coche y fullscreen se puede repetir sin relanzar.
+**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `F9 U` (GameplayDemo, ya solo el
+ejemplo mínimo), `J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H`
+(Trainer), `F6` y `Shift+F6` (GameDemo), `F7` (Smoke). **A/W/S son movimiento**, y `C`
+(agacharse), `V` (cámara), `F`/`Enter` (vehículo) y `H` (bocina) también son del juego: para
+pruebas nuevas usa **F5/F9/F10/F11** o **E/I/Z**, nunca WASD. Los tours **X**/**N**/**M**/**Q**/**S**
+de la Fase 3 y **E**/**A**/**W** de la Fase 2 se retiraron de la demo en la 0.9.0; el histórico
+está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 
 ### 2.4 Fase 4 — cierre y experiencia de modder
 
@@ -420,14 +436,15 @@ Parte de la documentación de la Fase 4 puede hacerse en paralelo con la Fase 2.
 ```
 Fase 0 (catálogo) ✅
   └─► Fase 1 (828/828 comandos con clase) ✅
-        ├─► Fase 3 (Mouse/UI) ✅ 2026-12-04 ─┐   en cualquier orden;
-        └─► Fase 2 (CLEO + cutscenes) 🟡 implementada, falta partida ┴─► Fase 4 (cierre y experiencia de modder)
+        ├─► Fase 3 (Mouse/UI) ✅ 2026-12-04 ─┐
+        └─► Fase 2 (CLEO + cutscenes) ✅ 2026-12-04 ┴─► Fase 4 (cierre y experiencia de modder)
 ```
 
 - La Fase 1 era el salto grande y ya está: el SDK pasó de un catálogo curado de ~300 comandos a
   Sanny Builder tipado (828/828 comandos con clase).
 - La **Fase 3 (ratón/UI) cerró en partida el 2026-12-04** (§2.3) con un único pendiente sin
-  bloquear (cutscene). Queda la Fase 2 (CLEO + cutscenes, §2.2) y luego la Fase 4.
+  bloquear (cutscene), y la **Fase 2 (CLEO + cutscenes)** cerró también el 2026-12-04 (§2.2).
+  Queda la **Fase 4**.
 - La verificación no es una fase al final: cada comando se marca `Verified` en su propia pasada.
 
 ---

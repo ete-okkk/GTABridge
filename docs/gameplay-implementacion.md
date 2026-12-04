@@ -25,6 +25,11 @@
 > `gtasdk-2026-12-03_171725.log`) sin AV. Los
 > métodos del catálogo que la demo no ejercita siguen `Implementado`, no `Verified`.
 >
+> **Fase 2 del catálogo (cutscenes y clases restantes, PLAN §2.2) cerrada en partida el
+> 2026-12-04** (`gtasdk-2026-12-04_113654.log`, demo 0.8.1): §6.14. Después de la pasada,
+> `VCGameplayDemo` se redujo a la **0.9.0** (ejemplo mínimo **F9**/**U**) porque los tours de
+> las fases 0–3 chocaban con **W**/**A**/**S** y mantenían pruebas viejas mapeadas al arrancar.
+>
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
 ---
@@ -75,7 +80,7 @@
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
 | `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | **Verified** (lote **B**, demo 0.4.6: 9 slots de `Gang`, `Txd intro`, 5 pulsaciones de `Phone` con timbre y sacudida sincronizados, `Garage` tipo 19 con `open=True closed=True` y `Restart` sin AV) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | **Verified** (lote **V**, demo 0.5.3, `gtasdk-2026-12-03_103126.log`: RC 010C/0409/046E/04DB, heli 04A2/0564, barco 02D3/0323/02D4, avión 04D2 y tanque 0493, sin AV) |
-| Ejemplo vertical | `VCGameplayDemo/` | **Verified**: Fase 0 + **U**, **T**, **C** y **R** (misión con `MissionScope`, nodo y zona) |
+| Ejemplo vertical | `VCGameplayDemo/` | **Verified** hasta la demo 0.8.1 (fases 0–3 con **U T C R G B V P F Y X N M Q S E A W**); desde la 0.9.0 es un ejemplo mínimo **F9**/**U** (ped con M4, blip, coche, esfera y limpieza) para no chocar con WASD |
 | Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (134 casos totales, 18 de gameplay) |
 
 **Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
@@ -1595,7 +1600,7 @@ quedarse clavada y habrá que acumular el delta crudo del juego. El emisor de la
 el gate sobre `CPad::UpdateMouse` basta (el look no responde con la UI abierta), así que ese primer
 riesgo queda cerrado.
 
-## 6.14 Fase 2 — cutscenes, clases restantes y extras (implementada el 2026-12-04)
+## 6.14 Fase 2 — cutscenes, clases restantes y extras (cerrada en partida el 2026-12-04)
 
 **Qué entró.** Las 5 clases Sanny que quedaban: `Cutscene`, `CutsceneObject`, `ObjectPath`,
 `CardDecks` y `Debugger`. El catálogo pasa a **638 wrappers** (+26) y **172 `CoveredBy`**;
@@ -1626,10 +1631,12 @@ riesgo queda cerrado.
 - **Fuera de alcance:** `Fx.DrawShadow`. VC no expone `CShadows` en plugin-sdk; no se adivina una
   dirección ni se usa el opcode `016F` de CLEO. `Sfx` se cubre con `Audio`/`Sound`.
 
-**Guion de prueba en partida (demo 0.8.1).** El smoke (`F7`) añade `CheckPhase2`, que solo lee:
+**Guion de prueba en partida (demo 0.8.1, histórico).** El smoke (`F7`) añade `CheckPhase2`, que
+solo lee:
 `Cutscene.Running`/`GetTime`/`HasFinished`/`WasSkipped`, `Camera.IsWidescreen`, clima,
 `Streaming.GetNameOfVehicleModel(Model.Infernus)`, modelo y tipo de `WeaponType.M4`, y un
-`World.Random*InSphere(40)` de cada pool.
+`World.Random*InSphere(40)` de cada pool. Los tours con **E**/**W**/**A** se retiraron en la
+demo 0.9.0; quedan aquí como registro de lo que se validó y en el historial de git.
 
 1. **E — extras** (a pie y repetir con **C** para el coche):
    - Log esperado: `Weather.CurrentWeather=...`, `Camera.IsWidescreen=...`,
@@ -1679,10 +1686,34 @@ lee `m_nNumAnimations`/`m_nIdOffset` del grupo (stride `0x14`) y descarta los id
 antes de llamar, porque `CAnimBlendAssocGroup::GetAnimation` (`0x401180`) sólo hace
 `m_pAssociations + (id - idOffset) * 0x3C`, sin comprobar nada.
 
-**Criterio de cierre:** los tres logs anteriores sin AV, con los `Verified` por clase en
-`coverage.json` y `PLAN.md` §2.2 marcada como cerrada. Lo que no se pueda probar (por ejemplo
-`ObjectPath`, que necesita una misión que haya grabado una ruta) se queda como `Generated` y
-documentado, no como `Verified`.
+**Resultado de la pasada de cierre (2026-12-04, `gtasdk-2026-12-04_113654.log`, demo 0.8.1).**
+Sin AV ni excepciones. A pie y con el `infernus` de **C**:
+
+- **E (extras):** `Weather.CurrentWeather=Sunnier`, `Camera.IsWidescreen=False`,
+  `Streaming.GetNameOfVehicleModel(infernus)='INFERNS'`, `Weapon.GetModel(M4)=#280`,
+  `GetTypeForModel=#26`, `slot=6`; `Random*InSphere(40)` devolvió ped, objeto y el coche.
+  `Ped.PlayAnimation grupo=0 animación 0 válida=True` → `Ped.PlayAnimation(0)=ok`.
+  `Pad.TestCheat(inválido) + ResetCheats` y `Debugger.Line dibujada`. Con coche:
+  `gears=5 gear=1 engine=True lights=False`, toggle `engine=False lights=True` y restauración
+  `engine=True lights=False`.
+- **W (clases):** `ObjectPath(0)` con `Exists=true` y `Clear()`, `CardDecks.Shuffle(0) +
+  FetchNextCard=0`, `Debugger.Line ejecutada`. `ObjectPath.Start`/`SetSpeed`/`SetPosition` no se
+  ejercitaron: necesitan una ruta grabada por una misión.
+- **A (cutscene):** `Cutscene.Load(tax_1)` desde `anim/cuts.img`, `CutsceneObject(7425)` y
+  `running=True time=0 ms`. `tax_1` dura unos **89,8 s**: las pasadas que se dejaron 15 s dieron
+  `finished=False` (timeout de la demo, no del SDK); la que se saltó dio
+  `finished=True skipped=True time=89762 ms` y `Cutscene.Clear()`, sin AV.
+- **X durante la cutscene:** **no** se pudo probar con este diseño. El tour de cutscene es una
+  corrutina que bloquea el bucle principal, así que `X` solo llegó como evento de teclado
+  (`tecla X recibida`) y `UiMode` nunca se abrió. Se queda pendiente en §2.3 de `PLAN.md`.
+
+**Cierre y limpieza de la demo.** Los tours de las fases 0–3 se retiraron de `VCGameplayDemo`
+en la **0.9.0** (ejemplo mínimo **F9**/**U**): **A**/**W**/**S** eran las teclas de movimiento
+del jugador y arrancaban cutscene/UI/tour al caminar, y el arranque seguía anunciando
+`P = Fase 0`, `F = Fase 1` como si fueran la prioridad. El ejemplo mínimo conserva lo que no
+choca: streaming explícito, `Ped.Create` con M4, blip, `infernus`, esfera, `GroundZ` y limpieza.
+`ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated` (necesitan una ruta grabada); el
+resto de lo ejercitado queda `Verified`.
 
 ## 7. Próximos pasos
 
@@ -1692,8 +1723,9 @@ documentado, no como `Verified`.
    (`Mouse`/`UiMode`) **cerró en partida el 2026-12-04** (§6.13): núcleo, `Captured`, menú de
    pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación,
    cargar partida, coche y pantalla completa; queda solo la cutscene como pendiente sin bloquear.
-   La **Fase 2** está **implementada en el árbol** (§6.14, demo 0.8.1 con **E**/**A**/**W**);
-   falta la pasada en partida para cerrarla.
+   La **Fase 2** del catálogo **cerró en partida el 2026-12-04** (§6.14, log
+   `gtasdk-2026-12-04_113654.log`, demo 0.8.1 con **E**/**A**/**W**); después la demo se redujo
+   a la 0.9.0 (ejemplo mínimo **F9**/**U**).
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
