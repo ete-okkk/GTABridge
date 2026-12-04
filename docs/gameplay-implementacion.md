@@ -1715,6 +1715,11 @@ choca: streaming explícito, `Ped.Create` con M4, blip, `infernus`, esfera, `Gro
 `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated` (necesitan una ruta grabada); el
 resto de lo ejercitado queda `Verified`.
 
+La **0.9.0 se verificó en partida** el mismo día (`gtasdk-2026-12-04_115417.log`): el arranque
+solo dejó `ejemplo listo`, **F9** creó `Ped(257)` con M4, `Car(769)` y `ground Z=9,27`, y **U**
+limpió todo, sin AV ni tours disparados al caminar. Los comandos nuevos que quedaron sin
+ejercitar están listados como pendientes en `PLAN.md` §2.6.
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):

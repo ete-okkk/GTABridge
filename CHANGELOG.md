@@ -21,6 +21,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   partida: **F9** monta/limpia un ejemplo mínimo (streaming explícito, ped con M4, blip,
   `infernus`, esfera, `GroundZ` y limpieza) y **U** sale. El código de los tours queda en el
   historial de git y su validación en `docs/gameplay-implementacion.md` §6.14.
+  **Verificada en partida el 2026-12-04** (`gtasdk-2026-12-04_115417.log`, demo 0.9.0):
+  arranque limpio (solo `ejemplo listo`), **F9** creó `Ped(257)` con M4 y `Car(769)` con
+  `ground Z=9,27`, y **U** limpió todo sin AV.
 - **Validación de cierre**: `GetTypeForModel(M4)=#26`, `PlayAnimation(0)=ok`, marchas/motor/luces
   con toggle y restauración, `ObjectPath`/`CardDecks`/`Debugger`, y `Cutscene` (`tax_1`)
   terminada o saltada con `Clear()` sin AV. `tax_1` dura ~89,8 s; el timeout de 15 s de la demo

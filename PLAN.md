@@ -19,9 +19,9 @@
 > **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. La **Fase 2 (CLEO + cutscenes)**
 > cerró en partida el 2026-12-04 (`gtasdk-2026-12-04_113654.log`, demo 0.8.1, teclas
 > **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
-> **F9**/**U**) sin los tours antiguos. De la **Fase 3** solo queda pendiente, sin bloquear,
-> **X** durante una cutscene: el log no lo cierra porque el tour de la demo bloqueaba el bucle
-> y la X solo llegó como evento de teclado, no como `UiMode`.
+> **F9**/**U**, verificado en partida con `gtasdk-2026-12-04_115417.log`). Los restos que quedan
+> —X durante una cutscene, comandos nuevos sin ejercitar, smoke `CheckPhase2` y la decisión
+> sobre los otros mods de ejemplo— están en **§2.6**.
 
 ---
 
@@ -446,6 +446,30 @@ Fase 0 (catálogo) ✅
   bloquear (cutscene), y la **Fase 2 (CLEO + cutscenes)** cerró también el 2026-12-04 (§2.2).
   Queda la **Fase 4**.
 - La verificación no es una fase al final: cada comando se marca `Verified` en su propia pasada.
+
+### 2.6 Pendientes abiertos (2026-12-04)
+
+Cerradas la Fase 2 y la demo 0.9.0 en partida (`gtasdk-2026-12-04_115417.log`). Lo que queda,
+sin bloquear:
+
+1. **Fase 3 — X durante una cutscene.** El log `_113654` **no** lo cierra: el tour de cutscene
+   bloqueaba el bucle de la demo y la X solo llegó como evento de teclado, así que `UiMode`
+   nunca se abrió. Reañadir un tour **no bloqueante** (o una prueba aparte) que abra `UiMode`
+   con la cutscene en marcha y compruebe cursor, look bloqueado, cierre y `ClipCursor` liberado.
+2. **Fase 2 — comandos nuevos sin ejercitar** (siguen `Generated`): `Cutscene.CreateDustEffectForHeli`,
+   `DisableShadows`, `LoadUncompressedAnim`, `SetAnimToLoop`, `SetOffset`;
+   `CutsceneObject.AttachToBone`/`AttachToComponent`/`AttachToVehicle` y `SetAnim`;
+   `Debugger.Enable`/`Disable`; `ObjectPath.Start`/`SetSpeed`/`SetPosition` (estos últimos
+   necesitan una ruta grabada por una misión).
+3. **Smoke `CheckPhase2`.** Pasarlo una vez con el SDK final (**F7**) para dejar la evidencia
+   de solo lectura de las clases nuevas; la pasada de cierre se hizo con la demo, no con F7.
+4. **Despliegue de los otros ejemplos.** `VCGameplayDemo` ya no molesta, pero el juego sigue
+   cargando `VCTest`, `VCTrainer`, `VCGameDemo` y `VCVehicleSpawner`. Decidir si se quedan en
+   el `Deploy` por defecto o se sacan a `_disabled_plugins_`/un perfil de pruebas; sus teclas
+   (`F8`, `F12`/`F4`/`H`, `F6`, `J/K/L/O`) no chocan con WASD, pero **H** es la bocina.
+5. **`GameRules.HasSaveGameFinished`** (`03D9`): sigue devolviendo `True` en partida nueva;
+   confirmar qué global lee antes de documentarlo (§2.1).
+6. **Fase 4** (cierre y experiencia de modder): es el siguiente bloque de trabajo, no un bug.
 
 ---
 
