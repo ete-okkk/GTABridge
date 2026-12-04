@@ -5,7 +5,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
-### Ratón y UI (Fase 3, núcleo validado en partida el 2026-12-03)
+### Ratón y UI (Fase 3, cerrada en partida el 2026-12-04)
 
 > Validado con `VCGameplayDemo` 0.7.3 y `gtasdk-2026-12-03_212024.log`: cursor al instante,
 > recentrado al abrir, look/disparo bloqueados y `CLICK: ...` de izquierdo, derecho, central y
@@ -13,8 +13,8 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 > además `Captured` con **N** (`ClipCursor` + recentrado), el menú de pausa y `Alt+Tab` (clip
 > liberado al perder foco y reaplicado al volver). La misma fecha, con `_090606.log` (0.7.5) y
 > `_091608.log` (0.7.6): anidado (**M**), 50 toggles (**Q**), cierre por `MissionScope` (**S**),
-> `Captured` en ambos sentidos, Wasted con la demo reanudada, cargar partida y **X**/**N** en
-> coche. Quedan pantalla completa exclusiva y cutscene; ver `PLAN.md` §2.3.
+> `Captured` en ambos sentidos, Wasted con la demo reanudada, cargar partida, **X**/**N** en coche y
+> pantalla completa. Queda como pendiente sin bloquear **X** durante una cutscene; ver `PLAN.md` §2.3.
 
 - **`Game.Mouse`** (`GameMouse`): `Position` en píxeles de cliente (`GetCursorPos` +
   `ScreenToClient`), `Delta` por frame, `IsDown`/`JustPressed`/`JustReleased`, `Visible`,

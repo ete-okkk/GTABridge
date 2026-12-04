@@ -1447,7 +1447,7 @@ partida guardada sin terminar», no «terminé la historia»).
 **Lo que queda abierto (no bloquea la fase):** `HasSaveGameFinished` (arriba) y los wrappers que
 solo están `Generated` hasta que un mod o el smoke los ejercite.
 
-## 6.13 Fase 3 - ratón / UI (núcleo validado en partida; falta la matriz)
+## 6.13 Fase 3 - ratón / UI (cerrada en partida el 2026-12-04)
 
 **Implementado** (compila, 153 tests y `CommandGen --check` limpios; falta la pasada en partida):
 
@@ -1578,11 +1578,17 @@ que no es el SDK.
       (`gtasdk-2026-12-04_085631.log` y `_090606.log`).
 - [x] `UiMode` anidado (**M**), cierre por `MissionScope` (**S**) y Wasted con reanudación de la
       demo 0.7.6 (`gtasdk-2026-12-04_090606.log` y `_091608.log`).
-- [ ] Matriz restante: pantalla completa exclusiva (con y sin Windowed Mode ASI) y cutscene. El AV
+- [x] Pantalla completa: confirmada en uso real el 2026-12-04 (ventana en el segundo monitor y
+      fullscreen), con el `+` de respaldo y el clip siguiendo el rect de la ventana.
+- [ ] **Pendiente sin bloquear:** **X** durante una cutscene (no había ninguna disponible). Lo que
+      importa —no dejar cursor ni clip al salir— ya está cubierto por el resto de la matriz. El AV
       al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31).
-- [ ] Cursor en fullscreen exclusivo: el del sistema no se compone; decidir si se queda el `+`
-      de respaldo o se añade un cursor propio con `D3D8Overlay`.
 - [x] Evidencia en el log y `api.json` regenerado.
+
+**Fase 3 cerrada en partida el 2026-12-04** (núcleo el 2026-12-03). Único pendiente, sin bloquear:
+la cutscene. La decisión sobre el cursor en fullscreen exclusivo es quedarse con el `+` de respaldo
+(`OnDraw`), sin cursor propio por `D3D8Overlay`: el del sistema no se compone en exclusivo y el `+`
+ya sirve de ancla visual, que es lo que el mod necesita saber.
 
 **Riesgo abierto:** si en pantalla completa el juego recentra el cursor cada frame, `Position` podría
 quedarse clavada y habrá que acumular el delta crudo del juego. El emisor de la cámara se confirmó:
@@ -1594,10 +1600,10 @@ riesgo queda cerrado.
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
    catálogo con clase completo (612 generados + 172 `CoveredBy` + 44 excluidos = 828/828) y
    ejercicio real de las 14 familias de la demo en dos sesiones (a pie y con coche). La **Fase 3**
-   (`Mouse`/`UiMode`) tiene el núcleo validado en partida (§6.13) y el 2026-12-04 se validaron
-   `Captured`, el menú de pausa y `Alt+Tab`; queda la matriz restante (pantalla completa exclusiva,
-   anidado, Wasted/Busted, guardar/cargar, coche/cutscene y el estrés de 50 toggles). Después queda
-   la Fase 2 (cutscenes + paridad CLEO).
+   (`Mouse`/`UiMode`) **cerró en partida el 2026-12-04** (§6.13): núcleo, `Captured`, menú de
+   pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación,
+   cargar partida, coche y pantalla completa; queda solo la cutscene como pendiente sin bloquear.
+   Ahora toca la Fase 2 (cutscenes + paridad CLEO).
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados

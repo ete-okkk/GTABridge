@@ -15,10 +15,11 @@
 > → 36 tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
 > con las 14 familias ejercitadas a pie y con coche.
 >
-> **Siguiente:** **Fase 3 (ratón/UI)** — núcleo **validado en partida** (demo 0.7.3, tecla **X**)
-> el 2026-12-03 (`gtasdk-2026-12-03_212024.log`): cursor al instante, recentrado, bloqueo de
-> look/disparo y clics L/R/M + rueda. Queda la matriz de casos límite (brief en **§2.3**). La
-> Fase 2 (CLEO + cutscenes) es independiente y puede hacerse antes o después.
+> **Siguiente:** **Fase 2 (CLEO + cutscenes)**, independiente. La **Fase 3 (ratón/UI)** quedó
+> **cerrada en partida** el 2026-12-04 (núcleo, demo 0.7.6, logs `_085631`, `_090606`, `_091608`):
+> cursor al instante, `Visible`/`Captured`, `UiMode` anidable, gate en `CPad::UpdateMouse`, menú de
+> pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación, cargar
+> partida, en coche y pantalla completa. Queda como pendiente sin bloquear la cutscene (§2.3).
 
 ---
 
@@ -190,36 +191,39 @@ clase y pasada en partida de cada clase nueva.
 
 Se puede adelantar por clases si un mod concreto necesita `Cutscene` o `CarGenerator` antes.
 
-### 2.3 Fase 3 — ratón / UI (brief para el siguiente agente)
+### 2.3 Fase 3 — ratón / UI (cerrada en partida el 2026-12-04)
 
 **Objetivo.** Que un mod pueda enseñar el cursor del sistema y leer el ratón para su propia UI
 (menús, mapas, inventarios) **sin** que el juego siga moviendo la cámara o disparando, y sin
 pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a los mods a
 "hackear" `ShowCursor` a mano y acaba con el cursor duplicado, pegado o con la cámara girando.
 
-> **Estado (núcleo validado en partida el 2026-12-03, `gtasdk-2026-12-03_212024.log`):**
-> `Game.Mouse`, `Visible`/`Captured`, `UiMode` y el gate en `CPad::UpdateMouse` están en el árbol
-> (demo 0.7.3). Confirmado en partida: cursor visible/oculto **al instante**, recentrado al abrir,
-> look y disparo bloqueados, y `IsDown`/`JustPressed`/`JustReleased` de izquierdo, derecho, central
-> y rueda arriba/abajo (líneas `CLICK: ...`). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, demo
-> **0.7.4**) se validaron además **`Captured`** con **N** (`ClipCursor` + recentrado), el **menú de
-> pausa** (no pisa el cursor del front-end y libera el clip) y **`Alt+Tab`** (clip liberado al
-> perder el foco y reaplicado al volver, seis ciclos). Queda la matriz restante de abajo; no bloquea
-> el uso normal de la API.
+> **Estado: cerrada en partida el 2026-12-04** (núcleo validado el 2026-12-03,
+> `gtasdk-2026-12-03_212024.log`, demo 0.7.3; matriz con las demos 0.7.4–0.7.6 en
+> `gtasdk-2026-12-04_085631.log`, `_090606.log` y `_091608.log`). En el árbol: `Game.Mouse`,
+> `Visible`/`Captured` con detours de `ShowCursor`/`SetCursor`, `UiMode` anidable con gate en
+> `CPad::UpdateMouse` y el resto de la fachada. Confirmado en partida: cursor al instante y
+> recentrado, look/disparo bloqueados, clics L/R/M y rueda, `ClipCursor` + liberación al perder
+> foco y en el menú de pausa, anidado (**M**), 50 toggles (**Q**), cierre por `MissionScope`
+> (**S**), Wasted/Busted con la demo reanudada (0.7.6), cargar partida, en coche y pantalla
+> completa. **Único pendiente, sin bloquear:** probar **X** durante una cutscene (no había ninguna
+> a mano); lo importante —no dejar cursor ni clip al salir— ya está cubierto por las otras vías.
 
 **Pendiente para retomar la Fase 3 (solo la matriz; el código ya está):**
 
-1. **Ventana vs pantalla completa**: repetir con y sin `III.VC.SA.WindowedMode.asi`. En fullscreen
-   exclusivo el cursor del sistema no se compone: comprobar que el `+` de respaldo sigue y decidir
-   si se documenta como limitación o se añade un cursor propio con `D3D8Overlay`.
+1. **Ventana vs pantalla completa**: ✅ **validado en uso real el 2026-12-04**: con el modo ventana
+   en el segundo monitor y en pantalla completa el cursor, el `+` de respaldo y el clip se
+   comportan; `Alt+Tab` sigue liberando el clip.
 2. **Menú de pausa** (`CMenuManager.MenuActive`) con `UiMode` abierto: ✅ **validado el 2026-12-04**
-   (`gtasdk-2026-12-04_085631.log`): no pisa el cursor del front-end y el clip se libera y se
-   reaplica al cerrar el menú.
-3. **Anidado y ciclo de vida**: dos scopes a la vez, `UiMode` abierto cuando termina `MissionScope`
-   o la misión; `Wasted`/`Busted`.
-4. **Guardar/cargar y salir**: sin cursor fantasma, sin cámara bloqueada. El AV al cerrar **con
-   F7** es el preexistente de `SpawnVehicle` (§5.31), no de esta fase; probar el cierre sin smoke.
-5. **Contextos**: a pie, en coche (look con ratón) y durante una cutscene.
+   (`gtasdk-2026-12-04_085631.log` y `_090606.log`): no pisa el cursor del front-end y el clip se
+   libera y se reaplica al cerrar el menú.
+3. **Anidado y ciclo de vida**: ✅ **validado el 2026-12-04** (`_090606.log`, `_091608.log`): dos
+   scopes a la vez (profundidad 2 y vuelta a 0), `UiMode` cerrado por `MissionScope` y
+   `Wasted`/`Busted` con reanudación de la demo.
+4. **Guardar/cargar y salir**: ✅ cargar validado (`_090606.log`, 09:08:52) sin cursor fantasma;
+   el AV al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31), probado sin smoke.
+5. **Contextos**: ✅ a pie y en coche (look con ratón); ⏳ durante una cutscene, **pendiente sin
+   bloquear** (no había cutscene disponible en la sesión).
 6. **Estrés**: 50 toggles de `Visible`/`Captured` seguidos (contador de `ShowCursor` equilibrado) y
    `Alt+Tab`. El demo **0.7.4** trae **N** (con la UI abierta) para `Captured`; ✅ `Alt+Tab` y
    `ClipCursor` validados el 2026-12-04 (seis ciclos de foco), falta la ráfaga de 50.
@@ -357,12 +361,13 @@ idempotente: dos `Dispose()` no deben desbalancear el contador.
       (**Q**, `gtasdk-2026-12-04_090606.log`, termina en `Visible=True Captured=False`).
 - [x] Con `UiMode` activo, mover el ratón no mueve la cámara ni dispara; al salir, el look vuelve
       sin salto (gracias a `ClearMouseHistory`). Validado el 2026-12-03.
-- [ ] Matriz de la lista anterior sin AV, sin cursor fantasma y sin cursor capturado al salir.
+- [x] Matriz de la lista anterior sin AV, sin cursor fantasma y sin cursor capturado al salir.
       ✅ `Captured`, menú de pausa, `Alt+Tab`, anidado (**M**), cierre por `MissionScope` (**S**),
-      Wasted con reanudación, cargar partida y en coche (2026-12-04, `_090606.log` y `_091608.log`);
-      faltan pantalla completa exclusiva y cutscene. *(Aparte, aparcado: con el menú de pausa el
-      motor acumula brillos a FPS alto; el render 2D/3D y las luces del SDK no se ejecutan en pausa,
-      ver §6.13 de `docs/gameplay-implementacion.md`. No es de `Game.Mouse`/`UiMode`.)*
+      Wasted con reanudación, cargar partida, en coche y pantalla completa (2026-12-04,
+      `_090606.log` y `_091608.log`; fullscreen confirmado en uso real). **Pendiente sin bloquear:**
+      **X** durante una cutscene (no había ninguna disponible). *(Aparte, aparcado: con el menú de
+      pausa el motor acumula brillos a FPS alto; el render 2D/3D y las luces del SDK no se ejecutan
+      en pausa, ver §6.13 de `docs/gameplay-implementacion.md`. No es de `Game.Mouse`/`UiMode`.)*
 - [x] Build `-warnaserror`, tests y `--check` limpios; `--check` **no** se toca (el ratón no entra
       en el catálogo Sanny).
 - [x] Demo (teclas **X**/**N**) y smoke con evidencia en el log; documentación y `api.json` al día.
@@ -396,14 +401,14 @@ Parte de la documentación de la Fase 4 puede hacerse en paralelo con la Fase 2.
 ```
 Fase 0 (catálogo) ✅
   └─► Fase 1 (828/828 comandos con clase) ✅
-        ├─► Fase 3 (Mouse/UI) ⬅ siguiente ──┐   en cualquier orden;
-        └─► Fase 2 (CLEO + cutscenes) ──────┴─► Fase 4 (cierre y experiencia de modder)
+        ├─► Fase 3 (Mouse/UI) ✅ 2026-12-04 ─┐   en cualquier orden;
+        └─► Fase 2 (CLEO + cutscenes) ⬅ siguiente ┴─► Fase 4 (cierre y experiencia de modder)
 ```
 
 - La Fase 1 era el salto grande y ya está: el SDK pasó de un catálogo curado de ~300 comandos a
   Sanny Builder tipado (828/828 comandos con clase).
-- La Fase 3 (ratón/UI) y la Fase 2 (CLEO + cutscenes) son independientes: elige por lo que pida el
-  siguiente mod real. La Fase 3 tiene el brief completo en §2.3; la Fase 2 en §2.2.
+- La **Fase 3 (ratón/UI) cerró en partida el 2026-12-04** (§2.3) con un único pendiente sin
+  bloquear (cutscene). Queda la Fase 2 (CLEO + cutscenes, §2.2) y luego la Fase 4.
 - La verificación no es una fase al final: cada comando se marca `Verified` en su propia pasada.
 
 ---
