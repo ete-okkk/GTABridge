@@ -1544,7 +1544,7 @@ jugable (regla 13: no llamar opcodes con el mundo muerto).
 - La ventana del juego estaba en el segundo monitor `(1366,23)-(2806,870)`, así que el clip usa el
   rect correcto en multimonitor.
 
-**Observación abierta (2026-12-04): el menú de pausa acumula luces.** En la sesión `_091608.log`
+**Observación aparcada (2026-12-04): el menú de pausa acumula luces.** En la sesión `_091608.log`
 (con **X**/**N** sin usar) el usuario vio que al pausar de noche los brillos del mundo (farolas,
 faros del coche) crecían por frame y los FPS se hundían. No es del ratón ni de la demo: en el build
 `gta-vc.exe` 1.0 EN, el frame maestro (`0x4A5D80`) reinicia `CPointLights::NumLights` en cada frame
@@ -1552,8 +1552,11 @@ faros del coche) crecían por frame y los FPS se hundían. No es del ratón ni d
 `0x4A6098`) y **no llama** a `Render2dStuff` (`0x4A6190`, donde el SDK dispara `Draw`) ni a
 `CHud::Draw` (`0x557320`); `CGame::Process` (`0x4A4410`) retorna antes de `CCoronas::Update`
 (`0x4A44CC`). Es decir: ni el SDK ni los plugins dibujan ni tocan luces con el menú abierto, así que
-la acumulación viene del propio motor a FPS alto o de otra capa (CLEO Redux/Windowed Mode ASI).
-Para aislarlo: pausar de noche con *Frame Limiter* ON, y repetir renombrando `GTASDKLoader.asi`.
+la acumulación viene del propio motor a FPS alto o de otra capa (CLEO Redux/Windowed Mode ASI, o el
+widescreen/ventana que en otras instalaciones pinta una capa de fondo en los textbox y en el menú).
+Decisión del 2026-12-04: **se aparca**, no bloquea la Fase 3 ni se sigue investigando; si vuelve a
+molestar, el primer paso es *Frame Limiter* ON y después renombrar `GTASDKLoader.asi` para confirmar
+que no es el SDK.
 
 **Falta (criterio de cierre, regla 12):**
 

@@ -360,7 +360,9 @@ idempotente: dos `Dispose()` no deben desbalancear el contador.
 - [ ] Matriz de la lista anterior sin AV, sin cursor fantasma y sin cursor capturado al salir.
       ✅ `Captured`, menú de pausa, `Alt+Tab`, anidado (**M**), cierre por `MissionScope` (**S**),
       Wasted con reanudación, cargar partida y en coche (2026-12-04, `_090606.log` y `_091608.log`);
-      faltan pantalla completa exclusiva y cutscene.
+      faltan pantalla completa exclusiva y cutscene. *(Aparte, aparcado: con el menú de pausa el
+      motor acumula brillos a FPS alto; el render 2D/3D y las luces del SDK no se ejecutan en pausa,
+      ver §6.13 de `docs/gameplay-implementacion.md`. No es de `Game.Mouse`/`UiMode`.)*
 - [x] Build `-warnaserror`, tests y `--check` limpios; `--check` **no** se toca (el ratón no entra
       en el catálogo Sanny).
 - [x] Demo (teclas **X**/**N**) y smoke con evidencia en el log; documentación y `api.json` al día.
