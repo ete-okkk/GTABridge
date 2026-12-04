@@ -228,6 +228,11 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
 8. **Delta en fullscreen exclusivo**: si el juego recentra el cursor cada frame, `Position` puede
    quedarse clavada; medir y, si pasa, acumular el delta crudo de `CPad::UpdateMouse`.
 
+**Ayudas de la demo 0.7.5 para esta matriz:** **M** abre una segunda `UiMode` anidada (profundidad
+2), **Q** ejecuta 50 toggles seguidos de `Visible`/`Captured` (cada transición deja su línea en el
+log) y **S** abre una `UiMode` dentro de un `MissionScope` y deja que el scope la cierre. La demo
+sigue con **N** para `Captured` y **X** para el modo UI normal.
+
 **Punto de partida (ya existe, no hay que envolver nada nuevo):**
 
 | Pieza | Dónde | Datos |
@@ -363,10 +368,11 @@ finalizer) y trampolín para no recursar; nada de `Span<T>`; nada de hilos propi
 el prólogo de la función no coincide con el build, **no** instalar el hook y reportarlo
 (`PluginEventsManager.Report`), como ya hace `GameEvents`.
 
-**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `U T C R G B V P F Y X N` (GameplayDemo),
+**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `U T C R G B V P F Y X N M Q S` (GameplayDemo),
 `J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H` (Trainer), `F6` y
-`Shift+F6` (GameDemo), `F7` (Smoke). Libres para la demo: `A D E I M Q S W Z`. **X** es la de
-`UiMode` desde 0.7.2 y **N** alterna `Captured` desde 0.7.4.
+`Shift+F6` (GameDemo), `F7` (Smoke). Libres para la demo: `A D E I W Z`. **X** es la de
+`UiMode` desde 0.7.2, **N** alterna `Captured` desde 0.7.4 y **M**/**Q**/**S** son las ayudas de
+la matriz desde 0.7.5 (UI anidada, estrés de 50 toggles y cierre por `MissionScope`).
 
 ### 2.4 Fase 4 — cierre y experiencia de modder
 

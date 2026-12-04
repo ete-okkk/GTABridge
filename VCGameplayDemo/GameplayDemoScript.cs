@@ -43,12 +43,17 @@ namespace VCGameplayDemo
     ///     (and wheel gesture) is logged as <c>CLICK: ...</c> and drawn next to the crosshair.
     ///     <b>X</b> again restores the look without a jump. With the UI open, <b>N</b> toggles
     ///     <see cref="GameMouse.Captured"/> so the <c>ClipCursor</c> path (and its release when
-    ///     the window loses focus) can be exercised in the field.</item>
+    ///     the window loses focus) can be exercised in the field; <b>M</b> opens a second nested
+    ///     <see cref="UiMode"/> (depth 2) and <b>Q</b> runs 50 <c>Visible</c>/<c>Captured</c>
+    ///     toggles back to back.</item>
+    ///   <item>Run the UI lifecycle test with <b>S</b>: opens a <see cref="UiMode"/> inside a
+    ///     <see cref="MissionScope"/> and lets the scope close it, so the automatic cleanup is
+    ///     exercised without <c>using</c> on the UI scope.</item>
     ///   <item>Wait for <b>U</b> (or for the game to end) and clean everything up.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.4", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "U,T,C,R,G,B,V,P,F,Y,X,N",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.7.5", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "U,T,C,R,G,B,V,P,F,Y,X,N,M,Q,S",
         Description = "Demo de GTASDK.Gameplay: ped, arma, blip, texto, coche, territorio, " +
             "misión con limpieza automática, tour del catálogo, lote de estado, vehículos " +
             "especiales, catálogo tipado (Fase 0), wrappers de Ped/Text, familias tipadas " +
@@ -80,6 +85,7 @@ namespace VCGameplayDemo
 
         // Phase 3: the UI mode owns the cursor and suspends the mouse look while it is open.
         private UiMode _uiMode;
+        private UiMode _nestedUiMode;
         private int _lastUiStatusMs;
 
         // Last click (edge) seen while the UI is open. The periodic status line only samples
@@ -94,7 +100,7 @@ namespace VCGameplayDemo
         private static readonly Keys[] WatchedKeys =
         {
             Keys.U, Keys.T, Keys.C, Keys.R, Keys.G, Keys.B, Keys.V, Keys.P, Keys.F, Keys.Y, Keys.X,
-            Keys.N
+            Keys.N, Keys.M, Keys.Q, Keys.S
         };
 
         /// <summary>
@@ -126,6 +132,11 @@ namespace VCGameplayDemo
         protected override void OnScriptStopped()
         {
             GameEvents.Keyboard -= OnKeyboard;
+            if (_nestedUiMode != null)
+            {
+                _nestedUiMode.Dispose();
+                _nestedUiMode = null;
+            }
             if (_uiMode != null)
             {
                 _uiMode.Dispose();
@@ -323,6 +334,13 @@ namespace VCGameplayDemo
                         // it; the periodic print shows position, delta and buttons.
                         if (_uiMode != null)
                         {
+                            // Tear the nested scope down first so the cursor request is fully
+                            // dropped before the outer one restores its saved state.
+                            if (_nestedUiMode != null)
+                            {
+                                _nestedUiMode.Dispose();
+                                _nestedUiMode = null;
+                            }
                             _uiMode.Dispose();
                             _uiMode = null;
                             Text.Print("UI: cerrada; el ratón vuelve a mover la cámara.", 3000);
@@ -365,6 +383,62 @@ namespace VCGameplayDemo
                         }
                     }
 
+                    if (Game.Input.IsKeyJustPressed(Keys.M))
+                    {
+                        // Matrix helper: a second, nested UiMode. Closing the outer X must not
+                        // leave the depth stuck (the demo tears the nested one down first).
+                        if (_uiMode == null || !UiMode.IsActive)
+                        {
+                            Text.Print("UI: abre X primero para probar el anidado.", 3000);
+                            Diagnostics.Info("GTASDK.Gameplay: anidado ignorado (UI cerrada)");
+                        }
+                        else if (_nestedUiMode == null)
+                        {
+                            _nestedUiMode = UiMode.Begin();
+                            Text.Print("UI anidada: profundidad " + UiMode.Depth + " (M para cerrar).",
+                                3000);
+                            Diagnostics.Info("GTASDK.Gameplay: UiMode anidado abierto, profundidad " +
+                                UiMode.Depth);
+                        }
+                        else
+                        {
+                            _nestedUiMode.Dispose();
+                            _nestedUiMode = null;
+                            Text.Print("UI anidada cerrada; profundidad " + UiMode.Depth + ".",
+                                3000);
+                            Diagnostics.Info("GTASDK.Gameplay: UiMode anidado cerrado, profundidad " +
+                                UiMode.Depth);
+                        }
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.Q))
+                    {
+                        if (_uiMode == null || !UiMode.IsActive)
+                        {
+                            Text.Print("UI: el estrés necesita la UI abierta; pulsa X primero.", 3000);
+                            Diagnostics.Info("GTASDK.Gameplay: estrés ignorado (UI cerrada)");
+                        }
+                        else
+                        {
+                            yield return StressUiToggles();
+                        }
+                    }
+
+                    if (Game.Input.IsKeyJustPressed(Keys.S))
+                    {
+                        // Matrix helper: the UI scope lives inside a MissionScope, which must
+                        // close it on its own (no using/finally on the UI side).
+                        if (_uiMode != null)
+                        {
+                            Text.Print("UI: cierra X para probar el cierre por MissionScope.", 3000);
+                            Diagnostics.Info("GTASDK.Gameplay: ciclo de misión ignorado (UI abierta)");
+                        }
+                        else
+                        {
+                            yield return MissionUiLifecycle();
+                        }
+                    }
+
                     if (_uiMode != null && UiMode.IsActive)
                     {
                         TrackMouseClicks();
@@ -394,6 +468,11 @@ namespace VCGameplayDemo
                 // different: the script is reset without disposing, so the old world is gone
                 // and this cleanup is not needed (and must not call opcodes).
                 Diagnostics.Info("GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)");
+                if (_nestedUiMode != null)
+                {
+                    _nestedUiMode.Dispose();
+                    _nestedUiMode = null;
+                }
                 if (_uiMode != null)
                 {
                     _uiMode.Dispose();
@@ -419,8 +498,9 @@ namespace VCGameplayDemo
         {
             _stopRequested = false;
             // The world reset already released the cursor (UiMode.ResetAll); forget the old
-            // scope so the next X opens a fresh one.
+            // scopes so the next X opens a fresh one.
             _uiMode = null;
+            _nestedUiMode = null;
         }
 
         /// <summary>
@@ -500,6 +580,69 @@ namespace VCGameplayDemo
             if (Game.Mouse.IsDown(MouseButton.X2))
                 buttons += "X2";
             return buttons.Length == 0 ? "-" : buttons;
+        }
+
+        /// <summary>
+        /// Matrix helper: 50 back-to-back <see cref="GameMouse.Visible"/>/<see cref="GameMouse.Captured"/>
+        /// toggles. Every transition leaves a log line, so the session log shows whether the
+        /// <c>ShowCursor</c> counter and the clip stayed balanced.
+        /// </summary>
+        private IEnumerator StressUiToggles()
+        {
+            Diagnostics.Info("GTASDK.Gameplay: estrés UI: 50 toggles de Visible y Captured");
+            Text.Print("Estrés UI: 50 toggles...", 4000);
+
+            for (int i = 0; i < 50 && Game.IsPlaying && !_stopRequested; i++)
+            {
+                Game.Mouse.Visible = false;
+                Game.Mouse.Visible = true;
+                Game.Mouse.Captured = !Game.Mouse.Captured;
+                if ((i + 1) % 10 == 0)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: estrés UI " + (i + 1) + "/50, Captured=" +
+                        Game.Mouse.Captured);
+                }
+                yield return Wait.Ms(40);
+            }
+
+            Game.Mouse.Visible = true;
+            Game.Mouse.Captured = false;
+            Game.Mouse.ResetDelta();
+            string state = "Visible=" + Game.Mouse.Visible + " Captured=" + Game.Mouse.Captured;
+            Diagnostics.Info("GTASDK.Gameplay: estrés UI completado; " + state);
+            Text.Print("Estrés UI completado: " + state, 4000);
+        }
+
+        /// <summary>
+        /// Matrix helper: opens a <see cref="UiMode"/> inside a <see cref="MissionScope"/> and
+        /// lets the scope close it. The cleanup that <c>UiMode.Begin</c> registers with
+        /// <c>MissionScope.TrackCleanup</c> is what the test is checking.
+        /// </summary>
+        private IEnumerator MissionUiLifecycle()
+        {
+            Diagnostics.Info("GTASDK.Gameplay: UiMode dentro de MissionScope; el scope debe cerrarlo");
+            Text.Print("Misión UI: la UI se abre dentro de un MissionScope y debe cerrarse con él...",
+                6000);
+
+            using (MissionScope.Begin("UiLifecycle"))
+            {
+                _uiMode = UiMode.Begin();
+                _lastUiStatusMs = CTimer.TimeInMilliseconds;
+                float remaining = 5f;
+                while (remaining > 0f && Game.IsPlaying && !_stopRequested)
+                {
+                    yield return Wait.Ms(250);
+                    remaining -= 0.25f;
+                }
+            }
+
+            _uiMode = null;
+            bool stillActive = UiMode.IsActive;
+            Diagnostics.Info("GTASDK.Gameplay: MissionScope terminado; UiMode " +
+                (stillActive ? "SIGUE ACTIVO (mal)" : "cerrado") + " | Captured=" +
+                Game.Mouse.Captured + " Visible=" + Game.Mouse.Visible);
+            Text.Print("Misión UI: fin; la UI " +
+                (stillActive ? "NO se cerró (mal)" : "se cerró sola") + ".", 4000);
         }
 
         /// <summary>

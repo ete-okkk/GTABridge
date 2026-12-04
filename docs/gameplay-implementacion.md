@@ -1466,9 +1466,11 @@ solo están `Generated` hasta que un mod o el smoke los ejercite.
   usa `MouseAssociated = false` como plan B y lo restaura.
 - `UiMode` (`Gameplay/UiMode.cs`): anidable, `Depth`/`IsActive`, `Dispose` idempotente, inerte
   fuera de partida, limpieza con `MissionScope` y `RestartGame`/`ExitGame`/`Wasted`/`Busted`.
-- **`VCGameplayDemo`** 0.7.4, teclas **X** y **N**: **X** alterna `UiMode` con posición/delta/
+- **`VCGameplayDemo`** 0.7.5, teclas **X** y **N**: **X** alterna `UiMode` con posición/delta/
   botones en pantalla, `CLICK: ...` por cada flanco y crosshair de respaldo para fullscreen; con la
   UI abierta, **N** alterna `Captured` (`ClipCursor` al cliente + liberación al perder foco).
+  Ayudas de la matriz: **M** segunda UI anidada, **Q** 50 toggles de `Visible`/`Captured` y **S**
+  `UiMode` dentro de `MissionScope` (lo cierra el scope).
 - Smoke con `CheckMouse` (posición, ida y vuelta de `Visible`, `UiMode` abierto/cerrado).
 - Tests offline de la parte pura (`MouseTests`: delta, reset, edges, rueda, botones y el mapeo de
   los siete `MouseButton`).

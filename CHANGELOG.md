@@ -32,12 +32,13 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   restaura.
 - **`CPad.NewMouseControllerState`/`OldMouseControllerState`** (0x94D788/0x936908) expuestos como
   wrappers de solo lectura.
-- **`VCGameplayDemo` 0.7.4**, teclas **X** y **N**: **X** alterna `UiMode`, muestra posición,
-  delta y botones y deja `CLICK: izquierdo/derecho/central pulsado/soltado` en el log por cada
-  flanco; con la UI abierta, **N** alterna `Captured` para validar `ClipCursor` y su liberación al
-  perder el foco (0.7.3 fue la versión que cerró el núcleo con **X**). **`GTASDKNET.Smoke`** añade
-  `CheckMouse` (posición, `Visible` ida y vuelta, `UiMode` abierto y cerrado). Tests offline nuevos
-  (`MouseTests`).
+- **`VCGameplayDemo` 0.7.5**, teclas **X**, **N**, **M**, **Q** y **S**: **X** alterna `UiMode`,
+  muestra posición, delta y botones y deja `CLICK: izquierdo/derecho/central pulsado/soltado` en el
+  log por cada flanco; con la UI abierta, **N** alterna `Captured` para validar `ClipCursor` y su
+  liberación al perder el foco; **M** abre una segunda `UiMode` anidada, **Q** ejecuta 50 toggles
+  de `Visible`/`Captured` y **S** abre una `UiMode` dentro de un `MissionScope` para validar que el
+  scope la cierra. **`GTASDKNET.Smoke`** añade `CheckMouse` (posición, `Visible` ida y vuelta,
+  `UiMode` abierto y cerrado). Tests offline nuevos (`MouseTests`).
 - **Botones**: además de `NewMouseControllerState`, `Poll` fusiona el estado físico con
   `GetAsyncKeyState` cuando la ventana del juego está en primer plano, porque
   `CPad::UpdateMouse` tiene salidas tempranas que pueden saltarse la copia de un frame.

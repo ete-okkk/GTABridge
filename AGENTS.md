@@ -50,8 +50,9 @@ y sus métodos llaman a las funciones del binario.
   ejercitadas sin AV. Lo siguiente es `Mouse`/`UiMode` (`Fase 3`): **núcleo validado en partida**
   el 2026-12-03 (`gtasdk-2026-12-03_212024.log`, demo **0.7.3**, tecla **X**): `Game.Mouse`,
   `Visible`/`Captured`, `UiMode`, gate en `CPad::UpdateMouse`, cursor al instante, recentrado y
-  `CLICK: ...` de L/R/M y rueda. La demo **0.7.4** añade **N** para alternar `Captured` con la UI
-  abierta (`ClipCursor`). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`) quedaron validados
+  `CLICK: ...` de L/R/M y rueda. La demo **0.7.5** añade **N** para alternar `Captured` con la UI
+  abierta (`ClipCursor`) y **M**/**Q**/**S** para la matriz (UI anidada, 50 toggles y cierre por
+  `MissionScope`). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`) quedaron validados
   `Captured`, el menú de pausa y `Alt+Tab` (clip liberado al perder foco y reaplicado al volver).
   Queda la matriz restante (pantalla completa exclusiva, anidado, Wasted/Busted, guardar/cargar,
   coche/cutscene y 50 toggles), listada en [`PLAN.md`](PLAN.md) §2.3; después, la Fase 2
