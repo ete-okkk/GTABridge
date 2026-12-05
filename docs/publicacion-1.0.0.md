@@ -1,9 +1,9 @@
 # Publicación 1.0.0 — lista de tareas
 
-> Estado: **2026-12-05**. Código y paquetes cerrados en el HEAD de `master` (build Release
-> `-warnaserror` 0/0, tests 160/160, `Generated` y catálogo al día). Cuenta de nuget.org con el
-> **correo confirmado**. Esta lista es la única fuente de verdad para publicar; `TASKS.md` §9 solo
-> la enlaza.
+> Estado: **2026-12-05. Publicada.** `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0 están en
+> nuget.org, el repo es público, Pages está desplegado y el release `v1.0.0` publicado. Build
+> Release `-warnaserror` 0/0 y tests 160/160 en el commit `38ce1a0`. Quedan la prueba del junior,
+> el Discord y la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -33,9 +33,9 @@
       **todo** el historial (`git log --all --name-only`).
 - [x] Sin tokens, API keys ni contraseñas en el árbol actual.
 - [x] `.gitignore` cubre `local.props`, `*.log`, `artifacts/`, `packages/`, dumps y crashes.
-- [ ] Revisar `git status` y que el último commit es el que quieres enseñar.
-- [ ] Decidir qué hacer con `C:\Users\ete` embebido en el PDB del loader precompilado (hoy solo
-      revela el nombre de usuario, que ya está en el handle `ete-okkk`; no es un secreto).
+- [x] Revisar `git status` y que el último commit es el que quieres enseñar.
+- [x] Decidir qué hacer con `C:\Users\ete` embebido en el PDB del loader precompilado: solo revela
+      el nombre de usuario, que ya está en el handle `ete-okkk`; no es un secreto.
 
 ### A.2 Cambiar la visibilidad
 
@@ -51,10 +51,10 @@
 
 ### A.3 Issues, Discussions y seguridad
 
-- [ ] **Issues:** activadas (Settings → General → Features → Issues).
-- [ ] **Discussions:** activadas (Settings → General → Features → Discussions). Categorías
+- [x] **Issues:** activadas (Settings → General → Features → Issues).
+- [x] **Discussions:** activadas (Settings → General → Features → Discussions). Categorías
       mínimas: *Q&A*, *Show and tell*, *Ideas*.
-- [ ] **Plantilla de bug:** ya está en `.github/ISSUE_TEMPLATE/bug_report.yml`; comprobar que
+- [x] **Plantilla de bug:** ya está en `.github/ISSUE_TEMPLATE/bug_report.yml`; comprobar que
       aparece al pulsar *New issue*.
 - [ ] **Private vulnerability reporting:** activarlo si se quiere canal privado para fallos de
       seguridad (Settings → Code security).
@@ -70,8 +70,8 @@ El workflow ya existe (`.github/workflows/pages.yml`) y se salta solo mientras e
    - `https://ete-okkk.github.io/GTABridge/`
    - la referencia API carga (`#/api`) y el buscador funciona.
 
-- [ ] Pages activo y URL accesible sin login.
-- [ ] `docs/web` se regenera en CI (la API no se commitea).
+- [x] Pages activo y URL accesible sin login.
+- [x] `docs/web` se regenera en CI (la API no se commitea).
 
 ## Fase C — Publicar los paquetes en NuGet
 
@@ -93,9 +93,9 @@ dotnet nuget push artifacts\GTABridge.VC.Templates.1.0.0.nupkg `
   --api-key <KEY> --source https://api.nuget.org/v3/index.json
 ```
 
-- [ ] `GTABridge.VC` 1.0.0 publicado.
-- [ ] `GTABridge.VC.Templates` 1.0.0 publicado.
-- [ ] La página del paquete muestra el README, el icono y la licencia MIT.
+- [x] `GTABridge.VC` 1.0.0 publicado.
+- [x] `GTABridge.VC.Templates` 1.0.0 publicado.
+- [x] La página del paquete muestra el README, el icono y la licencia MIT.
 
 ## Fase D — GitHub Release `v1.0.0`
 
@@ -117,8 +117,8 @@ release**.
 - Adjuntos: `artifacts\GTABridge.VC-1.0.0.zip` y, opcionalmente, los dos `.nupkg`.
 - Notas: primera publicación, loader incluido en el paquete, enlace a NuGet y a Pages.
 
-- [ ] Release `v1.0.0` publicado (no en borrador).
-- [ ] El zip descarga y contiene `GTABridgeLoader.asi`.
+- [x] Release `v1.0.0` publicado (no en borrador).
+- [x] El zip descarga y contiene `GTABridgeLoader.asi`.
 
 ## Fase E — Verificar desde una máquina limpia
 
@@ -134,9 +134,9 @@ dotnet restore
 dotnet build
 ```
 
-- [ ] Restaura `GTABridge.VC 1.0.0` de nuget.org (sin `NU1101`/`NU1301`).
-- [ ] `dotnet build` compila sin errores.
-- [ ] `dotnet build -t:Deploy` con un `gta-vc.exe` de prueba deja `GTABridgeLoader.asi` a su lado
+- [x] Restaura `GTABridge.VC 1.0.0` de nuget.org (sin `NU1101`/`NU1301`).
+- [x] `dotnet build` compila sin errores.
+- [x] `dotnet build -t:Deploy` con un `gta-vc.exe` de prueba deja `GTABridgeLoader.asi` a su lado
       y el runtime en `GTABridge\`.
 - [ ] En partida: log `[GTABridge] ... version 1.0.0`, `loaded MiMod`, **G** crea el vehículo.
 - [ ] `GTABRIDGE_SMOKE=1`: `SMOKE OK` en `GTABridge\logs\gtabridge-<fecha>.log`.

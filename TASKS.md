@@ -4,12 +4,11 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (rename a `GTABridge`; licencias, README, créditos y
-> metadatos cerrados; correo de nuget.org confirmado).
+> **Última actualización:** 2026-12-05 (1.0.0 publicada en nuget.org; repo público con Pages,
+> Issues/Discussions y release `v1.0.0`).
 >
-> **Siguiente tarea:** ejecutar [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) — publicar
-> `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0 en nuget.org y, desde el paquete publicado, hacer
-> la prueba del junior — §6.2.
+> **Siguiente tarea:** la **prueba del junior** desde el paquete publicado (§6.2), crear el **Discord**
+> y pedir la **reserva del prefijo `GTABridge.*`** en nuget.org.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -260,11 +259,16 @@ con evidencia).
   `<juego>\GTABridge\`, loader `GTABridgeLoader.asi`, variables `GTABRIDGE_*` y logs `gtabridge-*`.
   Rompe los mods existentes (pre-1.0, decisión consciente). Build y **160/160** tests;
   `Generated`, catálogo y API regenerados. Los logs históricos conservan `gtasdk-*`.
-- [ ] **▶ SIGUIENTE PASO — Publicar en nuget.org.** La lista operativa (correo confirmado, repo
-  público, loader dentro del paquete) está en
-  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md). Después, la **prueba del junior**
-  (script de 30 líneas en < 15 min) desde el paquete publicado, no desde `artifacts\`. El onboarding
-  offline ya está cerrado.
+- [x] ~~**Publicar en nuget.org.**~~ **Publicado el 2026-12-05.** `GTABridge.VC` y
+  `GTABridge.VC.Templates` 1.0.0 están disponibles en el feed (indexados a las 16:29). Verificado
+  desde una carpeta limpia y con `NUGET_PACKAGES` vacío: `dotnet new install
+  GTABridge.VC.Templates` descarga de nuget.org, `restore`/`build` pasan, el paquete trae
+  `build/native/GTABridgeLoader.asi` y `Deploy` lo copia junto a `gta-vc.exe`. Repo público, Pages y
+  release `v1.0.0` publicados. La lista queda en
+  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
+- [ ] **▶ SIGUIENTE PASO — Prueba del junior.** Una persona nueva escribe el script de 30 líneas en
+  **< 15 min** desde el paquete publicado (no desde `artifacts\`) y se anota la evidencia aquí. El
+  onboarding offline ya está cerrado.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 
@@ -345,16 +349,20 @@ con evidencia).
   `PackageProjectUrl`, icono y README en ambos paquetes.
 - [x] ~~**Cuenta de nuget.org.**~~ Correo confirmado el 2026-12-05; API keys y Trusted Publishing
   disponibles.
-- [ ] **Publicar en nuget.org.** Subir `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0, verificar
-  `dotnet new install GTABridge.VC.Templates` desde el feed público y restaurar en una máquina
-  limpia. Lista paso a paso: [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
+- [x] ~~**Publicar en nuget.org.**~~ **Hecho el 2026-12-05:** `GTABridge.VC` y
+  `GTABridge.VC.Templates` 1.0.0 indexados; plantilla, restore, build y `Deploy` verificados desde
+  el feed público en una carpeta limpia.
 - [x] ~~**Visibilidad del repositorio.**~~ **Público** (decisión 2026-12-05): el código se publica
   con licencia MIT, como el proyecto original, para que la gente lo encuentre y le dé estrellas.
   Se activan GitHub Pages, Issues y Discussions; el proyecto sigue cerrado a contribuciones. El
   loader viaja dentro de `GTABridge.VC`, así que el GitHub Release es una comodidad, no un
   requisito de instalación.
-- [ ] **Abrir el repositorio:** descripción, topics, social preview, Issues, Discussions y Pages
-  (Source: GitHub Actions). El workflow `pages.yml` se activa solo cuando el repo es público.
+- [x] ~~**Abrir el repositorio.**~~ Descripción, homepage, 11 topics, Issues, Discussions, secret
+  scanning y Pages (Source: GitHub Actions) activados; `pages.yml` desplegado y verificado en
+  `https://ete-okkk.github.io/GTABridge/`. Queda subir el **social preview** a mano
+  (Settings → General → Social preview, `assets/banner.png`).
+- [x] ~~**GitHub Release `v1.0.0`.**~~ Tag `v1.0.0` publicado y release con
+  `GTABridge.VC-1.0.0.zip` + los dos `.nupkg`.
 - [ ] **Canal de soporte.** Crear el Discord propio y enlazarlo en `README.md`, en el README del
   paquete y en la web; Issues/Discussions son el canal público de bugs y dudas.
 - [ ] **Prueba del junior** desde el paquete publicado (script de 30 líneas en < 15 min), y anotar

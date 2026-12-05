@@ -64,12 +64,12 @@ y sus métodos llaman a las funciones del binario.
   adicional solo si la carpeta existe (parámetro `Artifacts`, sin `nuget.config`), documentado en
   `docs/build.md` §7–§8,
   quickstart, plantilla, tutorial, `README` y los README de los paquetes; validado con caché NuGet
-  vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** ejecutar
-  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) con el correo de nuget.org ya confirmado;
-  la prueba del junior (§6.2 de [`TASKS.md`](TASKS.md)) se hará desde el paquete publicado, no desde
-  `artifacts\`. El repositorio es **público** (decisión 2026-12-05) con Pages, Issues y Discussions;
-  el proyecto sigue cerrado a contribuciones. El loader viaja dentro de `GTABridge.VC`, así que la
-  instalación no depende del GitHub Release.
+  vacía, dentro y fuera del repo, con 0 errores de restore/build. **La 1.0.0 está publicada el
+  2026-12-05** (`GTABridge.VC` y `GTABridge.VC.Templates` indexados en nuget.org), con el repo
+  público, Pages (`https://ete-okkk.github.io/GTABridge/`), Issues/Discussions y release `v1.0.0`.
+  Verificado desde el feed público en una carpeta limpia: plantilla, restore, build y `Deploy` con
+  el loader. **Siguiente tarea:** la prueba del junior (§6.2 de [`TASKS.md`](TASKS.md)), crear el
+  Discord y pedir la reserva del prefijo `GTABridge.*`. El proyecto sigue cerrado a contribuciones.
   El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
