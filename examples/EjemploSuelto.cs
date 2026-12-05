@@ -31,18 +31,27 @@ public sealed class EjemploSuelto : Script
         if (!Game.IsPlaying)
             yield break;
 
+        Ped ped;
+        Blip blip;
+
+        // Todo lo creado aqui dentro lo borra el scope al salir del using.
         using (MissionScope scope = MissionScope.Begin("Ejemplo suelto"))
         {
             CVector position = Player.Local.Position + new CVector(2f, 2f, 0.5f);
 
-            Ped ped = Ped.Create(Model.Male01, position);
+            ped = Ped.Create(Model.Male01, position);
             ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
 
-            Blip blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
+            blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
             Text.Print("GTASDK: ejemplo suelto activo (15 s)", 5000);
 
-            Diagnostics.Info("ped " + ped + " con " + ped.CurrentWeapon + "; blip " + blip);
+            Diagnostics.Info("ped " + ped + " con " + ped.CurrentWeapon +
+                "; blip " + blip + "; " + scope);
             yield return Wait.Ms(15000);
+            Diagnostics.Info("espera terminada; " + scope + "; ped " + ped + "; blip " + blip);
         }
+
+        // Al cerrar el scope se borran el ped y el blip: no hay Delete() ni Remove().
+        Diagnostics.Info("limpieza automatica hecha; ped " + ped + "; blip " + blip);
     }
 }

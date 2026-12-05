@@ -228,7 +228,9 @@ namespace GTASDK.Gameplay
         /// <summary>Removes the blip from the radar/map.</summary>
         public void Remove()
         {
-            if (!_bound || Handle == 0)
+            // 0 is a valid handle (counter 0, slot 0): the first blip of a session gets it.
+            // Only a default(Blip) is unusable, and that is what _bound marks.
+            if (!_bound)
                 return;
             CRadar.ClearBlip(Handle);
         }

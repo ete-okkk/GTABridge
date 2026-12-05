@@ -27,8 +27,10 @@ proyecto ni entra en el build.
 | `examples/EjemploSuelto.cs` | Un único `.cs` compilado **en memoria** por el loader: `Script`/`Wait`, streaming explícito, `Ped.Create` con arma, `Blip`, `Text` y limpieza automática con `MissionScope` | Copiarlo a la carpeta de plugins (`...\Grand Theft Auto Vice City\GTASDK.NET`), arrancar el juego y cargar partida. No hay que compilar nada |
 
 El log debe decir `in-memory C# compiler: Roslyn …`, cargar `EjemploSuelto` y escribir
-`ped Ped(...) con WEAPONTYPE_M4; blip Blip(...)`. A los 15 s el ped y el blip desaparecen porque
-`MissionScope` los borra al salir del `using`. Para desactivarlo, borra el `.cs` y reinicia.
+`ped Ped(...) con WEAPONTYPE_M4; blip Blip(...); MissionScope('Ejemplo suelto', 2 entidades…)`.
+A los 15 s aparecen `espera terminada` y `limpieza automatica hecha`, y `MissionScope(...) cerrado`
+con el ped y el blip ya inválidos: los borra el scope al salir del `using`, sin `Delete`/`Remove`.
+Para desactivarlo, borra el `.cs` y reinicia.
 
 ## Herramientas
 

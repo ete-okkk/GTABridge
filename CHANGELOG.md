@@ -21,6 +21,11 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `Assembly.GetTypes()` fallaba con `ReflectionTypeLoadException` y el plugin no aparecía.
   `SourceCompiler` registra un `AssemblyResolve` que devuelve el SDK ya cargado y `PluginsLoader`
   escribe los `LoaderExceptions` (y conserva los tipos que sí se pudieron cargar).
+- **`Blip.Remove` ya no ignora el handle 0.** El primer blip de la partida recibe el handle
+  `(0 << 16) | 0 = 0`, que es válido (`_bound` es lo que marca un blip usable), así que el guard
+  `Handle == 0` dejaba ese blip en el radar para siempre, también al cerrar un `MissionScope`.
+- **`MissionScope` deja rastro en el log al cerrarse** (`MissionScope('X') cerrado: N entidades,
+  M modelos`), para que la limpieza automática se pueda comprobar sin adivinar.
 
 ### X en cutscene y smoke CheckPhase2 (demo 0.9.1, 2026-12-04)
 

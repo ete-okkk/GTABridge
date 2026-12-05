@@ -260,6 +260,21 @@ namespace GTASDK.Gameplay
                 }
             }
 
+            // Automatic cleanup is invisible without this line: it is the first thing a modder
+            // needs when a mission leaves something behind ("did the scope close at all?").
+            int entities = _peds.Count + _cars.Count + _objects.Count + _blips.Count +
+                _spheres.Count + _pickups.Count + _fires.Count;
+            if (entities > 0 || _models.Count > 0)
+            {
+                string reason = _worldGone
+                    ? " (el mundo ya no existe)"
+                    : (!GameplayRuntime.IsAttached || !Game.IsPlaying)
+                        ? " (sin partida jugable: solo referencias)"
+                        : string.Empty;
+                Diagnostics.Info("MissionScope('" + _name + "') cerrado: " + entities +
+                    " entidades, " + _models.Count + " modelos" + reason);
+            }
+
             if (_worldGone || !GameplayRuntime.IsAttached || !Game.IsPlaying)
             {
                 // The pools were rebuilt, the runtime is not attached to a game (unit tests)

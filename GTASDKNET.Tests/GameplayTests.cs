@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using GTASDK;
@@ -236,6 +237,31 @@ namespace GTASDKNET.Tests
             }
 
             Assert.Equal(1, calls);
+        }
+
+        [Fact]
+        public void ScriptClosesItsScopeWhenTheWaitEnds()
+        {
+            // The path a real mission uses: `using` + `yield return Wait`. The scheduler must
+            // resume the coroutine and the iterators' finally must dispose the scope, or the
+            // ped/blip would stay in the world with no second chance to clean them.
+            ScopedScript script = new ScopedScript();
+
+            try
+            {
+                for (int tick = 0; tick < 5 && script.CleanupCalls == 0; tick++)
+                    script.OnTick();
+
+                Assert.Equal(1, script.CleanupCalls);
+                Assert.NotNull(script.Scope);
+                Assert.False(script.Scope.IsActive);
+                Assert.Null(MissionScope.Current);
+                Assert.False(script.IsRunning);
+            }
+            finally
+            {
+                script.Shutdown();
+            }
         }
 
         [Fact]
@@ -502,6 +528,22 @@ namespace GTASDKNET.Tests
         /// <summary>A real Script instance only to give MissionScope a stable owner.</summary>
         private sealed class TestScript : Script
         {
+        }
+
+        /// <summary>Opens a scope, waits and lets the <c>using</c> close it, like a mission.</summary>
+        private sealed class ScopedScript : Script
+        {
+            public MissionScope Scope;
+            public int CleanupCalls;
+
+            protected override IEnumerator Main()
+            {
+                using (Scope = MissionScope.Begin("script"))
+                {
+                    Scope.OnCleanup(() => CleanupCalls++);
+                    yield return Wait.Frames(2);
+                }
+            }
         }
     }
 }
