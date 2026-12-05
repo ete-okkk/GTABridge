@@ -4,11 +4,12 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (1.0.0 publicada en nuget.org; repo público con Pages,
+> **Última actualización:** 2026-12-05 (1.0.0 publicada; la prueba del junior destapó un fallo de
+> resolución de EasyHook en instalación limpia y se prepara **1.0.1**; repo público con Pages,
 > Issues/Discussions y release `v1.0.0`).
 >
-> **Siguiente tarea:** la **prueba del junior** desde el paquete publicado (§6.2), crear el **Discord**
-> y pedir la **reserva del prefijo `GTABridge.*`** en nuget.org.
+> **Siguiente tarea:** publicar **1.0.1**, deslistar 1.0.0, crear el **Discord** y pedir la
+> **reserva del prefijo `GTABridge.*`** en nuget.org. La prueba del junior queda registrada en §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -266,9 +267,15 @@ con evidencia).
   `build/native/GTABridgeLoader.asi` y `Deploy` lo copia junto a `gta-vc.exe`. Repo público, Pages y
   release `v1.0.0` publicados. La lista queda en
   [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
-- [ ] **▶ SIGUIENTE PASO — Prueba del junior.** Una persona nueva escribe el script de 30 líneas en
-  **< 15 min** desde el paquete publicado (no desde `artifacts\`) y se anota la evidencia aquí. El
-  onboarding offline ya está cerrado.
+- [x] ~~**Prueba del junior (primera pasada).**~~ **Hecha el 2026-12-05 por ete-okkk en una
+  instalación limpia.** La instalación desde nuget.org, `restore`/`build` y `Deploy` funcionaron,
+  pero el juego arrancó con `hooks: 0` y `FileNotFoundException` de EasyHook: el CLR no resolvía
+  las dependencias desde `<juego>\GTABridge\` cuando no había una copia en la raíz. **Fallo real
+  de la 1.0.0**, corregido con un `AssemblyResolve` en `Main.Init`; verificado después sin
+  EasyHook en la raíz (`hooks: 11`, Infernus creado). Se publica como **1.0.1**.
+- [ ] **▶ SIGUIENTE PASO — Publicar 1.0.1 y deslistar 1.0.0.** Subir el SDK y la plantilla 1.0.1,
+  comprobar la instalación limpia y repetir la prueba del junior. La 1.0.0 no se puede borrar:
+  se deslista desde Manage Packages.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 
@@ -356,6 +363,9 @@ con evidencia).
 - [x] ~~**Publicar en nuget.org.**~~ **Hecho el 2026-12-05:** `GTABridge.VC` y
   `GTABridge.VC.Templates` 1.0.0 indexados; plantilla, restore, build y `Deploy` verificados desde
   el feed público en una carpeta limpia.
+- [ ] **Publicar 1.0.1 y deslistar 1.0.0.** El arreglo del `AssemblyResolve` (EasyHook en
+  instalación limpia) sale como 1.0.1. Subir el SDK y la plantilla, verificar sin EasyHook en la
+  raíz y deslistar 1.0.0 desde Manage Packages; no se puede borrar.
 - [x] ~~**Visibilidad del repositorio.**~~ **Público** (decisión 2026-12-05): el código se publica
   con licencia MIT, como el proyecto original, para que la gente lo encuentre y le dé estrellas.
   Se activan GitHub Pages, Issues y Discussions; el proyecto sigue cerrado a contribuciones. El

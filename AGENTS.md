@@ -64,12 +64,14 @@ y sus métodos llaman a las funciones del binario.
   adicional solo si la carpeta existe (parámetro `Artifacts`, sin `nuget.config`), documentado en
   `docs/build.md` §7–§8,
   quickstart, plantilla, tutorial, `README` y los README de los paquetes; validado con caché NuGet
-  vacía, dentro y fuera del repo, con 0 errores de restore/build. **La 1.0.0 está publicada el
+  vacía, dentro y fuera del repo, con 0 errores de restore/build. **La 1.0.0 se publicó el
   2026-12-05** (`GTABridge.VC` y `GTABridge.VC.Templates` indexados en nuget.org), con el repo
   público, Pages (`https://ete-okkk.github.io/GTABridge/`), Issues/Discussions y release `v1.0.0`.
-  Verificado desde el feed público en una carpeta limpia: plantilla, restore, build y `Deploy` con
-  el loader. **Siguiente tarea:** la prueba del junior (§6.2 de [`TASKS.md`](TASKS.md)), crear el
-  Discord y pedir la reserva del prefijo `GTABridge.*`. El proyecto sigue cerrado a contribuciones.
+  La prueba del junior destapó un fallo de resolución de EasyHook en instalación limpia (el CLR no
+  buscaba en `<juego>\GTABridge\`); `Main.Init` registra ahora un `AssemblyResolve` y el arreglo
+  sale como **1.0.1**. Verificado sin EasyHook en la raíz: `hooks: 11` y el vehículo se crea.
+  **Siguiente tarea:** publicar 1.0.1, deslistar 1.0.0, crear el Discord y pedir la reserva del
+  prefijo `GTABridge.*`. El proyecto sigue cerrado a contribuciones.
   El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en

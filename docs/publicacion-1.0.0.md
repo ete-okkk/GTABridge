@@ -1,9 +1,11 @@
 # Publicación 1.0.0 — lista de tareas
 
-> Estado: **2026-12-05. Publicada.** `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0 están en
-> nuget.org, el repo es público, Pages está desplegado y el release `v1.0.0` publicado. Build
-> Release `-warnaserror` 0/0 y tests 160/160 en el commit `38ce1a0`. Quedan la prueba del junior,
-> el Discord y la reserva del prefijo `GTABridge.*`.
+> Estado: **2026-12-05. 1.0.0 publicada; 1.0.1 en preparación.** `GTABridge.VC` y
+> `GTABridge.VC.Templates` 1.0.0 están en nuget.org, el repo es público, Pages está desplegado y el
+> release `v1.0.0` publicado. La prueba del junior encontró un fallo de resolución de EasyHook en
+> instalación limpia (ver *Incidente 1.0.0 → 1.0.1*): el arreglo sale como **1.0.1** y la 1.0.0 se
+> deslista. Build Release `-warnaserror` 0/0 y tests 160/160. Quedan publicar 1.0.1, el Discord y
+> la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -153,12 +155,30 @@ dotnet build
 - [ ] Anotar la evidencia (fecha, versión, resultado) en `TASKS.md` §6.2 y actualizar `PLAN.md`.
 - [ ] Revisar el tráfico y las estrellas; el repo público ya se puede compartir en foros/Discord.
 
+## Incidente 1.0.0 → 1.0.1
+
+La prueba del junior en una instalación limpia encontró esto:
+
+- El juego arrancaba con `GTABridge 1.0.0` y `loaded MiMod`, pero con `hooks: 0` y
+  `FileNotFoundException` de `EasyHook` (y luego de `System.*`).
+- La causa: el loader carga `GTABridge.dll` con `Assembly.LoadFrom` desde `<juego>\GTABridge\`, y
+  el CLR no añadía esa carpeta al *probing path*. En una instalación nueva, sin una copia previa de
+  `EasyHook.dll` junto a `gta-vc.exe`, las dependencias no se encontraban.
+- Se confirmó copiando `EasyHook.dll` a la raíz del juego: `hooks: 11` y el Infernus se creó.
+- **Arreglo:** `Main.Init` registra un `AssemblyResolve` que resuelve las dependencias desde la
+  carpeta de `GTABridge.dll`, antes de `Diagnostics` y `GameEvents`. Verificado sin EasyHook en la
+  raíz: `hooks: 11`, `loaded MiMod` y vehículo creado.
+- **Publicación:** 1.0.1. La 1.0.0 se deslista; no se puede borrar.
+
+Lección: la prueba tiene que hacerse **sin** una instalación previa del SDK en el juego. Una copia
+vieja de EasyHook en la raíz ocultaba el fallo.
+
 ## Si algo sale mal
 
-- NuGet **no permite borrar** una versión: se **deslista** (Manage → Unlist) y se publica 1.0.1.
+- NuGet **no permite borrar** una versión: se **deslista** (Manage → Unlist) y se publica un patch.
 - Si el fallo es del paquete y aún no se ha publicado la plantilla, basta con no subirla y corregir
   el SDK.
-- Si el fallo es solo del loader, se publica 1.0.1 sin tocar la API; los mods existentes siguen
+- Si el fallo es solo del loader, se publica un patch sin tocar la API; los mods existentes siguen
   compilando porque el `PackageReference` es flotante (`1.*`).
 - Si Pages falla, el artifact `api-site` de CI sigue teniendo la web descargable.
 

@@ -28,7 +28,7 @@
       AssemblyVersion en un minor no aporta nada y solo arriesga. Lo que ve el usuario
       (banner, log, Explorador) es FileVersion/InformationalVersion = Version.
     -->
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <!-- Version limpia en el banner/log: sin "+<sha>" (el SHA es del ultimo commit, no del codigo). -->

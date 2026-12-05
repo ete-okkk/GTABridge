@@ -17,6 +17,13 @@ namespace GTABridge
 
         public static void Init()
         {
+            // The mixed-mode loader loads this assembly by path; the CLR does not probe the
+            // plugin folder for its dependencies. Without this, a clean install fails with
+            // FileNotFoundException for EasyHook (and then System.*) even though the files sit
+            // next to GTABridge.dll. Registered first so it is in place before Diagnostics,
+            // GameEvents or any plugin touches those assemblies.
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveRuntimeDependency;
+
             // Startup trace to a file: unlike the console it cannot be lost, so it always
             // tells whether Init ran and how far it got (cleared on every start). It is the
             // only witness when the log directory itself cannot be created.
@@ -141,6 +148,36 @@ namespace GTABridge
                 // terminate the game instead of failing gracefully.
                 Log(logPath, "Init failed: " + ex);
                 PluginEventsManager.Report("GTABridge initialization", ex);
+            }
+        }
+
+        /// <summary>
+        /// Resolves runtime dependencies (EasyHook, System.*) from the folder that contains
+        /// <c>GTABridge.dll</c>. The mixed-mode loader uses <c>Assembly.LoadFrom</c> with a
+        /// relative path and the CLR does not add that folder to the probing path, so a clean
+        /// install — where those DLLs only exist in <c>&lt;game&gt;\GTABridge\</c> — would fail
+        /// before the first hook.
+        /// </summary>
+        private static Assembly ResolveRuntimeDependency(object sender, ResolveEventArgs args)
+        {
+            try
+            {
+                AssemblyName requested = new AssemblyName(args.Name);
+                Assembly self = typeof(Main).Assembly;
+
+                if (string.Equals(requested.Name, self.GetName().Name, StringComparison.OrdinalIgnoreCase))
+                    return self;
+
+                string directory = Path.GetDirectoryName(self.Location);
+                if (string.IsNullOrEmpty(directory))
+                    return null;
+
+                string path = Path.Combine(directory, requested.Name + ".dll");
+                return File.Exists(path) ? Assembly.LoadFrom(path) : null;
+            }
+            catch
+            {
+                return null; // malformed request or unreadable file: let the CLR report it
             }
         }
 

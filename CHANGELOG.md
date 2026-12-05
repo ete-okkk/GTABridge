@@ -3,7 +3,20 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
-## [1.0.0] - 2026-12-05
+## [1.0.1] - 2026-12-05
+
+### Arreglado
+
+- **Instalación limpia sin `EasyHook` en la raíz.** El loader carga `GTABridge.dll` con
+  `Assembly.LoadFrom` desde `<juego>\GTABridge\`, pero el CLR no añadía esa carpeta al probing
+  path. En una instalación nueva (sin una copia previa de `EasyHook.dll` junto a `gta-vc.exe`) el
+  runtime fallaba con `FileNotFoundException` de EasyHook y luego de `System.*`, dejaba `hooks: 0`
+  y cargaba el plugin sin tick. `Main.Init` registra ahora un `AssemblyResolve` que resuelve las
+  dependencias desde la carpeta de `GTABridge.dll`, antes de `Diagnostics` y de `GameEvents`.
+  Detectado por la prueba del junior en una instalación limpia. **La 1.0.0 queda deslistada: usa
+  1.0.1.**
+
+## [1.0.0] - 2026-12-05 (deslistada)
 
 ### Primera publicación de GTABridge
 
