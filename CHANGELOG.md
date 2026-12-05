@@ -10,15 +10,20 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`coverage.json` publica el estado de cada comando.** `typed.commands` trae `Total` (810),
   `Verified`, `Ported`, `Generated`, el desglose `ByClass` y `VerifiedCommands` con comando C#,
   Sanny, opcode, fecha, log y cómo se ejercitó. `docs/comandos-vc.md` añade `Estado` por opcode y
-  `Verified` por clase. Semilla: **84 comandos** con log de las fases 0–2.
+  `Verified` por clase. Semilla: **84 comandos** con log de las fases 0–2; la pasada en partida
+  del smoke (`gtasdk-2026-12-05_133726.log`) sumó seis más y deja **90 `Verified`** (147 `Ported`,
+  573 `Generated`).
 - **`tools/CommandGen/spec/verified.json`** es la fuente de evidencia (`sanny` + `date` +
   `evidence` + `how`). `--check` falla si un nombre no existe, no tiene clase o es de una clase
   excluida; `--self-test` cubre el registro y el total de 810.
 - **`GTASDKNET.Smoke.CheckFamilies`**: crea, lee, modifica y borra `Ped`, `Car`, `MapObject`,
   `Blip`, `Sphere`, `Pickup` y `ScriptFire`, y ejercita `Text`, `Hud` y `Clock`, dentro de un
-  `MissionScope`; al cerrar exige que ped/coche/objeto/blip hayan desaparecido. Deja
-  `verified-candidate: OPCODE (Tipo.Miembro)` en el log para pasarlo al registro tras la pasada
-  en partida.
+  `MissionScope`; al cerrar exige que ped/coche/objeto hayan desaparecido (el blip lo quita el
+  scope, pero `Exists` da un frame de gracia). Deja
+  `verified-candidate: OPCODE (Tipo.Miembro)` en el log. **Validado en partida el 2026-12-05**
+  (`gtasdk-2026-12-05_133726.log`, `SMOKE OK`, 7 entidades y 0 modelos sin AV); sus seis candidatos
+  nuevos (`SET_CHAR_HEALTH`, `PRINT`, `GET_OBJECT_HEADING`, `SET_OBJECT_HEADING`,
+  `DISPLAY_ONSCREEN_TIMER`, `CLEAR_ONSCREEN_TIMER`) están en `verified.json`.
 - **Corregido el choque `World`/`Weather` en el generador.** Las dos clases Sanny comparten tipo
   C# y se emitían dos ficheros con el mismo nombre: el segundo pisaba al primero y
   `SET_ALLOW_HURRICANES` se contaba como generado sin existir. Ahora se emite un fichero por tipo

@@ -19,7 +19,7 @@ float x = r.GetFloat(0);
 | Condiciones | 279 |
 | Acciones | 1157 |
 | No soportados por Sanny | 451 |
-| `Verified` (log en partida) | 84 |
+| `Verified` (log en partida) | 90 |
 
 `Native.Check` solo acepta condiciones; `Native.Call` rechaza condiciones, saltos y
 comandos marcados como no soportados. Los comandos de control SCM (`GOTO`, labels)
@@ -59,13 +59,13 @@ estado cuando el comando tiene wrapper; `-` cuando queda fuera del catalogo.
 | `Gang` | `Gang` | 0 | 4 | 0 |
 | `Garage` | `Garage` | 2 | 11 | 0 |
 | `Heli` | `Heli` | 0 | 6 | 2 |
-| `Hud` | `Hud` | 15 | 1 | 0 |
+| `Hud` | `Hud` | 15 | 1 | 2 |
 | `KillFrenzy` | `KillFrenzy` | 2 | 0 | 0 |
-| `Object` | `MapObject` | 25 | 8 | 4 |
+| `Object` | `MapObject` | 25 | 8 | 6 |
 | `Mission` | `Mission` | 1 | 2 | 0 |
 | `ObjectPath` | `ObjectPath` | 5 | 0 | 0 |
 | `Pad` | `Pad` | 4 | 1 | 1 |
-| `Char` | `Ped` | 158 | 40 | 10 |
+| `Char` | `Ped` | 158 | 40 | 11 |
 | `Phone` | `Phone` | 0 | 3 | 0 |
 | `Pickup` | `Pickup` | 7 | 2 | 2 |
 | `Plane` | `Plane` | 0 | 1 | 1 |
@@ -80,7 +80,7 @@ estado cuando el comando tiene wrapper; `-` cuando queda fuera del catalogo.
 | `StuckCarCheck` | `StuckCarCheck` | 3 | 0 | 0 |
 | `Tank` | `Tank` | 0 | 1 | 1 |
 | `Shortcut` | `TaxiShortcut` | 4 | 0 | 0 |
-| `Text` | `Text` | 31 | 2 | 4 |
+| `Text` | `Text` | 31 | 2 | 5 |
 | `Txd` | `Txd` | 2 | 1 | 0 |
 | `Weather` | `World` | 1 | 3 | 0 |
 | `World` | `World` | 35 | 0 | 1 |
@@ -282,7 +282,7 @@ Clases fuera de alcance a proposito (no generan wrappers):
 | `00B8` | `SPECIAL_6` |  |  | unsupported | - |  |
 | `00B9` | `SPECIAL_7` |  |  | unsupported | - |  |
 | `00BA` | `PRINT_BIG` | Text | PrintBig | accion | Generated | key:gxt_key, time:int, style:TextStyle |
-| `00BB` | `PRINT` | Text | Print | accion | Generated | key:gxt_key, time:int, flag:int |
+| `00BB` | `PRINT` | Text | Print | accion | Verified | key:gxt_key, time:int, flag:int |
 | `00BC` | `PRINT_NOW` | Text | PrintNow | accion | Generated | key:gxt_key, time:int, flag:int |
 | `00BD` | `PRINT_SOON` |  |  | unsupported | - |  |
 | `00BE` | `CLEAR_PRINTS` | Text | ClearPrints | accion | Verified |  |
@@ -429,8 +429,8 @@ Clases fuera de alcance a proposito (no generan wrappers):
 | `014B` | `CREATE_CAR_GENERATOR` | CarGenerator | Create | constructor | Generated | x:float, y:float, z:float, heading:float, modelId:model_vehicle, primaryColor:int, secondaryColor:int, forceSpawn:bool, alarmChance:int, doorLockChance:int, minDelay:int, maxDelay:int, out handle:CarGenerator |
 | `014C` | `SWITCH_CAR_GENERATOR` | CarGenerator | Switch | accion | Generated | self:CarGenerator, amount:int |
 | `014D` | `ADD_PAGER_MESSAGE` |  |  | unsupported | - |  |
-| `014E` | `DISPLAY_ONSCREEN_TIMER` | Hud | DisplayTimer | accion | Generated | timer:int, direction:TimerDirection |
-| `014F` | `CLEAR_ONSCREEN_TIMER` | Hud | ClearTimer | accion | Generated | timer:int |
+| `014E` | `DISPLAY_ONSCREEN_TIMER` | Hud | DisplayTimer | accion | Verified | timer:int, direction:TimerDirection |
+| `014F` | `CLEAR_ONSCREEN_TIMER` | Hud | ClearTimer | accion | Verified | timer:int |
 | `0150` | `DISPLAY_ONSCREEN_COUNTER` | Hud | DisplayCounter | accion | Generated | counter:int, display:CounterDisplay |
 | `0151` | `CLEAR_ONSCREEN_COUNTER` | Hud | ClearCounter | accion | Generated | counter:int |
 | `0152` | `SET_ZONE_CAR_INFO` | Zone | SetCarInfo | accion | Ported | zone:zone_key, dayOrNight:DayOrNight, density:int, cuban:int, haitian:int, street:int, diaz:int, security:int, biker:int, player:int, golfer:int, gang9:int, cop:int |
@@ -468,8 +468,8 @@ Clases fuera de alcance a proposito (no generan wrappers):
 | `0173` | `SET_CHAR_HEADING` | Char | SetHeading | accion | Ported | self:Char, heading:float |
 | `0174` | `GET_CAR_HEADING` | Car | GetHeading | accion | Generated | self:Car, out heading:float |
 | `0175` | `SET_CAR_HEADING` | Car | SetHeading | accion | Ported | self:Car, heading:float |
-| `0176` | `GET_OBJECT_HEADING` | Object | GetHeading | accion | Generated | self:Object, out heading:float |
-| `0177` | `SET_OBJECT_HEADING` | Object | SetHeading | accion | Generated | self:Object, heading:float |
+| `0176` | `GET_OBJECT_HEADING` | Object | GetHeading | accion | Verified | self:Object, out heading:float |
+| `0177` | `SET_OBJECT_HEADING` | Object | SetHeading | accion | Verified | self:Object, heading:float |
 | `0178` | `IS_PLAYER_TOUCHING_OBJECT` |  |  | unsupported | - |  |
 | `0179` | `IS_CHAR_TOUCHING_OBJECT` |  |  | unsupported | - |  |
 | `017A` | `SET_PLAYER_AMMO` | Player | SetAmmo | accion | Ported | self:Player, weaponType:WeaponType, ammo:int |
@@ -641,7 +641,7 @@ Clases fuera de alcance a proposito (no generan wrappers):
 | `0220` | `IS_CAR_ARMED_WITH_ANY_BOMB` |  |  | unsupported | - |  |
 | `0221` | `APPLY_BRAKES_TO_PLAYERS_CAR` | Player | ApplyBrakesToCar | accion | Generated | self:Player, state:bool |
 | `0222` | `SET_PLAYER_HEALTH` | Player | SetHealth | accion | Generated | self:Player, health:int |
-| `0223` | `SET_CHAR_HEALTH` | Char | SetHealth | accion | Generated | self:Char, health:int |
+| `0223` | `SET_CHAR_HEALTH` | Char | SetHealth | accion | Verified | self:Char, health:int |
 | `0224` | `SET_CAR_HEALTH` | Car | SetHealth | accion | Verified | self:Car, health:int |
 | `0225` | `GET_PLAYER_HEALTH` | Player | GetHealth | accion | Verified | self:Player, out health:int |
 | `0226` | `GET_CHAR_HEALTH` | Char | GetHealth | accion | Verified | self:Char, out health:int |

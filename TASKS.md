@@ -4,11 +4,10 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (estado `Verified` por comando y smoke por familia; falta
-> la pasada en partida).
+> **Última actualización:** 2026-12-05 (estado `Verified` por comando y smoke por familia cerrados
+> en partida; **90 comandos** con log).
 >
-> **Siguiente tarea:** pasada en partida del smoke por familia (**F7**) y volcar sus
-> `verified-candidate` a `tools/CommandGen/spec/verified.json` — §6.2.
+> **Siguiente tarea:** repaso de la web contra la API actual y presupuesto de rendimiento — §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -133,7 +132,7 @@
   global lee contra el binario antes de documentarlo o corregir la lectura. No bloquea.
 - [ ] Marcar como `Verified` el resto de los wrappers **solo cuando un mod o el smoke los
   ejercite**. El mecanismo ya existe (§6.2): `spec/verified.json` es la evidencia y
-  `coverage.json` publica el estado por comando; están en `Verified` los 84 con log.
+  `coverage.json` publica el estado por comando; están en `Verified` los 90 con log.
 - [ ] Overrides manuales para los comandos que no encajan en el mapa de tipos y los flags de
   dominio (`CarProofs`, `WeaponSlot`, …). Las salidas múltiples ya están resueltas como `out`.
 - [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated`: necesitan una ruta grabada
@@ -209,17 +208,22 @@ con evidencia).
   `docs/coverage.json` gana `typed.commands` (`Total` 810, `ByStatus`
   `Verified`/`Ported`/`Generated`, `ByClass` y `VerifiedCommands` con comando C#, opcode, fecha y
   log). `docs/comandos-vc.md` añade
-  `Estado` por opcode y `Verified` por clase. Semilla: **84 comandos** con log de las fases 0–2.
+  `Estado` por opcode y `Verified` por clase. Semilla: **84 comandos** con log de las fases 0-2,
+  ampliada a **90** por la pasada del smoke.
   Tests: build, `--check`, `--self-test` y **160/160**.
 - [x] ~~**Smoke por familia (código, 2026-12-05).**~~ `GTASDKNET.Smoke.CheckFamilies` crea, lee,
   modifica y borra `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire` y ejercita
-  `Text`, `Hud` y `Clock`, todo dentro de un `MissionScope`; al cerrar exige que ped/coche/objeto/
-  blip hayan desaparecido. Deja una línea `verified-candidate: OPCODE (Tipo.Miembro)` por comando.
+  `Text`, `Hud` y `Clock`, todo dentro de un `MissionScope`; al cerrar exige que ped/coche/objeto
+  hayan desaparecido (el blip lo quita el scope, con un frame de gracia en `Exists`). Deja
+  `verified-candidate: OPCODE (Tipo.Miembro)` por comando.
   El trabajo destapó y corrigió el choque `World`/`Weather` (un fichero por tipo C#; antes
   `SET_ALLOW_HURRICANES` se contaba pero no existía).
-- [ ] **Pasada en partida del smoke por familia.** Ejecutar **F7**, revisar el log y copiar los
-  `verified-candidate` a `spec/verified.json` con su log; regenerar y confirmar que
-  `typed.commands.Verified` sube. Sin esa pasada, esos comandos siguen `Generated` (regla 12).
+- [x] ~~**Pasada en partida del smoke por familia.**~~ **Cerrada el 2026-12-05**
+  (`gtasdk-2026-12-05_133726.log`): `SMOKE OK`, sin AV, con `familias: crear / leer / modificar /
+  borrar`, las siete familias `ok` y `MissionScope` cerrando con 7 entidades y 0 modelos. Seis
+  `verified-candidate` nuevos pasaron a `spec/verified.json`: `SET_CHAR_HEALTH`, `PRINT`,
+  `GET_OBJECT_HEADING`, `SET_OBJECT_HEADING`, `DISPLAY_ONSCREEN_TIMER` y `CLEAR_ONSCREEN_TIMER`.
+  `typed.commands` queda en **90 `Verified`** / 147 `Ported` / 573 `Generated`.
 - [ ] **Repaso de la web contra la API actual**: quickstart, recetas y ejemplos con `Model.*`, sin
   teclas retiradas y con el ciclo de vida de `MissionScope` explicado.
 - [ ] **Presupuesto de rendimiento**: convertir los 3.176 B/frame medidos en una comprobación

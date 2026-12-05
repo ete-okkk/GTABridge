@@ -106,9 +106,9 @@
     "Commands": {
       "Total": 810,
       "ByStatus": {
-        "Verified": 84,
+        "Verified": 90,
         "Ported": 147,
-        "Generated": 579
+        "Generated": 573
       },
       "ByClass": [
         {
@@ -226,9 +226,9 @@
         {
           "Class": "Hud",
           "Total": 16,
-          "Verified": 0,
+          "Verified": 2,
           "Ported": 1,
-          "Generated": 15
+          "Generated": 13
         },
         {
           "Class": "KillFrenzy",
@@ -240,9 +240,9 @@
         {
           "Class": "MapObject",
           "Total": 33,
-          "Verified": 4,
+          "Verified": 6,
           "Ported": 7,
-          "Generated": 22
+          "Generated": 20
         },
         {
           "Class": "Mission",
@@ -268,9 +268,9 @@
         {
           "Class": "Ped",
           "Total": 198,
-          "Verified": 10,
+          "Verified": 11,
           "Ported": 37,
-          "Generated": 151
+          "Generated": 150
         },
         {
           "Class": "Phone",
@@ -373,9 +373,9 @@
         {
           "Class": "Text",
           "Total": 33,
-          "Verified": 4,
+          "Verified": 5,
           "Ported": 2,
-          "Generated": 27
+          "Generated": 26
         },
         {
           "Class": "Txd",
@@ -769,6 +769,22 @@
           "How": "demo 0.5.3 V (Heli)"
         },
         {
+          "Command": "Hud.ClearTimer",
+          "Sanny": "CLEAR_ONSCREEN_TIMER",
+          "Opcode": "014F",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_133726.log",
+          "How": "smoke familias (Hud.HideTimer, sin AV)"
+        },
+        {
+          "Command": "Hud.DisplayTimer",
+          "Sanny": "DISPLAY_ONSCREEN_TIMER",
+          "Opcode": "014E",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_133726.log",
+          "How": "smoke familias (Hud.ShowTimer dentro de MissionScope)"
+        },
+        {
           "Command": "MapObject.Create",
           "Sanny": "CREATE_OBJECT",
           "Opcode": "0107",
@@ -799,6 +815,22 @@
           "Date": "2026-12-04",
           "Evidence": "gtasdk-2026-12-04_233349.log",
           "How": "demo 0.9.5 Y"
+        },
+        {
+          "Command": "MapObject.GetHeading",
+          "Sanny": "GET_OBJECT_HEADING",
+          "Opcode": "0176",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_133726.log",
+          "How": "smoke familias (heading leido antes de girar)"
+        },
+        {
+          "Command": "MapObject.SetHeading",
+          "Sanny": "SET_OBJECT_HEADING",
+          "Opcode": "0177",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_133726.log",
+          "How": "smoke familias (heading+90 leido de vuelta)"
         },
         {
           "Command": "Pad.GetControllerMode",
@@ -879,6 +911,14 @@
           "Date": "2026-12-03",
           "Evidence": "gtasdk-2026-12-03_181903.log",
           "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.SetHealth",
+          "Sanny": "SET_CHAR_HEALTH",
+          "Opcode": "0223",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_133726.log",
+          "How": "smoke familias (SetHealth(150) leido de vuelta con GetHealth)"
         },
         {
           "Command": "Ped.SetIdle",
@@ -1055,6 +1095,14 @@
           "Date": "2026-12-03",
           "Evidence": "gtasdk-2026-12-03_181903.log",
           "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Text.Print",
+          "Sanny": "PRINT",
+          "Opcode": "00BB",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_133726.log",
+          "How": "smoke familias (Text.Print(GxtKey) con UseCommands activo)"
         },
         {
           "Command": "Text.UseCommands",

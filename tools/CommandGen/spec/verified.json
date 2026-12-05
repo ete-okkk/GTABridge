@@ -5,6 +5,7 @@
     { "sanny": "GET_CHAR_COORDINATES", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "GET_CHAR_HEALTH", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
+    { "sanny": "SET_CHAR_HEALTH", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_133726.log", "how": "smoke familias (SetHealth(150) leido de vuelta con GetHealth)" },
     { "sanny": "DOES_CHAR_EXIST", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "IS_CHAR_IN_CAR", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "IS_CHAR_IN_ZONE", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
@@ -16,6 +17,7 @@
     { "sanny": "DISPLAY_TEXT", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "DISPLAY_TEXT_WITH_NUMBER", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "CLEAR_PRINTS", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
+    { "sanny": "PRINT", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_133726.log", "how": "smoke familias (Text.Print(GxtKey) con UseCommands activo)" },
 
     { "sanny": "CREATE_CAR", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_195516.log", "how": "demo 0.7.1 (sesion con coche)" },
     { "sanny": "DELETE_CAR", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "MissionScope CleanupMode.Delete (demo 0.9.5 Y)" },
@@ -31,6 +33,8 @@
     { "sanny": "CREATE_OBJECT", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "demo 0.9.5 Y (barrel1)" },
     { "sanny": "DELETE_OBJECT", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "MissionScope CleanupMode.Delete (demo 0.9.5 Y)" },
     { "sanny": "GET_OBJECT_COORDINATES", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "demo 0.9.5 Y" },
+    { "sanny": "GET_OBJECT_HEADING", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_133726.log", "how": "smoke familias (heading leido antes de girar)" },
+    { "sanny": "SET_OBJECT_HEADING", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_133726.log", "how": "smoke familias (heading+90 leido de vuelta)" },
     { "sanny": "DOES_OBJECT_EXIST", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "demo 0.9.5 Y" },
 
     { "sanny": "ADD_BLIP_FOR_COORD", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1 (a pie)" },
@@ -66,6 +70,9 @@
     { "sanny": "SET_TIME_OF_DAY", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "tour del catalogo de Fase 1" },
     { "sanny": "GET_GAME_TIMER", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1" },
     { "sanny": "GET_CONTROLLER_MODE", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_205439.log", "how": "smoke CheckGameplayCatalog (F7)" },
+
+    { "sanny": "DISPLAY_ONSCREEN_TIMER", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_133726.log", "how": "smoke familias (Hud.ShowTimer dentro de MissionScope)" },
+    { "sanny": "CLEAR_ONSCREEN_TIMER", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_133726.log", "how": "smoke familias (Hud.HideTimer, sin AV)" },
 
     { "sanny": "REQUEST_MODEL", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1 (streaming explicito)" },
     { "sanny": "HAS_MODEL_LOADED", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1" },

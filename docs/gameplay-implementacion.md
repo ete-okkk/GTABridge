@@ -1898,7 +1898,7 @@ el handle `0` (el primero de la partida), que era un segundo fallo real. Los dos
 y `limpieza automatica hecha`; si no aparecen, el fallo está en el `Wait` (reloj) y no en la
 limpieza. Ese fue exactamente el caso de la primera pasada.
 
-## 6.17 Fase 4 — estado `Verified` por comando y smoke por familia (infraestructura; pendiente la pasada en partida)
+## 6.17 Fase 4 — estado `Verified` por comando y smoke por familia (cerrado en partida el 2026-12-05)
 
 **Qué se cerró (offline, comprobable):**
 
@@ -1910,13 +1910,15 @@ limpieza. Ese fue exactamente el caso de la primera pasada.
   (`Verified`/`Ported`/`Generated`), `ByClass` y `VerifiedCommands` (comando C#, Sanny, opcode,
   fecha, log y cómo se ejercitó). El estado no se inventa: `Generated` es solo el wrapper del generador,
   `Ported` lo cubre un miembro curado y `Verified` exige la entrada en `verified.json`. La semilla
-  inicial son **84 comandos** documentados en los logs de las fases 0–2.
+  inicial son **84 comandos** documentados en los logs de las fases 0–2; la pasada del smoke
+  (abajo) la dejó en **90**.
 - **`docs/comandos-vc.md`** gana la columna `Verified` en la tabla por clase y `Estado` en cada
   opcode (`Generated`/`Ported`/`Verified`/`-`), generadas desde el mismo registro.
 - **`GTASDKNET.Smoke.CheckFamilies`** hace crear / leer / modificar / borrar con las familias que
   tienen entidad: `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire`, más
   `Text`, `Hud` y `Clock`. Todo vive dentro de un `MissionScope`, se comprueba la lectura y la
-  modificación, y al cerrar el scope se exige que ped/coche/objeto/blip hayan desaparecido. Cada
+  modificación, y al cerrar el scope se exige que ped/coche/objeto hayan desaparecido (el blip lo
+  quita el scope, pero `Exists` da un frame de gracia). Cada
   comando ejercitado deja una línea `verified-candidate: OPCODE (Tipo.Miembro)` en el log.
 - **Fallo real destapado por el estado por comando:** `World.g.cs` se emitía dos veces (clases
   Sanny `World` y `Weather` comparten tipo C#) y la segunda pisaba a la primera. El comando
@@ -1924,9 +1926,25 @@ limpieza. Ese fue exactamente el caso de la primera pasada.
   tipo C# (39 comandos en `World`) y `--self-test` lo cubre.
 - Tests: build `-warnaserror`, `--check`, `--self-test` y **160/160** xUnit en verde.
 
-**Qué falta para cerrar §6.2:** la pasada **en partida** (F7) del smoke nuevo. Los
-`verified-candidate` del log se copian a `verified.json` con su log y se regenera el catálogo;
-hasta entonces esos comandos siguen `Generated` (regla 12: no se marca sin log).
+**Pasada en partida (2026-12-05, `gtasdk-2026-12-05_133726.log`).** El smoke se lanzó con
+`GTASDK_SMOKE=1` al cargar partida y terminó en `=== SMOKE OK ===` sin AV. El bloque nuevo dejó
+`familias: crear / leer / modificar / borrar (MissionScope)`, las siete familias con sus `ok`
+(`Ped.Create/GetCoordinates/GetHealth/GetOffsetInWorldCoords`, `Car.Create/GetCoordinates/
+GetHealth/GetColors`, `MapObject.Create/GetCoordinates/GetHeading/SetHeading/DoesExist`,
+`Blip.AddForCoord/ChangeColor`, `Sphere.Create`, `Pickup.CreateMoney/HasBeenCollected`, `World.
+CreateFire/IsExtinguished`), `MissionScope registra las familias (7)` y
+`MissionScope('smoke families') cerrado: 7 entidades, 0 modelos`, seguido de las comprobaciones de
+que ped, coche y objeto desaparecieron. El primer intento del mantenedor usó un
+`GTASDKNET.Smoke.net.dll` viejo (no se había desplegado); el log se distingue porque no trae
+ninguna línea `familias:`. Con el build desplegado, los seis candidatos nuevos entraron en
+`verified.json`: `SET_CHAR_HEALTH` (150 leído de vuelta), `GET_OBJECT_HEADING`/`SET_OBJECT_HEADING`
+(heading+90 leído de vuelta), `PRINT` (`Text.Print` con `UseCommands` activo),
+`DISPLAY_ONSCREEN_TIMER` y `CLEAR_ONSCREEN_TIMER` (`Hud.ShowTimer`/`HideTimer`). Total:
+**90 `Verified`** / 147 `Ported` / 573 `Generated` de 810.
+
+**Cierre de §6.2:** la pasada **en partida** quedó hecha y los `verified-candidate` del log están
+en `verified.json` con su log; el catálogo se regeneró y `--check`/`--self-test` siguen limpios
+(regla 12: nada se marca sin log).
 
 ## 7. Próximos pasos
 
@@ -1942,14 +1960,15 @@ hasta entonces esos comandos siguen `Generated` (regla 12: no se marca sin log).
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
 3. **Catálogo con estado** (§6.17): `spec/verified.json` + `typed.commands` en `coverage.json`
-   con `Generated`/`Ported`/`Verified`, validado por `--check` y `--self-test`. Hecho; la
-   semilla son 84 comandos con log.
+   con `Generated`/`Ported`/`Verified`, validado por `--check` y `--self-test`. Hecho y ampliado en
+   partida el 2026-12-05 (`gtasdk-2026-12-05_133726.log`): 90 comandos con log.
 4. **Documentación de comandos** (`docs/comandos-vc.md`) generada desde el mismo catálogo, con
    `Estado` por opcode y `Verified` por clase. Hecho en §6.17.
 5. **Smoke por familia** (§6.17): `CheckFamilies` crea/lee/modifica/borra Ped, Car, MapObject,
-   Blip, Sphere, Pickup, ScriptFire, Text, Hud y Clock dentro de un `MissionScope`. Falta la
-   pasada en partida y volcar sus `verified-candidate` a `verified.json`. Sigue pendiente la
-   comprobación de pools antes/después de cargar dos veces la misma partida.
+   Blip, Sphere, Pickup, ScriptFire, Text, Hud y Clock dentro de un `MissionScope`. **Cerrado en
+   partida el 2026-12-05** (`gtasdk-2026-12-05_133726.log`, 7 entidades y 0 modelos, sin AV) y sus
+   candidatos están en `verified.json`. Sigue pendiente la comprobación de pools antes/después de
+   cargar dos veces la misma partida.
 6. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
    recuperar del histórico `VCTerritory` los `C3dMarkers` de las esquinas como extra de
    presentación, sin meterlo en la clase de lógica.
