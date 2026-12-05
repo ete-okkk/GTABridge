@@ -54,10 +54,12 @@ y sus métodos llaman a las funciones del binario.
   repasada el 2026-12-05** contra la API actual (quickstart/plantilla con `dotnet`, tutorial y
   ejemplos con `Game`/`Gameplay`/`MissionScope`, teclas vivas) y el **presupuesto de rendimiento**
   documentado (64 KB/frame, configurable con `GTASDK_SMOKE_MAX_ALLOC_KB`; referencia 3.176 B/frame).
-  **Siguiente tarea:** **onboarding offline** para que el criterio se pueda probar en una máquina
-  limpia (instalar la plantilla y `GTASDK.NET.VC` desde `artifacts\*.nupkg`; §6.2 de
-  [`TASKS.md`](TASKS.md)); después, el criterio de cierre (script de 30 líneas por un junior en
-  < 15 min).
+  El **onboarding offline quedó cerrado el 2026-12-05**: la plantilla genera un `nuget.config` con
+  `artifacts\` como fuente local (parámetro `Artifacts`), documentado en `docs/build.md` §7–§8,
+  quickstart, plantilla, tutorial, `README` y los README de los paquetes; validado con caché NuGet
+  vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** el criterio de
+  cierre de la fase (script de 30 líneas por un junior en < 15 min; §6.2 de [`TASKS.md`](TASKS.md)).
+  El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
   memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s

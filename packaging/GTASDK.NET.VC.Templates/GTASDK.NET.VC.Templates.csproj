@@ -4,9 +4,9 @@
     Paquete `GTASDK.NET.VC.Templates`: la plantilla `dotnet new gtasdk-vc-plugin`.
 
     Uso:
-      dotnet new install GTASDK.NET.VC.Templates
+      dotnet new install artifacts\GTASDK.NET.VC.Templates.<version>.nupkg
       dotnet new gtasdk-vc-plugin -n MiMod
-    (parametro opcional Author para firmar el plugin)
+    (parametros opcionales Author y Artifacts; Artifacts apunta a los .nupkg locales)
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>

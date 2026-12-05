@@ -1,7 +1,33 @@
 # MiMod — plugin de GTA Vice City
 
-Creado con la plantilla de [GTASDK.NET](../../docs/build.md). El juego objetivo es **GTA Vice City
+Creado con la plantilla de [GTASDK.NET](../docs/build.md). El juego objetivo es **GTA Vice City
 1.0 EN**.
+
+## Antes de compilar: paquetes locales
+
+`GTASDK.NET.VC` todavía no está publicado en nuget.org. Este proyecto trae un `nuget.config` que
+busca los `.nupkg` en `..\artifacts` (la salida de `.\pack.ps1`). Si creaste el proyecto en la
+**raíz** del repo del SDK, ya apunta bien. Si lo creaste en otra carpeta, pásale la ruta al
+generarlo:
+
+```powershell
+dotnet new gtasdk-vc-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+```
+
+O edita `nuget.config` y pon esa ruta en `value`. Cuando uses el paquete publicado en nuget.org,
+borra la entrada `gtasdk-local`.
+
+Secuencia completa desde el repo del SDK, sin publicar nada:
+
+```powershell
+.\pack.ps1
+dotnet new install (Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+dotnet new gtasdk-vc-plugin -n MiMod
+cd MiMod
+```
+
+## Compilar y desplegar
 
 1. Copia `local.props.example` a `local.props` y pon en `GTASDK_GAME_FOLDER` la carpeta de
    **plugins** del juego (`...\Grand Theft Auto Vice City\GTASDK.NET`).
@@ -26,7 +52,7 @@ añadirlo al mundo) sin tocar `CStreaming`, y `Game.Hud.Print` dibuja texto con 
 desde `OnDraw`. En `MiMod.json` el vehículo se sigue escribiendo por su nombre del `.ide`
 (`"pcj600"`): el plugin lo convierte con `Model.TryFind` antes de llamar a `SpawnVehicle`.
 Implementa `IPlugin`, así que el loader le da `OnTick`/`OnDraw`/`Shutdown` sin suscripciones
-manuales. Guía completa: [`docs/fachada-game.md`](../../docs/fachada-game.md).
+manuales. Guía completa: [`docs/fachada-game.md`](../docs/fachada-game.md).
 
 Para dar valores propios, crea `MiMod.json` junto al `.dll` (las claves que falten usan los
 valores por defecto del campo de `Config`):

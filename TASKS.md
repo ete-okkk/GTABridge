@@ -4,8 +4,8 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (estado `Verified` por comando y smoke por familia cerrados
-> en partida; **90 comandos** con log; web repasada y presupuesto de rendimiento documentado).
+> **Última actualización:** 2026-12-05 (onboarding offline validado desde `artifacts\` con caché
+> NuGet vacía; siguiente, la prueba del junior).
 >
 > **Siguiente tarea:** criterio de cierre de la Fase 4: que un junior escriba el script de 30 líneas
 > con la documentación en **< 15 minutos** — §6.2.
@@ -244,24 +244,18 @@ con evidencia).
   `GTASDK_SMOKE_MAX_ALLOC_KB` (por defecto 64) y documenta la referencia de **3.176 B/frame** con
   seis plugins en `recomendaciones`, `arquitectura.md` y `build.md`. La evidencia en partida es
   `gtasdk-2026-12-05_133726.log` (238 B/frame, `ok asignaciones por frame < 64 KB`).
-- [ ] **▶ SIGUIENTE PASO — onboarding offline desde los paquetes locales.** En una máquina limpia
-  el criterio **todavía no se puede probar**: `GTASDK.NET.VC` y `GTASDK.NET.VC.Templates` **no están
-  publicados en nuget.org** (`api.nuget.org/v3-flatcontainer/...` devuelve **404**) y el proyecto
-  generado falla en `dotnet restore` con `NU1101: No se encuentra el paquete GTASDK.NET.VC`. En esta
-  máquina solo funciona por la caché local de NuGet (`1.1.0`–`1.3.0`). Antes de la prueba del junior:
-  1. documentar `.\pack.ps1` (genera `artifacts\*.nupkg`) e instalar la plantilla desde el paquete
-     local: `dotnet new install artifacts\GTASDK.NET.VC.Templates.<v>.nupkg`;
-  2. añadir `artifacts` como fuente local en un `nuget.config` del proyecto (o
-     `dotnet nuget add source`) para que `dotnet restore` encuentre `GTASDK.NET.VC`;
-  3. enlazar el flujo desde quickstart, plantilla y el `README` de la plantilla, con el orden exacto
-     de comandos;
-  4. cambiar el `Script` del tutorial de `new CVector(100f, 100f, 10f)` a `Player.Local.Position`
-     para que el ped aparezca junto al jugador (una línea; compila igual).
-  Publicar en NuGet queda para después de cerrar nombre, licencia y créditos (§9); no bloquea esta
+- [x] ~~**Onboarding offline desde los paquetes locales.**~~ **Cerrado el 2026-12-05.** La plantilla
+  genera un `nuget.config` con la fuente local y un parámetro `Artifacts` (por defecto
+  `..\artifacts`); el flujo completo está en `docs/build.md` §7–§8, quickstart, plantilla, tutorial,
+  `README` y los README de los dos paquetes. El tutorial usa `Player.Local.Position` para que el ped
+  aparezca junto al jugador. Validado con `NUGET_PACKAGES` vacío y hive de plantillas aislado,
+  instalando el `.nupkg` de plantilla desde `artifacts\`: proyecto en la raíz del repo
+  (`..\artifacts`) y fuera del repo (`--Artifacts <ruta>`), ambos con restore y build sin errores.
+  Publicar en NuGet queda para después de cerrar nombre, licencia y créditos (§9); no bloquea la
   prueba.
-- [ ] **Criterio de cierre de la fase (bloqueado por el onboarding offline):** un junior escribe,
-  solo con la documentación, un script de 30 líneas que crea un ped con arma, un blip y un texto, y
-  lo limpia, en **< 15 minutos**.
+- [ ] **▶ SIGUIENTE PASO — Criterio de cierre de la fase:** un junior escribe, solo con la
+  documentación, un script de 30 líneas que crea un ped con arma, un blip y un texto, y lo limpia, en
+  **< 15 minutos**. El onboarding offline ya no lo bloquea; falta la prueba con una persona real.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 

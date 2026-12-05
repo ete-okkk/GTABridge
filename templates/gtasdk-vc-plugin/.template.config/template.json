@@ -27,6 +27,13 @@
         { "choice": "vc", "description": "GTA Vice City 1.0 EN" }
       ],
       "defaultValue": "vc"
+    },
+    "Artifacts": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Carpeta con los .nupkg locales de GTASDK.NET (por defecto ..\\artifacts).",
+      "defaultValue": "..\\artifacts",
+      "replaces": "ARTIFACTS_PATH"
     }
   },
   "primaryOutputs": [

@@ -79,7 +79,8 @@ dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no est
   fuerza `X.net.dll` y copia el runtime completo. No dupliques uno dentro del otro.
 - **`pack.ps1`** compila `GTASDKNET` en Release con documentación XML y empaqueta
   `GTASDK.NET.VC` + `GTASDK.NET.VC.Templates`. La plantilla vive en `templates/gtasdk-vc-plugin/`
-  y se prueba con `dotnet new install .\artifacts\...nupkg`.
+  y se prueba con `dotnet new install .\artifacts\...nupkg`; el proyecto generado trae un
+  `nuget.config` que apunta a `..\artifacts` (el SDK aún no está en nuget.org).
 - **`Deploy`** es el único camino a la carpeta del juego y **no** se ejecuta al compilar. Destino:
   `GameFolder` = variable de entorno **`GTASDK_GAME_FOLDER`** o `local.props` en la raíz (gitignored;
   copiar de `local.props.example`). Apunta a la **carpeta de plugins** (`<juego>\GTASDK.NET`).

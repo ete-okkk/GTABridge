@@ -19,13 +19,21 @@ texto y lo limpia solo.</p>
 
 <h2>Paso 1 — Crea el proyecto</h2>
 <p>Lo más rápido es la plantilla oficial. Genera un proyecto <code>net48</code>/<code>x86</code> con
-salida <code>MiPlugin.net.dll</code> y el despliegue ya configurado:</p>
+salida <code>MiPlugin.net.dll</code>, un <code>nuget.config</code> con la fuente local y el despliegue
+ya configurado. El SDK todavía no está en nuget.org, así que se instala desde
+<code>artifacts\</code>:</p>
 ${Docs.bash`
-dotnet new install GTASDK.NET.VC.Templates
+.\pack.ps1
+$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+
 dotnet new gtasdk-vc-plugin -n MiPlugin --Author "tu nombre"
 cd MiPlugin
 Copy-Item local.props.example local.props   # edita la carpeta GTASDK.NET del juego
 `}
+<p>Si creas el proyecto fuera del repo, añade <code>--Artifacts C:\ruta\al\SDK\artifacts</code> al
+<code>dotnet new</code> para que el <code>nuget.config</code> apunte a los paquetes locales.</p>
 <p>Si prefieres hacerlo a mano, el <code>.csproj</code> completo está en
 <a href="#/plantilla-proyecto">Plantilla de proyecto</a>.</p>
 
@@ -87,7 +95,7 @@ public sealed class Demo : Script
             yield return Streaming.LoadModel(Model.Male01);
             yield return Streaming.LoadModel(WeaponModel.M4);
 
-            Ped ped = Ped.Create(Model.Male01, new CVector(100f, 100f, 10f));
+            Ped ped = Ped.Create(Model.Male01, Player.Local.Position);   // junto al jugador
             ped.GiveWeapon(WeaponType.M4, 60);
 
             Blip blip = Blip.AddForPed(ped, BlipColor.Yellow);

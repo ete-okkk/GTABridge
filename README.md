@@ -81,13 +81,22 @@ Every field and method the SDK exposes is documented in the generated API refere
 repository is public). To read it offline, run `node docs/web/tools/gen-api.js` and open
 `docs/web/index.html`.
 
-Start a new mod with the template — no XML, no absolute paths:
+Start a new mod with the template — no XML, no absolute paths. The SDK is not on nuget.org yet, so
+build the local packages and install the template from `artifacts\`:
 
 ```powershell
-dotnet new install GTASDK.NET.VC.Templates
+.\pack.ps1
+$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+
 dotnet new gtasdk-vc-plugin -n MiMod --Author "Your name"
+cd MiMod
 dotnet build -t:Deploy
 ```
+
+A project created at the repo root restores `GTASDK.NET.VC` from `..\artifacts` thanks to the
+generated `nuget.config`. Outside the repo, pass `--Artifacts C:\path\to\SDK\artifacts`.
 
 It generates the `.csproj` (with the `GTASDK.NET.VC` package), `Plugin.cs`, `.gitignore` and
 `local.props.example`. Details: [`docs/build.md`](docs/build.md) §7.

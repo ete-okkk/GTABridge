@@ -197,15 +197,31 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
 
 ### Con la plantilla (recomendado)
 
+El SDK y la plantilla todavía no están publicados en nuget.org. Genera los paquetes y instala la
+plantilla desde la salida local (una vez por versión):
+
 ```powershell
-dotnet new install GTASDK.NET.VC.Templates
+.\pack.ps1
+$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+
 dotnet new gtasdk-vc-plugin -n MiMod --Author "Tu nombre"
 ```
 
-Genera el proyecto con `PackageReference GTASDK.NET.VC`, `Plugin.cs`, `.gitignore` y
-`local.props.example`. DespuÃ©s:
+La plantilla genera un `nuget.config` que apunta a `..\artifacts`, así que un proyecto creado
+en la **raíz** del repo (`SDK\MiMod`) restaura sin tocar nada. Si lo creas en otra carpeta, pásale
+la ruta absoluta:
 
 ```powershell
+dotnet new gtasdk-vc-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+```
+
+En ambos casos, el proyecto trae `PackageReference GTASDK.NET.VC`, `Plugin.cs`, `nuget.config`,
+`.gitignore` y `local.props.example`. DespuÃ©s:
+
+```powershell
+cd MiMod
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins
 dotnet build -t:Deploy
 ```
@@ -295,12 +311,39 @@ public class MiMod : VCPlugin
 `GTASDKNET.xml` se genera **solo al empaquetar** (con `NoWarn=1591`), no en el build normal: la
 cobertura completa de sumarios llega en la Fase 4.
 
-Para probar sin publicar en nuget.org, instala la plantilla desde el `.nupkg` y aÃ±ade `artifacts\`
-como fuente local en el `nuget.config` del mod:
+### Onboarding sin publicar (máquina limpia)
+
+`GTASDK.NET.VC` y `GTASDK.NET.VC.Templates` devuelven **404** en nuget.org, así que un
+`dotnet restore` normal falla con `NU1101: No se encuentra el paquete GTASDK.NET.VC`. El flujo
+completo, en orden, desde el repo:
 
 ```powershell
-dotnet new install .\artifacts\GTASDK.NET.VC.Templates.1.2.0.nupkg
+.\pack.ps1                                      # artifacts\GTASDK.NET.VC.*.nupkg
+$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+
+dotnet new gtasdk-vc-plugin -n MiMod            # en la raíz: nuget.config -> ..\artifacts
+cd MiMod
+Copy-Item local.props.example local.props       # y edita la carpeta de plugins del juego
+dotnet build -t:Deploy
 ```
+
+Si el proyecto no vive dentro del repo, fija la carpeta de paquetes al crearlo
+(`--Artifacts C:\ruta\al\SDK\artifacts`) o edita el `nuget.config` que genera la plantilla:
+
+```xml
+<configuration>
+  <packageSources>
+    <add key="gtasdk-local" value="C:\ruta\al\SDK\artifacts" />
+  </packageSources>
+</configuration>
+```
+
+Es un `nuget.config` **de proyecto**: no toca la configuración global de NuGet. Cuando el paquete se
+publique en nuget.org, borra la entrada `gtasdk-local`. El resto de dependencias (`EasyHook`,
+`System.*`) siguen viniendo de nuget.org; "offline" aquí significa *sin publicar GTASDK.NET*, no
+sin red.
 
 ---
 

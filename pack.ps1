@@ -55,6 +55,15 @@ try {
     Get-ChildItem $outDir -Filter *.nupkg | ForEach-Object {
         Write-Host ("  {0}  ({1:N0} KB)" -f $_.Name, ($_.Length / 1KB)) -ForegroundColor Green
     }
+
+    $templates = Get-ChildItem $outDir -Filter "GTASDK.NET.VC.Templates.*.nupkg" |
+        Sort-Object LastWriteTime | Select-Object -Last 1
+    if ($templates) {
+        Write-Host ""
+        Write-Host "Plantilla lista. Para instalarla desde estos paquetes locales:" -ForegroundColor Cyan
+        Write-Host "  dotnet new install `"$($templates.FullName)`""
+        Write-Host "  dotnet new gtasdk-vc-plugin -n MiMod --Artifacts `"$outDir`""
+    }
 }
 finally {
     Pop-Location

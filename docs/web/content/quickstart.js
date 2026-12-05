@@ -21,10 +21,18 @@ new gtasdk-vc-plugin</code> + <code>dotnet build -t:Deploy</code>.</p>
 </ul>
 
 <div class="callout info">
-  <span class="callout-title">¿Solo un mod?</span>
-  No compiles el SDK a mano: instala el paquete de plantillas y crea el proyecto. La plantilla ya
-  trae <code>net48</code>/<code>x86</code>, la referencia a <code>GTASDK.NET.VC</code> y el
-  despliegue. Ver <a href="#/plantilla-proyecto">Plantilla de proyecto</a>.
+  <span class="callout-title">¿Solo un mod? El SDK aún no está en nuget.org</span>
+  No compiles el SDK a mano: genera los paquetes con <code>.\pack.ps1</code> e instala la plantilla
+  desde <code>artifacts\</code>:
+  ${Docs.bash`
+$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+dotnet new gtasdk-vc-plugin -n MiMod
+`}
+  La plantilla ya trae <code>net48</code>/<code>x86</code>, la referencia a
+  <code>GTASDK.NET.VC</code>, un <code>nuget.config</code> que apunta a <code>..\artifacts</code> y
+  el despliegue. Ver <a href="#/plantilla-proyecto">Plantilla de proyecto</a>.
 </div>
 
 <h2>1. Compilar el SDK</h2>

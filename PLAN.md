@@ -472,10 +472,14 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   `[Sanny]` y las 173 firmas curadas por reflexión: **810/810** en alcance, **608 sin clase** fuera
   (redundantes con C#), **18 excluidos** (`Credits`/`Math`) y **0 opcodes `>= 0A00`** (las
   extensiones de CLEO Redux no se importan). Sin huecos.
+- **Onboarding offline: ✅ cerrado el 2026-12-05.** La plantilla genera un `nuget.config` que apunta
+  a `artifacts\` (parámetro `Artifacts`, por defecto `..\artifacts`) y el flujo completo está en
+  `docs/build.md` §7–§8, quickstart, plantilla, tutorial, `README` y los README de los paquetes.
+  Validado con caché NuGet vacía y hive de plantillas aislado, dentro y fuera del repo, con 0 errores
+  de restore/build. El tutorial ya crea el ped en `Player.Local.Position`.
 - **Criterio:** un junior escribe, solo con la documentación, un script de 30 líneas que crea un ped
-  con arma, un blip y un texto, y lo limpia, en **< 15 minutos**. **Bloqueado por el onboarding
-  offline** (§6.2 de [`TASKS.md`](TASKS.md)): hoy los paquetes no están en nuget.org y una máquina
-  limpia falla con `NU1101`; primero se documenta la instalación desde `artifacts\*.nupkg`.
+  con arma, un blip y un texto, y lo limpia, en **< 15 minutos**. **Ya no está bloqueado por el
+  onboarding offline** (§6.2 de [`TASKS.md`](TASKS.md)); falta la prueba con una persona real.
 
 Parte de la documentación de la Fase 4 puede hacerse en paralelo con la Fase 2.
 

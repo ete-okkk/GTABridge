@@ -1987,9 +1987,14 @@ wrapper o `CoveredBy`, **608 sin clase** fuera (son los que C# ya cubre: `if`, `
 `Math`), los **18 excluidos** con motivo (`Credits` 3 + `Math` 15) y **0 opcodes `>= 0A00`** (las
 extensiones de CLEO Redux no se importan; el SDK no depende de CLEO). Sin huecos.
 
-**Siguiente:** el **onboarding offline** (§6.2 de `TASKS.md`), porque en una máquina limpia los
-paquetes no están en nuget.org y `dotnet restore` falla con `NU1101`. Después, el criterio de cierre
-(un junior escribe el script de 30 líneas con la documentación en < 15 minutos).
+**Onboarding offline cerrado.** La plantilla genera un `nuget.config` con `artifacts\` como fuente
+local (parámetro `Artifacts`, por defecto `..\artifacts`) y el flujo está documentado en
+`docs/build.md` §7–§8, quickstart, plantilla, tutorial, `README` y los README de los paquetes.
+Validado con caché NuGet vacía y hive de plantillas aislado, dentro y fuera del repo, con 0 errores
+de restore/build; el tutorial ya crea el ped en `Player.Local.Position`.
+
+**Siguiente:** el **criterio de cierre** (un junior escribe el script de 30 líneas con la
+documentación en < 15 minutos). El onboarding offline ya no lo bloquea.
 
 ## 7. Próximos pasos
 

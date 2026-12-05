@@ -18,23 +18,42 @@ mano.</p>
   bits), con <b>C# 7.3</b>.
 </div>
 
+<div class="callout warn">
+  <span class="callout-title">Todavía no está en nuget.org</span>
+  <code>dotnet new install GTASDK.NET.VC.Templates</code> falla porque el paquete no existe en
+  nuget.org, y el proyecto generado falla en <code>dotnet restore</code> con <code>NU1101</code>.
+  Genera los paquetes locales y usa el <code>.nupkg</code> de <code>artifacts\</code>.
+</div>
+
 <h2>1. Crear el proyecto</h2>
 ${Docs.bash`
-dotnet new install GTASDK.NET.VC.Templates
+.\pack.ps1
+$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+
 dotnet new gtasdk-vc-plugin -n MiMod --Author "Tu nombre"
 cd MiMod
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins
 dotnet build -t:Deploy
 `}
-<p>La plantilla genera <code>MiMod.csproj</code>, <code>Plugin.cs</code>, <code>.gitignore</code>,
-<code>local.props.example</code> y <code>README.md</code>. El assembly sale como
-<code>MiMod.net.dll</code>: el loader solo carga <code>*.net.dll</code>.</p>
+<p>La plantilla genera <code>MiMod.csproj</code>, <code>Plugin.cs</code>, <code>nuget.config</code>,
+<code>.gitignore</code>, <code>local.props.example</code> y <code>README.md</code>. El assembly sale
+como <code>MiMod.net.dll</code>: el loader solo carga <code>*.net.dll</code>.</p>
+<p>El <code>nuget.config</code> generado añade <code>..\artifacts</code> como fuente local (solo para
+ese proyecto), así que un proyecto creado en la <b>raíz</b> del repo restaura
+<code>GTASDK.NET.VC</code> sin tocar la configuración global de NuGet. Si creas el proyecto en otra
+carpeta, pasa la ruta absoluta:</p>
+${Docs.bash`
+dotnet new gtasdk-vc-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+`}
 
 <h2>2. Estructura</h2>
 ${Docs.text`
 MiMod\\
 ├── MiMod.csproj
 ├── Plugin.cs
+├── nuget.config         <- fuente local ..\\artifacts
 ├── local.props          <- GTASDK_GAME_FOLDER (no se versiona)
 └── bin\\Debug\\MiMod.net.dll
 `}

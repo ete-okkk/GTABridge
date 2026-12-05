@@ -5,6 +5,20 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Onboarding offline desde paquetes locales (2026-12-05)
+
+- **La plantilla genera `nuget.config`** con `artifacts\` como fuente local, para que
+  `dotnet restore` encuentre `GTASDK.NET.VC` aunque el paquete no esté en nuget.org. Parámetro
+  `--Artifacts` (por defecto `..\artifacts`) para proyectos creados fuera del repo; la fuente es de
+  proyecto y no toca la configuración global de NuGet.
+- **Flujo documentado en orden:** `.\pack.ps1` → `dotnet new install <nupkg local>` →
+  `dotnet new gtasdk-vc-plugin` → `dotnet build -t:Deploy`, en `docs/build.md` §7–§8, quickstart,
+  plantilla, tutorial, `README` y los README de los paquetes. `pack.ps1` imprime los dos comandos
+  siguientes al terminar.
+- **Validado con caché NuGet vacía y hive de plantillas aislado:** proyecto en la raíz del repo
+  (`..\artifacts`) y fuera (`--Artifacts <ruta>`), ambos con restore y build sin errores. El
+  tutorial ya crea el ped en `Player.Local.Position`, junto al jugador.
+
 ### Estado `Verified` por comando y smoke por familia (2026-12-05)
 
 - **`coverage.json` publica el estado de cada comando.** `typed.commands` trae `Total` (810),
