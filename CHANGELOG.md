@@ -3,6 +3,16 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
+## [Sin publicar]
+
+### Arreglado
+
+- **README del paquete `GTABridge.VC.Templates`.** La 1.0.0 y la 1.0.1 llevan un README que
+  empieza diciendo que `GTABridge.VC` «todavía no está publicado en nuget.org» y manda a los
+  paquetes locales de `artifacts\`. Ya no es cierto: el README abre con
+  `dotnet new install GTABridge.VC.Templates` y deja la ruta local como alternativa. Las versiones
+  publicadas son inmutables, así que el texto corregido sale en la próxima versión.
+
 ## [1.0.1] - 2026-12-05
 
 ### Arreglado

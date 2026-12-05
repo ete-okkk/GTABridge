@@ -4,12 +4,12 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (1.0.0 publicada; la prueba del junior destapó un fallo de
-> resolución de EasyHook en instalación limpia y se prepara **1.0.1**; repo público con Pages,
-> Issues/Discussions y release `v1.0.0`).
+> **Última actualización:** 2026-12-05 (**1.0.1 publicada** en nuget.org y verificada en partida;
+> queda deslistar la 1.0.0; repo público con Pages, Issues/Discussions y release `v1.0.0`).
 >
-> **Siguiente tarea:** publicar **1.0.1**, deslistar 1.0.0, crear el **Discord** y pedir la
-> **reserva del prefijo `GTABridge.*`** en nuget.org. La prueba del junior queda registrada en §6.2.
+> **Siguiente tarea:** deslistar la 1.0.0 de los dos paquetes, publicar el release `v1.0.1`,
+> repetir la **prueba del junior** cronometrada, crear el **Discord** y pedir la **reserva del
+> prefijo `GTABridge.*`** en nuget.org. La primera pasada queda registrada en §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -273,9 +273,17 @@ con evidencia).
   las dependencias desde `<juego>\GTABridge\` cuando no había una copia en la raíz. **Fallo real
   de la 1.0.0**, corregido con un `AssemblyResolve` en `Main.Init`; verificado después sin
   EasyHook en la raíz (`hooks: 11`, Infernus creado). Se publica como **1.0.1**.
-- [ ] **▶ SIGUIENTE PASO — Publicar 1.0.1 y deslistar 1.0.0.** Subir el SDK y la plantilla 1.0.1,
-  comprobar la instalación limpia y repetir la prueba del junior. La 1.0.0 no se puede borrar:
-  se deslista desde Manage Packages.
+- [x] ~~**Publicar 1.0.1.**~~ **Publicado el 2026-12-05 21:05 UTC** (`GTABridge.VC`); la plantilla
+  1.0.1 se subió a la vez y quedó indexada a las 21:14. El paquete del feed lleva la firma de
+  repositorio de nuget.org (`.signature.p7s`, ~13 KB), por eso su SHA-256 no coincide con el
+  `.nupkg` local; el `GTABridge.dll` de dentro sí es idéntico al build verificado en partida.
+- [ ] **▶ SIGUIENTE PASO — Deslistar la 1.0.0 de ambos paquetes.** El icono del lápiz de *Manage
+  Packages* abre la página **Edit** de la versión; el deslistado es la casilla «List … in search
+  results», que hay que **desmarcar y guardar** en
+  `nuget.org/packages/GTABridge.VC/1.0.0/Edit` y
+  `nuget.org/packages/GTABridge.VC.Templates/1.0.0/Edit`. La 1.0.0 no se puede borrar.
+- [ ] **README de la plantilla desfasado en 1.0.0/1.0.1.** Dice que `GTABridge.VC` aún no está
+  publicado. Corregido en el repo (abre con `dotnet new install`); sale en la próxima versión.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 

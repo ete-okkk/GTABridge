@@ -2,10 +2,22 @@
 
 Plantilla `dotnet new` para crear un plugin de **GTA Vice City 1.0 EN** con GTABridge.
 
-> `GTABridge.VC` todavía no está publicado en nuget.org. Hasta que lo esté, instala la plantilla y
-> el SDK desde los paquetes locales de `artifacts\`.
+## Desde nuget.org (recomendado)
 
-## Desde el repo del SDK (sin publicar)
+```powershell
+dotnet new install GTABridge.VC.Templates
+dotnet new gtabridge-plugin -n MiMod
+cd MiMod
+Copy-Item local.props.example local.props   # edita la carpeta de plugins del juego
+dotnet build -t:Deploy
+```
+
+El proyecto restaura `GTABridge.VC` de nuget.org. No hace falta clonar el repo: el loader viaja
+dentro del paquete y `Deploy` lo copia junto a `gta-vc.exe`.
+
+## Desde los paquetes locales
+
+Útil si trabajas en el repo del SDK o quieres probar un paquete sin publicar.
 
 ```powershell
 .\pack.ps1
@@ -29,13 +41,3 @@ La plantilla genera el `.csproj` (con `PackageReference` a `GTABridge.VC`), `Plu
 `dev.ps1`, `.gitignore`, `local.props.example` y un README con los pasos. Parámetros:
 `-n` (nombre), `--Author` (autor del mod), `--Game vc` y `--Artifacts` (carpeta con los paquetes
 locales; por defecto `..\artifacts`).
-
-## Cuando esté en nuget.org
-
-```powershell
-dotnet new install GTABridge.VC.Templates
-dotnet new gtabridge-plugin -n MiMod
-```
-
-El proyecto restaura de nuget.org. Si quieres usar los `.nupkg` locales, pásalos con
-`--Artifacts` al crear el proyecto.

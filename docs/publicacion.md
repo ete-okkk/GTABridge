@@ -1,11 +1,11 @@
 # Publicación — lista de tareas
 
-> Estado: **2026-12-05. 1.0.0 publicada; 1.0.1 en preparación.** `GTABridge.VC` y
-> `GTABridge.VC.Templates` 1.0.0 están en nuget.org, el repo es público, Pages está desplegado y el
-> release `v1.0.0` publicado. La prueba del junior encontró un fallo de resolución de EasyHook en
-> instalación limpia (ver *Incidente 1.0.0 → 1.0.1*): el arreglo sale como **1.0.1** y la 1.0.0 se
-> deslista. Build Release `-warnaserror` 0/0 y tests 160/160. Quedan publicar 1.0.1, el Discord y
-> la reserva del prefijo `GTABridge.*`.
+> Estado: **2026-12-05. 1.0.1 publicada e indexada.** `GTABridge.VC` 1.0.1 (21:05 UTC) y
+> `GTABridge.VC.Templates` 1.0.1 (indexada a las 21:14) están en nuget.org; el repo es público,
+> Pages está desplegado y el release `v1.0.0` publicado. La prueba del junior encontró un fallo de
+> resolución de EasyHook en instalación limpia (ver *Incidente 1.0.0 → 1.0.1*), corregido en 1.0.1.
+> Build Release `-warnaserror` 0/0, tests 160/160 y verificado en partida. Quedan deslistar la
+> 1.0.0, publicar el release `v1.0.1`, el Discord y la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -173,9 +173,33 @@ La prueba del junior en una instalación limpia encontró esto:
 Lección: la prueba tiene que hacerse **sin** una instalación previa del SDK en el juego. Una copia
 vieja de EasyHook en la raíz ocultaba el fallo.
 
+## Cómo deslistar una versión (procedimiento)
+
+El lápiz de **Manage Packages** (`https://www.nuget.org/account/Packages`) abre la página *Edit* de
+una versión concreta, no un menú con «Unlist». El deslistado es una **casilla que hay que
+desmarcar** y guardar:
+
+1. Abre la versión exacta:
+   `https://www.nuget.org/packages/<ID>/<versión>/Edit`.
+2. Desmarca **«List \<ID\> in search results»** y pulsa **Save**.
+3. Comprueba que la página pública de esa versión muestra el aviso *This package is unlisted* y que
+   el API lo refleja: `https://api.nuget.org/v3/registration5-gz-semver2/<id>/<versión>.json` →
+   `"listed": false`.
+
+Notas:
+
+- La tabla de Manage Packages muestra como *Latest Version* la última versión **indexada**, no la
+  que se acaba de subir: una versión recién subida puede tardar unos minutos en indexarse y en
+  aparecer ahí (la propia página del paquete lo dice: *This package has not been indexed yet*).
+- Deslistar no rompe a quien ya depende de esa versión: se sigue pudiendo restaurar por número
+  exacto. Lo que se evita es que sea la que elige `1.*`.
+- **No deslistes la última versión publicada** hasta que la nueva esté indexada, o `dotnet new
+  install <plantilla>` se queda sin nada que ofrecer.
+
 ## Si algo sale mal
 
-- NuGet **no permite borrar** una versión: se **deslista** (Manage → Unlist) y se publica un patch.
+- NuGet **no permite borrar** una versión: se **deslista** (ver el procedimiento de arriba) y se
+  publica un patch.
 - Si el fallo es del paquete y aún no se ha publicado la plantilla, basta con no subirla y corregir
   el SDK.
 - Si el fallo es solo del loader, se publica un patch sin tocar la API; los mods existentes siguen
