@@ -196,6 +196,24 @@ Notas:
 - **No deslistes la última versión publicada** hasta que la nueva esté indexada, o `dotnet new
   install <plantilla>` se queda sin nada que ofrecer.
 
+## Después de publicar un patch
+
+`dotnet restore` puede seguir resolviendo la versión **anterior** aunque la nueva ya esté indexada:
+la lista de versiones del feed se guarda en la caché HTTP de NuGet. Pasó al publicar la 1.0.1 (un
+restore en limpio eligió 1.0.0 hasta vaciar la caché). No es un fallo del paquete:
+
+```powershell
+dotnet nuget locals http-cache --clear
+dotnet restore --force-evaluate
+```
+
+En una máquina nueva no hay caché y `1.*` resuelve la última versión al momento. Para comprobar qué
+versión hay publicada sin depender de la caché:
+
+```powershell
+(Invoke-RestMethod https://api.nuget.org/v3-flatcontainer/gtabridge.vc/index.json).versions
+```
+
 ## Si algo sale mal
 
 - NuGet **no permite borrar** una versión: se **deslista** (ver el procedimiento de arriba) y se
