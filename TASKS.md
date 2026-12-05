@@ -4,7 +4,7 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (modelos tipados en código y docs).
+> **Última actualización:** 2026-12-05 (modelos tipados cerrados en partida).
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -163,6 +163,10 @@ con evidencia).
 ### 6.1 Ya hecho dentro de la fase
 
 - [x] ~~Ciclo de vida explícito por entidad (`CleanupMode` + `Keep`, §2.7.2).~~
+- [x] ~~Modelos tipados en todo lo público (§2.7.1): demo, smoke, XML docs, plantilla, fachada y
+  guías con `Model.*`; `Game.SpawnVehicle(Model)` y `Model.TryFind`. Validado en partida el
+  2026-12-05 (`gtasdk-2026-12-05_102635.log`, demo 0.9.5). Sin alias `Model.MALE01`: la
+  correspondencia con Sanny queda en la guía de migración.~~
 - [x] ~~Smoke `CheckPhase2` y extras nativos de la Fase 2 del catálogo.~~
 - [x] ~~Arnés de cutscene **F10** y **X** dentro de la cutscene, con guard de componentes.~~
 - [x] ~~Demo reducida a ejemplo mínimo (**F9** monta/limpia, **U** sale) para no chocar con WASD.~~
@@ -174,13 +178,6 @@ con evidencia).
 
 ### 6.2 Trabajo pendiente de la fase actual
 
-- [ ] **Modelos tipados en todo lo público (§2.7.1).** Que la forma natural sea
-  `Ped.Create(Model.Male01, pos)`, no `Ped.Create("male01", pos)`. Criterio: ningún ejemplo público
-  enseña un modelo como `string` suelto; la demo y la guía usan `Model.*`; la guía abre con
-  `#MALE01` → `Model.Male01`.
-  **Código y docs hechos (2026-12-05):** demo, smoke y XML docs con `Model.*`; sobrecarga
-  `Game.SpawnVehicle(Model)`; `Model.TryFind` para nombres que vienen de config; plantilla
-  actualizada; `api.json` regenerado. Falta la pasada en partida y decidir el alias `Model.MALE01`.
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.

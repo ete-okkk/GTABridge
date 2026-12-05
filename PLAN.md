@@ -509,7 +509,8 @@ sin bloquear:
 Acordadas al cerrar la Fase 2. No son bugs: son requisitos de **ergonomía** e **inmersión** que
 deben entrar en la Fase 4 (y en la guía de migración) antes de darla por cerrada.
 
-**2.7.1 Enums de modelo como parámetro de primera clase.** La forma natural debe ser
+**2.7.1 Enums de modelo como parámetro de primera clase.** ✅ **Cerrado en partida el 2026-12-05**
+(`gtasdk-2026-12-05_102635.log`, demo 0.9.5). La forma natural es
 `Ped.Create(Model.Male01, pos)`, no `Ped.Create("male01", pos)`.
 
 - Ya existe la base: `Model` es un `readonly struct` con conversión implícita desde `string`/`int`,
@@ -518,10 +519,13 @@ deben entrar en la Fase 4 (y en la guía de migración) antes de darla por cerra
   generador ya normaliza a **PascalCase** (`male01` → `Male01`); un `Model.MALE01` literal
   requeriría un alias generado en mayúsculas para quien viene de Sanny (`#MALE01`), decisión
   aparte.
-- Lo que falta es que **la documentación, la plantilla, la demo y la guía usen siempre la forma
-  tipada**, y que ningún ejemplo público enseñe un modelo como `string` suelto.
+- Quedó hecho: **la documentación, la plantilla, la demo y la guía usan siempre la forma
+  tipada**, y ningún ejemplo público enseña un modelo como `string` suelto. La demo pasó a
+  `Model.*`, el smoke llama a `Game.SpawnVehicle(Model.Infernus)` y la plantilla convierte el
+  nombre del `.json` con `Model.TryFind`.
 - Criterio de cierre: `grep` de ejemplos y docs sin `Create("nombre"`; la demo usa `Model.*`; la
-  guía abre con la comparación `#MALE01` → `Model.Male01`.
+  guía abre con la comparación `#MALE01` → `Model.Male01`. La correspondencia con Sanny se
+  resolverá en la guía de migración de §2.7.1; **no** se generan alias `Model.MALE01`.
 
 **2.7.2 Ciclo de vida explícito por entidad.** ✅ **Cerrado en partida el 2026-12-04**
 (`gtasdk-2026-12-04_232221.log` con **K** y `gtasdk-2026-12-04_233349.log` con **Y**, demo 0.9.5).
