@@ -35,7 +35,7 @@ same; the original repository is [EightyVice/GTASDKNET](https://github.com/Eight
 |---|---|
 | Game | GTA Vice City **1.0 EN** (`gta-vc.exe`, 3 088 896 bytes) |
 | Runtime | .NET Framework 4.8 (already present in Windows 10/11) |
-| To build | .NET SDK 6.0 or newer (tested with 11.0) **or** Visual Studio 2022+ with the .NET Framework 4.8 targeting pack |
+| To build | .NET SDK 6.0 or newer (Studio needs 8.0+; tested with 11.0) **or** Visual Studio 2022+ with the .NET Framework 4.8 targeting pack |
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
 
 Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
@@ -43,9 +43,49 @@ Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 [`PLAN.md`](PLAN.md) and the task backlog [`TASKS.md`](TASKS.md).
 
 > **Prefer not to use the terminal?** **GTABridge Studio** (Windows, .NET SDK 8+) creates, lists,
-> builds, deploys and launches plugins with buttons. It ships as `GTABridge.Studio-<version>.zip` in
-> the release; see [`tools/Studio/README.md`](tools/Studio/README.md). The CLI below remains the
+> builds, deploys and launches plugins with buttons. It is packaged as
+> `GTABridge.Studio-<version>.zip` (`.\pack-studio.ps1`; `release.ps1` attaches it to SDK
+> releases); see [`tools/Studio/README.md`](tools/Studio/README.md). The CLI below remains the
 > documented path.
+
+## Create and manage a mod with Studio
+
+For the normal loop — create, write code, build, deploy and play — **Studio plus an editor is
+enough** once you have the Studio zip. You do not need to clone this repository, install the
+template by hand or use the terminal: Studio runs `dotnet` for you.
+
+| Requirement | Why it matters |
+|---|---|
+| Windows 10/11 **x64** | Studio is published for `win-x64`. |
+| GTA Vice City **1.0 EN** | `gta-vc.exe` must be the 3 088 896-byte build. Steam/re-release and patched executables are rejected on purpose. |
+| **.NET SDK 8.0 or newer** | Runs Studio and builds the plugin. On the first build the SDK restores the .NET Framework reference assemblies from NuGet when the targeting pack is missing. |
+| .NET Framework **4.8** runtime | Already included in Windows 10/11; the plugin runs inside the game. |
+| ASI loader | VC ships `vorbisFile.dll`, which loads `*.asi`; nothing else to install (if yours was removed, install Ultimate ASI Loader). `Deploy` copies `GTABridgeLoader.asi` next to `gta-vc.exe`. |
+| NuGet access on first run | Downloads `GTABridge.VC.Templates`, `GTABridge.VC` and its dependencies. Offline: pre-populate the NuGet cache or use a local feed. |
+| Write access to the game folder | If the game is under `Program Files`, Studio offers to restart elevated (UAC); installing it elsewhere avoids that. |
+| An editor | VS Code, Visual Studio 2022/2026, Zed or any `.exe`, configured in **Settings**. Visual Studio is optional and Studio has no built-in code editor. |
+| Basic C#/.NET | The wizard ships a working `Plugin.cs`; the rest is ordinary C# 7.3 on .NET Framework 4.8. |
+
+First run:
+
+1. Get `GTABridge.Studio-<version>.zip`: download it from the GitHub release assets (Studio
+   releases are tagged `studio-v*`) or build it with `.\pack-studio.ps1` from the repo. Unzip it
+   anywhere and start `GTABridge.Studio.exe` (SmartScreen: *More info → Run anyway*; the exe is not
+   signed).
+2. **Settings**: choose the game folder and the editor (and its `.exe` if you want it pinned).
+3. **New**: name, author, parent folder, game folder and package version (`Latest (1.*)` is fine).
+   Studio installs the matching template, creates the project, writes `local.props`, builds with
+   `Deploy` and verifies the resolved `GTABridge.VC` version.
+4. Write the plugin in your editor. Back in Studio use **Build**, **Deploy** and **Play**; if the
+   game is open, Studio offers to close and relaunch it.
+5. Check `<game>\GTABridge\logs\gtabridge-*.log`: a non-zero `hooks: N` and `loaded <Name>` mean the
+   loader and the plugin are wired.
+
+Still outside Studio today (P1 in [`TASKS.md`](TASKS.md)): log tail with `ERROR`/access-violation
+highlighting, enabling/disabling deployed plugins, a *dev loop* button for `dev.ps1`, and changing
+the package version of an existing project. Until those land, use the logs folder, `dev.ps1` or the
+`.csproj` directly; breakpoint debugging means attaching Visual Studio
+([`docs/depuracion.md`](docs/depuracion.md)).
 
 ## Install
 

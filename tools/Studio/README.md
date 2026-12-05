@@ -9,12 +9,28 @@ siendo el camino documentado.
 - Windows 10/11 x64.
 - **.NET SDK 8 o superior** (el mismo que hace falta para compilar un plugin). Studio lo lanza;
   si falta, no puede continuar.
-- GTA Vice City **1.0 EN** ya instalado. Studio no instala ni distribuye el juego.
+- GTA Vice City **1.0 EN** ya instalado (`gta-vc.exe` de 3 088 896 bytes). Studio no instala ni
+  distribuye el juego; la version de Steam y los ejecutables parcheados no valen.
+- Salida a **nuget.org** en la primera creacion (plantilla, `GTABridge.VC` y dependencias) o una
+  cache/feed local para trabajar sin red.
+- Permiso de escritura en la carpeta del juego. Si esta en `Program Files`, Studio ofrece
+  reiniciarse elevado (UAC); tambien puedes instalar el juego en otra carpeta.
+- Un **editor de codigo** (VS Code, Visual Studio 2022/2026, Zed u otro `.exe`) configurado en
+  Ajustes. Studio no trae editor propio.
+- C# basico: el asistente deja un `Plugin.cs` que compila y se ejecuta.
+
+## Alcance
+
+Cubre el ciclo crear -> escribir codigo -> compilar -> desplegar -> jugar sin clonar el repo ni
+usar la terminal. **P1** anadira el visor de logs, activar/desactivar plugins desplegados, el boton
+*Dev loop* y cambiar la version de un proyecto existente; hasta entonces esos pasos se hacen desde
+el Explorador, `dev.ps1` o el `.csproj`.
 
 ## Instalar y abrir
 
 1. Descomprime `GTABridge.Studio-<version>.zip` en una carpeta, por ejemplo
-   `%LOCALAPPDATA%\GTABridge\StudioApp`.
+   `%LOCALAPPDATA%\GTABridge\StudioApp`. El zip se genera con `.\pack-studio.ps1` (o se descarga
+   como asset de una release `studio-v*`).
 2. Ejecuta `GTABridge.Studio.exe`.
 3. La primera vez Windows puede mostrar **SmartScreen** («Windows protegio tu PC») porque el
    ejecutable no esta firmado: *Mas informacion* -> *Ejecutar de todas formas*.
