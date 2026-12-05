@@ -1,0 +1,26 @@
+#!/bin/sh
+# GTASDK.NET: recuerda publicar el commit (o lo publica si GTASDK_AUTOPUSH=1).
+# Instalado por: .\sync.ps1 -InstallHooks
+
+[ "$GTASDK_SKIP_SYNC_HOOK" = "1" ] && exit 0
+
+upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)
+if [ -z "$upstream" ]; then
+    echo "GTASDK.NET: rama sin upstream. Ejecuta .\\sync.ps1 -SetUpstream" >&2
+    exit 0
+fi
+
+ahead=$(git rev-list --count "$upstream"..HEAD 2>/dev/null || echo 0)
+if [ "${ahead:-0}" -gt 0 ]; then
+    if [ "$GTASDK_AUTOPUSH" = "1" ]; then
+        if git push --quiet; then
+            echo "GTASDK.NET: commit publicado en $upstream." >&2
+        else
+            echo "GTASDK.NET: push fallo; ejecuta .\\sync.ps1 -Push tras sincronizar." >&2
+        fi
+    else
+        echo "GTASDK.NET: $ahead commit(s) sin pushear. Ejecuta: git push (o .\\sync.ps1 -Push)" >&2
+    fi
+fi
+
+exit 0

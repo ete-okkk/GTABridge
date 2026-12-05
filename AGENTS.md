@@ -120,7 +120,9 @@ packaging/ templates/     ← paquetes NuGet GTASDK.NET.VC + plantilla dotnet ne
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy
 dev.ps1                   ← bucle de desarrollo: vigila, compila, despliega y (re)lanza el juego
+sync.ps1                  ← comprueba/sincroniza los worktrees con origin/master
 pack.ps1 / release.ps1    ← paquetes en artifacts/; tests + zip instalable (+ tag/release)
+tools/git-hooks/          ← hooks locales opcionales (pre-commit/post-commit)
 local.props               ← rutas de la máquina (gitignored; ver local.props.example)
 ```
 
@@ -153,6 +155,46 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
   imagen): se compila en local con MSBuild de VS, ver [`docs/build.md`](docs/build.md).
 - `docs/web/content/api-data.js` es **generado y no se commitea**; `docs/web/api.json` sí (es la
   instantánea contra la que la CI comprueba que la API está al día).
+
+## Git, ramas y worktrees (obligatorio)
+
+> Un worktree desfasado produjo una verificación falsa el 2026-12-05: el checkout estaba 9 commits
+> detrás de `origin/master` y los documentos que leyó el agente decían que `2.7.1` y el ejemplo
+> `.cs` suelto seguían pendientes cuando ya estaban cerrados. La regla no es solo "pushear": es
+> **sincronizar antes de leer o tocar nada** y **no dejar commits locales**.
+
+1. **`origin/master` es la única referencia de integración.** Los worktrees son checkouts, no
+   historias paralelas. Toda rama de trabajo debe seguir `origin/master` (o su propia rama remota
+   si algún día se abre una PR).
+2. **Al empezar una sesión o tarea:** `git fetch --prune` y compara `HEAD` con `origin/master`.
+   - `0 N` → fast-forward (`git merge --ff-only origin/master`) antes de leer documentos o editar.
+   - `N 0` → hay commits sin pushear: `git push` inmediatamente.
+   - `N M` → divergió: `git fetch`, rebase sobre `origin/master`; nunca un merge con commit en
+     `master`.
+   - Si no puedes sincronizar (sin red, cambios locales), **no afirmes que el estado del repo es el
+     actual**; di en qué commit estás.
+3. **Cada commit se publica antes de cambiar de worktree, de tarea o de responder "está hecho".**
+   No se deja un commit solo en local "para luego". El push forma parte del commit.
+4. **Antes de verificar o planificar:** confirma que `HEAD == origin/master` (o que tu rama está
+   pusheada) y cita el commit. Nunca analices `TASKS.md`/`PLAN.md`/`docs/` de un HEAD desfasado.
+5. **Un worktree = una rama.** No hagas checkout de la misma rama en dos worktrees. Crea los
+   worktrees desde `origin/master` y elimínalos al terminar (`git worktree remove`), no los dejes
+   aparcados.
+6. **Prohibido** `git push --force` sobre `master`, `git reset --hard` sobre ramas compartidas y
+   reescribir commits ya publicados.
+7. **Antes de `release.ps1`:** `.\sync.ps1 -Check` debe dar `0 0` en el worktree de release y el
+   árbol debe estar limpio (esto último ya lo exige `release.ps1`).
+8. **Automatización:** `.\sync.ps1` diagnostica; `-All -Pull` sincroniza worktrees limpios;
+   `-Push` publica; `-InstallHooks` instala los hooks locales que bloquean commits desde un
+   worktree desfasado y avisan de commits sin pushear. Detalle y casos en
+   [`docs/git-worktrees.md`](docs/git-worktrees.md).
+
+```powershell
+.\sync.ps1 -All              # ¿algún worktree detrás o con commits sin pushear?
+.\sync.ps1 -All -Pull        # fast-forward de los worktrees limpios que solo están detrás
+.\sync.ps1 -Push             # publica el commit actual en origin/master
+.\sync.ps1 -InstallHooks     # hooks locales (una vez por clon)
+```
 
 ## Reglas duras (el detalle está en [`docs/gotchas.md`](docs/gotchas.md))
 
@@ -199,6 +241,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Compatibilidad (builds, Windows, ASI, Windowed Mode, .NET) | [`docs/compatibilidad.md`](docs/compatibilidad.md) |
 | Instalar el SDK y compilar (incluido el loader C++/CLI) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
+| Git, ramas y worktrees: sincronización, push y hooks | [`docs/git-worktrees.md`](docs/git-worktrees.md) |
 | Capa de comandos y scripts (`GTASDK.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |

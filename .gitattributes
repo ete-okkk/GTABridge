@@ -20,3 +20,6 @@ tools/CommandGen/data/*.json     text eol=lf
 docs/comandos-vc.md              text eol=lf
 docs/catalogos-vc.md             text eol=lf
 docs/coverage.json               text eol=lf
+
+# Hooks de git: los ejecuta sh, un CRLF en el shebang los rompe.
+tools/git-hooks/*                 text eol=lf
