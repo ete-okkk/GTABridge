@@ -41,3 +41,9 @@ dotnet new gtabridge-plugin -n MiMod --author "Tu nombre"
 cd MiMod
 dotnet build -t:Deploy
 ```
+
+## Soporte
+
+El repositorio de código es privado y el proyecto no acepta contribuciones. Los bugs y las dudas se
+atienden en el Discord del proyecto; la invitación se publica en esta página cuando está disponible.
+Al reportar, adjunta el log de `GTABridge\logs\` y los pasos para reproducirlo.

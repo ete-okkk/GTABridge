@@ -170,8 +170,8 @@ searchable API reference. Start at [`docs/web/index.html`](docs/web/index.html).
 
 ## For help and support
 
-- **Bugs, feature requests and questions:** the project's Discord server. The invite is published
-  here and on the NuGet package page as soon as it opens.
+- **Bugs, feature requests and questions:** the project's Discord server. The invite is published on
+  the NuGet package page as soon as it opens.
 - The source repository is private and the project is closed to contributions, so there are no
   public GitHub Issues or Discussions. Support is community-based, through Discord.
 - When reporting a problem, attach the log from `GTABridge\logs\` (and
