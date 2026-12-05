@@ -42,11 +42,12 @@ y sus métodos llaman a las funciones del binario.
 - Descartado por decisión: hot-reload real (sin AppDomain aislado no se puede recargar un assembly;
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
-- **Prioridad actual:** catálogo de comandos y parámetros tipados ([`PLAN.md`](PLAN.md)). **Fases 0
-  y 1 cerradas en partida** (2026-12-03: `gtasdk-2026-12-03_194603.log` a pie y
-  `gtasdk-2026-12-03_195516.log` con coche, demo **0.7.1**, tecla **Y**): 38 clases Sanny → 36
-  tipos, **784/828** comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo,
-  con las 14 familias de la demo ejercitadas sin AV. La **Fase 3** (`Mouse`/`UiMode`) quedó
+- **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
+  backlog en [`TASKS.md`](TASKS.md). **Fases 0 y 1 del catálogo cerradas en partida** (2026-12-03:
+  `gtasdk-2026-12-03_194603.log` a pie y `gtasdk-2026-12-03_195516.log` con coche, demo **0.7.1**):
+  38 clases Sanny → 36 tipos, con las 14 familias de la demo ejercitadas sin AV. La Fase 2 del
+  catálogo cerró después las 5 clases de cutscene y dejó **810/828** comandos con clase
+  (**637 wrappers generados + 173 `CoveredBy`**) y **18 excluidos** con motivo. La **Fase 3** (`Mouse`/`UiMode`) quedó
   **cerrada en partida el 2026-12-04**: núcleo validado el 2026-12-03
   (`gtasdk-2026-12-03_212024.log`, demo **0.7.3**, tecla **X**: `Game.Mouse`,
   `Visible`/`Captured`, `UiMode`, gate en `CPad::UpdateMouse`, cursor al instante, recentrado y
@@ -60,9 +61,10 @@ y sus métodos llaman a las funciones del binario.
   cerró el 2026-12-04 con la demo **0.9.1** (`F10` no bloqueante + `X`,
   `gtasdk-2026-12-04_204914.log`). La **Fase 2** (cutscenes + paridad CLEO) quedó **cerrada en
   partida el 2026-12-04** (`gtasdk-2026-12-04_113654.log`, demo 0.8.1): 5 clases nuevas
-  (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`, 638 wrappers en total)
-  y extras nativos (`Car` marchas/motor/luces, `Weapon`, `World` random y clima, `Streaming`
-  nombre de vehículo, `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat`); teclas
+  (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`) y extras nativos
+  (`Car` marchas/motor/luces, `Weapon`, `World` random y clima, `Streaming`
+  nombre de vehículo, `Camera.IsWidescreen`, `Ped.PlayAnimation`, `Pad.TestCheat`); 637 wrappers
+  generados + 173 `CoveredBy` = **810/828** comandos con clase. Teclas
   **E** (extras), **A** (cutscene de `cuts.img`) y **W** (`ObjectPath`/`CardDecks`/`Debugger`).
   Después de cerrarla, `VCGameplayDemo` se redujo a un **ejemplo mínimo** (demo **0.9.0**, **F9**
   monta/limpia y **U** sale): los tours de las fases 0–3 se retiraron porque **A**/**W**/**S**
@@ -188,6 +190,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
 | Capa de comandos y scripts (`GTASDK.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
+| Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Catálogos de enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |

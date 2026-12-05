@@ -27,7 +27,7 @@ sockets, files, `async` — is plain .NET, because the plugin runs inside the ga
 
 Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 [`docs/compatibilidad.md`](docs/compatibilidad.md). What is already done and what comes next:
-[`PLAN.md`](PLAN.md).
+[`PLAN.md`](PLAN.md) and the task backlog [`TASKS.md`](TASKS.md).
 
 ## Install in five steps
 

@@ -1,0 +1,276 @@
+# GTASDK.NET — TASKS
+
+> **Backlog único del proyecto.** Reúne lo que ya está cerrado, la fase actual y lo que queda por
+> hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
+> la lista de trabajo.
+>
+> **Última actualización:** 2026-12-04 (demo **0.9.5**).
+>
+> **Leyenda:**
+> - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
+> - `- [ ]` → **pendiente**.
+> - **▶** → **fase actual**: va después de las cerradas y antes de las futuras.
+> - Una fase no se marca cerrada solo porque compile (regla 12 de `AGENTS.md`).
+
+---
+
+## 0. Objetivo y alcance
+
+- [x] ~~SDK en C# para crear plugins y mods de GTA Vice City, envolviendo
+  [plugin-sdk](https://github.com/DK22Pac/plugin-sdk) con el layout real de las clases y llamadas
+  a las funciones del binario.~~
+- [x] ~~Alcance cerrado a **GTA Vice City 1.0 EN**; otro ejecutable no instala hooks ni plugins.~~
+- [x] ~~GTA III y San Andreas **congelados** hasta nuevo aviso; no se compilan en la solución
+  gestionada ni en CI.~~
+- [x] ~~Norte de ergonomía: que escribir un mod se sienta como **CLEO Redux**, pero en C# tipado y
+  con los nombres, clases y opcodes de **Sanny Builder**.~~
+- [x] ~~Decisiones de alcance: sin intérprete SCM, sin ABI de CLEO, sin ejecutar `.cleo` ajenos, sin
+  ImGui/toolkit de UI, sin dependencia de CLEO instalado.~~
+
+---
+
+## 1. ✅ Base del SDK — modernización (fases 0–8, cerrada)
+
+- [x] ~~Loader C++/CLI: `DllMain` → hilo propio → `GTASDK.Main.Init`.~~
+- [x] ~~Carga de plugins: `*.net.dll`, `*.cs` y `*.vb` desde la carpeta de plugins.~~
+- [x] ~~`PluginInit()` una sola vez por tipo base; ctor por plugin; hook de tick y eventos.~~
+- [x] ~~Migración a proyectos SDK-style, `net48` / `x86` / C# 7.3 y `GTASDK.NET.Managed.slnf`.~~
+- [x] ~~Target `Deploy` con una sola ruta (`GameFolder` = `GTASDK_GAME_FOLDER` o `local.props`).~~
+- [x] ~~Paquete NuGet `GTASDK.NET.VC`, plantilla `dotnet new gtasdk-vc-plugin`, `pack.ps1` y
+  `release.ps1`.~~
+- [x] ~~Diagnóstico: log por sesión, niveles, breadcrumbs, minidump y `Diagnostics.Once`.~~
+- [x] ~~`dev.ps1`: vigila, compila, despliega y relanza el juego.~~
+- [x] ~~Prefijo `[Id]` en el log, apagado real de `IPlugin` y teclas declaradas con aviso de
+  conflictos (`Hotkeys`).~~
+- [x] ~~`Game.SpawnVehicle`, `Game.Hud` y `LogOverlay` para la experiencia de modder.~~
+- [x] ~~Smoke guiado con guardado/carga, cutscene y `Wasted`/`Busted`.~~
+- [x] ~~Presupuesto de rendimiento medido: **3.176 B/frame** con 6 plugins cargados (puerta:
+  < 64 KB/frame).~~
+- [x] ~~Descartado por decisión: hot-reload real de assemblies (se usa `dev.ps1`).~~
+- [x] ~~Descartado por decisión: desenganchar hooks en `ExitGame` (el proceso ya termina).~~
+- [x] ~~Descartado por decisión: sustituir `EasyHook` (sin fallo medido).~~
+- [ ] Revisar el fix conocido de `GameVersion`: hoy es `internal` y solo detecta VC. No bloquea
+  porque el alcance es solo VC 1.0 EN.
+
+---
+
+## 2. ✅ Cobertura de Vice City (cerrada)
+
+- [x] ~~**199 headers** de plugin-sdk VC, bloques 1–18, con layout y métodos nativos.~~
+- [x] ~~Tablas ground truth de offsets, tamaños y direcciones en `docs/cobertura-vc.md`.~~
+- [x] ~~18 bloques validados en partida con el smoke y los mods de ejemplo.~~
+- [x] ~~Fingerprint del ejecutable: `3.088.896` bytes y PE checksum `0x002F4042`.~~
+- [x] ~~`CMessages` con anillo de buffers nativos para textos que el juego guarda.~~
+- [x] ~~Pool de objetos con stride real `0x1A0`; animaciones y nombres de nodo/hueso resueltos
+  (`CAnimManager`, `NodeName`).~~
+- [x] ~~Overlay Direct3D 8 opcional, desactivado por defecto, con `Reset` endurecido.~~
+- [x] ~~Sin headers pendientes de wrapper; solo quedan fuera los que no tienen ground truth en
+  plugin-sdk VC (`CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage`).~~
+- [ ] `CPauseMenu` no existe en plugin-sdk VC; si algún día hace falta, documentar la decisión y no
+  inventar una dirección.
+
+---
+
+## 3. ✅ GTASDK.Gameplay — fases 0–2 cerradas en partida
+
+- [x] ~~Runtime de scripts: `ScriptCall`, `Script`/`Wait`/scheduler, `ScriptContext`, handles con
+  `Exists`, `GameplayException` y guard de hilo.~~
+- [x] ~~`MissionScope` con limpieza automática por script, anidamiento, `RestartGame` y `ExitGame`.~~
+- [x] ~~Catálogo curado: `Streaming`, `Ped`, `Car`, `Player`, `MapObject`, `Blip`, `Sphere`,
+  `Pickup`, `World`, `Clock`, `Camera`, `Text`, `Hud`, `Stats`, `Audio`, `Fx`, `Pad`, `Mission`,
+  `Roads`, `Zone`, `Gang`, `Garage`, `Phone`, `Txd`, `Restart` y vehículos especiales.~~
+- [x] ~~Primer lote validado en partida (Fase 0): puente de opcodes, modelo, streaming, ped, coche,
+  blip y limpieza.~~
+- [x] ~~Fase 1 validada en partida: `Player`, `Sphere`, `World`, `Clock`, `Text`/`Hud`, `Territory`
+  y `Car` con streaming explícito.~~
+- [x] ~~Fase 2 validada en partida: `MissionScope`, `Roads`, `Zone` y lote B (`Gang`, `Txd`,
+  `Phone`, `Garage`, `Restart`).~~
+- [x] ~~Lote de vehículos especiales **V** (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`), incluido el barco
+  sobre agua (`CWaterLevel`).~~
+- [x] ~~Catálogo de Fase 1 (`MapObject`, `Pickup`, `Stats`, `Audio`, `Fx`, `Camera`, `Hud`) con el
+  tour **G**; `VCTerritory` se retiró como mod.~~
+- [x] ~~Cutscenes y clases restantes (Fase 2 del catálogo, demo 0.9.3): `Cutscene`,
+  `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`, `AttachToBone`/`Component`/`Vehicle`,
+  polvo del heli y guard de componente inválido (§5.33).~~
+- [x] ~~`AttachToComponent` curado: valida el nombre con `0x407BB0` y lanza `GameplayException` con
+  la lista real de componentes en vez de la AV de `0x00406599`.~~
+- [x] ~~Ciclo de vida explícito (§2.7.2): `CleanupMode.Delete` / `MarkAsNoLongerNeeded` y
+  `Keep(ped/car/objeto)` por entidad. Cinco pasadas en partida dieron
+  `delete=False/False/False; mark=True/True/True; keep=True/True/True` sin AV
+  (`gtasdk-2026-12-04_232221.log`).~~
+- [x] ~~Demo **0.9.5**: **Y** prueba el ciclo de vida (se movió de **K** porque
+  `VCVehicleSpawner` ya usaba esa tecla).~~
+- [x] ~~`Fx.DrawShadow` fuera de alcance por decisión: VC no expone `CShadows` en plugin-sdk.~~
+
+---
+
+## 4. ✅ Catálogo Sanny tipado — fases 0–1 cerradas en partida
+
+- [x] ~~`tools/CommandGen` (net8): `--refresh-data`, `--generate`, `--check` y `--self-test`.~~
+- [x] ~~`NativeTable.g.cs` con los **1.436** nativos y `Native.Call/Check/Run/Get<T>` como escape
+  hatch.~~
+- [x] ~~**46 enums** generados y `Model`, `WeaponModel`, `ObjectModel`, `ZoneKey`, `NavZoneKey`,
+  `GxtKey`.~~
+- [x] ~~Catálogos: 126 peds, 107 vehículos, 37 armas, 317 objetos comunes, 44 zonas de `info.zon`,
+  12 de `navig.zon` y 2.449 claves GXT.~~
+- [x] ~~`docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json` generados.~~
+- [x] ~~**38 clases Sanny → 36 tipos C#**; **637 wrappers generados + 173 `CoveredBy` = 810/828**
+  comandos con clase (97,8%). Los 18 restantes están excluidos con motivo en `coverage.json`
+  (`Credits` 3 + `Math` 15).~~
+- [x] ~~Salidas múltiples como `out`, `Create` con guard de streaming y `MissionScope.Track`,
+  `Index`/`Handle` por clase y `CarGenerator` como handle nuevo.~~
+- [x] ~~Demo **0.7.1** con 14 familias, a pie y con coche, sin AV.~~
+- [x] ~~Guard de streaming en `Ped.GiveWeapon` (error con remedio si falta el modelo del arma) y
+  trace opt-in de opcodes (`GTASDK_TRACE_OPCODES=1`).~~
+- [x] ~~Zonas corregidas: `ZoneKey` es de `info.zon`; los opcodes usan `NavZoneKey` (`navig.zon`).
+  Un `ZoneKey` en `IS_PLAYER_IN_ZONE` producía AV en `0x004DD75A`.~~
+- [ ] `GameRules.HasSaveGameFinished` (`03D9`) devuelve `True` en partida nueva. Confirmar qué
+  global lee contra el binario antes de documentarlo o corregir la lectura. No bloquea.
+- [ ] Marcar como `Verified` el resto de los 637 wrappers **solo cuando un mod o el smoke los
+  ejercite**; hoy `coverage.json` guarda recuentos, no un estado por comando.
+- [ ] Overrides manuales para los comandos que no encajan en el mapa de tipos y los flags de
+  dominio (`CarProofs`, `WeaponSlot`, …). Las salidas múltiples ya están resueltas como `out`.
+- [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated`: necesitan una ruta grabada
+  por una misión. `Initialise`/`Clear` ya se ejercitaron.
+
+---
+
+## 5. ✅ Ratón / UI — Fase 3 cerrada en partida el 2026-12-04
+
+- [x] ~~`Game.Mouse`: `Visible`, `Captured`, `Position`, `Delta`, botones y rueda.~~
+- [x] ~~Contador propio de `ShowCursor`, `ClipCursor` a la ventana y recentrado.~~
+- [x] ~~`UiMode` anidable con gate en `CPad::UpdateMouse` y `ClearMouseHistory` al entrar/salir.~~
+- [x] ~~Restauración en `ExitGame`/`RestartGame`, cierre por `MissionScope` y Wasted/Busted.~~
+- [x] ~~Matriz validada en partida: ventana, pantalla completa, `Alt+Tab`, menú de pausa, anidado,
+  50 toggles, cargar partida, a pie, en coche y durante una cutscene.~~
+- [x] ~~`X` durante una cutscene con arnés **F10** no bloqueante
+  (`gtasdk-2026-12-04_204914.log`).~~
+- [x] ~~`--check` no se toca: el ratón no entra en el catálogo Sanny.~~
+- [ ] Botones **X1/X2**: solo si el ratón de prueba los tiene; el estado ya sale de
+  `CMouseControllerState.Bmx1/Bmx2` y `VK_XBUTTON1/2`.
+- [ ] Delta en **fullscreen exclusivo**: si el juego recentra el cursor cada frame, `Position` puede
+  quedarse clavada; medir y, si pasa, acumular el delta crudo de `CPad::UpdateMouse`.
+
+---
+
+## ▶ 6. FASE ACTUAL — 4. Cierre y experiencia de modder
+
+**Objetivo:** que un modder nuevo pueda instalar, escribir y depurar un mod de 30 líneas solo con la
+documentación, en menos de 15 minutos, y que el catálogo esté en un estado honesto (`Verified` solo
+con evidencia).
+
+### 6.1 Ya hecho dentro de la fase
+
+- [x] ~~Ciclo de vida explícito por entidad (`CleanupMode` + `Keep`, §2.7.2).~~
+- [x] ~~Smoke `CheckPhase2` y extras nativos de la Fase 2 del catálogo.~~
+- [x] ~~Arnés de cutscene **F10** y **X** dentro de la cutscene, con guard de componentes.~~
+- [x] ~~Demo reducida a ejemplo mínimo (**F9** monta/limpia, **U** sale) para no chocar con WASD.~~
+- [x] ~~`docs/web` con quickstart, tutorial de plugin, recetas, guías y referencia API buscable.~~
+- [x] ~~`api.json` al día y regenerado tras los últimos cambios (`gen-api.js`).~~
+- [x] ~~`AGENTS.md`, `PLAN.md`, `docs/ejemplos.md` y la bitácora al día con el estado real.~~
+- [x] ~~CI con build `-warnaserror`, tests, `Generated/` y catálogo al día, paquetes y artefacto
+  `api-site`.~~
+
+### 6.2 Trabajo pendiente de la fase actual
+
+- [ ] **Modelos tipados en todo lo público (§2.7.1).** Que la forma natural sea
+  `Ped.Create(Model.Male01, pos)`, no `Ped.Create("male01", pos)`. Criterio: ningún ejemplo público
+  enseña un modelo como `string` suelto; la demo y la guía usan `Model.*`; la guía abre con
+  `#MALE01` → `Model.Male01`.
+- [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
+  leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
+  (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.
+- [ ] **Guía de migración Sanny → GTASDK.** Tabla de equivalencias (`#MALE01`, `CREATE_CHAR`,
+  `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`, variables locales, texturas, GXT), con
+  ejemplos lado a lado y las trampas ya documentadas (zonas, `ScriptString`, streaming explícito).
+- [ ] **Plantilla `dotnet new` actualizada** a los modelos tipados y al ciclo de vida nuevo; probar
+  el ciclo completo `dotnet new` → `dotnet build` → `-t:Deploy` → log.
+- [ ] **Ejemplo `.cs` suelto** (un solo fichero, sin proyecto) que se pueda copiar a la carpeta de
+  plugins y arrancar con el compilador en memoria.
+- [ ] **Repaso de la web contra la API actual**: quickstart, recetas y ejemplos con `Model.*`, sin
+  teclas retiradas y con el ciclo de vida de `MissionScope` explicado.
+- [ ] **Presupuesto de rendimiento**: convertir los 3.176 B/frame medidos en una comprobación
+  repetible (smoke o test) y documentar el límite de 64 KB/frame.
+- [ ] **Criterio de cierre de la fase:** un junior escribe, solo con la documentación, un script de
+  30 líneas que crea un ped con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
+
+### 6.3 Pendientes abiertos que no bloquean la fase
+
+- [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` (ruta grabada por una misión).
+- [ ] `GameRules.HasSaveGameFinished` (`03D9`).
+- [ ] Decidir si los otros mods de ejemplo (`VCTest`, `VCTrainer`, `VCGameDemo`,
+  `VCVehicleSpawner`) siguen en el `Deploy` por defecto o se mueven a `_disabled_plugins_`/un perfil
+  de pruebas. Sus teclas no chocan con WASD, pero **H** es la bocina del juego.
+- [ ] Botones X1/X2 y delta en fullscreen exclusivo (ver Fase 3).
+- [ ] Borde 3D opcional de territorios: recuperar los `C3dMarkers` de las esquinas del histórico
+  `VCTerritory` como extra de presentación, sin meterlo en la clase de lógica.
+
+---
+
+## 7. Fases futuras (después de la fase actual)
+
+### 7.1 Publicación y puerta de calidad
+
+- [ ] Build desde un **clon limpio** sin `local.props` ni rutas de máquina.
+- [ ] Tests, CI, `Generated/` y catálogo verdes; `release.ps1` genera paquetes y zip instalable.
+- [ ] Documentación de usuario completa: instalar, compilar, primer mod, reportar un bug,
+  compatibilidad y estado de soporte explícito.
+- [ ] `CHANGELOG.md` al día y notas de release ("qué tienes que hacer / qué se arregla / qué se
+  rompe").
+- [ ] Canal de soporte y reporte de bugs (log + `crash-*/` + minidump) probado con un caso real.
+- [ ] Beta cerrada con **2–3 modders reales** antes de abrir el repo.
+- [ ] Repo público y GitHub Pages activados (el workflow ya se salta mientras sea privado).
+- [ ] Revisar el AV preexistente al cerrar con el smoke (§5.31): ya resuelto con
+  `CVehicle.Delete()`, pero conviene dejarlo cubierto por el smoke de cierre.
+
+### 7.2 Mantenimiento posterior
+
+- [ ] Ventana de deprecación: `[Obsolete]` en el minor N y eliminación en el MAJOR siguiente.
+- [ ] Revisar los offsets/wrappers cuando aparezca un fix que afecte a VC 1.0 EN (sin abrir otros
+  builds).
+- [ ] Seguir ampliando `Verified` a medida que la comunidad ejercite comandos.
+- [ ] GTA III y San Andreas: **congelados**; solo se retomarían con una decisión explícita y un
+  alcance nuevo.
+
+---
+
+## 8. Descartado por decisión (no son tareas)
+
+- [x] ~~Intérprete SCM, transpilador o ejecutar `.cs`/`.cleo` ajenos.~~
+- [x] ~~ABI de CLEO o dependencia de CLEO instalado.~~
+- [x] ~~ImGui, file, ini, clipboard, bitwise o memory como comandos: ya están en .NET o en
+  `Memory`.~~
+- [x] ~~Enums de IDs de modelo (`Model` resuelve por nombre) o de `SfxMission` (son strings).~~
+- [x] ~~Duplicar `PedType`, `Weather`, `PickupType`, `GarageType` o `BlipColor`.~~
+- [x] ~~Copiar el texto del GXT: solo se usan las claves.~~
+- [x] ~~Fallback silencioso a `0`.~~
+- [x] ~~Portar los 608 comandos SCM sin clase: C# ya tiene `if`, `while`, variables y `Math`.~~
+- [x] ~~Soporte de GTA III y San Andreas (congelados).~~
+
+---
+
+## 9. Identidad, licencia y créditos (lo último, antes de publicar)
+
+> Estas decisiones no bloquean el desarrollo, pero **sí** la puerta de publicación. Se dejan al final
+> a propósito: primero el SDK, después la marca.
+
+- [x] ~~Licencia **MIT** añadida en `LICENSE` y declarada en los paquetes NuGet.~~
+- [ ] **Titularidad del copyright.** `LICENSE` dice `Copyright (c) 2020 Zeyad A.` (heredado del
+  GTASDK original). Decidir si se mantiene esa atribución, se añade la del proyecto actual o se
+  reescribe con permiso; no publicar con una titularidad ambigua.
+- [ ] **Compatibilidad de licencias de terceros.** Revisar plugin-sdk, EasyHook, Sanny Builder, CLEO
+  Redux (si se usan sus tablas/datos) y cualquier imagen o asset; dejar sus avisos en `THIRD-PARTY`.
+- [ ] **Nombre definitivo.** `GTASDK.NET` es el nombre de trabajo: comprobar colisión con el GTASDK
+  original y con marcas existentes, y decidir si se renombra antes de publicar (afecta a paquetes,
+  plantilla, repo y Pages).
+- [ ] **Créditos.** DK22Pac y colaboradores de plugin-sdk, Sanny Builder, CLEO Redux, EasyHook,
+  Zeyad A. y el GTASDK original, y los testers/modders de la beta. En `README` y en la web.
+- [ ] **Aviso legal.** Dejar claro que el proyecto no está afiliado a Rockstar Games/Take-Two y que
+  no distribuye `gta-vc.exe`, assets del juego, partidas ni binarios de terceros sin licencia
+  compatible.
+- [ ] **Marca y README.** Mover la imagen de cabecera (hoy alojada en Discord) al repositorio,
+  revisar el enlace de Discord y el nombre/URL pública.
+- [ ] **Metadatos de publicación.** `Authors`, `RepositoryUrl`, `PackageLicenseExpression`, icono,
+  README del paquete y propietario de NuGet definitivos.
+- [ ] **Decisión final:** con licencia, nombre, créditos y avisos cerrados, activar repo público,
+  Pages, beta y release 1.0.

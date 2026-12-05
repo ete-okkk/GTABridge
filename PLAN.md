@@ -16,7 +16,9 @@
 > comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo, con las 14 familias
 > ejercitadas a pie y con coche.
 >
-> **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. La **Fase 2 (CLEO + cutscenes)**
+> **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. El backlog detallado, con lo hecho
+> tachado y la fase actual entre las cerradas y las futuras, está en [`TASKS.md`](TASKS.md). La
+> **Fase 2 (CLEO + cutscenes)**
 > cerró en partida el 2026-12-04 (`gtasdk-2026-12-04_113654.log`, demo 0.8.1, teclas
 > **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
 > **F9**/**U**, verificado en partida con `gtasdk-2026-12-04_115417.log`). El 2026-12-04 se
