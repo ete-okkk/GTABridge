@@ -15,7 +15,7 @@
     partida (GTABridge.Smoke) sigue siendo manual: la release la firma una persona.
 
 .PARAMETER Version
-    Version de la release, sin el prefijo "v" (p. ej. 1.2.0). Se pasa a MSBuild como
+    Version de la release, sin el prefijo "v" (p. ej. 1.0.0). Se pasa a MSBuild como
     -p:Version, asi que el banner y el log diran esa version.
 
 .PARAMETER Configuration
@@ -31,10 +31,10 @@
     Con -Tag, ademas crea el borrador de release en GitHub con "gh" y adjunta los artefactos.
 
 .EXAMPLE
-    .\release.ps1 -Version 1.2.0
+    .\release.ps1 -Version 1.0.0
 
 .EXAMPLE
-    .\release.ps1 -Version 1.2.0 -Tag -Publish
+    .\release.ps1 -Version 1.0.0 -Tag -Publish
 #>
 [CmdletBinding()]
 param(

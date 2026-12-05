@@ -170,7 +170,7 @@ dotnet run --project tools\Generator              # regenera GTABridge\Generated
 dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
 node docs\web\tools\gen-api.js                    # regenera la referencia API (api.json + api-data.js)
 .\pack.ps1                                        # paquetes NuGet en artifacts\
-.\release.ps1 -Version 1.2.0                      # tests + paquetes + zip instalable
+.\release.ps1 -Version 1.0.0                      # tests + paquetes + zip instalable
 ```
 
 - CI (`.github/workflows/ci.yml`): build `-warnaserror`, tests, API y `Generated/` al día, paquetes,

@@ -3,7 +3,12 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
-## [Sin publicar]
+## [1.0.0] - 2026-12-05
+
+### Primera publicación de GTABridge
+
+- `GTABridge.VC` y `GTABridge.VC.Templates` se publican como **1.0.0**. Las versiones 1.2.0/1.3.0
+  fueron internas antes del renombre y no se publicaron con los IDs `GTABridge.*`.
 
 ### Renombre a GTABridge (2026-12-05) — cambio incompatible
 
@@ -515,7 +520,7 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   `CStreamingInfo` exponen `IsValid` y `Next`/`Previous` seguros.
 - **Generador de `Generated/`** (`tools/Generator`) con modo `--check` en CI.
 
-## [1.2.0]
+## [1.2.0] — interno, antes del renombre
 
 - Overlay D3D8 **opt-in** (`GTABRIDGE_D3D8_OVERLAY=1` o fichero `d3d8_overlay.on`), desactivado por
   defecto por su interacción con mods de ventana.

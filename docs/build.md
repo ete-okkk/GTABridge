@@ -304,7 +304,7 @@ public class MiMod : VCPlugin
 
 ```powershell
 .\pack.ps1                    # Release -> artifacts\
-.\pack.ps1 -Version 1.2.0     # sobreescribe <Version> de Directory.Build.props
+.\pack.ps1 -Version 1.0.0     # sobreescribe <Version> de Directory.Build.props
 ```
 
 | Paquete | Contenido |
@@ -400,9 +400,9 @@ que `try/catch` **no** captura. Los tamaños de esos tipos se comprueban con sus
 ## 10. Release
 
 ```powershell
-.\release.ps1 -Version 1.2.0                # tests + paquetes + zip (no publica)
-.\release.ps1 -Version 1.2.0 -Tag           # además crea el tag v1.2.0
-.\release.ps1 -Version 1.2.0 -Tag -Publish  # además crea el borrador de release con gh
+.\release.ps1 -Version 1.0.0                # tests + paquetes + zip (no publica)
+.\release.ps1 -Version 1.0.0 -Tag           # además crea el tag v1.0.0
+.\release.ps1 -Version 1.0.0 -Tag -Publish  # además crea el borrador de release con gh
 ```
 
 El script exige árbol limpio y rama `master`, pasa los tests, empaqueta con `pack.ps1`, deja

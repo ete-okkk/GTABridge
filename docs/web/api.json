@@ -142100,7 +142100,7 @@
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "Minimum SDK version this plugin was built against, e.g. \"1.2.0\" . When the installed SDK is older the plugin is skipped with an explicit message instead of failing with a missing member later.",
+     "summary": "Minimum SDK version this plugin was built against, e.g. \"1.0.0\" . When the installed SDK is older the plugin is skipped with an explicit message instead of failing with a missing member later.",
      "note": ""
     },
     {

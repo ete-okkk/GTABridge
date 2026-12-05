@@ -52,7 +52,7 @@ namespace GTABridge
         public string Game;
 
         /// <summary>
-        /// Minimum SDK version this plugin was built against, e.g. <c>"1.2.0"</c>. When the
+        /// Minimum SDK version this plugin was built against, e.g. <c>"1.0.0"</c>. When the
         /// installed SDK is older the plugin is skipped with an explicit message instead of
         /// failing with a missing member later.
         /// </summary>

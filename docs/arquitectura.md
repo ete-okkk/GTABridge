@@ -68,7 +68,7 @@ dotnet run --project tools\Generator              # regenera GTABridge\Generated
 dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
 dotnet run --project tools\CommandGen             # regenera el catálogo de GTABridge.Gameplay
 dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no está al día (CI)
-.\release.ps1 -Version 1.2.0                       # tests + paquetes + zip (Fase 3)
+.\release.ps1 -Version 1.0.0                       # tests + paquetes + zip (Fase 3)
 ```
 
 - **`GTABridge.Managed.slnf`** = la solución sin `GTABridgeLoader` (C++/CLI). Es lo que se construye

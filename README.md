@@ -130,7 +130,7 @@ Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
 dotnet test GTABridge.Tests\GTABridge.Tests.csproj   # 160 tests: memory, layouts, SCM, manifest, settings, diagnostics...
-.\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
+.\release.ps1 -Version 1.0.0                         # tests + NuGet packages + installable zip
 ```
 
 The part that needs `gta-vc.exe` is covered by `GTABridge.Smoke` (`GTABRIDGE_SMOKE=1`, or `F7`):

@@ -11,7 +11,7 @@
 
 .EJEMPLO
     .\pack.ps1
-    .\pack.ps1 -Version 1.2.0 -Output D:\nuget
+    .\pack.ps1 -Version 1.0.0 -Output D:\nuget
 #>
 [CmdletBinding()]
 param(

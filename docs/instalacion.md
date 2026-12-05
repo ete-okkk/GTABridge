@@ -60,7 +60,7 @@ Se abre una consola y se escribe un log en `GTABridge\logs\gtabridge-<fecha>.log
 parecerse a:
 
 ```
-[GTABridge] version 1.2.0 | fingerprint: exact
+[GTABridge] version 1.0.0 | fingerprint: exact
 [GTABridge] VC 10en | C:\...\gta-vc.exe | hooks: 10 | plugins: 2
 [GTABridge]   loaded MiMod
 ```
