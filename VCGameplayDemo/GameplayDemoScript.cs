@@ -40,12 +40,19 @@ namespace VCGameplayDemo
     /// as an explicit regression key: nothing is mapped at startup, so the example is still
     /// inert when a save is loaded.
     /// </para>
+    ///
+    /// <para>
+    /// <b>K</b> verifies the explicit lifecycle (<c>PLAN.md</c> §2.7.2): three scopes create a
+    /// car, a ped and an object each and close as <c>Delete</c>,
+    /// <c>MarkAsNoLongerNeeded</c> and <c>Delete</c> with <c>Keep</c> per entity; immediately
+    /// after, the deleted set is gone and the other two are still there.
+    /// </para>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.3", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "F9,F10,X,U",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.4", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "F9,F10,K,X,U",
         Description = "Ejemplo mínimo de GTASDK.Gameplay: streaming explícito, ped con arma, " +
             "blip, coche, texto, esfera y limpieza. F9 monta/limpia; F10 prueba las cutscenes " +
-            "y sus comandos; X alterna UiMode; U sale.")]
+            "y sus comandos; K prueba CleanupMode/Keep; X alterna UiMode; U sale.")]
     public sealed class GameplayDemoScript : Script
     {
         /// <summary>Short cutscene used by the F10 harness (<c>anim/cuts.img</c>).</summary>
@@ -86,6 +93,7 @@ namespace VCGameplayDemo
         private const int AssociationSize = 0x3C;
 
         private bool _built;
+        private bool _lifecyclePending;
         private Ped _ped;
         private Blip _pedBlip;
         private Car _car;
@@ -128,6 +136,15 @@ namespace VCGameplayDemo
 
                 if (Game.Input.IsKeyJustPressed(Keys.F10))
                     StartOrStopCutsceneTest();
+
+                if (Game.Input.IsKeyJustPressed(Keys.K))
+                    _lifecyclePending = true;
+
+                if (_lifecyclePending)
+                {
+                    _lifecyclePending = false;
+                    yield return RunLifecycleTest();
+                }
 
                 if (_cutsceneStartPending)
                 {
@@ -218,6 +235,106 @@ namespace VCGameplayDemo
             _built = true;
         }
 
+        /// <summary>
+        /// PLAN §2.7.2: proves <see cref="MissionScope"/>'s two lifecycles. Three scopes create
+        /// a car, a ped and an object each: one deletes them, one marks them as no longer
+        /// needed and one keeps them per entity in a Delete scope. Right after disposing, the
+        /// delete set must be gone and the other two must still exist (the game recycles them
+        /// when the player walks away). The test then removes the survivors itself.
+        /// </summary>
+        private IEnumerator RunLifecycleTest()
+        {
+            Text.Print("Ciclo de vida: cargando male01, taxi y barrel1...", 3000);
+            yield return Streaming.LoadModel("male01");
+            yield return Streaming.LoadModel("taxi");
+            yield return Streaming.LoadModel("barrel1");
+            if (!Game.IsPlaying)
+                yield break;
+
+            CVector playerPosition = Game.Player.Placement.pos;
+            CVector forward = Game.Player.Placement.at;
+            float length = (float)System.Math.Sqrt((double)forward.X * forward.X +
+                (double)forward.Y * forward.Y);
+            if (length < 0.0001f)
+            {
+                forward.X = 0f;
+                forward.Y = 1f;
+            }
+            else
+            {
+                forward.X /= length;
+                forward.Y /= length;
+            }
+
+            var rows = new string[3];
+            int step = 0;
+
+            Car deleteCar, markCar, keepCar;
+            Ped deletePed, markPed, keepPed;
+            MapObject deleteObj, markObj, keepObj;
+
+            using (MissionScope scope = MissionScope.Begin("lifecycle delete", CleanupMode.Delete))
+            {
+                deleteCar = Car.Create("taxi", Spot(playerPosition, forward, ++step), 0f);
+                deletePed = Ped.Create("male01", Spot(playerPosition, forward, ++step), 0f);
+                deleteObj = MapObject.Create("barrel1", Spot(playerPosition, forward, ++step), 0f);
+            }
+            rows[0] = Report("delete", deleteCar.Exists, deletePed.Exists, deleteObj.Exists);
+
+            using (MissionScope scope = MissionScope.Begin("lifecycle mark",
+                CleanupMode.MarkAsNoLongerNeeded))
+            {
+                markCar = Car.Create("taxi", Spot(playerPosition, forward, ++step), 0f);
+                markPed = Ped.Create("male01", Spot(playerPosition, forward, ++step), 0f);
+                markObj = MapObject.Create("barrel1", Spot(playerPosition, forward, ++step), 0f);
+            }
+            rows[1] = Report("mark", markCar.Exists, markPed.Exists, markObj.Exists);
+
+            using (MissionScope scope = MissionScope.Begin("lifecycle keep", CleanupMode.Delete))
+            {
+                keepCar = Car.Create("taxi", Spot(playerPosition, forward, ++step), 0f);
+                keepPed = Ped.Create("male01", Spot(playerPosition, forward, ++step), 0f);
+                keepObj = MapObject.Create("barrel1", Spot(playerPosition, forward, ++step), 0f);
+                scope.Keep(keepCar).Keep(keepPed).Keep(keepObj);
+            }
+            rows[2] = Report("keep", keepCar.Exists, keepPed.Exists, keepObj.Exists);
+
+            Diagnostics.Info("GTASDK.Gameplay: ciclo de vida " + rows[0] + "; " + rows[1] + "; " +
+                rows[2] + " (esperado: delete=False/False/False, mark y keep=True/True/True)");
+
+            // The test leaves nothing behind: the kept/marked entities are removed explicitly.
+            try
+            {
+                if (markCar.Exists) markCar.Delete();
+                if (markPed.Exists) markPed.Delete();
+                if (markObj.Exists) markObj.Delete();
+                if (keepCar.Exists) keepCar.Delete();
+                if (keepPed.Exists) keepPed.Delete();
+                if (keepObj.Exists) keepObj.Delete();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: ciclo de vida limpieza: " +
+                    ex.GetType().Name + ": " + ex.Message);
+            }
+
+            Streaming.ReleaseModel("barrel1");
+            Streaming.ReleaseModel("taxi");
+            Streaming.ReleaseModel("male01");
+            Text.Print("Ciclo de vida: mira el log.", 3000);
+        }
+
+        private static CVector Spot(CVector origin, CVector forward, int step)
+        {
+            float distance = 2f * step;
+            return origin + new CVector(forward.X * distance, forward.Y * distance, 0.5f);
+        }
+
+        private static string Report(string label, bool car, bool ped, bool mapObject)
+        {
+            return label + "=" + car + "/" + ped + "/" + mapObject;
+        }
+
         /// <summary>Removes everything loaded/created by <see cref="BuildExample"/>.</summary>
         private void TearDownExample()
         {
@@ -250,6 +367,7 @@ namespace VCGameplayDemo
         /// <summary>A new game or a load starts from scratch; the old world is gone.</summary>
         protected override void OnRestart()
         {
+            _lifecyclePending = false;
             _cutsceneStartPending = false;
             _cutsceneTest = false;
             _cutsceneSeenRunning = false;

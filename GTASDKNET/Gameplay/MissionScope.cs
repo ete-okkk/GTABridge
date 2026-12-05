@@ -4,6 +4,23 @@ using System.Collections.Generic;
 namespace GTASDK.Gameplay
 {
     /// <summary>
+    /// What <see cref="MissionScope"/> does with the entities it tracks when the scope closes.
+    /// Models are always marked (there is no hard unload opcode); this only affects peds,
+    /// vehicles and map objects, the three that Sanny can leave to the streaming system.
+    /// </summary>
+    public enum CleanupMode
+    {
+        /// <summary>Delete/remove immediately (<c>DELETE_CHAR</c>, <c>DELETE_CAR</c>, ...).</summary>
+        Delete,
+
+        /// <summary>
+        /// <c>MARK_*_AS_NO_LONGER_NEEDED</c> (01C2–01C4): the entity stays in the world and the
+        /// game recycles it when the player walks away. Peds, vehicles and objects only.
+        /// </summary>
+        MarkAsNoLongerNeeded,
+    }
+
+    /// <summary>
     /// Automatic cleanup for everything a mission creates:
     ///
     /// <code>
@@ -38,6 +55,25 @@ namespace GTASDK.Gameplay
     /// created by script B is never captured by script A's scope. A scope opened outside a
     /// script (for example in <c>OnTick</c>) is synchronous and captures the current caller.
     /// </para>
+    ///
+    /// <para>
+    /// <see cref="CleanupMode"/> chooses what happens at cleanup. The default
+    /// (<see cref="GTASDK.Gameplay.CleanupMode.Delete"/>) removes everything at once; with
+    /// <see cref="GTASDK.Gameplay.CleanupMode.MarkAsNoLongerNeeded"/> the entities are left to
+    /// the streaming system, like a Sanny script does with
+    /// <c>MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED</c>. <see cref="Keep(Ped)"/> and its
+    /// siblings override the mode for one entity:
+    /// </para>
+    ///
+    /// <code>
+    /// using (MissionScope scope = MissionScope.Begin("Taxi",
+    ///     CleanupMode.MarkAsNoLongerNeeded))
+    /// {
+    ///     Car taxi = Car.Create("taxi", Player.Local.Position);
+    ///     Ped driver = Ped.Create("male01", taxi.Position);
+    ///     scope.Keep(driver);   // the driver walks away; the taxi is recycled when far
+    /// }
+    /// </code>
     /// </summary>
     public sealed class MissionScope : IDisposable
     {
@@ -46,6 +82,7 @@ namespace GTASDK.Gameplay
 
         private readonly object _owner;
         private readonly string _name;
+        private readonly HashSet<int> _kept = new HashSet<int>();
 
         private readonly List<Ped> _peds = new List<Ped>();
         private readonly List<Car> _cars = new List<Car>();
@@ -59,6 +96,7 @@ namespace GTASDK.Gameplay
 
         private bool _disposed;
         private bool _worldGone;
+        private CleanupMode _cleanupMode;
 
         static MissionScope()
         {
@@ -68,16 +106,23 @@ namespace GTASDK.Gameplay
             GameEvents.ExitGame += OnWorldReset;
         }
 
-        private MissionScope(string name, object owner)
+        private MissionScope(string name, object owner, CleanupMode cleanupMode)
         {
             _name = string.IsNullOrEmpty(name) ? "misión" : name;
             _owner = owner;
+            _cleanupMode = cleanupMode;
         }
 
         /// <summary>Opens a scope owned by the script that is running right now.</summary>
-        public static MissionScope Begin(string name = null)
+        /// <param name="name">Name shown in logs; <c>null</c> means "misión".</param>
+        /// <param name="cleanupMode">
+        /// What to do with tracked peds/vehicles/objects on cleanup. Defaults to
+        /// <see cref="GTASDK.Gameplay.CleanupMode.Delete"/>; models are always marked.
+        /// </param>
+        public static MissionScope Begin(string name = null,
+            CleanupMode cleanupMode = CleanupMode.Delete)
         {
-            MissionScope scope = new MissionScope(name, ScriptContext.Current);
+            MissionScope scope = new MissionScope(name, ScriptContext.Current, cleanupMode);
             lock (Sync)
             {
                 ActiveScopes.Add(scope);
@@ -132,6 +177,46 @@ namespace GTASDK.Gameplay
         }
 
         /// <summary>
+        /// What cleanup does with peds, vehicles and objects. It can be changed while the scope
+        /// is open; <see cref="Keep(Ped)"/> and its siblings take precedence for one entity.
+        /// Models always use <c>MARK_MODEL_AS_NO_LONGER_NEEDED</c>, which is the only unload
+        /// opcode the game exposes.
+        /// </summary>
+        public CleanupMode CleanupMode
+        {
+            get { return _cleanupMode; }
+            set { _cleanupMode = value; }
+        }
+
+        /// <summary>
+        /// At cleanup, leave this ped to the streaming system (<c>MARK_CHAR_AS_NO_LONGER_NEEDED</c>)
+        /// instead of deleting it. The ped walks away and disappears when the player leaves,
+        /// which is what a Sanny mission does with people that are not part of the objective.
+        /// </summary>
+        public MissionScope Keep(Ped ped)
+        {
+            if (ped.Exists)
+                _kept.Add(ped.Handle);
+            return this;
+        }
+
+        /// <summary>At cleanup, mark this vehicle as no longer needed instead of deleting it.</summary>
+        public MissionScope Keep(Car car)
+        {
+            if (car.Exists)
+                _kept.Add(car.Handle);
+            return this;
+        }
+
+        /// <summary>At cleanup, mark this object as no longer needed instead of deleting it.</summary>
+        public MissionScope Keep(MapObject mapObject)
+        {
+            if (mapObject.Exists)
+                _kept.Add(mapObject.Handle);
+            return this;
+        }
+
+        /// <summary>
         /// Registers a custom cleanup. It runs before the tracked entities are deleted, so it
         /// can still inspect them (save a position, award a score, remove a marker...). A
         /// restart/load skips it along with the native cleanup: the old world is gone.
@@ -183,19 +268,23 @@ namespace GTASDK.Gameplay
                 return;
             }
 
-            // Blips first: they point at entities that are about to disappear.
+            // Blips always go: they are mission UI and a marker left behind would point at an
+            // entity the streaming system may recycle at any moment. There is no MARK_BLIP.
             for (int i = 0; i < _blips.Count; i++)
                 TryRemoveBlip(_blips[i]);
 
             // Vehicles before their occupants, then the rest of the entities.
             for (int i = 0; i < _cars.Count; i++)
-                TryDeleteCar(_cars[i]);
+                TryCleanupCar(_cars[i]);
 
             for (int i = 0; i < _peds.Count; i++)
-                TryDeletePed(_peds[i]);
+                TryCleanupPed(_peds[i]);
 
             for (int i = 0; i < _objects.Count; i++)
-                TryDeleteObject(_objects[i]);
+                TryCleanupObject(_objects[i]);
+
+            // Pickups, spheres and fires have no "no longer needed" opcode: a sphere or a fire
+            // cannot be left to the streaming system, so they are always removed.
 
             for (int i = 0; i < _pickups.Count; i++)
                 TryRemovePickup(_pickups[i]);
@@ -380,6 +469,7 @@ namespace GTASDK.Gameplay
             _fires.Clear();
             _models.Clear();
             _custom.Clear();
+            _kept.Clear();
         }
 
         // -----------------------------------------------------------------
@@ -399,43 +489,64 @@ namespace GTASDK.Gameplay
             }
         }
 
-        private void TryDeleteCar(Car car)
+        private void TryCleanupCar(Car car)
         {
             try
             {
-                if (car.Exists)
+                if (!car.Exists)
+                    return;
+
+                if (MarksInsteadOfDeleting(car.Handle))
+                    car.MarkAsNoLongerNeeded();
+                else
                     car.Delete();
             }
             catch (Exception ex)
             {
-                Diagnostics.Error("MissionScope(" + _name + ").DeleteCar", ex);
+                Diagnostics.Error("MissionScope(" + _name + ").CleanupCar", ex);
             }
         }
 
-        private void TryDeletePed(Ped ped)
+        private void TryCleanupPed(Ped ped)
         {
             try
             {
-                if (ped.Exists)
+                if (!ped.Exists)
+                    return;
+
+                if (MarksInsteadOfDeleting(ped.Handle))
+                    ped.MarkAsNoLongerNeeded();
+                else
                     ped.Delete();
             }
             catch (Exception ex)
             {
-                Diagnostics.Error("MissionScope(" + _name + ").DeletePed", ex);
+                Diagnostics.Error("MissionScope(" + _name + ").CleanupPed", ex);
             }
         }
 
-        private void TryDeleteObject(MapObject mapObject)
+        private void TryCleanupObject(MapObject mapObject)
         {
             try
             {
-                if (mapObject.Exists)
+                if (!mapObject.Exists)
+                    return;
+
+                if (MarksInsteadOfDeleting(mapObject.Handle))
+                    mapObject.MarkAsNoLongerNeeded();
+                else
                     mapObject.Delete();
             }
             catch (Exception ex)
             {
-                Diagnostics.Error("MissionScope(" + _name + ").DeleteObject", ex);
+                Diagnostics.Error("MissionScope(" + _name + ").CleanupObject", ex);
             }
+        }
+
+        private bool MarksInsteadOfDeleting(int handle)
+        {
+            return _cleanupMode == CleanupMode.MarkAsNoLongerNeeded ||
+                _kept.Contains(handle);
         }
 
         private void TryRemovePickup(Pickup pickup)

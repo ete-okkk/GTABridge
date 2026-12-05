@@ -149,6 +149,31 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
+        public void MissionScopeCleanupModeIsExplicitAndPerEntity()
+        {
+            using (MissionScope scope = MissionScope.Begin("mode"))
+            {
+                // Sanny's default: clean everything at once.
+                Assert.Equal(CleanupMode.Delete, scope.CleanupMode);
+
+                // Keep() overrides the mode for one entity; a default entity is not registered.
+                Assert.Same(scope, scope.Keep(default(Ped)));
+                Assert.Same(scope, scope.Keep(default(Car)));
+                Assert.Same(scope, scope.Keep(default(MapObject)));
+
+                scope.CleanupMode = CleanupMode.MarkAsNoLongerNeeded;
+                Assert.Equal(CleanupMode.MarkAsNoLongerNeeded, scope.CleanupMode);
+            }
+        }
+
+        [Fact]
+        public void MissionScopeBeginTakesTheCleanupMode()
+        {
+            using (MissionScope scope = MissionScope.Begin("mode", CleanupMode.MarkAsNoLongerNeeded))
+                Assert.Equal(CleanupMode.MarkAsNoLongerNeeded, scope.CleanupMode);
+        }
+
+        [Fact]
         public void MissionScopeDoesNotCaptureAnotherScriptsWork()
         {
             TestScript owner = new TestScript();
