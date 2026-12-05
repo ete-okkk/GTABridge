@@ -209,16 +209,16 @@ dotnet new install $tpl.FullName
 dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
 ```
 
-La plantilla genera un `nuget.config` que apunta a `..\artifacts`, así que un proyecto creado
-en la **raíz** del repo (`SDK\MiMod`) restaura sin tocar nada. Si lo creas en otra carpeta, pásale
-la ruta absoluta:
+La plantilla añade `..\artifacts` como fuente adicional **solo si la carpeta existe**, así que un
+proyecto creado en la **raíz** del repo (`SDK\MiMod`) restaura sin tocar nada. Si lo creas en otra
+carpeta, pásale la ruta absoluta:
 
 ```powershell
 dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 ```
 
-En ambos casos, el proyecto trae `PackageReference GTABridge.VC`, `Plugin.cs`, `nuget.config`,
-`.gitignore` y `local.props.example`. DespuÃ©s:
+En ambos casos, el proyecto trae `PackageReference GTABridge.VC`, `Plugin.cs`, `.gitignore` y
+`local.props.example`. DespuÃ©s:
 
 ```powershell
 cd MiMod
@@ -240,6 +240,10 @@ El `.csproj` **completo** es esto:
 
     <AssemblyName>MiMod.net</AssemblyName>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="Exists('..\artifacts')">
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);..\artifacts</RestoreAdditionalProjectSources>
   </PropertyGroup>
 
   <ItemGroup>
@@ -323,27 +327,38 @@ $tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtabridge-plugin -n MiMod            # en la raíz: nuget.config -> ..\artifacts
+dotnet new gtabridge-plugin -n MiMod            # en la raíz: ..\artifacts se añade si existe
 cd MiMod
 Copy-Item local.props.example local.props       # y edita la carpeta de plugins del juego
 dotnet build -t:Deploy
 ```
 
 Si el proyecto no vive dentro del repo, fija la carpeta de paquetes al crearlo
-(`--Artifacts C:\ruta\al\SDK\artifacts`) o edita el `nuget.config` que genera la plantilla:
+(`--Artifacts C:\ruta\al\SDK\artifacts`). La plantilla escribe esa ruta en el `.csproj` y solo
+añade la fuente si la carpeta existe:
 
 ```xml
-<configuration>
-  <packageSources>
-    <add key="gtabridge-local" value="C:\ruta\al\SDK\artifacts" />
-  </packageSources>
-</configuration>
+<PropertyGroup Condition="Exists('C:\ruta\al\SDK\artifacts')">
+  <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);C:\ruta\al\SDK\artifacts</RestoreAdditionalProjectSources>
+</PropertyGroup>
 ```
 
-Es un `nuget.config` **de proyecto**: no toca la configuración global de NuGet. Cuando el paquete se
-publique en nuget.org, borra la entrada `gtabridge-local`. El resto de dependencias (`EasyHook`,
-`System.*`) siguen viniendo de nuget.org; "offline" aquí significa *sin publicar GTABridge*, no
-sin red.
+No hay `nuget.config`: no se toca la configuración global de NuGet, y cuando el paquete esté en
+nuget.org el proyecto restaura de allí aunque `artifacts\` no exista. El resto de dependencias
+(`EasyHook`, `System.*`) siguen viniendo de nuget.org; "offline" aquí significa *sin publicar
+GTABridge*, no sin red.
+
+### Onboarding desde nuget.org (cuando esté publicado)
+
+```powershell
+dotnet new install GTABridge.VC.Templates
+dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
+cd MiMod
+Copy-Item local.props.example local.props
+dotnet build -t:Deploy
+```
+
+El proyecto restaura `GTABridge.VC` de nuget.org; no hace falta `artifacts\`.
 
 ---
 

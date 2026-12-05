@@ -13,7 +13,7 @@ $tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtabridge-plugin -n MiMod        # en la raíz del repo: nuget.config usa ..\artifacts
+dotnet new gtabridge-plugin -n MiMod        # en la raíz del repo: ..\artifacts se añade si existe
 cd MiMod
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins del juego
 dotnet build -t:Deploy
@@ -26,7 +26,7 @@ dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 ```
 
 La plantilla genera el `.csproj` (con `PackageReference` a `GTABridge.VC`), `Plugin.cs`,
-`nuget.config`, `dev.ps1`, `.gitignore`, `local.props.example` y un README con los pasos. Parámetros:
+`dev.ps1`, `.gitignore`, `local.props.example` y un README con los pasos. Parámetros:
 `-n` (nombre), `--Author` (autor del mod), `--Game vc` y `--Artifacts` (carpeta con los paquetes
 locales; por defecto `..\artifacts`).
 
@@ -37,5 +37,5 @@ dotnet new install GTABridge.VC.Templates
 dotnet new gtabridge-plugin -n MiMod
 ```
 
-En ese caso borra la entrada `gtabridge-local` de `nuget.config` para que el proyecto use el feed
-público.
+El proyecto restaura de nuget.org. Si quieres usar los `.nupkg` locales, pásalos con
+`--Artifacts` al crear el proyecto.

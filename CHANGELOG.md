@@ -25,10 +25,10 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 ### Onboarding offline desde paquetes locales (2026-12-05)
 
-- **La plantilla genera `nuget.config`** con `artifacts\` como fuente local, para que
-  `dotnet restore` encuentre `GTABridge.VC` aunque el paquete no esté en nuget.org. Parámetro
-  `--Artifacts` (por defecto `..\artifacts`) para proyectos creados fuera del repo; la fuente es de
-  proyecto y no toca la configuración global de NuGet.
+- **La plantilla añade `artifacts\` como fuente adicional solo si la carpeta existe** (parámetro
+  `--Artifacts`, por defecto `..\artifacts`), sin `nuget.config`: un proyecto creado desde nuget.org
+  restaura aunque `artifacts\` no exista, y uno creado en el repo encuentra los `.nupkg` locales. La
+  fuente es de proyecto y no toca la configuración global de NuGet.
 - **Flujo documentado en orden:** `.\pack.ps1` → `dotnet new install <nupkg local>` →
   `dotnet new gtabridge-plugin` → `dotnet build -t:Deploy`, en `docs/build.md` §7–§8, quickstart,
   plantilla, tutorial, `README` y los README de los paquetes. `pack.ps1` imprime los dos comandos

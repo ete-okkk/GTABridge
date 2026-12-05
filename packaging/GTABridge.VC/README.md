@@ -17,8 +17,8 @@ SDK en C# para crear plugins de **GTA Vice City 1.0 EN** (wrapper de plugin-sdk)
 </Project>
 ```
 
-> Todavía no está publicado en nuget.org: añade `artifacts\` como fuente local (o usa la plantilla,
-> que genera el `nuget.config`). Ver `docs/build.md` §8.
+> Si trabajas desde el repo, añade `artifacts\` como fuente local (la plantilla lo hace sola si la
+> carpeta existe) o usa el paquete publicado en nuget.org. Ver `docs/build.md` §8.
 
 - El assembly sale como `<Nombre>.net.dll` sin configurar nada: el loader solo busca `*.net.dll`.
 - `dotnet build` compila. `dotnet build -t:Deploy` copia el plugin **y** el runtime

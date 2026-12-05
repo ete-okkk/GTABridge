@@ -1987,8 +1987,8 @@ wrapper o `CoveredBy`, **608 sin clase** fuera (son los que C# ya cubre: `if`, `
 `Math`), los **18 excluidos** con motivo (`Credits` 3 + `Math` 15) y **0 opcodes `>= 0A00`** (las
 extensiones de CLEO Redux no se importan; el SDK no depende de CLEO). Sin huecos.
 
-**Onboarding offline cerrado.** La plantilla genera un `nuget.config` con `artifacts\` como fuente
-local (parámetro `Artifacts`, por defecto `..\artifacts`) y el flujo está documentado en
+**Onboarding offline cerrado.** La plantilla añade `artifacts\` como fuente adicional solo si la
+carpeta existe (parámetro `Artifacts`, por defecto `..\artifacts`, sin `nuget.config`) y el flujo está documentado en
 `docs/build.md` §7–§8, quickstart, plantilla, tutorial, `README` y los README de los paquetes.
 Validado con caché NuGet vacía y hive de plantillas aislado, dentro y fuera del repo, con 0 errores
 de restore/build; el tutorial ya crea el ped en `Player.Local.Position`.

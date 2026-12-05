@@ -88,22 +88,28 @@ with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`; it is publ
 
 ## Start a new mod
 
-`GTABridge.VC` is **not on nuget.org yet**, so build the local packages and install the template from
-`artifacts\`:
+Install the template from nuget.org:
+
+```powershell
+dotnet new install GTABridge.VC.Templates
+dotnet new gtabridge-plugin -n MiMod --Author "Your name"
+cd MiMod
+dotnet build -t:Deploy
+```
+
+If you work from a clone, the template also picks up the local `artifacts\` folder when it exists:
 
 ```powershell
 .\pack.ps1
 $tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
-
 dotnet new gtabridge-plugin -n MiMod --Author "Your name"
-cd MiMod
-dotnet build -t:Deploy
 ```
 
-A project created at the repo root restores `GTABridge.VC` from `..\artifacts` thanks to the
-generated `nuget.config`. Outside the repo, pass `--Artifacts C:\path\to\SDK\artifacts`.
+A project created at the repo root restores `GTABridge.VC` from `..\artifacts` because the template
+adds that folder as a local source when it exists. Outside the repo, pass
+`--Artifacts C:\path\to\SDK\artifacts`.
 
 It generates the `.csproj` (with the `GTABridge.VC` package), `Plugin.cs`, `.gitignore` and
 `local.props.example`. Details: [`docs/build.md`](docs/build.md) §7.

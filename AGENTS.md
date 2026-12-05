@@ -60,8 +60,9 @@ y sus métodos llaman a las funciones del binario.
   repasada el 2026-12-05** contra la API actual (quickstart/plantilla con `dotnet`, tutorial y
   ejemplos con `Game`/`Gameplay`/`MissionScope`, teclas vivas) y el **presupuesto de rendimiento**
   documentado (64 KB/frame, configurable con `GTABRIDGE_SMOKE_MAX_ALLOC_KB`; referencia 3.176 B/frame).
-  El **onboarding offline quedó cerrado el 2026-12-05**: la plantilla genera un `nuget.config` con
-  `artifacts\` como fuente local (parámetro `Artifacts`), documentado en `docs/build.md` §7–§8,
+  El **onboarding offline quedó cerrado el 2026-12-05**: la plantilla añade `artifacts\` como fuente
+  adicional solo si la carpeta existe (parámetro `Artifacts`, sin `nuget.config`), documentado en
+  `docs/build.md` §7–§8,
   quickstart, plantilla, tutorial, `README` y los README de los paquetes; validado con caché NuGet
   vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** cerrar la
   identidad y **publicar `GTABridge.VC` y `GTABridge.VC.Templates` en nuget.org**; la prueba del

@@ -245,8 +245,9 @@ con evidencia).
   seis plugins en `recomendaciones`, `arquitectura.md` y `build.md`. La evidencia en partida es
   `gtasdk-2026-12-05_133726.log` (238 B/frame, `ok asignaciones por frame < 64 KB`).
 - [x] ~~**Onboarding offline desde los paquetes locales.**~~ **Cerrado el 2026-12-05.** La plantilla
-  genera un `nuget.config` con la fuente local y un parámetro `Artifacts` (por defecto
-  `..\artifacts`); el flujo completo está en `docs/build.md` §7–§8, quickstart, plantilla, tutorial,
+  añade `artifacts\` como fuente adicional solo si la carpeta existe y un parámetro `Artifacts` (por
+  defecto `..\artifacts`), sin `nuget.config`; el flujo completo está en `docs/build.md` §7–§8,
+  quickstart, plantilla, tutorial,
   `README` y los README de los dos paquetes. El tutorial usa `Player.Local.Position` para que el ped
   aparezca junto al jugador. Validado con `NUGET_PACKAGES` vacío y hive de plantillas aislado,
   instalando el `.nupkg` de plantilla desde `artifacts\`: proyecto en la raíz del repo

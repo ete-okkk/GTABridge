@@ -472,8 +472,9 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   `[Sanny]` y las 173 firmas curadas por reflexión: **810/810** en alcance, **608 sin clase** fuera
   (redundantes con C#), **18 excluidos** (`Credits`/`Math`) y **0 opcodes `>= 0A00`** (las
   extensiones de CLEO Redux no se importan). Sin huecos.
-- **Onboarding offline: ✅ cerrado el 2026-12-05.** La plantilla genera un `nuget.config` que apunta
-  a `artifacts\` (parámetro `Artifacts`, por defecto `..\artifacts`) y el flujo completo está en
+- **Onboarding offline: ✅ cerrado el 2026-12-05.** La plantilla añade `artifacts\` como fuente
+  adicional solo si la carpeta existe (parámetro `Artifacts`, por defecto `..\artifacts`, sin
+  `nuget.config`) y el flujo completo está en
   `docs/build.md` §7–§8, quickstart, plantilla, tutorial, `README` y los README de los paquetes.
   Validado con caché NuGet vacía y hive de plantillas aislado, dentro y fuera del repo, con 0 errores
   de restore/build. El tutorial ya crea el ped en `Player.Local.Position`.

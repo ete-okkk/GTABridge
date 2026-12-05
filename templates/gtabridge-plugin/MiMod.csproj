@@ -17,6 +17,15 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
+  <PropertyGroup Condition="Exists('ARTIFACTS_PATH')">
+    <!--
+      Fuente local opcional: si la carpeta existe (el `artifacts\` del repo, o la que pases
+      con la opcion Artifacts), se anade como fuente adicional. Fuera del repo no existe y
+      el proyecto restaura de nuget.org sin fallar por una ruta local ausente.
+    -->
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);ARTIFACTS_PATH</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Las referencias de framework no viajan por NuGet; el paquete tambien las anade,
          pero declararlas evita fallos en el primer build. -->

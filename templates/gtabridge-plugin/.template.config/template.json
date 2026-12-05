@@ -31,7 +31,7 @@
     "Artifacts": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Carpeta con los .nupkg locales de GTABridge (por defecto ..\\artifacts).",
+      "description": "Carpeta con los .nupkg locales; si existe se añade como fuente (por defecto ..\\artifacts).",
       "defaultValue": "..\\artifacts",
       "replaces": "ARTIFACTS_PATH"
     }

@@ -3,21 +3,13 @@
 Creado con la plantilla de [GTABridge](../docs/build.md). El juego objetivo es **GTA Vice City
 1.0 EN**.
 
-## Antes de compilar: paquetes locales
+## Antes de compilar: paquetes
 
-`GTABridge.VC` todavía no está publicado en nuget.org. Este proyecto trae un `nuget.config` que
-busca los `.nupkg` en `..\artifacts` (la salida de `.\pack.ps1`). Si creaste el proyecto en la
-**raíz** del repo del SDK, ya apunta bien. Si lo creaste en otra carpeta, pásale la ruta al
-generarlo:
+`GTABridge.VC` está en nuget.org. Si además existe una carpeta `..\artifacts` (la salida de
+`.\pack.ps1` en el repo del SDK, o la que pases con `--Artifacts`), el `.csproj` la añade como
+fuente adicional; si no existe, el proyecto restaura de nuget.org sin fallar.
 
-```powershell
-dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
-```
-
-O edita `nuget.config` y pon esa ruta en `value`. Cuando uses el paquete publicado en nuget.org,
-borra la entrada `gtabridge-local`.
-
-Secuencia completa desde el repo del SDK, sin publicar nada:
+Secuencia completa usando los paquetes locales del repo:
 
 ```powershell
 .\pack.ps1
@@ -25,6 +17,12 @@ dotnet new install (Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1).FullName
 dotnet new gtabridge-plugin -n MiMod
 cd MiMod
+```
+
+Si creaste el proyecto fuera del repo y quieres usar esos `.nupkg`, pasa la ruta:
+
+```powershell
+dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 ```
 
 ## Compilar y desplegar

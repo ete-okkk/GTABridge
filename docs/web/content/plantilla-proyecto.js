@@ -37,11 +37,11 @@ cd MiMod
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins
 dotnet build -t:Deploy
 `}
-<p>La plantilla genera <code>MiMod.csproj</code>, <code>Plugin.cs</code>, <code>nuget.config</code>,
-<code>.gitignore</code>, <code>local.props.example</code> y <code>README.md</code>. El assembly sale
-como <code>MiMod.net.dll</code>: el loader solo carga <code>*.net.dll</code>.</p>
-<p>El <code>nuget.config</code> generado añade <code>..\artifacts</code> como fuente local (solo para
-ese proyecto), así que un proyecto creado en la <b>raíz</b> del repo restaura
+<p>La plantilla genera <code>MiMod.csproj</code>, <code>Plugin.cs</code>, <code>.gitignore</code>,
+<code>local.props.example</code> y <code>README.md</code>. El assembly sale como
+<code>MiMod.net.dll</code>: el loader solo carga <code>*.net.dll</code>.</p>
+<p>El <code>.csproj</code> añade <code>..\artifacts</code> como fuente adicional <b>solo si la
+carpeta existe</b>, así que un proyecto creado en la <b>raíz</b> del repo restaura
 <code>GTABridge.VC</code> sin tocar la configuración global de NuGet. Si creas el proyecto en otra
 carpeta, pasa la ruta absoluta:</p>
 ${Docs.bash`
@@ -53,7 +53,6 @@ ${Docs.text`
 MiMod\\
 ├── MiMod.csproj
 ├── Plugin.cs
-├── nuget.config         <- fuente local ..\\artifacts
 ├── local.props          <- GTABRIDGE_GAME_FOLDER (no se versiona)
 └── bin\\Debug\\MiMod.net.dll
 `}
@@ -72,6 +71,10 @@ ${Docs.xml`
     <!-- El loader solo carga *.net.dll. -->
     <AssemblyName>MiMod.net</AssemblyName>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="Exists('..\artifacts')">
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);..\artifacts</RestoreAdditionalProjectSources>
   </PropertyGroup>
 
   <ItemGroup>

@@ -80,7 +80,8 @@ dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no est
 - **`pack.ps1`** compila `GTABridge` en Release con documentación XML y empaqueta
   `GTABridge.VC` + `GTABridge.VC.Templates`. La plantilla vive en `templates/gtabridge-plugin/`
   y se prueba con `dotnet new install .\artifacts\...nupkg`; el proyecto generado trae un
-  `nuget.config` que apunta a `..\artifacts` (el SDK aún no está en nuget.org).
+  fuente local `..\artifacts` que solo se añade si la carpeta existe (el SDK aún no está en
+  nuget.org).
 - **`Deploy`** es el único camino a la carpeta del juego y **no** se ejecuta al compilar. Destino:
   `GameFolder` = variable de entorno **`GTABRIDGE_GAME_FOLDER`** o `local.props` en la raíz (gitignored;
   copiar de `local.props.example`). Apunta a la **carpeta de plugins** (`<juego>\GTABridge`).
@@ -466,7 +467,8 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   borrar `obj/` (o subir la versión). No es un problema del usuario final.
 - **Plantilla:** los símbolos se llaman `Author`/`Game`, así que las opciones son `--Author` y
   `--Game`. Con el símbolo en minúscula, `dotnet new` lo expone como `--param:author`.
-- **Probar el paquete sin publicar:** `artifacts/` como fuente local en el `nuget.config` del mod.
+- **Probar el paquete sin publicar:** `artifacts/` como fuente adicional en el `.csproj` del mod
+  (`RestoreAdditionalProjectSources`).
   El criterio de aceptación (Fase 2) es `dotnet new` → `dotnet build` → `-t:Deploy` → el log
   muestra el plugin cargado.
 

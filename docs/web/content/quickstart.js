@@ -31,7 +31,7 @@ dotnet new install $tpl.FullName
 dotnet new gtabridge-plugin -n MiMod
 `}
   La plantilla ya trae <code>net48</code>/<code>x86</code>, la referencia a
-  <code>GTABridge.VC</code>, un <code>nuget.config</code> que apunta a <code>..\artifacts</code> y
+  <code>GTABridge.VC</code>, la fuente local <code>..\artifacts</code> (solo si la carpeta existe) y
   el despliegue. Ver <a href="#/plantilla-proyecto">Plantilla de proyecto</a>.
 </div>
 
