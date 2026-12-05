@@ -422,7 +422,10 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - **Benchmark en partida**: `GTASDKNET.Smoke` mide las asignaciones gestionadas de 120 frames de
   juego real (tras 60 de warmup y sólo cuando ya terminaron las comprobaciones) con
   `GC.GetAllocatedBytesForCurrentThread()` y las reporta como `asignaciones en juego: N B en 120
-  frames (X B/frame)`. Es la cifra que incluye el SDK + el HUD de los mods cargados.
+  frames (X B/frame)`. Es la cifra que incluye el SDK + el HUD de los mods cargados. La puerta es
+  **< 64 KB/frame** (se puede apretar con `GTASDK_SMOKE_MAX_ALLOC_KB`); la referencia medida es
+  **3.176 B/frame** con seis plugins, y el log imprime el presupuesto junto a la medida. Una
+  regresión por frame (array o `string` reconstruido) se ve como decenas de KB.
 - **Roslyn fuera de proceso** (`SourceCompiler`): las fuentes `.cs` en caliente ya **no** están
   limitadas a C# 5. `SourceCompiler` busca, por orden, `GTASDK_CSC` (override), el `csc.exe` de
   Roslyn de Visual Studio/MSBuild (`…\MSBuild\Current\Bin\Roslyn\csc.exe`, corre sobre .NET

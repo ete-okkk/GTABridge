@@ -31,7 +31,7 @@ todos los headers de <code>plugin_vc/game_vc/</code> tienen wrapper.</p>
 
 <h2>Jugador, cámara, armas, HUD</h2>
 <ul>
-  <li><code>CPlayerInfo</code> / <code>CWorld.Players</code>, <code>CWanted</code>, <code>CPedStats</code>, <code>CPedType</code>.</li>
+  <li><code>CPlayerInfo</code> / <code>CWorld.GetPlayer(i)</code>, <code>CWanted</code>, <code>CPedStats</code>, <code>CPedType</code>.</li>
   <li><code>CCamera</code> / <code>CCam</code>, <code>CCam</code>, fade, shake, motion blur.</li>
   <li><code>CWeapon</code> / <code>CWeaponInfo</code>, <code>CDamageManager</code>, <code>CBulletInfo</code>, <code>CShotInfo</code>.</li>
   <li><code>CFont</code>, <code>CSprite2d</code>, <code>CText</code> (GXT), <code>CHud</code>, <code>CMenuManager</code>.</li>

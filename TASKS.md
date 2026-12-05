@@ -5,9 +5,10 @@
 > la lista de trabajo.
 >
 > **Última actualización:** 2026-12-05 (estado `Verified` por comando y smoke por familia cerrados
-> en partida; **90 comandos** con log).
+> en partida; **90 comandos** con log; web repasada y presupuesto de rendimiento documentado).
 >
-> **Siguiente tarea:** repaso de la web contra la API actual y presupuesto de rendimiento — §6.2.
+> **Siguiente tarea:** criterio de cierre de la Fase 4: que un junior escriba el script de 30 líneas
+> con la documentación en **< 15 minutos** — §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -224,10 +225,19 @@ con evidencia).
   `verified-candidate` nuevos pasaron a `spec/verified.json`: `SET_CHAR_HEALTH`, `PRINT`,
   `GET_OBJECT_HEADING`, `SET_OBJECT_HEADING`, `DISPLAY_ONSCREEN_TIMER` y `CLEAR_ONSCREEN_TIMER`.
   `typed.commands` queda en **90 `Verified`** / 147 `Ported` / 573 `Generated`.
-- [ ] **Repaso de la web contra la API actual**: quickstart, recetas y ejemplos con `Model.*`, sin
-  teclas retiradas y con el ciclo de vida de `MissionScope` explicado.
-- [ ] **Presupuesto de rendimiento**: convertir los 3.176 B/frame medidos en una comprobación
-  repetible (smoke o test) y documentar el límite de 64 KB/frame.
+- [x] ~~**Repaso de la web contra la API actual**~~ **Cerrado el 2026-12-05**: quickstart y
+  plantilla alineados con `dotnet build`/`-t:Deploy` y `dotnet new gtasdk-vc-plugin`; `api.json`
+  regenerado (446 tipos, incluye `World.SetAllowHurricanes` que faltaba); tutorial con la fachada
+  `Game` + script de 30 líneas con `MissionScope`; corregidos `Common` (mayúscula), retorno de
+  `FindPlayerSpeed`, `CStats.PedsKilledOfThisType`, `CWorld.Players`, `ScriptString` en
+  `Scripting`, `CSprite2d.DrawRect(ref CRect, ...)`, `ref new CRGBA(...)` y `CText.CKeyEntry`;
+  ejemplos actualizados a las teclas vivas
+  (J/K/L/O, F12/F4/H, F9/F10/Y/X/U) y `VCTerritory` sustituido por `VCGameplayDemo`.
+- [x] ~~**Presupuesto de rendimiento**~~ **Cerrado el 2026-12-05**: el smoke ya fallaba por encima
+  de 64 KB/frame; ahora imprime el presupuesto junto a la medida, lo deja configurar con
+  `GTASDK_SMOKE_MAX_ALLOC_KB` (por defecto 64) y documenta la referencia de **3.176 B/frame** con
+  seis plugins en `recomendaciones`, `arquitectura.md` y `build.md`. La evidencia en partida es
+  `gtasdk-2026-12-05_133726.log` (238 B/frame, `ok asignaciones por frame < 64 KB`).
 - [ ] **Criterio de cierre de la fase:** un junior escribe, solo con la documentación, un script de
   30 líneas que crea un ped con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
 

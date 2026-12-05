@@ -113,6 +113,25 @@ namespace GTASDKNET.Smoke
         // own strings do not pollute the sample.
         private const int AllocationWarmupFrames = 60;
         private const int AllocationSampleFrames = 120;
+
+        /// <summary>
+        /// Gate for the steady-state frame. 64 KB catches a gross regression (an array or a
+        /// rebuilt string per event); the measured baseline is <b>3,176 B/frame</b> with six
+        /// plugins. Override with <c>GTASDK_SMOKE_MAX_ALLOC_KB</c> to tighten it on a fast
+        /// machine or relax it on a debug build.
+        /// </summary>
+        private static readonly long AllocationBudgetBytes = ReadAllocationBudget();
+
+        private static long ReadAllocationBudget()
+        {
+            string raw = Environment.GetEnvironmentVariable("GTASDK_SMOKE_MAX_ALLOC_KB");
+            int kb;
+            if (!string.IsNullOrEmpty(raw) &&
+                int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out kb) && kb > 0)
+                return kb * 1024L;
+            return 64L * 1024L;
+        }
+
         private long _allocationStartBytes;
         private int _allocationWarmup;
         private int _allocationSample;
@@ -1255,9 +1274,15 @@ namespace GTASDKNET.Smoke
                 "asignaciones en juego: {0} B en {1} frames ({2:F1} B/frame, ~{3:F1} KB/s a 30 fps)",
                 total, AllocationSampleFrames, perFrame, perFrame * 30.0 / 1024.0));
 
+            long budgetKb = AllocationBudgetBytes / 1024;
+            Report(string.Format(CultureInfo.InvariantCulture,
+                "presupuesto: {0} KB/frame (baseline historico: 3176 B/frame con 6 plugins)",
+                budgetKb));
+
             // A gross regression (a per-frame array or a rebuilt string per event) shows up
             // here as tens of KB per frame; the HUD of the mods is far below this gate.
-            Check("asignaciones por frame < 64 KB", perFrame < 65536, (int)perFrame);
+            Check("asignaciones por frame < " + budgetKb + " KB",
+                perFrame < AllocationBudgetBytes, (int)perFrame);
 
             // The run is only over once the probe reported, so the verdict is the last line.
             ReportVerdict();

@@ -38,7 +38,7 @@ GTASDKDocs.page({
 
 <h2>Empieza por aquí</h2>
 <div class="card-grid">
-  <a class="card" href="#/api-index"><h3>Referencia API</h3><p>313 clases, structs y enums con sus miembros.</p></a>
+  <a class="card" href="#/api-index"><h3>Referencia API</h3><p>446 clases, structs y enums con sus miembros.</p></a>
   <a class="card" href="#/quickstart"><h3>Quickstart</h3><p>Compila el SDK, despliega y arranca tu primer plugin.</p></a>
   <a class="card" href="#/plantilla-proyecto"><h3>Plantilla de proyecto</h3><p>El .csproj listo para copiar y pegar.</p></a>
   <a class="card" href="#/tutorial-plugin"><h3>Tu primer plugin</h3><p>Tutorial paso a paso, de cero a funcionar.</p></a>
@@ -65,6 +65,7 @@ GTASDKDocs.page({
   <li><b>Enganchar funciones nativas</b> (detours) y llamar al original, con <code>Memory.HookEx</code>.</li>
   <li><b>Suscribirte a eventos</b> por frame y de ciclo de juego (<code>GameEvents</code>).</li>
   <li><b>Ejecutar opcodes de script</b> desde .NET (<code>Scripting.Invoke</code>) y manipular variables globales/locales.</li>
+  <li><b>Escribir scripts estilo Sanny</b> con <code>GTASDK.Gameplay</code>: <code>Script</code>, <code>Wait</code>, <code>Ped</code>, <code>Car</code>, <code>Model</code>, <code>Streaming</code>, <code>Text</code> y limpieza con <code>MissionScope</code>.</li>
   <li><b>Crear entidades</b> (vehículos, objetos, peds) usando las fábricas correctas.</li>
   <li><b>Dibujar</b> HUD propio con <code>CFont</code>/<code>CSprite2d</code> o un overlay <b>Direct3D 8</b>.</li>
 </ul>
@@ -86,7 +87,7 @@ public class MiPlugin : VCPlugin
     {
         if (IsKeyJustPressed(Keys.F5))
         {
-            CPlayerPed ped = CPlayerPed.FindPlayerPed();
+            CPed ped = CPed.FindPlayerPed();
             Console.WriteLine($"vida = {ped.Health}");
         }
     }
@@ -102,7 +103,7 @@ public class MiPlugin : VCPlugin
   <span class="callout-title">Convención de nombre</span>
   Un plugin precompilado debe llamarse <code>X.net.dll</code> y colocarse en la carpeta
   <code>GTASDK.NET</code> del juego. El loader también compila fuentes <code>.cs</code>/<code>.vb</code>
-  en caliente (C# 5).
+  en caliente (C# moderno con Roslyn; si no hay toolchain, C# 5).
 </div>
 
 <h2>Cobertura actual</h2>

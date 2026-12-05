@@ -94,8 +94,9 @@ for (int i = 0; i < found; i++)
 
 <h2>Jugador y su vehículo</h2>
 ${Docs.csharp`
-CVehicle v = common.FindPlayerVehicle();   // null si va a pie
-CVector  speed = common.FindPlayerSpeed();
+CVehicle v = Common.FindPlayerVehicle();   // null si va a pie
+IntPtr   speedPtr = Common.FindPlayerSpeed();
+CVector  speed = Memory.ReadVector(speedPtr.ToInt32());
 `}
 
 <h2>Ver también</h2>

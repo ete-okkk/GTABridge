@@ -13,7 +13,7 @@ GTASDKDocs.page({
 <table>
   <thead><tr><th>Término</th><th>Definición</th></tr></thead>
   <tbody>
-    <tr><td><b>Dirección / offset</b></td><td>Posición de un dato o función en el ejecutable. En VC 1.0 EN, <code>0x4BC120</code> es <code>common.FindPlayerPed</code>.</td></tr>
+    <tr><td><b>Dirección / offset</b></td><td>Posición de un dato o función en el ejecutable. En VC 1.0 EN, <code>0x4BC120</code> es <code>Common.FindPlayerPed</code>.</td></tr>
     <tr><td><b>RVA</b></td><td><i>Relative Virtual Address</i>: dirección relativa a la base de la imagen.</td></tr>
     <tr><td><b>BaseAddress</b></td><td>En los wrappers, la dirección nativa del objeto al que apuntan.</td></tr>
     <tr><td><b>Layout / stride</b></td><td>Cómo están colocados los campos en memoria y cuánto ocupa cada elemento de un array.</td></tr>

@@ -45,7 +45,7 @@ bool ok = r.ConditionResult;
     <tr><td><code>byte</code>, <code>sbyte</code>, <code>bool</code></td><td>0x04</td><td>1</td></tr>
     <tr><td><code>short</code>, <code>ushort</code></td><td>0x05</td><td>2</td></tr>
     <tr><td><code>float</code>, <code>double</code></td><td>0x06</td><td>4</td></tr>
-    <tr><td><code>string</code> / <code>ScriptString</code></td><td>—</td><td>8 (sin tag)</td></tr>
+    <tr><td><code>ScriptString</code></td><td>—</td><td>8 (sin tag, 7 caracteres + NUL)</td></tr>
   </tbody>
 </table>
 <p>Cualquier otro tipo lanza <code>NotSupportedException</code>.</p>
@@ -74,16 +74,19 @@ int lv = CTheScripts.Locals(script, 3);
 </div>
 
 <h2>Strings</h2>
-<p>Los opcodes de texto (<code>PRINT_NOW</code>, <code>PRINT_BIG</code>…) copian la cadena, así que
-es seguro pasar un <code>string</code>. Límite: <b>7 caracteres</b>.</p>
+<p>Los argumentos de texto de un opcode son <code>ScriptString</code> (8 bytes fijos: 7 caracteres +
+NUL). Un <code>string</code> crudo <b>no</b> está admitido: <code>WriteArgument</code> lanza
+<code>NotSupportedException</code>. Envuelve siempre el texto:</p>
 ${Docs.csharp`
-Scripting.Invoke((short)ScriptCommands.PRINT_NOW, "HOLA", 1000, 1);
+// 3 argumentos: clave GXT, duración y flag (PRINT_NOW = 0xBC)
+Scripting.Invoke((short)ScriptCommands.PRINT_NOW,
+    new ScriptString("M_PASS"), 1000, 1);
 `}
 <div class="callout warn">
   <span class="callout-title">El texto on-screen debe ser una clave GXT</span>
   <code>PRINT_NOW</code> resuelve el texto contra la tabla GXT; si no coincide con una clave, no se
-  ve. Para texto arbitrario, dibuja con <code>CFont</code> o usa <code>CMessages</code> con un
-  buffer nativo persistente.
+  ve. Para texto arbitrario usa <code>Text.Print("...", 5000)</code> (buffer nativo persistente) o
+  dibuja con <code>CFont</code>.
 </div>
 
 <h2>CRunningScript — hilos de script</h2>

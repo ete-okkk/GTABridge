@@ -461,7 +461,12 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 - **Modelos tipados en todo lo público**: `Ped.Create(Model.Male01, pos)`, no `"male01"` (§2.7.1).
 - **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2). ✅
   **Cerrado en partida el 2026-12-04** (`CleanupMode` + `Keep`, demo 0.9.5, tecla **Y**).
-- `docs/web/api.json` al día, presupuesto de rendimiento y `AGENTS.md` actualizado.
+- **Web y presupuesto de rendimiento: ✅ cerrados offline el 2026-12-05.** `api.json` regenerado
+  (446 tipos), quickstart/plantilla alineados con `dotnet` y la plantilla `dotnet new`, tutorial y
+  ejemplos con `Game`/`Gameplay`/`MissionScope` y las teclas vivas. El smoke imprime el presupuesto
+  de **64 KB/frame** (configurable con `GTASDK_SMOKE_MAX_ALLOC_KB`) junto a la medida y documenta la
+  referencia de **3.176 B/frame**; se mantiene la evidencia en partida
+  `gtasdk-2026-12-05_133726.log` (238 B/frame).
 - **Criterio:** un junior escribe, solo con la documentación, un script de 30 líneas que crea un ped
   con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
 

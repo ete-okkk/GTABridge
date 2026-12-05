@@ -35,7 +35,7 @@ CPlayerPed ped = CPed.FindPlayerPed();
 ped.Placement.pos = target;
 
 // Si va en coche, mueve el coche en su lugar
-CVehicle v = common.FindPlayerVehicle();
+CVehicle v = Common.FindPlayerVehicle();
 if (v != null) v.Placement.pos = target;
 `}
 

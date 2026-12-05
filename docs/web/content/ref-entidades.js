@@ -33,9 +33,11 @@ CEntity
 
 <h2>Crear un wrapper</h2>
 <p>Todos los constructores aceptan un <code>IntPtr</code>. Nunca instancies con
-<code>new CPed()</code> sin dirección: estarías apuntando a la dirección 0.</p>
+<code>new CPed()</code> sin dirección: estarías apuntando a la dirección 0. Para envolver una entidad
+que ya existe, parte de su <code>BaseAddress</code>:</p>
 ${Docs.csharp`
-CPed ped = new CPed((IntPtr)0x94AD28);          // apuntando a una dirección conocida
+CPed ped = CPed.FindPlayerPed();                // envuelve el ped del jugador
+CPed copia = new CPed((IntPtr)ped.BaseAddress);  // mismo objeto nativo
 CVehicle veh = CVehicle.Create(210, 0);         // <- la forma correcta de CREAR una entidad
 `}
 
@@ -81,7 +83,7 @@ CVector fwd = v.Placement.at;     // vector "hacia delante" (offset 0x10 de la m
     <tr><td><code>Objective</code>, <code>ObjectiveEntity</code>, <code>ObjectiveVehicle</code></td><td>Qué está haciendo y hacia qué.</td></tr>
     <tr><td><code>PedType</code></td><td>Tipo (CIVMALE, COP, GANG1…).</td></tr>
     <tr><td><code>AnswerMobile()</code></td><td>Responde al teléfono.</td></tr>
-    <tr><td><code>CPed.FindPlayerPed()</code></td><td>Atajo: ped del jugador 1 (equivalente a <code>common.FindPlayerPed</code>).</td></tr>
+    <tr><td><code>CPed.FindPlayerPed()</code></td><td>Atajo: ped del jugador 1 (equivalente a <code>Common.FindPlayerPed</code>).</td></tr>
   </tbody>
 </table>
 
@@ -114,7 +116,8 @@ CWorld.Remove(v);
 
 <h2>El jugador</h2>
 <p>El estado del jugador no está en el ped, sino en <code>CPlayerInfo</code> (array de 8 en
-<code>CWorld.Players</code>). El ped es un campo dentro de él.</p>
+<code>CWorld.PlayersAddress</code>, accesible con <code>CWorld.GetPlayer(i)</code>). El ped es un
+campo dentro de él.</p>
 ${Docs.csharp`
 CPlayerInfo p = CPlayerInfo.Player1;    // o CWorld.GetPlayer(0)
 
@@ -146,9 +149,10 @@ if (p.HasDied)    { /* ... */ }
 
 <h2>Buscar el vehículo del jugador</h2>
 ${Docs.csharp`
-CVehicle v = common.FindPlayerVehicle();
-CVector  speed = common.FindPlayerSpeed();
-CVector  coors = common.FindPlayerCoors();
+CVehicle v = Common.FindPlayerVehicle();
+IntPtr   speedPtr = Common.FindPlayerSpeed();
+CVector  speed = Memory.ReadVector(speedPtr.ToInt32());
+CVector  coors = Common.FindPlayerCoors();
 `}
 
 <h2>Ver también</h2>

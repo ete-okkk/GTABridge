@@ -40,13 +40,13 @@ if (IsKeyJustReleased(Keys.Space)) { /* ... */ }
 
 <h2>Reserva de teclas de los mods de ejemplo</h2>
 <table>
-  <thead><tr><th>Tecla</th><th>Uso</th></tr></thead>
+  <thead><tr><th>Mod</th><th>Teclas</th></tr></thead>
   <tbody>
-    <tr><td>F4</td><td>VCTrainer (ejecutar opción).</td></tr>
-    <tr><td>F5–F7</td><td>VCVehicleSpawner (anterior / siguiente / spawnear).</td></tr>
-    <tr><td>F8–F11</td><td>VCTest (banco de pruebas).</td></tr>
-    <tr><td>F9–F11</td><td>VCTerritory (overlay / recolocar / zona real).</td></tr>
-    <tr><td>F12</td><td>VCTrainer (siguiente opción).</td></tr>
+    <tr><td>VCTest</td><td><b>F1</b> (Diagnostics.Once), <b>F2</b> (recargar JSON), <b>F3</b> (pausar otros), <b>F8</b> (siguiente bloque).</td></tr>
+    <tr><td>VCTrainer</td><td><b>F12</b> (siguiente opción), <b>F4</b> (ejecutar), <b>H</b> (HUD).</td></tr>
+    <tr><td>VCVehicleSpawner</td><td><b>J</b> anterior, <b>K</b> siguiente, <b>L</b> spawnear, <b>O</b> overlay del log.</td></tr>
+    <tr><td>VCGameplayDemo</td><td><b>F9</b> montar/limpiar, <b>F10</b> cutscene, <b>Y</b> ciclo de <code>MissionScope</code>, <b>X</code> <code>UiMode</code>, <b>U</b> terminar.</td></tr>
+    <tr><td>VCGameDemo</td><td><b>F6</b> dinero + blip, <b>Shift+F6</b> curar.</td></tr>
   </tbody>
 </table>
 

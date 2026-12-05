@@ -23,8 +23,17 @@ reales al juego.</p>
 <ol>
   <li>Compila y despliega <code>VCTest.net.dll</code>.</li>
   <li>Arranca el juego, carga una partida.</li>
-  <li>Pulsa <b>F8</b> y mira la consola.</li>
+  <li>Pulsa <b>F8</b> para ejecutar el siguiente bloque y mira la consola.</li>
 </ol>
+<table>
+  <thead><tr><th>Tecla</th><th>Acción</th></tr></thead>
+  <tbody>
+    <tr><td><b>F8</b></td><td>Ejecutar el siguiente bloque de comprobaciones.</td></tr>
+    <tr><td><b>F2</b></td><td>Releer <code>VCTest.json</code> con <code>Settings.Reload</code>.</td></tr>
+    <tr><td><b>F3</b></td><td>Pausar/reanudar <code>VCTrainer</code>/<code>VCGameDemo</code>.</td></tr>
+    <tr><td><b>F1</b></td><td><code>Diagnostics.Once</code> (volcar el estado una vez).</td></tr>
+  </tbody>
+</table>
 
 <h2>Recarga de ajustes en caliente</h2>
 <p><code>VCTest</code> lee <code>VCTest.json</code> (en la carpeta de plugins) al arrancar. Si no
@@ -48,8 +57,9 @@ notepad "C:\\Program Files (x86)\\Grand Theft Auto Vice City\\GTASDK.NET\\VCTest
 </div>
 
 <h2>Convención de teclas</h2>
-<p>Para no chocar con los otros mods, <code>VCTest</code> usa <b>F2</b> (recarga de ajustes),
-<b>F8</b> (tests), <b>Insert</b> (dibujo del overlay) y <b>Delete</b> (estado del overlay); liberó
-F5–F7 para el spawner.</p>
+<p><code>VCTest</code> reserva <b>F1</b>/<b>F2</b>/<b>F3</b>/<b>F8</b>; el spawner usa
+<b>J</b>/<b>K</b>/<b>L</b>/<b>O</b>, el trainer <b>F12</b>/<b>F4</b>/<b>H</b> y
+<code>VCGameplayDemo</code> <b>F9</b>/<b>F10</b>/<b>Y</b>/<b>X</b>/<b>U</b>. Las teclas se declaran
+en <code>[PluginInfo(Hotkeys = "...")]</code> y el loader avisa de conflictos.</p>
 `
 });

@@ -4,27 +4,32 @@ GTASDKDocs.page({
   title: 'Arquitectura',
   order: 3,
   summary: 'Mapa del repositorio y flujo de arranque del loader hasta los plugins.',
-  tags: ['arquitectura', 'estructura', 'repo', 'loader', 'pluginsloader', 'main', 'flujo'],
+  tags: ['arquitectura', 'estructura', 'repo', 'loader', 'pluginsloader', 'main', 'flujo', 'iplugin'],
   body: `
 <h1>Arquitectura</h1>
 <p class="lead">Cómo está organizado el repositorio y cómo arranca todo, del <code>.asi</code> al primer tick de tu plugin.</p>
 
 <h2>Mapa del repositorio</h2>
 ${Docs.text`
-GTASDK.NET.sln
-GTASDKNET/                 <- el SDK (net48, csproj estilo antiguo)
-  Base/                    <- Memory, PluginsLoader, SourceCompiler, *Plugin, eventos, math
-  ViceCity/                <- clases VC escritas a mano
-  SanAndreas/  III/        <- casi vacíos (no tocar todavía)
-  Generated/ViceCity/      <- partial classes de offsets (CEntity, CPed, CVehicle...)
-  GTASDKNET.csproj
+GTASDK.NET.sln / GTASDK.NET.Managed.slnf   <- lo que se construye con dotnet (sin el loader)
+GTASDKNET/                 <- el SDK (SDK-style, net48, x86, C# 7.3, globs)
+  Base/                    <- Memory, PluginsLoader, SourceCompiler, Game, eventos, Settings
+  ViceCity/                <- wrappers VC escritos a mano
+  Gameplay/                <- capa de comandos y scripts: Script, Ped, Car, Model, MissionScope...
+  Generated/ViceCity/      <- partial classes generadas (offsets, campos)
+  III/  SanAndreas/        <- congelados (no tocar)
 GTASDKLoader/              <- C++/CLI: DllMain -> hilo -> GTASDK.Main.Init
-VCTest/ IIIExample/ SAExample/ VCVBExample/   <- plugins de ejemplo
-VCVehicleSpawner/          <- mod de ejemplo: spawner por nombre (F5/F6/F7)
-VCTrainer/                 <- mod de ejemplo: trainer con HUD propio (F12/F4)
-VCTerritory/               <- mod de ejemplo: territorios de bandas (F9/F10/F11)
+GTASDKNET.Tests/           <- xUnit fuera del juego
+GTASDKNET.Smoke/           <- plugin de verificación en partida
+VCGameDemo/                <- ejemplo mínimo con la fachada Game
+VCGameplayDemo/            <- ejemplo mínimo de GTASDK.Gameplay
+VCTest/ VCVehicleSpawner/ VCTrainer/   <- mods de ejemplo
+tools/                     <- Generator (offsets) y CommandGen (catálogo de Gameplay)
+templates/                 <- plantilla dotnet new gtasdk-vc-plugin
 docs/                      <- documentación (esta web y notas)
 `}
+<p>Los proyectos son <b>SDK-style</b>: cualquier <code>.cs</code> que añadas a
+<code>GTASDKNET\\</code> entra en el build sin tocar el <code>.csproj</code>.</p>
 
 <h2>Flujo de arranque</h2>
 <ol>
@@ -35,23 +40,26 @@ docs/                      <- documentación (esta web y notas)
   <li><code>PluginsLoader</code> busca <code>*.net.dll</code>, <code>*.cs</code> y <code>*.vb</code> en la carpeta.</li>
   <li><code>PluginInit()</code> corre <b>una vez por tipo base</b> (engancha el tick, instala eventos).</li>
   <li>Se construye el constructor de cada plugin y se engancha el tick del juego.</li>
-  <li>Cada frame se lanza el evento <code>GameTicking</code> (y el resto de eventos).</li>
+  <li>Cada frame se lanza <code>GameTicking</code> (y el resto de eventos).</li>
 </ol>
 
 ${Docs.text`
 GTASDKLoader.asi  ->  Main.Init()  ->  PluginsLoader  ->  PluginInit()  ->  ctor plugin  ->  GameTicking
 `}
 
-<h2>Los tres tipos base</h2>
+<h2>Tipos base</h2>
 <table>
   <thead><tr><th>Tipo base</th><th>Juego</th><th>Estado</th></tr></thead>
   <tbody>
-    <tr><td><code>GTASDK.ViceCity.VCPlugin</code></td><td>Vice City 1.0 EN</td><td><span class="badge ok">Funcional</span></td></tr>
+    <tr><td><code>GTASDK.ViceCity.VCPlugin</code> + <code>IPlugin</code></td><td>Vice City 1.0 EN</td><td><span class="badge ok">Funcional</span></td></tr>
     <tr><td><code>GTASDK.III.IIIPlugin</code></td><td>GTA III</td><td><span class="badge todo">Congelado</span></td></tr>
     <tr><td><code>GTASDK.SanAndreas.SAPlugin</code></td><td>San Andreas</td><td><span class="badge todo">Congelado</span></td></tr>
   </tbody>
 </table>
-<p>Tu plugin hereda de uno de ellos y se suscribe a sus eventos estáticos.</p>
+<p>Un plugin puede heredar de <code>VCPlugin</code> y suscribirse a <code>GameTicking</code>, o
+implementar <code>IPlugin</code> y recibir <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code>
+del loader sin suscripciones manuales. Un <code>Script</code> es un plugin más: el runtime avanza su
+<code>IEnumerator Main()</code> una vez por frame.</p>
 
 <h2>Carpeta de plugins</h2>
 <p>La carpeta de plugins es la que contiene <code>GTASDKNET.dll</code>. En el despliegue real:</p>
@@ -67,19 +75,29 @@ Vice City:  <juego>\\GTASDK.NET\\
 
 <h2>Atributos de plugin</h2>
 ${Docs.csharp`
-[PluginInfo(Author = "tu nombre", Version = "1.0")]
+[PluginInfo(
+    Id = "MiMod",
+    Name = "MiMod",
+    Author = "tu nombre",
+    Version = "1.0",
+    Game = "VC",
+    Hotkeys = "F5,F6",
+    Description = "Qué hace el mod")]
 [PluginOptions(OwnThread = false)]   // sin atributo = hilo propio
-public class MiPlugin : VCPlugin
+public class MiPlugin : VCPlugin, IPlugin
 {
-    public MiPlugin(string[] cmdLine) { /* ... */ }
+    public void OnTick() { /* ... */ }
+    public void OnDraw() { /* ... */ }
+    public void Shutdown() { }
 }
 `}
-<p>El constructor puede recibir <code>string[] cmdLine</code> o no recibir parámetros.</p>
+<p>El constructor puede recibir <code>string[] cmdLine</code> o no recibir parámetros. Declara las
+teclas en <code>Hotkeys</code>: el loader avisa si dos mods usan la misma.</p>
 
-<div class="callout warn">
-  <span class="callout-title">csproj estilo antiguo</span>
-  <code>GTASDKNET.csproj</code> no usa globs: al añadir un <code>.cs</code> hay que meter su
-  <code>&lt;Compile Include="..." /&gt;</code> a mano o no se compila.
+<div class="callout tip">
+  <span class="callout-title">No toques el loader</span>
+  <code>GTASDKLoader/</code> es C++/CLI y solo se recompila si cambia el arranque. Para el día a día
+  basta <code>dotnet build GTASDK.NET.Managed.slnf</code>.
 </div>
 `
 });

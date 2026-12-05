@@ -357,7 +357,9 @@ Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
    en el log (eventos por frame, overlay D3D8, un vehículo de cada subtipo y las asignaciones por
    frame). El veredicto **llega unos segundos después** de las comprobaciones: la sonda de
    asignaciones necesita 180 frames reales, así que no cierres ni pauses el juego en cuanto veas
-   la última comprobación (el log avisa con `midiendo asignaciones: …`).
+   la última comprobación (el log avisa con `midiendo asignaciones: …`). La puerta es
+   **< 64 KB/frame** (la referencia medida es **3.176 B/frame** con seis plugins); se puede apretar
+   con `GTASDK_SMOKE_MAX_ALLOC_KB=32` y el log imprime siempre el presupuesto vigente.
 2. Guardar y cargar partida, y entrar/salir de una cutscene. Con `GTASDK_SMOKE=guided` el log deja
    evidencia de esos pasos (`RestartGame`, el `GTAVCsf#.b` recién escrito, transiciones de cutscene y
    del estado del jugador) para adjuntar al reporte.

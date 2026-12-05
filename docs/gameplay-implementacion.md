@@ -1946,6 +1946,43 @@ ninguna línea `familias:`. Con el build desplegado, los seis candidatos nuevos 
 en `verified.json` con su log; el catálogo se regeneró y `--check`/`--self-test` siguen limpios
 (regla 12: nada se marca sin log).
 
+## 6.18 Fase 4 — repaso de la web y presupuesto de rendimiento (offline, 2026-12-05)
+
+**Qué se corrigió en la web.** El repaso se hizo contra el código actual, no contra la copia
+commiteada de `api.json`:
+
+- `api.json` estaba desfasado (376 tipos y sin `World.SetAllowHurricanes`, el comando que destapó el
+  choque `World`/`Weather`). Regenerado: **446 tipos**.
+- **Quickstart y plantilla** seguían enseñando MSBuild de VS, `ToolsVersion`/`AssemblyInfo` y
+  `AnyCPU`. Ahora reflejan el build real: `dotnet build GTASDK.NET.Managed.slnf`,
+  `-t:Deploy` con `GTASDK_GAME_FOLDER` y `dotnet new gtasdk-vc-plugin`.
+- **Tutorial** pasa a la fachada `Game`/`IPlugin` y añade el `Script` de 30 líneas con
+  `MissionScope`, que es el criterio de cierre de la fase.
+- **Errores de API:** la clase es `Common` (no `common`); `FindPlayerSpeed` devuelve un puntero a
+  `CVector`, no un `CVector`; `CStats.PedsKilledOfThisType` no existe como array (se usa
+  `Get/SetPedsKilledOfThisType`); `CWorld.Players` es `CWorld.GetPlayer(i)`/`PlayersAddress`;
+  `Scripting` solo acepta `ScriptString` (un `string` crudo lanza `NotSupportedException`, como ya
+  decía la guía de migración); `CSprite2d.DrawRect` necesita `ref CRect`; `ref new CRGBA(...)` no
+  compila (hay que declarar la variable y pasar `ref`); `CKeyEntry` es un tipo del namespace, no
+  `CText.CKeyEntry`.
+- **Ejemplos:** VCVehicleSpawner (J/K/L/O y `Game.SpawnVehicle`), VCTrainer (F12/F4/H),
+  VCTest (F1/F2/F3/F8) y `VCGameplayDemo`/`VCGameDemo` en lugar del retirado `VCTerritory`.
+
+**Presupuesto de rendimiento.** El smoke ya medía 120 frames y fallaba por encima de 64 KB/frame.
+Ahora imprime el presupuesto junto a la medida (`presupuesto: 64 KB/frame (baseline historico: 3176
+B/frame con 6 plugins)`) y se puede apretar con `GTASDK_SMOKE_MAX_ALLOC_KB`. La comprobación es
+repetible: `GTASDK_SMOKE=1` (o **F7**) y leer `asignaciones en juego`/`SMOKE OK`. La evidencia en
+partida existente es `gtasdk-2026-12-05_133726.log` (238 B/frame); el cambio es de presupuesto y
+log, no de la ruta medida.
+
+**Comprobación offline:** `node --check` de las 33 páginas, carga de todas con un stub
+(`33 páginas, 33 ids únicos, 0 errores`), `api.json` regenerado, build `-warnaserror`, **160/160**
+tests y compilación de los ejemplos completos (tutorial `IPlugin`, `Script` con `MissionScope`,
+plantilla y API nativa) contra `GTASDKNET.csproj` fuera del juego.
+
+**Siguiente:** el criterio de cierre (un junior escribe el script de 30 líneas con la documentación
+en < 15 minutos).
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):

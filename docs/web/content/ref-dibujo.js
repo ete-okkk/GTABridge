@@ -29,7 +29,8 @@ private void OnHud()
 {
     CFont.SetScale(0.9f, 1.8f);
     CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);
-    CFont.SetColor(ref new CRGBA(255, 255, 255, 255));
+    var blanco = new CRGBA(255, 255, 255, 255);
+    CFont.SetColor(ref blanco);
     CFont.PrintString(40, 60, "GTASDK.NET");
 
     // Medir para centrar (OJO: sentence = true para medir la línea completa)
@@ -38,7 +39,8 @@ private void OnHud()
 
     // Con fondo (recuadro)
     CFont.SetBackgroundOn();
-    CFont.SetBackgroundColor(ref new CRGBA(0, 0, 0, 180));
+    var fondo = new CRGBA(0, 0, 0, 180);
+    CFont.SetBackgroundColor(ref fondo);
     CFont.SetBackgroundOff();
 }
 `}
@@ -51,9 +53,10 @@ private void OnHud()
 <p>Método estático con coordenadas de pantalla. Es la misma función que usa el juego para los
 recuadros de subtítulo.</p>
 ${Docs.csharp`
-// Rectángulo simple
+// Rectángulo simple (CRect es left, top, right, bottom; el rect es inclusivo)
 var c = new CRGBA(20, 190, 210, 110);
-CSprite2d.DrawRect(100, 100, 300, 160, ref c);        // x, y, ancho, alto
+var r = new CRect(100, 100, 400, 260);               // x=100, y=100, ancho=300, alto=160
+CSprite2d.DrawRect(ref r, ref c);
 
 // Polígono (para el radar rotado, etc.)
 CSprite2d.DrawConvexPolygon(points, ref c);
@@ -73,7 +76,7 @@ sprite.Draw(10, 10, 64, 64, ref c);
 <h2>CText — GXT (texto del juego)</h2>
 ${Docs.csharp`
 string s = CText.TheText.Get("ACCURA");   // -> "Precision"
-CText.CKeyEntry e = CText.TheText.FindKey("ACCURA");
+CKeyEntry e = CText.TheText.FindKey("ACCURA");
 `}
 
 <h2>CHud y menú</h2>

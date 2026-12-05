@@ -165405,6 +165405,25 @@
     },
     {
      "kind": "method",
+     "name": "SetAllowHurricanes",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetAllowHurricanes(bool state)",
+     "isStatic": true,
+     "summary": "Sanny SET_ALLOW_HURRICANES .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetCarDensityMultiplier",
      "returns": "void",
      "params": [

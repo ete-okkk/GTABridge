@@ -137,7 +137,8 @@ CWeather.ForceWeather(Weather.Hurricane);  // transición
 <h2>Estadísticas y progreso</h2>
 ${Docs.csharp`
 int prog = CStats.GetPercentageProgress();
-CStats.PedsKilledOfThisType[(int)PedType.COP] += 1;   // array en 0x94DB64
+int cop = (int)PedType.COP;
+CStats.SetPedsKilledOfThisType(cop, CStats.GetPedsKilledOfThisType(cop) + 1);   // array en 0x94DB64
 `}
 
 <h2>Ver también</h2>

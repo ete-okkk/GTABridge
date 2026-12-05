@@ -50,8 +50,12 @@ y sus métodos llaman a las funciones del binario.
   `gtasdk-2026-12-05_133726.log`): `spec/verified.json` guarda la evidencia
   (**90 comandos** con log), `coverage.json` publica `typed.commands`
   (`Generated`/`Ported`/`Verified`) y `GTASDKNET.Smoke.CheckFamilies` creó/leyó/modificó/borró las
-  familias con entidad dentro de un `MissionScope` (7 entidades, 0 modelos, sin AV).
-  **Siguiente tarea:** repaso de la web contra la API actual y presupuesto de rendimiento (§6.2).
+  familias con entidad dentro de un `MissionScope` (7 entidades, 0 modelos, sin AV). La **web quedó
+  repasada el 2026-12-05** contra la API actual (quickstart/plantilla con `dotnet`, tutorial y
+  ejemplos con `Game`/`Gameplay`/`MissionScope`, teclas vivas) y el **presupuesto de rendimiento**
+  documentado (64 KB/frame, configurable con `GTASDK_SMOKE_MAX_ALLOC_KB`; referencia 3.176 B/frame).
+  **Siguiente tarea:** criterio de cierre de la fase (script de 30 líneas por un junior en < 15 min,
+  §6.2).
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
   memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s

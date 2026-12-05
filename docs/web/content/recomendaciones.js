@@ -50,6 +50,26 @@ gotchas reales del proyecto.</p>
   <li>Evita <code>Console.WriteLine</code> por frame (I/O); resérvalo para eventos.</li>
 </ul>
 
+<h3>Presupuesto de asignaciones</h3>
+<p>El smoke mide las asignaciones gestionadas de 120 frames reales (tras 60 de warmup) con
+<code>GC.GetAllocatedBytesForCurrentThread()</code> y falla si pasan de <b>64 KB/frame</b>. La cifra
+de referencia medida en partida con seis plugins cargados es <b>3.176 B/frame</b>; el margen existe
+para cazar una regresión gruesa (un array o una cadena reconstruida por evento), no para ajustar
+microoptimizaciones. El dispatch del SDK y <code>Memory.CallFunction</code> deben dar
+<b>0 B/llamada</b>.</p>
+${Docs.bash`
+# En partida (GTASDK_SMOKE=1 o F7), al final del log:
+#   asignaciones en juego: 28560 B en 120 frames (238.0 B/frame, ...)
+#   presupuesto: 64 KB/frame (baseline historico: 3176 B/frame con 6 plugins)
+#   ok   asignaciones por frame < 64 KB (238)
+#   === SMOKE OK ===
+
+# Para apretar el presupuesto en una máquina rápida:
+$env:GTASDK_SMOKE_MAX_ALLOC_KB = 32
+`}
+<p>Si el número sube de golpe, busca una asignación por frame en tu <code>OnTick</code>/<code>OnDraw</code>
+(concatenaciones de <code>string</code>, <code>new</code> arrays, LINQ) antes de tocar el SDK.</p>
+
 <h2>Entidades</h2>
 <ul>
   <li>Crea con <b>la subclase correcta</b> (<code>CVehicle.Create</code>).</li>

@@ -29,6 +29,26 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `SET_ALLOW_HURRICANES` se contaba como generado sin existir. Ahora se emite un fichero por tipo
   C# (`World.g.cs` con 39 comandos) y `--self-test` lo comprueba.
 
+### Web al día y presupuesto de rendimiento (2026-12-05)
+
+- **Referencia API regenerada:** 446 tipos (antes 313/376 en la copia local). Incluye
+  `World.SetAllowHurricanes`, que el `api.json` commiteado no tenía.
+- **Quickstart y plantilla** alineados con el build real: `dotnet build
+  GTASDK.NET.Managed.slnf`, `-t:Deploy` con `GTASDK_GAME_FOLDER` y `dotnet new
+  gtasdk-vc-plugin`; el tutorial muestra la fachada `Game` y un `Script` de 30 líneas con
+  `MissionScope`.
+- **Errores de API corregidos en la web:** `Common` (la clase va en mayúscula),
+  `FindPlayerSpeed` devuelve puntero a `CVector`, `CStats.Get/SetPedsKilledOfThisType`,
+  `CWorld.GetPlayer(i)` y `Scripting` solo acepta `ScriptString` (un `string` crudo lanza
+  `NotSupportedException`). `CSprite2d.DrawRect` documentado con `ref CRect`; corregidos
+  `ref new CRGBA(...)` (no compila) y `CText.CKeyEntry` (el tipo es `CKeyEntry`).
+- **Ejemplos actualizados:** VCVehicleSpawner (J/K/L/O), VCTrainer (F12/F4/H), VCTest
+  (F1/F2/F3/F8), `VCGameplayDemo`/`VCGameDemo` en lugar del retirado `VCTerritory`.
+- **Presupuesto de rendimiento:** el smoke imprime el límite de **64 KB/frame** junto a la medida,
+  lo deja configurar con `GTASDK_SMOKE_MAX_ALLOC_KB` y documenta la referencia de **3.176
+  B/frame** con seis plugins. La evidencia en partida sigue siendo
+  `gtasdk-2026-12-05_133726.log` (238 B/frame).
+
 ### Modelos tipados, plantilla y ejemplo suelto (2026-12-05)
 
 - **`Model` en toda la API pública.** Nueva sobrecarga `Game.SpawnVehicle(Model)` y

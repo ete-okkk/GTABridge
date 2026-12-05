@@ -41,7 +41,8 @@
       'CFont.SetBackgroundOff();\n' +
       'CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);\n' +
       'CFont.SetScale(1.0f, 1.8f);\n' +
-      'CFont.SetColor(ref new CRGBA(255, 255, 255, 255));\n' +
+      'var blanco = new CRGBA(255, 255, 255, 255);\n' +
+      'CFont.SetColor(ref blanco);\n' +
       'CFont.PrintString(40, 60, "GTASDK.NET");\n' +
       '\n' +
       '// Medir (sentence: true para la linea completa)\n' +
@@ -371,7 +372,7 @@
     CPed: [['#/ref-entidades', 'Guía: entidades'], ['#/recetas-jugador', 'Receta: jugador']],
     CPlayerPed: [['#/recetas-jugador', 'Receta: jugador'], ['#/ejemplo-trainer', 'Mod: trainer']],
     CPlayerInfo: [['#/recetas-jugador', 'Receta: jugador'], ['#/ref-entidades', 'Guía: entidades']],
-    CRadar: [['#/ejemplo-territory', 'Mod: territorios'], ['#/ref-mundo', 'Guía: mundo']],
+    CRadar: [['#/ejemplo-gameplay', 'Mod: gameplay'], ['#/ref-mundo', 'Guía: mundo']],
     CWeather: [['#/ejemplo-trainer', 'Mod: trainer']],
     CClock: [['#/ejemplo-trainer', 'Mod: trainer']],
     Scripting: [['#/ref-scripting', 'Guía: scripting'], ['#/recetas-scripting', 'Receta: opcodes']],
@@ -380,7 +381,7 @@
     Memory: [['#/guia-hooks', 'Guía: hooks']],
     CPad: [['#/ref-input', 'Guía: input']],
     D3D8Overlay: [['#/guia-d3d8', 'Guía: overlay D3D8']],
-    CTheZones: [['#/ejemplo-territory', 'Mod: territorios'], ['#/ref-mundo', 'Guía: mundo']]
+    CTheZones: [['#/ejemplo-gameplay', 'Mod: gameplay'], ['#/ref-mundo', 'Guía: mundo']]
   };
 
   function renderRelated(t) {

@@ -20,8 +20,8 @@ Grand Theft Auto Vice City\\
     ├── EasyHook.dll, EasyHook32.dll, EasyLoad32.dll
     └── System.Buffers/Collections.Immutable/Memory/Numerics.Vectors/Runtime.CompilerServices.Unsafe.dll
 `}
-<p>El plugin también puede ser fuente <code>.cs</code>/<code>.vb</code> (compilada en caliente,
-C# 5).</p>
+<p>El plugin también puede ser una fuente <code>.cs</code>/<code>.vb</code> suelta: el loader la
+compila en caliente (Roslyn fuera de proceso, C# moderno; sin toolchain cae a C# 5 y lo avisa).</p>
 
 <h2>Orden de diagnóstico</h2>
 <ol>
@@ -65,11 +65,14 @@ ${Docs.bash`
 <p>No hay hot-reload real: los assemblies viven en el AppDomain por defecto y .NET Framework no los
 puede descargar. Cada cambio es un relanzamiento.</p>
 
-<h2>No escribas en la carpeta del juego al compilar</h2>
+<h2>Build no toca el juego</h2>
+<p><code>dotnet build</code> deja la salida en <code>bin\\Debug\\</code>. Solo el target
+<code>Deploy</code> copia a la carpeta del juego, y lee <code>GameFolder</code> de
+<code>local.props</code> o de <code>GTASDK_GAME_FOLDER</code>:</p>
 ${Docs.bash`
-& $MSB GTASDKNET\\GTASDKNET.csproj /p:Configuration=Debug /p:OutputPath=bin\\Debug\\ /p:TargetFrameworkRootPath="$REF"
+dotnet build GTASDK.NET.Managed.slnf              # compila; no copia nada al juego
+dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y despliega
 `}
-<p>Pasa siempre <code>/p:OutputPath</code> para no pisar el despliegue mientras pruebas.</p>
 
 <h2>Ver también</h2>
 <div class="card-grid">

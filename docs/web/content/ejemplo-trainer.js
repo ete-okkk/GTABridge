@@ -42,7 +42,7 @@ GTASDKDocs.page({
 <h2>HUD estilo Vice City</h2>
 <ul>
   <li>Panel centrado con doble borde <b>rosa + cian</b> sobre fondo morado semitransparente
-      (<code>CSprite2d.DrawRect</code>).</li>
+      (<code>CSprite2d.DrawRect</code>), dibujado desde <code>GameEvents.Draw</code>.</li>
   <li>Título con <code>eFontStyle.FONT_HEADING</code>.</li>
   <li>Geometría escalada por <code>CScreen.Height / 448</code>.</li>
   <li>Centrado calculado con <code>CFont.GetStringWidth(text, true)</code>.</li>
