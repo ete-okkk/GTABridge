@@ -47,6 +47,7 @@ public sealed class EjemploSuelto : Script
 
             Diagnostics.Info("ped " + ped + " con " + ped.CurrentWeapon +
                 "; blip " + blip + "; " + scope);
+
             yield return Wait.Ms(15000);
             Diagnostics.Info("espera terminada; " + scope + "; ped " + ped + "; blip " + blip);
         }

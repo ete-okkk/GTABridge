@@ -265,6 +265,24 @@ namespace GTASDKNET.Tests
         }
 
         [Fact]
+        public void TheRuntimeClockNeverGoesBackwards()
+        {
+            // A save load zeroes CTimer::Initialise and the runtime switches source from
+            // Environment.TickCount to CTimer when it attaches. A Wait.Ms that crossed either
+            // jump used to need the whole old value to finish: the single-file example stayed
+            // 88 minutes behind (gtasdk-2026-12-05_120344.log, §5.34).
+            GameplayRuntime.MonotonicClock clock = new GameplayRuntime.MonotonicClock();
+
+            Assert.Equal(1000, clock.Read(1000));
+            Assert.Equal(1500, clock.Read(1500));
+
+            // The game clock restarts at 0 while the wait is running: time continues.
+            Assert.Equal(1500, clock.Read(1));
+            Assert.Equal(1599, clock.Read(100));
+            Assert.Equal(1600, clock.Read(101));
+        }
+
+        [Fact]
         public void GangAndGarageEnumValuesMatchTheSannyLibrary()
         {
             Assert.Equal(0, (int)GangId.Cuban);

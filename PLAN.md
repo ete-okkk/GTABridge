@@ -435,6 +435,10 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 - Smoke por clase y estados `Verified` en `coverage.json`.
 - Web "Empezar" con `Script`/`Ped.Create`/`Streaming`; página de comandos buscable; guía de
   migración **Sanny → GTASDK**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
+- **Plantilla `dotnet new` + ejemplo `.cs` suelto: ✅ cerrado en partida el 2026-12-05**
+  (`gtasdk-2026-12-05_120344.log`, §6.16 de la bitácora). La pasada destapó y cerró dos fallos
+  reales (carga en caliente y reloj de juego que retrocede al cargar partida, §5.34). El siguiente
+  bloque de la fase es la **guía de migración Sanny → GTASDK**.
 - **Modelos tipados en todo lo público**: `Ped.Create(Model.Male01, pos)`, no `"male01"` (§2.7.1).
 - **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2). ✅
   **Cerrado en partida el 2026-12-04** (`CleanupMode` + `Keep`, demo 0.9.5, tecla **Y**).

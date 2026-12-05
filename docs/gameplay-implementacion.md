@@ -36,6 +36,12 @@
 > nombre inválido en `GameplayException` con la lista de componentes (§5.33). Solo
 > `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated`.
 >
+> **Plantilla `dotnet new` y ejemplo `.cs` suelto cerrados en partida el 2026-12-05** (§6.16,
+> `gtasdk-2026-12-05_120344.log`): el `.cs` se compila en memoria, crea ped + M4 + blip y
+> `MissionScope` los limpia a los 15 s (`Ped(invalid)`/`Blip(invalid)`). La pasada destapó que el
+> reloj de juego retrocede al cargar partida (§5.34): `GameplayRuntime.NowMilliseconds` es ahora
+> monótono. `Blip.Remove` acepta el handle `0` (el primero de la partida).
+>
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
 ---
@@ -1040,6 +1046,33 @@ componentes del modelo. Verificado en partida el 2026-12-04
 `GameplayException: ... Componentes del modelo: Root, Pelvis, Spine, ... R Hand, ...` y
 `"R Hand"` adjuntó sin AV.
 
+### 5.34 El reloj de juego retrocede al cargar partida y deja `Wait.Ms` colgado
+
+- **Síntoma:** el ejemplo suelto creaba el ped con M4 y el blip, `MissionScope` los registraba
+  (`MissionScope('Ejemplo suelto', 2 entidades, 0 modelos)`) y **nada se limpiaba nunca**; en el
+  log no aparecía ni `espera terminada` ni el cierre del scope. Parecía que `Ped.Delete` o
+  `Blip.Remove` fallaban, pero la limpieza ni se ejecutaba: el `yield return Wait.Ms(15000)` no
+  terminaba.
+- **Causa:** `Game.IsPlaying` pasa a `true` **durante la carga**, antes de que el juego termine de
+  inicializar el mundo. En ese frame `GameplayRuntime` todavía no había visto ningún evento de
+  juego y `NowMilliseconds` devolvía `Environment.TickCount` (p. ej. `5.277.343`); el ped se
+  creaba y `Wait.Ms` arrancaba con ese ancla. Un frame después llegaba el primer `GameProcess`,
+  el runtime pasaba a `_attached = true` y leía `CTimer.TimeInMilliseconds`, que la carga acaba de
+  poner a **0** (`CTimer::Initialise`). El delta salía **−5.275.245 ms**: la espera habría
+  necesitado ~88 minutos. Los latidos de la sonda lo dejaron a la vista:
+  `latido frames #1: ticks+2219 gameMs+-5275245`.
+- **Solución:** `GameplayRuntime.NowMilliseconds` pasa por un `MonotonicClock` que recuerda cuánto
+  ha retrocedido la fuente y suma ese desfase a partir de ahí. Da igual que el salto venga de la
+  carga (`CTimer` a 0) o del cambio de fuente `TickCount` → `CTimer`: el reloj que ven `Wait`,
+  `Streaming.LoadModel` y `World.GameTimeMs` nunca va hacia atrás. Test puro
+  `TheRuntimeClockNeverGoesBackwards` (**160/160**).
+- **Verificación en partida:** `gtasdk-2026-12-05_120344.log`. La sonda escribió el salto
+  negativo, el ped siguió existiendo mientras duró la espera y a los 15 s reales:
+  `espera terminada`, `MissionScope('Ejemplo suelto') cerrado: 2 entidades, 0 modelos` y
+  `limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`. Sin AV. La misma pasada
+  confirmó que `GameProcess` y `GameTicking` avanzan juntos (`process≈tick`, 30 fps) y que
+  `CTimer.FrameCounter` sí es monótono: el problema era solo el reloj de milisegundos.
+
 ---
 
 ## 6. Validación
@@ -1819,6 +1852,44 @@ marcado ocurrieron en el frame correcto. El criterio de cierre de §2.7.2 («mar
 cerrar, `Delete` desaparece en el frame siguiente») queda cumplido; el despawn por distancia lo
 gestiona el propio juego y no se puede forzar desde el SDK. `MissionScope` pasa a **Verified**
 también en este modo.
+
+## 6.16 Fase 4 — plantilla `dotnet new` + ejemplo `.cs` suelto (cerrada en partida el 2026-12-05)
+
+**Qué entró.** `pack.ps1 -Version 1.3.0` publica `GTASDK.NET.VC` y
+`GTASDK.NET.VC.Templates`; `dotnet new gtasdk-vc-plugin -n Prueba` genera un plugin que convierte
+el nombre del `.json` con `Model.TryFind`, llama a `Game.SpawnVehicle(Model)` y escribe el vehículo
+en el log. `examples/EjemploSuelto.cs` es el camino sin proyecto: se copia a la carpeta de plugins,
+el loader lo compila **en memoria** con Roslyn y usa `Script`/`Wait`, streaming explícito,
+`Ped.Create(Model.Male01)` con M4, `Blip`, `Text` y limpieza automática con `MissionScope`.
+
+**Fallo real de la carga en caliente.** La primera pasada (11:25) no cargaba la fuente:
+`ReflectionTypeLoadException` con `FileNotFoundException: GTASDKNET, Version=1.0.0.0`, porque el
+assembly compilado desde bytes no tiene un directorio donde el CLR resuelva el SDK. `SourceCompiler`
+registra un `AssemblyResolve` que devuelve `GTASDKNET` ya cargado y `PluginsLoader` escribe los
+`LoaderExceptions` y conserva los tipos parciales. Tests: `CompilesTheSingleFileExample` y
+`SourceCompilerTests`.
+
+**Ciclo local.** `dotnet new` → `dotnet build` → `dotnet build -t:Deploy` contra una carpeta
+temporal copia `Prueba.net.dll`, el runtime y `EasyHook`/`System.*`. En el juego (`Prueba.net.dll`,
+tecla **G**) el Infernus se crea delante del jugador
+(`gtasdk-2026-12-05_113301.log`: `[Prueba] vehiculo infernus creado delante del jugador`).
+
+**Ejemplo suelto en partida.** `gtasdk-2026-12-05_120344.log` (sonda `Latido` + ejemplo
+instrumentado): `loaded EjemploSuelto`, `ped Ped(257) con WEAPONTYPE_M4; blip Blip(0);
+MissionScope('Ejemplo suelto', 2 entidades, 0 modelos)`; a los 15 s,
+`MissionScope('Ejemplo suelto') cerrado: 2 entidades, 0 modelos` y
+`limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`. Sin AV. Es la primera prueba en
+partida de `Wait.Ms` y de la limpieza automática con un `.cs` sin proyecto.
+
+**Bug que destapó la pasada.** El reloj de juego retrocede al cargar partida (§5.34): el ped no se
+limpiaba porque `Wait.Ms` quedaba anclado 5.277.245 ms en el futuro. `Blip.Remove` además ignoraba
+el handle `0` (el primero de la partida), que era un segundo fallo real. Los dos están corregidos:
+`GameplayRuntime.MonotonicClock` (test `TheRuntimeClockNeverGoesBackwards`) y
+`if (!_bound) return;` en `Blip.Remove`.
+
+**Lectura del log para diagnosticar.** El ejemplo deja `espera terminada`, `MissionScope cerrado`
+y `limpieza automatica hecha`; si no aparecen, el fallo está en el `Wait` (reloj) y no en la
+limpieza. Ese fue exactamente el caso de la primera pasada.
 
 ## 7. Próximos pasos
 

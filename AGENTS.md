@@ -43,8 +43,14 @@ y sus métodos llaman a las funciones del binario.
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
-  backlog en [`TASKS.md`](TASKS.md). Siguiente tarea: **plantilla `dotnet new` + ejemplo `.cs`
-  suelto** (§6.2, prioridad ahora); §2.7.1 (modelos tipados) quedó cerrada en partida el 2026-12-05
+  backlog en [`TASKS.md`](TASKS.md). Siguiente tarea: **guía de migración Sanny → GTASDK**
+  (§6.2, prioridad ahora). La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
+  partida el 2026-12-05** (`gtasdk-2026-12-05_120344.log`): el `.cs` se compila en memoria, crea
+  ped + M4 + blip y `MissionScope` los limpia a los 15 s (`Ped(invalid)`/`Blip(invalid)`). La
+  pasada destapó dos fallos reales, ya cerrados: la carga de fuentes en caliente no resolvía
+  `GTASDKNET` y el reloj de juego retrocede al cargar partida y colgaba `Wait.Ms` (§5.34 de la
+  bitácora, `GameplayRuntime.MonotonicClock`); `Blip.Remove` además ignoraba el handle `0`.
+  §2.7.1 (modelos tipados) quedó cerrada en partida el 2026-12-05
   (`gtasdk-2026-12-05_102635.log`, demo 0.9.5). **Fases 0 y 1 del catálogo cerradas en partida**
   (2026-12-03:
   `gtasdk-2026-12-03_194603.log` a pie y `gtasdk-2026-12-03_195516.log` con coche, demo **0.7.1**):

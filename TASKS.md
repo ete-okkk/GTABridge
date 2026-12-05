@@ -4,9 +4,9 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (modelos tipados cerrados en partida).
+> **Última actualización:** 2026-12-05 (plantilla + ejemplo `.cs` suelto cerrados en partida).
 >
-> **Siguiente tarea:** plantilla `dotnet new` + ejemplo `.cs` suelto — §6.2, **prioridad ahora**.
+> **Siguiente tarea:** guía de migración **Sanny → GTASDK** — §6.2, **prioridad ahora**.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -180,20 +180,24 @@ con evidencia).
 
 ### 6.2 Trabajo pendiente de la fase actual
 
-- [ ] **▶ PRIORIDAD AHORA — Plantilla `dotnet new` + ejemplo `.cs` suelto.** Código y ciclo local
-  hechos (2026-12-05): `.\pack.ps1 -Version 1.3.0`, `dotnet new gtasdk-vc-plugin -n Prueba` →
-  `dotnet build` → `-t:Deploy` contra una carpeta temporal (copia `Prueba.net.dll` + runtime) y
-  `examples/EjemploSuelto.cs` compilado contra el paquete 1.3.0, con test nuevo en
-  `SourceCompilerTests`. La primera pasada (11:25) encontró un fallo real: la fuente en caliente no
-  cargaba (`ReflectionTypeLoadException` porque el assembly compilado no resolvía `GTASDKNET`);
-  corregido con `AssemblyResolve` en `SourceCompiler` y los `LoaderExceptions` en `PluginsLoader`.
-  El runtime corregido ya está desplegado: **falta repetir la pasada en partida** y adjuntar el log.
+- [x] ~~**Plantilla `dotnet new` + ejemplo `.cs` suelto.**~~ **Cerrada en partida el 2026-12-05**
+  (`gtasdk-2026-12-05_120344.log`, §6.16 de la bitácora). Ciclo local: `.\pack.ps1 -Version 1.3.0`,
+  `dotnet new gtasdk-vc-plugin -n Prueba` → `dotnet build` → `-t:Deploy` contra una carpeta
+  temporal (copia `Prueba.net.dll` + runtime). En el juego, el Infernus de la plantilla se creó con
+  **G** (`gtasdk-2026-12-05_113301.log`). `examples/EjemploSuelto.cs` se compiló en memoria
+  (`loaded EjemploSuelto`), creó `ped Ped(257) con WEAPONTYPE_M4` + `blip Blip(0)` y
+  `MissionScope` los limpió a los 15 s (`ped Ped(invalid); blip Blip(invalid)`), sin AV. La pasada
+  destapó dos fallos reales, ya corregidos: la carga en caliente no resolvía `GTASDKNET`
+  (`ReflectionTypeLoadException`, arreglado con `AssemblyResolve`) y el reloj de juego retrocedía
+  al cargar partida y colgaba `Wait.Ms` (§5.34, `MonotonicClock`); además `Blip.Remove` ignoraba
+  el handle `0`. Tests: **160/160**.
+- [ ] **▶ PRIORIDAD AHORA — Guía de migración Sanny → GTASDK.** Tabla de equivalencias (`#MALE01` →
+  `Model.Male01`, `CREATE_CHAR`, `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`, variables
+  locales, texturas, GXT), con ejemplos lado a lado y las trampas ya documentadas (zonas,
+  `ScriptString`, streaming explícito, reloj de `Wait.Ms` al cargar partida).
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.
-- [ ] **Guía de migración Sanny → GTASDK.** Tabla de equivalencias (`#MALE01`, `CREATE_CHAR`,
-  `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`, variables locales, texturas, GXT), con
-  ejemplos lado a lado y las trampas ya documentadas (zonas, `ScriptString`, streaming explícito).
 - [ ] **Repaso de la web contra la API actual**: quickstart, recetas y ejemplos con `Model.*`, sin
   teclas retiradas y con el ciclo de vida de `MissionScope` explicado.
 - [ ] **Presupuesto de rendimiento**: convertir los 3.176 B/frame medidos en una comprobación

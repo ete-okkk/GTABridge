@@ -69,13 +69,37 @@ namespace GTASDK.Gameplay
 #endif
         }
 
+        private static readonly MonotonicClock Clock = new MonotonicClock();
+
         /// <summary>
         /// Game clock in milliseconds while the runtime is attached to the game; otherwise
         /// <see cref="Environment.TickCount"/>, so a <see cref="Wait"/> can also be unit-tested.
+        /// It never goes backwards: loading a save zeroes <c>CTimer</c> and the first game event
+        /// switches the source, and a <see cref="Wait"/> that crossed either jump used to hang
+        /// for the whole old value (see §5.34 of docs/gameplay-implementacion.md).
         /// </summary>
         public static int NowMilliseconds
         {
-            get { return _attached ? CTimer.TimeInMilliseconds : Environment.TickCount; }
+            get { return Clock.Read(_attached ? CTimer.TimeInMilliseconds : Environment.TickCount); }
+        }
+
+        /// <summary>
+        /// Turns a clock that jumps backwards into a monotonically growing one, by remembering
+        /// how much it fell and adding that to every later reading.
+        /// </summary>
+        internal sealed class MonotonicClock
+        {
+            private int _last;
+            private int _offset;
+
+            public int Read(int raw)
+            {
+                if (raw < _last)
+                    _offset += _last - raw;
+
+                _last = raw;
+                return raw + _offset;
+            }
         }
 
         /// <summary>Pointer for an SCM ped handle, trying both handle layouts used by the builds.</summary>

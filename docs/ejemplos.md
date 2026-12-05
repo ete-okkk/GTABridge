@@ -28,9 +28,10 @@ proyecto ni entra en el build.
 
 El log debe decir `in-memory C# compiler: Roslyn …`, cargar `EjemploSuelto` y escribir
 `ped Ped(...) con WEAPONTYPE_M4; blip Blip(...); MissionScope('Ejemplo suelto', 2 entidades…)`.
-A los 15 s aparecen `espera terminada` y `limpieza automatica hecha`, y `MissionScope(...) cerrado`
-con el ped y el blip ya inválidos: los borra el scope al salir del `using`, sin `Delete`/`Remove`.
-Para desactivarlo, borra el `.cs` y reinicia.
+A los 15 s aparecen `espera terminada`, `MissionScope('Ejemplo suelto') cerrado: 2 entidades,
+0 modelos` y `limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`: los borra el scope
+al salir del `using`, sin `Delete`/`Remove`. Validado en partida el 2026-12-05
+(`gtasdk-2026-12-05_120344.log`). Para desactivarlo, borra el `.cs` y reinicia.
 
 ## Herramientas
 
