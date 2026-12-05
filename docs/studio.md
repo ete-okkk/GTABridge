@@ -331,8 +331,7 @@ Ajustes). Primero comprueba que exista `gta-vc.exe` y muestra la ruta.
 3. [x] Al reabrir Studio, el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
 4. [x] La creación por CLI (los comandos del tutorial) sigue funcionando igual.
 5. [x] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 118/118 (97 en P0) y
-   `-warnaserror` verdes. **Remoto:** run `47577504123` en verde (P0; la CI de P1 se añade al
-   publicar).
+   `-warnaserror` verdes. **Remoto:** P0 run `47577504123` y P1 run `47582504934`, en verde.
 
 La ruta del editor se verificó con un `.exe` falso configurado como «Otro»: Ajustes guardó
 `editorPath`, *Abrir en el editor* lanzó ese ejecutable con la carpeta del proyecto y *Detectar*
@@ -342,7 +341,8 @@ fallback por carpetas).
 
 ## 13. P1 (implementado) y P2
 
-**P1** — cerrado el 2026-12-05 en la GUI con un proyecto temporal y 118 tests.
+**P1** - cerrado el 2026-12-05 en la GUI con un proyecto temporal, 118 tests y CI verde (run
+`47582504934`).
 
 - **Pestaña «Juego»** (`GameTabControl`, `DeployedPlugins`): lista los `*.net.dll` y sus
   `.disabled`, permite activar/desactivar sin borrar y abre la carpeta de logs. Verificado

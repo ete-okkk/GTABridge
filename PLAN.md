@@ -619,7 +619,7 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   limpia (`version 1.0.1`, `hooks: 11`, `loaded Demo`/`MiPlugin`, ped/blip y limpieza de
   `MissionScope`); P1 verificado en la GUI con un proyecto temporal (toggle de `test.net.dll`,
   línea `ERROR`/`0xC0000005` en el tail, marcador de `dev.ps1` y `1.0.1 -> 1.* -> 1.0.1`). 118 tests
-  y `GTABridge.Studio-0.2.0.zip`; CI verde (run `47577504123` de P0). Queda P2.
+  y `GTABridge.Studio-0.2.0.zip`; CI verde (P0 `47577504123`, P1 `47582504934`). Queda P2.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

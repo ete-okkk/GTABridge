@@ -15,8 +15,8 @@
 > deslistada.
 >
 > **Siguiente tarea:** **P2** (§7.6): página web `#/studio`, comprobación de actualizaciones y
-> galería de ejemplos. El checklist P0/P1, su evidencia y la CI verde de P0 (run `47577504123`)
-> están en §7.3–§7.5; la primera pasada remota de P1 se anota al publicar.
+> galería de ejemplos. El checklist P0/P1, su evidencia y la CI verde (P0 `47577504123`, P1
+> `47582504934`) están en §7.3–§7.5.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -273,7 +273,7 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 **Cierre de P1:** 118 tests (21 nuevos de `DeployedPlugins`, `GameLogs`, `DevLoop` y
 `VersionChangeOrchestrator`), build `-warnaserror` y GUI con proyecto temporal. La pestaña Juego
 solo lista `*.net.dll`; las fuentes `.cs` que el loader compila en caliente no aparecen (se avisa
-en la propia pestaña). Primera pasada remota de CI: pendiente de anotar al publicar.
+en la propia pestaña). **CI remota verde: run `47582504934`.**
 
 ### 7.6 P2
 
