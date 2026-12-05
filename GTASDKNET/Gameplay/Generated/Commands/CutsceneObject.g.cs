@@ -17,14 +17,6 @@ namespace GTASDK.Gameplay
             ScriptCall.Call((ScriptCommands)0x0524, Handle, char_.Handle, boneId);
         }
 
-        /// <summary>Sanny <c>ATTACH_CUTSCENE_OBJECT_TO_COMPONENT</c>.</summary>
-        [Sanny("ATTACH_CUTSCENE_OBJECT_TO_COMPONENT", 0x0525, ClassName = "CutsceneObject")]
-        public void AttachToComponent(CutsceneObject char_, ScriptString frameName)
-        {
-            Ensure("CutsceneObject.AttachToComponent");
-            ScriptCall.Call((ScriptCommands)0x0525, Handle, char_.Handle, frameName);
-        }
-
         /// <summary>Sanny <c>ATTACH_CUTSCENE_OBJECT_TO_VEHICLE</c>.</summary>
         [Sanny("ATTACH_CUTSCENE_OBJECT_TO_VEHICLE", 0x054B, ClassName = "CutsceneObject")]
         public void AttachToVehicle(Car vehicle)

@@ -30,6 +30,12 @@
 > `VCGameplayDemo` se redujo a la **0.9.0** (ejemplo mínimo **F9**/**U**) porque los tours de
 > las fases 0–3 chocaban con **W**/**A**/**S** y mantenían pruebas viejas mapeadas al arrancar.
 >
+> **Arnés de cutscene F10 (0.9.3) validado en partida el 2026-12-04**
+> (`gtasdk-2026-12-04_231138.log`): modelos precargados, grupo con 4 jerarquías y todos los
+> opcodes de `Cutscene`/`CutsceneObject`/`Debugger` sin AV; el guard de `0525` convierte un
+> nombre inválido en `GameplayException` con la lista de componentes (§5.33). Solo
+> `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated`.
+>
 > **Ámbito:** GTA Vice City **1.0 EN**, net48, x86, C# 7.3. III y SA siguen congelados.
 
 ---
@@ -80,6 +86,7 @@
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
 | `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | **Verified** (lote **B**, demo 0.4.6: 9 slots de `Gang`, `Txd intro`, 5 pulsaciones de `Phone` con timbre y sacudida sincronizados, `Garage` tipo 19 con `open=True closed=True` y `Restart` sin AV) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | **Verified** (lote **V**, demo 0.5.3, `gtasdk-2026-12-03_103126.log`: RC 010C/0409/046E/04DB, heli 04A2/0564, barco 02D3/0323/02D4, avión 04D2 y tanque 0493, sin AV) |
+| `Cutscene` / `CutsceneObject` / `Debugger` | `Cutscene.cs`, `CutsceneObject.cs`, `Generated/Commands/*.g.cs` | **Verified** el 2026-12-04 (demo 0.9.3, `gtasdk-2026-12-04_231138.log`): precarga de modelos, `Load`/`Start`/`Clear`, `SetAnim`, `AttachToBone`/`Component`/`Vehicle`, polvo del heli y `Debugger` sin AV; `AttachToComponent` valida el nombre (§5.33). `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated` |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified** hasta la demo 0.8.1 (fases 0–3 con **U T C R G B V P F Y X N M Q S E A W**); desde la 0.9.0 es un ejemplo mínimo **F9**/**U** (ped con M4, blip, coche, esfera y limpieza) para no chocar con WASD |
 | Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (134 casos totales, 18 de gameplay) |
 
@@ -1006,6 +1013,31 @@ estado de 500 ms sola se perdía los clics normales (un clic dura menos que el m
 aparece y se oculta al instante (`GameMouse: cursor visible` / `cursor oculto`) y el cierre es
 limpio (sin F7). X1/X2 no se probaron (el ratón de la sesión no los tiene).
 
+### 5.33 `ATTACH_CUTSCENE_OBJECT_TO_COMPONENT` revienta si el nombre no existe
+
+El opcode `0525` llama a `0x406580(obj, char, nombre)`, que resuelve el frame con
+`0x407BB0(clump, nombre)` sobre el clump del **char** (`[char+0x4C]`, segundo argumento) y hace
+`mov eax,[eax+0x10]` sin comprobar el resultado. Si el nombre no está, la AV es en `0x00406599`
+y `try/catch` no la ve. El nombre tiene que ser un nodo del `.dff` o un hueso de la tabla de ids:
+`0x407BB0` recorre los `AnimBlendFrameData` del clump (`CAnimBlendClumpData`: `NumFrames` +8,
+frames +0x10, stride 0x18) y compara el nombre de nodo (`GetFrameNodeName`, 0x580600) o el del
+hueso (`0x405E70`, tabla `0x685DC0`, ids 0–0x35), sin distinguir mayúsculas.
+
+- `"torso"` no es ni nodo de `CSplay.dff` ni hueso: AV. `"R Hand"`, `"Head"` o `"Spine"` sí.
+- El frame encontrado se guarda en `obj+0x198`, y `+0x19C` (objeto adjunto) se pone a 0.
+- Los cuatro modelos de la escena deben estar cargados **antes** de `Cutscene.Load`
+  (`LoadSpecialCharacter` 1..4 → modelos 109–112) y las animaciones descomprimidas antes de
+  `Load`; si no, el grupo sale con jerarquías nulas y `SetAnim`/`Start` fallan o petan.
+
+**Guard (demo 0.9.3).** `CutsceneObject.AttachToComponent` es ahora un wrapper curado
+(`CoveredBy` en `tools/CommandGen`): resuelve el objeto con `CPools.GetObject`, exige
+`RpAnimBlendClumpData` y hace el mismo lookup (`CAnimManager.FindFrame`, 0x407BB0) antes de
+llamar al opcode. Si el nombre no existe lanza `GameplayException` con la lista real de
+componentes del modelo. Verificado en partida el 2026-12-04
+(`gtasdk-2026-12-04_231138.log`): `"torso"` salió como
+`GameplayException: ... Componentes del modelo: Root, Pelvis, Spine, ... R Hand, ...` y
+`"R Hand"` adjuntó sin AV.
+
 ---
 
 ## 6. Validación
@@ -1717,6 +1749,20 @@ Sin AV ni excepciones. A pie y con el `infernus` de **C**:
   **no bloqueante**: **F10** carga `tax_1` y el bucle sigue sondeando teclas; **X** abre
   `UiMode` con `running=True` (`time=833 ms`) y lo cierra con `Visible=False Captured=False`
   (`gtasdk-2026-12-04_204914.log`).
+- **Arnés F10 completo, demo 0.9.3 (2026-12-04, `gtasdk-2026-12-04_231138.log`).** La demo
+  precarga los cuatro modelos de la escena (`LoadSpecialCharacter` 1–4) y `LoadUncompressedAnim`
+  antes de `Cutscene.Load("tax_1")`; el grupo salió con 4 asociaciones (`cdrivra`, `cdrivrb`,
+  `CSdoris`, `CSplay`) y sin AV. Se ejercitaron `DisableShadows`, `SetOffset`, `SetAnimToLoop`,
+  `CutsceneObject.Create` (char 112, prop 109, heli), `SetAnim`, `AttachToBone` (`R Hand`),
+  `AttachToComponent`, `AttachToVehicle`, `Start`, `CreateDustEffectForHeli`,
+  `Debugger.Enable`/`Line`, **X** dentro de la cutscene (varias veces) y el cierre con
+  `Debugger.Disable` + `Cutscene.Clear()`.
+  - El primer `AttachToComponent` usó a propósito `"torso"` (nombre que el modelo no tiene) y
+    salió como `GameplayException` con la lista real de componentes; el segundo, `"R Hand"`,
+    adjuntó sin AV (§5.33). El usuario vio la cutscene real de la compra del taxi con las
+    animaciones de Tommy.
+  - Quedan `Generated` solo `ObjectPath.Start`/`SetSpeed`/`SetPosition` (necesitan una ruta
+    grabada por una misión).
 
 **Cierre y limpieza de la demo.** Los tours de las fases 0–3 se retiraron de `VCGameplayDemo`
 en la **0.9.0** (ejemplo mínimo **F9**/**U**): **A**/**W**/**S** eran las teclas de movimiento

@@ -68,10 +68,16 @@ y sus métodos llaman a las funciones del binario.
   monta/limpia y **U** sale): los tours de las fases 0–3 se retiraron porque **A**/**W**/**S**
   chocaban con el movimiento del jugador y mantenían pruebas viejas mapeadas en cada arranque.
   La 0.9.0 quedó **verificada en partida el 2026-12-04** (`gtasdk-2026-12-04_115417.log`):
-  arranque limpio, **F9** montó el ped/coche y **U** limpió, sin AV. El histórico queda en §6.14
-  de `docs/gameplay-implementacion.md`. Ver [`PLAN.md`](PLAN.md) §2.2, §2.3 y §2.6.
-  Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
-  `True` en partida nueva) y los wrappers que siguen `Generated` hasta que se ejerciten.
+  arranque limpio, **F9** montó el ped/coche y **U** limpió, sin AV. La demo **0.9.3**
+  (`gtasdk-2026-12-04_231138.log`, tecla **F10**) cerró en partida el resto de la Fase 2:
+  precarga de los 4 modelos de la escena, `Load`/`Start`/`Clear`, `SetAnim`,
+  `AttachToBone`/`Component`/`Vehicle`, polvo del heli y `Debugger`, sin AV. `AttachToComponent`
+  es un wrapper curado que valida el nombre con `0x407BB0` y lanza `GameplayException` con la
+  lista real de componentes (el opcode peta en `0x00406599` si el nombre no existe, §5.33).
+  El histórico queda en §6.14 de `docs/gameplay-implementacion.md`. Ver [`PLAN.md`](PLAN.md)
+  §2.2, §2.3 y §2.6. Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
+  `True` en partida nueva) y `ObjectPath.Start`/`SetSpeed`/`SetPosition`, que siguen `Generated`
+  hasta tener una ruta grabada por una misión.
   Detalle en §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en
   [`PLAN.md`](PLAN.md).
   Ojo con las zonas: `ZoneKey` es de `info.zon` (solo `Zone.At`); los opcodes de zona usan

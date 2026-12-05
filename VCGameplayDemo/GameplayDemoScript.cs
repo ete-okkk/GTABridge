@@ -28,23 +28,62 @@ namespace VCGameplayDemo
     /// </para>
     ///
     /// <para>
-    /// <b>F10</b>/<b>X</b> are a temporary verification harness for <c>PLAN.md</c> §2.6.2 (the
-    /// last Phase 3 pending item): F10 loads and starts <c>tax_1</c> <b>without blocking the
-    /// loop</b>, and X toggles <see cref="UiMode"/> while it runs. Expected log:
-    /// <c>UiMode: activo</c> with <c>cutscene running=True</c>, then cursor/clip restored on
-    /// close and <c>Cutscene.Clear()</c>. It stays as an explicit regression key: nothing is
-    /// mapped at startup, so the example is still inert when a save is loaded.
+    /// <b>F10</b>/<b>X</b> are a verification harness for the cutscene commands (the last
+    /// pending item of <c>PLAN.md</c> §2.6): F10 loads and starts <c>tax_1</c> <b>without
+    /// blocking the loop</b>, creates cutscene objects and exercises the commands the mission
+    /// scripts normally drive (<c>DisableShadows</c>, <c>SetOffset</c>,
+    /// <c>LoadUncompressedAnim</c>, <c>SetAnimToLoop</c>, <c>SetAnim</c>, <c>AttachTo*</c>,
+    /// <c>CreateDustEffectForHeli</c> and <c>Debugger.Enable/Line/Disable</c>), and X toggles
+    /// <see cref="UiMode"/> while it runs. Before <c>Load</c> it streams the four special
+    /// characters the IFP animations belong to and queues them as uncompressed, because the
+    /// native association group dereferences the model of every animation it scans. It stays
+    /// as an explicit regression key: nothing is mapped at startup, so the example is still
+    /// inert when a save is loaded.
     /// </para>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.1", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.3", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "F9,F10,X,U",
         Description = "Ejemplo mínimo de GTASDK.Gameplay: streaming explícito, ped con arma, " +
-            "blip, coche, texto, esfera y limpieza. F9 monta/limpia; F10 prueba X en una " +
-            "cutscene; X alterna UiMode; U sale.")]
+            "blip, coche, texto, esfera y limpieza. F9 monta/limpia; F10 prueba las cutscenes " +
+            "y sus comandos; X alterna UiMode; U sale.")]
     public sealed class GameplayDemoScript : Script
     {
         /// <summary>Short cutscene used by the F10 harness (<c>anim/cuts.img</c>).</summary>
         private const string CutsceneName = "tax_1";
+
+        /// <summary>
+        /// Animation used for the harness objects. <c>CSplay</c> is one of the clips packaged
+        /// in <c>anim/cuts.img</c> (checked against the archive) and belongs to a ped model,
+        /// which is what the harness creates.
+        /// </summary>
+        private const string CutsceneAnimation = "CSplay";
+
+        /// <summary>
+        /// Models of the cutscene, in IFP order. <c>CAnimBlendAssocGroup::Create</c> (inside
+        /// 0x02E4) only fills the association of an animation when the clump with the same name
+        /// is already loaded; a missing one leaves a null hierarchy and the lookup that
+        /// <c>SetAnim</c>/<c>SetAnimToLoop</c> use walks the group from entry 0, so every model
+        /// has to be in memory before <see cref="Cutscene.Load(string)"/>.
+        /// </summary>
+        private static readonly string[] CutsceneSceneModels =
+        {
+            "cdrivra", "cdrivrb", "csdoris", "csplay",
+        };
+
+        /// <summary>
+        /// First special-character slot. 0x023C is 1-based and maps slot N to model 108 + N,
+        /// so slot 1 is <c>SPECIAL01</c> (model id 109), slot 4 is the model of <c>CSplay</c>.
+        /// </summary>
+        private const int CutsceneSpecialSlot = 1;
+
+        /// <summary>Model id of the first special-character slot (<c>SPECIAL01</c>).</summary>
+        private const int CutsceneSpecialModel = 109;
+
+        /// <summary><c>CAnimBlendAssocGroup</c> written by 0x02E4 (block, base, count).</summary>
+        private const int CutsceneAssocGroup = 0x97867C;
+
+        /// <summary>Size of a <c>CAnimBlendAssociation</c> in the group.</summary>
+        private const int AssociationSize = 0x3C;
 
         private bool _built;
         private Ped _ped;
@@ -52,11 +91,17 @@ namespace VCGameplayDemo
         private Car _car;
         private Blip _carBlip;
 
-        // PLAN §2.6.2 harness: X while a cutscene is running.
+        // F10 harness: cutscene state, the objects it creates and the car used for AttachToVehicle.
         private UiMode _uiMode;
+        private bool _cutsceneStartPending;
         private bool _cutsceneTest;
         private bool _cutsceneSeenRunning;
         private int _cutsceneStartMs;
+        private CutsceneObject _cutsceneChar;
+        private CutsceneObject _cutsceneProp;
+        private CutsceneObject _cutsceneHeli;
+        private Car _cutsceneCar;
+        private bool _cutsceneCarCreated;
 
         protected override IEnumerator Main()
         {
@@ -83,6 +128,14 @@ namespace VCGameplayDemo
 
                 if (Game.Input.IsKeyJustPressed(Keys.F10))
                     StartOrStopCutsceneTest();
+
+                if (_cutsceneStartPending)
+                {
+                    // F10 only flags the request: loading the two models and creating the
+                    // objects must yield, and the loop must keep running so X keeps working.
+                    _cutsceneStartPending = false;
+                    yield return BeginCutsceneTest();
+                }
 
                 if (Game.Input.IsKeyJustPressed(Keys.X))
                     ToggleUi();
@@ -197,8 +250,14 @@ namespace VCGameplayDemo
         /// <summary>A new game or a load starts from scratch; the old world is gone.</summary>
         protected override void OnRestart()
         {
+            _cutsceneStartPending = false;
             _cutsceneTest = false;
             _cutsceneSeenRunning = false;
+            _cutsceneChar = default(CutsceneObject);
+            _cutsceneProp = default(CutsceneObject);
+            _cutsceneHeli = default(CutsceneObject);
+            _cutsceneCar = default(Car);
+            _cutsceneCarCreated = false;
             _uiMode = null; // UiMode restores itself on RestartGame.
 
             _built = false;
@@ -259,26 +318,132 @@ namespace VCGameplayDemo
                 return;
             }
 
+            if (_cutsceneStartPending)
+                return;
+
+            // Beginning the test yields (two models to stream), so the actual work runs from
+            // the main loop instead of inside this input handler.
+            _cutsceneStartPending = true;
+        }
+
+        /// <summary>
+        /// Loads the cutscene, creates its objects and runs every command the mission scripts
+        /// normally use. Each native call is preceded by a breadcrumb so an AV (which .NET 4
+        /// cannot catch) leaves the command name behind.
+        /// </summary>
+        private IEnumerator BeginCutsceneTest()
+        {
             string cuts = FindCutsceneImage();
             if (cuts == null)
             {
                 Diagnostics.Info("GTASDK.Gameplay: no encuentro anim/cuts.img; cutscene omitida");
                 Text.Print("No encuentro anim/cuts.img; la prueba de cutscene se omite.", 4000);
-                return;
+                yield break;
+            }
+
+            // CREATE_CUTSCENE_OBJECT and CREATE_CAR refuse a model that is not in memory, and
+            // the association group needs each cutscene model loaded to avoid an AV, so both
+            // the heli/car and the four special characters are streamed first.
+            Text.Print("Cutscene: cargando modelos de la escena...", 3000);
+            yield return Streaming.LoadModel(Model.Maverick);
+            yield return Streaming.LoadModel(Model.Infernus);
+            yield return LoadCutsceneSceneModels();
+
+            if (!Game.IsPlaying)
+                yield break;
+
+            // LOAD_UNCOMPRESSED_ANIM only fills a list that the next LOAD_CUTSCENE consumes
+            // inside the native handler, so it must run before Load.
+            for (int i = 0; i < CutsceneSceneModels.Length; i++)
+            {
+                string animation = CutsceneSceneModels[i];
+                RunCutsceneStep("LoadUncompressedAnim(" + animation + ") (0569)", () =>
+                    Cutscene.LoadUncompressedAnim(animation));
             }
 
             Diagnostics.Info("GTASDK.Gameplay: F10 Cutscene.Load(" + CutsceneName + ") desde " + cuts);
+            bool started = false;
             try
             {
+                Diagnostics.Breadcrumb("F10 cutscene: Load(" + CutsceneName + ")");
                 Cutscene.Load(CutsceneName);
-                Cutscene.Start();
+                LogCutsceneGroup();
+
+                RunCutsceneStep("DisableShadows (0522)", () => Cutscene.DisableShadows());
+
+                // The scene is positioned at the player so the harness objects are visible.
+                CVector position = Game.Player.Placement.pos;
+                RunCutsceneStep("SetOffset (0244)", () =>
+                    Cutscene.SetOffset(position.X, position.Y, position.Z + 0.5f));
+
+                // An entry without a hierarchy is a null model and the native lookup would
+                // dereference it, so SetAnimToLoop/SetAnim only run when the clip exists.
+                bool hasSceneAnim = CutsceneHasAnim(CutsceneAnimation);
+                if (!hasSceneAnim)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: F10 el grupo no tiene '" +
+                        CutsceneAnimation + "'; SetAnim y SetAnimToLoop se omiten");
+                }
+
+                RunCutsceneStep("SetAnimToLoop (04BC)", () =>
+                {
+                    if (hasSceneAnim)
+                        Cutscene.SetAnimToLoop(CutsceneAnimation);
+                });
+
+                // The special slot models are the ones the IFP animations belong to; the
+                // char uses the CSplay model (last in the file) and the prop the first one.
+                _cutsceneChar = CreateCutsceneObject("char",
+                    Model.FromId(CutsceneSpecialModel + 3));
+                _cutsceneProp = CreateCutsceneObject("prop",
+                    Model.FromId(CutsceneSpecialModel));
+                _cutsceneHeli = CreateCutsceneObject("heli", Model.Maverick);
+                Diagnostics.Info("GTASDK.Gameplay: F10 objetos char=" + _cutsceneChar +
+                    " prop=" + _cutsceneProp + " heli=" + _cutsceneHeli);
+
+                if (_cutsceneChar.Exists && hasSceneAnim)
+                    RunCutsceneStep("char.SetAnim (02E6)", () =>
+                        _cutsceneChar.SetAnim(CutsceneAnimation));
+                if (_cutsceneProp.Exists && hasSceneAnim)
+                    RunCutsceneStep("prop.SetAnim (02E6)", () =>
+                        _cutsceneProp.SetAnim(CutsceneAnimation));
+
+                if (_cutsceneChar.Exists && _cutsceneProp.Exists)
+                {
+                    RunCutsceneStep("AttachToBone (0524)", () =>
+                        _cutsceneProp.AttachToBone(_cutsceneChar, Bone.RHand));
+                    // First a name the model does not have: the wrapper must throw a managed
+                    // error (0x0525 would dereference the miss and AV). Then a real one:
+                    // "R Hand" is a node name of CSplay.dff and a bone name of the id table.
+                    RunCutsceneStep("AttachToComponent (0525) nombre invalido", () =>
+                        _cutsceneProp.AttachToComponent(_cutsceneChar, "torso"));
+                    RunCutsceneStep("AttachToComponent (0525)", () =>
+                        _cutsceneProp.AttachToComponent(_cutsceneChar, "R Hand"));
+                }
+
+                Diagnostics.Breadcrumb("F10 cutscene: Car.Create(infernus)");
+                _cutsceneCar = Car.Create(Model.Infernus,
+                    position + new CVector(3f, 0f, 0.5f), 0f);
+                _cutsceneCarCreated = _cutsceneCar.Raw != null;
+                if (_cutsceneCarCreated && _cutsceneProp.Exists)
+                {
+                    RunCutsceneStep("AttachToVehicle (054B)", () =>
+                        _cutsceneProp.AttachToVehicle(_cutsceneCar));
+                }
+
+                RunCutsceneStep("Start (02E7)", () => Cutscene.Start());
+                started = true;
             }
             catch (Exception ex)
             {
                 Diagnostics.Info("GTASDK.Gameplay: cutscene F10: " + ex.GetType().Name + ": " +
                     ex.Message);
-                Cutscene.Clear();
-                return;
+            }
+
+            if (!started)
+            {
+                AbortCutsceneTest();
+                yield break;
             }
 
             _cutsceneTest = true;
@@ -286,6 +451,87 @@ namespace VCGameplayDemo
             _cutsceneStartMs = World.GameTimeMs;
             Diagnostics.Info("GTASDK.Gameplay: cutscene iniciada; X abre/cierra UiMode, F10 cancela");
             Text.Print("Cutscene: X abre la UI. F10 cancela.", 5000);
+
+            // The dust effect and the debug drawing need the manager actually running.
+            int start = World.GameTimeMs;
+            yield return Wait.Until(() => Cutscene.Running || World.GameTimeMs - start > 5000);
+
+            if (Cutscene.Running)
+            {
+                if (_cutsceneHeli.Exists)
+                {
+                    RunCutsceneStep("CreateDustEffectForHeli (0598)", () =>
+                        Cutscene.CreateDustEffectForHeli(_cutsceneHeli, 2.5f, 2));
+                }
+
+                RunCutsceneStep("Debugger.Enable (00C3)", () => Debugger.Enable());
+                CVector p = Game.Player.Placement.pos;
+                RunCutsceneStep("Debugger.Line (0052)", () =>
+                    Debugger.Line(p.X, p.Y, p.Z, p.X, p.Y, p.Z + 3f));
+            }
+        }
+
+        /// <summary>
+        /// Runs one native command, logging it first. A managed exception is reported and does
+        /// not stop the rest of the tour; a native AV is not catchable, and the breadcrumb
+        /// names the command that caused it.
+        /// </summary>
+        private static void RunCutsceneStep(string name, Action action)
+        {
+            Diagnostics.Breadcrumb("F10 cutscene: " + name);
+            Diagnostics.Info("GTASDK.Gameplay: F10 " + name + "...");
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: F10 " + name + " -> " +
+                    ex.GetType().Name + ": " + ex.Message);
+            }
+        }
+
+        /// <summary>Creates a cutscene object, reporting the failure instead of aborting the tour.</summary>
+        private static CutsceneObject CreateCutsceneObject(string label, Model model)
+        {
+            Diagnostics.Breadcrumb("F10 cutscene: Create(" + label + ", " + model + ")");
+            Diagnostics.Info("GTASDK.Gameplay: F10 create " + label + " " + model + "...");
+            try
+            {
+                CutsceneObject cutsceneObject = CutsceneObject.Create(model);
+                Diagnostics.Info("GTASDK.Gameplay: F10 " + label + " -> " + cutsceneObject);
+                return cutsceneObject;
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: F10 create " + label + " -> " +
+                    ex.GetType().Name + ": " + ex.Message);
+                return default(CutsceneObject);
+            }
+        }
+
+        /// <summary>Cancels a test that failed before the cutscene started.</summary>
+        private void AbortCutsceneTest()
+        {
+            _cutsceneStartPending = false;
+            _cutsceneTest = false;
+            _cutsceneSeenRunning = false;
+            CleanupCutsceneCar();
+            try
+            {
+                Cutscene.Clear();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: Cutscene.Clear() fallo: " +
+                    ex.GetType().Name + ": " + ex.Message);
+            }
+
+            ReleaseCutsceneModels();
+
+            _cutsceneChar = default(CutsceneObject);
+            _cutsceneProp = default(CutsceneObject);
+            _cutsceneHeli = default(CutsceneObject);
         }
 
         /// <summary>Logs the cutscene result and clears it; safe to call at any time.</summary>
@@ -297,6 +543,8 @@ namespace VCGameplayDemo
             _cutsceneTest = false;
             _cutsceneSeenRunning = false;
             CloseUi();
+
+            RunCutsceneStep("Debugger.Disable (00C4)", () => Debugger.Disable());
 
             try
             {
@@ -312,10 +560,172 @@ namespace VCGameplayDemo
             }
             finally
             {
-                Cutscene.Clear();
+                CleanupCutsceneCar();
+                try
+                {
+                    Cutscene.Clear();
+                }
+                catch (Exception ex)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: Cutscene.Clear() fallo: " +
+                        ex.GetType().Name + ": " + ex.Message);
+                }
+
+                ReleaseCutsceneModels();
+                _cutsceneChar = default(CutsceneObject);
+                _cutsceneProp = default(CutsceneObject);
+                _cutsceneHeli = default(CutsceneObject);
                 Diagnostics.Info("GTASDK.Gameplay: Cutscene.Clear(); UiMode=" + UiMode.IsActive +
                     " Visible=" + Game.Mouse.Visible + " Captured=" + Game.Mouse.Captured);
             }
+        }
+
+        /// <summary>Deletes the car created for <c>AttachToVehicle</c> (DELETE_CAR frees the slot).</summary>
+        private void CleanupCutsceneCar()
+        {
+            if (!_cutsceneCarCreated)
+                return;
+
+            _cutsceneCarCreated = false;
+            try
+            {
+                Diagnostics.Breadcrumb("F10 cutscene: borrar coche");
+                _cutsceneCar.Delete();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Info("GTASDK.Gameplay: F10 borrar coche -> " +
+                    ex.GetType().Name + ": " + ex.Message);
+            }
+
+            _cutsceneCar = default(Car);
+        }
+
+        /// <summary>Releases the models the harness requested (one request per run).</summary>
+        private static void ReleaseCutsceneModels()
+        {
+            if (!Game.IsPlaying)
+                return;
+
+            Streaming.ReleaseModel(Model.Infernus);
+            Streaming.ReleaseModel(Model.Maverick);
+            for (int i = 0; i < CutsceneSceneModels.Length; i++)
+                Streaming.UnloadSpecialCharacter(CutsceneSpecialSlot + i);
+        }
+
+        /// <summary>
+        /// Loads the four models of the IFP as special characters (0x023C, model id 109 + slot)
+        /// and pumps the queue until they are in memory. The association group needs all of
+        /// them because the lookup scans from entry 0 and dereferences each hierarchy.
+        /// </summary>
+        private static IEnumerator LoadCutsceneSceneModels()
+        {
+            for (int i = 0; i < CutsceneSceneModels.Length; i++)
+            {
+                int slot = CutsceneSpecialSlot + i;
+                Diagnostics.Info("GTASDK.Gameplay: F10 LoadSpecialCharacter(" + slot + ", " +
+                    CutsceneSceneModels[i] + ")");
+                Streaming.LoadSpecialCharacter(slot, new ScriptString(CutsceneSceneModels[i]));
+            }
+
+            int start = World.GameTimeMs;
+            while (true)
+            {
+                int loaded = 0;
+                for (int i = 0; i < CutsceneSceneModels.Length; i++)
+                {
+                    if (Streaming.HasSpecialCharacterLoaded(CutsceneSpecialSlot + i))
+                        loaded++;
+                }
+
+                if (loaded == CutsceneSceneModels.Length)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: F10 modelos de la escena cargados");
+                    yield break;
+                }
+
+                if (World.GameTimeMs - start > 8000)
+                {
+                    Diagnostics.Info("GTASDK.Gameplay: F10 modelos de la escena: tiempo agotado (" +
+                        loaded + "/" + CutsceneSceneModels.Length + ")");
+                    yield break;
+                }
+
+                Streaming.Pump();
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// True when the loaded cutscene has <paramref name="animation"/>. The native lookup
+        /// dereferences the hierarchy of every entry it visits, so the harness must not call
+        /// <c>SetAnim</c>/<c>SetAnimToLoop</c> for a missing clip.
+        /// </summary>
+        private static bool CutsceneHasAnim(string animation)
+        {
+            int count;
+            int associations = ReadCutsceneGroup(out count);
+            for (int i = 0; i < count; i++)
+            {
+                string name = CutsceneAnimationName(associations, i);
+                if (name != null &&
+                    string.Equals(name, animation, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Logs the association group so a failed model load is visible in the log.</summary>
+        private static void LogCutsceneGroup()
+        {
+            int count;
+            int associations = ReadCutsceneGroup(out count);
+            Diagnostics.Info("GTASDK.Gameplay: F10 grupo de cutscene base=0x" +
+                associations.ToString("X8") + " asociaciones=" + count);
+
+            for (int i = 0; i < count; i++)
+            {
+                int entry = associations + i * AssociationSize;
+                int hierarchy = Memory.ReadInt32(entry + 0x14);
+                string name = CutsceneAnimationName(associations, i);
+                Diagnostics.Info("GTASDK.Gameplay: F10 asociacion " + i + " hierarchy=0x" +
+                    hierarchy.ToString("X8") + " nombre=" + (name ?? "<sin modelo>"));
+            }
+        }
+
+        /// <summary>
+        /// Validates and returns <c>m_pAssociations</c> of the cutscene group, or 0 when the
+        /// group is not there yet (or is not readable).
+        /// </summary>
+        private static int ReadCutsceneGroup(out int count)
+        {
+            count = 0;
+            if (!Memory.IsReadable(CutsceneAssocGroup, 12))
+                return 0;
+
+            int associations = Memory.ReadInt32(CutsceneAssocGroup + 4);
+            int total = Memory.ReadInt32(CutsceneAssocGroup + 8);
+            if (associations == 0 || total <= 0 || total > 64 ||
+                !Memory.IsReadable(associations, total * AssociationSize))
+                return 0;
+
+            count = total;
+            return associations;
+        }
+
+        /// <summary>Name of the hierarchy attached to one association, or null when unset.</summary>
+        private static string CutsceneAnimationName(int associations, int index)
+        {
+            if (associations == 0)
+                return null;
+
+            int entry = associations + index * AssociationSize;
+            int hierarchy = Memory.ReadInt32(entry + 0x14); // CAnimBlendAssociation::m_pHierarchy
+            if (hierarchy == 0 || !Memory.IsReadable(hierarchy, 24))
+                return null;
+
+            return Memory.ReadString(hierarchy, 24); // CAnimBlendHierarchy::m_szName
         }
 
         /// <summary>Finds <c>anim/cuts.img</c> next to the game or next to the plugin folder.</summary>

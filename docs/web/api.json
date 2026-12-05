@@ -5314,7 +5314,7 @@
    "summary": "CAnimBlendAssociation wrapper (Vice City 1.0 EN). Size: 0x3C . Direcciones/layout de plugin-sdk (CAnimBlendAssociation.h).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CAnimManager.cs",
-   "line": 48,
+   "line": 49,
    "members": [
     {
      "kind": "field",
@@ -5692,7 +5692,7 @@
    "summary": "CAnimBlock wrapper (Vice City 1.0 EN). Size: 0x20 . Direcciones/layout de plugin-sdk (CAnimBlock.h).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CAnimManager.cs",
-   "line": 8,
+   "line": 9,
    "members": [
     {
      "kind": "field",
@@ -5819,7 +5819,7 @@
    "summary": "CAnimManager wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones/globales de plugin-sdk (CAnimManager.h/.cpp). plugin-sdk VC sólo implementa estos 6 métodos (los demás del header no tienen dirección).",
    "remarks": "",
    "file": "GTASDKNET/ViceCity/CAnimManager.cs",
-   "line": 130,
+   "line": 131,
    "members": [
     {
      "kind": "field",
@@ -6229,6 +6229,72 @@
      "sig": "public static IntPtr GetClumpAnimationData(IntPtr clump)",
      "isStatic": true,
      "summary": "*(RpAnimBlendClumpData**)((char*)clump + offset) , or zero when the clump has no animation data (or the plugin is not attached). Reads memory only, never calls.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FindFrame",
+     "returns": "IntPtr",
+     "params": [
+      {
+       "name": "clump",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Clump.",
+       "auto": true
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IntPtr FindFrame(IntPtr clump, string name)",
+     "isStatic": true,
+     "summary": "RpAnimBlendClumpFindFrame(RpClump*, char const*) — 0x407BB0. Returns the AnimBlendFrameData* for that name, or zero. The name is matched against the .dff node name and, for skinned clumps, the bone name of the frame id (0x405E70), case-insensitively. This is the lookup ATTACH_CUTSCENE_OBJECT_TO_COMPONENT (0x0525) does right before mov eax,[eax+0x10] : a miss there is an access violation at 0x406599, not a returned zero. Checking with this first turns the crash into an error.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x407bb0"
+    },
+    {
+     "kind": "method",
+     "name": "BoneName",
+     "returns": "string",
+     "params": [
+      {
+       "name": "boneId",
+       "type": "uint",
+       "mods": [],
+       "summary": "Bone identificador.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string BoneName(uint boneId)",
+     "isStatic": true,
+     "summary": "0x405E70(boneId) : bone name for ids 0–0x35, or null.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x405e70"
+    },
+    {
+     "kind": "method",
+     "name": "GetFrameNames",
+     "returns": "string[]",
+     "params": [
+      {
+       "name": "clump",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Clump.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string[] GetFrameNames(IntPtr clump)",
+     "isStatic": true,
+     "summary": "Names the frames of answer to, for error messages: the .dff node name and the bone name of each AnimBlendFrameData . It reads memory only and skips anything it cannot (null frame, unknown id); never call it per frame.",
      "returnsDoc": "",
      "note": ""
     },
@@ -66296,7 +66362,7 @@
    "summary": "A cutscene object (Sanny CutsceneObject ). It only exists while a cutscene is loaded: the game creates it with CREATE_CUTSCENE_OBJECT and drops it with CLEAR_CUTSCENE . Keep the value in a local and do not use it after the cutscene. Cutscene.Load(\"tax_1\"); CutsceneObject taxi = CutsceneObject.Create(Model.Taxi); taxi.SetAnim(\"taxi_drive\");",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/CutsceneObject.cs",
-   "line": 16,
+   "line": 17,
    "members": [
     {
      "kind": "field",
@@ -66356,6 +66422,32 @@
      "sig": "public void SetAnim(string animation)",
      "isStatic": false,
      "summary": "Starts an animation by name (7-character Sanny string).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AttachToComponent",
+     "returns": "void",
+     "params": [
+      {
+       "name": "char_",
+       "type": "CutsceneObject",
+       "mods": [],
+       "summary": "Char.",
+       "auto": true
+      },
+      {
+       "name": "frameName",
+       "type": "ScriptString",
+       "mods": [],
+       "summary": "Frame nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AttachToComponent(CutsceneObject char_, ScriptString frameName)",
+     "isStatic": false,
+     "summary": "Sanny ATTACH_CUTSCENE_OBJECT_TO_COMPONENT (0x0525): attaches this object to a frame/bone of . must be a node name of the char's .dff (for example \"Head\" , \"Spine\" , \"R Hand\" ) or a bone name of its frame ids. The game resolves it with RpAnimBlendClumpFindFrame (0x407BB0) and dereferences the result without a null check, so an unknown name is an access violation at 0x406599 rather than a returned error. This wrapper does the same lookup first and throws with the names the model actually has.",
      "returnsDoc": "",
      "note": ""
     },
@@ -66480,32 +66572,6 @@
      "sig": "public void AttachToBone(CutsceneObject char_, Bone boneId)",
      "isStatic": false,
      "summary": "Sanny ATTACH_CUTSCENE_OBJECT_TO_BONE .",
-     "returnsDoc": "",
-     "note": ""
-    },
-    {
-     "kind": "method",
-     "name": "AttachToComponent",
-     "returns": "void",
-     "params": [
-      {
-       "name": "char_",
-       "type": "CutsceneObject",
-       "mods": [],
-       "summary": "Char.",
-       "auto": true
-      },
-      {
-       "name": "frameName",
-       "type": "ScriptString",
-       "mods": [],
-       "summary": "Frame nombre.",
-       "auto": true
-      }
-     ],
-     "sig": "public void AttachToComponent(CutsceneObject char_, ScriptString frameName)",
-     "isStatic": false,
-     "summary": "Sanny ATTACH_CUTSCENE_OBJECT_TO_COMPONENT .",
      "returnsDoc": "",
      "note": ""
     },
@@ -67849,6 +67915,17 @@
      "sig": "public static CVehicle Create(int modelIndex, byte createdBy)",
      "isStatic": true,
      "summary": "Crea un vehículo de la subclase correcta según el tipo del modelo ( ), siguiendo la tabla de clases del juego (VC 1.0 EN: 0x6DB7C4, dentro de 0x621230). Esa tabla no es el handler de script CREATE_CAR (0x44A1F3): el handler sólo distingue barco y moto y crea para todo lo demás, lo que revienta con los modelos plane . Esta fábrica elige por el tipo del .ide : bike → , boat → , heli → , plane → , train → y car → . Por qué no vale imitar CREATE_CAR : crear un con un modelo plane (p. ej. deaddodo , #181) deja nulos los nodos que espera y el juego hace una AV (0xC0000005) ya en el constructor — verificado en partida. El juego crea los aviones como (0x5B1DEF lo hace con deaddodo ) y los helicópteros ambientales como (0x5ACB3E con chopper ). Del mismo modo, una moto como acaba en CMatrix::Attach (0x4DFB00) con un puntero nulo en las ruedas. Ojo: el tipo del .ide no decide si el vehículo vuela. En Vice City maverick , hunter , sparrow … están declarados car y se crean como ; lo que los hace volar son los flags del handling, que se consultan con .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Delete",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Delete()",
+     "isStatic": false,
+     "summary": "Removes the vehicle from the world and frees it ( DELETE_CAR , 0x00A6). A raw wrapper has no SCM handle, so it is computed from the vehicle pool ( ) and the game's own delete command is used: that command calls CWorld::Remove , destroys the object and returns the slot to the pool. Calling only leaves the slot occupied and the game crashes on exit (§5.31 of docs/gameplay-implementacion.md ). Only for vehicles this mod created and the game is not using (not the player's current car and not a mission-owned vehicle). Entities created through GTASDK.Gameplay should use Car.Delete() instead.",
      "returnsDoc": "",
      "note": ""
     },

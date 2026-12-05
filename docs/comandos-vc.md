@@ -46,7 +46,7 @@ comprueban que el modelo este cargado (sin pedirlo) y registran el handle en el
 | `CardDecks` | `CardDecks` | 2 | 0 |
 | `Clock` | `Clock` | 4 | 3 |
 | `Cutscene` | `Cutscene` | 11 | 0 |
-| `CutsceneObject` | `CutsceneObject` | 5 | 0 |
+| `CutsceneObject` | `CutsceneObject` | 4 | 1 |
 | `Debugger` | `Debugger` | 3 | 0 |
 | `Fx` | `Fx` | 7 | 0 |
 | `Game` | `GameRules` | 23 | 0 |

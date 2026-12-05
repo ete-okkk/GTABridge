@@ -119,6 +119,8 @@ namespace GTASDK.CommandGen
                 { "Boat.SetCruiseSpeed", "Boat.SetCruiseSpeed(Car, float)" },
                 { "Boat.Stop", "Boat.Stop(Car)" },
                 { "Camera.Restore", "Camera.Restore" },
+                { "CutsceneObject.AttachToComponent",
+                    "CutsceneObject.AttachToComponent(CutsceneObject, ScriptString)" },
                 { "Camera.SetNearClip", "Camera.SetNearClip" },
                 { "Camera.SetZoom", "Camera.SetZoom" },
                 { "Camera.Shake", "Camera.Shake" },

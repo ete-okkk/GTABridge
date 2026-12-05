@@ -21,8 +21,12 @@
 > **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
 > **F9**/**U**, verificado en partida con `gtasdk-2026-12-04_115417.log`). El 2026-12-04 se
 > cerraron también **X durante una cutscene** y el **smoke `CheckPhase2`** (demo 0.9.1,
-> `gtasdk-2026-12-04_204914.log` y `_204602.log`). Lo que queda —comandos nuevos sin ejercitar,
-> la decisión sobre los otros mods de ejemplo y `HasSaveGameFinished`— está en **§2.6**.
+> `gtasdk-2026-12-04_204914.log` y `_204602.log`). La demo 0.9.3 cerró el resto de la Fase 2
+> que seguía sin ejercitar (`gtasdk-2026-12-04_231138.log`): precarga de modelos, `Load/Start/
+> Clear`, `SetAnim`, `AttachToBone/Component/Vehicle`, polvo del heli y `Debugger`, sin AV; un
+> nombre de componente inválido ahora lanza `GameplayException` con la lista real (§5.33 de
+> `docs/gameplay-implementacion.md`) en vez de la AV de `0x00406599`. Lo que queda —decisión
+> sobre los otros mods de ejemplo y `HasSaveGameFinished`— está en **§2.6**.
 
 ---
 
@@ -454,12 +458,11 @@ Fase 0 (catálogo) ✅
 
 ### 2.6 Pendientes abiertos (2026-12-04)
 
-> **Prioridad (2026-12-04):** antes de abrir trabajo nuevo (§2.7, matriz de paridad, resto de la
-> Fase 4) se cierran **en partida** los puntos **1–3**. Ya están **1 y 3**; queda el **2**
-> (comandos nuevos sin ejercitar). Son confirmaciones de lo ya implementado; dejarlas atrás
-> arrastra errores a la documentación y a la fase siguiente. Los puntos 4–5 son una decisión y
-> una investigación de binario, y pueden ir en paralelo. Nada se marca `Verified` sin el log que
-> lo demuestre (regla 12).
+> **Prioridad (2026-12-04):** los puntos **1–3** ya están **cerrados en partida**, así que el
+> gate de §2.7 queda abierto. Solo `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen sin
+> ejercitar (necesitan una ruta grabada por una misión); no bloquean nada. Los puntos 4–5 son
+> una decisión y una investigación de binario, y pueden ir en paralelo. Nada se marca `Verified`
+> sin el log que lo demuestre (regla 12).
 
 Cerradas la Fase 2 y la demo 0.9.0 en partida (`gtasdk-2026-12-04_115417.log`). Lo que queda,
 sin bloquear:
@@ -468,11 +471,16 @@ sin bloquear:
    `tax_1` sin bloquear el bucle y **X** abre `UiMode`. Evidencia en
    `gtasdk-2026-12-04_204914.log`: `UiMode: activo (cutscene=si, running=True, time=833 ms)`,
    cierre `Visible=False Captured=False` y `Cutscene.Clear()` sin AV.
-2. **Fase 2 — comandos nuevos sin ejercitar** (siguen `Generated`): `Cutscene.CreateDustEffectForHeli`,
-   `DisableShadows`, `LoadUncompressedAnim`, `SetAnimToLoop`, `SetOffset`;
-   `CutsceneObject.AttachToBone`/`AttachToComponent`/`AttachToVehicle` y `SetAnim`;
-   `Debugger.Enable`/`Disable`; `ObjectPath.Start`/`SetSpeed`/`SetPosition` (estos últimos
-   necesitan una ruta grabada por una misión).
+2. ✅ **Fase 2 — comandos nuevos sin ejercitar** (cerrado el 2026-12-04 con la demo 0.9.3).
+   `gtasdk-2026-12-04_231138.log`: precarga de los 4 modelos de la escena y
+   `LoadUncompressedAnim` antes de `Cutscene.Load(tax_1)`; grupo con 4 jerarquías
+   (`cdrivra`/`cdrivrb`/`CSdoris`/`CSplay`); `DisableShadows`, `SetOffset`, `SetAnimToLoop`,
+   `CutsceneObject.Create/SetAnim`, `AttachToBone`, `AttachToComponent`, `AttachToVehicle`,
+   `Start`, `CreateDustEffectForHeli` y `Debugger.Enable/Line/Disable` sin AV; **X** dentro de
+   la cutscene y `Cutscene.Clear()`. El primer `AttachToComponent` usó `"torso"` a propósito:
+   salió como `GameplayException` con la lista real de componentes (guard de §5.33) en vez de la
+   AV de `0x00406599`; `"R Hand"` adjuntó sin error. Quedan `Generated` solo
+   `ObjectPath.Start`/`SetSpeed`/`SetPosition` (necesitan una ruta grabada por una misión).
 3. ✅ **Smoke `CheckPhase2`** (cerrado el 2026-12-04). Pasadas con **F7**: demo 0.9.0 en
    `gtasdk-2026-12-04_204602.log` (`SMOKE OK`, `214.2 B/frame`) y demo 0.9.1 en
    `gtasdk-2026-12-04_205439.log` (`SMOKE OK`, `238.0 B/frame`, 0 fallos). Lecturas de

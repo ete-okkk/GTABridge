@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -267,6 +268,85 @@ namespace GTASDK.ViceCity
                 return IntPtr.Zero;
 
             return (IntPtr)Memory.ReadInt32(field);
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _FindFrameFn(IntPtr clump, [MarshalAs(UnmanagedType.LPStr)] string name);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _BoneNameFn(int boneId);
+
+        /// <summary>
+        /// <c>RpAnimBlendClumpFindFrame(RpClump*, char const*)</c> — 0x407BB0. Returns the
+        /// <c>AnimBlendFrameData*</c> for that name, or zero. The name is matched against the
+        /// .dff node name and, for skinned clumps, the bone name of the frame id (0x405E70),
+        /// case-insensitively.
+        ///
+        /// <para>
+        /// This is the lookup <c>ATTACH_CUTSCENE_OBJECT_TO_COMPONENT</c> (0x0525) does right
+        /// before <c>mov eax,[eax+0x10]</c>: a miss there is an access violation at 0x406599,
+        /// not a returned zero. Checking with this first turns the crash into an error.
+        /// </para>
+        /// </summary>
+        public static IntPtr FindFrame(IntPtr clump, string name)
+        {
+            if (clump == IntPtr.Zero || string.IsNullOrEmpty(name) ||
+                GetClumpAnimationData(clump) == IntPtr.Zero)
+                return IntPtr.Zero;
+
+            return Memory.CallFunction<_FindFrameFn>(0x407BB0)(clump, name);
+        }
+
+        /// <summary><c>0x405E70(boneId)</c>: bone name for ids 0–0x35, or null.</summary>
+        public static string BoneName(uint boneId)
+        {
+            if (boneId > 0x35)
+                return null;
+            IntPtr p = Memory.CallFunction<_BoneNameFn>(0x405E70)((int)boneId);
+            return p == IntPtr.Zero ? null : Memory.ReadString(p.ToInt32(), 24);
+        }
+
+        /// <summary>
+        /// Names the frames of <paramref name="clump"/> answer to, for error messages: the
+        /// .dff node name and the bone name of each <c>AnimBlendFrameData</c>. It reads memory
+        /// only and skips anything it cannot (null frame, unknown id); never call it per frame.
+        /// </summary>
+        public static string[] GetFrameNames(IntPtr clump)
+        {
+            IntPtr dataPtr = GetClumpAnimationData(clump);
+            if (dataPtr == IntPtr.Zero ||
+                !Memory.IsReadable(dataPtr.ToInt32(), (int)CAnimBlendClumpData._Size))
+                return new string[0];
+
+            CAnimBlendClumpData data = Memory.ReadStruct<CAnimBlendClumpData>(dataPtr.ToInt32());
+            var names = new List<string>();
+            for (int i = 0; i < data.NumFrames; i++)
+            {
+                AnimBlendFrameData frame;
+                try
+                {
+                    frame = data.GetFrame(i);
+                }
+                catch (ArgumentOutOfRangeException)
+                {
+                    break;
+                }
+
+                if (NodeName.PluginOffset > 0 && frame.Frame != IntPtr.Zero &&
+                    Memory.IsReadable(frame.Frame.ToInt32(), 4))
+                    AddFrameName(names, NodeName.GetFrameNodeNameStr(frame.Frame));
+                AddFrameName(names, BoneName(frame.NodeId));
+            }
+
+            return names.ToArray();
+        }
+
+        private static void AddFrameName(List<string> names, string name)
+        {
+            if (string.IsNullOrEmpty(name) ||
+                names.Exists(existing => string.Equals(existing, name, StringComparison.OrdinalIgnoreCase)))
+                return;
+            names.Add(name);
         }
 
         /// <summary>

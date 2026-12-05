@@ -32,7 +32,7 @@ namespace GTASDK.ViceCity
         /// <summary>GetFrameNodeName — 0x580600 (devuelve char*).</summary>
         public static IntPtr GetFrameNodeName(IntPtr frame) => Memory.CallFunction<_FramePtrFn>(0x580600)(frame);
         /// <summary>GetFrameNodeName — 0x580600, como string.</summary>
-        public static string GetFrameNodeNameStr(IntPtr frame) { IntPtr p = GetFrameNodeName(frame); return p != IntPtr.Zero ? Memory.ReadString(p.ToInt32(), 0) : null; }
+        public static string GetFrameNodeNameStr(IntPtr frame) { IntPtr p = GetFrameNodeName(frame); return p != IntPtr.Zero ? Memory.ReadString(p.ToInt32(), 32) : null; }
         /// <summary>NodeNamePluginAttach — 0x580620 (RwBool).</summary>
         public static int NodeNamePluginAttach() => Memory.CallFunction<_VoidIntFn>(0x580620)();
         /// <summary>NodeNameStreamGetSize — 0x580670.</summary>
