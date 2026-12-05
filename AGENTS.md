@@ -45,8 +45,9 @@ y sus métodos llaman a las funciones del binario.
 - **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
   backlog en [`TASKS.md`](TASKS.md). Siguiente tarea: **guía de migración Sanny → GTASDK**
   (§6.2, prioridad ahora). La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
-  partida el 2026-12-05** (`gtasdk-2026-12-05_120344.log`): el `.cs` se compila en memoria, crea
-  ped + M4 + blip y `MissionScope` los limpia a los 15 s (`Ped(invalid)`/`Blip(invalid)`). La
+  partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
+  memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s
+  (`Ped(invalid)`/`Blip(invalid)`). La
   pasada destapó dos fallos reales, ya cerrados: la carga de fuentes en caliente no resolvía
   `GTASDKNET` y el reloj de juego retrocede al cargar partida y colgaba `Wait.Ms` (§5.34 de la
   bitácora, `GameplayRuntime.MonotonicClock`); `Blip.Remove` además ignoraba el handle `0`.

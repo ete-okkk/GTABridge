@@ -31,8 +31,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   de `Environment.TickCount` a `CTimer` al primer evento; un `Wait.Ms` anclado antes del salto
   esperaba el valor anterior entero (el ejemplo suelto se quedó 5.277.245 ms por detrás y no
   limpiaba el ped ni el blip). `GameplayRuntime.NowMilliseconds` pasa por un reloj monótono
-  (`MonotonicClock`, test `TheRuntimeClockNeverGoesBackwards`). Validado en partida
-  (`gtasdk-2026-12-05_120344.log`).
+  (`MonotonicClock`, test `TheRuntimeClockNeverGoesBackwards`). Validado en partida con el ejemplo
+  suelto limpio: creado a las 12:14:07 y limpiado a las 12:14:22, 15,2 s reales
+  (`gtasdk-2026-12-05_121400.log`).
 
 ### X en cutscene y smoke CheckPhase2 (demo 0.9.1, 2026-12-04)
 

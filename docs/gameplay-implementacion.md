@@ -1882,6 +1882,12 @@ pasada, porque los latidos de diagnóstico alargaron la secuencia),
 `limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`. Sin AV. Es la primera prueba en
 partida de `Wait.Ms` y de la limpieza automática con un `.cs` sin proyecto.
 
+**Confirmación con el ejemplo limpio.** `gtasdk-2026-12-05_121400.log`, ya sin sondas (un solo
+`Wait.Ms(15000)`): ped y blip creados a las 12:14:07, `espera terminada` /
+`MissionScope('Ejemplo suelto') cerrado` / `limpieza automatica hecha; ped Ped(invalid);
+blip Blip(invalid)` a las 12:14:22. **15,2 s reales**, sin AV. Era exactamente el caso que se
+quedaba colgado antes del `MonotonicClock`, así que este log es la prueba definitiva de §5.34.
+
 **Bug que destapó la pasada.** El reloj de juego retrocede al cargar partida (§5.34): el ped no se
 limpiaba porque `Wait.Ms` quedaba anclado 5.277.245 ms en el futuro. `Blip.Remove` además ignoraba
 el handle `0` (el primero de la partida), que era un segundo fallo real. Los dos están corregidos:

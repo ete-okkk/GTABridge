@@ -181,17 +181,17 @@ con evidencia).
 ### 6.2 Trabajo pendiente de la fase actual
 
 - [x] ~~**Plantilla `dotnet new` + ejemplo `.cs` suelto.**~~ **Cerrada en partida el 2026-12-05**
-  (`gtasdk-2026-12-05_120344.log`, §6.16 de la bitácora). Ciclo local: `.\pack.ps1 -Version 1.3.0`,
+  (`gtasdk-2026-12-05_120344.log` con sonda y `gtasdk-2026-12-05_121400.log` con el ejemplo limpio,
+  §6.16 de la bitácora). Ciclo local: `.\pack.ps1 -Version 1.3.0`,
   `dotnet new gtasdk-vc-plugin -n Prueba` → `dotnet build` → `-t:Deploy` contra una carpeta
   temporal (copia `Prueba.net.dll` + runtime). En el juego, el Infernus de la plantilla se creó con
   **G** (`gtasdk-2026-12-05_113301.log`). `examples/EjemploSuelto.cs` se compiló en memoria
-  (`loaded EjemploSuelto`), creó `ped Ped(257) con WEAPONTYPE_M4` + `blip Blip(0)` y
-  `MissionScope` los limpió al terminar la espera (21 s en esa pasada, por los latidos de
-  diagnóstico: `ped Ped(invalid); blip Blip(invalid)`), sin AV. La pasada
-  destapó dos fallos reales, ya corregidos: la carga en caliente no resolvía `GTASDKNET`
-  (`ReflectionTypeLoadException`, arreglado con `AssemblyResolve`) y el reloj de juego retrocedía
-  al cargar partida y colgaba `Wait.Ms` (§5.34, `MonotonicClock`); además `Blip.Remove` ignoraba
-  el handle `0`. Tests: **160/160**.
+  (`loaded EjemploSuelto`), creó `ped Ped(257) con WEAPONTYPE_M4` + `blip Blip(0)` a las 12:14:07 y
+  `MissionScope` los limpió a las 12:14:22 (15,2 s reales, sin sonda:
+  `ped Ped(invalid); blip Blip(invalid)`), sin AV. La primera pasada destapó dos fallos reales, ya
+  corregidos: la carga en caliente no resolvía `GTASDKNET` (`ReflectionTypeLoadException`, arreglado
+  con `AssemblyResolve`) y el reloj de juego retrocedía al cargar partida y colgaba `Wait.Ms`
+  (§5.34, `MonotonicClock`); además `Blip.Remove` ignoraba el handle `0`. Tests: **160/160**.
 - [ ] **▶ PRIORIDAD AHORA — Guía de migración Sanny → GTASDK.** Tabla de equivalencias (`#MALE01` →
   `Model.Male01`, `CREATE_CHAR`, `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`, variables
   locales, texturas, GXT), con ejemplos lado a lado y las trampas ya documentadas (zonas,

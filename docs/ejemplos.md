@@ -31,7 +31,8 @@ El log debe decir `in-memory C# compiler: Roslyn …`, cargar `EjemploSuelto` y 
 A los 15 s aparecen `espera terminada`, `MissionScope('Ejemplo suelto') cerrado: 2 entidades,
 0 modelos` y `limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`: los borra el scope
 al salir del `using`, sin `Delete`/`Remove`. Validado en partida el 2026-12-05
-(`gtasdk-2026-12-05_120344.log`). Para desactivarlo, borra el `.cs` y reinicia.
+(`gtasdk-2026-12-05_121400.log`: creación a las 12:14:07 y limpieza a las 12:14:22, 15,2 s
+reales). Para desactivarlo, borra el `.cs` y reinicia.
 
 ## Herramientas
 
