@@ -287,20 +287,24 @@ con evidencia).
 
 ### 7.1 Publicación y puerta de calidad
 
-- [ ] Build desde un **clon limpio** sin `local.props` ni rutas de máquina.
-- [ ] Tests, CI, `Generated/` y catálogo verdes; `release.ps1` genera paquetes y zip instalable.
-- [ ] Documentación de usuario completa: instalar, compilar, primer mod, reportar un bug,
+- [x] Build desde un **clon limpio** sin `local.props` ni rutas de máquina.
+- [x] Tests, CI, `Generated/` y catálogo verdes; `release.ps1` genera paquetes y zip instalable.
+- [x] Documentación de usuario completa: instalar, compilar, primer mod, reportar un bug,
   compatibilidad y estado de soporte explícito.
-- [ ] `CHANGELOG.md` al día y notas de release ("qué tienes que hacer / qué se arregla / qué se
+- [x] `CHANGELOG.md` al día y notas de release ("qué tienes que hacer / qué se arregla / qué se
   rompe").
 - [ ] Canal de soporte y reporte de bugs (log + `crash-*/` + minidump) probado con un caso real.
-- [ ] Beta cerrada con **2–3 modders reales** antes de abrir el repo.
-- [ ] Repo público y GitHub Pages activados (el workflow ya se salta mientras sea privado).
+- [x] **Sin beta cerrada:** la 1.0.0 salió pública directamente el 2026-12-05.
+- [x] Repo público, GitHub Pages, Issues y Discussions activados.
 - [ ] Revisar el AV preexistente al cerrar con el smoke (§5.31): ya resuelto con
   `CVehicle.Delete()`, pero conviene dejarlo cubierto por el smoke de cierre.
 
 ### 7.2 Mantenimiento posterior
 
+- [ ] **Traducción al inglés (1.1.0).** Web (36 páginas, ~200 KB), READMEs de los paquetes y los
+  **9.953 comentarios XML** de 342 archivos C# que alimentan la referencia API y el IntelliSense.
+  La 1.0.0 se publicó en español por decisión consciente; el alcance y el glosario están en
+  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
 - [ ] Ventana de deprecación: `[Obsolete]` en el minor N y eliminación en el MAJOR siguiente.
 - [ ] Revisar los offsets/wrappers cuando aparezca un fix que afecte a VC 1.0 EN (sin abrir otros
   builds).
