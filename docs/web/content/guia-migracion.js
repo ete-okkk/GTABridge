@@ -118,11 +118,10 @@ copias a <code>GTASDK.NET\</code>. No hay que tocar <code>main.scm</code> ni ins
 <h2>4. El mismo script, lado a lado</h2>
 
 <h3>4.1 Ped con arma, blip y texto</h3>
-<table>
-  <thead><tr><th>Sanny Builder</th><th>GTASDK.NET</th></tr></thead>
-  <tbody>
-    <tr>
-      <td>${Docs.text`
+<div class="code-pair">
+  <div class="code-pair-col">
+    <h4>Sanny Builder</h4>
+    ${Docs.text`
 // Sanny Builder (VC)
 thread 'DEMO'
 
@@ -140,9 +139,13 @@ thread 'DEMO'
 0164: remove_blip 1@
 009B: delete_char 0@
 end_thread
-`}</td>
-      <td>${Docs.csharp`
-[PluginInfo(Author = "tu nombre", Version = "1.0.0", Id = "Demo", Game = "VC")]
+`}
+  </div>
+  <div class="code-pair-col">
+    <h4>GTASDK.NET</h4>
+    ${Docs.csharp`
+[PluginInfo(Author = "tu nombre", Version = "1.0.0",
+    Id = "Demo", Game = "VC")]
 public sealed class Demo : Script
 {
     protected override IEnumerator Main()
@@ -158,7 +161,8 @@ public sealed class Demo : Script
                 new CVector(100f, 100f, 10f));
             ped.GiveWeapon(WeaponType.M4, 60);
 
-            Blip blip = Blip.AddForPed(ped, BlipColor.Yellow);
+            Blip blip = Blip.AddForPed(ped,
+                BlipColor.Yellow);
             Text.Print(GxtKey.M_PASS, 5000);
 
             yield return Wait.Ms(15000);
@@ -166,10 +170,9 @@ public sealed class Demo : Script
         // ped, blip y modelos se limpian solos.
     }
 }
-`}</td>
-    </tr>
-  </tbody>
-</table>
+`}
+  </div>
+</div>
 
 <ul>
   <li>El <code>038B</code> de Sanny desaparece: <code>Streaming.LoadModel</code> pide el modelo y
