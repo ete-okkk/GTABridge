@@ -56,8 +56,9 @@ y sus métodos llaman a las funciones del binario.
   respawn). El 2026-12-04 (`gtasdk-2026-12-04_085631.log`, `_090606.log` y `_091608.log`)
   quedaron validados `Captured`, el menú de pausa, `Alt+Tab` (clip liberado al perder foco y
   reaplicado al volver), el anidado, los 50 toggles, el cierre por `MissionScope`, Wasted con
-  reanudación, cargar partida, **X**/**N** en coche y pantalla completa. Único pendiente, sin
-  bloquear: **X** en una cutscene. La **Fase 2** (cutscenes + paridad CLEO) quedó **cerrada en
+  reanudación, cargar partida, **X**/**N** en coche y pantalla completa. **X** en una cutscene se
+  cerró el 2026-12-04 con la demo **0.9.1** (`F10` no bloqueante + `X`,
+  `gtasdk-2026-12-04_204914.log`). La **Fase 2** (cutscenes + paridad CLEO) quedó **cerrada en
   partida el 2026-12-04** (`gtasdk-2026-12-04_113654.log`, demo 0.8.1): 5 clases nuevas
   (`Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`, 638 wrappers en total)
   y extras nativos (`Car` marchas/motor/luces, `Weapon`, `World` random y clima, `Streaming`

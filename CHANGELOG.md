@@ -5,6 +5,20 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### X en cutscene y smoke CheckPhase2 (demo 0.9.1, 2026-12-04)
+
+- **`VCGameplayDemo` 0.9.1 — arnés no bloqueante para la X en cutscene.** **F10** carga y
+  arranca `tax_1` sin bloquear el bucle principal (el intento anterior lo hacía con una
+  corrutina y la X solo llegaba como evento de teclado) y **X** alterna `UiMode`, con etiqueta
+  en pantalla. **F10** otra vez cancela y hace `Cutscene.Clear()`. Verificado en partida
+  (`gtasdk-2026-12-04_204914.log`): `UiMode: activo (cutscene=si, running=True, time=833 ms)`,
+  cierre `Visible=False Captured=False` y `Cutscene.Clear()` sin AV. Con esto **la Fase 3 no
+  tiene pendientes**.
+- **Smoke `CheckPhase2` pasado con F7** y el SDK final (`gtasdk-2026-12-04_204602.log`):
+  `SMOKE OK` y **214,2 B/frame**; las lecturas de `Cutscene`, `Camera.IsWidescreen`,
+  `Streaming.GetNameOfVehicleModel`, `Weapon.GetModel`/`GetTypeForModel`, `World.CurrentWeather`
+  y `World.Random*InSphere` sin AV.
+
 ### Cutscenes, clases restantes y extras (Fase 2, cerrada en partida el 2026-12-04)
 
 > Demo **0.8.1** con **E** (extras nativos), **A** (cutscene real de `anim/cuts.img`, que también

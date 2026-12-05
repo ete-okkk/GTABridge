@@ -1585,13 +1585,14 @@ que no es el SDK.
       demo 0.7.6 (`gtasdk-2026-12-04_090606.log` y `_091608.log`).
 - [x] Pantalla completa: confirmada en uso real el 2026-12-04 (ventana en el segundo monitor y
       fullscreen), con el `+` de respaldo y el clip siguiendo el rect de la ventana.
-- [ ] **Pendiente sin bloquear:** **X** durante una cutscene (no había ninguna disponible). Lo que
-      importa —no dejar cursor ni clip al salir— ya está cubierto por el resto de la matriz. El AV
-      al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31).
+- [x] **X** durante una cutscene (2026-12-04): demo **0.9.1** con **F10** no bloqueante +
+      **X**; `gtasdk-2026-12-04_204914.log` deja `UiMode: activo (cutscene=si, running=True,
+      time=833 ms)` y cierre `Visible=False Captured=False`. El AV al cerrar **con F7** es el
+      preexistente de `SpawnVehicle` (§5.31).
 - [x] Evidencia en el log y `api.json` regenerado.
 
-**Fase 3 cerrada en partida el 2026-12-04** (núcleo el 2026-12-03). Único pendiente, sin bloquear:
-la cutscene. La decisión sobre el cursor en fullscreen exclusivo es quedarse con el `+` de respaldo
+**Fase 3 cerrada en partida el 2026-12-04** (núcleo el 2026-12-03), sin pendientes. La decisión
+sobre el cursor en fullscreen exclusivo es quedarse con el `+` de respaldo
 (`OnDraw`), sin cursor propio por `D3D8Overlay`: el del sistema no se compone en exclusivo y el `+`
 ya sirve de ancla visual, que es lo que el mod necesita saber.
 
@@ -1703,9 +1704,11 @@ Sin AV ni excepciones. A pie y con el `infernus` de **C**:
   `running=True time=0 ms`. `tax_1` dura unos **89,8 s**: las pasadas que se dejaron 15 s dieron
   `finished=False` (timeout de la demo, no del SDK); la que se saltó dio
   `finished=True skipped=True time=89762 ms` y `Cutscene.Clear()`, sin AV.
-- **X durante la cutscene:** **no** se pudo probar con este diseño. El tour de cutscene es una
-  corrutina que bloquea el bucle principal, así que `X` solo llegó como evento de teclado
-  (`tecla X recibida`) y `UiMode` nunca se abrió. Se queda pendiente en §2.3 de `PLAN.md`.
+- **X durante la cutscene (cerrado el 2026-12-04):** el primer diseño no valía porque el tour era
+  una corrutina que bloqueaba el bucle y `X` solo llegaba como evento. La demo **0.9.1** lo hace
+  **no bloqueante**: **F10** carga `tax_1` y el bucle sigue sondeando teclas; **X** abre
+  `UiMode` con `running=True` (`time=833 ms`) y lo cierra con `Visible=False Captured=False`
+  (`gtasdk-2026-12-04_204914.log`).
 
 **Cierre y limpieza de la demo.** Los tours de las fases 0–3 se retiraron de `VCGameplayDemo`
 en la **0.9.0** (ejemplo mínimo **F9**/**U**): **A**/**W**/**S** eran las teclas de movimiento
@@ -1778,7 +1781,7 @@ se puede saltar es la validación de cada opcode nuevo antes de marcarlo `Verifi
 | 2026-12 | `Streaming.LoadModel` registra el modelo en el scope solo si no estaba cargado | La limpieza no descarga recursos que el mod no pidió |
 | 2026-12 | `MissionScope` no registra `Garage`/`Gang`/`Zone`/`Restart` | No hay opcode de borrado o son ajustes globales de sesión |
 | 2026-12 | `IsAttached` solo lo activa un evento real del juego | Adoptar el hilo en `EnsureGameThread` no puede habilitar lecturas nativas en tests (§5.17) |
-| 2026-12 | `MissionScope` borra al cerrar; no imita el «marcar como no necesario» de Sanny | El borrado inmediato es determinista y se ve en el frame siguiente; el despawn natural depende del tráfico y del streaming |
+| 2026-12 | `MissionScope` borra al cerrar; no imita el «marcar como no necesario» de Sanny | El borrado inmediato es determinista y se ve en el frame siguiente; el despawn natural depende del tráfico y del streaming. **En revisión (PLAN §2.7.2):** se quiere poder elegir `Delete` vs `MarkAsNoLongerNeeded` por entidad para no romper la inmersión |
 
 ---
 

@@ -19,9 +19,10 @@
 > **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. La **Fase 2 (CLEO + cutscenes)**
 > cerró en partida el 2026-12-04 (`gtasdk-2026-12-04_113654.log`, demo 0.8.1, teclas
 > **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
-> **F9**/**U**, verificado en partida con `gtasdk-2026-12-04_115417.log`). Los restos que quedan
-> —X durante una cutscene, comandos nuevos sin ejercitar, smoke `CheckPhase2` y la decisión
-> sobre los otros mods de ejemplo— están en **§2.6**.
+> **F9**/**U**, verificado en partida con `gtasdk-2026-12-04_115417.log`). El 2026-12-04 se
+> cerraron también **X durante una cutscene** y el **smoke `CheckPhase2`** (demo 0.9.1,
+> `gtasdk-2026-12-04_204914.log` y `_204602.log`). Lo que queda —comandos nuevos sin ejercitar,
+> la decisión sobre los otros mods de ejemplo y `HasSaveGameFinished`— está en **§2.6**.
 
 ---
 
@@ -191,8 +192,9 @@ breadcrumb antes de ejecutarlo).
 >
 > `tax_1` dura unos **89,8 s**; el timeout de 15 s de la demo cortó tres pasadas, pero la que se
 > dejó saltar dio `finished=True skipped=True` y `Cutscene.Clear()` sin AV. **X** durante la
-> cutscene **no** se pudo ejercitar: el tour era una corrutina que bloqueaba el bucle principal y
-> la X solo llegó como evento de teclado. Sigue pendiente y sin bloquear en §2.3.
+> cutscene se cerró el 2026-12-04 con un arnés **no bloqueante** (demo 0.9.1,
+> `gtasdk-2026-12-04_204914.log`): `UiMode: activo (cutscene=si, running=True, time=833 ms)` y
+> cierre con `Visible=False Captured=False` tras `Cutscene.Clear()`.
 
 **Clases que faltaban:** `Cutscene`, `CarGenerator`, `ObjectPath`, `CutsceneObject`,
 `StuckCarCheck`, `KillFrenzy`, `CardDecks`, `Shortcut`, `Debugger`.
@@ -235,8 +237,8 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
 > recentrado, look/disparo bloqueados, clics L/R/M y rueda, `ClipCursor` + liberación al perder
 > foco y en el menú de pausa, anidado (**M**), 50 toggles (**Q**), cierre por `MissionScope`
 > (**S**), Wasted/Busted con la demo reanudada (0.7.6), cargar partida, en coche y pantalla
-> completa. **Único pendiente, sin bloquear:** probar **X** durante una cutscene (no había ninguna
-> a mano); lo importante —no dejar cursor ni clip al salir— ya está cubierto por las otras vías.
+> completa, incluida **X** durante una cutscene (arnés **F10** no bloqueante el 2026-12-04,
+> `gtasdk-2026-12-04_204914.log`): no queda ningún pendiente abierto.
 
 **Pendiente para retomar la Fase 3 (solo la matriz; el código ya está):**
 
@@ -251,14 +253,14 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
    `Wasted`/`Busted` con reanudación de la demo.
 4. **Guardar/cargar y salir**: ✅ cargar validado (`_090606.log`, 09:08:52) sin cursor fantasma;
    el AV al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31), probado sin smoke.
-5. **Contextos**: ✅ a pie y en coche (look con ratón); ⏳ durante una cutscene, **pendiente sin
-   bloquear**. El intento del 2026-12-04 (`gtasdk-2026-12-04_113654.log`) **no lo cierra**: el
-   tour de cutscene era una corrutina que bloqueaba el bucle de la demo, así que la **X** solo
-   llegó como evento de teclado y `UiMode` nunca se abrió. Se probará cuando se vuelva a añadir
-   un tour no bloqueante.
+5. **Contextos**: ✅ a pie, en coche (look con ratón) y **durante una cutscene** (2026-12-04,
+   `gtasdk-2026-12-04_204914.log`). El primer intento (`_113654.log`) no valía porque el tour
+   bloqueaba el bucle y la X solo llegaba como evento; la demo **0.9.1** trae **F10** (cutscene
+   no bloqueante) y **X** (`UiMode`): `UiMode: activo (cutscene=si, running=True, time=833 ms)`,
+   cierre `Visible=False Captured=False` y `Cutscene.Clear()` sin AV.
 6. **Estrés**: 50 toggles de `Visible`/`Captured` seguidos (contador de `ShowCursor` equilibrado) y
-   `Alt+Tab`. El demo **0.7.4** trae **N** (con la UI abierta) para `Captured`; ✅ `Alt+Tab` y
-   `ClipCursor` validados el 2026-12-04 (seis ciclos de foco), falta la ráfaga de 50.
+   `Alt+Tab`. El demo **0.7.4** trae **N** (con la UI abierta) para `Captured`; ✅ `Alt+Tab`,
+   `ClipCursor` y la ráfaga de 50 (**Q**, `gtasdk-2026-12-04_090606.log`) validados el 2026-12-04.
 7. **Botones X1/X2**: solo si el ratón de prueba los tiene; el estado sale de
    `CMouseControllerState.Bmx1/Bmx2` y del `GetAsyncKeyState` de `VK_XBUTTON1/2`.
 8. **Delta en fullscreen exclusivo**: si el juego recentra el cursor cada frame, `Position` puede
@@ -398,8 +400,8 @@ idempotente: dos `Dispose()` no deben desbalancear el contador.
 - [x] Matriz de la lista anterior sin AV, sin cursor fantasma y sin cursor capturado al salir.
       ✅ `Captured`, menú de pausa, `Alt+Tab`, anidado (**M**), cierre por `MissionScope` (**S**),
       Wasted con reanudación, cargar partida, en coche y pantalla completa (2026-12-04,
-      `_090606.log` y `_091608.log`; fullscreen confirmado en uso real). **Pendiente sin bloquear:**
-      **X** durante una cutscene (no había ninguna disponible). *(Aparte, aparcado: con el menú de
+      `_090606.log` y `_091608.log`; fullscreen confirmado en uso real; **X en cutscene** el
+      2026-12-04 con `gtasdk-2026-12-04_204914.log`). *(Aparte, aparcado: con el menú de
       pausa el motor acumula brillos a FPS alto; el render 2D/3D y las luces del SDK no se ejecutan
       en pausa, ver §6.13 de `docs/gameplay-implementacion.md`. No es de `Game.Mouse`/`UiMode`.)*
 - [x] Build `-warnaserror`, tests y `--check` limpios; `--check` **no** se toca (el ratón no entra
@@ -425,6 +427,8 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 - Smoke por clase y estados `Verified` en `coverage.json`.
 - Web "Empezar" con `Script`/`Ped.Create`/`Streaming`; página de comandos buscable; guía de
   migración **Sanny → GTASDK**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
+- **Modelos tipados en todo lo público**: `Ped.Create(Model.Male01, pos)`, no `"male01"` (§2.7.1).
+- **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2).
 - `docs/web/api.json` al día, presupuesto de rendimiento y `AGENTS.md` actualizado.
 - **Criterio:** un junior escribe, solo con la documentación, un script de 30 líneas que crea un ped
   con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
@@ -449,20 +453,29 @@ Fase 0 (catálogo) ✅
 
 ### 2.6 Pendientes abiertos (2026-12-04)
 
+> **Prioridad (2026-12-04):** antes de abrir trabajo nuevo (§2.7, matriz de paridad, resto de la
+> Fase 4) se cierran **en partida** los puntos **1–3**. Ya están **1 y 3**; queda el **2**
+> (comandos nuevos sin ejercitar). Son confirmaciones de lo ya implementado; dejarlas atrás
+> arrastra errores a la documentación y a la fase siguiente. Los puntos 4–5 son una decisión y
+> una investigación de binario, y pueden ir en paralelo. Nada se marca `Verified` sin el log que
+> lo demuestre (regla 12).
+
 Cerradas la Fase 2 y la demo 0.9.0 en partida (`gtasdk-2026-12-04_115417.log`). Lo que queda,
 sin bloquear:
 
-1. **Fase 3 — X durante una cutscene.** El log `_113654` **no** lo cierra: el tour de cutscene
-   bloqueaba el bucle de la demo y la X solo llegó como evento de teclado, así que `UiMode`
-   nunca se abrió. Reañadir un tour **no bloqueante** (o una prueba aparte) que abra `UiMode`
-   con la cutscene en marcha y compruebe cursor, look bloqueado, cierre y `ClipCursor` liberado.
+1. ✅ **Fase 3 — X durante una cutscene** (cerrado el 2026-12-04). Demo **0.9.1**: **F10** carga
+   `tax_1` sin bloquear el bucle y **X** abre `UiMode`. Evidencia en
+   `gtasdk-2026-12-04_204914.log`: `UiMode: activo (cutscene=si, running=True, time=833 ms)`,
+   cierre `Visible=False Captured=False` y `Cutscene.Clear()` sin AV.
 2. **Fase 2 — comandos nuevos sin ejercitar** (siguen `Generated`): `Cutscene.CreateDustEffectForHeli`,
    `DisableShadows`, `LoadUncompressedAnim`, `SetAnimToLoop`, `SetOffset`;
    `CutsceneObject.AttachToBone`/`AttachToComponent`/`AttachToVehicle` y `SetAnim`;
    `Debugger.Enable`/`Disable`; `ObjectPath.Start`/`SetSpeed`/`SetPosition` (estos últimos
    necesitan una ruta grabada por una misión).
-3. **Smoke `CheckPhase2`.** Pasarlo una vez con el SDK final (**F7**) para dejar la evidencia
-   de solo lectura de las clases nuevas; la pasada de cierre se hizo con la demo, no con F7.
+3. ✅ **Smoke `CheckPhase2`** (cerrado el 2026-12-04). Pasada con **F7** y la demo 0.9.0 en
+   `gtasdk-2026-12-04_204602.log`: `SMOKE OK`, `214.2 B/frame`, y las lecturas de `Cutscene`,
+   `Camera.IsWidescreen`, `Streaming.GetNameOfVehicleModel`, `Weapon.GetModel/GetTypeForModel`,
+   `World.CurrentWeather` y `World.Random*InSphere` sin AV.
 4. **Despliegue de los otros ejemplos.** `VCGameplayDemo` ya no molesta, pero el juego sigue
    cargando `VCTest`, `VCTrainer`, `VCGameDemo` y `VCVehicleSpawner`. Decidir si se quedan en
    el `Deploy` por defecto o se sacan a `_disabled_plugins_`/un perfil de pruebas; sus teclas
@@ -470,6 +483,44 @@ sin bloquear:
 5. **`GameRules.HasSaveGameFinished`** (`03D9`): sigue devolviendo `True` en partida nueva;
    confirmar qué global lee antes de documentarlo (§2.1).
 6. **Fase 4** (cierre y experiencia de modder): es el siguiente bloque de trabajo, no un bug.
+
+### 2.7 Dos ideas clave para la paridad de comandos (2026-12-04)
+
+> **Gate:** no se empieza esta sección hasta cerrar en partida §2.6.1–§2.6.3. Primero se confirma
+> lo que ya existe; después se construye encima.
+
+Acordadas al cerrar la Fase 2. No son bugs: son requisitos de **ergonomía** e **inmersión** que
+deben entrar en la Fase 4 (y en la guía de migración) antes de darla por cerrada.
+
+**2.7.1 Enums de modelo como parámetro de primera clase.** La forma natural debe ser
+`Ped.Create(Model.Male01, pos)`, no `Ped.Create("male01", pos)`.
+
+- Ya existe la base: `Model` es un `readonly struct` con conversión implícita desde `string`/`int`,
+  propiedades generadas desde el `.ide` (`Model.Male01`, `Model.Infernus`, …) y los wrappers
+  generados aceptan `Model` (`Ped.Create(PedType, Model, …)`, `create_car`, …). Además, el
+  generador ya normaliza a **PascalCase** (`male01` → `Male01`); un `Model.MALE01` literal
+  requeriría un alias generado en mayúsculas para quien viene de Sanny (`#MALE01`), decisión
+  aparte.
+- Lo que falta es que **la documentación, la plantilla, la demo y la guía usen siempre la forma
+  tipada**, y que ningún ejemplo público enseñe un modelo como `string` suelto.
+- Criterio de cierre: `grep` de ejemplos y docs sin `Create("nombre"`; la demo usa `Model.*`; la
+  guía abre con la comparación `#MALE01` → `Model.Male01`.
+
+**2.7.2 Ciclo de vida explícito por entidad.** Hoy `MissionScope` **borra todo al cerrar**
+(`Delete`/`Remove`/`ReleaseModel`). Es determinista, pero puede sentirse falso: al terminar una
+misión desaparecen de golpe el ped importante, los coches de relleno y los blips.
+
+- Debe poder elegirse **por entidad o por scope**:
+  - **`Delete` inmediato** para lo que la misión debe quitar (target, vehículo de escape…).
+  - **«marcar como no necesario»** para lo secundario: se queda hasta que el jugador se aleja y
+    el streaming lo recicla. Es el comportamiento de CLEO Redux/Sanny (`MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED`
+  `01C2`–`01C4`, `MARK_MODEL_AS_NO_LONGER_NEEDED` `0249`).
+- Los comandos ya existen en el catálogo (`Ped`/`Car`/`MapObject.MarkAsNoLongerNeeded`,
+  `Streaming.MarkModelAsNoLongerNeeded`); falta la **política** en `MissionScope` y que la
+  limpieza de modelos use el mismo criterio.
+- Criterio de cierre (regla 12, en partida): un ped marcado como no necesario **sigue vivo** al
+  cerrar el scope, desaparece al alejarse el jugador y no deja handle colgante; uno marcado como
+  `Delete` desaparece en el frame siguiente; guardar/cargar y `RestartGame` no dejan nada colgado.
 
 ---
 
