@@ -524,7 +524,8 @@ deben entrar en la Fase 4 (y en la guía de migración) antes de darla por cerra
   guía abre con la comparación `#MALE01` → `Model.Male01`.
 
 **2.7.2 Ciclo de vida explícito por entidad.** ✅ **Cerrado en partida el 2026-12-04**
-(`gtasdk-2026-12-04_232221.log`, demo 0.9.4/0.9.5, tecla **Y**). `MissionScope` ya no borra
+(`gtasdk-2026-12-04_232221.log` con **K** y `gtasdk-2026-12-04_233349.log` con **Y**, demo 0.9.5).
+`MissionScope` ya no borra
 siempre: `MissionScope.Begin(name, CleanupMode)` acepta `Delete` (defecto) o
 `MarkAsNoLongerNeeded` (`MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED`, `01C2`–`01C4`), y
 `Keep(ped/car/objeto)` fuerza el segundo para una entidad concreta. Los modelos ya usaban
@@ -536,7 +537,8 @@ porque no tienen opcode de «no necesario».
   `delete=False/False/False; mark=True/True/True; keep=True/True/True`, sin AV. La demo limpia
   después los supervivientes. Detalle en §6.15 de `docs/gameplay-implementacion.md`.
 - La primera pasada usó **K**, que chocaba con `VCVehicleSpawner`; la demo **0.9.5** movió la
-  prueba a **Y**. El comportamiento verificado es el mismo (el cambio es solo de tecla).
+  prueba a **Y**. La pasada final (`gtasdk-2026-12-04_233349.log`) ya no muestra el aviso de
+  conflicto y las cinco pulsaciones dieron el mismo resultado.
 - Criterio de cierre cumplido: lo marcado sigue vivo al cerrar el scope, lo `Delete` desaparece en
   el frame siguiente y no queda handle colgante. El despawn por distancia lo gestiona el juego.
 

@@ -99,7 +99,8 @@
   `delete=False/False/False; mark=True/True/True; keep=True/True/True` sin AV
   (`gtasdk-2026-12-04_232221.log`).~~
 - [x] ~~Demo **0.9.5**: **Y** prueba el ciclo de vida (se movió de **K** porque
-  `VCVehicleSpawner` ya usaba esa tecla).~~
+  `VCVehicleSpawner` ya usaba esa tecla). Cinco pasadas en partida dieron el resultado esperado
+  (`gtasdk-2026-12-04_233349.log`), sin aviso de conflicto y sin AV.~~
 - [x] ~~`Fx.DrawShadow` fuera de alcance por decisión: VC no expone `CShadows` en plugin-sdk.~~
 
 ---

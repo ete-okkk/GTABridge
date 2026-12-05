@@ -1790,8 +1790,8 @@ fuegos se borran siempre porque no tienen opcode de «no necesario» en VC. Test
 `MissionScopeCleanupModeIsExplicitAndPerEntity` y `MissionScopeBeginTakesTheCleanupMode`
 (**157/157** en verde).
 
-**Guion en partida (demo 0.9.4).** **K** pedía `male01`, `taxi` y `barrel1` y abría tres scopes
-en fila, cada uno con un coche, un ped y un objeto:
+**Guion en partida (demo 0.9.4–0.9.5).** **K** en la 0.9.4 y **Y** en la 0.9.5 pedían `male01`,
+`taxi` y `barrel1` y abrían tres scopes en fila, cada uno con un coche, un ped y un objeto:
 
 1. `CleanupMode.Delete` → los tres desaparecen al cerrar.
 2. `CleanupMode.MarkAsNoLongerNeeded` → los tres siguen vivos al cerrar.
@@ -1804,19 +1804,21 @@ supervivientes y libera los modelos. La primera pasada usó **K**, que ya estaba
 spawner. La demo **0.9.5** mueve la prueba a **Y**, que está libre; el código del ciclo de vida no
 cambió.
 
-**Resultado (2026-12-04, `gtasdk-2026-12-04_232221.log`, demo 0.9.4).** Pulsando **K** cinco
-veces, las cinco dieron exactamente:
+**Resultado (2026-12-04, `gtasdk-2026-12-04_232221.log` con K y
+`gtasdk-2026-12-04_233349.log` con Y, demo 0.9.5).** Cinco pasadas por tecla, todas exactamente:
 
 ```
 ciclo de vida delete=False/False/False; mark=True/True/True; keep=True/True/True
 ```
 
-Sin AV, sin `crash-*` y sin excepciones de limpieza. El usuario no vio las entidades porque se
-crean delante del jugador en línea recta y la cámara no las enfocaba; los `Exists` son la prueba
-determinista de que el borrado y el marcado ocurrieron en el frame correcto. El criterio de
-cierre de §2.7.2 («marcado sigue vivo al cerrar, `Delete` desaparece en el frame siguiente») queda
-cumplido; el despawn por distancia lo gestiona el propio juego y no se puede forzar desde el SDK.
-`MissionScope` pasa a **Verified** también en este modo.
+Sin AV, sin `crash-*` y sin excepciones de limpieza. En la pasada con la demo 0.9.5 el arranque
+tampoco muestra el aviso `hotkey K declared by VCGameplayDemo and VCVehicleSpawner`, y **Y** no
+dispara el spawner. El usuario no vio las entidades porque se crean delante del jugador en línea
+recta y la cámara no las enfocaba; los `Exists` son la prueba determinista de que el borrado y el
+marcado ocurrieron en el frame correcto. El criterio de cierre de §2.7.2 («marcado sigue vivo al
+cerrar, `Delete` desaparece en el frame siguiente») queda cumplido; el despawn por distancia lo
+gestiona el propio juego y no se puede forzar desde el SDK. `MissionScope` pasa a **Verified**
+también en este modo.
 
 ## 7. Próximos pasos
 
