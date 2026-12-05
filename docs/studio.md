@@ -3,8 +3,8 @@
 > **Estado:** **P0 implementado el 2026-12-05** (`tools/Studio/`, 87 tests, `pack-studio.ps1` y CI).
 > Verificado en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact |
 > hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
-> 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). Queda la
-> primera pasada remota de CI y el bloque P1 (§13).
+> 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). CI verde
+> (run `47577504123`); el bloque P1 (§13) es lo siguiente.
 > **Versión objetivo:** Studio `0.1.0`, con versionado **independiente** del SDK.
 > **Backlog accionable:** [`TASKS.md`](../TASKS.md) §7.3. Este documento explica el diseño, las
 > decisiones y los criterios de cierre.
@@ -283,7 +283,8 @@ sí/no.
 - [x] **S0.9** Asistente + reanudación tras elevar.
 - [x] **S0.10** Compilar/desplegar/jugar desde la lista, con cierre del juego y chequeo de caché.
 - [x] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio, Explorador).
-- [x] **S0.12** `pack-studio.ps1`, CI y asset del release.
+- [x] **S0.12** `pack-studio.ps1`, CI y asset del release. Primera pasada remota verde (run
+  `47577504123`).
 - [x] **S0.13** Prueba en partida y documentación al día (`README`, `#/quickstart`, `AGENTS.md`,
   `TASKS.md`, `CHANGELOG`).
 
@@ -296,8 +297,8 @@ sí/no.
    visible, ped con M4 y blip, y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`, sin AV.
 3. [x] Al reabrir Studio, el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
 4. [x] La creación por CLI (los comandos del tutorial) sigue funcionando igual.
-5. [ ] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 87/87 y `-warnaserror`
-   verdes; falta la primera pasada remota de CI.
+5. [x] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 87/87 y `-warnaserror`
+   verdes. **Remoto:** run `47577504123` en verde.
 
 ## 13. P1 y P2
 

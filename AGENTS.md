@@ -52,8 +52,8 @@ y sus métodos llaman a las funciones del binario.
   partida** desde una instalación limpia: `tools/Studio/` (Core net8 + GUI WinForms +
   87 tests), `pack-studio.ps1`, CI y asset en `release.ps1`. Logs:
   `gtabridge-2026-12-05_181703.log`, `_181850.log` y `_182344.log` (`version 1.0.1`, `hooks: 11`,
-  `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). Queda la primera pasada
-  remota de CI y **P1** (§7.5 de `TASKS.md`).
+  `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). CI verde (run
+  `47577504123`); **P1** es lo siguiente (§7.5 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados

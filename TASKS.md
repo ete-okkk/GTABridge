@@ -11,9 +11,8 @@
 > cerrado: 2 entidades, 1 modelos` (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`).
 > La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
-> **Siguiente tarea:** primera pasada remota de CI para Studio y después **P1** (§7.5): pestaña
-> «Juego», tail del log, *Dev loop* y *Cambiar versión*. El checklist P0 y su evidencia están en
-> §7.3–§7.4.
+> **Siguiente tarea:** **P1** (§7.5): pestaña «Juego», tail del log, *Dev loop* y *Cambiar versión*.
+> El checklist P0, su evidencia y la CI verde (run `47577504123`) están en §7.3–§7.4.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -230,7 +229,7 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
   Verificado con clics reales sobre `MiPlugin` (build 1,9 s; deploy y `Jugar` arrancaron el juego).
 - [x] **S0.11** Ajustes y lanzador de editor (VS Code → Visual Studio → Explorador).
 - [x] **S0.12** `pack-studio.ps1`, pasos de CI (`-warnaserror` + `dotnet test` + `publish` +
-  artifact) y asset en `release.ps1`. CI añadida; **pendiente la primera pasada remota**.
+  artifact) y asset en `release.ps1`. Primera pasada remota **verde** (run `47577504123`).
 - [x] **S0.13** Prueba en partida desde cero y documentación al día (`README`, `#/quickstart`,
   `docs/studio.md`, `AGENTS.md`, `TASKS.md`, `CHANGELOG`). Evidencia en la cabecera y en §7.4.
 
@@ -247,8 +246,8 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
    `Demo` y `MiPlugin`).~~
 4. [x] ~~La creación por CLI (los comandos del tutorial) sigue funcionando igual: la plantilla
    instalada se usa con `dotnet new` y `dotnet build -t:Deploy`.~~
-5. [ ] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 87/87 tests y build
-   `-warnaserror` verdes. **Pendiente:** primera ejecución de la CI remota con los pasos nuevos.
+5. [x] ~~Tests y CI verdes; sin AV ni excepciones no controladas.~~ **Local:** 87/87 tests y build
+   `-warnaserror` verdes. **Remoto:** CI `47577504123` en verde (build + tests + `pack-studio.ps1`).
 
 ### 7.5 P1
 
