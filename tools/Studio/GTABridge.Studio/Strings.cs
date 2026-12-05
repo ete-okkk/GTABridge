@@ -6,7 +6,7 @@ namespace GTABridge.Studio
     /// </summary>
     internal static class Strings
     {
-        public const string AppTitle = "GTABridge Studio 0.2.0";
+        public const string AppTitle = "GTABridge Studio 0.2.1";
 
         public const string New = "Nuevo";
         public const string AddExisting = "Añadir existente";

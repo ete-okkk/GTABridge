@@ -603,7 +603,8 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   Fuera de `GTABridge.Managed.slnf`, como `tools/Generator`.
 - **Decisiones cerradas:** GTA III y San Andreas **deshabilitados** en el combo (siguen congelados);
   distribución **solo zip en el release**; la GUI **parchea** la versión del `.csproj` (la plantilla
-  no cambia); versionado **independiente** (`0.1.0` en P0, `0.2.0` en P1); UI en español.
+  no cambia); versionado **independiente** (`0.1.0` en P0, `0.2.0` en P1 y `0.2.1` para el arreglo
+  de *Añadir existente*); UI en español.
 - **P0:** asistente (nombre, autor, carpeta, juego, versión), lista de proyectos con
   compilar/desplegar/jugar, panel de salida, elevación UAC con reanudación, cierre del juego antes de
   desplegar, verificación de la versión resuelta y limpieza de la caché HTTP de NuGet si no coincide.
@@ -618,8 +619,10 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
 - **Estado (2026-12-05):** **P0 y P1 implementados**. P0 verificado en partida desde una instalación
   limpia (`version 1.0.1`, `hooks: 11`, `loaded Demo`/`MiPlugin`, ped/blip y limpieza de
   `MissionScope`); P1 verificado en la GUI con un proyecto temporal (toggle de `test.net.dll`,
-  línea `ERROR`/`0xC0000005` en el tail, marcador de `dev.ps1` y `1.0.1 -> 1.* -> 1.0.1`). 118 tests
-  y `GTABridge.Studio-0.2.0.zip`; CI verde (P0 `47577504123`, P1 `47582504934`). Queda P2.
+  línea `ERROR`/`0xC0000005` en el tail, marcador de `dev.ps1` y `1.0.1 -> 1.* -> 1.0.1`). La
+  **0.2.1** corrige el `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y
+  se verificó añadiendo un `.csproj` real desde el diálogo. 118 tests y
+  `GTABridge.Studio-0.2.1.zip`; CI verde (P0 `47577504123`, P1 `47582504934`). Queda P2.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

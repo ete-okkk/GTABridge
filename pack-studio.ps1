@@ -9,7 +9,7 @@
 
       artifacts\GTABridge.Studio-<version>.zip
 
-    La version por defecto es la del .csproj de Studio (0.1.0), independiente de la del SDK.
+    La version por defecto es la del .csproj de Studio, independiente de la del SDK.
 
 .PARAMETER Configuration
     Debug o Release. Por defecto Release.

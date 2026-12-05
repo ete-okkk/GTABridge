@@ -55,8 +55,9 @@ y sus métodos llaman a las funciones del binario.
   `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). P1 añade la pestaña
   **Juego** (plugins desplegados y activar/desactivar con `.disabled`), **tail del log** con
   `ERROR`/AV y resumen, **Dev loop** y **Cambiar versión** con rollback; verificado en la GUI con
-  un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). **P2** es lo siguiente
-  (§7.6 de `TASKS.md`).
+  un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). La **0.2.1** corrige el
+  `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
+  añadiendo un `.csproj` real desde el diálogo. **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
@@ -154,7 +155,7 @@ VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/   ← mods de e
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/ejemplos.md)
 tools/Generator/          ← genera GTABridge/Generated desde tools/Generator/spec (net8, fuera de .slnf)
 tools/CommandGen/         ← genera el catálogo de GTABridge.Gameplay (nativos, enums, modelos, zonas, GXT)
-tools/Studio/             ← GTABridge Studio 0.2.0: Core (net8) + GUI WinForms (net8-windows) + tests
+tools/Studio/             ← GTABridge Studio 0.2.1: Core (net8) + GUI WinForms (net8-windows) + tests
 packaging/ templates/     ← paquetes NuGet GTABridge.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy

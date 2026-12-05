@@ -4,15 +4,15 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
 > de trabajo.
 >
-> **Última actualización:** 2026-12-05. **GTABridge Studio 0.2.0 (P0 + P1)** implementado: 118 tests
-> verdes, `pack-studio.ps1` y zip generado, y prueba en partida **desde cero** (sin `GTABridge\`, sin
-> loader, sin `EasyHook*.dll`, plantilla desinstalada y caché NuGet vacía): `version 1.0.1 |
-> fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo')
-> cerrado: 2 entidades, 1 modelos` (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`).
-> P1 se verificó en la GUI con un proyecto temporal: activar/desactivar `test.net.dll`, una línea
-> `ERROR`/`0xC0000005` en el tail con el resumen actualizado, el marcador de `dev.ps1` y el cambio
-> `1.0.1 -> 1.* -> 1.0.1` con restore y verificación. La **1.0.1** sigue publicada y la **1.0.0**
-> deslistada.
+> **Última actualización:** 2026-12-05. **GTABridge Studio 0.2.1 (P0 + P1 + arreglo)**
+> implementado: 118 tests verdes, `pack-studio.ps1` y zip generado, y prueba en partida **desde cero**
+> (sin `GTABridge\`, sin loader, sin `EasyHook*.dll`, plantilla desinstalada y caché NuGet vacía):
+> `version 1.0.1 | fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y
+> `MissionScope('Demo') cerrado: 2 entidades, 1 modelos` (`gtabridge-2026-12-05_181703.log`,
+> `_181850.log`, `_182344.log`). P1 se verificó en la GUI con un proyecto temporal:
+> activar/desactivar `test.net.dll`, una línea `ERROR`/`0xC0000005` en el tail con el resumen
+> actualizado, el marcador de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore y
+> verificación. La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
 > **Siguiente tarea:** **P2** (§7.6): página web `#/studio`, comprobación de actualizaciones y
 > galería de ejemplos. El checklist P0/P1, su evidencia y la CI verde (P0 `47577504123`, P1
@@ -187,7 +187,7 @@
 
 ---
 
-## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.2.0)
+## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.2.1)
 
 ### 7.1 Objetivo
 
@@ -204,7 +204,7 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 | III / SA | **Deshabilitados en el combo** con el motivo; no se genera nada para ellos. |
 | Distribución | **Solo zip en el release** (`GTABridge.Studio-<ver>.zip`), sin `dotnet tool`. |
 | Versión del paquete | La GUI **parchea** la versión del `.csproj`; la plantilla no cambia. |
-| Versionado | **Independiente** del SDK (`0.1.0` para P0, `0.2.0` para P1). |
+| Versionado | **Independiente** del SDK (`0.1.0` para P0, `0.2.0` para P1 y `0.2.1` para el arreglo de *Añadir existente*). |
 | Runtime / UI | WinForms `net8.0-windows` framework-dependent con `RollForward=LatestMajor`; UI en español. |
 
 ### 7.3 P0 — checklist (detalle en `docs/studio.md` §12)
@@ -274,6 +274,12 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 `VersionChangeOrchestrator`), build `-warnaserror` y GUI con proyecto temporal. La pestaña Juego
 solo lista `*.net.dll`; las fuentes `.cs` que el loader compila en caliente no aparecen (se avisa
 en la propia pestaña). **CI remota verde: run `47582504934`.**
+
+**0.2.1 (2026-12-05):** corrige el `ObjectDisposedException` de *Añadir existente*. El menú
+(`.csproj` / carpeta) se liberaba en `Closed` y `System.Windows.Forms` 9+ seguía cerrando el
+desplegable. Ahora se crea una vez por ventana y se libera con el formulario. Verificado en la GUI
+añadiendo `MiPlugin.csproj` desde el diálogo (fila en la lista y estado «Añadido MiPlugin», sin
+excepción); 118 tests y build `-warnaserror` verdes.
 
 ### 7.6 P2
 

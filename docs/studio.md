@@ -7,7 +7,8 @@
 > (run `47577504123`). P1 se verificó en la GUI con un proyecto temporal: activar/desactivar
 > `test.net.dll`, una línea `ERROR`/`0xC0000005` en el tail con el resumen actualizado, el marcador
 > de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore real.
-> **Versión:** Studio `0.2.0` (`0.1.0` fue P0), con versionado **independiente** del SDK.
+> **Versión:** Studio `0.2.1` (`0.1.0` fue P0 y `0.2.0` P1), con versionado **independiente** del
+> SDK. La 0.2.1 corrige el `ObjectDisposedException` de *Añadir existente* (§8.1).
 > **Backlog accionable:** [`TASKS.md`](../TASKS.md) §7.3. Este documento explica el diseño, las
 > decisiones y los criterios de cierre.
 > **El alcance del SDK no cambia:** Vice City 1.0 EN. GTA III y San Andreas siguen **congelados**
@@ -44,7 +45,7 @@ plugins del usuario.
 | III / SA | El combo los muestra **deshabilitados** con el motivo («solo VC 1.0 EN; congelados»). No se genera nada para ellos. |
 | Distribución | **Solo zip en el release** de GitHub (`GTABridge.Studio-<ver>.zip`). Sin `dotnet tool`. |
 | Versión del paquete | La **parchea Studio** en el `.csproj` generado (`1.*` → `1.0.1`). La plantilla no cambia. |
-| Versionado | **Independiente**: `0.1.0` para P0 y `0.2.0` para P1; no se ata a la versión del SDK. |
+| Versionado | **Independiente**: `0.1.0` para P0, `0.2.0` para P1 y `0.2.1` para el arreglo de *Añadir existente*; no se ata a la versión del SDK. |
 | UI | WinForms, **en español** en 1.0.x; textos centralizados para traducir en 1.1.0. |
 | Runtime | `net8.0-windows` **framework-dependent** con `RollForward=LatestMajor` (mismo patrón que `tools/Generator`). |
 | Elevación | Studio no pide admin por defecto; solo si la carpeta del juego no es escribible. |
@@ -70,7 +71,7 @@ pack-studio.ps1
 - **Fuera de `GTABridge.Managed.slnf`**, como `tools/Generator`: no contamina el build net48/x86.
 - El `Directory.Build.props` de la raíz impone `net48`/`x86`/C# 7.3 a todo proyecto SDK-style. Los
   tres proyectos de Studio lo **sobrescriben en su `.csproj`**, igual que `tools/Generator`:
-  `TargetFramework`, `PlatformTarget=AnyCPU`, `LangVersion=latest`, `Version=0.2.0`,
+  `TargetFramework`, `PlatformTarget=AnyCPU`, `LangVersion=latest`, `Version=0.2.1`,
   `AssemblyName=GTABridge.Studio`.
 - El target `Deploy` de `Directory.Build.targets` es inerte sin `GTABridgeDeploy=true`; no afecta.
 - **Formularios en código** (sin `.Designer.cs`): el diff es revisable y no hay ficheros generados
@@ -197,6 +198,10 @@ hay certificado de firma.
 - Botones: *Nuevo*, *Añadir existente*, *Compilar*, *Desplegar*, *Compilar y desplegar*, *Jugar*,
   *Dev loop*, *Abrir carpeta*, *Abrir en el editor*, *Cambiar versión*, *Quitar*, *Ajustes*. La
   barra hace *wrap* a varias filas si la ventana es estrecha.
+- *Añadir existente* abre un menú (`.csproj` o carpeta). El menú se crea **una vez** por ventana y
+  se libera con el formulario: no se hace `Dispose` en `Closed` porque, desde
+  `System.Windows.Forms` 9, el cierre del desplegable sigue usando el menú y lanza
+  `ObjectDisposedException` (la regresión que corrige la 0.2.1).
 - Panel inferior con la salida de `dotnet` en streaming, *Cancelar* y la duración del último paso.
 - Barra de estado con la versión de `dotnet` detectada y el estado del último comando.
 - Doble clic en una fila abre el proyecto en el editor.
@@ -403,6 +408,9 @@ con plugins y logs:
    que Ctrl+C la corta.
 5. *Cambiar versión* `1.0.1 -> 1.* -> 1.0.1`: comprobar el `.csproj`, la versión resuelta en la
    salida y que un fallo de restore revierte (tests de `VersionChangeOrchestrator`).
+6. *Añadir existente* → *Proyecto (*.csproj)...*: elegir un `.csproj` real y comprobar que el
+   diálogo se abre, la fila aparece y no salta `ObjectDisposedException` (la regresión de la 0.2.0;
+   reproducida con clic/`InvokePattern` sobre el menú en el runtime 11.0.0).
 
 Prueba en partida de P0 (la misma de la segunda pasada del junior, pero con clics): borrar los
 artefactos del SDK del juego, desinstalar la plantilla, vaciar la caché HTTP y crear el plugin desde

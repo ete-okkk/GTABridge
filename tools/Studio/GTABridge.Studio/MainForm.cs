@@ -30,6 +30,7 @@ namespace GTABridge.Studio
         private TabControl _tabs;
         private TabPage _gamePage;
         private GameTabControl _gameTab;
+        private ContextMenuStrip _addExistingMenu;
         private bool _busy;
         private bool _loaded;
 
@@ -401,16 +402,23 @@ namespace GTABridge.Studio
 
         private void OnAddExisting(object sender, EventArgs e)
         {
-            var button = sender as Control;
-            var menu = new ContextMenuStrip();
-            menu.Items.Add("Proyecto (*.csproj)...", null, (s, a) => AddExistingFromFile());
-            menu.Items.Add("Carpeta del proyecto...", null, (s, a) => AddExistingFromFolder());
-            menu.Closed += (s, a) => menu.Dispose();
+            // El menu se crea una sola vez y no se libera al cerrarse: si se hace Dispose en
+            // Closed, WinForms sigue cerrando el desplegable y peta con ObjectDisposedException
+            // (System.Windows.Forms 9+). Ver docs/studio.md §8.1.
+            if (_addExistingMenu == null)
+            {
+                _addExistingMenu = new ContextMenuStrip();
+                _addExistingMenu.Items.Add("Proyecto (*.csproj)...", null,
+                    (s, a) => AddExistingFromFile());
+                _addExistingMenu.Items.Add("Carpeta del proyecto...", null,
+                    (s, a) => AddExistingFromFolder());
+            }
 
+            var button = sender as Control;
             if (button != null)
-                menu.Show(button, new Point(0, button.Height));
+                _addExistingMenu.Show(button, new Point(0, button.Height));
             else
-                menu.Show(Cursor.Position);
+                _addExistingMenu.Show(Cursor.Position);
         }
 
         private void AddExistingFromFile()
@@ -805,6 +813,17 @@ namespace GTABridge.Studio
 
             if (_output.TextLength > 500000)
                 _output.Text = _output.Text.Substring(_output.TextLength - 250000);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _addExistingMenu?.Dispose();
+                _addExistingMenu = null;
+            }
+
+            base.Dispose(disposing);
         }
 
         private void OnFormClosing(object sender, FormClosingEventArgs e)

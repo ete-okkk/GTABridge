@@ -44,7 +44,8 @@ el debug con breakpoints siguen fuera por diseno.
 
 ## Flujo rapido
 
-1. **Nuevo**: nombre, autor, carpeta padre, carpeta del juego y version del paquete.
+1. **Nuevo**: nombre, autor, carpeta padre, carpeta del juego y version del paquete. Si el proyecto
+   ya existe en disco, usa **Añadir existente** y elige el `.csproj` o su carpeta.
 2. Studio instala la plantilla de la misma version, genera el proyecto, fija la version en el
    `.csproj`, escribe `local.props`, compila con `Deploy` y verifica la version resuelta.
 3. Al terminar puedes **abrir el editor** o **jugar**.

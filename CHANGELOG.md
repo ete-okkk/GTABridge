@@ -24,6 +24,11 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 ### Arreglado
 
+- **Studio 0.2.1: *Añadir existente* ya no peta.** El menú (`.csproj` o carpeta) se creaba en cada
+  clic y se liberaba en `Closed`; con `System.Windows.Forms` 9+ el cierre del desplegable seguía
+  usando el menú ya liberado y lanzaba `ObjectDisposedException`. Ahora el menú se crea una vez por
+  ventana y se libera con el formulario. Verificado en la GUI añadiendo un `.csproj` real desde el
+  diálogo, sin excepción y con la fila en la lista.
 - **README del paquete `GTABridge.VC.Templates`.** La 1.0.0 y la 1.0.1 llevan un README que
   empieza diciendo que `GTABridge.VC` «todavía no está publicado en nuget.org» y manda a los
   paquetes locales de `artifacts\`. Ya no es cierto: el README abre con
