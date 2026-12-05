@@ -50,9 +50,17 @@ namespace GTASDK.CommandGen
             foreach (var commandFile in EmitTypedCommandFiles(natives, enums))
                 outputs[commandFile.Key] = commandFile.Value;
 
-            outputs[Rel("docs/comandos-vc.md")] = EmitCommandsDoc(natives, enums, models, zones, gxt);
+            // La evidencia de los Verified vive en spec/verified.json; se valida aqui para que
+            // --check falle si un nombre esta mal escrito en vez de publicar un estado falso.
+            Dictionary<string, VerifiedEntry> verified =
+                Verified.Index(Verified.Load(), natives);
+            List<CommandStatus> statuses = BuildCommandStatuses(natives, enums, verified);
+
+            outputs[Rel("docs/comandos-vc.md")] =
+                EmitCommandsDoc(natives, enums, models, zones, gxt, statuses);
             outputs[Rel("docs/catalogos-vc.md")] = EmitCatalogDoc(enums, models, zones, gxt);
-            outputs[Rel("docs/coverage.json")] = EmitCoverage(natives, enums, models, zones, gxt);
+            outputs[Rel("docs/coverage.json")] =
+                EmitCoverage(natives, enums, models, zones, gxt, statuses, verified);
 
             return outputs;
         }
@@ -400,8 +408,13 @@ namespace GTASDK.CommandGen
         // -----------------------------------------------------------------------------------
 
         private static string EmitCommandsDoc(NativeSnapshot natives, EnumSnapshot enums,
-            ModelSnapshot models, ZoneSnapshot zones, GxtSnapshot gxt)
+            ModelSnapshot models, ZoneSnapshot zones, GxtSnapshot gxt, List<CommandStatus> statuses)
         {
+            var bySanny = new Dictionary<string, CommandStatus>(StringComparer.OrdinalIgnoreCase);
+            foreach (CommandStatus status in statuses)
+                bySanny[status.Sanny] = status;
+            int verified = statuses.Count(s => s.Status == "Verified");
+
             int conditions = natives.Commands.Count(c => c.Condition);
             int unsupported = natives.Commands.Count(c => c.Unsupported);
             int classed = natives.Commands.Count(c => !string.IsNullOrEmpty(c.Class));
@@ -423,7 +436,8 @@ namespace GTASDK.CommandGen
             sb.Append("| Con clase | ").Append(classed).Append(" |\n");
             sb.Append("| Condiciones | ").Append(conditions).Append(" |\n");
             sb.Append("| Acciones | ").Append(natives.Commands.Count - conditions).Append(" |\n");
-            sb.Append("| No soportados por Sanny | ").Append(unsupported).Append(" |\n\n");
+            sb.Append("| No soportados por Sanny | ").Append(unsupported).Append(" |\n");
+            sb.Append("| `Verified` (log en partida) | ").Append(verified).Append(" |\n\n");
             sb.Append("`Native.Check` solo acepta condiciones; `Native.Call` rechaza condiciones, saltos y\n");
             sb.Append("comandos marcados como no soportados. Los comandos de control SCM (`GOTO`, labels)\n");
             sb.Append("no se pueden ejecutar desde C#.\n\n");
@@ -435,12 +449,20 @@ namespace GTASDK.CommandGen
             sb.Append("`CVector` y el resto son parametros `out` en el orden de Sanny. Los `Create`\n");
             sb.Append("comprueban que el modelo este cargado (sin pedirlo) y registran el handle en el\n");
             sb.Append("`MissionScope` activo, igual que los wrappers curados.\n\n");
-            sb.Append("| Clase Sanny | Tipo C# | Wrappers | CoveredBy |\n|---|---|---:|---:|\n");
+            sb.Append("Estados: `Generated` (solo el wrapper del generador), `Ported` (lo cubre un\n");
+            sb.Append("miembro curado revisado a mano) y `Verified` (ejercitado en partida con log en\n");
+            sb.Append("`tools/CommandGen/spec/verified.json`). La columna de la tabla de opcodes dice el\n");
+            sb.Append("estado cuando el comando tiene wrapper; `-` cuando queda fuera del catalogo.\n\n");
+            sb.Append("| Clase Sanny | Tipo C# | Wrappers | CoveredBy | Verified |\n");
+            sb.Append("|---|---|---:|---:|---:|\n");
             foreach (var mapping in TypedCommandTypes.OrderBy(m => m.Value, StringComparer.Ordinal))
             {
                 sb.Append("| `").Append(mapping.Key).Append("` | `").Append(mapping.Value)
                     .Append("` | ").Append(CountEmittedCommands(natives, mapping.Key, enums))
                     .Append(" | ").Append(CountCuratedCoveredCommands(natives, mapping.Key))
+                    .Append(" | ").Append(statuses.Count(s =>
+                        string.Equals(s.SannyClass, mapping.Key, StringComparison.Ordinal) &&
+                        s.Status == "Verified"))
                     .Append(" |\n");
             }
 
@@ -454,8 +476,8 @@ namespace GTASDK.CommandGen
             }
 
             sb.Append("## Opcodes\n\n");
-            sb.Append("| Opcode | Sanny | Clase | Miembro | Tipo | Argumentos |\n");
-            sb.Append("|---|---|---|---|---|---|\n");
+            sb.Append("| Opcode | Sanny | Clase | Miembro | Tipo | Estado | Argumentos |\n");
+            sb.Append("|---|---|---|---|---|---|---|\n");
 
             foreach (NativeCommand cmd in natives.Commands.OrderBy(c => c.Id, StringComparer.Ordinal))
             {
@@ -463,13 +485,16 @@ namespace GTASDK.CommandGen
                     : cmd.Condition ? "condicion"
                     : cmd.Constructor ? "constructor"
                     : "accion";
+                CommandStatus status;
+                string state = bySanny.TryGetValue(cmd.Name, out status) ? status.Status : "-";
                 string args = cmd.Args.Count == 0
                     ? ""
                     : string.Join(", ", cmd.Args.Select(a =>
                         (a.Direction == "out" ? "out " : "") + a.Name + ":" + a.Type));
                 sb.Append("| `").Append(cmd.Id).Append("` | `").Append(cmd.Name).Append("` | ")
                     .Append(Escape(cmd.Class)).Append(" | ").Append(Escape(cmd.Member)).Append(" | ")
-                    .Append(kind).Append(" | ").Append(Escape(args)).Append(" |\n");
+                    .Append(kind).Append(" | ").Append(state).Append(" | ")
+                    .Append(Escape(args)).Append(" |\n");
             }
 
             sb.Append("\n## Catalogos\n\n");
@@ -546,7 +571,8 @@ namespace GTASDK.CommandGen
         }
 
         private static string EmitCoverage(NativeSnapshot natives, EnumSnapshot enums,
-            ModelSnapshot models, ZoneSnapshot zones, GxtSnapshot gxt)
+            ModelSnapshot models, ZoneSnapshot zones, GxtSnapshot gxt,
+            List<CommandStatus> statuses, Dictionary<string, VerifiedEntry> verified)
         {
             var doc = new CoverageDoc
             {
@@ -591,6 +617,46 @@ namespace GTASDK.CommandGen
                     ExcludedTotal = CountExcludedCommands(natives),
                     Excluded = ExcludedClassReport(natives),
                     Total = natives.Commands.Count,
+                    Commands = new CoverageCommands
+                    {
+                        Total = statuses.Count,
+                        ByStatus = new CoverageCommandStatusCounts
+                        {
+                            Verified = statuses.Count(s => s.Status == "Verified"),
+                            Ported = statuses.Count(s => s.Status == "Ported"),
+                            Generated = statuses.Count(s => s.Status == "Generated"),
+                        },
+                        ByClass = statuses
+                            .GroupBy(s => s.Type, StringComparer.Ordinal)
+                            .OrderBy(g => g.Key, StringComparer.Ordinal)
+                            .Select(g => new CoverageClassStatus
+                            {
+                                Class = g.Key,
+                                Total = g.Count(),
+                                Verified = g.Count(s => s.Status == "Verified"),
+                                Ported = g.Count(s => s.Status == "Ported"),
+                                Generated = g.Count(s => s.Status == "Generated"),
+                            })
+                            .ToList(),
+                        VerifiedCommands = statuses
+                            .Where(s => s.Status == "Verified")
+                            .OrderBy(s => s.Type, StringComparer.Ordinal)
+                            .ThenBy(s => s.Member, StringComparer.Ordinal)
+                            .Select(s =>
+                            {
+                                VerifiedEntry entry = verified[s.Sanny];
+                                return new CoverageVerifiedCommand
+                                {
+                                    Command = s.Type + "." + s.Member,
+                                    Sanny = s.Sanny,
+                                    Opcode = s.Opcode,
+                                    Date = entry.Date,
+                                    Evidence = entry.Evidence,
+                                    How = entry.How,
+                                };
+                            })
+                            .ToList(),
+                    },
                 },
                 EntryPoints = new List<string>
                 {
@@ -637,6 +703,41 @@ namespace GTASDK.CommandGen
             public int ExcludedTotal { get; set; }
             public List<ExcludedClass> Excluded { get; set; }
             public int Total { get; set; }
+            public CoverageCommands Commands { get; set; }
+        }
+
+        private sealed class CoverageCommands
+        {
+            public int Total { get; set; }
+            public CoverageCommandStatusCounts ByStatus { get; set; }
+            public List<CoverageClassStatus> ByClass { get; set; }
+            public List<CoverageVerifiedCommand> VerifiedCommands { get; set; }
+        }
+
+        private sealed class CoverageCommandStatusCounts
+        {
+            public int Verified { get; set; }
+            public int Ported { get; set; }
+            public int Generated { get; set; }
+        }
+
+        private sealed class CoverageClassStatus
+        {
+            public string Class { get; set; }
+            public int Total { get; set; }
+            public int Verified { get; set; }
+            public int Ported { get; set; }
+            public int Generated { get; set; }
+        }
+
+        private sealed class CoverageVerifiedCommand
+        {
+            public string Command { get; set; }
+            public string Sanny { get; set; }
+            public string Opcode { get; set; }
+            public string Date { get; set; }
+            public string Evidence { get; set; }
+            public string How { get; set; }
         }
 
         private sealed class CoverageNatives

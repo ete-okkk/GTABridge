@@ -102,7 +102,978 @@
         "Reason": "son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica"
       }
     ],
-    "Total": 1436
+    "Total": 1436,
+    "Commands": {
+      "Total": 810,
+      "ByStatus": {
+        "Verified": 84,
+        "Ported": 147,
+        "Generated": 579
+      },
+      "ByClass": [
+        {
+          "Class": "Audio",
+          "Total": 17,
+          "Verified": 0,
+          "Ported": 3,
+          "Generated": 14
+        },
+        {
+          "Class": "Blip",
+          "Total": 18,
+          "Verified": 6,
+          "Ported": 0,
+          "Generated": 12
+        },
+        {
+          "Class": "Boat",
+          "Total": 4,
+          "Verified": 3,
+          "Ported": 1,
+          "Generated": 0
+        },
+        {
+          "Class": "Camera",
+          "Total": 22,
+          "Verified": 2,
+          "Ported": 3,
+          "Generated": 17
+        },
+        {
+          "Class": "Car",
+          "Total": 89,
+          "Verified": 10,
+          "Ported": 24,
+          "Generated": 55
+        },
+        {
+          "Class": "CarGenerator",
+          "Total": 2,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 2
+        },
+        {
+          "Class": "CardDecks",
+          "Total": 2,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 2
+        },
+        {
+          "Class": "Clock",
+          "Total": 7,
+          "Verified": 3,
+          "Ported": 3,
+          "Generated": 1
+        },
+        {
+          "Class": "Cutscene",
+          "Total": 11,
+          "Verified": 7,
+          "Ported": 0,
+          "Generated": 4
+        },
+        {
+          "Class": "CutsceneObject",
+          "Total": 5,
+          "Verified": 4,
+          "Ported": 0,
+          "Generated": 1
+        },
+        {
+          "Class": "Debugger",
+          "Total": 3,
+          "Verified": 3,
+          "Ported": 0,
+          "Generated": 0
+        },
+        {
+          "Class": "Fx",
+          "Total": 7,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 7
+        },
+        {
+          "Class": "GameRules",
+          "Total": 23,
+          "Verified": 6,
+          "Ported": 0,
+          "Generated": 17
+        },
+        {
+          "Class": "Gang",
+          "Total": 4,
+          "Verified": 0,
+          "Ported": 4,
+          "Generated": 0
+        },
+        {
+          "Class": "Garage",
+          "Total": 13,
+          "Verified": 0,
+          "Ported": 11,
+          "Generated": 2
+        },
+        {
+          "Class": "Heli",
+          "Total": 6,
+          "Verified": 2,
+          "Ported": 4,
+          "Generated": 0
+        },
+        {
+          "Class": "Hud",
+          "Total": 16,
+          "Verified": 0,
+          "Ported": 1,
+          "Generated": 15
+        },
+        {
+          "Class": "KillFrenzy",
+          "Total": 2,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 2
+        },
+        {
+          "Class": "MapObject",
+          "Total": 33,
+          "Verified": 4,
+          "Ported": 7,
+          "Generated": 22
+        },
+        {
+          "Class": "Mission",
+          "Total": 3,
+          "Verified": 0,
+          "Ported": 2,
+          "Generated": 1
+        },
+        {
+          "Class": "ObjectPath",
+          "Total": 5,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 5
+        },
+        {
+          "Class": "Pad",
+          "Total": 5,
+          "Verified": 1,
+          "Ported": 1,
+          "Generated": 3
+        },
+        {
+          "Class": "Ped",
+          "Total": 198,
+          "Verified": 10,
+          "Ported": 37,
+          "Generated": 151
+        },
+        {
+          "Class": "Phone",
+          "Total": 3,
+          "Verified": 0,
+          "Ported": 3,
+          "Generated": 0
+        },
+        {
+          "Class": "Pickup",
+          "Total": 9,
+          "Verified": 2,
+          "Ported": 1,
+          "Generated": 6
+        },
+        {
+          "Class": "Plane",
+          "Total": 1,
+          "Verified": 1,
+          "Ported": 0,
+          "Generated": 0
+        },
+        {
+          "Class": "Player",
+          "Total": 132,
+          "Verified": 3,
+          "Ported": 16,
+          "Generated": 113
+        },
+        {
+          "Class": "Rc",
+          "Total": 7,
+          "Verified": 4,
+          "Ported": 3,
+          "Generated": 0
+        },
+        {
+          "Class": "Restart",
+          "Total": 4,
+          "Verified": 0,
+          "Ported": 1,
+          "Generated": 3
+        },
+        {
+          "Class": "Roads",
+          "Total": 11,
+          "Verified": 0,
+          "Ported": 9,
+          "Generated": 2
+        },
+        {
+          "Class": "ScriptFire",
+          "Total": 5,
+          "Verified": 2,
+          "Ported": 1,
+          "Generated": 2
+        },
+        {
+          "Class": "Sphere",
+          "Total": 3,
+          "Verified": 2,
+          "Ported": 0,
+          "Generated": 1
+        },
+        {
+          "Class": "Stats",
+          "Total": 36,
+          "Verified": 0,
+          "Ported": 2,
+          "Generated": 34
+        },
+        {
+          "Class": "Streaming",
+          "Total": 16,
+          "Verified": 3,
+          "Ported": 0,
+          "Generated": 13
+        },
+        {
+          "Class": "StuckCarCheck",
+          "Total": 3,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 3
+        },
+        {
+          "Class": "Tank",
+          "Total": 1,
+          "Verified": 1,
+          "Ported": 0,
+          "Generated": 0
+        },
+        {
+          "Class": "TaxiShortcut",
+          "Total": 4,
+          "Verified": 0,
+          "Ported": 0,
+          "Generated": 4
+        },
+        {
+          "Class": "Text",
+          "Total": 33,
+          "Verified": 4,
+          "Ported": 2,
+          "Generated": 27
+        },
+        {
+          "Class": "Txd",
+          "Total": 3,
+          "Verified": 0,
+          "Ported": 1,
+          "Generated": 2
+        },
+        {
+          "Class": "World",
+          "Total": 39,
+          "Verified": 1,
+          "Ported": 3,
+          "Generated": 35
+        },
+        {
+          "Class": "Zone",
+          "Total": 5,
+          "Verified": 0,
+          "Ported": 4,
+          "Generated": 1
+        }
+      ],
+      "VerifiedCommands": [
+        {
+          "Command": "Blip.AddForCar",
+          "Sanny": "ADD_BLIP_FOR_CAR",
+          "Opcode": "0186",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Blip.AddForChar",
+          "Sanny": "ADD_BLIP_FOR_CHAR",
+          "Opcode": "0187",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_121400.log",
+          "How": "examples/EjemploSuelto.cs"
+        },
+        {
+          "Command": "Blip.AddForCoord",
+          "Sanny": "ADD_BLIP_FOR_COORD",
+          "Opcode": "018A",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1 (a pie)"
+        },
+        {
+          "Command": "Blip.AddForPickup",
+          "Sanny": "ADD_BLIP_FOR_PICKUP",
+          "Opcode": "03DC",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "Blip.ChangeColor",
+          "Sanny": "CHANGE_BLIP_COLOUR",
+          "Opcode": "0165",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Blip.Remove",
+          "Sanny": "REMOVE_BLIP",
+          "Opcode": "0164",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_121400.log",
+          "How": "examples/EjemploSuelto.cs"
+        },
+        {
+          "Command": "Boat.Anchor",
+          "Sanny": "ANCHOR_BOAT",
+          "Opcode": "0323",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Boat)"
+        },
+        {
+          "Command": "Boat.Goto",
+          "Sanny": "BOAT_GOTO_COORDS",
+          "Opcode": "02D3",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Boat)"
+        },
+        {
+          "Command": "Boat.Stop",
+          "Sanny": "BOAT_STOP",
+          "Opcode": "02D4",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Boat)"
+        },
+        {
+          "Command": "Camera.IsPointOnScreen",
+          "Sanny": "IS_POINT_ON_SCREEN",
+          "Opcode": "00C2",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "Camera.Shake",
+          "Sanny": "SHAKE_CAM",
+          "Opcode": "0003",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1 (visual)"
+        },
+        {
+          "Command": "Car.ChangeColor",
+          "Sanny": "CHANGE_CAR_COLOUR",
+          "Opcode": "0229",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1 (SetColors)"
+        },
+        {
+          "Command": "Car.Create",
+          "Sanny": "CREATE_CAR",
+          "Opcode": "00A5",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1 (sesion con coche)"
+        },
+        {
+          "Command": "Car.Delete",
+          "Sanny": "DELETE_CAR",
+          "Opcode": "00A6",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_233349.log",
+          "How": "MissionScope CleanupMode.Delete (demo 0.9.5 Y)"
+        },
+        {
+          "Command": "Car.GetColors",
+          "Sanny": "GET_CAR_COLOURS",
+          "Opcode": "03F3",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1 (GetColors=1/1)"
+        },
+        {
+          "Command": "Car.GetCoordinates",
+          "Sanny": "GET_CAR_COORDINATES",
+          "Opcode": "00AA",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Car.GetHealth",
+          "Sanny": "GET_CAR_HEALTH",
+          "Opcode": "0227",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Car.GetModel",
+          "Sanny": "GET_CAR_MODEL",
+          "Opcode": "0441",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1 (GetModel=#141)"
+        },
+        {
+          "Command": "Car.SetCanBeDamaged",
+          "Sanny": "SET_CAR_CAN_BE_DAMAGED",
+          "Opcode": "03F5",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Car.SetHealth",
+          "Sanny": "SET_CAR_HEALTH",
+          "Opcode": "0224",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Car.SetIdle",
+          "Sanny": "CAR_SET_IDLE",
+          "Opcode": "00A9",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_195516.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Clock.GetGameTimer",
+          "Sanny": "GET_GAME_TIMER",
+          "Opcode": "01BD",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Clock.GetTimeOfDay",
+          "Sanny": "GET_TIME_OF_DAY",
+          "Opcode": "00BF",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "Clock.SetTimeOfDay",
+          "Sanny": "SET_TIME_OF_DAY",
+          "Opcode": "00C0",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "Cutscene.CreateDustEffectForHeli",
+          "Sanny": "CREATE_DUST_EFFECT_FOR_CUTSCENE_HELI",
+          "Opcode": "0598",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "Cutscene.DisableShadows",
+          "Sanny": "DISABLE_CUTSCENE_SHADOWS",
+          "Opcode": "0522",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "Cutscene.Load",
+          "Sanny": "LOAD_CUTSCENE",
+          "Opcode": "02E4",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "Cutscene.LoadUncompressedAnim",
+          "Sanny": "LOAD_UNCOMPRESSED_ANIM",
+          "Opcode": "0569",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10 (cutscene)"
+        },
+        {
+          "Command": "Cutscene.SetAnimToLoop",
+          "Sanny": "SET_CUTSCENE_ANIM_TO_LOOP",
+          "Opcode": "04BC",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "Cutscene.SetOffset",
+          "Sanny": "SET_CUTSCENE_OFFSET",
+          "Opcode": "0244",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "Cutscene.Start",
+          "Sanny": "START_CUTSCENE",
+          "Opcode": "02E7",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "CutsceneObject.AttachToBone",
+          "Sanny": "ATTACH_CUTSCENE_OBJECT_TO_BONE",
+          "Opcode": "0524",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "CutsceneObject.AttachToComponent",
+          "Sanny": "ATTACH_CUTSCENE_OBJECT_TO_COMPONENT",
+          "Opcode": "0525",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10 (con guard de nombre invalido)"
+        },
+        {
+          "Command": "CutsceneObject.AttachToVehicle",
+          "Sanny": "ATTACH_CUTSCENE_OBJECT_TO_VEHICLE",
+          "Opcode": "054B",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10"
+        },
+        {
+          "Command": "CutsceneObject.SetAnim",
+          "Sanny": "SET_CUTSCENE_ANIM",
+          "Opcode": "02E6",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10 (CutsceneObject.SetAnim)"
+        },
+        {
+          "Command": "Debugger.Disable",
+          "Sanny": "DEBUG_OFF",
+          "Opcode": "00C4",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10 (Debugger.Disable)"
+        },
+        {
+          "Command": "Debugger.Enable",
+          "Sanny": "DEBUG_ON",
+          "Opcode": "00C3",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10 (Debugger.Enable)"
+        },
+        {
+          "Command": "Debugger.Line",
+          "Sanny": "LINE",
+          "Opcode": "0052",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_231138.log",
+          "How": "demo 0.9.3 F10 (Debugger.Line)"
+        },
+        {
+          "Command": "GameRules.AreMeasurementsInMeters",
+          "Sanny": "ARE_MEASUREMENTS_IN_METRES",
+          "Opcode": "0424",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "GameRules.GetCollectablesCollected",
+          "Sanny": "GET_COLLECTABLE1S_COLLECTED",
+          "Opcode": "03E1",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "GameRules.IsAustralian",
+          "Sanny": "IS_AUSTRALIAN_GAME",
+          "Opcode": "059A",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "GameRules.IsFrench",
+          "Sanny": "IS_FRENCH_GAME",
+          "Opcode": "040B",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "GameRules.IsGerman",
+          "Sanny": "IS_GERMAN_GAME",
+          "Opcode": "040C",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "GameRules.IsPcVersion",
+          "Sanny": "IS_PC_VERSION",
+          "Opcode": "0485",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "Heli.GotoCoords",
+          "Sanny": "HELI_GOTO_COORDS",
+          "Opcode": "04A2",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Heli)"
+        },
+        {
+          "Command": "Heli.MakeComeCrashingDown",
+          "Sanny": "MAKE_HELI_COME_CRASHING_DOWN",
+          "Opcode": "0564",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Heli)"
+        },
+        {
+          "Command": "MapObject.Create",
+          "Sanny": "CREATE_OBJECT",
+          "Opcode": "0107",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_233349.log",
+          "How": "demo 0.9.5 Y (barrel1)"
+        },
+        {
+          "Command": "MapObject.Delete",
+          "Sanny": "DELETE_OBJECT",
+          "Opcode": "0108",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_233349.log",
+          "How": "MissionScope CleanupMode.Delete (demo 0.9.5 Y)"
+        },
+        {
+          "Command": "MapObject.DoesExist",
+          "Sanny": "DOES_OBJECT_EXIST",
+          "Opcode": "03CA",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_233349.log",
+          "How": "demo 0.9.5 Y"
+        },
+        {
+          "Command": "MapObject.GetCoordinates",
+          "Sanny": "GET_OBJECT_COORDINATES",
+          "Opcode": "01BB",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_233349.log",
+          "How": "demo 0.9.5 Y"
+        },
+        {
+          "Command": "Pad.GetControllerMode",
+          "Sanny": "GET_CONTROLLER_MODE",
+          "Opcode": "0293",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_205439.log",
+          "How": "smoke CheckGameplayCatalog (F7)"
+        },
+        {
+          "Command": "Ped.Create",
+          "Sanny": "CREATE_CHAR",
+          "Opcode": "009A",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F (piloto Ped/Text, tres pasadas)"
+        },
+        {
+          "Command": "Ped.Delete",
+          "Sanny": "DELETE_CHAR",
+          "Opcode": "009B",
+          "Date": "2026-12-04",
+          "Evidence": "gtasdk-2026-12-04_233349.log",
+          "How": "MissionScope CleanupMode.Delete (demo 0.9.5 Y)"
+        },
+        {
+          "Command": "Ped.DoesExist",
+          "Sanny": "DOES_CHAR_EXIST",
+          "Opcode": "056D",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.GetCoordinates",
+          "Sanny": "GET_CHAR_COORDINATES",
+          "Opcode": "00A0",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.GetHealth",
+          "Sanny": "GET_CHAR_HEALTH",
+          "Opcode": "0226",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.GetOffsetInWorldCoords",
+          "Sanny": "GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS",
+          "Opcode": "04C4",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.GiveWeapon",
+          "Sanny": "GIVE_WEAPON_TO_CHAR",
+          "Opcode": "01B2",
+          "Date": "2026-12-05",
+          "Evidence": "gtasdk-2026-12-05_121400.log",
+          "How": "examples/EjemploSuelto.cs (ped con M4)"
+        },
+        {
+          "Command": "Ped.IsInCarWith",
+          "Sanny": "IS_CHAR_IN_CAR",
+          "Opcode": "00DB",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.IsInZone",
+          "Sanny": "IS_CHAR_IN_ZONE",
+          "Opcode": "0154",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Ped.SetIdle",
+          "Sanny": "CHAR_SET_IDLE",
+          "Opcode": "009F",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Pickup.CreateMoney",
+          "Sanny": "CREATE_MONEY_PICKUP",
+          "Opcode": "02E1",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "Pickup.Remove",
+          "Sanny": "REMOVE_PICKUP",
+          "Opcode": "0215",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "Plane.GotoCoords",
+          "Sanny": "PLANE_GOTO_COORDS",
+          "Opcode": "04D2",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Plane)"
+        },
+        {
+          "Command": "Player.GetCoordinates",
+          "Sanny": "GET_PLAYER_COORDINATES",
+          "Opcode": "0054",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Player.GetHealth",
+          "Sanny": "GET_PLAYER_HEALTH",
+          "Opcode": "0225",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Player.IsPlaying",
+          "Sanny": "IS_PLAYER_PLAYING",
+          "Opcode": "0256",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Rc.BlowUpBuggy",
+          "Sanny": "BLOW_UP_RC_BUGGY",
+          "Opcode": "0409",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Rc)"
+        },
+        {
+          "Command": "Rc.GiveCar",
+          "Sanny": "GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER",
+          "Opcode": "010C",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Rc)"
+        },
+        {
+          "Command": "Rc.GiveModel",
+          "Sanny": "GIVE_REMOTE_CONTROLLED_MODEL_TO_PLAYER",
+          "Opcode": "046E",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Rc)"
+        },
+        {
+          "Command": "Rc.RemoveBuggy",
+          "Sanny": "REMOVE_RC_BUGGY",
+          "Opcode": "04DB",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Rc)"
+        },
+        {
+          "Command": "ScriptFire.Create",
+          "Sanny": "START_SCRIPT_FIRE",
+          "Opcode": "02CF",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "ScriptFire.Remove",
+          "Sanny": "REMOVE_SCRIPT_FIRE",
+          "Opcode": "02D1",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "tour del catalogo de Fase 1"
+        },
+        {
+          "Command": "Sphere.Create",
+          "Sanny": "ADD_SPHERE",
+          "Opcode": "03BC",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Sphere.Remove",
+          "Sanny": "REMOVE_SPHERE",
+          "Opcode": "03BD",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Streaming.HasModelLoaded",
+          "Sanny": "HAS_MODEL_LOADED",
+          "Opcode": "0248",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1"
+        },
+        {
+          "Command": "Streaming.MarkModelAsNoLongerNeeded",
+          "Sanny": "MARK_MODEL_AS_NO_LONGER_NEEDED",
+          "Opcode": "0249",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1 (limpieza)"
+        },
+        {
+          "Command": "Streaming.RequestModel",
+          "Sanny": "REQUEST_MODEL",
+          "Opcode": "0247",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1 (streaming explicito)"
+        },
+        {
+          "Command": "Tank.SetDetonateCars",
+          "Sanny": "SET_TANK_DETONATE_CARS",
+          "Opcode": "0493",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_103126.log",
+          "How": "demo 0.5.3 V (Tank)"
+        },
+        {
+          "Command": "Text.ClearPrints",
+          "Sanny": "CLEAR_PRINTS",
+          "Opcode": "00BE",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Text.Display",
+          "Sanny": "DISPLAY_TEXT",
+          "Opcode": "033E",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Text.DisplayWithNumber",
+          "Sanny": "DISPLAY_TEXT_WITH_NUMBER",
+          "Opcode": "045A",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "Text.UseCommands",
+          "Sanny": "USE_TEXT_COMMANDS",
+          "Opcode": "03F0",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_181903.log",
+          "How": "demo 0.6.1 F"
+        },
+        {
+          "Command": "World.GetGroundZFor3DCoord",
+          "Sanny": "GET_GROUND_Z_FOR_3D_COORD",
+          "Opcode": "02CE",
+          "Date": "2026-12-03",
+          "Evidence": "gtasdk-2026-12-03_194603.log",
+          "How": "demo 0.7.1 (World.GroundZ)"
+        }
+      ]
+    }
   },
   "EntryPoints": [
     "Native.Call",

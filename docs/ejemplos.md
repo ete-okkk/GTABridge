@@ -38,7 +38,7 @@ reales). Para desactivarlo, borra el `.cs` y reinicia.
 
 | Proyecto | Qué es |
 |---|---|
-| `GTASDKNET.Smoke/` | Plugin de verificación en partida. Cuenta eventos por frame, comprueba el overlay, crea un vehículo de cada subtipo, valida `CMessages` y mide asignaciones. Se activa con `GTASDK_SMOKE=1` o **F7** (deja `SMOKE OK`/`SMOKE FAIL`); con `GTASDK_SMOKE=guided` imprime un checklist y registra la evidencia de guardar/cargar, cutscene y Wasted/Busted |
+| `GTASDKNET.Smoke/` | Plugin de verificación en partida. Cuenta eventos por frame, comprueba el overlay, crea un vehículo de cada subtipo, valida `CMessages`, mide asignaciones y **crea/lee/modifica/borra las familias con entidad** (`Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire`, más `Text`, `Hud` y `Clock`) dentro de un `MissionScope`, dejando `verified-candidate` para el registro `spec/verified.json`. Se activa con `GTASDK_SMOKE=1` o **F7** (deja `SMOKE OK`/`SMOKE FAIL`); con `GTASDK_SMOKE=guided` imprime un checklist y registra la evidencia de guardar/cargar, cutscene y Wasted/Busted |
 | `GTASDKNET.Tests/` | Tests xUnit fuera del juego (memoria, layouts, SCM, manifiesto, settings, asignaciones). Lo que necesita `gta-vc.exe` se salta si no está |
 | `tools/Generator/` | Genera `GTASDKNET/Generated/ViceCity` desde `tools/Generator/spec/*.json`; `--check` en CI |
 | `tools/CommandGen/` | Genera el catálogo de `GTASDK.Gameplay` (tabla de 1.436 nativos, enums, modelos, zonas, GXT, docs y `coverage.json`); `--check` y `--self-test` en CI |

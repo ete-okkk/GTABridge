@@ -14,6 +14,7 @@ namespace GTASDK.CommandGen
             EnumTests();
             NativeTests();
             TypedEmitterTests();
+            VerifiedRegistryTests();
             GameDataTests();
             SnapshotTests();
             Console.WriteLine("self-test: OK");
@@ -164,6 +165,57 @@ namespace GTASDK.CommandGen
                 pickup.Contains("GameplayException.ModelNotLoaded(\"Pickup.Create\", modelId)") &&
                 pickup.Contains("MissionScope.Track(handle);"),
                 "emisor: constructor de handle se registra en el scope");
+        }
+
+        private static void VerifiedRegistryTests()
+        {
+            NativeSnapshot natives = System.Text.Json.JsonSerializer.Deserialize<NativeSnapshot>(
+                File.ReadAllText(Path.Combine(Paths.DataDir, "natives.json")), Json.Options);
+            EnumSnapshot enums = System.Text.Json.JsonSerializer.Deserialize<EnumSnapshot>(
+                File.ReadAllText(Path.Combine(Paths.DataDir, "enums.json")), Json.Options);
+
+            VerifiedSnapshot registry = Verified.Load();
+            Dictionary<string, VerifiedEntry> index = Verified.Index(registry, natives);
+            List<Emit.CommandStatus> statuses = Emit.BuildCommandStatuses(natives, enums, index);
+
+            // 637 generados + 173 CoveredBy: si alguien deja un comando con clase sin wrapper,
+            // BuildCommandStatuses ya habria lanzado; aqui se fija el total publicado.
+            Check(statuses.Count == 810, "estado por comando: 810 wrappers");
+            Check(statuses.Count(s => s.Status == "Verified") == index.Count,
+                "Verified coincide con spec/verified.json");
+            Check(statuses.All(s => !string.IsNullOrEmpty(s.Sanny) &&
+                !string.IsNullOrEmpty(s.Type) && !string.IsNullOrEmpty(s.Member)),
+                "estado por comando completo");
+            Check(statuses.Count(s => s.Status == "Verified") +
+                statuses.Count(s => s.Status == "Ported") +
+                statuses.Count(s => s.Status == "Generated") == statuses.Count,
+                "Verified + Ported + Generated = total");
+
+            // World agrupa World+Weather: el comando de Weather ya no se pierde al pisar el
+            // fichero (antes se contaba como generado pero no existia el wrapper).
+            Check(statuses.Any(s => s.Sanny == "SET_ALLOW_HURRICANES" &&
+                s.Type == "World" && s.Status == "Generated"),
+                "Weather.SetAllowHurricanes emitido en World.g.cs");
+
+            bool threw = false;
+            try
+            {
+                var bad = new VerifiedSnapshot
+                {
+                    Commands = new List<VerifiedEntry>
+                    {
+                        new VerifiedEntry { Sanny = "NO_EXISTE", Date = "2026-12-05",
+                            Evidence = "test" },
+                    },
+                };
+                Verified.Index(bad, natives);
+            }
+            catch (InvalidOperationException)
+            {
+                threw = true;
+            }
+
+            Check(threw, "verified.json rechaza un comando inexistente");
         }
 
         private static void GameDataTests()

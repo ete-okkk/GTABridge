@@ -31,6 +31,12 @@ namespace GTASDK.CommandGen
             get { return Path.Combine(RepoRoot, "GTASDKNET", "Gameplay", "Generated"); }
         }
 
+        /// <summary>Datos revisados a mano (por ejemplo, la evidencia de los comandos `Verified`).</summary>
+        public static string SpecDir
+        {
+            get { return Path.Combine(RepoRoot, "tools", "CommandGen", "spec"); }
+        }
+
         public static string Doc(string name)
         {
             return Path.Combine(RepoRoot, "docs", name);

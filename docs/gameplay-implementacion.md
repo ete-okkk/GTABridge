@@ -1898,6 +1898,36 @@ el handle `0` (el primero de la partida), que era un segundo fallo real. Los dos
 y `limpieza automatica hecha`; si no aparecen, el fallo está en el `Wait` (reloj) y no en la
 limpieza. Ese fue exactamente el caso de la primera pasada.
 
+## 6.17 Fase 4 — estado `Verified` por comando y smoke por familia (infraestructura; pendiente la pasada en partida)
+
+**Qué se cerró (offline, comprobable):**
+
+- **`tools/CommandGen/spec/verified.json`** es la fuente única del estado `Verified`: una entrada
+  por nombre Sanny (`CREATE_CHAR`) con `date`, `evidence` (el log) y `how`. `Verified.Index` valida
+  que el comando exista en `vc.json`, tenga clase, no sea de una clase excluida y traiga fecha y
+  evidencia; un nombre mal escrito rompe `--check` en vez de publicar un `Verified` falso.
+- **`docs/coverage.json` gana estado por comando** (`typed.commands`): `Total` (810), `ByStatus`
+  (`Verified`/`Ported`/`Generated`), `ByClass` y `VerifiedCommands` (comando C#, Sanny, opcode,
+  fecha, log y cómo se ejercitó). El estado no se inventa: `Generated` es solo el wrapper del generador,
+  `Ported` lo cubre un miembro curado y `Verified` exige la entrada en `verified.json`. La semilla
+  inicial son **84 comandos** documentados en los logs de las fases 0–2.
+- **`docs/comandos-vc.md`** gana la columna `Verified` en la tabla por clase y `Estado` en cada
+  opcode (`Generated`/`Ported`/`Verified`/`-`), generadas desde el mismo registro.
+- **`GTASDKNET.Smoke.CheckFamilies`** hace crear / leer / modificar / borrar con las familias que
+  tienen entidad: `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire`, más
+  `Text`, `Hud` y `Clock`. Todo vive dentro de un `MissionScope`, se comprueba la lectura y la
+  modificación, y al cerrar el scope se exige que ped/coche/objeto/blip hayan desaparecido. Cada
+  comando ejercitado deja una línea `verified-candidate: OPCODE (Tipo.Miembro)` en el log.
+- **Fallo real destapado por el estado por comando:** `World.g.cs` se emitía dos veces (clases
+  Sanny `World` y `Weather` comparten tipo C#) y la segunda pisaba a la primera. El comando
+  `SET_ALLOW_HURRICANES` se contaba como generado pero no existía. Ahora se emite un fichero por
+  tipo C# (39 comandos en `World`) y `--self-test` lo cubre.
+- Tests: build `-warnaserror`, `--check`, `--self-test` y **160/160** xUnit en verde.
+
+**Qué falta para cerrar §6.2:** la pasada **en partida** (F7) del smoke nuevo. Los
+`verified-candidate` del log se copian a `verified.json` con su log y se regenera el catálogo;
+hasta entonces esos comandos siguen `Generated` (regla 12: no se marca sin log).
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
@@ -1911,12 +1941,15 @@ limpieza. Ese fue exactamente el caso de la primera pasada.
    a la 0.9.0 (ejemplo mínimo **F9**/**U**).
 2. **Tour de catálogo cerrado** (§6.7): `MapObject`, `Pickup`, `Stats`, `Hud`, `Fx`, `Camera` y
    `Audio` marcados `Verified` tras el log y la confirmación visual.
-3. **Migrar el catálogo a `tools/CommandGen`** con `spec/*.json`, estados
-   `Ported/Verified/Unsafe/NotPorted` y `--check` en CI. El catálogo actual es la referencia de
-   firmas, no la fuente definitiva.
-4. **Documentación de comandos** (`docs/comandos-vc.md`) generada desde el mismo catálogo.
-5. **Smoke:** añadir a `GTASDKNET.Smoke` una comprobación de pools antes/después de cargar dos
-   veces la misma partida y de crear/borrar coche, ped y territorio.
+3. **Catálogo con estado** (§6.17): `spec/verified.json` + `typed.commands` en `coverage.json`
+   con `Generated`/`Ported`/`Verified`, validado por `--check` y `--self-test`. Hecho; la
+   semilla son 84 comandos con log.
+4. **Documentación de comandos** (`docs/comandos-vc.md`) generada desde el mismo catálogo, con
+   `Estado` por opcode y `Verified` por clase. Hecho en §6.17.
+5. **Smoke por familia** (§6.17): `CheckFamilies` crea/lee/modifica/borra Ped, Car, MapObject,
+   Blip, Sphere, Pickup, ScriptFire, Text, Hud y Clock dentro de un `MissionScope`. Falta la
+   pasada en partida y volcar sus `verified-candidate` a `verified.json`. Sigue pendiente la
+   comprobación de pools antes/después de cargar dos veces la misma partida.
 6. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
    recuperar del histórico `VCTerritory` los `C3dMarkers` de las esquinas como extra de
    presentación, sin meterlo en la clase de lógica.

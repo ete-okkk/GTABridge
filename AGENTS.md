@@ -45,8 +45,13 @@ y sus métodos llaman a las funciones del binario.
 - **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
   backlog en [`TASKS.md`](TASKS.md). La **guía de migración Sanny → GTASDK** quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
-  contra el SDK fuera del juego). Siguiente tarea: **smoke por clase y estado `Verified` por
-  comando** (§6.2). La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
+  contra el SDK fuera del juego). El **estado `Verified` por comando** y el **smoke por familia**
+  ya están implementados y validados offline (§6.17 de la bitácora): `spec/verified.json` guarda
+  la evidencia (84 comandos con log), `coverage.json` publica `typed.commands`
+  (`Generated`/`Ported`/`Verified`) y `GTASDKNET.Smoke.CheckFamilies` crea/lee/modifica/borra las
+  familias con entidad dentro de un `MissionScope`, dejando `verified-candidate` en el log.
+  **Siguiente tarea:** la **pasada en partida** del smoke (**F7**) y volcar esos candidatos a
+  `spec/verified.json` (§6.2). La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
   memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s
   (`Ped(invalid)`/`Blip(invalid)`). La

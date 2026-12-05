@@ -323,16 +323,51 @@ namespace GTASDK.CommandGen
                 { "Sphere", "Sphere" },
             };
 
+        /// <summary>Un comando con la clase Sanny de la que sale (varias pueden compartir tipo C#).</summary>
+        internal sealed class ClassCommand
+        {
+            public string SannyClass { get; set; }
+            public NativeCommand Command { get; set; }
+        }
+
+        /// <summary>
+        /// Estado de un comando del catalogo. <c>Generated</c> solo tiene el wrapper del
+        /// generador; <c>Ported</c> lo cubre un miembro curado revisado a mano; <c>Verified</c>
+        /// se ha ejercitado en partida y hay log (ver <see cref="Verified"/>).
+        /// </summary>
+        internal sealed class CommandStatus
+        {
+            public string Sanny { get; set; }
+            public string Opcode { get; set; }
+            public string SannyClass { get; set; }
+            public string Type { get; set; }
+            public string Member { get; set; }
+            public string Status { get; set; }
+        }
+
+        internal static HashSet<string> ExcludedSannyClasses
+        {
+            get { return new HashSet<string>(ExcludedClasses.Keys, StringComparer.Ordinal); }
+        }
+
         internal static IEnumerable<KeyValuePair<string, string>> EmitTypedCommandFiles(
             NativeSnapshot snapshot, EnumSnapshot enums)
         {
             var enumNames = new HashSet<string>(enums.Enums.Select(e => e.Name), StringComparer.Ordinal);
 
-            foreach (var mapping in TypedCommandTypes.OrderBy(m => m.Value, StringComparer.Ordinal))
+            // Un fichero por TIPO C#, no por clase Sanny: Audio+Sound y World+Weather comparten
+            // tipo. Antes se emitian dos ficheros con el mismo nombre y el segundo pisaba al
+            // primero (World.g.cs se comia el comando generado de Weather).
+            foreach (var group in TypedCommandTypes
+                .OrderBy(m => m.Value, StringComparer.Ordinal)
+                .GroupBy(m => m.Value, StringComparer.Ordinal))
             {
-                var commands = snapshot.Commands
-                    .Where(c => string.Equals(c.Class, mapping.Key, StringComparison.Ordinal))
-                    .Where(c => !IsCuratedCovered(c))
+                var commands = group
+                    .SelectMany(m => snapshot.Commands
+                        .Where(c => string.Equals(c.Class, m.Key, StringComparison.Ordinal))
+                        .Where(c => !IsCuratedCovered(c))
+                        .Select(c => new ClassCommand { SannyClass = m.Key, Command = c }))
+                    .OrderBy(e => e.Command.Member, StringComparer.Ordinal)
                     .ToList();
 
                 // Una clase sin comandos propios no genera fichero: declararia un partial
@@ -340,10 +375,88 @@ namespace GTASDK.CommandGen
                 if (commands.Count == 0)
                     continue;
 
-                string code = EmitTypedCommandFile(mapping.Key, mapping.Value, commands, enumNames);
+                string code = EmitTypedCommandFile(group.Key, commands, enumNames);
+                if (code == null)
+                    continue;
+
                 yield return new KeyValuePair<string, string>(
-                    Rel("GTASDKNET/Gameplay/Generated/Commands/" + mapping.Value + ".g.cs"), code);
+                    Rel("GTASDKNET/Gameplay/Generated/Commands/" + group.Key + ".g.cs"), code);
             }
+        }
+
+        /// <summary>
+        /// Estado de los 810 comandos con wrapper (637 generados + 173 <c>CoveredBy</c>) y de
+        /// los excluidos con motivo. Falla si un comando con clase e incluido no tiene wrapper:
+        /// seria un hueco contado como cubierto.
+        /// </summary>
+        internal static List<CommandStatus> BuildCommandStatuses(NativeSnapshot snapshot,
+            EnumSnapshot enums, Dictionary<string, VerifiedEntry> verified)
+        {
+            var enumNames = new HashSet<string>(enums.Enums.Select(e => e.Name), StringComparer.Ordinal);
+            var statuses = new List<CommandStatus>();
+            var missing = new List<string>();
+
+            foreach (NativeCommand command in snapshot.Commands)
+            {
+                if (string.IsNullOrEmpty(command.Class))
+                    continue;
+                if (ExcludedClasses.ContainsKey(command.Class))
+                    continue;
+                if (!TypedCommandTypes.ContainsKey(command.Class))
+                {
+                    missing.Add(command.Name + " (clase sin tipo C#: " + command.Class + ")");
+                    continue;
+                }
+
+                string typeName = TypedCommandTypes[command.Class];
+                bool curated = IsCuratedCovered(command);
+                string member;
+
+                if (curated)
+                {
+                    member = CuratedMember(CuratedCommandCoverage[command.Class + "." + command.Member]);
+                }
+                else
+                {
+                    // Solo cuenta lo que AppendCommand emite de verdad; asi el estado no
+                    // publica wrappers que el generador descarta por tipos no soportados.
+                    var probe = new StringBuilder();
+                    AppendCommand(probe, command, command.Class, typeName, enumNames,
+                        StaticCommandHosts.Contains(command.Class));
+                    if (probe.Length == 0)
+                        continue;
+                    member = Naming.Identifier(command.Member);
+                }
+
+                statuses.Add(new CommandStatus
+                {
+                    Sanny = command.Name,
+                    Opcode = command.Id,
+                    SannyClass = command.Class,
+                    Type = typeName,
+                    Member = member,
+                    Status = verified.ContainsKey(command.Name)
+                        ? "Verified"
+                        : curated ? "Ported" : "Generated",
+                });
+            }
+
+            if (missing.Count > 0)
+                throw new InvalidOperationException(
+                    "comandos con clase que no tienen wrapper ni estan excluidos: " +
+                    string.Join(", ", missing) + ".");
+
+            return statuses;
+        }
+
+        /// <summary>Miembro C# de la firma curada: <c>"Car.SetHealth"</c> o <c>"X.Y(Tipo)"</c>.</summary>
+        private static string CuratedMember(string signature)
+        {
+            int paren = signature.IndexOf('(');
+            if (paren >= 0)
+                signature = signature.Substring(0, paren);
+            int dot = signature.LastIndexOf('.');
+            return dot >= 0 ? signature.Substring(dot + 1) : signature;
         }
 
         private static bool IsCuratedCovered(NativeCommand command)
@@ -402,10 +515,10 @@ namespace GTASDK.CommandGen
                 StringComparison.Ordinal) && IsCuratedCovered(c));
         }
 
-        private static string EmitTypedCommandFile(string sannyClass, string typeName,
-            List<NativeCommand> commands, HashSet<string> enumNames)
+        private static string EmitTypedCommandFile(string typeName, List<ClassCommand> commands,
+            HashSet<string> enumNames)
         {
-            bool staticHost = StaticCommandHosts.Contains(sannyClass);
+            bool staticHost = commands.Any(c => StaticCommandHosts.Contains(c.SannyClass));
             string declaration = staticHost
                 ? "    public static partial class " + typeName
                 : "    public readonly partial struct " + typeName;
@@ -413,17 +526,25 @@ namespace GTASDK.CommandGen
             var sb = new StringBuilder();
             sb.Append("// <auto-generated />\n");
             sb.Append("// Generado por tools/CommandGen desde vc.json. No editar a mano.\n");
-            sb.Append("// Fase 1: wrappers tipados de la clase Sanny '").Append(sannyClass)
-                .Append("'.\n\n");
+            sb.Append("// Fase 1: wrappers tipados de la clase Sanny ");
+            sb.Append(string.Join(", ", commands.Select(c => "'" + c.SannyClass + "'")
+                .Distinct(StringComparer.Ordinal).OrderBy(c => c, StringComparer.Ordinal)))
+                .Append(".\n\n");
             sb.Append("using System;\n");
             sb.Append("using GTASDK.ViceCity;\n\n");
             sb.Append("namespace GTASDK.Gameplay\n{\n");
             sb.Append(declaration).Append("\n    {\n");
 
-            foreach (NativeCommand command in commands.OrderBy(c => c.Member, StringComparer.Ordinal))
+            int before = sb.Length;
+            foreach (ClassCommand entry in commands.OrderBy(c => c.Command.Member, StringComparer.Ordinal))
             {
-                AppendCommand(sb, command, sannyClass, typeName, enumNames, staticHost);
+                AppendCommand(sb, entry.Command, entry.SannyClass, typeName, enumNames,
+                    StaticCommandHosts.Contains(entry.SannyClass));
             }
+
+            // Si ninguna firma encaja (tipos no soportados), no se emite un partial vacio.
+            if (sb.Length == before)
+                return null;
 
             sb.Append("    }\n}\n");
             return sb.ToString();

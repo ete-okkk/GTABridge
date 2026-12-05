@@ -4,9 +4,11 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (guía de migración Sanny → GTASDK publicada).
+> **Última actualización:** 2026-12-05 (estado `Verified` por comando y smoke por familia; falta
+> la pasada en partida).
 >
-> **Siguiente tarea:** smoke por clase y estado **`Verified` por comando** — §6.2.
+> **Siguiente tarea:** pasada en partida del smoke por familia (**F7**) y volcar sus
+> `verified-candidate` a `tools/CommandGen/spec/verified.json` — §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -129,8 +131,9 @@
   Un `ZoneKey` en `IS_PLAYER_IN_ZONE` producía AV en `0x004DD75A`.~~
 - [ ] `GameRules.HasSaveGameFinished` (`03D9`) devuelve `True` en partida nueva. Confirmar qué
   global lee contra el binario antes de documentarlo o corregir la lectura. No bloquea.
-- [ ] Marcar como `Verified` el resto de los 637 wrappers **solo cuando un mod o el smoke los
-  ejercite**; hoy `coverage.json` guarda recuentos, no un estado por comando.
+- [ ] Marcar como `Verified` el resto de los wrappers **solo cuando un mod o el smoke los
+  ejercite**. El mecanismo ya existe (§6.2): `spec/verified.json` es la evidencia y
+  `coverage.json` publica el estado por comando; están en `Verified` los 84 con log.
 - [ ] Overrides manuales para los comandos que no encajan en el mapa de tipos y los flags de
   dominio (`CarProofs`, `WeaponSlot`, …). Las salidas múltiples ya están resueltas como `out`.
 - [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated`: necesitan una ruta grabada
@@ -200,9 +203,23 @@ con evidencia).
   `Wait.Ms` al cargar partida). Los ejemplos C# se compilaron contra `GTASDKNET.csproj` fuera del
   juego (0 errores); la página está registrada en `docs/web/index.html` y enlazada desde el
   quickstart. Tests **160/160**.
-- [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
-  leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
-  (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.
+- [x] ~~**Estado `Verified` por comando (infraestructura, 2026-12-05).**~~
+  `tools/CommandGen/spec/verified.json` es la fuente de evidencia (nombre Sanny + fecha + log);
+  `--check` falla si un nombre no existe, no tiene clase o es de una clase excluida.
+  `docs/coverage.json` gana `typed.commands` (`Total` 810, `ByStatus`
+  `Verified`/`Ported`/`Generated`, `ByClass` y `VerifiedCommands` con comando C#, opcode, fecha y
+  log). `docs/comandos-vc.md` añade
+  `Estado` por opcode y `Verified` por clase. Semilla: **84 comandos** con log de las fases 0–2.
+  Tests: build, `--check`, `--self-test` y **160/160**.
+- [x] ~~**Smoke por familia (código, 2026-12-05).**~~ `GTASDKNET.Smoke.CheckFamilies` crea, lee,
+  modifica y borra `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire` y ejercita
+  `Text`, `Hud` y `Clock`, todo dentro de un `MissionScope`; al cerrar exige que ped/coche/objeto/
+  blip hayan desaparecido. Deja una línea `verified-candidate: OPCODE (Tipo.Miembro)` por comando.
+  El trabajo destapó y corrigió el choque `World`/`Weather` (un fichero por tipo C#; antes
+  `SET_ALLOW_HURRICANES` se contaba pero no existía).
+- [ ] **Pasada en partida del smoke por familia.** Ejecutar **F7**, revisar el log y copiar los
+  `verified-candidate` a `spec/verified.json` con su log; regenerar y confirmar que
+  `typed.commands.Verified` sube. Sin esa pasada, esos comandos siguen `Generated` (regla 12).
 - [ ] **Repaso de la web contra la API actual**: quickstart, recetas y ejemplos con `Model.*`, sin
   teclas retiradas y con el ciclo de vida de `MissionScope` explicado.
 - [ ] **Presupuesto de rendimiento**: convertir los 3.176 B/frame medidos en una comprobación

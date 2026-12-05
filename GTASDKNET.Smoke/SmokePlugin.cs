@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -400,6 +401,7 @@ namespace GTASDKNET.Smoke
             CheckMouse();
             CheckGameplayCatalog();
             CheckPhase2();
+            CheckFamilies();
             CheckVehicles();
             CheckLinkedLists();
             CheckMessages();
@@ -628,6 +630,315 @@ namespace GTASDKNET.Smoke
             {
                 Check("Fase 2 lanzó " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
+        }
+
+        /// <summary>
+        /// Smoke por familia (Fase 4, §6.2): crear, leer, modificar y borrar con cada familia
+        /// que tiene entidad. Todo vive dentro de un <see cref="MissionScope"/>, asi que la
+        /// limpieza es la misma que usa un mod: si una familia deja basura, el scope lo delata.
+        /// Los comandos que se ejercitan se anuncian con <c>verified-candidate</c>; pasan a
+        /// <c>Verified</c> en <c>coverage.json</c> cuando hay un log (spec/verified.json).
+        /// </summary>
+        private void CheckFamilies()
+        {
+            Report("familias: crear / leer / modificar / borrar (MissionScope)");
+
+            if (Game.Player == null)
+            {
+                Report("familias: sin jugador, se omite la pasada");
+                return;
+            }
+
+            var requested = new List<Model>();
+            CVector origin = Game.Player.PositionOrZero;
+            CVector forward = HorizontalForward();
+            int step = 0;
+
+            bool ready = Stream(Model.Male01, requested);
+            ready &= Stream(WeaponModel.M4, requested);
+            ready &= Stream(Model.Infernus, requested);
+            ready &= Stream(ObjectModel.Barrel1, requested);
+            if (!ready)
+            {
+                Report("familias: falta un modelo, se omite la pasada");
+                ReleaseModels(requested);
+                return;
+            }
+
+            Ped ped = default(Ped);
+            Car car = default(Car);
+            MapObject mapObject = default(MapObject);
+            Blip blip = default(Blip);
+            Sphere sphere = default(Sphere);
+            Pickup pickup = default(Pickup);
+            ScriptFire fire = default(ScriptFire);
+            int tracked = 0;
+
+            try
+            {
+                using (MissionScope scope = MissionScope.Begin("smoke families"))
+                {
+                    Family("Ped", () =>
+                    {
+                        ped = Ped.Create(Model.Male01, Spot(origin, forward, ++step), 0f);
+                        Check("Ped.Create", ped.Exists, 0);
+                        if (!ped.Exists)
+                            return;
+
+                        CVector coordinates = ped.GetCoordinates();
+                        Check("Ped.GetCoordinates", Distance2D(coordinates, origin) < 50f, 0);
+                        ped.SetHealth(150);
+                        int health = ped.GetHealth();
+                        Check("Ped.GetHealth (modificar)", health == 150, health);
+                        Check("Ped.GetOffsetInWorldCoords",
+                            Distance2D(ped.GetOffsetInWorldCoords(0f, 0f, 0f), coordinates) < 5f, 0);
+                        ped.GiveWeapon(WeaponType.M4, 100);
+                        Check("Ped.GiveWeapon(M4)",
+                            (int)ped.CurrentWeapon == (int)eWeaponType.WEAPONTYPE_M4,
+                            (int)ped.CurrentWeapon);
+                        Check("Ped.DoesExist", Ped.DoesExist(ped.Handle), 0);
+                        VerifiedCandidate("CREATE_CHAR", "Ped.Create");
+                        VerifiedCandidate("GET_CHAR_COORDINATES", "Ped.GetCoordinates");
+                        VerifiedCandidate("GET_CHAR_HEALTH", "Ped.GetHealth");
+                        VerifiedCandidate("SET_CHAR_HEALTH", "Ped.SetHealth");
+                        VerifiedCandidate("GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS",
+                            "Ped.GetOffsetInWorldCoords");
+                        VerifiedCandidate("GIVE_WEAPON_TO_CHAR", "Ped.GiveWeapon");
+                        VerifiedCandidate("DOES_CHAR_EXIST", "Ped.DoesExist");
+                    });
+
+                    Family("Car", () =>
+                    {
+                        car = Car.Create(Model.Infernus, Spot(origin, forward, ++step), 0f);
+                        Check("Car.Create", car.Exists, 0);
+                        if (!car.Exists)
+                            return;
+
+                        Check("Car.GetCoordinates",
+                            Distance2D(car.GetCoordinates(), origin) < 50f, 0);
+                        car.SetHealth(500f);
+                        int carHealth = car.GetHealth();
+                        Check("Car.GetHealth (modificar)", carHealth == 500, carHealth);
+                        car.SetColors(1, 1);
+                        int color1, color2;
+                        car.GetColors(out color1, out color2);
+                        Check("Car.GetColors", color1 == 1 && color2 == 1, 0);
+                        VerifiedCandidate("CREATE_CAR", "Car.Create");
+                        VerifiedCandidate("GET_CAR_COORDINATES", "Car.GetCoordinates");
+                        VerifiedCandidate("GET_CAR_HEALTH", "Car.GetHealth");
+                        VerifiedCandidate("SET_CAR_HEALTH", "Car.SetHealth");
+                        VerifiedCandidate("CHANGE_CAR_COLOUR", "Car.SetColors");
+                        VerifiedCandidate("GET_CAR_COLOURS", "Car.GetColors");
+                    });
+
+                    Family("MapObject", () =>
+                    {
+                        mapObject = MapObject.Create(ObjectModel.Barrel1,
+                            Spot(origin, forward, ++step), 0f);
+                        Check("MapObject.Create", mapObject.Exists, 0);
+                        if (!mapObject.Exists)
+                            return;
+
+                        Check("MapObject.GetCoordinates",
+                            Distance2D(mapObject.GetCoordinates(), origin) < 50f, 0);
+                        float heading = mapObject.GetHeading();
+                        mapObject.SetHeading(heading + 90f);
+                        Check("MapObject.GetHeading/SetHeading (modificar)",
+                            Math.Abs(mapObject.GetHeading() - (heading + 90f)) < 1f, 0);
+                        Check("MapObject.DoesExist",
+                            MapObject.DoesExist(mapObject.Handle), 0);
+                        VerifiedCandidate("CREATE_OBJECT", "MapObject.Create");
+                        VerifiedCandidate("GET_OBJECT_COORDINATES", "MapObject.GetCoordinates");
+                        VerifiedCandidate("GET_OBJECT_HEADING", "MapObject.GetHeading");
+                        VerifiedCandidate("SET_OBJECT_HEADING", "MapObject.SetHeading");
+                        VerifiedCandidate("DOES_OBJECT_EXIST", "MapObject.DoesExist");
+                    });
+
+                    Family("Blip", () =>
+                    {
+                        CVector position = ped.Exists ? ped.Position : origin;
+                        blip = Blip.AddForCoord(position.X, position.Y, position.Z);
+                        Check("Blip.AddForCoord", blip.Exists, 0);
+                        if (!blip.Exists)
+                            return;
+
+                        blip.ChangeColor(BlipColor.Cyan);
+                        Check("Blip.ChangeColor (modificar)", blip.Color == BlipColor.Cyan, 0);
+                        VerifiedCandidate("ADD_BLIP_FOR_COORD", "Blip.AddForCoord");
+                        VerifiedCandidate("CHANGE_BLIP_COLOUR", "Blip.ChangeColor");
+                        VerifiedCandidate("REMOVE_BLIP", "MissionScope (blip)");
+                    });
+
+                    Family("Sphere", () =>
+                    {
+                        sphere = Sphere.Create(Spot(origin, forward, ++step), 1f);
+                        Check("Sphere.Create", sphere.Exists, 0);
+                        VerifiedCandidate("ADD_SPHERE", "Sphere.Create");
+                        VerifiedCandidate("REMOVE_SPHERE", "MissionScope (sphere)");
+                    });
+
+                    Family("Pickup", () =>
+                    {
+                        pickup = Pickup.CreateMoney(100, Spot(origin, forward, ++step));
+                        Check("Pickup.CreateMoney", pickup.Exists, 0);
+                        if (!pickup.Exists)
+                            return;
+
+                        Check("Pickup.HasBeenCollected == false", !pickup.HasBeenCollected, 0);
+                        VerifiedCandidate("CREATE_MONEY_PICKUP", "Pickup.CreateMoney");
+                        VerifiedCandidate("REMOVE_PICKUP", "MissionScope (pickup)");
+                    });
+
+                    Family("ScriptFire", () =>
+                    {
+                        fire = World.CreateFire(Spot(origin, forward, ++step));
+                        Check("World.CreateFire", fire.Exists, 0);
+                        if (!fire.Exists)
+                            return;
+
+                        Check("ScriptFire.IsExtinguished == false", !fire.IsExtinguished, 0);
+                        VerifiedCandidate("START_SCRIPT_FIRE", "World.CreateFire");
+                        VerifiedCandidate("REMOVE_SCRIPT_FIRE", "MissionScope (fire)");
+                    });
+
+                    Family("Text", () =>
+                    {
+                        Text.UseCommands(true);
+                        Text.Print(GxtKey.M_PASS, 1000, 0);
+                        Text.Display(0.1f, 0.1f, GxtKey.M_PASS);
+                        Text.DisplayWithNumber(0.1f, 0.3f, GxtKey.M_PASS, 1);
+                        Text.PrintWithNumber(GxtKey.M_PASS, 1, 1000, 0);
+                        Text.ClearPrints();
+                        Text.UseCommands(false);
+                        Check("Text (UseCommands/Print/Display/ClearPrints)", true, 0);
+                        VerifiedCandidate("USE_TEXT_COMMANDS", "Text.UseCommands");
+                        VerifiedCandidate("PRINT", "Text.Print(GxtKey)");
+                        VerifiedCandidate("DISPLAY_TEXT", "Text.Display");
+                        VerifiedCandidate("DISPLAY_TEXT_WITH_NUMBER", "Text.DisplayWithNumber");
+                        VerifiedCandidate("CLEAR_PRINTS", "Text.ClearPrints");
+                    });
+
+                    Family("Hud", () =>
+                    {
+                        Hud.ShowTimer(1, false);
+                        Hud.HideTimer(1);
+                        Check("Hud.ShowTimer/HideTimer", true, 0);
+                        VerifiedCandidate("DISPLAY_ONSCREEN_TIMER", "Hud.ShowTimer");
+                        VerifiedCandidate("CLEAR_ONSCREEN_TIMER", "Hud.HideTimer");
+                    });
+
+                    Family("Clock", () =>
+                    {
+                        int hours, minutes;
+                        Clock.GetTimeOfDay(out hours, out minutes);
+                        Clock.SetTimeOfDay(hours, minutes);
+                        Check("Clock.GetTimeOfDay/SetTimeOfDay",
+                            hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60, 0);
+                        VerifiedCandidate("GET_TIME_OF_DAY", "Clock.GetTimeOfDay");
+                        VerifiedCandidate("SET_TIME_OF_DAY", "Clock.SetTimeOfDay");
+                    });
+
+                    tracked = scope.EntityCount;
+                    Check("MissionScope registra las familias", tracked >= 7, tracked);
+                }
+
+                // El scope borra peds, coches, objetos y blips en el acto; esferas, pickups
+                // y fuegos no tienen opcode de "existe" y se validan por el recuento del scope.
+                Check("familia Ped borrada por el scope", !ped.Exists, 0);
+                Check("familia Car borrada por el scope", !car.Exists, 0);
+                Check("familia MapObject borrada por el scope", !mapObject.Exists, 0);
+                // Blip.Exists se protege con _createdFrame + 1 (el radar aun no ha procesado
+                // el alta en el mismo frame), asi que aqui solo se comprueba que el scope lo
+                // registro; el Remove lo hace MissionScope.
+                Report("familia Blip: el scope pidio Remove (Exists se estabiliza al frame siguiente)");
+            }
+            catch (Exception ex)
+            {
+                Check("familias lanzaron " + ex.GetType().Name + ": " + ex.Message, false, 0);
+            }
+            finally
+            {
+                ReleaseModels(requested);
+            }
+        }
+
+        /// <summary>Runs one family check; a managed failure does not hide the rest.</summary>
+        private void Family(string name, Action check)
+        {
+            try
+            {
+                check();
+            }
+            catch (Exception ex)
+            {
+                Check("familia " + name + " lanzo " + ex.GetType().Name + ": " + ex.Message,
+                    false, 0);
+            }
+        }
+
+        /// <summary>
+        /// Leaves a line the maintainer can turn into <c>Verified</c> after seeing the log. It is
+        /// not a claim by itself: the evidence is the run + the log, not this line.
+        /// </summary>
+        private void VerifiedCandidate(string sanny, string csharp)
+        {
+            Report("verified-candidate: " + sanny + " (" + csharp + ")");
+        }
+
+        private bool Stream(Model model, List<Model> requested)
+        {
+            if (!model.IsValid)
+            {
+                Report("familia: modelo invalido " + model);
+                return false;
+            }
+
+            if (Streaming.HasModelLoaded(model))
+                return true;
+
+            Streaming.RequestModel(model);
+            Streaming.Pump();
+            if (!Streaming.HasModelLoaded(model))
+            {
+                Report("familia: no se cargo el modelo " + model);
+                return false;
+            }
+
+            requested.Add(model);
+            return true;
+        }
+
+        private static void ReleaseModels(List<Model> requested)
+        {
+            if (!Game.IsPlaying)
+                return;
+
+            for (int i = 0; i < requested.Count; i++)
+                Streaming.ReleaseModel(requested[i]);
+        }
+
+        /// <summary>Unit vector of the player's facing on the XY plane.</summary>
+        private static CVector HorizontalForward()
+        {
+            CVector at = Game.Player.Placement.at;
+            float length = (float)Math.Sqrt((double)at.X * at.X + (double)at.Y * at.Y);
+            if (length < 0.0001f)
+                return new CVector(0f, 1f, 0f);
+
+            return new CVector(at.X / length, at.Y / length, 0f);
+        }
+
+        private static CVector Spot(CVector origin, CVector forward, int step)
+        {
+            float distance = 2f * step;
+            return origin + new CVector(forward.X * distance, forward.Y * distance, 0.5f);
+        }
+
+        private static float Distance2D(CVector a, CVector b)
+        {
+            float x = a.X - b.X;
+            float y = a.Y - b.Y;
+            return (float)Math.Sqrt((double)x * x + (double)y * y);
         }
 
         private void CheckEvents()

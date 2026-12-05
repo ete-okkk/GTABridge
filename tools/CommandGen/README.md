@@ -64,6 +64,7 @@ tipos y valores, que son datos factuales, y no copian descripciones ni texto del
 | `data/models.json` | `.ide` | id, nombre, tipo y fichero de origen |
 | `data/zones.json` | `info.zon` | claves de zona (máx. 7 caracteres) |
 | `data/gxt-keys.json` | `american.gxt` (TKEY) | claves (máx. 7 caracteres), nunca el texto |
+| `spec/verified.json` | **revisión a mano** | comandos ejercitados en partida: `sanny`, `date`, `evidence` (log) y `how` |
 
 - Los modelos se resuelven **por nombre** en runtime; el id del `.ide` solo se documenta.
 - Las colisiones de nombre normalizado **hacen fallar el generador**; no se elige una al azar.
@@ -73,4 +74,10 @@ tipos y valores, que son datos factuales, y no copian descripciones ni texto del
 - `SfxMission` y `FileMode` son strings en Sanny: no se generan como enums.
 - Los wrappers que ya cubre un miembro curado se omiten con `CoveredBy` (`CuratedCommandCoverage`
   en `EmitCommands.cs`) en vez de duplicar la firma.
+- El estado por comando sale de tres fuentes inequívocas: `Generated` (solo el wrapper del
+  generador), `Ported` (lo cubre un miembro curado) y `Verified` (hay una entrada en
+  `spec/verified.json`). `--check` falla si un `Verified` no existe, no tiene clase o es de una
+  clase excluida; **no** se marca nada por compilar.
+- Un **tipo C#** emite un solo fichero aunque lo alimenten varias clases Sanny (`World` +
+  `Weather`, `Audio` + `Sound`). Antes se pisaban entre sí.
 - La salida es determinista y LF; `--check` también detecta `.cs` sobrantes en `Generated/`.

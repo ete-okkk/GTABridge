@@ -19,8 +19,10 @@
 > **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. El backlog detallado, con lo hecho
 > tachado y la fase actual entre las cerradas y las futuras, está en [`TASKS.md`](TASKS.md). La
 > **guía de migración Sanny → GTASDK** quedó publicada el 2026-12-05
-> (`docs/web/content/guia-migracion.js`, `#/guia-migracion`); el siguiente bloque es el
-> **smoke por clase y el estado `Verified` por comando**. La
+> (`docs/web/content/guia-migracion.js`, `#/guia-migracion`). El **estado `Verified` por comando**
+> y el **smoke por familia** ya están implementados y validados offline (84 comandos con log,
+> `typed.commands` en `coverage.json`, `CheckFamilies` en el smoke); falta la **pasada en partida**
+> del smoke y volcar sus `verified-candidate` al registro. La
 > **Fase 2 (CLEO + cutscenes)**
 > cerró en partida el 2026-12-04 (`gtasdk-2026-12-04_113654.log`, demo 0.8.1, teclas
 > **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
@@ -435,7 +437,13 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 
 ### 2.4 Fase 4 — cierre y experiencia de modder
 
-- Smoke por clase y estados `Verified` en `coverage.json`.
+- **Smoke por familia y estado `Verified` por comando: ✅ infraestructura el 2026-12-05, ⏳ pasada
+  en partida.** `spec/verified.json` guarda la evidencia (84 comandos con log);
+  `coverage.json` publica `typed.commands` (`Generated`/`Ported`/`Verified`, por clase y con la
+  lista `VerifiedCommands`); `docs/comandos-vc.md` añade `Estado` por opcode.
+  `GTASDKNET.Smoke.CheckFamilies` crea/lee/modifica/borra las familias con entidad dentro de un
+  `MissionScope` y deja `verified-candidate` en el log. Falta pulsar **F7** y volcar esa
+  evidencia; hasta entonces esos comandos siguen `Generated`. Detalle en §6.17 de la bitácora.
 - Web "Empezar" con `Script`/`Ped.Create`/`Streaming`; página de comandos buscable; guía de
   migración **Sanny → GTASDK**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
 - **Plantilla `dotnet new` + ejemplo `.cs` suelto: ✅ cerrado en partida el 2026-12-05**
@@ -445,8 +453,8 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   `docs/web/content/guia-migracion.js` (`#/guia-migracion`): tabla de equivalencias, ejemplos
   Sanny/C# lado a lado y las trampas de zonas (`NavZoneKey`), `ScriptString`, streaming
   explícito y reloj de `Wait.Ms` al cargar partida. Los ejemplos C# compilan contra el SDK fuera
-  del juego. El siguiente bloque de la fase es el **smoke por clase y el estado `Verified` por
-  comando**.
+  del juego. El siguiente bloque de la fase es la **pasada en partida** del smoke por familia para
+  cerrar el estado `Verified` por comando (§6.17 de la bitácora).
 - **Modelos tipados en todo lo público**: `Ped.Create(Model.Male01, pos)`, no `"male01"` (§2.7.1).
 - **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2). ✅
   **Cerrado en partida el 2026-12-04** (`CleanupMode` + `Keep`, demo 0.9.5, tecla **Y**).
