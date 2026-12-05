@@ -29,10 +29,14 @@ dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 
 1. Copia `local.props.example` a `local.props` y pon en `GTABRIDGE_GAME_FOLDER` la carpeta de
    **plugins** del juego (`...\Grand Theft Auto Vice City\GTABridge`).
-2. `dotnet build -t:Deploy` — compila y copia el plugin **y** el runtime del SDK.
+2. `dotnet build -t:Deploy` — compila y copia el plugin **y** el runtime del SDK. También deja
+   `GTABridgeLoader.asi` junto a `gta-vc.exe` (viaja dentro del paquete; no hay que descargarlo).
 3. Arranca `gta-vc.exe` **desde su carpeta**. En el log (`GTABridge\logs\`) debe aparecer
    `MiMod` cargado; dentro del juego, **G** crea delante del jugador el vehículo de `MiMod.json`
    y **R** relee ese fichero sin reiniciar.
+
+Si el juego está en otra ruta, `GTABridgeLoaderFolder` apunta a la carpeta de `gta-vc.exe`; con
+`GTABridgeSkipLoader=true` el `Deploy` no toca el loader.
 
 Para iterar sin cerrar y abrir el juego a mano:
 

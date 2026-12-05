@@ -44,10 +44,11 @@ dotnet build GTABridge.Managed.slnf -c Release   # Release
 mods de ejemplo salen en <code>&lt;proyecto&gt;\\bin\\&lt;Configuración&gt;\\</code>. Las
 dependencias (EasyHook, <code>System.Memory</code>…) se restauran con NuGet.</p>
 
-<h2>2. Compilar el loader (opcional)</h2>
-<p>El loader (<code>GTABridgeLoader</code>) se convierte en <code>GTABridgeLoader.asi</code>. Solo hace
-falta recompilarlo si cambia el arranque. <b>No</b> se compila con <code>dotnet build</code>: es
-C++/CLI y necesita el MSBuild de Visual Studio.</p>
+<h2>2. Compilar el loader (solo si cambia el arranque)</h2>
+<p>El loader (<code>GTABridgeLoader</code>) se convierte en <code>GTABridgeLoader.asi</code>. Ya hay una
+copia versionada en <code>GTABridgeLoader\\prebuilt\\</code> y el paquete NuGet la incluye: no hace falta
+compilarlo para usar el SDK. Solo se recompila si cambia el arranque, y <b>no</b> se compila con
+<code>dotnet build</code>: es C++/CLI y necesita el MSBuild de Visual Studio.</p>
 ${Docs.bash`
 $MSB = "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe"
 & $MSB GTABridgeLoader\\GTABridgeLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 ^
@@ -70,11 +71,12 @@ dotnet build GTABridge.Managed.slnf -t:Deploy
 `}
 <p>El SDK copia el runtime completo (<code>GTABridge.dll</code>, <code>.pdb</code>,
 <code>EasyHook*.dll</code>, <code>System.*.dll</code>); cada mod copia su <code>X.net.dll</code> y la
-copia recién compilada de <code>GTABridge.dll</code>. Cierra el juego antes de desplegar o la copia
-falla con <code>Access denied</code>.</p>
+copia recién compilada de <code>GTABridge.dll</code>. Además, si <code>gta-vc.exe</code> está en la
+carpeta padre, deja <code>GTABridgeLoader.asi</code> a su lado: no hay que descargarlo aparte. Cierra
+el juego antes de desplegar o la copia falla con <code>Access denied</code>.</p>
 ${Docs.text`
 Grand Theft Auto Vice City\\
-├── GTABridgeLoader.asi                 <- desde %TEMP%\\opencode\\loader\\
+├── GTABridgeLoader.asi                 <- automático (viaja en el paquete)
 └── GTABridge\\
     ├── GTABridge.dll                <- runtime del SDK
     ├── MiPlugin.net.dll             <- tu plugin (TODO *.net.dll de aquí se carga)

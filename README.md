@@ -35,7 +35,24 @@ Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 [`docs/compatibilidad.md`](docs/compatibilidad.md). What is done and what comes next:
 [`PLAN.md`](PLAN.md) and the task backlog [`TASKS.md`](TASKS.md).
 
-## Install in five steps
+## Install
+
+The NuGet package carries the SDK **and** `GTABridgeLoader.asi`, so one command leaves everything
+where the game expects it:
+
+```powershell
+dotnet new install GTABridge.VC.Templates
+dotnet new gtabridge-plugin -n MiMod --Author "Your name"
+cd MiMod
+# copy local.props.example to local.props and point GTABRIDGE_GAME_FOLDER to <game>\GTABridge
+dotnet build -t:Deploy
+```
+
+`Deploy` copies your plugin, `GTABridge.dll`, EasyHook and the `System.*.dll` runtime into
+`<game>\GTABridge\`, and `GTABridgeLoader.asi` next to `gta-vc.exe`. Then start `gta-vc.exe`
+**from its own folder**.
+
+Manual install (no NuGet):
 
 1. Copy `GTABridgeLoader.asi` into the game folder (next to `gta-vc.exe`).
 2. Create a `GTABridge` folder there and copy the runtime into it (`GTABridge.dll`,
@@ -83,8 +100,8 @@ Implementing `IPlugin` is optional: the loader wires `OnTick`/`OnDraw`/`Shutdown
 [`docs/fachada-game.md`](docs/fachada-game.md)).
 
 Every field and method the SDK exposes is documented in the generated API reference. Read it offline
-with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`; it is published at
-**https://ete-okkk.github.io/GTABridge/** once the repository is public.
+with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`; the same static site is what
+gets published, wherever the project documentation is hosted.
 
 ## Start a new mod
 
@@ -153,10 +170,12 @@ searchable API reference. Start at [`docs/web/index.html`](docs/web/index.html).
 
 ## For help and support
 
-- **Bugs and feature requests:** GitHub Issues (once the repository is public).
-- **Questions and mods:** GitHub Discussions.
-- **Discord:** a community server is being set up; the invite will be published here and in the
-  repository when it opens.
+- **Bugs, feature requests and questions:** the project's Discord server. The invite is published
+  here and on the NuGet package page as soon as it opens.
+- The source repository is private and the project is closed to contributions, so there are no
+  public GitHub Issues or Discussions. Support is community-based, through Discord.
+- When reporting a problem, attach the log from `GTABridge\logs\` (and
+  `%TEMP%\GTABridge.startup.log` if the console stayed empty) and the steps to reproduce.
 
 Do not use the old GTASDK.NET Discord as official support: it belongs to the original project.
 

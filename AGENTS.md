@@ -64,9 +64,11 @@ y sus métodos llaman a las funciones del binario.
   adicional solo si la carpeta existe (parámetro `Artifacts`, sin `nuget.config`), documentado en
   `docs/build.md` §7–§8,
   quickstart, plantilla, tutorial, `README` y los README de los paquetes; validado con caché NuGet
-  vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** cerrar la
-  identidad y **publicar `GTABridge.VC` y `GTABridge.VC.Templates` en nuget.org**; la prueba del
-  junior (§6.2 de [`TASKS.md`](TASKS.md)) se hará desde el paquete publicado, no desde `artifacts\`.
+  vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** ejecutar
+  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) con el correo de nuget.org ya confirmado;
+  la prueba del junior (§6.2 de [`TASKS.md`](TASKS.md)) se hará desde el paquete publicado, no desde
+  `artifacts\`. El repositorio es **privado** (decisión 2026-12-05) y el loader viaja dentro de
+  `GTABridge.VC`, así que la instalación no depende de GitHub Releases ni de Pages.
   El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
@@ -269,10 +271,11 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |
+| Publicación 1.0.0: checklist operativa, repo privado, paquetes y verificación | [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Catálogos de enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
 | Depurar un plugin (attach, breakpoints, AV nativa, minidump) | [`docs/depuracion.md`](docs/depuracion.md) |
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |
 | Qué adjuntar al reportar un bug | [`docs/reportar-bug.md`](docs/reportar-bug.md) |
-| Referencia API navegable (se publica en GitHub Pages) | [`docs/web/`](docs/web/) |
+| Referencia API navegable (web estática en `docs/web/`; se puede alojar fuera de GitHub) | [`docs/web/`](docs/web/) |

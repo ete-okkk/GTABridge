@@ -4,11 +4,12 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (renombre a `GTABridge`; licencias, README, créditos y
-> metadatos cerrados; siguiente, publicar en nuget.org).
+> **Última actualización:** 2026-12-05 (rename a `GTABridge`; licencias, README, créditos y
+> metadatos cerrados; correo de nuget.org confirmado).
 >
-> **Siguiente tarea:** publicar `GTABridge.VC` y `GTABridge.VC.Templates` en nuget.org (§9) y, desde
-> el paquete publicado, hacer la prueba del junior — §6.2.
+> **Siguiente tarea:** ejecutar [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) — publicar
+> `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0 en nuget.org y, desde el paquete publicado, hacer
+> la prueba del junior — §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -259,10 +260,11 @@ con evidencia).
   `<juego>\GTABridge\`, loader `GTABridgeLoader.asi`, variables `GTABRIDGE_*` y logs `gtabridge-*`.
   Rompe los mods existentes (pre-1.0, decisión consciente). Build y **160/160** tests;
   `Generated`, catálogo y API regenerados. Los logs históricos conservan `gtasdk-*`.
-- [ ] **▶ SIGUIENTE PASO — Publicar en nuget.org.** Subir `GTABridge.VC` y
-  `GTABridge.VC.Templates` con `Authors=ete-okkk`, copyright compartido, icono, README y
-  `RepositoryUrl`; después, la **prueba del junior** (script de 30 líneas en < 15 min) desde el
-  paquete publicado, no desde `artifacts\`. El onboarding offline ya está cerrado.
+- [ ] **▶ SIGUIENTE PASO — Publicar en nuget.org.** La lista operativa (con el correo ya confirmado,
+  el loader dentro del paquete y la decisión de repo privado) está en
+  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md). Después, la **prueba del junior**
+  (script de 30 líneas en < 15 min) desde el paquete publicado, no desde `artifacts\`. El onboarding
+  offline ya está cerrado.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 
@@ -341,10 +343,15 @@ con evidencia).
   reescrito con linaje, soporte y licencia. El Discord propio se enlazará cuando se cree.
 - [x] ~~**Metadatos de publicación.**~~ `Authors=ete-okkk`, copyright compartido, `RepositoryUrl`,
   `PackageProjectUrl`, icono y README en ambos paquetes.
-- [ ] **Publicar en nuget.org.** Crear la cuenta/org `ete-okkk`, subir `GTABridge.VC` y
-  `GTABridge.VC.Templates`, verificar `dotnet new install GTABridge.VC.Templates` desde el feed
-  público y restaurar en una máquina limpia.
-- [ ] **Repositorio público y Pages.** Renombrar el repo de GitHub a `GTABridge`, activar Pages y
-  comprobar `https://ete-okkk.github.io/GTABridge/`.
-- [ ] **Decisión final:** con licencia, nombre, créditos y avisos cerrados, activar repo público,
-  Pages, beta y release 1.0.
+- [x] ~~**Cuenta de nuget.org.**~~ Correo confirmado el 2026-12-05; API keys y Trusted Publishing
+  disponibles.
+- [ ] **Publicar en nuget.org.** Subir `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0, verificar
+  `dotnet new install GTABridge.VC.Templates` desde el feed público y restaurar en una máquina
+  limpia. Lista paso a paso: [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
+- [x] ~~**Visibilidad del repositorio.**~~ **Privado** (decisión 2026-12-05): el código no se
+  publica y no se activa GitHub Pages. El loader viaja dentro de `GTABridge.VC`, así que la
+  instalación no depende de Releases ni de Pages. La web estática es opcional (hosting externo).
+- [ ] **Canal de soporte.** Crear el Discord propio y enlazarlo en `README.md` y en el README del
+  paquete; sin Issues públicas, es el canal oficial de bugs.
+- [ ] **Prueba del junior** desde el paquete publicado (script de 30 líneas en < 15 min), y anotar
+  la evidencia en §6.2.

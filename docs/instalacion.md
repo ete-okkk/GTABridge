@@ -39,7 +39,9 @@ Grand Theft Auto Vice City\
     └── logs\                      ← 4. se crea solo
 ```
 
-1. Copia **`GTABridgeLoader.asi`** a la raíz del juego, junto a `gta-vc.exe`.
+1. Copia **`GTABridgeLoader.asi`** a la raíz del juego, junto a `gta-vc.exe`. Si usas el paquete
+   NuGet, `dotnet build -t:Deploy` lo copia por ti (viaja dentro de `GTABridge.VC`); el resto es
+   instalación manual.
 2. Copia la carpeta **`GTABridge\`** con `GTABridge.dll`, `EasyHook*.dll` y los `System.*.dll`.
    Si instalas un mod ya compilado, todo eso viene en su zip; si compilas tú, lo deja
    `dotnet build -t:Deploy` (ver [`build.md`](build.md) §3).

@@ -42,6 +42,10 @@ try {
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
     Write-Host "[pack] GTABridge.VC" -ForegroundColor Cyan
+    $loader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
+    if (-not (Test-Path $loader)) {
+        Write-Host "  aviso: falta GTABridgeLoader\prebuilt\GTABridgeLoader.asi; el paquete saldra sin loader." -ForegroundColor Yellow
+    }
     dotnet pack "packaging\GTABridge.VC\GTABridge.VC.csproj" -c $Configuration `
         -o $outDir @versionArg --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { throw "dotnet pack (SDK) fallo ($LASTEXITCODE)" }

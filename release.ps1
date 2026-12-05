@@ -110,6 +110,23 @@ try {
         Write-Host "  (tests omitidos con -SkipTests)" -ForegroundColor Yellow
     }
 
+    # ----------------------------------------------------------------- loader
+    Step "Loader precompilado"
+    $prebuiltLoader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
+    $builtLoader = @(
+        (Join-Path $root "GTABridgeLoader\bin\$Configuration\GTABridgeLoader.asi"),
+        (Join-Path $root "GTABridgeLoader\x86\$Configuration\GTABridgeLoader.asi")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($builtLoader) {
+        New-Item -ItemType Directory -Force (Split-Path $prebuiltLoader) | Out-Null
+        Copy-Item $builtLoader $prebuiltLoader -Force
+        Write-Host "  $builtLoader -> prebuilt"
+    }
+    if (-not (Test-Path $prebuiltLoader)) {
+        Fail "Falta GTABridgeLoader\prebuilt\GTABridgeLoader.asi: el paquete y el zip saldrian sin loader. Compilalo con MSBuild (docs/build.md) o deja una copia valida en prebuilt."
+    }
+    Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $prebuiltLoader -Leaf), ((Get-Item $prebuiltLoader).Length / 1KB))
+
     # ----------------------------------------------------------------- pack
     Step "Paquetes NuGet"
     & "$root\pack.ps1" -Configuration $Configuration -Output $Output -Version $Version
@@ -148,9 +165,9 @@ try {
         if (Test-Path $dll) { Copy-Item $dll (Join-Path $stage "$mod.net.dll") }
     }
 
-    # El loader no se compila en esta maquina si falta el toolset: se acepta una copia
-    # previa (p. ej. la que esta al lado del juego) y se avisa.
+    # El loader ya esta verificado en el paso anterior; se prefiere la copia versionada.
     $loaderCandidates = @(
+        (Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"),
         (Join-Path $root "GTABridgeLoader\bin\$Configuration\GTABridgeLoader.asi"),
         (Join-Path $root "GTABridgeLoader\x86\$Configuration\GTABridgeLoader.asi"),
         (Join-Path $root "artifacts\GTABridgeLoader.asi")

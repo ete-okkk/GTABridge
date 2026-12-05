@@ -22,10 +22,14 @@ SDK en C# para crear plugins de **GTA Vice City 1.0 EN** (wrapper de plugin-sdk)
 
 - El assembly sale como `<Nombre>.net.dll` sin configurar nada: el loader solo busca `*.net.dll`.
 - `dotnet build` compila. `dotnet build -t:Deploy` copia el plugin **y** el runtime
-  (`GTABridge.dll`, `EasyHook*.dll`, `System.*.dll`) a la carpeta de plugins.
+  (`GTABridge.dll`, `EasyHook*.dll`, `System.*.dll`) a la carpeta de plugins, y
+  `GTABridgeLoader.asi` junto a `gta-vc.exe` (la carpeta padre). No hay que descargar el loader
+  aparte: viaja dentro de este paquete.
 - `Deploy` lee `GameFolder` de `local.props` (junto al `.csproj`) o de la variable de entorno
   `GTABRIDGE_GAME_FOLDER`. Apunta a la carpeta **de plugins**, por ejemplo
-  `...\Grand Theft Auto Vice City\GTABridge`.
+  `...\Grand Theft Auto Vice City\GTABridge`. Si `gta-vc.exe` no está en la carpeta padre, no se
+  toca nada y se avisa; `GTABridgeLoaderFolder` cambia el destino y
+  `GTABridgeSkipLoader=true` desactiva la copia.
 
 Lo más rápido es la plantilla:
 

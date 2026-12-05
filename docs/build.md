@@ -191,13 +191,25 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
 - Salida: `GTABridgeLoader.asi` â†’ se copia a la **raÃ­z** del juego (junto a `gta-vc.exe`), no a
   `GTABridge\`.
 
+El binario compilado se versiona en `GTABridgeLoader\prebuilt\GTABridgeLoader.asi` para que el
+paquete NuGet y la CI puedan empaquetarlo sin el toolset de C++/CLI. `release.ps1` copia ahí el
+binario recién compilado si lo encuentra y **falla** si no hay ninguno. `dotnet build -t:Deploy`
+lo copia junto a `gta-vc.exe`; el usuario final no descarga nada aparte.
+
 ---
 
 ## 7. Empezar un mod nuevo
 
 ### Con la plantilla (recomendado)
 
-El SDK y la plantilla todavía no están publicados en nuget.org. Genera los paquetes y instala la
+Con el paquete publicado en nuget.org:
+
+```powershell
+dotnet new install GTABridge.VC.Templates
+dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
+```
+
+Si trabajas desde el repo (o el paquete aún no está publicado), genera los paquetes e instala la
 plantilla desde la salida local (una vez por versión):
 
 ```powershell
@@ -405,9 +417,10 @@ que `try/catch` **no** captura. Los tamaños de esos tipos se comprueban con sus
 .\release.ps1 -Version 1.0.0 -Tag -Publish  # además crea el borrador de release con gh
 ```
 
-El script exige árbol limpio y rama `master`, pasa los tests, empaqueta con `pack.ps1`, deja
-`artifacts\GTABridge.VC-<versión>.zip` (runtime completo + `GTABridgeLoader.asi` si existe +
-los mods de ejemplo) y, opcionalmente, etiqueta y abre el borrador en GitHub.
+El script exige árbol limpio y rama `master`, comprueba que existe el loader precompilado, pasa los
+tests, empaqueta con `pack.ps1`, deja `artifacts\GTABridge.VC-<versión>.zip` (runtime completo + el
+loader de `GTABridgeLoader\prebuilt\` + los mods de ejemplo) y, opcionalmente, etiqueta y abre el
+borrador en GitHub.
 
 Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
 

@@ -20,6 +20,15 @@
 
     <!-- Destino: local.props del mod > variable de entorno. -->
     <GameFolder Condition="'$(GameFolder)' == ''">$(GTABRIDGE_GAME_FOLDER)</GameFolder>
+
+    <!--
+      Loader: viene dentro del paquete. Por defecto se copia a la raiz del juego, que
+      esta un nivel por encima de la carpeta de plugins (<juego>\GTABridge).
+      GTABridgeLoaderFolder lo sobreescribe y GTABridgeSkipLoader="true" lo desactiva.
+    -->
+    <GTABridgeLoaderSource>$(MSBuildThisFileDirectory)native\GTABridgeLoader.asi</GTABridgeLoaderSource>
+    <GTABridgeLoaderFolder Condition="'$(GTABridgeLoaderFolder)' == ''">$(GameFolder)\..</GTABridgeLoaderFolder>
+    <GTABridgeSkipLoader Condition="'$(GTABridgeSkipLoader)' == ''">false</GTABridgeSkipLoader>
   </PropertyGroup>
 
   <ItemGroup>
@@ -41,7 +50,8 @@
   -->
   <Target Name="_GTABridgeCopyNativeRuntime" AfterTargets="Build">
     <ItemGroup>
-      <_GTABridgeNative Include="$(MSBuildThisFileDirectory)native\*.*" />
+      <_GTABridgeNative Include="$(MSBuildThisFileDirectory)native\*.*"
+                        Exclude="$(MSBuildThisFileDirectory)native\GTABridgeLoader.asi" />
     </ItemGroup>
     <Copy SourceFiles="@(_GTABridgeNative)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
   </Target>
@@ -67,6 +77,31 @@
           SkipUnchangedFiles="true" />
 
     <Message Importance="high" Text="[Deploy] $(TargetFileName) + runtime -> $(_GTABridgeGameFolder)" />
+
+    <!--
+      El loader .asi va junto a gta-vc.exe, no en la carpeta de plugins. Solo se copia
+      si el destino parece la raiz del juego; si el juego esta abierto y el archivo esta
+      bloqueado, se avisa y el plugin ya desplegado sigue funcionando.
+    -->
+    <PropertyGroup>
+      <_GTABridgeLoaderFolder>$([System.IO.Path]::GetFullPath('$(GTABridgeLoaderFolder)').TrimEnd('\'))</_GTABridgeLoaderFolder>
+      <_GTABridgeDeployLoader>false</_GTABridgeDeployLoader>
+      <_GTABridgeDeployLoader Condition="Exists('$(GTABridgeLoaderSource)') and '$(GTABridgeSkipLoader)' != 'true' and Exists('$(_GTABridgeLoaderFolder)\gta-vc.exe')">true</_GTABridgeDeployLoader>
+    </PropertyGroup>
+
+    <Copy SourceFiles="$(GTABridgeLoaderSource)"
+          DestinationFolder="$(_GTABridgeLoaderFolder)"
+          SkipUnchangedFiles="true"
+          ContinueOnError="WarnAndContinue"
+          Condition="'$(_GTABridgeDeployLoader)' == 'true'" />
+
+    <Message Importance="high"
+             Condition="'$(_GTABridgeDeployLoader)' == 'true'"
+             Text="[Deploy] GTABridgeLoader.asi -> $(_GTABridgeLoaderFolder) (junto a gta-vc.exe)" />
+
+    <Message Importance="high"
+             Condition="Exists('$(GTABridgeLoaderSource)') and '$(GTABridgeSkipLoader)' != 'true' and !Exists('$(_GTABridgeLoaderFolder)\gta-vc.exe')"
+             Text="[Deploy] aviso: no se copio GTABridgeLoader.asi porque en '$(_GTABridgeLoaderFolder)' no hay gta-vc.exe. Ajusta GTABridgeLoaderFolder o copia el .asi a mano junto al ejecutable del juego." />
   </Target>
 
 </Project>

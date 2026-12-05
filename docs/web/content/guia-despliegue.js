@@ -13,7 +13,7 @@ diagnosticarlo rápido.</p>
 <h2>Qué se despliega y dónde</h2>
 ${Docs.text`
 Grand Theft Auto Vice City\\
-├── GTABridgeLoader.asi                 <- se carga por Ultimate ASI Loader (*.asi en la raiz)
+├── GTABridgeLoader.asi                 <- se carga por Ultimate ASI Loader (*.asi en la raiz); lo copia Deploy
 └── GTABridge\\
     ├── GTABridge.dll                <- el SDK
     ├── MiPlugin.net.dll             <- TODO *.net.dll de aqui se carga

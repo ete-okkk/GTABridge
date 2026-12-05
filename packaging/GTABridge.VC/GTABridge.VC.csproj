@@ -51,6 +51,14 @@
     <None Include="..\..\GTABridge\EasyHook32.dll" Pack="true" PackagePath="build/native/EasyHook32.dll" />
     <None Include="..\..\GTABridge\EasyHook32Svc.exe" Pack="true" PackagePath="build/native/EasyHook32Svc.exe" />
     <None Include="..\..\GTABridge\EasyLoad32.dll" Pack="true" PackagePath="build/native/EasyLoad32.dll" />
+
+    <!--
+      Loader precompilado. Va en el paquete para que `Deploy` lo deje junto a gta-vc.exe:
+      el usuario no necesita descargar nada aparte ni tener el repositorio.
+    -->
+    <None Include="..\..\GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
+          Pack="true" PackagePath="build/native/GTABridgeLoader.asi"
+          Condition="Exists('..\..\GTABridgeLoader\prebuilt\GTABridgeLoader.asi')" />
   </ItemGroup>
 
   <ItemGroup>
