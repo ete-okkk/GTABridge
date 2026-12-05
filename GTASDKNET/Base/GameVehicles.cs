@@ -1,4 +1,5 @@
 using System;
+using GTASDK.Gameplay;
 using GTASDK.ViceCity;
 
 namespace GTASDK
@@ -33,10 +34,10 @@ namespace GTASDK
         ///
         /// <code>
         /// if (Game.Input.IsKeyJustPressed(Keys.F5))
-        ///     Game.SpawnVehicle("pcj600");        // una moto, 5 unidades delante
+        ///     Game.SpawnVehicle(Model.Pcj600);    // una moto, 5 unidades delante
         /// </code>
         /// </summary>
-        /// <param name="model">Nombre del modelo en el <c>.ide</c> (minúsculas, como lo ve <see cref="CModelInfo"/>).</param>
+        /// <param name="model">Nombre del modelo en el <c>.ide</c> (minúsculas, como lo ve <see cref="CModelInfo"/>). La sobrecarga que acepta <c>Model</c> es la forma recomendada.</param>
         /// <param name="inFrontOfPlayer">
         /// <c>true</c> (por defecto) lo coloca delante; <c>false</c> en la posición del jugador.
         /// </param>
@@ -86,6 +87,17 @@ namespace GTASDK
             }
 
             return SpawnVehicleCore(modelIndex, info, player, inFrontOfPlayer, distance);
+        }
+
+        /// <summary>
+        /// Igual que <see cref="SpawnVehicle(string, bool, float)"/> pero con un modelo tipado
+        /// (<c>Model.Infernus</c>, <c>Model.Pcj600</c>…). Es la forma que usan la plantilla y los
+        /// ejemplos: un nombre suelto no lo revisa el compilador.
+        /// </summary>
+        public static CVehicle SpawnVehicle(Model model, bool inFrontOfPlayer = true,
+            float distance = DefaultVehicleSpawnDistance)
+        {
+            return SpawnVehicle(model.Id, inFrontOfPlayer, distance);
         }
 
         private static CVehicle SpawnVehicleCore(int modelIndex, CBaseModelInfo info, CPlayerPed player,

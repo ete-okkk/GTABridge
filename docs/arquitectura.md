@@ -375,7 +375,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 | 5 — símbolos + codegen | hecha | `tools/Generator/`, `GTASDKNET/Generated/` |
 | 6 — rendimiento | hecha | eventos sin asignaciones (`Base/InvocationListCache.cs`, `Base/FunctionPointerCache.cs`), Roslyn fuera de proceso (`Base/SourceCompiler.cs`), medida en partida (`GTASDKNET.Smoke`) |
 | 7 — documentación | hecha | `AGENTS.md` partido, `docs/` y `docs/web`, Pages desde CI |
-| 8 — experiencia de modder | M1 hecha; M2/M3 pendientes | `dev.ps1`, `Settings.Reload`, `docs/depuracion.md` |
+| 8 — experiencia de modder | M1–M3 validadas en partida | `dev.ps1`, `Settings.Reload`, `docs/depuracion.md` |
 
 ### Fase 8 — detalles que no son obvios
 

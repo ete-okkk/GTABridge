@@ -110,14 +110,14 @@ añadirlo al mundo. `Game.SpawnVehicle` hace todo eso en el hilo del juego:
 ```csharp
 if (Game.Input.IsKeyJustPressed(Keys.F5))
 {
-    CVehicle car = Game.SpawnVehicle("infernus");       // 5 unidades delante del jugador
+    CVehicle car = Game.SpawnVehicle(Model.Infernus);   // 5 unidades delante del jugador
     if (car == null)
         Diagnostics.Warn("no se pudo crear el coche; mira el motivo en el log");
 }
 ```
 
-- Acepta el nombre del `.ide` (`"pcj600"`, `"maverick"`…) o el id de `CModelInfo`.
-- `Game.SpawnVehicle("maverick")` crea un `CAutomobile` porque el `.ide` lo declara `car`; que
+- Acepta un `Model` (`Model.Pcj600`, `Model.Maverick`…), el nombre del `.ide` o el id de `CModelInfo`.
+- `Game.SpawnVehicle(Model.Maverick)` crea un `CAutomobile` porque el `.ide` lo declara `car`; que
   vuele lo decide el handling (`GetVehicleAppearance`). La fábrica sigue el tipo del `.ide`, que es
   lo que el juego espera para no reventar en el constructor.
 - Si el jugador acaba de morir, no hay partida o el modelo aún está cargando, devuelve `null`

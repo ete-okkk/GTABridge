@@ -20,9 +20,11 @@ Para iterar sin cerrar y abrir el juego a mano:
 Todo el código del plugin está en `Plugin.cs`. El assembly sale como `MiMod.net.dll` sin tocar el
 `.csproj`: es el nombre que el loader busca.
 
-El plugin empieza con la fachada `Game`: `Game.SpawnVehicle` hace la receta completa del vehículo
-(pedir el modelo, esperar a que cargue, crear la subclase correcta, pintarlo y añadirlo al mundo)
-sin tocar `CStreaming`, y `Game.Hud.Print` dibuja texto con la fuente del juego desde `OnDraw`.
+El plugin empieza con la fachada `Game`: `Game.SpawnVehicle(Model.Pcj600)` hace la receta completa
+del vehículo (pedir el modelo, esperar a que cargue, crear la subclase correcta, pintarlo y
+añadirlo al mundo) sin tocar `CStreaming`, y `Game.Hud.Print` dibuja texto con la fuente del juego
+desde `OnDraw`. En `MiMod.json` el vehículo se sigue escribiendo por su nombre del `.ide`
+(`"pcj600"`): el plugin lo convierte con `Model.TryFind` antes de llamar a `SpawnVehicle`.
 Implementa `IPlugin`, así que el loader le da `OnTick`/`OnDraw`/`Shutdown` sin suscripciones
 manuales. Guía completa: [`docs/fachada-game.md`](../../docs/fachada-game.md).
 

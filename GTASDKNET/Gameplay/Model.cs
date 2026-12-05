@@ -6,8 +6,9 @@ namespace GTASDK.Gameplay
 {
     /// <summary>
     /// A model of the game (<c>.ide</c>), by name or by id. It is the type every
-    /// <c>Create</c> accepts, so <c>Ped.Create("male01", pos)</c> and
-    /// <c>Ped.Create(210, pos)</c> are the same call.
+    /// <c>Create</c> accepts, and the one the examples use:
+    /// <c>Ped.Create(Model.Male01, pos)</c>. A string still works through the implicit
+    /// conversion, which is handy when the name comes from a config file.
     ///
     /// <para>
     /// Creating a <see cref="Model"/> never loads it. The streaming contract stays explicit:
@@ -87,6 +88,25 @@ namespace GTASDK.Gameplay
                 throw GameplayException.BadModel(name);
 
             return new Model(id, name.ToLowerInvariant());
+        }
+
+        /// <summary>
+        /// Resolves an <c>.ide</c> name without throwing. Use it for data that comes from a
+        /// config file or a command line, where a typo must not crash the plugin.
+        /// </summary>
+        public static bool TryFind(string name, out Model model)
+        {
+            model = default(Model);
+            if (string.IsNullOrEmpty(name))
+                return false;
+
+            int id;
+            CBaseModelInfo info = CModelInfo.GetModelInfo(name.ToLowerInvariant(), out id);
+            if (info == null || id < 0)
+                return false;
+
+            model = new Model(id, name.ToLowerInvariant());
+            return true;
         }
 
         /// <summary>Wraps a model id after checking that it exists in this build.</summary>

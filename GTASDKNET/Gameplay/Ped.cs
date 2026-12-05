@@ -9,9 +9,9 @@ namespace GTASDK.Gameplay
     /// this struct.
     ///
     /// <code>
-    /// Streaming.RequestModel("male01");
-    /// yield return Wait.Until(() => Streaming.HasModelLoaded("male01"));
-    /// var ped = Ped.Create("male01", new CVector(10f, 20f, 30f));
+    /// Streaming.RequestModel(Model.Male01);
+    /// yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01));
+    /// var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f));
     /// ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
     /// </code>
     ///

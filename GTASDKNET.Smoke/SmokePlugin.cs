@@ -673,13 +673,13 @@ namespace GTASDKNET.Smoke
         /// </summary>
         private void CheckFacadeVehicleSpawn()
         {
-            CVehicle car = Game.SpawnVehicle("infernus");
-            Check("Game.SpawnVehicle('infernus') -> CAutomobile",
+            CVehicle car = Game.SpawnVehicle(Model.Infernus);
+            Check("Game.SpawnVehicle(Model.Infernus) -> CAutomobile",
                 car != null && car.GetType() == typeof(CAutomobile), 0);
             ReleaseVehicle(car);
 
-            CVehicle bike = Game.SpawnVehicle("pcj600");
-            Check("Game.SpawnVehicle('pcj600') -> CBike",
+            CVehicle bike = Game.SpawnVehicle(Model.Pcj600);
+            Check("Game.SpawnVehicle(Model.Pcj600) -> CBike",
                 bike != null && bike.GetType() == typeof(CBike), 0);
             ReleaseVehicle(bike);
 

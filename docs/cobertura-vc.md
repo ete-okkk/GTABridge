@@ -43,7 +43,7 @@ logging a archivo con breadcrumbs/minidump, fachada `Game` y publicación de la 
       | `CWanted` (tam. **0x210**) | `m_nWantedLevel` +0x20, `m_nChaosLevel` +0x0 |
       **Gotcha de compilación**: el `csproj` viejo exige registrar cada `.cs` a mano; además, si el **tipo delegado** y el **campo `static readonly`** comparten nombre sale `CS0102` → usar sufijo distinto (p. ej. delegado `_VoidFn`, campo `_Init`).
 - [x] Bloque 2 (VC): `CPedStats`, `CPedType`, `CPedPlacement`, `CCarCtrl` + `CPopulation` (ya estaba generado).
-      Hecho y compilado; pendiente de probar en partida (tecla **F10**). Offsets/direcciones desde plugin-sdk VC:
+      **Validado en partida** con el smoke guiado (bloques 1–18). Offsets/direcciones desde plugin-sdk VC:
       | Clase | Notas / direcciones clave (VC 1.0 EN) |
       |---|---|
       | `CPedStats` (tam. **0x34**) | array `ms_apPedStats[40]` (ptr en **0x938828**); `Initialise` 0x530260, `LoadPedStats` 0x530020, `GetPedStatType` 0x52FFC0. Enum `ePersonalityType` 0..39 |
@@ -182,7 +182,7 @@ logging a archivo con breadcrumbs/minidump, fachada `Game` y publicación de la 
       | `CAnimBlendClumpData` (0x14) | `m_associationsList` (RwLinkList, 8 bytes) 0x0, `m_nNumFrames` 0x8, `m_pvecPedPosition` 0xC, `m_pFrames` 0x10. Data-only + helper `GetFrame(i)`. |
       | `CCutsceneMgr` | Globales: `ms_cutsceneName` (char*) **0x7EFE08**, `ms_running` (bool) **0xA10AB2**, `ms_pCutsceneObjects` (CCutsceneObject**) **0x938288**, `ms_numCutsceneObjs` (int32) **0xA0FC74**. cdecl: `GetCutsceneTimeInMilliseconds` 0x405F60. |
       | `CCutsceneObject` (0x1A0) | extiende `CObject`. `m_pCutsceneShadow` 0x194, `m_pAttachTo` 0x198 (`RwFrame*`), `m_pAttachmentObject` 0x19C (`CObject*`). thiscall: ctor 0x4E04D0, `CreateShadow` 0x4E03E0. |
-      **Pendiente**: `CCutsceneShadow`/`CShadowCamera` (dependen de RenderWare `RwSphere`/`RpAtomic`) para un bloque posterior de sombras/render.
+      **Implementado en el Bloque 18** (`CShadowCamera`, `CCutsceneShadow` + `RwSphere`), validado en partida; ver más abajo.
 
 - [x] Bloque 12 (ficheros/config): `CFileMgr` (static, 13 métodos cdecl), `CFileLoader` (static, 21 métodos), `CIniFile` (static), `CDirectory` (0xC) + `DirectoryInfo` (0x20), `C_PcSave` (0x4, singleton `PcSaveHelper` @ **0x9753C4**) + enums `eSaveSlot`/`eSaveStatus`, `GenericGameStorage` (global + 1 función), `CStore<T>` (helper genérico managed). **Validado en partida** (tecla única **F8**): tamaños exactos (`0xC/0x20/0x4`); **round-trip real de fichero** con `CFileMgr` (`OpenFileForWriting`→`Write`(14)→`CloseFile`→`OpenFile("rb")`→`Read`(14)→`CloseFile`, `got="GTASDK-FMGR-OK"`); `ms_dirName`@0x7F9C18 y `ms_rootDirName`@0x68BD50 **son arrays** (`str="C:\Program Files (x86)\Grand Theft Auto Vice City\"`); `CDirectory.FindItem` sin crash (numEntries=0); `DirectoryInfo` a offsets nativos; `C_PcSave` singleton + enum; `CStore<int>` (`allocPtr`/`GetIndex`/`GetItem`); `GenericGameStorage` global. Direcciones desde plugin-sdk VC (`CFileMgr.*`, `CFileLoader.*`, `CIniFile.*`, `CDirectory.*`, `C_PcSave.*`, `GenericGameStorage.*`).
       | Clase | Notas / direcciones clave (VC 1.0 EN) |

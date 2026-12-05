@@ -8,14 +8,14 @@ namespace GTASDK.Gameplay
     /// loads a model behind the modder's back.
     ///
     /// <code>
-    /// Streaming.RequestModel("male01");
+    /// Streaming.RequestModel(Model.Male01);
     /// Streaming.Pump();                                  // LOAD_ALL_MODELS_NOW
-    /// var ped = Ped.Create("male01", pos);
+    /// var ped = Ped.Create(Model.Male01, pos);
     /// </code>
     ///
     /// <para>Dentro de un <see cref="Script"/>, la forma corta es una sola línea:</para>
     /// <code>
-    /// yield return Streaming.LoadModel("male01");
+    /// yield return Streaming.LoadModel(Model.Male01);
     /// </code>
     ///
     /// <para>

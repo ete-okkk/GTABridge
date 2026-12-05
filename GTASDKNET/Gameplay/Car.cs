@@ -8,8 +8,8 @@ namespace GTASDK.Gameplay
     /// and adds the task-oriented surface a mission actually uses.
     ///
     /// <code>
-    /// yield return Streaming.LoadModel("infernus");
-    /// var car = Car.Create("infernus", new CVector(10f, 20f, 30f), 90f);
+    /// yield return Streaming.LoadModel(Model.Infernus);
+    /// var car = Car.Create(Model.Infernus, new CVector(10f, 20f, 30f), 90f);
     /// </code>
     ///
     /// <para>

@@ -12,7 +12,7 @@ namespace GTASDK.Gameplay
         /// <summary>Gives the player control of an RC car at a position and heading.</summary>
         /// <remarks>
         /// The game moves the camera and the controls to an <c>rcbandit</c>. That model must be
-        /// loaded first (<c>yield return Streaming.LoadModel("rcbandit")</c>): opcode
+        /// loaded first (<c>yield return Streaming.LoadModel(Model.Rcbandit)</c>): opcode
         /// <c>010C</c> does not request it and the game may crash if it is not in memory. The
         /// command is meant to be used while the player is inside a vehicle; on foot the player
         /// stays controllable while the RC car also responds.
@@ -31,7 +31,7 @@ namespace GTASDK.Gameplay
 
         /// <summary>
         /// Gives the player control of a specific vehicle model in RC mode. The model must be
-        /// loaded first: <c>yield return Streaming.LoadModel("rcbandit")</c>.
+        /// loaded first: <c>yield return Streaming.LoadModel(Model.Rcbandit)</c>.
         /// </summary>
         public static void GiveModel(Model model, CVector position, float headingDegrees)
         {

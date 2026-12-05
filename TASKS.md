@@ -4,7 +4,7 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-04 (demo **0.9.5**).
+> **Última actualización:** 2026-12-05 (modelos tipados en código y docs).
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -178,6 +178,9 @@ con evidencia).
   `Ped.Create(Model.Male01, pos)`, no `Ped.Create("male01", pos)`. Criterio: ningún ejemplo público
   enseña un modelo como `string` suelto; la demo y la guía usan `Model.*`; la guía abre con
   `#MALE01` → `Model.Male01`.
+  **Código y docs hechos (2026-12-05):** demo, smoke y XML docs con `Model.*`; sobrecarga
+  `Game.SpawnVehicle(Model)`; `Model.TryFind` para nombres que vienen de config; plantilla
+  actualizada; `api.json` regenerado. Falta la pasada en partida y decidir el alias `Model.MALE01`.
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.

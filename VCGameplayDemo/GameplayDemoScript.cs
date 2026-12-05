@@ -181,11 +181,11 @@ namespace VCGameplayDemo
         private IEnumerator BuildExample()
         {
             Diagnostics.Info("GTASDK.Gameplay: montando el ejemplo...");
-            Text.Print("GTASDK.Gameplay: cargando male01 e infernus...", 3000);
+            Text.Print("GTASDK.Gameplay: cargando Male01 e Infernus...", 3000);
 
-            yield return Streaming.LoadModel("male01");
+            yield return Streaming.LoadModel(Model.Male01);
             yield return Streaming.LoadModel(WeaponModel.M4);
-            yield return Streaming.LoadModel("infernus");
+            yield return Streaming.LoadModel(Model.Infernus);
 
             CVector playerPosition = Game.Player.Placement.pos;
             CVector forward = Game.Player.Placement.at;
@@ -205,7 +205,7 @@ namespace VCGameplayDemo
             CVector pedPosition = playerPosition + new CVector(forward.X * 2f, forward.Y * 2f, 0.5f);
             CVector carPosition = playerPosition + new CVector(forward.X * 4f, forward.Y * 4f, 0.5f);
 
-            _ped = Ped.Create("male01", pedPosition, 180f);
+            _ped = Ped.Create(Model.Male01, pedPosition, 180f);
             _ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
             _ped.Health = 100f;
             _ped.SetArmour(50f);
@@ -215,7 +215,7 @@ namespace VCGameplayDemo
 
             _pedBlip = Blip.AddForCoord(_ped.Position, BlipColor.Red);
 
-            _car = Car.Create("infernus", carPosition, 90f);
+            _car = Car.Create(Model.Infernus, carPosition, 90f);
             _car.SetColors(1, 1);
             _car.SetHealth(1000f);
             _car.SetCanBeDamaged(true);
@@ -244,10 +244,10 @@ namespace VCGameplayDemo
         /// </summary>
         private IEnumerator RunLifecycleTest()
         {
-            Text.Print("Ciclo de vida: cargando male01, taxi y barrel1...", 3000);
-            yield return Streaming.LoadModel("male01");
-            yield return Streaming.LoadModel("taxi");
-            yield return Streaming.LoadModel("barrel1");
+            Text.Print("Ciclo de vida: cargando Male01, Taxi y Barrel1...", 3000);
+            yield return Streaming.LoadModel(Model.Male01);
+            yield return Streaming.LoadModel(Model.Taxi);
+            yield return Streaming.LoadModel(ObjectModel.Barrel1);
             if (!Game.IsPlaying)
                 yield break;
 
@@ -275,26 +275,26 @@ namespace VCGameplayDemo
 
             using (MissionScope scope = MissionScope.Begin("lifecycle delete", CleanupMode.Delete))
             {
-                deleteCar = Car.Create("taxi", Spot(playerPosition, forward, ++step), 0f);
-                deletePed = Ped.Create("male01", Spot(playerPosition, forward, ++step), 0f);
-                deleteObj = MapObject.Create("barrel1", Spot(playerPosition, forward, ++step), 0f);
+                deleteCar = Car.Create(Model.Taxi, Spot(playerPosition, forward, ++step), 0f);
+                deletePed = Ped.Create(Model.Male01, Spot(playerPosition, forward, ++step), 0f);
+                deleteObj = MapObject.Create(ObjectModel.Barrel1, Spot(playerPosition, forward, ++step), 0f);
             }
             rows[0] = Report("delete", deleteCar.Exists, deletePed.Exists, deleteObj.Exists);
 
             using (MissionScope scope = MissionScope.Begin("lifecycle mark",
                 CleanupMode.MarkAsNoLongerNeeded))
             {
-                markCar = Car.Create("taxi", Spot(playerPosition, forward, ++step), 0f);
-                markPed = Ped.Create("male01", Spot(playerPosition, forward, ++step), 0f);
-                markObj = MapObject.Create("barrel1", Spot(playerPosition, forward, ++step), 0f);
+                markCar = Car.Create(Model.Taxi, Spot(playerPosition, forward, ++step), 0f);
+                markPed = Ped.Create(Model.Male01, Spot(playerPosition, forward, ++step), 0f);
+                markObj = MapObject.Create(ObjectModel.Barrel1, Spot(playerPosition, forward, ++step), 0f);
             }
             rows[1] = Report("mark", markCar.Exists, markPed.Exists, markObj.Exists);
 
             using (MissionScope scope = MissionScope.Begin("lifecycle keep", CleanupMode.Delete))
             {
-                keepCar = Car.Create("taxi", Spot(playerPosition, forward, ++step), 0f);
-                keepPed = Ped.Create("male01", Spot(playerPosition, forward, ++step), 0f);
-                keepObj = MapObject.Create("barrel1", Spot(playerPosition, forward, ++step), 0f);
+                keepCar = Car.Create(Model.Taxi, Spot(playerPosition, forward, ++step), 0f);
+                keepPed = Ped.Create(Model.Male01, Spot(playerPosition, forward, ++step), 0f);
+                keepObj = MapObject.Create(ObjectModel.Barrel1, Spot(playerPosition, forward, ++step), 0f);
                 scope.Keep(keepCar).Keep(keepPed).Keep(keepObj);
             }
             rows[2] = Report("keep", keepCar.Exists, keepPed.Exists, keepObj.Exists);
@@ -539,7 +539,7 @@ namespace VCGameplayDemo
                         _cutsceneProp.AttachToComponent(_cutsceneChar, "R Hand"));
                 }
 
-                Diagnostics.Breadcrumb("F10 cutscene: Car.Create(infernus)");
+                Diagnostics.Breadcrumb("F10 cutscene: Car.Create(Model.Infernus)");
                 _cutsceneCar = Car.Create(Model.Infernus,
                     position + new CVector(3f, 0f, 0.5f), 0f);
                 _cutsceneCarCreated = _cutsceneCar.Raw != null;

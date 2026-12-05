@@ -15,9 +15,9 @@ namespace GTASDK.Gameplay
     ///     protected override IEnumerator Main()
     ///     {
     ///         yield return Wait.Until(() => Game.IsPlaying);
-    ///         yield return Streaming.LoadModel("male01");
+    ///         yield return Streaming.LoadModel(Model.Male01);
     ///
-    ///         var ped = Ped.Create("male01", Game.Player.Placement.pos);
+    ///         var ped = Ped.Create(Model.Male01, Game.Player.Placement.pos);
     ///         ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
     ///
     ///         yield return Wait.Ms(5000);

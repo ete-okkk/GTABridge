@@ -6335,7 +6335,7 @@
    "mods": "readonly partial",
    "ns": "GTASDK.Gameplay",
    "base": "IEquatable<Car>",
-   "summary": "A vehicle of the game. It keeps the wrapper as and adds the task-oriented surface a mission actually uses. yield return Streaming.LoadModel(\"infernus\"); var car = Car.Create(\"infernus\", new CVector(10f, 20f, 30f), 90f); The heading is in degrees (Sanny convention). Internally it is converted to the radians the engine expects. Like , it does not load the model: it verifies it and explains the fix if it is missing.",
+   "summary": "A vehicle of the game. It keeps the wrapper as and adds the task-oriented surface a mission actually uses. yield return Streaming.LoadModel(Model.Infernus); var car = Car.Create(Model.Infernus, new CVector(10f, 20f, 30f), 90f); The heading is in degrees (Sanny convention). Internally it is converted to the radians the engine expects. Like , it does not load the model: it verifies it and explains the fix if it is missing.",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Car.cs",
    "line": 21,
@@ -79952,7 +79952,7 @@
        "name": "model",
        "type": "string",
        "mods": [],
-       "summary": "Nombre del modelo en el .ide (minúsculas, como lo ve )."
+       "summary": "Nombre del modelo en el .ide (minúsculas, como lo ve ). La sobrecarga que acepta Model es la forma recomendada."
       },
       {
        "name": "inFrontOfPlayer",
@@ -79969,7 +79969,7 @@
      ],
      "sig": "public static CVehicle SpawnVehicle(string model, bool inFrontOfPlayer = true,             float distance = DefaultVehicleSpawnDistance)",
      "isStatic": true,
-     "summary": "Crea un vehículo del modelo (nombre del .ide , p. ej. \"infernus\" ) delante del jugador y lo añade al mundo. Encapsula la receta completa, que es fácil de hacer mal: resolver el id por nombre, pedir el modelo a , esperar a que cargue, crear la subclase correcta con (coche, moto, barco, helicóptero o avión según el tipo del .ide ), pintarlo con un color válido para ese modelo y añadirlo con . El vehículo aparece orientado hacia donde mira el jugador. Se llama desde el hilo del juego ( OnTick / OnDraw ), como el resto de la fachada. Devuelve null —sin lanzar— si ahora mismo no hay partida, si el nombre no es un vehículo o si el modelo aún está cargando; en el último caso la petición queda hecha y basta con volver a llamar en el siguiente tick. if (Game.Input.IsKeyJustPressed(Keys.F5)) Game.SpawnVehicle(\"pcj600\"); // una moto, 5 unidades delante",
+     "summary": "Crea un vehículo del modelo (nombre del .ide , p. ej. \"infernus\" ) delante del jugador y lo añade al mundo. Encapsula la receta completa, que es fácil de hacer mal: resolver el id por nombre, pedir el modelo a , esperar a que cargue, crear la subclase correcta con (coche, moto, barco, helicóptero o avión según el tipo del .ide ), pintarlo con un color válido para ese modelo y añadirlo con . El vehículo aparece orientado hacia donde mira el jugador. Se llama desde el hilo del juego ( OnTick / OnDraw ), como el resto de la fachada. Devuelve null —sin lanzar— si ahora mismo no hay partida, si el nombre no es un vehículo o si el modelo aún está cargando; en el último caso la petición queda hecha y basta con volver a llamar en el siguiente tick. if (Game.Input.IsKeyJustPressed(Keys.F5)) Game.SpawnVehicle(Model.Pcj600); // una moto, 5 unidades delante",
      "returnsDoc": "El vehículo, o null si no se pudo crear.",
      "note": ""
     }
@@ -119907,7 +119907,7 @@
    "mods": "sealed",
    "ns": "GTASDK.Gameplay",
    "base": "IDisposable",
-   "summary": "Automatic cleanup for everything a mission creates: using (MissionScope.Begin(\"Taxi\")) { yield return Streaming.LoadModel(\"taxi\"); Car taxi = Car.Create(\"taxi\", Player.Local.Position); Ped driver = Ped.Create(\"male01\", taxi.Position); Blip blip = Blip.AddForCar(taxi, BlipColor.Yellow); ... } // taxi, driver, blip and the model are gone: no finally, no bookkeeping. Entities created through , , , , , and register themselves while a scope owned by the current is active. Models requested by are released too. The scope is safe on a game restart or exit: and discard the handles without calling opcodes, because the old world is already gone. If a script ends while a scope is still open, the runtime cleans that scope before . Scopes are per script. Two scripts can have a mission open at the same time; an entity created by script B is never captured by script A's scope. A scope opened outside a script (for example in OnTick ) is synchronous and captures the current caller. chooses what happens at cleanup. The default ( ) removes everything at once; with the entities are left to the streaming system, like a Sanny script does with MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED . and its siblings override the mode for one entity: using (MissionScope scope = MissionScope.Begin(\"Taxi\", CleanupMode.MarkAsNoLongerNeeded)) { Car taxi = Car.Create(\"taxi\", Player.Local.Position); Ped driver = Ped.Create(\"male01\", taxi.Position); scope.Keep(driver); // the driver walks away; the taxi is recycled when far }",
+   "summary": "Automatic cleanup for everything a mission creates: using (MissionScope.Begin(\"Taxi\")) { yield return Streaming.LoadModel(Model.Taxi); Car taxi = Car.Create(Model.Taxi, Player.Local.Position); Ped driver = Ped.Create(Model.Male01, taxi.Position); Blip blip = Blip.AddForCar(taxi, BlipColor.Yellow); ... } // taxi, driver, blip and the model are gone: no finally, no bookkeeping. Entities created through , , , , , and register themselves while a scope owned by the current is active. Models requested by are released too. The scope is safe on a game restart or exit: and discard the handles without calling opcodes, because the old world is already gone. If a script ends while a scope is still open, the runtime cleans that scope before . Scopes are per script. Two scripts can have a mission open at the same time; an entity created by script B is never captured by script A's scope. A scope opened outside a script (for example in OnTick ) is synchronous and captures the current caller. chooses what happens at cleanup. The default ( ) removes everything at once; with the entities are left to the streaming system, like a Sanny script does with MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED . and its siblings override the mode for one entity: using (MissionScope scope = MissionScope.Begin(\"Taxi\", CleanupMode.MarkAsNoLongerNeeded)) { Car taxi = Car.Create(Model.Taxi, Player.Local.Position); Ped driver = Ped.Create(Model.Male01, taxi.Position); scope.Keep(driver); // the driver walks away; the taxi is recycled when far }",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/MissionScope.cs",
    "line": 78,
@@ -120086,7 +120086,7 @@
    "mods": "readonly partial",
    "ns": "GTASDK.Gameplay",
    "base": "IEquatable<Model>",
-   "summary": "A model of the game ( .ide ), by name or by id. It is the type every Create accepts, so Ped.Create(\"male01\", pos) and Ped.Create(210, pos) are the same call. Creating a never loads it. The streaming contract stays explicit: first, then or , then the entity.",
+   "summary": "A model of the game ( .ide ), by name or by id. It is the type every Create accepts, and the one the examples use: Ped.Create(Model.Male01, pos) . A string still works through the implicit conversion, which is handy when the name comes from a config file. Creating a never loads it. The streaming contract stays explicit: first, then or , then the entity.",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Generated/Models.g.cs",
    "line": 7,
@@ -122749,6 +122749,34 @@
      "sig": "public static Model Find(string name)",
      "isStatic": true,
      "summary": "Resolves an .ide name (case-insensitive) to a model.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryFind",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      },
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryFind(string name, out Model model)",
+     "isStatic": true,
+     "summary": "Resolves an .ide name without throwing. Use it for data that comes from a config file or a command line, where a typo must not crash the plugin.",
      "returnsDoc": "",
      "note": ""
     },
@@ -142776,7 +142804,7 @@
      ],
      "sig": "public static void GiveModel(Model model, CVector position, float headingDegrees)",
      "isStatic": true,
-     "summary": "Gives the player control of a specific vehicle model in RC mode. The model must be loaded first: yield return Streaming.LoadModel(\"rcbandit\") .",
+     "summary": "Gives the player control of a specific vehicle model in RC mode. The model must be loaded first: yield return Streaming.LoadModel(Model.Rcbandit) .",
      "returnsDoc": "",
      "note": ""
     },
@@ -143251,7 +143279,7 @@
    "mods": "static partial",
    "ns": "GTASDK.Gameplay",
    "base": null,
-   "summary": "Pathfinding helpers (Sanny's Path class). They answer the questions a mission asks before spawning something: where is the nearest road, which way does it face, and how do I close this area to traffic? RoadNode node = Roads.GetClosestCarNode(Player.Local.Position); Car car = Car.Create(\"taxi\", node.Position, node.Heading);",
+   "summary": "Pathfinding helpers (Sanny's Path class). They answer the questions a mission asks before spawning something: where is the nearest road, which way does it face, and how do I close this area to traffic? RoadNode node = Roads.GetClosestCarNode(Player.Local.Position); Car car = Car.Create(Model.Taxi, node.Position, node.Heading);",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Generated/Commands/Roads.g.cs",
    "line": 10,
@@ -143946,7 +143974,7 @@
    "mods": "abstract",
    "ns": "GTASDK.Gameplay",
    "base": "GTASDK.ViceCity.VCPlugin, IPlugin",
-   "summary": "A plugin whose entry point is a coroutine with a real wait , the way CLEO scripts work: [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"MiMision\", Game = \"VC\")] public sealed class MiMision : Script { protected override IEnumerator Main() { yield return Wait.Until(() => Game.IsPlaying); yield return Streaming.LoadModel(\"male01\"); var ped = Ped.Create(\"male01\", Game.Player.Placement.pos); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); yield return Wait.Ms(5000); ped.Delete(); } } The loader discovers it as a normal VCPlugin : no extra registration, no new file name. runs on the game thread once per frame, advances the coroutine at most one step and isolates any exception (the game keeps running and the log says which script failed and why). On RestartGame (new game or load) the coroutine is reset and starts again: handles from the previous save are invalid, so continuing would be a crash. Override to clear your own state.",
+   "summary": "A plugin whose entry point is a coroutine with a real wait , the way CLEO scripts work: [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"MiMision\", Game = \"VC\")] public sealed class MiMision : Script { protected override IEnumerator Main() { yield return Wait.Until(() => Game.IsPlaying); yield return Streaming.LoadModel(Model.Male01); var ped = Ped.Create(Model.Male01, Game.Player.Placement.pos); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); yield return Wait.Ms(5000); ped.Delete(); } } The loader discovers it as a normal VCPlugin : no extra registration, no new file name. runs on the game thread once per frame, advances the coroutine at most one step and isolates any exception (the game keeps running and the log says which script failed and why). On RestartGame (new game or load) the coroutine is reset and starts again: handles from the previous save are invalid, so continuing would be a crash. Override to clear your own state.",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Script.cs",
    "line": 42,
@@ -155958,7 +155986,7 @@
    "mods": "static partial",
    "ns": "GTASDK.Gameplay",
    "base": null,
-   "summary": "Explicit streaming, exactly like Sanny Builder: request, load, create. Nothing here loads a model behind the modder's back. Streaming.RequestModel(\"male01\"); Streaming.Pump(); // LOAD_ALL_MODELS_NOW var ped = Ped.Create(\"male01\", pos); Dentro de un , la forma corta es una sola línea: yield return Streaming.LoadModel(\"male01\"); Una petición SCM no se carga sola: el juego necesita que alguien procese la cola ( LOAD_ALL_MODELS_NOW ). hace eso y lo repite cada frame hasta que el modelo está en memoria.",
+   "summary": "Explicit streaming, exactly like Sanny Builder: request, load, create. Nothing here loads a model behind the modder's back. Streaming.RequestModel(Model.Male01); Streaming.Pump(); // LOAD_ALL_MODELS_NOW var ped = Ped.Create(Model.Male01, pos); Dentro de un , la forma corta es una sola línea: yield return Streaming.LoadModel(Model.Male01); Una petición SCM no se carga sola: el juego necesita que alguien procese la cola ( LOAD_ALL_MODELS_NOW ). hace eso y lo repite cada frame hasta que el modelo está en memoria.",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Generated/Commands/Streaming.g.cs",
    "line": 10,
@@ -163012,7 +163040,7 @@
    "mods": "readonly",
    "ns": "GTASDK.Gameplay",
    "base": null,
-   "summary": "A ped of the game. It is a value handle: the native is exposed as for the rare case that needs the engine, but a mod normally only uses this struct. Streaming.RequestModel(\"male01\"); yield return Wait.Until(() => Streaming.HasModelLoaded(\"male01\")); var ped = Ped.Create(\"male01\", new CVector(10f, 20f, 30f)); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); does not load the model . It checks that it is loaded and throws a that names the streaming calls to add. That is deliberate: the domain stays visible and the modder learns the same order Sanny Builder uses.",
+   "summary": "A ped of the game. It is a value handle: the native is exposed as for the rare case that needs the engine, but a mod normally only uses this struct. Streaming.RequestModel(Model.Male01); yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01)); var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f)); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); does not load the model . It checks that it is loaded and throws a that names the streaming calls to add. That is deliberate: the domain stays visible and the modder learns the same order Sanny Builder uses.",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/Ped.cs",
    "line": 26,

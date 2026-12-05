@@ -239,15 +239,15 @@ deja `Handle = -1` y `Exists` cae a `Raw.IsValid`.
 El orden es siempre el de Sanny:
 
 ```csharp
-Streaming.RequestModel("male01");
+Streaming.RequestModel(Model.Male01);
 Streaming.Pump();                      // LOAD_ALL_MODELS_NOW (0x038B)
-var ped = Ped.Create("male01", pos);
+var ped = Ped.Create(Model.Male01, pos);
 ```
 
 o, dentro de un `Script`:
 
 ```csharp
-yield return Streaming.LoadModel("male01");
+yield return Streaming.LoadModel(Model.Male01);
 ```
 
 `LoadModel` no es magia: pide el modelo y devuelve un `Wait.Until` que, en cada frame,
@@ -401,8 +401,8 @@ recoge lo que se crea dentro de un bloque y lo limpia solo:
 ```csharp
 using (MissionScope.Begin("Taxi"))
 {
-    yield return Streaming.LoadModel("taxi");
-    Car taxi = Car.Create("taxi", Roads.GetClosestCarNode(pos).Position);
+    yield return Streaming.LoadModel(Model.Taxi);
+    Car taxi = Car.Create(Model.Taxi, Roads.GetClosestCarNode(pos).Position);
     taxi.AddBlip(BlipColor.Yellow);
     ...
 }   // taxi, blip y modelo liberados; no hay finally
@@ -1133,7 +1133,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 | AV nada más crear | Modelo/tipo/handle inesperado | Minidump + breadcrumb `Ped.Create`/`Car.Create` |
 | No aparece el texto | `CMessages` no inicializado o font no lista | Probar en partida, no en menú |
 | No aparece el blip | `CRadar` no inicializado | Probar en partida; `Blip.Exists` |
-| `Car.Create: ... no está cargado` | Falta esperar a `Streaming.LoadModel("infernus")` | La tecla `C` de la demo |
+| `Car.Create: ... no está cargado` | Falta esperar a `Streaming.LoadModel(Model.Infernus)` | La tecla `C` de la demo |
 | `LoadModel` no termina y el script deja de responder | Se pidió el modelo sin bombear la cola (`Pump`) | `Streaming.LoadModel` ya lo hace; no uses `RequestModel` + `Wait` a mano |
 | `Territory` no captura al aparecer dentro | `RequireEntry` está activo | Salir y volver a entrar |
 | `Sphere`/`Pickup` siempre `Exists` | El juego no expone un "¿existe?" para ellos | Usar `HasBeenCollected`/`IsExtinguished` o el estado propio |

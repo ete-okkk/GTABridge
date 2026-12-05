@@ -104,7 +104,7 @@ namespace GTASDK.Gameplay
     ///
     /// <code>
     /// RoadNode node = Roads.GetClosestCarNode(Player.Local.Position);
-    /// Car car = Car.Create("taxi", node.Position, node.Heading);
+    /// Car car = Car.Create(Model.Taxi, node.Position, node.Heading);
     /// </code>
     /// </summary>
     public static partial class Roads

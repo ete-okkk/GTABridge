@@ -1,5 +1,6 @@
 using System.Windows.Forms;
 using GTASDK;
+using GTASDK.Gameplay;
 using GTASDK.ViceCity;
 
 namespace MiMod
@@ -32,7 +33,15 @@ namespace MiMod
                 return;
 
             if (Game.Input.IsKeyJustPressed(Keys.G))
-                Game.SpawnVehicle(_config.Vehiculo);         // pide el modelo, crea y coloca
+            {
+                // El nombre viene de MiMod.json; en código fijo usa Model.Infernus.
+                Model vehiculo;
+                if (Model.TryFind(_config.Vehiculo, out vehiculo))
+                    Game.SpawnVehicle(vehiculo);             // pide el modelo, crea y coloca
+                else
+                    Diagnostics.Warn("MiMod.json: '" + _config.Vehiculo +
+                        "' no es un modelo de este juego");
+            }
 
             if (Game.Input.IsKeyJustPressed(Keys.R))
                 Settings.Reload(_config);                    // aplica los cambios de MiMod.json

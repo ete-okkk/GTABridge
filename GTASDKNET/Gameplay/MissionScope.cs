@@ -26,9 +26,9 @@ namespace GTASDK.Gameplay
     /// <code>
     /// using (MissionScope.Begin("Taxi"))
     /// {
-    ///     yield return Streaming.LoadModel("taxi");
-    ///     Car taxi = Car.Create("taxi", Player.Local.Position);
-    ///     Ped driver = Ped.Create("male01", taxi.Position);
+    ///     yield return Streaming.LoadModel(Model.Taxi);
+    ///     Car taxi = Car.Create(Model.Taxi, Player.Local.Position);
+    ///     Ped driver = Ped.Create(Model.Male01, taxi.Position);
     ///     Blip blip = Blip.AddForCar(taxi, BlipColor.Yellow);
     ///     ...
     /// }
@@ -69,8 +69,8 @@ namespace GTASDK.Gameplay
     /// using (MissionScope scope = MissionScope.Begin("Taxi",
     ///     CleanupMode.MarkAsNoLongerNeeded))
     /// {
-    ///     Car taxi = Car.Create("taxi", Player.Local.Position);
-    ///     Ped driver = Ped.Create("male01", taxi.Position);
+    ///     Car taxi = Car.Create(Model.Taxi, Player.Local.Position);
+    ///     Ped driver = Ped.Create(Model.Male01, taxi.Position);
     ///     scope.Keep(driver);   // the driver walks away; the taxi is recycled when far
     /// }
     /// </code>
