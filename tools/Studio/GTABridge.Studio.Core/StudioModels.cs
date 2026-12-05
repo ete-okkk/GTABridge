@@ -21,13 +21,24 @@ namespace GTABridge.Studio.Core
         Auto = 0,
         VsCode = 1,
         VisualStudio = 2,
-        Explorer = 3
+        Explorer = 3,
+        Zed = 4,
+
+        /// <summary>Ejecutable propio: solo se abre con <see cref="StudioSettings.EditorPath"/>.</summary>
+        Custom = 5
     }
 
     public sealed class StudioSettings
     {
         public string DefaultGameFolder { get; set; } = string.Empty;
         public EditorKind Editor { get; set; } = EditorKind.Auto;
+
+        /// <summary>
+        /// Ruta del ejecutable del editor (opcional). Si está vacía se detecta VS Code, Visual
+        /// Studio o Zed en el sistema; para <see cref="EditorKind.Custom"/> es obligatoria.
+        /// </summary>
+        public string EditorPath { get; set; } = string.Empty;
+
         public bool ShowConsole { get; set; }
         public List<string> LastKnownVersions { get; set; } = new List<string>();
     }
@@ -50,6 +61,8 @@ namespace GTABridge.Studio.Core
         {
             if (Settings == null)
                 Settings = new StudioSettings();
+            if (Settings.EditorPath == null)
+                Settings.EditorPath = string.Empty;
             if (Settings.LastKnownVersions == null)
                 Settings.LastKnownVersions = new List<string>();
             if (Projects == null)

@@ -4,7 +4,7 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
 > de trabajo.
 >
-> **Última actualización:** 2026-12-05. **GTABridge Studio 0.1.0 (P0)** implementado: 87 tests
+> **Última actualización:** 2026-12-05. **GTABridge Studio 0.1.0 (P0)** implementado: 97 tests
 > verdes, `pack-studio.ps1` y zip generado, y prueba en partida **desde cero** (sin `GTABridge\`, sin
 > loader, sin `EasyHook*.dll`, plantilla desinstalada y caché NuGet vacía): `version 1.0.1 |
 > fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo')
@@ -227,7 +227,8 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
   reanudación tras elevar con `--resume`.
 - [x] **S0.10** Compilar/desplegar/jugar desde la lista, cerrando el juego si está abierto.
   Verificado con clics reales sobre `MiPlugin` (build 1,9 s; deploy y `Jugar` arrancaron el juego).
-- [x] **S0.11** Ajustes y lanzador de editor (VS Code → Visual Studio → Explorador).
+- [x] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio 2022/2026, Zed, otro o
+  Explorador) con ruta configurable al `.exe` y detección automática.
 - [x] **S0.12** `pack-studio.ps1`, pasos de CI (`-warnaserror` + `dotnet test` + `publish` +
   artifact) y asset en `release.ps1`. Primera pasada remota **verde** (run `47577504123`).
 - [x] **S0.13** Prueba en partida desde cero y documentación al día (`README`, `#/quickstart`,
@@ -246,7 +247,7 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
    `Demo` y `MiPlugin`).~~
 4. [x] ~~La creación por CLI (los comandos del tutorial) sigue funcionando igual: la plantilla
    instalada se usa con `dotnet new` y `dotnet build -t:Deploy`.~~
-5. [x] ~~Tests y CI verdes; sin AV ni excepciones no controladas.~~ **Local:** 87/87 tests y build
+5. [x] ~~Tests y CI verdes; sin AV ni excepciones no controladas.~~ **Local:** 97/97 tests y build
    `-warnaserror` verdes. **Remoto:** CI `47577504123` en verde (build + tests + `pack-studio.ps1`).
 
 ### 7.5 P1

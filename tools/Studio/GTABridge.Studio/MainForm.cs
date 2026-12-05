@@ -555,7 +555,8 @@ namespace GTABridge.Studio
 
             try
             {
-                EditorLauncher.Launch(details.ProjectDirectory, _state.Settings.Editor);
+                EditorLauncher.Launch(
+                    details.ProjectDirectory, _state.Settings.Editor, _state.Settings.EditorPath);
             }
             catch (Exception ex)
             {

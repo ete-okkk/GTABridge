@@ -50,7 +50,7 @@ y sus métodos llaman a las funciones del binario.
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-05). **P0 implementado y verificado en
   partida** desde una instalación limpia: `tools/Studio/` (Core net8 + GUI WinForms +
-  87 tests), `pack-studio.ps1`, CI y asset en `release.ps1`. Logs:
+  97 tests), `pack-studio.ps1`, CI y asset en `release.ps1`. Logs:
   `gtabridge-2026-12-05_181703.log`, `_181850.log` y `_182344.log` (`version 1.0.1`, `hooks: 11`,
   `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). CI verde (run
   `47577504123`); **P1** es lo siguiente (§7.5 de `TASKS.md`).

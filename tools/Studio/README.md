@@ -31,6 +31,13 @@ siendo el camino documentado.
 La lista de proyectos vive en `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. La carpeta del juego
 se lee del `local.props` de cada proyecto.
 
+## Editor
+
+*Abrir en el editor* usa el editor configurado en **Ajustes**: automatico, VS Code, Visual Studio
+2022/2026, Zed, el Explorador u otro ejecutable. Puedes fijar la ruta del `.exe` (`Code.exe`,
+`devenv.exe`, `zed.exe`...) para abrir siempre con ese; **Detectar** rellena la ruta instalada y
+`...` permite elegirla a mano.
+
 ## Juego en Program Files
 
 Si la carpeta `<juego>\GTABridge` no es escribible sin administrador, Studio ofrece reiniciarse

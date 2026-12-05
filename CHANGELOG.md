@@ -11,9 +11,10 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   lanza plugins de Vice City eligiendo la versión de `GTABridge.VC`. Incluye catálogo de versiones
   con caché, parcheo del `.csproj` conservando BOM/CRLF, `local.props` automático, runner de
   `dotnet` con streaming y cancelación, cierre del juego antes de desplegar, detección de permisos
-  con reanudación elevada (`--resume`), ajustes y lanzador de editor (VS Code/Visual Studio/
-  Explorador). Se publica como `GTABridge.Studio-<version>.zip` (framework-dependent, net8) con
-  `pack-studio.ps1`; CI y `release.ps1` lo incluyen. 87 tests de `Core` y modo
+  con reanudación elevada (`--resume`), ajustes y lanzador de editor (VS Code, Visual Studio
+  2022/2026, Zed, otro o Explorador) con ruta configurable al `.exe` y detección automática. Se
+  publica como `GTABridge.Studio-<version>.zip` (framework-dependent, net8) con
+  `pack-studio.ps1`; CI y `release.ps1` lo incluyen. 97 tests de `Core` y modo
   `--create-headless` para verificación. Probado en partida desde una instalación limpia:
   `version 1.0.1 | hooks: 11`, `loaded Demo`/`MiPlugin` y limpieza de `MissionScope`.
 

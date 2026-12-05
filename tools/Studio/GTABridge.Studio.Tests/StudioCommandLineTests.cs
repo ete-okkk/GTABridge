@@ -130,6 +130,127 @@ namespace GTABridge.Studio.Tests
         }
 
         [Fact]
+        public void Configured_path_is_used_for_vscode()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string exe = temp.WriteFile("Code.exe", string.Empty);
+                ProcessStartInfo captured = null;
+
+                bool result = EditorLauncher.Launch(
+                    temp.Path, EditorKind.VsCode, exe, false, psi => captured = psi);
+
+                Assert.True(result);
+                Assert.Equal(exe, captured.FileName);
+                Assert.Contains(temp.Path, captured.Arguments);
+            }
+        }
+
+        [Fact]
+        public void Configured_path_is_used_for_zed()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string exe = temp.WriteFile("zed.exe", string.Empty);
+                ProcessStartInfo captured = null;
+
+                EditorLauncher.Launch(temp.Path, EditorKind.Zed, exe, false, psi => captured = psi);
+
+                Assert.Equal(exe, captured.FileName);
+                Assert.Contains(temp.Path, captured.Arguments);
+            }
+        }
+
+        [Fact]
+        public void Configured_path_is_used_in_auto_mode()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string exe = temp.WriteFile("devenv.exe", string.Empty);
+                ProcessStartInfo captured = null;
+
+                EditorLauncher.Launch(temp.Path, EditorKind.Auto, exe, false, psi => captured = psi);
+
+                Assert.Equal(exe, captured.FileName);
+            }
+        }
+
+        [Fact]
+        public void Configured_path_is_used_for_custom_editor()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string exe = temp.WriteFile("mi-editor.exe", string.Empty);
+                ProcessStartInfo captured = null;
+
+                EditorLauncher.Launch(temp.Path, EditorKind.Custom, exe, false, psi => captured = psi);
+
+                Assert.Equal(exe, captured.FileName);
+                Assert.Contains(temp.Path, captured.Arguments);
+            }
+        }
+
+        [Fact]
+        public void Explorer_ignores_the_configured_path()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string exe = temp.WriteFile("Code.exe", string.Empty);
+                ProcessStartInfo captured = null;
+
+                EditorLauncher.Launch(temp.Path, EditorKind.Explorer, exe, false, psi => captured = psi);
+
+                Assert.Equal("explorer.exe", captured.FileName);
+            }
+        }
+
+        [Fact]
+        public void Custom_editor_without_path_has_clear_error()
+        {
+            using (var temp = new TempDirectory())
+            {
+                StudioException error = Assert.Throws<StudioException>(
+                    () => EditorLauncher.Launch(temp.Path, EditorKind.Custom, false, psi => { }));
+
+                Assert.Contains("Ajustes", error.Message);
+            }
+        }
+
+        [Fact]
+        public void Missing_configured_path_has_clear_error()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string missing = temp.Combine("no-existe", "Code.exe");
+
+                StudioException error = Assert.Throws<StudioException>(
+                    () => EditorLauncher.Launch(temp.Path, EditorKind.VsCode, missing, false, psi => { }));
+
+                Assert.Contains("no existe", error.Message);
+                Assert.Contains(missing, error.Message);
+            }
+        }
+
+        [Fact]
+        public void Configured_path_accepts_quotes_and_blank_returns_null()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string exe = temp.WriteFile("Code.exe", string.Empty);
+
+                Assert.Equal(exe, EditorLauncher.ResolveConfiguredEditor("\"" + exe + "\""));
+                Assert.Null(EditorLauncher.ResolveConfiguredEditor("   "));
+            }
+        }
+
+        [Fact]
+        public void Detect_editor_returns_null_for_non_executable_kinds()
+        {
+            Assert.Null(EditorLauncher.DetectEditor(EditorKind.Explorer));
+            Assert.Null(EditorLauncher.DetectEditor(EditorKind.Custom));
+        }
+
+        [Fact]
         public void VisualStudio_without_installation_has_clear_error()
         {
             if (EditorLauncher.FindVisualStudio() != null)

@@ -47,6 +47,25 @@ namespace GTABridge.Studio
         public const string LabelGameKind = "Juego";
         public const string LabelVersion = "Versión de GTABridge.VC";
         public const string LabelSummary = "Comandos que se ejecutarán";
+        public const string LabelDefaultGame = "Carpeta de GTA por defecto";
+        public const string LabelEditor = "Editor";
+        public const string LabelEditorPath = "Ejecutable";
+        public const string Detect = "Detectar";
+
+        public const string EditorAuto = "Automático (VS Code, Visual Studio, Zed, Explorador)";
+        public const string EditorVsCode = "Visual Studio Code";
+        public const string EditorVisualStudio = "Visual Studio (2022/2026)";
+        public const string EditorZed = "Zed";
+        public const string EditorCustom = "Otro (ruta al .exe)";
+        public const string EditorExplorer = "Explorador de Windows";
+
+        public const string EditorPathHint =
+            "Opcional: fija el .exe para abrir siempre con ese editor (Code.exe, devenv.exe, " +
+            "zed.exe…). Vacío = detección automática; «Otro» necesita ruta.";
+
+        public const string EditorPathRequired = "El editor «Otro» necesita la ruta de un .exe.";
+        public const string EditorNotDetected =
+            "No se ha detectado el editor. Indica la ruta del .exe con el botón «...».";
 
         public const string LatestVersion = "Última (1.*)";
         public const string ManualVersionHint = "Escribe 1.* o una versión como 1.0.1";

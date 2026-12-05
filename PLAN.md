@@ -614,7 +614,7 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   *Cambiar versión* (P1); página web y actualizaciones (P2).
 - **Estado (2026-12-05):** **P0 implementado y verificado en partida** desde una instalación limpia
   (`version 1.0.1`, `hooks: 11`, `loaded Demo`/`MiPlugin`, ped/blip y limpieza de `MissionScope`),
-  con 87 tests y `GTABridge.Studio-0.1.0.zip`. CI verde (run `47577504123`); queda P1.
+  con 97 tests y `GTABridge.Studio-0.1.0.zip`. CI verde (run `47577504123`); queda P1.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

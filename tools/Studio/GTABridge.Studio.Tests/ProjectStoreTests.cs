@@ -16,7 +16,8 @@ namespace GTABridge.Studio.Tests
                 var store = new ProjectStore(path);
                 var state = new StudioState();
                 state.Settings.DefaultGameFolder = @"C:\Juegos\GTA VC";
-                state.Settings.Editor = EditorKind.VsCode;
+                state.Settings.Editor = EditorKind.Zed;
+                state.Settings.EditorPath = @"C:\Herramientas\Zed\zed.exe";
                 state.Settings.ShowConsole = true;
                 state.Settings.LastKnownVersions.Add("1.0.1");
                 state.Projects.Add(new ProjectEntry
@@ -32,12 +33,31 @@ namespace GTABridge.Studio.Tests
 
                 Assert.Null(warning);
                 Assert.Equal(@"C:\Juegos\GTA VC", loaded.Settings.DefaultGameFolder);
-                Assert.Equal(EditorKind.VsCode, loaded.Settings.Editor);
+                Assert.Equal(EditorKind.Zed, loaded.Settings.Editor);
+                Assert.Equal(@"C:\Herramientas\Zed\zed.exe", loaded.Settings.EditorPath);
                 Assert.True(loaded.Settings.ShowConsole);
                 Assert.Single(loaded.Settings.LastKnownVersions);
                 Assert.Single(loaded.Projects);
                 Assert.Equal("MiPlugin", loaded.Projects[0].Name);
                 Assert.NotNull(loaded.Projects[0].LastBuildUtc);
+            }
+        }
+
+        [Fact]
+        public void Old_json_without_editor_path_still_loads()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string path = temp.WriteFile("projects.json",
+                    "{ \"settings\": { \"editor\": \"vsCode\" }, \"projects\": [] }");
+                var store = new ProjectStore(path);
+
+                string warning;
+                StudioState state = store.Load(out warning);
+
+                Assert.Null(warning);
+                Assert.Equal(EditorKind.VsCode, state.Settings.Editor);
+                Assert.Equal(string.Empty, state.Settings.EditorPath);
             }
         }
 

@@ -1,6 +1,6 @@
 # GTABridge Studio — plan de implementación
 
-> **Estado:** **P0 implementado el 2026-12-05** (`tools/Studio/`, 87 tests, `pack-studio.ps1` y CI).
+> **Estado:** **P0 implementado el 2026-12-05** (`tools/Studio/`, 97 tests, `pack-studio.ps1` y CI).
 > Verificado en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact |
 > hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
 > 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). CI verde
@@ -23,7 +23,8 @@ plugins del usuario.
 - Listar los plugins que el usuario ya tiene y compilar, desplegar y lanzar cada uno.
 - Resolver las fricciones reales: juego en `Program Files` (UAC), juego abierto (DLL bloqueado),
   caché de NuGet con la versión vieja y consola del log tapando el juego.
-- Abrir el proyecto en VS Code o Visual Studio.
+- Abrir el proyecto en el editor configurado: VS Code, Visual Studio 2022/2026, Zed, el Explorador
+  u otro ejecutable indicado en Ajustes.
 
 **No hace:**
 
@@ -203,8 +204,13 @@ comandos y *Crear*. Al terminar: *Abrir en el editor* / *Jugar* / *Cerrar*.
 
 ### 8.3 Ajustes
 
-Carpeta de GTA por defecto, editor (auto / VS Code / Visual Studio / Explorador), consola del SDK
-sí/no.
+Carpeta de GTA por defecto, editor (auto / VS Code / Visual Studio / Zed / otro / Explorador),
+ruta opcional al ejecutable del editor y consola del SDK sí/no.
+
+- **Ruta al ejecutable:** si se rellena, *Abrir en el editor* usa siempre ese `.exe` (por ejemplo
+  `Code.exe`, `devenv.exe` o `zed.exe`). Vacía = detección automática (PATH, instalación de VS Code o
+  Zed y `vswhere`, que incluye VS 2026). *Detectar* propone la ruta encontrada; `...` permite
+  elegirla a mano. «Otro» exige ruta y no se usa con el Explorador.
 
 ## 9. Almacén de proyectos
 
@@ -215,6 +221,7 @@ sí/no.
   "settings": {
     "defaultGameFolder": "C:\\Program Files (x86)\\Grand Theft Auto Vice City",
     "editor": "auto",
+    "editorPath": "",
     "showConsole": false,
     "lastKnownVersions": ["1.0.1", "1.0.0"]
   },
@@ -282,7 +289,8 @@ sí/no.
 - [x] **S0.8** Ventana principal: lista, botones y panel de salida.
 - [x] **S0.9** Asistente + reanudación tras elevar.
 - [x] **S0.10** Compilar/desplegar/jugar desde la lista, con cierre del juego y chequeo de caché.
-- [x] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio, Explorador).
+- [x] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio 2022/2026, Zed, otro o
+  Explorador) con ruta configurable al `.exe` y detección automática.
 - [x] **S0.12** `pack-studio.ps1`, CI y asset del release. Primera pasada remota verde (run
   `47577504123`).
 - [x] **S0.13** Prueba en partida y documentación al día (`README`, `#/quickstart`, `AGENTS.md`,
@@ -297,8 +305,14 @@ sí/no.
    visible, ped con M4 y blip, y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`, sin AV.
 3. [x] Al reabrir Studio, el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
 4. [x] La creación por CLI (los comandos del tutorial) sigue funcionando igual.
-5. [x] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 87/87 y `-warnaserror`
+5. [x] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 97/97 y `-warnaserror`
    verdes. **Remoto:** run `47577504123` en verde.
+
+La ruta del editor se verificó con un `.exe` falso configurado como «Otro»: Ajustes guardó
+`editorPath`, *Abrir en el editor* lanzó ese ejecutable con la carpeta del proyecto y *Detectar*
+encuentra en esta máquina Zed (`%LOCALAPPDATA%\Programs\Zed\Zed.exe`) y Visual Studio 2026
+(`...\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe`, vía `vswhere -prerelease` o el
+fallback por carpetas).
 
 ## 13. P1 y P2
 
