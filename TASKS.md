@@ -4,15 +4,19 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
 > de trabajo.
 >
-> **Última actualización:** 2026-12-05. **GTABridge Studio 0.1.0 (P0)** implementado: 97 tests
+> **Última actualización:** 2026-12-05. **GTABridge Studio 0.2.0 (P0 + P1)** implementado: 118 tests
 > verdes, `pack-studio.ps1` y zip generado, y prueba en partida **desde cero** (sin `GTABridge\`, sin
 > loader, sin `EasyHook*.dll`, plantilla desinstalada y caché NuGet vacía): `version 1.0.1 |
 > fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo')
 > cerrado: 2 entidades, 1 modelos` (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`).
-> La **1.0.1** sigue publicada y la **1.0.0** deslistada.
+> P1 se verificó en la GUI con un proyecto temporal: activar/desactivar `test.net.dll`, una línea
+> `ERROR`/`0xC0000005` en el tail con el resumen actualizado, el marcador de `dev.ps1` y el cambio
+> `1.0.1 -> 1.* -> 1.0.1` con restore y verificación. La **1.0.1** sigue publicada y la **1.0.0**
+> deslistada.
 >
-> **Siguiente tarea:** **P1** (§7.5): pestaña «Juego», tail del log, *Dev loop* y *Cambiar versión*.
-> El checklist P0, su evidencia y la CI verde (run `47577504123`) están en §7.3–§7.4.
+> **Siguiente tarea:** **P2** (§7.6): página web `#/studio`, comprobación de actualizaciones y
+> galería de ejemplos. El checklist P0/P1, su evidencia y la CI verde de P0 (run `47577504123`)
+> están en §7.3–§7.5; la primera pasada remota de P1 se anota al publicar.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -183,7 +187,7 @@
 
 ---
 
-## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.1.0)
+## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.2.0)
 
 ### 7.1 Objetivo
 
@@ -200,7 +204,7 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 | III / SA | **Deshabilitados en el combo** con el motivo; no se genera nada para ellos. |
 | Distribución | **Solo zip en el release** (`GTABridge.Studio-<ver>.zip`), sin `dotnet tool`. |
 | Versión del paquete | La GUI **parchea** la versión del `.csproj`; la plantilla no cambia. |
-| Versionado | **Independiente** del SDK (`0.1.0`). |
+| Versionado | **Independiente** del SDK (`0.1.0` para P0, `0.2.0` para P1). |
 | Runtime / UI | WinForms `net8.0-windows` framework-dependent con `RollForward=LatestMajor`; UI en español. |
 
 ### 7.3 P0 — checklist (detalle en `docs/studio.md` §12)
@@ -247,15 +251,29 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
    `Demo` y `MiPlugin`).~~
 4. [x] ~~La creación por CLI (los comandos del tutorial) sigue funcionando igual: la plantilla
    instalada se usa con `dotnet new` y `dotnet build -t:Deploy`.~~
-5. [x] ~~Tests y CI verdes; sin AV ni excepciones no controladas.~~ **Local:** 97/97 tests y build
-   `-warnaserror` verdes. **Remoto:** CI `47577504123` en verde (build + tests + `pack-studio.ps1`).
+5. [x] ~~Tests y CI verdes; sin AV ni excepciones no controladas.~~ **Local:** 118/118 tests (97 al
+   cerrar P0) y build `-warnaserror` verdes. **Remoto:** CI `47577504123` en verde (build + tests +
+   `pack-studio.ps1`).
 
 ### 7.5 P1
 
-- [ ] Pestaña «Juego»: `*.net.dll` desplegados, activar/desactivar (`.disabled`) y abrir logs.
-- [ ] Tail del `gtabridge-*.log` con `ERROR`/AV resaltados y resumen de la última partida.
-- [ ] Botón *Dev loop* que lanza el `dev.ps1` del proyecto en una consola.
-- [ ] *Cambiar versión* de un proyecto existente (parcheo + restore + verificación).
+- [x] **P1.1 Pestaña «Juego»**: lista los `*.net.dll` desplegados, activa/desactiva renombrando a
+  `.disabled` (cierra el juego si hace falta) y abre la carpeta de logs. Verificado en la GUI con
+  `test.net.dll`: `TOGGLE_OFF=True` y `TOGGLE_ON=True`.
+- [x] **P1.2 Tail del log**: sigue el `gtabridge-*.log` más reciente con lectura compartida, resalta
+  `ERROR`/`WARN`/AV y muestra versión, `fingerprint`, `hooks`, plugins cargados y conteo de
+  errores/avisos. Verificado añadiendo `ERROR ... 0xC0000005`: el texto apareció en rojo y el
+  resumen pasó a `errores: 1`.
+- [x] **P1.3 Dev loop**: lanza el `dev.ps1` del proyecto en una consola real (Ctrl+C funciona) con
+  aviso si el juego está abierto. Verificado con un `dev.ps1` temporal que escribió su marcador.
+- [x] **P1.4 Cambiar versión**: diálogo con catálogo/manual, parcheo con BOM/CRLF, `restore`,
+  verificación de la versión resuelta y **rollback** si falla. Verificado en la GUI:
+  `1.0.1 -> 1.* -> 1.0.1` con restore real y sin dejar el `.csproj` a medias.
+
+**Cierre de P1:** 118 tests (21 nuevos de `DeployedPlugins`, `GameLogs`, `DevLoop` y
+`VersionChangeOrchestrator`), build `-warnaserror` y GUI con proyecto temporal. La pestaña Juego
+solo lista `*.net.dll`; las fuentes `.cs` que el loader compila en caliente no aparecen (se avisa
+en la propia pestaña). Primera pasada remota de CI: pendiente de anotar al publicar.
 
 ### 7.6 P2
 

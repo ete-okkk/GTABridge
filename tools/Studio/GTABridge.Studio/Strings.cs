@@ -6,7 +6,7 @@ namespace GTABridge.Studio
     /// </summary>
     internal static class Strings
     {
-        public const string AppTitle = "GTABridge Studio 0.1.0";
+        public const string AppTitle = "GTABridge Studio 0.2.0";
 
         public const string New = "Nuevo";
         public const string AddExisting = "Añadir existente";
@@ -14,6 +14,8 @@ namespace GTABridge.Studio
         public const string Deploy = "Desplegar";
         public const string BuildAndDeploy = "Compilar y desplegar";
         public const string Play = "Jugar";
+        public const string DevLoop = "Dev loop";
+        public const string ChangeVersion = "Cambiar versión";
         public const string OpenFolder = "Abrir carpeta";
         public const string OpenEditor = "Abrir en el editor";
         public const string Remove = "Quitar";
@@ -30,6 +32,9 @@ namespace GTABridge.Studio
         public const string ColumnVersion = "Versión";
         public const string ColumnDeployed = "Desplegado";
         public const string ColumnLastBuild = "Último build";
+
+        public const string TabProjects = "Proyectos";
+        public const string TabGame = "Juego";
 
         public const string OutputTitle = "Salida de dotnet";
         public const string Ready = "Listo.";
@@ -83,5 +88,65 @@ namespace GTABridge.Studio
         public const string CreateDoneTitle = "Plugin creado";
         public const string CreateDoneButtons =
             "Sí = abrir en el editor\nNo = jugar\nCancelar = cerrar";
+
+        // P1: pestana Juego.
+        public const string GameFolderPrefix = "Juego: ";
+        public const string PluginsFolderPrefix = "Plugins: ";
+        public const string NoGame =
+            "Selecciona un proyecto o configura la carpeta de GTA en Ajustes.";
+        public const string NoLogs =
+            "Todavía no hay logs. Arranca el juego una vez con GTABridge instalado.";
+        public const string NoLogsFolder = "Todavía no existe la carpeta de logs.";
+        public const string NoPlugins = "No hay plugins desplegados en esta carpeta.";
+        public const string OnlyCompiledPlugins =
+            "Solo se listan los *.net.dll desplegados; las fuentes .cs que compila el loader no aparecen aquí.";
+        public const string Refresh = "Refrescar";
+        public const string Enable = "Activar";
+        public const string Disable = "Desactivar";
+        public const string EnableDisable = "Activar/Desactivar";
+        public const string OpenGameFolder = "Abrir carpeta del juego";
+        public const string OpenLogs = "Abrir logs";
+        public const string Follow = "Seguir";
+        public const string ColumnPlugin = "Plugin";
+        public const string ColumnState = "Estado";
+        public const string ColumnSize = "Tamaño";
+        public const string ColumnModified = "Modificado";
+        public const string PluginEnabled = "Activo";
+        public const string PluginDisabled = "Desactivado";
+        public const string ToggleGameRunningTitle = "Juego abierto";
+        public const string ToggleGameRunning =
+            "GTA Vice City está abierto y mantiene el DLL bloqueado.\n\n" +
+            "¿Cerrarlo para activar/desactivar el plugin? Guarda la partida antes.";
+        public const string ToggleFailed = "No se pudo cambiar el plugin";
+        public const string GameNotResolved = "No se pudo abrir la carpeta del juego: ";
+        public const string LogReadError = "No se pudo leer el log: ";
+        public const string SummaryEmpty = "El log no tiene todavía la cabecera del SDK.";
+        public const string SummaryLine =
+            "Última partida: {0} | fingerprint: {1} | hooks: {2} | plugins: {3}";
+        public const string SummaryLoaded = "Cargados: {0} | errores: {1} | avisos: {2}";
+
+        // P1: Dev loop.
+        public const string DevLoopGameRunningTitle = "Juego abierto";
+        public const string DevLoopGameRunning =
+            "GTA Vice City está abierto. dev.ps1 lo cerrará al guardar un cambio; " +
+            "guarda la partida antes.\n\n¿Abrir el Dev loop?";
+        public const string DevLoopOpened = "Dev loop abierto en una consola.";
+
+        // P1: cambiar version.
+        public const string ChangeVersionTitle = "Cambiar versión de GTABridge.VC";
+        public const string LabelCurrentVersion = "Versión actual";
+        public const string LabelNewVersion = "Nueva versión";
+        public const string Change = "Cambiar";
+        public const string Reload = "Recargar";
+        public const string VersionHintChange =
+            "1.* sigue la última 1.x; una versión exacta se fija en el .csproj.";
+        public const string VersionCatalogError = "No se pudo cargar el catálogo: ";
+        public const string VersionInvalid =
+            "La versión no es válida. Usa 1.* o una versión como 1.0.1.";
+        public const string VersionChangedTitle = "Versión cambiada";
+        public const string VersionChangedText =
+            "GTABridge.VC se ha fijado en {0} (resuelta: {1}).\n\n" +
+            "Compila y despliega para aplicar el cambio.";
+        public const string VersionNotChanged = "GTABridge.VC ya estaba en {0} (resuelta: {1}).";
     }
 }

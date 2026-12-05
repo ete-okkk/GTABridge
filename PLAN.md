@@ -603,18 +603,23 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   Fuera de `GTABridge.Managed.slnf`, como `tools/Generator`.
 - **Decisiones cerradas:** GTA III y San Andreas **deshabilitados** en el combo (siguen congelados);
   distribución **solo zip en el release**; la GUI **parchea** la versión del `.csproj` (la plantilla
-  no cambia); versionado **independiente** (`0.1.0`); UI en español.
+  no cambia); versionado **independiente** (`0.1.0` en P0, `0.2.0` en P1); UI en español.
 - **P0:** asistente (nombre, autor, carpeta, juego, versión), lista de proyectos con
   compilar/desplegar/jugar, panel de salida, elevación UAC con reanudación, cierre del juego antes de
   desplegar, verificación de la versión resuelta y limpieza de la caché HTTP de NuGet si no coincide.
 - **Criterio de cierre:** desde un juego sin artefactos del SDK, plantilla desinstalada y caché vacía,
   Studio crea y despliega `MiPlugin` con 1.0.1 y el juego arranca con `hooks: 11` y `loaded MiPlugin`;
   al reabrir Studio el proyecto sigue en la lista; la creación por CLI no cambia.
-- **Fuera de P0:** pestaña «Juego» (activar/desactivar `.net.dll`), tail del log, *Dev loop* y
-  *Cambiar versión* (P1); página web y actualizaciones (P2).
-- **Estado (2026-12-05):** **P0 implementado y verificado en partida** desde una instalación limpia
-  (`version 1.0.1`, `hooks: 11`, `loaded Demo`/`MiPlugin`, ped/blip y limpieza de `MissionScope`),
-  con 97 tests y `GTABridge.Studio-0.1.0.zip`. CI verde (run `47577504123`); queda P1.
+- **P1 (0.2.0):** pestaña «Juego» (plugins `*.net.dll` y activar/desactivar con `.disabled`),
+  tail del log con `ERROR`/AV y resumen de la última partida, *Dev loop* (`dev.ps1` en consola) y
+  *Cambiar versión* de un proyecto (parcheo + restore + verificación + rollback).
+- **Fuera de P1:** página web `#/studio`, comprobación de actualizaciones y galería de ejemplos
+  (P2).
+- **Estado (2026-12-05):** **P0 y P1 implementados**. P0 verificado en partida desde una instalación
+  limpia (`version 1.0.1`, `hooks: 11`, `loaded Demo`/`MiPlugin`, ped/blip y limpieza de
+  `MissionScope`); P1 verificado en la GUI con un proyecto temporal (toggle de `test.net.dll`,
+  línea `ERROR`/`0xC0000005` en el tail, marcador de `dev.ps1` y `1.0.1 -> 1.* -> 1.0.1`). 118 tests
+  y `GTABridge.Studio-0.2.0.zip`; CI verde (run `47577504123` de P0). Queda P2.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

@@ -187,13 +187,7 @@ namespace GTABridge.Studio.Core
 
         private static bool Matches(CreatePluginRequest request, string resolved)
         {
-            if (request.UsesLatestVersion)
-            {
-                return resolved.StartsWith("1.", StringComparison.OrdinalIgnoreCase)
-                    && resolved.IndexOf('-') < 0;
-            }
-
-            return string.Equals(resolved, request.VersionSpec.Trim(), StringComparison.OrdinalIgnoreCase);
+            return PackageVersions.MatchesSpec(request.EffectiveVersionSpec, resolved);
         }
 
         private async Task InstallTemplateAsync(

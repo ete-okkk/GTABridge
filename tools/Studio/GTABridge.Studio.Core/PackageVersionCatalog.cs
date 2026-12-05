@@ -42,6 +42,22 @@ namespace GTABridge.Studio.Core
             return string.Equals(version, KnownBadVersion, StringComparison.Ordinal);
         }
 
+        /// <summary>True si <paramref name="resolved"/> cumple la version pedida (exacta o 1.*).</summary>
+        public static bool MatchesSpec(string spec, string resolved)
+        {
+            if (string.IsNullOrWhiteSpace(resolved))
+                return false;
+
+            string value = (spec ?? string.Empty).Trim();
+            if (value == "1.*")
+            {
+                return resolved.StartsWith("1.", StringComparison.OrdinalIgnoreCase)
+                    && resolved.IndexOf('-') < 0;
+            }
+
+            return string.Equals(resolved, value, StringComparison.OrdinalIgnoreCase);
+        }
+
         public static string NoteFor(string version)
         {
             return IsKnownBad(version)

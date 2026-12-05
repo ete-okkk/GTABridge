@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace GTABridge.Studio.Core
+{
+    /// <summary>Plugin desplegado en <c>&lt;juego&gt;\GTABridge</c> (activo o renombrado a .disabled).</summary>
+    public sealed class DeployedPlugin
+    {
+        public string FileName { get; set; }
+        public string FullPath { get; set; }
+        public string DisplayName { get; set; }
+        public bool Enabled { get; set; }
+        public long Size { get; set; }
+        public DateTime LastWriteUtc { get; set; }
+
+        /// <summary>Ruta que tendra el archivo al activarlo o desactivarlo.</summary>
+        public string ToggleTargetPath
+        {
+            get
+            {
+                return Enabled
+                    ? FullPath + DeployedPlugins.DisabledSuffix
+                    : FullPath.Substring(0, FullPath.Length - DeployedPlugins.DisabledSuffix.Length);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Catalogo de plugins desplegados. El loader solo lee <c>*.net.dll</c>; desactivar es
+    /// renombrar a <c>X.net.dll.disabled</c>, sin tocar el contenido.
+    /// </summary>
+    public static class DeployedPlugins
+    {
+        public const string DisabledSuffix = ".disabled";
+        public const string EnabledPattern = "*.net.dll";
+        public const string DisabledPattern = "*.net.dll.disabled";
+
+        public static IReadOnlyList<DeployedPlugin> Read(string pluginsFolder)
+        {
+            if (string.IsNullOrWhiteSpace(pluginsFolder))
+                return Array.Empty<DeployedPlugin>();
+
+            if (!Directory.Exists(pluginsFolder))
+                return Array.Empty<DeployedPlugin>();
+
+            string[] files;
+            try
+            {
+                files = Directory.GetFiles(pluginsFolder);
+            }
+            catch (Exception ex)
+            {
+                throw new StudioException(
+                    "No se puede leer la carpeta de plugins '" + pluginsFolder + "': " + ex.Message, ex);
+            }
+
+            var result = new List<DeployedPlugin>();
+            foreach (string path in files)
+            {
+                DeployedPlugin plugin = TryCreate(path);
+                if (plugin != null)
+                    result.Add(plugin);
+            }
+
+            return result
+                .OrderByDescending(p => p.Enabled)
+                .ThenBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        /// <summary>Renombra el plugin al estado contrario y devuelve el nuevo descriptor.</summary>
+        public static DeployedPlugin Toggle(DeployedPlugin plugin)
+        {
+            if (plugin == null)
+                throw new ArgumentNullException(nameof(plugin));
+
+            if (!File.Exists(plugin.FullPath))
+                throw new StudioException("El plugin ya no existe: " + plugin.FullPath);
+
+            string target = plugin.ToggleTargetPath;
+            if (File.Exists(target))
+                throw new StudioException("Ya existe '" + target + "'; resuelvelo a mano.");
+
+            try
+            {
+                File.Move(plugin.FullPath, target);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new StudioException(
+                    "No se puede renombrar '" + plugin.FileName +
+                    "'. Cierra GTA Vice City y comprueba los permisos: " + ex.Message, ex);
+            }
+            catch (IOException ex)
+            {
+                throw new StudioException(
+                    "No se puede renombrar '" + plugin.FileName +
+                    "'. Puede estar abierto por el juego: " + ex.Message, ex);
+            }
+
+            DeployedPlugin toggled = TryCreate(target);
+            if (toggled != null)
+                return toggled;
+
+            // No deberia pasar, pero no dejamos un handle nulo si el archivo es raro.
+            return new DeployedPlugin
+            {
+                FileName = Path.GetFileName(target),
+                FullPath = target,
+                DisplayName = PluginNaming.DisplayNameFromAssembly(
+                    Path.GetFileName(target).Substring(0,
+                        Path.GetFileName(target).Length - DisabledSuffix.Length)),
+                Enabled = !plugin.Enabled,
+                Size = plugin.Size,
+                LastWriteUtc = plugin.LastWriteUtc
+            };
+        }
+
+        internal static DeployedPlugin TryCreate(string path)
+        {
+            string fileName = Path.GetFileName(path);
+            bool enabled;
+            string baseName;
+
+            if (fileName.EndsWith(DisabledSuffix, StringComparison.OrdinalIgnoreCase))
+            {
+                enabled = false;
+                baseName = fileName.Substring(0, fileName.Length - DisabledSuffix.Length);
+            }
+            else
+            {
+                enabled = true;
+                baseName = fileName;
+            }
+
+            if (!baseName.EndsWith(".net.dll", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            string assemblyName = baseName.Substring(0, baseName.Length - ".dll".Length);
+
+            long size = 0;
+            DateTime modified = DateTime.MinValue;
+            try
+            {
+                var info = new FileInfo(path);
+                size = info.Length;
+                modified = info.LastWriteTimeUtc;
+            }
+            catch (IOException)
+            {
+                // El archivo puede desaparecer entre el listado y la lectura.
+            }
+
+            return new DeployedPlugin
+            {
+                FileName = fileName,
+                FullPath = path,
+                DisplayName = PluginNaming.DisplayNameFromAssembly(assemblyName),
+                Enabled = enabled,
+                Size = size,
+                LastWriteUtc = modified
+            };
+        }
+    }
+}

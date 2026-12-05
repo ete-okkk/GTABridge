@@ -1,11 +1,13 @@
 # GTABridge Studio — plan de implementación
 
-> **Estado:** **P0 implementado el 2026-12-05** (`tools/Studio/`, 97 tests, `pack-studio.ps1` y CI).
-> Verificado en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact |
-> hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
-> 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). CI verde
-> (run `47577504123`); el bloque P1 (§13) es lo siguiente.
-> **Versión objetivo:** Studio `0.1.0`, con versionado **independiente** del SDK.
+> **Estado:** **P0 y P1 implementados el 2026-12-05** (`tools/Studio/`, 118 tests, `pack-studio.ps1`
+> y CI). P0 se verificó en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact
+> | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
+> 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`); CI verde
+> (run `47577504123`). P1 se verificó en la GUI con un proyecto temporal: activar/desactivar
+> `test.net.dll`, una línea `ERROR`/`0xC0000005` en el tail con el resumen actualizado, el marcador
+> de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore real.
+> **Versión:** Studio `0.2.0` (`0.1.0` fue P0), con versionado **independiente** del SDK.
 > **Backlog accionable:** [`TASKS.md`](../TASKS.md) §7.3. Este documento explica el diseño, las
 > decisiones y los criterios de cierre.
 > **El alcance del SDK no cambia:** Vice City 1.0 EN. GTA III y San Andreas siguen **congelados**
@@ -42,7 +44,7 @@ plugins del usuario.
 | III / SA | El combo los muestra **deshabilitados** con el motivo («solo VC 1.0 EN; congelados»). No se genera nada para ellos. |
 | Distribución | **Solo zip en el release** de GitHub (`GTABridge.Studio-<ver>.zip`). Sin `dotnet tool`. |
 | Versión del paquete | La **parchea Studio** en el `.csproj` generado (`1.*` → `1.0.1`). La plantilla no cambia. |
-| Versionado | **Independiente**: `0.1.0` para el MVP; no se ata a la versión del SDK. |
+| Versionado | **Independiente**: `0.1.0` para P0 y `0.2.0` para P1; no se ata a la versión del SDK. |
 | UI | WinForms, **en español** en 1.0.x; textos centralizados para traducir en 1.1.0. |
 | Runtime | `net8.0-windows` **framework-dependent** con `RollForward=LatestMajor` (mismo patrón que `tools/Generator`). |
 | Elevación | Studio no pide admin por defecto; solo si la carpeta del juego no es escribible. |
@@ -68,7 +70,7 @@ pack-studio.ps1
 - **Fuera de `GTABridge.Managed.slnf`**, como `tools/Generator`: no contamina el build net48/x86.
 - El `Directory.Build.props` de la raíz impone `net48`/`x86`/C# 7.3 a todo proyecto SDK-style. Los
   tres proyectos de Studio lo **sobrescriben en su `.csproj`**, igual que `tools/Generator`:
-  `TargetFramework`, `PlatformTarget=AnyCPU`, `LangVersion=latest`, `Version=0.1.0`,
+  `TargetFramework`, `PlatformTarget=AnyCPU`, `LangVersion=latest`, `Version=0.2.0`,
   `AssemblyName=GTABridge.Studio`.
 - El target `Deploy` de `Directory.Build.targets` es inerte sin `GTABridgeDeploy=true`; no afecta.
 - **Formularios en código** (sin `.Designer.cs`): el diff es revisable y no hay ficheros generados
@@ -138,7 +140,8 @@ el usuario aprenda el camino CLI.
   instalación limpia, corregido en 1.0.1). El feed no expone «deslistada» en el índice; no se hace
   una petición por versión.
 - **Qué se escribe:** `Version="<elegida>"` exacta, o `1.*` si se eligió «última».
-- **Cambiar la versión de un proyecto existente** es P1 (§13).
+- **Cambiar la versión de un proyecto existente:** botón *Cambiar versión* (P1, §13). Parchea el
+  `.csproj` conservando BOM/CRLF, restaura, verifica la versión resuelta y revierte si algo falla.
 
 ## 7. Fricciones del entorno (y cómo se resuelven)
 
@@ -185,17 +188,19 @@ UTF-8.
 El `.exe` no está firmado. La primera ejecución mostrará «Windows protegió tu PC». Se documenta; no
 hay certificado de firma.
 
-## 8. Pantallas de P0
+## 8. Pantallas
 
 ### 8.1 Ventana principal
 
 - Lista de proyectos (`ListView` detalles): nombre, carpeta, versión fijada, desplegado sí/no y
   fecha del último build.
 - Botones: *Nuevo*, *Añadir existente*, *Compilar*, *Desplegar*, *Compilar y desplegar*, *Jugar*,
-  *Abrir carpeta*, *Abrir en el editor*, *Quitar*.
+  *Dev loop*, *Abrir carpeta*, *Abrir en el editor*, *Cambiar versión*, *Quitar*, *Ajustes*. La
+  barra hace *wrap* a varias filas si la ventana es estrecha.
 - Panel inferior con la salida de `dotnet` en streaming, *Cancelar* y la duración del último paso.
 - Barra de estado con la versión de `dotnet` detectada y el estado del último comando.
 - Doble clic en una fila abre el proyecto en el editor.
+- Dos pestañas: **Proyectos** (lo anterior) y **Juego** (§8.4).
 
 ### 8.2 Asistente de nuevo plugin
 
@@ -211,6 +216,26 @@ ruta opcional al ejecutable del editor y consola del SDK sí/no.
   `Code.exe`, `devenv.exe` o `zed.exe`). Vacía = detección automática (PATH, instalación de VS Code o
   Zed y `vswhere`, que incluye VS 2026). *Detectar* propone la ruta encontrada; `...` permite
   elegirla a mano. «Otro» exige ruta y no se usa con el Explorador.
+
+### 8.4 Pestaña «Juego» (P1)
+
+Usa la carpeta del juego del proyecto seleccionado (su `local.props`; si no hay proyecto, la de
+Ajustes). Primero comprueba que exista `gta-vc.exe` y muestra la ruta.
+
+- **Plugins desplegados:** lista los `*.net.dll` de `<juego>\GTABridge\` y los `*.net.dll.disabled`.
+  Solo aparecen esos; las fuentes `.cs`/`.vb` que el loader compila en caliente no se listan.
+- **Activar/Desactivar:** renombra `X.net.dll` ↔ `X.net.dll.disabled` (no borra nada). Si el juego
+  está abierto, avisa y lo cierra antes de tocar el archivo; el cambio se aplica al volver a
+  arrancarlo.
+- **Abrir carpeta del juego** y **Abrir logs**.
+- **Tail del log:** sigue el `gtabridge-*.log` más reciente. Lee con
+  `FileShare.ReadWrite|Delete` (el juego mantiene el archivo abierto), muestra las últimas 64 KB al
+  entrar y añade lo nuevo cada 800 ms si *Seguir* está marcado. `ERROR`/AV en rojo, `WARN` en
+  naranja, `loaded` en verde y las cabeceras en azul; un log de más de 500 000 caracteres se recarga
+  desde la cola.
+- **Resumen:** versión, `fingerprint`, `hooks`, `plugins`, nombres cargados y conteo de
+  errores/avisos. Si el archivo es muy grande, se escanea cabeza + cola y se marca «(parcial)».
+- **Refrescar:** reinstala la lista y recarga el log.
 
 ## 9. Almacén de proyectos
 
@@ -305,8 +330,9 @@ ruta opcional al ejecutable del editor y consola del SDK sí/no.
    visible, ped con M4 y blip, y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`, sin AV.
 3. [x] Al reabrir Studio, el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
 4. [x] La creación por CLI (los comandos del tutorial) sigue funcionando igual.
-5. [x] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 97/97 y `-warnaserror`
-   verdes. **Remoto:** run `47577504123` en verde.
+5. [x] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 118/118 (97 en P0) y
+   `-warnaserror` verdes. **Remoto:** run `47577504123` en verde (P0; la CI de P1 se añade al
+   publicar).
 
 La ruta del editor se verificó con un `.exe` falso configurado como «Otro»: Ajustes guardó
 `editorPath`, *Abrir en el editor* lanzó ese ejecutable con la carpeta del proyecto y *Detectar*
@@ -314,16 +340,22 @@ encuentra en esta máquina Zed (`%LOCALAPPDATA%\Programs\Zed\Zed.exe`) y Visual 
 (`...\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe`, vía `vswhere -prerelease` o el
 fallback por carpetas).
 
-## 13. P1 y P2
+## 13. P1 (implementado) y P2
 
-**P1**
+**P1** — cerrado el 2026-12-05 en la GUI con un proyecto temporal y 118 tests.
 
-- Pestaña «Juego»: `*.net.dll` desplegados en `<juego>\GTABridge\`, activar/desactivar renombrando a
-  `.disabled`, abrir la carpeta de logs.
-- Tail del `gtabridge-*.log` con `ERROR` y AV resaltados; resumen de la última partida
-  (`hooks: N`, plugins cargados).
-- Botón *Dev loop* que lanza el `dev.ps1` del proyecto en una consola (Ctrl+C funciona).
-- *Cambiar versión* de un proyecto existente (parcheo + restore + verificación).
+- **Pestaña «Juego»** (`GameTabControl`, `DeployedPlugins`): lista los `*.net.dll` y sus
+  `.disabled`, permite activar/desactivar sin borrar y abre la carpeta de logs. Verificado
+  `test.net.dll` → `test.net.dll.disabled` → `test.net.dll`.
+- **Tail del log** (`GameLogs`, `GameLogLines`): lectura compartida, *Seguir*, resaltado de
+  `ERROR`/AV/`WARN`/cabeceras/`loaded` y resumen de la última partida. Verificado con una línea
+  `ERROR ... 0xC0000005` añadida al log: aparece en rojo y el resumen pasa a `errores: 1`.
+- **Dev loop** (`DevLoop`): abre `dev.ps1` en una consola real con `-NoExit` (Ctrl+C funciona). Si el
+  juego está abierto, avisa antes porque `dev.ps1` lo cierra sin preguntar. Verificado con un
+  `dev.ps1` que escribió su marcador.
+- **Cambiar versión** (`VersionChangeOrchestrator`, `ChangeVersionForm`): catálogo + manual, parcheo
+  con BOM/CRLF, `restore`, verificación con `dotnet list package` y **rollback** exacto si falla.
+  Verificado en la GUI `1.0.1 -> 1.* -> 1.0.1` con restore real.
 
 **P2**
 
@@ -339,7 +371,16 @@ fallback por carpetas).
 - **`net8.0-windows` está fuera de soporte** desde noviembre de 2026; `RollForward=LatestMajor` lo
   ejecuta sobre el runtime instalado (11 en la máquina de pruebas). Subir a `net10.0-windows` es una
   línea cuando se decida.
-- **Alcance**: cualquier función que no esté en §12 se queda en P1/P2.
+- **Activar/desactivar con el juego abierto:** el DLL puede estar bloqueado; Studio pregunta y lo
+  cierra antes de renombrar. No lo relanza: el cambio se aplica al arrancarlo de nuevo.
+- **El tail no bloquea el log:** abre con `FileShare.ReadWrite|Delete` y relee desde un offset; si
+  el archivo se trunca o rota, recarga. Un log enorme se recorta en la vista (500 000 caracteres) y
+  el resumen se marca «(parcial)» si solo se escanea cabeza + cola.
+- **`dev.ps1` cierra el juego sin preguntar** al guardar un cambio (no hay hot-reload real). Studio
+  avisa solo si el juego está abierto; guarda la partida antes.
+- **Cambiar versión** necesita `restore` (red o caché). Si falla el restore o la versión resuelta no
+  coincide tras limpiar la caché HTTP, el `.csproj` se restaura byte a byte.
+- **Alcance**: cualquier función que no esté en §12/§13 se queda en P2.
 
 ## 15. Cómo lo verifica un agente
 
@@ -349,9 +390,23 @@ dotnet test  tools\Studio\GTABridge.Studio.Tests\GTABridge.Studio.Tests.csproj -
 .\pack-studio.ps1
 ```
 
-Prueba en partida (la misma de la segunda pasada del junior, pero con clics): borrar los artefactos
-del SDK del juego, desinstalar la plantilla, vaciar la caché HTTP y crear el plugin desde Studio.
-Evidencia esperada en `<juego>\GTABridge\logs\`:
+P1 se verifica en la GUI con un proyecto temporal cuyo `local.props` apunte a una carpeta de juego
+con plugins y logs:
+
+1. Abrir la pestaña **Juego** y comprobar la lista de `*.net.dll` y el resumen (`version`,
+   `fingerprint`, `hooks`, `plugins`, cargados).
+2. Seleccionar un plugin, *Desactivar* (debe aparecer `X.net.dll.disabled` y la fila en gris) y
+   *Activar* (vuelve el nombre original).
+3. Añadir una línea `ERROR ... 0xC0000005` al log más reciente: con *Seguir* marcado debe aparecer
+   en rojo y el resumen debe subir `errores`.
+4. Pulsar *Dev loop* con un `dev.ps1` que escriba un marcador; comprobar que se abre la consola y
+   que Ctrl+C la corta.
+5. *Cambiar versión* `1.0.1 -> 1.* -> 1.0.1`: comprobar el `.csproj`, la versión resuelta en la
+   salida y que un fallo de restore revierte (tests de `VersionChangeOrchestrator`).
+
+Prueba en partida de P0 (la misma de la segunda pasada del junior, pero con clics): borrar los
+artefactos del SDK del juego, desinstalar la plantilla, vaciar la caché HTTP y crear el plugin desde
+Studio. Evidencia esperada en `<juego>\GTABridge\logs\`:
 
 ```text
 [GTABridge] version 1.0.1 | fingerprint: exact

@@ -17,7 +17,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <AssemblyName>GTABridge.Studio</AssemblyName>
     <RootNamespace>GTABridge.Studio</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GTABridgeDeploy>false</GTABridgeDeploy>
     <EnableNETAnalyzers>false</EnableNETAnalyzers>

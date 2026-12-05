@@ -13,9 +13,10 @@ new gtabridge-plugin</code> + <code>dotnet build -t:Deploy</code>.</p>
 
 <div class="callout tip">
   <span class="callout-title">¿Prefieres no usar la terminal?</span>
-  <b>GTABridge Studio</b> crea, lista, compila, despliega y lanza plugins con botones. Se descarga
-  como <code>GTABridge.Studio-0.1.0.zip</code> en el release de GitHub y necesita el SDK de .NET 8
-  o superior. La CLI de esta página sigue siendo el camino documentado.
+  <b>GTABridge Studio</b> crea, lista, compila, despliega y lanza plugins con botones, con pestaña
+  Juego (plugins y tail del log), Dev loop y cambio de versión. Se descarga como
+  <code>GTABridge.Studio-0.2.0.zip</code> en el release de GitHub y necesita el SDK de .NET 8 o
+  superior. La CLI de esta página sigue siendo el camino documentado.
 </div>
 
 <h2>Requisitos</h2>

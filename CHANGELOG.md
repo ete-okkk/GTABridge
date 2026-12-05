@@ -7,16 +7,20 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 ### Añadido
 
-- **GTABridge Studio 0.1.0.** GUI WinForms (`tools/Studio/`) que crea, lista, compila, despliega y
-  lanza plugins de Vice City eligiendo la versión de `GTABridge.VC`. Incluye catálogo de versiones
-  con caché, parcheo del `.csproj` conservando BOM/CRLF, `local.props` automático, runner de
-  `dotnet` con streaming y cancelación, cierre del juego antes de desplegar, detección de permisos
-  con reanudación elevada (`--resume`), ajustes y lanzador de editor (VS Code, Visual Studio
-  2022/2026, Zed, otro o Explorador) con ruta configurable al `.exe` y detección automática. Se
-  publica como `GTABridge.Studio-<version>.zip` (framework-dependent, net8) con
-  `pack-studio.ps1`; CI y `release.ps1` lo incluyen. 97 tests de `Core` y modo
-  `--create-headless` para verificación. Probado en partida desde una instalación limpia:
-  `version 1.0.1 | hooks: 11`, `loaded Demo`/`MiPlugin` y limpieza de `MissionScope`.
+- **GTABridge Studio 0.2.0.** GUI WinForms (`tools/Studio/`) que crea, lista, compila, despliega y
+  lanza plugins de Vice City eligiendo la versión de `GTABridge.VC` (P0 fue 0.1.0). Incluye catálogo
+  de versiones con caché, parcheo del `.csproj` conservando BOM/CRLF, `local.props` automático,
+  runner de `dotnet` con streaming y cancelación, cierre del juego antes de desplegar, detección de
+  permisos con reanudación elevada (`--resume`), ajustes y lanzador de editor (VS Code, Visual
+  Studio 2022/2026, Zed, otro o Explorador) con ruta configurable al `.exe` y detección automática.
+  **P1** añade la pestaña «Juego» (plugins `*.net.dll` desplegados y activar/desactivar con
+  `.disabled`), tail del `gtabridge-*.log` con `ERROR`/AV resaltados y resumen de la última partida,
+  *Dev loop* (`dev.ps1` en consola) y *Cambiar versión* con restore, verificación y rollback. Se
+  publica como `GTABridge.Studio-<version>.zip` (framework-dependent, net8) con `pack-studio.ps1`;
+  CI y `release.ps1` lo incluyen. 118 tests de `Core` y modo `--create-headless` para verificación.
+  Probado en partida desde una instalación limpia (P0: `version 1.0.1 | hooks: 11`, `loaded
+  Demo`/`MiPlugin` y limpieza de `MissionScope`) y en la GUI con un proyecto temporal (P1: toggle,
+  línea `ERROR`/`0xC0000005`, `Dev loop` y `1.0.1 -> 1.* -> 1.0.1`).
 
 ### Arreglado
 

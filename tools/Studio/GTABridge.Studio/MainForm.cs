@@ -26,6 +26,10 @@ namespace GTABridge.Studio
         private Label _duration;
         private Button _cancelButton;
         private CancellationTokenSource _cancellation;
+        private SplitContainer _split;
+        private TabControl _tabs;
+        private TabPage _gamePage;
+        private GameTabControl _gameTab;
         private bool _busy;
         private bool _loaded;
 
@@ -46,10 +50,11 @@ namespace GTABridge.Studio
             var toolbar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 46,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Padding = new Padding(6, 5, 6, 4),
-                WrapContents = false,
-                AutoScroll = true
+                WrapContents = true,
+                AutoScroll = false
             };
 
             AddButton(toolbar, Strings.New, OnNew);
@@ -58,8 +63,10 @@ namespace GTABridge.Studio
             AddButton(toolbar, Strings.Deploy, OnDeploy);
             AddButton(toolbar, Strings.BuildAndDeploy, OnBuildAndDeploy);
             AddButton(toolbar, Strings.Play, OnPlay);
+            AddButton(toolbar, Strings.DevLoop, OnDevLoop);
             AddButton(toolbar, Strings.OpenFolder, OnOpenFolder);
             AddButton(toolbar, Strings.OpenEditor, OnOpenEditor);
+            AddButton(toolbar, Strings.ChangeVersion, OnChangeVersion);
             AddButton(toolbar, Strings.Remove, OnRemove);
             AddButton(toolbar, Strings.Settings, OnSettings);
 
@@ -118,11 +125,30 @@ namespace GTABridge.Studio
             outputPanel.Controls.Add(_output);
             outputPanel.Controls.Add(outputFooter);
 
-            var split = new SplitContainer
+            _split = new SplitContainer
             {
                 Dock = DockStyle.Fill,
                 Orientation = Orientation.Horizontal,
                 SplitterWidth = 5
+            };
+
+            _split.Panel1.Controls.Add(_list);
+            _split.Panel2.Controls.Add(outputPanel);
+
+            var projectsPage = new TabPage(Strings.TabProjects) { Padding = new Padding(0) };
+            projectsPage.Controls.Add(_split);
+
+            _gamePage = new TabPage(Strings.TabGame) { Padding = new Padding(0) };
+            _gameTab = new GameTabControl { Dock = DockStyle.Fill };
+            _gamePage.Controls.Add(_gameTab);
+
+            _tabs = new TabControl { Dock = DockStyle.Fill };
+            _tabs.TabPages.Add(projectsPage);
+            _tabs.TabPages.Add(_gamePage);
+            _tabs.SelectedIndexChanged += (s, e) =>
+            {
+                if (_tabs.SelectedTab == _gamePage)
+                    RefreshGameTab();
             };
 
             var statusStrip = new StatusStrip();
@@ -131,15 +157,12 @@ namespace GTABridge.Studio
             statusStrip.Items.Add(_sdkStatus);
             statusStrip.Items.Add(_status);
 
-            Controls.Add(split);
+            Controls.Add(_tabs);
             Controls.Add(toolbar);
             Controls.Add(statusStrip);
 
-            split.Panel1.Controls.Add(_list);
-            split.Panel2.Controls.Add(outputPanel);
-
             // SplitterDistance necesita un tamano real; se fija al mostrarse.
-            Shown += (s, e) => split.SplitterDistance = Math.Max(200, (int)(split.Height * 0.55));
+            Shown += (s, e) => _split.SplitterDistance = Math.Max(200, (int)(_split.Height * 0.55));
             FormClosing += OnFormClosing;
         }
 
@@ -278,6 +301,33 @@ namespace GTABridge.Studio
             {
                 _list.EndUpdate();
             }
+
+            if (_tabs != null && _tabs.SelectedTab == _gamePage)
+                RefreshGameTab();
+        }
+
+        private void RefreshGameTab()
+        {
+            if (_gameTab == null)
+                return;
+
+            string folder = null;
+            ProjectEntry entry = SelectedEntry();
+            if (entry != null)
+            {
+                try
+                {
+                    folder = ProjectInspector.Inspect(entry.CsprojPath, _state.Settings).PluginsFolder;
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(folder))
+                folder = _state.Settings.DefaultGameFolder;
+
+            _gameTab.SetPluginsFolder(folder);
         }
 
         private ProjectEntry SelectedEntry()
@@ -523,6 +573,69 @@ namespace GTABridge.Studio
 
             GameInstall.Launch(game, _state.Settings.ShowConsole);
             _status.Text = "Juego lanzado.";
+            if (_tabs.SelectedTab == _gamePage)
+                _gameTab.RefreshAll();
+        }
+
+        private void OnDevLoop(object sender, EventArgs e)
+        {
+            ProjectDetails details = SelectedDetails();
+            if (details == null)
+                return;
+
+            if (GameInstall.IsRunning())
+            {
+                DialogResult answer = MessageBox.Show(this, Strings.DevLoopGameRunning,
+                    Strings.DevLoopGameRunningTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (answer != DialogResult.Yes)
+                    return;
+            }
+
+            try
+            {
+                DevLoop.Launch(details.ProjectDirectory);
+                _status.Text = Strings.DevLoopOpened;
+            }
+            catch (StudioException ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.DevLoop,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private async void OnChangeVersion(object sender, EventArgs e)
+        {
+            ProjectDetails details = SelectedDetails();
+            if (details == null)
+                return;
+
+            string version;
+            using (var dialog = new ChangeVersionForm(details, _catalog))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+                version = dialog.SelectedVersion;
+            }
+
+            await RunOperationAsync("Cambiar versión: " + details.Name, async (progress, cancellationToken) =>
+            {
+                var orchestrator = new VersionChangeOrchestrator(_runner);
+                VersionChangeResult result = await orchestrator.ChangeAsync(
+                    details.CsprojPath, version, progress, cancellationToken);
+
+                string resolved = result.ResolvedVersion ?? "(sin verificar)";
+                if (!result.Changed)
+                {
+                    progress.Report(string.Format(
+                        Strings.VersionNotChanged, result.NewSpec, resolved));
+                    return;
+                }
+
+                progress.Report("Versión fijada: " + result.NewSpec + " (resuelta: " + resolved + ")");
+                MessageBox.Show(this,
+                    string.Format(Strings.VersionChangedText, result.NewSpec, resolved),
+                    Strings.VersionChangedTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            });
         }
 
         private void OnOpenFolder(object sender, EventArgs e)
@@ -669,6 +782,8 @@ namespace GTABridge.Studio
             _busy = busy;
             foreach (Control control in _actionControls)
                 control.Enabled = !busy;
+            if (_gameTab != null)
+                _gameTab.Enabled = !busy;
             _cancelButton.Enabled = busy;
             UseWaitCursor = busy;
             if (busy)

@@ -48,12 +48,14 @@ y sus métodos llaman a las funciones del binario.
 - Descartado por decisión: hot-reload real (sin AppDomain aislado no se puede recargar un assembly;
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
-- **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-05). **P0 implementado y verificado en
-  partida** desde una instalación limpia: `tools/Studio/` (Core net8 + GUI WinForms +
-  97 tests), `pack-studio.ps1`, CI y asset en `release.ps1`. Logs:
-  `gtabridge-2026-12-05_181703.log`, `_181850.log` y `_182344.log` (`version 1.0.1`, `hooks: 11`,
-  `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). CI verde (run
-  `47577504123`); **P1** es lo siguiente (§7.5 de `TASKS.md`).
+- **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-05). **P0 y P1 implementados y
+  verificados**: `tools/Studio/` (Core net8 + GUI WinForms + 118 tests), `pack-studio.ps1`, CI y
+  asset en `release.ps1`. P0 se probó en partida desde una instalación limpia (logs
+  `gtabridge-2026-12-05_181703.log`, `_181850.log` y `_182344.log`; `version 1.0.1`, `hooks: 11`,
+  `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). P1 añade la pestaña
+  **Juego** (plugins desplegados y activar/desactivar con `.disabled`), **tail del log** con
+  `ERROR`/AV y resumen, **Dev loop** y **Cambiar versión** con rollback; verificado en la GUI con
+  un proyecto temporal. **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
@@ -151,7 +153,7 @@ VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/   ← mods de e
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/ejemplos.md)
 tools/Generator/          ← genera GTABridge/Generated desde tools/Generator/spec (net8, fuera de .slnf)
 tools/CommandGen/         ← genera el catálogo de GTABridge.Gameplay (nativos, enums, modelos, zonas, GXT)
-tools/Studio/             ← GTABridge Studio 0.1.0: Core (net8) + GUI WinForms (net8-windows) + tests
+tools/Studio/             ← GTABridge Studio 0.2.0: Core (net8) + GUI WinForms (net8-windows) + tests
 packaging/ templates/     ← paquetes NuGet GTABridge.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy

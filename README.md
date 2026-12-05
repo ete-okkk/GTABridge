@@ -81,11 +81,12 @@ First run:
 5. Check `<game>\GTABridge\logs\gtabridge-*.log`: a non-zero `hooks: N` and `loaded <Name>` mean the
    loader and the plugin are wired.
 
-Still outside Studio today (P1 in [`TASKS.md`](TASKS.md)): log tail with `ERROR`/access-violation
-highlighting, enabling/disabling deployed plugins, a *dev loop* button for `dev.ps1`, and changing
-the package version of an existing project. Until those land, use the logs folder, `dev.ps1` or the
-`.csproj` directly; breakpoint debugging means attaching Visual Studio
-([`docs/depuracion.md`](docs/depuracion.md)).
+Studio also covers the daily loop after the first build: the **Game** tab lists the deployed
+`*.net.dll` and enables/disables them by renaming to `.disabled`, tails the latest
+`gtabridge-*.log` with `ERROR`/AV highlighting and a last-session summary, and offers **Dev loop**
+(`dev.ps1` in a console) and **Change version** (patch + restore + verification, with rollback).
+The only things left outside Studio are writing code in your editor and breakpoint debugging with
+Visual Studio ([`docs/depuracion.md`](docs/depuracion.md)).
 
 ## Install
 

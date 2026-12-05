@@ -22,9 +22,16 @@ siendo el camino documentado.
 ## Alcance
 
 Cubre el ciclo crear -> escribir codigo -> compilar -> desplegar -> jugar sin clonar el repo ni
-usar la terminal. **P1** anadira el visor de logs, activar/desactivar plugins desplegados, el boton
-*Dev loop* y cambiar la version de un proyecto existente; hasta entonces esos pasos se hacen desde
-el Explorador, `dev.ps1` o el `.csproj`.
+usar la terminal, y el trabajo diario:
+
+- **Pestana Juego**: plugins `*.net.dll` desplegados, activar/desactivar con `.disabled`, abrir logs
+  y tail del ultimo `gtabridge-*.log` con `ERROR`/AV y resumen de la partida.
+- **Dev loop**: abre el `dev.ps1` del proyecto en una consola (Ctrl+C funciona).
+- **Cambiar version**: parchea el `.csproj`, restaura, verifica la version resuelta y revierte si
+  falla.
+
+P2 (pagina web, comprobacion de actualizaciones y galeria de ejemplos) queda pendiente. El editor y
+el debug con breakpoints siguen fuera por diseno.
 
 ## Instalar y abrir
 
@@ -43,6 +50,9 @@ el Explorador, `dev.ps1` o el `.csproj`.
 3. Al terminar puedes **abrir el editor** o **jugar**.
 4. En la lista: **Compilar**, **Desplegar**, **Compilar y desplegar** y **Jugar**. Si el juego esta
    abierto, Studio pregunta antes de cerrarlo para copiar el DLL.
+5. **Pestana Juego**: revisa los plugins desplegados, activalos/desactivalos y sigue el log.
+6. **Dev loop**: abre `dev.ps1` en una consola para vigilar, compilar y relanzar al guardar.
+7. **Cambiar version**: elige otra version de `GTABridge.VC` sin editar el `.csproj` a mano.
 
 La lista de proyectos vive en `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. La carpeta del juego
 se lee del `local.props` de cada proyecto.
@@ -53,6 +63,16 @@ se lee del `local.props` de cada proyecto.
 2022/2026, Zed, el Explorador u otro ejecutable. Puedes fijar la ruta del `.exe` (`Code.exe`,
 `devenv.exe`, `zed.exe`...) para abrir siempre con ese; **Detectar** rellena la ruta instalada y
 `...` permite elegirla a mano.
+
+## Pestana Juego
+
+- Lista los `*.net.dll` de `<juego>\GTABridge\` y sus `.disabled`. Activar/desactivar solo renombra:
+  no borra nada. Si el juego esta abierto, avisa y lo cierra para poder renombrar; el cambio se
+  aplica al volver a arrancarlo.
+- El tail sigue el `gtabridge-*.log` mas reciente con lectura compartida y resalta `ERROR`/AV,
+  `WARN`, cabeceras y `loaded`. El resumen muestra version, fingerprint, hooks, plugins y cuantos se
+  cargaron.
+- Solo aparecen los `*.net.dll`; las fuentes `.cs` que el loader compila en caliente no se listan.
 
 ## Juego en Program Files
 
