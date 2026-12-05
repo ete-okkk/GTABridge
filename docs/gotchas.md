@@ -40,3 +40,4 @@
 | `aWeaponInfo` | El array `CWeaponInfo[37]` **está en** `0x782A14` (`lea eax,[tipo*0x64+0x782A14]`); no hay puntero intermedio que leer | `gameplay-implementacion.md` §6.14 |
 | `CAnimManager::GetAnimation` | Indexa `m_pAssociations` **sin comprobar límites**; un `animationId` fuera del grupo lee memoria ajena | `gameplay-implementacion.md` §6.14 |
 | `RpAnimBlendClumpData` | `BlendAnimation` desreferencia `*(clump+offset)`; si el clump no está inicializado, hay que llamar a `RpAnimBlendClumpInit` (`0x407520`) | `gameplay-implementacion.md` §6.14 |
+| `CTimer.TimeInMilliseconds` como reloj | Retrocede al cargar partida (`CTimer::Initialise` lo pone a 0) y deja `Wait.Ms` colgado; usa `World.GameTimeMs` (pasa por el reloj monótono interno) | `gameplay-implementacion.md` §5.34 |

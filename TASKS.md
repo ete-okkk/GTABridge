@@ -186,7 +186,8 @@ con evidencia).
   temporal (copia `Prueba.net.dll` + runtime). En el juego, el Infernus de la plantilla se creó con
   **G** (`gtasdk-2026-12-05_113301.log`). `examples/EjemploSuelto.cs` se compiló en memoria
   (`loaded EjemploSuelto`), creó `ped Ped(257) con WEAPONTYPE_M4` + `blip Blip(0)` y
-  `MissionScope` los limpió a los 15 s (`ped Ped(invalid); blip Blip(invalid)`), sin AV. La pasada
+  `MissionScope` los limpió al terminar la espera (21 s en esa pasada, por los latidos de
+  diagnóstico: `ped Ped(invalid); blip Blip(invalid)`), sin AV. La pasada
   destapó dos fallos reales, ya corregidos: la carga en caliente no resolvía `GTASDKNET`
   (`ReflectionTypeLoadException`, arreglado con `AssemblyResolve`) y el reloj de juego retrocedía
   al cargar partida y colgaba `Wait.Ms` (§5.34, `MonotonicClock`); además `Blip.Remove` ignoraba

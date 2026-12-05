@@ -1876,7 +1876,8 @@ tecla **G**) el Infernus se crea delante del jugador
 
 **Ejemplo suelto en partida.** `gtasdk-2026-12-05_120344.log` (sonda `Latido` + ejemplo
 instrumentado): `loaded EjemploSuelto`, `ped Ped(257) con WEAPONTYPE_M4; blip Blip(0);
-MissionScope('Ejemplo suelto', 2 entidades, 0 modelos)`; a los 15 s,
+MissionScope('Ejemplo suelto', 2 entidades, 0 modelos)`; al terminar la espera (21 s en esa
+pasada, porque los latidos de diagnóstico alargaron la secuencia),
 `MissionScope('Ejemplo suelto') cerrado: 2 entidades, 0 modelos` y
 `limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`. Sin AV. Es la primera prueba en
 partida de `Wait.Ms` y de la limpieza automática con un `.cs` sin proyecto.
