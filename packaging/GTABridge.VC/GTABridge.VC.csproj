@@ -21,7 +21,7 @@
     <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
     <PackageTags>gta;gta-vc;vice-city;modding;plugin-sdk;sdk;hook</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/ete-okkk/GTABridge</PackageProjectUrl>
+    <PackageProjectUrl>https://ete-okkk.github.io/GTABridge/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ete-okkk/GTABridge</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>

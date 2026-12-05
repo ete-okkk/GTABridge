@@ -5,9 +5,8 @@ name: Pages
 # (estilos, paginas) y el siguiente push la reconstruye.
 #
 # Requisito: Pages habilitado en el repo (Settings -> Pages -> Source: GitHub Actions).
-# GitHub Pages no esta disponible para repositorios PRIVADOS en el plan gratuito: el job se
-# salta mientras el repo sea privado y se activa solo cuando sea publico (o si se cambia el
-# `if` en un plan que soporte Pages privados).
+# El job se salta solo si el repo vuelve a ser privado; con el repo publico se publica en
+# https://ete-okkk.github.io/GTABridge/
 
 on:
   push:

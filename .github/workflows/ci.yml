@@ -51,9 +51,8 @@ jobs:
             exit 1
           }
 
-      # Mientras GitHub Pages no este disponible (repo privado en el plan gratuito), la web
-      # se publica como artifact descargable en cada run. El workflow pages.yml la publica
-      # sola cuando el repo sea publico.
+      # La web se publica como artifact descargable en cada run; pages.yml la publica en
+      # GitHub Pages cuando el repo es publico.
       - name: Upload API site
         uses: actions/upload-artifact@v7
         with:

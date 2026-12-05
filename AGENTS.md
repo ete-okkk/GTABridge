@@ -67,8 +67,9 @@ y sus métodos llaman a las funciones del binario.
   vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** ejecutar
   [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) con el correo de nuget.org ya confirmado;
   la prueba del junior (§6.2 de [`TASKS.md`](TASKS.md)) se hará desde el paquete publicado, no desde
-  `artifacts\`. El repositorio es **privado** (decisión 2026-12-05) y el loader viaja dentro de
-  `GTABridge.VC`, así que la instalación no depende de GitHub Releases ni de Pages.
+  `artifacts\`. El repositorio es **público** (decisión 2026-12-05) con Pages, Issues y Discussions;
+  el proyecto sigue cerrado a contribuciones. El loader viaja dentro de `GTABridge.VC`, así que la
+  instalación no depende del GitHub Release.
   El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
@@ -176,9 +177,10 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 ```
 
 - CI (`.github/workflows/ci.yml`): build `-warnaserror`, tests, API y `Generated/` al día, paquetes,
-  artefacto `api-site` (`docs/web` descargable) y publicación en GitHub Pages cuando el repo sea
-  público. El loader C++/CLI **no** se compila en CI (necesita el toolset `v141`, que no está en la
-  imagen): se compila en local con MSBuild de VS, ver [`docs/build.md`](docs/build.md).
+  artefacto `api-site` (`docs/web` descargable) y publicación en GitHub Pages
+  (`.github/workflows/pages.yml`). El loader C++/CLI **no** se compila en CI (necesita el toolset
+  `v141`, que no está en la imagen): se compila en local con MSBuild de VS, ver
+  [`docs/build.md`](docs/build.md).
 - `docs/web/content/api-data.js` es **generado y no se commitea**; `docs/web/api.json` sí (es la
   instantánea contra la que la CI comprueba que la API está al día).
 
@@ -271,7 +273,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |
-| Publicación 1.0.0: checklist operativa, repo privado, paquetes y verificación | [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) |
+| Publicación 1.0.0: checklist operativa, repo público, paquetes y verificación | [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Catálogos de enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |

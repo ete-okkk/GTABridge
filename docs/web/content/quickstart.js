@@ -20,19 +20,15 @@ new gtabridge-plugin</code> + <code>dotnet build -t:Deploy</code>.</p>
   <li><b>GTA Vice City 1.0 EN</b> con <i>Ultimate ASI Loader</i> (el juego ya trae <code>vorbisFile.dll</code>).</li>
 </ul>
 
-<div class="callout info">
-  <span class="callout-title">¿Solo un mod? El SDK aún no está en nuget.org</span>
-  No compiles el SDK a mano: genera los paquetes con <code>.\pack.ps1</code> e instala la plantilla
-  desde <code>artifacts\</code>:
+<div class="callout tip">
+  <span class="callout-title">¿Solo un mod? Usa el paquete publicado</span>
+  No compiles el SDK a mano: instala la plantilla desde nuget.org.
   ${Docs.bash`
-$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
-    Sort-Object LastWriteTime | Select-Object -Last 1
-dotnet new install $tpl.FullName
+dotnet new install GTABridge.VC.Templates
 dotnet new gtabridge-plugin -n MiMod
 `}
   La plantilla ya trae <code>net48</code>/<code>x86</code>, la referencia a
-  <code>GTABridge.VC</code>, la fuente local <code>..\artifacts</code> (solo si la carpeta existe) y
-  el despliegue. Ver <a href="#/plantilla-proyecto">Plantilla de proyecto</a>.
+  <code>GTABridge.VC</code> y el despliegue. Ver <a href="#/plantilla-proyecto">Plantilla de proyecto</a>.
 </div>
 
 <h2>1. Compilar el SDK</h2>

@@ -624,10 +624,12 @@ porque no tienen opcode de «no necesario».
 
 ## 5. Publicación, versionado y soporte
 
-- **Repo privado** hasta cumplir la puerta de calidad: build desde clon limpio, cero rutas de
-  máquina, tests + CI verdes, release instalable, documentación de usuario, `CHANGELOG`, canal de
-  reporte, compatibilidad declarada, licencia resuelta y estado de soporte explícito. Beta cerrada
-  con 2–3 modders reales antes de abrir. Sin `CONTRIBUTING.md`: el proyecto es cerrado y solo VC.
+- **Repo público** (decisión 2026-12-05): el código se publica con licencia MIT, como el proyecto
+  original, para que la gente lo lea, lo use y le dé estrellas. La puerta de calidad se mantiene
+  antes de **cada release**: build desde clon limpio, cero rutas de máquina, tests + CI verdes,
+  release instalable, documentación de usuario, `CHANGELOG`, canal de reporte, compatibilidad
+  declarada y estado de soporte explícito. El proyecto sigue **cerrado a contribuciones** (sin
+  `CONTRIBUTING.md` ni PRs): Issues, Discussions y el Discord propio son el canal de bugs y dudas.
 - **SemVer 2.0** — `AssemblyVersion` fija en `major.0.0.0`; `AssemblyFileVersion` visible en el
   log; fuente única `<Version>` en `Directory.Build.props`.
   - **MAJOR:** eliminar/renombrar miembro público, cambiar semántica o los hooks por defecto.

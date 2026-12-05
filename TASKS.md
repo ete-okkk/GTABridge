@@ -260,8 +260,8 @@ con evidencia).
   `<juego>\GTABridge\`, loader `GTABridgeLoader.asi`, variables `GTABRIDGE_*` y logs `gtabridge-*`.
   Rompe los mods existentes (pre-1.0, decisión consciente). Build y **160/160** tests;
   `Generated`, catálogo y API regenerados. Los logs históricos conservan `gtasdk-*`.
-- [ ] **▶ SIGUIENTE PASO — Publicar en nuget.org.** La lista operativa (con el correo ya confirmado,
-  el loader dentro del paquete y la decisión de repo privado) está en
+- [ ] **▶ SIGUIENTE PASO — Publicar en nuget.org.** La lista operativa (correo confirmado, repo
+  público, loader dentro del paquete) está en
   [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md). Después, la **prueba del junior**
   (script de 30 líneas en < 15 min) desde el paquete publicado, no desde `artifacts\`. El onboarding
   offline ya está cerrado.
@@ -348,10 +348,14 @@ con evidencia).
 - [ ] **Publicar en nuget.org.** Subir `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.0, verificar
   `dotnet new install GTABridge.VC.Templates` desde el feed público y restaurar en una máquina
   limpia. Lista paso a paso: [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
-- [x] ~~**Visibilidad del repositorio.**~~ **Privado** (decisión 2026-12-05): el código no se
-  publica y no se activa GitHub Pages. El loader viaja dentro de `GTABridge.VC`, así que la
-  instalación no depende de Releases ni de Pages. La web estática es opcional (hosting externo).
-- [ ] **Canal de soporte.** Crear el Discord propio y enlazarlo en `README.md` y en el README del
-  paquete; sin Issues públicas, es el canal oficial de bugs.
+- [x] ~~**Visibilidad del repositorio.**~~ **Público** (decisión 2026-12-05): el código se publica
+  con licencia MIT, como el proyecto original, para que la gente lo encuentre y le dé estrellas.
+  Se activan GitHub Pages, Issues y Discussions; el proyecto sigue cerrado a contribuciones. El
+  loader viaja dentro de `GTABridge.VC`, así que el GitHub Release es una comodidad, no un
+  requisito de instalación.
+- [ ] **Abrir el repositorio:** descripción, topics, social preview, Issues, Discussions y Pages
+  (Source: GitHub Actions). El workflow `pages.yml` se activa solo cuando el repo es público.
+- [ ] **Canal de soporte.** Crear el Discord propio y enlazarlo en `README.md`, en el README del
+  paquete y en la web; Issues/Discussions son el canal público de bugs y dudas.
 - [ ] **Prueba del junior** desde el paquete publicado (script de 30 líneas en < 15 min), y anotar
   la evidencia en §6.2.

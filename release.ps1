@@ -197,12 +197,16 @@ try {
         Step "Tag $tagName"
         git tag -a $tagName -m "GTABridge $Version"
         if ($LASTEXITCODE -ne 0) { Fail "git tag fallo." }
-        Write-Host "  creado $tagName (push con: git push origin $tagName)"
+        Write-Host "  creado $tagName (se publica con -Publish o con: git push origin $tagName)"
     }
 
     # -------------------------------------------------------------- publish
     if ($Publish) {
         if (-not $Tag) { Fail "-Publish necesita -Tag." }
+
+        Step "Push del tag"
+        git push origin $tagName
+        if ($LASTEXITCODE -ne 0) { Fail "git push del tag fallo." }
 
         Step "Borrador de release en GitHub"
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {

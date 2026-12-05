@@ -1,0 +1,61 @@
+name: Bug report
+description: Something crashed, failed to load or did not behave as documented.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. GTABridge only supports **GTA Vice City 1.0 EN**; another
+        executable is expected to crash.
+
+        Attach the log from `GTABridge\logs\` (and `%TEMP%\GTABridge.startup.log` if the console
+        stayed empty). Do not paste `gta-vc.exe`, game assets or save games.
+
+  - type: input
+    id: version
+    attributes:
+      label: GTABridge version
+      description: The version in the banner or the `PackageReference`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - NuGet template + `dotnet build -t:Deploy`
+        - Release zip
+        - Manual copy
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, what you expected and what happened.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Relevant lines from `GTABridge\logs\` or the startup log.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: Windows and .NET
+      placeholder: "Windows 11 24H2, .NET Framework 4.8"

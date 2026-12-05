@@ -10,9 +10,8 @@ regenera antes `content/api-data.js` desde el código C#. Eso permite seguir edi
 páginas sin tocar el workflow: el siguiente push reconstruye el sitio.
 
 - URL: `https://ete-okkk.github.io/GTABridge/`
-- Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). GitHub Pages no
-  está disponible para repositorios **privados** en el plan gratuito, así que el workflow se salta
-  mientras el repo sea privado y se activa solo cuando sea público.
+- Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). En un repo público
+  está disponible en el plan gratuito; el workflow se salta solo si el repo volviera a ser privado.
 
 ## Abrir en local
 

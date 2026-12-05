@@ -2,6 +2,13 @@
   <img src="assets/banner.png" alt="GTABridge — a .NET SDK and runtime bridge for Grand Theft Auto">
 </p>
 
+<p align="center">
+  <a href="https://www.nuget.org/packages/GTABridge.VC"><img src="https://img.shields.io/nuget/v/GTABridge.VC.svg" alt="NuGet"></a>
+  <a href="https://www.nuget.org/packages/GTABridge.VC"><img src="https://img.shields.io/nuget/dt/GTABridge.VC.svg" alt="NuGet downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://github.com/ete-okkk/GTABridge/stargazers"><img src="https://img.shields.io/github/stars/ete-okkk/GTABridge.svg?style=flat" alt="GitHub stars"></a>
+</p>
+
 # GTABridge
 
 A **.NET SDK and runtime bridge for Grand Theft Auto**. Write plugins and mods in C#: the game's
@@ -100,8 +107,8 @@ Implementing `IPlugin` is optional: the loader wires `OnTick`/`OnDraw`/`Shutdown
 [`docs/fachada-game.md`](docs/fachada-game.md)).
 
 Every field and method the SDK exposes is documented in the generated API reference. Read it offline
-with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`; the same static site is what
-gets published, wherever the project documentation is hosted.
+with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`, or online at
+**https://ete-okkk.github.io/GTABridge/**.
 
 ## Start a new mod
 
@@ -170,14 +177,13 @@ searchable API reference. Start at [`docs/web/index.html`](docs/web/index.html).
 
 ## For help and support
 
-- **Bugs, feature requests and questions:** the project's Discord server. The invite is published on
-  the NuGet package page as soon as it opens.
-- The source repository is private and the project is closed to contributions, so there are no
-  public GitHub Issues or Discussions. Support is community-based, through Discord.
-- When reporting a problem, attach the log from `GTABridge\logs\` (and
-  `%TEMP%\GTABridge.startup.log` if the console stayed empty) and the steps to reproduce.
+- **Bugs and feature requests:** [GitHub Issues](https://github.com/ete-okkk/GTABridge/issues).
+- **Questions and mods:** [GitHub Discussions](https://github.com/ete-okkk/GTABridge/discussions).
+- **Discord:** the project's own server; the invite is published here when it opens.
 
-Do not use the old GTASDK.NET Discord as official support: it belongs to the original project.
+The repository is public so the code can be read, used and starred, but the project is **closed to
+contributions**: pull requests are not accepted. Do not use the old GTASDK.NET Discord as official
+support; it belongs to the original project.
 
 ## Licence
 

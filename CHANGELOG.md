@@ -9,6 +9,9 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 - `GTABridge.VC` y `GTABridge.VC.Templates` se publican como **1.0.0**. Las versiones 1.2.0/1.3.0
   fueron internas antes del renombre y no se publicaron con los IDs `GTABridge.*`.
+- **Repositorio público.** El código se publica con licencia MIT, como el proyecto original, con
+  GitHub Pages (`https://ete-okkk.github.io/GTABridge/`), Issues y Discussions. El proyecto sigue
+  cerrado a contribuciones: no se aceptan pull requests.
 - **El loader viaja dentro de `GTABridge.VC`.** `dotnet build -t:Deploy` copia
   `GTABridgeLoader.asi` junto a `gta-vc.exe` (solo si el destino lo contiene) y el runtime en
   `<juego>\GTABridge\`. Ya no hay que descargar el `.asi` aparte ni depender de un GitHub Release.

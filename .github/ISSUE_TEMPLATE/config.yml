@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://ete-okkk.github.io/GTABridge/
+    about: Quickstart, project template, tutorial, recipes and the searchable API reference.
+  - name: Questions and mods
+    url: https://github.com/ete-okkk/GTABridge/discussions
+    about: Ask in Discussions; Issues are for reproducible bugs.

@@ -1,51 +1,85 @@
 # Publicación 1.0.0 — lista de tareas
 
-> Estado: **2026-12-05**. Código y paquetes cerrados en `9907439` (build Release `-warnaserror`
-> 0/0, tests 160/160, `Generated` y catálogo al día). Cuenta de nuget.org con el **correo
-> confirmado**. Esta lista es la única fuente de verdad para publicar; `TASKS.md` §9 solo la enlaza.
+> Estado: **2026-12-05**. Código y paquetes cerrados en el HEAD de `master` (build Release
+> `-warnaserror` 0/0, tests 160/160, `Generated` y catálogo al día). Cuenta de nuget.org con el
+> **correo confirmado**. Esta lista es la única fuente de verdad para publicar; `TASKS.md` §9 solo
+> la enlaza.
 
 ## Decisiones tomadas
 
 - **Versión 1.0.0.** Es la primera publicación con los IDs `GTABridge.*`; 1.2.0/1.3.0 fueron
   internas antes del renombre. Una versión de NuGet no se puede borrar, solo deslistar.
-- **Repositorio privado.** El código no se publica. Sí se publican los paquetes, el README que
-  viaja dentro de ellos y, si se decide, la web estática en un hosting externo.
+- **Repositorio público** (decisión 2026-12-05). El código se publica con licencia MIT, como el
+  proyecto original, para que la gente lo encuentre, lo use y le dé estrellas. Se activan GitHub
+  Pages, Issues y Discussions; el proyecto sigue **cerrado a contribuciones** (sin PRs).
 - **El loader viaja en el paquete.** `GTABridge.VC` incluye `GTABridgeLoader.asi` y `Deploy` lo
-  copia junto a `gta-vc.exe`. Un usuario no necesita GitHub Releases ni acceso al repo para que un
-  mod funcione.
+  copia junto a `gta-vc.exe`. El GitHub Release con el zip es una comodidad, no un requisito.
 - **Sin `nuget.config` en la plantilla.** Dentro del repo usa `artifacts\` si existe; fuera
   restaura de nuget.org.
 
-## Consecuencias del repo privado (asumidas)
+## Por qué público
 
-| Área | Efecto | Mitigación |
-|---|---|---|
-| `RepositoryUrl` / `PackageProjectUrl` | Un usuario que haga clic verá 404. | No bloquea nada; se puede apuntar a la web cuando exista. |
-| GitHub Pages | No disponible en un repo privado con plan gratuito. | Web en Cloudflare Pages / Netlify (conectan repo privado) o se omite. |
-| Issues / Discussions | No hay canal público de bugs en GitHub. | **Discord propio** como canal oficial; el README del paquete explica cómo reportar. |
-| Código fuente | No se puede clonar ni auditar. | Es una decisión del proyecto; la licencia MIT sigue aplicando al código distribuido. |
-| Releases de GitHub | No son la vía de instalación. | El zip manual se puede colgar igualmente en un release aunque el repo sea privado (solo lo ve quien tenga acceso). |
+- GitHub Pages da una URL estable para la documentación y la referencia API
+  (`https://ete-okkk.github.io/GTABridge/`), sin hosting aparte.
+- Issues y Discussions dan un canal de bugs y dudas indexable, además del Discord.
+- El repo es la carta de presentación: README, banner, topics, licencia y releases.
+- Las estrellas y el tráfico de GitHub son la métrica de alcance que no da NuGet.
 
-Si más adelante se quiere un canal público de issues sin abrir el código, la opción limpia es un
-repo **público y vacío de código** (`GTABridge-support` o similar) solo con la web publicada
-(Pages) y las plantillas de issue. No es necesario para la 1.0.0.
+## Fase A — Abrir el repositorio (antes de publicar nada)
 
-## 0. Antes de subir (5 minutos)
+### A.1 Verificación de seguridad (ya hecha, repetir si hay cambios)
 
-- [x] Correo de nuget.org confirmado.
-- [ ] `git fetch --prune` y `git rev-list --left-right --count HEAD...origin/master` → `0 0`.
-- [ ] Árbol limpio: `git status --short` sin salida.
-- [ ] `HEAD` es el commit que se publica (hoy `9907439` o el que lo sustituya tras esta lista).
-- [ ] Reempaquetar tras cualquier cambio:
-      `.\pack.ps1` y comprobar que los `.nuspec` llevan `1.0.0` y el commit actual.
+- [x] Sin `local.props`, logs, dumps, `artifacts/`, `packages/`, `.nupkg`, `.zip` ni `crash-*` en
+      **todo** el historial (`git log --all --name-only`).
+- [x] Sin tokens, API keys ni contraseñas en el árbol actual.
+- [x] `.gitignore` cubre `local.props`, `*.log`, `artifacts/`, `packages/`, dumps y crashes.
+- [ ] Revisar `git status` y que el último commit es el que quieres enseñar.
+- [ ] Decidir qué hacer con `C:\Users\ete` embebido en el PDB del loader precompilado (hoy solo
+      revela el nombre de usuario, que ya está en el handle `ete-okkk`; no es un secreto).
 
-## 1. Publicar los paquetes
+### A.2 Cambiar la visibilidad
 
-Orden obligatorio: primero el SDK, después la plantilla (la plantilla referencia el SDK).
+1. GitHub → repo → **Settings → General → Danger Zone → Change visibility → Public**.
+2. Confirmar el nombre: `ete-okkk/GTABridge`.
+3. En **About** (engranaje de la portada):
+   - **Description:** `A .NET SDK and runtime bridge for Grand Theft Auto: write plugins and mods in C# with the game's real classes. GTA Vice City 1.0 EN.`
+   - **Website:** `https://ete-okkk.github.io/GTABridge/` (se rellena cuando Pages esté activo).
+   - **Topics:** `gta`, `gta-vice-city`, `vice-city`, `modding`, `csharp`, `dotnet`,
+     `net-framework`, `plugin-sdk`, `sdk`, `game-modding`, `asi`.
+   - **Social preview:** subir `assets/banner.png` (Settings → General → Social preview).
+4. Comprobar que GitHub detecta la licencia MIT en la portada.
+
+### A.3 Issues, Discussions y seguridad
+
+- [ ] **Issues:** activadas (Settings → General → Features → Issues).
+- [ ] **Discussions:** activadas (Settings → General → Features → Discussions). Categorías
+      mínimas: *Q&A*, *Show and tell*, *Ideas*.
+- [ ] **Plantilla de bug:** ya está en `.github/ISSUE_TEMPLATE/bug_report.yml`; comprobar que
+      aparece al pulsar *New issue*.
+- [ ] **Private vulnerability reporting:** activarlo si se quiere canal privado para fallos de
+      seguridad (Settings → Code security).
+
+## Fase B — GitHub Pages
+
+El workflow ya existe (`.github/workflows/pages.yml`) y se salta solo mientras el repo es privado.
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+   (El workflow también intenta habilitarlo con `enablement: true`.)
+2. Lanzar el workflow: **Actions → Pages → Run workflow** (o hacer cualquier push a `master`).
+3. Esperar al job `deploy` y comprobar:
+   - `https://ete-okkk.github.io/GTABridge/`
+   - la referencia API carga (`#/api`) y el buscador funciona.
+
+- [ ] Pages activo y URL accesible sin login.
+- [ ] `docs/web` se regenera en CI (la API no se commitea).
+
+## Fase C — Publicar los paquetes en NuGet
+
+Orden obligatorio: primero el SDK, después la plantilla.
 
 **Web (recomendado para el estreno):**
 
-1. Abrir `https://www.nuget.org/packages/manage/upload`.
+1. `https://www.nuget.org/packages/manage/upload`.
 2. Subir `artifacts\GTABridge.VC.1.0.0.nupkg`, revisar metadatos y publicar.
 3. Subir `artifacts\GTABridge.VC.Templates.1.0.0.nupkg` y publicar.
 
@@ -61,9 +95,32 @@ dotnet nuget push artifacts\GTABridge.VC.Templates.1.0.0.nupkg `
 
 - [ ] `GTABridge.VC` 1.0.0 publicado.
 - [ ] `GTABridge.VC.Templates` 1.0.0 publicado.
-- [ ] Esperar a que nuget.org indexe (la página del paquete existe y el README se ve).
+- [ ] La página del paquete muestra el README, el icono y la licencia MIT.
 
-## 2. Verificar el paquete publicado (carpeta limpia)
+## Fase D — GitHub Release `v1.0.0`
+
+> Ya existe un tag `1.0` de 2020 del proyecto original. El nuevo es **`v1.0.0`**.
+
+**Automático (con `gh` autenticado):**
+
+```powershell
+.\release.ps1 -Version 1.0.0 -Tag -Publish -Branch "ete-okkk/SDK"
+```
+
+Hace tests + paquetes + zip, crea el tag `v1.0.0`, lo **publica en origin** y abre un **borrador**
+de release con `GTABridge.VC-1.0.0.zip` y los `.nupkg`. Revisar las notas y pulsar **Publish
+release**.
+
+**Manual:** crear el release en GitHub con:
+- Tag: `v1.0.0` (target `master`).
+- Título: `GTABridge 1.0.0`.
+- Adjuntos: `artifacts\GTABridge.VC-1.0.0.zip` y, opcionalmente, los dos `.nupkg`.
+- Notas: primera publicación, loader incluido en el paquete, enlace a NuGet y a Pages.
+
+- [ ] Release `v1.0.0` publicado (no en borrador).
+- [ ] El zip descarga y contiene `GTABridgeLoader.asi`.
+
+## Fase E — Verificar desde una máquina limpia
 
 Sin `--Artifacts`, sin `nuget.config` y con `NUGET_PACKAGES` vacío:
 
@@ -79,56 +136,38 @@ dotnet build
 
 - [ ] Restaura `GTABridge.VC 1.0.0` de nuget.org (sin `NU1101`/`NU1301`).
 - [ ] `dotnet build` compila sin errores.
-- [ ] `dotnet build -t:Deploy` con un `gta-vc.exe` de prueba en la carpeta padre deja
-      `GTABridgeLoader.asi` a su lado y el runtime en `GTABridge\`.
-- [ ] El paquete descargado contiene `build\native\GTABridgeLoader.asi` (772 KB el `.nupkg`).
-
-## 3. Prueba en partida (puerta real)
-
-- [ ] Copiar el zip de `artifacts\GTABridge.VC-1.0.0.zip` a una instalación de VC 1.0 EN limpia
-      (o usar `Deploy`).
-- [ ] Arrancar `gta-vc.exe` desde su carpeta; el log muestra `[GTABridge] ... version 1.0.0` y
-      `loaded MiMod`.
-- [ ] **G** crea el vehículo de la plantilla; cerrar el juego sin AV.
+- [ ] `dotnet build -t:Deploy` con un `gta-vc.exe` de prueba deja `GTABridgeLoader.asi` a su lado
+      y el runtime en `GTABridge\`.
+- [ ] En partida: log `[GTABridge] ... version 1.0.0`, `loaded MiMod`, **G** crea el vehículo.
 - [ ] `GTABRIDGE_SMOKE=1`: `SMOKE OK` en `GTABridge\logs\gtabridge-<fecha>.log`.
 
-## 4. Documentación y soporte (repo privado)
-
-- [ ] **Canal de bugs:** crear el Discord y poner la invitación en `README.md` (sección Support) y
-      en el README del paquete. Mientras no exista, el README no debe prometer Issues de GitHub.
-- [ ] **Web (opcional):** desplegar `docs/web/` en Cloudflare Pages o Netlify conectado al repo
-      privado. Si no se hace, el onboarding vive en el README del paquete (nuget.org) y en el zip.
-- [ ] **Enlaces muertos:** revisar `PackageProjectUrl` y `RepositoryUrl`. Si el repo sigue privado,
-      dejar solo la URL que se quiera enseñar; no rompe la instalación.
-- [ ] **Aviso de soporte:** dejar claro que el proyecto es cerrado (sin PRs) y que el soporte es
-      comunitario por Discord.
-
-## 5. Después de la primera publicación
+## Fase F — Después de la primera publicación
 
 - [ ] Pedir la **reserva de prefijo `GTABridge.*`** en nuget.org (Account → Package ID prefix
       reservation) para proteger `GTABridge.III`, `GTABridge.SA`, etc.
-- [ ] Verificar que `GTABridge.III`, `GTABridge.SA`, `GTABridge.SanAndreas`, `GTABridge.Core` y
-      `GTABridge.Templates` siguen libres o quedan cubiertos por la reserva.
+- [ ] Crear el **Discord propio** y enlazarlo en el README del repo, el del paquete y la web.
+      El Discord viejo de GTASDK.NET no es soporte oficial.
 - [ ] **Prueba del junior** desde el paquete público: una persona nueva escribe el script de 30
       líneas en **< 15 minutos** usando solo la documentación publicada. Es el criterio de cierre
-      de la Fase 4; no se hace desde `artifacts\`.
+      de la Fase 4.
 - [ ] Anotar la evidencia (fecha, versión, resultado) en `TASKS.md` §6.2 y actualizar `PLAN.md`.
-- [ ] Zip y notas de release: si se quiere un release manual, adjuntar
-      `artifacts\GTABridge.VC-1.0.0.zip`; no es necesario para que NuGet funcione.
+- [ ] Revisar el tráfico y las estrellas; el repo público ya se puede compartir en foros/Discord.
 
-## 6. Si algo sale mal
+## Si algo sale mal
 
 - NuGet **no permite borrar** una versión: se **deslista** (Manage → Unlist) y se publica 1.0.1.
-- Si el fallo es del paquete y aún no se ha publicado la plantilla, basta con no subir la plantilla
-  y corregir el SDK.
-- Si el fallo es solo del loader, se puede publicar 1.0.1 sin tocar la API; los mods existentes
-  siguen compilando porque el `PackageReference` es flotante (`1.*`).
+- Si el fallo es del paquete y aún no se ha publicado la plantilla, basta con no subirla y corregir
+  el SDK.
+- Si el fallo es solo del loader, se publica 1.0.1 sin tocar la API; los mods existentes siguen
+  compilando porque el `PackageReference` es flotante (`1.*`).
+- Si Pages falla, el artifact `api-site` de CI sigue teniendo la web descargable.
 
 ## Criterio de cierre de la 1.0.0
 
-1. Los dos paquetes están en nuget.org y `dotnet new install GTABridge.VC.Templates` funciona
-   desde una máquina limpia.
-2. Un mod creado solo con la documentación publicada compila, despliega y se ve en partida.
-3. El loader se copia solo con `Deploy`; nadie tiene que descargar nada aparte.
-4. Hay un canal de soporte anunciado (Discord) y el README del paquete no apunta a enlaces muertos.
-5. La prueba del junior se ha hecho y está anotada.
+1. El repo es público, con descripción, topics, licencia y social preview.
+2. Pages responde en `https://ete-okkk.github.io/GTABridge/`.
+3. Los dos paquetes están en nuget.org y la plantilla instala desde una máquina limpia.
+4. El release `v1.0.0` existe y el zip lleva el loader.
+5. Un mod creado solo con la documentación publicada compila, despliega y se ve en partida.
+6. Hay canal de soporte anunciado (Issues/Discussions + Discord) y la prueba del junior está
+   anotada.

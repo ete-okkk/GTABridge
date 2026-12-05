@@ -44,6 +44,8 @@ dotnet build -t:Deploy
 
 ## Soporte
 
-El repositorio de código es privado y el proyecto no acepta contribuciones. Los bugs y las dudas se
-atienden en el Discord del proyecto; la invitación se publica en esta página cuando está disponible.
-Al reportar, adjunta el log de `GTABridge\logs\` y los pasos para reproducirlo.
+El proyecto es público para leer y usar, pero **no acepta contribuciones** (sin pull requests).
+Bugs en [GitHub Issues](https://github.com/ete-okkk/GTABridge/issues), dudas en
+[GitHub Discussions](https://github.com/ete-okkk/GTABridge/discussions) y el Discord del proyecto
+cuando esté disponible. Al reportar, adjunta el log de `GTABridge\logs\` y los pasos para
+reproducirlo.

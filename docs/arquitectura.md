@@ -388,8 +388,8 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - **`Settings.Reload<T>(instancia)`** relee el JSON sobre un objeto existente; solo toca las claves
   presentes (una clave borrada del JSON conserva el último valor, no vuelve al default). Se llama en
   el hilo del juego, desde `OnTick` o tras una tecla, nunca desde el watcher.
-- **`docs/web` como artefacto**: mientras Pages no esté disponible para el repo privado, la CI sube
-  `docs/web` como `api-site`; el workflow `pages.yml` publica solo cuando el repo sea público.
+- **`docs/web` como artefacto**: la CI sube `docs/web` como `api-site` en cada run y el workflow
+  `pages.yml` lo publica en GitHub Pages (`https://ete-okkk.github.io/GTABridge/`).
 - La validación manual de guardado/cutscene/Wasted la cubre el **smoke guiado** (`GTABRIDGE_SMOKE=guided`,
   M2): no fuerza el estado del juego, imprime el checklist y registra los eventos que el jugador
   provoca, para adjuntarlos a un reporte.

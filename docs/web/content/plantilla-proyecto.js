@@ -18,35 +18,35 @@ mano.</p>
   bits), con <b>C# 7.3</b>.
 </div>
 
-<div class="callout warn">
-  <span class="callout-title">Todavía no está en nuget.org</span>
-  <code>dotnet new install GTABridge.VC.Templates</code> falla porque el paquete no existe en
-  nuget.org, y el proyecto generado falla en <code>dotnet restore</code> con <code>NU1101</code>.
-  Genera los paquetes locales y usa el <code>.nupkg</code> de <code>artifacts\</code>.
+<div class="callout tip">
+  <span class="callout-title">Instalación desde nuget.org</span>
+  <code>GTABridge.VC</code> y <code>GTABridge.VC.Templates</code> están publicados. Basta con
+  instalar la plantilla y crear el proyecto.
 </div>
 
 <h2>1. Crear el proyecto</h2>
 ${Docs.bash`
-.\pack.ps1
-$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
-    Sort-Object LastWriteTime | Select-Object -Last 1
-dotnet new install $tpl.FullName
-
+dotnet new install GTABridge.VC.Templates
 dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
 cd MiMod
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins
 dotnet build -t:Deploy
 `}
+<p>Si trabajas desde un clon del SDK, genera los paquetes locales e instala la plantilla desde
+<code>artifacts\</code>:</p>
+${Docs.bash`
+.\pack.ps1
+$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
+    Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet new install $tpl.FullName
+dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
+`}
 <p>La plantilla genera <code>MiMod.csproj</code>, <code>Plugin.cs</code>, <code>.gitignore</code>,
 <code>local.props.example</code> y <code>README.md</code>. El assembly sale como
 <code>MiMod.net.dll</code>: el loader solo carga <code>*.net.dll</code>.</p>
 <p>El <code>.csproj</code> añade <code>..\artifacts</code> como fuente adicional <b>solo si la
-carpeta existe</b>, así que un proyecto creado en la <b>raíz</b> del repo restaura
-<code>GTABridge.VC</code> sin tocar la configuración global de NuGet. Si creas el proyecto en otra
-carpeta, pasa la ruta absoluta:</p>
-${Docs.bash`
-dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
-`}
+carpeta existe</b>; si creas el proyecto fuera del repo y quieres usar esos paquetes locales, pasa
+la ruta con <code>--Artifacts C:\ruta\al\SDK\artifacts</code>.</p>
 
 <h2>2. Estructura</h2>
 ${Docs.text`

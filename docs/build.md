@@ -327,11 +327,23 @@ public class MiMod : VCPlugin
 `GTABridge.xml` se genera **solo al empaquetar** (con `NoWarn=1591`), no en el build normal: la
 cobertura completa de sumarios llega en la Fase 4.
 
-### Onboarding sin publicar (máquina limpia)
+### Onboarding desde nuget.org (recomendado)
 
-`GTABridge.VC` y `GTABridge.VC.Templates` devuelven **404** en nuget.org, así que un
-`dotnet restore` normal falla con `NU1101: No se encuentra el paquete GTABridge.VC`. El flujo
-completo, en orden, desde el repo:
+```powershell
+dotnet new install GTABridge.VC.Templates
+dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
+cd MiMod
+Copy-Item local.props.example local.props
+dotnet build -t:Deploy
+```
+
+El proyecto restaura `GTABridge.VC` de nuget.org; no hace falta `artifacts\`.
+
+### Onboarding con paquetes locales (repo o sin conexión)
+
+Si trabajas con un build local del SDK (o no hay red), `GTABridge.VC` y
+`GTABridge.VC.Templates` se generan con `pack.ps1` y se instalan desde `artifacts\`. El flujo
+completo, en orden:
 
 ```powershell
 .\pack.ps1                                      # artifacts\GTABridge.VC.*.nupkg
@@ -355,22 +367,9 @@ añade la fuente si la carpeta existe:
 </PropertyGroup>
 ```
 
-No hay `nuget.config`: no se toca la configuración global de NuGet, y cuando el paquete esté en
-nuget.org el proyecto restaura de allí aunque `artifacts\` no exista. El resto de dependencias
-(`EasyHook`, `System.*`) siguen viniendo de nuget.org; "offline" aquí significa *sin publicar
-GTABridge*, no sin red.
-
-### Onboarding desde nuget.org (cuando esté publicado)
-
-```powershell
-dotnet new install GTABridge.VC.Templates
-dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
-cd MiMod
-Copy-Item local.props.example local.props
-dotnet build -t:Deploy
-```
-
-El proyecto restaura `GTABridge.VC` de nuget.org; no hace falta `artifacts\`.
+No hay `nuget.config`: no se toca la configuración global de NuGet, y el proyecto restaura de
+nuget.org cuando `artifacts\` no existe. El resto de dependencias (`EasyHook`, `System.*`) siguen
+viniendo de nuget.org; "offline" aquí significa *sin publicar GTABridge*, no sin red.
 
 ---
 
@@ -419,8 +418,11 @@ que `try/catch` **no** captura. Los tamaños de esos tipos se comprueban con sus
 
 El script exige árbol limpio y rama `master`, comprueba que existe el loader precompilado, pasa los
 tests, empaqueta con `pack.ps1`, deja `artifacts\GTABridge.VC-<versión>.zip` (runtime completo + el
-loader de `GTABridgeLoader\prebuilt\` + los mods de ejemplo) y, opcionalmente, etiqueta y abre el
-borrador en GitHub.
+loader de `GTABridgeLoader\prebuilt\` + los mods de ejemplo) y, opcionalmente, etiqueta y publica el
+tag. Con `-Publish` empuja el tag y abre el borrador de release en GitHub con `gh`, adjuntando el zip
+y los `.nupkg`; las notas se revisan y se publican a mano.
+
+> La rama de este worktree puede no llamarse `master`: pasa `-Branch "ete-okkk/SDK"` (o la tuya).
 
 Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
 
