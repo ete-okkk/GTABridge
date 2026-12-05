@@ -327,8 +327,20 @@ if ($Push) {
     }
     else {
         if ($state.Upstream) {
-            Say "git push ($($state.Branch) -> $($state.Upstream))" "Cyan"
-            & git -C $state.Path push
+            # La rama local puede llamarse distinto que su upstream (p.ej. ete-okkk/SDK ->
+            # origin/master). `git push` a secas falla con push.default=simple; usar el
+            # refspec explicito del upstream configurado.
+            $ref = "refs/heads/" + $state.Branch
+            $upRemote = ([string](@(& git -C $state.Path for-each-ref `
+                --format='%(upstream:remotename)' $ref 2>$null))[0]).Trim()
+            $upRef = ([string](@(& git -C $state.Path for-each-ref `
+                --format='%(upstream:remoteref)' $ref 2>$null))[0]).Trim()
+            $upBranch = $upRef -replace '^refs/heads/', ''
+            if (-not $upRemote) { $upRemote = $Remote }
+            if (-not $upBranch) { $upBranch = $Branch }
+
+            Say "git push $upRemote HEAD:$upBranch" "Cyan"
+            & git -C $state.Path push $upRemote "HEAD:$upBranch"
         }
         else {
             Say "git push -u $Remote HEAD:$Branch" "Cyan"
