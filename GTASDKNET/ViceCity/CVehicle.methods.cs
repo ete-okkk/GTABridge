@@ -99,6 +99,46 @@ namespace GTASDK.ViceCity
                         "No es un modelo de vehículo (CModelInfo.GetVehicleModelType devolvió VEHICLE_INVALID).");
             }
         }
+
+        /// <summary>
+        /// Removes the vehicle from the world and frees it (<c>DELETE_CAR</c>, 0x00A6).
+        ///
+        /// <para>
+        /// A raw wrapper has no SCM handle, so it is computed from the vehicle pool
+        /// (<see cref="CPool.GetRef"/>) and the game's own delete command is used: that command
+        /// calls <c>CWorld::Remove</c>, destroys the object and returns the slot to the pool.
+        /// Calling only <see cref="CWorld.Remove"/> leaves the slot occupied and the game
+        /// crashes on exit (§5.31 of <c>docs/gameplay-implementacion.md</c>).
+        /// </para>
+        ///
+        /// <para>
+        /// Only for vehicles this mod created and the game is not using (not the player's
+        /// current car and not a mission-owned vehicle). Entities created through
+        /// <c>GTASDK.Gameplay</c> should use <c>Car.Delete()</c> instead.
+        /// </para>
+        /// </summary>
+        public void Delete()
+        {
+            int address = BaseAddress;
+            if (address == 0 || !IsValid)
+                return;
+
+            CPool pool = CPools.VehiclePool;
+            if (pool != null)
+            {
+                int index = pool.GetIndex((IntPtr)address);
+                if (index >= 0 && index < pool.m_nSize && !pool.IsFreeSlotAtIndex(index))
+                {
+                    Scripting.InvokeVoid((short)ScriptCommands.DELETE_CAR,
+                        pool.GetRef((IntPtr)address));
+                    return;
+                }
+            }
+
+            // Defensive fallback: the pointer is valid but not in the vehicle pool. At least
+            // detach it so it stops being processed, without touching a pool that is not ours.
+            CWorld.Remove(this);
+        }
     }
 
 }

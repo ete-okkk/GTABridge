@@ -252,7 +252,8 @@ pelearse con el front-end ni con el modo ventana. Es la pieza que hoy obliga a l
    scopes a la vez (profundidad 2 y vuelta a 0), `UiMode` cerrado por `MissionScope` y
    `Wasted`/`Busted` con reanudación de la demo.
 4. **Guardar/cargar y salir**: ✅ cargar validado (`_090606.log`, 09:08:52) sin cursor fantasma;
-   el AV al cerrar **con F7** es el preexistente de `SpawnVehicle` (§5.31), probado sin smoke.
+   el AV al cerrar **con F7** era el de `SpawnVehicle` (§5.31), resuelto el 2026-12-04 con
+   `CVehicle.Delete()` (`gtasdk-2026-12-04_214638.log`, cierre sin `crash-*`).
 5. **Contextos**: ✅ a pie, en coche (look con ratón) y **durante una cutscene** (2026-12-04,
    `gtasdk-2026-12-04_204914.log`). El primer intento (`_113654.log`) no valía porque el tour
    bloqueaba el bucle y la X solo llegaba como evento; la demo **0.9.1** trae **F10** (cutscene
@@ -477,7 +478,8 @@ sin bloquear:
    `gtasdk-2026-12-04_205439.log` (`SMOKE OK`, `238.0 B/frame`, 0 fallos). Lecturas de
    `Cutscene`, `Camera.IsWidescreen`, `Streaming.GetNameOfVehicleModel`,
    `Weapon.GetModel/GetTypeForModel`, `World.CurrentWeather` y `World.Random*InSphere` sin AV.
-   El AV al cerrar después es el de `Game.SpawnVehicle` (§5.31), no de estas lecturas.
+   El AV al cerrar después era el de `Game.SpawnVehicle` (§5.31), resuelto con
+   `CVehicle.Delete()` el 2026-12-04 (`gtasdk-2026-12-04_214638.log`, sin `crash-*`).
 4. **Despliegue de los otros ejemplos.** `VCGameplayDemo` ya no molesta, pero el juego sigue
    cargando `VCTest`, `VCTrainer`, `VCGameDemo` y `VCVehicleSpawner`. Decidir si se quedan en
    el `Deploy` por defecto o se sacan a `_disabled_plugins_`/un perfil de pruebas; sus teclas

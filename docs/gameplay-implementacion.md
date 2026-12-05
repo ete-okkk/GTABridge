@@ -964,6 +964,14 @@ Al cerrar por el menú después de **F7**, `crash-20261203-203357`: AV `0xC00000
 de cierre de la partida con los vehículos que crea el smoke (que se sacan del mundo pero dejan el
 slot de la pool hasta salir), no del hook del ratón. Queda como deuda aparte.
 
+**Resuelto el 2026-12-04** (`gtasdk-2026-12-04_214638.log`). El smoke ya no hace `CWorld.Remove`
+y deja el slot: cada vehículo se borra con el nuevo **`CVehicle.Delete()`**, que valida que el
+puntero esté en `CPools.VehiclePool`, calcula el handle SCM con `CPool.GetRef` y ejecuta
+**`DELETE_CAR` (0x00A6)**, la ruta del propio juego (`CWorld::Remove` + destructor + slot a la
+pool). Resultado: `SMOKE OK`, `238,0 B/frame` y cierre por el menú **sin carpeta `crash-*`
+nueva**; la AV de `0x006657E8` no ha vuelto. El smoke deja un breadcrumb
+`smoke: CVehicle.Delete @0x...` antes del borrado por si reaparece.
+
 ### 5.32 Los botones del ratón: `0x94D788` + fusión con `GetAsyncKeyState`
 
 `CPad::UpdateMouse` (0x4AD820) escribe los siete botones en `0x94D788..0x94D78E`

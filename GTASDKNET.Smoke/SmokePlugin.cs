@@ -676,14 +676,12 @@ namespace GTASDKNET.Smoke
             CVehicle car = Game.SpawnVehicle("infernus");
             Check("Game.SpawnVehicle('infernus') -> CAutomobile",
                 car != null && car.GetType() == typeof(CAutomobile), 0);
-            if (car != null)
-                CWorld.Remove(car);
+            ReleaseVehicle(car);
 
             CVehicle bike = Game.SpawnVehicle("pcj600");
             Check("Game.SpawnVehicle('pcj600') -> CBike",
                 bike != null && bike.GetType() == typeof(CBike), 0);
-            if (bike != null)
-                CWorld.Remove(bike);
+            ReleaseVehicle(bike);
 
             Check("Game.SpawnVehicle('no-existe') devuelve null",
                 Game.SpawnVehicle("no-existe") == null, 0);
@@ -692,12 +690,37 @@ namespace GTASDKNET.Smoke
         }
 
         /// <summary>
-        /// Streams <paramref name="model"/>, creates it with <paramref name="create"/>,
-        /// detaches it from the world and checks the resulting subclass.
+        /// Deletes a vehicle the smoke created and returns its pool slot. <see cref="CWorld.Remove"/>
+        /// alone leaves the slot occupied and gta-vc.exe AVs on exit (§5.31); <see cref="CVehicle.Delete"/>
+        /// goes through <c>DELETE_CAR</c>, which is the game's own path.
+        /// </summary>
+        private void ReleaseVehicle(CVehicle vehicle)
+        {
+            if (vehicle == null)
+                return;
+
+            try
+            {
+                // Rule 13: leave the address before the native delete, so an AV names it.
+                Diagnostics.Breadcrumb("smoke: CVehicle.Delete @0x" +
+                    vehicle.BaseAddress.ToString("X"));
+                vehicle.Delete();
+            }
+            catch (Exception ex)
+            {
+                Check("borrar vehiculo", false, 0);
+                Report("borrar vehiculo lanzo " + ex.GetType().Name + ": " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Streams <paramref name="model"/>, creates it with <paramref name="create"/>, checks the
+        /// resulting subclass and deletes it through <c>DELETE_CAR</c> (the pool slot is freed).
         /// </summary>
         private void CheckVehicleClass(string model, Func<int, byte, CVehicle> create,
             string expected, byte createdBy)
         {
+            CVehicle vehicle = null;
             try
             {
                 int id;
@@ -723,7 +746,7 @@ namespace GTASDKNET.Smoke
                 Diagnostics.Breadcrumb("smoke: creando " + model + " (#" + id + ") como " + expected);
                 Report("creando '" + model + "' (#" + id + ") como " + expected + "...");
 
-                CVehicle vehicle = create(id, createdBy);
+                vehicle = create(id, createdBy);
                 if (vehicle == null || vehicle.BaseAddress == 0)
                 {
                     Check("crear '" + model + "'", false, 0);
@@ -731,10 +754,6 @@ namespace GTASDKNET.Smoke
                 }
 
                 vehicle.State = 4; // abandonado por el jugador
-
-                // Detached from the world immediately: the run must not leave cars
-                // around the player. The pool slot stays until the game exits.
-                CWorld.Remove(vehicle);
 
                 string actual = vehicle.GetType().Name;
                 Check("crear '" + model + "' (#" + id + ") -> " + actual, actual == expected, 0);
@@ -749,6 +768,13 @@ namespace GTASDKNET.Smoke
             catch (Exception ex)
             {
                 Check("crear '" + model + "' lanzo " + ex.GetType().Name, false, 0);
+            }
+            finally
+            {
+                // DELETE_CAR lo saca del mundo y devuelve el slot a la pool. Antes solo se
+                // hacia CWorld.Remove: el slot quedaba ocupado y gta-vc.exe daba AV al salir
+                // (§5.31 de docs/gameplay-implementacion.md).
+                ReleaseVehicle(vehicle);
             }
         }
 

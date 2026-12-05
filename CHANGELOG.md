@@ -19,6 +19,12 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `gtasdk-2026-12-04_205439.log` (demo 0.9.1); las lecturas de `Cutscene`,
   `Camera.IsWidescreen`, `Streaming.GetNameOfVehicleModel`, `Weapon.GetModel`/`GetTypeForModel`,
   `World.CurrentWeather` y `World.Random*InSphere` sin AV.
+- **`CVehicle.Delete()` y cierre limpio tras F7.** El AV de `gta-vc.exe` al cerrar después del
+  smoke (§5.31) era porque los vehículos se sacaban con `CWorld.Remove` y dejaban su slot en la
+  pool. Ahora `CVehicle.Delete()` valida que el puntero esté en `CPools.VehiclePool`, calcula el
+  handle SCM con `CPool.GetRef` y ejecuta `DELETE_CAR` (`0x00A6`), la ruta del propio juego; el
+  smoke lo usa en las 6 clases y en `Game.SpawnVehicle`. `gtasdk-2026-12-04_214638.log`:
+  `SMOKE OK`, **238,0 B/frame** y cierre por el menú sin carpeta `crash-*`.
 
 ### Cutscenes, clases restantes y extras (Fase 2, cerrada en partida el 2026-12-04)
 
