@@ -26,7 +26,7 @@ docs/verificacion.md       ← método de verificación contra gta-vc.exe
 docs/compatibilidad.md     ← builds, SO, ASI, Windowed Mode
 docs/ejemplos.md           ← mods y herramientas de ejemplo (teclas y estado)
 docs/depuracion.md         ← attach, breakpoints, AV nativa, minidump
-PLAN.md                    ← qué está hecho y qué sigue (fases 1–4)
+PLAN.md                    ← qué está hecho y qué sigue (fases 1–5)
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
 Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
 dev.ps1                    ← bucle de desarrollo: vigila, compila, despliega y relanza el juego

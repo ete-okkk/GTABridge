@@ -48,8 +48,11 @@ y sus métodos llaman a las funciones del binario.
 - Descartado por decisión: hot-reload real (sin AppDomain aislado no se puede recargar un assembly;
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
-- **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
-  backlog en [`TASKS.md`](TASKS.md). La **guía de migración Sanny → GTABridge** quedó **publicada el
+- **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-05). Plan en
+  [`docs/studio.md`](docs/studio.md) y checklist en [`TASKS.md`](TASKS.md) §7.3: GUI WinForms que
+  crea, lista, compila, despliega y lanza plugins eligiendo la versión del paquete.
+- **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
+  quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
   contra el SDK fuera del juego). El **estado `Verified` por comando** y el **smoke por familia**
   quedaron **cerrados en partida el 2026-12-05** (§6.17 de la bitácora,
@@ -273,7 +276,8 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
 | Git, ramas y worktrees: sincronización, push y hooks | [`docs/git-worktrees.md`](docs/git-worktrees.md) |
 | Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
-| Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
+| Plan del proyecto: qué está hecho y qué sigue (fases 1–5 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
+| GTABridge Studio: plan, arquitectura, flujos y criterios de cierre | [`docs/studio.md`](docs/studio.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |
 | Publicación: checklist operativa, repo público, paquetes y verificación | [`docs/publicacion.md`](docs/publicacion.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |

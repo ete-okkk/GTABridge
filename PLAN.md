@@ -591,6 +591,29 @@ porque no tienen opcode de «no necesario».
 - Criterio de cierre cumplido: lo marcado sigue vivo al cerrar el scope, lo `Delete` desaparece en
   el frame siguiente y no queda handle colgante. El despawn por distancia lo gestiona el juego.
 
+### 2.8 Fase 5 — GTABridge Studio (2026-12-05)
+
+**Objetivo:** que un modder pueda crear, listar, compilar, desplegar y lanzar sus plugins sin
+escribir comandos, eligiendo la **versión del paquete**, sin perder el camino CLI. Plan completo,
+arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASKS.md`](TASKS.md)
+§7.3.
+
+- **Qué es:** aplicación WinForms (`net8.0-windows`, framework-dependent con
+  `RollForward=LatestMajor`) en `tools/Studio/`, con `Core` net8 testeable, UI fina y tests xUnit.
+  Fuera de `GTABridge.Managed.slnf`, como `tools/Generator`.
+- **Decisiones cerradas:** GTA III y San Andreas **deshabilitados** en el combo (siguen congelados);
+  distribución **solo zip en el release**; la GUI **parchea** la versión del `.csproj` (la plantilla
+  no cambia); versionado **independiente** (`0.1.0`); UI en español.
+- **P0:** asistente (nombre, autor, carpeta, juego, versión), lista de proyectos con
+  compilar/desplegar/jugar, panel de salida, elevación UAC con reanudación, cierre del juego antes de
+  desplegar, verificación de la versión resuelta y limpieza de la caché HTTP de NuGet si no coincide.
+- **Criterio de cierre:** desde un juego sin artefactos del SDK, plantilla desinstalada y caché vacía,
+  Studio crea y despliega `MiPlugin` con 1.0.1 y el juego arranca con `hooks: 11` y `loaded MiPlugin`;
+  al reabrir Studio el proyecto sigue en la lista; la creación por CLI no cambia.
+- **Fuera de P0:** pestaña «Juego» (activar/desactivar `.net.dll`), tail del log, *Dev loop* y
+  *Cambiar versión* (P1); página web y actualizaciones (P2).
+- **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
+
 ---
 
 ## 3. Qué significa "hecho" (para todas las fases)
