@@ -30,7 +30,7 @@
     <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
     <PackageTags>gta;vice-city;modding;template;dotnet-new</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/ete-okkk/GTABridge</PackageProjectUrl>
+    <PackageProjectUrl>https://ete-okkk.github.io/GTABridge/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ete-okkk/GTABridge</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>

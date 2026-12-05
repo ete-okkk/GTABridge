@@ -41,6 +41,13 @@ try {
     $outDir = Join-Path $root $Output
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
+    # Con version explicita se borra el paquete previo: `dotnet pack` es incremental y, si el
+    # proyecto no cambio, reutiliza el .nupkg con el commit/metadatos viejos.
+    if ($Version) {
+        Get-ChildItem $outDir -Filter "GTABridge.*.$Version.nupkg" -ErrorAction SilentlyContinue |
+            Remove-Item -Force
+    }
+
     Write-Host "[pack] GTABridge.VC" -ForegroundColor Cyan
     $loader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
     if (-not (Test-Path $loader)) {
