@@ -472,10 +472,12 @@ sin bloquear:
    `CutsceneObject.AttachToBone`/`AttachToComponent`/`AttachToVehicle` y `SetAnim`;
    `Debugger.Enable`/`Disable`; `ObjectPath.Start`/`SetSpeed`/`SetPosition` (estos últimos
    necesitan una ruta grabada por una misión).
-3. ✅ **Smoke `CheckPhase2`** (cerrado el 2026-12-04). Pasada con **F7** y la demo 0.9.0 en
-   `gtasdk-2026-12-04_204602.log`: `SMOKE OK`, `214.2 B/frame`, y las lecturas de `Cutscene`,
-   `Camera.IsWidescreen`, `Streaming.GetNameOfVehicleModel`, `Weapon.GetModel/GetTypeForModel`,
-   `World.CurrentWeather` y `World.Random*InSphere` sin AV.
+3. ✅ **Smoke `CheckPhase2`** (cerrado el 2026-12-04). Pasadas con **F7**: demo 0.9.0 en
+   `gtasdk-2026-12-04_204602.log` (`SMOKE OK`, `214.2 B/frame`) y demo 0.9.1 en
+   `gtasdk-2026-12-04_205439.log` (`SMOKE OK`, `238.0 B/frame`, 0 fallos). Lecturas de
+   `Cutscene`, `Camera.IsWidescreen`, `Streaming.GetNameOfVehicleModel`,
+   `Weapon.GetModel/GetTypeForModel`, `World.CurrentWeather` y `World.Random*InSphere` sin AV.
+   El AV al cerrar después es el de `Game.SpawnVehicle` (§5.31), no de estas lecturas.
 4. **Despliegue de los otros ejemplos.** `VCGameplayDemo` ya no molesta, pero el juego sigue
    cargando `VCTest`, `VCTrainer`, `VCGameDemo` y `VCVehicleSpawner`. Decidir si se quedan en
    el `Deploy` por defecto o se sacan a `_disabled_plugins_`/un perfil de pruebas; sus teclas

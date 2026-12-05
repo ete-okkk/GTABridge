@@ -14,10 +14,11 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   (`gtasdk-2026-12-04_204914.log`): `UiMode: activo (cutscene=si, running=True, time=833 ms)`,
   cierre `Visible=False Captured=False` y `Cutscene.Clear()` sin AV. Con esto **la Fase 3 no
   tiene pendientes**.
-- **Smoke `CheckPhase2` pasado con F7** y el SDK final (`gtasdk-2026-12-04_204602.log`):
-  `SMOKE OK` y **214,2 B/frame**; las lecturas de `Cutscene`, `Camera.IsWidescreen`,
-  `Streaming.GetNameOfVehicleModel`, `Weapon.GetModel`/`GetTypeForModel`, `World.CurrentWeather`
-  y `World.Random*InSphere` sin AV.
+- **Smoke `CheckPhase2` pasado con F7** y el SDK final: `SMOKE OK` y **214,2 B/frame** en
+  `gtasdk-2026-12-04_204602.log` (demo 0.9.0) y **238,0 B/frame** en
+  `gtasdk-2026-12-04_205439.log` (demo 0.9.1); las lecturas de `Cutscene`,
+  `Camera.IsWidescreen`, `Streaming.GetNameOfVehicleModel`, `Weapon.GetModel`/`GetTypeForModel`,
+  `World.CurrentWeather` y `World.Random*InSphere` sin AV.
 
 ### Cutscenes, clases restantes y extras (Fase 2, cerrada en partida el 2026-12-04)
 
