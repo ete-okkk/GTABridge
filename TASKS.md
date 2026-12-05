@@ -4,13 +4,16 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
 > de trabajo.
 >
-> **Última actualización:** 2026-12-05. La **1.0.1** está publicada, la **1.0.0 deslistada**, el
-> release **`v1.0.1`** publicado y la **prueba del junior** pasada en limpio (~2 min 20 s). La Fase 4
-> queda **cerrada**.
+> **Última actualización:** 2026-12-05. **GTABridge Studio 0.1.0 (P0)** implementado: 87 tests
+> verdes, `pack-studio.ps1` y zip generado, y prueba en partida **desde cero** (sin `GTABridge\`, sin
+> loader, sin `EasyHook*.dll`, plantilla desinstalada y caché NuGet vacía): `version 1.0.1 |
+> fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo')
+> cerrado: 2 entidades, 1 modelos` (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`).
+> La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
-> **Siguiente tarea:** **Fase 5 — GTABridge Studio**. El plan completo está en
-> [`docs/studio.md`](docs/studio.md); el checklist accionable es §7.3. La evidencia del junior y de
-> la 1.0.1 sigue en §6.2.
+> **Siguiente tarea:** primera pasada remota de CI para Studio y después **P1** (§7.5): pestaña
+> «Juego», tail del log, *Dev loop* y *Cambiar versión*. El checklist P0 y su evidencia están en
+> §7.3–§7.4.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -203,42 +206,49 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 
 ### 7.3 P0 — checklist (detalle en `docs/studio.md` §12)
 
-- [ ] **S0.1** Esqueleto: `Core` (net8), `Studio` (net8-windows) y `Tests` (xUnit) compilan; un test
-  trivial verde; los tres fuera de `GTABridge.Managed.slnf`.
-- [ ] **S0.2** Catálogo de versiones desde
+- [x] **S0.1** Esqueleto: `Core` (net8), `Studio` (net8-windows) y `Tests` (xUnit) compilan; un test
+  trivial verde; los tres fuera de `GTABridge.Managed.slnf`. (`tools/Studio/`.)
+- [x] **S0.2** Catálogo de versiones desde
   `api.nuget.org/v3-flatcontainer/gtabridge.vc/index.json`, con «última (1.\*)» por defecto, entrada
   manual, caché y `1.0.0` marcada como no recomendada. Tests.
-- [ ] **S0.3** Parcheo del `.csproj` (`1.*` → versión elegida, con BOM/CRLF) y escritura de
+- [x] **S0.3** Parcheo del `.csproj` (`1.*` → versión elegida, con BOM/CRLF) y escritura de
   `local.props`. Tests, incluido el error claro si no encuentra el `PackageReference`.
-- [ ] **S0.4** Runner de `dotnet`: `ArgumentList`, salida en streaming, código de salida y
-  cancelación con árbol de procesos. Tests.
-- [ ] **S0.5** `GameInstall`: localiza `gta-vc.exe`, normaliza la carpeta de plugins, prueba de
-  escritura, detección/cierre del proceso y lanzamiento con `GTABRIDGE_CONSOLE=0`. Tests.
-- [ ] **S0.6** Almacén `%LOCALAPPDATA%\GTABridge\Studio\projects.json` (ajustes + proyectos, JSON
-  corrupto → respaldo). Tests.
-- [ ] **S0.7** Orquestación de creación: instalar la plantilla de la misma versión, `dotnet new`,
+- [x] **S0.4** Runner de `dotnet`: `ArgumentList`, salida en streaming, código de salida y
+  cancelación con árbol de procesos. Tests con `cmd.exe` y cancelación real.
+- [x] **S0.5** `GameInstall`: localiza `gta-vc.exe`, normaliza la carpeta de plugins, prueba de
+  escritura, detección/cierre del proceso y lanzamiento con `GTABRIDGE_CONSOLE=0`. Tests de
+  resolución, tamaño y permisos.
+- [x] **S0.6** Almacén `%LOCALAPPDATA%\GTABridge\Studio\projects.json` (ajustes + proyectos, JSON
+  corrupto → respaldo). Tests de ida y vuelta, corrupción y deduplicación.
+- [x] **S0.7** Orquestación de creación: instalar la plantilla de la misma versión, `dotnet new`,
   parchear, `local.props`, build, verificación de la versión resuelta y limpieza de caché HTTP si no
-  coincide. Tests con runner falso.
-- [ ] **S0.8** Ventana principal: lista, botones, panel de salida y barra de estado.
-- [ ] **S0.9** Asistente de creación (nombre, autor, carpeta, juego, versión, resumen de comandos) y
+  coincide. Tests con runner falso, incluida la plantilla ya instalada (código 106).
+- [x] **S0.8** Ventana principal: lista, botones, panel de salida y barra de estado.
+- [x] **S0.9** Asistente de creación (nombre, autor, carpeta, juego, versión, resumen de comandos) y
   reanudación tras elevar con `--resume`.
-- [ ] **S0.10** Compilar/desplegar/jugar desde la lista, cerrando el juego si está abierto.
-- [ ] **S0.11** Ajustes y lanzador de editor (VS Code → Visual Studio → Explorador).
-- [ ] **S0.12** `pack-studio.ps1`, pasos de CI (`-warnaserror` + `dotnet test` + `publish` +
-  artifact) y asset en `release.ps1`.
-- [ ] **S0.13** Prueba en partida desde cero y documentación al día (`README`, `#/quickstart`,
-  `docs/studio.md`, `AGENTS.md`, `TASKS.md`, `CHANGELOG`).
+- [x] **S0.10** Compilar/desplegar/jugar desde la lista, cerrando el juego si está abierto.
+  Verificado con clics reales sobre `MiPlugin` (build 1,9 s; deploy y `Jugar` arrancaron el juego).
+- [x] **S0.11** Ajustes y lanzador de editor (VS Code → Visual Studio → Explorador).
+- [x] **S0.12** `pack-studio.ps1`, pasos de CI (`-warnaserror` + `dotnet test` + `publish` +
+  artifact) y asset en `release.ps1`. CI añadida; **pendiente la primera pasada remota**.
+- [x] **S0.13** Prueba en partida desde cero y documentación al día (`README`, `#/quickstart`,
+  `docs/studio.md`, `AGENTS.md`, `TASKS.md`, `CHANGELOG`). Evidencia en la cabecera y en §7.4.
 
 ### 7.4 Criterio de cierre de P0
 
-1. Con el juego **sin** `GTABridge\`, sin `GTABridgeLoader.asi`, sin `EasyHook*.dll`, plantilla
-   desinstalada y caché NuGet vacía, Studio crea `MiPlugin` para VC con la versión **1.0.1**, lo
-   despliega y arranca el juego.
-2. En partida: `version 1.0.1 | hooks: 11`, `loaded MiPlugin` y el plugin funciona (ped/blip/texto
-   del tutorial), sin AV.
-3. Al reabrir Studio el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
-4. La creación por CLI (los comandos del tutorial) sigue funcionando igual.
-5. Tests y CI verdes; `docs/studio.md` sin decisiones abiertas.
+1. [x] ~~Con el juego **sin** `GTABridge\`, sin `GTABridgeLoader.asi`, sin `EasyHook*.dll`, plantilla
+   desinstalada y caché NuGet vacía (`NUGET_PACKAGES` a una carpeta nueva), Studio crea `MiPlugin`
+   para VC con la versión **1.0.1**, lo despliega y arranca el juego.~~ (25,9 s la primera vez.)
+2. [x] ~~En partida: `version 1.0.1 | fingerprint: exact | hooks: 11`, `loaded MiPlugin`, HUD del
+   plugin visible, ped con M4 y blip del tutorial (`Demo`) y limpieza automática
+   (`MissionScope('Demo') cerrado: 2 entidades, 1 modelos`), sin AV.~~
+3. [x] ~~Al reabrir Studio el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar*
+   funcionan (build 1,9 s; el deploy copió DLL + runtime + loader; `Jugar` arrancó el juego y cargó
+   `Demo` y `MiPlugin`).~~
+4. [x] ~~La creación por CLI (los comandos del tutorial) sigue funcionando igual: la plantilla
+   instalada se usa con `dotnet new` y `dotnet build -t:Deploy`.~~
+5. [ ] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 87/87 tests y build
+   `-warnaserror` verdes. **Pendiente:** primera ejecución de la CI remota con los pasos nuevos.
 
 ### 7.5 P1
 

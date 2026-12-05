@@ -37,6 +37,17 @@ jobs:
       - name: Test
         run: dotnet test GTABridge.Tests\GTABridge.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=tests.trx"
 
+      # Fase 5: Studio es una herramienta net8/WinForms, fuera de GTABridge.Managed.slnf.
+      - name: Build GTABridge Studio
+        run: dotnet build tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj -c Release --nologo -warnaserror
+
+      - name: Test GTABridge Studio
+        run: dotnet test tools\Studio\GTABridge.Studio.Tests\GTABridge.Studio.Tests.csproj -c Release --nologo --logger "trx;LogFileName=studio-tests.trx"
+
+      - name: Pack GTABridge Studio
+        shell: pwsh
+        run: .\pack-studio.ps1
+
       - name: API reference is up to date
         shell: pwsh
         run: |
@@ -93,8 +104,17 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: GTABridge.Tests/TestResults/**/*.trx
+          path: |
+            GTABridge.Tests/TestResults/**/*.trx
+            tools/Studio/GTABridge.Studio.Tests/TestResults/**/*.trx
           if-no-files-found: ignore
+
+      - name: Upload Studio
+        uses: actions/upload-artifact@v7
+        with:
+          name: studio
+          path: artifacts/GTABridge.Studio-*.zip
+          if-no-files-found: error
 
       - name: Upload packages
         uses: actions/upload-artifact@v7

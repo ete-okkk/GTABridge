@@ -42,6 +42,11 @@ Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 [`docs/compatibilidad.md`](docs/compatibilidad.md). What is done and what comes next:
 [`PLAN.md`](PLAN.md) and the task backlog [`TASKS.md`](TASKS.md).
 
+> **Prefer not to use the terminal?** **GTABridge Studio** (Windows, .NET SDK 8+) creates, lists,
+> builds, deploys and launches plugins with buttons. It ships as `GTABridge.Studio-<version>.zip` in
+> the release; see [`tools/Studio/README.md`](tools/Studio/README.md). The CLI below remains the
+> documented path.
+
 ## Install
 
 The NuGet package carries the SDK **and** `GTABridgeLoader.asi`, so one command leaves everything

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Logica de GTABridge Studio, sin UI.
+
+    El SDK del repo es net48/x86 (Directory.Build.props); esta herramienta sobrescribe el
+    TFM igual que tools/Generator. RollForward=LatestMajor permite ejecutarla en el
+    runtime instalado aunque el 8 no este presente.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>LatestMajor</RollForward>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <AssemblyName>GTABridge.Studio.Core</AssemblyName>
+    <RootNamespace>GTABridge.Studio.Core</RootNamespace>
+    <Version>0.1.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GTABridgeDeploy>false</GTABridgeDeploy>
+    <!-- Herramienta, no SDK: los analyzers de estilo no aportan y la CI exige -warnaserror. -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+</Project>

@@ -612,6 +612,9 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   al reabrir Studio el proyecto sigue en la lista; la creación por CLI no cambia.
 - **Fuera de P0:** pestaña «Juego» (activar/desactivar `.net.dll`), tail del log, *Dev loop* y
   *Cambiar versión* (P1); página web y actualizaciones (P2).
+- **Estado (2026-12-05):** **P0 implementado y verificado en partida** desde una instalación limpia
+  (`version 1.0.1`, `hooks: 11`, `loaded Demo`/`MiPlugin`, ped/blip y limpieza de `MissionScope`),
+  con 87 tests y `GTABridge.Studio-0.1.0.zip`. Queda la primera pasada remota de CI y P1.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

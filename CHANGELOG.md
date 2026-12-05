@@ -5,6 +5,18 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- **GTABridge Studio 0.1.0.** GUI WinForms (`tools/Studio/`) que crea, lista, compila, despliega y
+  lanza plugins de Vice City eligiendo la versión de `GTABridge.VC`. Incluye catálogo de versiones
+  con caché, parcheo del `.csproj` conservando BOM/CRLF, `local.props` automático, runner de
+  `dotnet` con streaming y cancelación, cierre del juego antes de desplegar, detección de permisos
+  con reanudación elevada (`--resume`), ajustes y lanzador de editor (VS Code/Visual Studio/
+  Explorador). Se publica como `GTABridge.Studio-<version>.zip` (framework-dependent, net8) con
+  `pack-studio.ps1`; CI y `release.ps1` lo incluyen. 87 tests de `Core` y modo
+  `--create-headless` para verificación. Probado en partida desde una instalación limpia:
+  `version 1.0.1 | hooks: 11`, `loaded Demo`/`MiPlugin` y limpieza de `MissionScope`.
+
 ### Arreglado
 
 - **README del paquete `GTABridge.VC.Templates`.** La 1.0.0 y la 1.0.1 llevan un README que

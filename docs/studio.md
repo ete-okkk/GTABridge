@@ -1,6 +1,10 @@
 # GTABridge Studio — plan de implementación
 
-> **Estado:** plan aprobado el 2026-12-05. Todavía **no hay código**.
+> **Estado:** **P0 implementado el 2026-12-05** (`tools/Studio/`, 87 tests, `pack-studio.ps1` y CI).
+> Verificado en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact |
+> hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
+> 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). Queda la
+> primera pasada remota de CI y el bloque P1 (§13).
 > **Versión objetivo:** Studio `0.1.0`, con versionado **independiente** del SDK.
 > **Backlog accionable:** [`TASKS.md`](../TASKS.md) §7.3. Este documento explica el diseño, las
 > decisiones y los criterios de cierre.
@@ -236,12 +240,13 @@ sí/no.
   ```
   dotnet build tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj -c Release -warnaserror
   dotnet test  tools\Studio\GTABridge.Studio.Tests\GTABridge.Studio.Tests.csproj -c Release
+  .\pack-studio.ps1
   ```
-  y `dotnet publish -c Release -r win-x64 --self-contained false -o artifacts\studio`, subiendo
-  `GTABridge.Studio-<ver>.zip` como artifact.
-- **`pack-studio.ps1`**: publica y comprime el zip en `artifacts\`. `-Version` opcional (por defecto
-  la del `.csproj`); `-Release` crea una release `studio-v<ver>` para cambios que no van con una
-  release del SDK.
+  y sube `artifacts/GTABridge.Studio-*.zip` como artifact (`studio`).
+- **`pack-studio.ps1`**: publica en `artifacts\studio-<ver>` (framework-dependent, `win-x64`),
+  anade README/LICENSE y comprime `artifacts\GTABridge.Studio-<ver>.zip`. `-Version` opcional (por
+  defecto la del `.csproj`); `-Release` crea el tag `studio-v<ver>` y `-Publish` lo sube y crea la
+  release de GitHub para cambios que no van con una release del SDK.
 - **`release.ps1`**: si `artifacts\GTABridge.Studio-*.zip` existe, lo añade a los assets de la
   release del SDK. Studio se actualiza sin obligar a subir el SDK.
 - **Documentación**: este documento; `README` y `#/quickstart` con un aviso de 3 líneas («¿prefieres
@@ -264,34 +269,35 @@ sí/no.
 
 ## 12. P0 — checklist y criterios
 
-- [ ] **S0.1** Esqueleto: los tres proyectos compilan, `Core` sin dependencias de UI, tests verdes
+- [x] **S0.1** Esqueleto: los tres proyectos compilan, `Core` sin dependencias de UI, tests verdes
   con un caso trivial.
-- [ ] **S0.2** Catálogo de versiones + tests (incluida la anotación de 1.0.0).
-- [ ] **S0.3** Parcheo del `.csproj` + `local.props` + tests.
-- [ ] **S0.4** Runner de `dotnet` con streaming, cancelación y tests.
-- [ ] **S0.5** `GameInstall`: localizar el exe, normalizar la carpeta de plugins, permisos, proceso y
+- [x] **S0.2** Catálogo de versiones + tests (incluida la anotación de 1.0.0).
+- [x] **S0.3** Parcheo del `.csproj` + `local.props` + tests.
+- [x] **S0.4** Runner de `dotnet` con streaming, cancelación y tests.
+- [x] **S0.5** `GameInstall`: localizar el exe, normalizar la carpeta de plugins, permisos, proceso y
   lanzamiento con `GTABRIDGE_CONSOLE=0` + tests.
-- [ ] **S0.6** Almacén de proyectos + tests.
-- [ ] **S0.7** Orquestación de creación (instalar plantilla, `dotnet new`, parchear, `local.props`,
+- [x] **S0.6** Almacén de proyectos + tests.
+- [x] **S0.7** Orquestación de creación (instalar plantilla, `dotnet new`, parchear, `local.props`,
   build, verificación de versión) con runner falso + tests.
-- [ ] **S0.8** Ventana principal: lista, botones y panel de salida.
-- [ ] **S0.9** Asistente + reanudación tras elevar.
-- [ ] **S0.10** Compilar/desplegar/jugar desde la lista, con cierre del juego y chequeo de caché.
-- [ ] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio, Explorador).
-- [ ] **S0.12** `pack-studio.ps1`, CI y asset del release.
-- [ ] **S0.13** Prueba en partida y documentación al día (`README`, `#/quickstart`, `AGENTS.md`,
+- [x] **S0.8** Ventana principal: lista, botones y panel de salida.
+- [x] **S0.9** Asistente + reanudación tras elevar.
+- [x] **S0.10** Compilar/desplegar/jugar desde la lista, con cierre del juego y chequeo de caché.
+- [x] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio, Explorador).
+- [x] **S0.12** `pack-studio.ps1`, CI y asset del release.
+- [x] **S0.13** Prueba en partida y documentación al día (`README`, `#/quickstart`, `AGENTS.md`,
   `TASKS.md`, `CHANGELOG`).
 
 **Criterio de cierre de P0:**
 
-1. En una máquina sin `GTABridge\`, sin `GTABridgeLoader.asi`, sin `EasyHook*.dll`, con la plantilla
-   desinstalada y la caché de NuGet vacía, Studio crea `MiPlugin` para VC con la versión **1.0.1**,
-   lo despliega y arranca el juego.
-2. En partida: `version 1.0.1 | hooks: 11`, `loaded MiPlugin`, y el plugin funciona (ped/blip/texto
-   del tutorial).
-3. Al reabrir Studio, el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
-4. La creación por CLI (los comandos del tutorial) sigue funcionando igual.
-5. Tests y CI verdes; sin AV ni excepciones no controladas.
+1. [x] En una máquina sin `GTABridge\`, sin `GTABridgeLoader.asi`, sin `EasyHook*.dll`, con la
+   plantilla desinstalada y la caché de NuGet vacía (`NUGET_PACKAGES` a una carpeta nueva), Studio
+   crea `MiPlugin` para VC con la versión **1.0.1**, lo despliega y arranca el juego (25,9 s).
+2. [x] En partida: `version 1.0.1 | fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, HUD
+   visible, ped con M4 y blip, y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`, sin AV.
+3. [x] Al reabrir Studio, el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar* funcionan.
+4. [x] La creación por CLI (los comandos del tutorial) sigue funcionando igual.
+5. [ ] Tests y CI verdes; sin AV ni excepciones no controladas. **Local:** 87/87 y `-warnaserror`
+   verdes; falta la primera pasada remota de CI.
 
 ## 13. P1 y P2
 
@@ -336,6 +342,16 @@ Evidencia esperada en `<juego>\GTABridge\logs\`:
 [GTABridge] version 1.0.1 | fingerprint: exact
 [GTABridge] ... hooks: 11 | plugins: N
 [GTABridge]   loaded MiPlugin
+```
+
+El mismo camino se puede recorrer sin clics (para CI o una comprobación rápida). Escribe un log con
+líneas `RESULT` y devuelve 0 si funciona:
+
+```powershell
+GTABridge.Studio.exe --create-headless --name MiPlugin --author Tester `
+  --parent "$env:USERPROFILE\Documents\GTABridge" `
+  --game "C:\Program Files (x86)\Grand Theft Auto Vice City" `
+  --version 1.0.1 --log "$env:TEMP\studio.log"
 ```
 
 Si algo falla, se anota en `TASKS.md` con el log y el comando exacto; no se marca S0.x como hecho sin

@@ -11,6 +11,13 @@ GTABridgeDocs.page({
 (no tocar el SDK), salta a <a href="#/plantilla-proyecto">Plantilla de proyecto</a>: <code>dotnet
 new gtabridge-plugin</code> + <code>dotnet build -t:Deploy</code>.</p>
 
+<div class="callout tip">
+  <span class="callout-title">¿Prefieres no usar la terminal?</span>
+  <b>GTABridge Studio</b> crea, lista, compila, despliega y lanza plugins con botones. Se descarga
+  como <code>GTABridge.Studio-0.1.0.zip</code> en el release de GitHub y necesita el SDK de .NET 8
+  o superior. La CLI de esta página sigue siendo el camino documentado.
+</div>
+
 <h2>Requisitos</h2>
 <ul>
   <li><b>Windows</b> (net48 solo compila en Windows).</li>

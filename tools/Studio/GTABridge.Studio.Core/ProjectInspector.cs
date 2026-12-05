@@ -1,0 +1,129 @@
+using System;
+using System.IO;
+
+namespace GTABridge.Studio.Core
+{
+    public sealed class ProjectDetails
+    {
+        public string Name { get; set; }
+        public string CsprojPath { get; set; }
+        public string ProjectDirectory { get; set; }
+        public string AssemblyName { get; set; }
+        public string PinnedVersion { get; set; }
+        public string PluginsFolder { get; set; }
+        public string DeployedDllPath { get; set; }
+        public bool IsDeployed { get; set; }
+    }
+
+    /// <summary>Lee del disco lo que la lista muestra; no guarda estado.</summary>
+    public static class ProjectInspector
+    {
+        /// <summary>
+        /// Acepta un .csproj o una carpeta. Con una carpeta exige un unico .csproj en el primer
+        /// nivel (no se escanea el disco en segundo plano, docs/studio.md §9).
+        /// </summary>
+        public static string ResolveCsproj(string fileOrDirectory)
+        {
+            if (string.IsNullOrWhiteSpace(fileOrDirectory))
+                throw new StudioException("Falta la ruta del proyecto o de su carpeta.");
+
+            string full;
+            try
+            {
+                full = Path.GetFullPath(fileOrDirectory.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                throw new StudioException("La ruta del proyecto no es valida: " + ex.Message, ex);
+            }
+
+            if (Directory.Exists(full))
+            {
+                string[] files;
+                try
+                {
+                    files = Directory.GetFiles(full, "*.csproj", SearchOption.TopDirectoryOnly);
+                }
+                catch (Exception ex)
+                {
+                    throw new StudioException("No se puede leer '" + full + "': " + ex.Message, ex);
+                }
+
+                if (files.Length == 0)
+                    throw new StudioException("No hay ningun .csproj en '" + full + "'.");
+                if (files.Length > 1)
+                    throw new StudioException(
+                        "Hay varios .csproj en '" + full + "'. Elige el archivo concreto.");
+
+                return files[0];
+            }
+
+            if (!File.Exists(full))
+                throw new StudioException("No existe el proyecto '" + full + "'.");
+
+            if (!full.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
+                throw new StudioException("'" + full + "' no es un archivo .csproj.");
+
+            return full;
+        }
+
+        public static ProjectDetails Inspect(string csprojPath, StudioSettings settings)
+        {
+            string full = ResolveCsproj(csprojPath);
+            string directory = Path.GetDirectoryName(full);
+            string assemblyName = CsprojPatcher.ReadAssemblyName(full);
+            if (string.IsNullOrEmpty(assemblyName))
+                assemblyName = Path.GetFileNameWithoutExtension(full);
+
+            string pluginsFolder = null;
+            try
+            {
+                pluginsFolder = LocalProps.Read(directory);
+            }
+            catch (StudioException)
+            {
+                // Un local.props roto no debe impedir listar el proyecto; se muestra sin ruta.
+            }
+
+            if (string.IsNullOrEmpty(pluginsFolder) && settings != null
+                && !string.IsNullOrWhiteSpace(settings.DefaultGameFolder))
+            {
+                try
+                {
+                    pluginsFolder = GameInstall.Resolve(settings.DefaultGameFolder).PluginsFolder;
+                }
+                catch (StudioException)
+                {
+                }
+            }
+
+            string deployed = string.IsNullOrEmpty(pluginsFolder)
+                ? null
+                : GameInstall.DeployedPluginPath(pluginsFolder, assemblyName);
+
+            return new ProjectDetails
+            {
+                Name = string.IsNullOrEmpty(PluginNaming.DisplayNameFromAssembly(assemblyName))
+                    ? Path.GetFileNameWithoutExtension(full)
+                    : PluginNaming.DisplayNameFromAssembly(assemblyName),
+                CsprojPath = full,
+                ProjectDirectory = directory,
+                AssemblyName = assemblyName,
+                PinnedVersion = CsprojPatcher.ReadPinnedVersion(full),
+                PluginsFolder = pluginsFolder,
+                DeployedDllPath = deployed,
+                IsDeployed = deployed != null && File.Exists(deployed)
+            };
+        }
+
+        public static ProjectEntry ToEntry(ProjectDetails details)
+        {
+            return new ProjectEntry
+            {
+                Name = details.Name,
+                CsprojPath = details.CsprojPath,
+                AddedUtc = DateTimeOffset.UtcNow
+            };
+        }
+    }
+}

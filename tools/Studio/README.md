@@ -1,0 +1,67 @@
+# GTABridge Studio
+
+Aplicacion de escritorio para **crear, listar, compilar, desplegar y lanzar** plugins de
+[GTABridge](../README.md) sin escribir comandos. Es un atajo opcional: la CLI y `dev.ps1` siguen
+siendo el camino documentado.
+
+## Requisitos
+
+- Windows 10/11 x64.
+- **.NET SDK 8 o superior** (el mismo que hace falta para compilar un plugin). Studio lo lanza;
+  si falta, no puede continuar.
+- GTA Vice City **1.0 EN** ya instalado. Studio no instala ni distribuye el juego.
+
+## Instalar y abrir
+
+1. Descomprime `GTABridge.Studio-<version>.zip` en una carpeta, por ejemplo
+   `%LOCALAPPDATA%\GTABridge\StudioApp`.
+2. Ejecuta `GTABridge.Studio.exe`.
+3. La primera vez Windows puede mostrar **SmartScreen** («Windows protegio tu PC») porque el
+   ejecutable no esta firmado: *Mas informacion* -> *Ejecutar de todas formas*.
+
+## Flujo rapido
+
+1. **Nuevo**: nombre, autor, carpeta padre, carpeta del juego y version del paquete.
+2. Studio instala la plantilla de la misma version, genera el proyecto, fija la version en el
+   `.csproj`, escribe `local.props`, compila con `Deploy` y verifica la version resuelta.
+3. Al terminar puedes **abrir el editor** o **jugar**.
+4. En la lista: **Compilar**, **Desplegar**, **Compilar y desplegar** y **Jugar**. Si el juego esta
+   abierto, Studio pregunta antes de cerrarlo para copiar el DLL.
+
+La lista de proyectos vive en `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. La carpeta del juego
+se lee del `local.props` de cada proyecto.
+
+## Juego en Program Files
+
+Si la carpeta `<juego>\GTABridge` no es escribible sin administrador, Studio ofrece reiniciarse
+elevado conservando el asistente (`--resume`). Tambien puedes elegir otra carpeta del juego.
+
+## Logs
+
+Al lanzar desde Studio se define `GTABRIDGE_CONSOLE=0` (se puede cambiar en Ajustes). El log del
+SDK sigue en `<juego>\GTABridge\logs\`.
+
+## Equivalente por CLI
+
+Todo lo que hace Studio se puede hacer a mano:
+
+```powershell
+dotnet new install GTABridge.VC.Templates::1.0.1
+dotnet new gtabridge-plugin -n MiPlugin --Author "Tu nombre" -o "C:\Mis Mods\MiPlugin"
+# editar MiPlugin.csproj: GTABridge.VC -> 1.0.1
+# escribir local.props con <GTABRIDGE_GAME_FOLDER>
+dotnet build "C:\Mis Mods\MiPlugin\MiPlugin.csproj" -t:Deploy -v:minimal
+```
+
+## Verificacion automatizada
+
+Para CI o pruebas sin clics:
+
+```powershell
+GTABridge.Studio.exe --create-headless --name MiPlugin --author Tester `
+  --parent "C:\Temp\proyectos" --game "C:\Program Files (x86)\Grand Theft Auto Vice City" `
+  --version 1.0.1 --log "C:\Temp\studio.log"
+```
+
+El codigo de salida es 0 si todo fue bien. El log incluye lineas `RESULT` con las rutas y la version
+resuelta. No es el modo normal de uso.

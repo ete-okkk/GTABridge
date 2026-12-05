@@ -217,6 +217,8 @@ try {
         }
 
         $assets = @(Get-ChildItem $outDir -Filter "*.nupkg" | ForEach-Object { $_.FullName }) + $zip
+        # Studio se versiona aparte; si su zip ya esta en artifacts, viaja en la misma release.
+        $assets += @(Get-ChildItem $outDir -Filter "GTABridge.Studio-*.zip" | ForEach-Object { $_.FullName })
         gh release create $tagName $assets --draft --title "GTABridge $Version" --generate-notes
         if ($LASTEXITCODE -ne 0) { Fail "gh release create fallo." }
     }
