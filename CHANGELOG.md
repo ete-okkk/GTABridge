@@ -5,6 +5,18 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [Sin publicar]
 
+### Modelos tipados, plantilla y ejemplo suelto (2026-12-05)
+
+- **`Model` en toda la API pública.** Nueva sobrecarga `Game.SpawnVehicle(Model)` y
+  `Model.TryFind(string, out Model)` para nombres que vienen de configuración; demo, smoke,
+  plantilla, fachada y XML docs usan `Model.*` en vez de strings sueltos. Verificado en partida
+  (`gtasdk-2026-12-05_102635.log`, demo 0.9.5).
+- **Plantilla `dotnet new gtasdk-vc-plugin`.** Convierte el nombre de `MiMod.json` con
+  `Model.TryFind`, llama a `Game.SpawnVehicle(Model)` y escribe en el log el vehículo creado.
+- **`examples/EjemploSuelto.cs`.** Un único `.cs` que se copia a la carpeta de plugins y el loader
+  compila en memoria: `Script`/`Wait`, streaming explícito, `Ped.Create` con M4, `Blip`, `Text` y
+  limpieza automática con `MissionScope`. `SourceCompilerTests` lo compila en cada build de CI.
+
 ### X en cutscene y smoke CheckPhase2 (demo 0.9.1, 2026-12-04)
 
 - **`VCGameplayDemo` 0.9.1 — arnés no bloqueante para la X en cutscene.** **F10** carga y

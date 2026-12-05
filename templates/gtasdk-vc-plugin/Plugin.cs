@@ -37,7 +37,11 @@ namespace MiMod
                 // El nombre viene de MiMod.json; en código fijo usa Model.Infernus.
                 Model vehiculo;
                 if (Model.TryFind(_config.Vehiculo, out vehiculo))
-                    Game.SpawnVehicle(vehiculo);             // pide el modelo, crea y coloca
+                {
+                    CVehicle coche = Game.SpawnVehicle(vehiculo); // pide el modelo, crea y coloca
+                    if (coche != null)
+                        Diagnostics.Info("vehiculo " + vehiculo + " creado delante del jugador");
+                }
                 else
                     Diagnostics.Warn("MiMod.json: '" + _config.Vehiculo +
                         "' no es un modelo de este juego");

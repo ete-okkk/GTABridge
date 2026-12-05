@@ -180,12 +180,12 @@ con evidencia).
 
 ### 6.2 Trabajo pendiente de la fase actual
 
-- [ ] **▶ PRIORIDAD AHORA — Plantilla `dotnet new` + ejemplo `.cs` suelto.** Retomar por aquí.
-  La plantilla ya usa `Model.TryFind` y `Game.SpawnVehicle(Model)`, pero el paquete publicado aún no
-  tiene la API nueva: primero `.\pack.ps1`, luego probar el ciclo completo
-  `dotnet new gtasdk-vc-plugin -n Prueba` → `dotnet build` → `-t:Deploy` → log en partida. Además,
-  añadir un **ejemplo `.cs` de un solo fichero** (sin proyecto) que se pueda copiar a la carpeta de
-  plugins y arrancar con el compilador en memoria.
+- [ ] **▶ PRIORIDAD AHORA — Plantilla `dotnet new` + ejemplo `.cs` suelto.** Código y ciclo local
+  hechos (2026-12-05): `.\pack.ps1 -Version 1.3.0`, `dotnet new gtasdk-vc-plugin -n Prueba` →
+  `dotnet build` → `-t:Deploy` contra una carpeta temporal (copia `Prueba.net.dll` + runtime) y
+  `examples/EjemploSuelto.cs` compilado contra el paquete 1.3.0, con test nuevo en
+  `SourceCompilerTests`. Ambos están desplegados en el juego: **falta la pasada en partida** (G del
+  template y el ejemplo automático) y adjuntar el log.
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.

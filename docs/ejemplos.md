@@ -1,7 +1,9 @@
 # Mods y herramientas de ejemplo
 
-Todos los ejemplos viven en la raíz del repo para no romper rutas relativas del `.slnf`, del target
-`Deploy` ni de esta documentación. Los que se construyen están en **`GTASDK.NET.Managed.slnf`**.
+Los proyectos de ejemplo viven en la raíz del repo para no romper rutas relativas del `.slnf`, del
+target `Deploy` ni de esta documentación; los que se construyen están en
+**`GTASDK.NET.Managed.slnf`**. El ejemplo de un solo fichero vive en `examples/` porque no es un
+proyecto ni entra en el build.
 
 ## Mods de ejemplo (se compilan y despliegan)
 
@@ -17,6 +19,16 @@ Todos los ejemplos viven en la raíz del repo para no romper rutas relativas del
 > permanencia y blip) vive ahora en `GTASDK.Gameplay.Territory` y `TerritoryManager`, y su overlay
 > de radar/mapa en `TerritoryVisual`. La demo lo ejercitó con **T** hasta la 0.8.1; desde la 0.9.0
 > la demo es mínima y ya no incluye ese tour.
+
+## Ejemplo suelto (sin proyecto)
+
+| Fichero | Qué demuestra | Cómo se usa |
+|---|---|---|
+| `examples/EjemploSuelto.cs` | Un único `.cs` compilado **en memoria** por el loader: `Script`/`Wait`, streaming explícito, `Ped.Create` con arma, `Blip`, `Text` y limpieza automática con `MissionScope` | Copiarlo a la carpeta de plugins (`...\Grand Theft Auto Vice City\GTASDK.NET`), arrancar el juego y cargar partida. No hay que compilar nada |
+
+El log debe decir `in-memory C# compiler: Roslyn …`, cargar `EjemploSuelto` y escribir
+`ped Ped(...) con WEAPONTYPE_M4; blip Blip(...)`. A los 15 s el ped y el blip desaparecen porque
+`MissionScope` los borra al salir del `using`. Para desactivarlo, borra el `.cs` y reinicia.
 
 ## Herramientas
 

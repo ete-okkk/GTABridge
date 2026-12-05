@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using System.Reflection;
 using GTASDK;
+using GTASDK.Gameplay;
 using GTASDK.ViceCity;
 using Xunit;
 using Xunit.Abstractions;
@@ -140,6 +142,29 @@ public class ModernPlugin : VCPlugin
             // Without Roslyn the fallback produces the same outcome (null + a reported error),
             // the point is that neither path throws into the loader.
             Assert.Null(CompileSource("public class Broken { this is not C# }", "Broken.cs"));
+        }
+
+        [Fact]
+        public void CompilesTheSingleFileExample()
+        {
+            // examples/EjemploSuelto.cs is copy-pasted into the game folder and compiled at
+            // runtime; this test fails in CI if the example drifts from the API.
+            string directory = AppContext.BaseDirectory;
+            while (directory != null &&
+                   !File.Exists(Path.Combine(directory, "examples", "EjemploSuelto.cs")))
+            {
+                directory = Path.GetDirectoryName(directory);
+            }
+
+            Assert.NotNull(directory);
+            string source = File.ReadAllText(Path.Combine(directory, "examples", "EjemploSuelto.cs"));
+
+            Assembly assembly = CompileSource(source, "EjemploSuelto.cs");
+            Assert.NotNull(assembly);
+
+            Type plugin = assembly.GetType("EjemploSuelto");
+            Assert.NotNull(plugin);
+            Assert.Equal(typeof(Script), plugin.BaseType);
         }
     }
 }
