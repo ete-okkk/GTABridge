@@ -150,7 +150,7 @@ validan antes de llamar. `ZoneKey` se queda solo para `Zone.At`. Detalle en §5.
 
 | Fase | Nombre | Entregable | Esfuerzo | Estado |
 |---|---|---|---|---|
-| **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (612 generados + 172 `CoveredBy` + 44 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
+| **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (637 generados + 173 `CoveredBy` + 18 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
 | **2** | **Paridad CLEO Redux + clases restantes** | `638` wrappers tipados, extras nativos y `--objects=all`; sin huecos salvo `Credits`/`Math` | 2–3 semanas | ✅ Cerrada en partida (2026-12-04) |
 | **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego (**brief en §2.3**) | 1–2 semanas | ✅ Cerrada en partida (2026-12-04); cutscene como pendiente sin bloquear |
 | **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTASDK, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
@@ -178,7 +178,7 @@ breadcrumb antes de ejecutarlo).
 
 **Criterio de cierre:**
 
-- [x] 828/828 comandos con clase generados, `CoveredBy` o excluidos con motivo (784+44); **ningún
+- [x] 828/828 comandos con clase generados, `CoveredBy` o excluidos con motivo (810+18); **ningún
       enum queda como `int`** (`ControllerMode`, sin tabla, es la excepción documentada).
 - [x] Build `-warnaserror`, tests y `--check` limpios.
 - [x] Smoke por clase: crear, leer, modificar y borrar con cada familia.
@@ -467,8 +467,15 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   de **64 KB/frame** (configurable con `GTASDK_SMOKE_MAX_ALLOC_KB`) junto a la medida y documenta la
   referencia de **3.176 B/frame**; se mantiene la evidencia en partida
   `gtasdk-2026-12-05_133726.log` (238 B/frame).
+- **Cobertura Sanny verificada de forma independiente: ✅ 2026-12-05.**
+  `tools/CommandGen/verify-coverage.ps1` cruza `natives.json` (1.436), la tabla publicada, los 637
+  `[Sanny]` y las 173 firmas curadas por reflexión: **810/810** en alcance, **608 sin clase** fuera
+  (redundantes con C#), **18 excluidos** (`Credits`/`Math`) y **0 opcodes `>= 0A00`** (las
+  extensiones de CLEO Redux no se importan). Sin huecos.
 - **Criterio:** un junior escribe, solo con la documentación, un script de 30 líneas que crea un ped
-  con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
+  con arma, un blip y un texto, y lo limpia, en **< 15 minutos**. **Bloqueado por el onboarding
+  offline** (§6.2 de [`TASKS.md`](TASKS.md)): hoy los paquetes no están en nuget.org y una máquina
+  limpia falla con `NU1101`; primero se documenta la instalación desde `artifacts\*.nupkg`.
 
 Parte de la documentación de la Fase 4 puede hacerse en paralelo con la Fase 2.
 

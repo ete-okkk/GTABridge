@@ -1980,13 +1980,21 @@ log, no de la ruta medida.
 tests y compilación de los ejemplos completos (tutorial `IPlugin`, `Script` con `MissionScope`,
 plantilla y API nativa) contra `GTASDKNET.csproj` fuera del juego.
 
-**Siguiente:** el criterio de cierre (un junior escribe el script de 30 líneas con la documentación
-en < 15 minutos).
+**Cobertura Sanny/CLEO auditada.** `tools/CommandGen/verify-coverage.ps1` no confía en el
+generador: cruza `natives.json`, la tabla publicada, los `[Sanny]` de `Generated/Commands` y las
+firmas curadas por reflexión sobre `GTASDKNET.dll`. Resultado: **810/810** comandos en alcance con
+wrapper o `CoveredBy`, **608 sin clase** fuera (son los que C# ya cubre: `if`, `while`, variables y
+`Math`), los **18 excluidos** con motivo (`Credits` 3 + `Math` 15) y **0 opcodes `>= 0A00`** (las
+extensiones de CLEO Redux no se importan; el SDK no depende de CLEO). Sin huecos.
+
+**Siguiente:** el **onboarding offline** (§6.2 de `TASKS.md`), porque en una máquina limpia los
+paquetes no están en nuget.org y `dotnet restore` falla con `NU1101`. Después, el criterio de cierre
+(un junior escribe el script de 30 líneas con la documentación en < 15 minutos).
 
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
-   catálogo con clase completo (612 generados + 172 `CoveredBy` + 44 excluidos = 828/828) y
+   catálogo con clase completo (637 generados + 173 `CoveredBy` + 18 excluidos = 828/828) y
    ejercicio real de las 14 familias de la demo en dos sesiones (a pie y con coche). La **Fase 3**
    (`Mouse`/`UiMode`) **cerró en partida el 2026-12-04** (§6.13): núcleo, `Captured`, menú de
    pausa, `Alt+Tab`, anidado, 50 toggles, cierre por `MissionScope`, Wasted con reanudación,

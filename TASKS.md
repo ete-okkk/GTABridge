@@ -122,6 +122,12 @@
 - [x] ~~**38 clases Sanny → 36 tipos C#**; **637 wrappers generados + 173 `CoveredBy` = 810/828**
   comandos con clase (97,8%). Los 18 restantes están excluidos con motivo en `coverage.json`
   (`Credits` 3 + `Math` 15).~~
+- [x] ~~**Auditoría independiente de cobertura**~~ **Cerrada el 2026-12-05** con
+  `tools/CommandGen/verify-coverage.ps1` (no confía en el generador; cruza `natives.json`,
+  `docs/comandos-vc.md`, los `[Sanny]` de `Generated/Commands` y las firmas reales por reflexión):
+  **810/810** comandos en alcance con wrapper o `CoveredBy`, los **608 sin clase** fuera (C# cubre
+  `if`/`while`/variables/`Math`), los **18 excluidos** con motivo, **0 opcodes `>= 0A00`** (las
+  extensiones de CLEO Redux no se importan) y **90 `Verified`** con log. Sin huecos.
 - [x] ~~Salidas múltiples como `out`, `Create` con guard de streaming y `MissionScope.Track`,
   `Index`/`Handle` por clase y `CarGenerator` como handle nuevo.~~
 - [x] ~~Demo **0.7.1** con 14 familias, a pie y con coche, sin AV.~~
@@ -238,8 +244,24 @@ con evidencia).
   `GTASDK_SMOKE_MAX_ALLOC_KB` (por defecto 64) y documenta la referencia de **3.176 B/frame** con
   seis plugins en `recomendaciones`, `arquitectura.md` y `build.md`. La evidencia en partida es
   `gtasdk-2026-12-05_133726.log` (238 B/frame, `ok asignaciones por frame < 64 KB`).
-- [ ] **Criterio de cierre de la fase:** un junior escribe, solo con la documentación, un script de
-  30 líneas que crea un ped con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
+- [ ] **▶ SIGUIENTE PASO — onboarding offline desde los paquetes locales.** En una máquina limpia
+  el criterio **todavía no se puede probar**: `GTASDK.NET.VC` y `GTASDK.NET.VC.Templates` **no están
+  publicados en nuget.org** (`api.nuget.org/v3-flatcontainer/...` devuelve **404**) y el proyecto
+  generado falla en `dotnet restore` con `NU1101: No se encuentra el paquete GTASDK.NET.VC`. En esta
+  máquina solo funciona por la caché local de NuGet (`1.1.0`–`1.3.0`). Antes de la prueba del junior:
+  1. documentar `.\pack.ps1` (genera `artifacts\*.nupkg`) e instalar la plantilla desde el paquete
+     local: `dotnet new install artifacts\GTASDK.NET.VC.Templates.<v>.nupkg`;
+  2. añadir `artifacts` como fuente local en un `nuget.config` del proyecto (o
+     `dotnet nuget add source`) para que `dotnet restore` encuentre `GTASDK.NET.VC`;
+  3. enlazar el flujo desde quickstart, plantilla y el `README` de la plantilla, con el orden exacto
+     de comandos;
+  4. cambiar el `Script` del tutorial de `new CVector(100f, 100f, 10f)` a `Player.Local.Position`
+     para que el ped aparezca junto al jugador (una línea; compila igual).
+  Publicar en NuGet queda para después de cerrar nombre, licencia y créditos (§9); no bloquea esta
+  prueba.
+- [ ] **Criterio de cierre de la fase (bloqueado por el onboarding offline):** un junior escribe,
+  solo con la documentación, un script de 30 líneas que crea un ped con arma, un blip y un texto, y
+  lo limpia, en **< 15 minutos**.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 

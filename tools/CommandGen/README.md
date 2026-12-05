@@ -81,3 +81,20 @@ tipos y valores, que son datos factuales, y no copian descripciones ni texto del
 - Un **tipo C#** emite un solo fichero aunque lo alimenten varias clases Sanny (`World` +
   `Weather`, `Audio` + `Sound`). Antes se pisaban entre sí.
 - La salida es determinista y LF; `--check` también detecta `.cs` sobrantes en `Generated/`.
+
+## Auditoría de cobertura
+
+`verify-coverage.ps1` no confía en el generador: cruza `data/natives.json`, la tabla publicada en
+`docs/comandos-vc.md`, los atributos `[Sanny]` de `Generated/Commands/*.g.cs` y las firmas de
+`CuratedCommandCoverage` por reflexión sobre `GTASDKNET.dll`. Falla si un comando en alcance queda
+sin wrapper ni `CoveredBy`, si un estado `Generated`/`Ported`/`Verified` no cuadra, si una firma
+curada ya no existe o si un `Verified` no tiene log. Como el SDK es `net48`/`x86`, el script se
+relanza solo en el PowerShell de 32 bits.
+
+```powershell
+dotnet build GTASDKNET\GTASDKNET.csproj
+.\tools\CommandGen\verify-coverage.ps1
+```
+
+Comprueba también el alcance: los 608 comandos sin clase quedan fuera (C# cubre `if`, `while`,
+variables y `Math`) y el snapshot no trae opcodes `>= 0A00` (extensiones de CLEO Redux).

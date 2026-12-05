@@ -28,6 +28,11 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   C# y se emitían dos ficheros con el mismo nombre: el segundo pisaba al primero y
   `SET_ALLOW_HURRICANES` se contaba como generado sin existir. Ahora se emite un fichero por tipo
   C# (`World.g.cs` con 39 comandos) y `--self-test` lo comprueba.
+- **Auditoría independiente de la cobertura:** `tools/CommandGen/verify-coverage.ps1` cruza
+  `natives.json`, la tabla de `comandos-vc.md`, los **637** `[Sanny]` de `Generated/Commands` y las
+  **173** firmas curadas por reflexión sobre `GTASDKNET.dll`. Da **810/810** comandos en alcance con
+  wrapper o `CoveredBy`, **608 sin clase** fuera (los cubre C#), **18 excluidos** (`Credits`/`Math`)
+  y **0 opcodes `>= 0A00`** (las extensiones de CLEO Redux no se importan). Sin huecos.
 
 ### Web al día y presupuesto de rendimiento (2026-12-05)
 
