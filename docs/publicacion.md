@@ -1,4 +1,4 @@
-# Publicación 1.0.0 — lista de tareas
+# Publicación — lista de tareas
 
 > Estado: **2026-12-05. 1.0.0 publicada; 1.0.1 en preparación.** `GTABridge.VC` y
 > `GTABridge.VC.Templates` 1.0.0 están en nuget.org, el repo es público, Pages está desplegado y el

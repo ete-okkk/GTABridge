@@ -266,7 +266,7 @@ con evidencia).
   GTABridge.VC.Templates` descarga de nuget.org, `restore`/`build` pasan, el paquete trae
   `build/native/GTABridgeLoader.asi` y `Deploy` lo copia junto a `gta-vc.exe`. Repo público, Pages y
   release `v1.0.0` publicados. La lista queda en
-  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
+  [`docs/publicacion.md`](docs/publicacion.md).
 - [x] ~~**Prueba del junior (primera pasada).**~~ **Hecha el 2026-12-05 por ete-okkk en una
   instalación limpia.** La instalación desde nuget.org, `restore`/`build` y `Deploy` funcionaron,
   pero el juego arrancó con `hooks: 0` y `FileNotFoundException` de EasyHook: el CLR no resolvía
@@ -311,7 +311,7 @@ con evidencia).
 - [ ] **Traducción al inglés (1.1.0).** Web (36 páginas, ~200 KB), READMEs de los paquetes y los
   **9.953 comentarios XML** de 342 archivos C# que alimentan la referencia API y el IntelliSense.
   La 1.0.0 se publicó en español por decisión consciente; el alcance y el glosario están en
-  [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md).
+  [`docs/publicacion.md`](docs/publicacion.md).
 - [ ] Ventana de deprecación: `[Obsolete]` en el minor N y eliminación en el MAJOR siguiente.
 - [ ] Revisar los offsets/wrappers cuando aparezca un fix que afecte a VC 1.0 EN (sin abrir otros
   builds).

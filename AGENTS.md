@@ -275,7 +275,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |
-| Publicación 1.0.0: checklist operativa, repo público, paquetes y verificación | [`docs/publicacion-1.0.0.md`](docs/publicacion-1.0.0.md) |
+| Publicación: checklist operativa, repo público, paquetes y verificación | [`docs/publicacion.md`](docs/publicacion.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Catálogos de enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
 | Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
