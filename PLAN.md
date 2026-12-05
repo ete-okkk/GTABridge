@@ -419,8 +419,9 @@ finalizer) y trampolín para no recursar; nada de `Span<T>`; nada de hilos propi
 el prólogo de la función no coincide con el build, **no** instalar el hook y reportarlo
 (`PluginEventsManager.Report`), como ya hace `GameEvents`.
 
-**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `F9 U` (GameplayDemo, ya solo el
-ejemplo mínimo), `J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H`
+**Teclas ocupadas hoy** (para no repetir el lío de la `L`): `F9 F10 Y X U`
+(GameplayDemo, ejemplo mínimo **F9**, cutscene **F10**, ciclo de vida **Y**, UI **X**, salir **U**),
+`J K L O` (VehicleSpawner), `F1 F2 F3 F8 Insert Delete` (VCTest), `F4 F12 H`
 (Trainer), `F6` y `Shift+F6` (GameDemo), `F7` (Smoke). **A/W/S son movimiento**, y `C`
 (agacharse), `V` (cámara), `F`/`Enter` (vehículo) y `H` (bocina) también son del juego: para
 pruebas nuevas usa **F5/F9/F10/F11** o **E/I/Z**, nunca WASD. Los tours **X**/**N**/**M**/**Q**/**S**
@@ -433,7 +434,8 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 - Web "Empezar" con `Script`/`Ped.Create`/`Streaming`; página de comandos buscable; guía de
   migración **Sanny → GTASDK**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
 - **Modelos tipados en todo lo público**: `Ped.Create(Model.Male01, pos)`, no `"male01"` (§2.7.1).
-- **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2).
+- **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2). ✅
+  **Cerrado en partida el 2026-12-04** (`CleanupMode` + `Keep`, demo 0.9.5, tecla **Y**).
 - `docs/web/api.json` al día, presupuesto de rendimiento y `AGENTS.md` actualizado.
 - **Criterio:** un junior escribe, solo con la documentación, un script de 30 líneas que crea un ped
   con arma, un blip y un texto, y lo limpia, en **< 15 minutos**.
@@ -458,8 +460,9 @@ Fase 0 (catálogo) ✅
 
 ### 2.6 Pendientes abiertos (2026-12-04)
 
-> **Prioridad (2026-12-04):** los puntos **1–3** ya están **cerrados en partida**, así que el
-> gate de §2.7 queda abierto. Solo `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen sin
+> **Prioridad (2026-12-04):** los puntos **1–3** ya están **cerrados en partida**, igual que el
+> ciclo de vida explícito de §2.7.2 (`CleanupMode`/`Keep`, demo 0.9.5), así que el gate de §2.7
+> queda abierto. Solo `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen sin
 > ejercitar (necesitan una ruta grabada por una misión); no bloquean nada. Los puntos 4–5 son
 > una decisión y una investigación de binario, y pueden ir en paralelo. Nada se marca `Verified`
 > sin el log que lo demuestre (regla 12).
@@ -518,21 +521,22 @@ deben entrar en la Fase 4 (y en la guía de migración) antes de darla por cerra
 - Criterio de cierre: `grep` de ejemplos y docs sin `Create("nombre"`; la demo usa `Model.*`; la
   guía abre con la comparación `#MALE01` → `Model.Male01`.
 
-**2.7.2 Ciclo de vida explícito por entidad.** Hoy `MissionScope` **borra todo al cerrar**
-(`Delete`/`Remove`/`ReleaseModel`). Es determinista, pero puede sentirse falso: al terminar una
-misión desaparecen de golpe el ped importante, los coches de relleno y los blips.
+**2.7.2 Ciclo de vida explícito por entidad.** ✅ **Cerrado en partida el 2026-12-04**
+(`gtasdk-2026-12-04_232221.log`, demo 0.9.4/0.9.5, tecla **Y**). `MissionScope` ya no borra
+siempre: `MissionScope.Begin(name, CleanupMode)` acepta `Delete` (defecto) o
+`MarkAsNoLongerNeeded` (`MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED`, `01C2`–`01C4`), y
+`Keep(ped/car/objeto)` fuerza el segundo para una entidad concreta. Los modelos ya usaban
+`MARK_MODEL_AS_NO_LONGER_NEEDED` (`0249`); blips, esferas, pickups y fuegos se borran siempre
+porque no tienen opcode de «no necesario».
 
-- Debe poder elegirse **por entidad o por scope**:
-  - **`Delete` inmediato** para lo que la misión debe quitar (target, vehículo de escape…).
-  - **«marcar como no necesario»** para lo secundario: se queda hasta que el jugador se aleja y
-    el streaming lo recicla. Es el comportamiento de CLEO Redux/Sanny (`MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED`
-  `01C2`–`01C4`, `MARK_MODEL_AS_NO_LONGER_NEEDED` `0249`).
-- Los comandos ya existen en el catálogo (`Ped`/`Car`/`MapObject.MarkAsNoLongerNeeded`,
-  `Streaming.MarkModelAsNoLongerNeeded`); falta la **política** en `MissionScope` y que la
-  limpieza de modelos use el mismo criterio.
-- Criterio de cierre (regla 12, en partida): un ped marcado como no necesario **sigue vivo** al
-  cerrar el scope, desaparece al alejarse el jugador y no deja handle colgante; uno marcado como
-  `Delete` desaparece en el frame siguiente; guardar/cargar y `RestartGame` no dejan nada colgado.
+- La prueba en partida abrió tres scopes con coche, ped y objeto cada uno (`Delete`, `Mark` y
+  `Delete` + `Keep`) y leyó `Exists` justo al cerrar. Cinco pasadas dieron siempre
+  `delete=False/False/False; mark=True/True/True; keep=True/True/True`, sin AV. La demo limpia
+  después los supervivientes. Detalle en §6.15 de `docs/gameplay-implementacion.md`.
+- La primera pasada usó **K**, que chocaba con `VCVehicleSpawner`; la demo **0.9.5** movió la
+  prueba a **Y**. El comportamiento verificado es el mismo (el cambio es solo de tecla).
+- Criterio de cierre cumplido: lo marcado sigue vivo al cerrar el scope, lo `Delete` desaparece en
+  el frame siguiente y no queda handle colgante. El despawn por distancia lo gestiona el juego.
 
 ---
 

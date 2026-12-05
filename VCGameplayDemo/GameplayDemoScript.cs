@@ -42,17 +42,17 @@ namespace VCGameplayDemo
     /// </para>
     ///
     /// <para>
-    /// <b>K</b> verifies the explicit lifecycle (<c>PLAN.md</c> §2.7.2): three scopes create a
+    /// <b>Y</b> verifies the explicit lifecycle (<c>PLAN.md</c> §2.7.2): three scopes create a
     /// car, a ped and an object each and close as <c>Delete</c>,
     /// <c>MarkAsNoLongerNeeded</c> and <c>Delete</c> with <c>Keep</c> per entity; immediately
     /// after, the deleted set is gone and the other two are still there.
     /// </para>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.4", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "F9,F10,K,X,U",
+    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.5", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "F9,F10,Y,X,U",
         Description = "Ejemplo mínimo de GTASDK.Gameplay: streaming explícito, ped con arma, " +
             "blip, coche, texto, esfera y limpieza. F9 monta/limpia; F10 prueba las cutscenes " +
-            "y sus comandos; K prueba CleanupMode/Keep; X alterna UiMode; U sale.")]
+            "y sus comandos; Y prueba CleanupMode/Keep; X alterna UiMode; U sale.")]
     public sealed class GameplayDemoScript : Script
     {
         /// <summary>Short cutscene used by the F10 harness (<c>anim/cuts.img</c>).</summary>
@@ -115,7 +115,7 @@ namespace VCGameplayDemo
         {
             yield return Wait.Until(() => Game.IsPlaying);
             Diagnostics.Info("GTASDK.Gameplay: ejemplo listo; F9 monta/limpia, F10 cutscene, " +
-                "X = UiMode, U sale");
+                "Y = ciclo de vida, X = UiMode, U sale");
 
             while (!Game.Input.IsKeyJustPressed(Keys.U))
             {
@@ -137,7 +137,7 @@ namespace VCGameplayDemo
                 if (Game.Input.IsKeyJustPressed(Keys.F10))
                     StartOrStopCutsceneTest();
 
-                if (Game.Input.IsKeyJustPressed(Keys.K))
+                if (Game.Input.IsKeyJustPressed(Keys.Y))
                     _lifecyclePending = true;
 
                 if (_lifecyclePending)

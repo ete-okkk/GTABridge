@@ -75,7 +75,12 @@ y sus métodos llaman a las funciones del binario.
   es un wrapper curado que valida el nombre con `0x407BB0` y lanza `GameplayException` con la
   lista real de componentes (el opcode peta en `0x00406599` si el nombre no existe, §5.33).
   El histórico queda en §6.14 de `docs/gameplay-implementacion.md`. Ver [`PLAN.md`](PLAN.md)
-  §2.2, §2.3 y §2.6. Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
+  §2.2, §2.3 y §2.6. La demo **0.9.5** (tecla **Y**) cerró además el ciclo de vida explícito de
+  §2.7.2 (`gtasdk-2026-12-04_232221.log`, demo 0.9.4 con **K**): `MissionScope` acepta
+  `CleanupMode.MarkAsNoLongerNeeded` y `Keep` por entidad; cinco pasadas dieron
+  `delete=False/False/False; mark=True/True/True; keep=True/True/True` sin AV. **K** chocaba con
+  `VCVehicleSpawner`, de ahí el cambio a **Y**. Detalle en §6.15.
+  Abierto, sin bloquear: `GameRules.HasSaveGameFinished` (`03D9` devuelve
   `True` en partida nueva) y `ObjectPath.Start`/`SetSpeed`/`SetPosition`, que siguen `Generated`
   hasta tener una ruta grabada por una misión.
   Detalle en §6.12 de [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) y en

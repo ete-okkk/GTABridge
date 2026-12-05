@@ -1,5 +1,5 @@
 {
- "count": 445,
+ "count": 446,
  "types": [
   {
    "id": "_CMatrix",
@@ -29044,6 +29044,34 @@
    ],
    "enumValues": [],
    "size": "0xC"
+  },
+  {
+   "id": "CleanupMode",
+   "name": "CleanupMode",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTASDK.Gameplay",
+   "base": null,
+   "summary": "What does with the entities it tracks when the scope closes. Models are always marked (there is no hard unload opcode); this only affects peds, vehicles and map objects, the three that Sanny can leave to the streaming system.",
+   "remarks": "",
+   "file": "GTASDKNET/Gameplay/MissionScope.cs",
+   "line": 11,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Delete",
+     "value": null,
+     "num": null,
+     "summary": "Delete/remove immediately ( DELETE_CHAR , DELETE_CAR , ...)."
+    },
+    {
+     "name": "MarkAsNoLongerNeeded",
+     "value": null,
+     "num": null,
+     "summary": "MARK_*_AS_NO_LONGER_NEEDED (01C2–01C4): the entity stays in the world and the game recycles it when the player walks away. Peds, vehicles and objects only."
+    }
+   ],
+   "size": null
   },
   {
    "id": "CLink",
@@ -119879,10 +119907,10 @@
    "mods": "sealed",
    "ns": "GTASDK.Gameplay",
    "base": "IDisposable",
-   "summary": "Automatic cleanup for everything a mission creates: using (MissionScope.Begin(\"Taxi\")) { yield return Streaming.LoadModel(\"taxi\"); Car taxi = Car.Create(\"taxi\", Player.Local.Position); Ped driver = Ped.Create(\"male01\", taxi.Position); Blip blip = Blip.AddForCar(taxi, BlipColor.Yellow); ... } // taxi, driver, blip and the model are gone: no finally, no bookkeeping. Entities created through , , , , , and register themselves while a scope owned by the current is active. Models requested by are released too. The scope is safe on a game restart or exit: and discard the handles without calling opcodes, because the old world is already gone. If a script ends while a scope is still open, the runtime cleans that scope before . Scopes are per script. Two scripts can have a mission open at the same time; an entity created by script B is never captured by script A's scope. A scope opened outside a script (for example in OnTick ) is synchronous and captures the current caller.",
+   "summary": "Automatic cleanup for everything a mission creates: using (MissionScope.Begin(\"Taxi\")) { yield return Streaming.LoadModel(\"taxi\"); Car taxi = Car.Create(\"taxi\", Player.Local.Position); Ped driver = Ped.Create(\"male01\", taxi.Position); Blip blip = Blip.AddForCar(taxi, BlipColor.Yellow); ... } // taxi, driver, blip and the model are gone: no finally, no bookkeeping. Entities created through , , , , , and register themselves while a scope owned by the current is active. Models requested by are released too. The scope is safe on a game restart or exit: and discard the handles without calling opcodes, because the old world is already gone. If a script ends while a scope is still open, the runtime cleans that scope before . Scopes are per script. Two scripts can have a mission open at the same time; an entity created by script B is never captured by script A's scope. A scope opened outside a script (for example in OnTick ) is synchronous and captures the current caller. chooses what happens at cleanup. The default ( ) removes everything at once; with the entities are left to the streaming system, like a Sanny script does with MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED . and its siblings override the mode for one entity: using (MissionScope scope = MissionScope.Begin(\"Taxi\", CleanupMode.MarkAsNoLongerNeeded)) { Car taxi = Car.Create(\"taxi\", Player.Local.Position); Ped driver = Ped.Create(\"male01\", taxi.Position); scope.Keep(driver); // the driver walks away; the taxi is recycled when far }",
    "remarks": "",
    "file": "GTASDKNET/Gameplay/MissionScope.cs",
-   "line": 42,
+   "line": 78,
    "members": [
     {
      "kind": "method",
@@ -119893,11 +119921,16 @@
        "name": "name",
        "type": "string",
        "mods": [],
-       "summary": "Nombre.",
-       "auto": true
+       "summary": "Name shown in logs; null means \"misión\"."
+      },
+      {
+       "name": "cleanupMode",
+       "type": "CleanupMode",
+       "mods": [],
+       "summary": "What to do with tracked peds/vehicles/objects on cleanup. Defaults to ; models are always marked."
       }
      ],
-     "sig": "public static MissionScope Begin(string name = null)",
+     "sig": "public static MissionScope Begin(string name = null,             CleanupMode cleanupMode = CleanupMode.Delete)",
      "isStatic": true,
      "summary": "Opens a scope owned by the script that is running right now.",
      "returnsDoc": "",
@@ -119956,6 +119989,36 @@
      "isStatic": false,
      "summary": "Models that this scope will release on cleanup.",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "CleanupMode",
+     "type": "CleanupMode",
+     "accessors": "get; set;",
+     "sig": "public CleanupMode CleanupMode { get; set; }",
+     "isStatic": false,
+     "summary": "What cleanup does with peds, vehicles and objects. It can be changed while the scope is open; and its siblings take precedence for one entity. Models always use MARK_MODEL_AS_NO_LONGER_NEEDED , which is the only unload opcode the game exposes.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Keep",
+     "returns": "MissionScope",
+     "params": [
+      {
+       "name": "ped",
+       "type": "Ped",
+       "mods": [],
+       "summary": "Ped.",
+       "auto": true
+      }
+     ],
+     "sig": "public MissionScope Keep(Ped ped)",
+     "isStatic": false,
+     "summary": "At cleanup, leave this ped to the streaming system ( MARK_CHAR_AS_NO_LONGER_NEEDED ) instead of deleting it. The ped walks away and disappears when the player leaves, which is what a Sanny mission does with people that are not part of the objective.",
+     "returnsDoc": "",
      "note": ""
     },
     {

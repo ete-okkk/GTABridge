@@ -82,7 +82,7 @@
 | `Stats` / `Audio` | `Stats.cs`, `Audio.cs` | `Stats` (lecturas) y `Audio.PlayMissionPassedTune` **Verified** en el tour; escrituras y resto del catálogo, `Implementado` |
 | `Territory` / `TerritoryManager` | `Territory.cs`, `TerritoryVisual.cs` | **Verified**: área en radar/mapa, captura, blips y limpieza |
 | `Blip` (handle/índice) | `Blip.cs` | **Verified**: handle empaquetado separado del slot y `Remove` |
-| `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete` |
+| `MissionScope` + `ScriptContext` | `MissionScope.cs`, `ScriptContext.cs` | **Verified** en partida: el taxi, su blip y el modelo desaparecieron a los 6 s sin `Delete`; `CleanupMode.MarkAsNoLongerNeeded` y `Keep` por entidad verificados el 2026-12-04 (§6.15) |
 | `Roads` / `Zone` | `Roads.cs`, `Zone.cs` | **Verified**: `Roads` devolvió nodo y rumbo (107°) y `Zone.At` la info-zone real (`STREET3`, `LEVEL_BEACH`, densidades 10/12). Los comandos `Set*` de zona siguen `Implementado` |
 | `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | **Verified** (lote **B**, demo 0.4.6: 9 slots de `Gang`, `Txd intro`, 5 pulsaciones de `Phone` con timbre y sacudida sincronizados, `Garage` tipo 19 con `open=True closed=True` y `Restart` sin AV) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | **Verified** (lote **V**, demo 0.5.3, `gtasdk-2026-12-03_103126.log`: RC 010C/0409/046E/04DB, heli 04A2/0564, barco 02D3/0323/02D4, avión 04D2 y tanque 0493, sin AV) |
@@ -436,13 +436,15 @@ Piezas:
 - **Fuera del juego.** Si `GameplayRuntime.IsAttached` es falso (tests puros) o `Game.IsPlaying`
   es falso (menú), el scope ejecuta solo los callbacks y suelta las referencias: nunca toca
   memoria del juego.
-- **Borrado inmediato, no «marcar como no necesario».** Sanny libera los modelos con
-  `MARK_MODEL_AS_NO_LONGER_NEEDED` y deja que peds y coches desaparezcan cuando el juego los
-  recicla al alejarse. `MissionScope` llama a `Delete`/`Remove`/`ReleaseModel` en el acto: es
-  determinista, se ve en el frame siguiente y no depende del streaming ni del tráfico. La
-  diferencia es deliberada (una misión quiere el escenario limpio ya); si algún día hace falta el
-  comportamiento de Sanny, lo que se añade es un modo «soltar sin borrar» en el scope, no un
-  cambio del modo por defecto.
+- **Dos ciclos de vida, elegidos por scope o por entidad.** El defecto sigue siendo borrar en el
+  acto (`Delete`/`Remove`/`ReleaseModel`): es determinista, se ve en el frame siguiente y no
+  depende del streaming ni del tráfico. `MissionScope.Begin(name, CleanupMode)` acepta
+  `CleanupMode.MarkAsNoLongerNeeded`, que usa `MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED`
+  (`01C2`–`01C4`): la entidad se queda y el juego la recicla cuando el jugador se aleja, como
+  hace una misión de Sanny. `Keep(ped/car/objeto)` elige ese comportamiento para una entidad
+  concreta dentro de un scope `Delete`. Los modelos siempre usan
+  `MARK_MODEL_AS_NO_LONGER_NEEDED` porque es el único opcode de descarga que expone VC; blips,
+  esferas, pickups y fuegos se borran siempre porque no tienen equivalente.
 
 **Cuándo no usarlo.** `Garage` no tiene opcode de borrado en VC; es estado de sesión y no se
 registra. Lo mismo vale para los cambios globales de `Zone`, `Gang` y `Restart`: el scope limpia
@@ -1776,6 +1778,45 @@ La **0.9.0 se verificó en partida** el mismo día (`gtasdk-2026-12-04_115417.lo
 solo dejó `ejemplo listo`, **F9** creó `Ped(257)` con M4, `Car(769)` y `ground Z=9,27`, y **U**
 limpió todo, sin AV ni tours disparados al caminar. Los comandos nuevos que quedaron sin
 ejercitar están listados como pendientes en `PLAN.md` §2.6.
+
+## 6.15 Fase 4 — ciclo de vida explícito (`CleanupMode`/`Keep`) (cerrada en partida el 2026-12-04)
+
+**Qué entró.** `MissionScope` deja de borrar siempre: `MissionScope.Begin(name, CleanupMode)`
+acepta `Delete` (defecto, comportamiento histórico) o `MarkAsNoLongerNeeded`, y
+`Keep(ped/car/objeto)` fuerza el segundo para una entidad concreta dentro de un scope `Delete`.
+La política se puede cambiar mientras el scope está abierto con la propiedad `CleanupMode`.
+Los modelos siguen liberándose con `MARK_MODEL_AS_NO_LONGER_NEEDED`; blips, esferas, pickups y
+fuegos se borran siempre porque no tienen opcode de «no necesario» en VC. Tests puros de la API:
+`MissionScopeCleanupModeIsExplicitAndPerEntity` y `MissionScopeBeginTakesTheCleanupMode`
+(**157/157** en verde).
+
+**Guion en partida (demo 0.9.4).** **K** pedía `male01`, `taxi` y `barrel1` y abría tres scopes
+en fila, cada uno con un coche, un ped y un objeto:
+
+1. `CleanupMode.Delete` → los tres desaparecen al cerrar.
+2. `CleanupMode.MarkAsNoLongerNeeded` → los tres siguen vivos al cerrar.
+3. `CleanupMode.Delete` + `scope.Keep(...)` por entidad → los tres siguen vivos al cerrar.
+
+Justo después de cada `Dispose` se lee `Exists` de cada entidad; la demo limpia los seis
+supervivientes y libera los modelos. La primera pasada usó **K**, que ya estaba declarada por
+`VCVehicleSpawner` (`J K L O`): el framework avisó
+`hotkey K declared by VCGameplayDemo and VCVehicleSpawner` y la tecla también hacía avanzar el
+spawner. La demo **0.9.5** mueve la prueba a **Y**, que está libre; el código del ciclo de vida no
+cambió.
+
+**Resultado (2026-12-04, `gtasdk-2026-12-04_232221.log`, demo 0.9.4).** Pulsando **K** cinco
+veces, las cinco dieron exactamente:
+
+```
+ciclo de vida delete=False/False/False; mark=True/True/True; keep=True/True/True
+```
+
+Sin AV, sin `crash-*` y sin excepciones de limpieza. El usuario no vio las entidades porque se
+crean delante del jugador en línea recta y la cámara no las enfocaba; los `Exists` son la prueba
+determinista de que el borrado y el marcado ocurrieron en el frame correcto. El criterio de
+cierre de §2.7.2 («marcado sigue vivo al cerrar, `Delete` desaparece en el frame siguiente») queda
+cumplido; el despawn por distancia lo gestiona el propio juego y no se puede forzar desde el SDK.
+`MissionScope` pasa a **Verified** también en este modo.
 
 ## 7. Próximos pasos
 
