@@ -4,12 +4,11 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (**1.0.1 publicada** en nuget.org y verificada en partida;
-> queda deslistar la 1.0.0; repo público con Pages, Issues/Discussions y release `v1.0.0`).
+> **Última actualización:** 2026-12-05 (**1.0.1 publicada, 1.0.0 deslistada** y prueba del junior
+> pasada en limpio; repo público con Pages, Issues/Discussions y release `v1.0.0`).
 >
-> **Siguiente tarea:** deslistar la 1.0.0 de los dos paquetes, publicar el release `v1.0.1`,
-> repetir la **prueba del junior** cronometrada, crear el **Discord** y pedir la **reserva del
-> prefijo `GTABridge.*`** en nuget.org. La primera pasada queda registrada en §6.2.
+> **Siguiente tarea:** publicar el release `v1.0.1` (está en borrador), crear el **Discord** y pedir
+> la **reserva del prefijo `GTABridge.*`** en nuget.org. La prueba del junior queda en §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -277,13 +276,33 @@ con evidencia).
   1.0.1 se subió a la vez y quedó indexada a las 21:14. El paquete del feed lleva la firma de
   repositorio de nuget.org (`.signature.p7s`, ~13 KB), por eso su SHA-256 no coincide con el
   `.nupkg` local; el `GTABridge.dll` de dentro sí es idéntico al build verificado en partida.
-- [ ] **▶ SIGUIENTE PASO — Deslistar la 1.0.0 de ambos paquetes.** El icono del lápiz de *Manage
+- [x] ~~**Prueba del junior (segunda pasada, 1.0.1).**~~ **Hecha el 2026-12-05, 17:26–17:33.** Se
+  borraron del juego todos los artefactos del SDK (`GTABridge\`, `GTABridgeLoader.asi`,
+  `EasyHook*.dll` de la raíz), se desinstaló la plantilla, se vació la caché HTTP y se restauró
+  con una carpeta de paquetes vacía: el escenario de una máquina que nunca tuvo GTABridge. Solo con
+  la documentación publicada (`#/quickstart` y `#/tutorial-plugin`): `dotnet new install
+  GTABridge.VC.Templates` → 1.0.1; `dotnet new gtabridge-plugin`; `local.props`; el script de 30
+  líneas en `Demo.cs`; `dotnet build -t:Deploy`. **De cero a desplegado: ~2 min 20 s** (sin contar
+  una interrupción manual). El `Deploy` **creó** `<juego>\GTABridge\` y dejó el
+  `GTABridgeLoader.asi` junto a `gta-vc.exe` (en la raíz no hay EasyHook). En partida:
+  `version 1.0.1 | hooks: 11 | plugins: 2`, `loaded Demo` y `loaded MiPlugin.Plugin`; el ped con M4
+  y el blip aparecen y `[Demo] MissionScope('Demo') cerrado: 2 entidades, 1 modelos` a los 15 s.
+  Sin AV ni excepciones. **Fricciones encontradas y corregidas en la web:** el tutorial imprimía
+  `M_PASS` y salía «¡MISIÓN SUPERADA! **$H**» (el marcador GXT en crudo) → ahora usa una cadena
+  literal; no decía en qué archivo va el script → ahora indica `Demo.cs`; y no avisaba de que la
+  consola del log se abre encima del juego y roba el foco → ahora lo explica con
+  `GTABRIDGE_CONSOLE=0`. Ojo: el juego de la máquina de pruebas tiene otros mods (CLEO, modloader,
+  SilentPatch, etc.); se quitó GTABridge, no el resto, así que no es un vanilla literal.
+- [x] ~~**Deslistar la 1.0.0 de ambos paquetes.**~~ **Hecho el 2026-12-05.** El lápiz de *Manage
   Packages* abre la página **Edit** de la versión; el deslistado es la casilla «List … in search
-  results», que hay que **desmarcar y guardar** en
-  `nuget.org/packages/GTABridge.VC/1.0.0/Edit` y
-  `nuget.org/packages/GTABridge.VC.Templates/1.0.0/Edit`. La 1.0.0 no se puede borrar.
+  results» desmarcada. El API devuelve `"listed": false` para `GTABridge.VC` 1.0.0 y
+  `GTABridge.VC.Templates` 1.0.0, y `true` para las 1.0.1.
+- [ ] **▶ SIGUIENTE PASO — Publicar el release `v1.0.1`.** Está en borrador con el zip y los dos
+  `.nupkg`: `gh release edit v1.0.1 --repo ete-okkk/GTABridge --draft=false`.
 - [ ] **README de la plantilla desfasado en 1.0.0/1.0.1.** Dice que `GTABridge.VC` aún no está
   publicado. Corregido en el repo (abre con `dotnet new install`); sale en la próxima versión.
+- [ ] **Discord y reserva del prefijo `GTABridge.*`.** Crear el Discord y enlazarlo; enviar la
+  petición a `account@nuget.org`.
 
 ### 6.3 Pendientes abiertos que no bloquean la fase
 

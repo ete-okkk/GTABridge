@@ -72,6 +72,7 @@ por frame). El estado que no cambia se cachea.</p>
 <p>Para una secuencia con esperas (una misión, un tour, un spawn temporizado) usa <code>Script</code>:
 el runtime avanza un <code>IEnumerator</code> por frame, igual que un hilo de <code>main.scm</code>.
 <code>MissionScope</code> borra lo creado al salir, aunque el script falle.</p>
+<p>Crea <code>Demo.cs</code> junto a <code>Plugin.cs</code> y pega esto:</p>
 ${Docs.csharp`
 using System.Collections;
 using GTABridge;
@@ -93,7 +94,7 @@ public sealed class Demo : Script
             ped.GiveWeapon(WeaponType.M4, 60);
 
             Blip blip = Blip.AddForPed(ped, BlipColor.Yellow);
-            Text.Print(GxtKey.M_PASS, 5000);
+            Text.Print("Demo: mira al ped", 5000);
 
             yield return Wait.Ms(15000);
         }
@@ -102,7 +103,9 @@ public sealed class Demo : Script
 }
 `}
 <p>El script se compila en el mismo <code>X.net.dll</code> y el loader lo descubre como cualquier
-plugin. No hay que tocar <code>main.scm</code> ni instalar CLEO.</p>
+plugin. No hay que tocar <code>main.scm</code> ni instalar CLEO. El texto va como cadena literal a
+propósito: las claves GXT con marcadores (por ejemplo <code>M_PASS</code>, que lleva <code>$H</code>)
+se imprimen con el marcador tal cual.</p>
 
 <h2>Paso 4 — Compila y despliega</h2>
 ${Docs.bash`
@@ -118,6 +121,10 @@ recién compilado a la carpeta de plugins. Cierra el juego antes de desplegar.</
   <li>Entra en partida: verás el HUD; <b>F5</b> lo alterna. El <code>Demo</code> crea el ped a los
       pocos segundos y lo limpia a los 15.</li>
 </ol>
+
+<p>Al arrancar se abre una consola negra con el log. Es normal, pero tapa el juego un momento y le
+roba el foco: ciérrala o arrástrala, o arráncalo con <code>GTABRIDGE_CONSOLE=0</code> para no
+crearla (el log sigue en <code>GTABridge\\logs\\</code>).</p>
 
 <div class="callout danger">
   <span class="callout-title">Si el plugin “desaparece”</span>
