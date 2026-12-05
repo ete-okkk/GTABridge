@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   GTASDK.NET — Generador de la referencia API
+   GTABridge — Generador de la referencia API
    Parsea el código C# del SDK y emite docs/web/content/api-data.js con
    la información estructurada de cada tipo público (clase/struct/enum):
    resumen, miembros, firmas, parámetros y docs XML.
@@ -16,10 +16,10 @@ const ROOT = path.resolve(WEB, '..', '..');
 const OUT = path.join(WEB, 'content', 'api-data.js');
 
 const SOURCES = [
-  { dir: 'GTASDKNET/Base', ns: 'GTASDK' },
-  { dir: 'GTASDKNET/ViceCity', ns: 'GTASDK.ViceCity' },
-  { dir: 'GTASDKNET/Gameplay', ns: 'GTASDK.Gameplay' },
-  { dir: 'GTASDKNET/Generated/ViceCity', ns: 'GTASDK.ViceCity' }
+  { dir: 'GTABridge/Base', ns: 'GTABridge' },
+  { dir: 'GTABridge/ViceCity', ns: 'GTABridge.ViceCity' },
+  { dir: 'GTABridge/Gameplay', ns: 'GTABridge.Gameplay' },
+  { dir: 'GTABridge/Generated/ViceCity', ns: 'GTABridge.ViceCity' }
 ];
 
 /* ----------------------------------------------------------- utilidades */
@@ -786,7 +786,7 @@ function main() {
   };
 
   const header = '/* GENERADO por docs/web/tools/gen-api.js — NO editar a mano. */\n' +
-    '(function () {\n  var D = (window.GTASDKDocs = window.GTASDKDocs || {});\n' +
+    '(function () {\n  var D = (window.GTABridgeDocs = window.GTABridgeDocs || {});\n' +
     '  D.apiData = ' + JSON.stringify(data) + ';\n})();\n';
   fs.writeFileSync(OUT, header, 'utf8');
 

@@ -1,17 +1,17 @@
 # tools/CommandGen
 
-Genera el catálogo de comandos de `GTASDK.Gameplay` y sus catálogos de datos:
+Genera el catálogo de comandos de `GTABridge.Gameplay` y sus catálogos de datos:
 
-- `GTASDKNET/Gameplay/Generated/NativeTable.g.cs` — los 1.436 nativos de VC 1.0 EN.
-- `GTASDKNET/Gameplay/Generated/Enums.g.cs` — los enums de Sanny que no existen ya en el SDK.
-- `GTASDKNET/Gameplay/Generated/Models.g.cs` — peds y vehículos.
-- `GTASDKNET/Gameplay/Generated/WeaponModels.g.cs` — los 37 modelos de arma.
-- `GTASDKNET/Gameplay/Generated/ObjectModels.g.cs` — objetos comunes.
-- `GTASDKNET/Gameplay/Generated/Zones.g.cs` — las 44 zonas de `info.zon`.
-- `GTASDKNET/Gameplay/Generated/GxtKeys.g.cs` — las 2.449 claves del GXT.
-- `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs` — piloto de la Fase 1:
+- `GTABridge/Gameplay/Generated/NativeTable.g.cs` — los 1.436 nativos de VC 1.0 EN.
+- `GTABridge/Gameplay/Generated/Enums.g.cs` — los enums de Sanny que no existen ya en el SDK.
+- `GTABridge/Gameplay/Generated/Models.g.cs` — peds y vehículos.
+- `GTABridge/Gameplay/Generated/WeaponModels.g.cs` — los 37 modelos de arma.
+- `GTABridge/Gameplay/Generated/ObjectModels.g.cs` — objetos comunes.
+- `GTABridge/Gameplay/Generated/Zones.g.cs` — las 44 zonas de `info.zon`.
+- `GTABridge/Gameplay/Generated/GxtKeys.g.cs` — las 2.449 claves del GXT.
+- `GTABridge/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs` — piloto de la Fase 1:
   wrappers tipados de las clases Sanny `Char` y `Text`, con `[Sanny]` y `CoveredBy`.
-- `GTASDKNET/Gameplay/Generated/Commands/*.g.cs` — Fase 2: `Cutscene`, `CutsceneObject`,
+- `GTABridge/Gameplay/Generated/Commands/*.g.cs` — Fase 2: `Cutscene`, `CutsceneObject`,
   `ObjectPath`, `CardDecks`, `Debugger` y el resto de clases con wrapper tipado.
 - `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json`.
 
@@ -50,8 +50,8 @@ tipos y valores, que son datos factuales, y no copian descripciones ni texto del
 `TEXT/american.gxt`. La raíz del juego se resuelve en este orden:
 
 1. `--game-root`.
-2. `GTASDK_VC_ROOT`.
-3. El padre de `GTASDK_GAME_FOLDER` (la carpeta de plugins).
+2. `GTABRIDGE_VC_ROOT`.
+3. El padre de `GTABRIDGE_GAME_FOLDER` (la carpeta de plugins).
 4. `local.props`.
 5. `C:\Program Files (x86)\Grand Theft Auto Vice City`.
 
@@ -86,13 +86,13 @@ tipos y valores, que son datos factuales, y no copian descripciones ni texto del
 
 `verify-coverage.ps1` no confía en el generador: cruza `data/natives.json`, la tabla publicada en
 `docs/comandos-vc.md`, los atributos `[Sanny]` de `Generated/Commands/*.g.cs` y las firmas de
-`CuratedCommandCoverage` por reflexión sobre `GTASDKNET.dll`. Falla si un comando en alcance queda
+`CuratedCommandCoverage` por reflexión sobre `GTABridge.dll`. Falla si un comando en alcance queda
 sin wrapper ni `CoveredBy`, si un estado `Generated`/`Ported`/`Verified` no cuadra, si una firma
 curada ya no existe o si un `Verified` no tiene log. Como el SDK es `net48`/`x86`, el script se
 relanza solo en el PowerShell de 32 bits.
 
 ```powershell
-dotnet build GTASDKNET\GTASDKNET.csproj
+dotnet build GTABridge\GTABridge.csproj
 .\tools\CommandGen\verify-coverage.ps1
 ```
 

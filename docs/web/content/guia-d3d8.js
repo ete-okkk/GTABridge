@@ -1,10 +1,10 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'guia-d3d8',
   group: 'guias',
   title: 'Overlay Direct3D 8 y Windowed Mode',
   order: 4,
   summary: 'Cómo funciona el overlay, por qué el crash con Windowed Mode no es del SDK, y qué opciones hay.',
-  tags: ['d3d8', 'overlay', 'direct3d', 'windowed mode', 'reset', 'crash', '0xc0000005', 'opt-out', 'gtasdk_d3d8_overlay'],
+  tags: ['d3d8', 'overlay', 'direct3d', 'windowed mode', 'reset', 'crash', '0xc0000005', 'opt-out', 'gtabridge_d3d8_overlay'],
   body: `
 <h1>Overlay Direct3D 8 y Windowed Mode</h1>
 <p class="lead">Vice City es <b>Direct3D 8</b> (<code>gta-vc.exe</code> importa
@@ -59,10 +59,10 @@ gta-vc.exe 0x65D8F9  ->  mov edx,[eax]   con [0x7897B0] invalido  ->  AV 0xC0000
 <p>El overlay <b>no se instala por defecto</b>. Se activa (opt-in) desde
 <code>VCPlugin.PluginInit</code> con una de estas dos, leída una vez por proceso:</p>
 ${Docs.text`
-Variable de entorno:  GTASDK_D3D8_OVERLAY=1    (o on / true)
-Fichero marcador:     d3d8_overlay.on         junto a GTASDKNET.dll
+Variable de entorno:  GTABRIDGE_D3D8_OVERLAY=1    (o on / true)
+Fichero marcador:     d3d8_overlay.on         junto a GTABridge.dll
 `}
-<p>Y se fuerza a desactivado con <code>GTASDK_D3D8_OVERLAY=0</code> (o <code>off</code>/<code>false</code>)
+<p>Y se fuerza a desactivado con <code>GTABRIDGE_D3D8_OVERLAY=0</code> (o <code>off</code>/<code>false</code>)
 o con <code>d3d8_overlay.off</code>; si existen ambos marcadores, gana el <code>.off</code>.</p>
 
 <h2>Alternativas si te afecta el crash</h2>
@@ -74,7 +74,7 @@ o con <code>d3d8_overlay.off</code>; si existen ambos marcadores, gana el <code>
   <li><b>No usar Windowed Mode</b> (o usar uno que no recree el device): es la causa raíz del AV.</li>
   <li><b>Windowed Mode con device estable</b>: algunos forks no llaman a <code>Reset</code> al
       redimensionar (redimensionan la ventana y dejan el backbuffer), y entonces no hay teardown.</li>
-  <li><b>Un opt-out del hook de <code>Reset</code></b> (<code>GTASDK_D3D8_RESET=0</code>), que
+  <li><b>Un opt-out del hook de <code>Reset</code></b> (<code>GTABRIDGE_D3D8_RESET=0</code>), que
       deja el overlay activo para dibujo pero no engancha <code>Reset</code> (propuesto, aún no
       implementado).</li>
 </ol>
@@ -83,7 +83,7 @@ o con <code>d3d8_overlay.off</code>; si existen ambos marcadores, gana el <code>
   <span class="callout-title">Recomendación</span>
   Si juegas con Windowed Mode que recrea el device, deja el overlay desactivado (el valor por
   defecto). Si necesitas el overlay, juega a pantalla completa o con un Windowed Mode que no
-  recree el device, y actívalo con <code>GTASDK_D3D8_OVERLAY=1</code>.
+  recree el device, y actívalo con <code>GTABRIDGE_D3D8_OVERLAY=1</code>.
 </div>
 
 <h2>Ver también</h2>

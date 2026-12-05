@@ -4,7 +4,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     /// <summary>
     /// Un comando que se ha ejercitado EN PARTIDA, con la evidencia que lo demuestra.

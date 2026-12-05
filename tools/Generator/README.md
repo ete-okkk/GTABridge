@@ -1,6 +1,6 @@
 # tools/Generator
 
-Genera `GTASDKNET/Generated/ViceCity/*.cs` a partir de los specs JSON de `spec/`.
+Genera `GTABridge/Generated/ViceCity/*.cs` a partir de los specs JSON de `spec/`.
 
 Es una herramienta de desarrollo: corre con **.NET 8** (`RollForward` permite usar un runtime
 más nuevo) y **no** forma parte del SDK, que sigue siendo `net48`/x86. Los ficheros generados se
@@ -30,7 +30,7 @@ de salida (un fichero que ya no produce ningún spec).
    y un tipo genera siempre `<Nombre>.Fields.cs` + `<Nombre>.Methods.cs` (un enum, `<Nombre>.cs`).
 3. **Nada de lógica**: el generador solo formatea. Las direcciones son las de VC 1.0 EN
    (decisión de `AGENTS.md`: no se migran a `offsets.json`).
-4. **No se puede usar desde el proceso del juego** ni se referencia desde `GTASDKNET.dll`: solo
+4. **No se puede usar desde el proceso del juego** ni se referencia desde `GTABridge.dll`: solo
    escribe texto.
 
 ## Formato del spec

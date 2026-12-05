@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'gotchas',
   group: 'internals',
   title: 'Reglas duras (gotchas)',
@@ -40,7 +40,7 @@ GTASDKDocs.page({
 
 <h2>Despliegue y proceso</h2>
 <ol start="14">
-  <li><b>El <code>GTASDKNET.dll</code> desplegado debe ir en pareja con los plugins.</b> Un SDK viejo + plugin nuevo = <code>MissingMethodException</code> en el ctor → el plugin no se carga.</li>
+  <li><b>El <code>GTABridge.dll</code> desplegado debe ir en pareja con los plugins.</b> Un SDK viejo + plugin nuevo = <code>MissingMethodException</code> en el ctor → el plugin no se carga.</li>
   <li><b>Lanza el juego desde su carpeta</b>: si el CWD no contiene <code>gta-vc.exe</code>, el arranque revienta.</li>
   <li><b>Una fase no se cierra con el smoke test, se cierra EN PARTIDA.</b> Si añades una jerarquía de clases, prueba un ejemplar de <b>cada subtipo</b>. "Compila" ≠ "funciona".</li>
   <li><b>La consola la abre <code>Main.Init</code> al principio</b>. Un solo mensaje escrito antes de que exista consola deja toda la salida pegada a un handle muerto.</li>
@@ -48,7 +48,7 @@ GTASDKDocs.page({
 
 <div class="callout tip">
   <span class="callout-title">Si la consola sale vacía</span>
-  Mira <code>%TEMP%\\GTASDK.NET.startup.log</code> (se borra en cada arranque). Si no existe,
+  Mira <code>%TEMP%\\GTABridge.startup.log</code> (se borra en cada arranque). Si no existe,
   <code>Init</code> no corrió; si existe, ahí está el fallo.
 </div>
 
@@ -58,9 +58,9 @@ redimensionar provoca un AV en la ruta de teardown del juego (<code>0x65D8F9</co
 código nuestro. Mitigaciones: liberar/recrear el state block alrededor de <code>Reset</code>, refrescar
 el puntero del device, y <b>desactivarlo por defecto</b> (opt-in explícito):</p>
 ${Docs.text`
-activar:  GTASDK_D3D8_OVERLAY=1        (o on / true)
-          d3d8_overlay.on              junto a GTASDKNET.dll
-forzar off: GTASDK_D3D8_OVERLAY=0      (o d3d8_overlay.off)
+activar:  GTABRIDGE_D3D8_OVERLAY=1        (o on / true)
+          d3d8_overlay.on              junto a GTABridge.dll
+forzar off: GTABRIDGE_D3D8_OVERLAY=0      (o d3d8_overlay.off)
 `}
 `
 });

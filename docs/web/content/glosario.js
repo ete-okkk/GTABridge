@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'glosario',
   group: 'internals',
   title: 'Glosario',
@@ -31,7 +31,7 @@ GTASDKDocs.page({
   <tbody>
     <tr><td><b>Hook / detour</b></td><td>Interceptar una función para ejecutar código propio (antes o después del original).</td></tr>
     <tr><td><b>Trampolín / original</b></td><td>El puente que te deja llamar a la función original desde tu handler (<code>GetOriginal&lt;T&gt;()</code>).</td></tr>
-    <tr><td><b>EasyHook</b></td><td>La librería que instala los detours en GTASDK.NET.</td></tr>
+    <tr><td><b>EasyHook</b></td><td>La librería que instala los detours en GTABridge.</td></tr>
     <tr><td><b>HookHandle</b></td><td>Objeto que representa un hook instalado. Guárdalo en un campo estático.</td></tr>
   </tbody>
 </table>
@@ -62,7 +62,7 @@ GTASDKDocs.page({
   <thead><tr><th>Término</th><th>Definición</th></tr></thead>
   <tbody>
     <tr><td><b>Plugin</b></td><td>Clase que hereda de <code>VCPlugin</code>/<code>IIIPlugin</code>/<code>SAPlugin</code>.</td></tr>
-    <tr><td><b>Loader</b></td><td><code>GTASDKLoader.asi</code>: arranca el SDK dentro del juego.</td></tr>
+    <tr><td><b>Loader</b></td><td><code>GTABridgeLoader.asi</code>: arranca el SDK dentro del juego.</td></tr>
     <tr><td><b>Wrapper</b></td><td>Clase C# que envuelve una clase/función nativa del juego.</td></tr>
     <tr><td><b>partial class</b></td><td>Clase repartida en varios ficheros: mitad a mano, mitad generada (offsets).</td></tr>
     <tr><td><b>plugin-sdk</b></td><td>La librería de DK22Pac (C++) que sirve de <i>ground truth</i> para direcciones y layouts.</td></tr>

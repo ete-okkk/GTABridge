@@ -1,6 +1,6 @@
 # La fachada `Game`
 
-`GTASDK.Game` es el punto de entrada de un mod nuevo. Su objetivo es que empezar no requiera
+`GTABridge.Game` es el punto de entrada de un mod nuevo. Su objetivo es que empezar no requiera
 conocer `CWorld.Players[0]`, `CPools` ni `common.FindPlayerPed`, y que **nada de lo que viene del
 juego pueda crashear por un puntero viejo**.
 
@@ -9,8 +9,8 @@ ninguna firma ni la semántica de los wrappers, así que un plugin antiguo sigue
 
 ```csharp
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Author = "tu nombre", Version = "1.0.0", Id = "MiMod", Game = "VC")]
 public class MiMod : VCPlugin, IPlugin
@@ -88,7 +88,7 @@ Esos casos son normales, no errores, y por eso `Game.Player` y compañía son `n
 
 ## Ciclo de vida: `IPlugin`
 
-Implementar `GTASDK.IPlugin` es opcional y sustituye a suscribirse a mano:
+Implementar `GTABridge.IPlugin` es opcional y sustituye a suscribirse a mano:
 
 | Callback | Cuándo | Equivalente |
 |---|---|---|
@@ -146,7 +146,7 @@ global). Fuera de partida no dibuja y devuelve `false`; nunca tumba el frame. `M
 `LineHeight` sirven para colocar varias líneas sin números mágicos.
 
 Para ver el propio log encima del juego, `LogOverlay` es un overlay **opt-in y desactivado por
-defecto** con las últimas líneas de `Diagnostics` (también con `GTASDK_LOG=0`):
+defecto** con las últimas líneas de `Diagnostics` (también con `GTABRIDGE_LOG=0`):
 
 ```csharp
 if (Game.Input.IsKeyJustPressed(Keys.F8))
@@ -186,7 +186,7 @@ bool captured = Game.Mouse.Captured;          // ClipCursor a la ventana + recen
 Para menús, mapas o inventarios, envuelve el bloque con `UiMode`:
 
 ```csharp
-using (GTASDK.Gameplay.UiMode.Begin())
+using (GTABridge.Gameplay.UiMode.Begin())
 {
     // dibuja el menú y lee Game.Mouse
 }
@@ -210,7 +210,7 @@ inerte: se puede usar siempre con `using` sin comprobar `Game.IsPlaying`.
 ## Configuración por plugin
 
 `Settings.Get<T>()` busca, junto al ensamblado que declara la clase de ajustes (normalmente la
-carpeta de plugins, la que contiene `MiMod.net.dll` y `GTASDKNET.dll`):
+carpeta de plugins, la que contiene `MiMod.net.dll` y `GTABridge.dll`):
 
 1. `<Id>.json` — el id es el nombre del ensamblado donde está declarada la clase de ajustes, sin
    `.net` (`MiMod.net.dll` → `MiMod.json`).
@@ -278,7 +278,7 @@ public class MiMod : VCPlugin { ... }
 [PluginOptions(DependsOn = "OtroMod, Tercero")]  // Id o nombre de clase
 ```
 
-Si una dependencia no se va a cargar (no existe, está deshabilitada con `GTASDK_DISABLE` o se
+Si una dependencia no se va a cargar (no existe, está deshabilitada con `GTABRIDGE_DISABLE` o se
 omitió por su propia dependencia), el plugin **se omite con un aviso en el log** en vez de
 arrancar a medias. Una dependencia siempre se construye antes que su dependiente, aunque tenga
 más prioridad.

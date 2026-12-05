@@ -1,18 +1,18 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Prepara una release de GTASDK.NET: tests, paquetes, zip instalable y tag.
+    Prepara una release de GTABridge: tests, paquetes, zip instalable y tag.
 
 .DESCRIPTION
     Hace todo lo mecanico de una release, en este orden:
       1. comprueba que el arbol esta limpio y en la rama esperada;
-      2. pasa los tests (GTASDKNET.Tests, fuera del juego);
-      3. empaqueta GTASDK.NET.VC y la plantilla con la version pedida;
+      2. pasa los tests (GTABridge.Tests, fuera del juego);
+      3. empaqueta GTABridge.VC y la plantilla con la version pedida;
       4. deja un zip "de jugador" con el runtime completo (+ el loader si existe);
       5. opcionalmente crea el tag y el borrador de release en GitHub.
 
     No publica nada en nuget.org ni en GitHub sin -Publish. La lista de comprobacion en
-    partida (GTASDKNET.Smoke) sigue siendo manual: la release la firma una persona.
+    partida (GTABridge.Smoke) sigue siendo manual: la release la firma una persona.
 
 .PARAMETER Version
     Version de la release, sin el prefijo "v" (p. ej. 1.2.0). Se pasa a MSBuild como
@@ -102,8 +102,8 @@ try {
 
     # ----------------------------------------------------------------- tests
     if (-not $SkipTests) {
-        Step "Tests (GTASDKNET.Tests)"
-        dotnet test "GTASDKNET.Tests\GTASDKNET.Tests.csproj" -c $Configuration --nologo
+        Step "Tests (GTABridge.Tests)"
+        dotnet test "GTABridge.Tests\GTABridge.Tests.csproj" -c $Configuration --nologo
         if ($LASTEXITCODE -ne 0) { Fail "Los tests fallaron: no se publica una release rota." }
     }
     else {
@@ -122,17 +122,17 @@ try {
 
     # El runtime se compila una vez mas con la version final para que el banner y el
     # FileVersion del zip coincidan con los del paquete.
-    dotnet build "GTASDKNET\GTASDKNET.csproj" -c $Configuration $versionArg --nologo -v:minimal
+    dotnet build "GTABridge\GTABridge.csproj" -c $Configuration $versionArg --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { Fail "dotnet build (runtime) fallo." }
 
-    $binDir = Join-Path $root "GTASDKNET\bin\$Configuration"
+    $binDir = Join-Path $root "GTABridge\bin\$Configuration"
     $stage = Join-Path $outDir "runtime-$Version"
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-    # Lo que el jugador copia a <juego>\GTASDK.NET\: el runtime completo, sin .pdb.
+    # Lo que el jugador copia a <juego>\GTABridge\: el runtime completo, sin .pdb.
     $runtimeFiles = @(
-        "GTASDKNET.dll", "GTASDKNET.dll.config",
+        "GTABridge.dll", "GTABridge.dll.config",
         "EasyHook.dll", "EasyHook32.dll", "EasyLoad32.dll",
         "System.Buffers.dll", "System.Collections.Immutable.dll", "System.Memory.dll",
         "System.Numerics.Vectors.dll", "System.Runtime.CompilerServices.Unsafe.dll"
@@ -143,7 +143,7 @@ try {
     }
 
     # Plugins de ejemplo/smoke: opcionales, pero el smoke es la puerta en partida.
-    foreach ($mod in @("GTASDKNET.Smoke", "VCTest", "VCTrainer", "VCVehicleSpawner", "VCGameplayDemo")) {
+    foreach ($mod in @("GTABridge.Smoke", "VCTest", "VCTrainer", "VCVehicleSpawner", "VCGameplayDemo")) {
         $dll = Join-Path $root "$mod\bin\$Configuration\$mod.net.dll"
         if (Test-Path $dll) { Copy-Item $dll (Join-Path $stage "$mod.net.dll") }
     }
@@ -151,19 +151,25 @@ try {
     # El loader no se compila en esta maquina si falta el toolset: se acepta una copia
     # previa (p. ej. la que esta al lado del juego) y se avisa.
     $loaderCandidates = @(
-        (Join-Path $root "GTASDKLoader\bin\$Configuration\GTASDKLoader.asi"),
-        (Join-Path $root "GTASDKLoader\x86\$Configuration\GTASDKLoader.asi"),
-        (Join-Path $root "artifacts\GTASDKLoader.asi")
+        (Join-Path $root "GTABridgeLoader\bin\$Configuration\GTABridgeLoader.asi"),
+        (Join-Path $root "GTABridgeLoader\x86\$Configuration\GTABridgeLoader.asi"),
+        (Join-Path $root "artifacts\GTABridgeLoader.asi")
     )
     $loader = $loaderCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($loader) {
-        Copy-Item $loader (Join-Path $stage "GTASDKLoader.asi")
+        Copy-Item $loader (Join-Path $stage "GTABridgeLoader.asi")
     }
     else {
-        Write-Host "  aviso: no hay GTASDKLoader.asi compilado; el zip sale sin loader." -ForegroundColor Yellow
+        Write-Host "  aviso: no hay GTABridgeLoader.asi compilado; el zip sale sin loader." -ForegroundColor Yellow
     }
 
-    $zip = Join-Path $outDir "GTASDK.NET.VC-$Version.zip"
+    # Avisos legales y README junto al runtime (MIT del SDK y licencias de terceros).
+    foreach ($doc in @("LICENSE", "THIRD-PARTY.md", "README.md")) {
+        $source = Join-Path $root $doc
+        if (Test-Path $source) { Copy-Item $source (Join-Path $stage $doc) }
+    }
+
+    $zip = Join-Path $outDir "GTABridge.VC-$Version.zip"
     if (Test-Path $zip) { Remove-Item $zip -Force }
     Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip
     Remove-Item $stage -Recurse -Force
@@ -172,7 +178,7 @@ try {
     # ------------------------------------------------------------------ tag
     if ($Tag) {
         Step "Tag $tagName"
-        git tag -a $tagName -m "GTASDK.NET $Version"
+        git tag -a $tagName -m "GTABridge $Version"
         if ($LASTEXITCODE -ne 0) { Fail "git tag fallo." }
         Write-Host "  creado $tagName (push con: git push origin $tagName)"
     }
@@ -190,7 +196,7 @@ try {
         }
 
         $assets = @(Get-ChildItem $outDir -Filter "*.nupkg" | ForEach-Object { $_.FullName }) + $zip
-        gh release create $tagName $assets --draft --title "GTASDK.NET $Version" --generate-notes
+        gh release create $tagName $assets --draft --title "GTABridge $Version" --generate-notes
         if ($LASTEXITCODE -ne 0) { Fail "gh release create fallo." }
     }
 
@@ -198,8 +204,8 @@ try {
     Write-Host "  version  $Version"
     Write-Host "  artefactos en $outDir"
     Write-Host ""
-    Write-Host "  Antes de publicar, en partida (GTASDK_SMOKE=1):" -ForegroundColor Yellow
-    Write-Host "    - GTASDKNET.Smoke escribe 'SMOKE OK' en logs\gtasdk-<fecha>.log"
+    Write-Host "  Antes de publicar, en partida (GTABRIDGE_SMOKE=1):" -ForegroundColor Yellow
+    Write-Host "    - GTABridge.Smoke escribe 'SMOKE OK' en logs\gtabridge-<fecha>.log"
     Write-Host "    - los mods de ejemplo cargan a la vez (incluido VCGameplayDemo) y los cutscenes siguen bien"
     Write-Host "    - guardar/cargar partida y entrar/salir de una cutscene (checklist manual)"
 }

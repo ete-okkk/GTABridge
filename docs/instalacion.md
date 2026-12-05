@@ -1,4 +1,4 @@
-# Instalar GTASDK.NET en GTA Vice City
+# Instalar GTABridge en GTA Vice City
 
 > Para el jugador: qué copiar y dónde. Para **crear** un mod, [`build.md`](build.md) §7.
 
@@ -24,9 +24,9 @@ binario y en otro build el juego crashea en silencio.
 Grand Theft Auto Vice City\
 ├── gta-vc.exe
 ├── vorbisFile.dll                 ← Ultimate ASI Loader (ya venía con el juego)
-├── GTASDKLoader.asi               ← 1. el loader
-└── GTASDK.NET\                    ← 2. el runtime y los mods
-    ├── GTASDKNET.dll
+├── GTABridgeLoader.asi               ← 1. el loader
+└── GTABridge\                    ← 2. el runtime y los mods
+    ├── GTABridge.dll
     ├── EasyHook.dll
     ├── EasyHook32.dll
     ├── EasyLoad32.dll
@@ -39,8 +39,8 @@ Grand Theft Auto Vice City\
     └── logs\                      ← 4. se crea solo
 ```
 
-1. Copia **`GTASDKLoader.asi`** a la raíz del juego, junto a `gta-vc.exe`.
-2. Copia la carpeta **`GTASDK.NET\`** con `GTASDKNET.dll`, `EasyHook*.dll` y los `System.*.dll`.
+1. Copia **`GTABridgeLoader.asi`** a la raíz del juego, junto a `gta-vc.exe`.
+2. Copia la carpeta **`GTABridge\`** con `GTABridge.dll`, `EasyHook*.dll` y los `System.*.dll`.
    Si instalas un mod ya compilado, todo eso viene en su zip; si compilas tú, lo deja
    `dotnet build -t:Deploy` (ver [`build.md`](build.md) §3).
 3. Pon los plugins **en esa misma carpeta**, con nombre **`X.net.dll`** (el loader solo lee
@@ -48,21 +48,21 @@ Grand Theft Auto Vice City\
    Las fuentes `.cs` en caliente usan **Roslyn** si la máquina tiene Visual Studio o el .NET SDK
    (admiten C# moderno); si no, se compilan con el compilador del Framework (C# 5) y el log lo
    avisa con la línea `in-memory C# compiler: …`. Para forzar un compilador concreto:
-   `set GTASDK_CSC=C:\ruta\a\csc.exe`.
+   `set GTABRIDGE_CSC=C:\ruta\a\csc.exe`.
 4. Arranca **`gta-vc.exe` desde su carpeta** (doble clic; no vale un acceso directo cuyo directorio
-   de trabajo sea otro, porque el loader resuelve `GTASDK.NET\` relativo a él).
+   de trabajo sea otro, porque el loader resuelve `GTABridge\` relativo a él).
 
 ---
 
 ## 3. Comprobar que ha arrancado
 
-Se abre una consola y se escribe un log en `GTASDK.NET\logs\gtasdk-<fecha>.log`. La cabecera debe
+Se abre una consola y se escribe un log en `GTABridge\logs\gtabridge-<fecha>.log`. La cabecera debe
 parecerse a:
 
 ```
-[GTASDK.NET] version 1.2.0 | fingerprint: exact
-[GTASDK.NET] VC 10en | C:\...\gta-vc.exe | hooks: 10 | plugins: 2
-[GTASDK.NET]   loaded MiMod
+[GTABridge] version 1.2.0 | fingerprint: exact
+[GTABridge] VC 10en | C:\...\gta-vc.exe | hooks: 10 | plugins: 2
+[GTABridge]   loaded MiMod
 ```
 
 | Línea | Significado |
@@ -72,7 +72,7 @@ parecerse a:
 | `plugins: N` | Plugins cargados. `0` con un `*.net.dll` en la carpeta: el log dice por qué se omitió (juego equivocado, `MinSdk` mayor, `Id` desactivado…). |
 
 Si el `.exe` es VC 1.0 EN pero está parcheado (no-CD, widescreen…), el SDK se niega por defecto.
-Se puede permitir de forma explícita con `GTASDK_ALLOWPATCHEDEXE=1`, aceptando el riesgo.
+Se puede permitir de forma explícita con `GTABRIDGE_ALLOWPATCHEDEXE=1`, aceptando el riesgo.
 
 ---
 
@@ -80,27 +80,27 @@ Se puede permitir de forma explícita con `GTASDK_ALLOWPATCHEDEXE=1`, aceptando 
 
 | Síntoma | Causa / solución |
 |---|---|
-| La consola sale **vacía** | Mira `%TEMP%\GTASDK.NET.startup.log`: dice si `Init` llegó a correr. Si no existe, el problema es el loader o el directorio de trabajo. |
+| La consola sale **vacía** | Mira `%TEMP%\GTABridge.startup.log`: dice si `Init` llegó a correr. Si no existe, el problema es el loader o el directorio de trabajo. |
 | `hooks: 0` | El ejecutable no es VC 1.0 EN. No hay nada que arreglar en el SDK. |
-| El plugin no aparece en la lista | Comprueba el nombre (`X.net.dll`), que esté en `GTASDK.NET\` y el `Game`/`MinSdk` de `[PluginInfo]`. |
+| El plugin no aparece en la lista | Comprueba el nombre (`X.net.dll`), que esté en `GTABridge\` y el `Game`/`MinSdk` de `[PluginInfo]`. |
 | `Access denied` al desplegar | `gta-vc.exe` está abierto: ciérralo antes de copiar. |
-| El juego crashea al arrancar | Arranca con `GTASDK_SAFEMODE=1` (ni hooks ni plugins). Si así arranca, el culpable es un plugin: bisecciona con `GTASDK_DISABLE=Id1,Id2`. |
-| Crash con el mod *Windowed Mode* al cambiar de resolución | El overlay D3D8 está desactivado por defecto; si lo activaste, quitarlo (`GTASDK_D3D8_OVERLAY=0` o `d3d8_overlay.off` junto a `GTASDKNET.dll`). El resto del SDK sigue funcionando. |
+| El juego crashea al arrancar | Arranca con `GTABRIDGE_SAFEMODE=1` (ni hooks ni plugins). Si así arranca, el culpable es un plugin: bisecciona con `GTABRIDGE_DISABLE=Id1,Id2`. |
+| Crash con el mod *Windowed Mode* al cambiar de resolución | El overlay D3D8 está desactivado por defecto; si lo activaste, quitarlo (`GTABRIDGE_D3D8_OVERLAY=0` o `d3d8_overlay.off` junto a `GTABridge.dll`). El resto del SDK sigue funcionando. |
 
 Variables de entorno útiles (todas opcionales):
 
 | Variable | Efecto |
 |---|---|
-| `GTASDK_LOGLEVEL=Debug` | Más detalle en el log (`Trace`/`Debug`/`Info`/`Warn`/`Error`). |
-| `GTASDK_LOG=0` | No escribe log a archivo. |
-| `GTASDK_CONSOLE=0` | No abre la consola. |
-| `GTASDK_SAFEMODE=1` | No instala hooks ni carga plugins. |
-| `GTASDK_DISABLE=Id1,Id2` | Omite esos plugins (por `[PluginInfo(Id=...)]` o nombre de clase). |
-| `GTASDK_MINIDUMP=0` | No genera minidumps. |
-| `GTASDK_ALLOWPATCHEDEXE=1` | Permite un `.exe` parcheado con las mismas direcciones. |
-| `GTASDK_D3D8_OVERLAY=1` | Activa el overlay Direct3D 8 (**desactivado por defecto**; acepta `0`/`off`/`false` para forzarlo off). Ver `D3D8Overlay.md`. |
+| `GTABRIDGE_LOGLEVEL=Debug` | Más detalle en el log (`Trace`/`Debug`/`Info`/`Warn`/`Error`). |
+| `GTABRIDGE_LOG=0` | No escribe log a archivo. |
+| `GTABRIDGE_CONSOLE=0` | No abre la consola. |
+| `GTABRIDGE_SAFEMODE=1` | No instala hooks ni carga plugins. |
+| `GTABRIDGE_DISABLE=Id1,Id2` | Omite esos plugins (por `[PluginInfo(Id=...)]` o nombre de clase). |
+| `GTABRIDGE_MINIDUMP=0` | No genera minidumps. |
+| `GTABRIDGE_ALLOWPATCHEDEXE=1` | Permite un `.exe` parcheado con las mismas direcciones. |
+| `GTABRIDGE_D3D8_OVERLAY=1` | Activa el overlay Direct3D 8 (**desactivado por defecto**; acepta `0`/`off`/`false` para forzarlo off). Ver `D3D8Overlay.md`. |
 
-Los logs viven en `GTASDK.NET\logs\` (se conservan los 10 últimos). Ante un crash nativo
+Los logs viven en `GTABridge\logs\` (se conservan los 10 últimos). Ante un crash nativo
 (`0xC0000005`) se crea `logs\crash-<fecha>\` con `dump.dmp`, el log de la sesión y los *breadcrumbs*;
 para reportarlo sigue [`reportar-bug.md`](reportar-bug.md).
 
@@ -108,4 +108,4 @@ para reportarlo sigue [`reportar-bug.md`](reportar-bug.md).
 
 ## 5. Desinstalar
 
-Borra `GTASDKLoader.asi` y la carpeta `GTASDK.NET\`. No se toca nada más del juego.
+Borra `GTABridgeLoader.asi` y la carpeta `GTABridge\`. No se toca nada más del juego.

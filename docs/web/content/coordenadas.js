@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'coordenadas',
   group: 'referencia',
   title: 'Sistema de coordenadas',

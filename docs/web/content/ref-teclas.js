@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-teclas',
   group: 'referencia',
   title: 'Teclas (Keys) y versiones del juego',

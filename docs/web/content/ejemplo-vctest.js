@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ejemplo-vctest',
   group: 'ejemplos',
   title: 'VCTest',
@@ -41,7 +41,7 @@ existe, créalo con <code>{ "message": "hola", "scale": 1.5 }</code>. Edita el f
 abierto y pulsa <b>F2</b>: <code>Settings.Reload</code> vuelve a leerlo sobre la instancia viva y la
 consola muestra los valores nuevos. Es la prueba end-to-end de la recarga sin reiniciar.</p>
 ${Docs.bash`
-notepad "C:\\Program Files (x86)\\Grand Theft Auto Vice City\\GTASDK.NET\\VCTest.json"
+notepad "C:\\Program Files (x86)\\Grand Theft Auto Vice City\\GTABridge\\VCTest.json"
 `}
 <div class="callout">
   <span class="callout-title">Solo cambia las claves presentes</span>

@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-mundo',
   group: 'referencia',
   title: 'Mundo, streaming y modelos',
@@ -41,7 +41,7 @@ CWorld.SetCarsOnFire(x, y, z, 6.0f, null);
 <h2>CStreaming — cargar modelos</h2>
 <div class="callout warn">
   <span class="callout-title">Los valores de los flags importan</span>
-  <code>StreamingFlags</code> (namespace <code>GTASDK.ViceCity</code>) usa los valores reales de
+  <code>StreamingFlags</code> (namespace <code>GTABridge.ViceCity</code>) usa los valores reales de
   plugin-sdk: <code>GameRequired=0x2</code>, <code>MissionRequired=0x4</code>,
   <code>KeepInMemory=0x8</code>, <code>PriorityRequest=0x10</code>. Los antiguos (0x1/0x2/0x8/0x10)
   estaban mal.

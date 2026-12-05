@@ -2,14 +2,14 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.Gameplay;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.Gameplay;
+using GTABridge.ViceCity;
 
 namespace VCGameplayDemo
 {
     /// <summary>
-    /// Minimal, on-demand example of <see cref="GTASDK.Gameplay"/>.
+    /// Minimal, on-demand example of <see cref="GTABridge.Gameplay"/>.
     ///
     /// <para>
     /// The phase tours that used to live here were removed after the Phase 2 pass: they mapped
@@ -48,9 +48,9 @@ namespace VCGameplayDemo
     /// after, the deleted set is gone and the other two are still there.
     /// </para>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "0.9.5", Id = "VCGameplayDemo", Game = "VC",
+    [PluginInfo(Author = "GTABridge", Version = "0.9.5", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "F9,F10,Y,X,U",
-        Description = "Ejemplo mínimo de GTASDK.Gameplay: streaming explícito, ped con arma, " +
+        Description = "Ejemplo mínimo de GTABridge.Gameplay: streaming explícito, ped con arma, " +
             "blip, coche, texto, esfera y limpieza. F9 monta/limpia; F10 prueba las cutscenes " +
             "y sus comandos; Y prueba CleanupMode/Keep; X alterna UiMode; U sale.")]
     public sealed class GameplayDemoScript : Script
@@ -114,7 +114,7 @@ namespace VCGameplayDemo
         protected override IEnumerator Main()
         {
             yield return Wait.Until(() => Game.IsPlaying);
-            Diagnostics.Info("GTASDK.Gameplay: ejemplo listo; F9 monta/limpia, F10 cutscene, " +
+            Diagnostics.Info("GTABridge.Gameplay: ejemplo listo; F9 monta/limpia, F10 cutscene, " +
                 "Y = ciclo de vida, X = UiMode, U sale");
 
             while (!Game.Input.IsKeyJustPressed(Keys.U))
@@ -174,14 +174,14 @@ namespace VCGameplayDemo
             CloseUi();
             TearDownExample();
             if (Game.IsPlaying)
-                Text.Print("GTASDK.Gameplay: ejemplo terminado.", 3000);
+                Text.Print("GTABridge.Gameplay: ejemplo terminado.", 3000);
         }
 
         /// <summary>Loads the models and creates the ped, the car, the blip and the sphere.</summary>
         private IEnumerator BuildExample()
         {
-            Diagnostics.Info("GTASDK.Gameplay: montando el ejemplo...");
-            Text.Print("GTASDK.Gameplay: cargando Male01 e Infernus...", 3000);
+            Diagnostics.Info("GTABridge.Gameplay: montando el ejemplo...");
+            Text.Print("GTABridge.Gameplay: cargando Male01 e Infernus...", 3000);
 
             yield return Streaming.LoadModel(Model.Male01);
             yield return Streaming.LoadModel(WeaponModel.M4);
@@ -225,10 +225,10 @@ namespace VCGameplayDemo
             Sphere sphere = Sphere.Create(pedPosition, 1f);
             sphere.Remove();
 
-            Diagnostics.Info("GTASDK.Gameplay: ped " + _ped + " con " + _ped.CurrentWeapon +
+            Diagnostics.Info("GTABridge.Gameplay: ped " + _ped + " con " + _ped.CurrentWeapon +
                 " en " + pedPosition.X.ToString("0.0") + ", " + pedPosition.Y.ToString("0.0"));
-            Diagnostics.Info("GTASDK.Gameplay: coche " + _car + " creado; blip " + _carBlip);
-            Diagnostics.Info("GTASDK.Gameplay: ground Z=" +
+            Diagnostics.Info("GTABridge.Gameplay: coche " + _car + " creado; blip " + _carBlip);
+            Diagnostics.Info("GTABridge.Gameplay: ground Z=" +
                 World.GroundZ(playerPosition.X, playerPosition.Y).ToString("0.00"));
 
             Text.Print("Ejemplo activo: ped con M4 y coche. F9 limpia, U sale.", 5000);
@@ -299,7 +299,7 @@ namespace VCGameplayDemo
             }
             rows[2] = Report("keep", keepCar.Exists, keepPed.Exists, keepObj.Exists);
 
-            Diagnostics.Info("GTASDK.Gameplay: ciclo de vida " + rows[0] + "; " + rows[1] + "; " +
+            Diagnostics.Info("GTABridge.Gameplay: ciclo de vida " + rows[0] + "; " + rows[1] + "; " +
                 rows[2] + " (esperado: delete=False/False/False, mark y keep=True/True/True)");
 
             // The test leaves nothing behind: the kept/marked entities are removed explicitly.
@@ -314,7 +314,7 @@ namespace VCGameplayDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: ciclo de vida limpieza: " +
+                Diagnostics.Info("GTABridge.Gameplay: ciclo de vida limpieza: " +
                     ex.GetType().Name + ": " + ex.Message);
             }
 
@@ -343,7 +343,7 @@ namespace VCGameplayDemo
 
             if (Game.IsPlaying)
             {
-                Diagnostics.Info("GTASDK.Gameplay: limpieza (blips, ped, coche, modelos)");
+                Diagnostics.Info("GTABridge.Gameplay: limpieza (blips, ped, coche, modelos)");
                 _carBlip.Remove();
                 _car.Delete();
                 _pedBlip.Remove();
@@ -354,7 +354,7 @@ namespace VCGameplayDemo
             }
             else
             {
-                Diagnostics.Info("GTASDK.Gameplay: limpieza omitida (sin partida jugable)");
+                Diagnostics.Info("GTABridge.Gameplay: limpieza omitida (sin partida jugable)");
             }
 
             _built = false;
@@ -383,7 +383,7 @@ namespace VCGameplayDemo
             _pedBlip = default(Blip);
             _car = default(Car);
             _carBlip = default(Blip);
-            Diagnostics.Info("GTASDK.Gameplay: nueva partida/carga; ejemplo reiniciado");
+            Diagnostics.Info("GTABridge.Gameplay: nueva partida/carga; ejemplo reiniciado");
         }
 
         /// <summary>On-screen state so the tester does not need the log to see the mode.</summary>
@@ -411,7 +411,7 @@ namespace VCGameplayDemo
             }
 
             _uiMode = UiMode.Begin();
-            Diagnostics.Info("GTASDK.Gameplay: X -> UiMode activo (cutscene=" +
+            Diagnostics.Info("GTABridge.Gameplay: X -> UiMode activo (cutscene=" +
                 (_cutsceneTest ? "si" : "no") + ", running=" + Cutscene.Running +
                 ", time=" + Cutscene.TimeMilliseconds + " ms)");
         }
@@ -423,7 +423,7 @@ namespace VCGameplayDemo
 
             _uiMode.Dispose();
             _uiMode = null;
-            Diagnostics.Info("GTASDK.Gameplay: X -> UiMode cerrado; Visible=" + Game.Mouse.Visible +
+            Diagnostics.Info("GTABridge.Gameplay: X -> UiMode cerrado; Visible=" + Game.Mouse.Visible +
                 " Captured=" + Game.Mouse.Captured);
         }
 
@@ -454,7 +454,7 @@ namespace VCGameplayDemo
             string cuts = FindCutsceneImage();
             if (cuts == null)
             {
-                Diagnostics.Info("GTASDK.Gameplay: no encuentro anim/cuts.img; cutscene omitida");
+                Diagnostics.Info("GTABridge.Gameplay: no encuentro anim/cuts.img; cutscene omitida");
                 Text.Print("No encuentro anim/cuts.img; la prueba de cutscene se omite.", 4000);
                 yield break;
             }
@@ -479,7 +479,7 @@ namespace VCGameplayDemo
                     Cutscene.LoadUncompressedAnim(animation));
             }
 
-            Diagnostics.Info("GTASDK.Gameplay: F10 Cutscene.Load(" + CutsceneName + ") desde " + cuts);
+            Diagnostics.Info("GTABridge.Gameplay: F10 Cutscene.Load(" + CutsceneName + ") desde " + cuts);
             bool started = false;
             try
             {
@@ -499,7 +499,7 @@ namespace VCGameplayDemo
                 bool hasSceneAnim = CutsceneHasAnim(CutsceneAnimation);
                 if (!hasSceneAnim)
                 {
-                    Diagnostics.Info("GTASDK.Gameplay: F10 el grupo no tiene '" +
+                    Diagnostics.Info("GTABridge.Gameplay: F10 el grupo no tiene '" +
                         CutsceneAnimation + "'; SetAnim y SetAnimToLoop se omiten");
                 }
 
@@ -516,7 +516,7 @@ namespace VCGameplayDemo
                 _cutsceneProp = CreateCutsceneObject("prop",
                     Model.FromId(CutsceneSpecialModel));
                 _cutsceneHeli = CreateCutsceneObject("heli", Model.Maverick);
-                Diagnostics.Info("GTASDK.Gameplay: F10 objetos char=" + _cutsceneChar +
+                Diagnostics.Info("GTABridge.Gameplay: F10 objetos char=" + _cutsceneChar +
                     " prop=" + _cutsceneProp + " heli=" + _cutsceneHeli);
 
                 if (_cutsceneChar.Exists && hasSceneAnim)
@@ -554,7 +554,7 @@ namespace VCGameplayDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: cutscene F10: " + ex.GetType().Name + ": " +
+                Diagnostics.Info("GTABridge.Gameplay: cutscene F10: " + ex.GetType().Name + ": " +
                     ex.Message);
             }
 
@@ -567,7 +567,7 @@ namespace VCGameplayDemo
             _cutsceneTest = true;
             _cutsceneSeenRunning = false;
             _cutsceneStartMs = World.GameTimeMs;
-            Diagnostics.Info("GTASDK.Gameplay: cutscene iniciada; X abre/cierra UiMode, F10 cancela");
+            Diagnostics.Info("GTABridge.Gameplay: cutscene iniciada; X abre/cierra UiMode, F10 cancela");
             Text.Print("Cutscene: X abre la UI. F10 cancela.", 5000);
 
             // The dust effect and the debug drawing need the manager actually running.
@@ -597,14 +597,14 @@ namespace VCGameplayDemo
         private static void RunCutsceneStep(string name, Action action)
         {
             Diagnostics.Breadcrumb("F10 cutscene: " + name);
-            Diagnostics.Info("GTASDK.Gameplay: F10 " + name + "...");
+            Diagnostics.Info("GTABridge.Gameplay: F10 " + name + "...");
             try
             {
                 action();
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: F10 " + name + " -> " +
+                Diagnostics.Info("GTABridge.Gameplay: F10 " + name + " -> " +
                     ex.GetType().Name + ": " + ex.Message);
             }
         }
@@ -613,16 +613,16 @@ namespace VCGameplayDemo
         private static CutsceneObject CreateCutsceneObject(string label, Model model)
         {
             Diagnostics.Breadcrumb("F10 cutscene: Create(" + label + ", " + model + ")");
-            Diagnostics.Info("GTASDK.Gameplay: F10 create " + label + " " + model + "...");
+            Diagnostics.Info("GTABridge.Gameplay: F10 create " + label + " " + model + "...");
             try
             {
                 CutsceneObject cutsceneObject = CutsceneObject.Create(model);
-                Diagnostics.Info("GTASDK.Gameplay: F10 " + label + " -> " + cutsceneObject);
+                Diagnostics.Info("GTABridge.Gameplay: F10 " + label + " -> " + cutsceneObject);
                 return cutsceneObject;
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: F10 create " + label + " -> " +
+                Diagnostics.Info("GTABridge.Gameplay: F10 create " + label + " -> " +
                     ex.GetType().Name + ": " + ex.Message);
                 return default(CutsceneObject);
             }
@@ -641,7 +641,7 @@ namespace VCGameplayDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: Cutscene.Clear() fallo: " +
+                Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear() fallo: " +
                     ex.GetType().Name + ": " + ex.Message);
             }
 
@@ -666,14 +666,14 @@ namespace VCGameplayDemo
 
             try
             {
-                Diagnostics.Info("GTASDK.Gameplay: cutscene fin running=" + Cutscene.Running +
+                Diagnostics.Info("GTABridge.Gameplay: cutscene fin running=" + Cutscene.Running +
                     " finished=" + Cutscene.HasFinished() +
                     " skipped=" + Cutscene.WasSkipped() +
                     " time=" + Cutscene.TimeMilliseconds + " ms");
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: cutscene fin: " + ex.GetType().Name + ": " +
+                Diagnostics.Info("GTABridge.Gameplay: cutscene fin: " + ex.GetType().Name + ": " +
                     ex.Message);
             }
             finally
@@ -685,7 +685,7 @@ namespace VCGameplayDemo
                 }
                 catch (Exception ex)
                 {
-                    Diagnostics.Info("GTASDK.Gameplay: Cutscene.Clear() fallo: " +
+                    Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear() fallo: " +
                         ex.GetType().Name + ": " + ex.Message);
                 }
 
@@ -693,7 +693,7 @@ namespace VCGameplayDemo
                 _cutsceneChar = default(CutsceneObject);
                 _cutsceneProp = default(CutsceneObject);
                 _cutsceneHeli = default(CutsceneObject);
-                Diagnostics.Info("GTASDK.Gameplay: Cutscene.Clear(); UiMode=" + UiMode.IsActive +
+                Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear(); UiMode=" + UiMode.IsActive +
                     " Visible=" + Game.Mouse.Visible + " Captured=" + Game.Mouse.Captured);
             }
         }
@@ -712,7 +712,7 @@ namespace VCGameplayDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTASDK.Gameplay: F10 borrar coche -> " +
+                Diagnostics.Info("GTABridge.Gameplay: F10 borrar coche -> " +
                     ex.GetType().Name + ": " + ex.Message);
             }
 
@@ -741,7 +741,7 @@ namespace VCGameplayDemo
             for (int i = 0; i < CutsceneSceneModels.Length; i++)
             {
                 int slot = CutsceneSpecialSlot + i;
-                Diagnostics.Info("GTASDK.Gameplay: F10 LoadSpecialCharacter(" + slot + ", " +
+                Diagnostics.Info("GTABridge.Gameplay: F10 LoadSpecialCharacter(" + slot + ", " +
                     CutsceneSceneModels[i] + ")");
                 Streaming.LoadSpecialCharacter(slot, new ScriptString(CutsceneSceneModels[i]));
             }
@@ -758,13 +758,13 @@ namespace VCGameplayDemo
 
                 if (loaded == CutsceneSceneModels.Length)
                 {
-                    Diagnostics.Info("GTASDK.Gameplay: F10 modelos de la escena cargados");
+                    Diagnostics.Info("GTABridge.Gameplay: F10 modelos de la escena cargados");
                     yield break;
                 }
 
                 if (World.GameTimeMs - start > 8000)
                 {
-                    Diagnostics.Info("GTASDK.Gameplay: F10 modelos de la escena: tiempo agotado (" +
+                    Diagnostics.Info("GTABridge.Gameplay: F10 modelos de la escena: tiempo agotado (" +
                         loaded + "/" + CutsceneSceneModels.Length + ")");
                     yield break;
                 }
@@ -799,7 +799,7 @@ namespace VCGameplayDemo
         {
             int count;
             int associations = ReadCutsceneGroup(out count);
-            Diagnostics.Info("GTASDK.Gameplay: F10 grupo de cutscene base=0x" +
+            Diagnostics.Info("GTABridge.Gameplay: F10 grupo de cutscene base=0x" +
                 associations.ToString("X8") + " asociaciones=" + count);
 
             for (int i = 0; i < count; i++)
@@ -807,7 +807,7 @@ namespace VCGameplayDemo
                 int entry = associations + i * AssociationSize;
                 int hierarchy = Memory.ReadInt32(entry + 0x14);
                 string name = CutsceneAnimationName(associations, i);
-                Diagnostics.Info("GTASDK.Gameplay: F10 asociacion " + i + " hierarchy=0x" +
+                Diagnostics.Info("GTABridge.Gameplay: F10 asociacion " + i + " hierarchy=0x" +
                     hierarchy.ToString("X8") + " nombre=" + (name ?? "<sin modelo>"));
             }
         }

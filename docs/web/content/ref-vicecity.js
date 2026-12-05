@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-vicecity',
   group: 'referencia',
   title: 'Vice City — Cobertura',

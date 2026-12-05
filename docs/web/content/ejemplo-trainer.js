@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ejemplo-trainer',
   group: 'ejemplos',
   title: 'VCTrainer',

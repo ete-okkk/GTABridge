@@ -1,0 +1,375 @@
+using System;
+using GTABridge.ViceCity;
+
+namespace GTABridge.Gameplay
+{
+    /// <summary>
+    /// A script fire (<c>START_SCRIPT_FIRE</c>). Keep the handle to extinguish it; a fire that
+    /// is never removed is a leaked script fire.
+    /// </summary>
+    public readonly partial struct ScriptFire
+    {
+        private readonly bool _bound;
+
+        /// <summary>Fire handle returned by the opcode.</summary>
+        public readonly int Handle;
+
+        private ScriptFire(int handle)
+        {
+            Handle = handle;
+            _bound = true;
+        }
+
+        /// <summary>
+        /// <c>true</c> while the handle was created by this API. The game exposes whether the
+        /// fire was extinguished, not whether it still exists.
+        /// </summary>
+        public bool Exists
+        {
+            get { return _bound && Handle >= 0; }
+        }
+
+        /// <summary>True after the fire went out by itself.</summary>
+        public bool IsExtinguished
+        {
+            get
+            {
+                return Exists && ScriptCall.Condition(ScriptCommands.IS_SCRIPT_FIRE_EXTINGUISHED, Handle);
+            }
+        }
+
+        internal static ScriptFire FromHandle(int handle)
+        {
+            return handle < 0 ? default(ScriptFire) : new ScriptFire(handle);
+        }
+
+        /// <summary>Extinguishes the fire.</summary>
+        public void Remove()
+        {
+            if (Exists)
+                ScriptCall.Call(ScriptCommands.REMOVE_SCRIPT_FIRE, Handle);
+        }
+
+        private void Ensure(string action)
+        {
+            if (!Exists)
+                throw GameplayException.Stale("fuego", action);
+        }
+
+        public override string ToString()
+        {
+            return Exists ? "ScriptFire(" + Handle + ")" : "ScriptFire(invalid)";
+        }
+    }
+
+    /// <summary>
+    /// World-level commands: time, weather, density, ground, explosions and area cleanup.
+    /// They are global and therefore static; they do not need an entity handle.
+    /// </summary>
+    public static partial class World
+    {
+        /// <summary>Current game time in milliseconds.</summary>
+        public static int GameTimeMs
+        {
+            get { return GameplayRuntime.NowMilliseconds; }
+        }
+
+        /// <summary>Changes the game speed (1 = normal).</summary>
+        public static void SetTimeScale(float scale)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.SET_TIME_SCALE, scale);
+        }
+
+        /// <summary>Traffic density multiplier (1 = normal).</summary>
+        public static void SetCarDensity(float multiplier)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.SET_CAR_DENSITY_MULTIPLIER, multiplier);
+        }
+
+        /// <summary>Pedestrian density multiplier (1 = normal).</summary>
+        public static void SetPedDensity(float multiplier)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.SET_PED_DENSITY_MULTIPLIER, multiplier);
+        }
+
+        /// <summary>Forces a weather type with a smooth transition.</summary>
+        public static void SetWeather(Weather weather)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.FORCE_WEATHER, (int)weather);
+        }
+
+        /// <summary>Forces a weather type immediately.</summary>
+        public static void SetWeatherNow(Weather weather)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.FORCE_WEATHER_NOW, (int)weather);
+        }
+
+        /// <summary>Releases the forced weather.</summary>
+        public static void ReleaseWeather()
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.RELEASE_WEATHER);
+        }
+
+        /// <summary>Ground Z for a 2D coordinate (native query).</summary>
+        public static float GroundZ(float x, float y)
+        {
+            GameplayRuntime.EnsureGameThread();
+            return CWorld.FindGroundZForCoord(x, y);
+        }
+
+        /// <summary>Ground Z for a 3D coordinate through the SCM opcode.</summary>
+        public static float GroundZ(float x, float y, float z)
+        {
+            GameplayRuntime.EnsureGameThread();
+            int[] locals = ScriptCall.Run(ScriptCommands.GET_GROUND_Z_FOR_3D_COORD,
+                x, y, z, new LocalVar(0));
+            return ScriptCall.FloatAt(locals, 0);
+        }
+
+        /// <summary>True when there is a clear line of sight between two points.</summary>
+        public static bool HasLineOfSight(CVector from, CVector to, bool buildings = true,
+            bool vehicles = true, bool peds = true, bool objects = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            return CWorld.GetIsLineOfSightClear(ref from, ref to, buildings, vehicles, peds,
+                objects, true, true, true);
+        }
+
+        /// <summary>Creates an explosion.</summary>
+        public static void Explosion(CVector position, eExplosionType type)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.ADD_EXPLOSION, position.X, position.Y, position.Z,
+                (int)type);
+        }
+
+        /// <summary>Creates an explosion with the typed Sanny <see cref="ExplosionType"/>.</summary>
+        public static void Explosion(CVector position, ExplosionType type)
+        {
+            Explosion(position, (eExplosionType)(int)type);
+        }
+
+        /// <summary>Creates a silent explosion.</summary>
+        public static void ExplosionNoSound(CVector position, eExplosionType type)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.ADD_EXPLOSION_NO_SOUND, position.X, position.Y,
+                position.Z, (int)type);
+        }
+
+        /// <summary>Creates a silent explosion with the typed enum.</summary>
+        public static void ExplosionNoSound(CVector position, ExplosionType type)
+        {
+            ExplosionNoSound(position, (eExplosionType)(int)type);
+        }
+
+        /// <summary>Starts a script fire and returns its handle.</summary>
+        public static ScriptFire CreateFire(CVector position)
+        {
+            GameplayRuntime.EnsureGameThread();
+            int[] locals = ScriptCall.Run(ScriptCommands.START_SCRIPT_FIRE,
+                position.X, position.Y, position.Z, new LocalVar(0));
+            ScriptFire fire = ScriptFire.FromHandle(ScriptCall.IntAt(locals, 0));
+            MissionScope.Track(fire);
+            return fire;
+        }
+
+        /// <summary>Removes every script fire.</summary>
+        public static void RemoveAllFires()
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.REMOVE_ALL_SCRIPT_FIRES);
+        }
+
+        /// <summary>Clears everything inside a radius.</summary>
+        public static void ClearArea(CVector position, float radius, bool clearParticles = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.CLEAR_AREA, position.X, position.Y, position.Z,
+                radius, clearParticles);
+        }
+
+        /// <summary>Removes cars inside a box.</summary>
+        public static void ClearCars(CVector min, CVector max)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.CLEAR_AREA_OF_CARS,
+                min.X, min.Y, min.Z, max.X, max.Y, max.Z);
+        }
+
+        /// <summary>Removes peds inside a box.</summary>
+        public static void ClearPeds(CVector min, CVector max)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.CLEAR_AREA_OF_CHARS,
+                min.X, min.Y, min.Z, max.X, max.Y, max.Z);
+        }
+
+        /// <summary>Draws a debug sphere for one frame.</summary>
+        public static void DrawSphere(CVector position, float diameter)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.DRAW_SPHERE,
+                position.X, position.Y, position.Z, diameter);
+        }
+
+        /// <summary>True when an area contains something the flags select.</summary>
+        public static bool IsAreaOccupied(CVector min, CVector max, bool solid = true,
+            bool cars = true, bool peds = true, bool objects = true, bool particles = false)
+        {
+            GameplayRuntime.EnsureGameThread();
+            return ScriptCall.Condition(ScriptCommands.IS_AREA_OCCUPIED,
+                min.X, min.Y, min.Z, max.X, max.Y, max.Z, solid, cars, peds, objects, particles);
+        }
+
+        /// <summary>Picks a random car of a model inside a box.</summary>
+        public static Car RandomCar(CVector min, CVector max, Model model)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!model.IsValid || !model.IsVehicle)
+                return default(Car);
+
+            int[] locals = ScriptCall.Run(ScriptCommands.GET_RANDOM_CAR_OF_TYPE_IN_AREA,
+                min.X, min.Y, max.X, max.Y, model.Id, new LocalVar(0));
+            return Car.FromHandle(ScriptCall.IntAt(locals, 0));
+        }
+
+        // Reservoir sampling over the live pool. It is the same shape as CLEO's
+        // GET_RANDOM_*_IN_SPHERE: one uniform pick, without allocating a list of candidates.
+        private static readonly Random RandomSource = new Random();
+
+        /// <summary>
+        /// The current weather type (<c>CWeather::NewWeather</c>). CLEO's
+        /// <c>GET_CURRENT_WEATHER</c>.
+        /// </summary>
+        public static Weather CurrentWeather
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CWeather.NewWeather;
+            }
+        }
+
+        /// <summary>
+        /// A live ped within <paramref name="radius"/> of <paramref name="center"/>, or an
+        /// invalid handle when there is none. <paramref name="skipDead"/> ignores peds with no
+        /// health (CLEO's default).
+        /// </summary>
+        public static Ped RandomCharInSphere(CVector center, float radius, bool skipDead = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return default(Ped);
+
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return default(Ped);
+
+            int found = 0;
+            CPed chosen = null;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CPed ped = new CPed(pointer);
+                if (!ped.IsValid)
+                    continue;
+                if (skipDead && ped.Health <= 0f)
+                    continue;
+                if (DistanceSquared(ped.Placement.pos, center) > radius * radius)
+                    continue;
+
+                found++;
+                if (RandomSource.Next(found) == 0)
+                    chosen = ped;
+            }
+
+            return chosen == null ? default(Ped) : Ped.From(chosen);
+        }
+
+        /// <summary>A live car within a sphere, or an invalid handle when there is none.</summary>
+        public static Car RandomCarInSphere(CVector center, float radius, bool skipWrecked = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return default(Car);
+
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return default(Car);
+
+            int found = 0;
+            CVehicle chosen = null;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CVehicle vehicle = new CVehicle(pointer);
+                if (!vehicle.IsValid)
+                    continue;
+                if (skipWrecked && vehicle.Health <= 0f)
+                    continue;
+                if (DistanceSquared(vehicle.Placement.pos, center) > radius * radius)
+                    continue;
+
+                found++;
+                if (RandomSource.Next(found) == 0)
+                    chosen = vehicle;
+            }
+
+            return chosen == null ? default(Car) : Car.From(chosen);
+        }
+
+        /// <summary>A live object within a sphere, or an invalid handle when there is none.</summary>
+        public static MapObject RandomObjectInSphere(CVector center, float radius)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return default(MapObject);
+
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return default(MapObject);
+
+            int found = 0;
+            CObject chosen = null;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CObject mapObject = new CObject(pointer);
+                if (!mapObject.IsValid)
+                    continue;
+                if (DistanceSquared(mapObject.Placement.pos, center) > radius * radius)
+                    continue;
+
+                found++;
+                if (RandomSource.Next(found) == 0)
+                    chosen = mapObject;
+            }
+
+            return chosen == null ? default(MapObject) : MapObject.From(chosen);
+        }
+
+        private static float DistanceSquared(CVector a, CVector b)
+        {
+            float x = a.X - b.X;
+            float y = a.Y - b.Y;
+            float z = a.Z - b.Z;
+            return x * x + y * y + z * z;
+        }
+    }
+}

@@ -1,0 +1,69 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Paquete NuGet `GTABridge.VC`.
+
+    No compila codigo: empaqueta la salida Release de GTABridge (GTABridge.dll + .xml)
+    y los archivos de build (props/targets) que ensenan a un mod a desplegarse.
+
+    Se construye con `pack.ps1` (que primero compila GTABridge con documentacion XML).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>true</IsPackable>
+
+    <PackageId>GTABridge.VC</PackageId>
+    <Title>GTABridge para GTA Vice City 1.0 EN</Title>
+    <Description>SDK en C# para crear plugins de GTA Vice City 1.0 EN (wrapper de plugin-sdk). Incluye GTABridge.dll, el target Deploy y las dependencias de runtime (EasyHook y System.*) para que un mod solo tenga que declarar un PackageReference.</Description>
+    <Authors>ete-okkk</Authors>
+    <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
+    <PackageTags>gta;gta-vc;vice-city;modding;plugin-sdk;sdk;hook</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ete-okkk/GTABridge</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ete-okkk/GTABridge</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+
+    <!-- Salida de `dotnet build GTABridge\GTABridge.csproj -c Release`. -->
+    <GTABridgeBinDir>$(MSBuildThisFileDirectory)..\..\GTABridge\bin\$(Configuration)\</GTABridgeBinDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(GTABridgeBinDir)GTABridge.dll" Pack="true" PackagePath="lib/net48/" Visible="false" />
+    <None Include="$(GTABridgeBinDir)GTABridge.xml" Pack="true" PackagePath="lib/net48/" Visible="false"
+          Condition="Exists('$(GTABridgeBinDir)GTABridge.xml')" />
+
+    <!-- Target `Deploy` y nombre forzado *.net.dll. NuGet los importa solo al referenciar el paquete. -->
+    <None Update="build\GTABridge.VC.props" Pack="true" PackagePath="build/GTABridge.VC.props" />
+    <None Update="build\GTABridge.VC.targets" Pack="true" PackagePath="build/GTABridge.VC.targets" />
+    <None Update="README.md" Pack="true" PackagePath="README.md" />
+    <None Include="..\..\assets\icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\THIRD-PARTY.md" Pack="true" PackagePath="THIRD-PARTY.md" Visible="false" />
+
+    <!--
+      Nativas de EasyHook. El paquete NuGet de EasyHook las trae como `content`, que
+      con PackageReference no se copia; sin EasyHook32.dll los hooks no arrancan.
+    -->
+    <None Include="..\..\GTABridge\EasyHook32.dll" Pack="true" PackagePath="build/native/EasyHook32.dll" />
+    <None Include="..\..\GTABridge\EasyHook32Svc.exe" Pack="true" PackagePath="build/native/EasyHook32Svc.exe" />
+    <None Include="..\..\GTABridge\EasyLoad32.dll" Pack="true" PackagePath="build/native/EasyLoad32.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Dependencias del runtime. El juego no tiene binding redirects: las versiones son las
+      validadas en partida (ver GTABridge.csproj). Viajan al output del mod automaticamente.
+    -->
+    <PackageReference Include="EasyHook" Version="2.7.7097" />
+    <PackageReference Include="System.Buffers" Version="4.5.1" />
+    <PackageReference Include="System.Collections.Immutable" Version="1.5.0" />
+    <PackageReference Include="System.Memory" Version="4.5.4" />
+    <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.0" />
+  </ItemGroup>
+
+</Project>

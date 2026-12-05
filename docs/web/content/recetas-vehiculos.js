@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-vehiculos',
   group: 'recetas',
   title: 'Spawnear un vehículo por nombre',
@@ -13,8 +13,8 @@ crear el <b>tipo correcto</b> y colocarlo delante del jugador.</p>
 <h2>Código</h2>
 ${Docs.csharp`
 using System;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 private const int ForwardOffset = 0x10;       // CMatrix::up (forward) en VC
 private const float SpawnDistance = 5.0f;

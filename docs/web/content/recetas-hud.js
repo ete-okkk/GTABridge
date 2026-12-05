@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-hud',
   group: 'recetas',
   title: 'HUD propio con panel y fuente',
@@ -12,8 +12,8 @@ GTASDKDocs.page({
 
 <h2>Código</h2>
 ${Docs.csharp`
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 private static readonly CRGBA ColBorder = new CRGBA(255, 45, 149, 235);  // rosa
 private static readonly CRGBA ColBorder2 = new CRGBA(0, 229, 255, 235);  // cian

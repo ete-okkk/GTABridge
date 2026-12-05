@@ -2,7 +2,7 @@
 
 > **Para qué sirve este documento.**
 > Esta guía describe **cómo comprobar, clase por clase y función por función, que lo que
-> implementa GTASDK.NET coincide con lo que el juego hace de verdad** — y no sólo con lo
+> implementa GTABridge coincide con lo que el juego hace de verdad** — y no sólo con lo
 > que *dice* plugin-sdk.
 >
 > Es un hecho comprobado durante el desarrollo: **plugin-sdk VC contiene errores**
@@ -36,7 +36,7 @@
 | **plugin-sdk (VC) — ground truth inicial** | `<ruta a plugin-sdk>\plugin-sdk\plugin_vc\game_vc\` (`.h`, `.cpp`, `meta/`) |
 | **Binario del juego** | `C:\Program Files (x86)\Grand Theft Auto Vice City\gta-vc.exe` |
 | **Desensamblado completo** | `<dump de gta-vc.exe>.disasm` (dumpbin; **ojo: se desincroniza**, ver §3) |
-| **Nuestro SDK** | `GTASDKNET\ViceCity\*.cs` + `GTASDKNET\Generated\ViceCity\*.cs` |
+| **Nuestro SDK** | `GTABridge\ViceCity\*.cs` + `GTABridge\Generated\ViceCity\*.cs` |
 | **Build** | `MSBuild.exe` + `TargetFrameworkRootPath` (ver §7) |
 
 ### Identidad del binario
@@ -238,7 +238,7 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 ## 7. Cómo reproducir / comprobar discrepancias (flujo típico)
 
 1. Abre el `.h`/`.cpp` de la clase en plugin-sdk y anota tamaño, offsets y direcciones.
-2. Compara con nuestro wrapper (`GTASDKNET\ViceCity\CXxx.cs`).
+2. Compara con nuestro wrapper (`GTABridge\ViceCity\CXxx.cs`).
 3. **Valida contra el binario**:
    ```powershell
    # tamaño real: mira operator new / imul ...,stride / bucles de copia
@@ -250,10 +250,10 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
    documento.
 5. Compila y **despliega**:
    ```powershell
-   dotnet build GTASDK.NET.Managed.slnf -t:Deploy
+   dotnet build GTABridge.Managed.slnf -t:Deploy
    ```
    > Los `csproj` son **SDK-style**: no hay que registrar los `.cs` a mano. El destino del
-   > despliegue es `GTASDK_GAME_FOLDER` / `local.props` (ver `docs/build.md`).
+   > despliegue es `GTABRIDGE_GAME_FOLDER` / `local.props` (ver `docs/build.md`).
 6. **Prueba en partida** (regla 12) antes de marcar el bloque como hecho.
 
 ---
@@ -309,7 +309,7 @@ los listados como "intencionadamente no implementado" y `CGarage`, que está vac
 ## 9. Plantilla de verificación (copia/pega por clase)
 
 ```
-### CXxx  (fichero: GTASDKNET/ViceCity/CXxx.cs)
+### CXxx  (fichero: GTABridge/ViceCity/CXxx.cs)
 - [ ] Tamaño:      plugin-sdk VALIDATE_SIZE = 0x___   |  nuestra _Size = 0x___   |  binario = 0x___
 - [ ] Campos:      offsets comparados (VALIDATE_OFFSET ↔ constantes)   ✔/✘
 - [ ] Métodos:     direcciones comparadas con plugin-sdk .cpp          ✔/✘
@@ -331,5 +331,5 @@ los listados como "intencionadamente no implementado" y `CGarage`, que está vac
 * [`gotchas.md`](gotchas.md) — las 14 reglas duras y las trampas confirmadas.
 * [`../PLAN.md`](../PLAN.md) — qué está hecho y qué sigue (fases 1–4).
 * `docs/D3D8Overlay.md` — qué hacía el overlay D3D8, por qué se desactivó y cómo reactivarlo.
-* `GTASDKNET/Base/GameInfo.cs`, `GTASDKNET/Base/offsets.json` — detección de build y tabla de
+* `GTABridge/Base/GameInfo.cs`, `GTABridge/Base/offsets.json` — detección de build y tabla de
   offsets por símbolo (Fase A).

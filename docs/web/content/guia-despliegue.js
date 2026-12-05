@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'guia-despliegue',
   group: 'guias',
   title: 'Despliegue y troubleshooting',
@@ -13,9 +13,9 @@ diagnosticarlo rápido.</p>
 <h2>Qué se despliega y dónde</h2>
 ${Docs.text`
 Grand Theft Auto Vice City\\
-├── GTASDKLoader.asi                 <- se carga por Ultimate ASI Loader (*.asi en la raiz)
-└── GTASDK.NET\\
-    ├── GTASDKNET.dll                <- el SDK
+├── GTABridgeLoader.asi                 <- se carga por Ultimate ASI Loader (*.asi en la raiz)
+└── GTABridge\\
+    ├── GTABridge.dll                <- el SDK
     ├── MiPlugin.net.dll             <- TODO *.net.dll de aqui se carga
     ├── EasyHook.dll, EasyHook32.dll, EasyLoad32.dll
     └── System.Buffers/Collections.Immutable/Memory/Numerics.Vectors/Runtime.CompilerServices.Unsafe.dll
@@ -26,7 +26,7 @@ compila en caliente (Roslyn fuera de proceso, C# moderno; sin toolchain cae a C#
 <h2>Orden de diagnóstico</h2>
 <ol>
   <li><b>¿Existe la consola?</b> La abre <code>Main.Init</code> al principio.</li>
-  <li><b>¿Existe <code>%TEMP%\\\\GTASDK.NET.startup.log</code>?</b> Se borra en cada arranque.
+  <li><b>¿Existe <code>%TEMP%\\\\GTABridge.startup.log</code>?</b> Se borra en cada arranque.
       Si no existe, <code>Init</code> no corrió (problema de loader o de CWD).</li>
   <li><b>¿Cuántos hooks?</b> El banner dice <code>hooks: N</code>. Si N=0, el build no es 1.0 EN.</li>
   <li><b>¿Cuántos plugins?</b> <code>plugins: N</code> y un <code>loaded X.Y</code> por cada uno.</li>
@@ -49,7 +49,7 @@ compila en caliente (Roslyn fuera de proceso, C# moderno; sin toolchain cae a C#
 <h2>Regla de oro del despliegue</h2>
 <div class="callout danger">
   <span class="callout-title">SDK y plugins siempre en pareja</span>
-  Un <code>GTASDKNET.dll</code> viejo con plugins nuevos revienta en el ctor y el plugin no se
+  Un <code>GTABridge.dll</code> viejo con plugins nuevos revienta en el ctor y el plugin no se
   carga (sin crash, simplemente no está). Recompila y copia <b>ambos</b> a la vez.
 </div>
 
@@ -68,10 +68,10 @@ puede descargar. Cada cambio es un relanzamiento.</p>
 <h2>Build no toca el juego</h2>
 <p><code>dotnet build</code> deja la salida en <code>bin\\Debug\\</code>. Solo el target
 <code>Deploy</code> copia a la carpeta del juego, y lee <code>GameFolder</code> de
-<code>local.props</code> o de <code>GTASDK_GAME_FOLDER</code>:</p>
+<code>local.props</code> o de <code>GTABRIDGE_GAME_FOLDER</code>:</p>
 ${Docs.bash`
-dotnet build GTASDK.NET.Managed.slnf              # compila; no copia nada al juego
-dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y despliega
+dotnet build GTABridge.Managed.slnf              # compila; no copia nada al juego
+dotnet build GTABridge.Managed.slnf -t:Deploy    # compila y despliega
 `}
 
 <h2>Ver también</h2>

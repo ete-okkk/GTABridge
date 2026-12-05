@@ -53,18 +53,18 @@
   </PropertyGroup>
 
   <!--
-    Carpeta de despliegue (donde viven GTASDKNET.dll y los *.net.dll).
+    Carpeta de despliegue (donde viven GTABridge.dll y los *.net.dll).
 
     Valor, por orden de prioridad:
       1. local.props            (overrides de la maquina; gitignored)
-      2. variable de entorno GTASDK_GAME_FOLDER
+      2. variable de entorno GTABRIDGE_GAME_FOLDER
     Sin ninguno de los dos, `Deploy` falla con un mensaje claro. No hay rutas de
     maquina cableadas en el repo.
   -->
   <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
 
   <PropertyGroup>
-    <GameFolder Condition="'$(GameFolder)' == ''">$(GTASDK_GAME_FOLDER)</GameFolder>
+    <GameFolder Condition="'$(GameFolder)' == ''">$(GTABRIDGE_GAME_FOLDER)</GameFolder>
   </PropertyGroup>
 
 </Project>

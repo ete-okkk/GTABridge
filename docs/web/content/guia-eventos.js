@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'guia-eventos',
   group: 'guias',
   title: 'Eventos',

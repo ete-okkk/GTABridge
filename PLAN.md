@@ -1,4 +1,4 @@
-# GTASDK.NET — Plan
+# GTABridge — Plan
 
 > **Norte:** que escribir un mod de Vice City se sienta como **CLEO Redux**, pero en C# tipado y
 > con los nombres, clases y opcodes de **Sanny Builder**.
@@ -9,7 +9,7 @@
 > **Regla:** una fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`).
 >
 > **Estado (2026-12-05):** el SDK y su entorno están **cerrados** (modernización fases 0–8 y
-> cobertura de VC 1.0 EN completa, ambas validadas en partida). `GTASDK.Gameplay` tiene las fases
+> cobertura de VC 1.0 EN completa, ambas validadas en partida). `GTABridge.Gameplay` tiene las fases
 > **0–2 cerradas en partida** y la **Fase 3** también. Del **catálogo tipado**, la **Fase 0 y la
 > Fase 1 están cerradas en partida** (`gtasdk-2026-12-03_194603.log` y
 > `gtasdk-2026-12-03_195516.log`, demo 0.7.1): 38 clases Sanny → 36 tipos, **810/828**
@@ -18,7 +18,7 @@
 >
 > **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. El backlog detallado, con lo hecho
 > tachado y la fase actual entre las cerradas y las futuras, está en [`TASKS.md`](TASKS.md). La
-> **guía de migración Sanny → GTASDK** quedó publicada el 2026-12-05
+> **guía de migración Sanny → GTABridge** quedó publicada el 2026-12-05
 > (`docs/web/content/guia-migracion.js`, `#/guia-migracion`). El **estado `Verified` por comando**
 > y el **smoke por familia** quedaron **cerrados en partida el 2026-12-05**
 > (`gtasdk-2026-12-05_133726.log`): **90 comandos** con log en `spec/verified.json`,
@@ -44,9 +44,9 @@
 
 | Bloque | Estado |
 |---|---|
-| Runtime del SDK | Loader C++/CLI (`DllMain` → hilo → `GTASDK.Main.Init`), `PluginsLoader` (`*.net.dll`, `*.cs`, `*.vb`), hooks, `GameTicking`, `GameEvents`, `Diagnostics` con log a fichero, breadcrumbs y minidump |
-| Build | SDK-style (`Microsoft.NET.Sdk`), net48/x86/C# 7.3, `GTASDK.NET.Managed.slnf`, target `Deploy` con una sola variable (`GameFolder`), CI con `-warnaserror`, tests, `Generated/` y catálogo al día, paquetes NuGet |
-| Distribución | Paquete `GTASDK.NET.VC` + plantilla `dotnet new gtasdk-vc-plugin`, `pack.ps1` / `release.ps1` (tests + zip + tag + borrador de release) |
+| Runtime del SDK | Loader C++/CLI (`DllMain` → hilo → `GTABridge.Main.Init`), `PluginsLoader` (`*.net.dll`, `*.cs`, `*.vb`), hooks, `GameTicking`, `GameEvents`, `Diagnostics` con log a fichero, breadcrumbs y minidump |
+| Build | SDK-style (`Microsoft.NET.Sdk`), net48/x86/C# 7.3, `GTABridge.Managed.slnf`, target `Deploy` con una sola variable (`GameFolder`), CI con `-warnaserror`, tests, `Generated/` y catálogo al día, paquetes NuGet |
+| Distribución | Paquete `GTABridge.VC` + plantilla `dotnet new gtabridge-plugin`, `pack.ps1` / `release.ps1` (tests + zip + tag + borrador de release) |
 | Experiencia de modder (Fase 8) | `dev.ps1` (vigila, compila, despliega y relanza), prefijo `[Id]` en el log, `Diagnostics.Once`, apagado real de `IPlugin`, `Hotkeys` declaradas con aviso de conflictos, smoke guiado con guardado/carga, `Game.SpawnVehicle`, `Game.Hud`, `LogOverlay` y plantilla nueva |
 | Tests | 160 casos xUnit fuera del juego; build `-warnaserror` y `dotnet run --project tools\CommandGen -- --check` limpios |
 | Rendimiento | **3.176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame) |
@@ -64,7 +64,7 @@ aislado no se puede descargar un assembly; se usa `dev.ps1`), desenganchar hooks
 - Solo el build VC 1.0 EN (`3 088 896` bytes, PE checksum `0x2F4042`); otro ejecutable no instala
   hooks ni plugins.
 
-### 1.3 `GTASDK.Gameplay` (capa de comandos y scripts)
+### 1.3 `GTABridge.Gameplay` (capa de comandos y scripts)
 
 Fases **0, 1 y 2 cerradas en partida**:
 
@@ -153,7 +153,7 @@ validan antes de llamar. `ZoneKey` se queda solo para `Zone.At`. Detalle en §5.
 | **1** | **Catálogo Sanny completo** | **828/828** nativos con clase (637 generados + 173 `CoveredBy` + 18 excluidos con motivo) con firma C#, docs y smoke | 3–4 semanas | ✅ Cerrada en partida (2026-12-03) |
 | **2** | **Paridad CLEO Redux + clases restantes** | `638` wrappers tipados, extras nativos y `--objects=all`; sin huecos salvo `Credits`/`Math` | 2–3 semanas | ✅ Cerrada en partida (2026-12-04) |
 | **3** | **Ratón / UI** | Cursor y look gestionados por el mod sin pelear con el juego (**brief en §2.3**) | 1–2 semanas | ✅ Cerrada en partida (2026-12-04); cutscene como pendiente sin bloquear |
-| **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTASDK, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
+| **4** | **Cierre y experiencia de modder** | Smoke por clase, `Verified`, web "Empezar", guía Sanny → GTABridge, plantilla y ejemplo | 4–8 semanas (continuo) | 🟡 Parcial |
 
 Total realista: **~8–12 semanas para `Ported`** y **3–4 meses para un `Verified` amplio**.
 
@@ -173,7 +173,7 @@ Lo que queda **abierto pero no bloquea** la fase:
 
 Ya hecho de la Fase 1: `--check` **está activo en CI** (`.github/workflows/ci.yml`), el
 **guard de streaming de `Ped.GiveWeapon`** (error con remedio si el `WeaponModel` no está
-cargado) y el **trace opt-in de opcodes** (`GTASDK_TRACE_OPCODES=1` deja el número de opcode en el
+cargado) y el **trace opt-in de opcodes** (`GTABRIDGE_TRACE_OPCODES=1` deja el número de opcode en el
 breadcrumb antes de ejecutarlo).
 
 **Criterio de cierre:**
@@ -310,7 +310,7 @@ repetir los pasos de coche y fullscreen sin reiniciar el juego. Esos tours se re
 **Entregable de API (implementado; `GameMouse` es una instancia única como `GameInput`, así que se usa como `Game.Mouse`):**
 
 ```csharp
-namespace GTASDK
+namespace GTABridge
 {
     public enum MouseButton { Left, Right, Middle, WheelUp, WheelDown, X1, X2 }
 
@@ -328,7 +328,7 @@ namespace GTASDK
     }
 }
 
-namespace GTASDK.Gameplay
+namespace GTABridge.Gameplay
 {
     /// <summary>Modo UI: suspende look/disparo y enseña el cursor mientras viva el scope.</summary>
     public sealed class UiMode : IDisposable
@@ -341,7 +341,7 @@ namespace GTASDK.Gameplay
 }
 ```
 
-`Game.Mouse` va en `Base/` (como `Game.Input`: sirve sin `GTASDK.Gameplay`); `UiMode` en
+`Game.Mouse` va en `Base/` (como `Game.Input`: sirve sin `GTABridge.Gameplay`); `UiMode` en
 `Gameplay/` porque es azúcar de ciclo de vida (y debe encajar con `MissionScope`, que también
 necesita restaurar al cargar partida).
 
@@ -397,7 +397,7 @@ idempotente: dos `Dispose()` no deben desbalancear el contador.
    está en partida (`Game.IsPlaying`), igual que el resto de la fachada.
 5. Demo y smoke: tecla libre **X** en `VCGameplayDemo` (las ocupadas están abajo) → alterna
    `UiMode`, pinta con `Text.Print` la posición, los botones pulsados y el delta; con el cursor
-   visible, mover el ratón **no** debe girar la cámara ni disparar. En `GTASDKNET.Smoke` añade un
+   visible, mover el ratón **no** debe girar la cámara ni disparar. En `GTABridge.Smoke` añade un
    `Check` de solo lectura (`Mouse.Position` dentro de la pantalla, `Visible` ida y vuelta).
 6. Docs: `docs/fachada-game.md` (sección `Game.Mouse`), `docs/arquitectura.md` (el hook nuevo),
    `docs/gameplay-implementacion.md` (bitácora de la fase), `CHANGELOG`, `PLAN.md` §2.3 y
@@ -442,17 +442,17 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   (`gtasdk-2026-12-05_133726.log`, `SMOKE OK` sin AV). `spec/verified.json` guarda la evidencia
   (**90 comandos** con log); `coverage.json` publica `typed.commands`
   (`Generated`/`Ported`/`Verified`, por clase y con la lista `VerifiedCommands`);
-  `docs/comandos-vc.md` añade `Estado` por opcode. `GTASDKNET.Smoke.CheckFamilies`
+  `docs/comandos-vc.md` añade `Estado` por opcode. `GTABridge.Smoke.CheckFamilies`
   crea/lee/modifica/borra las familias con entidad dentro de un `MissionScope` y cierra con 7
   entidades y 0 modelos. Los seis candidatos nuevos (`SET_CHAR_HEALTH`, `PRINT`,
   `GET_OBJECT_HEADING`, `SET_OBJECT_HEADING`, `DISPLAY_ONSCREEN_TIMER`, `CLEAR_ONSCREEN_TIMER`)
   ya están en el registro. Detalle en §6.17 de la bitácora.
 - Web "Empezar" con `Script`/`Ped.Create`/`Streaming`; página de comandos buscable; guía de
-  migración **Sanny → GTASDK**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
+  migración **Sanny → GTABridge**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
 - **Plantilla `dotnet new` + ejemplo `.cs` suelto: ✅ cerrado en partida el 2026-12-05**
   (`gtasdk-2026-12-05_120344.log`, §6.16 de la bitácora). La pasada destapó y cerró dos fallos
   reales (carga en caliente y reloj de juego que retrocede al cargar partida, §5.34).
-- **Guía de migración Sanny → GTASDK: ✅ cerrada el 2026-12-05.** Página
+- **Guía de migración Sanny → GTABridge: ✅ cerrada el 2026-12-05.** Página
   `docs/web/content/guia-migracion.js` (`#/guia-migracion`): tabla de equivalencias, ejemplos
   Sanny/C# lado a lado y las trampas de zonas (`NavZoneKey`), `ScriptString`, streaming
   explícito y reloj de `Wait.Ms` al cargar partida. Los ejemplos C# compilan contra el SDK fuera
@@ -464,7 +464,7 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
 - **Web y presupuesto de rendimiento: ✅ cerrados offline el 2026-12-05.** `api.json` regenerado
   (446 tipos), quickstart/plantilla alineados con `dotnet` y la plantilla `dotnet new`, tutorial y
   ejemplos con `Game`/`Gameplay`/`MissionScope` y las teclas vivas. El smoke imprime el presupuesto
-  de **64 KB/frame** (configurable con `GTASDK_SMOKE_MAX_ALLOC_KB`) junto a la medida y documenta la
+  de **64 KB/frame** (configurable con `GTABRIDGE_SMOKE_MAX_ALLOC_KB`) junto a la medida y documenta la
   referencia de **3.176 B/frame**; se mantiene la evidencia en partida
   `gtasdk-2026-12-05_133726.log` (238 B/frame).
 - **Cobertura Sanny verificada de forma independiente: ✅ 2026-12-05.**
@@ -477,9 +477,14 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   `docs/build.md` §7–§8, quickstart, plantilla, tutorial, `README` y los README de los paquetes.
   Validado con caché NuGet vacía y hive de plantillas aislado, dentro y fuera del repo, con 0 errores
   de restore/build. El tutorial ya crea el ped en `Player.Local.Position`.
+- **Identidad y renombre: ✅ cerrado el 2026-12-05.** El proyecto pasa de GTASDK.NET a **GTABridge**
+  con namespace, assembly, paquetes, plantilla, carpeta, loader y variables propios; LICENSE con
+  copyright compartido, `THIRD-PARTY.md`, README y banner locales, créditos y metadatos de NuGet.
+  Rompe los mods pre-1.0 (decisión consciente antes de publicar).
 - **Criterio:** un junior escribe, solo con la documentación, un script de 30 líneas que crea un ped
-  con arma, un blip y un texto, y lo limpia, en **< 15 minutos**. **Ya no está bloqueado por el
-  onboarding offline** (§6.2 de [`TASKS.md`](TASKS.md)); falta la prueba con una persona real.
+  con arma, un blip y un texto, y lo limpia, en **< 15 minutos**. **Se hará desde el paquete
+  publicado en nuget.org**, para que la prueba se pueda hacer en cualquier ordenador y no solo en
+  este repo; el onboarding offline ya no bloquea (§6.2 de [`TASKS.md`](TASKS.md)).
 
 Parte de la documentación de la Fase 4 puede hacerse en paralelo con la Fase 2.
 
@@ -645,7 +650,7 @@ porque no tienen opcode de «no necesario».
 | Arquitectura, despliegue y estado de las fases de modernización | [`docs/arquitectura.md`](docs/arquitectura.md) |
 | Cobertura clase por clase con offsets y direcciones (ground truth) | [`docs/cobertura-vc.md`](docs/cobertura-vc.md) |
 | Las 14 reglas y las trampas confirmadas | [`docs/gotchas.md`](docs/gotchas.md) |
-| Bitácora de `GTASDK.Gameplay` (retos, planos y validaciones) | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
+| Bitácora de `GTABridge.Gameplay` (retos, planos y validaciones) | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Los 1.436 nativos con opcode, Sanny, clase y argumentos | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
 | Estado del catálogo tipado y del catalogo curado | [`docs/coverage.json`](docs/coverage.json) |

@@ -1,9 +1,9 @@
 /* =====================================================================
-   GTASDK.NET — Documentación local
+   GTABridge — Documentación local
    App: barra lateral, router por hash, render, búsqueda y copiar código.
    ===================================================================== */
 (function () {
-  var Docs = window.GTASDKDocs;
+  var Docs = window.GTABridgeDocs;
 
   var contentEl, navEl, sidebarEl, searchInput, searchResultsEl, menuBtn;
 
@@ -67,14 +67,14 @@
     var page = Docs.byId(id) || Docs.pages[0];
     if (!page) {
       contentEl.innerHTML = '<article class="doc"><h1>Sin páginas</h1>' +
-        '<p class="muted">Registra páginas con <code>GTASDKDocs.page({...})</code>.</p></article>';
+        '<p class="muted">Registra páginas con <code>GTABridgeDocs.page({...})</code>.</p></article>';
       return;
     }
     contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
     Docs.highlightAll(contentEl);
     bindCopyButtons();
     setActive(page.nav === false ? 'api-index' : page.id);
-    document.title = page.title + ' — GTASDK.NET';
+    document.title = page.title + ' — GTABridge';
     closeMobileNav();
 
     if (anchor) {

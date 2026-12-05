@@ -1,0 +1,71 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GTABridge — el runtime del SDK (GTABridge.dll).
+
+    Ya no hay lista de <Compile Include>: cualquier .cs que se ponga bajo GTABridge\
+    se compila solo. Las propiedades comunes (net48, x86, C# 7.3, version) estan en
+    Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>GTABridge</RootNamespace>
+    <AssemblyName>GTABridge</AssemblyName>
+    <Company>GTABridge contributors</Company>
+    <Product>GTABridge</Product>
+    <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
+
+    <!-- Memory/hooks y los wrappers crudos de estructuras del juego. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Deploy: copia el runtime completo (ver Directory.Build.targets). -->
+    <GTABridgeDeploy>true</GTABridgeDeploy>
+    <GTABridgeDeployWholeOutput>true</GTABridgeDeployWholeOutput>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Antes: packages.config + HintPath a ..\packages\...
+      Ahora: PackageReference, restaurado por NuGet en cualquier maquina.
+      EasyHook 2.7.7097 es la version con la que esta validado en partida: no subir sin
+      una matriz de validacion completa (ver AGENTS, Fase 6).
+    -->
+    <PackageReference Include="EasyHook" Version="2.7.7097" />
+    <PackageReference Include="System.Buffers" Version="4.5.1" />
+    <PackageReference Include="System.Collections.Immutable" Version="1.5.0" />
+    <PackageReference Include="System.Memory" Version="4.5.4" />
+    <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Referencias del .NET Framework que usan los wrappers (Forms para Keys, Drawing, etc.). -->
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Remoting" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tabla de direcciones por simbolo: recurso embebido del propio assembly. -->
+    <None Remove="Base\offsets.json" />
+    <EmbeddedResource Include="Base\offsets.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      DLLs nativas de EasyHook. El paquete NuGet solo trae el assembly gestionado;
+      estas van versionadas en el repo porque son las que el loader carga en x86.
+    -->
+    <None Update="EasyHook32.dll;EasyHook32Svc.exe;EasyHook64.dll;EasyHook64Svc.exe;EasyLoad32.dll;EasyLoad64.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

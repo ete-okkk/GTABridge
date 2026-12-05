@@ -1,0 +1,15 @@
+{
+  "solution": {
+    "path": "GTABridge.sln",
+    "projects": [
+      "GTABridge\\GTABridge.csproj",
+      "VCTest\\VCTest.csproj",
+      "VCVehicleSpawner\\VCVehicleSpawner.csproj",
+      "VCTrainer\\VCTrainer.csproj",
+      "VCGameDemo\\VCGameDemo.csproj",
+      "VCGameplayDemo\\VCGameplayDemo.csproj",
+      "GTABridge.Tests\\GTABridge.Tests.csproj",
+      "GTABridge.Smoke\\GTABridge.Smoke.csproj"
+    ]
+  }
+}

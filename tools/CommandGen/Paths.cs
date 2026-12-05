@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     internal static class Paths
     {
@@ -12,7 +12,7 @@ namespace GTASDK.CommandGen
                 var dir = new DirectoryInfo(AppContext.BaseDirectory);
                 while (dir != null)
                 {
-                    if (File.Exists(Path.Combine(dir.FullName, "GTASDK.NET.sln")))
+                    if (File.Exists(Path.Combine(dir.FullName, "GTABridge.sln")))
                         return dir.FullName;
                     dir = dir.Parent;
                 }
@@ -28,7 +28,7 @@ namespace GTASDK.CommandGen
 
         public static string GeneratedDir
         {
-            get { return Path.Combine(RepoRoot, "GTASDKNET", "Gameplay", "Generated"); }
+            get { return Path.Combine(RepoRoot, "GTABridge", "Gameplay", "Generated"); }
         }
 
         /// <summary>Datos revisados a mano (por ejemplo, la evidencia de los comandos `Verified`).</summary>

@@ -1,4 +1,4 @@
-# AGENTS.md — GTASDK.NET
+# AGENTS.md — GTABridge
 
 SDK .NET (net48, x86) para crear plugins/mods de **GTA Vice City 1.0 EN**: un wrapper en C# de
 [plugin-sdk](https://github.com/DK22Pac/plugin-sdk) donde cada clase del juego tiene el layout real
@@ -6,11 +6,17 @@ y sus métodos llaman a las funciones del binario.
 
 > **Alcance cerrado: solo Vice City 1.0 EN.** Las direcciones son absolutas y de ese build; otro
 > ejecutable crashea a propósito. **GTA III y San Andreas están congelados** hasta nuevo aviso
-> (`IIIExample/`, `SAExample/`, `GTASDKNET/III`, `GTASDKNET/SanAndreas`: no se tocan, no se compilan
+> (`IIIExample/`, `SAExample/`, `GTABridge/III`, `GTABridge/SanAndreas`: no se tocan, no se compilan
 > en `.slnf`/CI). El proyecto es cerrado: no hay `CONTRIBUTING.md` ni se aceptan contribuciones.
 
 ## Estado (2026-12)
 
+- **Renombre a GTABridge (2026-12-05).** El proyecto deja de llamarse GTASDK.NET: namespace
+  `GTABridge`, assembly `GTABridge.dll`, paquetes `GTABridge.VC` y `GTABridge.VC.Templates`,
+  plantilla `gtabridge-plugin`, carpeta `<juego>\GTABridge\`, loader `GTABridgeLoader.asi` y
+  variables `GTABRIDGE_*`. Rompe los mods existentes (pre-1.0, decisión consciente). Los logs
+  históricos conservan el prefijo `gtasdk-` como evidencia y el README explica el linaje con
+  `EightyVice/GTASDKNET`.
 - Fases 0–8 de la modernización cerradas. La Fase 8 (experiencia de modder) quedó **validada en
   partida**: M1, M2.1–M2.5 y M3.1–M3.4 (dev loop, prefijo `[Id]` en el log, `Diagnostics.Once`,
   apagado real de `IPlugin`, teclas declaradas con aviso de conflictos, smoke guiado con
@@ -18,7 +24,7 @@ y sus métodos llaman a las funciones del binario.
   `LogOverlay` y plantilla nueva probados con `VCVehicleSpawner` J/K/L/O).
 - Cobertura VC completa respecto a plugin-sdk (199 headers, bloques 1–18), verificada en partida con
   el smoke y los mods de ejemplo.
-- **`GTASDK.Gameplay`** (capa de comandos y scripts estilo Sanny, encima de los wrappers): Fase 0
+- **`GTABridge.Gameplay`** (capa de comandos y scripts estilo Sanny, encima de los wrappers): Fase 0
   **validada en partida** (puente de opcodes, `Model`, `Streaming`, `Ped`, `Car`, `Script`/`Wait`,
   blip y limpieza) y Fase 1 **validada en partida** con `VCGameplayDemo` (`Player`, `Sphere`,
   `World`, `Clock`, `Text`/`Hud`, `Territory` con área en radar/mapa y captura, y `Car` con
@@ -43,29 +49,30 @@ y sus métodos llaman a las funciones del binario.
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
-  backlog en [`TASKS.md`](TASKS.md). La **guía de migración Sanny → GTASDK** quedó **publicada el
+  backlog en [`TASKS.md`](TASKS.md). La **guía de migración Sanny → GTABridge** quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
   contra el SDK fuera del juego). El **estado `Verified` por comando** y el **smoke por familia**
   quedaron **cerrados en partida el 2026-12-05** (§6.17 de la bitácora,
   `gtasdk-2026-12-05_133726.log`): `spec/verified.json` guarda la evidencia
   (**90 comandos** con log), `coverage.json` publica `typed.commands`
-  (`Generated`/`Ported`/`Verified`) y `GTASDKNET.Smoke.CheckFamilies` creó/leyó/modificó/borró las
+  (`Generated`/`Ported`/`Verified`) y `GTABridge.Smoke.CheckFamilies` creó/leyó/modificó/borró las
   familias con entidad dentro de un `MissionScope` (7 entidades, 0 modelos, sin AV). La **web quedó
   repasada el 2026-12-05** contra la API actual (quickstart/plantilla con `dotnet`, tutorial y
   ejemplos con `Game`/`Gameplay`/`MissionScope`, teclas vivas) y el **presupuesto de rendimiento**
-  documentado (64 KB/frame, configurable con `GTASDK_SMOKE_MAX_ALLOC_KB`; referencia 3.176 B/frame).
+  documentado (64 KB/frame, configurable con `GTABRIDGE_SMOKE_MAX_ALLOC_KB`; referencia 3.176 B/frame).
   El **onboarding offline quedó cerrado el 2026-12-05**: la plantilla genera un `nuget.config` con
   `artifacts\` como fuente local (parámetro `Artifacts`), documentado en `docs/build.md` §7–§8,
   quickstart, plantilla, tutorial, `README` y los README de los paquetes; validado con caché NuGet
-  vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** el criterio de
-  cierre de la fase (script de 30 líneas por un junior en < 15 min; §6.2 de [`TASKS.md`](TASKS.md)).
+  vacía, dentro y fuera del repo, con 0 errores de restore/build. **Siguiente tarea:** cerrar la
+  identidad y **publicar `GTABridge.VC` y `GTABridge.VC.Templates` en nuget.org**; la prueba del
+  junior (§6.2 de [`TASKS.md`](TASKS.md)) se hará desde el paquete publicado, no desde `artifacts\`.
   El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
   memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s
   (`Ped(invalid)`/`Blip(invalid)`). La
   pasada destapó dos fallos reales, ya cerrados: la carga de fuentes en caliente no resolvía
-  `GTASDKNET` y el reloj de juego retrocede al cargar partida y colgaba `Wait.Ms` (§5.34 de la
+  `GTABridge` y el reloj de juego retrocede al cargar partida y colgaba `Wait.Ms` (§5.34 de la
   bitácora, `GameplayRuntime.MonotonicClock`); `Blip.Remove` además ignoraba el handle `0`.
   §2.7.1 (modelos tipados) quedó cerrada en partida el 2026-12-05
   (`gtasdk-2026-12-05_102635.log`, demo 0.9.5). **Fases 0 y 1 del catálogo cerradas en partida**
@@ -121,18 +128,18 @@ y sus métodos llaman a las funciones del binario.
 ## Mapa del repo
 
 ```
-GTASDK.NET.sln / GTASDK.NET.Managed.slnf   ← lo que se construye con dotnet (sin el loader C++/CLI)
-GTASDKNET/                ← el SDK: Base/ (Memory, loader, eventos, diagnóstico, fachada Game),
-                            ViceCity/ (wrappers a mano), Generated/ViceCity/ (offsets, generado),
-                            III/ y SanAndreas/ (congelados)
-GTASDKLoader/             ← C++/CLI: DllMain → hilo → GTASDK.Main.Init (no cambiar sin motivo)
-GTASDKNET.Tests/          ← xUnit fuera del juego (net48, x86)
-GTASDKNET.Smoke/          ← plugin de verificación en partida (GTASDK_SMOKE=1 o F7)
+GTABridge.sln / GTABridge.Managed.slnf   ← lo que se construye con dotnet (sin el loader C++/CLI)
+GTABridge/                  ← el SDK: Base/ (Memory, loader, eventos, diagnóstico, fachada Game),
+                             ViceCity/ (wrappers a mano), Generated/ViceCity/ (offsets, generado),
+                             III/ y SanAndreas/ (congelados)
+GTABridgeLoader/            ← C++/CLI: DllMain → hilo → GTABridge.Main.Init (no cambiar sin motivo)
+GTABridge.Tests/            ← xUnit fuera del juego (net48, x86)
+GTABridge.Smoke/            ← plugin de verificación en partida (GTABRIDGE_SMOKE=1 o F7)
 VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/   ← mods de ejemplo (en .slnf)
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/ejemplos.md)
-tools/Generator/          ← genera GTASDKNET/Generated desde tools/Generator/spec (net8, fuera de .slnf)
-tools/CommandGen/         ← genera el catálogo de GTASDK.Gameplay (nativos, enums, modelos, zonas, GXT)
-packaging/ templates/     ← paquetes NuGet GTASDK.NET.VC + plantilla dotnet new
+tools/Generator/          ← genera GTABridge/Generated desde tools/Generator/spec (net8, fuera de .slnf)
+tools/CommandGen/         ← genera el catálogo de GTABridge.Gameplay (nativos, enums, modelos, zonas, GXT)
+packaging/ templates/     ← paquetes NuGet GTABridge.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy
 dev.ps1                   ← bucle de desarrollo: vigila, compila, despliega y (re)lanza el juego
@@ -142,23 +149,23 @@ tools/git-hooks/          ← hooks locales opcionales (pre-commit/post-commit)
 local.props               ← rutas de la máquina (gitignored; ver local.props.example)
 ```
 
-**Arranque:** `GTASDKLoader.dll` (inyectado como `.asi`) → `Main.Init()` → `PluginsLoader` (carga
+**Arranque:** `GTABridgeLoader.dll` (inyectado como `.asi`) → `Main.Init()` → `PluginsLoader` (carga
 `<carpeta>\*.net.dll`, `*.cs`, `*.vb`) → `PluginInit()` 1× por tipo base → ctor de cada plugin →
 hook de tick → `GameTicking` / eventos de `GameEvents`.
 
-**Despliegue:** `GameFolder` = `GTASDK_GAME_FOLDER` o `local.props`, y apunta a la **carpeta de
-plugins** (`<juego>\GTASDK.NET`), no a la raíz del juego. `Build` no toca el juego; `Deploy` copia.
+**Despliegue:** `GameFolder` = `GTABRIDGE_GAME_FOLDER` o `local.props`, y apunta a la **carpeta de
+plugins** (`<juego>\GTABridge`), no a la raíz del juego. `Build` no toca el juego; `Deploy` copia.
 Un plugin precompilado **debe llamarse `X.net.dll`**.
 
 ## Comandos
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + mods + tests + smoke (Debug)
-dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
-dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
+dotnet build GTABridge.Managed.slnf              # SDK + mods + tests + smoke (Debug)
+dotnet build GTABridge.Managed.slnf -c Release   # Release
+dotnet build GTABridge.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 .\dev.ps1                                         # vigila + compila + despliega + relanza el juego
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
-dotnet run --project tools\Generator              # regenera GTASDKNET\Generated
+dotnet test GTABridge.Tests\GTABridge.Tests.csproj
+dotnet run --project tools\Generator              # regenera GTABridge\Generated
 dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
 node docs\web\tools\gen-api.js                    # regenera la referencia API (api.json + api-data.js)
 .\pack.ps1                                        # paquetes NuGet en artifacts\
@@ -231,7 +238,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 8. `SourceCompiler` compila las fuentes `.cs` con **Roslyn fuera de proceso** (C# moderno); sin
    toolchain cae a C# 5 y lo avisa. Roslyn **nunca** se carga dentro del juego. VB sigue con
    `VBCodeProvider`.
-9. No toques `GTASDKLoader/` salvo que el arranque se rompa.
+9. No toques `GTABridgeLoader/` salvo que el arranque se rompa.
 10. Si el juego **guarda** el puntero al texto (no lo copia), pasa un buffer nativo persistente
     (`IntPtr`), nunca un `string`: el marshaler lo libera al volver y queda colgante. `CMessages` ya
     lo hace con su anillo de buffers.
@@ -258,7 +265,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Instalar el SDK y compilar (incluido el loader C++/CLI) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
 | Git, ramas y worktrees: sincronización, push y hooks | [`docs/git-worktrees.md`](docs/git-worktrees.md) |
-| Capa de comandos y scripts (`GTASDK.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
+| Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–4 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |

@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-jugador',
   group: 'recetas',
   title: 'Manipular al jugador',

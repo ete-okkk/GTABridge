@@ -1,6 +1,6 @@
 # Compatibilidad
 
-> Matriz de lo que GTASDK.NET soporta y de lo que se ha probado. **El único build soportado es
+> Matriz de lo que GTABridge soporta y de lo que se ha probado. **El único build soportado es
 > GTA Vice City 1.0 EN**: las direcciones son absolutas y no hay tabla multi-versión.
 
 ## Juego
@@ -9,7 +9,7 @@
 |---|---|
 | Juego | **GTA Vice City 1.0 EN** (el `gta-vc.exe` de 3 088 896 bytes, PE CheckSum `0x2F4042`) |
 | Otros builds de VC (1.1, Steam, Trilogy, ES/DE…) | **No**. `GameInfo` no los reconoce y no se instalan hooks |
-| `.exe` parcheado (no-CD, widescreen) | Conserva las direcciones: se permite con `GTASDK_ALLOWPATCHEDEXE=1`, avisando en el log |
+| `.exe` parcheado (no-CD, widescreen) | Conserva las direcciones: se permite con `GTABRIDGE_ALLOWPATCHEDEXE=1`, avisando en el log |
 | GTA III / San Andreas | **Congelados**. No soportados |
 
 Si `GameInfo.Version == ViceCity10en` pero `!IsFingerprintExact`, el SDK **no instala hooks ni carga
@@ -39,11 +39,11 @@ plugins** y lo deja escrito en el log. `hooks: 0` en la consola significa exacta
 | Caso | Estado | Nota |
 |---|---|---|
 | Varios plugins del SDK a la vez | Soportado | Probado con `VCTest` + `VCVehicleSpawner` + `VCTrainer` + `VCGameplayDemo` |
-| Windowed Mode / mods que recrean el device D3D8 | **Riesgo conocido** | El teardown del juego/mod puede AVAR al hacer `Reset`; el overlay D3D8 está **desactivado por defecto** (`GTASDK_D3D8_OVERLAY=1` o `d3d8_overlay.on` para activarlo). Ver [`D3D8Overlay.md`](D3D8Overlay.md) |
-| Otros ASI (CLEO, SilentPatch, ASI Loader propio…) | Sin garantía | Se documenta el caso si aparece un fallo reproducible; usa `GTASDK_DISABLE`/`GTASDK_SAFEMODE=1` para bisectar |
+| Windowed Mode / mods que recrean el device D3D8 | **Riesgo conocido** | El teardown del juego/mod puede AVAR al hacer `Reset`; el overlay D3D8 está **desactivado por defecto** (`GTABRIDGE_D3D8_OVERLAY=1` o `d3d8_overlay.on` para activarlo). Ver [`D3D8Overlay.md`](D3D8Overlay.md) |
+| Otros ASI (CLEO, SilentPatch, ASI Loader propio…) | Sin garantía | Se documenta el caso si aparece un fallo reproducible; usa `GTABRIDGE_DISABLE`/`GTABRIDGE_SAFEMODE=1` para bisectar |
 | Antivirus / SmartScreen | Falsos positivos posibles | La inyección de un `.asi` y `EasyHook` son técnicas que algunos AV marcan; no es exclusivo de este SDK |
-| Reproducir un fallo | `GTASDK_SAFEMODE=1` (sin hooks ni plugins) y `GTASDK_DISABLE=Id1,Id2` | Ver [`reportar-bug.md`](reportar-bug.md) |
-| Guardar/cargar, cutscenes, Wasted/Busted | Rutas manuales | No se automatizan en el smoke; con `GTASDK_SMOKE=guided` el log deja evidencia (`RestartGame`, cutscene, estado del jugador) |
+| Reproducir un fallo | `GTABRIDGE_SAFEMODE=1` (sin hooks ni plugins) y `GTABRIDGE_DISABLE=Id1,Id2` | Ver [`reportar-bug.md`](reportar-bug.md) |
+| Guardar/cargar, cutscenes, Wasted/Busted | Rutas manuales | No se automatizan en el smoke; con `GTABRIDGE_SMOKE=guided` el log deja evidencia (`RestartGame`, cutscene, estado del jugador) |
 
 ## Lo que el SDK no hace
 

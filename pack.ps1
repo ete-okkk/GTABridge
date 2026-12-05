@@ -1,13 +1,13 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Construye los paquetes NuGet de GTASDK.NET (SDK y plantilla).
+    Construye los paquetes NuGet de GTABridge (SDK y plantilla).
 
 .DESCRIPTION
-    Compila GTASDKNET en Release con documentacion XML (IntelliSense en el paquete)
+    Compila GTABridge en Release con documentacion XML (IntelliSense en el paquete)
     y empaqueta:
-      - GTASDK.NET.VC            -> GTASDKNET.dll + build/ (target Deploy)
-      - GTASDK.NET.VC.Templates  -> plantilla `dotnet new gtasdk-vc-plugin`
+      - GTABridge.VC            -> GTABridge.dll + build/ (target Deploy)
+      - GTABridge.VC.Templates  -> plantilla `dotnet new gtabridge-plugin`
 
 .EJEMPLO
     .\pack.ps1
@@ -27,27 +27,27 @@ try {
     $versionArg = @()
     if ($Version) { $versionArg = @("-p:Version=$Version") }
 
-    Write-Host "[pack] GTASDKNET ($Configuration)" -ForegroundColor Cyan
-    dotnet build "GTASDKNET\GTASDKNET.csproj" -c $Configuration `
+    Write-Host "[pack] GTABridge ($Configuration)" -ForegroundColor Cyan
+    dotnet build "GTABridge\GTABridge.csproj" -c $Configuration `
         -p:GenerateDocumentationFile=true -p:NoWarn=1591 @versionArg `
         --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { throw "dotnet build fallo ($LASTEXITCODE)" }
 
-    $xml = Join-Path $root "GTASDKNET\bin\$Configuration\GTASDKNET.xml"
+    $xml = Join-Path $root "GTABridge\bin\$Configuration\GTABridge.xml"
     if (-not (Test-Path $xml)) {
-        throw "No se genero GTASDKNET.xml. El paquete se empaquetaria sin IntelliSense."
+        throw "No se genero GTABridge.xml. El paquete se empaquetaria sin IntelliSense."
     }
 
     $outDir = Join-Path $root $Output
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-    Write-Host "[pack] GTASDK.NET.VC" -ForegroundColor Cyan
-    dotnet pack "packaging\GTASDK.NET.VC\GTASDK.NET.VC.csproj" -c $Configuration `
+    Write-Host "[pack] GTABridge.VC" -ForegroundColor Cyan
+    dotnet pack "packaging\GTABridge.VC\GTABridge.VC.csproj" -c $Configuration `
         -o $outDir @versionArg --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { throw "dotnet pack (SDK) fallo ($LASTEXITCODE)" }
 
-    Write-Host "[pack] GTASDK.NET.VC.Templates" -ForegroundColor Cyan
-    dotnet pack "packaging\GTASDK.NET.VC.Templates\GTASDK.NET.VC.Templates.csproj" -c $Configuration `
+    Write-Host "[pack] GTABridge.VC.Templates" -ForegroundColor Cyan
+    dotnet pack "packaging\GTABridge.VC.Templates\GTABridge.VC.Templates.csproj" -c $Configuration `
         -o $outDir @versionArg --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) { throw "dotnet pack (templates) fallo ($LASTEXITCODE)" }
 
@@ -56,13 +56,13 @@ try {
         Write-Host ("  {0}  ({1:N0} KB)" -f $_.Name, ($_.Length / 1KB)) -ForegroundColor Green
     }
 
-    $templates = Get-ChildItem $outDir -Filter "GTASDK.NET.VC.Templates.*.nupkg" |
+    $templates = Get-ChildItem $outDir -Filter "GTABridge.VC.Templates.*.nupkg" |
         Sort-Object LastWriteTime | Select-Object -Last 1
     if ($templates) {
         Write-Host ""
         Write-Host "Plantilla lista. Para instalarla desde estos paquetes locales:" -ForegroundColor Cyan
         Write-Host "  dotnet new install `"$($templates.FullName)`""
-        Write-Host "  dotnet new gtasdk-vc-plugin -n MiMod --Artifacts `"$outDir`""
+        Write-Host "  dotnet new gtabridge-plugin -n MiMod --Artifacts `"$outDir`""
     }
 }
 finally {

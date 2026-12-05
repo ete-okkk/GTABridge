@@ -6,7 +6,7 @@
     <RootNamespace>VCTest</RootNamespace>
     <!-- El loader solo busca *.net.dll: el nombre no es opcional. -->
     <AssemblyName>VCTest.net</AssemblyName>
-    <GTASDKDeploy>true</GTASDKDeploy>
+    <GTABridgeDeploy>true</GTABridgeDeploy>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\GTASDKNET\GTASDKNET.csproj" />
+    <ProjectReference Include="..\GTABridge\GTABridge.csproj" />
   </ItemGroup>
 
 </Project>

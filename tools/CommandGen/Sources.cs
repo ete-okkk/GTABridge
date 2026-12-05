@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     internal static class Sources
     {
@@ -133,11 +133,11 @@ namespace GTASDK.CommandGen
             if (!string.IsNullOrEmpty(explicitRoot))
                 return RequireGameRoot(explicitRoot);
 
-            string env = Environment.GetEnvironmentVariable("GTASDK_VC_ROOT");
+            string env = Environment.GetEnvironmentVariable("GTABRIDGE_VC_ROOT");
             if (!string.IsNullOrEmpty(env))
                 return RequireGameRoot(env);
 
-            env = Environment.GetEnvironmentVariable("GTASDK_GAME_FOLDER");
+            env = Environment.GetEnvironmentVariable("GTABRIDGE_GAME_FOLDER");
             if (!string.IsNullOrEmpty(env))
             {
                 string parent = Path.GetDirectoryName(env.TrimEnd('\\', '/'));
@@ -145,12 +145,12 @@ namespace GTASDK.CommandGen
                     return RequireGameRoot(parent);
             }
 
-            // local.props: <GTASDK_GAME_FOLDER>...\GTASDK.NET</GTASDK_GAME_FOLDER>
+            // local.props: <GTABRIDGE_GAME_FOLDER>...\GTABridge</GTABRIDGE_GAME_FOLDER>
             string props = Path.Combine(Paths.RepoRoot, "local.props");
             if (File.Exists(props))
             {
                 Match m = Regex.Match(File.ReadAllText(props),
-                    "<GTASDK_GAME_FOLDER>([^<]+)</GTASDK_GAME_FOLDER>", RegexOptions.IgnoreCase);
+                    "<GTABRIDGE_GAME_FOLDER>([^<]+)</GTABRIDGE_GAME_FOLDER>", RegexOptions.IgnoreCase);
                 if (m.Success)
                 {
                     string parent = Path.GetDirectoryName(m.Groups[1].Value.Trim());
@@ -177,7 +177,7 @@ namespace GTASDK.CommandGen
                 if (!File.Exists(file))
                     throw new FileNotFoundException(
                         "no encuentro la instalacion de GTA VC 1.0 EN: falta " + file +
-                        "\n        Pasa --game-root <carpeta del juego> o define GTASDK_VC_ROOT.");
+                        "\n        Pasa --game-root <carpeta del juego> o define GTABRIDGE_VC_ROOT.");
             }
 
             return root;

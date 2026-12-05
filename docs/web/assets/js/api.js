@@ -1,10 +1,10 @@
 /* =====================================================================
-   GTASDK.NET — Referencia API (renderizador)
+   GTABridge — Referencia API (renderizador)
    Convierte Docs.apiData (generado por tools/gen-api.js) en una página
    por tipo, más un índice. Sin dependencias.
    ===================================================================== */
 (function () {
-  var Docs = window.GTASDKDocs;
+  var Docs = window.GTABridgeDocs;
   if (!Docs) return;
   if (!Docs.apiData) {
     /* api-data.js es generado y no se commitea: en GitHub Pages lo crea el workflow; en
@@ -43,10 +43,10 @@
       'CFont.SetScale(1.0f, 1.8f);\n' +
       'var blanco = new CRGBA(255, 255, 255, 255);\n' +
       'CFont.SetColor(ref blanco);\n' +
-      'CFont.PrintString(40, 60, "GTASDK.NET");\n' +
+      'CFont.PrintString(40, 60, "GTABridge");\n' +
       '\n' +
       '// Medir (sentence: true para la linea completa)\n' +
-      'float w = CFont.GetStringWidth("GTASDK.NET", true);\n' +
+      'float w = CFont.GetStringWidth("GTABridge", true);\n' +
       'CFont.PrintString((CScreen.Width - w) / 2, 90, "centrado");',
     CSprite2d:
       '// Rectangulo relleno (misma funcion que usa el juego para los subtitulos)\n' +
@@ -460,7 +460,7 @@
   indexBody += '<p class="lead">' + TYPES.length + ' tipos públicos del SDK (clases, structs y enums), ' +
     'con sus métodos, propiedades, campos, firmas y parámetros. Se genera automáticamente desde el código fuente.</p>';
   indexBody += '<div class="api-filter"><input id="apiFilter" type="search" placeholder="Filtrar por nombre o descripción…" ' +
-    'oninput="GTASDKDocs.apiFilter(this.value)" autocomplete="off" spellcheck="false"></div>';
+    'oninput="GTABridgeDocs.apiFilter(this.value)" autocomplete="off" spellcheck="false"></div>';
   indexBody += '<div id="apiList">';
   for (var s = 0; s < nsNames.length; s++) indexBody += indexSection(nsNames[s]);
   indexBody += '</div>';

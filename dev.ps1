@@ -17,8 +17,8 @@
     No hay hot-reload real: los assemblies viven en el AppDomain por defecto y .NET
     Framework no los puede descargar. Ver PLAN.md §1.1 (Fase 8).
 
-    La carpeta de destino es la de PLUGINS (<juego>\GTASDK.NET), la misma que usa
-    `Deploy`. Se lee de local.props (tiene prioridad) o de GTASDK_GAME_FOLDER; el
+    La carpeta de destino es la de PLUGINS (<juego>\GTABridge), la misma que usa
+    `Deploy`. Se lee de local.props (tiene prioridad) o de GTABRIDGE_GAME_FOLDER; el
     ejecutable se deduce como la carpeta padre + gta-vc.exe.
 
 .PARAMETER Project
@@ -44,7 +44,7 @@
     fallara mientras siga abierto; al cerrarlo, pulsa Enter para reintentarlo.
 
 .PARAMETER Smoke
-    Arranca el juego con GTASDK_SMOKE=1 (el plugin de smoke se ejecuta solo).
+    Arranca el juego con GTABRIDGE_SMOKE=1 (el plugin de smoke se ejecuta solo).
 
 .PARAMETER Debounce
     Segundos de silencio antes de compilar, para no compilar en cada pulsacion. 1.5
@@ -61,7 +61,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Project = "GTASDK.NET.Managed.slnf",
+    [string]$Project = "GTABridge.Managed.slnf",
 
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Debug",
@@ -99,7 +99,7 @@ function Resolve-GameFolder {
     if (Test-Path -LiteralPath $localProps) {
         try {
             [xml]$xml = Get-Content -LiteralPath $localProps
-            $node = $xml.SelectSingleNode("//GTASDK_GAME_FOLDER")
+            $node = $xml.SelectSingleNode("//GTABRIDGE_GAME_FOLDER")
             if ($node -and $node.InnerText.Trim()) {
                 return $node.InnerText.Trim()
             }
@@ -108,8 +108,8 @@ function Resolve-GameFolder {
             Fail "local.props no es XML valido: $($_.Exception.Message)"
         }
     }
-    if ($env:GTASDK_GAME_FOLDER) {
-        return $env:GTASDK_GAME_FOLDER
+    if ($env:GTABRIDGE_GAME_FOLDER) {
+        return $env:GTABRIDGE_GAME_FOLDER
     }
     return $null
 }
@@ -138,17 +138,17 @@ function Start-Game {
     if (Get-GameProcesses) { return }
 
     Say "lanzando $($script:processName).exe..." Cyan
-    $previousSmoke = $env:GTASDK_SMOKE
+    $previousSmoke = $env:GTABRIDGE_SMOKE
     try {
-        if ($Smoke) { $env:GTASDK_SMOKE = "1" }
+        if ($Smoke) { $env:GTABRIDGE_SMOKE = "1" }
         $started = Start-Process -FilePath $script:gameExe `
             -WorkingDirectory (Split-Path -Parent $script:gameExe) -PassThru
         Say "juego iniciado (PID $($started.Id))" Green
     }
     finally {
         if ($Smoke) {
-            if ($null -eq $previousSmoke) { Remove-Item Env:\GTASDK_SMOKE -ErrorAction SilentlyContinue }
-            else { $env:GTASDK_SMOKE = $previousSmoke }
+            if ($null -eq $previousSmoke) { Remove-Item Env:\GTABRIDGE_SMOKE -ErrorAction SilentlyContinue }
+            else { $env:GTABRIDGE_SMOKE = $previousSmoke }
         }
     }
 }
@@ -295,7 +295,7 @@ function Watch {
 
 $pluginsFolder = Resolve-GameFolder
 if (-not $pluginsFolder) {
-    Fail "GTASDK_GAME_FOLDER no esta definido. Crea local.props (ver local.props.example) o exporta la variable apuntando a la carpeta de plugins (<juego>\GTASDK.NET)."
+    Fail "GTABRIDGE_GAME_FOLDER no esta definido. Crea local.props (ver local.props.example) o exporta la variable apuntando a la carpeta de plugins (<juego>\GTABridge)."
 }
 $script:pluginsFolder = [IO.Path]::GetFullPath($pluginsFolder).TrimEnd("\")
 
@@ -320,7 +320,7 @@ if (-not $NoLaunch -and -not (Test-Path -LiteralPath $script:gameExe)) {
     Fail "no encuentro '$script:gameExe'. Pasa -GameExe <ruta a gta-vc.exe> o usa -NoLaunch."
 }
 
-Say "GTASDK.NET dev loop" Cyan
+Say "GTABridge dev loop" Cyan
 Say "  proyecto  $script:projectPath ($Configuration)"
 Say "  plugins   $script:pluginsFolder"
 Say "  juego     $script:gameExe"

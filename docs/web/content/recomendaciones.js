@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recomendaciones',
   group: 'guias',
   title: 'Recomendaciones y buenas prácticas',
@@ -15,7 +15,7 @@ gotchas reales del proyecto.</p>
   <li><b>Todo lo que toca el juego corre en el hilo del juego</b>, dentro de <code>GameTicking</code>
       o de un evento. No llames a opcodes ni a funciones nativas desde hilos propios.</li>
   <li><b>Instalar hooks es seguro desde cualquier sitio</b>: <code>Memory.HookEx</code> usa un hilo
-      dedicado (<code>GTASDK.HookInstaller</code>) y espera al llamante. No hace falta montar tu
+      dedicado (<code>GTABridge.HookInstaller</code>) y espera al llamante. No hace falta montar tu
       propio hilo.</li>
   <li><b>No uses <code>Thread.Sleep</code> para “esperar a que el juego cargue”</b>: usa eventos
       (<code>InitGame</code>, <code>RestartGame</code>).</li>
@@ -58,14 +58,14 @@ para cazar una regresión gruesa (un array o una cadena reconstruida por evento)
 microoptimizaciones. El dispatch del SDK y <code>Memory.CallFunction</code> deben dar
 <b>0 B/llamada</b>.</p>
 ${Docs.bash`
-# En partida (GTASDK_SMOKE=1 o F7), al final del log:
+# En partida (GTABRIDGE_SMOKE=1 o F7), al final del log:
 #   asignaciones en juego: 28560 B en 120 frames (238.0 B/frame, ...)
 #   presupuesto: 64 KB/frame (baseline historico: 3176 B/frame con 6 plugins)
 #   ok   asignaciones por frame < 64 KB (238)
 #   === SMOKE OK ===
 
 # Para apretar el presupuesto en una máquina rápida:
-$env:GTASDK_SMOKE_MAX_ALLOC_KB = 32
+$env:GTABRIDGE_SMOKE_MAX_ALLOC_KB = 32
 `}
 <p>Si el número sube de golpe, busca una asignación por frame en tu <code>OnTick</code>/<code>OnDraw</code>
 (concatenaciones de <code>string</code>, <code>new</code> arrays, LINQ) antes de tocar el SDK.</p>
@@ -81,7 +81,7 @@ $env:GTASDK_SMOKE_MAX_ALLOC_KB = 32
 <h2>Estructura de proyectos</h2>
 <ul>
   <li><b>Un mod = un proyecto independiente</b> que sale como <code>X.net.dll</code>.</li>
-  <li>Post-build que copie el <code>.dll</code> <b>y</b> <code>GTASDKNET.dll</code> a la carpeta del juego.</li>
+  <li>Post-build que copie el <code>.dll</code> <b>y</b> <code>GTABridge.dll</code> a la carpeta del juego.</li>
   <li>Reserva una tecla distinta por mod.</li>
   <li>Documenta las direcciones (VC 1.0 EN) y los offsets en el propio wrapper.</li>
 </ul>

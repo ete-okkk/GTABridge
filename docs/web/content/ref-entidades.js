@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-entidades',
   group: 'referencia',
   title: 'Entidades (peds, vehículos, objetos)',

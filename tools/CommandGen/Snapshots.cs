@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     // ---------------------------------------------------------------------------------------
     // Snapshots que se commitean (datos factuales derivados de Sanny y del juego).

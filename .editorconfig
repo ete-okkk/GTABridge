@@ -1,4 +1,4 @@
-# GTASDK.NET — reglas de estilo
+# GTABridge — reglas de estilo
 #
 # Solo lo que evita discusiones y ruido: el resto lo decide el autor.
 # Los analyzers van en modo "Minimum" (Directory.Build.props); aqui se afinan

@@ -1,4 +1,4 @@
-# Cómo reportar un fallo de GTASDK.NET
+# Cómo reportar un fallo de GTABridge
 
 Este documento existe por una razón concreta: **un fallo del SDK casi nunca deja un mensaje**.
 El juego llamó a una dirección de memoria equivocada y Windows cerró el proceso con
@@ -15,12 +15,12 @@ escribe un log y guarda las últimas acciones (breadcrumbs). Un reporte sin esos
 
 | Qué | Dónde | Para qué sirve |
 |---|---|---|
-| **Log de la sesión** | `<carpeta de plugins>\logs\gtasdk-<fecha>.log` | Versión del SDK, build detectado, plugins cargados, avisos y las últimas acciones antes del fallo |
+| **Log de la sesión** | `<carpeta de plugins>\logs\gtabridge-<fecha>.log` | Versión del SDK, build detectado, plugins cargados, avisos y las últimas acciones antes del fallo |
 | **Carpeta de crash** | `<carpeta de plugins>\logs\crash-<fecha>\` | Solo si el proceso murió: `dump.dmp`, `context.txt`, `session.log` |
-| **Traza de arranque** | `%TEMP%\GTASDK.NET.startup.log` | Solo si el juego ni siquiera llegó a crear el log (arranque roto) |
+| **Traza de arranque** | `%TEMP%\GTABridge.startup.log` | Solo si el juego ni siquiera llegó a crear el log (arranque roto) |
 
 Si no existe el log y sí la traza, el problema está en el arranque (loader o directorio de
-trabajo). Si no existe ninguno de los dos, `GTASDK.NET` no llegó a ejecutarse: el juego se lanzó
+trabajo). Si no existe ninguno de los dos, `GTABridge` no llegó a ejecutarse: el juego se lanzó
 desde un directorio de trabajo distinto al suyo, o falta el `.asi`.
 
 La carpeta se conserva con los **10 últimos** logs; los crash-* no se borran solos.
@@ -34,11 +34,11 @@ con más detalle:
 
 ```bat
 REM desde la carpeta del juego, en la misma consola
-set GTASDK_LOGLEVEL=Debug
+set GTABRIDGE_LOGLEVEL=Debug
 gta-vc.exe
 ```
 
-Para dejarlo fijo sin tocar el sistema, crea un `gtasdk.bat` junto a `gta-vc.exe` con esas dos
+Para dejarlo fijo sin tocar el sistema, crea un `gtabridge.bat` junto a `gta-vc.exe` con esas dos
 líneas.
 
 ---
@@ -50,21 +50,21 @@ sola ejecución:
 
 | Variable | Efecto |
 |---|---|
-| `GTASDK_SAFEMODE=1` | Carga el SDK, detecta el build, **no instala hooks ni carga plugins**. |
-| `GTASDK_DISABLE=VCTerritory,VCTrainer` | Carga todo **menos** esos plugins. Acepta `Id` del `[PluginInfo]`, nombre de clase o nombre completo. |
+| `GTABRIDGE_SAFEMODE=1` | Carga el SDK, detecta el build, **no instala hooks ni carga plugins**. |
+| `GTABRIDGE_DISABLE=VCTerritory,VCTrainer` | Carga todo **menos** esos plugins. Acepta `Id` del `[PluginInfo]`, nombre de clase o nombre completo. |
 
 Procedimiento:
 
-1. `GTASDK_SAFEMODE=1` → ¿arranca y se juega bien?
+1. `GTABRIDGE_SAFEMODE=1` → ¿arranca y se juega bien?
    - **Sí**: el problema es un plugin o un hook. Sigue al paso 2.
    - **No**: el problema es el SDK o la instalación. Reporta con el log de safemode.
-2. `GTASDK_DISABLE=` con la mitad de los mods → ¿desaparece el fallo? Acota hasta dar con uno.
+2. `GTABRIDGE_DISABLE=` con la mitad de los mods → ¿desaparece el fallo? Acota hasta dar con uno.
 3. Con un único mod activo, reproduce el fallo.
 
 Cada plugin omitido deja una línea explícita en el log; nunca se omite en silencio:
 
 ```
-WARN  [GTASDK.NET]   skipped MyMod.MyPlugin (disabled by GTASDK_DISABLE (VCTerritory))
+WARN  [GTABridge]   skipped MyMod.MyPlugin (disabled by GTABRIDGE_DISABLE (VCTerritory))
 ```
 
 ---
@@ -73,15 +73,15 @@ WARN  [GTASDK.NET]   skipped MyMod.MyPlugin (disabled by GTASDK_DISABLE (VCTerri
 
 | Variable | Valores | Por defecto |
 |---|---|---|
-| `GTASDK_LOG` | `0` desactiva el fichero | activo |
-| `GTASDK_LOGLEVEL` | `Trace`, `Debug`, `Info`, `Warn`, `Error` | `Info` |
-| `GTASDK_LOGDIR` | ruta alternativa para los logs | `<plugins>\logs` |
-| `GTASDK_CONSOLE` | `0` no abre ventana de consola | ventana abierta |
-| `GTASDK_SAFEMODE` | `1` sin hooks ni plugins | desactivado |
-| `GTASDK_DISABLE` | lista separada por comas | vacío |
-| `GTASDK_MINIDUMP` | `0` no escribe volcado | volcado activo |
-| `GTASDK_D3D8_OVERLAY` | `1`/`on`/`true` activa el overlay D3D8; `0`/`off`/`false` lo fuerza off | desactivado |
-| `GTASDK_ALLOWPATCHEDEXE` | `1` instala hooks aunque el `.exe` no coincida con el build de referencia | desactivado |
+| `GTABRIDGE_LOG` | `0` desactiva el fichero | activo |
+| `GTABRIDGE_LOGLEVEL` | `Trace`, `Debug`, `Info`, `Warn`, `Error` | `Info` |
+| `GTABRIDGE_LOGDIR` | ruta alternativa para los logs | `<plugins>\logs` |
+| `GTABRIDGE_CONSOLE` | `0` no abre ventana de consola | ventana abierta |
+| `GTABRIDGE_SAFEMODE` | `1` sin hooks ni plugins | desactivado |
+| `GTABRIDGE_DISABLE` | lista separada por comas | vacío |
+| `GTABRIDGE_MINIDUMP` | `0` no escribe volcado | volcado activo |
+| `GTABRIDGE_D3D8_OVERLAY` | `1`/`on`/`true` activa el overlay D3D8; `0`/`off`/`false` lo fuerza off | desactivado |
+| `GTABRIDGE_ALLOWPATCHEDEXE` | `1` instala hooks aunque el `.exe` no coincida con el build de referencia | desactivado |
 
 ---
 
@@ -90,8 +90,8 @@ WARN  [GTASDK.NET]   skipped MyMod.MyPlugin (disabled by GTASDK_DISABLE (VCTerri
 Si el log contiene:
 
 ```
-WARN  [GTASDK.NET] the executable does not match the reference VC 1.0 EN build
-WARN  [GTASDK.NET] ... NO HOOKS and NO PLUGINS will be loaded.
+WARN  [GTABridge] the executable does not match the reference VC 1.0 EN build
+WARN  [GTABridge] ... NO HOOKS and NO PLUGINS will be loaded.
 ```
 
 significa que el SDK **no puede demostrar** que el ejecutable sea VC 1.0 EN (3 088 896 bytes,
@@ -104,7 +104,7 @@ parche): conserva las direcciones y solo cambia el tamaño/checksum. Si sabes qu
 parcheado, arranca una vez con:
 
 ```bat
-set GTASDK_ALLOWPATCHEDEXE=1
+set GTABRIDGE_ALLOWPATCHEDEXE=1
 gta-vc.exe
 ```
 
@@ -119,7 +119,7 @@ con otro ejecutable): las direcciones son distintas y el fallo estará garantiza
 
 Adjunta **siempre**:
 
-- el `gtasdk-<fecha>.log` de la sesión que falló (no una sesión posterior);
+- el `gtabridge-<fecha>.log` de la sesión que falló (no una sesión posterior);
 - la carpeta `crash-<fecha>\` completa si existe (`context.txt` ya incluye SDK, build, plugins y
   los últimos breadcrumbs; `dump.dmp` permite ver la pila exacta);
 - los `.net.dll` de los mods que estaban cargados, o su versión exacta;
@@ -138,7 +138,7 @@ Si el proceso murió sin dejar `crash-*`, mira en `context.txt`… que no existi
 log sí debería tener las últimas líneas. Si el log termina a media línea, el fallo fue un
 `0xC0000005` sin manejador: indica la última línea y el mod que se estaba usando.
 
-Si el juego se **congela** (no se cierra), no habrá crash: activa `GTASDK_LOGLEVEL=Debug` y
+Si el juego se **congela** (no se cierra), no habrá crash: activa `GTABRIDGE_LOGLEVEL=Debug` y
 repite; las últimas líneas dicen qué se estaba ejecutando.
 
 ---
@@ -163,13 +163,13 @@ vigila si reaparece con más datos.
 
 ```
 Fallo:          (una frase)
-SDK:            (línea "[GTASDK.NET] version ..." del log)
-Juego/build:    (línea "[GTASDK.NET] ... | hooks: N | plugins: N")
+SDK:            (línea "[GTABridge] version ..." del log)
+Juego/build:    (línea "[GTABridge] ... | hooks: N | plugins: N")
 Plugins:        (línea "[plugins] ...")
 Reproducible:   siempre / a veces / una vez
 Pasos:          1. ... 2. ... 3. ...
 Esperado:       ...
 Ocurre:         ...
-Adjuntos:       gtasdk-....log, crash-...\, mods .net.dll
+Adjuntos:       gtabridge-....log, crash-...\, mods .net.dll
 Probado además: safemode=1 (arranca / no arranca), disable=... (desaparece / no)
 ```

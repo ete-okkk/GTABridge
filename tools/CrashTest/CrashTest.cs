@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 namespace CrashTest
 {
@@ -30,7 +30,7 @@ namespace CrashTest
     /// </para>
     /// </summary>
     [PluginInfo(
-        Author = "GTASDK.NET",
+        Author = "GTABridge",
         Version = "1.0.0",
         Id = "CrashTest",
         Name = "Crash test",

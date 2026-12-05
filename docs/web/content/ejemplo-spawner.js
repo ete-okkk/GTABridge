@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ejemplo-spawner',
   group: 'ejemplos',
   title: 'VCVehicleSpawner',

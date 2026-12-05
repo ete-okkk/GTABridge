@@ -1,13 +1,13 @@
 /* =====================================================================
-   GTASDK.NET — Documentación local
+   GTABridge — Documentación local
    Núcleo: configuración, registro de páginas y utilidades.
    No depende de nada externo.
    ===================================================================== */
 (function () {
-  /* Se expone como window.GTASDKDocs y, además, como window.Docs: los ficheros
+  /* Se expone como window.GTABridgeDocs y, además, como window.Docs: los ficheros
      de contenido usan `${Docs.csharp`...`}` dentro de plantillas, y eso necesita
      que `Docs` sea un global real (no basta con la variable local). */
-  var Docs = (window.Docs = window.GTASDKDocs = window.GTASDKDocs || {});
+  var Docs = (window.Docs = window.GTABridgeDocs = window.GTABridgeDocs || {});
 
   Docs.version = '0.1.0';
 
@@ -38,8 +38,8 @@
    * @param {string} p.body     HTML del contenido.
    */
   Docs.page = function (p) {
-    if (!p || !p.id) throw new Error('GTASDKDocs.page: falta "id"');
-    if (!p.title) throw new Error('GTASDKDocs.page(' + p.id + '): falta "title"');
+    if (!p || !p.id) throw new Error('GTABridgeDocs.page: falta "id"');
+    if (!p.title) throw new Error('GTABridgeDocs.page(' + p.id + '): falta "title"');
     Docs.pages.push(p);
     return p;
   };

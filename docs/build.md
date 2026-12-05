@@ -1,4 +1,4 @@
-# Compilar y desplegar GTASDK.NET
+# Compilar y desplegar GTABridge
 
 > **Alcance:** GTA Vice City **1.0 EN**, .NET Framework **4.8**, **x86**.
 > Esta pÃ¡gina es para quien va a tocar el SDK o los mods de ejemplo, no para instalar el mod
@@ -28,20 +28,20 @@ Si `dotnet` no existe, instala el **.NET SDK** desde <https://dotnet.microsoft.c
 ## 2. Compilar (3 comandos)
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + los 5 mods + tests + smoke, Debug
-dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
-dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a la carpeta del juego
+dotnet build GTABridge.Managed.slnf              # SDK + los 5 mods + tests + smoke, Debug
+dotnet build GTABridge.Managed.slnf -c Release   # Release
+dotnet build GTABridge.Managed.slnf -t:Deploy    # compila y copia a la carpeta del juego
 ```
 
-`GTASDK.NET.Managed.slnf` es una **filtro de soluciÃ³n**: la soluciÃ³n real (`GTASDK.NET.sln`) sin el
+`GTABridge.Managed.slnf` es una **filtro de soluciÃ³n**: la soluciÃ³n real (`GTABridge.sln`) sin el
 proyecto C++/CLI, que no lo entiende el SDK de .NET. El SDK y los cinco mods salen en
 `<proyecto>\bin\<ConfiguraciÃ³n>\`.
 
-> `dotnet build GTASDK.NET.sln` tambiÃ©n funciona (la configuraciÃ³n `Any CPU` no selecciona el
+> `dotnet build GTABridge.sln` tambiÃ©n funciona (la configuraciÃ³n `Any CPU` no selecciona el
 > `.vcxproj`), pero ademÃ¡s compila los ejemplos congelados de III/SA â€”y `IIIExample` sigue
 > escribiendo en su ruta antigua de `GTA III`â€”, asÃ­ que para el dÃ­a a dÃ­a usa el `.slnf`.
 
-- AÃ±adir un archivo `.cs` a `GTASDKNET\` **no requiere tocar ningÃºn `.csproj`**: los proyectos son
+- AÃ±adir un archivo `.cs` a `GTABridge\` **no requiere tocar ningÃºn `.csproj`**: los proyectos son
   SDK-style y compilan todo lo que haya en la carpeta.
 - Las dependencias (EasyHook, `System.Memory`â€¦) se restauran con NuGet automÃ¡ticamente.
 
@@ -67,7 +67,7 @@ Dos salidas:
 
    Se puede comprobar cuÃ¡l es la ruta con `dotnet --list-sdks`.
 
-> El proyecto **C++/CLI** (`GTASDKLoader`) no se compila con `dotnet build`: usa MSBuild de VS (Â§6).
+> El proyecto **C++/CLI** (`GTABridgeLoader`) no se compila con `dotnet build`: usa MSBuild de VS (Â§6).
 
 ---
 
@@ -86,8 +86,8 @@ notepad local.props
 ```xml
 <Project>
   <PropertyGroup>
-    <!-- La carpeta de PLUGINS: donde estÃ¡ GTASDKNET.dll, dentro del juego. -->
-    <GTASDK_GAME_FOLDER>D:\Juegos\GTA Vice City\GTASDK.NET</GTASDK_GAME_FOLDER>
+    <!-- La carpeta de PLUGINS: donde estÃ¡ GTABridge.dll, dentro del juego. -->
+    <GTABRIDGE_GAME_FOLDER>D:\Juegos\GTA Vice City\GTABridge</GTABRIDGE_GAME_FOLDER>
   </PropertyGroup>
 </Project>
 ```
@@ -95,22 +95,22 @@ notepad local.props
 **B. variable de entorno** (Ãºtil en scripts):
 
 ```powershell
-$env:GTASDK_GAME_FOLDER = "D:\Juegos\GTA Vice City\GTASDK.NET"
-dotnet build GTASDK.NET.Managed.slnf -t:Deploy
+$env:GTABRIDGE_GAME_FOLDER = "D:\Juegos\GTA Vice City\GTABridge"
+dotnet build GTABridge.Managed.slnf -t:Deploy
 ```
 
 QuÃ© copia cada proyecto:
 
 | Proyecto | QuÃ© despliega |
 |---|---|
-| `GTASDKNET` | El runtime completo: `GTASDKNET.dll`, `.pdb`, `EasyHook*.dll`, `System.*.dll` |
-| Cada mod | Su `X.net.dll` + `.pdb`, y la copia reciÃ©n compilada de `GTASDKNET.dll` |
+| `GTABridge` | El runtime completo: `GTABridge.dll`, `.pdb`, `EasyHook*.dll`, `System.*.dll` |
+| Cada mod | Su `X.net.dll` + `.pdb`, y la copia reciÃ©n compilada de `GTABridge.dll` |
 
 Con el juego **abierto** la copia puede fallar (`Access denied`): cierra `gta-vc.exe` antes de
 desplegar.
 
 DespuÃ©s, arranca `gta-vc.exe` **desde su carpeta** y mira el log
-(`GTASDK.NET\logs\gtasdk-<fecha>.log`): la primera lÃ­nea lleva la versiÃ³n y la Ãºltima del arranque,
+(`GTABridge\logs\gtabridge-<fecha>.log`): la primera lÃ­nea lleva la versiÃ³n y la Ãºltima del arranque,
 `hooks: 10 | plugins: N`. `hooks: 0` significa que el `.exe` no es VC 1.0 EN (o que el *fingerprint*
 no coincide): el SDK no instala nada.
 
@@ -122,11 +122,11 @@ Para no repetir "parar el juego -> build -> Deploy -> arrancar -> cargar partida
 .\dev.ps1                    # vigila, compila, despliega y relanza al guardar
 .\dev.ps1 -Once -NoLaunch    # una pasada (CI, comprobar el script)
 .\dev.ps1 -NoRestart         # no cierra el juego: lo cierras tu y pulsas Enter
-.\dev.ps1 -Once -Smoke       # arranca con GTASDK_SMOKE=1
+.\dev.ps1 -Once -Smoke       # arranca con GTABRIDGE_SMOKE=1
 .\dev.ps1 -Project VCTrainer\VCTrainer.csproj   # vigila/despliega un solo mod
 ```
 
-Lee `GameFolder` igual que `Deploy` (primero `local.props`, luego `GTASDK_GAME_FOLDER`) y deriva
+Lee `GameFolder` igual que `Deploy` (primero `local.props`, luego `GTABRIDGE_GAME_FOLDER`) y deriva
 `gta-vc.exe` de la carpeta padre; `-GameExe` lo sobreescribe. Si el juego está abierto, lo cierra
 **antes** de copiar (mantiene los DLL bloqueados) y lo relanza al terminar: guarda la partida antes
 de tocar código, porque el cierre no pregunta. No hay hot-reload real: los assemblies no se pueden
@@ -141,12 +141,12 @@ descargar del AppDomain, así que cada cambio es un relanzamiento.
 | `Directory.Build.props` | `net48`, `x86`, `LangVersion 7.3`, versiÃ³n, `GameFolder` |
 | `Directory.Build.targets` | Target `Deploy` de los mods **del repo** |
 | `local.props` | Overrides de la mÃ¡quina (gitignored) |
-| `GTASDK.NET.Managed.slnf` | SoluciÃ³n filtrada para `dotnet build` |
+| `GTABridge.Managed.slnf` | SoluciÃ³n filtrada para `dotnet build` |
 | `.editorconfig` | Estilo y severidades de analyzers |
 | `pack.ps1` | Construye los `.nupkg` (Â§8) |
-| `packaging/GTASDK.NET.VC/` | Csproj del paquete + `build/*.props`/`*.targets` |
-| `packaging/GTASDK.NET.VC.Templates/` | Csproj del paquete de plantillas |
-| `templates/gtasdk-vc-plugin/` | Plantilla `dotnet new` (fuente de ese paquete) |
+| `packaging/GTABridge.VC/` | Csproj del paquete + `build/*.props`/`*.targets` |
+| `packaging/GTABridge.VC.Templates/` | Csproj del paquete de plantillas |
+| `templates/gtabridge-plugin/` | Plantilla `dotnet new` (fuente de ese paquete) |
 
 **VersiÃ³n:** `<Version>` vive en `Directory.Build.props`. `AssemblyVersion` se queda
 deliberadamente en `1.0.0.0`: el assembly no estÃ¡ firmado con nombre fuerte y el binding es por
@@ -167,19 +167,19 @@ hace falta un atributo que el SDK no genera (`InternalsVisibleTo`, por ejemplo),
 |---|---|
 | `MSB3644: no se encontraron las referencias para .NETFramework,Version=v4.8` | Falta el *Developer Pack* de 4.8. InstÃ¡lalo o aÃ±ade `/p:TargetFrameworkRootPath=...`. |
 | `MSB4236: El SDK "Microsoft.NET.Sdk" ... no se pudo encontrar` | MSBuild de VS sin el componente .NET SDK. Usa `dotnet build` (Â§2). |
-| `ERROR al compilar` en `Deploy`: *GTASDK_GAME_FOLDER no estÃ¡ definido* | Falta `local.props` o la variable de entorno (Â§3). |
+| `ERROR al compilar` en `Deploy`: *GTABRIDGE_GAME_FOLDER no estÃ¡ definido* | Falta `local.props` o la variable de entorno (Â§3). |
 | `Access denied` al desplegar | El juego estÃ¡ abierto. |
-| El plugin carga una versiÃ³n vieja del SDK | Compilaste sÃ³lo el mod sin `Deploy`: el target copia tambiÃ©n `GTASDKNET.dll` reciÃ©n compilado. Si sigues viÃ©ndolo, comprueba la ruta de `GameFolder`. |
+| El plugin carga una versiÃ³n vieja del SDK | Compilaste sÃ³lo el mod sin `Deploy`: el target copia tambiÃ©n `GTABridge.dll` reciÃ©n compilado. Si sigues viÃ©ndolo, comprueba la ruta de `GameFolder`. |
 
 ---
 
 ## 6. El loader (C++/CLI) â€” MSBuild de Visual Studio
 
-`GTASDKLoader` no se ha tocado y se compila aparte (no entra en la soluciÃ³n filtrada):
+`GTABridgeLoader` no se ha tocado y se compila aparte (no entra en la soluciÃ³n filtrada):
 
 ```powershell
 $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
-& $MSB GTASDKLoader\GTASDKLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
+& $MSB GTABridgeLoader\GTABridgeLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
   /p:PlatformToolset=v145 /p:WindowsTargetPlatformVersion=10.0.26100.0 `
   /p:OutDir="$env:TEMP\opencode\loader\" /v:minimal /nologo
 ```
@@ -188,8 +188,8 @@ $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bi
   `PlatformToolset` y `WindowsTargetPlatformVersion` con lo que haya instalado (`v145` /
   `10.0.26100.0` en VS 18).
 - `OutDir` es obligatorio porque el del proyecto es una ruta fija que puede no existir.
-- Salida: `GTASDKLoader.asi` â†’ se copia a la **raÃ­z** del juego (junto a `gta-vc.exe`), no a
-  `GTASDK.NET\`.
+- Salida: `GTABridgeLoader.asi` â†’ se copia a la **raÃ­z** del juego (junto a `gta-vc.exe`), no a
+  `GTABridge\`.
 
 ---
 
@@ -202,11 +202,11 @@ plantilla desde la salida local (una vez por versión):
 
 ```powershell
 .\pack.ps1
-$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtasdk-vc-plugin -n MiMod --Author "Tu nombre"
+dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
 ```
 
 La plantilla genera un `nuget.config` que apunta a `..\artifacts`, así que un proyecto creado
@@ -214,10 +214,10 @@ en la **raíz** del repo (`SDK\MiMod`) restaura sin tocar nada. Si lo creas en o
 la ruta absoluta:
 
 ```powershell
-dotnet new gtasdk-vc-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 ```
 
-En ambos casos, el proyecto trae `PackageReference GTASDK.NET.VC`, `Plugin.cs`, `nuget.config`,
+En ambos casos, el proyecto trae `PackageReference GTABridge.VC`, `Plugin.cs`, `nuget.config`,
 `.gitignore` y `local.props.example`. DespuÃ©s:
 
 ```powershell
@@ -249,7 +249,7 @@ El `.csproj` **completo** es esto:
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="GTASDK.NET.VC" Version="1.*" />
+    <PackageReference Include="GTABridge.VC" Version="1.*" />
   </ItemGroup>
 </Project>
 ```
@@ -265,15 +265,15 @@ clavarse a una versión concreta del SDK porque se quedaría atrás en la siguie
 mod compilaría contra una API vieja sin avisar. Si quieres congelarla, cámbiala en tu proyecto.
 
 Si el mod vive **dentro de este repo** (como `VCTest`), no uses el paquete: `ProjectReference` a
-`GTASDKNET\GTASDKNET.csproj`, `<GTASDKDeploy>true</GTASDKDeploy>` y
+`GTABridge\GTABridge.csproj`, `<GTABridgeDeploy>true</GTABridgeDeploy>` y
 `<AssemblyName>X.net</AssemblyName>`; `Directory.Build.props` pone el resto.
 
 ### El plugin es una clase
 
 ```csharp
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Author = "yo", Version = "1.0", Id = "MiMod", Game = "VC")]
 public class MiMod : VCPlugin
@@ -305,25 +305,25 @@ public class MiMod : VCPlugin
 
 | Paquete | Contenido |
 |---|---|
-| `GTASDK.NET.VC.<versiÃ³n>.nupkg` | `lib/net48/GTASDKNET.dll` + `.xml`, `build/` (target `Deploy`, nombre `X.net.dll`, referencias de framework) y `build/native/` (nativas de EasyHook) |
-| `GTASDK.NET.VC.Templates.<versiÃ³n>.nupkg` | plantilla `dotnet new gtasdk-vc-plugin` |
+| `GTABridge.VC.<versiÃ³n>.nupkg` | `lib/net48/GTABridge.dll` + `.xml`, `build/` (target `Deploy`, nombre `X.net.dll`, referencias de framework) y `build/native/` (nativas de EasyHook) |
+| `GTABridge.VC.Templates.<versiÃ³n>.nupkg` | plantilla `dotnet new gtabridge-plugin` |
 
-`GTASDKNET.xml` se genera **solo al empaquetar** (con `NoWarn=1591`), no en el build normal: la
+`GTABridge.xml` se genera **solo al empaquetar** (con `NoWarn=1591`), no en el build normal: la
 cobertura completa de sumarios llega en la Fase 4.
 
 ### Onboarding sin publicar (máquina limpia)
 
-`GTASDK.NET.VC` y `GTASDK.NET.VC.Templates` devuelven **404** en nuget.org, así que un
-`dotnet restore` normal falla con `NU1101: No se encuentra el paquete GTASDK.NET.VC`. El flujo
+`GTABridge.VC` y `GTABridge.VC.Templates` devuelven **404** en nuget.org, así que un
+`dotnet restore` normal falla con `NU1101: No se encuentra el paquete GTABridge.VC`. El flujo
 completo, en orden, desde el repo:
 
 ```powershell
-.\pack.ps1                                      # artifacts\GTASDK.NET.VC.*.nupkg
-$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+.\pack.ps1                                      # artifacts\GTABridge.VC.*.nupkg
+$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtasdk-vc-plugin -n MiMod            # en la raíz: nuget.config -> ..\artifacts
+dotnet new gtabridge-plugin -n MiMod            # en la raíz: nuget.config -> ..\artifacts
 cd MiMod
 Copy-Item local.props.example local.props       # y edita la carpeta de plugins del juego
 dotnet build -t:Deploy
@@ -335,21 +335,21 @@ Si el proyecto no vive dentro del repo, fija la carpeta de paquetes al crearlo
 ```xml
 <configuration>
   <packageSources>
-    <add key="gtasdk-local" value="C:\ruta\al\SDK\artifacts" />
+    <add key="gtabridge-local" value="C:\ruta\al\SDK\artifacts" />
   </packageSources>
 </configuration>
 ```
 
 Es un `nuget.config` **de proyecto**: no toca la configuración global de NuGet. Cuando el paquete se
-publique en nuget.org, borra la entrada `gtasdk-local`. El resto de dependencias (`EasyHook`,
-`System.*`) siguen viniendo de nuget.org; "offline" aquí significa *sin publicar GTASDK.NET*, no
+publique en nuget.org, borra la entrada `gtabridge-local`. El resto de dependencias (`EasyHook`,
+`System.*`) siguen viniendo de nuget.org; "offline" aquí significa *sin publicar GTABridge*, no
 sin red.
 
 ---
 
 ## 9. Tests (fuera del juego)
 
-`GTASDKNET.Tests` es un proyecto xUnit (`net48`, x86) que comprueba lo que **no** necesita
+`GTABridge.Tests` es un proyecto xUnit (`net48`, x86) que comprueba lo que **no** necesita
 `gta-vc.exe`:
 
 | Grupo | Qué fija |
@@ -360,17 +360,17 @@ sin red.
 | `MathTests` | operadores de `CVector` componente a componente, `CRGBA`, `CMatrix` |
 | `AddrTests` | tabla embebida `offsets.json` (round-trip, espacio de usuario) |
 | `PluginTests` | `SafeInvoke`, descubrimiento de la clase base y reglas del manifiesto |
-| `DiagnosticsTests` | niveles, retención, `GTASDK_LOG*`, `GTASDK_DISABLE`, caché de duplicados |
+| `DiagnosticsTests` | niveles, retención, `GTABRIDGE_LOG*`, `GTABRIDGE_DISABLE`, caché de duplicados |
 | `SourceCompilerTests` | que un plugin en `.cs` compila contra las referencias del SDK; con toolchain, que admite C# moderno |
 | `AllocationTests` | que el dispatch de eventos y `Memory.CallFunction` no asignan memoria (0 B/llamada) |
 | `GameInfoTests` | ejecutable desconocido/inexistente y, **si hay juego**, fingerprint y bytes de las funciones |
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj --filter "FullyQualifiedName~LayoutTests"
+dotnet test GTABridge.Tests\GTABridge.Tests.csproj
+dotnet test GTABridge.Tests\GTABridge.Tests.csproj --filter "FullyQualifiedName~LayoutTests"
 ```
 
-Los tests que necesitan el ejecutable buscan `GTASDK_VC_EXE` y, si no, la ruta típica de
+Los tests que necesitan el ejecutable buscan `GTABRIDGE_VC_EXE` y, si no, la ruta típica de
 instalación; cuando no hay ninguna **no fallan**: se saltan. Eso es lo que permite que la CI
 (`.github/workflows/ci.yml`, `windows-latest`) esté verde sin juego.
 
@@ -391,19 +391,19 @@ que `try/catch` **no** captura. Los tamaños de esos tipos se comprueban con sus
 ```
 
 El script exige árbol limpio y rama `master`, pasa los tests, empaqueta con `pack.ps1`, deja
-`artifacts\GTASDK.NET.VC-<versión>.zip` (runtime completo + `GTASDKLoader.asi` si existe +
+`artifacts\GTABridge.VC-<versión>.zip` (runtime completo + `GTABridgeLoader.asi` si existe +
 los mods de ejemplo) y, opcionalmente, etiqueta y abre el borrador en GitHub.
 
 Antes de publicar hay una puerta **humana** que la CI no puede cubrir:
 
-1. En partida, con `GTASDK_SMOKE=1` (o pulsando **F7**), `GTASDKNET.Smoke` escribe `SMOKE OK`
+1. En partida, con `GTABRIDGE_SMOKE=1` (o pulsando **F7**), `GTABridge.Smoke` escribe `SMOKE OK`
    en el log (eventos por frame, overlay D3D8, un vehículo de cada subtipo y las asignaciones por
    frame). El veredicto **llega unos segundos después** de las comprobaciones: la sonda de
    asignaciones necesita 180 frames reales, así que no cierres ni pauses el juego en cuanto veas
    la última comprobación (el log avisa con `midiendo asignaciones: …`). La puerta es
    **< 64 KB/frame** (la referencia medida es **3.176 B/frame** con seis plugins); se puede apretar
-   con `GTASDK_SMOKE_MAX_ALLOC_KB=32` y el log imprime siempre el presupuesto vigente.
-2. Guardar y cargar partida, y entrar/salir de una cutscene. Con `GTASDK_SMOKE=guided` el log deja
+   con `GTABRIDGE_SMOKE_MAX_ALLOC_KB=32` y el log imprime siempre el presupuesto vigente.
+2. Guardar y cargar partida, y entrar/salir de una cutscene. Con `GTABRIDGE_SMOKE=guided` el log deja
    evidencia de esos pasos (`RestartGame`, el `GTAVCsf#.b` recién escrito, transiciones de cutscene y
    del estado del jugador) para adjuntar al reporte.
 3. Los mods de ejemplo cargan a la vez.

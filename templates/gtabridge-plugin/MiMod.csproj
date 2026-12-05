@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plugins de GTABridge: el runtime (GTABridge.dll, EasyHook y System.*) y el
+    nombre `MiMod.net.dll` los pone el paquete; aqui solo va lo tuyo.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <OutputType>Library</OutputType>
+    <RootNamespace>MiMod</RootNamespace>
+
+    <!-- Se declara aqui (y no solo en el paquete) para que el primer `dotnet build`
+         ya genere el nombre correcto: el loader solo carga *.net.dll. -->
+    <AssemblyName>MiMod.net</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Las referencias de framework no viajan por NuGet; el paquete tambien las anade,
+         pero declararlas evita fallos en el primer build. -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Version flotante a proposito: la plantilla no puede pedir una version concreta del SDK
+      porque se quedaria atras en cuanto se publique la siguiente (y el mod compilaria contra
+      una API vieja sin saberlo). `1.*` resuelve el ultimo 1.x del feed configurado. Si
+      necesitas congelar una version, cambia esta linea en tu proyecto: es tuya.
+    -->
+    <PackageReference Include="GTABridge.VC" Version="1.*" />
+  </ItemGroup>
+
+</Project>

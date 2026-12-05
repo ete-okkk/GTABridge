@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-personaje',
   group: 'recetas',
   title: 'Cambiar el modelo del jugador y darle un arma',
@@ -75,8 +75,8 @@ apariencia a un <b>personaje especial</b> (Lance, Diaz…) carga el modelo pero 
 ${Docs.csharp`
 using System;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Author = "demo", Version = "1.0")]
 public class DarM4 : VCPlugin

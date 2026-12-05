@@ -1,18 +1,25 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'home',
   group: 'inicio',
   title: 'Introducción',
   order: 1,
-  summary: 'Qué es GTASDK.NET, qué ofrece y por dónde empezar.',
-  tags: ['gtasdk', 'sdk', 'plugin', 'mod', 'vice city', 'introduccion', 'overview'],
+  summary: 'Qué es GTABridge, qué ofrece y por dónde empezar.',
+  tags: ['gtabridge', 'sdk', 'plugin', 'mod', 'vice city', 'introduccion', 'overview'],
   body: `
-<h1>GTASDK.NET</h1>
+<h1>GTABridge</h1>
 <p class="lead">
   SDK en C# para crear <b>plugins y mods</b> de <b>GTA Vice City 1.0 EN</b>. Es un wrapper de
   <a href="https://github.com/DK22Pac/plugin-sdk" target="_blank" rel="noopener">plugin-sdk</a>
   (DK22Pac) que expone las clases, funciones y estructuras internas del juego a .NET,
   con eventos por frame, hooks, scripting y overlay Direct3D.
 </p>
+
+<div class="callout info">
+  <span class="callout-title">GTABridge (antes GTASDK.NET)</span>
+  Este proyecto es la continuación de GTASDK.NET (2020). Se renombró en diciembre de 2026 para
+  tener identidad propia y un nombre que valga también para GTA III y San Andreas. La licencia
+  sigue siendo MIT y el historial se conserva.
+</div>
 
 <div class="callout info">
   <span class="callout-title">Referencia API por clase</span>
@@ -65,15 +72,15 @@ GTASDKDocs.page({
   <li><b>Enganchar funciones nativas</b> (detours) y llamar al original, con <code>Memory.HookEx</code>.</li>
   <li><b>Suscribirte a eventos</b> por frame y de ciclo de juego (<code>GameEvents</code>).</li>
   <li><b>Ejecutar opcodes de script</b> desde .NET (<code>Scripting.Invoke</code>) y manipular variables globales/locales.</li>
-  <li><b>Escribir scripts estilo Sanny</b> con <code>GTASDK.Gameplay</code>: <code>Script</code>, <code>Wait</code>, <code>Ped</code>, <code>Car</code>, <code>Model</code>, <code>Streaming</code>, <code>Text</code> y limpieza con <code>MissionScope</code>.</li>
+  <li><b>Escribir scripts estilo Sanny</b> con <code>GTABridge.Gameplay</code>: <code>Script</code>, <code>Wait</code>, <code>Ped</code>, <code>Car</code>, <code>Model</code>, <code>Streaming</code>, <code>Text</code> y limpieza con <code>MissionScope</code>.</li>
   <li><b>Crear entidades</b> (vehículos, objetos, peds) usando las fábricas correctas.</li>
   <li><b>Dibujar</b> HUD propio con <code>CFont</code>/<code>CSprite2d</code> o un overlay <b>Direct3D 8</b>.</li>
 </ul>
 
 <h2>Un vistazo rápido</h2>
 ${Docs.csharp`
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 public class MiPlugin : VCPlugin
 {
@@ -94,7 +101,7 @@ public class MiPlugin : VCPlugin
 
     private void OnHud()
     {
-        CFont.PrintString(40, 60, "Hola desde GTASDK.NET");
+        CFont.PrintString(40, 60, "Hola desde GTABridge");
     }
 }
 `}
@@ -102,7 +109,7 @@ public class MiPlugin : VCPlugin
 <div class="callout tip">
   <span class="callout-title">Convención de nombre</span>
   Un plugin precompilado debe llamarse <code>X.net.dll</code> y colocarse en la carpeta
-  <code>GTASDK.NET</code> del juego. El loader también compila fuentes <code>.cs</code>/<code>.vb</code>
+  <code>GTABridge</code> del juego. El loader también compila fuentes <code>.cs</code>/<code>.vb</code>
   en caliente (C# moderno con Roslyn; si no hay toolchain, C# 5).
 </div>
 

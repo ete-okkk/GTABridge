@@ -1,19 +1,19 @@
 #!/bin/sh
-# GTASDK.NET: no commitear desde un worktree desfasado.
+# GTABridge: no commitear desde un worktree desfasado.
 # Instalado por: .\sync.ps1 -InstallHooks
-# Escape puntual: GTASDK_SKIP_SYNC_HOOK=1 git commit ...
+# Escape puntual: GTABRIDGE_SKIP_SYNC_HOOK=1 git commit ...
 
-[ "$GTASDK_SKIP_SYNC_HOOK" = "1" ] && exit 0
+[ "$GTABRIDGE_SKIP_SYNC_HOOK" = "1" ] && exit 0
 
 if git fetch --quiet origin 2>/dev/null; then
     behind=$(git rev-list --count HEAD..origin/master 2>/dev/null || echo 0)
     if [ "${behind:-0}" -gt 0 ]; then
         echo "" >&2
-        echo "GTASDK.NET: este worktree esta $behind commit(s) detras de origin/master." >&2
+        echo "GTABridge: este worktree esta $behind commit(s) detras de origin/master." >&2
         echo "Sincroniza antes de commitear:" >&2
         echo "    git merge --ff-only origin/master" >&2
         echo "  o .\\sync.ps1 -All -Pull" >&2
-        echo "Si es intencionado: GTASDK_SKIP_SYNC_HOOK=1 git commit ..." >&2
+        echo "Si es intencionado: GTABRIDGE_SKIP_SYNC_HOOK=1 git commit ..." >&2
         exit 1
     fi
 fi

@@ -2,8 +2,8 @@
 using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 namespace VCTest
 {

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Diagnostica y sincroniza los worktrees de GTASDK.NET con origin/master.
+    Diagnostica y sincroniza los worktrees de GTABridge con origin/master.
 
 .DESCRIPTION
     Regla del proyecto: ningun worktree puede trabajar sobre un HEAD desfasado.

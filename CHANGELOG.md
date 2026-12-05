@@ -1,18 +1,36 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
-El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
+El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 ## [Sin publicar]
+
+### Renombre a GTABridge (2026-12-05) — cambio incompatible
+
+- **El proyecto pasa de GTASDK.NET a GTABridge.** Identidad propia y un nombre que seguirá valiendo
+  cuando se añadan GTA III y San Andreas. Rompe los mods pre-1.0 (decisión consciente antes de la
+  1.0):
+  - namespace `GTASDK` → `GTABridge` (`GTABridge.ViceCity`, `GTABridge.Gameplay`);
+  - assembly `GTASDKNET.dll` → `GTABridge.dll`;
+  - paquetes `GTASDK.NET.VC` / `.Templates` → `GTABridge.VC` / `GTABridge.VC.Templates`;
+  - plantilla `gtasdk-vc-plugin` → `gtabridge-plugin`;
+  - carpeta del juego `GTASDK.NET\` → `GTABridge\` y loader `GTASDKLoader.asi` →
+    `GTABridgeLoader.asi`;
+  - variables `GTASDK_*` → `GTABRIDGE_*` y logs `gtasdk-*.log` → `gtabridge-*.log` (los históricos
+    conservan el prefijo antiguo como evidencia).
+- **Licencia y marca:** `LICENSE` conserva a Zeyad A. y añade a los contribuidores; nuevo
+  `THIRD-PARTY.md` con plugin-sdk (zlib), EasyHook y `System.*` (MIT), los datos de Sanny Builder y
+  el aviso legal; banner e icono propios en `assets/`; README con linaje, créditos y soporte;
+  metadatos NuGet con `Authors=ete-okkk`, copyright, icono y README.
 
 ### Onboarding offline desde paquetes locales (2026-12-05)
 
 - **La plantilla genera `nuget.config`** con `artifacts\` como fuente local, para que
-  `dotnet restore` encuentre `GTASDK.NET.VC` aunque el paquete no esté en nuget.org. Parámetro
+  `dotnet restore` encuentre `GTABridge.VC` aunque el paquete no esté en nuget.org. Parámetro
   `--Artifacts` (por defecto `..\artifacts`) para proyectos creados fuera del repo; la fuente es de
   proyecto y no toca la configuración global de NuGet.
 - **Flujo documentado en orden:** `.\pack.ps1` → `dotnet new install <nupkg local>` →
-  `dotnet new gtasdk-vc-plugin` → `dotnet build -t:Deploy`, en `docs/build.md` §7–§8, quickstart,
+  `dotnet new gtabridge-plugin` → `dotnet build -t:Deploy`, en `docs/build.md` §7–§8, quickstart,
   plantilla, tutorial, `README` y los README de los paquetes. `pack.ps1` imprime los dos comandos
   siguientes al terminar.
 - **Validado con caché NuGet vacía y hive de plantillas aislado:** proyecto en la raíz del repo
@@ -30,7 +48,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`tools/CommandGen/spec/verified.json`** es la fuente de evidencia (`sanny` + `date` +
   `evidence` + `how`). `--check` falla si un nombre no existe, no tiene clase o es de una clase
   excluida; `--self-test` cubre el registro y el total de 810.
-- **`GTASDKNET.Smoke.CheckFamilies`**: crea, lee, modifica y borra `Ped`, `Car`, `MapObject`,
+- **`GTABridge.Smoke.CheckFamilies`**: crea, lee, modifica y borra `Ped`, `Car`, `MapObject`,
   `Blip`, `Sphere`, `Pickup` y `ScriptFire`, y ejercita `Text`, `Hud` y `Clock`, dentro de un
   `MissionScope`; al cerrar exige que ped/coche/objeto hayan desaparecido (el blip lo quita el
   scope, pero `Exists` da un frame de gracia). Deja
@@ -44,7 +62,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   C# (`World.g.cs` con 39 comandos) y `--self-test` lo comprueba.
 - **Auditoría independiente de la cobertura:** `tools/CommandGen/verify-coverage.ps1` cruza
   `natives.json`, la tabla de `comandos-vc.md`, los **637** `[Sanny]` de `Generated/Commands` y las
-  **173** firmas curadas por reflexión sobre `GTASDKNET.dll`. Da **810/810** comandos en alcance con
+  **173** firmas curadas por reflexión sobre `GTABridge.dll`. Da **810/810** comandos en alcance con
   wrapper o `CoveredBy`, **608 sin clase** fuera (los cubre C#), **18 excluidos** (`Credits`/`Math`)
   y **0 opcodes `>= 0A00`** (las extensiones de CLEO Redux no se importan). Sin huecos.
 
@@ -53,8 +71,8 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **Referencia API regenerada:** 446 tipos (antes 313/376 en la copia local). Incluye
   `World.SetAllowHurricanes`, que el `api.json` commiteado no tenía.
 - **Quickstart y plantilla** alineados con el build real: `dotnet build
-  GTASDK.NET.Managed.slnf`, `-t:Deploy` con `GTASDK_GAME_FOLDER` y `dotnet new
-  gtasdk-vc-plugin`; el tutorial muestra la fachada `Game` y un `Script` de 30 líneas con
+  GTABridge.Managed.slnf`, `-t:Deploy` con `GTABRIDGE_GAME_FOLDER` y `dotnet new
+  gtabridge-plugin`; el tutorial muestra la fachada `Game` y un `Script` de 30 líneas con
   `MissionScope`.
 - **Errores de API corregidos en la web:** `Common` (la clase va en mayúscula),
   `FindPlayerSpeed` devuelve puntero a `CVector`, `CStats.Get/SetPedsKilledOfThisType`,
@@ -64,7 +82,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **Ejemplos actualizados:** VCVehicleSpawner (J/K/L/O), VCTrainer (F12/F4/H), VCTest
   (F1/F2/F3/F8), `VCGameplayDemo`/`VCGameDemo` en lugar del retirado `VCTerritory`.
 - **Presupuesto de rendimiento:** el smoke imprime el límite de **64 KB/frame** junto a la medida,
-  lo deja configurar con `GTASDK_SMOKE_MAX_ALLOC_KB` y documenta la referencia de **3.176
+  lo deja configurar con `GTABRIDGE_SMOKE_MAX_ALLOC_KB` y documenta la referencia de **3.176
   B/frame** con seis plugins. La evidencia en partida sigue siendo
   `gtasdk-2026-12-05_133726.log` (238 B/frame).
 
@@ -74,13 +92,13 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `Model.TryFind(string, out Model)` para nombres que vienen de configuración; demo, smoke,
   plantilla, fachada y XML docs usan `Model.*` en vez de strings sueltos. Verificado en partida
   (`gtasdk-2026-12-05_102635.log`, demo 0.9.5).
-- **Plantilla `dotnet new gtasdk-vc-plugin`.** Convierte el nombre de `MiMod.json` con
+- **Plantilla `dotnet new gtabridge-plugin`.** Convierte el nombre de `MiMod.json` con
   `Model.TryFind`, llama a `Game.SpawnVehicle(Model)` y escribe en el log el vehículo creado.
 - **`examples/EjemploSuelto.cs`.** Un único `.cs` que se copia a la carpeta de plugins y el loader
   compila en memoria: `Script`/`Wait`, streaming explícito, `Ped.Create` con M4, `Blip`, `Text` y
   limpieza automática con `MissionScope`. `SourceCompilerTests` lo compila en cada build de CI.
 - **Corregido el arranque de fuentes `.cs` en caliente.** El assembly compilado en memoria
-  referencia `GTASDKNET` pero se carga desde bytes, sin un directorio donde el CLR lo encuentre:
+  referencia `GTABridge` pero se carga desde bytes, sin un directorio donde el CLR lo encuentre:
   `Assembly.GetTypes()` fallaba con `ReflectionTypeLoadException` y el plugin no aparecía.
   `SourceCompiler` registra un `AssemblyResolve` que devuelve el SDK ya cargado y `PluginsLoader`
   escribe los `LoaderExceptions` (y conserva los tipos que sí se pudieron cargar).
@@ -89,7 +107,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `Handle == 0` dejaba ese blip en el radar para siempre, también al cerrar un `MissionScope`.
 - **`MissionScope` deja rastro en el log al cerrarse** (`MissionScope('X') cerrado: N entidades,
   M modelos`), para que la limpieza automática se pueda comprobar sin adivinar.
-- **El reloj de `GTASDK.Gameplay` ya no retrocede al cargar partida.** `Game.IsPlaying` puede ser
+- **El reloj de `GTABridge.Gameplay` ya no retrocede al cargar partida.** `Game.IsPlaying` puede ser
   cierto durante la carga, antes de que `CTimer::Initialise` ponga el reloj a 0, y el runtime pasa
   de `Environment.TickCount` a `CTimer` al primer evento; un `Wait.Ms` anclado antes del salto
   esperaba el valor anterior entero (el ejemplo suelto se quedó 5.277.245 ms por detrás y no
@@ -153,7 +171,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `RpAnimBlendClumpData` del clump con `RpAnimBlendClumpInit` (`0x407520`) si falta, y el smoke usa
   `NavZoneKey.Beach1` en `IS_PLAYER_IN_ZONE`.
 
-- **5 clases Sanny nuevas** en `GTASDKNET/Gameplay/Generated/Commands/`: `Cutscene` (11),
+- **5 clases Sanny nuevas** en `GTABridge/Gameplay/Generated/Commands/`: `Cutscene` (11),
   `CutsceneObject` (5), `ObjectPath` (5), `CardDecks` (2) y `Debugger` (3). El catálogo pasa a
   **638 wrappers** (+26) y **172 `CoveredBy`**; `coverage.json` solo deja fuera `Credits` y `Math`
   con motivo. `CutsceneObject` y `ObjectPath` tienen handle parcial curado (`FromHandle`, `Exists`,
@@ -169,7 +187,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   antes era 0 y `GetAt` no podía iterar objetos.
 - **`tools/CommandGen --objects=all`** emite los **4.142 objetos** de los `.ide`; por defecto se
   mantienen los 317 comunes para no inflar `ObjectModel`.
-- **`GTASDKNET.Smoke`**: `CheckPhase2` lee `Cutscene`, cámara, clima, nombre de vehículo, armas y
+- **`GTABridge.Smoke`**: `CheckPhase2` lee `Cutscene`, cámara, clima, nombre de vehículo, armas y
   un `Random*InSphere` de cada pool.
 - **Tests**: 155, con handles de `CutsceneObject`/`ObjectPath` y la presencia/metadatos `[Sanny]`
   de las clases y extras nuevos.
@@ -195,7 +213,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   reponen `IDC_ARROW`), `ClipCursor` al rect de cliente + recentrado, clip liberado al perder el
   foco y restauración en `ExitGame`/`RestartGame`. No toca el cursor del front-end
   (`CMenuManager.MenuActive`).
-- **`UiMode`** (`GTASDK.Gameplay`): scope anidable que pide el cursor, lo centra al abrir y
+- **`UiMode`** (`GTABridge.Gameplay`): scope anidable que pide el cursor, lo centra al abrir y
   suspende look/disparo; `Dispose` idempotente, inerte fuera de partida y cerrado por
   `MissionScope`, `RestartGame`, `ExitGame`, `Wasted` y `Busted`.
 - **Gate del look**: hook en `CPad::UpdateMouse` 0x4AD820 (prólogo verificado contra el `.exe`).
@@ -211,7 +229,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   de `Visible`/`Captured` y **S** abre una `UiMode` dentro de un `MissionScope` para validar que el
   scope la cierra. La demo **sobrevive a Wasted/Busted** (0.7.6): el bucle espera al respawn en vez
   de terminar, los eventos cierran la UI con el mundo aún vivo y las teclas vuelven al reaparecer.
-  **`GTASDKNET.Smoke`** añade `CheckMouse` (posición, `Visible` ida y vuelta,
+  **`GTABridge.Smoke`** añade `CheckMouse` (posición, `Visible` ida y vuelta,
   `UiMode` abierto y cerrado). Tests offline nuevos (`MouseTests`).
 - **Botones**: además de `NewMouseControllerState`, `Poll` fusiona el estado físico con
   `GetAsyncKeyState` cuando la ventana del juego está en primer plano, porque
@@ -219,7 +237,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ### Catálogo Sanny (Fase 1, catálogo con clase completo)
 
-- **612 wrappers generados** (antes 189) en `GTASDKNET/Gameplay/Generated/Commands/` (39 ficheros)
+- **612 wrappers generados** (antes 189) en `GTABridge/Gameplay/Generated/Commands/` (39 ficheros)
   para **38 clases Sanny → 36 tipos** (`Ped`, `Player`, `Car`, `MapObject`, `Stats`, `World`,
   `Text`, `Camera`, `Blip`, `Garage`, `Hud`, `Streaming`, `Audio`, `Pickup`, `Clock`, `Fx`,
   `ScriptFire`, `Pad`, `Zone`, `Gang`, `Restart`, `Phone`, `Sphere`, `Mission`, `Txd`, `GameRules`,
@@ -286,7 +304,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `GetRandomChar`/`SetZone*`, `Ped.IsInZone` generado y los argumentos `zone_key` de `Native`; las
   sobrecargas de `string` validan antes de llamar. `ZoneKey` se queda para `Zone.At` (`info.zon`).
 - **189 wrappers tipados** de las clases Sanny `Char` y `Text` en
-  `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs`: constructores, acciones,
+  `GTABridge/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs`: constructores, acciones,
   condiciones (`bool`/propiedad), salidas (`CVector` para tres floats) y `[Sanny]` con
   `ClassName`. Los 42 comandos que ya cubre el catálogo curado se marcan `CoveredBy` y no se
   duplican.
@@ -315,7 +333,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `false`.
 - **`LogOverlay`**: overlay opcional con las últimas líneas del log (`DrawAfterFade`), **desactivado
   por defecto**; `Diagnostics.RecentLines(n)` expone el anillo en memoria (también con
-  `GTASDK_LOG=0`).
+  `GTABRIDGE_LOG=0`).
 - **Plantilla**: `Plugin.cs` baja a ~30 líneas y usa `Game.SpawnVehicle`/`Game.Hud` sin tocar
   `CStreaming`; declara `G,R` (letras: F5 suele estar cogida por CLEO para guardar), recarga
   `MiMod.json` en caliente y estrena `dev.ps1`.
@@ -330,7 +348,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`dev.ps1`**: bucle de desarrollo. Vigila fuentes (`*.cs`, `*.csproj`, `*.props`, `*.targets`,
   `*.config`, `*.resx`, `*.slnf`), agrupa ráfagas, compila con `-t:Deploy` y relanza `gta-vc.exe`.
   Ignora `bin`, `obj`, `.git`, `artifacts` y `docs`. Lee `GameFolder` de `local.props` o
-  `GTASDK_GAME_FOLDER`; `-Once`, `-NoLaunch`, `-NoRestart`, `-Smoke`, `-Project` y `-GameExe`.
+  `GTABRIDGE_GAME_FOLDER`; `-Once`, `-NoLaunch`, `-NoRestart`, `-Smoke`, `-Project` y `-GameExe`.
 - **`Settings.Reload<T>(T)` / `Reload<T>(T, id)`**: relee el JSON sobre una instancia existente sin
   reiniciar el juego. Solo aplica las claves presentes (una clave borrada conserva el último valor)
   y devuelve `false` sin tocar el objeto si el fichero falta o es inválido. Documentado en
@@ -359,12 +377,12 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **Teclas declaradas**: `PluginInfo.Hotkeys` documenta las teclas de cada plugin y el loader avisa
   al arrancar si dos declaran la misma (los ejemplos ya declaran `F6`/`F7` duplicados). No registra
   ni intercepta nada: cada plugin sigue consultando sus teclas.
-- **Smoke guiado**: `GTASDK_SMOKE=guided` no ejecuta la batería automática; imprime el checklist y
+- **Smoke guiado**: `GTABRIDGE_SMOKE=guided` no ejecuta la batería automática; imprime el checklist y
   registra `RestartGame`, `MissionStart/End`, transiciones de cutscene y del estado del jugador,
   `Wasted`/`Busted`, y el aviso de cada `GTAVCsf#.b` recién escrito. **F7** muestra el estado
   acumulado y `Shutdown` escribe el resumen.
 
-### GTASDK.Gameplay (vehículos especiales)
+### GTABridge.Gameplay (vehículos especiales)
 
 - **Lote V `Verified` en partida (demo 0.5.3, 2026-12-03)**: `Rc`, `Heli`, `Boat`, `Plane` y `Tank`
   se ejecutaron completos con **V** sin AV ni excepciones
@@ -375,7 +393,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
   `false`”, que también es cierto fuera del mapa o donde falta colisión; el `speeder` acababa en
   `z=-79,9`. Ahora usa la tabla real del juego (`CWaterLevel.GetWaterLevelNoWaves`), exige que no
   haya colisión por encima de la superficie y lo crea en `nivel + 0,5 m`. Nuevo
-  `GTASDKNET/ViceCity/CWaterLevel.cs` con `GetWaterLevel` (0x5C2C80),
+  `GTABridge/ViceCity/CWaterLevel.cs` con `GetWaterLevel` (0x5C2C80),
   `GetWaterLevelNoWaves` (0x5C2BE0) e `IsInWaterTable`, que valida el rectángulo de la tabla antes
   de llamar porque la VC 1.0 original no comprueba los índices. Documentado en §5.26.
 - **`VCGameplayDemo` 0.5.2 · tecla V**: lote de aceptación de `Rc` (`GiveCar`, `GiveModel`,
@@ -477,7 +495,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **HUD de `VCTrainer`**: cachea las líneas de opción (12 strings), el estado y la geometría del
   panel; antes construía ~14 strings y medía todos los textos con `GetStringWidth` en cada frame.
   Un frame estable con el HUD visible ya no genera strings.
-- **Medición en partida**: `GTASDKNET.Smoke` reporta `asignaciones en juego: N B en 120 frames
+- **Medición en partida**: `GTABridge.Smoke` reporta `asignaciones en juego: N B en 120 frames
   (X B/frame)` medido con `GC.GetAllocatedBytesForCurrentThread()` sobre frames reales, con todos
   los mods cargados. El veredicto `SMOKE OK`/`SMOKE FAIL` se imprime **después** de la sonda (antes
   salía primero y el log se quedaba sin el número si se cerraba el juego al verlo).
@@ -487,7 +505,7 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **Fuentes `.cs` en caliente con C# moderno (Roslyn).** `SourceCompiler` compila con el
   `csc.exe` de Roslyn de Visual Studio/MSBuild o con el `csc.dll` del .NET SDK (`dotnet exec`),
   fuera del proceso del juego, con `/langversion:latest`. Si no hay toolchain se usa el
-  `CSharpCodeProvider` del Framework (C# 5) y se avisa. `GTASDK_CSC` permite forzar un compilador
+  `CSharpCodeProvider` del Framework (C# 5) y se avisa. `GTABRIDGE_CSC` permite forzar un compilador
   concreto. El compilador en uso se escribe en el log al arrancar (`in-memory C# compiler: …`).
   No se carga Roslyn dentro de `gta-vc.exe`: sus dependencias chocarían sin binding redirects.
 - **Listas enlazadas del juego validadas** (Fase 5.3): `Memory.IsValidPointer`,
@@ -499,9 +517,9 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 
 ## [1.2.0]
 
-- Overlay D3D8 **opt-in** (`GTASDK_D3D8_OVERLAY=1` o fichero `d3d8_overlay.on`), desactivado por
+- Overlay D3D8 **opt-in** (`GTABRIDGE_D3D8_OVERLAY=1` o fichero `d3d8_overlay.on`), desactivado por
   defecto por su interacción con mods de ventana.
 - Endurecimiento de `Reset` del overlay (state block liberado/recreado, re-bind del device).
-- `GTASDKNET.Tests` (xUnit, net48/x86) y `GTASDKNET.Smoke` en partida; CI con build
+- `GTABridge.Tests` (xUnit, net48/x86) y `GTABridge.Smoke` en partida; CI con build
   `-warnaserror`, tests, docs de API y paquetes.
-- Paquete `GTASDK.NET.VC` + plantilla `dotnet new gtasdk-vc-plugin`.
+- Paquete `GTABridge.VC` + plantilla `dotnet new gtabridge-plugin`.

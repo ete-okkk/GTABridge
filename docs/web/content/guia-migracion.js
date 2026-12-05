@@ -1,21 +1,21 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'guia-migracion',
   group: 'guias',
-  title: 'Migración Sanny → GTASDK',
+  title: 'Migración Sanny → GTABridge',
   order: 5,
   summary: 'Traduce un script de Sanny Builder a C#: equivalencias, ejemplos lado a lado y las trampas que ya nos costaron un crash.',
   tags: ['migracion', 'sanny', 'scm', 'cleo', 'opcode', 'equivalencias', 'ped', 'car', 'blip',
          'mission', 'missionscope', 'streaming', 'scriptstring', 'zonekey', 'navzonekey', 'wait',
          'model', 'gxt', 'tutorial'],
   body: `
-<h1>Migración de Sanny Builder a GTASDK.NET</h1>
+<h1>Migración de Sanny Builder a GTABridge</h1>
 <p class="lead">Vienes de Sanny Builder, sabes lo que hace <code>CREATE_CHAR</code> y quieres el
 mismo resultado en C#. Esta guía traduce las construcciones habituales, muestra el mismo script en
 los dos lenguajes y reúne las trampas que en este proyecto ya costaron un crash.</p>
 
 <div class="callout info">
   <span class="callout-title">No hay transpilador</span>
-  GTASDK.NET <b>no interpreta</b> <code>.scm</code> ni ejecuta scripts de Sanny: reescribes el
+  GTABridge <b>no interpreta</b> <code>.scm</code> ni ejecuta scripts de Sanny: reescribes el
   script con clases de C# que llaman a los mismos opcodes del motor. La ventaja es que tienes
   compilador, depurador, IntelliSense y el resto de .NET; el precio es que el flujo de control
   (<code>if</code>, <code>while</code>, <code>goto</code>) se escribe en C#, no con saltos.
@@ -23,12 +23,12 @@ los dos lenguajes y reúne las trampas que en este proyecto ya costaron un crash
 
 <h2>1. El cambio de modelo mental</h2>
 <p>Un script de Sanny es una lista de líneas que el motor ejecuta y salta con <code>GOTO</code>. En
-GTASDK.NET el equivalente es una <b>corrutina</b>: un método <code>IEnumerator Main()</code> que
+GTABridge el equivalente es una <b>corrutina</b>: un método <code>IEnumerator Main()</code> que
 cede el turno con <code>yield return</code>. El motor del SDK la avanza una vez por frame, igual
 que un script de <code>main.scm</code>.</p>
 
 <table>
-  <thead><tr><th>En Sanny</th><th>En GTASDK.NET</th><th>Por qué</th></tr></thead>
+  <thead><tr><th>En Sanny</th><th>En GTABridge</th><th>Por qué</th></tr></thead>
   <tbody>
     <tr><td>Script lineal con <code>wait</code></td><td><code>class MiScript : Script</code></td><td>El SDK lo descubre como un plugin normal (<code>*.net.dll</code>).</td></tr>
     <tr><td><code>0001: wait 1000 ms</code></td><td><code>yield return Wait.Ms(1000);</code></td><td>La corrutina se reanuda cuando se cumple la espera.</td></tr>
@@ -48,7 +48,7 @@ que un script de <code>main.scm</code>.</p>
 llama al mismo nativo; si algo no está, <code>Native.Call</code> sigue disponible.</p>
 
 <table>
-  <thead><tr><th>Sanny</th><th>GTASDK.NET</th><th>Nota</th></tr></thead>
+  <thead><tr><th>Sanny</th><th>GTABridge</th><th>Nota</th></tr></thead>
   <tbody>
     <tr><td><code>0247: request_model</code></td><td><code>Streaming.RequestModel(model)</code></td><td>Pide; no carga. Dentro de un <code>Script</code>: <code>yield return Streaming.LoadModel(model);</code></td></tr>
     <tr><td><code>0248: has_model_loaded</code></td><td><code>Streaming.HasModelLoaded(model)</code> / <code>model.IsLoaded</code></td><td>Hay que bombear la cola; <code>LoadModel</code> lo hace por ti.</td></tr>
@@ -89,8 +89,8 @@ llama al mismo nativo; si algo no está, <code>Native.Call</code> sigue disponib
 <code>Script</code> y sobreescribe <code>Main</code>:</p>
 ${Docs.csharp`
 using System.Collections;
-using GTASDK;
-using GTASDK.Gameplay;
+using GTABridge;
+using GTABridge.Gameplay;
 
 [PluginInfo(Author = "tu nombre", Version = "1.0.0", Id = "MiScript", Game = "VC")]
 public sealed class MiScript : Script
@@ -105,7 +105,7 @@ public sealed class MiScript : Script
 }
 `}
 <p>El loader lo descubre igual que cualquier plugin: compilas a <code>MiScript.net.dll</code> y lo
-copias a <code>GTASDK.NET\</code>. No hay que tocar <code>main.scm</code> ni instalar CLEO.</p>
+copias a <code>GTABridge\</code>. No hay que tocar <code>main.scm</code> ni instalar CLEO.</p>
 
 <div class="callout tip">
   <span class="callout-title">¿Script o plugin?</span>
@@ -142,7 +142,7 @@ end_thread
 `}
   </div>
   <div class="code-pair-col">
-    <h4>GTASDK.NET</h4>
+    <h4>GTABridge</h4>
     ${Docs.csharp`
 [PluginInfo(Author = "tu nombre", Version = "1.0.0",
     Id = "Demo", Game = "VC")]
@@ -211,7 +211,7 @@ siempre se marcan; los blips se borran porque no tienen equivalente de “marcar
 
 <h3>4.3 Jugador: vida, dinero, arma y nivel de búsqueda</h3>
 <table>
-  <thead><tr><th>Sanny Builder</th><th>GTASDK.NET</th></tr></thead>
+  <thead><tr><th>Sanny Builder</th><th>GTABridge</th></tr></thead>
   <tbody>
     <tr>
       <td>${Docs.text`
@@ -239,7 +239,7 @@ tommy.SetWantedLevel(3);
 vuelta; <b>si no cede, el juego se congela</b>.</p>
 
 <table>
-  <thead><tr><th>Sanny Builder</th><th>GTASDK.NET</th></tr></thead>
+  <thead><tr><th>Sanny Builder</th><th>GTABridge</th></tr></thead>
   <tbody>
     <tr>
       <td>${Docs.text`
@@ -426,7 +426,7 @@ protected override void OnRestart()
       animación y las texturas se rompen. Usa las skins oficiales de Tommy
       (<code>PLAYER2</code>…<code>PLAY12</code>) y mira la
       <a href="#/recetas-personaje">receta de personaje</a>.</li>
-  <li><b>Texto GXT</b>: GTASDK.NET guarda la clave, no el texto. No copies cadenas de
+  <li><b>Texto GXT</b>: GTABridge guarda la clave, no el texto. No copies cadenas de
       <code>american.gxt</code>; usa <code>GxtKey.*</code> o <code>Text.Print(string)</code> para
       texto propio.</li>
   <li><b>CLEO y <code>.cleo</code> ajenos</b>: el proyecto no implementa la ABI de CLEO ni ejecuta
@@ -450,7 +450,7 @@ protected override void OnRestart()
       <code>remove_blip</code> y <code>mark_*</code>: el scope lo hace. Si quieres el comportamiento
       de “marcar”, elige <code>CleanupMode.MarkAsNoLongerNeeded</code>.</li>
   <li><b>Prueba en partida.</b> Compila a <code>X.net.dll</code>, copia a
-      <code>GTASDK.NET\</code> y mira el log. Los errores de streaming y de modelo salen con el
+      <code>GTABridge\</code> y mira el log. Los errores de streaming y de modelo salen con el
       nombre exacto y la llamada que falta.</li>
 </ol>
 

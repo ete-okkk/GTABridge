@@ -6,7 +6,7 @@
 
 Los enums que ya existen en el SDK se reutilizan y solo se amplian con alias:
 `PedType`, `Weather`, `PickupType`, `GarageType`, `BlipColor`, `BlipDisplay`,
-`DayOrNight`, `GangId`. El resto se genera en `GTASDK.Gameplay`.
+`DayOrNight`, `GangId`. El resto se genera en `GTABridge.Gameplay`.
 
 | Enum | Miembros | Ejemplos |
 |---|---:|---|

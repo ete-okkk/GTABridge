@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ejemplos',
   group: 'ejemplos',
   title: 'Mods de ejemplo',
@@ -39,7 +39,7 @@ distintas del SDK. Úsalos como plantilla: cada uno es un proyecto independiente
 
 <div class="callout info">
   <span class="callout-title">VCTerritory se retiró</span>
-  Su mecánica vive en <code>GTASDK.Gameplay.Territory</code>/<code>TerritoryManager</code> y su
+  Su mecánica vive en <code>GTABridge.Gameplay.Territory</code>/<code>TerritoryManager</code> y su
   overlay en <code>TerritoryVisual</code>. La demo lo ejercitó con <b>T</b> hasta la 0.8.1; desde la
   0.9.0 la demo es mínima y ya no incluye ese tour.
 </div>

@@ -1,4 +1,4 @@
-# GTASDK.NET — Documentación web
+# GTABridge — Documentación web
 
 Web de documentación **estática** (HTML/CSS/JS puro, sin dependencias ni paso de build). Se abre con
 doble clic y funciona **offline**, salvo la referencia API hasta que se genera.
@@ -9,7 +9,7 @@ Cada push a `master` publica esta carpeta en **GitHub Pages** (`.github/workflow
 regenera antes `content/api-data.js` desde el código C#. Eso permite seguir editando estilos y
 páginas sin tocar el workflow: el siguiente push reconstruye el sitio.
 
-- URL: `https://ete-okkk.github.io/GTASDKNET/`
+- URL: `https://ete-okkk.github.io/GTABridge/`
 - Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). GitHub Pages no
   está disponible para repositorios **privados** en el plan gratuito, así que el workflow se salta
   mientras el repo sea privado y se activa solo cuando sea público.
@@ -56,7 +56,7 @@ Regenerar tras cambiar el SDK:
 node docs/web/tools/gen-api.js
 ```
 
-El generador lee `GTASDKNET/Base`, `GTASDKNET/ViceCity` y `GTASDKNET/Generated/ViceCity`, fusiona
+El generador lee `GTABridge/Base`, `GTABridge/ViceCity` y `GTABridge/Generated/ViceCity`, fusiona
 las clases `partial` y emite:
 
 - `content/api-data.js` — datos para la web (generado, no se commitea).
@@ -79,7 +79,7 @@ a la clase, y `PrintString` (o `CFont.PrintString`) lleva directamente al métod
 1. Crea `content/mi-pagina.js`:
 
    ```js
-   GTASDKDocs.page({
+   GTABridgeDocs.page({
      id: 'mi-pagina',          // aparece en la URL: index.html#/mi-pagina
      group: 'recetas',         // uno de Docs.groups (en core.js)
      title: 'Mi página',

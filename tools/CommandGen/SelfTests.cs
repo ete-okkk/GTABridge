@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     internal static class SelfTests
     {
@@ -132,35 +132,35 @@ namespace GTASDK.CommandGen
             var files = Emit.EmitTypedCommandFiles(natives, enums)
                 .ToDictionary(f => f.Key, f => f.Value);
 
-            string ped = files["GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs"];
+            string ped = files["GTABridge/Gameplay/Generated/Commands/Ped.g.cs"];
             Check(ped.Contains("public CVector GetCoordinates()"), "emisor: CVector de 3 floats");
             Check(ped.Contains("new LocalVar(0)") && ped.Contains("new LocalVar(2)"),
                 "emisor: salidas como LocalVar");
             Check(!ped.Contains("IsInAnyCar"), "emisor: CoveredBy no duplica el miembro curado");
             Check(ped.Contains("Ensure(\"Ped.GetCoordinates\")"), "emisor: guard de instancia");
 
-            string text = files["GTASDKNET/Gameplay/Generated/Commands/Text.g.cs"];
+            string text = files["GTABridge/Gameplay/Generated/Commands/Text.g.cs"];
             Check(text.Contains("public static void PrintBig(GxtKey key, int time, TextStyle style)"),
                 "emisor: firma tipada de Text");
             Check(text.Contains("key.ToScriptString()"), "emisor: GxtKey al puente");
 
-            string car = files["GTASDKNET/Gameplay/Generated/Commands/Car.g.cs"];
+            string car = files["GTABridge/Gameplay/Generated/Commands/Car.g.cs"];
             Check(car.Contains("public void GetColors(out int color1, out int color2)"),
                 "emisor: varias salidas como parametros out");
             Check(car.Contains("color2 = ScriptCall.IntAt(locals, 1);"),
                 "emisor: cada out lee su local");
 
-            string player = files["GTASDKNET/Gameplay/Generated/Commands/Player.g.cs"];
+            string player = files["GTABridge/Gameplay/Generated/Commands/Player.g.cs"];
             Check(player.Contains("ScriptCall.Run((ScriptCommands)0x0054, Index,"),
                 "emisor: Player usa Index como receptor");
 
-            string blip = files["GTASDKNET/Gameplay/Generated/Commands/Blip.g.cs"];
+            string blip = files["GTABridge/Gameplay/Generated/Commands/Blip.g.cs"];
             Check(blip.Contains("AddForPickup(Pickup pickup)") && blip.Contains("pickup.Handle"),
                 "emisor: handle de entrada como .Handle");
             Check(blip.Contains("Blip handle = Blip.FromHandle(ScriptCall.IntAt(locals, 0));"),
                 "emisor: constructor devuelve el handle tipado");
 
-            string pickup = files["GTASDKNET/Gameplay/Generated/Commands/Pickup.g.cs"];
+            string pickup = files["GTABridge/Gameplay/Generated/Commands/Pickup.g.cs"];
             Check(pickup.Contains("if (!modelId.IsLoaded)") &&
                 pickup.Contains("GameplayException.ModelNotLoaded(\"Pickup.Create\", modelId)") &&
                 pickup.Contains("MissionScope.Track(handle);"),
@@ -220,7 +220,7 @@ namespace GTASDK.CommandGen
 
         private static void GameDataTests()
         {
-            string root = Path.Combine(Path.GetTempPath(), "gtasdk-commandgen-test-" + Guid.NewGuid().ToString("N"));
+            string root = Path.Combine(Path.GetTempPath(), "gtabridge-commandgen-test-" + Guid.NewGuid().ToString("N"));
             try
             {
                 Directory.CreateDirectory(Path.Combine(root, "data", "maps"));

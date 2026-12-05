@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Vertical slice de GTASDK.Gameplay (Fase 0).
+    Vertical slice de GTABridge.Gameplay (Fase 0).
 
     Es el criterio de aceptacion en partida: streaming explicito, Ped.Create, arma, blip,
     texto, Wait y limpieza. Se escribe como un Script normal, sin registrar nada a mano.
@@ -11,7 +11,7 @@
     <RootNamespace>VCGameplayDemo</RootNamespace>
     <!-- El loader solo busca *.net.dll: el nombre no es opcional. -->
     <AssemblyName>VCGameplayDemo.net</AssemblyName>
-    <GTASDKDeploy>true</GTASDKDeploy>
+    <GTABridgeDeploy>true</GTABridgeDeploy>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\GTASDKNET\GTASDKNET.csproj" />
+    <ProjectReference Include="..\GTABridge\GTABridge.csproj" />
   </ItemGroup>
 
 </Project>

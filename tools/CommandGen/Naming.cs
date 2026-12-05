@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     internal static class Naming
     {

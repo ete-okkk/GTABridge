@@ -1,6 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <!-- Carpeta de PLUGINS del juego, no la raiz. Copia este archivo a local.props. -->
-    <GTASDK_GAME_FOLDER>C:\Program Files (x86)\Grand Theft Auto Vice City\GTASDK.NET</GTASDK_GAME_FOLDER>
-  </PropertyGroup>
-</Project>

@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     internal static partial class Emit
     {
@@ -380,7 +380,7 @@ namespace GTASDK.CommandGen
                     continue;
 
                 yield return new KeyValuePair<string, string>(
-                    Rel("GTASDKNET/Gameplay/Generated/Commands/" + group.Key + ".g.cs"), code);
+                    Rel("GTABridge/Gameplay/Generated/Commands/" + group.Key + ".g.cs"), code);
             }
         }
 
@@ -531,8 +531,8 @@ namespace GTASDK.CommandGen
                 .Distinct(StringComparer.Ordinal).OrderBy(c => c, StringComparer.Ordinal)))
                 .Append(".\n\n");
             sb.Append("using System;\n");
-            sb.Append("using GTASDK.ViceCity;\n\n");
-            sb.Append("namespace GTASDK.Gameplay\n{\n");
+            sb.Append("using GTABridge.ViceCity;\n\n");
+            sb.Append("namespace GTABridge.Gameplay\n{\n");
             sb.Append(declaration).Append("\n    {\n");
 
             int before = sb.Length;

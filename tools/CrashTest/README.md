@@ -23,12 +23,12 @@ Las teclas llevan el modificador `Ctrl` a propósito: `F6`/`F7` solas son del sp
 
 ## Compilar
 
-Con el SDK ya compilado (`GTASDKNET\bin\Debug\GTASDKNET.dll`):
+Con el SDK ya compilado (`GTABridge\bin\Debug\GTABridge.dll`):
 
 ```powershell
 & "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\Roslyn\csc.exe" `
   /nologo /platform:x86 /target:library /out:CrashTest.net.dll `
-  /r:"..\..\GTASDKNET\bin\Debug\GTASDKNET.dll" /r:System.Windows.Forms.dll CrashTest.cs
+  /r:"..\..\GTABridge\bin\Debug\GTABridge.dll" /r:System.Windows.Forms.dll CrashTest.cs
 ```
 
 ## Instalar
@@ -36,19 +36,19 @@ Con el SDK ya compilado (`GTASDKNET\bin\Debug\GTASDKNET.dll`):
 Copia `CrashTest.net.dll` a la carpeta de plugins, con el resto de mods:
 
 ```
-…\Grand Theft Auto Vice City\GTASDK.NET\CrashTest.net.dll
+…\Grand Theft Auto Vice City\GTABridge\CrashTest.net.dll
 ```
 
 Al arrancar, el log debe decir:
 
 ```
-[GTASDK.NET]   loaded CrashTest.CrashTestPlugin [1.0.0]
+[GTABridge]   loaded CrashTest.CrashTestPlugin [1.0.0]
 ```
 
 ## Comprobar el resultado
 
 1. `Ctrl + F6` dentro del juego.
-2. El proceso se cierra. Mira `GTASDK.NET\logs\`:
+2. El proceso se cierra. Mira `GTABridge\logs\`:
 
    ```
    logs\
@@ -66,7 +66,7 @@ junto al log de la sesión.
 
 ## Desinstalar
 
-Borra `GTASDK.NET\CrashTest.net.dll` (y `CrashTest.net.pdb` si está). No deja nada más.
+Borra `GTABridge\CrashTest.net.dll` (y `CrashTest.net.pdb` si está). No deja nada más.
 
 ## Por qué no se puede «probar a ver si peta» desde .NET
 

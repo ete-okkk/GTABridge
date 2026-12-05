@@ -5,7 +5,7 @@
 
     Uso:
       dotnet build -t:Deploy                 (proyecto suelto)
-      dotnet build GTASDK.NET.Managed.slnf -t:Deploy   (SDK + los 4 mods, en orden)
+      dotnet build GTABridge.Managed.slnf -t:Deploy   (SDK + los 4 mods, en orden)
 
     No se ejecuta al compilar: `Build` no toca la carpeta del juego. Esto elimina el
     bug historico de que el SDK de VC se copiase a la carpeta de GTA III y deja una
@@ -13,10 +13,10 @@
   -->
   <Target Name="Deploy"
           DependsOnTargets="Build"
-          Condition="'$(GTASDKDeploy)' == 'true'">
+          Condition="'$(GTABridgeDeploy)' == 'true'">
 
     <Error Condition="'$(GameFolder)' == ''"
-           Text="GTASDK_GAME_FOLDER no esta definido. Crea local.props en la raiz del repo (ver local.props.example) o exporta la variable de entorno GTASDK_GAME_FOLDER apuntando a la carpeta de plugins (por ejemplo ...\Grand Theft Auto Vice City\GTASDK.NET)." />
+           Text="GTABRIDGE_GAME_FOLDER no esta definido. Crea local.props en la raiz del repo (ver local.props.example) o exporta la variable de entorno GTABRIDGE_GAME_FOLDER apuntando a la carpeta de plugins (por ejemplo ...\Grand Theft Auto Vice City\GTABridge)." />
 
     <PropertyGroup>
       <_GameFolder>$([System.IO.Path]::GetFullPath('$(GameFolder)').TrimEnd('\'))</_GameFolder>
@@ -25,23 +25,23 @@
     <MakeDir Directories="$(_GameFolder)" />
 
     <!--
-      El SDK despliega TODO su output (GTASDKNET.dll + .pdb + EasyHook*.dll + System.*.dll):
+      El SDK despliega TODO su output (GTABridge.dll + .pdb + EasyHook*.dll + System.*.dll):
       es el runtime completo y vive una sola vez en esa carpeta.
 
-      Un plugin despliega su DLL (+ .pdb) y la copia recien compilada de GTASDKNET.dll:
+      Un plugin despliega su DLL (+ .pdb) y la copia recien compilada de GTABridge.dll:
       como viene de un ProjectReference es el mismo binario, no una version distinta, y
       evita el MissingMethodException al cambiar la API y compilar solo el mod.
     -->
-    <ItemGroup Condition="'$(GTASDKDeployWholeOutput)' == 'true'">
+    <ItemGroup Condition="'$(GTABridgeDeployWholeOutput)' == 'true'">
       <_DeploySource Include="$(TargetDir)**\*.*" />
       <_DeployDestination Include="@(_DeploySource->'$(_GameFolder)\%(RecursiveDir)%(Filename)%(Extension)')" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(GTASDKDeployWholeOutput)' != 'true'">
+    <ItemGroup Condition="'$(GTABridgeDeployWholeOutput)' != 'true'">
       <_DeploySource Include="$(TargetPath)" />
       <_DeploySource Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
-      <_DeploySource Include="$(TargetDir)GTASDKNET.dll" Condition="Exists('$(TargetDir)GTASDKNET.dll')" />
-      <_DeploySource Include="$(TargetDir)GTASDKNET.pdb" Condition="Exists('$(TargetDir)GTASDKNET.pdb')" />
+      <_DeploySource Include="$(TargetDir)GTABridge.dll" Condition="Exists('$(TargetDir)GTABridge.dll')" />
+      <_DeploySource Include="$(TargetDir)GTABridge.pdb" Condition="Exists('$(TargetDir)GTABridge.pdb')" />
       <_DeployDestination Include="@(_DeploySource->'$(_GameFolder)\%(Filename)%(Extension)')" />
     </ItemGroup>
 

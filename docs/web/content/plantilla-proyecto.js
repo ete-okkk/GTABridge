@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'plantilla-proyecto',
   group: 'empezar',
   title: 'Plantilla de proyecto (.csproj)',
@@ -14,13 +14,13 @@ mano.</p>
 <div class="callout tip">
   <span class="callout-title">Requisitos</span>
   <b>.NET SDK 6.0 o superior</b>, <b>.NET Framework 4.8</b> (developer pack) y el paquete
-  <code>GTASDK.NET.VC</code>. El destino es siempre <b>net48</b> y <b>x86</b> (el juego es de 32
+  <code>GTABridge.VC</code>. El destino es siempre <b>net48</b> y <b>x86</b> (el juego es de 32
   bits), con <b>C# 7.3</b>.
 </div>
 
 <div class="callout warn">
   <span class="callout-title">Todavía no está en nuget.org</span>
-  <code>dotnet new install GTASDK.NET.VC.Templates</code> falla porque el paquete no existe en
+  <code>dotnet new install GTABridge.VC.Templates</code> falla porque el paquete no existe en
   nuget.org, y el proyecto generado falla en <code>dotnet restore</code> con <code>NU1101</code>.
   Genera los paquetes locales y usa el <code>.nupkg</code> de <code>artifacts\</code>.
 </div>
@@ -28,11 +28,11 @@ mano.</p>
 <h2>1. Crear el proyecto</h2>
 ${Docs.bash`
 .\pack.ps1
-$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtasdk-vc-plugin -n MiMod --Author "Tu nombre"
+dotnet new gtabridge-plugin -n MiMod --Author "Tu nombre"
 cd MiMod
 Copy-Item local.props.example local.props   # y edita la carpeta de plugins
 dotnet build -t:Deploy
@@ -42,10 +42,10 @@ dotnet build -t:Deploy
 como <code>MiMod.net.dll</code>: el loader solo carga <code>*.net.dll</code>.</p>
 <p>El <code>nuget.config</code> generado añade <code>..\artifacts</code> como fuente local (solo para
 ese proyecto), así que un proyecto creado en la <b>raíz</b> del repo restaura
-<code>GTASDK.NET.VC</code> sin tocar la configuración global de NuGet. Si creas el proyecto en otra
+<code>GTABridge.VC</code> sin tocar la configuración global de NuGet. Si creas el proyecto en otra
 carpeta, pasa la ruta absoluta:</p>
 ${Docs.bash`
-dotnet new gtasdk-vc-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 `}
 
 <h2>2. Estructura</h2>
@@ -54,7 +54,7 @@ MiMod\\
 ├── MiMod.csproj
 ├── Plugin.cs
 ├── nuget.config         <- fuente local ..\\artifacts
-├── local.props          <- GTASDK_GAME_FOLDER (no se versiona)
+├── local.props          <- GTABRIDGE_GAME_FOLDER (no se versiona)
 └── bin\\Debug\\MiMod.net.dll
 `}
 
@@ -82,7 +82,7 @@ ${Docs.xml`
 
   <ItemGroup>
     <!-- Versión flotante: la plantilla no se clava a una versión concreta del SDK. -->
-    <PackageReference Include="GTASDK.NET.VC" Version="1.*" />
+    <PackageReference Include="GTABridge.VC" Version="1.*" />
   </ItemGroup>
 
 </Project>
@@ -97,9 +97,9 @@ llama a <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code>; no hay qu
 mano).</p>
 ${Docs.csharp`
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.Gameplay;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.Gameplay;
+using GTABridge.ViceCity;
 
 namespace MiMod
 {
@@ -110,7 +110,7 @@ namespace MiMod
         Version = "1.0.0",
         Game = "VC",
         Hotkeys = "G,R",
-        Description = "Plugin generado por la plantilla de GTASDK.NET.")]
+        Description = "Plugin generado por la plantilla de GTABridge.")]
     public class Plugin : VCPlugin, IPlugin
     {
         private readonly Config _config = Settings.Get<Config>();
@@ -156,19 +156,19 @@ namespace MiMod
 <h2>5. Compilar y desplegar</h2>
 ${Docs.bash`
 dotnet build                 # solo compila (bin\\Debug\\MiMod.net.dll)
-dotnet build -t:Deploy       # compila y copia el plugin + GTASDKNET.dll a la carpeta del juego
+dotnet build -t:Deploy       # compila y copia el plugin + GTABridge.dll a la carpeta del juego
 `}
 <div class="callout tip">
   <span class="callout-title">Se copia solo</span>
-  <code>Deploy</code> lee <code>GTASDK_GAME_FOLDER</code> de <code>local.props</code> o del entorno y
-  deja <code>MiMod.net.dll</code> (y el <code>GTASDKNET.dll</code> recién compilado) en la carpeta de
+  <code>Deploy</code> lee <code>GTABRIDGE_GAME_FOLDER</code> de <code>local.props</code> o del entorno y
+  deja <code>MiMod.net.dll</code> (y el <code>GTABridge.dll</code> recién compilado) en la carpeta de
   plugins. Arranca <code>gta-vc.exe</code> desde su carpeta.
 </div>
 
 <div class="callout warn">
   <span class="callout-title">Dentro del repo del SDK</span>
   Si el mod vive en este repositorio (como los ejemplos), no uses el paquete: referencia el proyecto
-  <code>..\\GTASDKNET\\GTASDKNET.csproj</code>, pon <code>&lt;GTASDKDeploy&gt;true&lt;/GTASDKDeploy&gt;</code>
+  <code>..\\GTABridge\\GTABridge.csproj</code>, pon <code>&lt;GTABridgeDeploy&gt;true&lt;/GTABridgeDeploy&gt;</code>
   y <code>&lt;AssemblyName&gt;X.net&lt;/AssemblyName&gt;</code>. <code>Directory.Build.props</code>
   pone el resto (net48, x86, versión).
 </div>

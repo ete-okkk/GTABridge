@@ -1,0 +1,72 @@
+<Project>
+
+  <!--
+    Se importa al final del proyecto que referencia el paquete (despues de
+    Microsoft.Common.targets), por eso aqui SI se puede corregir TargetName/TargetPath.
+  -->
+
+  <!-- Configuracion local del mod (opcional): copia local.props.example a local.props. -->
+  <Import Project="$(MSBuildProjectDirectory)\local.props"
+          Condition="Exists('$(MSBuildProjectDirectory)\local.props')" />
+
+  <PropertyGroup>
+    <!--
+      El juego carga `*.net.dll`: si el proyecto declaro un AssemblyName sin sufijo,
+      se corrige aqui. TargetPath se recalcula porque Common.targets ya lo evaluo.
+    -->
+    <AssemblyName Condition="!$(AssemblyName.EndsWith('.net'))">$(AssemblyName).net</AssemblyName>
+    <TargetName Condition="!$(TargetName.EndsWith('.net'))">$(TargetName).net</TargetName>
+    <TargetPath>$(TargetDir)$(TargetName)$(TargetExt)</TargetPath>
+
+    <!-- Destino: local.props del mod > variable de entorno. -->
+    <GameFolder Condition="'$(GameFolder)' == ''">$(GTABRIDGE_GAME_FOLDER)</GameFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Frameworks que necesita un plugin tipico (Keys, Color...). No se copian: van con .NET. -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!--
+    Deploy: el unico camino de "compilar -> carpeta del juego". No corre al compilar;
+    hay que pedirlo explicitamente con `dotnet build -t:Deploy`.
+
+    Copia TODO el output del mod: su X.net.dll, GTABridge.dll, EasyHook*.dll y los
+    System.*.dll. Asi un mod recien creado funciona sin desplegar el SDK aparte.
+  -->
+  <!--
+    EasyHook necesita sus DLL nativas junto al plugin. El paquete de EasyHook las trae
+    como `content`, que PackageReference ignora, asi que el SDK las copia aqui.
+  -->
+  <Target Name="_GTABridgeCopyNativeRuntime" AfterTargets="Build">
+    <ItemGroup>
+      <_GTABridgeNative Include="$(MSBuildThisFileDirectory)native\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_GTABridgeNative)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="Deploy" DependsOnTargets="Build;_GTABridgeCopyNativeRuntime">
+
+    <Error Condition="'$(GameFolder)' == ''"
+           Text="GTABRIDGE_GAME_FOLDER no esta definido. Copia local.props.example a local.props junto al .csproj y pon ahi la carpeta de plugins (por ejemplo ...\Grand Theft Auto Vice City\GTABridge), o exporta la variable de entorno GTABRIDGE_GAME_FOLDER." />
+
+    <PropertyGroup>
+      <_GTABridgeGameFolder>$([System.IO.Path]::GetFullPath('$(GameFolder)').TrimEnd('\'))</_GTABridgeGameFolder>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(_GTABridgeGameFolder)" />
+
+    <ItemGroup>
+      <_GTABridgeDeployFiles Include="$(TargetDir)**\*.*" />
+      <_GTABridgeDeployFiles Remove="$(TargetDir)ref\**" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_GTABridgeDeployFiles)"
+          DestinationFiles="@(_GTABridgeDeployFiles->'$(_GTABridgeGameFolder)\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <Message Importance="high" Text="[Deploy] $(TargetFileName) + runtime -> $(_GTABridgeGameFolder)" />
+  </Target>
+
+</Project>

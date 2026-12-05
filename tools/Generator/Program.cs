@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
-namespace GTASDK.Generator
+namespace GTABridge.Generator
 {
     // ---------------------------------------------------------------------------------------
     // Modelo del spec. Un fichero JSON por tipo (clase o enum) en tools/Generator/spec.
@@ -100,7 +100,7 @@ namespace GTASDK.Generator
         {
             string root = FindRepoRoot();
             string specDir = Path.Combine(root, "tools", "Generator", "spec");
-            string outDir = Path.Combine(root, "GTASDKNET", "Generated", "ViceCity");
+            string outDir = Path.Combine(root, "GTABridge", "Generated", "ViceCity");
             bool check = false;
 
             for (int i = 0; i < args.Length; i++)
@@ -118,7 +118,7 @@ namespace GTASDK.Generator
                         break;
                     case "-h":
                     case "--help":
-                        Console.WriteLine("uso: GTASDK.Generator [--check] [--spec DIR] [--out DIR]");
+                        Console.WriteLine("uso: GTABridge.Generator [--check] [--spec DIR] [--out DIR]");
                         return 0;
                     default:
                         Console.Error.WriteLine("argumento desconocido: " + args[i]);
@@ -210,7 +210,7 @@ namespace GTASDK.Generator
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "GTASDK.NET.sln")))
+                if (File.Exists(Path.Combine(dir.FullName, "GTABridge.sln")))
                     return dir.FullName;
                 dir = dir.Parent;
             }
@@ -325,7 +325,7 @@ namespace GTASDK.Generator
         private static string EmitEnum(TypeSpec spec)
         {
             var sb = new StringBuilder();
-            sb.Append("namespace GTASDK.ViceCity\n{\n");
+            sb.Append("namespace GTABridge.ViceCity\n{\n");
             sb.Append("    public enum ").Append(spec.Name).Append(" : ").Append(spec.Underlying ?? "int").Append("\n    {\n");
             foreach (var value in spec.Values)
                 sb.Append("        ").Append(value.Name).Append(" = ").Append(value.Value).Append(",\n");
@@ -337,7 +337,7 @@ namespace GTASDK.Generator
         {
             var sb = new StringBuilder();
             sb.Append("using System;\nusing System.Runtime.CompilerServices;\n\n");
-            sb.Append("namespace GTASDK.ViceCity\n{\n");
+            sb.Append("namespace GTABridge.ViceCity\n{\n");
             sb.Append("    public partial class ").Append(spec.Name).Append("\n    {\n");
             sb.Append("        /// <summary>Size of this type in native code, in bytes.</summary>\n");
             sb.Append("        public ").Append(spec.NewSize ? "new " : "").Append("const uint _Size = ")
@@ -532,7 +532,7 @@ namespace GTASDK.Generator
         {
             var sb = new StringBuilder();
             sb.Append("using System;\nusing System.Runtime.CompilerServices;\nusing System.Runtime.InteropServices;\nusing EasyHook;\n\n");
-            sb.Append("namespace GTASDK.ViceCity\n{\n");
+            sb.Append("namespace GTABridge.ViceCity\n{\n");
             sb.Append("    public partial class ").Append(spec.Name).Append("\n    {\n");
             sb.Append("        public ").Append(spec.HookNew ? "new " : "").Append("static class Hook\n        {\n");
 

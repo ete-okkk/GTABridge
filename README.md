@@ -1,20 +1,26 @@
 <p align="center">
-  <img src="https://media.discordapp.net/attachments/279340296544714752/739381389300072540/gtasdk.png">
+  <img src="assets/banner.png" alt="GTABridge — a .NET SDK and runtime bridge for Grand Theft Auto">
 </p>
 
-## What is GTASDK.NET?
+# GTABridge
 
-A .NET SDK for writing plugins and mods for **Grand Theft Auto: Vice City**, in C#.
+A **.NET SDK and runtime bridge for Grand Theft Auto**. Write plugins and mods in C#: the game's
+native classes (`CPed`, `CVehicle`, `CWorld`, `CCamera`, `CFont`…) are exposed as .NET objects with
+their real memory layout, and calling one of their methods calls the game's own function. Everything
+else — LINQ, WinForms, sockets, files, `async` — is plain .NET, because the plugin runs inside the
+game process.
 
-It is a .NET wrapper over [plugin-sdk](https://github.com/DK22Pac/plugin-sdk): the game classes
-(`CPed`, `CVehicle`, `CWorld`, `CCamera`, `CFont`…) are C# objects with the real memory layout,
-and calling one of their methods calls the game's own function. Everything else — LINQ, forms,
-sockets, files, `async` — is plain .NET, because the plugin runs inside the game process.
+> **Current scope: GTA Vice City 1.0 EN only.** The addresses are absolute and taken from that build;
+> running on another executable makes the game crash, and that is deliberate: one build, fully
+> supported. GTA III and San Andreas are not supported yet. The name and the architecture are ready
+> for them, but they stay frozen until explicitly reopened.
 
-> **Scope.** The SDK targets **GTA Vice City 1.0 EN and only that build.** The addresses are
-> hardcoded absolute addresses taken from it; running on another executable makes the game
-> crash, and that is a deliberate trade: one build, fully supported, instead of four builds
-> half-supported. GTA III and San Andreas are not supported.
+## Lineage and name
+
+GTABridge is the continuation of **GTASDK.NET**, started in 2020 by Zeyad A. (EightyVice) and uwx.
+In December 2026 it was renamed **GTABridge** to give it its own identity and a name that will still
+fit when GTA III and San Andreas are added. The code, the git history and the MIT licence are the
+same; the original repository is [EightyVice/GTASDKNET](https://github.com/EightyVice/GTASDKNET).
 
 ## Requirements
 
@@ -22,26 +28,26 @@ sockets, files, `async` — is plain .NET, because the plugin runs inside the ga
 |---|---|
 | Game | GTA Vice City **1.0 EN** (`gta-vc.exe`, 3 088 896 bytes) |
 | Runtime | .NET Framework 4.8 (already present in Windows 10/11) |
-| To build | .NET SDK 8 **or** Visual Studio 2022/2026 with the .NET Framework 4.8 targeting pack |
+| To build | .NET SDK 6.0 or newer (tested with 11.0) **or** Visual Studio 2022+ with the .NET Framework 4.8 targeting pack |
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
 
 Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
-[`docs/compatibilidad.md`](docs/compatibilidad.md). What is already done and what comes next:
+[`docs/compatibilidad.md`](docs/compatibilidad.md). What is done and what comes next:
 [`PLAN.md`](PLAN.md) and the task backlog [`TASKS.md`](TASKS.md).
 
 ## Install in five steps
 
-1. Copy `GTASDKLoader.asi` into the game folder (next to `gta-vc.exe`).
-2. Copy the `GTASDK.NET` folder (with `GTASDKNET.dll`, `EasyHook32.dll` and the `System.*.dll`
-   files) into the same folder.
+1. Copy `GTABridgeLoader.asi` into the game folder (next to `gta-vc.exe`).
+2. Create a `GTABridge` folder there and copy the runtime into it (`GTABridge.dll`,
+   `EasyHook32.dll` and the `System.*.dll` files).
 3. Put your plugins there too. **A plugin must be named `X.net.dll`** — the loader reads
    `*.net.dll`, plus `*.cs` / `*.vb` sources, which are compiled on the fly.
-4. Start `gta-vc.exe` **from its own folder** (double click, not a shortcut with another
-   working directory).
-5. A console opens with the startup banner and `GTASDK.NET\logs\` gets a log:
+4. Start `gta-vc.exe` **from its own folder** (double click, not a shortcut with another working
+   directory).
+5. A console opens with the startup banner and `GTABridge\logs\` gets a log:
 
    ```
-   [GTASDK.NET] VC 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
+   [GTABridge] VC 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
    [plugins] VCTest [1.0.0] | VCTrainer [1.0.3] | VCGameplayDemo [0.2.0]
    ```
 
@@ -52,8 +58,8 @@ Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 
 ```csharp
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Author = "you", Version = "1.0.0", Id = "HelloMoney", Game = "VC")]
 public class HelloPlugin : VCPlugin, IPlugin
@@ -70,72 +76,96 @@ public class HelloPlugin : VCPlugin, IPlugin
 }
 ```
 
-`Game` is the facade a new mod should start with: `Game.Player` (and
-`Game.Player.Vehicle`, `Game.Player.Money`), `Game.Input`, `Game.World`, `Game.Radar`,
-`Game.Camera`, `Game.Script`. Everything coming from the game is pointer-checked and returns
-`null` instead of crashing. Implementing `IPlugin` is optional: the loader wires
-`OnTick`/`OnDraw`/`Shutdown` for you (see [`docs/fachada-game.md`](docs/fachada-game.md)).
+`Game` is the facade a new mod should start with: `Game.Player` (and `Game.Player.Vehicle`,
+`Game.Player.Money`), `Game.Input`, `Game.World`, `Game.Radar`, `Game.Camera`, `Game.Script`.
+Everything coming from the game is pointer-checked and returns `null` instead of crashing.
+Implementing `IPlugin` is optional: the loader wires `OnTick`/`OnDraw`/`Shutdown` for you (see
+[`docs/fachada-game.md`](docs/fachada-game.md)).
 
-Every field and method the SDK exposes is documented in the generated API reference at
-**https://ete-okkk.github.io/GTASDKNET/** (built from [`docs/web`](docs/web/) on every push once the
-repository is public). To read it offline, run `node docs/web/tools/gen-api.js` and open
-`docs/web/index.html`.
+Every field and method the SDK exposes is documented in the generated API reference. Read it offline
+with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`; it is published at
+**https://ete-okkk.github.io/GTABridge/** once the repository is public.
 
-Start a new mod with the template — no XML, no absolute paths. The SDK is not on nuget.org yet, so
-build the local packages and install the template from `artifacts\`:
+## Start a new mod
+
+`GTABridge.VC` is **not on nuget.org yet**, so build the local packages and install the template from
+`artifacts\`:
 
 ```powershell
 .\pack.ps1
-$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtasdk-vc-plugin -n MiMod --Author "Your name"
+dotnet new gtabridge-plugin -n MiMod --Author "Your name"
 cd MiMod
 dotnet build -t:Deploy
 ```
 
-A project created at the repo root restores `GTASDK.NET.VC` from `..\artifacts` thanks to the
+A project created at the repo root restores `GTABridge.VC` from `..\artifacts` thanks to the
 generated `nuget.config`. Outside the repo, pass `--Artifacts C:\path\to\SDK\artifacts`.
 
-It generates the `.csproj` (with the `GTASDK.NET.VC` package), `Plugin.cs`, `.gitignore` and
+It generates the `.csproj` (with the `GTABridge.VC` package), `Plugin.cs`, `.gitignore` and
 `local.props.example`. Details: [`docs/build.md`](docs/build.md) §7.
 
 ## Building the SDK and the samples
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + the sample mods + tests + smoke
-dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # ...and copy them into the game folder
+dotnet build GTABridge.Managed.slnf              # SDK + the sample mods + tests + smoke
+dotnet build GTABridge.Managed.slnf -t:Deploy    # ...and copy them into the game folder
 .\dev.ps1                                         # watch, build, deploy and relaunch on save
 ```
 
-Deployment needs `local.props` (copy `local.props.example`) or the `GTASDK_GAME_FOLDER`
-environment variable pointing at the **plugins** folder (`<game>\GTASDK.NET`). Full details,
+Deployment needs `local.props` (copy `local.props.example`) or the `GTABRIDGE_GAME_FOLDER`
+environment variable pointing at the **plugins** folder (`<game>\GTABridge`). Full details,
 troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
 
 Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj   # 144 tests: memory, layouts, SCM, manifest, settings, diagnostics...
+dotnet test GTABridge.Tests\GTABridge.Tests.csproj   # 160 tests: memory, layouts, SCM, manifest, settings, diagnostics...
 .\release.ps1 -Version 1.2.0                         # tests + NuGet packages + installable zip
 ```
 
-The part that needs `gta-vc.exe` is covered by `GTASDKNET.Smoke` (`GTASDK_SMOKE=1`, or `F7`):
+The part that needs `gta-vc.exe` is covered by `GTABridge.Smoke` (`GTABRIDGE_SMOKE=1`, or `F7`):
 it counts the per-frame events, checks the D3D8 overlay and creates one vehicle of each subtype,
 then writes `SMOKE OK` to the log.
 
 ## Something is broken
 
-A native crash (`0xC0000005`) cannot be caught from .NET, so the SDK writes what it was doing to
-a log and, when it can, a minidump. **Read the log before anything else** — and if you are going
-to report the problem, follow [`docs/reportar-bug.md`](docs/reportar-bug.md), which explains
-which files to attach so the report can actually be investigated. For breakpoints, attaching
-Visual Studio and reading a dump, see [`docs/depuracion.md`](docs/depuracion.md).
+A native crash (`0xC0000005`) cannot be caught from .NET, so the SDK writes what it was doing to a log
+and, when it can, a minidump. **Read the log before anything else** — and if you are going to report
+the problem, follow [`docs/reportar-bug.md`](docs/reportar-bug.md), which explains which files to
+attach so the report can actually be investigated. For breakpoints, attaching Visual Studio and
+reading a dump, see [`docs/depuracion.md`](docs/depuracion.md).
 
-## For help & support
+## Documentation
 
-Discord: https://discord.gg/M5KmxDH
+The full documentation is in Spanish and lives in [`docs/`](docs/): quickstart, project template,
+30-line tutorial, recipes, hooks, events, entities, input, deployment, migration from Sanny and a
+searchable API reference. Start at [`docs/web/index.html`](docs/web/index.html).
+
+## For help and support
+
+- **Bugs and feature requests:** GitHub Issues (once the repository is public).
+- **Questions and mods:** GitHub Discussions.
+- **Discord:** a community server is being set up; the invite will be published here and in the
+  repository when it opens.
+
+Do not use the old GTASDK.NET Discord as official support: it belongs to the original project.
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE) and [`THIRD-PARTY.md`](THIRD-PARTY.md).
+
+GTABridge is **not affiliated with Rockstar Games or Take-Two Interactive**. It does not distribute
+`gta-vc.exe`, game assets, save games or third-party binaries without a compatible licence. You need
+your own legitimate copy of GTA Vice City 1.0 EN.
+
+## Credits
+
+- **Zeyad A. (EightyVice)** and **uwx**, authors of the original GTASDK.NET.
+- **DK22Pac** and the [plugin-sdk](https://github.com/DK22Pac/plugin-sdk) contributors.
+- The [Sanny Builder](https://sannybuilder.com) and [CLEO Redux](https://re.cleo.li) communities.
+- [EasyHook](https://github.com/EasyHook/EasyHook) and the .NET runtime packages.
+- Everyone who tested the SDK in game and reported what broke.

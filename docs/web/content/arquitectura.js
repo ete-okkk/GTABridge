@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'arquitectura',
   group: 'empezar',
   title: 'Arquitectura',
@@ -11,31 +11,31 @@ GTASDKDocs.page({
 
 <h2>Mapa del repositorio</h2>
 ${Docs.text`
-GTASDK.NET.sln / GTASDK.NET.Managed.slnf   <- lo que se construye con dotnet (sin el loader)
-GTASDKNET/                 <- el SDK (SDK-style, net48, x86, C# 7.3, globs)
+GTABridge.sln / GTABridge.Managed.slnf   <- lo que se construye con dotnet (sin el loader)
+GTABridge/                 <- el SDK (SDK-style, net48, x86, C# 7.3, globs)
   Base/                    <- Memory, PluginsLoader, SourceCompiler, Game, eventos, Settings
   ViceCity/                <- wrappers VC escritos a mano
   Gameplay/                <- capa de comandos y scripts: Script, Ped, Car, Model, MissionScope...
   Generated/ViceCity/      <- partial classes generadas (offsets, campos)
   III/  SanAndreas/        <- congelados (no tocar)
-GTASDKLoader/              <- C++/CLI: DllMain -> hilo -> GTASDK.Main.Init
-GTASDKNET.Tests/           <- xUnit fuera del juego
-GTASDKNET.Smoke/           <- plugin de verificación en partida
+GTABridgeLoader/              <- C++/CLI: DllMain -> hilo -> GTABridge.Main.Init
+GTABridge.Tests/           <- xUnit fuera del juego
+GTABridge.Smoke/           <- plugin de verificación en partida
 VCGameDemo/                <- ejemplo mínimo con la fachada Game
-VCGameplayDemo/            <- ejemplo mínimo de GTASDK.Gameplay
+VCGameplayDemo/            <- ejemplo mínimo de GTABridge.Gameplay
 VCTest/ VCVehicleSpawner/ VCTrainer/   <- mods de ejemplo
 tools/                     <- Generator (offsets) y CommandGen (catálogo de Gameplay)
-templates/                 <- plantilla dotnet new gtasdk-vc-plugin
+templates/                 <- plantilla dotnet new gtabridge-plugin
 docs/                      <- documentación (esta web y notas)
 `}
 <p>Los proyectos son <b>SDK-style</b>: cualquier <code>.cs</code> que añadas a
-<code>GTASDKNET\\</code> entra en el build sin tocar el <code>.csproj</code>.</p>
+<code>GTABridge\\</code> entra en el build sin tocar el <code>.csproj</code>.</p>
 
 <h2>Flujo de arranque</h2>
 <ol>
-  <li>El juego carga <b><code>GTASDKLoader.asi</code></b> (vía Ultimate ASI Loader, que busca <code>*.asi</code> en la raíz).</li>
-  <li>El loader hace <code>Assembly.LoadFrom("GTASDK.NET\\\\GTASDKNET.dll")</code> relativo al directorio de trabajo.</li>
-  <li>Llama a <b><code>GTASDK.Main.Init()</code></b> desde un hilo propio.</li>
+  <li>El juego carga <b><code>GTABridgeLoader.asi</code></b> (vía Ultimate ASI Loader, que busca <code>*.asi</code> en la raíz).</li>
+  <li>El loader hace <code>Assembly.LoadFrom("GTABridge\\\\GTABridge.dll")</code> relativo al directorio de trabajo.</li>
+  <li>Llama a <b><code>GTABridge.Main.Init()</code></b> desde un hilo propio.</li>
   <li><code>Main.Init</code> abre la consola (<code>EnsureConsole</code>) y pasa la misma carpeta a <b><code>PluginsLoader</code></b>.</li>
   <li><code>PluginsLoader</code> busca <code>*.net.dll</code>, <code>*.cs</code> y <code>*.vb</code> en la carpeta.</li>
   <li><code>PluginInit()</code> corre <b>una vez por tipo base</b> (engancha el tick, instala eventos).</li>
@@ -44,16 +44,16 @@ docs/                      <- documentación (esta web y notas)
 </ol>
 
 ${Docs.text`
-GTASDKLoader.asi  ->  Main.Init()  ->  PluginsLoader  ->  PluginInit()  ->  ctor plugin  ->  GameTicking
+GTABridgeLoader.asi  ->  Main.Init()  ->  PluginsLoader  ->  PluginInit()  ->  ctor plugin  ->  GameTicking
 `}
 
 <h2>Tipos base</h2>
 <table>
   <thead><tr><th>Tipo base</th><th>Juego</th><th>Estado</th></tr></thead>
   <tbody>
-    <tr><td><code>GTASDK.ViceCity.VCPlugin</code> + <code>IPlugin</code></td><td>Vice City 1.0 EN</td><td><span class="badge ok">Funcional</span></td></tr>
-    <tr><td><code>GTASDK.III.IIIPlugin</code></td><td>GTA III</td><td><span class="badge todo">Congelado</span></td></tr>
-    <tr><td><code>GTASDK.SanAndreas.SAPlugin</code></td><td>San Andreas</td><td><span class="badge todo">Congelado</span></td></tr>
+    <tr><td><code>GTABridge.ViceCity.VCPlugin</code> + <code>IPlugin</code></td><td>Vice City 1.0 EN</td><td><span class="badge ok">Funcional</span></td></tr>
+    <tr><td><code>GTABridge.III.IIIPlugin</code></td><td>GTA III</td><td><span class="badge todo">Congelado</span></td></tr>
+    <tr><td><code>GTABridge.SanAndreas.SAPlugin</code></td><td>San Andreas</td><td><span class="badge todo">Congelado</span></td></tr>
   </tbody>
 </table>
 <p>Un plugin puede heredar de <code>VCPlugin</code> y suscribirse a <code>GameTicking</code>, o
@@ -62,9 +62,9 @@ del loader sin suscripciones manuales. Un <code>Script</code> es un plugin más:
 <code>IEnumerator Main()</code> una vez por frame.</p>
 
 <h2>Carpeta de plugins</h2>
-<p>La carpeta de plugins es la que contiene <code>GTASDKNET.dll</code>. En el despliegue real:</p>
+<p>La carpeta de plugins es la que contiene <code>GTABridge.dll</code>. En el despliegue real:</p>
 ${Docs.text`
-Vice City:  <juego>\\GTASDK.NET\\
+Vice City:  <juego>\\GTABridge\\
 `}
 
 <div class="callout info">
@@ -96,8 +96,8 @@ teclas en <code>Hotkeys</code>: el loader avisa si dos mods usan la misma.</p>
 
 <div class="callout tip">
   <span class="callout-title">No toques el loader</span>
-  <code>GTASDKLoader/</code> es C++/CLI y solo se recompila si cambia el arranque. Para el día a día
-  basta <code>dotnet build GTASDK.NET.Managed.slnf</code>.
+  <code>GTABridgeLoader/</code> es C++/CLI y solo se recompila si cambia el arranque. Para el día a día
+  basta <code>dotnet build GTABridge.Managed.slnf</code>.
 </div>
 `
 });

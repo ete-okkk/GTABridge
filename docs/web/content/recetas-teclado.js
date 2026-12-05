@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-teclado',
   group: 'recetas',
   title: 'Esqueleto de plugin + teclado',
@@ -14,8 +14,8 @@ teclas sin repetición.</p>
 ${Docs.csharp`
 using System;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Author = "tu nombre", Version = "1.0")]
 public class MiPlugin : VCPlugin
@@ -81,12 +81,12 @@ private void OnTick()
 <h2>Registrar el proyecto</h2>
 <ol>
   <li>Crea un proyecto <b>independiente</b> que salga como <code>X.net.dll</code>.</li>
-  <li>Referencia <code>GTASDKNET.dll</code>.</li>
-  <li>Configura el post-build para copiar el <code>.dll</code> (y <code>GTASDKNET.dll</code>) a la carpeta del juego.</li>
+  <li>Referencia <code>GTABridge.dll</code>.</li>
+  <li>Configura el post-build para copiar el <code>.dll</code> (y <code>GTABridge.dll</code>) a la carpeta del juego.</li>
 </ol>
 <div class="callout danger">
-  <span class="callout-title">Copia siempre GTASDKNET.dll junto al plugin</span>
-  Un <code>GTASDKNET.dll</code> viejo + plugin nuevo = <code>MissingMethodException</code> en el ctor
+  <span class="callout-title">Copia siempre GTABridge.dll junto al plugin</span>
+  Un <code>GTABridge.dll</code> viejo + plugin nuevo = <code>MissingMethodException</code> en el ctor
   y el plugin no se carga.
 </div>
 

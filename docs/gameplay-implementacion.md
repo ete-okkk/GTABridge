@@ -1,6 +1,6 @@
-# GTASDK.Gameplay — bitácora de implementación
+# GTABridge.Gameplay — bitácora de implementación
 
-> **Documento vivo.** Cualquier agente que trabaje en `GTASDK.Gameplay` debe leerlo antes de
+> **Documento vivo.** Cualquier agente que trabaje en `GTABridge.Gameplay` debe leerlo antes de
 > tocar código y actualizarlo al terminar. El plan y el contrato viven en [`PLAN.md`](../PLAN.md);
 > aquí van el estado real, los planos, los retos encontrados y lo que falta por validar.
 >
@@ -50,8 +50,8 @@
 
 1. **Leer primero** [`../PLAN.md`](../PLAN.md) y este documento.
 2. **No cambiar L0/L1.** Los wrappers (`CPed`, `CVehicle`, `CStreaming`, `Memory`) y la fachada
-   `Game` conservan sus firmas. `GTASDK.Gameplay` es aditivo y vive por encima.
-3. **Un solo namespace nuevo:** `GTASDK.Gameplay`.
+   `Game` conservan sus firmas. `GTABridge.Gameplay` es aditivo y vive por encima.
+3. **Un solo namespace nuevo:** `GTABridge.Gameplay`.
 4. **No ocultar el dominio.** `Ped.Create`/`Car.Create` no piden modelos. Comprueban que estén
    cargados y lanzan un error con el remedio.
 5. **Nada de `async`/`Task`** en el bucle del juego. El runtime es `IEnumerator` + `Wait`.
@@ -60,8 +60,8 @@
 7. **Una AV nativa no se captura** con `try/catch` en .NET 4: valida punteros, modelos, pools y
    argumentos antes de llamar a nativo.
 8. **Cada cambio se cierra con:**
-   `dotnet build GTASDK.NET.Managed.slnf -warnaserror` y
-   `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+   `dotnet build GTABridge.Managed.slnf -warnaserror` y
+   `dotnet test GTABridge.Tests\GTABridge.Tests.csproj`.
 9. **Una fase se cierra en partida**, no solo compilando. Si no lo has probado dentro de
    `gta-vc.exe`, su estado es `Implementado`, nunca `Verified`.
 10. **Actualiza este documento** con el reto, el plano o el aprendizaje que haya aparecido.
@@ -72,9 +72,9 @@
 
 | Pieza | Archivo | Estado |
 |---|---|---|
-| Puente de opcodes con salidas tipadas | `GTASDKNET/Gameplay/ScriptCall.cs` + `ScriptCommands.cs` | **Verified** (salidas `float`/`int` y condiciones) |
-| `GameplayException` | `GTASDKNET/Gameplay/GameplayException.cs` | Implementado |
-| Guardia de hilo, reloj y resolución de pools | `GTASDKNET/Gameplay/GameplayRuntime.cs` | Implementado (`Ped`, `Car`, `Object`) |
+| Puente de opcodes con salidas tipadas | `GTABridge/Gameplay/ScriptCall.cs` + `ScriptCommands.cs` | **Verified** (salidas `float`/`int` y condiciones) |
+| `GameplayException` | `GTABridge/Gameplay/GameplayException.cs` | Implementado |
+| Guardia de hilo, reloj y resolución de pools | `GTABridge/Gameplay/GameplayRuntime.cs` | Implementado (`Ped`, `Car`, `Object`) |
 | `Model` / `Streaming` | `Model.cs`, `Streaming.cs` | **Verified** (`male01` ya cargado; `infernus` con `Pump` en partida) |
 | `Script` / `Wait` | `Script.cs`, `Wait.cs` | **Verified** (demo y reinicio/limpieza) |
 | `Ped` | `Ped.cs` | Núcleo y subconjunto de la demo **Verified**; el resto del catálogo, `Implementado` |
@@ -94,7 +94,7 @@
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | **Verified** (lote **V**, demo 0.5.3, `gtasdk-2026-12-03_103126.log`: RC 010C/0409/046E/04DB, heli 04A2/0564, barco 02D3/0323/02D4, avión 04D2 y tanque 0493, sin AV) |
 | `Cutscene` / `CutsceneObject` / `Debugger` | `Cutscene.cs`, `CutsceneObject.cs`, `Generated/Commands/*.g.cs` | **Verified** el 2026-12-04 (demo 0.9.3, `gtasdk-2026-12-04_231138.log`): precarga de modelos, `Load`/`Start`/`Clear`, `SetAnim`, `AttachToBone`/`Component`/`Vehicle`, polvo del heli y `Debugger` sin AV; `AttachToComponent` valida el nombre (§5.33). `ObjectPath.Start`/`SetSpeed`/`SetPosition` siguen `Generated` |
 | Ejemplo vertical | `VCGameplayDemo/` | **Verified** hasta la demo 0.8.1 (fases 0–3 con **U T C R G B V P F Y X N M Q S E A W**); desde la 0.9.0 es un ejemplo mínimo **F9**/**U** (ped con M4, blip, coche, esfera y limpieza) para no chocar con WASD |
-| Tests puros | `GTASDKNET.Tests/GameplayTests.cs` | En verde (134 casos totales, 18 de gameplay) |
+| Tests puros | `GTABridge.Tests/GameplayTests.cs` | En verde (134 casos totales, 18 de gameplay) |
 
 **Fase 1 cerrada en partida (2026-12).** La demo confirmó el área del territorio en radar/mapa
 (relleno con alpha y borde), la captura tras salir/entrar, el coche con streaming explícito y la
@@ -122,7 +122,7 @@ la pasada **V** de 0.5.3 (§6.9).
 ## 3. Mapa de archivos
 
 ```
-GTASDKNET/Gameplay/
+GTABridge/Gameplay/
   GameplayException.cs   errores con remedio (modelo, handle stale, hilo, modelo inexistente)
   GameplayRuntime.cs     hilo del juego, reloj, ResolvePed/Vehicle/Object, HandleFor
   ScriptCall.cs          Run/Condition/Call + IntAt/FloatAt sobre el puente de opcodes
@@ -161,8 +161,8 @@ VCGameplayDemo/
                          con MissionScope + limpieza
 ```
 
-El `.csproj` del SDK compila cualquier `.cs` bajo `GTASDKNET\`: no hay lista de `Compile` que
-mantener. `VCGameplayDemo` sí es un proyecto aparte, añadido a `GTASDK.NET.Managed.slnf`.
+El `.csproj` del SDK compila cualquier `.cs` bajo `GTABridge\`: no hay lista de `Compile` que
+mantener. `VCGameplayDemo` sí es un proyecto aparte, añadido a `GTABridge.Managed.slnf`.
 
 ---
 
@@ -275,7 +275,7 @@ tarde 30 frames y devuelva `null` sin explicación.
 ### 4.4 Runtime de `Script`: estados, `Wait` y limpieza
 
 `Script` deriva de `VCPlugin` e implementa `IPlugin`, así que el loader lo descubre sin cambios
-en `GTASDKLoader/`. El loader llama `OnTick` una vez por frame en el hilo del juego.
+en `GTABridgeLoader/`. El loader llama `OnTick` una vez por frame en el hilo del juego.
 
 Estados:
 
@@ -853,7 +853,7 @@ entidades, no deshace ajustes globales.
   `FIX_BUGS` de reVC añade ese chequeo). La tabla cubre `x ∈ [-2448, 1648)` e `y ∈ [-2048, 2048)`
   (el eje X va desplazado 400 unidades). Llamar fuera de ese rectángulo es una lectura fuera de
   límites y puede ser una AV, no un `false`.
-- **Solución en la demo 0.5.3:** nuevo `GTASDKNET/ViceCity/CWaterLevel.cs` con
+- **Solución en la demo 0.5.3:** nuevo `GTABridge/ViceCity/CWaterLevel.cs` con
   `GetWaterLevel` (0x5C2C80) y `GetWaterLevelNoWaves` (0x5C2BE0), validando el punto antes de
   llamar. La demo busca agua con la tabla (sin olas), exige que no haya colisión por encima de la
   superficie (un sector de 32 m puede contener playa o un pantalán) y crea el `speeder` en
@@ -1012,7 +1012,7 @@ partida y su ventana está en primer plano (un clic en otra ventana no cuenta). 
 viniendo del estado del juego (no es una tecla).
 
 **Demo 0.7.3:** cada flanco de `JustPressed`/`JustReleased` deja una línea
-`GTASDK.Gameplay: CLICK: izquierdo pulsado/soltado` en el log y un rótulo verde 2 s junto al `+`;
+`GTABridge.Gameplay: CLICK: izquierdo pulsado/soltado` en el log y un rótulo verde 2 s junto al `+`;
 el estado mantenido (`L/R/M/W+/W-/X1/X2`) se dibuja cada frame al lado del cursor. La línea de
 estado de 500 ms sola se perdía los clics normales (un clic dura menos que el muestreo).
 
@@ -1080,25 +1080,25 @@ componentes del modelo. Verificado en partida el 2026-12-04
 ### 6.1 Fuera del juego
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf -warnaserror
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj
+dotnet build GTABridge.Managed.slnf -warnaserror
+dotnet test GTABridge.Tests\GTABridge.Tests.csproj
 ```
 
 El build debe dar **0 warnings** y los tests deben pasar (134 en el último corte; 18 son de
-`GTASDK.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, MissionScope, encoding),
-añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
+`GTABridge.Gameplay`). Si añades una pieza pura (Wait, Model, Territory, MissionScope, encoding),
+añade su test en `GTABridge.Tests/GameplayTests.cs`.
 
 ### 6.2 En partida: `VCGameplayDemo`
 
 1. Compila y despliega:
    ```powershell
-   dotnet build GTASDK.NET.Managed.slnf -t:Deploy
+   dotnet build GTABridge.Managed.slnf -t:Deploy
    ```
    Comprueba que `VCGameplayDemo.net.dll` está en la carpeta de plugins
-   (`<juego>\GTASDK.NET`), junto a `GTASDKNET.dll`.
+   (`<juego>\GTABridge`), junto a `GTABridge.dll`.
 2. Arranca VC 1.0 EN y **carga una partida** (no vale el menú).
 3. A los pocos segundos debe aparecer el mensaje
-   `GTASDK.Gameplay: cargando male01...` y después
+   `GTABridge.Gameplay: cargando male01...` y después
    `Ped con M4. T = territorio, C = coche, R = misión, G = catálogo, B = estado, U = salir.`
 4. Debe haber un ped cerca del jugador, con un M4, y un blip rojo en el radar.
 5. Pulsa **T**: aparece un territorio de 60×60 con un área morada translúcida y borde en el
@@ -1124,28 +1124,28 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
    abre/cierra, y aplica y cancela un `Restart.OverrideNext`. No debe cambiar nada visible ni dejar
    un garaje dentro de la ciudad.
 10. Pulsa **U**: territorio, coche, ped y blips desaparecen y sale
-    `GTASDK.Gameplay: demo terminada.`
+    `GTABridge.Gameplay: demo terminada.`
 11. Abre el log (`<plugins>\logs\...` o la consola) y busca:
-    - `[VCGameplayDemo] GTASDK.Gameplay: partida detectada; pidiendo male01...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: ped Ped(n) creado con M4 en ...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: blip Blip(n) añadido`
-    - `[VCGameplayDemo] GTASDK.Gameplay: sphere Sphere(n) creada`
-    - `[VCGameplayDemo] GTASDK.Gameplay: territorio 'DEMO' creado...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: territorio capturado 'DEMO'`
-    - `[VCGameplayDemo] GTASDK.Gameplay: coche Car(n) creado; blip Blip(n)`
-    - `[VCGameplayDemo] GTASDK.Gameplay: misión en RoadNode(...) (nivel ..., zona ...)`
-    - `[VCGameplayDemo] GTASDK.Gameplay: tour con MissionScope; stats asesinatos=...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: tour objeto MapObject(n) (...)`
-    - `[VCGameplayDemo] GTASDK.Gameplay: tour pickup Pickup(n) de 100`
-    - `[VCGameplayDemo] GTASDK.Gameplay: tour HUD y cámara onScreen=...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: tour audio (melodía de misión superada)`
-    - `[VCGameplayDemo] GTASDK.Gameplay: gang Cuban coche=... peds=... armas=...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: txd intro con sprite 1 enviado` / `retirado`
-    - `[VCGameplayDemo] GTASDK.Gameplay: teléfono Phone(n) activado...` / `apagado`
-    - `[VCGameplayDemo] GTASDK.Gameplay: garaje Garage(n) ... open=... closed=...`
-    - `[VCGameplayDemo] GTASDK.Gameplay: restart override aplicado y cancelado`
-    - `[VCGameplayDemo] GTASDK.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
-    - Cualquier `GTASDK.Gameplay` con `no está cargado`, `handle` o `hilo`.
+    - `[VCGameplayDemo] GTABridge.Gameplay: partida detectada; pidiendo male01...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: ped Ped(n) creado con M4 en ...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: blip Blip(n) añadido`
+    - `[VCGameplayDemo] GTABridge.Gameplay: sphere Sphere(n) creada`
+    - `[VCGameplayDemo] GTABridge.Gameplay: territorio 'DEMO' creado...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: territorio capturado 'DEMO'`
+    - `[VCGameplayDemo] GTABridge.Gameplay: coche Car(n) creado; blip Blip(n)`
+    - `[VCGameplayDemo] GTABridge.Gameplay: misión en RoadNode(...) (nivel ..., zona ...)`
+    - `[VCGameplayDemo] GTABridge.Gameplay: tour con MissionScope; stats asesinatos=...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: tour objeto MapObject(n) (...)`
+    - `[VCGameplayDemo] GTABridge.Gameplay: tour pickup Pickup(n) de 100`
+    - `[VCGameplayDemo] GTABridge.Gameplay: tour HUD y cámara onScreen=...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: tour audio (melodía de misión superada)`
+    - `[VCGameplayDemo] GTABridge.Gameplay: gang Cuban coche=... peds=... armas=...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: txd intro con sprite 1 enviado` / `retirado`
+    - `[VCGameplayDemo] GTABridge.Gameplay: teléfono Phone(n) activado...` / `apagado`
+    - `[VCGameplayDemo] GTABridge.Gameplay: garaje Garage(n) ... open=... closed=...`
+    - `[VCGameplayDemo] GTABridge.Gameplay: restart override aplicado y cancelado`
+    - `[VCGameplayDemo] GTABridge.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
+    - Cualquier `GTABridge.Gameplay` con `no está cargado`, `handle` o `hilo`.
     - `Unhandled exception` o un minidump.
 12. Prueba también:
     - Pulsar **U** mientras corre la misión de **R** (o el tour de **G**): el scope abierto se
@@ -1172,7 +1172,7 @@ añade su test en `GTASDKNET.Tests/GameplayTests.cs`.
 | `Sphere`/`Pickup` siempre `Exists` | El juego no expone un "¿existe?" para ellos | Usar `HasBeenCollected`/`IsExtinguished` o el estado propio |
 
 Para un fallo nativo, adjunta el `.dmp` de `logs` y la última línea de breadcrumb
-(`GTASDK.Gameplay Ped.Create: modelo #...`). Ver [`depuracion.md`](depuracion.md).
+(`GTABridge.Gameplay Ped.Create: modelo #...`). Ver [`depuracion.md`](depuracion.md).
 
 ### 6.4 Criterio de cierre de la Fase 0 — **cerrada**
 
@@ -1383,7 +1383,7 @@ visualmente que el barco flota y navega, y que helicóptero, avión y tanque se 
 ### 6.11 Fase 1, piloto `Ped`/`Text` (cerrado en partida)
 
 La Fase 1 arranca con las dos clases que mejor prueban el emisor sin crear una API enorme.
-`tools/CommandGen` emite ahora `GTASDKNET/Gameplay/Generated/Commands/Ped.g.cs` y
+`tools/CommandGen` emite ahora `GTABridge/Gameplay/Generated/Commands/Ped.g.cs` y
 `Text.g.cs` desde `natives.json`:
 
 - **189 wrappers**: 158 de `Ped` (clase Sanny `Char`) y 31 de `Text`.
@@ -1420,7 +1420,7 @@ sigue `Generated` hasta que se ejercite.
 
 La misma demo registra un rastro de teclas (`GameEvents.Keyboard`) para sus atajos
 (**U T C R G B V P F**): cada pulsación deja en el log
-`GTASDK.Gameplay: tecla <nombre> recibida (VK <código>)`. Sirve para separar los tres casos
+`GTABridge.Gameplay: tecla <nombre> recibida (VK <código>)`. Sirve para separar los tres casos
 posibles cuando un atajo no responde: la tecla no llega al juego (ventana sin foco), llega pero
 el bucle no la ve (`GameTicking` no se emite mientras el juego está en pausa; el borde
 `IsKeyJustPressed` se pierde) o el atajo se ejecutó y falló (queda la línea de error). Sin ese
@@ -1466,7 +1466,7 @@ Lo que hubo que resolver en el emisor (todo cubierto por `--self-test`):
   `Sound` quedan solo como `CoveredBy`; `Weather` mapea a `World` porque `World.SetWeather`,
   `SetWeatherNow` y `ReleaseWeather` ya cubren 3 de sus 4 comandos. Sin comandos propios no se emite
   fichero (un partial vacío rompería el tipo curado).
-- **Nombres que chocan**: `Game` → `GameRules` (la fachada del SDK ya es `GTASDK.Game`) y
+- **Nombres que chocan**: `Game` → `GameRules` (la fachada del SDK ya es `GTABridge.Game`) y
   `Shortcut` → `TaxiShortcut` (`System.Windows.Forms.Shortcut`, que usan las demos para las teclas).
 - **`CarGenerator`** necesita un handle propio: struct curado nuevo (`Handle`, `Exists`,
   `FromHandle`, `Ensure`) para la salida de `CREATE_CAR_GENERATOR` y el receptor de `Switch`.
@@ -1518,7 +1518,7 @@ partida guardada sin terminar», no «terminé la historia»).
 **Cerrado también en esta fase:**
 
 - ~~Breadcrumbs por opcode~~: `ScriptCall` deja un breadcrumb con el número de opcode antes de
-  ejecutarlo cuando se activa `GTASDK_TRACE_OPCODES=1` (o `ScriptCall.TraceOpcodes = true`);
+  ejecutarlo cuando se activa `GTABRIDGE_TRACE_OPCODES=1` (o `ScriptCall.TraceOpcodes = true`);
   apagado por defecto para no pagar una cadena por llamada.
 - ~~Guard de streaming en `Ped.GiveWeapon`~~: consulta `CWeaponInfo.ModelId` y lanza
   `ModelNotLoaded` con las llamadas de streaming si el modelo del arma no está cargado. La demo
@@ -1635,7 +1635,7 @@ faros del coche) crecían por frame y los FPS se hundían. No es del ratón ni d
 la acumulación viene del propio motor a FPS alto o de otra capa (CLEO Redux/Windowed Mode ASI, o el
 widescreen/ventana que en otras instalaciones pinta una capa de fondo en los textbox y en el menú).
 Decisión del 2026-12-04: **se aparca**, no bloquea la Fase 3 ni se sigue investigando; si vuelve a
-molestar, el primer paso es *Frame Limiter* ON y después renombrar `GTASDKLoader.asi` para confirmar
+molestar, el primer paso es *Frame Limiter* ON y después renombrar `GTABridgeLoader.asi` para confirmar
 que no es el SDK.
 
 **Falta (criterio de cierre, regla 12):**
@@ -1855,17 +1855,17 @@ también en este modo.
 
 ## 6.16 Fase 4 — plantilla `dotnet new` + ejemplo `.cs` suelto (cerrada en partida el 2026-12-05)
 
-**Qué entró.** `pack.ps1 -Version 1.3.0` publica `GTASDK.NET.VC` y
-`GTASDK.NET.VC.Templates`; `dotnet new gtasdk-vc-plugin -n Prueba` genera un plugin que convierte
+**Qué entró.** `pack.ps1 -Version 1.3.0` publica `GTABridge.VC` y
+`GTABridge.VC.Templates`; `dotnet new gtabridge-plugin -n Prueba` genera un plugin que convierte
 el nombre del `.json` con `Model.TryFind`, llama a `Game.SpawnVehicle(Model)` y escribe el vehículo
 en el log. `examples/EjemploSuelto.cs` es el camino sin proyecto: se copia a la carpeta de plugins,
 el loader lo compila **en memoria** con Roslyn y usa `Script`/`Wait`, streaming explícito,
 `Ped.Create(Model.Male01)` con M4, `Blip`, `Text` y limpieza automática con `MissionScope`.
 
 **Fallo real de la carga en caliente.** La primera pasada (11:25) no cargaba la fuente:
-`ReflectionTypeLoadException` con `FileNotFoundException: GTASDKNET, Version=1.0.0.0`, porque el
+`ReflectionTypeLoadException` con `FileNotFoundException: GTABridge, Version=1.0.0.0`, porque el
 assembly compilado desde bytes no tiene un directorio donde el CLR resuelva el SDK. `SourceCompiler`
-registra un `AssemblyResolve` que devuelve `GTASDKNET` ya cargado y `PluginsLoader` escribe los
+registra un `AssemblyResolve` que devuelve `GTABridge` ya cargado y `PluginsLoader` escribe los
 `LoaderExceptions` y conserva los tipos parciales. Tests: `CompilesTheSingleFileExample` y
 `SourceCompilerTests`.
 
@@ -1914,7 +1914,7 @@ limpieza. Ese fue exactamente el caso de la primera pasada.
   (abajo) la dejó en **90**.
 - **`docs/comandos-vc.md`** gana la columna `Verified` en la tabla por clase y `Estado` en cada
   opcode (`Generated`/`Ported`/`Verified`/`-`), generadas desde el mismo registro.
-- **`GTASDKNET.Smoke.CheckFamilies`** hace crear / leer / modificar / borrar con las familias que
+- **`GTABridge.Smoke.CheckFamilies`** hace crear / leer / modificar / borrar con las familias que
   tienen entidad: `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire`, más
   `Text`, `Hud` y `Clock`. Todo vive dentro de un `MissionScope`, se comprueba la lectura y la
   modificación, y al cerrar el scope se exige que ped/coche/objeto hayan desaparecido (el blip lo
@@ -1927,7 +1927,7 @@ limpieza. Ese fue exactamente el caso de la primera pasada.
 - Tests: build `-warnaserror`, `--check`, `--self-test` y **160/160** xUnit en verde.
 
 **Pasada en partida (2026-12-05, `gtasdk-2026-12-05_133726.log`).** El smoke se lanzó con
-`GTASDK_SMOKE=1` al cargar partida y terminó en `=== SMOKE OK ===` sin AV. El bloque nuevo dejó
+`GTABRIDGE_SMOKE=1` al cargar partida y terminó en `=== SMOKE OK ===` sin AV. El bloque nuevo dejó
 `familias: crear / leer / modificar / borrar (MissionScope)`, las siete familias con sus `ok`
 (`Ped.Create/GetCoordinates/GetHealth/GetOffsetInWorldCoords`, `Car.Create/GetCoordinates/
 GetHealth/GetColors`, `MapObject.Create/GetCoordinates/GetHeading/SetHeading/DoesExist`,
@@ -1935,7 +1935,7 @@ GetHealth/GetColors`, `MapObject.Create/GetCoordinates/GetHeading/SetHeading/Doe
 CreateFire/IsExtinguished`), `MissionScope registra las familias (7)` y
 `MissionScope('smoke families') cerrado: 7 entidades, 0 modelos`, seguido de las comprobaciones de
 que ped, coche y objeto desaparecieron. El primer intento del mantenedor usó un
-`GTASDKNET.Smoke.net.dll` viejo (no se había desplegado); el log se distingue porque no trae
+`GTABridge.Smoke.net.dll` viejo (no se había desplegado); el log se distingue porque no trae
 ninguna línea `familias:`. Con el build desplegado, los seis candidatos nuevos entraron en
 `verified.json`: `SET_CHAR_HEALTH` (150 leído de vuelta), `GET_OBJECT_HEADING`/`SET_OBJECT_HEADING`
 (heading+90 leído de vuelta), `PRINT` (`Text.Print` con `UseCommands` activo),
@@ -1954,8 +1954,8 @@ commiteada de `api.json`:
 - `api.json` estaba desfasado (376 tipos y sin `World.SetAllowHurricanes`, el comando que destapó el
   choque `World`/`Weather`). Regenerado: **446 tipos**.
 - **Quickstart y plantilla** seguían enseñando MSBuild de VS, `ToolsVersion`/`AssemblyInfo` y
-  `AnyCPU`. Ahora reflejan el build real: `dotnet build GTASDK.NET.Managed.slnf`,
-  `-t:Deploy` con `GTASDK_GAME_FOLDER` y `dotnet new gtasdk-vc-plugin`.
+  `AnyCPU`. Ahora reflejan el build real: `dotnet build GTABridge.Managed.slnf`,
+  `-t:Deploy` con `GTABRIDGE_GAME_FOLDER` y `dotnet new gtabridge-plugin`.
 - **Tutorial** pasa a la fachada `Game`/`IPlugin` y añade el `Script` de 30 líneas con
   `MissionScope`, que es el criterio de cierre de la fase.
 - **Errores de API:** la clase es `Common` (no `common`); `FindPlayerSpeed` devuelve un puntero a
@@ -1970,19 +1970,19 @@ commiteada de `api.json`:
 
 **Presupuesto de rendimiento.** El smoke ya medía 120 frames y fallaba por encima de 64 KB/frame.
 Ahora imprime el presupuesto junto a la medida (`presupuesto: 64 KB/frame (baseline historico: 3176
-B/frame con 6 plugins)`) y se puede apretar con `GTASDK_SMOKE_MAX_ALLOC_KB`. La comprobación es
-repetible: `GTASDK_SMOKE=1` (o **F7**) y leer `asignaciones en juego`/`SMOKE OK`. La evidencia en
+B/frame con 6 plugins)`) y se puede apretar con `GTABRIDGE_SMOKE_MAX_ALLOC_KB`. La comprobación es
+repetible: `GTABRIDGE_SMOKE=1` (o **F7**) y leer `asignaciones en juego`/`SMOKE OK`. La evidencia en
 partida existente es `gtasdk-2026-12-05_133726.log` (238 B/frame); el cambio es de presupuesto y
 log, no de la ruta medida.
 
 **Comprobación offline:** `node --check` de las 33 páginas, carga de todas con un stub
 (`33 páginas, 33 ids únicos, 0 errores`), `api.json` regenerado, build `-warnaserror`, **160/160**
 tests y compilación de los ejemplos completos (tutorial `IPlugin`, `Script` con `MissionScope`,
-plantilla y API nativa) contra `GTASDKNET.csproj` fuera del juego.
+plantilla y API nativa) contra `GTABridge.csproj` fuera del juego.
 
 **Cobertura Sanny/CLEO auditada.** `tools/CommandGen/verify-coverage.ps1` no confía en el
 generador: cruza `natives.json`, la tabla publicada, los `[Sanny]` de `Generated/Commands` y las
-firmas curadas por reflexión sobre `GTASDKNET.dll`. Resultado: **810/810** comandos en alcance con
+firmas curadas por reflexión sobre `GTABridge.dll`. Resultado: **810/810** comandos en alcance con
 wrapper o `CoveredBy`, **608 sin clase** fuera (son los que C# ya cubre: `if`, `while`, variables y
 `Math`), los **18 excluidos** con motivo (`Credits` 3 + `Math` 15) y **0 opcodes `>= 0A00`** (las
 extensiones de CLEO Redux no se importan; el SDK no depende de CLEO). Sin huecos.
@@ -2022,7 +2022,7 @@ documentación en < 15 minutos). El onboarding offline ya no lo bloquea.
 6. **Borde 3D opcional de territorios:** el radar/mapa ya está en `TerritoryVisual`; queda
    recuperar del histórico `VCTerritory` los `C3dMarkers` de las esquinas como extra de
    presentación, sin meterlo en la clase de lógica.
-7. **AV preexistente al cerrar con el smoke** (§5.31): los vehículos de `GTASDKNET.Smoke` se sacan
+7. **AV preexistente al cerrar con el smoke** (§5.31): los vehículos de `GTABridge.Smoke` se sacan
    del mundo pero dejan su slot en la pool y el cierre revienta en `gta-vc.exe` (`0x006657E8`). Es
    anterior a la Fase 3; aislarlo (liberar del todo los vehículos del smoke antes de salir) y
    dejarlo sin AV.
@@ -2042,7 +2042,7 @@ se puede saltar es la validación de cada opcode nuevo antes de marcarlo `Verifi
 | 2026-12 | Streaming explícito; `Create` no carga | Enseña el dominio y evita `null` silenciosos |
 | 2026-12 | `Streaming.LoadModel` bombea la cola y tiene timeout | El juego no carga solo las peticiones SCM; sin `Pump` el script se cuelga |
 | 2026-12 | El puente devuelve `LocalVars`, no un diff | Las salidas `float` y los valores repetidos dejan de perderse |
-| 2026-12 | `Script : VCPlugin, IPlugin` | El loader lo descubre sin tocar `GTASDKLoader/` |
+| 2026-12 | `Script : VCPlugin, IPlugin` | El loader lo descubre sin tocar `GTABridgeLoader/` |
 | 2026-12 | `yield return null` = 1 frame | Equivale a `wait 0` de Sanny/CLEO |
 | 2026-12 | Parar con `Dispose`; reiniciar/salir sin `Dispose` | Los `finally` limpian una parada normal, pero no se ejecutan opcodes durante la reinicialización o el cierre |
 | 2026-12 | Grados en la API de tarea | Igual que Sanny; radianes solo en L0 |
@@ -2273,7 +2273,7 @@ qué hay y qué falta; no sustituye a las firmas.
 
 ### Generados de la Fase 1
 
-Los escribe `tools/CommandGen` en `GTASDKNET/Gameplay/Generated/Commands/*.g.cs`; no se editan a
+Los escribe `tools/CommandGen` en `GTABridge/Gameplay/Generated/Commands/*.g.cs`; no se editan a
 mano y cada uno lleva `[Sanny("OPCODE", 0xNNNN, ClassName = "Clase")]`. Añaden a las clases
 curadas lo que aún no existía o no estaba cubierto:
 

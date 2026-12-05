@@ -16,17 +16,17 @@
       - los 18 excluidos por decision son exactamente Credits (3) y Math (15);
       - los 810 en alcance tienen wrapper generado o CoveredBy (637 + 173);
       - cada wrapper y cada CoveredBy existe y cuadra con su comando;
-      - cada firma curada declarada existe de verdad en GTASDKNET.dll;
+      - cada firma curada declarada existe de verdad en GTABridge.dll;
       - los 90 Verified tienen entrada con log en spec/verified.json;
       - el snapshot solo trae la extension `default` (ningun opcode >= 0A00:
         las extensiones de CLEO Redux no forman parte del catalogo).
 
-    Requiere un build de GTASDKNET (Debug o Release). El assembly es net48/x86:
+    Requiere un build de GTABridge (Debug o Release). El assembly es net48/x86:
     el script se relanza solo en el PowerShell de 32 bits.
 
 .EJEMPLO
     .\tools\CommandGen\verify-coverage.ps1
-    .\tools\CommandGen\verify-coverage.ps1 -AssemblyPath GTASDKNET\bin\Release\GTASDKNET.dll
+    .\tools\CommandGen\verify-coverage.ps1 -AssemblyPath GTABridge\bin\Release\GTABridge.dll
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +35,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# GTASDKNET es x86: hay que cargarlo en un proceso de 32 bits.
+# GTABridge es x86: hay que cargarlo en un proceso de 32 bits.
 if ([IntPtr]::Size -ne 4) {
     $wow = Join-Path $env:SystemRoot 'SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
     if (-not (Test-Path $wow)) { throw "No encuentro el PowerShell de 32 bits: $wow" }
@@ -52,13 +52,13 @@ function Ok($msg)  { Write-Output ("ok: " + $msg) }
 
 if (-not $AssemblyPath) {
     foreach ($candidate in @(
-        (Join-Path $root 'GTASDKNET\bin\Release\GTASDKNET.dll'),
-        (Join-Path $root 'GTASDKNET\bin\Debug\GTASDKNET.dll'))) {
+        (Join-Path $root 'GTABridge\bin\Release\GTABridge.dll'),
+        (Join-Path $root 'GTABridge\bin\Debug\GTABridge.dll'))) {
         if (Test-Path $candidate) { $AssemblyPath = $candidate; break }
     }
 }
 if (-not $AssemblyPath -or -not (Test-Path $AssemblyPath)) {
-    throw "No encuentro GTASDKNET.dll. Compila el SDK o pasa -AssemblyPath."
+    throw "No encuentro GTABridge.dll. Compila el SDK o pasa -AssemblyPath."
 }
 
 # ---------------------------------------------------------------- natives
@@ -115,7 +115,7 @@ if ($sinClaseConEstado.Count -ne 0) { Bad ("comandos sin clase con wrapper: " + 
 
 # ---------------------------------------------------------------- wrappers generados
 $gen = New-Object System.Collections.ArrayList
-foreach ($f in Get-ChildItem (Join-Path $root 'GTASDKNET\Gameplay\Generated\Commands') -Filter *.g.cs) {
+foreach ($f in Get-ChildItem (Join-Path $root 'GTABridge\Gameplay\Generated\Commands') -Filter *.g.cs) {
     foreach ($line in Get-Content $f.FullName) {
         if ($line -match '\[Sanny\("([^"]+)", 0x([0-9A-Fa-f]+), ClassName = "([^"]+)"\)\]') {
             [void]$gen.Add([pscustomobject]@{ Sanny = $matches[1]; Opcode = $matches[2].ToUpper(); Class = $matches[3]; File = $f.Name })
@@ -190,7 +190,7 @@ foreach ($k in $map.Keys) {
     if (-not $m.Success) { $sigBad += ("firma ilegible " + $k + ' -> ' + $target); continue }
     $typeName = $m.Groups['type'].Value
     $methodName = $m.Groups['method'].Value
-    $type = @($types | Where-Object { $_.Name -eq $typeName -and ($_.Namespace -eq 'GTASDK.Gameplay' -or $_.Namespace -eq 'GTASDK.ViceCity' -or $_.Namespace -eq 'GTASDK') })
+    $type = @($types | Where-Object { $_.Name -eq $typeName -and ($_.Namespace -eq 'GTABridge.Gameplay' -or $_.Namespace -eq 'GTABridge.ViceCity' -or $_.Namespace -eq 'GTABridge') })
     if ($type.Count -eq 0) { $sigBad += ("tipo no encontrado " + $target); continue }
     $members = @($type[0].GetMembers([Reflection.BindingFlags]'Public,Static,Instance') | Where-Object { $_.Name -eq $methodName })
     if ($members.Count -eq 0) { $sigBad += ("miembro no encontrado " + $target); continue }

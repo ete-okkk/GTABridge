@@ -1,9 +1,9 @@
 /* =====================================================================
-   GTASDK.NET — Documentación local
+   GTABridge — Documentación local
    Resaltado de código C# (tokenizador mínimo, sin dependencias).
    ===================================================================== */
 (function () {
-  var Docs = window.GTASDKDocs;
+  var Docs = window.GTABridgeDocs;
 
   var KEYWORDS = {};
   ('abstract as base bool break byte case catch char checked class const continue ' +

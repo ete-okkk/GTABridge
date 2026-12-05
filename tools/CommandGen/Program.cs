@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
-namespace GTASDK.CommandGen
+namespace GTABridge.CommandGen
 {
     internal static class Program
     {
@@ -99,10 +99,10 @@ namespace GTASDK.CommandGen
 
         private static void PrintHelp()
         {
-            Console.WriteLine("uso: GTASDK.CommandGen [--generate | --check | --refresh-data | --self-test]");
+            Console.WriteLine("uso: GTABridge.CommandGen [--generate | --check | --refresh-data | --self-test]");
             Console.WriteLine("      [--refresh-sanny] [--refresh-game] [--game-root DIR] [--objects=all]");
             Console.WriteLine();
-            Console.WriteLine("  --generate       regenera GTASDKNET/Gameplay/Generated y docs/");
+            Console.WriteLine("  --generate       regenera GTABridge/Gameplay/Generated y docs/");
             Console.WriteLine("  --check          falla si el arbol no esta regenerado (CI)");
             Console.WriteLine("  --refresh-data   descarga vc.json/enums.json y lee el juego instalado");
             Console.WriteLine("  --refresh-sanny  solo descarga vc.json/enums.json (commit fijado)");

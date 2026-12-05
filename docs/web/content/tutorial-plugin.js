@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'tutorial-plugin',
   group: 'empezar',
   title: 'Tu primer plugin (tutorial)',
@@ -24,13 +24,13 @@ ya configurado. El SDK todavía no está en nuget.org, así que se instala desde
 <code>artifacts\</code>:</p>
 ${Docs.bash`
 .\pack.ps1
-$tpl = Get-ChildItem .\artifacts\GTASDK.NET.VC.Templates.*.nupkg |
+$tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtasdk-vc-plugin -n MiPlugin --Author "tu nombre"
+dotnet new gtabridge-plugin -n MiPlugin --Author "tu nombre"
 cd MiPlugin
-Copy-Item local.props.example local.props   # edita la carpeta GTASDK.NET del juego
+Copy-Item local.props.example local.props   # edita la carpeta GTABridge del juego
 `}
 <p>Si creas el proyecto fuera del repo, añade <code>--Artifacts C:\ruta\al\SDK\artifacts</code> al
 <code>dotnet new</code> para que el <code>nuget.config</code> apunte a los paquetes locales.</p>
@@ -43,8 +43,8 @@ Copy-Item local.props.example local.props   # edita la carpeta GTASDK.NET del ju
 fachada <code>Game</code> evita tocar opcodes para lo común.</p>
 ${Docs.csharp`
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Id = "MiPlugin", Author = "tu nombre", Version = "1.0", Game = "VC")]
 public class MiPlugin : VCPlugin, IPlugin
@@ -80,8 +80,8 @@ el runtime avanza un <code>IEnumerator</code> por frame, igual que un hilo de <c
 <code>MissionScope</code> borra lo creado al salir, aunque el script falle.</p>
 ${Docs.csharp`
 using System.Collections;
-using GTASDK;
-using GTASDK.Gameplay;
+using GTABridge;
+using GTABridge.Gameplay;
 
 [PluginInfo(Id = "Demo", Author = "tu nombre", Version = "1.0", Game = "VC")]
 public sealed class Demo : Script
@@ -114,13 +114,13 @@ plugin. No hay que tocar <code>main.scm</code> ni instalar CLEO.</p>
 ${Docs.bash`
 dotnet build -t:Deploy
 `}
-<p><code>Deploy</code> copia el <code>MiPlugin.net.dll</code> <b>y</b> el <code>GTASDKNET.dll</code>
+<p><code>Deploy</code> copia el <code>MiPlugin.net.dll</code> <b>y</b> el <code>GTABridge.dll</code>
 recién compilado a la carpeta de plugins. Cierra el juego antes de desplegar.</p>
 
 <h2>Paso 5 — Prueba</h2>
 <ol>
   <li>Arranca <code>gta-vc.exe</code> desde su carpeta.</li>
-  <li>En el log (<code>GTASDK.NET\\logs\\</code>) debe aparecer <code>loaded MiPlugin</code>.</li>
+  <li>En el log (<code>GTABridge\\logs\\</code>) debe aparecer <code>loaded MiPlugin</code>.</li>
   <li>Entra en partida: verás el HUD; <b>F5</b> lo alterna. El <code>Demo</code> crea el ped a los
       pocos segundos y lo limpia a los 15.</li>
 </ol>
@@ -128,17 +128,17 @@ recién compilado a la carpeta de plugins. Cierra el juego antes de desplegar.</
 <div class="callout danger">
   <span class="callout-title">Si el plugin “desaparece”</span>
   Casi siempre es un <code>MissingMethodException</code> en el constructor: el
-  <code>GTASDKNET.dll</code> desplegado es viejo respecto al plugin. Vuelve a desplegar ambos.
+  <code>GTABridge.dll</code> desplegado es viejo respecto al plugin. Vuelve a desplegar ambos.
 </div>
 
 <h2>Paso 6 — Sin la fachada (API nativa)</h2>
 <p>Si necesitas dibujar con la fuente del juego o leer estado que la fachada no expone, puedes usar
-las clases de <code>GTASDK.ViceCity</code> directamente desde un <code>VCPlugin</code> clásico:</p>
+las clases de <code>GTABridge.ViceCity</code> directamente desde un <code>VCPlugin</code> clásico:</p>
 ${Docs.csharp`
 using System;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 [PluginInfo(Author = "tu nombre", Version = "1.0")]
 public class MiPlugin : VCPlugin

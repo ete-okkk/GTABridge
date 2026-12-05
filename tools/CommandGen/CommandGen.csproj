@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Generador del catalogo de comandos de GTASDK.Gameplay.
+    Generador del catalogo de comandos de GTABridge.Gameplay.
 
     Igual que tools/Generator: es una herramienta de desarrollo net8, no forma parte
-    del SDK (net48, x86) ni se referencia desde GTASDKNET.dll. Los ficheros que emite
+    del SDK (net48, x86) ni se referencia desde GTABridge.dll. Los ficheros que emite
     se commitean y la CI comprueba que estan al dia.
   -->
   <PropertyGroup>
@@ -15,8 +15,8 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <AssemblyName>GTASDK.CommandGen</AssemblyName>
-    <RootNamespace>GTASDK.CommandGen</RootNamespace>
+    <AssemblyName>GTABridge.CommandGen</AssemblyName>
+    <RootNamespace>GTABridge.CommandGen</RootNamespace>
   </PropertyGroup>
 
 </Project>

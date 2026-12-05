@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-input',
   group: 'referencia',
   title: 'Input: teclado y mando',
@@ -7,7 +7,7 @@ GTASDKDocs.page({
   tags: ['input', 'teclado', 'keyboard', 'cpad', 'ckeys', 'ccontrollerstate', 'iskeyjustpressed', 'keys', 'mando', 'referencia'],
   body: `
 <h1>Input</h1>
-<p class="lead">Para leer input del jugador, GTASDK.NET usa el estado interno del juego
+<p class="lead">Para leer input del jugador, GTABridge usa el estado interno del juego
 (<code>CPad</code>), no <code>GetKeyState</code> de Windows. Así el input respeta la configuración
 del juego y funciona con mando.</p>
 

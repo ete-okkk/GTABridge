@@ -1,0 +1,183 @@
+using System;
+using System.Threading;
+using GTABridge.ViceCity;
+
+namespace GTABridge.Gameplay
+{
+    /// <summary>
+    /// Thread, clock and pool plumbing shared by the whole <c>GTABridge.Gameplay</c> layer.
+    /// It is internal on purpose: a mod should never need to call it.
+    /// </summary>
+    internal static class GameplayRuntime
+    {
+        private static int _gameThreadId;
+
+        // Only a real game event sets this. EnsureGameThread also adopts the first caller (so
+        // pure C# tests keep working), but that adoption must NOT make the runtime think the
+        // engine is alive: a test host has no gta-vc.exe behind the hardcoded addresses, and
+        // reading them is an uncatchable access violation.
+        private static volatile bool _attached;
+
+        static GameplayRuntime()
+        {
+            // Both events run on the game thread. The first one to fire tells us which thread
+            // owns the native calls; after that, an off-thread command is a bug we can report.
+            GameEvents.GameProcess += CaptureGameThread;
+            GameEvents.RestartGame += CaptureGameThread;
+        }
+
+        private static void CaptureGameThread()
+        {
+            if (_gameThreadId == 0)
+                _gameThreadId = Thread.CurrentThread.ManagedThreadId;
+            _attached = true;
+        }
+
+        /// <summary>
+        /// True once a real game event has told the runtime which thread owns the engine.
+        /// Pure C# tests stay unattached and never call game memory by accident: adopting a
+        /// thread (see <see cref="EnsureGameThread"/>) only enables the thread check.
+        /// </summary>
+        public static bool IsAttached
+        {
+            get { return _attached; }
+        }
+
+        /// <summary>
+        /// Fails (Debug) or warns once (Release) when a native game call comes from a thread
+        /// that is not the game thread. Before the first game event the owner is unknown, so
+        /// the first caller is adopted: this also keeps the pure C# tests working.
+        /// </summary>
+        public static void EnsureGameThread()
+        {
+            int current = Thread.CurrentThread.ManagedThreadId;
+            if (_gameThreadId == 0)
+            {
+                _gameThreadId = current;
+                return;
+            }
+
+            if (current == _gameThreadId)
+                return;
+
+#if DEBUG
+            throw GameplayException.OffGameThread("GTABridge.Gameplay");
+#else
+            Diagnostics.Once("Gameplay.OffThread", LogLevel.Warn,
+                "GTABridge.Gameplay: comando llamado desde un hilo distinto al del juego. " +
+                "Los opcodes y las entidades deben ejecutarse desde OnTick/OnDraw o desde un Script.");
+#endif
+        }
+
+        private static readonly MonotonicClock Clock = new MonotonicClock();
+
+        /// <summary>
+        /// Game clock in milliseconds while the runtime is attached to the game; otherwise
+        /// <see cref="Environment.TickCount"/>, so a <see cref="Wait"/> can also be unit-tested.
+        /// It never goes backwards: loading a save zeroes <c>CTimer</c> and the first game event
+        /// switches the source, and a <see cref="Wait"/> that crossed either jump used to hang
+        /// for the whole old value (see §5.34 of docs/gameplay-implementacion.md).
+        /// </summary>
+        public static int NowMilliseconds
+        {
+            get { return Clock.Read(_attached ? CTimer.TimeInMilliseconds : Environment.TickCount); }
+        }
+
+        /// <summary>
+        /// Turns a clock that jumps backwards into a monotonically growing one, by remembering
+        /// how much it fell and adding that to every later reading.
+        /// </summary>
+        internal sealed class MonotonicClock
+        {
+            private int _last;
+            private int _offset;
+
+            public int Read(int raw)
+            {
+                if (raw < _last)
+                    _offset += _last - raw;
+
+                _last = raw;
+                return raw + _offset;
+            }
+        }
+
+        /// <summary>Pointer for an SCM ped handle, trying both handle layouts used by the builds.</summary>
+        public static CPed ResolvePed(int handle)
+        {
+            if (handle < 0)
+                return null;
+
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return null;
+
+            IntPtr pointer = pool.GetAtRef(handle);
+            if (pointer == IntPtr.Zero && handle < pool.m_nSize)
+                pointer = pool.GetAt(handle);
+
+            return pointer != IntPtr.Zero ? new CPed(pointer) : null;
+        }
+
+        /// <summary>Pointer for an SCM vehicle handle, trying both handle layouts used by the builds.</summary>
+        public static CVehicle ResolveVehicle(int handle)
+        {
+            if (handle < 0)
+                return null;
+
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return null;
+
+            IntPtr pointer = pool.GetAtRef(handle);
+            if (pointer == IntPtr.Zero && handle < pool.m_nSize)
+                pointer = pool.GetAt(handle);
+
+            return pointer != IntPtr.Zero ? new CVehicle(pointer) : null;
+        }
+
+        /// <summary>Pointer for an SCM object handle, trying both handle layouts used by the builds.</summary>
+        public static CObject ResolveObject(int handle)
+        {
+            if (handle < 0)
+                return null;
+
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return null;
+
+            IntPtr pointer = pool.GetAtRef(handle);
+            if (pointer == IntPtr.Zero && handle < pool.m_nSize)
+                pointer = pool.GetAt(handle);
+
+            return pointer != IntPtr.Zero ? new CObject(pointer) : null;
+        }
+
+        /// <summary>SCM handle for a live object, or -1 when the pointer is not in the pool.</summary>
+        public static int HandleFor(CObject obj)
+        {
+            if (obj == null || !obj.IsValid)
+                return -1;
+            CPool pool = CPools.ObjectPool;
+            return pool == null ? -1 : pool.GetRef((IntPtr)obj.BaseAddress);
+        }
+
+        /// <summary>SCM handle for a live ped, or -1 when the pointer is not in the pool.</summary>
+        public static int HandleFor(CPed ped)
+        {
+            if (ped == null || !ped.IsValid)
+                return -1;
+            CPool pool = CPools.PedPool;
+            return pool == null ? -1 : pool.GetRef((IntPtr)ped.BaseAddress);
+        }
+
+        /// <summary>SCM handle for a live vehicle, or -1 when the pointer is not in the pool.</summary>
+        public static int HandleFor(CVehicle vehicle)
+        {
+            if (vehicle == null || !vehicle.IsValid)
+                return -1;
+            CPool pool = CPools.VehiclePool;
+            return pool == null ? -1 : pool.GetRef((IntPtr)vehicle.BaseAddress);
+        }
+    }
+}

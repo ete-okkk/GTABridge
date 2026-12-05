@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 namespace VCVehicleSpawner
 {

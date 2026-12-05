@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-scripting',
   group: 'recetas',
   title: 'Opcodes desde C#',

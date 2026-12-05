@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-scripting',
   group: 'referencia',
   title: 'Scripting y opcodes',
@@ -7,15 +7,15 @@ GTASDKDocs.page({
   tags: ['scripting', 'opcode', 'scm', 'command', 'globalvar', 'localvar', 'scriptstring', 'cthescripts', 'referencia'],
   body: `
 <h1>Scripting y opcodes</h1>
-<p class="lead">GTASDK.NET puede ejecutar cualquier opcode del motor de scripting (SCM) desde C#:
+<p class="lead">GTABridge puede ejecutar cualquier opcode del motor de scripting (SCM) desde C#:
 crear coches, cambiar el clima, lanzar explosiones, leer/escribir variables globales…</p>
 
 <h2>Llamar a un opcode</h2>
 <p>Hay dos formas equivalentes. El opcode es un <code>short</code> (o el enum
 <code>ScriptCommands</code>, con ~1300 entradas).</p>
 ${Docs.csharp`
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 // 1) Directo
 Scripting.Invoke((short)ScriptCommands.ADD_EXPLOSION, x, y, z, 2, false);

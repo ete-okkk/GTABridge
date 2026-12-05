@@ -107,8 +107,8 @@ git o del entorno. `-NoFetch` sirve para trabajar sin red usando las referencias
 todos los worktrees):
 
 - **`pre-commit`**: hace `git fetch` y **bloquea el commit** si el worktree está detrás de
-  `origin/master`. Evita commitear desde una copia vieja. Escape: `GTASDK_SKIP_SYNC_HOOK=1`.
-- **`post-commit`**: avisa si el commit no está pusheado. Si defines `GTASDK_AUTOPUSH=1`, hace
+  `origin/master`. Evita commitear desde una copia vieja. Escape: `GTABRIDGE_SKIP_SYNC_HOOK=1`.
+- **`post-commit`**: avisa si el commit no está pusheado. Si defines `GTABRIDGE_AUTOPUSH=1`, hace
   `git push` automáticamente; si falla, avisa y deja el comando para reintentar.
 
 Los hooks son locales (no se commitean en `.git/hooks`), así que hay que instalarlos una vez por

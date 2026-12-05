@@ -1,10 +1,10 @@
 using System.Collections;
-using GTASDK;
-using GTASDK.Gameplay;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.Gameplay;
+using GTABridge.ViceCity;
 
 // Copia este unico fichero a la carpeta de plugins del juego
-// (...\Grand Theft Auto Vice City\GTASDK.NET) y arranca gta-vc.exe.
+// (...\Grand Theft Auto Vice City\GTABridge) y arranca gta-vc.exe.
 //
 // No hay proyecto ni build: el loader compila el .cs en memoria con Roslyn.
 // Para desactivarlo, borra el fichero y reinicia el juego.
@@ -43,7 +43,7 @@ public sealed class EjemploSuelto : Script
             ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
 
             blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
-            Text.Print("GTASDK: ejemplo suelto activo (15 s)", 5000);
+            Text.Print("GTABridge: ejemplo suelto activo (15 s)", 5000);
 
             Diagnostics.Info("ped " + ped + " con " + ped.CurrentWeapon +
                 "; blip " + blip + "; " + scope);

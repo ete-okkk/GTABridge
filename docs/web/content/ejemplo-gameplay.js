@@ -1,15 +1,15 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ejemplo-gameplay',
   group: 'ejemplos',
   title: 'VCGameplayDemo y VCGameDemo',
   order: 4,
-  summary: 'Los dos ejemplos vivos: la fachada Game y la capa de comandos GTASDK.Gameplay.',
+  summary: 'Los dos ejemplos vivos: la fachada Game y la capa de comandos GTABridge.Gameplay.',
   tags: ['ejemplo', 'mod', 'gameplay', 'missionscope', 'script', 'ped', 'car', 'blip', 'cutscene', 'territory'],
   body: `
 <h1>VCGameplayDemo y VCGameDemo</h1>
 <p class="lead">Dos ejemplos complementarios: <code>VCGameDemo</code> enseña el mínimo escrito solo
 con la fachada <code>Game</code>, y <code>VCGameplayDemo</code> ejercita la capa
-<code>GTASDK.Gameplay</code> (streaming explícito, entidades, blips, texto, esferas, territorio y
+<code>GTABridge.Gameplay</code> (streaming explícito, entidades, blips, texto, esferas, territorio y
 limpieza).</p>
 
 <h2>VCGameDemo — fachada Game</h2>
@@ -25,7 +25,7 @@ limpieza).</p>
 <code>Settings</code>. Es la mejor plantilla para un mod pequeño que no necesita secuencias con
 esperas.</p>
 
-<h2>VCGameplayDemo — GTASDK.Gameplay</h2>
+<h2>VCGameplayDemo — GTABridge.Gameplay</h2>
 <p>El arnés de la capa estilo Sanny. Sirve a la vez de ejemplo y de prueba en partida; las teclas
 están declaradas con <code>Hotkeys</code> para que el loader avise de conflictos.</p>
 <table>

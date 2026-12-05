@@ -3,7 +3,7 @@ name: CI
 # Puerta de calidad de la Fase 3: nada llega a master sin compilar, sin pasar los tests
 # y sin la referencia de la API regenerada.
 #
-# Lo que NO se construye aqui: GTASDKLoader (C++/CLI). Su .vcxproj pide el toolset v141 y
+# Lo que NO se construye aqui: GTABridgeLoader (C++/CLI). Su .vcxproj pide el toolset v141 y
 # el SDK 10.0.17763, que no estan en la imagen; se compila en local con MSBuild de VS
 # (docs/build.md). El resto (SDK + mods + tests + smoke + paquetes) si.
 
@@ -30,12 +30,12 @@ jobs:
         run: dotnet --info
 
       - name: Build SDK, samples, tests and smoke
-        run: dotnet build GTASDK.NET.Managed.slnf -c Release --nologo -warnaserror
+        run: dotnet build GTABridge.Managed.slnf -c Release --nologo -warnaserror
 
       # Los tests que necesitan gta-vc.exe (fingerprint, bytes de las funciones) se
       # saltan solos cuando no hay juego instalado: en el runner no lo hay.
       - name: Test
-        run: dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=tests.trx"
+        run: dotnet test GTABridge.Tests\GTABridge.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=tests.trx"
 
       - name: API reference is up to date
         shell: pwsh
@@ -67,7 +67,7 @@ jobs:
         run: |
           dotnet run --project tools\Generator -c Release -- --check
           if ($LASTEXITCODE -ne 0) {
-            Write-Host "GTASDKNET/Generated no esta regenerado: corre 'dotnet run --project tools/Generator'" -ForegroundColor Red
+            Write-Host "GTABridge/Generated no esta regenerado: corre 'dotnet run --project tools/Generator'" -ForegroundColor Red
             exit 1
           }
 
@@ -94,7 +94,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: GTASDKNET.Tests/TestResults/**/*.trx
+          path: GTABridge.Tests/TestResults/**/*.trx
           if-no-files-found: ignore
 
       - name: Upload packages

@@ -1,0 +1,99 @@
+using System;
+using System.IO;
+using GTABridge;
+using Xunit;
+
+namespace GTABridge.Tests
+{
+    /// <summary>
+    /// Build detection. The cases that do not need the game run always; the fingerprint
+    /// and image-byte checks only run when a real gta-vc.exe is available
+    /// (GTABRIDGE_VC_EXE, or the standard install path).
+    /// </summary>
+    public class GameInfoTests
+    {
+        [Fact]
+        public void UnknownExecutableIsNotMistakenForAGame()
+        {
+            GameInfo.DetectFrom(Path.Combine(Environment.SystemDirectory, "notepad.exe"));
+
+            Assert.Null(GameInfo.Game);
+            Assert.Equal(GTAVersion.UNKNOWN, GameInfo.Version);
+            Assert.False(GameInfo.IsRecognised);
+        }
+
+        [Fact]
+        public void MissingPathAndNullDoNotThrow()
+        {
+            GameInfo.DetectFrom(@"C:\does\not\exist\gta-vc.exe");
+            Assert.Equal(GTAVersion.UNKNOWN, GameInfo.Version);
+
+            GameInfo.DetectFrom(null);
+            Assert.Equal(GTAVersion.UNKNOWN, GameInfo.Version);
+        }
+
+        [Fact]
+        public void TryReadImageBytesRejectsBadInput()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            byte[] data;
+
+            Assert.False(GameInfo.TryReadImageBytes(null, 0x4A4410, 5, out data));
+            Assert.False(GameInfo.TryReadImageBytes(exe, 0x4A4410, 0, out data));
+
+            // 0x10 is inside the PE header, not in a mapped section.
+            Assert.False(GameInfo.TryReadImageBytes(exe, 0x10, 5, out data));
+        }
+
+        [Fact]
+        public void DetectsTheReferenceViceCityBuild()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return; // no game on this machine (CI): nothing to detect
+
+            GameInfo.DetectFrom(exe);
+
+            Assert.Equal(GTAGame.ViceCity, GameInfo.Game);
+            Assert.Equal(GTAVersion.ViceCity10en, GameInfo.Version);
+            Assert.Equal(3088896L, GameInfo.FileSize);
+            Assert.Equal(0x2F4042u, GameInfo.PeChecksum);
+            Assert.Equal(0x614000u, GameInfo.PeSizeOfImage);
+            Assert.True(GameInfo.IsFingerprintExact);
+            Assert.True(GameInfo.IsRecognised);
+        }
+
+        [Fact]
+        public void HookedFunctionsStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            // Entry points of the nine hooked functions: 8 start with push reg (0x53),
+            // InitialiseGame starts with push imm32 (0x68).
+            int[] hooked =
+            {
+                0x4A5C40, 0x4A49E0, 0x4A4410, 0x44FED0, 0x450330,
+                0x4A6190, 0x5566E0, 0x557320, 0x4A4850
+            };
+
+            foreach (int address in hooked)
+            {
+                byte[] bytes;
+                bool read = GameInfo.TryReadImageBytes(exe, address, 5, out bytes);
+
+                Assert.True(read, "could not read 0x" + address.ToString("X"));
+                Assert.Equal(5, bytes.Length);
+                Assert.True(bytes[0] == 0x53 || bytes[0] == 0x68,
+                    "unexpected prologue at 0x" + address.ToString("X"));
+            }
+
+            // CTheScripts::IsPlayerOnAMission is polled, not hooked: cmp [abs], imm32.
+            byte[] mission;
+            Assert.True(GameInfo.TryReadImageBytes(exe, 0x44FE30, 6, out mission));
+            Assert.Equal(0x83, mission[0]);
+            Assert.Equal(0x3D, mission[1]);
+        }
+    }
+}

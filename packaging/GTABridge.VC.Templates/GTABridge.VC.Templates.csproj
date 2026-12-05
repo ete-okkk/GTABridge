@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Paquete `GTABridge.VC.Templates`: la plantilla `dotnet new gtabridge-plugin`.
+
+    Uso:
+      dotnet new install artifacts\GTABridge.VC.Templates.<version>.nupkg
+      dotnet new gtabridge-plugin -n MiMod
+    (parametros opcionales Author y Artifacts; Artifacts apunta a los .nupkg locales)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>true</IsPackable>
+
+    <!-- Es un paquete de contenido: no aporta ensamblados ni dependencias. -->
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- dev.ps1 es contenido de la plantilla (se copia al proyecto), no un script de instalacion. -->
+    <NoWarn>$(NoWarn);NU5110;NU5111;NU5128</NoWarn>
+
+    <!-- Sin esto NuGet omite .gitignore (empieza por punto) del paquete. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <PackageId>GTABridge.VC.Templates</PackageId>
+    <Title>Plantilla de GTABridge para GTA Vice City</Title>
+    <Description>Plantilla `dotnet new` para crear un plugin de GTA Vice City 1.0 EN con GTABridge.</Description>
+    <Authors>ete-okkk</Authors>
+    <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
+    <PackageTags>gta;vice-city;modding;template;dotnet-new</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ete-okkk/GTABridge</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ete-okkk/GTABridge</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageType>Template</PackageType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Los bin/obj locales de la plantilla no viajan al paquete. -->
+    <Content Include="..\..\templates\gtabridge-plugin\**\*" PackagePath="content/"
+             Exclude="..\..\templates\gtabridge-plugin\bin\**;..\..\templates\gtabridge-plugin\obj\**" />
+    <None Update="README.md" Pack="true" PackagePath="" />
+    <None Include="..\..\assets\icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\THIRD-PARTY.md" Pack="true" PackagePath="THIRD-PARTY.md" Visible="false" />
+  </ItemGroup>
+
+</Project>

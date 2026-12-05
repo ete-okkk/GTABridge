@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'ref-dibujo',
   group: 'referencia',
   title: 'Dibujo: fuente, sprites y D3D8',
@@ -31,10 +31,10 @@ private void OnHud()
     CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);
     var blanco = new CRGBA(255, 255, 255, 255);
     CFont.SetColor(ref blanco);
-    CFont.PrintString(40, 60, "GTASDK.NET");
+    CFont.PrintString(40, 60, "GTABridge");
 
     // Medir para centrar (OJO: sentence = true para medir la línea completa)
-    float w = CFont.GetStringWidth("GTASDK.NET", true);
+    float w = CFont.GetStringWidth("GTABridge", true);
     CFont.PrintString((CScreen.Width - w) / 2, 90, "centrado");
 
     // Con fondo (recuadro)
@@ -91,7 +91,7 @@ float zoom = m.MapZoom;
 <h2>D3D8Overlay — dibujo con Direct3D 8</h2>
 <p>VC es D3D8. El overlay expone el <code>IDirect3DDevice8*</code> del juego y engancha
 <code>EndScene</code>/<code>Present</code>. Está <b>desactivado por defecto</b>: actívalo con
-<code>GTASDK_D3D8_OVERLAY=1</code> o con el marcador <code>d3d8_overlay.on</code>. Desde
+<code>GTABRIDGE_D3D8_OVERLAY=1</code> o con el marcador <code>d3d8_overlay.on</code>. Desde
 <code>EndScene</code> la escena sigue abierta: es el sitio para dibujar <b>encima de todo</b>.</p>
 ${Docs.csharp`
 D3D8Overlay.EndScene += () =>
@@ -116,8 +116,8 @@ if (D3D8Overlay.Installed) { IntPtr dev = D3D8Overlay.GetDevice(); }
   <span class="callout-title">Overlay + Windowed Mode</span>
   Un mod <i>Windowed Mode</i> que recrea el device al redimensionar dispara un AV en la ruta de
   teardown del juego. El overlay está <b>desactivado por defecto</b>; solo se activa con
-  <code>GTASDK_D3D8_OVERLAY=1</code> o el marcador <code>d3d8_overlay.on</code> junto a
-  <code>GTASDKNET.dll</code>. Para forzarlo off: <code>=0</code> o <code>d3d8_overlay.off</code>.
+  <code>GTABRIDGE_D3D8_OVERLAY=1</code> o el marcador <code>d3d8_overlay.on</code> junto a
+  <code>GTABridge.dll</code>. Para forzarlo off: <code>=0</code> o <code>d3d8_overlay.off</code>.
 </div>
 
 <h2>Ver también</h2>

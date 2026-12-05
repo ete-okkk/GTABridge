@@ -3,7 +3,7 @@
 Documento de referencia del overlay D3D8 del SDK: **qué hace**, **por qué está desactivado por
 defecto** y **cómo activarlo/desactivarlo**.
 
-> Archivo: `GTASDKNET/ViceCity/D3DOverlay.cs` (clase `GTASDK.ViceCity.D3D8Overlay`).
+> Archivo: `GTABridge/ViceCity/D3DOverlay.cs` (clase `GTABridge.ViceCity.D3D8Overlay`).
 
 ---
 
@@ -72,15 +72,15 @@ plugin dibuja por D3D8, y así el SDK es seguro por defecto con Windowed Mode y 
 
 Se **activa** (opt-in, leído una vez por proceso) con **cualquiera** de estas dos:
 
-1. **Variable de entorno** `GTASDK_D3D8_OVERLAY` con valor `1`, `on` o `true`.
-2. **Fichero marcador** `d3d8_overlay.on` en la carpeta donde está `GTASDKNET.dll`
-   (normalmente `…\Grand Theft Auto Vice City\GTASDK.NET\`).
+1. **Variable de entorno** `GTABRIDGE_D3D8_OVERLAY` con valor `1`, `on` o `true`.
+2. **Fichero marcador** `d3d8_overlay.on` en la carpeta donde está `GTABridge.dll`
+   (normalmente `…\Grand Theft Auto Vice City\GTABridge\`).
 
-Y se **fuerza a desactivado** con `GTASDK_D3D8_OVERLAY=0`/`off`/`false` o con el marcador
+Y se **fuerza a desactivado** con `GTABRIDGE_D3D8_OVERLAY=0`/`off`/`false` o con el marcador
 `d3d8_overlay.off`. Si conviven `d3d8_overlay.on` y `d3d8_overlay.off`, gana el `.off`.
 
 > La variable de entorno es la forma duradera: no se pierde al copiar/actualizar carpetas. El
-> marcador `.on` es cómodo para un A/B puntual, pero si actualizas copiando sólo `GTASDKNET.dll`
+> marcador `.on` es cómodo para un A/B puntual, pero si actualizas copiando sólo `GTABridge.dll`
 > sobre una carpeta limpia **desaparece** y el overlay vuelve a estar desactivado.
 >
 > Cuando el juego corre bajo un *shim* de compatibilidad (`apphelp.dll`), el log añade
@@ -93,37 +93,37 @@ Y se **fuerza a desactivado** con `GTASDK_D3D8_OVERLAY=0`/`off`/`false` o con el
 
 ```powershell
 # Opción A: variable de entorno (sesión actual; la más duradera entre actualizaciones)
-$env:GTASDK_D3D8_OVERLAY = "1"
+$env:GTABRIDGE_D3D8_OVERLAY = "1"
 
 # Opción B: fichero marcador
-New-Item -ItemType File -Force "C:\Program Files (x86)\Grand Theft Auto Vice City\GTASDK.NET\d3d8_overlay.on"
+New-Item -ItemType File -Force "C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge\d3d8_overlay.on"
 ```
 
 ### Desactivarlo
 
 ```powershell
 # Opción A: borrar el marcador (o no crearlo)
-Remove-Item "C:\Program Files (x86)\Grand Theft Auto Vice City\GTASDK.NET\d3d8_overlay.on" -ErrorAction SilentlyContinue
+Remove-Item "C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge\d3d8_overlay.on" -ErrorAction SilentlyContinue
 
 # Opción B: variable de entorno explícita
-$env:GTASDK_D3D8_OVERLAY = "0"
+$env:GTABRIDGE_D3D8_OVERLAY = "0"
 
 # Opción C: marcador de bloqueo (gana sobre d3d8_overlay.on)
-New-Item -ItemType File -Force "C:\Program Files (x86)\Grand Theft Auto Vice City\GTASDK.NET\d3d8_overlay.off"
+New-Item -ItemType File -Force "C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge\d3d8_overlay.off"
 ```
 
 Después, **reinicia el juego** (el estado se lee una vez al arrancar).
 
 Cuando esté activo, la consola mostrará algo como
 `D3D8 overlay installed (device 0x…).`; si está desactivado,
-`disabled by default; renderer hooks not installed. Set GTASDK_D3D8_OVERLAY=1 or create d3d8_overlay.on next to GTASDKNET.dll to enable it.`
+`disabled by default; renderer hooks not installed. Set GTABRIDGE_D3D8_OVERLAY=1 or create d3d8_overlay.on next to GTABridge.dll to enable it.`
 
 ---
 
 ## 4. Uso desde un plugin
 
 ```csharp
-using GTASDK.ViceCity;
+using GTABridge.ViceCity;
 
 // Dibujar un rectángulo sobre la escena (se guarda/restaura el estado del device).
 D3D8Overlay.EndScene += device => D3D8Overlay.FillRect(20, 20, 200, 50, unchecked((int)0xA0FF00FF));

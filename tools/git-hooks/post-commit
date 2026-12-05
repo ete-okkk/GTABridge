@@ -1,29 +1,29 @@
 #!/bin/sh
-# GTASDK.NET: recuerda publicar el commit (o lo publica si GTASDK_AUTOPUSH=1).
+# GTABridge: recuerda publicar el commit (o lo publica si GTABRIDGE_AUTOPUSH=1).
 # Instalado por: .\sync.ps1 -InstallHooks
 
-[ "$GTASDK_SKIP_SYNC_HOOK" = "1" ] && exit 0
+[ "$GTABRIDGE_SKIP_SYNC_HOOK" = "1" ] && exit 0
 
 upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)
 if [ -z "$upstream" ]; then
-    echo "GTASDK.NET: rama sin upstream. Ejecuta .\\sync.ps1 -SetUpstream" >&2
+    echo "GTABridge: rama sin upstream. Ejecuta .\\sync.ps1 -SetUpstream" >&2
     exit 0
 fi
 
 ahead=$(git rev-list --count "$upstream"..HEAD 2>/dev/null || echo 0)
 if [ "${ahead:-0}" -gt 0 ]; then
-    if [ "$GTASDK_AUTOPUSH" = "1" ]; then
+    if [ "$GTABRIDGE_AUTOPUSH" = "1" ]; then
         # La rama local puede llamarse distinto que el upstream (p.ej. ete-okkk/SDK ->
         # origin/master): empujar con el refspec explicito, no con `git push` a secas.
         up_remote=${upstream%%/*}
         up_branch=${upstream#*/}
         if git push "$up_remote" "HEAD:$up_branch" --quiet; then
-            echo "GTASDK.NET: commit publicado en $upstream." >&2
+            echo "GTABridge: commit publicado en $upstream." >&2
         else
-            echo "GTASDK.NET: push fallo; ejecuta .\\sync.ps1 -Push tras sincronizar." >&2
+            echo "GTABridge: push fallo; ejecuta .\\sync.ps1 -Push tras sincronizar." >&2
         fi
     else
-        echo "GTASDK.NET: $ahead commit(s) sin pushear. Ejecuta .\\sync.ps1 -Push" >&2
+        echo "GTABridge: $ahead commit(s) sin pushear. Ejecuta .\\sync.ps1 -Push" >&2
     fi
 fi
 

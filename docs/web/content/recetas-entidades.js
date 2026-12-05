@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'recetas-entidades',
   group: 'recetas',
   title: 'Iterar entidades y encontrar la más cercana',
@@ -14,7 +14,7 @@ las que están en un <b>radio</b>.</p>
 <p>Cada tipo de entidad tiene un pool en <code>CPools</code>. Se itera por índice y se descartan los
 slots libres con <code>IsFreeSlotAtIndex</code>.</p>
 ${Docs.csharp`
-using GTASDK.ViceCity;
+using GTABridge.ViceCity;
 
 // Todos los vehículos del juego
 CPool pool = CPools.VehiclePool;

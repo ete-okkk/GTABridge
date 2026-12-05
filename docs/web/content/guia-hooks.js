@@ -1,4 +1,4 @@
-GTASDKDocs.page({
+GTABridgeDocs.page({
   id: 'guia-hooks',
   group: 'guias',
   title: 'Guía de hooks',
@@ -8,7 +8,7 @@ GTASDKDocs.page({
   body: `
 <h1>Guía de hooks</h1>
 <p class="lead">Un <i>hook</i> (detour) intercepta una función del juego para ejecutar tu código
-antes o después. GTASDK.NET usa EasyHook y te da acceso al <b>original</b> mediante un trampolín.</p>
+antes o después. GTABridge usa EasyHook y te da acceso al <b>original</b> mediante un trampolín.</p>
 
 <h2>Hook básico con HookEx</h2>
 ${Docs.csharp`
@@ -49,7 +49,7 @@ private static void OnSetHealth(IntPtr _this, float health)
 <p>Instalar un detour desde <b>dentro de otro hook</b> (por ejemplo desde el <code>Tick</code> o el
 <code>ctor</code> de un plugin que corre dentro del hook del juego) hacía que EasyHook se bloqueara en su
 <i>barrera ACL</i> y el hook quedara inerte. El SDK lo resuelve: <code>HookEx</code> construye y activa el
-detour en un <b>hilo dedicado</b> (<code>GTASDK.HookInstaller</code>) y espera al llamante, así que es
+detour en un <b>hilo dedicado</b> (<code>GTABridge.HookInstaller</code>) y espera al llamante, así que es
 síncrono y seguro desde cualquier sitio.</p>
 
 <div class="callout info">

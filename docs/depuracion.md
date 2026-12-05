@@ -1,4 +1,4 @@
-# Depurar un plugin de GTASDK.NET
+# Depurar un plugin de GTABridge
 
 Una AV nativa (`0xC0000005`) **no la captura `try/catch`** en .NET Framework 4 (regla 13 de
 [`gotchas.md`](gotchas.md)). Por eso el SDK está pensado para dejar rastro antes de que el proceso
@@ -7,13 +7,13 @@ artefactos para el fallo nativo.
 
 ## 0. Antes de tocar el depurador
 
-1. **Compila en `Debug` y despliega**: los `.pdb` de `GTASDKNET.dll` y de tu `X.net.dll` se copian a
+1. **Compila en `Debug` y despliega**: los `.pdb` de `GTABridge.dll` y de tu `X.net.dll` se copian a
    la carpeta de plugins. Sin ellos, el depurador solo enseña direcciones.
 2. **Arranca el juego desde su carpeta** (no desde otro directorio de trabajo): así encuentra
-   `models/`, `audio/` y la carpeta `GTASDK.NET`.
-3. **Confirma que el SDK cargó**. En `GTASDK.NET\logs\gtasdk-<fecha>.log` debe estar la cabecera con
+   `models/`, `audio/` y la carpeta `GTABridge`.
+3. **Confirma que el SDK cargó**. En `GTABridge\logs\gtabridge-<fecha>.log` debe estar la cabecera con
    la versión, el fingerprint `exact` y la lista de plugins. Si no aparece nada, mira
-   `%TEMP%\GTASDK.NET.startup.log` (traza de arranque, se reescribe en cada inicio).
+   `%TEMP%\GTABridge.startup.log` (traza de arranque, se reescribe en cada inicio).
 
 ```powershell
 # Bucle normal: compila, despliega y relanza al guardar
@@ -26,7 +26,7 @@ artefactos para el fallo nativo.
 .\dev.ps1 -Once -Smoke
 
 # Smoke guiado: checklist + evidencia de guardar/cargar, cutscene y Wasted/Busted
-$env:GTASDK_SMOKE = 'guided'
+$env:GTABRIDGE_SMOKE = 'guided'
 .\dev.ps1
 ```
 
@@ -73,7 +73,7 @@ frames de `Memory.CallFunction`.
 | HUD | `OnDraw`/`DrawHud` | Igual: rompe solo cuando `Game.Input.IsKeyJust(...)` sea true |
 | Arranque | Constructor del plugin, `PluginInit` | Corre una sola vez, antes de que haya partida |
 | Eventos | Handler de `GameEvents.Wasted`, `RestartGame`… | Útil para guardado/cutscene |
-| Wrapper nativo | El método de `GTASDK.ViceCity` que llama | Comprueba antes los punteros: un `null` aquí es una AV, no una excepción |
+| Wrapper nativo | El método de `GTABridge.ViceCity` que llama | Comprueba antes los punteros: un `null` aquí es una AV, no una excepción |
 
 Un breakpoint en `OnTick` **congela el juego**, no la consola. Si el juego se queda en negro con el
 depurador parado, es lo esperado: pulsa *Continuar*.
@@ -102,7 +102,7 @@ El orden de investigación es siempre el mismo:
 
 ## 4. Minidump y artefactos del crash
 
-Con `GTASDK_MINIDUMP` activado (por defecto), una AV deja en `GTASDK.NET\logs\` una carpeta
+Con `GTABRIDGE_MINIDUMP` activado (por defecto), una AV deja en `GTABridge\logs\` una carpeta
 `crash-<AAAAMMDD-HHMMSS>\` con:
 
 | Fichero | Contenido |
@@ -116,37 +116,37 @@ Para analizarlo: *Archivo → Abrir → Archivo* en VS, o `windbg -z dump.dmp`. 
 El dump es `MiniDumpNormal`: tienes pilas y módulos, pero **no** memoria completa, así que los
 locales pueden faltar. Para eso está el breadcrumb y el log, no el dump.
 
-`GTASDK_MINIDUMP=0` desactiva la escritura si otro depurador ya está enganchado o si el disco está
+`GTABRIDGE_MINIDUMP=0` desactiva la escritura si otro depurador ya está enganchado o si el disco está
 lleno.
 
 ## 5. Bisección sin borrar archivos
 
 | Variable | Efecto |
 |---|---|
-| `GTASDK_SAFEMODE=1` | Carga el SDK pero **no instala hooks ni plugins**. Separa "falla el SDK" de "falla un mod" |
-| `GTASDK_DISABLE=MiMod,OtroMod` | Omite esos plugins (por `Id` o nombre de clase). El resto carga normal |
-| `GTASDK_TRACE_OPCODES=1` | Breadcrumb con el número de opcode antes de cada comando de `GTASDK.Gameplay`: el dump/log dice **qué opcode** cayó, no solo qué método |
-| `GTASDK_LOGLEVEL=Debug` | Añade detalle de settings, hooks y carga |
-| `GTASDK_LOGLEVEL=Trace` | Todo; útil para ver el orden exacto de eventos |
-| `GTASDK_LOG=0` | Sin fichero (solo consola) |
-| `GTASDK_LOGDIR=<ruta>` | Cambia la carpeta del log |
-| `GTASDK_CONSOLE=0` | No abre la consola del SDK |
-| `GTASDK_ALLOWPATCHEDEXE=1` | Permite instalar hooks con un ejecutable que no coincide con el fingerprint (solo para diagnosticar) |
+| `GTABRIDGE_SAFEMODE=1` | Carga el SDK pero **no instala hooks ni plugins**. Separa "falla el SDK" de "falla un mod" |
+| `GTABRIDGE_DISABLE=MiMod,OtroMod` | Omite esos plugins (por `Id` o nombre de clase). El resto carga normal |
+| `GTABRIDGE_TRACE_OPCODES=1` | Breadcrumb con el número de opcode antes de cada comando de `GTABridge.Gameplay`: el dump/log dice **qué opcode** cayó, no solo qué método |
+| `GTABRIDGE_LOGLEVEL=Debug` | Añade detalle de settings, hooks y carga |
+| `GTABRIDGE_LOGLEVEL=Trace` | Todo; útil para ver el orden exacto de eventos |
+| `GTABRIDGE_LOG=0` | Sin fichero (solo consola) |
+| `GTABRIDGE_LOGDIR=<ruta>` | Cambia la carpeta del log |
+| `GTABRIDGE_CONSOLE=0` | No abre la consola del SDK |
+| `GTABRIDGE_ALLOWPATCHEDEXE=1` | Permite instalar hooks con un ejecutable que no coincide con el fingerprint (solo para diagnosticar) |
 
-Empieza por `GTASDK_SAFEMODE=1`. Si con safe mode no falla y con un solo plugin sí, el culpable está
+Empieza por `GTABRIDGE_SAFEMODE=1`. Si con safe mode no falla y con un solo plugin sí, el culpable está
 identificado sin tocar el juego. El log dice qué plugins se omitieron y por qué.
 
 ## 6. Fallos frecuentes y qué mirar
 
 | Síntoma | Causa probable | Dónde mirar |
 |---|---|---|
-| El juego arranca pero el SDK no hace nada | Fingerprint distinto (no es VC 1.0 EN) o `.asi` no cargado | Cabecera del log y `%TEMP%\GTASDK.NET.startup.log` |
+| El juego arranca pero el SDK no hace nada | Fingerprint distinto (no es VC 1.0 EN) o `.asi` no cargado | Cabecera del log y `%TEMP%\GTABridge.startup.log` |
 | `MiMod` no aparece en el log | El DLL no se llama `MiMod.net.dll`, `MinSdk` es mayor o lo omite una dependencia | Log de `PluginsLoader` |
-| `MissingMethodException` al cargar | Plugin compilado contra un SDK más nuevo que el desplegado | Recompila el mod **con** `-t:Deploy` (copia `GTASDKNET.dll`) |
+| `MissingMethodException` al cargar | Plugin compilado contra un SDK más nuevo que el desplegado | Recompila el mod **con** `-t:Deploy` (copia `GTABridge.dll`) |
 | Nada de HUD ni teclas | El plugin no implementa `IPlugin` o se desactivó en runtime | Log y `GameEvents.IsPluginEnabled` |
 | Cuelgue al guardar/cargar o en cutscene | Ruta poco ejercitada; breadcrumb del último evento | Log + smoke guiado |
 | Funciona sin depurador y falla con él | Cambio de tiempos: el bug es una carrera | Log con `Trace`, no el depurador |
-| La consola no sale | `GTASDK_CONSOLE=0` o el juego se lanzó sin consola | Variable de entorno |
+| La consola no sale | `GTABRIDGE_CONSOLE=0` o el juego se lanzó sin consola | Variable de entorno |
 
 ## 7. Qué adjuntar a un reporte
 

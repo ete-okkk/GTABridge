@@ -1,6 +1,6 @@
 using System.Windows.Forms;
-using GTASDK;
-using GTASDK.ViceCity;
+using GTABridge;
+using GTABridge.ViceCity;
 
 namespace VCGameDemo
 {
@@ -24,7 +24,7 @@ namespace VCGameDemo
     ///   <item><b>Shift+F6</b>: heals the player to full health.</item>
     /// </list>
     /// </summary>
-    [PluginInfo(Author = "GTASDK.NET", Version = "1.0.0", Id = "VCGameDemo", Game = "VC",
+    [PluginInfo(Author = "GTABridge", Version = "1.0.0", Id = "VCGameDemo", Game = "VC",
         Hotkeys = "F6,Shift+F6",
         Description = "Ejemplo minimo usando solo la fachada Game.")]
     public class GameDemoPlugin : VCPlugin, IPlugin

@@ -1,6 +1,6 @@
 # Arquitectura y estado del proyecto
 
-> Documento de trabajo para agentes y mantenedores de GTASDK.NET.
+> Documento de trabajo para agentes y mantenedores de GTABridge.
 > Lo esencial (mapa, comandos y reglas duras) está en [`AGENTS.md`](../AGENTS.md); las trampas
 > conocidas, en [`gotchas.md`](gotchas.md); la cobertura clase por clase con offsets y
 > direcciones, en [`cobertura-vc.md`](cobertura-vc.md).
@@ -8,13 +8,13 @@
 ## 1. Mapa del repo (no pierdas tiempo explorando)
 
 ```
-GTASDK.NET.sln / GTASDK.NET.Managed.slnf
-GTASDKNET/                 ← el SDK (net48, x86, SDK-style)
+GTABridge.sln / GTABridge.Managed.slnf
+GTABridge/                 ← el SDK (net48, x86, SDK-style)
   Base/                    ← Memory, PluginsLoader, SourceCompiler, *Plugin, eventos, fachada Game, math
   ViceCity/                ← clases VC escritas a mano
   SanAndreas/  III/        ← vacíos y CONGELADOS (no se tocan)
   Generated/ViceCity/      ← partial classes de offsets (generado; no editar a mano)
-GTASDKLoader/              ← C++/CLI, DllMain → hilo → GTASDK.Main.Init (NO CAMBIAR sin motivo)
+GTABridgeLoader/              ← C++/CLI, DllMain → hilo → GTABridge.Main.Init (NO CAMBIAR sin motivo)
 VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/  ← mods de ejemplo (en .slnf)
 VCVBExample/ IIIExample/ SAExample/                           ← legacy/congelados (fuera de .slnf)
 docs/                      ← documentación (índice en AGENTS.md)
@@ -31,59 +31,59 @@ Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión
 Directory.Build.targets    ← target `Deploy` de los mods del repo (único camino a la carpeta del juego)
 dev.ps1                    ← bucle de desarrollo: vigila, compila, despliega y relanza el juego
 pack.ps1 / release.ps1     ← paquetes NuGet; tests + zip instalable (+ tag / borrador de release)
-packaging/                 ← csproj de los paquetes; packaging/GTASDK.NET.VC/build/ = props/targets del .nupkg
-templates/gtasdk-vc-plugin/ ← plantilla `dotnet new gtasdk-vc-plugin` (fuente del paquete de plantillas)
-GTASDKNET.Tests/           ← tests xUnit fuera del juego (net48, x86)
-GTASDKNET.Smoke/           ← plugin de verificación en partida (GTASDK_SMOKE=1/guided, F7)
-tools/Generator/           ← genera GTASDKNET\Generated desde spec JSON (net8; fuera del .slnf)
-tools/CommandGen/          ← genera el catálogo de GTASDK.Gameplay (net8; fuera del .slnf)
+packaging/                 ← csproj de los paquetes; packaging/GTABridge.VC/build/ = props/targets del .nupkg
+templates/gtabridge-plugin/ ← plantilla `dotnet new gtabridge-plugin` (fuente del paquete de plantillas)
+GTABridge.Tests/           ← tests xUnit fuera del juego (net48, x86)
+GTABridge.Smoke/           ← plugin de verificación en partida (GTABRIDGE_SMOKE=1/guided, F7)
+tools/Generator/           ← genera GTABridge\Generated desde spec JSON (net8; fuera del .slnf)
+tools/CommandGen/          ← genera el catálogo de GTABridge.Gameplay (net8; fuera del .slnf)
 .github/workflows/ci.yml   ← CI: build + tests + docs al día + Generated al día + paquetes
 .github/workflows/pages.yml ← publica docs/web en GitHub Pages (cuando el repo sea público)
 local.props                ← overrides de la máquina (gitignored, ver local.props.example)
 ```
 
-**Flujo de arranque:** `GTASDKLoader.dll` (inyectado) → `GTASDK.Main.Init()` → `PluginsLoader` (lee `<carpeta>\*.net.dll`, `*.cs`, `*.vb`) → `PluginInit()` 1× por tipo base → ctor de cada plugin → hook de tick → evento `GameTicking`.
+**Flujo de arranque:** `GTABridgeLoader.dll` (inyectado) → `GTABridge.Main.Init()` → `PluginsLoader` (lee `<carpeta>\*.net.dll`, `*.cs`, `*.vb`) → `PluginInit()` 1× por tipo base → ctor de cada plugin → hook de tick → evento `GameTicking`.
 
 **Despliegue real (importante):**
-- **Una sola variable**: `GameFolder` = `GTASDK_GAME_FOLDER` o `local.props` (raíz, gitignored). Es la **carpeta de plugins** (`<juego>\GTASDK.NET`), no la raíz del juego.
-- `Build` **no** toca el juego; `Deploy` copia (`dotnet build -t:Deploy`). El runtime (`GTASDKNET.dll` + `EasyHook*` + `System.*`) se despliega una sola vez, desde `GTASDKNET`; cada plugin copia su `X.net.dll` y la copia recién compilada de `GTASDKNET.dll`.
+- **Una sola variable**: `GameFolder` = `GTABRIDGE_GAME_FOLDER` o `local.props` (raíz, gitignored). Es la **carpeta de plugins** (`<juego>\GTABridge`), no la raíz del juego.
+- `Build` **no** toca el juego; `Deploy` copia (`dotnet build -t:Deploy`). El runtime (`GTABridge.dll` + `EasyHook*` + `System.*`) se despliega una sola vez, desde `GTABridge`; cada plugin copia su `X.net.dll` y la copia recién compilada de `GTABridge.dll`.
 - El juego carga `*.net.dll` (convención: **el plugin precompilado debe llamarse `X.net.dll`**), o fuentes `.cs`/`.vb` compiladas en caliente.
 
 ---
 
 ## 2. Compilar (obligatorio leer)
 
-Los proyectos gestionados (`GTASDKNET` + `VCTest`, `VCVehicleSpawner`, `VCTrainer`,
+Los proyectos gestionados (`GTABridge` + `VCTest`, `VCVehicleSpawner`, `VCTrainer`,
 `VCGameDemo`, `VCGameplayDemo`) son **SDK-style** (`Microsoft.NET.Sdk`): los `.cs` se incluyen solos,
 las dependencias son `PackageReference` y no queda ninguna ruta de máquina en el repo.
 
 ```powershell
-dotnet build GTASDK.NET.Managed.slnf              # SDK + mods + tests + smoke (Debug)
-dotnet build GTASDK.NET.Managed.slnf -c Release   # Release
-dotnet build GTASDK.NET.Managed.slnf -t:Deploy    # compila y copia a GameFolder
+dotnet build GTABridge.Managed.slnf              # SDK + mods + tests + smoke (Debug)
+dotnet build GTABridge.Managed.slnf -c Release   # Release
+dotnet build GTABridge.Managed.slnf -t:Deploy    # compila y copia a GameFolder
 .\dev.ps1                                         # vigila + compila + despliega + relanza el juego
 .\pack.ps1                                        # paquetes NuGet en artifacts\ (Fase 2)
-dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj # tests fuera del juego (Fase 3)
-dotnet run --project tools\Generator              # regenera GTASDKNET\Generated\ViceCity
+dotnet test GTABridge.Tests\GTABridge.Tests.csproj # tests fuera del juego (Fase 3)
+dotnet run --project tools\Generator              # regenera GTABridge\Generated\ViceCity
 dotnet run --project tools\Generator -- --check   # falla si Generated/ no está al día (CI)
-dotnet run --project tools\CommandGen             # regenera el catálogo de GTASDK.Gameplay
+dotnet run --project tools\CommandGen             # regenera el catálogo de GTABridge.Gameplay
 dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no está al día (CI)
 .\release.ps1 -Version 1.2.0                       # tests + paquetes + zip (Fase 3)
 ```
 
-- **`GTASDK.NET.Managed.slnf`** = la solución sin `GTASDKLoader` (C++/CLI). Es lo que se construye
+- **`GTABridge.Managed.slnf`** = la solución sin `GTABridgeLoader` (C++/CLI). Es lo que se construye
   con `dotnet build`; el loader sigue necesitando MSBuild de VS (abajo).
 - **Dos `Deploy` distintos, mismo contrato:** los mods **del repo** usan el de
-  `Directory.Build.targets` (`GTASDKDeploy=true`); un mod **externo** que referencia el paquete
-  `GTASDK.NET.VC` usa el de `packaging/GTASDK.NET.VC/build/GTASDK.NET.VC.targets`, que además
+  `Directory.Build.targets` (`GTABridgeDeploy=true`); un mod **externo** que referencia el paquete
+  `GTABridge.VC` usa el de `packaging/GTABridge.VC/build/GTABridge.VC.targets`, que además
   fuerza `X.net.dll` y copia el runtime completo. No dupliques uno dentro del otro.
-- **`pack.ps1`** compila `GTASDKNET` en Release con documentación XML y empaqueta
-  `GTASDK.NET.VC` + `GTASDK.NET.VC.Templates`. La plantilla vive en `templates/gtasdk-vc-plugin/`
+- **`pack.ps1`** compila `GTABridge` en Release con documentación XML y empaqueta
+  `GTABridge.VC` + `GTABridge.VC.Templates`. La plantilla vive en `templates/gtabridge-plugin/`
   y se prueba con `dotnet new install .\artifacts\...nupkg`; el proyecto generado trae un
   `nuget.config` que apunta a `..\artifacts` (el SDK aún no está en nuget.org).
 - **`Deploy`** es el único camino a la carpeta del juego y **no** se ejecuta al compilar. Destino:
-  `GameFolder` = variable de entorno **`GTASDK_GAME_FOLDER`** o `local.props` en la raíz (gitignored;
-  copiar de `local.props.example`). Apunta a la **carpeta de plugins** (`<juego>\GTASDK.NET`).
+  `GameFolder` = variable de entorno **`GTABRIDGE_GAME_FOLDER`** o `local.props` en la raíz (gitignored;
+  copiar de `local.props.example`). Apunta a la **carpeta de plugins** (`<juego>\GTABridge`).
   Sin ninguna de las dos, `Deploy` falla con un mensaje claro (no hay rutas cableadas).
 - **El targeting pack de .NET Framework 4.8 SÍ está instalado** (lo trae VS 18), así que **NO hace
   falta `TargetFrameworkRootPath`**. *Sólo si en otra máquina falta el pack* (`MSB3644`): instalar el
@@ -98,7 +98,7 @@ dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no est
   tras un debounce, recompila, **cierra `gta-vc.exe` antes de copiar** (mantiene los DLL bloqueados),
   despliega y relanza. Deriva el ejecutable de la carpeta padre de `GameFolder`.
   `-Once -NoLaunch` para CI/pruebas, `-NoRestart` para cerrar el juego a mano (Enter reintenta el
-  deploy) y `-Smoke` para arrancar con `GTASDK_SMOKE=1`.
+  deploy) y `-Smoke` para arrancar con `GTABRIDGE_SMOKE=1`.
 - Detalle de build, despliegue y problemas conocidos: **`docs/build.md`**.
 - Versionado: `<Version>` vive en `Directory.Build.props` (`AssemblyVersion` se queda en
   `1.0.0.0` a propósito, contrato de versionado de `PLAN.md` §5). Ver
@@ -106,54 +106,54 @@ dotnet run --project tools\CommandGen -- --check  # falla si el catálogo no est
 - `IIIExample/` y `SAExample/` están **congelados**: siguen siendo old-style y no entran en el
   `.slnf` ni en CI; no se compilan ni se tocan.
 
-### Compilar el loader (`GTASDKLoader` → `GTASDKLoader.asi`)
+### Compilar el loader (`GTABridgeLoader` → `GTABridgeLoader.asi`)
 
 ```powershell
 $MSB = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
-& $MSB GTASDKLoader\GTASDKLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
+& $MSB GTABridgeLoader\GTABridgeLoader.vcxproj /p:Configuration=Debug /p:Platform=Win32 `
   /p:PlatformToolset=v145 /p:WindowsTargetPlatformVersion=10.0.26100.0 `
   /p:OutDir="$env:TEMP\opencode\loader\" /v:minimal /nologo
 ```
 
 - El vcxproj trae `PlatformToolset=v141` y SDK `10.0.17763.0`, **ninguno de los dos instalados** → hay que pasarlos a mano (sólo hay `v145` y `10.0.26100.0`). `OutDir` también, porque el del proyecto es `D:\GTAVC\` y D: no existe (aviso MSB8029 benigno).
 - `/clr` necesita `mscoree.lib` → **no generarlo ni fakearlo**: está en `C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\Lib\um\x86\mscoree.lib` (exporta `__CorDllMain@12`, exactamente lo que pide el CRT). El vcxproj lo referencia con la propiedad `NetFxSdkUm` (override: `/p:NetFxSdkUm=<dir>`).
-- Verificación: `dumpbin /imports GTASDKLoader.asi` → `mscoree.dll … _CorDllMain` **por nombre** (hint 76 = el export real de `SysWOW64\mscoree.dll`), así que resuelve en runtime.
+- Verificación: `dumpbin /imports GTABridgeLoader.asi` → `mscoree.dll … _CorDllMain` **por nombre** (hint 76 = el export real de `SysWOW64\mscoree.dll`), así que resuelve en runtime.
 
-**✅ Los csproj son SDK-style: al añadir un `.cs` bajo `GTASDKNET\` (o el mod) se compila solo.**
+**✅ Los csproj son SDK-style: al añadir un `.cs` bajo `GTABridge\` (o el mod) se compila solo.**
 Ya no hay que registrar `<Compile Include="..." />` a mano (era el trámite que quitó la Fase 1).
 
 ### Instalar en el juego (VC)
 
-El juego ya trae **Ultimate ASI Loader** (`vorbisFile.dll`, busca `*.asi` en la raíz), así que el loader va como `.asi` en la raíz. `GTASDKLoader.asi` hace `Assembly.LoadFrom("GTASDK.NET\GTASDKNET.dll")` **relativo al directorio de trabajo**, y `Main.Init` toma esa misma carpeta como carpeta de plugins → todo va junto:
+El juego ya trae **Ultimate ASI Loader** (`vorbisFile.dll`, busca `*.asi` en la raíz), así que el loader va como `.asi` en la raíz. `GTABridgeLoader.asi` hace `Assembly.LoadFrom("GTABridge\GTABridge.dll")` **relativo al directorio de trabajo**, y `Main.Init` toma esa misma carpeta como carpeta de plugins → todo va junto:
 
 ```
 C:\Program Files (x86)\Grand Theft Auto Vice City\
-├── GTASDKLoader.asi                    ← desde %TEMP%\opencode\loader\ (o OutDir del build)
-└── GTASDK.NET\
-    ├── GTASDKNET.dll                   ← GTASDKNET\bin\Debug\
+├── GTABridgeLoader.asi                    ← desde %TEMP%\opencode\loader\ (o OutDir del build)
+└── GTABridge\
+    ├── GTABridge.dll                   ← GTABridge\bin\Debug\
     ├── VCTest.net.dll                  ← VCTest\bin\Debug\  (TODO .net.dll de aquí se carga)
     ├── EasyHook.dll, EasyHook32.dll, EasyLoad32.dll
     └── System.{Buffers,Collections.Immutable,Memory,Numerics.Vectors,Runtime.CompilerServices.Unsafe}.dll
 ```
 
 - Hay que **lanzar `gta-vc.exe` desde su carpeta** (doble clic): si el CWD no contiene `gta-vc.exe`, `Managed()` deja la ruta vacía y el arranque revienta.
-- Verificación: `Main.Init` imprime `[GTASDK.NET] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded VCTest.VCTest`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
+- Verificación: `Main.Init` imprime `[GTABridge] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded VCTest.VCTest`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
 - Errores de arranque/carga van a la misma consola vía `PluginEventsManager.Report`.
 - **La consola la abre `Main.Init` (`EnsureConsole`) al principio, antes de cualquier escritura**, no el plugin: .NET cachea `Console.Out` en su primer uso con el handle vigente, así que un solo mensaje escrito mientras aún no hay consola (p.ej. el "events not installed" de `GameEvents.Install`, que corre antes de construir los plugins) deja **toda** la salida — banner incluido — pegada a un handle muerto, y sigue vacía aunque un plugin llame a `AllocConsole()` después (bug real: consola vacía en partida).
-- Traza de arranque a fichero: `%TEMP%\GTASDK.NET.startup.log` (se borra en cada arranque) → dice si `Init` corrió y hasta dónde. **Si la consola sale vacía, mirar ese fichero**: no existe = `Init` no corrió (loader/CWD); existe = ahí está el fallo.
+- Traza de arranque a fichero: `%TEMP%\GTABridge.startup.log` (se borra en cada arranque) → dice si `Init` corrió y hasta dónde. **Si la consola sale vacía, mirar ese fichero**: no existe = `Init` no corrió (loader/CWD); existe = ahí está el fallo.
 
 ### Diagnóstico y bisección (`Base/Diagnostics.cs`, Fase 0)
 
-- **Log a fichero**: `<carpeta plugins>\logs\gtasdk-<fecha>.log` (uno por sesión, se conservan los 10 últimos). Niveles `Trace/Debug/Info/Warn/Error`. `AutoFlush` en cada línea → sobrevive a un AV. `Diagnostics.Info/Warn/Error/Debug/Trace`; `Error` además **vuelca los breadcrumbs**.
+- **Log a fichero**: `<carpeta plugins>\logs\gtabridge-<fecha>.log` (uno por sesión, se conservan los 10 últimos). Niveles `Trace/Debug/Info/Warn/Error`. `AutoFlush` en cada línea → sobrevive a un AV. `Diagnostics.Info/Warn/Error/Debug/Trace`; `Error` además **vuelca los breadcrumbs**.
 - **Prefijo de plugin**: cada línea y breadcrumb sale con `[Id]` (el `Id` de `PluginInfo` o el nombre de la clase). El contexto es *thread-static* y lo pone el SDK al construir el plugin, en `OnTick`/`OnDraw`/`Shutdown` y alrededor de cada suscriptor de `GameEvents`; no cambia la firma de `Diagnostics`. `Diagnostics.PluginContext` lo expone en modo lectura.
 - **`Diagnostics.Once(clave, nivel, mensaje)`**: escribe la primera aparición y cuenta las siguientes (clave única por aviso); `OnceCount` consulta el total y `ResetOnce` lo borra. El `context.txt` del crash lista los repetidos como «Suppressed repeats».
 - **Breadcrumbs** (`Diagnostics.Breadcrumb("X: PlaceMarker")`): ring buffer de 200 en memoria, se vuelcan al log en `Error`/crash. Regla 13: **marcar ANTES** de toda llamada nativa que pueda AVAR; una AV no la captura `try/catch` en .NET 4, así que el breadcrumb es la única prueba.
 - **Minidump**: `AddVectoredExceptionHandler` + `dbghelp!MiniDumpWriteDump` (sin tocar el loader) → `logs\crash-<fecha>\{dump.dmp, session.log, context.txt}`. **Trampa resuelta**: el `ExceptionParam` de `MiniDumpWriteDump` es **`MINIDUMP_EXCEPTION_INFORMATION`** (ThreadId + `EXCEPTION_POINTERS*` + `ClientPointers=0`), **no** un `EXCEPTION_POINTERS`; pasar el struct equivocado da `FALSE` + `ERROR_PARTIAL_COPY` (299) y un `dump.dmp` de 0 bytes. Además el volcado se hace **en un hilo auxiliar** con espera acotada (20 s): en el hilo del VEH dbghelp falla.
-- **Interruptores** (leídos una vez en `Diagnostics.Init`, todos opcionales): `GTASDK_LOG=0`, `GTASDK_LOGLEVEL`, `GTASDK_LOGDIR`, `GTASDK_CONSOLE=0`, `GTASDK_SAFEMODE=1` (ni hooks ni plugins), `GTASDK_DISABLE=Id1,Id2`, `GTASDK_MINIDUMP=0`, `GTASDK_ALLOWPATCHEDEXE=1`, `GTASDK_D3D8_OVERLAY` (el overlay D3D8 está **desactivado por defecto**; `=1`/`on`/`true` o el marcador `d3d8_overlay.on` lo activan).
-- **`GTASDK_TRACE_OPCODES=1`** deja un breadcrumb con el número de opcode antes de cada comando
+- **Interruptores** (leídos una vez en `Diagnostics.Init`, todos opcionales): `GTABRIDGE_LOG=0`, `GTABRIDGE_LOGLEVEL`, `GTABRIDGE_LOGDIR`, `GTABRIDGE_CONSOLE=0`, `GTABRIDGE_SAFEMODE=1` (ni hooks ni plugins), `GTABRIDGE_DISABLE=Id1,Id2`, `GTABRIDGE_MINIDUMP=0`, `GTABRIDGE_ALLOWPATCHEDEXE=1`, `GTABRIDGE_D3D8_OVERLAY` (el overlay D3D8 está **desactivado por defecto**; `=1`/`on`/`true` o el marcador `d3d8_overlay.on` lo activan).
+- **`GTABRIDGE_TRACE_OPCODES=1`** deja un breadcrumb con el número de opcode antes de cada comando
   de `ScriptCall` (diagnóstico de AV nativa; apagado por defecto porque cuesta una cadena por
   llamada). También se puede activar en caliente con `ScriptCall.TraceOpcodes = true`.
-- **Puerta del fingerprint** (plan §2.4): si `GameInfo.Version == ViceCity10en` pero `!IsFingerprintExact` → **no instala hooks ni carga plugins** y lo dice en el log. Un `.exe` parcheado (no-CD/widescreen) conserva las direcciones: se permite con `GTASDK_ALLOWPATCHEDEXE=1` (aviso explícito). Otra build: nunca.
+- **Puerta del fingerprint** (plan §2.4): si `GameInfo.Version == ViceCity10en` pero `!IsFingerprintExact` → **no instala hooks ni carga plugins** y lo dice en el log. Un `.exe` parcheado (no-CD/widescreen) conserva las direcciones: se permite con `GTABRIDGE_ALLOWPATCHEDEXE=1` (aviso explícito). Otra build: nunca.
 - **Manifiesto**: `PluginInfo` acepta `Id`, `Name`, `Game`, `MinSdk`, `Description` y `Hotkeys` (todos opcionales; `[PluginInfo(Author, Version)]` sigue valiendo). Las reglas viven en `PluginManifest.GetSkipReason(type, game, out reason)` (público y testeado); `PluginsLoader` **avisa siempre** de lo que omite, nunca en silencio. `Hotkeys` solo documenta las teclas y hace que el loader avise al arrancar si dos plugins declaran la misma.
 - `PluginInfoAttribute` **no** puede tener el mismo nombre que un tipo delegado/campo en el mismo ámbito (`CS0102`).
 - Tests fuera del juego: `%TEMP%\opencode\phase0\Phase0Test.cs` (45 checks: log/niveles/rotación, breadcrumbs, dedupe, manifiesto, `Main.Init` en safemode, dump real forzando un AV). Se compila con Roslyn csc `/platform:x86` **copiando todos los `.dll` de `bin\Debug`** junto al `.exe` (si no, `FileNotFoundException`).
@@ -164,7 +164,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 
 ## 3. Convenciones para escribir código aquí
 
-- **Clases por juego**: `namespace GTASDK.ViceCity` / `.III` / `.SanAndreas`. Raíz `GTASDK` (`Memory`, `Scripting`, `Main`, atributos).
+- **Clases por juego**: `namespace GTABridge.ViceCity` / `.III` / `.SanAndreas`. Raíz `GTABridge` (`Memory`, `Scripting`, `Main`, atributos).
 - **Entidades = `partial class` con `public int BaseAddress`** + ctor `(IntPtr)`. Dos mitades:
   - `ViceCity/CPed.fields.cs` (mano) y `Generated/ViceCity/CPed.Fields.cs` (offsets) → **el generado usa `// Nombre at offset 0xNN`, const `_Size`, y `MethodImpl(AggressiveInlining)` en cada getter/setter**. Respeta ese patrón exacto.
   - **`Generated/` no se edita a mano**: el tipo vive en `tools/Generator/spec/<Tipo>.json` y se regenera con `dotnet run --project tools\Generator`; la CI ejecuta `-- --check` y falla si hay diff. Formato del spec en `tools/Generator/README.md`.
@@ -182,14 +182,14 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
       Hecho: nombre del exe → juego; sonda `RVA 0x267BED` (byte leído del **archivo**, nunca de la memoria del proceso) → build de VC; fingerprint (tamaño 3.088.896 + PE CheckSum `0x2F4042`) como confirmación (`IsFingerprintExact`). `GameInfo.DetectFrom(ruta)` permite detectar builds fuera del proceso (tests/tools).
       *(Decisión posterior: VC 1.0 EN es el único build soportado; la detección multi-build y los probes de III/SA quedan congelados con el resto de III/SA.)*
 - [x] Base de datos de offsets por build (JSON embebido) con acceso por símbolo: `Addr.Get("CPed::FindPlayerPed")`.
-      Hecho: `GTASDKNET/Base/offsets.json` (recurso embebido, admite comentarios `//`), parser propio de 2 niveles sin dependencias externas (evita binding failures dentro del juego). Tabla `ViceCity10en` con 72 símbolos. API: `Addr.Get/TryGet/GetOrDefault/Current/ActiveTable`; la tabla se elige por `GameInfo.Version` con fallback al default del juego.
+      Hecho: `GTABridge/Base/offsets.json` (recurso embebido, admite comentarios `//`), parser propio de 2 niveles sin dependencias externas (evita binding failures dentro del juego). Tabla `ViceCity10en` con 72 símbolos. API: `Addr.Get/TryGet/GetOrDefault/Current/ActiveTable`; la tabla se elige por `GameInfo.Version` con fallback al default del juego.
 - [ ] Migrar **todas** las direcciones hardcoded de `ViceCity/`, `Generated/`, `*Plugin.cs` y `Scripting` (p.ej. `ScriptSpace 0x821280`, `ProcessOneCommand 0x44FBE0`, tick `0x405FA0`).
       **Decisión: descartado por ahora** — el SDK usará solo `gta-vc.exe` 1.0 EN, así que las direcciones se quedan hardcodeadas. `Addr.Get` queda listo para cuando se reabra esta tarea.
 - [ ] `SignatureScanner` (AOB con `?`) como fallback de builds desconocidos.
 
 ### Fase B — Eventos de plugin-sdk
 - [x] Catálogo en `PluginEventsManager` (o `GameEvents`): `InitGame`, `GameTick` (ya existe), `Draw`/`DrawAfterFade`, `ProcessScripts`, `MissionStart/End`, `Wasted/Busted`, `Keyboard(key, up)`, `PreReset/PostReset` (D3D), `ExitGame` (liberar hooks).
-      Hecho: `GTASDKNET/Base/GameEvents.cs` (clase estática `GameEvents`), instalado por `Main.Init` **solo si** `GameInfo` dice VC 1.0 EN.
+      Hecho: `GTABridge/Base/GameEvents.cs` (clase estática `GameEvents`), instalado por `Main.Init` **solo si** `GameInfo` dice VC 1.0 EN.
       Direcciones (10en) verificadas dos veces: contra los `meta/*.h` de plugin-sdk y contra el desensamblado de `gta-vc.exe` (`dumpbin /disasm`).
       | Evento | Gancho (entrada de función, cdecl) | Momento |
       |---|---|---|
@@ -211,7 +211,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
       *(Los `PreReset`/`PostReset` pendientes aquí se resolvieron en la Fase I enganchando la vtable del device: ver más abajo.)*
 - [x] Desuscripción/limpieza y des/habilitar plugin en caliente.
       Hecho: `-=` normal de C#; `GameEvents.Enabled` (interruptor maestro), `GameEvents.SetPluginEnabled("Tipo.Plugin", false)` (omite a los suscriptores de ese tipo sin desuscribir; funciona con lambdas porque sube al tipo externo), `GameEvents.Uninstall()` (desengancha; nunca llamarse a sí mismo desde un handler).
-- Smoke test: `%TEMP%\opencode\phasea\PhaseATest.cs` → **85/85** (instalación guardada fuera del juego, idempotencia, verificación de las 10 direcciones contra el fichero, interruptores, aislamiento de excepciones, teclado con transiciones reales + 26 checks de Fase C: tamaños/layout de `CControllerState`/`CPad`/`CKeyboardState`, `IsKeyDown` contra un buffer falso en las tres zonas del teclado, round-trip de campos de `CPad`). Se compila con Roslyn csc y `/platform:x86` contra `GTASDKNET\bin\Debug\GTASDKNET.dll`.
+- Smoke test: `%TEMP%\opencode\phasea\PhaseATest.cs` → **85/85** (instalación guardada fuera del juego, idempotencia, verificación de las 10 direcciones contra el fichero, interruptores, aislamiento de excepciones, teclado con transiciones reales + 26 checks de Fase C: tamaños/layout de `CControllerState`/`CPad`/`CKeyboardState`, `IsKeyDown` contra un buffer falso en las tres zonas del teclado, round-trip de campos de `CPad`). Se compila con Roslyn csc y `/platform:x86` contra `GTABridge\bin\Debug\GTABridge.dll`.
 
 ### Fase C — Input
 - [x] `CPad` (estados de mando/teclado del juego) en vez de `GetKeyState` de Windows.
@@ -309,7 +309,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
       | `D3D8Overlay` | `GetDevice()`, `TryInstall()`, `Uninstall()`; eventos `EndScene` (se lanza **antes** del original: la escena sigue abierta → sirve para dibujar encima de todo), `Present`, `PreReset`/`PostReset`; helpers `SetRenderState`/`SetTexture`/`SetTextureStageState`/`SetVertexShader`/`DrawPrimitiveUP`/`Clear` + constantes D3D (`D3DRS_*`, `D3DFVF_*`, `D3DPT_*`…). |
       | Instalación | Un hilo propio (`VCPlugin.StartD3DOverlay`) espera a que exista el device y engancha la vtable. **No** instalar EasyHook desde dentro de otro hook (posible bloqueo en la barrera ACL de EasyHook). Sólo engancha si las entradas de la vtable caen **dentro de `d3d8.dll`** → no puede detourar código aleatorio. |
       `Reset` verificable cambiando la resolución/opciones de vídeo (dispara `PreReset`/`PostReset`) **solo si el slot 14 de la vtable apunta a `d3d8.dll`**; bajo un *shim* de compatibilidad apunta a `apphelp.dll` y el overlay lo omite (`Reset (slot 14) … is not d3d8 (apphelp.dll); skipped.`), así que ahí `EndScene`/`Present` funcionan pero los eventos de reset no se disparan. **GOTCHA**: los call-sites `[reg+0x3C]` de la zona 0x65Dxxx/0x65Exxx son objetos **raster** de RenderWare, no el device; el device se localiza por el global 0x7897A8.
-      **Hardening de `Reset` (importante)**: el teardown D3D8 de RenderWare llama directamente a `IDirect3DDevice8::Reset` (`call [device_vtable+0x38]` en `gta-vc.exe` 0x65D8D0) y después libera objetos COM globales (`0x7897A8` device, `0x7897AC`, `0x7897B0`). Un **mod Windowed Mode** que recrea el device al redimensionar la ventana provoca un AV allí (`0x65D8F9`, `mov edx,[eax]` con `[0x7897B0]` inválido) — es la ruta de teardown del juego/mod, **no** código nuestro (nuestro overlay sólo *lee* esos globales). Como el overlay engancha `Reset`, el fallo nativo aflora como *Unhandled Exception* managed. Mitigaciones aplicadas: (1) el **state block `D3DSBT_ALL`** se **libera antes** de `Reset` y se **recrea después** (`ReleaseStateBlock`/`CreateStateBlock` — un state block es un recurso del device); (2) tras `Reset` se **refresca el puntero del device** desde la global (0x7897A8) y se **re-bind**ean los métodos de dibujo (`RebindDeviceMethods`); (3) **interruptor** sin recompilar: el overlay está **DESACTIVADO por defecto** (`D3D8Overlay.RuntimeEnabled` arranca en `false`) y se activa con `GTASDK_D3D8_OVERLAY=1`/`on`/`true` **o** el fichero `d3d8_overlay.on` junto a `GTASDKNET.dll`; `=0`/`off`/`false` o `d3d8_overlay.off` lo fuerzan a off (si hay ambos marcadores gana el `.off`). El hilo de instalación se lanza siempre desde `VCPlugin.PluginInit` (una vez por proceso) pero no engancha nada si está desactivado. El smoke imprime el estado real al arrancar (`D3D8: instalado|pendiente (hilo de instalacion)|desactivado (por defecto)`); antes imprimía `overlay=False` porque leía `Installed` en el ctor, antes de que el hilo de instalación terminara.
+      **Hardening de `Reset` (importante)**: el teardown D3D8 de RenderWare llama directamente a `IDirect3DDevice8::Reset` (`call [device_vtable+0x38]` en `gta-vc.exe` 0x65D8D0) y después libera objetos COM globales (`0x7897A8` device, `0x7897AC`, `0x7897B0`). Un **mod Windowed Mode** que recrea el device al redimensionar la ventana provoca un AV allí (`0x65D8F9`, `mov edx,[eax]` con `[0x7897B0]` inválido) — es la ruta de teardown del juego/mod, **no** código nuestro (nuestro overlay sólo *lee* esos globales). Como el overlay engancha `Reset`, el fallo nativo aflora como *Unhandled Exception* managed. Mitigaciones aplicadas: (1) el **state block `D3DSBT_ALL`** se **libera antes** de `Reset` y se **recrea después** (`ReleaseStateBlock`/`CreateStateBlock` — un state block es un recurso del device); (2) tras `Reset` se **refresca el puntero del device** desde la global (0x7897A8) y se **re-bind**ean los métodos de dibujo (`RebindDeviceMethods`); (3) **interruptor** sin recompilar: el overlay está **DESACTIVADO por defecto** (`D3D8Overlay.RuntimeEnabled` arranca en `false`) y se activa con `GTABRIDGE_D3D8_OVERLAY=1`/`on`/`true` **o** el fichero `d3d8_overlay.on` junto a `GTABridge.dll`; `=0`/`off`/`false` o `d3d8_overlay.off` lo fuerzan a off (si hay ambos marcadores gana el `.off`). El hilo de instalación se lanza siempre desde `VCPlugin.PluginInit` (una vez por proceso) pero no engancha nada si está desactivado. El smoke imprime el estado real al arrancar (`D3D8: instalado|pendiente (hilo de instalacion)|desactivado (por defecto)`); antes imprimía `overlay=False` porque leía `Installed` en el ctor, antes de que el hilo de instalación terminara.
 
 ### Fase F — `Memory` ampliado
 - [ ] `Patch` con `IDisposable` (nop/jump/call con revert de bytes originales).
@@ -325,9 +325,9 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - [ ] Cierre/restauración de hooks en `ExitGame`: `GameEvents.Uninstall()` existe, pero **no** se llama desde el handler (desinstalar dentro de un hook es peligroso); falta un cierre diferido probado.
 
 ### Fase H — Tooling
-- [x] **Harness de pruebas portado al repo** como `GTASDKNET.Tests` (xUnit, net48/x86, 108 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTASDKNET.Smoke` en partida.
+- [x] **Harness de pruebas portado al repo** como `GTABridge.Tests` (xUnit, net48/x86, 108 tests; los checks que necesitan `gta-vc.exe` se saltan si no está) y `GTABridge.Smoke` en partida.
 - [x] **Generador de `Generated/`** publicado en `tools/Generator` (net8, fuera del `.slnf`): un JSON por tipo en `tools/Generator/spec/`, emisor determinista (LF y salto final) y `--check` en CI ("regenerar = diff vacío"). Reproduce byte a byte los 10 ficheros de `Generated/ViceCity`; el único cambio fue normalizar el salto de línea final. No se referencia desde el runtime.
-- [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTASDK.NET.VC` + plantilla).
+- [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTABridge.VC` + plantilla).
 - [x] README con quickstart y ejemplos reales.
 
 ## 6. Mods de ejemplo y verificación en partida
@@ -346,7 +346,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - [x] `VCTrainer/` — trainer con **HUD propio dibujado con `CFont`** cada frame desde el evento `GameEvents.Draw` (ruta HUD validada en la Fase E, Bloque 5). Proyecto independiente (`VCTrainer.net.dll`), añadido a la solución. Menú de **12 opciones** que ejercitan subsistemas distintos: hora (`CClock.SetGameClock`), clima (`CWeather.ForceWeatherNow`), salud/chaleco (`CPed.Health`/`Armour`), búsqueda (`CPlayerPed.SetWantedLevel`/`GetWantedLevel`), dinero (`CPlayerInfo.Money`), cámara (`CCamera.CamShake`), explosión (`CWorld.TriggerExplosion`), blip (`CRadar.ShowRadarMarker`), sprint infinito (`CPlayerInfo.InfiniteSprint`) y teletransporte (`CPlaceable.pos`). **Teclas**: **F12** = siguiente opción, **F4** = ejecutar (F1-F3 replay; F5-F7 spawner; F8-F11 VCTest → sin colisiones). **Validado en partida** (log con las 12 opciones). **Correcciones aplicadas tras probar**: (1) **búsqueda** — `CPlayerPed::GetWantedLevel` (0x599B20) es en realidad `CWanted::GetWantedLevel` (`mov eax,[ecx+0x20]`, `m_nWantedLevel` @ +0x20); llamado sobre el ped leía basura (`CPlayerPed+0x20`) → siempre 0. Ahora se lee/escribe vía `ped.Wanted` (`CWanted`). (2) **blip** — `CRadar::ShowRadarMarker` dibuja un marcador de mundo, no un blip persistente → `CRadar.SetCoordBlip(BLIP_COORD, …)` (asigna un `tRadarTrace` en 0x7D7D38, visible en radar/mapa); **además** había un bug de ABI: `SetCoordBlip`/`SetShortRangeCoordBlip`/`ShowRadarMarker` pasan `CVector` **por valor** (plugin-sdk dice `CVector const&`) → corregido en `CRadar.cs`. (3) **cam shake** — `CCamera::CamShake` (0x46FF21) escala la fuerza **según la distancia** al punto `(x,y,z)` → con `(0,0,0)` no se notaba; ahora se pasa la posición del jugador. (4) **explosión** — `CWorld::TriggerExplosion` recorre sectores y **solo afecta a entidades dentro del radio** (en calle vacía = nada) → ahora se usa el opcode de script **`ADD_EXPLOSION` (0x20C)** vía `Scripting.Invoke`, que crea la explosión visible.
   **HUD estilo GTA VC**: panel **centrado** en pantalla con **fondo** (doble borde **rosa + cian** sobre fondo morado semitransparente, todo vía `CSprite2d::DrawRect` 0x577B00, la misma función que el juego usa en `CFont::PrintString` para los recuadros de subtítulo) y fuente **`FONT_HEADING`** (`eFontStyle.FONT_HEADING`) para el título. La geometría se adapta a la resolución: `CScreen.MaximumWidth/Height` (= `RsGlobal`, que RenderWare inicializa a 640x448 y el modo de vídeo actualiza a la resolución real) y todo se escala por `H/448`; el centrado del texto se calcula con `CFont::GetStringWidth` (medición manual, `SetCentreOff`). Tamaño y paleta configurables con las constantes `HudScaleX/HudScaleY/HudPad/HudLineH` y los campos `_colXxx`. **Tecla `H`**: mostrar/ocultar el HUD. **GOTCHA**: `CFont::GetStringWidth` (0x550650) con 2º arg `false` **se detiene en el primer espacio** (mide sólo la primera palabra) → hay que pasar **`true`** para medir la línea completa.
 
-- [x] `VCTerritory/` — **retirado como mod de ejemplo.** Su mecánica (límites, dueño, captura por permanencia y blip) vive ahora en `GTASDK.Gameplay.Territory` / `TerritoryManager`, y `VCGameplayDemo` la probó con **T** hasta la 0.8.1. El proyecto salió de `.sln`, `.slnf`, del despliegue y de los paquetes. Lo que sigue es documentación histórica y sirve de plano para recuperar el overlay de radar/mapa como ayuda de renderizado opcional.
+- [x] `VCTerritory/` — **retirado como mod de ejemplo.** Su mecánica (límites, dueño, captura por permanencia y blip) vive ahora en `GTABridge.Gameplay.Territory` / `TerritoryManager`, y `VCGameplayDemo` la probó con **T** hasta la 0.8.1. El proyecto salió de `.sln`, `.slnf`, del despliegue y de los paquetes. Lo que sigue es documentación histórica y sirve de plano para recuperar el overlay de radar/mapa como ayuda de renderizado opcional.
   **Teclas**: **F9** = mostrar/ocultar overlay (radar + mapa) · **F10** = recolocar el territorio como cuadrado de 180×180 alrededor del jugador (nombre = zona actual) · **F11** = usar la **zona REAL del juego** (`CTheZones`) bajo el jugador. Entra en el territorio morado y quédate 12 s → se captura (pasa a cian, +$3000, explosión, partículas y coche de tu banda).
   - **Dibujo en radar y mapa**: el overlay se dibuja desde **`GameEvents.DrawHud`** (que engancha `CHud::Draw` 0x557320 y se lanza **después** del HUD → queda encima del radar/mapa). También se dejan hooks propios a **`CRadar::DrawMap` 0x4C5C60** / **`CRadar::DrawRadarMap` 0x4C17C0** con `Memory.HookEx` como respaldo, con un guard de "una vez por frame" (`CTimer::FrameCounter` 0xA0D898). **GOTCHA**: los hooks propios a funciones *llamadas desde dentro de `CHud::Draw`* no llegaban a dispararse (hook anidado dentro del hook de `CHud::Draw` de `GameEvents`) → usar la infraestructura de `GameEvents` es el camino fiable.
   - **GOTCHA `CTheZones::FindInformationZoneForPosition` (0x4DD160)**: devuelve un **PUNTERO** al `CZone` (no un índice) — p.ej. `0x862658 = 0x862508 + 6*0x38` = `&InfoZoneArray[6]`. Hay que validar la dirección (`VirtualQuery`) antes de leer el nombre.
@@ -371,10 +371,10 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 | 0 — diagnóstico | hecha | `Base/Diagnostics.cs`, `tools/CrashTest/`, `docs/reportar-bug.md` |
 | 1 — build moderno | hecha | csproj SDK-style, `Directory.Build.props/.targets`, `.slnf` |
 | 2 — distribución | hecha | `pack.ps1`, `packaging/`, `templates/`, `docs/instalacion.md` |
-| 3 — tests + CI | hecha | `GTASDKNET.Tests/`, `GTASDKNET.Smoke/`, `.github/workflows/ci.yml`, `release.ps1` |
+| 3 — tests + CI | hecha | `GTABridge.Tests/`, `GTABridge.Smoke/`, `.github/workflows/ci.yml`, `release.ps1` |
 | 4 — API de entrada | hecha | `Base/Game*.cs`, `Base/IPlugin.cs`, `Base/Settings.cs`, `Base/PluginGraph.cs`, `docs/fachada-game.md` |
-| 5 — símbolos + codegen | hecha | `tools/Generator/`, `GTASDKNET/Generated/` |
-| 6 — rendimiento | hecha | eventos sin asignaciones (`Base/InvocationListCache.cs`, `Base/FunctionPointerCache.cs`), Roslyn fuera de proceso (`Base/SourceCompiler.cs`), medida en partida (`GTASDKNET.Smoke`) |
+| 5 — símbolos + codegen | hecha | `tools/Generator/`, `GTABridge/Generated/` |
+| 6 — rendimiento | hecha | eventos sin asignaciones (`Base/InvocationListCache.cs`, `Base/FunctionPointerCache.cs`), Roslyn fuera de proceso (`Base/SourceCompiler.cs`), medida en partida (`GTABridge.Smoke`) |
 | 7 — documentación | hecha | `AGENTS.md` partido, `docs/` y `docs/web`, Pages desde CI |
 | 8 — experiencia de modder | M1–M3 validadas en partida | `dev.ps1`, `Settings.Reload`, `docs/depuracion.md` |
 
@@ -389,7 +389,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   el hilo del juego, desde `OnTick` o tras una tecla, nunca desde el watcher.
 - **`docs/web` como artefacto**: mientras Pages no esté disponible para el repo privado, la CI sube
   `docs/web` como `api-site`; el workflow `pages.yml` publica solo cuando el repo sea público.
-- La validación manual de guardado/cutscene/Wasted la cubre el **smoke guiado** (`GTASDK_SMOKE=guided`,
+- La validación manual de guardado/cutscene/Wasted la cubre el **smoke guiado** (`GTABRIDGE_SMOKE=guided`,
   M2): no fuerza el estado del juego, imprime el checklist y registra los eventos que el jugador
   provoca, para adjuntarlos a un reporte.
 
@@ -412,7 +412,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   alocaba una `Delegate[]` en **cada** raise de **cada** evento por frame. El delegado del evento es
   inmutable, así que la instancia es la clave (cambia al suscribir/desuscribir); la caché es
   `[ThreadStatic]`, con tope de 128 entradas y comparador por referencia. Medido en
-  `GTASDKNET.Tests/AllocationTests.cs`: **0 B/evento** con 3 suscriptores (antes ~24 B).
+  `GTABridge.Tests/AllocationTests.cs`: **0 B/evento** con 3 suscriptores (antes ~24 B).
 - **Delegados nativos cacheados** (`Base/FunctionPointerCache.cs`): `Memory.CallFunction<T>` llamaba a
   `Marshal.GetDelegateForFunctionPointer` en cada uso, y eso crea un delegado nuevo (más su stub de
   marshalling) por llamada: `CFont.PrintString`, `CFont.GetStringWidth`, `CSprite2d.DrawRect`,
@@ -420,19 +420,19 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   (tipo de delegado, dirección) en un diccionario `[ThreadStatic]` (tope 256 entradas), y
   `CallVirtualFunction` re-lee el slot de la vtable y cachea por la dirección destino (un vtable
   parcheado se sigue respetando). Medido: **0 B/llamada** (antes ~40 B).
-- **Benchmark en partida**: `GTASDKNET.Smoke` mide las asignaciones gestionadas de 120 frames de
+- **Benchmark en partida**: `GTABridge.Smoke` mide las asignaciones gestionadas de 120 frames de
   juego real (tras 60 de warmup y sólo cuando ya terminaron las comprobaciones) con
   `GC.GetAllocatedBytesForCurrentThread()` y las reporta como `asignaciones en juego: N B en 120
   frames (X B/frame)`. Es la cifra que incluye el SDK + el HUD de los mods cargados. La puerta es
-  **< 64 KB/frame** (se puede apretar con `GTASDK_SMOKE_MAX_ALLOC_KB`); la referencia medida es
+  **< 64 KB/frame** (se puede apretar con `GTABRIDGE_SMOKE_MAX_ALLOC_KB`); la referencia medida es
   **3.176 B/frame** con seis plugins, y el log imprime el presupuesto junto a la medida. Una
   regresión por frame (array o `string` reconstruido) se ve como decenas de KB.
 - **Roslyn fuera de proceso** (`SourceCompiler`): las fuentes `.cs` en caliente ya **no** están
-  limitadas a C# 5. `SourceCompiler` busca, por orden, `GTASDK_CSC` (override), el `csc.exe` de
+  limitadas a C# 5. `SourceCompiler` busca, por orden, `GTABRIDGE_CSC` (override), el `csc.exe` de
   Roslyn de Visual Studio/MSBuild (`…\MSBuild\Current\Bin\Roslyn\csc.exe`, corre sobre .NET
   Framework) y el `csc.dll` del .NET SDK (vía `dotnet exec`, el más nuevo). Compila a un `.dll`
   temporal con `/langversion:latest`, lo carga con `Assembly.Load(bytes)` y borra el directorio.
-  Como el assembly cargado desde bytes no tiene un directorio junto al que probar `GTASDKNET.dll`,
+  Como el assembly cargado desde bytes no tiene un directorio junto al que probar `GTABridge.dll`,
   `SourceCompiler` registra un `AssemblyResolve` que devuelve el propio SDK; sin él
   `Assembly.GetTypes()` lanza `ReflectionTypeLoadException` y la fuente en caliente no carga.
   `PluginsLoader` reporta los `LoaderExceptions` y conserva los tipos que sí se pudieron cargar.
@@ -446,9 +446,9 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 ### Fase 2 — detalles que no son obvios
 
 - **Dos `Deploy`, mismo contrato.** El del repo (`Directory.Build.targets`) sirve a los mods del
-  ejemplo y copia solo el plugin + `GTASDKNET.dll`. El del paquete
-  (`packaging/GTASDK.NET.VC/build/GTASDK.NET.VC.targets`) copia **todo** el output (plugin,
-  `GTASDKNET.dll`, `EasyHook*.dll`, `System.*.dll`) porque un mod externo no tiene el runtime
+  ejemplo y copia solo el plugin + `GTABridge.dll`. El del paquete
+  (`packaging/GTABridge.VC/build/GTABridge.VC.targets`) copia **todo** el output (plugin,
+  `GTABridge.dll`, `EasyHook*.dll`, `System.*.dll`) porque un mod externo no tiene el runtime
   desplegado. No metas uno dentro del otro.
 - **GOTCHA: en el primer `dotnet build` los `.props`/`.targets` del paquete aún no existen.**
   MSBuild restaura y evalúa en la misma pasada, así que el `nuget.g.props` todavía no está. Por eso
@@ -460,7 +460,7 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   `.props` no basta si el proyecto ya definió `AssemblyName` en su csproj.
 - **GOTCHA: las nativas de EasyHook no viajan solas.** El paquete de EasyHook 2.7.7097 las trae como
   `content`, que `PackageReference` ignora. `pack.ps1` las mete en `build/native/` y el target
-  `_GTASDKCopyNativeRuntime` las copia a `$(TargetDir)`. Sin `EasyHook32.dll` los hooks no arrancan.
+  `_GTABridgeCopyNativeRuntime` las copia a `$(TargetDir)`. Sin `EasyHook32.dll` los hooks no arrancan.
 - **GOTCHA: MSBuild build server.** Si reempaquetas con la **misma versión** y pruebas en el mismo
   proyecto, el server reutiliza la evaluación vieja del paquete: `dotnet build-server shutdown` +
   borrar `obj/` (o subir la versión). No es un problema del usuario final.
@@ -472,10 +472,10 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 
 ### Fase 3 — detalles que no son obvios
 
-- **`GTASDKNET.Tests` (xUnit, net48, x86, 108 tests):** `dotnet test GTASDKNET.Tests\GTASDKNET.Tests.csproj`.
+- **`GTABridge.Tests` (xUnit, net48, x86, 108 tests):** `dotnet test GTABridge.Tests\GTABridge.Tests.csproj`.
   Porta los checks de los harnesses de `%TEMP%` que no necesitan el juego (memoria, layouts,
   SCM, math, `Addr`, manifiesto, diagnóstico, `SourceCompiler`). Los que sí necesitan el
-  ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTASDK_VC_EXE` y, si no
+  ejecutable (fingerprint, bytes de las funciones enganchadas) buscan `GTABRIDGE_VC_EXE` y, si no
   está, la ruta típica; sin juego **se saltan** (la CI no tiene VC). La CI los trata igual.
 - **GOTCHA: `Marshal.GetDelegateForFunctionPointer` sobre una dirección NO mapeada produce una
   AV (0xC0000005) en el acto**, no un error gestionado. Muchos wrappers (`CQuaternion`, `CWheel`…)
@@ -497,29 +497,29 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - **`-warnaserror` limpio:** los 11 `CS0108` que había (constantes `_Size` y `Hook`/`Construct`
   ocultando los de la clase base) se resolvieron con `new`. La CI compila con
   `-warnaserror`; no reintroduzcas ocultaciones sin `new`.
-- **`GTASDKNET.Smoke`** sustituye el "probar a mano bloque por bloque" para lo que solo se ve en
+- **`GTABridge.Smoke`** sustituye el "probar a mano bloque por bloque" para lo que solo se ve en
   partida: cuenta eventos por frame (`GameTick`, `GameProcess`, `Draw`, `DrawHud`,
   `ProcessScripts`), comprueba el overlay D3D8 (`EndScene`/`Present`) y crea **un vehículo de cada
   subtipo** vía `CVehicle.Create` (`landstal`/`pcj600`/`speeder`/`maverick`/`chopper`/`deaddodo`;
   regla dura 12) y valida `CMessages` (utilidades de cadena + que `AddBigMessage`/`AddMessage`
   conservan el puntero de nuestro buffer persistente) y mide las asignaciones de 120 frames reales
   (tras 60 de warmup), todo al log.
-  Se activa con `GTASDK_SMOKE=1` (a los ~60 frames de estar jugando) o con **F7**. El veredicto
+  Se activa con `GTABRIDGE_SMOKE=1` (a los ~60 frames de estar jugando) o con **F7**. El veredicto
   `SMOKE OK`/`SMOKE FAIL` **sale al final**, después de la sonda de asignaciones (avisa antes con
   `midiendo asignaciones: …`): hay que dejar el juego corriendo unos segundos tras la última
   comprobación. Lo que no se puede automatizar sin tocar la partida del jugador (guardar/cargar,
   cutscenes, wasted/busted) se lista en el log como manual.
-  `GTASDK_SMOKE=guided` **no ejecuta la batería**: imprime el checklist y registra lo que el jugador
+  `GTABRIDGE_SMOKE=guided` **no ejecuta la batería**: imprime el checklist y registra lo que el jugador
   hace (`RestartGame`, `MissionStart/End`, transiciones de `CCutsceneMgr.Running` y del estado del
   jugador, `Wasted`/`Busted`) y avisa cuando aparece un `GTAVCsf#.b` recién escrito (guardado hecho
   con el menú, CLEO o un mod; el smoke no guarda). En ese modo **F7** muestra el estado acumulado y
   `Shutdown` escribe el resumen; es la evidencia que se adjunta a un bug de guardado/cutscene.
 - **CI** (`.github/workflows/ci.yml`, `windows-latest`): build del `.slnf` + tests + smoke con
   `-warnaserror`, `dotnet test`, `gen-api.js` **y fallo si `api.json`/`api-data.js` cambian**, y
-  `pack.ps1` con los `.nupkg` como artefacto. `GTASDKLoader` **no** se compila en CI (`v141` y
+  `pack.ps1` con los `.nupkg` como artefacto. `GTABridgeLoader` **no** se compila en CI (`v141` y
   `10.0.17763.0` no están en la imagen).
 - **`release.ps1 -Version X.Y.Z`**: exige árbol limpio y `master`, pasa los tests, empaqueta,
-  deja `artifacts\GTASDK.NET.VC-<versión>.zip` (runtime + loader si existe + mods) y con `-Tag`
+  deja `artifacts\GTABridge.VC-<versión>.zip` (runtime + loader si existe + mods) y con `-Tag`
   crea `vX.Y.Z` (`-Publish` añade el borrador con `gh`). La puerta en partida sigue siendo humana.
 
 ### Fase 4 — detalles que no son obvios
@@ -551,7 +551,7 @@ Doc para el modder: **`docs/fachada-game.md`**.
   es **un solo suscriptor** llamando a N plugins (el aislamiento de `SafeInvoke` no basta ahí).
 - **`Settings.Get<T>()`** deduce el id del **ensamblado donde está declarada la clase de ajustes**
   (`typeof(T).Assembly`, `MiMod.net` → `MiMod`), no de la pila: `GetCallingAssembly` depende del
-  inlining y devolvería `GTASDKNET` si el JIT no inlinea `Get<T>()`. Si la clase vive en otro
+  inlining y devolvería `GTABridge` si el JIT no inlinea `Get<T>()`. Si la clase vive en otro
   ensamblado, `Settings.Get<T>("MiMod")`. El JSON se parsea con un lector propio
   (`Base/Json.cs`, admite comentarios) porque dentro del juego una dependencia que no resuelve es
   un `FileNotFoundException` en el arranque. Un fichero mal formado o una clave desconocida se
@@ -561,12 +561,12 @@ Doc para el modder: **`docs/fachada-game.md`**.
   dependientes) y luego orden estable por prioridad con la regla "dependencia antes que
   dependiente". Una dependencia de sí mismo se ignora (typo, no deadlock).
 - **Ejemplo del criterio de aceptación**: `VCGameDemo/` (F6 = dinero + blip, Shift+F6 = curar),
-  escrito solo con `Game.*` + `Settings`, desplegado por el `Deploy` normal. `GTASDKNET.Smoke`
+  escrito solo con `Game.*` + `Settings`, desplegado por el `Deploy` normal. `GTABridge.Smoke`
   comprueba la fachada y el ciclo `IPlugin` en partida (`CheckLifecycle`/`CheckFacade`).
 
 ## 8. Alcance
 
-GTASDK.NET se mantiene **solo para GTA Vice City 1.0 EN**. GTA III y San Andreas quedan
+GTABridge se mantiene **solo para GTA Vice City 1.0 EN**. GTA III y San Andreas quedan
 **congelados** hasta nuevo aviso: `IIIExample/` y `SAExample/` se conservan como referencia
-histórica, no se compilan en `.slnf` ni en CI, y no se aceptan cambios en `GTASDKNET/III` ni en
-`GTASDKNET/SanAndreas`.
+histórica, no se compilan en `.slnf` ni en CI, y no se aceptan cambios en `GTABridge/III` ni en
+`GTABridge/SanAndreas`.
