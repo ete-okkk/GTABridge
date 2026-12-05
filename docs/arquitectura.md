@@ -428,6 +428,10 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
   Roslyn de Visual Studio/MSBuild (`…\MSBuild\Current\Bin\Roslyn\csc.exe`, corre sobre .NET
   Framework) y el `csc.dll` del .NET SDK (vía `dotnet exec`, el más nuevo). Compila a un `.dll`
   temporal con `/langversion:latest`, lo carga con `Assembly.Load(bytes)` y borra el directorio.
+  Como el assembly cargado desde bytes no tiene un directorio junto al que probar `GTASDKNET.dll`,
+  `SourceCompiler` registra un `AssemblyResolve` que devuelve el propio SDK; sin él
+  `Assembly.GetTypes()` lanza `ReflectionTypeLoadException` y la fuente en caliente no carga.
+  `PluginsLoader` reporta los `LoaderExceptions` y conserva los tipos que sí se pudieron cargar.
   **A propósito NO se carga Roslyn dentro de `gta-vc.exe`**: sus dependencias
   (`System.Collections.Immutable`, `System.Memory`, `System.Runtime.CompilerServices.Unsafe`)
   chocarían sin binding redirects (no hay `gta-vc.exe.config`) y reventaría el arranque. Si no hay

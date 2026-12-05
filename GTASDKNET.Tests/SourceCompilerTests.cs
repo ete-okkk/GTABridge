@@ -162,6 +162,11 @@ public class ModernPlugin : VCPlugin
             Assembly assembly = CompileSource(source, "EjemploSuelto.cs");
             Assert.NotNull(assembly);
 
+            // GetTypes() is what PluginsLoader calls; a missing dependency in the compiled
+            // assembly shows up here as ReflectionTypeLoadException.
+            Type[] types = assembly.GetTypes();
+            Assert.Contains(types, type => type.FullName == "EjemploSuelto");
+
             Type plugin = assembly.GetType("EjemploSuelto");
             Assert.NotNull(plugin);
             Assert.Equal(typeof(Script), plugin.BaseType);

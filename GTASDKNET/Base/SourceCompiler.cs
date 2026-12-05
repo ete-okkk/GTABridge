@@ -38,6 +38,35 @@ namespace GTASDK
             VB
         }
 
+        /// <summary>
+        /// A hot source is compiled against the SDK file but loaded from the in-memory bytes,
+        /// so the CLR cannot probe <c>GTASDKNET.dll</c> next to the temporary assembly (the SDK
+        /// lives in the plugins folder and was loaded by the mixed-mode loader, not by name).
+        /// Without this handler <see cref="Assembly.GetTypes"/> fails with a
+        /// <see cref="ReflectionTypeLoadException"/> and the plugin never loads.
+        /// </summary>
+        static SourceCompiler()
+        {
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveSdkAssembly;
+        }
+
+        private static Assembly ResolveSdkAssembly(object sender, ResolveEventArgs args)
+        {
+            Assembly sdk = typeof(SourceCompiler).Assembly;
+            AssemblyName requested;
+            try
+            {
+                requested = new AssemblyName(args.Name);
+            }
+            catch (Exception)
+            {
+                return null; // malformed request: let the CLR report its own error
+            }
+
+            return string.Equals(requested.Name, sdk.GetName().Name,
+                StringComparison.OrdinalIgnoreCase) ? sdk : null;
+        }
+
         /// <summary>Maximum time a compiler process is given before it is killed.</summary>
         private const int CompilerTimeoutMilliseconds = 120000;
 

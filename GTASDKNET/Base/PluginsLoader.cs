@@ -106,9 +106,23 @@ namespace GTASDK
                 {
                     types = assembly.GetTypes();
                 }
+                catch (ReflectionTypeLoadException ex)
+                {
+                    // "One or more types could not be loaded" says nothing useful on its own;
+                    // LoaderExceptions names the missing assembly/type.
+                    foreach (Exception loaderException in ex.LoaderExceptions)
+                    {
+                        if (loaderException != null)
+                            PluginEventsManager.Report(assembly.GetName().Name, loaderException);
+                    }
+
+                    // Keep the types that did load: one broken type must not hide the rest.
+                    types = ex.Types == null
+                        ? new Type[0]
+                        : ex.Types.Where(type => type != null).ToArray();
+                }
                 catch (Exception ex)
                 {
-                    // ReflectionTypeLoadException: report and keep whatever we could load.
                     PluginEventsManager.Report(assembly.GetName().Name, ex);
                     continue;
                 }

@@ -184,8 +184,10 @@ con evidencia).
   hechos (2026-12-05): `.\pack.ps1 -Version 1.3.0`, `dotnet new gtasdk-vc-plugin -n Prueba` →
   `dotnet build` → `-t:Deploy` contra una carpeta temporal (copia `Prueba.net.dll` + runtime) y
   `examples/EjemploSuelto.cs` compilado contra el paquete 1.3.0, con test nuevo en
-  `SourceCompilerTests`. Ambos están desplegados en el juego: **falta la pasada en partida** (G del
-  template y el ejemplo automático) y adjuntar el log.
+  `SourceCompilerTests`. La primera pasada (11:25) encontró un fallo real: la fuente en caliente no
+  cargaba (`ReflectionTypeLoadException` porque el assembly compilado no resolvía `GTASDKNET`);
+  corregido con `AssemblyResolve` en `SourceCompiler` y los `LoaderExceptions` en `PluginsLoader`.
+  El runtime corregido ya está desplegado: **falta repetir la pasada en partida** y adjuntar el log.
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.

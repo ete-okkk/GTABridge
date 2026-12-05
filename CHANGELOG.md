@@ -16,6 +16,11 @@ El proyecto usa versionado semántico para los paquetes (`GTASDK.NET.VC`).
 - **`examples/EjemploSuelto.cs`.** Un único `.cs` que se copia a la carpeta de plugins y el loader
   compila en memoria: `Script`/`Wait`, streaming explícito, `Ped.Create` con M4, `Blip`, `Text` y
   limpieza automática con `MissionScope`. `SourceCompilerTests` lo compila en cada build de CI.
+- **Corregido el arranque de fuentes `.cs` en caliente.** El assembly compilado en memoria
+  referencia `GTASDKNET` pero se carga desde bytes, sin un directorio donde el CLR lo encuentre:
+  `Assembly.GetTypes()` fallaba con `ReflectionTypeLoadException` y el plugin no aparecía.
+  `SourceCompiler` registra un `AssemblyResolve` que devuelve el SDK ya cargado y `PluginsLoader`
+  escribe los `LoaderExceptions` (y conserva los tipos que sí se pudieron cargar).
 
 ### X en cutscene y smoke CheckPhase2 (demo 0.9.1, 2026-12-04)
 
