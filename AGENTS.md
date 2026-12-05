@@ -43,7 +43,10 @@ y sus métodos llaman a las funciones del binario.
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
-  backlog en [`TASKS.md`](TASKS.md). **Fases 0 y 1 del catálogo cerradas en partida** (2026-12-03:
+  backlog en [`TASKS.md`](TASKS.md). Siguiente tarea: **plantilla `dotnet new` + ejemplo `.cs`
+  suelto** (§6.2, prioridad ahora); §2.7.1 (modelos tipados) quedó cerrada en partida el 2026-12-05
+  (`gtasdk-2026-12-05_102635.log`, demo 0.9.5). **Fases 0 y 1 del catálogo cerradas en partida**
+  (2026-12-03:
   `gtasdk-2026-12-03_194603.log` a pie y `gtasdk-2026-12-03_195516.log` con coche, demo **0.7.1**):
   38 clases Sanny → 36 tipos, con las 14 familias de la demo ejercitadas sin AV. La Fase 2 del
   catálogo cerró después las 5 clases de cutscene y dejó **810/828** comandos con clase

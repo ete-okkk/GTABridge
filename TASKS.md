@@ -6,6 +6,8 @@
 >
 > **Última actualización:** 2026-12-05 (modelos tipados cerrados en partida).
 >
+> **Siguiente tarea:** plantilla `dotnet new` + ejemplo `.cs` suelto — §6.2, **prioridad ahora**.
+>
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
 > - `- [ ]` → **pendiente**.
@@ -178,16 +180,18 @@ con evidencia).
 
 ### 6.2 Trabajo pendiente de la fase actual
 
+- [ ] **▶ PRIORIDAD AHORA — Plantilla `dotnet new` + ejemplo `.cs` suelto.** Retomar por aquí.
+  La plantilla ya usa `Model.TryFind` y `Game.SpawnVehicle(Model)`, pero el paquete publicado aún no
+  tiene la API nueva: primero `.\pack.ps1`, luego probar el ciclo completo
+  `dotnet new gtasdk-vc-plugin -n Prueba` → `dotnet build` → `-t:Deploy` → log en partida. Además,
+  añadir un **ejemplo `.cs` de un solo fichero** (sin proyecto) que se pueda copiar a la carpeta de
+  plugins y arrancar con el compilador en memoria.
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.
 - [ ] **Guía de migración Sanny → GTASDK.** Tabla de equivalencias (`#MALE01`, `CREATE_CHAR`,
   `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`, variables locales, texturas, GXT), con
   ejemplos lado a lado y las trampas ya documentadas (zonas, `ScriptString`, streaming explícito).
-- [ ] **Plantilla `dotnet new` actualizada** a los modelos tipados y al ciclo de vida nuevo; probar
-  el ciclo completo `dotnet new` → `dotnet build` → `-t:Deploy` → log.
-- [ ] **Ejemplo `.cs` suelto** (un solo fichero, sin proyecto) que se pueda copiar a la carpeta de
-  plugins y arrancar con el compilador en memoria.
 - [ ] **Repaso de la web contra la API actual**: quickstart, recetas y ejemplos con `Model.*`, sin
   teclas retiradas y con el ciclo de vida de `MissionScope` explicado.
 - [ ] **Presupuesto de rendimiento**: convertir los 3.176 B/frame medidos en una comprobación
