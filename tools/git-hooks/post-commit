@@ -13,13 +13,17 @@ fi
 ahead=$(git rev-list --count "$upstream"..HEAD 2>/dev/null || echo 0)
 if [ "${ahead:-0}" -gt 0 ]; then
     if [ "$GTASDK_AUTOPUSH" = "1" ]; then
-        if git push --quiet; then
+        # La rama local puede llamarse distinto que el upstream (p.ej. ete-okkk/SDK ->
+        # origin/master): empujar con el refspec explicito, no con `git push` a secas.
+        up_remote=${upstream%%/*}
+        up_branch=${upstream#*/}
+        if git push "$up_remote" "HEAD:$up_branch" --quiet; then
             echo "GTASDK.NET: commit publicado en $upstream." >&2
         else
             echo "GTASDK.NET: push fallo; ejecuta .\\sync.ps1 -Push tras sincronizar." >&2
         fi
     else
-        echo "GTASDK.NET: $ahead commit(s) sin pushear. Ejecuta: git push (o .\\sync.ps1 -Push)" >&2
+        echo "GTASDK.NET: $ahead commit(s) sin pushear. Ejecuta .\\sync.ps1 -Push" >&2
     fi
 fi
 
