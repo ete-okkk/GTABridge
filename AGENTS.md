@@ -57,7 +57,8 @@ y sus métodos llaman a las funciones del binario.
   `ERROR`/AV y resumen, **Dev loop** y **Cambiar versión** con rollback; verificado en la GUI con
   un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). La **0.2.1** corrige el
   `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
-  añadiendo un `.csproj` real desde el diálogo. **P2** es lo siguiente (§7.6 de `TASKS.md`).
+  añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). **P2** es lo siguiente
+  (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados

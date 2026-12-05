@@ -622,7 +622,8 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   línea `ERROR`/`0xC0000005` en el tail, marcador de `dev.ps1` y `1.0.1 -> 1.* -> 1.0.1`). La
   **0.2.1** corrige el `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y
   se verificó añadiendo un `.csproj` real desde el diálogo. 118 tests y
-  `GTABridge.Studio-0.2.1.zip`; CI verde (P0 `47577504123`, P1 `47582504934`). Queda P2.
+  `GTABridge.Studio-0.2.1.zip`; CI verde (P0 `47577504123`, P1 `47582504934`, 0.2.1 `47584302861`).
+  Queda P2.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

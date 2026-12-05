@@ -279,7 +279,7 @@ en la propia pestaña). **CI remota verde: run `47582504934`.**
 (`.csproj` / carpeta) se liberaba en `Closed` y `System.Windows.Forms` 9+ seguía cerrando el
 desplegable. Ahora se crea una vez por ventana y se libera con el formulario. Verificado en la GUI
 añadiendo `MiPlugin.csproj` desde el diálogo (fila en la lista y estado «Añadido MiPlugin», sin
-excepción); 118 tests y build `-warnaserror` verdes.
+excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47584302861`.**
 
 ### 7.6 P2
 
