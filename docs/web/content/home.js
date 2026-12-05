@@ -42,6 +42,7 @@ GTASDKDocs.page({
   <a class="card" href="#/quickstart"><h3>Quickstart</h3><p>Compila el SDK, despliega y arranca tu primer plugin.</p></a>
   <a class="card" href="#/plantilla-proyecto"><h3>Plantilla de proyecto</h3><p>El .csproj listo para copiar y pegar.</p></a>
   <a class="card" href="#/tutorial-plugin"><h3>Tu primer plugin</h3><p>Tutorial paso a paso, de cero a funcionar.</p></a>
+  <a class="card" href="#/guia-migracion"><h3>Migración desde Sanny</h3><p>Traduce tus scripts de Sanny Builder a C#.</p></a>
   <a class="card" href="#/arquitectura"><h3>Arquitectura</h3><p>Mapa del repo y flujo de arranque del loader.</p></a>
   <a class="card" href="#/guia-hooks"><h3>Guía de hooks</h3><p>Cómo enganchar funciones nativas con HookEx.</p></a>
   <a class="card" href="#/guia-eventos"><h3>Eventos</h3><p>InitGame, Draw, DrawHud, teclado y más.</p></a>

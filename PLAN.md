@@ -8,16 +8,19 @@
 >
 > **Regla:** una fase se cierra **en partida**, no solo compilando (regla 12 de `AGENTS.md`).
 >
-> **Estado (2026-12-04):** el SDK y su entorno están **cerrados** (modernización fases 0–8 y
+> **Estado (2026-12-05):** el SDK y su entorno están **cerrados** (modernización fases 0–8 y
 > cobertura de VC 1.0 EN completa, ambas validadas en partida). `GTASDK.Gameplay` tiene las fases
 > **0–2 cerradas en partida** y la **Fase 3** también. Del **catálogo tipado**, la **Fase 0 y la
 > Fase 1 están cerradas en partida** (`gtasdk-2026-12-03_194603.log` y
-> `gtasdk-2026-12-03_195516.log`, demo 0.7.1): 38 clases Sanny → 36 tipos, **784/828**
-> comandos (612 wrappers + 172 `CoveredBy`) y 44 excluidos con motivo, con las 14 familias
+> `gtasdk-2026-12-03_195516.log`, demo 0.7.1): 38 clases Sanny → 36 tipos, **810/828**
+> comandos (637 wrappers + 173 `CoveredBy`) y 18 excluidos con motivo, con las 14 familias
 > ejercitadas a pie y con coche.
 >
 > **Siguiente:** **Fase 4 (cierre y experiencia de modder)**. El backlog detallado, con lo hecho
 > tachado y la fase actual entre las cerradas y las futuras, está en [`TASKS.md`](TASKS.md). La
+> **guía de migración Sanny → GTASDK** quedó publicada el 2026-12-05
+> (`docs/web/content/guia-migracion.js`, `#/guia-migracion`); el siguiente bloque es el
+> **smoke por clase y el estado `Verified` por comando**. La
 > **Fase 2 (CLEO + cutscenes)**
 > cerró en partida el 2026-12-04 (`gtasdk-2026-12-04_113654.log`, demo 0.8.1, teclas
 > **E**/**A**/**W**); después `VCGameplayDemo` se redujo a un **ejemplo mínimo** (0.9.0,
@@ -42,7 +45,7 @@
 | Build | SDK-style (`Microsoft.NET.Sdk`), net48/x86/C# 7.3, `GTASDK.NET.Managed.slnf`, target `Deploy` con una sola variable (`GameFolder`), CI con `-warnaserror`, tests, `Generated/` y catálogo al día, paquetes NuGet |
 | Distribución | Paquete `GTASDK.NET.VC` + plantilla `dotnet new gtasdk-vc-plugin`, `pack.ps1` / `release.ps1` (tests + zip + tag + borrador de release) |
 | Experiencia de modder (Fase 8) | `dev.ps1` (vigila, compila, despliega y relanza), prefijo `[Id]` en el log, `Diagnostics.Once`, apagado real de `IPlugin`, `Hotkeys` declaradas con aviso de conflictos, smoke guiado con guardado/carga, `Game.SpawnVehicle`, `Game.Hud`, `LogOverlay` y plantilla nueva |
-| Tests | 144 casos xUnit fuera del juego; build `-warnaserror` y `dotnet run --project tools\CommandGen -- --check` limpios |
+| Tests | 160 casos xUnit fuera del juego; build `-warnaserror` y `dotnet run --project tools\CommandGen -- --check` limpios |
 | Rendimiento | **3.176 B/frame** con 6 plugins cargados (puerta: < 64 KB/frame) |
 
 Descartado por decisión, con motivo documentado: hot-reload real de assemblies (sin `AppDomain`
@@ -108,11 +111,11 @@ tecla **F**, tres pasadas sin AV):
   `Weather` → `World`, `Path` → `Roads`, `Shortcut` → `TaxiShortcut`, `Game` → `GameRules`).
   `CuratedCommandCoverage` pasa de 42 a **172** entradas (colisiones reales de firma con el
   catálogo curado, no duplicados a ojo).
-- **612 wrappers generados** + **172 `CoveredBy` = 784/828** comandos con clase (95 %);
-  **55 %** de los 1.436 nativos. **44** comandos de 7 clases quedan **excluidos a propósito** y
-  publicados en `coverage.json` (`typed.excluded`) con su motivo: `Math` (15, son macros sobre
-  variables de script), `Cutscene` (11), `CutsceneObject` (5), `ObjectPath` (5), `Debugger` (3),
-  `Credits` (3), `CardDecks` (2); las cuatro de cutscene son Fase 2. Los 608 nativos restantes no
+- **637 wrappers generados** + **173 `CoveredBy` = 810/828** comandos con clase (98 %);
+  **56 %** de los 1.436 nativos. Quedan **18** comandos **excluidos a propósito** y publicados en
+  `coverage.json` (`typed.excluded`) con su motivo: `Math` (15, son macros sobre variables de
+  script) y `Credits` (3, reproducen los créditos y dejan el script bloqueado). Las clases de
+  cutscene y `ObjectPath` ya tienen wrappers (Fase 2). Los 608 nativos restantes no
   tienen clase en Sanny (451 `unsupported`, 3 `branch`, 154 sin clase) y solo se alcanzan con
   `Native`.
 - Emisor: salidas múltiples como `out` (`Car.GetColors` 2, `Player.GetWheelieStats` 6,
@@ -437,8 +440,13 @@ está en §6.14 de `docs/gameplay-implementacion.md` y en git.
   migración **Sanny → GTASDK**; plantilla `dotnet new` actualizada; ejemplo `.cs` suelto.
 - **Plantilla `dotnet new` + ejemplo `.cs` suelto: ✅ cerrado en partida el 2026-12-05**
   (`gtasdk-2026-12-05_120344.log`, §6.16 de la bitácora). La pasada destapó y cerró dos fallos
-  reales (carga en caliente y reloj de juego que retrocede al cargar partida, §5.34). El siguiente
-  bloque de la fase es la **guía de migración Sanny → GTASDK**.
+  reales (carga en caliente y reloj de juego que retrocede al cargar partida, §5.34).
+- **Guía de migración Sanny → GTASDK: ✅ cerrada el 2026-12-05.** Página
+  `docs/web/content/guia-migracion.js` (`#/guia-migracion`): tabla de equivalencias, ejemplos
+  Sanny/C# lado a lado y las trampas de zonas (`NavZoneKey`), `ScriptString`, streaming
+  explícito y reloj de `Wait.Ms` al cargar partida. Los ejemplos C# compilan contra el SDK fuera
+  del juego. El siguiente bloque de la fase es el **smoke por clase y el estado `Verified` por
+  comando**.
 - **Modelos tipados en todo lo público**: `Ped.Create(Model.Male01, pos)`, no `"male01"` (§2.7.1).
 - **Ciclo de vida explícito por entidad**: `Delete` inmediato vs `MarkAsNoLongerNeeded` (§2.7.2). ✅
   **Cerrado en partida el 2026-12-04** (`CleanupMode` + `Keep`, demo 0.9.5, tecla **Y**).

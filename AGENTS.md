@@ -43,8 +43,10 @@ y sus métodos llaman a las funciones del binario.
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** **Fase 4 — cierre y experiencia de modder** ([`PLAN.md`](PLAN.md));
-  backlog en [`TASKS.md`](TASKS.md). Siguiente tarea: **guía de migración Sanny → GTASDK**
-  (§6.2, prioridad ahora). La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
+  backlog en [`TASKS.md`](TASKS.md). La **guía de migración Sanny → GTASDK** quedó **publicada el
+  2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
+  contra el SDK fuera del juego). Siguiente tarea: **smoke por clase y estado `Verified` por
+  comando** (§6.2). La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
   memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s
   (`Ped(invalid)`/`Blip(invalid)`). La

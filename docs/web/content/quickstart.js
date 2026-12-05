@@ -92,6 +92,7 @@ ${Docs.text`
 <h2>Siguiente paso</h2>
 <p>Escribe tu primer hook o suscríbete a un evento:</p>
 <div class="card-grid">
+  <a class="card" href="#/guia-migracion"><h3>Migración desde Sanny →</h3><p>Traduce tus scripts de Sanny Builder a C#.</p></a>
   <a class="card" href="#/guia-hooks"><h3>Guía de hooks →</h3><p>Detours con acceso al original.</p></a>
   <a class="card" href="#/guia-eventos"><h3>Eventos →</h3><p>InitGame, Draw, DrawHud, teclado.</p></a>
 </div>

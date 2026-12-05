@@ -4,9 +4,9 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` sigue siendo el documento de diseño; esto es
 > la lista de trabajo.
 >
-> **Última actualización:** 2026-12-05 (plantilla + ejemplo `.cs` suelto cerrados en partida).
+> **Última actualización:** 2026-12-05 (guía de migración Sanny → GTASDK publicada).
 >
-> **Siguiente tarea:** guía de migración **Sanny → GTASDK** — §6.2, **prioridad ahora**.
+> **Siguiente tarea:** smoke por clase y estado **`Verified` por comando** — §6.2.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -192,10 +192,14 @@ con evidencia).
   corregidos: la carga en caliente no resolvía `GTASDKNET` (`ReflectionTypeLoadException`, arreglado
   con `AssemblyResolve`) y el reloj de juego retrocedía al cargar partida y colgaba `Wait.Ms`
   (§5.34, `MonotonicClock`); además `Blip.Remove` ignoraba el handle `0`. Tests: **160/160**.
-- [ ] **▶ PRIORIDAD AHORA — Guía de migración Sanny → GTASDK.** Tabla de equivalencias (`#MALE01` →
-  `Model.Male01`, `CREATE_CHAR`, `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`, variables
-  locales, texturas, GXT), con ejemplos lado a lado y las trampas ya documentadas (zonas,
-  `ScriptString`, streaming explícito, reloj de `Wait.Ms` al cargar partida).
+- [x] ~~**Guía de migración Sanny → GTASDK.**~~ **Cerrada el 2026-12-05.**
+  Página `docs/web/content/guia-migracion.js` (`#/guia-migracion`): tabla de equivalencias
+  (`#MALE01` → `Model.Male01`, `CREATE_CHAR`, `MARK_*_AS_NO_LONGER_NEEDED`, `wait`, `if`/`while`,
+  variables locales, texturas, GXT), ejemplos Sanny/C# lado a lado y las trampas ya documentadas
+  (`NavZoneKey` frente a `ZoneKey`, `ScriptString` de 7 caracteres, streaming explícito y reloj de
+  `Wait.Ms` al cargar partida). Los ejemplos C# se compilaron contra `GTASDKNET.csproj` fuera del
+  juego (0 errores); la página está registrada en `docs/web/index.html` y enlazada desde el
+  quickstart. Tests **160/160**.
 - [ ] **Smoke por clase y estado `Verified` por comando.** Ampliar `GTASDKNET.Smoke` para crear,
   leer, modificar y borrar con cada familia; decidir si `coverage.json` gana un estado por comando
   (`Generated` → `Ported` → `Verified`) en vez de solo recuentos.

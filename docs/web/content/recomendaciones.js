@@ -2,7 +2,7 @@ GTASDKDocs.page({
   id: 'recomendaciones',
   group: 'guias',
   title: 'Recomendaciones y buenas prácticas',
-  order: 5,
+  order: 6,
   summary: 'Rendimiento, seguridad de hilos, hooks, memoria y estructura de proyectos.',
   tags: ['recomendaciones', 'buenas practicas', 'rendimiento', 'performance', 'hilos', 'hooks', 'memoria', 'estructura'],
   body: `
