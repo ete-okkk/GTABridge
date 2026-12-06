@@ -36,6 +36,7 @@ public sealed class MiMision : Script
     {
         yield return Wait.Until(() => Game.IsPlaying);   // menu, carga, muerte...
         yield return Streaming.LoadModel(Model.Male01);  // pide y espera
+        yield return Streaming.LoadModel(WeaponModel.M4);
 
         using (MissionScope.Begin("MiMision"))
         {
@@ -57,7 +58,9 @@ public sealed class MiMision : Script
   <li><b>El modelo se pide antes.</b> <code>Ped.Create</code>, <code>Car.Create</code> y
   <code>MapObject.Create</code> no piden streaming: usa
   <code>yield return Streaming.LoadModel(model)</code>. Si falta, lanzan
-  <code>GameplayException.ModelNotLoaded</code>.</li>
+  <code>GameplayException.ModelNotLoaded</code>. Las armas son otro modelo
+  (<code>WeaponModel.M4</code>, <code>WeaponModel.Colt45</code>, etc.): cárgalo antes de
+  <code>GiveWeapon</code> o el wrapper también lanza en vez de pedirlo por su cuenta.</li>
   <li><b>Grados, no radianes.</b> <code>SetHeading(90)</code>, <code>Create(..., heading)</code> y
   <code>GetHeading()</code> usan la convención de Sanny.</li>
   <li><b>Un handle puede morir.</b> Comprueba <code>Exists</code>; <code>Delete()</code> es
@@ -97,11 +100,20 @@ handle pertenece al pool de peds y puede morir si el juego lo recicla, así que 
 armas, animaciones, relaciones y condiciones de área o estado.</p>
 ${Docs.csharp`
 yield return Streaming.LoadModel(Model.Male01);
+yield return Streaming.LoadModel(WeaponModel.M4);
 Ped actor = Ped.Create(Model.Male01, Player.Local.Position, 90f);
-actor.GiveWeapon(WeaponType.M4, 300);      // curado: pide el modelo del arma
+actor.GiveWeapon(WeaponType.M4, 300);      // el modelo del arma ya está cargado
 actor.SetObjGotoCoordOnFoot(x, y);         // tarea: vuelve al instante
 if (!actor.Exists) { /* el juego lo reciclo */ }
 `}
+<div class="callout warn">
+  <span class="callout-title">Armour, no Armor; Exists, no null</span>
+  <code>Ped</code> es un struct: para saber si sigue vivo usa <code>Exists</code>, no lo compares
+  con <code>null</code>. La fachada usa la grafía británica <code>Health</code> y
+  <code>Armour</code>; los comandos Sanny conservan <code>SetHealth</code>,
+  <code>AddArmor</code>… pero la propiedad es <code>Armour</code>: <code>ped.Armor</code> no
+  existe.
+</div>
 <p>Los comandos que más se usan: <code>Create</code>, <code>CreateInsideCar</code>,
 <code>SetCoordinates</code>, <code>SetHealth</code>/<code>GetHealth</code>,
 <code>AddArmor</code>/<code>GetArmor</code>, <code>SetIdle</code>,

@@ -1178,6 +1178,11 @@ function main() {
     '**`VCPlugin.GameTicking`** (no a `GameEvents.GameTicking`, que no existe), o implementa ' +
     '`IPlugin` (`OnTick`/`OnDraw`/`Shutdown`). Un `Script` se reinicia al cargar partida.');
   core.push('');
+  core.push('Modelos: `Model` cubre peds y vehículos (`Model.Infernus`); las armas son ' +
+    '`WeaponModel` (`WeaponModel.M4`, `WeaponModel.Colt45`, etc.) y también se cargan con ' +
+    '`Streaming.LoadModel` antes de `GiveWeapon`. `Ped` es un struct: comprueba `ped.Exists`, ' +
+    'no `!= null`; la salud es `Health` y la armadura `Armour` (no `Armor`).');
+  core.push('');
 
   for (const id of CORE_PAGES) {
     const r = coreById[id];
