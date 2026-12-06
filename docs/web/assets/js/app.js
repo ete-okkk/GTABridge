@@ -73,6 +73,7 @@
     }
     contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
     Docs.highlightAll(contentEl);
+    wrapTables();
     bindCopyButtons();
     setActive(page.nav === false ? 'api-index' : page.id);
     document.title = page.title + ' — GTABridge';
@@ -91,6 +92,18 @@
   }
 
   /* ------------------------------------------------------- Copiar código */
+  function wrapTables() {
+    var tables = contentEl.querySelectorAll('.doc table');
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      if (t.parentNode && t.parentNode.className === 'table-scroll') continue;
+      var wrap = document.createElement('div');
+      wrap.className = 'table-scroll';
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    }
+  }
+
   function bindCopyButtons() {
     var pres = contentEl.querySelectorAll('pre.code');
     for (var i = 0; i < pres.length; i++) {

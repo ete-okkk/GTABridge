@@ -1,7 +1,8 @@
 # GTABridge — Documentación web
 
 Web de documentación **estática** (HTML/CSS/JS puro, sin dependencias ni paso de build). Se abre con
-doble clic y funciona **offline**, salvo la referencia API hasta que se genera.
+doble clic y funciona **offline**, salvo la referencia API hasta que se genera. También las fuentes
+van dentro de la carpeta (`assets/fonts/`), así que no hace falta conexión ni CDN.
 
 ## Publicación
 
@@ -29,7 +30,10 @@ clases.
 docs/web/
 ├── index.html                 <- shell; aquí se registran los <script> de cada página
 ├── assets/
-│   ├── css/style.css          <- tema oscuro monocromo (documentación clásica)
+│   ├── css/
+│   │   ├── style.css          <- tema: variables, tipografía y componentes
+│   │   └── fonts.css          <- @font-face de las fuentes autoalojadas
+│   ├── fonts/                 <- .woff2 (subconjunto latin) + licencias OFL
 │   └── js/
 │       ├── core.js            <- registro de páginas + helpers (Docs.code, Docs.csharp...)
 │       ├── highlight.js       <- resaltado de C# (tokenizador propio)
@@ -42,6 +46,24 @@ docs/web/
 └── tools/
     └── gen-api.js             <- genera content/api-data.js y api.json desde el código C#
 ```
+
+## Tema y tipografía
+
+Estilo «manual de taller»: fondo pizarra azul-verdosa, texto hueso y un solo acento ámbar
+(`#d9a24b`). Las cajas son planas, de esquinas rectas y separadas por líneas de 1 px; no hay sombras
+ni degradados. El color no decora: marca enlaces, la sección activa y los avisos.
+
+- **Títulos:** Newsreader (serif de editorial).
+- **Texto:** IBM Plex Sans.
+- **Código, etiquetas y datos:** IBM Plex Mono.
+
+Las tres fuentes están **autoalojadas** en `assets/fonts/` (subconjunto latin, `woff2`, unos 150 KB) y
+se declaran en `assets/css/fonts.css`; la web no pide nada a terceros. Si cambias de familia,
+sustituye los `.woff2`, actualiza el CSS y conserva las licencias OFL (ver
+[`assets/fonts/README.md`](assets/fonts/README.md)).
+
+Todo lo que hay que tocar vive en `:root` dentro de `style.css`: `--bg`, `--panel`, `--border`,
+`--text`, `--accent` y las familias `--serif`, `--sans`, `--mono`.
 
 ## Referencia API (por clase)
 
@@ -100,6 +122,9 @@ a la clase, y `PrintString` (o `CFont.PrintString`) lleva directamente al métod
 Los bloques de código se escriben con `Docs.csharp`, `Docs.bash`, `Docs.text` o `Docs.xml`
 (plantillas con `String.raw`: las barras invertidas y comillas no se escapan). Callouts con
 `Docs.callout('tip'|'info'|'warn'|'danger', 'Título', 'html')`.
+
+Las tablas se escriben como HTML normal (`<table>`): `app.js` las envuelve en `.table-scroll`, que
+pone el borde y añade scroll horizontal cuando no caben, sin romper el ancho en escritorio.
 
 ## Atajos
 

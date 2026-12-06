@@ -295,7 +295,9 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   `data/descriptions.json` añade resumen/parámetros/retorno en español a **los 637** wrappers
   generados (IntelliSense y API), con **tres o cuatro frases** por comando, incluidas las variantes
   `LOCATE_*`/`IS_*IN_AREA*` y las tareas `SET_*OBJ_*`. La web estrena portada de presentación
-  (`#/home`) y tema monocromo de documentación clásica. Cobertura publicada: 828 con clase, 810 con
+  (`#/home`) y un tema propio de «manual de taller» (pizarra azul-verdosa, texto hueso, acento ámbar,
+  cajas planas y fuentes autoalojadas: Newsreader para títulos, IBM Plex Sans y IBM Plex Mono).
+  Cobertura publicada: 828 con clase, 810 con
   wrapper, 90 `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde:
   run `47658046414`.**
 

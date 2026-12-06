@@ -61,8 +61,10 @@ y sus métodos llaman a las funciones del binario.
   capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `#/ref-comandos`) con una
   introducción de tres o cuatro frases por clase y los **637** wrappers generados con descripción
   completa (resumen de tres o cuatro frases, parámetros y retorno) en
-  `tools/CommandGen/data/descriptions.json`; la web estrena portada `#/home` y tema monocromo de
-  documentación clásica. `examples/PluginModular/` (varios `.cs`, NuGet y menú con `UiMode`) entra en
+  `tools/CommandGen/data/descriptions.json`; la web estrena portada `#/home` y un tema propio de
+  «manual de taller» (pizarra azul-verdosa, texto hueso, acento ámbar y títulos en Newsreader con
+  texto en IBM Plex Sans y código en IBM Plex Mono, las tres autoalojadas). `examples/PluginModular/`
+  (varios `.cs`, NuGet y menú con `UiMode`) entra en
   CI (run `47658046414`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el

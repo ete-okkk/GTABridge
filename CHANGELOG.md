@@ -38,9 +38,14 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   fallar `--generate`/`--check`.
 - **Web de documentación: portada y tema nuevos.** La URL sin hash abre una página de presentación
   (`#/home`) con el recorrido de primeros pasos, qué puedes hacer y el estado del proyecto, en vez
-  de caer en una clase de la API. El tema pasa de la paleta rosa/cian de Vice City a un estilo de
-  documentación clásico: negro monocromo, líneas finas, tipografía monoespaciada en títulos y
-  cuadrículas planas. Se mantienen la búsqueda, el resaltado, los ejemplos y la navegación.
+  de caer en una clase de la API. El tema pasa de la paleta rosa/cian de Vice City a un «manual de
+  taller» propio: fondo pizarra azul-verdosa, texto hueso y un único acento ámbar, con cajas planas,
+  esquinas rectas y líneas de 1 px (sin sombras ni degradados). Títulos en **Newsreader** (serif),
+  texto en **IBM Plex Sans** y código/etiquetas en **IBM Plex Mono**, las tres autoalojadas en
+  `docs/web/assets/fonts/` (subconjunto latin, ~150 KB) para que la web siga funcionando offline y no
+  pida nada a terceros. Las tablas se envuelven solas en un contenedor con scroll horizontal, así que
+  ocupan el ancho completo en escritorio sin dejar huecos. Se mantienen la búsqueda, el resaltado,
+  los ejemplos y la navegación.
 - **Ejemplo `examples/PluginModular/`.** Plugin en tres `.cs` (entrada, persistencia y menú), una
   dependencia NuGet de terceros (`Newtonsoft.Json`) y un menú con `UiMode` + `Game.Mouse` que
   guarda un contador en JSON. Tiene su página (`#/ejemplo-modular`), se compila en CI con
