@@ -1063,6 +1063,7 @@ function main() {
     'elige la subclase nativa correcta según el `.ide`; crear el tipo equivocado revienta. Lo ' +
     'mismo con `CVehicle.Create`, que despacha por `eVehicleType`.');
   core.push('');
+
   core.push('- Índice completo, con tamaños: ' + BASE + 'llms.txt');
   core.push('- Una página concreta: ' + BASE + 'md/<id>.md');
   core.push('- Un tipo de la API: ' + BASE + 'md/api/<Tipo>.md (índice en ' + BASE + 'md/api-index.md)');
@@ -1070,6 +1071,33 @@ function main() {
   core.push('');
   core.push('Las URLs con `#` (`#/gotchas`) no devuelven contenido: son rutas de la aplicación. ' +
     'Usa siempre las rutas `md/...`.');
+  core.push('');
+
+  /* Esqueleto mínimo, después de la guía de lectura y antes del contenido.
+     Va aquí porque un chat que solo lee este fichero acaba inventándose el
+     arranque del plugin (`GameEvents.GameTicking`, `Script.Start`), que es
+     justo lo que no existe: el loader descubre `VCPlugin`/`Script`. */
+  core.push('## Esqueleto de un plugin');
+  core.push('');
+  core.push('Con la capa fácil, hereda de `Script`: el loader lo descubre solo y `Main()` corre ' +
+    'como una corrutina, un paso por frame (cada `yield return` espera).');
+  core.push('');
+  core.push('```csharp');
+  core.push('[PluginInfo(Id = "SpawnCoche", Game = "VC")]');
+  core.push('public sealed class SpawnCoche : Script');
+  core.push('{');
+  core.push('    protected override IEnumerator Main()');
+  core.push('    {');
+  core.push('        yield return Wait.Until(() => Player.Local.IsPlaying);');
+  core.push('        yield return Streaming.LoadModel(Model.Infernus);');
+  core.push('        Car coche = Car.Create(Model.Infernus, Player.Local.Position, 90f);');
+  core.push('    }');
+  core.push('}');
+  core.push('```');
+  core.push('');
+  core.push('Sin corrutina, hereda de `VCPlugin` y suscríbete a **`VCPlugin.GameTicking`** (no a ' +
+    '`GameEvents.GameTicking`, que no existe); o implementa `IPlugin` (`OnTick`/`OnDraw`/`Shutdown`) ' +
+    'y el loader lo cablea. Un `Script` se reinicia al cargar partida.');
   core.push('');
 
   for (const id of CORE_PAGES) {
