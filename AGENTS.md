@@ -63,7 +63,7 @@ y sus métodos llaman a las funciones del binario.
   completa (resumen de tres o cuatro frases, parámetros y retorno) en
   `tools/CommandGen/data/descriptions.json`; la web estrena portada `#/home` y tema monocromo de
   documentación clásica. `examples/PluginModular/` (varios `.cs`, NuGet y menú con `UiMode`) entra en
-  CI (run `47653532972`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
+  CI (run `47658046414`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados

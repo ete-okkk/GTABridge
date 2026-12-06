@@ -632,7 +632,7 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   de mostrar solo «Sanny X». La web estrena portada de presentación (`#/home`, la URL sin hash ya no
   cae en una clase) y tema monocromo de documentación clásica.
   `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) entra en CI y tiene
-  página propia (`#/ejemplo-modular`).
+  página propia (`#/ejemplo-modular`). CI verde: run `47658046414`.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---
