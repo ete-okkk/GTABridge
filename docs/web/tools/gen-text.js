@@ -1137,7 +1137,8 @@ function main() {
   core.push('');
   core.push('Si tu lector no acepta `text/markdown` (algunos chats rechazan los `.md`), pide la ' +
     'misma página en HTML: `' + BASE + '<id>/`. Este fichero es `text/plain` y se puede pegar ' +
-    'entero en la conversación; con él y la página HTML del tema basta para empezar.');
+    'entero en la conversación; para un plugin completo, `' + BASE + 'llms-pegado.txt` añade las ' +
+    'firmas de Ped, Car, Player, Game y armas.');
   core.push('');
 
   /* Esqueleto mínimo, después de la guía de lectura y antes del contenido.
@@ -1219,6 +1220,7 @@ function main() {
   llms.push('| Fichero | Tamaño | Para qué |');
   llms.push('| --- | --- | --- |');
   llms.push('| `llms-core.txt` | ' + bytes(sizeOf(coreText)) + ' | Si solo puedes leer uno: qué es, las reglas duras, coches y HUD. |');
+  llms.push('| `llms-pegado.txt` | 17 KB | Autocontenido para **pegar en el chat**: esqueleto, trampas y firmas de Ped, Car, Player, Game, armas y HUD. |');
   llms.push('| `<id>.md` | 2–50 KB | Una página concreta (abajo, con su tamaño). |');
   llms.push('| `api/<Tipo>.md` | 1–50 KB | Un tipo de la API: firmas, parámetros, offsets. |');
   llms.push('| `api/index.md` | ' + bytes(sizeOf(apiIndexText)) + ' | Qué tipos existen (solo nombres). |');
@@ -1230,8 +1232,8 @@ function main() {
   llms.push('');
   llms.push('GitHub Pages sirve los `.md` como `text/markdown`. Si tu herramienta lo rechaza, la ' +
     'misma página existe en HTML con barra final: `' + BASE + '<id>/`, y cada tipo en `' +
-    BASE + 'api/<Tipo>/`. Si no puedes navegar, `llms-core.txt` es `text/plain` y se puede pegar ' +
-    'entero en la conversación.');
+    BASE + 'api/<Tipo>/`. Si no puedes navegar, pega `llms-pegado.txt` (17 KB, esqueleto,');
+  llms.push('trampas y firmas de la API) o `llms-core.txt` (más corto).');
   llms.push('');
 
   for (const g of groups) {

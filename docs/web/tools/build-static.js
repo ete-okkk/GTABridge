@@ -223,8 +223,10 @@ function renderPage(page, pages, groups, api, apiTypes) {
 }
 
 function main() {
-  /* Primero el espejo de texto: .md en la misma ruta, llms.txt, llms-full.txt. */
+  /* Primero el espejo de texto: .md en la misma ruta, llms.txt, llms-full.txt
+     y el paquete para pegar en un chat (llms-pegado.txt). */
   genText.main();
+  require('./gen-pack').main();
 
   const { pages, groups } = loadRegistry();
   const apiTypes = loadApiTypes();

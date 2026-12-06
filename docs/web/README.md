@@ -45,6 +45,7 @@ docs/web/
 ├── docs/<fichero>.md          <- GENERADO: copia de docs/*.md (guías internas)
 ├── llms.txt                   <- GENERADO: mapa para agentes (convención llms.txt)
 ├── llms-core.txt              <- GENERADO: lo esencial en una sola lectura corta
+├── llms-pegado.txt            <- GENERADO: autocontenido para pegar en un chat (17 KB)
 ├── llms-full.txt              <- GENERADO: toda la guía junta (para agentes con fichero)
 ├── sitemap.xml                <- GENERADO
 ├── robots.txt                 <- GENERADO
@@ -86,6 +87,7 @@ La web publicada no es una SPA: cada página tiene su URL y su HTML. Las rutas s
 | La misma página en Markdown | `/quickstart.md`, `/api/CFont.md`, `/api/index.md`, `/index.md` |
 | Mapa para agentes | `/llms.txt` |
 | Lo esencial en una lectura | `/llms-core.txt` |
+| Para pegar en un chat sin navegación | `/llms-pegado.txt` |
 | Toda la guía junta | `/llms-full.txt` |
 | Guías internas del repo | `/docs/arquitectura.md`, `/docs/comandos-vc.md`… |
 | Sitemap | `/sitemap.xml` |
@@ -115,8 +117,10 @@ pocos tipos de la API se dividen en `<id>-2.md`, etc. El generador corta entre s
 dentro de un bloque de código, y repite la cabecera de las tablas.
 
 `llms-full.txt` (~136 KB) es para agentes con acceso al fichero (Cursor, Claude Code, un checkout).
-El lector de URL de un chat suele cortar mucho antes: para ese caso están `llms-core.txt` y las
-páginas sueltas.
+El lector de URL de un chat suele cortar mucho antes: para ese caso están `llms-pegado.txt` (17 KB,
+autocontenido: esqueleto, trampas de nombres y firmas de los tipos que se usan), `llms-core.txt` y
+las páginas sueltas. `llms-pegado.txt` es además la respuesta cuando el chat rechaza los `.md`
+(GitHub Pages los sirve como `text/markdown`) o agota su límite de peticiones: se pega entero.
 
 **Límite conocido:** unos pocos tipos con cientos de miembros (`GxtKey`, `Ped`, `Player`,
 `ScriptCommands`) generan una página HTML muy grande (hasta ~1 MB). Su Markdown sí se parte a
