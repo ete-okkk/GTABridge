@@ -257,8 +257,8 @@ Diagnostics.ResetOnce("MiMod: sin coche");               // permite que vuelva a
 `Id`, el nombre de la clase o el nombre completo, sin distinguir mayúsculas:
 
 ```csharp
-GameEvents.SetPluginEnabled("VCTrainer", false);   // pausa
-GameEvents.SetPluginEnabled("VCTrainer", true);    // reanuda
+GameEvents.SetPluginEnabled("MiMod", false);   // pausa
+GameEvents.SetPluginEnabled("MiMod", true);    // reanuda
 ```
 
 Desactivar un nombre que no está instalado no es un error: un mod puede apagar un plugin opcional

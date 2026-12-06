@@ -85,7 +85,6 @@ CFont.PrintString((CScreen.Width - w) * 0.5f, 40, "centrado");
 <h2>Ver también</h2>
 <div class="card-grid">
   <a class="card" href="#/ref-dibujo"><h3>Dibujo →</h3><p>CFont, CSprite2d, D3D8.</p></a>
-  <a class="card" href="#/ejemplo-trainer"><h3>Mod ejemplo: trainer →</h3><p>HUD con menú de 12 opciones.</p></a>
 </div>
 `
 });

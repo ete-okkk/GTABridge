@@ -142,7 +142,7 @@ Blip.AddForCar(coche, BlipColor.Yellow);
   <a href="#/guia-migracion">Migración Sanny → GTABridge</a> traduce los dos estilos lado a lado.
 </p>
 
-<h2 id="referencia">Referencia y ejemplos</h2>
+<h2 id="referencia">Referencia y recetas</h2>
 <div class="link-grid link-grid-compact">
   <a class="link-card" href="#/api-index">
     <span class="link-card-tag">API</span>
@@ -150,11 +150,10 @@ Blip.AddForCar(coche, BlipColor.Yellow);
     <p>446 tipos con constructores, métodos, propiedades, campos, firmas y parámetros, generados
     desde el código fuente.</p>
   </a>
-  <a class="link-card" href="#/ejemplos">
-    <span class="link-card-tag">Ejemplos</span>
-    <h3>Mods completos</h3>
-    <p>Seis proyectos que se compilan y se prueban en partida, desde un spawner hasta un plugin
-    modular con NuGet y menú propio.</p>
+  <a class="link-card" href="#/tutorial-plugin">
+    <span class="link-card-tag">Tutorial</span>
+    <h3>Tu primer plugin</h3>
+    <p>Un plugin de treinta líneas, desde el archivo hasta verlo funcionando en partida.</p>
   </a>
   <a class="link-card" href="#/recetas-vehiculos">
     <span class="link-card-tag">Recetas</span>

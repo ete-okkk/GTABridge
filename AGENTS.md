@@ -66,6 +66,12 @@ y sus métodos llaman a las funciones del binario.
   texto en IBM Plex Sans y código en IBM Plex Mono, las tres autoalojadas). `examples/PluginModular/`
   (varios `.cs`, NuGet y menú con `UiMode`) entra en
   CI (run `47658046414`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
+- **Composición del release (2026-12-06).** `release.ps1` adjunta siempre
+  `GTABridge.Studio-<ver>.zip`, `GTABridgeLoader.asi` suelto y `GTABridge.VC-<ver>.zip` con
+  `GTABridgeLoader.asi` en la raíz + `GTABridge\` (runtime, README y licencias). **Cero mods de
+  fábrica**: ni smoke ni proyectos de prueba. `-Update -Publish` reconstruye y reemplaza los assets
+  de un release existente; la v1.0.1 se corrigió en sitio. Los mods de prueba salieron de la web y
+  de las guías públicas; `examples/` tampoco se documenta como ejemplo.
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
@@ -159,8 +165,7 @@ GTABridge/                  ← el SDK: Base/ (Memory, loader, eventos, diagnós
 GTABridgeLoader/            ← C++/CLI: DllMain → hilo → GTABridge.Main.Init (no cambiar sin motivo)
 GTABridge.Tests/            ← xUnit fuera del juego (net48, x86)
 GTABridge.Smoke/            ← plugin de verificación en partida (GTABRIDGE_SMOKE=1 o F7)
-VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/   ← mods de ejemplo (en .slnf)
-VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/ejemplos.md)
+VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/herramientas.md)
 tools/Generator/          ← genera GTABridge/Generated desde tools/Generator/spec (net8, fuera de .slnf)
 tools/CommandGen/         ← genera el catálogo de GTABridge.Gameplay (nativos, enums, modelos, zonas, GXT)
 tools/Studio/             ← GTABridge Studio 0.2.1: Core (net8) + GUI WinForms (net8-windows) + tests
@@ -169,7 +174,7 @@ docs/                     ← documentación (ver índice abajo); docs/web/ = we
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy
 dev.ps1                   ← bucle de desarrollo: vigila, compila, despliega y (re)lanza el juego
 sync.ps1                  ← comprueba/sincroniza los worktrees con origin/master
-pack.ps1 / release.ps1    ← paquetes en artifacts/; tests + zip instalable (+ tag/release)
+pack.ps1 / release.ps1    ← paquetes en artifacts/; tests + zip (loader + GTABridge/) + Studio
 tools/git-hooks/          ← hooks locales opcionales (pre-commit/post-commit)
 local.props               ← rutas de la máquina (gitignored; ver local.props.example)
 ```
@@ -197,7 +202,8 @@ dotnet test tools\Studio\GTABridge.Studio.Tests\GTABridge.Studio.Tests.csproj -c
 .\pack-studio.ps1                                 # zip de Studio en artifacts\
 node docs\web\tools\gen-api.js                    # regenera la referencia API (api.json + api-data.js)
 .\pack.ps1                                        # paquetes NuGet en artifacts\
-.\release.ps1 -Version 1.0.0                      # tests + paquetes + zip instalable
+.\release.ps1 -Version 1.0.0                      # tests + paquetes + zip + Studio
+.\release.ps1 -Version 1.0.0 -Update -Publish      # reemplaza assets de un release existente
 ```
 
 - CI (`.github/workflows/ci.yml`): build `-warnaserror`, tests, API y `Generated/` al día, paquetes,
@@ -302,7 +308,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Publicación: checklist operativa, repo público, paquetes y verificación | [`docs/publicacion.md`](docs/publicacion.md) |
 | Catálogo de los 1.436 nativos de VC (opcode, Sanny, clase y argumentos) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Catálogos de enums, armas, zonas y claves GXT | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |
-| Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
+| Herramientas de desarrollo internas (tests, smoke, generadores) | [`docs/herramientas.md`](docs/herramientas.md) |
 | Depurar un plugin (attach, breakpoints, AV nativa, minidump) | [`docs/depuracion.md`](docs/depuracion.md) |
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |
 | Qué adjuntar al reportar un bug | [`docs/reportar-bug.md`](docs/reportar-bug.md) |

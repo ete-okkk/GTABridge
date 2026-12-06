@@ -38,7 +38,7 @@ plugins** y lo deja escrito en el log. `hooks: 0` en la consola significa exacta
 
 | Caso | Estado | Nota |
 |---|---|---|
-| Varios plugins del SDK a la vez | Soportado | Probado con `VCTest` + `VCVehicleSpawner` + `VCTrainer` + `VCGameplayDemo` |
+| Varios plugins del SDK a la vez | Soportado | Probado con varios plugins de desarrollo cargados en la misma sesión |
 | Windowed Mode / mods que recrean el device D3D8 | **Riesgo conocido** | El teardown del juego/mod puede AVAR al hacer `Reset`; el overlay D3D8 está **desactivado por defecto** (`GTABRIDGE_D3D8_OVERLAY=1` o `d3d8_overlay.on` para activarlo). Ver [`D3D8Overlay.md`](D3D8Overlay.md) |
 | Otros ASI (CLEO, SilentPatch, ASI Loader propio…) | Sin garantía | Se documenta el caso si aparece un fallo reproducible; usa `GTABRIDGE_DISABLE`/`GTABRIDGE_SAFEMODE=1` para bisectar |
 | Antivirus / SmartScreen | Falsos positivos posibles | La inyección de un `.asi` y `EasyHook` son técnicas que algunos AV marcan; no es exclusivo de este SDK |

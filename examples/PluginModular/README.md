@@ -104,4 +104,4 @@ D3D8; es lo que está validado en partida.
 
 - [`docs/comandos-gameplay.md`](../../docs/comandos-gameplay.md): la capa de comandos fácil.
 - [`docs/fachada-game.md`](../../docs/fachada-game.md): la fachada `Game`.
-- [`docs/ejemplos.md`](../../docs/ejemplos.md): el resto de ejemplos.
+- [`docs/herramientas.md`](../../docs/herramientas.md): tests, smoke y generadores internos.

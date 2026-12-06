@@ -93,7 +93,6 @@ CWorld.Remove(car);   // quita del mundo (el pool lo libera el juego)
 <div class="card-grid">
   <a class="card" href="#/ref-entidades"><h3>Entidades →</h3><p>Jerarquía y creación.</p></a>
   <a class="card" href="#/ref-mundo"><h3>Mundo y streaming →</h3><p>CStreaming, CModelInfo.</p></a>
-  <a class="card" href="#/ejemplo-spawner"><h3>Mod ejemplo: spawner →</h3><p>El mod real.</p></a>
 </div>
 `
 });

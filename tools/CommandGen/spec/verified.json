@@ -10,7 +10,7 @@
     { "sanny": "IS_CHAR_IN_CAR", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "IS_CHAR_IN_ZONE", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
     { "sanny": "CHAR_SET_IDLE", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
-    { "sanny": "GIVE_WEAPON_TO_CHAR", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_121400.log", "how": "examples/EjemploSuelto.cs (ped con M4)" },
+    { "sanny": "GIVE_WEAPON_TO_CHAR", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_121400.log", "how": "prueba en partida (ped con M4)" },
     { "sanny": "DELETE_CHAR", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "MissionScope CleanupMode.Delete (demo 0.9.5 Y)" },
 
     { "sanny": "USE_TEXT_COMMANDS", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_181903.log", "how": "demo 0.6.1 F" },
@@ -38,11 +38,11 @@
     { "sanny": "DOES_OBJECT_EXIST", "date": "2026-12-04", "evidence": "gtasdk-2026-12-04_233349.log", "how": "demo 0.9.5 Y" },
 
     { "sanny": "ADD_BLIP_FOR_COORD", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1 (a pie)" },
-    { "sanny": "ADD_BLIP_FOR_CHAR", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_121400.log", "how": "examples/EjemploSuelto.cs" },
+    { "sanny": "ADD_BLIP_FOR_CHAR", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_121400.log", "how": "prueba en partida" },
     { "sanny": "ADD_BLIP_FOR_CAR", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_195516.log", "how": "demo 0.7.1" },
     { "sanny": "ADD_BLIP_FOR_PICKUP", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "tour del catalogo de Fase 1" },
     { "sanny": "CHANGE_BLIP_COLOUR", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1" },
-    { "sanny": "REMOVE_BLIP", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_121400.log", "how": "examples/EjemploSuelto.cs" },
+    { "sanny": "REMOVE_BLIP", "date": "2026-12-05", "evidence": "gtasdk-2026-12-05_121400.log", "how": "prueba en partida" },
 
     { "sanny": "ADD_SPHERE", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1" },
     { "sanny": "REMOVE_SPHERE", "date": "2026-12-03", "evidence": "gtasdk-2026-12-03_194603.log", "how": "demo 0.7.1" },

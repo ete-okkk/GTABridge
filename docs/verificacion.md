@@ -222,10 +222,8 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 | Bloque 3 | tecla **F11** (modelinfo/txd/renderer) |
 | Bloque 4 | tecla **F12** (colisiones/paths/radar/zonas) |
 | Bloque 5 | tecla **F4** al principio; luego `CFont` on-screen |
-| Bloques 6–12 | se consolidan en **F8** (`VCTest.RunCurrentTests()`) — se sustituye el test del bloque anterior |
+| Bloques 6–12 | se consolidan en **F8** (arnés interno de pruebas) — se sustituye el test del bloque anterior |
 | Overlay D3D8 | **Insert** (toggle dibujo) / **Delete** (estado) |
-| `VCVehicleSpawner` | **F5** ant · **F6** sig · **F7** spawnear |
-| `VCTrainer` | **F12** siguiente · **F4** ejecutar |
 
 **Claves del checklist "por fase":**
 * Si el bloque añade jerarquía de clases → crear/usar **un ejemplar de CADA subtipo**
@@ -263,7 +261,7 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 ### Implementado y validado en partida
 Fases **A/B/C/D**, **I** (overlay D3D8) y **Fase E Bloques 1–18** (ver
 [`cobertura-vc.md`](cobertura-vc.md) para las tablas de direcciones por bloque). Todo se validó con
-la tecla **F8** en `VCTest`.
+la tecla **F8** en el arnés interno de pruebas.
 
 * **Bloque 13:** `C3dMarker`/`C3dMarkers`, `CBulletTrace`/`CBulletTraces`, `CMotionBlurStreaks`/
   `CRegisteredMotionBlurStreak`, `CShinyTexts`/`CRegisteredShinyText`, `CWeaponEffects`,

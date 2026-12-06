@@ -8,8 +8,13 @@
       1. comprueba que el arbol esta limpio y en la rama esperada;
       2. pasa los tests (GTABridge.Tests, fuera del juego);
       3. empaqueta GTABridge.VC y la plantilla con la version pedida;
-      4. deja un zip "de jugador" con el runtime completo (+ el loader si existe);
-      5. opcionalmente crea el tag y el borrador de release en GitHub.
+      4. publica GTABridge Studio (la version del .csproj) y deja su zip;
+      5. deja el zip "de jugador" con GTABridgeLoader.asi y la carpeta GTABridge\
+         (runtime completo, sin mods de fabrica);
+      6. opcionalmente crea el tag y el borrador de release en GitHub.
+
+    Con -Update no se crea ningun tag: se reconstruyen los artefactos y, con -Publish,
+    se reemplazan los assets de un release que ya existe (gh release upload --clobber).
 
     No publica nada en nuget.org ni en GitHub sin -Publish. La lista de comprobacion en
     partida (GTABridge.Smoke) sigue siendo manual: la release la firma una persona.
@@ -29,6 +34,11 @@
 
 .PARAMETER Publish
     Con -Tag, ademas crea el borrador de release en GitHub con "gh" y adjunta los artefactos.
+    Con -Update, reemplaza los assets del release existente.
+
+.PARAMETER Update
+    Actualiza los assets de un tag/release que ya existe. No crea tags. Pensado para
+    corregir la composicion de un release ya publicado sin cambiar la version.
 
 .EXAMPLE
     .\release.ps1 -Version 1.0.0
@@ -46,6 +56,7 @@ param(
     [switch]$SkipTests,
     [switch]$Tag,
     [switch]$Publish,
+    [switch]$Update,
 
     # Rama desde la que se permite publicar.
     [string]$Branch = "master",
@@ -93,8 +104,23 @@ try {
         Fail "Hay cambios sin commitear: la release tiene que salir de un arbol limpio."
     }
 
-    if (git rev-parse --verify --quiet "refs/tags/$tagName") {
-        Fail "El tag $tagName ya existe."
+    if ($Update) {
+        if ($Tag) {
+            Fail "-Update reemplaza los assets de un release existente; no combines con -Tag."
+        }
+        if (-not (git rev-parse --verify --quiet "refs/tags/$tagName")) {
+            Fail "El tag $tagName no existe: -Update solo actualiza un release ya publicado."
+        }
+        if ($Publish -and -not (Get-Command gh -ErrorAction SilentlyContinue)) {
+            Fail "gh no esta instalado: no se puede actualizar el release $tagName."
+        }
+        if ($Publish) {
+            gh release view $tagName *> $null
+            if ($LASTEXITCODE -ne 0) { Fail "No existe el release $tagName en GitHub." }
+        }
+    }
+    elseif (git rev-parse --verify --quiet "refs/tags/$tagName") {
+        Fail "El tag $tagName ya existe. Usa -Update para reemplazar los assets de ese release."
     }
 
     $head = (git rev-parse --short HEAD).Trim()
@@ -109,6 +135,25 @@ try {
     else {
         Write-Host "  (tests omitidos con -SkipTests)" -ForegroundColor Yellow
     }
+
+    # ---------------------------------------------------------------- salida
+    $outDir = Join-Path $root $Output
+    New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+    # ----------------------------------------------------------------- studio
+    # El release del SDK lleva siempre el Studio de la version actual del .csproj.
+    Step "GTABridge Studio"
+    & "$root\pack-studio.ps1" -Configuration $Configuration -Output $Output
+    if ($LASTEXITCODE -ne 0) { Fail "pack-studio.ps1 fallo." }
+    [xml]$studioProject = Get-Content (Join-Path $root "tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj")
+    $studioVersion = ($studioProject.Project.PropertyGroup | Where-Object { $_.Version } |
+        Select-Object -First 1).Version
+    if (-not $studioVersion) { Fail "El .csproj de Studio no declara <Version>." }
+    $studioZip = Join-Path $outDir "GTABridge.Studio-$studioVersion.zip"
+    if (-not (Test-Path $studioZip)) {
+        Fail "No se genero GTABridge.Studio-$studioVersion.zip; el release saldria sin Studio."
+    }
+    Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $studioZip -Leaf), ((Get-Item $studioZip).Length / 1KB))
 
     # ----------------------------------------------------------------- loader
     Step "Loader precompilado"
@@ -134,9 +179,6 @@ try {
 
     # --------------------------------------------------------- zip instalable
     Step "Zip instalable (jugador)"
-    $outDir = Join-Path $root $Output
-    New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-
     # El runtime se compila una vez mas con la version final para que el banner y el
     # FileVersion del zip coincidan con los del paquete.
     dotnet build "GTABridge\GTABridge.csproj" -c $Configuration $versionArg --nologo -v:minimal
@@ -145,51 +187,71 @@ try {
     $binDir = Join-Path $root "GTABridge\bin\$Configuration"
     $stage = Join-Path $outDir "runtime-$Version"
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-    New-Item -ItemType Directory -Force -Path $stage | Out-Null
+    $stagePlugins = Join-Path $stage "GTABridge"
+    New-Item -ItemType Directory -Force -Path $stagePlugins | Out-Null
 
     # Lo que el jugador copia a <juego>\GTABridge\: el runtime completo, sin .pdb.
     $runtimeFiles = @(
         "GTABridge.dll", "GTABridge.dll.config",
-        "EasyHook.dll", "EasyHook32.dll", "EasyLoad32.dll",
+        "EasyHook.dll", "EasyHook32.dll", "EasyHook32Svc.exe", "EasyLoad32.dll",
         "System.Buffers.dll", "System.Collections.Immutable.dll", "System.Memory.dll",
         "System.Numerics.Vectors.dll", "System.Runtime.CompilerServices.Unsafe.dll"
     )
     foreach ($name in $runtimeFiles) {
         $source = Join-Path $binDir $name
-        if (Test-Path $source) { Copy-Item $source (Join-Path $stage $name) }
+        if (-not (Test-Path $source)) { Fail "Falta $name en $binDir; el zip saldria incompleto." }
+        Copy-Item $source (Join-Path $stagePlugins $name)
     }
 
-    # Plugins de ejemplo/smoke: opcionales, pero el smoke es la puerta en partida.
-    foreach ($mod in @("GTABridge.Smoke", "VCTest", "VCTrainer", "VCVehicleSpawner", "VCGameplayDemo")) {
-        $dll = Join-Path $root "$mod\bin\$Configuration\$mod.net.dll"
-        if (Test-Path $dll) { Copy-Item $dll (Join-Path $stage "$mod.net.dll") }
-    }
+    # El loader va a la raiz del juego y el runtime en GTABridge\. Cero mods de fabrica:
+    # el zip no lleva ni el smoke ni los proyectos de prueba del repositorio.
+    $prebuiltLoader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
+    if (-not (Test-Path $prebuiltLoader)) { Fail "Falta $prebuiltLoader." }
+    Copy-Item $prebuiltLoader (Join-Path $stage "GTABridgeLoader.asi")
 
-    # El loader ya esta verificado en el paso anterior; se prefiere la copia versionada.
-    $loaderCandidates = @(
-        (Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"),
-        (Join-Path $root "GTABridgeLoader\bin\$Configuration\GTABridgeLoader.asi"),
-        (Join-Path $root "GTABridgeLoader\x86\$Configuration\GTABridgeLoader.asi"),
-        (Join-Path $root "artifacts\GTABridgeLoader.asi")
-    )
-    $loader = $loaderCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if ($loader) {
-        Copy-Item $loader (Join-Path $stage "GTABridgeLoader.asi")
-    }
-    else {
-        Write-Host "  aviso: no hay GTABridgeLoader.asi compilado; el zip sale sin loader." -ForegroundColor Yellow
-    }
-
-    # Avisos legales y README junto al runtime (MIT del SDK y licencias de terceros).
+    # Avisos legales y README dentro de la carpeta del runtime (MIT y terceros).
     foreach ($doc in @("LICENSE", "THIRD-PARTY.md", "README.md")) {
         $source = Join-Path $root $doc
-        if (Test-Path $source) { Copy-Item $source (Join-Path $stage $doc) }
+        if (Test-Path $source) { Copy-Item $source (Join-Path $stagePlugins $doc) }
     }
+
+    $mods = @(Get-ChildItem $stage -Recurse -File -Filter "*.net.dll")
+    if ($mods.Count -gt 0) {
+        Fail ("El zip no debe llevar mods de fabrica: " + (($mods | ForEach-Object { $_.Name }) -join ", "))
+    }
+
+    $loaderAsset = Join-Path $outDir "GTABridgeLoader.asi"
+    Copy-Item $prebuiltLoader $loaderAsset -Force
 
     $zip = Join-Path $outDir "GTABridge.VC-$Version.zip"
     if (Test-Path $zip) { Remove-Item $zip -Force }
     Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip
     Remove-Item $stage -Recurse -Force
+
+    # Comprobacion del contrato del zip: loader en la raiz, runtime en GTABridge\ y
+    # ni un solo plugin de fabrica.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+    try {
+        $entries = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
+        foreach ($required in @(
+            "GTABridgeLoader.asi",
+            "GTABridge/GTABridge.dll",
+            "GTABridge/GTABridge.dll.config",
+            "GTABridge/EasyHook.dll",
+            "GTABridge/EasyHook32.dll",
+            "GTABridge/README.md",
+            "GTABridge/LICENSE",
+            "GTABridge/THIRD-PARTY.md"
+        )) {
+            if ($entries -notcontains $required) { Fail "El zip no contiene $required." }
+        }
+        $unexpected = @($entries | Where-Object { $_ -like "*.net.dll" })
+        if ($unexpected.Count -gt 0) { Fail ("El zip contiene mods: " + ($unexpected -join ", ")) }
+    }
+    finally {
+        $archive.Dispose()
+    }
     Write-Host ("  {0}  ({1:N1} MB)" -f (Split-Path $zip -Leaf), ((Get-Item $zip).Length / 1MB)) -ForegroundColor Green
 
     # ------------------------------------------------------------------ tag
@@ -202,35 +264,56 @@ try {
 
     # -------------------------------------------------------------- publish
     if ($Publish) {
-        if (-not $Tag) { Fail "-Publish necesita -Tag." }
+        if (-not $Update -and -not $Tag) { Fail "-Publish necesita -Tag (o -Update para un release existente)." }
 
         Step "Push del tag"
-        git push origin $tagName
-        if ($LASTEXITCODE -ne 0) { Fail "git push del tag fallo." }
+        if (-not $Update) {
+            git push origin $tagName
+            if ($LASTEXITCODE -ne 0) { Fail "git push del tag fallo." }
+        }
+        else {
+            Write-Host "  (-Update: el tag $tagName ya existe; no se toca)"
+        }
 
-        Step "Borrador de release en GitHub"
+        Step "Release en GitHub"
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            Fail "gh no esta instalado: crea el borrador a mano y adjunta $zip y los .nupkg."
+            Fail "gh no esta instalado: crea el release a mano y adjunta $zip, Studio y el loader."
         }
         if (-not $env:GH_TOKEN -and -not (gh auth status 2>$null)) {
             Fail "gh no esta autenticado (gh auth login o GH_TOKEN)."
         }
 
-        $assets = @(Get-ChildItem $outDir -Filter "*.nupkg" | ForEach-Object { $_.FullName }) + $zip
-        # Studio se versiona aparte; si su zip ya esta en artifacts, viaja en la misma release.
-        $assets += @(Get-ChildItem $outDir -Filter "GTABridge.Studio-*.zip" | ForEach-Object { $_.FullName })
-        gh release create $tagName $assets --draft --title "GTABridge $Version" --generate-notes
-        if ($LASTEXITCODE -ne 0) { Fail "gh release create fallo." }
+        $assets = @()
+        $assets += @(Get-ChildItem $outDir -Filter "GTABridge.VC.$Version.nupkg" | ForEach-Object { $_.FullName })
+        $assets += @(Get-ChildItem $outDir -Filter "GTABridge.VC.Templates.$Version.nupkg" | ForEach-Object { $_.FullName })
+        $assets += $zip
+        $assets += $studioZip
+        $assets += $loaderAsset
+        $assets = @($assets | Where-Object { Test-Path $_ })
+
+        if ($Update) {
+            gh release upload $tagName $assets --clobber
+            if ($LASTEXITCODE -ne 0) { Fail "gh release upload fallo." }
+        }
+        else {
+            gh release create $tagName $assets --draft --title "GTABridge $Version" --generate-notes
+            if ($LASTEXITCODE -ne 0) { Fail "gh release create fallo." }
+        }
     }
 
     Step "Hecho"
     Write-Host "  version  $Version"
     Write-Host "  artefactos en $outDir"
+    Write-Host "  zip      $(Split-Path $zip -Leaf)  (GTABridgeLoader.asi + GTABridge\)"
+    Write-Host "  studio   $(Split-Path $studioZip -Leaf)"
+    Write-Host "  loader   $(Split-Path $loaderAsset -Leaf)"
     Write-Host ""
-    Write-Host "  Antes de publicar, en partida (GTABRIDGE_SMOKE=1):" -ForegroundColor Yellow
+    Write-Host "  El zip no lleva mods: solo el loader y el runtime." -ForegroundColor Green
+    Write-Host ""
+    Write-Host "  Antes de publicar, en partida con un build de desarrollo (GTABRIDGE_SMOKE=1):" -ForegroundColor Yellow
     Write-Host "    - GTABridge.Smoke escribe 'SMOKE OK' en logs\gtabridge-<fecha>.log"
-    Write-Host "    - los mods de ejemplo cargan a la vez (incluido VCGameplayDemo) y los cutscenes siguen bien"
     Write-Host "    - guardar/cargar partida y entrar/salir de una cutscene (checklist manual)"
+    Write-Host "    - el smoke es una herramienta interna: no viaja en el zip del release"
 }
 finally {
     Pop-Location

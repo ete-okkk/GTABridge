@@ -69,7 +69,7 @@ o con <code>d3d8_overlay.off</code>; si existen ambos marcadores, gana el <code>
 <ol>
   <li><b>Dejar el overlay desactivado</b> (es lo de por defecto) — solución inmediata. Los mods que
       solo usan <code>CFont</code>/<code>CSprite2d</code> (eventos <code>Draw</code>/<code>DrawHud</code>)
-      siguen funcionando; <code>VCGameplayDemo</code> y <code>TerritoryVisual</code> están diseñados
+      siguen funcionando; los HUD y <code>TerritoryVisual</code> están diseñados
       para ello.</li>
   <li><b>No usar Windowed Mode</b> (o usar uno que no recree el device): es la causa raíz del AV.</li>
   <li><b>Windowed Mode con device estable</b>: algunos forks no llaman a <code>Reset</code> al

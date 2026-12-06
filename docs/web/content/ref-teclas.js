@@ -38,18 +38,6 @@ if (IsKeyJustReleased(Keys.Space)) { /* ... */ }
   para que no choquen entre plugins.
 </div>
 
-<h2>Reserva de teclas de los mods de ejemplo</h2>
-<table>
-  <thead><tr><th>Mod</th><th>Teclas</th></tr></thead>
-  <tbody>
-    <tr><td>VCTest</td><td><b>F1</b> (Diagnostics.Once), <b>F2</b> (recargar JSON), <b>F3</b> (pausar otros), <b>F8</b> (siguiente bloque).</td></tr>
-    <tr><td>VCTrainer</td><td><b>F12</b> (siguiente opción), <b>F4</b> (ejecutar), <b>H</b> (HUD).</td></tr>
-    <tr><td>VCVehicleSpawner</td><td><b>J</b> anterior, <b>K</b> siguiente, <b>L</b> spawnear, <b>O</b> overlay del log.</td></tr>
-    <tr><td>VCGameplayDemo</td><td><b>F9</b> montar/limpiar, <b>F10</b> cutscene, <b>Y</b> ciclo de <code>MissionScope</code>, <b>X</code> <code>UiMode</code>, <b>U</b> terminar.</td></tr>
-    <tr><td>VCGameDemo</td><td><b>F6</b> dinero + blip, <b>Shift+F6</b> curar.</td></tr>
-  </tbody>
-</table>
-
 <h2>Detección: estado vs transición</h2>
 <table>
   <thead><tr><th>Método</th><th>Significado</th></tr></thead>

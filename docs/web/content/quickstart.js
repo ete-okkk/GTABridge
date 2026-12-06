@@ -41,11 +41,11 @@ dotnet new gtabridge-plugin -n MiMod
 
 <h2>1. Compilar el SDK</h2>
 ${Docs.bash`
-dotnet build GTABridge.Managed.slnf              # SDK + mods + tests + smoke (Debug)
+dotnet build GTABridge.Managed.slnf              # SDK + tools de desarrollo (Debug)
 dotnet build GTABridge.Managed.slnf -c Release   # Release
 `}
-<p><code>GTABridge.Managed.slnf</code> es la solución filtrada sin el loader C++/CLI. El SDK y los
-mods de ejemplo salen en <code>&lt;proyecto&gt;\\bin\\&lt;Configuración&gt;\\</code>. Las
+<p><code>GTABridge.Managed.slnf</code> es la solución filtrada sin el loader C++/CLI. El SDK y las
+herramientas de desarrollo salen en <code>&lt;proyecto&gt;\\bin\\&lt;Configuración&gt;\\</code>. Las
 dependencias (EasyHook, <code>System.Memory</code>…) se restauran con NuGet.</p>
 
 <h2>2. Compilar el loader (solo si cambia el arranque)</h2>

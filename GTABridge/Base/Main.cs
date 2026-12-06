@@ -188,7 +188,7 @@ namespace GTABridge
         }
 
         /// <summary>
-        /// Compact plugin list for the header, e.g. <c>VCTest 1.0.0 | VCTrainer 1.0.3</c>.
+        /// Compact plugin list for the header, e.g. <c>MiMod 1.0.0 | OtroMod 1.0.0</c>.
         /// One line so the log header stays scannable at a glance, which is what a bug
         /// report is read for.
         /// </summary>

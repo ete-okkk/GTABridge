@@ -284,7 +284,7 @@ Ajustes). Primero comprueba que exista `gta-vc.exe` y muestra la ruta.
   anade README/LICENSE y comprime `artifacts\GTABridge.Studio-<ver>.zip`. `-Version` opcional (por
   defecto la del `.csproj`); `-Release` crea el tag `studio-v<ver>` y `-Publish` lo sube y crea la
   release de GitHub para cambios que no van con una release del SDK.
-- **`release.ps1`**: si `artifacts\GTABridge.Studio-*.zip` existe, lo añade a los assets de la
+- **`release.ps1`**: construye Studio con `pack-studio.ps1` y añade siempre el zip a los assets de la
   release del SDK. Studio se actualiza sin obligar a subir el SDK.
 - **Documentación**: este documento; `README` y `#/quickstart` con un aviso de 3 líneas («¿prefieres
   no usar la terminal? Studio está en el release»); `AGENTS.md` (mapa e índice) y `TASKS.md` al día.

@@ -6,8 +6,8 @@ namespace GTABridge
     /// Text on screen with the game font, exposed as <see cref="Game.Hud"/>.
     ///
     /// <para>
-    /// Es la ruta que ya usa <c>VCTrainer</c> (<see cref="CFont"/> con una escala proporcional a
-    /// la resolución), empaquetada para que un mod no tenga que recordar la secuencia de setters.
+    /// Es la ruta de <see cref="CFont"/> con una escala proporcional a la resolución,
+    /// empaquetada para que un mod no tenga que recordar la secuencia de setters.
     /// Llámalo desde un callback de dibujo (<c>OnDraw</c>, <see cref="GameEvents.Draw"/> o
     /// <see cref="GameEvents.DrawAfterFade"/>): los setters de <see cref="CFont"/> son estado
     /// global, así que cada llamada los vuelve a fijar.
@@ -74,7 +74,7 @@ namespace GTABridge
         /// <summary>
         /// Dibuja una línea de texto en coordenadas de pantalla (en píxeles, con el mismo espacio
         /// que usa <see cref="Width"/>). <paramref name="scale"/> es un multiplicador sobre el
-        /// tamaño de referencia (1 ≈ el texto que usa <c>VCTrainer</c>); el tamaño real se ajusta
+        /// tamaño de referencia (1 ≈ el tamaño base del HUD); el tamaño real se ajusta
         /// solo a la resolución.
         /// </summary>
         /// <returns><c>false</c> si no se dibujó (sin partida, texto vacío o fallo de la fuente).</returns>

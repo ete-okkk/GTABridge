@@ -15,7 +15,6 @@ GTABridge/                 ← el SDK (net48, x86, SDK-style)
   SanAndreas/  III/        ← vacíos y CONGELADOS (no se tocan)
   Generated/ViceCity/      ← partial classes de offsets (generado; no editar a mano)
 GTABridgeLoader/              ← C++/CLI, DllMain → hilo → GTABridge.Main.Init (NO CAMBIAR sin motivo)
-VCTest/ VCVehicleSpawner/ VCTrainer/ VCGameDemo/ VCGameplayDemo/  ← mods de ejemplo (en .slnf)
 VCVBExample/ IIIExample/ SAExample/                           ← legacy/congelados (fuera de .slnf)
 docs/                      ← documentación (índice en AGENTS.md)
 docs/web/                  ← web estática de la API; CI la publica en GitHub Pages
@@ -24,7 +23,7 @@ docs/cobertura-vc.md       ← offsets y direcciones por clase (ground truth)
 docs/gotchas.md            ← reglas duras y trampas confirmadas
 docs/verificacion.md       ← método de verificación contra gta-vc.exe
 docs/compatibilidad.md     ← builds, SO, ASI, Windowed Mode
-docs/ejemplos.md           ← mods y herramientas de ejemplo (teclas y estado)
+docs/herramientas.md       ← tests, smoke y generadores internos (no se publican)
 docs/depuracion.md         ← attach, breakpoints, AV nativa, minidump
 PLAN.md                    ← qué está hecho y qué sigue (fases 1–5)
 Directory.Build.props      ← propiedades comunes (net48, x86, C# 7.3, versión) y GameFolder
@@ -53,8 +52,8 @@ local.props                ← overrides de la máquina (gitignored, ver local.p
 
 ## 2. Compilar (obligatorio leer)
 
-Los proyectos gestionados (`GTABridge` + `VCTest`, `VCVehicleSpawner`, `VCTrainer`,
-`VCGameDemo`, `VCGameplayDemo`) son **SDK-style** (`Microsoft.NET.Sdk`): los `.cs` se incluyen solos,
+Los proyectos gestionados (`GTABridge` y las herramientas de desarrollo) son **SDK-style**
+(`Microsoft.NET.Sdk`): los `.cs` se incluyen solos,
 las dependencias son `PackageReference` y no queda ninguna ruta de máquina en el repo.
 
 ```powershell
@@ -132,13 +131,13 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
 ├── GTABridgeLoader.asi                    ← desde %TEMP%\opencode\loader\ (o OutDir del build)
 └── GTABridge\
     ├── GTABridge.dll                   ← GTABridge\bin\Debug\
-    ├── VCTest.net.dll                  ← VCTest\bin\Debug\  (TODO .net.dll de aquí se carga)
+    ├── MiMod.net.dll                   ← tu plugin (TODO .net.dll de aquí se carga)
     ├── EasyHook.dll, EasyHook32.dll, EasyLoad32.dll
     └── System.{Buffers,Collections.Immutable,Memory,Numerics.Vectors,Runtime.CompilerServices.Unsafe}.dll
 ```
 
 - Hay que **lanzar `gta-vc.exe` desde su carpeta** (doble clic): si el CWD no contiene `gta-vc.exe`, `Managed()` deja la ruta vacía y el arranque revienta.
-- Verificación: `Main.Init` imprime `[GTABridge] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded VCTest.VCTest`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
+- Verificación: `Main.Init` imprime `[GTABridge] VC 10en | <ruta> | hooks: N | plugins: 1` + `loaded MiMod`. **`hooks: 0` = `GameEvents` no enganchó** (build distinto de 1.0 EN) y los eventos no se dispararán.
 - Errores de arranque/carga van a la misma consola vía `PluginEventsManager.Report`.
 - **La consola la abre `Main.Init` (`EnsureConsole`) al principio, antes de cualquier escritura**, no el plugin: .NET cachea `Console.Out` en su primer uso con el handle vigente, así que un solo mensaje escrito mientras aún no hay consola (p.ej. el "events not installed" de `GameEvents.Install`, que corre antes de construir los plugins) deja **toda** la salida — banner incluido — pegada a un handle muerto, y sigue vacía aunque un plugin llame a `AllocConsole()` después (bug real: consola vacía en partida).
 - Traza de arranque a fichero: `%TEMP%\GTABridge.startup.log` (se borra en cada arranque) → dice si `Init` corrió y hasta dónde. **Si la consola sale vacía, mirar ese fichero**: no existe = `Init` no corrió (loader/CWD); existe = ahí está el fallo.
@@ -219,7 +218,7 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
       Hecho: `ViceCity/CPad.cs` (getters y `*JustDown` thiscall, `GetPad`/`UpdatePads`/`UpdateMouse`… cdecl, y los snapshots `TempKeyState` 0x864A00 → `NewKeyState` 0x7D15A8 → `OldKeyState` 0x7DDB88), `Generated/ViceCity/CPad.Fields.cs` (offsets, `_Size` 0x114), `ViceCity/CControllerState.cs` (struct de 21 `short`, 0x2A) y `ViceCity/CKeyboardState.cs` (0x270 = `FKeys[12]` + `standardKeys[256]` + 44 campos con nombre `esc..apps`).
       **Clave de `CKeyboardState.IsKeyDown(vk)`**: el juego reparte cada tecla entre las tres zonas (VK normal → `standardKeys`, F1..F12 → `FKeys`, 44 teclas especiales → campos con nombre vía códigos 1000+i), así que **hay que mirar las tres**; `VK_SHIFT`/`VK_RETURN`… apuntan a varios campos (genérico + lateral).
 - [x] Detección down/up/repeat real (`IsKeyJustPressed`; hoy F5 dispara cada frame).
-      Hecho: `GameEvents` muestrea 1×/frame y guarda transiciones (`PollKeyboard`, tras el `CGame::Process` original → `CPad::UpdatePads` ya corrió); `VCPlugin` expone `IsKeyPressed` (estado), `IsKeyJustPressed` y `IsKeyJustReleased` delegando en `GameEvents`. Fuente = teclado del juego: `VCPlugin.PluginInit` hace `GameEvents.SetKeySampler(CPad.IsKeyDown)`; sin sampler → `GetAsyncKeyState`. Sin hooks instalados `IsKeyJustPressed/Released` devuelven `false` (no hay frame que muestrear) y `IsKeyDown` cae a `GetAsyncKeyState`. `VCTest` usa ya `IsKeyJustPressed` en F5/F6/F7.
+      Hecho: `GameEvents` muestrea 1×/frame y guarda transiciones (`PollKeyboard`, tras el `CGame::Process` original → `CPad::UpdatePads` ya corrió); `VCPlugin` expone `IsKeyPressed` (estado), `IsKeyJustPressed` y `IsKeyJustReleased` delegando en `GameEvents`. Fuente = teclado del juego: `VCPlugin.PluginInit` hace `GameEvents.SetKeySampler(CPad.IsKeyDown)`; sin sampler → `GetAsyncKeyState`. Sin hooks instalados `IsKeyJustPressed/Released` devuelven `false` (no hay frame que muestrear) y `IsKeyDown` cae a `GetAsyncKeyState`. `VCPlugin` ya usa `IsKeyJustPressed` en los plugins de desarrollo.
       **Verificado en partida: F5/F6/F7 disparan una sola vez por pulsación.**
 
 ### Fase D — Scripting
@@ -331,33 +330,19 @@ memoria ilegible. **Nunca** recorrer a mano con `while (node != null) node = nod
 - [x] Migrar a SDK-style csproj (Fase 1) y empaquetar como NuGet (Fase 2: `GTABridge.VC` + plantilla).
 - [x] README con quickstart y ejemplos reales.
 
-## 6. Mods de ejemplo y verificación en partida
+## 6. Verificación en partida
 
-### Mods de ejemplo (validación funcional end-to-end)
-- [x] `VCVehicleSpawner/` — spawner de vehículos por NOMBRE. Proyecto independiente (`VCVehicleSpawner.net.dll`), añadido a la solución y desplegado junto a `VCTest.net.dll` → cubre el pendiente de **2 plugins a la vez**.
-  **Validado en partida**: **F5** anterior · **F6** siguiente · **F7** spawnear. El log confirma `comet (#210)`, `voodoo (#142)` con colores aleatorios y sin cuelgues.
-  - Id por nombre con `CModelInfo.GetModelInfo(name, out id)` + `CModelInfo.IsVehicleModel` (nada hardcodeado).
-  - Streaming real (`CStreaming.RequestModel` + `LoadAllRequestedModels`) y spawn con **`CVehicle.Create(id, createdBy)`** (despacha por `eVehicleType`: moto/barco/heli/avión/coche; ver regla 11) en `CWorld` (`CWorld::Add` 0x4DB3F0); borrar con `CWorld::Remove` 0x4DB310.
-  - **La clase la decide el tipo del `.ide` (tabla de clases 0x6DB7C4), no el handler `CREATE_CAR`** (0x44A1F3): el handler sólo consulta `CModelInfo::IsBoatModel` (0x55F540) y `CModelInfo::IsBikeModel` (0x55F4E0) y manda **todo lo demás** a `CAutomobile` (0x5DC/ctor 0x59E620) → con un modelo `plane` (`deaddodo` #181, `airtrain` #180) eso es **AV 0xC0000005 en el ctor** (verificado en partida). La fábrica usa la tabla real: `CBoat`(0x4C0/0x5A6470), `CBike`(0x4EC/0x615740), `CHeli`(0x360/0x5AF7F0), `CPlane`(0x2B4/0x5B2B50), `CTrain`(0x2FC/0x5B2D00) y `CAutomobile` para `car`. Los ctors reciben `(int modelIndex, byte createdBy)` y se invocan tras `CVehicle::operator new` (0x5BAB20). Los helicópteros/aviones declarados `car` (`maverick`, `hunter`) **vuelan por el handling**, no por la clase: `CVehicle::GetVehicleAppearance` (0x5BAA80) lee los bits 16-19 de `tHandlingData::uFlags` (0 = coche, 0x10000 = moto, 0x20000 = heli, 0x40000 = avión, 0x80000 = barco). `CTrain` no se usa: no hay modelos de tren en los `.ide` de VC.
-  - Color por `CVehicleModelInfo.ChooseVehicleColour` → `CVehicle+0x1A0/0x1A1`.
-  - **Spawn delante del jugador**: el forward horizontal es el campo de `CMatrix` en **0x10** (plugin-sdk `GetForward(){return up;}`; `CPlaceable::SetHeading` 0x4BBA80 → `CMatrix::SetRotateZ` 0x4DF3B0 escribe `(cos h, sin h, 0)` en `[this+0x10]`). Posición = `player.pos + forward * 5.0` (+1 en Z). Si te sale encima, sube/baja `SpawnDistance`.
-  - **Teclas**: F1/F2/F3 son las de **replay** en VC → congelan si se enganchan desde un plugin; por eso el mod usa F5/F6/F7 y `VCTest` liberó F5-F7 (solo reserva F8-F11).
-  - Aviso on-screen por el camino probado: opcode `PRINT_NOW` con `ScriptString` (copia la cadena; limitado a 7 caracteres). Para texto arbitrario usa `CMessages.AddBigMessage`/`AddMessage` (ya gestionan el buffer persistente, regla 10).
+El release no lleva mods de fábrica. La verificación se hace con `GTABridge.Smoke`, que vive en el
+repositorio de desarrollo y **no se publica** en el zip: se activa con `GTABRIDGE_SMOKE=1` o **F7**
+y deja `SMOKE OK` en `GTABridge\logs\gtabridge-<fecha>.log`.
 
-- [x] `VCTrainer/` — trainer con **HUD propio dibujado con `CFont`** cada frame desde el evento `GameEvents.Draw` (ruta HUD validada en la Fase E, Bloque 5). Proyecto independiente (`VCTrainer.net.dll`), añadido a la solución. Menú de **12 opciones** que ejercitan subsistemas distintos: hora (`CClock.SetGameClock`), clima (`CWeather.ForceWeatherNow`), salud/chaleco (`CPed.Health`/`Armour`), búsqueda (`CPlayerPed.SetWantedLevel`/`GetWantedLevel`), dinero (`CPlayerInfo.Money`), cámara (`CCamera.CamShake`), explosión (`CWorld.TriggerExplosion`), blip (`CRadar.ShowRadarMarker`), sprint infinito (`CPlayerInfo.InfiniteSprint`) y teletransporte (`CPlaceable.pos`). **Teclas**: **F12** = siguiente opción, **F4** = ejecutar (F1-F3 replay; F5-F7 spawner; F8-F11 VCTest → sin colisiones). **Validado en partida** (log con las 12 opciones). **Correcciones aplicadas tras probar**: (1) **búsqueda** — `CPlayerPed::GetWantedLevel` (0x599B20) es en realidad `CWanted::GetWantedLevel` (`mov eax,[ecx+0x20]`, `m_nWantedLevel` @ +0x20); llamado sobre el ped leía basura (`CPlayerPed+0x20`) → siempre 0. Ahora se lee/escribe vía `ped.Wanted` (`CWanted`). (2) **blip** — `CRadar::ShowRadarMarker` dibuja un marcador de mundo, no un blip persistente → `CRadar.SetCoordBlip(BLIP_COORD, …)` (asigna un `tRadarTrace` en 0x7D7D38, visible en radar/mapa); **además** había un bug de ABI: `SetCoordBlip`/`SetShortRangeCoordBlip`/`ShowRadarMarker` pasan `CVector` **por valor** (plugin-sdk dice `CVector const&`) → corregido en `CRadar.cs`. (3) **cam shake** — `CCamera::CamShake` (0x46FF21) escala la fuerza **según la distancia** al punto `(x,y,z)` → con `(0,0,0)` no se notaba; ahora se pasa la posición del jugador. (4) **explosión** — `CWorld::TriggerExplosion` recorre sectores y **solo afecta a entidades dentro del radio** (en calle vacía = nada) → ahora se usa el opcode de script **`ADD_EXPLOSION` (0x20C)** vía `Scripting.Invoke`, que crea la explosión visible.
-  **HUD estilo GTA VC**: panel **centrado** en pantalla con **fondo** (doble borde **rosa + cian** sobre fondo morado semitransparente, todo vía `CSprite2d::DrawRect` 0x577B00, la misma función que el juego usa en `CFont::PrintString` para los recuadros de subtítulo) y fuente **`FONT_HEADING`** (`eFontStyle.FONT_HEADING`) para el título. La geometría se adapta a la resolución: `CScreen.MaximumWidth/Height` (= `RsGlobal`, que RenderWare inicializa a 640x448 y el modo de vídeo actualiza a la resolución real) y todo se escala por `H/448`; el centrado del texto se calcula con `CFont::GetStringWidth` (medición manual, `SetCentreOff`). Tamaño y paleta configurables con las constantes `HudScaleX/HudScaleY/HudPad/HudLineH` y los campos `_colXxx`. **Tecla `H`**: mostrar/ocultar el HUD. **GOTCHA**: `CFont::GetStringWidth` (0x550650) con 2º arg `false` **se detiene en el primer espacio** (mide sólo la primera palabra) → hay que pasar **`true`** para medir la línea completa.
-
-- [x] `VCTerritory/` — **retirado como mod de ejemplo.** Su mecánica (límites, dueño, captura por permanencia y blip) vive ahora en `GTABridge.Gameplay.Territory` / `TerritoryManager`, y `VCGameplayDemo` la probó con **T** hasta la 0.8.1. El proyecto salió de `.sln`, `.slnf`, del despliegue y de los paquetes. Lo que sigue es documentación histórica y sirve de plano para recuperar el overlay de radar/mapa como ayuda de renderizado opcional.
-  **Teclas**: **F9** = mostrar/ocultar overlay (radar + mapa) · **F10** = recolocar el territorio como cuadrado de 180×180 alrededor del jugador (nombre = zona actual) · **F11** = usar la **zona REAL del juego** (`CTheZones`) bajo el jugador. Entra en el territorio morado y quédate 12 s → se captura (pasa a cian, +$3000, explosión, partículas y coche de tu banda).
-  - **Dibujo en radar y mapa**: el overlay se dibuja desde **`GameEvents.DrawHud`** (que engancha `CHud::Draw` 0x557320 y se lanza **después** del HUD → queda encima del radar/mapa). También se dejan hooks propios a **`CRadar::DrawMap` 0x4C5C60** / **`CRadar::DrawRadarMap` 0x4C17C0** con `Memory.HookEx` como respaldo, con un guard de "una vez por frame" (`CTimer::FrameCounter` 0xA0D898). **GOTCHA**: los hooks propios a funciones *llamadas desde dentro de `CHud::Draw`* no llegaban a dispararse (hook anidado dentro del hook de `CHud::Draw` de `GameEvents`) → usar la infraestructura de `GameEvents` es el camino fiable.
-  - **GOTCHA `CTheZones::FindInformationZoneForPosition` (0x4DD160)**: devuelve un **PUNTERO** al `CZone` (no un índice) — p.ej. `0x862658 = 0x862508 + 6*0x38` = `&InfoZoneArray[6]`. Hay que validar la dirección (`VirtualQuery`) antes de leer el nombre.
-  - **Transformación exacta**: `CRadar::TransformRealWorldPointToRadarSpace` + la reimplementación en C# de **`CRadar::TransformRadarPointToScreenSpace`** (constantes de layout en `.rdata` 0x68FD00 leídas en runtime; `m_fMapZoom/m_fMapBaseX/m_fMapBaseY` = `CMenuManager`+0x40/0x44/0x48; `m_bDrawRadarOrMap` = +0x35). **GOTCHA**: `CRadar::CalculateCachedSinCos` 0x4C3D80 prueba que el **mapa del menú es north-up** (`sin=0, cos=1`) mientras el **radar in-game gira con la cámara** → por eso el mapa se dibuja como rect alineado con `CSprite2d::DrawRect` 0x577B00 (probado) y el radar como polígono rotado recortado (Sutherland-Hodgman) con **`CSprite2d::DrawAnyRect` 0x5779B0**.
-  - **Zonas**: nombre y geometría reales vía `CTheZones.FindInformationZoneForPosition` + las bounds del `CZone` (stride 0x38). **Mundo**: borde de `C3dMarkers.PlaceMarker` (tipo `MARKERTYPE_CYLINDER`) replantado cada frame con la altura del suelo (`CWorld.FindGroundZForCoord`). **Efectos**: `CParticle.AddParticle`, `CCamera.CamShake`, `Scripting.Invoke(ADD_EXPLOSION)`, `CRadar.SetCoordBlip`, y spawn de coche con `CVehicle.Create`+`CStreaming` (diferido por carga). **HUD** propio con `CFont`/`CSprite2d` en `GameEvents.Draw`.
-  - **Robustez**: `Tick` sólo auto-coloca cuando `CPlayerInfo.Player1.IsPlaying` (en el menú la posición no es fiable) y toda lectura de punteros va validada con `VirtualQuery` (`IsReadable`) — una AV nativa **no** la captura `try/catch` (regla dura 13).
-  **PENDIENTE de validar en partida** (F9/F10/F11): el log imprime una vez `DrawHud OK`, `zona: …`, `RADAR: screen=… marco=…` y `MAP: zoom=… rect=…` — si el marco no cuadra con la posición real del radar/mapa, ajustar con esos valores.
+### Qué cubre el smoke
+- Cuenta los eventos por frame, comprueba el overlay D3D8, crea un vehículo de cada subtipo, valida `CMessages` y mide asignaciones.
+- Crea, lee, modifica y borra las familias con entidad (`Ped`, `Car`, `MapObject`, `Blip`, `Sphere`, `Pickup`, `ScriptFire`, `Text`, `Hud`, `Clock`) dentro de un `MissionScope` y deja `verified-candidate` para `spec/verified.json`.
+- Con `GTABRIDGE_SMOKE=guided` imprime un checklist y registra la evidencia de guardar/cargar, cutscene y Wasted/Busted.
 
 ### Verificación en partida (bloqueante antes de dar por cerrada una fase)
-- [x] Cargar `VCTest` + `VCVehicleSpawner` (+ `VCTrainer`) a la vez en VC: `plugins: 3` y `GameTicking` 1×/frame.
+- [x] El smoke carga a la vez con otros plugins de desarrollo: `plugins: N` y `GameTicking` 1×/frame.
 - [ ] Comprobar que **los cutscenes siguen funcionando** (el hook del tick debe llamar al original).
 - [x] **Crear un vehículo de CADA subtipo** sin crash. `CVehicle.Create` despacha por `eVehicleType` (`CAutomobile`/`CBike`/`CBoat`/`CHeli`/`CPlane`/`CTrain`); el smoke prueba `landstal`, `pcj600`, `speeder`, `maverick` (CAutomobile + `GetVehicleAppearance()==HELI`), `chopper` (CHeli) y `deaddodo` (CPlane). `CTrain` no aplica (VC no tiene modelos de tren). *(Dos huecos encontrados y cerrados: la moto como `CAutomobile` acababa en `CMatrix::Attach`; el avión `deaddodo` como `CAutomobile` hacía AV en el ctor.)*
 - [x] **`CMessages` seguro**: el smoke (`F7`) comprueba `GetWideStringLength`, `WideStringCompare` (dos casos) y `WideStringCopy` (dos longitudes, incluida la semántica de tamaño de buffer: `4` → `'Vic'`), y que `AddBigMessage`/`AddMessage` guardan **exactamente el puntero de nuestro buffer persistente** (grande en `0x861010 + style*0xB0`, pequeño en `0x9458D0 + slot*0x2C`). Es la prueba directa de la regla dura 10: si el juego guardara un `string` temporal, el contenido leído no coincidiría.
@@ -544,7 +529,7 @@ Doc para el modder: **`docs/fachada-game.md`**.
   `D3DOverlay` ya no tiene su copia de `VirtualQuery`/`IsReadable`: usa la de `Memory`.
 - **Offsets nuevos verificados contra plugin-sdk `CVehicle.h`**: `m_pDriver` **0x1A8**,
   `m_passengers[8]` 0x1AC, `m_nNumPassengers` 0x1CC, `m_nMaxPassengers` 0x1D0, `m_nCreatedBy`
-  0x1F8, `m_fHealth` 0x204 (los colores 0x1A0/0x1A1 que ya usaba `VCVehicleSpawner` cuadran).
+  0x1F8, `m_fHealth` 0x204 (los colores 0x1A0/0x1A1 de la fachada de vehículos cuadran).
   En `CPed`, `m_pVehicle` @ **0x3A8** y el flag `byteIsInVehicle` @ 0x3AC.
 - **`IPlugin`**: si el plugin lo implementa, el loader engancha `GameTicking`→`OnTick`,
   `GameEvents.Draw`→`OnDraw` y `GameEvents.ExitGame`→`Shutdown`, y **fuerza la construcción
@@ -562,8 +547,8 @@ Doc para el modder: **`docs/fachada-game.md`**.
   antes de construir nada: filtrado iterativo (una dependencia que se cae arrastra a sus
   dependientes) y luego orden estable por prioridad con la regla "dependencia antes que
   dependiente". Una dependencia de sí mismo se ignora (typo, no deadlock).
-- **Ejemplo del criterio de aceptación**: `VCGameDemo/` (F6 = dinero + blip, Shift+F6 = curar),
-  escrito solo con `Game.*` + `Settings`, desplegado por el `Deploy` normal. `GTABridge.Smoke`
+- **Ejemplo del criterio de aceptación**: un plugin mínimo escrito solo con `Game.*` + `Settings`,
+  desplegado por el `Deploy` normal. `GTABridge.Smoke`
   comprueba la fachada y el ciclo `IPlugin` en partida (`CheckLifecycle`/`CheckFacade`).
 
 ## 8. Alcance

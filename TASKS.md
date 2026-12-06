@@ -286,8 +286,9 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
 
 - [ ] Página web `#/studio` con capturas.
 - [ ] Comprobar actualizaciones del SDK publicado.
-- [x] **Galería de ejemplos: `examples/PluginModular/`** (varios `.cs`, `PackageReference` de
-  terceros, persistencia JSON y menú con `UiMode` + `Game.Mouse`, página `#/ejemplo-modular`). La
+- [x] **Ejemplo interno `examples/PluginModular/`** (varios `.cs`, `PackageReference` de
+  terceros, persistencia JSON y menú con `UiMode` + `Game.Mouse`). Se compila en CI, pero desde el
+  2026-12-06 no tiene página pública: los mods de prueba y `examples/` salieron de la web. La
   galería generada por Studio (misión/vehículo/HUD con el script ya escrito) sigue pendiente.
 - [x] **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
   cubren el modelo, las reglas y los comandos de las 40 clases (`Ped`/`Car`/`Player`/`World`/`Text`/
@@ -300,6 +301,12 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   Cobertura publicada: 828 con clase, 810 con
   wrapper, 90 `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde:
   run `47658046414`.**
+- [x] **Composición del release y limpieza de mods (2026-12-06):** `release.ps1` adjunta siempre
+  Studio, `GTABridgeLoader.asi` suelto y `GTABridge.VC-<versión>.zip` con `GTABridgeLoader.asi` +
+  `GTABridge/` (runtime, README y licencias), sin ningún `.net.dll` de fábrica. `-Update -Publish`
+  reemplaza los assets de un release existente; v1.0.1 corregido en sitio con Studio 0.2.1. Los
+  mods de prueba (`VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameplayDemo`, `VCGameDemo`) y
+  `examples/` salieron de la web y de las guías públicas; solo quedan como arneses internos.
 
 ### 7.7 Riesgos asumidos
 

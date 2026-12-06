@@ -93,7 +93,6 @@ if (p.HasBeenArrested) { /* ... */ }
 <h2>Ver también</h2>
 <div class="card-grid">
   <a class="card" href="#/ref-entidades"><h3>Entidades →</h3><p>CPlayerInfo / CPlayerPed.</p></a>
-  <a class="card" href="#/ejemplo-trainer"><h3>Mod ejemplo: trainer →</h3><p>Todo esto junto.</p></a>
 </div>
 `
 });

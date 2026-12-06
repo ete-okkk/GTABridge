@@ -366,22 +366,22 @@
     CSprite2d: [['#/recetas-hud', 'Receta: HUD propio'], ['#/ref-dibujo', 'Guía: dibujo']],
     CScreen: [['#/ref-dibujo', 'Guía: dibujo'], ['#/recetas-hud', 'Receta: HUD propio']],
     CWorld: [['#/recetas-vehiculos', 'Receta: spawnear vehículo'], ['#/ref-mundo', 'Guía: mundo y streaming']],
-    CVehicle: [['#/recetas-vehiculos', 'Receta: spawnear vehículo'], ['#/ejemplo-spawner', 'Mod: spawner']],
+    CVehicle: [['#/recetas-vehiculos', 'Receta: spawnear vehículo'], ['#/ref-entidades', 'Guía: entidades']],
     CModelInfo: [['#/ref-mundo', 'Guía: mundo y streaming'], ['#/recetas-vehiculos', 'Receta: spawnear vehículo']],
     CStreaming: [['#/ref-mundo', 'Guía: mundo y streaming']],
     CPed: [['#/ref-entidades', 'Guía: entidades'], ['#/recetas-jugador', 'Receta: jugador']],
-    CPlayerPed: [['#/recetas-jugador', 'Receta: jugador'], ['#/ejemplo-trainer', 'Mod: trainer']],
+    CPlayerPed: [['#/recetas-jugador', 'Receta: jugador'], ['#/ref-entidades', 'Guía: entidades']],
     CPlayerInfo: [['#/recetas-jugador', 'Receta: jugador'], ['#/ref-entidades', 'Guía: entidades']],
-    CRadar: [['#/ejemplo-gameplay', 'Mod: gameplay'], ['#/ref-mundo', 'Guía: mundo']],
-    CWeather: [['#/ejemplo-trainer', 'Mod: trainer']],
-    CClock: [['#/ejemplo-trainer', 'Mod: trainer']],
+    CRadar: [['#/ref-mundo', 'Guía: mundo']],
+    CWeather: [['#/ref-mundo', 'Guía: mundo']],
+    CClock: [['#/ref-mundo', 'Guía: mundo']],
     Scripting: [['#/ref-scripting', 'Guía: scripting'], ['#/recetas-scripting', 'Receta: opcodes']],
     ScriptCommands: [['#/ref-scripting', 'Guía: scripting'], ['#/recetas-scripting', 'Receta: opcodes']],
     GameEvents: [['#/guia-eventos', 'Guía: eventos']],
     Memory: [['#/guia-hooks', 'Guía: hooks']],
     CPad: [['#/ref-input', 'Guía: input']],
     D3D8Overlay: [['#/guia-d3d8', 'Guía: overlay D3D8']],
-    CTheZones: [['#/ejemplo-gameplay', 'Mod: gameplay'], ['#/ref-mundo', 'Guía: mundo']]
+    CTheZones: [['#/ref-mundo', 'Guía: mundo']]
   };
 
   function renderRelated(t) {

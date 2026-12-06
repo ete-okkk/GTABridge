@@ -42,10 +42,7 @@ public class MiPlugin : VCPlugin
   <thead><tr><th>Tecla</th><th>Uso típico</th></tr></thead>
   <tbody>
     <tr><td>F1 / F2 / F3</td><td><b>Reservadas al replay</b> de VC. NO enganchar: congela el juego.</td></tr>
-    <tr><td>F4</td><td>Libre.</td></tr>
-    <tr><td>F5–F7</td><td>Spawner de vehículos (mod de ejemplo).</td></tr>
-    <tr><td>F8–F11</td><td>Tests del SDK (VCTest).</td></tr>
-    <tr><td>F12</td><td>Trainer (mod de ejemplo).</td></tr>
+    <tr><td>F4–F12</td><td>Libres para tu mod. El SDK no reserva teclas en una instalación normal.</td></tr>
   </tbody>
 </table>
 <div class="callout tip">

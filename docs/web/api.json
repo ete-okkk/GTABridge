@@ -79892,7 +79892,7 @@
      ],
      "sig": "public static void SetPluginEnabled(string pluginTypeName, bool enabled)",
      "isStatic": true,
-     "summary": "Enables or disables every event subscriber and lifecycle callback of a plugin without unloading it. The plugin keeps its state and subscriptions; its OnTick , OnDraw , Shutdown and event handlers are simply skipped. The plugin can be named by its , its class name or its full type name; matching is case-insensitive. Disabling an unknown name is harmless, which lets a mod mute a plugin that may not be installed ( SetPluginEnabled(\"VCTrainer\", false) ).",
+     "summary": "Enables or disables every event subscriber and lifecycle callback of a plugin without unloading it. The plugin keeps its state and subscriptions; its OnTick , OnDraw , Shutdown and event handlers are simply skipped. The plugin can be named by its , its class name or its full type name; matching is case-insensitive. Disabling an unknown name is harmless, which lets a mod mute a plugin that may not be installed ( SetPluginEnabled(\"MiMod\", false) ).",
      "returnsDoc": "",
      "note": ""
     },
@@ -80146,7 +80146,7 @@
    "mods": "sealed",
    "ns": "GTABridge",
    "base": null,
-   "summary": "Text on screen with the game font, exposed as . Es la ruta que ya usa VCTrainer ( con una escala proporcional a la resolución), empaquetada para que un mod no tenga que recordar la secuencia de setters. Llámalo desde un callback de dibujo ( OnDraw , o ): los setters de son estado global, así que cada llamada los vuelve a fijar. Fuera de partida no dibuja y no falla : devuelve false en el menú, la pantalla de carga o durante la muerte. La fuente del juego depende de recursos que solo existen con una partida cargada. public void OnDraw() { Game.Hud.Print(\"F5: coche\", 20f, 20f); Game.Hud.PrintCentered(\"Misión completada\", Game.Hud.Height * 0.25f); }",
+   "summary": "Text on screen with the game font, exposed as . Es la ruta de con una escala proporcional a la resolución, empaquetada para que un mod no tenga que recordar la secuencia de setters. Llámalo desde un callback de dibujo ( OnDraw , o ): los setters de son estado global, así que cada llamada los vuelve a fijar. Fuera de partida no dibuja y no falla : devuelve false en el menú, la pantalla de carga o durante la muerte. La fuente del juego depende de recursos que solo existen con una partida cargada. public void OnDraw() { Game.Hud.Print(\"F5: coche\", 20f, 20f); Game.Hud.PrintCentered(\"Misión completada\", Game.Hud.Height * 0.25f); }",
    "remarks": "",
    "file": "GTABridge/Base/GameHud.cs",
    "line": 30,
@@ -80292,7 +80292,7 @@
      ],
      "sig": "public bool Print(string text, float x, float y,             float scale = 1f,             CRGBA? color = null,             eFontStyle style = eFontStyle.FONT_STANDARD,             eFontAlignment alignment = eFontAlignment.ALIGN_LEFT,             bool shadow = true)",
      "isStatic": false,
-     "summary": "Dibuja una línea de texto en coordenadas de pantalla (en píxeles, con el mismo espacio que usa ). es un multiplicador sobre el tamaño de referencia (1 ≈ el texto que usa VCTrainer ); el tamaño real se ajusta solo a la resolución.",
+     "summary": "Dibuja una línea de texto en coordenadas de pantalla (en píxeles, con el mismo espacio que usa ). es un multiplicador sobre el tamaño de referencia (1 ≈ el tamaño base del HUD); el tamaño real se ajusta solo a la resolución.",
      "returnsDoc": "false si no se dibujó (sin partida, texto vacío o fallo de la fuente).",
      "note": ""
     },

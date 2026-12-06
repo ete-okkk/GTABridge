@@ -90,15 +90,13 @@ CRadar.TransformRealWorldPointToRadarSpace(out radar, new CVector2D(pos.X, pos.Y
 <ul>
   <li>El <b>radar in-game gira con la cámara</b>; el <b>mapa del menú es north-up</b>.</li>
   <li>Para el mapa grande, la transformación a pantalla es propia del <code>CMenuManager</code>
-      (zoom y base). Ver <a href="#/ejemplo-gameplay">VCGameplayDemo</a> y <code>TerritoryVisual</code>
-      para el caso completo.</li>
+      (zoom y base); <code>TerritoryVisual</code> lo resuelve si necesitas el caso completo.</li>
 </ul>
 
 <h2>Ver también</h2>
 <div class="card-grid">
   <a class="card" href="#/ref-entidades"><h3>Entidades →</h3><p>Placement y CMatrix.</p></a>
   <a class="card" href="#/recetas-hud"><h3>HUD propio →</h3><p>Escalado por resolución.</p></a>
-  <a class="card" href="#/ejemplo-gameplay"><h3>Gameplay y territorio →</h3><p>Transformaciones de radar/mapa.</p></a>
 </div>
 `
 });

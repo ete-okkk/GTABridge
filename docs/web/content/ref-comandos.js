@@ -205,8 +205,7 @@ Streaming.MarkModelAsNoLongerNeeded(Model.Infernus);
 menú reciba clics sin que el jugador se mueva. Es anidable, se cierra solo con
 <code>MissionScope</code>, carga, muerte o Busted, y fuera de partida devuelve un scope inerte, así
 que puedes usarlo siempre con <code>using</code>. Para leer los clics, combina
-<code>Game.Mouse</code> con tu propio dibujo en <code>GameEvents.DrawHud</code>; el ejemplo
-<a href="#/ejemplo-modular">PluginModular</a> tiene un menú completo con persistencia.</p>
+<code>Game.Mouse</code> con tu propio dibujo en <code>GameEvents.DrawHud</code>.</p>
 ${Docs.csharp`
 using (UiMode.Begin())   // cursor visible, cámara y disparo bloqueados
 {
@@ -217,8 +216,7 @@ using (UiMode.Begin())   // cursor visible, cámara y disparo bloqueados
 `}
 <p><code>UiMode</code> es anidable y se cierra solo con <code>MissionScope</code>, carga, muerte o
 Busted. Fuera de partida devuelve un scope inerte, así que puedes usarlo siempre con
-<code>using</code>. Para un menú completo, mira el ejemplo
-<a href="#/ejemplos">PluginModular</a>.</p>
+<code>using</code>.</p>
 
 <h2>Estado: Generated, Ported, Verified</h2>
 <ul>

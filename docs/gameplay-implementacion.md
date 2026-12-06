@@ -1,5 +1,9 @@
 # GTABridge.Gameplay — bitácora de implementación
 
+> **Nota (2026-12-06):** los nombres de mods de prueba que aparecen en esta bitácora son los
+> arneses internos con los que se validó cada fase. No forman parte del release ni se documentan
+> como ejemplos: el zip de jugador solo lleva el loader y el runtime.
+
 > **Documento vivo.** Cualquier agente que trabaje en `GTABridge.Gameplay` debe leerlo antes de
 > tocar código y actualizarlo al terminar. El plan y el contrato viven en [`PLAN.md`](../PLAN.md);
 > aquí van el estado real, los planos, los retos encontrados y lo que falta por validar.

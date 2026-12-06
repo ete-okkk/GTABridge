@@ -1,11 +1,12 @@
 # Publicación — lista de tareas
 
-> Estado: **2026-12-05. 1.0.1 publicada e indexada.** `GTABridge.VC` 1.0.1 (21:05 UTC) y
-> `GTABridge.VC.Templates` 1.0.1 (indexada a las 21:14) están en nuget.org; el repo es público,
-> Pages está desplegado y el release `v1.0.0` publicado. La prueba del junior encontró un fallo de
-> resolución de EasyHook en instalación limpia (ver *Incidente 1.0.0 → 1.0.1*), corregido en 1.0.1.
-> Build Release `-warnaserror` 0/0, tests 160/160 y verificado en partida. Quedan deslistar la
-> 1.0.0, publicar el release `v1.0.1`, el Discord y la reserva del prefijo `GTABridge.*`.
+> Estado: **2026-12-06. 1.0.1 publicada e indexada; composición del release corregida.** `GTABridge.VC`
+> 1.0.1 y `GTABridge.VC.Templates` 1.0.1 están en nuget.org; el repo es público, Pages está
+> desplegado y el release `v1.0.1` incluye Studio 0.2.1, el loader suelto y el zip con
+> `GTABridgeLoader.asi` + `GTABridge\` (sin mods de fábrica). La prueba del junior encontró un fallo
+> de resolución de EasyHook en instalación limpia (ver *Incidente 1.0.0 → 1.0.1*), corregido en
+> 1.0.1. Build Release `-warnaserror` 0/0, tests 160/160 y verificado en partida. Quedan deslistar la
+> 1.0.0, el Discord y la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -99,28 +100,42 @@ dotnet nuget push artifacts\GTABridge.VC.Templates.1.0.0.nupkg `
 - [x] `GTABridge.VC.Templates` 1.0.0 publicado.
 - [x] La página del paquete muestra el README, el icono y la licencia MIT.
 
-## Fase D — GitHub Release `v1.0.0`
+## Fase D — GitHub Release
 
 > Ya existe un tag `1.0` de 2020 del proyecto original. El nuevo es **`v1.0.0`**.
+
+**Composición obligatoria de cada release del SDK:**
+
+| Asset | Contenido |
+|---|---|
+| `GTABridge.VC-<versión>.zip` | `GTABridgeLoader.asi` en la raíz y la carpeta `GTABridge\` con el runtime completo (`GTABridge.dll`, EasyHook, `System.*`, README y licencias). **Cero mods de fábrica.** |
+| `GTABridgeLoader.asi` | El loader suelto, para quien ya tiene la carpeta instalada. |
+| `GTABridge.Studio-<versión>.zip` | GTABridge Studio en la versión más reciente del `.csproj`. |
+| `GTABridge.VC.<versión>.nupkg` | El paquete NuGet del SDK. |
+| `GTABridge.VC.Templates.<versión>.nupkg` | La plantilla `dotnet new`. |
+
+`release.ps1` construye y adjunta los cinco. No se sube `GTABridge.Smoke.net.dll` ni ningún proyecto
+de prueba de la raíz.
 
 **Automático (con `gh` autenticado):**
 
 ```powershell
-.\release.ps1 -Version 1.0.0 -Tag -Publish -Branch "ete-okkk/SDK"
+.\release.ps1 -Version 1.0.1 -Update -Publish -Branch "ete-okkk/SDK"
 ```
 
-Hace tests + paquetes + zip, crea el tag `v1.0.0`, lo **publica en origin** y abre un **borrador**
-de release con `GTABridge.VC-1.0.0.zip` y los `.nupkg`. Revisar las notas y pulsar **Publish
-release**.
+`-Update` no crea tags: reconstruye los artefactos y reemplaza los assets del release existente con
+`gh release upload --clobber`. Para una versión nueva, usa `-Version X.Y.Z -Tag -Publish`.
 
 **Manual:** crear el release en GitHub con:
-- Tag: `v1.0.0` (target `master`).
-- Título: `GTABridge 1.0.0`.
-- Adjuntos: `artifacts\GTABridge.VC-1.0.0.zip` y, opcionalmente, los dos `.nupkg`.
-- Notas: primera publicación, loader incluido en el paquete, enlace a NuGet y a Pages.
+- Tag: `v<versión>` (target `master`).
+- Título: `GTABridge <versión>`.
+- Adjuntos: los cinco assets de la tabla anterior.
+- Notas: qué incluye el zip, loader incluido, Studio, enlace a NuGet y a Pages.
 
 - [x] Release `v1.0.0` publicado (no en borrador).
-- [x] El zip descarga y contiene `GTABridgeLoader.asi`.
+- [x] Release `v1.0.1` publicado; assets corregidos el 2026-12-06 con Studio 0.2.1, loader suelto y
+      zip con `GTABridgeLoader.asi` + `GTABridge\`.
+- [x] El zip descarga y contiene `GTABridgeLoader.asi` y la carpeta `GTABridge\`, sin `.net.dll`.
 
 ## Fase E — Verificar desde una máquina limpia
 

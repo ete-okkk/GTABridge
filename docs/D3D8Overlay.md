@@ -129,6 +129,6 @@ using GTABridge.ViceCity;
 D3D8Overlay.EndScene += device => D3D8Overlay.FillRect(20, 20, 200, 50, unchecked((int)0xA0FF00FF));
 ```
 
-> El HUD del `VCTrainer` **no** usa este overlay: dibuja con `CFont` desde el evento `GameEvents.Draw`,
-> que va por otro camino (hooks de funciones del juego, no del device D3D). Por eso el trainer funciona
+> Un HUD de plugin **no** usa este overlay: dibuja con `CFont` desde el evento `GameEvents.Draw`,
+> que va por otro camino (hooks de funciones del juego, no del device D3D). Por eso funciona
 > con el overlay desactivado.

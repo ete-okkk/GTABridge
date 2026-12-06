@@ -117,12 +117,24 @@ Manual install (no NuGet):
 5. A console opens with the startup banner and `GTABridge\logs\` gets a log:
 
    ```
-   [GTABridge] VC 10en | ...\gta-vc.exe | hooks: 10 | plugins: 3
-   [plugins] VCTest [1.0.0] | VCTrainer [1.0.3] | VCGameplayDemo [0.2.0]
+   [GTABridge] VC 10en | ...\gta-vc.exe | hooks: 10 | plugins: 2
+   [plugins] MiMod [1.0.0] | OtroMod [1.0.0]
    ```
 
    `hooks: 0` means the executable is not VC 1.0 EN and no event will fire.
    Full walkthrough and troubleshooting: [`docs/instalacion.md`](docs/instalacion.md).
+
+Each GitHub release contains, and only contains, what a player needs:
+
+| Asset | Contents |
+|---|---|
+| `GTABridge.VC-<version>.zip` | `GTABridgeLoader.asi` at the root and `GTABridge\` with the runtime (`GTABridge.dll`, EasyHook, `System.*`, README and licences). **No plugins.** |
+| `GTABridgeLoader.asi` | The loader on its own, for people who already have the folder installed. |
+| `GTABridge.Studio-<version>.zip` | GTABridge Studio, the desktop app for creating and launching plugins. |
+| `GTABridge.VC.<version>.nupkg`, `GTABridge.VC.Templates.<version>.nupkg` | The NuGet SDK and the `dotnet new` template. |
+
+The example and test projects in the repository are development harnesses: they are not part of the
+release and are not installed as factory plugins.
 
 ## A plugin is one class
 
@@ -186,10 +198,10 @@ adds that folder as a local source when it exists. Outside the repo, pass
 It generates the `.csproj` (with the `GTABridge.VC` package), `Plugin.cs`, `.gitignore` and
 `local.props.example`. Details: [`docs/build.md`](docs/build.md) §7.
 
-## Building the SDK and the samples
+## Building the SDK and the tools
 
 ```powershell
-dotnet build GTABridge.Managed.slnf              # SDK + the sample mods + tests + smoke
+dotnet build GTABridge.Managed.slnf              # SDK + tests + smoke + tools
 dotnet build GTABridge.Managed.slnf -t:Deploy    # ...and copy them into the game folder
 .\dev.ps1                                         # watch, build, deploy and relaunch on save
 ```
@@ -202,12 +214,13 @@ Everything that can be checked without the game runs in CI on every push:
 
 ```powershell
 dotnet test GTABridge.Tests\GTABridge.Tests.csproj   # 160 tests: memory, layouts, SCM, manifest, settings, diagnostics...
-.\release.ps1 -Version 1.0.0                         # tests + NuGet packages + installable zip
+.\release.ps1 -Version 1.0.0                         # tests + NuGet packages + player zip + Studio
 ```
 
-The part that needs `gta-vc.exe` is covered by `GTABridge.Smoke` (`GTABRIDGE_SMOKE=1`, or `F7`):
-it counts the per-frame events, checks the D3D8 overlay and creates one vehicle of each subtype,
-then writes `SMOKE OK` to the log.
+The player zip contains only `GTABridgeLoader.asi` and the `GTABridge\` folder with the runtime; it
+ships **no plugins**. The part that needs `gta-vc.exe` is covered by `GTABridge.Smoke`, a
+development-only plugin (`GTABRIDGE_SMOKE=1`, or `F7`): it counts the per-frame events, checks the
+D3D8 overlay and creates one vehicle of each subtype, then writes `SMOKE OK` to the log.
 
 ## Something is broken
 

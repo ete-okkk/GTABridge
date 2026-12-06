@@ -23,7 +23,6 @@
     { id: 'guias',      title: 'Guías' },
     { id: 'clases',     title: 'Referencia API' },
     { id: 'referencia', title: 'Guías de subsistema' },
-    { id: 'ejemplos',   title: 'Ejemplos' },
     { id: 'recetas',    title: 'Recetas y snippets' },
     { id: 'internals',  title: 'Internals' }
   ];

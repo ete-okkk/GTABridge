@@ -633,8 +633,13 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   cae en una clase) y un tema propio de «manual de taller»: pizarra azul-verdosa, texto hueso, acento
   ámbar, cajas planas y títulos en Newsreader con texto en IBM Plex Sans y código en IBM Plex Mono
   (las tres autoalojadas para seguir funcionando offline).
-  `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) entra en CI y tiene
-  página propia (`#/ejemplo-modular`). CI verde: run `47658046414`.
+  `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) sigue en CI como
+  ejemplo interno, sin página propia en la web. CI verde: run `47658046414`.
+- **Composición del release (2026-12-06):** `release.ps1` adjunta siempre Studio, `GTABridgeLoader.asi`
+  suelto y el zip `GTABridge.VC-<versión>.zip` con `GTABridgeLoader.asi` + `GTABridge/` (runtime,
+  README y licencias). **Cero mods de fábrica.** `-Update -Publish` reemplaza los assets de un
+  release ya publicado; v1.0.1 corregido en sitio. Los mods de prueba y `examples/` salieron de la
+  web y de las guías públicas.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---
@@ -707,7 +712,7 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
 | Compatibilidad (builds, Windows, ASI, Windowed Mode, .NET) | [`docs/compatibilidad.md`](docs/compatibilidad.md) |
 | Instalar y compilar (incluido el loader C++/CLI) | [`docs/instalacion.md`](docs/instalacion.md), [`docs/build.md`](docs/build.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
-| Mods y herramientas de ejemplo (teclas y qué demuestra cada uno) | [`docs/ejemplos.md`](docs/ejemplos.md) |
+| Herramientas de desarrollo internas (tests, smoke, generadores) | [`docs/herramientas.md`](docs/herramientas.md) |
 | Depurar un plugin (attach, breakpoints, AV nativa, minidump) | [`docs/depuracion.md`](docs/depuracion.md) |
 | Overlay Direct3D 8 | [`docs/D3D8Overlay.md`](docs/D3D8Overlay.md) |
 | Qué adjuntar al reportar un bug | [`docs/reportar-bug.md`](docs/reportar-bug.md) |

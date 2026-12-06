@@ -45,11 +45,20 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   `docs/web/assets/fonts/` (subconjunto latin, ~150 KB) para que la web siga funcionando offline y no
   pida nada a terceros. Las tablas se envuelven solas en un contenedor con scroll horizontal, así que
   ocupan el ancho completo en escritorio sin dejar huecos. Se mantienen la búsqueda, el resaltado,
-  los ejemplos y la navegación.
+  las recetas y la navegación.
 - **Ejemplo `examples/PluginModular/`.** Plugin en tres `.cs` (entrada, persistencia y menú), una
   dependencia NuGet de terceros (`Newtonsoft.Json`) y un menú con `UiMode` + `Game.Mouse` que
-  guarda un contador en JSON. Tiene su página (`#/ejemplo-modular`), se compila en CI con
-  `-warnaserror` y el `Deploy` del paquete copia también la dependencia.
+  guarda un contador en JSON. Se compila en CI con `-warnaserror` como ejemplo interno; ya no tiene
+  página propia en la web.
+
+### Cambiado
+
+- **Composición del release del SDK.** `release.ps1` adjunta siempre GTABridge Studio en su versión
+  actual, `GTABridgeLoader.asi` suelto y el zip `GTABridge.VC-<versión>.zip` con
+  `GTABridgeLoader.asi` en la raíz y la carpeta `GTABridge/` (runtime, README y licencias). El zip
+  ya **no lleva mods de fábrica**: ni el smoke ni los proyectos de prueba. `-Update -Publish`
+  reconstruye y reemplaza los assets de un release existente; la v1.0.1 se corrigió en sitio con
+  Studio 0.2.1. Los mods de prueba y `examples/` salieron de la web y de las guías públicas.
 
 ### Arreglado
 

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Ejemplo de docs/ejemplos.md: plugin modular (varios .cs), dependencia NuGet de
+    Ejemplo interno (no se publica): plugin modular (varios .cs), dependencia NuGet de
     terceros (Newtonsoft.Json) y menu propio con UiMode.
 
     Se puede copiar tal cual fuera del repo: declara el TFM y la plataforma aunque

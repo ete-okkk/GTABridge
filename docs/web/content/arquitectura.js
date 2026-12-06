@@ -20,10 +20,7 @@ GTABridge/                 <- el SDK (SDK-style, net48, x86, C# 7.3, globs)
   III/  SanAndreas/        <- congelados (no tocar)
 GTABridgeLoader/              <- C++/CLI: DllMain -> hilo -> GTABridge.Main.Init
 GTABridge.Tests/           <- xUnit fuera del juego
-GTABridge.Smoke/           <- plugin de verificación en partida
-VCGameDemo/                <- ejemplo mínimo con la fachada Game
-VCGameplayDemo/            <- ejemplo mínimo de GTABridge.Gameplay
-VCTest/ VCVehicleSpawner/ VCTrainer/   <- mods de ejemplo
+GTABridge.Smoke/           <- plugin interno de verificación en partida (no se publica)
 tools/                     <- Generator (offsets) y CommandGen (catálogo de Gameplay)
 templates/                 <- plantilla dotnet new gtabridge-plugin
 docs/                      <- documentación (esta web y notas)

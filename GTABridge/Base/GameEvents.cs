@@ -247,7 +247,7 @@ namespace GTABridge
         /// The plugin can be named by its <see cref="PluginInfoAttribute.Id"/>, its class
         /// name or its full type name; matching is case-insensitive. Disabling an unknown
         /// name is harmless, which lets a mod mute a plugin that may not be installed
-        /// (<c>SetPluginEnabled("VCTrainer", false)</c>).
+        /// (<c>SetPluginEnabled("MiMod", false)</c>).
         /// </para>
         /// </summary>
         public static void SetPluginEnabled(string pluginTypeName, bool enabled)

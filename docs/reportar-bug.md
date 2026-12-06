@@ -51,7 +51,7 @@ sola ejecución:
 | Variable | Efecto |
 |---|---|
 | `GTABRIDGE_SAFEMODE=1` | Carga el SDK, detecta el build, **no instala hooks ni carga plugins**. |
-| `GTABRIDGE_DISABLE=VCTerritory,VCTrainer` | Carga todo **menos** esos plugins. Acepta `Id` del `[PluginInfo]`, nombre de clase o nombre completo. |
+| `GTABRIDGE_DISABLE=MiMod,OtroMod` | Carga todo **menos** esos plugins. Acepta `Id` del `[PluginInfo]`, nombre de clase o nombre completo. |
 
 Procedimiento:
 
