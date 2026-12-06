@@ -49,7 +49,7 @@ y sus métodos llaman a las funciones del binario.
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
 - **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-06). **P0, P1 y P2 implementados y
-  verificados**: `tools/Studio/` (Core net8 + GUI WinForms + 137 tests), `pack-studio.ps1`, CI y
+  verificados**: `tools/Studio/` (Core net8 + GUI WinForms + 141 tests), `pack-studio.ps1`, CI y
   asset en `release.ps1`. P0 se probó en partida desde una instalación limpia (logs
   `gtabridge-2026-12-05_181703.log`, `_181850.log` y `_182344.log`; `version 1.0.1`, `hooks: 11`,
   `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). P1 añade la pestaña
@@ -58,9 +58,11 @@ y sus métodos llaman a las funciones del binario.
   un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). La **0.2.1** corrige el
   `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
   añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). La **0.3.0** (P2) añade
-  **galería de ejemplos** (misión, vehículo y HUD con el `Plugin.cs` ya escrito), **comprobación de
-  actualizaciones** contra nuget.org, **tema claro/oscuro**, **idioma castellano/inglés** y la
-  persistencia de ambos en `projects.json`; página en `/studio/` con capturas reales. La
+  **galería de ejemplos**, **comprobación de actualizaciones** contra nuget.org, **tema
+  claro/oscuro**, **idioma castellano/inglés** y la persistencia de ambos en `projects.json`; página
+  en `/studio/` con capturas reales. La **0.3.1** (2026-12-06) convierte la galería en
+  **esqueletos mínimos** (vacío = `Plugin.cs` propio sin lógica; misión = `Script` + `Wait.Until`;
+  vehículo = crear un coche; HUD = un contador) y solo reescribe `Plugin.cs`. La
   **documentación de la
   capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `/ref-comandos/`) con una
   introducción de tres o cuatro frases por clase y los **637** wrappers generados con descripción
@@ -86,7 +88,8 @@ y sus métodos llaman a las funciones del binario.
   fábrica**: ni smoke ni proyectos de prueba. `-Update -Publish` reconstruye y reemplaza los assets
   de un release existente; la v1.0.1 se corrigió en sitio el 2026-12-06 y ese mismo día pasó de
   Studio 0.2.1 a **Studio 0.3.0** (asset viejo retirado y tabla de notas actualizada; no se creó
-  tag `studio-v*`, el Studio viaja dentro del release del SDK). Los mods de prueba salieron de la
+  tag `studio-v*`, el Studio viaja dentro del release del SDK). El release **v1.0.2** (2026-12-06)
+  publica la plantilla mínima y **Studio 0.3.1**, con sus paquetes NuGet. Los mods de prueba salieron de la
   web y de las guías públicas; `examples/` tampoco se documenta como ejemplo.
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
@@ -117,6 +120,10 @@ y sus métodos llaman a las funciones del binario.
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en
   memoria, crea ped + M4 + blip y `MissionScope` los limpia en 15,2 s
   (`Ped(invalid)`/`Blip(invalid)`). La
+  **plantilla `gtabridge-plugin`** pasó a ser un **esqueleto mínimo** en 1.0.2 (2026-12-06): genera
+  `[PluginInfo]` + `VCPlugin, IPlugin` con `OnTick`/`OnDraw`/`Shutdown` vacíos, sin la demo de la
+  **G**, `MiMod.json` ni `Settings`. Studio 0.3.1 escribe ese mismo `Plugin.cs` para *Vacío*, así que
+  no depende de la versión instalada del paquete de plantillas. La
   pasada destapó dos fallos reales, ya cerrados: la carga de fuentes en caliente no resolvía
   `GTABridge` y el reloj de juego retrocede al cargar partida y colgaba `Wait.Ms` (§5.34 de la
   bitácora, `GameplayRuntime.MonotonicClock`); `Blip.Remove` además ignoraba el handle `0`.
@@ -184,7 +191,7 @@ GTABridge.Smoke/            ← plugin de verificación en partida (GTABRIDGE_SM
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/herramientas.md)
 tools/Generator/          ← genera GTABridge/Generated desde tools/Generator/spec (net8, fuera de .slnf)
 tools/CommandGen/         ← genera el catálogo de GTABridge.Gameplay (nativos, enums, modelos, zonas, GXT)
-tools/Studio/             ← GTABridge Studio 0.3.0: Core (net8) + GUI WinForms (net8-windows) + tests
+tools/Studio/             ← GTABridge Studio 0.3.1: Core (net8) + GUI WinForms (net8-windows) + tests
 packaging/ templates/     ← paquetes NuGet GTABridge.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy

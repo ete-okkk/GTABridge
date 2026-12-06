@@ -60,25 +60,26 @@ y <code>dotnet build -t:Deploy</code>. Además administra la lista de plugins, e
 <ol>
   <li><b>Nuevo</b>: nombre, autor, carpeta padre y carpeta de GTA Vice City.</li>
   <li>Elige la <b>versión de GTABridge.VC</b> (<code>1.*</code> sigue la última 1.x).</li>
-  <li>Elige un <b>ejemplo</b> (ver abajo) o deja «Vacío» para la plantilla tal cual.</li>
+  <li>Elige un <b>ejemplo</b> (ver abajo) o deja «Vacío»: Studio escribe un <code>Plugin.cs</code>
+      mínimo, aunque la plantilla publicada traiga una demo.</li>
   <li><b>Crear</b>: Studio instala la plantilla, genera el proyecto, fija la versión, escribe
       <code>local.props</code>, compila con <code>Deploy</code> y comprueba la versión resuelta.</li>
 </ol>
 
 <h3>Galería de ejemplos</h3>
-<p>El ejemplo sustituye el <code>Plugin.cs</code> de la plantilla por un script que compila y se
-juega tal cual. Todos usan <code>Script</code>, <code>Wait.Frames</code> y una tecla que no choca
-con las habituales:</p>
+<p>Cada ejemplo <b>solo reescribe <code>Plugin.cs</code></b>: el resto del proyecto no cambia y el
+resultado compila tal cual. Son esqueletos cortos, no misiones completas:</p>
 <table>
-  <thead><tr><th>Ejemplo</th><th>Qué hace</th></tr></thead>
+  <thead><tr><th>Ejemplo</th><th>Qué escribe</th></tr></thead>
   <tbody>
-    <tr><td><b>Misión</b></td><td><b>F9</b> crea un actor con M4 y blip amarillo; <code>MissionScope</code> lo limpia a los 15 s.</td></tr>
-    <tr><td><b>Vehículo</b></td><td><b>F9</b> crea un Infernus junto al jugador, con blip y limpieza.</td></tr>
-    <tr><td><b>HUD</b></td><td><b>F9</b> suma al contador, lo pinta y deja un mensaje; enciende el radar.</td></tr>
+    <tr><td><b>Vacío</b></td><td><code>Plugin</code> con <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code> vacíos: lo mínimo para compilar.</td></tr>
+    <tr><td><b>Misión</b></td><td><code>Script</code> con <code>Main</code>: espera a que haya partida y deja un texto. Sin ped ni armas.</td></tr>
+    <tr><td><b>Vehículo</b></td><td><b>F9</b> crea un Infernus; <code>MissionScope</code> lo limpia a los 5 s.</td></tr>
+    <tr><td><b>HUD</b></td><td><b>F9</b> suma uno a un contador y lo pinta con <code>Text.Print</code>.</td></tr>
   </tbody>
 </table>
-<p>Los tres cargan sus modelos con <code>Streaming.LoadModel</code> antes de crear nada y compilan
-contra el SDK sin dependencias extra.</p>
+<p>El de vehículo carga el modelo con <code>Streaming.LoadModel</code> antes de crear nada. Todos
+compilan contra el SDK sin dependencias extra.</p>
 
 <h2>Juego, Dev loop y versión</h2>
 <ul>

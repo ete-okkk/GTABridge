@@ -1,6 +1,6 @@
 # GTABridge Studio — plan de implementación
 
-> **Estado:** **P0, P1 y P2 implementados** (`tools/Studio/`, 137 tests, `pack-studio.ps1` y CI).
+> **Estado:** **P0, P1 y P2 implementados** (`tools/Studio/`, 141 tests, `pack-studio.ps1` y CI).
 > P0 se verificó en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact
 > | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
 > 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`); CI verde
@@ -9,9 +9,10 @@
 > de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore real. P2 (2026-12-06) añade la
 > galería de ejemplos, la comprobación de actualizaciones, el tema oscuro, el cambio de idioma
 > castellano/inglés y la persistencia de ambos en `projects.json`; se verificó en la GUI con
-> capturas reales (página `/studio/`).
-> **Versión:** Studio `0.3.0` (`0.1.0` fue P0, `0.2.0` P1, `0.2.1` el arreglo de *Añadir existente*
-> y `0.3.0` P2), con versionado **independiente** del SDK.
+> capturas reales (página `/studio/`). La 0.3.1 convierte la galería en esqueletos mínimos y hace
+> que *Vacío* escriba su propio `Plugin.cs`.
+> **Versión:** Studio `0.3.1` (`0.1.0` P0, `0.2.0` P1, `0.2.1` arreglo de *Añadir existente*,
+> `0.3.0` P2 y `0.3.1` plantilla/ejemplos mínimos), con versionado **independiente** del SDK.
 > **Backlog accionable:** [`TASKS.md`](../TASKS.md) §7.3. Este documento explica el diseño, las
 > decisiones y los criterios de cierre.
 > **El alcance del SDK no cambia:** Vice City 1.0 EN. GTA III y San Andreas siguen **congelados**
@@ -48,7 +49,7 @@ plugins del usuario.
 | III / SA | El combo los muestra **deshabilitados** con el motivo («solo VC 1.0 EN; congelados»). No se genera nada para ellos. |
 | Distribución | **Solo zip en el release** de GitHub (`GTABridge.Studio-<ver>.zip`). Sin `dotnet tool`. |
 | Versión del paquete | La **parchea Studio** en el `.csproj` generado (`1.*` → `1.0.1`). La plantilla no cambia. |
-| Versionado | **Independiente**: `0.1.0` para P0, `0.2.0` para P1, `0.2.1` para el arreglo de *Añadir existente* y `0.3.0` para P2; no se ata a la versión del SDK. |
+| Versionado | **Independiente**: `0.1.0` para P0, `0.2.0` para P1, `0.2.1` para el arreglo de *Añadir existente*, `0.3.0` para P2 y `0.3.1` para la plantilla y los ejemplos mínimos; no se ata a la versión del SDK. |
 | UI | WinForms. Castellano e inglés desde 0.3.0, con los textos en `Localization` (claves ES/EN) y tema claro/oscuro. |
 | Runtime | `net8.0-windows` **framework-dependent** con `RollForward=LatestMajor` (mismo patrón que `tools/Generator`). |
 | Elevación | Studio no pide admin por defecto; solo si la carpeta del juego no es escribible. |
@@ -366,9 +367,10 @@ fallback por carpetas).
   con BOM/CRLF, `restore`, verificación con `dotnet list package` y **rollback** exacto si falla.
   Verificado en la GUI `1.0.1 -> 1.* -> 1.0.1` con restore real.
 
-**P2** - cerrado el 2026-12-06 (Studio 0.3.0, 137 tests y capturas en `/studio/`). El zip
-`GTABridge.Studio-0.3.0.zip` se publica dentro del release `v1.0.1` del SDK, que es el único canal:
-no hay tag `studio-v*` propio y el asset 0.2.1 se retiró.
+**P2** - cerrado el 2026-12-06. La 0.3.0 (137 tests) salió en el release `v1.0.1`; la **0.3.1**
+(141 tests) convierte la galería en esqueletos mínimos y hace que *Vacío* escriba su propio
+`Plugin.cs`, y viaja en el release `v1.0.2`. El release del SDK es el único canal: no hay tag
+`studio-v*` propio.
 
 - **Página web `/studio/`** con capturas reales de la ventana en claro y oscuro, requisitos, flujo,
   galería y límites (sección `studio` de `docs/web/content/`).
@@ -377,9 +379,12 @@ no hay tag `studio-v*` propio y el asset 0.2.1 se retiró.
   la compara con las versiones fijadas de los proyectos (`PackageVersions.IsNewer`) y ofrece abrir
   la página del paquete. Al arrancar se comprueba en segundo plano y solo se anuncia en la barra.
 - **Galería de ejemplos**: el asistente añade un combo *Ejemplo* (vacío, misión, vehículo, HUD).
-  `Samples.Write` sustituye el `Plugin.cs` de la plantilla por un `Script` completo con `Main`,
-  `Wait.Frames`, `IsKeyJustPressed`, `Streaming.LoadModel` y `MissionScope`; los tres compilan
-  contra el SDK sin dependencias extra. El modo headless y la reanudación llevan `SampleId`.
+  `Samples.Write` reescribe **solo** `Plugin.cs`; las cuatro opciones escriben un fichero distinto y
+  corto. *Vacío* es un `Plugin` con `OnTick`/`OnDraw`/`Shutdown` vacíos (no hereda la demo de la
+  plantilla publicada), *misión* es un `Script` con `Main` y `Wait.Until`, *vehículo* crea un
+  Infernus con `Streaming.LoadModel` + `MissionScope` y *HUD* pinta un contador con `Text.Print`.
+  Todos compilan contra el SDK sin dependencias extra. El modo headless y la reanudación llevan
+  `SampleId`.
 - **Tema claro/oscuro**: `ThemeManager` pinta ventana, paneles, cajas, botones, pestañas y listas
   (cabecera y filas incluidas) y pide a DWM la barra de título oscura. La vista previa se aplica en
   el propio diálogo de Ajustes; cancelar restaura el tema guardado. Las barras de desplazamiento

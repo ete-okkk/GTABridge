@@ -4,21 +4,22 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
 > de trabajo.
 >
-> **Última actualización:** 2026-12-06. **GTABridge Studio 0.3.0 (P0 + P1 + P2)**
-> implementado: 137 tests verdes, `pack-studio.ps1` y zip generado. P0 se probó en partida **desde
-> cero** (sin `GTABridge\`, sin loader, sin `EasyHook*.dll`, plantilla desinstalada y caché NuGet
-> vacía): `version 1.0.1 | fingerprint: exact | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y
-> `MissionScope('Demo') cerrado: 2 entidades, 1 modelos` (`gtabridge-2026-12-05_181703.log`,
-> `_181850.log`, `_182344.log`). P1 se verificó en la GUI con un proyecto temporal:
-> activar/desactivar `test.net.dll`, una línea `ERROR`/`0xC0000005` en el tail con el resumen
-> actualizado, el marcador de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore y
+> **Última actualización:** 2026-12-06. **GTABridge 1.0.2 + Studio 0.3.1**
+> implementados: 141 tests verdes, `pack-studio.ps1` y zip generado. La **1.0.2** publica la
+> plantilla `gtabridge-plugin` **mínima** (sin la demo de la G ni `MiMod.json`) y el Studio 0.3.1,
+> cuyo *Vacío* escribe un `Plugin.cs` propio y cuyos ejemplos son esqueletos cortos. Sin cambios de
+> API. P0 se probó en partida **desde cero** (sin `GTABridge\`, sin loader, sin `EasyHook*.dll`,
+> plantilla desinstalada y caché NuGet vacía): `version 1.0.1 | fingerprint: exact | hooks: 11`,
+> `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`
+> (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). P1 se verificó en la GUI con un
+> proyecto temporal: activar/desactivar `test.net.dll`, una línea `ERROR`/`0xC0000005` en el tail con
+> el resumen actualizado, el marcador de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore y
 > verificación. P2 añade galería de ejemplos, comprobación de actualizaciones, tema oscuro, idioma
 > castellano/inglés y persistencia; verificado en la GUI y con capturas reales en `/studio/`.
 > La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
-> **Studio 0.3.0 publicado el 2026-12-06** dentro del release `v1.0.1`: el asset
-> `GTABridge.Studio-0.2.1.zip` se reemplazó por `GTABridge.Studio-0.3.0.zip` y la tabla del release
-> se actualizó en sitio (no se creó un tag `studio-v*`).
+> **Studio 0.3.1 publicado el 2026-12-06** dentro del release `v1.0.2` (la 0.3.0 viajó en
+> `v1.0.1`). No se crea un tag `studio-v*`: Studio viaja dentro del release del SDK.
 >
 > **Siguiente tarea:** §8 (publicación y comunidad): Discord, reserva del prefijo `GTABridge.*` y
 > revisión de la documentación pública. El checklist P0/P1 y la CI verde (P0 `47577504123`, P1
@@ -193,7 +194,7 @@
 
 ---
 
-## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.2.1)
+## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.3.1)
 
 ### 7.1 Objetivo
 
@@ -210,8 +211,8 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 | III / SA | **Deshabilitados en el combo** con el motivo; no se genera nada para ellos. |
 | Distribución | **Solo zip en el release** (`GTABridge.Studio-<ver>.zip`), sin `dotnet tool`. |
 | Versión del paquete | La GUI **parchea** la versión del `.csproj`; la plantilla no cambia. |
-| Versionado | **Independiente** del SDK (`0.1.0` para P0, `0.2.0` para P1 y `0.2.1` para el arreglo de *Añadir existente*). |
-| Runtime / UI | WinForms `net8.0-windows` framework-dependent con `RollForward=LatestMajor`; UI en español. |
+| Versionado | **Independiente** del SDK (`0.1.0` P0, `0.2.0` P1, `0.2.1` arreglo de *Añadir existente*, `0.3.0` P2 y `0.3.1` plantilla/ejemplos mínimos). |
+| Runtime / UI | WinForms `net8.0-windows` framework-dependent con `RollForward=LatestMajor`; castellano/inglés y tema claro/oscuro desde 0.3.0. |
 
 ### 7.3 P0 — checklist (detalle en `docs/studio.md` §12)
 
@@ -295,14 +296,19 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   comprobación de arranque contra nuget.org; compara con las versiones fijadas y ofrece abrir el
   paquete.
 - [x] **Galería de ejemplos** (2026-12-06): combo *Ejemplo* en el asistente (vacío, misión, vehículo,
-  HUD); `Samples.Write` escribe un `Script` completo en `Plugin.cs`.
+  HUD); `Samples.Write` escribe un `Plugin.cs` distinto por opción, sin tocar nada más.
+- [x] **Plantilla y vacío mínimos (1.0.2 / Studio 0.3.1, 2026-12-06):** `gtabridge-plugin` genera un
+  `Plugin.cs` vacío (sin G, `MiMod.json` ni `Settings`) y *Vacío* de Studio escribe ese mismo
+  esqueleto aunque la plantilla instalada traiga la demo. *Misión* queda en `Script` + `Wait.Until`;
+  *Vehículo* crea un coche y *HUD* pinta un contador. 141 tests.
 - [x] **Tema oscuro, idioma y persistencia** (2026-12-06): `StudioSettings.Theme` y
   `.Language`, aplicados al guardar y recuperados al arrancar; tests de localización, normalización y
   round-trip.
 - [x] **Ejemplo interno `examples/PluginModular/`** (varios `.cs`, `PackageReference` de
   terceros, persistencia JSON y menú con `UiMode` + `Game.Mouse`). Se compila en CI, pero desde el
   2026-12-06 no tiene página pública: los mods de prueba y `examples/` salieron de la web. La
-  galería generada por Studio (misión/vehículo/HUD con el script ya escrito) se cerró en 0.3.0.
+  galería generada por Studio (misión/vehículo/HUD con el script ya escrito) se cerró en 0.3.0 y
+  se redujo a esqueletos en 0.3.1.
 - [x] **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
   cubren el modelo, las reglas y los comandos de las 40 clases (`Ped`/`Car`/`Player`/`World`/`Text`/
   `Hud`/`Streaming`...). Cada clase abre con una explicación de tres o cuatro frases y
@@ -318,7 +324,8 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   Studio, `GTABridgeLoader.asi` suelto y `GTABridge.VC-<versión>.zip` con `GTABridgeLoader.asi` +
   `GTABridge/` (runtime, README y licencias), sin ningún `.net.dll` de fábrica. `-Update -Publish`
   reemplaza los assets de un release existente; v1.0.1 corregido en sitio con Studio 0.2.1 y, el
-  2026-12-06, con Studio 0.3.0. Los
+  2026-12-06, con Studio 0.3.0. El 1.0.2 la 0.3.1 reescribe solo `Plugin.cs` y la plantilla del
+  paquete deja de traer la demo de la G. Los
   mods de prueba (`VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameplayDemo`, `VCGameDemo`) y
   `examples/` salieron de la web y de las guías públicas; solo quedan como arneses internos.
 

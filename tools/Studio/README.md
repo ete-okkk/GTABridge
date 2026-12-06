@@ -29,8 +29,8 @@ usar la terminal, y el trabajo diario:
 - **Dev loop**: abre el `dev.ps1` del proyecto en una consola (Ctrl+C funciona).
 - **Cambiar version**: parchea el `.csproj`, restaura, verifica la version resuelta y revierte si
   falla.
-- **Galeria de ejemplos**: al crear un plugin se puede partir de un script ya escrito (mision,
-  vehiculo o HUD) en vez de la plantilla vacia.
+- **Galeria de ejemplos**: al crear un plugin se puede partir de un `Plugin.cs` minimo ya escrito
+  (vacio, mision, vehiculo o HUD); solo se reescribe ese fichero.
 - **Actualizaciones**: consulta nuget.org y avisa cuando hay una version nueva de `GTABridge.VC`.
 - **Tema claro/oscuro e idioma castellano/ingles**, guardados en `projects.json`.
 
@@ -40,7 +40,7 @@ El editor y el debug con breakpoints siguen fuera por diseno.
 
 1. Descomprime `GTABridge.Studio-<version>.zip` en una carpeta, por ejemplo
    `%LOCALAPPDATA%\GTABridge\StudioApp`. El zip se genera con `.\pack-studio.ps1` o se descarga de
-   los assets del release del SDK en GitHub (el `v1.0.1` trae `GTABridge.Studio-0.3.0.zip`; solo
+   los assets del release del SDK en GitHub (el `v1.0.2` trae `GTABridge.Studio-0.3.1.zip`; solo
    hay release `studio-v*` cuando Studio se publica por separado).
 2. Ejecuta `GTABridge.Studio.exe`.
 3. La primera vez Windows puede mostrar **SmartScreen** («Windows protegio tu PC») porque el

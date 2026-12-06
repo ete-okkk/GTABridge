@@ -24,8 +24,10 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Galeria de ejemplos de Studio (docs/studio.md §13, P2). Cada ejemplo sustituye el
-    /// <c>Plugin.cs</c> de la plantilla por un script que compila y se juega tal cual.
+    /// Galeria de ejemplos de Studio (docs/studio.md §13, P2). Cada ejemplo escribe un
+    /// <c>Plugin.cs</c> distinto, minimo y compilable; no toca ningun otro fichero del proyecto.
+    /// "Vacio" tambien escribe su propio <c>Plugin.cs</c>, para no heredar la demo que trae la
+    /// plantilla publicada.
     /// </summary>
     public static class Samples
     {
@@ -59,7 +61,7 @@ namespace GTABridge.Studio.Core
             return false;
         }
 
-        /// <summary>Codigo del ejemplo con el namespace y el id ya puestos, o null si es "vacio".</summary>
+        /// <summary>Codigo del ejemplo con el namespace y el id ya puestos.</summary>
         public static string Source(string id, string projectName, string author)
         {
             string template;
@@ -74,6 +76,11 @@ namespace GTABridge.Studio.Core
                 case Hud:
                     template = HudSource;
                     break;
+                case Empty:
+                case null:
+                case "":
+                    template = EmptySource;
+                    break;
                 default:
                     return null;
             }
@@ -85,14 +92,15 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Escribe el ejemplo en <c>&lt;proyecto&gt;\Plugin.cs</c>. Devuelve la ruta escrita o
-        /// null si el ejemplo es "vacio" (se deja la plantilla).
+        /// Escribe el ejemplo en <c>&lt;proyecto&gt;\Plugin.cs</c> y devuelve la ruta. Siempre
+        /// reescribe el fichero, tambien para "vacio": la plantilla publicada puede traer una demo
+        /// y el proyecto tiene que quedarse con lo que el usuario eligio.
         /// </summary>
         public static string Write(string projectDirectory, string id, string projectName, string author)
         {
             if (string.IsNullOrEmpty(projectDirectory))
                 throw new ArgumentNullException(nameof(projectDirectory));
-            if (!IsKnown(id) || id == Empty)
+            if (!IsKnown(id))
                 return null;
 
             string source = Source(id, projectName, author);
@@ -104,57 +112,55 @@ namespace GTABridge.Studio.Core
             return path;
         }
 
-        private const string MissionSource =
-@"using System.Collections;
-using System.Windows.Forms;
-using GTABridge;
-using GTABridge.Gameplay;
+        private const string EmptySource =
+@"using GTABridge;
+using GTABridge.ViceCity;
 
 namespace __NAMESPACE__
 {
-    /// <summary>
-    /// Ejemplo de mision: F9 crea un actor armado con M4 y un blip amarillo; MissionScope
-    /// lo limpia a los 15 segundos aunque el script falle.
-    /// </summary>
+    /// <summary>Plugin vacio: compila y se carga. Escribe tu logica en OnTick.</summary>
     [PluginInfo(
         Id = ""__ID__"",
         Name = ""__ID__"",
         Author = ""__AUTHOR__"",
         Version = ""1.0.0"",
         Game = ""VC"",
-        Hotkeys = ""F9"",
+        Description = ""Plugin generado por GTABridge Studio."")]
+    public class Plugin : VCPlugin, IPlugin
+    {
+        public void OnTick() { }        // cada frame, en el hilo del juego
+        public void OnDraw() { }        // cada frame, para dibujar encima
+        public void Shutdown() { }      // al descargar el plugin
+    }
+}
+";
+
+        private const string MissionSource =
+@"using System.Collections;
+using GTABridge;
+using GTABridge.Gameplay;
+
+namespace __NAMESPACE__
+{
+    /// <summary>Mision: el cuerpo de Main es tuyo; aqui solo espera a que haya partida.</summary>
+    [PluginInfo(
+        Id = ""__ID__"",
+        Name = ""__ID__"",
+        Author = ""__AUTHOR__"",
+        Version = ""1.0.0"",
+        Game = ""VC"",
         Description = ""Mision de ejemplo generada por GTABridge Studio."")]
-    public sealed class MisionDemo : Script
+    public sealed class Mision : Script
     {
         protected override IEnumerator Main()
         {
-            while (true)
-            {
-                yield return Wait.Frames(1);
+            // En el menu no hay mundo: espera a que empiece la partida.
+            yield return Wait.Until(() => Game.IsPlaying);
 
-                if (!Game.IsPlaying) continue;               // menu, carga, muerte...
-                if (!IsKeyJustPressed(Keys.F9)) continue;    // una vez por pulsacion
+            Text.Print(""Mision lista."", 2000);
 
-                Ped yo = Player.Local.Ped;
-                if (!yo.Exists) continue;
-
-                // Nada se crea sin su modelo cargado.
-                yield return Streaming.LoadModel(Model.Male01);
-                yield return Streaming.LoadModel(WeaponModel.M4);
-
-                using (MissionScope.Begin(""MisionDemo""))
-                {
-                    CVector pos = yo.Position;
-                    Ped actor = Ped.Create(
-                        Model.Male01, new CVector(pos.X + 2f, pos.Y + 2f, pos.Z), 180f);
-                    actor.GiveWeapon(WeaponType.M4, 500);
-                    actor.SetCurrentWeapon(WeaponType.M4);
-                    Blip.AddForPed(actor, BlipColor.Yellow);
-                    Text.PrintHelp(""Actor creado. Se limpia en 15 segundos."");
-
-                    yield return Wait.Ms(15000);
-                }
-            }
+            // Encadena aqui tus Wait y comandos; MissionScope limpia lo que crees.
+            yield return Wait.Ms(5000);
         }
     }
 }
@@ -168,10 +174,7 @@ using GTABridge.Gameplay;
 
 namespace __NAMESPACE__
 {
-    /// <summary>
-    /// Ejemplo de vehiculo: F9 crea un Infernus junto al jugador, con blip amarillo;
-    /// MissionScope lo limpia a los 15 segundos.
-    /// </summary>
+    /// <summary>Vehiculo: F9 crea un Infernus y MissionScope lo limpia a los 5 segundos.</summary>
     [PluginInfo(
         Id = ""__ID__"",
         Name = ""__ID__"",
@@ -180,7 +183,7 @@ namespace __NAMESPACE__
         Game = ""VC"",
         Hotkeys = ""F9"",
         Description = ""Vehiculo de ejemplo generado por GTABridge Studio."")]
-    public sealed class VehiculoDemo : Script
+    public sealed class Vehiculo : Script
     {
         protected override IEnumerator Main()
         {
@@ -194,16 +197,13 @@ namespace __NAMESPACE__
                 Ped yo = Player.Local.Ped;
                 if (!yo.Exists) continue;
 
+                // Nada se crea sin su modelo cargado.
                 yield return Streaming.LoadModel(Model.Infernus);
 
-                using (MissionScope.Begin(""VehiculoDemo""))
+                using (MissionScope.Begin(""Vehiculo""))
                 {
-                    Car coche = Car.Create(Model.Infernus, yo.Position, yo.Heading);
-                    coche.SetColors(1, 1);
-                    Blip.AddForCar(coche, BlipColor.Yellow);
-                    Text.PrintHelp(""Infernus creado. Se limpia en 15 segundos."");
-
-                    yield return Wait.Ms(15000);
+                    Car.Create(Model.Infernus, yo.Position, yo.Heading);
+                    yield return Wait.Ms(5000);
                 }
             }
         }
@@ -219,10 +219,7 @@ using GTABridge.Gameplay;
 
 namespace __NAMESPACE__
 {
-    /// <summary>
-    /// Ejemplo de HUD: F9 suma uno al contador, lo pinta en pantalla y deja un mensaje.
-    /// El radar se enciende al arrancar el script.
-    /// </summary>
+    /// <summary>HUD: F9 suma uno al contador y lo pinta en pantalla.</summary>
     [PluginInfo(
         Id = ""__ID__"",
         Name = ""__ID__"",
@@ -237,8 +234,6 @@ namespace __NAMESPACE__
 
         protected override IEnumerator Main()
         {
-            Hud.DisplayRadar(true);
-
             while (true)
             {
                 yield return Wait.Frames(1);
@@ -247,7 +242,6 @@ namespace __NAMESPACE__
                 if (!IsKeyJustPressed(Keys.F9)) continue;
 
                 _contador++;
-                Hud.ShowCounter(0, _contador);
                 Text.Print(""Contador: "" + _contador, 2000);
             }
         }

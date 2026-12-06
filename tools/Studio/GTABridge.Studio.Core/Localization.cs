@@ -219,13 +219,13 @@ namespace GTABridge.Studio.Core
                 { "UpdateStatus", new[] { "Nueva versión de GTABridge.VC: {0}", "New GTABridge.VC version: {0}" } },
 
                 // Ejemplos.
-                { "SampleEmpty", new[] { "Vacío (plantilla tal cual)", "Empty (template as is)" } },
-                { "SampleMission", new[] { "Misión: ped armado, blip y limpieza", "Mission: armed ped, blip and cleanup" } },
-                { "SampleVehicle", new[] { "Vehículo: coche con blip", "Vehicle: car with blip" } },
-                { "SampleHud", new[] { "HUD: contador, texto y radar", "HUD: counter, text and radar" } },
+                { "SampleEmpty", new[] { "Vacío: Plugin.cs mínimo", "Empty: minimal Plugin.cs" } },
+                { "SampleMission", new[] { "Misión: esqueleto de Script", "Mission: Script skeleton" } },
+                { "SampleVehicle", new[] { "Vehículo: crear un coche", "Vehicle: spawn a car" } },
+                { "SampleHud", new[] { "HUD: texto en pantalla", "HUD: on-screen text" } },
                 { "SampleHint", new[] {
-                    "El ejemplo sustituye Plugin.cs por un script listo para compilar y jugar.",
-                    "The sample replaces Plugin.cs with a script ready to build and play." } },
+                    "El ejemplo escribe solo Plugin.cs, sin tocar nada más del proyecto.",
+                    "The sample writes only Plugin.cs and leaves the rest of the project untouched." } },
 
                 // Mensajes varios de la ventana principal.
                 { "Added", new[] { "Añadido {0}", "Added {0}" } },

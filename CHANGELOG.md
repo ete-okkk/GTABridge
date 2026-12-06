@@ -3,9 +3,18 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
-## [Sin publicar]
+## [1.0.2] - 2026-12-06
 
 ### Añadido
+
+- **Plantilla mínima.** `dotnet new gtabridge-plugin` genera un `Plugin.cs` vacío
+  (`[PluginInfo]` + `VCPlugin, IPlugin` con `OnTick`/`OnDraw`/`Shutdown`), sin la demo del vehículo
+  con **G**, `MiMod.json` ni `Settings`. El `README.md` de la plantilla explica qué trae y enlaza
+  las guías; el código que quieras se escribe en `OnTick`/`OnDraw`. Sin cambios de API.
+- **GTABridge Studio 0.3.1.** El *Vacío* del asistente escribe un `Plugin.cs` mínimo propio (no
+  hereda la demo de la plantilla publicada); *Misión* pasa a ser un esqueleto de `Script` con
+  `Main` y `Wait.Until`, y *Vehículo*/*HUD* se quedan en crear un coche y pintar un contador. La
+  galería reescribe **solo** `Plugin.cs`, con tests que lo comprueban.
 
 - **GTABridge Studio 0.2.0.** GUI WinForms (`tools/Studio/`) que crea, lista, compila, despliega y
   lanza plugins de Vice City eligiendo la versión de `GTABridge.VC` (P0 fue 0.1.0). Incluye catálogo

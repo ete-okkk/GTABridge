@@ -455,7 +455,7 @@ namespace GTABridge.Studio
                 " --Author \"" + author + "\" -o \"" + target + "\"");
             builder.AppendLine(target + "\\" + name + ".csproj: GTABridge.VC -> " + spec);
             string sampleId = SelectedSampleId();
-            if (!string.IsNullOrEmpty(sampleId) && sampleId != Samples.Empty)
+            if (!string.IsNullOrEmpty(sampleId))
                 builder.AppendLine(target + "\\" + Samples.FileName + ": ejemplo '" + sampleId + "'");
             builder.AppendLine("local.props -> " + plugins);
             builder.Append("dotnet build \"" + target + "\\" + name +

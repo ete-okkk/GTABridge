@@ -95,13 +95,11 @@ paquete): en el primer <code>dotnet build</code> MSBuild restaura el paquete y e
 la misma pasada, así que sus <code>.props</code>/<code>.targets</code> todavía no existen.</p>
 
 <h2>4. Plugin.cs</h2>
-<p>La plantilla usa la fachada <code>Game</code> y el ciclo de vida de <code>IPlugin</code> (el loader
-llama a <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code>; no hay que suscribirse a
-mano).</p>
+<p>La plantilla es un <b>esqueleto</b>: compila y se carga, pero no trae lógica propia. Usa la fachada
+<code>Game</code> y el ciclo de vida de <code>IPlugin</code> (el loader llama a
+<code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code>; no hay que suscribirse a mano).</p>
 ${Docs.csharp`
-using System.Windows.Forms;
 using GTABridge;
-using GTABridge.Gameplay;
 using GTABridge.ViceCity;
 
 namespace MiMod
@@ -112,46 +110,12 @@ namespace MiMod
         Author = "Tu nombre",
         Version = "1.0.0",
         Game = "VC",
-        Hotkeys = "G,R",
         Description = "Plugin generado por la plantilla de GTABridge.")]
     public class Plugin : VCPlugin, IPlugin
     {
-        private readonly Config _config = Settings.Get<Config>();
-
-        public void OnTick()
-        {
-            if (!Game.IsPlaying)                             // menú, carga, muerte...
-                return;
-
-            if (Game.Input.IsKeyJustPressed(Keys.G))
-            {
-                Model vehiculo;
-                if (Model.TryFind(_config.Vehiculo, out vehiculo))
-                {
-                    CVehicle coche = Game.SpawnVehicle(vehiculo); // pide, carga, crea y coloca
-                    if (coche != null)
-                        Diagnostics.Info("vehiculo " + vehiculo + " creado");
-                }
-                else
-                    Diagnostics.Warn("MiMod.json: '" + _config.Vehiculo +
-                        "' no es un modelo de este juego");
-            }
-
-            if (Game.Input.IsKeyJustPressed(Keys.R))
-                Settings.Reload(_config);                    // relee MiMod.json
-        }
-
-        public void OnDraw()
-        {
-            Game.Hud.Print("G: crear " + _config.Vehiculo + "   R: recargar config", 20f, 20f);
-        }
-
-        public void Shutdown() { }
-    }
-
-    public sealed class Config
-    {
-        public string Vehiculo = "infernus";
+        public void OnTick() { }        // cada frame, en el hilo del juego
+        public void OnDraw() { }        // cada frame, para dibujar por encima
+        public void Shutdown() { }      // al descargar el plugin
     }
 }
 `}

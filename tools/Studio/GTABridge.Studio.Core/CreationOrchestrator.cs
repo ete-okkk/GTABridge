@@ -119,8 +119,7 @@ namespace GTABridge.Studio.Core
             LocalProps.Write(target, game.PluginsFolder);
             Report(progress, "  local.props -> " + game.PluginsFolder);
 
-            if (!string.IsNullOrWhiteSpace(request.SampleId)
-                && !string.Equals(request.SampleId.Trim(), Samples.Empty, StringComparison.Ordinal))
+            if (!string.IsNullOrWhiteSpace(request.SampleId))
             {
                 string samplePath = Samples.Write(
                     target, request.SampleId.Trim(), request.Name, request.Author);

@@ -115,6 +115,7 @@ namespace GTABridge.Studio.Tests
     public sealed class SamplesTests
     {
         [Theory]
+        [InlineData(Samples.Empty)]
         [InlineData(Samples.Mission)]
         [InlineData(Samples.Vehicle)]
         [InlineData(Samples.Hud)]
@@ -140,9 +141,32 @@ namespace GTABridge.Studio.Tests
             string source = Samples.Source(id, "MiMod", "Autor X");
 
             Assert.Contains("protected override IEnumerator Main()", source);
-            Assert.Contains("Wait.Frames(1)", source);
-            Assert.Contains("IsKeyJustPressed(Keys.F9)", source);
+            Assert.Contains("Wait.", source);
             Assert.DoesNotContain("IEnumerator Run()", source);
+        }
+
+        [Fact]
+        public void EmptySampleIsAMinimalPlugin()
+        {
+            string source = Samples.Source(Samples.Empty, "MiMod", "Autor X");
+
+            Assert.Contains("class Plugin : VCPlugin, IPlugin", source);
+            Assert.Contains("OnTick", source);
+            Assert.DoesNotContain("Keys.", source);
+            Assert.DoesNotContain("Settings.", source);
+            Assert.DoesNotContain("SpawnVehicle", source);
+            Assert.DoesNotContain("Hotkeys", source);
+        }
+
+        [Fact]
+        public void MissionSampleDoesNotCreateAScene()
+        {
+            string source = Samples.Source(Samples.Mission, "MiMod", "Autor X");
+
+            Assert.DoesNotContain("Ped.Create", source);
+            Assert.DoesNotContain("GiveWeapon", source);
+            Assert.DoesNotContain("Blip", source);
+            Assert.DoesNotContain("SetMoney", source);
         }
 
         [Fact]
@@ -154,17 +178,39 @@ namespace GTABridge.Studio.Tests
 
                 Assert.Equal(Path.Combine(temp.Path, Samples.FileName), path);
                 Assert.True(File.Exists(path));
-                Assert.Contains("MisionDemo", File.ReadAllText(path));
+                Assert.Contains("Mision", File.ReadAllText(path));
             }
         }
 
         [Fact]
-        public void EmptySampleLeavesTheTemplateAlone()
+        public void EverySampleWritesOnlyPluginCs()
         {
             using (var temp = new TempDirectory())
             {
-                Assert.Null(Samples.Write(temp.Path, Samples.Empty, "MiMod", "Autor"));
-                Assert.False(File.Exists(Path.Combine(temp.Path, Samples.FileName)));
+                foreach (SampleInfo sample in Samples.All)
+                {
+                    string path = Samples.Write(temp.Path, sample.Id, "MiMod", "Autor");
+
+                    Assert.Equal(Path.Combine(temp.Path, Samples.FileName), path);
+                    Assert.Single(Directory.GetFiles(temp.Path));
+                }
+            }
+        }
+
+        [Fact]
+        public void EmptySampleAlsoRewritesTheTemplate()
+        {
+            using (var temp = new TempDirectory())
+            {
+                File.WriteAllText(Path.Combine(temp.Path, Samples.FileName),
+                    "[PluginInfo(Hotkeys = \"G\")] public class Plugin { }");
+
+                string path = Samples.Write(temp.Path, Samples.Empty, "MiMod", "Autor");
+
+                Assert.Equal(Path.Combine(temp.Path, Samples.FileName), path);
+                string source = File.ReadAllText(path);
+                Assert.Contains("class Plugin : VCPlugin, IPlugin", source);
+                Assert.DoesNotContain("\"G\"", source);
             }
         }
 

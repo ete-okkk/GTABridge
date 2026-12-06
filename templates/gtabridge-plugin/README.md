@@ -3,6 +3,9 @@
 Creado con la plantilla de [GTABridge](../docs/build.md). El juego objetivo es **GTA Vice City
 1.0 EN**.
 
+La plantilla es un **esqueleto**: `Plugin.cs` compila y se carga, pero no trae lógica propia. La
+tuya va en `OnTick`/`OnDraw`.
+
 ## Antes de compilar: paquetes
 
 `GTABridge.VC` está en nuget.org. Si además existe una carpeta `..\artifacts` (la salida de
@@ -32,8 +35,7 @@ dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
 2. `dotnet build -t:Deploy` — compila y copia el plugin **y** el runtime del SDK. También deja
    `GTABridgeLoader.asi` junto a `gta-vc.exe` (viaja dentro del paquete; no hay que descargarlo).
 3. Arranca `gta-vc.exe` **desde su carpeta**. En el log (`GTABridge\logs\`) debe aparecer
-   `MiMod` cargado; dentro del juego, **G** crea delante del jugador el vehículo de `MiMod.json`
-   y **R** relee ese fichero sin reiniciar.
+   `MiMod` cargado.
 
 Si el juego está en otra ruta, `GTABridgeLoaderFolder` apunta a la carpeta de `gta-vc.exe`; con
 `GTABridgeSkipLoader=true` el `Deploy` no toca el loader.
@@ -48,23 +50,16 @@ Para iterar sin cerrar y abrir el juego a mano:
 Todo el código del plugin está en `Plugin.cs`. El assembly sale como `MiMod.net.dll` sin tocar el
 `.csproj`: es el nombre que el loader busca.
 
-El plugin empieza con la fachada `Game`: `Game.SpawnVehicle(Model.Pcj600)` hace la receta completa
-del vehículo (pedir el modelo, esperar a que cargue, crear la subclase correcta, pintarlo y
-añadirlo al mundo) sin tocar `CStreaming`, y `Game.Hud.Print` dibuja texto con la fuente del juego
-desde `OnDraw`. En `MiMod.json` el vehículo se sigue escribiendo por su nombre del `.ide`
-(`"pcj600"`): el plugin lo convierte con `Model.TryFind` antes de llamar a `SpawnVehicle`.
-Implementa `IPlugin`, así que el loader le da `OnTick`/`OnDraw`/`Shutdown` sin suscripciones
-manuales. Guía completa: [`docs/fachada-game.md`](../docs/fachada-game.md).
+## Por dónde empezar
 
-Para dar valores propios, crea `MiMod.json` junto al `.dll` (las claves que falten usan los
-valores por defecto del campo de `Config`):
+El plugin arranca con la fachada `Game` y la capa `Gameplay`:
 
-```json
-{
-  "vehiculo": "pcj600"
-}
-```
+- `Game.Hud.Print("Hola", 20f, 20f)` dibuja texto con la fuente del juego desde `OnDraw`.
+- `Game.SpawnVehicle(Model.Pcj600)` hace la receta completa del vehículo sin tocar `CStreaming`.
+- `Script` + `Wait` dan una corrutina con `yield return Wait.Ms(...)`, el estilo de CLEO.
+- `MissionScope` limpia lo que crees al terminar el script.
 
-`Settings.Reload` (R en este ejemplo) aplica los cambios en caliente; una clave borrada conserva
-el último valor. Si quieres ver el log en pantalla mientras juegas puedes activar el overlay
-opcional desde tu código con `LogOverlay.Enabled = true` (desactivado por defecto).
+Guías: [`docs/fachada-game.md`](../docs/fachada-game.md),
+[`docs/comandos-gameplay.md`](../docs/comandos-gameplay.md) y
+[`docs/web/`](../docs/web/) (tutorial, recetas y referencia). Implementa `IPlugin`, así que el
+loader le da `OnTick`/`OnDraw`/`Shutdown` sin suscripciones manuales.
