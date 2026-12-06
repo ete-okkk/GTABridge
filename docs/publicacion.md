@@ -2,7 +2,7 @@
 
 > Estado: **2026-12-06. 1.0.1 publicada e indexada; composición del release corregida.** `GTABridge.VC`
 > 1.0.1 y `GTABridge.VC.Templates` 1.0.1 están en nuget.org; el repo es público, Pages está
-> desplegado y el release `v1.0.1` incluye Studio 0.2.1, el loader suelto y el zip con
+> desplegado y el release `v1.0.1` incluye Studio 0.3.0, el loader suelto y el zip con
 > `GTABridgeLoader.asi` + `GTABridge\` (sin mods de fábrica). La prueba del junior encontró un fallo
 > de resolución de EasyHook en instalación limpia (ver *Incidente 1.0.0 → 1.0.1*), corregido en
 > 1.0.1. Build Release `-warnaserror` 0/0, tests 160/160 y verificado en partida. Quedan deslistar la
@@ -133,8 +133,9 @@ de prueba de la raíz.
 - Notas: qué incluye el zip, loader incluido, Studio, enlace a NuGet y a Pages.
 
 - [x] Release `v1.0.0` publicado (no en borrador).
-- [x] Release `v1.0.1` publicado; assets corregidos el 2026-12-06 con Studio 0.2.1, loader suelto y
-      zip con `GTABridgeLoader.asi` + `GTABridge\`.
+- [x] Release `v1.0.1` publicado; assets corregidos el 2026-12-06 con Studio 0.2.1 y, más tarde ese
+      día, con Studio 0.3.0 (el asset 0.2.1 se retiró), el loader suelto y el zip con
+      `GTABridgeLoader.asi` + `GTABridge\`.
 - [x] El zip descarga y contiene `GTABridgeLoader.asi` y la carpeta `GTABridge\`, sin `.net.dll`.
 
 ## Fase E — Verificar desde una máquina limpia

@@ -39,8 +39,9 @@ El editor y el debug con breakpoints siguen fuera por diseno.
 ## Instalar y abrir
 
 1. Descomprime `GTABridge.Studio-<version>.zip` en una carpeta, por ejemplo
-   `%LOCALAPPDATA%\GTABridge\StudioApp`. El zip se genera con `.\pack-studio.ps1` (o se descarga
-   como asset de una release `studio-v*`).
+   `%LOCALAPPDATA%\GTABridge\StudioApp`. El zip se genera con `.\pack-studio.ps1` o se descarga de
+   los assets del release del SDK en GitHub (el `v1.0.1` trae `GTABridge.Studio-0.3.0.zip`; solo
+   hay release `studio-v*` cuando Studio se publica por separado).
 2. Ejecuta `GTABridge.Studio.exe`.
 3. La primera vez Windows puede mostrar **SmartScreen** («Windows protegio tu PC») porque el
    ejecutable no esta firmado: *Mas informacion* -> *Ejecutar de todas formas*.

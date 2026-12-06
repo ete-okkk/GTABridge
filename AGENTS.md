@@ -79,13 +79,15 @@ y sus métodos llaman a las funciones del binario.
   (umbral de AFDocs), entre secciones y nunca dentro de un bloque de código. No recomiendes
   `llms-full.txt` a un chat: es para agentes con acceso al fichero. `examples/PluginModular/`
   (varios `.cs`, NuGet y menú con `UiMode`) entra en
-  CI (run `47658046414`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
+  CI (run `47658046414`). **P2** quedó cerrado en Studio 0.3.0 (§7.6 de `TASKS.md`).
 - **Composición del release (2026-12-06).** `release.ps1` adjunta siempre
   `GTABridge.Studio-<ver>.zip`, `GTABridgeLoader.asi` suelto y `GTABridge.VC-<ver>.zip` con
   `GTABridgeLoader.asi` en la raíz + `GTABridge\` (runtime, README y licencias). **Cero mods de
   fábrica**: ni smoke ni proyectos de prueba. `-Update -Publish` reconstruye y reemplaza los assets
-  de un release existente; la v1.0.1 se corrigió en sitio. Los mods de prueba salieron de la web y
-  de las guías públicas; `examples/` tampoco se documenta como ejemplo.
+  de un release existente; la v1.0.1 se corrigió en sitio el 2026-12-06 y ese mismo día pasó de
+  Studio 0.2.1 a **Studio 0.3.0** (asset viejo retirado y tabla de notas actualizada; no se creó
+  tag `studio-v*`, el Studio viaja dentro del release del SDK). Los mods de prueba salieron de la
+  web y de las guías públicas; `examples/` tampoco se documenta como ejemplo.
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `/guia-migracion/`; ejemplos compilados
@@ -108,8 +110,8 @@ y sus métodos llaman a las funciones del binario.
   La prueba del junior destapó un fallo de resolución de EasyHook en instalación limpia (el CLR no
   buscaba en `<juego>\GTABridge\`); `Main.Init` registra ahora un `AssemblyResolve` y el arreglo
   sale como **1.0.1**. Verificado sin EasyHook en la raíz: `hooks: 11` y el vehículo se crea.
-  **Siguiente tarea:** publicar 1.0.1, deslistar 1.0.0, crear el Discord y pedir la reserva del
-  prefijo `GTABridge.*`. El proyecto sigue cerrado a contribuciones.
+  **Siguiente tarea:** crear el Discord, pedir la reserva del prefijo `GTABridge.*` y revisar la
+  documentación pública (§8). El proyecto sigue cerrado a contribuciones.
   El tutorial ya crea el ped en `Player.Local.Position`.
   La **plantilla `dotnet new` + ejemplo `.cs` suelto** quedó **cerrada en
   partida el 2026-12-05** (`gtasdk-2026-12-05_121400.log`, ejemplo limpio): el `.cs` se compila en

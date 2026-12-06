@@ -48,7 +48,7 @@ plugins del usuario.
 | III / SA | El combo los muestra **deshabilitados** con el motivo («solo VC 1.0 EN; congelados»). No se genera nada para ellos. |
 | Distribución | **Solo zip en el release** de GitHub (`GTABridge.Studio-<ver>.zip`). Sin `dotnet tool`. |
 | Versión del paquete | La **parchea Studio** en el `.csproj` generado (`1.*` → `1.0.1`). La plantilla no cambia. |
-| Versionado | **Independiente**: `0.1.0` para P0, `0.2.0` para P1 y `0.2.1` para el arreglo de *Añadir existente*; no se ata a la versión del SDK. |
+| Versionado | **Independiente**: `0.1.0` para P0, `0.2.0` para P1, `0.2.1` para el arreglo de *Añadir existente* y `0.3.0` para P2; no se ata a la versión del SDK. |
 | UI | WinForms. Castellano e inglés desde 0.3.0, con los textos en `Localization` (claves ES/EN) y tema claro/oscuro. |
 | Runtime | `net8.0-windows` **framework-dependent** con `RollForward=LatestMajor` (mismo patrón que `tools/Generator`). |
 | Elevación | Studio no pide admin por defecto; solo si la carpeta del juego no es escribible. |
@@ -366,7 +366,9 @@ fallback por carpetas).
   con BOM/CRLF, `restore`, verificación con `dotnet list package` y **rollback** exacto si falla.
   Verificado en la GUI `1.0.1 -> 1.* -> 1.0.1` con restore real.
 
-**P2** - cerrado el 2026-12-06 (Studio 0.3.0, 137 tests y capturas en `/studio/`).
+**P2** - cerrado el 2026-12-06 (Studio 0.3.0, 137 tests y capturas en `/studio/`). El zip
+`GTABridge.Studio-0.3.0.zip` se publica dentro del release `v1.0.1` del SDK, que es el único canal:
+no hay tag `studio-v*` propio y el asset 0.2.1 se retiró.
 
 - **Página web `/studio/`** con capturas reales de la ventana en claro y oscuro, requisitos, flujo,
   galería y límites (sección `studio` de `docs/web/content/`).

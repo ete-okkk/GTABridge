@@ -16,8 +16,12 @@
 > castellano/inglés y persistencia; verificado en la GUI y con capturas reales en `/studio/`.
 > La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
-> **Siguiente tarea:** **publicar Studio 0.3.0** (`.\pack-studio.ps1 -Release -Publish`) y seguir con
-> §8 (publicación y comunidad). El checklist P0/P1 y la CI verde (P0 `47577504123`, P1
+> **Studio 0.3.0 publicado el 2026-12-06** dentro del release `v1.0.1`: el asset
+> `GTABridge.Studio-0.2.1.zip` se reemplazó por `GTABridge.Studio-0.3.0.zip` y la tabla del release
+> se actualizó en sitio (no se creó un tag `studio-v*`).
+>
+> **Siguiente tarea:** §8 (publicación y comunidad): Discord, reserva del prefijo `GTABridge.*` y
+> revisión de la documentación pública. El checklist P0/P1 y la CI verde (P0 `47577504123`, P1
 > `47582504934`, 0.2.1 `47584302861`) están en §7.3–§7.5.
 >
 > **Leyenda:**
@@ -313,7 +317,8 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
 - [x] **Composición del release y limpieza de mods (2026-12-06):** `release.ps1` adjunta siempre
   Studio, `GTABridgeLoader.asi` suelto y `GTABridge.VC-<versión>.zip` con `GTABridgeLoader.asi` +
   `GTABridge/` (runtime, README y licencias), sin ningún `.net.dll` de fábrica. `-Update -Publish`
-  reemplaza los assets de un release existente; v1.0.1 corregido en sitio con Studio 0.2.1. Los
+  reemplaza los assets de un release existente; v1.0.1 corregido en sitio con Studio 0.2.1 y, el
+  2026-12-06, con Studio 0.3.0. Los
   mods de prueba (`VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameplayDemo`, `VCGameDemo`) y
   `examples/` salieron de la web y de las guías públicas; solo quedan como arneses internos.
 

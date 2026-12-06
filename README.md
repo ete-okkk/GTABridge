@@ -68,8 +68,9 @@ template by hand or use the terminal: Studio runs `dotnet` for you.
 
 First run:
 
-1. Get `GTABridge.Studio-<version>.zip`: download it from the GitHub release assets (Studio
-   releases are tagged `studio-v*`) or build it with `.\pack-studio.ps1` from the repo. Unzip it
+1. Get `GTABridge.Studio-<version>.zip`: download it from the SDK release assets on GitHub (the
+   `v1.0.1` release ships `GTABridge.Studio-0.3.0.zip`; a `studio-v*` release is only created when
+   Studio is published on its own) or build it with `.\pack-studio.ps1` from the repo. Unzip it
    anywhere and start `GTABridge.Studio.exe` (SmartScreen: *More info → Run anyway*; the exe is not
    signed).
 2. **Settings**: choose the game folder and the editor (and its `.exe` if you want it pinned).

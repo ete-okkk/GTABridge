@@ -21,6 +21,11 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   Probado en partida desde una instalación limpia (P0: `version 1.0.1 | hooks: 11`, `loaded
   Demo`/`MiPlugin` y limpieza de `MissionScope`) y en la GUI con un proyecto temporal (P1: toggle,
   línea `ERROR`/`0xC0000005`, `Dev loop` y `1.0.1 -> 1.* -> 1.0.1`).
+- **GTABridge Studio 0.3.0 (2026-12-06).** P2: galería de ejemplos (misión, vehículo y HUD) que
+  escribe un `Plugin.cs` completo, comprobación de actualizaciones contra nuget.org, tema
+  claro/oscuro, castellano/inglés y persistencia de tema e idioma en `projects.json`. 137 tests y
+  página `/studio/` con capturas reales. Se publica como `GTABridge.Studio-0.3.0.zip` dentro del
+  release `v1.0.1` (sin tag propio).
 - **Guía de comandos fáciles (`docs/comandos-gameplay.md` y `#/ref-comandos`).** Documenta la capa
   `GTABridge.Gameplay` como la usaría alguien que viene de Sanny/CLEO: modelo de corrutina,
   reglas (hilo, streaming, grados, handles, `MissionScope`), mapa de las 40 clases y los comandos
@@ -58,7 +63,8 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   `GTABridgeLoader.asi` en la raíz y la carpeta `GTABridge/` (runtime, README y licencias). El zip
   ya **no lleva mods de fábrica**: ni el smoke ni los proyectos de prueba. `-Update -Publish`
   reconstruye y reemplaza los assets de un release existente; la v1.0.1 se corrigió en sitio con
-  Studio 0.2.1. Los mods de prueba y `examples/` salieron de la web y de las guías públicas.
+  Studio 0.2.1 y, el 2026-12-06, con Studio 0.3.0 (el asset anterior se retiró). Los mods de prueba
+  y `examples/` salieron de la web y de las guías públicas.
 
 ### Arreglado
 
