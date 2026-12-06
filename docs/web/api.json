@@ -9764,10 +9764,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(Address",
-       "type": "IntPtr Address) :",
+       "name": "Address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -9800,10 +9800,10 @@
        "auto": true
       },
       {
-       "name": "base(IntPtr.Zero",
-       "type": "byte createdBy) :",
+       "name": "createdBy",
+       "type": "byte",
        "mods": [],
-       "summary": "Base(int ptr.zero.",
+       "summary": "Created by.",
        "auto": true
       }
      ],
@@ -10702,10 +10702,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -10729,10 +10729,10 @@
        "auto": true
       },
       {
-       "name": "base(IntPtr.Zero",
-       "type": "byte createdBy) :",
+       "name": "createdBy",
+       "type": "byte",
        "mods": [],
-       "summary": "Base(int ptr.zero.",
+       "summary": "Created by.",
        "auto": true
       }
      ],
@@ -10777,10 +10777,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -10804,10 +10804,10 @@
        "auto": true
       },
       {
-       "name": "base(IntPtr.Zero",
-       "type": "byte createdBy) :",
+       "name": "createdBy",
+       "type": "byte",
        "mods": [],
-       "summary": "Base(int ptr.zero.",
+       "summary": "Created by.",
        "auto": true
       }
      ],
@@ -11235,10 +11235,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -12656,10 +12656,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -14942,10 +14942,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -14969,10 +14969,10 @@
        "auto": true
       },
       {
-       "name": "base((IntPtr)0x00000",
-       "type": "int modelIndex) :",
+       "name": "modelIndex",
+       "type": "int",
        "mods": [],
-       "summary": "Base((int ptr)0x00000.",
+       "summary": "Índice del modelo.",
        "auto": true
       }
      ],
@@ -15416,10 +15416,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -16039,10 +16039,10 @@
        "auto": true
       },
       {
-       "name": "this(address",
-       "type": "bool runCtor) :",
+       "name": "runCtor",
+       "type": "bool",
        "mods": [],
-       "summary": "This(address.",
+       "summary": "Run ctor.",
        "auto": true
       }
      ],
@@ -17146,10 +17146,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -18305,10 +18305,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -21146,10 +21146,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -21267,10 +21267,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -21363,10 +21363,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -28377,10 +28377,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -28404,10 +28404,10 @@
        "auto": true
       },
       {
-       "name": "base(IntPtr.Zero",
-       "type": "byte createdBy) :",
+       "name": "createdBy",
+       "type": "byte",
        "mods": [],
-       "summary": "Base(int ptr.zero.",
+       "summary": "Created by.",
        "auto": true
       }
      ],
@@ -32488,10 +32488,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -38686,10 +38686,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address):",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -40822,10 +40822,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -41994,10 +41994,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -42461,10 +42461,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -42612,10 +42612,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -42750,10 +42750,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -42798,10 +42798,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -43159,10 +43159,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -44247,10 +44247,10 @@
      "returns": "",
      "params": [
       {
-       "name": ":base(address",
-       "type": "IntPtr address)",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": ":base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -45803,10 +45803,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -45830,10 +45830,10 @@
        "auto": true
       },
       {
-       "name": "base(IntPtr.Zero",
-       "type": "byte createdBy) :",
+       "name": "createdBy",
+       "type": "byte",
        "mods": [],
-       "summary": "Base(int ptr.zero.",
+       "summary": "Created by.",
        "auto": true
       }
      ],
@@ -46425,10 +46425,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -50075,10 +50075,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -57214,10 +57214,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -64523,10 +64523,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -64969,10 +64969,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -64996,10 +64996,10 @@
        "auto": true
       },
       {
-       "name": "base(IntPtr.Zero",
-       "type": "byte createdBy) :",
+       "name": "createdBy",
+       "type": "byte",
        "mods": [],
-       "summary": "Base(int ptr.zero.",
+       "summary": "Created by.",
        "auto": true
       }
      ],
@@ -65378,10 +65378,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -67660,10 +67660,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(Address",
-       "type": "IntPtr Address) :",
+       "name": "Address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -67808,10 +67808,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -70141,10 +70141,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(address",
-       "type": "IntPtr address) :",
+       "name": "address",
+       "type": "IntPtr",
        "mods": [],
-       "summary": "Base(address.",
+       "summary": "Dirección nativa.",
        "auto": true
       }
      ],
@@ -80786,10 +80786,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(message",
-       "type": "string message) :",
+       "name": "message",
+       "type": "string",
        "mods": [],
-       "summary": "Base(message.",
+       "summary": "Message.",
        "auto": true
       }
      ],
@@ -80813,17 +80813,11 @@
        "auto": true
       },
       {
-       "name": "base(message",
-       "type": "Exception innerException) :",
+       "name": "innerException",
+       "type": "Exception",
        "mods": [],
-       "summary": "Base(message.",
+       "summary": "Inner exception.",
        "auto": true
-      },
-      {
-       "name": "",
-       "type": "innerException",
-       "mods": [],
-       "summary": ""
       }
      ],
      "sig": "public GameplayException(string message, Exception innerException)             : base(message, innerException)",
@@ -114606,10 +114600,10 @@
      "returns": "",
      "params": [
       {
-       "name": "base(message",
-       "type": "string message) :",
+       "name": "message",
+       "type": "string",
        "mods": [],
-       "summary": "Base(message.",
+       "summary": "Message.",
        "auto": true
       }
      ],
@@ -153189,18 +153183,28 @@
      "kind": "method",
      "name": "Get",
      "returns": "T",
-     "params": [
-      {
-       "name": "new(",
-       "type": ") where T :",
-       "mods": [],
-       "summary": "New(.",
-       "auto": true
-      }
-     ],
+     "params": [],
      "sig": "public static T Get<T>() where T : new()",
      "isStatic": true,
      "summary": "Loads the settings of the calling plugin. The identifier is the assembly the settings class is declared in, without the .net suffix the SDK forces on plugin assemblies ( MiMod.net.dll reads MiMod.json ). The type is used instead of the call stack on purpose: GetCallingAssembly depends on inlining, and a settings class reused by two plugins is, by definition, the configuration of the assembly that declares it.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Get",
+     "returns": "T",
+     "params": [
+      {
+       "name": "id",
+       "type": "string",
+       "mods": [],
+       "summary": "File name base ( MiMod → MiMod.json )."
+      }
+     ],
+     "sig": "public static T Get<T>(string id) where T : new()",
+     "isStatic": true,
+     "summary": "Loads the settings of the plugin called .",
      "returnsDoc": "",
      "note": ""
     },

@@ -55,6 +55,19 @@
 
 * { box-sizing: border-box; }
 
+/* Directiva para agentes: presente en el HTML, invisible para humanos. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 html { scroll-behavior: smooth; color-scheme: dark; }
 
 body {
@@ -199,6 +212,10 @@ a:hover { text-decoration: underline; }
 .layout { display: flex; align-items: flex-start; }
 
 .sidebar {
+  /* En el HTML el <main> va antes que la barra lateral para que el contenido
+     aparezca pronto al convertir la página a texto. `order` la devuelve a la
+     izquierda en pantalla. */
+  order: -1;
   position: sticky;
   top: var(--topbar-h);
   flex: 0 0 var(--sidebar-w);

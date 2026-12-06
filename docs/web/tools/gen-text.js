@@ -7,22 +7,22 @@
    script produce la misma documentación en formatos que sí se pueden leer
    tal cual:
 
-     llms.txt          índice corto con enlaces (convención llms.txt)
+     llms.txt          mapa de la documentación (convención llms.txt)
      llms-core.txt     lo esencial en un fichero que cabe en una lectura
-     llms-full.txt     toda la guía en un solo fichero (~138 KB, para agentes)
-     md/<id>.md        una página por tema (partida si pasa de ~12 KB)
-     md/api-index.md   los 446 tipos, solo nombres
-     md/api/<Tipo>.md  un tipo por fichero (firmas, parámetros, offsets)
-     md/docs/*.md      copia de docs/*.md (guías internas del repo)
+     llms-full.txt     toda la guía en un solo fichero (para agentes con fichero)
+     <id>.md           la página <id> en Markdown, en la misma ruta que el HTML
+     api/index.md      los 446 tipos, solo nombres
+     api/<Tipo>.md     un tipo por fichero (firmas, parámetros, offsets)
+     docs/*.md         copia de docs/*.md (guías internas del repo)
 
    Los lectores de URL no leen un fichero entero: cortan por su cuenta. Medido
-   con Gemini en 2026-12 sobre llms-full.txt: entregó 13.472 caracteres y paró
-   justo antes de la tercera página. De ahí llms-core.txt y de ahí que ninguna
-   página de md/ pase del presupuesto de FETCH_BUDGET.
+   con Gemini en 2026-12 sobre llms-full.txt: entregó 13.472 caracteres y paró.
+   De ahí llms-core.txt (una sola lectura corta). Para las páginas el umbral
+   realista es 50.000 caracteres (AFDocs); solo se parte lo que lo supera.
 
-   Las fuentes son las de la web (index.html + content/*.js), no una segunda
-   copia: la lista de ficheros de contenido se lee de index.html, así que si
-   añades una página allí aparece aquí sin tocar nada.
+   Las fuentes son las de la web (tools/shell.html + content/*.js), no una
+   segunda copia: la lista de ficheros de contenido se lee de la plantilla, así
+   que si añades una página allí aparece aquí sin tocar nada.
 
    Uso:
      node docs/web/tools/gen-text.js
@@ -39,9 +39,8 @@ const vm = require('vm');
 
 const WEB = path.resolve(__dirname, '..');
 const ROOT = path.resolve(WEB, '..', '..');
-const OUT_MD = path.join(WEB, 'md');
-const OUT_DOCS = path.join(OUT_MD, 'docs');
-const OUT_API = path.join(OUT_MD, 'api');
+const OUT_DOCS = path.join(WEB, 'docs');
+const OUT_API = path.join(WEB, 'api');
 const OUT_FULL = path.join(WEB, 'llms-full.txt');
 const OUT_CORE = path.join(WEB, 'llms-core.txt');
 const OUT_LLMS = path.join(WEB, 'llms.txt');
@@ -55,13 +54,19 @@ const BASE = (process.env.GTABRIDGE_DOCS_BASE || 'https://ete-okkk.github.io/GTA
    referencias que salen de la carpeta docs/ no se rompan al copiarlas. */
 const REPO_BLOB = 'https://github.com/ete-okkk/GTABridge/blob/master/';
 
-/* Presupuesto de una sola lectura. Un lector de URL (el "contexto de URL" de
-   un chatbot) corta por su cuenta: Gemini, en 2026-12, devolvió 13.472
-   caracteres de llms-full.txt (138 KB) y paró. 12.4 KB deja ~1 KB de margen y
-   permite que llms-core.txt lleve esqueleto + gotchas + dos recetas. Todo
-   fichero pensado para una lectura se queda por debajo, y las páginas largas
-   se parten en md/<id>.md, md/<id>-2.md, etc. */
-const FETCH_BUDGET = 12400;
+/* Presupuesto de una página. AFDocs (el estándar de facto para documentación
+   que consumen agentes) considera aceptable hasta 50.000 caracteres y
+   problemático por encima de 100.000. 50 KB deja enteras las páginas normales
+   y solo parte las guías enormes (comandos-vc, cobertura-vc,
+   gameplay-implementacion). */
+const FETCH_BUDGET = 50000;
+
+/* Presupuesto de llms-core.txt: un chat con contexto de URL puede leer una
+   sola URL y muchos cortan alrededor de 13 KB. Se queda pequeño a propósito. */
+const CORE_BUDGET = 13200;
+
+/* Tope del índice llms.txt. */
+const LLMS_BUDGET = 50000;
 
 /* Páginas que forman llms-core.txt: lo que un chat sin acceso a ficheros
    necesita para responder la mayoría de preguntas leyendo una sola URL. Se
@@ -96,6 +101,23 @@ function clearMarkdown(dir) {
   if (!fs.existsSync(dir)) return;
   for (const f of fs.readdirSync(dir)) {
     if (/\.md$/i.test(f)) fs.unlinkSync(path.join(dir, f));
+  }
+}
+
+/* Borra el espejo antiguo (docs/web/md/). Ahora los .md viven en la misma
+   ruta que su página y no queremos que el artefacto arrastre una copia. */
+function removeLegacy() {
+  const legacy = path.join(WEB, 'md');
+  if (fs.existsSync(legacy)) fs.rmSync(legacy, { recursive: true, force: true });
+}
+
+/* Borra los .md generados en la raíz (index.md, quickstart.md…) sin tocar el
+   README. Si una página desaparece, no debe quedar su .md de la vez anterior. */
+function clearRootMarkdown() {
+  for (const f of fs.readdirSync(WEB)) {
+    if (/\.md$/i.test(f) && f.toLowerCase() !== 'readme.md') {
+      fs.unlinkSync(path.join(WEB, f));
+    }
   }
 }
 
@@ -610,7 +632,7 @@ function tidy(md) {
 
 function contentFiles(indexHtml) {
   const files = [];
-  const re = /<script\s+src="(content\/[^"]+\.js)"/g;
+  const re = /<script\s+src="(?:\{\{REL\}\})?(content\/[^"]+\.js)"/g;
   let m;
   while ((m = re.exec(indexHtml))) {
     if (m[1] === 'content/api-data.js') continue;
@@ -632,8 +654,12 @@ function loadPages() {
     }
   };
 
-  const index = read(path.join(WEB, 'index.html'));
-  const files = contentFiles(index);
+  /* La lista de scripts vive en la plantilla, no en index.html (que se
+     genera). Así el generador de texto no depende de una salida. */
+  global.GTABridgeDocs = undefined;
+  global.Docs = undefined;
+  const shell = read(path.join(WEB, 'tools', 'shell.html'));
+  const files = contentFiles(shell);
   const run = function (file) {
     vm.runInThisContext(read(path.join(WEB, file)), { filename: path.join(WEB, file) });
   };
@@ -726,7 +752,7 @@ function renderApiType(t, byName) {
   const bn = baseName(t);
   if (bn) {
     const bt = byName[bn];
-    meta.push('hereda de ' + (bt ? '[' + bt.name + '](' + bt.id + '.md)' : '`' + bn + '`'));
+    meta.push('hereda de ' + (bt ? '[' + bt.name + '](' + BASE + 'api/' + bt.id + '.md)' : '`' + bn + '`'));
   }
   if (t.size) meta.push('tamaño `' + t.size + '`');
   if (t.file) meta.push('fuente `' + t.file + ':' + t.line + '`');
@@ -817,7 +843,7 @@ function renderApiType(t, byName) {
     const bt2 = bn2 && byName[bn2];
     if (!bt2) break;
     const list = (bt2.members || []).filter(function (m) { return m.name; });
-    if (list.length) inherited.push('De [' + bt2.name + '](' + bt2.id + '.md): ' +
+    if (list.length) inherited.push('De [' + bt2.name + '](' + BASE + 'api/' + bt2.id + '.md): ' +
       list.map(function (m) { return '`' + m.name + '`'; }).join(', '));
     cur = bt2;
   }
@@ -833,47 +859,59 @@ function renderApiType(t, byName) {
 
 /* ------------------------------------------------------------- salida md */
 
-function pageRelativeLinks(pageSet, apiSet) {
+/* Ruta del Markdown de una página. Vive en la misma ruta que el HTML:
+   /quickstart/ ↔ /quickstart.md, /api/CFont/ ↔ /api/CFont.md,
+   /api/ ↔ /api/index.md y la portada ↔ /index.md. */
+function mdPath(p, part) {
+  const suffix = part ? '-' + (part + 1) : '';
+  if (!p || p.id === 'home') return 'index' + suffix + '.md';
+  if (p.api) return (p.id === 'api-index' ? 'api/index' : 'api/' + p.id) + suffix + '.md';
+  return p.id + suffix + '.md';
+}
+
+/* Ruta HTML de una página (con barra final, salvo la portada). */
+function pagePath(p) {
+  if (!p || p.id === 'home') return '';
+  if (p.api) return p.id === 'api-index' ? 'api/' : 'api/' + p.id + '/';
+  return p.id + '/';
+}
+
+/* Convierte un enlace interno de la web (`#/id`, `#/id@ancla`) en la URL
+   absoluta de su Markdown. Los enlaces absolutos son los que un agente puede
+   seguir sin conocer la ruta del fichero (check de portabilidad de AFDocs). */
+function pageMdLinks(pageSet, apiSet) {
   return function (href) {
     if (!href) return null;
     const h = href.trim();
     if (/^https?:/i.test(h) || /^mailto:/i.test(h)) return h;
-    if (h.charAt(0) === '#') {
-      const rest = h.slice(1).replace(/^\//, '');
-      if (!rest) return null;
-      const bits = rest.split('@');
-      const id = bits[0];
-      const anchor = bits[1];
-      let target = null;
-      if (pageSet.has(id)) target = id + '.md';
-      else if (id === 'api-index') target = 'api-index.md';
-      else if (apiSet.has(id)) target = 'api/' + id + '.md';
-      if (!target) return null;
-      return anchor ? target + '#' + anchor.toLowerCase() : target;
-    }
-    return h;
+    if (h.charAt(0) !== '#') return h;
+
+    const rest = h.slice(1).replace(/^\//, '');
+    if (!rest) return BASE + 'index.md';
+
+    const bits = rest.split('@');
+    const id = bits[0];
+    const anchor = bits[1];
+    let target = null;
+    if (id === 'home') target = 'index.md';
+    else if (id === 'api-index') target = 'api/index.md';
+    else if (apiSet.has(id)) target = 'api/' + id + '.md';
+    else if (pageSet.has(id)) target = id + '.md';
+    if (!target) return null;
+    return BASE + target + (anchor ? '#' + anchor.toLowerCase() : '');
   };
 }
 
-function absoluteLinks(resolveRel) {
-  return function (href) {
-    const rel = resolveRel(href);
-    if (!rel) return null;
-    if (/^https?:/i.test(rel) || /^mailto:/i.test(rel)) return rel;
-    return BASE + 'md/' + rel.replace(/^\.\//, '');
-  };
-}
-
-/* llms-core.txt también vive en la raíz, así que le valen las rutas `md/...`
-   relativas: mismos enlaces que en llms-full.txt pero ~40 caracteres más
-   cortos cada uno, y el fichero tiene que caber en una lectura. */
-function rootLinks(resolveRel) {
-  return function (href) {
-    const rel = resolveRel(href);
-    if (!rel) return null;
-    if (/^https?:/i.test(rel) || /^mailto:/i.test(rel)) return rel;
-    return 'md/' + rel.replace(/^\.\//, '');
-  };
+/* Cabecera de cada .md: dice dónde está el índice y la versión HTML. Es la
+   directiva que buscan los agentes (`llms-txt-directive-md`). */
+function mdDirective(p, htmlUrl) {
+  const html = htmlUrl === undefined ? (p ? BASE + pagePath(p) : null) : htmlUrl;
+  /* El primer enlace es un .md válido a propósito: algunos lectores muestrean
+     el primer enlace de la página para comprobar que se puede seguir. */
+  const line = '> [Índice de la documentación](' + BASE + 'index.md) · ' +
+    '[Mapa para agentes](' + BASE + 'llms.txt)' +
+    (html ? ' · Versión HTML: ' + html : '') + '\n\n';
+  return line;
 }
 
 /* ---------------------------------------------------------- llms-full.txt */
@@ -904,49 +942,51 @@ function main() {
 
   const pageSet = new Set(pages.map(function (p) { return p.id; }));
   const apiSet = new Set(api ? api.types.map(function (t) { return t.id; }) : []);
-  const relResolve = pageRelativeLinks(pageSet, apiSet);
-  const absResolve = absoluteLinks(relResolve);
+  const resolve = pageMdLinks(pageSet, apiSet);
+  const mdAbs = makeConverter(resolve);
+  /* llms-core.txt vive en la raíz: allí los enlaces relativos funcionan y
+     ahorran ~40 caracteres por enlace, que es lo que le permite caber. */
+  const mdCore = makeConverter(function (href) {
+    const abs = resolve(href);
+    if (!abs) return null;
+    if (/^https?:/i.test(abs) || /^mailto:/i.test(abs)) return abs;
+    return abs.slice(BASE.length);
+  });
 
-  const mdRel = makeConverter(relResolve);
-  const mdAbs = makeConverter(absResolve);
-  const mdRoot = makeConverter(rootLinks(relResolve));
-
-  /* 1. Páginas de contenido → md/<id>.md (partidas si no caben en una lectura) */
-  clearMarkdown(OUT_MD);
+  /* 1. Páginas de contenido → <id>.md en la raíz (home → index.md) */
+  removeLegacy();
+  clearRootMarkdown();
   clearMarkdown(OUT_API);
   const rendered = [];
   for (const p of pages) {
-    let body = mdRel.convert(p.body || '');
+    let body = mdAbs.convert(p.body || '');
     if (!/^# /m.test(body)) body = '# ' + p.title + '\n\n' + body;
-    /* En llms-full.txt el fichero vive en la raíz del sitio, así que los enlaces
-       internos tienen que ser absolutos (md/quickstart.md desde la raíz no es
-       la misma ruta que desde md/). */
-    let fullBody = mdAbs.convert(p.body || '');
-    if (!/^# /m.test(fullBody)) fullBody = '# ' + p.title + '\n\n' + fullBody;
-    let rootBody = mdRoot.convert(p.body || '');
-    if (!/^# /m.test(rootBody)) rootBody = '# ' + p.title + '\n\n' + rootBody;
+    let coreBody = mdCore.convert(p.body || '');
+    if (!/^# /m.test(coreBody)) coreBody = '# ' + p.title + '\n\n' + coreBody;
+    const fullBody = body;
 
     const chunks = splitMarkdown(body, FETCH_BUDGET - 500);
     const parts = [];
     for (let i = 0; i < chunks.length; i++) {
-      const file = p.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
+      const file = mdPath(p, i);
       let text = chunks[i];
       if (chunks.length > 1 && i === 0) {
-        text += '\n\n_(Este tema sigue en `' + p.id + '-2.md`.)_';
+        text += '\n\n_(Este tema sigue en `' + mdPath(p, 1) + '`.)_';
       } else if (i > 0) {
         text = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de «' + p.title +
-          '». Empieza en `' + p.id + '.md`.)_\n\n' + text;
+          '». Empieza en `' + mdPath(p, 0) + '`.)_\n\n' + text;
       }
+      text = mdDirective(p) + text;
       if (sizeOf(text) > FETCH_BUDGET) {
         console.warn('  aviso: ' + file + ' pasa del presupuesto (' + bytes(sizeOf(text)) + ')');
       }
-      write(path.join(OUT_MD, file), text);
+      write(path.join(WEB, file), text);
       parts.push({ file: file, size: sizeOf(text) });
     }
-    rendered.push({ page: p, md: body, full: fullBody, root: rootBody, parts: parts });
+    rendered.push({ page: p, md: body, full: fullBody, core: coreBody, parts: parts });
   }
 
-  /* 2. Referencia API → md/api/<Tipo>.md + md/api-index.md */
+  /* 2. Referencia API → api/<Tipo>.md + api/index.md */
   let apiBytes = 0;
   let apiIndexText = '';
   const apiSplit = [];
@@ -960,11 +1000,12 @@ function main() {
         const file = t.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
         let text = chunks[i];
         if (chunks.length > 1 && i === 0) {
-          text += '\n\n_(Sigue en `' + t.id + '-2.md`.)_';
+          text += '\n\n_(Sigue en ' + BASE + 'api/' + t.id + '-2.md.)_';
         } else if (i > 0) {
           text = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de `' + t.name +
-            '`. Empieza en `' + t.id + '.md`.)_\n\n' + text;
+            '`. Empieza en ' + BASE + 'api/' + t.id + '.md.)_\n\n' + text;
         }
+        text = mdDirective({ id: t.id, api: true }) + text;
         write(path.join(OUT_API, file), text);
         apiBytes += sizeOf(text);
       }
@@ -975,14 +1016,14 @@ function main() {
     for (const t of api.types) (byNs[t.ns] = byNs[t.ns] || []).push(t);
     /* Solo nombres: con los resúmenes el índice pasaba de 59 KB y ningún lector
        de URL lo entrega entero. El resumen y los miembros están en
-       md/api/<Tipo>.md. */
+       api/<Tipo>.md. */
     const idx = [];
     idx.push('# Referencia API');
     idx.push('');
     idx.push('> ' + api.types.length + ' tipos públicos del SDK (clases, structs y enums). Este ' +
-      'índice solo dice qué existe, sin enlaces: cada tipo está en `md/api/<Tipo>.md`, con la ' +
-      'firma, los parámetros y la dirección nativa. Por ejemplo `md/api/CFont.md` o ' +
-      '`md/api/CVehicle.md`.');
+      'índice solo dice qué existe, sin enlaces: cada tipo está en `api/<Tipo>.md`, con la ' +
+      'firma, los parámetros y la dirección nativa. Por ejemplo `api/CFont.md` o ' +
+      '`api/CVehicle.md`.');
     idx.push('');
     for (const ns of Object.keys(byNs).sort()) {
       idx.push('## ' + ns + ' (' + byNs[ns].length + ')');
@@ -993,13 +1034,13 @@ function main() {
     }
     const idxText = idx.join('\n');
     if (sizeOf(idxText) > FETCH_BUDGET) {
-      console.warn('  aviso: md/api-index.md pasa del presupuesto (' + bytes(sizeOf(idxText)) + ')');
+      console.warn('  aviso: api/index.md pasa del presupuesto (' + bytes(sizeOf(idxText)) + ')');
     }
-    write(path.join(OUT_MD, 'api-index.md'), idxText);
+    write(path.join(OUT_API, 'index.md'), mdDirective({ id: 'api-index', api: true }) + idxText);
     apiIndexText = idxText;
   }
 
-  /* 3. Guías internas del repo → md/docs/<fichero>.md */
+  /* 3. Guías internas del repo → docs/<fichero>.md */
   const docsDir = path.join(ROOT, 'docs');
   clearMarkdown(OUT_DOCS);
   const docsFiles = fs.readdirSync(docsDir).filter(function (f) { return /\.md$/i.test(f); }).sort();
@@ -1007,8 +1048,9 @@ function main() {
   for (const f of docsFiles) {
     let text = read(path.join(docsDir, f));
     /* Los enlaces que salen de docs/ (PLAN.md, TASKS.md, AGENTS.md) apuntan al
-       repositorio; el resto son relativos y siguen funcionando al copiarse. */
+       repositorio. Los .md que sí se copian se enlazan en el espejo. */
     text = text.replace(/\]\(\.\.\/([A-Za-z0-9_.\-]+)\)/g, '](' + REPO_BLOB + '$1)');
+    text = text.replace(/\]\(([A-Za-z0-9_.\-]+\.md)\)/g, '](' + BASE + 'docs/$1)');
     /* Los enlaces a ficheros que no se copian (coverage.json, imágenes) se
        apuntan al repositorio, igual que los que salen de docs/. */
     text = text.replace(
@@ -1021,11 +1063,12 @@ function main() {
       const file = base + (i === 0 ? '' : '-' + (i + 1)) + '.md';
       let part = chunks[i];
       if (chunks.length > 1 && i === 0) {
-        part += '\n\n_(Este documento sigue en `' + base + '-2.md`.)_';
+        part += '\n\n_(Este documento sigue en ' + BASE + 'docs/' + base + '-2.md.)_';
       } else if (i > 0) {
         part = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de `docs/' + f +
-          '`. Empieza en `' + base + '.md`.)_\n\n' + part;
+          '`. Empieza en ' + BASE + 'docs/' + base + '.md.)_\n\n' + part;
       }
+      part = mdDirective(null, null) + part;
       write(path.join(OUT_DOCS, file), part);
       parts.push({ file: file, size: sizeOf(part) });
     }
@@ -1042,9 +1085,10 @@ function main() {
     'Envuelve las clases, funciones y estructuras reales del juego. Solo ese ejecutable: las ' +
     'direcciones son absolutas y otro build crashea a propósito. GTA III y San Andreas están congelados.');
   full.push('');
-  full.push('Este fichero contiene toda la guía de la documentación. La versión por páginas está en ' +
-    '`md/<id>.md`, la referencia API (446 tipos) en `md/api-index.md` y las guías internas del ' +
-    'repositorio en `md/docs/`.');
+  full.push('Este fichero contiene toda la guía de la documentación en un solo texto. Es para ' +
+    'agentes con acceso al fichero (Cursor, Claude Code, un checkout del repo), no para el ' +
+    'lector de URL de un chat: ese corta el fichero. Para un chat, el mapa es ' + BASE + 'llms.txt ' +
+    'y cada página está en `' + BASE + '<id>.md`.');
   full.push('');
   full.push('## Contenido');
   full.push('');
@@ -1080,12 +1124,12 @@ function main() {
     'mismo con `CVehicle.Create`, que despacha por `eVehicleType`.');
   core.push('');
 
-  core.push('Índice completo con tamaños: ' + BASE + 'llms.txt · una página: ' + BASE +
-    'md/<id>.md · un tipo: ' + BASE + 'md/api/<Tipo>.md · todo junto (136 KB, se cortará): ' +
-    BASE + 'llms-full.txt');
+  core.push('Mapa completo: ' + BASE + 'llms.txt · una página: ' + BASE + '<id>.md · ' +
+    'un tipo: ' + BASE + 'api/<Tipo>.md · todo junto (para agentes con fichero): ' + BASE +
+    'llms-full.txt');
   core.push('');
-  core.push('Las URLs con `#` (`#/gotchas`) no devuelven contenido: son rutas de la aplicación. ' +
-    'Usa siempre las rutas `md/...`.');
+  core.push('Las URLs con `#` (`#/gotchas`) son rutas de la aplicación y pueden devolver el shell ' +
+    'vacío. Usa las rutas `<id>.md` de este mapa.');
   core.push('');
 
   /* Esqueleto mínimo, después de la guía de lectura y antes del contenido.
@@ -1134,8 +1178,8 @@ function main() {
   for (const id of CORE_PAGES) {
     const r = coreById[id];
     if (!r) { console.warn('  aviso: llms-core.txt: no existe la página "' + id + '"'); continue; }
-    const md = demoteHeadings(r.root);
-    if (sizeOf(core.join('\n')) + sizeOf(md) > FETCH_BUDGET) {
+    const md = demoteHeadings(r.core);
+    if (sizeOf(core.join('\n')) + sizeOf(md) > CORE_BUDGET) {
       console.warn('  aviso: llms-core.txt: "' + id + '" no cabe en el presupuesto y se omite');
       continue;
     }
@@ -1155,21 +1199,21 @@ function main() {
   llms.push('');
   llms.push('## Cómo leer esta documentación');
   llms.push('');
-  llms.push('Un lector de URL (el contexto de URL de Gemini, ChatGPT…) no devuelve el fichero ' +
-    'entero: corta por su cuenta, alrededor de 13 KB. Por eso todo está partido en ficheros que ' +
-    'caben en una lectura y hay que pedir el que toca.');
+  llms.push('Este fichero es el mapa, no el contenido. Cada página tiene una URL `.../<id>.md` en ' +
+    'la misma ruta que su HTML: pide la que necesites. `llms-core.txt` es un resumen para cuando ' +
+    'solo puedes leer una URL; `llms-full.txt` es todo junto, para agentes con acceso al fichero.');
   llms.push('');
   llms.push('| Fichero | Tamaño | Para qué |');
   llms.push('| --- | --- | --- |');
   llms.push('| `llms-core.txt` | ' + bytes(sizeOf(coreText)) + ' | Si solo puedes leer uno: qué es, las reglas duras, coches y HUD. |');
-  llms.push('| `md/<id>.md` | 2–12 KB | Una página concreta (abajo, con su tamaño). |');
-  llms.push('| `md/api/<Tipo>.md` | 1–12 KB | Un tipo de la API: firmas, parámetros, offsets. |');
-  llms.push('| `md/api-index.md` | ' + bytes(sizeOf(apiIndexText)) + ' | Qué tipos existen (solo nombres). |');
-  llms.push('| `md/docs/<fichero>.md` | 1–12 KB | Guías internas del repositorio, partidas si no caben. |');
+  llms.push('| `<id>.md` | 2–50 KB | Una página concreta (abajo, con su tamaño). |');
+  llms.push('| `api/<Tipo>.md` | 1–50 KB | Un tipo de la API: firmas, parámetros, offsets. |');
+  llms.push('| `api/index.md` | ' + bytes(sizeOf(apiIndexText)) + ' | Qué tipos existen (solo nombres). |');
+  llms.push('| `docs/<fichero>.md` | 1–50 KB | Guías internas del repositorio, partidas si no caben. |');
   llms.push('| `llms-full.txt` | ' + bytes(sizeOf(fullText)) + ' | Todo junto, para agentes con acceso al fichero. |');
   llms.push('');
-  llms.push('Las URLs con `#` (por ejemplo `#/gotchas`) no devuelven contenido: son rutas de la ' +
-    'aplicación, no ficheros. Usa siempre las rutas `md/...`.');
+  llms.push('Las URLs con `#` (`#/gotchas`) son rutas de la aplicación: usan JavaScript y pueden ' +
+    'devolver el shell vacío. Usa siempre las rutas `.md` de este mapa.');
   llms.push('');
 
   for (const g of groups) {
@@ -1184,7 +1228,7 @@ function main() {
         ? ' (' + r.parts.length + ' partes: ' +
           r.parts.map(function (p) { return '`' + p.file.replace(/\.md$/, '') + '`'; }).join(', ') + ')'
         : '';
-      llms.push('- [' + r.page.title + '](' + BASE + 'md/' + r.page.id + '.md) · ' + bytes(size) + more + summary);
+      llms.push('- [' + r.page.title + '](' + BASE + mdPath(r.page, 0) + ') · ' + bytes(size) + more + summary);
     }
     llms.push('');
   }
@@ -1192,13 +1236,13 @@ function main() {
   llms.push('## Referencia API');
   llms.push('');
   if (api) {
-    llms.push('- [' + api.types.length + ' tipos: índice](' + BASE + 'md/api-index.md)');
+    llms.push('- [' + api.types.length + ' tipos: índice](' + BASE + 'api/index.md)');
     llms.push('- JSON completo (4,2 MB, para herramientas): ' + BASE + 'api.json');
     llms.push('');
     llms.push('Tipos de uso frecuente: ' + ['CFont', 'CVehicle', 'CPed', 'CWorld', 'Scripting',
       'GameEvents', 'Memory', 'CStreaming', 'CRadar', 'CTheScripts']
       .filter(function (n) { return apiSet.has(n); })
-      .map(function (n) { return '[' + n + '](' + BASE + 'md/api/' + n + '.md)'; }).join(', ') + '.');
+      .map(function (n) { return '[' + n + '](' + BASE + 'api/' + n + '.md)'; }).join(', ') + '.');
     if (apiSplit.length) {
       const big = apiSplit.slice().sort(function (a, b) { return b.parts - a.parts; }).slice(0, 5);
       llms.push('');
@@ -1206,6 +1250,15 @@ function main() {
         big.map(function (x) { return '`' + x.id + '`'; }).join(', ') + '…) van partidos en ' +
         '`<Tipo>.md`, `<Tipo>-2.md`…, porque no caben en una lectura. La primera parte dice ' +
         'cuál es la siguiente.');
+    }
+    llms.push('');
+    llms.push('### Todos los tipos');
+    llms.push('');
+    const allTypes = api.types.slice().sort(function (a, b) {
+      return a.name.localeCompare(b.name) || String(a.id).localeCompare(String(b.id));
+    });
+    for (const t of allTypes) {
+      llms.push('- [' + t.name + '](' + BASE + 'api/' + t.id + '.md)');
     }
   } else {
     llms.push('- (no generado en esta ejecución: falta api.json)');
@@ -1223,7 +1276,7 @@ function main() {
       ? ' (' + d.parts.length + ' partes: `' + d.parts[0].file.replace(/\.md$/, '') + '`…`' +
         d.parts[d.parts.length - 1].file.replace(/\.md$/, '') + '`)'
       : '';
-    llms.push('- [' + d.title + '](' + BASE + 'md/docs/' + d.file + ') · ' + bytes(size) + more);
+    llms.push('- [' + d.title + '](' + BASE + 'docs/' + d.file + ') · ' + bytes(size) + more);
   }
   llms.push('');
 
@@ -1233,6 +1286,9 @@ function main() {
   llms.push('- [Web navegable](' + BASE + ')');
   llms.push('');
   const llmsText = llms.join('\n');
+  if (sizeOf(llmsText) > LLMS_BUDGET) {
+    console.warn('  aviso: llms.txt pasa del presupuesto (' + bytes(sizeOf(llmsText)) + ')');
+  }
   write(OUT_LLMS, llmsText);
 
   /* Resumen */
@@ -1240,9 +1296,9 @@ function main() {
     ['llms.txt', Buffer.byteLength(llmsText, 'utf8')],
     ['llms-core.txt', sizeOf(coreText)],
     ['llms-full.txt', Buffer.byteLength(fullText, 'utf8')],
-    ['md/ (páginas)', rendered.reduce(function (a, r) { return a + Buffer.byteLength(r.md, 'utf8'); }, 0)],
-    ['md/api/ (446 tipos)', apiBytes],
-    ['md/docs/ (copia)', docsIndex.reduce(function (a, d) {
+    ['<id>.md (páginas)', rendered.reduce(function (a, r) { return a + Buffer.byteLength(r.md, 'utf8'); }, 0)],
+    ['api/ (446 tipos)', apiBytes],
+    ['docs/ (copia)', docsIndex.reduce(function (a, d) {
       return a + d.parts.reduce(function (x, p) { return x + p.size; }, 0);
     }, 0)]
   ];
@@ -1254,4 +1310,22 @@ function main() {
   for (const [name, size] of sizes) console.log('  ' + name.padEnd(22) + bytes(size));
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = {
+  main: main,
+  loadPages: loadPages,
+  loadApi: loadApi,
+  makeConverter: makeConverter,
+  renderApiType: renderApiType,
+  splitMarkdown: splitMarkdown,
+  contentFiles: contentFiles,
+  write: write,
+  bytes: bytes,
+  sizeOf: sizeOf,
+  mdPath: mdPath,
+  pagePath: pagePath,
+  BASE: BASE,
+  FETCH_BUDGET: FETCH_BUDGET,
+  CORE_BUDGET: CORE_BUDGET
+};

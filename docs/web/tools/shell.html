@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="#0e1517">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <link rel="alternate" type="text/markdown" href="{{MARKDOWN}}">
+  <link rel="stylesheet" href="{{REL}}assets/css/fonts.css">
+  <link rel="stylesheet" href="{{REL}}assets/css/style.css">
+</head>
+<body{{BODY_ATTR}}>
+  <!-- Directiva para agentes: el índice está en llms.txt y esta misma página
+       tiene una versión Markdown. Va oculta para humanos. -->
+  <a class="sr-only" href="{{LLMS}}">Documentación en texto para IA: índice en llms.txt. Versión Markdown de esta página: {{MARKDOWN}}</a>
+
+  <header class="topbar" data-markdown-ignore>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Mostrar u ocultar menú">☰</button>
+    <a class="brand" href="{{REL}}">
+      <span class="brand-mark">GTA<span class="accent">Bridge</span></span>
+      <span class="brand-sub">Documentación</span>
+    </a>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="Buscar clases, funciones, guías…" autocomplete="off" spellcheck="false" aria-label="Buscar">
+      <div class="search-results" id="searchResults" hidden></div>
+    </div>
+    <a class="topbar-link" href="https://github.com/ete-okkk/GTABridge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <div class="layout">
+    <!-- El contenido va antes que la barra lateral en el DOM: así un lector
+         que convierte HTML a texto encuentra el artículo al principio. El CSS
+         devuelve la barra a la izquierda con `order`. -->
+    <main class="content" id="content" role="main">{{CONTENT}}</main>
+    <aside class="sidebar" id="sidebar" data-markdown-ignore>
+      <nav id="nav" aria-label="Navegación">{{NAV}}</nav>
+    </aside>
+  </div>
+
+  <noscript>
+    <p style="padding:24px">Esta página es estática: el contenido se puede leer sin JavaScript. La búsqueda y el filtro de la referencia API necesitan JavaScript.</p>
+  </noscript>
+
+  <script>
+    /* build-static.js rellena estos dos valores en cada página. En la portada
+       GTABRIDGE_BASE es ''; en /quickstart/ es '../'; en /api/CFont/ es '../../'. */
+    window.GTABRIDGE_STATIC = {{STATIC_JSON}};
+    window.GTABRIDGE_BASE = {{REL_JSON}};
+  </script>
+
+  <!-- =================================================================
+       Carga de contenido. Cada página se registra con GTABridgeDocs.page({...}).
+       Para añadir una página nueva: crea el fichero en content/ y añade aquí
+       su <script>. El orden de los scripts no importa (app.js va el último).
+       Este fichero es la plantilla: no edites index.html, que se genera con
+       tools/build-static.js.
+       ================================================================= -->
+  <script src="{{REL}}assets/js/core.js"></script>
+  <script src="{{REL}}assets/js/highlight.js"></script>
+
+  <!-- Referencia API generada (clases, structs, enums). Regenerar con:
+       node docs/web/tools/gen-api.js  -->
+  <script src="{{REL}}content/api-data.js"></script>
+  <script src="{{REL}}assets/js/api.js"></script>
+
+  <!-- Inicio -->
+  <script src="{{REL}}content/home.js"></script>
+
+  <!-- Empezar -->
+  <script src="{{REL}}content/quickstart.js"></script>
+  <script src="{{REL}}content/plantilla-proyecto.js"></script>
+  <script src="{{REL}}content/arquitectura.js"></script>
+  <script src="{{REL}}content/tutorial-plugin.js"></script>
+
+  <!-- Guías -->
+  <script src="{{REL}}content/guia-hooks.js"></script>
+  <script src="{{REL}}content/guia-eventos.js"></script>
+  <script src="{{REL}}content/guia-despliegue.js"></script>
+  <script src="{{REL}}content/guia-d3d8.js"></script>
+  <script src="{{REL}}content/guia-migracion.js"></script>
+  <script src="{{REL}}content/recomendaciones.js"></script>
+
+  <!-- Referencia -->
+  <script src="{{REL}}content/ref-vicecity.js"></script>
+  <script src="{{REL}}content/ref-entidades.js"></script>
+  <script src="{{REL}}content/ref-mundo.js"></script>
+  <script src="{{REL}}content/ref-scripting.js"></script>
+  <script src="{{REL}}content/ref-comandos.js"></script>
+  <script src="{{REL}}content/ref-dibujo.js"></script>
+  <script src="{{REL}}content/ref-input.js"></script>
+  <script src="{{REL}}content/coordenadas.js"></script>
+  <script src="{{REL}}content/ref-teclas.js"></script>
+
+  <!-- Recetas -->
+  <script src="{{REL}}content/recetas-vehiculos.js"></script>
+  <script src="{{REL}}content/recetas-hud.js"></script>
+  <script src="{{REL}}content/recetas-scripting.js"></script>
+  <script src="{{REL}}content/recetas-jugador.js"></script>
+  <script src="{{REL}}content/recetas-teclado.js"></script>
+  <script src="{{REL}}content/recetas-entidades.js"></script>
+  <script src="{{REL}}content/recetas-personaje.js"></script>
+
+  <!-- Internals / gotchas -->
+  <script src="{{REL}}content/gotchas.js"></script>
+  <script src="{{REL}}content/glosario.js"></script>
+
+  <script src="{{REL}}assets/js/app.js"></script>
+</body>
+</html>

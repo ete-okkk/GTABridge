@@ -202,11 +202,11 @@
   function renderMember(t, m, anchor) {
     var h = '<h3 class="api-member" id="' + esc(anchor) + '">' +
       '<span class="api-member-name">' + esc(m.name || '(anónimo)') + '</span> ' +
-      '<span class="' + (KIND_BADGE[m.kind] || 'badge') + '">' + KIND_LABEL[m.kind] + '</span>' +
-      (m.isStatic ? ' <span class="badge todo">static</span>' : '') +
+      '<span class="' + (KIND_BADGE[m.kind] || 'badge') + '" data-markdown-ignore>' + KIND_LABEL[m.kind] + '</span>' +
+      (m.isStatic ? ' <span class="badge todo" data-markdown-ignore>static</span>' : '') +
       '</h3>';
     h += code(m.sig);
-    if (m.summary) h += '<p>' + esc(m.summary) + (m.auto ? ' <span class="api-auto" title="Descripción generada automáticamente">auto</span>' : '') + '</p>';
+    if (m.summary) h += '<p>' + esc(m.summary) + (m.auto ? ' <span class="api-auto" data-markdown-ignore title="Descripción generada automáticamente">auto</span>' : '') + '</p>';
     if (m.returnsDoc) h += '<p class="api-returns"><b>Devuelve:</b> ' + esc(m.returnsDoc) + '</p>';
 
     if (m.addr || m.offset) {
@@ -272,7 +272,7 @@
         var m = list[i];
         if (!m.name) continue;
         rows += '<tr><td><a href="#/' + esc(t.id) + '@' + esc(anchors.get(m)) + '"><code>' + esc(m.name) + '</code></a></td>' +
-          '<td><span class="' + (KIND_BADGE[m.kind] || 'badge') + '">' + KIND_LABEL[m.kind] + '</span></td>' +
+          '<td><span class="' + (KIND_BADGE[m.kind] || 'badge') + '" data-markdown-ignore>' + KIND_LABEL[m.kind] + '</span></td>' +
           '<td>' + esc(truncate(m.summary, 110)) + '</td></tr>';
       }
     }
@@ -284,8 +284,8 @@
   function renderType(t) {
     var anchors = buildAnchors(t);
     var h = '';
-    h += '<nav class="api-breadcrumb"><a href="#/api-index">Referencia API</a> <span>/</span> <span>' + esc(t.ns) + '</span></nav>';
-    h += '<h1>' + esc(t.name) + ' <span class="' + (KIND_BADGE[t.kind] || 'badge') + '">' + esc(typeKindLabel(t)) + '</span></h1>';
+    h += '<nav class="api-breadcrumb" data-markdown-ignore><a href="#/api-index">Referencia API</a> <span>/</span> <span>' + esc(t.ns) + '</span></nav>';
+    h += '<h1>' + esc(t.name) + ' <span class="' + (KIND_BADGE[t.kind] || 'badge') + '" data-markdown-ignore>' + esc(typeKindLabel(t)) + '</span></h1>';
     h += '<div class="api-meta">';
     h += '<code>' + esc(t.ns) + '</code>';
     if (t.base) {
@@ -387,11 +387,11 @@
   function renderRelated(t) {
     var rel = RELATED[t.id];
     if (!rel || !rel.length) return '';
-    var h = '<h2>Ver también</h2><div class="card-grid">';
+    var h = '<div data-markdown-ignore><h2>Ver también</h2><div class="card-grid">';
     for (var i = 0; i < rel.length; i++) {
       h += '<a class="card" href="' + rel[i][0] + '"><h3>' + esc(rel[i][1]) + '</h3></a>';
     }
-    return h + '</div>';
+    return h + '</div></div>';
   }
 
   /* --------------------------------------------------- búsqueda de miembros */
@@ -449,8 +449,8 @@
       var t = list[i];
       h += '<a class="api-index-item" href="#/' + esc(t.id) + '" data-name="' + esc((t.name + ' ' + t.summary).toLowerCase()) + '">' +
         '<span class="api-index-name">' + esc(t.name) + '</span>' +
-        '<span class="api-index-kind">' + KIND_LABEL[t.kind] + '</span>' +
-        '<span class="api-index-desc">' + esc(truncate(t.summary, 90)) + '</span></a>';
+        '<span class="api-index-kind" data-markdown-ignore>' + KIND_LABEL[t.kind] + '</span>' +
+        '<span class="api-index-desc" data-markdown-ignore>' + esc(truncate(t.summary, 90)) + '</span></a>';
     }
     return h + '</div>';
   }
@@ -459,7 +459,7 @@
   indexBody += '<h1>Referencia API</h1>';
   indexBody += '<p class="lead">' + TYPES.length + ' tipos públicos del SDK (clases, structs y enums), ' +
     'con sus métodos, propiedades, campos, firmas y parámetros. Se genera automáticamente desde el código fuente.</p>';
-  indexBody += '<div class="api-filter"><input id="apiFilter" type="search" placeholder="Filtrar por nombre o descripción…" ' +
+  indexBody += '<div class="api-filter" data-markdown-ignore><input id="apiFilter" type="search" placeholder="Filtrar por nombre o descripción…" ' +
     'oninput="GTABridgeDocs.apiFilter(this.value)" autocomplete="off" spellcheck="false"></div>';
   indexBody += '<div id="apiList">';
   for (var s = 0; s < nsNames.length; s++) indexBody += indexSection(nsNames[s]);

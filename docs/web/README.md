@@ -1,15 +1,15 @@
 # GTABridge — Documentación web
 
-Web de documentación **estática** (HTML/CSS/JS puro, sin dependencias ni paso de build). Se abre con
-doble clic y funciona **offline**, salvo la referencia API hasta que se genera. También las fuentes
-van dentro de la carpeta (`assets/fonts/`), así que no hace falta conexión ni CDN.
+Web de documentación **estática** (HTML/CSS/JS puro, sin framework ni dependencias). La web
+publicada tiene **una URL por página**, con el contenido ya renderizado en el HTML, y una versión
+**Markdown en la misma ruta** para agentes y lectores que no ejecutan JavaScript. También las
+fuentes van dentro de la carpeta (`assets/fonts/`), así que no hace falta conexión ni CDN.
 
 ## Publicación
 
 Cada push a `master` publica esta carpeta en **GitHub Pages** (`.github/workflows/pages.yml`), que
-regenera antes `content/api-data.js` desde el código C# y el espejo en texto (`llms.txt`,
-`llms-full.txt`, `md/`). Eso permite seguir editando estilos y páginas sin tocar el workflow: el
-siguiente push reconstruye el sitio.
+regenera antes la referencia API y todas las páginas estáticas desde el código C# y las fuentes de
+`content/`.
 
 - URL: `https://ete-okkk.github.io/GTABridge/`
 - Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). En un repo público
@@ -18,99 +18,110 @@ siguiente push reconstruye el sitio.
 ## Abrir en local
 
 ```powershell
-node docs/web/tools/gen-api.js     # crea content/api-data.js (no se commitea)
+node docs/web/tools/gen-api.js       # crea content/api-data.js y api.json (si cambió el SDK)
+node docs/web/tools/build-static.js  # crea index.html, <id>/index.html, .md, llms*.txt, sitemap…
 ```
 
-Después, doble clic en `index.html` (o arrástralo a un navegador). No necesita servidor. Sin el
-paso anterior la web funciona, pero el grupo **Referencia API** muestra un aviso en lugar de las
-clases.
+Después, doble clic en `index.html` (o arrástralo a un navegador) o abre cualquier
+`<id>/index.html`. No necesita servidor: los enlaces y los assets son relativos. Sin el primer paso
+la web funciona, pero la referencia API muestra un aviso en lugar de las clases.
+
+> `build-static.js` llama antes a `gen-text.js`, así que un solo comando construye HTML, Markdown,
+> `llms*.txt`, `sitemap.xml` y `robots.txt`. `index.html` es **generado**: no lo edites a mano; la
+> plantilla es [`tools/shell.html`](tools/shell.html).
 
 ## Estructura
 
 ```
 docs/web/
-├── index.html                 <- shell; aquí se registran los <script> de cada página
+├── index.html                 <- GENERADO: portada estática (plantilla: tools/shell.html)
+├── <id>/index.html            <- GENERADO: una página por ruta (quickstart/, gotchas/…)
+├── <id>.md                    <- GENERADO: la misma página en Markdown
+├── api/
+│   ├── index.html             <- GENERADO: índice de la referencia API
+│   ├── index.md
+│   └── <Tipo>/index.html      <- GENERADO: una página por tipo
+│   └── <Tipo>.md
+├── docs/<fichero>.md          <- GENERADO: copia de docs/*.md (guías internas)
+├── llms.txt                   <- GENERADO: mapa para agentes (convención llms.txt)
+├── llms-core.txt              <- GENERADO: lo esencial en una sola lectura corta
+├── llms-full.txt              <- GENERADO: toda la guía junta (para agentes con fichero)
+├── sitemap.xml                <- GENERADO
+├── robots.txt                 <- GENERADO
 ├── assets/
 │   ├── css/
 │   │   ├── style.css          <- tema: variables, tipografía y componentes
 │   │   └── fonts.css          <- @font-face de las fuentes autoalojadas
 │   ├── fonts/                 <- .woff2 (subconjunto latin) + licencias OFL
 │   └── js/
-│       ├── core.js            <- registro de páginas + helpers (Docs.code, Docs.csharp...)
+│       ├── core.js            <- registro de páginas + helpers (Docs.code, Docs.csharp…)
 │       ├── highlight.js       <- resaltado de C# (tokenizador propio)
 │       ├── api.js             <- renderiza la referencia API (una página por clase)
-│       └── app.js             <- navegación, router por hash, búsqueda, copiar código
+│       └── app.js             <- navegación, búsqueda, copiar código e hidratación estática
 ├── content/
 │   ├── api-data.js            <- GENERADO en CI/local (gitignored; no editar a mano)
 │   └── *.js                   <- una página de contenido por fichero
-├── llms.txt                   <- GENERADO: índice para IA (gitignored)
-├── llms-core.txt              <- GENERADO: lo esencial, una sola lectura (gitignored)
-├── llms-full.txt              <- GENERADO: toda la guía en un fichero (gitignored)
-├── md/                        <- GENERADO: espejo en Markdown (gitignored)
 ├── api.json                   <- instantánea de la API (commiteada; la CI comprueba que está al día)
 └── tools/
+    ├── shell.html             <- plantilla del layout (cabecera, nav, scripts)
     ├── gen-api.js             <- genera content/api-data.js y api.json desde el código C#
-    └── gen-text.js            <- genera llms.txt, llms-full.txt y md/ (lectores sin JS)
+    ├── gen-text.js            <- genera .md, llms*.txt y copia de docs/*.md
+    └── build-static.js        <- genera <id>/index.html, sitemap.xml y robots.txt; llama a gen-text
 ```
 
-## Tema y tipografía
+Los ficheros marcados **GENERADO** no se commitean (ver `.gitignore`), salvo `index.html` y
+`api.json`: el primero para que un clon recién bajado se pueda abrir sin construir; el segundo es la
+instantánea que valida la CI.
 
-Estilo «manual de taller»: fondo pizarra azul-verdosa, texto hueso y un solo acento ámbar
-(`#d9a24b`). Las cajas son planas, de esquinas rectas y separadas por líneas de 1 px; no hay sombras
-ni degradados. El color no decora: marca enlaces, la sección activa y los avisos.
+## Cómo se lee la documentación
 
-- **Títulos:** Newsreader (serif de editorial).
-- **Texto:** IBM Plex Sans.
-- **Código, etiquetas y datos:** IBM Plex Mono.
+La web publicada no es una SPA: cada página tiene su URL y su HTML. Las rutas son estables:
 
-Las tres fuentes están **autoalojadas** en `assets/fonts/` (subconjunto latin, `woff2`, unos 150 KB) y
-se declaran en `assets/css/fonts.css`; la web no pide nada a terceros. Si cambias de familia,
-sustituye los `.woff2`, actualiza el CSS y conserva las licencias OFL (ver
-[`assets/fonts/README.md`](assets/fonts/README.md)).
+| Recurso | URL |
+|---|---|
+| Portada | `/` |
+| Una página | `/quickstart/`, `/gotchas/`, `/guia-hooks/`… |
+| Un tipo de la API | `/api/CFont/`, `/api/CVehicle/`… |
+| Índice de la API | `/api/` |
+| La misma página en Markdown | `/quickstart.md`, `/api/CFont.md`, `/api/index.md`, `/index.md` |
+| Mapa para agentes | `/llms.txt` |
+| Lo esencial en una lectura | `/llms-core.txt` |
+| Toda la guía junta | `/llms-full.txt` |
+| Guías internas del repo | `/docs/arquitectura.md`, `/docs/comandos-vc.md`… |
+| Sitemap | `/sitemap.xml` |
 
-Todo lo que hay que tocar vive en `:root` dentro de `style.css`: `--bg`, `--panel`, `--border`,
-`--text`, `--accent` y las familias `--serif`, `--sans`, `--mono`.
+Cada HTML incluye:
 
-## Documentación en texto (sin JavaScript)
+- `<link rel="alternate" type="text/markdown" href="...">`, para que un agente descubra la versión
+  Markdown sin adivinarla.
+- Una directiva oculta (`<a class="sr-only">`) al principio del `body` que apunta a `llms.txt`.
+- El contenido dentro de `<main>` antes que la barra lateral en el DOM; el CSS devuelve la barra a
+  la izquierda con `order`. Así el artículo aparece al principio cuando se convierte a texto.
 
-La web es una SPA con rutas por hash (`#/quickstart`): un lector que no ejecuta JavaScript recibe
-el shell vacío. Para que la documentación se pueda leer con `curl`, desde un crawler o desde un
-chatbot (ChatGPT, Gemini…), `tools/gen-text.js` genera un **espejo en texto** con las mismas
-fuentes:
+Cada `.md` empieza con una línea que enlaza al índice y a la versión HTML, y todos los enlaces
+internos son absolutos (`https://ete-okkk.github.io/GTABridge/...`), de modo que un agente puede
+seguirlos sin conocer la ruta del fichero.
 
-```
-node docs/web/tools/gen-text.js
-```
+## Presupuesto y partición
 
-Salidas (no se commitean; las reconstruye la CI antes de publicar):
+`llms.txt` es un **mapa**, no un volcado: enlaza las páginas y los 446 tipos de la API, y se queda
+por debajo de 50.000 caracteres. `llms-core.txt` es la única lectura corta (~12 KB): qué es, las
+reglas duras y un par de recetas.
 
-| Salida | Tamaño | Para qué |
-|---|---|---|
-| `llms.txt` | ~10 KB | Índice con enlaces absolutos y el tamaño de cada página (convención [llms.txt](https://llmstxt.org)). |
-| `llms-core.txt` | ~12 KB | Lo esencial en una sola lectura (esqueleto de plugin, reglas duras y recetas), para un chat que solo puede leer una URL. |
-| `llms-full.txt` | ~136 KB | Toda la guía en un fichero, para agentes con acceso al fichero (Cursor, Claude Code). Un lector de URL lo cortará. |
-| `md/<id>.md` | 2–11 KB | Una página por tema, una por cada `content/*.js`. |
-| `md/api-index.md` | ~7 KB | Los 446 tipos, solo nombres. |
-| `md/api/<Tipo>.md` | 1–12 KB | Un tipo por fichero, con firmas, parámetros y offsets. |
-| `md/docs/*.md` | 1–12 KB | Copia de `docs/*.md` (las guías internas del repositorio), partida si pasa del presupuesto. |
+Las páginas se parten solo si superan **50.000 caracteres** (el umbral que usa
+[AFDocs](https://afdocs.dev) para documentación que consumen agentes). Las páginas normales caben
+enteras; solo las guías enormes (`gameplay-implementacion`, `comandos-vc`, `cobertura-vc`) y unos
+pocos tipos de la API se dividen en `<id>-2.md`, etc. El generador corta entre secciones, nunca
+dentro de un bloque de código, y repite la cabecera de las tablas.
 
-Un lector de URL no se traga el fichero entero: corta por su cuenta. Medido con Gemini (2026-12)
-sobre `llms-full.txt`, entregó **13.472 caracteres** y paró en la tercera página, así que "toda la
-documentación en una URL" no sirve para un chat. El generador trabaja con un presupuesto de
-**12 KB por lectura** (`FETCH_BUDGET`): `llms-core.txt` se dimensiona con él y lo que lo pasa se
-parte en `<id>.md`, `<id>-2.md`… Solo se corta entre secciones, nunca dentro de un bloque de
-código, y las tablas se reparten repitiendo la cabecera. Los tipos de la API que se parten se
-listan en `llms.txt`. Las páginas de `llms-core.txt` se eligen en `CORE_PAGES`.
+`llms-full.txt` (~136 KB) es para agentes con acceso al fichero (Cursor, Claude Code, un checkout).
+El lector de URL de un chat suele cortar mucho antes: para ese caso están `llms-core.txt` y las
+páginas sueltas.
 
-La lista de páginas se lee de los `<script src="content/…">` de `index.html`: si añades una página
-allí, aparece también aquí sin tocar el generador. Los enlaces `#/id` se reescriben a
-`md/id.md`, y los `#/Tipo` de la API a `md/api/Tipo.md`.
-
-Cada página de la web muestra al final un enlace **«Ver esta página como Markdown»** que apunta a
-ese espejo.
-
-La raíz pública de los enlaces absolutos se puede cambiar con `GTABRIDGE_DOCS_BASE` (por ejemplo,
-si el sitio se aloja en otro dominio).
+**Límite conocido:** unos pocos tipos con cientos de miembros (`GxtKey`, `Ped`, `Player`,
+`ScriptCommands`) generan una página HTML muy grande (hasta ~1 MB). Su Markdown sí se parte a
+50 KB. El siguiente paso, si molesta, es paginar también el HTML de esos tipos; no afecta al resto
+de la documentación.
 
 ## Referencia API (por clase)
 
@@ -120,7 +131,7 @@ enum), más un índice con filtro.
 
 Regenerar tras cambiar el SDK:
 
-```
+```powershell
 node docs/web/tools/gen-api.js
 ```
 
@@ -148,7 +159,7 @@ a la clase, y `PrintString` (o `CFont.PrintString`) lleva directamente al métod
 
    ```js
    GTABridgeDocs.page({
-     id: 'mi-pagina',          // aparece en la URL: index.html#/mi-pagina
+     id: 'mi-pagina',          // aparece en la URL: /mi-pagina/ y /mi-pagina.md
      group: 'recetas',         // uno de Docs.groups (en core.js)
      title: 'Mi página',
      order: 10,                // orden dentro del grupo
@@ -164,7 +175,9 @@ a la clase, y `PrintString` (o `CFont.PrintString`) lleva directamente al métod
    });
    ```
 
-2. Añade su `<script src="content/mi-pagina.js"></script>` en `index.html`.
+2. Añade su `<script src="{{REL}}content/mi-pagina.js"></script>` en
+   [`tools/shell.html`](tools/shell.html) (no en `index.html`, que es generado).
+3. Ejecuta `node docs/web/tools/build-static.js`.
 
 Los bloques de código se escriben con `Docs.csharp`, `Docs.bash`, `Docs.text` o `Docs.xml`
 (plantillas con `String.raw`: las barras invertidas y comillas no se escapan). Callouts con
@@ -172,6 +185,24 @@ Los bloques de código se escriben con `Docs.csharp`, `Docs.bash`, `Docs.text` o
 
 Las tablas se escriben como HTML normal (`<table>`): `app.js` las envuelve en `.table-scroll`, que
 pone el borde y añade scroll horizontal cuando no caben, sin romper el ancho en escritorio.
+
+## Tema y tipografía
+
+Estilo «manual de taller»: fondo pizarra azul-verdosa, texto hueso y un solo acento ámbar
+(`#d9a24b`). Las cajas son planas, de esquinas rectas y separadas por líneas de 1 px; no hay sombras
+ni degradados. El color no decora: marca enlaces, la sección activa y los avisos.
+
+- **Títulos:** Newsreader (serif de editorial).
+- **Texto:** IBM Plex Sans.
+- **Código, etiquetas y datos:** IBM Plex Mono.
+
+Las tres fuentes están **autoalojadas** en `assets/fonts/` (subconjunto latin, `woff2`, unos 150 KB) y
+se declaran en `assets/css/fonts.css`; la web no pide nada a terceros. Si cambias de familia,
+sustituye los `.woff2`, actualiza el CSS y conserva las licencias OFL (ver
+[`assets/fonts/README.md`](assets/fonts/README.md)).
+
+Todo lo que hay que tocar vive en `:root` dentro de `style.css`: `--bg`, `--panel`, `--border`,
+`--text`, `--accent` y las familias `--serif`, `--sans`, `--mono`.
 
 ## Atajos
 
@@ -181,7 +212,13 @@ pone el borde y añade scroll horizontal cuando no caben, sin romper el ancho en
 
 ## Portada y orden de páginas
 
-La URL sin hash muestra la página `home` (`content/home.js`), que es la presentación de la
-documentación. El id se declara en `core.js` como `Docs.homeId`; si la página no existe, `app.js`
-cae a la primera registrada. Para cambiar la portada, edita `home.js` o apunta `Docs.homeId` a otro
-id.
+La portada es la página `home` (`content/home.js`). El id se declara en `core.js` como
+`Docs.homeId`; si la página no existe, `app.js` cae a la primera registrada. Para cambiar la
+portada, edita `home.js` o apunta `Docs.homeId` a otro id.
+
+## Nota sobre GitHub Pages
+
+GitHub Pages sirve `.md` con `text/markdown`, así que las URLs `.md` funcionan tal cual. Lo que **no**
+puede hacer un hosting estático es negociar `Accept: text/markdown` sobre la URL HTML ni devolver
+redirecciones/404 personalizados. Si algún día se necesita, hay que poner Cloudflare Pages o Netlify
+delante con una Function; no es un problema del generador.

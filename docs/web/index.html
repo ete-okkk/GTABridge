@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GTABridge — Documentación</title>
-  <meta name="description" content="Documentación del SDK GTABridge para crear mods de GTA Vice City 1.0 EN en C#.">
+  <meta name="description" content="Presentación de la documentación: qué es GTABridge, qué puedes hacer y por dónde empezar.">
   <meta name="theme-color" content="#0e1517">
+  <link rel="canonical" href="https://ete-okkk.github.io/GTABridge/">
+  <link rel="alternate" type="text/markdown" href="index.md">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-  <header class="topbar">
+<body data-page="home">
+  <!-- Directiva para agentes: el índice está en llms.txt y esta misma página
+       tiene una versión Markdown. Va oculta para humanos. -->
+  <a class="sr-only" href="llms.txt">Documentación en texto para IA: índice en llms.txt. Versión Markdown de esta página: index.md</a>
+
+  <header class="topbar" data-markdown-ignore>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Mostrar u ocultar menú">☰</button>
-    <a class="brand" href="#/">
+    <a class="brand" href="">
       <span class="brand-mark">GTA<span class="accent">Bridge</span></span>
       <span class="brand-sub">Documentación</span>
     </a>
@@ -24,20 +30,242 @@
   </header>
 
   <div class="layout">
-    <aside class="sidebar" id="sidebar">
-      <nav id="nav" aria-label="Navegación"></nav>
+    <!-- El contenido va antes que la barra lateral en el DOM: así un lector
+         que convierte HTML a texto encuentra el artículo al principio. El CSS
+         devuelve la barra a la izquierda con `order`. -->
+    <main class="content" id="content" role="main">
+<section class="hero">
+  <p class="hero-kicker">// documentación · GTA Vice City 1.0 EN</p>
+  <h1>GTABridge</h1>
+  <p class="hero-lead">
+    Un SDK en C# para crear plugins y mods de <b>GTA Vice City 1.0 EN</b>. Envuelve las clases,
+    funciones y estructuras reales del juego para que puedas escribir C# normal —con eventos,
+    hooks, scripting y dibujo— en vez de pelear con punteros y direcciones de memoria.
+  </p>
+  <p class="hero-sub">
+    Esta web es el manual completo: guías paso a paso, referencia de la API generada desde el
+    código, la capa de comandos estilo Sanny/CLEO, ejemplos que se compilan y recetas para resolver
+    casos concretos. No hace falta saber nada del motor para empezar; sí conviene leer las reglas
+    de la sección «Antes de empezar».
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="quickstart/">Empezar <span aria-hidden="true">→</span></a>
+    <a class="btn" href="tutorial-plugin/">Tu primer plugin</a>
+    <a class="btn" href="api/">Referencia API</a>
+  </div>
+</section>
+
+<h2 id="primeros-pasos">Primeros pasos</h2>
+<p class="section-intro">
+  El recorrido recomendado si es tu primera vez. Cada página es independiente, pero en este orden
+  evitas los errores clásicos de instalación, despliegue y carga de plugins.
+</p>
+<ol class="steps">
+  <li class="step">
+    <span class="step-num">01</span>
+    <div>
+      <h3><a href="quickstart/">Prepara el entorno</a></h3>
+      <p>Compila el SDK, elige la carpeta del juego y despliega. Incluye qué instalar, cómo
+      comprobar que el loader arranca y qué mirar en el log cuando algo no carga.</p>
+    </div>
+  </li>
+  <li class="step">
+    <span class="step-num">02</span>
+    <div>
+      <h3><a href="plantilla-proyecto/">Crea tu proyecto</a></h3>
+      <p>La plantilla <code>dotnet new</code> y el <code>.csproj</code> mínimo para un plugin
+      precompilado: <code>net48</code>, <code>x86</code>, salida <code>X.net.dll</code> y despliegue
+      automático en la carpeta <code>GTABridge</code> del juego.</p>
+    </div>
+  </li>
+  <li class="step">
+    <span class="step-num">03</span>
+    <div>
+      <h3><a href="tutorial-plugin/">Escribe el primer plugin</a></h3>
+      <p>De cero a funcionar: una tecla, un mensaje en pantalla y un vehículo. Explica el ciclo de
+      vida, <code>GameTicking</code>, <code>GameEvents</code> y cómo depurar con el log del loader.</p>
+    </div>
+  </li>
+</ol>
+
+<h2 id="que-puedes-hacer">Qué puedes hacer</h2>
+<p class="section-intro">
+  El SDK cubre los 199 headers de plugin-sdk para Vice City. Estas son las áreas que más se usan,
+  con la página que explica cada una y la referencia donde está la firma exacta.
+</p>
+<div class="link-grid">
+  <a class="link-card" href="ref-entidades/">
+    <span class="link-card-tag">Entidades</span>
+    <h3>Peds, vehículos y objetos</h3>
+    <p>Crea, mueve, daña y elimina entidades con las fábricas correctas. Incluye los layouts
+    nativos, los pools y las comprobaciones para no quedarte con un handle muerto.</p>
+  </a>
+  <a class="link-card" href="ref-scripting/">
+    <span class="link-card-tag">Scripting</span>
+    <h3>Opcodes y scripts</h3>
+    <p>Ejecuta cualquier opcode de Vice City desde C# con <code>Scripting.Invoke</code>, lee y
+    escribe variables globales o locales, y encapsula lo que no tenga wrapper tipado.</p>
+  </a>
+  <a class="link-card" href="ref-comandos/">
+    <span class="link-card-tag">Capa fácil</span>
+    <h3>Comandos estilo Sanny</h3>
+    <p><code>Ped</code>, <code>Car</code>, <code>Player</code>, <code>World</code>, <code>Text</code>
+    y el resto de clases, con <code>Script</code>, <code>Wait</code> y limpieza automática con
+    <code>MissionScope</code>.</p>
+  </a>
+  <a class="link-card" href="guia-eventos/">
+    <span class="link-card-tag">Ciclo de juego</span>
+    <h3>Eventos y hooks</h3>
+    <p>Suscríbete a <code>GameTicking</code>, <code>Draw</code>, <code>DrawHud</code>, teclado y
+    ciclo de partida, o engancha funciones nativas con <code>Memory.HookEx</code> y su trampolín.</p>
+  </a>
+  <a class="link-card" href="ref-dibujo/">
+    <span class="link-card-tag">Interfaz</span>
+    <h3>HUD y overlay D3D8</h3>
+    <p>Dibuja texto, sprites, rectángulos y menús con <code>CFont</code> y <code>CSprite2d</code>,
+    o monta un overlay propio sobre Direct3D 8 con eventos de dibujo.</p>
+  </a>
+  <a class="link-card" href="ref-mundo/">
+    <span class="link-card-tag">Mundo</span>
+    <h3>Streaming, clima y cámara</h3>
+    <p>Pide modelos antes de crear entidades, controla clima, hora, densidad de tráfico, cámara,
+    radar, blips, zonas y marcadores 3D.</p>
+  </a>
+</div>
+
+<h2 id="dos-formas">Dos formas de escribir el mismo mod</h2>
+<p class="section-intro">
+  Puedes bajar al detalle con las clases del motor (<code>CPed</code>, <code>CVehicle</code>,
+  <code>CWorld</code>…) o usar la capa de comandos, que se parece a Sanny Builder pero con tipos,
+  <code>yield</code> y limpieza automática. Las dos se pueden mezclar en el mismo plugin.
+</p>
+<div class="code-pair">
+  <div class="code-pair-col">
+    <h4>Fachada Game / clases VC</h4>
+    <pre class="code"><code data-lang="csharp">CPed ped = CPed.FindPlayerPed();
+ped.Health = 150.0f;
+
+CVehicle coche = CVehicle.Create(210, 1);
+coche.Placement.pos = ped.Placement.pos;
+CWorld.Add(coche);</code></pre>
+  </div>
+  <div class="code-pair-col">
+    <h4>GTABridge.Gameplay (estilo Sanny)</h4>
+    <pre class="code"><code data-lang="csharp">Ped yo = Player.Local.Ped;
+yo.Health = 150;
+
+yield return Streaming.LoadModel(Model.Infernus);
+Car coche = Car.Create(Model.Infernus, yo.Position, 90f);
+Blip.AddForCar(coche, BlipColor.Yellow);</code></pre>
+  </div>
+</div>
+<p>
+  La primera forma es la del SDK clásico: control total y acceso a la estructura nativa. La segunda
+  es la que usa quien viene de CLEO: comandos con nombre, handles seguros y un <code>Script</code>
+  que se puede pausar con <code>Wait</code>. La guía
+  <a href="guia-migracion/">Migración Sanny → GTABridge</a> traduce los dos estilos lado a lado.
+</p>
+
+<h2 id="referencia">Referencia y recetas</h2>
+<div class="link-grid link-grid-compact">
+  <a class="link-card" href="api/">
+    <span class="link-card-tag">API</span>
+    <h3>Índice de clases</h3>
+    <p>446 tipos con constructores, métodos, propiedades, campos, firmas y parámetros, generados
+    desde el código fuente.</p>
+  </a>
+  <a class="link-card" href="tutorial-plugin/">
+    <span class="link-card-tag">Tutorial</span>
+    <h3>Tu primer plugin</h3>
+    <p>Un plugin de treinta líneas, desde el archivo hasta verlo funcionando en partida.</p>
+  </a>
+  <a class="link-card" href="recetas-vehiculos/">
+    <span class="link-card-tag">Recetas</span>
+    <h3>Snippets por tarea</h3>
+    <p>Vehículos, HUD, jugador, personajes, scripting y teclado: el código mínimo para resolver
+    cada caso sin leer el SDK entero.</p>
+  </a>
+  <a class="link-card" href="glosario/">
+    <span class="link-card-tag">Ayuda</span>
+    <h3>Glosario y errores</h3>
+    <p>Qué significa cada término del motor y las trampas que ya han costado un crash, explicadas
+    para que no las repitas.</p>
+  </a>
+</div>
+
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="callout warn">
+  <span class="callout-title">Solo GTA Vice City 1.0 EN</span>
+  Las direcciones del SDK son las de <code>gta-vc.exe</code> <b>1.0 EN</b>. En otro build no
+  coinciden y el juego crashea. <code>GameInfo</code> lo detecta y solo instala los eventos si
+  coincide; mira <code>hooks: N</code> en la consola. GTA III y San Andreas están congelados.
+</div>
+<div class="callout info">
+  <span class="callout-title">Cómo se carga un plugin</span>
+  El loader (<code>GTABridgeLoader.asi</code>) inyecta <code>GTABridge.dll</code>, arranca
+  <code>Main.Init()</code> y carga los <code>*.net.dll</code>, <code>*.cs</code> y <code>*.vb</code>
+  de la carpeta <code>GTABridge</code> del juego. Un plugin precompilado <b>debe</b> llamarse
+  <code>X.net.dll</code>.
+</div>
+<div class="callout tip">
+  <span class="callout-title">Convención de nombre</span>
+  El espacio de nombres es <code>GTABridge</code>; el assembly, <code>GTABridge.dll</code>; los
+  paquetes, <code>GTABridge.VC</code> y <code>GTABridge.VC.Templates</code>. Si vienes de
+  GTASDK.NET, la guía de migración explica el renombre y los cambios de API.
+</div>
+
+<h2 id="estado">Estado del proyecto</h2>
+<table>
+  <thead><tr><th>Juego</th><th>Estado</th><th>Qué incluye</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Vice City (1.0 EN)</td>
+      <td><span class="badge ok">Completo</span></td>
+      <td>Los 199 headers de plugin-sdk VC, la capa <code>GTABridge.Gameplay</code> y la referencia API.</td>
+    </tr>
+    <tr>
+      <td>GTA III</td>
+      <td><span class="badge todo">Congelado</span></td>
+      <td>Fuera del alcance hasta nuevo aviso; no se compila en CI.</td>
+    </tr>
+    <tr>
+      <td>San Andreas</td>
+      <td><span class="badge todo">Congelado</span></td>
+      <td>Fuera del alcance hasta nuevo aviso; no se compila en CI.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout info">
+  <span class="callout-title">Sigue por</span>
+  Si ya conoces el SDK y buscas algo concreto, usa la búsqueda (<kbd>/</kbd>) o entra directamente
+  al <a href="api/">índice de clases</a>. Si vienes de Sanny/CLEO, empieza por
+  <a href="ref-comandos/">Comandos fáciles</a> y la
+  <a href="guia-migracion/">guía de migración</a>.
+</div>
+</main>
+    <aside class="sidebar" id="sidebar" data-markdown-ignore>
+      <nav id="nav" aria-label="Navegación"><div class="nav-group"><div class="nav-group-title">Inicio</div><ul class="nav-list"><li><a class="nav-link active" href="" data-id="home">Introducción</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Empezar</div><ul class="nav-list"><li><a class="nav-link" href="quickstart/" data-id="quickstart">Quickstart</a></li><li><a class="nav-link" href="plantilla-proyecto/" data-id="plantilla-proyecto">Plantilla de proyecto (.csproj)</a></li><li><a class="nav-link" href="arquitectura/" data-id="arquitectura">Arquitectura</a></li><li><a class="nav-link" href="tutorial-plugin/" data-id="tutorial-plugin">Tu primer plugin (tutorial)</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Guías</div><ul class="nav-list"><li><a class="nav-link" href="guia-hooks/" data-id="guia-hooks">Guía de hooks</a></li><li><a class="nav-link" href="guia-eventos/" data-id="guia-eventos">Eventos</a></li><li><a class="nav-link" href="guia-despliegue/" data-id="guia-despliegue">Despliegue y troubleshooting</a></li><li><a class="nav-link" href="guia-d3d8/" data-id="guia-d3d8">Overlay Direct3D 8 y Windowed Mode</a></li><li><a class="nav-link" href="guia-migracion/" data-id="guia-migracion">Migración Sanny → GTABridge</a></li><li><a class="nav-link" href="recomendaciones/" data-id="recomendaciones">Recomendaciones y buenas prácticas</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Referencia API</div><ul class="nav-list"><li><a class="nav-link" href="api/" data-id="api-index">Índice de clases</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Guías de subsistema</div><ul class="nav-list"><li><a class="nav-link" href="ref-vicecity/" data-id="ref-vicecity">Vice City — Cobertura</a></li><li><a class="nav-link" href="ref-entidades/" data-id="ref-entidades">Entidades (peds, vehículos, objetos)</a></li><li><a class="nav-link" href="ref-mundo/" data-id="ref-mundo">Mundo, streaming y modelos</a></li><li><a class="nav-link" href="ref-scripting/" data-id="ref-scripting">Scripting y opcodes</a></li><li><a class="nav-link" href="ref-dibujo/" data-id="ref-dibujo">Dibujo: fuente, sprites y D3D8</a></li><li><a class="nav-link" href="ref-input/" data-id="ref-input">Input: teclado y mando</a></li><li><a class="nav-link" href="coordenadas/" data-id="coordenadas">Sistema de coordenadas</a></li><li><a class="nav-link" href="ref-teclas/" data-id="ref-teclas">Teclas (Keys) y versiones del juego</a></li><li><a class="nav-link" href="ref-comandos/" data-id="ref-comandos">Comandos fáciles (Char, Car, Game...)</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Recetas y snippets</div><ul class="nav-list"><li><a class="nav-link" href="recetas-vehiculos/" data-id="recetas-vehiculos">Spawnear un vehículo por nombre</a></li><li><a class="nav-link" href="recetas-hud/" data-id="recetas-hud">HUD propio con panel y fuente</a></li><li><a class="nav-link" href="recetas-scripting/" data-id="recetas-scripting">Opcodes desde C#</a></li><li><a class="nav-link" href="recetas-jugador/" data-id="recetas-jugador">Manipular al jugador</a></li><li><a class="nav-link" href="recetas-teclado/" data-id="recetas-teclado">Esqueleto de plugin + teclado</a></li><li><a class="nav-link" href="recetas-entidades/" data-id="recetas-entidades">Iterar entidades y encontrar la más cercana</a></li><li><a class="nav-link" href="recetas-personaje/" data-id="recetas-personaje">Cambiar el modelo del jugador y darle un arma</a></li></ul></div><div class="nav-group"><div class="nav-group-title">Internals</div><ul class="nav-list"><li><a class="nav-link" href="gotchas/" data-id="gotchas">Reglas duras (gotchas)</a></li><li><a class="nav-link" href="glosario/" data-id="glosario">Glosario</a></li></ul></div></nav>
     </aside>
-    <main class="content" id="content" role="main"></main>
   </div>
 
   <noscript>
-    <p style="padding:24px">Esta documentación necesita JavaScript (es una web local sin servidor).</p>
+    <p style="padding:24px">Esta página es estática: el contenido se puede leer sin JavaScript. La búsqueda y el filtro de la referencia API necesitan JavaScript.</p>
   </noscript>
+
+  <script>
+    /* build-static.js rellena estos dos valores en cada página. En la portada
+       GTABRIDGE_BASE es ''; en /quickstart/ es '../'; en /api/CFont/ es '../../'. */
+    window.GTABRIDGE_STATIC = "home";
+    window.GTABRIDGE_BASE = "";
+  </script>
 
   <!-- =================================================================
        Carga de contenido. Cada página se registra con GTABridgeDocs.page({...}).
        Para añadir una página nueva: crea el fichero en content/ y añade aquí
        su <script>. El orden de los scripts no importa (app.js va el último).
+       Este fichero es la plantilla: no edites index.html, que se genera con
+       tools/build-static.js.
        ================================================================= -->
   <script src="assets/js/core.js"></script>
   <script src="assets/js/highlight.js"></script>

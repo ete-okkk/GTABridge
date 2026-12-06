@@ -38,10 +38,11 @@ jobs:
       - name: Generate API reference
         run: node docs/web/tools/gen-api.js
 
-      # Espejo en texto (llms.txt, llms-full.txt, md/*, md/api/*): lo que leen
-      # los lectores que no ejecutan JavaScript (chatbots, crawlers, curl).
-      - name: Generate text mirror
-        run: node docs/web/tools/gen-text.js
+      # Paginas HTML estaticas (una por ruta), .md en la misma ruta,
+      # llms.txt/llms-full.txt, sitemap.xml y robots.txt. Un solo comando:
+      # build-static.js llama antes a gen-text.js.
+      - name: Build docs (HTML + Markdown)
+        run: node docs/web/tools/build-static.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -58,22 +58,22 @@ y sus métodos llaman a las funciones del binario.
   un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). La **0.2.1** corrige el
   `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
   añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). La **documentación de la
-  capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `#/ref-comandos`) con una
+  capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `/ref-comandos/`) con una
   introducción de tres o cuatro frases por clase y los **637** wrappers generados con descripción
   completa (resumen de tres o cuatro frases, parámetros y retorno) en
-  `tools/CommandGen/data/descriptions.json`; la web estrena portada `#/home` y un tema propio de
+  `tools/CommandGen/data/descriptions.json`; la web estrena portada `/` y un tema propio de
   «manual de taller» (pizarra azul-verdosa, texto hueso, acento ámbar y títulos en Newsreader con
-  texto en IBM Plex Sans y código en IBM Plex Mono, las tres autoalojadas). La web publica además un
-  **espejo en texto** generado por `docs/web/tools/gen-text.js` desde las mismas páginas
-  (`llms.txt`, `llms-core.txt`, `llms-full.txt`, `md/<id>.md`, `md/api/<Tipo>.md`,
-  `md/docs/*.md`), porque la SPA por hash no la lee un chatbot ni un crawler sin JavaScript; se
-  ejecuta en `pages.yml`/CI y las salidas están gitignored. **Un lector de URL no se traga el
-  fichero entero**: Gemini se quedó en el carácter 13.472 de `llms-full.txt` (138 KB) y contestó
-  que "el fragmento leído no llega", así que el generador trabaja con un presupuesto
-  (`FETCH_BUDGET`, 12,4 KB): `llms-core.txt` es el único fichero pensado para una sola lectura y lo
-  que no cabe se parte en `<id>.md`, `<id>-2.md`… (entre secciones, nunca dentro de un bloque de
-  código; las tablas repiten la cabecera). No recomiendes `llms-full.txt` a un chat: es para
-  agentes con acceso al fichero. `examples/PluginModular/`
+  texto en IBM Plex Sans y código en IBM Plex Mono, las tres autoalojadas). La web publica además
+  una **versión estática por página** generada por `docs/web/tools/build-static.js` desde las
+  mismas páginas: `<id>/index.html`, `<id>.md` en la misma ruta, `api/<Tipo>/index.html` +
+  `api/<Tipo>.md`, `llms.txt` (mapa), `llms-core.txt` (una lectura corta), `llms-full.txt`
+  (fichero), `sitemap.xml` y `robots.txt`. La SPA por hash ya no es la única entrada: un crawler o
+  un lector de URL recibe el contenido sin ejecutar JavaScript. Se ejecuta en `pages.yml`/CI y las
+  salidas están gitignored (salvo `index.html` y `api.json`). **Un lector de URL no se traga un
+  fichero grande**: Gemini se quedó en el carácter 13.472 de `llms-full.txt` (138 KB), así que
+  `llms-core.txt` es la lectura corta y las páginas se parten solo a partir de 50.000 caracteres
+  (umbral de AFDocs), entre secciones y nunca dentro de un bloque de código. No recomiendes
+  `llms-full.txt` a un chat: es para agentes con acceso al fichero. `examples/PluginModular/`
   (varios `.cs`, NuGet y menú con `UiMode`) entra en
   CI (run `47658046414`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Composición del release (2026-12-06).** `release.ps1` adjunta siempre
@@ -84,7 +84,7 @@ y sus métodos llaman a las funciones del binario.
   de las guías públicas; `examples/` tampoco se documenta como ejemplo.
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
-  2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
+  2026-12-05** (`docs/web/content/guia-migracion.js`, `/guia-migracion/`; ejemplos compilados
   contra el SDK fuera del juego). El **estado `Verified` por comando** y el **smoke por familia**
   quedaron **cerrados en partida el 2026-12-05** (§6.17 de la bitácora,
   `gtasdk-2026-12-05_133726.log`): `spec/verified.json` guarda la evidencia

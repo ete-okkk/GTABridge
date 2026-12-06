@@ -640,7 +640,17 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
       name = 'this[]';
     }
 
-    const close = d.lastIndexOf(')');
+    /* Paréntesis que cierra el de la firma, no el último de la línea: en
+       `Ctor(IntPtr x) : base(x)` y en `int F() => G(1)` el último `)` es otro. */
+    let close = -1;
+    let depth = 0;
+    for (let k = paren; k < d.length; k++) {
+      if (d[k] === '(') depth++;
+      else if (d[k] === ')') {
+        depth--;
+        if (depth === 0) { close = k; break; }
+      }
+    }
     const paramStr = close > paren ? d.slice(paren + 1, close) : d.slice(paren + 1);
     const params = splitParams(paramStr).map(parseParam);
     for (const p of params) p.summary = doc.params[p.name] || '';

@@ -5,6 +5,13 @@
 (function () {
   var Docs = window.GTABridgeDocs;
 
+  /* En páginas estáticas build-static.js deja el id en GTABRIDGE_STATIC y el
+     prefijo hasta la raíz en GTABRIDGE_BASE ('' en la portada, '../' en
+     /quickstart/, '../../' en /api/CFont/). En la SPA antigua valen '' y se
+     usan las rutas por hash. */
+  var STATIC = window.GTABRIDGE_STATIC || '';
+  var SITE_BASE = window.GTABRIDGE_BASE || '';
+
   var contentEl, navEl, sidebarEl, searchInput, searchResultsEl, menuBtn;
 
   /* ---------------------------------------------------------- Navegación */
@@ -28,6 +35,42 @@
     return id;
   }
 
+  /* Ruta real de una página (build-static.js): /quickstart/, /api/CFont/,
+     /api/ y / para la portada. */
+  function pagePath(page) {
+    if (!page || page.id === 'home') return '';
+    if (page.api) return page.id === 'api-index' ? 'api/' : 'api/' + page.id + '/';
+    return page.id + '/';
+  }
+
+  function pageHref(id, anchor) {
+    var page = Docs.byId(id);
+    if (!page) return null;
+    if (STATIC) return SITE_BASE + pagePath(page) + (anchor ? '#' + anchor : '');
+    return '#/' + id + (anchor ? '@' + anchor : '');
+  }
+
+  function markdownHref(page) {
+    var path = page.api
+      ? (page.id === 'api-index' ? 'api/index.md' : 'api/' + page.id + '.md')
+      : (page.id === 'home' ? 'index.md' : page.id + '.md');
+    return SITE_BASE + path;
+  }
+
+  /* El body conserva sus enlaces #/id (vienen de content/*.js y api.js). En
+     una página estática se reescriben al renderizar para que un usuario con
+     JS también navegue por las URLs reales y no vuelva al router por hash. */
+  function rewriteInternalLinks(root) {
+    if (!STATIC || !root) return;
+    var links = root.querySelectorAll('a[href^="#/"]');
+    for (var i = 0; i < links.length; i++) {
+      var m = /^#\/([^@]*)(?:@(.*))?$/.exec(links[i].getAttribute('href'));
+      if (!m) continue;
+      var target = pageHref(m[1] || 'home', m[2]);
+      if (target) links[i].setAttribute('href', target);
+    }
+  }
+
   function buildNav() {
     var html = '';
     for (var g = 0; g < Docs.groups.length; g++) {
@@ -39,8 +82,8 @@
         Docs.escapeHtml(grp.title) + '</div><ul class="nav-list">';
       for (var i = 0; i < pages.length; i++) {
         if (pages[i].nav === false) continue;   // páginas de clase: solo por búsqueda/índice
-        html += '<li><a class="nav-link" href="#/' + pages[i].id + '" data-id="' +
-          pages[i].id + '">' + Docs.escapeHtml(pages[i].title) + '</a></li>';
+        html += '<li><a class="nav-link" href="' + (pageHref(pages[i].id) || '#/' + pages[i].id) +
+          '" data-id="' + pages[i].id + '">' + Docs.escapeHtml(pages[i].title) + '</a></li>';
       }
       html += '</ul></div>';
     }
@@ -68,9 +111,7 @@
      permite a un chatbot o a un crawler leer la página sin ejecutar JS. */
   function addMarkdownLink(page) {
     if (!page || !page.id) return;
-    var href;
-    if (page.api) href = page.id === 'api-index' ? 'md/api-index.md' : 'md/api/' + page.id + '.md';
-    else href = 'md/' + page.id + '.md';
+    var href = markdownHref(page);
     var art = contentEl.querySelector('.doc');
     if (!art) return;
     var p = document.createElement('p');
@@ -90,6 +131,7 @@
       return;
     }
     contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
+    rewriteInternalLinks(contentEl);
     addMarkdownLink(page);
     Docs.highlightAll(contentEl);
     wrapTables();
@@ -232,7 +274,8 @@
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var it = list[i];
-      var href = '#/' + it.id + (it.anchor ? '@' + it.anchor : '');
+      var href = pageHref(it.id, it.anchor);
+      if (!href) continue;
       html += '<a class="sr-item" href="' + href + '">' +
         '<span class="sr-title">' + Docs.escapeHtml(it.title) + '</span>' +
         '<span class="sr-group">' + Docs.escapeHtml(it.sub || groupTitle(it.group)) + '</span></a>';
@@ -258,9 +301,18 @@
     searchResultsEl = document.getElementById('searchResults');
     menuBtn = document.getElementById('menuBtn');
 
-    buildNav();
     buildIndex();
-    route();
+
+    /* En una página estática el HTML ya trae contenido y navegación. Se
+       hidrata desde el registro (para que el contenido no se quede viejo si
+       editas content/*.js) y se respeta un ancla normal (#PrintString). Si la
+       URL trae un hash de la aplicación (#/...), se usa el router de siempre. */
+    if (STATIC && !/^#\//.test(location.hash)) {
+      render(STATIC, location.hash.replace(/^#/, ''));
+    } else {
+      buildNav();
+      route();
+    }
 
     window.addEventListener('hashchange', route);
 

@@ -53,7 +53,7 @@ jobs:
         shell: pwsh
         run: .\pack-studio.ps1
 
-      - name: API reference is up to date
+      - name: API reference is up to date and docs build
         shell: pwsh
         run: |
           node docs/web/tools/gen-api.js
@@ -66,9 +66,18 @@ jobs:
             git --no-pager diff --stat --ignore-cr-at-eol -- docs/web
             exit 1
           }
-          # Espejo en texto (llms.txt, llms-full.txt, md/): no se commitea, pero se
-          # genera aqui para validar el conversor y para que viaje en el artifact api-site.
-          node docs/web/tools/gen-text.js
+          # Documentacion completa (HTML por pagina + .md + llms*.txt + sitemap): no se
+          # commitea, pero se genera aqui para validar el pipeline y para que viaje en
+          # el artifact api-site. build-static.js llama antes a gen-text.js.
+          node docs/web/tools/build-static.js
+          # index.html si se commitea (para abrir un clon sin construir): comprueba que
+          # la portada generada coincide con content/home.js y tools/shell.html.
+          git diff --quiet --ignore-cr-at-eol -- docs/web/index.html
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "La portada generada no esta al dia: corre build-static.js" -ForegroundColor Red
+            git --no-pager diff --stat --ignore-cr-at-eol -- docs/web/index.html
+            exit 1
+          }
 
       # La web se publica como artifact descargable en cada run; pages.yml la publica en
       # GitHub Pages cuando el repo es publico.
