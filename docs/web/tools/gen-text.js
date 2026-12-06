@@ -1135,6 +1135,10 @@ function main() {
   core.push('Las URLs con `#` (`#/gotchas`) son rutas de la aplicación y pueden devolver el shell ' +
     'vacío. Usa las rutas `<id>.md` de este mapa.');
   core.push('');
+  core.push('Si tu lector no acepta `text/markdown` (algunos chats rechazan los `.md`), pide la ' +
+    'misma página en HTML: `' + BASE + '<id>/`. Este fichero es `text/plain` y se puede pegar ' +
+    'entero en la conversación; con él y la página HTML del tema basta para empezar.');
+  core.push('');
 
   /* Esqueleto mínimo, después de la guía de lectura y antes del contenido.
      Va aquí porque un chat que solo lee este fichero acaba inventándose el
@@ -1223,6 +1227,11 @@ function main() {
   llms.push('');
   llms.push('Las URLs con `#` (`#/gotchas`) son rutas de la aplicación: usan JavaScript y pueden ' +
     'devolver el shell vacío. Usa siempre las rutas `.md` de este mapa.');
+  llms.push('');
+  llms.push('GitHub Pages sirve los `.md` como `text/markdown`. Si tu herramienta lo rechaza, la ' +
+    'misma página existe en HTML con barra final: `' + BASE + '<id>/`, y cada tipo en `' +
+    BASE + 'api/<Tipo>/`. Si no puedes navegar, `llms-core.txt` es `text/plain` y se puede pegar ' +
+    'entero en la conversación.');
   llms.push('');
 
   for (const g of groups) {
