@@ -294,7 +294,7 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   `Hud`/`Streaming`...). `data/descriptions.json` añade resumen/parámetros/retorno en español a **los
   637** wrappers generados (IntelliSense y API), incluidas las variantes `LOCATE_*`/`IS_*IN_AREA*` y
   las tareas `SET_*OBJ_*`. Cobertura publicada: 828 con clase, 810 con wrapper, 90 `Verified`; el
-  catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde: run `47651348453`.**
+  catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde: run `47653532972`.**
 
 ### 7.7 Riesgos asumidos
 
