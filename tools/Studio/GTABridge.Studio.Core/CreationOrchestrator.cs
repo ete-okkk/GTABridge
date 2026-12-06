@@ -118,6 +118,16 @@ namespace GTABridge.Studio.Core
 
             LocalProps.Write(target, game.PluginsFolder);
             Report(progress, "  local.props -> " + game.PluginsFolder);
+
+            if (!string.IsNullOrWhiteSpace(request.SampleId)
+                && !string.Equals(request.SampleId.Trim(), Samples.Empty, StringComparison.Ordinal))
+            {
+                string samplePath = Samples.Write(
+                    target, request.SampleId.Trim(), request.Name, request.Author);
+                if (samplePath != null)
+                    Report(progress, "  ejemplo '" + request.SampleId.Trim() + "' -> " +
+                        Path.GetFileName(samplePath));
+            }
             cancellationToken.ThrowIfCancellationRequested();
 
             Report(progress, "[5/6] Compilando y desplegando...");

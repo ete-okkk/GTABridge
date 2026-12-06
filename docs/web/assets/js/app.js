@@ -130,7 +130,8 @@
         '<p class="muted">Registra páginas con <code>GTABridgeDocs.page({...})</code>.</p></article>';
       return;
     }
-    contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
+    contentEl.innerHTML = '<article class="doc">' +
+      page.body.replace(/\{\{REL\}\}/g, '') + '</article>';
     rewriteInternalLinks(contentEl);
     addMarkdownLink(page);
     Docs.highlightAll(contentEl);

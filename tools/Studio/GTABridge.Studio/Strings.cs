@@ -1,152 +1,174 @@
 namespace GTABridge.Studio
 {
+    using GTABridge.Studio.Core;
+
     /// <summary>
-    /// Textos de la UI centralizados. La 1.0.x sale en español; traducir en 1.1.0 es cambiar
-    /// este archivo (docs/studio.md §2).
+    /// Textos de la UI. Cada propiedad lee de <see cref="Localization"/>, asi que cambiar
+    /// el idioma y reconstruir la ventana basta; no hay copias por idioma en la UI.
     /// </summary>
     internal static class Strings
     {
-        public const string AppTitle = "GTABridge Studio 0.2.1";
-
-        public const string New = "Nuevo";
-        public const string AddExisting = "Añadir existente";
-        public const string Build = "Compilar";
-        public const string Deploy = "Desplegar";
-        public const string BuildAndDeploy = "Compilar y desplegar";
-        public const string Play = "Jugar";
-        public const string DevLoop = "Dev loop";
-        public const string ChangeVersion = "Cambiar versión";
-        public const string OpenFolder = "Abrir carpeta";
-        public const string OpenEditor = "Abrir en el editor";
-        public const string Remove = "Quitar";
-        public const string Settings = "Ajustes";
-        public const string Cancel = "Cancelar";
-        public const string Create = "Crear";
-        public const string Browse = "...";
-        public const string Save = "Guardar";
-        public const string Close = "Cerrar";
-        public const string SelectProject = "Selecciona un proyecto de la lista.";
-
-        public const string ColumnName = "Nombre";
-        public const string ColumnFolder = "Carpeta";
-        public const string ColumnVersion = "Versión";
-        public const string ColumnDeployed = "Desplegado";
-        public const string ColumnLastBuild = "Último build";
-
-        public const string TabProjects = "Proyectos";
-        public const string TabGame = "Juego";
-
-        public const string OutputTitle = "Salida de dotnet";
-        public const string Ready = "Listo.";
-        public const string Working = "Trabajando...";
-        public const string Cancelled = "Cancelado por el usuario.";
-        public const string NoSdk = "SDK de .NET no detectado";
-
-        public const string NewProjectTitle = "Nuevo plugin";
-        public const string SettingsTitle = "Ajustes";
-
-        public const string LabelName = "Nombre";
-        public const string LabelAuthor = "Autor";
-        public const string LabelParent = "Carpeta padre";
-        public const string LabelGame = "Carpeta de GTA Vice City";
-        public const string LabelGameKind = "Juego";
-        public const string LabelVersion = "Versión de GTABridge.VC";
-        public const string LabelSummary = "Comandos que se ejecutarán";
-        public const string LabelDefaultGame = "Carpeta de GTA por defecto";
-        public const string LabelEditor = "Editor";
-        public const string LabelEditorPath = "Ejecutable";
-        public const string Detect = "Detectar";
-
-        public const string EditorAuto = "Automático (VS Code, Visual Studio, Zed, Explorador)";
-        public const string EditorVsCode = "Visual Studio Code";
-        public const string EditorVisualStudio = "Visual Studio (2022/2026)";
-        public const string EditorZed = "Zed";
-        public const string EditorCustom = "Otro (ruta al .exe)";
-        public const string EditorExplorer = "Explorador de Windows";
-
-        public const string EditorPathHint =
-            "Opcional: fija el .exe para abrir siempre con ese editor (Code.exe, devenv.exe, " +
-            "zed.exe…). Vacío = detección automática; «Otro» necesita ruta.";
-
-        public const string EditorPathRequired = "El editor «Otro» necesita la ruta de un .exe.";
-        public const string EditorNotDetected =
-            "No se ha detectado el editor. Indica la ruta del .exe con el botón «...».";
-
-        public const string LatestVersion = "Última (1.*)";
-        public const string ManualVersionHint = "Escribe 1.* o una versión como 1.0.1";
-        public const string GameFolderHint = @"C:\Program Files (x86)\Grand Theft Auto Vice City";
-
-        public const string ConfirmRemoveTitle = "Quitar de la lista";
-        public const string ConfirmRemove =
-            "Se quita el proyecto de la lista de Studio. Los archivos no se borran. ¿Continuar?";
-
-        public const string GameRunningTitle = "Juego abierto";
-        public const string GameRunningDeploy =
-            "GTA Vice City está abierto y mantiene bloqueado el DLL del plugin.\n\n" +
-            "¿Quieres cerrarlo, desplegar y volver a lanzarlo? Guarda la partida antes.";
-
-        public const string CreateDoneTitle = "Plugin creado";
-        public const string CreateDoneButtons =
-            "Sí = abrir en el editor\nNo = jugar\nCancelar = cerrar";
-
-        // P1: pestana Juego.
-        public const string GameFolderPrefix = "Juego: ";
-        public const string PluginsFolderPrefix = "Plugins: ";
-        public const string NoGame =
-            "Selecciona un proyecto o configura la carpeta de GTA en Ajustes.";
-        public const string NoLogs =
-            "Todavía no hay logs. Arranca el juego una vez con GTABridge instalado.";
-        public const string NoLogsFolder = "Todavía no existe la carpeta de logs.";
-        public const string NoPlugins = "No hay plugins desplegados en esta carpeta.";
-        public const string OnlyCompiledPlugins =
-            "Solo se listan los *.net.dll desplegados; las fuentes .cs que compila el loader no aparecen aquí.";
-        public const string Refresh = "Refrescar";
-        public const string Enable = "Activar";
-        public const string Disable = "Desactivar";
-        public const string EnableDisable = "Activar/Desactivar";
-        public const string OpenGameFolder = "Abrir carpeta del juego";
-        public const string OpenLogs = "Abrir logs";
-        public const string Follow = "Seguir";
-        public const string ColumnPlugin = "Plugin";
-        public const string ColumnState = "Estado";
-        public const string ColumnSize = "Tamaño";
-        public const string ColumnModified = "Modificado";
-        public const string PluginEnabled = "Activo";
-        public const string PluginDisabled = "Desactivado";
-        public const string ToggleGameRunningTitle = "Juego abierto";
-        public const string ToggleGameRunning =
-            "GTA Vice City está abierto y mantiene el DLL bloqueado.\n\n" +
-            "¿Cerrarlo para activar/desactivar el plugin? Guarda la partida antes.";
-        public const string ToggleFailed = "No se pudo cambiar el plugin";
-        public const string GameNotResolved = "No se pudo abrir la carpeta del juego: ";
-        public const string LogReadError = "No se pudo leer el log: ";
-        public const string SummaryEmpty = "El log no tiene todavía la cabecera del SDK.";
-        public const string SummaryLine =
-            "Última partida: {0} | fingerprint: {1} | hooks: {2} | plugins: {3}";
-        public const string SummaryLoaded = "Cargados: {0} | errores: {1} | avisos: {2}";
-
-        // P1: Dev loop.
-        public const string DevLoopGameRunningTitle = "Juego abierto";
-        public const string DevLoopGameRunning =
-            "GTA Vice City está abierto. dev.ps1 lo cerrará al guardar un cambio; " +
-            "guarda la partida antes.\n\n¿Abrir el Dev loop?";
-        public const string DevLoopOpened = "Dev loop abierto en una consola.";
-
-        // P1: cambiar version.
-        public const string ChangeVersionTitle = "Cambiar versión de GTABridge.VC";
-        public const string LabelCurrentVersion = "Versión actual";
-        public const string LabelNewVersion = "Nueva versión";
-        public const string Change = "Cambiar";
-        public const string Reload = "Recargar";
-        public const string VersionHintChange =
-            "1.* sigue la última 1.x; una versión exacta se fija en el .csproj.";
-        public const string VersionCatalogError = "No se pudo cargar el catálogo: ";
-        public const string VersionInvalid =
-            "La versión no es válida. Usa 1.* o una versión como 1.0.1.";
-        public const string VersionChangedTitle = "Versión cambiada";
-        public const string VersionChangedText =
-            "GTABridge.VC se ha fijado en {0} (resuelta: {1}).\n\n" +
-            "Compila y despliega para aplicar el cambio.";
-        public const string VersionNotChanged = "GTABridge.VC ya estaba en {0} (resuelta: {1}).";
+        public static string AppTitle => Localization.T("AppTitle");
+        public static string New => Localization.T("New");
+        public static string AddExisting => Localization.T("AddExisting");
+        public static string Build => Localization.T("Build");
+        public static string Deploy => Localization.T("Deploy");
+        public static string BuildAndDeploy => Localization.T("BuildAndDeploy");
+        public static string Play => Localization.T("Play");
+        public static string DevLoop => Localization.T("DevLoop");
+        public static string ChangeVersion => Localization.T("ChangeVersion");
+        public static string OpenFolder => Localization.T("OpenFolder");
+        public static string OpenEditor => Localization.T("OpenEditor");
+        public static string Remove => Localization.T("Remove");
+        public static string Settings => Localization.T("Settings");
+        public static string Updates => Localization.T("Updates");
+        public static string Cancel => Localization.T("Cancel");
+        public static string Create => Localization.T("Create");
+        public static string Browse => Localization.T("Browse");
+        public static string Save => Localization.T("Save");
+        public static string Close => Localization.T("Close");
+        public static string SelectProject => Localization.T("SelectProject");
+        public static string ColumnName => Localization.T("ColumnName");
+        public static string ColumnFolder => Localization.T("ColumnFolder");
+        public static string ColumnVersion => Localization.T("ColumnVersion");
+        public static string ColumnDeployed => Localization.T("ColumnDeployed");
+        public static string ColumnLastBuild => Localization.T("ColumnLastBuild");
+        public static string TabProjects => Localization.T("TabProjects");
+        public static string TabGame => Localization.T("TabGame");
+        public static string OutputTitle => Localization.T("OutputTitle");
+        public static string Ready => Localization.T("Ready");
+        public static string Working => Localization.T("Working");
+        public static string Cancelled => Localization.T("Cancelled");
+        public static string NoSdk => Localization.T("NoSdk");
+        public static string SdkDetecting => Localization.T("SdkDetecting");
+        public static string SdkVersion => Localization.T("SdkVersion");
+        public static string NewProjectTitle => Localization.T("NewProjectTitle");
+        public static string SettingsTitle => Localization.T("SettingsTitle");
+        public static string LabelName => Localization.T("LabelName");
+        public static string LabelAuthor => Localization.T("LabelAuthor");
+        public static string LabelParent => Localization.T("LabelParent");
+        public static string LabelGame => Localization.T("LabelGame");
+        public static string LabelGameKind => Localization.T("LabelGameKind");
+        public static string LabelVersion => Localization.T("LabelVersion");
+        public static string LabelSummary => Localization.T("LabelSummary");
+        public static string LabelDefaultGame => Localization.T("LabelDefaultGame");
+        public static string LabelEditor => Localization.T("LabelEditor");
+        public static string LabelEditorPath => Localization.T("LabelEditorPath");
+        public static string Detect => Localization.T("Detect");
+        public static string LabelSample => Localization.T("LabelSample");
+        public static string LabelTheme => Localization.T("LabelTheme");
+        public static string LabelLanguage => Localization.T("LabelLanguage");
+        public static string EditorAuto => Localization.T("EditorAuto");
+        public static string EditorVsCode => Localization.T("EditorVsCode");
+        public static string EditorVisualStudio => Localization.T("EditorVisualStudio");
+        public static string EditorZed => Localization.T("EditorZed");
+        public static string EditorCustom => Localization.T("EditorCustom");
+        public static string EditorExplorer => Localization.T("EditorExplorer");
+        public static string EditorPathHint => Localization.T("EditorPathHint");
+        public static string EditorPathRequired => Localization.T("EditorPathRequired");
+        public static string EditorNotDetected => Localization.T("EditorNotDetected");
+        public static string BrowseGameFolder => Localization.T("BrowseGameFolder");
+        public static string BrowseEditorTitle => Localization.T("BrowseEditorTitle");
+        public static string BrowseEditorFilter => Localization.T("BrowseEditorFilter");
+        public static string ShowConsole => Localization.T("ShowConsole");
+        public static string ThemeHint => Localization.T("ThemeHint");
+        public static string LanguageHint => Localization.T("LanguageHint");
+        public static string BrowseGameAccessible => Localization.T("BrowseGameAccessible");
+        public static string BrowseEditorAccessible => Localization.T("BrowseEditorAccessible");
+        public static string DetectEditorAccessible => Localization.T("DetectEditorAccessible");
+        public static string LatestVersion => Localization.T("LatestVersion");
+        public static string ManualVersionHint => Localization.T("ManualVersionHint");
+        public static string GameFolderHint => Localization.T("GameFolderHint");
+        public static string ConfirmRemoveTitle => Localization.T("ConfirmRemoveTitle");
+        public static string ConfirmRemove => Localization.T("ConfirmRemove");
+        public static string GameRunningTitle => Localization.T("GameRunningTitle");
+        public static string GameRunningDeploy => Localization.T("GameRunningDeploy");
+        public static string CreateDoneTitle => Localization.T("CreateDoneTitle");
+        public static string CreateDoneButtons => Localization.T("CreateDoneButtons");
+        public static string GameFolderPrefix => Localization.T("GameFolderPrefix");
+        public static string PluginsFolderPrefix => Localization.T("PluginsFolderPrefix");
+        public static string NoGame => Localization.T("NoGame");
+        public static string NoLogs => Localization.T("NoLogs");
+        public static string NoLogsFolder => Localization.T("NoLogsFolder");
+        public static string NoPlugins => Localization.T("NoPlugins");
+        public static string OnlyCompiledPlugins => Localization.T("OnlyCompiledPlugins");
+        public static string Refresh => Localization.T("Refresh");
+        public static string Enable => Localization.T("Enable");
+        public static string Disable => Localization.T("Disable");
+        public static string EnableDisable => Localization.T("EnableDisable");
+        public static string OpenGameFolder => Localization.T("OpenGameFolder");
+        public static string OpenLogs => Localization.T("OpenLogs");
+        public static string Follow => Localization.T("Follow");
+        public static string ColumnPlugin => Localization.T("ColumnPlugin");
+        public static string ColumnState => Localization.T("ColumnState");
+        public static string ColumnSize => Localization.T("ColumnSize");
+        public static string ColumnModified => Localization.T("ColumnModified");
+        public static string PluginEnabled => Localization.T("PluginEnabled");
+        public static string PluginDisabled => Localization.T("PluginDisabled");
+        public static string ToggleGameRunningTitle => Localization.T("ToggleGameRunningTitle");
+        public static string ToggleGameRunning => Localization.T("ToggleGameRunning");
+        public static string ToggleFailed => Localization.T("ToggleFailed");
+        public static string GameNotResolved => Localization.T("GameNotResolved");
+        public static string LogReadError => Localization.T("LogReadError");
+        public static string SummaryEmpty => Localization.T("SummaryEmpty");
+        public static string SummaryLine => Localization.T("SummaryLine");
+        public static string SummaryLoaded => Localization.T("SummaryLoaded");
+        public static string DevLoopGameRunningTitle => Localization.T("DevLoopGameRunningTitle");
+        public static string DevLoopGameRunning => Localization.T("DevLoopGameRunning");
+        public static string DevLoopOpened => Localization.T("DevLoopOpened");
+        public static string ChangeVersionTitle => Localization.T("ChangeVersionTitle");
+        public static string LabelCurrentVersion => Localization.T("LabelCurrentVersion");
+        public static string LabelNewVersion => Localization.T("LabelNewVersion");
+        public static string Change => Localization.T("Change");
+        public static string Reload => Localization.T("Reload");
+        public static string VersionHintChange => Localization.T("VersionHintChange");
+        public static string VersionCatalogError => Localization.T("VersionCatalogError");
+        public static string VersionInvalid => Localization.T("VersionInvalid");
+        public static string VersionChangedTitle => Localization.T("VersionChangedTitle");
+        public static string VersionChangedText => Localization.T("VersionChangedText");
+        public static string VersionNotChanged => Localization.T("VersionNotChanged");
+        public static string ThemeLight => Localization.T("ThemeLight");
+        public static string ThemeDark => Localization.T("ThemeDark");
+        public static string LanguageSpanish => Localization.T("LanguageSpanish");
+        public static string LanguageEnglish => Localization.T("LanguageEnglish");
+        public static string SettingsSaved => Localization.T("SettingsSaved");
+        public static string UpdatesTitle => Localization.T("UpdatesTitle");
+        public static string CheckingUpdates => Localization.T("CheckingUpdates");
+        public static string UpdateUpToDate => Localization.T("UpdateUpToDate");
+        public static string UpdateAvailable => Localization.T("UpdateAvailable");
+        public static string UpdateAvailableNoCurrent => Localization.T("UpdateAvailableNoCurrent");
+        public static string UpdateFailed => Localization.T("UpdateFailed");
+        public static string UpdateUnknown => Localization.T("UpdateUnknown");
+        public static string UpdateStatus => Localization.T("UpdateStatus");
+        public static string SampleEmpty => Localization.T("SampleEmpty");
+        public static string SampleMission => Localization.T("SampleMission");
+        public static string SampleVehicle => Localization.T("SampleVehicle");
+        public static string SampleHud => Localization.T("SampleHud");
+        public static string SampleHint => Localization.T("SampleHint");
+        public static string Added => Localization.T("Added");
+        public static string ProjectRemoved => Localization.T("ProjectRemoved");
+        public static string GameLaunched => Localization.T("GameLaunched");
+        public static string BuildFailedNoLocalProps => Localization.T("BuildFailedNoLocalProps");
+        public static string GameAlreadyRunning => Localization.T("GameAlreadyRunning");
+        public static string GameFolderUnknown => Localization.T("GameFolderUnknown");
+        public static string BuildFailed => Localization.T("BuildFailed");
+        public static string ResumeFailed => Localization.T("ResumeFailed");
+        public static string AddFailed => Localization.T("AddFailed");
+        public static string OpenFolderFailed => Localization.T("OpenFolderFailed");
+        public static string OpenEditorFailed => Localization.T("OpenEditorFailed");
+        public static string ClosingGame => Localization.T("ClosingGame");
+        public static string GameRelaunched => Localization.T("GameRelaunched");
+        public static string BuildOk => Localization.T("BuildOk");
+        public static string Error => Localization.T("Error");
+        public static string UnexpectedError => Localization.T("UnexpectedError");
+        public static string VersionPinned => Localization.T("VersionPinned");
+        public static string ChangeVersionTitleOperation => Localization.T("ChangeVersionTitleOperation");
+        public static string AddProjectFile => Localization.T("AddProjectFile");
+        public static string AddProjectFolder => Localization.T("AddProjectFolder");
+        public static string CsprojFilter => Localization.T("CsprojFilter");
+        public static string FolderWithOneCsproj => Localization.T("FolderWithOneCsproj");
+        public static string ErrorPrefix => Localization.T("ErrorPrefix");
+        public static string Yes => Localization.T("Yes");
+        public static string No => Localization.T("No");
     }
 }

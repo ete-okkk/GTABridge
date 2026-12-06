@@ -30,6 +30,7 @@ namespace GTABridge.Studio
         private TextBox _game;
         private ComboBox _gameChoice;
         private ComboBox _versions;
+        private ComboBox _sample;
         private TextBox _summary;
         private TextBox _log;
         private Label _progressLabel;
@@ -58,6 +59,7 @@ namespace GTABridge.Studio
 
             BuildUi();
             ApplyDefaults();
+            ThemeManager.Apply(this, _settings.Theme);
         }
 
         public bool ElevationLaunched { get; private set; }
@@ -67,7 +69,7 @@ namespace GTABridge.Studio
         {
             Text = Strings.NewProjectTitle;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(840, 760);
+            ClientSize = new Size(840, 800);
             MinimumSize = new Size(720, 620);
             Font = new Font("Segoe UI", 9f);
             ShowInTaskbar = false;
@@ -128,6 +130,19 @@ namespace GTABridge.Studio
             AddField(fields, Strings.LabelGame, _game, BrowseGame);
             AddField(fields, Strings.LabelGameKind, _gameChoice, null);
             AddField(fields, Strings.LabelVersion, _versions, null);
+
+            _sample = new ComboBox
+            {
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                AccessibleName = Strings.LabelSample
+            };
+            foreach (SampleInfo sample in Samples.All)
+                _sample.Items.Add(new SampleChoice(sample, Localization.T(sample.NameKey)));
+            _sample.SelectedIndex = 0;
+            _sample.SelectedIndexChanged += (s, e) => UpdateSummary();
+            AddField(fields, Strings.LabelSample, _sample, null);
+            _inputs.Add(_sample);
 
             var summaryLabel = new Label
             {
@@ -294,6 +309,7 @@ namespace GTABridge.Studio
                 _parent.Text = _resume.ParentDirectory;
                 _game.Text = _resume.GameFolder;
                 _versions.Text = _resume.UsesLatestVersion ? Strings.LatestVersion : _resume.VersionSpec;
+                SelectSample(_resume.SampleId);
                 _name.ReadOnly = true;
                 _parent.ReadOnly = true;
             }
@@ -396,8 +412,7 @@ namespace GTABridge.Studio
             }
         }
 
-        private string ReadVersionSpec()
-        {
+        private string ReadVersionSpec()        {
             string text = _versions.Text.Trim();
             if (string.IsNullOrEmpty(text)
                 || text.Equals(Strings.LatestVersion, StringComparison.OrdinalIgnoreCase)
@@ -439,6 +454,9 @@ namespace GTABridge.Studio
             builder.AppendLine("dotnet new gtabridge-plugin -n " + name +
                 " --Author \"" + author + "\" -o \"" + target + "\"");
             builder.AppendLine(target + "\\" + name + ".csproj: GTABridge.VC -> " + spec);
+            string sampleId = SelectedSampleId();
+            if (!string.IsNullOrEmpty(sampleId) && sampleId != Samples.Empty)
+                builder.AppendLine(target + "\\" + Samples.FileName + ": ejemplo '" + sampleId + "'");
             builder.AppendLine("local.props -> " + plugins);
             builder.Append("dotnet build \"" + target + "\\" + name +
                 ".csproj\" -t:Deploy -v:minimal");
@@ -454,8 +472,49 @@ namespace GTABridge.Studio
                 Author = _author.Text.Trim(),
                 ParentDirectory = Environment.ExpandEnvironmentVariables(_parent.Text.Trim()).Trim('"'),
                 GameFolder = Environment.ExpandEnvironmentVariables(_game.Text.Trim()).Trim('"'),
-                VersionSpec = ReadVersionSpec()
+                VersionSpec = ReadVersionSpec(),
+                SampleId = SelectedSampleId()
             };
+        }
+
+        private string SelectedSampleId()
+        {
+            var choice = _sample == null ? null : _sample.SelectedItem as SampleChoice;
+            return choice == null ? Samples.Empty : choice.Sample.Id;
+        }
+
+        private void SelectSample(string id)
+        {
+            if (_sample == null)
+                return;
+
+            for (int i = 0; i < _sample.Items.Count; i++)
+            {
+                var choice = _sample.Items[i] as SampleChoice;
+                if (choice != null && string.Equals(choice.Sample.Id, id, StringComparison.Ordinal))
+                {
+                    _sample.SelectedIndex = i;
+                    return;
+                }
+            }
+        }
+
+        private sealed class SampleChoice
+        {
+            public SampleChoice(SampleInfo sample, string text)
+            {
+                Sample = sample;
+                Text = text;
+            }
+
+            public SampleInfo Sample { get; }
+
+            public string Text { get; }
+
+            public override string ToString()
+            {
+                return Text;
+            }
         }
 
         private async Task StartCreateAsync()

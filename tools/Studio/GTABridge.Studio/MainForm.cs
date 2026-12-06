@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -33,11 +34,14 @@ namespace GTABridge.Studio
         private ContextMenuStrip _addExistingMenu;
         private bool _busy;
         private bool _loaded;
+        private bool _wired;
+        private StudioLanguage _uiLanguage = StudioLanguage.Spanish;
 
         public MainForm(StudioOptions options)
         {
             _options = options ?? new StudioOptions();
             BuildUi();
+            ThemeManager.Apply(this, StudioTheme.Light);
         }
 
         private void BuildUi()
@@ -68,6 +72,7 @@ namespace GTABridge.Studio
             AddButton(toolbar, Strings.OpenFolder, OnOpenFolder);
             AddButton(toolbar, Strings.OpenEditor, OnOpenEditor);
             AddButton(toolbar, Strings.ChangeVersion, OnChangeVersion);
+            AddButton(toolbar, Strings.Updates, OnCheckUpdates);
             AddButton(toolbar, Strings.Remove, OnRemove);
             AddButton(toolbar, Strings.Settings, OnSettings);
 
@@ -153,7 +158,7 @@ namespace GTABridge.Studio
             };
 
             var statusStrip = new StatusStrip();
-            _sdkStatus = new ToolStripStatusLabel("SDK de .NET: detectando...");
+            _sdkStatus = new ToolStripStatusLabel(Strings.SdkDetecting);
             _status = new ToolStripStatusLabel(Strings.Ready) { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
             statusStrip.Items.Add(_sdkStatus);
             statusStrip.Items.Add(_status);
@@ -162,9 +167,14 @@ namespace GTABridge.Studio
             Controls.Add(toolbar);
             Controls.Add(statusStrip);
 
-            // SplitterDistance necesita un tamano real; se fija al mostrarse.
-            Shown += (s, e) => _split.SplitterDistance = Math.Max(200, (int)(_split.Height * 0.55));
-            FormClosing += OnFormClosing;
+            if (!_wired)
+            {
+                _wired = true;
+
+                // SplitterDistance necesita un tamano real; se fija al mostrarse.
+                Shown += (s, e) => _split.SplitterDistance = Math.Max(200, (int)(_split.Height * 0.55));
+                FormClosing += OnFormClosing;
+            }
         }
 
         private Button AddButton(Control parent, string text, EventHandler handler)
@@ -191,6 +201,7 @@ namespace GTABridge.Studio
 
             string warning;
             _state = _store.Load(out warning);
+            ApplySettingsToUi();
             if (warning != null)
             {
                 Append(warning);
@@ -200,6 +211,7 @@ namespace GTABridge.Studio
 
             RefreshList();
             await UpdateSdkStatusAsync();
+            await CheckUpdatesAsync(false);
 
             if (!string.IsNullOrWhiteSpace(_options.ResumePath))
                 BeginInvoke(new Action(HandleResume));
@@ -213,7 +225,7 @@ namespace GTABridge.Studio
                 Version version = await service.GetSdkVersionAsync(null, CancellationToken.None);
                 if (IsDisposed)
                     return;
-                _sdkStatus.Text = "SDK de .NET " + version;
+                _sdkStatus.Text = string.Format(Strings.SdkVersion, version);
             }
             catch (Exception)
             {
@@ -222,8 +234,61 @@ namespace GTABridge.Studio
             }
         }
 
-        private void HandleResume()
+        /// <summary>Aplica idioma y tema guardados; reconstruye la ventana si cambia el idioma.</summary>
+        private void ApplySettingsToUi()
         {
+            Localization.Current = _state.Settings.Language;
+            if (_uiLanguage != _state.Settings.Language)
+            {
+                _uiLanguage = _state.Settings.Language;
+                RebuildUi();
+            }
+
+            ThemeManager.Apply(this, _state.Settings.Theme);
+        }
+
+        /// <summary>
+        /// Vuelve a construir la ventana con el idioma activo. Los controles se recrean y los
+        /// manejadores se enganchan de nuevo en <see cref="BuildUi"/>; el estado no se toca.
+        /// </summary>
+        private void RebuildUi()
+        {
+            // BuildUi vuelve a fijar el tamano; se conserva el que tenia la ventana.
+            Rectangle bounds = Bounds;
+
+            SuspendLayout();
+            try
+            {
+                var old = new Control[Controls.Count];
+                Controls.CopyTo(old, 0);
+                Controls.Clear();
+
+                foreach (Control control in old)
+                    control.Dispose();
+
+                _actionControls.Clear();
+                if (_addExistingMenu != null)
+                {
+                    _addExistingMenu.Dispose();
+                    _addExistingMenu = null;
+                }
+
+                BuildUi();
+                Bounds = bounds;
+            }
+            finally
+            {
+                ResumeLayout(true);
+            }
+
+            if (_split != null && _split.Height > 200)
+                _split.SplitterDistance = Math.Max(200, (int)(_split.Height * 0.55));
+
+            if (_loaded)
+                RefreshList();
+        }
+
+        private void HandleResume()        {
             CreatePluginRequest request;
             try
             {
@@ -231,7 +296,7 @@ namespace GTABridge.Studio
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo reanudar la creacion: " + ex.Message,
+                MessageBox.Show(this, Strings.ResumeFailed + ex.Message,
                     Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -280,7 +345,7 @@ namespace GTABridge.Studio
                         ? details.ProjectDirectory
                         : Path.GetDirectoryName(entry.CsprojPath));
                     item.SubItems.Add(details != null ? details.PinnedVersion ?? "?" : "?");
-                    item.SubItems.Add(details != null && details.IsDeployed ? "Si" : "No");
+                    item.SubItems.Add(details != null && details.IsDeployed ? Strings.Yes : Strings.No);
                     item.SubItems.Add(entry.LastBuildUtc.HasValue
                         ? entry.LastBuildUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
                         : "-");
@@ -408,9 +473,9 @@ namespace GTABridge.Studio
             if (_addExistingMenu == null)
             {
                 _addExistingMenu = new ContextMenuStrip();
-                _addExistingMenu.Items.Add("Proyecto (*.csproj)...", null,
+                _addExistingMenu.Items.Add(Strings.AddProjectFile, null,
                     (s, a) => AddExistingFromFile());
-                _addExistingMenu.Items.Add("Carpeta del proyecto...", null,
+                _addExistingMenu.Items.Add(Strings.AddProjectFolder, null,
                     (s, a) => AddExistingFromFolder());
             }
 
@@ -426,7 +491,7 @@ namespace GTABridge.Studio
             using (var dialog = new OpenFileDialog
             {
                 Title = Strings.AddExisting,
-                Filter = "Proyecto de C# (*.csproj)|*.csproj|Todos los archivos (*.*)|*.*",
+                Filter = Strings.CsprojFilter,
                 CheckFileExists = true
             })
             {
@@ -439,7 +504,7 @@ namespace GTABridge.Studio
         {
             using (var dialog = new FolderBrowserDialog
             {
-                Description = "Carpeta que contiene un unico .csproj"
+                Description = Strings.FolderWithOneCsproj
             })
             {
                 if (dialog.ShowDialog(this) == DialogResult.OK)
@@ -465,7 +530,7 @@ namespace GTABridge.Studio
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo anadir el proyecto: " + ex.Message,
+                MessageBox.Show(this, Strings.AddFailed + ex.Message,
                     Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -502,7 +567,7 @@ namespace GTABridge.Studio
                 if (game == null)
                 {
                     MessageBox.Show(this,
-                        "El proyecto no tiene local.props y no hay carpeta de juego en Ajustes.",
+                        Strings.BuildFailedNoLocalProps,
                         Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -514,7 +579,7 @@ namespace GTABridge.Studio
                     if (answer != DialogResult.Yes)
                         return;
 
-                    Append("Cerrando GTA Vice City...");
+                    Append(Strings.ClosingGame);
                     GameInstall.CloseGame(TimeSpan.FromSeconds(5));
                     relaunch = true;
                 }
@@ -530,7 +595,7 @@ namespace GTABridge.Studio
                 if (!result.Succeeded)
                 {
                     throw new StudioException(
-                        "El build fallo (codigo " + result.ExitCode + ").\n" +
+                        string.Format(Strings.BuildFailed, result.ExitCode, string.Empty) +
                         DotnetProjectService.Tail(result.CombinedOutput));
                 }
 
@@ -541,12 +606,12 @@ namespace GTABridge.Studio
                     _store.Save(_state);
                 }
 
-                progress.Report("OK en " + result.Duration.TotalSeconds.ToString("0.0") + " s");
+                progress.Report(string.Format(Strings.BuildOk, result.Duration.TotalSeconds.ToString("0.0")));
 
                 if (relaunch && game != null)
                 {
                     GameInstall.Launch(game, _state.Settings.ShowConsole);
-                    progress.Report("Juego relanzado.");
+                    progress.Report(Strings.GameRelaunched);
                 }
             });
         }
@@ -567,7 +632,7 @@ namespace GTABridge.Studio
             if (game == null)
             {
                 MessageBox.Show(this,
-                    "No se conoce la carpeta del juego. Comprueba el local.props del proyecto o Ajustes.",
+                    Strings.GameFolderUnknown,
                     Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -580,7 +645,7 @@ namespace GTABridge.Studio
             }
 
             GameInstall.Launch(game, _state.Settings.ShowConsole);
-            _status.Text = "Juego lanzado.";
+            _status.Text = Strings.GameLaunched;
             if (_tabs.SelectedTab == _gamePage)
                 _gameTab.RefreshAll();
         }
@@ -658,7 +723,7 @@ namespace GTABridge.Studio
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo abrir la carpeta: " + ex.Message,
+                MessageBox.Show(this, Strings.OpenFolderFailed + ex.Message,
                     Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -681,7 +746,7 @@ namespace GTABridge.Studio
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo abrir el editor: " + ex.Message,
+                MessageBox.Show(this, Strings.OpenEditorFailed + ex.Message,
                     Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -705,7 +770,7 @@ namespace GTABridge.Studio
             _store.Remove(_state, entry.CsprojPath);
             _store.Save(_state);
             RefreshList();
-            _status.Text = "Proyecto quitado de la lista.";
+            _status.Text = Strings.ProjectRemoved;
         }
 
         private void OnSettings(object sender, EventArgs e)
@@ -713,12 +778,132 @@ namespace GTABridge.Studio
             using (var dialog = new SettingsForm(_state.Settings))
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    // La vista previa del tema se aplico al dialogo; la ventana vuelve al suyo.
+                    ThemeManager.Apply(this, _state.Settings.Theme);
                     return;
+                }
 
                 dialog.ApplyTo(_state.Settings);
                 _store.Save(_state);
+                ApplySettingsToUi();
                 RefreshList();
-                _status.Text = "Ajustes guardados.";
+                _status.Text = Strings.SettingsSaved;
+            }
+        }
+
+        private async void OnCheckUpdates(object sender, EventArgs e)
+        {
+            await CheckUpdatesAsync(true);
+        }
+
+        /// <summary>
+        /// Comprueba la ultima version publicada de GTABridge.VC en nuget.org. En segundo plano
+        /// solo pinta el aviso en la barra; a mano abre el dialogo y ofrece la pagina del paquete.
+        /// </summary>
+        private async Task CheckUpdatesAsync(bool manual)
+        {
+            if (manual)
+                _status.Text = Strings.CheckingUpdates;
+
+            string latest;
+            try
+            {
+                VersionCatalogResult result = await _catalog.GetVersionsAsync();
+                if (IsDisposed)
+                    return;
+                latest = result.LatestOneX;
+            }
+            catch (Exception ex)
+            {
+                if (IsDisposed)
+                    return;
+
+                if (manual)
+                {
+                    MessageBox.Show(this, string.Format(Strings.UpdateFailed, ex.Message),
+                        Strings.UpdatesTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+
+                return;
+            }
+
+            if (string.IsNullOrEmpty(latest))
+            {
+                if (manual)
+                {
+                    MessageBox.Show(this, Strings.UpdateUnknown, Strings.UpdatesTitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
+                return;
+            }
+
+            string current = KnownPinnedVersion();
+            bool newer = PackageVersions.IsNewer(latest, current);
+
+            if (!manual)
+            {
+                if (newer)
+                    _status.Text = string.Format(Strings.UpdateStatus, latest);
+                return;
+            }
+
+            string message = current == null
+                ? string.Format(Strings.UpdateAvailableNoCurrent, latest)
+                : (newer
+                    ? string.Format(Strings.UpdateAvailable, latest, current)
+                    : string.Format(Strings.UpdateUpToDate, latest));
+
+            DialogResult answer = MessageBox.Show(this, message, Strings.UpdatesTitle,
+                newer || current == null ? MessageBoxButtons.YesNo : MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            if (answer == DialogResult.Yes)
+                OpenPackagePage();
+        }
+
+        /// <summary>Mayor version exacta conocida entre los proyectos y el historial.</summary>
+        private string KnownPinnedVersion()
+        {
+            var versions = new List<string>();
+
+            foreach (ProjectEntry entry in _state.Projects)
+            {
+                try
+                {
+                    ProjectDetails details = ProjectInspector.Inspect(entry.CsprojPath, _state.Settings);
+                    if (details != null && !string.IsNullOrWhiteSpace(details.PinnedVersion)
+                        && details.PinnedVersion != "1.*")
+                    {
+                        versions.Add(details.PinnedVersion);
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            if (_state.Settings.LastKnownVersions != null)
+                versions.AddRange(_state.Settings.LastKnownVersions);
+
+            versions.RemoveAll(v => string.IsNullOrWhiteSpace(v) || v.IndexOf('-') >= 0);
+            return PackageVersions.SortDescending(versions).FirstOrDefault();
+        }
+
+        private void OpenPackagePage()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "https://www.nuget.org/packages/" + PackageVersions.PackageId + "/",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception)
+            {
+                // Sin navegador asociado no hay nada mas que hacer.
             }
         }
 
@@ -754,8 +939,8 @@ namespace GTABridge.Studio
             {
                 if (!IsDisposed)
                 {
-                    Append("ERROR: " + ex.Message);
-                    _status.Text = "Error";
+                    Append(Strings.ErrorPrefix + ex.Message);
+                    _status.Text = Strings.Error;
                     MessageBox.Show(this, ex.Message, Strings.AppTitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
@@ -764,8 +949,8 @@ namespace GTABridge.Studio
             {
                 if (!IsDisposed)
                 {
-                    Append("ERROR inesperado: " + ex);
-                    _status.Text = "Error";
+                    Append(Strings.UnexpectedError + ex);
+                    _status.Text = Strings.Error;
                     MessageBox.Show(this, ex.ToString(), Strings.AppTitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }

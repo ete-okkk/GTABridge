@@ -48,8 +48,8 @@ y sus métodos llaman a las funciones del binario.
 - Descartado por decisión: hot-reload real (sin AppDomain aislado no se puede recargar un assembly;
   se usa `dev.ps1`), cierre de hooks en `ExitGame` y sustituir `EasyHook` (sin fallo medido).
   Detalle en [`PLAN.md`](PLAN.md) §1.1.
-- **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-05). **P0 y P1 implementados y
-  verificados**: `tools/Studio/` (Core net8 + GUI WinForms + 118 tests), `pack-studio.ps1`, CI y
+- **Prioridad actual:** **Fase 5 — GTABridge Studio** (2026-12-06). **P0, P1 y P2 implementados y
+  verificados**: `tools/Studio/` (Core net8 + GUI WinForms + 137 tests), `pack-studio.ps1`, CI y
   asset en `release.ps1`. P0 se probó en partida desde una instalación limpia (logs
   `gtabridge-2026-12-05_181703.log`, `_181850.log` y `_182344.log`; `version 1.0.1`, `hooks: 11`,
   `loaded Demo`/`MiPlugin`, ped/blip y `MissionScope('Demo') cerrado`). P1 añade la pestaña
@@ -57,7 +57,11 @@ y sus métodos llaman a las funciones del binario.
   `ERROR`/AV y resumen, **Dev loop** y **Cambiar versión** con rollback; verificado en la GUI con
   un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). La **0.2.1** corrige el
   `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
-  añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). La **documentación de la
+  añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). La **0.3.0** (P2) añade
+  **galería de ejemplos** (misión, vehículo y HUD con el `Plugin.cs` ya escrito), **comprobación de
+  actualizaciones** contra nuget.org, **tema claro/oscuro**, **idioma castellano/inglés** y la
+  persistencia de ambos en `projects.json`; página en `/studio/` con capturas reales. La
+  **documentación de la
   capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `/ref-comandos/`) con una
   introducción de tres o cuatro frases por clase y los **637** wrappers generados con descripción
   completa (resumen de tres o cuatro frases, parámetros y retorno) en
@@ -178,7 +182,7 @@ GTABridge.Smoke/            ← plugin de verificación en partida (GTABRIDGE_SM
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/congelados (fuera de .slnf; ver docs/herramientas.md)
 tools/Generator/          ← genera GTABridge/Generated desde tools/Generator/spec (net8, fuera de .slnf)
 tools/CommandGen/         ← genera el catálogo de GTABridge.Gameplay (nativos, enums, modelos, zonas, GXT)
-tools/Studio/             ← GTABridge Studio 0.2.1: Core (net8) + GUI WinForms (net8-windows) + tests
+tools/Studio/             ← GTABridge Studio 0.3.0: Core (net8) + GUI WinForms (net8-windows) + tests
 packaging/ templates/     ← paquetes NuGet GTABridge.VC + plantilla dotnet new
 docs/                     ← documentación (ver índice abajo); docs/web/ = web estática publicada
 Directory.Build.props/.targets ← net48/x86/C# 7.3/versión y target Deploy

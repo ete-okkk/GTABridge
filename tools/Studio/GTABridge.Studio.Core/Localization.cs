@@ -1,0 +1,298 @@
+using System;
+using System.Collections.Generic;
+
+namespace GTABridge.Studio.Core
+{
+    /// <summary>Idioma de la interfaz. Se guarda en <c>projects.json</c> con el resto de ajustes.</summary>
+    public enum StudioLanguage
+    {
+        Spanish = 0,
+        English = 1
+    }
+
+    /// <summary>Apariencia de la interfaz. Se guarda con el resto de ajustes.</summary>
+    public enum StudioTheme
+    {
+        Light = 0,
+        Dark = 1
+    }
+
+    /// <summary>
+    /// Textos de la UI en un solo sitio, con castellano e ingles. La 1.0.x salio solo en
+    /// espanol; el cambio de idioma de Studio usa esta tabla (docs/studio.md §13).
+    /// </summary>
+    public static class Localization
+    {
+        /// <summary>Idioma activo. La UI lo fija al arrancar desde los ajustes.</summary>
+        public static StudioLanguage Current { get; set; } = StudioLanguage.Spanish;
+
+        private static readonly Dictionary<string, string[]> Map =
+            new Dictionary<string, string[]>(StringComparer.Ordinal)
+            {
+                { "AppTitle", new[] { "GTABridge Studio 0.3.0", "GTABridge Studio 0.3.0" } },
+
+                // Barra de herramientas.
+                { "New", new[] { "Nuevo", "New" } },
+                { "AddExisting", new[] { "Añadir existente", "Add existing" } },
+                { "Build", new[] { "Compilar", "Build" } },
+                { "Deploy", new[] { "Desplegar", "Deploy" } },
+                { "BuildAndDeploy", new[] { "Compilar y desplegar", "Build and deploy" } },
+                { "Play", new[] { "Jugar", "Play" } },
+                { "DevLoop", new[] { "Dev loop", "Dev loop" } },
+                { "ChangeVersion", new[] { "Cambiar versión", "Change version" } },
+                { "OpenFolder", new[] { "Abrir carpeta", "Open folder" } },
+                { "OpenEditor", new[] { "Abrir en el editor", "Open in editor" } },
+                { "Remove", new[] { "Quitar", "Remove" } },
+                { "Settings", new[] { "Ajustes", "Settings" } },
+                { "Updates", new[] { "Actualizaciones", "Updates" } },
+
+                // Comunes.
+                { "Cancel", new[] { "Cancelar", "Cancel" } },
+                { "Create", new[] { "Crear", "Create" } },
+                { "Browse", new[] { "...", "..." } },
+                { "Save", new[] { "Guardar", "Save" } },
+                { "Close", new[] { "Cerrar", "Close" } },
+                { "SelectProject", new[] { "Selecciona un proyecto de la lista.", "Select a project from the list." } },
+
+                // Lista de proyectos.
+                { "ColumnName", new[] { "Nombre", "Name" } },
+                { "ColumnFolder", new[] { "Carpeta", "Folder" } },
+                { "ColumnVersion", new[] { "Versión", "Version" } },
+                { "ColumnDeployed", new[] { "Desplegado", "Deployed" } },
+                { "ColumnLastBuild", new[] { "Último build", "Last build" } },
+
+                // Pestanas.
+                { "TabProjects", new[] { "Proyectos", "Projects" } },
+                { "TabGame", new[] { "Juego", "Game" } },
+
+                // Salida.
+                { "OutputTitle", new[] { "Salida de dotnet", "dotnet output" } },
+                { "Ready", new[] { "Listo.", "Ready." } },
+                { "Working", new[] { "Trabajando...", "Working..." } },
+                { "Cancelled", new[] { "Cancelado por el usuario.", "Cancelled by the user." } },
+                { "NoSdk", new[] { "SDK de .NET no detectado", ".NET SDK not detected" } },
+                { "SdkDetecting", new[] { "SDK de .NET: detectando...", ".NET SDK: detecting..." } },
+                { "SdkVersion", new[] { "SDK de .NET {0}", ".NET SDK {0}" } },
+
+                // Asistente.
+                { "NewProjectTitle", new[] { "Nuevo plugin", "New plugin" } },
+                { "SettingsTitle", new[] { "Ajustes", "Settings" } },
+                { "LabelName", new[] { "Nombre", "Name" } },
+                { "LabelAuthor", new[] { "Autor", "Author" } },
+                { "LabelParent", new[] { "Carpeta padre", "Parent folder" } },
+                { "LabelGame", new[] { "Carpeta de GTA Vice City", "GTA Vice City folder" } },
+                { "LabelGameKind", new[] { "Juego", "Game" } },
+                { "LabelVersion", new[] { "Versión de GTABridge.VC", "GTABridge.VC version" } },
+                { "LabelSummary", new[] { "Comandos que se ejecutarán", "Commands that will run" } },
+                { "LabelDefaultGame", new[] { "Carpeta de GTA por defecto", "Default GTA folder" } },
+                { "LabelEditor", new[] { "Editor", "Editor" } },
+                { "LabelEditorPath", new[] { "Ejecutable", "Executable" } },
+                { "Detect", new[] { "Detectar", "Detect" } },
+                { "LabelSample", new[] { "Ejemplo", "Sample" } },
+                { "LabelTheme", new[] { "Tema", "Theme" } },
+                { "LabelLanguage", new[] { "Idioma", "Language" } },
+
+                // Editores.
+                { "EditorAuto", new[] { "Automático (VS Code, Visual Studio, Zed, Explorador)", "Automatic (VS Code, Visual Studio, Zed, Explorer)" } },
+                { "EditorVsCode", new[] { "Visual Studio Code", "Visual Studio Code" } },
+                { "EditorVisualStudio", new[] { "Visual Studio (2022/2026)", "Visual Studio (2022/2026)" } },
+                { "EditorZed", new[] { "Zed", "Zed" } },
+                { "EditorCustom", new[] { "Otro (ruta al .exe)", "Other (path to .exe)" } },
+                { "EditorExplorer", new[] { "Explorador de Windows", "Windows Explorer" } },
+                { "EditorPathHint", new[] {
+                    "Opcional: fija el .exe para abrir siempre con ese editor (Code.exe, devenv.exe, zed.exe…). Vacío = detección automática; «Otro» necesita ruta.",
+                    "Optional: pin the .exe to always open with that editor (Code.exe, devenv.exe, zed.exe…). Empty = automatic detection; «Other» needs a path." } },
+                { "EditorPathRequired", new[] { "El editor «Otro» necesita la ruta de un .exe.", "The «Other» editor needs the path to an .exe." } },
+                { "EditorNotDetected", new[] {
+                    "No se ha detectado el editor. Indica la ruta del .exe con el botón «...».",
+                    "The editor was not detected. Set the .exe path with the «...» button." } },
+                { "BrowseGameFolder", new[] { "Carpeta que contiene gta-vc.exe", "Folder containing gta-vc.exe" } },
+                { "BrowseEditorTitle", new[] { "Elegir el ejecutable del editor", "Choose the editor executable" } },
+                { "BrowseEditorFilter", new[] {
+                    "Ejecutables (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|Todos los archivos (*.*)|*.*",
+                    "Executables (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|All files (*.*)|*.*" } },
+                { "ShowConsole", new[] {
+                    "Mostrar la consola del SDK al lanzar el juego (GTABRIDGE_CONSOLE=1)",
+                    "Show the SDK console when launching the game (GTABRIDGE_CONSOLE=1)" } },
+                { "ThemeHint", new[] { "El tema se aplica al instante.", "The theme applies immediately." } },
+                { "LanguageHint", new[] { "El idioma se aplica al guardar.", "The language applies when you save." } },
+                { "BrowseGameAccessible", new[] { "Elegir la carpeta del juego", "Choose the game folder" } },
+                { "BrowseEditorAccessible", new[] { "Examinar el ejecutable del editor", "Browse the editor executable" } },
+                { "DetectEditorAccessible", new[] { "Detectar el ejecutable del editor", "Detect the editor executable" } },
+
+                // Version del paquete.
+                { "LatestVersion", new[] { "Última (1.*)", "Latest (1.*)" } },
+                { "ManualVersionHint", new[] { "Escribe 1.* o una versión como 1.0.1", "Type 1.* or a version like 1.0.1" } },
+                { "GameFolderHint", new[] { @"C:\Program Files (x86)\Grand Theft Auto Vice City", @"C:\Program Files (x86)\Grand Theft Auto Vice City" } },
+
+                // Confirmaciones.
+                { "ConfirmRemoveTitle", new[] { "Quitar de la lista", "Remove from list" } },
+                { "ConfirmRemove", new[] {
+                    "Se quita el proyecto de la lista de Studio. Los archivos no se borran. ¿Continuar?",
+                    "The project is removed from Studio's list. Files are not deleted. Continue?" } },
+                { "GameRunningTitle", new[] { "Juego abierto", "Game running" } },
+                { "GameRunningDeploy", new[] {
+                    "GTA Vice City está abierto y mantiene bloqueado el DLL del plugin.\n\n¿Quieres cerrarlo, desplegar y volver a lanzarlo? Guarda la partida antes.",
+                    "GTA Vice City is running and keeps the plugin DLL locked.\n\nClose it, deploy and relaunch? Save your game first." } },
+                { "CreateDoneTitle", new[] { "Plugin creado", "Plugin created" } },
+                { "CreateDoneButtons", new[] {
+                    "Sí = abrir en el editor\nNo = jugar\nCancelar = cerrar",
+                    "Yes = open in editor\nNo = play\nCancel = close" } },
+
+                // Pestana Juego.
+                { "GameFolderPrefix", new[] { "Juego: ", "Game: " } },
+                { "PluginsFolderPrefix", new[] { "Plugins: ", "Plugins: " } },
+                { "NoGame", new[] { "Selecciona un proyecto o configura la carpeta de GTA en Ajustes.", "Select a project or set the GTA folder in Settings." } },
+                { "NoLogs", new[] { "Todavía no hay logs. Arranca el juego una vez con GTABridge instalado.", "No logs yet. Run the game once with GTABridge installed." } },
+                { "NoLogsFolder", new[] { "Todavía no existe la carpeta de logs.", "The logs folder does not exist yet." } },
+                { "NoPlugins", new[] { "No hay plugins desplegados en esta carpeta.", "No plugins deployed in this folder." } },
+                { "OnlyCompiledPlugins", new[] {
+                    "Solo se listan los *.net.dll desplegados; las fuentes .cs que compila el loader no aparecen aquí.",
+                    "Only deployed *.net.dll files are listed; .cs sources compiled by the loader are not shown here." } },
+                { "Refresh", new[] { "Refrescar", "Refresh" } },
+                { "Enable", new[] { "Activar", "Enable" } },
+                { "Disable", new[] { "Desactivar", "Disable" } },
+                { "EnableDisable", new[] { "Activar/Desactivar", "Enable/Disable" } },
+                { "OpenGameFolder", new[] { "Abrir carpeta del juego", "Open game folder" } },
+                { "OpenLogs", new[] { "Abrir logs", "Open logs" } },
+                { "Follow", new[] { "Seguir", "Follow" } },
+                { "ColumnPlugin", new[] { "Plugin", "Plugin" } },
+                { "ColumnState", new[] { "Estado", "State" } },
+                { "ColumnSize", new[] { "Tamaño", "Size" } },
+                { "ColumnModified", new[] { "Modificado", "Modified" } },
+                { "PluginEnabled", new[] { "Activo", "Enabled" } },
+                { "PluginDisabled", new[] { "Desactivado", "Disabled" } },
+                { "ToggleGameRunningTitle", new[] { "Juego abierto", "Game running" } },
+                { "ToggleGameRunning", new[] {
+                    "GTA Vice City está abierto y mantiene el DLL bloqueado.\n\n¿Cerrarlo para activar/desactivar el plugin? Guarda la partida antes.",
+                    "GTA Vice City is running and keeps the DLL locked.\n\nClose it to enable/disable the plugin? Save your game first." } },
+                { "ToggleFailed", new[] { "No se pudo cambiar el plugin", "Could not change the plugin" } },
+                { "GameNotResolved", new[] { "No se pudo abrir la carpeta del juego: ", "Could not open the game folder: " } },
+                { "LogReadError", new[] { "No se pudo leer el log: ", "Could not read the log: " } },
+                { "SummaryEmpty", new[] { "El log no tiene todavía la cabecera del SDK.", "The log does not have the SDK header yet." } },
+                { "SummaryLine", new[] {
+                    "Última partida: {0} | fingerprint: {1} | hooks: {2} | plugins: {3}",
+                    "Last session: {0} | fingerprint: {1} | hooks: {2} | plugins: {3}" } },
+                { "SummaryLoaded", new[] { "Cargados: {0} | errores: {1} | avisos: {2}", "Loaded: {0} | errors: {1} | warnings: {2}" } },
+
+                // Dev loop.
+                { "DevLoopGameRunningTitle", new[] { "Juego abierto", "Game running" } },
+                { "DevLoopGameRunning", new[] {
+                    "GTA Vice City está abierto. dev.ps1 lo cerrará al guardar un cambio; guarda la partida antes.\n\n¿Abrir el Dev loop?",
+                    "GTA Vice City is running. dev.ps1 will close it when you save a change; save your game first.\n\nOpen the Dev loop?" } },
+                { "DevLoopOpened", new[] { "Dev loop abierto en una consola.", "Dev loop opened in a console." } },
+
+                // Cambiar version.
+                { "ChangeVersionTitle", new[] { "Cambiar versión de GTABridge.VC", "Change GTABridge.VC version" } },
+                { "LabelCurrentVersion", new[] { "Versión actual", "Current version" } },
+                { "LabelNewVersion", new[] { "Nueva versión", "New version" } },
+                { "Change", new[] { "Cambiar", "Change" } },
+                { "Reload", new[] { "Recargar", "Reload" } },
+                { "VersionHintChange", new[] { "1.* sigue la última 1.x; una versión exacta se fija en el .csproj.", "1.* follows the latest 1.x; an exact version is pinned in the .csproj." } },
+                { "VersionCatalogError", new[] { "No se pudo cargar el catálogo: ", "Could not load the catalog: " } },
+                { "VersionInvalid", new[] { "La versión no es válida. Usa 1.* o una versión como 1.0.1.", "Invalid version. Use 1.* or a version like 1.0.1." } },
+                { "VersionChangedTitle", new[] { "Versión cambiada", "Version changed" } },
+                { "VersionChangedText", new[] {
+                    "GTABridge.VC se ha fijado en {0} (resuelta: {1}).\n\nCompila y despliega para aplicar el cambio.",
+                    "GTABridge.VC is now pinned to {0} (resolved: {1}).\n\nBuild and deploy to apply the change." } },
+                { "VersionNotChanged", new[] { "GTABridge.VC ya estaba en {0} (resuelta: {1}).", "GTABridge.VC was already at {0} (resolved: {1})." } },
+
+                // Tema e idioma.
+                { "ThemeLight", new[] { "Claro", "Light" } },
+                { "ThemeDark", new[] { "Oscuro", "Dark" } },
+                { "LanguageSpanish", new[] { "Español", "Spanish" } },
+                { "LanguageEnglish", new[] { "Inglés", "English" } },
+                { "SettingsSaved", new[] { "Ajustes guardados.", "Settings saved." } },
+
+                // Actualizaciones.
+                { "UpdatesTitle", new[] { "Actualizaciones", "Updates" } },
+                { "CheckingUpdates", new[] { "Consultando nuget.org...", "Checking nuget.org..." } },
+                { "UpdateUpToDate", new[] { "GTABridge.VC {0} es la última versión publicada.", "GTABridge.VC {0} is the latest published version." } },
+                { "UpdateAvailable", new[] {
+                    "Hay una versión nueva de GTABridge.VC: {0} (tienes {1}).\n\n¿Abrir la página del paquete?",
+                    "A new GTABridge.VC version is available: {0} (you have {1}).\n\nOpen the package page?" } },
+                { "UpdateAvailableNoCurrent", new[] {
+                    "La última versión publicada de GTABridge.VC es {0}.\n\n¿Abrir la página del paquete?",
+                    "The latest published GTABridge.VC version is {0}.\n\nOpen the package page?" } },
+                { "UpdateFailed", new[] { "No se pudo comprobar la actualización: {0}", "Could not check for updates: {0}" } },
+                { "UpdateUnknown", new[] { "Sin conexión con nuget.org.", "No connection to nuget.org." } },
+                { "UpdateStatus", new[] { "Nueva versión de GTABridge.VC: {0}", "New GTABridge.VC version: {0}" } },
+
+                // Ejemplos.
+                { "SampleEmpty", new[] { "Vacío (plantilla tal cual)", "Empty (template as is)" } },
+                { "SampleMission", new[] { "Misión: ped armado, blip y limpieza", "Mission: armed ped, blip and cleanup" } },
+                { "SampleVehicle", new[] { "Vehículo: coche con blip", "Vehicle: car with blip" } },
+                { "SampleHud", new[] { "HUD: contador, texto y radar", "HUD: counter, text and radar" } },
+                { "SampleHint", new[] {
+                    "El ejemplo sustituye Plugin.cs por un script listo para compilar y jugar.",
+                    "The sample replaces Plugin.cs with a script ready to build and play." } },
+
+                // Mensajes varios de la ventana principal.
+                { "Added", new[] { "Añadido {0}", "Added {0}" } },
+                { "ProjectRemoved", new[] { "Proyecto quitado de la lista.", "Project removed from the list." } },
+                { "GameLaunched", new[] { "Juego lanzado.", "Game launched." } },
+                { "BuildFailedNoLocalProps", new[] {
+                    "El proyecto no tiene local.props y no hay carpeta de juego en Ajustes.",
+                    "The project has no local.props and there is no game folder in Settings." } },
+                { "GameAlreadyRunning", new[] { "GTA Vice City ya está abierto.", "GTA Vice City is already running." } },
+                { "GameFolderUnknown", new[] {
+                    "No se conoce la carpeta del juego. Comprueba el local.props del proyecto o Ajustes.",
+                    "The game folder is unknown. Check the project's local.props or Settings." } },
+                { "BuildFailed", new[] { "El build falló (código {0}).\n{1}", "The build failed (code {0}).\n{1}" } },
+                { "ResumeFailed", new[] { "No se pudo reanudar la creación: ", "Could not resume creation: " } },
+                { "AddFailed", new[] { "No se pudo añadir el proyecto: ", "Could not add the project: " } },
+                { "OpenFolderFailed", new[] { "No se pudo abrir la carpeta: ", "Could not open the folder: " } },
+                { "OpenEditorFailed", new[] { "No se pudo abrir el editor: ", "Could not open the editor: " } },
+                { "ClosingGame", new[] { "Cerrando GTA Vice City...", "Closing GTA Vice City..." } },
+                { "GameRelaunched", new[] { "Juego relanzado.", "Game relaunched." } },
+                { "BuildOk", new[] { "OK en {0} s", "OK in {0} s" } },
+                { "Error", new[] { "Error", "Error" } },
+                { "UnexpectedError", new[] { "ERROR inesperado: ", "Unexpected ERROR: " } },
+                { "VersionPinned", new[] { "Versión fijada: {0} (resuelta: {1})", "Version pinned: {0} (resolved: {1})" } },
+                { "ChangeVersionTitleOperation", new[] { "Cambiar versión: {0}", "Change version: {0}" } },
+                { "AddProjectFile", new[] { "Proyecto (*.csproj)...", "Project (*.csproj)..." } },
+                { "AddProjectFolder", new[] { "Carpeta del proyecto...", "Project folder..." } },
+                { "CsprojFilter", new[] { "Proyecto de C# (*.csproj)|*.csproj|Todos los archivos (*.*)|*.*", "C# project (*.csproj)|*.csproj|All files (*.*)|*.*" } },
+                { "FolderWithOneCsproj", new[] { "Carpeta que contiene un unico .csproj", "Folder containing a single .csproj" } },
+                { "ErrorPrefix", new[] { "ERROR: ", "ERROR: " } },
+                { "Yes", new[] { "Sí", "Yes" } },
+                { "No", new[] { "No", "No" } }
+            };
+
+        /// <summary>Todas las claves conocidas (para tests y diagnostico).</summary>
+        public static IEnumerable<string> Keys
+        {
+            get { return Map.Keys; }
+        }
+
+        public static bool Has(string key)
+        {
+            return key != null && Map.ContainsKey(key);
+        }
+
+        /// <summary>Texto de la clave en el idioma activo. Una clave desconocida devuelve la clave.</summary>
+        public static string T(string key)
+        {
+            string[] pair;
+            if (key == null || !Map.TryGetValue(key, out pair))
+                return key;
+
+            return Current == StudioLanguage.English ? pair[1] : pair[0];
+        }
+
+        /// <summary>Texto de la clave en un idioma concreto (tests y vista previa).</summary>
+        public static string T(string key, StudioLanguage language)
+        {
+            string[] pair;
+            if (key == null || !Map.TryGetValue(key, out pair))
+                return key;
+
+            return language == StudioLanguage.English ? pair[1] : pair[0];
+        }
+
+        public static string Format(string key, params object[] args)
+        {
+            return string.Format(T(key), args);
+        }
+    }
+}

@@ -29,9 +29,12 @@ usar la terminal, y el trabajo diario:
 - **Dev loop**: abre el `dev.ps1` del proyecto en una consola (Ctrl+C funciona).
 - **Cambiar version**: parchea el `.csproj`, restaura, verifica la version resuelta y revierte si
   falla.
+- **Galeria de ejemplos**: al crear un plugin se puede partir de un script ya escrito (mision,
+  vehiculo o HUD) en vez de la plantilla vacia.
+- **Actualizaciones**: consulta nuget.org y avisa cuando hay una version nueva de `GTABridge.VC`.
+- **Tema claro/oscuro e idioma castellano/ingles**, guardados en `projects.json`.
 
-P2 (pagina web, comprobacion de actualizaciones y galeria de ejemplos) queda pendiente. El editor y
-el debug con breakpoints siguen fuera por diseno.
+El editor y el debug con breakpoints siguen fuera por diseno.
 
 ## Instalar y abrir
 
@@ -44,8 +47,9 @@ el debug con breakpoints siguen fuera por diseno.
 
 ## Flujo rapido
 
-1. **Nuevo**: nombre, autor, carpeta padre, carpeta del juego y version del paquete. Si el proyecto
-   ya existe en disco, usa **Añadir existente** y elige el `.csproj` o su carpeta.
+1. **Nuevo**: nombre, autor, carpeta padre, carpeta del juego, version del paquete y **ejemplo**
+   (vacio, mision, vehiculo o HUD). Si el proyecto ya existe en disco, usa **Añadir existente** y
+   elige el `.csproj` o su carpeta.
 2. Studio instala la plantilla de la misma version, genera el proyecto, fija la version en el
    `.csproj`, escribe `local.props`, compila con `Deploy` y verifica la version resuelta.
 3. Al terminar puedes **abrir el editor** o **jugar**.
@@ -64,6 +68,15 @@ se lee del `local.props` de cada proyecto.
 2022/2026, Zed, el Explorador u otro ejecutable. Puedes fijar la ruta del `.exe` (`Code.exe`,
 `devenv.exe`, `zed.exe`...) para abrir siempre con ese; **Detectar** rellena la ruta instalada y
 `...` permite elegirla a mano.
+
+## Ajustes: tema, idioma y actualizaciones
+
+En **Ajustes** se elige el **tema** (claro u oscuro) y el **idioma** (castellano o ingles). El tema
+se aplica al instante; el idioma, al guardar, sin reiniciar. Ambos se guardan con la lista de
+proyectos en `%LOCALAPPDATA%\GTABridge\Studio\projects.json`, asi que se recuperan en el siguiente
+arranque. El boton **Actualizaciones** consulta la ultima version publicada de `GTABridge.VC` en
+nuget.org y ofrece abrir la pagina del paquete; al arrancar se comprueba en segundo plano y, si hay
+una nueva, se anuncia en la barra de estado.
 
 ## Pestana Juego
 

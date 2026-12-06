@@ -15,11 +15,14 @@ namespace GTABridge.Studio
         private Button _browseEditor;
         private Button _detectEditor;
         private CheckBox _console;
+        private ComboBox _theme;
+        private ComboBox _language;
 
         public SettingsForm(StudioSettings current)
         {
             _draft = Clone(current ?? new StudioSettings());
             BuildUi();
+            ThemeManager.Apply(this, _draft.Theme);
         }
 
         private static StudioSettings Clone(StudioSettings source)
@@ -30,6 +33,8 @@ namespace GTABridge.Studio
                 Editor = source.Editor,
                 EditorPath = source.EditorPath,
                 ShowConsole = source.ShowConsole,
+                Theme = source.Theme,
+                Language = source.Language,
                 LastKnownVersions = new System.Collections.Generic.List<string>(
                     source.LastKnownVersions ?? new System.Collections.Generic.List<string>())
             };
@@ -39,7 +44,7 @@ namespace GTABridge.Studio
         {
             Text = Strings.SettingsTitle;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(660, 260);
+            ClientSize = new Size(660, 400);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -50,7 +55,7 @@ namespace GTABridge.Studio
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 3,
-                RowCount = 5,
+                RowCount = 8,
                 Padding = new Padding(14, 14, 14, 6)
             };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -60,6 +65,9 @@ namespace GTABridge.Studio
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 40f));
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             _game = new TextBox
@@ -79,7 +87,7 @@ namespace GTABridge.Studio
             {
                 using (var dialog = new FolderBrowserDialog
                 {
-                    Description = "Carpeta que contiene gta-vc.exe",
+                    Description = Strings.BrowseGameFolder,
                     SelectedPath = Directory.Exists(_game.Text) ? _game.Text : string.Empty
                 })
                 {
@@ -134,14 +142,14 @@ namespace GTABridge.Studio
             {
                 Text = Strings.Browse,
                 Width = 34,
-                AccessibleName = "Examinar el ejecutable del editor"
+                AccessibleName = Strings.BrowseEditorAccessible
             };
             _browseEditor.Click += (s, e) => BrowseEditor();
             _detectEditor = new Button
             {
                 Text = Strings.Detect,
                 Width = 74,
-                AccessibleName = "Detectar el ejecutable del editor"
+                AccessibleName = Strings.DetectEditorAccessible
             };
             _detectEditor.Click += (s, e) => DetectEditorPath();
 
@@ -173,13 +181,66 @@ namespace GTABridge.Studio
 
             _console = new CheckBox
             {
-                Text = "Mostrar la consola del SDK al lanzar el juego (GTABRIDGE_CONSOLE=1)",
+                Text = Strings.ShowConsole,
                 Checked = _draft.ShowConsole,
                 AutoSize = true,
                 Margin = new Padding(3, 8, 3, 3)
             };
             table.Controls.Add(_console, 0, 4);
             table.SetColumnSpan(_console, 3);
+
+            var themeCaption = new Label
+            {
+                Text = Strings.LabelTheme,
+                AutoSize = true,
+                Margin = new Padding(3, 7, 8, 3)
+            };
+            _theme = new ComboBox
+            {
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                AccessibleName = Strings.LabelTheme
+            };
+            _theme.Items.Add(new Choice<StudioTheme>(StudioTheme.Light, Strings.ThemeLight));
+            _theme.Items.Add(new Choice<StudioTheme>(StudioTheme.Dark, Strings.ThemeDark));
+            SelectChoice(_theme, _draft.Theme);
+            _theme.SelectedIndexChanged += (s, e) =>
+            {
+                // Vista previa inmediata: el tema se aplica a este mismo dialogo.
+                ThemeManager.Apply(this, SelectedTheme());
+            };
+            table.Controls.Add(themeCaption, 0, 5);
+            table.Controls.Add(_theme, 1, 5);
+            table.SetColumnSpan(_theme, 2);
+
+            var languageCaption = new Label
+            {
+                Text = Strings.LabelLanguage,
+                AutoSize = true,
+                Margin = new Padding(3, 7, 8, 3)
+            };
+            _language = new ComboBox
+            {
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                AccessibleName = Strings.LabelLanguage
+            };
+            _language.Items.Add(new Choice<StudioLanguage>(StudioLanguage.Spanish, Strings.LanguageSpanish));
+            _language.Items.Add(new Choice<StudioLanguage>(StudioLanguage.English, Strings.LanguageEnglish));
+            SelectChoice(_language, _draft.Language);
+            table.Controls.Add(languageCaption, 0, 6);
+            table.Controls.Add(_language, 1, 6);
+            table.SetColumnSpan(_language, 2);
+
+            var languageHint = new Label
+            {
+                Text = Strings.LanguageHint,
+                AutoSize = true,
+                ForeColor = Color.DimGray,
+                Margin = new Padding(3, 4, 3, 0)
+            };
+            table.Controls.Add(languageHint, 0, 7);
+            table.SetColumnSpan(languageHint, 3);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(10, 6, 10, 6) };
             var save = new Button { Text = Strings.Save, Dock = DockStyle.Right, Width = 110 };
@@ -260,8 +321,8 @@ namespace GTABridge.Studio
         {
             using (var dialog = new OpenFileDialog
             {
-                Title = "Elegir el ejecutable del editor",
-                Filter = "Ejecutables (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|Todos los archivos (*.*)|*.*",
+                Title = Strings.BrowseEditorTitle,
+                Filter = Strings.BrowseEditorFilter,
                 CheckFileExists = true
             })
             {
@@ -345,12 +406,59 @@ namespace GTABridge.Studio
             return choice == null ? EditorKind.Auto : choice.Kind;
         }
 
+        private StudioTheme SelectedTheme()
+        {
+            var choice = _theme.SelectedItem as Choice<StudioTheme>;
+            return choice == null ? StudioTheme.Light : choice.Value;
+        }
+
+        private StudioLanguage SelectedLanguage()
+        {
+            var choice = _language.SelectedItem as Choice<StudioLanguage>;
+            return choice == null ? StudioLanguage.Spanish : choice.Value;
+        }
+
+        private static void SelectChoice<T>(ComboBox combo, T value)
+        {
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                var choice = combo.Items[i] as Choice<T>;
+                if (choice != null && Equals(choice.Value, value))
+                {
+                    combo.SelectedIndex = i;
+                    return;
+                }
+            }
+
+            combo.SelectedIndex = 0;
+        }
+
         public void ApplyTo(StudioSettings target)
         {
             target.DefaultGameFolder = _game.Text.Trim().Trim('"');
             target.Editor = SelectedEditor();
             target.EditorPath = CleanPath(_editorPath.Text);
             target.ShowConsole = _console.Checked;
+            target.Theme = SelectedTheme();
+            target.Language = SelectedLanguage();
+        }
+
+        private sealed class Choice<T>
+        {
+            public Choice(T value, string text)
+            {
+                Value = value;
+                Text = text;
+            }
+
+            public T Value { get; }
+
+            public string Text { get; }
+
+            public override string ToString()
+            {
+                return Text;
+            }
         }
 
         private sealed class EditorChoice

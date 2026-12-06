@@ -65,6 +65,17 @@ namespace GTABridge.Studio.Core
                 : null;
         }
 
+        /// <summary>True si <paramref name="candidate"/> es mas nueva que <paramref name="current"/>.</summary>
+        public static bool IsNewer(string candidate, string current)
+        {
+            if (string.IsNullOrWhiteSpace(candidate))
+                return false;
+            if (string.IsNullOrWhiteSpace(current))
+                return true;
+
+            return VersionComparer.Instance.Compare(candidate.Trim(), current.Trim()) > 0;
+        }
+
         public static IReadOnlyList<string> SortDescending(IEnumerable<string> versions)
         {
             return versions

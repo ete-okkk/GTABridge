@@ -1,0 +1,124 @@
+GTABridgeDocs.page({
+  id: 'studio',
+  group: 'guias',
+  title: 'GTABridge Studio',
+  order: 7,
+  summary: 'La app de escritorio: crear, compilar, desplegar y jugar un plugin con botones; galería de ejemplos, tema oscuro y dos idiomas.',
+  tags: ['studio', 'gui', 'escritorio', 'winforms', 'plantilla', 'galería', 'tema', 'oscuro', 'idioma', 'actualizaciones'],
+  body: `
+<h1>GTABridge Studio</h1>
+<p class="lead">Studio hace con botones lo que la CLI: <code>dotnet new</code>, <code>local.props</code>
+y <code>dotnet build -t:Deploy</code>. Además administra la lista de plugins, enseña el log de la
+última partida y comprueba si hay una versión nueva del SDK.</p>
+
+<figure>
+  <img src="{{REL}}assets/img/studio-light.png" alt="GTABridge Studio con un proyecto en la lista, la barra de acciones y la salida de dotnet.">
+  <figcaption>Ventana principal: proyectos, acciones y la salida de <code>dotnet</code>. El estado de
+  la barra inferior confirma el SDK detectado.</figcaption>
+</figure>
+
+<h2>Qué hace y qué no</h2>
+<table>
+  <thead><tr><th>Hace</th><th>No hace</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Crea un plugin desde la plantilla con nombre, autor, carpeta y versión del paquete.</td>
+      <td>No compila por su cuenta: ejecuta <code>dotnet</code> y muestra la salida.</td>
+    </tr>
+    <tr>
+      <td>Lista los proyectos, compila, despliega, lanza el juego y abre el editor.</td>
+      <td>No edita código ni carga los assemblies del plugin dentro de Studio.</td>
+    </tr>
+    <tr>
+      <td>Genera un proyecto <b>con un ejemplo ya escrito</b> (misión, vehículo o HUD).</td>
+      <td>No instala GTA Vice City ni soporta GTA III o San Andreas.</td>
+    </tr>
+    <tr>
+      <td>Activa y desactiva plugins con <code>.disabled</code> y sigue el log en vivo.</td>
+      <td>No sustituye a <code>dev.ps1</code>: no hay hot-reload real.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Requisitos</h2>
+<ul>
+  <li>Windows 10/11.</li>
+  <li><b>.NET SDK 8 o superior</b> en el <code>PATH</code> (Studio lanza <code>dotnet build</code>).</li>
+  <li>GTA Vice City <b>1.0 EN</b> instalado. Studio no lo instala ni lo distribuye.</li>
+  <li>Sin administrador, salvo que el juego esté en <code>Program Files</code>.</li>
+</ul>
+
+<h2>Instalar</h2>
+<ol>
+  <li>Descarga <code>GTABridge.Studio-&lt;versión&gt;.zip</code> del
+      <a href="https://github.com/ete-okkk/GTABridge/releases">release</a>.</li>
+  <li>Descomprímelo donde quieras y ejecuta <code>GTABridge.Studio.exe</code>.</li>
+  <li>La primera vez Windows puede avisar de que el ejecutable no está firmado (SmartScreen).</li>
+</ol>
+
+<h2>Crear un plugin</h2>
+<ol>
+  <li><b>Nuevo</b>: nombre, autor, carpeta padre y carpeta de GTA Vice City.</li>
+  <li>Elige la <b>versión de GTABridge.VC</b> (<code>1.*</code> sigue la última 1.x).</li>
+  <li>Elige un <b>ejemplo</b> (ver abajo) o deja «Vacío» para la plantilla tal cual.</li>
+  <li><b>Crear</b>: Studio instala la plantilla, genera el proyecto, fija la versión, escribe
+      <code>local.props</code>, compila con <code>Deploy</code> y comprueba la versión resuelta.</li>
+</ol>
+
+<h3>Galería de ejemplos</h3>
+<p>El ejemplo sustituye el <code>Plugin.cs</code> de la plantilla por un script que compila y se
+juega tal cual. Todos usan <code>Script</code>, <code>Wait.Frames</code> y una tecla que no choca
+con las habituales:</p>
+<table>
+  <thead><tr><th>Ejemplo</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><b>Misión</b></td><td><b>F9</b> crea un actor con M4 y blip amarillo; <code>MissionScope</code> lo limpia a los 15 s.</td></tr>
+    <tr><td><b>Vehículo</b></td><td><b>F9</b> crea un Infernus junto al jugador, con blip y limpieza.</td></tr>
+    <tr><td><b>HUD</b></td><td><b>F9</b> suma al contador, lo pinta y deja un mensaje; enciende el radar.</td></tr>
+  </tbody>
+</table>
+<p>Los tres cargan sus modelos con <code>Streaming.LoadModel</code> antes de crear nada y compilan
+contra el SDK sin dependencias extra.</p>
+
+<h2>Juego, Dev loop y versión</h2>
+<ul>
+  <li><b>Juego</b>: lista los <code>*.net.dll</code> desplegados, permite activarlos o desactivarlos
+      sin borrarlos y sigue el log con resaltado de <code>ERROR</code> y accesos directos.</li>
+  <li><b>Dev loop</b>: abre <code>dev.ps1</code> en una consola real. Si el juego está abierto,
+      avisa antes porque <code>dev.ps1</code> lo cierra al guardar.</li>
+  <li><b>Cambiar versión</b>: parchea el <code>.csproj</code>, lanza <code>restore</code>, verifica
+      con <code>dotnet list package</code> y hace <b>rollback</b> exacto si algo falla.</li>
+  <li><b>Actualizaciones</b>: consulta <code>nuget.org</code>; si hay una versión nueva, la anuncia
+      en la barra y ofrece abrir la página del paquete.</li>
+</ul>
+
+<h2>Tema e idioma</h2>
+<p>En <b>Ajustes</b> hay tema (claro/oscuro) e idioma (español/inglés). El tema se aplica al
+instante en el propio diálogo; el idioma se aplica al guardar, sin reiniciar. Las dos preferencias,
+como el resto de ajustes, se guardan en
+<code>%LOCALAPPDATA%\\GTABridge\\Studio\\projects.json</code> y se recuperan al arrancar.</p>
+
+<figure>
+  <img src="{{REL}}assets/img/studio-dark.png" alt="La misma ventana de GTABridge Studio con el tema oscuro.">
+  <figcaption>Tema oscuro. Las pestañas y las listas se pintan a juego; la barra de título usa la
+  variante oscura de Windows.</figcaption>
+</figure>
+
+<h2>Límites conocidos</h2>
+<ul>
+  <li>Studio corre sobre <code>net8.0-windows</code> con <code>RollForward</code>: funciona con el
+      runtime de escritorio instalado aunque no sea exactamente el 8.</li>
+  <li>Las barras de desplazamiento y los menús nativos siguen el tema de Windows; no se repintan.</li>
+  <li>No hay hot-reload: el loader no puede recargar un assembly y se usa <code>dev.ps1</code>.</li>
+  <li>Los ajustes son de la máquina; no se sincronizan entre equipos.</li>
+</ul>
+
+<h2>Ver también</h2>
+<ul>
+  <li><a href="{{REL}}plantilla-proyecto/">La plantilla y el proyecto</a>: qué genera y cómo
+      compilarlo a mano.</li>
+  <li><a href="{{REL}}tutorial-plugin/">Tutorial: primer plugin</a>.</li>
+  <li><a href="{{REL}}ref-comandos/">Comandos de la capa fácil</a>.</li>
+</ul>
+`
+});

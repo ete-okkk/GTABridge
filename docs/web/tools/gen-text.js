@@ -383,7 +383,7 @@ function makeConverter(resolveLink) {
       }
       case 'img': {
         const alt = node.attrs.alt || '';
-        const src = node.attrs.src || '';
+        const src = (node.attrs.src || '').replace(/\{\{REL\}\}/g, '');
         return src ? '![' + alt + '](' + src + ')' : alt;
       }
       case 'span':

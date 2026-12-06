@@ -41,6 +41,12 @@ namespace GTABridge.Studio.Core
 
         public bool ShowConsole { get; set; }
         public List<string> LastKnownVersions { get; set; } = new List<string>();
+
+        /// <summary>Apariencia de la ventana. Se aplica al arrancar y al guardar Ajustes.</summary>
+        public StudioTheme Theme { get; set; } = StudioTheme.Light;
+
+        /// <summary>Idioma de la interfaz. Se aplica al arrancar y al guardar Ajustes.</summary>
+        public StudioLanguage Language { get; set; } = StudioLanguage.Spanish;
     }
 
     public sealed class ProjectEntry
@@ -65,6 +71,10 @@ namespace GTABridge.Studio.Core
                 Settings.EditorPath = string.Empty;
             if (Settings.LastKnownVersions == null)
                 Settings.LastKnownVersions = new List<string>();
+            if (!Enum.IsDefined(typeof(StudioTheme), Settings.Theme))
+                Settings.Theme = StudioTheme.Light;
+            if (!Enum.IsDefined(typeof(StudioLanguage), Settings.Language))
+                Settings.Language = StudioLanguage.Spanish;
             if (Projects == null)
                 Projects = new List<ProjectEntry>();
             Projects.RemoveAll(p => p == null);
@@ -85,6 +95,12 @@ namespace GTABridge.Studio.Core
 
         /// <summary>Version exacta, <c>1.*</c> o vacio/null para la ultima 1.*.</summary>
         public string VersionSpec { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Ejemplo de la galeria que sustituye <c>Plugin.cs</c> (vacio o "empty" = plantilla
+        /// tal cual). Ver <see cref="Samples"/>.
+        /// </summary>
+        public string SampleId { get; set; } = string.Empty;
 
         [JsonIgnore]
         public bool UsesLatestVersion
@@ -133,6 +149,11 @@ namespace GTABridge.Studio.Core
             {
                 throw new StudioException(
                     "La version '" + VersionSpec + "' no es valida. Usa '1.*' o una version como 1.0.1.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(SampleId) && !Samples.IsKnown(SampleId.Trim()))
+            {
+                throw new StudioException("El ejemplo '" + SampleId + "' no existe en la galeria.");
             }
         }
     }

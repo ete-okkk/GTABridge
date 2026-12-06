@@ -21,6 +21,7 @@ namespace GTABridge.Studio
             _project = project ?? throw new ArgumentNullException(nameof(project));
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             BuildUi();
+            ThemeManager.Apply(this, ThemeManager.Current);
         }
 
         /// <summary>Version elegida; null si se cancela.</summary>
