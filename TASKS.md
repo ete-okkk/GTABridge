@@ -21,9 +21,10 @@
 > **Studio 0.3.1 publicado el 2026-12-06** dentro del release `v1.0.2` (la 0.3.0 viajó en
 > `v1.0.1`). No se crea un tag `studio-v*`: Studio viaja dentro del release del SDK.
 >
-> **Siguiente tarea:** §8 (publicación y comunidad): Discord, reserva del prefijo `GTABridge.*` y
-> revisión de la documentación pública. El checklist P0/P1 y la CI verde (P0 `47577504123`, P1
-> `47582504934`, 0.2.1 `47584302861`) están en §7.3–§7.5.
+> **Siguiente tarea:** subir los paquetes 1.0.2 a nuget.org (`dotnet nuget push`, §7 de
+> [`docs/publicacion.md`](docs/publicacion.md)) y §8 (publicación y comunidad): Discord, reserva del
+> prefijo `GTABridge.*` y revisión de la documentación pública. El checklist P0/P1 y la CI verde (P0
+> `47577504123`, P1 `47582504934`, 0.2.1 `47584302861`) están en §7.3–§7.5.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).

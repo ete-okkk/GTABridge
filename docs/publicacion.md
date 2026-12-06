@@ -1,12 +1,13 @@
 # Publicación — lista de tareas
 
-> Estado: **2026-12-06. 1.0.2 publicada; plantilla y Studio mínimos.** `GTABridge.VC` 1.0.2 y
-> `GTABridge.VC.Templates` 1.0.2 están en nuget.org; el repo es público, Pages está desplegado y el
-> release `v1.0.2` incluye Studio 0.3.1, el loader suelto y el zip con `GTABridgeLoader.asi` +
-> `GTABridge\` (sin mods de fábrica). La 1.0.1 sigue publicada; la 1.0.0 está deslistada. La prueba
-> del junior encontró un fallo de resolución de EasyHook en instalación limpia (ver *Incidente
-> 1.0.0 → 1.0.1*), corregido en 1.0.1. Build Release `-warnaserror` 0/0, tests 160/160 y verificado
-> en partida. Quedan el Discord y la reserva del prefijo `GTABridge.*`.
+> Estado: **2026-12-06. 1.0.2 publicada en GitHub; plantilla y Studio mínimos.** El release
+> `v1.0.2` incluye Studio 0.3.1, el loader suelto y el zip con `GTABridgeLoader.asi` +
+> `GTABridge\` (sin mods de fábrica). `GTABridge.VC` 1.0.1 y `GTABridge.VC.Templates` 1.0.1 están
+> en nuget.org; los `.nupkg` **1.0.2** están en `artifacts\` y **falta subirlos** con el comando de
+> *Fase C*. La 1.0.0 está deslistada. La prueba del junior encontró un fallo de resolución de
+> EasyHook en instalación limpia (ver *Incidente 1.0.0 → 1.0.1*), corregido en 1.0.1. Build Release
+> `-warnaserror` 0/0, tests 160/160 y verificado en partida. Quedan subir los paquetes 1.0.2, el
+> Discord y la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -136,8 +137,8 @@ de prueba de la raíz.
 - [x] Release `v1.0.1` publicado; assets corregidos el 2026-12-06 con Studio 0.2.1 y, más tarde ese
       día, con Studio 0.3.0 (el asset 0.2.1 se retiró), el loader suelto y el zip con
       `GTABridgeLoader.asi` + `GTABridge\`.
-- [x] Release `v1.0.2` publicado con la plantilla mínima y Studio 0.3.1, `GTABridge.VC` y
-      `GTABridge.VC.Templates` 1.0.2 en nuget.org.
+- [x] Release `v1.0.2` publicado con la plantilla mínima y Studio 0.3.1.
+- [ ] Subir `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` a nuget.org.
 - [x] El zip descarga y contiene `GTABridgeLoader.asi` y la carpeta `GTABridge\`, sin `.net.dll`.
 
 ## Fase E — Verificar desde una máquina limpia

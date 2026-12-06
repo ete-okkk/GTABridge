@@ -89,7 +89,8 @@ y sus métodos llaman a las funciones del binario.
   de un release existente; la v1.0.1 se corrigió en sitio el 2026-12-06 y ese mismo día pasó de
   Studio 0.2.1 a **Studio 0.3.0** (asset viejo retirado y tabla de notas actualizada; no se creó
   tag `studio-v*`, el Studio viaja dentro del release del SDK). El release **v1.0.2** (2026-12-06)
-  publica la plantilla mínima y **Studio 0.3.1**, con sus paquetes NuGet. Los mods de prueba salieron de la
+  publica la plantilla mínima y **Studio 0.3.1**; sus paquetes NuGet quedan en `artifacts\` para
+  subirlos. Los mods de prueba salieron de la
   web y de las guías públicas; `examples/` tampoco se documenta como ejemplo.
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
