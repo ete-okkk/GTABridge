@@ -204,6 +204,24 @@ actor.SetObjGotoCoordOnFoot(x, y);             // tarea: vuelve al instante
 `RemoveAllWeapons`, `IsInCarWith`, `IsDead`, `Freeze`, `SetProofs`, `WarpIntoCar`, `SetAccuracy`,
 `PlayAnimation`, `ClearTasks`... La referencia API los lista con su firma real.
 
+**Áreas y localizaciones.** `Ped`, `Player` y `Car` comparten la misma familia de condiciones, y la
+diferencia entre `Is*InArea*` y `Locate*` importa:
+
+- `IsInArea2D/3D(...)` recibe **dos esquinas** (`leftBottom*` y `rightTop*`) y comprueba si la
+  entidad está dentro del rectángulo o de la caja. `IsStoppedInArea*` exige además que esté parada.
+- `Locate*2D/3D(...)` recibe un **punto de referencia y semianchos** (`xRadius`, `yRadius`,
+  `zRadius`): la caja está centrada en la referencia, no usa esquinas. Las variantes `...Car...`,
+  `...Char...` y `...Object...` usan esa entidad como referencia.
+- El sufijo `2D` ignora la altura; `3D` añade `Z` y comprueba una caja.
+- `InCar` exige que la entidad vaya dentro de un vehículo y usa la posición del vehículo; `OnFoot`
+  exige que vaya a pie; `AnyMeans` no mira el medio de transporte.
+- Las variantes `AngledArea` (solo `Player`) añaden `angle` en grados: el rectángulo está girado.
+- `drawSphere` dibuja el área en el mundo; úsalo para depurar los límites y quítalo en producción.
+
+Las **42** variantes de `Ped`, las **48** de `Player` y las **8** de `Car` están documentadas una a
+una en el XML del wrapper (y por tanto en IntelliSense y en la referencia API), con el significado de
+cada parámetro.
+
 ### 5.2 `Car` (Sanny `Car`)
 
 Un vehículo. `Car.Create` elige **la subclase nativa correcta** (coche, barco, avión, heli, moto,
@@ -625,11 +643,13 @@ solo acepta condiciones. Los nombres son los de Sanny (`docs/comandos-vc.md`).
 «Compila» no cuenta. Si un comando aparece como `Generated` y lo usas, pruébalo en partida y añade
 la evidencia; el generador no marca nada solo.
 
-**Cobertura de las descripciones.** De los 637 wrappers generados, 382 tienen descripción propia en
-`tools/CommandGen/data/descriptions.json` (resumen, parámetros y retorno). Los 255 restantes son, en
-su mayoría, variantes `LOCATE_*`/`IS_*IN_AREA*` y tareas `SET_*OBJ_*` repetitivas: conservan el
-nombre Sanny y el opcode en [`comandos-vc.md`](comandos-vc.md) y se pueden añadir al catálogo sin
-tocar código, solo editando ese JSON.
+**Cobertura de las descripciones.** Los **637** wrappers generados tienen descripción propia en
+`tools/CommandGen/data/descriptions.json` (resumen, parámetros y retorno), incluidas las variantes
+`LOCATE_*`/`IS_*IN_AREA*` y las tareas `SET_*OBJ_*`. El generador emite esos textos como XML
+(IntelliSense y referencia API) y valida que la clave exista en el catálogo y que cada `<param>`
+corresponda a un argumento real: una errata rompe `--generate`, no publica documentación falsa.
+Los comandos sin `Verified` siguen conservando su opcode en
+[`comandos-vc.md`](comandos-vc.md).
 
 ## 9. Fuera de alcance (a propósito)
 

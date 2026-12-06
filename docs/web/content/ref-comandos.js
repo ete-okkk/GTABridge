@@ -15,9 +15,10 @@ enums, <code>Wait</code> y limpieza automática.</p>
 <div class="callout info">
   <span class="callout-title">Cobertura</span>
   <b>828</b> comandos con clase, <b>810</b> con wrapper (<b>637</b> generados + <b>173</b> curados),
-  <b>90</b> marcados <code>Verified</code> con log de partida y <b>18</b> excluidos con motivo. El
-  catálogo completo está en <code>docs/comandos-vc.md</code> y en la
-  <a href="#/api-index">referencia API</a>; la guía larga, en
+  <b>90</b> marcados <code>Verified</code> con log de partida y <b>18</b> excluidos con motivo. Los
+  <b>637</b> wrappers generados tienen descripción propia (resumen, parámetros y retorno) en el
+  IntelliSense y en la <a href="#/api-index">referencia API</a>. El catálogo completo está en
+  <code>docs/comandos-vc.md</code>; la guía larga, en
   <a href="https://github.com/ete-okkk/GTABridge/blob/master/docs/comandos-gameplay.md"
      target="_blank" rel="noopener">docs/comandos-gameplay.md</a>.
 </div>

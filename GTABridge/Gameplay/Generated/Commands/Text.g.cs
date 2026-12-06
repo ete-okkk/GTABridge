@@ -23,7 +23,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03EB);
         }
 
-        /// <summary>Sanny <c>CLEAR_THIS_BIG_PRINT</c>.</summary>
+        /// <summary>Quita de pantalla el texto grande mostrado con PrintBig/PrintBigQ, aunque no haya terminado su duración.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
         [Sanny("CLEAR_THIS_BIG_PRINT", 0x03D6, ClassName = "Text")]
         public static void ClearThisBigPrint(GxtKey key)
         {
@@ -48,7 +49,12 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x033E, offsetLeft, offsetTop, key.ToScriptString());
         }
 
-        /// <summary>Sanny <c>DISPLAY_TEXT_WITH_2_NUMBERS</c>.</summary>
+        /// <summary>Dibuja un texto GXT sustituyendo sus dos primeros huecos (~1~ y ~2~) por números, en la posición normalizada indicada. Es dibujo directo: no usa el estilo de Print y se queda hasta que lo borres.</summary>
+        /// <param name="offsetLeft">Posición horizontal normalizada en pantalla (0 = izquierda, 1 = derecha).</param>
+        /// <param name="offsetTop">Posición vertical normalizada en pantalla (0 = arriba, 1 = abajo).</param>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
+        /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
         [Sanny("DISPLAY_TEXT_WITH_2_NUMBERS", 0x045B, ClassName = "Text")]
         public static void DisplayWith2Numbers(float offsetLeft, float offsetTop, GxtKey key, int num1, int num2)
         {
@@ -94,7 +100,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00BA, key.ToScriptString(), time, style);
         }
 
-        /// <summary>Sanny <c>PRINT_BIG_Q</c>.</summary>
+        /// <summary>Muestra un texto grande en la parte baja de la pantalla durante los milisegundos indicados, con el estilo (fuente y color) dado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_BIG_Q", 0x0217, ClassName = "Text")]
         public static void PrintBigQ(GxtKey key, int duration, TextStyle style)
         {
@@ -119,42 +128,78 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00BC, key.ToScriptString(), time, flag);
         }
 
-        /// <summary>Sanny <c>PRINT_STRING_IN_STRING_NOW</c>.</summary>
+        /// <summary>Muestra el texto de templateKey sustituyendo su hueco ~1~ por el texto del GXT replacementKey. Útil para frases con una palabra variable.</summary>
+        /// <param name="templateKey">Clave GXT de la plantilla con el hueco ~1~.</param>
+        /// <param name="replacementKey">Clave GXT que se inserta en el hueco ~1~.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_STRING_IN_STRING_NOW", 0x0384, ClassName = "Text")]
         public static void PrintStringInStringNow(GxtKey templateKey, GxtKey replacementKey, int duration, TextStyle style)
         {
             ScriptCall.Call((ScriptCommands)0x0384, templateKey.ToScriptString(), replacementKey.ToScriptString(), duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_2_NUMBERS_BIG</c>.</summary>
+        /// <summary>Texto grande con los huecos ~1~ y ~2~ rellenados con dos números durante el tiempo indicado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
+        /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_2_NUMBERS_BIG", 0x036D, ClassName = "Text")]
         public static void PrintWith2NumbersBig(GxtKey key, int num1, int num2, int duration, TextStyle style)
         {
             ScriptCall.Call((ScriptCommands)0x036D, key.ToScriptString(), num1, num2, duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_2_NUMBERS_NOW</c>.</summary>
+        /// <summary>Texto normal con los huecos ~1~ y ~2~ rellenados con dos números durante el tiempo indicado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
+        /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_2_NUMBERS_NOW", 0x02FD, ClassName = "Text")]
         public static void PrintWith2NumbersNow(GxtKey key, int num1, int num2, int duration, TextStyle style)
         {
             ScriptCall.Call((ScriptCommands)0x02FD, key.ToScriptString(), num1, num2, duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_3_NUMBERS</c>.</summary>
+        /// <summary>Texto normal con los huecos ~1~, ~2~ y ~3~ rellenados con tres números durante el tiempo indicado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
+        /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
+        /// <param name="num3">Tercer número; sustituye a ~3~ en el texto.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_3_NUMBERS", 0x02FF, ClassName = "Text")]
         public static void PrintWith3Numbers(GxtKey key, int num1, int num2, int num3, int duration, TextStyle style)
         {
             ScriptCall.Call((ScriptCommands)0x02FF, key.ToScriptString(), num1, num2, num3, duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_4_NUMBERS</c>.</summary>
+        /// <summary>Texto normal con los huecos ~1~ a ~4~ rellenados con cuatro números durante el tiempo indicado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
+        /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
+        /// <param name="num3">Tercer número; sustituye a ~3~ en el texto.</param>
+        /// <param name="num4">Cuarto número; sustituye a ~4~ en el texto.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_4_NUMBERS", 0x0302, ClassName = "Text")]
         public static void PrintWith4Numbers(GxtKey key, int num1, int num2, int num3, int num4, int duration, TextStyle style)
         {
             ScriptCall.Call((ScriptCommands)0x0302, key.ToScriptString(), num1, num2, num3, num4, duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_6_NUMBERS</c>.</summary>
+        /// <summary>Texto normal con los huecos ~1~ a ~6~ rellenados con seis números durante el tiempo indicado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
+        /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
+        /// <param name="num3">Tercer número; sustituye a ~3~ en el texto.</param>
+        /// <param name="num4">Cuarto número; sustituye a ~4~ en el texto.</param>
+        /// <param name="num5">Quinto número; sustituye a ~5~ en el texto.</param>
+        /// <param name="num6">Sexto número; sustituye a ~6~ en el texto.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_6_NUMBERS", 0x0308, ClassName = "Text")]
         public static void PrintWith6Numbers(GxtKey key, int num1, int num2, int num3, int num4, int num5, int num6, int duration, TextStyle style)
         {
@@ -172,21 +217,30 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E4, key.ToScriptString(), num, duration, flag);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_NUMBER_BIG</c>.</summary>
+        /// <summary>Texto grande con el hueco ~1~ rellenado con un número durante el tiempo indicado.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num">Cantidad que se suma al contador.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_NUMBER_BIG", 0x01E3, ClassName = "Text")]
         public static void PrintWithNumberBig(GxtKey key, int num, int duration, TextStyle style)
         {
             ScriptCall.Call((ScriptCommands)0x01E3, key.ToScriptString(), num, duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_NUMBER_NOW</c>.</summary>
+        /// <summary>Texto normal con el hueco ~1~ rellenado con un número. flag es la variante de formato del número que espera el opcode.</summary>
+        /// <param name="key">Clave GXT del texto.</param>
+        /// <param name="num">Cantidad que se suma al contador.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
+        /// <param name="flag">Variante de formato del número que espera el opcode (ver el comando en comandos-vc.md).</param>
         [Sanny("PRINT_WITH_NUMBER_NOW", 0x01E5, ClassName = "Text")]
         public static void PrintWithNumberNow(GxtKey key, int num, int duration, int flag)
         {
             ScriptCall.Call((ScriptCommands)0x01E5, key.ToScriptString(), num, duration, flag);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_BACKGROUND</c>.</summary>
+        /// <summary>Activa o desactiva el fondo negro detrás de los textos que se imprimen con Print.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_BACKGROUND", 0x0345, ClassName = "Text")]
         public static void SetBackground(bool state)
         {
@@ -212,21 +266,24 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0340, red, green, blue, alpha);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_JUSTIFY</c>.</summary>
+        /// <summary>Justifica el texto: reparte las palabras para ocupar el ancho disponible.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_JUSTIFY", 0x0341, ClassName = "Text")]
         public static void SetJustify(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0341, state);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_PROPORTIONAL</c>.</summary>
+        /// <summary>Usa fuente proporcional (cada letra ocupa lo que mide) en vez de monoespaciada en los textos de Print.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_PROPORTIONAL", 0x0348, ClassName = "Text")]
         public static void SetProportional(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0348, state);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_RIGHT_JUSTIFY</c>.</summary>
+        /// <summary>Alinea el texto a la derecha en vez de a la izquierda.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_RIGHT_JUSTIFY", 0x03E4, ClassName = "Text")]
         public static void SetRightJustify(bool state)
         {

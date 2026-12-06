@@ -53,7 +53,9 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>DOES_OBJECT_EXIST</c>.</summary>
+        /// <summary>True si el handle SCM corresponde a un objeto vivo en la pool.</summary>
+        /// <param name="handle">Handle SCM que se quiere comprobar.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("DOES_OBJECT_EXIST", 0x03CA, ClassName = "Object")]
         public static bool DoesExist(int handle)
         {
@@ -120,7 +122,13 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_OBJECT_IN_AREA_2D</c>.</summary>
+        /// <summary>True si el objeto está dentro del rectángulo indicado. Solo cuenta el plano XY.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_OBJECT_IN_AREA_2D", 0x04E9, ClassName = "Object")]
         public bool IsInArea2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -142,7 +150,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04EA, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_OBJECT_2D</c>.</summary>
+        /// <summary>True si el objeto está a menos de xRadius en X y yRadius en Y del punto indicado. La caja está centrada en el punto, no usa esquinas.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_OBJECT_2D", 0x04E5, ClassName = "Object")]
         public bool Locate2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {

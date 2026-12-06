@@ -2478,6 +2478,2185 @@
       "params": {
         "routeId": "Identificador de la ruta."
       }
+    },
+    "ATTACH_CHAR_TO_CAR": {
+      "summary": "Pega el personaje al vehículo con un desplazamiento local. Se usa para colgarlo de la puerta, el techo o el capó mientras el coche se mueve: deja de usar su IA y viaja pegado hasta DetachFromCar.",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "xOffset": "Desplazamiento local en X (derecha positivo).",
+        "yOffset": "Desplazamiento local en Y (delante positivo).",
+        "zOffset": "Desplazamiento local en Z (arriba positivo).",
+        "heading": "Orientación del personaje (enum Facing) relativa al vehículo.",
+        "headingRange": "Margen de giro aceptado, en grados.",
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      }
+    },
+    "ATTACH_CHAR_TO_OBJECT": {
+      "summary": "Como AttachToCar pero con un objeto del mundo. El personaje queda pegado al objeto (una viga, una caja, un andamio) y se mueve con él hasta DetachFromCar.",
+      "params": {
+        "handle": "Objeto del mundo.",
+        "xOffset": "Desplazamiento local en X (derecha positivo).",
+        "yOffset": "Desplazamiento local en Y (delante positivo).",
+        "zOffset": "Desplazamiento local en Z (arriba positivo).",
+        "heading": "Orientación del personaje (enum Facing) relativa al objeto.",
+        "headingRange": "Margen de giro aceptado, en grados.",
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      }
+    },
+    "CAN_CHAR_SEE_DEAD_CHAR": {
+      "summary": "True si el personaje tiene a la vista un cadáver del tipo de ped indicado. Es la condición que usan las misiones de ambulancia para dar por encontrado el cuerpo.",
+      "params": {
+        "pedType": "Tipo de ped (enum PedType): civil, policía, banda..."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "CLEAR_ALL_CHAR_ANIMS": {
+      "summary": "Quita todas las animaciones asignadas al personaje y lo devuelve a su animación base (idle). Útil después de encadenar animaciones con PlayAnimation.",
+      "params": {}
+    },
+    "CLEAR_CHAR_FOLLOW_PATH": {
+      "summary": "Cancela la tarea de seguir una ruta empezada con FollowPath. El personaje se queda donde esté, sin devolverse a su posición original.",
+      "params": {}
+    },
+    "CLEAR_CHAR_ICE_CREAM_PURCHASE": {
+      "summary": "Borra la marca de compra del personaje en el helado. Las misiones del heladero la usan para saber si ya le compraste y no repetir la secuencia.",
+      "params": {}
+    },
+    "CLEAR_CHAR_LAST_DAMAGE_ENTITY": {
+      "summary": "Olvida qué entidad fue la última que dañó al personaje. HasBeenDamagedByChar deja de dar true hasta el siguiente golpe.",
+      "params": {}
+    },
+    "CLEAR_CHAR_LAST_WEAPON_DAMAGE": {
+      "summary": "Olvida el último tipo de arma que hirió al personaje, para poder reutilizar HasBeenDamagedByWeapon en otra fase de la misión.",
+      "params": {}
+    },
+    "CREATE_RANDOM_CHAR_AS_DRIVER": {
+      "summary": "Crea un personaje aleatorio (modelo y tipo de la zona) como conductor del coche indicado. El asiento debe estar libre; el Ped creado queda registrado en el MissionScope.",
+      "params": {
+        "vehicle": "Vehículo de referencia."
+      },
+      "returns": "Handle del personaje creado, o uno inválido si el coche ya tenía conductor."
+    },
+    "CREATE_RANDOM_CHAR_AS_PASSENGER": {
+      "summary": "Crea un personaje aleatorio sentado como pasajero en el asiento indicado. El coche debe existir y el modelo del ped se carga solo (a diferencia de Create).",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "seat": "Asiento del vehículo (enum SeatId)."
+      },
+      "returns": "Handle del personaje creado, o uno inválido si el asiento está ocupado."
+    },
+    "DETACH_CHAR_FROM_CAR": {
+      "summary": "Suelta al personaje pegado con AttachToCar. Vuelve a caer al suelo y recupera su IA; no lo saca del coche ni cambia su posición.",
+      "params": {}
+    },
+    "DOES_CHAR_EXIST": {
+      "summary": "True si el handle SCM corresponde a un personaje vivo en la pool. Es la forma barata de validar un handle antes de llamar al resto de comandos.",
+      "params": {
+        "handle": "Handle SCM que se quiere comprobar."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "DONT_REMOVE_CHAR": {
+      "summary": "Marca al personaje como imprescindible para que el juego no lo elimine al alejarte o al limpiar la misión. Debes quitarlo tú con Remove o RemoveElegantly.",
+      "params": {}
+    },
+    "DRESS_CHAR": {
+      "summary": "Devuelve al personaje su ropa original después de UndressChar (que le cambió el modelo). No crea un personaje nuevo ni recarga texturas.",
+      "params": {}
+    },
+    "EXPLODE_CHAR_HEAD": {
+      "summary": "Hace estallar la cabeza del personaje (efecto gore de las armas potentes). No le quita vida por sí mismo: si quieres matarlo, usa SetHealth o un arma.",
+      "params": {}
+    },
+    "SET_CHAR_AS_LEADER": {
+      "summary": "Pone al personaje a seguir a otro personaje como líder de grupo (FollowChar). El seguidor usa la IA de grupo y se detiene cuando el líder lo hace.",
+      "params": {
+        "leader": "Personaje que hace de líder."
+      }
+    },
+    "CHAR_FOLLOW_PATH": {
+      "summary": "Ordena al personaje recorrer la ruta de tráfico que pasa por el punto indicado, con radio de llegada y modo de movimiento. Se cancela con ClearFollowPath.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura).",
+        "radius": "Radio de búsqueda o efecto.",
+        "moveState": "Velocidad de movimiento (enum MoveState)."
+      }
+    },
+    "SET_PLAYER_AS_LEADER": {
+      "summary": "Hace que el personaje siga al jugador como líder de grupo (FollowPlayer). Es la versión de grupo de FollowChar.",
+      "params": {
+        "leader": "Jugador que hace de líder."
+      }
+    },
+    "FREEZE_CHAR_POSITION": {
+      "summary": "Congela la posición del personaje: no se mueve, no cae y no lo empujan, pero sigue animado y puede girar. Con false recupera la física normal.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "GET_CHAR_COORDINATES": {
+      "summary": "Devuelve la posición actual del personaje en el mundo.",
+      "params": {},
+      "returns": "Posición del personaje; (0, 0, 0) si el handle ya no existe."
+    },
+    "GET_CURRENT_CHAR_WEAPON": {
+      "summary": "Arma que lleva el personaje en la mano en este momento; Unarmed si no lleva ninguna.",
+      "params": {},
+      "returns": "Tipo de arma en la mano."
+    },
+    "GET_CHAR_HEADING": {
+      "summary": "Rumbo actual del personaje en grados (0 = norte del juego, sentido horario).",
+      "params": {},
+      "returns": "Rumbo en grados."
+    },
+    "GET_NUMBER_OF_FOLLOWERS": {
+      "summary": "Cuántos personajes están siguiendo a este como líder de grupo.",
+      "params": {},
+      "returns": "Número de seguidores."
+    },
+    "HAS_CHAR_ATTEMPTED_ATTRACTOR": {
+      "summary": "True si el personaje ya intentó usar este atractor (la tienda, el heladero, una atracción). Las misiones lo usan para no repetir la reacción.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "HAS_CHAR_BEEN_DAMAGED_BY_CHAR": {
+      "summary": "True si el último daño que recibió el personaje vino del personaje indicado. Se reinicia con ClearLastDamageEntity.",
+      "params": {
+        "handle": "Personaje de referencia."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "HAS_CHAR_BEEN_DAMAGED_BY_WEAPON": {
+      "summary": "True si el último daño del personaje fue de ese tipo de arma. Se reinicia con ClearLastWeaponDamage.",
+      "params": {
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "HAS_CHAR_BEEN_PHOTOGRAPHED": {
+      "summary": "True si el jugador ya fotografió a este personaje (misión del fotógrafo).",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "HAS_CHAR_BOUGHT_ICE_CREAM": {
+      "summary": "True si el personaje ya compró en la heladera.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "HAS_CHAR_SPOTTED_PLAYER": {
+      "summary": "True si el personaje ha visto al jugador. Es la detección de la IA, no una simple comprobación de distancia.",
+      "params": {
+        "player": "Jugador de referencia."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CURRENT_CHAR_WEAPON": {
+      "summary": "True si el personaje lleva en la mano ese tipo de arma (aunque tenga otras en el inventario).",
+      "params": {
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_DROWNING_IN_WATER": {
+      "summary": "True si el personaje se está ahogando: tiene la cabeza bajo el agua y empieza a perder salud.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_HEALTH_GREATER": {
+      "summary": "True si la salud actual del personaje supera el umbral indicado.",
+      "params": {
+        "health": "Umbral de salud en puntos."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_ANY_POLICE_VEHICLE": {
+      "summary": "True si el personaje viaja en cualquier vehículo policial: coche, barco o helicóptero.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_AREA_2D": {
+      "summary": "True si el personaje está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_AREA_3D": {
+      "summary": "True si el personaje está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_AREA_IN_CAR_2D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_AREA_IN_CAR_3D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_AREA_ON_FOOT_2D": {
+      "summary": "True si el personaje va a pie y su posición está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_AREA_ON_FOOT_3D": {
+      "summary": "True si el personaje va a pie y su posición está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_CHARS_GROUP": {
+      "summary": "True si el personaje pertenece al grupo de ese otro personaje.",
+      "params": {
+        "leader": "Líder del grupo que se comprueba."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_MODEL": {
+      "summary": "True si el personaje va dentro de un vehículo de ese modelo. Para comparar el modelo del propio ped usa IsModel.",
+      "params": {
+        "modelId": "Modelo; debe estar cargado con Streaming.LoadModel."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_IN_PLAYERS_GROUP": {
+      "summary": "True si el personaje forma parte del grupo del jugador (lo sigue como aliado).",
+      "params": {
+        "leader": "Jugador cuyo grupo se comprueba."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_LEAVING_VEHICLE_TO_DIE": {
+      "summary": "True si el personaje está saliendo del vehículo para morir (herido de muerte).",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_MODEL": {
+      "summary": "True si el modelo del personaje es el indicado. No confundir con IsInModel, que mira el coche en el que va.",
+      "params": {
+        "modelId": "Modelo; debe estar cargado con Streaming.LoadModel."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_OBJ_NO_OBJ": {
+      "summary": "True si el personaje no tiene ninguna tarea asignada (el equivalente a comprobar TASK_NONE).",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_OBJECTIVE_PASSED": {
+      "summary": "True cuando la tarea actual ha terminado con éxito: llegó al destino, mató al objetivo, etc.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_ON_ANY_BIKE": {
+      "summary": "True si el personaje va montado en cualquier moto o bicicleta.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STOPPED_IN_AREA_2D": {
+      "summary": "True si el personaje está parado dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STOPPED_IN_AREA_3D": {
+      "summary": "True si el personaje está parado dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D": {
+      "summary": "True si el personaje va dentro de un vehículo, ese vehículo está parado y cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D": {
+      "summary": "True si el personaje va dentro de un vehículo, ese vehículo está parado y cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D": {
+      "summary": "True si el personaje va a pie, está parado y su posición cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D": {
+      "summary": "True si el personaje va a pie, está parado y su posición cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_STUCK": {
+      "summary": "True si la IA considera que el personaje está atascado: lleva un tiempo sin avanzar hacia su objetivo.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_WAITING_FOR_WORLD_COLLISION": {
+      "summary": "True si el personaje espera a que el mundo cargue la colisión. Compruébalo antes de teletransportarlo lejos para no dejarlo cayendo.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CHAR_WANDER_PATH_CLEAR": {
+      "summary": "True si el personaje puede deambular hasta ese punto sin chocar, usando el radio indicado como holgura.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura).",
+        "radius": "Radio de búsqueda o efecto."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LEAVE_GROUP": {
+      "summary": "Saca al personaje de su grupo actual y le devuelve la IA normal.",
+      "params": {}
+    },
+    "LOCATE_CHAR_ANY_MEANS_2D": {
+      "summary": "True si el personaje está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_3D": {
+      "summary": "True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_CAR_2D": {
+      "summary": "True si el personaje está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_CAR_3D": {
+      "summary": "True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_CHAR_2D": {
+      "summary": "True si el personaje está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_CHAR_3D": {
+      "summary": "True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_OBJECT_2D": {
+      "summary": "True si el personaje está a menos de xRadius en X y yRadius en Y del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "object_": "Objeto del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ANY_MEANS_OBJECT_3D": {
+      "summary": "True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "object_": "Objeto del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_2D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_3D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_CAR_2D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_CAR_3D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_CHAR_2D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "otherChar": "El otro personaje.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_CHAR_3D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_OBJECT_2D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "object_": "Objeto del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_IN_CAR_OBJECT_3D": {
+      "summary": "True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "object_": "Objeto del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_2D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_3D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_CAR_2D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_CAR_3D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "vehicle": "Vehículo de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_CHAR_2D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_CHAR_3D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_OBJECT_2D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "object_": "Objeto del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CHAR_ON_FOOT_OBJECT_3D": {
+      "summary": "True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "object_": "Objeto del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CHAR_ANY_MEANS_2D": {
+      "summary": "True si el personaje está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CHAR_ANY_MEANS_3D": {
+      "summary": "True si el personaje está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CHAR_IN_CAR_2D": {
+      "summary": "True si el personaje va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CHAR_IN_CAR_3D": {
+      "summary": "True si el personaje va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CHAR_ON_FOOT_2D": {
+      "summary": "True si el personaje va a pie, está parado y su posición cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CHAR_ON_FOOT_3D": {
+      "summary": "True si el personaje va a pie, está parado y su posición cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "CHAR_LOOK_AT_CHAR_ALWAYS": {
+      "summary": "Hace que el personaje mire siempre a otro, aunque se mueva. Se corta con ClearAllAnims o asignándole otra tarea.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "CHAR_LOOK_AT_PLAYER_ALWAYS": {
+      "summary": "Hace que el personaje mire siempre al jugador. Se corta con ClearAllAnims o con otra tarea.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "REMOVE_CHAR_ELEGANTLY": {
+      "summary": "Elimina al personaje con la limpieza normal del juego en vez de borrarlo de golpe. Es la forma segura de quitarlo en mitad de una misión.",
+      "params": {}
+    },
+    "SET_CHAR_CAN_BE_DAMAGED_BY_MEMBERS_OF_GANG": {
+      "summary": "Permite o impide que los miembros de esa banda dañen al personaje. Útil para aliados que no deben pelearse con los suyos.",
+      "params": {
+        "gangId": "Banda (enum GangId).",
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_ENTER_CAR_RANGE_MULTIPLIER": {
+      "summary": "Multiplica el rango en el que los peds deciden entrar en un coche. 1 es el valor normal; más de 1 los hace entrar desde más lejos.",
+      "params": {
+        "value": "Multiplicador del rango de entrada; 1 es el valor por defecto."
+      }
+    },
+    "SET_CHAR_FRIGHTENED_IN_JACKED_CAR": {
+      "summary": "Hace que el personaje se asuste si le roban el coche. Con false reacciona como si nada.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_CHAR_IN_PLAYERS_GROUP_CAN_FIGHT": {
+      "summary": "Permite o impide que un miembro del grupo del jugador luche por su cuenta contra los enemigos.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_CHAR_IS_CHRIS_CRIMINAL": {
+      "summary": "Activa el flag especial de \"criminal\" que algunas misiones usan para que la policía trate al personaje como objetivo.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_LOAD_COLLISION_FOR_CHAR_FLAG": {
+      "summary": "Fuerza la carga de la colisión alrededor del personaje. Con true evitas que caiga a través del suelo al teletransportarlo lejos.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_CHAR_OBJ_AIM_GUN_AT_CHAR": {
+      "summary": "Ordena al personaje apuntar con el arma a otro sin disparar. Es una tarea de misión: vuelve de inmediato y se mantiene hasta cambiarla.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_BUY_ICE_CREAM": {
+      "summary": "Ordena al personaje comprar un helado a la heladera indicada. Devuelve el estado de la compra (enum ObjBuyIceCreamStatus) para saber si la aceptó.",
+      "params": {
+        "distributionCar": "Heladera desde la que compra."
+      },
+      "returns": "Estado de la compra (enum ObjBuyIceCreamStatus)."
+    },
+    "SET_CHAR_OBJ_DESTROY_CAR": {
+      "summary": "Ordena al personaje atacar y destruir el vehículo indicado por cualquier medio. Es una tarea de misión: no espera a que termine.",
+      "params": {
+        "vehicle": "Vehículo de referencia."
+      }
+    },
+    "SET_CHAR_OBJ_DESTROY_OBJECT": {
+      "summary": "Ordena al personaje atacar y destruir el objeto indicado por cualquier medio.",
+      "params": {
+        "handle": "Objeto del mundo."
+      }
+    },
+    "SET_CHAR_OBJ_FLEE_CAR": {
+      "summary": "Ordena al personaje huir del vehículo indicado a pie. Termina cuando se aleja lo suficiente o cambias la tarea.",
+      "params": {
+        "vehicle": "Vehículo de referencia."
+      }
+    },
+    "SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_ALWAYS": {
+      "summary": "Hace que el personaje huya a pie de otro personaje mientras siga vivo, sin rendirse al alejarse.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_TILL_SAFE": {
+      "summary": "Hace que el personaje huya a pie del jugador hasta sentirse a salvo; después vuelve a su comportamiento normal.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_FOLLOW_ROUTE": {
+      "summary": "Ordena al personaje recorrer la ruta de tráfico indicada. El modo (enum FollowRoute) decide si la sigue solo de ida o vuelve.",
+      "params": {
+        "routeId": "Identificador de la ruta de tráfico.",
+        "mode": "Modo de la tarea (enum FollowRoute)."
+      }
+    },
+    "SET_CHAR_OBJ_GOTO_PLAYER_ON_FOOT": {
+      "summary": "Ordena al personaje acercarse a pie al jugador. Vuelve de inmediato; comprueba la distancia o IsObjectivePassed para saber si llegó.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_GUARD_SPOT": {
+      "summary": "Ordena al personaje quedarse vigilando ese punto y atacar a quien se acerque. Es la tarea típica de los guardias de misión.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura)."
+      }
+    },
+    "SET_CHAR_OBJ_HAIL_TAXI": {
+      "summary": "Ordena al personaje hacer señas a un taxi para que pare. Se usa en misiones de acompañante.",
+      "params": {}
+    },
+    "SET_CHAR_OBJ_KILL_CHAR_ANY_MEANS": {
+      "summary": "Ordena al personaje matar a otro por cualquier medio (a pie, en coche o con armas). No comprueba si el objetivo es inmortal.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_KILL_PLAYER_ANY_MEANS": {
+      "summary": "Ordena al personaje matar al jugador por cualquier medio. Es la tarea de los perseguidores de misión.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_LEAVE_ANY_CAR": {
+      "summary": "Ordena al personaje salir del vehículo en el que esté, sea cual sea, con la animación normal.",
+      "params": {}
+    },
+    "SET_CHAR_OBJ_RUN_TO_COORD": {
+      "summary": "Ordena al personaje correr a la coordenada (x, y). Es una tarea de misión: no espera a que llegue.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo."
+      }
+    },
+    "SET_CHAR_OBJ_SPRINT_TO_COORD": {
+      "summary": "Como RunToCoord pero esprintando: gasta resistencia y es más rápido.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo."
+      }
+    },
+    "SET_CHAR_OBJ_STEAL_ANY_CAR": {
+      "summary": "Ordena al personaje robar el coche más cercano que encuentre y huir con él.",
+      "params": {}
+    },
+    "SET_CHAR_OBJ_WALK_TO_CHAR": {
+      "summary": "Ordena al personaje caminar hasta otro personaje. Termina cuando llega o cuando el objetivo desaparece.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_STOP_SHOOT_DONT_SEEK_ENTITY": {
+      "summary": "Hace que el personaje deje de disparar y de perseguir a la entidad que tenía como objetivo. Con false vuelve a su comportamiento de combate.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_THREAT_REACTION_RANGE_MULTIPLIER": {
+      "summary": "Multiplica el rango en el que los peds reaccionan a las amenazas. 1 es el valor normal; más de 1 los hace más nerviosos.",
+      "params": {
+        "value": "Multiplicador del rango de reacción; 1 es el valor por defecto."
+      }
+    },
+    "STORE_CAR_CHAR_IS_IN_NO_SAVE": {
+      "summary": "Devuelve el coche en el que está el personaje sin actualizar la variable persistente de \"coche del jugador\" que se guarda en la partida. Si va a pie devuelve un handle inválido, no null.",
+      "params": {},
+      "returns": "Coche en el que viaja, o un Car inválido (comprueba Exists)."
+    },
+    "TURN_CHAR_TO_FACE_PLAYER": {
+      "summary": "Gira al personaje para mirar al jugador, sin moverlo del sitio.",
+      "params": {
+        "player": "Jugador de referencia."
+      }
+    },
+    "APPLY_BRAKES_TO_PLAYERS_CAR": {
+      "summary": "Aplica o suelta los frenos del coche que conduce el jugador sin quitarle el control. Se usa en cinemáticas y misiones de conducción forzada.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "CAN_PLAYER_START_MISSION": {
+      "summary": "True si el jugador está en condiciones de empezar una misión: vivo, sin otra misión activa y en un estado válido.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "ENSURE_PLAYER_HAS_DRIVE_BY_WEAPON": {
+      "summary": "Le da al jugador el arma de drive-by por defecto (Uzi) con la munición indicada si aún no la tiene.",
+      "params": {
+        "ammo": "Munición que se asegura."
+      }
+    },
+    "EXPLODE_PLAYER_HEAD": {
+      "summary": "Hace estallar la cabeza del jugador. No lo mata por sí mismo: si quieres matarlo, usa SetHealth o un arma.",
+      "params": {}
+    },
+    "GET_AMMO_IN_PLAYER_WEAPON": {
+      "summary": "Munición que le queda al jugador de ese tipo de arma.",
+      "params": {
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      },
+      "returns": "Munición disponible de esa arma."
+    },
+    "GET_BUS_FARES_COLLECTED_BY_PLAYER": {
+      "summary": "Dinero acumulado recogiendo pasajeros como conductor de autobús.",
+      "params": {},
+      "returns": "Total de tarifas cobradas."
+    },
+    "GET_CURRENT_PLAYER_WEAPON": {
+      "summary": "Arma que lleva el jugador en la mano en este momento; Unarmed si no lleva ninguna.",
+      "params": {},
+      "returns": "Tipo de arma en la mano."
+    },
+    "GET_HAVOC_CAUSED_BY_PLAYER": {
+      "summary": "Nivel de caos y vandalismo acumulado por el jugador desde el último ResetHavoc.",
+      "params": {},
+      "returns": "Puntos de caos."
+    },
+    "GET_NUM_OF_MODELS_KILLED_BY_PLAYER": {
+      "summary": "Cuántos peds de ese modelo ha matado el jugador. Es una estadística de misión, no un contador global.",
+      "params": {
+        "modelId": "Modelo; debe estar cargado con Streaming.LoadModel."
+      },
+      "returns": "Número de peds de ese modelo eliminados."
+    },
+    "GET_WHEELIE_STATS": {
+      "summary": "Devuelve los tiempos y distancias acumulados en dos ruedas, wheelie y stoppie. Los tiempos van en milisegundos.",
+      "params": {
+        "twoWheelsTime": "Recibe el tiempo acumulado en dos ruedas (ms).",
+        "twoWheelsDistance": "Recibe la distancia acumulada en dos ruedas.",
+        "wheelieTime": "Recibe el tiempo acumulado haciendo wheelie (ms).",
+        "wheelieDistance": "Recibe la distancia acumulada haciendo wheelie.",
+        "stoppieTime": "Recibe el tiempo acumulado haciendo stoppie (ms).",
+        "stoppieDistance": "Recibe la distancia acumulada haciendo stoppie."
+      }
+    },
+    "HAS_PLAYER_GOT_WEAPON": {
+      "summary": "True si el jugador lleva esa arma en el inventario, aunque no la tenga en la mano.",
+      "params": {
+        "weaponId": "Tipo de arma (enum WeaponType)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CURRENT_PLAYER_WEAPON": {
+      "summary": "True si el jugador lleva ese tipo de arma en la mano.",
+      "params": {
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_HEALTH_GREATER": {
+      "summary": "True si la salud actual del jugador supera el umbral indicado.",
+      "params": {
+        "health": "Umbral de salud en puntos."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANGLED_AREA_2D": {
+      "summary": "True si el jugador está dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANGLED_AREA_3D": {
+      "summary": "True si el jugador está dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANGLED_AREA_IN_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANGLED_AREA_IN_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_2D": {
+      "summary": "True si el jugador va a pie y su posición está dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D": {
+      "summary": "True si el jugador va a pie y su posición está dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANY_BOAT": {
+      "summary": "True si el jugador va en cualquier embarcación.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANY_HELI": {
+      "summary": "True si el jugador va en cualquier helicóptero.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_ANY_PLANE": {
+      "summary": "True si el jugador va en cualquier avión.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_AREA_2D": {
+      "summary": "True si el jugador está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_AREA_3D": {
+      "summary": "True si el jugador está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_AREA_IN_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_AREA_IN_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_AREA_ON_FOOT_2D": {
+      "summary": "True si el jugador va a pie y su posición está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_AREA_ON_FOOT_3D": {
+      "summary": "True si el jugador va a pie y su posición está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_CAR": {
+      "summary": "True si el jugador va dentro de ese coche concreto, como conductor o pasajero.",
+      "params": {
+        "vehicle": "Vehículo de referencia."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_FLYING_VEHICLE": {
+      "summary": "True si el jugador va en un vehículo que vuela: helicóptero, avión, hidroavión o similar.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_INFO_ZONE": {
+      "summary": "True si el jugador está dentro de la zona de info.zon indicada. Ojo: usa la tabla de info.zon, no la de navegación (navig.zon).",
+      "params": {
+        "infoZone": "Clave GXT de la zona de info.zon (no es un NavZoneKey)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_MODEL": {
+      "summary": "True si el jugador va dentro de un vehículo de ese modelo. Para el modelo del propio jugador usa otra condición.",
+      "params": {
+        "modelId": "Modelo; debe estar cargado con Streaming.LoadModel."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_REMOTE_MODE": {
+      "summary": "True si el jugador está controlando un vehículo en modo remoto (RC).",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_SHORTCUT_TAXI": {
+      "summary": "True si el jugador está usando un atajo de taxi configurado con SetUpTaxiShortcut.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_IN_TAXI": {
+      "summary": "True si el jugador va en un taxi.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_ON_ANY_BIKE": {
+      "summary": "True si el jugador va montado en cualquier moto o bicicleta.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_SCORE_GREATER": {
+      "summary": "True si el dinero/puntuación del jugador supera la cantidad indicada.",
+      "params": {
+        "money": "Cantidad de dinero."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_SHOOTING_IN_AREA": {
+      "summary": "True si el jugador está disparando dentro del rectángulo indicado. Solo cuenta el plano XY.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_SITTING_IN_ANY_CAR": {
+      "summary": "True si el jugador está sentado en cualquier coche, como conductor o pasajero.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_SITTING_IN_CAR": {
+      "summary": "True si el jugador está sentado en ese coche concreto.",
+      "params": {
+        "vehicle": "Vehículo de referencia."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_ANGLED_AREA_2D": {
+      "summary": "True si el jugador está parado dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_ANGLED_AREA_3D": {
+      "summary": "True si el jugador está parado dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_ANGLED_AREA_IN_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D": {
+      "summary": "True si el jugador va a pie, está parado y su posición cae dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D": {
+      "summary": "True si el jugador va a pie, está parado y su posición cae dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "angle": "Giro del rectángulo en grados.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_AREA_2D": {
+      "summary": "True si el jugador está parado dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_AREA_3D": {
+      "summary": "True si el jugador está parado dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D": {
+      "summary": "True si el jugador va a pie, está parado y su posición cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_3D": {
+      "summary": "True si el jugador va a pie, está parado y su posición cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_TARGETTING_CHAR": {
+      "summary": "True si el jugador tiene a ese personaje como objetivo del apuntado automático.",
+      "params": {
+        "handle": "Personaje de referencia."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_TOUCHING_VEHICLE": {
+      "summary": "True si el jugador está tocando físicamente ese vehículo.",
+      "params": {
+        "vehicle": "Vehículo de referencia."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_PLAYER_WEARING": {
+      "summary": "True si el jugador lleva puesto el modelo de ropa indicado (nombre de 7 caracteres).",
+      "params": {
+        "modelName": "Nombre del modelo de ropa (ScriptString, máximo 7 caracteres)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ANY_MEANS_2D": {
+      "summary": "True si el jugador está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ANY_MEANS_3D": {
+      "summary": "True si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ANY_MEANS_CAR_2D": {
+      "summary": "True si el jugador está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ANY_MEANS_CAR_3D": {
+      "summary": "True si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ANY_MEANS_CHAR_2D": {
+      "summary": "True si el jugador está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ANY_MEANS_CHAR_3D": {
+      "summary": "True si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_IN_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_IN_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_IN_CAR_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_IN_CAR_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_IN_CAR_CHAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_IN_CAR_CHAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ON_FOOT_2D": {
+      "summary": "True si el jugador va a pie y su posición está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ON_FOOT_3D": {
+      "summary": "True si el jugador va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ON_FOOT_CAR_2D": {
+      "summary": "True si el jugador va a pie y su posición está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ON_FOOT_CAR_3D": {
+      "summary": "True si el jugador va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "handle": "Referencia de la búsqueda.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ON_FOOT_CHAR_2D": {
+      "summary": "True si el jugador va a pie y su posición está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_PLAYER_ON_FOOT_CHAR_3D": {
+      "summary": "True si el jugador va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "target": "Personaje objetivo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_PLAYER_ANY_MEANS_2D": {
+      "summary": "True si el jugador está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_PLAYER_ANY_MEANS_3D": {
+      "summary": "True si el jugador está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_PLAYER_IN_CAR_2D": {
+      "summary": "True si el jugador va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_PLAYER_IN_CAR_3D": {
+      "summary": "True si el jugador va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_PLAYER_ON_FOOT_2D": {
+      "summary": "True si el jugador va a pie, está parado y su posición cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_PLAYER_ON_FOOT_3D": {
+      "summary": "True si el jugador va a pie, está parado y su posición cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "PLAYER_LOOK_AT_CHAR_ALWAYS": {
+      "summary": "Hace que el jugador mire siempre a ese personaje. Se corta al cambiar de tarea o de cámara.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "RESET_HAVOC_CAUSED_BY_PLAYER": {
+      "summary": "Pone a cero el contador de caos del jugador.",
+      "params": {}
+    },
+    "RESET_NUM_OF_MODELS_KILLED_BY_PLAYER": {
+      "summary": "Pone a cero los contadores de peds eliminados por modelo.",
+      "params": {}
+    },
+    "SET_PLAYER_HAS_MET_DEBBIE_HARRY": {
+      "summary": "Marca si el jugador ya conoció a Debbie Harry. Algunas misiones lo comprueban antes de arrancar.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SHUT_PLAYER_UP": {
+      "summary": "Silencia o permite las frases de voz del jugador. Con false vuelve a hablar.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "FREEZE_CAR_POSITION_AND_DONT_LOAD_COLLISION": {
+      "summary": "Congela el coche y evita que se cargue la colisión a su alrededor. Para coches decorativos o cinemáticas. Con false vuelve a la normalidad.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "GET_CAR_FORWARD_X": {
+      "summary": "Componente X del vector de avance del coche (normalizado). Sirve para calcular direcciones sin usar el rumbo en grados.",
+      "params": {},
+      "returns": "Componente X del vector de avance."
+    },
+    "GET_CAR_FORWARD_Y": {
+      "summary": "Componente Y del vector de avance del coche (normalizado). Junto con GetForwardX da la dirección exacta.",
+      "params": {},
+      "returns": "Componente Y del vector de avance."
+    },
+    "GET_CAR_HEADING": {
+      "summary": "Rumbo actual del coche en grados (0 = norte del juego, sentido horario).",
+      "params": {},
+      "returns": "Rumbo en grados."
+    },
+    "GET_OFFSET_FROM_CAR_IN_WORLD_COORDS": {
+      "summary": "Convierte un desplazamiento local del coche (derecha, delante, arriba) a coordenadas del mundo, respetando su rumbo.",
+      "params": {
+        "xOffset": "Desplazamiento local en X (derecha positivo).",
+        "yOffset": "Desplazamiento local en Y (delante positivo).",
+        "zOffset": "Desplazamiento local en Z (arriba positivo)."
+      },
+      "returns": "Punto del mundo equivalente al desplazamiento local."
+    },
+    "HAS_CAR_BEEN_DAMAGED_BY_WEAPON": {
+      "summary": "True si el último daño del coche vino de ese tipo de arma.",
+      "params": {
+        "weaponType": "Tipo de arma (enum WeaponType)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_HEALTH_GREATER": {
+      "summary": "True si la salud del coche supera el umbral indicado.",
+      "params": {
+        "health": "Umbral de salud en puntos."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_ICECREAM_JINGLE_ON": {
+      "summary": "True si la heladera está reproduciendo la melodía que atrae clientes.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_IN_AIR_PROPER": {
+      "summary": "True si el coche está realmente en el aire, con todas las ruedas despegadas, no solo saltando un bache.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_IN_AREA_2D": {
+      "summary": "True si el coche está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_IN_AREA_3D": {
+      "summary": "True si el coche está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_STOPPED_IN_AREA_2D": {
+      "summary": "True si el coche está parado dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_STOPPED_IN_AREA_3D": {
+      "summary": "True si el coche está parado dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_STUCK_ON_ROOF": {
+      "summary": "True si el coche ha quedado volcado sobre el techo.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_TYRE_BURST": {
+      "summary": "True si esa rueda está pinchada.",
+      "params": {
+        "tireId": "Rueda (enum WheelId)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_UPSIDEDOWN": {
+      "summary": "True si el coche está boca abajo, aunque no esté apoyado en el techo.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_CAR_WAITING_FOR_WORLD_COLLISION": {
+      "summary": "True si el coche espera a que el mundo cargue la colisión. Compruébalo tras teletransportarlo.",
+      "params": {},
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CAR_2D": {
+      "summary": "True si el coche está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_CAR_3D": {
+      "summary": "True si el coche está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CAR_2D": {
+      "summary": "True si el coche está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_STOPPED_CAR_3D": {
+      "summary": "True si el coche está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.",
+      "params": {
+        "x": "Coordenada X del punto de referencia.",
+        "y": "Coordenada Y del punto de referencia.",
+        "z": "Coordenada Z del punto de referencia.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "zRadius": "Semialto de la caja de búsqueda en Z.",
+        "drawSphere": "true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "SET_CAR_AVOID_LEVEL_TRANSITIONS": {
+      "summary": "Evita que la IA del coche intente cruzar transiciones de nivel (túneles, rampas, interiores) cuando no debe hacerlo.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "CLEAR_THIS_BIG_PRINT": {
+      "summary": "Quita de pantalla el texto grande mostrado con PrintBig/PrintBigQ, aunque no haya terminado su duración.",
+      "params": {
+        "key": "Clave GXT del texto."
+      }
+    },
+    "DISPLAY_TEXT_WITH_2_NUMBERS": {
+      "summary": "Dibuja un texto GXT sustituyendo sus dos primeros huecos (~1~ y ~2~) por números, en la posición normalizada indicada. Es dibujo directo: no usa el estilo de Print y se queda hasta que lo borres.",
+      "params": {
+        "offsetLeft": "Posición horizontal normalizada en pantalla (0 = izquierda, 1 = derecha).",
+        "offsetTop": "Posición vertical normalizada en pantalla (0 = arriba, 1 = abajo).",
+        "key": "Clave GXT del texto.",
+        "num1": "Primer número; sustituye a ~1~ en el texto.",
+        "num2": "Segundo número; sustituye a ~2~ en el texto."
+      }
+    },
+    "PRINT_BIG_Q": {
+      "summary": "Muestra un texto grande en la parte baja de la pantalla durante los milisegundos indicados, con el estilo (fuente y color) dado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_STRING_IN_STRING_NOW": {
+      "summary": "Muestra el texto de templateKey sustituyendo su hueco ~1~ por el texto del GXT replacementKey. Útil para frases con una palabra variable.",
+      "params": {
+        "templateKey": "Clave GXT de la plantilla con el hueco ~1~.",
+        "replacementKey": "Clave GXT que se inserta en el hueco ~1~.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_2_NUMBERS_BIG": {
+      "summary": "Texto grande con los huecos ~1~ y ~2~ rellenados con dos números durante el tiempo indicado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num1": "Primer número; sustituye a ~1~ en el texto.",
+        "num2": "Segundo número; sustituye a ~2~ en el texto.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_2_NUMBERS_NOW": {
+      "summary": "Texto normal con los huecos ~1~ y ~2~ rellenados con dos números durante el tiempo indicado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num1": "Primer número; sustituye a ~1~ en el texto.",
+        "num2": "Segundo número; sustituye a ~2~ en el texto.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_3_NUMBERS": {
+      "summary": "Texto normal con los huecos ~1~, ~2~ y ~3~ rellenados con tres números durante el tiempo indicado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num1": "Primer número; sustituye a ~1~ en el texto.",
+        "num2": "Segundo número; sustituye a ~2~ en el texto.",
+        "num3": "Tercer número; sustituye a ~3~ en el texto.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_4_NUMBERS": {
+      "summary": "Texto normal con los huecos ~1~ a ~4~ rellenados con cuatro números durante el tiempo indicado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num1": "Primer número; sustituye a ~1~ en el texto.",
+        "num2": "Segundo número; sustituye a ~2~ en el texto.",
+        "num3": "Tercer número; sustituye a ~3~ en el texto.",
+        "num4": "Cuarto número; sustituye a ~4~ en el texto.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_6_NUMBERS": {
+      "summary": "Texto normal con los huecos ~1~ a ~6~ rellenados con seis números durante el tiempo indicado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num1": "Primer número; sustituye a ~1~ en el texto.",
+        "num2": "Segundo número; sustituye a ~2~ en el texto.",
+        "num3": "Tercer número; sustituye a ~3~ en el texto.",
+        "num4": "Cuarto número; sustituye a ~4~ en el texto.",
+        "num5": "Quinto número; sustituye a ~5~ en el texto.",
+        "num6": "Sexto número; sustituye a ~6~ en el texto.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_NUMBER_BIG": {
+      "summary": "Texto grande con el hueco ~1~ rellenado con un número durante el tiempo indicado.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num": "Cantidad que se suma al contador.",
+        "duration": "Duración en milisegundos.",
+        "style": "Estilo del texto (enum TextStyle)."
+      }
+    },
+    "PRINT_WITH_NUMBER_NOW": {
+      "summary": "Texto normal con el hueco ~1~ rellenado con un número. flag es la variante de formato del número que espera el opcode.",
+      "params": {
+        "key": "Clave GXT del texto.",
+        "num": "Cantidad que se suma al contador.",
+        "duration": "Duración en milisegundos.",
+        "flag": "Variante de formato del número que espera el opcode (ver el comando en comandos-vc.md)."
+      }
+    },
+    "SET_TEXT_BACKGROUND": {
+      "summary": "Activa o desactiva el fondo negro detrás de los textos que se imprimen con Print.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_TEXT_JUSTIFY": {
+      "summary": "Justifica el texto: reparte las palabras para ocupar el ancho disponible.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_TEXT_PROPORTIONAL": {
+      "summary": "Usa fuente proporcional (cada letra ocupa lo que mide) en vez de monoespaciada en los textos de Print.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SET_TEXT_RIGHT_JUSTIFY": {
+      "summary": "Alinea el texto a la derecha en vez de a la izquierda.",
+      "params": {
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "CHECK_FOR_PED_MODEL_AROUND_PLAYER": {
+      "summary": "True si hay un ped de modelId1 o modelId2 en el punto que resulta de desplazar al jugador por el offset. Sirve para comprobar si el jugador está junto a un personaje concreto.",
+      "params": {
+        "player": "Jugador de referencia.",
+        "offsetX": "Desplazamiento en X respecto al punto de referencia.",
+        "offsetY": "Desplazamiento en Y respecto al punto de referencia.",
+        "offsetZ": "Desplazamiento en Z respecto al punto de referencia.",
+        "modelId1": "Primer modelo a buscar; debe estar cargado.",
+        "modelId2": "Segundo modelo a buscar; debe estar cargado."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "CREATE_RANDOM_CAR_FOR_CAR_PARK": {
+      "summary": "Crea un coche aleatorio aparcado en la plaza indicada, como los que rellena el juego en los parkings.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura).",
+        "heading": "Rumbo en grados."
+      }
+    },
+    "GET_DEAD_CHAR_PICKUP_COORDS": {
+      "summary": "Devuelve las coordenadas donde hay que recoger el cadáver de un personaje muerto (misiones de ambulancia).",
+      "params": {
+        "char_": "Personaje de referencia."
+      },
+      "returns": "Punto de recogida del cadáver."
+    },
+    "GET_RANDOM_CAR_OF_TYPE_IN_AREA_NO_SAVE": {
+      "summary": "Busca un coche del modelo indicado dentro del rectángulo y devuelve el primero que encuentre. La variante NO_SAVE no guarda el handle en la variable persistente del script: el juego puede reciclarlo cuando te alejas.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "modelId": "Modelo; debe estar cargado con Streaming.LoadModel."
+      },
+      "returns": "Coche encontrado, o un Car inválido si no hay ninguno."
+    },
+    "GET_RANDOM_ICE_CREAM_CUSTOMER_IN_AREA": {
+      "summary": "Busca un peatón que pueda comprar helado dentro del rectángulo. Los tres flags (1/0) deciden si se aceptan civiles, miembros de banda y criminales.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "allowCivilian": "1 para aceptar civiles; 0 para excluirlos.",
+        "allowGangMember": "1 para aceptar miembros de banda; 0 para excluirlos.",
+        "allowCriminal": "1 para aceptar criminales; 0 para excluirlos."
+      },
+      "returns": "Peatón candidato, o un Ped inválido si no hay ninguno."
+    },
+    "IS_POINT_OBSCURED_BY_A_MISSION_ENTITY": {
+      "summary": "True si el punto queda tapado por una entidad de misión (coche, ped u objeto creado por script) dentro del elipsoide indicado.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura).",
+        "radiusX": "Radio de la caja en X.",
+        "radiusY": "Radio de la caja en Y.",
+        "radiusZ": "Radio de la caja en Z."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_SNIPER_BULLET_IN_AREA": {
+      "summary": "True si un disparo de francotirador ha caído dentro de la caja indicada. Se usa en misiones de sniper.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "leftBottomZ": "Altura mínima del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "rightTopZ": "Altura máxima del área."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "REMOVE_EVERYTHING_FOR_HUGE_CUTSCENE": {
+      "summary": "Borra coches y peds de la zona para dejar limpia una cutscene grande. Cuidado: afecta también a entidades que no hayas creado tú.",
+      "params": {}
+    },
+    "SET_VISIBILITY_OF_CLOSEST_OBJECT_OF_TYPE": {
+      "summary": "Muestra u oculta el objeto más cercano de ese modelo dentro del radio. Sirve para abrir o cerrar puertas y ventanas decorativas.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura).",
+        "radius": "Radio de búsqueda o efecto.",
+        "modelId": "Modelo; debe estar cargado con Streaming.LoadModel.",
+        "state": "true para activar el comportamiento; false para desactivarlo."
+      }
+    },
+    "SWAP_NEAREST_BUILDING_MODEL": {
+      "summary": "Sustituye el edificio más cercano de un modelo por otro dentro del radio, por ejemplo para pasar de una casa normal a una quemada.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura).",
+        "radius": "Radio de búsqueda o efecto.",
+        "fromModelId": "Modelo actual que se sustituye.",
+        "toModelId": "Modelo nuevo que se coloca en su lugar."
+      }
+    },
+    "DOES_OBJECT_EXIST": {
+      "summary": "True si el handle SCM corresponde a un objeto vivo en la pool.",
+      "params": {
+        "handle": "Handle SCM que se quiere comprobar."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "IS_OBJECT_IN_AREA_2D": {
+      "summary": "True si el objeto está dentro del rectángulo indicado. Solo cuenta el plano XY.",
+      "params": {
+        "leftBottomX": "Esquina mínima X del área.",
+        "leftBottomY": "Esquina mínima Y del área.",
+        "rightTopX": "Esquina máxima X del área.",
+        "rightTopY": "Esquina máxima Y del área.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "LOCATE_OBJECT_2D": {
+      "summary": "True si el objeto está a menos de xRadius en X y yRadius en Y del punto indicado. La caja está centrada en el punto, no usa esquinas.",
+      "params": {
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "xRadius": "Semiancho de la caja de búsqueda en X.",
+        "yRadius": "Semiancho de la caja de búsqueda en Y.",
+        "drawSphere": "true para dibujar el área en el mundo y comprobarla a ojo (solo depuración)."
+      },
+      "returns": "true si se cumple la condición; false si no."
+    },
+    "ADD_BLOOD_RING_KILLS": {
+      "summary": "Suma muertes al contador del Blood Ring, la arena de coches.",
+      "params": {
+        "num": "Cantidad que se suma al contador."
+      }
+    },
+    "ADD_NUMBER_OF_ASSASSINATIONS": {
+      "summary": "Suma asesinatos al contador de estadísticas, el que usan las misiones de sicario.",
+      "params": {
+        "num": "Cantidad que se suma al contador."
+      }
+    },
+    "ADD_STORES_KNOCKED_OFF": {
+      "summary": "Suma atracos a tiendas al contador de estadísticas.",
+      "params": {
+        "num": "Cantidad que se suma al contador."
+      }
     }
   }
 }

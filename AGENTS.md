@@ -59,7 +59,7 @@ y sus métodos llaman a las funciones del binario.
   `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
   añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). La **documentación de la
   capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `#/ref-comandos`) y los
-  wrappers generados tienen resumen/parámetros/retorno en español
+  **637** wrappers generados tienen resumen/parámetros/retorno en español
   (`tools/CommandGen/data/descriptions.json`); `examples/PluginModular/` (varios `.cs`, NuGet y menú
   con `UiMode`) entra en CI (run `47651348453`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**

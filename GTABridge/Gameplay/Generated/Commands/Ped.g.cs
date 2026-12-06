@@ -18,7 +18,14 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x035F, Handle, amount);
         }
 
-        /// <summary>Sanny <c>ATTACH_CHAR_TO_CAR</c>.</summary>
+        /// <summary>Pega el personaje al vehículo con un desplazamiento local. Se usa para colgarlo de la puerta, el techo o el capó mientras el coche se mueve: deja de usar su IA y viaja pegado hasta DetachFromCar.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="xOffset">Desplazamiento local en X (derecha positivo).</param>
+        /// <param name="yOffset">Desplazamiento local en Y (delante positivo).</param>
+        /// <param name="zOffset">Desplazamiento local en Z (arriba positivo).</param>
+        /// <param name="heading">Orientación del personaje (enum Facing) relativa al vehículo.</param>
+        /// <param name="headingRange">Margen de giro aceptado, en grados.</param>
+        /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
         [Sanny("ATTACH_CHAR_TO_CAR", 0x0464, ClassName = "Char")]
         public void AttachToCar(Car vehicle, float xOffset, float yOffset, float zOffset, Facing heading, float headingRange, WeaponType weaponType)
         {
@@ -26,7 +33,14 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0464, Handle, vehicle.Handle, xOffset, yOffset, zOffset, heading, headingRange, weaponType);
         }
 
-        /// <summary>Sanny <c>ATTACH_CHAR_TO_OBJECT</c>.</summary>
+        /// <summary>Como AttachToCar pero con un objeto del mundo. El personaje queda pegado al objeto (una viga, una caja, un andamio) y se mueve con él hasta DetachFromCar.</summary>
+        /// <param name="handle">Objeto del mundo.</param>
+        /// <param name="xOffset">Desplazamiento local en X (derecha positivo).</param>
+        /// <param name="yOffset">Desplazamiento local en Y (delante positivo).</param>
+        /// <param name="zOffset">Desplazamiento local en Z (arriba positivo).</param>
+        /// <param name="heading">Orientación del personaje (enum Facing) relativa al objeto.</param>
+        /// <param name="headingRange">Margen de giro aceptado, en grados.</param>
+        /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
         [Sanny("ATTACH_CHAR_TO_OBJECT", 0x04F4, ClassName = "Char")]
         public void AttachToObject(MapObject handle, float xOffset, float yOffset, float zOffset, Facing heading, float headingRange, WeaponType weaponType)
         {
@@ -34,7 +48,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04F4, Handle, handle.Handle, xOffset, yOffset, zOffset, heading, headingRange, weaponType);
         }
 
-        /// <summary>Sanny <c>CAN_CHAR_SEE_DEAD_CHAR</c>.</summary>
+        /// <summary>True si el personaje tiene a la vista un cadáver del tipo de ped indicado. Es la condición que usan las misiones de ambulancia para dar por encontrado el cuerpo.</summary>
+        /// <param name="pedType">Tipo de ped (enum PedType): civil, policía, banda...</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("CAN_CHAR_SEE_DEAD_CHAR", 0x0480, ClassName = "Char")]
         public bool CanSeeDeadChar(PedType pedType)
         {
@@ -42,7 +58,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0480, Handle, pedType);
         }
 
-        /// <summary>Sanny <c>CLEAR_ALL_CHAR_ANIMS</c>.</summary>
+        /// <summary>Quita todas las animaciones asignadas al personaje y lo devuelve a su animación base (idle). Útil después de encadenar animaciones con PlayAnimation.</summary>
         [Sanny("CLEAR_ALL_CHAR_ANIMS", 0x0579, ClassName = "Char")]
         public void ClearAllAnims()
         {
@@ -50,7 +66,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0579, Handle);
         }
 
-        /// <summary>Sanny <c>CLEAR_CHAR_FOLLOW_PATH</c>.</summary>
+        /// <summary>Cancela la tarea de seguir una ruta empezada con FollowPath. El personaje se queda donde esté, sin devolverse a su posición original.</summary>
         [Sanny("CLEAR_CHAR_FOLLOW_PATH", 0x0549, ClassName = "Char")]
         public void ClearFollowPath()
         {
@@ -58,7 +74,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0549, Handle);
         }
 
-        /// <summary>Sanny <c>CLEAR_CHAR_ICE_CREAM_PURCHASE</c>.</summary>
+        /// <summary>Borra la marca de compra del personaje en el helado. Las misiones del heladero la usan para saber si ya le compraste y no repetir la secuencia.</summary>
         [Sanny("CLEAR_CHAR_ICE_CREAM_PURCHASE", 0x0584, ClassName = "Char")]
         public void ClearIceCreamPurchase()
         {
@@ -66,7 +82,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0584, Handle);
         }
 
-        /// <summary>Sanny <c>CLEAR_CHAR_LAST_DAMAGE_ENTITY</c>.</summary>
+        /// <summary>Olvida qué entidad fue la última que dañó al personaje. HasBeenDamagedByChar deja de dar true hasta el siguiente golpe.</summary>
         [Sanny("CLEAR_CHAR_LAST_DAMAGE_ENTITY", 0x054E, ClassName = "Char")]
         public void ClearLastDamageEntity()
         {
@@ -74,7 +90,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x054E, Handle);
         }
 
-        /// <summary>Sanny <c>CLEAR_CHAR_LAST_WEAPON_DAMAGE</c>.</summary>
+        /// <summary>Olvida el último tipo de arma que hirió al personaje, para poder reutilizar HasBeenDamagedByWeapon en otra fase de la misión.</summary>
         [Sanny("CLEAR_CHAR_LAST_WEAPON_DAMAGE", 0x0467, ClassName = "Char")]
         public void ClearLastWeaponDamage()
         {
@@ -144,7 +160,9 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_RANDOM_CHAR_AS_DRIVER</c>.</summary>
+        /// <summary>Crea un personaje aleatorio (modelo y tipo de la zona) como conductor del coche indicado. El asiento debe estar libre; el Ped creado queda registrado en el MissionScope.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <returns>Handle del personaje creado, o uno inválido si el coche ya tenía conductor.</returns>
         [Sanny("CREATE_RANDOM_CHAR_AS_DRIVER", 0x0560, ClassName = "Char")]
         public static Ped CreateRandomAsDriver(Car vehicle)
         {
@@ -154,7 +172,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_RANDOM_CHAR_AS_PASSENGER</c>.</summary>
+        /// <summary>Crea un personaje aleatorio sentado como pasajero en el asiento indicado. El coche debe existir y el modelo del ped se carga solo (a diferencia de Create).</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="seat">Asiento del vehículo (enum SeatId).</param>
+        /// <returns>Handle del personaje creado, o uno inválido si el asiento está ocupado.</returns>
         [Sanny("CREATE_RANDOM_CHAR_AS_PASSENGER", 0x0561, ClassName = "Char")]
         public static Ped CreateRandomAsPassenger(Car vehicle, SeatId seat)
         {
@@ -164,7 +185,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>DETACH_CHAR_FROM_CAR</c>.</summary>
+        /// <summary>Suelta al personaje pegado con AttachToCar. Vuelve a caer al suelo y recupera su IA; no lo saca del coche ni cambia su posición.</summary>
         [Sanny("DETACH_CHAR_FROM_CAR", 0x0465, ClassName = "Char")]
         public void DetachFromCar()
         {
@@ -172,14 +193,16 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0465, Handle);
         }
 
-        /// <summary>Sanny <c>DOES_CHAR_EXIST</c>.</summary>
+        /// <summary>True si el handle SCM corresponde a un personaje vivo en la pool. Es la forma barata de validar un handle antes de llamar al resto de comandos.</summary>
+        /// <param name="handle">Handle SCM que se quiere comprobar.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("DOES_CHAR_EXIST", 0x056D, ClassName = "Char")]
         public static bool DoesExist(int handle)
         {
             return ScriptCall.Condition((ScriptCommands)0x056D, handle);
         }
 
-        /// <summary>Sanny <c>DONT_REMOVE_CHAR</c>.</summary>
+        /// <summary>Marca al personaje como imprescindible para que el juego no lo elimine al alejarte o al limpiar la misión. Debes quitarlo tú con Remove o RemoveElegantly.</summary>
         [Sanny("DONT_REMOVE_CHAR", 0x01C5, ClassName = "Char")]
         public void DontRemove()
         {
@@ -187,7 +210,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01C5, Handle);
         }
 
-        /// <summary>Sanny <c>DRESS_CHAR</c>.</summary>
+        /// <summary>Devuelve al personaje su ropa original después de UndressChar (que le cambió el modelo). No crea un personaje nuevo ni recarga texturas.</summary>
         [Sanny("DRESS_CHAR", 0x0353, ClassName = "Char")]
         public void Dress()
         {
@@ -195,7 +218,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0353, Handle);
         }
 
-        /// <summary>Sanny <c>EXPLODE_CHAR_HEAD</c>.</summary>
+        /// <summary>Hace estallar la cabeza del personaje (efecto gore de las armas potentes). No le quita vida por sí mismo: si quieres matarlo, usa SetHealth o un arma.</summary>
         [Sanny("EXPLODE_CHAR_HEAD", 0x0321, ClassName = "Char")]
         public void ExplodeHead()
         {
@@ -203,7 +226,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0321, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_AS_LEADER</c>.</summary>
+        /// <summary>Pone al personaje a seguir a otro personaje como líder de grupo (FollowChar). El seguidor usa la IA de grupo y se detiene cuando el líder lo hace.</summary>
+        /// <param name="leader">Personaje que hace de líder.</param>
         [Sanny("SET_CHAR_AS_LEADER", 0x01DE, ClassName = "Char")]
         public void FollowChar(Ped leader)
         {
@@ -211,7 +235,12 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01DE, Handle, leader.Handle);
         }
 
-        /// <summary>Sanny <c>CHAR_FOLLOW_PATH</c>.</summary>
+        /// <summary>Ordena al personaje recorrer la ruta de tráfico que pasa por el punto indicado, con radio de llegada y modo de movimiento. Se cancela con ClearFollowPath.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <param name="radius">Radio de búsqueda o efecto.</param>
+        /// <param name="moveState">Velocidad de movimiento (enum MoveState).</param>
         [Sanny("CHAR_FOLLOW_PATH", 0x009E, ClassName = "Char")]
         public void FollowPath(float x, float y, float z, float radius, MoveState moveState)
         {
@@ -219,7 +248,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x009E, Handle, x, y, z, radius, moveState);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_AS_LEADER</c>.</summary>
+        /// <summary>Hace que el personaje siga al jugador como líder de grupo (FollowPlayer). Es la versión de grupo de FollowChar.</summary>
+        /// <param name="leader">Jugador que hace de líder.</param>
         [Sanny("SET_PLAYER_AS_LEADER", 0x01DF, ClassName = "Char")]
         public void FollowPlayer(Player leader)
         {
@@ -227,7 +257,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01DF, Handle, leader.Index);
         }
 
-        /// <summary>Sanny <c>FREEZE_CHAR_POSITION</c>.</summary>
+        /// <summary>Congela la posición del personaje: no se mueve, no cae y no lo empujan, pero sigue animado y puede girar. Con false recupera la física normal.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("FREEZE_CHAR_POSITION", 0x04D7, ClassName = "Char")]
         public void FreezePosition(bool state)
         {
@@ -245,7 +276,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_CHAR_COORDINATES</c>.</summary>
+        /// <summary>Devuelve la posición actual del personaje en el mundo.</summary>
+        /// <returns>Posición del personaje; (0, 0, 0) si el handle ya no existe.</returns>
         [Sanny("GET_CHAR_COORDINATES", 0x00A0, ClassName = "Char")]
         public CVector GetCoordinates()
         {
@@ -254,7 +286,8 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_CURRENT_CHAR_WEAPON</c>.</summary>
+        /// <summary>Arma que lleva el personaje en la mano en este momento; Unarmed si no lleva ninguna.</summary>
+        /// <returns>Tipo de arma en la mano.</returns>
         [Sanny("GET_CURRENT_CHAR_WEAPON", 0x0470, ClassName = "Char")]
         public WeaponType GetCurrentWeapon()
         {
@@ -263,7 +296,8 @@ namespace GTABridge.Gameplay
             return (WeaponType)ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_CHAR_HEADING</c>.</summary>
+        /// <summary>Rumbo actual del personaje en grados (0 = norte del juego, sentido horario).</summary>
+        /// <returns>Rumbo en grados.</returns>
         [Sanny("GET_CHAR_HEADING", 0x0172, ClassName = "Char")]
         public float GetHeading()
         {
@@ -282,7 +316,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_NUMBER_OF_FOLLOWERS</c>.</summary>
+        /// <summary>Cuántos personajes están siguiendo a este como líder de grupo.</summary>
+        /// <returns>Número de seguidores.</returns>
         [Sanny("GET_NUMBER_OF_FOLLOWERS", 0x046D, ClassName = "Char")]
         public int GetNumberOfFollowers()
         {
@@ -304,7 +339,8 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>HAS_CHAR_ATTEMPTED_ATTRACTOR</c>.</summary>
+        /// <summary>True si el personaje ya intentó usar este atractor (la tienda, el heladero, una atracción). Las misiones lo usan para no repetir la reacción.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("HAS_CHAR_ATTEMPTED_ATTRACTOR", 0x0586, ClassName = "Char")]
         public bool HasAttemptedAttractor
         {
@@ -315,7 +351,9 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>HAS_CHAR_BEEN_DAMAGED_BY_CHAR</c>.</summary>
+        /// <summary>True si el último daño que recibió el personaje vino del personaje indicado. Se reinicia con ClearLastDamageEntity.</summary>
+        /// <param name="handle">Personaje de referencia.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("HAS_CHAR_BEEN_DAMAGED_BY_CHAR", 0x051A, ClassName = "Char")]
         public bool HasBeenDamagedByChar(Ped handle)
         {
@@ -323,7 +361,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x051A, Handle, handle.Handle);
         }
 
-        /// <summary>Sanny <c>HAS_CHAR_BEEN_DAMAGED_BY_WEAPON</c>.</summary>
+        /// <summary>True si el último daño del personaje fue de ese tipo de arma. Se reinicia con ClearLastWeaponDamage.</summary>
+        /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("HAS_CHAR_BEEN_DAMAGED_BY_WEAPON", 0x031D, ClassName = "Char")]
         public bool HasBeenDamagedByWeapon(WeaponType weaponType)
         {
@@ -331,7 +371,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x031D, Handle, weaponType);
         }
 
-        /// <summary>Sanny <c>HAS_CHAR_BEEN_PHOTOGRAPHED</c>.</summary>
+        /// <summary>True si el jugador ya fotografió a este personaje (misión del fotógrafo).</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("HAS_CHAR_BEEN_PHOTOGRAPHED", 0x04C5, ClassName = "Char")]
         public bool HasBeenPhotographed
         {
@@ -342,7 +383,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>HAS_CHAR_BOUGHT_ICE_CREAM</c>.</summary>
+        /// <summary>True si el personaje ya compró en la heladera.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("HAS_CHAR_BOUGHT_ICE_CREAM", 0x058B, ClassName = "Char")]
         public bool HasBoughtIceCream
         {
@@ -353,7 +395,9 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>HAS_CHAR_SPOTTED_PLAYER</c>.</summary>
+        /// <summary>True si el personaje ha visto al jugador. Es la detección de la IA, no una simple comprobación de distancia.</summary>
+        /// <param name="player">Jugador de referencia.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("HAS_CHAR_SPOTTED_PLAYER", 0x0123, ClassName = "Char")]
         public bool HasSpottedPlayer(Player player)
         {
@@ -361,7 +405,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0123, Handle, player.Index);
         }
 
-        /// <summary>Sanny <c>IS_CURRENT_CHAR_WEAPON</c>.</summary>
+        /// <summary>True si el personaje lleva en la mano ese tipo de arma (aunque tenga otras en el inventario).</summary>
+        /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CURRENT_CHAR_WEAPON", 0x02D8, ClassName = "Char")]
         public bool IsCurrentWeapon(WeaponType weaponType)
         {
@@ -369,7 +415,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02D8, Handle, weaponType);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_DROWNING_IN_WATER</c>.</summary>
+        /// <summary>True si el personaje se está ahogando: tiene la cabeza bajo el agua y empieza a perder salud.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_DROWNING_IN_WATER", 0x0521, ClassName = "Char")]
         public bool IsDrowningInWater
         {
@@ -380,7 +427,9 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_HEALTH_GREATER</c>.</summary>
+        /// <summary>True si la salud actual del personaje supera el umbral indicado.</summary>
+        /// <param name="health">Umbral de salud en puntos.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_HEALTH_GREATER", 0x0184, ClassName = "Char")]
         public bool IsHealthGreater(int health)
         {
@@ -388,7 +437,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0184, Handle, health);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_ANY_POLICE_VEHICLE</c>.</summary>
+        /// <summary>True si el personaje viaja en cualquier vehículo policial: coche, barco o helicóptero.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_IN_ANY_POLICE_VEHICLE", 0x056C, ClassName = "Char")]
         public bool IsInAnyPoliceVehicle
         {
@@ -399,7 +449,13 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_AREA_2D</c>.</summary>
+        /// <summary>True si el personaje está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_AREA_2D", 0x00A3, ClassName = "Char")]
         public bool IsInArea2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -407,7 +463,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00A3, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_AREA_3D</c>.</summary>
+        /// <summary>True si el personaje está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_AREA_3D", 0x00A4, ClassName = "Char")]
         public bool IsInArea3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -415,7 +479,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00A4, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_AREA_IN_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_AREA_IN_CAR_2D", 0x01A2, ClassName = "Char")]
         public bool IsInAreaInCar2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -423,7 +493,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A2, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_AREA_IN_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_AREA_IN_CAR_3D", 0x01A7, ClassName = "Char")]
         public bool IsInAreaInCar3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -431,7 +509,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A7, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_AREA_ON_FOOT_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_AREA_ON_FOOT_2D", 0x01A1, ClassName = "Char")]
         public bool IsInAreaOnFoot2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -439,7 +523,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A1, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_AREA_ON_FOOT_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_AREA_ON_FOOT_3D", 0x01A6, ClassName = "Char")]
         public bool IsInAreaOnFoot3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -447,7 +539,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A6, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_CHARS_GROUP</c>.</summary>
+        /// <summary>True si el personaje pertenece al grupo de ese otro personaje.</summary>
+        /// <param name="leader">Líder del grupo que se comprueba.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_CHARS_GROUP", 0x031F, ClassName = "Char")]
         public bool IsInCharsGroup(Ped leader)
         {
@@ -455,7 +549,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x031F, Handle, leader.Handle);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_MODEL</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo de ese modelo. Para comparar el modelo del propio ped usa IsModel.</summary>
+        /// <param name="modelId">Modelo; debe estar cargado con Streaming.LoadModel.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_MODEL", 0x00DD, ClassName = "Char")]
         public bool IsInModel(Model modelId)
         {
@@ -463,7 +559,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00DD, Handle, modelId.Id);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_PLAYERS_GROUP</c>.</summary>
+        /// <summary>True si el personaje forma parte del grupo del jugador (lo sigue como aliado).</summary>
+        /// <param name="leader">Jugador cuyo grupo se comprueba.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_IN_PLAYERS_GROUP", 0x0320, ClassName = "Char")]
         public bool IsInPlayersGroup(Player leader)
         {
@@ -481,7 +579,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0154, Handle, zone.ToScriptString());
         }
 
-        /// <summary>Sanny <c>IS_CHAR_LEAVING_VEHICLE_TO_DIE</c>.</summary>
+        /// <summary>True si el personaje está saliendo del vehículo para morir (herido de muerte).</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_LEAVING_VEHICLE_TO_DIE", 0x050D, ClassName = "Char")]
         public bool IsLeavingVehicleToDie
         {
@@ -492,7 +591,9 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_MODEL</c>.</summary>
+        /// <summary>True si el modelo del personaje es el indicado. No confundir con IsInModel, que mira el coche en el que va.</summary>
+        /// <param name="modelId">Modelo; debe estar cargado con Streaming.LoadModel.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_MODEL", 0x02F2, ClassName = "Char")]
         public bool IsModel(Model modelId)
         {
@@ -500,7 +601,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02F2, Handle, modelId.Id);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_OBJ_NO_OBJ</c>.</summary>
+        /// <summary>True si el personaje no tiene ninguna tarea asignada (el equivalente a comprobar TASK_NONE).</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_OBJ_NO_OBJ", 0x04FF, ClassName = "Char")]
         public bool IsObjNoObj
         {
@@ -511,7 +613,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_OBJECTIVE_PASSED</c>.</summary>
+        /// <summary>True cuando la tarea actual ha terminado con éxito: llegó al destino, mató al objetivo, etc.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_OBJECTIVE_PASSED", 0x0126, ClassName = "Char")]
         public bool IsObjectivePassed
         {
@@ -522,7 +625,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_ON_ANY_BIKE</c>.</summary>
+        /// <summary>True si el personaje va montado en cualquier moto o bicicleta.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_ON_ANY_BIKE", 0x047A, ClassName = "Char")]
         public bool IsOnAnyBike
         {
@@ -542,7 +646,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0448, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STOPPED_IN_AREA_2D</c>.</summary>
+        /// <summary>True si el personaje está parado dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_STOPPED_IN_AREA_2D", 0x01A3, ClassName = "Char")]
         public bool IsStoppedInArea2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -550,7 +660,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A3, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STOPPED_IN_AREA_3D</c>.</summary>
+        /// <summary>True si el personaje está parado dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_STOPPED_IN_AREA_3D", 0x01A8, ClassName = "Char")]
         public bool IsStoppedInArea3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -558,7 +676,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A8, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo, ese vehículo está parado y cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D", 0x01A5, ClassName = "Char")]
         public bool IsStoppedInAreaInCar2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -566,7 +690,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A5, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo, ese vehículo está parado y cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D", 0x01AA, ClassName = "Char")]
         public bool IsStoppedInAreaInCar3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -574,7 +706,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01AA, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie, está parado y su posición cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D", 0x01A4, ClassName = "Char")]
         public bool IsStoppedInAreaOnFoot2D(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool drawSphere)
         {
@@ -582,7 +720,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A4, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie, está parado y su posición cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <param name="drawSphere">true para dibujar el área en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D", 0x01A9, ClassName = "Char")]
         public bool IsStoppedInAreaOnFoot3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -590,7 +736,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A9, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_STUCK</c>.</summary>
+        /// <summary>True si la IA considera que el personaje está atascado: lleva un tiempo sin avanzar hacia su objetivo.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_STUCK", 0x0571, ClassName = "Char")]
         public bool IsStuck
         {
@@ -601,7 +748,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_WAITING_FOR_WORLD_COLLISION</c>.</summary>
+        /// <summary>True si el personaje espera a que el mundo cargue la colisión. Compruébalo antes de teletransportarlo lejos para no dejarlo cayendo.</summary>
+        /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CHAR_WAITING_FOR_WORLD_COLLISION", 0x04F0, ClassName = "Char")]
         public bool IsWaitingForWorldCollision
         {
@@ -612,7 +760,12 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_WANDER_PATH_CLEAR</c>.</summary>
+        /// <summary>True si el personaje puede deambular hasta ese punto sin chocar, usando el radio indicado como holgura.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <param name="radius">Radio de búsqueda o efecto.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CHAR_WANDER_PATH_CLEAR", 0x0510, ClassName = "Char")]
         public bool IsWanderPathClear(float x, float y, float z, float radius)
         {
@@ -620,7 +773,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0510, Handle, x, y, z, radius);
         }
 
-        /// <summary>Sanny <c>LEAVE_GROUP</c>.</summary>
+        /// <summary>Saca al personaje de su grupo actual y le devuelve la IA normal.</summary>
         [Sanny("LEAVE_GROUP", 0x01E0, ClassName = "Char")]
         public void LeaveGroup()
         {
@@ -628,7 +781,13 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E0, Handle);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_2D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_2D", 0x00EC, ClassName = "Char")]
         public bool LocateAnyMeans2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {
@@ -636,7 +795,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00EC, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_3D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="z">Coordenada Z del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_3D", 0x00FE, ClassName = "Char")]
         public bool LocateAnyMeans3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -644,7 +811,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00FE, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_CAR_2D", 0x0202, ClassName = "Char")]
         public bool LocateAnyMeansCar2D(Car vehicle, float xRadius, float yRadius, bool drawSphere)
         {
@@ -652,7 +824,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0202, Handle, vehicle.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_CAR_3D", 0x0205, ClassName = "Char")]
         public bool LocateAnyMeansCar3D(Car vehicle, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -660,7 +838,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0205, Handle, vehicle.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_CHAR_2D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="target">Personaje objetivo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_CHAR_2D", 0x00F2, ClassName = "Char")]
         public bool LocateAnyMeansChar2D(Ped target, float xRadius, float yRadius, bool drawSphere)
         {
@@ -668,7 +851,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F2, Handle, target.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_CHAR_3D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="target">Personaje objetivo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_CHAR_3D", 0x0104, ClassName = "Char")]
         public bool LocateAnyMeansChar3D(Ped target, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -676,7 +865,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0104, Handle, target.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_OBJECT_2D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X y yRadius en Y del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="object_">Objeto del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_OBJECT_2D", 0x0471, ClassName = "Char")]
         public bool LocateAnyMeansObject2D(MapObject object_, float xRadius, float yRadius, bool drawSphere)
         {
@@ -684,7 +878,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0471, Handle, object_.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ANY_MEANS_OBJECT_3D</c>.</summary>
+        /// <summary>True si el personaje está a menos de xRadius en X, yRadius en Y y zRadius en Z del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="object_">Objeto del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ANY_MEANS_OBJECT_3D", 0x0474, ClassName = "Char")]
         public bool LocateAnyMeansObject3D(MapObject object_, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -692,7 +892,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0474, Handle, object_.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_2D", 0x00EE, ClassName = "Char")]
         public bool LocateInCar2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {
@@ -700,7 +906,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00EE, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="z">Coordenada Z del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_3D", 0x0100, ClassName = "Char")]
         public bool LocateInCar3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -708,7 +922,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0100, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="handle">Referencia de la búsqueda.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_CAR_2D", 0x0204, ClassName = "Char")]
         public bool LocateInCarCar2D(Car handle, float xRadius, float yRadius, bool drawSphere)
         {
@@ -716,7 +935,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0204, Handle, handle.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_CAR_3D", 0x0207, ClassName = "Char")]
         public bool LocateInCarCar3D(Car vehicle, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -724,7 +949,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0207, Handle, vehicle.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_CHAR_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="otherChar">El otro personaje.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_CHAR_2D", 0x00F4, ClassName = "Char")]
         public bool LocateInCarChar2D(Ped otherChar, float xRadius, float yRadius, bool drawSphere)
         {
@@ -732,7 +962,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F4, Handle, otherChar.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_CHAR_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="target">Personaje objetivo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_CHAR_3D", 0x0106, ClassName = "Char")]
         public bool LocateInCarChar3D(Ped target, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -740,7 +976,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0106, Handle, target.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_OBJECT_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="object_">Objeto del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_OBJECT_2D", 0x0473, ClassName = "Char")]
         public bool LocateInCarObject2D(MapObject object_, float xRadius, float yRadius, bool drawSphere)
         {
@@ -748,7 +989,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0473, Handle, object_.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_IN_CAR_OBJECT_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="object_">Objeto del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_IN_CAR_OBJECT_3D", 0x0476, ClassName = "Char")]
         public bool LocateInCarObject3D(MapObject object_, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -756,7 +1003,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0476, Handle, object_.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_2D", 0x00ED, ClassName = "Char")]
         public bool LocateOnFoot2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {
@@ -764,7 +1017,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00ED, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="z">Coordenada Z del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_3D", 0x00FF, ClassName = "Char")]
         public bool LocateOnFoot3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -772,7 +1033,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00FF, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_CAR_2D", 0x0203, ClassName = "Char")]
         public bool LocateOnFootCar2D(Car vehicle, float xRadius, float yRadius, bool drawSphere)
         {
@@ -780,7 +1046,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0203, Handle, vehicle.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_CAR_3D", 0x0206, ClassName = "Char")]
         public bool LocateOnFootCar3D(Car vehicle, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -788,7 +1060,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0206, Handle, vehicle.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_CHAR_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="target">Personaje objetivo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_CHAR_2D", 0x00F3, ClassName = "Char")]
         public bool LocateOnFootChar2D(Ped target, float xRadius, float yRadius, bool drawSphere)
         {
@@ -796,7 +1073,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F3, Handle, target.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_CHAR_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="target">Personaje objetivo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_CHAR_3D", 0x0105, ClassName = "Char")]
         public bool LocateOnFootChar3D(Ped target, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -804,7 +1087,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0105, Handle, target.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_OBJECT_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X y yRadius en Y del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="object_">Objeto del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_OBJECT_2D", 0x0472, ClassName = "Char")]
         public bool LocateOnFootObject2D(MapObject object_, float xRadius, float yRadius, bool drawSphere)
         {
@@ -812,7 +1100,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0472, Handle, object_.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_CHAR_ON_FOOT_OBJECT_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del objeto indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="object_">Objeto del mundo.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_CHAR_ON_FOOT_OBJECT_3D", 0x0475, ClassName = "Char")]
         public bool LocateOnFootObject3D(MapObject object_, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -820,7 +1114,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0475, Handle, object_.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_STOPPED_CHAR_ANY_MEANS_2D</c>.</summary>
+        /// <summary>True si el personaje está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_STOPPED_CHAR_ANY_MEANS_2D", 0x00EF, ClassName = "Char")]
         public bool LocateStoppedAnyMeans2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {
@@ -828,7 +1128,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00EF, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_STOPPED_CHAR_ANY_MEANS_3D</c>.</summary>
+        /// <summary>True si el personaje está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="z">Coordenada Z del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_STOPPED_CHAR_ANY_MEANS_3D", 0x0101, ClassName = "Char")]
         public bool LocateStoppedAnyMeans3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -836,7 +1144,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0101, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_STOPPED_CHAR_IN_CAR_2D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_STOPPED_CHAR_IN_CAR_2D", 0x00F1, ClassName = "Char")]
         public bool LocateStoppedInCar2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {
@@ -844,7 +1158,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F1, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_STOPPED_CHAR_IN_CAR_3D</c>.</summary>
+        /// <summary>True si el personaje va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="z">Coordenada Z del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_STOPPED_CHAR_IN_CAR_3D", 0x0103, ClassName = "Char")]
         public bool LocateStoppedInCar3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -852,7 +1174,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0103, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_STOPPED_CHAR_ON_FOOT_2D</c>.</summary>
+        /// <summary>True si el personaje va a pie, está parado y su posición cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_STOPPED_CHAR_ON_FOOT_2D", 0x00F0, ClassName = "Char")]
         public bool LocateStoppedOnFoot2D(float x, float y, float xRadius, float yRadius, bool drawSphere)
         {
@@ -860,7 +1188,15 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F0, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_STOPPED_CHAR_ON_FOOT_3D</c>.</summary>
+        /// <summary>True si el personaje va a pie, está parado y su posición cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <param name="x">Coordenada X del punto de referencia.</param>
+        /// <param name="y">Coordenada Y del punto de referencia.</param>
+        /// <param name="z">Coordenada Z del punto de referencia.</param>
+        /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
+        /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
+        /// <param name="zRadius">Semialto de la caja de búsqueda en Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("LOCATE_STOPPED_CHAR_ON_FOOT_3D", 0x0102, ClassName = "Char")]
         public bool LocateStoppedOnFoot3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -868,7 +1204,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0102, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>CHAR_LOOK_AT_CHAR_ALWAYS</c>.</summary>
+        /// <summary>Hace que el personaje mire siempre a otro, aunque se mueva. Se corta con ClearAllAnims o asignándole otra tarea.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("CHAR_LOOK_AT_CHAR_ALWAYS", 0x022C, ClassName = "Char")]
         public void LookAtCharAlways(Ped target)
         {
@@ -876,7 +1213,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x022C, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>CHAR_LOOK_AT_PLAYER_ALWAYS</c>.</summary>
+        /// <summary>Hace que el personaje mire siempre al jugador. Se corta con ClearAllAnims o con otra tarea.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("CHAR_LOOK_AT_PLAYER_ALWAYS", 0x022D, ClassName = "Char")]
         public void LookAtPlayerAlways(Player target)
         {
@@ -884,7 +1222,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x022D, Handle, target.Index);
         }
 
-        /// <summary>Sanny <c>REMOVE_CHAR_ELEGANTLY</c>.</summary>
+        /// <summary>Elimina al personaje con la limpieza normal del juego en vez de borrarlo de golpe. Es la forma segura de quitarlo en mitad de una misión.</summary>
         [Sanny("REMOVE_CHAR_ELEGANTLY", 0x034F, ClassName = "Char")]
         public void RemoveElegantly()
         {
@@ -901,7 +1239,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x052B, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_CAN_BE_DAMAGED_BY_MEMBERS_OF_GANG</c>.</summary>
+        /// <summary>Permite o impide que los miembros de esa banda dañen al personaje. Útil para aliados que no deben pelearse con los suyos.</summary>
+        /// <param name="gangId">Banda (enum GangId).</param>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_CHAR_CAN_BE_DAMAGED_BY_MEMBERS_OF_GANG", 0x0514, ClassName = "Char")]
         public void SetCanBeDamagedByMembersOfGang(GangId gangId, bool state)
         {
@@ -938,14 +1278,16 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x056B, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_ENTER_CAR_RANGE_MULTIPLIER</c>.</summary>
+        /// <summary>Multiplica el rango en el que los peds deciden entrar en un coche. 1 es el valor normal; más de 1 los hace entrar desde más lejos.</summary>
+        /// <param name="value">Multiplicador del rango de entrada; 1 es el valor por defecto.</param>
         [Sanny("SET_ENTER_CAR_RANGE_MULTIPLIER", 0x0481, ClassName = "Char")]
         public static void SetEnterCarRangeMultiplier(float value)
         {
             ScriptCall.Call((ScriptCommands)0x0481, value);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_FRIGHTENED_IN_JACKED_CAR</c>.</summary>
+        /// <summary>Hace que el personaje se asuste si le roban el coche. Con false reacciona como si nada.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_CHAR_FRIGHTENED_IN_JACKED_CAR", 0x0593, ClassName = "Char")]
         public void SetFrightenedInJackedCar(bool state)
         {
@@ -988,7 +1330,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0562, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_IN_PLAYERS_GROUP_CAN_FIGHT</c>.</summary>
+        /// <summary>Permite o impide que un miembro del grupo del jugador luche por su cuenta contra los enemigos.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_CHAR_IN_PLAYERS_GROUP_CAN_FIGHT", 0x053C, ClassName = "Char")]
         public void SetInPlayersGroupCanFight(bool state)
         {
@@ -996,7 +1339,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x053C, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_IS_CHRIS_CRIMINAL</c>.</summary>
+        /// <summary>Activa el flag especial de "criminal" que algunas misiones usan para que la policía trate al personaje como objetivo.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_CHAR_IS_CHRIS_CRIMINAL", 0x0433, ClassName = "Char")]
         public void SetIsChrisCriminal(bool state)
         {
@@ -1004,7 +1348,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0433, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_LOAD_COLLISION_FOR_CHAR_FLAG</c>.</summary>
+        /// <summary>Fuerza la carga de la colisión alrededor del personaje. Con true evitas que caiga a través del suelo al teletransportarlo lejos.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_LOAD_COLLISION_FOR_CHAR_FLAG", 0x0588, ClassName = "Char")]
         public void SetLoadCollisionFlag(bool state)
         {
@@ -1012,7 +1357,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0588, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_AIM_GUN_AT_CHAR</c>.</summary>
+        /// <summary>Ordena al personaje apuntar con el arma a otro sin disparar. Es una tarea de misión: vuelve de inmediato y se mantiene hasta cambiarla.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_AIM_GUN_AT_CHAR", 0x04C6, ClassName = "Char")]
         public void SetObjAimGunAtChar(Ped target)
         {
@@ -1020,7 +1366,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04C6, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_BUY_ICE_CREAM</c>.</summary>
+        /// <summary>Ordena al personaje comprar un helado a la heladera indicada. Devuelve el estado de la compra (enum ObjBuyIceCreamStatus) para saber si la aceptó.</summary>
+        /// <param name="distributionCar">Heladera desde la que compra.</param>
+        /// <returns>Estado de la compra (enum ObjBuyIceCreamStatus).</returns>
         [Sanny("SET_CHAR_OBJ_BUY_ICE_CREAM", 0x0580, ClassName = "Char")]
         public ObjBuyIceCreamStatus SetObjBuyIceCream(Car distributionCar)
         {
@@ -1029,7 +1377,8 @@ namespace GTABridge.Gameplay
             return (ObjBuyIceCreamStatus)ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_DESTROY_CAR</c>.</summary>
+        /// <summary>Ordena al personaje atacar y destruir el vehículo indicado por cualquier medio. Es una tarea de misión: no espera a que termine.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
         [Sanny("SET_CHAR_OBJ_DESTROY_CAR", 0x01D9, ClassName = "Char")]
         public void SetObjDestroyCar(Car vehicle)
         {
@@ -1037,7 +1386,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D9, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_DESTROY_OBJECT</c>.</summary>
+        /// <summary>Ordena al personaje atacar y destruir el objeto indicado por cualquier medio.</summary>
+        /// <param name="handle">Objeto del mundo.</param>
         [Sanny("SET_CHAR_OBJ_DESTROY_OBJECT", 0x01D8, ClassName = "Char")]
         public void SetObjDestroyObject(MapObject handle)
         {
@@ -1063,7 +1413,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D4, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_FLEE_CAR</c>.</summary>
+        /// <summary>Ordena al personaje huir del vehículo indicado a pie. Termina cuando se aleja lo suficiente o cambias la tarea.</summary>
+        /// <param name="vehicle">Vehículo de referencia.</param>
         [Sanny("SET_CHAR_OBJ_FLEE_CAR", 0x046B, ClassName = "Char")]
         public void SetObjFleeCar(Car vehicle)
         {
@@ -1071,7 +1422,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x046B, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_ALWAYS</c>.</summary>
+        /// <summary>Hace que el personaje huya a pie de otro personaje mientras siga vivo, sin rendirse al alejarse.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_FLEE_CHAR_ON_FOOT_ALWAYS", 0x01CF, ClassName = "Char")]
         public void SetObjFleeCharOnFootAlways(Ped target)
         {
@@ -1096,7 +1448,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D0, Handle, target.Index);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_TILL_SAFE</c>.</summary>
+        /// <summary>Hace que el personaje huya a pie del jugador hasta sentirse a salvo; después vuelve a su comportamiento normal.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_TILL_SAFE", 0x01CE, ClassName = "Char")]
         public void SetObjFleePlayerOnFootTillSafe(Player target)
         {
@@ -1104,7 +1457,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01CE, Handle, target.Index);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_FOLLOW_ROUTE</c>.</summary>
+        /// <summary>Ordena al personaje recorrer la ruta de tráfico indicada. El modo (enum FollowRoute) decide si la sigue solo de ida o vuelve.</summary>
+        /// <param name="routeId">Identificador de la ruta de tráfico.</param>
+        /// <param name="mode">Modo de la tarea (enum FollowRoute).</param>
         [Sanny("SET_CHAR_OBJ_FOLLOW_ROUTE", 0x01E1, ClassName = "Char")]
         public void SetObjFollowRoute(int routeId, FollowRoute mode)
         {
@@ -1131,7 +1486,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0211, Handle, x, y);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_GOTO_PLAYER_ON_FOOT</c>.</summary>
+        /// <summary>Ordena al personaje acercarse a pie al jugador. Vuelve de inmediato; comprueba la distancia o IsObjectivePassed para saber si llegó.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_GOTO_PLAYER_ON_FOOT", 0x01D2, ClassName = "Char")]
         public void SetObjGotoPlayerOnFoot(Player target)
         {
@@ -1139,7 +1495,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D2, Handle, target.Index);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_GUARD_SPOT</c>.</summary>
+        /// <summary>Ordena al personaje quedarse vigilando ese punto y atacar a quien se acerque. Es la tarea típica de los guardias de misión.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
         [Sanny("SET_CHAR_OBJ_GUARD_SPOT", 0x0194, ClassName = "Char")]
         public void SetObjGuardSpot(float x, float y, float z)
         {
@@ -1147,7 +1506,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0194, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_HAIL_TAXI</c>.</summary>
+        /// <summary>Ordena al personaje hacer señas a un taxi para que pare. Se usa en misiones de acompañante.</summary>
         [Sanny("SET_CHAR_OBJ_HAIL_TAXI", 0x0365, ClassName = "Char")]
         public void SetObjHailTaxi()
         {
@@ -1155,7 +1514,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0365, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_KILL_CHAR_ANY_MEANS</c>.</summary>
+        /// <summary>Ordena al personaje matar a otro por cualquier medio (a pie, en coche o con armas). No comprueba si el objetivo es inmortal.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_KILL_CHAR_ANY_MEANS", 0x01CB, ClassName = "Char")]
         public void SetObjKillCharAnyMeans(Ped target)
         {
@@ -1172,7 +1532,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01C9, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_KILL_PLAYER_ANY_MEANS</c>.</summary>
+        /// <summary>Ordena al personaje matar al jugador por cualquier medio. Es la tarea de los perseguidores de misión.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_KILL_PLAYER_ANY_MEANS", 0x01CC, ClassName = "Char")]
         public void SetObjKillPlayerAnyMeans(Player target)
         {
@@ -1189,7 +1550,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01CA, Handle, target.Index);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_LEAVE_ANY_CAR</c>.</summary>
+        /// <summary>Ordena al personaje salir del vehículo en el que esté, sea cual sea, con la animación normal.</summary>
         [Sanny("SET_CHAR_OBJ_LEAVE_ANY_CAR", 0x03E2, ClassName = "Char")]
         public void SetObjLeaveAnyCar()
         {
@@ -1214,7 +1575,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x011C, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_RUN_TO_COORD</c>.</summary>
+        /// <summary>Ordena al personaje correr a la coordenada (x, y). Es una tarea de misión: no espera a que llegue.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
         [Sanny("SET_CHAR_OBJ_RUN_TO_COORD", 0x0239, ClassName = "Char")]
         public void SetObjRunToCoord(float x, float y)
         {
@@ -1222,7 +1585,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0239, Handle, x, y);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_SPRINT_TO_COORD</c>.</summary>
+        /// <summary>Como RunToCoord pero esprintando: gasta resistencia y es más rápido.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
         [Sanny("SET_CHAR_OBJ_SPRINT_TO_COORD", 0x0502, ClassName = "Char")]
         public void SetObjSprintToCoord(float x, float y)
         {
@@ -1230,7 +1595,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0502, Handle, x, y);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_STEAL_ANY_CAR</c>.</summary>
+        /// <summary>Ordena al personaje robar el coche más cercano que encuentre y huir con él.</summary>
         [Sanny("SET_CHAR_OBJ_STEAL_ANY_CAR", 0x0377, ClassName = "Char")]
         public void SetObjStealAnyCar()
         {
@@ -1246,7 +1611,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0192, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_WALK_TO_CHAR</c>.</summary>
+        /// <summary>Ordena al personaje caminar hasta otro personaje. Termina cuando llega o cuando el objetivo desaparece.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_WALK_TO_CHAR", 0x04C2, ClassName = "Char")]
         public void SetObjWalkToChar(Ped target)
         {
@@ -1262,7 +1628,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04F3, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_STOP_SHOOT_DONT_SEEK_ENTITY</c>.</summary>
+        /// <summary>Hace que el personaje deje de disparar y de perseguir a la entidad que tenía como objetivo. Con false vuelve a su comportamiento de combate.</summary>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_CHAR_STOP_SHOOT_DONT_SEEK_ENTITY", 0x0573, ClassName = "Char")]
         public void SetStopShootDontSeekEntity(bool state)
         {
@@ -1279,7 +1646,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0446, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_THREAT_REACTION_RANGE_MULTIPLIER</c>.</summary>
+        /// <summary>Multiplica el rango en el que los peds reaccionan a las amenazas. 1 es el valor normal; más de 1 los hace más nerviosos.</summary>
+        /// <param name="value">Multiplicador del rango de reacción; 1 es el valor por defecto.</param>
         [Sanny("SET_THREAT_REACTION_RANGE_MULTIPLIER", 0x0482, ClassName = "Char")]
         public static void SetThreatReactionRangeMultiplier(float value)
         {
@@ -1324,7 +1692,8 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>STORE_CAR_CHAR_IS_IN_NO_SAVE</c>.</summary>
+        /// <summary>Devuelve el coche en el que está el personaje sin actualizar la variable persistente de "coche del jugador" que se guarda en la partida. Si va a pie devuelve un handle inválido, no null.</summary>
+        /// <returns>Coche en el que viaja, o un Car inválido (comprueba Exists).</returns>
         [Sanny("STORE_CAR_CHAR_IS_IN_NO_SAVE", 0x03C0, ClassName = "Char")]
         public Car StoreCarIsInNoSave()
         {
@@ -1353,7 +1722,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01BE, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>TURN_CHAR_TO_FACE_PLAYER</c>.</summary>
+        /// <summary>Gira al personaje para mirar al jugador, sin moverlo del sitio.</summary>
+        /// <param name="player">Jugador de referencia.</param>
         [Sanny("TURN_CHAR_TO_FACE_PLAYER", 0x020F, ClassName = "Char")]
         public void TurnToFacePlayer(Player player)
         {

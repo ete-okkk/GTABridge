@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class Stats
     {
-        /// <summary>Sanny <c>ADD_BLOOD_RING_KILLS</c>.</summary>
+        /// <summary>Suma muertes al contador del Blood Ring, la arena de coches.</summary>
+        /// <param name="num">Cantidad que se suma al contador.</param>
         [Sanny("ADD_BLOOD_RING_KILLS", 0x0543, ClassName = "Stat")]
         public static void AddBloodRingKills(int num)
         {
@@ -48,7 +49,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0528, amount);
         }
 
-        /// <summary>Sanny <c>ADD_NUMBER_OF_ASSASSINATIONS</c>.</summary>
+        /// <summary>Suma asesinatos al contador de estadísticas, el que usan las misiones de sicario.</summary>
+        /// <param name="num">Cantidad que se suma al contador.</param>
         [Sanny("ADD_NUMBER_OF_ASSASSINATIONS", 0x0533, ClassName = "Stat")]
         public static void AddNumberOfAssassinations(int num)
         {
@@ -63,7 +65,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0534, num);
         }
 
-        /// <summary>Sanny <c>ADD_STORES_KNOCKED_OFF</c>.</summary>
+        /// <summary>Suma atracos a tiendas al contador de estadísticas.</summary>
+        /// <param name="num">Cantidad que se suma al contador.</param>
         [Sanny("ADD_STORES_KNOCKED_OFF", 0x0531, ClassName = "Stat")]
         public static void AddStoresKnockedOff(int num)
         {

@@ -28,9 +28,9 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   el resto. La cobertura se publica: 828 comandos con clase, 810 con wrapper y 90 `Verified`; el
   catálogo completo sigue en `docs/comandos-vc.md`.
 - **Descripciones de comandos en el código.** `tools/CommandGen/data/descriptions.json` guarda
-  resumen, parámetros y retorno en español de los comandos clave. El generador los emite como
-  documentación XML de los wrappers, así que IntelliSense y la referencia API dejan de mostrar solo
-  «Sanny X»; una clave o un parámetro mal escrito hace fallar `--generate`/`--check`.
+  resumen, parámetros y retorno en español de **los 637 wrappers generados**. El generador los emite
+  como documentación XML de los wrappers, así que IntelliSense y la referencia API dejan de mostrar
+  solo «Sanny X»; una clave o un parámetro mal escrito hace fallar `--generate`/`--check`.
 - **Ejemplo `examples/PluginModular/`.** Plugin en tres `.cs` (entrada, persistencia y menú), una
   dependencia NuGet de terceros (`Newtonsoft.Json`) y un menú con `UiMode` + `Game.Mouse` que
   guarda un contador en JSON. Tiene su página (`#/ejemplo-modular`), se compila en CI con

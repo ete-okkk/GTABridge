@@ -627,9 +627,9 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
 - **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
   explican `Ped`/`Car`/`Player`/`World`/`Text`/`Hud`/`Streaming` y el resto (modelo, reglas y
   comandos de uso real). `tools/CommandGen/data/descriptions.json` añade resumen/parámetros/retorno
-  en español a los wrappers generados, así que IntelliSense y la API dejan de mostrar solo «Sanny X».
-  `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) entra en CI y tiene
-  página propia (`#/ejemplo-modular`). CI verde: run `47651348453`.
+  en español a **los 637** wrappers generados, así que IntelliSense y la API dejan de mostrar solo
+  «Sanny X». `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) entra en CI
+  y tiene página propia (`#/ejemplo-modular`). CI verde: run `47651348453`.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

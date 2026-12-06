@@ -25,7 +25,14 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04F8, type, fromX, fromY, toX, toY, spawnPoliceAAtX, spawnPoliceAAtY, headedTowardsAAtX, headedTowardsAAtY, spawnPoliceBAtX, spawnPoliceBAtY, headedTowardsBAtX, headedTowardsBAtY);
         }
 
-        /// <summary>Sanny <c>CHECK_FOR_PED_MODEL_AROUND_PLAYER</c>.</summary>
+        /// <summary>True si hay un ped de modelId1 o modelId2 en el punto que resulta de desplazar al jugador por el offset. Sirve para comprobar si el jugador está junto a un personaje concreto.</summary>
+        /// <param name="player">Jugador de referencia.</param>
+        /// <param name="offsetX">Desplazamiento en X respecto al punto de referencia.</param>
+        /// <param name="offsetY">Desplazamiento en Y respecto al punto de referencia.</param>
+        /// <param name="offsetZ">Desplazamiento en Z respecto al punto de referencia.</param>
+        /// <param name="modelId1">Primer modelo a buscar; debe estar cargado.</param>
+        /// <param name="modelId2">Segundo modelo a buscar; debe estar cargado.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("CHECK_FOR_PED_MODEL_AROUND_PLAYER", 0x0548, ClassName = "World")]
         public static bool CheckForPedModelAroundPlayer(Player player, float offsetX, float offsetY, float offsetZ, Model modelId1, Model modelId2)
         {
@@ -85,7 +92,11 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04FA, withFade);
         }
 
-        /// <summary>Sanny <c>CREATE_RANDOM_CAR_FOR_CAR_PARK</c>.</summary>
+        /// <summary>Crea un coche aleatorio aparcado en la plaza indicada, como los que rellena el juego en los parkings.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <param name="heading">Rumbo en grados.</param>
         [Sanny("CREATE_RANDOM_CAR_FOR_CAR_PARK", 0x03C5, ClassName = "World")]
         public static void CreateRandomCarForCarPark(float x, float y, float z, float heading)
         {
@@ -123,7 +134,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03DF, pedType);
         }
 
-        /// <summary>Sanny <c>GET_DEAD_CHAR_PICKUP_COORDS</c>.</summary>
+        /// <summary>Devuelve las coordenadas donde hay que recoger el cadáver de un personaje muerto (misiones de ambulancia).</summary>
+        /// <param name="char_">Personaje de referencia.</param>
+        /// <returns>Punto de recogida del cadáver.</returns>
         [Sanny("GET_DEAD_CHAR_PICKUP_COORDS", 0x04A5, ClassName = "World")]
         public static CVector GetDeadCharPickupCoords(Ped char_)
         {
@@ -161,7 +174,13 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>GET_RANDOM_CAR_OF_TYPE_IN_AREA_NO_SAVE</c>.</summary>
+        /// <summary>Busca un coche del modelo indicado dentro del rectángulo y devuelve el primero que encuentre. La variante NO_SAVE no guarda el handle en la variable persistente del script: el juego puede reciclarlo cuando te alejas.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="modelId">Modelo; debe estar cargado con Streaming.LoadModel.</param>
+        /// <returns>Coche encontrado, o un Car inválido si no hay ninguno.</returns>
         [Sanny("GET_RANDOM_CAR_OF_TYPE_IN_AREA_NO_SAVE", 0x053E, ClassName = "World")]
         public static Car GetRandomCarOfTypeInAreaNoSave(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, Model modelId)
         {
@@ -187,7 +206,15 @@ namespace GTABridge.Gameplay
             return Ped.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>GET_RANDOM_ICE_CREAM_CUSTOMER_IN_AREA</c>.</summary>
+        /// <summary>Busca un peatón que pueda comprar helado dentro del rectángulo. Los tres flags (1/0) deciden si se aceptan civiles, miembros de banda y criminales.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="allowCivilian">1 para aceptar civiles; 0 para excluirlos.</param>
+        /// <param name="allowGangMember">1 para aceptar miembros de banda; 0 para excluirlos.</param>
+        /// <param name="allowCriminal">1 para aceptar criminales; 0 para excluirlos.</param>
+        /// <returns>Peatón candidato, o un Ped inválido si no hay ninguno.</returns>
         [Sanny("GET_RANDOM_ICE_CREAM_CUSTOMER_IN_AREA", 0x058F, ClassName = "World")]
         public static Ped GetRandomIceCreamCustomerInArea(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, int allowCivilian, int allowGangMember, int allowCriminal)
         {
@@ -235,14 +262,28 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0339, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, solid, car, char_, object_, particle);
         }
 
-        /// <summary>Sanny <c>IS_POINT_OBSCURED_BY_A_MISSION_ENTITY</c>.</summary>
+        /// <summary>True si el punto queda tapado por una entidad de misión (coche, ped u objeto creado por script) dentro del elipsoide indicado.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <param name="radiusX">Radio de la caja en X.</param>
+        /// <param name="radiusY">Radio de la caja en Y.</param>
+        /// <param name="radiusZ">Radio de la caja en Z.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_POINT_OBSCURED_BY_A_MISSION_ENTITY", 0x038A, ClassName = "World")]
         public static bool IsPointObscuredByAMissionEntity(float x, float y, float z, float radiusX, float radiusY, float radiusZ)
         {
             return ScriptCall.Condition((ScriptCommands)0x038A, x, y, z, radiusX, radiusY, radiusZ);
         }
 
-        /// <summary>Sanny <c>IS_SNIPER_BULLET_IN_AREA</c>.</summary>
+        /// <summary>True si un disparo de francotirador ha caído dentro de la caja indicada. Se usa en misiones de sniper.</summary>
+        /// <param name="leftBottomX">Esquina mínima X del área.</param>
+        /// <param name="leftBottomY">Esquina mínima Y del área.</param>
+        /// <param name="leftBottomZ">Altura mínima del área.</param>
+        /// <param name="rightTopX">Esquina máxima X del área.</param>
+        /// <param name="rightTopY">Esquina máxima Y del área.</param>
+        /// <param name="rightTopZ">Altura máxima del área.</param>
+        /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_SNIPER_BULLET_IN_AREA", 0x037E, ClassName = "World")]
         public static bool IsSniperBulletInArea(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ)
         {
@@ -256,7 +297,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x031A);
         }
 
-        /// <summary>Sanny <c>REMOVE_EVERYTHING_FOR_HUGE_CUTSCENE</c>.</summary>
+        /// <summary>Borra coches y peds de la zona para dejar limpia una cutscene grande. Cuidado: afecta también a entidades que no hayas creado tú.</summary>
         [Sanny("REMOVE_EVERYTHING_FOR_HUGE_CUTSCENE", 0x0545, ClassName = "World")]
         public static void RemoveEverythingForHugeCutscene()
         {
@@ -317,14 +358,26 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x054D, scrollbarMessage);
         }
 
-        /// <summary>Sanny <c>SET_VISIBILITY_OF_CLOSEST_OBJECT_OF_TYPE</c>.</summary>
+        /// <summary>Muestra u oculta el objeto más cercano de ese modelo dentro del radio. Sirve para abrir o cerrar puertas y ventanas decorativas.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <param name="radius">Radio de búsqueda o efecto.</param>
+        /// <param name="modelId">Modelo; debe estar cargado con Streaming.LoadModel.</param>
+        /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_VISIBILITY_OF_CLOSEST_OBJECT_OF_TYPE", 0x0363, ClassName = "World")]
         public static void SetVisibilityOfClosestObjectOfType(float x, float y, float z, float radius, Model modelId, bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0363, x, y, z, radius, modelId.Id, state);
         }
 
-        /// <summary>Sanny <c>SWAP_NEAREST_BUILDING_MODEL</c>.</summary>
+        /// <summary>Sustituye el edificio más cercano de un modelo por otro dentro del radio, por ejemplo para pasar de una casa normal a una quemada.</summary>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <param name="radius">Radio de búsqueda o efecto.</param>
+        /// <param name="fromModelId">Modelo actual que se sustituye.</param>
+        /// <param name="toModelId">Modelo nuevo que se coloca en su lugar.</param>
         [Sanny("SWAP_NEAREST_BUILDING_MODEL", 0x03B6, ClassName = "World")]
         public static void SwapNearestBuildingModel(float x, float y, float z, float radius, Model fromModelId, Model toModelId)
         {

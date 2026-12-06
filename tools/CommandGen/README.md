@@ -16,7 +16,7 @@ Genera el catálogo de comandos de `GTABridge.Gameplay` y sus catálogos de dato
 - `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json`.
 
 Además, **`data/descriptions.json`** guarda los textos revisados a mano (resumen, `param` y
-`returns` en español) de los comandos clave. No genera un fichero aparte: se emite como
+`returns` en español) de **los 637 wrappers generados**. No genera un fichero aparte: se emite como
 documentación XML de los wrappers de `Generated/Commands/`, así que IntelliSense y la referencia API
 muestran qué hace el comando y qué significa cada argumento, no solo «Sanny X». Una clave que no
 exista en el catálogo o un parámetro mal escrito **hacen fallar la generación**.
