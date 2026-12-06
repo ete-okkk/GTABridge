@@ -293,7 +293,8 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   cubren el modelo, las reglas y los comandos de las 40 clases (`Ped`/`Car`/`Player`/`World`/`Text`/
   `Hud`/`Streaming`...). `data/descriptions.json` añade resumen/parámetros/retorno en español a los
   wrappers generados (IntelliSense y API). Cobertura publicada: 828 con clase, 810 con wrapper, 90
-  `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`.
+  `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde: run
+  `47651348453`.**
 
 ### 7.7 Riesgos asumidos
 

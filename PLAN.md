@@ -629,7 +629,7 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   comandos de uso real). `tools/CommandGen/data/descriptions.json` añade resumen/parámetros/retorno
   en español a los wrappers generados, así que IntelliSense y la API dejan de mostrar solo «Sanny X».
   `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) entra en CI y tiene
-  página propia (`#/ejemplo-modular`).
+  página propia (`#/ejemplo-modular`). CI verde: run `47651348453`.
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---
