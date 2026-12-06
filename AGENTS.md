@@ -70,7 +70,7 @@ y sus métodos llaman a las funciones del binario.
   ejecuta en `pages.yml`/CI y las salidas están gitignored. **Un lector de URL no se traga el
   fichero entero**: Gemini se quedó en el carácter 13.472 de `llms-full.txt` (138 KB) y contestó
   que "el fragmento leído no llega", así que el generador trabaja con un presupuesto
-  (`FETCH_BUDGET`, 12 KB): `llms-core.txt` es el único fichero pensado para una sola lectura y lo
+  (`FETCH_BUDGET`, 12,4 KB): `llms-core.txt` es el único fichero pensado para una sola lectura y lo
   que no cabe se parte en `<id>.md`, `<id>-2.md`… (entre secciones, nunca dentro de un bloque de
   código; las tablas repiten la cabecera). No recomiendes `llms-full.txt` a un chat: es para
   agentes con acceso al fichero. `examples/PluginModular/`

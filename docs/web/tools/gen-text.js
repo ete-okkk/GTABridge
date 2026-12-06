@@ -57,10 +57,11 @@ const REPO_BLOB = 'https://github.com/ete-okkk/GTABridge/blob/master/';
 
 /* Presupuesto de una sola lectura. Un lector de URL (el "contexto de URL" de
    un chatbot) corta por su cuenta: Gemini, en 2026-12, devolvió 13.472
-   caracteres de llms-full.txt (138 KB) y paró. Todo fichero pensado para una
-   lectura se queda por debajo, y las páginas largas se parten en
-   md/<id>.md, md/<id>-2.md, etc. */
-const FETCH_BUDGET = 12000;
+   caracteres de llms-full.txt (138 KB) y paró. 12.4 KB deja ~1 KB de margen y
+   permite que llms-core.txt lleve esqueleto + gotchas + dos recetas. Todo
+   fichero pensado para una lectura se queda por debajo, y las páginas largas
+   se parten en md/<id>.md, md/<id>-2.md, etc. */
+const FETCH_BUDGET = 12400;
 
 /* Páginas que forman llms-core.txt: lo que un chat sin acceso a ficheros
    necesita para responder la mayoría de preguntas leyendo una sola URL. Se
@@ -863,6 +864,18 @@ function absoluteLinks(resolveRel) {
   };
 }
 
+/* llms-core.txt también vive en la raíz, así que le valen las rutas `md/...`
+   relativas: mismos enlaces que en llms-full.txt pero ~40 caracteres más
+   cortos cada uno, y el fichero tiene que caber en una lectura. */
+function rootLinks(resolveRel) {
+  return function (href) {
+    const rel = resolveRel(href);
+    if (!rel) return null;
+    if (/^https?:/i.test(rel) || /^mailto:/i.test(rel)) return rel;
+    return 'md/' + rel.replace(/^\.\//, '');
+  };
+}
+
 /* ---------------------------------------------------------- llms-full.txt */
 
 function demoteHeadings(md) {
@@ -896,6 +909,7 @@ function main() {
 
   const mdRel = makeConverter(relResolve);
   const mdAbs = makeConverter(absResolve);
+  const mdRoot = makeConverter(rootLinks(relResolve));
 
   /* 1. Páginas de contenido → md/<id>.md (partidas si no caben en una lectura) */
   clearMarkdown(OUT_MD);
@@ -909,8 +923,10 @@ function main() {
        la misma ruta que desde md/). */
     let fullBody = mdAbs.convert(p.body || '');
     if (!/^# /m.test(fullBody)) fullBody = '# ' + p.title + '\n\n' + fullBody;
+    let rootBody = mdRoot.convert(p.body || '');
+    if (!/^# /m.test(rootBody)) rootBody = '# ' + p.title + '\n\n' + rootBody;
 
-    const chunks = splitMarkdown(body, FETCH_BUDGET - 220);
+    const chunks = splitMarkdown(body, FETCH_BUDGET - 500);
     const parts = [];
     for (let i = 0; i < chunks.length; i++) {
       const file = p.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
@@ -927,7 +943,7 @@ function main() {
       write(path.join(OUT_MD, file), text);
       parts.push({ file: file, size: sizeOf(text) });
     }
-    rendered.push({ page: p, md: body, full: fullBody, parts: parts });
+    rendered.push({ page: p, md: body, full: fullBody, root: rootBody, parts: parts });
   }
 
   /* 2. Referencia API → md/api/<Tipo>.md + md/api-index.md */
@@ -939,7 +955,7 @@ function main() {
     for (const t of api.types) byName[t.name] = t;
     for (const t of api.types) {
       const md = renderApiType(t, byName);
-      const chunks = splitMarkdown(md, FETCH_BUDGET - 200);
+      const chunks = splitMarkdown(md, FETCH_BUDGET - 500);
       for (let i = 0; i < chunks.length; i++) {
         const file = t.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
         let text = chunks[i];
@@ -999,7 +1015,7 @@ function main() {
       /\]\(([A-Za-z0-9_.\-]+\.(?:json|png|svg|jpe?g|gif|yml|yaml|ps1|txt))\)/g,
       '](' + REPO_BLOB + 'docs/$1)');
     const base = f.replace(/\.md$/i, '');
-    const chunks = splitMarkdown(text, FETCH_BUDGET - 220);
+    const chunks = splitMarkdown(text, FETCH_BUDGET - 500);
     const parts = [];
     for (let i = 0; i < chunks.length; i++) {
       const file = base + (i === 0 ? '' : '-' + (i + 1)) + '.md';
@@ -1064,10 +1080,9 @@ function main() {
     'mismo con `CVehicle.Create`, que despacha por `eVehicleType`.');
   core.push('');
 
-  core.push('- Índice completo, con tamaños: ' + BASE + 'llms.txt');
-  core.push('- Una página concreta: ' + BASE + 'md/<id>.md');
-  core.push('- Un tipo de la API: ' + BASE + 'md/api/<Tipo>.md (índice en ' + BASE + 'md/api-index.md)');
-  core.push('- Todo junto: ' + BASE + 'llms-full.txt (138 KB; un lector de URL lo cortará)');
+  core.push('Índice completo con tamaños: ' + BASE + 'llms.txt · una página: ' + BASE +
+    'md/<id>.md · un tipo: ' + BASE + 'md/api/<Tipo>.md · todo junto (136 KB, se cortará): ' +
+    BASE + 'llms-full.txt');
   core.push('');
   core.push('Las URLs con `#` (`#/gotchas`) no devuelven contenido: son rutas de la aplicación. ' +
     'Usa siempre las rutas `md/...`.');
@@ -1083,27 +1098,43 @@ function main() {
     'como una corrutina, un paso por frame (cada `yield return` espera).');
   core.push('');
   core.push('```csharp');
+  core.push('using System.Collections;              // IEnumerator');
+  core.push('using System.Windows.Forms;            // Keys');
+  core.push('using GTABridge;                       // PluginInfo, Diagnostics');
+  core.push('using GTABridge.Gameplay;              // Script, Wait, Streaming, Model, Car, Player, Blip');
+  core.push('');
   core.push('[PluginInfo(Id = "SpawnCoche", Game = "VC")]');
   core.push('public sealed class SpawnCoche : Script');
   core.push('{');
   core.push('    protected override IEnumerator Main()');
   core.push('    {');
-  core.push('        yield return Wait.Until(() => Player.Local.IsPlaying);');
-  core.push('        yield return Streaming.LoadModel(Model.Infernus);');
-  core.push('        Car coche = Car.Create(Model.Infernus, Player.Local.Position, 90f);');
+  core.push('        while (true)');
+  core.push('        {');
+  core.push('            // Teclas (heredadas de VCPlugin): IsKeyJustPressed, IsKeyPressed,');
+  core.push('            // IsKeyJustReleased. Keys es System.Windows.Forms.Keys.');
+  core.push('            yield return Wait.Until(() => IsKeyJustPressed(Keys.F5));');
+  core.push('');
+  core.push('            if (!Player.Local.IsPlaying) continue;   // menú, carga, muerte');
+  core.push('');
+  core.push('            yield return Streaming.LoadModel(Model.Infernus);  // reintenta cada frame');
+  core.push('            Car coche = Car.Create(Model.Infernus, Player.Local.Position, 90f);');
+  core.push('            coche.SetColors(1, 1);');
+  core.push('            Blip.AddForCar(coche, BlipColor.Yellow);');
+  core.push('        }');
   core.push('    }');
   core.push('}');
   core.push('```');
   core.push('');
-  core.push('Sin corrutina, hereda de `VCPlugin` y suscríbete a **`VCPlugin.GameTicking`** (no a ' +
-    '`GameEvents.GameTicking`, que no existe); o implementa `IPlugin` (`OnTick`/`OnDraw`/`Shutdown`) ' +
-    'y el loader lo cablea. Un `Script` se reinicia al cargar partida.');
+  core.push('Esperas: `Wait.Until(condición)`, `Wait.While(condición)`, `Wait.Ms(milisegundos)`, ' +
+    '`Wait.Frames(n)`. Sin corrutina, hereda de `VCPlugin` y suscríbete a ' +
+    '**`VCPlugin.GameTicking`** (no a `GameEvents.GameTicking`, que no existe), o implementa ' +
+    '`IPlugin` (`OnTick`/`OnDraw`/`Shutdown`). Un `Script` se reinicia al cargar partida.');
   core.push('');
 
   for (const id of CORE_PAGES) {
     const r = coreById[id];
     if (!r) { console.warn('  aviso: llms-core.txt: no existe la página "' + id + '"'); continue; }
-    const md = demoteHeadings(r.full);
+    const md = demoteHeadings(r.root);
     if (sizeOf(core.join('\n')) + sizeOf(md) > FETCH_BUDGET) {
       console.warn('  aviso: llms-core.txt: "' + id + '" no cabe en el presupuesto y se omite');
       continue;

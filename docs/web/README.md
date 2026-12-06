@@ -87,7 +87,7 @@ Salidas (no se commitean; las reconstruye la CI antes de publicar):
 | Salida | Tamaño | Para qué |
 |---|---|---|
 | `llms.txt` | ~10 KB | Índice con enlaces absolutos y el tamaño de cada página (convención [llms.txt](https://llmstxt.org)). |
-| `llms-core.txt` | ~11 KB | Lo esencial en una sola lectura (reglas duras y recetas), para un chat que solo puede leer una URL. |
+| `llms-core.txt` | ~12 KB | Lo esencial en una sola lectura (esqueleto de plugin, reglas duras y recetas), para un chat que solo puede leer una URL. |
 | `llms-full.txt` | ~136 KB | Toda la guía en un fichero, para agentes con acceso al fichero (Cursor, Claude Code). Un lector de URL lo cortará. |
 | `md/<id>.md` | 2–11 KB | Una página por tema, una por cada `content/*.js`. |
 | `md/api-index.md` | ~7 KB | Los 446 tipos, solo nombres. |
