@@ -7,6 +7,10 @@ juego pueda crashear por un puntero viejo**.
 Es **puramente aditiva**: cada miembro devuelve un wrapper que ya existía o `null`. No cambia
 ninguna firma ni la semántica de los wrappers, así que un plugin antiguo sigue funcionando igual.
 
+> **¿Vienes de Sanny/CLEO?** La capa de comandos (`Ped`, `Car`, `Player`, `World`, `Text`...) está en
+> [`comandos-gameplay.md`](comandos-gameplay.md). La fachada `Game` es para plugins que corren por
+> frame; la capa de comandos es para scripts con esperas y misiones.
+
 ```csharp
 using System.Windows.Forms;
 using GTABridge;

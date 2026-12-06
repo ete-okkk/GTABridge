@@ -9,21 +9,27 @@ namespace GTABridge.Gameplay
 {
     public static partial class Debugger
     {
-        /// <summary>Sanny <c>DEBUG_OFF</c>.</summary>
+        /// <summary>Desactiva el modo debug de lineas de script.</summary>
         [Sanny("DEBUG_OFF", 0x00C4, ClassName = "Debugger")]
         public static void Disable()
         {
             ScriptCall.Call((ScriptCommands)0x00C4);
         }
 
-        /// <summary>Sanny <c>DEBUG_ON</c>.</summary>
+        /// <summary>Activa el modo debug de lineas de script (dibuja LINE).</summary>
         [Sanny("DEBUG_ON", 0x00C3, ClassName = "Debugger")]
         public static void Enable()
         {
             ScriptCall.Call((ScriptCommands)0x00C3);
         }
 
-        /// <summary>Sanny <c>LINE</c>.</summary>
+        /// <summary>Dibuja una linea de debug entre dos puntos (tres coordenadas cada uno).</summary>
+        /// <param name="f1">Origen X.</param>
+        /// <param name="f2">Origen Y.</param>
+        /// <param name="f3">Origen Z.</param>
+        /// <param name="f4">Destino X.</param>
+        /// <param name="f5">Destino Y.</param>
+        /// <param name="f6">Destino Z.</param>
         [Sanny("LINE", 0x0052, ClassName = "Debugger")]
         public static void Line(float f1, float f2, float f3, float f4, float f5, float f6)
         {

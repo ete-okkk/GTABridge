@@ -21,6 +21,20 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   Probado en partida desde una instalación limpia (P0: `version 1.0.1 | hooks: 11`, `loaded
   Demo`/`MiPlugin` y limpieza de `MissionScope`) y en la GUI con un proyecto temporal (P1: toggle,
   línea `ERROR`/`0xC0000005`, `Dev loop` y `1.0.1 -> 1.* -> 1.0.1`).
+- **Guía de comandos fáciles (`docs/comandos-gameplay.md` y `#/ref-comandos`).** Documenta la capa
+  `GTABridge.Gameplay` como la usaría alguien que viene de Sanny/CLEO: modelo de corrutina,
+  reglas (hilo, streaming, grados, handles, `MissionScope`), mapa de las 40 clases y los comandos
+  que se usan de verdad en `Ped`/`Car`/`Player`/`World`/`Text`/`Hud`/`Streaming`/`Camera`/`Blip` y
+  el resto. La cobertura se publica: 828 comandos con clase, 810 con wrapper y 90 `Verified`; el
+  catálogo completo sigue en `docs/comandos-vc.md`.
+- **Descripciones de comandos en el código.** `tools/CommandGen/data/descriptions.json` guarda
+  resumen, parámetros y retorno en español de los comandos clave. El generador los emite como
+  documentación XML de los wrappers, así que IntelliSense y la referencia API dejan de mostrar solo
+  «Sanny X»; una clave o un parámetro mal escrito hace fallar `--generate`/`--check`.
+- **Ejemplo `examples/PluginModular/`.** Plugin en tres `.cs` (entrada, persistencia y menú), una
+  dependencia NuGet de terceros (`Newtonsoft.Json`) y un menú con `UiMode` + `Game.Mouse` que
+  guarda un contador en JSON. Tiene su página (`#/ejemplo-modular`), se compila en CI con
+  `-warnaserror` y el `Deploy` del paquete copia también la dependencia.
 
 ### Arreglado
 

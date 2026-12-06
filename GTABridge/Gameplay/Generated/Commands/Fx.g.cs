@@ -9,49 +9,101 @@ namespace GTABridge.Gameplay
 {
     public static partial class Fx
     {
-        /// <summary>Sanny <c>ADD_BIG_GUN_FLASH</c>.</summary>
+        /// <summary>Dibuja el fogonazo de un disparo grande entre dos puntos.</summary>
+        /// <param name="fromX">Origen X.</param>
+        /// <param name="fromY">Origen Y.</param>
+        /// <param name="fromZ">Origen Z.</param>
+        /// <param name="toX">Destino X.</param>
+        /// <param name="toY">Destino Y.</param>
+        /// <param name="toZ">Destino Z.</param>
         [Sanny("ADD_BIG_GUN_FLASH", 0x058A, ClassName = "Fx")]
         public static void AddBigGunFlash(float fromX, float fromY, float fromZ, float toX, float toY, float toZ)
         {
             ScriptCall.Call((ScriptCommands)0x058A, fromX, fromY, fromZ, toX, toY, toZ);
         }
 
-        /// <summary>Sanny <c>ADD_EXPLOSION</c>.</summary>
+        /// <summary>Crea una explosion visible del tipo indicado. Es la via recomendada frente al dano directo en una calle vacia.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="type">Tipo de explosion (enum ExplosionType).</param>
         [Sanny("ADD_EXPLOSION", 0x020C, ClassName = "Fx")]
         public static void AddExplosion(float x, float y, float z, ExplosionType type)
         {
             ScriptCall.Call((ScriptCommands)0x020C, x, y, z, type);
         }
 
-        /// <summary>Sanny <c>ADD_EXPLOSION_NO_SOUND</c>.</summary>
+        /// <summary>Crea una explosion visible sin sonido.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="type">Tipo de explosion.</param>
         [Sanny("ADD_EXPLOSION_NO_SOUND", 0x0565, ClassName = "Fx")]
         public static void AddExplosionNoSound(float x, float y, float z, ExplosionType type)
         {
             ScriptCall.Call((ScriptCommands)0x0565, x, y, z, type);
         }
 
-        /// <summary>Sanny <c>ADD_MOVING_PARTICLE_EFFECT</c>.</summary>
+        /// <summary>Crea un efecto de particula en movimiento (humo, fuego, chispas) con direccion, escala y color.</summary>
+        /// <param name="particle">Tipo de particula.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="strengthX">Fuerza X.</param>
+        /// <param name="strengthY">Fuerza Y.</param>
+        /// <param name="strengthZ">Fuerza Z.</param>
+        /// <param name="scale">Escala.</param>
+        /// <param name="r">Canal rojo.</param>
+        /// <param name="g">Canal verde.</param>
+        /// <param name="b">Canal azul.</param>
+        /// <param name="durationInMs">Duracion en milisegundos.</param>
         [Sanny("ADD_MOVING_PARTICLE_EFFECT", 0x039D, ClassName = "Fx")]
         public static void AddMovingParticleEffect(ParticleObject particle, float x, float y, float z, float strengthX, float strengthY, float strengthZ, float scale, int r, int g, int b, int durationInMs)
         {
             ScriptCall.Call((ScriptCommands)0x039D, particle, x, y, z, strengthX, strengthY, strengthZ, scale, r, g, b, durationInMs);
         }
 
-        /// <summary>Sanny <c>CREATE_SINGLE_PARTICLE</c>.</summary>
+        /// <summary>Crea una particula suelta de un tipo concreto.</summary>
+        /// <param name="type">Tipo de particula.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="strengthX">Fuerza X.</param>
+        /// <param name="strengthY">Fuerza Y.</param>
+        /// <param name="strengthZ">Fuerza Z.</param>
+        /// <param name="scale">Escala.</param>
         [Sanny("CREATE_SINGLE_PARTICLE", 0x0437, ClassName = "Fx")]
         public static void CreateSingleParticle(int type, float x, float y, float z, float strengthX, float strengthY, float strengthZ, float scale)
         {
             ScriptCall.Call((ScriptCommands)0x0437, type, x, y, z, strengthX, strengthY, strengthZ, scale);
         }
 
-        /// <summary>Sanny <c>DRAW_CORONA</c>.</summary>
+        /// <summary>Dibuja una corona de luz (halo) en el punto indicado.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="size">Tamano.</param>
+        /// <param name="coronaType">Tipo de corona.</param>
+        /// <param name="flareType">Tipo de destello.</param>
+        /// <param name="r">Canal rojo.</param>
+        /// <param name="g">Canal verde.</param>
+        /// <param name="b">Canal azul.</param>
         [Sanny("DRAW_CORONA", 0x024F, ClassName = "Fx")]
         public static void DrawCorona(float x, float y, float z, float size, CoronaType coronaType, FlareType flareType, int r, int g, int b)
         {
             ScriptCall.Call((ScriptCommands)0x024F, x, y, z, size, coronaType, flareType, r, g, b);
         }
 
-        /// <summary>Sanny <c>DRAW_WEAPONSHOP_CORONA</c>.</summary>
+        /// <summary>Dibuja la corona de la tienda de armas en el punto indicado.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="size">Tamano.</param>
+        /// <param name="coronaType">Tipo de corona.</param>
+        /// <param name="flareType">Tipo de destello.</param>
+        /// <param name="r">Canal rojo.</param>
+        /// <param name="g">Canal verde.</param>
+        /// <param name="b">Canal azul.</param>
         [Sanny("DRAW_WEAPONSHOP_CORONA", 0x04D5, ClassName = "Fx")]
         public static void DrawWeaponshopCorona(float x, float y, float z, float size, CoronaType coronaType, FlareType flareType, int r, int g, int b)
         {

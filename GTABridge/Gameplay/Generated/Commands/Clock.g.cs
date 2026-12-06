@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class Clock
     {
-        /// <summary>Sanny <c>GET_GAME_TIMER</c>.</summary>
+        /// <summary>Milisegundos desde que arranco la partida. Es el reloj que usan las misiones; no salta al cargar.</summary>
+        /// <returns>Tiempo de juego en milisegundos.</returns>
         [Sanny("GET_GAME_TIMER", 0x01BD, ClassName = "Clock")]
         public static int GetGameTimer()
         {
@@ -17,7 +18,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_MINUTES_TO_TIME_OF_DAY</c>.</summary>
+        /// <summary>Minutos que faltan para llegar a la hora indicada.</summary>
+        /// <param name="hours">Hora objetivo (0-23).</param>
+        /// <param name="minutes">Minuto objetivo (0-59).</param>
         [Sanny("GET_MINUTES_TO_TIME_OF_DAY", 0x00C1, ClassName = "Clock")]
         public static int GetMinutesToTimeOfDay(int hours, int minutes)
         {
@@ -25,7 +28,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_TIME_OF_DAY</c>.</summary>
+        /// <summary>Devuelve la hora y los minutos actuales del reloj del juego.</summary>
+        /// <param name="hours">Recibe la hora (0-23).</param>
+        /// <param name="minutes">Recibe los minutos (0-59).</param>
         [Sanny("GET_TIME_OF_DAY", 0x00BF, ClassName = "Clock")]
         public static void GetTimeOfDay(out int hours, out int minutes)
         {
@@ -34,7 +39,9 @@ namespace GTABridge.Gameplay
             minutes = ScriptCall.IntAt(locals, 1);
         }
 
-        /// <summary>Sanny <c>SET_TIME_OF_DAY</c>.</summary>
+        /// <summary>Fija la hora del reloj del juego. Afecta a la iluminacion y a los horarios de las misiones.</summary>
+        /// <param name="hours">Hora (0-23).</param>
+        /// <param name="minutes">Minutos (0-59).</param>
         [Sanny("SET_TIME_OF_DAY", 0x00C0, ClassName = "Clock")]
         public static void SetTimeOfDay(int hours, int minutes)
         {

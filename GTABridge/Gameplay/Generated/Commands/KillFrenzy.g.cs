@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class KillFrenzy
     {
-        /// <summary>Sanny <c>READ_KILL_FRENZY_STATUS</c>.</summary>
+        /// <summary>Estado actual del kill frenzy (inactivo, en curso, superado...).</summary>
+        /// <returns>Estado del kill frenzy.</returns>
         [Sanny("READ_KILL_FRENZY_STATUS", 0x01FA, ClassName = "KillFrenzy")]
         public static int ReadStatus()
         {
@@ -17,7 +18,16 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>START_KILL_FRENZY</c>.</summary>
+        /// <summary>Arranca un kill frenzy: matar el numero de objetivos indicado en el tiempo dado.</summary>
+        /// <param name="text">Clave GXT del mensaje.</param>
+        /// <param name="weaponType">Arma obligatoria.</param>
+        /// <param name="timeInMs">Tiempo limite en milisegundos.</param>
+        /// <param name="targetsNum">Numero de objetivos.</param>
+        /// <param name="targetModel1">Modelo objetivo 1.</param>
+        /// <param name="targetModel2">Modelo objetivo 2.</param>
+        /// <param name="targetModel3">Modelo objetivo 3.</param>
+        /// <param name="targetModel4">Modelo objetivo 4.</param>
+        /// <param name="betaSoundsAndMessages">true para los sonidos/mensajes beta.</param>
         [Sanny("START_KILL_FRENZY", 0x01F9, ClassName = "KillFrenzy")]
         public static void Start(GxtKey text, WeaponType weaponType, int timeInMs, int targetsNum, Model targetModel1, Model targetModel2, Model targetModel3, Model targetModel4, bool betaSoundsAndMessages)
         {

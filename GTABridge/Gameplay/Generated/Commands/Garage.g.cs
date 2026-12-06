@@ -9,7 +9,16 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Garage
     {
-        /// <summary>Sanny <c>SET_GARAGE</c>.</summary>
+        /// <summary>Crea una cochera (garage) con la caja y el tipo indicados. El tipo decide si abre, cierra o paga.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="frontX">Punto frontal X.</param>
+        /// <param name="frontY">Punto frontal Y.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="rightTopZ">Esquina maxima Z.</param>
+        /// <param name="type">Tipo de garage.</param>
         [Sanny("SET_GARAGE", 0x0219, ClassName = "Garage")]
         public static Garage Create(float leftBottomX, float leftBottomY, float leftBottomZ, float frontX, float frontY, float rightTopX, float rightTopY, float rightTopZ, GarageType type)
         {
@@ -17,7 +26,7 @@ namespace GTABridge.Gameplay
             return Garage.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>NO_SPECIAL_CAMERA_FOR_THIS_GARAGE</c>.</summary>
+        /// <summary>Evita que la camara especial del garage se active al entrar.</summary>
         [Sanny("NO_SPECIAL_CAMERA_FOR_THIS_GARAGE", 0x03DA, ClassName = "Garage")]
         public void NoSpecialCameraForThisGarage()
         {

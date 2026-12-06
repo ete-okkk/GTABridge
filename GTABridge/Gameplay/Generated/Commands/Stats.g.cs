@@ -16,28 +16,32 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0543, num);
         }
 
-        /// <summary>Sanny <c>ADD_ICE_CREAMS_SOLD</c>.</summary>
+        /// <summary>Suma helados vendidos al contador del camion de helados.</summary>
+        /// <param name="num">Helados a sumar.</param>
         [Sanny("ADD_ICE_CREAMS_SOLD", 0x0536, ClassName = "Stat")]
         public static void AddIceCreamsSold(int num)
         {
             ScriptCall.Call((ScriptCommands)0x0536, num);
         }
 
-        /// <summary>Sanny <c>ADD_MONEY_SPENT_ON_CLOTHES</c>.</summary>
+        /// <summary>Suma al contador de dinero gastado en ropa.</summary>
+        /// <param name="amount">Cantidad gastada.</param>
         [Sanny("ADD_MONEY_SPENT_ON_CLOTHES", 0x04CF, ClassName = "Stat")]
         public static void AddMoneySpentOnClothes(int amount)
         {
             ScriptCall.Call((ScriptCommands)0x04CF, amount);
         }
 
-        /// <summary>Sanny <c>ADD_MONEY_SPENT_ON_PROPERTY</c>.</summary>
+        /// <summary>Suma al contador de dinero gastado en propiedades.</summary>
+        /// <param name="amount">Cantidad gastada.</param>
         [Sanny("ADD_MONEY_SPENT_ON_PROPERTY", 0x0529, ClassName = "Stat")]
         public static void AddMoneySpentOnProperty(int amount)
         {
             ScriptCall.Call((ScriptCommands)0x0529, amount);
         }
 
-        /// <summary>Sanny <c>ADD_MONEY_SPENT_ON_WEAPONS</c>.</summary>
+        /// <summary>Suma al contador de dinero gastado en armas.</summary>
+        /// <param name="amount">Cantidad gastada.</param>
         [Sanny("ADD_MONEY_SPENT_ON_WEAPONS", 0x0528, ClassName = "Stat")]
         public static void AddMoneySpentOnWeapons(int amount)
         {
@@ -51,7 +55,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0533, num);
         }
 
-        /// <summary>Sanny <c>ADD_PIZZAS_DELIVERED</c>.</summary>
+        /// <summary>Suma pizzas entregadas al contador de reparto.</summary>
+        /// <param name="num">Pizzas a sumar.</param>
         [Sanny("ADD_PIZZAS_DELIVERED", 0x0534, ClassName = "Stat")]
         public static void AddPizzasDelivered(int num)
         {
@@ -65,7 +70,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0531, num);
         }
 
-        /// <summary>Sanny <c>GET_PROGRESS_PERCENTAGE</c>.</summary>
+        /// <summary>Porcentaje de progreso de la partida.</summary>
+        /// <returns>Progreso (0-100).</returns>
         [Sanny("GET_PROGRESS_PERCENTAGE", 0x058C, ClassName = "Stat")]
         public static float GetProgressPercentage()
         {
@@ -73,175 +79,196 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>PLAYER_MADE_PROGRESS</c>.</summary>
+        /// <summary>Suma progreso a la partida (porcentaje interno).</summary>
+        /// <param name="progress">Progreso a sumar.</param>
         [Sanny("PLAYER_MADE_PROGRESS", 0x030C, ClassName = "Stat")]
         public static void PlayerMadeProgress(int progress)
         {
             ScriptCall.Call((ScriptCommands)0x030C, progress);
         }
 
-        /// <summary>Sanny <c>REGISTER_AMBULANCE_LEVEL</c>.</summary>
+        /// <summary>Guarda el mejor nivel de ambulancia alcanzado.</summary>
+        /// <param name="highestLevel">Nivel maximo.</param>
         [Sanny("REGISTER_AMBULANCE_LEVEL", 0x0403, ClassName = "Stat")]
         public static void RegisterAmbulanceLevel(int highestLevel)
         {
             ScriptCall.Call((ScriptCommands)0x0403, highestLevel);
         }
 
-        /// <summary>Sanny <c>REGISTER_BEST_POSITION</c>.</summary>
+        /// <summary>Guarda la mejor posicion de una carrera.</summary>
+        /// <param name="id">Identificador de la carrera.</param>
+        /// <param name="position">Posicion final.</param>
         [Sanny("REGISTER_BEST_POSITION", 0x0582, ClassName = "Stat")]
         public static void RegisterBestPosition(int id, int position)
         {
             ScriptCall.Call((ScriptCommands)0x0582, id, position);
         }
 
-        /// <summary>Sanny <c>REGISTER_CRIMINAL_CAUGHT</c>.</summary>
+        /// <summary>Suma un criminal capturado al contador de vigilante.</summary>
         [Sanny("REGISTER_CRIMINAL_CAUGHT", 0x0402, ClassName = "Stat")]
         public static void RegisterCriminalCaught()
         {
             ScriptCall.Call((ScriptCommands)0x0402);
         }
 
-        /// <summary>Sanny <c>REGISTER_FASTEST_TIME</c>.</summary>
+        /// <summary>Guarda el mejor tiempo de una actividad.</summary>
+        /// <param name="id">Identificador de la actividad.</param>
+        /// <param name="value">Tiempo en milisegundos.</param>
         [Sanny("REGISTER_FASTEST_TIME", 0x042E, ClassName = "Stat")]
         public static void RegisterFastestTime(int id, int value)
         {
             ScriptCall.Call((ScriptCommands)0x042E, id, value);
         }
 
-        /// <summary>Sanny <c>REGISTER_FIRE_EXTINGUISHED</c>.</summary>
+        /// <summary>Suma un fuego apagado al contador de bomberos.</summary>
         [Sanny("REGISTER_FIRE_EXTINGUISHED", 0x0404, ClassName = "Stat")]
         public static void RegisterFireExtinguished()
         {
             ScriptCall.Call((ScriptCommands)0x0404);
         }
 
-        /// <summary>Sanny <c>REGISTER_FIRE_LEVEL</c>.</summary>
+        /// <summary>Guarda el mejor nivel de bomberos alcanzado.</summary>
+        /// <param name="highestLevel">Nivel maximo.</param>
         [Sanny("REGISTER_FIRE_LEVEL", 0x0599, ClassName = "Stat")]
         public static void RegisterFireLevel(int highestLevel)
         {
             ScriptCall.Call((ScriptCommands)0x0599, highestLevel);
         }
 
-        /// <summary>Sanny <c>REGISTER_HIGHEST_SCORE</c>.</summary>
+        /// <summary>Guarda la mejor puntuacion de una actividad.</summary>
+        /// <param name="statId">Identificador de la actividad.</param>
+        /// <param name="value">Puntuacion.</param>
         [Sanny("REGISTER_HIGHEST_SCORE", 0x042F, ClassName = "Stat")]
         public static void RegisterHighestScore(int statId, int value)
         {
             ScriptCall.Call((ScriptCommands)0x042F, statId, value);
         }
 
-        /// <summary>Sanny <c>REGISTER_JUMP_DISTANCE</c>.</summary>
+        /// <summary>Registra la distancia de un salto acrobatico.</summary>
+        /// <param name="distance">Distancia del salto.</param>
         [Sanny("REGISTER_JUMP_DISTANCE", 0x030E, ClassName = "Stat")]
         public static void RegisterJumpDistance(float distance)
         {
             ScriptCall.Call((ScriptCommands)0x030E, distance);
         }
 
-        /// <summary>Sanny <c>REGISTER_JUMP_FLIPS</c>.</summary>
+        /// <summary>Registra el numero de giros de un salto.</summary>
+        /// <param name="flips">Giros completados.</param>
         [Sanny("REGISTER_JUMP_FLIPS", 0x0310, ClassName = "Stat")]
         public static void RegisterJumpFlips(int flips)
         {
             ScriptCall.Call((ScriptCommands)0x0310, flips);
         }
 
-        /// <summary>Sanny <c>REGISTER_JUMP_HEIGHT</c>.</summary>
+        /// <summary>Registra la altura de un salto acrobatico.</summary>
+        /// <param name="height">Altura del salto.</param>
         [Sanny("REGISTER_JUMP_HEIGHT", 0x030F, ClassName = "Stat")]
         public static void RegisterJumpHeight(float height)
         {
             ScriptCall.Call((ScriptCommands)0x030F, height);
         }
 
-        /// <summary>Sanny <c>REGISTER_JUMP_SPINS</c>.</summary>
+        /// <summary>Registra el numero de vueltas de un salto.</summary>
+        /// <param name="spins">Vueltas completadas.</param>
         [Sanny("REGISTER_JUMP_SPINS", 0x0311, ClassName = "Stat")]
         public static void RegisterJumpSpins(int spins)
         {
             ScriptCall.Call((ScriptCommands)0x0311, spins);
         }
 
-        /// <summary>Sanny <c>REGISTER_JUMP_STUNT</c>.</summary>
+        /// <summary>Registra un tipo de acrobacia (enum StuntType).</summary>
+        /// <param name="stunt">Tipo de acrobacia.</param>
         [Sanny("REGISTER_JUMP_STUNT", 0x0312, ClassName = "Stat")]
         public static void RegisterJumpStunt(StuntType stunt)
         {
             ScriptCall.Call((ScriptCommands)0x0312, stunt);
         }
 
-        /// <summary>Sanny <c>REGISTER_LIFE_SAVED</c>.</summary>
+        /// <summary>Suma una vida salvada al contador de ambulancia.</summary>
         [Sanny("REGISTER_LIFE_SAVED", 0x0401, ClassName = "Stat")]
         public static void RegisterLifeSaved()
         {
             ScriptCall.Call((ScriptCommands)0x0401);
         }
 
-        /// <summary>Sanny <c>REGISTER_MISSION_GIVEN</c>.</summary>
+        /// <summary>Suma una mision ofrecida al contador de estadisticas.</summary>
         [Sanny("REGISTER_MISSION_GIVEN", 0x0317, ClassName = "Stat")]
         public static void RegisterMissionGiven()
         {
             ScriptCall.Call((ScriptCommands)0x0317);
         }
 
-        /// <summary>Sanny <c>REGISTER_MISSION_PASSED</c>.</summary>
+        /// <summary>Registra una mision superada en las estadisticas y muestra su clave GXT.</summary>
+        /// <param name="key">Clave GXT de la mision.</param>
         [Sanny("REGISTER_MISSION_PASSED", 0x0318, ClassName = "Stat")]
         public static void RegisterMissionPassed(GxtKey key)
         {
             ScriptCall.Call((ScriptCommands)0x0318, key.ToScriptString());
         }
 
-        /// <summary>Sanny <c>REGISTER_MONEY_MADE_TAXI</c>.</summary>
+        /// <summary>Suma dinero ganado al contador de taxi.</summary>
+        /// <param name="cashAmount">Dinero ganado.</param>
         [Sanny("REGISTER_MONEY_MADE_TAXI", 0x0316, ClassName = "Stat")]
         public static void RegisterMoneyMadeTaxi(int cashAmount)
         {
             ScriptCall.Call((ScriptCommands)0x0316, cashAmount);
         }
 
-        /// <summary>Sanny <c>REGISTER_ODDJOB_MISSION_PASSED</c>.</summary>
+        /// <summary>Suma una mision secundaria superada al contador.</summary>
         [Sanny("REGISTER_ODDJOB_MISSION_PASSED", 0x0595, ClassName = "Stat")]
         public static void RegisterOddjobMissionPassed()
         {
             ScriptCall.Call((ScriptCommands)0x0595);
         }
 
-        /// <summary>Sanny <c>REGISTER_PASSENGER_DROPPED_OFF_TAXI</c>.</summary>
+        /// <summary>Suma un pasajero llevado al contador de taxi.</summary>
         [Sanny("REGISTER_PASSENGER_DROPPED_OFF_TAXI", 0x0315, ClassName = "Stat")]
         public static void RegisterPassengerDroppedOffTaxi()
         {
             ScriptCall.Call((ScriptCommands)0x0315);
         }
 
-        /// <summary>Sanny <c>REGISTER_UNIQUE_JUMP_FOUND</c>.</summary>
+        /// <summary>Marca un salto unico como encontrado.</summary>
         [Sanny("REGISTER_UNIQUE_JUMP_FOUND", 0x0313, ClassName = "Stat")]
         public static void RegisterUniqueJumpFound()
         {
             ScriptCall.Call((ScriptCommands)0x0313);
         }
 
-        /// <summary>Sanny <c>REGISTER_VIGILANTE_LEVEL</c>.</summary>
+        /// <summary>Guarda el mejor nivel de vigilante alcanzado.</summary>
+        /// <param name="highestLevel">Nivel maximo.</param>
         [Sanny("REGISTER_VIGILANTE_LEVEL", 0x0578, ClassName = "Stat")]
         public static void RegisterVigilanteLevel(int highestLevel)
         {
             ScriptCall.Call((ScriptCommands)0x0578, highestLevel);
         }
 
-        /// <summary>Sanny <c>SET_LONGEST_TIME_IN_BLOOD_RING</c>.</summary>
+        /// <summary>Guarda el mejor tiempo en el Blood Ring.</summary>
+        /// <param name="timeInSec">Tiempo en segundos.</param>
         [Sanny("SET_LONGEST_TIME_IN_BLOOD_RING", 0x0544, ClassName = "Stat")]
         public static void SetLongestTimeInBloodRing(int timeInSec)
         {
             ScriptCall.Call((ScriptCommands)0x0544, timeInSec);
         }
 
-        /// <summary>Sanny <c>SET_PROPERTY_AS_OWNED</c>.</summary>
+        /// <summary>Marca una propiedad como comprada por el jugador.</summary>
+        /// <param name="propertyIndex">Propiedad a marcar.</param>
         [Sanny("SET_PROPERTY_AS_OWNED", 0x0542, ClassName = "Stat")]
         public static void SetPropertyAsOwned(Property propertyIndex)
         {
             ScriptCall.Call((ScriptCommands)0x0542, propertyIndex);
         }
 
-        /// <summary>Sanny <c>SET_TOTAL_NUMBER_OF_KILL_FRENZIES</c>.</summary>
+        /// <summary>Fija el total de kill frenzies de la partida.</summary>
+        /// <param name="total">Total de kill frenzies.</param>
         [Sanny("SET_TOTAL_NUMBER_OF_KILL_FRENZIES", 0x0408, ClassName = "Stat")]
         public static void SetTotalNumberOfKillFrenzies(int total)
         {
             ScriptCall.Call((ScriptCommands)0x0408, total);
         }
 
-        /// <summary>Sanny <c>SET_TOTAL_NUMBER_OF_MISSIONS</c>.</summary>
+        /// <summary>Fija el total de misiones de la partida (para el porcentaje).</summary>
+        /// <param name="numMissions">Total de misiones.</param>
         [Sanny("SET_TOTAL_NUMBER_OF_MISSIONS", 0x042C, ClassName = "Stat")]
         public static void SetTotalNumberOfMissions(int numMissions)
         {

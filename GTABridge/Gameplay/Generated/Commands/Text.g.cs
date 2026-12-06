@@ -9,14 +9,14 @@ namespace GTABridge.Gameplay
 {
     public static partial class Text
     {
-        /// <summary>Sanny <c>CLEAR_PRINTS</c>.</summary>
+        /// <summary>Borra todos los mensajes de texto en pantalla, grandes y pequenos.</summary>
         [Sanny("CLEAR_PRINTS", 0x00BE, ClassName = "Text")]
         public static void ClearPrints()
         {
             ScriptCall.Call((ScriptCommands)0x00BE);
         }
 
-        /// <summary>Sanny <c>CLEAR_SMALL_PRINTS</c>.</summary>
+        /// <summary>Borra solo los mensajes pequenos; deja los grandes.</summary>
         [Sanny("CLEAR_SMALL_PRINTS", 0x03EB, ClassName = "Text")]
         public static void ClearSmallPrints()
         {
@@ -30,14 +30,18 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03D6, key.ToScriptString());
         }
 
-        /// <summary>Sanny <c>CLEAR_THIS_PRINT</c>.</summary>
+        /// <summary>Borra el mensaje asociado a una clave GXT concreta.</summary>
+        /// <param name="key">Clave del GXT a borrar.</param>
         [Sanny("CLEAR_THIS_PRINT", 0x03D5, ClassName = "Text")]
         public static void ClearThisPrint(GxtKey key)
         {
             ScriptCall.Call((ScriptCommands)0x03D5, key.ToScriptString());
         }
 
-        /// <summary>Sanny <c>DISPLAY_TEXT</c>.</summary>
+        /// <summary>Dibuja una clave GXT en una posicion libre de la pantalla (no es el mensaje central de Print).</summary>
+        /// <param name="offsetLeft">Posicion horizontal en pixeles.</param>
+        /// <param name="offsetTop">Posicion vertical en pixeles.</param>
+        /// <param name="key">Clave del GXT.</param>
         [Sanny("DISPLAY_TEXT", 0x033E, ClassName = "Text")]
         public static void Display(float offsetLeft, float offsetTop, GxtKey key)
         {
@@ -51,28 +55,39 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x045B, offsetLeft, offsetTop, key.ToScriptString(), num1, num2);
         }
 
-        /// <summary>Sanny <c>DISPLAY_TEXT_WITH_NUMBER</c>.</summary>
+        /// <summary>Como DisplayText, sustituyendo el primer hueco de la clave por un numero.</summary>
+        /// <param name="offsetLeft">Posicion horizontal en pixeles.</param>
+        /// <param name="offsetTop">Posicion vertical en pixeles.</param>
+        /// <param name="key">Clave del GXT.</param>
+        /// <param name="num">Numero a insertar.</param>
         [Sanny("DISPLAY_TEXT_WITH_NUMBER", 0x045A, ClassName = "Text")]
         public static void DisplayWithNumber(float offsetLeft, float offsetTop, GxtKey key, int num)
         {
             ScriptCall.Call((ScriptCommands)0x045A, offsetLeft, offsetTop, key.ToScriptString(), num);
         }
 
-        /// <summary>Sanny <c>LOAD_MISSION_TEXT</c>.</summary>
+        /// <summary>Carga una tabla de textos de mision (GXT) para poder usar sus claves.</summary>
+        /// <param name="tableName">Nombre de la tabla (maximo 7 caracteres).</param>
         [Sanny("LOAD_MISSION_TEXT", 0x054C, ClassName = "Text")]
         public static void LoadMissionText(ScriptString tableName)
         {
             ScriptCall.Call((ScriptCommands)0x054C, tableName);
         }
 
-        /// <summary>Sanny <c>PRINT</c>.</summary>
+        /// <summary>Muestra una clave GXT en pantalla durante el tiempo indicado. El flag controla el estilo (por ejemplo, el color de mision). Es el PRINT clasico de Sanny.</summary>
+        /// <param name="key">Clave del GXT (enum GxtKey).</param>
+        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="flag">Estilo/flag del mensaje.</param>
         [Sanny("PRINT", 0x00BB, ClassName = "Text")]
         public static void Print(GxtKey key, int time, int flag)
         {
             ScriptCall.Call((ScriptCommands)0x00BB, key.ToScriptString(), time, flag);
         }
 
-        /// <summary>Sanny <c>PRINT_BIG</c>.</summary>
+        /// <summary>Muestra una clave GXT con el estilo grande (el de MISION PASADA).</summary>
+        /// <param name="key">Clave del GXT.</param>
+        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="style">Estilo del texto grande.</param>
         [Sanny("PRINT_BIG", 0x00BA, ClassName = "Text")]
         public static void PrintBig(GxtKey key, int time, TextStyle style)
         {
@@ -86,14 +101,18 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0217, key.ToScriptString(), duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_HELP_FOREVER</c>.</summary>
+        /// <summary>Muestra una caja de ayuda que no se cierra sola hasta que se limpia con ClearHelp.</summary>
+        /// <param name="key">Clave del GXT con el texto de ayuda.</param>
         [Sanny("PRINT_HELP_FOREVER", 0x0512, ClassName = "Text")]
         public static void PrintHelpForever(GxtKey key)
         {
             ScriptCall.Call((ScriptCommands)0x0512, key.ToScriptString());
         }
 
-        /// <summary>Sanny <c>PRINT_NOW</c>.</summary>
+        /// <summary>Como Print, pero muestra el texto de inmediato sin esperar al siguiente hueco del HUD.</summary>
+        /// <param name="key">Clave del GXT.</param>
+        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="flag">Estilo/flag del mensaje.</param>
         [Sanny("PRINT_NOW", 0x00BC, ClassName = "Text")]
         public static void PrintNow(GxtKey key, int time, int flag)
         {
@@ -142,7 +161,11 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0308, key.ToScriptString(), num1, num2, num3, num4, num5, num6, duration, style);
         }
 
-        /// <summary>Sanny <c>PRINT_WITH_NUMBER</c>.</summary>
+        /// <summary>Muestra una clave GXT sustituyendo su primer hueco por un numero.</summary>
+        /// <param name="key">Clave del GXT.</param>
+        /// <param name="num">Numero a insertar.</param>
+        /// <param name="duration">Duracion en milisegundos.</param>
+        /// <param name="flag">Estilo/flag del mensaje.</param>
         [Sanny("PRINT_WITH_NUMBER", 0x01E4, ClassName = "Text")]
         public static void PrintWithNumber(GxtKey key, int num, int duration, int flag)
         {
@@ -170,14 +193,19 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0345, state);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_CENTRE</c>.</summary>
+        /// <summary>Hace que el texto se centre horizontalmente en la pantalla.</summary>
+        /// <param name="state">true para centrar.</param>
         [Sanny("SET_TEXT_CENTRE", 0x0342, ClassName = "Text")]
         public static void SetCenter(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0342, state);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_COLOUR</c>.</summary>
+        /// <summary>Fija el color de los siguientes textos dibujados con comandos de texto.</summary>
+        /// <param name="red">Canal rojo (0-255).</param>
+        /// <param name="green">Canal verde (0-255).</param>
+        /// <param name="blue">Canal azul (0-255).</param>
+        /// <param name="alpha">Canal alfa (0-255).</param>
         [Sanny("SET_TEXT_COLOUR", 0x0340, ClassName = "Text")]
         public static void SetColor(int red, int green, int blue, int alpha)
         {
@@ -205,21 +233,25 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03E4, state);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_SCALE</c>.</summary>
+        /// <summary>Fija la escala del texto dibujado con comandos de texto.</summary>
+        /// <param name="widthScale">Escala horizontal.</param>
+        /// <param name="heightScale">Escala vertical.</param>
         [Sanny("SET_TEXT_SCALE", 0x033F, ClassName = "Text")]
         public static void SetScale(float widthScale, float heightScale)
         {
             ScriptCall.Call((ScriptCommands)0x033F, widthScale, heightScale);
         }
 
-        /// <summary>Sanny <c>SET_TEXT_WRAPX</c>.</summary>
+        /// <summary>Fija el ancho maximo antes de que el texto salte de linea.</summary>
+        /// <param name="width">Ancho de corte en pixeles.</param>
         [Sanny("SET_TEXT_WRAPX", 0x0343, ClassName = "Text")]
         public static void SetWrapX(float width)
         {
             ScriptCall.Call((ScriptCommands)0x0343, width);
         }
 
-        /// <summary>Sanny <c>USE_TEXT_COMMANDS</c>.</summary>
+        /// <summary>Activa el sistema de comandos de texto (necesario en algunas versiones antes de usar SetTextColour, SetTextScale, etc.).</summary>
+        /// <param name="state">true para activarlo.</param>
         [Sanny("USE_TEXT_COMMANDS", 0x03F0, ClassName = "Text")]
         public static void UseCommands(bool state)
         {

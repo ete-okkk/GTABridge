@@ -9,14 +9,19 @@ namespace GTABridge.Gameplay
 {
     public static partial class Roads
     {
-        /// <summary>Sanny <c>ADD_ROUTE_POINT</c>.</summary>
+        /// <summary>Anade un punto a una ruta de trafico (routeId) para que la IA la recorra.</summary>
+        /// <param name="routeId">Identificador de la ruta.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("ADD_ROUTE_POINT", 0x01E2, ClassName = "Path")]
         public static void AddRoutePoint(int routeId, float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x01E2, routeId, x, y, z);
         }
 
-        /// <summary>Sanny <c>REMOVE_ROUTE</c>.</summary>
+        /// <summary>Borra una ruta de trafico completa.</summary>
+        /// <param name="routeId">Identificador de la ruta.</param>
         [Sanny("REMOVE_ROUTE", 0x03AC, ClassName = "Path")]
         public static void RemoveRoute(int routeId)
         {

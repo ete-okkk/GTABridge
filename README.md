@@ -150,7 +150,9 @@ public class HelloPlugin : VCPlugin, IPlugin
 `Game.Player.Money`), `Game.Input`, `Game.World`, `Game.Radar`, `Game.Camera`, `Game.Script`.
 Everything coming from the game is pointer-checked and returns `null` instead of crashing.
 Implementing `IPlugin` is optional: the loader wires `OnTick`/`OnDraw`/`Shutdown` for you (see
-[`docs/fachada-game.md`](docs/fachada-game.md)).
+[`docs/fachada-game.md`](docs/fachada-game.md)). If you come from Sanny or CLEO, the task-oriented
+command layer (`Ped`, `Car`, `Player`, `World`, `Text`...) is documented in
+[`docs/comandos-gameplay.md`](docs/comandos-gameplay.md).
 
 Every field and method the SDK exposes is documented in the generated API reference. Read it offline
 with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`, or online at

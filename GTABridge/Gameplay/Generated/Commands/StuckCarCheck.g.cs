@@ -9,21 +9,26 @@ namespace GTABridge.Gameplay
 {
     public static partial class StuckCarCheck
     {
-        /// <summary>Sanny <c>ADD_STUCK_CAR_CHECK</c>.</summary>
+        /// <summary>Vigila si un coche se queda atascado: si no se mueve la distancia indicada durante el tiempo indicado, el juego lo marca.</summary>
+        /// <param name="vehicle">Coche a vigilar.</param>
+        /// <param name="distance">Distancia minima para considerar que se movio.</param>
+        /// <param name="time">Tiempo en milisegundos.</param>
         [Sanny("ADD_STUCK_CAR_CHECK", 0x03CC, ClassName = "StuckCarCheck")]
         public static void Add(Car vehicle, float distance, int time)
         {
             ScriptCall.Call((ScriptCommands)0x03CC, vehicle.Handle, distance, time);
         }
 
-        /// <summary>Sanny <c>IS_CAR_STUCK</c>.</summary>
+        /// <summary>True si el coche esta marcado como atascado por AddStuckCarCheck.</summary>
+        /// <param name="vehicle">Coche a comprobar.</param>
         [Sanny("IS_CAR_STUCK", 0x03CE, ClassName = "StuckCarCheck")]
         public static bool IsCarStuck(Car vehicle)
         {
             return ScriptCall.Condition((ScriptCommands)0x03CE, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>REMOVE_STUCK_CAR_CHECK</c>.</summary>
+        /// <summary>Deja de vigilar si el coche esta atascado.</summary>
+        /// <param name="vehicle">Coche a dejar de vigilar.</param>
         [Sanny("REMOVE_STUCK_CAR_CHECK", 0x03CD, ClassName = "StuckCarCheck")]
         public static void Remove(Car vehicle)
         {

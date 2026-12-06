@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <!--
+    Copia este archivo a local.props y pon la carpeta de PLUGINS del juego
+    (<juego>\GTABridge), no la raiz donde esta gta-vc.exe.
+  -->
+  <PropertyGroup>
+    <GTABRIDGE_GAME_FOLDER>C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge</GTABRIDGE_GAME_FOLDER>
+  </PropertyGroup>
+</Project>

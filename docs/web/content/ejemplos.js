@@ -3,7 +3,7 @@ GTABridgeDocs.page({
   group: 'ejemplos',
   title: 'Mods de ejemplo',
   order: 1,
-  summary: 'Cinco mods completos que sirven de plantilla: test, spawner, trainer, Game y Gameplay.',
+  summary: 'Seis mods completos que sirven de plantilla: test, spawner, trainer, Game, Gameplay y modular.',
   tags: ['ejemplos', 'mods', 'vctest', 'spawner', 'trainer', 'gameplay', 'plantilla', 'proyectos'],
   body: `
 <h1>Mods de ejemplo</h1>
@@ -17,6 +17,7 @@ distintas del SDK. Úsalos como plantilla: cada uno es un proyecto independiente
   <a class="card" href="#/ejemplo-gameplay"><h3>VCGameplayDemo</h3><p>Streaming, ped/coche, blip, territorio, cutscene y <code>MissionScope</code> (F9/F10/Y/X/U).</p></a>
   <a class="card" href="#/ejemplo-gameplay"><h3>VCGameDemo</h3><p>Ejemplo mínimo con la fachada <code>Game</code> (F6 / Shift+F6).</p></a>
   <a class="card" href="#/ejemplo-vctest"><h3>VCTest</h3><p>Banco de pruebas del SDK (F8) y recarga de settings (F2).</p></a>
+  <a class="card" href="#/ejemplo-modular"><h3>PluginModular</h3><p>Varios .cs, dependencia NuGet y menú con <code>UiMode</code> (B).</p></a>
 </div>
 
 <h2>Qué demuestra cada uno</h2>
@@ -28,6 +29,7 @@ distintas del SDK. Úsalos como plantilla: cada uno es un proyecto independiente
     <tr><td>VCGameplayDemo</td><td><code>Script</code>/<code>Wait</code>, streaming explícito, <code>Ped</code>, <code>Car</code>, <code>Blip</code>, <code>Sphere</code>, <code>Text</code>, territorio, cutscene y <code>MissionScope</code> con sus modos de limpieza.</td></tr>
     <tr><td>VCGameDemo</td><td>Fachada <code>Game</code>, <code>Settings</code>, <code>Game.Input</code> y <code>Game.Hud</code>.</td></tr>
     <tr><td>VCTest</td><td>Verificación de tamaños/layouts de casi todos los bloques y recarga de <code>VCTest.json</code>.</td></tr>
+    <tr><td>PluginModular</td><td>Varios <code>.cs</code> en un <code>.net.dll</code>, <code>PackageReference</code> de terceros, persistencia con JSON y menú con <code>UiMode</code> + <code>Game.Mouse</code>.</td></tr>
   </tbody>
 </table>
 

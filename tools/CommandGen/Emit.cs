@@ -47,7 +47,11 @@ namespace GTABridge.CommandGen
             outputs[Rel("GTABridge/Gameplay/Generated/Zones.g.cs")] = EmitZones(zones);
             outputs[Rel("GTABridge/Gameplay/Generated/GxtKeys.g.cs")] = EmitGxt(gxt);
 
-            foreach (var commandFile in EmitTypedCommandFiles(natives, enums))
+            // Textos revisados a mano (data/descriptions.json): se emiten como <summary> y
+            // <param> de los wrappers, no solo en la documentacion web.
+            Dictionary<string, CommandDescription> descriptions = Descriptions.Load(natives);
+
+            foreach (var commandFile in EmitTypedCommandFiles(natives, enums, descriptions))
                 outputs[commandFile.Key] = commandFile.Value;
 
             // La evidencia de los Verified vive en spec/verified.json; se valida aqui para que

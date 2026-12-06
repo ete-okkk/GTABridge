@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct ObjectPath
     {
-        /// <summary>Sanny <c>CLEAR_OBJECT_PATH</c>.</summary>
+        /// <summary>Borra la ruta de objeto y libera sus datos.</summary>
         [Sanny("CLEAR_OBJECT_PATH", 0x04A1, ClassName = "ObjectPath")]
         public void Clear()
         {
@@ -17,7 +17,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04A1, Handle);
         }
 
-        /// <summary>Sanny <c>INITIALISE_OBJECT_PATH</c>.</summary>
+        /// <summary>Crea una ruta de objeto con el ancho indicado. Todavia no mueve nada: hay que arrancarla con Start.</summary>
+        /// <param name="pathId">Identificador de la ruta.</param>
+        /// <param name="width">Ancho de la ruta.</param>
         [Sanny("INITIALISE_OBJECT_PATH", 0x049C, ClassName = "ObjectPath")]
         public static ObjectPath Initialise(int pathId, float width)
         {
@@ -25,7 +27,8 @@ namespace GTABridge.Gameplay
             return ObjectPath.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_PATH_POSITION</c>.</summary>
+        /// <summary>Coloca el objeto en una posicion concreta de la ruta (0..1).</summary>
+        /// <param name="position">Posicion normalizada en la ruta.</param>
         [Sanny("SET_OBJECT_PATH_POSITION", 0x049F, ClassName = "ObjectPath")]
         public void SetPosition(float position)
         {
@@ -33,7 +36,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x049F, Handle, position);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_PATH_SPEED</c>.</summary>
+        /// <summary>Fija la velocidad a la que el objeto recorre la ruta.</summary>
+        /// <param name="speed">Velocidad.</param>
         [Sanny("SET_OBJECT_PATH_SPEED", 0x049E, ClassName = "ObjectPath")]
         public void SetSpeed(float speed)
         {
@@ -41,7 +45,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x049E, Handle, speed);
         }
 
-        /// <summary>Sanny <c>START_OBJECT_ON_PATH</c>.</summary>
+        /// <summary>Hace que un objeto recorra la ruta creada.</summary>
+        /// <param name="object_">Objeto que recorre la ruta.</param>
         [Sanny("START_OBJECT_ON_PATH", 0x049D, ClassName = "ObjectPath")]
         public void Start(MapObject object_)
         {

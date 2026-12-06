@@ -9,98 +9,116 @@ namespace GTABridge.Gameplay
 {
     public static partial class Audio
     {
-        /// <summary>Sanny <c>CLEAR_MISSION_AUDIO</c>.</summary>
+        /// <summary>Corta el audio de mision de la ranura indicada.</summary>
+        /// <param name="slotId">Ranura de audio de mision.</param>
         [Sanny("CLEAR_MISSION_AUDIO", 0x040D, ClassName = "Audio")]
         public static void ClearMissionAudio(MissionAudioSlot slotId)
         {
             ScriptCall.Call((ScriptCommands)0x040D, slotId);
         }
 
-        /// <summary>Sanny <c>HAS_MISSION_AUDIO_FINISHED</c>.</summary>
+        /// <summary>True si el audio de mision de la ranura ya termino.</summary>
+        /// <param name="slotId">Ranura de audio de mision.</param>
         [Sanny("HAS_MISSION_AUDIO_FINISHED", 0x03D2, ClassName = "Audio")]
         public static bool HasMissionAudioFinished(MissionAudioSlot slotId)
         {
             return ScriptCall.Condition((ScriptCommands)0x03D2, slotId);
         }
 
-        /// <summary>Sanny <c>HAS_MISSION_AUDIO_LOADED</c>.</summary>
+        /// <summary>True si el audio de mision de la ranura ya esta cargado.</summary>
+        /// <param name="slotId">Ranura de audio de mision.</param>
         [Sanny("HAS_MISSION_AUDIO_LOADED", 0x03D0, ClassName = "Audio")]
         public static bool HasMissionAudioLoaded(MissionAudioSlot slotId)
         {
             return ScriptCall.Condition((ScriptCommands)0x03D0, slotId);
         }
 
-        /// <summary>Sanny <c>LOAD_END_OF_GAME_TUNE</c>.</summary>
+        /// <summary>Carga la musica del final del juego.</summary>
         [Sanny("LOAD_END_OF_GAME_TUNE", 0x0451, ClassName = "Audio")]
         public static void LoadEndOfGameTune()
         {
             ScriptCall.Call((ScriptCommands)0x0451);
         }
 
-        /// <summary>Sanny <c>LOAD_MISSION_AUDIO</c>.</summary>
+        /// <summary>Carga un audio de mision en la ranura indicada.</summary>
+        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <param name="audio">Nombre del audio (maximo 7 caracteres).</param>
         [Sanny("LOAD_MISSION_AUDIO", 0x03CF, ClassName = "Audio")]
         public static void LoadMissionAudio(MissionAudioSlot slotId, ScriptString audio)
         {
             ScriptCall.Call((ScriptCommands)0x03CF, slotId, audio);
         }
 
-        /// <summary>Sanny <c>PLAY_ANNOUNCEMENT</c>.</summary>
+        /// <summary>Reproduce un anuncio de radio o de la ciudad.</summary>
+        /// <param name="track">Anuncio a reproducir.</param>
         [Sanny("PLAY_ANNOUNCEMENT", 0x057D, ClassName = "Audio")]
         public static void PlayAnnouncement(AnnouncementTrack track)
         {
             ScriptCall.Call((ScriptCommands)0x057D, track);
         }
 
-        /// <summary>Sanny <c>PLAY_END_OF_GAME_TUNE</c>.</summary>
+        /// <summary>Reproduce la musica del final del juego.</summary>
         [Sanny("PLAY_END_OF_GAME_TUNE", 0x043F, ClassName = "Audio")]
         public static void PlayEndOfGameTune()
         {
             ScriptCall.Call((ScriptCommands)0x043F);
         }
 
-        /// <summary>Sanny <c>PLAY_MISSION_AUDIO</c>.</summary>
+        /// <summary>Reproduce el audio de mision cargado en la ranura.</summary>
+        /// <param name="slotId">Ranura de audio de mision.</param>
         [Sanny("PLAY_MISSION_AUDIO", 0x03D1, ClassName = "Audio")]
         public static void PlayMissionAudio(MissionAudioSlot slotId)
         {
             ScriptCall.Call((ScriptCommands)0x03D1, slotId);
         }
 
-        /// <summary>Sanny <c>PLAY_MISSION_PASSED_TUNE</c>.</summary>
+        /// <summary>Reproduce la musica de mision superada.</summary>
+        /// <param name="soundId">Variante de la melodia.</param>
         [Sanny("PLAY_MISSION_PASSED_TUNE", 0x0394, ClassName = "Audio")]
         public static void PlayMissionPassedTune(int soundId)
         {
             ScriptCall.Call((ScriptCommands)0x0394, soundId);
         }
 
-        /// <summary>Sanny <c>POLICE_RADIO_MESSAGE</c>.</summary>
+        /// <summary>Emite un mensaje de radio de la policia en la posicion indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("POLICE_RADIO_MESSAGE", 0x03AA, ClassName = "Audio")]
         public static void PoliceRadioMessage(float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x03AA, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_MISSION_AUDIO_POSITION</c>.</summary>
+        /// <summary>Coloca el audio de mision en una posicion del mundo (sonido 3D).</summary>
+        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("SET_MISSION_AUDIO_POSITION", 0x03D7, ClassName = "Audio")]
         public static void SetMissionAudioPosition(MissionAudioSlot slotId, float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x03D7, slotId, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_MUSIC_DOES_FADE</c>.</summary>
+        /// <summary>Hace que la musica se atenue al cambiar de emisora o de escena.</summary>
+        /// <param name="state">true para atenuar.</param>
         [Sanny("SET_MUSIC_DOES_FADE", 0x043C, ClassName = "Audio")]
         public static void SetMusicDoesFade(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x043C, state);
         }
 
-        /// <summary>Sanny <c>SET_RADIO_CHANNEL</c>.</summary>
+        /// <summary>Cambia la emisora de radio del jugador.</summary>
+        /// <param name="channel">Emisora.</param>
+        /// <param name="startFromMs">Milisegundo desde el que empieza.</param>
         [Sanny("SET_RADIO_CHANNEL", 0x041E, ClassName = "Audio")]
         public static void SetRadioChannel(RadioChannel channel, int startFromMs)
         {
             ScriptCall.Call((ScriptCommands)0x041E, channel, startFromMs);
         }
 
-        /// <summary>Sanny <c>STOP_END_OF_GAME_TUNE</c>.</summary>
+        /// <summary>Detiene la musica del final del juego.</summary>
         [Sanny("STOP_END_OF_GAME_TUNE", 0x0440, ClassName = "Audio")]
         public static void StopEndOfGameTune()
         {

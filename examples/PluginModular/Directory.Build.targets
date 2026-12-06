@@ -1,0 +1,14 @@
+<Project>
+
+  <!--
+    Este ejemplo se comporta como un mod creado con la plantilla en una carpeta
+    cualquiera: el target `Deploy` que importa el paquete GTABridge.VC copia TODO
+    el output del proyecto (el .net.dll, GTABridge, EasyHook y las dependencias
+    NuGet como Newtonsoft.Json.dll).
+
+    Sin este archivo, MSBuild usaria el Directory.Build.targets del repo, pensado
+    para los mods internos: ese solo copia el .net.dll y GTABridge.dll, y el
+    ejemplo se quedaria sin Newtonsoft.Json en la carpeta del juego.
+  -->
+
+</Project>

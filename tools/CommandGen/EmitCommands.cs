@@ -351,7 +351,8 @@ namespace GTABridge.CommandGen
         }
 
         internal static IEnumerable<KeyValuePair<string, string>> EmitTypedCommandFiles(
-            NativeSnapshot snapshot, EnumSnapshot enums)
+            NativeSnapshot snapshot, EnumSnapshot enums,
+            Dictionary<string, CommandDescription> descriptions = null)
         {
             var enumNames = new HashSet<string>(enums.Enums.Select(e => e.Name), StringComparer.Ordinal);
 
@@ -375,7 +376,7 @@ namespace GTABridge.CommandGen
                 if (commands.Count == 0)
                     continue;
 
-                string code = EmitTypedCommandFile(group.Key, commands, enumNames);
+                string code = EmitTypedCommandFile(group.Key, commands, enumNames, descriptions);
                 if (code == null)
                     continue;
 
@@ -516,7 +517,7 @@ namespace GTABridge.CommandGen
         }
 
         private static string EmitTypedCommandFile(string typeName, List<ClassCommand> commands,
-            HashSet<string> enumNames)
+            HashSet<string> enumNames, Dictionary<string, CommandDescription> descriptions)
         {
             bool staticHost = commands.Any(c => StaticCommandHosts.Contains(c.SannyClass));
             string declaration = staticHost
@@ -539,7 +540,7 @@ namespace GTABridge.CommandGen
             foreach (ClassCommand entry in commands.OrderBy(c => c.Command.Member, StringComparer.Ordinal))
             {
                 AppendCommand(sb, entry.Command, entry.SannyClass, typeName, enumNames,
-                    StaticCommandHosts.Contains(entry.SannyClass));
+                    StaticCommandHosts.Contains(entry.SannyClass), descriptions);
             }
 
             // Si ninguna firma encaja (tipos no soportados), no se emite un partial vacio.
@@ -550,8 +551,51 @@ namespace GTABridge.CommandGen
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Documentacion XML del wrapper. Con una entrada en <c>data/descriptions.json</c> se
+        /// emiten el resumen real y los <c>&lt;param&gt;</c>/<c>&lt;returns&gt;</c>; sin ella se
+        /// mantiene el marcador "Sanny X." para que el hueco sea visible.
+        /// </summary>
+        private static void AppendDocumentation(StringBuilder sb, NativeCommand command,
+            CommandDescription description, IList<string> parameterNames, bool property)
+        {
+            bool documented = description != null && !string.IsNullOrWhiteSpace(description.Summary);
+            if (documented)
+            {
+                sb.Append("        /// <summary>").Append(Descriptions.Xml(description.Summary.Trim()))
+                    .Append("</summary>\n");
+            }
+            else
+            {
+                sb.Append("        /// <summary>Sanny <c>").Append(command.Name)
+                    .Append("</c>.</summary>\n");
+            }
+
+            if (description != null && description.Params != null)
+            {
+                foreach (string parameter in parameterNames)
+                {
+                    string text;
+                    if (description.Params.TryGetValue(parameter, out text) &&
+                        !string.IsNullOrWhiteSpace(text))
+                    {
+                        sb.Append("        /// <param name=\"").Append(parameter).Append("\">")
+                            .Append(Descriptions.Xml(text.Trim())).Append("</param>\n");
+                    }
+                }
+            }
+
+            if (description != null && !string.IsNullOrWhiteSpace(description.Returns))
+            {
+                sb.Append(property ? "        /// <value>" : "        /// <returns>")
+                    .Append(Descriptions.Xml(description.Returns.Trim()))
+                    .Append(property ? "</value>\n" : "</returns>\n");
+            }
+        }
+
         private static void AppendCommand(StringBuilder sb, NativeCommand command, string sannyClass,
-            string typeName, HashSet<string> enumNames, bool staticHost)
+            string typeName, HashSet<string> enumNames, bool staticHost,
+            Dictionary<string, CommandDescription> descriptions = null)
         {
             bool constructor = command.Constructor;
             bool isStatic = command.Static || constructor || staticHost;
@@ -609,12 +653,15 @@ namespace GTABridge.CommandGen
             string member = Naming.Identifier(command.Member);
             string sanny = "        [Sanny(\"" + command.Name + "\", 0x" +
                 command.Id.PadLeft(4, '0') + ", ClassName = \"" + sannyClass + "\")]\n";
-            string summary = "        /// <summary>Sanny <c>" + command.Name + "</c>.</summary>\n";
+
+            CommandDescription description = null;
+            if (descriptions != null)
+                descriptions.TryGetValue(command.Name, out description);
 
             bool property = command.Condition && !isStatic && parameterNames.Count == 0;
             if (property)
             {
-                sb.Append(summary);
+                AppendDocumentation(sb, command, description, parameterNames, true);
                 sb.Append(sanny);
                 sb.Append("        public bool ").Append(member).Append("\n        {\n");
                 sb.Append("            get\n            {\n");
@@ -625,7 +672,7 @@ namespace GTABridge.CommandGen
 
             string modifier = isStatic ? "        public static " : "        public ";
             string resultType = command.Condition ? "bool" : (returnType ?? "void");
-            sb.Append(summary);
+            AppendDocumentation(sb, command, description, parameterNames, false);
             sb.Append(sanny);
             sb.Append(modifier).Append(resultType).Append(' ').Append(member).Append('(');
             for (int i = 0; i < parameterTypes.Count; i++)

@@ -9,28 +9,32 @@ namespace GTABridge.Gameplay
 {
     public static partial class Cutscene
     {
-        /// <summary>Sanny <c>CLEAR_CUTSCENE</c>.</summary>
+        /// <summary>Descarga la cutscene y libera sus objetos.</summary>
         [Sanny("CLEAR_CUTSCENE", 0x02EA, ClassName = "Cutscene")]
         public static void Clear()
         {
             ScriptCall.Call((ScriptCommands)0x02EA);
         }
 
-        /// <summary>Sanny <c>CREATE_DUST_EFFECT_FOR_CUTSCENE_HELI</c>.</summary>
+        /// <summary>Crea el efecto de polvo del helicoptero de una cutscene.</summary>
+        /// <param name="heliObject">Objeto del helicoptero.</param>
+        /// <param name="radius">Radio del efecto.</param>
+        /// <param name="density">Densidad de particulas.</param>
         [Sanny("CREATE_DUST_EFFECT_FOR_CUTSCENE_HELI", 0x0598, ClassName = "Cutscene")]
         public static void CreateDustEffectForHeli(CutsceneObject heliObject, float radius, int density)
         {
             ScriptCall.Call((ScriptCommands)0x0598, heliObject.Handle, radius, density);
         }
 
-        /// <summary>Sanny <c>DISABLE_CUTSCENE_SHADOWS</c>.</summary>
+        /// <summary>Desactiva las sombras durante la cutscene (evita artefactos en escenarios cerrados).</summary>
         [Sanny("DISABLE_CUTSCENE_SHADOWS", 0x0522, ClassName = "Cutscene")]
         public static void DisableShadows()
         {
             ScriptCall.Call((ScriptCommands)0x0522);
         }
 
-        /// <summary>Sanny <c>GET_CUTSCENE_TIME</c>.</summary>
+        /// <summary>Tiempo transcurrido de la cutscene en milisegundos.</summary>
+        /// <returns>Tiempo de cutscene.</returns>
         [Sanny("GET_CUTSCENE_TIME", 0x02E8, ClassName = "Cutscene")]
         public static int GetTime()
         {
@@ -38,49 +42,57 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>HAS_CUTSCENE_FINISHED</c>.</summary>
+        /// <summary>True cuando la cutscene ha terminado.</summary>
+        /// <returns>True al terminar.</returns>
         [Sanny("HAS_CUTSCENE_FINISHED", 0x02E9, ClassName = "Cutscene")]
         public static bool HasFinished()
         {
             return ScriptCall.Condition((ScriptCommands)0x02E9);
         }
 
-        /// <summary>Sanny <c>LOAD_CUTSCENE</c>.</summary>
+        /// <summary>Carga una cutscene por nombre (los datos de animacion y objetos). Despues se arranca con Start.</summary>
+        /// <param name="name">Nombre de la cutscene (maximo 7 caracteres).</param>
         [Sanny("LOAD_CUTSCENE", 0x02E4, ClassName = "Cutscene")]
         public static void Load(ScriptString name)
         {
             ScriptCall.Call((ScriptCommands)0x02E4, name);
         }
 
-        /// <summary>Sanny <c>LOAD_UNCOMPRESSED_ANIM</c>.</summary>
+        /// <summary>Carga una animacion sin comprimir (para cutscenes).</summary>
+        /// <param name="animation">Nombre de la animacion.</param>
         [Sanny("LOAD_UNCOMPRESSED_ANIM", 0x0569, ClassName = "Cutscene")]
         public static void LoadUncompressedAnim(ScriptString animation)
         {
             ScriptCall.Call((ScriptCommands)0x0569, animation);
         }
 
-        /// <summary>Sanny <c>SET_CUTSCENE_ANIM_TO_LOOP</c>.</summary>
+        /// <summary>Hace que una animacion de cutscene se repita en bucle.</summary>
+        /// <param name="animName">Nombre de la animacion.</param>
         [Sanny("SET_CUTSCENE_ANIM_TO_LOOP", 0x04BC, ClassName = "Cutscene")]
         public static void SetAnimToLoop(ScriptString animName)
         {
             ScriptCall.Call((ScriptCommands)0x04BC, animName);
         }
 
-        /// <summary>Sanny <c>SET_CUTSCENE_OFFSET</c>.</summary>
+        /// <summary>Desplaza la cutscene en el mundo (para colocarla en otro escenario).</summary>
+        /// <param name="x">Desplazamiento X.</param>
+        /// <param name="y">Desplazamiento Y.</param>
+        /// <param name="z">Desplazamiento Z.</param>
         [Sanny("SET_CUTSCENE_OFFSET", 0x0244, ClassName = "Cutscene")]
         public static void SetOffset(float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x0244, x, y, z);
         }
 
-        /// <summary>Sanny <c>START_CUTSCENE</c>.</summary>
+        /// <summary>Arranca la cutscene cargada. Comprueba HasFinished antes de devolver el control al jugador.</summary>
         [Sanny("START_CUTSCENE", 0x02E7, ClassName = "Cutscene")]
         public static void Start()
         {
             ScriptCall.Call((ScriptCommands)0x02E7);
         }
 
-        /// <summary>Sanny <c>WAS_CUTSCENE_SKIPPED</c>.</summary>
+        /// <summary>True si el jugador salto la cutscene.</summary>
+        /// <returns>True si se salto.</returns>
         [Sanny("WAS_CUTSCENE_SKIPPED", 0x056A, ClassName = "Cutscene")]
         public static bool WasSkipped()
         {

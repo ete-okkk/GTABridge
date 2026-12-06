@@ -15,6 +15,12 @@ Genera el catálogo de comandos de `GTABridge.Gameplay` y sus catálogos de dato
   `ObjectPath`, `CardDecks`, `Debugger` y el resto de clases con wrapper tipado.
 - `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json`.
 
+Además, **`data/descriptions.json`** guarda los textos revisados a mano (resumen, `param` y
+`returns` en español) de los comandos clave. No genera un fichero aparte: se emite como
+documentación XML de los wrappers de `Generated/Commands/`, así que IntelliSense y la referencia API
+muestran qué hace el comando y qué significa cada argumento, no solo «Sanny X». Una clave que no
+exista en el catálogo o un parámetro mal escrito **hacen fallar la generación**.
+
 Es una herramienta net8, no forma parte del SDK (net48/x86). Los ficheros generados se
 commitean; la CI comprueba que están al día.
 
@@ -65,6 +71,7 @@ tipos y valores, que son datos factuales, y no copian descripciones ni texto del
 | `data/zones.json` | `info.zon` | claves de zona (máx. 7 caracteres) |
 | `data/gxt-keys.json` | `american.gxt` (TKEY) | claves (máx. 7 caracteres), nunca el texto |
 | `spec/verified.json` | **revisión a mano** | comandos ejercitados en partida: `sanny`, `date`, `evidence` (log) y `how` |
+| `data/descriptions.json` | **revisión a mano** | resumen, parámetros y retorno en español; se emite como XML de los wrappers |
 
 - Los modelos se resuelven **por nombre** en runtime; el id del `.ide` solo se documenta.
 - Las colisiones de nombre normalizado **hacen fallar el generador**; no se elige una al azar.

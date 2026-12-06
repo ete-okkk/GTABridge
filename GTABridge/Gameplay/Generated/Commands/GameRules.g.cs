@@ -9,42 +9,50 @@ namespace GTABridge.Gameplay
 {
     public static partial class GameRules
     {
-        /// <summary>Sanny <c>ACTIVATE_SAVE_MENU</c>.</summary>
+        /// <summary>Abre el menu de guardado del juego.</summary>
         [Sanny("ACTIVATE_SAVE_MENU", 0x03D8, ClassName = "Game")]
         public static void ActivateSaveMenu()
         {
             ScriptCall.Call((ScriptCommands)0x03D8);
         }
 
-        /// <summary>Sanny <c>ARE_ANY_CAR_CHEATS_ACTIVATED</c>.</summary>
+        /// <summary>True si el jugador ha activado algun truco de coches.</summary>
+        /// <returns>True si hay trucos de coche activos.</returns>
         [Sanny("ARE_ANY_CAR_CHEATS_ACTIVATED", 0x0445, ClassName = "Game")]
         public static bool AreAnyCarCheatsActivated()
         {
             return ScriptCall.Condition((ScriptCommands)0x0445);
         }
 
-        /// <summary>Sanny <c>ARE_MEASUREMENTS_IN_METRES</c>.</summary>
+        /// <summary>True si el juego usa metros en vez de pies en las distancias que muestra.</summary>
+        /// <returns>True si usa metros.</returns>
         [Sanny("ARE_MEASUREMENTS_IN_METRES", 0x0424, ClassName = "Game")]
         public static bool AreMeasurementsInMeters()
         {
             return ScriptCall.Condition((ScriptCommands)0x0424);
         }
 
-        /// <summary>Sanny <c>CLEAR_THREAT_FOR_PED_TYPE</c>.</summary>
+        /// <summary>Quita la amenaza asignada a un tipo de personaje.</summary>
+        /// <param name="type">Tipo de personaje.</param>
+        /// <param name="threatMask">Mascara de amenazas a quitar.</param>
         [Sanny("CLEAR_THREAT_FOR_PED_TYPE", 0x03F2, ClassName = "Game")]
         public static void ClearThreatForPedType(PedType type, int threatMask)
         {
             ScriptCall.Call((ScriptCommands)0x03F2, type, threatMask);
         }
 
-        /// <summary>Sanny <c>CREATE_COLLECTABLE1</c>.</summary>
+        /// <summary>Crea un coleccionable (paquete oculto) en la posicion indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_COLLECTABLE1", 0x02EC, ClassName = "Game")]
         public static void CreateCollectable(float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x02EC, x, y, z);
         }
 
-        /// <summary>Sanny <c>GET_COLLECTABLE1S_COLLECTED</c>.</summary>
+        /// <summary>Numero de coleccionables (paquetes ocultos) recogidos.</summary>
+        /// <returns>Coleccionables recogidos.</returns>
         [Sanny("GET_COLLECTABLE1S_COLLECTED", 0x03E1, ClassName = "Game")]
         public static int GetCollectablesCollected()
         {
@@ -52,119 +60,140 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>HAS_SAVE_GAME_FINISHED</c>.</summary>
+        /// <summary>True si la partida cargada ya estaba terminada. En partida nueva el opcode devuelve True, asi que no lo uses como prueba de final.</summary>
         [Sanny("HAS_SAVE_GAME_FINISHED", 0x03D9, ClassName = "Game")]
         public static bool HasSaveGameFinished()
         {
             return ScriptCall.Condition((ScriptCommands)0x03D9);
         }
 
-        /// <summary>Sanny <c>IS_AUSTRALIAN_GAME</c>.</summary>
+        /// <summary>True si el juego es la version australiana (censurada).</summary>
+        /// <returns>True para la version australiana.</returns>
         [Sanny("IS_AUSTRALIAN_GAME", 0x059A, ClassName = "Game")]
         public static bool IsAustralian()
         {
             return ScriptCall.Condition((ScriptCommands)0x059A);
         }
 
-        /// <summary>Sanny <c>IS_FRENCH_GAME</c>.</summary>
+        /// <summary>True si el juego esta configurado en frances.</summary>
+        /// <returns>True para la version francesa.</returns>
         [Sanny("IS_FRENCH_GAME", 0x040B, ClassName = "Game")]
         public static bool IsFrench()
         {
             return ScriptCall.Condition((ScriptCommands)0x040B);
         }
 
-        /// <summary>Sanny <c>IS_GERMAN_GAME</c>.</summary>
+        /// <summary>True si el juego esta configurado en aleman.</summary>
+        /// <returns>True para la version alemana.</returns>
         [Sanny("IS_GERMAN_GAME", 0x040C, ClassName = "Game")]
         public static bool IsGerman()
         {
             return ScriptCall.Condition((ScriptCommands)0x040C);
         }
 
-        /// <summary>Sanny <c>IS_PC_VERSION</c>.</summary>
+        /// <summary>True si el ejecutable es la version de PC (no la de consola).</summary>
+        /// <returns>True en la version de PC.</returns>
         [Sanny("IS_PC_VERSION", 0x0485, ClassName = "Game")]
         public static bool IsPcVersion()
         {
             return ScriptCall.Condition((ScriptCommands)0x0485);
         }
 
-        /// <summary>Sanny <c>SET_ALL_CARS_CAN_BE_DAMAGED</c>.</summary>
+        /// <summary>Permite o impide que todos los coches reciban dano.</summary>
+        /// <param name="state">true para permitir dano.</param>
         [Sanny("SET_ALL_CARS_CAN_BE_DAMAGED", 0x03F4, ClassName = "Game")]
         public static void SetAllCarsCanBeDamaged(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03F4, state);
         }
 
-        /// <summary>Sanny <c>SET_ALL_TAXIS_HAVE_NITRO</c>.</summary>
+        /// <summary>Hace que todos los taxis tengan nitro.</summary>
+        /// <param name="state">true para activarlo.</param>
         [Sanny("SET_ALL_TAXIS_HAVE_NITRO", 0x0572, ClassName = "Game")]
         public static void SetAllTaxisHaveNitro(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0572, state);
         }
 
-        /// <summary>Sanny <c>SET_CHARS_CHATTING</c>.</summary>
+        /// <summary>Hace que dos personajes mantengan una conversacion durante el tiempo indicado.</summary>
+        /// <param name="char1">Primer personaje.</param>
+        /// <param name="char2">Segundo personaje.</param>
+        /// <param name="duration">Duracion en milisegundos.</param>
         [Sanny("SET_CHARS_CHATTING", 0x03F9, ClassName = "Game")]
         public static void SetCharsChatting(Ped char1, Ped char2, int duration)
         {
             ScriptCall.Call((ScriptCommands)0x03F9, char1.Handle, char2.Handle, duration);
         }
 
-        /// <summary>Sanny <c>SET_COLLECTABLE1_TOTAL</c>.</summary>
+        /// <summary>Fija el total de coleccionables de la partida.</summary>
+        /// <param name="amount">Total de coleccionables.</param>
         [Sanny("SET_COLLECTABLE1_TOTAL", 0x02ED, ClassName = "Game")]
         public static void SetCollectableTotal(int amount)
         {
             ScriptCall.Call((ScriptCommands)0x02ED, amount);
         }
 
-        /// <summary>Sanny <c>SET_EVERYONE_IGNORE_PLAYER</c>.</summary>
+        /// <summary>Hace que todos los personajes ignoren al jugador.</summary>
+        /// <param name="player">Jugador afectado.</param>
+        /// <param name="state">true para ignorarlo.</param>
         [Sanny("SET_EVERYONE_IGNORE_PLAYER", 0x03BF, ClassName = "Game")]
         public static void SetEveryoneIgnorePlayer(Player player, bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03BF, player.Index, state);
         }
 
-        /// <summary>Sanny <c>SET_FREE_RESPRAYS</c>.</summary>
+        /// <summary>Hace que las reparaciones y pinturas en talleres sean gratis.</summary>
+        /// <param name="state">true para gratis.</param>
         [Sanny("SET_FREE_RESPRAYS", 0x0335, ClassName = "Game")]
         public static void SetFreeResprays(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0335, state);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_IS_IN_STADIUM</c>.</summary>
+        /// <summary>Marca al jugador como si estuviera en el estadio (cambia el comportamiento de la ciudad).</summary>
+        /// <param name="state">true para activarlo.</param>
         [Sanny("SET_PLAYER_IS_IN_STADIUM", 0x057E, ClassName = "Game")]
         public static void SetIsInStadium(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x057E, state);
         }
 
-        /// <summary>Sanny <c>SET_MAX_WANTED_LEVEL</c>.</summary>
+        /// <summary>Fija el nivel maximo de busqueda permitido.</summary>
+        /// <param name="wantedLevel">Maximo de estrellas.</param>
         [Sanny("SET_MAX_WANTED_LEVEL", 0x01F0, ClassName = "Game")]
         public static void SetMaxWantedLevel(int wantedLevel)
         {
             ScriptCall.Call((ScriptCommands)0x01F0, wantedLevel);
         }
 
-        /// <summary>Sanny <c>SET_POLICE_IGNORE_PLAYER</c>.</summary>
+        /// <summary>Hace que la policia ignore al jugador.</summary>
+        /// <param name="player">Jugador afectado.</param>
+        /// <param name="state">true para ignorarlo.</param>
         [Sanny("SET_POLICE_IGNORE_PLAYER", 0x01F7, ClassName = "Game")]
         public static void SetPoliceIgnorePlayer(Player player, bool state)
         {
             ScriptCall.Call((ScriptCommands)0x01F7, player.Index, state);
         }
 
-        /// <summary>Sanny <c>SET_RIOT_INTENSITY</c>.</summary>
+        /// <summary>Fija la intensidad de los disturbios de la ciudad.</summary>
+        /// <param name="level">Intensidad (0 desactiva).</param>
         [Sanny("SET_RIOT_INTENSITY", 0x0552, ClassName = "Game")]
         public static void SetRiotIntensity(int level)
         {
             ScriptCall.Call((ScriptCommands)0x0552, level);
         }
 
-        /// <summary>Sanny <c>SET_THREAT_FOR_PED_TYPE</c>.</summary>
+        /// <summary>Hace que un tipo de personaje considere amenaza a otro (mascara de bits).</summary>
+        /// <param name="type">Tipo de personaje.</param>
+        /// <param name="threatMask">Mascara de amenazas.</param>
         [Sanny("SET_THREAT_FOR_PED_TYPE", 0x03F1, ClassName = "Game")]
         public static void SetThreatForPedType(PedType type, int threatMask)
         {
             ScriptCall.Call((ScriptCommands)0x03F1, type, threatMask);
         }
 
-        /// <summary>Sanny <c>SET_WANTED_MULTIPLIER</c>.</summary>
+        /// <summary>Multiplica lo rapido que sube el nivel de busqueda.</summary>
+        /// <param name="multiplier">Factor (1 = normal).</param>
         [Sanny("SET_WANTED_MULTIPLIER", 0x03C7, ClassName = "Game")]
         public static void SetWantedMultiplier(float multiplier)
         {

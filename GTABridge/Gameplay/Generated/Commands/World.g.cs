@@ -9,14 +9,16 @@ namespace GTABridge.Gameplay
 {
     public static partial class World
     {
-        /// <summary>Sanny <c>ADD_PORN_LEAFLET_TO_RUBBISH</c>.</summary>
+        /// <summary>Anade panfletos al sistema de basura de la calle.</summary>
+        /// <param name="state">true para activarlo.</param>
         [Sanny("ADD_PORN_LEAFLET_TO_RUBBISH", 0x055A, ClassName = "World")]
         public static void AddPornLeafletToRubbish(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x055A, state);
         }
 
-        /// <summary>Sanny <c>ADD_SET_PIECE</c>.</summary>
+        /// <summary>Crea un set piece de trafico (persecucion, emboscada...) entre dos puntos. Es una receta larga del motor; los argumentos son las dos lineas y los puntos de policia.</summary>
+        /// <param name="type">Tipo de set piece.</param>
         [Sanny("ADD_SET_PIECE", 0x04F8, ClassName = "World")]
         public static void AddSetPiece(SetPieceType type, float fromX, float fromY, float toX, float toY, float spawnPoliceAAtX, float spawnPoliceAAtY, float headedTowardsAAtX, float headedTowardsAAtY, float spawnPoliceBAtX, float spawnPoliceBAtY, float headedTowardsBAtX, float headedTowardsBAtY)
         {
@@ -30,35 +32,53 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0548, player.Index, offsetX, offsetY, offsetZ, modelId1.Id, modelId2.Id);
         }
 
-        /// <summary>Sanny <c>CLEAR_ALL_SCRIPT_ROADBLOCKS</c>.</summary>
+        /// <summary>Elimina todos los controles policiales creados por script.</summary>
         [Sanny("CLEAR_ALL_SCRIPT_ROADBLOCKS", 0x04C1, ClassName = "World")]
         public static void ClearAllScriptRoadblocks()
         {
             ScriptCall.Call((ScriptCommands)0x04C1);
         }
 
-        /// <summary>Sanny <c>CLEAR_AREA</c>.</summary>
+        /// <summary>Borra una esfera del mundo: coches, personajes, objetos y particulas (segun los flags del juego).</summary>
+        /// <param name="x">Centro X.</param>
+        /// <param name="y">Centro Y.</param>
+        /// <param name="z">Centro Z.</param>
+        /// <param name="radius">Radio en unidades del mundo.</param>
+        /// <param name="clearParticles">true para borrar tambien particulas.</param>
         [Sanny("CLEAR_AREA", 0x0395, ClassName = "World")]
         public static void ClearArea(float x, float y, float z, float radius, bool clearParticles)
         {
             ScriptCall.Call((ScriptCommands)0x0395, x, y, z, radius, clearParticles);
         }
 
-        /// <summary>Sanny <c>CLEAR_AREA_OF_CARS</c>.</summary>
+        /// <summary>Elimina todos los coches dentro de la caja indicada.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="rightTopZ">Esquina maxima Z.</param>
         [Sanny("CLEAR_AREA_OF_CARS", 0x03BA, ClassName = "World")]
         public static void ClearAreaOfCars(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ)
         {
             ScriptCall.Call((ScriptCommands)0x03BA, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Sanny <c>CLEAR_AREA_OF_CHARS</c>.</summary>
+        /// <summary>Elimina todos los personajes dentro de la caja indicada.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="rightTopZ">Esquina maxima Z.</param>
         [Sanny("CLEAR_AREA_OF_CHARS", 0x042B, ClassName = "World")]
         public static void ClearAreaOfChars(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ)
         {
             ScriptCall.Call((ScriptCommands)0x042B, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Sanny <c>CLEAR_EXTRA_COLOURS</c>.</summary>
+        /// <summary>Quita el color extra global de coches.</summary>
+        /// <param name="withFade">true para quitar con transicion.</param>
         [Sanny("CLEAR_EXTRA_COLOURS", 0x04FA, ClassName = "World")]
         public static void ClearExtraColors(bool withFade)
         {
@@ -72,21 +92,31 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03C5, x, y, z, heading);
         }
 
-        /// <summary>Sanny <c>CREATE_SCRIPT_ROADBLOCK</c>.</summary>
+        /// <summary>Crea un control policial (roadblock) en la caja indicada. El juego elige el modelo y coloca los coches.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="topRightX">Esquina maxima X.</param>
+        /// <param name="topRightY">Esquina maxima Y.</param>
+        /// <param name="topRightZ">Esquina maxima Z.</param>
         [Sanny("CREATE_SCRIPT_ROADBLOCK", 0x04C0, ClassName = "World")]
         public static void CreateScriptRoadblock(float leftBottomX, float leftBottomY, float leftBottomZ, float topRightX, float topRightY, float topRightZ)
         {
             ScriptCall.Call((ScriptCommands)0x04C0, leftBottomX, leftBottomY, leftBottomZ, topRightX, topRightY, topRightZ);
         }
 
-        /// <summary>Sanny <c>CREATE_SWAT_ROPE</c>.</summary>
+        /// <summary>Crea la cuerda de descenso de un SWAT en la posicion indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_SWAT_ROPE", 0x0503, ClassName = "World")]
         public static void CreateSwatRope(float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x0503, x, y, z);
         }
 
-        /// <summary>Sanny <c>FORCE_RANDOM_PED_TYPE</c>.</summary>
+        /// <summary>Fuerza el tipo de los peatones que genere el juego (por ejemplo, solo gángsters).</summary>
+        /// <param name="pedType">Tipo de personaje a generar.</param>
         [Sanny("FORCE_RANDOM_PED_TYPE", 0x03DF, ClassName = "World")]
         public static void ForceRandomPedType(PedType pedType)
         {
@@ -101,7 +131,11 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_GROUND_Z_FOR_3D_COORD</c>.</summary>
+        /// <summary>Devuelve la altura del suelo en (x, y). Si no hay suelo devuelve el valor de referencia que pasa el juego.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Altura de referencia.</param>
+        /// <returns>Altura del suelo.</returns>
         [Sanny("GET_GROUND_Z_FOR_3D_COORD", 0x02CE, ClassName = "World")]
         public static float GetGroundZFor3DCoord(float x, float y, float z)
         {
@@ -109,7 +143,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_RANDOM_CAR_OF_TYPE_IN_AREA</c>.</summary>
+        /// <summary>Devuelve un coche del modelo indicado dentro del area 2D.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="modelId">Modelo a buscar.</param>
+        /// <returns>Car aleatorio del modelo, o un Car invalido.</returns>
         [Sanny("GET_RANDOM_CAR_OF_TYPE_IN_AREA", 0x0327, ClassName = "World")]
         public static Car GetRandomCarOfTypeInArea(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, Model modelId)
         {
@@ -129,7 +169,17 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>GET_RANDOM_COP_IN_AREA</c>.</summary>
+        /// <summary>Devuelve un policia (o SWAT/FBI/ejercito/vice) aleatorio dentro del area 2D, si hay alguno.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="cop">Incluir policia normal.</param>
+        /// <param name="swat">Incluir SWAT.</param>
+        /// <param name="fbi">Incluir FBI.</param>
+        /// <param name="army">Incluir ejercito.</param>
+        /// <param name="vice">Incluir agentes de Vice.</param>
+        /// <returns>Ped aleatorio, o un Ped invalido si no hay ninguno.</returns>
         [Sanny("GET_RANDOM_COP_IN_AREA", 0x0469, ClassName = "World")]
         public static Ped GetRandomCopInArea(float leftBottomX, float leftBottomY, float rightTopX, float rightTopY, bool cop, bool swat, bool fbi, bool army, bool vice)
         {
@@ -147,21 +197,38 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>HAS_GLASS_BEEN_SHATTERED_NEARBY</c>.</summary>
+        /// <summary>True si se ha roto cristal recientemente cerca del punto indicado.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("HAS_GLASS_BEEN_SHATTERED_NEARBY", 0x0523, ClassName = "World")]
         public static bool HasGlassBeenShatteredNearby(float x, float y, float z)
         {
             return ScriptCall.Condition((ScriptCommands)0x0523, x, y, z);
         }
 
-        /// <summary>Sanny <c>IS_ANY_PICKUP_AT_COORDS</c>.</summary>
+        /// <summary>True si hay algun pickup en la coordenada indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("IS_ANY_PICKUP_AT_COORDS", 0x048C, ClassName = "World")]
         public static bool IsAnyPickupAtCoords(float x, float y, float z)
         {
             return ScriptCall.Condition((ScriptCommands)0x048C, x, y, z);
         }
 
-        /// <summary>Sanny <c>IS_AREA_OCCUPIED</c>.</summary>
+        /// <summary>True si hay algo solido, coche, personaje, objeto o particula dentro de la caja indicada.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="rightTopZ">Esquina maxima Z.</param>
+        /// <param name="solid">Comprobar suelo/edificios.</param>
+        /// <param name="car">Comprobar coches.</param>
+        /// <param name="char_">Comprobar personajes.</param>
+        /// <param name="object_">Comprobar objetos.</param>
+        /// <param name="particle">Comprobar particulas.</param>
         [Sanny("IS_AREA_OCCUPIED", 0x0339, ClassName = "World")]
         public static bool IsAreaOccupied(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool solid, bool car, bool char_, bool object_, bool particle)
         {
@@ -182,7 +249,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x037E, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Sanny <c>REMOVE_ALL_SCRIPT_FIRES</c>.</summary>
+        /// <summary>Apaga todos los fuegos creados por script.</summary>
         [Sanny("REMOVE_ALL_SCRIPT_FIRES", 0x031A, ClassName = "World")]
         public static void RemoveAllScriptFires()
         {
@@ -196,42 +263,54 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0545);
         }
 
-        /// <summary>Sanny <c>REMOVE_PARTICLE_EFFECTS_IN_AREA</c>.</summary>
+        /// <summary>Borra las particulas dentro de la caja indicada.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="rightTopZ">Esquina maxima Z.</param>
         [Sanny("REMOVE_PARTICLE_EFFECTS_IN_AREA", 0x03AE, ClassName = "World")]
         public static void RemoveParticleEffectsInArea(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ)
         {
             ScriptCall.Call((ScriptCommands)0x03AE, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Sanny <c>SET_ALLOW_HURRICANES</c>.</summary>
+        /// <summary>Permite o impide que el clima genere huracanes.</summary>
+        /// <param name="state">true para permitir huracanes.</param>
         [Sanny("SET_ALLOW_HURRICANES", 0x057C, ClassName = "Weather")]
         public static void SetAllowHurricanes(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x057C, state);
         }
 
-        /// <summary>Sanny <c>SET_CAR_DENSITY_MULTIPLIER</c>.</summary>
+        /// <summary>Multiplica la densidad de trafico que genera el juego. 0 corta la generacion de coches.</summary>
+        /// <param name="multiplier">Factor de densidad (1 = normal).</param>
         [Sanny("SET_CAR_DENSITY_MULTIPLIER", 0x01EB, ClassName = "World")]
         public static void SetCarDensityMultiplier(float multiplier)
         {
             ScriptCall.Call((ScriptCommands)0x01EB, multiplier);
         }
 
-        /// <summary>Sanny <c>SET_EXTRA_COLOURS</c>.</summary>
+        /// <summary>Activa un color extra global para coches (por ejemplo, el amarillo de los taxis) con transicion opcional.</summary>
+        /// <param name="color">Indice de color extra.</param>
+        /// <param name="fade">true para transicion suave.</param>
         [Sanny("SET_EXTRA_COLOURS", 0x04F9, ClassName = "World")]
         public static void SetExtraColors(int color, bool fade)
         {
             ScriptCall.Call((ScriptCommands)0x04F9, color, fade);
         }
 
-        /// <summary>Sanny <c>SET_PED_DENSITY_MULTIPLIER</c>.</summary>
+        /// <summary>Multiplica la densidad de peatones que genera el juego. 0 corta la generacion de peds.</summary>
+        /// <param name="multiplier">Factor de densidad (1 = normal).</param>
         [Sanny("SET_PED_DENSITY_MULTIPLIER", 0x03DE, ClassName = "World")]
         public static void SetPedDensityMultiplier(float multiplier)
         {
             ScriptCall.Call((ScriptCommands)0x03DE, multiplier);
         }
 
-        /// <summary>Sanny <c>SET_TONIGHTS_EVENT</c>.</summary>
+        /// <summary>Fija el evento especial de esta noche (mensaje del scrollbar de la radio).</summary>
+        /// <param name="scrollbarMessage">Evento a mostrar.</param>
         [Sanny("SET_TONIGHTS_EVENT", 0x054D, ClassName = "World")]
         public static void SetTonightsEvent(ScrollbarMessage scrollbarMessage)
         {
@@ -252,21 +331,27 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03B6, x, y, z, radius, fromModelId.Id, toModelId.Id);
         }
 
-        /// <summary>Sanny <c>SWITCH_WORLD_PROCESSING</c>.</summary>
+        /// <summary>Pausa o reanuda el procesamiento del mundo (IA, fisica, trafico). No pausa el render ni los scripts.</summary>
+        /// <param name="state">true para procesar; false para congelar.</param>
         [Sanny("SWITCH_WORLD_PROCESSING", 0x03B7, ClassName = "World")]
         public static void SwitchProcessing(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03B7, state);
         }
 
-        /// <summary>Sanny <c>SWITCH_RUBBISH</c>.</summary>
+        /// <summary>Activa o desactiva la generacion de basura y hojas del suelo.</summary>
+        /// <param name="state">true para activar.</param>
         [Sanny("SWITCH_RUBBISH", 0x03AD, ClassName = "World")]
         public static void SwitchRubbish(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03AD, state);
         }
 
-        /// <summary>Sanny <c>UNLOCK_ALL_CAR_DOORS_IN_AREA</c>.</summary>
+        /// <summary>Desbloquea las puertas de todos los coches dentro del area 2D indicada.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="topRightX">Esquina maxima X.</param>
+        /// <param name="topRightY">Esquina maxima Y.</param>
         [Sanny("UNLOCK_ALL_CAR_DOORS_IN_AREA", 0x0591, ClassName = "World")]
         public static void UnlockAllCarDoorsInArea(float leftBottomX, float leftBottomY, float topRightX, float topRightY)
         {

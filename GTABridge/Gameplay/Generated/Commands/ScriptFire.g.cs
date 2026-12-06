@@ -9,7 +9,10 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct ScriptFire
     {
-        /// <summary>Sanny <c>START_SCRIPT_FIRE</c>.</summary>
+        /// <summary>Enciende un fuego de script en la posicion indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("START_SCRIPT_FIRE", 0x02CF, ClassName = "ScriptFire")]
         public static ScriptFire Create(float x, float y, float z)
         {
@@ -19,7 +22,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>START_CAR_FIRE</c>.</summary>
+        /// <summary>Prende fuego al vehiculo indicado.</summary>
+        /// <param name="vehicle">Vehiculo a incendiar.</param>
         [Sanny("START_CAR_FIRE", 0x0325, ClassName = "ScriptFire")]
         public static ScriptFire CreateCarFire(Car vehicle)
         {
@@ -29,7 +33,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>START_CHAR_FIRE</c>.</summary>
+        /// <summary>Prende fuego al personaje indicado.</summary>
+        /// <param name="char_">Personaje a incendiar.</param>
         [Sanny("START_CHAR_FIRE", 0x0326, ClassName = "ScriptFire")]
         public static ScriptFire CreateCharFire(Ped char_)
         {

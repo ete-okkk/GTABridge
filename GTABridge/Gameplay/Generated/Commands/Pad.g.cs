@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class Pad
     {
-        /// <summary>Sanny <c>GET_CONTROLLER_MODE</c>.</summary>
+        /// <summary>Devuelve el modo de control activo (teclado/raton o mando).</summary>
+        /// <returns>Modo de control.</returns>
         [Sanny("GET_CONTROLLER_MODE", 0x0293, ClassName = "Pad")]
         public static int GetControllerMode()
         {
@@ -17,7 +18,12 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_POSITION_OF_ANALOGUE_STICKS</c>.</summary>
+        /// <summary>Devuelve la posicion de los dos sticks analogicos del mando indicado.</summary>
+        /// <param name="pad">Mando a leer.</param>
+        /// <param name="leftStickX">Recibe X del stick izquierdo.</param>
+        /// <param name="leftStickY">Recibe Y del stick izquierdo.</param>
+        /// <param name="rightStickX">Recibe X del stick derecho.</param>
+        /// <param name="rightStickY">Recibe Y del stick derecho.</param>
         [Sanny("GET_POSITION_OF_ANALOGUE_STICKS", 0x0494, ClassName = "Pad")]
         public static void GetPositionOfAnalogueSticks(PadId pad, out int leftStickX, out int leftStickY, out int rightStickX, out int rightStickY)
         {
@@ -28,14 +34,16 @@ namespace GTABridge.Gameplay
             rightStickY = ScriptCall.IntAt(locals, 3);
         }
 
-        /// <summary>Sanny <c>IS_IN_CAR_FIRE_BUTTON_PRESSED</c>.</summary>
+        /// <summary>True si el boton de disparar desde el coche esta pulsado.</summary>
         [Sanny("IS_IN_CAR_FIRE_BUTTON_PRESSED", 0x0585, ClassName = "Pad")]
         public static bool IsInCarFireButtonPressed()
         {
             return ScriptCall.Condition((ScriptCommands)0x0585);
         }
 
-        /// <summary>Sanny <c>SET_DRUNK_INPUT_DELAY</c>.</summary>
+        /// <summary>Retrasa la entrada del mando para simular embriaguez.</summary>
+        /// <param name="pad">Mando afectado.</param>
+        /// <param name="delay">Retardo en milisegundos.</param>
         [Sanny("SET_DRUNK_INPUT_DELAY", 0x03FD, ClassName = "Pad")]
         public static void SetDrunkInputDelay(PadId pad, int delay)
         {

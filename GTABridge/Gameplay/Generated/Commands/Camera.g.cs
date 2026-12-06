@@ -9,14 +9,17 @@ namespace GTABridge.Gameplay
 {
     public static partial class Camera
     {
-        /// <summary>Sanny <c>DO_FADE</c>.</summary>
+        /// <summary>Hace un fundido de pantalla en la direccion indicada.</summary>
+        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="direction">Entrar o salir del fundido.</param>
         [Sanny("DO_FADE", 0x016A, ClassName = "Camera")]
         public static void DoFade(int time, Fade direction)
         {
             ScriptCall.Call((ScriptCommands)0x016A, time, direction);
         }
 
-        /// <summary>Sanny <c>GET_DEBUG_CAMERA_COORDINATES</c>.</summary>
+        /// <summary>Devuelve la posicion actual de la camara (incluida la de debug).</summary>
+        /// <returns>Posicion de la camara.</returns>
         [Sanny("GET_DEBUG_CAMERA_COORDINATES", 0x0454, ClassName = "Camera")]
         public static CVector GetDebugCoordinates()
         {
@@ -24,7 +27,8 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_DEBUG_CAMERA_POINT_AT</c>.</summary>
+        /// <summary>Devuelve el punto al que mira la camara.</summary>
+        /// <returns>Punto de mira.</returns>
         [Sanny("GET_DEBUG_CAMERA_POINT_AT", 0x0463, ClassName = "Camera")]
         public static CVector GetDebugPointAt()
         {
@@ -32,105 +36,137 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_FADING_STATUS</c>.</summary>
+        /// <summary>True si la pantalla esta en medio de un fundido.</summary>
+        /// <returns>True durante el fade.</returns>
         [Sanny("GET_FADING_STATUS", 0x016B, ClassName = "Camera")]
         public static bool GetFadingStatus()
         {
             return ScriptCall.Condition((ScriptCommands)0x016B);
         }
 
-        /// <summary>Sanny <c>IS_POINT_ON_SCREEN</c>.</summary>
+        /// <summary>True si el punto del mundo cae dentro de la pantalla (con el radio de margen indicado).</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="radius">Margen en unidades del mundo.</param>
         [Sanny("IS_POINT_ON_SCREEN", 0x00C2, ClassName = "Camera")]
         public static bool IsPointOnScreen(float x, float y, float z, float radius)
         {
             return ScriptCall.Condition((ScriptCommands)0x00C2, x, y, z, radius);
         }
 
-        /// <summary>Sanny <c>POINT_CAMERA_AT_CAR</c>.</summary>
+        /// <summary>Hace que la camara mire al vehiculo con el modo y el estilo de cambio indicados.</summary>
+        /// <param name="vehicle">Vehiculo al que mirar.</param>
+        /// <param name="mode">Modo de camara.</param>
+        /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_CAR", 0x0158, ClassName = "Camera")]
         public static void PointAtCar(Car vehicle, CameraMode mode, SwitchType switchStyle)
         {
             ScriptCall.Call((ScriptCommands)0x0158, vehicle.Handle, mode, switchStyle);
         }
 
-        /// <summary>Sanny <c>POINT_CAMERA_AT_CHAR</c>.</summary>
+        /// <summary>Hace que la camara mire al personaje.</summary>
+        /// <param name="char_">Personaje al que mirar.</param>
+        /// <param name="mode">Modo de camara.</param>
+        /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_CHAR", 0x0159, ClassName = "Camera")]
         public static void PointAtChar(Ped char_, CameraMode mode, SwitchType switchStyle)
         {
             ScriptCall.Call((ScriptCommands)0x0159, char_.Handle, mode, switchStyle);
         }
 
-        /// <summary>Sanny <c>POINT_CAMERA_AT_PLAYER</c>.</summary>
+        /// <summary>Hace que la camara mire al jugador.</summary>
+        /// <param name="player">Jugador al que mirar.</param>
+        /// <param name="mode">Modo de camara.</param>
+        /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_PLAYER", 0x0157, ClassName = "Camera")]
         public static void PointAtPlayer(Player player, CameraMode mode, SwitchType switchStyle)
         {
             ScriptCall.Call((ScriptCommands)0x0157, player.Index, mode, switchStyle);
         }
 
-        /// <summary>Sanny <c>POINT_CAMERA_AT_POINT</c>.</summary>
+        /// <summary>Hace que la camara mire a un punto del mundo.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_POINT", 0x0160, ClassName = "Camera")]
         public static void PointAtPoint(float x, float y, float z, SwitchType switchStyle)
         {
             ScriptCall.Call((ScriptCommands)0x0160, x, y, z, switchStyle);
         }
 
-        /// <summary>Sanny <c>RESTORE_CAMERA_JUMPCUT</c>.</summary>
+        /// <summary>Devuelve la camara al modo normal despues de un salto o una camara fija.</summary>
         [Sanny("RESTORE_CAMERA_JUMPCUT", 0x02EB, ClassName = "Camera")]
         public static void RestoreJumpcut()
         {
             ScriptCall.Call((ScriptCommands)0x02EB);
         }
 
-        /// <summary>Sanny <c>SET_CAMERA_BEHIND_PLAYER</c>.</summary>
+        /// <summary>Coloca la camara detras del jugador.</summary>
         [Sanny("SET_CAMERA_BEHIND_PLAYER", 0x0373, ClassName = "Camera")]
         public static void SetBehindPlayer()
         {
             ScriptCall.Call((ScriptCommands)0x0373);
         }
 
-        /// <summary>Sanny <c>SET_FADING_COLOUR</c>.</summary>
+        /// <summary>Fija el color del fundido de pantalla.</summary>
+        /// <param name="r">Canal rojo.</param>
+        /// <param name="g">Canal verde.</param>
+        /// <param name="b">Canal azul.</param>
         [Sanny("SET_FADING_COLOUR", 0x0169, ClassName = "Camera")]
         public static void SetFadingColor(int r, int g, int b)
         {
             ScriptCall.Call((ScriptCommands)0x0169, r, g, b);
         }
 
-        /// <summary>Sanny <c>SET_FIXED_CAMERA_POSITION</c>.</summary>
+        /// <summary>Fija la camara en una posicion, mirando en la direccion del vector indicado.</summary>
+        /// <param name="x">Posicion X.</param>
+        /// <param name="y">Posicion Y.</param>
+        /// <param name="z">Posicion Z.</param>
+        /// <param name="upVecOffsetX">Componente X del vector de mirada.</param>
+        /// <param name="upVecOffsetY">Componente Y del vector de mirada.</param>
+        /// <param name="upVecOffsetZ">Componente Z del vector de mirada.</param>
         [Sanny("SET_FIXED_CAMERA_POSITION", 0x015F, ClassName = "Camera")]
         public static void SetFixedPosition(float x, float y, float z, float upVecOffsetX, float upVecOffsetY, float upVecOffsetZ)
         {
             ScriptCall.Call((ScriptCommands)0x015F, x, y, z, upVecOffsetX, upVecOffsetY, upVecOffsetZ);
         }
 
-        /// <summary>Sanny <c>SET_GENERATE_CARS_AROUND_CAMERA</c>.</summary>
+        /// <summary>Activa la generacion de trafico alrededor de la camara en vez de alrededor del jugador.</summary>
+        /// <param name="state">true para generar alrededor de la camara.</param>
         [Sanny("SET_GENERATE_CARS_AROUND_CAMERA", 0x03EA, ClassName = "Camera")]
         public static void SetGenerateCarsAround(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03EA, state);
         }
 
-        /// <summary>Sanny <c>SET_CAMERA_IN_FRONT_OF_PLAYER</c>.</summary>
+        /// <summary>Coloca la camara delante del jugador (plano frontal).</summary>
         [Sanny("SET_CAMERA_IN_FRONT_OF_PLAYER", 0x03C8, ClassName = "Camera")]
         public static void SetInFrontOfPlayer()
         {
             ScriptCall.Call((ScriptCommands)0x03C8);
         }
 
-        /// <summary>Sanny <c>SET_INTERPOLATION_PARAMETERS</c>.</summary>
+        /// <summary>Ajusta la interpolacion de la camara: cuanto tarda en dejar de moverse y en alcanzar el objetivo.</summary>
+        /// <param name="interpolationToStopMoving">Umbral para detener el movimiento.</param>
+        /// <param name="time">Tiempo de interpolacion en milisegundos.</param>
         [Sanny("SET_INTERPOLATION_PARAMETERS", 0x0460, ClassName = "Camera")]
         public static void SetInterpolationParameters(float interpolationToStopMoving, int time)
         {
             ScriptCall.Call((ScriptCommands)0x0460, interpolationToStopMoving, time);
         }
 
-        /// <summary>Sanny <c>SWITCH_LIFT_CAMERA</c>.</summary>
+        /// <summary>Activa la camara especial de ascensor.</summary>
+        /// <param name="state">true para activarla.</param>
         [Sanny("SWITCH_LIFT_CAMERA", 0x0507, ClassName = "Camera")]
         public static void SwitchLift(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0507, state);
         }
 
-        /// <summary>Sanny <c>SWITCH_SECURITY_CAMERA</c>.</summary>
+        /// <summary>Activa la camara de seguridad (vision de vigilancia).</summary>
+        /// <param name="state">true para activarla.</param>
         [Sanny("SWITCH_SECURITY_CAMERA", 0x04C7, ClassName = "Camera")]
         public static void SwitchSecurity(bool state)
         {

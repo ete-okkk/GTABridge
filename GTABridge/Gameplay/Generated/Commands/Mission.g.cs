@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class Mission
     {
-        /// <summary>Sanny <c>LOAD_AND_LAUNCH_MISSION_INTERNAL</c>.</summary>
+        /// <summary>Carga y arranca una mision interna del juego por indice. Es la via que usa el motor para las misiones de la trama.</summary>
+        /// <param name="index">Indice de la mision interna.</param>
         [Sanny("LOAD_AND_LAUNCH_MISSION_INTERNAL", 0x0417, ClassName = "Mission")]
         public static void LoadAndLaunchInternal(int index)
         {

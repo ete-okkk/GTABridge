@@ -32,6 +32,11 @@ jobs:
       - name: Build SDK, samples, tests and smoke
         run: dotnet build GTABridge.Managed.slnf -c Release --nologo -warnaserror
 
+      # Ejemplo de docs: varios .cs + PackageReference de terceros + menu con UiMode.
+      # Va aparte del .slnf porque usa el paquete publicado, como un mod de verdad.
+      - name: Build modular example
+        run: dotnet build examples\PluginModular\PluginModular.csproj -c Release --nologo -warnaserror
+
       # Los tests que necesitan gta-vc.exe (fingerprint, bytes de las funciones) se
       # saltan solos cuando no hay juego instalado: en el runner no lo hay.
       - name: Test

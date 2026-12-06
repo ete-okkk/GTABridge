@@ -2,8 +2,8 @@
 
 Los proyectos de ejemplo viven en la raíz del repo para no romper rutas relativas del `.slnf`, del
 target `Deploy` ni de esta documentación; los que se construyen están en
-**`GTABridge.Managed.slnf`**. El ejemplo de un solo fichero vive en `examples/` porque no es un
-proyecto ni entra en el build.
+**`GTABridge.Managed.slnf`** (y `examples/PluginModular/` se compila aparte en CI). El ejemplo de un
+solo fichero vive en `examples/` porque no es un proyecto ni entra en el build.
 
 ## Mods de ejemplo (se compilan y despliegan)
 
@@ -19,6 +19,17 @@ proyecto ni entra en el build.
 > permanencia y blip) vive ahora en `GTABridge.Gameplay.Territory` y `TerritoryManager`, y su overlay
 > de radar/mapa en `TerritoryVisual`. La demo lo ejercitó con **T** hasta la 0.8.1; desde la 0.9.0
 > la demo es mínima y ya no incluye ese tour.
+
+## Plugin modular con dependencia NuGet
+
+| Proyecto | Qué demuestra | Teclas |
+|---|---|---|
+| `examples/PluginModular/` | Plugin repartido en **tres `.cs`** (`Plugin.cs`, `Logica/Contador.cs`, `UI/Menu.cs`), una **dependencia NuGet de terceros** (`Newtonsoft.Json`) y un **menú propio** con `UiMode` + `Game.Mouse` que persiste un contador en JSON | **B** abre/cierra · **clic** elige opción |
+
+Compila y despliega como cualquier mod (`copy local.props.example local.props` y
+`dotnet build -t:Deploy`). El `Deploy` del paquete copia también `Newtonsoft.Json.dll`; el
+`Directory.Build.targets` que trae la carpeta evita que dentro del repo mande el `Deploy` interno
+(que solo copia el plugin y `GTABridge.dll`). Se compila en CI con `-warnaserror`.
 
 ## Ejemplo suelto (sin proyecto)
 

@@ -9,14 +9,17 @@ namespace GTABridge.Gameplay
 {
     public static partial class Txd
     {
-        /// <summary>Sanny <c>LOAD_TEXTURE_DICTIONARY</c>.</summary>
+        /// <summary>Carga un diccionario de texturas (TXD) para usar sus sprites.</summary>
+        /// <param name="name">Nombre del TXD (maximo 7 caracteres).</param>
         [Sanny("LOAD_TEXTURE_DICTIONARY", 0x0390, ClassName = "Txd")]
         public static void LoadDictionary(ScriptString name)
         {
             ScriptCall.Call((ScriptCommands)0x0390, name);
         }
 
-        /// <summary>Sanny <c>LOAD_SPRITE</c>.</summary>
+        /// <summary>Carga un sprite del TXD en una ranura para dibujarlo con Hud.DrawSprite.</summary>
+        /// <param name="spriteSlot">Ranura del sprite.</param>
+        /// <param name="textureName">Nombre de la textura.</param>
         [Sanny("LOAD_SPRITE", 0x038F, ClassName = "Txd")]
         public static void LoadSprite(int spriteSlot, ScriptString textureName)
         {

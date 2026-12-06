@@ -9,7 +9,10 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct MapObject
     {
-        /// <summary>Sanny <c>ADD_TO_OBJECT_VELOCITY</c>.</summary>
+        /// <summary>Suma velocidad al objeto en los tres ejes (impulso).</summary>
+        /// <param name="x">Impulso X.</param>
+        /// <param name="y">Impulso Y.</param>
+        /// <param name="z">Impulso Z.</param>
         [Sanny("ADD_TO_OBJECT_VELOCITY", 0x038C, ClassName = "Object")]
         public void AddToVelocity(float x, float y, float z)
         {
@@ -17,7 +20,12 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x038C, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>CREATE_OBJECT</c>.</summary>
+        /// <summary>Crea un objeto del modelo en la posicion, con el offset por defecto del opcode. El modelo debe estar cargado.</summary>
+        /// <param name="modelId">Modelo del objeto.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <returns>Handle del objeto; se registra en el MissionScope.</returns>
         [Sanny("CREATE_OBJECT", 0x0107, ClassName = "Object")]
         public static MapObject Create(Model modelId, float x, float y, float z)
         {
@@ -29,7 +37,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_OBJECT_NO_OFFSET</c>.</summary>
+        /// <summary>Crea un objeto sin aplicar el offset por defecto: aparece exactamente en la coordenada.</summary>
+        /// <param name="modelId">Modelo del objeto.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_OBJECT_NO_OFFSET", 0x029B, ClassName = "Object")]
         public static MapObject CreateNoOffset(Model modelId, float x, float y, float z)
         {
@@ -48,7 +60,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x03CA, handle);
         }
 
-        /// <summary>Sanny <c>DONT_REMOVE_OBJECT</c>.</summary>
+        /// <summary>Evita que el juego borre el objeto al alejarse.</summary>
         [Sanny("DONT_REMOVE_OBJECT", 0x01C7, ClassName = "Object")]
         public void DontRemove()
         {
@@ -56,7 +68,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01C7, Handle);
         }
 
-        /// <summary>Sanny <c>FREEZE_OBJECT_POSITION</c>.</summary>
+        /// <summary>Congela o libera la posicion del objeto.</summary>
+        /// <param name="state">true para congelarlo.</param>
         [Sanny("FREEZE_OBJECT_POSITION", 0x0550, ClassName = "Object")]
         public void FreezePosition(bool state)
         {
@@ -64,7 +77,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0550, Handle, state);
         }
 
-        /// <summary>Sanny <c>GET_OBJECT_COORDINATES</c>.</summary>
+        /// <summary>Devuelve la posicion actual del objeto.</summary>
+        /// <returns>Posicion del objeto.</returns>
         [Sanny("GET_OBJECT_COORDINATES", 0x01BB, ClassName = "Object")]
         public CVector GetCoordinates()
         {
@@ -73,7 +87,8 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_OBJECT_HEADING</c>.</summary>
+        /// <summary>Devuelve el rumbo del objeto en grados.</summary>
+        /// <returns>Rumbo en grados.</returns>
         [Sanny("GET_OBJECT_HEADING", 0x0176, ClassName = "Object")]
         public float GetHeading()
         {
@@ -82,7 +97,10 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_OFFSET_FROM_OBJECT_IN_WORLD_COORDS</c>.</summary>
+        /// <summary>Convierte un desplazamiento local del objeto a coordenadas del mundo.</summary>
+        /// <param name="xOffset">Desplazamiento lateral.</param>
+        /// <param name="yOffset">Desplazamiento longitudinal.</param>
+        /// <param name="zOffset">Desplazamiento vertical.</param>
         [Sanny("GET_OFFSET_FROM_OBJECT_IN_WORLD_COORDS", 0x0400, ClassName = "Object")]
         public CVector GetOffsetInWorldCoords(float xOffset, float yOffset, float zOffset)
         {
@@ -91,7 +109,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>HAS_OBJECT_COLLIDED_WITH_ANYTHING</c>.</summary>
+        /// <summary>True si el objeto ha chocado con algo desde la ultima comprobacion.</summary>
         [Sanny("HAS_OBJECT_COLLIDED_WITH_ANYTHING", 0x04DA, ClassName = "Object")]
         public bool HasCollidedWithAnything
         {
@@ -110,7 +128,13 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04E9, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_OBJECT_IN_AREA_3D</c>.</summary>
+        /// <summary>True si el objeto esta dentro de la caja 3D definida por las dos esquinas.</summary>
+        /// <param name="leftBottomX">Esquina minima X.</param>
+        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <param name="rightTopX">Esquina maxima X.</param>
+        /// <param name="rightTopY">Esquina maxima Y.</param>
+        /// <param name="rightTopZ">Esquina maxima Z.</param>
         [Sanny("IS_OBJECT_IN_AREA_3D", 0x04EA, ClassName = "Object")]
         public bool IsInArea3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -126,7 +150,14 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04E5, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>LOCATE_OBJECT_3D</c>.</summary>
+        /// <summary>True si el objeto esta dentro de la caja 3D indicada.</summary>
+        /// <param name="x">Centro X.</param>
+        /// <param name="y">Centro Y.</param>
+        /// <param name="z">Centro Z.</param>
+        /// <param name="xRadius">Radio X.</param>
+        /// <param name="yRadius">Radio Y.</param>
+        /// <param name="zRadius">Radio Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja de depuracion.</param>
         [Sanny("LOCATE_OBJECT_3D", 0x04E6, ClassName = "Object")]
         public bool Locate3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -134,7 +165,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04E6, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>MAKE_OBJECT_TARGETTABLE</c>.</summary>
+        /// <summary>Hace que el objeto pueda ser fijado como objetivo por la IA y el jugador.</summary>
         [Sanny("MAKE_OBJECT_TARGETTABLE", 0x035D, ClassName = "Object")]
         public void MakeTargetable()
         {
@@ -142,7 +173,11 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x035D, Handle);
         }
 
-        /// <summary>Sanny <c>PLACE_OBJECT_RELATIVE_TO_CAR</c>.</summary>
+        /// <summary>Coloca el objeto en un desplazamiento local respecto al coche (por ejemplo, un cartel en el techo).</summary>
+        /// <param name="vehicle">Coche de referencia.</param>
+        /// <param name="xOffset">Desplazamiento lateral.</param>
+        /// <param name="yOffset">Desplazamiento longitudinal.</param>
+        /// <param name="zOffset">Desplazamiento vertical.</param>
         [Sanny("PLACE_OBJECT_RELATIVE_TO_CAR", 0x035C, ClassName = "Object")]
         public void PlaceRelativeToCar(Car vehicle, float xOffset, float yOffset, float zOffset)
         {
@@ -150,7 +185,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x035C, Handle, vehicle.Handle, xOffset, yOffset, zOffset);
         }
 
-        /// <summary>Sanny <c>ROTATE_OBJECT</c>.</summary>
+        /// <summary>Gira el objeto de un angulo a otro, con comprobacion de colision opcional.</summary>
+        /// <param name="fromAngle">Angulo inicial.</param>
+        /// <param name="toAngle">Angulo final.</param>
+        /// <param name="collisionCheck">true para comprobar colisiones.</param>
         [Sanny("ROTATE_OBJECT", 0x034D, ClassName = "Object")]
         public bool Rotate(float fromAngle, float toAngle, bool collisionCheck)
         {
@@ -158,7 +196,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x034D, Handle, fromAngle, toAngle, collisionCheck);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_AREA_VISIBLE</c>.</summary>
+        /// <summary>Hace visible el interior al que pertenece el objeto.</summary>
+        /// <param name="areaId">Interior a mostrar.</param>
         [Sanny("SET_OBJECT_AREA_VISIBLE", 0x0566, ClassName = "Object")]
         public void SetAreaVisible(Interior areaId)
         {
@@ -166,7 +205,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0566, Handle, areaId);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_COORDINATES</c>.</summary>
+        /// <summary>Teletransporta el objeto a la posicion indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("SET_OBJECT_COORDINATES", 0x01BC, ClassName = "Object")]
         public void SetCoordinates(float x, float y, float z)
         {
@@ -174,7 +216,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01BC, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_HEADING</c>.</summary>
+        /// <summary>Fija el rumbo del objeto en grados.</summary>
+        /// <param name="heading">Rumbo en grados.</param>
         [Sanny("SET_OBJECT_HEADING", 0x0177, ClassName = "Object")]
         public void SetHeading(float heading)
         {
@@ -182,7 +225,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0177, Handle, heading);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_RECORDS_COLLISIONS</c>.</summary>
+        /// <summary>Activa o desactiva el registro de colisiones del objeto.</summary>
+        /// <param name="state">true para registrar colisiones.</param>
         [Sanny("SET_OBJECT_RECORDS_COLLISIONS", 0x04D9, ClassName = "Object")]
         public void SetRecordsCollisions(bool state)
         {
@@ -190,7 +234,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04D9, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_ROTATION</c>.</summary>
+        /// <summary>Fija la rotacion del objeto en los tres ejes (grados).</summary>
+        /// <param name="x">Rotacion X.</param>
+        /// <param name="y">Rotacion Y.</param>
+        /// <param name="z">Rotacion Z.</param>
         [Sanny("SET_OBJECT_ROTATION", 0x0453, ClassName = "Object")]
         public void SetRotation(float x, float y, float z)
         {
@@ -198,7 +245,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0453, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_OBJECT_VELOCITY</c>.</summary>
+        /// <summary>Fija la velocidad del objeto en los tres ejes. Se usa para lanzarlo o moverlo con fisica.</summary>
+        /// <param name="xSpeed">Velocidad X.</param>
+        /// <param name="ySpeed">Velocidad Y.</param>
+        /// <param name="zSpeed">Velocidad Z.</param>
         [Sanny("SET_OBJECT_VELOCITY", 0x0381, ClassName = "Object")]
         public void SetVelocity(float xSpeed, float ySpeed, float zSpeed)
         {
@@ -206,7 +256,14 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0381, Handle, xSpeed, ySpeed, zSpeed);
         }
 
-        /// <summary>Sanny <c>SLIDE_OBJECT</c>.</summary>
+        /// <summary>Desliza el objeto hacia una posicion con la velocidad indicada, comprobando colisiones.</summary>
+        /// <param name="posX">Destino X.</param>
+        /// <param name="posY">Destino Y.</param>
+        /// <param name="posZ">Destino Z.</param>
+        /// <param name="speedX">Velocidad X.</param>
+        /// <param name="speedY">Velocidad Y.</param>
+        /// <param name="speedZ">Velocidad Z.</param>
+        /// <param name="collisionCheck">true para comprobar colisiones.</param>
         [Sanny("SLIDE_OBJECT", 0x034E, ClassName = "Object")]
         public bool Slide(float posX, float posY, float posZ, float speedX, float speedY, float speedZ, bool collisionCheck)
         {
@@ -214,7 +271,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x034E, Handle, posX, posY, posZ, speedX, speedY, speedZ, collisionCheck);
         }
 
-        /// <summary>Sanny <c>SORT_OUT_OBJECT_COLLISION_WITH_CAR</c>.</summary>
+        /// <summary>Resuelve la colision del objeto con el coche indicado (lo separa para que no se solapen).</summary>
+        /// <param name="handle">Coche con el que resolver la colision.</param>
         [Sanny("SORT_OUT_OBJECT_COLLISION_WITH_CAR", 0x050E, ClassName = "Object")]
         public void SortOutCollisionWithCar(Car handle)
         {

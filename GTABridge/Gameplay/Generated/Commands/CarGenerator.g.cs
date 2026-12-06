@@ -9,7 +9,19 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct CarGenerator
     {
-        /// <summary>Sanny <c>CREATE_CAR_GENERATOR</c>.</summary>
+        /// <summary>Crea un generador de coches: un punto que reaparece el modelo indicado cuando se queda libre.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="heading">Rumbo en grados.</param>
+        /// <param name="modelId">Modelo que genera.</param>
+        /// <param name="primaryColor">Color primario.</param>
+        /// <param name="secondaryColor">Color secundario.</param>
+        /// <param name="forceSpawn">true para generar aunque el jugador este lejos.</param>
+        /// <param name="alarmChance">Probabilidad de alarma (0-100).</param>
+        /// <param name="doorLockChance">Probabilidad de puertas cerradas (0-100).</param>
+        /// <param name="minDelay">Retardo minimo en milisegundos.</param>
+        /// <param name="maxDelay">Retardo maximo en milisegundos.</param>
         [Sanny("CREATE_CAR_GENERATOR", 0x014B, ClassName = "CarGenerator")]
         public static CarGenerator Create(float x, float y, float z, float heading, Model modelId, int primaryColor, int secondaryColor, bool forceSpawn, int alarmChance, int doorLockChance, int minDelay, int maxDelay)
         {
@@ -19,7 +31,8 @@ namespace GTABridge.Gameplay
             return CarGenerator.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>SWITCH_CAR_GENERATOR</c>.</summary>
+        /// <summary>Activa, desactiva o cambia el numero de coches del generador.</summary>
+        /// <param name="amount">0 desactiva; un numero positivo lo activa.</param>
         [Sanny("SWITCH_CAR_GENERATOR", 0x014C, ClassName = "CarGenerator")]
         public void Switch(int amount)
         {

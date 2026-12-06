@@ -21,6 +21,14 @@ los dos lenguajes y reúne las trampas que en este proyecto ya costaron un crash
   (<code>if</code>, <code>while</code>, <code>goto</code>) se escribe en C#, no con saltos.
 </div>
 
+<div class="callout tip">
+  <span class="callout-title">La referencia de la capa fácil</span>
+  Si ya sabes qué comando quieres, <a href="#/ref-comandos">Comandos fáciles</a> documenta
+  <code>Ped</code>, <code>Car</code>, <code>Player</code>, <code>World</code>, <code>Text</code>,
+  <code>Hud</code>, <code>Streaming</code> y el resto de clases, con sus reglas y los comandos que
+  más se usan. La lista completa está en la <a href="#/api-index">referencia API</a>.
+</div>
+
 <h2>1. El cambio de modelo mental</h2>
 <p>Un script de Sanny es una lista de líneas que el motor ejecuta y salta con <code>GOTO</code>. En
 GTABridge el equivalente es una <b>corrutina</b>: un método <code>IEnumerator Main()</code> que
@@ -65,7 +73,7 @@ llama al mismo nativo; si algo no está, <code>Native.Call</code> sigue disponib
     <tr><td><code>0164: remove_blip</code></td><td><code>blip.Remove()</code></td><td>El handle <code>0</code> es válido; no lo trates como “no hay blip”.</td></tr>
     <tr><td><code>009B: delete_char</code> / <code>00A6: delete_car</code></td><td><code>ped.Delete()</code> / <code>car.Delete()</code></td><td>Borrado inmediato. La alternativa de misión es <code>MarkAsNoLongerNeeded()</code>.</td></tr>
     <tr><td><code>01C2/01C3/01C4: MARK_CHAR/CAR/OBJECT_AS_NO_LONGER_NEEDED</code></td><td><code>ped.MarkAsNoLongerNeeded()</code>, <code>car.MarkAsNoLongerNeeded()</code> o <code>MissionScope.Begin(nombre, CleanupMode.MarkAsNoLongerNeeded)</code></td><td>Deja la entidad y que el streaming la recicle al alejarse.</td></tr>
-    <tr><td><code>0222: set_player_health</code></td><td><code>Player.Local.Health = 200f;</code></td><td>La vida es <code>float</code> en el motor.</td></tr>
+    <tr><td><code>0222: set_player_health</code></td><td><code>Ped yo = Player.Local.Ped; yo.Health = 200f;</code></td><td><code>Player</code>/<code>Ped</code> son structs: guarda el handle en una variable local antes de asignar una propiedad.</td></tr>
     <tr><td><code>0109: add_score</code></td><td><code>Player.Local.AddMoney(5000);</code></td><td>Dinero del jugador.</td></tr>
     <tr><td><code>010D: alter_wanted_level</code></td><td><code>Player.Local.AlterWantedLevel(3)</code> / <code>SetWantedLevel(3)</code></td><td><code>AlterWantedLevel</code> no aplica la bajada normal.</td></tr>
     <tr><td><code>00BB/00BC: print / print_now</code></td><td><code>Text.Print(GxtKey.M_PASS, 5000)</code></td><td>Clave GXT. El wrapper curado usa <code>PRINT</code> (0xBB); si necesitas el matiz exacto de <code>PRINT_NOW</code>, <code>Native.Call("PRINT_NOW", ...)</code>.</td></tr>

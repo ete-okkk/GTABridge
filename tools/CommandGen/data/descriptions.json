@@ -1,0 +1,2484 @@
+{
+  "note": "Descripciones revisadas a mano (español) de los comandos de GTABridge.Gameplay. La clave es el nombre Sanny del catalogo. Se emiten como <summary>/<param>/<returns> de los wrappers generados; una clave o un parametro que no exista hace fallar la generacion.",
+  "commands": {
+    "CREATE_CHAR": {
+      "summary": "Crea un personaje del tipo y modelo indicados en la posicion dada. El modelo debe estar cargado antes; el wrapper no pide streaming por ti. El handle queda registrado en el MissionScope activo.",
+      "params": {
+        "pedType": "Tipo de personaje (civil, policia, gángster...). Decide la faccion y el comportamiento base.",
+        "modelId": "Modelo del personaje. Debe estar cargado (Streaming.LoadModel).",
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo (altura)."
+      },
+      "returns": "Handle del personaje creado. Comprueba Exists antes de usarlo."
+    },
+    "CREATE_CHAR_INSIDE_CAR": {
+      "summary": "Crea un personaje ya sentado en el vehiculo indicado, sin animacion de entrada. El modelo del personaje y el del coche deben estar cargados.",
+      "params": {
+        "vehicle": "Vehiculo en el que aparece el personaje.",
+        "pedType": "Tipo de personaje.",
+        "modelId": "Modelo del personaje."
+      }
+    },
+    "CREATE_RANDOM_CHAR": {
+      "summary": "Crea un personaje aleatorio (modelo y tipo de la zona) en la posicion indicada. Util para poblar una escena sin elegir modelo.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "CREATE_CHAR_AS_PASSENGER": {
+      "summary": "Crea un personaje sentado como pasajero en el asiento indicado. El coche y el modelo deben estar cargados.",
+      "params": {
+        "vehicle": "Vehiculo donde se sienta.",
+        "pedType": "Tipo de personaje.",
+        "modelId": "Modelo del personaje.",
+        "seat": "Asiento dentro del vehiculo."
+      }
+    },
+    "SET_CHAR_COORDINATES": {
+      "summary": "Teletransporta al personaje a la posicion indicada. No hay animacion ni fisica: para que camine hasta un punto usa una tarea (SetObjGotoCoordOnFoot).",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "SET_CHAR_HEALTH": {
+      "summary": "Fija la salud exacta del personaje. 0 lo mata; por encima del maximo real el juego lo recorta. No cura el blindaje.",
+      "params": {
+        "health": "Salud en puntos (entero)."
+      }
+    },
+    "GET_CHAR_HEALTH": {
+      "summary": "Devuelve la salud actual del personaje como entero, aunque el motor la guarde como float.",
+      "returns": "Salud actual; 0 si el personaje ya no existe."
+    },
+    "ADD_ARMOUR_TO_CHAR": {
+      "summary": "Suma blindaje al personaje, hasta el maximo que tenga configurado. No cambia la salud.",
+      "params": {
+        "amount": "Puntos de blindaje a sumar."
+      }
+    },
+    "GET_CHAR_ARMOUR": {
+      "summary": "Devuelve el blindaje actual del personaje.",
+      "returns": "Blindaje actual; 0 si no existe."
+    },
+    "SET_CHAR_WAIT_STATE": {
+      "summary": "Pone al personaje en un estado de espera concreto (de pie, sentado, apoyado...) durante el tiempo indicado. Sustituye su tarea actual.",
+      "params": {
+        "stateId": "Estado de espera (enum WaitState).",
+        "timeInMs": "Duracion en milisegundos."
+      }
+    },
+    "CHAR_SET_IDLE": {
+      "summary": "Deja al personaje en reposo (idle), cancelando la tarea que estuviera haciendo."
+    },
+    "SET_CHAR_OBJ_GOTO_COORD_ON_FOOT": {
+      "summary": "Ordena al personaje ir a pie a la coordenada (x, y). Es una tarea de mision: vuelve de inmediato y no espera a que llegue.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino."
+      }
+    },
+    "SET_CHAR_OBJ_GOTO_CHAR_ON_FOOT": {
+      "summary": "Ordena al personaje acercarse a pie a otro personaje. La tarea termina cuando llega o cuando el objetivo desaparece.",
+      "params": {
+        "target": "Personaje al que debe acercarse."
+      }
+    },
+    "SET_CHAR_OBJ_ENTER_CAR_AS_DRIVER": {
+      "summary": "Ordena al personaje entrar en el vehiculo como conductor. La puerta debe estar accesible y el personaje a pie.",
+      "params": {
+        "vehicle": "Vehiculo en el que debe entrar."
+      }
+    },
+    "SET_CHAR_OBJ_ENTER_CAR_AS_PASSENGER": {
+      "summary": "Ordena al personaje entrar como pasajero en el vehiculo indicado.",
+      "params": {
+        "vehicle": "Vehiculo en el que debe entrar."
+      }
+    },
+    "SET_CHAR_OBJ_LEAVE_CAR": {
+      "summary": "Ordena al personaje salir del vehiculo indicado con la animacion normal.",
+      "params": {
+        "vehicle": "Vehiculo del que debe salir."
+      }
+    },
+    "SET_CHAR_OBJ_KILL_CHAR_ON_FOOT": {
+      "summary": "Ordena al personaje atacar y matar a otro personaje a pie. El objetivo debe existir; la tarea no comprueba si es inmortal.",
+      "params": {
+        "target": "Personaje objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT": {
+      "summary": "Ordena al personaje atacar al jugador a pie.",
+      "params": {
+        "target": "Jugador objetivo."
+      }
+    },
+    "SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_ALWAYS": {
+      "summary": "Hace que el personaje huya del jugador a pie mientras siga vivo, sin rendirse al alejarse.",
+      "params": {
+        "target": "Jugador del que huye."
+      }
+    },
+    "SET_CHAR_OBJ_FLEE_ON_FOOT_TILL_SAFE": {
+      "summary": "Hace que el personaje huya a pie hasta sentirse a salvo; despues vuelve a su comportamiento normal."
+    },
+    "SET_CHAR_OBJ_NO_OBJ": {
+      "summary": "Cancela la tarea actual del personaje. Es el TASK_NONE de Sanny: el personaje se queda quieto y vuelve a su IA base."
+    },
+    "SET_CHAR_OBJ_WAIT_ON_FOOT": {
+      "summary": "Deja al personaje esperando de pie, sin tarea, hasta que se le asigne otra."
+    },
+    "TURN_CHAR_TO_FACE_COORD": {
+      "summary": "Gira al personaje para mirar a la coordenada indicada, sin moverlo del sitio.",
+      "params": {
+        "x": "Coordenada X a la que mirar.",
+        "y": "Coordenada Y a la que mirar.",
+        "z": "Coordenada Z a la que mirar."
+      }
+    },
+    "TURN_CHAR_TO_FACE_CHAR": {
+      "summary": "Gira al personaje para mirar a otro personaje.",
+      "params": {
+        "char_": "Personaje al que debe mirar."
+      }
+    },
+    "WARP_CHAR_FROM_CAR_TO_COORD": {
+      "summary": "Saca al personaje del vehiculo y lo coloca en la coordenada, sin animacion de salida. Util para cortar una persecucion o resetear una mision.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "STORE_CAR_CHAR_IS_IN": {
+      "summary": "Devuelve el coche en el que esta el personaje. Si va a pie devuelve un handle invalido, no null.",
+      "returns": "Coche en el que viaja, o un Car invalido (comprueba Exists)."
+    },
+    "SET_CHAR_SUFFERS_CRITICAL_HITS": {
+      "summary": "Activa o desactiva los golpes criticos contra el personaje (por ejemplo, disparos a la cabeza). Con false aguanta mas.",
+      "params": {
+        "state": "true para permitir criticos; false para desactivarlos."
+      }
+    },
+    "SET_CHAR_HEED_THREATS": {
+      "summary": "Hace que el personaje reaccione a las amenazas cercanas (huir, cubrirse o defenderse segun su tipo).",
+      "params": {
+        "state": "true para que reaccione; false para ignorarlas."
+      }
+    },
+    "SET_CHAR_CROUCH_WHEN_THREATENED": {
+      "summary": "Hace que el personaje se agache cuando se sienta amenazado.",
+      "params": {
+        "state": "true para agacharse; false para quedarse de pie."
+      }
+    },
+    "SET_CHAR_IGNORE_THREATS_BEHIND_OBJECTS": {
+      "summary": "Hace que el personaje ignore las amenazas que estan detras de un objeto solido.",
+      "params": {
+        "state": "true para ignorarlas; false para reaccionar igualmente."
+      }
+    },
+    "IS_CHAR_IN_ZONE": {
+      "summary": "True si el personaje esta dentro de la zona de navegacion indicada. Usa NavZoneKey (navig.zon), no ZoneKey (info.zon): son tablas distintas.",
+      "params": {
+        "zone": "Zona de navegacion (NavZoneKey)."
+      },
+      "returns": "True si el personaje esta dentro de la zona."
+    },
+    "IS_CHAR_SITTING_IN_CAR": {
+      "summary": "True si el personaje esta sentado en el vehiculo indicado (como conductor o pasajero).",
+      "params": {
+        "vehicle": "Vehiculo a comprobar."
+      }
+    },
+    "GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS": {
+      "summary": "Convierte un desplazamiento local del personaje (delante, derecha, arriba) a coordenadas del mundo. Respeta su rumbo.",
+      "params": {
+        "xOffset": "Desplazamiento lateral (derecha positivo).",
+        "yOffset": "Desplazamiento hacia delante.",
+        "zOffset": "Desplazamiento vertical."
+      },
+      "returns": "Punto del mundo equivalente al desplazamiento local."
+    },
+    "SET_CHAR_ANSWERING_MOBILE": {
+      "summary": "Pone o quita al personaje la animacion de estar hablando por el movil.",
+      "params": {
+        "state": "true para activar la animacion; false para quitarla."
+      }
+    },
+    "SET_CHAR_CEASE_ATTACK_TIMER": {
+      "summary": "Tiempo (en milisegundos) que el personaje seguira atacando antes de rendirse y dejar de perseguir.",
+      "params": {
+        "timer": "Duracion en milisegundos."
+      }
+    },
+    "SET_CHAR_SHUFFLE_INTO_DRIVERS_SEAT": {
+      "summary": "Mueve al personaje al asiento del conductor si ya esta dentro del vehiculo (por ejemplo, tras entrar por la puerta del acompañante)."
+    },
+    "SET_CHAR_USE_PEDNODE_SEEK": {
+      "summary": "Activa o desactiva el uso de nodos de peatones para buscar camino. Con false el personaje puede atajar por donde no hay acera.",
+      "params": {
+        "state": "true para usar nodos; false para ignorarlos."
+      }
+    },
+    "SHUT_CHAR_UP": {
+      "summary": "Silencia o permite las frases de voz del personaje.",
+      "params": {
+        "state": "true para silenciarlo; false para que vuelva a hablar."
+      }
+    },
+    "UNDRESS_CHAR": {
+      "summary": "Cambia el modelo del personaje al indicado, sin crear uno nuevo. El modelo debe estar cargado.",
+      "params": {
+        "modelName": "Nombre del modelo (maximo 7 caracteres, como en Sanny)."
+      }
+    },
+    "CHAR_WANDER_DIR": {
+      "summary": "Hace que el personaje deambule en la direccion indicada.",
+      "params": {
+        "direction": "Direccion de deambulacion."
+      }
+    },
+    "CREATE_CAR": {
+      "summary": "Crea un vehiculo del modelo indicado en la posicion dada. El modelo debe estar cargado antes; el wrapper no pide streaming por ti. El handle queda registrado en el MissionScope activo.",
+      "params": {
+        "modelId": "Modelo del vehiculo. Debe estar cargado (Streaming.LoadModel).",
+        "x": "Coordenada X del mundo.",
+        "y": "Coordenada Y del mundo.",
+        "z": "Coordenada Z del mundo."
+      },
+      "returns": "Handle del vehiculo creado. Comprueba Exists antes de usarlo."
+    },
+    "SET_CAR_COORDINATES": {
+      "summary": "Teletransporta el vehiculo a la posicion indicada, sin animacion ni fisica. Los ocupantes se mueven con el.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "GET_CAR_COORDINATES": {
+      "summary": "Devuelve la posicion actual del vehiculo en el mundo.",
+      "returns": "Posicion del vehiculo."
+    },
+    "SET_CAR_HEALTH": {
+      "summary": "Fija la salud exacta del vehiculo. 0 lo destruye; por encima del maximo del modelo se recorta.",
+      "params": {
+        "health": "Salud en puntos (entero)."
+      }
+    },
+    "GET_CAR_HEALTH": {
+      "summary": "Devuelve la salud actual del vehiculo.",
+      "returns": "Salud actual; 0 si ya no existe."
+    },
+    "CHANGE_CAR_COLOUR": {
+      "summary": "Cambia los dos colores de pintura del vehiculo. Los indices validos dependen del modelo; -1 deja que el juego elija.",
+      "params": {
+        "color1": "Indice del color primario.",
+        "color2": "Indice del color secundario."
+      }
+    },
+    "GET_CAR_COLOURS": {
+      "summary": "Devuelve los dos indices de pintura actuales del vehiculo.",
+      "params": {
+        "color1": "Recibe el color primario.",
+        "color2": "Recibe el color secundario."
+      }
+    },
+    "CAR_GOTO_COORDINATES": {
+      "summary": "Ordena al conductor del vehiculo ir a la coordenada. Es una tarea de conduccion: vuelve de inmediato.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "CAR_GOTO_COORDINATES_ACCURATE": {
+      "summary": "Como GotoCoordinates pero con llegada precisa: el coche frena y se coloca en el punto en vez de pasar de largo.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "SET_CAR_TEMP_ACTION": {
+      "summary": "Ejecuta una accion temporal de conduccion (derrapar, girar, acelerar a fondo...) durante el tiempo indicado.",
+      "params": {
+        "actionId": "Accion temporal (enum TempAction).",
+        "time": "Duracion en milisegundos."
+      }
+    },
+    "TURN_CAR_TO_FACE_COORD": {
+      "summary": "Gira el vehiculo para mirar a la coordenada, sin moverlo del sitio.",
+      "params": {
+        "x": "Coordenada X a la que mirar.",
+        "y": "Coordenada Y a la que mirar."
+      }
+    },
+    "SET_CAR_RAM_CAR": {
+      "summary": "Hace que el vehiculo persiga y embista al vehiculo objetivo.",
+      "params": {
+        "target": "Vehiculo al que debe embestir."
+      }
+    },
+    "FREEZE_CAR_POSITION": {
+      "summary": "Congela o descongela la posicion del vehiculo. Congelado no se mueve ni cae, pero sigue ocupando sitio.",
+      "params": {
+        "state": "true para congelar; false para liberar."
+      }
+    },
+    "SET_CAR_STATUS": {
+      "summary": "Fuerza el estado fisico del vehiculo (normal, destruido, abandonado...). Cambia como lo trata el resto del mundo.",
+      "params": {
+        "status": "Estado del vehiculo (enum EntityStatus)."
+      }
+    },
+    "SET_CAN_BURST_CAR_TYRES": {
+      "summary": "Permite o impide que las ruedas del vehiculo se pinchan con disparos.",
+      "params": {
+        "state": "true para permitir pinchazos; false para hacerlas invulnerables."
+      }
+    },
+    "BURST_CAR_TYRE": {
+      "summary": "Pincha una rueda concreta del vehiculo.",
+      "params": {
+        "tireId": "Rueda a pinchar (enum WheelId)."
+      }
+    },
+    "POP_CAR_BOOT_USING_PHYSICS": {
+      "summary": "Abre el maletero con fisica (salta la tapa), como en las misiones de robo de coches."
+    },
+    "SWITCH_CAR_SIREN": {
+      "summary": "Enciende o apaga la sirena del vehiculo (policia, ambulancia, bomberos).",
+      "params": {
+        "state": "true para encender; false para apagar."
+      }
+    },
+    "SET_CAR_MODEL_COMPONENTS": {
+      "summary": "Fija los componentes visuales del modelo del vehiculo (por ejemplo, alerones o faros de un modelo con variantes).",
+      "params": {
+        "_unused": "Sin uso; se conserva por compatibilidad con el opcode.",
+        "component1": "Primer componente.",
+        "component2": "Segundo componente."
+      }
+    },
+    "GET_DRIVER_OF_CAR": {
+      "summary": "Devuelve el conductor del vehiculo, o un Ped invalido si esta vacio.",
+      "returns": "Conductor, o Ped invalido."
+    },
+    "GET_NUMBER_OF_PASSENGERS": {
+      "summary": "Numero de ocupantes actuales del vehiculo (conductor incluido).",
+      "returns": "Ocupantes actuales."
+    },
+    "GET_MAXIMUM_NUMBER_OF_PASSENGERS": {
+      "summary": "Numero maximo de ocupantes que admite el modelo del vehiculo.",
+      "returns": "Plazas totales del modelo."
+    },
+    "IS_CAR_PASSENGER_SEAT_FREE": {
+      "summary": "True si el asiento indicado esta libre.",
+      "params": {
+        "seat": "Asiento a comprobar."
+      }
+    },
+    "GET_CAR_SPEED": {
+      "summary": "Velocidad actual del vehiculo en unidades del motor (no km/h).",
+      "returns": "Modulo de la velocidad."
+    },
+    "GET_CAR_MODEL": {
+      "summary": "Modelo del vehiculo, ya resuelto como Model.",
+      "returns": "Modelo del vehiculo."
+    },
+    "IS_CAR_MODEL": {
+      "summary": "True si el vehiculo es del modelo indicado.",
+      "params": {
+        "modelId": "Modelo a comparar."
+      }
+    },
+    "SET_ALL_OCCUPANTS_OF_CAR_LEAVE_CAR": {
+      "summary": "Hace que todos los ocupantes salgan del vehiculo con la animacion normal."
+    },
+    "ADD_UPSIDEDOWN_CAR_CHECK": {
+      "summary": "Activa la comprobacion de vuelco: el juego avisa (y puede explosionar el coche) si queda boca abajo."
+    },
+    "REMOVE_UPSIDEDOWN_CAR_CHECK": {
+      "summary": "Desactiva la comprobacion de vuelco del vehiculo."
+    },
+    "SET_UPSIDEDOWN_CAR_NOT_DAMAGED": {
+      "summary": "Evita que el vehiculo reciba dano mientras esta boca abajo.",
+      "params": {
+        "state": "true para no danarlo; false para el comportamiento normal."
+      }
+    },
+    "SET_CAN_RESPRAY_CAR": {
+      "summary": "Permite o impide que el vehiculo cambie de color en una tienda de respray.",
+      "params": {
+        "changeColors": "true para permitir el cambio de color."
+      }
+    },
+    "MARK_CAR_AS_CONVOY_CAR": {
+      "summary": "Marca el vehiculo como parte de un convoy: la IA lo sigue y lo protege.",
+      "params": {
+        "state": "true para marcarlo; false para quitarlo."
+      }
+    },
+    "SET_CAR_CHANGE_LANE": {
+      "summary": "Permite o impide que el conductor cambie de carril al conducir.",
+      "params": {
+        "state": "true para permitir el cambio de carril."
+      }
+    },
+    "SET_LOAD_COLLISION_FOR_CAR_FLAG": {
+      "summary": "Activa la carga de colision del vehiculo cuando aparece. Normalmente lo hace el streaming; este flag lo fuerza.",
+      "params": {
+        "state": "true para cargar colision."
+      }
+    },
+    "SET_JAMES_CAR_ON_PATH_TO_PLAYER": {
+      "summary": "Pone el vehiculo en el camino hacia el jugador (comportamiento de la mision de James)."
+    },
+    "SET_CAR_STRAIGHT_LINE_DISTANCE": {
+      "summary": "Distancia a la que el conductor deja de seguir la carretera y va en linea recta hacia el objetivo.",
+      "params": {
+        "distance": "Distancia en unidades del mundo."
+      }
+    },
+    "SET_VEHICLE_TO_FADE_IN": {
+      "summary": "Hace aparecer el vehiculo con un fundido desde transparente hasta el alfa indicado.",
+      "params": {
+        "alpha": "Alfa final (0-255)."
+      }
+    },
+    "CLEAR_CAR_LAST_WEAPON_DAMAGE": {
+      "summary": "Olvida el ultimo dano de arma recibido por el vehiculo. Se usa antes de comprobar HasBeenDamagedByWeapon."
+    },
+    "CLOSE_ALL_CAR_DOORS": {
+      "summary": "Cierra todas las puertas del vehiculo."
+    },
+    "DISARM_CAR_BOMB": {
+      "summary": "Desactiva la bomba colocada en el vehiculo."
+    },
+    "CREATE_PLAYER": {
+      "summary": "Crea el jugador indicado en la posicion dada. Normalmente lo hace el juego al cargar partida; se usa en scripts que montan su propio escenario.",
+      "params": {
+        "playerIndex": "Indice del jugador (0 para el protagonista).",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "SET_PLAYER_COORDINATES": {
+      "summary": "Teletransporta al jugador a la posicion indicada, sin animacion. Si va en coche, se mueve el conjunto.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "GET_PLAYER_COORDINATES": {
+      "summary": "Devuelve la posicion actual del jugador.",
+      "returns": "Posicion del jugador."
+    },
+    "SET_PLAYER_HEALTH": {
+      "summary": "Fija la salud del jugador. No toca el blindaje; 0 lo mata.",
+      "params": {
+        "health": "Salud en puntos (entero)."
+      }
+    },
+    "GET_PLAYER_HEALTH": {
+      "summary": "Devuelve la salud actual del jugador.",
+      "returns": "Salud actual."
+    },
+    "ADD_SCORE": {
+      "summary": "Suma dinero al marcador del jugador. Es el ADD_SCORE de Sanny; para quitar dinero pasa un valor negativo.",
+      "params": {
+        "money": "Cantidad a sumar (negativa para restar)."
+      }
+    },
+    "STORE_SCORE": {
+      "summary": "Devuelve el dinero actual del jugador.",
+      "returns": "Dinero del jugador."
+    },
+    "ALTER_WANTED_LEVEL": {
+      "summary": "Suma o resta nivel de busqueda al jugador (con la bajada normal de estrellas).",
+      "params": {
+        "wantedLevel": "Niveles a sumar (negativo para restar)."
+      }
+    },
+    "ALTER_WANTED_LEVEL_NO_DROP": {
+      "summary": "Suma niveles de busqueda sin aplicar la bajada normal de estrellas.",
+      "params": {
+        "wantedLevel": "Niveles a sumar."
+      }
+    },
+    "STORE_WANTED_LEVEL": {
+      "summary": "Devuelve el nivel de busqueda actual del jugador.",
+      "returns": "Estrellas actuales (0-6)."
+    },
+    "IS_WANTED_LEVEL_GREATER": {
+      "summary": "True si el nivel de busqueda actual es mayor que el indicado.",
+      "params": {
+        "wantedLevel": "Nivel a comparar."
+      }
+    },
+    "GET_PLAYER_CHAR": {
+      "summary": "Devuelve el personaje que controla el jugador, ya como Ped.",
+      "returns": "Ped del jugador, o un Ped invalido si no hay partida."
+    },
+    "STORE_CAR_PLAYER_IS_IN": {
+      "summary": "Devuelve el coche en el que esta el jugador, o un handle invalido si va a pie.",
+      "returns": "Coche del jugador, o Car invalido."
+    },
+    "STORE_CAR_PLAYER_IS_IN_NO_SAVE": {
+      "summary": "Igual que StoreCarIsIn pero sin guardar la referencia en el estado del jugador.",
+      "returns": "Coche del jugador, o Car invalido."
+    },
+    "WARP_PLAYER_FROM_CAR_TO_COORD": {
+      "summary": "Saca al jugador del coche y lo coloca en la coordenada, sin animacion.",
+      "params": {
+        "x": "Coordenada X de destino.",
+        "y": "Coordenada Y de destino.",
+        "z": "Coordenada Z de destino."
+      }
+    },
+    "IS_PLAYER_IN_ANY_CAR": {
+      "summary": "True si el jugador esta dentro de cualquier vehiculo.",
+      "returns": "True si va en coche, barco, heli, avion o moto."
+    },
+    "IS_PLAYER_IN_ZONE": {
+      "summary": "True si el jugador esta en la zona de navegacion indicada (NavZoneKey).",
+      "params": {
+        "zone": "Zona de navegacion (NavZoneKey)."
+      }
+    },
+    "SET_PLAYER_DRUNKENNESS": {
+      "summary": "Aplica el efecto de borrachera al jugador: camera y control inestables.",
+      "params": {
+        "intensity": "Intensidad (0 desactiva)."
+      }
+    },
+    "MAKE_PLAYER_FIRE_PROOF": {
+      "summary": "Hace al jugador inmune al fuego.",
+      "params": {
+        "state": "true para activar la inmunidad."
+      }
+    },
+    "SET_FREE_HEALTH_CARE": {
+      "summary": "Hace que el hospital no cobre al jugador al reaparecer.",
+      "params": {
+        "state": "true para sanidad gratis."
+      }
+    },
+    "INCREASE_PLAYER_MAX_HEALTH": {
+      "summary": "Aumenta el maximo de salud del jugador en la cantidad indicada.",
+      "params": {
+        "value": "Puntos a sumar al maximo."
+      }
+    },
+    "INCREASE_PLAYER_MAX_ARMOUR": {
+      "summary": "Aumenta el maximo de blindaje del jugador en la cantidad indicada.",
+      "params": {
+        "value": "Puntos a sumar al maximo."
+      }
+    },
+    "GET_PLAYER_HEADING": {
+      "summary": "Devuelve el rumbo del jugador en grados (convencion Sanny).",
+      "returns": "Rumbo en grados."
+    },
+    "SET_PLAYER_MOOD": {
+      "summary": "Fija el estado de animo del jugador durante el tiempo indicado (afecta a sus frases y animaciones).",
+      "params": {
+        "mood": "Estado de animo (enum PlayerMood).",
+        "time": "Duracion en milisegundos."
+      }
+    },
+    "TURN_PLAYER_TO_FACE_CHAR": {
+      "summary": "Gira al jugador para mirar a un personaje, sin moverlo.",
+      "params": {
+        "char_": "Personaje al que debe mirar."
+      }
+    },
+    "IS_PLAYER_SHOOTING": {
+      "summary": "True si el jugador esta disparando en este momento."
+    },
+    "IS_PLAYER_PRESSING_HORN": {
+      "summary": "True si el jugador esta tocando el claxon."
+    },
+    "IS_PLAYER_STOPPED": {
+      "summary": "True si el jugador esta parado (a pie o en vehiculo)."
+    },
+    "SET_PLAYER_HOOKER": {
+      "summary": "Asocia una prostituta al jugador (comportamiento de la mision de la calle).",
+      "params": {
+        "hooker": "Personaje que acompaña al jugador."
+      }
+    },
+    "MAKE_PLAYER_SAFE_FOR_CUTSCENE": {
+      "summary": "Prepara al jugador para una cutscene: lo deja quieto y protegido para que la camara no lo pierda."
+    },
+    "STOP_PLAYER_LOOKING": {
+      "summary": "Detiene la busqueda automatica de objetivos del jugador."
+    },
+    "GET_GROUND_Z_FOR_3D_COORD": {
+      "summary": "Devuelve la altura del suelo en (x, y). Si no hay suelo devuelve el valor de referencia que pasa el juego.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Altura de referencia."
+      },
+      "returns": "Altura del suelo."
+    },
+    "CLEAR_AREA": {
+      "summary": "Borra una esfera del mundo: coches, personajes, objetos y particulas (segun los flags del juego).",
+      "params": {
+        "x": "Centro X.",
+        "y": "Centro Y.",
+        "z": "Centro Z.",
+        "radius": "Radio en unidades del mundo.",
+        "clearParticles": "true para borrar tambien particulas."
+      }
+    },
+    "CLEAR_AREA_OF_CARS": {
+      "summary": "Elimina todos los coches dentro de la caja indicada.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "rightTopZ": "Esquina maxima Z."
+      }
+    },
+    "CLEAR_AREA_OF_CHARS": {
+      "summary": "Elimina todos los personajes dentro de la caja indicada.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "rightTopZ": "Esquina maxima Z."
+      }
+    },
+    "IS_AREA_OCCUPIED": {
+      "summary": "True si hay algo solido, coche, personaje, objeto o particula dentro de la caja indicada.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "rightTopZ": "Esquina maxima Z.",
+        "solid": "Comprobar suelo/edificios.",
+        "car": "Comprobar coches.",
+        "char_": "Comprobar personajes.",
+        "object_": "Comprobar objetos.",
+        "particle": "Comprobar particulas."
+      }
+    },
+    "SET_CAR_DENSITY_MULTIPLIER": {
+      "summary": "Multiplica la densidad de trafico que genera el juego. 0 corta la generacion de coches.",
+      "params": {
+        "multiplier": "Factor de densidad (1 = normal)."
+      }
+    },
+    "SET_PED_DENSITY_MULTIPLIER": {
+      "summary": "Multiplica la densidad de peatones que genera el juego. 0 corta la generacion de peds.",
+      "params": {
+        "multiplier": "Factor de densidad (1 = normal)."
+      }
+    },
+    "SET_EXTRA_COLOURS": {
+      "summary": "Activa un color extra global para coches (por ejemplo, el amarillo de los taxis) con transicion opcional.",
+      "params": {
+        "color": "Indice de color extra.",
+        "fade": "true para transicion suave."
+      }
+    },
+    "CLEAR_EXTRA_COLOURS": {
+      "summary": "Quita el color extra global de coches.",
+      "params": {
+        "withFade": "true para quitar con transicion."
+      }
+    },
+    "SWITCH_WORLD_PROCESSING": {
+      "summary": "Pausa o reanuda el procesamiento del mundo (IA, fisica, trafico). No pausa el render ni los scripts.",
+      "params": {
+        "state": "true para procesar; false para congelar."
+      }
+    },
+    "SWITCH_RUBBISH": {
+      "summary": "Activa o desactiva la generacion de basura y hojas del suelo.",
+      "params": {
+        "state": "true para activar."
+      }
+    },
+    "UNLOCK_ALL_CAR_DOORS_IN_AREA": {
+      "summary": "Desbloquea las puertas de todos los coches dentro del area 2D indicada.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "topRightX": "Esquina maxima X.",
+        "topRightY": "Esquina maxima Y."
+      }
+    },
+    "CREATE_SCRIPT_ROADBLOCK": {
+      "summary": "Crea un control policial (roadblock) en la caja indicada. El juego elige el modelo y coloca los coches.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "topRightX": "Esquina maxima X.",
+        "topRightY": "Esquina maxima Y.",
+        "topRightZ": "Esquina maxima Z."
+      }
+    },
+    "CLEAR_ALL_SCRIPT_ROADBLOCKS": {
+      "summary": "Elimina todos los controles policiales creados por script."
+    },
+    "FORCE_RANDOM_PED_TYPE": {
+      "summary": "Fuerza el tipo de los peatones que genere el juego (por ejemplo, solo gángsters).",
+      "params": {
+        "pedType": "Tipo de personaje a generar."
+      }
+    },
+    "GET_RANDOM_COP_IN_AREA": {
+      "summary": "Devuelve un policia (o SWAT/FBI/ejercito/vice) aleatorio dentro del area 2D, si hay alguno.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "cop": "Incluir policia normal.",
+        "swat": "Incluir SWAT.",
+        "fbi": "Incluir FBI.",
+        "army": "Incluir ejercito.",
+        "vice": "Incluir agentes de Vice."
+      },
+      "returns": "Ped aleatorio, o un Ped invalido si no hay ninguno."
+    },
+    "GET_RANDOM_CAR_OF_TYPE_IN_AREA": {
+      "summary": "Devuelve un coche del modelo indicado dentro del area 2D.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "modelId": "Modelo a buscar."
+      },
+      "returns": "Car aleatorio del modelo, o un Car invalido."
+    },
+    "SET_ALLOW_HURRICANES": {
+      "summary": "Permite o impide que el clima genere huracanes.",
+      "params": {
+        "state": "true para permitir huracanes."
+      }
+    },
+    "SET_TONIGHTS_EVENT": {
+      "summary": "Fija el evento especial de esta noche (mensaje del scrollbar de la radio).",
+      "params": {
+        "scrollbarMessage": "Evento a mostrar."
+      }
+    },
+    "REMOVE_ALL_SCRIPT_FIRES": {
+      "summary": "Apaga todos los fuegos creados por script."
+    },
+    "REMOVE_PARTICLE_EFFECTS_IN_AREA": {
+      "summary": "Borra las particulas dentro de la caja indicada.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "rightTopZ": "Esquina maxima Z."
+      }
+    },
+    "HAS_GLASS_BEEN_SHATTERED_NEARBY": {
+      "summary": "True si se ha roto cristal recientemente cerca del punto indicado.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "IS_ANY_PICKUP_AT_COORDS": {
+      "summary": "True si hay algun pickup en la coordenada indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "ADD_SET_PIECE": {
+      "summary": "Crea un set piece de trafico (persecucion, emboscada...) entre dos puntos. Es una receta larga del motor; los argumentos son las dos lineas y los puntos de policia.",
+      "params": {
+        "type": "Tipo de set piece."
+      }
+    },
+    "CREATE_SWAT_ROPE": {
+      "summary": "Crea la cuerda de descenso de un SWAT en la posicion indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "ADD_PORN_LEAFLET_TO_RUBBISH": {
+      "summary": "Anade panfletos al sistema de basura de la calle.",
+      "params": {
+        "state": "true para activarlo."
+      }
+    },
+    "PRINT": {
+      "summary": "Muestra una clave GXT en pantalla durante el tiempo indicado. El flag controla el estilo (por ejemplo, el color de mision). Es el PRINT clasico de Sanny.",
+      "params": {
+        "key": "Clave del GXT (enum GxtKey).",
+        "time": "Duracion en milisegundos.",
+        "flag": "Estilo/flag del mensaje."
+      }
+    },
+    "PRINT_NOW": {
+      "summary": "Como Print, pero muestra el texto de inmediato sin esperar al siguiente hueco del HUD.",
+      "params": {
+        "key": "Clave del GXT.",
+        "time": "Duracion en milisegundos.",
+        "flag": "Estilo/flag del mensaje."
+      }
+    },
+    "PRINT_BIG": {
+      "summary": "Muestra una clave GXT con el estilo grande (el de MISION PASADA).",
+      "params": {
+        "key": "Clave del GXT.",
+        "time": "Duracion en milisegundos.",
+        "style": "Estilo del texto grande."
+      }
+    },
+    "PRINT_HELP_FOREVER": {
+      "summary": "Muestra una caja de ayuda que no se cierra sola hasta que se limpia con ClearHelp.",
+      "params": {
+        "key": "Clave del GXT con el texto de ayuda."
+      }
+    },
+    "PRINT_WITH_NUMBER": {
+      "summary": "Muestra una clave GXT sustituyendo su primer hueco por un numero.",
+      "params": {
+        "key": "Clave del GXT.",
+        "num": "Numero a insertar.",
+        "duration": "Duracion en milisegundos.",
+        "flag": "Estilo/flag del mensaje."
+      }
+    },
+    "DISPLAY_TEXT": {
+      "summary": "Dibuja una clave GXT en una posicion libre de la pantalla (no es el mensaje central de Print).",
+      "params": {
+        "offsetLeft": "Posicion horizontal en pixeles.",
+        "offsetTop": "Posicion vertical en pixeles.",
+        "key": "Clave del GXT."
+      }
+    },
+    "DISPLAY_TEXT_WITH_NUMBER": {
+      "summary": "Como DisplayText, sustituyendo el primer hueco de la clave por un numero.",
+      "params": {
+        "offsetLeft": "Posicion horizontal en pixeles.",
+        "offsetTop": "Posicion vertical en pixeles.",
+        "key": "Clave del GXT.",
+        "num": "Numero a insertar."
+      }
+    },
+    "CLEAR_PRINTS": {
+      "summary": "Borra todos los mensajes de texto en pantalla, grandes y pequenos."
+    },
+    "CLEAR_SMALL_PRINTS": {
+      "summary": "Borra solo los mensajes pequenos; deja los grandes."
+    },
+    "CLEAR_THIS_PRINT": {
+      "summary": "Borra el mensaje asociado a una clave GXT concreta.",
+      "params": {
+        "key": "Clave del GXT a borrar."
+      }
+    },
+    "SET_TEXT_COLOUR": {
+      "summary": "Fija el color de los siguientes textos dibujados con comandos de texto.",
+      "params": {
+        "red": "Canal rojo (0-255).",
+        "green": "Canal verde (0-255).",
+        "blue": "Canal azul (0-255).",
+        "alpha": "Canal alfa (0-255)."
+      }
+    },
+    "SET_TEXT_SCALE": {
+      "summary": "Fija la escala del texto dibujado con comandos de texto.",
+      "params": {
+        "widthScale": "Escala horizontal.",
+        "heightScale": "Escala vertical."
+      }
+    },
+    "SET_TEXT_CENTRE": {
+      "summary": "Hace que el texto se centre horizontalmente en la pantalla.",
+      "params": {
+        "state": "true para centrar."
+      }
+    },
+    "SET_TEXT_WRAPX": {
+      "summary": "Fija el ancho maximo antes de que el texto salte de linea.",
+      "params": {
+        "width": "Ancho de corte en pixeles."
+      }
+    },
+    "USE_TEXT_COMMANDS": {
+      "summary": "Activa el sistema de comandos de texto (necesario en algunas versiones antes de usar SetTextColour, SetTextScale, etc.).",
+      "params": {
+        "state": "true para activarlo."
+      }
+    },
+    "LOAD_MISSION_TEXT": {
+      "summary": "Carga una tabla de textos de mision (GXT) para poder usar sus claves.",
+      "params": {
+        "tableName": "Nombre de la tabla (maximo 7 caracteres)."
+      }
+    },
+    "DISPLAY_RADAR": {
+      "summary": "Muestra u oculta el radar y el mapa.",
+      "params": {
+        "state": "true para mostrarlo; false para ocultarlo."
+      }
+    },
+    "DISPLAY_ONSCREEN_TIMER": {
+      "summary": "Muestra un temporizador en pantalla. El id debe ser un entero estable: se usa para actualizarlo o quitarlo.",
+      "params": {
+        "timer": "Identificador del temporizador.",
+        "direction": "Cuenta atras o cuenta adelante."
+      }
+    },
+    "DISPLAY_ONSCREEN_TIMER_WITH_STRING": {
+      "summary": "Muestra un temporizador con una etiqueta GXT al lado.",
+      "params": {
+        "timer": "Identificador del temporizador.",
+        "direction": "Cuenta atras o cuenta adelante.",
+        "text": "Clave GXT de la etiqueta."
+      }
+    },
+    "CLEAR_ONSCREEN_TIMER": {
+      "summary": "Quita un temporizador de pantalla.",
+      "params": {
+        "timer": "Identificador del temporizador."
+      }
+    },
+    "DISPLAY_ONSCREEN_COUNTER": {
+      "summary": "Muestra un contador en pantalla con el estilo indicado.",
+      "params": {
+        "counter": "Identificador del contador.",
+        "display": "Estilo de visualizacion (enum CounterDisplay)."
+      }
+    },
+    "DISPLAY_ONSCREEN_COUNTER_WITH_STRING": {
+      "summary": "Muestra un contador con una etiqueta GXT al lado.",
+      "params": {
+        "counter": "Identificador del contador.",
+        "display": "Estilo de visualizacion.",
+        "text": "Clave GXT de la etiqueta."
+      }
+    },
+    "DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING": {
+      "summary": "Muestra un contador en una ranura concreta (varios contadores a la vez) con etiqueta GXT.",
+      "params": {
+        "counter": "Identificador del contador.",
+        "display": "Estilo de visualizacion.",
+        "slot": "Ranura de pantalla.",
+        "text": "Clave GXT de la etiqueta."
+      }
+    },
+    "CLEAR_ONSCREEN_COUNTER": {
+      "summary": "Quita un contador de pantalla.",
+      "params": {
+        "counter": "Identificador del contador."
+      }
+    },
+    "DRAW_RECT": {
+      "summary": "Dibuja un rectangulo de color en coordenadas de pantalla. Es la base de las barras y paneles de un HUD propio.",
+      "params": {
+        "x": "Posicion X en pixeles.",
+        "y": "Posicion Y en pixeles.",
+        "width": "Ancho en pixeles.",
+        "height": "Alto en pixeles.",
+        "r": "Canal rojo (0-255).",
+        "g": "Canal verde (0-255).",
+        "b": "Canal azul (0-255).",
+        "a": "Canal alfa (0-255)."
+      }
+    },
+    "DRAW_SPRITE": {
+      "summary": "Dibuja un sprite de textura previamente cargado con Txd.LoadSprite.",
+      "params": {
+        "spriteSlot": "Ranura donde se cargo el sprite.",
+        "offsetLeft": "Posicion X en pixeles.",
+        "offsetTop": "Posicion Y en pixeles.",
+        "width": "Ancho en pixeles.",
+        "height": "Alto en pixeles.",
+        "r": "Canal rojo.",
+        "g": "Canal verde.",
+        "b": "Canal azul.",
+        "a": "Canal alfa."
+      }
+    },
+    "SWITCH_WIDESCREEN": {
+      "summary": "Activa o desactiva las bandas negras de pantalla ancha.",
+      "params": {
+        "state": "true para activar el widescreen."
+      }
+    },
+    "FLASH_HUD_OBJECT": {
+      "summary": "Hace parpadear un elemento del HUD (dinero, salud, arma...) como aviso.",
+      "params": {
+        "object_": "Elemento del HUD (enum HudObject)."
+      }
+    },
+    "WANTED_STARS_ARE_FLASHING": {
+      "summary": "True si las estrellas de busqueda estan parpadeando.",
+      "returns": "True si parpadean."
+    },
+    "SET_SPRITES_DRAW_BEFORE_FADE": {
+      "summary": "Dibuja los sprites antes del fundido de pantalla, para que el fundido no los tape.",
+      "params": {
+        "state": "true para dibujarlos antes del fade."
+      }
+    },
+    "LOAD_SPLASH_SCREEN": {
+      "summary": "Carga una pantalla de presentacion (splash) desde un TXD.",
+      "params": {
+        "txdName": "Nombre del TXD (maximo 7 caracteres)."
+      }
+    },
+    "REQUEST_MODEL": {
+      "summary": "Pide al streaming un modelo sin esperar a que cargue. Dentro de un Script usa mejor Streaming.LoadModel, que espera.",
+      "params": {
+        "modelId": "Modelo a pedir."
+      }
+    },
+    "MARK_MODEL_AS_NO_LONGER_NEEDED": {
+      "summary": "Libera la referencia del modelo para que el streaming pueda descargarlo cuando haga sitio.",
+      "params": {
+        "modelId": "Modelo a liberar."
+      }
+    },
+    "LOAD_ALL_MODELS_NOW": {
+      "summary": "Fuerza la carga inmediata de todos los modelos pedidos. Es bloqueante: no lo uses cada frame; para eso esta Streaming.LoadModel."
+    },
+    "IS_MODEL_AVAILABLE": {
+      "summary": "True si el modelo esta disponible para usarse ahora mismo (cargado o en memoria).",
+      "params": {
+        "modelId": "Modelo a comprobar."
+      }
+    },
+    "LOAD_SCENE": {
+      "summary": "Carga la escena (edificios y colisiones) alrededor de la posicion indicada. Util antes de teletransportar al jugador.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "REQUEST_COLLISION": {
+      "summary": "Pide la colision de la zona indicada para que el jugador no caiga a traves del suelo.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y."
+      }
+    },
+    "SWITCH_STREAMING": {
+      "summary": "Pausa o reanuda el streaming de modelos. Con false el juego deja de cargar y descargar recursos.",
+      "params": {
+        "state": "true para activar el streaming."
+      }
+    },
+    "REQUEST_ANIMATION": {
+      "summary": "Pide un fichero de animacion (IFP) sin esperar a que cargue.",
+      "params": {
+        "animationFile": "Nombre del IFP."
+      }
+    },
+    "HAS_ANIMATION_LOADED": {
+      "summary": "True si el fichero de animacion ya esta cargado.",
+      "params": {
+        "animationFile": "Nombre del IFP."
+      }
+    },
+    "REMOVE_ANIMATION": {
+      "summary": "Libera un fichero de animacion para que el streaming pueda descargarlo.",
+      "params": {
+        "animationFile": "Nombre del IFP."
+      }
+    },
+    "LOAD_SPECIAL_CHARACTER": {
+      "summary": "Carga un modelo de personaje especial (sin .ide) en una ranura. Es como se cargan los modelos de cutscene.",
+      "params": {
+        "slotId": "Ranura especial (0-4).",
+        "modelName": "Nombre del modelo."
+      }
+    },
+    "HAS_SPECIAL_CHARACTER_LOADED": {
+      "summary": "True si el personaje especial de la ranura ya esta cargado.",
+      "params": {
+        "slotId": "Ranura especial."
+      }
+    },
+    "UNLOAD_SPECIAL_CHARACTER": {
+      "summary": "Libera el personaje especial de la ranura.",
+      "params": {
+        "slotId": "Ranura especial."
+      }
+    },
+    "LOAD_SPECIAL_MODEL": {
+      "summary": "Carga un modelo especial (sin .ide) en la ranura indicada, para cutscenes u objetos unicos.",
+      "params": {
+        "cutsceneModelId": "Modelo base de la ranura.",
+        "modelName": "Nombre del modelo especial."
+      }
+    },
+    "SET_AREA_VISIBLE": {
+      "summary": "Hace visible un interior concreto (carga su geometria y su mundo).",
+      "params": {
+        "areaId": "Interior a mostrar."
+      }
+    },
+    "DO_FADE": {
+      "summary": "Hace un fundido de pantalla en la direccion indicada.",
+      "params": {
+        "time": "Duracion en milisegundos.",
+        "direction": "Entrar o salir del fundido."
+      }
+    },
+    "GET_DEBUG_CAMERA_COORDINATES": {
+      "summary": "Devuelve la posicion actual de la camara (incluida la de debug).",
+      "returns": "Posicion de la camara."
+    },
+    "GET_DEBUG_CAMERA_POINT_AT": {
+      "summary": "Devuelve el punto al que mira la camara.",
+      "returns": "Punto de mira."
+    },
+    "GET_FADING_STATUS": {
+      "summary": "True si la pantalla esta en medio de un fundido.",
+      "returns": "True durante el fade."
+    },
+    "IS_POINT_ON_SCREEN": {
+      "summary": "True si el punto del mundo cae dentro de la pantalla (con el radio de margen indicado).",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "radius": "Margen en unidades del mundo."
+      }
+    },
+    "POINT_CAMERA_AT_CAR": {
+      "summary": "Hace que la camara mire al vehiculo con el modo y el estilo de cambio indicados.",
+      "params": {
+        "vehicle": "Vehiculo al que mirar.",
+        "mode": "Modo de camara.",
+        "switchStyle": "Como se hace la transicion."
+      }
+    },
+    "POINT_CAMERA_AT_CHAR": {
+      "summary": "Hace que la camara mire al personaje.",
+      "params": {
+        "char_": "Personaje al que mirar.",
+        "mode": "Modo de camara.",
+        "switchStyle": "Como se hace la transicion."
+      }
+    },
+    "POINT_CAMERA_AT_PLAYER": {
+      "summary": "Hace que la camara mire al jugador.",
+      "params": {
+        "player": "Jugador al que mirar.",
+        "mode": "Modo de camara.",
+        "switchStyle": "Como se hace la transicion."
+      }
+    },
+    "POINT_CAMERA_AT_POINT": {
+      "summary": "Hace que la camara mire a un punto del mundo.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "switchStyle": "Como se hace la transicion."
+      }
+    },
+    "RESTORE_CAMERA_JUMPCUT": {
+      "summary": "Devuelve la camara al modo normal despues de un salto o una camara fija."
+    },
+    "SET_CAMERA_BEHIND_PLAYER": {
+      "summary": "Coloca la camara detras del jugador."
+    },
+    "SET_FADING_COLOUR": {
+      "summary": "Fija el color del fundido de pantalla.",
+      "params": {
+        "r": "Canal rojo.",
+        "g": "Canal verde.",
+        "b": "Canal azul."
+      }
+    },
+    "SET_FIXED_CAMERA_POSITION": {
+      "summary": "Fija la camara en una posicion, mirando en la direccion del vector indicado.",
+      "params": {
+        "x": "Posicion X.",
+        "y": "Posicion Y.",
+        "z": "Posicion Z.",
+        "upVecOffsetX": "Componente X del vector de mirada.",
+        "upVecOffsetY": "Componente Y del vector de mirada.",
+        "upVecOffsetZ": "Componente Z del vector de mirada."
+      }
+    },
+    "SET_GENERATE_CARS_AROUND_CAMERA": {
+      "summary": "Activa la generacion de trafico alrededor de la camara en vez de alrededor del jugador.",
+      "params": {
+        "state": "true para generar alrededor de la camara."
+      }
+    },
+    "SET_CAMERA_IN_FRONT_OF_PLAYER": {
+      "summary": "Coloca la camara delante del jugador (plano frontal)."
+    },
+    "SET_INTERPOLATION_PARAMETERS": {
+      "summary": "Ajusta la interpolacion de la camara: cuanto tarda en dejar de moverse y en alcanzar el objetivo.",
+      "params": {
+        "interpolationToStopMoving": "Umbral para detener el movimiento.",
+        "time": "Tiempo de interpolacion en milisegundos."
+      }
+    },
+    "SWITCH_LIFT_CAMERA": {
+      "summary": "Activa la camara especial de ascensor.",
+      "params": {
+        "state": "true para activarla."
+      }
+    },
+    "SWITCH_SECURITY_CAMERA": {
+      "summary": "Activa la camara de seguridad (vision de vigilancia).",
+      "params": {
+        "state": "true para activarla."
+      }
+    },
+    "ADD_BLIP_FOR_CAR": {
+      "summary": "Anade un blip que sigue al vehiculo. El color y el estilo son los por defecto del juego.",
+      "params": {
+        "vehicle": "Vehiculo a marcar."
+      },
+      "returns": "Blip creado; guardalo para quitarlo con Remove."
+    },
+    "ADD_BLIP_FOR_CAR_OLD": {
+      "summary": "Anade un blip al vehiculo con color y visualizacion explicitos (la variante antigua del opcode).",
+      "params": {
+        "vehicle": "Vehiculo a marcar.",
+        "color": "Color del blip.",
+        "display": "Donde se muestra (radar, mapa o ambos)."
+      }
+    },
+    "ADD_BLIP_FOR_CHAR": {
+      "summary": "Anade un blip que sigue al personaje.",
+      "params": {
+        "char_": "Personaje a marcar."
+      },
+      "returns": "Blip creado."
+    },
+    "ADD_BLIP_FOR_CHAR_OLD": {
+      "summary": "Anade un blip al personaje con color y visualizacion explicitos.",
+      "params": {
+        "char_": "Personaje a marcar.",
+        "color": "Color del blip.",
+        "display": "Donde se muestra."
+      }
+    },
+    "ADD_BLIP_FOR_CONTACT_POINT": {
+      "summary": "Anade el blip de un punto de contacto (el icono de mision) en la coordenada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "ADD_BLIP_FOR_COORD": {
+      "summary": "Anade un blip fijo en una coordenada del mapa.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      },
+      "returns": "Blip creado."
+    },
+    "ADD_BLIP_FOR_COORD_OLD": {
+      "summary": "Anade un blip fijo con color y visualizacion explicitos (variante antigua).",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "colour": "Color del blip.",
+        "display": "Donde se muestra."
+      }
+    },
+    "ADD_BLIP_FOR_OBJECT": {
+      "summary": "Anade un blip que sigue a un objeto del mapa.",
+      "params": {
+        "object_": "Objeto a marcar."
+      }
+    },
+    "ADD_BLIP_FOR_PICKUP": {
+      "summary": "Anade un blip que sigue a un pickup.",
+      "params": {
+        "pickup": "Pickup a marcar."
+      }
+    },
+    "ADD_SHORT_RANGE_SPRITE_BLIP_FOR_CONTACT_POINT": {
+      "summary": "Anade un sprite de radar de corto alcance a un punto de contacto.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "sprite": "Sprite del radar."
+      }
+    },
+    "ADD_SHORT_RANGE_SPRITE_BLIP_FOR_COORD": {
+      "summary": "Anade un sprite de radar de corto alcance en una coordenada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "sprite": "Sprite del radar."
+      }
+    },
+    "ADD_SPRITE_BLIP_FOR_CONTACT_POINT": {
+      "summary": "Anade un sprite de radar a un punto de contacto.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "sprite": "Sprite del radar."
+      }
+    },
+    "ADD_SPRITE_BLIP_FOR_COORD": {
+      "summary": "Anade un sprite de radar en una coordenada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "sprite": "Sprite del radar."
+      }
+    },
+    "CHANGE_BLIP_COLOUR": {
+      "summary": "Cambia el color de un blip existente.",
+      "params": {
+        "color": "Nuevo color."
+      }
+    },
+    "CHANGE_BLIP_DISPLAY": {
+      "summary": "Cambia donde se muestra un blip (radar, mapa o ambos).",
+      "params": {
+        "display": "Nueva visualizacion."
+      }
+    },
+    "CHANGE_BLIP_SCALE": {
+      "summary": "Cambia el tamano de un blip.",
+      "params": {
+        "size": "Nuevo tamano."
+      }
+    },
+    "DIM_BLIP": {
+      "summary": "Atenua o restaura el brillo de un blip.",
+      "params": {
+        "state": "true para atenuarlo."
+      }
+    },
+    "GET_GAME_TIMER": {
+      "summary": "Milisegundos desde que arranco la partida. Es el reloj que usan las misiones; no salta al cargar.",
+      "returns": "Tiempo de juego en milisegundos."
+    },
+    "GET_MINUTES_TO_TIME_OF_DAY": {
+      "summary": "Minutos que faltan para llegar a la hora indicada.",
+      "params": {
+        "hours": "Hora objetivo (0-23).",
+        "minutes": "Minuto objetivo (0-59)."
+      }
+    },
+    "GET_TIME_OF_DAY": {
+      "summary": "Devuelve la hora y los minutos actuales del reloj del juego.",
+      "params": {
+        "hours": "Recibe la hora (0-23).",
+        "minutes": "Recibe los minutos (0-59)."
+      }
+    },
+    "SET_TIME_OF_DAY": {
+      "summary": "Fija la hora del reloj del juego. Afecta a la iluminacion y a los horarios de las misiones.",
+      "params": {
+        "hours": "Hora (0-23).",
+        "minutes": "Minutos (0-59)."
+      }
+    },
+    "IS_PC_VERSION": {
+      "summary": "True si el ejecutable es la version de PC (no la de consola).",
+      "returns": "True en la version de PC."
+    },
+    "IS_FRENCH_GAME": {
+      "summary": "True si el juego esta configurado en frances.",
+      "returns": "True para la version francesa."
+    },
+    "IS_GERMAN_GAME": {
+      "summary": "True si el juego esta configurado en aleman.",
+      "returns": "True para la version alemana."
+    },
+    "IS_AUSTRALIAN_GAME": {
+      "summary": "True si el juego es la version australiana (censurada).",
+      "returns": "True para la version australiana."
+    },
+    "ARE_MEASUREMENTS_IN_METRES": {
+      "summary": "True si el juego usa metros en vez de pies en las distancias que muestra.",
+      "returns": "True si usa metros."
+    },
+    "GET_COLLECTABLE1S_COLLECTED": {
+      "summary": "Numero de coleccionables (paquetes ocultos) recogidos.",
+      "returns": "Coleccionables recogidos."
+    },
+    "HAS_SAVE_GAME_FINISHED": {
+      "summary": "True si la partida cargada ya estaba terminada. En partida nueva el opcode devuelve True, asi que no lo uses como prueba de final."
+    },
+    "ACTIVATE_SAVE_MENU": {
+      "summary": "Abre el menu de guardado del juego."
+    },
+    "ARE_ANY_CAR_CHEATS_ACTIVATED": {
+      "summary": "True si el jugador ha activado algun truco de coches.",
+      "returns": "True si hay trucos de coche activos."
+    },
+    "CLEAR_THREAT_FOR_PED_TYPE": {
+      "summary": "Quita la amenaza asignada a un tipo de personaje.",
+      "params": {
+        "type": "Tipo de personaje.",
+        "threatMask": "Mascara de amenazas a quitar."
+      }
+    },
+    "SET_THREAT_FOR_PED_TYPE": {
+      "summary": "Hace que un tipo de personaje considere amenaza a otro (mascara de bits).",
+      "params": {
+        "type": "Tipo de personaje.",
+        "threatMask": "Mascara de amenazas."
+      }
+    },
+    "CREATE_COLLECTABLE1": {
+      "summary": "Crea un coleccionable (paquete oculto) en la posicion indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "SET_COLLECTABLE1_TOTAL": {
+      "summary": "Fija el total de coleccionables de la partida.",
+      "params": {
+        "amount": "Total de coleccionables."
+      }
+    },
+    "SET_ALL_CARS_CAN_BE_DAMAGED": {
+      "summary": "Permite o impide que todos los coches reciban dano.",
+      "params": {
+        "state": "true para permitir dano."
+      }
+    },
+    "SET_ALL_TAXIS_HAVE_NITRO": {
+      "summary": "Hace que todos los taxis tengan nitro.",
+      "params": {
+        "state": "true para activarlo."
+      }
+    },
+    "SET_CHARS_CHATTING": {
+      "summary": "Hace que dos personajes mantengan una conversacion durante el tiempo indicado.",
+      "params": {
+        "char1": "Primer personaje.",
+        "char2": "Segundo personaje.",
+        "duration": "Duracion en milisegundos."
+      }
+    },
+    "SET_EVERYONE_IGNORE_PLAYER": {
+      "summary": "Hace que todos los personajes ignoren al jugador.",
+      "params": {
+        "player": "Jugador afectado.",
+        "state": "true para ignorarlo."
+      }
+    },
+    "SET_PLAYER_IS_IN_STADIUM": {
+      "summary": "Marca al jugador como si estuviera en el estadio (cambia el comportamiento de la ciudad).",
+      "params": {
+        "state": "true para activarlo."
+      }
+    },
+    "SET_MAX_WANTED_LEVEL": {
+      "summary": "Fija el nivel maximo de busqueda permitido.",
+      "params": {
+        "wantedLevel": "Maximo de estrellas."
+      }
+    },
+    "SET_POLICE_IGNORE_PLAYER": {
+      "summary": "Hace que la policia ignore al jugador.",
+      "params": {
+        "player": "Jugador afectado.",
+        "state": "true para ignorarlo."
+      }
+    },
+    "SET_RIOT_INTENSITY": {
+      "summary": "Fija la intensidad de los disturbios de la ciudad.",
+      "params": {
+        "level": "Intensidad (0 desactiva)."
+      }
+    },
+    "SET_WANTED_MULTIPLIER": {
+      "summary": "Multiplica lo rapido que sube el nivel de busqueda.",
+      "params": {
+        "multiplier": "Factor (1 = normal)."
+      }
+    },
+    "SET_FREE_RESPRAYS": {
+      "summary": "Hace que las reparaciones y pinturas en talleres sean gratis.",
+      "params": {
+        "state": "true para gratis."
+      }
+    },
+    "SET_PROPERTY_AS_OWNED": {
+      "summary": "Marca una propiedad como comprada por el jugador.",
+      "params": {
+        "propertyIndex": "Propiedad a marcar."
+      }
+    },
+    "GET_PROGRESS_PERCENTAGE": {
+      "summary": "Porcentaje de progreso de la partida.",
+      "returns": "Progreso (0-100)."
+    },
+    "PLAYER_MADE_PROGRESS": {
+      "summary": "Suma progreso a la partida (porcentaje interno).",
+      "params": {
+        "progress": "Progreso a sumar."
+      }
+    },
+    "REGISTER_MISSION_PASSED": {
+      "summary": "Registra una mision superada en las estadisticas y muestra su clave GXT.",
+      "params": {
+        "key": "Clave GXT de la mision."
+      }
+    },
+    "ADD_MONEY_SPENT_ON_WEAPONS": {
+      "summary": "Suma al contador de dinero gastado en armas.",
+      "params": {
+        "amount": "Cantidad gastada."
+      }
+    },
+    "ADD_MONEY_SPENT_ON_CLOTHES": {
+      "summary": "Suma al contador de dinero gastado en ropa.",
+      "params": {
+        "amount": "Cantidad gastada."
+      }
+    },
+    "ADD_MONEY_SPENT_ON_PROPERTY": {
+      "summary": "Suma al contador de dinero gastado en propiedades.",
+      "params": {
+        "amount": "Cantidad gastada."
+      }
+    },
+    "ADD_PIZZAS_DELIVERED": {
+      "summary": "Suma pizzas entregadas al contador de reparto.",
+      "params": {
+        "num": "Pizzas a sumar."
+      }
+    },
+    "ADD_ICE_CREAMS_SOLD": {
+      "summary": "Suma helados vendidos al contador del camion de helados.",
+      "params": {
+        "num": "Helados a sumar."
+      }
+    },
+    "REGISTER_JUMP_DISTANCE": {
+      "summary": "Registra la distancia de un salto acrobatico.",
+      "params": {
+        "distance": "Distancia del salto."
+      }
+    },
+    "REGISTER_JUMP_HEIGHT": {
+      "summary": "Registra la altura de un salto acrobatico.",
+      "params": {
+        "height": "Altura del salto."
+      }
+    },
+    "REGISTER_JUMP_FLIPS": {
+      "summary": "Registra el numero de giros de un salto.",
+      "params": {
+        "flips": "Giros completados."
+      }
+    },
+    "REGISTER_JUMP_SPINS": {
+      "summary": "Registra el numero de vueltas de un salto.",
+      "params": {
+        "spins": "Vueltas completadas."
+      }
+    },
+    "REGISTER_JUMP_STUNT": {
+      "summary": "Registra un tipo de acrobacia (enum StuntType).",
+      "params": {
+        "stunt": "Tipo de acrobacia."
+      }
+    },
+    "REGISTER_UNIQUE_JUMP_FOUND": {
+      "summary": "Marca un salto unico como encontrado."
+    },
+    "REGISTER_HIGHEST_SCORE": {
+      "summary": "Guarda la mejor puntuacion de una actividad.",
+      "params": {
+        "statId": "Identificador de la actividad.",
+        "value": "Puntuacion."
+      }
+    },
+    "REGISTER_FASTEST_TIME": {
+      "summary": "Guarda el mejor tiempo de una actividad.",
+      "params": {
+        "id": "Identificador de la actividad.",
+        "value": "Tiempo en milisegundos."
+      }
+    },
+    "REGISTER_BEST_POSITION": {
+      "summary": "Guarda la mejor posicion de una carrera.",
+      "params": {
+        "id": "Identificador de la carrera.",
+        "position": "Posicion final."
+      }
+    },
+    "REGISTER_MISSION_GIVEN": {
+      "summary": "Suma una mision ofrecida al contador de estadisticas."
+    },
+    "REGISTER_ODDJOB_MISSION_PASSED": {
+      "summary": "Suma una mision secundaria superada al contador."
+    },
+    "REGISTER_LIFE_SAVED": {
+      "summary": "Suma una vida salvada al contador de ambulancia."
+    },
+    "REGISTER_CRIMINAL_CAUGHT": {
+      "summary": "Suma un criminal capturado al contador de vigilante."
+    },
+    "REGISTER_FIRE_EXTINGUISHED": {
+      "summary": "Suma un fuego apagado al contador de bomberos."
+    },
+    "REGISTER_PASSENGER_DROPPED_OFF_TAXI": {
+      "summary": "Suma un pasajero llevado al contador de taxi."
+    },
+    "REGISTER_MONEY_MADE_TAXI": {
+      "summary": "Suma dinero ganado al contador de taxi.",
+      "params": {
+        "cashAmount": "Dinero ganado."
+      }
+    },
+    "REGISTER_AMBULANCE_LEVEL": {
+      "summary": "Guarda el mejor nivel de ambulancia alcanzado.",
+      "params": {
+        "highestLevel": "Nivel maximo."
+      }
+    },
+    "REGISTER_FIRE_LEVEL": {
+      "summary": "Guarda el mejor nivel de bomberos alcanzado.",
+      "params": {
+        "highestLevel": "Nivel maximo."
+      }
+    },
+    "REGISTER_VIGILANTE_LEVEL": {
+      "summary": "Guarda el mejor nivel de vigilante alcanzado.",
+      "params": {
+        "highestLevel": "Nivel maximo."
+      }
+    },
+    "SET_LONGEST_TIME_IN_BLOOD_RING": {
+      "summary": "Guarda el mejor tiempo en el Blood Ring.",
+      "params": {
+        "timeInSec": "Tiempo en segundos."
+      }
+    },
+    "SET_TOTAL_NUMBER_OF_MISSIONS": {
+      "summary": "Fija el total de misiones de la partida (para el porcentaje).",
+      "params": {
+        "numMissions": "Total de misiones."
+      }
+    },
+    "SET_TOTAL_NUMBER_OF_KILL_FRENZIES": {
+      "summary": "Fija el total de kill frenzies de la partida.",
+      "params": {
+        "total": "Total de kill frenzies."
+      }
+    },
+    "CREATE_OBJECT": {
+      "summary": "Crea un objeto del modelo en la posicion, con el offset por defecto del opcode. El modelo debe estar cargado.",
+      "params": {
+        "modelId": "Modelo del objeto.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      },
+      "returns": "Handle del objeto; se registra en el MissionScope."
+    },
+    "CREATE_OBJECT_NO_OFFSET": {
+      "summary": "Crea un objeto sin aplicar el offset por defecto: aparece exactamente en la coordenada.",
+      "params": {
+        "modelId": "Modelo del objeto.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "SET_OBJECT_COORDINATES": {
+      "summary": "Teletransporta el objeto a la posicion indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "GET_OBJECT_COORDINATES": {
+      "summary": "Devuelve la posicion actual del objeto.",
+      "returns": "Posicion del objeto."
+    },
+    "SET_OBJECT_HEADING": {
+      "summary": "Fija el rumbo del objeto en grados.",
+      "params": {
+        "heading": "Rumbo en grados."
+      }
+    },
+    "GET_OBJECT_HEADING": {
+      "summary": "Devuelve el rumbo del objeto en grados.",
+      "returns": "Rumbo en grados."
+    },
+    "SET_OBJECT_VELOCITY": {
+      "summary": "Fija la velocidad del objeto en los tres ejes. Se usa para lanzarlo o moverlo con fisica.",
+      "params": {
+        "xSpeed": "Velocidad X.",
+        "ySpeed": "Velocidad Y.",
+        "zSpeed": "Velocidad Z."
+      }
+    },
+    "ADD_TO_OBJECT_VELOCITY": {
+      "summary": "Suma velocidad al objeto en los tres ejes (impulso).",
+      "params": {
+        "x": "Impulso X.",
+        "y": "Impulso Y.",
+        "z": "Impulso Z."
+      }
+    },
+    "FREEZE_OBJECT_POSITION": {
+      "summary": "Congela o libera la posicion del objeto.",
+      "params": {
+        "state": "true para congelarlo."
+      }
+    },
+    "ROTATE_OBJECT": {
+      "summary": "Gira el objeto de un angulo a otro, con comprobacion de colision opcional.",
+      "params": {
+        "fromAngle": "Angulo inicial.",
+        "toAngle": "Angulo final.",
+        "collisionCheck": "true para comprobar colisiones."
+      }
+    },
+    "SLIDE_OBJECT": {
+      "summary": "Desliza el objeto hacia una posicion con la velocidad indicada, comprobando colisiones.",
+      "params": {
+        "posX": "Destino X.",
+        "posY": "Destino Y.",
+        "posZ": "Destino Z.",
+        "speedX": "Velocidad X.",
+        "speedY": "Velocidad Y.",
+        "speedZ": "Velocidad Z.",
+        "collisionCheck": "true para comprobar colisiones."
+      }
+    },
+    "PLACE_OBJECT_RELATIVE_TO_CAR": {
+      "summary": "Coloca el objeto en un desplazamiento local respecto al coche (por ejemplo, un cartel en el techo).",
+      "params": {
+        "vehicle": "Coche de referencia.",
+        "xOffset": "Desplazamiento lateral.",
+        "yOffset": "Desplazamiento longitudinal.",
+        "zOffset": "Desplazamiento vertical."
+      }
+    },
+    "SET_OBJECT_ROTATION": {
+      "summary": "Fija la rotacion del objeto en los tres ejes (grados).",
+      "params": {
+        "x": "Rotacion X.",
+        "y": "Rotacion Y.",
+        "z": "Rotacion Z."
+      }
+    },
+    "LOCATE_OBJECT_3D": {
+      "summary": "True si el objeto esta dentro de la caja 3D indicada.",
+      "params": {
+        "x": "Centro X.",
+        "y": "Centro Y.",
+        "z": "Centro Z.",
+        "xRadius": "Radio X.",
+        "yRadius": "Radio Y.",
+        "zRadius": "Radio Z.",
+        "drawSphere": "true para dibujar la caja de depuracion."
+      }
+    },
+    "IS_OBJECT_IN_AREA_3D": {
+      "summary": "True si el objeto esta dentro de la caja 3D definida por las dos esquinas.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "rightTopZ": "Esquina maxima Z."
+      }
+    },
+    "HAS_OBJECT_COLLIDED_WITH_ANYTHING": {
+      "summary": "True si el objeto ha chocado con algo desde la ultima comprobacion."
+    },
+    "MAKE_OBJECT_TARGETTABLE": {
+      "summary": "Hace que el objeto pueda ser fijado como objetivo por la IA y el jugador."
+    },
+    "SET_OBJECT_RECORDS_COLLISIONS": {
+      "summary": "Activa o desactiva el registro de colisiones del objeto.",
+      "params": {
+        "state": "true para registrar colisiones."
+      }
+    },
+    "DONT_REMOVE_OBJECT": {
+      "summary": "Evita que el juego borre el objeto al alejarse."
+    },
+    "SET_OBJECT_AREA_VISIBLE": {
+      "summary": "Hace visible el interior al que pertenece el objeto.",
+      "params": {
+        "areaId": "Interior a mostrar."
+      }
+    },
+    "SORT_OUT_OBJECT_COLLISION_WITH_CAR": {
+      "summary": "Resuelve la colision del objeto con el coche indicado (lo separa para que no se solapen).",
+      "params": {
+        "handle": "Coche con el que resolver la colision."
+      }
+    },
+    "GET_OFFSET_FROM_OBJECT_IN_WORLD_COORDS": {
+      "summary": "Convierte un desplazamiento local del objeto a coordenadas del mundo.",
+      "params": {
+        "xOffset": "Desplazamiento lateral.",
+        "yOffset": "Desplazamiento longitudinal.",
+        "zOffset": "Desplazamiento vertical."
+      }
+    },
+    "CREATE_PICKUP": {
+      "summary": "Crea un pickup del modelo y tipo indicados. El modelo debe estar cargado.",
+      "params": {
+        "modelId": "Modelo del objeto que se recoge.",
+        "pickupType": "Tipo de pickup (arma, salud, dinero...).",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "CREATE_PICKUP_WITH_AMMO": {
+      "summary": "Crea un pickup de arma con la municion indicada.",
+      "params": {
+        "modelId": "Modelo del arma.",
+        "pickupType": "Tipo de pickup.",
+        "ammo": "Municion que entrega.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "CREATE_MONEY_PICKUP": {
+      "summary": "Crea un pickup de dinero con la cantidad indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "cashAmount": "Dinero que entrega."
+      }
+    },
+    "CREATE_CLOTHES_PICKUP": {
+      "summary": "Crea un pickup de ropa (cambio de modelo del jugador).",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "type": "Conjunto de ropa."
+      }
+    },
+    "CREATE_PROTECTION_PICKUP": {
+      "summary": "Crea un pickup de proteccion (extorsion) con limite y ritmo de ingresos.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "revenueLimit": "Limite de ingresos.",
+        "revenueRate": "Ritmo de ingresos."
+      }
+    },
+    "CREATE_FORSALE_PROPERTY_PICKUP": {
+      "summary": "Crea el cartel de una propiedad en venta, con su precio y mensaje.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "price": "Precio de la propiedad.",
+        "message": "Clave GXT del cartel."
+      }
+    },
+    "CREATE_LOCKED_PROPERTY_PICKUP": {
+      "summary": "Crea el cartel de una propiedad bloqueada, con el mensaje que explica por que no se puede comprar.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "message": "Clave GXT del cartel."
+      }
+    },
+    "CLEAR_MISSION_AUDIO": {
+      "summary": "Corta el audio de mision de la ranura indicada.",
+      "params": {
+        "slotId": "Ranura de audio de mision."
+      }
+    },
+    "HAS_MISSION_AUDIO_FINISHED": {
+      "summary": "True si el audio de mision de la ranura ya termino.",
+      "params": {
+        "slotId": "Ranura de audio de mision."
+      }
+    },
+    "HAS_MISSION_AUDIO_LOADED": {
+      "summary": "True si el audio de mision de la ranura ya esta cargado.",
+      "params": {
+        "slotId": "Ranura de audio de mision."
+      }
+    },
+    "LOAD_MISSION_AUDIO": {
+      "summary": "Carga un audio de mision en la ranura indicada.",
+      "params": {
+        "slotId": "Ranura de audio de mision.",
+        "audio": "Nombre del audio (maximo 7 caracteres)."
+      }
+    },
+    "PLAY_ANNOUNCEMENT": {
+      "summary": "Reproduce un anuncio de radio o de la ciudad.",
+      "params": {
+        "track": "Anuncio a reproducir."
+      }
+    },
+    "PLAY_MISSION_AUDIO": {
+      "summary": "Reproduce el audio de mision cargado en la ranura.",
+      "params": {
+        "slotId": "Ranura de audio de mision."
+      }
+    },
+    "PLAY_MISSION_PASSED_TUNE": {
+      "summary": "Reproduce la musica de mision superada.",
+      "params": {
+        "soundId": "Variante de la melodia."
+      }
+    },
+    "POLICE_RADIO_MESSAGE": {
+      "summary": "Emite un mensaje de radio de la policia en la posicion indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "SET_MISSION_AUDIO_POSITION": {
+      "summary": "Coloca el audio de mision en una posicion del mundo (sonido 3D).",
+      "params": {
+        "slotId": "Ranura de audio de mision.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "SET_MUSIC_DOES_FADE": {
+      "summary": "Hace que la musica se atenue al cambiar de emisora o de escena.",
+      "params": {
+        "state": "true para atenuar."
+      }
+    },
+    "SET_RADIO_CHANNEL": {
+      "summary": "Cambia la emisora de radio del jugador.",
+      "params": {
+        "channel": "Emisora.",
+        "startFromMs": "Milisegundo desde el que empieza."
+      }
+    },
+    "LOAD_END_OF_GAME_TUNE": {
+      "summary": "Carga la musica del final del juego."
+    },
+    "PLAY_END_OF_GAME_TUNE": {
+      "summary": "Reproduce la musica del final del juego."
+    },
+    "STOP_END_OF_GAME_TUNE": {
+      "summary": "Detiene la musica del final del juego."
+    },
+    "ADD_BIG_GUN_FLASH": {
+      "summary": "Dibuja el fogonazo de un disparo grande entre dos puntos.",
+      "params": {
+        "fromX": "Origen X.",
+        "fromY": "Origen Y.",
+        "fromZ": "Origen Z.",
+        "toX": "Destino X.",
+        "toY": "Destino Y.",
+        "toZ": "Destino Z."
+      }
+    },
+    "ADD_EXPLOSION": {
+      "summary": "Crea una explosion visible del tipo indicado. Es la via recomendada frente al dano directo en una calle vacia.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "type": "Tipo de explosion (enum ExplosionType)."
+      }
+    },
+    "ADD_EXPLOSION_NO_SOUND": {
+      "summary": "Crea una explosion visible sin sonido.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "type": "Tipo de explosion."
+      }
+    },
+    "ADD_MOVING_PARTICLE_EFFECT": {
+      "summary": "Crea un efecto de particula en movimiento (humo, fuego, chispas) con direccion, escala y color.",
+      "params": {
+        "particle": "Tipo de particula.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "strengthX": "Fuerza X.",
+        "strengthY": "Fuerza Y.",
+        "strengthZ": "Fuerza Z.",
+        "scale": "Escala.",
+        "r": "Canal rojo.",
+        "g": "Canal verde.",
+        "b": "Canal azul.",
+        "durationInMs": "Duracion en milisegundos."
+      }
+    },
+    "CREATE_SINGLE_PARTICLE": {
+      "summary": "Crea una particula suelta de un tipo concreto.",
+      "params": {
+        "type": "Tipo de particula.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "strengthX": "Fuerza X.",
+        "strengthY": "Fuerza Y.",
+        "strengthZ": "Fuerza Z.",
+        "scale": "Escala."
+      }
+    },
+    "DRAW_CORONA": {
+      "summary": "Dibuja una corona de luz (halo) en el punto indicado.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "size": "Tamano.",
+        "coronaType": "Tipo de corona.",
+        "flareType": "Tipo de destello.",
+        "r": "Canal rojo.",
+        "g": "Canal verde.",
+        "b": "Canal azul."
+      }
+    },
+    "DRAW_WEAPONSHOP_CORONA": {
+      "summary": "Dibuja la corona de la tienda de armas en el punto indicado.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "size": "Tamano.",
+        "coronaType": "Tipo de corona.",
+        "flareType": "Tipo de destello.",
+        "r": "Canal rojo.",
+        "g": "Canal verde.",
+        "b": "Canal azul."
+      }
+    },
+    "LOAD_CUTSCENE": {
+      "summary": "Carga una cutscene por nombre (los datos de animacion y objetos). Despues se arranca con Start.",
+      "params": {
+        "name": "Nombre de la cutscene (maximo 7 caracteres)."
+      }
+    },
+    "START_CUTSCENE": {
+      "summary": "Arranca la cutscene cargada. Comprueba HasFinished antes de devolver el control al jugador."
+    },
+    "CLEAR_CUTSCENE": {
+      "summary": "Descarga la cutscene y libera sus objetos."
+    },
+    "GET_CUTSCENE_TIME": {
+      "summary": "Tiempo transcurrido de la cutscene en milisegundos.",
+      "returns": "Tiempo de cutscene."
+    },
+    "HAS_CUTSCENE_FINISHED": {
+      "summary": "True cuando la cutscene ha terminado.",
+      "returns": "True al terminar."
+    },
+    "WAS_CUTSCENE_SKIPPED": {
+      "summary": "True si el jugador salto la cutscene.",
+      "returns": "True si se salto."
+    },
+    "LOAD_UNCOMPRESSED_ANIM": {
+      "summary": "Carga una animacion sin comprimir (para cutscenes).",
+      "params": {
+        "animation": "Nombre de la animacion."
+      }
+    },
+    "SET_CUTSCENE_OFFSET": {
+      "summary": "Desplaza la cutscene en el mundo (para colocarla en otro escenario).",
+      "params": {
+        "x": "Desplazamiento X.",
+        "y": "Desplazamiento Y.",
+        "z": "Desplazamiento Z."
+      }
+    },
+    "SET_CUTSCENE_ANIM_TO_LOOP": {
+      "summary": "Hace que una animacion de cutscene se repita en bucle.",
+      "params": {
+        "animName": "Nombre de la animacion."
+      }
+    },
+    "DISABLE_CUTSCENE_SHADOWS": {
+      "summary": "Desactiva las sombras durante la cutscene (evita artefactos en escenarios cerrados)."
+    },
+    "CREATE_DUST_EFFECT_FOR_CUTSCENE_HELI": {
+      "summary": "Crea el efecto de polvo del helicoptero de una cutscene.",
+      "params": {
+        "heliObject": "Objeto del helicoptero.",
+        "radius": "Radio del efecto.",
+        "density": "Densidad de particulas."
+      }
+    },
+    "CREATE_CUTSCENE_OBJECT": {
+      "summary": "Crea un objeto de cutscene del modelo indicado. Es el equivalente de CREATE_OBJECT para escenas.",
+      "params": {
+        "modelId": "Modelo del objeto."
+      }
+    },
+    "SET_CUTSCENE_ANIM": {
+      "summary": "Asigna una animacion al objeto de cutscene.",
+      "params": {
+        "animation": "Nombre de la animacion."
+      }
+    },
+    "ATTACH_CUTSCENE_OBJECT_TO_BONE": {
+      "summary": "Pega el objeto a un hueso del personaje de cutscene (por ejemplo, un arma en la mano).",
+      "params": {
+        "char_": "Personaje de cutscene.",
+        "boneId": "Hueso (enum Bone)."
+      }
+    },
+    "ATTACH_CUTSCENE_OBJECT_TO_VEHICLE": {
+      "summary": "Pega el objeto de cutscene al vehiculo indicado.",
+      "params": {
+        "vehicle": "Vehiculo de la cutscene."
+      }
+    },
+    "INITIALISE_OBJECT_PATH": {
+      "summary": "Crea una ruta de objeto con el ancho indicado. Todavia no mueve nada: hay que arrancarla con Start.",
+      "params": {
+        "pathId": "Identificador de la ruta.",
+        "width": "Ancho de la ruta."
+      }
+    },
+    "START_OBJECT_ON_PATH": {
+      "summary": "Hace que un objeto recorra la ruta creada.",
+      "params": {
+        "object_": "Objeto que recorre la ruta."
+      }
+    },
+    "SET_OBJECT_PATH_POSITION": {
+      "summary": "Coloca el objeto en una posicion concreta de la ruta (0..1).",
+      "params": {
+        "position": "Posicion normalizada en la ruta."
+      }
+    },
+    "SET_OBJECT_PATH_SPEED": {
+      "summary": "Fija la velocidad a la que el objeto recorre la ruta.",
+      "params": {
+        "speed": "Velocidad."
+      }
+    },
+    "CLEAR_OBJECT_PATH": {
+      "summary": "Borra la ruta de objeto y libera sus datos."
+    },
+    "FETCH_NEXT_CARD": {
+      "summary": "Saca la siguiente carta de la baraja (usado por los minijuegos).",
+      "returns": "Valor de la carta."
+    },
+    "SHUFFLE_CARD_DECKS": {
+      "summary": "Baraja las cartas del tipo indicado.",
+      "params": {
+        "type": "Tipo de baraja."
+      }
+    },
+    "DEBUG_ON": {
+      "summary": "Activa el modo debug de lineas de script (dibuja LINE)."
+    },
+    "DEBUG_OFF": {
+      "summary": "Desactiva el modo debug de lineas de script."
+    },
+    "LINE": {
+      "summary": "Dibuja una linea de debug entre dos puntos (tres coordenadas cada uno).",
+      "params": {
+        "f1": "Origen X.",
+        "f2": "Origen Y.",
+        "f3": "Origen Z.",
+        "f4": "Destino X.",
+        "f5": "Destino Y.",
+        "f6": "Destino Z."
+      }
+    },
+    "ADD_SPHERE": {
+      "summary": "Crea una esfera de deteccion invisible. Se usa para comprobar si el jugador entra en un radio.",
+      "params": {
+        "x": "Centro X.",
+        "y": "Centro Y.",
+        "z": "Centro Z.",
+        "radius": "Radio."
+      },
+      "returns": "Esfera creada."
+    },
+    "DRAW_SPHERE": {
+      "summary": "Dibuja una esfera de depuracion en el mundo.",
+      "params": {
+        "x": "Centro X.",
+        "y": "Centro Y.",
+        "z": "Centro Z.",
+        "diameter": "Diametro."
+      }
+    },
+    "START_SCRIPT_FIRE": {
+      "summary": "Enciende un fuego de script en la posicion indicada.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "START_CAR_FIRE": {
+      "summary": "Prende fuego al vehiculo indicado.",
+      "params": {
+        "vehicle": "Vehiculo a incendiar."
+      }
+    },
+    "START_CHAR_FIRE": {
+      "summary": "Prende fuego al personaje indicado.",
+      "params": {
+        "char_": "Personaje a incendiar."
+      }
+    },
+    "CREATE_CAR_GENERATOR": {
+      "summary": "Crea un generador de coches: un punto que reaparece el modelo indicado cuando se queda libre.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "heading": "Rumbo en grados.",
+        "modelId": "Modelo que genera.",
+        "primaryColor": "Color primario.",
+        "secondaryColor": "Color secundario.",
+        "forceSpawn": "true para generar aunque el jugador este lejos.",
+        "alarmChance": "Probabilidad de alarma (0-100).",
+        "doorLockChance": "Probabilidad de puertas cerradas (0-100).",
+        "minDelay": "Retardo minimo en milisegundos.",
+        "maxDelay": "Retardo maximo en milisegundos."
+      }
+    },
+    "SWITCH_CAR_GENERATOR": {
+      "summary": "Activa, desactiva o cambia el numero de coches del generador.",
+      "params": {
+        "amount": "0 desactiva; un numero positivo lo activa."
+      }
+    },
+    "ADD_STUCK_CAR_CHECK": {
+      "summary": "Vigila si un coche se queda atascado: si no se mueve la distancia indicada durante el tiempo indicado, el juego lo marca.",
+      "params": {
+        "vehicle": "Coche a vigilar.",
+        "distance": "Distancia minima para considerar que se movio.",
+        "time": "Tiempo en milisegundos."
+      }
+    },
+    "IS_CAR_STUCK": {
+      "summary": "True si el coche esta marcado como atascado por AddStuckCarCheck.",
+      "params": {
+        "vehicle": "Coche a comprobar."
+      }
+    },
+    "REMOVE_STUCK_CAR_CHECK": {
+      "summary": "Deja de vigilar si el coche esta atascado.",
+      "params": {
+        "vehicle": "Coche a dejar de vigilar."
+      }
+    },
+    "SET_UP_TAXI_SHORTCUT": {
+      "summary": "Configura el atajo de taxi entre dos puntos: el jugador entra y aparece en el destino sin conducir.",
+      "params": {
+        "pickUpX": "Punto de recogida X.",
+        "pickUpY": "Punto de recogida Y.",
+        "pickUpZ": "Punto de recogida Z.",
+        "pickUpAngle": "Rumbo de recogida.",
+        "dropoffX": "Punto de destino X.",
+        "dropoffY": "Punto de destino Y.",
+        "dropoffZ": "Punto de destino Z.",
+        "dropoffAngle": "Rumbo de destino."
+      }
+    },
+    "SET_SHORTCUT_PICKUP_POINT": {
+      "summary": "Fija solo el punto de recogida del atajo de taxi.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "angle": "Rumbo."
+      }
+    },
+    "SET_SHORTCUT_DROPOFF_POINT_FOR_MISSION": {
+      "summary": "Fija el punto de destino del atajo de taxi para una mision.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "angle": "Rumbo."
+      }
+    },
+    "CLEAR_TAXI_SHORTCUT": {
+      "summary": "Elimina el atajo de taxi configurado."
+    },
+    "SET_ZONE_CIVILIAN_CAR_INFO": {
+      "summary": "Define que coches civiles genera una zona de navegacion segun la hora. Es una tabla de 11 modelos por zona.",
+      "params": {
+        "zone": "Zona de navegacion.",
+        "dayOrNight": "Franja horaria."
+      }
+    },
+    "LOAD_AND_LAUNCH_MISSION_INTERNAL": {
+      "summary": "Carga y arranca una mision interna del juego por indice. Es la via que usa el motor para las misiones de la trama.",
+      "params": {
+        "index": "Indice de la mision interna."
+      }
+    },
+    "ADD_HOSPITAL_RESTART": {
+      "summary": "Anade un punto de reaparicion de hospital.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "heading": "Rumbo en grados."
+      }
+    },
+    "ADD_POLICE_RESTART": {
+      "summary": "Anade un punto de reaparicion de comisaria.",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "heading": "Rumbo en grados."
+      }
+    },
+    "OVERRIDE_NEXT_RESTART": {
+      "summary": "Fuerza el proximo punto de reaparicion (el siguiente Wasted o Busted).",
+      "params": {
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z.",
+        "heading": "Rumbo en grados."
+      }
+    },
+    "LOAD_TEXTURE_DICTIONARY": {
+      "summary": "Carga un diccionario de texturas (TXD) para usar sus sprites.",
+      "params": {
+        "name": "Nombre del TXD (maximo 7 caracteres)."
+      }
+    },
+    "LOAD_SPRITE": {
+      "summary": "Carga un sprite del TXD en una ranura para dibujarlo con Hud.DrawSprite.",
+      "params": {
+        "spriteSlot": "Ranura del sprite.",
+        "textureName": "Nombre de la textura."
+      }
+    },
+    "SET_GARAGE": {
+      "summary": "Crea una cochera (garage) con la caja y el tipo indicados. El tipo decide si abre, cierra o paga.",
+      "params": {
+        "leftBottomX": "Esquina minima X.",
+        "leftBottomY": "Esquina minima Y.",
+        "leftBottomZ": "Esquina minima Z.",
+        "frontX": "Punto frontal X.",
+        "frontY": "Punto frontal Y.",
+        "rightTopX": "Esquina maxima X.",
+        "rightTopY": "Esquina maxima Y.",
+        "rightTopZ": "Esquina maxima Z.",
+        "type": "Tipo de garage."
+      }
+    },
+    "NO_SPECIAL_CAMERA_FOR_THIS_GARAGE": {
+      "summary": "Evita que la camara especial del garage se active al entrar."
+    },
+    "GET_CONTROLLER_MODE": {
+      "summary": "Devuelve el modo de control activo (teclado/raton o mando).",
+      "returns": "Modo de control."
+    },
+    "GET_POSITION_OF_ANALOGUE_STICKS": {
+      "summary": "Devuelve la posicion de los dos sticks analogicos del mando indicado.",
+      "params": {
+        "pad": "Mando a leer.",
+        "leftStickX": "Recibe X del stick izquierdo.",
+        "leftStickY": "Recibe Y del stick izquierdo.",
+        "rightStickX": "Recibe X del stick derecho.",
+        "rightStickY": "Recibe Y del stick derecho."
+      }
+    },
+    "IS_IN_CAR_FIRE_BUTTON_PRESSED": {
+      "summary": "True si el boton de disparar desde el coche esta pulsado."
+    },
+    "SET_DRUNK_INPUT_DELAY": {
+      "summary": "Retrasa la entrada del mando para simular embriaguez.",
+      "params": {
+        "pad": "Mando afectado.",
+        "delay": "Retardo en milisegundos."
+      }
+    },
+    "START_KILL_FRENZY": {
+      "summary": "Arranca un kill frenzy: matar el numero de objetivos indicado en el tiempo dado.",
+      "params": {
+        "text": "Clave GXT del mensaje.",
+        "weaponType": "Arma obligatoria.",
+        "timeInMs": "Tiempo limite en milisegundos.",
+        "targetsNum": "Numero de objetivos.",
+        "targetModel1": "Modelo objetivo 1.",
+        "targetModel2": "Modelo objetivo 2.",
+        "targetModel3": "Modelo objetivo 3.",
+        "targetModel4": "Modelo objetivo 4.",
+        "betaSoundsAndMessages": "true para los sonidos/mensajes beta."
+      }
+    },
+    "READ_KILL_FRENZY_STATUS": {
+      "summary": "Estado actual del kill frenzy (inactivo, en curso, superado...).",
+      "returns": "Estado del kill frenzy."
+    },
+    "ADD_ROUTE_POINT": {
+      "summary": "Anade un punto a una ruta de trafico (routeId) para que la IA la recorra.",
+      "params": {
+        "routeId": "Identificador de la ruta.",
+        "x": "Coordenada X.",
+        "y": "Coordenada Y.",
+        "z": "Coordenada Z."
+      }
+    },
+    "REMOVE_ROUTE": {
+      "summary": "Borra una ruta de trafico completa.",
+      "params": {
+        "routeId": "Identificador de la ruta."
+      }
+    }
+  }
+}
+

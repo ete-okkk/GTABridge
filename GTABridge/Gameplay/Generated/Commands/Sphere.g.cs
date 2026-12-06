@@ -9,7 +9,12 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Sphere
     {
-        /// <summary>Sanny <c>ADD_SPHERE</c>.</summary>
+        /// <summary>Crea una esfera de deteccion invisible. Se usa para comprobar si el jugador entra en un radio.</summary>
+        /// <param name="x">Centro X.</param>
+        /// <param name="y">Centro Y.</param>
+        /// <param name="z">Centro Z.</param>
+        /// <param name="radius">Radio.</param>
+        /// <returns>Esfera creada.</returns>
         [Sanny("ADD_SPHERE", 0x03BC, ClassName = "Sphere")]
         public static Sphere Create(float x, float y, float z, float radius)
         {
@@ -19,7 +24,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>DRAW_SPHERE</c>.</summary>
+        /// <summary>Dibuja una esfera de depuracion en el mundo.</summary>
+        /// <param name="x">Centro X.</param>
+        /// <param name="y">Centro Y.</param>
+        /// <param name="z">Centro Z.</param>
+        /// <param name="diameter">Diametro.</param>
         [Sanny("DRAW_SPHERE", 0x03A1, ClassName = "Sphere")]
         public static void Draw(float x, float y, float z, float diameter)
         {

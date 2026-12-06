@@ -9,7 +9,9 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Blip
     {
-        /// <summary>Sanny <c>ADD_BLIP_FOR_CAR</c>.</summary>
+        /// <summary>Anade un blip que sigue al vehiculo. El color y el estilo son los por defecto del juego.</summary>
+        /// <param name="vehicle">Vehiculo a marcar.</param>
+        /// <returns>Blip creado; guardalo para quitarlo con Remove.</returns>
         [Sanny("ADD_BLIP_FOR_CAR", 0x0186, ClassName = "Blip")]
         public static Blip AddForCar(Car vehicle)
         {
@@ -19,7 +21,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_CAR_OLD</c>.</summary>
+        /// <summary>Anade un blip al vehiculo con color y visualizacion explicitos (la variante antigua del opcode).</summary>
+        /// <param name="vehicle">Vehiculo a marcar.</param>
+        /// <param name="color">Color del blip.</param>
+        /// <param name="display">Donde se muestra (radar, mapa o ambos).</param>
         [Sanny("ADD_BLIP_FOR_CAR_OLD", 0x0161, ClassName = "Blip")]
         public static Blip AddForCarOld(Car vehicle, BlipColor color, BlipDisplay display)
         {
@@ -29,7 +34,9 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_CHAR</c>.</summary>
+        /// <summary>Anade un blip que sigue al personaje.</summary>
+        /// <param name="char_">Personaje a marcar.</param>
+        /// <returns>Blip creado.</returns>
         [Sanny("ADD_BLIP_FOR_CHAR", 0x0187, ClassName = "Blip")]
         public static Blip AddForChar(Ped char_)
         {
@@ -39,7 +46,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_CHAR_OLD</c>.</summary>
+        /// <summary>Anade un blip al personaje con color y visualizacion explicitos.</summary>
+        /// <param name="char_">Personaje a marcar.</param>
+        /// <param name="color">Color del blip.</param>
+        /// <param name="display">Donde se muestra.</param>
         [Sanny("ADD_BLIP_FOR_CHAR_OLD", 0x0162, ClassName = "Blip")]
         public static Blip AddForCharOld(Ped char_, BlipColor color, BlipDisplay display)
         {
@@ -49,7 +59,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_CONTACT_POINT</c>.</summary>
+        /// <summary>Anade el blip de un punto de contacto (el icono de mision) en la coordenada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("ADD_BLIP_FOR_CONTACT_POINT", 0x0189, ClassName = "Blip")]
         public static Blip AddForContactPoint(float x, float y, float z)
         {
@@ -59,7 +72,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_COORD</c>.</summary>
+        /// <summary>Anade un blip fijo en una coordenada del mapa.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <returns>Blip creado.</returns>
         [Sanny("ADD_BLIP_FOR_COORD", 0x018A, ClassName = "Blip")]
         public static Blip AddForCoord(float x, float y, float z)
         {
@@ -69,7 +86,12 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_COORD_OLD</c>.</summary>
+        /// <summary>Anade un blip fijo con color y visualizacion explicitos (variante antigua).</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="colour">Color del blip.</param>
+        /// <param name="display">Donde se muestra.</param>
         [Sanny("ADD_BLIP_FOR_COORD_OLD", 0x0167, ClassName = "Blip")]
         public static Blip AddForCoordOld(float x, float y, float z, BlipColor colour, BlipDisplay display)
         {
@@ -79,7 +101,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_OBJECT</c>.</summary>
+        /// <summary>Anade un blip que sigue a un objeto del mapa.</summary>
+        /// <param name="object_">Objeto a marcar.</param>
         [Sanny("ADD_BLIP_FOR_OBJECT", 0x0188, ClassName = "Blip")]
         public static Blip AddForObject(MapObject object_)
         {
@@ -89,7 +112,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_BLIP_FOR_PICKUP</c>.</summary>
+        /// <summary>Anade un blip que sigue a un pickup.</summary>
+        /// <param name="pickup">Pickup a marcar.</param>
         [Sanny("ADD_BLIP_FOR_PICKUP", 0x03DC, ClassName = "Blip")]
         public static Blip AddForPickup(Pickup pickup)
         {
@@ -99,7 +123,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_SHORT_RANGE_SPRITE_BLIP_FOR_CONTACT_POINT</c>.</summary>
+        /// <summary>Anade un sprite de radar de corto alcance a un punto de contacto.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="sprite">Sprite del radar.</param>
         [Sanny("ADD_SHORT_RANGE_SPRITE_BLIP_FOR_CONTACT_POINT", 0x0570, ClassName = "Blip")]
         public static Blip AddShortRangeSpriteForContactPoint(float x, float y, float z, RadarSprite sprite)
         {
@@ -109,7 +137,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_SHORT_RANGE_SPRITE_BLIP_FOR_COORD</c>.</summary>
+        /// <summary>Anade un sprite de radar de corto alcance en una coordenada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="sprite">Sprite del radar.</param>
         [Sanny("ADD_SHORT_RANGE_SPRITE_BLIP_FOR_COORD", 0x04CE, ClassName = "Blip")]
         public static Blip AddShortRangeSpriteForCoord(float x, float y, float z, RadarSprite sprite)
         {
@@ -119,7 +151,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_SPRITE_BLIP_FOR_CONTACT_POINT</c>.</summary>
+        /// <summary>Anade un sprite de radar a un punto de contacto.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="sprite">Sprite del radar.</param>
         [Sanny("ADD_SPRITE_BLIP_FOR_CONTACT_POINT", 0x02A7, ClassName = "Blip")]
         public static Blip AddSpriteForContactPoint(float x, float y, float z, RadarSprite sprite)
         {
@@ -129,7 +165,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>ADD_SPRITE_BLIP_FOR_COORD</c>.</summary>
+        /// <summary>Anade un sprite de radar en una coordenada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="sprite">Sprite del radar.</param>
         [Sanny("ADD_SPRITE_BLIP_FOR_COORD", 0x02A8, ClassName = "Blip")]
         public static Blip AddSpriteForCoord(float x, float y, float z, RadarSprite sprite)
         {
@@ -139,7 +179,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CHANGE_BLIP_COLOUR</c>.</summary>
+        /// <summary>Cambia el color de un blip existente.</summary>
+        /// <param name="color">Nuevo color.</param>
         [Sanny("CHANGE_BLIP_COLOUR", 0x0165, ClassName = "Blip")]
         public void ChangeColor(BlipColor color)
         {
@@ -147,7 +188,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0165, Handle, color);
         }
 
-        /// <summary>Sanny <c>CHANGE_BLIP_DISPLAY</c>.</summary>
+        /// <summary>Cambia donde se muestra un blip (radar, mapa o ambos).</summary>
+        /// <param name="display">Nueva visualizacion.</param>
         [Sanny("CHANGE_BLIP_DISPLAY", 0x018B, ClassName = "Blip")]
         public void ChangeDisplay(BlipDisplay display)
         {
@@ -155,7 +197,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x018B, Handle, display);
         }
 
-        /// <summary>Sanny <c>CHANGE_BLIP_SCALE</c>.</summary>
+        /// <summary>Cambia el tamano de un blip.</summary>
+        /// <param name="size">Nuevo tamano.</param>
         [Sanny("CHANGE_BLIP_SCALE", 0x0168, ClassName = "Blip")]
         public void ChangeScale(int size)
         {
@@ -163,7 +206,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0168, Handle, size);
         }
 
-        /// <summary>Sanny <c>DIM_BLIP</c>.</summary>
+        /// <summary>Atenua o restaura el brillo de un blip.</summary>
+        /// <param name="state">true para atenuarlo.</param>
         [Sanny("DIM_BLIP", 0x0166, ClassName = "Blip")]
         public void Dim(bool state)
         {

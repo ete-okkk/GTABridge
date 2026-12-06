@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Ped
     {
-        /// <summary>Sanny <c>ADD_ARMOUR_TO_CHAR</c>.</summary>
+        /// <summary>Suma blindaje al personaje, hasta el maximo que tenga configurado. No cambia la salud.</summary>
+        /// <param name="amount">Puntos de blindaje a sumar.</param>
         [Sanny("ADD_ARMOUR_TO_CHAR", 0x035F, ClassName = "Char")]
         public void AddArmor(int amount)
         {
@@ -81,7 +82,13 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0467, Handle);
         }
 
-        /// <summary>Sanny <c>CREATE_CHAR</c>.</summary>
+        /// <summary>Crea un personaje del tipo y modelo indicados en la posicion dada. El modelo debe estar cargado antes; el wrapper no pide streaming por ti. El handle queda registrado en el MissionScope activo.</summary>
+        /// <param name="pedType">Tipo de personaje (civil, policia, gángster...). Decide la faccion y el comportamiento base.</param>
+        /// <param name="modelId">Modelo del personaje. Debe estar cargado (Streaming.LoadModel).</param>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo (altura).</param>
+        /// <returns>Handle del personaje creado. Comprueba Exists antes de usarlo.</returns>
         [Sanny("CREATE_CHAR", 0x009A, ClassName = "Char")]
         public static Ped Create(PedType pedType, Model modelId, float x, float y, float z)
         {
@@ -93,7 +100,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_CHAR_AS_PASSENGER</c>.</summary>
+        /// <summary>Crea un personaje sentado como pasajero en el asiento indicado. El coche y el modelo deben estar cargados.</summary>
+        /// <param name="vehicle">Vehiculo donde se sienta.</param>
+        /// <param name="pedType">Tipo de personaje.</param>
+        /// <param name="modelId">Modelo del personaje.</param>
+        /// <param name="seat">Asiento dentro del vehiculo.</param>
         [Sanny("CREATE_CHAR_AS_PASSENGER", 0x01C8, ClassName = "Char")]
         public static Ped CreateAsPassenger(Car vehicle, PedType pedType, Model modelId, SeatId seat)
         {
@@ -105,7 +116,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_CHAR_INSIDE_CAR</c>.</summary>
+        /// <summary>Crea un personaje ya sentado en el vehiculo indicado, sin animacion de entrada. El modelo del personaje y el del coche deben estar cargados.</summary>
+        /// <param name="vehicle">Vehiculo en el que aparece el personaje.</param>
+        /// <param name="pedType">Tipo de personaje.</param>
+        /// <param name="modelId">Modelo del personaje.</param>
         [Sanny("CREATE_CHAR_INSIDE_CAR", 0x0129, ClassName = "Char")]
         public static Ped CreateInsideCar(Car vehicle, PedType pedType, Model modelId)
         {
@@ -117,7 +131,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_RANDOM_CHAR</c>.</summary>
+        /// <summary>Crea un personaje aleatorio (modelo y tipo de la zona) en la posicion indicada. Util para poblar una escena sin elegir modelo.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_RANDOM_CHAR", 0x0376, ClassName = "Char")]
         public static Ped CreateRandom(float x, float y, float z)
         {
@@ -218,7 +235,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04D7, Handle, state);
         }
 
-        /// <summary>Sanny <c>GET_CHAR_ARMOUR</c>.</summary>
+        /// <summary>Devuelve el blindaje actual del personaje.</summary>
+        /// <returns>Blindaje actual; 0 si no existe.</returns>
         [Sanny("GET_CHAR_ARMOUR", 0x04DD, ClassName = "Char")]
         public int GetArmor()
         {
@@ -254,7 +272,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_CHAR_HEALTH</c>.</summary>
+        /// <summary>Devuelve la salud actual del personaje como entero, aunque el motor la guarde como float.</summary>
+        /// <returns>Salud actual; 0 si el personaje ya no existe.</returns>
         [Sanny("GET_CHAR_HEALTH", 0x0226, ClassName = "Char")]
         public int GetHealth()
         {
@@ -272,7 +291,11 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS</c>.</summary>
+        /// <summary>Convierte un desplazamiento local del personaje (delante, derecha, arriba) a coordenadas del mundo. Respeta su rumbo.</summary>
+        /// <param name="xOffset">Desplazamiento lateral (derecha positivo).</param>
+        /// <param name="yOffset">Desplazamiento hacia delante.</param>
+        /// <param name="zOffset">Desplazamiento vertical.</param>
+        /// <returns>Punto del mundo equivalente al desplazamiento local.</returns>
         [Sanny("GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS", 0x04C4, ClassName = "Char")]
         public CVector GetOffsetInWorldCoords(float xOffset, float yOffset, float zOffset)
         {
@@ -448,7 +471,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0320, Handle, leader.Index);
         }
 
-        /// <summary>Sanny <c>IS_CHAR_IN_ZONE</c>.</summary>
+        /// <summary>True si el personaje esta dentro de la zona de navegacion indicada. Usa NavZoneKey (navig.zon), no ZoneKey (info.zon): son tablas distintas.</summary>
+        /// <param name="zone">Zona de navegacion (NavZoneKey).</param>
+        /// <returns>True si el personaje esta dentro de la zona.</returns>
         [Sanny("IS_CHAR_IN_ZONE", 0x0154, ClassName = "Char")]
         public bool IsInZone(NavZoneKey zone)
         {
@@ -508,7 +533,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_CHAR_SITTING_IN_CAR</c>.</summary>
+        /// <summary>True si el personaje esta sentado en el vehiculo indicado (como conductor o pasajero).</summary>
+        /// <param name="vehicle">Vehiculo a comprobar.</param>
         [Sanny("IS_CHAR_SITTING_IN_CAR", 0x0448, ClassName = "Char")]
         public bool IsSittingInCar(Car vehicle)
         {
@@ -866,7 +892,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x034F, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_ANSWERING_MOBILE</c>.</summary>
+        /// <summary>Pone o quita al personaje la animacion de estar hablando por el movil.</summary>
+        /// <param name="state">true para activar la animacion; false para quitarla.</param>
         [Sanny("SET_CHAR_ANSWERING_MOBILE", 0x052B, ClassName = "Char")]
         public void SetAnsweringMobile(bool state)
         {
@@ -882,7 +909,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0514, Handle, gangId, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_CEASE_ATTACK_TIMER</c>.</summary>
+        /// <summary>Tiempo (en milisegundos) que el personaje seguira atacando antes de rendirse y dejar de perseguir.</summary>
+        /// <param name="timer">Duracion en milisegundos.</param>
         [Sanny("SET_CHAR_CEASE_ATTACK_TIMER", 0x0483, ClassName = "Char")]
         public void SetCeaseAttackTimer(int timer)
         {
@@ -890,7 +918,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0483, Handle, timer);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_COORDINATES</c>.</summary>
+        /// <summary>Teletransporta al personaje a la posicion indicada. No hay animacion ni fisica: para que camine hasta un punto usa una tarea (SetObjGotoCoordOnFoot).</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("SET_CHAR_COORDINATES", 0x00A1, ClassName = "Char")]
         public void SetCoordinates(float x, float y, float z)
         {
@@ -898,7 +929,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00A1, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_CROUCH_WHEN_THREATENED</c>.</summary>
+        /// <summary>Hace que el personaje se agache cuando se sienta amenazado.</summary>
+        /// <param name="state">true para agacharse; false para quedarse de pie.</param>
         [Sanny("SET_CHAR_CROUCH_WHEN_THREATENED", 0x056B, ClassName = "Char")]
         public void SetCrouchWhenThreatened(bool state)
         {
@@ -921,7 +953,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0593, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_HEALTH</c>.</summary>
+        /// <summary>Fija la salud exacta del personaje. 0 lo mata; por encima del maximo real el juego lo recorta. No cura el blindaje.</summary>
+        /// <param name="health">Salud en puntos (entero).</param>
         [Sanny("SET_CHAR_HEALTH", 0x0223, ClassName = "Char")]
         public void SetHealth(int health)
         {
@@ -929,7 +962,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0223, Handle, health);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_HEED_THREATS</c>.</summary>
+        /// <summary>Hace que el personaje reaccione a las amenazas cercanas (huir, cubrirse o defenderse segun su tipo).</summary>
+        /// <param name="state">true para que reaccione; false para ignorarlas.</param>
         [Sanny("SET_CHAR_HEED_THREATS", 0x0291, ClassName = "Char")]
         public void SetHeedThreats(bool state)
         {
@@ -937,7 +971,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0291, Handle, state);
         }
 
-        /// <summary>Sanny <c>CHAR_SET_IDLE</c>.</summary>
+        /// <summary>Deja al personaje en reposo (idle), cancelando la tarea que estuviera haciendo.</summary>
         [Sanny("CHAR_SET_IDLE", 0x009F, ClassName = "Char")]
         public void SetIdle()
         {
@@ -945,7 +979,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x009F, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_IGNORE_THREATS_BEHIND_OBJECTS</c>.</summary>
+        /// <summary>Hace que el personaje ignore las amenazas que estan detras de un objeto solido.</summary>
+        /// <param name="state">true para ignorarlas; false para reaccionar igualmente.</param>
         [Sanny("SET_CHAR_IGNORE_THREATS_BEHIND_OBJECTS", 0x0562, ClassName = "Char")]
         public void SetIgnoreThreatsBehindObjects(bool state)
         {
@@ -1010,7 +1045,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D8, Handle, handle.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_ENTER_CAR_AS_DRIVER</c>.</summary>
+        /// <summary>Ordena al personaje entrar en el vehiculo como conductor. La puerta debe estar accesible y el personaje a pie.</summary>
+        /// <param name="vehicle">Vehiculo en el que debe entrar.</param>
         [Sanny("SET_CHAR_OBJ_ENTER_CAR_AS_DRIVER", 0x01D5, ClassName = "Char")]
         public void SetObjEnterCarAsDriver(Car vehicle)
         {
@@ -1018,7 +1054,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D5, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_ENTER_CAR_AS_PASSENGER</c>.</summary>
+        /// <summary>Ordena al personaje entrar como pasajero en el vehiculo indicado.</summary>
+        /// <param name="vehicle">Vehiculo en el que debe entrar.</param>
         [Sanny("SET_CHAR_OBJ_ENTER_CAR_AS_PASSENGER", 0x01D4, ClassName = "Char")]
         public void SetObjEnterCarAsPassenger(Car vehicle)
         {
@@ -1042,7 +1079,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01CF, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_FLEE_ON_FOOT_TILL_SAFE</c>.</summary>
+        /// <summary>Hace que el personaje huya a pie hasta sentirse a salvo; despues vuelve a su comportamiento normal.</summary>
         [Sanny("SET_CHAR_OBJ_FLEE_ON_FOOT_TILL_SAFE", 0x0193, ClassName = "Char")]
         public void SetObjFleeOnFootTillSafe()
         {
@@ -1050,7 +1087,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0193, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_ALWAYS</c>.</summary>
+        /// <summary>Hace que el personaje huya del jugador a pie mientras siga vivo, sin rendirse al alejarse.</summary>
+        /// <param name="target">Jugador del que huye.</param>
         [Sanny("SET_CHAR_OBJ_FLEE_PLAYER_ON_FOOT_ALWAYS", 0x01D0, ClassName = "Char")]
         public void SetObjFleePlayerOnFootAlways(Player target)
         {
@@ -1074,7 +1112,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E1, Handle, routeId, mode);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_GOTO_CHAR_ON_FOOT</c>.</summary>
+        /// <summary>Ordena al personaje acercarse a pie a otro personaje. La tarea termina cuando llega o cuando el objetivo desaparece.</summary>
+        /// <param name="target">Personaje al que debe acercarse.</param>
         [Sanny("SET_CHAR_OBJ_GOTO_CHAR_ON_FOOT", 0x01D1, ClassName = "Char")]
         public void SetObjGotoCharOnFoot(Ped target)
         {
@@ -1082,7 +1121,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D1, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_GOTO_COORD_ON_FOOT</c>.</summary>
+        /// <summary>Ordena al personaje ir a pie a la coordenada (x, y). Es una tarea de mision: vuelve de inmediato y no espera a que llegue.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
         [Sanny("SET_CHAR_OBJ_GOTO_COORD_ON_FOOT", 0x0211, ClassName = "Char")]
         public void SetObjGotoCoordOnFoot(float x, float y)
         {
@@ -1122,7 +1163,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01CB, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_KILL_CHAR_ON_FOOT</c>.</summary>
+        /// <summary>Ordena al personaje atacar y matar a otro personaje a pie. El objetivo debe existir; la tarea no comprueba si es inmortal.</summary>
+        /// <param name="target">Personaje objetivo.</param>
         [Sanny("SET_CHAR_OBJ_KILL_CHAR_ON_FOOT", 0x01C9, ClassName = "Char")]
         public void SetObjKillCharOnFoot(Ped target)
         {
@@ -1138,7 +1180,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01CC, Handle, target.Index);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT</c>.</summary>
+        /// <summary>Ordena al personaje atacar al jugador a pie.</summary>
+        /// <param name="target">Jugador objetivo.</param>
         [Sanny("SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT", 0x01CA, ClassName = "Char")]
         public void SetObjKillPlayerOnFoot(Player target)
         {
@@ -1154,7 +1197,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03E2, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_LEAVE_CAR</c>.</summary>
+        /// <summary>Ordena al personaje salir del vehiculo indicado con la animacion normal.</summary>
+        /// <param name="vehicle">Vehiculo del que debe salir.</param>
         [Sanny("SET_CHAR_OBJ_LEAVE_CAR", 0x01D3, ClassName = "Char")]
         public void SetObjLeaveCar(Car vehicle)
         {
@@ -1162,7 +1206,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01D3, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_NO_OBJ</c>.</summary>
+        /// <summary>Cancela la tarea actual del personaje. Es el TASK_NONE de Sanny: el personaje se queda quieto y vuelve a su IA base.</summary>
         [Sanny("SET_CHAR_OBJ_NO_OBJ", 0x011C, ClassName = "Char")]
         public void SetObjNoObj()
         {
@@ -1194,7 +1238,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0377, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_OBJ_WAIT_ON_FOOT</c>.</summary>
+        /// <summary>Deja al personaje esperando de pie, sin tarea, hasta que se le asigne otra.</summary>
         [Sanny("SET_CHAR_OBJ_WAIT_ON_FOOT", 0x0192, ClassName = "Char")]
         public void SetObjWaitOnFoot()
         {
@@ -1210,7 +1254,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04C2, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_SHUFFLE_INTO_DRIVERS_SEAT</c>.</summary>
+        /// <summary>Mueve al personaje al asiento del conductor si ya esta dentro del vehiculo (por ejemplo, tras entrar por la puerta del acompañante).</summary>
         [Sanny("SET_CHAR_SHUFFLE_INTO_DRIVERS_SEAT", 0x04F3, ClassName = "Char")]
         public void SetShuffleIntoDriversSeat()
         {
@@ -1226,7 +1270,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0573, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_SUFFERS_CRITICAL_HITS</c>.</summary>
+        /// <summary>Activa o desactiva los golpes criticos contra el personaje (por ejemplo, disparos a la cabeza). Con false aguanta mas.</summary>
+        /// <param name="state">true para permitir criticos; false para desactivarlos.</param>
         [Sanny("SET_CHAR_SUFFERS_CRITICAL_HITS", 0x0446, ClassName = "Char")]
         public void SetSuffersCriticalHits(bool state)
         {
@@ -1241,7 +1286,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0482, value);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_USE_PEDNODE_SEEK</c>.</summary>
+        /// <summary>Activa o desactiva el uso de nodos de peatones para buscar camino. Con false el personaje puede atajar por donde no hay acera.</summary>
+        /// <param name="state">true para usar nodos; false para ignorarlos.</param>
         [Sanny("SET_CHAR_USE_PEDNODE_SEEK", 0x0411, ClassName = "Char")]
         public void SetUsePednodeSeek(bool state)
         {
@@ -1249,7 +1295,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0411, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CHAR_WAIT_STATE</c>.</summary>
+        /// <summary>Pone al personaje en un estado de espera concreto (de pie, sentado, apoyado...) durante el tiempo indicado. Sustituye su tarea actual.</summary>
+        /// <param name="stateId">Estado de espera (enum WaitState).</param>
+        /// <param name="timeInMs">Duracion en milisegundos.</param>
         [Sanny("SET_CHAR_WAIT_STATE", 0x0372, ClassName = "Char")]
         public void SetWaitState(WaitState stateId, int timeInMs)
         {
@@ -1257,7 +1305,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0372, Handle, stateId, timeInMs);
         }
 
-        /// <summary>Sanny <c>SHUT_CHAR_UP</c>.</summary>
+        /// <summary>Silencia o permite las frases de voz del personaje.</summary>
+        /// <param name="state">true para silenciarlo; false para que vuelva a hablar.</param>
         [Sanny("SHUT_CHAR_UP", 0x0489, ClassName = "Char")]
         public void ShutUp(bool state)
         {
@@ -1265,7 +1314,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0489, Handle, state);
         }
 
-        /// <summary>Sanny <c>STORE_CAR_CHAR_IS_IN</c>.</summary>
+        /// <summary>Devuelve el coche en el que esta el personaje. Si va a pie devuelve un handle invalido, no null.</summary>
+        /// <returns>Coche en el que viaja, o un Car invalido (comprueba Exists).</returns>
         [Sanny("STORE_CAR_CHAR_IS_IN", 0x00D9, ClassName = "Char")]
         public Car StoreCarIsIn()
         {
@@ -1283,7 +1333,8 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>TURN_CHAR_TO_FACE_CHAR</c>.</summary>
+        /// <summary>Gira al personaje para mirar a otro personaje.</summary>
+        /// <param name="char_">Personaje al que debe mirar.</param>
         [Sanny("TURN_CHAR_TO_FACE_CHAR", 0x020E, ClassName = "Char")]
         public void TurnToFaceChar(Ped char_)
         {
@@ -1291,7 +1342,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x020E, Handle, char_.Handle);
         }
 
-        /// <summary>Sanny <c>TURN_CHAR_TO_FACE_COORD</c>.</summary>
+        /// <summary>Gira al personaje para mirar a la coordenada indicada, sin moverlo del sitio.</summary>
+        /// <param name="x">Coordenada X a la que mirar.</param>
+        /// <param name="y">Coordenada Y a la que mirar.</param>
+        /// <param name="z">Coordenada Z a la que mirar.</param>
         [Sanny("TURN_CHAR_TO_FACE_COORD", 0x01BE, ClassName = "Char")]
         public void TurnToFaceCoord(float x, float y, float z)
         {
@@ -1307,7 +1361,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x020F, Handle, player.Index);
         }
 
-        /// <summary>Sanny <c>UNDRESS_CHAR</c>.</summary>
+        /// <summary>Cambia el modelo del personaje al indicado, sin crear uno nuevo. El modelo debe estar cargado.</summary>
+        /// <param name="modelName">Nombre del modelo (maximo 7 caracteres, como en Sanny).</param>
         [Sanny("UNDRESS_CHAR", 0x0352, ClassName = "Char")]
         public void Undress(ScriptString modelName)
         {
@@ -1315,7 +1370,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0352, Handle, modelName);
         }
 
-        /// <summary>Sanny <c>CHAR_WANDER_DIR</c>.</summary>
+        /// <summary>Hace que el personaje deambule en la direccion indicada.</summary>
+        /// <param name="direction">Direccion de deambulacion.</param>
         [Sanny("CHAR_WANDER_DIR", 0x009C, ClassName = "Char")]
         public void WanderDir(WanderDirection direction)
         {
@@ -1323,7 +1379,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x009C, Handle, direction);
         }
 
-        /// <summary>Sanny <c>WARP_CHAR_FROM_CAR_TO_COORD</c>.</summary>
+        /// <summary>Saca al personaje del vehiculo y lo coloca en la coordenada, sin animacion de salida. Util para cortar una persecucion o resetear una mision.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("WARP_CHAR_FROM_CAR_TO_COORD", 0x0362, ClassName = "Char")]
         public void WarpFromCarToCoord(float x, float y, float z)
         {

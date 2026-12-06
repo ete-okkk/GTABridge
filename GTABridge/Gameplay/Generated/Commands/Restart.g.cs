@@ -9,21 +9,33 @@ namespace GTABridge.Gameplay
 {
     public static partial class Restart
     {
-        /// <summary>Sanny <c>ADD_HOSPITAL_RESTART</c>.</summary>
+        /// <summary>Anade un punto de reaparicion de hospital.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="heading">Rumbo en grados.</param>
         [Sanny("ADD_HOSPITAL_RESTART", 0x016C, ClassName = "Restart")]
         public static void AddHospital(float x, float y, float z, float heading)
         {
             ScriptCall.Call((ScriptCommands)0x016C, x, y, z, heading);
         }
 
-        /// <summary>Sanny <c>ADD_POLICE_RESTART</c>.</summary>
+        /// <summary>Anade un punto de reaparicion de comisaria.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="heading">Rumbo en grados.</param>
         [Sanny("ADD_POLICE_RESTART", 0x016D, ClassName = "Restart")]
         public static void AddPolice(float x, float y, float z, float heading)
         {
             ScriptCall.Call((ScriptCommands)0x016D, x, y, z, heading);
         }
 
-        /// <summary>Sanny <c>OVERRIDE_NEXT_RESTART</c>.</summary>
+        /// <summary>Fuerza el proximo punto de reaparicion (el siguiente Wasted o Busted).</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="heading">Rumbo en grados.</param>
         [Sanny("OVERRIDE_NEXT_RESTART", 0x016E, ClassName = "Restart")]
         public static void OverrideNext(float x, float y, float z, float heading)
         {

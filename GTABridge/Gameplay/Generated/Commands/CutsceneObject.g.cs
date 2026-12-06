@@ -9,7 +9,9 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct CutsceneObject
     {
-        /// <summary>Sanny <c>ATTACH_CUTSCENE_OBJECT_TO_BONE</c>.</summary>
+        /// <summary>Pega el objeto a un hueso del personaje de cutscene (por ejemplo, un arma en la mano).</summary>
+        /// <param name="char_">Personaje de cutscene.</param>
+        /// <param name="boneId">Hueso (enum Bone).</param>
         [Sanny("ATTACH_CUTSCENE_OBJECT_TO_BONE", 0x0524, ClassName = "CutsceneObject")]
         public void AttachToBone(CutsceneObject char_, Bone boneId)
         {
@@ -17,7 +19,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0524, Handle, char_.Handle, boneId);
         }
 
-        /// <summary>Sanny <c>ATTACH_CUTSCENE_OBJECT_TO_VEHICLE</c>.</summary>
+        /// <summary>Pega el objeto de cutscene al vehiculo indicado.</summary>
+        /// <param name="vehicle">Vehiculo de la cutscene.</param>
         [Sanny("ATTACH_CUTSCENE_OBJECT_TO_VEHICLE", 0x054B, ClassName = "CutsceneObject")]
         public void AttachToVehicle(Car vehicle)
         {
@@ -25,7 +28,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x054B, Handle, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>CREATE_CUTSCENE_OBJECT</c>.</summary>
+        /// <summary>Crea un objeto de cutscene del modelo indicado. Es el equivalente de CREATE_OBJECT para escenas.</summary>
+        /// <param name="modelId">Modelo del objeto.</param>
         [Sanny("CREATE_CUTSCENE_OBJECT", 0x02E5, ClassName = "CutsceneObject")]
         public static CutsceneObject Create(Model modelId)
         {
@@ -35,7 +39,8 @@ namespace GTABridge.Gameplay
             return CutsceneObject.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>SET_CUTSCENE_ANIM</c>.</summary>
+        /// <summary>Asigna una animacion al objeto de cutscene.</summary>
+        /// <param name="animation">Nombre de la animacion.</param>
         [Sanny("SET_CUTSCENE_ANIM", 0x02E6, ClassName = "CutsceneObject")]
         public void SetAnim(ScriptString animation)
         {

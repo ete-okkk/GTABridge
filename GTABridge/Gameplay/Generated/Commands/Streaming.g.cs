@@ -9,105 +9,124 @@ namespace GTABridge.Gameplay
 {
     public static partial class Streaming
     {
-        /// <summary>Sanny <c>HAS_ANIMATION_LOADED</c>.</summary>
+        /// <summary>True si el fichero de animacion ya esta cargado.</summary>
+        /// <param name="animationFile">Nombre del IFP.</param>
         [Sanny("HAS_ANIMATION_LOADED", 0x04EE, ClassName = "Streaming")]
         public static bool HasAnimationLoaded(ScriptString animationFile)
         {
             return ScriptCall.Condition((ScriptCommands)0x04EE, animationFile);
         }
 
-        /// <summary>Sanny <c>HAS_SPECIAL_CHARACTER_LOADED</c>.</summary>
+        /// <summary>True si el personaje especial de la ranura ya esta cargado.</summary>
+        /// <param name="slotId">Ranura especial.</param>
         [Sanny("HAS_SPECIAL_CHARACTER_LOADED", 0x023D, ClassName = "Streaming")]
         public static bool HasSpecialCharacterLoaded(int slotId)
         {
             return ScriptCall.Condition((ScriptCommands)0x023D, slotId);
         }
 
-        /// <summary>Sanny <c>IS_MODEL_AVAILABLE</c>.</summary>
+        /// <summary>True si el modelo esta disponible para usarse ahora mismo (cargado o en memoria).</summary>
+        /// <param name="modelId">Modelo a comprobar.</param>
         [Sanny("IS_MODEL_AVAILABLE", 0x0488, ClassName = "Streaming")]
         public static bool IsModelAvailable(Model modelId)
         {
             return ScriptCall.Condition((ScriptCommands)0x0488, modelId.Id);
         }
 
-        /// <summary>Sanny <c>LOAD_ALL_MODELS_NOW</c>.</summary>
+        /// <summary>Fuerza la carga inmediata de todos los modelos pedidos. Es bloqueante: no lo uses cada frame; para eso esta Streaming.LoadModel.</summary>
         [Sanny("LOAD_ALL_MODELS_NOW", 0x038B, ClassName = "Streaming")]
         public static void LoadAllModelsNow()
         {
             ScriptCall.Call((ScriptCommands)0x038B);
         }
 
-        /// <summary>Sanny <c>LOAD_SCENE</c>.</summary>
+        /// <summary>Carga la escena (edificios y colisiones) alrededor de la posicion indicada. Util antes de teletransportar al jugador.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("LOAD_SCENE", 0x03CB, ClassName = "Streaming")]
         public static void LoadScene(float x, float y, float z)
         {
             ScriptCall.Call((ScriptCommands)0x03CB, x, y, z);
         }
 
-        /// <summary>Sanny <c>LOAD_SPECIAL_CHARACTER</c>.</summary>
+        /// <summary>Carga un modelo de personaje especial (sin .ide) en una ranura. Es como se cargan los modelos de cutscene.</summary>
+        /// <param name="slotId">Ranura especial (0-4).</param>
+        /// <param name="modelName">Nombre del modelo.</param>
         [Sanny("LOAD_SPECIAL_CHARACTER", 0x023C, ClassName = "Streaming")]
         public static void LoadSpecialCharacter(int slotId, ScriptString modelName)
         {
             ScriptCall.Call((ScriptCommands)0x023C, slotId, modelName);
         }
 
-        /// <summary>Sanny <c>LOAD_SPECIAL_MODEL</c>.</summary>
+        /// <summary>Carga un modelo especial (sin .ide) en la ranura indicada, para cutscenes u objetos unicos.</summary>
+        /// <param name="cutsceneModelId">Modelo base de la ranura.</param>
+        /// <param name="modelName">Nombre del modelo especial.</param>
         [Sanny("LOAD_SPECIAL_MODEL", 0x02F3, ClassName = "Streaming")]
         public static void LoadSpecialModel(Model cutsceneModelId, ScriptString modelName)
         {
             ScriptCall.Call((ScriptCommands)0x02F3, cutsceneModelId.Id, modelName);
         }
 
-        /// <summary>Sanny <c>MARK_MODEL_AS_NO_LONGER_NEEDED</c>.</summary>
+        /// <summary>Libera la referencia del modelo para que el streaming pueda descargarlo cuando haga sitio.</summary>
+        /// <param name="modelId">Modelo a liberar.</param>
         [Sanny("MARK_MODEL_AS_NO_LONGER_NEEDED", 0x0249, ClassName = "Streaming")]
         public static void MarkModelAsNoLongerNeeded(Model modelId)
         {
             ScriptCall.Call((ScriptCommands)0x0249, modelId.Id);
         }
 
-        /// <summary>Sanny <c>REMOVE_ANIMATION</c>.</summary>
+        /// <summary>Libera un fichero de animacion para que el streaming pueda descargarlo.</summary>
+        /// <param name="animationFile">Nombre del IFP.</param>
         [Sanny("REMOVE_ANIMATION", 0x04EF, ClassName = "Streaming")]
         public static void RemoveAnimation(ScriptString animationFile)
         {
             ScriptCall.Call((ScriptCommands)0x04EF, animationFile);
         }
 
-        /// <summary>Sanny <c>REQUEST_ANIMATION</c>.</summary>
+        /// <summary>Pide un fichero de animacion (IFP) sin esperar a que cargue.</summary>
+        /// <param name="animationFile">Nombre del IFP.</param>
         [Sanny("REQUEST_ANIMATION", 0x04ED, ClassName = "Streaming")]
         public static void RequestAnimation(ScriptString animationFile)
         {
             ScriptCall.Call((ScriptCommands)0x04ED, animationFile);
         }
 
-        /// <summary>Sanny <c>REQUEST_COLLISION</c>.</summary>
+        /// <summary>Pide la colision de la zona indicada para que el jugador no caiga a traves del suelo.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
         [Sanny("REQUEST_COLLISION", 0x04E4, ClassName = "Streaming")]
         public static void RequestCollision(float x, float y)
         {
             ScriptCall.Call((ScriptCommands)0x04E4, x, y);
         }
 
-        /// <summary>Sanny <c>REQUEST_MODEL</c>.</summary>
+        /// <summary>Pide al streaming un modelo sin esperar a que cargue. Dentro de un Script usa mejor Streaming.LoadModel, que espera.</summary>
+        /// <param name="modelId">Modelo a pedir.</param>
         [Sanny("REQUEST_MODEL", 0x0247, ClassName = "Streaming")]
         public static void RequestModel(Model modelId)
         {
             ScriptCall.Call((ScriptCommands)0x0247, modelId.Id);
         }
 
-        /// <summary>Sanny <c>SET_AREA_VISIBLE</c>.</summary>
+        /// <summary>Hace visible un interior concreto (carga su geometria y su mundo).</summary>
+        /// <param name="areaId">Interior a mostrar.</param>
         [Sanny("SET_AREA_VISIBLE", 0x04BB, ClassName = "Streaming")]
         public static void SetAreaVisible(Interior areaId)
         {
             ScriptCall.Call((ScriptCommands)0x04BB, areaId);
         }
 
-        /// <summary>Sanny <c>SWITCH_STREAMING</c>.</summary>
+        /// <summary>Pausa o reanuda el streaming de modelos. Con false el juego deja de cargar y descargar recursos.</summary>
+        /// <param name="state">true para activar el streaming.</param>
         [Sanny("SWITCH_STREAMING", 0x03AF, ClassName = "Streaming")]
         public static void Switch(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03AF, state);
         }
 
-        /// <summary>Sanny <c>UNLOAD_SPECIAL_CHARACTER</c>.</summary>
+        /// <summary>Libera el personaje especial de la ranura.</summary>
+        /// <param name="slotId">Ranura especial.</param>
         [Sanny("UNLOAD_SPECIAL_CHARACTER", 0x0296, ClassName = "Streaming")]
         public static void UnloadSpecialCharacter(int slotId)
         {

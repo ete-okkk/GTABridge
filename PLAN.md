@@ -624,6 +624,12 @@ arquitectura y flujos en [`docs/studio.md`](docs/studio.md); checklist en [`TASK
   se verificó añadiendo un `.csproj` real desde el diálogo. 118 tests y
   `GTABridge.Studio-0.2.1.zip`; CI verde (P0 `47577504123`, P1 `47582504934`, 0.2.1 `47584302861`).
   Queda P2.
+- **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
+  explican `Ped`/`Car`/`Player`/`World`/`Text`/`Hud`/`Streaming` y el resto (modelo, reglas y
+  comandos de uso real). `tools/CommandGen/data/descriptions.json` añade resumen/parámetros/retorno
+  en español a los wrappers generados, así que IntelliSense y la API dejan de mostrar solo «Sanny X».
+  `examples/PluginModular/` (tres `.cs`, `Newtonsoft.Json` y menú con `UiMode`) entra en CI y tiene
+  página propia (`#/ejemplo-modular`).
 - **No cambia el alcance del SDK:** VC 1.0 EN; III/SA congelados; el loader no se toca.
 
 ---

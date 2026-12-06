@@ -9,105 +9,144 @@ namespace GTABridge.Gameplay
 {
     public static partial class Hud
     {
-        /// <summary>Sanny <c>WANTED_STARS_ARE_FLASHING</c>.</summary>
+        /// <summary>True si las estrellas de busqueda estan parpadeando.</summary>
+        /// <returns>True si parpadean.</returns>
         [Sanny("WANTED_STARS_ARE_FLASHING", 0x057B, ClassName = "Hud")]
         public static bool AreWantedStarsFlashing()
         {
             return ScriptCall.Condition((ScriptCommands)0x057B);
         }
 
-        /// <summary>Sanny <c>CLEAR_ONSCREEN_COUNTER</c>.</summary>
+        /// <summary>Quita un contador de pantalla.</summary>
+        /// <param name="counter">Identificador del contador.</param>
         [Sanny("CLEAR_ONSCREEN_COUNTER", 0x0151, ClassName = "Hud")]
         public static void ClearCounter(int counter)
         {
             ScriptCall.Call((ScriptCommands)0x0151, counter);
         }
 
-        /// <summary>Sanny <c>CLEAR_ONSCREEN_TIMER</c>.</summary>
+        /// <summary>Quita un temporizador de pantalla.</summary>
+        /// <param name="timer">Identificador del temporizador.</param>
         [Sanny("CLEAR_ONSCREEN_TIMER", 0x014F, ClassName = "Hud")]
         public static void ClearTimer(int timer)
         {
             ScriptCall.Call((ScriptCommands)0x014F, timer);
         }
 
-        /// <summary>Sanny <c>DISPLAY_ONSCREEN_COUNTER</c>.</summary>
+        /// <summary>Muestra un contador en pantalla con el estilo indicado.</summary>
+        /// <param name="counter">Identificador del contador.</param>
+        /// <param name="display">Estilo de visualizacion (enum CounterDisplay).</param>
         [Sanny("DISPLAY_ONSCREEN_COUNTER", 0x0150, ClassName = "Hud")]
         public static void DisplayCounter(int counter, CounterDisplay display)
         {
             ScriptCall.Call((ScriptCommands)0x0150, counter, display);
         }
 
-        /// <summary>Sanny <c>DISPLAY_ONSCREEN_COUNTER_WITH_STRING</c>.</summary>
+        /// <summary>Muestra un contador con una etiqueta GXT al lado.</summary>
+        /// <param name="counter">Identificador del contador.</param>
+        /// <param name="display">Estilo de visualizacion.</param>
+        /// <param name="text">Clave GXT de la etiqueta.</param>
         [Sanny("DISPLAY_ONSCREEN_COUNTER_WITH_STRING", 0x03C4, ClassName = "Hud")]
         public static void DisplayCounterWithString(int counter, CounterDisplay display, GxtKey text)
         {
             ScriptCall.Call((ScriptCommands)0x03C4, counter, display, text.ToScriptString());
         }
 
-        /// <summary>Sanny <c>DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING</c>.</summary>
+        /// <summary>Muestra un contador en una ranura concreta (varios contadores a la vez) con etiqueta GXT.</summary>
+        /// <param name="counter">Identificador del contador.</param>
+        /// <param name="display">Estilo de visualizacion.</param>
+        /// <param name="slot">Ranura de pantalla.</param>
+        /// <param name="text">Clave GXT de la etiqueta.</param>
         [Sanny("DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING", 0x04F7, ClassName = "Hud")]
         public static void DisplayNthCounterWithString(int counter, CounterDisplay display, int slot, GxtKey text)
         {
             ScriptCall.Call((ScriptCommands)0x04F7, counter, display, slot, text.ToScriptString());
         }
 
-        /// <summary>Sanny <c>DISPLAY_RADAR</c>.</summary>
+        /// <summary>Muestra u oculta el radar y el mapa.</summary>
+        /// <param name="state">true para mostrarlo; false para ocultarlo.</param>
         [Sanny("DISPLAY_RADAR", 0x0581, ClassName = "Hud")]
         public static void DisplayRadar(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x0581, state);
         }
 
-        /// <summary>Sanny <c>DISPLAY_ONSCREEN_TIMER</c>.</summary>
+        /// <summary>Muestra un temporizador en pantalla. El id debe ser un entero estable: se usa para actualizarlo o quitarlo.</summary>
+        /// <param name="timer">Identificador del temporizador.</param>
+        /// <param name="direction">Cuenta atras o cuenta adelante.</param>
         [Sanny("DISPLAY_ONSCREEN_TIMER", 0x014E, ClassName = "Hud")]
         public static void DisplayTimer(int timer, TimerDirection direction)
         {
             ScriptCall.Call((ScriptCommands)0x014E, timer, direction);
         }
 
-        /// <summary>Sanny <c>DISPLAY_ONSCREEN_TIMER_WITH_STRING</c>.</summary>
+        /// <summary>Muestra un temporizador con una etiqueta GXT al lado.</summary>
+        /// <param name="timer">Identificador del temporizador.</param>
+        /// <param name="direction">Cuenta atras o cuenta adelante.</param>
+        /// <param name="text">Clave GXT de la etiqueta.</param>
         [Sanny("DISPLAY_ONSCREEN_TIMER_WITH_STRING", 0x03C3, ClassName = "Hud")]
         public static void DisplayTimerWithString(int timer, TimerDirection direction, GxtKey text)
         {
             ScriptCall.Call((ScriptCommands)0x03C3, timer, direction, text.ToScriptString());
         }
 
-        /// <summary>Sanny <c>DRAW_RECT</c>.</summary>
+        /// <summary>Dibuja un rectangulo de color en coordenadas de pantalla. Es la base de las barras y paneles de un HUD propio.</summary>
+        /// <param name="x">Posicion X en pixeles.</param>
+        /// <param name="y">Posicion Y en pixeles.</param>
+        /// <param name="width">Ancho en pixeles.</param>
+        /// <param name="height">Alto en pixeles.</param>
+        /// <param name="r">Canal rojo (0-255).</param>
+        /// <param name="g">Canal verde (0-255).</param>
+        /// <param name="b">Canal azul (0-255).</param>
+        /// <param name="a">Canal alfa (0-255).</param>
         [Sanny("DRAW_RECT", 0x038E, ClassName = "Hud")]
         public static void DrawRect(float x, float y, float width, float height, int r, int g, int b, int a)
         {
             ScriptCall.Call((ScriptCommands)0x038E, x, y, width, height, r, g, b, a);
         }
 
-        /// <summary>Sanny <c>DRAW_SPRITE</c>.</summary>
+        /// <summary>Dibuja un sprite de textura previamente cargado con Txd.LoadSprite.</summary>
+        /// <param name="spriteSlot">Ranura donde se cargo el sprite.</param>
+        /// <param name="offsetLeft">Posicion X en pixeles.</param>
+        /// <param name="offsetTop">Posicion Y en pixeles.</param>
+        /// <param name="width">Ancho en pixeles.</param>
+        /// <param name="height">Alto en pixeles.</param>
+        /// <param name="r">Canal rojo.</param>
+        /// <param name="g">Canal verde.</param>
+        /// <param name="b">Canal azul.</param>
+        /// <param name="a">Canal alfa.</param>
         [Sanny("DRAW_SPRITE", 0x038D, ClassName = "Hud")]
         public static void DrawSprite(int spriteSlot, float offsetLeft, float offsetTop, float width, float height, int r, int g, int b, int a)
         {
             ScriptCall.Call((ScriptCommands)0x038D, spriteSlot, offsetLeft, offsetTop, width, height, r, g, b, a);
         }
 
-        /// <summary>Sanny <c>FLASH_HUD_OBJECT</c>.</summary>
+        /// <summary>Hace parpadear un elemento del HUD (dinero, salud, arma...) como aviso.</summary>
+        /// <param name="object_">Elemento del HUD (enum HudObject).</param>
         [Sanny("FLASH_HUD_OBJECT", 0x03E7, ClassName = "Hud")]
         public static void FlashObject(HudObject object_)
         {
             ScriptCall.Call((ScriptCommands)0x03E7, object_);
         }
 
-        /// <summary>Sanny <c>LOAD_SPLASH_SCREEN</c>.</summary>
+        /// <summary>Carga una pantalla de presentacion (splash) desde un TXD.</summary>
+        /// <param name="txdName">Nombre del TXD (maximo 7 caracteres).</param>
         [Sanny("LOAD_SPLASH_SCREEN", 0x044D, ClassName = "Hud")]
         public static void LoadSplash(ScriptString txdName)
         {
             ScriptCall.Call((ScriptCommands)0x044D, txdName);
         }
 
-        /// <summary>Sanny <c>SET_SPRITES_DRAW_BEFORE_FADE</c>.</summary>
+        /// <summary>Dibuja los sprites antes del fundido de pantalla, para que el fundido no los tape.</summary>
+        /// <param name="state">true para dibujarlos antes del fade.</param>
         [Sanny("SET_SPRITES_DRAW_BEFORE_FADE", 0x03E3, ClassName = "Hud")]
         public static void SetSpritesDrawBeforeFade(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03E3, state);
         }
 
-        /// <summary>Sanny <c>SWITCH_WIDESCREEN</c>.</summary>
+        /// <summary>Activa o desactiva las bandas negras de pantalla ancha.</summary>
+        /// <param name="state">true para activar el widescreen.</param>
         [Sanny("SWITCH_WIDESCREEN", 0x02A3, ClassName = "Hud")]
         public static void SwitchWidescreen(bool state)
         {

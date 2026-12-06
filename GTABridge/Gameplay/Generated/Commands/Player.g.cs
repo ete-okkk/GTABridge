@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Player
     {
-        /// <summary>Sanny <c>ADD_SCORE</c>.</summary>
+        /// <summary>Suma dinero al marcador del jugador. Es el ADD_SCORE de Sanny; para quitar dinero pasa un valor negativo.</summary>
+        /// <param name="money">Cantidad a sumar (negativa para restar).</param>
         [Sanny("ADD_SCORE", 0x0109, ClassName = "Player")]
         public void AddScore(int money)
         {
@@ -17,7 +18,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0109, Index, money);
         }
 
-        /// <summary>Sanny <c>ALTER_WANTED_LEVEL</c>.</summary>
+        /// <summary>Suma o resta nivel de busqueda al jugador (con la bajada normal de estrellas).</summary>
+        /// <param name="wantedLevel">Niveles a sumar (negativo para restar).</param>
         [Sanny("ALTER_WANTED_LEVEL", 0x010D, ClassName = "Player")]
         public void AlterWantedLevel(int wantedLevel)
         {
@@ -25,7 +27,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x010D, Index, wantedLevel);
         }
 
-        /// <summary>Sanny <c>ALTER_WANTED_LEVEL_NO_DROP</c>.</summary>
+        /// <summary>Suma niveles de busqueda sin aplicar la bajada normal de estrellas.</summary>
+        /// <param name="wantedLevel">Niveles a sumar.</param>
         [Sanny("ALTER_WANTED_LEVEL_NO_DROP", 0x010E, ClassName = "Player")]
         public void AlterWantedLevelNoDrop(int wantedLevel)
         {
@@ -52,7 +55,11 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>CREATE_PLAYER</c>.</summary>
+        /// <summary>Crea el jugador indicado en la posicion dada. Normalmente lo hace el juego al cargar partida; se usa en scripts que montan su propio escenario.</summary>
+        /// <param name="playerIndex">Indice del jugador (0 para el protagonista).</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_PLAYER", 0x0053, ClassName = "Player")]
         public static Player Create(int playerIndex, float x, float y, float z)
         {
@@ -94,7 +101,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_PLAYER_CHAR</c>.</summary>
+        /// <summary>Devuelve el personaje que controla el jugador, ya como Ped.</summary>
+        /// <returns>Ped del jugador, o un Ped invalido si no hay partida.</returns>
         [Sanny("GET_PLAYER_CHAR", 0x01F5, ClassName = "Player")]
         public Ped GetChar()
         {
@@ -103,7 +111,8 @@ namespace GTABridge.Gameplay
             return Ped.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>GET_PLAYER_COORDINATES</c>.</summary>
+        /// <summary>Devuelve la posicion actual del jugador.</summary>
+        /// <returns>Posicion del jugador.</returns>
         [Sanny("GET_PLAYER_COORDINATES", 0x0054, ClassName = "Player")]
         public CVector GetCoordinates()
         {
@@ -130,7 +139,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_PLAYER_HEADING</c>.</summary>
+        /// <summary>Devuelve el rumbo del jugador en grados (convencion Sanny).</summary>
+        /// <returns>Rumbo en grados.</returns>
         [Sanny("GET_PLAYER_HEADING", 0x0170, ClassName = "Player")]
         public float GetHeading()
         {
@@ -139,7 +149,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_PLAYER_HEALTH</c>.</summary>
+        /// <summary>Devuelve la salud actual del jugador.</summary>
+        /// <returns>Salud actual.</returns>
         [Sanny("GET_PLAYER_HEALTH", 0x0225, ClassName = "Player")]
         public int GetHealth()
         {
@@ -178,7 +189,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0490, Index, weaponId);
         }
 
-        /// <summary>Sanny <c>INCREASE_PLAYER_MAX_ARMOUR</c>.</summary>
+        /// <summary>Aumenta el maximo de blindaje del jugador en la cantidad indicada.</summary>
+        /// <param name="value">Puntos a sumar al maximo.</param>
         [Sanny("INCREASE_PLAYER_MAX_ARMOUR", 0x055F, ClassName = "Player")]
         public void IncreaseMaxArmor(int value)
         {
@@ -186,7 +198,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x055F, Index, value);
         }
 
-        /// <summary>Sanny <c>INCREASE_PLAYER_MAX_HEALTH</c>.</summary>
+        /// <summary>Aumenta el maximo de salud del jugador en la cantidad indicada.</summary>
+        /// <param name="value">Puntos a sumar al maximo.</param>
         [Sanny("INCREASE_PLAYER_MAX_HEALTH", 0x055E, ClassName = "Player")]
         public void IncreaseMaxHealth(int value)
         {
@@ -269,7 +282,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_PLAYER_IN_ANY_CAR</c>.</summary>
+        /// <summary>True si el jugador esta dentro de cualquier vehiculo.</summary>
+        /// <value>True si va en coche, barco, heli, avion o moto.</value>
         [Sanny("IS_PLAYER_IN_ANY_CAR", 0x00E0, ClassName = "Player")]
         public bool IsInAnyCar
         {
@@ -418,7 +432,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_PLAYER_IN_ZONE</c>.</summary>
+        /// <summary>True si el jugador esta en la zona de navegacion indicada (NavZoneKey).</summary>
+        /// <param name="zone">Zona de navegacion (NavZoneKey).</param>
         [Sanny("IS_PLAYER_IN_ZONE", 0x0121, ClassName = "Player")]
         public bool IsInZone(NavZoneKey zone)
         {
@@ -437,7 +452,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Sanny <c>IS_PLAYER_PRESSING_HORN</c>.</summary>
+        /// <summary>True si el jugador esta tocando el claxon.</summary>
         [Sanny("IS_PLAYER_PRESSING_HORN", 0x0122, ClassName = "Player")]
         public bool IsPressingHorn
         {
@@ -456,7 +471,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x010A, Index, money);
         }
 
-        /// <summary>Sanny <c>IS_PLAYER_SHOOTING</c>.</summary>
+        /// <summary>True si el jugador esta disparando en este momento.</summary>
         [Sanny("IS_PLAYER_SHOOTING", 0x02DF, ClassName = "Player")]
         public bool IsShooting
         {
@@ -494,7 +509,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0442, Index, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>IS_PLAYER_STOPPED</c>.</summary>
+        /// <summary>True si el jugador esta parado (a pie o en vehiculo).</summary>
         [Sanny("IS_PLAYER_STOPPED", 0x029F, ClassName = "Player")]
         public bool IsStopped
         {
@@ -617,7 +632,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0546, Index, vehicle.Handle);
         }
 
-        /// <summary>Sanny <c>IS_WANTED_LEVEL_GREATER</c>.</summary>
+        /// <summary>True si el nivel de busqueda actual es mayor que el indicado.</summary>
+        /// <param name="wantedLevel">Nivel a comparar.</param>
         [Sanny("IS_WANTED_LEVEL_GREATER", 0x010F, ClassName = "Player")]
         public bool IsWantedLevelGreater(int wantedLevel)
         {
@@ -833,7 +849,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x022E, Index, target.Handle);
         }
 
-        /// <summary>Sanny <c>MAKE_PLAYER_FIRE_PROOF</c>.</summary>
+        /// <summary>Hace al jugador inmune al fuego.</summary>
+        /// <param name="state">true para activar la inmunidad.</param>
         [Sanny("MAKE_PLAYER_FIRE_PROOF", 0x055D, ClassName = "Player")]
         public void MakeFireProof(bool state)
         {
@@ -841,7 +858,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x055D, Index, state);
         }
 
-        /// <summary>Sanny <c>MAKE_PLAYER_SAFE_FOR_CUTSCENE</c>.</summary>
+        /// <summary>Prepara al jugador para una cutscene: lo deja quieto y protegido para que la camara no lo pierda.</summary>
         [Sanny("MAKE_PLAYER_SAFE_FOR_CUTSCENE", 0x03EF, ClassName = "Player")]
         public void MakeSafeForCutscene()
         {
@@ -864,7 +881,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0297);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_COORDINATES</c>.</summary>
+        /// <summary>Teletransporta al jugador a la posicion indicada, sin animacion. Si va en coche, se mueve el conjunto.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("SET_PLAYER_COORDINATES", 0x0055, ClassName = "Player")]
         public void SetCoordinates(float x, float y, float z)
         {
@@ -872,7 +892,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0055, Index, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_DRUNKENNESS</c>.</summary>
+        /// <summary>Aplica el efecto de borrachera al jugador: camera y control inestables.</summary>
+        /// <param name="intensity">Intensidad (0 desactiva).</param>
         [Sanny("SET_PLAYER_DRUNKENNESS", 0x052C, ClassName = "Player")]
         public void SetDrunkenness(int intensity)
         {
@@ -880,7 +901,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x052C, Index, intensity);
         }
 
-        /// <summary>Sanny <c>SET_FREE_HEALTH_CARE</c>.</summary>
+        /// <summary>Hace que el hospital no cobre al jugador al reaparecer.</summary>
+        /// <param name="state">true para sanidad gratis.</param>
         [Sanny("SET_FREE_HEALTH_CARE", 0x0414, ClassName = "Player")]
         public void SetFreeHealthCare(bool state)
         {
@@ -895,7 +917,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0551, state);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_HEALTH</c>.</summary>
+        /// <summary>Fija la salud del jugador. No toca el blindaje; 0 lo mata.</summary>
+        /// <param name="health">Salud en puntos (entero).</param>
         [Sanny("SET_PLAYER_HEALTH", 0x0222, ClassName = "Player")]
         public void SetHealth(int health)
         {
@@ -903,7 +926,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0222, Index, health);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_HOOKER</c>.</summary>
+        /// <summary>Asocia una prostituta al jugador (comportamiento de la mision de la calle).</summary>
+        /// <param name="hooker">Personaje que acompaña al jugador.</param>
         [Sanny("SET_PLAYER_HOOKER", 0x043E, ClassName = "Player")]
         public void SetHooker(Ped hooker)
         {
@@ -911,7 +935,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x043E, Index, hooker.Handle);
         }
 
-        /// <summary>Sanny <c>SET_PLAYER_MOOD</c>.</summary>
+        /// <summary>Fija el estado de animo del jugador durante el tiempo indicado (afecta a sus frases y animaciones).</summary>
+        /// <param name="mood">Estado de animo (enum PlayerMood).</param>
+        /// <param name="time">Duracion en milisegundos.</param>
         [Sanny("SET_PLAYER_MOOD", 0x04E3, ClassName = "Player")]
         public void SetMood(PlayerMood mood, int time)
         {
@@ -927,7 +953,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04E2, Index, state);
         }
 
-        /// <summary>Sanny <c>STOP_PLAYER_LOOKING</c>.</summary>
+        /// <summary>Detiene la busqueda automatica de objetivos del jugador.</summary>
         [Sanny("STOP_PLAYER_LOOKING", 0x0230, ClassName = "Player")]
         public void StopLooking()
         {
@@ -935,7 +961,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0230, Index);
         }
 
-        /// <summary>Sanny <c>STORE_CAR_PLAYER_IS_IN</c>.</summary>
+        /// <summary>Devuelve el coche en el que esta el jugador, o un handle invalido si va a pie.</summary>
+        /// <returns>Coche del jugador, o Car invalido.</returns>
         [Sanny("STORE_CAR_PLAYER_IS_IN", 0x00DA, ClassName = "Player")]
         public Car StoreCarIsIn()
         {
@@ -944,7 +971,8 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>STORE_CAR_PLAYER_IS_IN_NO_SAVE</c>.</summary>
+        /// <summary>Igual que StoreCarIsIn pero sin guardar la referencia en el estado del jugador.</summary>
+        /// <returns>Coche del jugador, o Car invalido.</returns>
         [Sanny("STORE_CAR_PLAYER_IS_IN_NO_SAVE", 0x03C1, ClassName = "Player")]
         public Car StoreCarIsInNoSave()
         {
@@ -953,7 +981,8 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>STORE_SCORE</c>.</summary>
+        /// <summary>Devuelve el dinero actual del jugador.</summary>
+        /// <returns>Dinero del jugador.</returns>
         [Sanny("STORE_SCORE", 0x010B, ClassName = "Player")]
         public int StoreScore()
         {
@@ -962,7 +991,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>STORE_WANTED_LEVEL</c>.</summary>
+        /// <summary>Devuelve el nivel de busqueda actual del jugador.</summary>
+        /// <returns>Estrellas actuales (0-6).</returns>
         [Sanny("STORE_WANTED_LEVEL", 0x01C0, ClassName = "Player")]
         public int StoreWantedLevel()
         {
@@ -971,7 +1001,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>TURN_PLAYER_TO_FACE_CHAR</c>.</summary>
+        /// <summary>Gira al jugador para mirar a un personaje, sin moverlo.</summary>
+        /// <param name="char_">Personaje al que debe mirar.</param>
         [Sanny("TURN_PLAYER_TO_FACE_CHAR", 0x0210, ClassName = "Player")]
         public void TurnToFaceChar(Ped char_)
         {
@@ -979,7 +1010,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0210, Index, char_.Handle);
         }
 
-        /// <summary>Sanny <c>WARP_PLAYER_FROM_CAR_TO_COORD</c>.</summary>
+        /// <summary>Saca al jugador del coche y lo coloca en la coordenada, sin animacion.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("WARP_PLAYER_FROM_CAR_TO_COORD", 0x012A, ClassName = "Player")]
         public void WarpFromCarToCoord(float x, float y, float z)
         {

@@ -9,7 +9,12 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Pickup
     {
-        /// <summary>Sanny <c>CREATE_PICKUP</c>.</summary>
+        /// <summary>Crea un pickup del modelo y tipo indicados. El modelo debe estar cargado.</summary>
+        /// <param name="modelId">Modelo del objeto que se recoge.</param>
+        /// <param name="pickupType">Tipo de pickup (arma, salud, dinero...).</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_PICKUP", 0x0213, ClassName = "Pickup")]
         public static Pickup Create(Model modelId, PickupType pickupType, float x, float y, float z)
         {
@@ -21,7 +26,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_CLOTHES_PICKUP</c>.</summary>
+        /// <summary>Crea un pickup de ropa (cambio de modelo del jugador).</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="type">Conjunto de ropa.</param>
         [Sanny("CREATE_CLOTHES_PICKUP", 0x055B, ClassName = "Pickup")]
         public static Pickup CreateClothes(float x, float y, float z, Clothing type)
         {
@@ -31,7 +40,12 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_FORSALE_PROPERTY_PICKUP</c>.</summary>
+        /// <summary>Crea el cartel de una propiedad en venta, con su precio y mensaje.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="price">Precio de la propiedad.</param>
+        /// <param name="message">Clave GXT del cartel.</param>
         [Sanny("CREATE_FORSALE_PROPERTY_PICKUP", 0x0518, ClassName = "Pickup")]
         public static Pickup CreateForSaleProperty(float x, float y, float z, int price, GxtKey message)
         {
@@ -41,7 +55,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_LOCKED_PROPERTY_PICKUP</c>.</summary>
+        /// <summary>Crea el cartel de una propiedad bloqueada, con el mensaje que explica por que no se puede comprar.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="message">Clave GXT del cartel.</param>
         [Sanny("CREATE_LOCKED_PROPERTY_PICKUP", 0x0517, ClassName = "Pickup")]
         public static Pickup CreateLockedProperty(float x, float y, float z, GxtKey message)
         {
@@ -51,7 +69,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_MONEY_PICKUP</c>.</summary>
+        /// <summary>Crea un pickup de dinero con la cantidad indicada.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="cashAmount">Dinero que entrega.</param>
         [Sanny("CREATE_MONEY_PICKUP", 0x02E1, ClassName = "Pickup")]
         public static Pickup CreateMoney(float x, float y, float z, int cashAmount)
         {
@@ -61,7 +83,12 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_PROTECTION_PICKUP</c>.</summary>
+        /// <summary>Crea un pickup de proteccion (extorsion) con limite y ritmo de ingresos.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="revenueLimit">Limite de ingresos.</param>
+        /// <param name="revenueRate">Ritmo de ingresos.</param>
         [Sanny("CREATE_PROTECTION_PICKUP", 0x04A6, ClassName = "Pickup")]
         public static Pickup CreateProtection(float x, float y, float z, int revenueLimit, int revenueRate)
         {
@@ -71,7 +98,13 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>CREATE_PICKUP_WITH_AMMO</c>.</summary>
+        /// <summary>Crea un pickup de arma con la municion indicada.</summary>
+        /// <param name="modelId">Modelo del arma.</param>
+        /// <param name="pickupType">Tipo de pickup.</param>
+        /// <param name="ammo">Municion que entrega.</param>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
         [Sanny("CREATE_PICKUP_WITH_AMMO", 0x032B, ClassName = "Pickup")]
         public static Pickup CreateWithAmmo(Model modelId, PickupType pickupType, int ammo, float x, float y, float z)
         {

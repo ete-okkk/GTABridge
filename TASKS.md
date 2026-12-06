@@ -15,8 +15,9 @@
 > verificación. La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
 > **Siguiente tarea:** **P2** (§7.6): página web `#/studio`, comprobación de actualizaciones y
-> galería de ejemplos. El checklist P0/P1, su evidencia y la CI verde (P0 `47577504123`, P1
-> `47582504934`) están en §7.3–§7.5.
+> galería generada por Studio. La documentación de la capa fácil y el ejemplo `PluginModular` ya
+> están (§7.6). El checklist P0/P1, su evidencia y la CI verde (P0 `47577504123`, P1
+> `47582504934`, 0.2.1 `47584302861`) están en §7.3–§7.5.
 >
 > **Leyenda:**
 > - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
@@ -285,7 +286,14 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
 
 - [ ] Página web `#/studio` con capturas.
 - [ ] Comprobar actualizaciones del SDK publicado.
-- [ ] Galería de ejemplos (misión, vehículo, HUD) que genere el proyecto ya con el script.
+- [x] **Galería de ejemplos: `examples/PluginModular/`** (varios `.cs`, `PackageReference` de
+  terceros, persistencia JSON y menú con `UiMode` + `Game.Mouse`, página `#/ejemplo-modular`). La
+  galería generada por Studio (misión/vehículo/HUD con el script ya escrito) sigue pendiente.
+- [x] **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
+  cubren el modelo, las reglas y los comandos de las 40 clases (`Ped`/`Car`/`Player`/`World`/`Text`/
+  `Hud`/`Streaming`...). `data/descriptions.json` añade resumen/parámetros/retorno en español a los
+  wrappers generados (IntelliSense y API). Cobertura publicada: 828 con clase, 810 con wrapper, 90
+  `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`.
 
 ### 7.7 Riesgos asumidos
 

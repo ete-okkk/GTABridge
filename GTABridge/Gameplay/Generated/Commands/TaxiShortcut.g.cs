@@ -9,28 +9,44 @@ namespace GTABridge.Gameplay
 {
     public static partial class TaxiShortcut
     {
-        /// <summary>Sanny <c>CLEAR_TAXI_SHORTCUT</c>.</summary>
+        /// <summary>Elimina el atajo de taxi configurado.</summary>
         [Sanny("CLEAR_TAXI_SHORTCUT", 0x0557, ClassName = "Shortcut")]
         public static void ClearTaxi()
         {
             ScriptCall.Call((ScriptCommands)0x0557);
         }
 
-        /// <summary>Sanny <c>SET_SHORTCUT_DROPOFF_POINT_FOR_MISSION</c>.</summary>
+        /// <summary>Fija el punto de destino del atajo de taxi para una mision.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="angle">Rumbo.</param>
         [Sanny("SET_SHORTCUT_DROPOFF_POINT_FOR_MISSION", 0x058E, ClassName = "Shortcut")]
         public static void SetDropoffPointForMission(float x, float y, float z, float angle)
         {
             ScriptCall.Call((ScriptCommands)0x058E, x, y, z, angle);
         }
 
-        /// <summary>Sanny <c>SET_SHORTCUT_PICKUP_POINT</c>.</summary>
+        /// <summary>Fija solo el punto de recogida del atajo de taxi.</summary>
+        /// <param name="x">Coordenada X.</param>
+        /// <param name="y">Coordenada Y.</param>
+        /// <param name="z">Coordenada Z.</param>
+        /// <param name="angle">Rumbo.</param>
         [Sanny("SET_SHORTCUT_PICKUP_POINT", 0x058D, ClassName = "Shortcut")]
         public static void SetPickupPoint(float x, float y, float z, float angle)
         {
             ScriptCall.Call((ScriptCommands)0x058D, x, y, z, angle);
         }
 
-        /// <summary>Sanny <c>SET_UP_TAXI_SHORTCUT</c>.</summary>
+        /// <summary>Configura el atajo de taxi entre dos puntos: el jugador entra y aparece en el destino sin conducir.</summary>
+        /// <param name="pickUpX">Punto de recogida X.</param>
+        /// <param name="pickUpY">Punto de recogida Y.</param>
+        /// <param name="pickUpZ">Punto de recogida Z.</param>
+        /// <param name="pickUpAngle">Rumbo de recogida.</param>
+        /// <param name="dropoffX">Punto de destino X.</param>
+        /// <param name="dropoffY">Punto de destino Y.</param>
+        /// <param name="dropoffZ">Punto de destino Z.</param>
+        /// <param name="dropoffAngle">Rumbo de destino.</param>
         [Sanny("SET_UP_TAXI_SHORTCUT", 0x0556, ClassName = "Shortcut")]
         public static void SetUpTaxi(float pickUpX, float pickUpY, float pickUpZ, float pickUpAngle, float dropoffX, float dropoffY, float dropoffZ, float dropoffAngle)
         {

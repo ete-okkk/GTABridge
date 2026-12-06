@@ -9,7 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class CardDecks
     {
-        /// <summary>Sanny <c>FETCH_NEXT_CARD</c>.</summary>
+        /// <summary>Saca la siguiente carta de la baraja (usado por los minijuegos).</summary>
+        /// <returns>Valor de la carta.</returns>
         [Sanny("FETCH_NEXT_CARD", 0x059E, ClassName = "CardDecks")]
         public static int FetchNextCard()
         {
@@ -17,7 +18,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>SHUFFLE_CARD_DECKS</c>.</summary>
+        /// <summary>Baraja las cartas del tipo indicado.</summary>
+        /// <param name="type">Tipo de baraja.</param>
         [Sanny("SHUFFLE_CARD_DECKS", 0x059D, ClassName = "CardDecks")]
         public static void Shuffle(int type)
         {

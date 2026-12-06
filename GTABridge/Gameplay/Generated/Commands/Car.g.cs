@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Car
     {
-        /// <summary>Sanny <c>ADD_UPSIDEDOWN_CAR_CHECK</c>.</summary>
+        /// <summary>Activa la comprobacion de vuelco: el juego avisa (y puede explosionar el coche) si queda boca abajo.</summary>
         [Sanny("ADD_UPSIDEDOWN_CAR_CHECK", 0x0190, ClassName = "Car")]
         public void AddUpsidedownCheck()
         {
@@ -17,7 +17,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0190, Handle);
         }
 
-        /// <summary>Sanny <c>BURST_CAR_TYRE</c>.</summary>
+        /// <summary>Pincha una rueda concreta del vehiculo.</summary>
+        /// <param name="tireId">Rueda a pinchar (enum WheelId).</param>
         [Sanny("BURST_CAR_TYRE", 0x04FE, ClassName = "Car")]
         public void BurstTire(WheelId tireId)
         {
@@ -25,7 +26,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04FE, Handle, tireId);
         }
 
-        /// <summary>Sanny <c>CHANGE_CAR_COLOUR</c>.</summary>
+        /// <summary>Cambia los dos colores de pintura del vehiculo. Los indices validos dependen del modelo; -1 deja que el juego elija.</summary>
+        /// <param name="color1">Indice del color primario.</param>
+        /// <param name="color2">Indice del color secundario.</param>
         [Sanny("CHANGE_CAR_COLOUR", 0x0229, ClassName = "Car")]
         public void ChangeColor(int color1, int color2)
         {
@@ -33,7 +36,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0229, Handle, color1, color2);
         }
 
-        /// <summary>Sanny <c>CLEAR_CAR_LAST_WEAPON_DAMAGE</c>.</summary>
+        /// <summary>Olvida el ultimo dano de arma recibido por el vehiculo. Se usa antes de comprobar HasBeenDamagedByWeapon.</summary>
         [Sanny("CLEAR_CAR_LAST_WEAPON_DAMAGE", 0x0468, ClassName = "Car")]
         public void ClearLastWeaponDamage()
         {
@@ -41,7 +44,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0468, Handle);
         }
 
-        /// <summary>Sanny <c>CLOSE_ALL_CAR_DOORS</c>.</summary>
+        /// <summary>Cierra todas las puertas del vehiculo.</summary>
         [Sanny("CLOSE_ALL_CAR_DOORS", 0x0508, ClassName = "Car")]
         public void CloseAllDoors()
         {
@@ -49,7 +52,12 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0508, Handle);
         }
 
-        /// <summary>Sanny <c>CREATE_CAR</c>.</summary>
+        /// <summary>Crea un vehiculo del modelo indicado en la posicion dada. El modelo debe estar cargado antes; el wrapper no pide streaming por ti. El handle queda registrado en el MissionScope activo.</summary>
+        /// <param name="modelId">Modelo del vehiculo. Debe estar cargado (Streaming.LoadModel).</param>
+        /// <param name="x">Coordenada X del mundo.</param>
+        /// <param name="y">Coordenada Y del mundo.</param>
+        /// <param name="z">Coordenada Z del mundo.</param>
+        /// <returns>Handle del vehiculo creado. Comprueba Exists antes de usarlo.</returns>
         [Sanny("CREATE_CAR", 0x00A5, ClassName = "Car")]
         public static Car Create(Model modelId, float x, float y, float z)
         {
@@ -61,7 +69,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Sanny <c>DISARM_CAR_BOMB</c>.</summary>
+        /// <summary>Desactiva la bomba colocada en el vehiculo.</summary>
         [Sanny("DISARM_CAR_BOMB", 0x059B, ClassName = "Car")]
         public void DisarmBomb()
         {
@@ -69,7 +77,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x059B, Handle);
         }
 
-        /// <summary>Sanny <c>FREEZE_CAR_POSITION</c>.</summary>
+        /// <summary>Congela o descongela la posicion del vehiculo. Congelado no se mueve ni cae, pero sigue ocupando sitio.</summary>
+        /// <param name="state">true para congelar; false para liberar.</param>
         [Sanny("FREEZE_CAR_POSITION", 0x0519, ClassName = "Car")]
         public void FreezePosition(bool state)
         {
@@ -85,7 +94,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0574, Handle, state);
         }
 
-        /// <summary>Sanny <c>GET_CAR_COLOURS</c>.</summary>
+        /// <summary>Devuelve los dos indices de pintura actuales del vehiculo.</summary>
+        /// <param name="color1">Recibe el color primario.</param>
+        /// <param name="color2">Recibe el color secundario.</param>
         [Sanny("GET_CAR_COLOURS", 0x03F3, ClassName = "Car")]
         public void GetColors(out int color1, out int color2)
         {
@@ -95,7 +106,8 @@ namespace GTABridge.Gameplay
             color2 = ScriptCall.IntAt(locals, 1);
         }
 
-        /// <summary>Sanny <c>GET_CAR_COORDINATES</c>.</summary>
+        /// <summary>Devuelve la posicion actual del vehiculo en el mundo.</summary>
+        /// <returns>Posicion del vehiculo.</returns>
         [Sanny("GET_CAR_COORDINATES", 0x00AA, ClassName = "Car")]
         public CVector GetCoordinates()
         {
@@ -104,7 +116,8 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_DRIVER_OF_CAR</c>.</summary>
+        /// <summary>Devuelve el conductor del vehiculo, o un Ped invalido si esta vacio.</summary>
+        /// <returns>Conductor, o Ped invalido.</returns>
         [Sanny("GET_DRIVER_OF_CAR", 0x046C, ClassName = "Car")]
         public Ped GetDriver()
         {
@@ -140,7 +153,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_CAR_HEALTH</c>.</summary>
+        /// <summary>Devuelve la salud actual del vehiculo.</summary>
+        /// <returns>Salud actual; 0 si ya no existe.</returns>
         [Sanny("GET_CAR_HEALTH", 0x0227, ClassName = "Car")]
         public int GetHealth()
         {
@@ -149,7 +163,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_MAXIMUM_NUMBER_OF_PASSENGERS</c>.</summary>
+        /// <summary>Numero maximo de ocupantes que admite el modelo del vehiculo.</summary>
+        /// <returns>Plazas totales del modelo.</returns>
         [Sanny("GET_MAXIMUM_NUMBER_OF_PASSENGERS", 0x01EA, ClassName = "Car")]
         public int GetMaximumNumberOfPassengers()
         {
@@ -158,7 +173,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>GET_CAR_MODEL</c>.</summary>
+        /// <summary>Modelo del vehiculo, ya resuelto como Model.</summary>
+        /// <returns>Modelo del vehiculo.</returns>
         [Sanny("GET_CAR_MODEL", 0x0441, ClassName = "Car")]
         public Model GetModel()
         {
@@ -167,7 +183,8 @@ namespace GTABridge.Gameplay
             return Model.FromId(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Sanny <c>GET_NUMBER_OF_PASSENGERS</c>.</summary>
+        /// <summary>Numero de ocupantes actuales del vehiculo (conductor incluido).</summary>
+        /// <returns>Ocupantes actuales.</returns>
         [Sanny("GET_NUMBER_OF_PASSENGERS", 0x01E9, ClassName = "Car")]
         public int GetNumberOfPassengers()
         {
@@ -185,7 +202,8 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Sanny <c>GET_CAR_SPEED</c>.</summary>
+        /// <summary>Velocidad actual del vehiculo en unidades del motor (no km/h).</summary>
+        /// <returns>Modulo de la velocidad.</returns>
         [Sanny("GET_CAR_SPEED", 0x02E3, ClassName = "Car")]
         public float GetSpeed()
         {
@@ -194,7 +212,10 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Sanny <c>CAR_GOTO_COORDINATES</c>.</summary>
+        /// <summary>Ordena al conductor del vehiculo ir a la coordenada. Es una tarea de conduccion: vuelve de inmediato.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("CAR_GOTO_COORDINATES", 0x00A7, ClassName = "Car")]
         public void GotoCoordinates(float x, float y, float z)
         {
@@ -202,7 +223,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00A7, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>CAR_GOTO_COORDINATES_ACCURATE</c>.</summary>
+        /// <summary>Como GotoCoordinates pero con llegada precisa: el coche frena y se coloca en el punto en vez de pasar de largo.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("CAR_GOTO_COORDINATES_ACCURATE", 0x02C2, ClassName = "Car")]
         public void GotoCoordinatesAccurate(float x, float y, float z)
         {
@@ -264,7 +288,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00B1, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>Sanny <c>IS_CAR_MODEL</c>.</summary>
+        /// <summary>True si el vehiculo es del modelo indicado.</summary>
+        /// <param name="modelId">Modelo a comparar.</param>
         [Sanny("IS_CAR_MODEL", 0x0137, ClassName = "Car")]
         public bool IsModel(Model modelId)
         {
@@ -272,7 +297,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0137, Handle, modelId.Id);
         }
 
-        /// <summary>Sanny <c>IS_CAR_PASSENGER_SEAT_FREE</c>.</summary>
+        /// <summary>True si el asiento indicado esta libre.</summary>
+        /// <param name="seat">Asiento a comprobar.</param>
         [Sanny("IS_CAR_PASSENGER_SEAT_FREE", 0x0431, ClassName = "Car")]
         public bool IsPassengerSeatFree(SeatId seat)
         {
@@ -369,7 +395,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01B0, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Sanny <c>MARK_CAR_AS_CONVOY_CAR</c>.</summary>
+        /// <summary>Marca el vehiculo como parte de un convoy: la IA lo sigue y lo protege.</summary>
+        /// <param name="state">true para marcarlo; false para quitarlo.</param>
         [Sanny("MARK_CAR_AS_CONVOY_CAR", 0x04BD, ClassName = "Car")]
         public void MarkAsConvoyCar(bool state)
         {
@@ -377,7 +404,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04BD, Handle, state);
         }
 
-        /// <summary>Sanny <c>POP_CAR_BOOT_USING_PHYSICS</c>.</summary>
+        /// <summary>Abre el maletero con fisica (salta la tapa), como en las misiones de robo de coches.</summary>
         [Sanny("POP_CAR_BOOT_USING_PHYSICS", 0x050B, ClassName = "Car")]
         public void PopBootUsingPhysics()
         {
@@ -385,7 +412,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x050B, Handle);
         }
 
-        /// <summary>Sanny <c>REMOVE_UPSIDEDOWN_CAR_CHECK</c>.</summary>
+        /// <summary>Desactiva la comprobacion de vuelco del vehiculo.</summary>
         [Sanny("REMOVE_UPSIDEDOWN_CAR_CHECK", 0x0191, ClassName = "Car")]
         public void RemoveUpsidedownCheck()
         {
@@ -393,7 +420,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0191, Handle);
         }
 
-        /// <summary>Sanny <c>SET_ALL_OCCUPANTS_OF_CAR_LEAVE_CAR</c>.</summary>
+        /// <summary>Hace que todos los ocupantes salgan del vehiculo con la animacion normal.</summary>
         [Sanny("SET_ALL_OCCUPANTS_OF_CAR_LEAVE_CAR", 0x045F, ClassName = "Car")]
         public void SetAllOccupantsLeave()
         {
@@ -409,7 +436,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0428, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CAN_BURST_CAR_TYRES</c>.</summary>
+        /// <summary>Permite o impide que las ruedas del vehiculo se pinchan con disparos.</summary>
+        /// <param name="state">true para permitir pinchazos; false para hacerlas invulnerables.</param>
         [Sanny("SET_CAN_BURST_CAR_TYRES", 0x053F, ClassName = "Car")]
         public void SetCanBurstTires(bool state)
         {
@@ -417,7 +445,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x053F, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CAN_RESPRAY_CAR</c>.</summary>
+        /// <summary>Permite o impide que el vehiculo cambie de color en una tienda de respray.</summary>
+        /// <param name="changeColors">true para permitir el cambio de color.</param>
         [Sanny("SET_CAN_RESPRAY_CAR", 0x0294, ClassName = "Car")]
         public void SetCanRespray(bool changeColors)
         {
@@ -425,7 +454,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0294, Handle, changeColors);
         }
 
-        /// <summary>Sanny <c>SET_CAR_CHANGE_LANE</c>.</summary>
+        /// <summary>Permite o impide que el conductor cambie de carril al conducir.</summary>
+        /// <param name="state">true para permitir el cambio de carril.</param>
         [Sanny("SET_CAR_CHANGE_LANE", 0x0466, ClassName = "Car")]
         public void SetChangeLane(bool state)
         {
@@ -433,7 +463,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0466, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CAR_COORDINATES</c>.</summary>
+        /// <summary>Teletransporta el vehiculo a la posicion indicada, sin animacion ni fisica. Los ocupantes se mueven con el.</summary>
+        /// <param name="x">Coordenada X de destino.</param>
+        /// <param name="y">Coordenada Y de destino.</param>
+        /// <param name="z">Coordenada Z de destino.</param>
         [Sanny("SET_CAR_COORDINATES", 0x00AB, ClassName = "Car")]
         public void SetCoordinates(float x, float y, float z)
         {
@@ -441,7 +474,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00AB, Handle, x, y, z);
         }
 
-        /// <summary>Sanny <c>SET_CAR_HEALTH</c>.</summary>
+        /// <summary>Fija la salud exacta del vehiculo. 0 lo destruye; por encima del maximo del modelo se recorta.</summary>
+        /// <param name="health">Salud en puntos (entero).</param>
         [Sanny("SET_CAR_HEALTH", 0x0224, ClassName = "Car")]
         public void SetHealth(int health)
         {
@@ -449,7 +483,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0224, Handle, health);
         }
 
-        /// <summary>Sanny <c>SET_LOAD_COLLISION_FOR_CAR_FLAG</c>.</summary>
+        /// <summary>Activa la carga de colision del vehiculo cuando aparece. Normalmente lo hace el streaming; este flag lo fuerza.</summary>
+        /// <param name="state">true para cargar colision.</param>
         [Sanny("SET_LOAD_COLLISION_FOR_CAR_FLAG", 0x0587, ClassName = "Car")]
         public void SetLoadCollisionFlag(bool state)
         {
@@ -457,14 +492,17 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0587, Handle, state);
         }
 
-        /// <summary>Sanny <c>SET_CAR_MODEL_COMPONENTS</c>.</summary>
+        /// <summary>Fija los componentes visuales del modelo del vehiculo (por ejemplo, alerones o faros de un modelo con variantes).</summary>
+        /// <param name="_unused">Sin uso; se conserva por compatibilidad con el opcode.</param>
+        /// <param name="component1">Primer componente.</param>
+        /// <param name="component2">Segundo componente.</param>
         [Sanny("SET_CAR_MODEL_COMPONENTS", 0x0506, ClassName = "Car")]
         public static void SetModelComponents(Model _unused, int component1, int component2)
         {
             ScriptCall.Call((ScriptCommands)0x0506, _unused.Id, component1, component2);
         }
 
-        /// <summary>Sanny <c>SET_JAMES_CAR_ON_PATH_TO_PLAYER</c>.</summary>
+        /// <summary>Pone el vehiculo en el camino hacia el jugador (comportamiento de la mision de James).</summary>
         [Sanny("SET_JAMES_CAR_ON_PATH_TO_PLAYER", 0x0450, ClassName = "Car")]
         public void SetOnPathToPlayer()
         {
@@ -472,7 +510,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0450, Handle);
         }
 
-        /// <summary>Sanny <c>SET_CAR_RAM_CAR</c>.</summary>
+        /// <summary>Hace que el vehiculo persiga y embista al vehiculo objetivo.</summary>
+        /// <param name="target">Vehiculo al que debe embestir.</param>
         [Sanny("SET_CAR_RAM_CAR", 0x032C, ClassName = "Car")]
         public void SetRamCar(Car target)
         {
@@ -480,7 +519,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x032C, Handle, target.Handle);
         }
 
-        /// <summary>Sanny <c>SET_CAR_STATUS</c>.</summary>
+        /// <summary>Fuerza el estado fisico del vehiculo (normal, destruido, abandonado...). Cambia como lo trata el resto del mundo.</summary>
+        /// <param name="status">Estado del vehiculo (enum EntityStatus).</param>
         [Sanny("SET_CAR_STATUS", 0x03A2, ClassName = "Car")]
         public void SetStatus(EntityStatus status)
         {
@@ -488,7 +528,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03A2, Handle, status);
         }
 
-        /// <summary>Sanny <c>SET_CAR_STRAIGHT_LINE_DISTANCE</c>.</summary>
+        /// <summary>Distancia a la que el conductor deja de seguir la carretera y va en linea recta hacia el objetivo.</summary>
+        /// <param name="distance">Distancia en unidades del mundo.</param>
         [Sanny("SET_CAR_STRAIGHT_LINE_DISTANCE", 0x04E0, ClassName = "Car")]
         public void SetStraightLineDistance(int distance)
         {
@@ -496,7 +537,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04E0, Handle, distance);
         }
 
-        /// <summary>Sanny <c>SET_CAR_TEMP_ACTION</c>.</summary>
+        /// <summary>Ejecuta una accion temporal de conduccion (derrapar, girar, acelerar a fondo...) durante el tiempo indicado.</summary>
+        /// <param name="actionId">Accion temporal (enum TempAction).</param>
+        /// <param name="time">Duracion en milisegundos.</param>
         [Sanny("SET_CAR_TEMP_ACTION", 0x0477, ClassName = "Car")]
         public void SetTempAction(TempAction actionId, int time)
         {
@@ -504,7 +547,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0477, Handle, actionId, time);
         }
 
-        /// <summary>Sanny <c>SET_VEHICLE_TO_FADE_IN</c>.</summary>
+        /// <summary>Hace aparecer el vehiculo con un fundido desde transparente hasta el alfa indicado.</summary>
+        /// <param name="alpha">Alfa final (0-255).</param>
         [Sanny("SET_VEHICLE_TO_FADE_IN", 0x0594, ClassName = "Car")]
         public void SetToFadeIn(int alpha)
         {
@@ -512,7 +556,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0594, Handle, alpha);
         }
 
-        /// <summary>Sanny <c>SET_UPSIDEDOWN_CAR_NOT_DAMAGED</c>.</summary>
+        /// <summary>Evita que el vehiculo reciba dano mientras esta boca abajo.</summary>
+        /// <param name="state">true para no danarlo; false para el comportamiento normal.</param>
         [Sanny("SET_UPSIDEDOWN_CAR_NOT_DAMAGED", 0x03ED, ClassName = "Car")]
         public void SetUpsidedownNotDamaged(bool state)
         {
@@ -520,7 +565,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03ED, Handle, state);
         }
 
-        /// <summary>Sanny <c>SWITCH_CAR_SIREN</c>.</summary>
+        /// <summary>Enciende o apaga la sirena del vehiculo (policia, ambulancia, bomberos).</summary>
+        /// <param name="state">true para encender; false para apagar.</param>
         [Sanny("SWITCH_CAR_SIREN", 0x0397, ClassName = "Car")]
         public void SwitchSiren(bool state)
         {
@@ -528,7 +574,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0397, Handle, state);
         }
 
-        /// <summary>Sanny <c>TURN_CAR_TO_FACE_COORD</c>.</summary>
+        /// <summary>Gira el vehiculo para mirar a la coordenada, sin moverlo del sitio.</summary>
+        /// <param name="x">Coordenada X a la que mirar.</param>
+        /// <param name="y">Coordenada Y a la que mirar.</param>
         [Sanny("TURN_CAR_TO_FACE_COORD", 0x039F, ClassName = "Car")]
         public void TurnToFaceCoord(float x, float y)
         {

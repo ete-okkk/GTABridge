@@ -57,8 +57,11 @@ y sus métodos llaman a las funciones del binario.
   `ERROR`/AV y resumen, **Dev loop** y **Cambiar versión** con rollback; verificado en la GUI con
   un proyecto temporal; CI verde (P0 `47577504123`, P1 `47582504934`). La **0.2.1** corrige el
   `ObjectDisposedException` de *Añadir existente* (menú liberado en `Closed`) y se verificó
-  añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). **P2** es lo siguiente
-  (§7.6 de `TASKS.md`).
+  añadiendo un `.csproj` real desde el diálogo; CI verde (`47584302861`). La **documentación de la
+  capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `#/ref-comandos`) y los
+  wrappers generados tienen resumen/parámetros/retorno en español
+  (`tools/CommandGen/data/descriptions.json`); `examples/PluginModular/` (varios `.cs`, NuGet y menú
+  con `UiMode`) entra en CI. **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Fase 4 cerrada** (cierre y experiencia de modder). La **guía de migración Sanny → GTABridge**
   quedó **publicada el
   2026-12-05** (`docs/web/content/guia-migracion.js`, `#/guia-migracion`; ejemplos compilados
@@ -286,6 +289,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Compatibilidad (builds, Windows, ASI, Windowed Mode, .NET) | [`docs/compatibilidad.md`](docs/compatibilidad.md) |
 | Instalar el SDK y compilar (incluido el loader C++/CLI) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | Fachada `Game` para mods nuevos | [`docs/fachada-game.md`](docs/fachada-game.md) |
+| Comandos del wrapper fácil (`Ped`/`Car`/`Player`/`World`/`Text`/`Hud`...) | [`docs/comandos-gameplay.md`](docs/comandos-gameplay.md) |
 | Git, ramas y worktrees: sincronización, push y hooks | [`docs/git-worktrees.md`](docs/git-worktrees.md) |
 | Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–5 y criterios de cierre) | [`PLAN.md`](PLAN.md) |

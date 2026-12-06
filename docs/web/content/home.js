@@ -50,6 +50,7 @@ GTABridgeDocs.page({
   <a class="card" href="#/plantilla-proyecto"><h3>Plantilla de proyecto</h3><p>El .csproj listo para copiar y pegar.</p></a>
   <a class="card" href="#/tutorial-plugin"><h3>Tu primer plugin</h3><p>Tutorial paso a paso, de cero a funcionar.</p></a>
   <a class="card" href="#/guia-migracion"><h3>Migración desde Sanny</h3><p>Traduce tus scripts de Sanny Builder a C#.</p></a>
+  <a class="card" href="#/ref-comandos"><h3>Comandos fáciles</h3><p>Ped, Car, Player, World... con wrappers seguros.</p></a>
   <a class="card" href="#/arquitectura"><h3>Arquitectura</h3><p>Mapa del repo y flujo de arranque del loader.</p></a>
   <a class="card" href="#/guia-hooks"><h3>Guía de hooks</h3><p>Cómo enganchar funciones nativas con HookEx.</p></a>
   <a class="card" href="#/guia-eventos"><h3>Eventos</h3><p>InitGame, Draw, DrawHud, teclado y más.</p></a>
@@ -58,7 +59,8 @@ GTABridgeDocs.page({
 <h2>Para resolver cosas concretas</h2>
 <div class="card-grid">
   <a class="card" href="#/recetas-vehiculos"><h3>Recetas y snippets</h3><p>Spawnear vehículos, HUD, opcodes, jugador…</p></a>
-  <a class="card" href="#/ejemplos"><h3>Mods de ejemplo</h3><p>Cuatro mods completos como plantilla.</p></a>
+  <a class="card" href="#/ejemplos"><h3>Mods de ejemplo</h3><p>Seis mods completos como plantilla.</p></a>
+  <a class="card" href="#/ejemplo-modular"><h3>Plugin modular</h3><p>Varios .cs, NuGet y menú con UiMode.</p></a>
   <a class="card" href="#/recomendaciones"><h3>Recomendaciones</h3><p>Rendimiento, hilos, hooks y estructura.</p></a>
   <a class="card" href="#/guia-despliegue"><h3>Despliegue</h3><p>Instalar y diagnosticar fallos.</p></a>
   <a class="card" href="#/guia-d3d8"><h3>Overlay D3D8</h3><p>El crash con Windowed Mode y sus salidas.</p></a>
