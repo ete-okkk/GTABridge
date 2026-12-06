@@ -9,31 +9,31 @@ namespace GTABridge.Gameplay
 {
     public static partial class Cutscene
     {
-        /// <summary>Descarga la cutscene y libera sus objetos.</summary>
+        /// <summary>Descarga la cutscene activa y libera los objetos y animaciones que el juego creó para ella. Debe llamarse después de que la escena haya terminado y de haber dejado de usar cualquier CutsceneObject asociado. Es el paso final del ciclo Cutscene.Load, Cutscene.Start, espera a Cutscene.HasFinished y Cutscene.Clear. Si se llama antes de tiempo, los objetos de la cutscene dejan de ser válidos.</summary>
         [Sanny("CLEAR_CUTSCENE", 0x02EA, ClassName = "Cutscene")]
         public static void Clear()
         {
             ScriptCall.Call((ScriptCommands)0x02EA);
         }
 
-        /// <summary>Crea el efecto de polvo del helicoptero de una cutscene.</summary>
-        /// <param name="heliObject">Objeto del helicoptero.</param>
+        /// <summary>Genera el efecto de polvo que levanta el rotor de un helicóptero durante una cutscene. Recibe el objeto del helicóptero, el radio de influencia y un valor de densidad de partículas; el efecto se genera alrededor del objeto. Se usa en escenas de aterrizaje o despegue para dar sensación de corriente de aire. El objeto debe existir y pertenecer a la cutscene cargada.</summary>
+        /// <param name="heliObject">Objeto del helicóptero.</param>
         /// <param name="radius">Radio del efecto.</param>
-        /// <param name="density">Densidad de particulas.</param>
+        /// <param name="density">Densidad de partículas.</param>
         [Sanny("CREATE_DUST_EFFECT_FOR_CUTSCENE_HELI", 0x0598, ClassName = "Cutscene")]
         public static void CreateDustEffectForHeli(CutsceneObject heliObject, float radius, int density)
         {
             ScriptCall.Call((ScriptCommands)0x0598, heliObject.Handle, radius, density);
         }
 
-        /// <summary>Desactiva las sombras durante la cutscene (evita artefactos en escenarios cerrados).</summary>
+        /// <summary>Desactiva la proyección de sombras mientras corre una cutscene. Sirve para evitar artefactos y sombras incoherentes en escenarios cerrados o con iluminación preparada a mano. Se llama al inicio de la escena, antes de que el juego empiece a dibujar los actores. No cambia la iluminación general ni la de las entidades fuera de la cutscene.</summary>
         [Sanny("DISABLE_CUTSCENE_SHADOWS", 0x0522, ClassName = "Cutscene")]
         public static void DisableShadows()
         {
             ScriptCall.Call((ScriptCommands)0x0522);
         }
 
-        /// <summary>Tiempo transcurrido de la cutscene en milisegundos.</summary>
+        /// <summary>Devuelve el tiempo transcurrido de la cutscene actual en milisegundos. Sirve para sincronizar efectos, sonidos o cambios de cámara con un momento concreto de la animación. Solo tiene sentido mientras la cutscene está cargada o en curso; fuera de ella el valor no describe nada útil. Es una consulta, no avanza ni reinicia la escena.</summary>
         /// <returns>Tiempo de cutscene.</returns>
         [Sanny("GET_CUTSCENE_TIME", 0x02E8, ClassName = "Cutscene")]
         public static int GetTime()
@@ -42,7 +42,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>True cuando la cutscene ha terminado.</summary>
+        /// <summary>Indica si la cutscene en curso ha llegado a su final. Devuelve true cuando el juego ha terminado de reproducirla, tanto si acabó de forma natural como si el jugador la saltó. Es la condición que hay que esperar antes de llamar a Clear y devolver el control al jugador. No distingue entre final normal y salto; para eso está WasSkipped.</summary>
         /// <returns>True al terminar.</returns>
         [Sanny("HAS_CUTSCENE_FINISHED", 0x02E9, ClassName = "Cutscene")]
         public static bool HasFinished()
@@ -50,31 +50,31 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02E9);
         }
 
-        /// <summary>Carga una cutscene por nombre (los datos de animacion y objetos). Despues se arranca con Start.</summary>
-        /// <param name="name">Nombre de la cutscene (maximo 7 caracteres).</param>
+        /// <summary>Pide al juego que cargue una cutscene por su nombre de hasta siete caracteres, con sus animaciones y objetos asociados. Solo prepara los datos: no la reproduce ni la coloca en el mundo. Se llama antes de crear objetos de cutscene y de llamar a Cutscene.Start, normalmente dentro de un MissionScope o de una secuencia controlada. La instalación debe tener las animaciones .cut correspondientes.</summary>
+        /// <param name="name">Nombre de la cutscene (máximo 7 caracteres).</param>
         [Sanny("LOAD_CUTSCENE", 0x02E4, ClassName = "Cutscene")]
         public static void Load(ScriptString name)
         {
             ScriptCall.Call((ScriptCommands)0x02E4, name);
         }
 
-        /// <summary>Carga una animacion sin comprimir (para cutscenes).</summary>
-        /// <param name="animation">Nombre de la animacion.</param>
+        /// <summary>Carga una animación sin comprimir por su nombre, pensada para cutscenes que necesitan datos de animación directos. No sustituye a Cutscene.Load: es un recurso adicional para escenas que lo requieren. Se llama antes de asignar la animación a un objeto de cutscene. El nombre debe existir en los ficheros de animación de la instalación.</summary>
+        /// <param name="animation">Nombre de la animación.</param>
         [Sanny("LOAD_UNCOMPRESSED_ANIM", 0x0569, ClassName = "Cutscene")]
         public static void LoadUncompressedAnim(ScriptString animation)
         {
             ScriptCall.Call((ScriptCommands)0x0569, animation);
         }
 
-        /// <summary>Hace que una animacion de cutscene se repita en bucle.</summary>
-        /// <param name="animName">Nombre de la animacion.</param>
+        /// <summary>Marca una animación de cutscene para que se repita en bucle en lugar de terminar en su último frame. Se identifica por el nombre de la animación, no por el objeto que la reproduce. Se usa en escenas con movimientos cíclicos, como un vehículo circulando o una cámara que se repite. No afecta a animaciones de peds fuera de la cutscene.</summary>
+        /// <param name="animName">Nombre de la animación.</param>
         [Sanny("SET_CUTSCENE_ANIM_TO_LOOP", 0x04BC, ClassName = "Cutscene")]
         public static void SetAnimToLoop(ScriptString animName)
         {
             ScriptCall.Call((ScriptCommands)0x04BC, animName);
         }
 
-        /// <summary>Desplaza la cutscene en el mundo (para colocarla en otro escenario).</summary>
+        /// <summary>Desplaza toda la cutscene en el mundo sumando un vector a su posición original. Recibe los incrementos X, Y y Z, no una posición absoluta, y sirve para reutilizar una escena grabada en otro escenario. Se llama antes de Cutscene.Start o al preparar la cutscene, según como se haya montado la escena. No mueve objetos individuales ni cambia la cámara por sí solo.</summary>
         /// <param name="x">Desplazamiento X.</param>
         /// <param name="y">Desplazamiento Y.</param>
         /// <param name="z">Desplazamiento Z.</param>
@@ -84,14 +84,14 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0244, x, y, z);
         }
 
-        /// <summary>Arranca la cutscene cargada. Comprueba HasFinished antes de devolver el control al jugador.</summary>
+        /// <summary>Arranca la reproducción de la cutscene que se cargó previamente con Cutscene.Load. A partir de la llamada, el jugador pierde el control mientras la escena se reproduce y el juego toma el control de cámara y actores. Hay que esperar a HasFinished antes de limpiar y devolver el control. Si la cutscene no está cargada, no hay nada que reproducir.</summary>
         [Sanny("START_CUTSCENE", 0x02E7, ClassName = "Cutscene")]
         public static void Start()
         {
             ScriptCall.Call((ScriptCommands)0x02E7);
         }
 
-        /// <summary>True si el jugador salto la cutscene.</summary>
+        /// <summary>Indica si el jugador decidió saltarse la cutscene en curso o la última que se reprodujo. Devuelve true cuando se pulsó la opción de salto, y sirve para decidir si se muestra un resumen o se continúa la misión de otra forma. Se consulta después de HasFinished. Solo informa del salto, no del motivo por el que terminó la escena.</summary>
         /// <returns>True si se salto.</returns>
         [Sanny("WAS_CUTSCENE_SKIPPED", 0x056A, ClassName = "Cutscene")]
         public static bool WasSkipped()

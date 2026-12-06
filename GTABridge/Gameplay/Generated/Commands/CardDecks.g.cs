@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class CardDecks
     {
-        /// <summary>Saca la siguiente carta de la baraja (usado por los minijuegos).</summary>
+        /// <summary>Saca la siguiente carta de la baraja y devuelve su valor como entero. La baraja debe haberse barajado antes con CardDecks.Shuffle para que el orden sea distinto en cada partida. Se usa en minijuegos de cartas o en scripts que necesitan una elección aleatoria reproducible. El valor devuelto es un entero que el minijuego interpreta como la carta sacada. Se puede llamar varias veces seguidas para repartir cartas de la misma baraja.</summary>
         /// <returns>Valor de la carta.</returns>
         [Sanny("FETCH_NEXT_CARD", 0x059E, ClassName = "CardDecks")]
         public static int FetchNextCard()
@@ -18,7 +18,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Baraja las cartas del tipo indicado.</summary>
+        /// <summary>Baraja las cartas del tipo indicado para que CardDecks.FetchNextCard entregue un orden distinto. Recibe un identificador de baraja y no devuelve nada; el efecto es interno al sistema de cartas. Se usa al empezar un minijuego o al reiniciar una partida de cartas. Conviene llamarla antes de la primera extracción de cartas.</summary>
         /// <param name="type">Tipo de baraja.</param>
         [Sanny("SHUFFLE_CARD_DECKS", 0x059D, ClassName = "CardDecks")]
         public static void Shuffle(int type)

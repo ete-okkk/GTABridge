@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Streaming
     {
-        /// <summary>True si el fichero de animacion ya esta cargado.</summary>
+        /// <summary>Comprueba si un fichero de animación IFP, por su nombre de hasta siete caracteres, ya está cargado en memoria. Devuelve true cuando el streaming lo tiene listo para asignar sus animaciones a un ped; mientras tanto no sirven. Se emplea como condición de espera tras RequestAnimation. La petición no se procesa sola: hay que bombear la cola con Streaming.Pump o LoadAllModelsNow, y al terminar se libera con RemoveAnimation.</summary>
         /// <param name="animationFile">Nombre del IFP.</param>
         [Sanny("HAS_ANIMATION_LOADED", 0x04EE, ClassName = "Streaming")]
         public static bool HasAnimationLoaded(ScriptString animationFile)
@@ -17,7 +17,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04EE, animationFile);
         }
 
-        /// <summary>True si el personaje especial de la ranura ya esta cargado.</summary>
+        /// <summary>Consulta si el modelo de personaje especial cargado en una ranura concreta ya está disponible. La ranura se crea con LoadSpecialCharacter y se libera con UnloadSpecialCharacter; este comando solo responde sobre su estado. Devuelve true cuando el juego puede usar ese personaje, por ejemplo en una cutscene o como actor de una escena. Si se consulta en el mismo frame de la petición lo normal es obtener false: hay que esperar y volver a preguntar.</summary>
         /// <param name="slotId">Ranura especial.</param>
         [Sanny("HAS_SPECIAL_CHARACTER_LOADED", 0x023D, ClassName = "Streaming")]
         public static bool HasSpecialCharacterLoaded(int slotId)
@@ -25,7 +25,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x023D, slotId);
         }
 
-        /// <summary>True si el modelo esta disponible para usarse ahora mismo (cargado o en memoria).</summary>
+        /// <summary>Indica si un modelo está disponible en ese instante para crear una entidad, ya sea porque está cargado o porque el juego lo tiene accesible en memoria. Recibe el identificador tipado Model y devuelve un bool; no pide nada ni espera. Sirve para comprobar antes de instanciar un coche, un ped o un objeto sin arriesgarse a un GameplayException.ModelNotLoaded. Si falta, hay que pedirlo con RequestModel y procesar la cola antes de reintentar.</summary>
         /// <param name="modelId">Modelo a comprobar.</param>
         [Sanny("IS_MODEL_AVAILABLE", 0x0488, ClassName = "Streaming")]
         public static bool IsModelAvailable(Model modelId)
@@ -33,14 +33,14 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0488, modelId.Id);
         }
 
-        /// <summary>Fuerza la carga inmediata de todos los modelos pedidos. Es bloqueante: no lo uses cada frame; para eso esta Streaming.LoadModel.</summary>
+        /// <summary>Procesa de golpe la cola de peticiones del streaming y carga todos los modelos pedidos en ese momento. Es una llamada bloqueante: el hilo del juego se detiene hasta que termina, así que no debe ejecutarse cada frame. Se usa tras varias llamadas a RequestModel cuando no se quiere esperar con Streaming.LoadModel, por ejemplo al montar una escena. En un Script es preferible yield return Streaming.LoadModel, que reparte la espera entre frames.</summary>
         [Sanny("LOAD_ALL_MODELS_NOW", 0x038B, ClassName = "Streaming")]
         public static void LoadAllModelsNow()
         {
             ScriptCall.Call((ScriptCommands)0x038B);
         }
 
-        /// <summary>Carga la escena (edificios y colisiones) alrededor de la posicion indicada. Util antes de teletransportar al jugador.</summary>
+        /// <summary>Solicita al juego la geometría y las colisiones de la escena que rodea una coordenada, no un modelo suelto. Es la forma de evitar que el jugador caiga a través del suelo o vea el vacío tras un teletransporte. Se llama con las coordenadas de destino antes de mover al jugador o de montar una escena lejana. No sustituye a Streaming.LoadModel para los modelos de las entidades que se vayan a crear allí.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -50,7 +50,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03CB, x, y, z);
         }
 
-        /// <summary>Carga un modelo de personaje especial (sin .ide) en una ranura. Es como se cargan los modelos de cutscene.</summary>
+        /// <summary>Carga un modelo de personaje especial, es decir, un modelo que no está declarado en un .ide, en una de las ranuras reservadas para cutscenes. El nombre viaja como cadena SCM de siete caracteres y la ranura se indica con un índice (0-4). Es el mismo mecanismo con el que el juego prepara los actores de una cutscene. Para saber cuándo está listo se usa HasSpecialCharacterLoaded y para liberarlo UnloadSpecialCharacter.</summary>
         /// <param name="slotId">Ranura especial (0-4).</param>
         /// <param name="modelName">Nombre del modelo.</param>
         [Sanny("LOAD_SPECIAL_CHARACTER", 0x023C, ClassName = "Streaming")]
@@ -59,7 +59,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x023C, slotId, modelName);
         }
 
-        /// <summary>Carga un modelo especial (sin .ide) en la ranura indicada, para cutscenes u objetos unicos.</summary>
+        /// <summary>Carga un modelo especial sin entrada en el .ide dentro de la ranura asociada a un modelo base, pensado para cutscenes y objetos únicos. Recibe el modelo que define la ranura y el nombre del modelo especial como cadena de siete caracteres. A diferencia de un modelo normal, no se pide por identificador del catálogo. La carga es asíncrona, así que hay que esperar antes de crear el objeto o el actor que lo utilice.</summary>
         /// <param name="cutsceneModelId">Modelo base de la ranura.</param>
         /// <param name="modelName">Nombre del modelo especial.</param>
         [Sanny("LOAD_SPECIAL_MODEL", 0x02F3, ClassName = "Streaming")]
@@ -68,7 +68,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x02F3, cutsceneModelId.Id, modelName);
         }
 
-        /// <summary>Libera la referencia del modelo para que el streaming pueda descargarlo cuando haga sitio.</summary>
+        /// <summary>Suelta la referencia que el script mantiene sobre un modelo para que el streaming pueda descargarlo cuando necesite sitio. No lo borra en ese instante ni elimina las entidades que ya lo usan: solo retira la marca de uso. Se llama al terminar una misión o una escena, justo después de eliminar los coches, peds u objetos creados con ese modelo. Si se sigue necesitando, no hay que liberarlo; volver a pedirlo después tiene coste.</summary>
         /// <param name="modelId">Modelo a liberar.</param>
         [Sanny("MARK_MODEL_AS_NO_LONGER_NEEDED", 0x0249, ClassName = "Streaming")]
         public static void MarkModelAsNoLongerNeeded(Model modelId)
@@ -76,7 +76,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0249, modelId.Id);
         }
 
-        /// <summary>Libera un fichero de animacion para que el streaming pueda descargarlo.</summary>
+        /// <summary>Libera un fichero de animación IFP que se había pedido con RequestAnimation, para que el streaming pueda descartarlo cuando haga falta memoria. Se identifica por el mismo nombre usado al pedirlo y no afecta a las animaciones ya en uso. Conviene llamarlo al cerrar una cutscene o al terminar una secuencia que requería animaciones extra. Si se vuelve a necesitar, hay que pedirlo de nuevo y esperar con HasAnimationLoaded.</summary>
         /// <param name="animationFile">Nombre del IFP.</param>
         [Sanny("REMOVE_ANIMATION", 0x04EF, ClassName = "Streaming")]
         public static void RemoveAnimation(ScriptString animationFile)
@@ -84,7 +84,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04EF, animationFile);
         }
 
-        /// <summary>Pide un fichero de animacion (IFP) sin esperar a que cargue.</summary>
+        /// <summary>Pide al streaming un fichero de animación IFP por su nombre de hasta siete caracteres, sin bloquear ni esperar a que termine la carga. Deja la petición en la cola del juego; hay que procesarla y comprobar HasAnimationLoaded antes de usar sus animaciones. Se usa al preparar una secuencia con animaciones que no están entre las básicas del ped. El nombre debe existir en la instalación o la carga no llegara; al terminar se libera con RemoveAnimation.</summary>
         /// <param name="animationFile">Nombre del IFP.</param>
         [Sanny("REQUEST_ANIMATION", 0x04ED, ClassName = "Streaming")]
         public static void RequestAnimation(ScriptString animationFile)
@@ -92,7 +92,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04ED, animationFile);
         }
 
-        /// <summary>Pide la colision de la zona indicada para que el jugador no caiga a traves del suelo.</summary>
+        /// <summary>Pide la colisión de la zona indicada por coordenadas X e Y, para que el jugador y los vehículos no atraviesen el suelo. Solo se ocupa de la malla de colisión, no de la geometría visible ni de los modelos de la zona; para eso está LoadScene. Se usa antes de teletransportar al jugador a un punto lejano o de hacerlo caminar por una zona recien cargada. La petición es asíncrona y no confirma cuándo ha terminado.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         [Sanny("REQUEST_COLLISION", 0x04E4, ClassName = "Streaming")]
@@ -101,7 +101,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04E4, x, y);
         }
 
-        /// <summary>Pide al streaming un modelo sin esperar a que cargue. Dentro de un Script usa mejor Streaming.LoadModel, que espera.</summary>
+        /// <summary>Encola una petición de modelo en el streaming sin esperar a que se cargue. Recibe un Model del catálogo y deja el trabajo pendiente para que el juego lo procese; no devuelve nada ni garantiza disponibilidad inmediata. Se usa cuando se van a pedir varios modelos y luego se procesa la cola con LoadAllModelsNow o Streaming.Pump. Dentro de un Script suele ser mejor Streaming.LoadModel, que pide, bombea y espera hasta que el modelo está listo.</summary>
         /// <param name="modelId">Modelo a pedir.</param>
         [Sanny("REQUEST_MODEL", 0x0247, ClassName = "Streaming")]
         public static void RequestModel(Model modelId)
@@ -109,7 +109,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0247, modelId.Id);
         }
 
-        /// <summary>Hace visible un interior concreto (carga su geometria y su mundo).</summary>
+        /// <summary>Activa la visibilidad de un interior concreto, de modo que el juego cargue su geometría y su mundo y el jugador pueda entrar en él. Recibe el identificador de interior del enum Interior, no una coordenada. Se usa al montar una misión que transcurre dentro de un local o al preparar una escena antes de teletransportar al jugador. Cambiar de área oculta la anterior, así que hay que elegir el interior correcto en cada momento.</summary>
         /// <param name="areaId">Interior a mostrar.</param>
         [Sanny("SET_AREA_VISIBLE", 0x04BB, ClassName = "Streaming")]
         public static void SetAreaVisible(Interior areaId)
@@ -117,7 +117,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04BB, areaId);
         }
 
-        /// <summary>Pausa o reanuda el streaming de modelos. Con false el juego deja de cargar y descargar recursos.</summary>
+        /// <summary>Activa o pausa el streaming de recursos del juego. Con false el motor deja de cargar y descargar modelos, texturas y demás datos, lo que congela el contenido disponible; con true vuelve a la normalidad. Se usa en momentos muy concretos, como una pausa técnica o una escena que no debe cambiar de recursos. No conviene dejarlo desactivado: el juego puede quedarse sin cargar lo que necesita.</summary>
         /// <param name="state">true para activar el streaming.</param>
         [Sanny("SWITCH_STREAMING", 0x03AF, ClassName = "Streaming")]
         public static void Switch(bool state)
@@ -125,7 +125,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03AF, state);
         }
 
-        /// <summary>Libera el personaje especial de la ranura.</summary>
+        /// <summary>Libera el modelo de personaje especial que ocupa una ranura concreta, permitiendo que el streaming recupere esa memoria. Se identifica la ranura por el mismo índice usado en LoadSpecialCharacter. Se llama cuando la cutscene o la escena que usaba ese personaje ha terminado y ya no se va a crear ningún actor con él. Antes de liberar conviene haber eliminado o desasignado los actores que dependian de ese modelo.</summary>
         /// <param name="slotId">Ranura especial.</param>
         [Sanny("UNLOAD_SPECIAL_CHARACTER", 0x0296, ClassName = "Streaming")]
         public static void UnloadSpecialCharacter(int slotId)

@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Car
     {
-        /// <summary>Activa la comprobacion de vuelco: el juego avisa (y puede explosionar el coche) si queda boca abajo.</summary>
+        /// <summary>Activa la comprobación de vuelco del vehículo: si queda boca abajo, el juego lo detecta, avisa y puede acabar explosionándolo. No altera la física ni la posición, solo el aviso sobre ese estado. Es útil en vehículos de misión que no deben perderse por un accidente o en coches que el jugador debe conservar. Se complementa con RemoveUpsidedownCheck para desactivarla y con SetUpsidedownNotDamaged para evitar el daño mientras está volcado.</summary>
         [Sanny("ADD_UPSIDEDOWN_CAR_CHECK", 0x0190, ClassName = "Car")]
         public void AddUpsidedownCheck()
         {
@@ -17,7 +17,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0190, Handle);
         }
 
-        /// <summary>Pincha una rueda concreta del vehiculo.</summary>
+        /// <summary>Pincha una rueda concreta del vehículo indicada por WheelId, lo que cambia el agarre y el comportamiento de la conducción. El resto de ruedas no se toca y el coche sigue siendo utilizable, aunque pierde estabilidad. Se usa en persecuciones, emboscadas o para simular daños tras un tiroteo. Puedes consultar el resultado con IsTireBurst y bloquear los pinchazos por disparos con SetCanBurstTires(false).</summary>
         /// <param name="tireId">Rueda a pinchar (enum WheelId).</param>
         [Sanny("BURST_CAR_TYRE", 0x04FE, ClassName = "Car")]
         public void BurstTire(WheelId tireId)
@@ -26,9 +26,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04FE, Handle, tireId);
         }
 
-        /// <summary>Cambia los dos colores de pintura del vehiculo. Los indices validos dependen del modelo; -1 deja que el juego elija.</summary>
-        /// <param name="color1">Indice del color primario.</param>
-        /// <param name="color2">Indice del color secundario.</param>
+        /// <summary>Cambia los dos colores de pintura del vehículo: el primario y el secundario que definen su aspecto. Los índices válidos dependen del modelo y un valor de -1 deja que el juego elija el color. Sirve para camuflar un coche de misión, igualar una flota o restaurar la pintura original tras un respray. Puedes leer los valores actuales con GetColors y controlar el cambio en tienda con SetCanRespray.</summary>
+        /// <param name="color1">Índice del color primario.</param>
+        /// <param name="color2">Índice del color secundario.</param>
         [Sanny("CHANGE_CAR_COLOUR", 0x0229, ClassName = "Car")]
         public void ChangeColor(int color1, int color2)
         {
@@ -36,7 +36,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0229, Handle, color1, color2);
         }
 
-        /// <summary>Olvida el ultimo dano de arma recibido por el vehiculo. Se usa antes de comprobar HasBeenDamagedByWeapon.</summary>
+        /// <summary>Borra el registro del último daño de arma que recibió el vehículo, de modo que las comprobaciones posteriores parten de cero. No repara la carrocería ni cambia la salud, solo olvida el tipo de arma del último impacto. Se usa antes de HasBeenDamagedByWeapon cuando el script necesita detectar un daño nuevo y no uno antiguo. Sin esta limpieza, la condición puede seguir devolviendo true por un disparo anterior.</summary>
         [Sanny("CLEAR_CAR_LAST_WEAPON_DAMAGE", 0x0468, ClassName = "Car")]
         public void ClearLastWeaponDamage()
         {
@@ -44,7 +44,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0468, Handle);
         }
 
-        /// <summary>Cierra todas las puertas del vehiculo.</summary>
+        /// <summary>Cierra todas las puertas del vehículo, incluidas las que hayan quedado abiertas tras bajar ocupantes o por una animación. No bloquea las puertas ni impide volver a abrirlas, solo fuerza su estado cerrado. Es útil al montar una escena, al entregar un coche al jugador o después de que un script haya abierto las puertas. Para dejarlas cerradas con llave usa los métodos curados de bloqueo, y para el maletero PopBootUsingPhysics.</summary>
         [Sanny("CLOSE_ALL_CAR_DOORS", 0x0508, ClassName = "Car")]
         public void CloseAllDoors()
         {
@@ -52,12 +52,12 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0508, Handle);
         }
 
-        /// <summary>Crea un vehiculo del modelo indicado en la posicion dada. El modelo debe estar cargado antes; el wrapper no pide streaming por ti. El handle queda registrado en el MissionScope activo.</summary>
-        /// <param name="modelId">Modelo del vehiculo. Debe estar cargado (Streaming.LoadModel).</param>
+        /// <summary>Crea un vehículo del modelo indicado en la posición del mundo especificada y devuelve su handle. El modelo debe estar cargado previamente con Streaming.LoadModel; el wrapper comprueba la carga y lanza GameplayException si falta. El handle queda registrado en el MissionScope activo para que la limpieza lo libere al cerrar el script. Comprueba Exists antes de usarlo y usa esta vía en lugar de imitar el opcode con una clase nativa equivocada.</summary>
+        /// <param name="modelId">Modelo del vehículo. Debe estar cargado (Streaming.LoadModel).</param>
         /// <param name="x">Coordenada X del mundo.</param>
         /// <param name="y">Coordenada Y del mundo.</param>
         /// <param name="z">Coordenada Z del mundo.</param>
-        /// <returns>Handle del vehiculo creado. Comprueba Exists antes de usarlo.</returns>
+        /// <returns>Handle del vehículo creado. Comprueba Exists antes de usarlo.</returns>
         [Sanny("CREATE_CAR", 0x00A5, ClassName = "Car")]
         public static Car Create(Model modelId, float x, float y, float z)
         {
@@ -69,7 +69,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Desactiva la bomba colocada en el vehiculo.</summary>
+        /// <summary>Desactiva la bomba que tenga instalada el vehículo, de modo que deja de contar como coche con bomba. No elimina el vehículo ni repara los daños que ya haya sufrido. Se usa cuando el script quiere entregar un coche seguro al jugador o cuando una misión debe perdonar el vehículo tras una inspección. Si la bomba ya detonó, esta llamada no revierte la explosión ni devuelve la salud perdida.</summary>
         [Sanny("DISARM_CAR_BOMB", 0x059B, ClassName = "Car")]
         public void DisarmBomb()
         {
@@ -77,7 +77,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x059B, Handle);
         }
 
-        /// <summary>Congela o descongela la posicion del vehiculo. Congelado no se mueve ni cae, pero sigue ocupando sitio.</summary>
+        /// <summary>Congela o libera la posición del vehículo según el valor de state. Congelado no se mueve, no cae y no responde a la física, pero sigue ocupando su sitio. Sirve para coches decorativos, vehículos de escena o para inmovilizar un objetivo sin teletransportarlo. Con false vuelve a la normalidad; si además quieres evitar la carga de colisión a su alrededor, usa FreezePositionAndDontLoadCollision.</summary>
         /// <param name="state">true para congelar; false para liberar.</param>
         [Sanny("FREEZE_CAR_POSITION", 0x0519, ClassName = "Car")]
         public void FreezePosition(bool state)
@@ -86,7 +86,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0519, Handle, state);
         }
 
-        /// <summary>Congela el coche y evita que se cargue la colisión a su alrededor. Para coches decorativos o cinemáticas. Con false vuelve a la normalidad.</summary>
+        /// <summary>Congela el vehículo y evita que se cargue la colisión del mundo a su alrededor, pensado para coches decorativos o planos de cámara. Con state en true el coche queda inmovilizado y sin colisión cercana; con false recupera el comportamiento normal. Se usa en cinemáticas, decorados y vehículos que no deben interactuar con el jugador. No lo confundas con SetLoadCollisionFlag, que solo fuerza la carga de colisión al aparecer.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("FREEZE_CAR_POSITION_AND_DONT_LOAD_COLLISION", 0x0574, ClassName = "Car")]
         public void FreezePositionAndDontLoadCollision(bool state)
@@ -95,7 +95,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0574, Handle, state);
         }
 
-        /// <summary>Devuelve los dos indices de pintura actuales del vehiculo.</summary>
+        /// <summary>Devuelve por referencia los dos índices de pintura actuales del vehículo, primario y secundario. Los valores son los que maneja el modelo, no nombres de color, y pueden coincidir si el coche usa un solo tono. Sirve para guardar el aspecto original antes de un cambio, comparar coches o restaurar la pintura tras una misión. Para modificarlos usa ChangeColor; ten en cuenta que los índices válidos dependen del modelo.</summary>
         /// <param name="color1">Recibe el color primario.</param>
         /// <param name="color2">Recibe el color secundario.</param>
         [Sanny("GET_CAR_COLOURS", 0x03F3, ClassName = "Car")]
@@ -107,8 +107,8 @@ namespace GTABridge.Gameplay
             color2 = ScriptCall.IntAt(locals, 1);
         }
 
-        /// <summary>Devuelve la posicion actual del vehiculo en el mundo.</summary>
-        /// <returns>Posicion del vehiculo.</returns>
+        /// <summary>Devuelve la posición actual del vehículo en el mundo como un CVector con X, Y y Z. La altura refleja el centro del vehículo, no el suelo bajo él. Se usa para calcular distancias, comprobar llegadas, colocar objetos junto al coche o alimentar teletransportes. Para moverlo usa SetCoordinates y recuerda que tras un salto grande conviene comprobar IsWaitingForWorldCollision.</summary>
+        /// <returns>Posición del vehículo.</returns>
         [Sanny("GET_CAR_COORDINATES", 0x00AA, ClassName = "Car")]
         public CVector GetCoordinates()
         {
@@ -117,7 +117,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Devuelve el conductor del vehiculo, o un Ped invalido si esta vacio.</summary>
+        /// <summary>Devuelve el conductor del vehículo como Ped, o un Ped inválido si el asiento del conductor está vacío. No distingue si es el jugador u otro personaje; para eso compara el handle con Player.Local. Se usa en misiones de escolta, secuestro o persecución para saber quién lleva el coche y actuar sobre él. Comprueba Exists antes de llamar a métodos del Ped, porque el ocupante puede haber muerto o bajado.</summary>
         /// <returns>Conductor, o Ped invalido.</returns>
         [Sanny("GET_DRIVER_OF_CAR", 0x046C, ClassName = "Car")]
         public Ped GetDriver()
@@ -127,7 +127,7 @@ namespace GTABridge.Gameplay
             return Ped.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Componente X del vector de avance del coche (normalizado). Sirve para calcular direcciones sin usar el rumbo en grados.</summary>
+        /// <summary>Devuelve la componente X del vector de avance del vehículo, normalizada. Junto con GetForwardY permite reconstruir la dirección exacta sin convertir el rumbo a radianes. Se usa para colocar objetos delante del coche, calcular puntos de aparición o comprobar hacia dónde mira. No es la velocidad ni la posición: para el rumbo en grados usa GetHeading y para la posición GetCoordinates.</summary>
         /// <returns>Componente X del vector de avance.</returns>
         [Sanny("GET_CAR_FORWARD_X", 0x02F8, ClassName = "Car")]
         public float GetForwardX()
@@ -137,7 +137,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Componente Y del vector de avance del coche (normalizado). Junto con GetForwardX da la dirección exacta.</summary>
+        /// <summary>Devuelve la componente Y del vector de avance del vehículo, normalizada. Combinada con GetForwardX da la dirección exacta del morro y permite avanzar o retroceder puntos en esa línea. Se usa para situar objetivos, emboscadas o efectos delante del coche sin depender del ángulo en grados. Si solo necesitas el rumbo legible, GetHeading devuelve grados; para la posición usa GetCoordinates.</summary>
         /// <returns>Componente Y del vector de avance.</returns>
         [Sanny("GET_CAR_FORWARD_Y", 0x02F9, ClassName = "Car")]
         public float GetForwardY()
@@ -147,7 +147,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Rumbo actual del coche en grados (0 = norte del juego, sentido horario).</summary>
+        /// <summary>Devuelve el rumbo actual del vehículo en grados, con 0 apuntando al norte del juego y el sentido horario como positivo. Es una lectura de orientación, no de movimiento: un coche parado también tiene rumbo. Se usa para colocar vehículos al aparecer, comparar orientaciones o calcular ángulos relativos. Para girar sin moverlo usa TurnToFaceCoord; para reconstruir la dirección como vector, GetForwardX y GetForwardY.</summary>
         /// <returns>Rumbo en grados.</returns>
         [Sanny("GET_CAR_HEADING", 0x0174, ClassName = "Car")]
         public float GetHeading()
@@ -157,7 +157,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Devuelve la salud actual del vehiculo.</summary>
+        /// <summary>Devuelve la salud actual del vehículo en puntos; si el coche ya no existe, el valor obtenido es 0. No confunde salud con blindaje ni con el estado de las ruedas. Se usa para disparar fases de misión, comprobar daños tras una persecución o decidir cuándo reparar el coche. Para fijar un valor exacto usa SetHealth y para una comparación rápida IsHealthGreater.</summary>
         /// <returns>Salud actual; 0 si ya no existe.</returns>
         [Sanny("GET_CAR_HEALTH", 0x0227, ClassName = "Car")]
         public int GetHealth()
@@ -167,7 +167,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Numero maximo de ocupantes que admite el modelo del vehiculo.</summary>
+        /// <summary>Devuelve el número máximo de ocupantes que admite el modelo del vehículo: el total de plazas, no el estado actual. Es una propiedad del modelo, así que no cambia porque haya gente dentro. Se usa para decidir cuántos personajes pueden subir, validar una escolta o calcular plazas libres. Compáralo con GetNumberOfPassengers y consulta asientos concretos con IsPassengerSeatFree.</summary>
         /// <returns>Plazas totales del modelo.</returns>
         [Sanny("GET_MAXIMUM_NUMBER_OF_PASSENGERS", 0x01EA, ClassName = "Car")]
         public int GetMaximumNumberOfPassengers()
@@ -177,8 +177,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Modelo del vehiculo, ya resuelto como Model.</summary>
-        /// <returns>Modelo del vehiculo.</returns>
+        /// <summary>Devuelve el modelo del vehículo ya resuelto como Model, listo para comparar o para consultar su identificador. Es una lectura del vehículo existente, no una consulta al streaming. Se usa para ramificar el comportamiento por tipo de coche, registrar qué vehículo se ha creado o decidir qué modelo liberar. Para una comparación directa contra un modelo conocido, IsModel evita el paso intermedio.</summary>
+        /// <returns>Modelo del vehículo.</returns>
         [Sanny("GET_CAR_MODEL", 0x0441, ClassName = "Car")]
         public Model GetModel()
         {
@@ -187,7 +187,7 @@ namespace GTABridge.Gameplay
             return Model.FromId(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Numero de ocupantes actuales del vehiculo (conductor incluido).</summary>
+        /// <summary>Devuelve cuántos ocupantes hay ahora mismo en el vehículo, incluido el conductor. El valor cambia cuando alguien sube, baja, muere o es expulsado, así que conviene leerlo en el momento de usarlo. Se usa para comprobar si un coche está vacío, si queda sitio o si una escolta va completa. Contrasta el resultado con GetMaximumNumberOfPassengers y consulta plazas concretas con IsPassengerSeatFree.</summary>
         /// <returns>Ocupantes actuales.</returns>
         [Sanny("GET_NUMBER_OF_PASSENGERS", 0x01E9, ClassName = "Car")]
         public int GetNumberOfPassengers()
@@ -197,7 +197,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Convierte un desplazamiento local del coche (derecha, delante, arriba) a coordenadas del mundo, respetando su rumbo.</summary>
+        /// <summary>Convierte un desplazamiento expresado en el espacio local del coche a coordenadas del mundo, teniendo en cuenta su posición y su rumbo. X positivo va hacia la derecha, Y positivo hacia delante y Z positivo hacia arriba. Se usa para colocar peds, objetos, efectos o puntos de aparición junto al vehículo sin calcular senos y cosenos. No mueve el coche; solo calcula el punto resultante a partir de su orientación actual.</summary>
         /// <param name="xOffset">Desplazamiento local en X (derecha positivo).</param>
         /// <param name="yOffset">Desplazamiento local en Y (delante positivo).</param>
         /// <param name="zOffset">Desplazamiento local en Z (arriba positivo).</param>
@@ -210,7 +210,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Velocidad actual del vehiculo en unidades del motor (no km/h).</summary>
+        /// <summary>Devuelve el módulo de la velocidad actual del vehículo en unidades del motor, no en kilómetros por hora. Es una magnitud sin dirección; para saber hacia dónde se mueve usa las componentes forward o el rumbo. Se usa para detectar si un coche acelera, si va demasiado rápido en una curva o para disparar eventos de persecución. No confundas este valor con la salud ni con la velocidad configurada por los métodos curados de crucero.</summary>
         /// <returns>Modulo de la velocidad.</returns>
         [Sanny("GET_CAR_SPEED", 0x02E3, ClassName = "Car")]
         public float GetSpeed()
@@ -220,7 +220,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Ordena al conductor del vehiculo ir a la coordenada. Es una tarea de conduccion: vuelve de inmediato.</summary>
+        /// <summary>Ordena al conductor del vehículo que conduzca hasta la coordenada indicada. Es una tarea de conducción: la llamada vuelve de inmediato y el coche avanza en los siguientes frames. Se usa para guiar convoyes, hacer que un NPC llegue a un punto o montar persecuciones sin escribir la ruta a mano. El coche debe tener conductor; para una llegada precisa usa GotoCoordinatesAccurate y para comprobar el final, Locate o IsStopped.</summary>
         /// <param name="x">Coordenada X de destino.</param>
         /// <param name="y">Coordenada Y de destino.</param>
         /// <param name="z">Coordenada Z de destino.</param>
@@ -231,7 +231,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00A7, Handle, x, y, z);
         }
 
-        /// <summary>Como GotoCoordinates pero con llegada precisa: el coche frena y se coloca en el punto en vez de pasar de largo.</summary>
+        /// <summary>Ordena al conductor llegar a la coordenada con una aproximación precisa, de modo que frene y se coloque en el punto en lugar de pasar de largo. Sigue siendo una tarea de conducción que se resuelve con el paso de los frames. Se usa en entregas, aparcamientos de misión o recogidas donde el coche debe detenerse en un sitio concreto. Necesita conductor y conviene comprobar la llegada con IsStopped o Locate antes de continuar el script.</summary>
         /// <param name="x">Coordenada X de destino.</param>
         /// <param name="y">Coordenada Y de destino.</param>
         /// <param name="z">Coordenada Z de destino.</param>
@@ -242,7 +242,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x02C2, Handle, x, y, z);
         }
 
-        /// <summary>True si el último daño del coche vino de ese tipo de arma.</summary>
+        /// <summary>Comprueba si el último daño recibido por el vehículo provino del tipo de arma indicado. Es una condición de lectura: no causa daño ni modifica la salud, solo responde sobre el registro actual. Se usa en misiones de emboscada o para saber si el jugador disparó contra un coche concreto. Llama antes a ClearLastWeaponDamage si necesitas detectar un impacto nuevo y no uno antiguo.</summary>
         /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("HAS_CAR_BEEN_DAMAGED_BY_WEAPON", 0x031E, ClassName = "Car")]
@@ -252,7 +252,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x031E, Handle, weaponType);
         }
 
-        /// <summary>True si la salud del coche supera el umbral indicado.</summary>
+        /// <summary>Comprueba si la salud actual del vehículo supera el umbral indicado en puntos. Devuelve true cuando queda más salud que el valor y false cuando está igual o por debajo. Se usa para fases de misión, para decidir cuándo un coche empieza a echar humo o para comprobar si merece la pena repararlo. Para leer el valor exacto usa GetHealth y para fijarlo SetHealth.</summary>
         /// <param name="health">Umbral de salud en puntos.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CAR_HEALTH_GREATER", 0x0185, ClassName = "Car")]
@@ -262,7 +262,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0185, Handle, health);
         }
 
-        /// <summary>True si la heladera está reproduciendo la melodía que atrae clientes.</summary>
+        /// <summary>Comprueba si la heladería móvil está reproduciendo la melodía que atrae a los clientes. El estado pertenece al vehículo concreto, así que la llamada debe hacerse sobre el coche correcto y no sobre uno cualquiera. Se usa en misiones de reparto de helados o para saber si el reclamo está activo antes de buscar compradores. Combínalo con GetRandomIceCreamCustomerInArea para localizar un peatón interesado.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_ICECREAM_JINGLE_ON", 0x0383, ClassName = "Car")]
         public bool IsIcecreamJingleOn
@@ -274,7 +274,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el coche está realmente en el aire, con todas las ruedas despegadas, no solo saltando un bache.</summary>
+        /// <summary>Comprueba si el vehículo está realmente en el aire, con todas las ruedas despegadas del suelo. No se conforma con un bache o una rampa leve, sino que exige una situación de vuelo real. Se usa para detectar saltos, activar efectos de stunt o esperar a que un coche aterrice antes de continuar una secuencia. No indica si el coche está boca abajo; para eso usa IsUpsidedown o IsStuckOnRoof.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CAR_IN_AIR_PROPER", 0x01F3, ClassName = "Car")]
         public bool IsInAirProper
@@ -286,7 +286,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el coche está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba si el vehículo está dentro del rectángulo definido por las esquinas mínima y máxima en el plano XY. La altura se ignora por completo, así que un coche en un puente cuenta igual que uno bajo él. Se usa para triggers de zona, controles de tráfico y misiones que solo miran el mapa. Con drawSphere se dibuja el área para depurarla; si prefieres una caja centrada en un punto, usa Locate2D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -300,7 +300,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00B0, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el coche está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba si el vehículo está dentro de la caja definida por la esquina mínima y la máxima, incluyendo la altura. Al exigir Z, distingue plantas de un edificio, túneles y niveles superpuestos. Se usa en triggers volumétricos, estacionamientos y misiones que necesitan precisión vertical. Con drawSphere se dibuja la caja para comprobar los límites; para una caja centrada con radios usa Locate3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -316,7 +316,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00B1, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el vehiculo es del modelo indicado.</summary>
+        /// <summary>Comprueba si el vehículo pertenece al modelo indicado, comparando su identificador interno. No requiere que el modelo esté cargado en streaming, porque solo mira el tipo del coche existente. Se usa para ramificar el comportamiento sin llamar antes a GetModel, por ejemplo al distinguir taxis, furgonetas o coches de policía. Si necesitas el modelo para otras operaciones, GetModel lo devuelve ya resuelto.</summary>
         /// <param name="modelId">Modelo a comparar.</param>
         [Sanny("IS_CAR_MODEL", 0x0137, ClassName = "Car")]
         public bool IsModel(Model modelId)
@@ -325,7 +325,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0137, Handle, modelId.Id);
         }
 
-        /// <summary>True si el asiento indicado esta libre.</summary>
+        /// <summary>Comprueba si el asiento indicado del vehículo está libre en este momento. El asiento se elige con SeatId y la consulta solo responde sobre ese hueco, no sobre el resto del coche. Se usa antes de montar a un personaje con WarpPedIn o al comprobar si cabe un acompañante en una misión. Ten en cuenta que solo responde por ese asiento; para contar los huecos libres, combínalo con GetNumberOfPassengers y GetMaximumNumberOfPassengers.</summary>
         /// <param name="seat">Asiento a comprobar.</param>
         [Sanny("IS_CAR_PASSENGER_SEAT_FREE", 0x0431, ClassName = "Car")]
         public bool IsPassengerSeatFree(SeatId seat)
@@ -334,7 +334,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0431, Handle, seat);
         }
 
-        /// <summary>True si el coche está parado dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba si el vehículo está parado dentro del rectángulo definido por dos esquinas en el plano XY. No basta con estar dentro: el coche debe llevar un instante sin moverse para que la condición se cumpla. Se usa en controles de aparcamiento, entregas y misiones donde el coche debe detenerse en una zona. La altura no influye; con drawSphere se dibuja el área y para una caja centrada está LocateStopped2D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -348,7 +348,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01AB, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el coche está parado dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba si el vehículo está parado dentro de la caja definida por dos esquinas, incluyendo la altura. Además de la posición, exige que el coche lleve un instante sin moverse. Se usa en entregas con nivel vertical, estacionamientos cubiertos o misiones que distinguen plantas. Con drawSphere se dibuja la caja para ajustar los límites y para una búsqueda centrada con radios está LocateStopped3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -364,7 +364,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01AC, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el coche ha quedado volcado sobre el techo.</summary>
+        /// <summary>Comprueba si el vehículo ha quedado volcado y apoyado sobre el techo. Es más estricto que IsUpsidedown, que detecta boca abajo aunque el coche siga en el aire o de lado. Se usa tras un accidente para saber si el coche ha quedado inutilizado o para disparar una animación de rescate. Si el coche lleva la comprobación de vuelco activa, el juego puede haberlo explosionado antes de que llegues a comprobarlo.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CAR_STUCK_ON_ROOF", 0x018F, ClassName = "Car")]
         public bool IsStuckOnRoof
@@ -376,7 +376,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si esa rueda está pinchada.</summary>
+        /// <summary>Comprueba si la rueda indicada del vehículo está pinchada. El estado es por rueda, así que puedes consultar solo la delantera izquierda o recorrer las que te interesen. Se usa para reaccionar a un tiroteo, para saber si el coche puede seguir huyendo o para cerrar una fase de persecución. Para pinchar una rueda desde el script usa BurstTire y para impedir los pinchazos por disparo, SetCanBurstTires(false).</summary>
         /// <param name="tireId">Rueda (enum WheelId).</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CAR_TYRE_BURST", 0x0496, ClassName = "Car")]
@@ -386,7 +386,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0496, Handle, tireId);
         }
 
-        /// <summary>True si el coche está boca abajo, aunque no esté apoyado en el techo.</summary>
+        /// <summary>Comprueba si el vehículo está boca abajo, aunque no esté apoyado sobre el techo. Detecta la orientación invertida, no un simple vuelco lateral ni un salto. Se usa para reaccionar a accidentes, comprobar el resultado de una embestida o activar una secuencia de rescate. Para saber si además ha quedado apoyado usa IsStuckOnRoof, y para que no reciba daño en esa postura, SetUpsidedownNotDamaged.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CAR_UPSIDEDOWN", 0x01F4, ClassName = "Car")]
         public bool IsUpsidedown
@@ -398,7 +398,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el coche espera a que el mundo cargue la colisión. Compruébalo tras teletransportarlo.</summary>
+        /// <summary>Comprueba si el vehículo está esperando a que el mundo termine de cargar la colisión a su alrededor. Mientras devuelve true, la colisión del mundo alrededor del coche aún no está lista. Se usa justo después de teletransportarlo o de crear un coche en una zona nueva, antes de dejarlo circular o de montar una escena. Espera a que la condición pase a false y, si hace falta, fuerza la carga con SetLoadCollisionFlag.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_CAR_WAITING_FOR_WORLD_COLLISION", 0x04F1, ClassName = "Car")]
         public bool IsWaitingForWorldCollision
@@ -410,7 +410,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el coche está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el vehículo está dentro de una caja centrada en el punto (x, y), con semianchos xRadius e yRadius. A diferencia de IsInArea2D, aquí se pasa el centro y los radios, no dos esquinas, y la altura no se tiene en cuenta. Se usa para triggers de proximidad, comprobar si un coche ha llegado cerca de un punto o filtrar objetivos. Con drawSphere se dibuja la caja; para exigir que esté parado usa LocateStopped2D.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -424,7 +424,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01AD, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el coche está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el vehículo está dentro de una caja centrada en (x, y, z), con semianchos xRadius, yRadius y zRadius. Al incluir la altura distingue niveles y evita falsos positivos entre plantas. Se usa en triggers volumétricos, comprobaciones de proximidad aérea o misiones con varios pisos. Con drawSphere se dibuja la caja para ajustar los radios y para exigir que el coche esté parado está LocateStopped3D.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -440,7 +440,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01AF, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el coche está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el vehículo está parado y dentro de una caja centrada en (x, y), con semianchos xRadius e yRadius. No basta con pasar cerca: el coche debe llevar un instante sin moverse para cumplir la condición. Se usa en puntos de entrega, aparcamientos y misiones donde el vehículo debe quedar detenido en una zona concreta. La altura se ignora; con drawSphere se dibuja la caja y para exigir solo posición está Locate2D.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -454,7 +454,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01AE, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el coche está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el vehículo está parado dentro de una caja centrada en (x, y, z), con radios en los tres ejes. Además de la proximidad, exige que el coche lleve un instante sin moverse. Se usa en entregas con altura, estacionamientos de varias plantas o controles de misión que distinguen niveles. Con drawSphere se dibuja la caja y para una comprobación sin altura está LocateStopped2D.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -470,7 +470,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01B0, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Marca el vehiculo como parte de un convoy: la IA lo sigue y lo protege.</summary>
+        /// <summary>Marca o desmarca el vehículo como parte de un convoy, de modo que la IA lo sigue y lo protege. Con state en true el coche entra en ese rol; con false deja de estar señalado. Se usa en misiones de escolta, caravanas y persecuciones donde varios vehículos deben coordinarse. Solo marca el vehículo: los demás coches y su comportamiento deben montarse aparte.</summary>
         /// <param name="state">true para marcarlo; false para quitarlo.</param>
         [Sanny("MARK_CAR_AS_CONVOY_CAR", 0x04BD, ClassName = "Car")]
         public void MarkAsConvoyCar(bool state)
@@ -479,7 +479,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04BD, Handle, state);
         }
 
-        /// <summary>Abre el maletero con fisica (salta la tapa), como en las misiones de robo de coches.</summary>
+        /// <summary>Abre el maletero del vehículo aplicando física a la tapa, de forma que salta en lugar de abrirse de golpe. Es un efecto visual pensado para escenas de robo de coches o registros. No guarda ni entrega nada por sí mismo; el contenido del maletero lo gestiona el script. Si después quieres dejar el coche cerrado, usa CloseAllDoors.</summary>
         [Sanny("POP_CAR_BOOT_USING_PHYSICS", 0x050B, ClassName = "Car")]
         public void PopBootUsingPhysics()
         {
@@ -487,7 +487,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x050B, Handle);
         }
 
-        /// <summary>Desactiva la comprobacion de vuelco del vehiculo.</summary>
+        /// <summary>Desactiva la comprobación de vuelco que avisa o explosiona el vehículo cuando queda boca abajo. Es la operación inversa de AddUpsidedownCheck y no cambia la física ni la salud actual. Se usa en coches de acrobacias, vehículos de exposición o escenas donde el vuelco forma parte del guion. Si además quieres evitar el daño mientras está volcado, combínalo con SetUpsidedownNotDamaged.</summary>
         [Sanny("REMOVE_UPSIDEDOWN_CAR_CHECK", 0x0191, ClassName = "Car")]
         public void RemoveUpsidedownCheck()
         {
@@ -495,7 +495,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0191, Handle);
         }
 
-        /// <summary>Hace que todos los ocupantes salgan del vehiculo con la animacion normal.</summary>
+        /// <summary>Hace que todos los ocupantes del vehículo salgan usando la animación normal de bajada. No teletransporta a nadie ni elimina los peds: los deja de pie junto al coche. Se usa al terminar una ruta, antes de borrar un vehículo de misión o para vaciar un coche aparcado. Comprueba antes cuántos ocupantes hay con GetNumberOfPassengers y recuerda que el conductor también baja.</summary>
         [Sanny("SET_ALL_OCCUPANTS_OF_CAR_LEAVE_CAR", 0x045F, ClassName = "Car")]
         public void SetAllOccupantsLeave()
         {
@@ -503,7 +503,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x045F, Handle);
         }
 
-        /// <summary>Evita que la IA del coche intente cruzar transiciones de nivel (túneles, rampas, interiores) cuando no debe hacerlo.</summary>
+        /// <summary>Activa o desactiva la evitación de transiciones de nivel por parte de la IA del coche, como túneles, rampas o accesos a interiores. Con true el conductor procura no cruzar esos cambios cuando no le corresponde; con false vuelve al comportamiento normal. Se usa en rutas guiadas, convoyes y misiones donde un coche no debe meterse en un túnel o subir una rampa. Es un ajuste de la IA: no bloquea físicamente el paso.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_CAR_AVOID_LEVEL_TRANSITIONS", 0x0428, ClassName = "Car")]
         public void SetAvoidLevelTransitions(bool state)
@@ -512,7 +512,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0428, Handle, state);
         }
 
-        /// <summary>Permite o impide que las ruedas del vehiculo se pinchan con disparos.</summary>
+        /// <summary>Permite o impide que las ruedas del vehículo se pinchen como consecuencia de los disparos. Con true el coche vuelve al comportamiento normal; con false las ruedas quedan protegidas frente a los pinchazos por arma. Se usa en coches de misión que no deben quedar inutilizados o, al contrario, para hacer vulnerable un vehículo concreto. Para pinchar una rueda directamente desde el script está BurstTire.</summary>
         /// <param name="state">true para permitir pinchazos; false para hacerlas invulnerables.</param>
         [Sanny("SET_CAN_BURST_CAR_TYRES", 0x053F, ClassName = "Car")]
         public void SetCanBurstTires(bool state)
@@ -521,7 +521,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x053F, Handle, state);
         }
 
-        /// <summary>Permite o impide que el vehiculo cambie de color en una tienda de respray.</summary>
+        /// <summary>Permite o impide que el vehículo cambie de color al entrar en una tienda de respray. Con true el coche acepta el cambio; con false conserva su pintura aunque use el servicio. Se usa para coches únicos de misión, vehículos de flota con color fijo o para impedir que el jugador borre una marca distintiva. No afecta a ChangeColor, que cambia la pintura directamente desde el script.</summary>
         /// <param name="changeColors">true para permitir el cambio de color.</param>
         [Sanny("SET_CAN_RESPRAY_CAR", 0x0294, ClassName = "Car")]
         public void SetCanRespray(bool changeColors)
@@ -530,7 +530,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0294, Handle, changeColors);
         }
 
-        /// <summary>Permite o impide que el conductor cambie de carril al conducir.</summary>
+        /// <summary>Permite o impide que el conductor del vehículo cambie de carril mientras conduce. Con true la IA puede adelantar o buscar hueco; con false se mantiene en su carril dentro de lo posible. Se usa en convoyes, rutas estrechas o persecuciones donde no quieres que el coche se desvíe. Es una preferencia de la IA, no una prohibición física: un obstáculo o una colisión aún pueden desplazarlo.</summary>
         /// <param name="state">true para permitir el cambio de carril.</param>
         [Sanny("SET_CAR_CHANGE_LANE", 0x0466, ClassName = "Car")]
         public void SetChangeLane(bool state)
@@ -539,7 +539,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0466, Handle, state);
         }
 
-        /// <summary>Teletransporta el vehiculo a la posicion indicada, sin animacion ni fisica. Los ocupantes se mueven con el.</summary>
+        /// <summary>Teletransporta el vehículo a la posición indicada sin animación ni simulación de física. Los ocupantes se mueven con él y conservan su estado. Se usa para reaparecer un coche, corregir una posición o llevar un vehículo a una escena lejana. Tras un salto grande comprueba IsWaitingForWorldCollision antes de continuar y ajusta la orientación por separado con TurnToFaceCoord o los métodos curados de rumbo.</summary>
         /// <param name="x">Coordenada X de destino.</param>
         /// <param name="y">Coordenada Y de destino.</param>
         /// <param name="z">Coordenada Z de destino.</param>
@@ -550,7 +550,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00AB, Handle, x, y, z);
         }
 
-        /// <summary>Fija la salud exacta del vehiculo. 0 lo destruye; por encima del maximo del modelo se recorta.</summary>
+        /// <summary>Fija la salud exacta del vehículo en puntos. Un valor de 0 lo destruye y cualquier cantidad por encima del máximo del modelo se recorta a ese máximo. Se usa para reparar un coche de misión, simular daños tras un tiroteo o dejar un vehículo al borde de la explosión. Para leer el valor actual usa GetHealth y para una comparación rápida IsHealthGreater.</summary>
         /// <param name="health">Salud en puntos (entero).</param>
         [Sanny("SET_CAR_HEALTH", 0x0224, ClassName = "Car")]
         public void SetHealth(int health)
@@ -559,8 +559,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0224, Handle, health);
         }
 
-        /// <summary>Activa la carga de colision del vehiculo cuando aparece. Normalmente lo hace el streaming; este flag lo fuerza.</summary>
-        /// <param name="state">true para cargar colision.</param>
+        /// <summary>Fuerza la carga de colisión del vehículo al aparecer, algo que normalmente gestiona el streaming. Con true el coche pide su colisión de inmediato; con false deja que el sistema decida. Se usa cuando un coche creado o teletransportado debe interactuar con el suelo sin esperar. Si además está congelado y no quieres colisión a su alrededor, usa FreezePositionAndDontLoadCollision.</summary>
+        /// <param name="state">true para cargar colisión.</param>
         [Sanny("SET_LOAD_COLLISION_FOR_CAR_FLAG", 0x0587, ClassName = "Car")]
         public void SetLoadCollisionFlag(bool state)
         {
@@ -568,7 +568,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0587, Handle, state);
         }
 
-        /// <summary>Fija los componentes visuales del modelo del vehiculo (por ejemplo, alerones o faros de un modelo con variantes).</summary>
+        /// <summary>Fija los componentes visuales del modelo del vehículo, como alerones, faros o variantes de carrocería. Es una operación estática sobre el modelo, no sobre un coche concreto, y el primer argumento se conserva sin uso por compatibilidad con el opcode. Se usa para preparar variantes visuales antes de crear vehículos o para cambiar el aspecto de una flota. Solo afecta al aspecto: no toca la salud ni la posición.</summary>
         /// <param name="_unused">Sin uso; se conserva por compatibilidad con el opcode.</param>
         /// <param name="component1">Primer componente.</param>
         /// <param name="component2">Segundo componente.</param>
@@ -578,7 +578,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0506, _unused.Id, component1, component2);
         }
 
-        /// <summary>Pone el vehiculo en el camino hacia el jugador (comportamiento de la mision de James).</summary>
+        /// <summary>Coloca el vehículo en la ruta que lleva hacia el jugador, reproduciendo el comportamiento de la misión de James. Es una orden de posicionamiento y conducta sobre el coche, no un simple cambio de coordenadas. Se usa en persecuciones guionizadas, emboscadas y escenas donde un coche debe aparecer acercándose al jugador. Necesita que el vehículo exista y tenga conductor; para una persecución con embestida explícita está SetRamCar.</summary>
         [Sanny("SET_JAMES_CAR_ON_PATH_TO_PLAYER", 0x0450, ClassName = "Car")]
         public void SetOnPathToPlayer()
         {
@@ -586,8 +586,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0450, Handle);
         }
 
-        /// <summary>Hace que el vehiculo persiga y embista al vehiculo objetivo.</summary>
-        /// <param name="target">Vehiculo al que debe embestir.</param>
+        /// <summary>Hace que el vehículo persiga y embista al vehículo objetivo indicado. La IA conduce hacia el otro coche y busca el impacto, sin que tengas que calcular la ruta. Se usa en persecuciones, venganzas y misiones de destrucción de vehículos. El objetivo debe existir y su handle puede morir o reciclarse, así que compruébalo antes de continuar; para una simple llegada usa GotoCoordinates.</summary>
+        /// <param name="target">Vehículo al que debe embestir.</param>
         [Sanny("SET_CAR_RAM_CAR", 0x032C, ClassName = "Car")]
         public void SetRamCar(Car target)
         {
@@ -595,8 +595,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x032C, Handle, target.Handle);
         }
 
-        /// <summary>Fuerza el estado fisico del vehiculo (normal, destruido, abandonado...). Cambia como lo trata el resto del mundo.</summary>
-        /// <param name="status">Estado del vehiculo (enum EntityStatus).</param>
+        /// <summary>Fuerza el estado físico del vehículo, como normal, destruido o abandonado, y con ello cambia cómo lo trata el resto del mundo. No crea ni elimina el coche: solo ajusta la categoría con la que se le considera. Se usa para dejar restos de un accidente, marcar un coche como abandonado o preparar una escena con vehículos destruidos. El valor se elige con EntityStatus y conviene comprobar después el estado real del vehículo.</summary>
+        /// <param name="status">Estado del vehículo (enum EntityStatus).</param>
         [Sanny("SET_CAR_STATUS", 0x03A2, ClassName = "Car")]
         public void SetStatus(EntityStatus status)
         {
@@ -604,7 +604,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03A2, Handle, status);
         }
 
-        /// <summary>Distancia a la que el conductor deja de seguir la carretera y va en linea recta hacia el objetivo.</summary>
+        /// <summary>Fija la distancia a la que el conductor deja de seguir la carretera y pasa a ir en línea recta hacia su objetivo. La distancia se expresa en unidades del mundo. Se usa para atajos fuera de carretera, persecuciones campo a través o para que un coche no dé un rodeo innecesario. Solo influye en la conducción de la IA; para ordenar el destino sigue haciendo falta GotoCoordinates.</summary>
         /// <param name="distance">Distancia en unidades del mundo.</param>
         [Sanny("SET_CAR_STRAIGHT_LINE_DISTANCE", 0x04E0, ClassName = "Car")]
         public void SetStraightLineDistance(int distance)
@@ -613,9 +613,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04E0, Handle, distance);
         }
 
-        /// <summary>Ejecuta una accion temporal de conduccion (derrapar, girar, acelerar a fondo...) durante el tiempo indicado.</summary>
-        /// <param name="actionId">Accion temporal (enum TempAction).</param>
-        /// <param name="time">Duracion en milisegundos.</param>
+        /// <summary>Ejecuta una acción temporal de conducción, como derrapar, girar o acelerar a fondo, durante el tiempo indicado en milisegundos. La acción se superpone al comportamiento normal y termina sola al agotarse el tiempo. Se usa en persecuciones, acrobacias y escenas donde el coche debe reaccionar de forma brusca. La acción se elige con TempAction; para una orden de destino normal usa GotoCoordinates.</summary>
+        /// <param name="actionId">Acción temporal (enum TempAction).</param>
+        /// <param name="time">Duración en milisegundos.</param>
         [Sanny("SET_CAR_TEMP_ACTION", 0x0477, ClassName = "Car")]
         public void SetTempAction(TempAction actionId, int time)
         {
@@ -623,7 +623,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0477, Handle, actionId, time);
         }
 
-        /// <summary>Hace aparecer el vehiculo con un fundido desde transparente hasta el alfa indicado.</summary>
+        /// <summary>Hace aparecer el vehículo con un fundido desde transparente hasta el valor de alfa indicado. El alfa final va de 0 a 255 y solo afecta al aspecto visual, no a la colisión ni a la física. Se usa al crear coches en una escena para evitar que aparezcan de golpe o para presentar un vehículo de misión. No lo confundas con la invisibilidad total; para ocultarlo por completo usa los métodos curados de visibilidad.</summary>
         /// <param name="alpha">Alfa final (0-255).</param>
         [Sanny("SET_VEHICLE_TO_FADE_IN", 0x0594, ClassName = "Car")]
         public void SetToFadeIn(int alpha)
@@ -632,7 +632,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0594, Handle, alpha);
         }
 
-        /// <summary>Evita que el vehiculo reciba dano mientras esta boca abajo.</summary>
+        /// <summary>Evita que el vehículo reciba daño mientras está boca abajo. Con true el coche queda protegido en esa postura; con false vuelve el comportamiento normal. Se usa en vehículos de misión o acrobacias que pueden volcar y no deben perderse por el aviso de vuelco. Funciona junto con AddUpsidedownCheck y RemoveUpsidedownCheck; no repara el daño ya recibido ni protege en otras situaciones.</summary>
         /// <param name="state">true para no danarlo; false para el comportamiento normal.</param>
         [Sanny("SET_UPSIDEDOWN_CAR_NOT_DAMAGED", 0x03ED, ClassName = "Car")]
         public void SetUpsidedownNotDamaged(bool state)
@@ -641,7 +641,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03ED, Handle, state);
         }
 
-        /// <summary>Enciende o apaga la sirena del vehiculo (policia, ambulancia, bomberos).</summary>
+        /// <summary>Enciende o apaga la sirena del vehículo, pensada para coches de policía, ambulancia y bomberos. Con true se activa el efecto sonoro y luminoso; con false se detiene. Se usa en persecuciones, llegadas de emergencia y escenas donde la sirena debe sonar o dejar de hacerlo en un momento concreto. Solo tiene efecto en vehículos que dispongan de sirena; para las luces de taxi hay métodos curados específicos.</summary>
         /// <param name="state">true para encender; false para apagar.</param>
         [Sanny("SWITCH_CAR_SIREN", 0x0397, ClassName = "Car")]
         public void SwitchSiren(bool state)
@@ -650,7 +650,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0397, Handle, state);
         }
 
-        /// <summary>Gira el vehiculo para mirar a la coordenada, sin moverlo del sitio.</summary>
+        /// <summary>Gira el vehículo para que mire hacia la coordenada indicada, sin moverlo del sitio. Solo usa X e Y, así que la altura no influye en el giro. Se usa al colocar coches en una escena, orientar un vehículo hacia un objetivo o corregir el rumbo tras un teletransporte. No cambia la posición ni la velocidad; si necesitas el ángulo resultante, léelo después con GetHeading.</summary>
         /// <param name="x">Coordenada X a la que mirar.</param>
         /// <param name="y">Coordenada Y a la que mirar.</param>
         [Sanny("TURN_CAR_TO_FACE_COORD", 0x039F, ClassName = "Car")]

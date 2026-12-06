@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct MapObject
     {
-        /// <summary>Suma velocidad al objeto en los tres ejes (impulso).</summary>
+        /// <summary>Suma a la velocidad actual del objeto un impulso en los ejes X, Y y Z, en lugar de sustituirla. Los valores van en las unidades de velocidad del motor y el eje Z controla el componente vertical, útil para elevar el objeto. Se usa para empujar cajas, escombros o proyectiles con física sin perder el movimiento que ya llevaban. No funcionará como un golpe visible si el objeto está congelado: libera antes su posición con FreezePosition(false).</summary>
         /// <param name="x">Impulso X.</param>
         /// <param name="y">Impulso Y.</param>
         /// <param name="z">Impulso Z.</param>
@@ -20,7 +20,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x038C, Handle, x, y, z);
         }
 
-        /// <summary>Crea un objeto del modelo en la posicion, con el offset por defecto del opcode. El modelo debe estar cargado.</summary>
+        /// <summary>Crea un objeto del modelo indicado en la posición del mundo y devuelve su handle, que queda registrado en el MissionScope activo. El opcode aplica un offset por defecto a la coordenada, por eso el objeto puede no quedar exactamente donde lo pides. El modelo debe estar cargado antes; si no, el wrapper lanza GameplayException.ModelNotLoaded. Para colocar la pieza exactamente en la coordenada, usa CreateNoOffset.</summary>
         /// <param name="modelId">Modelo del objeto.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
@@ -37,7 +37,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea un objeto sin aplicar el offset por defecto: aparece exactamente en la coordenada.</summary>
+        /// <summary>Crea un objeto del modelo indicado exactamente en la coordenada del mundo, sin el offset por defecto de Create. Devuelve un handle de MapObject que se registra en el MissionScope y se puede mover o borrar después. El modelo debe estar cargado antes, igual que en Create; sin streaming previo el wrapper lanza GameplayException.ModelNotLoaded. Se usa cuando necesitas que la pieza encaje al milímetro, como una puerta o un cartel colocado a mano.</summary>
         /// <param name="modelId">Modelo del objeto.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
@@ -53,7 +53,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>True si el handle SCM corresponde a un objeto vivo en la pool.</summary>
+        /// <summary>Comprueba si el handle SCM indicado corresponde a un objeto vivo en la pool de objetos del juego. Devuelve true mientras el objeto exista y false si el juego lo ha reciclado, se ha borrado o el handle nunca fue válido. Se usa antes de tocar un MapObject guardado entre frames, porque un handle muerto no debe usarse para mover ni consultar. Es una condición pura: no crea ni modifica nada.</summary>
         /// <param name="handle">Handle SCM que se quiere comprobar.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("DOES_OBJECT_EXIST", 0x03CA, ClassName = "Object")]
@@ -62,7 +62,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x03CA, handle);
         }
 
-        /// <summary>Evita que el juego borre el objeto al alejarse.</summary>
+        /// <summary>Marca el objeto para que el juego no lo elimine automáticamente cuando el jugador se aleja de la zona. Es útil para props que forman parte de una escena o de un decorado fijo y deben seguir ahí al volver. No lo protege de un borrado explícito ni de que el MissionScope lo limpie al cerrar el ámbito. Tampoco lo hace permanente entre partidas: el estado se pierde al cargar o reiniciar.</summary>
         [Sanny("DONT_REMOVE_OBJECT", 0x01C7, ClassName = "Object")]
         public void DontRemove()
         {
@@ -70,7 +70,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01C7, Handle);
         }
 
-        /// <summary>Congela o libera la posicion del objeto.</summary>
+        /// <summary>Congela la posición del objeto cuando state es true, de forma que deja de reaccionar a la gravedad, los empujones y los cambios de velocidad. Con state en false vuelve a comportarse como un objeto físico normal. Se usa para fijar decorados, plataformas o piezas que no deben moverse durante una escena. No afecta a la rotación ni al rumbo; para eso están SetRotation y SetHeading.</summary>
         /// <param name="state">true para congelarlo.</param>
         [Sanny("FREEZE_OBJECT_POSITION", 0x0550, ClassName = "Object")]
         public void FreezePosition(bool state)
@@ -79,8 +79,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0550, Handle, state);
         }
 
-        /// <summary>Devuelve la posicion actual del objeto.</summary>
-        /// <returns>Posicion del objeto.</returns>
+        /// <summary>Devuelve la posición actual del objeto en el mundo como un CVector con las coordenadas X, Y y Z. Sirve para leer dónde está antes de moverlo, comprobar si ha llegado a un destino o calcular una distancia. Es una consulta pura: no modifica el objeto ni su velocidad. Si guardas el objeto entre frames, comprueba antes que sigue existiendo con DoesExist.</summary>
+        /// <returns>Posición del objeto.</returns>
         [Sanny("GET_OBJECT_COORDINATES", 0x01BB, ClassName = "Object")]
         public CVector GetCoordinates()
         {
@@ -89,7 +89,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Devuelve el rumbo del objeto en grados.</summary>
+        /// <summary>Devuelve el rumbo actual del objeto en grados, no en radianes. Se usa para girar el objeto conservando su orientación, para calcular un desplazamiento local o para comprobar si ya mira hacia donde toca. Es una consulta: no cambia el rumbo. Para fijarlo, usa SetHeading con el ángulo deseado en grados.</summary>
         /// <returns>Rumbo en grados.</returns>
         [Sanny("GET_OBJECT_HEADING", 0x0176, ClassName = "Object")]
         public float GetHeading()
@@ -99,7 +99,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Convierte un desplazamiento local del objeto a coordenadas del mundo.</summary>
+        /// <summary>Convierte un desplazamiento en el espacio local del objeto, con xOffset lateral, yOffset longitudinal y zOffset vertical, a coordenadas del mundo. Devuelve un CVector con el punto resultante, ya girado según el rumbo actual del objeto. Se usa para colocar cosas delante o encima del objeto, como un efecto o una pieza, sin calcular senos y cosenos. Si el objeto cambia de rumbo entre la consulta y el uso, el punto calculado deja de ser válido.</summary>
         /// <param name="xOffset">Desplazamiento lateral.</param>
         /// <param name="yOffset">Desplazamiento longitudinal.</param>
         /// <param name="zOffset">Desplazamiento vertical.</param>
@@ -111,7 +111,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>True si el objeto ha chocado con algo desde la ultima comprobacion.</summary>
+        /// <summary>Devuelve true si el objeto ha chocado con algo desde la última vez que se comprobó esta condición. Es una condición de estado, no un evento: el juego lleva la cuenta y la consulta la reinicia. Se usa para detectar impactos en objetos móviles, como una caja empujada o un proyectil. El objeto debe tener el registro de colisiones activo con SetRecordsCollisions(true); si no, la condición no se actualiza.</summary>
         [Sanny("HAS_OBJECT_COLLIDED_WITH_ANYTHING", 0x04DA, ClassName = "Object")]
         public bool HasCollidedWithAnything
         {
@@ -122,7 +122,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el objeto está dentro del rectángulo indicado. Solo cuenta el plano XY.</summary>
+        /// <summary>Devuelve true si el objeto está dentro del rectángulo definido por las dos esquinas leftBottom y rightTop, contando solo el plano XY. La altura se ignora, así que un objeto por encima o por debajo del área también cuenta si cae dentro en horizontal. Se usa para detectar si una pieza o un prop está en una zona de la misión. Con drawSphere en true el juego dibuja el área en el mundo para comprobarla a ojo; déjalo en false en producción.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -136,13 +136,14 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04E9, Handle, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el objeto esta dentro de la caja 3D definida por las dos esquinas.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Devuelve true si el objeto está dentro de la caja 3D definida por las esquinas leftBottom y rightTop, con sus tres coordenadas. A diferencia de la variante 2D, aquí la altura Z sí cuenta, así que el objeto debe estar entre los dos planos. Se usa para zonas de volumen, como el interior de un edificio o el espacio de una plataforma. El parámetro drawSphere dibuja la caja para depurar y debe quedar en false en producción.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
         /// <param name="rightTopZ">Esquina maxima Z.</param>
+        /// <param name="drawSphere">true para dibujar la caja en el mundo y comprobarla a ojo (solo depuración).</param>
         [Sanny("IS_OBJECT_IN_AREA_3D", 0x04EA, ClassName = "Object")]
         public bool IsInArea3D(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool drawSphere)
         {
@@ -150,7 +151,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04EA, Handle, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el objeto está a menos de xRadius en X y yRadius en Y del punto indicado. La caja está centrada en el punto, no usa esquinas.</summary>
+        /// <summary>Devuelve true si el objeto está dentro de la caja 2D centrada en el punto x, y, con xRadius e yRadius como semianchos en cada eje. No usa esquinas: la referencia es el centro y los radios se suman y restan a esa posición. La altura se ignora, por lo que solo importa la posición horizontal. Se usa para saber si el objeto anda cerca de un punto, y drawSphere permite ver el área durante las pruebas.</summary>
         /// <param name="x">Coordenada X del mundo.</param>
         /// <param name="y">Coordenada Y del mundo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -164,14 +165,14 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04E5, Handle, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el objeto esta dentro de la caja 3D indicada.</summary>
+        /// <summary>Devuelve true si el objeto está dentro de la caja 3D centrada en x, y, z, con xRadius, yRadius y zRadius como radios en cada eje. A diferencia de Locate2D, la altura cuenta y el volumen se extiende por los tres ejes. Se usa para comprobar la cercanía de un objeto en interiores o en alturas distintas. El parámetro drawSphere dibuja la caja de depuración; desactívalo en producción.</summary>
         /// <param name="x">Centro X.</param>
         /// <param name="y">Centro Y.</param>
         /// <param name="z">Centro Z.</param>
         /// <param name="xRadius">Radio X.</param>
         /// <param name="yRadius">Radio Y.</param>
         /// <param name="zRadius">Radio Z.</param>
-        /// <param name="drawSphere">true para dibujar la caja de depuracion.</param>
+        /// <param name="drawSphere">true para dibujar la caja de depuración.</param>
         [Sanny("LOCATE_OBJECT_3D", 0x04E6, ClassName = "Object")]
         public bool Locate3D(float x, float y, float z, float xRadius, float yRadius, float zRadius, bool drawSphere)
         {
@@ -179,7 +180,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x04E6, Handle, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Hace que el objeto pueda ser fijado como objetivo por la IA y el jugador.</summary>
+        /// <summary>Hace que el objeto pueda ser fijado como objetivo por la IA y por el jugador, como si fuera una entidad a la que apuntar. No lo convierte en un personaje ni le da vida: solo permite que el sistema de puntería y las tareas de los peds lo seleccionen. Se usa para objetos interactivos, como un cartel o una pieza que debe recibir disparos. Si el objeto no registra colisiones, los impactos pueden no comportarse como esperas.</summary>
         [Sanny("MAKE_OBJECT_TARGETTABLE", 0x035D, ClassName = "Object")]
         public void MakeTargetable()
         {
@@ -187,7 +188,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x035D, Handle);
         }
 
-        /// <summary>Coloca el objeto en un desplazamiento local respecto al coche (por ejemplo, un cartel en el techo).</summary>
+        /// <summary>Coloca el objeto aplicando un desplazamiento local al coche indicado: xOffset lateral, yOffset longitudinal y zOffset vertical. El desplazamiento va en el espacio del vehículo, así que el objeto aparece delante, detrás o encima según su rumbo. Se usa para montar piezas sobre un vehículo, como un cartel en el techo o una carga. Es una colocación puntual: si el coche se mueve, vuelve a llamarlo para que el objeto lo siga.</summary>
         /// <param name="vehicle">Coche de referencia.</param>
         /// <param name="xOffset">Desplazamiento lateral.</param>
         /// <param name="yOffset">Desplazamiento longitudinal.</param>
@@ -199,9 +200,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x035C, Handle, vehicle.Handle, xOffset, yOffset, zOffset);
         }
 
-        /// <summary>Gira el objeto de un angulo a otro, con comprobacion de colision opcional.</summary>
-        /// <param name="fromAngle">Angulo inicial.</param>
-        /// <param name="toAngle">Angulo final.</param>
+        /// <summary>Gira el objeto desde el ángulo fromAngle hasta toAngle, ambos en grados, con la opción de comprobar colisiones durante el giro. Devuelve verdadero cuando el giro se aplica y falso si la comprobación de colisión lo impide o el objeto no puede rotar. Se usa para abrir puertas, girar carteles o animar piezas de un decorado. No es una animación continúa: para un giro suave hay que llamarlo repetidamente con ángulos intermedios.</summary>
+        /// <param name="fromAngle">Ángulo inicial.</param>
+        /// <param name="toAngle">Ángulo final.</param>
         /// <param name="collisionCheck">true para comprobar colisiones.</param>
         [Sanny("ROTATE_OBJECT", 0x034D, ClassName = "Object")]
         public bool Rotate(float fromAngle, float toAngle, bool collisionCheck)
@@ -210,7 +211,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x034D, Handle, fromAngle, toAngle, collisionCheck);
         }
 
-        /// <summary>Hace visible el interior al que pertenece el objeto.</summary>
+        /// <summary>Hace visible el interior asociado al objeto, indicado con el enum Interior en areaId. Se usa cuando el objeto está colocado dentro de un interior que el jugador aún no ha visitado y debe verse o estar activo en la escena. No mueve el objeto ni lo crea: solo cambia la visibilidad del área a la que pertenece. Para interiores que no dependen de un objeto, Streaming.SetAreaVisible recibe el interior directamente.</summary>
         /// <param name="areaId">Interior a mostrar.</param>
         [Sanny("SET_OBJECT_AREA_VISIBLE", 0x0566, ClassName = "Object")]
         public void SetAreaVisible(Interior areaId)
@@ -219,7 +220,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0566, Handle, areaId);
         }
 
-        /// <summary>Teletransporta el objeto a la posicion indicada.</summary>
+        /// <summary>Teletransporta el objeto a la posición indicada por x, y, z, sin animación intermedia. La velocidad y la rotación no se reinician por sí solas, así que un objeto que se movía puede seguir haciéndolo desde el nuevo punto. Se usa para recolocar piezas entre frames o para devolver un objeto a su sitio tras una prueba. Para moverlo de forma continúa y con colisiones, usa Slide o SetVelocity en su lugar.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -230,7 +231,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01BC, Handle, x, y, z);
         }
 
-        /// <summary>Fija el rumbo del objeto en grados.</summary>
+        /// <summary>Fija el rumbo del objeto en grados, sustituyendo la orientación que tuviera. A diferencia de Rotate, no hay ángulo inicial ni comprobación de colisión: el objeto pasa directamente al ángulo indicado. Se usa para orientar carteles, puertas o piezas de decorado al colocarlas. Los grados van en la convención del juego, la misma que devuelve GetHeading.</summary>
         /// <param name="heading">Rumbo en grados.</param>
         [Sanny("SET_OBJECT_HEADING", 0x0177, ClassName = "Object")]
         public void SetHeading(float heading)
@@ -239,7 +240,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0177, Handle, heading);
         }
 
-        /// <summary>Activa o desactiva el registro de colisiones del objeto.</summary>
+        /// <summary>Activa o desactiva el registro de colisiones del objeto según state. Con el registro activo, el juego anota los impactos y la condición HasCollidedWithAnything puede devolver true; con él desactivado, esos choques no se contabilizan. Se usa en objetos que deben reaccionar a impactos o que forman parte de una prueba de colisión. No cambia la forma ni el tamaño de la caja de colisión del modelo, solo si se registran los contactos.</summary>
         /// <param name="state">true para registrar colisiones.</param>
         [Sanny("SET_OBJECT_RECORDS_COLLISIONS", 0x04D9, ClassName = "Object")]
         public void SetRecordsCollisions(bool state)
@@ -248,7 +249,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04D9, Handle, state);
         }
 
-        /// <summary>Fija la rotacion del objeto en los tres ejes (grados).</summary>
+        /// <summary>Fija la rotación del objeto en los tres ejes con los ángulos x, y y z, en grados. A diferencia de SetHeading, que solo gira sobre el eje vertical, aquí puedes inclinar la pieza en cualquier dirección. Se usa para colocar objetos tumbados, inclinados o con una orientación que el rumbo solo no permite. Los ángulos son absolutos, no incrementos: cada llamada reemplaza la rotación anterior.</summary>
         /// <param name="x">Rotacion X.</param>
         /// <param name="y">Rotacion Y.</param>
         /// <param name="z">Rotacion Z.</param>
@@ -259,7 +260,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0453, Handle, x, y, z);
         }
 
-        /// <summary>Fija la velocidad del objeto en los tres ejes. Se usa para lanzarlo o moverlo con fisica.</summary>
+        /// <summary>Fija la velocidad del objeto en los tres ejes con xSpeed, ySpeed y zSpeed, sustituyendo la que tuviera. Se usa para lanzarlo, hacerlo caer o moverlo con la física del juego, y el eje Z permite darle un impulso vertical. A diferencia de AddToVelocity, no suma: si quieres conservar el movimiento actual, usa la variante aditiva. Un objeto con la posición congelada no se moverá aunque fijes la velocidad.</summary>
         /// <param name="xSpeed">Velocidad X.</param>
         /// <param name="ySpeed">Velocidad Y.</param>
         /// <param name="zSpeed">Velocidad Z.</param>
@@ -270,7 +271,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0381, Handle, xSpeed, ySpeed, zSpeed);
         }
 
-        /// <summary>Desliza el objeto hacia una posicion con la velocidad indicada, comprobando colisiones.</summary>
+        /// <summary>Desliza el objeto hacia la posición posX, posY, posZ con la velocidad indicada en cada eje, comprobando colisiones si collisionCheck es true. Devuelve verdadero cuando el desplazamiento se aplica y falso si la comprobación lo bloquea. Se usa para mover una pieza de forma controlada, como una puerta corredera o una plataforma. No es un teletransporte: el objeto recorre el trayecto, así que conviene esperar o repetir la llamada.</summary>
         /// <param name="posX">Destino X.</param>
         /// <param name="posY">Destino Y.</param>
         /// <param name="posZ">Destino Z.</param>
@@ -285,8 +286,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x034E, Handle, posX, posY, posZ, speedX, speedY, speedZ, collisionCheck);
         }
 
-        /// <summary>Resuelve la colision del objeto con el coche indicado (lo separa para que no se solapen).</summary>
-        /// <param name="handle">Coche con el que resolver la colision.</param>
+        /// <summary>Resuelve el solapamiento entre el objeto y el coche indicado, separándolos para que dejen de penetrarse. El parámetro es el handle del Car, no del objeto, y la operación actúa sobre la pareja que forman ambos. Se usa cuando una pieza colocada sobre o junto a un vehículo queda atravesada y la física empieza a empujarla de forma rara. No mueve el coche a un destino ni repara daños; solo corrige la posición relativa de la colisión.</summary>
+        /// <param name="handle">Coche con el que resolver la colisión.</param>
         [Sanny("SORT_OUT_OBJECT_COLLISION_WITH_CAR", 0x050E, ClassName = "Object")]
         public void SortOutCollisionWithCar(Car handle)
         {

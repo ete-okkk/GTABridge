@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Player
     {
-        /// <summary>Suma dinero al marcador del jugador. Es el ADD_SCORE de Sanny; para quitar dinero pasa un valor negativo.</summary>
+        /// <summary>Suma dinero al marcador del jugador, que es el mismo saldo que se muestra en el HUD y se gasta en tiendas y servicios. Con un valor negativo resta en lugar de sumar, de modo que sirve tanto para pagar una recompensa como para cobrar una multa o un peaje. Es la vía habitual para entregar el botín de una misión al terminarla. No modifica el nivel de búsqueda ni la salud; para consultar el saldo usa StoreScore y para compararlo, IsScoreGreater.</summary>
         /// <param name="money">Cantidad a sumar (negativa para restar).</param>
         [Sanny("ADD_SCORE", 0x0109, ClassName = "Player")]
         public void AddScore(int money)
@@ -18,7 +18,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0109, Index, money);
         }
 
-        /// <summary>Suma o resta nivel de busqueda al jugador (con la bajada normal de estrellas).</summary>
+        /// <summary>Suma o resta estrellas de búsqueda al jugador aplicando después la bajada progresiva normal, así que un exceso termina perdiéndose solo. Un valor negativo reduce el nivel y permite calmar a la policía sin borrar las estrellas de golpe. Se usa en misiones para subir la presión policial tras una explosión o bajarla en una zona segura. Consulta el resultado con StoreWantedLevel; el nivel se acota entre 0 y 6 estrellas.</summary>
         /// <param name="wantedLevel">Niveles a sumar (negativo para restar).</param>
         [Sanny("ALTER_WANTED_LEVEL", 0x010D, ClassName = "Player")]
         public void AlterWantedLevel(int wantedLevel)
@@ -27,7 +27,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x010D, Index, wantedLevel);
         }
 
-        /// <summary>Suma niveles de busqueda sin aplicar la bajada normal de estrellas.</summary>
+        /// <summary>Suma estrellas de búsqueda sin aplicar la bajada progresiva normal, así que el nivel añadido se mantiene en lugar de decaer con el tiempo. Es útil cuando una misión necesita una persecución sostenida y no quieres que la policía pierda interés mientras conduces. Solo suma: no sirve para reducir el nivel, y el juego sigue limitando el total a 6 estrellas. Combínalo con StoreWantedLevel y con AlterWantedLevel si prefieres que vuelva a bajar solo.</summary>
         /// <param name="wantedLevel">Niveles a sumar.</param>
         [Sanny("ALTER_WANTED_LEVEL_NO_DROP", 0x010E, ClassName = "Player")]
         public void AlterWantedLevelNoDrop(int wantedLevel)
@@ -36,7 +36,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x010E, Index, wantedLevel);
         }
 
-        /// <summary>Aplica o suelta los frenos del coche que conduce el jugador sin quitarle el control. Se usa en cinemáticas y misiones de conducción forzada.</summary>
+        /// <summary>Activa o suelta los frenos del coche que conduce el jugador sin quitarle el control del vehículo. Con state=true el coche queda frenado aunque el jugador siga acelerando o girando, y con state=false se libera el freno y se recupera la conducción normal. Se emplea en cinemáticas de conducción forzada y en secuencias donde debe permanecer detenido sin perder cámara ni mando. No tiene efecto si el jugador va a pie o fuera de un vehículo.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("APPLY_BRAKES_TO_PLAYERS_CAR", 0x0221, ClassName = "Player")]
         public void ApplyBrakesToCar(bool state)
@@ -45,7 +45,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0221, Index, state);
         }
 
-        /// <summary>True si el jugador está en condiciones de empezar una misión: vivo, sin otra misión activa y en un estado válido.</summary>
+        /// <summary>Indica si el jugador cumple las condiciones para que arranque una misión nueva: está vivo, no tiene otra misión en curso y su estado permite recibirla. Devuelve true cuando el juego aceptaría el inicio y false en caso contrario, por lo que se usa como puerta antes de lanzar una misión. No comprueba la distancia al marcador ni el vehículo: eso lo decide el script. Requiere partida en curso, igual que el resto de condiciones del struct Player.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("CAN_PLAYER_START_MISSION", 0x03EE, ClassName = "Player")]
         public bool CanStartMission
@@ -57,8 +57,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Crea el jugador indicado en la posicion dada. Normalmente lo hace el juego al cargar partida; se usa en scripts que montan su propio escenario.</summary>
-        /// <param name="playerIndex">Indice del jugador (0 para el protagonista).</param>
+        /// <summary>Crea un jugador con el índice y las coordenadas indicados y devuelve su handle Player. El índice 0 corresponde al protagonista y el 1 al segundo jugador; la posición va en coordenadas de mundo. Normalmente lo crea el juego al cargar la partida, así que este método se reserva para scripts que montan su propio escenario. Tras crearlo conviene fijar rumbo, skin y cámara, y comprobar que el índice no esté en uso para no duplicar al jugador.</summary>
+        /// <param name="playerIndex">Índice del jugador (0 para el protagonista).</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -69,7 +69,7 @@ namespace GTABridge.Gameplay
             return Player.From(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Le da al jugador el arma de drive-by por defecto (Uzi) con la munición indicada si aún no la tiene.</summary>
+        /// <summary>Se asegura de que el jugador tenga el arma de drive-by por defecto, la Uzi, con la munición indicada, y solo actúa si aún no la lleva. Sirve para preparar persecuciones en las que el jugador debe poder disparar desde el asiento sin haberla comprado antes. La munición se fija en el arma de drive-by, no en la que lleve en la mano. Si desactivas el drive-by con SetCanDoDriveBy, el arma puede seguir en el inventario pero no se usará desde el coche.</summary>
         /// <param name="ammo">Munición que se asegura.</param>
         [Sanny("ENSURE_PLAYER_HAS_DRIVE_BY_WEAPON", 0x0563, ClassName = "Player")]
         public void EnsureHasDriveByWeapon(int ammo)
@@ -78,7 +78,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0563, Index, ammo);
         }
 
-        /// <summary>Hace estallar la cabeza del jugador. No lo mata por sí mismo: si quieres matarlo, usa SetHealth o un arma.</summary>
+        /// <summary>Provoca la explosión visual de la cabeza del jugador, con el efecto de sangre y partículas correspondiente. No aplica daño letal por sí sola: el jugador puede sobrevivir con la salud intacta, así que no sustituye a un sistema de muerte. Se usa en escenas de gore guionizadas o como broma visual en una misión. Si necesitas matarlo de verdad, combínalo con SetHealth(0) o con un arma; el efecto es cosmético y requiere que haya partida en curso.</summary>
         [Sanny("EXPLODE_PLAYER_HEAD", 0x0322, ClassName = "Player")]
         public void ExplodeHead()
         {
@@ -86,7 +86,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0322, Index);
         }
 
-        /// <summary>Munición que le queda al jugador de ese tipo de arma.</summary>
+        /// <summary>Devuelve la munición que le queda al jugador para el tipo de arma indicado, contando el cargador y las reservas tal como las gestiona el juego. El valor se consulta con un WeaponType y sirve para decidir si el jugador puede afrontar un tiroteo o si conviene darle balas antes de una emboscada. No distingue si esa arma está en la mano o guardada; para eso usa IsCurrentWeapon. Para saber si además la posee, usa HasGotWeapon.</summary>
         /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
         /// <returns>Munición disponible de esa arma.</returns>
         [Sanny("GET_AMMO_IN_PLAYER_WEAPON", 0x0419, ClassName = "Player")]
@@ -97,7 +97,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Dinero acumulado recogiendo pasajeros como conductor de autobús.</summary>
+        /// <summary>Devuelve el total de dinero que el jugador ha cobrado recogiendo y dejando pasajeros como conductor de autobús. Es un acumulador de la actividad, no el saldo actual: el dinero de las tarifas ya está incluido en la cartera del jugador. Se usa al cerrar una misión de transporte para pagar un bonus proporcional o para mostrar el resultado en pantalla. Para entregar el premio usa AddScore; si el jugador no ha hecho esa actividad, el valor es 0.</summary>
         /// <returns>Total de tarifas cobradas.</returns>
         [Sanny("GET_BUS_FARES_COLLECTED_BY_PLAYER", 0x057F, ClassName = "Player")]
         public int GetBusFaresCollected()
@@ -107,7 +107,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Devuelve el personaje que controla el jugador, ya como Ped.</summary>
+        /// <summary>Convierte al jugador en un Ped para poder usar las tareas y condiciones de personaje, devolviendo el handle del modelo que controla. El Ped comparte pool con los demás peds, así que puede morir, cambiar de skin o quedar inválido al reaparecer. Se usa cuando una misión necesita que el jugador ejecute una animación, reciba un arma o sea comprobado con condiciones de Ped. Si no hay partida en curso, comprueba Exists antes de llamar a sus métodos.</summary>
         /// <returns>Ped del jugador, o un Ped invalido si no hay partida.</returns>
         [Sanny("GET_PLAYER_CHAR", 0x01F5, ClassName = "Player")]
         public Ped GetChar()
@@ -117,8 +117,8 @@ namespace GTABridge.Gameplay
             return Ped.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Devuelve la posicion actual del jugador.</summary>
-        /// <returns>Posicion del jugador.</returns>
+        /// <summary>Devuelve la posición actual del jugador como CVector con las componentes X, Y y Z en coordenadas de mundo. Sirve para calcular distancias, colocar objetos delante del jugador o guardar un punto de reaparición. La componente Z es la altura del jugador en el mundo. Si va en un vehículo, la referencia sigue siendo el jugador; para el coche usa GetCoordinates en su Car, y recuerda que el wrapper exige partida en curso.</summary>
+        /// <returns>Posición del jugador.</returns>
         [Sanny("GET_PLAYER_COORDINATES", 0x0054, ClassName = "Player")]
         public CVector GetCoordinates()
         {
@@ -127,7 +127,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Arma que lleva el jugador en la mano en este momento; Unarmed si no lleva ninguna.</summary>
+        /// <summary>Indica el tipo de arma que el jugador lleva en la mano y devuelve Unarmed cuando no sostiene ninguna. El valor es un WeaponType y cambia al cambiar de arma o guardarla, así que conviene consultarlo justo antes de usarlo. Sirve para tutoriales de combate, para bloquear el avance si no empuña un arma concreta o para registrar qué arma causó un daño. Para un arma guardada usa HasGotWeapon, y para comparar sin ambigüedad, IsCurrentWeapon.</summary>
         /// <returns>Tipo de arma en la mano.</returns>
         [Sanny("GET_CURRENT_PLAYER_WEAPON", 0x046F, ClassName = "Player")]
         public WeaponType GetCurrentWeapon()
@@ -137,7 +137,7 @@ namespace GTABridge.Gameplay
             return (WeaponType)ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Nivel de caos y vandalismo acumulado por el jugador desde el último ResetHavoc.</summary>
+        /// <summary>Devuelve los puntos de caos y vandalismo que el jugador ha acumulado desde el último ResetHavoc. Es una métrica interna del juego que sube al destruir vehículos, atropellar o causar explosiones, y no equivale al dinero ni al nivel de búsqueda. Se usa en misiones de destrucción para medir el daño o decidir cuándo termina una oleada. El contador es acumulativo hasta que lo pongas a cero; lee el valor antes de reiniciarlo si quieres conservarlo.</summary>
         /// <returns>Puntos de caos.</returns>
         [Sanny("GET_HAVOC_CAUSED_BY_PLAYER", 0x04BF, ClassName = "Player")]
         public int GetHavoc()
@@ -147,7 +147,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Devuelve el rumbo del jugador en grados (convencion Sanny).</summary>
+        /// <summary>Devuelve el rumbo del jugador en grados, con la convención de ángulos que usa el motor y el mismo valor que aceptan los comandos de orientación. El rango habitual es de 0 a 360 grados, y sirve para colocar objetos delante del jugador o para orientar una cámara. No confundir con el rumbo del vehículo cuando va montado: cada entidad tiene el suyo. Si necesitas cambiarlo, usa SetHeading o TurnToFaceChar en lugar de escribir el valor a mano.</summary>
         /// <returns>Rumbo en grados.</returns>
         [Sanny("GET_PLAYER_HEADING", 0x0170, ClassName = "Player")]
         public float GetHeading()
@@ -157,7 +157,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Devuelve la salud actual del jugador.</summary>
+        /// <summary>Devuelve la salud actual del jugador en puntos enteros, tal como la lleva el motor internamente. El máximo base puede haberse ampliado con IncreaseMaxHealth, así que no supongas que 100 es siempre el techo. Se usa para condicionar diálogos, para curar automáticamente al bajar de un umbral o para cerrar una misión cuando sobrevive. No modifica nada; para fijar el valor usa SetHealth y para una comparación rápida, IsHealthGreater.</summary>
         /// <returns>Salud actual.</returns>
         [Sanny("GET_PLAYER_HEALTH", 0x0225, ClassName = "Player")]
         public int GetHealth()
@@ -167,7 +167,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Cuántos peds de ese modelo ha matado el jugador. Es una estadística de misión, no un contador global.</summary>
+        /// <summary>Devuelve cuántos peds del modelo indicado ha matado el jugador, contando solo las muertes atribuidas a él. Es una estadística pensada para misiones de limpieza, no un contador global de bajas: cada modelo lleva su propia cuenta. El modelo debe estar cargado con Streaming.LoadModel para que el juego pueda resolverlo. Consulta el valor al terminar una oleada y reinícialo con ResetNumOfModelsKilled; las muertes por otras vías también suman.</summary>
         /// <param name="modelId">Modelo; debe estar cargado con Streaming.LoadModel.</param>
         /// <returns>Número de peds de ese modelo eliminados.</returns>
         [Sanny("GET_NUM_OF_MODELS_KILLED_BY_PLAYER", 0x0298, ClassName = "Player")]
@@ -177,7 +177,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Devuelve los tiempos y distancias acumulados en dos ruedas, wheelie y stoppie. Los tiempos van en milisegundos.</summary>
+        /// <summary>Recupera las estadísticas de acrobacias: tiempos y distancias de dos ruedas, wheelie y stoppie. Los tiempos van en milisegundos enteros y las distancias en float, en unidades del mundo, mediante parámetros out que se rellenan en la misma llamada. Sirve para puntuar un desafío de conducción o comprobar si mantuvo la acrobacia el tiempo suficiente. No reinicia los contadores: para medir un intento concreto, guarda la diferencia entre dos lecturas.</summary>
         /// <param name="twoWheelsTime">Recibe el tiempo acumulado en dos ruedas (ms).</param>
         /// <param name="twoWheelsDistance">Recibe la distancia acumulada en dos ruedas.</param>
         /// <param name="wheelieTime">Recibe el tiempo acumulado haciendo wheelie (ms).</param>
@@ -197,7 +197,7 @@ namespace GTABridge.Gameplay
             stoppieDistance = ScriptCall.FloatAt(locals, 5);
         }
 
-        /// <summary>True si el jugador lleva esa arma en el inventario, aunque no la tenga en la mano.</summary>
+        /// <summary>Comprueba si el jugador lleva el tipo de arma indicado en el inventario, aunque en ese momento tenga otra en la mano o ninguna. Devuelve true si la posee y false si no, y es la condición adecuada para decidir si hay que entregarle munición o si puede acceder a una zona restringida. No confundir con IsCurrentWeapon, que solo mira el arma empuñada. No consume nada y requiere partida en curso; un arma sin munición también cuenta como poseída.</summary>
         /// <param name="weaponId">Tipo de arma (enum WeaponType).</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("HAS_PLAYER_GOT_WEAPON", 0x0490, ClassName = "Player")]
@@ -207,8 +207,8 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0490, Index, weaponId);
         }
 
-        /// <summary>Aumenta el maximo de blindaje del jugador en la cantidad indicada.</summary>
-        /// <param name="value">Puntos a sumar al maximo.</param>
+        /// <summary>Eleva el máximo de blindaje del jugador en la cantidad de puntos indicada, de modo que pueda acumular más protección de la habitual. No rellena el blindaje actual: solo amplía el techo, así que después hay que dar puntos con AddArmour. Se usa en misiones largas de tiroteo o como recompensa de una cadena de misiones. El aumento se mantiene mientras dure la partida y no afecta a la salud; para eso está IncreaseMaxHealth.</summary>
+        /// <param name="value">Puntos a sumar al máximo.</param>
         [Sanny("INCREASE_PLAYER_MAX_ARMOUR", 0x055F, ClassName = "Player")]
         public void IncreaseMaxArmor(int value)
         {
@@ -216,8 +216,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x055F, Index, value);
         }
 
-        /// <summary>Aumenta el maximo de salud del jugador en la cantidad indicada.</summary>
-        /// <param name="value">Puntos a sumar al maximo.</param>
+        /// <summary>Aumenta el máximo de salud del jugador en los puntos indicados, permitiendo que aguante más daño sin morir. No cura: la salud actual se queda como está y hay que rellenarla con SetHealth después de subir el techo. Se emplea en jefes finales o en misiones donde el jugador recibe mucho castigo y se quiere evitar que muera en un par de impactos. El cambio es acumulativo y afecta solo al jugador indicado; no toca el blindaje.</summary>
+        /// <param name="value">Puntos a sumar al máximo.</param>
         [Sanny("INCREASE_PLAYER_MAX_HEALTH", 0x055E, ClassName = "Player")]
         public void IncreaseMaxHealth(int value)
         {
@@ -225,7 +225,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x055E, Index, value);
         }
 
-        /// <summary>True si el jugador lleva ese tipo de arma en la mano.</summary>
+        /// <summary>Comprueba si el arma que el jugador tiene en la mano coincide con el tipo indicado, sin mirar el resto del inventario. Devuelve true solo mientras esa arma esté empuñada y false en cuanto el jugador cambia a otra o la guarda. Se usa para verificar que el jugador desenfundó el arma correcta antes de una escena o para condicionar un diálogo. Si solo quieres saber si la posee, usa HasGotWeapon; para el tipo actual, GetCurrentWeapon.</summary>
         /// <param name="weaponType">Tipo de arma (enum WeaponType).</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_CURRENT_PLAYER_WEAPON", 0x02D7, ClassName = "Player")]
@@ -235,7 +235,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02D7, Index, weaponType);
         }
 
-        /// <summary>True si la salud actual del jugador supera el umbral indicado.</summary>
+        /// <summary>Compara la salud actual del jugador con el umbral indicado y devuelve true solo si la supera estrictamente. El umbral se expresa en puntos enteros y la comparación no modifica la salud. Se usa para disparar avisos de salud baja, para decidir si el jugador puede recibir una misión peligrosa o para cerrar una fase de combate cuando sigue en pie. Si el valor es igual al umbral la condición es false; para el valor exacto usa GetHealth.</summary>
         /// <param name="health">Umbral de salud en puntos.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_HEALTH_GREATER", 0x0183, ClassName = "Player")]
@@ -245,7 +245,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0183, Index, health);
         }
 
-        /// <summary>True si el jugador está dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba si el jugador está dentro de un rectángulo girado angle grados, definido por (leftBottomX, leftBottomY) y (rightTopX, rightTopY); solo cuenta el plano XY y la altura no influye. Devuelve true dentro y false al salir, y sirve para zonas de misión en calles diagonales o parkings donde una caja alineada no encaja. Es de solo lectura: no mueve al jugador. Con drawSphere=true se dibuja para ajustar los límites; quítalo en producción.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -260,7 +260,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02AD, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador está dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba si el jugador está dentro de una caja girada angle grados, delimitada por (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ); a diferencia de la 2D, la altura también cuenta. Devuelve true dentro y false al salir, y permite definir volúmenes inclinados, como la rampa de un garaje o una azotea girada. No modifica al jugador. Usa drawSphere=true solo para ver el volumen mientras lo ajustas y apágalo al final.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -277,7 +277,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B3, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté en un rectángulo girado angle grados, definido por dos esquinas opuestas y solo en el plano XY. La posición que se evalúa es la del vehículo, no la del cuerpo del jugador, por lo que la condición falla si va a pie. Se usa para checkpoints de persecución o para detectar que llegó conduciendo a una zona. Con drawSphere=true se dibuja para depurar; desactívalo en producción.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -292,7 +292,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02AF, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté en una caja girada angle grados, delimitada por dos esquinas opuestas con altura mínima y máxima. Evalúa la posición del vehículo y exige que el jugador esté montado, así que devuelve false si va a pie. Sirve para triggers en túneles, rampas o interiores inclinados donde la altura importa. Con drawSphere=true se dibuja el volumen para ajustarlo; desactívalo al validar.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -309,7 +309,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B5, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté en un rectángulo girado angle grados, definido por dos esquinas opuestas y evaluado solo en el plano XY. Si el jugador va en un vehículo, aunque sea de pasajero, devuelve false; para eso están las variantes InCar. Se usa en misiones de a pie para detectar que entró en una plaza o callejón orientado. El área solo se dibuja con drawSphere=true, reservado para depurar los límites.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -324,7 +324,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02AE, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté dentro de una caja girada angle grados, con esquinas inferior y superior que incluyen la altura. Exige que el jugador no esté montado en un vehículo y evalúa su posición real, no la de un coche. Se emplea para triggers de a pie en interiores, escaleras o desniveles donde Z debe contar. El volumen solo se muestra con drawSphere=true, pensado para ajustarlo a ojo y desactivarlo después.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -341,7 +341,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B4, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va en cualquier embarcación.</summary>
+        /// <summary>Indica si el jugador está dentro de cualquier embarcación, sin importar el modelo ni si va como conductor o pasajero. Devuelve true también en lanchas y barcos de todo tipo, y false si va a pie o en otro tipo de vehículo. Sirve para diálogos o misiones acuáticas, por ejemplo para comprobar que llegó al muelle por agua. Para el vehículo concreto usa StoreCarIsIn y compara su modelo; para cualquier vehículo, IsInAnyCar.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_ANY_BOAT", 0x04A8, ClassName = "Player")]
         public bool IsInAnyBoat
@@ -353,7 +353,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador esta dentro de cualquier vehiculo.</summary>
+        /// <summary>Indica si el jugador está dentro de cualquier vehículo, ya sea coche, barco, helicóptero, avión o moto. Devuelve true también cuando va de pasajero y false cuando va a pie, por lo que es la condición general para saber si está montado. Se usa como puerta antes de leer el vehículo o de aplicar comandos que solo tienen sentido a bordo. No distingue el tipo: usa IsInAnyBoat, IsInAnyHeli, IsInAnyPlane o IsOnAnyBike, y para el exacto, IsInCar.</summary>
         /// <value>True si va en coche, barco, heli, avion o moto.</value>
         [Sanny("IS_PLAYER_IN_ANY_CAR", 0x00E0, ClassName = "Player")]
         public bool IsInAnyCar
@@ -365,7 +365,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador va en cualquier helicóptero.</summary>
+        /// <summary>Indica si el jugador va en cualquier helicóptero, sin importar el modelo ni el asiento. Devuelve true mientras esté montado y false si va a pie o en otro vehículo, incluidos aviones y avionetas. Se usa en misiones aéreas para saber cuándo ha despegado o para condicionar la aparición de enemigos. Si lo que quieres es el vehículo concreto, recupéralo con StoreCarIsIn; para vuelo en general, IsInFlyingVehicle incluye también aviones.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_ANY_HELI", 0x04AA, ClassName = "Player")]
         public bool IsInAnyHeli
@@ -377,7 +377,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador va en cualquier avión.</summary>
+        /// <summary>Indica si el jugador va en cualquier avión, incluidos los hidroaviones, sin importar el modelo ni el asiento. Devuelve true solo mientras esté montado y false a pie o en helicóptero, barco o coche. Se emplea en misiones de vuelo para comprobar el embarque o para disparar la fase siguiente cuando el jugador despega. Para el modelo exacto usa IsInModel; si quieres abarcar también helicópteros, IsInFlyingVehicle es la condición más amplia.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_ANY_PLANE", 0x04AC, ClassName = "Player")]
         public bool IsInAnyPlane
@@ -389,7 +389,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba si el jugador está dentro del rectángulo alineado a los ejes definido por (leftBottomX, leftBottomY) y (rightTopX, rightTopY), sin tener en cuenta la altura. Devuelve true dentro y false al salir, y es la condición básica para triggers en calles y plazas. No mueve al jugador: solo lee su posición. Con drawSphere=true se dibuja para comprobar los límites; para rectángulos girados usa AngledArea y para cajas centradas, Locate.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -403,7 +403,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0056, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba si el jugador está dentro de la caja alineada a los ejes definida por (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ), incluyendo la altura. Devuelve true dentro y false al salir, y sirve para volúmenes de trigger donde Z importa. No lo modifica. Si el área debe estar girada usa AngledArea3D; para definirla con centro y semianchos, LocateAnyMeans3D. drawSphere=true es solo para depuración.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -419,7 +419,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0057, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté en el rectángulo alineado a los ejes definido por dos esquinas opuestas, evaluado solo en XY. Cuenta la posición del coche, no la del jugador a pie, así que devuelve false si no está montado. Se usa para checkpoints de conducción o para comprobar que llegó al destino al volante. Para una caja centrada usa LocateInCar2D; drawSphere=true solo sirve para ajustar los límites.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -433,7 +433,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0198, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté en la caja definida por dos esquinas opuestas con altura mínima y máxima. Exige que el jugador esté montado y evalúa la posición del vehículo, así que falla si va a pie. Sirve para triggers en túneles, rampas o interiores donde la altura es parte del criterio. Para un volumen girado usa AngledAreaInCar3D y para uno centrado en un punto, LocateInCar3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -449,7 +449,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x019D, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté dentro del rectángulo alineado a los ejes definido por dos esquinas opuestas, evaluado solo en XY. Devuelve false si va montado en cualquier vehículo, aunque sea de pasajero. Se usa en misiones de a pie para detectar la entrada a un edificio. El área solo se muestra con drawSphere=true, útil para ajustar límites y desaconsejado en producción; para cajas centradas usa LocateOnFoot2D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -463,7 +463,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0197, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté dentro de la caja definida por dos esquinas opuestas, con altura mínima y máxima. Exige que no esté montado y evalúa su posición real, no la de un coche. Se emplea para triggers de a pie en interiores, escaleras o desniveles donde Z debe contar. Para volúmenes girados usa AngledArea3D y para cajas centradas en un punto, LocateOnFoot3D; drawSphere=true es solo para depurar.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -479,7 +479,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x019C, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de ese coche concreto, como conductor o pasajero.</summary>
+        /// <summary>Comprueba si el jugador está dentro del vehículo concreto indicado, ya sea como conductor o como pasajero. Devuelve true solo si el handle corresponde al vehículo en el que va montado y false si va en otro o a pie. Se usa cuando una misión entrega un coche concreto y necesita confirmar que el jugador se subió a él. El handle puede quedar inválido si el vehículo se destruye o recicla; comprueba Exists antes de confiar en la condición.</summary>
         /// <param name="vehicle">Vehículo de referencia.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_IN_CAR", 0x00DC, ClassName = "Player")]
@@ -489,7 +489,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00DC, Index, vehicle.Handle);
         }
 
-        /// <summary>True si el jugador va en un vehículo que vuela: helicóptero, avión, hidroavión o similar.</summary>
+        /// <summary>Indica si el jugador va en un vehículo que vuela, como un helicóptero, un avión o un hidroavión. Agrupa todos los tipos aéreos, así que no hay que encadenar IsInAnyHeli e IsInAnyPlane. Se usa en misiones aéreas para saber si está en el aire o activar la cámara y los controles adecuados. Devuelve false si va a pie o en un vehículo terrestre; para un modelo concreto usa IsInModel y para el vehículo exacto, StoreCarIsIn.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_FLYING_VEHICLE", 0x04C9, ClassName = "Player")]
         public bool IsInFlyingVehicle
@@ -501,7 +501,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador está dentro de la zona de info.zon indicada. Ojo: usa la tabla de info.zon, no la de navegación (navig.zon).</summary>
+        /// <summary>Comprueba si el jugador está dentro de la zona de info.zon indicada, usando la clave GXT que identifica el barrio. La tabla de info.zon no es la de navegación: sirve para mensajes y lógica de barrio, no para rutas de IA. Devuelve true mientras esté dentro y false al salir. No mezcles este tipo de clave con IsInZone, que usa NavZoneKey de navig.zon; para saber si el jugador está en una zona de navegación concreta, usa esa otra condición.</summary>
         /// <param name="infoZone">Clave GXT de la zona de info.zon (no es un NavZoneKey).</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_IN_INFO_ZONE", 0x0583, ClassName = "Player")]
@@ -511,7 +511,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0583, Index, infoZone.ToScriptString());
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo de ese modelo. Para el modelo del propio jugador usa otra condición.</summary>
+        /// <summary>Comprueba si el jugador va dentro de un vehículo cuyo modelo coincide con el indicado. Exige que el jugador esté montado y que el modelo esté cargado con Streaming.LoadModel para poder resolverlo; si va a pie, devuelve false. Se usa en misiones que dependen de un coche concreto, como entregar un Infernus o robar un vehículo de lujo. Para un handle exacto usa IsInCar, y para saber si va en algún vehículo sin importar el modelo, IsInAnyCar.</summary>
         /// <param name="modelId">Modelo; debe estar cargado con Streaming.LoadModel.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_IN_MODEL", 0x00DE, ClassName = "Player")]
@@ -521,7 +521,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00DE, Index, modelId.Id);
         }
 
-        /// <summary>True si el jugador está controlando un vehículo en modo remoto (RC).</summary>
+        /// <summary>Indica si el jugador está controlando un vehículo en modo remoto, como un coche teledirigido o un RC. Mientras esta condición es true, el jugador no está físicamente dentro del vehículo, sino manejándolo a distancia. Se usa en misiones de RC para bloquear el resto de acciones o para cambiar la cámara. Devuelve false en la conducción normal y no distingue el modelo del aparato; para eso combínala con StoreCarIsIn o con IsInModel.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_REMOTE_MODE", 0x0241, ClassName = "Player")]
         public bool IsInRemoteMode
@@ -533,7 +533,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador está usando un atajo de taxi configurado con SetUpTaxiShortcut.</summary>
+        /// <summary>Indica si el jugador está usando un atajo de taxi configurado previamente con SetUpTaxiShortcut. Mientras es true, el juego resuelve el trayecto rápido entre la recogida y el destino, sin que el jugador conduzca. Se usa en misiones de viaje para saber cuándo terminó el salto y continuar el guion. Sin atajo configurado devuelve false; recuerda limpiarlo con ClearTaxiShortcut para que no quede activo en la siguiente misión.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_SHORTCUT_TAXI", 0x0596, ClassName = "Player")]
         public bool IsInShortcutTaxi
@@ -545,7 +545,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador va en un taxi.</summary>
+        /// <summary>Indica si el jugador va montado en un taxi, ya sea como conductor o como pasajero. Reconoce los modelos de taxi del juego y devuelve false en cualquier otro vehículo o si el jugador va a pie. Se usa en misiones de taxista para arrancar el servicio o para comprobar que el jugador sigue en el vehículo correcto. No distingue si el viaje es un atajo: para eso está IsInShortcutTaxi, y para el vehículo exacto, IsInCar.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_IN_TAXI", 0x02DE, ClassName = "Player")]
         public bool IsInTaxi
@@ -557,8 +557,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador esta en la zona de navegacion indicada (NavZoneKey).</summary>
-        /// <param name="zone">Zona de navegacion (NavZoneKey).</param>
+        /// <summary>Comprueba si el jugador está en la zona de navegación indicada, identificada con un NavZoneKey. Es la tabla que usan la IA y las rutas, y no coincide con info.zon, que usa IsInInfoZone. Devuelve true dentro y false al salir, y se usa para condicionar misiones según el barrio o comprobar que llegó a una zona concreta. Pasar una clave de info.zon en vez de un NavZoneKey provoca una violación de acceso; no mezcles los dos tipos.</summary>
+        /// <param name="zone">Zona de navegación (NavZoneKey).</param>
         [Sanny("IS_PLAYER_IN_ZONE", 0x0121, ClassName = "Player")]
         public bool IsInZone(NavZoneKey zone)
         {
@@ -566,7 +566,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0121, Index, zone.ToScriptString());
         }
 
-        /// <summary>True si el jugador va montado en cualquier moto o bicicleta.</summary>
+        /// <summary>Indica si el jugador va montado en cualquier moto o bicicleta, sin importar el modelo ni el asiento. Devuelve true solo mientras esté sobre una de ellas y false si va a pie o en un vehículo de cuatro ruedas. Se usa en misiones de motos para comprobar que el jugador no ha cambiado de vehículo o para ajustar la cámara. Ten en cuenta que IsInAnyCar también devuelve true en motos, así que usa esta condición cuando necesites distinguir el tipo.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_ON_ANY_BIKE", 0x047E, ClassName = "Player")]
         public bool IsOnAnyBike
@@ -578,7 +578,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador esta tocando el claxon.</summary>
+        /// <summary>Indica si el jugador está pulsando el claxon en este momento, mientras conduce. Devuelve true solo mientras mantiene la tecla y false en cuanto la suelta o si va a pie. Se usa para triggers de misión, como hacer que un contacto aparezca al oír el claxon o para completar una prueba de conducción. Es una lectura instantánea: si necesitas detectar una pulsación concreta, combínala con una espera o con un contador en el script.</summary>
         [Sanny("IS_PLAYER_PRESSING_HORN", 0x0122, ClassName = "Player")]
         public bool IsPressingHorn
         {
@@ -589,7 +589,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el dinero/puntuación del jugador supera la cantidad indicada.</summary>
+        /// <summary>Compara el dinero actual del jugador con la cantidad indicada y devuelve true solo si el saldo la supera estrictamente. La cantidad se expresa en dinero del juego, igual que StoreScore. Se usa para bloquear compras, para comprobar si el jugador puede pagar una entrada o para condicionar una misión que exige efectivo. Si el saldo es igual al umbral devuelve false; para obtener el importe exacto usa StoreScore y para modificarlo, AddScore.</summary>
         /// <param name="money">Cantidad de dinero.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_SCORE_GREATER", 0x010A, ClassName = "Player")]
@@ -599,7 +599,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x010A, Index, money);
         }
 
-        /// <summary>True si el jugador esta disparando en este momento.</summary>
+        /// <summary>Indica si el jugador está disparando en este instante, con el arma que tenga en la mano. Devuelve true solo mientras mantiene el fuego y false en cuanto deja de disparar, incluso si sigue apuntando. Se usa en tutoriales de combate, en misiones de sigilo o para detectar que el jugador abrió fuego antes de tiempo. Es una condición momentánea: para saber qué arma lleva usa GetCurrentWeapon, y para delimitar dónde dispara, IsShootingInArea.</summary>
         [Sanny("IS_PLAYER_SHOOTING", 0x02DF, ClassName = "Player")]
         public bool IsShooting
         {
@@ -610,7 +610,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador está disparando dentro del rectángulo indicado. Solo cuenta el plano XY.</summary>
+        /// <summary>Comprueba si el jugador está disparando y, además, si su posición cae dentro del rectángulo alineado a los ejes definido por dos esquinas opuestas en el plano XY. Sirve para misiones de sigilo o para detectar tiros en una zona prohibida, como un edificio protegido. Solo cuenta la posición del jugador, no la del impacto de la bala, y la altura no influye. Con drawSphere=true se dibuja el área para ajustarla; desactívalo en producción.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -624,7 +624,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02D5, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador está sentado en cualquier coche, como conductor o pasajero.</summary>
+        /// <summary>Indica si el jugador está sentado en cualquier coche, como conductor o pasajero. Se centra en el asiento ocupado, no en estar cerca del vehículo, así que devuelve false mientras se sube o si va a pie. Se usa para confirmar que el jugador ya está dentro antes de arrancar una secuencia de conducción. Para un vehículo concreto usa IsSittingInCar; para saber si está montado en cualquier tipo de vehículo, IsInAnyCar.</summary>
         /// <value>true si se cumple la condición; false si no.</value>
         [Sanny("IS_PLAYER_SITTING_IN_ANY_CAR", 0x0443, ClassName = "Player")]
         public bool IsSittingInAnyCar
@@ -636,7 +636,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador está sentado en ese coche concreto.</summary>
+        /// <summary>Indica si el jugador está sentado en el vehículo concreto indicado, ya sea en el asiento del conductor o en otro. Devuelve true solo si el handle corresponde al coche ocupado y false si va en otro o aún no ha terminado de subir. Se usa para verificar que el jugador se acomodó en el vehículo de la misión antes de arrancar. El handle puede quedar inválido si el coche se destruye o se recicla, así que comprueba Exists antes de usarlo.</summary>
         /// <param name="vehicle">Vehículo de referencia.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_SITTING_IN_CAR", 0x0442, ClassName = "Player")]
@@ -646,7 +646,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0442, Index, vehicle.Handle);
         }
 
-        /// <summary>True si el jugador esta parado (a pie o en vehiculo).</summary>
+        /// <summary>Indica si el jugador está parado, tanto si va a pie como si está dentro de un vehículo detenido. Devuelve true cuando su velocidad es casi nula y false mientras se mueve, aunque sea despacio. Se usa para esperar a que el jugador se detenga antes de mostrar un diálogo o disparar una secuencia. Es una condición momentánea: si además debe estar en una zona, usa las variantes IsStoppedInArea; si va en coche, comprueba también el vehículo.</summary>
         [Sanny("IS_PLAYER_STOPPED", 0x029F, ClassName = "Player")]
         public bool IsStopped
         {
@@ -657,7 +657,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>True si el jugador está parado dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador esté parado y dentro de un rectángulo girado angle grados, definido por dos esquinas opuestas y evaluado solo en XY. No basta con estar dentro: debe llevar un instante sin moverse, así que la condición tarda en activarse tras entrar. Se usa en misiones de espera, como detenerse en un punto concreto de una calle inclinada. El área solo se dibuja con drawSphere=true, útil para ajustarla y desaconsejado en producción.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -672,7 +672,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B0, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador está parado dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador esté parado y dentro de una caja girada angle grados, delimitada por dos esquinas opuestas con altura mínima y máxima. Exige que el jugador lleve un instante sin moverse, así que no se activa al atravesar la zona corriendo. Se emplea para esperas en interiores, rampas o desniveles donde la altura importa. El volumen solo se muestra con drawSphere=true; para rectángulos sin giro usa IsStoppedInArea3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -689,7 +689,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B6, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya en un vehículo, que ese vehículo esté parado y que caiga dentro de un rectángulo girado angle grados en el plano XY. No basta con que el jugador esté dentro: el coche debe llevar un instante detenido, por lo que la condición se activa con retardo. Se usa para checkpoints de conducción en los que hay que aparcar o esperar en una zona. Con drawSphere=true se dibuja para ajustarla; desactívalo en producción.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -704,7 +704,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B2, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya en un vehículo, que ese vehículo esté parado y que caiga dentro de una caja girada angle grados con altura mínima y máxima. Exige que el coche lleve un instante sin moverse, así que no se cumple solo con entrar en la zona. Se usa para puntos de espera en túneles, rampas o interiores inclinados donde Z importa. El volumen solo se dibuja con drawSphere=true; para áreas sin giro usa IsStoppedInAreaInCar3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -721,7 +721,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B8, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie, está parado y su posición cae dentro del rectángulo girado angle grados con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie, esté parado y su posición caiga dentro de un rectángulo girado angle grados en el plano XY. No basta con estar dentro: debe llevar un instante sin moverse, así que la condición tarda en activarse tras la entrada. Se usa en misiones de a pie que requieren esperar en un punto de una calle o plaza inclinada. El área solo se muestra con drawSphere=true; para rectángulos sin giro usa IsStoppedInAreaOnFoot2D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -736,7 +736,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B1, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie, está parado y su posición cae dentro de la caja girada angle grados con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie, esté parado y su posición caiga dentro de una caja girada angle grados con altura mínima y máxima. Exige que el jugador lleve un instante sin moverse y que no esté montado en un vehículo. Se emplea para esperas en interiores, escaleras o azoteas inclinadas donde Z cuenta. Para volúmenes sin giro usa IsStoppedInAreaOnFoot3D; drawSphere=true solo sirve para ajustar el área durante la depuración.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -753,7 +753,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x02B7, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, angle, drawSphere);
         }
 
-        /// <summary>True si el jugador está parado dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador esté parado y dentro del rectángulo alineado a los ejes definido por dos esquinas opuestas, evaluado solo en XY. Requiere que lleve un instante sin moverse, así que no se activa al pasar por la zona. Se usa para esperas en calles y plazas rectangulares, como detenerse en una parada o ante una puerta. Si el área está girada usa AngledArea y para una caja centrada, LocateStopped; drawSphere=true es solo para depurar.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -767,7 +767,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0199, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador está parado dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador esté parado y dentro de la caja alineada a los ejes definida por dos esquinas opuestas con altura mínima y máxima. Exige que lleve un instante sin moverse, por lo que no basta con atravesar el volumen. Se usa para esperas en interiores, azoteas o desniveles donde la altura importa. Para volúmenes girados usa AngledArea3D y para cajas centradas, LocateStoppedAnyMeans3D; drawSphere=true solo sirve para ajustar los límites.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -783,7 +783,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x019E, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya en un vehículo, que ese vehículo esté parado y que caiga dentro del rectángulo alineado a los ejes definido por dos esquinas opuestas. Exige que el coche lleve un instante detenido y evalúa su posición, no la del jugador a pie. Se usa para checkpoints de conducción donde hay que aparcar o esperar en una zona concreta. Para áreas giradas usa AngledAreaInCar2D; drawSphere=true solo sirve para comprobar los límites.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -797,7 +797,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x019B, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo, ese vehículo está parado y cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya en un vehículo, que ese vehículo esté parado y que caiga dentro de la caja definida por dos esquinas opuestas con altura mínima y máxima. Exige que el coche lleve un instante sin moverse y usa su posición, así que falla si el jugador va a pie. Se usa para esperas en túneles, garajes o rampas donde Z importa. Para volúmenes girados usa AngledAreaInCar3D y para cajas centradas en un punto, LocateStoppedInCar3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -813,7 +813,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01A0, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie, está parado y su posición cae dentro del rectángulo con esquinas (leftBottomX, leftBottomY) y (rightTopX, rightTopY). Solo cuenta el plano XY; la altura no importa. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie, esté parado y su posición caiga dentro del rectángulo alineado a los ejes definido por dos esquinas opuestas. Exige que lleve un instante sin moverse y que no esté montado en ningún vehículo. Se usa en misiones de a pie para confirmar que espera en un punto concreto, como una parada o puerta. Para áreas giradas usa AngledAreaOnFoot2D; el dibujo con drawSphere=true es solo para ajustar los límites.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -827,7 +827,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x019A, Index, leftBottomX, leftBottomY, rightTopX, rightTopY, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie, está parado y su posición cae dentro de la caja con esquinas (leftBottomX, leftBottomY, leftBottomZ) y (rightTopX, rightTopY, rightTopZ). Incluye la altura, así que es una caja y no un rectángulo. Con drawSphere=true el juego dibuja el área para comprobar los límites a ojo. Estar dentro no basta: tiene que llevar un instante sin moverse.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie, esté parado y su posición caiga dentro de la caja definida por dos esquinas opuestas con altura mínima y máxima. Exige que lleve un instante sin moverse y que no esté montado en un vehículo. Se emplea para puntos de espera en interiores, escaleras o azoteas donde la componente Z forma parte del criterio. Para volúmenes girados usa AngledAreaOnFoot3D y para cajas centradas en un punto, LocateStoppedOnFoot3D.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -843,7 +843,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x019F, Index, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, drawSphere);
         }
 
-        /// <summary>True si el jugador tiene a ese personaje como objetivo del apuntado automático.</summary>
+        /// <summary>Indica si el jugador tiene al personaje indicado como objetivo del apuntado automático en este momento. Devuelve true solo mientras la mira está sobre ese ped y false si apunta a otro o si no apunta. Se usa en misiones de escolta o de duelo para comprobar que el jugador encañonó al objetivo correcto. El handle puede morir o reciclarse; comprueba Exists y no confíes en la condición si el objetivo huye.</summary>
         /// <param name="handle">Personaje de referencia.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_TARGETTING_CHAR", 0x0457, ClassName = "Player")]
@@ -853,7 +853,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0457, Index, handle.Handle);
         }
 
-        /// <summary>True si el jugador está tocando físicamente ese vehículo.</summary>
+        /// <summary>Indica si el jugador está tocando físicamente el vehículo indicado, por contacto del cuerpo o del vehículo en el que va. Devuelve true mientras exista colisión entre ambos y false si está a cierta distancia o en otro coche. Se usa para triggers de misión, como empujar un coche, abrir una puerta o detectar que el jugador alcanzó el vehículo. No confundir con IsInCar, que exige ir dentro; el handle puede quedar inválido si el vehículo se destruye.</summary>
         /// <param name="vehicle">Vehículo de referencia.</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_TOUCHING_VEHICLE", 0x0546, ClassName = "Player")]
@@ -863,7 +863,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0546, Index, vehicle.Handle);
         }
 
-        /// <summary>True si el nivel de busqueda actual es mayor que el indicado.</summary>
+        /// <summary>Compara el nivel de búsqueda del jugador con las estrellas indicadas y devuelve true solo si lo supera estrictamente. El nivel se mide en estrellas, de 0 a 6, y la comparación no lo modifica. Se usa para disparar persecuciones, decidir si aparece la policía o cerrar una misión cuando ya no es buscado. Si el nivel es igual al valor indicado devuelve false; para el valor exacto usa StoreWantedLevel y para cambiarlo, AlterWantedLevel.</summary>
         /// <param name="wantedLevel">Nivel a comparar.</param>
         [Sanny("IS_WANTED_LEVEL_GREATER", 0x010F, ClassName = "Player")]
         public bool IsWantedLevelGreater(int wantedLevel)
@@ -872,7 +872,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x010F, Index, wantedLevel);
         }
 
-        /// <summary>True si el jugador lleva puesto el modelo de ropa indicado (nombre de 7 caracteres).</summary>
+        /// <summary>Comprueba si el jugador lleva puesto el modelo de ropa indicado, identificado por su nombre de modelo. El nombre viaja como ScriptString de 7 caracteres como máximo, no como string de .NET, y debe coincidir con el modelo cargado. Se usa en misiones de disfraz para confirmar que se cambió antes de entrar en un sitio restringido. Devuelve false si lleva otra prenda o si el nombre no existe; para cambiar la skin usa SetSkin en la capa curada.</summary>
         /// <param name="modelName">Nombre del modelo de ropa (ScriptString, máximo 7 caracteres).</param>
         /// <returns>true si se cumple la condición; false si no.</returns>
         [Sanny("IS_PLAYER_WEARING", 0x0500, ClassName = "Player")]
@@ -882,7 +882,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0500, Index, modelName);
         }
 
-        /// <summary>True si el jugador está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el jugador está a menos de xRadius en X y yRadius en Y del punto (x, y), usando una caja centrada en ese punto en lugar de esquinas. Solo cuenta el plano XY y no mira si el jugador va a pie o en vehículo, de ahí el sufijo AnyMeans. Se usa para saber si el jugador está cerca de un lugar sin exigir un medio de transporte concreto. Con drawSphere=true se dibuja la caja para ajustar los radios; desactívalo en producción.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -896,7 +896,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E3, Index, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z), con una caja centrada en ese punto. A diferencia de la variante 2D, la altura forma parte de la comprobación, así que sirve para volúmenes de proximidad. No exige que el jugador vaya a pie ni en vehículo. Se usa para detectar cercanía a un objeto elevado o a una azotea; el dibujo con drawSphere=true es solo para depurar los radios.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -912,7 +912,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F5, Index, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el jugador está a menos de xRadius en X y yRadius en Y del vehículo indicado, con una caja centrada en él. Solo cuenta el plano XY y no exige ir a pie o montado, así que sirve para saber si está cerca del coche. Se usa para detectar la aproximación a un vehículo aparcado antes de una escena. Si el handle del vehículo queda inválido no es fiable; comprueba Exists y usa drawSphere=true solo para ajustar los radios.</summary>
         /// <param name="handle">Referencia de la búsqueda.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -925,7 +925,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01FC, Index, handle.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del vehículo indicado, con una caja centrada en él y altura incluida. No exige que vaya dentro ni a pie, solo que su posición caiga en el volumen alrededor del coche. Se usa para detectar proximidad a un vehículo en interiores o desniveles donde Z importa. El handle puede quedar inválido si el coche se destruye; drawSphere=true es solo para depuración.</summary>
         /// <param name="handle">Referencia de la búsqueda.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -939,7 +939,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01FF, Index, handle.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el jugador está a menos de xRadius en X y yRadius en Y del personaje indicado, con una caja centrada en él y evaluada solo en XY. No exige un medio de transporte ni que el jugador mire al personaje: solo mide proximidad. Se usa para conversaciones o para saber si el jugador se acercó al contacto suficiente. El handle del ped puede morir o reciclarse, así que comprueba Exists antes; drawSphere=true sirve para ajustar los radios.</summary>
         /// <param name="target">Personaje objetivo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -952,7 +952,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E9, Index, target.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba si el jugador está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado, con una caja centrada en él. La altura cuenta, así que sirve para detectar proximidad a un ped en una escalera, azotea o interior con desnivel. No exige que el jugador vaya a pie ni montado. Se usa en misiones de escolta o conversación; si el objetivo muere, comprueba Exists y no confíes en el handle reciclado.</summary>
         /// <param name="target">Personaje objetivo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -966,7 +966,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00FB, Index, target.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en el punto y solo se evalúa en XY; si el jugador va a pie, la condición devuelve false. Se usa para checkpoints de conducción amplios, donde interesa la cercanía y no un rectángulo exacto. Con drawSphere=true se dibuja la caja para ajustar los radios; desactívalo en producción.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -980,7 +980,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E5, Index, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en el punto e incluye la altura, y exige que el jugador esté montado. Se usa para triggers de conducción en túneles, rampas o interiores donde Z importa. El dibujo con drawSphere=true es solo para depurar los radios; quítalo en la versión final.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -996,7 +996,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F7, Index, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté a menos de xRadius en X y yRadius en Y del coche de referencia. La caja está centrada en el vehículo indicado y solo se evalúa en XY; si el jugador va a pie, devuelve false. Se usa para saber si el jugador sigue cerca del coche de la misión mientras conduce otro. Ambos handles deben ser válidos; si el de referencia se destruye, la comprobación deja de tener sentido.</summary>
         /// <param name="handle">Referencia de la búsqueda.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1009,7 +1009,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01FE, Index, handle.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté a menos de xRadius en X, yRadius en Y y zRadius en Z del coche de referencia, con altura incluida. Exige que el jugador esté montado y evalúa la posición de su vehículo, no la del cuerpo. Se usa para mantener una formación de convoy o para saber si el jugador sigue la estela del coche guía en un desnivel. Si alguno de los handles queda inválido, la condición no es fiable.</summary>
         /// <param name="handle">Referencia de la búsqueda.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1023,7 +1023,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0201, Index, handle.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté a menos de xRadius en X y yRadius en Y del personaje indicado, con una caja centrada en él. Solo cuenta el plano XY y exige que el jugador esté montado. Se usa en persecuciones para saber si el coche del jugador se acerca al objetivo a pie, por ejemplo para que huya o se detenga. Si el ped muere o se recicla, comprueba Exists antes de confiar en el resultado.</summary>
         /// <param name="target">Personaje objetivo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1036,7 +1036,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00EB, Index, target.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo y ese vehículo está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya dentro de un vehículo y que ese vehículo esté a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en el ped e incluye la altura, y exige que el jugador esté montado. Se usa en persecuciones o escoltas donde el desnivel importa, como un objetivo en una azotea. El handle del personaje puede quedar inválido; comprueba Exists y no lo reutilices tras su muerte.</summary>
         /// <param name="target">Personaje objetivo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1050,7 +1050,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00FD, Index, target.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté a menos de xRadius en X y yRadius en Y del punto (x, y), con una caja centrada en el punto. Si el jugador va montado en cualquier vehículo, devuelve false. Se usa para triggers de proximidad en misiones de a pie, como acercarse a un contacto o a una puerta sin exigir un rectángulo exacto. Con drawSphere=true se dibuja la caja para ajustar los radios; desactívalo en producción.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -1064,7 +1064,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E4, Index, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en el punto e incluye la altura, y exige que el jugador no esté montado. Se usa para triggers de a pie en interiores, escaleras o azoteas donde la componente Z importa. Para una caja definida por esquinas usa IsInAreaOnFoot3D; drawSphere=true es solo para depurar los radios.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -1080,7 +1080,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F6, Index, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está a menos de xRadius en X y yRadius en Y del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté a menos de xRadius en X y yRadius en Y del vehículo indicado, con una caja centrada en el coche. Exige que el jugador no esté montado y solo evalúa el plano XY. Se usa para saber si el jugador se acercó a un coche concreto antes de subirse o para una escena junto al vehículo. El handle del coche puede quedar inválido si se destruye; drawSphere=true solo sirve para ajustar los radios.</summary>
         /// <param name="handle">Referencia de la búsqueda.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1093,7 +1093,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x01FD, Index, handle.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del coche indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté a menos de xRadius en X, yRadius en Y y zRadius en Z del vehículo indicado. La caja está centrada en el coche e incluye la altura, y exige que el jugador no esté montado. Se usa para triggers de aproximación en garajes, rampas o interiores donde Z importa. Si el vehículo se destruye o se recicla, el handle deja de ser válido; el dibujo con drawSphere=true es solo para depuración.</summary>
         /// <param name="handle">Referencia de la búsqueda.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1107,7 +1107,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0200, Index, handle.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está a menos de xRadius en X y yRadius en Y del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté a menos de xRadius en X y yRadius en Y del personaje indicado, con una caja centrada en el ped. Exige que el jugador no esté montado y solo evalúa el plano XY. Se usa para conversaciones o triggers de contacto en misiones de a pie, cuando basta con estar cerca. Si el personaje muere o se recicla, el handle deja de ser fiable; drawSphere=true se reserva para ajustar los radios a ojo.</summary>
         /// <param name="target">Personaje objetivo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1120,7 +1120,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00EA, Index, target.Handle, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie y su posición está a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie y que su posición esté a menos de xRadius en X, yRadius en Y y zRadius en Z del personaje indicado. La caja está centrada en el ped e incluye la altura, y exige que el jugador no esté montado. Se usa en misiones de conversación o escolta donde el objetivo puede estar en una escalera o azotea. El handle del personaje puede quedar inválido tras su muerte; comprueba Exists antes de usarlo.</summary>
         /// <param name="target">Personaje objetivo.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
         /// <param name="yRadius">Semiancho de la caja de búsqueda en Y.</param>
@@ -1134,7 +1134,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00FC, Index, target.Handle, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador esté parado y que su posición caiga a menos de xRadius en X y yRadius en Y del punto (x, y), con una caja centrada en el punto. No exige un medio de transporte concreto, pero sí que lleve un instante sin moverse. Se usa para esperas amplias, como detenerse cerca de una parada o puerta sin definir un rectángulo exacto. Con drawSphere=true se dibuja la caja para ajustar los radios; desactívalo en producción.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -1148,7 +1148,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E6, Index, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador esté parado y que su posición caiga a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en el punto e incluye la altura, y la condición exige que el jugador lleve un instante sin moverse. Se usa para esperas en interiores o desniveles donde Z importa. No exige ir a pie ni montado; drawSphere=true solo sirve para ajustar los radios durante la depuración.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -1164,7 +1164,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F8, Index, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya en un vehículo, que ese vehículo esté parado y que caiga a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en el punto y solo se evalúa en XY; el coche debe llevar un instante detenido. Se usa para checkpoints de conducción amplios, como aparcar cerca de un lugar. Si el jugador va a pie devuelve false; drawSphere=true se reserva para ajustar los radios a ojo.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -1178,7 +1178,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E8, Index, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va dentro de un vehículo, ese vehículo está parado y cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya en un vehículo, que ese vehículo esté parado y que caiga a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en el punto e incluye la altura, y exige que el coche lleve un instante sin moverse. Se usa para esperas de conducción en túneles, rampas o garajes. Si el jugador va a pie devuelve false; el dibujo con drawSphere=true es solo para depuración.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -1194,7 +1194,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00FA, Index, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie, está parado y su posición cae a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie, esté parado y su posición caiga a menos de xRadius en X y yRadius en Y del punto (x, y). La caja está centrada en el punto y solo se evalúa en XY; la condición exige que el jugador lleve un instante sin moverse. Se usa para esperas de a pie cerca de un contacto o una puerta. Si va montado devuelve false; drawSphere=true se reserva para ajustar los radios durante la depuración.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="xRadius">Semiancho de la caja de búsqueda en X.</param>
@@ -1208,7 +1208,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00E7, Index, x, y, xRadius, yRadius, drawSphere);
         }
 
-        /// <summary>True si el jugador va a pie, está parado y su posición cae a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en la referencia, no usa esquinas; con drawSphere=true se dibuja para comprobarla a ojo.</summary>
+        /// <summary>Comprueba que el jugador vaya a pie, esté parado y su posición caiga a menos de xRadius en X, yRadius en Y y zRadius en Z del punto (x, y, z). La caja está centrada en el punto e incluye la altura, y exige que el jugador lleve un instante sin moverse. Se usa para esperas de a pie en interiores, escaleras o azoteas. Si va montado devuelve false; el dibujo con drawSphere=true es solo para depurar los radios.</summary>
         /// <param name="x">Coordenada X del punto de referencia.</param>
         /// <param name="y">Coordenada Y del punto de referencia.</param>
         /// <param name="z">Coordenada Z del punto de referencia.</param>
@@ -1224,7 +1224,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00F9, Index, x, y, z, xRadius, yRadius, zRadius, drawSphere);
         }
 
-        /// <summary>Hace que el jugador mire siempre a ese personaje. Se corta al cambiar de tarea o de cámara.</summary>
+        /// <summary>Hace que el jugador mantenga la mirada fijada en el personaje indicado de forma continúa, incluso mientras camina o espera. El efecto se corta al cambiar de tarea, al mover la cámara o al reproducir otra animación, así que no es permanente. Se usa en conversaciones y cutscenes para que el jugador atienda al interlocutor. El ped debe seguir vivo; si muere, la mirada se pierde, así que para un giro puntual usa TurnToFaceChar.</summary>
         /// <param name="target">Personaje objetivo.</param>
         [Sanny("PLAYER_LOOK_AT_CHAR_ALWAYS", 0x022E, ClassName = "Player")]
         public void LookAtCharAlways(Ped target)
@@ -1233,7 +1233,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x022E, Index, target.Handle);
         }
 
-        /// <summary>Hace al jugador inmune al fuego.</summary>
+        /// <summary>Activa o desactiva la inmunidad del jugador al fuego, de modo que las llamas y los incendios dejan de hacerle daño. Con state=true queda protegido y con state=false vuelve a recibir daño normal. No lo hace inmune a balas, explosiones ni atropellos: para eso está SetInvincible. Se usa en misiones con incendios o en escenas donde el jugador debe atravesar un edificio en llamas, y conviene revertirlo al terminar para no alterar el equilibrio.</summary>
         /// <param name="state">true para activar la inmunidad.</param>
         [Sanny("MAKE_PLAYER_FIRE_PROOF", 0x055D, ClassName = "Player")]
         public void MakeFireProof(bool state)
@@ -1242,7 +1242,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x055D, Index, state);
         }
 
-        /// <summary>Prepara al jugador para una cutscene: lo deja quieto y protegido para que la camara no lo pierda.</summary>
+        /// <summary>Prepara al jugador para una cutscene dejándolo quieto y protegido para que la cámara no lo pierda ni lo empuje fuera de plano. Se llama antes de arrancar la escena y evita que el jugador siga recibiendo órdenes o se mueva durante la grabación. No carga ni inicia la cutscene: para eso usa Load y Start del sistema de cutscenes. Si la escena se cancela, devuelve el control al jugador con SetControl(true) y comprueba que sigue existiendo.</summary>
         [Sanny("MAKE_PLAYER_SAFE_FOR_CUTSCENE", 0x03EF, ClassName = "Player")]
         public void MakeSafeForCutscene()
         {
@@ -1250,7 +1250,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03EF, Index);
         }
 
-        /// <summary>Pone a cero el contador de caos del jugador.</summary>
+        /// <summary>Pone a cero el contador de caos y vandalismo acumulado por el jugador desde el último reinicio. Sirve para cerrar una fase de destrucción y empezar a medir la siguiente sin arrastrar los puntos anteriores. No afecta al dinero, al nivel de búsqueda ni a la salud: solo reinicia esa métrica interna. Llama primero a GetHavoc si necesitas conservar el valor de la ronda y luego reinicia; el contador vuelve a subir con nuevas explosiones y atropellos.</summary>
         [Sanny("RESET_HAVOC_CAUSED_BY_PLAYER", 0x04BE, ClassName = "Player")]
         public void ResetHavoc()
         {
@@ -1258,14 +1258,14 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04BE, Index);
         }
 
-        /// <summary>Pone a cero los contadores de peds eliminados por modelo.</summary>
+        /// <summary>Pone a cero todos los contadores de peds eliminados por modelo que lleva el jugador. Es una operación global del jugador, no de un modelo concreto, y se usa al empezar una misión de limpieza para que las bajas anteriores no contaminen el recuento. Después cada modelo vuelve a acumular muertes y se consulta con GetNumOfModelsKilled. No afecta a las estadísticas globales de la partida ni al dinero; solo reinicia los contadores de esta comprobación.</summary>
         [Sanny("RESET_NUM_OF_MODELS_KILLED_BY_PLAYER", 0x0297, ClassName = "Player")]
         public static void ResetNumOfModelsKilled()
         {
             ScriptCall.Call((ScriptCommands)0x0297);
         }
 
-        /// <summary>Teletransporta al jugador a la posicion indicada, sin animacion. Si va en coche, se mueve el conjunto.</summary>
+        /// <summary>Teletransporta al jugador a las coordenadas indicadas sin animación de desplazamiento. Si va montado en un vehículo, el conjunto se mueve con él, de modo que el coche aparece en el destino con el jugador dentro. Se usa para reapariciones, checkpoints y saltos de escena. No cambia el rumbo, la cámara ni la velocidad, así que después puede convenir ajustar Heading o la cámara; para sacarlo del coche usa WarpFromCarToCoord.</summary>
         /// <param name="x">Coordenada X de destino.</param>
         /// <param name="y">Coordenada Y de destino.</param>
         /// <param name="z">Coordenada Z de destino.</param>
@@ -1276,7 +1276,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0055, Index, x, y, z);
         }
 
-        /// <summary>Aplica el efecto de borrachera al jugador: camera y control inestables.</summary>
+        /// <summary>Aplica al jugador el efecto de borrachera con la intensidad indicada, que desestabiliza la cámara y el control. El valor es un entero y con 0 se desactiva el efecto y se recupera la conducción normal. Se usa en misiones de bar o como penalización temporal tras beber. No cambia la salud ni el nivel de búsqueda, y el efecto se mantiene hasta que lo pongas a cero; si necesitas quitarle el control mientras dura, combínalo con SetControl.</summary>
         /// <param name="intensity">Intensidad (0 desactiva).</param>
         [Sanny("SET_PLAYER_DRUNKENNESS", 0x052C, ClassName = "Player")]
         public void SetDrunkenness(int intensity)
@@ -1285,7 +1285,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x052C, Index, intensity);
         }
 
-        /// <summary>Hace que el hospital no cobre al jugador al reaparecer.</summary>
+        /// <summary>Activa o desactiva la sanidad gratuita para el jugador, de forma que el hospital no le cobre al reaparecer tras morir. Con state=true el próximo respawn no descuenta dinero; con state=false vuelve el cobro normal. Se usa en misiones que matan al jugador a propósito o en modos donde perder efectivo rompería la economía. Solo afecta a la factura del hospital, no a la salud ni al blindaje con los que reaparece.</summary>
         /// <param name="state">true para sanidad gratis.</param>
         [Sanny("SET_FREE_HEALTH_CARE", 0x0414, ClassName = "Player")]
         public void SetFreeHealthCare(bool state)
@@ -1294,7 +1294,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0414, Index, state);
         }
 
-        /// <summary>Marca si el jugador ya conoció a Debbie Harry. Algunas misiones lo comprueban antes de arrancar.</summary>
+        /// <summary>Marca si el jugador ya conoció a Debbie Harry, un flag de progreso que algunas misiones comprueban antes de arrancar. Con state=true se da por conocido y con state=false se borra esa marca, sin efectos visibles inmediatos. Se usa en cadenas de misiones propias para replicar el requisito de la historia. No cambia el dinero, la salud ni el nivel de búsqueda, y su efecto solo se nota cuando otro script consulta el flag.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_PLAYER_HAS_MET_DEBBIE_HARRY", 0x0551, ClassName = "Player")]
         public static void SetHasMetDebbieHarry(bool state)
@@ -1302,7 +1302,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0551, state);
         }
 
-        /// <summary>Fija la salud del jugador. No toca el blindaje; 0 lo mata.</summary>
+        /// <summary>Fija la salud del jugador en los puntos indicados, sustituyendo el valor actual. Con 0 lo mata y con valores altos lo cura, pero no toca el blindaje ni el máximo de salud. Se usa para curar tras una escena, para dejarlo al borde de la muerte en una misión o para rematarlo de forma controlada. Si el valor supera el máximo vigente, el juego lo recorta; para ampliar ese máximo usa IncreaseMaxHealth y para el blindaje, AddArmour.</summary>
         /// <param name="health">Salud en puntos (entero).</param>
         [Sanny("SET_PLAYER_HEALTH", 0x0222, ClassName = "Player")]
         public void SetHealth(int health)
@@ -1311,7 +1311,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0222, Index, health);
         }
 
-        /// <summary>Asocia una prostituta al jugador (comportamiento de la mision de la calle).</summary>
+        /// <summary>Asocia al jugador la prostituta indicada, activando el comportamiento de la misión de la calle. El ped pasa a acompañar al jugador y el juego gestiona la interacción entre ambos. Se usa en misiones que reproducen esa situación o para montar una escena concreta. El handle debe ser un ped válido y seguir vivo; si muere o se recicla, la asociación se rompe, y la llamada no cambia la salud ni el dinero por sí sola.</summary>
         /// <param name="hooker">Personaje que acompaña al jugador.</param>
         [Sanny("SET_PLAYER_HOOKER", 0x043E, ClassName = "Player")]
         public void SetHooker(Ped hooker)
@@ -1320,9 +1320,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x043E, Index, hooker.Handle);
         }
 
-        /// <summary>Fija el estado de animo del jugador durante el tiempo indicado (afecta a sus frases y animaciones).</summary>
+        /// <summary>Fija el estado de ánimo del jugador durante el tiempo indicado, afectando a sus frases y a algunas animaciones. El estado se elige con el enum PlayerMood y la duración se expresa en milisegundos. Se usa en cutscenes y conversaciones para que el jugador reaccione con el tono adecuado. Al agotarse el tiempo vuelve el comportamiento normal; no cambia la salud ni el nivel de búsqueda, y no requiere que el jugador esté quieto.</summary>
         /// <param name="mood">Estado de animo (enum PlayerMood).</param>
-        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="time">Duración en milisegundos.</param>
         [Sanny("SET_PLAYER_MOOD", 0x04E3, ClassName = "Player")]
         public void SetMood(PlayerMood mood, int time)
         {
@@ -1330,7 +1330,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04E3, Index, mood, time);
         }
 
-        /// <summary>Silencia o permite las frases de voz del jugador. Con false vuelve a hablar.</summary>
+        /// <summary>Silencia o permite las frases de voz del jugador según el valor de state. Con true deja de hablar y con false vuelve a reproducir sus comentarios normales. Se usa en cutscenes, en misiones de sigilo o cuando una frase automática rompería el guion. No afecta a los sonidos de arma ni a las animaciones, solo a la voz; para cambiar el tono de lo que dice usa SetMood.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SHUT_PLAYER_UP", 0x04E2, ClassName = "Player")]
         public void ShutUp(bool state)
@@ -1339,7 +1339,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04E2, Index, state);
         }
 
-        /// <summary>Detiene la busqueda automatica de objetivos del jugador.</summary>
+        /// <summary>Detiene la búsqueda automática de objetivos del jugador, de modo que deja de escanear a su alrededor por su cuenta. Se usa en cutscenes, en misiones de sigilo o cuando quieres que el jugador mantenga una orientación fija sin que la IA lo distraiga. No le quita el control ni el arma: solo cesa el escaneo automático. Para volver a fijar la mirada en alguien usa TurnToFaceChar o LookAtCharAlways.</summary>
         [Sanny("STOP_PLAYER_LOOKING", 0x0230, ClassName = "Player")]
         public void StopLooking()
         {
@@ -1347,7 +1347,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0230, Index);
         }
 
-        /// <summary>Devuelve el coche en el que esta el jugador, o un handle invalido si va a pie.</summary>
+        /// <summary>Devuelve el vehículo en el que va montado el jugador y, además, guarda esa referencia en el estado del jugador para que el juego la recuerde. Si el jugador va a pie, devuelve un handle de Car inválido. Se usa para obtener el coche actual antes de aplicar comandos o conservarlo tras una escena. El handle puede quedar obsoleto si el coche se destruye; comprueba Exists y, si no quieres tocar el estado guardado, usa StoreCarIsInNoSave.</summary>
         /// <returns>Coche del jugador, o Car invalido.</returns>
         [Sanny("STORE_CAR_PLAYER_IS_IN", 0x00DA, ClassName = "Player")]
         public Car StoreCarIsIn()
@@ -1357,7 +1357,7 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Igual que StoreCarIsIn pero sin guardar la referencia en el estado del jugador.</summary>
+        /// <summary>Devuelve el vehículo en el que va montado el jugador sin guardar la referencia en el estado del jugador. Es la variante de solo lectura, útil cuando no quieres alterar el último vehículo recordado por el juego. Si el jugador va a pie, devuelve un handle inválido. Se usa en comprobaciones puntuales dentro de un bucle o antes de una escena, aunque el handle puede quedar obsoleto si el coche se destruye; comprueba Exists antes de usarlo.</summary>
         /// <returns>Coche del jugador, o Car invalido.</returns>
         [Sanny("STORE_CAR_PLAYER_IS_IN_NO_SAVE", 0x03C1, ClassName = "Player")]
         public Car StoreCarIsInNoSave()
@@ -1367,7 +1367,7 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Devuelve el dinero actual del jugador.</summary>
+        /// <summary>Devuelve el dinero actual del jugador, el mismo saldo que se gasta en tiendas y se muestra en el HUD. No modifica nada y sirve para mostrar el importe, para guardarlo antes de una compra o para compararlo con IsScoreGreater. Si necesitas sumar o restar, usa AddScore; si quieres cambiarlo de golpe, la propiedad Money de la capa curada. El valor es un entero y requiere partida en curso para leerse.</summary>
         /// <returns>Dinero del jugador.</returns>
         [Sanny("STORE_SCORE", 0x010B, ClassName = "Player")]
         public int StoreScore()
@@ -1377,7 +1377,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Devuelve el nivel de busqueda actual del jugador.</summary>
+        /// <summary>Devuelve el nivel de búsqueda actual del jugador en estrellas, en el rango de 0 a 6. Es una lectura directa del estado policial y se usa para mostrar el nivel, para compararlo con IsWantedLevelGreater o para guardar el valor antes de una alteración. No modifica el nivel; para subirlo o bajarlo usa AlterWantedLevel y para borrarlo, ClearWantedLevel. El valor cambia solo con las acciones del jugador y con la bajada progresiva del juego.</summary>
         /// <returns>Estrellas actuales (0-6).</returns>
         [Sanny("STORE_WANTED_LEVEL", 0x01C0, ClassName = "Player")]
         public int StoreWantedLevel()
@@ -1387,7 +1387,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Gira al jugador para mirar a un personaje, sin moverlo.</summary>
+        /// <summary>Gira al jugador sobre sí mismo para que mire al personaje indicado, sin moverlo del sitio. El cambio de rumbo es inmediato y se usa en conversaciones, cutscenes o antes de una animación que exige una orientación concreta. No mantiene la mirada: si el personaje se mueve después, el jugador no lo sigue, para eso está LookAtCharAlways. El ped debe seguir vivo y el giro no afecta a la posición ni a la salud.</summary>
         /// <param name="char_">Personaje al que debe mirar.</param>
         [Sanny("TURN_PLAYER_TO_FACE_CHAR", 0x0210, ClassName = "Player")]
         public void TurnToFaceChar(Ped char_)
@@ -1396,7 +1396,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0210, Index, char_.Handle);
         }
 
-        /// <summary>Saca al jugador del coche y lo coloca en la coordenada, sin animacion.</summary>
+        /// <summary>Saca al jugador del vehículo en el que va y lo coloca en las coordenadas indicadas sin animación. El coche se queda donde estaba, así que sirve para bajarlo de golpe en una emboscada, una huida o un cambio de escena. No cambia el rumbo ni la cámara; para moverlo sin bajarlo del coche usa SetCoordinates, y para meterlo en otro vehículo, WarpIntoCar.</summary>
         /// <param name="x">Coordenada X de destino.</param>
         /// <param name="y">Coordenada Y de destino.</param>
         /// <param name="z">Coordenada Z de destino.</param>

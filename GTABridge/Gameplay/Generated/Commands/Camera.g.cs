@@ -9,8 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class Camera
     {
-        /// <summary>Hace un fundido de pantalla en la direccion indicada.</summary>
-        /// <param name="time">Duracion en milisegundos.</param>
+        /// <summary>Hace un fundido de pantalla de la duración indicada, en milisegundos, hacia negro o desde negro según la dirección. Con Fade.Out la imagen se oscurece y con Fade.In vuelve a aparecer. Sirve para cerrar una escena, cambiar de escenario sin que se vea el corte o abrir una misión. El fundido es asíncrono: espera con GetFadingStatus o un Wait antes de teletransportar al jugador, y ajusta el color con SetFadingColor.</summary>
+        /// <param name="time">Duración en milisegundos.</param>
         /// <param name="direction">Entrar o salir del fundido.</param>
         [Sanny("DO_FADE", 0x016A, ClassName = "Camera")]
         public static void DoFade(int time, Fade direction)
@@ -18,8 +18,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x016A, time, direction);
         }
 
-        /// <summary>Devuelve la posicion actual de la camara (incluida la de debug).</summary>
-        /// <returns>Posicion de la camara.</returns>
+        /// <summary>Devuelve la posición actual de la cámara en coordenadas del mundo, incluida la cámara de debug cuando está activa. El resultado es un vector con X, Y y Z de la vista, no la posición del jugador ni la del objetivo al que mira. Se usa para colocar efectos, sonidos o comprobaciones de visibilidad en el punto desde el que se ve la escena. No es la posición de una entidad, y puede quedar un frame por detrás si la cámara cambia de modo.</summary>
+        /// <returns>Posición de la cámara.</returns>
         [Sanny("GET_DEBUG_CAMERA_COORDINATES", 0x0454, ClassName = "Camera")]
         public static CVector GetDebugCoordinates()
         {
@@ -27,7 +27,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Devuelve el punto al que mira la camara.</summary>
+        /// <summary>Devuelve el punto del mundo al que está mirando la cámara, expresado como vector X, Y, Z. A diferencia de la posición de la cámara, este valor sirve para saber el objetivo de la vista: hacia dónde apunta el jugador o la cámara de script. Se usa para lanzar un rayo, colocar un efecto delante de la vista o comprobar un encuadre. Cambia cada frame con la cámara y en modo de debug puede no coincidir con el objetivo real.</summary>
         /// <returns>Punto de mira.</returns>
         [Sanny("GET_DEBUG_CAMERA_POINT_AT", 0x0463, ClassName = "Camera")]
         public static CVector GetDebugPointAt()
@@ -36,7 +36,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>True si la pantalla esta en medio de un fundido.</summary>
+        /// <summary>Comprueba si la pantalla está en medio de un fundido, ya sea de entrada o de salida. Devuelve True mientras la transición está en curso y False cuando la pantalla ya está completamente negra o completamente visible. Se usa para encadenar una secuencia: lanzar DoFade, esperar con este comando y solo entonces mover al jugador o cargar la escena siguiente. No distingue la dirección del fundido ni el color: solo dice si hay una transición activa.</summary>
         /// <returns>True durante el fade.</returns>
         [Sanny("GET_FADING_STATUS", 0x016B, ClassName = "Camera")]
         public static bool GetFadingStatus()
@@ -44,7 +44,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x016B);
         }
 
-        /// <summary>True si el punto del mundo cae dentro de la pantalla (con el radio de margen indicado).</summary>
+        /// <summary>Comprueba si un punto del mundo cae dentro de la pantalla, con un radio de margen en unidades del mundo. Devuelve True si el punto es visible desde la cámara actual, ampliando el área con el radio indicado; con radio 0 exige estar dentro del encuadre. Se usa para decidir si dibujar un efecto, mostrar un aviso o activar una escena cuando el jugador mira allí. Depende de la cámara del momento y no cuenta si el punto está tapado por un edificio.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -55,9 +55,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x00C2, x, y, z, radius);
         }
 
-        /// <summary>Hace que la camara mire al vehiculo con el modo y el estilo de cambio indicados.</summary>
-        /// <param name="vehicle">Vehiculo al que mirar.</param>
-        /// <param name="mode">Modo de camara.</param>
+        /// <summary>Coloca la cámara de script para que siga a un vehículo concreto, con el modo de cámara y el estilo de transición indicados. El modo decide el encuadre (persecución, fija, barco...) y el estilo si el cambio se interpola o se corta en seco. Se usa en persecuciones, entradas de vehículo o presentaciones. El vehículo debe existir; para barcos hay que pasar el modo de barco, y el override dura hasta que llames a RestoreJumpcut o SetBehindPlayer.</summary>
+        /// <param name="vehicle">Vehículo al que mirar.</param>
+        /// <param name="mode">Modo de cámara.</param>
         /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_CAR", 0x0158, ClassName = "Camera")]
         public static void PointAtCar(Car vehicle, CameraMode mode, SwitchType switchStyle)
@@ -65,9 +65,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0158, vehicle.Handle, mode, switchStyle);
         }
 
-        /// <summary>Hace que la camara mire al personaje.</summary>
+        /// <summary>Coloca la cámara de script para que mire a un personaje concreto, con el modo y el estilo de transición indicados. El personaje debe existir; el modo elige el encuadre y el estilo decide si el cambio se interpola o se corta. Se usa en diálogos, ejecuciones o presentaciones de un actor secundario. Es un override temporal: devuélvelo con RestoreJumpcut o SetBehindPlayer al acabar, o el jugador se queda sin control de la vista.</summary>
         /// <param name="char_">Personaje al que mirar.</param>
-        /// <param name="mode">Modo de camara.</param>
+        /// <param name="mode">Modo de cámara.</param>
         /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_CHAR", 0x0159, ClassName = "Camera")]
         public static void PointAtChar(Ped char_, CameraMode mode, SwitchType switchStyle)
@@ -75,9 +75,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0159, char_.Handle, mode, switchStyle);
         }
 
-        /// <summary>Hace que la camara mire al jugador.</summary>
+        /// <summary>Coloca la cámara de script sobre el jugador indicado, con el modo y el estilo de transición elegidos. El modo define el encuadre y el estilo si el cambio se suaviza o se corta. Se usa para recuperar la vista del jugador tras una escena o para forzar un plano concreto sobre él. El override es temporal: termina con RestoreJumpcut o SetBehindPlayer, y no confundas el índice del jugador con el handle del personaje que lo encarna.</summary>
         /// <param name="player">Jugador al que mirar.</param>
-        /// <param name="mode">Modo de camara.</param>
+        /// <param name="mode">Modo de cámara.</param>
         /// <param name="switchStyle">Como se hace la transicion.</param>
         [Sanny("POINT_CAMERA_AT_PLAYER", 0x0157, ClassName = "Camera")]
         public static void PointAtPlayer(Player player, CameraMode mode, SwitchType switchStyle)
@@ -85,7 +85,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0157, player.Index, mode, switchStyle);
         }
 
-        /// <summary>Hace que la camara mire a un punto del mundo.</summary>
+        /// <summary>Coloca la cámara de script para que mire a una coordenada del mundo, con el estilo de transición indicado. Es la variante que no sigue a ninguna entidad: el encuadre queda fijo sobre ese punto hasta que otro comando lo cambie. Se usa para planos de paisaje, para enseñar un lugar antes de una misión o para mirar una explosión. No admite modo de cámara, solo el estilo, y el override debe devolverse con RestoreJumpcut o SetBehindPlayer al terminar.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -96,21 +96,21 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0160, x, y, z, switchStyle);
         }
 
-        /// <summary>Devuelve la camara al modo normal despues de un salto o una camara fija.</summary>
+        /// <summary>Devuelve la cámara al modo normal del juego tras una cámara fija, un salto o una escena de script. El cambio es inmediato, sin interpolación, y deja de aplicar el override que hubiera activo. Es el cierre obligatorio de cualquier secuencia que use PointCameraAt o SetFixedCameraPosition: sin él, el jugador puede quedarse sin control de la vista. No mueve al jugador ni cambia su posición; para la cámara detrás de él, usa SetCameraBehindPlayer.</summary>
         [Sanny("RESTORE_CAMERA_JUMPCUT", 0x02EB, ClassName = "Camera")]
         public static void RestoreJumpcut()
         {
             ScriptCall.Call((ScriptCommands)0x02EB);
         }
 
-        /// <summary>Coloca la camara detras del jugador.</summary>
+        /// <summary>Coloca la cámara detrás del jugador, en el encuadre de seguimiento habitual, y devuelve el control de la vista al juego. Es la forma suave de cerrar una escena de cámara de script cuando no quieres un corte seco. Se usa al terminar un diálogo, una cutscene simulada o una cámara fija sobre un objeto. No teletransporta al jugador ni cambia su rumbo: solo recoloca la vista, y si el jugador va en un vehículo el encuadre resultante es el del vehículo.</summary>
         [Sanny("SET_CAMERA_BEHIND_PLAYER", 0x0373, ClassName = "Camera")]
         public static void SetBehindPlayer()
         {
             ScriptCall.Call((ScriptCommands)0x0373);
         }
 
-        /// <summary>Fija el color del fundido de pantalla.</summary>
+        /// <summary>Fija el color que usará el próximo fundido de pantalla, con un canal rojo, otro verde y otro azul. Los valores se pasan como enteros, uno por canal, y el color se mantiene hasta que se vuelva a cambiar. Se usa para fundir a blanco en un flash, a rojo en una escena de daño o a negro en un cambio de escena. No lanza el fundido por sí solo: hay que llamar a DoFade después, y el color no afecta a los fundidos que ya están en curso.</summary>
         /// <param name="r">Canal rojo.</param>
         /// <param name="g">Canal verde.</param>
         /// <param name="b">Canal azul.</param>
@@ -120,10 +120,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0169, r, g, b);
         }
 
-        /// <summary>Fija la camara en una posicion, mirando en la direccion del vector indicado.</summary>
-        /// <param name="x">Posicion X.</param>
-        /// <param name="y">Posicion Y.</param>
-        /// <param name="z">Posicion Z.</param>
+        /// <summary>Fija la cámara en una posición concreta del mundo y la orienta para mirar a lo largo del vector de desplazamiento indicado. Los tres primeros valores son la posición; los tres siguientes, el vector que define hacia dónde apunta la vista, no un punto objetivo. Se usa para planos fijos, para vigilar una puerta o para un plano de ambiente. Es un override permanente hasta cambiarlo o llamar a RestoreJumpcut, y no sigue al jugador aunque se aleje.</summary>
+        /// <param name="x">Posición X.</param>
+        /// <param name="y">Posición Y.</param>
+        /// <param name="z">Posición Z.</param>
         /// <param name="upVecOffsetX">Componente X del vector de mirada.</param>
         /// <param name="upVecOffsetY">Componente Y del vector de mirada.</param>
         /// <param name="upVecOffsetZ">Componente Z del vector de mirada.</param>
@@ -133,22 +133,22 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x015F, x, y, z, upVecOffsetX, upVecOffsetY, upVecOffsetZ);
         }
 
-        /// <summary>Activa la generacion de trafico alrededor de la camara en vez de alrededor del jugador.</summary>
-        /// <param name="state">true para generar alrededor de la camara.</param>
+        /// <summary>Activa la generación de tráfico alrededor de la cámara en lugar de alrededor del jugador. Con True el juego crea y recicla coches en la zona que se está viendo; con False vuelve a tomar al jugador como centro. Se usa en escenas con cámara fija o en planos lejanos donde el tráfico debe aparecer en el encuadre. Cambia el criterio de generación, no la densidad, que se ajusta con los multiplicadores de tráfico; en interiores puede no generar nada.</summary>
+        /// <param name="state">true para generar alrededor de la cámara.</param>
         [Sanny("SET_GENERATE_CARS_AROUND_CAMERA", 0x03EA, ClassName = "Camera")]
         public static void SetGenerateCarsAround(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03EA, state);
         }
 
-        /// <summary>Coloca la camara delante del jugador (plano frontal).</summary>
+        /// <summary>Coloca la cámara delante del jugador, en un plano frontal que lo enfoca de cara. Es el complemento de SetCameraBehindPlayer y se usa para diálogos, presentaciones o para ver la reacción del personaje. No cambia la posición ni el rumbo del jugador: solo mueve la vista, y el override sigue activo hasta que llames a RestoreJumpcut o vuelvas a la cámara normal. Si la escena necesita un encuadre distinto, combínalo con las variantes de PointCameraAt.</summary>
         [Sanny("SET_CAMERA_IN_FRONT_OF_PLAYER", 0x03C8, ClassName = "Camera")]
         public static void SetInFrontOfPlayer()
         {
             ScriptCall.Call((ScriptCommands)0x03C8);
         }
 
-        /// <summary>Ajusta la interpolacion de la camara: cuanto tarda en dejar de moverse y en alcanzar el objetivo.</summary>
+        /// <summary>Ajusta el suavizado de la cámara de script: el umbral en que deja de moverse y el tiempo en alcanzar el objetivo. El primer valor es una tolerancia de movimiento y el segundo, un tiempo en milisegundos; cuanto mayor sea el tiempo, más lenta y suave es la transición. Se usa para que un plano no dé tirones al seguir un vehículo o cambiar de objetivo. Afecta a las interpolaciones posteriores, no a la que está en curso, y no cambia el modo de cámara.</summary>
         /// <param name="interpolationToStopMoving">Umbral para detener el movimiento.</param>
         /// <param name="time">Tiempo de interpolacion en milisegundos.</param>
         [Sanny("SET_INTERPOLATION_PARAMETERS", 0x0460, ClassName = "Camera")]
@@ -157,7 +157,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0460, interpolationToStopMoving, time);
         }
 
-        /// <summary>Activa la camara especial de ascensor.</summary>
+        /// <summary>Activa o desactiva la cámara especial de ascensor, pensada para interiores con plataformas que suben o bajan. Con True la vista acompaña el movimiento vertical del ascensor; con False vuelve a la cámara normal. Se usa en misiones ambientadas en un edificio con ascensor para ver el trayecto. Es un modo de cámara que hay que apagar al salir del ascensor, y no mueve la plataforma ni al jugador: solo cambia cómo se encuadra el recorrido.</summary>
         /// <param name="state">true para activarla.</param>
         [Sanny("SWITCH_LIFT_CAMERA", 0x0507, ClassName = "Camera")]
         public static void SwitchLift(bool state)
@@ -165,7 +165,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0507, state);
         }
 
-        /// <summary>Activa la camara de seguridad (vision de vigilancia).</summary>
+        /// <summary>Activa o desactiva la cámara de seguridad, una vista fija de vigilancia que simula una cámara de circuito cerrado. Con True la imagen pasa a ese encuadre; con False se vuelve a la cámara normal del jugador. Se usa para mostrar una sala vigilada, una introducción o para espiar una zona. Es un override de vista: no controla al jugador ni cambia su posición, y conviene devolver la cámara con RestoreJumpcut o SetCameraBehindPlayer al terminar.</summary>
         /// <param name="state">true para activarla.</param>
         [Sanny("SWITCH_SECURITY_CAMERA", 0x04C7, ClassName = "Camera")]
         public static void SwitchSecurity(bool state)

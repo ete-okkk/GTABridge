@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Pickup
     {
-        /// <summary>Crea un pickup del modelo y tipo indicados. El modelo debe estar cargado.</summary>
+        /// <summary>Coloca en el mundo un objeto recogible del modelo y tipo indicados, en las coordenadas dadas. El modelo debe estar cargado antes de llamar; si no, el wrapper lanza GameplayException.ModelNotLoaded. Devuelve un handle Pickup que el MissionScope registra para borrarlo al cerrar el ámbito. Se usa para armas, salud, armadura y otros objetos que el jugador recoge al pasar.</summary>
         /// <param name="modelId">Modelo del objeto que se recoge.</param>
         /// <param name="pickupType">Tipo de pickup (arma, salud, dinero...).</param>
         /// <param name="x">Coordenada X.</param>
@@ -26,7 +26,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea un pickup de ropa (cambio de modelo del jugador).</summary>
+        /// <summary>Crea un pickup de ropa que cambia el modelo del jugador al recogerlo. Recibe las coordenadas y un valor de Clothing que identifica el conjunto, no un modelo suelto. Se usa en misiones que requieren un disfraz o en scripts que recrean el sistema de tiendas. Devuelve un handle Pickup registrado en el MissionScope.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -40,7 +40,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea el cartel de una propiedad en venta, con su precio y mensaje.</summary>
+        /// <summary>Crea el cartel de una propiedad en venta en la posición indicada, con su precio y una clave GXT para el mensaje. El cartel forma parte del sistema de compra de propiedades y muestra la información al jugador cuando se acerca. Se usa al recrear la economía inmobiliaria o una misión con una compra. Devuelve un handle Pickup que se puede eliminar con Remove.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -55,7 +55,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea el cartel de una propiedad bloqueada, con el mensaje que explica por que no se puede comprar.</summary>
+        /// <summary>Crea el cartel de una propiedad bloqueada, con una clave GXT que explica por qué no se puede comprar todavía. No incluye precio: solo muestra el mensaje de bloqueo en la posición indicada. Se usa para señalar propiedades que se desbloquean más adelante o que pertenecen a otra trama. Devuelve un handle Pickup registrado en el MissionScope.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -69,7 +69,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea un pickup de dinero con la cantidad indicada.</summary>
+        /// <summary>Crea un pickup que entrega una cantidad de dinero concreta al recogerlo. Recibe las coordenadas y el importe en la moneda del juego; el modelo y el aspecto los decide el propio tipo de pickup. Se usa para recompensas, botines o pagos dentro de una misión. Devuelve un handle Pickup que se puede borrar o consultar con HasBeenCollected.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -83,7 +83,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea un pickup de proteccion (extorsion) con limite y ritmo de ingresos.</summary>
+        /// <summary>Crea un pickup de protección o extorsión con un limite de ingresos y un ritmo de cobro. Los dos valores numéricos controlan cuánto puede acumular el negocio y con que frecuencia genera dinero. Se usa en misiones de gestion de propiedades o para recrear negocios de la ciudad. Devuelve un handle Pickup registrado en el MissionScope.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -98,10 +98,10 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Crea un pickup de arma con la municion indicada.</summary>
+        /// <summary>Crea un pickup de arma con una cantidad de munición explicita. Además del modelo y el tipo, recibe la munición que se entrega al recogerlo, lo que permite ajustar la recompensa sin cambiar el modelo. Se usa en misiones donde el jugador debe reponer balas en un punto concreto. El modelo debe estar cargado y el handle devuelto queda registrado en el MissionScope.</summary>
         /// <param name="modelId">Modelo del arma.</param>
         /// <param name="pickupType">Tipo de pickup.</param>
-        /// <param name="ammo">Municion que entrega.</param>
+        /// <param name="ammo">Munición que entrega.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>

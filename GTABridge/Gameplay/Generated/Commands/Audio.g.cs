@@ -9,47 +9,47 @@ namespace GTABridge.Gameplay
 {
     public static partial class Audio
     {
-        /// <summary>Corta el audio de mision de la ranura indicada.</summary>
-        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <summary>Detiene y descarga el audio de misión cargado en una ranura, dejándola libre para otro clip. La ranura se indica con MissionAudioSlot y es la misma que se usó en LoadMissionAudio y PlayMissionAudio. Se llama al terminar el diálogo o la locución, o si una misión se cancela a medias. No reproduce nada por sí mismo; solo limpia el estado de esa ranura.</summary>
+        /// <param name="slotId">Ranura de audio de misión.</param>
         [Sanny("CLEAR_MISSION_AUDIO", 0x040D, ClassName = "Audio")]
         public static void ClearMissionAudio(MissionAudioSlot slotId)
         {
             ScriptCall.Call((ScriptCommands)0x040D, slotId);
         }
 
-        /// <summary>True si el audio de mision de la ranura ya termino.</summary>
-        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <summary>Comprueba si el audio de misión de una ranura ya ha terminado de reproducirse. Devuelve true cuando el clip llegó al final, no cuando está cargado ni cuando se ha limpiado la ranura. Se usa para encadenar dialogos o para saber cuándo devolver el control al jugador tras una locución. Si nunca se llamó a PlayMissionAudio, la condición no describe una reproducción real.</summary>
+        /// <param name="slotId">Ranura de audio de misión.</param>
         [Sanny("HAS_MISSION_AUDIO_FINISHED", 0x03D2, ClassName = "Audio")]
         public static bool HasMissionAudioFinished(MissionAudioSlot slotId)
         {
             return ScriptCall.Condition((ScriptCommands)0x03D2, slotId);
         }
 
-        /// <summary>True si el audio de mision de la ranura ya esta cargado.</summary>
-        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <summary>Indica si el audio de misión de una ranura ya está cargado y listo para reproducirse. La carga se pide con LoadMissionAudio, que es asíncrona, y esta condición es la forma de esperar a que termine. Se usa antes de PlayMissionAudio para no lanzar un clip que aún no está en memoria. No dice nada sobre si el audio ya sonó o se detuvo; para eso está HasMissionAudioFinished.</summary>
+        /// <param name="slotId">Ranura de audio de misión.</param>
         [Sanny("HAS_MISSION_AUDIO_LOADED", 0x03D0, ClassName = "Audio")]
         public static bool HasMissionAudioLoaded(MissionAudioSlot slotId)
         {
             return ScriptCall.Condition((ScriptCommands)0x03D0, slotId);
         }
 
-        /// <summary>Carga la musica del final del juego.</summary>
+        /// <summary>Pide al juego que cargue la música que suena al completar la trama principal. No la reproduce: solo prepara el recurso para que PlayEndOfGameTune pueda usarlo sin esperas. Se emplea en misiones finales o en scripts que recrean el desenlace del juego. Se reproduce con PlayEndOfGameTune y se corta con StopEndOfGameTune.</summary>
         [Sanny("LOAD_END_OF_GAME_TUNE", 0x0451, ClassName = "Audio")]
         public static void LoadEndOfGameTune()
         {
             ScriptCall.Call((ScriptCommands)0x0451);
         }
 
-        /// <summary>Carga un audio de mision en la ranura indicada.</summary>
-        /// <param name="slotId">Ranura de audio de mision.</param>
-        /// <param name="audio">Nombre del audio (maximo 7 caracteres).</param>
+        /// <summary>Carga un clip de audio de misión en una ranura concreta a partir de su nombre de hasta siete caracteres. La carga no es inmediata; hay que comprobar HasMissionAudioLoaded antes de reproducirlo. Se usa para voces y locuciones propias de una misión, con varias ranuras disponibles para encadenar dialogos. La ranura se libera con ClearMissionAudio cuando el clip ya no hace falta.</summary>
+        /// <param name="slotId">Ranura de audio de misión.</param>
+        /// <param name="audio">Nombre del audio (máximo 7 caracteres).</param>
         [Sanny("LOAD_MISSION_AUDIO", 0x03CF, ClassName = "Audio")]
         public static void LoadMissionAudio(MissionAudioSlot slotId, ScriptString audio)
         {
             ScriptCall.Call((ScriptCommands)0x03CF, slotId, audio);
         }
 
-        /// <summary>Reproduce un anuncio de radio o de la ciudad.</summary>
+        /// <summary>Reproduce un anuncio de radio o de la ciudad identificado por el enum AnnouncementTrack. Es un clip de ambiente que el juego reproduce fuera del sistema de audio de misión, sin ranura propia. Se usa para dar contexto en una emisora o para ambientar una escena concreta. No requiere carga previa desde el script, pero tampoco devuelve un handle para detenerlo.</summary>
         /// <param name="track">Anuncio a reproducir.</param>
         [Sanny("PLAY_ANNOUNCEMENT", 0x057D, ClassName = "Audio")]
         public static void PlayAnnouncement(AnnouncementTrack track)
@@ -57,30 +57,30 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x057D, track);
         }
 
-        /// <summary>Reproduce la musica del final del juego.</summary>
+        /// <summary>Reproduce la música del final del juego que previamente se cargo con LoadEndOfGameTune. Es el tema que acompaña el desenlace de la trama, no un sonido genérico. Se llama en el momento culminante de una misión final o de un script que reproduce ese cierre. Para cortarlo antes de que acabe está StopEndOfGameTune.</summary>
         [Sanny("PLAY_END_OF_GAME_TUNE", 0x043F, ClassName = "Audio")]
         public static void PlayEndOfGameTune()
         {
             ScriptCall.Call((ScriptCommands)0x043F);
         }
 
-        /// <summary>Reproduce el audio de mision cargado en la ranura.</summary>
-        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <summary>Reproduce el clip que ya está cargado en una ranura de audio de misión. La ranura debe haberse preparado con LoadMissionAudio y, si se quiere evitar un fallo, estar lista según HasMissionAudioLoaded. Se usa para lanzar dialogos y locuciones sincronizados con la acción de la misión. La reproducción se puede cortar con ClearMissionAudio y su final se consulta con HasMissionAudioFinished.</summary>
+        /// <param name="slotId">Ranura de audio de misión.</param>
         [Sanny("PLAY_MISSION_AUDIO", 0x03D1, ClassName = "Audio")]
         public static void PlayMissionAudio(MissionAudioSlot slotId)
         {
             ScriptCall.Call((ScriptCommands)0x03D1, slotId);
         }
 
-        /// <summary>Reproduce la musica de mision superada.</summary>
-        /// <param name="soundId">Variante de la melodia.</param>
+        /// <summary>Reproduce la melodía que el juego usa al superar una misión. El argumento elige la variante o el identificador de sonido de esa melodía. Se llama justo después de completar el objetivo, antes de mostrar el texto de misión superada o de cerrar el MissionScope. No sustituye a los efectos de sonido de la misión ni a la música de radio.</summary>
+        /// <param name="soundId">Variante de la melodía.</param>
         [Sanny("PLAY_MISSION_PASSED_TUNE", 0x0394, ClassName = "Audio")]
         public static void PlayMissionPassedTune(int soundId)
         {
             ScriptCall.Call((ScriptCommands)0x0394, soundId);
         }
 
-        /// <summary>Emite un mensaje de radio de la policia en la posicion indicada.</summary>
+        /// <summary>Emite por la radio policial un mensaje asociado a una posición del mundo, con las coordenadas X, Y y Z indicadas. El mensaje suena como tráfico de radio del cuerpo y ayuda a dar ambiente a una persecución o a una escena de crimen. Se usa en misiones con presencia policial para reforzar la sensación de que hay unidades cerca. No crea policías ni cambia el nivel de busqueda; solo reproduce el audio.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -90,8 +90,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03AA, x, y, z);
         }
 
-        /// <summary>Coloca el audio de mision en una posicion del mundo (sonido 3D).</summary>
-        /// <param name="slotId">Ranura de audio de mision.</param>
+        /// <summary>Fija la posición 3D del audio de misión de una ranura, de modo que el sonido se perciba como proveniente de esas coordenadas. Recibe la ranura y los valores X, Y y Z; sin esta llamada el clip se reproduce de forma no posicional. Se usa para locuciones que deben salir de un personaje, un vehículo o un punto concreto de la escena. Hay que colocarlo antes o durante la reproducción del clip.</summary>
+        /// <param name="slotId">Ranura de audio de misión.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -101,7 +101,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03D7, slotId, x, y, z);
         }
 
-        /// <summary>Hace que la musica se atenue al cambiar de emisora o de escena.</summary>
+        /// <summary>Controla si la música del juego se atenua al cambiar de emisora o al entrar en una escena. Con true el motor aplica el fundido habitual; con false el cambio es brusco. Se usa en scripts que manipulan la radio o que necesitan un corte seco de música. No afecta al audio de misión ni a los efectos de sonido, solo a la música de fondo.</summary>
         /// <param name="state">true para atenuar.</param>
         [Sanny("SET_MUSIC_DOES_FADE", 0x043C, ClassName = "Audio")]
         public static void SetMusicDoesFade(bool state)
@@ -109,7 +109,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x043C, state);
         }
 
-        /// <summary>Cambia la emisora de radio del jugador.</summary>
+        /// <summary>Cambia la emisora de radio que escucha el jugador y permite arrancar la reproducción en un milisegundo concreto. Recibe el enum RadioChannel y el instante inicial dentro del tema; con cero empieza desde el principio. Se usa para fijar la ambientación musical de una escena o para que una misión empiece con una canción determinada. No carga la emisora: el juego ya la tiene en su tabla de audio.</summary>
         /// <param name="channel">Emisora.</param>
         /// <param name="startFromMs">Milisegundo desde el que empieza.</param>
         [Sanny("SET_RADIO_CHANNEL", 0x041E, ClassName = "Audio")]
@@ -118,7 +118,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x041E, channel, startFromMs);
         }
 
-        /// <summary>Detiene la musica del final del juego.</summary>
+        /// <summary>Detiene la música del final del juego si estaba sonando. Es el complemento de PlayEndOfGameTune y no afecta a otras pistas ni al audio de misión. Se usa cuando la escena de cierre se interrumpe, cuando el jugador cancela o cuando se quiere reutilizar el silencio para otro efecto. La música cargada sigue en memoria hasta que el juego la libere por su cuenta.</summary>
         [Sanny("STOP_END_OF_GAME_TUNE", 0x0440, ClassName = "Audio")]
         public static void StopEndOfGameTune()
         {

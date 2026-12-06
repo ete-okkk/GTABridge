@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class KillFrenzy
     {
-        /// <summary>Estado actual del kill frenzy (inactivo, en curso, superado...).</summary>
+        /// <summary>Devuelve el estado actual del kill frenzy como un entero: inactivo, en curso o superado, entre otros valores del juego. Se usa para saber si el minijuego sigue vivo antes de mostrar mensajes o de cerrar la misión. No arranca ni reinicia nada; solo informa. Para lanzarlo está KillFrenzy.Start, que fija tiempo, arma y objetivos.</summary>
         /// <returns>Estado del kill frenzy.</returns>
         [Sanny("READ_KILL_FRENZY_STATUS", 0x01FA, ClassName = "KillFrenzy")]
         public static int ReadStatus()
@@ -18,11 +18,11 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Arranca un kill frenzy: matar el numero de objetivos indicado en el tiempo dado.</summary>
+        /// <summary>Arranca un kill frenzy con un mensaje GXT, un arma obligatoria, un tiempo limite en milisegundos, un número de objetivos y hasta cuatro modelos de victima. El jugador debe matar a los objetivos indicados antes de que se agote el tiempo para superarlo. El parámetro final activa sonidos y mensajes de la versión beta. Se consulta su evolución con KillFrenzy.ReadStatus.</summary>
         /// <param name="text">Clave GXT del mensaje.</param>
         /// <param name="weaponType">Arma obligatoria.</param>
         /// <param name="timeInMs">Tiempo limite en milisegundos.</param>
-        /// <param name="targetsNum">Numero de objetivos.</param>
+        /// <param name="targetsNum">Número de objetivos.</param>
         /// <param name="targetModel1">Modelo objetivo 1.</param>
         /// <param name="targetModel2">Modelo objetivo 2.</param>
         /// <param name="targetModel3">Modelo objetivo 3.</param>

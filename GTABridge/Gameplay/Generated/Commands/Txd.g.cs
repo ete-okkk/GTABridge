@@ -9,15 +9,15 @@ namespace GTABridge.Gameplay
 {
     public static partial class Txd
     {
-        /// <summary>Carga un diccionario de texturas (TXD) para usar sus sprites.</summary>
-        /// <param name="name">Nombre del TXD (maximo 7 caracteres).</param>
+        /// <summary>Carga un diccionario de texturas TXD por su nombre de hasta siete caracteres, para poder usar sus sprites en el HUD. El nombre se envía como cadena SCM; si supera los siete caracteres, el wrapper lanza GameplayException. Se usa antes de LoadSprite y de dibujar con Hud.DrawSprite. Al terminar se libera con Txd.Remove.</summary>
+        /// <param name="name">Nombre del TXD (máximo 7 caracteres).</param>
         [Sanny("LOAD_TEXTURE_DICTIONARY", 0x0390, ClassName = "Txd")]
         public static void LoadDictionary(ScriptString name)
         {
             ScriptCall.Call((ScriptCommands)0x0390, name);
         }
 
-        /// <summary>Carga un sprite del TXD en una ranura para dibujarlo con Hud.DrawSprite.</summary>
+        /// <summary>Carga un sprite de un TXD en una ranura concreta para dibujarlo después con Hud.DrawSprite. Recibe el número de ranura y el nombre de la textura, que debe existir en el diccionario cargado previamente. Se usa para iconos, barras y elementos de interfaz propios de una misión. La ranura se reutiliza; si se cambia de sprite, hay que volver a cargarla.</summary>
         /// <param name="spriteSlot">Ranura del sprite.</param>
         /// <param name="textureName">Nombre de la textura.</param>
         [Sanny("LOAD_SPRITE", 0x038F, ClassName = "Txd")]

@@ -9,14 +9,14 @@ namespace GTABridge.Gameplay
 {
     public static partial class TaxiShortcut
     {
-        /// <summary>Elimina el atajo de taxi configurado.</summary>
+        /// <summary>Elimina el atajo de taxi configurado y deja el sistema sin puntos de recogida ni destino. Se usa al terminar una misión de taxi o al cancelar una ruta para que el juego no siga ofreciendo el trayecto. No devuelve nada ni afecta a los taxis que ya están en la calle. Después hay que volver a configurar el atajo con TaxiShortcut.SetUpTaxi si se necesita.</summary>
         [Sanny("CLEAR_TAXI_SHORTCUT", 0x0557, ClassName = "Shortcut")]
         public static void ClearTaxi()
         {
             ScriptCall.Call((ScriptCommands)0x0557);
         }
 
-        /// <summary>Fija el punto de destino del atajo de taxi para una mision.</summary>
+        /// <summary>Fija el punto de destino del atajo de taxi para una misión, con coordenadas y rumbo final. Se usa cuando el trayecto ya tiene recogida y solo falta indicar dónde debe aparecer el jugador al terminar. El rumbo decide la orientación del personaje al llegar. Requiere que el atajo esté configurado o que se complete con TaxiShortcut.SetPickupPoint.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -27,7 +27,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x058E, x, y, z, angle);
         }
 
-        /// <summary>Fija solo el punto de recogida del atajo de taxi.</summary>
+        /// <summary>Fija únicamente el punto de recogida del atajo de taxi, con coordenadas y rumbo. Se usa para definir dónde espera el taxi al jugador cuando el destino ya está puesto o se configurará después. El rumbo orienta al vehículo en la recogida. No activa el trayecto por sí solo; hay que completar la configuración con TaxiShortcut.SetUpTaxi o con el punto de destino.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -38,7 +38,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x058D, x, y, z, angle);
         }
 
-        /// <summary>Configura el atajo de taxi entre dos puntos: el jugador entra y aparece en el destino sin conducir.</summary>
+        /// <summary>Configura un atajo de taxi completo entre un punto de recogida y uno de destino, cada uno con coordenadas y rumbo. Cuando el jugador entra en el taxi del trayecto, el juego lo traslada al destino sin conducir por la ciudad. Se usa en misiones de taxi o para saltar trayectos largos manteniendo la ficción del viaje. Se elimina con TaxiShortcut.ClearTaxi.</summary>
         /// <param name="pickUpX">Punto de recogida X.</param>
         /// <param name="pickUpY">Punto de recogida Y.</param>
         /// <param name="pickUpZ">Punto de recogida Z.</param>

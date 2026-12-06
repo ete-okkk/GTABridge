@@ -9,14 +9,14 @@ namespace GTABridge.Gameplay
 {
     public static partial class GameRules
     {
-        /// <summary>Abre el menu de guardado del juego.</summary>
+        /// <summary>Abre el menú de guardado de la partida en el punto actual, sin mover ni teletransportar al jugador. Solo muestra el menú: el guardado se completa cuando el jugador elige la ranura y confirma, así que no equivale a guardar de forma automática. Resulta útil en una misión que termina en un interior o en un sitio sin casa de guardado cerca. No lo llames en bucle ni durante una cinemática: el menú toma el control de la entrada y puede quedar abierto.</summary>
         [Sanny("ACTIVATE_SAVE_MENU", 0x03D8, ClassName = "Game")]
         public static void ActivateSaveMenu()
         {
             ScriptCall.Call((ScriptCommands)0x03D8);
         }
 
-        /// <summary>True si el jugador ha activado algun truco de coches.</summary>
+        /// <summary>Comprueba si el jugador ha activado durante la partida alguno de los trucos de coche que el juego registra como tales. Devuelve True si hay al menos un truco de ese grupo activo y False en caso contrario, sin decir cuál ni cuántos. Sirve para condicionar una misión o un diálogo a que el jugador no use trucos, o para retirar ayudas si los ha usado. Es una lectura: no cambia el estado ni borra los trucos, y no cubre los de personaje o armas.</summary>
         /// <returns>True si hay trucos de coche activos.</returns>
         [Sanny("ARE_ANY_CAR_CHEATS_ACTIVATED", 0x0445, ClassName = "Game")]
         public static bool AreAnyCarCheatsActivated()
@@ -24,7 +24,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0445);
         }
 
-        /// <summary>True si el juego usa metros en vez de pies en las distancias que muestra.</summary>
+        /// <summary>Indica si el juego está configurado para mostrar las distancias en metros en lugar de pies. Devuelve True cuando la unidad activa es el sistema métrico y False cuando usa el imperial. Solo afecta a lo que muestran los textos y distancias del juego: los valores del script siguen en unidades del mundo. Úsalo si tu HUD va a enseñar una distancia y quieres respetar la preferencia del jugador. No hay comando para cambiar la unidad desde el script.</summary>
         /// <returns>True si usa metros.</returns>
         [Sanny("ARE_MEASUREMENTS_IN_METRES", 0x0424, ClassName = "Game")]
         public static bool AreMeasurementsInMeters()
@@ -32,7 +32,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0424);
         }
 
-        /// <summary>Quita la amenaza asignada a un tipo de personaje.</summary>
+        /// <summary>Retira de un tipo de personaje la amenaza asignada con SetThreatForPedType, de modo que vuelva a tratar a los tipos indicados como neutrales. El segundo argumento es la máscara que se quita y debe coincidir con la que se puso. Se usa al terminar una pelea entre bandas o al salir de una zona hostil para que dejen de atacarse. No borra otras amenazas ni corta la reacción ya iniciada: quien esté disparando puede seguir hasta perder el objetivo.</summary>
         /// <param name="type">Tipo de personaje.</param>
         /// <param name="threatMask">Mascara de amenazas a quitar.</param>
         [Sanny("CLEAR_THREAT_FOR_PED_TYPE", 0x03F2, ClassName = "Game")]
@@ -41,7 +41,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03F2, type, threatMask);
         }
 
-        /// <summary>Crea un coleccionable (paquete oculto) en la posicion indicada.</summary>
+        /// <summary>Coloca un coleccionable del tipo paquete oculto en la coordenada indicada, con el modelo y el efecto de recogida del juego. La posición va en coordenadas del mundo (X, Y, Z) y al recogerlo sube el contador de coleccionables. Se usa para repartir paquetes ocultos o montar una colección propia. No comprueba si ya hay otro en el punto ni devuelve handle: el progreso se sigue con GetCollectablesCollected y el total se fija con SetCollectableTotal.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -51,7 +51,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x02EC, x, y, z);
         }
 
-        /// <summary>Numero de coleccionables (paquetes ocultos) recogidos.</summary>
+        /// <summary>Devuelve cuántos coleccionables del tipo paquete oculto ha recogido el jugador desde el inicio de la partida. Es un entero acumulado que el juego incrementa al recoger cada paquete, y no incluye otros tipos de pickup ni recogidas de otros personajes. Se usa para recompensar hitos o mostrar el progreso. Es de solo lectura: el total de referencia se ajusta con SetCollectableTotal y el valor depende de la partida guardada que se haya cargado.</summary>
         /// <returns>Coleccionables recogidos.</returns>
         [Sanny("GET_COLLECTABLE1S_COLLECTED", 0x03E1, ClassName = "Game")]
         public static int GetCollectablesCollected()
@@ -60,54 +60,54 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>True si la partida cargada ya estaba terminada. En partida nueva el opcode devuelve True, asi que no lo uses como prueba de final.</summary>
+        /// <summary>Comprueba si la partida cargada se guardó después de terminar la historia principal. Devuelve True en ese caso, pero también en una partida nueva, porque el comando original no distingue ambos estados; por eso no sirve como prueba fiable de final. Se usa en mods que habilitan contenido tras los créditos, siempre con otra señal, como una variable propia guardada. No lo confundas con el progreso porcentual: no cambia al terminar una misión suelta.</summary>
         [Sanny("HAS_SAVE_GAME_FINISHED", 0x03D9, ClassName = "Game")]
         public static bool HasSaveGameFinished()
         {
             return ScriptCall.Condition((ScriptCommands)0x03D9);
         }
 
-        /// <summary>True si el juego es la version australiana (censurada).</summary>
-        /// <returns>True para la version australiana.</returns>
+        /// <summary>Indica si el ejecutable es la edición australiana de Vice City, la que aplica la censura de contenido de ese país. Devuelve True solo en esa compilación y False en el resto, sin depender del idioma ni de la configuración del jugador. Sirve para adaptar un mod que use animaciones, sangre o misiones que esa versión recorta. Es una lectura fija del binario: no se puede cambiar desde el script y conviene consultarla una vez al arrancar.</summary>
+        /// <returns>True para la versión australiana.</returns>
         [Sanny("IS_AUSTRALIAN_GAME", 0x059A, ClassName = "Game")]
         public static bool IsAustralian()
         {
             return ScriptCall.Condition((ScriptCommands)0x059A);
         }
 
-        /// <summary>True si el juego esta configurado en frances.</summary>
-        /// <returns>True para la version francesa.</returns>
+        /// <summary>Indica si el juego está configurado en francés, por la edición o por el idioma elegido. Devuelve True en ese caso y False con cualquier otro idioma, sin informar de la versión del ejecutable más allá de la lengua. Se usa para elegir textos, voces o ajustes culturales cuando el mod tiene variantes por idioma. Es una lectura de configuración: no cambia el idioma del juego y puede no coincidir con el de los GXT que cargue el mod.</summary>
+        /// <returns>True para la versión francesa.</returns>
         [Sanny("IS_FRENCH_GAME", 0x040B, ClassName = "Game")]
         public static bool IsFrench()
         {
             return ScriptCall.Condition((ScriptCommands)0x040B);
         }
 
-        /// <summary>True si el juego esta configurado en aleman.</summary>
-        /// <returns>True para la version alemana.</returns>
+        /// <summary>Indica si el juego está configurado en alemán, por la edición o por el idioma elegido. Devuelve True en ese caso y False con cualquier otro idioma, sin informar de la versión del ejecutable más allá de la lengua. Se usa para elegir textos, voces o variantes de contenido cuando el mod distingue idiomas. Es una lectura de configuración: no cambia el idioma del juego y puede no coincidir con el de los GXT que cargue el mod.</summary>
+        /// <returns>True para la versión alemana.</returns>
         [Sanny("IS_GERMAN_GAME", 0x040C, ClassName = "Game")]
         public static bool IsGerman()
         {
             return ScriptCall.Condition((ScriptCommands)0x040C);
         }
 
-        /// <summary>True si el ejecutable es la version de PC (no la de consola).</summary>
-        /// <returns>True en la version de PC.</returns>
+        /// <summary>Indica si el juego en ejecución es la versión de PC, la única compatible con este SDK. Devuelve True en la edición de PC y False en las conversiones de consola, donde las direcciones y los comandos no coinciden. Sirve como comprobación defensiva al arrancar un plugin que se distribuye a otros usuarios. No sustituye la comprobación de build de Vice City 1.0 EN: otra versión de PC puede devolver True y no ser compatible.</summary>
+        /// <returns>True en la versión de PC.</returns>
         [Sanny("IS_PC_VERSION", 0x0485, ClassName = "Game")]
         public static bool IsPcVersion()
         {
             return ScriptCall.Condition((ScriptCommands)0x0485);
         }
 
-        /// <summary>Permite o impide que todos los coches reciban dano.</summary>
-        /// <param name="state">true para permitir dano.</param>
+        /// <summary>Activa o desactiva el daño para todos los coches de la ciudad a la vez. Con True vuelven a acumular daño y pueden incendiarse; con False el juego los mantiene intactos aunque reciban impactos o disparos. Se usa para proteger el coche de una escena, para una persecución sin destrucción o para restaurar el comportamiento normal. Afecta a todos los vehículos, no solo al del jugador, y no repara el daño ya acumulado ni apaga un incendio.</summary>
+        /// <param name="state">true para permitir daño.</param>
         [Sanny("SET_ALL_CARS_CAN_BE_DAMAGED", 0x03F4, ClassName = "Game")]
         public static void SetAllCarsCanBeDamaged(bool state)
         {
             ScriptCall.Call((ScriptCommands)0x03F4, state);
         }
 
-        /// <summary>Hace que todos los taxis tengan nitro.</summary>
+        /// <summary>Hace que todos los taxis lleven nitro instalado, sin necesidad de modificar cada vehículo uno a uno. Con True el juego aplica el equipo a los taxis que genere a partir de ese momento; con False deja de aplicarlo a los nuevos. Se usa en una misión de taxi o en un mod de conducción que quiera dar una ventaja a esos coches. No recarga el nitro ni obliga a usarlo, y solo afecta a los taxis: otros modelos de coche no cambian.</summary>
         /// <param name="state">true para activarlo.</param>
         [Sanny("SET_ALL_TAXIS_HAVE_NITRO", 0x0572, ClassName = "Game")]
         public static void SetAllTaxisHaveNitro(bool state)
@@ -115,17 +115,17 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0572, state);
         }
 
-        /// <summary>Hace que dos personajes mantengan una conversacion durante el tiempo indicado.</summary>
+        /// <summary>Hace que dos personajes mantengan una conversación de fondo durante el tiempo indicado, con gestos y turnos de palabra. La duración va en milisegundos y el estado se aplica a los dos handles, que deben existir. Se usa para dar vida a una escena o para que dos actores parezcan hablar. Los personajes quedan ocupados charlando, así que no les des a la vez una tarea de combate o movimiento; al agotarse la duración vuelven a su comportamiento normal.</summary>
         /// <param name="char1">Primer personaje.</param>
         /// <param name="char2">Segundo personaje.</param>
-        /// <param name="duration">Duracion en milisegundos.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
         [Sanny("SET_CHARS_CHATTING", 0x03F9, ClassName = "Game")]
         public static void SetCharsChatting(Ped char1, Ped char2, int duration)
         {
             ScriptCall.Call((ScriptCommands)0x03F9, char1.Handle, char2.Handle, duration);
         }
 
-        /// <summary>Fija el total de coleccionables de la partida.</summary>
+        /// <summary>Fija cuántos coleccionables del tipo paquete oculto cuenta la partida como total, que es el denominador del progreso. El valor es un entero y suele acompañar a los paquetes creados con CreateCollectable. Se usa al montar una colección propia o al restaurar el total tras una partida modificada. No crea ni borra paquetes ni cambia los ya recogidos; si el total queda por debajo del contador, el progreso puede salir incoherente.</summary>
         /// <param name="amount">Total de coleccionables.</param>
         [Sanny("SET_COLLECTABLE1_TOTAL", 0x02ED, ClassName = "Game")]
         public static void SetCollectableTotal(int amount)
@@ -133,7 +133,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x02ED, amount);
         }
 
-        /// <summary>Hace que todos los personajes ignoren al jugador.</summary>
+        /// <summary>Hace que todos los personajes de la ciudad ignoren al jugador mientras el estado esté activo. Con True los peatones dejan de reaccionar, atacar o huir de él; con False vuelven al comportamiento normal. Se usa en escenas donde el jugador debe caminar sin que nadie lo moleste, o para evitar que una multitud arruine una grabación. Solo afecta a la reacción hacia ese jugador: la policía tiene su comando propio y el tráfico sigue funcionando igual.</summary>
         /// <param name="player">Jugador afectado.</param>
         /// <param name="state">true para ignorarlo.</param>
         [Sanny("SET_EVERYONE_IGNORE_PLAYER", 0x03BF, ClassName = "Game")]
@@ -142,7 +142,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03BF, player.Index, state);
         }
 
-        /// <summary>Hace que las reparaciones y pinturas en talleres sean gratis.</summary>
+        /// <summary>Hace que las reparaciones y los cambios de pintura en los talleres no cuesten dinero. Con True el jugador puede entrar en un taller y salir con el coche reparado sin que se le descuente la tarifa; con False se vuelve a cobrar. Se usa en misiones que obligan a pintar el coche para bajar la búsqueda, o en un mod de pruebas. No repara el vehículo por sí solo ni elimina la búsqueda: solo quita el coste, y hay que entrar conduciendo al taller.</summary>
         /// <param name="state">true para gratis.</param>
         [Sanny("SET_FREE_RESPRAYS", 0x0335, ClassName = "Game")]
         public static void SetFreeResprays(bool state)
@@ -150,7 +150,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0335, state);
         }
 
-        /// <summary>Marca al jugador como si estuviera en el estadio (cambia el comportamiento de la ciudad).</summary>
+        /// <summary>Marca al jugador como si estuviera dentro del estadio, un estado que el juego usa para cambiar el comportamiento de la ciudad. Con True se activa esa condición aunque el jugador esté en la calle; con False se desactiva. Se usa en mods que reproducen eventos masivos o que necesitan el ambiente del estadio sin entrar en el recinto. Es un flag global del jugador: no lo dejes activo al terminar la escena, porque altera la lógica de la ciudad.</summary>
         /// <param name="state">true para activarlo.</param>
         [Sanny("SET_PLAYER_IS_IN_STADIUM", 0x057E, ClassName = "Game")]
         public static void SetIsInStadium(bool state)
@@ -158,15 +158,15 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x057E, state);
         }
 
-        /// <summary>Fija el nivel maximo de busqueda permitido.</summary>
-        /// <param name="wantedLevel">Maximo de estrellas.</param>
+        /// <summary>Fija el número máximo de estrellas de búsqueda que el jugador puede alcanzar. El valor se pasa en estrellas y actúa como tope para las subidas posteriores: el nivel no crecerá por encima de esa cifra aunque siga delinquiendo. Se usa en misiones en las que la policía no debe escalar, o para hacer una ciudad más tranquila. No cambia el nivel actual ni borra la búsqueda; la velocidad de subida se ajusta con SetWantedMultiplier.</summary>
+        /// <param name="wantedLevel">Máximo de estrellas.</param>
         [Sanny("SET_MAX_WANTED_LEVEL", 0x01F0, ClassName = "Game")]
         public static void SetMaxWantedLevel(int wantedLevel)
         {
             ScriptCall.Call((ScriptCommands)0x01F0, wantedLevel);
         }
 
-        /// <summary>Hace que la policia ignore al jugador.</summary>
+        /// <summary>Hace que la policía ignore al jugador mientras el estado esté activo. Con True los agentes dejan de perseguir, disparar o arrestar por la búsqueda; con False recuperan su comportamiento normal. Se usa para que el jugador pase junto a la policía sin ser detenido o para probar misiones. Solo afecta a la policía: el resto de peatones sigue reaccionando y el nivel de búsqueda no se borra, así que al desactivarlo puede reanudarse la persecución.</summary>
         /// <param name="player">Jugador afectado.</param>
         /// <param name="state">true para ignorarlo.</param>
         [Sanny("SET_POLICE_IGNORE_PLAYER", 0x01F7, ClassName = "Game")]
@@ -175,7 +175,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01F7, player.Index, state);
         }
 
-        /// <summary>Fija la intensidad de los disturbios de la ciudad.</summary>
+        /// <summary>Fija la intensidad de los disturbios de la ciudad, el estado en el que los peatones se pelean y la calle se vuelve violenta. El nivel es un entero y el valor 0 desactiva los disturbios; cuanto mayor sea, más altercados genera el juego. Se usa para el caos del final de la historia o para una misión ambientada en una ciudad en llamas. Es un estado global que persiste: vuelve a 0 al terminar y no cambia la búsqueda ni la policía.</summary>
         /// <param name="level">Intensidad (0 desactiva).</param>
         [Sanny("SET_RIOT_INTENSITY", 0x0552, ClassName = "Game")]
         public static void SetRiotIntensity(int level)
@@ -183,7 +183,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0552, level);
         }
 
-        /// <summary>Hace que un tipo de personaje considere amenaza a otro (mascara de bits).</summary>
+        /// <summary>Hace que un tipo de personaje considere amenaza a los tipos indicados en una máscara de bits. Cada bit representa un tipo de personaje; al activarlo, los de ese tipo reaccionan y atacan a los demás según la combinación. Se usa para montar peleas entre bandas o para que una facción sea hostil en una zona. Solo define la relación de amenaza: no crea personajes ni cambia armas, y se deshace con ClearThreatForPedType y la misma máscara.</summary>
         /// <param name="type">Tipo de personaje.</param>
         /// <param name="threatMask">Mascara de amenazas.</param>
         [Sanny("SET_THREAT_FOR_PED_TYPE", 0x03F1, ClassName = "Game")]
@@ -192,7 +192,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03F1, type, threatMask);
         }
 
-        /// <summary>Multiplica lo rapido que sube el nivel de busqueda.</summary>
+        /// <summary>Multiplica la velocidad con la que sube el nivel de búsqueda cuando el jugador comete delitos. Un factor de 1 deja el comportamiento normal, por debajo de 1 lo frena y por encima lo acelera; afecta a la subida, no al nivel que ya se tenga. Se usa para hacer una ciudad más o menos permisiva o para que una persecución gane intensidad. No baja las estrellas ni cambia el máximo permitido, que se fija con SetMaxWantedLevel.</summary>
         /// <param name="multiplier">Factor (1 = normal).</param>
         [Sanny("SET_WANTED_MULTIPLIER", 0x03C7, ClassName = "Game")]
         public static void SetWantedMultiplier(float multiplier)

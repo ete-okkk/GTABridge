@@ -151,13 +151,18 @@ public sealed class MiMision : Script
 Las tablas de esta sección no son el catálogo completo: son los comandos que se usan en el 95 % de
 los scripts, con lo que hace cada uno. **La lista entera** (incluidos los que no aparecen aquí)
 está en [`comandos-vc.md`](comandos-vc.md) —columna *Miembro*— y en la referencia API, con firma y
-argumentos.
+argumentos. Cada wrapper generado lleva además una descripción de **tres o cuatro frases** (qué
+hace, qué devuelve, cuándo se usa y qué cuidado tiene) en su documentación XML: aparece en
+IntelliSense y en la página de la clase en la web, no solo en esta guía.
 
 ### 5.1 `Ped` (Sanny `Char`)
 
-Un personaje del juego. Se crea con `Ped.Create` (necesita el modelo cargado) o se obtiene de
-`Player.Local.Ped`, de un `Car.Driver` o con `Ped.FromHandle`. El handle es del pool de peds: si el
-juego lo recicla, `Exists` pasa a `false`.
+Un personaje del juego: el jugador, un peatón, un policía, un miembro de banda o un actor de
+misión. Se crea con `Ped.Create` (necesita el modelo cargado) o se obtiene de `Player.Local.Ped`,
+de un `Car.Driver` o con `Ped.FromHandle`. El handle es del pool de peds: si el juego lo recicla,
+`Exists` pasa a `false` y cualquier llamada posterior se ignora o lanza. Esta clase cubre todo lo
+que un script hace con un personaje: tareas de IA, salud y blindaje, armas, animaciones, relaciones
+con el jugador y condiciones de área o de estado.
 
 ```csharp
 yield return Streaming.LoadModel(Model.Male01);
@@ -224,9 +229,12 @@ cada parámetro.
 
 ### 5.2 `Car` (Sanny `Car`)
 
-Un vehículo. `Car.Create` elige **la subclase nativa correcta** (coche, barco, avión, heli, moto,
-tanque) según el `.ide`; no imites `CREATE_CAR` con `CAutomobile` o el juego revienta. El handle es
-del pool de vehículos.
+Un vehículo: coche, moto, barco, helicóptero, avión, tanque o RC. `Car.Create` elige **la subclase
+nativa correcta** (coche, barco, avión, heli, moto, tanque) según el `.ide`; no imites `CREATE_CAR`
+con `CAutomobile` o el juego revienta. El handle es del pool de vehículos y puede morir si el
+streaming lo recicla o el coche explota. Aquí están la posición y el rumbo, la salud y los daños,
+la pintura, las tareas de conducción, los ocupantes, las puertas, la sirena y las variantes del
+modelo.
 
 ```csharp
 yield return Streaming.LoadModel(Model.Infernus);
@@ -277,7 +285,10 @@ coche.GotoCoordinates(new CVector(200f, 300f, 10f));
 ### 5.3 `Player` (Sanny `Player`)
 
 El jugador 0 es `Player.Local`; `Player.From(index)` para el 1. La mayoría de métodos comprueban
-`Game.IsPlaying` y no hacen nada en el menú o durante la muerte. `Player.Ped` lo convierte en `Ped`.
+`Game.IsPlaying` y no hacen nada en el menú o durante la muerte, así que puedes llamarlos desde un
+`OnTick` sin comprobar el estado a cada frame. `Player.Ped` lo convierte en `Ped` para las
+operaciones que no tienen equivalente de jugador. Esta clase cubre dinero, salud, armadura,
+buscado, armas, posición, vehículo actual y los estados que el HUD muestra del jugador.
 
 | Comando | Opcode | Qué hace |
 |---|---|---|
@@ -312,8 +323,11 @@ El jugador 0 es `Player.Local`; `Player.From(index)` para el 1. La mayoría de m
 
 ### 5.4 `World` (Sanny `World` + `Weather`)
 
-Comandos globales: no necesitan handle. Aquí están el clima, la densidad, el suelo, las
-explosiones, los fuegos y la limpieza de áreas.
+Comandos globales: no necesitan handle ni entidad. Aquí están el clima, la hora y la densidad de
+tráfico, la altura del suelo, las explosiones y los fuegos, la limpieza de áreas y las reglas que
+afectan a todo el mapa. Son la clase que se llama cuando el cambio no pertenece a un ped ni a un
+coche concreto. Casi todos son acciones inmediatas; si necesitas esperar a que algo ocurra, la
+condición se consulta aparte o se usa `Wait.Until`.
 
 | Comando | Opcode | Qué hace |
 |---|---|---|
@@ -348,9 +362,12 @@ explosiones, los fuegos y la limpieza de áreas.
 
 ### 5.5 `Text` y `Hud`
 
-`Text` usa la fuente del juego y las claves GXT (7 caracteres). `Text.Print(string, ...)` acepta
-texto arbitrario y usa el buffer persistente del SDK: el juego nunca se queda con un puntero a un
-`string` marshaled. `Hud` es el resto del HUD: radar, temporizadores, contadores y sprites.
+`Text` es el sistema de mensajes del juego: usa la fuente nativa y las claves GXT (7 caracteres)
+para los textos traducidos, o `Text.Print(string, ...)` para texto arbitrario. El texto libre pasa
+por un buffer nativo persistente del SDK, así que el juego nunca se queda con un puntero a un
+`string` marshaled. `Hud` es el resto de la interfaz: radar, temporizadores, contadores, ayuda,
+rectángulos, sprites, bandas de widescreen y parpadeos. Los dos son estáticos: se llaman por tipo,
+sin crear nada, y el HUD se dibuja encima de la escena en cada frame.
 
 ```csharp
 Text.Print("Mira el blip", 5000);                       // texto libre
@@ -401,7 +418,11 @@ Hud.SetRadarVisible(false);
 ### 5.6 `Streaming`
 
 El streaming **no es automático** en esta capa: pides, esperas y creas. `Streaming.LoadModel`
-devuelve un `Wait` que se compone con `yield return`.
+devuelve un `Wait` que se compone con `yield return`, de modo que el script se pausa sin bloquear
+el juego mientras el modelo termina de cargar. Si creas una entidad sin pedir su modelo antes,
+`Ped.Create`, `Car.Create` o `MapObject.Create` lanzan `GameplayException.ModelNotLoaded`. Además
+de modelos, aquí se cargan colisiones, interiores, animaciones IFP y modelos especiales de
+cutscene; el streaming se libera con `MarkModelAsNoLongerNeeded` o al cerrar el `MissionScope`.
 
 ```csharp
 yield return Streaming.LoadModel(Model.Infernus);   // pide, bombea y espera
@@ -435,7 +456,10 @@ Streaming.MarkModelAsNoLongerNeeded(Model.Infernus);
 ### 5.7 `Camera`
 
 La cámara de script es un override temporal: **devuélvela** con `RestoreJumpcut` o
-`SetBehindPlayer` cuando termine la escena, o el jugador pierde el control para siempre.
+`SetBehindPlayer` cuando termine la escena, o el jugador pierde el control para siempre. Desde
+aquí se hacen fundidos, sacudidas, miradas a una entidad o a un punto, cámaras fijas y consultas
+sobre si un punto está en pantalla. Los cambios de cámara no se acumulan: el último gana, y la
+cámara normal solo vuelve cuando se restaura explícitamente o el script termina con limpieza.
 
 | Comando | Opcode | Qué hace |
 |---|---|---|
@@ -459,9 +483,12 @@ La cámara de script es un override temporal: **devuélvela** con `RestoreJumpcu
 
 ### 5.8 `Blip`
 
-Un blip es una entrada del radar. **Quítalo siempre** con `Remove()`: es la fuga clásica de un
-mod. El juego marca la traza como libre al frame siguiente, así que un blip recién creado puede
-responder `Exists = false` hasta el siguiente frame.
+Un blip es una entrada del radar ligada a una entidad, a una coordenada o a un contacto. Se crea
+con `Blip.AddForPed`, `AddForCar`, `AddForCoord` o `AddForContactPoint`, y se configura con color,
+icono, escala y dónde se muestra (radar, mapa o ambos). **Quítalo siempre** con `Remove()`: es la
+fuga clásica de un mod, porque el juego no lo borra al desaparecer la entidad. El juego marca la
+traza como libre al frame siguiente, así que un blip recién creado puede responder
+`Exists = false` hasta el siguiente frame.
 
 | Comando | Opcode | Qué hace |
 |---|---|---|
@@ -483,18 +510,26 @@ responder `Exists = false` hasta el siguiente frame.
 
 ### 5.9 `Clock`, `Stats`, `GameRules`
 
-- **`Clock`**: `GetGameTimer()` (`00BE`) ms de juego; `GetTimeOfDay(out h, out m)` (`00C0`);
-  `SetTimeOfDay(h, m)` (`00C1`); `GetMinutesToTimeOfDay(h, m)` (`00C2`). El reloj es el del juego,
-  no el del sistema; al cargar partida puede retroceder, por eso `Wait.Ms` usa un reloj monótono.
+Tres clases estáticas que no crean nada: se llaman por tipo desde cualquier `Script` o evento. El
+reloj marca la hora y el tiempo de juego; las estadísticas son los contadores que el juego guarda
+para el menú y el 100 %; y las reglas globales cambian cómo se comporta la partida entera (buscado,
+tráfico, riñas, guardado). Ninguna necesita handle ni limpieza, pero varias solo tienen efecto
+mientras el jugador está en partida.
+
+- **`Clock`**: el reloj del juego, no el del sistema. `GetGameTimer()` (`00BE`) devuelve
+  milisegundos de juego; `GetTimeOfDay(out h, out m)` (`00C0`) lee la hora;
+  `SetTimeOfDay(h, m)` (`00C1`) la fija; `GetMinutesToTimeOfDay(h, m)` (`00C2`) calcula cuánto
+  falta. Al cargar partida el reloj puede retroceder, por eso `Wait.Ms` usa un reloj monótono.
 - **`Stats`**: los contadores del menú de estadísticas y del 100 %. `RegisterMissionPassed(GxtKey)`,
   `GetProgressPercentage()`, `PlayerMadeProgress(int)`, `RegisterJumpDistance/Height/Flips/Spins`,
   `AddMoneySpentOnWeapons/Clothes/Property`, `RegisterHighestScore`, `RegisterFastestTime`,
   `RegisterBestPosition`, `RegisterLifeSaved`, `RegisterCriminalCaught`,
   `RegisterFireExtinguished`, `RegisterPassengerDroppedOffTaxi`, `RegisterMoneyMadeTaxi`,
-  `SetPropertyAsOwned`, `SetTotalNumberOfMissions`, `SetTotalNumberOfKillFrenzies`...
-- **`GameRules`**: `IsPcVersion()`, `IsFrench()`, `IsGerman()`, `IsAustralian()`,
-  `AreMeasurementsInMeters()`, `GetCollectablesCollected()`, `SetMaxWantedLevel(int)`,
-  `SetWantedMultiplier(float)`, `SetPoliceIgnorePlayer(Player, bool)`,
+  `SetPropertyAsOwned`, `SetTotalNumberOfMissions`, `SetTotalNumberOfKillFrenzies`... Varias
+  suman al progreso; no las llames dos veces para el mismo evento.
+- **`GameRules`**: las reglas globales de la partida. `IsPcVersion()`, `IsFrench()`, `IsGerman()`,
+  `IsAustralian()`, `AreMeasurementsInMeters()`, `GetCollectablesCollected()`,
+  `SetMaxWantedLevel(int)`, `SetWantedMultiplier(float)`, `SetPoliceIgnorePlayer(Player, bool)`,
   `SetEveryoneIgnorePlayer(Player, bool)`, `SetRiotIntensity(int)`, `SetFreeResprays(bool)`,
   `SetAllCarsCanBeDamaged(bool)`, `SetAllTaxisHaveNitro(bool)`, `SetCharsChatting(Ped, Ped, ms)`,
   `SetThreatForPedType(PedType, int)`, `ClearThreatForPedType(PedType, int)`,
@@ -502,97 +537,157 @@ responder `Exists = false` hasta el siguiente frame.
 
 ### 5.10 `MapObject` (Sanny `Object`), `Pickup`, `ScriptFire`, `Sphere`
 
-- **`MapObject`**: `Create(Model, x, y, z)` (`0107`) requiere el modelo cargado; `CreateNoOffset`
-  lo coloca exacto. `SetCoordinates`, `GetCoordinates`, `SetHeading`, `GetHeading`,
-  `SetVelocity`, `AddToVelocity`, `FreezePosition`, `Rotate`, `Slide`, `PlaceRelativeToCar`,
-  `SetRotation`, `Locate3D`, `IsInArea3D`, `HasCollidedWithAnything`, `MakeTargetable`,
-  `SetRecordsCollisions`, `DontRemove`, `SetAreaVisible`, `SortOutCollisionWithCar`,
-  `GetOffsetInWorldCoords`. Curados: `Delete`, `MarkAsNoLongerNeeded`, `Position`, `Heading`,
-  `IsValid`.
-- **`Pickup`**: `Create(Model, PickupType, x, y, z)`, `CreateWithAmmo(...)`,
-  `CreateMoney(x, y, z, cash)`, `CreateClothes(...)`, `CreateProtection(...)`,
-  `CreateForSaleProperty(...)`, `CreateLockedProperty(...)`. Curados: `Remove`, `Exists`.
-- **`ScriptFire`**: `Create(x, y, z)`, `CreateCarFire(Car)`, `CreateCharFire(Ped)`. Curados:
-  `Remove`, `Exists`.
-- **`Sphere`**: `Create(x, y, z, radius)` (`03BC`) es una esfera de detección **invisible**, no un
-  dibujo; `Draw(...)` (`03BD`) dibuja una esfera de debug. Curados: `Sphere.Remove`,
-  `Sphere.Exists`.
+Cuatro clases para cosas que no son peds ni vehículos: objetos del mapa con física, recogibles,
+fuegos de script y esferas de detección invisibles. Las cuatro crean algo que el juego posee, así
+que hay que borrarlo o marcarlo como no necesario al terminar; el `MissionScope` lo hace solo si
+los creaste dentro. `MapObject` y `Pickup` necesitan el modelo cargado antes de crearse.
+
+- **`MapObject`**: un objeto del mapa con física y rotación (cajas, vallas, muebles, rampas).
+  `Create(Model, x, y, z)` (`0107`) requiere el modelo cargado; `CreateNoOffset` lo coloca exacto.
+  `SetCoordinates`, `GetCoordinates`, `SetHeading`, `GetHeading`, `SetVelocity`, `AddToVelocity`,
+  `FreezePosition`, `Rotate`, `Slide`, `PlaceRelativeToCar`, `SetRotation`, `Locate3D`,
+  `IsInArea3D`, `HasCollidedWithAnything`, `MakeTargetable`, `SetRecordsCollisions`, `DontRemove`,
+  `SetAreaVisible`, `SortOutCollisionWithCar`, `GetOffsetInWorldCoords`. Curados: `Delete`,
+  `MarkAsNoLongerNeeded`, `Position`, `Heading`, `IsValid`.
+- **`Pickup`**: un recogible: arma, dinero, salud, ropa, propiedad o protección.
+  `Create(Model, PickupType, x, y, z)`, `CreateWithAmmo(...)`, `CreateMoney(x, y, z, cash)`,
+  `CreateClothes(...)`, `CreateProtection(...)`, `CreateForSaleProperty(...)`,
+  `CreateLockedProperty(...)`. Curados: `Remove`, `Exists`. Si no lo recoge el jugador, queda en el
+  mundo hasta que lo borres.
+- **`ScriptFire`**: un fuego creado por el script, distinto de los incendios del motor.
+  `Create(x, y, z)`, `CreateCarFire(Car)`, `CreateCharFire(Ped)`. Curados: `Remove`, `Exists`.
+  Se apaga solo con el tiempo o al borrarlo; no esperes a que el juego lo limpie.
+- **`Sphere`**: una esfera de detección **invisible**, no un dibujo. `Create(x, y, z, radius)`
+  (`03BC`) registra la esfera para condiciones como «¿hay algo dentro?»; `Draw(...)` (`03BD`)
+  dibuja una esfera de debug. Curados: `Sphere.Remove`, `Sphere.Exists`. Úsala para triggers de
+  misión y dibújala solo mientras ajustas el radio.
 
 ### 5.11 `Audio`, `Fx`, `Txd`, `Hud` (dibujo)
 
-- **`Audio`**: `LoadMissionAudio(slot, string)`, `HasMissionAudioLoaded(slot)`,
-  `PlayMissionAudio(slot)`, `HasMissionAudioFinished(slot)`, `ClearMissionAudio(slot)`,
-  `SetMissionAudioPosition(slot, x, y, z)`, `PlayMissionPassedTune(id)`, `SetRadioChannel(channel, ms)`,
-  `SetMusicDoesFade(bool)`, `PlayAnnouncement(track)`, `PoliceRadioMessage(x, y, z)`,
-  `LoadEndOfGameTune()`, `PlayEndOfGameTune()`, `StopEndOfGameTune()`.
-- **`Fx`**: `AddExplosion(x, y, z, ExplosionType)` (`020C`), `AddExplosionNoSound`,
-  `AddBigGunFlash(...)`, `AddMovingParticleEffect(...)`, `CreateSingleParticle(...)`,
-  `DrawCorona(...)`, `DrawWeaponshopCorona(...)`. Son efectos de un frame: el juego es el dueño de
-  su vida.
-- **`Txd`**: `LoadDictionary(string)`, `LoadSprite(slot, string)`. Nombres de 7 caracteres. Curado:
-  `Txd.Remove()`.
+Cuatro clases de soporte para la presentación: sonido de misión y radio, efectos visuales, texturas
+y el dibujo del HUD. `Audio` y `Fx` son efectos que el juego reproduce o anima por su cuenta; tú
+solo los disparas. `Txd` y `Hud` sí requieren que gestiones recursos y orden de dibujo, porque el
+HUD se pinta cada frame y un sprite o textura mal liberado se nota en el siguiente.
+
+- **`Audio`**: el sonido de misión, la radio y los avisos. `LoadMissionAudio(slot, string)`,
+  `HasMissionAudioLoaded(slot)`, `PlayMissionAudio(slot)`, `HasMissionAudioFinished(slot)`,
+  `ClearMissionAudio(slot)`, `SetMissionAudioPosition(slot, x, y, z)`, `PlayMissionPassedTune(id)`,
+  `SetRadioChannel(channel, ms)`, `SetMusicDoesFade(bool)`, `PlayAnnouncement(track)`,
+  `PoliceRadioMessage(x, y, z)`, `LoadEndOfGameTune()`, `PlayEndOfGameTune()`,
+  `StopEndOfGameTune()`. Los slots son fijos: carga uno, úsalo y límpialo antes de reutilizarlo.
+- **`Fx`**: efectos de un frame cuyo dueño es el juego. `AddExplosion(x, y, z, ExplosionType)`
+  (`020C`), `AddExplosionNoSound`, `AddBigGunFlash(...)`, `AddMovingParticleEffect(...)`,
+  `CreateSingleParticle(...)`, `DrawCorona(...)`, `DrawWeaponshopCorona(...)`. No intentes
+  conservarlos ni moverlos después: si necesitas algo persistente, crea el efecto cada frame.
+- **`Txd`**: diccionarios de texturas para sprites y fuentes. `LoadDictionary(string)`,
+  `LoadSprite(slot, string)`. Los nombres son de 7 caracteres, como en el juego. Curado:
+  `Txd.Remove()`. Carga el TXD antes de dibujar el sprite y libera ambos al cerrar la UI.
 - **`Hud`**: ver §5.5. Para una UI propia usa `Hud.DrawRect`/`DrawSprite` o el overlay D3D8; para
-  un menú con ratón, `UiMode` + `Game.Mouse` (probado en partida).
+  un menú con ratón, `UiMode` + `Game.Mouse` (probado en partida). El dibujo del HUD va en
+  `GameEvents.DrawHud`, no en `OnTick`, para que aparezca en el orden correcto.
 
 ### 5.12 `Zone`, `Roads`, `Pad`, `Phone`, `Gang`, `Garage`
 
-- **`Zone`**: `Zone.At(pos)` y `Zone.NameAt(pos)` usan `ZoneKey` (`info.zon`); los opcodes de zona
-  (`IsInZone`, `IsPlayerInZone`) usan `NavZoneKey` (`navig.zon`). **No los cruces**: un `ZoneKey` en
-  `IS_PLAYER_IN_ZONE` cae en AV (`0x004DD75A`). `Zone.SetCivilianCarInfo(...)` es la tabla de coches
-  civiles por zona.
-- **`Roads`**: `GetClosestCarNode`, `GetClosestCarNodeWithHeading`,
-  `GetClosestPedNode`, `GetNthClosestCarNode`, `GetClosestStraightRoad`, `SwitchOn`/`SwitchOff`,
-  `SwitchPedOn`/`SwitchPedOff`, `IsAreaOnScreen`, `AddRoutePoint`, `RemoveRoute`... Responde a
-  «¿dónde está la carretera más cercana y hacia dónde va?».
-- **`Pad`**: `GetControllerMode()`, `GetPositionOfAnalogueSticks(...)`, `IsInCarFireButtonPressed()`,
-  `SetDrunkInputDelay(PadId, ms)`. Para teclas concretas usa `Game.Input` (`IsKeyDown` /
-  `IsKeyJustPressed`).
-- **`Phone`**: `Phone.Grab(pos)` y `phone.TurnOn()/TurnOff()`; el timbre de la cabina es una fase
-  de 1880 ms de `CPhoneInfo::Update`, no la reutilización del handle (ver
-  [`gameplay-implementacion.md`](gameplay-implementacion.md) §5.22).
-- **`Gang`**: `Gang.SetPedModels`, `SetCarModel`, `SetWeapons`, `SetAttackPlayerWithCops`...
-  Cambian la tabla global que usa el tráfico; para una misión normal no hace falta.
-- **`Garage`**: `Garage.Create(...)` no se puede borrar en VC; se abre/cierra y se cambia de tipo.
-  `NoSpecialCameraForThisGarage()`.
+Seis clases de mundo que no son entidades: zonas, nodos de carretera, mando, teléfono, bandas y
+garajes. Son las que usan las misiones para saber dónde está el jugador, mover la IA por la ciudad
+o abrir una puerta de garaje. Casi todas son globales o tablas del juego, así que un cambio afecta
+a toda la partida y no solo a tu escena; comprueba el estado antes de tocarlas.
+
+- **`Zone`**: los límites y nombres de las zonas del mapa. `Zone.At(pos)` y `Zone.NameAt(pos)` usan
+  `ZoneKey` (`info.zon`); los opcodes de zona (`IsInZone`, `IsPlayerInZone`) usan `NavZoneKey`
+  (`navig.zon`). **No los cruces**: un `ZoneKey` en `IS_PLAYER_IN_ZONE` cae en AV (`0x004DD75A`).
+  `Zone.SetCivilianCarInfo(...)` es la tabla de coches civiles por zona.
+- **`Roads`**: la red de nodos de tráfico y de peatones. `GetClosestCarNode`,
+  `GetClosestCarNodeWithHeading`, `GetClosestPedNode`, `GetNthClosestCarNode`,
+  `GetClosestStraightRoad`, `SwitchOn`/`SwitchOff`, `SwitchPedOn`/`SwitchPedOff`,
+  `IsAreaOnScreen`, `AddRoutePoint`, `RemoveRoute`... Responde a «¿dónde está la carretera más
+  cercana y hacia dónde va?», que es lo que necesita una IA para conducir.
+- **`Pad`**: el estado del mando y de los ejes analógicos. `GetControllerMode()`,
+  `GetPositionOfAnalogueSticks(...)`, `IsInCarFireButtonPressed()`, `SetDrunkInputDelay(PadId, ms)`.
+  Para teclas concretas usa `Game.Input` (`IsKeyDown` / `IsKeyJustPressed`); esta clase es para
+  leer el mando como lo lee el juego.
+- **`Phone`**: el teléfono público de una misión. `Phone.Grab(pos)` y `phone.TurnOn()/TurnOff()`;
+  el timbre de la cabina es una fase de 1880 ms de `CPhoneInfo::Update`, no la reutilización del
+  handle (ver [`gameplay-implementacion.md`](gameplay-implementacion.md) §5.22).
+- **`Gang`**: las tablas globales de cada banda. `Gang.SetPedModels`, `SetCarModel`, `SetWeapons`,
+  `SetAttackPlayerWithCops`... Cambian qué peds y coches genera el tráfico; para una misión normal
+  no hace falta y el cambio se queda hasta que lo restaures.
+- **`Garage`**: una puerta de garaje con su tipo y su cámara. `Garage.Create(...)` no se puede
+  borrar en VC; se abre/cierra y se cambia de tipo con los métodos existentes. Curado:
+  `NoSpecialCameraForThisGarage()`. Si la escena termina, cierra la puerta antes de salir.
 
 ### 5.13 `Cutscene`, `CutsceneObject`, `ObjectPath`, `CardDecks`, `Debugger`
 
-- **`Cutscene`**: `Load(name)` (`0390`), `Start()` (`0391`), `HasFinished()` (`0392`),
-  `GetTime()` (`0393`), `WasSkipped()` (`0394`), `Clear()` (`0395`), `SetOffset(x, y, z)`,
-  `LoadUncompressedAnim(name)`, `SetAnimToLoop(name)`, `DisableShadows()`,
-  `CreateDustEffectForHeli(...)`. `Load`/`Start` son **Verified** en partida.
-- **`CutsceneObject`**: `Create(Model)`, `SetAnim(name)`, `AttachToBone(CutsceneObject, Bone)`,
-  `AttachToVehicle(Car)`. El wrapper curado `AttachToComponent` valida el nombre del componente y
-  lanza `GameplayException` con la lista real (el opcode peta si el nombre no existe).
-- **`ObjectPath`**: `Initialise(pathId, width)`, `Start(MapObject)`, `SetPosition(float)`,
-  `SetSpeed(float)`, `Clear()`. Sigue `Generated`: falta una ruta grabada por una misión.
-- **`CardDecks`**: `Shuffle(type)`, `FetchNextCard()`.
-- **`Debugger`**: `Enable()`, `Disable()`, `Line(f1..f6)`; **Verified** en partida.
+Cinco clases para escenas y depuración: cutscenes completas, objetos animados dentro de una
+cutscene, rutas de objetos, barajas de cartas y el depurador de líneas. Una cutscene bloquea el
+control del jugador y tiene su propio ciclo (`Load`, `Start`, `HasFinished`, `Clear`), así que se
+encadena con `Wait` y se limpia siempre al terminar. `ObjectPath` sigue en estado `Generated`:
+falta una ruta grabada por una misión para validarlo en partida.
+
+- **`Cutscene`**: una cutscene de `cuts.img`. `Load(name)` (`0390`), `Start()` (`0391`),
+  `HasFinished()` (`0392`), `GetTime()` (`0393`), `WasSkipped()` (`0394`), `Clear()` (`0395`),
+  `SetOffset(x, y, z)`, `LoadUncompressedAnim(name)`, `SetAnimToLoop(name)`, `DisableShadows()`,
+  `CreateDustEffectForHeli(...)`. `Load`/`Start` son **Verified** en partida. Carga antes de
+  arrancar y llama a `Clear` al terminar, incluso si el jugador la salta.
+- **`CutsceneObject`**: un objeto que solo existe dentro de una cutscene.
+  `Create(Model)`, `SetAnim(name)`, `AttachToBone(CutsceneObject, Bone)`, `AttachToVehicle(Car)`.
+  El wrapper curado `AttachToComponent` valida el nombre del componente y lanza `GameplayException`
+  con la lista real (el opcode peta si el nombre no existe). Los nombres de hueso son los del
+  `.dff`, no los del `.ifp`.
+- **`ObjectPath`**: una ruta predefinida para mover un objeto. `Initialise(pathId, width)`,
+  `Start(MapObject)`, `SetPosition(float)`, `SetSpeed(float)`, `Clear()`. Sigue `Generated`:
+  falta una ruta grabada por una misión. No lo uses como sustituto de una tarea de `Ped`.
+- **`CardDecks`**: la baraja de cartas de una misión. `Shuffle(type)`, `FetchNextCard()`.
+  Devuelve la siguiente carta y avanza el mazo; no hay forma de rebobinar, así que guarda el
+  estado si la escena puede repetirse.
+- **`Debugger`**: el depurador de líneas del juego. `Enable()`, `Disable()`, `Line(f1..f6)`;
+  **Verified** en partida. Sirve para dibujar líneas y comprobar posiciones; quítalo en producción.
 
 ### 5.14 `Restart`, `Mission`, `TaxiShortcut`, `KillFrenzy`, `StuckCarCheck`, `CarGenerator`
 
-- **`Restart`**: `AddHospital(x, y, z, heading)`, `AddPolice(...)`, `OverrideNext(...)`;
-  curado `Restart.CancelOverride()`.
-- **`Mission`**: `LoadAndLaunchInternal(index)`; curados `Finish`, `Fail`.
-- **`TaxiShortcut`**: `SetUpTaxi(...)`, `SetPickupPoint(...)`, `SetDropoffPointForMission(...)`,
-  `ClearTaxi()`.
-- **`KillFrenzy`**: `Start(GxtKey, WeaponType, ms, targets, Model x4, beta)`, `ReadStatus()`.
-- **`StuckCarCheck`**: `Add(Car, distance, ms)`, `IsCarStuck(Car)`, `Remove(Car)`.
-- **`CarGenerator`**: `Create(...)` (12 argumentos), `Switch(int)`; curado `CarGenerator.Exists`.
+Seis clases para montar el flujo de una misión: puntos de reaparición, el estado de la misión,
+atajos de taxi, frenesíes, avisos de coche atascado y generadores de vehículos. Son estáticas o
+globales, no entidades que se crean y se borran, y muchas siguen el ciclo de la partida. Úsalas
+cuando tu script necesite que el juego reaccione (morir, fallar, reaparecer), no para mover objetos.
+
+- **`Restart`**: los puntos de reaparición y el override del siguiente. `AddHospital(x, y, z, heading)`,
+  `AddPolice(...)`, `OverrideNext(...)`; curado `Restart.CancelOverride()`. Cambia dónde reaparece
+  el jugador tras morir o ser detenido; si no lo cancelas, el override sigue activo.
+- **`Mission`**: el estado de la misión interna. `LoadAndLaunchInternal(index)`; curados `Finish`,
+  `Fail`. Marca el resultado para que el juego muestre «misión pasada» o «fallida» y actualice el
+  progreso; no lo llames dos veces por el mismo final.
+- **`TaxiShortcut`**: el viaje en taxi de una misión. `SetUpTaxi(...)`, `SetPickupPoint(...)`,
+  `SetDropoffPointForMission(...)`, `ClearTaxi()`. Define los dos puntos y limpia el taxi al
+  terminar la carrera; sin `ClearTaxi` el pasajero puede quedarse esperando.
+- **`KillFrenzy`**: el frenesí de matar. `Start(GxtKey, WeaponType, ms, targets, Model x4, beta)`,
+  `ReadStatus()`. Arranca el contador y devuelve si sigue activo o ha terminado; el tiempo va en
+  milisegundos y los modelos son los cuatro tipos de objetivo.
+- **`StuckCarCheck`**: el aviso de coche atascado. `Add(Car, distance, ms)`, `IsCarStuck(Car)`,
+  `Remove(Car)`. Registra un coche con su radio y su tiempo; consulta `IsCarStuck` y quita el
+  registro con `Remove` al terminar la escena.
+- **`CarGenerator`**: un punto de generación de vehículos del mapa. `Create(...)` (12 argumentos),
+  `Switch(int)`; curado `CarGenerator.Exists`. No crea el coche al instante: el juego lo genera
+  cuando el jugador se acerca, así que no cuentes con él en el mismo frame.
 
 ### 5.15 Vehículos especiales: `Boat`, `Heli`, `Plane`, `Tank`, `Rc`
 
 Estas clases no tienen wrappers generados: sus comandos están **curados** sobre `Car`, porque el
-vehículo ya existe y solo cambia la tarea.
+vehículo ya existe y solo cambia la tarea. Se usan cuando el script necesita que un barco atraque,
+un helicóptero sobrevuele un punto o un tanque detone lo que pise. La entidad sigue siendo un
+`Car`: estas clases solo le mandan una orden específica del subtipo, así que comprueba el modelo
+antes y no las uses con un coche normal.
 
 - **`Boat`**: `Goto(Car, CVector)`, `Stop(Car)`, `Anchor(Car, bool)`, `SetCruiseSpeed(Car, float)`.
+  Solo tiene sentido con un modelo de barco; `Anchor` lo deja quieto en el agua.
 - **`Heli`**: `GotoCoords(Car, CVector, speed)`, `SetOrientation(Car, grados)`,
   `ClearOrientation(Car)`, `SetStabiliser(Car, bool)`, `FireHunterGun(Car)`,
-  `MakeComeCrashingDown(Car)`.
-- **`Plane`**: `GotoCoords(Car, CVector, speed)`.
-- **`Tank`**: `SetDetonateCars(Car, bool)`.
+  `MakeComeCrashingDown(Car)`. `FireHunterGun` solo dispara si el modelo tiene cañón.
+- **`Plane`**: `GotoCoords(Car, CVector, speed)`. El avión vuela hacia el punto; no es una tarea de
+  conducción y no respeta semáforos ni coches.
+- **`Tank`**: `SetDetonateCars(Car, bool)`. Activa que el tanque explote los vehículos que aplasta.
 - **`Rc`**: `GiveCar(CVector, heading)`, `GiveModel(Model, CVector, heading)`, `RemoveBuggy()`,
-  `BlowUpBuggy()`, `SetDetonate(bool)`, `SetDetonateOnContact(bool)`.
+  `BlowUpBuggy()`, `SetDetonate(bool)`, `SetDetonateOnContact(bool)`. El RC se controla aparte; si
+  no lo retiras con `RemoveBuggy`, sigue en el mundo al terminar la escena.
 
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 
@@ -644,11 +739,11 @@ solo acepta condiciones. Los nombres son los de Sanny (`docs/comandos-vc.md`).
 la evidencia; el generador no marca nada solo.
 
 **Cobertura de las descripciones.** Los **637** wrappers generados tienen descripción propia en
-`tools/CommandGen/data/descriptions.json` (resumen, parámetros y retorno), incluidas las variantes
-`LOCATE_*`/`IS_*IN_AREA*` y las tareas `SET_*OBJ_*`. El generador emite esos textos como XML
-(IntelliSense y referencia API) y valida que la clave exista en el catálogo y que cada `<param>`
-corresponda a un argumento real: una errata rompe `--generate`, no publica documentación falsa.
-Los comandos sin `Verified` siguen conservando su opcode en
+`tools/CommandGen/data/descriptions.json` (resumen de tres o cuatro frases, parámetros y retorno),
+incluidas las variantes `LOCATE_*`/`IS_*IN_AREA*` y las tareas `SET_*OBJ_*`. El generador emite esos
+textos como XML (IntelliSense y referencia API) y valida que la clave exista en el catálogo y que
+cada `<param>` corresponda a un argumento real: una errata rompe `--generate`, no publica
+documentación falsa. Los comandos sin `Verified` siguen conservando su opcode en
 [`comandos-vc.md`](comandos-vc.md).
 
 ## 9. Fuera de alcance (a propósito)

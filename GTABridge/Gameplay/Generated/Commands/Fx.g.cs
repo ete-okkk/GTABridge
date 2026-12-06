@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Fx
     {
-        /// <summary>Dibuja el fogonazo de un disparo grande entre dos puntos.</summary>
+        /// <summary>Dibuja el fogonazo de un disparo de arma pesada trazando una línea entre dos puntos del mundo. Recibe las coordenadas de origen y de destino, de modo que el efecto sigue la trayectoria del proyectil. Se usa para dar impacto visual a disparos de tanque, ametralladora pesada o explosiones dirigidas. Es un efecto puntual: el juego controla su duración y no devuelve handle.</summary>
         /// <param name="fromX">Origen X.</param>
         /// <param name="fromY">Origen Y.</param>
         /// <param name="fromZ">Origen Z.</param>
@@ -22,29 +22,29 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x058A, fromX, fromY, fromZ, toX, toY, toZ);
         }
 
-        /// <summary>Crea una explosion visible del tipo indicado. Es la via recomendada frente al dano directo en una calle vacia.</summary>
+        /// <summary>Crea una explosión visible en la posición indicada con el tipo del enum ExplosionType, que decide el aspecto y el comportamiento de la explosión. Es la forma recomendada de provocar una explosión en una calle vacía, en lugar de aplicar daño directamente. El efecto y su onda los gestiona el motor, no el script. No devuelve handle ni permite cancelarla después.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
-        /// <param name="type">Tipo de explosion (enum ExplosionType).</param>
+        /// <param name="type">Tipo de explosión (enum ExplosionType).</param>
         [Sanny("ADD_EXPLOSION", 0x020C, ClassName = "Fx")]
         public static void AddExplosion(float x, float y, float z, ExplosionType type)
         {
             ScriptCall.Call((ScriptCommands)0x020C, x, y, z, type);
         }
 
-        /// <summary>Crea una explosion visible sin sonido.</summary>
+        /// <summary>Crea una explosión del tipo indicado sin reproducir su sonido. Comparte posición y parámetros con AddExplosion, pero se usa cuando el audio lo pone otra fuente o cuando la escena debe ser silenciosa. Es útil en cutscenes o en pruebas donde un estallido sonoro rompería la mezcla. El efecto visual y su duración siguen siendo responsabilidad del motor.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
-        /// <param name="type">Tipo de explosion.</param>
+        /// <param name="type">Tipo de explosión.</param>
         [Sanny("ADD_EXPLOSION_NO_SOUND", 0x0565, ClassName = "Fx")]
         public static void AddExplosionNoSound(float x, float y, float z, ExplosionType type)
         {
             ScriptCall.Call((ScriptCommands)0x0565, x, y, z, type);
         }
 
-        /// <summary>Crea un efecto de particula en movimiento (humo, fuego, chispas) con direccion, escala y color.</summary>
+        /// <summary>Crea un efecto de partículas en movimiento, como humo, fuego o chispas, con una fuerza inicial en cada eje, una escala, un color RGB y una duración en milisegundos. La dirección y la intensidad se controlan con los tres componentes de fuerza. Se usa para humo de motor, polvo, llamas o estelas que deben desplazarse. El juego es dueno del efecto una vez creado.</summary>
         /// <param name="particle">Tipo de particula.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
@@ -56,14 +56,14 @@ namespace GTABridge.Gameplay
         /// <param name="r">Canal rojo.</param>
         /// <param name="g">Canal verde.</param>
         /// <param name="b">Canal azul.</param>
-        /// <param name="durationInMs">Duracion en milisegundos.</param>
+        /// <param name="durationInMs">Duración en milisegundos.</param>
         [Sanny("ADD_MOVING_PARTICLE_EFFECT", 0x039D, ClassName = "Fx")]
         public static void AddMovingParticleEffect(ParticleObject particle, float x, float y, float z, float strengthX, float strengthY, float strengthZ, float scale, int r, int g, int b, int durationInMs)
         {
             ScriptCall.Call((ScriptCommands)0x039D, particle, x, y, z, strengthX, strengthY, strengthZ, scale, r, g, b, durationInMs);
         }
 
-        /// <summary>Crea una particula suelta de un tipo concreto.</summary>
+        /// <summary>Crea una única particula de un tipo concreto en una posición, con un vector de fuerza y una escala. El tipo es un identificador numérico del sistema de partículas y no todos los valores producen el mismo efecto visual. Se usa para detalles puntuales, como una chispa o una bocanada breve, fuera de un efecto continuo. No devuelve handle ni permite seguir su ciclo de vida.</summary>
         /// <param name="type">Tipo de particula.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
@@ -78,11 +78,11 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0437, type, x, y, z, strengthX, strengthY, strengthZ, scale);
         }
 
-        /// <summary>Dibuja una corona de luz (halo) en el punto indicado.</summary>
+        /// <summary>Dibuja una corona de luz o halo en una posición del mundo, con tamaño, tipo de corona, tipo de destello y color RGB. Se usa para marcar puntos de interés, luces de neon o el brillo de un objeto en una escena nocturna. El dibujo se hace en la llamada, así que para mantenerlo visible hay que repetirlo mientras interese. No crea una entidad ni un objeto con handle.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
-        /// <param name="size">Tamano.</param>
+        /// <param name="size">Tamaño.</param>
         /// <param name="coronaType">Tipo de corona.</param>
         /// <param name="flareType">Tipo de destello.</param>
         /// <param name="r">Canal rojo.</param>
@@ -94,11 +94,11 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x024F, x, y, z, size, coronaType, flareType, r, g, b);
         }
 
-        /// <summary>Dibuja la corona de la tienda de armas en el punto indicado.</summary>
+        /// <summary>Dibuja la corona característica de una tienda de armas en la posición indicada, con tamaño, tipo de corona, destello y color. Es una variante pensada para identificar el punto de venta de armas en el mapa o en una escena. Se usa cuando una misión necesita señalar una armería sin colocar un blip. Como el resto de coronas, hay que volver a dibujarla si debe permanecer visible.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
-        /// <param name="size">Tamano.</param>
+        /// <param name="size">Tamaño.</param>
         /// <param name="coronaType">Tipo de corona.</param>
         /// <param name="flareType">Tipo de destello.</param>
         /// <param name="r">Canal rojo.</param>

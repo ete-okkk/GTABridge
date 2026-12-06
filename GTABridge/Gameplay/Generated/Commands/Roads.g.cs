@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Roads
     {
-        /// <summary>Anade un punto a una ruta de trafico (routeId) para que la IA la recorra.</summary>
+        /// <summary>Anade un punto a una ruta de tráfico identificada por routeId, con coordenadas X, Y y Z. Los puntos definen el recorrido que la IA de coches puede seguir por esa ruta. Se usa para crear desvios, rutas alternativas o recorridos de una misión. Hay que mantener el identificador para poder borrar la ruta después.</summary>
         /// <param name="routeId">Identificador de la ruta.</param>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
@@ -20,7 +20,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E2, routeId, x, y, z);
         }
 
-        /// <summary>Borra una ruta de trafico completa.</summary>
+        /// <summary>Borra por completo una ruta de tráfico a partir de su identificador. Elimina los puntos añadidos con AddRoutePoint y deja de ofrecer ese recorrido a la IA. Se usa al terminar una misión o al desmontar un desvio temporal. No afecta a los coches que ya están circulando por la ruta; solo impide que se use de nuevo.</summary>
         /// <param name="routeId">Identificador de la ruta.</param>
         [Sanny("REMOVE_ROUTE", 0x03AC, ClassName = "Path")]
         public static void RemoveRoute(int routeId)

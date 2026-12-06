@@ -9,21 +9,21 @@ namespace GTABridge.Gameplay
 {
     public static partial class Text
     {
-        /// <summary>Borra todos los mensajes de texto en pantalla, grandes y pequenos.</summary>
+        /// <summary>Borra de la pantalla todos los mensajes de texto que esté mostrando el juego, tanto los grandes como los pequeños. No distingue por clave ni por origen: actúa sobre toda la cola de textos, incluidos los que haya puesto otro script. Se usa al cambiar de escena o al terminar una misión para que no queden avisos colgados del script anterior. Si solo quieres quitar los pequeños, usa ClearSmallPrints.</summary>
         [Sanny("CLEAR_PRINTS", 0x00BE, ClassName = "Text")]
         public static void ClearPrints()
         {
             ScriptCall.Call((ScriptCommands)0x00BE);
         }
 
-        /// <summary>Borra solo los mensajes pequenos; deja los grandes.</summary>
+        /// <summary>Borra únicamente los mensajes pequeños de la pantalla y deja intactos los grandes, como el rótulo de misión superada. No recibe clave ni duración: actúa sobre toda la cola de mensajes pequeños a la vez. Se usa cuando quieres limpiar avisos y ayudas sin cortar un texto grande que el jugador aún debe leer. Para vaciar también los grandes, usa ClearPrints.</summary>
         [Sanny("CLEAR_SMALL_PRINTS", 0x03EB, ClassName = "Text")]
         public static void ClearSmallPrints()
         {
             ScriptCall.Call((ScriptCommands)0x03EB);
         }
 
-        /// <summary>Quita de pantalla el texto grande mostrado con PrintBig/PrintBigQ, aunque no haya terminado su duración.</summary>
+        /// <summary>Quita de la pantalla el texto grande mostrado con PrintBig o PrintBigQ, identificado por su clave GXT, aunque todavía no haya agotado su duración. Se usa para cortar un rótulo de misión cuando el jugador interrumpe la escena o cuando quieres sustituirlo por otro. Solo afecta a la variante grande: para los mensajes normales está ClearThisPrint. La clave debe coincidir exactamente con la que se mostró.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         [Sanny("CLEAR_THIS_BIG_PRINT", 0x03D6, ClassName = "Text")]
         public static void ClearThisBigPrint(GxtKey key)
@@ -31,7 +31,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03D6, key.ToScriptString());
         }
 
-        /// <summary>Borra el mensaje asociado a una clave GXT concreta.</summary>
+        /// <summary>Borra el mensaje asociado a una clave GXT concreta, dejando el resto de textos en pantalla. La clave debe ser la misma con la que se mostró el mensaje; no borra por contenido ni por duración. Se usa para retirar un aviso antes de tiempo cuando cambia la situación, por ejemplo al completar el objetivo que anunciaba. Para limpiar todo de golpe están ClearPrints y ClearSmallPrints.</summary>
         /// <param name="key">Clave del GXT a borrar.</param>
         [Sanny("CLEAR_THIS_PRINT", 0x03D5, ClassName = "Text")]
         public static void ClearThisPrint(GxtKey key)
@@ -39,9 +39,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03D5, key.ToScriptString());
         }
 
-        /// <summary>Dibuja una clave GXT en una posicion libre de la pantalla (no es el mensaje central de Print).</summary>
-        /// <param name="offsetLeft">Posicion horizontal en pixeles.</param>
-        /// <param name="offsetTop">Posicion vertical en pixeles.</param>
+        /// <summary>Dibuja el texto de una clave GXT en la posición de pantalla indicada, con offsetLeft y offsetTop en píxeles, en lugar del mensaje central de Print. No recibe duración en milisegundos: es un dibujo directo que no se apaga solo, así que controla tú cuándo deja de mostrarse. Se usa para rótulos, marcadores o información de depuración en una esquina. La clave debe existir en el GXT, y para insertar un número en el texto está DisplayWithNumber.</summary>
+        /// <param name="offsetLeft">Posición horizontal en pixeles.</param>
+        /// <param name="offsetTop">Posición vertical en pixeles.</param>
         /// <param name="key">Clave del GXT.</param>
         [Sanny("DISPLAY_TEXT", 0x033E, ClassName = "Text")]
         public static void Display(float offsetLeft, float offsetTop, GxtKey key)
@@ -49,7 +49,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x033E, offsetLeft, offsetTop, key.ToScriptString());
         }
 
-        /// <summary>Dibuja un texto GXT sustituyendo sus dos primeros huecos (~1~ y ~2~) por números, en la posición normalizada indicada. Es dibujo directo: no usa el estilo de Print y se queda hasta que lo borres.</summary>
+        /// <summary>Dibuja el texto de una clave GXT en la posición normalizada de pantalla indicada, sustituyendo sus dos primeros huecos, ~1~ y ~2~, por los números num1 y num2. La posición es normalizada: 0 es el borde izquierdo o superior y 1 el derecho o inferior, no píxeles. Es dibujo directo: no pasa por la cola de Print ni recibe duración, y se mantiene hasta que lo borres. Úsalo para paneles de puntuación o contadores; la clave debe existir en el GXT.</summary>
         /// <param name="offsetLeft">Posición horizontal normalizada en pantalla (0 = izquierda, 1 = derecha).</param>
         /// <param name="offsetTop">Posición vertical normalizada en pantalla (0 = arriba, 1 = abajo).</param>
         /// <param name="key">Clave GXT del texto.</param>
@@ -61,28 +61,28 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x045B, offsetLeft, offsetTop, key.ToScriptString(), num1, num2);
         }
 
-        /// <summary>Como DisplayText, sustituyendo el primer hueco de la clave por un numero.</summary>
-        /// <param name="offsetLeft">Posicion horizontal en pixeles.</param>
-        /// <param name="offsetTop">Posicion vertical en pixeles.</param>
+        /// <summary>Dibuja el texto de una clave GXT en la posición de pantalla indicada en píxeles, sustituyendo su primer hueco por el número num. Es la variante con un solo número de Display, y comparte su comportamiento de dibujo directo sin duración. Se usa para rótulos que muestran una cantidad, como un precio o un contador, en un punto fijo de la pantalla. La clave GXT debe contener el hueco correspondiente o el número no aparecerá donde esperas.</summary>
+        /// <param name="offsetLeft">Posición horizontal en pixeles.</param>
+        /// <param name="offsetTop">Posición vertical en pixeles.</param>
         /// <param name="key">Clave del GXT.</param>
-        /// <param name="num">Numero a insertar.</param>
+        /// <param name="num">Número a insertar.</param>
         [Sanny("DISPLAY_TEXT_WITH_NUMBER", 0x045A, ClassName = "Text")]
         public static void DisplayWithNumber(float offsetLeft, float offsetTop, GxtKey key, int num)
         {
             ScriptCall.Call((ScriptCommands)0x045A, offsetLeft, offsetTop, key.ToScriptString(), num);
         }
 
-        /// <summary>Carga una tabla de textos de mision (GXT) para poder usar sus claves.</summary>
-        /// <param name="tableName">Nombre de la tabla (maximo 7 caracteres).</param>
+        /// <summary>Carga en memoria la tabla de textos GXT indicada, para que sus claves puedan mostrarse con los comandos de texto. El nombre de la tabla tiene un máximo de siete caracteres, el límite de los identificadores GXT del juego. Se usa al principio de una misión propia cuyos textos viven en una tabla aparte, antes de imprimir cualquier clave suya. No sustituye a las claves del GXT principal: solo añade las de esa tabla.</summary>
+        /// <param name="tableName">Nombre de la tabla (máximo 7 caracteres).</param>
         [Sanny("LOAD_MISSION_TEXT", 0x054C, ClassName = "Text")]
         public static void LoadMissionText(ScriptString tableName)
         {
             ScriptCall.Call((ScriptCommands)0x054C, tableName);
         }
 
-        /// <summary>Muestra una clave GXT en pantalla durante el tiempo indicado. El flag controla el estilo (por ejemplo, el color de mision). Es el PRINT clasico de Sanny.</summary>
+        /// <summary>Muestra en pantalla el texto de una clave GXT durante el tiempo indicado en milisegundos, en el mensaje central del HUD. El flag elige el estilo, por ejemplo el color de misión, y conviene mantenerlo coherente con el tipo de aviso. Se usa para diálogos, objetivos y avisos; para texto libre existe la sobrecarga curada que acepta un string. Si debe salir sin esperar al hueco del HUD, usa PrintNow; para retirarlo antes de tiempo, ClearThisPrint.</summary>
         /// <param name="key">Clave del GXT (enum GxtKey).</param>
-        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="time">Duración en milisegundos.</param>
         /// <param name="flag">Estilo/flag del mensaje.</param>
         [Sanny("PRINT", 0x00BB, ClassName = "Text")]
         public static void Print(GxtKey key, int time, int flag)
@@ -90,9 +90,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00BB, key.ToScriptString(), time, flag);
         }
 
-        /// <summary>Muestra una clave GXT con el estilo grande (el de MISION PASADA).</summary>
+        /// <summary>Muestra una clave GXT con el estilo grande del juego, el mismo que usa el rótulo de misión superada, durante los milisegundos indicados. El parámetro style elige la variante de ese estilo grande, no el color de un mensaje normal. Se usa para anuncios importantes, como el nombre de una misión o un titular, donde el mensaje central se queda corto. Para cortarlo antes de tiempo está ClearThisBigPrint, y PrintBigQ ofrece la variante de la parte baja.</summary>
         /// <param name="key">Clave del GXT.</param>
-        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="time">Duración en milisegundos.</param>
         /// <param name="style">Estilo del texto grande.</param>
         [Sanny("PRINT_BIG", 0x00BA, ClassName = "Text")]
         public static void PrintBig(GxtKey key, int time, TextStyle style)
@@ -100,7 +100,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00BA, key.ToScriptString(), time, style);
         }
 
-        /// <summary>Muestra un texto grande en la parte baja de la pantalla durante los milisegundos indicados, con el estilo (fuente y color) dado.</summary>
+        /// <summary>Muestra un texto grande en la parte baja de la pantalla durante la duración indicada, con la fuente y el color del estilo elegido. Funciona como PrintBig pero con la colocación inferior y el estilo propio de esta variante. Se usa para titulares y avisos que no deben tapar el centro de la acción, como el nombre de una zona o un resultado. Para retirarlo antes de tiempo, ClearThisBigPrint con la misma clave GXT.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         /// <param name="duration">Duración en milisegundos.</param>
         /// <param name="style">Estilo del texto (enum TextStyle).</param>
@@ -110,7 +110,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0217, key.ToScriptString(), duration, style);
         }
 
-        /// <summary>Muestra una caja de ayuda que no se cierra sola hasta que se limpia con ClearHelp.</summary>
+        /// <summary>Muestra una caja de ayuda con el texto de la clave GXT indicada y la deja abierta hasta que se limpie explícitamente. No recibe duración: a diferencia de Print, el paso del tiempo no la cierra. Se usa para instrucciones que el jugador necesita mientras hace una tarea larga, como controles o un objetivo pendiente. Ciérrala con Text.ClearHelp cuando la tarea termine, o se quedará en pantalla el resto de la partida.</summary>
         /// <param name="key">Clave del GXT con el texto de ayuda.</param>
         [Sanny("PRINT_HELP_FOREVER", 0x0512, ClassName = "Text")]
         public static void PrintHelpForever(GxtKey key)
@@ -118,9 +118,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0512, key.ToScriptString());
         }
 
-        /// <summary>Como Print, pero muestra el texto de inmediato sin esperar al siguiente hueco del HUD.</summary>
+        /// <summary>Muestra una clave GXT con el mismo formato que Print, pero de inmediato, sin esperar al siguiente hueco libre del HUD. El texto y el flag de estilo se comportan igual que en Print, con la duración en milisegundos. Se usa cuando el aviso debe aparecer en el mismo frame que la acción, por ejemplo al disparar un evento desde una comprobación. Si no te importa esperar al hueco de la cola, Print es la opción normal.</summary>
         /// <param name="key">Clave del GXT.</param>
-        /// <param name="time">Duracion en milisegundos.</param>
+        /// <param name="time">Duración en milisegundos.</param>
         /// <param name="flag">Estilo/flag del mensaje.</param>
         [Sanny("PRINT_NOW", 0x00BC, ClassName = "Text")]
         public static void PrintNow(GxtKey key, int time, int flag)
@@ -128,7 +128,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x00BC, key.ToScriptString(), time, flag);
         }
 
-        /// <summary>Muestra el texto de templateKey sustituyendo su hueco ~1~ por el texto del GXT replacementKey. Útil para frases con una palabra variable.</summary>
+        /// <summary>Muestra la plantilla GXT de templateKey sustituyendo su hueco ~1~ por el texto de la clave replacementKey, durante la duración indicada. Sirve para frases con una palabra variable, como un nombre de personaje o de barrio, sin construir el texto a mano. La duración va en milisegundos y style elige la fuente y el color. Ambas claves deben existir en el GXT; si el hueco no está en la plantilla, el texto de reemplazo no aparecerá.</summary>
         /// <param name="templateKey">Clave GXT de la plantilla con el hueco ~1~.</param>
         /// <param name="replacementKey">Clave GXT que se inserta en el hueco ~1~.</param>
         /// <param name="duration">Duración en milisegundos.</param>
@@ -139,7 +139,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0384, templateKey.ToScriptString(), replacementKey.ToScriptString(), duration, style);
         }
 
-        /// <summary>Texto grande con los huecos ~1~ y ~2~ rellenados con dos números durante el tiempo indicado.</summary>
+        /// <summary>Muestra un texto grande con los huecos ~1~ y ~2~ rellenados por num1 y num2, respectivamente, durante los milisegundos indicados. Es la variante grande de la impresión con dos números, útil para resultados y marcadores que deben destacar. El estilo se elige con el enum TextStyle y afecta a la fuente y el color del texto. La clave GXT debe contener los dos huecos en el orden esperado; si falta uno, el número no se verá.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
         /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
@@ -151,7 +151,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x036D, key.ToScriptString(), num1, num2, duration, style);
         }
 
-        /// <summary>Texto normal con los huecos ~1~ y ~2~ rellenados con dos números durante el tiempo indicado.</summary>
+        /// <summary>Muestra un texto normal con los huecos ~1~ y ~2~ rellenados por num1 y num2, durante los milisegundos indicados. Es la variante inmediata: aparece en el mismo frame, sin esperar al hueco de la cola del HUD. Se usa para avisos con dos cifras, como un marcador o un precio con descuento, cuando el momento importa. Los dos números deben corresponder a los huecos de la clave GXT y el estilo se elige con TextStyle.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
         /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
@@ -163,7 +163,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x02FD, key.ToScriptString(), num1, num2, duration, style);
         }
 
-        /// <summary>Texto normal con los huecos ~1~, ~2~ y ~3~ rellenados con tres números durante el tiempo indicado.</summary>
+        /// <summary>Muestra un texto normal con los huecos ~1~, ~2~ y ~3~ rellenados por num1, num2 y num3, durante la duración en milisegundos. Sirve para mensajes con tres datos, como una tabla de resultados o un objetivo con coordenadas. El estilo se elige con el enum TextStyle y se aplica a todo el texto. La clave GXT debe declarar los tres huecos; los números se colocan en el orden de los parámetros.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
         /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
@@ -176,7 +176,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x02FF, key.ToScriptString(), num1, num2, num3, duration, style);
         }
 
-        /// <summary>Texto normal con los huecos ~1~ a ~4~ rellenados con cuatro números durante el tiempo indicado.</summary>
+        /// <summary>Muestra un texto normal con los huecos ~1~ a ~4~ rellenados por num1, num2, num3 y num4, durante la duración en milisegundos. Sirve para mensajes con cuatro datos, como un resumen de estadísticas o una tabla de resultados. El estilo se elige con el enum TextStyle y se aplica a todo el texto. La clave GXT debe declarar los cuatro huecos; los números se colocan en el orden de los parámetros.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
         /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
@@ -190,7 +190,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0302, key.ToScriptString(), num1, num2, num3, num4, duration, style);
         }
 
-        /// <summary>Texto normal con los huecos ~1~ a ~6~ rellenados con seis números durante el tiempo indicado.</summary>
+        /// <summary>Muestra un texto normal con los huecos ~1~ a ~6~ rellenados por num1 a num6, durante la duración en milisegundos. Sirve para mensajes con seis datos, como un marcador completo o una tabla de resultados de una prueba. El estilo se elige con el enum TextStyle y se aplica a todo el texto. La clave GXT debe declarar los seis huecos; los números se colocan en el orden de los parámetros.</summary>
         /// <param name="key">Clave GXT del texto.</param>
         /// <param name="num1">Primer número; sustituye a ~1~ en el texto.</param>
         /// <param name="num2">Segundo número; sustituye a ~2~ en el texto.</param>
@@ -206,10 +206,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0308, key.ToScriptString(), num1, num2, num3, num4, num5, num6, duration, style);
         }
 
-        /// <summary>Muestra una clave GXT sustituyendo su primer hueco por un numero.</summary>
+        /// <summary>Muestra el texto de una clave GXT sustituyendo su primer hueco por el número entero indicado, durante la duración en milisegundos. El flag elige el estilo del mensaje, igual que en Print. Se usa para avisos con una cifra, como una cantidad de dinero, un tiempo o un contador de objetivos. El número se inserta en el hueco de la clave; si el texto no tiene hueco, no hay dónde colocarlo.</summary>
         /// <param name="key">Clave del GXT.</param>
-        /// <param name="num">Numero a insertar.</param>
-        /// <param name="duration">Duracion en milisegundos.</param>
+        /// <param name="num">Número a insertar.</param>
+        /// <param name="duration">Duración en milisegundos.</param>
         /// <param name="flag">Estilo/flag del mensaje.</param>
         [Sanny("PRINT_WITH_NUMBER", 0x01E4, ClassName = "Text")]
         public static void PrintWithNumber(GxtKey key, int num, int duration, int flag)
@@ -217,9 +217,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E4, key.ToScriptString(), num, duration, flag);
         }
 
-        /// <summary>Texto grande con el hueco ~1~ rellenado con un número durante el tiempo indicado.</summary>
+        /// <summary>Muestra un texto grande con el hueco ~1~ rellenado por el número indicado, durante los milisegundos de duración. Es la variante grande de la impresión con un número, pensada para resultados que deben destacar en pantalla. El estilo se elige con el enum TextStyle y afecta a la fuente y el color. La clave GXT debe contener el hueco ~1~; si no lo tiene, el número no se mostrará.</summary>
         /// <param name="key">Clave GXT del texto.</param>
-        /// <param name="num">Cantidad que se suma al contador.</param>
+        /// <param name="num">Número que sustituye a ~1~ en el texto.</param>
         /// <param name="duration">Duración en milisegundos.</param>
         /// <param name="style">Estilo del texto (enum TextStyle).</param>
         [Sanny("PRINT_WITH_NUMBER_BIG", 0x01E3, ClassName = "Text")]
@@ -228,9 +228,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E3, key.ToScriptString(), num, duration, style);
         }
 
-        /// <summary>Texto normal con el hueco ~1~ rellenado con un número. flag es la variante de formato del número que espera el opcode.</summary>
+        /// <summary>Muestra un texto normal con el hueco ~1~ rellenado por el número indicado, de inmediato y sin esperar al hueco de la cola del HUD. flag es la variante de formato del número que espera el opcode, no el estilo del mensaje como en Print. Se usa para cifras que deben aparecer en el mismo frame, como un contador que cambia con la acción. La clave GXT debe contener el hueco ~1~ para que el número se coloque.</summary>
         /// <param name="key">Clave GXT del texto.</param>
-        /// <param name="num">Cantidad que se suma al contador.</param>
+        /// <param name="num">Número que sustituye a ~1~ en el texto.</param>
         /// <param name="duration">Duración en milisegundos.</param>
         /// <param name="flag">Variante de formato del número que espera el opcode (ver el comando en comandos-vc.md).</param>
         [Sanny("PRINT_WITH_NUMBER_NOW", 0x01E5, ClassName = "Text")]
@@ -239,7 +239,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01E5, key.ToScriptString(), num, duration, flag);
         }
 
-        /// <summary>Activa o desactiva el fondo negro detrás de los textos que se imprimen con Print.</summary>
+        /// <summary>Activa o desactiva el fondo negro que el juego dibuja detrás de los textos de Print, según el valor de state. El ajuste es global y se mantiene hasta que lo cambies. Se usa para que un mensaje se lea sobre escenas claras, o para quitarlo cuando tapa parte del HUD. No cambia el color ni la posición del texto; para eso están SetColor y SetCenter.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_BACKGROUND", 0x0345, ClassName = "Text")]
         public static void SetBackground(bool state)
@@ -247,7 +247,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0345, state);
         }
 
-        /// <summary>Hace que el texto se centre horizontalmente en la pantalla.</summary>
+        /// <summary>Hace que los textos dibujados con los comandos de texto se alineen en el centro horizontal de la pantalla cuando state es true. El ajuste es global y se mantiene hasta que lo cambies. Se usa para mensajes y rótulos que deben quedar equilibrados, frente a la alineación por defecto a la izquierda. No afecta a la posición vertical ni al tamaño del texto: para el tamaño está SetScale.</summary>
         /// <param name="state">true para centrar.</param>
         [Sanny("SET_TEXT_CENTRE", 0x0342, ClassName = "Text")]
         public static void SetCenter(bool state)
@@ -255,7 +255,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0342, state);
         }
 
-        /// <summary>Fija el color de los siguientes textos dibujados con comandos de texto.</summary>
+        /// <summary>Fija el color con el que los comandos de texto dibujan, usando los canales rojo, verde, azul y alfa en el rango de 0 a 255. El alfa controla la opacidad, así que un valor bajo deja el texto translúcido. Se usa para dar identidad a los avisos de una misión o para pintar un texto de advertencia en rojo. El ajuste es global y se mantiene hasta que lo cambies; algunos estilos de Print, como el de misión, pueden imponer su propio color.</summary>
         /// <param name="red">Canal rojo (0-255).</param>
         /// <param name="green">Canal verde (0-255).</param>
         /// <param name="blue">Canal azul (0-255).</param>
@@ -266,7 +266,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0340, red, green, blue, alpha);
         }
 
-        /// <summary>Justifica el texto: reparte las palabras para ocupar el ancho disponible.</summary>
+        /// <summary>Justifica el texto cuando state es true, repartiendo las palabras para que ocupen el ancho disponible. El ajuste es global y se mantiene hasta que lo cambies. Se usa en bloques de varias líneas, como descripciones o ayudas largas, donde los bordes deben quedar alineados. Necesita que el ancho de corte esté bien configurado con SetWrapX para que el reparto tenga sentido.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_JUSTIFY", 0x0341, ClassName = "Text")]
         public static void SetJustify(bool state)
@@ -274,7 +274,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0341, state);
         }
 
-        /// <summary>Usa fuente proporcional (cada letra ocupa lo que mide) en vez de monoespaciada en los textos de Print.</summary>
+        /// <summary>Activa la fuente proporcional en los textos de Print cuando state es true, de modo que cada letra ocupe solo lo que mide en lugar del ancho fijo de la monoespaciada. El ajuste es global y se mantiene hasta que lo cambies. Se usa para textos largos o explicativos, donde la fuente proporcional ahorra espacio y se lee mejor. Si necesitas columnas alineadas, deja la fuente monoespaciada y no actives esta opción.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_PROPORTIONAL", 0x0348, ClassName = "Text")]
         public static void SetProportional(bool state)
@@ -282,7 +282,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0348, state);
         }
 
-        /// <summary>Alinea el texto a la derecha en vez de a la izquierda.</summary>
+        /// <summary>Alinea los textos a la derecha con state en true, en lugar de la alineación por defecto a la izquierda. El ajuste es global y se mantiene hasta que lo desactives. Se usa para cifras o etiquetas que deben quedar pegadas al borde derecho, como un contador o un precio. No cambia el punto de anclaje vertical ni el tamaño del texto; combínalo con SetWrapX si el bloque ocupa varias líneas.</summary>
         /// <param name="state">true para activar el comportamiento; false para desactivarlo.</param>
         [Sanny("SET_TEXT_RIGHT_JUSTIFY", 0x03E4, ClassName = "Text")]
         public static void SetRightJustify(bool state)
@@ -290,7 +290,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03E4, state);
         }
 
-        /// <summary>Fija la escala del texto dibujado con comandos de texto.</summary>
+        /// <summary>Fija la escala del texto con widthScale para el ancho y heightScale para el alto. Los valores son multiplicadores sobre el tamaño de fuente, no píxeles, y un 1 deja el tamaño por defecto. Se usa para titulares grandes o para textos pequeños que no deben tapar la acción. El ajuste es global: devuélvelo a su valor normal cuando termine la escena si el resto del HUD depende de él.</summary>
         /// <param name="widthScale">Escala horizontal.</param>
         /// <param name="heightScale">Escala vertical.</param>
         [Sanny("SET_TEXT_SCALE", 0x033F, ClassName = "Text")]
@@ -299,7 +299,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x033F, widthScale, heightScale);
         }
 
-        /// <summary>Fija el ancho maximo antes de que el texto salte de linea.</summary>
+        /// <summary>Fija en width el ancho máximo, en píxeles, que puede ocupar una línea de texto antes de saltar a la siguiente. El ajuste es global y se mantiene hasta que lo cambies. Se usa para que un mensaje largo no se salga de la pantalla ni se superponga a otros elementos del HUD. No corta palabras ni añade puntos suspensivos: solo decide dónde empieza la línea siguiente.</summary>
         /// <param name="width">Ancho de corte en pixeles.</param>
         [Sanny("SET_TEXT_WRAPX", 0x0343, ClassName = "Text")]
         public static void SetWrapX(float width)
@@ -307,7 +307,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0343, width);
         }
 
-        /// <summary>Activa el sistema de comandos de texto (necesario en algunas versiones antes de usar SetTextColour, SetTextScale, etc.).</summary>
+        /// <summary>Activa el sistema de comandos de texto cuando state es true, necesario en algunas versiones antes de usar SetColor, SetScale, SetCenter y el resto de ajustes de formato. Sin activarlo, los cambios de formato pueden no aplicarse a los textos dibujados. Se usa al principio de una misión que personalice sus mensajes y se mantiene mientras esté activo. Es global: desactívalo al terminar para que otros textos no hereden la configuración.</summary>
         /// <param name="state">true para activarlo.</param>
         [Sanny("USE_TEXT_COMMANDS", 0x03F0, ClassName = "Text")]
         public static void UseCommands(bool state)

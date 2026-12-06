@@ -291,10 +291,12 @@ excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47
   galería generada por Studio (misión/vehículo/HUD con el script ya escrito) sigue pendiente.
 - [x] **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
   cubren el modelo, las reglas y los comandos de las 40 clases (`Ped`/`Car`/`Player`/`World`/`Text`/
-  `Hud`/`Streaming`...). `data/descriptions.json` añade resumen/parámetros/retorno en español a **los
-  637** wrappers generados (IntelliSense y API), incluidas las variantes `LOCATE_*`/`IS_*IN_AREA*` y
-  las tareas `SET_*OBJ_*`. Cobertura publicada: 828 con clase, 810 con wrapper, 90 `Verified`; el
-  catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde: run `47653532972`.**
+  `Hud`/`Streaming`...). Cada clase abre con una explicación de tres o cuatro frases y
+  `data/descriptions.json` añade resumen/parámetros/retorno en español a **los 637** wrappers
+  generados (IntelliSense y API), con **tres o cuatro frases** por comando, incluidas las variantes
+  `LOCATE_*`/`IS_*IN_AREA*` y las tareas `SET_*OBJ_*`. La web estrena portada de presentación
+  (`#/home`) y tema monocromo de documentación clásica. Cobertura publicada: 828 con clase, 810 con
+  wrapper, 90 `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`.
 
 ### 7.7 Riesgos asumidos
 

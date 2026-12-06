@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct ScriptFire
     {
-        /// <summary>Enciende un fuego de script en la posicion indicada.</summary>
+        /// <summary>Enciende un fuego de script en la posición indicada y devuelve un handle ScriptFire que el MissionScope registra. El fuego es una entidad del juego con su propia duración y no se apaga por sí solo al terminar la llamada. Se usa para incendios controlados, barreras de llamas o escenas de destrucción. Se puede apagar con ScriptFire.Remove antes de que el juego lo extinga.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -22,8 +22,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Prende fuego al vehiculo indicado.</summary>
-        /// <param name="vehicle">Vehiculo a incendiar.</param>
+        /// <summary>Prende fuego al vehículo indicado y devuelve el handle ScriptFire del incendio. El fuego queda asociado al coche y el juego lo actualiza como cualquier otro fuego de script. Se usa para sabotajes, accidentes o misiones en las que un vehículo debe arder. Si el coche se destruye o desaparece, el handle puede dejar de ser útil.</summary>
+        /// <param name="vehicle">Vehículo a incendiar.</param>
         [Sanny("START_CAR_FIRE", 0x0325, ClassName = "ScriptFire")]
         public static ScriptFire CreateCarFire(Car vehicle)
         {
@@ -33,7 +33,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Prende fuego al personaje indicado.</summary>
+        /// <summary>Prende fuego a un personaje concreto y devuelve el handle ScriptFire correspondiente. El fuego se aplica al ped y el juego gestiona su propagación y su duración. Se usa para castigos, accidentes o escenas violentas dentro de una misión. El personaje debe existir; si muere o se recicla, el handle del fuego puede quedar sin efecto.</summary>
         /// <param name="char_">Personaje a incendiar.</param>
         [Sanny("START_CHAR_FIRE", 0x0326, ClassName = "ScriptFire")]
         public static ScriptFire CreateCharFire(Ped char_)

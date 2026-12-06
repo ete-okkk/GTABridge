@@ -9,8 +9,8 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Blip
     {
-        /// <summary>Anade un blip que sigue al vehiculo. El color y el estilo son los por defecto del juego.</summary>
-        /// <param name="vehicle">Vehiculo a marcar.</param>
+        /// <summary>Crea un blip en el radar que sigue al vehículo indicado mientras se mueve. El color y el modo de visualización son los del juego por defecto. Se usa para señalar el coche de un objetivo, un vehículo que hay que robar o el del jugador en una persecución. Devuelve un handle que hay que guardar para quitarlo con Remove; el MissionScope lo registra, y un blip recién creado puede responder Exists false hasta el frame siguiente.</summary>
+        /// <param name="vehicle">Vehículo a marcar.</param>
         /// <returns>Blip creado; guardalo para quitarlo con Remove.</returns>
         [Sanny("ADD_BLIP_FOR_CAR", 0x0186, ClassName = "Blip")]
         public static Blip AddForCar(Car vehicle)
@@ -21,8 +21,8 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip al vehiculo con color y visualizacion explicitos (la variante antigua del opcode).</summary>
-        /// <param name="vehicle">Vehiculo a marcar.</param>
+        /// <summary>Añade un blip al vehículo indicado permitiendo elegir el color y dónde se muestra: solo radar, solo marcador en el mundo o ambos. Es la variante antigua, con los argumentos explícitos en lugar de los valores por defecto. Se usa cuando el color distingue objetivos, como un coche aliado frente a uno enemigo, o cuando el marcador debe verse en el mundo. Devuelve el handle del blip; recuerda quitarlo con Remove, porque el juego no lo hace solo.</summary>
+        /// <param name="vehicle">Vehículo a marcar.</param>
         /// <param name="color">Color del blip.</param>
         /// <param name="display">Donde se muestra (radar, mapa o ambos).</param>
         [Sanny("ADD_BLIP_FOR_CAR_OLD", 0x0161, ClassName = "Blip")]
@@ -34,7 +34,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip que sigue al personaje.</summary>
+        /// <summary>Crea un blip en el radar que sigue al personaje indicado mientras se mueve. Usa el color y el modo de visualización por defecto del juego. Se usa para marcar a un contacto, a un objetivo al que hay que seguir o a un aliado durante una misión. Devuelve un handle que conviene guardar para quitarlo con Remove; el MissionScope lo registra, y el personaje debe seguir existiendo para que el blip tenga posición.</summary>
         /// <param name="char_">Personaje a marcar.</param>
         /// <returns>Blip creado.</returns>
         [Sanny("ADD_BLIP_FOR_CHAR", 0x0187, ClassName = "Blip")]
@@ -46,7 +46,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip al personaje con color y visualizacion explicitos.</summary>
+        /// <summary>Añade un blip al personaje indicado con color y visualización explícitos: radar, marcador de mundo o ambos. Es la variante antigua, útil cuando el color tiene un significado en la misión o cuando el objetivo debe verse también en el mundo. Se usa con varios personajes marcados a la vez, cada uno con su color. Devuelve el handle del blip; el MissionScope lo limpia al cerrar la misión, pero fuera de un ámbito tendrás que llamar a Remove.</summary>
         /// <param name="char_">Personaje a marcar.</param>
         /// <param name="color">Color del blip.</param>
         /// <param name="display">Donde se muestra.</param>
@@ -59,7 +59,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade el blip de un punto de contacto (el icono de mision) en la coordenada.</summary>
+        /// <summary>Añade el blip de un punto de contacto, el icono con el que el juego marca una misión disponible, en la coordenada indicada. A diferencia de un blip normal, usa el tipo de contacto para que el radar lo dibuje como misión. Se usa al crear un punto de inicio de misión propio o al señalar a un contacto en el mapa. Devuelve el handle del blip; quítalo con Remove cuando la misión ya no esté disponible, o el icono seguirá apareciendo.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -72,7 +72,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip fijo en una coordenada del mapa.</summary>
+        /// <summary>Crea un blip fijo en una coordenada del mundo, sin asociarlo a ninguna entidad. La posición se da en X, Y, Z y el blip se queda ahí aunque el jugador se mueva o cambie de vehículo. Se usa para señalar un destino, un lugar que hay que visitar o el punto de una escena. Devuelve un handle que hay que guardar para quitarlo con Remove; el MissionScope lo limpia al cerrarse, y no sigue a ningún objeto: si el destino se mueve, necesitas otro blip.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -86,7 +86,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip fijo con color y visualizacion explicitos (variante antigua).</summary>
+        /// <summary>Añade un blip fijo en una coordenada con color y visualización explícitos: solo radar, solo marcador de mundo o ambos. Es la variante antigua del comando y permite distinguir destinos por color. Se usa en misiones con varios puntos marcados a la vez o cuando el marcador debe verse en el mundo además del radar. Devuelve el handle del blip, que hay que quitar con Remove al terminar; no se mueve con el jugador ni con ningún objeto.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -101,7 +101,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip que sigue a un objeto del mapa.</summary>
+        /// <summary>Crea un blip que sigue a un objeto del mapa, como una caja, una puerta o una pieza de mobiliario. Se usa cuando el objetivo es un objeto colocado en el mundo y quieres que el jugador lo encuentre sin buscarlo a ciegas. Devuelve un handle para quitarlo con Remove, y el objeto debe seguir existiendo: si se borra o se recoge, el blip se queda sin una posición útil. No confundas este blip con el de un pickup, que tiene su propio comando.</summary>
         /// <param name="object_">Objeto a marcar.</param>
         [Sanny("ADD_BLIP_FOR_OBJECT", 0x0188, ClassName = "Blip")]
         public static Blip AddForObject(MapObject object_)
@@ -112,7 +112,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un blip que sigue a un pickup.</summary>
+        /// <summary>Crea un blip que sigue a un pickup, es decir, a un objeto recogible creado con la capa de Pickup. El blip se actualiza con la posición del pickup para que el jugador vea dónde está mientras no lo recoja. Se usa en misiones de recogida, entregas o coleccionables propios. Devuelve un handle que hay que guardar para quitarlo con Remove; una vez recogido el pickup puede quedar apuntando a una posición vacía, así que elimínalo en cuanto se recoja.</summary>
         /// <param name="pickup">Pickup a marcar.</param>
         [Sanny("ADD_BLIP_FOR_PICKUP", 0x03DC, ClassName = "Blip")]
         public static Blip AddForPickup(Pickup pickup)
@@ -123,7 +123,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un sprite de radar de corto alcance a un punto de contacto.</summary>
+        /// <summary>Añade un sprite de radar de corto alcance en un punto de contacto. La variante de corto alcance solo dibuja el icono cuando el jugador está cerca, en lugar de mostrarlo siempre en el radar. Se usa para puntos de misión secundarios o para no saturar el mapa con iconos de zonas lejanas. Devuelve un handle para quitarlo con Remove; el sprite se elige de la lista de iconos del radar y el punto no sigue a ninguna entidad.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -137,7 +137,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un sprite de radar de corto alcance en una coordenada.</summary>
+        /// <summary>Añade un sprite de radar de corto alcance en una coordenada del mundo. El icono solo aparece cuando el jugador se acerca lo suficiente, de modo que el mapa no se llena de marcas a distancia. Se usa para tiendas, servicios o puntos de interés que solo deben descubrirse al llegar a la zona. Devuelve el handle del blip; quítalo con Remove al terminar, y ten en cuenta que no sigue a ningún objeto ni actualiza su posición si el mundo cambia.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -151,7 +151,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un sprite de radar a un punto de contacto.</summary>
+        /// <summary>Crea un sprite de radar en un punto de contacto, con el icono elegido de la lista de sprites del radar. A diferencia de un blip normal, el sprite permite usar la imagen de una tienda, una propiedad o un servicio concreto. Se usa para marcar puntos de misión o lugares de interés con un icono reconocible. Devuelve un handle que hay que quitar con Remove cuando ya no sea necesario, y el punto queda fijo en la coordenada indicada.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -165,7 +165,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Anade un sprite de radar en una coordenada.</summary>
+        /// <summary>Crea un sprite de radar en una coordenada del mundo, con el icono indicado de la lista de sprites. El blip queda fijo en ese punto y se dibuja siempre, no solo de cerca como la variante de corto alcance. Se usa para marcar tiendas, propiedades, servicios o puntos de interés con un icono propio. Devuelve el handle del blip; recuerda quitarlo con Remove, porque los sprites de radar no desaparecen solos al terminar la misión.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -179,7 +179,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Cambia el color de un blip existente.</summary>
+        /// <summary>Cambia el color de un blip ya creado, sin crear uno nuevo ni cambiar su posición. El color se elige de la lista del juego y se aplica al instante en el radar y en el marcador si está visible. Se usa para indicar un cambio de estado, por ejemplo un objetivo que pasa de neutral a hostil o un destino que se activa. El blip debe existir: si ya se ha liberado, el wrapper lanza GameplayException en lugar de tocar una traza muerta.</summary>
         /// <param name="color">Nuevo color.</param>
         [Sanny("CHANGE_BLIP_COLOUR", 0x0165, ClassName = "Blip")]
         public void ChangeColor(BlipColor color)
@@ -188,8 +188,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0165, Handle, color);
         }
 
-        /// <summary>Cambia donde se muestra un blip (radar, mapa o ambos).</summary>
-        /// <param name="display">Nueva visualizacion.</param>
+        /// <summary>Cambia dónde se muestra un blip existente: solo en el radar, solo como marcador en el mundo, en ambos sitios o en ninguno. No mueve el blip ni cambia su color, solo su visibilidad. Se usa para ocultar una marca sin destruirla o para convertir un icono de radar en un marcador visible. El blip debe existir; si se ha liberado, el wrapper lanza GameplayException, y Neither lo oculta pero no lo elimina: para eso está Remove.</summary>
+        /// <param name="display">Nueva visualización.</param>
         [Sanny("CHANGE_BLIP_DISPLAY", 0x018B, ClassName = "Blip")]
         public void ChangeDisplay(BlipDisplay display)
         {
@@ -197,8 +197,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x018B, Handle, display);
         }
 
-        /// <summary>Cambia el tamano de un blip.</summary>
-        /// <param name="size">Nuevo tamano.</param>
+        /// <summary>Cambia el tamaño con el que se dibuja un blip existente. La escala es un entero en el que 1 es el tamaño normal; los valores mayores lo agrandan y los menores lo reducen. Se usa para destacar el objetivo principal de una misión frente a los secundarios o para hacer más visible un punto en el mapa. Solo afecta al tamaño: ni el color ni la posición cambian, el blip debe seguir vivo y el wrapper lanza GameplayException si ya se ha liberado.</summary>
+        /// <param name="size">Nuevo tamaño.</param>
         [Sanny("CHANGE_BLIP_SCALE", 0x0168, ClassName = "Blip")]
         public void ChangeScale(int size)
         {
@@ -206,7 +206,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0168, Handle, size);
         }
 
-        /// <summary>Atenua o restaura el brillo de un blip.</summary>
+        /// <summary>Atenúa el brillo de un blip existente o lo restaura. Con True el blip se dibuja más apagado, como una marca secundaria; con False vuelve a su brillo normal. Se usa para diferenciar objetivos ya visitados, rutas opcionales o blips que no deben llamar la atención. No cambia el color ni el tamaño, y el blip debe seguir existiendo: si se ha liberado, el wrapper lanza GameplayException. Para quitarlo del todo, usa Remove.</summary>
         /// <param name="state">true para atenuarlo.</param>
         [Sanny("DIM_BLIP", 0x0166, ClassName = "Blip")]
         public void Dim(bool state)

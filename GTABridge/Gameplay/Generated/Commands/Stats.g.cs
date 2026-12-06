@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Stats
     {
-        /// <summary>Suma muertes al contador del Blood Ring, la arena de coches.</summary>
+        /// <summary>Suma al contador de muertes del Blood Ring la cantidad indicada, el número de rivales eliminados en esa arena de coches. El valor se acumula sobre el total que ya tenga la estadística en lugar de reemplazarlo. Se usa al cerrar una ronda del Blood Ring en una misión propia para que el marcador y el porcentaje de progreso reflejen las bajas. El récord de tiempo de la arena se guarda aparte con SetLongestTimeInBloodRing.</summary>
         /// <param name="num">Cantidad que se suma al contador.</param>
         [Sanny("ADD_BLOOD_RING_KILLS", 0x0543, ClassName = "Stat")]
         public static void AddBloodRingKills(int num)
@@ -17,7 +17,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0543, num);
         }
 
-        /// <summary>Suma helados vendidos al contador del camion de helados.</summary>
+        /// <summary>Suma al contador de helados vendidos la cantidad indicada, que alimenta la estadística del camión de helados. El valor se acumula sobre el total existente y se expresa en unidades enteras de helado. Se usa al completar una venta o una ronda de reparto en una misión que reproduzca esa actividad secundaria. Solo anota la estadística: no paga al jugador ni comprueba que exista el camión, así que la lógica de la venta sigue siendo tuya.</summary>
         /// <param name="num">Helados a sumar.</param>
         [Sanny("ADD_ICE_CREAMS_SOLD", 0x0536, ClassName = "Stat")]
         public static void AddIceCreamsSold(int num)
@@ -25,7 +25,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0536, num);
         }
 
-        /// <summary>Suma al contador de dinero gastado en ropa.</summary>
+        /// <summary>Suma al contador de dinero gastado en ropa la cantidad indicada, en la misma moneda que el dinero del jugador. Acumula el importe sobre lo ya registrado y no descuenta nada de la cartera: solo anota el gasto para las estadísticas. Se usa al implementar una tienda propia o al registrar una compra que haga el jugador fuera del flujo normal. Si quieres cobrar de verdad, resta el dinero con la API del jugador además de llamar aquí.</summary>
         /// <param name="amount">Cantidad gastada.</param>
         [Sanny("ADD_MONEY_SPENT_ON_CLOTHES", 0x04CF, ClassName = "Stat")]
         public static void AddMoneySpentOnClothes(int amount)
@@ -33,7 +33,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04CF, amount);
         }
 
-        /// <summary>Suma al contador de dinero gastado en propiedades.</summary>
+        /// <summary>Suma al contador de dinero gastado en propiedades la cantidad indicada, en la moneda del juego. El importe se acumula sobre lo ya anotado y no toca el saldo del jugador, porque este comando solo registra la estadística. Se usa al comprar o mejorar una propiedad en una misión propia para que el gasto quede reflejado en el menú. Para marcar además la propiedad como del jugador está SetPropertyAsOwned, y el cobro real se hace con la API del jugador.</summary>
         /// <param name="amount">Cantidad gastada.</param>
         [Sanny("ADD_MONEY_SPENT_ON_PROPERTY", 0x0529, ClassName = "Stat")]
         public static void AddMoneySpentOnProperty(int amount)
@@ -41,7 +41,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0529, amount);
         }
 
-        /// <summary>Suma al contador de dinero gastado en armas.</summary>
+        /// <summary>Suma al contador de dinero gastado en armas la cantidad indicada, en la moneda del juego. Acumula el importe sobre el total previo y no descuenta nada de la cartera: es un registro contable, no un pago. Se usa al vender armas o munición en una tienda propia para que la estadística de gasto cuadre. Si la compra debe cobrarse de verdad, resta el dinero con la API del jugador además de llamar aquí.</summary>
         /// <param name="amount">Cantidad gastada.</param>
         [Sanny("ADD_MONEY_SPENT_ON_WEAPONS", 0x0528, ClassName = "Stat")]
         public static void AddMoneySpentOnWeapons(int amount)
@@ -49,7 +49,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0528, amount);
         }
 
-        /// <summary>Suma asesinatos al contador de estadísticas, el que usan las misiones de sicario.</summary>
+        /// <summary>Suma al contador de asesinatos por encargo la cantidad indicada, la estadística que usan las misiones de sicario. El valor se acumula y se interpreta como número de objetivos eliminados, no como dinero ni como tiempo. Se usa al cerrar un encargo de una misión propia para que el menú de estadísticas cuadre con la historia. No marca la misión como superada ni entrega la recompensa; para eso están los comandos de misión.</summary>
         /// <param name="num">Cantidad que se suma al contador.</param>
         [Sanny("ADD_NUMBER_OF_ASSASSINATIONS", 0x0533, ClassName = "Stat")]
         public static void AddNumberOfAssassinations(int num)
@@ -57,7 +57,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0533, num);
         }
 
-        /// <summary>Suma pizzas entregadas al contador de reparto.</summary>
+        /// <summary>Suma al contador de pizzas entregadas la cantidad indicada, asociado al reparto en moto. El total se acumula sobre el valor previo y se mide en pizzas, no en dinero. Se usa al completar una entrega en una misión que reproduzca el reparto para que la estadística y el porcentaje de progreso avancen. La entrega real, el temporizador y la propina hay que resolverlos en tu script; este comando solo anota el resultado.</summary>
         /// <param name="num">Pizzas a sumar.</param>
         [Sanny("ADD_PIZZAS_DELIVERED", 0x0534, ClassName = "Stat")]
         public static void AddPizzasDelivered(int num)
@@ -65,7 +65,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0534, num);
         }
 
-        /// <summary>Suma atracos a tiendas al contador de estadísticas.</summary>
+        /// <summary>Suma al contador de tiendas atracadas la cantidad indicada, que refleja cuántos comercios ha asaltado el jugador. El valor se acumula sobre el total existente y no comprueba que el atraco haya ocurrido de verdad. Se usa al terminar un atraco en una misión propia para mantener coherente la estadística de delitos. La policía, la caja registradora y el botín no cambian por llamarlo; gestiona esos efectos por separado.</summary>
         /// <param name="num">Cantidad que se suma al contador.</param>
         [Sanny("ADD_STORES_KNOCKED_OFF", 0x0531, ClassName = "Stat")]
         public static void AddStoresKnockedOff(int num)
@@ -73,7 +73,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0531, num);
         }
 
-        /// <summary>Porcentaje de progreso de la partida.</summary>
+        /// <summary>Devuelve el porcentaje de progreso de la partida como número en coma flotante, en el rango de 0 a 100. Lo calcula el juego a partir de las misiones, coleccionables y estadísticas registradas, no de un contador que lleves tú. Se usa para condiciones de desbloqueo, para mostrar el avance en un menú propio o para decidir si el jugador ya ha llegado al 100 %. Ten en cuenta que es un valor continuo y que puede cambiar al cargar otra partida.</summary>
         /// <returns>Progreso (0-100).</returns>
         [Sanny("GET_PROGRESS_PERCENTAGE", 0x058C, ClassName = "Stat")]
         public static float GetProgressPercentage()
@@ -82,7 +82,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Suma progreso a la partida (porcentaje interno).</summary>
+        /// <summary>Suma a la partida la cantidad de progreso indicada, en la unidad interna del porcentaje de progreso. El valor se acumula sobre el progreso actual y afecta a lo que devuelve GetProgressPercentage, pero no sustituye al registro de misiones ni de coleccionables. Se usa para acreditar el avance de contenido propio que el juego no sabe medir, como una misión añadida por el mod. Llámalo una sola vez por hito para no inflar el porcentaje.</summary>
         /// <param name="progress">Progreso a sumar.</param>
         [Sanny("PLAYER_MADE_PROGRESS", 0x030C, ClassName = "Stat")]
         public static void PlayerMadeProgress(int progress)
@@ -90,31 +90,31 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x030C, progress);
         }
 
-        /// <summary>Guarda el mejor nivel de ambulancia alcanzado.</summary>
-        /// <param name="highestLevel">Nivel maximo.</param>
+        /// <summary>Registra el nivel más alto alcanzado en la actividad de ambulancia, que es el número de pacientes atendidos en una ronda. Se guarda como récord de la actividad y solo interesa enviar el máximo de la partida. Se usa al terminar una ronda de paramédico para que la estadística muestre el mejor resultado. No activa la recompensa de la actividad ni cura al jugador; eso lo decide el juego al completar la ronda real.</summary>
+        /// <param name="highestLevel">Nivel máximo.</param>
         [Sanny("REGISTER_AMBULANCE_LEVEL", 0x0403, ClassName = "Stat")]
         public static void RegisterAmbulanceLevel(int highestLevel)
         {
             ScriptCall.Call((ScriptCommands)0x0403, highestLevel);
         }
 
-        /// <summary>Guarda la mejor posicion de una carrera.</summary>
+        /// <summary>Registra la posición final obtenida en la carrera identificada por id, para la estadística de mejor puesto. El identificador elige la carrera y position indica el puesto conseguido, donde los valores bajos son mejores. Se usa al terminar una carrera o una prueba cronometrada para dejar constancia del resultado. No guarda el tiempo ni el vehículo; para eso están RegisterFastestTime y las estadísticas de la actividad correspondiente.</summary>
         /// <param name="id">Identificador de la carrera.</param>
-        /// <param name="position">Posicion final.</param>
+        /// <param name="position">Posición final.</param>
         [Sanny("REGISTER_BEST_POSITION", 0x0582, ClassName = "Stat")]
         public static void RegisterBestPosition(int id, int position)
         {
             ScriptCall.Call((ScriptCommands)0x0582, id, position);
         }
 
-        /// <summary>Suma un criminal capturado al contador de vigilante.</summary>
+        /// <summary>Suma un criminal capturado al contador de la actividad de vigilante, la ronda en la que el jugador persigue delincuentes. No recibe parámetros: cada llamada incrementa el total en uno y no recibe información sobre el objetivo. Se usa al neutralizar a un objetivo de una ronda de vigilante propia para que el contador avance. No comprueba que el criminal exista ni que esté muerto, así que valida esa condición antes de llamarlo.</summary>
         [Sanny("REGISTER_CRIMINAL_CAUGHT", 0x0402, ClassName = "Stat")]
         public static void RegisterCriminalCaught()
         {
             ScriptCall.Call((ScriptCommands)0x0402);
         }
 
-        /// <summary>Guarda el mejor tiempo de una actividad.</summary>
+        /// <summary>Guarda el mejor tiempo de la actividad identificada por id, con el valor en milisegundos. El juego lo trata como récord de esa actividad concreta, de modo que conviene pasar solo el tiempo final de una vuelta o ronda completada. Se usa al cerrar una carrera o prueba cronometrada para actualizar la estadística de tiempo. No convierte unidades: si tu cronómetro está en segundos, multiplica por mil antes de llamar.</summary>
         /// <param name="id">Identificador de la actividad.</param>
         /// <param name="value">Tiempo en milisegundos.</param>
         [Sanny("REGISTER_FASTEST_TIME", 0x042E, ClassName = "Stat")]
@@ -123,22 +123,22 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x042E, id, value);
         }
 
-        /// <summary>Suma un fuego apagado al contador de bomberos.</summary>
+        /// <summary>Suma un fuego apagado al contador de la actividad de bombero, sin parámetros: cada llamada añade una unidad. Se usa al sofocar un incendio en una ronda de bomberos propia para que la estadística refleje el trabajo hecho. No comprueba que el fuego exista ni que lo haya apagado el jugador, así que llama solo cuando tengas constancia del apagado. El nivel máximo de la ronda se registra aparte con RegisterFireLevel.</summary>
         [Sanny("REGISTER_FIRE_EXTINGUISHED", 0x0404, ClassName = "Stat")]
         public static void RegisterFireExtinguished()
         {
             ScriptCall.Call((ScriptCommands)0x0404);
         }
 
-        /// <summary>Guarda el mejor nivel de bomberos alcanzado.</summary>
-        /// <param name="highestLevel">Nivel maximo.</param>
+        /// <summary>Registra el nivel más alto alcanzado en la actividad de bombero, entendido como el número de fuegos sofocados en una ronda. Se guarda como récord de la actividad y solo tiene sentido enviar el máximo alcanzado en la partida. Se usa al terminar una ronda de bomberos para que el menú de estadísticas muestre el mejor resultado. No apaga fuegos ni concede la recompensa de la actividad; eso ocurre en la ronda real que controla el juego.</summary>
+        /// <param name="highestLevel">Nivel máximo.</param>
         [Sanny("REGISTER_FIRE_LEVEL", 0x0599, ClassName = "Stat")]
         public static void RegisterFireLevel(int highestLevel)
         {
             ScriptCall.Call((ScriptCommands)0x0599, highestLevel);
         }
 
-        /// <summary>Guarda la mejor puntuacion de una actividad.</summary>
+        /// <summary>Guarda la mejor puntuación de la actividad identificada por statId, con value como puntuación entera. El identificador selecciona la prueba y el juego conserva la marca como récord de esa actividad. Se usa al terminar una prueba de puntos, como un desafío de puntuación propio, para dejar el resultado en las estadísticas. No suma ni resta: envía el total de la prueba, no los puntos parciales que vayas obteniendo.</summary>
         /// <param name="statId">Identificador de la actividad.</param>
         /// <param name="value">Puntuacion.</param>
         [Sanny("REGISTER_HIGHEST_SCORE", 0x042F, ClassName = "Stat")]
@@ -147,7 +147,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x042F, statId, value);
         }
 
-        /// <summary>Registra la distancia de un salto acrobatico.</summary>
+        /// <summary>Registra la distancia del salto acrobático que acaba de completar el jugador, en unidades del mundo del motor. El valor es un número en coma flotante y se compara con la mejor distancia de la estadística de saltos. Se usa al aterrizar un salto único o al cerrar un desafío de saltos para que el récord quede anotado. No detecta el salto por sí solo: tu script debe medir el despegue y el aterrizaje y llamar aquí con la distancia calculada.</summary>
         /// <param name="distance">Distancia del salto.</param>
         [Sanny("REGISTER_JUMP_DISTANCE", 0x030E, ClassName = "Stat")]
         public static void RegisterJumpDistance(float distance)
@@ -155,7 +155,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x030E, distance);
         }
 
-        /// <summary>Registra el numero de giros de un salto.</summary>
+        /// <summary>Registra el número de giros completos, o flips, del salto acrobático, como entero. Se usa junto con los otros registros de salto para describir la acrobacia y actualizar la estadística de saltos. El valor debe ser el total de giros del salto, no un acumulado de la partida. No evalúa la animación ni comprueba el aterrizaje; esa medición corresponde a tu script o al sistema de saltos del juego.</summary>
         /// <param name="flips">Giros completados.</param>
         [Sanny("REGISTER_JUMP_FLIPS", 0x0310, ClassName = "Stat")]
         public static void RegisterJumpFlips(int flips)
@@ -163,7 +163,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0310, flips);
         }
 
-        /// <summary>Registra la altura de un salto acrobatico.</summary>
+        /// <summary>Registra la altura del salto acrobático que acaba de completar el jugador, en unidades del mundo del motor. El valor es un número en coma flotante y se compara con la mejor altura de la estadística de saltos. Se usa al aterrizar un salto único o al cerrar un desafío de saltos para que la marca quede anotada. No mide el salto por sí solo: tu script debe calcular la altura y llamar aquí con el resultado.</summary>
         /// <param name="height">Altura del salto.</param>
         [Sanny("REGISTER_JUMP_HEIGHT", 0x030F, ClassName = "Stat")]
         public static void RegisterJumpHeight(float height)
@@ -171,7 +171,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x030F, height);
         }
 
-        /// <summary>Registra el numero de vueltas de un salto.</summary>
+        /// <summary>Registra el número de vueltas completas del salto acrobático, como entero. Se usa junto con los registros de distancia, altura y giros para describir la acrobacia y actualizar la estadística de saltos. El valor debe ser el total de vueltas del salto, no un acumulado de la partida. No evalúa la animación ni comprueba el aterrizaje; esa medición corresponde a tu script o al sistema de saltos del juego.</summary>
         /// <param name="spins">Vueltas completadas.</param>
         [Sanny("REGISTER_JUMP_SPINS", 0x0311, ClassName = "Stat")]
         public static void RegisterJumpSpins(int spins)
@@ -179,7 +179,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0311, spins);
         }
 
-        /// <summary>Registra un tipo de acrobacia (enum StuntType).</summary>
+        /// <summary>Registra el tipo de acrobacia realizada en un salto, usando el enum StuntType en lugar de un número suelto. El valor clasifica el salto para la estadística y para los mensajes de acrobacia del juego. Se usa al completar un salto único o un desafío para que quede constancia del estilo ejecutado. El tipo no sustituye a los registros de distancia, altura, giros y vueltas: cada uno describe un aspecto distinto del mismo salto.</summary>
         /// <param name="stunt">Tipo de acrobacia.</param>
         [Sanny("REGISTER_JUMP_STUNT", 0x0312, ClassName = "Stat")]
         public static void RegisterJumpStunt(StuntType stunt)
@@ -187,29 +187,29 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0312, stunt);
         }
 
-        /// <summary>Suma una vida salvada al contador de ambulancia.</summary>
+        /// <summary>Suma una vida salvada al contador de la actividad de ambulancia, sin parámetros: cada llamada añade un paciente. Se usa al entregar un herido en una ronda de paramédico propia para que la estadística avance. No cura ni transporta a nadie; solo anota el resultado, así que llama cuando el paciente ya esté a salvo. El nivel máximo de la ronda se guarda con RegisterAmbulanceLevel.</summary>
         [Sanny("REGISTER_LIFE_SAVED", 0x0401, ClassName = "Stat")]
         public static void RegisterLifeSaved()
         {
             ScriptCall.Call((ScriptCommands)0x0401);
         }
 
-        /// <summary>Suma una mision ofrecida al contador de estadisticas.</summary>
+        /// <summary>Suma una misión ofrecida al contador de estadísticas, sin parámetros: cada llamada cuenta un encargo que el jugador ha recibido. Sirve para medir cuántas misiones se han presentado, no cuántas se han superado. Se usa al arrancar una misión propia o al mostrar su briefing para mantener la estadística coherente. El resultado, superada o fallida, se registra con los comandos de misión correspondientes.</summary>
         [Sanny("REGISTER_MISSION_GIVEN", 0x0317, ClassName = "Stat")]
         public static void RegisterMissionGiven()
         {
             ScriptCall.Call((ScriptCommands)0x0317);
         }
 
-        /// <summary>Registra una mision superada en las estadisticas y muestra su clave GXT.</summary>
-        /// <param name="key">Clave GXT de la mision.</param>
+        /// <summary>Marca una misión como superada, actualiza el contador de misiones completadas y muestra en pantalla la clave GXT indicada, que suele ser el nombre de la misión. La clave debe existir en el GXT del juego o en una tabla cargada con LoadMissionText. Se usa al terminar con éxito una misión propia para que el progreso y el menú de estadísticas la contabilicen. No entrega dinero ni recompensas: esos efectos hay que darlos en el script antes o después.</summary>
+        /// <param name="key">Clave GXT de la misión.</param>
         [Sanny("REGISTER_MISSION_PASSED", 0x0318, ClassName = "Stat")]
         public static void RegisterMissionPassed(GxtKey key)
         {
             ScriptCall.Call((ScriptCommands)0x0318, key.ToScriptString());
         }
 
-        /// <summary>Suma dinero ganado al contador de taxi.</summary>
+        /// <summary>Suma al contador de dinero ganado en taxi el importe indicado, en la moneda del juego. El valor se acumula sobre lo ya registrado y no mueve la cartera del jugador: es solo la estadística de ingresos del taxi. Se usa al cobrar una carrera en una misión de taxista para que el total cuadre con las tarifas. Si además quieres pagar al jugador, suma el dinero con la API del jugador.</summary>
         /// <param name="cashAmount">Dinero ganado.</param>
         [Sanny("REGISTER_MONEY_MADE_TAXI", 0x0316, ClassName = "Stat")]
         public static void RegisterMoneyMadeTaxi(int cashAmount)
@@ -217,36 +217,36 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0316, cashAmount);
         }
 
-        /// <summary>Suma una mision secundaria superada al contador.</summary>
+        /// <summary>Suma una misión secundaria superada al contador de trabajos eventuales, sin parámetros. Cada llamada cuenta un encargo completado de los que no forman parte de la trama principal. Se usa al cerrar una misión secundaria propia para que el porcentaje de progreso y el menú de estadísticas la tengan en cuenta. No muestra texto ni da recompensa; el aviso al jugador y el pago son cosa del script.</summary>
         [Sanny("REGISTER_ODDJOB_MISSION_PASSED", 0x0595, ClassName = "Stat")]
         public static void RegisterOddjobMissionPassed()
         {
             ScriptCall.Call((ScriptCommands)0x0595);
         }
 
-        /// <summary>Suma un pasajero llevado al contador de taxi.</summary>
+        /// <summary>Suma un pasajero llevado al contador de la actividad de taxi, sin parámetros: cada llamada cuenta un viaje terminado. Se usa al dejar a un cliente en su destino en una misión de taxista para que la estadística de pasajeros avance. No comprueba que el pasajero vaya en el coche ni que el destino sea correcto; valida esas condiciones antes de llamarlo. Los ingresos del viaje se anotan aparte con RegisterMoneyMadeTaxi.</summary>
         [Sanny("REGISTER_PASSENGER_DROPPED_OFF_TAXI", 0x0315, ClassName = "Stat")]
         public static void RegisterPassengerDroppedOffTaxi()
         {
             ScriptCall.Call((ScriptCommands)0x0315);
         }
 
-        /// <summary>Marca un salto unico como encontrado.</summary>
+        /// <summary>Marca un salto único como encontrado en la lista de saltos acrobáticos de la ciudad, sin parámetros. Cada llamada avanza el contador de saltos descubiertos y contribuye al porcentaje de progreso. Se usa al detectar que el jugador ha completado uno de los saltos repartidos por el mapa, normalmente desde tu propia lógica de detección. No identifica cuál es el salto ni lo dibuja en el mapa; el control de cuáles faltan lo lleva el juego o tu script.</summary>
         [Sanny("REGISTER_UNIQUE_JUMP_FOUND", 0x0313, ClassName = "Stat")]
         public static void RegisterUniqueJumpFound()
         {
             ScriptCall.Call((ScriptCommands)0x0313);
         }
 
-        /// <summary>Guarda el mejor nivel de vigilante alcanzado.</summary>
-        /// <param name="highestLevel">Nivel maximo.</param>
+        /// <summary>Registra el nivel más alto alcanzado en la actividad de vigilante, es decir, la ronda de persecución de criminales. Se guarda como récord de la actividad y solo interesa enviar la mejor marca de la partida. Se usa al terminar una ronda de vigilante para que el menú de estadísticas muestre el resultado. No inicia la ronda ni cambia el nivel de búsqueda; solo anota el máximo alcanzado.</summary>
+        /// <param name="highestLevel">Nivel máximo.</param>
         [Sanny("REGISTER_VIGILANTE_LEVEL", 0x0578, ClassName = "Stat")]
         public static void RegisterVigilanteLevel(int highestLevel)
         {
             ScriptCall.Call((ScriptCommands)0x0578, highestLevel);
         }
 
-        /// <summary>Guarda el mejor tiempo en el Blood Ring.</summary>
+        /// <summary>Fija el mejor tiempo conseguido en el Blood Ring, en segundos enteros según el parámetro timeInSec. Es el récord de permanencia de la arena, distinto del contador de muertes que actualiza AddBloodRingKills. Se usa al cerrar una ronda del Blood Ring en una misión propia para guardar la marca. Ojo con la unidad: aquí se pasan segundos, mientras que los comandos de tiempo de misión suelen trabajar en milisegundos.</summary>
         /// <param name="timeInSec">Tiempo en segundos.</param>
         [Sanny("SET_LONGEST_TIME_IN_BLOOD_RING", 0x0544, ClassName = "Stat")]
         public static void SetLongestTimeInBloodRing(int timeInSec)
@@ -254,7 +254,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0544, timeInSec);
         }
 
-        /// <summary>Marca una propiedad como comprada por el jugador.</summary>
+        /// <summary>Marca como comprada la propiedad indicada, que se pasa con el enum Property. A partir de ahí el juego la trata como del jugador para el estado de la partida y las estadísticas de propiedades. Se usa al entregar una propiedad en una misión propia o al restaurar un estado guardado sin pasar por el menú de compra. No cobra el precio ni activa por sí solo las ventajas de la propiedad; esos efectos dependen del tipo de propiedad y del flujo del juego.</summary>
         /// <param name="propertyIndex">Propiedad a marcar.</param>
         [Sanny("SET_PROPERTY_AS_OWNED", 0x0542, ClassName = "Stat")]
         public static void SetPropertyAsOwned(Property propertyIndex)
@@ -262,7 +262,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0542, propertyIndex);
         }
 
-        /// <summary>Fija el total de kill frenzies de la partida.</summary>
+        /// <summary>Fija el número total de kill frenzies de la partida, que el juego usa como referencia de esa actividad. Es un valor absoluto, no una suma: cada llamada sustituye el total anterior. Se usa al configurar una partida propia o al ajustar las estadísticas para que el porcentaje de progreso tenga el denominador correcto. No crea ni inicia ningún kill frenzy; solo cambia el total que se contabiliza.</summary>
         /// <param name="total">Total de kill frenzies.</param>
         [Sanny("SET_TOTAL_NUMBER_OF_KILL_FRENZIES", 0x0408, ClassName = "Stat")]
         public static void SetTotalNumberOfKillFrenzies(int total)
@@ -270,7 +270,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0408, total);
         }
 
-        /// <summary>Fija el total de misiones de la partida (para el porcentaje).</summary>
+        /// <summary>Fija el número total de misiones de la partida, que el juego usa como denominador del porcentaje de progreso. Es un valor absoluto: cada llamada reemplaza el total anterior en lugar de acumular. Se usa al añadir o quitar misiones en una partida modificada para que el porcentaje de progreso siga cuadrando. No marca misiones como superadas; eso se hace con RegisterMissionPassed y los demás registros.</summary>
         /// <param name="numMissions">Total de misiones.</param>
         [Sanny("SET_TOTAL_NUMBER_OF_MISSIONS", 0x042C, ClassName = "Stat")]
         public static void SetTotalNumberOfMissions(int numMissions)

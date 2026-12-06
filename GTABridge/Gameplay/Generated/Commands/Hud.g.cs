@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Hud
     {
-        /// <summary>True si las estrellas de busqueda estan parpadeando.</summary>
+        /// <summary>Comprueba si las estrellas del nivel de búsqueda están parpadeando en el HUD. Devuelve True mientras el juego las hace parpadear, por ejemplo al subir o bajar el nivel, y False cuando están fijas. Se usa para sincronizar un aviso con ese momento o para saber si el nivel cambia sin leerlo. Es solo una lectura: no activa ni detiene el parpadeo, y no informa del número de estrellas, que se consulta por el nivel de búsqueda del jugador.</summary>
         /// <returns>True si parpadean.</returns>
         [Sanny("WANTED_STARS_ARE_FLASHING", 0x057B, ClassName = "Hud")]
         public static bool AreWantedStarsFlashing()
@@ -17,7 +17,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x057B);
         }
 
-        /// <summary>Quita un contador de pantalla.</summary>
+        /// <summary>Quita de la pantalla un contador creado con DisplayCounter o sus variantes. El identificador es el mismo entero que se usó al mostrarlo, no un handle nuevo ni el valor que muestra. Se usa al terminar la misión o la sección que lo necesitaba, para no dejar números en el HUD. No borra el valor asociado ni afecta a otros contadores, y si el id no coincide el contador sigue visible: guarda el identificador en una constante.</summary>
         /// <param name="counter">Identificador del contador.</param>
         [Sanny("CLEAR_ONSCREEN_COUNTER", 0x0151, ClassName = "Hud")]
         public static void ClearCounter(int counter)
@@ -25,7 +25,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0151, counter);
         }
 
-        /// <summary>Quita un temporizador de pantalla.</summary>
+        /// <summary>Quita de la pantalla un temporizador mostrado con DisplayTimer o sus variantes. El identificador es el mismo entero estable que se usó al crearlo, no un handle ni el tiempo restante. Se usa al acabar la cuenta atrás o al cancelar una misión con tiempo límite, para que el reloj no siga en pantalla. No detiene la lógica de la misión ni reinicia la cuenta: solo deja de dibujarla; si la vuelves a mostrar con el mismo id, reaparece como estaba.</summary>
         /// <param name="timer">Identificador del temporizador.</param>
         [Sanny("CLEAR_ONSCREEN_TIMER", 0x014F, ClassName = "Hud")]
         public static void ClearTimer(int timer)
@@ -33,18 +33,18 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x014F, timer);
         }
 
-        /// <summary>Muestra un contador en pantalla con el estilo indicado.</summary>
+        /// <summary>Muestra un contador numérico en pantalla, asociado al identificador indicado. El estilo decide si se dibuja como número o como barra, según el enum CounterDisplay (Number o Bar). Se usa para llevar la cuenta de objetos recogidos, enemigos eliminados o cualquier progreso de una misión. El identificador debe ser estable porque permite actualizarlo o quitarlo después; no lo confundas con el valor que muestra y líbralo con ClearCounter al terminar.</summary>
         /// <param name="counter">Identificador del contador.</param>
-        /// <param name="display">Estilo de visualizacion (enum CounterDisplay).</param>
+        /// <param name="display">Estilo de visualización (enum CounterDisplay).</param>
         [Sanny("DISPLAY_ONSCREEN_COUNTER", 0x0150, ClassName = "Hud")]
         public static void DisplayCounter(int counter, CounterDisplay display)
         {
             ScriptCall.Call((ScriptCommands)0x0150, counter, display);
         }
 
-        /// <summary>Muestra un contador con una etiqueta GXT al lado.</summary>
+        /// <summary>Muestra un contador numérico en pantalla acompañado de una etiqueta tomada de la tabla GXT. El estilo elige entre número y barra, y la etiqueta se identifica por su clave GXT de hasta siete caracteres. Se usa cuando el contador necesita explicar qué cuenta, por ejemplo un marcador de entregas o de puntos. La clave debe existir en la tabla cargada o la etiqueta saldrá vacía; el contador se quita con ClearCounter y el mismo identificador.</summary>
         /// <param name="counter">Identificador del contador.</param>
-        /// <param name="display">Estilo de visualizacion.</param>
+        /// <param name="display">Estilo de visualización.</param>
         /// <param name="text">Clave GXT de la etiqueta.</param>
         [Sanny("DISPLAY_ONSCREEN_COUNTER_WITH_STRING", 0x03C4, ClassName = "Hud")]
         public static void DisplayCounterWithString(int counter, CounterDisplay display, GxtKey text)
@@ -52,9 +52,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03C4, counter, display, text.ToScriptString());
         }
 
-        /// <summary>Muestra un contador en una ranura concreta (varios contadores a la vez) con etiqueta GXT.</summary>
+        /// <summary>Muestra un contador con etiqueta GXT en una ranura concreta de la pantalla, para tener varios contadores a la vez. La ranura es un entero que elige la posición, y el estilo decide entre número y barra. Se usa en misiones con varios marcadores simultáneos, como puntos y tiempo, para que no se solapen. Cada ranura es independiente: no reutilices la misma para dos contadores y quita cada uno con ClearCounter y su identificador.</summary>
         /// <param name="counter">Identificador del contador.</param>
-        /// <param name="display">Estilo de visualizacion.</param>
+        /// <param name="display">Estilo de visualización.</param>
         /// <param name="slot">Ranura de pantalla.</param>
         /// <param name="text">Clave GXT de la etiqueta.</param>
         [Sanny("DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING", 0x04F7, ClassName = "Hud")]
@@ -63,7 +63,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04F7, counter, display, slot, text.ToScriptString());
         }
 
-        /// <summary>Muestra u oculta el radar y el mapa.</summary>
+        /// <summary>Muestra u oculta el radar y el mapa del HUD. Con True el radar vuelve a verse; con False desaparece por completo, con los blips que hubiera. Se usa para escenas en las que el jugador no debe orientarse, para una pantalla de presentación o para un modo de cámara concreto. No borra los blips: al volver a mostrar el radar siguen ahí, y no afecta a otros elementos del HUD como la salud o el dinero.</summary>
         /// <param name="state">true para mostrarlo; false para ocultarlo.</param>
         [Sanny("DISPLAY_RADAR", 0x0581, ClassName = "Hud")]
         public static void DisplayRadar(bool state)
@@ -71,7 +71,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0581, state);
         }
 
-        /// <summary>Muestra un temporizador en pantalla. El id debe ser un entero estable: se usa para actualizarlo o quitarlo.</summary>
+        /// <summary>Muestra un temporizador en pantalla asociado al identificador indicado. La dirección decide si la cuenta sube o baja, según TimerDirection (Up o Down). Se usa en misiones con tiempo límite, carreras o pruebas de resistencia, con el tiempo visible en el HUD. El identificador debe ser un entero estable y no el valor del reloj, porque se usa para actualizar o quitar el temporizador después con ClearTimer; no lo reutilices para dos cuentas.</summary>
         /// <param name="timer">Identificador del temporizador.</param>
         /// <param name="direction">Cuenta atras o cuenta adelante.</param>
         [Sanny("DISPLAY_ONSCREEN_TIMER", 0x014E, ClassName = "Hud")]
@@ -80,7 +80,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x014E, timer, direction);
         }
 
-        /// <summary>Muestra un temporizador con una etiqueta GXT al lado.</summary>
+        /// <summary>Muestra un temporizador en pantalla con una etiqueta GXT al lado. La dirección elige cuenta atrás o adelante, y la etiqueta se identifica por su clave GXT de hasta siete caracteres. Se usa cuando el tiempo necesita contexto, como una cuenta atrás de misión o un cronómetro. La clave debe existir en la tabla GXT cargada; el temporizador se quita con ClearTimer y el mismo identificador, y la etiqueta no se cambia sin volver a mostrarlo.</summary>
         /// <param name="timer">Identificador del temporizador.</param>
         /// <param name="direction">Cuenta atras o cuenta adelante.</param>
         /// <param name="text">Clave GXT de la etiqueta.</param>
@@ -90,9 +90,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03C3, timer, direction, text.ToScriptString());
         }
 
-        /// <summary>Dibuja un rectangulo de color en coordenadas de pantalla. Es la base de las barras y paneles de un HUD propio.</summary>
-        /// <param name="x">Posicion X en pixeles.</param>
-        /// <param name="y">Posicion Y en pixeles.</param>
+        /// <summary>Dibuja un rectángulo de color en coordenadas de pantalla, con posición, tamaño y color RGBA. Los canales de color van de 0 a 255 y el alfa controla la transparencia; es la base de barras de vida, paneles y fondos de un HUD propio. Se usa en bucles de dibujo, normalmente llamado cada frame desde el tick del plugin, porque el juego no conserva el rectángulo. No es interactivo ni recibe clics: para botones o menús usa UiMode y el ratón.</summary>
+        /// <param name="x">Posición X en pixeles.</param>
+        /// <param name="y">Posición Y en pixeles.</param>
         /// <param name="width">Ancho en pixeles.</param>
         /// <param name="height">Alto en pixeles.</param>
         /// <param name="r">Canal rojo (0-255).</param>
@@ -105,10 +105,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x038E, x, y, width, height, r, g, b, a);
         }
 
-        /// <summary>Dibuja un sprite de textura previamente cargado con Txd.LoadSprite.</summary>
+        /// <summary>Dibuja en pantalla un sprite de textura que antes se cargó con Txd.LoadSprite. La ranura identifica el sprite cargado, y la posición, el tamaño y el color RGBA se dan en píxeles y canales de 0 a 255. Se usa para iconos, marcos o imágenes de un HUD propio, dentro del bucle de dibujo. La textura debe seguir cargada mientras se dibuja, el orden de llamadas decide qué queda encima y al terminar hay que liberar el diccionario con Txd.Remove.</summary>
         /// <param name="spriteSlot">Ranura donde se cargo el sprite.</param>
-        /// <param name="offsetLeft">Posicion X en pixeles.</param>
-        /// <param name="offsetTop">Posicion Y en pixeles.</param>
+        /// <param name="offsetLeft">Posición X en pixeles.</param>
+        /// <param name="offsetTop">Posición Y en pixeles.</param>
         /// <param name="width">Ancho en pixeles.</param>
         /// <param name="height">Alto en pixeles.</param>
         /// <param name="r">Canal rojo.</param>
@@ -121,7 +121,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x038D, spriteSlot, offsetLeft, offsetTop, width, height, r, g, b, a);
         }
 
-        /// <summary>Hace parpadear un elemento del HUD (dinero, salud, arma...) como aviso.</summary>
+        /// <summary>Hace parpadear un elemento del HUD para llamar la atención del jugador. El elemento se elige con el enum HudObject, que incluye la armadura, la salud y el radar. Se usa como aviso cuando el valor correspondiente baja o cambia, por ejemplo al recibir daño o al quedarse sin armadura. Solo produce el parpadeo visual: no modifica el valor del elemento ni lo oculta, así que no lo uses como sustituto de un mensaje de texto.</summary>
         /// <param name="object_">Elemento del HUD (enum HudObject).</param>
         [Sanny("FLASH_HUD_OBJECT", 0x03E7, ClassName = "Hud")]
         public static void FlashObject(HudObject object_)
@@ -129,15 +129,15 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03E7, object_);
         }
 
-        /// <summary>Carga una pantalla de presentacion (splash) desde un TXD.</summary>
-        /// <param name="txdName">Nombre del TXD (maximo 7 caracteres).</param>
+        /// <summary>Carga una pantalla de presentación desde un diccionario de texturas, para mostrarla como imagen de carga o de introducción. El nombre del TXD se pasa como cadena de script y admite como máximo siete caracteres, igual que el resto de nombres del juego. Se usa en mods grandes que quieren una pantalla propia antes de una misión o al arrancar. El diccionario debe existir, y un nombre de más de siete caracteres no cabe en la cadena de script.</summary>
+        /// <param name="txdName">Nombre del TXD (máximo 7 caracteres).</param>
         [Sanny("LOAD_SPLASH_SCREEN", 0x044D, ClassName = "Hud")]
         public static void LoadSplash(ScriptString txdName)
         {
             ScriptCall.Call((ScriptCommands)0x044D, txdName);
         }
 
-        /// <summary>Dibuja los sprites antes del fundido de pantalla, para que el fundido no los tape.</summary>
+        /// <summary>Decide si los sprites del HUD se dibujan antes o después del fundido de pantalla. Con True se pintan antes, de modo que un fundido a negro no los tape; con False vuelven al orden normal y el fundido los cubre. Se usa cuando una escena termina con fundido pero el HUD debe seguir visible, como un marcador durante la transición. Solo cambia el orden de dibujo, no el contenido ni la posición, y conviene devolverlo a False al terminar.</summary>
         /// <param name="state">true para dibujarlos antes del fade.</param>
         [Sanny("SET_SPRITES_DRAW_BEFORE_FADE", 0x03E3, ClassName = "Hud")]
         public static void SetSpritesDrawBeforeFade(bool state)
@@ -145,7 +145,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03E3, state);
         }
 
-        /// <summary>Activa o desactiva las bandas negras de pantalla ancha.</summary>
+        /// <summary>Activa o desactiva las bandas negras del modo de pantalla ancha, el mismo efecto cinematográfico que usa el juego en las cinemáticas. Con True aparecen las bandas superior e inferior; con False desaparecen y la imagen vuelve a ocupar la pantalla. Se usa para dar aire de película a una introducción o para marcar el paso a una cutscene. Es un efecto solo visual: no cambia la resolución ni la posición de la cámara; desactívalo al terminar la escena.</summary>
         /// <param name="state">true para activar el widescreen.</param>
         [Sanny("SWITCH_WIDESCREEN", 0x02A3, ClassName = "Hud")]
         public static void SwitchWidescreen(bool state)

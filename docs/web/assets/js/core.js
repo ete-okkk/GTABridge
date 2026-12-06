@@ -11,6 +11,10 @@
 
   Docs.version = '0.1.0';
 
+  /* Página que se muestra cuando la URL no lleva hash. Debe existir una página
+     con este id (content/home.js); si no, app.js cae a la primera registrada. */
+  Docs.homeId = 'home';
+
   /* Orden de los grupos en la barra lateral. Añade aquí los que necesites;
      un grupo sin páginas no se muestra. */
   Docs.groups = [

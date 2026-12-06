@@ -9,10 +9,10 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Garage
     {
-        /// <summary>Crea una cochera (garage) con la caja y el tipo indicados. El tipo decide si abre, cierra o paga.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Crea una cochera de script definida por dos esquinas opuestas, un punto frontal y un tipo de garage. Las esquinas delimitan la caja de detección y el punto frontal marca la puerta; el tipo decide si abre, cierra, cobra, respraya o acepta un coche concreto. Devuelve un handle Garage que se conserva durante la sesión. En Vice City no se puede destruir, así que se crea una vez y se cambia su comportamiento.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="frontX">Punto frontal X.</param>
         /// <param name="frontY">Punto frontal Y.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
@@ -26,7 +26,7 @@ namespace GTABridge.Gameplay
             return Garage.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Evita que la camara especial del garage se active al entrar.</summary>
+        /// <summary>Desactiva la cámara especial que el juego activa al entrar en una cochera concreta. Se usa cuando la escena o la misión necesita mantener la cámara normal del jugador dentro del garage. No cambia el comportamiento de la puerta ni el tipo de garage. Se aplica sobre un handle creado con Garage.Create y no afecta a otras cocheras.</summary>
         [Sanny("NO_SPECIAL_CAMERA_FOR_THIS_GARAGE", 0x03DA, ClassName = "Garage")]
         public void NoSpecialCameraForThisGarage()
         {

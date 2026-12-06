@@ -9,9 +9,9 @@ namespace GTABridge.Gameplay
 {
     public static partial class StuckCarCheck
     {
-        /// <summary>Vigila si un coche se queda atascado: si no se mueve la distancia indicada durante el tiempo indicado, el juego lo marca.</summary>
+        /// <summary>Empieza a vigilar si un coche se queda atascado. Recibe el vehículo, la distancia mínima que debe recorrer para considerarse en movimiento y el tiempo en milisegundos que debe pasar sin moverse. Si no supera esa distancia durante ese plazo, el juego marca el coche como atascado. Se usa en misiones de conducción o persecución para detectar atascos y reaccionar.</summary>
         /// <param name="vehicle">Coche a vigilar.</param>
-        /// <param name="distance">Distancia minima para considerar que se movio.</param>
+        /// <param name="distance">Distancia mínima para considerar que se movio.</param>
         /// <param name="time">Tiempo en milisegundos.</param>
         [Sanny("ADD_STUCK_CAR_CHECK", 0x03CC, ClassName = "StuckCarCheck")]
         public static void Add(Car vehicle, float distance, int time)
@@ -19,7 +19,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03CC, vehicle.Handle, distance, time);
         }
 
-        /// <summary>True si el coche esta marcado como atascado por AddStuckCarCheck.</summary>
+        /// <summary>Comprueba si un coche ha sido marcado como atascado por una vigilancia previa de StuckCarCheck.Add. Devuelve true cuando el vehículo no se ha movido lo suficiente durante el tiempo configurado. Se usa para desbloquear una situación, reposicionar el coche o cambiar el objetivo de la misión. Sin una vigilancia activa no hay nada que detectar.</summary>
         /// <param name="vehicle">Coche a comprobar.</param>
         [Sanny("IS_CAR_STUCK", 0x03CE, ClassName = "StuckCarCheck")]
         public static bool IsCarStuck(Car vehicle)
@@ -27,7 +27,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x03CE, vehicle.Handle);
         }
 
-        /// <summary>Deja de vigilar si el coche esta atascado.</summary>
+        /// <summary>Deja de vigilar si un coche está atascado y elimina la comprobación asociada. Se llama al terminar la misión o cuando el vehículo ya no importa, para no dejar trabajo acumulado. No mueve ni desbloquea el coche: solo cancela la detección. Si se vuelve a necesitar, hay que registrarlo otra vez con StuckCarCheck.Add.</summary>
         /// <param name="vehicle">Coche a dejar de vigilar.</param>
         [Sanny("REMOVE_STUCK_CAR_CHECK", 0x03CD, ClassName = "StuckCarCheck")]
         public static void Remove(Car vehicle)

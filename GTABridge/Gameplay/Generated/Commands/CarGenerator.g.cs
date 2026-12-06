@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct CarGenerator
     {
-        /// <summary>Crea un generador de coches: un punto que reaparece el modelo indicado cuando se queda libre.</summary>
+        /// <summary>Crea un generador de coches en un punto: cuando el vehículo desaparece, el juego vuelve a crear el modelo indicado. Recibe posición, rumbo, modelo, colores, si debe generar aunque el jugador esté lejos, probabilidades de alarma y cierre de puertas, y los retardos mínimo y máximo en milisegundos. Devuelve un handle CarGenerator; el modelo debe estar cargado. No hay comando para borrarlo: se crea una vez y se controla con CarGenerator.Switch.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -20,8 +20,8 @@ namespace GTABridge.Gameplay
         /// <param name="forceSpawn">true para generar aunque el jugador este lejos.</param>
         /// <param name="alarmChance">Probabilidad de alarma (0-100).</param>
         /// <param name="doorLockChance">Probabilidad de puertas cerradas (0-100).</param>
-        /// <param name="minDelay">Retardo minimo en milisegundos.</param>
-        /// <param name="maxDelay">Retardo maximo en milisegundos.</param>
+        /// <param name="minDelay">Retardo mínimo en milisegundos.</param>
+        /// <param name="maxDelay">Retardo máximo en milisegundos.</param>
         [Sanny("CREATE_CAR_GENERATOR", 0x014B, ClassName = "CarGenerator")]
         public static CarGenerator Create(float x, float y, float z, float heading, Model modelId, int primaryColor, int secondaryColor, bool forceSpawn, int alarmChance, int doorLockChance, int minDelay, int maxDelay)
         {
@@ -31,8 +31,8 @@ namespace GTABridge.Gameplay
             return CarGenerator.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Activa, desactiva o cambia el numero de coches del generador.</summary>
-        /// <param name="amount">0 desactiva; un numero positivo lo activa.</param>
+        /// <summary>Activa, desactiva o ajusta el número de coches que puede mantener un generador. El valor 0 lo desactiva y un número positivo lo vuelve a activar con esa capacidad. Se usa para apagar el tráfico de una zona durante una escena o para reabrirla después. No elimina los coches que ya están en el mundo; solo cambia la producción futura.</summary>
+        /// <param name="amount">0 desactiva; un número positivo lo activa.</param>
         [Sanny("SWITCH_CAR_GENERATOR", 0x014C, ClassName = "CarGenerator")]
         public void Switch(int amount)
         {

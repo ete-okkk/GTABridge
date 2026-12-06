@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Pad
     {
-        /// <summary>Devuelve el modo de control activo (teclado/raton o mando).</summary>
+        /// <summary>Devuelve el modo de control activo, es decir, si el juego está leyendo teclado y ratón o un mando. El valor es un entero del sistema de entrada y no un bool, por lo que conviene interpretarlo según el dispositivo activo. Se usa para adaptar la interfaz o los avisos al dispositivo que tiene el jugador. No cambia el modo; solo lo consulta.</summary>
         /// <returns>Modo de control.</returns>
         [Sanny("GET_CONTROLLER_MODE", 0x0293, ClassName = "Pad")]
         public static int GetControllerMode()
@@ -18,7 +18,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Devuelve la posicion de los dos sticks analogicos del mando indicado.</summary>
+        /// <summary>Lee la posición de los dos sticks analógicos de un mando y la entrega en cuatro parámetros de salida: X e Y del stick izquierdo y X e Y del derecho. Los valores son los del estado del pad que el juego actualizó en ese frame. Se usa para controles analógicos propios, como una cámara o un menu. Hay que llamarlo desde el hilo del juego.</summary>
         /// <param name="pad">Mando a leer.</param>
         /// <param name="leftStickX">Recibe X del stick izquierdo.</param>
         /// <param name="leftStickY">Recibe Y del stick izquierdo.</param>
@@ -34,14 +34,14 @@ namespace GTABridge.Gameplay
             rightStickY = ScriptCall.IntAt(locals, 3);
         }
 
-        /// <summary>True si el boton de disparar desde el coche esta pulsado.</summary>
+        /// <summary>Comprueba si el botón de disparo desde el coche está pulsado en ese frame. Devuelve true mientras el jugador mantiene la acción de disparar desde un vehículo, no si dispara a pie. Se usa en scripts que reaccionan al fuego desde el coche o que sustituyen el arma del conductor. El estado se actualiza una vez por frame, así que no lo llames fuera del hilo del juego.</summary>
         [Sanny("IS_IN_CAR_FIRE_BUTTON_PRESSED", 0x0585, ClassName = "Pad")]
         public static bool IsInCarFireButtonPressed()
         {
             return ScriptCall.Condition((ScriptCommands)0x0585);
         }
 
-        /// <summary>Retrasa la entrada del mando para simular embriaguez.</summary>
+        /// <summary>Introduce un retardo en la entrada de un mando para simular los efectos de la embriaguez. Recibe el mando afectado y el retardo en milisegundos; cuanto mayor sea, más tarde llegarán las órdenes del jugador. Se usa en misiones o situaciones donde el personaje está drogado o herido. Afecta solo a la entrada del pad indicado.</summary>
         /// <param name="pad">Mando afectado.</param>
         /// <param name="delay">Retardo en milisegundos.</param>
         [Sanny("SET_DRUNK_INPUT_DELAY", 0x03FD, ClassName = "Pad")]

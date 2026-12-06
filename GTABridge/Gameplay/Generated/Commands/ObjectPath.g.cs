@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct ObjectPath
     {
-        /// <summary>Borra la ruta de objeto y libera sus datos.</summary>
+        /// <summary>Destruye la ruta de objeto asociada al handle y libera sus datos. Debe llamarse al terminar el recorrido o al cancelar la escena, para no dejar recursos reservados. Después de limpiarla, el handle deja de ser válido y cualquier llamada posterior lanza una excepción de estado. No borra el MapObject que recorría la ruta; eso hay que hacerlo aparte.</summary>
         [Sanny("CLEAR_OBJECT_PATH", 0x04A1, ClassName = "ObjectPath")]
         public void Clear()
         {
@@ -17,7 +17,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04A1, Handle);
         }
 
-        /// <summary>Crea una ruta de objeto con el ancho indicado. Todavia no mueve nada: hay que arrancarla con Start.</summary>
+        /// <summary>Crea una ruta de objeto con un identificador y un ancho, y devuelve el handle ObjectPath que la representa. Todavía no mueve nada: solo reserva la ruta que el juego tiene grabada para esa misión. Hay que asignarle un objeto con Start y ajustar su velocidad con SetSpeed. El ancho define la holgura lateral de la ruta.</summary>
         /// <param name="pathId">Identificador de la ruta.</param>
         /// <param name="width">Ancho de la ruta.</param>
         [Sanny("INITIALISE_OBJECT_PATH", 0x049C, ClassName = "ObjectPath")]
@@ -27,8 +27,8 @@ namespace GTABridge.Gameplay
             return ObjectPath.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Coloca el objeto en una posicion concreta de la ruta (0..1).</summary>
-        /// <param name="position">Posicion normalizada en la ruta.</param>
+        /// <summary>Coloca el objeto asociado a la ruta en una posición normalizada entre 0 y 1. El valor 0 corresponde al inicio de la ruta y 1 al final, de modo que sirve para saltar a un punto concreto sin esperar a que lo recorra. Se usa para teletransportar el objeto o para sincronizar una escena. Requiere que la ruta tenga un objeto asignado con Start.</summary>
+        /// <param name="position">Posición normalizada en la ruta.</param>
         [Sanny("SET_OBJECT_PATH_POSITION", 0x049F, ClassName = "ObjectPath")]
         public void SetPosition(float position)
         {
@@ -36,7 +36,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x049F, Handle, position);
         }
 
-        /// <summary>Fija la velocidad a la que el objeto recorre la ruta.</summary>
+        /// <summary>Fija la velocidad con la que el objeto recorre la ruta creada. El valor es un float de velocidad del motor y se aplica al objeto que ya está siguiendo la ruta. Se usa para acelerar o ralentizar una secuencia sin recrearla, incluso con el objeto ya en marcha. No arranca el recorrido por sí solo: para eso está ObjectPath.Start.</summary>
         /// <param name="speed">Velocidad.</param>
         [Sanny("SET_OBJECT_PATH_SPEED", 0x049E, ClassName = "ObjectPath")]
         public void SetSpeed(float speed)
@@ -45,7 +45,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x049E, Handle, speed);
         }
 
-        /// <summary>Hace que un objeto recorra la ruta creada.</summary>
+        /// <summary>Asigna un MapObject a la ruta para que empiece a recorrerla. A partir de la llamada, el objeto sigue los puntos grabados de la ruta con la velocidad configurada. Se usa para animar vehículos, plataformas o cualquier objeto que deba seguir un trazado fijo. El objeto debe existir y la ruta debe haberse inicializado antes.</summary>
         /// <param name="object_">Objeto que recorre la ruta.</param>
         [Sanny("START_OBJECT_ON_PATH", 0x049D, ClassName = "ObjectPath")]
         public void Start(MapObject object_)

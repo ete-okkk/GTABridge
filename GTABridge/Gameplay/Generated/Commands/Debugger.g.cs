@@ -9,21 +9,21 @@ namespace GTABridge.Gameplay
 {
     public static partial class Debugger
     {
-        /// <summary>Desactiva el modo debug de lineas de script.</summary>
+        /// <summary>Desactiva el modo de depuración de líneas de script. A partir de la llamada, las líneas dibujadas con Line dejan de mostrarse en el mundo. Se usa al cerrar una sesión de pruebas o al terminar una escena que necesitaba visualizar trayectorias. No afecta a otros overlays ni a la depuración del plugin.</summary>
         [Sanny("DEBUG_OFF", 0x00C4, ClassName = "Debugger")]
         public static void Disable()
         {
             ScriptCall.Call((ScriptCommands)0x00C4);
         }
 
-        /// <summary>Activa el modo debug de lineas de script (dibuja LINE).</summary>
+        /// <summary>Activa el modo de depuración de líneas de script, necesario para que las llamadas a Line se dibujen. No dibuja nada por sí mismo: solo habilita el canal de visualización. Se usa durante el desarrollo para comprobar rutas, áreas y puntos de interés. Conviene desactivarlo con Debugger.Disable en la versión final del mod.</summary>
         [Sanny("DEBUG_ON", 0x00C3, ClassName = "Debugger")]
         public static void Enable()
         {
             ScriptCall.Call((ScriptCommands)0x00C3);
         }
 
-        /// <summary>Dibuja una linea de debug entre dos puntos (tres coordenadas cada uno).</summary>
+        /// <summary>Dibuja una línea de depuración entre dos puntos del mundo, cada uno con sus coordenadas X, Y y Z. Solo se ve cuando el modo de depuración está activo con Debugger.Enable. Se usa para visualizar trayectorias, limites de áreas y relaciones entre entidades mientras se prueba una misión. Es una ayuda de desarrollo: no forma parte del contenido jugable.</summary>
         /// <param name="f1">Origen X.</param>
         /// <param name="f2">Origen Y.</param>
         /// <param name="f3">Origen Z.</param>

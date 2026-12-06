@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct CutsceneObject
     {
-        /// <summary>Pega el objeto a un hueso del personaje de cutscene (por ejemplo, un arma en la mano).</summary>
+        /// <summary>Pega un objeto de cutscene a un hueso de un personaje de la escena, por ejemplo un arma en la mano o un accesorio en la cabeza. Recibe el personaje de cutscene y el hueso del enum Bone, y mantiene el objeto solidario al movimiento del hueso. Se usa para utilería que debe seguir al actor durante la animación. Solo tiene sentido mientras la cutscene está cargada.</summary>
         /// <param name="char_">Personaje de cutscene.</param>
         /// <param name="boneId">Hueso (enum Bone).</param>
         [Sanny("ATTACH_CUTSCENE_OBJECT_TO_BONE", 0x0524, ClassName = "CutsceneObject")]
@@ -19,8 +19,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0524, Handle, char_.Handle, boneId);
         }
 
-        /// <summary>Pega el objeto de cutscene al vehiculo indicado.</summary>
-        /// <param name="vehicle">Vehiculo de la cutscene.</param>
+        /// <summary>Pega un objeto de cutscene a un vehículo de la escena para que se mueva con él. Recibe el Car al que se enlaza y conserva la posición relativa del objeto respecto al vehículo. Se usa para cargas, armas montadas o detalles que deben acompañar al coche. El vehículo debe existir y la cutscene debe seguir activa.</summary>
+        /// <param name="vehicle">Vehículo de la cutscene.</param>
         [Sanny("ATTACH_CUTSCENE_OBJECT_TO_VEHICLE", 0x054B, ClassName = "CutsceneObject")]
         public void AttachToVehicle(Car vehicle)
         {
@@ -28,7 +28,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x054B, Handle, vehicle.Handle);
         }
 
-        /// <summary>Crea un objeto de cutscene del modelo indicado. Es el equivalente de CREATE_OBJECT para escenas.</summary>
+        /// <summary>Crea un objeto de cutscene a partir de un modelo cargado, con un handle CutsceneObject propio. Es el equivalente de crear un objeto normal, pero el objeto solo vive dentro de la cutscene y lo libera Cutscene.Clear. El modelo debe estar cargado o el wrapper lanza GameplayException.ModelNotLoaded. Se usa para decorados y utilería que aparecen en una escena grabada.</summary>
         /// <param name="modelId">Modelo del objeto.</param>
         [Sanny("CREATE_CUTSCENE_OBJECT", 0x02E5, ClassName = "CutsceneObject")]
         public static CutsceneObject Create(Model modelId)
@@ -39,8 +39,8 @@ namespace GTABridge.Gameplay
             return CutsceneObject.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Asigna una animacion al objeto de cutscene.</summary>
-        /// <param name="animation">Nombre de la animacion.</param>
+        /// <summary>Asigna una animación por nombre a un objeto de cutscene concreto. La animación debe estar entre las disponibles para esa escena y el nombre se envía como cadena de siete caracteres. Se usa para que vehículos, puertas o accesorios se muevan según lo previsto en la cutscene. No reproduce la animación por sí solo: el objeto debe formar parte de la escena activa.</summary>
+        /// <param name="animation">Nombre de la animación.</param>
         [Sanny("SET_CUTSCENE_ANIM", 0x02E6, ClassName = "CutsceneObject")]
         public void SetAnim(ScriptString animation)
         {

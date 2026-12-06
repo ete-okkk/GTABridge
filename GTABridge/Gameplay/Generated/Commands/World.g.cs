@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class World
     {
-        /// <summary>Anade panfletos al sistema de basura de la calle.</summary>
+        /// <summary>Añade panfletos al sistema de basura de la calle, sumándolos a los residuos que el juego va dejando por el suelo. Con true se activa esa variante y el cambio es puramente ambiental. Se usa para ambientar una zona, dar color a una misión o reforzar la suciedad de un barrio. Convive con SwitchRubbish, que enciende o apaga la generación general de basura y hojas.</summary>
         /// <param name="state">true para activarlo.</param>
         [Sanny("ADD_PORN_LEAFLET_TO_RUBBISH", 0x055A, ClassName = "World")]
         public static void AddPornLeafletToRubbish(bool state)
@@ -17,7 +17,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x055A, state);
         }
 
-        /// <summary>Crea un set piece de trafico (persecucion, emboscada...) entre dos puntos. Es una receta larga del motor; los argumentos son las dos lineas y los puntos de policia.</summary>
+        /// <summary>Crea un set piece de tráfico, como una persecución o una emboscada, entre dos puntos del mapa. Es una receta larga del motor: además del tipo, recibe las coordenadas de las dos líneas y los puntos donde deben aparecer y dirigirse los policías. Se usa en misiones de persecución y emboscadas para que el juego monte la escena con su propia IA. No devuelve handles, así que para limpiar después usa las herramientas de área o los comandos de borrado.</summary>
         /// <param name="type">Tipo de set piece.</param>
         [Sanny("ADD_SET_PIECE", 0x04F8, ClassName = "World")]
         public static void AddSetPiece(SetPieceType type, float fromX, float fromY, float toX, float toY, float spawnPoliceAAtX, float spawnPoliceAAtY, float headedTowardsAAtX, float headedTowardsAAtY, float spawnPoliceBAtX, float spawnPoliceBAtY, float headedTowardsBAtX, float headedTowardsBAtY)
@@ -25,7 +25,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04F8, type, fromX, fromY, toX, toY, spawnPoliceAAtX, spawnPoliceAAtY, headedTowardsAAtX, headedTowardsAAtY, spawnPoliceBAtX, spawnPoliceBAtY, headedTowardsBAtX, headedTowardsBAtY);
         }
 
-        /// <summary>True si hay un ped de modelId1 o modelId2 en el punto que resulta de desplazar al jugador por el offset. Sirve para comprobar si el jugador está junto a un personaje concreto.</summary>
+        /// <summary>Comprueba si hay un peatón de modelId1 o modelId2 en el punto que resulta de desplazar la posición del jugador por el offset indicado. Los dos modelos deben estar cargados y el jugador se pasa como referencia. Se usa para saber si el jugador está junto a un personaje concreto, por ejemplo en una entrega o una conversación. Es una condición de proximidad: no devuelve el ped ni lo crea, solo responde true o false.</summary>
         /// <param name="player">Jugador de referencia.</param>
         /// <param name="offsetX">Desplazamiento en X respecto al punto de referencia.</param>
         /// <param name="offsetY">Desplazamiento en Y respecto al punto de referencia.</param>
@@ -39,29 +39,29 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0548, player.Index, offsetX, offsetY, offsetZ, modelId1.Id, modelId2.Id);
         }
 
-        /// <summary>Elimina todos los controles policiales creados por script.</summary>
+        /// <summary>Elimina todos los controles policiales que hayan sido creados por script, sin tocar los que genera el propio juego. No requiere coordenadas ni handles: actúa sobre el conjunto global de roadblocks de script. Se usa al terminar una persecución, al cambiar de fase una misión o para limpiar una zona antes de una cutscene. Es la contrapartida de CreateScriptRoadblock y conviene llamarlo cuando ya no necesites ningún control activo.</summary>
         [Sanny("CLEAR_ALL_SCRIPT_ROADBLOCKS", 0x04C1, ClassName = "World")]
         public static void ClearAllScriptRoadblocks()
         {
             ScriptCall.Call((ScriptCommands)0x04C1);
         }
 
-        /// <summary>Borra una esfera del mundo: coches, personajes, objetos y particulas (segun los flags del juego).</summary>
+        /// <summary>Borra una esfera del mundo centrada en (x, y, z) con el radio indicado. Según los flags internos del juego, elimina coches, personajes, objetos y partículas; clearParticles decide si además se borran las partículas. Se usa para limpiar el escenario tras una explosión, una persecución o antes de una cutscene. Al ser global, revisa que no haya entidades necesarias dentro de la esfera antes de llamarlo.</summary>
         /// <param name="x">Centro X.</param>
         /// <param name="y">Centro Y.</param>
         /// <param name="z">Centro Z.</param>
         /// <param name="radius">Radio en unidades del mundo.</param>
-        /// <param name="clearParticles">true para borrar tambien particulas.</param>
+        /// <param name="clearParticles">true para borrar tambien partículas.</param>
         [Sanny("CLEAR_AREA", 0x0395, ClassName = "World")]
         public static void ClearArea(float x, float y, float z, float radius, bool clearParticles)
         {
             ScriptCall.Call((ScriptCommands)0x0395, x, y, z, radius, clearParticles);
         }
 
-        /// <summary>Elimina todos los coches dentro de la caja indicada.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Elimina todos los coches que estén dentro de la caja definida por la esquina mínima y la máxima. No borra personajes, objetos ni partículas, solo vehículos. Se usa para despejar una calle antes de una escena, limpiar el resultado de una persecución o evitar que el tráfico interfiera en una misión. La caja incluye altura, y si quieres borrar también peds u objetos necesitas ClearAreaOfChars o ClearArea.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
         /// <param name="rightTopZ">Esquina maxima Z.</param>
@@ -71,10 +71,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03BA, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Elimina todos los personajes dentro de la caja indicada.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Elimina todos los personajes que estén dentro de la caja definida por la esquina mínima y la máxima. No borra coches, objetos ni partículas: solo peds. Se usa para despejar una zona antes de una cutscene, limpiar una emboscada o evitar testigos en una misión. La caja incluye altura, así que revisa que no haya personajes necesarios dentro de sus límites antes de llamarlo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
         /// <param name="rightTopZ">Esquina maxima Z.</param>
@@ -84,7 +84,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x042B, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Quita el color extra global de coches.</summary>
+        /// <summary>Quita el color extra global que se haya aplicado a los coches con SetExtraColors. Con withFade en true la retirada se hace con una transición suave; con false el cambio es inmediato. Se usa al terminar un evento especial, al cambiar de ambiente o para devolver el tráfico a su paleta normal. No afecta a los colores individuales de un coche concreto, solo al tinte global de la flota.</summary>
         /// <param name="withFade">true para quitar con transicion.</param>
         [Sanny("CLEAR_EXTRA_COLOURS", 0x04FA, ClassName = "World")]
         public static void ClearExtraColors(bool withFade)
@@ -92,7 +92,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04FA, withFade);
         }
 
-        /// <summary>Crea un coche aleatorio aparcado en la plaza indicada, como los que rellena el juego en los parkings.</summary>
+        /// <summary>Crea un coche aleatorio aparcado en la posición y el rumbo indicados, como los que el juego rellena en los parkings. El modelo lo elige el motor, así que no controlas qué vehículo aparece. Se usa para poblar aparcamientos, garajes y calles secundarias sin crear cada coche a mano. No devuelve handle ni registra el vehículo en el MissionScope, de modo que para limpiarlo necesitarás borrados por área.</summary>
         /// <param name="x">Coordenada X del mundo.</param>
         /// <param name="y">Coordenada Y del mundo.</param>
         /// <param name="z">Coordenada Z del mundo (altura).</param>
@@ -103,10 +103,10 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03C5, x, y, z, heading);
         }
 
-        /// <summary>Crea un control policial (roadblock) en la caja indicada. El juego elige el modelo y coloca los coches.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Crea un control policial de script dentro de la caja indicada. El juego elige el modelo de los coches y los coloca, de modo que no necesitas crear cada vehículo ni asignar policías. Se usa en persecuciones, bloqueos de carretera y misiones donde la policía corta el paso. Para retirarlo usa ClearAllScriptRoadblocks, que elimina todos los controles creados por script y no solo este.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="topRightX">Esquina maxima X.</param>
         /// <param name="topRightY">Esquina maxima Y.</param>
         /// <param name="topRightZ">Esquina maxima Z.</param>
@@ -116,7 +116,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04C0, leftBottomX, leftBottomY, leftBottomZ, topRightX, topRightY, topRightZ);
         }
 
-        /// <summary>Crea la cuerda de descenso de un SWAT en la posicion indicada.</summary>
+        /// <summary>Crea la cuerda de descenso que usa un SWAT para bajar desde un helicóptero en la posición indicada. Es un elemento visual y de ambientación; no genera el helicóptero ni el personaje por sí solo. Se usa en asaltos, escenas de asedio o desembarcos aéreos. Para que la escena funcione, coloca la cuerda en el punto correcto y monta aparte el helicóptero y el ped que va a descender.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -126,7 +126,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0503, x, y, z);
         }
 
-        /// <summary>Fuerza el tipo de los peatones que genere el juego (por ejemplo, solo gángsters).</summary>
+        /// <summary>Fuerza el tipo de los peatones que genera el juego, por ejemplo para que aparezcan solo gángsters en un barrio. El tipo se elige con PedType y afecta a la generación ambiental, no a los peds que ya existen. Se usa para ambientar una zona, preparar una emboscada o cambiar la población tras un evento de la misión. Para controlar cuántos aparecen, combínalo con SetPedDensityMultiplier.</summary>
         /// <param name="pedType">Tipo de personaje a generar.</param>
         [Sanny("FORCE_RANDOM_PED_TYPE", 0x03DF, ClassName = "World")]
         public static void ForceRandomPedType(PedType pedType)
@@ -134,7 +134,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03DF, pedType);
         }
 
-        /// <summary>Devuelve las coordenadas donde hay que recoger el cadáver de un personaje muerto (misiones de ambulancia).</summary>
+        /// <summary>Devuelve las coordenadas donde debe recogerse el cadáver de un personaje muerto, como en las misiones de ambulancia. El punto se calcula a partir del ped indicado, que debe estar muerto o en el estado adecuado. Se usa para guiar al jugador hasta el cuerpo, crear un blip de recogida o comprobar la posición de un objetivo. No mueve ni elimina el cadáver; solo devuelve el punto de recogida.</summary>
         /// <param name="char_">Personaje de referencia.</param>
         /// <returns>Punto de recogida del cadáver.</returns>
         [Sanny("GET_DEAD_CHAR_PICKUP_COORDS", 0x04A5, ClassName = "World")]
@@ -144,7 +144,7 @@ namespace GTABridge.Gameplay
             return new CVector(ScriptCall.FloatAt(locals, 0), ScriptCall.FloatAt(locals, 1), ScriptCall.FloatAt(locals, 2));
         }
 
-        /// <summary>Devuelve la altura del suelo en (x, y). Si no hay suelo devuelve el valor de referencia que pasa el juego.</summary>
+        /// <summary>Devuelve la altura del suelo en las coordenadas X e Y indicadas, usando la Z como referencia de búsqueda. Si no hay suelo en ese punto, el resultado es el valor de referencia que se pasa en z. Se usa para colocar coches, peds u objetos sobre el terreno, calcular caídas o ajustar teletransportes. Solo consulta la altura del suelo en ese punto, no los objetos ni los techos que haya encima.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Altura de referencia.</param>
@@ -156,9 +156,9 @@ namespace GTABridge.Gameplay
             return ScriptCall.FloatAt(locals, 0);
         }
 
-        /// <summary>Devuelve un coche del modelo indicado dentro del area 2D.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <summary>Busca un coche del modelo indicado dentro del área rectangular 2D y devuelve uno de los que encuentre. El modelo debe estar cargado con Streaming.LoadModel o el wrapper lanza GameplayException. El handle queda registrado en el MissionScope activo, así que la limpieza del script lo libera. Si no hay ningún coche devuelve un Car inválido, así que comprueba Exists; la variante NO_SAVE, además, no guarda el handle.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
         /// <param name="modelId">Modelo a buscar.</param>
@@ -174,7 +174,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Busca un coche del modelo indicado dentro del rectángulo y devuelve el primero que encuentre. La variante NO_SAVE no guarda el handle en la variable persistente del script: el juego puede reciclarlo cuando te alejas.</summary>
+        /// <summary>Busca un coche del modelo indicado dentro del rectángulo y devuelve el primero que encuentre, sin guardar su handle en la variable persistente del script. Al no quedar registrado, el juego puede reciclarlo cuando te alejas. Se usa para comprobaciones puntuales, como saber si hay un taxi cerca, sin mantener una referencia viva. Si necesitas conservar el coche, usa la variante con guardado, que además lo registra en el MissionScope.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -188,12 +188,12 @@ namespace GTABridge.Gameplay
             return Car.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Devuelve un policia (o SWAT/FBI/ejercito/vice) aleatorio dentro del area 2D, si hay alguno.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <summary>Devuelve un policía aleatorio dentro del área rectangular 2D, eligiendo entre los tipos que actives con los flags cop, swat, fbi, army y vice. Solo busca entre agentes que ya existan en la zona; no crea ninguno. Se usa en persecuciones, controles de carretera y misiones que necesitan localizar a las fuerzas del orden. Si no hay ninguno que cumpla los flags, devuelve un Ped inválido, así que comprueba Exists antes de usarlo.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
-        /// <param name="cop">Incluir policia normal.</param>
+        /// <param name="cop">Incluir policía normal.</param>
         /// <param name="swat">Incluir SWAT.</param>
         /// <param name="fbi">Incluir FBI.</param>
         /// <param name="army">Incluir ejercito.</param>
@@ -206,7 +206,7 @@ namespace GTABridge.Gameplay
             return Ped.FromHandle(ScriptCall.IntAt(locals, 0));
         }
 
-        /// <summary>Busca un peatón que pueda comprar helado dentro del rectángulo. Los tres flags (1/0) deciden si se aceptan civiles, miembros de banda y criminales.</summary>
+        /// <summary>Busca un peatón que pueda comprar helado dentro del rectángulo indicado. Los tres flags permiten aceptar o excluir civiles, miembros de banda y criminales para limitar el público. Se usa en la misión de la heladería móvil para encontrar un cliente válido y acercarlo al vehículo. Devuelve un Ped inválido si no hay candidatos y el handle queda registrado en el MissionScope activo, así que comprueba Exists y combínalo con IsIcecreamJingleOn.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="rightTopX">Esquina máxima X del área.</param>
@@ -224,7 +224,7 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>True si se ha roto cristal recientemente cerca del punto indicado.</summary>
+        /// <summary>Comprueba si se ha roto cristal recientemente cerca del punto indicado. Responde sobre un evento pasado y próximo, no sobre un cristal concreto que puedas inspeccionar. Se usa para detectar robos, explosiones o entradas forzadas en una escena, y para que un NPC reaccione al ruido. El comando no indica cuándo ocurrió ni qué lo rompió, así que no esperes que el aviso dure indefinidamente.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -234,7 +234,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x0523, x, y, z);
         }
 
-        /// <summary>True si hay algun pickup en la coordenada indicada.</summary>
+        /// <summary>Comprueba si hay algún pickup en las coordenadas indicadas. No dice de qué tipo es ni quién puede recogerlo, solo si existe algo en ese punto. Se usa antes de colocar una recompensa, para saber si un ítem sigue disponible o para evitar duplicar pickups en una misión. Si necesitas el objeto concreto, tendrás que gestionarlo con las clases de pickup en lugar de esta condición global.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -244,10 +244,10 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x048C, x, y, z);
         }
 
-        /// <summary>True si hay algo solido, coche, personaje, objeto o particula dentro de la caja indicada.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Comprueba si hay algo dentro de la caja definida por dos esquinas, incluyendo la altura. Los flags solid, car, char, object y particle permiten elegir qué categorías cuentan, desde suelo y edificios hasta coches, personajes, objetos o partículas. Se usa para comprobar si un punto de aparición está libre, si una zona está despejada o si un objeto ha llegado a su destino. Es una condición: para vaciar la zona usa ClearArea o sus variantes.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
         /// <param name="rightTopZ">Esquina maxima Z.</param>
@@ -255,14 +255,14 @@ namespace GTABridge.Gameplay
         /// <param name="car">Comprobar coches.</param>
         /// <param name="char_">Comprobar personajes.</param>
         /// <param name="object_">Comprobar objetos.</param>
-        /// <param name="particle">Comprobar particulas.</param>
+        /// <param name="particle">Comprobar partículas.</param>
         [Sanny("IS_AREA_OCCUPIED", 0x0339, ClassName = "World")]
         public static bool IsAreaOccupied(float leftBottomX, float leftBottomY, float leftBottomZ, float rightTopX, float rightTopY, float rightTopZ, bool solid, bool car, bool char_, bool object_, bool particle)
         {
             return ScriptCall.Condition((ScriptCommands)0x0339, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ, solid, car, char_, object_, particle);
         }
 
-        /// <summary>True si el punto queda tapado por una entidad de misión (coche, ped u objeto creado por script) dentro del elipsoide indicado.</summary>
+        /// <summary>Comprueba si el punto indicado queda tapado por una entidad de misión, como un coche, un ped o un objeto creado por script, dentro del elipsoide definido por los radios. Solo tiene en cuenta entidades de misión, no la geometría estática del mundo. Se usa para saber si una cámara, un disparo o una línea de visión están bloqueados por algo que el script ha colocado. No sustituye a una comprobación de línea de visión contra edificios.</summary>
         /// <param name="x">Coordenada X del mundo.</param>
         /// <param name="y">Coordenada Y del mundo.</param>
         /// <param name="z">Coordenada Z del mundo (altura).</param>
@@ -276,7 +276,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x038A, x, y, z, radiusX, radiusY, radiusZ);
         }
 
-        /// <summary>True si un disparo de francotirador ha caído dentro de la caja indicada. Se usa en misiones de sniper.</summary>
+        /// <summary>Comprueba si un disparo de francotirador ha caído dentro de la caja indicada. La caja se define con esquina mínima y máxima, incluida la altura, y la condición se refiere a un impacto reciente. Se usa en misiones de sniper, emboscadas y escenas donde el jugador debe acertar en una zona concreta. No detecta otros tipos de disparo ni devuelve el autor del tiro.</summary>
         /// <param name="leftBottomX">Esquina mínima X del área.</param>
         /// <param name="leftBottomY">Esquina mínima Y del área.</param>
         /// <param name="leftBottomZ">Altura mínima del área.</param>
@@ -290,24 +290,24 @@ namespace GTABridge.Gameplay
             return ScriptCall.Condition((ScriptCommands)0x037E, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Apaga todos los fuegos creados por script.</summary>
+        /// <summary>Apaga todos los fuegos que hayan sido creados por script, sin tocar los incendios generados por el propio juego. No requiere coordenadas ni handles: actúa sobre el conjunto global de fuegos de script. Se usa al terminar una escena de incendio, al cambiar de fase una misión o para limpiar una zona antes de una cutscene. Si necesitas apagar un fuego concreto, tendrás que gestionarlo al crearlo.</summary>
         [Sanny("REMOVE_ALL_SCRIPT_FIRES", 0x031A, ClassName = "World")]
         public static void RemoveAllScriptFires()
         {
             ScriptCall.Call((ScriptCommands)0x031A);
         }
 
-        /// <summary>Borra coches y peds de la zona para dejar limpia una cutscene grande. Cuidado: afecta también a entidades que no hayas creado tú.</summary>
+        /// <summary>Borra coches y peatones de la zona para dejar limpia una cutscene grande. No distingue entre entidades creadas por tu script y las que ya estaban en el mundo, así que puede eliminar personajes o vehículos que aún necesites. Se usa antes de una secuencia cinematográfica que requiere una calle vacía. Si solo quieres despejar una parte, usa ClearAreaOfCars o ClearAreaOfChars con una caja ajustada.</summary>
         [Sanny("REMOVE_EVERYTHING_FOR_HUGE_CUTSCENE", 0x0545, ClassName = "World")]
         public static void RemoveEverythingForHugeCutscene()
         {
             ScriptCall.Call((ScriptCommands)0x0545);
         }
 
-        /// <summary>Borra las particulas dentro de la caja indicada.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
-        /// <param name="leftBottomZ">Esquina minima Z.</param>
+        /// <summary>Borra las partículas que estén dentro de la caja definida por dos esquinas, incluyendo la altura. Elimina humo, chispas, polvo y efectos similares, pero no los coches, peds u objetos que los generan. Se usa para limpiar una escena tras una explosión, un incendio o una persecución. Si el emisor sigue activo, las partículas pueden volver a aparecer, así que apaga también su fuente.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
+        /// <param name="leftBottomZ">Esquina mínima Z.</param>
         /// <param name="rightTopX">Esquina maxima X.</param>
         /// <param name="rightTopY">Esquina maxima Y.</param>
         /// <param name="rightTopZ">Esquina maxima Z.</param>
@@ -317,7 +317,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03AE, leftBottomX, leftBottomY, leftBottomZ, rightTopX, rightTopY, rightTopZ);
         }
 
-        /// <summary>Permite o impide que el clima genere huracanes.</summary>
+        /// <summary>Permite o impide que el sistema de clima genere huracanes. Con true el juego puede incluirlos en su ciclo meteorológico; con false los excluye. Se usa para ambientar una misión con mal tiempo extremo o, al contrario, para evitar que un huracán arruine una escena. No cambia el clima actual por sí solo; para eso están los comandos de clima del catálogo.</summary>
         /// <param name="state">true para permitir huracanes.</param>
         [Sanny("SET_ALLOW_HURRICANES", 0x057C, ClassName = "Weather")]
         public static void SetAllowHurricanes(bool state)
@@ -325,7 +325,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x057C, state);
         }
 
-        /// <summary>Multiplica la densidad de trafico que genera el juego. 0 corta la generacion de coches.</summary>
+        /// <summary>Multiplica la densidad de tráfico que genera el juego. Un valor de 1 mantiene la densidad normal, los valores menores la reducen y 0 corta por completo la generación de coches. Se usa para vaciar una calle antes de una persecución, simular una hora punta o aligerar el tráfico en una zona. Es un ajuste global del mundo; no borra los coches que ya existen, para eso usa ClearAreaOfCars.</summary>
         /// <param name="multiplier">Factor de densidad (1 = normal).</param>
         [Sanny("SET_CAR_DENSITY_MULTIPLIER", 0x01EB, ClassName = "World")]
         public static void SetCarDensityMultiplier(float multiplier)
@@ -333,8 +333,8 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x01EB, multiplier);
         }
 
-        /// <summary>Activa un color extra global para coches (por ejemplo, el amarillo de los taxis) con transicion opcional.</summary>
-        /// <param name="color">Indice de color extra.</param>
+        /// <summary>Activa un color extra global para los coches, como el amarillo de los taxis, con una transición opcional. El índice de color se elige con color y fade decide si el cambio se aplica suavemente. Se usa para ambientar un evento, diferenciar una flota o cambiar el aspecto del tráfico durante una misión. Para retirarlo usa ClearExtraColors; no modifica el color individual de un vehículo concreto.</summary>
+        /// <param name="color">Índice de color extra.</param>
         /// <param name="fade">true para transicion suave.</param>
         [Sanny("SET_EXTRA_COLOURS", 0x04F9, ClassName = "World")]
         public static void SetExtraColors(int color, bool fade)
@@ -342,7 +342,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x04F9, color, fade);
         }
 
-        /// <summary>Multiplica la densidad de peatones que genera el juego. 0 corta la generacion de peds.</summary>
+        /// <summary>Multiplica la densidad de peatones que genera el juego. Un valor de 1 mantiene la densidad normal, los valores menores la reducen y 0 corta por completo la generación de peds. Se usa para dejar una calle desierta, simular una multitud o aligerar una escena con muchos personajes. Es un ajuste global; no elimina los peds que ya están en el mundo, para eso usa ClearAreaOfChars.</summary>
         /// <param name="multiplier">Factor de densidad (1 = normal).</param>
         [Sanny("SET_PED_DENSITY_MULTIPLIER", 0x03DE, ClassName = "World")]
         public static void SetPedDensityMultiplier(float multiplier)
@@ -350,7 +350,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03DE, multiplier);
         }
 
-        /// <summary>Fija el evento especial de esta noche (mensaje del scrollbar de la radio).</summary>
+        /// <summary>Fija el evento especial de la noche actual, que el juego muestra en el mensaje del scrollbar de la radio. El evento se elige con ScrollbarMessage y no cambia el clima ni el tráfico por sí mismo. Se usa para ambientar una misión, anunciar un concierto o dar contexto a una noche concreta. Es un ajuste de presentación: si quieres consecuencias en el mundo, tendrás que activarlas aparte.</summary>
         /// <param name="scrollbarMessage">Evento a mostrar.</param>
         [Sanny("SET_TONIGHTS_EVENT", 0x054D, ClassName = "World")]
         public static void SetTonightsEvent(ScrollbarMessage scrollbarMessage)
@@ -358,7 +358,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x054D, scrollbarMessage);
         }
 
-        /// <summary>Muestra u oculta el objeto más cercano de ese modelo dentro del radio. Sirve para abrir o cerrar puertas y ventanas decorativas.</summary>
+        /// <summary>Muestra u oculta el objeto más cercano de un modelo dentro del radio indicado, respecto al punto (x, y, z). Se usa para abrir o cerrar puertas y ventanas decorativas, o para hacer aparecer y desaparecer detalles del escenario. El modelo debe estar cargado y el radio limita la búsqueda, así que si no hay ningún objeto de ese tipo no se verá ningún cambio. Actúa sobre el más cercano, no sobre todos los de la zona.</summary>
         /// <param name="x">Coordenada X del mundo.</param>
         /// <param name="y">Coordenada Y del mundo.</param>
         /// <param name="z">Coordenada Z del mundo (altura).</param>
@@ -371,7 +371,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0363, x, y, z, radius, modelId.Id, state);
         }
 
-        /// <summary>Sustituye el edificio más cercano de un modelo por otro dentro del radio, por ejemplo para pasar de una casa normal a una quemada.</summary>
+        /// <summary>Sustituye el edificio más cercano de un modelo por otro dentro del radio indicado, por ejemplo para pasar de una casa normal a una quemada. fromModelId es el modelo actual y toModelId el que se coloca en su lugar. Se usa para mostrar el resultado de una misión, cambiar el aspecto de un barrio o preparar una escena de destrucción. Actúa sobre el edificio más cercano al punto, no sobre todos los de la zona.</summary>
         /// <param name="x">Coordenada X del mundo.</param>
         /// <param name="y">Coordenada Y del mundo.</param>
         /// <param name="z">Coordenada Z del mundo (altura).</param>
@@ -384,7 +384,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03B6, x, y, z, radius, fromModelId.Id, toModelId.Id);
         }
 
-        /// <summary>Pausa o reanuda el procesamiento del mundo (IA, fisica, trafico). No pausa el render ni los scripts.</summary>
+        /// <summary>Pausa o reanuda el procesamiento del mundo, que incluye la IA, la física y el tráfico. Con true el mundo vuelve a actualizarse; con false queda congelado, aunque el render y los scripts siguen funcionando. Se usa para congelar una escena, preparar una captura o evitar que el tráfico interfiera en una cutscene. No detiene el juego: los scripts siguen ejecutándose y el mundo solo deja de simularse.</summary>
         /// <param name="state">true para procesar; false para congelar.</param>
         [Sanny("SWITCH_WORLD_PROCESSING", 0x03B7, ClassName = "World")]
         public static void SwitchProcessing(bool state)
@@ -392,7 +392,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03B7, state);
         }
 
-        /// <summary>Activa o desactiva la generacion de basura y hojas del suelo.</summary>
+        /// <summary>Activa o desactiva la generación de basura y hojas del suelo. Con true el juego vuelve a poblar las calles con residuos ambientales; con false deja de generarlos. Se usa para limpiar visualmente una zona, ambientar un barrio cuidado o reducir el ruido visual en una escena. Controla la generación ambiental; para panfletos concretos está AddPornLeafletToRubbish.</summary>
         /// <param name="state">true para activar.</param>
         [Sanny("SWITCH_RUBBISH", 0x03AD, ClassName = "World")]
         public static void SwitchRubbish(bool state)
@@ -400,9 +400,9 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x03AD, state);
         }
 
-        /// <summary>Desbloquea las puertas de todos los coches dentro del area 2D indicada.</summary>
-        /// <param name="leftBottomX">Esquina minima X.</param>
-        /// <param name="leftBottomY">Esquina minima Y.</param>
+        /// <summary>Desbloquea las puertas de todos los coches que estén dentro del área rectangular 2D indicada. No abre las puertas ni mete o saca ocupantes: solo elimina el bloqueo para que puedan abrirse. Se usa en misiones de aparcamiento, valet o cuando el jugador debe poder entrar en varios coches de una zona. Para un coche concreto conviene usar su propio handle y los métodos curados de puertas.</summary>
+        /// <param name="leftBottomX">Esquina mínima X.</param>
+        /// <param name="leftBottomY">Esquina mínima Y.</param>
         /// <param name="topRightX">Esquina maxima X.</param>
         /// <param name="topRightY">Esquina maxima Y.</param>
         [Sanny("UNLOCK_ALL_CAR_DOORS_IN_AREA", 0x0591, ClassName = "World")]

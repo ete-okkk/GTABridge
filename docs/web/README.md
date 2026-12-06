@@ -29,7 +29,7 @@ clases.
 docs/web/
 ├── index.html                 <- shell; aquí se registran los <script> de cada página
 ├── assets/
-│   ├── css/style.css          <- tema oscuro (acentos rosa/cian)
+│   ├── css/style.css          <- tema oscuro monocromo (documentación clásica)
 │   └── js/
 │       ├── core.js            <- registro de páginas + helpers (Docs.code, Docs.csharp...)
 │       ├── highlight.js       <- resaltado de C# (tokenizador propio)
@@ -106,3 +106,10 @@ Los bloques de código se escriben con `Docs.csharp`, `Docs.bash`, `Docs.text` o
 - `/` — enfoca la búsqueda.
 - `Esc` — cierra la búsqueda.
 - El botón **Copiar** aparece al pasar el ratón por un bloque de código.
+
+## Portada y orden de páginas
+
+La URL sin hash muestra la página `home` (`content/home.js`), que es la presentación de la
+documentación. El id se declara en `core.js` como `Docs.homeId`; si la página no existe, `app.js`
+cae a la primera registrada. Para cambiar la portada, edita `home.js` o apunta `Docs.homeId` a otro
+id.

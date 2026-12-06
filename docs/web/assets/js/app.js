@@ -60,7 +60,8 @@
     var at = h.indexOf('@');
     var id = at >= 0 ? h.slice(0, at) : h;
     var anchor = at >= 0 ? h.slice(at + 1) : '';
-    return { id: id || (Docs.pages[0] && Docs.pages[0].id), anchor: anchor };
+    var fallback = (Docs.homeId && Docs.byId(Docs.homeId)) ? Docs.homeId : (Docs.pages[0] && Docs.pages[0].id);
+    return { id: id || fallback, anchor: anchor };
   }
 
   function render(id, anchor) {

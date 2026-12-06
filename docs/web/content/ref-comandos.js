@@ -16,9 +16,9 @@ enums, <code>Wait</code> y limpieza automática.</p>
   <span class="callout-title">Cobertura</span>
   <b>828</b> comandos con clase, <b>810</b> con wrapper (<b>637</b> generados + <b>173</b> curados),
   <b>90</b> marcados <code>Verified</code> con log de partida y <b>18</b> excluidos con motivo. Los
-  <b>637</b> wrappers generados tienen descripción propia (resumen, parámetros y retorno) en el
-  IntelliSense y en la <a href="#/api-index">referencia API</a>. El catálogo completo está en
-  <code>docs/comandos-vc.md</code>; la guía larga, en
+  <b>637</b> wrappers generados tienen descripción propia (resumen de tres o cuatro frases, parámetros
+  y retorno) en el IntelliSense y en la <a href="#/api-index">referencia API</a>. El catálogo completo
+  está en <code>docs/comandos-vc.md</code>; la guía larga, en
   <a href="https://github.com/ete-okkk/GTABridge/blob/master/docs/comandos-gameplay.md"
      target="_blank" rel="noopener">docs/comandos-gameplay.md</a>.
 </div>
@@ -89,6 +89,12 @@ public sealed class MiMision : Script
 </table>
 
 <h2>Ped (Char)</h2>
+<p><code>Ped</code> es cualquier personaje: el jugador, un peatón, un policía o un actor de misión.
+Se crea con <code>Ped.Create</code> después de pedir su modelo, o se obtiene de
+<code>Player.Local.Ped</code>, de <code>Car.Driver</code> o con <code>Ped.FromHandle</code>. El
+handle pertenece al pool de peds y puede morir si el juego lo recicla, así que comprueba
+<code>Exists</code> antes de una tanda de llamadas. La clase cubre tareas de IA, salud y armadura,
+armas, animaciones, relaciones y condiciones de área o estado.</p>
 ${Docs.csharp`
 yield return Streaming.LoadModel(Model.Male01);
 Ped actor = Ped.Create(Model.Male01, Player.Local.Position, 90f);
@@ -112,6 +118,11 @@ if (!actor.Exists) { /* el juego lo reciclo */ }
 </div>
 
 <h2>Car</h2>
+<p><code>Car</code> es un vehículo: coche, moto, barco, helicóptero, avión, tanque o RC.
+<code>Car.Create</code> elige la subclase nativa correcta según el <code>.ide</code>; no imites
+<code>CREATE_CAR</code> con <code>CAutomobile</code> o el juego revienta. El handle es del pool de
+vehículos y puede morir si explota o el streaming lo recicla. Aquí están posición y rumbo, salud y
+daños, pintura, tareas de conducción, ocupantes, puertas, sirena y variantes del modelo.</p>
 ${Docs.csharp`
 yield return Streaming.LoadModel(Model.Infernus);
 Car coche = Car.Create(Model.Infernus, Player.Local.Position, 90f);
@@ -127,6 +138,12 @@ tanque). No imites <code>CREATE_CAR</code> con <code>CAutomobile</code>. Comando
 <code>GetDriver</code>, <code>GetNumberOfPassengers</code>.</p>
 
 <h2>Player</h2>
+<p><code>Player</code> es el jugador 0 (<code>Player.Local</code>) o el 1 (<code>Player.From(1)</code>).
+La mayoría de métodos comprueban <code>Game.IsPlaying</code> y no hacen nada en el menú o durante la
+muerte, así que puedes llamarlos desde <code>OnTick</code> sin comprobar el estado a cada frame.
+Cubre dinero, salud, armadura, buscado, armas, posición, vehículo actual y los estados que el HUD
+muestra del jugador. Para operaciones que no tienen versión de jugador, conviértelo con
+<code>Player.Ped</code>.</p>
 ${Docs.csharp`
 Player.Local.AddMoney(5000);
 Player.Local.SetWantedLevel(3);
@@ -146,6 +163,13 @@ sobre el temporal.</p>
 <code>MakeFireProof</code>, <code>SetFreeHealthCare</code>.</p>
 
 <h2>World, Text y Hud</h2>
+<p><code>World</code> reúne los cambios globales que no pertenecen a una entidad: clima, hora,
+densidad de tráfico, altura del suelo, explosiones, fuegos y limpieza de áreas. <code>Text</code> es
+el sistema de mensajes del juego y acepta tanto claves GXT de 7 caracteres como texto libre; este
+último pasa por un buffer nativo persistente, así que el juego nunca se queda con un puntero a un
+<code>string</code> temporal. <code>Hud</code> es el resto de la interfaz: radar, temporizadores,
+contadores, ayuda, rectángulos, sprites, widescreen y parpadeos. Los tres son estáticos y se llaman
+por tipo, sin crear nada.</p>
 ${Docs.csharp`
 World.SetWeather(Weather.Sunny);
 World.Explosion(pos, ExplosionType.Rocket);
@@ -160,6 +184,13 @@ puntero a un <code>string</code> temporal. <code>Hud</code> tiene radar, tempori
 contadores, rectángulos, sprites, widescreen y parpadeos.</p>
 
 <h2>Streaming: pedir, esperar, crear</h2>
+<p>El streaming no es automático en esta capa: pides el modelo, esperas y creas.
+<code>Streaming.LoadModel</code> devuelve un <code>Wait</code> que se compone con
+<code>yield return</code>, de modo que el script se pausa sin bloquear el juego. Si creas una
+entidad sin pedir su modelo antes, <code>Ped.Create</code>, <code>Car.Create</code> o
+<code>MapObject.Create</code> lanzan <code>GameplayException.ModelNotLoaded</code>. Además de
+modelos, aquí se cargan colisiones, interiores, animaciones IFP y modelos especiales de cutscene;
+libera con <code>MarkModelAsNoLongerNeeded</code> o deja que lo haga el <code>MissionScope</code>.</p>
 ${Docs.csharp`
 yield return Streaming.LoadModel(Model.Infernus);   // pide, bombea y espera
 var coche = Car.Create(Model.Infernus, pos, 90f);
@@ -170,6 +201,12 @@ Streaming.MarkModelAsNoLongerNeeded(Model.Infernus);
 <code>Streaming.Pump</code> existe, pero es bloqueante: no lo uses cada frame.</p>
 
 <h2>Un menú con ratón: UiMode</h2>
+<p><code>UiMode</code> es un scope que libera el cursor, bloquea la cámara y el disparo y deja que tu
+menú reciba clics sin que el jugador se mueva. Es anidable, se cierra solo con
+<code>MissionScope</code>, carga, muerte o Busted, y fuera de partida devuelve un scope inerte, así
+que puedes usarlo siempre con <code>using</code>. Para leer los clics, combina
+<code>Game.Mouse</code> con tu propio dibujo en <code>GameEvents.DrawHud</code>; el ejemplo
+<a href="#/ejemplo-modular">PluginModular</a> tiene un menú completo con persistencia.</p>
 ${Docs.csharp`
 using (UiMode.Begin())   // cursor visible, cámara y disparo bloqueados
 {

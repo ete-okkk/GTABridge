@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public readonly partial struct Sphere
     {
-        /// <summary>Crea una esfera de deteccion invisible. Se usa para comprobar si el jugador entra en un radio.</summary>
+        /// <summary>Crea una esfera de detección invisible en una posición y con un radio, y devuelve su handle Sphere. No es una esfera visible: sirve para comprobar si el jugador entra en ese volumen. Se usa en misiones para disparar eventos al acercarse a un punto. El MissionScope la registra para eliminarla al cerrar el ámbito.</summary>
         /// <param name="x">Centro X.</param>
         /// <param name="y">Centro Y.</param>
         /// <param name="z">Centro Z.</param>
@@ -24,11 +24,11 @@ namespace GTABridge.Gameplay
             return handle;
         }
 
-        /// <summary>Dibuja una esfera de depuracion en el mundo.</summary>
+        /// <summary>Dibuja una esfera de depuración visible en el mundo, con centro y diámetro. Es una ayuda para ver limites y radios, no una esfera de detección: no dispara eventos ni se puede consultar. Se usa durante el desarrollo para comprobar el radio de un trigger o de un área de misión. Conviene quitarla de la versión final del mod.</summary>
         /// <param name="x">Centro X.</param>
         /// <param name="y">Centro Y.</param>
         /// <param name="z">Centro Z.</param>
-        /// <param name="diameter">Diametro.</param>
+        /// <param name="diameter">Diámetro.</param>
         [Sanny("DRAW_SPHERE", 0x03A1, ClassName = "Sphere")]
         public static void Draw(float x, float y, float z, float diameter)
         {

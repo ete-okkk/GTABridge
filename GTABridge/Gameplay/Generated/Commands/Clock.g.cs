@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Clock
     {
-        /// <summary>Milisegundos desde que arranco la partida. Es el reloj que usan las misiones; no salta al cargar.</summary>
+        /// <summary>Devuelve el tiempo de juego en milisegundos desde que arrancó la partida. Es el reloj que usan las misiones para medir esperas y plazos, no el reloj del sistema. Puede retroceder al cargar una partida o empezar una nueva, así que no sirve para medir intervalos que crucen una carga; para eso el SDK usa un reloj monótono interno. Se compara guardando una lectura previa y restando.</summary>
         /// <returns>Tiempo de juego en milisegundos.</returns>
         [Sanny("GET_GAME_TIMER", 0x01BD, ClassName = "Clock")]
         public static int GetGameTimer()
@@ -18,7 +18,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Minutos que faltan para llegar a la hora indicada.</summary>
+        /// <summary>Calcula cuántos minutos de juego faltan para llegar a una hora y unos minutos concretos. Recibe la hora objetivo entre 0 y 23 y los minutos entre 0 y 59, y devuelve la diferencia en minutos, teniendo en cuenta el cambio de día. Se usa para programar eventos, cierres de tienda o condiciones horarias de una misión. No modifica el reloj; solo calcula la distancia.</summary>
         /// <param name="hours">Hora objetivo (0-23).</param>
         /// <param name="minutes">Minuto objetivo (0-59).</param>
         [Sanny("GET_MINUTES_TO_TIME_OF_DAY", 0x00C1, ClassName = "Clock")]
@@ -28,7 +28,7 @@ namespace GTABridge.Gameplay
             return ScriptCall.IntAt(locals, 0);
         }
 
-        /// <summary>Devuelve la hora y los minutos actuales del reloj del juego.</summary>
+        /// <summary>Obtiene la hora y los minutos actuales del reloj del juego mediante dos parámetros de salida. La hora va de 0 a 23 y los minutos de 0 a 59; es el reloj que avanza con la partida y afecta a la iluminación. Se usa para condiciones como abrir un negocio solo de noche o comprobar si ha amanecido. No cambia la hora; para eso está SetTimeOfDay.</summary>
         /// <param name="hours">Recibe la hora (0-23).</param>
         /// <param name="minutes">Recibe los minutos (0-59).</param>
         [Sanny("GET_TIME_OF_DAY", 0x00BF, ClassName = "Clock")]
@@ -39,7 +39,7 @@ namespace GTABridge.Gameplay
             minutes = ScriptCall.IntAt(locals, 1);
         }
 
-        /// <summary>Fija la hora del reloj del juego. Afecta a la iluminacion y a los horarios de las misiones.</summary>
+        /// <summary>Fija la hora y los minutos del reloj del juego. El cambio afecta a la iluminación, al cielo y a los horarios que consultan la hora, como las misiones o los negocios. Se usa para preparar una escena nocturna, forzar un amanecer o sincronizar una cutscene con una hora concreta. No avanza el tiempo por sí solo: el reloj sigue corriendo desde el nuevo valor.</summary>
         /// <param name="hours">Hora (0-23).</param>
         /// <param name="minutes">Minutos (0-59).</param>
         [Sanny("SET_TIME_OF_DAY", 0x00C0, ClassName = "Clock")]

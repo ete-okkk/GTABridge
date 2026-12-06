@@ -9,8 +9,8 @@ namespace GTABridge.Gameplay
 {
     public static partial class Zone
     {
-        /// <summary>Define que coches civiles genera una zona de navegacion segun la hora. Es una tabla de 11 modelos por zona.</summary>
-        /// <param name="zone">Zona de navegacion.</param>
+        /// <summary>Define la tabla de coches civiles que una zona de navegación genera de día o de noche. Recibe la zona como NavZoneKey, la franja horaria y once identificadores de modelo para las categorias normales, pobres, ricos, ejecutivos, trabajadores, grandes, taxi, ciclomotor, moto y dos tipos de barco. Se usa para cambiar el tráfico de una zona en una misión o en un total conversion. Afecta a la generación futura, no a los coches que ya están en la calle.</summary>
+        /// <param name="zone">Zona de navegación.</param>
         /// <param name="dayOrNight">Franja horaria.</param>
         [Sanny("SET_ZONE_CIVILIAN_CAR_INFO", 0x04EC, ClassName = "Zone")]
         public static void SetCivilianCarInfo(NavZoneKey zone, DayOrNight dayOrNight, int normal, int poor, int rich, int exec, int worker, int big, int taxi, int moped, int motorbike, int leisureBoat, int workerBoat)

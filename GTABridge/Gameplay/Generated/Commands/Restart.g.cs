@@ -9,7 +9,7 @@ namespace GTABridge.Gameplay
 {
     public static partial class Restart
     {
-        /// <summary>Anade un punto de reaparicion de hospital.</summary>
+        /// <summary>Anade un punto de reaparición de hospital, con coordenadas y rumbo en grados. Cuando el jugador muere, el juego elige uno de los puntos registrados y lo coloca allí. Se usa en misiones que crean o reubican hospitales, o para controlar dónde reaparece el jugador tras un Wasted. No sustituye al punto por defecto: se suma a la lista de puntos de reaparición que usa el juego.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -20,7 +20,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x016C, x, y, z, heading);
         }
 
-        /// <summary>Anade un punto de reaparicion de comisaria.</summary>
+        /// <summary>Anade un punto de reaparición de comisaría, con coordenadas y rumbo en grados. Tras ser detenido, el jugador aparece en uno de los puntos de policía registrados. Se usa cuando una misión necesita controlar la salida de la comisaría o añadir una nueva. Igual que el hospital, se suma a la lista existente y el juego elige entre ellos.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
@@ -31,7 +31,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x016D, x, y, z, heading);
         }
 
-        /// <summary>Fuerza el proximo punto de reaparicion (el siguiente Wasted o Busted).</summary>
+        /// <summary>Fuerza el punto de reaparición del próximo Wasted o Busted, con coordenadas y rumbo en grados. A diferencia de los puntos añadidos a la lista, este se usa una sola vez y tiene prioridad sobre la elección normal. Se usa en misiones con checkpoints o para dejar al jugador cerca del objetivo tras morir. Se cancela con Restart.CancelOverride si ya no hace falta.</summary>
         /// <param name="x">Coordenada X.</param>
         /// <param name="y">Coordenada Y.</param>
         /// <param name="z">Coordenada Z.</param>
