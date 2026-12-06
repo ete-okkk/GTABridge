@@ -300,6 +300,8 @@ a:hover { text-decoration: underline; }
 .muted { color: var(--text-mute); }
 .small { font-size: 13px; }
 .section-intro { color: var(--text-dim); max-width: 76ch; }
+/* Pie de página con el enlace al espejo en Markdown (generado en CI). */
+.md-link { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border); }
 
 kbd {
   font-family: var(--mono);

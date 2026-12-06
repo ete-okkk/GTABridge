@@ -7,8 +7,9 @@ van dentro de la carpeta (`assets/fonts/`), así que no hace falta conexión ni 
 ## Publicación
 
 Cada push a `master` publica esta carpeta en **GitHub Pages** (`.github/workflows/pages.yml`), que
-regenera antes `content/api-data.js` desde el código C#. Eso permite seguir editando estilos y
-páginas sin tocar el workflow: el siguiente push reconstruye el sitio.
+regenera antes `content/api-data.js` desde el código C# y el espejo en texto (`llms.txt`,
+`llms-full.txt`, `md/`). Eso permite seguir editando estilos y páginas sin tocar el workflow: el
+siguiente push reconstruye el sitio.
 
 - URL: `https://ete-okkk.github.io/GTABridge/`
 - Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). En un repo público
@@ -42,9 +43,13 @@ docs/web/
 ├── content/
 │   ├── api-data.js            <- GENERADO en CI/local (gitignored; no editar a mano)
 │   └── *.js                   <- una página de contenido por fichero
+├── llms.txt                   <- GENERADO: índice para IA (gitignored)
+├── llms-full.txt              <- GENERADO: toda la guía en un fichero (gitignored)
+├── md/                        <- GENERADO: espejo en Markdown (gitignored)
 ├── api.json                   <- instantánea de la API (commiteada; la CI comprueba que está al día)
 └── tools/
-    └── gen-api.js             <- genera content/api-data.js y api.json desde el código C#
+    ├── gen-api.js             <- genera content/api-data.js y api.json desde el código C#
+    └── gen-text.js            <- genera llms.txt, llms-full.txt y md/ (lectores sin JS)
 ```
 
 ## Tema y tipografía
@@ -64,6 +69,37 @@ sustituye los `.woff2`, actualiza el CSS y conserva las licencias OFL (ver
 
 Todo lo que hay que tocar vive en `:root` dentro de `style.css`: `--bg`, `--panel`, `--border`,
 `--text`, `--accent` y las familias `--serif`, `--sans`, `--mono`.
+
+## Documentación en texto (sin JavaScript)
+
+La web es una SPA con rutas por hash (`#/quickstart`): un lector que no ejecuta JavaScript recibe
+el shell vacío. Para que la documentación se pueda leer con `curl`, desde un crawler o desde un
+chatbot (ChatGPT, Gemini…), `tools/gen-text.js` genera un **espejo en texto** con las mismas
+fuentes:
+
+```
+node docs/web/tools/gen-text.js
+```
+
+Salidas (no se commitean; las reconstruye la CI antes de publicar):
+
+| Salida | Para qué |
+|---|---|
+| `llms.txt` | Índice corto con enlaces absolutos (convención [llms.txt](https://llmstxt.org)). |
+| `llms-full.txt` | Toda la guía en un solo fichero (~135 KB): una URL que cabe en un chat. |
+| `md/<id>.md` | Una página por tema, una por cada `content/*.js`. |
+| `md/api-index.md` + `md/api/<Tipo>.md` | Referencia API: los 446 tipos, uno por fichero, con firmas, parámetros y offsets. |
+| `md/docs/*.md` | Copia de `docs/*.md` (las guías internas del repositorio). |
+
+La lista de páginas se lee de los `<script src="content/…">` de `index.html`: si añades una página
+allí, aparece también aquí sin tocar el generador. Los enlaces `#/id` se reescriben a
+`md/id.md`, y los `#/Tipo` de la API a `md/api/Tipo.md`.
+
+Cada página de la web muestra al final un enlace **«Ver esta página como Markdown»** que apunta a
+ese espejo.
+
+La raíz pública de los enlaces absolutos se puede cambiar con `GTABRIDGE_DOCS_BASE` (por ejemplo,
+si el sitio se aloja en otro dominio).
 
 ## Referencia API (por clase)
 

@@ -66,6 +66,9 @@ jobs:
             git --no-pager diff --stat --ignore-cr-at-eol -- docs/web
             exit 1
           }
+          # Espejo en texto (llms.txt, llms-full.txt, md/): no se commitea, pero se
+          # genera aqui para validar el conversor y para que viaje en el artifact api-site.
+          node docs/web/tools/gen-text.js
 
       # La web se publica como artifact descargable en cada run; pages.yml la publica en
       # GitHub Pages cuando el repo es publico.

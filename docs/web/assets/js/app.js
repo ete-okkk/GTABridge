@@ -64,6 +64,24 @@
     return { id: id || fallback, anchor: anchor };
   }
 
+  /* Enlace al espejo en Markdown de la página (tools/gen-text.js). Es lo que
+     permite a un chatbot o a un crawler leer la página sin ejecutar JS. */
+  function addMarkdownLink(page) {
+    if (!page || !page.id) return;
+    var href;
+    if (page.api) href = page.id === 'api-index' ? 'md/api-index.md' : 'md/api/' + page.id + '.md';
+    else href = 'md/' + page.id + '.md';
+    var art = contentEl.querySelector('.doc');
+    if (!art) return;
+    var p = document.createElement('p');
+    p.className = 'muted small md-link';
+    var a = document.createElement('a');
+    a.href = href;
+    a.textContent = 'Ver esta página como Markdown';
+    p.appendChild(a);
+    art.appendChild(p);
+  }
+
   function render(id, anchor) {
     var page = Docs.byId(id) || Docs.pages[0];
     if (!page) {
@@ -72,6 +90,7 @@
       return;
     }
     contentEl.innerHTML = '<article class="doc">' + page.body + '</article>';
+    addMarkdownLink(page);
     Docs.highlightAll(contentEl);
     wrapTables();
     bindCopyButtons();

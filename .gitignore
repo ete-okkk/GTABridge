@@ -7,6 +7,13 @@
 # despliegue de GitHub Pages. api.json si se commitea (es la instantanea que valida la CI).
 docs/web/content/api-data.js
 
+# Espejo en texto de la documentacion (docs/web/tools/gen-text.js): llms.txt,
+# llms-full.txt y md/. Se reconstruye en CI sobre las mismas fuentes de la web;
+# no se commitea para no duplicar contenido ni ensuciar los diffs.
+docs/web/llms.txt
+docs/web/llms-full.txt
+docs/web/md/
+
 # Overrides locales del build (rutas de la maquina). Ver local.props.example.
 local.props
 
