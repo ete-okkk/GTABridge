@@ -799,10 +799,14 @@ function renderApiType(t, byName) {
     out.push('');
   }
 
+  /* Métodos antes que propiedades: en los wrappers del juego las propiedades
+     son acceso a campos (cientos en Ped/Car) y lo que se busca en la
+     referencia suele ser la firma de un método. Así las firmas caen en la
+     primera parte cuando el tipo se pagina. */
   const sections = [
     ['Constructores', 'constructor'],
-    ['Propiedades', 'property'],
     ['Métodos', 'method'],
+    ['Propiedades', 'property'],
     ['Campos', 'field'],
     ['Eventos', 'event'],
     ['Delegados', 'delegate']

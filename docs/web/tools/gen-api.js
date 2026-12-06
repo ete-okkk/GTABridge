@@ -763,14 +763,27 @@ function main() {
 
   all.sort((a, b) => a.name.localeCompare(b.name));
 
-  // Deduplica miembros repetidos (mismo tipo + nombre + nº de parámetros)
+  // Deduplica miembros repetidos entre ficheros partial. La clave es la firma
+  // completa, no el número de parámetros: SpawnVehicle(string) y
+  // SpawnVehicle(Model) tienen los dos uno y son sobrecargas distintas.
   for (const t of all) {
     const seen = new Set();
     t.members = t.members.filter(m => {
-      const k = m.kind + '|' + m.name + '|' + ((m.params && m.params.length) || 0);
+      const k = m.kind + '|' + m.name + '|' +
+        String(m.sig || '').replace(/\s+/g, ' ').trim();
       if (seen.has(k)) return false;
       seen.add(k); return true;
     });
+  }
+
+  // Orden alfabético dentro del tipo. Los partials se fusionan al final y, sin
+  // esto, los miembros de la fachada (Ped.Create, Game.SpawnVehicle…) quedaban
+  // detrás de cientos de wrappers y una página partida los escondía en la
+  // parte 4. Con orden alfabético, las sobrecargas quedan juntas y localizables.
+  for (const t of all) {
+    t.members.sort((a, b) =>
+      String(a.name).localeCompare(String(b.name), 'en') ||
+      String(a.sig || '').localeCompare(String(b.sig || ''), 'en'));
   }
 
   // Descripciones automáticas para lo que no tenga doc XML

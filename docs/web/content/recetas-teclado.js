@@ -37,6 +37,16 @@ public class MiPlugin : VCPlugin
 }
 `}
 
+<div class="callout info">
+<span class="callout-title">Dos formas válidas</span>
+<p>Arriba está el <b>estilo clásico</b>: hereda de <code>VCPlugin</code> y se suscribe a
+<code>GameTicking</code>. Para mods nuevos se recomienda el estilo del
+<a href="#/tutorial-plugin">tutorial</a>: <code>VCPlugin, IPlugin</code> con
+<code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code>, que el loader llama sin que tengas
+que enganchar nada. No mezcles las dos en la misma clase. <code>PluginInfo.Id</code> es opcional:
+si falta, se usa el nombre de la clase.</p>
+</div>
+
 <h2>Reglas de las teclas</h2>
 <table>
   <thead><tr><th>Tecla</th><th>Uso típico</th></tr></thead>
