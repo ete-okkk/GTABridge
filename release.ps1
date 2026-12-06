@@ -223,14 +223,26 @@ try {
     $loaderAsset = Join-Path $outDir "GTABridgeLoader.asi"
     Copy-Item $prebuiltLoader $loaderAsset -Force
 
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    Add-Type -AssemblyName System.IO.Compression
     $zip = Join-Path $outDir "GTABridge.VC-$Version.zip"
     if (Test-Path $zip) { Remove-Item $zip -Force }
-    Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip
+
+    # Zip con separadores '/' (no '\'): Windows Explorer, 7-Zip y Linux/macOS lo leen igual.
+    $zipStream = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in Get-ChildItem $stage -Recurse -File) {
+            $relative = $file.FullName.Substring($stage.Length).TrimStart([char[]]@('\', '/')) -replace '\\', '/'
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipStream, $file.FullName, $relative) | Out-Null
+        }
+    }
+    finally {
+        $zipStream.Dispose()
+    }
     Remove-Item $stage -Recurse -Force
 
     # Comprobacion del contrato del zip: loader en la raiz, runtime en GTABridge\ y
     # ni un solo plugin de fabrica.
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
     try {
         $entries = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
