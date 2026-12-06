@@ -11,6 +11,7 @@ docs/web/content/api-data.js
 # llms-full.txt y md/. Se reconstruye en CI sobre las mismas fuentes de la web;
 # no se commitea para no duplicar contenido ni ensuciar los diffs.
 docs/web/llms.txt
+docs/web/llms-core.txt
 docs/web/llms-full.txt
 docs/web/md/
 

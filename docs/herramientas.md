@@ -20,7 +20,7 @@
 | `tools/Generator/` | Genera `GTABridge/Generated/ViceCity` desde `tools/Generator/spec/*.json`. `--check` en CI. |
 | `tools/CommandGen/` | Genera el catálogo de `GTABridge.Gameplay` (tabla de 1.436 nativos, enums, modelos, zonas, GXT, documentación y `coverage.json`). `--check` y `--self-test` en CI. |
 | `docs/web/tools/gen-api.js` | Genera `docs/web/api.json` y `docs/web/content/api-data.js` desde el código C#. `node docs\web\tools\gen-api.js`. |
-| `docs/web/tools/gen-text.js` | Genera el espejo en texto de la web (`llms.txt`, `llms-full.txt`, `md/`) para lectores sin JavaScript y agentes de IA. `node docs\web\tools\gen-text.js`. |
+| `docs/web/tools/gen-text.js` | Genera el espejo en texto de la web (`llms.txt`, `llms-core.txt`, `llms-full.txt`, `md/`) para lectores sin JavaScript y agentes de IA; los ficheros que no caben en una lectura de URL se parten. `node docs\web\tools\gen-text.js`. |
 
 ## GTABridge Studio
 

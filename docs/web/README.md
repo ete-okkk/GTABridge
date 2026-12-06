@@ -44,6 +44,7 @@ docs/web/
 │   ├── api-data.js            <- GENERADO en CI/local (gitignored; no editar a mano)
 │   └── *.js                   <- una página de contenido por fichero
 ├── llms.txt                   <- GENERADO: índice para IA (gitignored)
+├── llms-core.txt              <- GENERADO: lo esencial, una sola lectura (gitignored)
 ├── llms-full.txt              <- GENERADO: toda la guía en un fichero (gitignored)
 ├── md/                        <- GENERADO: espejo en Markdown (gitignored)
 ├── api.json                   <- instantánea de la API (commiteada; la CI comprueba que está al día)
@@ -83,13 +84,23 @@ node docs/web/tools/gen-text.js
 
 Salidas (no se commitean; las reconstruye la CI antes de publicar):
 
-| Salida | Para qué |
-|---|---|
-| `llms.txt` | Índice corto con enlaces absolutos (convención [llms.txt](https://llmstxt.org)). |
-| `llms-full.txt` | Toda la guía en un solo fichero (~135 KB): una URL que cabe en un chat. |
-| `md/<id>.md` | Una página por tema, una por cada `content/*.js`. |
-| `md/api-index.md` + `md/api/<Tipo>.md` | Referencia API: los 446 tipos, uno por fichero, con firmas, parámetros y offsets. |
-| `md/docs/*.md` | Copia de `docs/*.md` (las guías internas del repositorio). |
+| Salida | Tamaño | Para qué |
+|---|---|---|
+| `llms.txt` | ~10 KB | Índice con enlaces absolutos y el tamaño de cada página (convención [llms.txt](https://llmstxt.org)). |
+| `llms-core.txt` | ~11 KB | Lo esencial en una sola lectura (reglas duras y recetas), para un chat que solo puede leer una URL. |
+| `llms-full.txt` | ~136 KB | Toda la guía en un fichero, para agentes con acceso al fichero (Cursor, Claude Code). Un lector de URL lo cortará. |
+| `md/<id>.md` | 2–11 KB | Una página por tema, una por cada `content/*.js`. |
+| `md/api-index.md` | ~7 KB | Los 446 tipos, solo nombres. |
+| `md/api/<Tipo>.md` | 1–12 KB | Un tipo por fichero, con firmas, parámetros y offsets. |
+| `md/docs/*.md` | 1–12 KB | Copia de `docs/*.md` (las guías internas del repositorio), partida si pasa del presupuesto. |
+
+Un lector de URL no se traga el fichero entero: corta por su cuenta. Medido con Gemini (2026-12)
+sobre `llms-full.txt`, entregó **13.472 caracteres** y paró en la tercera página, así que "toda la
+documentación en una URL" no sirve para un chat. El generador trabaja con un presupuesto de
+**12 KB por lectura** (`FETCH_BUDGET`): `llms-core.txt` se dimensiona con él y lo que lo pasa se
+parte en `<id>.md`, `<id>-2.md`… Solo se corta entre secciones, nunca dentro de un bloque de
+código, y las tablas se reparten repitiendo la cabecera. Los tipos de la API que se parten se
+listan en `llms.txt`. Las páginas de `llms-core.txt` se eligen en `CORE_PAGES`.
 
 La lista de páginas se lee de los `<script src="content/…">` de `index.html`: si añades una página
 allí, aparece también aquí sin tocar el generador. Los enlaces `#/id` se reescriben a

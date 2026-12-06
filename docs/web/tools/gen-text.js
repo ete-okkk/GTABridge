@@ -8,11 +8,17 @@
    tal cual:
 
      llms.txt          índice corto con enlaces (convención llms.txt)
-     llms-full.txt     toda la guía en un solo fichero (~120 KB)
-     md/<id>.md        una página por tema
-     md/api-index.md   los 446 tipos, con una línea cada uno
+     llms-core.txt     lo esencial en un fichero que cabe en una lectura
+     llms-full.txt     toda la guía en un solo fichero (~138 KB, para agentes)
+     md/<id>.md        una página por tema (partida si pasa de ~12 KB)
+     md/api-index.md   los 446 tipos, solo nombres
      md/api/<Tipo>.md  un tipo por fichero (firmas, parámetros, offsets)
      md/docs/*.md      copia de docs/*.md (guías internas del repo)
+
+   Los lectores de URL no leen un fichero entero: cortan por su cuenta. Medido
+   con Gemini en 2026-12 sobre llms-full.txt: entregó 13.472 caracteres y paró
+   justo antes de la tercera página. De ahí llms-core.txt y de ahí que ninguna
+   página de md/ pase del presupuesto de FETCH_BUDGET.
 
    Las fuentes son las de la web (index.html + content/*.js), no una segunda
    copia: la lista de ficheros de contenido se lee de index.html, así que si
@@ -37,6 +43,7 @@ const OUT_MD = path.join(WEB, 'md');
 const OUT_DOCS = path.join(OUT_MD, 'docs');
 const OUT_API = path.join(OUT_MD, 'api');
 const OUT_FULL = path.join(WEB, 'llms-full.txt');
+const OUT_CORE = path.join(WEB, 'llms-core.txt');
 const OUT_LLMS = path.join(WEB, 'llms.txt');
 
 /* Raíz pública del sitio: se usa en los enlaces absolutos de llms.txt y
@@ -47,6 +54,19 @@ const BASE = (process.env.GTABRIDGE_DOCS_BASE || 'https://ete-okkk.github.io/GTA
 /* Origen de las guías internas (docs/*.md) para que "Ver también" y las
    referencias que salen de la carpeta docs/ no se rompan al copiarlas. */
 const REPO_BLOB = 'https://github.com/ete-okkk/GTABridge/blob/master/';
+
+/* Presupuesto de una sola lectura. Un lector de URL (el "contexto de URL" de
+   un chatbot) corta por su cuenta: Gemini, en 2026-12, devolvió 13.472
+   caracteres de llms-full.txt (138 KB) y paró. Todo fichero pensado para una
+   lectura se queda por debajo, y las páginas largas se parten en
+   md/<id>.md, md/<id>-2.md, etc. */
+const FETCH_BUDGET = 12000;
+
+/* Páginas que forman llms-core.txt: lo que un chat sin acceso a ficheros
+   necesita para responder la mayoría de preguntas leyendo una sola URL. Se
+   escriben en este orden y se recortan por presupuesto, así que lo primero es
+   lo imprescindible. */
+const CORE_PAGES = ['gotchas', 'recetas-vehiculos', 'recetas-hud'];
 
 /* ------------------------------------------------------------------ utils */
 
@@ -63,6 +83,119 @@ function bytes(n) {
   if (n < 1024) return n + ' B';
   if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace('.', ',') + ' KB';
   return (n / 1024 / 1024).toFixed(2).replace('.', ',') + ' MB';
+}
+
+function sizeOf(text) {
+  return Buffer.byteLength(text, 'utf8');
+}
+
+/* Borra los .md de un directorio antes de regenerarlo: si una página deja de
+   partirse, no debe quedar su md/<id>-2.md de la ejecución anterior. */
+function clearMarkdown(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir)) {
+    if (/\.md$/i.test(f)) fs.unlinkSync(path.join(dir, f));
+  }
+}
+
+/* Parte un Markdown en trozos que quepan en una lectura. Corta entre
+   secciones y, si una sigue siendo grande, baja un nivel de encabezado
+   (## → ### → …). Si el trozo es una tabla, reparte las filas repitiendo la
+   cabecera. Nunca parte un bloque de código: si uno solo pasa del límite, se
+   queda entero y el llamador avisa. */
+function splitMarkdown(md, limit) {
+  if (md.length <= limit) return [md];
+  return splitByHeading(md, limit, 2);
+}
+
+function splitByHeading(md, limit, level) {
+  if (md.length <= limit) return [md];
+  if (level > 6) return splitTable(md, limit);
+
+  const prefix = '#'.repeat(level) + ' ';
+  const blocks = [];
+  let cur = [];
+  let fence = null;
+  for (const line of md.split('\n')) {
+    const marker = line.match(/^(`{3,})/);
+    if (!fence && line.indexOf(prefix) === 0 && cur.length) {
+      blocks.push(cur.join('\n'));
+      cur = [];
+    }
+    cur.push(line);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1] === fence) fence = null;
+    }
+  }
+  if (cur.length) blocks.push(cur.join('\n'));
+  if (blocks.length < 2) return splitByHeading(md, limit, level + 1);
+
+  const out = [];
+  let chunk = '';
+  const flush = function () {
+    if (chunk) out.push(chunk.replace(/\n+$/, ''));
+    chunk = '';
+  };
+  for (const b of blocks) {
+    if (chunk && sizeOf(chunk) + 1 + sizeOf(b) > limit) flush();
+    if (sizeOf(b) > limit) {
+      flush();
+      for (const sub of splitByHeading(b, limit, level + 1)) out.push(sub);
+      continue;
+    }
+    chunk = chunk ? chunk + '\n\n' + b : b;
+  }
+  flush();
+  return out;
+}
+
+function splitTable(md, limit) {
+  const lines = md.split('\n');
+  const out = [];
+  let cur = [];
+  let size = 0;
+  const flush = function () {
+    if (cur.length) out.push(cur.join('\n').replace(/\n+$/, ''));
+    cur = [];
+    size = 0;
+  };
+  const push = function (line) {
+    if (cur.length && size + line.length + 1 > limit) flush();
+    cur.push(line);
+    size += line.length + 1;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\|/.test(lines[i])) { push(lines[i]); continue; }
+    const rows = [];
+    while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+    i--;
+
+    /* Una tabla que cabe se deja tal cual. */
+    if (sizeOf(rows.join('\n')) <= limit) {
+      for (const row of rows) push(row);
+      continue;
+    }
+
+    /* Las dos primeras líneas son los títulos y el separador: cada trozo las
+       repite para que el Markdown siga siendo una tabla válida. La tabla
+       continúa el trozo actual: no se separa de su encabezado. */
+    const head = rows.slice(0, 2);
+    if (cur.length && cur[cur.length - 1].trim() !== '') push('');
+    for (const l of head) { cur.push(l); size += l.length + 1; }
+    for (const row of rows.slice(2)) {
+      if (size + row.length + 1 > limit) {
+        out.push(cur.join('\n').replace(/\n+$/, ''));
+        cur = head.slice();
+        size = head.reduce(function (a, l) { return a + l.length + 1; }, 0);
+      }
+      cur.push(row);
+      size += row.length + 1;
+    }
+  }
+  flush();
+  return out;
 }
 
 const ENTITIES = {
@@ -764,7 +897,9 @@ function main() {
   const mdRel = makeConverter(relResolve);
   const mdAbs = makeConverter(absResolve);
 
-  /* 1. Páginas de contenido → md/<id>.md */
+  /* 1. Páginas de contenido → md/<id>.md (partidas si no caben en una lectura) */
+  clearMarkdown(OUT_MD);
+  clearMarkdown(OUT_API);
   const rendered = [];
   for (const p of pages) {
     let body = mdRel.convert(p.body || '');
@@ -774,48 +909,83 @@ function main() {
        la misma ruta que desde md/). */
     let fullBody = mdAbs.convert(p.body || '');
     if (!/^# /m.test(fullBody)) fullBody = '# ' + p.title + '\n\n' + fullBody;
-    rendered.push({ page: p, md: body, full: fullBody });
-    write(path.join(OUT_MD, p.id + '.md'), body);
+
+    const chunks = splitMarkdown(body, FETCH_BUDGET - 220);
+    const parts = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const file = p.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
+      let text = chunks[i];
+      if (chunks.length > 1 && i === 0) {
+        text += '\n\n_(Este tema sigue en `' + p.id + '-2.md`.)_';
+      } else if (i > 0) {
+        text = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de «' + p.title +
+          '». Empieza en `' + p.id + '.md`.)_\n\n' + text;
+      }
+      if (sizeOf(text) > FETCH_BUDGET) {
+        console.warn('  aviso: ' + file + ' pasa del presupuesto (' + bytes(sizeOf(text)) + ')');
+      }
+      write(path.join(OUT_MD, file), text);
+      parts.push({ file: file, size: sizeOf(text) });
+    }
+    rendered.push({ page: p, md: body, full: fullBody, parts: parts });
   }
 
   /* 2. Referencia API → md/api/<Tipo>.md + md/api-index.md */
   let apiBytes = 0;
+  let apiIndexText = '';
+  const apiSplit = [];
   if (api) {
     const byName = {};
     for (const t of api.types) byName[t.name] = t;
     for (const t of api.types) {
       const md = renderApiType(t, byName);
-      write(path.join(OUT_API, t.id + '.md'), md);
-      apiBytes += Buffer.byteLength(md, 'utf8');
+      const chunks = splitMarkdown(md, FETCH_BUDGET - 200);
+      for (let i = 0; i < chunks.length; i++) {
+        const file = t.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
+        let text = chunks[i];
+        if (chunks.length > 1 && i === 0) {
+          text += '\n\n_(Sigue en `' + t.id + '-2.md`.)_';
+        } else if (i > 0) {
+          text = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de `' + t.name +
+            '`. Empieza en `' + t.id + '.md`.)_\n\n' + text;
+        }
+        write(path.join(OUT_API, file), text);
+        apiBytes += sizeOf(text);
+      }
+      if (chunks.length > 1) apiSplit.push({ id: t.id, parts: chunks.length });
     }
 
     const byNs = {};
     for (const t of api.types) (byNs[t.ns] = byNs[t.ns] || []).push(t);
+    /* Solo nombres: con los resúmenes el índice pasaba de 59 KB y ningún lector
+       de URL lo entrega entero. El resumen y los miembros están en
+       md/api/<Tipo>.md. */
     const idx = [];
     idx.push('# Referencia API');
     idx.push('');
-    idx.push('> ' + api.types.length + ' tipos públicos del SDK (clases, structs y enums) con sus ' +
-      'métodos, propiedades, campos, firmas, parámetros y direcciones nativas. Se genera desde el ' +
-      'código fuente. Un fichero por tipo: el nombre enlaza a `md/api/<Tipo>.md`.');
-    idx.push('');
-    idx.push('Para una duda concreta pide el fichero del tipo (por ejemplo `md/api/CFont.md`); ' +
-      'este índice solo sirve para saber qué existe.');
+    idx.push('> ' + api.types.length + ' tipos públicos del SDK (clases, structs y enums). Este ' +
+      'índice solo dice qué existe, sin enlaces: cada tipo está en `md/api/<Tipo>.md`, con la ' +
+      'firma, los parámetros y la dirección nativa. Por ejemplo `md/api/CFont.md` o ' +
+      '`md/api/CVehicle.md`.');
     idx.push('');
     for (const ns of Object.keys(byNs).sort()) {
       idx.push('## ' + ns + ' (' + byNs[ns].length + ')');
       idx.push('');
       const list = byNs[ns].slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
-      for (const t of list) {
-        idx.push('- [' + t.name + '](api/' + t.id + '.md) — ' + kindLabel(t) +
-          (t.summary ? ': ' + truncate(t.summary, 110) : ''));
-      }
+      idx.push(list.map(function (t) { return t.name; }).join(' · '));
       idx.push('');
     }
-    write(path.join(OUT_MD, 'api-index.md'), idx.join('\n'));
+    const idxText = idx.join('\n');
+    if (sizeOf(idxText) > FETCH_BUDGET) {
+      console.warn('  aviso: md/api-index.md pasa del presupuesto (' + bytes(sizeOf(idxText)) + ')');
+    }
+    write(path.join(OUT_MD, 'api-index.md'), idxText);
+    apiIndexText = idxText;
   }
 
   /* 3. Guías internas del repo → md/docs/<fichero>.md */
   const docsDir = path.join(ROOT, 'docs');
+  clearMarkdown(OUT_DOCS);
   const docsFiles = fs.readdirSync(docsDir).filter(function (f) { return /\.md$/i.test(f); }).sort();
   const docsIndex = [];
   for (const f of docsFiles) {
@@ -823,10 +993,29 @@ function main() {
     /* Los enlaces que salen de docs/ (PLAN.md, TASKS.md, AGENTS.md) apuntan al
        repositorio; el resto son relativos y siguen funcionando al copiarse. */
     text = text.replace(/\]\(\.\.\/([A-Za-z0-9_.\-]+)\)/g, '](' + REPO_BLOB + '$1)');
-    write(path.join(OUT_DOCS, f), text);
+    /* Los enlaces a ficheros que no se copian (coverage.json, imágenes) se
+       apuntan al repositorio, igual que los que salen de docs/. */
+    text = text.replace(
+      /\]\(([A-Za-z0-9_.\-]+\.(?:json|png|svg|jpe?g|gif|yml|yaml|ps1|txt))\)/g,
+      '](' + REPO_BLOB + 'docs/$1)');
+    const base = f.replace(/\.md$/i, '');
+    const chunks = splitMarkdown(text, FETCH_BUDGET - 220);
+    const parts = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const file = base + (i === 0 ? '' : '-' + (i + 1)) + '.md';
+      let part = chunks[i];
+      if (chunks.length > 1 && i === 0) {
+        part += '\n\n_(Este documento sigue en `' + base + '-2.md`.)_';
+      } else if (i > 0) {
+        part = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de `docs/' + f +
+          '`. Empieza en `' + base + '.md`.)_\n\n' + part;
+      }
+      write(path.join(OUT_DOCS, file), part);
+      parts.push({ file: file, size: sizeOf(part) });
+    }
     const titleMatch = text.match(/^#\s+(.+)$/m);
-    const title = (titleMatch ? titleMatch[1].trim() : f.replace(/\.md$/i, '')).replace(/[`*_]/g, '');
-    docsIndex.push({ file: f, title: title, size: Buffer.byteLength(text, 'utf8') });
+    const title = (titleMatch ? titleMatch[1].trim() : base).replace(/[`*_]/g, '');
+    docsIndex.push({ file: f, title: title, parts: parts });
   }
 
   /* 4. llms-full.txt: toda la guía en un fichero */
@@ -854,6 +1043,49 @@ function main() {
   const fullText = full.join('\n');
   write(OUT_FULL, fullText);
 
+  /* 4b. llms-core.txt: lo esencial en una sola lectura.
+     Un chatbot con contexto de URL no puede pedir un segundo fichero, así que
+     este es el único que tiene que leer para responder lo habitual. */
+  const coreById = {};
+  for (const r of rendered) coreById[r.page.id] = r;
+  const core = [];
+  core.push('# GTABridge — lo esencial');
+  core.push('');
+  core.push('> SDK .NET (net48, x86) para crear plugins y mods de **GTA Vice City 1.0 EN** en C#. ' +
+    'Envuelve las clases, funciones y estructuras reales del juego (los wrappers de ' +
+    '`GTABridge.ViceCity`) y añade una capa de comandos estilo Sanny (`GTABridge.Gameplay`). Solo ' +
+    'gta-vc.exe 1.0 EN: las direcciones son absolutas y otro build crashea a propósito.');
+  core.push('');
+  core.push('Esto es un resumen para leer de una vez: las **reglas duras** que evitan crasheos y ' +
+    'las recetas más pedidas. No es toda la documentación.');
+  core.push('');
+  core.push('Si vienes de Sanny Builder: **no imites `CREATE_CAR`** con `CAutomobile`. `Car.Create` ' +
+    'elige la subclase nativa correcta según el `.ide`; crear el tipo equivocado revienta. Lo ' +
+    'mismo con `CVehicle.Create`, que despacha por `eVehicleType`.');
+  core.push('');
+  core.push('- Índice completo, con tamaños: ' + BASE + 'llms.txt');
+  core.push('- Una página concreta: ' + BASE + 'md/<id>.md');
+  core.push('- Un tipo de la API: ' + BASE + 'md/api/<Tipo>.md (índice en ' + BASE + 'md/api-index.md)');
+  core.push('- Todo junto: ' + BASE + 'llms-full.txt (138 KB; un lector de URL lo cortará)');
+  core.push('');
+  core.push('Las URLs con `#` (`#/gotchas`) no devuelven contenido: son rutas de la aplicación. ' +
+    'Usa siempre las rutas `md/...`.');
+  core.push('');
+
+  for (const id of CORE_PAGES) {
+    const r = coreById[id];
+    if (!r) { console.warn('  aviso: llms-core.txt: no existe la página "' + id + '"'); continue; }
+    const md = demoteHeadings(r.full);
+    if (sizeOf(core.join('\n')) + sizeOf(md) > FETCH_BUDGET) {
+      console.warn('  aviso: llms-core.txt: "' + id + '" no cabe en el presupuesto y se omite');
+      continue;
+    }
+    core.push(md);
+    core.push('');
+  }
+  const coreText = core.join('\n');
+  write(OUT_CORE, coreText);
+
   /* 5. llms.txt: índice corto con enlaces absolutos */
   const llms = [];
   llms.push('# GTABridge');
@@ -864,10 +1096,18 @@ function main() {
   llms.push('');
   llms.push('## Cómo leer esta documentación');
   llms.push('');
-  llms.push('- Una sola URL con todo (recomendado si no puedes seguir enlaces): ' + BASE + 'llms-full.txt');
-  llms.push('- Una página concreta: ' + BASE + 'md/<id>.md (los ids están abajo)');
-  llms.push('- Referencia API: ' + BASE + 'md/api-index.md, un tipo: ' + BASE + 'md/api/<Tipo>.md');
-  llms.push('- Guías internas del repositorio: ' + BASE + 'md/docs/<fichero>.md');
+  llms.push('Un lector de URL (el contexto de URL de Gemini, ChatGPT…) no devuelve el fichero ' +
+    'entero: corta por su cuenta, alrededor de 13 KB. Por eso todo está partido en ficheros que ' +
+    'caben en una lectura y hay que pedir el que toca.');
+  llms.push('');
+  llms.push('| Fichero | Tamaño | Para qué |');
+  llms.push('| --- | --- | --- |');
+  llms.push('| `llms-core.txt` | ' + bytes(sizeOf(coreText)) + ' | Si solo puedes leer uno: qué es, las reglas duras, coches y HUD. |');
+  llms.push('| `md/<id>.md` | 2–12 KB | Una página concreta (abajo, con su tamaño). |');
+  llms.push('| `md/api/<Tipo>.md` | 1–12 KB | Un tipo de la API: firmas, parámetros, offsets. |');
+  llms.push('| `md/api-index.md` | ' + bytes(sizeOf(apiIndexText)) + ' | Qué tipos existen (solo nombres). |');
+  llms.push('| `md/docs/<fichero>.md` | 1–12 KB | Guías internas del repositorio, partidas si no caben. |');
+  llms.push('| `llms-full.txt` | ' + bytes(sizeOf(fullText)) + ' | Todo junto, para agentes con acceso al fichero. |');
   llms.push('');
   llms.push('Las URLs con `#` (por ejemplo `#/gotchas`) no devuelven contenido: son rutas de la ' +
     'aplicación, no ficheros. Usa siempre las rutas `md/...`.');
@@ -880,7 +1120,12 @@ function main() {
     llms.push('');
     for (const r of list) {
       const summary = r.page.summary ? ' — ' + String(r.page.summary).replace(/\s+/g, ' ').trim() : '';
-      llms.push('- [' + r.page.title + '](' + BASE + 'md/' + r.page.id + '.md)' + summary);
+      const size = r.parts.reduce(function (a, p) { return a + p.size; }, 0);
+      const more = r.parts.length > 1
+        ? ' (' + r.parts.length + ' partes: ' +
+          r.parts.map(function (p) { return '`' + p.file.replace(/\.md$/, '') + '`'; }).join(', ') + ')'
+        : '';
+      llms.push('- [' + r.page.title + '](' + BASE + 'md/' + r.page.id + '.md) · ' + bytes(size) + more + summary);
     }
     llms.push('');
   }
@@ -895,6 +1140,14 @@ function main() {
       'GameEvents', 'Memory', 'CStreaming', 'CRadar', 'CTheScripts']
       .filter(function (n) { return apiSet.has(n); })
       .map(function (n) { return '[' + n + '](' + BASE + 'md/api/' + n + '.md)'; }).join(', ') + '.');
+    if (apiSplit.length) {
+      const big = apiSplit.slice().sort(function (a, b) { return b.parts - a.parts; }).slice(0, 5);
+      llms.push('');
+      llms.push('Los ' + apiSplit.length + ' tipos con más miembros (' +
+        big.map(function (x) { return '`' + x.id + '`'; }).join(', ') + '…) van partidos en ' +
+        '`<Tipo>.md`, `<Tipo>-2.md`…, porque no caben en una lectura. La primera parte dice ' +
+        'cuál es la siguiente.');
+    }
   } else {
     llms.push('- (no generado en esta ejecución: falta api.json)');
   }
@@ -902,8 +1155,16 @@ function main() {
 
   llms.push('## Guías internas del repositorio');
   llms.push('');
+  llms.push('Documentos de trabajo del repositorio, copiados tal cual y partidos si no caben en ' +
+    'una lectura.');
+  llms.push('');
   for (const d of docsIndex) {
-    llms.push('- [' + d.title + '](' + BASE + 'md/docs/' + d.file + ')');
+    const size = d.parts.reduce(function (a, p) { return a + p.size; }, 0);
+    const more = d.parts.length > 1
+      ? ' (' + d.parts.length + ' partes: `' + d.parts[0].file.replace(/\.md$/, '') + '`…`' +
+        d.parts[d.parts.length - 1].file.replace(/\.md$/, '') + '`)'
+      : '';
+    llms.push('- [' + d.title + '](' + BASE + 'md/docs/' + d.file + ') · ' + bytes(size) + more);
   }
   llms.push('');
 
@@ -918,10 +1179,13 @@ function main() {
   /* Resumen */
   const sizes = [
     ['llms.txt', Buffer.byteLength(llmsText, 'utf8')],
+    ['llms-core.txt', sizeOf(coreText)],
     ['llms-full.txt', Buffer.byteLength(fullText, 'utf8')],
     ['md/ (páginas)', rendered.reduce(function (a, r) { return a + Buffer.byteLength(r.md, 'utf8'); }, 0)],
     ['md/api/ (446 tipos)', apiBytes],
-    ['md/docs/ (copia)', docsIndex.reduce(function (a, d) { return a + d.size; }, 0)]
+    ['md/docs/ (copia)', docsIndex.reduce(function (a, d) {
+      return a + d.parts.reduce(function (x, p) { return x + p.size; }, 0);
+    }, 0)]
   ];
   console.log('GTABridge — documentación en texto');
   console.log('  base      ' + BASE);

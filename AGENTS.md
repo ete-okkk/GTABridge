@@ -65,9 +65,15 @@ y sus métodos llaman a las funciones del binario.
   «manual de taller» (pizarra azul-verdosa, texto hueso, acento ámbar y títulos en Newsreader con
   texto en IBM Plex Sans y código en IBM Plex Mono, las tres autoalojadas). La web publica además un
   **espejo en texto** generado por `docs/web/tools/gen-text.js` desde las mismas páginas
-  (`llms.txt`, `llms-full.txt`, `md/<id>.md`, `md/api/<Tipo>.md`, `md/docs/*.md`), porque la SPA
-  por hash no la lee un chatbot ni un crawler sin JavaScript; se ejecuta en `pages.yml`/CI y las
-  salidas están gitignored. `examples/PluginModular/`
+  (`llms.txt`, `llms-core.txt`, `llms-full.txt`, `md/<id>.md`, `md/api/<Tipo>.md`,
+  `md/docs/*.md`), porque la SPA por hash no la lee un chatbot ni un crawler sin JavaScript; se
+  ejecuta en `pages.yml`/CI y las salidas están gitignored. **Un lector de URL no se traga el
+  fichero entero**: Gemini se quedó en el carácter 13.472 de `llms-full.txt` (138 KB) y contestó
+  que "el fragmento leído no llega", así que el generador trabaja con un presupuesto
+  (`FETCH_BUDGET`, 12 KB): `llms-core.txt` es el único fichero pensado para una sola lectura y lo
+  que no cabe se parte en `<id>.md`, `<id>-2.md`… (entre secciones, nunca dentro de un bloque de
+  código; las tablas repiten la cabecera). No recomiendes `llms-full.txt` a un chat: es para
+  agentes con acceso al fichero. `examples/PluginModular/`
   (varios `.cs`, NuGet y menú con `UiMode`) entra en
   CI (run `47658046414`). **P2** es lo siguiente (§7.6 de `TASKS.md`).
 - **Composición del release (2026-12-06).** `release.ps1` adjunta siempre
