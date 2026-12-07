@@ -265,6 +265,90 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void ScriptStartsMainAgainAfterQuittingToTheFrontend()
+        {
+            // The reported path: play, press Esc, go back to the menu and start a new game.
+            // CGame::Shutdown raises ExitGame (the loader also calls Shutdown), but the plugin
+            // is never unloaded: InitGame must start Main again or the mod is dead until the
+            // process restarts. Game.IsShuttingDown has to be cleared at the same time or
+            // Game.Hud.Print keeps returning false for the rest of the process.
+            RestartableScript script = new RestartableScript();
+
+            Assert.False(Game.IsShuttingDown);
+
+            try
+            {
+                script.OnTick();
+                Assert.Equal(1, script.Steps);
+                Assert.True(script.IsRunning);
+
+                RaiseGameEvent("ExitGame");
+                script.Shutdown(); // what PluginsLoader does on ExitGame
+
+                Assert.True(Game.IsShuttingDown);
+                Assert.False(script.IsRunning);
+
+                int before = script.Steps;
+                script.OnTick();
+                Assert.Equal(before, script.Steps); // frozen: that world does not exist
+
+                RaiseGameEvent("InitGame"); // "start a new game" from the menu
+                Assert.False(Game.IsShuttingDown);
+
+                script.OnTick();
+                Assert.Equal(before + 1, script.Steps); // Main started from the top
+                Assert.Equal(2, script.Starts);
+                Assert.Equal(1, script.Restarts);
+            }
+            finally
+            {
+                RaiseGameEvent("InitGame"); // leave the shared facade flag clean
+                script.Shutdown();
+            }
+        }
+
+        [Fact]
+        public void ScriptStartsMainAgainWhenASaveIsLoaded()
+        {
+            // Loading a save from the pause menu is RestartGame (CGame::InitialiseWhenRestarting),
+            // not InitGame. Both events must reset the coroutine.
+            RestartableScript script = new RestartableScript();
+
+            try
+            {
+                script.OnTick();
+                Assert.Equal(1, script.Steps);
+
+                RaiseGameEvent("RestartGame");
+
+                // The event is synthetic: gta-vc.exe is not behind this process, so the runtime
+                // must not stay "attached" or the next Wait reads CTimer and faults.
+                TestSupport.ResetGameplayRuntime();
+
+                script.OnTick();
+
+                Assert.Equal(2, script.Steps);
+                Assert.Equal(2, script.Starts);
+                Assert.Equal(1, script.Restarts);
+            }
+            finally
+            {
+                TestSupport.ResetGameplayRuntime();
+                script.Shutdown();
+            }
+        }
+
+        /// <summary>Raises a catalog event from a test (the delegate field of the event).</summary>
+        private static void RaiseGameEvent(string name)
+        {
+            FieldInfo field = typeof(GameEvents).GetField(
+                name, BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(field);
+
+            GameEvents.RaiseEvent((GameEventHandler)field.GetValue(null));
+        }
+
+        [Fact]
         public void TheRuntimeClockNeverGoesBackwards()
         {
             // A save load zeroes CTimer::Initialise and the runtime switches source from
@@ -546,6 +630,33 @@ namespace GTABridge.Tests
         /// <summary>A real Script instance only to give MissionScope a stable owner.</summary>
         private sealed class TestScript : Script
         {
+        }
+
+        /// <summary>Counts starts and steps; never ends, like a plugin with a per-frame loop.</summary>
+        private sealed class RestartableScript : Script
+        {
+            public int Starts;
+            public int Steps;
+            public int Restarts;
+
+            protected override void OnScriptStarted()
+            {
+                Starts++;
+            }
+
+            protected override void OnRestart()
+            {
+                Restarts++;
+            }
+
+            protected override IEnumerator Main()
+            {
+                while (true)
+                {
+                    Steps++;
+                    yield return Wait.Frames(1);
+                }
+            }
         }
 
         /// <summary>Opens a scope, waits and lets the <c>using</c> close it, like a mission.</summary>

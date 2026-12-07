@@ -115,7 +115,7 @@ namespace MiMod
     {
         public void OnTick() { }        // cada frame, en el hilo del juego
         public void OnDraw() { }        // cada frame, para dibujar por encima
-        public void Shutdown() { }      // al descargar el plugin
+        public void Shutdown() { }      // al volver al menú o cerrar
     }
 }
 `}

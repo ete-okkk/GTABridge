@@ -209,6 +209,22 @@ namespace GTABridge
         public static event KeyboardEventHandler Keyboard;
         #endregion
 
+        #region Session generation
+        /// <summary>Bumped once per world: a new game (<c>InitGame</c>) or a loaded save (<c>RestartGame</c>).</summary>
+        private static int _gameGeneration;
+
+        /// <summary>
+        /// Counter of the world this process is playing in. It only grows, and it changes when
+        /// <see cref="InitGame"/> or <see cref="RestartGame"/> is raised. <see cref="GTABridge.Gameplay.Script"/>
+        /// compares it on every tick, so a coroutine that missed the event (for example while a
+        /// whole plugin was muted) still notices that its handles belong to a world that is gone.
+        /// </summary>
+        internal static int GameGeneration
+        {
+            get { return _gameGeneration; }
+        }
+        #endregion
+
         #region Runtime switches
         private static bool _enabled = true;
 
@@ -607,6 +623,10 @@ namespace GTABridge
         private static bool InitialiseGameHook()
         {
             bool result = _initialiseGame != null ? _initialiseGame() : false;
+
+            // The world was just built (new game or loaded save): everything a plugin held
+            // from the previous session is stale from this point on.
+            _gameGeneration++;
             RaiseEvent(InitGame);
             return result;
         }
@@ -684,6 +704,10 @@ namespace GTABridge
         {
             if (_reInitGameObjects != null)
                 _reInitGameObjects();
+
+            // A loaded save replaces the pools and the script space: same stale-world rule
+            // as a new game (InitGame), different game function.
+            _gameGeneration++;
             RaiseEvent(RestartGame);
         }
 

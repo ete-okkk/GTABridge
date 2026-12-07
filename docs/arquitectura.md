@@ -193,8 +193,8 @@ C:\Program Files (x86)\Grand Theft Auto Vice City\
       Direcciones (10en) verificadas dos veces: contra los `meta/*.h` de plugin-sdk y contra el desensamblado de `gta-vc.exe` (`dumpbin /disasm`).
       | Evento | Gancho (entrada de función, cdecl) | Momento |
       |---|---|---|
-      | `InitGame` | `InitialiseGame` 0x4A5C40 | después |
-      | `ExitGame` | `CGame::Shutdown` 0x4A49E0 | **antes** (liberar en caliente) |
+      | `InitGame` | `InitialiseGame` 0x4A5C40 | después (partida nueva) |
+      | `ExitGame` | `CGame::Shutdown` 0x4A49E0 | **antes** (liberar en caliente; también al volver al frontend) |
       | `GameProcess` | `CGame::Process` 0x4A4410 | después (aquí corren los sondeos de teclado/estado) |
       | `ProcessScripts` | `CTheScripts::Process` 0x44FED0 | después |
       | `InitScripts` | `CTheScripts::Init` 0x450330 | después |

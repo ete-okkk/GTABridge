@@ -139,6 +139,8 @@ de prueba de la raíz.
       `GTABridgeLoader.asi` + `GTABridge\`.
 - [x] Release `v1.0.2` publicado con la plantilla mínima y Studio 0.3.1.
 - [ ] Subir `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` a nuget.org.
+- [ ] **1.0.3:** verificar en partida el ciclo `Esc` → menú → partida nueva, empaquetar y publicar
+      (`GTABridge.VC` 1.0.3; la plantilla no cambia respecto a 1.0.2).
 - [x] El zip descarga y contiene `GTABridgeLoader.asi` y la carpeta `GTABridge\`, sin `.net.dll`.
 
 ## Fase E — Verificar desde una máquina limpia

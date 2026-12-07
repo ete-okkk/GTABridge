@@ -38,8 +38,8 @@ private void OnKey(int keyCode, bool up) { /* ... */ }
 <table>
   <thead><tr><th>Evento</th><th>Cuándo</th></tr></thead>
   <tbody>
-    <tr><td><code>InitGame</code></td><td>Tras <code>InitialiseGame</code>.</td></tr>
-    <tr><td><code>ExitGame</code></td><td>Antes de <code>CGame::Shutdown</code> (liberar hooks en caliente).</td></tr>
+    <tr><td><code>InitGame</code></td><td>Tras <code>InitialiseGame</code> (partida nueva).</td></tr>
+    <tr><td><code>ExitGame</code></td><td>Antes de <code>CGame::Shutdown</code>: volver al menú o cerrar. El plugin no se descarga.</td></tr>
     <tr><td><code>GameProcess</code></td><td>Tras <code>CGame::Process</code> (aquí corren los sondeos de teclado/estado).</td></tr>
     <tr><td><code>ProcessScripts</code></td><td>Tras <code>CTheScripts::Process</code>.</td></tr>
     <tr><td><code>InitScripts</code></td><td>Tras <code>CTheScripts::Init</code>.</td></tr>

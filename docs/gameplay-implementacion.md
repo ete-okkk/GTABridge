@@ -309,15 +309,19 @@ peds, coches y blips. Sin `Dispose`, una parada normal se saltaría la limpieza.
 (§4.10): aunque el modder olvide el `using` o un `yield break` se salte el `finally`, la misión
 no filtra entidades.
 
-**Restart/load:** `GameEvents.RestartGame` invalida la corrutina: se vacía la pila **sin**
-`Dispose`, se marca `_started = false` y el siguiente tick vuelve a llamar a `Main`. No se
-ejecutan los `finally` porque un `finally` con opcodes durante la reinicialización de pools y
-script space es un riesgo de AV; el mundo anterior ya no existe. La limpieza de estado propio
-va en `OnRestart`. Los handles viejos quedan stale; `Exists` los detecta.
+**Restart/load:** `GameEvents.InitGame` (partida nueva) y `GameEvents.RestartGame` (cargar
+partida) invalidan la corrutina: se vacía la pila **sin** `Dispose`, se marca `_started = false` y
+el siguiente tick vuelve a llamar a `Main`. No se ejecutan los `finally` porque un `finally` con
+opcodes durante la reinicialización de pools y script space es un riesgo de AV; el mundo anterior
+ya no existe. La limpieza de estado propio va en `OnRestart`. Los handles viejos quedan stale;
+`Exists` los detecta. `GameEvents.GameGeneration` cuenta mundos: si un `Script` no recibió el
+evento (por ejemplo porque el catálogo estaba silenciado), `OnTick` ve que la generación cambió y
+reinicia la corrutina antes de tocar nada.
 
 **ExitGame:** tampoco se hace `Dispose` de la corrutina. Un `finally` que toque el renderer o la
 font durante `CGame::Shutdown` es una AV; la limpieza de cierre pertenece a `Shutdown`, donde el
-mod decide.
+mod decide. Ojo: `CGame::Shutdown` **no** es solo "cerrar el juego"; también se ejecuta al volver
+al menú. El plugin no se descarga, así que la siguiente partida reinicia `Main` (§5.35).
 
 ### 4.5 Hilo del juego
 
@@ -1076,6 +1080,38 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `limpieza automatica hecha; ped Ped(invalid); blip Blip(invalid)`. Sin AV. La misma pasada
   confirmó que `GameProcess` y `GameTicking` avanzan juntos (`process≈tick`, 30 fps) y que
   `CTimer.FrameCounter` sí es monótono: el problema era solo el reloj de milisegundos.
+
+### 5.35 `Script` (y el HUD) se quedaban muertos al volver al menú y empezar otra partida
+
+- **Síntoma:** el plugin y sus misiones funcionaban en la primera partida. Después de `Esc` →
+  volver al menú → *empezar partida*, el `Script` dejaba de ejecutar `Main` y `Game.Hud.Print` no
+  pintaba nada, aunque la lógica por frame siguiera tickeando. Sonaba a "el plugin se descarga".
+- **Causa 1: `ExitGame` no significa "cerrar el proceso".** El gancho de `ExitGame` es
+  `CGame::Shutdown` (0x4A49E0), y el binario lo llama en la máquina de estados del frontend
+  (`call 0x4A49E0` en 0x60057D y 0x6005C9, dentro de `CGame::Process`) cuando se abandona la
+  sesión. `Script.OnExitGame` paraba la corrutina y `PluginsLoader.DispatchShutdown` llamaba a
+  `Shutdown`, que en la clase base hacía `Unsubscribe()`: el `Script` se quedaba sin el handler de
+  `RestartGame` para siempre. Además, el flujo de *partida nueva* solo lanza `InitGame`
+  (`InitialiseGame` 0x4A5C40, llamada en 0x600411 cuando `CMenuManager.m_bWantToLoad`
+  —0x86966C— está puesto), mientras que `RestartGame` (`CGame::ReInitGameObjectVariables`
+  0x4A4850) solo se dispara desde `CGame::InitialiseWhenRestarting` (0x4A4670), que es el camino
+  de *cargar partida*. El `Script` escuchaba únicamente `RestartGame`, así que una partida nueva
+  no lo resucitaba.
+- **Causa 2: `Game.IsShuttingDown` era un latch.** `Game.OnExitGame` lo ponía a `true` y nada lo
+  volvía a bajar. A partir de ahí `Game.Hud.Print`, `Game.SpawnVehicle`, `GameMouse` y `UiMode`
+  se negaban a tocar el juego para el resto del proceso.
+- **Solución:** `Script` escucha `InitGame` **y** `RestartGame`, y su `Shutdown` ya **no** se
+  desuscribe (un assembly no se descarga; el plugin sigue vivo). Como red de seguridad,
+  `GameEvents.GameGeneration` incrementa con cada mundo (`InitGame`/`RestartGame`) y `OnTick`
+  reinicia la corrutina si la generación no coincide, aunque el evento se lo haya perdido.
+  `Game` baja `_shuttingDown` en `InitGame`/`RestartGame`. Tests:
+  `ScriptStartsMainAgainAfterQuittingToTheFrontend`, `ScriptStartsMainAgainWhenASaveIsLoaded`
+  (**162/162**).
+- **Lo que NO se toca:** volver al menú sigue parando la corrutina (`OnExitGame`) y sigue
+  llamando a `Shutdown` en cada plugin; lo que cambia es que eso ya no es definitivo. Si un mod
+  abre ficheros/handles en el constructor, cerrarlos en `Shutdown` y no reconstruirlos en
+  `GameEvents.InitGame` sigue siendo responsabilidad suya.
+- **Verificación en partida:** pendiente de la pasada con `Esc` → menú → partida nueva.
 
 ---
 

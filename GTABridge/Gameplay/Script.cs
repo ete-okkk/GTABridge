@@ -34,9 +34,11 @@ namespace GTABridge.Gameplay
     /// </para>
     ///
     /// <para>
-    /// On <c>RestartGame</c> (new game or load) the coroutine is reset and <see cref="Main"/>
-    /// starts again: handles from the previous save are invalid, so continuing would be a
-    /// crash. Override <see cref="OnRestart"/> to clear your own state.
+    /// On <c>InitGame</c> (a new game starts) and on <c>RestartGame</c> (a save is loaded) the
+    /// coroutine is reset and <see cref="Main"/> starts again: handles from the previous world
+    /// are invalid, so continuing would be a crash. Override <see cref="OnRestart"/> to clear
+    /// your own state. Returning to the frontend stops the coroutine but does not unload the
+    /// plugin, so the next game starts <see cref="Main"/> from the beginning.
     /// </para>
     /// </summary>
     public abstract class Script : GTABridge.ViceCity.VCPlugin, IPlugin
@@ -48,15 +50,17 @@ namespace GTABridge.Gameplay
         private IEnumerator _root;
         private Wait _wait;
         private int _frame;
+        private int _generation;
         private bool _started;
         private bool _finished;
-        private bool _subscribed;
 
         protected Script()
         {
-            GameEvents.RestartGame += OnRestartGame;
+            // A new game raises InitGame; loading a save raises RestartGame. Both replace the
+            // world, so both invalidate a coroutine that is halfway through a mission.
+            GameEvents.InitGame += OnGameStarted;
+            GameEvents.RestartGame += OnGameStarted;
             GameEvents.ExitGame += OnExitGame;
-            _subscribed = true;
         }
 
         /// <summary>
@@ -85,6 +89,12 @@ namespace GTABridge.Gameplay
 
             using (ScriptContext.Enter(this))
             {
+                // Belt and braces for the paths where the restart event could not reach this
+                // instance (muted catalog, a handler removed by hand): the generation changes
+                // with every new world, so a stale coroutine is reset before it touches it.
+                if (_generation != GameEvents.GameGeneration)
+                    ResetForNewGame();
+
                 if (_finished)
                     return;
 
@@ -110,14 +120,17 @@ namespace GTABridge.Gameplay
         {
         }
 
-        /// <summary>Stops the coroutine and releases its event subscriptions.</summary>
+        /// <summary>
+        /// Stops the coroutine. The plugin is <b>not</b> unloaded (an assembly cannot be
+        /// detached from the process), so the event subscriptions stay and the next game starts
+        /// <see cref="Main"/> again.
+        /// </summary>
         public virtual void Shutdown()
         {
             using (ScriptContext.Enter(this))
             {
                 Stop();
             }
-            Unsubscribe();
         }
 
         /// <summary>Called once, before the first step of <see cref="Main"/>.</summary>
@@ -138,6 +151,44 @@ namespace GTABridge.Gameplay
         /// <summary>Called with the exception that stopped the script, after it is logged.</summary>
         protected virtual void OnError(Exception error)
         {
+        }
+
+        /// <summary>
+        /// A new world exists (<c>InitGame</c> for a new game, <c>RestartGame</c> for a loaded
+        /// save). The previous coroutine is dropped without <c>Dispose</c> (its <c>finally</c>
+        /// could touch pools that are being rebuilt) and <see cref="Main"/> will start again.
+        /// </summary>
+        private void OnGameStarted()
+        {
+            ResetForNewGame();
+        }
+
+        private void ResetForNewGame()
+        {
+            // Recorded first: OnTick compares it to stop a stale coroutine that missed the
+            // event (for example because the caller muted the event catalog for a moment).
+            _generation = GameEvents.GameGeneration;
+
+            // The pools and the script space were rebuilt: every handle is stale. Start over.
+            // Deliberately do NOT dispose the iterators: a user `finally` that calls an opcode
+            // while the game is reinitialising its script/pool state is an AV risk. The old
+            // world is gone anyway; per-mod state cleanup belongs in OnRestart.
+            _started = false;
+            _finished = false;
+            _stack.Clear();
+            _root = null;
+            _wait = null;
+
+            Diagnostics.Debug(GetType().Name + ": mundo nuevo (" + _generation + "); Main empezara de cero");
+
+            try
+            {
+                OnRestart();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error(GetType().Name, ex);
+            }
         }
 
         private void StartScript()
@@ -288,32 +339,11 @@ namespace GTABridge.Gameplay
             }
         }
 
-        private void OnRestartGame()
-        {
-            // The pools and the script space were rebuilt: every handle is stale. Start over.
-            // Deliberately do NOT dispose the iterators: a user `finally` that calls an opcode
-            // while the game is reinitialising its script/pool state is an AV risk. The old
-            // world is gone anyway; per-mod state cleanup belongs in OnRestart.
-            _started = false;
-            _finished = false;
-            _stack.Clear();
-            _root = null;
-            _wait = null;
-
-            try
-            {
-                OnRestart();
-            }
-            catch (Exception ex)
-            {
-                Diagnostics.Error(GetType().Name, ex);
-            }
-        }
-
         private void OnExitGame()
         {
             // Do not dispose here: a `finally` would touch subsystems that CGame::Shutdown is
             // tearing down. Cleanup during ExitGame belongs in Shutdown, where the mod decides.
+            // The next new game/load raises InitGame/RestartGame and Main starts again.
             _finished = true;
             _stack.Clear();
             _root = null;
@@ -345,16 +375,6 @@ namespace GTABridge.Gameplay
             {
                 Diagnostics.Error(GetType().Name, ex);
             }
-        }
-
-        private void Unsubscribe()
-        {
-            if (!_subscribed)
-                return;
-
-            GameEvents.RestartGame -= OnRestartGame;
-            GameEvents.ExitGame -= OnExitGame;
-            _subscribed = false;
         }
     }
 }

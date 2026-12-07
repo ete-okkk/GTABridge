@@ -43,6 +43,12 @@ namespace GTABridge
             // stop drawing/creating while the process is going away: CFont and the renderer
             // are destroyed in that window and calling them then is an access violation.
             GameEvents.ExitGame += OnExitGame;
+
+            // CGame::Shutdown also runs when the player returns to the frontend, and the
+            // instance is never unloaded: the next new game must clear the flag or the HUD,
+            // the vehicles and the mouse helpers stay dead for the rest of the process.
+            GameEvents.InitGame += OnGameStarted;
+            GameEvents.RestartGame += OnGameStarted;
         }
 
         private static void OnExitGame()
@@ -50,10 +56,17 @@ namespace GTABridge
             _shuttingDown = true;
         }
 
+        private static void OnGameStarted()
+        {
+            _shuttingDown = false;
+        }
+
         /// <summary>
-        /// True from <see cref="GameEvents.ExitGame"/> onwards: the game is closing, so
-        /// <see cref="SpawnVehicle(string, bool, float)"/> and <see cref="Hud"/> stop touching the
-        /// native subsystems. Reading <see cref="Player"/> still works while the pointers live.
+        /// True from <see cref="GameEvents.ExitGame"/> (the game session was torn down, which
+        /// includes returning to the frontend) until the next <see cref="GameEvents.InitGame"/>
+        /// or <see cref="GameEvents.RestartGame"/>. While it is true
+        /// <see cref="SpawnVehicle(string, bool, float)"/> and <see cref="Hud"/> stop touching
+        /// the native subsystems. Reading <see cref="Player"/> still works while the pointers live.
         /// </summary>
         public static bool IsShuttingDown
         {

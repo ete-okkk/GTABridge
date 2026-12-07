@@ -83,6 +83,19 @@ namespace GTABridge.Tests
             type.GetField("_pluginContext", Flags).SetValue(null, null);
         }
 
+        /// <summary>
+        /// Puts the Gameplay runtime back in "not attached". Raising a real catalog event from a
+        /// test (RestartGame) runs its CaptureGameThread handler, which marks the runtime as
+        /// attached; the next Wait would then read CTimer at an address that only exists inside
+        /// gta-vc.exe and fault the test host.
+        /// </summary>
+        public static void ResetGameplayRuntime()
+        {
+            typeof(GTABridge.Gameplay.GameplayRuntime)
+                .GetField("_attached", BindingFlags.NonPublic | BindingFlags.Static)
+                .SetValue(null, false);
+        }
+
         /// <summary>Sets environment variables for the duration of a <c>using</c> block.</summary>
         public sealed class EnvScope : IDisposable
         {

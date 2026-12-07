@@ -10,7 +10,7 @@ namespace GTABridge
     /// {
     ///     public void OnTick()   { /* once per frame, game thread */ }
     ///     public void OnDraw()   { /* once per frame, after the HUD of the game */ }
-    ///     public void Shutdown() { /* game is closing */ }
+    ///     public void Shutdown() { /* back to the frontend */ }
     /// }
     /// </code>
     ///
@@ -34,7 +34,13 @@ namespace GTABridge
         /// <summary>Called once per frame, from <c>CHud::Draw</c>, so drawing stays above the HUD of the game.</summary>
         void OnDraw();
 
-        /// <summary>Called once when the game shuts down (<c>CGame::Shutdown</c>), before the game releases its objects.</summary>
+        /// <summary>
+        /// Called when the game session is torn down (<c>CGame::Shutdown</c>): that is, when the
+        /// player returns to the frontend, not only when the process closes. The plugin is
+        /// <b>not</b> unloaded: the instance keeps ticking, and the next game raises
+        /// <c>GameEvents.InitGame</c> (a new game) or <c>GameEvents.RestartGame</c> (a loaded
+        /// save), which is where session state has to be rebuilt.
+        /// </summary>
         void Shutdown();
     }
 }

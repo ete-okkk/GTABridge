@@ -3,6 +3,20 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
+## [1.0.3] - 2026-12-06
+
+### Corregido
+
+- **`Script` sobrevive a volver al menú y empezar otra partida.** `CGame::Shutdown` (el evento
+  `ExitGame`) también se ejecuta al volver al frontend; la clase base se desuscribía y solo
+  escuchaba `RestartGame`, que es el camino de *cargar partida*, no el de *partida nueva*
+  (`InitGame`). Ahora escucha los dos, no se desuscribe en `Shutdown` y, como red de seguridad,
+  reinicia `Main` si `GameEvents.GameGeneration` cambió aunque el evento se haya perdido. Ver
+  §5.35 de `docs/gameplay-implementacion.md`.
+- **`Game.IsShuttingDown` vuelve a `false`** en `InitGame`/`RestartGame`. Antes era un latch:
+  tras volver al menú, `Game.Hud.Print`, `Game.SpawnVehicle`, `GameMouse` y `UiMode` se quedaban
+  inertes para el resto del proceso aunque empezaras otra partida.
+
 ## [1.0.2] - 2026-12-06
 
 ### Añadido

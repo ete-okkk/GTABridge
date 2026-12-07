@@ -98,7 +98,12 @@ Implementar `GTABridge.IPlugin` es opcional y sustituye a suscribirse a mano:
 |---|---|---|
 | `OnTick()` | una vez por frame, hilo del juego | `GameTicking` |
 | `OnDraw()` | una vez por frame, después del HUD | `GameEvents.Draw` |
-| `Shutdown()` | al cerrar el juego | `GameEvents.ExitGame` |
+| `Shutdown()` | al volver al frontend o cerrar (`CGame::Shutdown`); el plugin **no** se descarga | `GameEvents.ExitGame` |
+
+`Shutdown` no es el final del plugin: el assembly no se puede descargar. La siguiente partida
+lanza `GameEvents.InitGame` (partida nueva) o `GameEvents.RestartGame` (cargar), y ahí se
+reconstruye lo que se haya cerrado. Un `Script` lo hace solo: reinicia `Main`. `Game.IsShuttingDown`
+vuelve a `false` en esos dos eventos.
 
 Un plugin que implementa `IPlugin` se construye **siempre inline** (se ignora `OwnThread`): el
 primer tick puede llegar antes de que termine un constructor lanzado en otro hilo. Una excepción

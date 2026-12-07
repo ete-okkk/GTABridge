@@ -82625,7 +82625,7 @@
      "accessors": "get;",
      "sig": "public static bool IsShuttingDown { get; }",
      "isStatic": true,
-     "summary": "True from onwards: the game is closing, so and stop touching the native subsystems. Reading still works while the pointers live.",
+     "summary": "True from (the game session was torn down, which includes returning to the frontend) until the next or . While it is true and stop touching the native subsystems. Reading still works while the pointers live.",
      "valueDoc": "",
      "note": ""
     },
@@ -117914,7 +117914,7 @@
    "mods": "",
    "ns": "GTABridge",
    "base": null,
-   "summary": "Optional lifecycle for a plugin. Implement it in the plugin class and the loader wires the three callbacks, so the plugin does not have to subscribe to the events by hand. [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"HelloWorld\")] public class HelloPlugin : VCPlugin, IPlugin { public void OnTick() { /* once per frame, game thread */ } public void OnDraw() { /* once per frame, after the HUD of the game */ } public void Shutdown() { /* game is closing */ } } The callbacks run on the game thread. A plugin that implements this interface is always constructed inline (its OwnThread option is ignored): the first tick can arrive before a constructor started on another thread has finished, and a half-built plugin receiving is a crash waiting to happen. An exception thrown by one of these callbacks is reported and isolated: it does not stop the other plugins and it does not stop the game loop.",
+   "summary": "Optional lifecycle for a plugin. Implement it in the plugin class and the loader wires the three callbacks, so the plugin does not have to subscribe to the events by hand. [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"HelloWorld\")] public class HelloPlugin : VCPlugin, IPlugin { public void OnTick() { /* once per frame, game thread */ } public void OnDraw() { /* once per frame, after the HUD of the game */ } public void Shutdown() { /* back to the frontend */ } } The callbacks run on the game thread. A plugin that implements this interface is always constructed inline (its OwnThread option is ignored): the first tick can arrive before a constructor started on another thread has finished, and a half-built plugin receiving is a crash waiting to happen. An exception thrown by one of these callbacks is reported and isolated: it does not stop the other plugins and it does not stop the game loop.",
    "remarks": "",
    "file": "GTABridge/Base/IPlugin.cs",
    "line": 29,
@@ -146778,10 +146778,10 @@
    "mods": "abstract",
    "ns": "GTABridge.Gameplay",
    "base": "GTABridge.ViceCity.VCPlugin, IPlugin",
-   "summary": "A plugin whose entry point is a coroutine with a real wait , the way CLEO scripts work: [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"MiMision\", Game = \"VC\")] public sealed class MiMision : Script { protected override IEnumerator Main() { yield return Wait.Until(() => Game.IsPlaying); yield return Streaming.LoadModel(Model.Male01); var ped = Ped.Create(Model.Male01, Game.Player.Placement.pos); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); yield return Wait.Ms(5000); ped.Delete(); } } The loader discovers it as a normal VCPlugin : no extra registration, no new file name. runs on the game thread once per frame, advances the coroutine at most one step and isolates any exception (the game keeps running and the log says which script failed and why). On RestartGame (new game or load) the coroutine is reset and starts again: handles from the previous save are invalid, so continuing would be a crash. Override to clear your own state.",
+   "summary": "A plugin whose entry point is a coroutine with a real wait , the way CLEO scripts work: [PluginInfo(Author = \"you\", Version = \"1.0.0\", Id = \"MiMision\", Game = \"VC\")] public sealed class MiMision : Script { protected override IEnumerator Main() { yield return Wait.Until(() => Game.IsPlaying); yield return Streaming.LoadModel(Model.Male01); var ped = Ped.Create(Model.Male01, Game.Player.Placement.pos); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); yield return Wait.Ms(5000); ped.Delete(); } } The loader discovers it as a normal VCPlugin : no extra registration, no new file name. runs on the game thread once per frame, advances the coroutine at most one step and isolates any exception (the game keeps running and the log says which script failed and why). On InitGame (a new game starts) and on RestartGame (a save is loaded) the coroutine is reset and starts again: handles from the previous world are invalid, so continuing would be a crash. Override to clear your own state. Returning to the frontend stops the coroutine but does not unload the plugin, so the next game starts from the beginning.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Script.cs",
-   "line": 42,
+   "line": 44,
    "members": [
     {
      "kind": "property",
@@ -146898,7 +146898,7 @@
      "params": [],
      "sig": "public virtual void Shutdown()",
      "isStatic": false,
-     "summary": "Stops the coroutine and releases its event subscriptions.",
+     "summary": "Stops the coroutine. The plugin is not unloaded (an assembly cannot be detached from the process), so the event subscriptions stay and the next game starts again.",
      "returnsDoc": "",
      "note": ""
     }
