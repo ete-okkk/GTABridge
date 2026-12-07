@@ -108,6 +108,12 @@ function main() {
 
     const sourceAnchors = anchorsOf(p.body || '');
     const targetAnchors = anchorsOf(t.body || '');
+    if (p.group !== t.group) {
+      problems.push('página en/' + p.id + ': group "' + t.group + '" != "' + p.group + '"');
+    }
+    if (p.order !== t.order) {
+      problems.push('página en/' + p.id + ': order ' + t.order + ' != ' + p.order);
+    }
     for (const a of sourceAnchors) {
       if (!targetAnchors.has(a)) {
         warnings.push('página ' + p.id + ': falta el ancla id="' + a + '"');
