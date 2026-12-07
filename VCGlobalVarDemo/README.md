@@ -71,6 +71,38 @@ el mod avisa por el log y usa el último global, que puede ser una variable del 
 limpio es declarar la variable en el `main.scm` (Sanny) y compilar; el mod no puede crear
 espacio nuevo en un `main.scm` ya compilado.
 
+## Slots concretos ($300, $301, $302, $303…)
+
+Un slot no se crea: el array de variables lo fija el `main.scm` y `$n` existe siempre en el
+offset `n * 4`. Elegir `$300` es **reclamar** ese hueco, igual que
+`SCM.bind({ MI_VAR: 300 })` en CLEO Redux: no reserva nada, solo le pone nombre.
+
+- En el `main.scm` original de VC el juego asigna `$2..$8583`; `$300`–`$303` son casi seguro
+  variables del juego. No las uses ahí.
+- En un `main.scm` propio (como el de 51.204 bytes de este ejemplo) puedes usar slots bajos
+  que ese script no referencie, pero es una propiedad de ese `main.scm`, no una garantía: los
+  scripts de misión originales también comparten el mismo array.
+- La opción sin tocar el `main.scm` es el arena por encima de `$8583`, que es lo que usa el mod.
+
+Para leerlas por nombre, una propiedad por slot (o un `ScmBind` con un diccionario nombre →
+`$n`, como `SCM.bind`):
+
+```csharp
+// $n -> offset n * 4
+private static int MissionStage
+{
+    get { return CTheScripts.Globals(300 * 4); }
+    set { CTheScripts.Globals(300 * 4, value); }
+}
+```
+
+## Verificado en partida
+
+2026-12-06, log `gtabridge-2026-12-06_221644.log`: `$8584` creada a las 22:16:49, **F11**
+hasta 3, guardado a las 22:17:13 y cargado a las 22:17:18 con "cargada con valor 3". El save
+guarda `0x47564203` en el slot (magic + 3).
+
+
 ## Prueba de persistencia (la que cierra el ejemplo)
 
 1. Carga una partida (o empieza una nueva). Debe salir "Variable propia creada: $8584" o
