@@ -27,7 +27,8 @@ namespace GTABridge.Studio.Core
     /// Galeria de ejemplos de Studio (docs/studio.md §13, P2). Cada ejemplo escribe un
     /// <c>Plugin.cs</c> distinto, minimo y compilable; no toca ningun otro fichero del proyecto.
     /// "Vacio" tambien escribe su propio <c>Plugin.cs</c>, para no heredar la demo que trae la
-    /// plantilla publicada.
+    /// plantilla publicada, y puede ser la base <c>Plugin</c> (<c>VCPlugin, IPlugin</c>) o
+    /// <c>Script</c> (corrutina). Los ejemplos de mision/vehiculo/HUD son siempre <c>Script</c>.
     /// </summary>
     public static class Samples
     {
@@ -62,7 +63,15 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>Codigo del ejemplo con el namespace y el id ya puestos.</summary>
-        public static string Source(string id, string projectName, string author)
+        /// <param name="id">Id de <see cref="All"/>.</param>
+        /// <param name="projectName">Nombre del proyecto (namespace e Id).</param>
+        /// <param name="author">Autor del <c>[PluginInfo]</c>.</param>
+        /// <param name="baseKind">
+        /// Base del esqueleto cuando el ejemplo es <see cref="Empty"/>: <c>Plugin</c> o
+        /// <c>Script</c>. Los ejemplos de mision/vehiculo/HUD son siempre <c>Script</c>.
+        /// </param>
+        public static string Source(string id, string projectName, string author,
+            PluginBaseKind baseKind = PluginBaseKind.Plugin)
         {
             string template;
             switch (id)
@@ -79,7 +88,7 @@ namespace GTABridge.Studio.Core
                 case Empty:
                 case null:
                 case "":
-                    template = EmptySource;
+                    template = baseKind == PluginBaseKind.Script ? EmptyScriptSource : EmptySource;
                     break;
                 default:
                     return null;
@@ -96,14 +105,16 @@ namespace GTABridge.Studio.Core
         /// reescribe el fichero, tambien para "vacio": la plantilla publicada puede traer una demo
         /// y el proyecto tiene que quedarse con lo que el usuario eligio.
         /// </summary>
-        public static string Write(string projectDirectory, string id, string projectName, string author)
+        /// <param name="baseKind">Base del esqueleto cuando <paramref name="id"/> es <see cref="Empty"/>.</param>
+        public static string Write(string projectDirectory, string id, string projectName, string author,
+            PluginBaseKind baseKind = PluginBaseKind.Plugin)
         {
             if (string.IsNullOrEmpty(projectDirectory))
                 throw new ArgumentNullException(nameof(projectDirectory));
             if (!IsKnown(id))
                 return null;
 
-            string source = Source(id, projectName, author);
+            string source = Source(id, projectName, author, baseKind);
             if (source == null)
                 return null;
 
@@ -131,6 +142,38 @@ namespace __NAMESPACE__
         public void OnTick() { }        // cada frame, en el hilo del juego
         public void OnDraw() { }        // cada frame, para dibujar encima
         public void Shutdown() { }      // al volver al menú o cerrar
+    }
+}
+";
+
+        private const string EmptyScriptSource =
+@"using System.Collections;
+using GTABridge;
+using GTABridge.Gameplay;
+
+namespace __NAMESPACE__
+{
+    /// <summary>Plugin con corrutina: Main es un guion que puede esperar.</summary>
+    [PluginInfo(
+        Id = ""__ID__"",
+        Name = ""__ID__"",
+        Author = ""__AUTHOR__"",
+        Version = ""1.0.0"",
+        Game = ""VC"",
+        Description = ""Plugin generado por GTABridge Studio."")]
+    public sealed class Plugin : Script
+    {
+        protected override IEnumerator Main()
+        {
+            // En el menu no hay mundo: espera a que empiece la partida.
+            yield return Wait.Until(() => Game.IsPlaying);
+
+            while (true)
+            {
+                // Tu logica por frame aqui.
+                yield return Wait.Frames(1);
+            }
+        }
     }
 }
 ";

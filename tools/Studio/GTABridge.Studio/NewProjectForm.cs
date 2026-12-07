@@ -30,6 +30,7 @@ namespace GTABridge.Studio
         private TextBox _game;
         private ComboBox _gameChoice;
         private ComboBox _versions;
+        private ComboBox _baseKind;
         private ComboBox _sample;
         private TextBox _summary;
         private TextBox _log;
@@ -131,6 +132,19 @@ namespace GTABridge.Studio
             AddField(fields, Strings.LabelGameKind, _gameChoice, null);
             AddField(fields, Strings.LabelVersion, _versions, null);
 
+            _baseKind = new ComboBox
+            {
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                AccessibleName = Strings.LabelPluginBase
+            };
+            _baseKind.Items.Add(Strings.BasePlugin);
+            _baseKind.Items.Add(Strings.BaseScript);
+            _baseKind.SelectedIndex = 0;
+            _baseKind.SelectedIndexChanged += (s, e) => UpdateSummary();
+            AddField(fields, Strings.LabelPluginBase, _baseKind, null);
+            _inputs.Add(_baseKind);
+
             _sample = new ComboBox
             {
                 Dock = DockStyle.Fill,
@@ -140,7 +154,11 @@ namespace GTABridge.Studio
             foreach (SampleInfo sample in Samples.All)
                 _sample.Items.Add(new SampleChoice(sample, Localization.T(sample.NameKey)));
             _sample.SelectedIndex = 0;
-            _sample.SelectedIndexChanged += (s, e) => UpdateSummary();
+            _sample.SelectedIndexChanged += (s, e) =>
+            {
+                UpdateBaseAvailability();
+                UpdateSummary();
+            };
             AddField(fields, Strings.LabelSample, _sample, null);
             _inputs.Add(_sample);
 
@@ -310,10 +328,12 @@ namespace GTABridge.Studio
                 _game.Text = _resume.GameFolder;
                 _versions.Text = _resume.UsesLatestVersion ? Strings.LatestVersion : _resume.VersionSpec;
                 SelectSample(_resume.SampleId);
+                _baseKind.SelectedIndex = _resume.BaseKind == PluginBaseKind.Script ? 1 : 0;
                 _name.ReadOnly = true;
                 _parent.ReadOnly = true;
             }
 
+            UpdateBaseAvailability();
             UpdateSummary();
         }
 
@@ -455,8 +475,11 @@ namespace GTABridge.Studio
                 " --Author \"" + author + "\" -o \"" + target + "\"");
             builder.AppendLine(target + "\\" + name + ".csproj: GTABridge.VC -> " + spec);
             string sampleId = SelectedSampleId();
-            if (!string.IsNullOrEmpty(sampleId))
-                builder.AppendLine(target + "\\" + Samples.FileName + ": ejemplo '" + sampleId + "'");
+            if (string.Equals(sampleId, Samples.Empty, StringComparison.Ordinal))
+                builder.AppendLine(target + "\\" + Samples.FileName + ": " + SelectedBaseText());
+            else
+                builder.AppendLine(target + "\\" + Samples.FileName + ": ejemplo '" + sampleId +
+                    "' (" + Strings.BaseScript + ")");
             builder.AppendLine("local.props -> " + plugins);
             builder.Append("dotnet build \"" + target + "\\" + name +
                 ".csproj\" -t:Deploy -v:minimal");
@@ -473,8 +496,33 @@ namespace GTABridge.Studio
                 ParentDirectory = Environment.ExpandEnvironmentVariables(_parent.Text.Trim()).Trim('"'),
                 GameFolder = Environment.ExpandEnvironmentVariables(_game.Text.Trim()).Trim('"'),
                 VersionSpec = ReadVersionSpec(),
-                SampleId = SelectedSampleId()
+                SampleId = SelectedSampleId(),
+                BaseKind = SelectedBaseKind()
             };
+        }
+
+        private PluginBaseKind SelectedBaseKind()
+        {
+            return _baseKind != null && _baseKind.SelectedIndex == 1
+                ? PluginBaseKind.Script
+                : PluginBaseKind.Plugin;
+        }
+
+        private string SelectedBaseText()
+        {
+            return SelectedBaseKind() == PluginBaseKind.Script ? Strings.BaseScript : Strings.BasePlugin;
+        }
+
+        /// <summary>
+        /// La base solo se elige para "vacío": misión, vehículo y HUD son siempre <c>Script</c>.
+        /// </summary>
+        private void UpdateBaseAvailability()
+        {
+            if (_baseKind == null)
+                return;
+
+            _baseKind.Enabled = string.Equals(
+                SelectedSampleId(), Samples.Empty, StringComparison.Ordinal);
         }
 
         private string SelectedSampleId()

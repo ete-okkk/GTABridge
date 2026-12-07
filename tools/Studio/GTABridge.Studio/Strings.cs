@@ -50,6 +50,9 @@ namespace GTABridge.Studio
         public static string LabelGame => Localization.T("LabelGame");
         public static string LabelGameKind => Localization.T("LabelGameKind");
         public static string LabelVersion => Localization.T("LabelVersion");
+        public static string LabelPluginBase => Localization.T("LabelPluginBase");
+        public static string BasePlugin => Localization.T("BasePlugin");
+        public static string BaseScript => Localization.T("BaseScript");
         public static string LabelSummary => Localization.T("LabelSummary");
         public static string LabelDefaultGame => Localization.T("LabelDefaultGame");
         public static string LabelEditor => Localization.T("LabelEditor");

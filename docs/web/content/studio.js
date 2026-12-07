@@ -62,6 +62,9 @@ y <code>dotnet build -t:Deploy</code>. Además administra la lista de plugins, e
   <li>Elige la <b>versión de GTABridge.VC</b> (<code>1.*</code> sigue la última 1.x).</li>
   <li>Elige un <b>ejemplo</b> (ver abajo) o deja «Vacío»: Studio escribe un <code>Plugin.cs</code>
       mínimo, aunque la plantilla publicada traiga una demo.</li>
+  <li>Si eliges «Vacío», escoge la <b>base</b>: <code>Plugin</code> (<code>VCPlugin, IPlugin</code> con
+      <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code>) o <code>Script</code> (corrutina
+      con <code>Main</code> y <code>Wait</code>). Misión, vehículo y HUD son siempre <code>Script</code>.</li>
   <li><b>Crear</b>: Studio instala la plantilla, genera el proyecto, fija la versión, escribe
       <code>local.props</code>, compila con <code>Deploy</code> y comprueba la versión resuelta.</li>
 </ol>
@@ -72,7 +75,7 @@ resultado compila tal cual. Son esqueletos cortos, no misiones completas:</p>
 <table>
   <thead><tr><th>Ejemplo</th><th>Qué escribe</th></tr></thead>
   <tbody>
-    <tr><td><b>Vacío</b></td><td><code>Plugin</code> con <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code> vacíos: lo mínimo para compilar.</td></tr>
+    <tr><td><b>Vacío</b></td><td>La base que elijas: un <code>Plugin</code> con <code>OnTick</code>/<code>OnDraw</code>/<code>Shutdown</code> vacíos, o un <code>Script</code> con <code>Main</code> y un <code>Wait.Frames(1)</code> por frame.</td></tr>
     <tr><td><b>Misión</b></td><td><code>Script</code> con <code>Main</code>: espera a que haya partida y deja un texto. Sin ped ni armas.</td></tr>
     <tr><td><b>Vehículo</b></td><td><b>F9</b> crea un Infernus; <code>MissionScope</code> lo limpia a los 5 s.</td></tr>
     <tr><td><b>HUD</b></td><td><b>F9</b> suma uno a un contador y lo pinta con <code>Text.Print</code>.</td></tr>

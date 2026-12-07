@@ -119,13 +119,21 @@ namespace GTABridge.Studio.Core
             LocalProps.Write(target, game.PluginsFolder);
             Report(progress, "  local.props -> " + game.PluginsFolder);
 
-            if (!string.IsNullOrWhiteSpace(request.SampleId))
+            string sampleId = request.SampleId == null ? string.Empty : request.SampleId.Trim();
+            if (sampleId.Length > 0 || request.BaseKind == PluginBaseKind.Script)
             {
+                // Sin ejemplo, un Script no puede salir de la plantilla (que trae un IPlugin):
+                // se escribe el esqueleto de Samples.Empty con la base elegida.
+                string sample = sampleId.Length > 0 ? sampleId : Samples.Empty;
                 string samplePath = Samples.Write(
-                    target, request.SampleId.Trim(), request.Name, request.Author);
+                    target, sample, request.Name, request.Author, request.BaseKind);
                 if (samplePath != null)
-                    Report(progress, "  ejemplo '" + request.SampleId.Trim() + "' -> " +
-                        Path.GetFileName(samplePath));
+                {
+                    string what = sampleId.Length > 0
+                        ? "ejemplo '" + sample + "'"
+                        : "base '" + request.BaseKind + "'";
+                    Report(progress, "  " + what + " -> " + Path.GetFileName(samplePath));
+                }
             }
             cancellationToken.ThrowIfCancellationRequested();
 

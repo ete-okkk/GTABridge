@@ -36,6 +36,7 @@ namespace GTABridge.Studio.Core
                 return options;
 
             string name = null, author = null, parent = null, game = null, version = null;
+            string baseKind = null;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -76,6 +77,10 @@ namespace GTABridge.Studio.Core
                         version = ReadValue(args, ref i, arg);
                         break;
 
+                    case "--base":
+                        baseKind = ReadValue(args, ref i, arg);
+                        break;
+
                     case "--log":
                         options.LogPath = ReadValue(args, ref i, arg);
                         break;
@@ -101,7 +106,8 @@ namespace GTABridge.Studio.Core
                     Author = string.IsNullOrWhiteSpace(author) ? "GTABridge Studio" : author,
                     ParentDirectory = parent ?? string.Empty,
                     GameFolder = game ?? string.Empty,
-                    VersionSpec = version ?? string.Empty
+                    VersionSpec = version ?? string.Empty,
+                    BaseKind = ParseBaseKind(baseKind)
                 };
                 options.CreateRequest.Validate();
             }
@@ -127,8 +133,26 @@ namespace GTABridge.Studio.Core
                     "Crear sin ventana (verificacion/CI):" + Environment.NewLine +
                     "  GTABridge.Studio.exe --create-headless --name MiPlugin --author Tu " +
                     "--parent <carpeta> --game <carpeta del juego> [--version 1.0.1] " +
-                    "[--log <archivo>] [--launch]";
+                    "[--base plugin|script] [--log <archivo>] [--launch]";
             }
+        }
+
+        private static PluginBaseKind ParseBaseKind(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return PluginBaseKind.Plugin;
+
+            string text = value.Trim().TrimStart(':');
+            if (string.Equals(text, "plugin", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(text, "iplugin", StringComparison.OrdinalIgnoreCase))
+            {
+                return PluginBaseKind.Plugin;
+            }
+
+            if (string.Equals(text, "script", StringComparison.OrdinalIgnoreCase))
+                return PluginBaseKind.Script;
+
+            throw new StudioException("--base espera 'plugin' o 'script' (no '" + value + "').");
         }
 
         private static string ReadValue(string[] args, ref int index, string option)

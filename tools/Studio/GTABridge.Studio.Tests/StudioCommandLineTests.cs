@@ -65,6 +65,44 @@ namespace GTABridge.Studio.Tests
         }
 
         [Fact]
+        public void Headless_reads_the_script_base()
+        {
+            StudioOptions options = StudioCommandLine.Parse(new[]
+            {
+                "--create-headless",
+                "--name", "MiPlugin",
+                "--parent", @"C:\proyectos",
+                "--game", @"C:\Juegos\GTA VC",
+                "--base", ":Script"
+            });
+
+            Assert.Equal(PluginBaseKind.Script, options.CreateRequest.BaseKind);
+        }
+
+        [Fact]
+        public void Headless_defaults_to_the_plugin_base_and_rejects_a_typo()
+        {
+            StudioOptions options = StudioCommandLine.Parse(new[]
+            {
+                "--create-headless",
+                "--name", "MiPlugin",
+                "--parent", @"C:\proyectos",
+                "--game", @"C:\Juegos\GTA VC"
+            });
+
+            Assert.Equal(PluginBaseKind.Plugin, options.CreateRequest.BaseKind);
+
+            Assert.Throws<StudioException>(() => StudioCommandLine.Parse(new[]
+            {
+                "--create-headless",
+                "--name", "MiPlugin",
+                "--parent", @"C:\proyectos",
+                "--game", @"C:\Juegos\GTA VC",
+                "--base", "corrutina"
+            }));
+        }
+
+        [Fact]
         public void Headless_without_required_fields_throws()
         {
             Assert.Throws<StudioException>(() => StudioCommandLine.Parse(

@@ -28,6 +28,16 @@ namespace GTABridge.Studio.Core
         Custom = 5
     }
 
+    /// <summary>Base de <c>Plugin.cs</c> que escribe el asistente para el ejemplo "vacío".</summary>
+    public enum PluginBaseKind
+    {
+        /// <summary>Clase <c>VCPlugin, IPlugin</c> con <c>OnTick</c>/<c>OnDraw</c>/<c>Shutdown</c>.</summary>
+        Plugin = 0,
+
+        /// <summary>Clase <c>Script</c>: <c>Main</c> es una corrutina con <c>Wait</c>.</summary>
+        Script = 1
+    }
+
     public sealed class StudioSettings
     {
         public string DefaultGameFolder { get; set; } = string.Empty;
@@ -102,6 +112,13 @@ namespace GTABridge.Studio.Core
         /// </summary>
         public string SampleId { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Base del <c>Plugin.cs</c> cuando el ejemplo es <see cref="Samples.Empty"/> (o cuando no
+        /// hay ejemplo y se pide el esqueleto): <c>Plugin</c> (<c>VCPlugin, IPlugin</c>) o
+        /// <c>Script</c>. Los ejemplos de mision/vehiculo/HUD ya son <c>Script</c>.
+        /// </summary>
+        public PluginBaseKind BaseKind { get; set; } = PluginBaseKind.Plugin;
+
         [JsonIgnore]
         public bool UsesLatestVersion
         {
@@ -154,6 +171,12 @@ namespace GTABridge.Studio.Core
             if (!string.IsNullOrWhiteSpace(SampleId) && !Samples.IsKnown(SampleId.Trim()))
             {
                 throw new StudioException("El ejemplo '" + SampleId + "' no existe en la galeria.");
+            }
+
+            if (!Enum.IsDefined(typeof(PluginBaseKind), BaseKind))
+            {
+                throw new StudioException(
+                    "La base del plugin '" + BaseKind + "' no es valida. Usa 'plugin' o 'script'.");
             }
         }
     }

@@ -4,11 +4,12 @@
 > hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
 > de trabajo.
 >
-> **Última actualización:** 2026-12-06. **GTABridge 1.0.3 + Studio 0.3.1**
-> publicados: 162 tests verdes, `pack-studio.ps1` y zip generado. La **1.0.3** corrige el reinicio
-> de `Script` y `Game.IsShuttingDown` al volver al menú; la **1.0.2** publicó la plantilla
-> `gtabridge-plugin` **mínima** (sin la demo de la G ni `MiMod.json`) y el Studio 0.3.1,
-> cuyo *Vacío* escribe un `Plugin.cs` propio y cuyos ejemplos son esqueletos cortos. Sin cambios de
+> **Última actualización:** 2026-12-06. **GTABridge 1.0.3 + Studio 0.4.0**
+> publicados: 162 tests del SDK y 146 de Studio verdes, `pack-studio.ps1` y zip generado. La **1.0.3**
+> corrige el reinicio de `Script` y `Game.IsShuttingDown` al volver al menú; la **1.0.2** publicó la
+> plantilla `gtabridge-plugin` **mínima** (sin la demo de la G ni `MiMod.json`) y el Studio 0.3.1,
+> cuyo *Vacío* escribe un `Plugin.cs` propio y cuyos ejemplos son esqueletos cortos; la **0.4.0**
+> deja elegir la base de ese esqueleto (`Plugin` o `Script`). Sin cambios de
 > API. P0 se probó en partida **desde cero** (sin `GTABridge\`, sin loader, sin `EasyHook*.dll`,
 > plantilla desinstalada y caché NuGet vacía): `version 1.0.1 | fingerprint: exact | hooks: 11`,
 > `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`
@@ -19,8 +20,8 @@
 > castellano/inglés y persistencia; verificado en la GUI y con capturas reales en `/studio/`.
 > La **1.0.1** sigue publicada y la **1.0.0** deslistada.
 >
-> **Studio 0.3.1 publicado el 2026-12-06** dentro del release `v1.0.2` (la 0.3.0 viajó en
-> `v1.0.1`) y repetido en `v1.0.3`. No se crea un tag `studio-v*`: Studio viaja dentro del release
+> **Studio 0.4.0 publicado el 2026-12-06** dentro del release `v1.0.3` (la 0.3.1 viajó en `v1.0.2`;
+> la 0.3.0 en `v1.0.1`). No se crea un tag `studio-v*`: Studio viaja dentro del release
 > del SDK.
 >
 > **1.0.3 publicada (2026-12-06):** arreglo de `Script` y `Game.IsShuttingDown` al volver al menú y
@@ -203,7 +204,7 @@
 
 ---
 
-## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.3.1)
+## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.4.0)
 
 ### 7.1 Objetivo
 
@@ -220,7 +221,7 @@ El diseño completo, el porqué de cada decisión y el detalle de los flujos est
 | III / SA | **Deshabilitados en el combo** con el motivo; no se genera nada para ellos. |
 | Distribución | **Solo zip en el release** (`GTABridge.Studio-<ver>.zip`), sin `dotnet tool`. |
 | Versión del paquete | La GUI **parchea** la versión del `.csproj`; la plantilla no cambia. |
-| Versionado | **Independiente** del SDK (`0.1.0` P0, `0.2.0` P1, `0.2.1` arreglo de *Añadir existente*, `0.3.0` P2 y `0.3.1` plantilla/ejemplos mínimos). |
+| Versionado | **Independiente** del SDK (`0.1.0` P0, `0.2.0` P1, `0.2.1` arreglo de *Añadir existente*, `0.3.0` P2, `0.3.1` plantilla/ejemplos mínimos y `0.4.0` base `Plugin`/`Script`). |
 | Runtime / UI | WinForms `net8.0-windows` framework-dependent con `RollForward=LatestMajor`; castellano/inglés y tema claro/oscuro desde 0.3.0. |
 
 ### 7.3 P0 — checklist (detalle en `docs/studio.md` §12)

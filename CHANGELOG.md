@@ -5,6 +5,13 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
 ## [1.0.3] - 2026-12-06
 
+### Añadido
+
+- **GTABridge Studio 0.4.0.** El asistente deja elegir la base de *Vacío*: `Plugin`
+  (`VCPlugin, IPlugin` con `OnTick`/`OnDraw`/`Shutdown`) o `Script` (corrutina con `Main` y
+  `Wait`). Misión, vehículo y HUD siguen siendo `Script`; el combo se deshabilita con ellos. El
+  modo headless acepta `--base plugin|script`. 146 tests.
+
 ### Corregido
 
 - **`Script` sobrevive a volver al menú y empezar otra partida.** `CGame::Shutdown` (el evento

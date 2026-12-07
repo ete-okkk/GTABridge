@@ -71,7 +71,10 @@ y sus métodos llaman a las funciones del binario.
   claro/oscuro**, **idioma castellano/inglés** y la persistencia de ambos en `projects.json`; página
   en `/studio/` con capturas reales. La **0.3.1** (2026-12-06) convierte la galería en
   **esqueletos mínimos** (vacío = `Plugin.cs` propio sin lógica; misión = `Script` + `Wait.Until`;
-  vehículo = crear un coche; HUD = un contador) y solo reescribe `Plugin.cs`. La
+  vehículo = crear un coche; HUD = un contador) y solo reescribe `Plugin.cs`. La **0.4.0** añade
+  al asistente la **base del esqueleto vacío**: `Plugin` (`VCPlugin, IPlugin`) o `Script`
+  (corrutina con `Main`); los ejemplos siguen siendo `Script` y el modo headless acepta
+  `--base plugin|script` (146 tests). La
   **documentación de la
   capa fácil** quedó publicada el 2026-12-06 (`docs/comandos-gameplay.md`, `/ref-comandos/`) con una
   introducción de tres o cuatro frases por clase y los **637** wrappers generados con descripción

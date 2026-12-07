@@ -83,6 +83,9 @@ namespace GTABridge.Studio.Core
                 { "LabelGame", new[] { "Carpeta de GTA Vice City", "GTA Vice City folder" } },
                 { "LabelGameKind", new[] { "Juego", "Game" } },
                 { "LabelVersion", new[] { "Versión de GTABridge.VC", "GTABridge.VC version" } },
+                { "LabelPluginBase", new[] { "Base del plugin", "Plugin base" } },
+                { "BasePlugin", new[] { "Plugin (IPlugin): OnTick/OnDraw", "Plugin (IPlugin): OnTick/OnDraw" } },
+                { "BaseScript", new[] { "Script: Main con corrutina", "Script: Main coroutine" } },
                 { "LabelSummary", new[] { "Comandos que se ejecutarán", "Commands that will run" } },
                 { "LabelDefaultGame", new[] { "Carpeta de GTA por defecto", "Default GTA folder" } },
                 { "LabelEditor", new[] { "Editor", "Editor" } },
@@ -219,7 +222,7 @@ namespace GTABridge.Studio.Core
                 { "UpdateStatus", new[] { "Nueva versión de GTABridge.VC: {0}", "New GTABridge.VC version: {0}" } },
 
                 // Ejemplos.
-                { "SampleEmpty", new[] { "Vacío: Plugin.cs mínimo", "Empty: minimal Plugin.cs" } },
+                { "SampleEmpty", new[] { "Vacío: esqueleto mínimo", "Empty: minimal skeleton" } },
                 { "SampleMission", new[] { "Misión: esqueleto de Script", "Mission: Script skeleton" } },
                 { "SampleVehicle", new[] { "Vehículo: crear un coche", "Vehicle: spawn a car" } },
                 { "SampleHud", new[] { "HUD: texto en pantalla", "HUD: on-screen text" } },

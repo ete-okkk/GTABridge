@@ -159,6 +159,50 @@ namespace GTABridge.Studio.Tests
         }
 
         [Fact]
+        public void EmptySampleCanBeAScriptCoroutine()
+        {
+            string source = Samples.Source(Samples.Empty, "MiMod", "Autor X", PluginBaseKind.Script);
+
+            Assert.Contains("class Plugin : Script", source);
+            Assert.Contains("protected override IEnumerator Main()", source);
+            Assert.Contains("Wait.Frames(1)", source);
+            Assert.DoesNotContain("IPlugin", source);
+            Assert.DoesNotContain("OnTick", source);
+        }
+
+        [Fact]
+        public void EmptyWriteUsesTheChosenBase()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string path = Samples.Write(temp.Path, Samples.Empty, "MiMod", "Autor", PluginBaseKind.Script);
+
+                Assert.Equal(Path.Combine(temp.Path, Samples.FileName), path);
+                string source = File.ReadAllText(path);
+                Assert.Contains("class Plugin : Script", source);
+                Assert.Contains("IEnumerator Main()", source);
+            }
+        }
+
+        [Fact]
+        public void RequestDefaultsToThePluginBaseAndRejectsAnUnknownOne()
+        {
+            var request = new CreatePluginRequest
+            {
+                Name = "MiMod",
+                ParentDirectory = Path.GetTempPath(),
+                GameFolder = Path.GetTempPath()
+            };
+
+            Assert.Equal(PluginBaseKind.Plugin, request.BaseKind);
+            request.Validate();
+
+            request.BaseKind = (PluginBaseKind)99;
+            StudioException error = Assert.Throws<StudioException>(() => request.Validate());
+            Assert.Contains("base", error.Message);
+        }
+
+        [Fact]
         public void MissionSampleDoesNotCreateAScene()
         {
             string source = Samples.Source(Samples.Mission, "MiMod", "Autor X");

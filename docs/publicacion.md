@@ -140,7 +140,7 @@ de prueba de la raíz.
 - [x] Release `v1.0.2` publicado con la plantilla mínima y Studio 0.3.1.
 - [x] `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` subidos a nuget.org.
 - [x] **1.0.3** verificada en partida (`gtabridge-2026-12-06_202926.log`) y publicada en GitHub con
-      Studio 0.3.1, el loader suelto, el zip y los dos `.nupkg`.
+      Studio 0.4.0, el loader suelto, el zip y los dos `.nupkg`.
 - [x] Release `v1.0.2` **retirada** (release y tag eliminados): su fallo de reinicio la hacía
       inservible frente a la 1.0.3. Los paquetes 1.0.2 de nuget.org hay que **deslistarlos**.
 - [ ] Deslistar `GTABridge.VC` 1.0.2 y `GTABridge.VC.Templates` 1.0.2 y subir los `.nupkg` 1.0.3
