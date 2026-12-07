@@ -1,126 +1,126 @@
 # GTABridge Studio
 
-Aplicacion de escritorio para **crear, listar, compilar, desplegar y lanzar** plugins de
-[GTABridge](../README.md) sin escribir comandos. Es un atajo opcional: la CLI y `dev.ps1` siguen
-siendo el camino documentado.
+Desktop app to **create, list, build, deploy and launch** [GTABridge](../README.md) plugins
+without typing commands. It is an optional shortcut: the CLI and `dev.ps1` remain the documented
+path.
 
-## Requisitos
+## Requirements
 
 - Windows 10/11 x64.
-- **.NET SDK 8 o superior** (el mismo que hace falta para compilar un plugin). Studio lo lanza;
-  si falta, no puede continuar.
-- GTA Vice City **1.0 EN** ya instalado (`gta-vc.exe` de 3 088 896 bytes). Studio no instala ni
-  distribuye el juego; la version de Steam y los ejecutables parcheados no valen.
-- Salida a **nuget.org** en la primera creacion (plantilla, `GTABridge.VC` y dependencias) o una
-  cache/feed local para trabajar sin red.
-- Permiso de escritura en la carpeta del juego. Si esta en `Program Files`, Studio ofrece
-  reiniciarse elevado (UAC); tambien puedes instalar el juego en otra carpeta.
-- Un **editor de codigo** (VS Code, Visual Studio 2022/2026, Zed u otro `.exe`) configurado en
-  Ajustes. Studio no trae editor propio.
-- C# basico: el asistente deja un `Plugin.cs` que compila y se ejecuta.
+- **.NET SDK 8 or newer** (the same one needed to build a plugin). Studio launches it; if it is
+  missing, it cannot continue.
+- GTA Vice City **1.0 EN** already installed (`gta-vc.exe` of 3,088,896 bytes). Studio does not
+  install or distribute the game; the Steam version and patched executables do not count.
+- Network access to **nuget.org** on first creation (template, `GTABridge.VC` and dependencies) or a
+  local cache/feed to work offline.
+- Write permission on the game folder. If it is in `Program Files`, Studio offers to restart
+  elevated (UAC); you can also install the game in another folder.
+- A **code editor** (VS Code, Visual Studio 2022/2026, Zed or another `.exe`) configured in
+  Settings. Studio does not ship its own editor.
+- Basic C#: the wizard leaves a `Plugin.cs` that compiles and runs.
 
-## Alcance
+## Scope
 
-Cubre el ciclo crear -> escribir codigo -> compilar -> desplegar -> jugar sin clonar el repo ni
-usar la terminal, y el trabajo diario:
+It covers the create -> write code -> build -> deploy -> play cycle without cloning the repo or
+using the terminal, plus day-to-day work:
 
-- **Pestana Juego**: plugins `*.net.dll` desplegados, activar/desactivar con `.disabled`, abrir logs
-  y tail del ultimo `gtabridge-*.log` con `ERROR`/AV y resumen de la partida.
-- **Dev loop**: abre el `dev.ps1` del proyecto en una consola (Ctrl+C funciona).
-- **Cambiar version**: parchea el `.csproj`, restaura, verifica la version resuelta y revierte si
-  falla.
-- **Galeria de ejemplos**: al crear un plugin se puede partir de un `Plugin.cs` minimo ya escrito
-  (vacio, mision, vehiculo o HUD); solo se reescribe ese fichero. El *vacio* puede ser la base
-  `Plugin` (`VCPlugin, IPlugin`) o `Script` (corrutina con `Main`).
-- **Actualizaciones**: consulta nuget.org y avisa cuando hay una version nueva de `GTABridge.VC`.
-- **Tema claro/oscuro e idioma castellano/ingles**, guardados en `projects.json`.
+- **Game tab**: deployed `*.net.dll` plugins, enable/disable with `.disabled`, open logs and tail
+  the latest `gtabridge-*.log` with `ERROR`/AV and a session summary.
+- **Dev loop**: opens the project's `dev.ps1` in a console (Ctrl+C works).
+- **Change version**: patches the `.csproj`, restores, verifies the resolved version and rolls back
+  on failure.
+- **Sample gallery**: when creating a plugin you can start from a minimal, already written
+  `Plugin.cs` (empty, mission, vehicle or HUD); only that file is rewritten. *Empty* can be the
+  `Plugin` base (`VCPlugin, IPlugin`) or `Script` (coroutine with `Main`).
+- **Updates**: queries nuget.org and warns when there is a new `GTABridge.VC` version.
+- **Light/dark theme and Spanish/English language**, stored in `projects.json`.
 
-El editor y el debug con breakpoints siguen fuera por diseno.
+The editor and breakpoint debugging are out of scope by design.
 
-## Instalar y abrir
+## Install and open
 
-1. Descomprime `GTABridge.Studio-<version>.zip` en una carpeta, por ejemplo
-   `%LOCALAPPDATA%\GTABridge\StudioApp`. El zip se genera con `.\pack-studio.ps1` o se descarga de
-   los assets del release del SDK en GitHub (el `v1.0.4` trae `GTABridge.Studio-0.4.0.zip`; solo
-   hay release `studio-v*` cuando Studio se publica por separado).
-2. Ejecuta `GTABridge.Studio.exe`.
-3. La primera vez Windows puede mostrar **SmartScreen** («Windows protegio tu PC») porque el
-   ejecutable no esta firmado: *Mas informacion* -> *Ejecutar de todas formas*.
+1. Unzip `GTABridge.Studio-<version>.zip` into a folder, for example
+   `%LOCALAPPDATA%\GTABridge\StudioApp`. The zip is generated with `.\pack-studio.ps1` or downloaded
+   from the SDK release assets on GitHub (`v1.0.4` ships `GTABridge.Studio-0.4.0.zip`; a
+   `studio-v*` release only exists when Studio is published separately).
+2. Run `GTABridge.Studio.exe`.
+3. The first time, Windows may show **SmartScreen** ("Windows protected your PC") because the
+   executable is not signed: *More info* -> *Run anyway*.
 
-## Flujo rapido
+## Quick flow
 
-1. **Nuevo**: nombre, autor, carpeta padre, carpeta del juego, version del paquete, **ejemplo**
-   (vacio, mision, vehiculo o HUD) y, para *vacio*, la **base** (`Plugin` o `Script`). Si el
-   proyecto ya existe en disco, usa **Añadir existente** y elige el `.csproj` o su carpeta.
-2. Studio instala la plantilla de la misma version, genera el proyecto, fija la version en el
-   `.csproj`, escribe `local.props`, compila con `Deploy` y verifica la version resuelta.
-3. Al terminar puedes **abrir el editor** o **jugar**.
-4. En la lista: **Compilar**, **Desplegar**, **Compilar y desplegar** y **Jugar**. Si el juego esta
-   abierto, Studio pregunta antes de cerrarlo para copiar el DLL.
-5. **Pestana Juego**: revisa los plugins desplegados, activalos/desactivalos y sigue el log.
-6. **Dev loop**: abre `dev.ps1` en una consola para vigilar, compilar y relanzar al guardar.
-7. **Cambiar version**: elige otra version de `GTABridge.VC` sin editar el `.csproj` a mano.
+1. **New**: name, author, parent folder, game folder, package version, **sample** (empty, mission,
+   vehicle or HUD) and, for *empty*, the **base** (`Plugin` or `Script`). If the project already
+   exists on disk, use **Add existing** and pick the `.csproj` or its folder.
+2. Studio installs the matching template version, generates the project, pins the version in the
+   `.csproj`, writes `local.props`, builds with `Deploy` and verifies the resolved version.
+3. When it finishes you can **open the editor** or **play**.
+4. In the list: **Build**, **Deploy**, **Build and deploy** and **Play**. If the game is open,
+   Studio asks before closing it to copy the DLL.
+5. **Game tab**: review the deployed plugins, enable/disable them and follow the log.
+6. **Dev loop**: opens `dev.ps1` in a console to watch, build and relaunch on save.
+7. **Change version**: pick another `GTABridge.VC` version without editing the `.csproj` by hand.
 
-La lista de proyectos vive en `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. La carpeta del juego
-se lee del `local.props` de cada proyecto.
+The project list lives in `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. The game folder is read
+from each project's `local.props`.
 
 ## Editor
 
-*Abrir en el editor* usa el editor configurado en **Ajustes**: automatico, VS Code, Visual Studio
-2022/2026, Zed, el Explorador u otro ejecutable. Puedes fijar la ruta del `.exe` (`Code.exe`,
-`devenv.exe`, `zed.exe`...) para abrir siempre con ese; **Detectar** rellena la ruta instalada y
-`...` permite elegirla a mano.
+*Open in editor* uses the editor configured in **Settings**: automatic, VS Code, Visual Studio
+2022/2026, Zed, Explorer or another executable. You can pin the `.exe` path (`Code.exe`,
+`devenv.exe`, `zed.exe`...) to always open with it; **Detect** fills in the installed path and
+`...` lets you choose it by hand.
 
-## Ajustes: tema, idioma y actualizaciones
+## Settings: theme, language and updates
 
-En **Ajustes** se elige el **tema** (claro u oscuro) y el **idioma** (castellano o ingles). El tema
-se aplica al instante; el idioma, al guardar, sin reiniciar. Ambos se guardan con la lista de
-proyectos en `%LOCALAPPDATA%\GTABridge\Studio\projects.json`, asi que se recuperan en el siguiente
-arranque. El boton **Actualizaciones** consulta la ultima version publicada de `GTABridge.VC` en
-nuget.org y ofrece abrir la pagina del paquete; al arrancar se comprueba en segundo plano y, si hay
-una nueva, se anuncia en la barra de estado.
+In **Settings** you choose the **theme** (light or dark) and the **language** (Spanish or English).
+The theme applies immediately; the language applies when you save, without restarting. Both are
+stored with the project list in `%LOCALAPPDATA%\GTABridge\Studio\projects.json`, so they come back
+on the next start. The **Updates** button checks the latest published `GTABridge.VC` version on
+nuget.org and offers to open the package page; on startup it checks in the background and, if there
+is a new one, announces it in the status bar.
 
-## Pestana Juego
+## Game tab
 
-- Lista los `*.net.dll` de `<juego>\GTABridge\` y sus `.disabled`. Activar/desactivar solo renombra:
-  no borra nada. Si el juego esta abierto, avisa y lo cierra para poder renombrar; el cambio se
-  aplica al volver a arrancarlo.
-- El tail sigue el `gtabridge-*.log` mas reciente con lectura compartida y resalta `ERROR`/AV,
-  `WARN`, cabeceras y `loaded`. El resumen muestra version, fingerprint, hooks, plugins y cuantos se
-  cargaron.
-- Solo aparecen los `*.net.dll`; las fuentes `.cs` que el loader compila en caliente no se listan.
+- Lists the `*.net.dll` files in `<game>\GTABridge\` and their `.disabled` files. Enable/disable only
+  renames: it deletes nothing. If the game is open, it warns and closes it to be able to rename;
+  the change applies the next time it starts.
+- The tail follows the most recent `gtabridge-*.log` with shared reads and highlights `ERROR`/AV,
+  `WARN`, headers and `loaded`. The summary shows version, fingerprint, hooks, plugins and how many
+  loaded.
+- Only `*.net.dll` files appear; `.cs` sources compiled on the fly by the loader are not listed.
 
-## Juego en Program Files
+## Game in Program Files
 
-Si la carpeta `<juego>\GTABridge` no es escribible sin administrador, Studio ofrece reiniciarse
-elevado conservando el asistente (`--resume`). Tambien puedes elegir otra carpeta del juego.
+If the `<game>\GTABridge` folder is not writable without administrator rights, Studio offers to
+restart elevated, preserving the wizard (`--resume`). You can also choose another game folder.
 
 ## Logs
 
-Al lanzar desde Studio se define `GTABRIDGE_CONSOLE=0` (se puede cambiar en Ajustes). El log del
-SDK sigue en `<juego>\GTABridge\logs\`.
+When launched from Studio, `GTABRIDGE_CONSOLE=0` is defined (it can be changed in Settings). The SDK
+log remains in `<game>\GTABridge\logs\`.
 
-## Equivalente por CLI
+## CLI equivalent
 
-Todo lo que hace Studio se puede hacer a mano:
-
-```powershell
-dotnet new install GTABridge.VC.Templates::1.0.1
-dotnet new gtabridge-plugin -n MiPlugin --Author "Tu nombre" -o "C:\Mis Mods\MiPlugin"
-# editar MiPlugin.csproj: GTABridge.VC -> 1.0.1
-# escribir local.props con <GTABRIDGE_GAME_FOLDER>
-dotnet build "C:\Mis Mods\MiPlugin\MiPlugin.csproj" -t:Deploy -v:minimal
-```
-
-## Verificacion automatizada
-
-Para CI o pruebas sin clics:
+Everything Studio does can be done by hand:
 
 ```powershell
-GTABridge.Studio.exe --create-headless --name MiPlugin --author Tester `
-  --parent "C:\Temp\proyectos" --game "C:\Program Files (x86)\Grand Theft Auto Vice City" `
-  --version 1.0.1 --log "C:\Temp\studio.log"
+dotnet new install GTABridge.VC.Templates::1.0.4
+dotnet new gtabridge-plugin -n MyPlugin --Author "Your name" -o "C:\My Mods\MyPlugin"
+# edit MyPlugin.csproj: GTABridge.VC -> 1.0.4
+# write local.props with <GTABRIDGE_GAME_FOLDER>
+dotnet build "C:\My Mods\MyPlugin\MyPlugin.csproj" -t:Deploy -v:minimal
 ```
 
-El codigo de salida es 0 si todo fue bien. El log incluye lineas `RESULT` con las rutas y la version
-resuelta. No es el modo normal de uso.
+## Automated verification
+
+For CI or click-free tests:
+
+```powershell
+GTABridge.Studio.exe --create-headless --name MyPlugin --author Tester `
+  --parent "C:\Temp\projects" --game "C:\Program Files (x86)\Grand Theft Auto Vice City" `
+  --version 1.0.4 --log "C:\Temp\studio.log"
+```
+
+The exit code is 0 when everything went well. The log includes `RESULT` lines with paths and the
+resolved version. It is not the normal way to use it.

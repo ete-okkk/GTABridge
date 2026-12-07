@@ -1,6 +1,6 @@
 # MyMod — GTA Vice City plugin
 
-Created with the [GTABridge](../docs/build.md) template. The target game is **GTA Vice City
+Created with the [GTABridge](../docs/en/build.md) template. The target game is **GTA Vice City
 1.0 EN**.
 
 The template is a **skeleton**: `Plugin.cs` compiles and loads, but it does not bring its own

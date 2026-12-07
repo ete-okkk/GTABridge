@@ -18,7 +18,7 @@ C# SDK for writing plugins for **GTA Vice City 1.0 EN** (a plugin-sdk wrapper).
 ```
 
 > If you work from the repo, add `artifacts\` as a local source (the template does it automatically
-> when the folder exists) or use the package published on nuget.org. See `docs/build.md` §8.
+> when the folder exists) or use the package published on nuget.org. See `docs/en/build.md` §8.
 
 - The assembly is emitted as `<Name>.net.dll` with no configuration: the loader only looks for
   `*.net.dll`.

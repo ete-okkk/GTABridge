@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="GTABridge — a .NET SDK and runtime bridge for Grand Theft Auto">
+  <img src="assets/banner.png" alt="GTABridge â€” a .NET SDK and runtime bridge for Grand Theft Auto">
 </p>
 
 <p align="center">
@@ -12,9 +12,9 @@
 # GTABridge
 
 A **.NET SDK and runtime bridge for Grand Theft Auto**. Write plugins and mods in C#: the game's
-native classes (`CPed`, `CVehicle`, `CWorld`, `CCamera`, `CFont`…) are exposed as .NET objects with
+native classes (`CPed`, `CVehicle`, `CWorld`, `CCamera`, `CFont`â€¦) are exposed as .NET objects with
 their real memory layout, and calling one of their methods calls the game's own function. Everything
-else — LINQ, WinForms, sockets, files, `async` — is plain .NET, because the plugin runs inside the
+else â€” LINQ, WinForms, sockets, files, `async` â€” is plain .NET, because the plugin runs inside the
 game process.
 
 > **Current scope: GTA Vice City 1.0 EN only.** The addresses are absolute and taken from that build;
@@ -39,7 +39,7 @@ same; the original repository is [EightyVice/GTASDKNET](https://github.com/Eight
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
 
 Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
-[`docs/compatibilidad.md`](docs/compatibilidad.md). What is done and what comes next:
+[`docs/compatibilidad.md`](docs/en/compatibilidad.md). What is done and what comes next:
 [`PLAN.md`](PLAN.md) and the task backlog [`TASKS.md`](TASKS.md).
 
 > **Prefer not to use the terminal?** **GTABridge Studio** (Windows, .NET SDK 8+) creates, lists,
@@ -50,7 +50,7 @@ Supported builds, other ASI mods, Windowed Mode and the D3D8 caveat:
 
 ## Create and manage a mod with Studio
 
-For the normal loop — create, write code, build, deploy and play — **Studio plus an editor is
+For the normal loop â€” create, write code, build, deploy and play â€” **Studio plus an editor is
 enough** once you have the Studio zip. You do not need to clone this repository, install the
 template by hand or use the terminal: Studio runs `dotnet` for you.
 
@@ -71,7 +71,7 @@ First run:
 1. Get `GTABridge.Studio-<version>.zip`: download it from the SDK release assets on GitHub (the
    `v1.0.4` release ships `GTABridge.Studio-0.4.0.zip`; a `studio-v*` release is only created when
    Studio is published on its own) or build it with `.\pack-studio.ps1` from the repo. Unzip it
-   anywhere and start `GTABridge.Studio.exe` (SmartScreen: *More info → Run anyway*; the exe is not
+   anywhere and start `GTABridge.Studio.exe` (SmartScreen: *More info â†’ Run anyway*; the exe is not
    signed).
 2. **Settings**: choose the game folder and the editor (and its `.exe` if you want it pinned).
 3. **New**: name, author, parent folder, game folder and package version (`Latest (1.*)` is fine).
@@ -87,7 +87,7 @@ Studio also covers the daily loop after the first build: the **Game** tab lists 
 `gtabridge-*.log` with `ERROR`/AV highlighting and a last-session summary, and offers **Dev loop**
 (`dev.ps1` in a console) and **Change version** (patch + restore + verification, with rollback).
 The only things left outside Studio are writing code in your editor and breakpoint debugging with
-Visual Studio ([`docs/depuracion.md`](docs/depuracion.md)).
+Visual Studio ([`docs/depuracion.md`](docs/en/depuracion.md)).
 
 ## Install
 
@@ -111,7 +111,7 @@ Manual install (no NuGet):
 1. Copy `GTABridgeLoader.asi` into the game folder (next to `gta-vc.exe`).
 2. Create a `GTABridge` folder there and copy the runtime into it (`GTABridge.dll`,
    `EasyHook32.dll` and the `System.*.dll` files).
-3. Put your plugins there too. **A plugin must be named `X.net.dll`** — the loader reads
+3. Put your plugins there too. **A plugin must be named `X.net.dll`** â€” the loader reads
    `*.net.dll`, plus `*.cs` / `*.vb` sources, which are compiled on the fly.
 4. Start `gta-vc.exe` **from its own folder** (double click, not a shortcut with another working
    directory).
@@ -123,7 +123,7 @@ Manual install (no NuGet):
    ```
 
    `hooks: 0` means the executable is not VC 1.0 EN and no event will fire.
-   Full walkthrough and troubleshooting: [`docs/instalacion.md`](docs/instalacion.md).
+   Full walkthrough and troubleshooting: [`docs/instalacion.md`](docs/en/instalacion.md).
 
 Each GitHub release contains, and only contains, what a player needs:
 
@@ -163,9 +163,9 @@ public class HelloPlugin : VCPlugin, IPlugin
 `Game.Player.Money`), `Game.Input`, `Game.World`, `Game.Radar`, `Game.Camera`, `Game.Script`.
 Everything coming from the game is pointer-checked and returns `null` instead of crashing.
 Implementing `IPlugin` is optional: the loader wires `OnTick`/`OnDraw`/`Shutdown` for you (see
-[`docs/fachada-game.md`](docs/fachada-game.md)). If you come from Sanny or CLEO, the task-oriented
+[`docs/fachada-game.md`](docs/en/fachada-game.md)). If you come from Sanny or CLEO, the task-oriented
 command layer (`Ped`, `Car`, `Player`, `World`, `Text`...) is documented in
-[`docs/comandos-gameplay.md`](docs/comandos-gameplay.md).
+[`docs/comandos-gameplay.md`](docs/en/comandos-gameplay.md).
 
 Every field and method the SDK exposes is documented in the generated API reference. Read it offline
 with `node docs/web/tools/gen-api.js` and open `docs/web/index.html`, or online at
@@ -197,7 +197,7 @@ adds that folder as a local source when it exists. Outside the repo, pass
 `--Artifacts C:\path\to\SDK\artifacts`.
 
 It generates the `.csproj` (with the `GTABridge.VC` package), `Plugin.cs`, `.gitignore` and
-`local.props.example`. Details: [`docs/build.md`](docs/build.md) §7.
+`local.props.example`. Details: [`docs/build.md`](docs/en/build.md) Â§7.
 
 ## Building the SDK and the tools
 
@@ -209,7 +209,7 @@ dotnet build GTABridge.Managed.slnf -t:Deploy    # ...and copy them into the gam
 
 Deployment needs `local.props` (copy `local.props.example`) or the `GTABRIDGE_GAME_FOLDER`
 environment variable pointing at the **plugins** folder (`<game>\GTABridge`). Full details,
-troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/build.md).
+troubleshooting and the C++/CLI loader: [`docs/build.md`](docs/en/build.md).
 
 Everything that can be checked without the game runs in CI on every push:
 
@@ -226,16 +226,16 @@ D3D8 overlay and creates one vehicle of each subtype, then writes `SMOKE OK` to 
 ## Something is broken
 
 A native crash (`0xC0000005`) cannot be caught from .NET, so the SDK writes what it was doing to a log
-and, when it can, a minidump. **Read the log before anything else** — and if you are going to report
-the problem, follow [`docs/reportar-bug.md`](docs/reportar-bug.md), which explains which files to
+and, when it can, a minidump. **Read the log before anything else** â€” and if you are going to report
+the problem, follow [`docs/reportar-bug.md`](docs/en/reportar-bug.md), which explains which files to
 attach so the report can actually be investigated. For breakpoints, attaching Visual Studio and
-reading a dump, see [`docs/depuracion.md`](docs/depuracion.md).
+reading a dump, see [`docs/depuracion.md`](docs/en/depuracion.md).
 
 ## Documentation
 
-The full documentation is in Spanish and lives in [`docs/`](docs/): quickstart, project template,
+The full documentation lives in [`docs/en/`](docs/en/) (Spanish: [`docs/`](docs/)): quickstart, project template,
 30-line tutorial, recipes, hooks, events, entities, input, deployment, migration from Sanny and a
-searchable API reference. Start at [`docs/web/index.html`](docs/web/index.html).
+searchable API reference. Start at [`docs/web/en/index.html`](docs/web/en/index.html).
 
 ## For help and support
 
