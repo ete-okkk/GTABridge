@@ -78,8 +78,8 @@ namespace GTABridge.Gameplay
             throw GameplayException.OffGameThread("GTABridge.Gameplay");
 #else
             Diagnostics.Once("Gameplay.OffThread", LogLevel.Warn,
-                "GTABridge.Gameplay: comando llamado desde un hilo distinto al del juego. " +
-                "Los opcodes y las entidades deben ejecutarse desde OnTick/OnDraw o desde un Script.");
+                "GTABridge.Gameplay: command called from a thread other than the game thread. " +
+                "Opcodes and entities must run from OnTick/OnDraw or from a Script.");
 #endif
         }
 

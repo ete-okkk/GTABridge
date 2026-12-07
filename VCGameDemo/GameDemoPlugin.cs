@@ -26,7 +26,7 @@ namespace VCGameDemo
     /// </summary>
     [PluginInfo(Author = "GTABridge", Version = "1.0.0", Id = "VCGameDemo", Game = "VC",
         Hotkeys = "F6,Shift+F6",
-        Description = "Ejemplo minimo usando solo la fachada Game.")]
+        Description = "Minimal example using only the Game facade.")]
     public class GameDemoPlugin : VCPlugin, IPlugin
     {
         private readonly DemoSettings _settings;

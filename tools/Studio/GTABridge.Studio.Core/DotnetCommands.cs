@@ -124,8 +124,9 @@ namespace GTABridge.Studio.Core
         public static string Describe(Version version)
         {
             return version == null
-                ? "no detectado"
-                : version.ToString(3) + " (minimo " + MinimumMajorVersion + ")";
+                ? Localization.M("no detectado", "not detected")
+                : version.ToString(3) + Localization.M(
+                    " (minimo {0})", " (minimum {0})", MinimumMajorVersion);
         }
     }
 

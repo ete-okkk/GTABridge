@@ -19,7 +19,7 @@ namespace PluginModular
         Version = "1.0.0",
         Game = "VC",
         Hotkeys = "B",
-        Description = "Ejemplo modular: varios .cs, Newtonsoft.Json y menu con UiMode.")]
+        Description = "Modular example: several .cs files, Newtonsoft.Json and a UiMode menu.")]
     public sealed class PluginModular : Script
     {
         private readonly Contador _contador = new Contador("PluginModular.json");
@@ -32,7 +32,7 @@ namespace PluginModular
 
             _contador.Load();
             _menu = new Menu(_contador);
-            Diagnostics.Info("PluginModular listo; B abre el menu (" + _contador.Total + " acciones)");
+            Diagnostics.Info("PluginModular ready; B opens the menu (" + _contador.Total + " actions)");
 
             while (true)
             {

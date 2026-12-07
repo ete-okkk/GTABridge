@@ -227,7 +227,7 @@ namespace GTABridge.Studio
                 ForeColor = Color.Gainsboro,
                 Font = new Font("Consolas", 9f),
                 DetectUrls = false,
-                AccessibleName = "Log del SDK"
+                AccessibleName = Localization.M("Log del SDK", "SDK log")
             };
 
             logPanel.Controls.Add(_log);

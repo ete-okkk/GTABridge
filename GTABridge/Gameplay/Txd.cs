@@ -44,11 +44,11 @@ namespace GTABridge.Gameplay
         private static ScriptString Name(string value, string action)
         {
             if (string.IsNullOrEmpty(value))
-                throw new GameplayException("Txd." + action + ": el nombre está vacío.");
+                throw new GameplayException("Txd." + action + ": the name is empty.");
             if (value.Length > 7)
-                throw new GameplayException("Txd." + action + ": '" + value + "' tiene " +
-                    value.Length + " caracteres y el máximo es 7.\n" +
-                    "        Los nombres viajan como string SCM de 8 bytes (7 + terminador).");
+                throw new GameplayException("Txd." + action + ": '" + value + "' is " +
+                    value.Length + " characters long and the maximum is 7.\n" +
+                    "        Names travel as an 8-byte SCM string (7 + terminator).");
 
             return new ScriptString(value);
         }

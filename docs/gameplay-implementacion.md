@@ -267,10 +267,10 @@ solo las peticiones hechas por SCM: si no se bombea la cola, `HasModelLoaded` se
 `CStreaming.HasModelLoaded` y lanzan:
 
 ```text
-Ped.Create: el modelo male01 no está cargado.
-        Llama antes a Streaming.RequestModel("male01") y espera a
-        Streaming.HasModelLoaded("male01") == true.
-        Dentro de un Script: yield return Streaming.LoadModel("male01");
+Ped.Create: model male01 is not loaded.
+        Inside a Script: yield return Streaming.LoadModel("male01");
+        Outside: Streaming.RequestModel("male01");
+        Streaming.Pump(); then check Streaming.HasModelLoaded("male01").
 ```
 
 Esto es deliberado: el modder ve el dominio y aprende el patrón, en vez de que un `Create`
@@ -1216,7 +1216,7 @@ añade su test en `GTABridge.Tests/GameplayTests.cs`.
     - `[VCGameplayDemo] GTABridge.Gameplay: garaje Garage(n) ... open=... closed=...`
     - `[VCGameplayDemo] GTABridge.Gameplay: restart override aplicado y cancelado`
     - `[VCGameplayDemo] GTABridge.Gameplay: limpieza (blips, ped, coche, territorios, modelo)`
-    - Cualquier `GTABridge.Gameplay` con `no está cargado`, `handle` o `hilo`.
+    - Cualquier `GTABridge.Gameplay` con `not loaded`, `handle` o `thread`.
     - `Unhandled exception` o un minidump.
 12. Prueba también:
     - Pulsar **U** mientras corre la misión de **R** (o el tour de **G**): el scope abierto se
@@ -1229,15 +1229,15 @@ añade su test en `GTABridge.Tests/GameplayTests.cs`.
 
 | Log / síntoma | Causa probable | Qué mirar |
 |---|---|---|
-| `Ped.Create: el modelo ... no está cargado` | Falta `Streaming.LoadModel` o se creó antes de esperar | El `yield return` de streaming |
-| `Ped.Create: ... no es un modelo de ped` | Nombre de coche/objeto | El bloque `peds` del `.ide` |
-| `... no hay un CPed en la pool` | `CREATE_CHAR` falló (pool llena, modelo raro) | Pool de peds, id del modelo |
-| `handle ... ya no existe` | Handle guardado entre partidas | `Exists` antes de usar |
-| `se llamó desde un hilo que no es el del juego` | Comando en un hilo propio | Mover a `OnTick`/`Script` |
+| `Ped.Create: model ... is not loaded` | Falta `Streaming.LoadModel` o se creó antes de esperar | El `yield return` de streaming |
+| `Ped.Create: ... is not a ped model` | Nombre de coche/objeto | El bloque `peds` del `.ide` |
+| `... there is no CPed in the pool` | `CREATE_CHAR` falló (pool llena, modelo raro) | Pool de peds, id del modelo |
+| `handle ... no longer exists` | Handle guardado entre partidas | `Exists` antes de usar |
+| `called from a thread that is not the game thread` | Comando en un hilo propio | Mover a `OnTick`/`Script` |
 | AV nada más crear | Modelo/tipo/handle inesperado | Minidump + breadcrumb `Ped.Create`/`Car.Create` |
 | No aparece el texto | `CMessages` no inicializado o font no lista | Probar en partida, no en menú |
 | No aparece el blip | `CRadar` no inicializado | Probar en partida; `Blip.Exists` |
-| `Car.Create: ... no está cargado` | Falta esperar a `Streaming.LoadModel(Model.Infernus)` | La tecla `C` de la demo |
+| `Car.Create: ... is not loaded` | Falta esperar a `Streaming.LoadModel(Model.Infernus)` | La tecla `C` de la demo |
 | `LoadModel` no termina y el script deja de responder | Se pidió el modelo sin bombear la cola (`Pump`) | `Streaming.LoadModel` ya lo hace; no uses `RequestModel` + `Wait` a mano |
 | `Territory` no captura al aparecer dentro | `RequireEntry` está activo | Salir y volver a entrar |
 | `Sphere`/`Pickup` siempre `Exists` | El juego no expone un "¿existe?" para ellos | Usar `HasBeenCollected`/`IsExtinguished` o el estado propio |

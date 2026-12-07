@@ -52,8 +52,10 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex)
             {
-                throw new StudioException(
-                    "No se puede leer la carpeta de plugins '" + pluginsFolder + "': " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se puede leer la carpeta de plugins '{0}': {1}",
+                    "Could not read the plugins folder '{0}': {1}",
+                    pluginsFolder, ex.Message), ex);
             }
 
             var result = new List<DeployedPlugin>();
@@ -77,11 +79,14 @@ namespace GTABridge.Studio.Core
                 throw new ArgumentNullException(nameof(plugin));
 
             if (!File.Exists(plugin.FullPath))
-                throw new StudioException("El plugin ya no existe: " + plugin.FullPath);
+                throw new StudioException(Localization.M(
+                    "El plugin ya no existe: {0}", "The plugin no longer exists: {0}", plugin.FullPath));
 
             string target = plugin.ToggleTargetPath;
             if (File.Exists(target))
-                throw new StudioException("Ya existe '" + target + "'; resuelvelo a mano.");
+                throw new StudioException(Localization.M(
+                    "Ya existe '{0}'; resuelvelo a mano.",
+                    "'{0}' already exists; resolve it by hand.", target));
 
             try
             {
@@ -89,15 +94,17 @@ namespace GTABridge.Studio.Core
             }
             catch (UnauthorizedAccessException ex)
             {
-                throw new StudioException(
-                    "No se puede renombrar '" + plugin.FileName +
-                    "'. Cierra GTA Vice City y comprueba los permisos: " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se puede renombrar '{0}'. Cierra GTA Vice City y comprueba los permisos: {1}",
+                    "Could not rename '{0}'. Close GTA Vice City and check the permissions: {1}",
+                    plugin.FileName, ex.Message), ex);
             }
             catch (IOException ex)
             {
-                throw new StudioException(
-                    "No se puede renombrar '" + plugin.FileName +
-                    "'. Puede estar abierto por el juego: " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se puede renombrar '{0}'. Puede estar abierto por el juego: {1}",
+                    "Could not rename '{0}'. It may be open in the game: {1}",
+                    plugin.FileName, ex.Message), ex);
             }
 
             DeployedPlugin toggled = TryCreate(target);

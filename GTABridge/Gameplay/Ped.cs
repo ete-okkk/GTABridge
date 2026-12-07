@@ -162,8 +162,8 @@ namespace GTABridge.Gameplay
 
             if (!model.IsValid || !model.IsPed)
                 throw new GameplayException(
-                    "Ped.Create: " + model + " no es un modelo de ped.\n" +
-                    "        Usa un modelo del bloque `peds` del .ide (por ejemplo \"male01\").");
+                    "Ped.Create: " + model + " is not a ped model.\n" +
+                    "        Use a model from the `peds` block of the .ide (for example \"male01\").");
 
             PedType type = PedType.CIVMALE;
             CPedModelInfo info = model.Info as CPedModelInfo;
@@ -183,13 +183,13 @@ namespace GTABridge.Gameplay
 
             if (!model.IsValid || !model.IsPed)
                 throw new GameplayException(
-                    "Ped.Create: " + model + " no es un modelo de ped.\n" +
-                    "        Usa un modelo del bloque `peds` del .ide (por ejemplo \"male01\").");
+                    "Ped.Create: " + model + " is not a ped model.\n" +
+                    "        Use a model from the `peds` block of the .ide (for example \"male01\").");
 
             if (!CStreaming.HasModelLoaded(model.Id))
                 throw GameplayException.ModelNotLoaded("Ped.Create", model);
 
-            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.Create: modelo #" + model.Id + " (" + type + ")");
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.Create: model #" + model.Id + " (" + type + ")");
 
             int[] locals = ScriptCall.Run(
                 ScriptCommands.CREATE_CHAR,
@@ -200,14 +200,14 @@ namespace GTABridge.Gameplay
             int handle = ScriptCall.IntAt(locals, 0);
             if (handle < 0)
                 throw new GameplayException(
-                    "Ped.Create: el juego no pudo crear el ped " + model + ".\n" +
-                    "        Comprueba que la pool de peds no esté llena y que el modelo sea válido.");
+                    "Ped.Create: the game could not create ped " + model + ".\n" +
+                    "        Check that the ped pool is not full and that the model is valid.");
 
             Ped ped = FromHandle(handle);
             if (ped.Raw == null)
                 throw new GameplayException(
-                    "Ped.Create: el juego devolvió el handle " + handle + " pero no hay un CPed en la pool.\n" +
-                    "        Suele indicar que el modelo no se cargó correctamente.");
+                    "Ped.Create: the game returned handle " + handle + " but there is no CPed in the pool.\n" +
+                    "        This usually means the model was not loaded correctly.");
 
             if (headingDegrees != 0f)
                 ScriptCall.Call(ScriptCommands.SET_CHAR_HEADING, handle, headingDegrees);

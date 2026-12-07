@@ -25,17 +25,17 @@ namespace GTABridge.ViceCity
                 throw new ArgumentOutOfRangeException(nameof(i));
             int address = PedPositionPtr.ToInt32() + i * 0xC;
             if (!Memory.IsReadable(address, 0xC))
-                throw new ArgumentOutOfRangeException(nameof(i), "m_pvecPedPosition no es legible en ese indice.");
+                throw new ArgumentOutOfRangeException(nameof(i), "m_pvecPedPosition is not readable at that index.");
             return Memory.ReadVector(address);
         }
 
         public AnimBlendFrameData GetFrame(int i)
         {
             if (i < 0 || i >= NumFrames)
-                throw new ArgumentOutOfRangeException(nameof(i), "El indice debe estar en 0..m_nNumFrames-1.");
+                throw new ArgumentOutOfRangeException(nameof(i), "The index must be within 0..m_nNumFrames-1.");
             int address = FramesPtr.ToInt32() + i * (int)AnimBlendFrameData._Size;
             if (!Memory.IsReadable(address, (int)AnimBlendFrameData._Size))
-                throw new ArgumentOutOfRangeException(nameof(i), "m_pFrames no es legible en ese indice.");
+                throw new ArgumentOutOfRangeException(nameof(i), "m_pFrames is not readable at that index.");
             return Memory.ReadStruct<AnimBlendFrameData>(address);
         }
     }

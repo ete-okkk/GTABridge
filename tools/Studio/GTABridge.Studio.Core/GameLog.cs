@@ -185,8 +185,9 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                throw new StudioException(
-                    "No se puede leer el log '" + path + "': " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se puede leer el log '{0}': {1}",
+                    "Could not read the log '{0}': {1}", path, ex.Message), ex);
             }
         }
 
@@ -207,8 +208,9 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                throw new StudioException(
-                    "No se puede leer el log '" + path + "': " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se puede leer el log '{0}': {1}",
+                    "Could not read the log '{0}': {1}", path, ex.Message), ex);
             }
         }
 
@@ -283,8 +285,9 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                throw new StudioException(
-                    "No se puede leer el log '" + path + "': " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se puede leer el log '{0}': {1}",
+                    "Could not read the log '{0}': {1}", path, ex.Message), ex);
             }
         }
 

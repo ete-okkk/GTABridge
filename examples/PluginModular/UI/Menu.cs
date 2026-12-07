@@ -23,10 +23,10 @@ namespace PluginModular
         private readonly Contador _contador;
         private readonly string[] _opciones =
         {
-            "1. Dar 1000 $",
-            "2. Curar al jugador",
-            "3. Crear un Infernus",
-            "4. Cerrar el menu",
+            "1. Give 1000 $",
+            "2. Heal the player",
+            "3. Create an Infernus",
+            "4. Close the menu",
         };
 
         private UiMode _ui;
@@ -98,7 +98,7 @@ namespace PluginModular
                 Game.Hud.Print(_opciones[i], x + 6f, y + i * AltoFila + 5f);
 
             Game.Hud.Print(
-                "Acciones: " + _contador.Total + "  ·  B: cerrar",
+                "Actions: " + _contador.Total + "  \u00b7  B: close",
                 x, y + _opciones.Length * AltoFila + 8f, 0.85f);
         }
 
@@ -109,7 +109,7 @@ namespace PluginModular
 
             _ui.Dispose();
             _ui = null;
-            Diagnostics.Info("PluginModular: menu cerrado");
+            Diagnostics.Info("PluginModular: menu closed");
         }
 
         private void Open()
@@ -118,7 +118,7 @@ namespace PluginModular
             if (!UiMode.IsActive)
                 _ui = null;
             else
-                Diagnostics.Info("PluginModular: menu abierto");
+                Diagnostics.Info("PluginModular: menu opened");
         }
 
         private void Ejecutar(int opcion)
@@ -127,13 +127,13 @@ namespace PluginModular
             {
                 case 0:
                     Player.Local.AddMoney(1000);
-                    _contador.Sumar("dinero +1000");
+                    _contador.Sumar("money +1000");
                     break;
 
                 case 1:
                     Player jugador = Player.Local;
                     jugador.Health = 200f;
-                    _contador.Sumar("curado");
+                    _contador.Sumar("healed");
                     break;
 
                 case 2:
@@ -141,9 +141,9 @@ namespace PluginModular
                     // nativa correcta; en un menu sincrono no podemos hacer yield.
                     CVehicle coche = Game.SpawnVehicle(Model.Infernus);
                     if (coche != null)
-                        _contador.Sumar("Infernus creado");
+                        _contador.Sumar("Infernus created");
                     else
-                        Diagnostics.Warn("PluginModular: el Infernus aun no esta cargado");
+                        Diagnostics.Warn("PluginModular: the Infernus is not loaded yet");
                     break;
 
                 default:

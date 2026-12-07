@@ -18,7 +18,7 @@ using GTABridge.ViceCity;
     Author = "Tu nombre",
     Version = "1.0.0",
     Game = "VC",
-    Description = "Un unico .cs: ped con M4, blip y texto que se limpian solos.")]
+    Description = "A single .cs: a ped with an M4, a blip and text that clean themselves up.")]
 public sealed class EjemploSuelto : Script
 {
     protected override IEnumerator Main()
@@ -43,16 +43,16 @@ public sealed class EjemploSuelto : Script
             ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
 
             blip = Blip.AddForCoord(ped.Position, BlipColor.Red);
-            Text.Print("GTABridge: ejemplo suelto activo (15 s)", 5000);
+            Text.Print("GTABridge: standalone example active (15 s)", 5000);
 
-            Diagnostics.Info("ped " + ped + " con " + ped.CurrentWeapon +
+            Diagnostics.Info("ped " + ped + " with " + ped.CurrentWeapon +
                 "; blip " + blip + "; " + scope);
 
             yield return Wait.Ms(15000);
-            Diagnostics.Info("espera terminada; " + scope + "; ped " + ped + "; blip " + blip);
+            Diagnostics.Info("wait finished; " + scope + "; ped " + ped + "; blip " + blip);
         }
 
-        // Al cerrar el scope se borran el ped y el blip: no hay Delete() ni Remove().
-        Diagnostics.Info("limpieza automatica hecha; ped " + ped + "; blip " + blip);
+        // Closing the scope deletes the ped and the blip: there is no Delete() or Remove().
+        Diagnostics.Info("automatic cleanup done; ped " + ped + "; blip " + blip);
     }
 }

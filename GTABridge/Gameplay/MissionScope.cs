@@ -108,7 +108,7 @@ namespace GTABridge.Gameplay
 
         private MissionScope(string name, object owner, CleanupMode cleanupMode)
         {
-            _name = string.IsNullOrEmpty(name) ? "misión" : name;
+            _name = string.IsNullOrEmpty(name) ? "mission" : name;
             _owner = owner;
             _cleanupMode = cleanupMode;
         }
@@ -267,12 +267,12 @@ namespace GTABridge.Gameplay
             if (entities > 0 || _models.Count > 0)
             {
                 string reason = _worldGone
-                    ? " (el mundo ya no existe)"
+                    ? " (the world no longer exists)"
                     : (!GameplayRuntime.IsAttached || !Game.IsPlaying)
-                        ? " (sin partida jugable: solo referencias)"
+                        ? " (no playable game: references only)"
                         : string.Empty;
-                Diagnostics.Info("MissionScope('" + _name + "') cerrado: " + entities +
-                    " entidades, " + _models.Count + " modelos" + reason);
+                Diagnostics.Info("MissionScope('" + _name + "') closed: " + entities +
+                    " entities, " + _models.Count + " models" + reason);
             }
 
             if (_worldGone || !GameplayRuntime.IsAttached || !Game.IsPlaying)

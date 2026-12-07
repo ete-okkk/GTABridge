@@ -24,7 +24,7 @@ namespace VCTest
         /// <summary>Ajustes de ejemplo para probar la recarga en caliente (VCTest.json).</summary>
         public sealed class Config
         {
-            public string Message = "hola desde VCTest.json";
+            public string Message = "hello from VCTest.json";
             public float Scale = 1.0f;
         }
 
@@ -71,7 +71,7 @@ namespace VCTest
             {
                 for (int i = 0; i < 5; i++)
                     Diagnostics.Once("vctest-once-demo", LogLevel.Warn,
-                        "Once demo: este aviso se escribe una sola vez y las repeticiones se cuentan");
+                        "Once demo: this warning is written once and repetitions are counted");
                 Diagnostics.Info($"[once] count={Diagnostics.OnceCount("vctest-once-demo")} (F1 otra vez tras el reset)");
                 Diagnostics.ResetOnce("vctest-once-demo");
             }
@@ -198,7 +198,7 @@ namespace VCTest
             }
             catch (Exception ex) { Console.WriteLine($"common error: {ex.Message}"); }
 
-            Console.WriteLine("CParticle.Render/Update, CBrightLights.Render, CPager.*: NO se invocan (requieren contexto de render / mutan estado).");
+            Console.WriteLine("CParticle.Render/Update, CBrightLights.Render, CPager.*: NOT invoked (they need render context / mutate state).");
             Console.WriteLine("===== FIN TESTS =====");
         }
 

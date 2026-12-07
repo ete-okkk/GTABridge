@@ -179,7 +179,7 @@ namespace GTABridge.Gameplay
             _root = null;
             _wait = null;
 
-            Diagnostics.Debug(GetType().Name + ": mundo nuevo (" + _generation + "); Main empezara de cero");
+            Diagnostics.Debug(GetType().Name + ": new world (" + _generation + "); Main will start over");
 
             try
             {
@@ -228,8 +228,8 @@ namespace GTABridge.Gameplay
             {
                 if (++continuations > MaxContinuationsPerTick)
                     throw new GameplayException(
-                        "El script encadenó más de " + MaxContinuationsPerTick +
-                        " continuaciones en un frame. ¿Un bucle sin `yield return`?");
+                        "The script chained more than " + MaxContinuationsPerTick +
+                        " continuations in one frame. A loop without `yield return`?");
 
                 if (_wait != null)
                 {
@@ -279,8 +279,8 @@ namespace GTABridge.Gameplay
                 }
 
                 throw new GameplayException(
-                    "Un `yield return` de " + yielded.GetType().FullName +
-                    " no está soportado. Usa Wait.Frames, Wait.Ms, Wait.Until, Wait.While, `null` o un IEnumerator.");
+                    "A `yield return` of " + yielded.GetType().FullName +
+                    " is not supported. Use Wait.Frames, Wait.Ms, Wait.Until, Wait.While, `null` or an IEnumerator.");
             }
 
             _finished = true;

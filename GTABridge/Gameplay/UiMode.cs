@@ -98,15 +98,15 @@ namespace GTABridge.Gameplay
                         CControllerConfigManager.Instance.MouseAssociated = false;
                         _usedMouseAssociatedFallback = true;
                         Diagnostics.Once("UiMode.MouseAssociatedFallback", LogLevel.Warn,
-                            "UiMode: CPad::UpdateMouse no se pudo enganchar; se usa " +
-                            "MouseAssociated=false como plan B.");
+                            "UiMode: CPad::UpdateMouse could not be hooked; using " +
+                            "MouseAssociated=false as a fallback.");
                     }
 
                     GameMouse.Shared.Visible = true;
                     GameMouse.Shared.Captured = false;
                     GameMouse.CenterCursor();
                     GameMouse.Shared.ResetDelta();
-                    Diagnostics.Info("UiMode: activo (profundidad 1)");
+                    Diagnostics.Info("UiMode: active (depth 1)");
                 }
 
                 _depth++;

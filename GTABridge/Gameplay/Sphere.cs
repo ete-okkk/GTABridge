@@ -35,7 +35,7 @@ namespace GTABridge.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
             if (radius <= 0f)
-                throw new GameplayException("Sphere.Create: el radio debe ser mayor que cero.");
+                throw new GameplayException("Sphere.Create: the radius must be greater than zero.");
 
             int[] locals = ScriptCall.Run(ScriptCommands.ADD_SPHERE,
                 position.X, position.Y, position.Z, radius, new LocalVar(0));

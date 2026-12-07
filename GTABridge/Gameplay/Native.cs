@@ -39,9 +39,9 @@ namespace GTABridge.Gameplay
             NativeInfo info = Resolve(name);
             RejectUnsafe(info);
             if ((info.Flags & NativeFlags.Condition) != 0)
-                throw Error(name, "es una condición; usa Native.Check (devuelve bool) o Native.Run.");
+                throw Error(name, "is a condition; use Native.Check (returns bool) or Native.Run.");
             if (info.Outputs != 0)
-                throw Error(name, "tiene " + info.Outputs + " salida(s); usa Native.Run y lee el resultado.");
+                throw Error(name, "has " + info.Outputs + " output(s); use Native.Run and read the result.");
             RequireInputs(info, args);
             GameplayRuntime.EnsureGameThread();
             Validate(info, args);
@@ -54,9 +54,9 @@ namespace GTABridge.Gameplay
             NativeInfo info = Resolve(name);
             RejectUnsafe(info);
             if ((info.Flags & NativeFlags.Condition) == 0)
-                throw Error(name, "no es una condición; usa Native.Call (acción) o Native.Run.");
+                throw Error(name, "is not a condition; use Native.Call (action) or Native.Run.");
             if (info.Outputs != 0)
-                throw Error(name, "tiene salidas; usa Native.Run y comprueba su ConditionResult.");
+                throw Error(name, "has outputs; use Native.Run and check its ConditionResult.");
             RequireInputs(info, args);
             GameplayRuntime.EnsureGameThread();
             Validate(info, args);
@@ -73,7 +73,7 @@ namespace GTABridge.Gameplay
         {
             NativeResult result = Run(name, args);
             if (result.OutputCount == 0)
-                throw Error(name, "no produce ninguna salida.");
+                throw Error(name, "produces no output.");
 
             Type type = typeof(T);
             if (type == typeof(float))
@@ -99,7 +99,7 @@ namespace GTABridge.Gameplay
             }
             catch (InvalidCastException)
             {
-                throw Error(name, "no se puede leer la salida como " + type.Name + ".");
+                throw Error(name, "cannot read the output as " + type.Name + ".");
             }
         }
 
@@ -112,12 +112,12 @@ namespace GTABridge.Gameplay
         private static NativeInfo Resolve(string name)
         {
             if (string.IsNullOrEmpty(name))
-                throw new GameplayException("Native: el nombre del comando está vacío.\n" +
-                    "        Usa el nombre Sanny, por ejemplo \"SET_PLAYER_HEALTH\".");
+                throw new GameplayException("Native: the command name is empty.\n" +
+                    "        Use the Sanny name, for example \"SET_PLAYER_HEALTH\".");
 
             NativeInfo info;
             if (!NativeTable.ByName.TryGetValue(name, out info))
-                throw new GameplayException("Native: el comando '" + name + "' no existe en Vice City.\n" +
+                throw new GameplayException("Native: command '" + name + "' does not exist in Vice City.\n" +
                     Suggestions.Remedy(name, NativeTable.ByName.Keys));
 
             return info;
@@ -126,19 +126,19 @@ namespace GTABridge.Gameplay
         private static void RejectUnsafe(NativeInfo info)
         {
             if ((info.Flags & NativeFlags.Unsupported) != 0)
-                throw Error(info.Name, "está marcado como no soportado por Sanny para Vice City.");
+                throw Error(info.Name, "is marked as unsupported by Sanny for Vice City.");
             if ((info.Flags & NativeFlags.Branch) != 0 || (info.Flags & NativeFlags.Segment) != 0)
-                throw Error(info.Name, "es un salto/label de SCM y no se puede ejecutar desde C#.");
+                throw Error(info.Name, "is an SCM jump/label and cannot be executed from C#.");
             if ((info.Flags & NativeFlags.Nop) != 0)
-                throw Error(info.Name, "es un NOP del SCM y no tiene efecto.");
+                throw Error(info.Name, "is an SCM NOP and has no effect.");
         }
 
         private static void RequireInputs(NativeInfo info, object[] args)
         {
             int inputs = info.Params - info.Outputs;
             if (args.Length != inputs)
-                throw Error(info.Name, "espera " + inputs + " argumento(s) de entrada y recibió " + args.Length + ".\n" +
-                    "        Firma: " + Signature(info));
+                throw Error(info.Name, "expects " + inputs + " input argument(s) and received " + args.Length + ".\n" +
+                    "        Signature: " + Signature(info));
         }
 
         private static object[] CompleteOutputs(NativeInfo info, object[] args)
@@ -147,17 +147,17 @@ namespace GTABridge.Gameplay
             if (info.Outputs == 0)
             {
                 if (args.Length != info.Params)
-                    throw Error(info.Name, "espera " + info.Params + " argumento(s) y recibió " + args.Length + ".\n" +
-                        "        Firma: " + Signature(info));
+                    throw Error(info.Name, "expects " + info.Params + " argument(s) and received " + args.Length + ".\n" +
+                        "        Signature: " + Signature(info));
                 return args;
             }
 
             if (args.Length == info.Params)
                 return args;
             if (args.Length != inputs)
-                throw Error(info.Name, "espera " + inputs + " entrada(s) y " + info.Outputs +
-                    " salida(s) automática(s); recibió " + args.Length + ".\n" +
-                    "        Firma: " + Signature(info));
+                throw Error(info.Name, "expects " + inputs + " input(s) and " + info.Outputs +
+                    " automatic output(s); received " + args.Length + ".\n" +
+                    "        Signature: " + Signature(info));
 
             var full = new object[info.Params];
             int next = 0;
@@ -180,7 +180,7 @@ namespace GTABridge.Gameplay
                 if (i < 64 && (info.OutputMask & (1UL << i)) != 0)
                 {
                     if (!(args[i] is LocalVar))
-                        throw Error(info.Name, "el argumento " + i + " es una salida; pasa un LocalVar.");
+                        throw Error(info.Name, "argument " + i + " is an output; pass a LocalVar.");
                     continue;
                 }
 
@@ -192,41 +192,41 @@ namespace GTABridge.Gameplay
         private static void ValidateArg(NativeInfo info, int index, char code, object arg)
         {
             if (arg == null)
-                throw Error(info.Name, "el argumento " + index + " es null.");
+                throw Error(info.Name, "argument " + index + " is null.");
 
             switch (code)
             {
                 case 'i':
                     if (!IsInteger(arg) && !(arg is Enum) && !(arg is Model) && !(arg is Ped) &&
                         !(arg is Car) && !(arg is Player) && !(arg is MapObject) && !(arg is Blip))
-                        throw TypeError(info, index, "un entero", arg);
+                        throw TypeError(info, index, "an integer", arg);
                     break;
 
                 case 'f':
                     if (!IsNumber(arg))
-                        throw TypeError(info, index, "un número (float)", arg);
+                        throw TypeError(info, index, "a number (float)", arg);
                     break;
 
                 case 'b':
                     if (!(arg is bool) && !IsInteger(arg))
-                        throw TypeError(info, index, "un bool", arg);
+                        throw TypeError(info, index, "a bool", arg);
                     break;
 
                 case 's':
                     if (!(arg is string) && !(arg is ScriptString))
-                        throw TypeError(info, index, "un string o ScriptString", arg);
+                        throw TypeError(info, index, "a string or ScriptString", arg);
                     break;
 
                 case 'g':
                     if (!(arg is GxtKey) && !(arg is string))
-                        throw TypeError(info, index, "un GxtKey o string de 7 caracteres", arg);
+                        throw TypeError(info, index, "a GxtKey or 7-character string", arg);
                     if (arg is string gxt)
                         GxtKey.Find(gxt);
                     break;
 
                 case 'z':
                     if (!(arg is NavZoneKey) && !(arg is string))
-                        throw TypeError(info, index, "un NavZoneKey o string de 7 caracteres", arg);
+                        throw TypeError(info, index, "a NavZoneKey or 7-character string", arg);
                     if (arg is string zone)
                         NavZoneKey.Find(zone);
                     break;
@@ -237,43 +237,43 @@ namespace GTABridge.Gameplay
                 case 'o':
                     Model model = AsModel(info, index, arg);
                     if (code == 'c' && !model.IsPed)
-                        throw KindError(info, index, model, "un modelo de ped", "Ped.Create");
+                        throw KindError(info, index, model, "a ped model", "Ped.Create");
                     if (code == 'v' && !model.IsVehicle)
-                        throw KindError(info, index, model, "un modelo de vehículo", "Car.Create");
+                        throw KindError(info, index, model, "a vehicle model", "Car.Create");
                     if (code == 'o' && (model.IsPed || model.IsVehicle))
-                        throw KindError(info, index, model, "un modelo de objeto", "MapObject.Create");
+                        throw KindError(info, index, model, "an object model", "MapObject.Create");
                     break;
 
                 case 'h':
                     if (!(arg is Ped) && !IsInteger(arg))
-                        throw TypeError(info, index, "un Ped o handle", arg);
+                        throw TypeError(info, index, "a Ped or handle", arg);
                     break;
 
                 case 'k':
                     if (!(arg is Car) && !IsInteger(arg))
-                        throw TypeError(info, index, "un Car o handle", arg);
+                        throw TypeError(info, index, "a Car or handle", arg);
                     break;
 
                 case 'p':
                     if (!(arg is Player) && !IsInteger(arg))
-                        throw TypeError(info, index, "un Player o índice", arg);
+                        throw TypeError(info, index, "a Player or index", arg);
                     break;
 
                 case 'j':
                     if (!(arg is MapObject) && !IsInteger(arg))
-                        throw TypeError(info, index, "un MapObject o handle", arg);
+                        throw TypeError(info, index, "a MapObject or handle", arg);
                     break;
 
                 case 'e':
                     if (!(arg is Enum))
-                        throw TypeError(info, index, "un valor de enum", arg);
+                        throw TypeError(info, index, "an enum value", arg);
                     if (!Enum.IsDefined(arg.GetType(), arg))
-                        throw Error(info.Name, "el argumento " + index + " no es un valor de " +
-                            arg.GetType().Name + ".\n        Valores: " + EnumValues(arg.GetType()));
+                        throw Error(info.Name, "argument " + index + " is not a value of " +
+                            arg.GetType().Name + ".\n        Values: " + EnumValues(arg.GetType()));
                     break;
 
                 case 'l':
-                    throw Error(info.Name, "usa un label de SCM y no se puede ejecutar desde C#.");
+                    throw Error(info.Name, "uses an SCM label and cannot be executed from C#.");
 
                 case '?':
                 case 'a':
@@ -290,7 +290,7 @@ namespace GTABridge.Gameplay
             if (IsInteger(arg))
                 return Model.FromId(Convert.ToInt32(arg, CultureInfo.InvariantCulture));
 
-            throw TypeError(info, index, "un Model, nombre .ide o id", arg);
+            throw TypeError(info, index, "a Model, .ide name or id", arg);
         }
 
         private static object[] Normalize(object[] args)
@@ -330,22 +330,22 @@ namespace GTABridge.Gameplay
 
         private static GameplayException TypeError(NativeInfo info, int index, string expected, object actual)
         {
-            return Error(info.Name, "el argumento " + index + " debe ser " + expected + " y es " +
+            return Error(info.Name, "argument " + index + " must be " + expected + " and is " +
                 actual.GetType().Name + ".");
         }
 
         private static GameplayException KindError(NativeInfo info, int index, Model model,
             string expected, string remedy)
         {
-            return Error(info.Name, "el argumento " + index + " debe ser " + expected + " y '" +
-                model + "' no lo es.\n        Usa " + remedy + " con ese modelo.");
+            return Error(info.Name, "argument " + index + " must be " + expected + " and '" +
+                model + "' is not.\n        Use " + remedy + " with that model.");
         }
 
         private static GameplayException Error(string name, string detail)
         {
             NativeInfo info;
             string signature = NativeTable.ByName.TryGetValue(name, out info) ? Signature(info) : name;
-            return new GameplayException("Native." + name + ": " + detail + "\n        Firma: " + signature);
+            return new GameplayException("Native." + name + ": " + detail + "\n        Signature: " + signature);
         }
 
         private static string Signature(NativeInfo info)

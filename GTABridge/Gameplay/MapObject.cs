@@ -124,21 +124,21 @@ namespace GTABridge.Gameplay
             if (!CStreaming.HasModelLoaded(model.Id))
                 throw GameplayException.ModelNotLoaded("MapObject.Create", model);
 
-            Diagnostics.Breadcrumb("GTABridge.Gameplay MapObject.Create: modelo #" + model.Id);
+            Diagnostics.Breadcrumb("GTABridge.Gameplay MapObject.Create: model #" + model.Id);
             int[] locals = ScriptCall.Run(ScriptCommands.CREATE_OBJECT, model.Id,
                 position.X, position.Y, position.Z, new LocalVar(0));
 
             int handle = ScriptCall.IntAt(locals, 0);
             if (handle < 0)
                 throw new GameplayException(
-                    "MapObject.Create: el juego no pudo crear el objeto " + model + ".\n" +
-                    "        Comprueba que la pool de objetos no esté llena y que el modelo sea válido.");
+                    "MapObject.Create: the game could not create object " + model + ".\n" +
+                    "        Check that the object pool is not full and that the model is valid.");
 
             MapObject mapObject = FromHandle(handle);
             if (!mapObject.Exists)
                 throw new GameplayException(
-                    "MapObject.Create: el juego devolvió el handle " + handle +
-                    " pero no hay un CObject en la pool.");
+                    "MapObject.Create: the game returned handle " + handle +
+                    " but there is no CObject in the pool.");
 
             if (headingDegrees != 0f)
                 ScriptCall.Call(ScriptCommands.SET_OBJECT_HEADING, handle, headingDegrees);
@@ -267,7 +267,7 @@ namespace GTABridge.Gameplay
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("objeto", action);
+                throw GameplayException.Stale("object", action);
         }
 
         public static implicit operator CObject(MapObject mapObject) => mapObject.Raw;

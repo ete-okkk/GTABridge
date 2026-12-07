@@ -57,7 +57,9 @@ namespace GTABridge.Studio.Core
         public static GameLocation Resolve(string selectedFolder)
         {
             if (string.IsNullOrWhiteSpace(selectedFolder))
-                throw new StudioException("Falta la carpeta de GTA Vice City.");
+                throw new StudioException(Localization.M(
+                    "Falta la carpeta de GTA Vice City.",
+                    "Missing the GTA Vice City folder."));
 
             string full;
             try
@@ -66,7 +68,9 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex)
             {
-                throw new StudioException("La ruta del juego no es valida: " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "La ruta del juego no es valida: {0}",
+                    "The game path is not valid: {0}", ex.Message), ex);
             }
 
             string exe = Path.Combine(full, ExecutableName);
@@ -85,9 +89,12 @@ namespace GTABridge.Studio.Core
                 if (!looksLikePluginsFolder || string.IsNullOrEmpty(parent)
                     || !File.Exists(Path.Combine(parent, ExecutableName)))
                 {
-                    throw new StudioException(
-                        "No encuentro " + ExecutableName + " en '" + full + "'. Elige la carpeta del juego " +
-                        "(la que contiene gta-vc.exe) o su subcarpeta " + PluginsFolderName + ".");
+                    throw new StudioException(Localization.M(
+                        "No encuentro {0} en '{1}'. Elige la carpeta del juego " +
+                        "(la que contiene gta-vc.exe) o su subcarpeta {2}.",
+                        "Could not find {0} in '{1}'. Choose the game folder " +
+                        "(the one containing gta-vc.exe) or its {2} subfolder.",
+                        ExecutableName, full, PluginsFolderName));
                 }
 
                 root = parent;
@@ -110,7 +117,8 @@ namespace GTABridge.Studio.Core
         public static WriteProbeResult ProbeWrite(string pluginsFolder)
         {
             if (string.IsNullOrWhiteSpace(pluginsFolder))
-                return new WriteProbeResult(false, "No hay carpeta de plugins.");
+                return new WriteProbeResult(false, Localization.M(
+                    "No hay carpeta de plugins.", "There is no plugins folder."));
 
             string probe = null;
             try
@@ -122,18 +130,22 @@ namespace GTABridge.Studio.Core
             }
             catch (UnauthorizedAccessException ex)
             {
-                return new WriteProbeResult(false,
-                    "No se puede escribir en '" + pluginsFolder + "' sin administrador: " + ex.Message);
+                return new WriteProbeResult(false, Localization.M(
+                    "No se puede escribir en '{0}' sin administrador: {1}",
+                    "Cannot write to '{0}' without administrator rights: {1}",
+                    pluginsFolder, ex.Message));
             }
             catch (IOException ex)
             {
-                return new WriteProbeResult(false,
-                    "No se puede escribir en '" + pluginsFolder + "': " + ex.Message);
+                return new WriteProbeResult(false, Localization.M(
+                    "No se puede escribir en '{0}': {1}",
+                    "Cannot write to '{0}': {1}", pluginsFolder, ex.Message));
             }
             catch (Exception ex)
             {
-                return new WriteProbeResult(false,
-                    "No se puede preparar '" + pluginsFolder + "': " + ex.Message);
+                return new WriteProbeResult(false, Localization.M(
+                    "No se puede preparar '{0}': {1}",
+                    "Cannot prepare '{0}': {1}", pluginsFolder, ex.Message));
             }
             finally
             {
@@ -206,7 +218,8 @@ namespace GTABridge.Studio.Core
             if (location == null)
                 throw new ArgumentNullException(nameof(location));
             if (!File.Exists(location.ExecutablePath))
-                throw new StudioException("No existe '" + location.ExecutablePath + "'.");
+                throw new StudioException(Localization.M(
+                    "No existe '{0}'.", "'{0}' does not exist.", location.ExecutablePath));
 
             var startInfo = new ProcessStartInfo
             {
@@ -221,10 +234,18 @@ namespace GTABridge.Studio.Core
         public static string DescribeSize(GameLocation location)
         {
             if (location.HasExpectedSize)
-                return "gta-vc.exe con el tamano esperado de VC 1.0 EN";
+            {
+                return Localization.M(
+                    "gta-vc.exe con el tamano esperado de VC 1.0 EN",
+                    "gta-vc.exe with the expected VC 1.0 EN size");
+            }
 
-            return "aviso: gta-vc.exe mide " + location.ExecutableSize +
-                " bytes y no " + ExpectedExeSize + "; puede no ser 1.0 EN (el SDK lo confirmara en el log).";
+            return Localization.M(
+                "aviso: gta-vc.exe mide {0} bytes y no {1}; puede no ser 1.0 EN " +
+                "(el SDK lo confirmara en el log).",
+                "warning: gta-vc.exe is {0} bytes, not {1}; it may not be 1.0 EN " +
+                "(the SDK will confirm it in the log).",
+                location.ExecutableSize, ExpectedExeSize);
         }
     }
 }

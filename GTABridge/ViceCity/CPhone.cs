@@ -45,7 +45,7 @@ namespace GTABridge.ViceCity
         public bool VisibleToCam { get => Memory.Read1bBool(BaseAddress + 0x30); set => Memory.Write1bBool(BaseAddress + 0x30, value); }
 
         /// <summary>Nombre histórico de VisibleToCam (el header de plugin-sdk lo llama PlayerIsClose).</summary>
-        [Obsolete("El byte 0x30 es m_bVisibleToCam; usa VisibleToCam.")]
+        [Obsolete("Byte 0x30 is m_bVisibleToCam; use VisibleToCam.")]
         public bool PlayerIsClose { get => VisibleToCam; set => VisibleToCam = value; }
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]

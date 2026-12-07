@@ -250,14 +250,14 @@ namespace GTABridge.Gameplay
         public static ScriptVariable Claim(string owner, string name, int slot)
         {
             if (string.IsNullOrEmpty(owner))
-                throw new ArgumentException("El owner no puede estar vacio (usa el Id del plugin).", nameof(owner));
+                throw new ArgumentException("The owner cannot be empty (use the plugin Id).", nameof(owner));
             if (string.IsNullOrEmpty(name))
-                throw new ArgumentException("El nombre de la variable no puede estar vacio.", nameof(name));
+                throw new ArgumentException("The variable name cannot be empty.", nameof(name));
             if (slot < FirstSlot || slot > MaxSlot)
             {
                 throw new ArgumentOutOfRangeException(nameof(slot),
-                    "El slot debe estar entre $" + FirstSlot + " y $" + MaxSlot +
-                    " (recibido $" + slot + "). El limite real del main.scm se comprueba al leer o escribir.");
+                    "The slot must be between $" + FirstSlot + " and $" + MaxSlot +
+                    " (received $" + slot + "). The real main.scm limit is checked on read or write.");
             }
 
             lock (ClaimLock)
@@ -267,8 +267,8 @@ namespace GTABridge.Gameplay
                     !string.Equals(existing, owner, StringComparison.Ordinal))
                 {
                     throw new GameplayException(
-                        "ScriptGlobals.Claim: el slot $" + slot + " ya lo reclamo '" + existing + "'.\n" +
-                        "        Usa otro slot o comparte la variable con el mismo owner a proposito.");
+                        "ScriptGlobals.Claim: slot $" + slot + " was already claimed by '" + existing + "'.\n" +
+                        "        Use another slot or share the variable with the same owner on purpose.");
                 }
 
                 ClaimedSlots[slot] = owner;
@@ -367,9 +367,9 @@ namespace GTABridge.Gameplay
             if (size == 0)
             {
                 throw new GameplayException(
-                    operation + ": no hay un main.scm cargado.\n" +
-                    "        Llama con una partida activa (Game.IsPlaying) y desde el hilo del juego\n" +
-                    "        (OnTick/OnDraw o un Script de GTABridge.Gameplay).");
+                    operation + ": there is no main.scm loaded.\n" +
+                    "        Call with an active game (Game.IsPlaying) and from the game thread\n" +
+                    "        (OnTick/OnDraw or a GTABridge.Gameplay Script).");
             }
 
             if (IsValidSlot(slot, size))
@@ -380,10 +380,10 @@ namespace GTABridge.Gameplay
                 last = MaxSlot;
 
             throw new GameplayException(
-                operation + ": $" + slot + " esta fuera del espacio de variables del main.scm.\n" +
-                "        Rango valido: $" + FirstSlot + "..$" + last + " (varSpace=" + size + " bytes).\n" +
-                "        Para un mod usa la zona por encima de $" + (OriginalVariableSpace / 4 - 1) +
-                " o declara la variable en el main.scm.");
+                operation + ": $" + slot + " is outside the main.scm variable space.\n" +
+                "        Valid range: $" + FirstSlot + "..$" + last + " (varSpace=" + size + " bytes).\n" +
+                "        For a mod use the area above $" + (OriginalVariableSpace / 4 - 1) +
+                " or declare the variable in main.scm.");
         }
     }
 }

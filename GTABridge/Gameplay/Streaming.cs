@@ -115,10 +115,10 @@ namespace GTABridge.Gameplay
                 {
                     throw new GameplayException(
                         "Streaming.LoadModel: \"" + model + "\" (#" + model.Id +
-                        ") no se cargó en " + timeoutSeconds.ToString("0") + " s (estado: " +
+                        ") did not load in " + timeoutSeconds.ToString("0") + " s (state: " +
                         CStreaming.GetInfoForModel(model.Id).LoadState + ").\n" +
-                        "        Comprueba que el nombre está en el .ide y que el juego no está " +
-                        "cargando otra cosa.");
+                        "        Check that the name is in the .ide and that the game is not " +
+                        "loading something else.");
                 }
 
                 return false;

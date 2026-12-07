@@ -16,7 +16,7 @@ namespace PluginModular
     {
         private readonly string _ruta;
         private int _total;
-        private string _ultimaAccion = "(ninguna)";
+        private string _ultimaAccion = "(none)";
 
         public Contador(string archivo)
         {
@@ -45,13 +45,13 @@ namespace PluginModular
                 if (datos != null)
                 {
                     _total = datos.Total;
-                    _ultimaAccion = datos.UltimaAccion ?? "(ninguna)";
+                    _ultimaAccion = datos.UltimaAccion ?? "(none)";
                 }
             }
             catch (Exception ex)
             {
                 // Un JSON corrupto no puede tumbar el juego: se avisa y se empieza de cero.
-                Diagnostics.Warn("PluginModular: no se pudo leer " + _ruta + " (" + ex.Message + ")");
+                Diagnostics.Warn("PluginModular: could not read " + _ruta + " (" + ex.Message + ")");
             }
         }
 
@@ -71,7 +71,7 @@ namespace PluginModular
             }
             catch (Exception ex)
             {
-                Diagnostics.Warn("PluginModular: no se pudo guardar " + _ruta + " (" + ex.Message + ")");
+                Diagnostics.Warn("PluginModular: could not save " + _ruta + " (" + ex.Message + ")");
             }
         }
 

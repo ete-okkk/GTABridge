@@ -696,7 +696,8 @@ namespace GTABridge.Studio
                 VersionChangeResult result = await orchestrator.ChangeAsync(
                     details.CsprojPath, version, progress, cancellationToken);
 
-                string resolved = result.ResolvedVersion ?? "(sin verificar)";
+                string resolved = result.ResolvedVersion ??
+                    Localization.M("(sin verificar)", "(unverified)");
                 if (!result.Changed)
                 {
                     progress.Report(string.Format(

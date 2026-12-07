@@ -126,8 +126,9 @@ namespace GTABridge.Studio.Core
                 }
                 catch (Exception ex)
                 {
-                    throw new StudioException(
-                        "No se pudo ejecutar '" + request.FileName + "': " + ex.Message, ex);
+                    throw new StudioException(Localization.M(
+                        "No se pudo ejecutar '{0}': {1}",
+                        "Could not run '{0}': {1}", request.FileName, ex.Message), ex);
                 }
 
                 Task stdout = PumpAsync(process.StandardOutput, standardOutput, output);

@@ -122,7 +122,7 @@ namespace VCGlobalVarDemo
             int variableSpace = ScriptGlobals.VariableSpace;
             if (variableSpace == 0)
             {
-                Diagnostics.Warn("main.scm: sin cabecera valida o sin partida; no se toca la variable global.");
+                Diagnostics.Warn("main.scm: no valid header or no game; the global variable is not touched.");
                 ModGlobalVariable invalid = new ModGlobalVariable(0, 0);
                 invalid.State = GlobalVariableState.Invalid;
                 return invalid;
@@ -151,8 +151,8 @@ namespace VCGlobalVarDemo
             if (!ScriptGlobals.IsValidSlot(_slot, _variableSpace))
             {
                 State = GlobalVariableState.Invalid;
-                Diagnostics.Warn("slot $" + _slot + " fuera del espacio de variables (maximo $" +
-                    LastSlot + " para varSpace=" + _variableSpace + ").");
+                Diagnostics.Warn("slot $" + _slot + " outside the variable space (maximum $" +
+                    LastSlot + " for varSpace=" + _variableSpace + ").");
                 return;
             }
 
@@ -279,7 +279,7 @@ namespace VCGlobalVarDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Warn("no se pudo leer " + FileName + " (" + ex.Message + "); uso el slot automatico.");
+                Diagnostics.Warn("could not read " + FileName + " (" + ex.Message + "); using the automatic slot.");
             }
 
             return 0;

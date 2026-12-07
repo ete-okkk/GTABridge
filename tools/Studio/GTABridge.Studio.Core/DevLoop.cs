@@ -15,14 +15,20 @@ namespace GTABridge.Studio.Core
         public static string ResolveScript(string projectDirectory)
         {
             if (string.IsNullOrWhiteSpace(projectDirectory) || !Directory.Exists(projectDirectory))
-                throw new StudioException("No existe la carpeta del proyecto: " + projectDirectory);
+            {
+                throw new StudioException(Localization.M(
+                    "No existe la carpeta del proyecto: {0}",
+                    "The project folder does not exist: {0}", projectDirectory));
+            }
 
             string script = Path.Combine(projectDirectory, ScriptName);
             if (!File.Exists(script))
             {
-                throw new StudioException(
-                    "El proyecto no tiene " + ScriptName + ". Usa Compilar/Desplegar o copia el " +
-                    "script desde la plantilla gtabridge-plugin.");
+                throw new StudioException(Localization.M(
+                    "El proyecto no tiene {0}. Usa Compilar/Desplegar o copia el " +
+                    "script desde la plantilla gtabridge-plugin.",
+                    "The project has no {0}. Use Build/Deploy or copy the script from the " +
+                    "gtabridge-plugin template.", ScriptName));
             }
 
             return script;

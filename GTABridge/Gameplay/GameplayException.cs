@@ -27,35 +27,36 @@ namespace GTABridge.Gameplay
         {
             string name = model.ToString();
             return new GameplayException(
-                operation + ": el modelo " + name + " no está cargado.\n" +
-                "        Dentro de un Script: yield return Streaming.LoadModel(\"" + (model.Name ?? name) + "\");\n" +
-                "        Fuera: Streaming.RequestModel(\"" + (model.Name ?? name) + "\");\n" +
-                "        Streaming.Pump(); y comprueba Streaming.HasModelLoaded(\"" + (model.Name ?? name) + "\").");
+                operation + ": model " + name + " is not loaded.\n" +
+                "        Inside a Script: yield return Streaming.LoadModel(\"" + (model.Name ?? name) + "\");\n" +
+                "        Outside: Streaming.RequestModel(\"" + (model.Name ?? name) + "\");\n" +
+                "        Streaming.Pump(); then check Streaming.HasModelLoaded(\"" + (model.Name ?? name) + "\").");
         }
 
         /// <summary>Error for a handle whose native object no longer exists.</summary>
         internal static GameplayException Stale(string handle, string action)
         {
             return new GameplayException(
-                action + ": el " + handle + " ya no existe (se borró, se recicló la pool o se cargó otra partida).\n" +
-                "        Comprueba `handle.Exists` antes de usarlo y no guardes handles entre partidas.");
+                action + ": the " + handle + " no longer exists (it was deleted, the pool was recycled " +
+                "or another save was loaded).\n" +
+                "        Check `handle.Exists` before using it and do not keep handles across saves.");
         }
 
         /// <summary>Error for a call made outside the game thread.</summary>
         internal static GameplayException OffGameThread(string operation)
         {
             return new GameplayException(
-                operation + ": se llamó desde un hilo que no es el del juego.\n" +
-                "        Los opcodes y las entidades tocan estado global: llama desde OnTick/OnDraw o\n" +
-                "        desde un Script de GTABridge.Gameplay (que corre en el hilo del juego).");
+                operation + ": called from a thread that is not the game thread.\n" +
+                "        Opcodes and entities touch global state: call from OnTick/OnDraw or\n" +
+                "        from a GTABridge.Gameplay Script (which runs on the game thread).");
         }
 
         /// <summary>Error for a value that the command cannot encode.</summary>
         internal static GameplayException BadModel(string model)
         {
             return new GameplayException(
-                "El modelo '" + model + "' no existe en el .ide de Vice City.\n" +
-                "        Revisa el nombre (minúsculas, como en el .ide) o usa el id numérico.");
+                "Model '" + model + "' does not exist in the Vice City .ide.\n" +
+                "        Check the name (lowercase, as in the .ide) or use the numeric id.");
         }
     }
 }

@@ -53,7 +53,7 @@ namespace GTABridge.Gameplay
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("fuego", action);
+                throw GameplayException.Stale("fire", action);
         }
 
         public override string ToString()

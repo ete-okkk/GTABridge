@@ -32,7 +32,7 @@ namespace GTABridge.Gameplay
         internal ScriptBindings(string owner)
         {
             if (string.IsNullOrEmpty(owner))
-                throw new ArgumentException("El owner no puede estar vacio (usa el Id del plugin).", nameof(owner));
+                throw new ArgumentException("The owner cannot be empty (use the plugin Id).", nameof(owner));
 
             Owner = owner;
         }
@@ -64,7 +64,7 @@ namespace GTABridge.Gameplay
                 if (!_variables.TryGetValue(name, out variable))
                 {
                     throw new KeyNotFoundException(
-                        "ScriptGlobals: '" + Owner + "' no tiene ninguna variable llamada '" + name + "'.");
+                        "ScriptGlobals: '" + Owner + "' has no variable named '" + name + "'.");
                 }
 
                 return variable;
@@ -78,11 +78,11 @@ namespace GTABridge.Gameplay
         public ScriptBindings Add(string name, int slot)
         {
             if (string.IsNullOrEmpty(name))
-                throw new ArgumentException("El nombre de la variable no puede estar vacio.", nameof(name));
+                throw new ArgumentException("The variable name cannot be empty.", nameof(name));
             if (_variables.ContainsKey(name))
             {
                 throw new ArgumentException(
-                    "ScriptGlobals: '" + name + "' ya esta declarada para '" + Owner + "'.", nameof(name));
+                    "ScriptGlobals: '" + name + "' is already declared for '" + Owner + "'.", nameof(name));
             }
 
             _variables.Add(name, ScriptGlobals.Claim(Owner, name, slot));

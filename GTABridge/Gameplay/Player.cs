@@ -399,7 +399,7 @@ namespace GTABridge.Gameplay
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("jugador", action);
+                throw GameplayException.Stale("player", action);
         }
 
         public bool Equals(Player other) => _bound == other._bound && Index == other.Index;

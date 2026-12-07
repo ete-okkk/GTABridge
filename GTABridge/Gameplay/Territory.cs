@@ -179,7 +179,7 @@ namespace GTABridge.Gameplay
             string name = null)
         {
             if (halfSize <= 0f)
-                throw new GameplayException("Territory.CreateAround: halfSize debe ser mayor que cero.");
+                throw new GameplayException("Territory.CreateAround: halfSize must be greater than zero.");
             return new Territory(name, center.X - halfSize, center.Y - halfSize,
                 center.X + halfSize, center.Y + halfSize);
         }

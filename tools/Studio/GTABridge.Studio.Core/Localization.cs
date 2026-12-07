@@ -342,5 +342,20 @@ namespace GTABridge.Studio.Core
         {
             return string.Format(T(key), args);
         }
+
+        /// <summary>
+        /// Mensaje de una sola vez (errores y progreso de los servicios). No usa clave porque
+        /// cada texto aparece en un unico sitio; el castellano sigue siendo el idioma por defecto.
+        /// </summary>
+        public static string M(string spanish, string english)
+        {
+            return Current == StudioLanguage.English ? english : spanish;
+        }
+
+        /// <summary>Igual que <see cref="M(string, string)"/> con formato <c>{0}</c>, <c>{1}</c>…</summary>
+        public static string M(string spanish, string english, params object[] args)
+        {
+            return string.Format(Current == StudioLanguage.English ? english : spanish, args);
+        }
     }
 }

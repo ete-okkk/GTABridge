@@ -41,7 +41,7 @@ namespace GTABridge.Gameplay
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("ruta de objeto", action);
+                throw GameplayException.Stale("object path", action);
         }
 
         public bool Equals(ObjectPath other) => _bound == other._bound && Handle == other.Handle;

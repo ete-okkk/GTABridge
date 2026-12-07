@@ -381,14 +381,14 @@ namespace GTABridge
                 else
                 {
                     Diagnostics.Once("GameMouse.NotForeground", LogLevel.Info,
-                        "GameMouse.Visible: la ventana del juego no esta en primer plano; " +
-                        "el cursor se mostrara al volver.");
+                        "GameMouse.Visible: the game window is not in the foreground; " +
+                        "the cursor will be shown when it comes back.");
                 }
             }
             else if (_visible && frontEndOwnsCursor)
             {
                 Diagnostics.Once("GameMouse.FrontEnd", LogLevel.Info,
-                    "GameMouse.Visible: menu del juego activo; el cursor lo gestiona el juego.");
+                    "GameMouse.Visible: game menu active; the game manages the cursor.");
             }
             else if (!_visible && !frontEndOwnsCursor && _cursorVisible)
             {
@@ -484,7 +484,7 @@ namespace GTABridge
                         {
                             _originalShowCursor = h.GetOriginal<ShowCursorFn>();
                         });
-                    Diagnostics.Info("GameMouse: detour de ShowCursor instalado");
+                    Diagnostics.Info("GameMouse: ShowCursor detour installed");
                 }
 
                 IntPtr setCursor = GetProcAddress(user32, "SetCursor");
@@ -496,7 +496,7 @@ namespace GTABridge
                         {
                             _originalSetCursor = h.GetOriginal<SetCursorFn>();
                         });
-                    Diagnostics.Info("GameMouse: detour de SetCursor instalado");
+                    Diagnostics.Info("GameMouse: SetCursor detour installed");
                 }
             }
             catch (Exception ex)
@@ -553,10 +553,10 @@ namespace GTABridge
             int screenHeight = GetSystemMetrics(SmCyScreen);
 
             Diagnostics.Info(hasRect
-                ? "GameMouse: cursor visible; ventana (" + client.Left + "," + client.Top +
-                    ")-(" + client.Right + "," + client.Bottom + ") pantalla " + screenWidth +
+                ? "GameMouse: cursor visible; window (" + client.Left + "," + client.Top +
+                    ")-(" + client.Right + "," + client.Bottom + ") screen " + screenWidth +
                     "x" + screenHeight
-                : "GameMouse: cursor visible; no se pudo leer el rect de la ventana");
+                : "GameMouse: cursor visible; could not read the window rect");
         }
 
         private static void ApplyClip(bool on)
@@ -568,7 +568,7 @@ namespace GTABridge
             {
                 ClipCursorNull(IntPtr.Zero);
                 _clipApplied = false;
-                Diagnostics.Info("GameMouse: clip liberado (cursor libre)");
+                Diagnostics.Info("GameMouse: clip released (cursor free)");
                 return;
             }
 
@@ -577,7 +577,7 @@ namespace GTABridge
             {
                 _clipApplied = false;
                 Diagnostics.Once("GameMouse.ClipRect", LogLevel.Warn,
-                    "GameMouse: Captured sin rect de ventana; no se aplica el clip.");
+                    "GameMouse: Captured without a window rect; clip not applied.");
                 return;
             }
 
@@ -585,14 +585,14 @@ namespace GTABridge
             {
                 _clipApplied = false;
                 Diagnostics.Once("GameMouse.ClipFailed", LogLevel.Warn,
-                    "GameMouse: ClipCursor fallo; el cursor no queda atado a la ventana.");
+                    "GameMouse: ClipCursor failed; the cursor is not locked to the window.");
                 return;
             }
 
             _clipApplied = true;
             SetCursorPos((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2);
-            Diagnostics.Info("GameMouse: clip activo (" + rect.Left + "," + rect.Top + ")-(" +
-                rect.Right + "," + rect.Bottom + "); cursor al centro");
+            Diagnostics.Info("GameMouse: clip active (" + rect.Left + "," + rect.Top + ")-(" +
+                rect.Right + "," + rect.Bottom + "); cursor centered");
         }
 
         private static bool IsFrontEndActive()

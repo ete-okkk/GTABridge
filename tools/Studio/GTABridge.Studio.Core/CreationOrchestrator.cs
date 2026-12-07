@@ -61,17 +61,21 @@ namespace GTABridge.Studio.Core
             if (!hasCsproj && Directory.Exists(target)
                 && Directory.EnumerateFileSystemEntries(target).Any())
             {
-                throw new StudioException(
-                    "La carpeta '" + target + "' ya existe y no esta vacia. Elige otra carpeta o " +
-                    "vacíala antes de crear el plugin.");
+                throw new StudioException(Localization.M(
+                    "La carpeta '{0}' ya existe y no esta vacia. Elige otra carpeta o " +
+                    "vacíala antes de crear el plugin.",
+                    "The folder '{0}' already exists and is not empty. Choose another folder or " +
+                    "empty it before creating the plugin.", target));
             }
 
-            Report(progress, "[1/6] Comprobando el SDK de .NET...");
+            Report(progress, Localization.M(
+                "[1/6] Comprobando el SDK de .NET...", "[1/6] Checking the .NET SDK..."));
             Version sdk = await _dotnet.GetSdkVersionAsync(progress, cancellationToken).ConfigureAwait(false);
-            Report(progress, "SDK " + sdk + " detectado.");
+            Report(progress, Localization.M("SDK {0} detectado.", "SDK {0} detected.", sdk));
             cancellationToken.ThrowIfCancellationRequested();
 
-            Report(progress, "[2/6] Instalando la plantilla...");
+            Report(progress, Localization.M(
+                "[2/6] Instalando la plantilla...", "[2/6] Installing the template..."));
             await InstallTemplateAsync(request, warnings, progress, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -80,37 +84,49 @@ namespace GTABridge.Studio.Core
             {
                 csprojPath = Directory.GetFiles(target, "*.csproj", SearchOption.TopDirectoryOnly)
                     .OrderBy(p => p.Length).First();
-                Report(progress, "Proyecto existente reutilizado (reanudacion): " + csprojPath);
+                Report(progress, Localization.M(
+                    "Proyecto existente reutilizado (reanudación): {0}",
+                    "Existing project reused (resume): {0}", csprojPath));
             }
             else
             {
-                Report(progress, "[3/6] Generando el proyecto '" + request.Name + "'...");
+                Report(progress, Localization.M(
+                    "[3/6] Generando el proyecto '{0}'...",
+                    "[3/6] Generating the project '{0}'...", request.Name));
                 ProcessRunResult created = await _dotnet.RunAsync(
                     DotnetCommands.NewPlugin(request.Name, request.Author, target),
                     progress, cancellationToken).ConfigureAwait(false);
 
                 if (!created.Succeeded)
                 {
-                    throw new StudioException(
-                        "No se pudo crear el proyecto con 'dotnet new gtabridge-plugin'.\n" +
-                        DotnetProjectService.Tail(created.CombinedOutput));
+                    throw new StudioException(Localization.M(
+                        "No se pudo crear el proyecto con 'dotnet new gtabridge-plugin'.\n{0}",
+                        "Could not create the project with 'dotnet new gtabridge-plugin'.\n{0}",
+                        DotnetProjectService.Tail(created.CombinedOutput)));
                 }
 
                 if (!Directory.Exists(target))
-                    throw new StudioException("dotnet new no creo la carpeta '" + target + "'.");
+                {
+                    throw new StudioException(Localization.M(
+                        "dotnet new no creo la carpeta '{0}'.",
+                        "dotnet new did not create the folder '{0}'.", target));
+                }
 
                 csprojPath = Directory.GetFiles(target, "*.csproj", SearchOption.TopDirectoryOnly)
                     .OrderBy(p => p.Length).FirstOrDefault();
                 if (csprojPath == null)
                 {
-                    throw new StudioException(
-                        "La plantilla no genero ningun .csproj en '" + target + "'. Revisa la salida de dotnet.");
+                    throw new StudioException(Localization.M(
+                        "La plantilla no genero ningun .csproj en '{0}'. Revisa la salida de dotnet.",
+                        "The template generated no .csproj in '{0}'. Check the dotnet output.", target));
                 }
             }
             cancellationToken.ThrowIfCancellationRequested();
 
-            Report(progress, "[4/6] Fijando la version " + request.EffectiveVersionSpec +
-                " y escribiendo local.props...");
+            Report(progress, Localization.M(
+                "[4/6] Fijando la version {0} y escribiendo local.props...",
+                "[4/6] Pinning version {0} and writing local.props...",
+                request.EffectiveVersionSpec));
 
             string previous = CsprojPatcher.PatchPackageVersion(csprojPath, request.EffectiveVersionSpec);
             Report(progress, "  " + Path.GetFileName(csprojPath) + ": " + previous + " -> " +
@@ -130,37 +146,47 @@ namespace GTABridge.Studio.Core
                 if (samplePath != null)
                 {
                     string what = sampleId.Length > 0
-                        ? "ejemplo '" + sample + "'"
-                        : "base '" + request.BaseKind + "'";
+                        ? Localization.M("ejemplo '{0}'", "sample '{0}'", sample)
+                        : Localization.M("base '{0}'", "base '{0}'", request.BaseKind);
                     Report(progress, "  " + what + " -> " + Path.GetFileName(samplePath));
                 }
             }
             cancellationToken.ThrowIfCancellationRequested();
 
-            Report(progress, "[5/6] Compilando y desplegando...");
+            Report(progress, Localization.M(
+                "[5/6] Compilando y desplegando...", "[5/6] Building and deploying..."));
             ProcessRunResult build = await _dotnet.BuildAsync(
                 csprojPath, true, progress, cancellationToken).ConfigureAwait(false);
 
             if (!build.Succeeded)
             {
-                throw new StudioException(
-                    "El build con Deploy fallo. Revisa la salida de dotnet.\n" +
-                    DotnetProjectService.Tail(build.CombinedOutput));
+                throw new StudioException(Localization.M(
+                    "El build con Deploy fallo. Revisa la salida de dotnet.\n{0}",
+                    "The build with Deploy failed. Check the dotnet output.\n{0}",
+                    DotnetProjectService.Tail(build.CombinedOutput)));
             }
 
-            Report(progress, "[6/6] Verificando la version resuelta...");
+            Report(progress, Localization.M(
+                "[6/6] Verificando la version resuelta...",
+                "[6/6] Verifying the resolved version..."));
             string resolved = await _dotnet.GetResolvedVersionAsync(
                 csprojPath, progress, cancellationToken).ConfigureAwait(false);
 
             if (resolved == null)
             {
-                warnings.Add("No se pudo leer la version resuelta de " + PackageVersions.PackageId +
-                    "; revisa el log del build.");
+                warnings.Add(Localization.M(
+                    "No se pudo leer la version resuelta de {0}; revisa el log del build.",
+                    "Could not read the resolved version of {0}; check the build log.",
+                    PackageVersions.PackageId));
             }
             else if (!Matches(request, resolved))
             {
-                warnings.Add("La version resuelta (" + resolved + ") no coincide con la fijada (" +
-                    request.EffectiveVersionSpec + "). Se limpia la cache HTTP y se reintenta.");
+                warnings.Add(Localization.M(
+                    "La version resuelta ({0}) no coincide con la fijada ({1}). " +
+                    "Se limpia la cache HTTP y se reintenta.",
+                    "The resolved version ({0}) does not match the pinned one ({1}). " +
+                    "Clearing the HTTP cache and retrying.",
+                    resolved, request.EffectiveVersionSpec));
 
                 await _dotnet.ClearHttpCacheAsync(progress, cancellationToken).ConfigureAwait(false);
                 await _dotnet.RestoreAsync(csprojPath, progress, cancellationToken).ConfigureAwait(false);
@@ -169,9 +195,10 @@ namespace GTABridge.Studio.Core
                     csprojPath, true, progress, cancellationToken).ConfigureAwait(false);
                 if (!retry.Succeeded)
                 {
-                    throw new StudioException(
-                        "El build de reintento fallo tras limpiar la cache.\n" +
-                        DotnetProjectService.Tail(retry.CombinedOutput));
+                    throw new StudioException(Localization.M(
+                        "El build de reintento fallo tras limpiar la cache.\n{0}",
+                        "The retry build failed after clearing the cache.\n{0}",
+                        DotnetProjectService.Tail(retry.CombinedOutput)));
                 }
 
                 resolved = await _dotnet.GetResolvedVersionAsync(
@@ -179,15 +206,19 @@ namespace GTABridge.Studio.Core
 
                 if (resolved != null && !Matches(request, resolved))
                 {
-                    warnings.Add("Sigue resolviendose " + resolved + " en lugar de " +
-                        request.EffectiveVersionSpec + ". Revisa las fuentes de NuGet antes de publicar.");
+                    warnings.Add(Localization.M(
+                        "Sigue resolviendose {0} en lugar de {1}. " +
+                        "Revisa las fuentes de NuGet antes de publicar.",
+                        "Still resolving {0} instead of {1}. " +
+                        "Check the NuGet sources before publishing.",
+                        resolved, request.EffectiveVersionSpec));
                 }
             }
 
             total.Stop();
 
             foreach (string warning in warnings)
-                Report(progress, "aviso: " + warning);
+                Report(progress, Localization.M("aviso: {0}", "warning: {0}", warning));
 
             return new CreatePluginResult
             {
@@ -222,14 +253,19 @@ namespace GTABridge.Studio.Core
                 if (result.Succeeded || IsAlreadyInstalled(result))
                 {
                     if (!result.Succeeded)
-                        Report(progress, "La plantilla " + exact + " ya estaba instalada.");
+                    {
+                        Report(progress, Localization.M(
+                            "La plantilla {0} ya estaba instalada.",
+                            "Template {0} was already installed.", exact));
+                    }
                     return;
                 }
 
-                string message = "No se pudo instalar la plantilla " + exact +
-                    "; se prueba la ultima disponible.";
+                string message = Localization.M(
+                    "No se pudo instalar la plantilla {0}; se prueba la ultima disponible.",
+                    "Could not install template {0}; trying the latest available.", exact);
                 warnings.Add(message);
-                Report(progress, "aviso: " + message);
+                Report(progress, Localization.M("aviso: {0}", "warning: {0}", message));
             }
 
             ProcessRunResult latest = await _dotnet.RunAsync(
@@ -243,15 +279,19 @@ namespace GTABridge.Studio.Core
             if (installed.Succeeded
                 && installed.CombinedOutput.IndexOf("gtabridge-plugin", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                warnings.Add("Sin conexion: se usa la plantilla gtabridge-plugin ya instalada.");
-                Report(progress, "aviso: " + warnings[warnings.Count - 1]);
+                warnings.Add(Localization.M(
+                    "Sin conexion: se usa la plantilla gtabridge-plugin ya instalada.",
+                    "Offline: using the already installed gtabridge-plugin template."));
+                Report(progress, Localization.M("aviso: {0}", "warning: {0}", warnings[warnings.Count - 1]));
                 return;
             }
 
-            throw new StudioException(
+            throw new StudioException(Localization.M(
                 "No se pudo instalar la plantilla gtabridge-plugin. Comprueba la conexion o instala " +
-                "GTABridge.VC.Templates a mano.\n" +
-                DotnetProjectService.Tail(latest.CombinedOutput));
+                "GTABridge.VC.Templates a mano.\n{0}",
+                "Could not install the gtabridge-plugin template. Check your connection or install " +
+                "GTABridge.VC.Templates by hand.\n{0}",
+                DotnetProjectService.Tail(latest.CombinedOutput)));
         }
 
         private static void Report(IProgress<string> progress, string line)

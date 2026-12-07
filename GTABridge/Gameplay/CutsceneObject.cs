@@ -78,35 +78,35 @@ namespace GTABridge.Gameplay
 
             CObject entity = CPools.GetObject(char_.Handle);
             if (entity == null || !entity.IsValid)
-                throw GameplayException.Stale("objeto de cutscene", action);
+                throw GameplayException.Stale("cutscene object", action);
 
             IntPtr clump = entity.RwClump;
             if (clump == IntPtr.Zero || !Memory.IsReadable(clump.ToInt32(), 4))
-                throw new GameplayException(action + ": el objeto de cutscene " + char_.Handle +
-                    " no tiene clump.\n        Carga el modelo y crea el objeto dentro de la cutscene.");
+                throw new GameplayException(action + ": cutscene object " + char_.Handle +
+                    " has no clump.\n        Load the model and create the object inside the cutscene.");
 
             if (CAnimManager.GetClumpAnimationData(clump) == IntPtr.Zero)
-                throw new GameplayException(action + ": el modelo " + entity.ModelIndex +
-                    " no tiene datos de animación (RpAnimBlendClumpData).\n" +
-                    "        Llama antes a SetAnim o carga la animación del modelo.");
+                throw new GameplayException(action + ": model " + entity.ModelIndex +
+                    " has no animation data (RpAnimBlendClumpData).\n" +
+                    "        Call SetAnim first or load the model animation.");
 
             if (CAnimManager.FindFrame(clump, component) != IntPtr.Zero)
                 return;
 
             string[] names = CAnimManager.GetFrameNames(clump);
             string available = names.Length == 0
-                ? "(no se pudo leer ningún nombre del modelo)"
+                ? "(could not read any model name)"
                 : string.Join(", ", names);
-            throw new GameplayException(action + ": el componente '" + component +
-                "' no existe en el modelo " + entity.ModelIndex + ".\n" +
-                "        Usa el nombre de un nodo del .dff o de un hueso. Componentes del modelo:\n" +
+            throw new GameplayException(action + ": component '" + component +
+                "' does not exist in model " + entity.ModelIndex + ".\n" +
+                "        Use the name of a .dff node or a bone. Model components:\n" +
                 "        " + available);
         }
 
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("objeto de cutscene", action);
+                throw GameplayException.Stale("cutscene object", action);
         }
 
         public bool Equals(CutsceneObject other) => _bound == other._bound && Handle == other.Handle;

@@ -145,38 +145,60 @@ namespace GTABridge.Studio.Core
         {
             if (!PluginNaming.IsValidName(Name))
             {
-                throw new StudioException(
-                    "El nombre '" + Name + "' no es valido: usa letras, digitos, '_' o '.' y empieza por letra o '_'.");
+                throw new StudioException(Localization.M(
+                    "El nombre '{0}' no es valido: usa letras, digitos, '_' o '.' y empieza por letra o '_'.",
+                    "The name '{0}' is not valid: use letters, digits, '_' or '.' and start with a letter or '_'.",
+                    Name));
             }
 
             if (PluginNaming.IsReserved(Name))
-                throw new StudioException("'GTABridge' es un nombre reservado para el SDK; elige otro.");
+            {
+                throw new StudioException(Localization.M(
+                    "'GTABridge' es un nombre reservado para el SDK; elige otro.",
+                    "'GTABridge' is a name reserved for the SDK; choose another one."));
+            }
 
             if (string.IsNullOrWhiteSpace(ParentDirectory))
-                throw new StudioException("Falta la carpeta padre donde crear el proyecto.");
+            {
+                throw new StudioException(Localization.M(
+                    "Falta la carpeta padre donde crear el proyecto.",
+                    "Missing the parent folder where the project will be created."));
+            }
 
             if (!Path.IsPathRooted(ParentDirectory))
-                throw new StudioException("La carpeta padre debe ser una ruta absoluta.");
+            {
+                throw new StudioException(Localization.M(
+                    "La carpeta padre debe ser una ruta absoluta.",
+                    "The parent folder must be an absolute path."));
+            }
 
             if (string.IsNullOrWhiteSpace(GameFolder))
-                throw new StudioException("Falta la carpeta de GTA Vice City.");
+            {
+                throw new StudioException(Localization.M(
+                    "Falta la carpeta de GTA Vice City.",
+                    "Missing the GTA Vice City folder."));
+            }
 
             if (!string.IsNullOrWhiteSpace(VersionSpec)
                 && !PackageVersions.IsValidSpec(VersionSpec.Trim()))
             {
-                throw new StudioException(
-                    "La version '" + VersionSpec + "' no es valida. Usa '1.*' o una version como 1.0.1.");
+                throw new StudioException(Localization.M(
+                    "La version '{0}' no es valida. Usa '1.*' o una version como 1.0.1.",
+                    "The version '{0}' is not valid. Use '1.*' or a version like 1.0.1.", VersionSpec));
             }
 
             if (!string.IsNullOrWhiteSpace(SampleId) && !Samples.IsKnown(SampleId.Trim()))
             {
-                throw new StudioException("El ejemplo '" + SampleId + "' no existe en la galeria.");
+                throw new StudioException(Localization.M(
+                    "El ejemplo '{0}' no existe en la galeria.",
+                    "The sample '{0}' does not exist in the gallery.", SampleId));
             }
 
             if (!Enum.IsDefined(typeof(PluginBaseKind), BaseKind))
             {
-                throw new StudioException(
-                    "La base del plugin '" + BaseKind + "' no es valida. Usa 'plugin' o 'script'.");
+                throw new StudioException(Localization.M(
+                    "La base del plugin '{0}' no es valida. Usa 'plugin' o 'script'.",
+                    "The plugin base '{0}' is not valid. Use 'plugin' or 'script'.", BaseKind));
             }
         }
     }

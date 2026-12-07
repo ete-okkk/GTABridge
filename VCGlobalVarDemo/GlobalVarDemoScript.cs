@@ -30,11 +30,11 @@ namespace VCGlobalVarDemo
         Author = "GTABridge",
         Version = "1.0.0",
         Id = "VCGlobalVarDemo",
-        Name = "Variable global propia",
+        Name = "Custom global variable",
         Game = "VC",
         Hotkeys = "F5,F11,Shift+F11",
-        Description = "Crea, lee y responde a una global propia dentro del espacio de variables " +
-            "de main.scm: F5 lee, F11 avanza, Shift+F11 reinicia.")]
+        Description = "Creates, reads and reacts to a custom global inside the main.scm variable " +
+            "space: F5 reads, F11 advances, Shift+F11 resets.")]
     public sealed class GlobalVarDemoScript : Script
     {
         /// <summary>Valor al que la "mision" de ejemplo se considera completada.</summary>
@@ -87,35 +87,35 @@ namespace VCGlobalVarDemo
             switch (_variable.State)
             {
                 case GlobalVariableState.Invalid:
-                    Text.Print("Variable global desactivada: main.scm sin cabecera valida " +
-                        "o slot fuera de rango (mira el log).", 8000);
+                    Text.Print("Custom global disabled: main.scm without a valid header " +
+                        "or slot out of range (check the log).", 8000);
                     return;
 
                 case GlobalVariableState.Created:
-                    Diagnostics.Info("variable global $" + _variable.Slot + " (offset " +
-                        _variable.Offset + ") creada; varSpace=" + _variable.VariableSpace +
-                        " (ultima global $" + _variable.LastSlot + ")");
-                    Text.Print("Variable propia creada: $" + _variable.Slot +
-                        ". F11 avanza, Shift+F11 reinicia, F5 lee.", 9000);
+                    Diagnostics.Info("global variable $" + _variable.Slot + " (offset " +
+                        _variable.Offset + ") created; varSpace=" + _variable.VariableSpace +
+                        " (last global $" + _variable.LastSlot + ")");
+                    Text.Print("Custom variable created: $" + _variable.Slot +
+                        ". F11 advances, Shift+F11 resets, F5 reads.", 9000);
                     return;
 
                 case GlobalVariableState.Loaded:
-                    Diagnostics.Info("variable global $" + _variable.Slot + " (offset " +
-                        _variable.Offset + ") cargada con valor " + _variable.Value);
+                    Diagnostics.Info("global variable $" + _variable.Slot + " (offset " +
+                        _variable.Offset + ") loaded with value " + _variable.Value);
 
                     if (_variable.Value >= Completed)
-                        Text.Print("La mision ya estaba completada ($" + _variable.Slot +
+                        Text.Print("The mission was already completed ($" + _variable.Slot +
                             " = " + _variable.Value + ").", 9000);
                     else
-                        Text.Print("Variable propia $" + _variable.Slot + " = " + _variable.Value +
-                            "/" + Completed + ". F11 avanza; Shift+F11 reinicia.", 9000);
+                        Text.Print("Custom variable $" + _variable.Slot + " = " + _variable.Value +
+                            "/" + Completed + ". F11 advances; Shift+F11 resets.", 9000);
                     return;
 
                 case GlobalVariableState.Occupied:
-                    Diagnostics.Warn("el slot $" + _variable.Slot + " ya contiene " +
-                        _variable.Raw + " y no es nuestro; no se escribe. Cambia slot= en " +
+                    Diagnostics.Warn("slot $" + _variable.Slot + " already contains " +
+                        _variable.Raw + " and it is not ours; not writing. Change slot= in " +
                         DemoConfig.FileName + ".");
-                    Text.Print("$" + _variable.Slot + " esta ocupada por el juego (" +
+                    Text.Print("$" + _variable.Slot + " is used by the game (" +
                         _variable.Raw + ").", 9000);
                     return;
             }
@@ -123,37 +123,37 @@ namespace VCGlobalVarDemo
 
         private void WarnNoSlack()
         {
-            Diagnostics.Warn("el main.scm no reserva espacio extra (varSpace=" +
+            Diagnostics.Warn("main.scm does not reserve extra space (varSpace=" +
                 _variable.VariableSpace + "): $" + _variable.Slot +
-                " puede ser una variable del juego. Elige otro slot en " + DemoConfig.FileName +
-                " o declara la tuya en main.scm.");
+                " may be a game variable. Choose another slot in " + DemoConfig.FileName +
+                " or declare yours in main.scm.");
         }
 
         private void Advance()
         {
             if (!_variable.IsWritable)
             {
-                Text.Print("No se puede escribir en $" + _variable.Slot + " (" +
+                Text.Print("Cannot write to $" + _variable.Slot + " (" +
                     _variable.State + ").", 5000);
                 return;
             }
 
             if (_variable.Value >= Completed)
             {
-                Text.Print("Ya esta en " + Completed + "/" + Completed +
-                    ". Shift+F11 la reinicia.", 5000);
+                Text.Print("Already at " + Completed + "/" + Completed +
+                    ". Shift+F11 resets it.", 5000);
                 return;
             }
 
             int next = _variable.Value + 1;
             _variable.TrySet(next);
-            Diagnostics.Info("variable global $" + _variable.Slot + " = " + next);
-            Text.Print("Variable global $" + _variable.Slot + " = " + next + "/" + Completed, 4000);
+            Diagnostics.Info("global variable $" + _variable.Slot + " = " + next);
+            Text.Print("Global variable $" + _variable.Slot + " = " + next + "/" + Completed, 4000);
 
             if (next >= Completed)
             {
-                Text.PrintBig("MISION COMPLETADA (variable propia persistente)", 7000);
-                Diagnostics.Info("mision marcada como completada; guarda y carga para comprobar que persiste");
+                Text.PrintBig("MISSION COMPLETE (persistent custom variable)", 7000);
+                Diagnostics.Info("mission marked as completed; save and load to verify it persists");
             }
         }
 
@@ -161,14 +161,14 @@ namespace VCGlobalVarDemo
         {
             if (!_variable.IsWritable)
             {
-                Text.Print("No se puede escribir en $" + _variable.Slot + " (" +
+                Text.Print("Cannot write to $" + _variable.Slot + " (" +
                     _variable.State + ").", 5000);
                 return;
             }
 
             _variable.TrySet(0);
-            Diagnostics.Info("variable global $" + _variable.Slot + " reiniciada a 0");
-            Text.Print("Variable global $" + _variable.Slot + " reiniciada a 0.", 5000);
+            Diagnostics.Info("global variable $" + _variable.Slot + " reset to 0");
+            Text.Print("Global variable $" + _variable.Slot + " reset to 0.", 5000);
         }
 
         private void Report()
@@ -185,10 +185,10 @@ namespace VCGlobalVarDemo
                 return;
 
             _lostReported = true;
-            Diagnostics.Warn("el juego ha sobrescrito $" + _variable.Slot + " (valor " +
-                _variable.Raw + "); dejo de escribir en esa global.");
-            Text.Print("El juego ha pisado $" + _variable.Slot +
-                "; variable desactivada.", 8000);
+            Diagnostics.Warn("the game overwrote $" + _variable.Slot + " (value " +
+                _variable.Raw + "); no longer writing to that global.");
+            Text.Print("The game overwrote $" + _variable.Slot +
+                "; variable disabled.", 8000);
         }
     }
 }

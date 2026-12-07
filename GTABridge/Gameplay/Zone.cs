@@ -270,21 +270,21 @@ namespace GTABridge.Gameplay
         private static ScriptString Key(string navZoneKey)
         {
             if (string.IsNullOrEmpty(navZoneKey))
-                throw new GameplayException("Zone: la etiqueta de navegación está vacía.\n" +
-                    "        Usa NavZoneKey.Beach1, NavZoneKey.Docks, ...");
+                throw new GameplayException("Zone: the navigation label is empty.\n" +
+                    "        Use NavZoneKey.Beach1, NavZoneKey.Docks, ...");
 
             if (navZoneKey.Length > 7)
-                throw new GameplayException("Zone: la etiqueta '" + navZoneKey + "' tiene " +
-                    navZoneKey.Length + " caracteres y el máximo es 7.\n" +
-                    "        Usa la etiqueta corta de navig.zon (\"BEACH1\", \"DTOWN\", ...).");
+                throw new GameplayException("Zone: label '" + navZoneKey + "' is " +
+                    navZoneKey.Length + " characters long and the maximum is 7.\n" +
+                    "        Use the short navig.zon label (\"BEACH1\", \"DTOWN\", ...).");
 
             if (!NavZoneKey.KnownKeys.Contains(navZoneKey))
-                throw new GameplayException("Zone: '" + navZoneKey + "' no es una zona de " +
-                    "navegación de navig.zon.\n" +
-                    "        Las válidas son: " +
+                throw new GameplayException("Zone: '" + navZoneKey + "' is not a " +
+                    "navig.zon navigation zone.\n" +
+                    "        The valid ones are: " +
                     string.Join(", ", NavZoneKey.KnownKeys.OrderBy(k => k, StringComparer.Ordinal)) +
-                    ".\n        ZoneKey (info.zon) no vale para los opcodes de zona: el juego " +
-                    "no encuentra la etiqueta y acaba en una AV.");
+                    ".\n        ZoneKey (info.zon) does not work with the zone opcodes: the game " +
+                    "does not find the label and ends in an AV.");
 
             return new ScriptString(navZoneKey);
         }

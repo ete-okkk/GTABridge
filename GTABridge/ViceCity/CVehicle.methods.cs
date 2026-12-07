@@ -96,7 +96,7 @@ namespace GTABridge.ViceCity
                 default:
                     throw new ArgumentOutOfRangeException(
                         nameof(modelIndex), modelIndex,
-                        "No es un modelo de vehículo (CModelInfo.GetVehicleModelType devolvió VEHICLE_INVALID).");
+                        "Not a vehicle model (CModelInfo.GetVehicleModelType returned VEHICLE_INVALID).");
             }
         }
 

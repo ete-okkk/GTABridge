@@ -61,7 +61,9 @@ namespace GTABridge.Studio.Core
         public static string NoteFor(string version)
         {
             return IsKnownBad(version)
-                ? "no recomendada: bug de EasyHook corregido en 1.0.1"
+                ? Localization.M(
+                    "no recomendada: bug de EasyHook corregido en 1.0.1",
+                    "not recommended: EasyHook bug fixed in 1.0.1")
                 : null;
         }
 
@@ -196,8 +198,11 @@ namespace GTABridge.Studio.Core
 
                 List<string> versions = ParseIndex(json);
                 if (versions.Count == 0)
-                    throw new StudioException("El indice de nuget.org no contiene versiones de " +
-                        PackageVersions.PackageId + ".");
+                {
+                    throw new StudioException(Localization.M(
+                        "El indice de nuget.org no contiene versiones de {0}.",
+                        "The nuget.org index contains no versions of {0}.", PackageVersions.PackageId));
+                }
 
                 IReadOnlyList<string> sorted = PackageVersions.SortDescending(versions);
                 TrySaveCache(sorted);
@@ -213,15 +218,20 @@ namespace GTABridge.Studio.Core
                 if (cached != null)
                 {
                     cached = new VersionCatalogResult(cached.Versions, true,
-                        "Sin conexion con nuget.org (" + ex.Message +
-                        "). Se usa la lista guardada el " +
-                        TryGetCacheDate().ToString("yyyy-MM-dd HH:mm") + ".");
+                        Localization.M(
+                            "Sin conexion con nuget.org ({0}). Se usa la lista guardada el {1}.",
+                            "No connection to nuget.org ({0}). Using the list saved on {1}.",
+                            ex.Message,
+                            TryGetCacheDate().ToString("yyyy-MM-dd HH:mm")));
                     return cached;
                 }
 
-                throw new StudioException(
-                    "No se pudo consultar " + PackageVersions.FeedUrl + " (" + ex.Message +
-                    ") y no hay una lista guardada. Escribe la version a mano.", ex);
+                throw new StudioException(Localization.M(
+                    "No se pudo consultar {0} ({1}) y no hay una lista guardada. " +
+                    "Escribe la version a mano.",
+                    "Could not query {0} ({1}) and there is no saved list. " +
+                    "Type the version by hand.",
+                    PackageVersions.FeedUrl, ex.Message), ex);
             }
         }
 
@@ -234,7 +244,9 @@ namespace GTABridge.Studio.Core
                 if (!root.TryGetProperty("versions", out versions)
                     || versions.ValueKind != JsonValueKind.Array)
                 {
-                    throw new StudioException("El indice de NuGet no tiene un array 'versions'.");
+                    throw new StudioException(Localization.M(
+                        "El indice de NuGet no tiene un array 'versions'.",
+                        "The NuGet index has no 'versions' array."));
                 }
 
                 var result = new List<string>();

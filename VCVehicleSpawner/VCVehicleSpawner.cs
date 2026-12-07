@@ -44,7 +44,7 @@ namespace VCVehicleSpawner
         {
             GameTicking += Tick;
             GameEvents.Draw += Draw;
-            Console.WriteLine("[VCVehicleSpawner] J = anterior | K = siguiente | L = spawnear | O = overlay del log");
+            Console.WriteLine("[VCVehicleSpawner] J = previous | K = next | L = spawn | O = log overlay");
         }
 
         private void Tick()
@@ -67,7 +67,7 @@ namespace VCVehicleSpawner
             if (Game.Input.IsKeyJustPressed(Keys.O))
             {
                 LogOverlay.Enabled = !LogOverlay.Enabled;
-                Diagnostics.Info("[VCVehicleSpawner] overlay del log = " + LogOverlay.Enabled);
+                Diagnostics.Info("[VCVehicleSpawner] log overlay = " + LogOverlay.Enabled);
             }
         }
 
@@ -88,8 +88,8 @@ namespace VCVehicleSpawner
             if (car == null)
             {
                 // El motivo exacto queda en el log (Diagnostics.Once, una vez por modelo).
-                Diagnostics.Warn("[VCVehicleSpawner] no se pudo crear '" + name + "' (mira el log)");
-                ShowMessage("FALLO");
+                Diagnostics.Warn("[VCVehicleSpawner] could not create '" + name + "' (check the log)");
+                ShowMessage("FAILED");
                 return;
             }
 
@@ -111,7 +111,7 @@ namespace VCVehicleSpawner
                 return;
 
             // Nombre seleccionado arriba a la izquierda; la confirmacion, un poco mas abajo.
-            Game.Hud.Print("J/K: " + CurrentName + "   L: crear", 20f, 20f);
+            Game.Hud.Print("J/K: " + CurrentName + "   L: create", 20f, 20f);
 
             if (_message != null && _messageFrames > 0)
             {

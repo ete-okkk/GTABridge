@@ -25,7 +25,9 @@ namespace GTABridge.Studio.Core
         public static string ResolveCsproj(string fileOrDirectory)
         {
             if (string.IsNullOrWhiteSpace(fileOrDirectory))
-                throw new StudioException("Falta la ruta del proyecto o de su carpeta.");
+                throw new StudioException(Localization.M(
+                    "Falta la ruta del proyecto o de su carpeta.",
+                    "Missing the project path or its folder."));
 
             string full;
             try
@@ -34,7 +36,9 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex)
             {
-                throw new StudioException("La ruta del proyecto no es valida: " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "La ruta del proyecto no es valida: {0}",
+                    "The project path is not valid: {0}", ex.Message), ex);
             }
 
             if (Directory.Exists(full))
@@ -46,23 +50,28 @@ namespace GTABridge.Studio.Core
                 }
                 catch (Exception ex)
                 {
-                    throw new StudioException("No se puede leer '" + full + "': " + ex.Message, ex);
+                    throw new StudioException(Localization.M(
+                        "No se puede leer '{0}': {1}", "Could not read '{0}': {1}", full, ex.Message), ex);
                 }
 
                 if (files.Length == 0)
-                    throw new StudioException("No hay ningun .csproj en '" + full + "'.");
+                    throw new StudioException(Localization.M(
+                        "No hay ningun .csproj en '{0}'.", "There is no .csproj in '{0}'.", full));
                 if (files.Length > 1)
-                    throw new StudioException(
-                        "Hay varios .csproj en '" + full + "'. Elige el archivo concreto.");
+                    throw new StudioException(Localization.M(
+                        "Hay varios .csproj en '{0}'. Elige el archivo concreto.",
+                        "There are several .csproj files in '{0}'. Choose the specific file.", full));
 
                 return files[0];
             }
 
             if (!File.Exists(full))
-                throw new StudioException("No existe el proyecto '" + full + "'.");
+                throw new StudioException(Localization.M(
+                    "No existe el proyecto '{0}'.", "The project '{0}' does not exist.", full));
 
             if (!full.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
-                throw new StudioException("'" + full + "' no es un archivo .csproj.");
+                throw new StudioException(Localization.M(
+                    "'{0}' no es un archivo .csproj.", "'{0}' is not a .csproj file.", full));
 
             return full;
         }

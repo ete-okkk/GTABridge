@@ -35,17 +35,21 @@ namespace GTABridge.Studio.Core
 
             if (!result.Succeeded)
             {
-                throw new StudioException(
+                throw new StudioException(Localization.M(
                     "No se pudo ejecutar 'dotnet --version'. Instala el SDK de .NET 8 o superior " +
-                    "(https://dotnet.microsoft.com/download).\n" + Tail(result.CombinedOutput));
+                    "(https://dotnet.microsoft.com/download).\n{0}",
+                    "Could not run 'dotnet --version'. Install the .NET 8 SDK or newer " +
+                    "(https://dotnet.microsoft.com/download).\n{0}",
+                    Tail(result.CombinedOutput)));
             }
 
             Version version = DotnetInfo.ParseSdkVersion(result.StandardOutput);
             if (!DotnetInfo.IsSupported(version))
             {
-                throw new StudioException(
-                    "Se necesita el SDK de .NET 8 o superior y 'dotnet --version' devolvio '" +
-                    result.StandardOutput.Trim() + "'.");
+                throw new StudioException(Localization.M(
+                    "Se necesita el SDK de .NET 8 o superior y 'dotnet --version' devolvio '{0}'.",
+                    "The .NET 8 SDK or newer is required and 'dotnet --version' returned '{0}'.",
+                    result.StandardOutput.Trim()));
             }
 
             return version;

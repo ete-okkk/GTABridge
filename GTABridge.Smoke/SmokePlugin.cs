@@ -34,7 +34,7 @@ namespace GTABridge.Smoke
         Id = "GTABridge.Smoke",
         Game = "VC",
         Hotkeys = "F7",
-        Description = "Verificacion en partida del SDK (eventos, entidades, overlay D3D8).")]
+        Description = "In-game verification of the SDK (events, entities, D3D8 overlay).")]
     public class SmokePlugin : VCPlugin, IPlugin
     {
         // =====================================================================
@@ -157,12 +157,12 @@ namespace GTABridge.Smoke
             D3D8Overlay.Present += OnPresent;
 
             string overlay = !D3D8Overlay.RuntimeEnabled
-                ? "desactivado (por defecto)"
-                : D3D8Overlay.Installed ? "instalado" : "pendiente (hilo de instalacion)";
+                ? "disabled (default)"
+                : D3D8Overlay.Installed ? "installed" : "pending (install thread)";
 
             Report(string.Format(
-                "listo. auto={0} (GTABRIDGE_SMOKE=1) | guiado={1} (GTABRIDGE_SMOKE=guided) | F7 = {2} | D3D8: {3}",
-                _autoRun, _guided, _guided ? "estado guiado" : "ejecutar ahora", overlay));
+                "ready. auto={0} (GTABRIDGE_SMOKE=1) | guided={1} (GTABRIDGE_SMOKE=guided) | F7 = {2} | D3D8: {3}",
+                _autoRun, _guided, _guided ? "guided state" : "run now", overlay));
 
             if (_guided)
                 StartGuided();
@@ -180,18 +180,18 @@ namespace GTABridge.Smoke
             string existing;
             _guidedSaveStamp = NewestSaveStamp(out existing);
 
-            Report("=== modo guiado: haz estos pasos y mira el log ===");
-            Report("  1. carga una partida (debe salir 'RestartGame')");
-            Report("  2. guarda (se detecta el fichero GTAVCsf#.b) y vuelve a cargar (otro 'RestartGame')");
-            Report("  3. si tu partida tiene cutscenes o misiones, entra y sal; si no, saltalo");
-            Report("  4. deja que te maten o arresten (Wasted/Busted); con VCTrainer, estrellas y espera");
-            Report("  F7 = estado acumulado; al salir se escribe el resumen");
+            Report("=== guided mode: follow these steps and watch the log ===");
+            Report("  1. load a save (you should see 'RestartGame')");
+            Report("  2. save (the GTAVCsf#.b file is detected) and load again (another 'RestartGame')");
+            Report("  3. if your save has cutscenes or missions, enter and leave; otherwise skip it");
+            Report("  4. let them kill or arrest you (Wasted/Busted); with VCTrainer, get stars and wait");
+            Report("  F7 = accumulated state; the summary is written on exit");
         }
 
         private void OnGuidedRestart()
         {
             _guidedRestarts++;
-            Report("guiado: RestartGame #" + _guidedRestarts + " (partida cargada o reiniciada)");
+            Report("guided: RestartGame #" + _guidedRestarts + " (save loaded or restarted)");
         }
 
         private void OnGuidedMissionStart()
@@ -290,7 +290,7 @@ namespace GTABridge.Smoke
             if (!_guidedTickLogged)
             {
                 _guidedTickLogged = true;
-                Report("guiado: ticks activos (el plugin recibe OnTick)");
+                Report("guided: ticks active (the plugin receives OnTick)");
             }
 
             bool cutscene = CCutsceneMgr.Running;
@@ -318,7 +318,7 @@ namespace GTABridge.Smoke
             else if (state != _guidedLastState)
             {
                 _guidedLastState = state;
-                Report("guiado: estado del jugador " + state + " (" + DescribePlayerState(state) + ")");
+                Report("guided: player state " + state + " (" + DescribePlayerState(state) + ")");
             }
 
             ProbeSaves();
@@ -393,10 +393,10 @@ namespace GTABridge.Smoke
         {
             switch (state)
             {
-                case 0: return "jugando";
+                case 0: return "playing";
                 case 1: return "wasted";
                 case 2: return "busted";
-                default: return "desconocido";
+                default: return "unknown";
             }
         }
 
@@ -412,7 +412,7 @@ namespace GTABridge.Smoke
             _reported = true;
             _failures = 0;
 
-            Report("=== GTABridge.Smoke: verificacion en partida ===");
+            Report("=== GTABridge.Smoke: in-game verification ===");
             CheckLifecycle();
             CheckEvents();
             CheckOverlay();
@@ -439,7 +439,7 @@ namespace GTABridge.Smoke
         {
             Report(_failures == 0
                 ? "=== SMOKE OK ==="
-                : "=== SMOKE FAIL: " + _failures + " comprobacion(es) ===");
+                : "=== SMOKE FAIL: " + _failures + " check(s) ===");
         }
 
         /// <summary>
@@ -451,8 +451,8 @@ namespace GTABridge.Smoke
         {
             Check("IPlugin.OnTick (via loader)", _gameTick > 0, _gameTick);
             Check("IPlugin.OnDraw (via loader)", _drawLifecycle > 0, _drawLifecycle);
-            Report("IPlugin.Shutdown: se comprueba al salir del juego (" +
-                   (_shutdownCalled ? "ya llamado" : "aun no") + ")");
+            Report("IPlugin.Shutdown: checked when the game exits (" +
+                   (_shutdownCalled ? "already called" : "not yet") + ")");
         }
 
         /// <summary>
@@ -466,7 +466,7 @@ namespace GTABridge.Smoke
                 Check("Game.IsPlaying", Game.IsPlaying, 0);
 
                 CPlayerPed player = Game.Player;
-                Check("Game.Player no es null", player != null, 0);
+                Check("Game.Player is not null", player != null, 0);
                 if (player == null)
                     return;
 
@@ -481,7 +481,7 @@ namespace GTABridge.Smoke
 
                 // Keyboard through the facade (the state is live, so only "does not throw").
                 Game.Input.IsKeyDown(Keys.F7);
-                Report("Game.Input: consulta de teclado sin excepcion");
+                Report("Game.Input: keyboard query without exception");
 
                 // Ground height under the player: the same route the trainer uses.
                 CVector pos = player.Placement.pos;
@@ -493,12 +493,12 @@ namespace GTABridge.Smoke
                 CVehicle vehicle = player.Vehicle;
                 if (vehicle == null)
                 {
-                    Report("Game.Player.Vehicle: null (el jugador va a pie, es lo esperado)");
+                    Report("Game.Player.Vehicle: null (the player is on foot, as expected)");
                 }
                 else
                 {
-                    Check("Game.Player.Vehicle válido", vehicle.IsValid, 0);
-                    Check("CVehicle.Driver es el jugador",
+                    Check("Game.Player.Vehicle valid", vehicle.IsValid, 0);
+                    Check("CVehicle.Driver is the player",
                         ReferenceEquals(vehicle.Driver, null) == false &&
                         vehicle.Driver.BaseAddress == player.BaseAddress, 0);
                     Report(string.Format(CultureInfo.InvariantCulture,
@@ -528,7 +528,7 @@ namespace GTABridge.Smoke
             try
             {
                 CVector2D position = Game.Mouse.Position;
-                Check("Game.Mouse.Position no NaN",
+                Check("Game.Mouse.Position not NaN",
                     !float.IsNaN(position.X) && !float.IsNaN(position.Y), 0);
 
                 bool before = Game.Mouse.Visible;
@@ -546,7 +546,7 @@ namespace GTABridge.Smoke
 
                 using (UiMode.Begin())
                 {
-                    Check("UiMode.IsActive en partida", UiMode.IsActive, 0);
+                    Check("UiMode.IsActive in game", UiMode.IsActive, 0);
                     Check("UiMode.Depth >= 1", UiMode.Depth >= 1, 0);
                 }
 
@@ -568,7 +568,7 @@ namespace GTABridge.Smoke
             try
             {
                 Check("Model.Male01 resuelve a ped", Model.Male01.IsPed, 0);
-                Check("Model.Infernus resuelve a vehículo", Model.Infernus.IsVehicle, 0);
+                Check("Model.Infernus resolves to a vehicle", Model.Infernus.IsVehicle, 0);
                 Check("WeaponModel.M4 resuelve", WeaponModel.M4.IsValid, 0);
                 Check("ObjectModel.Money resuelve", ObjectModel.Money.IsValid, 0);
                 Check("ZoneKey.Street3", ZoneKey.Street3.Key == "street3", 0);
@@ -592,7 +592,7 @@ namespace GTABridge.Smoke
                 Report("GameRules idioma: FR=" + GameRules.IsFrench() + ", DE=" + GameRules.IsGerman() +
                     ", AU=" + GameRules.IsAustralian());
                 Report("GameRules coleccionables=" + GameRules.GetCollectablesCollected() +
-                    ", medición en metros=" + GameRules.AreMeasurementsInMeters());
+                    ", measurements in meters=" + GameRules.AreMeasurementsInMeters());
                 Report("Pad.GetControllerMode=" + Pad.GetControllerMode());
                 Report("Camera.IsPointOnScreen=" +
                     Camera.IsPointOnScreen(pos.X, pos.Y, pos.Z, 2f));
@@ -605,7 +605,7 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("catálogo Gameplay lanzó " + ex.GetType().Name + ": " + ex.Message, false, 0);
+                Check("Gameplay catalog threw " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
         }
 
@@ -629,7 +629,7 @@ namespace GTABridge.Smoke
                 string infernusName = Streaming.GetNameOfVehicleModel(Model.Infernus);
                 Check("Streaming.GetNameOfVehicleModel(infernus)",
                     !string.IsNullOrEmpty(infernusName), 0);
-                Report("nombre de infernus='" + infernusName + "'");
+                Report("infernus name='" + infernusName + "'");
 
                 Model m4Model = Weapon.GetModel(WeaponType.M4);
                 Check("Weapon.GetModel(M4) resuelve", m4Model.IsValid, 0);
@@ -647,7 +647,7 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("Fase 2 lanzó " + ex.GetType().Name + ": " + ex.Message, false, 0);
+                Check("Phase 2 threw " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
         }
 
@@ -664,7 +664,7 @@ namespace GTABridge.Smoke
 
             if (Game.Player == null)
             {
-                Report("familias: sin jugador, se omite la pasada");
+                Report("families: no player, pass skipped");
                 return;
             }
 
@@ -679,7 +679,7 @@ namespace GTABridge.Smoke
             ready &= Stream(ObjectModel.Barrel1, requested);
             if (!ready)
             {
-                Report("familias: falta un modelo, se omite la pasada");
+                Report("families: a model is missing, pass skipped");
                 ReleaseModels(requested);
                 return;
             }
@@ -858,18 +858,18 @@ namespace GTABridge.Smoke
                     });
 
                     tracked = scope.EntityCount;
-                    Check("MissionScope registra las familias", tracked >= 7, tracked);
+                    Check("MissionScope tracks the families", tracked >= 7, tracked);
                 }
 
                 // El scope borra peds, coches, objetos y blips en el acto; esferas, pickups
                 // y fuegos no tienen opcode de "existe" y se validan por el recuento del scope.
-                Check("familia Ped borrada por el scope", !ped.Exists, 0);
-                Check("familia Car borrada por el scope", !car.Exists, 0);
-                Check("familia MapObject borrada por el scope", !mapObject.Exists, 0);
+                Check("Ped family deleted by the scope", !ped.Exists, 0);
+                Check("Car family deleted by the scope", !car.Exists, 0);
+                Check("MapObject family deleted by the scope", !mapObject.Exists, 0);
                 // Blip.Exists se protege con _createdFrame + 1 (el radar aun no ha procesado
                 // el alta en el mismo frame), asi que aqui solo se comprueba que el scope lo
                 // registro; el Remove lo hace MissionScope.
-                Report("familia Blip: el scope pidio Remove (Exists se estabiliza al frame siguiente)");
+                Report("Blip family: the scope requested Remove (Exists settles on the next frame)");
             }
             catch (Exception ex)
             {
@@ -919,7 +919,7 @@ namespace GTABridge.Smoke
             Streaming.Pump();
             if (!Streaming.HasModelLoaded(model))
             {
-                Report("familia: no se cargo el modelo " + model);
+                Report("family: model not loaded " + model);
                 return false;
             }
 
@@ -976,14 +976,14 @@ namespace GTABridge.Smoke
 
             if (!enabled)
             {
-                Report("D3D8Overlay: desactivado por defecto " +
-                    "(GTABRIDGE_D3D8_OVERLAY=1 o d3d8_overlay.on para activarlo)");
+                Report("D3D8Overlay: disabled by default " +
+                    "(GTABRIDGE_D3D8_OVERLAY=1 or d3d8_overlay.on to enable it)");
                 return;
             }
 
             Check("D3D8Overlay instalado", installed, 0);
-            Check("EndScene por frame", _endScene > 0, _endScene);
-            Check("Present por frame", _present > 0, _present);
+            Check("EndScene per frame", _endScene > 0, _endScene);
+            Check("Present per frame", _present > 0, _present);
             Report("D3D8Overlay: " + D3D8Overlay.Describe());
         }
 
@@ -994,7 +994,7 @@ namespace GTABridge.Smoke
 
             CheckFacadeVehicleSpawn();
 
-            Report("CTrain: Vice City no tiene modelos de tren en los .ide (omitido)");
+            Report("CTrain: Vice City has no train models in the .ide files (skipped)");
         }
 
         /// <summary>
@@ -1013,8 +1013,8 @@ namespace GTABridge.Smoke
                 bike != null && bike.GetType() == typeof(CBike), 0);
             ReleaseVehicle(bike);
 
-            Check("Game.SpawnVehicle('no-existe') devuelve null",
-                Game.SpawnVehicle("no-existe") == null, 0);
+            Check("Game.SpawnVehicle('does-not-exist') returns null",
+                Game.SpawnVehicle("does-not-exist") == null, 0);
 
             Check("Game.Hud.Measure('SMOKE') > 0", Game.Hud.Measure("SMOKE") > 0f, 0);
         }
@@ -1038,8 +1038,8 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("borrar vehiculo", false, 0);
-                Report("borrar vehiculo lanzo " + ex.GetType().Name + ": " + ex.Message);
+                Check("delete vehicle", false, 0);
+                Report("delete vehicle threw " + ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -1067,14 +1067,14 @@ namespace GTABridge.Smoke
 
                 if (CStreaming.GetInfoForModel(id).LoadState != StreamingLoadState.Loaded)
                 {
-                    Report("vehiculo '" + model + "' (#" + id + "): aun cargando, se omite");
+                    Report("vehicle '" + model + "' (#" + id + "): still loading, skipped");
                     return;
                 }
 
                 // Marca ANTES de entrar en el ctor nativo: si vuelve a haber una AV, el
                 // ultimo breadcrumb dice exactamente que modelo la provoca (regla 13).
-                Diagnostics.Breadcrumb("smoke: creando " + model + " (#" + id + ") como " + expected);
-                Report("creando '" + model + "' (#" + id + ") como " + expected + "...");
+                Diagnostics.Breadcrumb("smoke: creating " + model + " (#" + id + ") como " + expected);
+                Report("creando '" + model + "' (#" + id + ") as " + expected + "...");
 
                 vehicle = create(id, createdBy);
                 if (vehicle == null || vehicle.BaseAddress == 0)
@@ -1121,7 +1121,7 @@ namespace GTABridge.Smoke
                 CPlayerPed player = Game.Player;
                 if (player == null)
                 {
-                    Report("listas enlazadas: sin jugador, omitido");
+                    Report("linked lists: no player, skipped");
                     return;
                 }
 
@@ -1161,8 +1161,8 @@ namespace GTABridge.Smoke
                         Report("sector '" + names[i] + "': " + count + " nodo(s)");
                 }
 
-                Check("CWorld: el sector del jugador tiene nodos", total > 0, total);
-                Check("CPtrList: m_pVoid de todos los nodos es valido", badTargets == 0, 0);
+                Check("CWorld: the player sector has nodes", total > 0, total);
+                Check("CPtrList: m_pVoid of every node is valid", badTargets == 0, 0);
 
                 int scripts = 0;
                 int badScripts = 0;
@@ -1173,8 +1173,8 @@ namespace GTABridge.Smoke
                     scripts++;
                 }
 
-                Check("CRunningScript: todos los activos son legibles", badScripts == 0, 0);
-                Check("CTheScripts.ActiveScriptCount coincide con el recorrido",
+                Check("CRunningScript: all active scripts are readable", badScripts == 0, 0);
+                Check("CTheScripts.ActiveScriptCount matches the walk",
                     CTheScripts.ActiveScriptCount == scripts, scripts);
                 Report("scripts activos: " + scripts);
             }
@@ -1207,7 +1207,7 @@ namespace GTABridge.Smoke
                 // call sites, which pass the buffer capacity).
                 Check("CMessages.WideStringCopy('Vice City', 5) == 'Vice'",
                     CMessages.WideStringCopy("Vice City", 5) == "Vice", 0);
-                Check("CMessages.WideStringCopy('Vice City', 4) == 'Vic' (deja hueco al NUL)",
+                Check("CMessages.WideStringCopy('Vice City', 4) == 'Vic' (leaves room for NUL)",
                     CMessages.WideStringCopy("Vice City", 4) == "Vic", 0);
 
                 // AddBigMessage stores the pointer at 0x861010 + style*0xB0 and reads it at
@@ -1294,9 +1294,9 @@ namespace GTABridge.Smoke
         /// </summary>
         private void ReportManual()
         {
-            Report("manual (no automatizable sin tocar la partida del jugador):");
-            Report("  - guardar y cargar partida (C_PcSave.SaveSlot, GenericGameStorage)");
-            Report("  - entrar y salir de una cutscene (CCutsceneMgr)");
+            Report("manual (not automatable without touching the player's save):");
+            Report("  - save and load a game (C_PcSave.SaveSlot, GenericGameStorage)");
+            Report("  - enter and leave a cutscene (CCutsceneMgr)");
             Report("  - Wasted/Busted (CWorld.Players[0].m_nPlayerState)");
         }
 

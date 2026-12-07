@@ -66,9 +66,9 @@ namespace GTABridge.Studio
             table.SetColumnSpan(project, 3);
 
             string current = string.IsNullOrWhiteSpace(_project.PinnedVersion)
-                ? "(sin referencia a GTABridge.VC)"
+                ? Localization.M("(sin referencia a GTABridge.VC)", "(no GTABridge.VC reference)")
                 : _project.PinnedVersion == "1.*"
-                    ? "1.* (flotante)"
+                    ? Localization.M("1.* (flotante)", "1.* (floating)")
                     : _project.PinnedVersion;
 
             var currentLabel = new Label

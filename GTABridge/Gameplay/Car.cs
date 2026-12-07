@@ -167,19 +167,19 @@ namespace GTABridge.Gameplay
 
             if (!model.IsValid || !model.IsVehicle)
                 throw new GameplayException(
-                    "Car.Create: " + model + " no es un modelo de vehículo.\n" +
-                    "        Usa un modelo del bloque `cars`/`bikes`/`boats` del .ide.");
+                    "Car.Create: " + model + " is not a vehicle model.\n" +
+                    "        Use a model from the `cars`/`bikes`/`boats` block of the .ide.");
 
             if (!CStreaming.HasModelLoaded(model.Id))
                 throw GameplayException.ModelNotLoaded("Car.Create", model);
 
             // 4 = eVehicleCreatedBy::PERMANENT_VEHICLE: traffic will not steal it.
-            Diagnostics.Breadcrumb("GTABridge.Gameplay Car.Create: modelo #" + model.Id);
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Car.Create: model #" + model.Id);
             CVehicle vehicle = CVehicle.Create(model.Id, 4);
             if (vehicle == null || vehicle.BaseAddress == 0)
                 throw new GameplayException(
-                    "Car.Create: el juego no pudo crear el vehículo " + model + ".\n" +
-                    "        Comprueba que la pool de vehículos no esté llena.");
+                    "Car.Create: the game could not create vehicle " + model + ".\n" +
+                    "        Check that the vehicle pool is not full.");
 
             vehicle.State = 4; // abandoned: the player can use it, nobody drives it
             vehicle.Placement.pos = position;
@@ -780,7 +780,7 @@ namespace GTABridge.Gameplay
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("vehículo", action);
+                throw GameplayException.Stale("vehicle", action);
         }
 
         public static implicit operator CVehicle(Car car) => car.Raw;

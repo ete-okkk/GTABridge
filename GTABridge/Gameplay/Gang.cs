@@ -106,8 +106,8 @@ namespace GTABridge.Gameplay
         {
             if ((int)gang < 0 || (int)gang >= CGangs.NumGangs)
                 throw new GameplayException(
-                    "Gang: id " + (int)gang + " fuera de rango (0-" + (CGangs.NumGangs - 1) +
-                    ").\n        Usa GangId.Cuban, GangId.Haitian, ... GangId.Gang9.");
+                    "Gang: id " + (int)gang + " out of range (0-" + (CGangs.NumGangs - 1) +
+                    ").\n        Use GangId.Cuban, GangId.Haitian, ... GangId.Gang9.");
         }
     }
 }

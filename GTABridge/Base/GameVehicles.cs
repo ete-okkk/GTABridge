@@ -60,7 +60,7 @@ namespace GTABridge
             if (info == null || !CModelInfo.IsVehicleModel(modelIndex))
             {
                 Diagnostics.Once("Game.SpawnVehicle:model:" + model, LogLevel.Warn,
-                    "SpawnVehicle('" + model + "'): no es un modelo de vehículo");
+                    "SpawnVehicle('" + model + "'): not a vehicle model");
                 return null;
             }
 
@@ -82,7 +82,7 @@ namespace GTABridge
             if (info == null || !CModelInfo.IsVehicleModel(modelIndex))
             {
                 Diagnostics.Once("Game.SpawnVehicle:id:" + modelIndex, LogLevel.Warn,
-                    "SpawnVehicle(" + modelIndex + "): no es un modelo de vehículo");
+                    "SpawnVehicle(" + modelIndex + "): not a vehicle model");
                 return null;
             }
 
@@ -119,7 +119,7 @@ namespace GTABridge
             if (!CStreaming.HasModelLoaded(modelIndex))
             {
                 Diagnostics.Once("Game.SpawnVehicle:load:" + modelIndex, LogLevel.Warn,
-                    "SpawnVehicle: el modelo #" + modelIndex + " sigue cargando; reintenta en el siguiente tick");
+                    "SpawnVehicle: model #" + modelIndex + " is still loading; retry on the next tick");
                 return null;
             }
 
@@ -151,7 +151,7 @@ namespace GTABridge
 
             // Breadcrumb antes del ctor nativo: si el modelo tuviera el layout mal, el minidump
             // diría exactamente qué id se estaba creando (regla 13).
-            Diagnostics.Breadcrumb("Game.SpawnVehicle: creando modelo #" + modelIndex);
+            Diagnostics.Breadcrumb("Game.SpawnVehicle: creating model #" + modelIndex);
 
             // 4 = eVehicleCreatedBy::PERMANENT_VEHICLE: el coche no se lo lleva el tráfico.
             CVehicle vehicle = CVehicle.Create(modelIndex, 4);

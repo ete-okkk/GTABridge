@@ -30,17 +30,17 @@ namespace GTABridge.Gameplay
         public static ZoneKey Find(string key)
         {
             if (string.IsNullOrEmpty(key))
-                throw new GameplayException("ZoneKey: la clave está vacía.\n" +
-                    "        Usa ZoneKey.Street3 o ZoneKey.Beach1.");
+                throw new GameplayException("ZoneKey: the key is empty.\n" +
+                    "        Use ZoneKey.Street3 or ZoneKey.Beach1.");
 
             key = key.Trim();
             if (key.Length > 7)
-                throw new GameplayException("ZoneKey: '" + key + "' tiene " + key.Length +
-                    " caracteres y el máximo es 7.\n" +
-                    "        Usa la clave corta de info.zon (\"STREET3\", \"BEACH1\", ...).");
+                throw new GameplayException("ZoneKey: '" + key + "' is " + key.Length +
+                    " characters long and the maximum is 7.\n" +
+                    "        Use the short info.zon key (\"STREET3\", \"BEACH1\", ...).");
 
             if (!KnownKeys.Contains(key))
-                throw new GameplayException("ZoneKey: la zona '" + key + "' no existe.\n" +
+                throw new GameplayException("ZoneKey: zone '" + key + "' does not exist.\n" +
                     Suggestions.Remedy(key, KnownKeys));
 
             string canonical = KnownKeys.FirstOrDefault(k =>
@@ -52,7 +52,7 @@ namespace GTABridge.Gameplay
         public ScriptString ToScriptString()
         {
             if (!IsValid)
-                throw new GameplayException("ZoneKey: clave inválida '" + Key + "'.");
+                throw new GameplayException("ZoneKey: invalid key '" + Key + "'.");
             return new ScriptString(Key);
         }
 
@@ -105,22 +105,22 @@ namespace GTABridge.Gameplay
         public static NavZoneKey Find(string key)
         {
             if (string.IsNullOrEmpty(key))
-                throw new GameplayException("NavZoneKey: la etiqueta está vacía.\n" +
-                    "        Usa NavZoneKey.Beach1, NavZoneKey.Docks, ...");
+                throw new GameplayException("NavZoneKey: the label is empty.\n" +
+                    "        Use NavZoneKey.Beach1, NavZoneKey.Docks, ...");
 
             key = key.Trim();
             if (key.Length > 7)
-                throw new GameplayException("NavZoneKey: '" + key + "' tiene " + key.Length +
-                    " caracteres y el máximo es 7.\n" +
-                    "        Usa la etiqueta de navig.zon (\"BEACH1\", \"DTOWN\", ...).");
+                throw new GameplayException("NavZoneKey: '" + key + "' is " + key.Length +
+                    " characters long and the maximum is 7.\n" +
+                    "        Use the navig.zon label (\"BEACH1\", \"DTOWN\", ...).");
 
             // navig.zon is compared byte by byte by the game: no case folding here either.
             if (!KnownKeys.Contains(key))
-                throw new GameplayException("NavZoneKey: la zona de navegación '" + key +
-                    "' no existe.\n" +
-                    "        Las etiquetas de navig.zon son: " +
+                throw new GameplayException("NavZoneKey: navigation zone '" + key +
+                    "' does not exist.\n" +
+                    "        The navig.zon labels are: " +
                     string.Join(", ", KnownKeys.OrderBy(k => k, StringComparer.Ordinal)) +
-                    ".\n        ZoneKey (info.zon) no vale para IS_PLAYER_IN_ZONE.");
+                    ".\n        ZoneKey (info.zon) does not work with IS_PLAYER_IN_ZONE.");
 
             return new NavZoneKey(key);
         }
@@ -129,7 +129,7 @@ namespace GTABridge.Gameplay
         public ScriptString ToScriptString()
         {
             if (!IsValid)
-                throw new GameplayException("NavZoneKey: etiqueta inválida '" + Key + "'.");
+                throw new GameplayException("NavZoneKey: invalid label '" + Key + "'.");
             return new ScriptString(Key);
         }
 
@@ -173,17 +173,17 @@ namespace GTABridge.Gameplay
         public static GxtKey Find(string key)
         {
             if (string.IsNullOrEmpty(key))
-                throw new GameplayException("GxtKey: la clave está vacía.\n" +
-                    "        Usa una clave GXT como GxtKey.M_PASS.");
+                throw new GameplayException("GxtKey: the key is empty.\n" +
+                    "        Use a GXT key such as GxtKey.M_PASS.");
 
             key = key.Trim();
             if (key.Length > 7)
-                throw new GameplayException("GxtKey: '" + key + "' tiene " + key.Length +
-                    " caracteres y el máximo es 7.\n" +
-                    "        Usa la clave corta del GXT (\"M_PASS\", \"ACCURA\", ...).");
+                throw new GameplayException("GxtKey: '" + key + "' is " + key.Length +
+                    " characters long and the maximum is 7.\n" +
+                    "        Use the short GXT key (\"M_PASS\", \"ACCURA\", ...).");
 
             if (!KnownKeys.Contains(key))
-                throw new GameplayException("GxtKey: la clave '" + key + "' no existe en american.gxt.\n" +
+                throw new GameplayException("GxtKey: key '" + key + "' does not exist in american.gxt.\n" +
                     Suggestions.Remedy(key, KnownKeys));
 
             return new GxtKey(key);
@@ -193,7 +193,7 @@ namespace GTABridge.Gameplay
         public ScriptString ToScriptString()
         {
             if (!IsValid)
-                throw new GameplayException("GxtKey: clave inválida '" + Key + "'.");
+                throw new GameplayException("GxtKey: invalid key '" + Key + "'.");
             return new ScriptString(Key);
         }
 
@@ -298,9 +298,9 @@ namespace GTABridge.Gameplay
             }
 
             if (best == null || bestDistance > 4)
-                return "        Revisa el nombre en el catálogo.";
+                return "        Check the name in the catalog.";
 
-            return "        ¿Querías decir '" + best + "'?";
+            return "        Did you mean '" + best + "'?";
         }
 
         public static int Distance(string a, string b)

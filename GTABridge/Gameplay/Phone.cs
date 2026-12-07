@@ -44,7 +44,7 @@ namespace GTABridge.Gameplay
             get
             {
                 if (!Exists || !IsUsable(Handle))
-                    throw GameplayException.Stale("teléfono", "Phone.Position");
+                    throw GameplayException.Stale("phone", "Phone.Position");
 
                 return CPhoneInfo.Instance.GetPhone(Handle).Pos;
             }
@@ -108,7 +108,7 @@ namespace GTABridge.Gameplay
             // TURN_PHONE_ON sets m_aPhones[handle].m_nState = 9 and CPhoneInfo::Update then
             // dereferences m_pEntity every frame. Never arm a phone without a live booth.
             if (!IsUsable(Handle))
-                throw GameplayException.Stale("teléfono", "Phone.TurnOn");
+                throw GameplayException.Stale("phone", "Phone.TurnOn");
 
             ScriptCall.Call(ScriptCommands.TURN_PHONE_ON, Handle);
         }
@@ -123,7 +123,7 @@ namespace GTABridge.Gameplay
         private void Ensure(string action)
         {
             if (!Exists)
-                throw GameplayException.Stale("teléfono", action);
+                throw GameplayException.Stale("phone", action);
         }
 
         /// <summary>

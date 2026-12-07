@@ -50,9 +50,9 @@ namespace VCGameplayDemo
     /// </summary>
     [PluginInfo(Author = "GTABridge", Version = "0.9.5", Id = "VCGameplayDemo", Game = "VC",
         Hotkeys = "F9,F10,Y,X,U",
-        Description = "Ejemplo mínimo de GTABridge.Gameplay: streaming explícito, ped con arma, " +
-            "blip, coche, texto, esfera y limpieza. F9 monta/limpia; F10 prueba las cutscenes " +
-            "y sus comandos; Y prueba CleanupMode/Keep; X alterna UiMode; U sale.")]
+        Description = "Minimal GTABridge.Gameplay example: explicit streaming, armed ped, " +
+            "blip, car, text, sphere and cleanup. F9 builds/cleans; F10 tests cutscenes " +
+            "and their commands; Y tests CleanupMode/Keep; X toggles UiMode; U exits.")]
     public sealed class GameplayDemoScript : Script
     {
         /// <summary>Short cutscene used by the F10 harness (<c>anim/cuts.img</c>).</summary>
@@ -114,8 +114,8 @@ namespace VCGameplayDemo
         protected override IEnumerator Main()
         {
             yield return Wait.Until(() => Game.IsPlaying);
-            Diagnostics.Info("GTABridge.Gameplay: ejemplo listo; F9 monta/limpia, F10 cutscene, " +
-                "Y = ciclo de vida, X = UiMode, U sale");
+            Diagnostics.Info("GTABridge.Gameplay: example ready; F9 builds/cleans, F10 cutscene, " +
+                "Y = lifecycle, X = UiMode, U exits");
 
             while (!Game.Input.IsKeyJustPressed(Keys.U))
             {
@@ -174,14 +174,14 @@ namespace VCGameplayDemo
             CloseUi();
             TearDownExample();
             if (Game.IsPlaying)
-                Text.Print("GTABridge.Gameplay: ejemplo terminado.", 3000);
+                Text.Print("GTABridge.Gameplay: example finished.", 3000);
         }
 
         /// <summary>Loads the models and creates the ped, the car, the blip and the sphere.</summary>
         private IEnumerator BuildExample()
         {
-            Diagnostics.Info("GTABridge.Gameplay: montando el ejemplo...");
-            Text.Print("GTABridge.Gameplay: cargando Male01 e Infernus...", 3000);
+            Diagnostics.Info("GTABridge.Gameplay: building the example...");
+            Text.Print("GTABridge.Gameplay: loading Male01 and Infernus...", 3000);
 
             yield return Streaming.LoadModel(Model.Male01);
             yield return Streaming.LoadModel(WeaponModel.M4);
@@ -225,13 +225,13 @@ namespace VCGameplayDemo
             Sphere sphere = Sphere.Create(pedPosition, 1f);
             sphere.Remove();
 
-            Diagnostics.Info("GTABridge.Gameplay: ped " + _ped + " con " + _ped.CurrentWeapon +
-                " en " + pedPosition.X.ToString("0.0") + ", " + pedPosition.Y.ToString("0.0"));
-            Diagnostics.Info("GTABridge.Gameplay: coche " + _car + " creado; blip " + _carBlip);
+            Diagnostics.Info("GTABridge.Gameplay: ped " + _ped + " with " + _ped.CurrentWeapon +
+                " at " + pedPosition.X.ToString("0.0") + ", " + pedPosition.Y.ToString("0.0"));
+            Diagnostics.Info("GTABridge.Gameplay: car " + _car + " created; blip " + _carBlip);
             Diagnostics.Info("GTABridge.Gameplay: ground Z=" +
                 World.GroundZ(playerPosition.X, playerPosition.Y).ToString("0.00"));
 
-            Text.Print("Ejemplo activo: ped con M4 y coche. F9 limpia, U sale.", 5000);
+            Text.Print("Example active: ped with M4 and car. F9 cleans, U exits.", 5000);
             _built = true;
         }
 
@@ -244,7 +244,7 @@ namespace VCGameplayDemo
         /// </summary>
         private IEnumerator RunLifecycleTest()
         {
-            Text.Print("Ciclo de vida: cargando Male01, Taxi y Barrel1...", 3000);
+            Text.Print("Lifecycle: loading Male01, Taxi and Barrel1...", 3000);
             yield return Streaming.LoadModel(Model.Male01);
             yield return Streaming.LoadModel(Model.Taxi);
             yield return Streaming.LoadModel(ObjectModel.Barrel1);
@@ -299,8 +299,8 @@ namespace VCGameplayDemo
             }
             rows[2] = Report("keep", keepCar.Exists, keepPed.Exists, keepObj.Exists);
 
-            Diagnostics.Info("GTABridge.Gameplay: ciclo de vida " + rows[0] + "; " + rows[1] + "; " +
-                rows[2] + " (esperado: delete=False/False/False, mark y keep=True/True/True)");
+            Diagnostics.Info("GTABridge.Gameplay: lifecycle " + rows[0] + "; " + rows[1] + "; " +
+                rows[2] + " (expected: delete=False/False/False, mark and keep=True/True/True)");
 
             // The test leaves nothing behind: the kept/marked entities are removed explicitly.
             try
@@ -314,14 +314,14 @@ namespace VCGameplayDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTABridge.Gameplay: ciclo de vida limpieza: " +
+                Diagnostics.Info("GTABridge.Gameplay: lifecycle cleanup: " +
                     ex.GetType().Name + ": " + ex.Message);
             }
 
             Streaming.ReleaseModel("barrel1");
             Streaming.ReleaseModel("taxi");
             Streaming.ReleaseModel("male01");
-            Text.Print("Ciclo de vida: mira el log.", 3000);
+            Text.Print("Lifecycle: check the log.", 3000);
         }
 
         private static CVector Spot(CVector origin, CVector forward, int step)
@@ -343,7 +343,7 @@ namespace VCGameplayDemo
 
             if (Game.IsPlaying)
             {
-                Diagnostics.Info("GTABridge.Gameplay: limpieza (blips, ped, coche, modelos)");
+                Diagnostics.Info("GTABridge.Gameplay: cleanup (blips, ped, car, models)");
                 _carBlip.Remove();
                 _car.Delete();
                 _pedBlip.Remove();
@@ -354,7 +354,7 @@ namespace VCGameplayDemo
             }
             else
             {
-                Diagnostics.Info("GTABridge.Gameplay: limpieza omitida (sin partida jugable)");
+                Diagnostics.Info("GTABridge.Gameplay: cleanup skipped (no playable game)");
             }
 
             _built = false;
@@ -383,7 +383,7 @@ namespace VCGameplayDemo
             _pedBlip = default(Blip);
             _car = default(Car);
             _carBlip = default(Blip);
-            Diagnostics.Info("GTABridge.Gameplay: nueva partida/carga; ejemplo reiniciado");
+            Diagnostics.Info("GTABridge.Gameplay: new game/load; example restarted");
         }
 
         /// <summary>On-screen state so the tester does not need the log to see the mode.</summary>
@@ -411,8 +411,8 @@ namespace VCGameplayDemo
             }
 
             _uiMode = UiMode.Begin();
-            Diagnostics.Info("GTABridge.Gameplay: X -> UiMode activo (cutscene=" +
-                (_cutsceneTest ? "si" : "no") + ", running=" + Cutscene.Running +
+            Diagnostics.Info("GTABridge.Gameplay: X -> UiMode active (cutscene=" +
+                (_cutsceneTest ? "yes" : "no") + ", running=" + Cutscene.Running +
                 ", time=" + Cutscene.TimeMilliseconds + " ms)");
         }
 
@@ -423,7 +423,7 @@ namespace VCGameplayDemo
 
             _uiMode.Dispose();
             _uiMode = null;
-            Diagnostics.Info("GTABridge.Gameplay: X -> UiMode cerrado; Visible=" + Game.Mouse.Visible +
+            Diagnostics.Info("GTABridge.Gameplay: X -> UiMode closed; Visible=" + Game.Mouse.Visible +
                 " Captured=" + Game.Mouse.Captured);
         }
 
@@ -454,15 +454,15 @@ namespace VCGameplayDemo
             string cuts = FindCutsceneImage();
             if (cuts == null)
             {
-                Diagnostics.Info("GTABridge.Gameplay: no encuentro anim/cuts.img; cutscene omitida");
-                Text.Print("No encuentro anim/cuts.img; la prueba de cutscene se omite.", 4000);
+                Diagnostics.Info("GTABridge.Gameplay: cannot find anim/cuts.img; cutscene skipped");
+                Text.Print("Cannot find anim/cuts.img; the cutscene test is skipped.", 4000);
                 yield break;
             }
 
             // CREATE_CUTSCENE_OBJECT and CREATE_CAR refuse a model that is not in memory, and
             // the association group needs each cutscene model loaded to avoid an AV, so both
             // the heli/car and the four special characters are streamed first.
-            Text.Print("Cutscene: cargando modelos de la escena...", 3000);
+            Text.Print("Cutscene: loading scene models...", 3000);
             yield return Streaming.LoadModel(Model.Maverick);
             yield return Streaming.LoadModel(Model.Infernus);
             yield return LoadCutsceneSceneModels();
@@ -479,7 +479,7 @@ namespace VCGameplayDemo
                     Cutscene.LoadUncompressedAnim(animation));
             }
 
-            Diagnostics.Info("GTABridge.Gameplay: F10 Cutscene.Load(" + CutsceneName + ") desde " + cuts);
+            Diagnostics.Info("GTABridge.Gameplay: F10 Cutscene.Load(" + CutsceneName + ") from " + cuts);
             bool started = false;
             try
             {
@@ -499,8 +499,8 @@ namespace VCGameplayDemo
                 bool hasSceneAnim = CutsceneHasAnim(CutsceneAnimation);
                 if (!hasSceneAnim)
                 {
-                    Diagnostics.Info("GTABridge.Gameplay: F10 el grupo no tiene '" +
-                        CutsceneAnimation + "'; SetAnim y SetAnimToLoop se omiten");
+                    Diagnostics.Info("GTABridge.Gameplay: F10 the group has no '" +
+                        CutsceneAnimation + "'; SetAnim and SetAnimToLoop are skipped");
                 }
 
                 RunCutsceneStep("SetAnimToLoop (04BC)", () =>
@@ -533,7 +533,7 @@ namespace VCGameplayDemo
                     // First a name the model does not have: the wrapper must throw a managed
                     // error (0x0525 would dereference the miss and AV). Then a real one:
                     // "R Hand" is a node name of CSplay.dff and a bone name of the id table.
-                    RunCutsceneStep("AttachToComponent (0525) nombre invalido", () =>
+                    RunCutsceneStep("AttachToComponent (0525) invalid name", () =>
                         _cutsceneProp.AttachToComponent(_cutsceneChar, "torso"));
                     RunCutsceneStep("AttachToComponent (0525)", () =>
                         _cutsceneProp.AttachToComponent(_cutsceneChar, "R Hand"));
@@ -567,8 +567,8 @@ namespace VCGameplayDemo
             _cutsceneTest = true;
             _cutsceneSeenRunning = false;
             _cutsceneStartMs = World.GameTimeMs;
-            Diagnostics.Info("GTABridge.Gameplay: cutscene iniciada; X abre/cierra UiMode, F10 cancela");
-            Text.Print("Cutscene: X abre la UI. F10 cancela.", 5000);
+            Diagnostics.Info("GTABridge.Gameplay: cutscene started; X opens/closes UiMode, F10 cancels");
+            Text.Print("Cutscene: X opens the UI. F10 cancels.", 5000);
 
             // The dust effect and the debug drawing need the manager actually running.
             int start = World.GameTimeMs;
@@ -641,7 +641,7 @@ namespace VCGameplayDemo
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear() fallo: " +
+                Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear() failed: " +
                     ex.GetType().Name + ": " + ex.Message);
             }
 
@@ -666,14 +666,14 @@ namespace VCGameplayDemo
 
             try
             {
-                Diagnostics.Info("GTABridge.Gameplay: cutscene fin running=" + Cutscene.Running +
+                Diagnostics.Info("GTABridge.Gameplay: cutscene end running=" + Cutscene.Running +
                     " finished=" + Cutscene.HasFinished() +
                     " skipped=" + Cutscene.WasSkipped() +
                     " time=" + Cutscene.TimeMilliseconds + " ms");
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTABridge.Gameplay: cutscene fin: " + ex.GetType().Name + ": " +
+                Diagnostics.Info("GTABridge.Gameplay: cutscene end: " + ex.GetType().Name + ": " +
                     ex.Message);
             }
             finally
@@ -685,7 +685,7 @@ namespace VCGameplayDemo
                 }
                 catch (Exception ex)
                 {
-                    Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear() fallo: " +
+                    Diagnostics.Info("GTABridge.Gameplay: Cutscene.Clear() failed: " +
                         ex.GetType().Name + ": " + ex.Message);
                 }
 
@@ -707,12 +707,12 @@ namespace VCGameplayDemo
             _cutsceneCarCreated = false;
             try
             {
-                Diagnostics.Breadcrumb("F10 cutscene: borrar coche");
+                Diagnostics.Breadcrumb("F10 cutscene: delete car");
                 _cutsceneCar.Delete();
             }
             catch (Exception ex)
             {
-                Diagnostics.Info("GTABridge.Gameplay: F10 borrar coche -> " +
+                Diagnostics.Info("GTABridge.Gameplay: F10 delete car -> " +
                     ex.GetType().Name + ": " + ex.Message);
             }
 
@@ -758,13 +758,13 @@ namespace VCGameplayDemo
 
                 if (loaded == CutsceneSceneModels.Length)
                 {
-                    Diagnostics.Info("GTABridge.Gameplay: F10 modelos de la escena cargados");
+                    Diagnostics.Info("GTABridge.Gameplay: F10 scene models loaded");
                     yield break;
                 }
 
                 if (World.GameTimeMs - start > 8000)
                 {
-                    Diagnostics.Info("GTABridge.Gameplay: F10 modelos de la escena: tiempo agotado (" +
+                    Diagnostics.Info("GTABridge.Gameplay: F10 scene models: timeout (" +
                         loaded + "/" + CutsceneSceneModels.Length + ")");
                     yield break;
                 }
@@ -799,8 +799,8 @@ namespace VCGameplayDemo
         {
             int count;
             int associations = ReadCutsceneGroup(out count);
-            Diagnostics.Info("GTABridge.Gameplay: F10 grupo de cutscene base=0x" +
-                associations.ToString("X8") + " asociaciones=" + count);
+            Diagnostics.Info("GTABridge.Gameplay: F10 cutscene group base=0x" +
+                associations.ToString("X8") + " associations=" + count);
 
             for (int i = 0; i < count; i++)
             {

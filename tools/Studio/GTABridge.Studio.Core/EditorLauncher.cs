@@ -38,7 +38,11 @@ namespace GTABridge.Studio.Core
             Action<ProcessStartInfo> starter = null)
         {
             if (string.IsNullOrWhiteSpace(projectDirectory) || !Directory.Exists(projectDirectory))
-                throw new StudioException("No existe la carpeta del proyecto: " + projectDirectory);
+            {
+                throw new StudioException(Localization.M(
+                    "No existe la carpeta del proyecto: {0}",
+                    "The project folder does not exist: {0}", projectDirectory));
+            }
 
             Action<ProcessStartInfo> start = starter ?? (psi => Process.Start(psi));
             string target = preferSolution ? FindSolution(projectDirectory) ?? projectDirectory : projectDirectory;
@@ -72,16 +76,18 @@ namespace GTABridge.Studio.Core
                     }
                     catch (Exception ex)
                     {
-                        throw new StudioException(
-                            "No encuentro VS Code ('code'). Indica la ruta de Code.exe en Ajustes.", ex);
+                        throw new StudioException(Localization.M(
+                            "No encuentro VS Code ('code'). Indica la ruta de Code.exe en Ajustes.",
+                            "Could not find VS Code ('code'). Set the Code.exe path in Settings."), ex);
                     }
 
                 case EditorKind.VisualStudio:
                     string visualStudio = FindVisualStudio();
                     if (visualStudio == null)
                     {
-                        throw new StudioException(
-                            "No encuentro Visual Studio. Indica la ruta de devenv.exe en Ajustes.");
+                        throw new StudioException(Localization.M(
+                            "No encuentro Visual Studio. Indica la ruta de devenv.exe en Ajustes.",
+                            "Could not find Visual Studio. Set the devenv.exe path in Settings."));
                     }
                     StartEditor(start, EditorStartInfo(visualStudio, target));
                     return true;
@@ -90,18 +96,21 @@ namespace GTABridge.Studio.Core
                     string zed = FindZed();
                     if (zed == null)
                     {
-                        throw new StudioException(
-                            "No encuentro Zed. Indica la ruta de zed.exe en Ajustes.");
+                        throw new StudioException(Localization.M(
+                            "No encuentro Zed. Indica la ruta de zed.exe en Ajustes.",
+                            "Could not find Zed. Set the zed.exe path in Settings."));
                     }
                     StartEditor(start, EditorStartInfo(zed, projectDirectory));
                     return true;
 
                 case EditorKind.Custom:
-                    throw new StudioException(
-                        "El editor 'Otro' necesita una ruta al .exe. Configúrala en Ajustes > Editor.");
+                    throw new StudioException(Localization.M(
+                        "El editor 'Otro' necesita una ruta al .exe. Configúrala en Ajustes > Editor.",
+                        "The 'Other' editor needs a path to the .exe. Set it in Settings > Editor."));
 
                 default:
-                    throw new StudioException("Editor desconocido: " + editor);
+                    throw new StudioException(Localization.M(
+                        "Editor desconocido: {0}", "Unknown editor: {0}", editor));
             }
         }
 
@@ -123,8 +132,9 @@ namespace GTABridge.Studio.Core
             path = Environment.ExpandEnvironmentVariables(path);
             if (!File.Exists(path))
             {
-                throw new StudioException(
-                    "La ruta del editor no existe: " + path + ". Revísala en Ajustes.");
+                throw new StudioException(Localization.M(
+                    "La ruta del editor no existe: {0}. Revísala en Ajustes.",
+                    "The editor path does not exist: {0}. Check it in Settings.", path));
             }
 
             return Path.GetFullPath(path);
@@ -292,8 +302,9 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex) when (!(ex is StudioException))
             {
-                throw new StudioException(
-                    "No se pudo abrir '" + info.FileName + "': " + ex.Message, ex);
+                throw new StudioException(Localization.M(
+                    "No se pudo abrir '{0}': {1}", "Could not open '{0}': {1}",
+                    info.FileName, ex.Message), ex);
             }
         }
 

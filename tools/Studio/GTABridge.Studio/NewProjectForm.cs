@@ -106,8 +106,10 @@ namespace GTABridge.Studio
                 DrawMode = DrawMode.OwnerDrawFixed
             };
             _gameChoice.Items.Add("GTA Vice City 1.0 EN");
-            _gameChoice.Items.Add("GTA III (congelado: sin soporte)");
-            _gameChoice.Items.Add("GTA San Andreas (congelado: sin soporte)");
+            _gameChoice.Items.Add(Localization.M(
+                "GTA III (congelado: sin soporte)", "GTA III (frozen: no support)"));
+            _gameChoice.Items.Add(Localization.M(
+                "GTA San Andreas (congelado: sin soporte)", "GTA San Andreas (frozen: no support)"));
             _gameChoice.SelectedIndex = 0;
             _gameChoice.DrawItem += DrawGameChoice;
 
@@ -121,7 +123,9 @@ namespace GTABridge.Studio
                 _gameChoice.SelectedIndex = 0;
                 selectingGame = false;
                 MessageBox.Show(this,
-                    "El SDK solo soporta GTA Vice City 1.0 EN. GTA III y San Andreas siguen congelados.",
+                    Localization.M(
+                        "El SDK solo soporta GTA Vice City 1.0 EN. GTA III y San Andreas siguen congelados.",
+                        "The SDK only supports GTA Vice City 1.0 EN. GTA III and San Andreas remain frozen."),
                     Strings.LabelGameKind, MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
 
@@ -409,7 +413,7 @@ namespace GTABridge.Studio
         {
             using (var dialog = new FolderBrowserDialog
             {
-                Description = "Carpeta que contiene gta-vc.exe",
+                Description = Strings.BrowseGameFolder,
                 SelectedPath = SafeDirectory(_game.Text)
             })
             {
@@ -670,7 +674,7 @@ namespace GTABridge.Studio
                 if (!IsDisposed)
                 {
                     AppendLog("ERROR: " + ex.Message);
-                    _progressLabel.Text = "Error";
+                    _progressLabel.Text = Strings.Error;
                     MessageBox.Show(this, ex.Message, Strings.NewProjectTitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
 

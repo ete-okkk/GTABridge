@@ -38,23 +38,27 @@ namespace GTABridge.Studio.Core
             string spec = (versionSpec ?? string.Empty).Trim();
             if (!PackageVersions.IsValidSpec(spec))
             {
-                throw new StudioException(
-                    "La version '" + versionSpec + "' no es valida. Usa '1.*' o una version como 1.0.1.");
+                throw new StudioException(Localization.M(
+                    "La version '{0}' no es valida. Usa '1.*' o una version como 1.0.1.",
+                    "The version '{0}' is not valid. Use '1.*' or a version like 1.0.1.", versionSpec));
             }
 
             string full = ProjectInspector.ResolveCsproj(csprojPath);
             string previous = CsprojPatcher.ReadPinnedVersion(full);
             if (previous == null)
             {
-                throw new StudioException(
-                    "El proyecto no referencia " + PackageVersions.PackageId +
-                    ". No se ha tocado el .csproj.");
+                throw new StudioException(Localization.M(
+                    "El proyecto no referencia {0}. No se ha tocado el .csproj.",
+                    "The project does not reference {0}. The .csproj was not modified.",
+                    PackageVersions.PackageId));
             }
 
             var result = new VersionChangeResult { PreviousSpec = previous, NewSpec = spec };
             if (string.Equals(previous, spec, StringComparison.OrdinalIgnoreCase))
             {
-                Report(progress, "La version ya es " + spec + "; no hay cambios.");
+                Report(progress, Localization.M(
+                    "La version ya es {0}; no hay cambios.",
+                    "The version is already {0}; nothing to change.", spec));
                 result.Changed = false;
                 result.ResolvedVersion = await _dotnet.GetResolvedVersionAsync(
                     full, progress, cancellationToken).ConfigureAwait(false);
@@ -65,38 +69,50 @@ namespace GTABridge.Studio.Core
 
             try
             {
-                Report(progress, "[1/3] Fijando " + spec + " en " + Path.GetFileName(full) + "...");
+                Report(progress, Localization.M(
+                    "[1/3] Fijando {0} en {1}...", "[1/3] Pinning {0} in {1}...",
+                    spec, Path.GetFileName(full)));
                 CsprojPatcher.PatchPackageVersion(full, spec);
                 Report(progress, "  " + previous + " -> " + spec);
                 cancellationToken.ThrowIfCancellationRequested();
 
-                Report(progress, "[2/3] Restaurando paquetes...");
+                Report(progress, Localization.M(
+                    "[2/3] Restaurando paquetes...", "[2/3] Restoring packages..."));
                 ProcessRunResult restore = await _dotnet.RestoreAsync(
                     full, progress, cancellationToken).ConfigureAwait(false);
                 if (!restore.Succeeded)
                 {
-                    throw new StudioException(
-                        "El restore fallo (codigo " + restore.ExitCode + "). Se restaura la version " +
-                        previous + ".\n" + DotnetProjectService.Tail(restore.CombinedOutput));
+                    throw new StudioException(Localization.M(
+                        "El restore fallo (codigo {0}). Se restaura la version {1}.\n{2}",
+                        "The restore failed (code {0}). Restoring version {1}.\n{2}",
+                        restore.ExitCode, previous, DotnetProjectService.Tail(restore.CombinedOutput)));
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                Report(progress, "[3/3] Verificando la version resuelta...");
+                Report(progress, Localization.M(
+                    "[3/3] Verificando la version resuelta...",
+                    "[3/3] Verifying the resolved version..."));
                 string resolved = await _dotnet.GetResolvedVersionAsync(
                     full, progress, cancellationToken).ConfigureAwait(false);
 
                 if (resolved == null)
                 {
-                    string warning = "No se pudo leer la version resuelta de " +
-                        PackageVersions.PackageId + "; revisa el log del restore.";
+                    string warning = Localization.M(
+                        "No se pudo leer la version resuelta de {0}; revisa el log del restore.",
+                        "Could not read the resolved version of {0}; check the restore log.",
+                        PackageVersions.PackageId);
                     result.Warnings.Add(warning);
-                    Report(progress, "aviso: " + warning);
+                    Report(progress, Localization.M("aviso: {0}", "warning: {0}", warning));
                 }
                 else if (!PackageVersions.MatchesSpec(spec, resolved))
                 {
-                    Report(progress, "La version resuelta (" + resolved + ") no coincide con " +
-                        spec + ". Se limpia la cache HTTP y se reintenta.");
+                    Report(progress, Localization.M(
+                        "La version resuelta ({0}) no coincide con {1}. " +
+                        "Se limpia la cache HTTP y se reintenta.",
+                        "The resolved version ({0}) does not match {1}. " +
+                        "Clearing the HTTP cache and retrying.",
+                        resolved, spec));
                     await _dotnet.ClearHttpCacheAsync(progress, cancellationToken)
                         .ConfigureAwait(false);
 
@@ -104,10 +120,10 @@ namespace GTABridge.Studio.Core
                         full, progress, cancellationToken).ConfigureAwait(false);
                     if (!retry.Succeeded)
                     {
-                        throw new StudioException(
-                            "El restore de reintento fallo (codigo " + retry.ExitCode +
-                            "). Se restaura la version " + previous + ".\n" +
-                            DotnetProjectService.Tail(retry.CombinedOutput));
+                        throw new StudioException(Localization.M(
+                            "El restore de reintento fallo (codigo {0}). Se restaura la version {1}.\n{2}",
+                            "The retry restore failed (code {0}). Restoring version {1}.\n{2}",
+                            retry.ExitCode, previous, DotnetProjectService.Tail(retry.CombinedOutput)));
                     }
 
                     string retryResolved = await _dotnet.GetResolvedVersionAsync(
@@ -115,9 +131,12 @@ namespace GTABridge.Studio.Core
 
                     if (retryResolved != null && !PackageVersions.MatchesSpec(spec, retryResolved))
                     {
-                        throw new StudioException(
-                            "Sigue resolviendose " + retryResolved + " en lugar de " + spec +
-                            ". Se restaura la version " + previous + ". Revisa las fuentes de NuGet.");
+                        throw new StudioException(Localization.M(
+                            "Sigue resolviendose {0} en lugar de {1}. Se restaura la version {2}. " +
+                            "Revisa las fuentes de NuGet.",
+                            "Still resolving {0} instead of {1}. Restoring version {2}. " +
+                            "Check the NuGet sources.",
+                            retryResolved, spec, previous));
                     }
 
                     resolved = retryResolved;
@@ -125,8 +144,12 @@ namespace GTABridge.Studio.Core
 
                 result.Changed = true;
                 result.ResolvedVersion = resolved;
-                Report(progress, "Version fijada: " + spec +
-                    (resolved == null ? " (sin verificar)" : " (resuelta: " + resolved + ")"));
+                Report(progress, resolved == null
+                    ? Localization.M(
+                        "Version fijada: {0} (sin verificar)", "Version pinned: {0} (unverified)", spec)
+                    : Localization.M(
+                        "Version fijada: {0} (resuelta: {1})", "Version pinned: {0} (resolved: {1})",
+                        spec, resolved));
                 return result;
             }
             catch (Exception ex)
@@ -143,9 +166,10 @@ namespace GTABridge.Studio.Core
 
                 if (rollbackError != null)
                 {
-                    throw new StudioException(
-                        "El cambio de version fallo y tampoco se pudo restaurar " +
-                        Path.GetFileName(full) + ": " + rollbackError, ex);
+                    throw new StudioException(Localization.M(
+                        "El cambio de version fallo y tampoco se pudo restaurar {0}: {1}",
+                        "The version change failed and {0} could not be restored either: {1}",
+                        Path.GetFileName(full), rollbackError), ex);
                 }
 
                 throw;

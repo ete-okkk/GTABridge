@@ -38,7 +38,7 @@ namespace GTABridge.Gameplay
             GameplayRuntime.EnsureGameThread();
             if (!model.IsValid || !model.IsVehicle)
                 throw new GameplayException(
-                    "Rc.GiveModel: " + model + " no es un modelo de vehículo.");
+                    "Rc.GiveModel: " + model + " is not a vehicle model.");
             if (!Streaming.HasModelLoaded(model))
                 throw GameplayException.ModelNotLoaded("Rc.GiveModel", model);
 
@@ -199,7 +199,7 @@ namespace GTABridge.Gameplay
         public static void Require(Car car, string action)
         {
             if (!car.Exists)
-                throw GameplayException.Stale("coche", action);
+                throw GameplayException.Stale("car", action);
         }
     }
 }

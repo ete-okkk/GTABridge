@@ -75,7 +75,7 @@ namespace VCTrainer
         //  cambiar de opcion (F12), de resolucion o de un valor del estado, asi que se cachea.
         // =====================================================================
         private static readonly string Title =
-            "[ VCTRAINER ]   F12 = siguiente   F4 = ejecutar   H = ocultar";
+            "[ VCTRAINER ]   F12 = next   F4 = run   H = hide";
 
         private string[] _optionLines;
         private int _optionLinesIndex = -1;
@@ -96,25 +96,25 @@ namespace VCTrainer
         {
             _options = new[]
             {
-                new Option("Hora +1",                       OpTime),
-                new Option("Clima: siguiente",              OpWeather),
-                new Option("Salud al maximo",               OpHealth),
-                new Option("Chaleco al maximo",             OpArmour),
-                new Option("+1 nivel de busqueda",          OpWantedUp),
-                new Option("Quitar busqueda",               OpWantedClear),
-                new Option("+$ 25.000",                     OpMoney),
-                new Option("Sacudir camara",                OpCamShake),
-                new Option("Explosion delante",             OpExplode),
-                new Option("Blip en el radar",              OpBlip),
-                new Option("Sprint infinito (toggle)",      OpSprint),
-                new Option("Teletransporte aereo (+40 Z)",  OpTeleportUp),
+                new Option("Time +1",                       OpTime),
+                new Option("Weather: next",                 OpWeather),
+                new Option("Health to max",                 OpHealth),
+                new Option("Armour to max",                 OpArmour),
+                new Option("+1 wanted level",               OpWantedUp),
+                new Option("Clear wanted level",            OpWantedClear),
+                new Option("+$ 25,000",                     OpMoney),
+                new Option("Shake camera",                  OpCamShake),
+                new Option("Explosion ahead",               OpExplode),
+                new Option("Blip on radar",                 OpBlip),
+                new Option("Infinite sprint (toggle)",      OpSprint),
+                new Option("Air teleport (+40 Z)",          OpTeleportUp),
             };
             _optionLines = new string[_options.Length];
 
             GameTicking += Tick;
             GameEvents.Draw += OnDraw; // HUD por frame
 
-            Console.WriteLine("[VCTrainer] F12 = siguiente | F4 = ejecutar | H = mostrar/ocultar HUD");
+            Console.WriteLine("[VCTrainer] F12 = next | F4 = run | H = show/hide HUD");
         }
 
         private void Tick()
@@ -128,7 +128,7 @@ namespace VCTrainer
             if (IsKeyJustPressed(Keys.F12))
             {
                 _index = (_index + 1) % _options.Length;
-                Console.WriteLine($"[VCTrainer] opcion {_index + 1}/{_options.Length}: {_options[_index].Name}");
+                Console.WriteLine($"[VCTrainer] option {_index + 1}/{_options.Length}: {_options[_index].Name}");
             }
 
             if (IsKeyJustPressed(Keys.F4))
@@ -137,11 +137,11 @@ namespace VCTrainer
                 try
                 {
                     _options[_index].Run();
-                    Console.WriteLine($"[VCTrainer] ejecutado: {name}");
+                    Console.WriteLine($"[VCTrainer] executed: {name}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[VCTrainer] ERROR en '{name}': {ex.Message}");
+                    Console.WriteLine($"[VCTrainer] ERROR in '{name}': {ex.Message}");
                 }
             }
         }
@@ -154,14 +154,14 @@ namespace VCTrainer
         {
             byte h = (byte)((CClock.GameClockHours + 1) % 24);
             CClock.SetGameClock(h, CClock.GameClockMinutes);
-            Console.WriteLine($"[VCTrainer]   hora -> {h:00}:{CClock.GameClockMinutes:00}");
+            Console.WriteLine($"[VCTrainer]   time -> {h:00}:{CClock.GameClockMinutes:00}");
         }
 
         private void OpWeather()
         {
             _weather = (Weather)(((int)_weather + 1) % 6);
             CWeather.ForceWeatherNow(_weather);
-            Console.WriteLine($"[VCTrainer]   clima -> {_weather}");
+            Console.WriteLine($"[VCTrainer]   weather -> {_weather}");
         }
 
         private void OpHealth()
@@ -169,7 +169,7 @@ namespace VCTrainer
             CPed ped = CPed.FindPlayerPed();
             if (ped == null) return;
             ped.Health = 100f;
-            Console.WriteLine($"[VCTrainer]   salud -> {ped.Health:0}");
+            Console.WriteLine($"[VCTrainer]   health -> {ped.Health:0}");
         }
 
         private void OpArmour()
@@ -177,7 +177,7 @@ namespace VCTrainer
             CPed ped = CPed.FindPlayerPed();
             if (ped == null) return;
             ped.Armour = 100f;
-            Console.WriteLine($"[VCTrainer]   chaleco -> {ped.Armour:0}");
+            Console.WriteLine($"[VCTrainer]   armour -> {ped.Armour:0}");
         }
 
         private void OpWantedUp()
@@ -188,7 +188,7 @@ namespace VCTrainer
             int cur = w != null ? (int)w.WantedLevel : 0;
             int lvl = Math.Min(6, cur + 1);
             ped.SetWantedLevel(lvl);
-            Console.WriteLine($"[VCTrainer]   busqueda -> {lvl}");
+            Console.WriteLine($"[VCTrainer]   wanted -> {lvl}");
         }
 
         private void OpWantedClear()
@@ -196,14 +196,14 @@ namespace VCTrainer
             CPlayerPed ped = CPlayerInfo.Player1.Ped;
             if (ped == null || ped.BaseAddress == 0) return;
             ped.SetWantedLevel(0);
-            Console.WriteLine("[VCTrainer]   busqueda -> 0");
+            Console.WriteLine("[VCTrainer]   wanted -> 0");
         }
 
         private void OpMoney()
         {
             CPlayerInfo pi = CPlayerInfo.Player1;
             pi.Money += 25000;
-            Console.WriteLine($"[VCTrainer]   dinero -> {pi.Money}");
+            Console.WriteLine($"[VCTrainer]   money -> {pi.Money}");
         }
 
         private void OpCamShake()
@@ -218,7 +218,7 @@ namespace VCTrainer
                 x = p.X; y = p.Y; z = p.Z;
             }
             CCamera.TheCamera.CamShake(1.0f, x, y, z);
-            Console.WriteLine("[VCTrainer]   camara: CamShake");
+            Console.WriteLine("[VCTrainer]   camera: CamShake");
         }
 
         private void OpExplode()
@@ -255,7 +255,7 @@ namespace VCTrainer
         {
             CPlayerInfo pi = CPlayerInfo.Player1;
             pi.InfiniteSprint = !pi.InfiniteSprint;
-            Console.WriteLine($"[VCTrainer]   sprint infinito -> {pi.InfiniteSprint}");
+            Console.WriteLine($"[VCTrainer]   infinite sprint -> {pi.InfiniteSprint}");
         }
 
         private void OpTeleportUp()
@@ -266,7 +266,7 @@ namespace VCTrainer
             CVector pos = placement.pos;
             pos.Z += 40f;
             placement.pos = pos;
-            Console.WriteLine($"[VCTrainer]   teletransporte Z -> {pos.Z:0}");
+            Console.WriteLine($"[VCTrainer]   teleport Z -> {pos.Z:0}");
         }
 
         // =====================================================================
@@ -322,7 +322,7 @@ namespace VCTrainer
                     _hudLoggedOnce = true;
                     Console.WriteLine(
                         $"[VCTrainer] HUD: max {w:0}x{h:0}, screen {CScreen.Width}x{CScreen.Height}, " +
-                        $"escala {s:0.###}, texto {contentW:0}, panel {panelX:0}+{panelW:0}");
+                        $"scale {s:0.###}, text {contentW:0}, panel {panelX:0}+{panelW:0}");
                 }
 
                 // --- panel: doble borde (rosa + cian) + fondo (morado) ---
@@ -493,7 +493,7 @@ namespace VCTrainer
             _statusSprint = sprint;
 
             _statusText = string.Format(
-                "Hora {0:00}:{1:00}   Vida {2}   Chaleco {3}   Busqueda {4}   $ {5}   SprintInf {6}",
+                "Time {0:00}:{1:00}   Health {2}   Armour {3}   Wanted {4}   $ {5}   InfSprint {6}",
                 hours, minutes, health, armour, wanted, money, sprint ? "ON" : "OFF");
             return _statusText;
         }

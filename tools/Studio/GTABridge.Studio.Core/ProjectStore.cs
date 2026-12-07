@@ -94,7 +94,8 @@ namespace GTABridge.Studio.Core
             {
                 StudioState state = StudioJson.ReadFile<StudioState>(_path);
                 if (state == null)
-                    throw new JsonException("El documento esta vacio.");
+                    throw new JsonException(Localization.M(
+                        "El documento esta vacio.", "The document is empty."));
 
                 state.Normalize();
                 return state;
@@ -206,7 +207,9 @@ namespace GTABridge.Studio.Core
         {
             PendingCreate pending = StudioJson.ReadFile<PendingCreate>(_path);
             if (pending == null || pending.Request == null)
-                throw new StudioException("El estado pendiente esta vacio o corrupto: " + _path);
+                throw new StudioException(Localization.M(
+                    "El estado pendiente esta vacio o corrupto: {0}",
+                    "The pending state is empty or corrupt: {0}", _path));
             return pending.Request;
         }
 

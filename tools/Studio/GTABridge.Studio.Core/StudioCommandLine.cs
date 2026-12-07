@@ -113,8 +113,9 @@ namespace GTABridge.Studio.Core
             }
             else if (name != null || parent != null || game != null)
             {
-                throw new StudioException(
-                    "--name/--parent/--game solo tienen sentido con --create-headless.");
+                throw new StudioException(Localization.M(
+                    "--name/--parent/--game only make sense with --create-headless.",
+                    "--name/--parent/--game only make sense with --create-headless."));
             }
 
             return options;
@@ -124,16 +125,26 @@ namespace GTABridge.Studio.Core
         {
             get
             {
-                return
+                return Localization.M(
                     "GTABridge Studio" + Environment.NewLine + Environment.NewLine +
                     "Uso normal: abre la ventana." + Environment.NewLine +
                     "  GTABridge.Studio.exe" + Environment.NewLine + Environment.NewLine +
                     "Reanudar tras elevar (interno):" + Environment.NewLine +
                     "  GTABridge.Studio.exe --resume <pending-create.json>" + Environment.NewLine + Environment.NewLine +
                     "Crear sin ventana (verificacion/CI):" + Environment.NewLine +
-                    "  GTABridge.Studio.exe --create-headless --name MiPlugin --author Tu " +
-                    "--parent <carpeta> --game <carpeta del juego> [--version 1.0.1] " +
-                    "[--base plugin|script] [--log <archivo>] [--launch]";
+                    "  GTABridge.Studio.exe --create-headless --name MyPlugin --author You " +
+                    "--parent <folder> --game <game folder> [--version 1.0.1] " +
+                    "[--base plugin|script] [--log <file>] [--launch]",
+
+                    "GTABridge Studio" + Environment.NewLine + Environment.NewLine +
+                    "Normal use: opens the window." + Environment.NewLine +
+                    "  GTABridge.Studio.exe" + Environment.NewLine + Environment.NewLine +
+                    "Resume after elevation (internal):" + Environment.NewLine +
+                    "  GTABridge.Studio.exe --resume <pending-create.json>" + Environment.NewLine + Environment.NewLine +
+                    "Create without a window (verification/CI):" + Environment.NewLine +
+                    "  GTABridge.Studio.exe --create-headless --name MyPlugin --author You " +
+                    "--parent <folder> --game <game folder> [--version 1.0.1] " +
+                    "[--base plugin|script] [--log <file>] [--launch]");
             }
         }
 
@@ -152,17 +163,21 @@ namespace GTABridge.Studio.Core
             if (string.Equals(text, "script", StringComparison.OrdinalIgnoreCase))
                 return PluginBaseKind.Script;
 
-            throw new StudioException("--base espera 'plugin' o 'script' (no '" + value + "').");
+            throw new StudioException(Localization.M(
+                "--base espera 'plugin' o 'script' (no '{0}').",
+                "--base expects 'plugin' or 'script' (not '{0}').", value));
         }
 
         private static string ReadValue(string[] args, ref int index, string option)
         {
             if (index + 1 >= args.Length)
-                throw new StudioException("Falta el valor de " + option + ".");
+                throw new StudioException(Localization.M(
+                    "Falta el valor de {0}.", "Missing the value of {0}.", option));
 
             index++;
             if (string.IsNullOrWhiteSpace(args[index]))
-                throw new StudioException("El valor de " + option + " esta vacio.");
+                throw new StudioException(Localization.M(
+                    "El valor de {0} esta vacio.", "The value of {0} is empty.", option));
 
             return args[index];
         }
@@ -177,11 +192,17 @@ namespace GTABridge.Studio.Core
         public static System.Diagnostics.ProcessStartInfo BuildElevatedStartInfo(string pendingPath)
         {
             if (string.IsNullOrWhiteSpace(pendingPath))
-                throw new ArgumentException("Falta la ruta del estado pendiente.", nameof(pendingPath));
+            {
+                throw new ArgumentException(Localization.M(
+                    "Falta la ruta del estado pendiente.", "Missing the pending state path."),
+                    nameof(pendingPath));
+            }
 
             string processPath = Environment.ProcessPath;
             if (string.IsNullOrEmpty(processPath))
-                throw new StudioException("No se pudo determinar el ejecutable de Studio.");
+                throw new StudioException(Localization.M(
+                    "No se pudo determinar el ejecutable de Studio.",
+                    "Could not determine the Studio executable."));
 
             bool isDotnetHost = string.Equals(
                 Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase);
@@ -194,7 +215,9 @@ namespace GTABridge.Studio.Core
                     : Assembly.GetEntryAssembly().Location;
 
                 if (string.IsNullOrEmpty(assembly))
-                    throw new StudioException("No se pudo determinar el assembly de Studio para elevar.");
+                    throw new StudioException(Localization.M(
+                        "No se pudo determinar el assembly de Studio para elevar.",
+                        "Could not determine the Studio assembly to elevate."));
 
                 arguments.Append(Quote(assembly)).Append(' ');
             }

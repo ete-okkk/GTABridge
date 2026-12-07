@@ -110,7 +110,7 @@ namespace GTABridge.Gameplay
                 case 18: return state.ShockButtonL;
                 case 19: return state.ShockButtonR;
                 default:
-                    throw new GameplayException("Pad: el botón " + button + " no es un valor de Button.");
+                    throw new GameplayException("Pad: button " + button + " is not a value of Button.");
             }
         }
     }
