@@ -41,7 +41,7 @@ El editor y el debug con breakpoints siguen fuera por diseno.
 
 1. Descomprime `GTABridge.Studio-<version>.zip` en una carpeta, por ejemplo
    `%LOCALAPPDATA%\GTABridge\StudioApp`. El zip se genera con `.\pack-studio.ps1` o se descarga de
-   los assets del release del SDK en GitHub (el `v1.0.3` trae `GTABridge.Studio-0.4.0.zip`; solo
+   los assets del release del SDK en GitHub (el `v1.0.4` trae `GTABridge.Studio-0.4.0.zip`; solo
    hay release `studio-v*` cuando Studio se publica por separado).
 2. Ejecuta `GTABridge.Studio.exe`.
 3. La primera vez Windows puede mostrar **SmartScreen** («Windows protegio tu PC») porque el

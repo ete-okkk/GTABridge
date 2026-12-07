@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
-## [Unreleased]
+## [1.0.4] - 2026-12-06
 
 ### Añadido
 
@@ -13,6 +13,15 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   por proceso para reclamar slots y no chocarse entre plugins (`Claim`, `Bind`,
   `ScriptVariable`, `ScriptBindings`). Es el equivalente de `SCM.readVar`/`writeVar`/`bind` de
   CLEO Redux. 25 tests nuevos (187 en total). El demo `VCGlobalVarDemo` pasa a usar el helper.
+
+### Notas
+
+- Verificado en partida con `VCGlobalVarDemo` (`gtabridge-2026-12-06_225648.log`): crea `$8584`
+  con el magic y lo recupera al cargar con valor 3 (`varSpace=51204`); el ciclo completo de
+  pulsar **F11**, guardar y cargar ya estaba cerrado con `gtabridge-2026-12-06_221644.log`.
+- `GameplayRuntime` se suscribe a `InitGame` al cargar los plugins: así el primer `OnTick` ya
+  sabe que hay partida y `ScriptGlobals` puede leer la cabecera del `main.scm` sin esperar al
+  `GameProcess` del final del frame.
 
 ## [1.0.3] - 2026-12-06
 

@@ -11,6 +11,14 @@ y sus métodos llaman a las funciones del binario.
 
 ## Estado (2026-12)
 
+- **1.0.4 (2026-12-06).** Añade `GTABridge.Gameplay.ScriptGlobals`: acceso validado a las
+  globales `$n` del `main.scm` (`GetInt`/`SetInt`/`GetFloat`/`SetFloat` y `Try*`, con
+  `VariableSpace`/`LastSlot`/`IsValidSlot`/`IsSafeSlot`), handles con nombre
+  (`ScriptVariable`, `ScriptBindings` estilo `SCM.bind`) y registro por proceso para reclamar
+  slots (`Claim`) sin choques entre plugins. 187/187 tests y **verificado en partida** con
+  `VCGlobalVarDemo` (`gtabridge-2026-12-06_225648.log`: `$8584` creada y recuperada con valor 3,
+  `varSpace=51204`). Release `v1.0.4` preparado (borrador) y `.nupkg` en `artifacts/`; falta
+  subirlos a nuget.org. Detalle en §5.36 de `docs/gameplay-implementacion.md`.
 - **1.0.3 publicada (2026-12-06).** Arreglo del ciclo de vida al volver al menú: `ExitGame` es
   `CGame::Shutdown`, que también corre al abandonar la sesión (no solo al cerrar), y `Script` solo
   escuchaba `RestartGame` (cargar partida) mientras que una partida nueva lanza `InitGame`.

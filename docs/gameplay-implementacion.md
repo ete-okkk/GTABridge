@@ -1119,6 +1119,31 @@ componentes del modelo. Verificado en partida el 2026-12-04
   funcionar. Sin AV. (La 1.0.2 se probó a las 20:02–20:04 con el mismo mod y ahí el `Script`
   se quedaba muerto al reiniciar.)
 
+### 5.36 `ScriptGlobals`: globales `$n` con rango, nombres y reclamo
+
+- **Problema:** `$n` vive en el offset `n * 4` de `ScriptSpace`, pero el límite real no es 16383
+  sino `varSpace / 4 - 1` (8583 en el `main.scm` original, 12800 en el de 51.204 bytes de las
+  pruebas). `CTheScripts.Globals` solo valida los 260.512 bytes de `ScriptSpace`, así que un slot
+  fuera del espacio de variables escribía en el bytecode. Además cada mod repetía el `* 4`, el
+  cálculo del límite y no había forma de que dos plugins detectasen que comparten slot.
+- **Solución:** `GTABridge.Gameplay.ScriptGlobals` lee la cabecera en cada acceso y valida
+  `$2..LastSlot`; `GetInt`/`SetInt`/`GetFloat`/`SetFloat` lanzan `GameplayException` con el rango
+  válido y `Try*` devuelven `false`. `VariableSpace`/`LastSlot`/`IsValidSlot`/`IsSafeSlot`
+  exponen el cálculo (la zona `$8584+` es la que el script original no puede referenciar).
+  `Claim(owner, name, slot)` registra el slot en un diccionario estático del proceso y
+  `Bind(owner).Add(...)` devuelve `ScriptBindings`, el equivalente de `SCM.bind` de CLEO Redux.
+- **Detalle de ciclo de vida:** `GameplayRuntime` escucha `InitGame` y se suscribe en
+  `Main.Init` (`Attach`), porque `InitGame`/`RestartGame` llegan antes del primer tick y
+  `GameProcess` corre después del tick. Sin eso, el primer `Main` veía `VariableSpace == 0` y el
+  helper desactivaba la variable.
+- **Límite que no cubre:** el registro es por proceso, no conoce las variables del script del
+  juego. Para un slot nuevo: `$8584+` o declararlo en el `main.scm`. El demo `VCGlobalVarDemo`
+  añade el magic (`0x47564200 | valor`) para distinguir "lo mío" de una variable ajena y detectar
+  si el juego lo pisa; el helper no impone ese formato.
+- **Tests:** `ScriptGlobalsTests` (rangos con 34.336/51.204/260.512 bytes, arena, claims,
+  bindings y acceso fuera del juego) — **187/187**. **Verificado en partida**
+  (`gtabridge-2026-12-06_225648.log`): `$8584` creada y recuperada con valor 3, `varSpace=51204`.
+
 ---
 
 ## 6. Validación

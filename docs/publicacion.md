@@ -1,13 +1,13 @@
 # Publicación — lista de tareas
 
-> Estado: **2026-12-06. 1.0.3 publicada en GitHub; 1.0.2 retirada.** El release `v1.0.3` arregla
-> el reinicio de `Script` y de `Game.IsShuttingDown` al volver al menú y empezar otra partida
-> (`gtabridge-2026-12-06_202926.log`: la misión se ejecutó tres veces en el mismo proceso), así que
-> sustituye a la `v1.0.2`, que se ha eliminado de GitHub. `GTABridge.VC` y
-> `GTABridge.VC.Templates` 1.0.2 están en nuget.org y **hay que deslistarlas** (una versión de
-> NuGet no se puede borrar); la 1.0.3 se sube como parche. La 1.0.0 está deslistada. Build Release
-> `-warnaserror` 0/0, 162 tests y verificado en partida. Quedan el push/deslistado de NuGet, el
-> Discord y la reserva del prefijo `GTABridge.*`.
+> Estado: **2026-12-06. 1.0.4 preparada; 1.0.3 publicada; 1.0.2 retirada.** La `v1.0.4` añade
+> `GTABridge.Gameplay.ScriptGlobals` (globales `$n` con rango, nombres y reclamo de slots),
+> verificada en partida con `VCGlobalVarDemo` (`gtabridge-2026-12-06_225648.log`) y 187 tests. El
+> release `v1.0.4` está en borrador con Studio 0.4.0, el loader, el zip y los dos `.nupkg`. La
+> `v1.0.3` arregla el reinicio de `Script`/`Game.IsShuttingDown` (`gtabridge-2026-12-06_202926.log`).
+> `GTABridge.VC` y `GTABridge.VC.Templates` 1.0.2 siguen en nuget.org y **hay que deslistarlas**;
+> la 1.0.0 está deslistada. Quedan publicar el borrador `v1.0.4` y subir sus `.nupkg` a nuget.org,
+> el Discord y la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -141,9 +141,14 @@ de prueba de la raíz.
 - [x] `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` subidos a nuget.org.
 - [x] **1.0.3** verificada en partida (`gtabridge-2026-12-06_202926.log`) y publicada en GitHub con
       Studio 0.4.0, el loader suelto, el zip y los dos `.nupkg`.
+- [x] **1.0.4** verificada en partida (`gtabridge-2026-12-06_225648.log`) y release `v1.0.4` en
+      borrador con Studio 0.4.0, el loader, el zip y los dos `.nupkg` (187/187 tests).
+- [ ] Publicar el release `v1.0.4` y subir `GTABridge.VC.1.0.4.nupkg` y
+      `GTABridge.VC.Templates.1.0.4.nupkg` a nuget.org.
 - [x] Release `v1.0.2` **retirada** (release y tag eliminados): su fallo de reinicio la hacía
       inservible frente a la 1.0.3. Los paquetes 1.0.2 de nuget.org hay que **deslistarlos**.
-- [ ] Deslistar `GTABridge.VC` 1.0.2 y `GTABridge.VC.Templates` 1.0.2 y subir los `.nupkg` 1.0.3
+- [x] `GTABridge.VC.1.0.3.nupkg` y `GTABridge.VC.Templates.1.0.3.nupkg` subidos a nuget.org.
+- [ ] Deslistar `GTABridge.VC` 1.0.2 y `GTABridge.VC.Templates` 1.0.2
       (`comando de la Fase C`, cambiando la versión).
 - [x] El zip descarga y contiene `GTABridgeLoader.asi` y la carpeta `GTABridge\`, sin `.net.dll`.
 
