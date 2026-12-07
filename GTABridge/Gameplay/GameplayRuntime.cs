@@ -20,10 +20,24 @@ namespace GTABridge.Gameplay
 
         static GameplayRuntime()
         {
-            // Both events run on the game thread. The first one to fire tells us which thread
+            // These events run on the game thread. The first one to fire tells us which thread
             // owns the native calls; after that, an off-thread command is a bug we can report.
-            GameEvents.GameProcess += CaptureGameThread;
+            // InitGame (new game) and RestartGame (loaded save) fire before the first tick, so
+            // the layer is attached when Main starts; GameProcess covers the rest.
+            GameEvents.InitGame += CaptureGameThread;
             GameEvents.RestartGame += CaptureGameThread;
+            GameEvents.GameProcess += CaptureGameThread;
+        }
+
+        /// <summary>
+        /// Fuerza la suscripcion a los eventos del juego antes de que empiece la partida. La
+        /// llama <c>Main.Init</c> al cargar los plugins: sin esto, el primer uso de la capa (el
+        /// primer <c>OnTick</c>) llegaria despues de <c>InitGame</c>/<c>RestartGame</c> y el
+        /// runtime creeria que no hay juego hasta el <c>GameProcess</c> de ese frame, que corre
+        /// despues del tick. Es internal: un mod no necesita llamarla.
+        /// </summary>
+        internal static void Attach()
+        {
         }
 
         private static void CaptureGameThread()

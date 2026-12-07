@@ -146,6 +146,9 @@ public sealed class MiMision : Script
 `Blip`, `Pickup`, `ScriptFire`, `Garage`, `Phone`, `CutsceneObject`, `ObjectPath`, `Boat`, `Heli`,
 `Plane`, `Tank`, `Rc`): se obtienen con `Create`, `FromHandle` o `Player.Local`.
 
+Fuera del catálogo de Sanny, **`ScriptGlobals`** da acceso validado a las variables globales
+`$n` del `main.scm` (ver §5.16).
+
 ## 5. Referencia por clase
 
 Las tablas de esta sección no son el catálogo completo: son los comandos que se usan en el 95 % de
@@ -688,6 +691,66 @@ antes y no las uses con un coche normal.
 - **`Rc`**: `GiveCar(CVector, heading)`, `GiveModel(Model, CVector, heading)`, `RemoveBuggy()`,
   `BlowUpBuggy()`, `SetDetonate(bool)`, `SetDetonateOnContact(bool)`. El RC se controla aparte; si
   no lo retiras con `RemoveBuggy`, sigue en el mundo al terminar la escena.
+
+### 5.16 Variables globales del `main.scm`: `ScriptGlobals`
+
+Las globales del script (`$n`) son un array fijo dentro de `CTheScripts::ScriptSpace`: `$n`
+vive en el offset `n * 4`, la primera válida es `$2` y el tamaño (la última que cabe) lo declara
+el `main.scm` en su cabecera. El juego guarda ese espacio entero en la partida, así que una
+variable de aquí persiste al guardar y cargar sin ficheros propios.
+
+`ScriptGlobals` es el acceso fácil y validado:
+
+```csharp
+int stage = ScriptGlobals.GetInt(300);       // $300
+ScriptGlobals.SetInt(300, stage + 1);
+float f = ScriptGlobals.GetFloat(301);       // el mismo slot como float
+ScriptGlobals.SetFloat(301, 1.5f);
+
+int last = ScriptGlobals.LastSlot;           // $8583 con el main.scm original, $12800 con 51.204
+bool ok = ScriptGlobals.IsValidSlot(300);    // no deja escribir fuera del espacio
+```
+
+- `GetInt`/`SetInt`/`GetFloat`/`SetFloat` lanzan `GameplayException` si no hay partida o si el
+  slot se sale del espacio de variables (escribir fuera machaca el bytecode del script).
+  `TryGetInt`/`TrySetInt`/`TryGetFloat`/`TrySetFloat` devuelven `false` en vez de lanzar.
+- `VariableSpace` es el tamaño en bytes leído de la cabecera; `LastSlot` la última global válida
+  (limitada a `$16383`, el máximo del argumento de 16 bits del SCM).
+- `IsSafeSlot(slot)` dice si el slot queda por encima del espacio del `main.scm` original
+  (`$8584` en adelante): la zona que el script original no puede referenciar y la recomendada
+  para un mod. No garantiza que un `main.scm` custom no la use.
+
+**Con nombre (estilo `SCM.bind` de CLEO Redux).** `Claim` reclama un slot y `Bind` devuelve un
+conjunto con nombre. El registro es por proceso: si otro plugin de GTABridge ya reclamó el slot,
+`Claim`/`Add` lanzan con el nombre del dueño en vez de dejar que se pisen en silencio.
+
+```csharp
+private static readonly ScriptBindings Vars = ScriptGlobals.Bind("MiMision")
+    .Add("stage", 300)
+    .Add("flag_a", 301);
+
+protected override IEnumerator Main()
+{
+    yield return Wait.Until(() => Game.IsPlaying);
+
+    Vars["stage"].Value = 2;          // $300
+    int stage = Vars["stage"].Value;
+    Vars["flag_a"].FloatValue = 1.5f; // $301 como float
+}
+```
+
+`Claim(owner, name, slot)` devuelve un `ScriptVariable` suelto para una sola variable.
+`ScriptVariable.Value`/`FloatValue` leen y escriben con la misma validación.
+
+**Qué significa "reclamar" (y qué no).** El slot ya existe siempre; reclamarlo no lo crea. El
+registro de GTABridge evita choques entre plugins, pero no conoce las variables del script del
+juego. Para una variable nueva de un mod: usa un slot por encima de `$8583`
+(`IsSafeSlot`), o declara el `$n` en el `main.scm` si controlas su fuente. Los `$300-$303` de un
+`main.scm` normal son del juego. Si necesitas una marca que sobreviva a la partida y distinga
+lo tuyo de una variable ajena, mira el magic de `VCGlobalVarDemo` (`GlobalVariable.cs`).
+
+Cada slot guarda un `int` (4 bytes). `GetFloat`/`FloatValue` leen esos mismos 4 bytes como
+IEEE 754; el juego no distingue tipos, igual que `$var` y `$var@` en Sanny.
 
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 

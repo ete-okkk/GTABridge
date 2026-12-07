@@ -3,6 +3,17 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
 
+## [Unreleased]
+
+### Añadido
+
+- **`GTABridge.Gameplay.ScriptGlobals`**: acceso validado a las variables globales `$n` del
+  `main.scm` (`GetInt`/`SetInt`/`GetFloat`/`SetFloat` y variantes `Try*`), con el rango real
+  leído de la cabecera (`VariableSpace`, `LastSlot`, `IsValidSlot`, `IsSafeSlot`) y un registro
+  por proceso para reclamar slots y no chocarse entre plugins (`Claim`, `Bind`,
+  `ScriptVariable`, `ScriptBindings`). Es el equivalente de `SCM.readVar`/`writeVar`/`bind` de
+  CLEO Redux. 25 tests nuevos (187 en total). El demo `VCGlobalVarDemo` pasa a usar el helper.
+
 ## [1.0.3] - 2026-12-06
 
 ### Añadido

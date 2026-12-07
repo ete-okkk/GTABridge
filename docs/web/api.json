@@ -1,5 +1,5 @@
 {
- "count": 446,
+ "count": 449,
  "types": [
   {
    "id": "_CMatrix",
@@ -146907,6 +146907,131 @@
    "size": null
   },
   {
+   "id": "ScriptBindings",
+   "name": "ScriptBindings",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Conjunto de con nombre, creado por . Es el equivalente de SCM.bind de CLEO Redux: asigna un nombre a un $n para no repetir el numero (ni el * 4 ) por el mod. private static readonly ScriptBindings Vars = ScriptGlobals.Bind(\"MiMision\") .Add(\"stage\", 300) .Add(\"flag_a\", 301); Vars[\"stage\"].Value = 2; int stage = Vars[\"stage\"].Value; Vars[\"flag_a\"].FloatValue = 1.5f; Cada reclama el slot en el proceso (ver ): si otro plugin ya lo tiene, lanza al declararlo, no al usarlo. El rango real del main.scm se valida en cada lectura o escritura.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/ScriptBindings.cs",
+   "line": 27,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Add",
+     "returns": "ScriptBindings",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      },
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public ScriptBindings Add(string name, int slot)",
+     "isStatic": false,
+     "summary": "Declara (y reclama) una variable con nombre. Devuelve el propio conjunto para encadenar. Lanza si el nombre ya existe o si otro plugin tiene el slot.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Count",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Count { get; }",
+     "isStatic": false,
+     "summary": "Numero de variables declaradas.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Owner",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public string Owner { get; set; }",
+     "isStatic": false,
+     "summary": "Duenyo de todas las variables del conjunto.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Release",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Release()",
+     "isStatic": false,
+     "summary": "Libera los slots de este conjunto (los que sigan siendo de ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "this[]",
+     "type": "ScriptVariable this[string name",
+     "accessors": "get;",
+     "sig": "public ScriptVariable this[string name] { get; }",
+     "isStatic": false,
+     "summary": "Devuelve la variable con ese nombre. Lanza si no esta declarada (un typo en el nombre es un error del mod, no del juego).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryGet",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      },
+      {
+       "name": "variable",
+       "type": "ScriptVariable",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Variable.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool TryGet(string name, out ScriptVariable variable)",
+     "isStatic": false,
+     "summary": "Busca una variable sin lanzar. Devuelve false si el nombre no existe.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Variables",
+     "type": "IEnumerable<ScriptVariable>",
+     "accessors": "get;",
+     "sig": "public IEnumerable<ScriptVariable> Variables { get; }",
+     "isStatic": false,
+     "summary": "Todas las variables declaradas.",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "ScriptCall",
    "name": "ScriptCall",
    "kind": "class",
@@ -156076,6 +156201,500 @@
    "size": null
   },
   {
+   "id": "ScriptGlobals",
+   "name": "ScriptGlobals",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Acceso a las variables globales del main.scm ( $n ) con validacion de rango y registro de slots reclamados por cada plugin. Un $n vive en en el offset n * 4 (la primera global valida es $2 ). El juego guarda el espacio de variables entero en la partida, asi que cualquier slot dentro del rango persiste al guardar y cargar. El tamano no es fijo: lo declara el main.scm en su cabecera. Este helper lo lee en cada acceso y rechaza los slots que se salgan; escribir fuera del espacio de variables machaca el bytecode del script. dice ademas si el slot queda por encima del espacio del main.scm original de VC, que es la zona recomendada para las variables de un mod. Es el equivalente de SCM.readVar / writeVar / bind de CLEO Redux: los ids son los mismos $n y el offset es n * 4 . Una diferencia: aqui registra el slot en el proceso para que dos plugins de GTABridge no lo usen a la vez, y devuelve handles con nombre.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/ScriptGlobals.cs",
+   "line": 32,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Bind",
+     "returns": "ScriptBindings",
+     "params": [
+      {
+       "name": "owner",
+       "type": "string",
+       "mods": [],
+       "summary": "Owner.",
+       "auto": true
+      }
+     ],
+     "sig": "public static ScriptBindings Bind(string owner)",
+     "isStatic": true,
+     "summary": "Crea un conjunto de variables con nombre, estilo SCM.bind de CLEO Redux. Cada llama a . private static readonly ScriptBindings Vars = ScriptGlobals.Bind(\"MiMision\") .Add(\"stage\", 300) .Add(\"flag_a\", 301); Vars[\"stage\"].Value = 2; int stage = Vars[\"stage\"].Value;",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Claim",
+     "returns": "ScriptVariable",
+     "params": [
+      {
+       "name": "owner",
+       "type": "string",
+       "mods": [],
+       "summary": "Duenyo del slot; usa el Id del plugin (por ejemplo \"MiMision\")."
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre legible de la variable, para el registro y los errores."
+      },
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Indice $n de la global."
+      }
+     ],
+     "sig": "public static ScriptVariable Claim(string owner, string name, int slot)",
+     "isStatic": true,
+     "summary": "Reclama un slot para un plugin y devuelve un con nombre. No toca memoria: solo comprueba el rango estatico ( $2..$16383 ) y registra el slot en el proceso. Si otro plugin ya lo reclamo, lanza con el nombre del duenyo. El rango real del main.scm se valida al leer o escribir (el tamano puede cambiar entre partidas). Reclamar un slot no lo hace tuyo frente al script del juego: el registro solo cubre a los plugins de GTABridge. Para una variable de mod usa (la zona por encima de $8583 ) o declara la variable en el main.scm .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ClaimOwner",
+     "returns": "string",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string ClaimOwner(int slot)",
+     "isStatic": true,
+     "summary": "Duenyo que reclamo el slot, o null si esta libre.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "FirstSlot",
+     "type": "int",
+     "init": "2",
+     "sig": "public const int FirstSlot = 2;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Primera global valida: $2 (offset 8). $0 y $1 no se usan.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetFloat",
+     "returns": "float",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static float GetFloat(int slot)",
+     "isStatic": true,
+     "summary": "Lee una global como float . Mismas validaciones que .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetInt",
+     "returns": "int",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int GetInt(int slot)",
+     "isStatic": true,
+     "summary": "Lee una global como entero. Valida el slot contra el espacio del main.scm cargado y lanza si no hay partida o el slot se sale; escribir fuera del espacio de variables corromperia el bytecode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsClaimed",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsClaimed(int slot)",
+     "isStatic": true,
+     "summary": "True si algun plugin ha reclamado el slot en este proceso.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsSafeSlot",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "variableSpace",
+       "type": "int",
+       "mods": [],
+       "summary": "Variable space.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsSafeSlot(int slot, int variableSpace)",
+     "isStatic": true,
+     "summary": "Igual que con un explicito, para tests o para comprobar contra un tamano conocido.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsSafeSlot",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsSafeSlot(int slot)",
+     "isStatic": true,
+     "summary": "True si el slot esta por encima del espacio del main.scm original ( $8584 en adelante) y cabe en el espacio actual. Es la zona que un script original no puede referenciar, asi que es la recomendada para mods; no garantiza que un main.scm custom no la use.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsValidSlot",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "variableSpace",
+       "type": "int",
+       "mods": [],
+       "summary": "Variable space.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsValidSlot(int slot, int variableSpace)",
+     "isStatic": true,
+     "summary": "Igual que pero con un explicito, para comprobar un slot contra un tamano conocido sin tocar memoria.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsValidSlot",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsValidSlot(int slot)",
+     "isStatic": true,
+     "summary": "True si el slot cabe entero en el espacio de variables del main.scm cargado ( slot &gt;= FirstSlot y slot * 4 + 4 &lt;= varSpace ). No comprueba si el script lo usa: eso no se puede saber desde el binario.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "LastSlot",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int LastSlot { get; }",
+     "isStatic": true,
+     "summary": "Ultima global valida para el main.scm cargado: varSpace / 4 - 1 , limitada a . Devuelve 0 si no hay partida. Con el main.scm original es $8583 ; con uno de 51.204 bytes, $12800 .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxSlot",
+     "type": "int",
+     "init": "16383",
+     "sig": "public const int MaxSlot = 16383;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Ultimo slot que cabe en el argumento de 16 bits del SCM: $16383 (offset 65532). El limite real puede ser menor, el que declare el main.scm .",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "OriginalVariableSpace",
+     "type": "int",
+     "init": "34336",
+     "sig": "public const int OriginalVariableSpace = 34336;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Tamano del espacio de variables del main.scm original de VC 1.0 EN ( 0x8620 = 34.336 bytes, hasta $8583 ). Todo lo que quede por encima no lo puede referenciar el script original.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Release",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "owner",
+       "type": "string",
+       "mods": [],
+       "summary": "Owner.",
+       "auto": true
+      },
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Release(string owner, int slot)",
+     "isStatic": true,
+     "summary": "Libera un slot reclamado por . Devuelve false si no era suyo.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ReleaseAll",
+     "returns": "void",
+     "params": [
+      {
+       "name": "owner",
+       "type": "string",
+       "mods": [],
+       "summary": "Owner.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ReleaseAll(string owner)",
+     "isStatic": true,
+     "summary": "Libera todos los slots de un duenyo (util en tests o al reconfigurar un mod).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetFloat",
+     "returns": "void",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "float",
+       "mods": [],
+       "summary": "Valor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetFloat(int slot, float value)",
+     "isStatic": true,
+     "summary": "Escribe una global como float . Mismas validaciones que .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetInt",
+     "returns": "void",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "mods": [],
+       "summary": "Valor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetInt(int slot, int value)",
+     "isStatic": true,
+     "summary": "Escribe una global como entero. Mismas validaciones que .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryGetFloat",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Valor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetFloat(int slot, out float value)",
+     "isStatic": true,
+     "summary": "Version que no lanza de .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryGetInt",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Valor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetInt(int slot, out int value)",
+     "isStatic": true,
+     "summary": "Version que no lanza de : devuelve false si no hay partida o el slot no cabe. Util para sondear slots (por ejemplo, al elegir uno libre).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TrySetFloat",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "float",
+       "mods": [],
+       "summary": "Valor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TrySetFloat(int slot, float value)",
+     "isStatic": true,
+     "summary": "Version que no lanza de .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TrySetInt",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "mods": [],
+       "summary": "Valor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TrySetInt(int slot, int value)",
+     "isStatic": true,
+     "summary": "Version que no lanza de .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "VariableSpace",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int VariableSpace { get; }",
+     "isStatic": true,
+     "summary": "Tamano en bytes del espacio de variables del main.scm cargado, leido de su cabecera ( ScriptSpace[3..6] ). Devuelve 0 si no hay partida o si la cabecera no es valida. La partida guardada restaura esos bytes, asi que tras cargar refleja el main.scm con el que se guardo.",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Scripting",
    "name": "Scripting",
    "kind": "class",
@@ -157003,6 +157622,121 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "ScriptVariable",
+   "name": "ScriptVariable",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Handle a una global concreta ( $n ) creado por o por . Guarda el nombre, el duenyo y el slot, y lee/escribe con las validaciones de : si el slot se sale del espacio del main.scm cargado o no hay partida, lanza en vez de corromper el script. ScriptVariable stage = ScriptGlobals.Claim(\"MiMision\", \"stage\", 300); stage.Value = 2; // $300 como entero float f = stage.FloatValue; // el mismo slot, leido como float",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/ScriptVariable.cs",
+   "line": 21,
+   "members": [
+    {
+     "kind": "property",
+     "name": "FloatValue",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public float FloatValue { get; set; }",
+     "isStatic": false,
+     "summary": "El mismo slot leido o escrito como float . El juego no distingue tipos: es el mismo int32 interpretado como IEEE 754, igual que $var y $var@ en Sanny.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsSafe",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsSafe { get; }",
+     "isStatic": false,
+     "summary": "True si el slot esta por encima del espacio del main.scm original y cabe en el actual: la zona recomendada para variables de mods.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "True si el slot cabe en el espacio de variables del main.scm cargado ahora mismo. No dice si el script del juego lo usa.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Name",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public string Name { get; set; }",
+     "isStatic": false,
+     "summary": "Nombre legible de la variable, para el registro y los errores.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Offset",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Offset { get; }",
+     "isStatic": false,
+     "summary": "Offset en bytes dentro de ScriptSpace ( n * 4 ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Owner",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public string Owner { get; set; }",
+     "isStatic": false,
+     "summary": "Duenyo que reclamo el slot (normalmente el Id del plugin).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Slot",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public int Slot { get; set; }",
+     "isStatic": false,
+     "summary": "Indice $n de la global.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "Identificacion corta para logs: $300 (stage, MiMision) .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Value",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public int Value { get; set; }",
+     "isStatic": false,
+     "summary": "Valor del slot como entero. Lee o escribe con validacion de rango.",
+     "valueDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],

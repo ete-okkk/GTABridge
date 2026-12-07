@@ -295,6 +295,10 @@ namespace GTABridge.Tests
                 RaiseGameEvent("InitGame"); // "start a new game" from the menu
                 Assert.False(Game.IsShuttingDown);
 
+                // The event is synthetic: gta-vc.exe is not behind this process, so the runtime
+                // must not stay "attached" or the next Wait reads CTimer and faults.
+                TestSupport.ResetGameplayRuntime();
+
                 script.OnTick();
                 Assert.Equal(before + 1, script.Steps); // Main started from the top
                 Assert.Equal(2, script.Starts);
@@ -303,6 +307,7 @@ namespace GTABridge.Tests
             finally
             {
                 RaiseGameEvent("InitGame"); // leave the shared facade flag clean
+                TestSupport.ResetGameplayRuntime();
                 script.Shutdown();
             }
         }

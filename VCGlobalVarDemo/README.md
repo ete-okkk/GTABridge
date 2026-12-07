@@ -84,17 +84,30 @@ offset `n * 4`. Elegir `$300` es **reclamar** ese hueco, igual que
   scripts de misión originales también comparten el mismo array.
 - La opción sin tocar el `main.scm` es el arena por encima de `$8583`, que es lo que usa el mod.
 
-Para leerlas por nombre, una propiedad por slot (o un `ScmBind` con un diccionario nombre →
-`$n`, como `SCM.bind`):
+Para leerlas por nombre, el helper del SDK (`GTABridge.Gameplay.ScriptGlobals`) ya hace el
+`* 4`, la validación de rango y el registro de slots reclamados:
 
 ```csharp
-// $n -> offset n * 4
+private static readonly ScriptBindings Vars = ScriptGlobals.Bind("MiMod")
+    .Add("stage", 300)
+    .Add("flag_a", 301);
+
+// $n -> offset n * 4, con validación en cada acceso
+Vars["stage"].Value = 2;
+int stage = Vars["stage"].Value;
+```
+
+O una propiedad por slot, si prefieres el acceso directo:
+
+```csharp
 private static int MissionStage
 {
-    get { return CTheScripts.Globals(300 * 4); }
-    set { CTheScripts.Globals(300 * 4, value); }
+    get { return ScriptGlobals.GetInt(300); }
+    set { ScriptGlobals.SetInt(300, value); }
 }
 ```
+
+Documentado en `docs/comandos-gameplay.md` §5.16.
 
 ## Verificado en partida
 
@@ -119,8 +132,9 @@ haya guardado de verdad.
 
 ## Dónde está el código
 
-- `GlobalVariable.cs`: la variable (lectura/escritura, magic, detección de ocupado/perdido,
-  lectura de `varSpace` y del INI).
+- `GlobalVariable.cs`: la variable (magic, detección de ocupado/perdido y lectura del INI). El
+  acceso al slot y las validaciones de rango los pone el SDK
+  (`GTABridge.Gameplay.ScriptGlobals`), no el demo.
 - `GlobalVarDemoScript.cs`: el `Script` con el bucle de teclas y las respuestas.
 
 La variable se lee en `Main`, **no** en `OnRestart`: al cargar, `RestartGame` se dispara antes

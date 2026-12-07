@@ -117,6 +117,10 @@ namespace GTABridge
                 // subscribe to it in their constructors.
                 GameEvents.Install();
 
+                // La capa Gameplay se suscribe a los eventos antes de que empiece la partida:
+                // InitGame/RestartGame llegan antes del primer tick y dejan el runtime attached.
+                Gameplay.GameplayRuntime.Attach();
+
                 var loader = new PluginsLoader(pluginDirectory, Environment.GetCommandLineArgs(), game);
                 // Which compiler handles hot `.cs` sources: with a toolchain installed it is
                 // Roslyn (modern C#), otherwise the framework provider (C# 5). It is logged so

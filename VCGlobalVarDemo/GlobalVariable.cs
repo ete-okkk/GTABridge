@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using GTABridge;
-using GTABridge.ViceCity;
+using GTABridge.Gameplay;
 
 namespace VCGlobalVarDemo
 {
@@ -26,38 +26,33 @@ namespace VCGlobalVarDemo
 
     /// <summary>
     /// Variable global "propia" dentro del espacio de variables del <c>main.scm</c>, la misma
-    /// que usa el SCM para <c>$n</c>: <c>offset = n * 4</c> desde
-    /// <see cref="CTheScripts.ScriptSpaceBase"/>.
+    /// que usa el SCM para <c>$n</c>: <c>offset = n * 4</c>.
     ///
     /// <para>
-    /// El juego guarda el espacio de variables completo en la partida y lo restaura al cargar
-    /// (<c>CTheScripts::SaveAllScripts</c> / <c>LoadAllScripts</c>), asi que una variable de
-    /// aqui sobrevive a guardar y cargar sin escribir ningun fichero propio.
+    /// El acceso y las validaciones de rango las pone <see cref="ScriptGlobals"/> (el helper del
+    /// SDK); lo propio de este ejemplo es el <b>magic</b>: el valor se guarda como
+    /// <c>Magic | valor</c> (24 bits de marca + byte bajo con el valor 0..255). Si el slot tiene
+    /// cualquier otra cosa, el mod lo trata como ocupado y no escribe; si lo pisa el juego
+    /// despues, <see cref="Poll"/> lo detecta.
     /// </para>
     ///
     /// <para>
-    /// Para no pisar una variable del <c>main.scm</c> sin darse cuenta, el valor se guarda como
-    /// <c>magic | valor</c>: los 24 bits altos llevan <see cref="Magic"/> y el byte bajo el valor
-    /// (0..255). Si el slot contiene cualquier otra cosa, el mod lo trata como ocupado y no
-    /// escribe; si lo pisara el juego despues, <see cref="Poll"/> lo detecta.
+    /// El slot se reclama en el registro del SDK (<see cref="ScriptGlobals.Claim"/>). Ese registro
+    /// evita que dos plugins de GTABridge usen el mismo slot a la vez; no puede saber que
+    /// variables usa el script del juego, para eso esta el magic y elegir bien el slot.
     /// </para>
     /// </summary>
     public sealed class ModGlobalVariable
     {
-        /// <summary>
-        /// Tamano del espacio de variables del <c>main.scm</c> original de VC 1.0 EN
-        /// (<c>0x8620</c>). Todo lo que quede por encima de este offset no lo puede referenciar
-        /// el script original (sus indices llegan como mucho a 0x8620 / 4 - 1).
-        /// </summary>
-        public const int OriginalVariableSpace = 34336;
-
         /// <summary>"GVB\0" en los 24 bits altos; el valor va en el byte bajo.</summary>
         public const int Magic = 0x47564200;
 
         private const int ValueMask = 0xFF;
+        private const string Owner = "VCGlobalVarDemo";
 
         private readonly int _slot;
         private readonly int _variableSpace;
+        private ScriptVariable _handle;
 
         private ModGlobalVariable(int slot, int variableSpace)
         {
@@ -71,13 +66,13 @@ namespace VCGlobalVarDemo
             get { return _slot; }
         }
 
-        /// <summary>Offset en bytes desde <see cref="CTheScripts.ScriptSpaceBase"/> (<c>n * 4</c>).</summary>
+        /// <summary>Offset en bytes desde <c>ScriptSpaceBase</c> (<c>n * 4</c>).</summary>
         public int Offset
         {
             get { return _slot * 4; }
         }
 
-        /// <summary>Tamano del espacio de variables leido de la cabecera del main.scm.</summary>
+        /// <summary>Tamano del espacio de variables leido al abrir.</summary>
         public int VariableSpace
         {
             get { return _variableSpace; }
@@ -103,7 +98,8 @@ namespace VCGlobalVarDemo
         {
             get
             {
-                return State == GlobalVariableState.Created || State == GlobalVariableState.Loaded;
+                return _handle != null
+                    && (State == GlobalVariableState.Created || State == GlobalVariableState.Loaded);
             }
         }
 
@@ -113,50 +109,20 @@ namespace VCGlobalVarDemo
         /// </summary>
         public bool HasSlack
         {
-            get { return _variableSpace > OriginalVariableSpace; }
+            get { return _variableSpace > ScriptGlobals.OriginalVariableSpace; }
         }
 
         /// <summary>
-        /// Lee el tamano del espacio de variables de la cabecera del main.scm cargado en
-        /// <c>ScriptSpace</c>: <c>02 00 01 | uint32 fin del espacio | 'm'</c>. La partida
-        /// guardada restaura esos 8 bytes, asi que tras cargar refleja el main.scm con el que
-        /// se guardo.
-        /// </summary>
-        public static int ReadVariableSpace()
-        {
-            return Memory.ReadInt32(CTheScripts.ScriptSpaceBase + 3);
-        }
-
-        /// <summary>
-        /// Slot automatico: el primero por encima del espacio original si el main.scm tiene
-        /// hueco; si no, el ultimo (con el riesgo de que sea una variable del juego).
-        /// </summary>
-        public static int AutoSlot(int variableSpace)
-        {
-            if (variableSpace > OriginalVariableSpace)
-                return OriginalVariableSpace / 4; // 8584
-
-            return variableSpace / 4 - 1;         // 8583 en el main.scm original
-        }
-
-        /// <summary>Valida que el slot quepa entero dentro del espacio de variables.</summary>
-        public static bool IsValidSlot(int slot, int variableSpace)
-        {
-            return slot >= 2 && variableSpace >= 8 && slot * 4 + 4 <= variableSpace;
-        }
-
-        /// <summary>
-        /// Abre (o crea) la variable. <paramref name="requestedSlot"/> 0 = automatico.
-        /// Nunca lanza: un slot invalido o un main.scm raro dejan el estado en
+        /// Abre (o crea) la variable. <paramref name="requestedSlot"/> 0 = automatico. Nunca
+        /// lanza: un slot invalido o un <c>main.scm</c> sin cabecera dejan el estado en
         /// <see cref="GlobalVariableState.Invalid"/> y el mod no toca memoria.
         /// </summary>
         public static ModGlobalVariable Open(int requestedSlot)
         {
-            int variableSpace = ReadVariableSpace();
-            if (variableSpace < 8 || variableSpace > CTheScripts.ScriptSpaceLength)
+            int variableSpace = ScriptGlobals.VariableSpace;
+            if (variableSpace == 0)
             {
-                Diagnostics.Warn("main.scm: cabecera no valida (varSpace=" + variableSpace +
-                    "); no se toca la variable global.");
+                Diagnostics.Warn("main.scm: sin cabecera valida o sin partida; no se toca la variable global.");
                 ModGlobalVariable invalid = new ModGlobalVariable(0, 0);
                 invalid.State = GlobalVariableState.Invalid;
                 return invalid;
@@ -168,9 +134,21 @@ namespace VCGlobalVarDemo
             return variable;
         }
 
+        /// <summary>
+        /// Slot automatico: el primero por encima del espacio original si el <c>main.scm</c> tiene
+        /// hueco; si no, el ultimo (con el riesgo de que sea una variable del juego).
+        /// </summary>
+        public static int AutoSlot(int variableSpace)
+        {
+            if (variableSpace > ScriptGlobals.OriginalVariableSpace)
+                return ScriptGlobals.OriginalVariableSpace / 4; // 8584
+
+            return variableSpace / 4 - 1;                        // 8583 en el main.scm original
+        }
+
         private void Claim()
         {
-            if (!IsValidSlot(_slot, _variableSpace))
+            if (!ScriptGlobals.IsValidSlot(_slot, _variableSpace))
             {
                 State = GlobalVariableState.Invalid;
                 Diagnostics.Warn("slot $" + _slot + " fuera del espacio de variables (maximo $" +
@@ -178,11 +156,14 @@ namespace VCGlobalVarDemo
                 return;
             }
 
-            Raw = CTheScripts.Globals(Offset);
+            // El handle del SDK: registra el slot en el proceso y valida en cada acceso.
+            _handle = ScriptGlobals.Claim(Owner, "mission", _slot);
+            Raw = _handle.Value;
+
             if (Raw == 0)
             {
                 // Partida nueva (o slot libre): lo marcamos como nuestro.
-                CTheScripts.Globals(Offset, Magic);
+                _handle.Value = Magic;
                 Raw = Magic;
                 Value = 0;
                 State = GlobalVariableState.Created;
@@ -194,7 +175,9 @@ namespace VCGlobalVarDemo
             }
             else
             {
-                Value = 0;
+                // No es nuestro: no lo tocamos ni lo dejamos reclamado.
+                ScriptGlobals.Release(Owner, _slot);
+                _handle = null;
                 State = GlobalVariableState.Occupied;
             }
         }
@@ -209,14 +192,21 @@ namespace VCGlobalVarDemo
             if (State != GlobalVariableState.Created && State != GlobalVariableState.Loaded)
                 return;
 
-            Raw = CTheScripts.Globals(Offset);
-            if (!IsOurs(Raw))
+            int raw;
+            if (!ScriptGlobals.TryGetInt(_slot, out raw))
             {
                 State = GlobalVariableState.Lost;
                 return;
             }
 
-            Value = Raw & ValueMask;
+            Raw = raw;
+            if (!IsOurs(raw))
+            {
+                State = GlobalVariableState.Lost;
+                return;
+            }
+
+            Value = raw & ValueMask;
         }
 
         /// <summary>Escribe el valor (0..255) conservando el magic. Devuelve false si no es nuestro.</summary>
@@ -230,7 +220,7 @@ namespace VCGlobalVarDemo
             if (value > ValueMask)
                 value = ValueMask;
 
-            CTheScripts.Globals(Offset, Magic | value);
+            _handle.Value = Magic | value;
             Raw = Magic | value;
             Value = value;
             return true;
