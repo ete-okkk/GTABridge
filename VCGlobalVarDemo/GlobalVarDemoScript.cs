@@ -81,6 +81,9 @@ namespace VCGlobalVarDemo
 
         private void Announce()
         {
+            if (_variable.IsWritable && !_variable.HasSlack)
+                WarnNoSlack();
+
             switch (_variable.State)
             {
                 case GlobalVariableState.Invalid:
@@ -89,9 +92,6 @@ namespace VCGlobalVarDemo
                     return;
 
                 case GlobalVariableState.Created:
-                    if (!_variable.HasSlack)
-                        WarnNoSlack();
-
                     Diagnostics.Info("variable global $" + _variable.Slot + " (offset " +
                         _variable.Offset + ") creada; varSpace=" + _variable.VariableSpace +
                         " (ultima global $" + _variable.LastSlot + ")");
