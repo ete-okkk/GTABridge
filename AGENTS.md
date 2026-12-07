@@ -11,13 +11,15 @@ y sus métodos llaman a las funciones del binario.
 
 ## Estado (2026-12)
 
-- **1.0.3 (en curso, 2026-12-06).** Arreglo del ciclo de vida al volver al menú: `ExitGame` es
+- **1.0.3 publicada (2026-12-06).** Arreglo del ciclo de vida al volver al menú: `ExitGame` es
   `CGame::Shutdown`, que también corre al abandonar la sesión (no solo al cerrar), y `Script` solo
   escuchaba `RestartGame` (cargar partida) mientras que una partida nueva lanza `InitGame`.
   Ahora `Script` escucha los dos, no se desuscribe en `Shutdown`, y usa `GameEvents.GameGeneration`
   como red. `Game.IsShuttingDown` vuelve a `false` en `InitGame`/`RestartGame` (antes dejaba
   `Game.Hud.Print`, `Game.SpawnVehicle`, `GameMouse` y `UiMode` inertes para siempre). Tests
-  162/162; **falta la verificación en partida** (§5.35 de `docs/gameplay-implementacion.md`).
+  162/162 y **verificada en partida** (`gtabridge-2026-12-06_202926.log`). La **1.0.2 se retiró**
+  (release y tag borrados; en NuGet solo se puede deslistar). Detalle en §5.35 de
+  `docs/gameplay-implementacion.md`.
 - **Renombre a GTABridge (2026-12-05).** El proyecto deja de llamarse GTASDK.NET: namespace
   `GTABridge`, assembly `GTABridge.dll`, paquetes `GTABridge.VC` y `GTABridge.VC.Templates`,
   plantilla `gtabridge-plugin`, carpeta `<juego>\GTABridge\`, loader `GTABridgeLoader.asi` y

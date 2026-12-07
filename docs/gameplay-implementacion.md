@@ -1111,7 +1111,13 @@ componentes del modelo. Verificado en partida el 2026-12-04
   llamando a `Shutdown` en cada plugin; lo que cambia es que eso ya no es definitivo. Si un mod
   abre ficheros/handles en el constructor, cerrarlos en `Shutdown` y no reconstruirlos en
   `GameEvents.InitGame` sigue siendo responsabilidad suya.
-- **Verificación en partida:** pendiente de la pasada con `Esc` → menú → partida nueva.
+- **Verificación en partida:** `gtabridge-2026-12-06_202926.log` (`version 1.0.3 | fingerprint:
+  exact`, `hooks: 11`, plugins `DosPlugins.Teclas`/`DosPlugins.Misiones`). En esa sesión el
+  `MissionScope` se cerró tres veces (`MissionScope('Ve al punto') cerrado: 1 entidades,
+  0 modelos` a las 20:29:54, 20:30:16 y 20:30:24), con la misión lanzada de nuevo tras
+  `Esc` → menú → partida nueva; el autor confirmó que la misión y el HUD de `Teclas` vuelven a
+  funcionar. Sin AV. (La 1.0.2 se probó a las 20:02–20:04 con el mismo mod y ahí el `Script`
+  se quedaba muerto al reiniciar.)
 
 ---
 

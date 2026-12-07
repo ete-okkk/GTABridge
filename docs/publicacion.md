@@ -1,12 +1,12 @@
 # Publicación — lista de tareas
 
-> Estado: **2026-12-06. 1.0.2 publicada en GitHub; plantilla y Studio mínimos.** El release
-> `v1.0.2` incluye Studio 0.3.1, el loader suelto y el zip con `GTABridgeLoader.asi` +
-> `GTABridge\` (sin mods de fábrica). `GTABridge.VC` 1.0.1 y `GTABridge.VC.Templates` 1.0.1 están
-> en nuget.org; los `.nupkg` **1.0.2** están en `artifacts\` y **falta subirlos** con el comando de
-> *Fase C*. La 1.0.0 está deslistada. La prueba del junior encontró un fallo de resolución de
-> EasyHook en instalación limpia (ver *Incidente 1.0.0 → 1.0.1*), corregido en 1.0.1. Build Release
-> `-warnaserror` 0/0, tests 160/160 y verificado en partida. Quedan subir los paquetes 1.0.2, el
+> Estado: **2026-12-06. 1.0.3 publicada en GitHub; 1.0.2 retirada.** El release `v1.0.3` arregla
+> el reinicio de `Script` y de `Game.IsShuttingDown` al volver al menú y empezar otra partida
+> (`gtabridge-2026-12-06_202926.log`: la misión se ejecutó tres veces en el mismo proceso), así que
+> sustituye a la `v1.0.2`, que se ha eliminado de GitHub. `GTABridge.VC` y
+> `GTABridge.VC.Templates` 1.0.2 están en nuget.org y **hay que deslistarlas** (una versión de
+> NuGet no se puede borrar); la 1.0.3 se sube como parche. La 1.0.0 está deslistada. Build Release
+> `-warnaserror` 0/0, 162 tests y verificado en partida. Quedan el push/deslistado de NuGet, el
 > Discord y la reserva del prefijo `GTABridge.*`.
 
 ## Decisiones tomadas
@@ -138,9 +138,13 @@ de prueba de la raíz.
       día, con Studio 0.3.0 (el asset 0.2.1 se retiró), el loader suelto y el zip con
       `GTABridgeLoader.asi` + `GTABridge\`.
 - [x] Release `v1.0.2` publicado con la plantilla mínima y Studio 0.3.1.
-- [ ] Subir `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` a nuget.org.
-- [ ] **1.0.3:** verificar en partida el ciclo `Esc` → menú → partida nueva, empaquetar y publicar
-      (`GTABridge.VC` 1.0.3; la plantilla no cambia respecto a 1.0.2).
+- [x] `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` subidos a nuget.org.
+- [x] **1.0.3** verificada en partida (`gtabridge-2026-12-06_202926.log`) y publicada en GitHub con
+      Studio 0.3.1, el loader suelto, el zip y los dos `.nupkg`.
+- [x] Release `v1.0.2` **retirada** (release y tag eliminados): su fallo de reinicio la hacía
+      inservible frente a la 1.0.3. Los paquetes 1.0.2 de nuget.org hay que **deslistarlos**.
+- [ ] Deslistar `GTABridge.VC` 1.0.2 y `GTABridge.VC.Templates` 1.0.2 y subir los `.nupkg` 1.0.3
+      (`comando de la Fase C`, cambiando la versión).
 - [x] El zip descarga y contiene `GTABridgeLoader.asi` y la carpeta `GTABridge\`, sin `.net.dll`.
 
 ## Fase E — Verificar desde una máquina limpia

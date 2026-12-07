@@ -369,8 +369,8 @@ fallback por carpetas).
 
 **P2** - cerrado el 2026-12-06. La 0.3.0 (137 tests) salió en el release `v1.0.1`; la **0.3.1**
 (141 tests) convierte la galería en esqueletos mínimos y hace que *Vacío* escriba su propio
-`Plugin.cs`, y viaja en el release `v1.0.2`. El release del SDK es el único canal: no hay tag
-`studio-v*` propio.
+`Plugin.cs`, y viaja en los releases `v1.0.2` y `v1.0.3`. El release del SDK es el único canal: no
+hay tag `studio-v*` propio.
 
 - **Página web `/studio/`** con capturas reales de la ventana en claro y oscuro, requisitos, flujo,
   galería y límites (sección `studio` de `docs/web/content/`).

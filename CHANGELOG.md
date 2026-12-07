@@ -17,6 +17,13 @@ El proyecto usa versionado semántico para los paquetes (`GTABridge.VC`).
   tras volver al menú, `Game.Hud.Print`, `Game.SpawnVehicle`, `GameMouse` y `UiMode` se quedaban
   inertes para el resto del proceso aunque empezaras otra partida.
 
+### Notas
+
+- **Retira la 1.0.2.** Su `Script` moría al volver al menú y empezar otra partida, así que el
+  release `v1.0.2` y el tag se han eliminado de GitHub. La 1.0.3 es la versión que hay que usar.
+- Verificado en partida (`gtabridge-2026-12-06_202926.log`): misión lanzada de nuevo tras
+  `Esc` → menú → partida nueva y `MissionScope` cerrado tres veces en el mismo proceso, sin AV.
+
 ## [1.0.2] - 2026-12-06
 
 ### Añadido
