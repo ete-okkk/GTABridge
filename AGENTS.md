@@ -11,6 +11,14 @@ y sus métodos llaman a las funciones del binario.
 
 ## Estado (2026-12)
 
+- **Traducción al inglés (2026-12-07).** La web publica `/` (español) y `/en/` (inglés) desde
+  las mismas fuentes: 30 páginas en `docs/web/content/en/`, 20 guías en `docs/en/`, referencia API
+  inglesa completa (399 tipos, 5.902 miembros, 4.957 parámetros y 236 retornos) en
+  `docs/web/i18n/`, y el flujo `gen-api`/`build-static`/`check-i18n --strict` en CI. Studio genera
+  los ejemplos en el idioma activo; READMEs, plantilla y metadatos NuGet están en inglés. Queda la
+  revisión técnica/QA en navegador, los documentos internos de la raíz y las notas de release. Ver
+  [`docs/i18n.md`](docs/i18n.md).
+
 - **1.0.4 (2026-12-06).** Añade `GTABridge.Gameplay.ScriptGlobals`: acceso validado a las
   globales `$n` del `main.scm` (`GetInt`/`SetInt`/`GetFloat`/`SetFloat` y `Try*`, con
   `VariableSpace`/`LastSlot`/`IsValidSlot`/`IsSafeSlot`), handles con nombre
