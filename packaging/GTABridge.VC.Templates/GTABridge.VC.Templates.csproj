@@ -24,8 +24,8 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
 
     <PackageId>GTABridge.VC.Templates</PackageId>
-    <Title>Plantilla de GTABridge para GTA Vice City</Title>
-    <Description>Plantilla `dotnet new` para crear un plugin de GTA Vice City 1.0 EN con GTABridge.</Description>
+    <Title>GTABridge template for GTA Vice City</Title>
+    <Description>`dotnet new` template for creating a GTA Vice City 1.0 EN plugin with GTABridge.</Description>
     <Authors>ete-okkk</Authors>
     <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
     <PackageTags>gta;vice-city;modding;template;dotnet-new</PackageTags>

@@ -347,6 +347,7 @@ node docs\web\tools\gen-api.js                    # regenera la referencia API (
 | Comandos del wrapper fácil (`Ped`/`Car`/`Player`/`World`/`Text`/`Hud`...) | [`docs/comandos-gameplay.md`](docs/comandos-gameplay.md) |
 | Git, ramas y worktrees: sincronización, push y hooks | [`docs/git-worktrees.md`](docs/git-worktrees.md) |
 | Capa de comandos y scripts (`GTABridge.Gameplay`): bitácora, retos, planos y validación | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
+| Traducción al inglés: estado, flujo, API y decisiones | [`docs/i18n.md`](docs/i18n.md) |
 | Plan del proyecto: qué está hecho y qué sigue (fases 1–5 y criterios de cierre) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, arquitectura, flujos y criterios de cierre | [`docs/studio.md`](docs/studio.md) |
 | Backlog único: tareas hechas (tachadas), fase actual, futuras e identidad/licencia | [`TASKS.md`](TASKS.md) |

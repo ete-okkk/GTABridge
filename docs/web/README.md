@@ -30,13 +30,28 @@ la web funciona, pero la referencia API muestra un aviso en lugar de las clases.
 > `llms*.txt`, `sitemap.xml` y `robots.txt`. `index.html` es **generado**: no lo edites a mano; la
 > plantilla es [`tools/shell.html`](tools/shell.html).
 
+## Inglés (`/en/`)
+
+Cada página tiene una gemela en `content/en/` con el mismo `id`, `group` y `order`. La traducción
+de la referencia API vive en `i18n/api.en.json` y la de las guías internas en `docs/en/`. El detalle
+del flujo, el glosario y el formato de la API están en [`i18n/README.md`](i18n/README.md).
+
+```powershell
+node docs\web\tools\check-i18n.js           # cobertura: avisa
+node docs\web\tools\check-i18n.js --strict  # falla si falta algo (meta de la fase C)
+```
+
 ## Estructura
 
 ```
 docs/web/
 ├── index.html                 <- GENERADO: portada estática (plantilla: tools/shell.html)
+├── en/                        <- GENERADO: la versión inglesa (mismas rutas que la raíz)
 ├── <id>/index.html            <- GENERADO: una página por ruta (quickstart/, gotchas/…)
 ├── <id>.md                    <- GENERADO: la misma página en Markdown
+├── content/                   <- FUENTE: una página por fichero (español)
+├── content/en/                <- FUENTE: las gemelas inglesas
+├── i18n/api.en.json           <- FUENTE: traducción de la referencia API
 ├── api/
 │   ├── index.html             <- GENERADO: índice de la referencia API
 │   ├── index.md

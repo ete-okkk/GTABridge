@@ -388,8 +388,7 @@ namespace GTABridge.Studio
                 _versions.Items.Clear();
                 _versions.Items.Add(Strings.LatestVersion);
                 _versions.SelectedIndex = 0;
-                AppendLog("No se pudo cargar el catálogo de versiones: " + ex.Message +
-                    " Escribe una versión a mano si lo necesitas.");
+                AppendLog(Strings.CatalogError + ex.Message + Strings.CatalogErrorHint);
             }
         }
 
@@ -437,7 +436,8 @@ namespace GTABridge.Studio
             if (string.IsNullOrEmpty(text)
                 || text.Equals(Strings.LatestVersion, StringComparison.OrdinalIgnoreCase)
                 || text.StartsWith("Última", StringComparison.OrdinalIgnoreCase)
-                || text.StartsWith("Ultima", StringComparison.OrdinalIgnoreCase))
+                || text.StartsWith("Ultima", StringComparison.OrdinalIgnoreCase)
+                || text.StartsWith("Latest", StringComparison.OrdinalIgnoreCase))
             {
                 return "1.*";
             }
@@ -591,8 +591,7 @@ namespace GTABridge.Studio
                 && Directory.EnumerateFileSystemEntries(target).Any())
             {
                 MessageBox.Show(this,
-                    "La carpeta '" + target + "' ya existe y no está vacía.\n" +
-                    "Elige otra carpeta padre o vacíala antes de crear el plugin.",
+                    Strings.Format("FolderNotEmpty", target),
                     Strings.NewProjectTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 _parent.Focus();
                 return;
@@ -614,7 +613,7 @@ namespace GTABridge.Studio
             if (!game.HasExpectedSize)
             {
                 DialogResult answer = MessageBox.Show(this, GameInstall.DescribeSize(game) +
-                    "\n\n¿Quieres continuar de todas formas?", Strings.NewProjectTitle,
+                    Strings.ContinueAnyway, Strings.NewProjectTitle,
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
                 if (answer != DialogResult.OK)
                     return;
@@ -624,9 +623,8 @@ namespace GTABridge.Studio
             if (!probe.CanWrite)
             {
                 DialogResult answer = MessageBox.Show(this,
-                    probe.Error + "\n\nSí = reiniciar Studio como administrador\n" +
-                    "No = elegir otra carpeta del juego",
-                    "Permisos", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+                    probe.Error + "\n\n" + Strings.PermissionsChoices,
+                    Strings.AdminRetryTitle, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
 
                 if (answer == DialogResult.Yes)
                     Elevate(request);
@@ -642,14 +640,14 @@ namespace GTABridge.Studio
                 if (answer != DialogResult.Yes)
                     return;
 
-                AppendLog("Cerrando GTA Vice City...");
+                AppendLog(Strings.ClosingGame);
                 GameInstall.CloseGame(TimeSpan.FromSeconds(5));
             }
 
             _cancellation = new CancellationTokenSource();
             SetBusy(true);
             AppendLog(string.Empty);
-            AppendLog("Creando '" + request.Name + "'...");
+            AppendLog(Strings.Format("Creating", request.Name));
 
             try
             {
@@ -678,8 +676,8 @@ namespace GTABridge.Studio
 
                     if (ex.NeedsElevation)
                     {
-                        if (MessageBox.Show(this, "¿Quieres reintentar como administrador?",
-                            "Permisos", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                        if (MessageBox.Show(this, Strings.AdminRetry,
+                            Strings.AdminRetryTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             Elevate(request);
                         }
@@ -690,8 +688,8 @@ namespace GTABridge.Studio
             {
                 if (!IsDisposed)
                 {
-                    AppendLog("ERROR inesperado: " + ex);
-                    _progressLabel.Text = "Error";
+                    AppendLog(Strings.UnexpectedError + ex);
+                    _progressLabel.Text = Strings.Error;
                     MessageBox.Show(this, ex.ToString(), Strings.NewProjectTitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
@@ -724,16 +722,12 @@ namespace GTABridge.Studio
             entry.LastBuildUtc = DateTimeOffset.UtcNow;
             _onCreated?.Invoke(entry);
 
-            string resolved = result.ResolvedVersion ?? "(desconocida)";
-            AppendLog("Plugin creado en " + result.Duration.TotalSeconds.ToString("0.0") + " s. " +
-                "Versión resuelta: " + resolved);
+            string resolved = result.ResolvedVersion ?? Strings.UnknownVersion;
+            AppendLog(Strings.Format("PluginCreatedLog", result.Duration.TotalSeconds.ToString("0.0"), resolved));
 
-            _progressLabel.Text = "Creado: " + details.Name + " (" + resolved + ")";
+            _progressLabel.Text = Strings.Format("CreatedLabel", details.Name, resolved);
 
-            string message =
-                "Plugin '" + result.ProjectName + "' creado y desplegado.\n\n" +
-                "Versión fijada: " + result.PinnedVersion + "\n" +
-                "Versión resuelta: " + resolved + "\n\n" +
+            string message = Strings.Format("CreatedMessage", result.ProjectName, result.PinnedVersion, resolved) +
                 Strings.CreateDoneButtons;
 
             DialogResult answer = MessageBox.Show(this, message, Strings.CreateDoneTitle,
@@ -748,7 +742,7 @@ namespace GTABridge.Studio
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "No se pudo abrir el editor: " + ex.Message,
+                    MessageBox.Show(this, Strings.OpenEditorFailed + ex.Message,
                         Strings.NewProjectTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -760,12 +754,12 @@ namespace GTABridge.Studio
                     if (!GameInstall.IsRunning())
                     {
                         GameInstall.Launch(game, _settings.ShowConsole);
-                        AppendLog("Juego lanzado.");
+                        AppendLog(Strings.GameLaunched);
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "No se pudo lanzar el juego: " + ex.Message,
+                    MessageBox.Show(this, Strings.LaunchFailed + ex.Message,
                         Strings.NewProjectTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -787,7 +781,7 @@ namespace GTABridge.Studio
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo reiniciar como administrador: " + ex.Message,
+                MessageBox.Show(this, Strings.RelaunchAdminFailed + ex.Message,
                     Strings.NewProjectTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

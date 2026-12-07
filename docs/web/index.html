@@ -8,6 +8,9 @@
   <meta name="theme-color" content="#0e1517">
   <link rel="canonical" href="https://ete-okkk.github.io/GTABridge/">
   <link rel="alternate" type="text/markdown" href="index.md">
+  <link rel="alternate" hreflang="es" href="https://ete-okkk.github.io/GTABridge/">
+  <link rel="alternate" hreflang="en" href="https://ete-okkk.github.io/GTABridge/en/">
+  <link rel="alternate" hreflang="x-default" href="https://ete-okkk.github.io/GTABridge/">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -26,6 +29,7 @@
       <input id="searchInput" type="search" placeholder="Buscar clases, funciones, guías…" autocomplete="off" spellcheck="false" aria-label="Buscar">
       <div class="search-results" id="searchResults" hidden></div>
     </div>
+    <a class="topbar-link lang-switch" id="langSwitch" href="en/" hreflang="en" aria-label="Ver esta página en inglés">English</a>
     <a class="topbar-link" href="https://github.com/ete-okkk/GTABridge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
   </header>
 
@@ -254,16 +258,21 @@ Blip.AddForCar(coche, BlipColor.Yellow);</code></pre>
   </noscript>
 
   <script>
-    /* build-static.js rellena estos dos valores en cada página. En la portada
-       GTABRIDGE_BASE es ''; en /quickstart/ es '../'; en /api/CFont/ es '../../'. */
+    /* build-static.js rellena estos valores en cada página. En la portada
+       GTABRIDGE_BASE es ''; en /quickstart/ es '../'; en /api/CFont/ es '../../';
+       en /en/quickstart/ es '../../'. */
     window.GTABRIDGE_STATIC = "home";
     window.GTABRIDGE_BASE = "";
+    window.GTABRIDGE_LANG = "es";
+    window.GTABRIDGE_LANG_PAIR = true;
   </script>
 
   <!-- =================================================================
        Carga de contenido. Cada página se registra con GTABridgeDocs.page({...}).
-       Para añadir una página nueva: crea el fichero en content/ y añade aquí
-       su <script>. El orden de los scripts no importa (app.js va el último).
+       Para añadir una página nueva: crea el fichero en content/ (español) y en
+       content/en/ (inglés), y añade su <script> en el bloque de su idioma.
+       build-static.js y gen-text.js eligen el bloque que toca. El orden de los
+       scripts no importa (app.js va el último).
        Este fichero es la plantilla: no edites index.html, que se genera con
        tools/build-static.js.
        ================================================================= -->
@@ -271,10 +280,11 @@ Blip.AddForCar(coche, BlipColor.Yellow);</code></pre>
   <script src="assets/js/highlight.js"></script>
 
   <!-- Referencia API generada (clases, structs, enums). Regenerar con:
-       node docs/web/tools/gen-api.js  -->
+       node docs/web/tools/gen-api.js  (api-data.js y api-data.en.js) -->
   <script src="content/api-data.js"></script>
   <script src="assets/js/api.js"></script>
 
+  
   <!-- Inicio -->
   <script src="content/home.js"></script>
 
@@ -315,6 +325,9 @@ Blip.AddForCar(coche, BlipColor.Yellow);</code></pre>
   <!-- Internals / gotchas -->
   <script src="content/gotchas.js"></script>
   <script src="content/glosario.js"></script>
+  
+
+  
 
   <script src="assets/js/app.js"></script>
 </body>

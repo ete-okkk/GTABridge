@@ -11,6 +11,9 @@
      usan las rutas por hash. */
   var STATIC = window.GTABRIDGE_STATIC || '';
   var SITE_BASE = window.GTABRIDGE_BASE || '';
+  var LANG = Docs.lang || 'es';
+  var LANG_PREFIX = Docs.langPrefix || '';
+  var UI = Docs.ui;
 
   var contentEl, navEl, sidebarEl, searchInput, searchResultsEl, menuBtn;
 
@@ -36,11 +39,15 @@
   }
 
   /* Ruta real de una página (build-static.js): /quickstart/, /api/CFont/,
-     /api/ y / para la portada. */
-  function pagePath(page) {
+     /api/ y / para la portada. En inglés todo cuelga de /en/. */
+  function langPath(page) {
     if (!page || page.id === 'home') return '';
     if (page.api) return page.id === 'api-index' ? 'api/' : 'api/' + page.id + '/';
     return page.id + '/';
+  }
+
+  function pagePath(page) {
+    return LANG_PREFIX + langPath(page);
   }
 
   function pageHref(id, anchor) {
@@ -50,11 +57,21 @@
     return '#/' + id + (anchor ? '@' + anchor : '');
   }
 
+  /* Enlace a la misma página en el otro idioma. En estático es una ruta real;
+     en la SPA obliga a recargar, porque el registro es de un solo idioma. */
+  function langHref(id) {
+    var page = Docs.byId(id);
+    if (!page) return null;
+    var other = LANG === 'en' ? '' : 'en/';
+    if (STATIC) return SITE_BASE + other + langPath(page);
+    return (LANG === 'en' ? '' : 'en/') + (page.id === 'home' ? '' : page.id + '/');
+  }
+
   function markdownHref(page) {
     var path = page.api
       ? (page.id === 'api-index' ? 'api/index.md' : 'api/' + page.id + '.md')
       : (page.id === 'home' ? 'index.md' : page.id + '.md');
-    return SITE_BASE + path;
+    return SITE_BASE + LANG_PREFIX + path;
   }
 
   /* El body conserva sus enlaces #/id (vienen de content/*.js y api.js). En
@@ -118,16 +135,27 @@
     p.className = 'muted small md-link';
     var a = document.createElement('a');
     a.href = href;
-    a.textContent = 'Ver esta página como Markdown';
+    a.textContent = UI.markdown;
     p.appendChild(a);
     art.appendChild(p);
+  }
+
+  function updateLangSwitch(page) {
+    var link = document.getElementById('langSwitch');
+    if (!link) return;
+    var href = page ? langHref(page.id) : null;
+    if (href) link.setAttribute('href', href);
+    if (STATIC && window.GTABRIDGE_LANG_PAIR === false) {
+      link.hidden = true;
+    }
   }
 
   function render(id, anchor) {
     var page = Docs.byId(id) || Docs.pages[0];
     if (!page) {
-      contentEl.innerHTML = '<article class="doc"><h1>Sin páginas</h1>' +
-        '<p class="muted">Registra páginas con <code>GTABridgeDocs.page({...})</code>.</p></article>';
+      contentEl.innerHTML = '<article class="doc"><h1>' + Docs.escapeHtml(UI.noPages) + '</h1>' +
+        '<p class="muted">' + Docs.escapeHtml(UI.register) +
+        ' <code>GTABridgeDocs.page({...})</code>.</p></article>';
       return;
     }
     contentEl.innerHTML = '<article class="doc">' +
@@ -139,6 +167,7 @@
     bindCopyButtons();
     setActive(page.nav === false ? 'api-index' : page.id);
     document.title = page.title + ' — GTABridge';
+    updateLangSwitch(page);
     closeMobileNav();
 
     if (anchor) {
@@ -173,12 +202,12 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'copy-btn';
-        btn.textContent = 'Copiar';
+        btn.textContent = UI.copy;
         btn.addEventListener('click', function () {
           var code = pre.querySelector('code');
           copyText(code ? code.textContent : '');
-          btn.textContent = '¡Copiado!';
-          setTimeout(function () { btn.textContent = 'Copiar'; }, 1200);
+          btn.textContent = UI.copied;
+          setTimeout(function () { btn.textContent = UI.copy; }, 1200);
         });
         pre.appendChild(btn);
       })(pres[i]);
@@ -268,7 +297,7 @@
 
   function renderSearchResults(list) {
     if (!list.length) {
-      searchResultsEl.innerHTML = '<div class="sr-empty">Sin resultados</div>';
+      searchResultsEl.innerHTML = '<div class="sr-empty">' + Docs.escapeHtml(UI.noResults) + '</div>';
       searchResultsEl.hidden = false;
       return;
     }
@@ -301,6 +330,16 @@
     searchInput = document.getElementById('searchInput');
     searchResultsEl = document.getElementById('searchResults');
     menuBtn = document.getElementById('menuBtn');
+
+    if (searchInput) {
+      searchInput.setAttribute('placeholder', UI.search);
+      searchInput.setAttribute('aria-label', UI.searchAria);
+    }
+    if (menuBtn) menuBtn.setAttribute('aria-label', UI.menu);
+    if (STATIC && window.GTABRIDGE_LANG_PAIR === false) {
+      var switchEl = document.getElementById('langSwitch');
+      if (switchEl) switchEl.hidden = true;
+    }
 
     buildIndex();
 

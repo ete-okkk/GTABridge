@@ -3,7 +3,7 @@
   "author": "GTABridge",
   "classifications": [ "GTA", "Vice City", "Mod" ],
   "identity": "GTABridge.VC.Plugin",
-  "name": "GTABridge: plugin para GTA Vice City",
+  "name": "GTABridge: GTA Vice City plugin",
   "shortName": "gtabridge-plugin",
   "tags": {
     "language": "C#",
@@ -15,14 +15,14 @@
     "Author": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Autor del mod (va en [PluginInfo]).",
-      "defaultValue": "Tu nombre",
-      "replaces": "AUTOR"
+      "description": "Mod author (goes in [PluginInfo]).",
+      "defaultValue": "Your name",
+      "replaces": "AUTHOR"
     },
     "Game": {
       "type": "parameter",
       "datatype": "choice",
-      "description": "Juego objetivo. Hoy el SDK solo soporta VC 1.0 EN.",
+      "description": "Target game. Today the SDK only supports VC 1.0 EN.",
       "choices": [
         { "choice": "vc", "description": "GTA Vice City 1.0 EN" }
       ],
@@ -31,7 +31,7 @@
     "Artifacts": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Carpeta con los .nupkg locales; si existe se añade como fuente (por defecto ..\\artifacts).",
+      "description": "Folder with the local .nupkg files; if it exists it is added as a source (..\\artifacts by default).",
       "defaultValue": "..\\artifacts",
       "replaces": "ARTIFACTS_PATH"
     }

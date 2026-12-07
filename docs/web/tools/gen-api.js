@@ -14,6 +14,15 @@ const path = require('path');
 const WEB = path.resolve(__dirname, '..');
 const ROOT = path.resolve(WEB, '..', '..');
 const OUT = path.join(WEB, 'content', 'api-data.js');
+const OUT_EN = path.join(WEB, 'content', 'api-data.en.js');
+const API_JSON = path.join(WEB, 'api.json');
+const API_JSON_EN = path.join(WEB, 'api.en.json');
+const I18N_DIR = path.join(WEB, 'i18n');
+const EN_TRANSLATIONS = path.join(I18N_DIR, 'api.en.json');
+const EN_PARAMS = path.join(I18N_DIR, 'api.en.params.json');
+const EN_RETURNS = path.join(I18N_DIR, 'api.en.returns.json');
+const EN_NOTES = path.join(I18N_DIR, 'api.en.notes.json');
+const EN_TEMPLATE = path.join(I18N_DIR, 'api.en.template.json');
 
 const SOURCES = [
   { dir: 'GTABridge/Base', ns: 'GTABridge' },
@@ -380,6 +389,216 @@ const SPECIAL_M = {
   'tPickupMessage.fH': 'Altura del mensaje en píxeles.'
 };
 
+/* ------------------------------------------------------ versión inglesa */
+/* Las descripciones automáticas se generan en el idioma del sitio. Las
+   curadas (SPECIAL_M) también tienen su copia inglesa; lo que falte se queda
+   en español y aparece en el informe de cobertura. */
+const VERBS_EN = {
+  get: 'Returns', set: 'Sets', is: 'Checks whether', are: 'Checks whether', has: 'Checks whether',
+  can: 'Checks whether it can', add: 'Adds', remove: 'Removes', delete: 'Removes', clear: 'Clears',
+  create: 'Creates', make: 'Creates', construct: 'Constructs', find: 'Finds', load: 'Loads', save: 'Saves',
+  draw: 'Draws', render: 'Renders', init: 'Initializes', initialise: 'Initializes', initialize: 'Initializes',
+  update: 'Updates', process: 'Processes', shutdown: 'Shuts down', destroy: 'Destroys', release: 'Releases',
+  register: 'Registers', start: 'Starts', stop: 'Stops', show: 'Shows', play: 'Plays',
+  test: 'Checks', enable: 'Enables', disable: 'Disables', request: 'Requests', refresh: 'Refreshes',
+  reset: 'Resets', apply: 'Applies', compute: 'Computes', calculate: 'Computes', generate: 'Generates',
+  choose: 'Chooses', stream: 'Streams', copy: 'Copies', move: 'Moves', attach: 'Attaches', detach: 'Detaches',
+  sort: 'Sorts', fill: 'Fills', limit: 'Limits', normalize: 'Normalizes', transform: 'Transforms',
+  convert: 'Converts', addref: 'Increments the reference count of', removeref: 'Decrements the reference count of',
+  getnum: 'Returns the number of', setnum: 'Sets the number of', getis: 'Checks whether',
+  lock: 'Locks', unlock: 'Unlocks', suspend: 'Suspends', resume: 'Resumes', toggle: 'Toggles'
+};
+
+const SPECIAL_EN = {
+  Update: 'Updates the subsystem state (called once per frame).',
+  Process: 'Processes the subsystem logic.',
+  Init: 'Initializes the subsystem.',
+  Initialise: 'Initializes the subsystem.',
+  Initialize: 'Initializes the subsystem.',
+  Shutdown: 'Releases and shuts down the subsystem.',
+  Render: 'Renders the subsystem.',
+  Draw: 'Draws the subsystem.',
+  Create: 'Creates a new instance.',
+  Reset: 'Resets the state to default values.',
+  ReInit: 'Reinitializes the subsystem.',
+  InitPerFrame: 'Initializes the per-frame state.',
+  'this[]': 'Indexed access: returns the element at the given index.',
+  BaseAddress: 'Base address of the object in memory.',
+  _Size: 'Size of the type in bytes.',
+  _vtable: 'Pointer to the virtual method table.',
+  Placement: 'Position and rotation matrix (CPlaceable).'
+};
+
+const SPECIAL_M_EN = {
+  'CFont.PrintString': 'Draws the text at the given screen coordinates.',
+  'CFont.PrintStringFromBottom': 'Draws the text from the bottom of the screen.',
+  'CFont.SetColor': 'Sets the text colour (takes the CRGBA by reference).',
+  'CFont.SetDropColor': 'Sets the text shadow colour.',
+  'CFont.SetBackgroundColor': 'Sets the background colour of the text box.',
+  'CFont.SetScale': 'Sets the text scale (width, height).',
+  'CFont.SetFontStyle': 'Selects the font style (FONT_BANK/FONT_STANDARD/FONT_HEADING).',
+  'CFont.GetStringWidth': 'Returns the text width in screen pixels.',
+  'CFont.PrintChar': 'Draws a single character at the given position.',
+  'CFont.DrawFonts': 'Flushes the accumulated text to the screen (the game calls it at the end of the frame).',
+  'CFont.RenderFontBuffer': 'Renders the accumulated glyph buffer.',
+  'CFont.InitPerFrame': 'Resets the font state at the start of the frame.',
+  'CFont.Shutdown': 'Releases the font resources.',
+  'CFont.GetSprite': 'Returns the CSprite2d associated with the font (to draw its texture).',
+  'CSprite2d.DrawRect': 'Draws a filled rectangle with the given colour.',
+  'CSprite2d.DrawTriangle': 'Draws a filled triangle.',
+  'CSprite2d.DrawQuad': 'Draws a filled quad.',
+  'CSprite2d.DrawAnyRect': 'Draws a quad with the four given vertices (triangle strip).',
+  'CSprite2d.DrawConvexPolygon': 'Draws a filled convex polygon.',
+  'CWorld.Add': 'Adds the entity to the world (registers it in the sectors).',
+  'CWorld.Remove': 'Removes the entity from the world.',
+  'CWorld.FindGroundZForCoord': 'Returns the ground height (Z) at the given (X, Y) coordinates.',
+  'CWorld.GetIsLineOfSightClear': 'Checks whether there is a clear line of sight between two points.',
+  'CWorld.TriggerExplosion': 'Creates an explosion that affects entities inside the radius.',
+  'CVehicle.Create': 'Creates the vehicle for the given model with the correct SUBCLASS (car, bike, boat, helicopter, plane or train).',
+  'CModelInfo.GetModelInfo': 'Looks up the model information by id or name.',
+  'CModelInfo.IsVehicleModel': 'Checks whether the model id is a vehicle.',
+  'CModelInfo.IsPedModel': 'Checks whether the model id is a ped.',
+  'CModelInfo.GetVehicleModelType': 'Returns the vehicle type (eVehicleType) of the model.',
+  'CStreaming.RequestModel': 'Requests the model to be loaded by streaming.',
+  'CStreaming.HasModelLoaded': 'Checks whether the model is already loaded in memory.',
+  'CStreaming.LoadAllRequestedModels': 'Processes the request list and loads the requested models.',
+  'CStreaming.RemoveModel': 'Releases the model from streaming.',
+  'CPed.FindPlayerPed': 'Returns the main player ped.',
+  'CPlayerPed.SetWantedLevel': 'Sets the player wanted level (stars).',
+  'CPlayerPed.SetWantedLevelNoDrop': 'Sets the wanted level without allowing it to drop.',
+  'CPlayerPed.GetWantedLevel': 'Returns the player wanted level.',
+  'CPlayerInfo.Player1': 'State of player 1 (the main player).',
+  'CRadar.SetCoordBlip': 'Creates a persistent coordinate blip (radar and map) and returns its index.',
+  'CRadar.SetEntityBlip': 'Creates a blip attached to an entity (car, ped, object).',
+  'CRadar.SetShortRangeCoordBlip': 'Creates a short-range coordinate blip.',
+  'CRadar.ClearBlip': 'Removes the given blip.',
+  'CRadar.SetBlipSprite': 'Changes a blip icon.',
+  'CRadar.ChangeBlipColour': 'Changes a blip colour.',
+  'CRadar.ChangeBlipDisplay': 'Changes where the blip is shown (marker, radar, both or none).',
+  'CRadar.ChangeBlipScale': 'Changes a blip size.',
+  'CRadar.ChangeBlipBrightness': 'Changes a blip brightness.',
+  'CRadar.ShowRadarMarker': 'Draws a world marker (lasts one frame; scripts redraw it every frame).',
+  'CWeather.ForceWeatherNow': 'Changes the weather immediately.',
+  'CWeather.ForceWeather': 'Changes the weather with a transition.',
+  'CClock.SetGameClock': 'Sets the game time (hours, minutes).',
+  'CClock.GetIsTimeInRange': 'Checks whether the current time is within the given range.',
+  'Scripting.Invoke': 'Executes a scripting engine opcode from C# (call on the game thread).',
+  'Scripting.InvokeVoid': 'Executes an opcode and ignores the result.',
+  'CTheScripts.Globals': 'Reads or writes a script global variable (offset from ScriptSpace).',
+  'CTheScripts.Locals': 'Reads or writes a local variable of a CRunningScript.',
+  'CTheZones.FindInformationZoneForPosition': 'Returns a POINTER to the information CZone under the position (validates the address before reading the name).',
+  'CTheZones.PointLiesWithinZone': 'Checks whether a point is inside a zone.',
+  'C3dMarkers.PlaceMarker': 'Places a 3D marker (arrow, cylinder…) and returns the created marker.',
+  'CCamera.CamShake': 'Shakes the camera; strength scales with the distance to the given point.',
+  'D3D8Overlay.FillRect': 'Fills a rectangle with an ARGB colour (shortcut over DrawPrimitiveUP).',
+  'Memory.ReadInt32': 'Reads a 32-bit integer at the given address.',
+  'Memory.WriteInt32': 'Writes a 32-bit integer at the given address.',
+  'Memory.ReadFloat': 'Reads a float at the given address.',
+  'Memory.WriteFloat': 'Writes a float at the given address.',
+  'Memory.ReadByte': 'Reads a byte at the given address.',
+  'Memory.WriteByte': 'Writes a byte at the given address.',
+  'Memory.ReadString': 'Reads a fixed-length ASCII string.',
+  'Memory.HookEx': 'Installs a detour and returns a handle with access to the original (trampoline).',
+  'Memory.Hook': 'Installs a detour (without access to the original). Keep the handle alive so it is not released.',
+  'Memory.CallFunction': 'Returns a delegate that invokes the native function at the given address.',
+  'Memory.Get': 'Reads a value of type T (blittable struct) from the given address.',
+  'Memory.Set': 'Writes a value of type T (blittable struct) to the given address.',
+  'Memory.WriteSpan': 'Writes a block of type-T data to memory.',
+  'HookHandle.GetOriginal': 'Returns the original delegate (trampoline) so you can call the function without recursion.',
+  'HookInstaller.Run': 'Runs a job on the dedicated hook-installer thread (avoids the EasyCLR lock).',
+  'ScriptParam.As': 'Interprets the parameter as the given type T.',
+  'CommandResult.GetOutput': 'Returns the output parameter (tag 2/3) the game wrote after executing the opcode.',
+  'Scripting.Invoke2': 'Executes a scripting engine opcode from C#.',
+  'CRGBA.r': 'Red component (0-255).',
+  'CRGBA.g': 'Green component (0-255).',
+  'CRGBA.b': 'Blue component (0-255).',
+  'CRGBA.a': 'Alpha channel: transparency (0 = transparent, 255 = opaque).',
+  'RwTexCoords.U': 'Texture coordinate U (horizontal, 0..1).',
+  'RwTexCoords.V': 'Texture coordinate V (vertical, 0..1).',
+  'RwV3d.x': 'X coordinate.',
+  'RwV3d.y': 'Y coordinate.',
+  'RwV3d.z': 'Z coordinate.',
+  'CVector.X': 'X component (coordinate).',
+  'CVector.Y': 'Y component (coordinate).',
+  'CVector.Z': 'Z component (height).',
+  'CVector2D.X': 'X component (coordinate).',
+  'CVector2D.Y': 'Y component (coordinate).',
+  'CAutoPilot.unknown': 'Reserved bytes (padding with no known use).',
+  'tPickupMessage.fW': 'Message width in pixels.',
+  'tPickupMessage.fH': 'Message height in pixels.'
+};
+
+const PARAM_MAP_EN = {
+  x: 'X coordinate.', y: 'Y coordinate.', z: 'Z coordinate.', i: 'Index.', index: 'Index.',
+  j: 'Index.', pos: 'Position.', position: 'Position.', color: 'Colour.', colour: 'Colour.',
+  radius: 'Radius.', count: 'Number of elements.', modelindex: 'Model index.', entity: 'Entity.',
+  ped: 'Ped.', vehicle: 'Vehicle.', angle: 'Angle.', speed: 'Speed.', name: 'Name.',
+  type: 'Type.', flags: 'Flags.', handle: 'Handle (pool reference).', health: 'Health.',
+  armour: 'Armour.', money: 'Money.', size: 'Size.', time: 'Time.', enabled: 'Enabled or disabled.',
+  id: 'Identifier.', ptr: 'Native pointer.', address: 'Native address.', text: 'Text.',
+  value: 'Value.', amount: 'Amount.', distance: 'Distance.', force: 'Force.', level: 'Level.',
+  target: 'Target.', weapon: 'Weapon.', model: 'Model.', script: 'Script.',
+  sentence: 'If true, measures the whole line; if false, stops at the first space.',
+  display: 'Display mode.', brightness: 'Brightness.', scale: 'Scale.', wrap: 'Word wrap.',
+  style: 'Style.', colour2: 'Colour.', alpha: 'Alpha channel (transparency).', red: 'Red component.',
+  green: 'Green component.', blue: 'Blue component.', size2: 'Size.', speed2: 'Speed.'
+};
+
+function translateTokensEn(tokens) {
+  let i = 0;
+  while (i < tokens.length - 1 && PREFIX.test(tokens[i].toLowerCase())) i++;
+  return tokens.slice(i).map(function (t) { return t.toLowerCase(); }).join(' ');
+}
+
+function describeMemberEn(t, m, force) {
+  if (!force && m.summary && m.summary.trim()) return null;
+  if (SPECIAL_M_EN[t.name + '.' + m.name]) return SPECIAL_M_EN[t.name + '.' + m.name];
+  if (SPECIAL_EN[m.name]) return SPECIAL_EN[m.name];
+
+  if (m.kind === 'constructor') return 'Constructs an instance of ' + t.name + ' over a native address.';
+  if (m.kind === 'delegate') return 'Delegate type for binding a native function.';
+  if (m.kind === 'event') return 'Event raised when the game reaches that point.';
+
+  const words = humanize(m.name);
+  if (!words.length) return null;
+  const isProp = m.kind === 'property' || m.kind === 'field';
+  const verb = VERBS_EN[words[0].toLowerCase()];
+
+  if (verb) {
+    const phrase = translateTokensEn(words.slice(1));
+    if (phrase) return verb + ' ' + phrase + '.';
+    if (isProp) return verb + ' the value.';
+    return verb + ' the state of ' + t.name + '.';
+  }
+
+  const phrase = translateTokensEn(words);
+  if (isProp) return phrase ? (cap(phrase) + '.') : null;
+  if (phrase) return cap(phrase) + '.';
+  return null;
+}
+
+function describeParamEn(p) {
+  const k = p.name.toLowerCase();
+  let d = PARAM_MAP_EN[k];
+  if (!d) {
+    const words = humanize(p.name);
+    const phrase = translateTokensEn(words);
+    d = phrase ? (cap(phrase) + '.') : '';
+  }
+  if (!d) return null;
+  const mods = p.mods || [];
+  if (mods.indexOf('out') >= 0) d = 'Out: ' + d;
+  return d;
+}
+
+function describeTypeEn(t) {
+  const kinds = { class: 'Class', struct: 'Struct', enum: 'Enum', interface: 'Interface' };
+  return (kinds[t.kind] || 'Type') + ' ' + t.name +
+    (t.base ? ' (derives from ' + t.base + ')' : '') +
+    '. Wraps the native game structure (Vice City 1.0 EN).' +
+    (t.size ? ' Native size: ' + t.size + ' bytes.' : '');
+}
+
 const PREFIX = /^(m|n|b|f|w|dw|u|sz|vec|g|p|s|c|d|i|k|t|r|v|a|l|h|q)$/;
 
 function humanize(name) {
@@ -720,6 +939,237 @@ function expandMember(m, decl) {
 
 /* --------------------------------------------------------------- main */
 
+/* ------------------------------------------------- referencia en inglés */
+
+function memberKey(t, m) {
+  return t.id + '|' + String(m.sig || (m.kind + ' ' + m.name)).replace(/\s+/g, ' ').trim();
+}
+
+function loadEnTranslations() {
+  if (!fs.existsSync(EN_TRANSLATIONS)) return { types: {}, members: {} };
+  try {
+    const text = fs.readFileSync(EN_TRANSLATIONS, 'utf8').replace(/^\uFEFF/, '');
+    const raw = JSON.parse(text);
+    return {
+      types: raw.types || {},
+      members: raw.members || {}
+    };
+  } catch (e) {
+    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_TRANSLATIONS) + ': ' + e.message);
+    return { types: {}, members: {} };
+  }
+}
+
+function applyMemberTranslation(m, tr) {
+  if (!tr) return false;
+  let applied = false;
+  if (typeof tr.summary === 'string' && tr.summary.trim()) { m.summary = tr.summary; applied = true; }
+  if (typeof tr.returns === 'string' && tr.returns.trim()) { m.returnsDoc = tr.returns; applied = true; }
+  if (typeof tr.value === 'string' && tr.value.trim()) { m.valueDoc = tr.value; applied = true; }
+  if (typeof tr.note === 'string' && tr.note.trim()) { m.note = tr.note; applied = true; }
+  if (tr.params && m.params) {
+    for (const p of m.params) {
+      const text = tr.params[p.name];
+      if (typeof text === 'string' && text.trim()) { p.summary = text; applied = true; }
+      else if (text && typeof text.text === 'string' && text.text.trim()) { p.summary = text.text; applied = true; }
+    }
+  }
+  return applied;
+}
+
+function loadEnParams() {
+  if (!fs.existsSync(EN_PARAMS)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(EN_PARAMS, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_PARAMS) + ': ' + e.message);
+    return {};
+  }
+}
+
+function loadEnReturns() {
+  if (!fs.existsSync(EN_RETURNS)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(EN_RETURNS, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_RETURNS) + ': ' + e.message);
+    return {};
+  }
+}
+
+function loadEnNotes() {
+  if (!fs.existsSync(EN_NOTES)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(EN_NOTES, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_NOTES) + ': ' + e.message);
+    return {};
+  }
+}
+
+function buildEnglish(data, tr, paramTr, returnsTr, notesTr) {
+  const en = JSON.parse(JSON.stringify(data));
+  en.lang = 'en';
+  const meta = {
+    types: { total: 0, hand: 0, translated: 0, auto: 0, missing: 0 },
+    members: { total: 0, hand: 0, translated: 0, auto: 0, missing: 0 },
+    params: { total: 0, translated: 0, auto: 0, missing: 0 },
+    returns: { total: 0, translated: 0, missing: 0 }
+  };
+
+  for (const t of en.types) {
+    meta.types.total++;
+    const tt = tr.types[t.id];
+    const wasAuto = !!t.auto;
+    if (tt) {
+      let applied = false;
+      if (typeof tt.summary === 'string' && tt.summary.trim()) { t.summary = tt.summary; applied = true; }
+      if (typeof tt.remarks === 'string' && tt.remarks.trim()) { t.remarks = tt.remarks; applied = true; }
+      if (tt.enumValues && t.enumValues) {
+        for (const v of t.enumValues) {
+          const text = tt.enumValues[v.name];
+          if (typeof text === 'string' && text.trim()) { v.summary = text; applied = true; }
+          else if (text && typeof text.text === 'string' && text.text.trim()) { v.summary = text.text; applied = true; }
+        }
+      }
+      if (applied) { meta.types.translated++; }
+    }
+    if (wasAuto) {
+      t.summary = describeTypeEn(t);
+      meta.types.auto++;
+    } else if (!tt || !(typeof tt.summary === 'string' && tt.summary.trim())) {
+      t.untranslated = true;
+      meta.types.hand++;
+      meta.types.missing++;
+    } else if (t.remarks && !(tt && typeof tt.remarks === 'string' && tt.remarks.trim())) {
+      t.untranslatedRemarks = true;
+    }
+
+    for (const m of t.members || []) {
+      meta.members.total++;
+      const key = memberKey(t, m);
+      const mt = tr.members[key];
+      const memberAuto = !!m.auto;
+      if (mt) {
+        if (applyMemberTranslation(m, mt)) meta.members.translated++;
+      }
+      if (memberAuto) {
+        const d = describeMemberEn(t, m, true);
+        if (d) { m.summary = d; m.auto = true; }
+        if (m.params) {
+          for (const p of m.params) {
+            if (p.auto) {
+              const pd = describeParamEn(p);
+              if (pd) { p.summary = pd; p.auto = true; }
+            }
+          }
+        }
+        meta.members.auto++;
+      } else if (!mt) {
+        m.untranslated = true;
+        meta.members.hand++;
+        meta.members.missing++;
+      }
+
+      /* Parámetros: primero la traducción específica del miembro (mt.params),
+         después el diccionario único (api.en.params.json) y, si no hay nada,
+         se quedan en español y se marcan. */
+      if (m.params) {
+        for (const p of m.params) {
+          if (!p.summary) continue;
+          meta.params.total++;
+          const raw = mt && mt.params ? mt.params[p.name] : null;
+          const has = (typeof raw === 'string' && raw.trim()) ||
+            (raw && typeof raw.text === 'string' && raw.text.trim());
+          if (has) { meta.params.translated++; continue; }
+          if (p.auto) {
+            const pd = describeParamEn(p);
+            if (pd) { p.summary = pd; p.auto = true; }
+            meta.params.auto++;
+            continue;
+          }
+          const translatedParam = paramTr[p.summary];
+          if (typeof translatedParam === 'string' && translatedParam.trim()) {
+            p.summary = translatedParam;
+            meta.params.translated++;
+          } else {
+            p.untranslated = true;
+            meta.params.missing++;
+          }
+        }
+      }
+
+      /* Retorno y valor: igual que los parámetros, primero la traducción
+         específica del miembro y después el diccionario único. */
+      for (const field of ['returnsDoc', 'valueDoc']) {
+        const text = m[field];
+        if (!text) continue;
+        meta.returns.total++;
+        const specific = mt && (field === 'returnsDoc' ? mt.returns : mt.value);
+        if (typeof specific === 'string' && specific.trim()) {
+          meta.returns.translated++;
+          continue;
+        }
+        const translated = returnsTr[text];
+        if (typeof translated === 'string' && translated.trim()) {
+          m[field] = translated;
+          meta.returns.translated++;
+        } else {
+          m.untranslatedReturns = true;
+          meta.returns.missing++;
+        }
+      }
+
+      if (m.note && notesTr[m.note]) m.note = notesTr[m.note];
+    }
+  }
+
+  en.translation = meta;
+  return en;
+}
+
+function writeTemplate(data) {
+  const tr = loadEnTranslations();
+  const out = {
+    _note: 'Plantilla de traducción de la referencia API. Rellena los campos de texto y ' +
+      'guarda el fichero como api.en.json. Las claves de members son id|firma; no las cambies. ' +
+      'Los campos _source son solo contexto.',
+    types: {},
+    members: {}
+  };
+  for (const t of data.types) {
+    if (!t.auto && !(tr.types[t.id] && tr.types[t.id].summary)) {
+      out.types[t.id] = {
+        _source: t.summary || '',
+        summary: '',
+        remarks: t.remarks || ''
+      };
+    }
+    for (const m of t.members || []) {
+      if (m.auto) continue;
+      const key = memberKey(t, m);
+      if (tr.members[key] && tr.members[key].summary) continue;
+      const entry = {
+        _source: m.summary || '',
+        summary: ''
+      };
+      if (m.returnsDoc) entry.returns = '';
+      if (m.valueDoc) entry.value = '';
+      if (m.params && m.params.length) {
+        entry.params = {};
+        for (const p of m.params) {
+          if (p.summary) entry.params[p.name] = { _source: p.summary, text: '' };
+        }
+      }
+      out.members[key] = entry;
+    }
+  }
+  fs.mkdirSync(I18N_DIR, { recursive: true });
+  fs.writeFileSync(EN_TEMPLATE, JSON.stringify(out, null, 1), 'utf8');
+  console.log('Plantilla: ' + path.relative(ROOT, EN_TEMPLATE) +
+    ' (' + Object.keys(out.types).length + ' tipos, ' + Object.keys(out.members).length + ' miembros)');
+}
+
 function main() {
   const byKey = new Map();
   const all = [];
@@ -808,20 +1258,42 @@ function main() {
     types: all
   };
 
+  const translations = loadEnTranslations();
+  const paramTranslations = loadEnParams();
+  const returnTranslations = loadEnReturns();
+  const noteTranslations = loadEnNotes();
+  const enData = buildEnglish(data, translations, paramTranslations, returnTranslations, noteTranslations);
+
   const header = '/* GENERADO por docs/web/tools/gen-api.js — NO editar a mano. */\n' +
     '(function () {\n  var D = (window.GTABridgeDocs = window.GTABridgeDocs || {});\n' +
     '  D.apiData = ' + JSON.stringify(data) + ';\n})();\n';
   fs.writeFileSync(OUT, header, 'utf8');
 
+  const headerEn = '/* GENERADO por docs/web/tools/gen-api.js — NO editar a mano. */\n' +
+    '(function () {\n  var D = (window.GTABridgeDocs = window.GTABridgeDocs || {});\n' +
+    '  D.apiData = ' + JSON.stringify(enData) + ';\n})();\n';
+  fs.writeFileSync(OUT_EN, headerEn, 'utf8');
+
   // Volcado JSON puro (para herramientas e IA).
-  fs.writeFileSync(path.join(WEB, 'api.json'), JSON.stringify(data, null, 1), 'utf8');
+  fs.writeFileSync(API_JSON, JSON.stringify(data, null, 1), 'utf8');
+  fs.writeFileSync(API_JSON_EN, JSON.stringify(enData, null, 1), 'utf8');
+
+  if (process.argv.indexOf('--template') >= 0) writeTemplate(data);
 
   const kinds = {};
   let members = 0;
   for (const t of all) { kinds[t.kind] = (kinds[t.kind] || 0) + 1; members += t.members.length; }
   console.log('Tipos: ' + all.length + '  (' + Object.keys(kinds).map(k => kinds[k] + ' ' + k).join(', ') + ')');
   console.log('Miembros: ' + members + '  ·  descripciones auto: ' + autoCount + '  ·  parámetros auto: ' + paramCount);
-  console.log('Escrito: ' + path.relative(ROOT, OUT) + '  y  api.json');
+  console.log('Escrito: ' + path.relative(ROOT, OUT) + ', api.json y sus versiones en inglés');
+  const mt = enData.translation.types, mm = enData.translation.members, mp = enData.translation.params, mr = enData.translation.returns;
+  const pct = function (n, total) { return total ? (100 * n / total).toFixed(1).replace('.', ',') + '%' : '—'; };
+  console.log('Inglés: tipos traducidos ' + mt.translated + '/' + (mt.translated + mt.hand) +
+    ' (' + pct(mt.translated, mt.translated + mt.hand) + ', ' + mt.auto + ' auto); miembros ' +
+    mm.translated + '/' + (mm.translated + mm.hand) + ' (' + pct(mm.translated, mm.translated + mm.hand) +
+    ', ' + mm.auto + ' auto); parámetros ' + (mp.translated + mp.auto) + '/' + mp.total +
+    ' (' + pct(mp.translated + mp.auto, mp.total) + '); retornos ' + mr.translated + '/' + mr.total +
+    ' (' + pct(mr.translated, mr.total) + ')');
 }
 
 main();

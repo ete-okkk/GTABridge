@@ -1,23 +1,23 @@
 # GTABridge.VC.Templates
 
-Plantilla `dotnet new` para crear un plugin de **GTA Vice City 1.0 EN** con GTABridge.
+`dotnet new` template for creating a **GTA Vice City 1.0 EN** plugin with GTABridge.
 
-## Desde nuget.org (recomendado)
+## From nuget.org (recommended)
 
 ```powershell
 dotnet new install GTABridge.VC.Templates
-dotnet new gtabridge-plugin -n MiMod
-cd MiMod
-Copy-Item local.props.example local.props   # edita la carpeta de plugins del juego
+dotnet new gtabridge-plugin -n MyMod
+cd MyMod
+Copy-Item local.props.example local.props   # edit the game plugins folder
 dotnet build -t:Deploy
 ```
 
-El proyecto restaura `GTABridge.VC` de nuget.org. No hace falta clonar el repo: el loader viaja
-dentro del paquete y `Deploy` lo copia junto a `gta-vc.exe`.
+The project restores `GTABridge.VC` from nuget.org. You do not need to clone the repo: the loader
+ships inside the package and `Deploy` copies it next to `gta-vc.exe`.
 
-## Desde los paquetes locales
+## From the local packages
 
-Útil si trabajas en el repo del SDK o quieres probar un paquete sin publicar.
+Useful if you work in the SDK repo or want to test an unpublished package.
 
 ```powershell
 .\pack.ps1
@@ -25,19 +25,19 @@ $tpl = Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1
 dotnet new install $tpl.FullName
 
-dotnet new gtabridge-plugin -n MiMod        # en la raíz del repo: ..\artifacts se añade si existe
-cd MiMod
-Copy-Item local.props.example local.props   # y edita la carpeta de plugins del juego
+dotnet new gtabridge-plugin -n MyMod        # in the repo root: ..\artifacts is added if it exists
+cd MyMod
+Copy-Item local.props.example local.props   # and edit the game plugins folder
 dotnet build -t:Deploy
 ```
 
-Si creas el proyecto **fuera** del repo, indica dónde están los `.nupkg`:
+If you create the project **outside** the repo, point it to the `.nupkg` files:
 
 ```powershell
-dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+dotnet new gtabridge-plugin -n MyMod --Artifacts C:\path\to\SDK\artifacts
 ```
 
-La plantilla genera el `.csproj` (con `PackageReference` a `GTABridge.VC`), `Plugin.cs`,
-`dev.ps1`, `.gitignore`, `local.props.example` y un README con los pasos. Parámetros:
-`-n` (nombre), `--Author` (autor del mod), `--Game vc` y `--Artifacts` (carpeta con los paquetes
-locales; por defecto `..\artifacts`).
+The template generates the `.csproj` (with a `PackageReference` to `GTABridge.VC`), `Plugin.cs`,
+`dev.ps1`, `.gitignore`, `local.props.example` and a README with the steps. Parameters:
+`-n` (name), `--Author` (mod author), `--Game vc` and `--Artifacts` (folder with the local
+packages; `..\artifacts` by default).

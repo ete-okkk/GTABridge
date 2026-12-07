@@ -6,6 +6,7 @@
 # Referencia API generada por docs/web/tools/gen-api.js: se reconstruye en CI y en el
 # despliegue de GitHub Pages. api.json si se commitea (es la instantanea que valida la CI).
 docs/web/content/api-data.js
+docs/web/content/api-data.en.js
 
 # Documentacion generada (docs/web/tools/gen-text.js y build-static.js):
 # llms*.txt, sitemap, robots, el .md de cada pagina, las paginas HTML por ruta
@@ -21,6 +22,20 @@ docs/web/md/
 docs/web/*.md
 !docs/web/README.md
 docs/web/*/index.html
+docs/web/en/**/index.html
+!docs/web/en/index.html
+docs/web/en/*.md
+docs/web/en/**/*.md
+docs/web/en/llms.txt
+docs/web/en/llms-core.txt
+docs/web/en/llms-full.txt
+docs/web/en/llms-pegado.txt
+docs/web/en/docs/
+docs/web/i18n/parts/
+docs/web/i18n/api.en.template.json
+docs/web/i18n/status.json
+docs/web/i18n/params.todo.json
+docs/web/i18n/returns.todo.json
 docs/web/api/**/index.html
 docs/web/api/**/*.md
 docs/web/docs/

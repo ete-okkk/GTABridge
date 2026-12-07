@@ -391,8 +391,8 @@ namespace GTABridge.Studio
                 RefreshPlugins();
                 SelectPlugin(toggled.FullPath);
                 _notice.Text = toggled.DisplayName +
-                    (toggled.Enabled ? " activado." : " desactivado.") +
-                    (gameWasRunning ? " Juego cerrado; arráncalo para aplicarlo." : " Se aplicará al arrancar el juego.");
+                    (toggled.Enabled ? Strings.ToggleOn : Strings.ToggleOff) +
+                    (gameWasRunning ? Strings.ToggleGameClosed : Strings.ToggleApplyOnStart);
             }
             catch (StudioException ex)
             {

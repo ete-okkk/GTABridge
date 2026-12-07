@@ -1,65 +1,65 @@
-# MiMod — plugin de GTA Vice City
+# MyMod — GTA Vice City plugin
 
-Creado con la plantilla de [GTABridge](../docs/build.md). El juego objetivo es **GTA Vice City
+Created with the [GTABridge](../docs/build.md) template. The target game is **GTA Vice City
 1.0 EN**.
 
-La plantilla es un **esqueleto**: `Plugin.cs` compila y se carga, pero no trae lógica propia. La
-tuya va en `OnTick`/`OnDraw`.
+The template is a **skeleton**: `Plugin.cs` compiles and loads, but it does not bring its own
+logic. Yours goes in `OnTick`/`OnDraw`.
 
-## Antes de compilar: paquetes
+## Before building: packages
 
-`GTABridge.VC` está en nuget.org. Si además existe una carpeta `..\artifacts` (la salida de
-`.\pack.ps1` en el repo del SDK, o la que pases con `--Artifacts`), el `.csproj` la añade como
-fuente adicional; si no existe, el proyecto restaura de nuget.org sin fallar.
+`GTABridge.VC` is on nuget.org. If a `..\artifacts` folder also exists (the output of
+`.\pack.ps1` in the SDK repo, or the one you pass with `--Artifacts`), the `.csproj` adds it as an
+additional source; if it does not exist, the project restores from nuget.org without failing.
 
-Secuencia completa usando los paquetes locales del repo:
+Full sequence using the repo's local packages:
 
 ```powershell
 .\pack.ps1
 dotnet new install (Get-ChildItem .\artifacts\GTABridge.VC.Templates.*.nupkg |
     Sort-Object LastWriteTime | Select-Object -Last 1).FullName
-dotnet new gtabridge-plugin -n MiMod
-cd MiMod
+dotnet new gtabridge-plugin -n MyMod
+cd MyMod
 ```
 
-Si creaste el proyecto fuera del repo y quieres usar esos `.nupkg`, pasa la ruta:
+If you created the project outside the repo and want to use those `.nupkg` files, pass the path:
 
 ```powershell
-dotnet new gtabridge-plugin -n MiMod --Artifacts C:\ruta\al\SDK\artifacts
+dotnet new gtabridge-plugin -n MyMod --Artifacts C:\path\to\SDK\artifacts
 ```
 
-## Compilar y desplegar
+## Build and deploy
 
-1. Copia `local.props.example` a `local.props` y pon en `GTABRIDGE_GAME_FOLDER` la carpeta de
-   **plugins** del juego (`...\Grand Theft Auto Vice City\GTABridge`).
-2. `dotnet build -t:Deploy` — compila y copia el plugin **y** el runtime del SDK. También deja
-   `GTABridgeLoader.asi` junto a `gta-vc.exe` (viaja dentro del paquete; no hay que descargarlo).
-3. Arranca `gta-vc.exe` **desde su carpeta**. En el log (`GTABridge\logs\`) debe aparecer
-   `MiMod` cargado.
+1. Copy `local.props.example` to `local.props` and set `GTABRIDGE_GAME_FOLDER` to the game's
+   **plugins** folder (`...\Grand Theft Auto Vice City\GTABridge`).
+2. `dotnet build -t:Deploy` — builds and copies the plugin **and** the SDK runtime. It also puts
+   `GTABridgeLoader.asi` next to `gta-vc.exe` (it ships inside the package; you do not need to
+   download it).
+3. Start `gta-vc.exe` **from its folder**. The log (`GTABridge\logs\`) must show `MyMod` loaded.
 
-Si el juego está en otra ruta, `GTABridgeLoaderFolder` apunta a la carpeta de `gta-vc.exe`; con
-`GTABridgeSkipLoader=true` el `Deploy` no toca el loader.
+If the game is elsewhere, `GTABridgeLoaderFolder` points to the folder containing `gta-vc.exe`;
+with `GTABridgeSkipLoader=true`, `Deploy` does not touch the loader.
 
-Para iterar sin cerrar y abrir el juego a mano:
+To iterate without closing and opening the game by hand:
 
 ```powershell
-.\dev.ps1              # vigila, compila, despliega y (re)lanza el juego
-.\dev.ps1 -Once        # una sola pasada
+.\dev.ps1              # watch, build, deploy and (re)launch the game
+.\dev.ps1 -Once        # a single pass
 ```
 
-Todo el código del plugin está en `Plugin.cs`. El assembly sale como `MiMod.net.dll` sin tocar el
-`.csproj`: es el nombre que el loader busca.
+All the plugin code is in `Plugin.cs`. The assembly is emitted as `MyMod.net.dll` without touching
+the `.csproj`: that is the name the loader looks for.
 
-## Por dónde empezar
+## Where to start
 
-El plugin arranca con la fachada `Game` y la capa `Gameplay`:
+The plugin starts with the `Game` facade and the `Gameplay` layer:
 
-- `Game.Hud.Print("Hola", 20f, 20f)` dibuja texto con la fuente del juego desde `OnDraw`.
-- `Game.SpawnVehicle(Model.Pcj600)` hace la receta completa del vehículo sin tocar `CStreaming`.
-- `Script` + `Wait` dan una corrutina con `yield return Wait.Ms(...)`, el estilo de CLEO.
-- `MissionScope` limpia lo que crees al terminar el script.
+- `Game.Hud.Print("Hello", 20f, 20f)` draws text with the game font from `OnDraw`.
+- `Game.SpawnVehicle(Model.Pcj600)` runs the full vehicle recipe without touching `CStreaming`.
+- `Script` + `Wait` give you a coroutine with `yield return Wait.Ms(...)`, the CLEO style.
+- `MissionScope` cleans up what you create when the script ends.
 
-Guías: [`docs/fachada-game.md`](../docs/fachada-game.md),
-[`docs/comandos-gameplay.md`](../docs/comandos-gameplay.md) y
-[`docs/web/`](../docs/web/) (tutorial, recetas y referencia). Implementa `IPlugin`, así que el
-loader le da `OnTick`/`OnDraw`/`Shutdown` sin suscripciones manuales.
+Guides: [`docs/en/fachada-game.md`](../docs/en/fachada-game.md),
+[`docs/en/comandos-gameplay.md`](../docs/en/comandos-gameplay.md) and
+[`docs/web/`](../docs/web/) (tutorial, recipes and reference). It implements `IPlugin`, so the
+loader gives it `OnTick`/`OnDraw`/`Shutdown` without manual subscriptions.

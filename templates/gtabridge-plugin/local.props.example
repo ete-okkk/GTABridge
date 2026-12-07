@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!-- Carpeta de PLUGINS del juego, no la raiz. Copia este archivo a local.props. -->
+    <!-- The game's PLUGINS folder, not the game root. Copy this file to local.props. -->
     <GTABRIDGE_GAME_FOLDER>C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge</GTABRIDGE_GAME_FOLDER>
   </PropertyGroup>
 </Project>

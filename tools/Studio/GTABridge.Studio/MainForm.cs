@@ -521,7 +521,7 @@ namespace GTABridge.Studio
                 _store.Upsert(_state, ProjectInspector.ToEntry(details));
                 _store.Save(_state);
                 RefreshList();
-                _status.Text = "Añadido " + details.Name;
+                _status.Text = Strings.Format("Added", details.Name);
             }
             catch (StudioException ex)
             {
@@ -639,7 +639,7 @@ namespace GTABridge.Studio
 
             if (GameInstall.IsRunning())
             {
-                MessageBox.Show(this, "GTA Vice City ya está abierto.", Strings.AppTitle,
+                MessageBox.Show(this, Strings.GameAlreadyRunning, Strings.AppTitle,
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -690,7 +690,7 @@ namespace GTABridge.Studio
                 version = dialog.SelectedVersion;
             }
 
-            await RunOperationAsync("Cambiar versión: " + details.Name, async (progress, cancellationToken) =>
+            await RunOperationAsync(Strings.Format("ChangeVersionTitleOperation", details.Name), async (progress, cancellationToken) =>
             {
                 var orchestrator = new VersionChangeOrchestrator(_runner);
                 VersionChangeResult result = await orchestrator.ChangeAsync(
@@ -704,7 +704,7 @@ namespace GTABridge.Studio
                     return;
                 }
 
-                progress.Report("Versión fijada: " + result.NewSpec + " (resuelta: " + resolved + ")");
+                progress.Report(Strings.Format("VersionPinned", result.NewSpec, resolved));
                 MessageBox.Show(this,
                     string.Format(Strings.VersionChangedText, result.NewSpec, resolved),
                     Strings.VersionChangedTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);

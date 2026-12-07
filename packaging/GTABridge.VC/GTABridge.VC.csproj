@@ -15,8 +15,8 @@
     <IsPackable>true</IsPackable>
 
     <PackageId>GTABridge.VC</PackageId>
-    <Title>GTABridge para GTA Vice City 1.0 EN</Title>
-    <Description>SDK en C# para crear plugins de GTA Vice City 1.0 EN (wrapper de plugin-sdk). Incluye GTABridge.dll, el target Deploy y las dependencias de runtime (EasyHook y System.*) para que un mod solo tenga que declarar un PackageReference.</Description>
+    <Title>GTABridge for GTA Vice City 1.0 EN</Title>
+    <Description>C# SDK for writing GTA Vice City 1.0 EN plugins (plugin-sdk wrapper). Includes GTABridge.dll, the Deploy target and the runtime dependencies (EasyHook and System.*) so a mod only has to declare a PackageReference.</Description>
     <Authors>ete-okkk</Authors>
     <Copyright>Copyright (c) 2020 Zeyad A. and GTABridge contributors</Copyright>
     <PackageTags>gta;gta-vc;vice-city;modding;plugin-sdk;sdk;hook</PackageTags>

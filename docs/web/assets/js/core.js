@@ -9,23 +9,90 @@
      que `Docs` sea un global real (no basta con la variable local). */
   var Docs = (window.Docs = window.GTABridgeDocs = window.GTABridgeDocs || {});
 
-  Docs.version = '0.1.0';
+  Docs.version = '0.2.0';
+
+  /* Idioma de la página. Lo fija build-static.js en cada HTML con
+     window.GTABRIDGE_LANG; en la SPA antigua se deduce de <html lang>. */
+  Docs.lang = (function () {
+    var lang = window.GTABRIDGE_LANG;
+    if (!lang && document.documentElement && document.documentElement.lang) {
+      lang = document.documentElement.lang;
+    }
+    return String(lang || 'es').toLowerCase().slice(0, 2) === 'en' ? 'en' : 'es';
+  })();
+
+  /* Prefijo del idioma dentro del sitio: '' en la raíz y 'en/' en /en/. */
+  Docs.langPrefix = Docs.lang === 'en' ? 'en/' : '';
+  Docs.otherLang = Docs.lang === 'en' ? 'es' : 'en';
 
   /* Página que se muestra cuando la URL no lleva hash. Debe existir una página
      con este id (content/home.js); si no, app.js cae a la primera registrada. */
   Docs.homeId = 'home';
 
   /* Orden de los grupos en la barra lateral. Añade aquí los que necesites;
-     un grupo sin páginas no se muestra. */
-  Docs.groups = [
-    { id: 'inicio',     title: 'Inicio' },
-    { id: 'empezar',    title: 'Empezar' },
-    { id: 'guias',      title: 'Guías' },
-    { id: 'clases',     title: 'Referencia API' },
-    { id: 'referencia', title: 'Guías de subsistema' },
-    { id: 'recetas',    title: 'Recetas y snippets' },
-    { id: 'internals',  title: 'Internals' }
-  ];
+     un grupo sin páginas no se muestra. Los ids no se traducen: son la clave
+     que comparten las páginas de ambos idiomas. */
+  var GROUPS = {
+    es: [
+      { id: 'inicio',     title: 'Inicio' },
+      { id: 'empezar',    title: 'Empezar' },
+      { id: 'guias',      title: 'Guías' },
+      { id: 'clases',     title: 'Referencia API' },
+      { id: 'referencia', title: 'Guías de subsistema' },
+      { id: 'recetas',    title: 'Recetas y snippets' },
+      { id: 'internals',  title: 'Internals' }
+    ],
+    en: [
+      { id: 'inicio',     title: 'Home' },
+      { id: 'empezar',    title: 'Getting started' },
+      { id: 'guias',      title: 'Guides' },
+      { id: 'clases',     title: 'API reference' },
+      { id: 'referencia', title: 'Subsystem guides' },
+      { id: 'recetas',    title: 'Recipes and snippets' },
+      { id: 'internals',  title: 'Internals' }
+    ]
+  };
+
+  Docs.groups = GROUPS[Docs.lang];
+
+  /* Textos del armazón (shell, navegación y búsqueda). El contenido de cada
+     página vive en content/ (español) y content/en/ (inglés). */
+  Docs.ui = {
+    es: {
+      menu: 'Mostrar u ocultar menú',
+      docs: 'Documentación',
+      nav: 'Navegación',
+      search: 'Buscar clases, funciones, guías…',
+      searchAria: 'Buscar',
+      ai: 'Documentación en texto para IA: índice en llms.txt. Versión Markdown de esta página: ',
+      noscript: 'Esta página es estática: el contenido se puede leer sin JavaScript. La búsqueda y el filtro de la referencia API necesitan JavaScript.',
+      copy: 'Copiar',
+      copied: '¡Copiado!',
+      noResults: 'Sin resultados',
+      markdown: 'Ver esta página como Markdown',
+      noPages: 'Sin páginas',
+      register: 'Registra páginas con',
+      langSwitch: 'English',
+      langSwitchAria: 'Ver esta página en inglés'
+    },
+    en: {
+      menu: 'Show or hide menu',
+      docs: 'Documentation',
+      nav: 'Navigation',
+      search: 'Search classes, functions, guides…',
+      searchAria: 'Search',
+      ai: 'Documentation as text for AI: index in llms.txt. Markdown version of this page: ',
+      noscript: 'This page is static: the content can be read without JavaScript. Search and the API reference filter need JavaScript.',
+      copy: 'Copy',
+      copied: 'Copied!',
+      noResults: 'No results',
+      markdown: 'View this page as Markdown',
+      noPages: 'No pages',
+      register: 'Register pages with',
+      langSwitch: 'Español',
+      langSwitchAria: 'View this page in Spanish'
+    }
+  }[Docs.lang];
 
   Docs.pages = [];
 
@@ -43,6 +110,11 @@
   Docs.page = function (p) {
     if (!p || !p.id) throw new Error('GTABridgeDocs.page: falta "id"');
     if (!p.title) throw new Error('GTABridgeDocs.page(' + p.id + '): falta "title"');
+    if (!p.lang) p.lang = Docs.lang;
+    if (p.lang !== Docs.lang) {
+      throw new Error('GTABridgeDocs.page(' + p.id + '): lang "' + p.lang +
+        '" no coincide con la página "' + Docs.lang + '"');
+    }
     Docs.pages.push(p);
     return p;
   };

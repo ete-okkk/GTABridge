@@ -1,15 +1,15 @@
 <Project>
   <!--
-    Copia este archivo a `local.props` (mismo directorio, no se versiona) y pon la
-    ruta de tu carpeta de plugins: la que contiene GTABridge.dll.
+    Copy this file to `local.props` (same directory, not versioned) and set the
+    path to your plugins folder: the one containing GTABridge.dll.
 
-    Ejemplo (Windows):
-      <GTABRIDGE_GAME_FOLDER>D:\Juegos\GTA Vice City\GTABridge</GTABRIDGE_GAME_FOLDER>
+    Example (Windows):
+      <GTABRIDGE_GAME_FOLDER>D:\Games\GTA Vice City\GTABridge</GTABRIDGE_GAME_FOLDER>
 
-    Alternativa sin crear el archivo: variable de entorno GTABRIDGE_GAME_FOLDER.
+    Alternative without creating the file: the GTABRIDGE_GAME_FOLDER environment variable.
 
-    Ojo: es la carpeta de PLUGINS (dentro del juego), no la raiz donde esta gta-vc.exe.
-    Es la misma carpeta que se pasa como `GameFolder` a los target `Deploy`.
+    Note: it is the PLUGINS folder (inside the game), not the root where gta-vc.exe lives.
+    It is the same folder passed as `GameFolder` to the `Deploy` targets.
   -->
   <PropertyGroup>
     <GTABRIDGE_GAME_FOLDER></GTABRIDGE_GAME_FOLDER>

@@ -173,5 +173,30 @@ namespace GTABridge.Studio
         public static string ErrorPrefix => Localization.T("ErrorPrefix");
         public static string Yes => Localization.T("Yes");
         public static string No => Localization.T("No");
+
+        public static string CatalogError => Localization.T("CatalogError");
+        public static string CatalogErrorHint => Localization.T("CatalogErrorHint");
+        public static string Creating => Localization.T("Creating");
+        public static string AdminRetryTitle => Localization.T("AdminRetryTitle");
+        public static string AdminRetry => Localization.T("AdminRetry");
+        public static string UnknownVersion => Localization.T("UnknownVersion");
+        public static string PluginCreatedLog => Localization.T("PluginCreatedLog");
+        public static string CreatedLabel => Localization.T("CreatedLabel");
+        public static string CreatedMessage => Localization.T("CreatedMessage");
+        public static string LaunchFailed => Localization.T("LaunchFailed");
+        public static string RelaunchAdminFailed => Localization.T("RelaunchAdminFailed");
+        public static string ToggleOn => Localization.T("ToggleOn");
+        public static string ToggleOff => Localization.T("ToggleOff");
+        public static string ToggleGameClosed => Localization.T("ToggleGameClosed");
+        public static string ToggleApplyOnStart => Localization.T("ToggleApplyOnStart");
+        public static string CatalogCached => Localization.T("CatalogCached");
+        public static string FolderNotEmpty => Localization.T("FolderNotEmpty");
+        public static string ContinueAnyway => Localization.T("ContinueAnyway");
+        public static string PermissionsChoices => Localization.T("PermissionsChoices");
+
+        public static string Format(string key, params object[] args)
+        {
+            return Localization.Format(key, args);
+        }
     }
 }

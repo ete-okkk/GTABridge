@@ -60,7 +60,7 @@ jobs:
           # api-data.js es generado y no se commitea; la instantanea de referencia es api.json.
           # --ignore-cr-at-eol: el contenido es lo que importa. Con .gitattributes los
           # generados son siempre LF, pero asi el paso no depende de core.autocrlf.
-          git diff --quiet --ignore-cr-at-eol -- docs/web/api.json
+          git diff --quiet --ignore-cr-at-eol -- docs/web/api.json docs/web/api.en.json
           if ($LASTEXITCODE -ne 0) {
             Write-Host "La referencia API no esta regenerada:" -ForegroundColor Red
             git --no-pager diff --stat --ignore-cr-at-eol -- docs/web
@@ -70,12 +70,13 @@ jobs:
           # commitea, pero se genera aqui para validar el pipeline y para que viaje en
           # el artifact api-site. build-static.js llama antes a gen-text.js.
           node docs/web/tools/build-static.js
+          node docs/web/tools/check-i18n.js --strict
           # index.html si se commitea (para abrir un clon sin construir): comprueba que
           # la portada generada coincide con content/home.js y tools/shell.html.
-          git diff --quiet --ignore-cr-at-eol -- docs/web/index.html
+          git diff --quiet --ignore-cr-at-eol -- docs/web/index.html docs/web/en/index.html
           if ($LASTEXITCODE -ne 0) {
             Write-Host "La portada generada no esta al dia: corre build-static.js" -ForegroundColor Red
-            git --no-pager diff --stat --ignore-cr-at-eol -- docs/web/index.html
+            git --no-pager diff --stat --ignore-cr-at-eol -- docs/web/index.html docs/web/en/index.html
             exit 1
           }
 

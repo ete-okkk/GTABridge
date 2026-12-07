@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="{{LANG}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,24 +8,28 @@
   <meta name="theme-color" content="#0e1517">
   <link rel="canonical" href="{{CANONICAL}}">
   <link rel="alternate" type="text/markdown" href="{{MARKDOWN}}">
+  <link rel="alternate" hreflang="es" href="{{ALT_ES}}">
+  <link rel="alternate" hreflang="en" href="{{ALT_EN}}">
+  <link rel="alternate" hreflang="x-default" href="{{ALT_ES}}">
   <link rel="stylesheet" href="{{REL}}assets/css/fonts.css">
   <link rel="stylesheet" href="{{REL}}assets/css/style.css">
 </head>
 <body{{BODY_ATTR}}>
   <!-- Directiva para agentes: el índice está en llms.txt y esta misma página
        tiene una versión Markdown. Va oculta para humanos. -->
-  <a class="sr-only" href="{{LLMS}}">Documentación en texto para IA: índice en llms.txt. Versión Markdown de esta página: {{MARKDOWN}}</a>
+  <a class="sr-only" href="{{LLMS}}">{{UI_AI}}{{MARKDOWN}}</a>
 
   <header class="topbar" data-markdown-ignore>
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Mostrar u ocultar menú">☰</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="{{UI_MENU}}">☰</button>
     <a class="brand" href="{{REL}}">
       <span class="brand-mark">GTA<span class="accent">Bridge</span></span>
-      <span class="brand-sub">Documentación</span>
+      <span class="brand-sub">{{UI_DOCS}}</span>
     </a>
     <div class="search">
-      <input id="searchInput" type="search" placeholder="Buscar clases, funciones, guías…" autocomplete="off" spellcheck="false" aria-label="Buscar">
+      <input id="searchInput" type="search" placeholder="{{UI_SEARCH}}" autocomplete="off" spellcheck="false" aria-label="{{UI_SEARCH_ARIA}}">
       <div class="search-results" id="searchResults" hidden></div>
     </div>
+    <a class="topbar-link lang-switch" id="langSwitch" href="{{LANG_SWITCH}}" hreflang="{{OTHER_LANG}}" aria-label="{{UI_LANG_SWITCH_ARIA}}">{{UI_LANG_SWITCH}}</a>
     <a class="topbar-link" href="https://github.com/ete-okkk/GTABridge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
   </header>
 
@@ -35,25 +39,30 @@
          devuelve la barra a la izquierda con `order`. -->
     <main class="content" id="content" role="main">{{CONTENT}}</main>
     <aside class="sidebar" id="sidebar" data-markdown-ignore>
-      <nav id="nav" aria-label="Navegación">{{NAV}}</nav>
+      <nav id="nav" aria-label="{{UI_NAV}}">{{NAV}}</nav>
     </aside>
   </div>
 
   <noscript>
-    <p style="padding:24px">Esta página es estática: el contenido se puede leer sin JavaScript. La búsqueda y el filtro de la referencia API necesitan JavaScript.</p>
+    <p style="padding:24px">{{UI_NOSCRIPT}}</p>
   </noscript>
 
   <script>
-    /* build-static.js rellena estos dos valores en cada página. En la portada
-       GTABRIDGE_BASE es ''; en /quickstart/ es '../'; en /api/CFont/ es '../../'. */
+    /* build-static.js rellena estos valores en cada página. En la portada
+       GTABRIDGE_BASE es ''; en /quickstart/ es '../'; en /api/CFont/ es '../../';
+       en /en/quickstart/ es '../../'. */
     window.GTABRIDGE_STATIC = {{STATIC_JSON}};
     window.GTABRIDGE_BASE = {{REL_JSON}};
+    window.GTABRIDGE_LANG = {{LANG_JSON}};
+    window.GTABRIDGE_LANG_PAIR = {{LANG_PAIR_JSON}};
   </script>
 
   <!-- =================================================================
        Carga de contenido. Cada página se registra con GTABridgeDocs.page({...}).
-       Para añadir una página nueva: crea el fichero en content/ y añade aquí
-       su <script>. El orden de los scripts no importa (app.js va el último).
+       Para añadir una página nueva: crea el fichero en content/ (español) y en
+       content/en/ (inglés), y añade su <script> en el bloque de su idioma.
+       build-static.js y gen-text.js eligen el bloque que toca. El orden de los
+       scripts no importa (app.js va el último).
        Este fichero es la plantilla: no edites index.html, que se genera con
        tools/build-static.js.
        ================================================================= -->
@@ -61,10 +70,11 @@
   <script src="{{REL}}assets/js/highlight.js"></script>
 
   <!-- Referencia API generada (clases, structs, enums). Regenerar con:
-       node docs/web/tools/gen-api.js  -->
-  <script src="{{REL}}content/api-data.js"></script>
+       node docs/web/tools/gen-api.js  (api-data.js y api-data.en.js) -->
+  <script src="{{REL}}content/{{API_DATA}}"></script>
   <script src="{{REL}}assets/js/api.js"></script>
 
+  <!-- lang:es -->
   <!-- Inicio -->
   <script src="{{REL}}content/home.js"></script>
 
@@ -105,6 +115,42 @@
   <!-- Internals / gotchas -->
   <script src="{{REL}}content/gotchas.js"></script>
   <script src="{{REL}}content/glosario.js"></script>
+  <!-- /lang:es -->
+
+  <!-- lang:en -->
+  <!-- Traducidas hasta ahora. La lista crece con cada lote; check-i18n.js
+       compara los ids de ambos bloques. -->
+  <script src="{{REL}}content/en/home.js"></script>
+  <script src="{{REL}}content/en/quickstart.js"></script>
+  <script src="{{REL}}content/en/plantilla-proyecto.js"></script>
+  <script src="{{REL}}content/en/arquitectura.js"></script>
+  <script src="{{REL}}content/en/tutorial-plugin.js"></script>
+  <script src="{{REL}}content/en/guia-hooks.js"></script>
+  <script src="{{REL}}content/en/guia-eventos.js"></script>
+  <script src="{{REL}}content/en/guia-despliegue.js"></script>
+  <script src="{{REL}}content/en/guia-d3d8.js"></script>
+  <script src="{{REL}}content/en/guia-migracion.js"></script>
+  <script src="{{REL}}content/en/recomendaciones.js"></script>
+  <script src="{{REL}}content/en/studio.js"></script>
+  <script src="{{REL}}content/en/ref-vicecity.js"></script>
+  <script src="{{REL}}content/en/ref-entidades.js"></script>
+  <script src="{{REL}}content/en/ref-mundo.js"></script>
+  <script src="{{REL}}content/en/ref-scripting.js"></script>
+  <script src="{{REL}}content/en/ref-comandos.js"></script>
+  <script src="{{REL}}content/en/ref-dibujo.js"></script>
+  <script src="{{REL}}content/en/ref-input.js"></script>
+  <script src="{{REL}}content/en/coordenadas.js"></script>
+  <script src="{{REL}}content/en/ref-teclas.js"></script>
+  <script src="{{REL}}content/en/recetas-vehiculos.js"></script>
+  <script src="{{REL}}content/en/recetas-hud.js"></script>
+  <script src="{{REL}}content/en/recetas-scripting.js"></script>
+  <script src="{{REL}}content/en/recetas-jugador.js"></script>
+  <script src="{{REL}}content/en/recetas-teclado.js"></script>
+  <script src="{{REL}}content/en/recetas-entidades.js"></script>
+  <script src="{{REL}}content/en/recetas-personaje.js"></script>
+  <script src="{{REL}}content/en/gotchas.js"></script>
+  <script src="{{REL}}content/en/glosario.js"></script>
+  <!-- /lang:en -->
 
   <script src="{{REL}}assets/js/app.js"></script>
 </body>

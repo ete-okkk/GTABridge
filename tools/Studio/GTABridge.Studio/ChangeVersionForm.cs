@@ -185,7 +185,7 @@ namespace GTABridge.Studio
 
             _loading = true;
             _reload.Enabled = false;
-            _status.Text = "Consultando nuget.org...";
+            _status.Text = Strings.CheckingUpdates;
 
             try
             {
@@ -202,7 +202,7 @@ namespace GTABridge.Studio
 
                 _status.Text = !string.IsNullOrWhiteSpace(result.Warning)
                     ? result.Warning
-                    : (result.FromCache ? "Catálogo cargado de la caché." : string.Empty);
+                    : (result.FromCache ? Strings.CatalogCached : string.Empty);
             }
             catch (Exception ex)
             {

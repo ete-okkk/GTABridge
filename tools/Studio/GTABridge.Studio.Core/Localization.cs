@@ -259,7 +259,52 @@ namespace GTABridge.Studio.Core
                 { "FolderWithOneCsproj", new[] { "Carpeta que contiene un unico .csproj", "Folder containing a single .csproj" } },
                 { "ErrorPrefix", new[] { "ERROR: ", "ERROR: " } },
                 { "Yes", new[] { "Sí", "Yes" } },
-                { "No", new[] { "No", "No" } }
+                { "No", new[] { "No", "No" } },
+
+                // Textos que antes estaban incrustados en los formularios.
+                { "CatalogError", new[] {
+                    "No se pudo cargar el catálogo de versiones: ",
+                    "Could not load the version catalog: " } },
+                { "CatalogErrorHint", new[] {
+                    " Escribe una versión a mano si lo necesitas.",
+                    " Type a version manually if you need to." } },
+                { "Creating", new[] { "Creando '{0}'...", "Creating '{0}'..." } },
+                { "AdminRetryTitle", new[] { "Permisos", "Permissions" } },
+                { "AdminRetry", new[] {
+                    "¿Quieres reintentar como administrador?",
+                    "Do you want to retry as administrator?" } },
+                { "UnknownVersion", new[] { "(desconocida)", "(unknown)" } },
+                { "PluginCreatedLog", new[] {
+                    "Plugin creado en {0} s. Versión resuelta: {1}",
+                    "Plugin created in {0} s. Resolved version: {1}" } },
+                { "CreatedLabel", new[] { "Creado: {0} ({1})", "Created: {0} ({1})" } },
+                { "CreatedMessage", new[] {
+                    "Plugin '{0}' creado y desplegado.\n\nVersión fijada: {1}\nVersión resuelta: {2}\n\n",
+                    "Plugin '{0}' created and deployed.\n\nPinned version: {1}\nResolved version: {2}\n\n" } },
+                { "LaunchFailed", new[] { "No se pudo lanzar el juego: ", "Could not launch the game: " } },
+                { "RelaunchAdminFailed", new[] {
+                    "No se pudo reiniciar como administrador: ",
+                    "Could not restart as administrator: " } },
+                { "ToggleOn", new[] { " activado.", " enabled." } },
+                { "ToggleOff", new[] { " desactivado.", " disabled." } },
+                { "ToggleGameClosed", new[] {
+                    " Juego cerrado; arráncalo para aplicarlo.",
+                    " Game closed; start it to apply the change." } },
+                { "ToggleApplyOnStart", new[] {
+                    " Se aplicará al arrancar el juego.",
+                    " It will apply when the game starts." } },
+                { "CatalogCached", new[] {
+                    "Catálogo cargado de la caché.",
+                    "Catalog loaded from cache." } },
+                { "FolderNotEmpty", new[] {
+                    "La carpeta '{0}' ya existe y no está vacía.\nElige otra carpeta padre o vacíala antes de crear el plugin.",
+                    "The folder '{0}' already exists and is not empty.\nChoose another parent folder or empty it before creating the plugin." } },
+                { "ContinueAnyway", new[] {
+                    "\n\n¿Quieres continuar de todas formas?",
+                    "\n\nDo you want to continue anyway?" } },
+                { "PermissionsChoices", new[] {
+                    "Sí = reiniciar Studio como administrador\nNo = elegir otra carpeta del juego",
+                    "Yes = restart Studio as administrator\nNo = choose another game folder" } }
             };
 
         /// <summary>Todas las claves conocidas (para tests y diagnostico).</summary>

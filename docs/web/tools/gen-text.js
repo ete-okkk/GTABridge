@@ -36,19 +36,28 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const content = require('./content');
 
 const WEB = path.resolve(__dirname, '..');
 const ROOT = path.resolve(WEB, '..', '..');
-const OUT_DOCS = path.join(WEB, 'docs');
-const OUT_API = path.join(WEB, 'api');
-const OUT_FULL = path.join(WEB, 'llms-full.txt');
-const OUT_CORE = path.join(WEB, 'llms-core.txt');
-const OUT_LLMS = path.join(WEB, 'llms.txt');
+
+/* Idioma y rutas de salida de la ejecución actual. `run(lang)` los fija; el
+   resto de funciones los leen para no duplicar el generador. */
+let LANG = 'es';
+let L = null;
+let OUT_DIR = WEB;
+let OUT_DOCS = path.join(WEB, 'docs');
+let OUT_API = path.join(WEB, 'api');
+let OUT_FULL = path.join(WEB, 'llms-full.txt');
+let OUT_CORE = path.join(WEB, 'llms-core.txt');
+let OUT_LLMS = path.join(WEB, 'llms.txt');
 
 /* Raíz pública del sitio: se usa en los enlaces absolutos de llms.txt y
    llms-full.txt. Se puede sobreescribir para probar en otro alojamiento. */
 const BASE = (process.env.GTABRIDGE_DOCS_BASE || 'https://ete-okkk.github.io/GTABridge/')
   .replace(/\/*$/, '/');
+
+let BASE_LANG = BASE;
 
 /* Origen de las guías internas (docs/*.md) para que "Ver también" y las
    referencias que salen de la carpeta docs/ no se rompan al copiarlas. */
@@ -73,6 +82,308 @@ const LLMS_BUDGET = 50000;
    escriben en este orden y se recortan por presupuesto, así que lo primero es
    lo imprescindible. */
 const CORE_PAGES = ['gotchas', 'recetas-vehiculos', 'recetas-hud'];
+
+/* Textos fijos del generador en cada idioma. El contenido de las páginas sale
+   de content/ y content/en/; esto solo es el andamiaje (índices, directivas y
+   cabeceras de llms*.txt). */
+const T = {
+  es: {
+    apiReference: 'Referencia API',
+    inherits: 'hereda de',
+    size: 'tamaño',
+    source: 'fuente',
+    declaration: 'Declaración',
+    values: 'Valores',
+    name: 'Nombre',
+    value: 'Valor',
+    description: 'Descripción',
+    summaryTitle: 'Resumen de miembros',
+    member: 'Miembro',
+    type: 'Tipo',
+    parameter: 'Parámetro',
+    returns: 'Devuelve',
+    native: 'nativo',
+    inherited: 'Miembros heredados',
+    from: 'De',
+    continues: 'Este tema sigue en',
+    part: 'Parte',
+    of: 'de',
+    starts: 'Empieza en',
+    docContinues: 'Este documento sigue en',
+    directiveIndex: 'Índice de la documentación',
+    directiveMap: 'Mapa para agentes',
+    directiveHtml: 'Versión HTML',
+    apiIndexTitle: 'Referencia API',
+    apiIndexLead: function (n) {
+      return n + ' tipos públicos del SDK (clases, structs y enums). Este índice solo dice qué ' +
+        'existe, sin enlaces: cada tipo está en `api/<Tipo>.md`, con la firma, los parámetros y la ' +
+        'dirección nativa. Por ejemplo `api/CFont.md` o `api/CVehicle.md`.';
+    },
+    fullTitle: '# GTABridge — Documentación completa',
+    fullIntro: 'SDK .NET (net48, x86) para crear plugins y mods de **GTA Vice City 1.0 EN** en C#. ' +
+      'Envuelve las clases, funciones y estructuras reales del juego. Solo ese ejecutable: las ' +
+      'direcciones son absolutas y otro build crashea a propósito. GTA III y San Andreas están congelados.',
+    fullNote: 'Este fichero contiene toda la guía de la documentación en un solo texto. Es para ' +
+      'agentes con acceso al fichero (Cursor, Claude Code, un checkout del repo), no para el ' +
+      'lector de URL de un chat: ese corta el fichero. Para un chat, el mapa es {base}llms.txt ' +
+      'y cada página está en `{base}<id>.md`.',
+    coreTitle: '# GTABridge — lo esencial',
+    coreIntro: '> SDK .NET (net48, x86) para crear plugins y mods de **GTA Vice City 1.0 EN** en C#. ' +
+      'Envuelve las clases, funciones y estructuras reales del juego (los wrappers de ' +
+      '`GTABridge.ViceCity`) y añade una capa de comandos estilo Sanny (`GTABridge.Gameplay`). Solo ' +
+      'gta-vc.exe 1.0 EN: las direcciones son absolutas y otro build crashea a propósito.',
+    coreNote: 'Esto es un resumen para leer de una vez: las **reglas duras** que evitan crasheos y ' +
+      'las recetas más pedidas. No es toda la documentación.',
+    coreSanny: 'Si vienes de Sanny Builder: **no imites `CREATE_CAR`** con `CAutomobile`. `Car.Create` ' +
+      'elige la subclase nativa correcta según el `.ide`; crear el tipo equivocado revienta. Lo ' +
+      'mismo con `CVehicle.Create`, que despacha por `eVehicleType`.',
+    coreMap: 'Mapa completo: {base}llms.txt · una página: {base}<id>.md · un tipo: ' +
+      '{base}api/<Tipo>.md · todo junto (para agentes con fichero): {base}llms-full.txt',
+    coreUrls: 'Las URLs con `#` (`#/gotchas`) son rutas de la aplicación y pueden devolver el shell ' +
+      'vacío. Usa las rutas `<id>.md` de este mapa.',
+    coreHtml: 'Si tu lector no acepta `text/markdown` (algunos chats rechazan los `.md`), pide la ' +
+      'misma página en HTML: `{base}<id>/`. Este fichero es `text/plain` y se puede pegar ' +
+      'entero en la conversación; para un plugin completo, `{base}llms-pegado.txt` añade las ' +
+      'firmas de Ped, Car, Player, Game y armas.',
+    coreSkeletonTitle: '## Esqueleto de un plugin',
+    coreSkeletonIntro: 'Con la capa fácil, hereda de `Script`: el loader lo descubre solo y `Main()` corre ' +
+      'como una corrutina, un paso por frame (cada `yield return` espera).',
+    coreWaits: 'Esperas: `Wait.Until(condición)`, `Wait.While(condición)`, `Wait.Ms(milisegundos)`, ' +
+      '`Wait.Frames(n)`. Sin corrutina, hereda de `VCPlugin` y suscríbete a ' +
+      '**`VCPlugin.GameTicking`** (no a `GameEvents.GameTicking`, que no existe), o implementa ' +
+      '`IPlugin` (`OnTick`/`OnDraw`/`Shutdown`). Un `Script` se reinicia al cargar partida.',
+    coreModels: 'Modelos: `Model` cubre peds y vehículos (`Model.Infernus`); las armas son ' +
+      '`WeaponModel` (`WeaponModel.M4`, `WeaponModel.Colt45`, etc.) y también se cargan con ' +
+      '`Streaming.LoadModel` antes de `GiveWeapon`. `Ped` es un struct: comprueba `ped.Exists`, ' +
+      'no `!= null`; la salud es `Health` y la armadura `Armour` (no `Armor`).',
+    llmsTitle: '# GTABridge',
+    llmsIntro: '> SDK .NET (net48, x86) para crear plugins y mods de GTA Vice City 1.0 EN en C#. ' +
+      'Envuelve las clases, funciones y estructuras reales del juego. Solo gta-vc.exe 1.0 EN: las ' +
+      'direcciones son absolutas y otro build crashea a propósito. GTA III y San Andreas están congelados.',
+    llmsHowTitle: '## Cómo leer esta documentación',
+    llmsHowText: 'Este fichero es el mapa, no el contenido. Cada página tiene una URL `.../<id>.md` en ' +
+      'la misma ruta que su HTML: pide la que necesites. `llms-core.txt` es un resumen para cuando ' +
+      'solo puedes leer una URL; `llms-full.txt` es todo junto, para agentes con acceso al fichero.',
+    llmsTable: ['| Fichero | Tamaño | Para qué |', '| --- | --- | --- |'],
+    llmsCoreRow: '| `llms-core.txt` | {size} | Si solo puedes leer uno: qué es, las reglas duras, coches y HUD. |',
+    llmsPasteRow: '| `llms-pegado.txt` | 17 KB | Autocontenido para **pegar en el chat**: esqueleto, trampas y firmas de Ped, Car, Player, Game, armas y HUD. |',
+    llmsPageRow: '| `<id>.md` | 2–50 KB | Una página concreta (abajo, con su tamaño). |',
+    llmsApiRow: '| `api/<Tipo>.md` | 1–50 KB | Un tipo de la API: firmas, parámetros, offsets. |',
+    llmsApiIndexRow: '| `api/index.md` | {size} | Qué tipos existen (solo nombres). |',
+    llmsDocsRow: '| `docs/<fichero>.md` | 1–50 KB | Guías internas del repositorio, partidas si no caben. |',
+    llmsFullRow: '| `llms-full.txt` | {size} | Todo junto, para agentes con acceso al fichero. |',
+    llmsHash: 'Las URLs con `#` (`#/gotchas`) son rutas de la aplicación: usan JavaScript y pueden ' +
+      'devolver el shell vacío. Usa siempre las rutas `.md` de este mapa.',
+    llmsMarkdown: 'GitHub Pages sirve los `.md` como `text/markdown`. Si tu herramienta lo rechaza, la ' +
+      'misma página existe en HTML con barra final: `{base}<id>/`, y cada tipo en `' +
+      '{base}api/<Tipo>/`. Si no puedes navegar, pega `llms-pegado.txt` (17 KB, esqueleto,\n' +
+      'trampas y firmas de la API) o `llms-core.txt` (más corto).',
+    llmsApiTitle: '## Referencia API',
+    llmsApiCount: function (n) { return '- [' + n + ' tipos: índice](' + BASE_LANG + 'api/index.md)'; },
+    llmsApiJson: function (size) { return '- JSON completo (' + size + ', para herramientas): ' + BASE_LANG + 'api.json'; },
+    llmsApiCommon: 'Tipos de uso frecuente: ',
+    llmsApiSplit: function (n, list) {
+      return 'Los ' + n + ' tipos con más miembros (' + list + '…) van partidos en ' +
+        '`<Tipo>.md`, `<Tipo>-2.md`…, porque no caben en una lectura. La primera parte dice ' +
+        'cuál es la siguiente.';
+    },
+    llmsAllTypes: '### Todos los tipos',
+    llmsNotGenerated: '- (no generado en esta ejecución: falta api.json)',
+    llmsInternalTitle: '## Guías internas del repositorio',
+    llmsInternalText: 'Documentos de trabajo del repositorio, copiados tal cual y partidos si no caben en ' +
+      'una lectura.',
+    llmsOptional: '## Optional',
+    llmsRepo: '- [Repositorio](https://github.com/ete-okkk/GTABridge)',
+    llmsWeb: '- [Web navegable]({base})',
+    consoleTitle: 'GTABridge — documentación en texto',
+    consolePages: 'páginas',
+    consoleOfContent: 'de contenido',
+    consoleApi: 'api',
+    consoleTypes: 'tipos',
+    consoleOmitted: 'omitida',
+    consoleDocs: 'docs',
+    consoleGuides: 'guías internas',
+    consoleApiDir: 'api/ (446 tipos)',
+    consoleDocsDir: 'docs/ (copia)'
+  },
+  en: {
+    apiReference: 'API reference',
+    inherits: 'inherits from',
+    size: 'size',
+    source: 'source',
+    declaration: 'Declaration',
+    values: 'Values',
+    name: 'Name',
+    value: 'Value',
+    description: 'Description',
+    summaryTitle: 'Member summary',
+    member: 'Member',
+    type: 'Type',
+    parameter: 'Parameter',
+    returns: 'Returns',
+    native: 'native',
+    inherited: 'Inherited members',
+    from: 'From',
+    continues: 'This topic continues in',
+    part: 'Part',
+    of: 'of',
+    starts: 'Start at',
+    docContinues: 'This document continues in',
+    directiveIndex: 'Documentation index',
+    directiveMap: 'Map for agents',
+    directiveHtml: 'HTML version',
+    apiIndexTitle: 'API reference',
+    apiIndexLead: function (n) {
+      return n + ' public types in the SDK (classes, structs and enums). This index only lists what ' +
+        'exists, without links: each type is in `api/<Type>.md`, with its signature, parameters and ' +
+        'native address. For example `api/CFont.md` or `api/CVehicle.md`.';
+    },
+    fullTitle: '# GTABridge — Complete documentation',
+    fullIntro: '.NET SDK (net48, x86) for writing plugins and mods for **GTA Vice City 1.0 EN** in C#. ' +
+      'It wraps the real game classes, functions and structures. Only that executable: the ' +
+      'addresses are absolute and another build crashes on purpose. GTA III and San Andreas are frozen.',
+    fullNote: 'This file contains the whole documentation guide in a single text. It is for ' +
+      'agents with file access (Cursor, Claude Code, a repo checkout), not for a chat URL ' +
+      'reader: that one truncates the file. For a chat, the map is {base}llms.txt and each page ' +
+      'is at `{base}<id>.md`.',
+    coreTitle: '# GTABridge — the essentials',
+    coreIntro: '> .NET SDK (net48, x86) for writing plugins and mods for **GTA Vice City 1.0 EN** in C#. ' +
+      'It wraps the real game classes, functions and structures (the `GTABridge.ViceCity` wrappers) ' +
+      'and adds a Sanny-style command layer (`GTABridge.Gameplay`). Only gta-vc.exe 1.0 EN: the ' +
+      'addresses are absolute and another build crashes on purpose.',
+    coreNote: 'This is a one-read summary: the **hard rules** that prevent crashes and the most ' +
+      'requested recipes. It is not the whole documentation.',
+    coreSanny: 'Coming from Sanny Builder: **do not imitate `CREATE_CAR`** with `CAutomobile`. ' +
+      '`Car.Create` picks the correct native subclass from the `.ide`; creating the wrong type ' +
+      'crashes. The same goes for `CVehicle.Create`, which dispatches on `eVehicleType`.',
+    coreMap: 'Full map: {base}llms.txt · one page: {base}<id>.md · one type: ' +
+      '{base}api/<Type>.md · everything (for agents with file access): {base}llms-full.txt',
+    coreUrls: 'URLs with `#` (`#/gotchas`) are application routes and may return the empty shell. ' +
+      'Use the `<id>.md` routes in this map.',
+    coreHtml: 'If your reader does not accept `text/markdown` (some chats reject `.md` files), request ' +
+      'the same page as HTML: `{base}<id>/`. This file is `text/plain` and can be pasted whole ' +
+      'into the conversation; for a complete plugin, `{base}llms-pegado.txt` adds the ' +
+      'Ped, Car, Player, Game and weapon signatures.',
+    coreSkeletonTitle: '## Plugin skeleton',
+    coreSkeletonIntro: 'With the easy layer, inherit from `Script`: the loader discovers it and `Main()` ' +
+      'runs as a coroutine, one step per frame (each `yield return` waits).',
+    coreWaits: 'Waits: `Wait.Until(condition)`, `Wait.While(condition)`, `Wait.Ms(milliseconds)`, ' +
+      '`Wait.Frames(n)`. Without a coroutine, inherit from `VCPlugin` and subscribe to ' +
+      '**`VCPlugin.GameTicking`** (not `GameEvents.GameTicking`, which does not exist), or implement ' +
+      '`IPlugin` (`OnTick`/`OnDraw`/`Shutdown`). A `Script` restarts when a save is loaded.',
+    coreModels: 'Models: `Model` covers peds and vehicles (`Model.Infernus`); weapons are ' +
+      '`WeaponModel` (`WeaponModel.M4`, `WeaponModel.Colt45`, etc.) and are also loaded with ' +
+      '`Streaming.LoadModel` before `GiveWeapon`. `Ped` is a struct: check `ped.Exists`, not ' +
+      '`!= null`; health is `Health` and armour is `Armour` (not `Armor`).',
+    llmsTitle: '# GTABridge',
+    llmsIntro: '> .NET SDK (net48, x86) for writing plugins and mods for GTA Vice City 1.0 EN in C#. ' +
+      'It wraps the real game classes, functions and structures. Only gta-vc.exe 1.0 EN: the ' +
+      'addresses are absolute and another build crashes on purpose. GTA III and San Andreas are frozen.',
+    llmsHowTitle: '## How to read this documentation',
+    llmsHowText: 'This file is the map, not the content. Each page has a `.../<id>.md` URL at the same ' +
+      'path as its HTML: request the one you need. `llms-core.txt` is a summary for when you can ' +
+      'only read one URL; `llms-full.txt` is everything together, for agents with file access.',
+    llmsTable: ['| File | Size | Purpose |', '| --- | --- | --- |'],
+    llmsCoreRow: '| `llms-core.txt` | {size} | If you can only read one: what it is, hard rules, cars and HUD. |',
+    llmsPasteRow: '| `llms-pegado.txt` | 17 KB | Self-contained for **pasting into the chat**: skeleton, pitfalls, and Ped, Car, Player, Game, weapon and HUD signatures. |',
+    llmsPageRow: '| `<id>.md` | 2–50 KB | One specific page (below, with its size). |',
+    llmsApiRow: '| `api/<Type>.md` | 1–50 KB | One API type: signatures, parameters, offsets. |',
+    llmsApiIndexRow: '| `api/index.md` | {size} | Which types exist (names only). |',
+    llmsDocsRow: '| `docs/<file>.md` | 1–50 KB | Internal repository guides, split when needed. |',
+    llmsFullRow: '| `llms-full.txt` | {size} | Everything together, for agents with file access. |',
+    llmsHash: 'URLs with `#` (`#/gotchas`) are application routes: they use JavaScript and may return ' +
+      'the empty shell. Always use the `.md` routes in this map.',
+    llmsMarkdown: 'GitHub Pages serves `.md` as `text/markdown`. If your tool rejects that, the same ' +
+      'page exists as HTML with a trailing slash: `{base}<id>/`, and each type at ' +
+      '`{base}api/<Type>/`. If you cannot browse, paste `llms-pegado.txt` (17 KB, skeleton,\n' +
+      'pitfalls and API signatures) or `llms-core.txt` (shorter).',
+    llmsApiTitle: '## API reference',
+    llmsApiCount: function (n) { return '- [' + n + ' types: index](' + BASE_LANG + 'api/index.md)'; },
+    llmsApiJson: function (size) { return '- Full JSON (' + size + ', for tools): ' + BASE + 'api.en.json'; },
+    llmsApiCommon: 'Commonly used types: ',
+    llmsApiSplit: function (n, list) {
+      return 'The ' + n + ' types with the most members (' + list + '…) are split into ' +
+        '`<Type>.md`, `<Type>-2.md`…, because they do not fit in one read. The first part says ' +
+        'which one comes next.';
+    },
+    llmsAllTypes: '### All types',
+    llmsNotGenerated: '- (not generated in this run: api.json is missing)',
+    llmsInternalTitle: '## Internal repository guides',
+    llmsInternalText: 'Repository working documents, copied as-is and split when they do not fit in ' +
+      'one read.',
+    llmsOptional: '## Optional',
+    llmsRepo: '- [Repository](https://github.com/ete-okkk/GTABridge)',
+    llmsWeb: '- [Browsable site]({base}en/)',
+    consoleTitle: 'GTABridge — text documentation',
+    consolePages: 'pages',
+    consoleOfContent: 'of content',
+    consoleApi: 'api',
+    consoleTypes: 'types',
+    consoleOmitted: 'omitted',
+    consoleDocs: 'docs',
+    consoleGuides: 'internal guides',
+    consoleApiDir: 'api/ (446 types)',
+    consoleDocsDir: 'docs/ (copy)'
+  }
+};
+
+const SKELETON = {
+  es: [
+    'using System.Collections;              // IEnumerator',
+    'using System.Windows.Forms;            // Keys',
+    'using GTABridge;                       // PluginInfo, Diagnostics',
+    'using GTABridge.Gameplay;              // Script, Wait, Streaming, Model, Car, Player, Blip',
+    '',
+    '[PluginInfo(Id = "SpawnCoche", Game = "VC")]',
+    'public sealed class SpawnCoche : Script',
+    '{',
+    '    protected override IEnumerator Main()',
+    '    {',
+    '        while (true)',
+    '        {',
+    '            // Teclas (heredadas de VCPlugin): IsKeyJustPressed, IsKeyPressed,',
+    '            // IsKeyJustReleased. Keys es System.Windows.Forms.Keys.',
+    '            yield return Wait.Until(() => IsKeyJustPressed(Keys.F5));',
+    '',
+    '            if (!Player.Local.IsPlaying) continue;   // menú, carga, muerte',
+    '',
+    '            yield return Streaming.LoadModel(Model.Infernus);  // reintenta cada frame',
+    '            Car coche = Car.Create(Model.Infernus, Player.Local.Position, 90f);',
+    '            coche.SetColors(1, 1);',
+    '            Blip.AddForCar(coche, BlipColor.Yellow);',
+    '        }',
+    '    }',
+    '}'
+  ],
+  en: [
+    'using System.Collections;              // IEnumerator',
+    'using System.Windows.Forms;            // Keys',
+    'using GTABridge;                       // PluginInfo, Diagnostics',
+    'using GTABridge.Gameplay;              // Script, Wait, Streaming, Model, Car, Player, Blip',
+    '',
+    '[PluginInfo(Id = "SpawnCar", Game = "VC")]',
+    'public sealed class SpawnCar : Script',
+    '{',
+    '    protected override IEnumerator Main()',
+    '    {',
+    '        while (true)',
+    '        {',
+    '            // Keys (inherited from VCPlugin): IsKeyJustPressed, IsKeyPressed,',
+    '            // IsKeyJustReleased. Keys is System.Windows.Forms.Keys.',
+    '            yield return Wait.Until(() => IsKeyJustPressed(Keys.F5));',
+    '',
+    '            if (!Player.Local.IsPlaying) continue;   // menu, loading, death',
+    '',
+    '            yield return Streaming.LoadModel(Model.Infernus);  // retries every frame',
+    '            Car car = Car.Create(Model.Infernus, Player.Local.Position, 90f);',
+    '            car.SetColors(1, 1);',
+    '            Blip.AddForCar(car, BlipColor.Yellow);',
+    '        }',
+    '    }',
+    '}'
+  ]
+};
+
 
 /* ------------------------------------------------------------------ utils */
 
@@ -111,12 +422,14 @@ function removeLegacy() {
   if (fs.existsSync(legacy)) fs.rmSync(legacy, { recursive: true, force: true });
 }
 
-/* Borra los .md generados en la raíz (index.md, quickstart.md…) sin tocar el
-   README. Si una página desaparece, no debe quedar su .md de la vez anterior. */
-function clearRootMarkdown() {
-  for (const f of fs.readdirSync(WEB)) {
+/* Borra los .md generados en la raíz del idioma (index.md, quickstart.md…)
+   sin tocar el README. Si una página desaparece, no debe quedar su .md de la
+   vez anterior. */
+function clearRootMarkdown(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) {
     if (/\.md$/i.test(f) && f.toLowerCase() !== 'readme.md') {
-      fs.unlinkSync(path.join(WEB, f));
+      fs.unlinkSync(path.join(dir, f));
     }
   }
 }
@@ -564,7 +877,9 @@ function makeConverter(resolveLink) {
   function renderCallout(node) {
     const cls = (node.attrs.class || '').split(/\s+/);
     const kind = cls.filter(function (c) { return c && c !== 'callout'; })[0] || 'info';
-    const label = { info: 'Nota', tip: 'Consejo', warn: 'Aviso', danger: 'Cuidado' }[kind] || kind;
+    const label = (LANG === 'en'
+      ? { info: 'Note', tip: 'Tip', warn: 'Warning', danger: 'Caution' }
+      : { info: 'Nota', tip: 'Consejo', warn: 'Aviso', danger: 'Cuidado' })[kind] || kind;
     const titleNode = (node.children || []).find(function (c) { return c.tag === 'span' && hasClass(c, 'callout-title'); });
     const title = titleNode ? inlineOf(titleNode) : '';
     const rest = { tag: 'div', attrs: {}, children: (node.children || []).filter(function (c) { return c !== titleNode; }) };
@@ -631,14 +946,8 @@ function tidy(md) {
 /* ------------------------------------------------- carga de content/*.js */
 
 function contentFiles(indexHtml) {
-  const files = [];
-  const re = /<script\s+src="(?:\{\{REL\}\})?(content\/[^"]+\.js)"/g;
-  let m;
-  while ((m = re.exec(indexHtml))) {
-    if (m[1] === 'content/api-data.js') continue;
-    files.push(m[1]);
-  }
-  return files;
+  /* La lista vive en los bloques <!-- lang:xx --> de shell.html. */
+  return content.contentFiles(indexHtml, LANG);
 }
 
 function loadPages() {
@@ -658,10 +967,18 @@ function loadPages() {
      genera). Así el generador de texto no depende de una salida. */
   global.GTABridgeDocs = undefined;
   global.Docs = undefined;
+  global.GTABRIDGE_LANG = LANG;
+  global.GTABRIDGE_STATIC = '';
+  global.GTABRIDGE_BASE = '';
   const shell = read(path.join(WEB, 'tools', 'shell.html'));
   const files = contentFiles(shell);
   const run = function (file) {
-    vm.runInThisContext(read(path.join(WEB, file)), { filename: path.join(WEB, file) });
+    const full = path.join(WEB, file);
+    if (!fs.existsSync(full)) {
+      console.warn('  aviso: falta ' + file + ' (página sin traducir)');
+      return;
+    }
+    vm.runInThisContext(read(full), { filename: full });
   };
   run('assets/js/core.js');
   for (const f of files) run(f);
@@ -682,26 +999,34 @@ function loadPages() {
 
 /* -------------------------------------------------------- referencia API */
 
-function loadApi() {
-  const file = path.join(WEB, 'api.json');
+function loadApi(lang) {
+  const file = path.join(WEB, lang === 'en' ? 'api.en.json' : 'api.json');
   if (!fs.existsSync(file)) {
-    console.warn('  aviso: falta docs/web/api.json; se omite la referencia API');
+    console.warn('  aviso: falta docs/web/' + path.basename(file) + '; se omite la referencia API');
     return null;
   }
   return JSON.parse(read(file));
 }
 
 const KIND_LABEL = {
-  'class': 'clase', 'struct': 'struct', 'enum': 'enum', 'interface': 'interfaz',
-  'constructor': 'constructor', 'method': 'método', 'property': 'propiedad',
-  'field': 'campo', 'event': 'evento', 'delegate': 'delegado'
+  es: {
+    'class': 'clase', 'struct': 'struct', 'enum': 'enum', 'interface': 'interfaz',
+    'constructor': 'constructor', 'method': 'método', 'property': 'propiedad',
+    'field': 'campo', 'event': 'evento', 'delegate': 'delegado'
+  },
+  en: {
+    'class': 'class', 'struct': 'struct', 'enum': 'enum', 'interface': 'interface',
+    'constructor': 'constructor', 'method': 'method', 'property': 'property',
+    'field': 'field', 'event': 'event', 'delegate': 'delegate'
+  }
 };
 
 function kindLabel(t) {
-  let base = KIND_LABEL[t.kind] || t.kind;
+  const labels = KIND_LABEL[LANG] || KIND_LABEL.es;
+  let base = labels[t.kind] || t.kind;
   if (t.kind === 'class') {
-    if (/\bstatic\b/.test(t.mods || '')) base = 'clase estática';
-    else if (/\babstract\b/.test(t.mods || '')) base = 'clase abstracta';
+    if (/\bstatic\b/.test(t.mods || '')) base = LANG === 'en' ? 'static class' : 'clase estática';
+    else if (/\babstract\b/.test(t.mods || '')) base = LANG === 'en' ? 'abstract class' : 'clase abstracta';
   }
   return base;
 }
@@ -743,6 +1068,7 @@ function baseName(t) {
 
 function renderApiType(t, byName) {
   const out = [];
+  const labels = KIND_LABEL[LANG] || KIND_LABEL.es;
   const kind = kindLabel(t);
   out.push('# ' + t.name + ' (' + kind + ')');
   out.push('');
@@ -752,26 +1078,26 @@ function renderApiType(t, byName) {
   const bn = baseName(t);
   if (bn) {
     const bt = byName[bn];
-    meta.push('hereda de ' + (bt ? '[' + bt.name + '](' + BASE + 'api/' + bt.id + '.md)' : '`' + bn + '`'));
+    meta.push(T[LANG].inherits + ' ' + (bt ? '[' + bt.name + '](' + BASE_LANG + 'api/' + bt.id + '.md)' : '`' + bn + '`'));
   }
-  if (t.size) meta.push('tamaño `' + t.size + '`');
-  if (t.file) meta.push('fuente `' + t.file + ':' + t.line + '`');
+  if (t.size) meta.push(T[LANG].size + ' `' + t.size + '`');
+  if (t.file) meta.push(T[LANG].source + ' `' + t.file + ':' + t.line + '`');
   out.push(meta.join(' · '));
   out.push('');
 
   if (t.summary) { out.push('> ' + plain(t.summary)); out.push(''); }
   if (t.remarks) { out.push(plain(t.remarks)); out.push(''); }
 
-  out.push('## Declaración');
+  out.push('## ' + T[LANG].declaration);
   out.push('');
   out.push(mdCode('csharp', declLine(t)));
   out.push('');
 
   if (t.kind === 'enum') {
     if (t.enumValues && t.enumValues.length) {
-      out.push('## Valores');
+      out.push('## ' + T[LANG].values);
       out.push('');
-      out.push('| Nombre | Valor | Descripción |');
+      out.push('| ' + T[LANG].name + ' | ' + T[LANG].value + ' | ' + T[LANG].description + ' |');
       out.push('| --- | --- | --- |');
       for (const v of t.enumValues) {
         let val = v.value || '';
@@ -788,12 +1114,12 @@ function renderApiType(t, byName) {
 
   const members = (t.members || []).filter(function (m) { return m.name; });
   if (members.length) {
-    out.push('## Resumen de miembros');
+    out.push('## ' + T[LANG].summaryTitle);
     out.push('');
-    out.push('| Miembro | Tipo | Descripción |');
+    out.push('| ' + T[LANG].member + ' | ' + T[LANG].type + ' | ' + T[LANG].description + ' |');
     out.push('| --- | --- | --- |');
     for (const m of members) {
-      out.push('| `' + mdCell(m.name) + '` | ' + mdCell(KIND_LABEL[m.kind] || m.kind) + ' | ' +
+      out.push('| `' + mdCell(m.name) + '` | ' + mdCell(labels[m.kind] || m.kind) + ' | ' +
         mdCell(truncate(m.summary, 110)) + ' |');
     }
     out.push('');
@@ -803,27 +1129,36 @@ function renderApiType(t, byName) {
      son acceso a campos (cientos en Ped/Car) y lo que se busca en la
      referencia suele ser la firma de un método. Así las firmas caen en la
      primera parte cuando el tipo se pagina. */
-  const sections = [
-    ['Constructores', 'constructor'],
-    ['Métodos', 'method'],
-    ['Propiedades', 'property'],
-    ['Campos', 'field'],
-    ['Eventos', 'event'],
-    ['Delegados', 'delegate']
-  ];
+  const sections = LANG === 'en'
+    ? [
+      ['Constructors', 'constructor'],
+      ['Methods', 'method'],
+      ['Properties', 'property'],
+      ['Fields', 'field'],
+      ['Events', 'event'],
+      ['Delegates', 'delegate']
+    ]
+    : [
+      ['Constructores', 'constructor'],
+      ['Métodos', 'method'],
+      ['Propiedades', 'property'],
+      ['Campos', 'field'],
+      ['Eventos', 'event'],
+      ['Delegados', 'delegate']
+    ];
   for (const [title, kindId] of sections) {
     const list = members.filter(function (m) { return m.kind === kindId; });
     if (!list.length) continue;
     out.push('## ' + title);
     out.push('');
     for (const m of list) {
-      out.push('### ' + m.name + ' (' + (KIND_LABEL[m.kind] || m.kind) + (m.isStatic ? ', static' : '') + ')');
+      out.push('### ' + m.name + ' (' + (labels[m.kind] || m.kind) + (m.isStatic ? ', static' : '') + ')');
       out.push('');
       if (m.sig) { out.push(mdCode('csharp', m.sig)); out.push(''); }
       if (m.summary) { out.push(plain(m.summary)); out.push(''); }
-      if (m.returnsDoc) { out.push('**Devuelve:** ' + plain(m.returnsDoc)); out.push(''); }
+      if (m.returnsDoc) { out.push('**' + T[LANG].returns + ':** ' + plain(m.returnsDoc)); out.push(''); }
       if (m.params && m.params.length) {
-        out.push('| Parámetro | Tipo | Descripción |');
+        out.push('| ' + T[LANG].parameter + ' | ' + T[LANG].type + ' | ' + T[LANG].description + ' |');
         out.push('| --- | --- | --- |');
         for (const p of m.params) {
           const mods = p.mods && p.mods.length ? p.mods.join(' ') + ' ' : '';
@@ -832,7 +1167,7 @@ function renderApiType(t, byName) {
         out.push('');
       }
       const extra = [];
-      if (m.addr) extra.push('nativo `' + m.addr + '`');
+      if (m.addr) extra.push(T[LANG].native + ' `' + m.addr + '`');
       if (m.offset) extra.push('offset `' + m.offset + '`');
       if (extra.length) { out.push(extra.join(' · ')); out.push(''); }
       if (m.note) { out.push('> ' + plain(m.note)); out.push(''); }
@@ -847,12 +1182,12 @@ function renderApiType(t, byName) {
     const bt2 = bn2 && byName[bn2];
     if (!bt2) break;
     const list = (bt2.members || []).filter(function (m) { return m.name; });
-    if (list.length) inherited.push('De [' + bt2.name + '](' + BASE + 'api/' + bt2.id + '.md): ' +
+    if (list.length) inherited.push(T[LANG].from + ' [' + bt2.name + '](' + BASE_LANG + 'api/' + bt2.id + '.md): ' +
       list.map(function (m) { return '`' + m.name + '`'; }).join(', '));
     cur = bt2;
   }
   if (inherited.length) {
-    out.push('## Miembros heredados');
+    out.push('## ' + T[LANG].inherited);
     out.push('');
     for (const line of inherited) out.push('- ' + line);
     out.push('');
@@ -868,16 +1203,18 @@ function renderApiType(t, byName) {
    /api/ ↔ /api/index.md y la portada ↔ /index.md. */
 function mdPath(p, part) {
   const suffix = part ? '-' + (part + 1) : '';
-  if (!p || p.id === 'home') return 'index' + suffix + '.md';
-  if (p.api) return (p.id === 'api-index' ? 'api/index' : 'api/' + p.id) + suffix + '.md';
-  return p.id + suffix + '.md';
+  const prefix = LANG === 'en' ? 'en/' : '';
+  if (!p || p.id === 'home') return prefix + 'index' + suffix + '.md';
+  if (p.api) return prefix + (p.id === 'api-index' ? 'api/index' : 'api/' + p.id) + suffix + '.md';
+  return prefix + p.id + suffix + '.md';
 }
 
 /* Ruta HTML de una página (con barra final, salvo la portada). */
 function pagePath(p) {
-  if (!p || p.id === 'home') return '';
-  if (p.api) return p.id === 'api-index' ? 'api/' : 'api/' + p.id + '/';
-  return p.id + '/';
+  const prefix = LANG === 'en' ? 'en/' : '';
+  if (!p || p.id === 'home') return prefix;
+  if (p.api) return prefix + (p.id === 'api-index' ? 'api/' : 'api/' + p.id + '/');
+  return prefix + p.id + '/';
 }
 
 /* Convierte un enlace interno de la web (`#/id`, `#/id@ancla`) en la URL
@@ -891,18 +1228,26 @@ function pageMdLinks(pageSet, apiSet) {
     if (h.charAt(0) !== '#') return h;
 
     const rest = h.slice(1).replace(/^\//, '');
-    if (!rest) return BASE + 'index.md';
+    if (!rest) return BASE_LANG + 'index.md';
 
     const bits = rest.split('@');
     const id = bits[0];
     const anchor = bits[1];
     let target = null;
+    let translated = true;
     if (id === 'home') target = 'index.md';
     else if (id === 'api-index') target = 'api/index.md';
     else if (apiSet.has(id)) target = 'api/' + id + '.md';
     else if (pageSet.has(id)) target = id + '.md';
+    else {
+      /* Una página aún sin traducir: el .md inglés no existe, pero el español
+         sí. El enlace apunta al español en vez de desaparecer. */
+      translated = false;
+      target = (apiSet.size && /^C[A-Z]/.test(id) ? 'api/' + id + '.md' : id + '.md');
+    }
     if (!target) return null;
-    return BASE + target + (anchor ? '#' + anchor.toLowerCase() : '');
+    const base = translated ? BASE_LANG : BASE;
+    return base + target + (anchor ? '#' + anchor.toLowerCase() : '');
   };
 }
 
@@ -912,9 +1257,9 @@ function mdDirective(p, htmlUrl) {
   const html = htmlUrl === undefined ? (p ? BASE + pagePath(p) : null) : htmlUrl;
   /* El primer enlace es un .md válido a propósito: algunos lectores muestrean
      el primer enlace de la página para comprobar que se puede seguir. */
-  const line = '> [Índice de la documentación](' + BASE + 'index.md) · ' +
-    '[Mapa para agentes](' + BASE + 'llms.txt)' +
-    (html ? ' · Versión HTML: ' + html : '') + '\n\n';
+  const line = '> [' + T[LANG].directiveIndex + '](' + BASE_LANG + 'index.md) · ' +
+    '[' + T[LANG].directiveMap + '](' + BASE_LANG + 'llms.txt)' +
+    (html ? ' · ' + T[LANG].directiveHtml + ': ' + html : '') + '\n\n';
   return line;
 }
 
@@ -940,26 +1285,37 @@ function demoteHeadings(md) {
 
 /* ------------------------------------------------------------------- main */
 
-function main() {
+function run(lang) {
+  LANG = lang;
+  const prefix = lang === 'en' ? 'en/' : '';
+  OUT_DIR = lang === 'en' ? path.join(WEB, 'en') : WEB;
+  OUT_DOCS = path.join(OUT_DIR, 'docs');
+  OUT_API = path.join(OUT_DIR, 'api');
+  OUT_FULL = path.join(OUT_DIR, 'llms-full.txt');
+  OUT_CORE = path.join(OUT_DIR, 'llms-core.txt');
+  OUT_LLMS = path.join(OUT_DIR, 'llms.txt');
+  BASE_LANG = BASE + prefix;
+
   const { pages, groups } = loadPages();
-  const api = loadApi();
+  const api = loadApi(lang);
 
   const pageSet = new Set(pages.map(function (p) { return p.id; }));
   const apiSet = new Set(api ? api.types.map(function (t) { return t.id; }) : []);
   const resolve = pageMdLinks(pageSet, apiSet);
   const mdAbs = makeConverter(resolve);
-  /* llms-core.txt vive en la raíz: allí los enlaces relativos funcionan y
-     ahorran ~40 caracteres por enlace, que es lo que le permite caber. */
+  /* llms-core.txt vive en la raíz del idioma: allí los enlaces relativos
+     funcionan y ahorran ~40 caracteres por enlace, que es lo que le permite
+     caber. */
   const mdCore = makeConverter(function (href) {
     const abs = resolve(href);
     if (!abs) return null;
     if (/^https?:/i.test(abs) || /^mailto:/i.test(abs)) return abs;
-    return abs.slice(BASE.length);
+    return abs.slice(BASE_LANG.length);
   });
 
   /* 1. Páginas de contenido → <id>.md en la raíz (home → index.md) */
-  removeLegacy();
-  clearRootMarkdown();
+  if (lang === 'es') removeLegacy();
+  clearRootMarkdown(OUT_DIR);
   clearMarkdown(OUT_API);
   const rendered = [];
   for (const p of pages) {
@@ -975,10 +1331,10 @@ function main() {
       const file = mdPath(p, i);
       let text = chunks[i];
       if (chunks.length > 1 && i === 0) {
-        text += '\n\n_(Este tema sigue en `' + mdPath(p, 1) + '`.)_';
+        text += '\n\n_(' + T[LANG].continues + ' `' + mdPath(p, 1) + '`.)_';
       } else if (i > 0) {
-        text = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de «' + p.title +
-          '». Empieza en `' + mdPath(p, 0) + '`.)_\n\n' + text;
+        text = '_(' + T[LANG].part + ' ' + (i + 1) + ' ' + T[LANG].of + ' ' + chunks.length +
+          ' ' + T[LANG].of + ' «' + p.title + '». ' + T[LANG].starts + ' `' + mdPath(p, 0) + '`.)_\n\n' + text;
       }
       text = mdDirective(p) + text;
       if (sizeOf(text) > FETCH_BUDGET) {
@@ -1004,10 +1360,11 @@ function main() {
         const file = t.id + (i === 0 ? '' : '-' + (i + 1)) + '.md';
         let text = chunks[i];
         if (chunks.length > 1 && i === 0) {
-          text += '\n\n_(Sigue en ' + BASE + 'api/' + t.id + '-2.md.)_';
+          text += '\n\n_(' + T[LANG].continues + ' ' + BASE_LANG + 'api/' + t.id + '-2.md.)_';
         } else if (i > 0) {
-          text = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de `' + t.name +
-            '`. Empieza en ' + BASE + 'api/' + t.id + '.md.)_\n\n' + text;
+          text = '_(' + T[LANG].part + ' ' + (i + 1) + ' ' + T[LANG].of + ' ' + chunks.length +
+            ' ' + T[LANG].of + ' `' + t.name + '`. ' + T[LANG].starts + ' ' +
+            BASE_LANG + 'api/' + t.id + '.md.)_\n\n' + text;
         }
         text = mdDirective({ id: t.id, api: true }) + text;
         write(path.join(OUT_API, file), text);
@@ -1022,12 +1379,9 @@ function main() {
        de URL lo entrega entero. El resumen y los miembros están en
        api/<Tipo>.md. */
     const idx = [];
-    idx.push('# Referencia API');
+    idx.push('# ' + T[LANG].apiIndexTitle);
     idx.push('');
-    idx.push('> ' + api.types.length + ' tipos públicos del SDK (clases, structs y enums). Este ' +
-      'índice solo dice qué existe, sin enlaces: cada tipo está en `api/<Tipo>.md`, con la ' +
-      'firma, los parámetros y la dirección nativa. Por ejemplo `api/CFont.md` o ' +
-      '`api/CVehicle.md`.');
+    idx.push('> ' + T[LANG].apiIndexLead(api.types.length));
     idx.push('');
     for (const ns of Object.keys(byNs).sort()) {
       idx.push('## ' + ns + ' (' + byNs[ns].length + ')');
@@ -1045,16 +1399,18 @@ function main() {
   }
 
   /* 3. Guías internas del repo → docs/<fichero>.md */
-  const docsDir = path.join(ROOT, 'docs');
+  const docsDir = path.join(ROOT, 'docs', lang === 'en' ? 'en' : '');
   clearMarkdown(OUT_DOCS);
-  const docsFiles = fs.readdirSync(docsDir).filter(function (f) { return /\.md$/i.test(f); }).sort();
+  const docsFiles = fs.existsSync(docsDir)
+    ? fs.readdirSync(docsDir).filter(function (f) { return /\.md$/i.test(f); }).sort()
+    : [];
   const docsIndex = [];
   for (const f of docsFiles) {
     let text = read(path.join(docsDir, f));
     /* Los enlaces que salen de docs/ (PLAN.md, TASKS.md, AGENTS.md) apuntan al
        repositorio. Los .md que sí se copian se enlazan en el espejo. */
     text = text.replace(/\]\(\.\.\/([A-Za-z0-9_.\-]+)\)/g, '](' + REPO_BLOB + '$1)');
-    text = text.replace(/\]\(([A-Za-z0-9_.\-]+\.md)\)/g, '](' + BASE + 'docs/$1)');
+    text = text.replace(/\]\(([A-Za-z0-9_.\-]+\.md)\)/g, '](' + BASE_LANG + 'docs/$1)');
     /* Los enlaces a ficheros que no se copian (coverage.json, imágenes) se
        apuntan al repositorio, igual que los que salen de docs/. */
     text = text.replace(
@@ -1067,10 +1423,11 @@ function main() {
       const file = base + (i === 0 ? '' : '-' + (i + 1)) + '.md';
       let part = chunks[i];
       if (chunks.length > 1 && i === 0) {
-        part += '\n\n_(Este documento sigue en ' + BASE + 'docs/' + base + '-2.md.)_';
+        part += '\n\n_(' + T[LANG].docContinues + ' ' + BASE_LANG + 'docs/' + base + '-2.md.)_';
       } else if (i > 0) {
-        part = '_(Parte ' + (i + 1) + ' de ' + chunks.length + ' de `docs/' + f +
-          '`. Empieza en ' + BASE + 'docs/' + base + '.md.)_\n\n' + part;
+        part = '_(' + T[LANG].part + ' ' + (i + 1) + ' ' + T[LANG].of + ' ' + chunks.length +
+          ' ' + T[LANG].of + ' `docs/' + f + '`. ' + T[LANG].starts + ' ' +
+          BASE_LANG + 'docs/' + base + '.md.)_\n\n' + part;
       }
       part = mdDirective(null, null) + part;
       write(path.join(OUT_DOCS, file), part);
@@ -1082,19 +1439,15 @@ function main() {
   }
 
   /* 4. llms-full.txt: toda la guía en un fichero */
+  const fill = function (s) { return String(s).replace(/\{base\}/g, BASE_LANG); };
   const full = [];
-  full.push('# GTABridge — Documentación completa');
+  full.push(T[LANG].fullTitle);
   full.push('');
-  full.push('SDK .NET (net48, x86) para crear plugins y mods de **GTA Vice City 1.0 EN** en C#. ' +
-    'Envuelve las clases, funciones y estructuras reales del juego. Solo ese ejecutable: las ' +
-    'direcciones son absolutas y otro build crashea a propósito. GTA III y San Andreas están congelados.');
+  full.push(T[LANG].fullIntro);
   full.push('');
-  full.push('Este fichero contiene toda la guía de la documentación en un solo texto. Es para ' +
-    'agentes con acceso al fichero (Cursor, Claude Code, un checkout del repo), no para el ' +
-    'lector de URL de un chat: ese corta el fichero. Para un chat, el mapa es ' + BASE + 'llms.txt ' +
-    'y cada página está en `' + BASE + '<id>.md`.');
+  full.push(fill(T[LANG].fullNote));
   full.push('');
-  full.push('## Contenido');
+  full.push('## ' + (LANG === 'en' ? 'Contents' : 'Contenido'));
   full.push('');
   for (const r of rendered) full.push('- ' + r.page.title);
   full.push('');
@@ -1113,80 +1466,37 @@ function main() {
   const coreById = {};
   for (const r of rendered) coreById[r.page.id] = r;
   const core = [];
-  core.push('# GTABridge — lo esencial');
+  core.push(T[LANG].coreTitle);
   core.push('');
-  core.push('> SDK .NET (net48, x86) para crear plugins y mods de **GTA Vice City 1.0 EN** en C#. ' +
-    'Envuelve las clases, funciones y estructuras reales del juego (los wrappers de ' +
-    '`GTABridge.ViceCity`) y añade una capa de comandos estilo Sanny (`GTABridge.Gameplay`). Solo ' +
-    'gta-vc.exe 1.0 EN: las direcciones son absolutas y otro build crashea a propósito.');
+  core.push(T[LANG].coreIntro);
   core.push('');
-  core.push('Esto es un resumen para leer de una vez: las **reglas duras** que evitan crasheos y ' +
-    'las recetas más pedidas. No es toda la documentación.');
+  core.push(T[LANG].coreNote);
   core.push('');
-  core.push('Si vienes de Sanny Builder: **no imites `CREATE_CAR`** con `CAutomobile`. `Car.Create` ' +
-    'elige la subclase nativa correcta según el `.ide`; crear el tipo equivocado revienta. Lo ' +
-    'mismo con `CVehicle.Create`, que despacha por `eVehicleType`.');
+  core.push(T[LANG].coreSanny);
   core.push('');
 
-  core.push('Mapa completo: ' + BASE + 'llms.txt · una página: ' + BASE + '<id>.md · ' +
-    'un tipo: ' + BASE + 'api/<Tipo>.md · todo junto (para agentes con fichero): ' + BASE +
-    'llms-full.txt');
+  core.push(fill(T[LANG].coreMap));
   core.push('');
-  core.push('Las URLs con `#` (`#/gotchas`) son rutas de la aplicación y pueden devolver el shell ' +
-    'vacío. Usa las rutas `<id>.md` de este mapa.');
+  core.push(T[LANG].coreUrls);
   core.push('');
-  core.push('Si tu lector no acepta `text/markdown` (algunos chats rechazan los `.md`), pide la ' +
-    'misma página en HTML: `' + BASE + '<id>/`. Este fichero es `text/plain` y se puede pegar ' +
-    'entero en la conversación; para un plugin completo, `' + BASE + 'llms-pegado.txt` añade las ' +
-    'firmas de Ped, Car, Player, Game y armas.');
+  core.push(fill(T[LANG].coreHtml));
   core.push('');
 
   /* Esqueleto mínimo, después de la guía de lectura y antes del contenido.
      Va aquí porque un chat que solo lee este fichero acaba inventándose el
      arranque del plugin (`GameEvents.GameTicking`, `Script.Start`), que es
      justo lo que no existe: el loader descubre `VCPlugin`/`Script`. */
-  core.push('## Esqueleto de un plugin');
+  core.push(T[LANG].coreSkeletonTitle);
   core.push('');
-  core.push('Con la capa fácil, hereda de `Script`: el loader lo descubre solo y `Main()` corre ' +
-    'como una corrutina, un paso por frame (cada `yield return` espera).');
+  core.push(T[LANG].coreSkeletonIntro);
   core.push('');
   core.push('```csharp');
-  core.push('using System.Collections;              // IEnumerator');
-  core.push('using System.Windows.Forms;            // Keys');
-  core.push('using GTABridge;                       // PluginInfo, Diagnostics');
-  core.push('using GTABridge.Gameplay;              // Script, Wait, Streaming, Model, Car, Player, Blip');
-  core.push('');
-  core.push('[PluginInfo(Id = "SpawnCoche", Game = "VC")]');
-  core.push('public sealed class SpawnCoche : Script');
-  core.push('{');
-  core.push('    protected override IEnumerator Main()');
-  core.push('    {');
-  core.push('        while (true)');
-  core.push('        {');
-  core.push('            // Teclas (heredadas de VCPlugin): IsKeyJustPressed, IsKeyPressed,');
-  core.push('            // IsKeyJustReleased. Keys es System.Windows.Forms.Keys.');
-  core.push('            yield return Wait.Until(() => IsKeyJustPressed(Keys.F5));');
-  core.push('');
-  core.push('            if (!Player.Local.IsPlaying) continue;   // menú, carga, muerte');
-  core.push('');
-  core.push('            yield return Streaming.LoadModel(Model.Infernus);  // reintenta cada frame');
-  core.push('            Car coche = Car.Create(Model.Infernus, Player.Local.Position, 90f);');
-  core.push('            coche.SetColors(1, 1);');
-  core.push('            Blip.AddForCar(coche, BlipColor.Yellow);');
-  core.push('        }');
-  core.push('    }');
-  core.push('}');
+  for (const line of SKELETON[LANG]) core.push(line);
   core.push('```');
   core.push('');
-  core.push('Esperas: `Wait.Until(condición)`, `Wait.While(condición)`, `Wait.Ms(milisegundos)`, ' +
-    '`Wait.Frames(n)`. Sin corrutina, hereda de `VCPlugin` y suscríbete a ' +
-    '**`VCPlugin.GameTicking`** (no a `GameEvents.GameTicking`, que no existe), o implementa ' +
-    '`IPlugin` (`OnTick`/`OnDraw`/`Shutdown`). Un `Script` se reinicia al cargar partida.');
+  core.push(T[LANG].coreWaits);
   core.push('');
-  core.push('Modelos: `Model` cubre peds y vehículos (`Model.Infernus`); las armas son ' +
-    '`WeaponModel` (`WeaponModel.M4`, `WeaponModel.Colt45`, etc.) y también se cargan con ' +
-    '`Streaming.LoadModel` antes de `GiveWeapon`. `Ped` es un struct: comprueba `ped.Exists`, ' +
-    'no `!= null`; la salud es `Health` y la armadura `Armour` (no `Armor`).');
+  core.push(T[LANG].coreModels);
   core.push('');
 
   for (const id of CORE_PAGES) {
@@ -1205,35 +1515,26 @@ function main() {
 
   /* 5. llms.txt: índice corto con enlaces absolutos */
   const llms = [];
-  llms.push('# GTABridge');
+  llms.push(T[LANG].llmsTitle);
   llms.push('');
-  llms.push('> SDK .NET (net48, x86) para crear plugins y mods de GTA Vice City 1.0 EN en C#. ' +
-    'Envuelve las clases, funciones y estructuras reales del juego. Solo gta-vc.exe 1.0 EN: las ' +
-    'direcciones son absolutas y otro build crashea a propósito. GTA III y San Andreas están congelados.');
+  llms.push(T[LANG].llmsIntro);
   llms.push('');
-  llms.push('## Cómo leer esta documentación');
+  llms.push(T[LANG].llmsHowTitle);
   llms.push('');
-  llms.push('Este fichero es el mapa, no el contenido. Cada página tiene una URL `.../<id>.md` en ' +
-    'la misma ruta que su HTML: pide la que necesites. `llms-core.txt` es un resumen para cuando ' +
-    'solo puedes leer una URL; `llms-full.txt` es todo junto, para agentes con acceso al fichero.');
+  llms.push(T[LANG].llmsHowText);
   llms.push('');
-  llms.push('| Fichero | Tamaño | Para qué |');
-  llms.push('| --- | --- | --- |');
-  llms.push('| `llms-core.txt` | ' + bytes(sizeOf(coreText)) + ' | Si solo puedes leer uno: qué es, las reglas duras, coches y HUD. |');
-  llms.push('| `llms-pegado.txt` | 17 KB | Autocontenido para **pegar en el chat**: esqueleto, trampas y firmas de Ped, Car, Player, Game, armas y HUD. |');
-  llms.push('| `<id>.md` | 2–50 KB | Una página concreta (abajo, con su tamaño). |');
-  llms.push('| `api/<Tipo>.md` | 1–50 KB | Un tipo de la API: firmas, parámetros, offsets. |');
-  llms.push('| `api/index.md` | ' + bytes(sizeOf(apiIndexText)) + ' | Qué tipos existen (solo nombres). |');
-  llms.push('| `docs/<fichero>.md` | 1–50 KB | Guías internas del repositorio, partidas si no caben. |');
-  llms.push('| `llms-full.txt` | ' + bytes(sizeOf(fullText)) + ' | Todo junto, para agentes con acceso al fichero. |');
+  for (const line of T[LANG].llmsTable) llms.push(line);
+  llms.push(T[LANG].llmsCoreRow.replace('{size}', bytes(sizeOf(coreText))));
+  llms.push(T[LANG].llmsPasteRow);
+  llms.push(T[LANG].llmsPageRow);
+  llms.push(T[LANG].llmsApiRow);
+  llms.push(T[LANG].llmsApiIndexRow.replace('{size}', bytes(sizeOf(apiIndexText))));
+  llms.push(T[LANG].llmsDocsRow);
+  llms.push(T[LANG].llmsFullRow.replace('{size}', bytes(sizeOf(fullText))));
   llms.push('');
-  llms.push('Las URLs con `#` (`#/gotchas`) son rutas de la aplicación: usan JavaScript y pueden ' +
-    'devolver el shell vacío. Usa siempre las rutas `.md` de este mapa.');
+  llms.push(T[LANG].llmsHash);
   llms.push('');
-  llms.push('GitHub Pages sirve los `.md` como `text/markdown`. Si tu herramienta lo rechaza, la ' +
-    'misma página existe en HTML con barra final: `' + BASE + '<id>/`, y cada tipo en `' +
-    BASE + 'api/<Tipo>/`. Si no puedes navegar, pega `llms-pegado.txt` (17 KB, esqueleto,');
-  llms.push('trampas y firmas de la API) o `llms-core.txt` (más corto).');
+  llms.push(fill(T[LANG].llmsMarkdown));
   llms.push('');
 
   for (const g of groups) {
@@ -1253,57 +1554,54 @@ function main() {
     llms.push('');
   }
 
-  llms.push('## Referencia API');
+  llms.push(T[LANG].llmsApiTitle);
   llms.push('');
   if (api) {
-    llms.push('- [' + api.types.length + ' tipos: índice](' + BASE + 'api/index.md)');
-    llms.push('- JSON completo (4,2 MB, para herramientas): ' + BASE + 'api.json');
+    llms.push(T[LANG].llmsApiCount(api.types.length));
+    llms.push(T[LANG].llmsApiJson('4,2 MB'));
     llms.push('');
-    llms.push('Tipos de uso frecuente: ' + ['CFont', 'CVehicle', 'CPed', 'CWorld', 'Scripting',
+    llms.push(T[LANG].llmsApiCommon + ['CFont', 'CVehicle', 'CPed', 'CWorld', 'Scripting',
       'GameEvents', 'Memory', 'CStreaming', 'CRadar', 'CTheScripts']
       .filter(function (n) { return apiSet.has(n); })
-      .map(function (n) { return '[' + n + '](' + BASE + 'api/' + n + '.md)'; }).join(', ') + '.');
+      .map(function (n) { return '[' + n + '](' + BASE_LANG + 'api/' + n + '.md)'; }).join(', ') + '.');
     if (apiSplit.length) {
       const big = apiSplit.slice().sort(function (a, b) { return b.parts - a.parts; }).slice(0, 5);
       llms.push('');
-      llms.push('Los ' + apiSplit.length + ' tipos con más miembros (' +
-        big.map(function (x) { return '`' + x.id + '`'; }).join(', ') + '…) van partidos en ' +
-        '`<Tipo>.md`, `<Tipo>-2.md`…, porque no caben en una lectura. La primera parte dice ' +
-        'cuál es la siguiente.');
+      llms.push(T[LANG].llmsApiSplit(apiSplit.length,
+        big.map(function (x) { return '`' + x.id + '`'; }).join(', ')));
     }
     llms.push('');
-    llms.push('### Todos los tipos');
+    llms.push(T[LANG].llmsAllTypes);
     llms.push('');
     const allTypes = api.types.slice().sort(function (a, b) {
       return a.name.localeCompare(b.name) || String(a.id).localeCompare(String(b.id));
     });
     for (const t of allTypes) {
-      llms.push('- [' + t.name + '](' + BASE + 'api/' + t.id + '.md)');
+      llms.push('- [' + t.name + '](' + BASE_LANG + 'api/' + t.id + '.md)');
     }
   } else {
-    llms.push('- (no generado en esta ejecución: falta api.json)');
+    llms.push(T[LANG].llmsNotGenerated);
   }
   llms.push('');
 
-  llms.push('## Guías internas del repositorio');
+  llms.push(T[LANG].llmsInternalTitle);
   llms.push('');
-  llms.push('Documentos de trabajo del repositorio, copiados tal cual y partidos si no caben en ' +
-    'una lectura.');
+  llms.push(T[LANG].llmsInternalText);
   llms.push('');
   for (const d of docsIndex) {
     const size = d.parts.reduce(function (a, p) { return a + p.size; }, 0);
     const more = d.parts.length > 1
-      ? ' (' + d.parts.length + ' partes: `' + d.parts[0].file.replace(/\.md$/, '') + '`…`' +
+      ? ' (' + d.parts.length + ' ' + (LANG === 'en' ? 'parts' : 'partes') + ': `' + d.parts[0].file.replace(/\.md$/, '') + '`…`' +
         d.parts[d.parts.length - 1].file.replace(/\.md$/, '') + '`)'
       : '';
-    llms.push('- [' + d.title + '](' + BASE + 'docs/' + d.file + ') · ' + bytes(size) + more);
+    llms.push('- [' + d.title + '](' + BASE_LANG + 'docs/' + d.file + ') · ' + bytes(size) + more);
   }
   llms.push('');
 
-  llms.push('## Optional');
+  llms.push(T[LANG].llmsOptional);
   llms.push('');
-  llms.push('- [Repositorio](https://github.com/ete-okkk/GTABridge)');
-  llms.push('- [Web navegable](' + BASE + ')');
+  llms.push(T[LANG].llmsRepo);
+  llms.push(T[LANG].llmsWeb.replace('{base}', BASE));
   llms.push('');
   const llmsText = llms.join('\n');
   if (sizeOf(llmsText) > LLMS_BUDGET) {
@@ -1316,18 +1614,23 @@ function main() {
     ['llms.txt', Buffer.byteLength(llmsText, 'utf8')],
     ['llms-core.txt', sizeOf(coreText)],
     ['llms-full.txt', Buffer.byteLength(fullText, 'utf8')],
-    ['<id>.md (páginas)', rendered.reduce(function (a, r) { return a + Buffer.byteLength(r.md, 'utf8'); }, 0)],
-    ['api/ (446 tipos)', apiBytes],
-    ['docs/ (copia)', docsIndex.reduce(function (a, d) {
+    [T[LANG].consolePages + ' <id>.md', rendered.reduce(function (a, r) { return a + Buffer.byteLength(r.md, 'utf8'); }, 0)],
+    [T[LANG].consoleApiDir, apiBytes],
+    [T[LANG].consoleDocsDir, docsIndex.reduce(function (a, d) {
       return a + d.parts.reduce(function (x, p) { return x + p.size; }, 0);
     }, 0)]
   ];
-  console.log('GTABridge — documentación en texto');
-  console.log('  base      ' + BASE);
-  console.log('  páginas   ' + rendered.length + ' de contenido');
-  console.log('  api       ' + (api ? api.types.length + ' tipos' : 'omitida'));
-  console.log('  docs      ' + docsIndex.length + ' guías internas');
+  console.log(T[LANG].consoleTitle + ' [' + LANG + ']');
+  console.log('  base      ' + BASE_LANG);
+  console.log('  ' + T[LANG].consolePages + '   ' + rendered.length + ' ' + T[LANG].consoleOfContent);
+  console.log('  ' + T[LANG].consoleApi + '       ' + (api ? api.types.length + ' ' + T[LANG].consoleTypes : T[LANG].consoleOmitted));
+  console.log('  ' + T[LANG].consoleDocs + '      ' + docsIndex.length + ' ' + T[LANG].consoleGuides);
   for (const [name, size] of sizes) console.log('  ' + name.padEnd(22) + bytes(size));
+}
+
+function main() {
+  run('es');
+  run('en');
 }
 
 if (require.main === module) main();
