@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ejemplo de variable global propia dentro del espacio de variables de main.scm.
+
+    No es un mod "de fabrica": se compila y se despliega a mano para probarlo en partida.
+    Mismo formato que el resto de demos (net48/x86/C# 7.3 vienen de Directory.Build.props).
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>VCGlobalVarDemo</RootNamespace>
+    <!-- El loader solo busca *.net.dll: el nombre no es opcional. -->
+    <AssemblyName>VCGlobalVarDemo.net</AssemblyName>
+    <GTABridgeDeploy>true</GTABridgeDeploy>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GTABridge\GTABridge.csproj" />
+  </ItemGroup>
+
+</Project>

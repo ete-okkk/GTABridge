@@ -8,6 +8,7 @@
       "VCTrainer\\VCTrainer.csproj",
       "VCGameDemo\\VCGameDemo.csproj",
       "VCGameplayDemo\\VCGameplayDemo.csproj",
+      "VCGlobalVarDemo\\VCGlobalVarDemo.csproj",
       "GTABridge.Tests\\GTABridge.Tests.csproj",
       "GTABridge.Smoke\\GTABridge.Smoke.csproj"
     ]
