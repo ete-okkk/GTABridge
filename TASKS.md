@@ -5,7 +5,7 @@
 > de trabajo.
 >
 > **Última actualización:** 2026-12-06. **GTABridge 1.0.4 + Studio 0.4.0**
-> preparados: 187 tests del SDK y 146 de Studio verdes, `pack-studio.ps1` y zip generado. La **1.0.3**
+> publicados: 187 tests del SDK y 146 de Studio verdes, `pack-studio.ps1` y zip generado. La **1.0.3**
 > corrige el reinicio de `Script` y `Game.IsShuttingDown` al volver al menú; la **1.0.2** publicó la
 > plantilla `gtabridge-plugin` **mínima** (sin la demo de la G ni `MiMod.json`) y el Studio 0.3.1,
 > cuyo *Vacío* escribe un `Plugin.cs` propio y cuyos ejemplos son esqueletos cortos; la **0.4.0**
@@ -24,19 +24,20 @@
 > la 0.3.0 en `v1.0.1`). No se crea un tag `studio-v*`: Studio viaja dentro del release
 > del SDK.
 >
-> **1.0.3 publicada (2026-12-06):** arreglo de `Script` y `Game.IsShuttingDown` al volver al menú y
+> **1.0.3 retirada de GitHub (2026-12-06):** su release y tag se borraron; los paquetes 1.0.3
+> siguen en NuGet. Arreglo de `Script` y `Game.IsShuttingDown` al volver al menú y
 > empezar otra partida (§5.35 de `docs/gameplay-implementacion.md`), **verificado en partida**
 > (`gtabridge-2026-12-06_202926.log`). 162/162 tests. La **1.0.2 se retiró** de GitHub; en NuGet
 > queda deslistarla.
 >
-> **1.0.4 preparada (2026-12-06):** `GTABridge.Gameplay.ScriptGlobals` (globales `$n` con rango,
+> **1.0.4 publicada (2026-12-06):** `GTABridge.Gameplay.ScriptGlobals` (globales `$n` con rango,
 > `Bind`/`Claim` y `ScriptVariable`/`ScriptBindings`), **187/187 tests** y **verificado en partida**
 > (`gtabridge-2026-12-06_225648.log`: `$8584` creada y recuperada con valor 3). Release `v1.0.4`
-> en borrador con Studio 0.4.0, el loader, el zip y los dos `.nupkg`; los paquetes están en
-> `artifacts/`.
+> publicado con Studio 0.4.0, el loader, el zip y los dos `.nupkg`; los paquetes están en
+> `artifacts/`. Solo queda `v1.0.4` como release/tag.
 >
-> **Siguiente tarea:** publicar el release `v1.0.4` y subir
-> `GTABridge.VC.1.0.4.nupkg` y `GTABridge.VC.Templates.1.0.4.nupkg` a nuget.org; deslistar los 1.0.2
+> **Siguiente tarea:** subir `GTABridge.VC.1.0.4.nupkg` y
+> `GTABridge.VC.Templates.1.0.4.nupkg` a nuget.org; deslistar los 1.0.2
 > (`dotnet nuget push`, §7 de
 > [`docs/publicacion.md`](docs/publicacion.md)) y §8 (publicación y comunidad): Discord, reserva
 > del prefijo `GTABridge.*` y revisión de la documentación pública. El checklist P0/P1 y la CI
