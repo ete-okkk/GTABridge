@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 using GTABridge;
 using GTABridge.Gameplay;
@@ -17,9 +18,21 @@ namespace UiMenu
     /// </summary>
     public partial class MenuForm : Form
     {
+        // Paleta: fondo casi negro, texto hueso y un acento ambar (el mismo del sitio).
+        private static readonly Color SelectedTab = Color.FromArgb(22, 22, 22);
+        private static readonly Color IdleTab = Color.FromArgb(18, 18, 18);
+        private static readonly Color Accent = Color.FromArgb(232, 180, 80);
+        private static readonly Color DimText = Color.FromArgb(150, 150, 150);
+        private static readonly Color IdleBorder = Color.FromArgb(40, 40, 40);
+
         public MenuForm()
         {
             InitializeComponent();
+
+            // El panel de estado se repinta varias veces por segundo: menos parpadeo.
+            DoubleBuffered = true;
+
+            SelectPage(0);
         }
 
         /// <summary>
@@ -31,9 +44,50 @@ namespace UiMenu
         {
             status.Text = string.Format(
                 "vida {0,3:0}   chaleco {1,3:0}   ${2}\r\n" +
-                "buscado {3}   {4:00}:{5:00}   {6}",
-                health, armour, money, wanted, hours, minutes, zone);
+                "{3:00}:{4:00}   buscado {5}   {6}",
+                health, armour, money, hours, minutes, wanted, zone);
         }
+
+        #region Pestañas
+
+        private void tabPlayer_Click(object sender, EventArgs e)
+        {
+            SelectPage(0);
+        }
+
+        private void tabWorld_Click(object sender, EventArgs e)
+        {
+            SelectPage(1);
+        }
+
+        private const int TabWidth = 152;
+
+        /// <summary>
+        /// Muestra un panel y apaga el otro. El boton de la pestaña activa lleva el acento;
+        /// el inactivo queda en gris, y la barra fina marca cual esta elegida.
+        /// </summary>
+        private void SelectPage(int index)
+        {
+            bool player = index == 0;
+
+            pagePlayer.Visible = player;
+            pageWorld.Visible = !player;
+
+            StyleTab(tabPlayer, player);
+            StyleTab(tabWorld, !player);
+
+            accentBar.Left = player ? tabPlayer.Left : tabWorld.Left;
+            accentBar.Width = TabWidth;
+        }
+
+        private static void StyleTab(System.Windows.Forms.Button tab, bool selected)
+        {
+            tab.BackColor = selected ? SelectedTab : IdleTab;
+            tab.ForeColor = selected ? Accent : DimText;
+            tab.FlatAppearance.BorderColor = IdleBorder;
+        }
+
+        #endregion
 
         #region Acciones
 

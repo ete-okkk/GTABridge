@@ -37,6 +37,16 @@ the pause menu. The consequence is that **the keyboard goes to the game**: it is
 | Death, arrest or a load leaves the cursor taken | safety close in `Tick` + `_needRestoreControl` |
 | The form cannot touch the game | `RunInGame` (window to game) and `Post` (game to window) |
 
+## Design notes
+
+- Dark palette with an amber accent: `FlatStyle.Flat` buttons, `Segoe UI` for the labels and
+  `Consolas` for the status block (fixed width, so the numbers do not jump while they change).
+- The "tabs" at the top are two flat buttons that show and hide two panels. A plain `TabControl`
+  paints its frame and strip with the Windows theme, and inside a dark form that leaves a light
+  border with no clean fix; with two panels the whole surface is under control.
+- The form is created hidden and shown by the helper already positioned, so it never flashes at a
+  screen corner first.
+
 ## How the two directions are used here
 
 ```csharp
