@@ -793,6 +793,9 @@ private void money_Click(object sender, EventArgs e)
   the game thread must carry values, not game handles.
 - Not visible over exclusive fullscreen, exactly like the console.
 
+A complete example is in `examples/UiMenu/`: the form (`UI/MenuForm.cs` + `UI/MenuForm.Designer.cs`)
+is designed in Visual Studio and the plugin is three calls.
+
 ## 6. Moving from Sanny/CLEO to this layer
 
 | In Sanny | Here |

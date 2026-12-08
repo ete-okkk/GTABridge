@@ -37,6 +37,10 @@ jobs:
       - name: Build modular example
         run: dotnet build examples\PluginModular\PluginModular.csproj -c Release --nologo -warnaserror
 
+      # WinForms example: a form designed in Visual Studio, hosted by UiWindow<TForm>.
+      - name: Build WinForms example
+        run: dotnet build examples\UiMenu\UiMenu.csproj -c Release --nologo -warnaserror
+
       # The tests that need gta-vc.exe (fingerprint, function bytes) skip
       # themselves when no game is installed: there is none on the runner.
       - name: Test

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ejemplo: un menu WinForms disenado en Visual Studio, alojado por
+    GTABridge.Gameplay.UiWindow<TForm>. NUM7 lo abre y lo cierra.
+
+    Vive fuera de GTABridge.Managed.slnf y CI lo compila aparte, igual que
+    examples\PluginModular.
+
+    Referencia al proyecto del SDK (no al paquete) para que CI compile este ejemplo
+    contra el codigo actual y no contra la ultima version publicada. Fuera del repo,
+    cambia esa linea por:
+
+      <PackageReference Include="GTABridge.VC" Version="1.*" />
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <OutputType>Library</OutputType>
+    <RootNamespace>UiMenu</RootNamespace>
+
+    <!-- El loader solo carga *.net.dll. -->
+    <AssemblyName>UiMenu.net</AssemblyName>
+    <GTABridgeDeploy>true</GTABridgeDeploy>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\GTABridge\GTABridge.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Framework references que el paquete tambien anade, pero que este ejemplo usa. -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+</Project>

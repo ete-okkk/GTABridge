@@ -795,6 +795,9 @@ private void money_Click(object sender, EventArgs e)
   creado en el hilo del juego tiene que llevar valores, no handles del juego.
 - No se ve sobre fullscreen exclusivo, igual que la consola.
 
+Hay un ejemplo completo en `examples/UiMenu/`: el formulario (`UI/MenuForm.cs` +
+`UI/MenuForm.Designer.cs`) se diseña en Visual Studio y el plugin son tres llamadas.
+
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 
 | En Sanny | Aquí |

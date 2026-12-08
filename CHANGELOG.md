@@ -16,6 +16,10 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   open with the restore on every exit path (close, death, arrest, load, back to the frontend), and a
   two-way bridge (`Post` to the window thread, `RunInGame` to the game thread). `ClickThrough`
   turns it into a click-through HUD. 10 new tests for the placement and the configuration.
+- **`examples/UiMenu/`**: a complete WinForms menu over the game (`UI/MenuForm.cs` +
+  `UI/MenuForm.Designer.cs` designed in Visual Studio, three calls to `UiWindow<TForm>`), built by
+  CI. The plugin only reads the state on the game thread, paints it with `Post` and queues every
+  button with `RunInGame`.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 

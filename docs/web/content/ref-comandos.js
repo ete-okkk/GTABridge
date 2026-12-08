@@ -254,7 +254,8 @@ private void heal_Click(object sender, EventArgs e)
     => UiWindow<VCMenu>.RunInGame(delegate { Player.Local.SetInvincible(true); });
 `}
 <p><code>ClickThrough = true</code> la convierte en HUD: cada clic va al juego y el jugador conserva el
-control. No se ve sobre fullscreen exclusivo, igual que la consola.</p>
+control. No se ve sobre fullscreen exclusivo, igual que la consola. Hay un ejemplo completo (el
+formulario diseñado en Visual Studio y el plugin de tres llamadas) en <code>examples/UiMenu/</code>.</p>
 
 <h2>Estado: Generated, Ported, Verified</h2>
 <ul>
