@@ -1,0 +1,669 @@
+using System;
+using System.Collections.Concurrent;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+using GTABridge.ViceCity;
+
+namespace GTABridge.Gameplay
+{
+    /// <summary>Corner of the game's client area where an external window is anchored.</summary>
+    public enum UiCorner
+    {
+        /// <summary>Top-left (the default).</summary>
+        TopLeft,
+        /// <summary>Top-right.</summary>
+        TopRight,
+        /// <summary>Bottom-left.</summary>
+        BottomLeft,
+        /// <summary>Bottom-right.</summary>
+        BottomRight
+    }
+
+    /// <summary>
+    /// Hosts a WinForms form as an external window over the game, so a mod can use the
+    /// designer (<c>Form.cs</c> + <c>Form.Designer.cs</c>) and let the SDK deal with the
+    /// hard parts.
+    ///
+    /// <para>
+    /// The helper owns:
+    /// </para>
+    /// <list type="bullet">
+    /// <item>a dedicated STA thread with its own message loop (WinForms is not safe on the
+    /// game thread);</item>
+    /// <item><c>WS_EX_NOACTIVATE</c>, so clicking the window never takes the focus from the
+    /// game (in Vice City, losing the focus opens the pause menu and stops the tick);</item>
+    /// <item>the position: anchored to the client area of the game window, not to the
+    /// screen, so it lands on the monitor the game uses and follows it when the game
+    /// window moves;</item>
+    /// <item><see cref="UiMode"/> (system cursor visible, mouse look gated) and
+    /// <c>SET_PLAYER_CONTROL</c> while the window is open, plus the restore on every exit
+    /// path (close, death, arrest, load, back to the frontend);</item>
+    /// <item>a two-way bridge: <see cref="Post"/> (game thread to the window) and
+    /// <see cref="RunInGame"/> (window to the game thread).</item>
+    /// </list>
+    ///
+    /// <para>
+    /// <b>The mod only designs the form.</b> The class does not have to derive from anything:
+    /// it is a normal <see cref="Form"/> created by the Visual Studio designer.
+    /// </para>
+    ///
+    /// <code>
+    /// // Plugin.cs
+    /// public sealed class Plugin : VCPlugin, IPlugin
+    /// {
+    ///     public void OnTick()
+    ///     {
+    ///         UiWindow&lt;MenuForm&gt;.Tick(Keys.NumPad7);   // NUM7 opens and closes it
+    ///         UiWindow&lt;MenuForm&gt;.Post(f => f.SetHealth(Player.Local.Health));
+    ///     }
+    ///
+    ///     public void Shutdown() { UiWindow&lt;MenuForm&gt;.Close(); }
+    /// }
+    ///
+    /// // MenuForm.cs (designed in Visual Studio)
+    /// private void money_Click(object sender, EventArgs e)
+    /// {
+    ///     UiWindow&lt;MenuForm&gt;.RunInGame(delegate { Game.PlayerInfo.Money += 1000; });
+    /// }
+    /// </code>
+    ///
+    /// <para>
+    /// The form's own events (buttons, lists) run on the window thread: they can read their
+    /// own controls, never the game. Everything that touches the game goes through
+    /// <see cref="RunInGame"/>, and everything that touches the window goes through
+    /// <see cref="Post"/>. This is the same rule the rest of the layer follows, without the
+    /// mod having to write a single queue.
+    /// </para>
+    ///
+    /// <para>
+    /// <b>Not visible over exclusive fullscreen.</b> Like <c>AllocConsole</c>, an external
+    /// window cannot be drawn over a truly exclusive fullscreen device; in windowed or
+    /// borderless mode it works.
+    /// </para>
+    /// </summary>
+    /// <typeparam name="TForm">
+    /// The form to host. It needs the parameterless constructor the designer generates.
+    /// </typeparam>
+    public static class UiWindow<TForm> where TForm : Form, new()
+    {
+        // Configuration. Read on the window thread when the form is created or opened, so set
+        // it before the first open (a change while the window is open applies the next time).
+        private static int _margin = 24;
+        private static UiCorner _corner = UiCorner.TopLeft;
+        private static bool _clickThrough;
+        private static bool _controlPlayer = true;
+
+        // Shared state. Every field is written by the game thread and read by the window
+        // thread (or the other way around); volatile makes the writes visible without locks.
+        private static volatile bool _open;
+        private static volatile bool _closeRequested;
+        private static volatile int _clientX;
+        private static volatile int _clientY;
+        private static volatile int _clientWidth;
+        private static volatile int _clientHeight;
+
+        private static readonly ConcurrentQueue<Action> ToGame = new ConcurrentQueue<Action>();
+        private static readonly ConcurrentQueue<Action<TForm>> ToWindow =
+            new ConcurrentQueue<Action<TForm>>();
+
+        // Game thread only.
+        private static UiMode _ui;
+        private static bool _needRestoreControl;
+        private static IntPtr _gameWindow;
+
+        // Started by the game thread and cleared by the window thread if the form cannot be
+        // created, so the next Open retries instead of staying silent forever.
+        private static volatile bool _uiThreadStarted;
+
+        private static readonly string Name = typeof(TForm).Name;
+
+        #region Configuration
+
+        /// <summary>
+        /// Distance in pixels between the window and the border of the game's client area.
+        /// 24 by default.
+        /// </summary>
+        public static int Margin
+        {
+            get { return _margin; }
+            set { _margin = value < 0 ? 0 : value; }
+        }
+
+        /// <summary>Corner of the game's client area the window opens at. Top-left by default.</summary>
+        public static UiCorner Corner
+        {
+            get { return _corner; }
+            set { _corner = value; }
+        }
+
+        /// <summary>
+        /// Makes the window a HUD: <c>WS_EX_TRANSPARENT</c> and <c>WS_EX_LAYERED</c>, so the
+        /// system skips it on the hit test and every click goes to the game. While it is a
+        /// HUD the helper does not enter <see cref="UiMode"/> and does not block the player,
+        /// and its buttons cannot be clicked (the toggle key still closes it). False by
+        /// default: an interactive window.
+        /// </summary>
+        public static bool ClickThrough
+        {
+            get { return _clickThrough; }
+            set { _clickThrough = value; }
+        }
+
+        /// <summary>
+        /// While the window is open the player loses control (no WASD, no pad), which is what
+        /// an interactive menu wants. True by default. The restore assumes the control was
+        /// enabled before the window opened.
+        /// </summary>
+        public static bool ControlPlayer
+        {
+            get { return _controlPlayer; }
+            set { _controlPlayer = value; }
+        }
+
+        #endregion
+
+        #region State
+
+        /// <summary>True while the window is open (the request, not the paint).</summary>
+        public static bool IsOpen
+        {
+            get { return _open; }
+        }
+
+        /// <summary>
+        /// Runs the window logic: call it from <c>OnTick</c> every frame. Handles the queued
+        /// actions, the safety close (death, arrest, load, frontend) and the restore of the
+        /// player control.
+        /// </summary>
+        public static void Tick()
+        {
+            if (_closeRequested)
+            {
+                _closeRequested = false;
+                Close();
+            }
+
+            // The world the window was opened on is gone: the cursor and the control belong to
+            // a ped that no longer exists. UiMode restores itself on those events; the player
+            // control is ours.
+            if (_open && !Game.IsPlaying)
+                Close();
+
+            if (_needRestoreControl && Player.Local.Exists)
+            {
+                _needRestoreControl = false;
+                Player.Local.SetControl(true);
+            }
+
+            Action action;
+            while (ToGame.TryDequeue(out action))
+            {
+                try
+                {
+                    action();
+                }
+                catch (Exception ex)
+                {
+                    Diagnostics.Error("UiWindow<" + Name + ">.RunInGame", ex);
+                }
+            }
+
+            // Publish the game window so the window thread can place and follow itself.
+            if (_open)
+                PublishClientRect();
+        }
+
+        /// <summary>
+        /// <see cref="Tick()"/> plus a toggle key: one call per frame is enough, for example
+        /// <c>UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7)</c>.
+        /// </summary>
+        /// <param name="toggleKey">Key that opens the window and closes it again.</param>
+        public static void Tick(Keys toggleKey)
+        {
+            if (GameEvents.IsKeyJustPressed(toggleKey))
+                Toggle();
+
+            Tick();
+        }
+
+        /// <summary>Opens the window (no-op in the frontend, while loading or if already open).</summary>
+        public static void Open()
+        {
+            if (_open || Game.IsShuttingDown || !Game.IsPlaying)
+                return;
+
+            _open = true;
+
+            // Interactive window: the cursor appears, the mouse look stops and the player
+            // stands still. A HUD only paints.
+            if (!_clickThrough)
+            {
+                _ui = UiMode.Begin();
+                if (_controlPlayer)
+                    Player.Local.SetControl(false);
+            }
+
+            PublishClientRect();
+            EnsureUiThread();
+
+            Diagnostics.Info("UiWindow<" + Name + ">: open" + (_clickThrough ? " (HUD)" : string.Empty));
+        }
+
+        /// <summary>
+        /// Closes the window and gives back the cursor and the player control. The form is
+        /// hidden, not disposed: it is reused the next time. Safe to call twice.
+        /// </summary>
+        public static void Close()
+        {
+            if (!_open)
+                return;
+
+            _open = false;
+
+            if (_ui != null)
+            {
+                // Idempotent: when the world was reset UiMode already restored the cursor and
+                // this only forgets the scope.
+                _ui.Dispose();
+                _ui = null;
+            }
+
+            if (!_clickThrough && _controlPlayer)
+            {
+                if (Player.Local.Exists)
+                    Player.Local.SetControl(true);
+                else
+                    _needRestoreControl = true;   // dead: the control goes to the next ped
+            }
+
+            Diagnostics.Info("UiWindow<" + Name + ">: closed");
+        }
+
+        /// <summary>Opens the window when it is closed and closes it when it is open.</summary>
+        public static void Toggle()
+        {
+            if (_open)
+                Close();
+            else
+                Open();
+        }
+
+        /// <summary>Asks the game thread to close the window (for a button or a form event).</summary>
+        public static void RequestClose()
+        {
+            _closeRequested = true;
+        }
+
+        /// <summary>
+        /// Runs an action on the game thread, from the window thread. Queued and executed by
+        /// the next <see cref="Tick()"/>.
+        /// </summary>
+        public static void RunInGame(Action action)
+        {
+            if (action != null)
+                ToGame.Enqueue(action);
+        }
+
+        /// <summary>
+        /// Runs an action on the window thread, from the game thread (data to paint, a hide,
+        /// a confirmation). Actions posted while the window is closed are discarded.
+        /// </summary>
+        public static void Post(Action<TForm> action)
+        {
+            if (action != null)
+                ToWindow.Enqueue(action);
+        }
+
+        /// <summary>Closes the window on shutdown (back to the frontend).</summary>
+        public static void Shutdown()
+        {
+            Close();
+        }
+
+        #endregion
+
+        #region Window thread
+
+        private static void EnsureUiThread()
+        {
+            if (_uiThreadStarted)
+                return;
+
+            _uiThreadStarted = true;
+
+            Thread thread = new Thread(delegate ()
+            {
+                try
+                {
+                    Application.EnableVisualStyles();
+                    Application.SetCompatibleTextRenderingDefault(false);
+
+                    TForm form = new TForm();
+                    ApplyWindowStyle(form);
+
+                    // The helper owns the lifetime: a close request (Alt+F4, a menu item, a
+                    // designer button) is a hide, so the next Open finds the same form alive.
+                    form.FormClosing += delegate (object sender, FormClosingEventArgs e)
+                    {
+                        if (e.CloseReason == CloseReason.ApplicationExitCall ||
+                            e.CloseReason == CloseReason.WindowsShutDown)
+                            return;
+
+                        e.Cancel = true;
+                        form.Hide();
+                    };
+
+                    // The form is created hidden and shown by the timer once the position is
+                    // known: that way it never paints for a frame at a screen corner.
+                    System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+                    timer.Interval = 50;              // 20 times per second is enough
+                    timer.Tick += delegate { Sync(form); };
+                    timer.Start();
+
+                    // No main form: the loop stays alive when the form is hidden.
+                    Application.Run();
+                }
+                catch (Exception ex)
+                {
+                    // The form could not be created (a designer mistake, a missing resource):
+                    // report it and let the next Open try again instead of leaving the mod
+                    // with a dead thread that never shows anything.
+                    _uiThreadStarted = false;
+                    Diagnostics.Error("UiWindow<" + Name + ">.thread", ex);
+                }
+            });
+
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.IsBackground = true;          // never keeps the process alive
+            thread.Name = "GTABridge.UI." + Name;
+            thread.Start();
+        }
+
+        /// <summary>
+        /// Mirrors the state the game thread writes into the form. Runs on the window thread,
+        /// so it is the only place that touches the form.
+        /// </summary>
+        private static void Sync(TForm form)
+        {
+            try
+            {
+                if (!_open)
+                {
+                    while (ToWindow.TryDequeue(out _))
+                    {
+                    }
+
+                    if (form.Visible)
+                        form.Hide();
+                    return;
+                }
+
+                Action<TForm> action;
+                while (ToWindow.TryDequeue(out action))
+                {
+                    try
+                    {
+                        action(form);
+                    }
+                    catch (Exception ex)
+                    {
+                        Diagnostics.Error("UiWindow<" + Name + ">.Post", ex);
+                    }
+                }
+
+                if (!form.Visible)
+                {
+                    // Fresh open: anchor to the configured corner of the game's client area.
+                    form.Location = CornerPosition(ClientRect(), form.Size, _corner, _margin);
+                    form.Show();
+                    _lastClientX = _clientX;
+                    _lastClientY = _clientY;
+                    return;
+                }
+
+                // The game window moved (windowed mode): follow it with the same delta, which
+                // keeps the offset the player chose by dragging the form.
+                int dx = _clientX - _lastClientX;
+                int dy = _clientY - _lastClientY;
+                if (dx != 0 || dy != 0)
+                {
+                    _lastClientX = _clientX;
+                    _lastClientY = _clientY;
+                    form.Location = new Point(form.Left + dx, form.Top + dy);
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                // The form is going away with the process: nothing left to mirror.
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("UiWindow<" + Name + ">.Sync", ex);
+            }
+        }
+
+        // Window thread only.
+        private static int _lastClientX;
+        private static int _lastClientY;
+
+        private static Rectangle ClientRect()
+        {
+            return new Rectangle(_clientX, _clientY, _clientWidth, _clientHeight);
+        }
+
+        private static void ApplyWindowStyle(TForm form)
+        {
+            form.StartPosition = FormStartPosition.Manual;
+            form.TopMost = true;                 // over the game window
+            form.ShowInTaskbar = false;
+
+            // The handle has to exist to change the extended style, and it must be created
+            // here (this is the thread that will own it).
+            IntPtr handle = form.Handle;
+
+            int style = UiWindowNative.GetWindowLong(handle, UiWindowNative.GWL_EXSTYLE);
+            style |= UiWindowNative.WS_EX_NOACTIVATE;   // never takes the focus: the game keeps running
+
+            if (_clickThrough)
+            {
+                // A HUD: the system skips it on the hit test, so the game keeps every click.
+                style |= UiWindowNative.WS_EX_TRANSPARENT | UiWindowNative.WS_EX_LAYERED;
+            }
+
+            UiWindowNative.SetWindowLong(handle, UiWindowNative.GWL_EXSTYLE, style);
+
+            if (_clickThrough)
+            {
+                // A layered window must publish its alpha or it does not paint.
+                UiWindowNative.SetLayeredWindowAttributes(handle, 0, 255,
+                    UiWindowNative.LWA_ALPHA);
+            }
+        }
+
+        #endregion
+
+        #region Placement
+
+        /// <summary>
+        /// Position of the window inside the client area for a corner and a margin. Pure, so
+        /// it can be tested outside the game.
+        /// </summary>
+        internal static Point CornerPosition(Rectangle client, Size size, UiCorner corner, int margin)
+        {
+            if (margin < 0)
+                margin = 0;
+
+            int x;
+            int y;
+
+            switch (corner)
+            {
+                case UiCorner.TopRight:
+                    x = client.Right - size.Width - margin;
+                    y = client.Y + margin;
+                    break;
+                case UiCorner.BottomLeft:
+                    x = client.X + margin;
+                    y = client.Bottom - size.Height - margin;
+                    break;
+                case UiCorner.BottomRight:
+                    x = client.Right - size.Width - margin;
+                    y = client.Bottom - size.Height - margin;
+                    break;
+                default:
+                    x = client.X + margin;
+                    y = client.Y + margin;
+                    break;
+            }
+
+            // A window bigger than the client area would land outside it: pin it to the
+            // top-left margin instead of letting it hang off the screen.
+            if (x < client.X + margin)
+                x = client.X + margin;
+            if (y < client.Y + margin)
+                y = client.Y + margin;
+
+            return new Point(x, y);
+        }
+
+        /// <summary>Client area of the game window, in screen coordinates (game thread).</summary>
+        private static void PublishClientRect()
+        {
+            IntPtr hwnd = GameWindowHandle();
+            if (hwnd == IntPtr.Zero)
+                return;
+
+            UiWindowNative.RECT client;
+            if (!UiWindowNative.GetClientRect(hwnd, out client))
+                return;
+
+            UiWindowNative.POINT origin = new UiWindowNative.POINT();
+            if (!UiWindowNative.ClientToScreen(hwnd, ref origin))
+                return;
+
+            _clientX = origin.X;
+            _clientY = origin.Y;
+            _clientWidth = client.Right - client.Left;
+            _clientHeight = client.Bottom - client.Top;
+        }
+
+        private static IntPtr GameWindowHandle()
+        {
+            if (_gameWindow != IntPtr.Zero && UiWindowNative.IsWindow(_gameWindow))
+                return _gameWindow;
+
+            // Normal case: the game window is in the foreground. Our own window never takes
+            // the focus (WS_EX_NOACTIVATE), so it cannot be picked here by mistake.
+            IntPtr foreground = UiWindowNative.GetForegroundWindow();
+            if (foreground != IntPtr.Zero && IsCurrentProcessWindow(foreground))
+            {
+                _gameWindow = foreground;
+                return _gameWindow;
+            }
+
+            // Otherwise, the first visible top-level window of the game thread: the game
+            // window is created by the thread that ticks. The console lives in conhost and
+            // the mod's window in its own thread, so neither is a candidate.
+            IntPtr found = IntPtr.Zero;
+            UiWindowNative.EnumWindowsProc callback = delegate (IntPtr hWnd, IntPtr lParam)
+            {
+                if (!UiWindowNative.IsWindowVisible(hWnd))
+                    return true;
+                if (UiWindowNative.GetWindow(hWnd, UiWindowNative.GW_OWNER) != IntPtr.Zero)
+                    return true;
+
+                found = hWnd;
+                return false;
+            };
+
+            UiWindowNative.EnumThreadWindows(UiWindowNative.GetCurrentThreadId(), callback,
+                IntPtr.Zero);
+            _gameWindow = found;
+            return _gameWindow;
+        }
+
+        private static bool IsCurrentProcessWindow(IntPtr window)
+        {
+            uint processId;
+            UiWindowNative.GetWindowThreadProcessId(window, out processId);
+            return processId == UiWindowNative.GetCurrentProcessId();
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// Win32 entry points of <see cref="UiWindow{TForm}"/>. They live outside the generic
+    /// class because <c>DllImport</c> cannot be applied inside a generic type.
+    /// </summary>
+    internal static class UiWindowNative
+    {
+        internal const int GWL_EXSTYLE = -20;
+        internal const int WS_EX_TRANSPARENT = 0x00000020;
+        internal const int WS_EX_LAYERED = 0x00080000;
+        internal const int WS_EX_NOACTIVATE = 0x08000000;
+        internal const uint LWA_ALPHA = 0x2;
+        internal const uint GW_OWNER = 4;
+
+        internal delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct POINT
+        {
+            public int X;
+            public int Y;
+        }
+
+        [DllImport("user32.dll")]
+        internal static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll")]
+        internal static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        [DllImport("user32.dll")]
+        internal static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint crKey, byte bAlpha,
+            uint dwFlags);
+
+        [DllImport("user32.dll")]
+        internal static extern bool IsWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        internal static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        internal static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        internal static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+        [DllImport("user32.dll")]
+        internal static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        [DllImport("user32.dll")]
+        internal static extern bool EnumThreadWindows(int threadId, EnumWindowsProc callback,
+            IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        internal static extern bool GetClientRect(IntPtr hWnd, out RECT rect);
+
+        [DllImport("user32.dll")]
+        internal static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
+
+        [DllImport("kernel32.dll")]
+        internal static extern uint GetCurrentProcessId();
+
+        [DllImport("kernel32.dll")]
+        internal static extern int GetCurrentThreadId();
+    }
+}

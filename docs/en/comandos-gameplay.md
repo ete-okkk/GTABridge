@@ -751,6 +751,48 @@ variable, look at the magic in `VCGlobalVarDemo` (`GlobalVariable.cs`).
 Each slot stores an `int` (4 bytes). `GetFloat`/`FloatValue` read those same 4 bytes as IEEE 754; the
 game does not distinguish types, just like `$var` and `$var@` in Sanny.
 
+### 5.17 `UiWindow<TForm>` — a WinForms window over the game
+
+An external window (like the console, but a form designed in Visual Studio) for menus, maps and
+inventories. The mod designs a normal `Form` (`MainForm.cs` + `MainForm.Designer.cs`) and the SDK
+does the rest: the STA thread, `WS_EX_NOACTIVATE` so a click never takes the focus from the game,
+the position anchored to the game's client area, `UiMode` (cursor visible, look gated), the player
+control and the restore on every exit path (death, arrest, load, back to the frontend).
+
+```csharp
+public sealed class Plugin : VCPlugin, IPlugin
+{
+    public void OnTick()
+    {
+        UiWindow<MainForm>.Tick(Keys.NumPad7);              // NUM7 opens and closes it
+
+        if (UiWindow<MainForm>.IsOpen)
+        {
+            float health = Player.Local.Health;             // read on the game thread...
+            UiWindow<MainForm>.Post(f => f.SetHealth(health));   // ...and paint it there
+        }
+    }
+
+    public void Shutdown() { UiWindow<MainForm>.Shutdown(); }
+}
+
+// MainForm.cs, designed in Visual Studio: the form touches the game only through RunInGame.
+private void money_Click(object sender, EventArgs e)
+{
+    UiWindow<MainForm>.RunInGame(delegate { Game.PlayerInfo.Money += 1000; });
+}
+```
+
+- `Tick()` must be called every frame from `OnTick`; the overload takes the toggle key.
+- `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` and `Shutdown` control it programmatically.
+- `Margin` and `Corner` (`UiCorner`) place it, and it follows the game window when it moves.
+- `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
+  goes to the game; no `UiMode` and no player control (its buttons are unreachable).
+- `ControlPlayer` (true by default) removes the player control while the window is open.
+- Two-way bridge: `Post` (game to window) and `RunInGame` (window to game). A delegate created on
+  the game thread must carry values, not game handles.
+- Not visible over exclusive fullscreen, exactly like the console.
+
 ## 6. Moving from Sanny/CLEO to this layer
 
 | In Sanny | Here |

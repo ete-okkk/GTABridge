@@ -230,6 +230,32 @@ using (UiMode.Begin())   // cursor visible, cámara y disparo bloqueados
 Busted. Fuera de partida devuelve un scope inerte, así que puedes usarlo siempre con
 <code>using</code>.</p>
 
+<h2>Una ventana externa: UiWindow</h2>
+<p>Si prefieres una ventana real diseñada en Visual Studio (menús, mapas, inventarios) en vez de dibujar
+dentro del juego, <code>UiWindow&lt;TForm&gt;</code> aloja un <code>Form</code> normal sobre el juego: su propio
+hilo STA, <code>WS_EX_NOACTIVATE</code> para que un clic nunca le quite el foco al juego, la posición anclada
+al área cliente de la ventana del juego, <code>UiMode</code> y el control del jugador mientras está abierta,
+y la restauración al morir, ser arrestado, cargar partida o volver al menú. El mod solo escribe el
+formulario y tres llamadas.</p>
+${Docs.csharp`
+public void OnTick()
+{
+    UiWindow<VCMenu>.Tick(Keys.NumPad7);          // la abre y la cierra
+
+    if (UiWindow<VCMenu>.IsOpen)
+    {
+        int money = Game.PlayerInfo.Money;        // se lee en el hilo del juego...
+        UiWindow<VCMenu>.Post(f => f.SetMoney(money));   // ...se pinta en el de la ventana
+    }
+}
+
+// dentro del formulario: ventana -> juego, encolado al hilo del juego
+private void heal_Click(object sender, EventArgs e)
+    => UiWindow<VCMenu>.RunInGame(delegate { Player.Local.SetInvincible(true); });
+`}
+<p><code>ClickThrough = true</code> la convierte en HUD: cada clic va al juego y el jugador conserva el
+control. No se ve sobre fullscreen exclusivo, igual que la consola.</p>
+
 <h2>Estado: Generated, Ported, Verified</h2>
 <ul>
   <li><b>Generated</b>: wrapper del generador; firma y opcode, puede no haberse probado en partida.</li>

@@ -28,7 +28,7 @@
       AssemblyVersion on a minor buys nothing and only adds risk. What the user sees
       (banner, log, Explorer) is FileVersion/InformationalVersion = Version.
     -->
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <!-- Clean version in the banner/log: no "+<sha>" (the SHA is of the last commit, not of the code). -->

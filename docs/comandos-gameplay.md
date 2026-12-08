@@ -752,6 +752,49 @@ lo tuyo de una variable ajena, mira el magic de `VCGlobalVarDemo` (`GlobalVariab
 Cada slot guarda un `int` (4 bytes). `GetFloat`/`FloatValue` leen esos mismos 4 bytes como
 IEEE 754; el juego no distingue tipos, igual que `$var` y `$var@` en Sanny.
 
+### 5.17 `UiWindow<TForm>` — una ventana WinForms sobre el juego
+
+Una ventana externa (como la consola, pero un formulario diseñado en Visual Studio) para menús,
+mapas e inventarios. El mod diseña un `Form` normal (`MainForm.cs` + `MainForm.Designer.cs`) y el
+SDK se encarga del resto: el hilo STA, `WS_EX_NOACTIVATE` para que un clic nunca le quite el foco
+al juego, la posición anclada al área cliente de la ventana del juego, `UiMode` (cursor visible,
+look detenido), el control del jugador y la restauración en todas las salidas (muerte, arresto,
+cargar partida, volver al menú).
+
+```csharp
+public sealed class Plugin : VCPlugin, IPlugin
+{
+    public void OnTick()
+    {
+        UiWindow<MainForm>.Tick(Keys.NumPad7);              // NUM7 la abre y la cierra
+
+        if (UiWindow<MainForm>.IsOpen)
+        {
+            float health = Player.Local.Health;             // se lee en el hilo del juego...
+            UiWindow<MainForm>.Post(f => f.SetHealth(health));   // ...y se pinta en el otro
+        }
+    }
+
+    public void Shutdown() { UiWindow<MainForm>.Shutdown(); }
+}
+
+// MainForm.cs, diseñado en Visual Studio: toca el juego solo a través de RunInGame.
+private void money_Click(object sender, EventArgs e)
+{
+    UiWindow<MainForm>.RunInGame(delegate { Game.PlayerInfo.Money += 1000; });
+}
+```
+
+- `Tick()` se llama cada frame desde `OnTick`; la sobrecarga recibe la tecla que la abre y cierra.
+- `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` y `Shutdown` la controlan por código.
+- `Margin` y `Corner` (`UiCorner`) la colocan, y acompaña a la ventana del juego cuando se mueve.
+- `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
+  juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
+- `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.
+- Puente en los dos sentidos: `Post` (juego a ventana) y `RunInGame` (ventana a juego). Un delegado
+  creado en el hilo del juego tiene que llevar valores, no handles del juego.
+- No se ve sobre fullscreen exclusivo, igual que la consola.
+
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 
 | En Sanny | Aquí |

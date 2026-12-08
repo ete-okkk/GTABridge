@@ -1,5 +1,5 @@
 {
- "count": 449,
+ "count": 451,
  "types": [
   {
    "id": "_CMatrix",
@@ -165794,6 +165794,46 @@
    "size": null
   },
   {
+   "id": "UiCorner",
+   "name": "UiCorner",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Corner of the game's client area where an external window is anchored.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/UiWindow.cs",
+   "line": 12,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "TopLeft",
+     "value": null,
+     "num": null,
+     "summary": "Top-left (the default)."
+    },
+    {
+     "name": "TopRight",
+     "value": null,
+     "num": null,
+     "summary": "Top-right."
+    },
+    {
+     "name": "BottomLeft",
+     "value": null,
+     "num": null,
+     "summary": "Bottom-left."
+    },
+    {
+     "name": "BottomRight",
+     "value": null,
+     "num": null,
+     "summary": "Bottom-right."
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "UiMode",
    "name": "UiMode",
    "kind": "class",
@@ -165847,6 +165887,199 @@
      "isStatic": true,
      "summary": "True while at least one UI scope is open.",
      "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "UiWindow",
+   "name": "UiWindow",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Hosts a WinForms form as an external window over the game, so a mod can use the designer ( Form.cs + Form.Designer.cs ) and let the SDK deal with the hard parts. The helper owns: a dedicated STA thread with its own message loop (WinForms is not safe on the game thread); WS_EX_NOACTIVATE , so clicking the window never takes the focus from the game (in Vice City, losing the focus opens the pause menu and stops the tick); the position: anchored to the client area of the game window, not to the screen, so it lands on the monitor the game uses and follows it when the game window moves; (system cursor visible, mouse look gated) and SET_PLAYER_CONTROL while the window is open, plus the restore on every exit path (close, death, arrest, load, back to the frontend); a two-way bridge: (game thread to the window) and (window to the game thread). The mod only designs the form. The class does not have to derive from anything: it is a normal created by the Visual Studio designer. // Plugin.cs public sealed class Plugin : VCPlugin, IPlugin { public void OnTick() { UiWindow&lt;MenuForm&gt;.Tick(Keys.NumPad7); // NUM7 opens and closes it UiWindow&lt;MenuForm&gt;.Post(f => f.SetHealth(Player.Local.Health)); } public void Shutdown() { UiWindow&lt;MenuForm&gt;.Close(); } } // MenuForm.cs (designed in Visual Studio) private void money_Click(object sender, EventArgs e) { UiWindow&lt;MenuForm&gt;.RunInGame(delegate { Game.PlayerInfo.Money += 1000; }); } The form's own events (buttons, lists) run on the window thread: they can read their own controls, never the game. Everything that touches the game goes through , and everything that touches the window goes through . This is the same rule the rest of the layer follows, without the mod having to write a single queue. Not visible over exclusive fullscreen. Like AllocConsole , an external window cannot be drawn over a truly exclusive fullscreen device; in windowed or borderless mode it works.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/UiWindow.cs",
+   "line": 89,
+   "members": [
+    {
+     "kind": "property",
+     "name": "ClickThrough",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool ClickThrough { get; set; }",
+     "isStatic": true,
+     "summary": "Makes the window a HUD: WS_EX_TRANSPARENT and WS_EX_LAYERED , so the system skips it on the hit test and every click goes to the game. While it is a HUD the helper does not enter and does not block the player, and its buttons cannot be clicked (the toggle key still closes it). False by default: an interactive window.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Close",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Close()",
+     "isStatic": true,
+     "summary": "Closes the window and gives back the cursor and the player control. The form is hidden, not disposed: it is reused the next time. Safe to call twice.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "ControlPlayer",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool ControlPlayer { get; set; }",
+     "isStatic": true,
+     "summary": "While the window is open the player loses control (no WASD, no pad), which is what an interactive menu wants. True by default. The restore assumes the control was enabled before the window opened.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Corner",
+     "type": "UiCorner",
+     "accessors": "get; set;",
+     "sig": "public static UiCorner Corner { get; set; }",
+     "isStatic": true,
+     "summary": "Corner of the game's client area the window opens at. Top-left by default.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsOpen",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsOpen { get; }",
+     "isStatic": true,
+     "summary": "True while the window is open (the request, not the paint).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Margin",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public static int Margin { get; set; }",
+     "isStatic": true,
+     "summary": "Distance in pixels between the window and the border of the game's client area. 24 by default.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Open",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Open()",
+     "isStatic": true,
+     "summary": "Opens the window (no-op in the frontend, while loading or if already open).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Post",
+     "returns": "void",
+     "params": [
+      {
+       "name": "action",
+       "type": "Action<TForm>",
+       "mods": [],
+       "summary": "Action.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Post(Action<TForm> action)",
+     "isStatic": true,
+     "summary": "Runs an action on the window thread, from the game thread (data to paint, a hide, a confirmation). Actions posted while the window is closed are discarded.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RequestClose",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void RequestClose()",
+     "isStatic": true,
+     "summary": "Asks the game thread to close the window (for a button or a form event).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RunInGame",
+     "returns": "void",
+     "params": [
+      {
+       "name": "action",
+       "type": "Action",
+       "mods": [],
+       "summary": "Action.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RunInGame(Action action)",
+     "isStatic": true,
+     "summary": "Runs an action on the game thread, from the window thread. Queued and executed by the next .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Shutdown",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Shutdown()",
+     "isStatic": true,
+     "summary": "Closes the window on shutdown (back to the frontend).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Tick",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Tick()",
+     "isStatic": true,
+     "summary": "Runs the window logic: call it from OnTick every frame. Handles the queued actions, the safety close (death, arrest, load, frontend) and the restore of the player control.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Tick",
+     "returns": "void",
+     "params": [
+      {
+       "name": "toggleKey",
+       "type": "Keys",
+       "mods": [],
+       "summary": "Key that opens the window and closes it again."
+      }
+     ],
+     "sig": "public static void Tick(Keys toggleKey)",
+     "isStatic": true,
+     "summary": "plus a toggle key: one call per frame is enough, for example UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7) .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Toggle",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Toggle()",
+     "isStatic": true,
+     "summary": "Opens the window when it is closed and closes it when it is open.",
+     "returnsDoc": "",
      "note": ""
     }
    ],

@@ -231,6 +231,31 @@ using (UiMode.Begin())   // cursor visible, camera and shooting blocked
 Busted. Outside gameplay it returns an inert scope, so you can always use it with
 <code>using</code>.</p>
 
+<h2>An external window: UiWindow</h2>
+<p>If you prefer a real window designed in Visual Studio (menus, maps, inventories) instead of drawing
+inside the game, <code>UiWindow&lt;TForm&gt;</code> hosts a normal <code>Form</code> over the game: its own
+STA thread, <code>WS_EX_NOACTIVATE</code> so a click never takes the focus from the game, the position
+anchored to the game's client area, <code>UiMode</code> and the player control while it is open, and the
+restore on death, arrest, load or back to the frontend. The mod only writes the form and three calls.</p>
+${Docs.csharp`
+public void OnTick()
+{
+    UiWindow<VCMenu>.Tick(Keys.NumPad7);          // opens and closes it
+
+    if (UiWindow<VCMenu>.IsOpen)
+    {
+        int money = Game.PlayerInfo.Money;        // read on the game thread...
+        UiWindow<VCMenu>.Post(f => f.SetMoney(money));   // ...paint it on the window thread
+    }
+}
+
+// inside the form: window -> game, queued to the game thread
+private void heal_Click(object sender, EventArgs e)
+    => UiWindow<VCMenu>.RunInGame(delegate { Player.Local.SetInvincible(true); });
+`}
+<p><code>ClickThrough = true</code> turns it into a HUD: every click goes to the game and the player keeps
+the control. Not visible over exclusive fullscreen, exactly like the console.</p>
+
 <h2>Status: Generated, Ported, Verified</h2>
 <ul>
   <li><b>Generated</b>: wrapper from the generator; signature and opcode, may not have been tested in game.</li>

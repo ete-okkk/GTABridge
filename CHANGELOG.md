@@ -3,6 +3,22 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses semantic versioning for the packages (`GTABridge.VC`).
 
+## [Unreleased]
+
+### Added
+
+- **`GTABridge.Gameplay.UiWindow<TForm>`**: hosts a WinForms form as an external window over the
+  game without writing any plumbing. The mod only designs the form (`Form.cs` +
+  `Form.Designer.cs`); the helper owns the STA thread with its own message loop,
+  `WS_EX_NOACTIVATE` (a click never takes the focus, so Vice City does not pause and the tick keeps
+  running), the position anchored to the game's client area with a configurable corner and margin
+  (and it follows the game window when it moves), `UiMode` plus `SET_PLAYER_CONTROL` while it is
+  open with the restore on every exit path (close, death, arrest, load, back to the frontend), and a
+  two-way bridge (`Post` to the window thread, `RunInGame` to the game thread). `ClickThrough`
+  turns it into a click-through HUD. 10 new tests for the placement and the configuration.
+- The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
+  `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
+
 ## [1.0.5] - 2026-12-07
 
 ### Changed
