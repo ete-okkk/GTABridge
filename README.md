@@ -34,7 +34,7 @@ same; the original repository is [EightyVice/GTASDKNET](https://github.com/Eight
 | | |
 |---|---|
 | Game | GTA Vice City **1.0 EN** (`gta-vc.exe`, 3 088 896 bytes) |
-| Runtime | .NET Framework 4.8 (already present in Windows 10/11) |
+| Runtime | .NET Framework 4.8  |
 | To build | .NET SDK 6.0 or newer (Studio needs 8.0+; tested with 11.0) **or** Visual Studio 2022+ with the .NET Framework 4.8 targeting pack |
 | Loader | Ultimate ASI Loader (VC ships `vorbisFile.dll`, which already is one) |
 
@@ -59,7 +59,7 @@ template by hand or use the terminal: Studio runs `dotnet` for you.
 | Windows 10/11 **x64** | Studio is published for `win-x64`. |
 | GTA Vice City **1.0 EN** | `gta-vc.exe` must be the 3 088 896-byte build. Steam/re-release and patched executables are rejected on purpose. |
 | **.NET SDK 8.0 or newer** | Runs Studio and builds the plugin. On the first build the SDK restores the .NET Framework reference assemblies from NuGet when the targeting pack is missing. |
-| .NET Framework **4.8** runtime | Already included in Windows 10/11; the plugin runs inside the game. |
+| .NET Framework **4.8** runtime | the plugin runs inside the game. |
 | ASI loader | VC ships `vorbisFile.dll`, which loads `*.asi`; nothing else to install (if yours was removed, install Ultimate ASI Loader). `Deploy` copies `GTABridgeLoader.asi` next to `gta-vc.exe`. |
 | NuGet access on first run | Downloads `GTABridge.VC.Templates`, `GTABridge.VC` and its dependencies. Offline: pre-populate the NuGet cache or use a local feed. |
 | Write access to the game folder | If the game is under `Program Files`, Studio offers to restart elevated (UAC); installing it elsewhere avoids that. |
