@@ -32,8 +32,9 @@ namespace GTABridge.Gameplay
     /// <list type="bullet">
     /// <item>a dedicated STA thread with its own message loop (WinForms is not safe on the
     /// game thread);</item>
-    /// <item><c>WS_EX_NOACTIVATE</c>, so clicking the window never takes the focus from the
-    /// game (in Vice City, losing the focus opens the pause menu and stops the tick);</item>
+    /// <item><c>WS_EX_NOACTIVATE</c> present when the window is created (and not only applied
+    /// afterwards), so neither a click nor the first show takes the focus from the game (in
+    /// Vice City, losing the focus opens the pause menu and stops the tick);</item>
     /// <item>the position: anchored to the client area of the game window, not to the
     /// screen, so it lands on the monitor the game uses and follows it when the game
     /// window moves;</item>
@@ -326,6 +327,43 @@ namespace GTABridge.Gameplay
 
         #region Window thread
 
+        // The form is created through a subclass generated at runtime that is created without
+        // activation (see UiWindowHost). Resolved once per TForm.
+        private static Type _hostType;
+        private static bool _hostTypeResolved;
+
+        /// <summary>
+        /// Creates the form. It is a subclass of <typeparamref name="TForm"/> with
+        /// <c>WS_EX_NOACTIVATE</c> at creation and <c>ShowWithoutActivation</c>, so the first
+        /// show does not take the focus from the game (which would open the pause menu once).
+        /// When a subclass cannot be built (a sealed form) the form is used as it is.
+        /// </summary>
+        private static TForm CreateForm()
+        {
+            if (!_hostTypeResolved)
+            {
+                _hostTypeResolved = true;
+
+                try
+                {
+                    _hostType = UiWindowHost.Build(typeof(TForm));
+                }
+                catch (Exception ex)
+                {
+                    Diagnostics.Once("UiWindow<" + Name + ">.host", LogLevel.Warn,
+                        "UiWindow<" + Name + ">: the no-activation subclass could not be built (" +
+                        ex.Message + "); using the form as it is (the first open may take the " +
+                        "focus).");
+                    _hostType = null;
+                }
+            }
+
+            if (_hostType == null)
+                return new TForm();
+
+            return (TForm)Activator.CreateInstance(_hostType);
+        }
+
         private static void EnsureUiThread()
         {
             if (_uiThreadStarted)
@@ -340,7 +378,7 @@ namespace GTABridge.Gameplay
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
 
-                    TForm form = new TForm();
+                    TForm form = CreateForm();
                     ApplyWindowStyle(form);
 
                     // The helper owns the lifetime: a close request (Alt+F4, a menu item, a

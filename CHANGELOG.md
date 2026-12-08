@@ -23,6 +23,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 
+### Fixed
+
+- **`UiWindow<TForm>` stole the focus (and paused the game) the first time it opened.** Windows
+  only honours `WS_EX_NOACTIVATE` when the window is **created** with it: applying it with
+  `SetWindowLong` afterwards covers clicks, but the first `ShowWindow` still activates the window.
+  Harmless in a normal process, fatal here: the mod lives inside `gta-vc.exe`, which is the
+  foreground process, so that first show took the focus and Vice City opened its pause menu once.
+  The helper now emits a small subclass of the form at runtime with the style in `CreateParams`
+  and `ShowWithoutActivation`, so the mod keeps a plain `Form` (the designer is untouched) and the
+  window never activates, not even the first time. A sealed form falls back to the previous
+  behaviour with a warning. 4 new tests (201 in total).
+
 ## [1.0.5] - 2026-12-07
 
 ### Changed
