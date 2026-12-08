@@ -24,6 +24,12 @@ and its methods call the binary's functions.
   (`AGENTS.md`, `PLAN.md`, `TASKS.md`, `CHANGELOG.md`) and the release notes. Remaining: the
   technical/style review and browser QA. See [`docs/i18n.md`](docs/i18n.md).
 
+- **1.0.5 (2026-12-07).** English is now the **source language** of the code and the site is built
+  from it. Also fixes the flash of unstyled content on the static pages (`build-static.js` now wraps
+  the prerendered body in `<article class="doc">`, exactly like hydration). 187/187 SDK tests and
+  146/146 Studio tests; CI and Pages green. Release `v1.0.5` **published** as the only one (it
+  replaces `v1.0.4`, withdrawn), with Studio 0.4.0, the loader, the zip and the two `.nupkg`. No API
+  or behaviour changes.
 - **1.0.4 (2026-12-06).** Adds `GTABridge.Gameplay.ScriptGlobals`: validated access to the `$n`
   globals of `main.scm` (`GetInt`/`SetInt`/`GetFloat`/`SetFloat` and the `Try*` variants, with
   `VariableSpace`/`LastSlot`/`IsValidSlot`/`IsSafeSlot`), named handles (`ScriptVariable`,

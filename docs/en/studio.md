@@ -379,7 +379,7 @@ folder fallback).
 
 **P2** - closed on 2026-12-06. 0.3.0 (137 tests) shipped in release `v1.0.1`; **0.3.1**
 (141 tests) turns the gallery into minimal skeletons and makes *Empty* write its own
-`Plugin.cs`, and it travels in release `v1.0.4`. **0.4.0** (146 tests) adds the base
+`Plugin.cs`, and it travels in release `v1.0.5`. **0.4.0** (146 tests) adds the base
 `Plugin`/`Script` for *Empty* (and `--base` in headless mode). The SDK release is the only
 channel: there is no own `studio-v*` tag.
 

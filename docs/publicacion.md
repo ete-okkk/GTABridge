@@ -1,11 +1,13 @@
 # Publicación — lista de tareas
 
-> Estado: **2026-12-06. 1.0.4 publicada; releases y tags anteriores retirados de GitHub.** La
-> `v1.0.4` añade `GTABridge.Gameplay.ScriptGlobals` (globales `$n` con rango, nombres y reclamo de
-> slots), verificada en partida (`gtabridge-2026-12-06_225648.log`) y 187 tests; el release lleva
-> Studio 0.4.0, el loader, el zip y los dos `.nupkg`. Solo queda subir los `.nupkg` 1.0.4 a
-> nuget.org; los 1.0.2 siguen en NuGet y **hay que deslistarlos** (la 1.0.0 está deslistada).
-> Quedan también el Discord y la reserva del prefijo `GTABridge.*`.
+> Estado: **2026-12-07. 1.0.5 publicada; releases y tags anteriores retirados de GitHub.** La
+> `v1.0.5` pasa los comentarios y el XML/IntelliSense del código a inglés, regenera los 637 wrappers
+> con las descripciones inglesas, mantiene la web bilingüe (`/` español, `/en/` inglés) con la
+> referencia API española en `docs/web/i18n/api.es.json` y corrige el parpadeo de maquetación de las
+> páginas estáticas. Sin cambios de API. Lleva Studio 0.4.0, el loader, el zip y los dos `.nupkg`.
+> Solo queda subir los `.nupkg` 1.0.5 a nuget.org; los 1.0.2 siguen en NuGet y **hay que
+> deslistarlos** (la 1.0.0 está deslistada). Quedan también el Discord y la reserva del prefijo
+> `GTABridge.*`.
 
 ## Decisiones tomadas
 
@@ -131,15 +133,17 @@ de prueba de la raíz.
 - Adjuntos: los cinco assets de la tabla anterior.
 - Notas: qué incluye el zip, loader incluido, Studio, enlace a NuGet y a Pages.
 
-- [x] Releases `v1.0.0` y `v1.0.1` publicados y **retirados** el 2026-12-06; solo queda `v1.0.4`.
+- [x] Releases `v1.0.0` y `v1.0.1` publicados y **retirados** el 2026-12-06; solo queda `v1.0.5`.
 - [x] Release `v1.0.2` publicado con la plantilla mínima y Studio 0.3.1.
 - [x] `GTABridge.VC.1.0.2.nupkg` y `GTABridge.VC.Templates.1.0.2.nupkg` subidos a nuget.org.
 - [x] **1.0.3** verificada en partida (`gtabridge-2026-12-06_202926.log`); su release y tag se
       **retiraron** el 2026-12-06. Los paquetes 1.0.3 siguen en nuget.org.
 - [x] **1.0.4** verificada en partida (`gtabridge-2026-12-06_225648.log`) y release `v1.0.4`
       **publicado** con Studio 0.4.0, el loader, el zip y los dos `.nupkg` (187/187 tests).
-- [x] Releases/tags `1.0`, `v1.0.0`, `v1.0.1` y `v1.0.3` retirados; solo queda `v1.0.4`.
-- [ ] Subir `GTABridge.VC.1.0.4.nupkg` y `GTABridge.VC.Templates.1.0.4.nupkg` a nuget.org.
+- [x] **1.0.5** publicada con la web bilingüe y el arreglo de maquetación (187/187 + 146/146 tests);
+      release `v1.0.5` **publicado** con Studio 0.4.0, el loader, el zip y los dos `.nupkg`.
+- [x] Releases/tags `1.0`, `v1.0.0`, `v1.0.1`, `v1.0.3` y `v1.0.4` retirados; solo queda `v1.0.5`.
+- [ ] Subir `GTABridge.VC.1.0.5.nupkg` y `GTABridge.VC.Templates.1.0.5.nupkg` a nuget.org.
 - [x] Release `v1.0.2` **retirada** (release y tag eliminados): su fallo de reinicio la hacía
       inservible frente a la 1.0.3. Los paquetes 1.0.2 de nuget.org hay que **deslistarlos**.
 - [x] `GTABridge.VC.1.0.3.nupkg` y `GTABridge.VC.Templates.1.0.3.nupkg` subidos a nuget.org.

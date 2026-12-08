@@ -1,7 +1,36 @@
 # Changelog
 
-Format based on [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses semantic versioning for the packages (`GTABridge.VC`).
+
+## [1.0.5] - 2026-12-07
+
+### Changed
+
+- **English is the source language of the code.** Every comment and every XML/IntelliSense doc (SDK,
+  Studio, demos, examples, tools, tests, template and loader) is in English, so the generated
+  `GTABridge.xml` and the NuGet IntelliSense are English. The 637 command descriptions in
+  `tools/CommandGen/data/descriptions.json` are English and the generated wrappers were regenerated
+  from them.
+- **The site serves both languages from the same sources.** `/` is still the Spanish edition and
+  `/en/` is English, the API reference included. `gen-api.js` reads the English `///` docs and the
+  Spanish reference is preserved by `docs/web/i18n/api.es.json`, an `id` / `id|signature` overlay.
+  The old English overlays and their extraction/merge tools were removed.
+- Root documents (`AGENTS.md`, `PLAN.md`, `TASKS.md`, `CHANGELOG.md`), the maintenance READMEs, the
+  scripts, the CI workflows and the website tooling are English too.
+
+### Fixed
+
+- **Flash of unstyled content on every static page.** `build-static.js` put the sections of a page
+  directly inside `.content`, which is a flex container, so the first paint laid them out in a row
+  until `app.js` hydrated the page. The prerendered content now goes inside
+  `<article class="doc">`, exactly like the hydrated version, so there is no layout jump.
+
+### Notes
+
+- No API or behaviour changes: 187/187 SDK tests and 146 Studio tests.
+- The Spanish edition of the website, the Spanish Studio strings, the historical log quotes and the
+  test data with accents stay in Spanish on purpose (see `docs/i18n.md`).
 
 ## [1.0.4] - 2026-12-06
 

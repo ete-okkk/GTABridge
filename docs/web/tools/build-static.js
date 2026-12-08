@@ -303,7 +303,12 @@ function renderPage(page, ctx) {
     .replace(/\{\{UI_LANG_SWITCH\}\}/g, esc(ui.langSwitch))
     .replace(/\{\{UI_LANG_SWITCH_ARIA\}\}/g, esc(ui.langSwitchAria))
     .replace(/\{\{API_DATA\}\}/g, esc(langOf(lang).apiData))
-    .replace(/\{\{CONTENT\}\}/g, rewriteLinks(body, prefix, ctx.api, lang))
+    /* The wrapper matters: `.content` is a flex container, so the sections of
+       a page must live inside a single `.doc` child (exactly what app.js
+       renders on hydration). Without it the first paint lays every section
+       out in a row until the script replaces the content. */
+    .replace(/\{\{CONTENT\}\}/g,
+      '<article class="doc">' + rewriteLinks(body, prefix, ctx.api, lang) + '</article>')
     .replace(/\{\{NAV\}\}/g, renderNav(ctx.pages, ctx.groups, prefix, page.id, lang))
     .replace(/\{\{REL\}\}/g, prefix);
 

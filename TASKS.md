@@ -4,8 +4,12 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-06. **GTABridge 1.0.4 + Studio 0.4.0**
-> published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated. **1.0.3**
+> **Last updated:** 2026-12-07. **GTABridge 1.0.5 + Studio 0.4.0**
+> published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
+> **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
+> command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
+> English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
+> unstyled layout on the static pages. No API changes. **1.0.3**
 > fixes the restart of `Script` and `Game.IsShuttingDown` when returning to the menu; **1.0.2** published
 > the **minimal** `gtabridge-plugin` template (without the G demo or `MiMod.json`) and Studio 0.3.1,
 > whose *Empty* writes its own `Plugin.cs` and whose samples are short skeletons; **0.4.0**
@@ -34,10 +38,14 @@
 > `Bind`/`Claim` and `ScriptVariable`/`ScriptBindings`), **187/187 tests** and **verified in game**
 > (`gtabridge-2026-12-06_225648.log`: `$8584` created and read back with value 3). Release `v1.0.4`
 > published with Studio 0.4.0, the loader, the zip and the two `.nupkg`; the packages are in
-> `artifacts/`. Only `v1.0.4` remains as release/tag.
+> `artifacts/`. Withdrawn when **1.0.5** was published; `v1.0.5` is now the only release/tag.
 >
-> **Next task:** upload `GTABridge.VC.1.0.4.nupkg` and
-> `GTABridge.VC.Templates.1.0.4.nupkg` to nuget.org; unlist the 1.0.2
+> **1.0.5 published (2026-12-07):** English source for comments and XML docs, English command
+> descriptions, bilingual site preserved and the static-page layout fix. Release `v1.0.5` with
+> Studio 0.4.0, the loader, the zip and the two `.nupkg`; the packages are in `artifacts/`.
+>
+> **Next task:** upload `GTABridge.VC.1.0.5.nupkg` and
+> `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
 > (`dotnet nuget push`, §7 of
 > [`docs/publicacion.md`](docs/publicacion.md)) and §8 (publication and community): Discord, the
 > reservation of the `GTABridge.*` prefix and a review of the public documentation. The P0/P1 checklist and the
