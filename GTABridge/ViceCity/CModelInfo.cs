@@ -5,31 +5,28 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CModelInfo wrapper (Vice City 1.0 EN). Solo miembros estáticos.
-    /// Direcciones verificadas contra plugin-sdk (CModelInfo.h/.cpp) y el
-    /// desensamblado de gta-vc.exe 1.0 EN.
+    /// CModelInfo wrapper (Vice City 1.0 EN). Static members only.
+    /// Addresses verified against plugin-sdk (CModelInfo.h/.cpp) and the
+    /// disassembly of gta-vc.exe 1.0 EN.
     ///
-    /// NOTA de indirección: aunque plugin-sdk declara
-    /// <c>ms_modelInfoPtrs</c> como <c>CBaseModelInfo**</c> leído del inmediato
-    /// embebido en la instrucción de 0x40B824, el binario indexa el array
-    /// DIRECTAMENTE en 0x92D4C8 (p.ej. <c>mov eax,[eax*4+0092D4C8h]</c>), así que
-    /// no hay doble indirección: el array de punteros está EN 0x92D4C8.
+    /// INDIRECTION NOTE: although plugin-sdk declares
+    /// <c>ms_modelInfoPtrs</c> as <c>CBaseModelInfo**</c> read from the immediate
+    /// embedded in the instruction at 0x40B824, the binary indexes the array
+    /// DIRECTLY at 0x92D4C8 (e.g. <c>mov eax,[eax*4+0092D4C8h]</c>), so
+    /// there is no double indirection: the pointer array is AT 0x92D4C8.
     /// </summary>
     public static class CModelInfo
     {
-        /// <summary>
-        /// Dirección del array CBaseModelInfo* ms_modelInfoPtrs[] (indexación directa).
-        /// Es el inmediato embebido en la instrucción de 0x40B824.
-        /// </summary>
+        /// <summary>Address of the CBaseModelInfo* ms_modelInfoPtrs[] array (direct indexing). It is the immediate embedded in the instruction at 0x40B824.</summary>
         public const int ModelInfoPtrsAddress = 0x92D4C8;
 
         /// <summary>
-        /// Dirección del inmediato de <c>ms_modelInfoCount</c> (cmp ...,1964h en
-        /// CStreaming::LoadAllRequestedModels, 0x40B818). Limit adjusters lo parchean.
+        /// Address of the <c>ms_modelInfoCount</c> immediate (cmp ...,1964h in
+        /// CStreaming::LoadAllRequestedModels, 0x40B818). Limit adjusters patch it.
         /// </summary>
         private const int ModelInfoCountImmediateAddress = 0x40B818;
 
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int InitialiseAddr = 0x55FA40;
         private const int ShutDownAddr = 0x55F820;
         private const int AddClumpModelAddr = 0x55F640;
@@ -74,7 +71,7 @@ namespace GTABridge.ViceCity
         private static readonly _IBoolFn Call_IsCarModel = Memory.CallFunction<_IBoolFn>(IsCarModelAddr);
         private static readonly _IBoolFn Call_IsBoatModel = Memory.CallFunction<_IBoolFn>(IsBoatModelAddr);
 
-        // --- Direcciones de los stores estáticos (m_nCount @ base, m_sObject @ base+4) ---
+        // --- Addresses of the static stores (m_nCount @ base, m_sObject @ base+4) ---
         public const int ClumpModelStoreAddress = 0x752988;   // [5]
         public const int PedModelStoreAddress = 0x75CA70;     // [130]
         public const int SimpleModelStoreAddress = 0x709EAC;  // [3885]
@@ -82,10 +79,10 @@ namespace GTABridge.ViceCity
         public const int VehicleModelStoreAddress = 0x752A88; // [110]
         public const int WeaponModelStoreAddress = 0x751F10;  // [37]
 
-        /// <summary>Número de modelos (ms_modelInfoCount, leído del inmediato).</summary>
+        /// <summary>Number of models (ms_modelInfoCount, read from the immediate).</summary>
         public static int ModelInfoCount => Memory.ReadInt32(ModelInfoCountImmediateAddress);
 
-        /// <summary>Obtiene el CBaseModelInfo de un id, ya tipado según m_nType.</summary>
+        /// <summary>Gets the CBaseModelInfo for an id, already typed according to m_nType.</summary>
         public static CBaseModelInfo GetModelInfo(int modelId)
         {
             if (modelId < 0 || modelId >= ModelInfoCount)
@@ -94,7 +91,7 @@ namespace GTABridge.ViceCity
             return FromAddress(ptr);
         }
 
-        /// <summary>Crea el wrapper del tipo adecuado a partir de una dirección nativa.</summary>
+        /// <summary>Creates the wrapper of the right type from a native address.</summary>
         public static CBaseModelInfo FromAddress(int address)
         {
             if (address == 0)
@@ -112,7 +109,7 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>Busca un modelo por nombre; devuelve su id en <paramref name="modelId"/>.</summary>
+        /// <summary>Looks up a model by name; returns its id in <paramref name="modelId"/>.</summary>
         public static CBaseModelInfo GetModelInfo(string name, out int modelId)
         {
             int id = -1;
@@ -121,14 +118,14 @@ namespace GTABridge.ViceCity
             return ptr == IntPtr.Zero ? null : FromAddress(ptr.ToInt32());
         }
 
-        /// <summary>Busca un modelo por nombre dentro de un rango de ids.</summary>
+        /// <summary>Looks up a model by name within a range of ids.</summary>
         public static CBaseModelInfo GetModelInfo(string name, int minModelId, int maxModelId)
         {
             IntPtr ptr = Call_GetModelInfoByRange(name, minModelId, maxModelId);
             return ptr == IntPtr.Zero ? null : FromAddress(ptr.ToInt32());
         }
 
-        /// <summary>Busca el siguiente/anterior modelo de un tipo (implementado como el original).</summary>
+        /// <summary>Looks up the next/previous model of a type (implemented like the original).</summary>
         public static int FindNextModel(eModelInfoType type, int startModelId, bool searchForward = true, bool warpAround = true)
         {
             const int minId = 0;
@@ -148,7 +145,7 @@ namespace GTABridge.ViceCity
                 }
 
                 if (modelId == startModelId)
-                    break; // todos revisados
+                    break; // all checked
 
                 CBaseModelInfo mi = GetModelInfo(modelId);
                 if (mi != null && mi.GetModelType() == type)
@@ -171,15 +168,15 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// Tipo declarado en el <c>.ide</c> (<c>eVehicleType</c>): <c>car</c>, <c>boat</c>,
-        /// <c>bike</c>, <c>heli</c>, <c>plane</c> o <c>train</c>.
+        /// Type declared in the <c>.ide</c> (<c>eVehicleType</c>): <c>car</c>, <c>boat</c>,
+        /// <c>bike</c>, <c>heli</c>, <c>plane</c> or <c>train</c>.
         ///
         /// <para>
-        /// <b>No</b> dice cómo se comporta el modelo ni qué clase crea el juego: en Vice City
-        /// los helicópteros y aviones están declarados como <c>car</c> (<c>maverick</c>,
-        /// <c>hunter</c>, <c>sparrow</c>…). Para eso usa
-        /// <see cref="CVehicle.GetVehicleAppearance"/> sobre una instancia (bits 16-19 del
-        /// handling) y <see cref="CVehicle.Create"/> para crearla como el script.
+        /// It does <b>not</b> say how the model behaves or what class the game creates: in Vice City
+        /// helicopters and planes are declared as <c>car</c> (<c>maverick</c>,
+        /// <c>hunter</c>, <c>sparrow</c>…). For that use
+        /// <see cref="CVehicle.GetVehicleAppearance"/> on an instance (bits 16-19 of the
+        /// handling) and <see cref="CVehicle.Create"/> to create it like the script does.
         /// </para>
         /// </summary>
         public static eVehicleType GetVehicleModelType(int modelId)
@@ -193,14 +190,14 @@ namespace GTABridge.ViceCity
         public static bool IsBikeModel(int modelId) => Call_IsBikeModel(modelId);
         public static bool IsCarModel(int modelId) => Call_IsCarModel(modelId);
         public static bool IsBoatModel(int modelId) => Call_IsBoatModel(modelId);
-        /// <summary>¿El <c>.ide</c> lo declara <c>heli</c>? (En VC casi ninguno: los helicópteros son <c>car</c>; ver <see cref="GetVehicleModelType"/>.)</summary>
+        /// <summary>Does the <c>.ide</c> declare it as <c>heli</c>? (In VC almost none: helicopters are <c>car</c>; see <see cref="GetVehicleModelType"/>.)</summary>
         public static bool IsHeliModel(int modelId) => GetVehicleModelType(modelId) == eVehicleType.VEHICLE_HELI;
-        /// <summary>¿El <c>.ide</c> lo declara <c>plane</c>? (En VC sólo <c>deaddodo</c> y <c>airtrain</c>.)</summary>
+        /// <summary>Does the <c>.ide</c> declare it as <c>plane</c>? (In VC only <c>deaddodo</c> and <c>airtrain</c>.)</summary>
         public static bool IsPlaneModel(int modelId) => GetVehicleModelType(modelId) == eVehicleType.VEHICLE_PLANE;
-        /// <summary>¿El <c>.ide</c> lo declara <c>train</c>? (Vice City no tiene ninguno.)</summary>
+        /// <summary>Does the <c>.ide</c> declare it as <c>train</c>? (Vice City has none.)</summary>
         public static bool IsTrainModel(int modelId) => GetVehicleModelType(modelId) == eVehicleType.VEHICLE_TRAIN;
 
-        // No existen en Vice City.
+        // They do not exist in Vice City.
         public static bool IsBmxModel(int modelId) => false;
         public static bool IsMonsterTruckModel(int modelId) => false;
         public static bool IsQuadBikeModel(int modelId) => false;

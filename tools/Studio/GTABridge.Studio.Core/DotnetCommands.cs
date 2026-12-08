@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Construccion exacta de los comandos de dotnet que usa Studio.</summary>
+    /// <summary>Exact construction of the dotnet commands Studio uses.</summary>
     public static class DotnetCommands
     {
         public static ProcessRunRequest Version()
@@ -95,7 +95,7 @@ namespace GTABridge.Studio.Core
     {
         public const int MinimumMajorVersion = 8;
 
-        /// <summary>Version del SDK a partir de la salida de <c>dotnet --version</c>, o null.</summary>
+        /// <summary>SDK version from the output of <c>dotnet --version</c>, or null.</summary>
         public static Version ParseSdkVersion(string output)
         {
             if (string.IsNullOrWhiteSpace(output))
@@ -133,8 +133,8 @@ namespace GTABridge.Studio.Core
     public static class DotnetPackageListParser
     {
         /// <summary>
-        /// Version resuelta de GTABridge.VC en la salida de
-        /// <c>dotnet list package --format json</c>. Devuelve null si no se puede leer.
+        /// Resolved version of GTABridge.VC in the output of
+        /// <c>dotnet list package --format json</c>. Returns null if it cannot be read.
         /// </summary>
         public static string ParseResolvedVersion(string json)
         {
@@ -211,7 +211,7 @@ namespace GTABridge.Studio.Core
             return null;
         }
 
-        /// <summary>Respaldo para SDK antiguos: busca <c>&gt; GTABridge.VC  1.0.1</c> en texto.</summary>
+        /// <summary>Fallback for old SDKs: looks for <c>&gt; GTABridge.VC  1.0.1</c> in text.</summary>
         public static string ParseResolvedVersionFromText(string text)
         {
             if (string.IsNullOrWhiteSpace(text))

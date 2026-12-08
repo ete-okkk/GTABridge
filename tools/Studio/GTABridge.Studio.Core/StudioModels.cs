@@ -5,14 +5,14 @@ using System.Text.Json.Serialization;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Error de negocio de Studio (mensaje pensado para el usuario final).</summary>
+    /// <summary>Studio business error (message intended for the end user).</summary>
     public sealed class StudioException : Exception
     {
         public StudioException(string message) : base(message) { }
 
         public StudioException(string message, Exception inner) : base(message, inner) { }
 
-        /// <summary>True si la accion solo puede continuar con permisos de administrador.</summary>
+        /// <summary>True if the action can only continue with administrator permissions.</summary>
         public bool NeedsElevation { get; set; }
     }
 
@@ -24,17 +24,17 @@ namespace GTABridge.Studio.Core
         Explorer = 3,
         Zed = 4,
 
-        /// <summary>Ejecutable propio: solo se abre con <see cref="StudioSettings.EditorPath"/>.</summary>
+        /// <summary>Custom executable: only opened with <see cref="StudioSettings.EditorPath"/>.</summary>
         Custom = 5
     }
 
-    /// <summary>Base de <c>Plugin.cs</c> que escribe el asistente para el ejemplo "vacío".</summary>
+    /// <summary>Base of the <c>Plugin.cs</c> the wizard writes for the "empty" sample.</summary>
     public enum PluginBaseKind
     {
-        /// <summary>Clase <c>VCPlugin, IPlugin</c> con <c>OnTick</c>/<c>OnDraw</c>/<c>Shutdown</c>.</summary>
+        /// <summary><c>VCPlugin, IPlugin</c> class with <c>OnTick</c>/<c>OnDraw</c>/<c>Shutdown</c>.</summary>
         Plugin = 0,
 
-        /// <summary>Clase <c>Script</c>: <c>Main</c> es una corrutina con <c>Wait</c>.</summary>
+        /// <summary><c>Script</c> class: <c>Main</c> is a coroutine with <c>Wait</c>.</summary>
         Script = 1
     }
 
@@ -44,18 +44,18 @@ namespace GTABridge.Studio.Core
         public EditorKind Editor { get; set; } = EditorKind.Auto;
 
         /// <summary>
-        /// Ruta del ejecutable del editor (opcional). Si está vacía se detecta VS Code, Visual
-        /// Studio o Zed en el sistema; para <see cref="EditorKind.Custom"/> es obligatoria.
+        /// Path to the editor's executable (optional). If it is empty, VS Code, Visual
+        /// Studio or Zed is detected on the system; for <see cref="EditorKind.Custom"/> it is required.
         /// </summary>
         public string EditorPath { get; set; } = string.Empty;
 
         public bool ShowConsole { get; set; }
         public List<string> LastKnownVersions { get; set; } = new List<string>();
 
-        /// <summary>Apariencia de la ventana. Se aplica al arrancar y al guardar Ajustes.</summary>
+        /// <summary>Window appearance. Applied on startup and when Settings are saved.</summary>
         public StudioTheme Theme { get; set; } = StudioTheme.Light;
 
-        /// <summary>Idioma de la interfaz. Se aplica al arrancar y al guardar Ajustes.</summary>
+        /// <summary>UI language. Applied on startup and when Settings are saved.</summary>
         public StudioLanguage Language { get; set; } = StudioLanguage.Spanish;
     }
 
@@ -72,7 +72,7 @@ namespace GTABridge.Studio.Core
         public StudioSettings Settings { get; set; } = new StudioSettings();
         public List<ProjectEntry> Projects { get; set; } = new List<ProjectEntry>();
 
-        /// <summary>Normaliza listas nulas que puede dejar un JSON editado a mano.</summary>
+        /// <summary>Normalizes null lists that a hand-edited JSON may leave behind.</summary>
         public void Normalize()
         {
             if (Settings == null)
@@ -91,31 +91,31 @@ namespace GTABridge.Studio.Core
         }
     }
 
-    /// <summary>Peticion de creacion de un plugin (asistente y modo headless).</summary>
+    /// <summary>Plugin creation request (wizard and headless mode).</summary>
     public sealed class CreatePluginRequest
     {
         public string Name { get; set; } = string.Empty;
         public string Author { get; set; } = string.Empty;
 
-        /// <summary>Carpeta padre; el proyecto se crea en <c>&lt;padre&gt;\&lt;Nombre&gt;</c>.</summary>
+        /// <summary>Parent folder; the project is created in <c>&lt;parent&gt;\&lt;Name&gt;</c>.</summary>
         public string ParentDirectory { get; set; } = string.Empty;
 
-        /// <summary>Raiz del juego (donde esta gta-vc.exe) o la propia carpeta de plugins.</summary>
+        /// <summary>Game root (where gta-vc.exe is) or the plugins folder itself.</summary>
         public string GameFolder { get; set; } = string.Empty;
 
-        /// <summary>Version exacta, <c>1.*</c> o vacio/null para la ultima 1.*.</summary>
+        /// <summary>Exact version, <c>1.*</c>, or empty/null for the latest 1.*.</summary>
         public string VersionSpec { get; set; } = string.Empty;
 
         /// <summary>
-        /// Ejemplo de la galeria que sustituye <c>Plugin.cs</c> (vacio o "empty" = plantilla
-        /// tal cual). Ver <see cref="Samples"/>.
+        /// Gallery sample that replaces <c>Plugin.cs</c> (empty or "empty" = template
+        /// as-is). See <see cref="Samples"/>.
         /// </summary>
         public string SampleId { get; set; } = string.Empty;
 
         /// <summary>
-        /// Base del <c>Plugin.cs</c> cuando el ejemplo es <see cref="Samples.Empty"/> (o cuando no
-        /// hay ejemplo y se pide el esqueleto): <c>Plugin</c> (<c>VCPlugin, IPlugin</c>) o
-        /// <c>Script</c>. Los ejemplos de mision/vehiculo/HUD ya son <c>Script</c>.
+        /// Base of the <c>Plugin.cs</c> when the sample is <see cref="Samples.Empty"/> (or when there
+        /// is no sample and the skeleton is requested): <c>Plugin</c> (<c>VCPlugin, IPlugin</c>) or
+        /// <c>Script</c>. The mission/vehicle/HUD samples are already <c>Script</c>.
         /// </summary>
         public PluginBaseKind BaseKind { get; set; } = PluginBaseKind.Plugin;
 
@@ -242,7 +242,7 @@ namespace GTABridge.Studio.Core
             return string.Equals(name, "GTABridge", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Nombre visible: el assembly del plugin termina en <c>.net</c>.</summary>
+        /// <summary>Visible name: the plugin assembly ends in <c>.net</c>.</summary>
         public static string DisplayNameFromAssembly(string assemblyName)
         {
             if (string.IsNullOrEmpty(assemblyName))

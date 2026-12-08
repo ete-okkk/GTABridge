@@ -5,45 +5,45 @@ using GTABridge.ViceCity;
 namespace GTABridge.Gameplay
 {
     /// <summary>
-    /// Acceso a las variables globales del <c>main.scm</c> (<c>$n</c>) con validacion de rango y
-    /// registro de slots reclamados por cada plugin.
+    /// Access to the <c>main.scm</c> global variables (<c>$n</c>) with range validation and
+    /// registration of the slots claimed by each plugin.
     ///
     /// <para>
-    /// Un <c>$n</c> vive en <see cref="CTheScripts.ScriptSpaceBase"/> en el offset <c>n * 4</c>
-    /// (la primera global valida es <c>$2</c>). El juego guarda el espacio de variables entero
-    /// en la partida, asi que cualquier slot dentro del rango persiste al guardar y cargar.
+    /// An <c>$n</c> lives in <see cref="CTheScripts.ScriptSpaceBase"/> at offset <c>n * 4</c>
+    /// (the first valid global is <c>$2</c>). The game saves the whole variable space
+    /// in the save game, so any slot inside the range persists on save and load.
     /// </para>
     ///
     /// <para>
-    /// El tamano no es fijo: lo declara el <c>main.scm</c> en su cabecera. Este helper lo lee en
-    /// cada acceso y rechaza los slots que se salgan; escribir fuera del espacio de variables
-    /// machaca el bytecode del script. <see cref="IsSafeSlot(int)"/> dice ademas si el slot
-    /// queda por encima del espacio del <c>main.scm</c> original de VC, que es la zona
-    /// recomendada para las variables de un mod.
+    /// The size is not fixed: the <c>main.scm</c> declares it in its header. This helper reads it on
+    /// every access and rejects the slots that fall outside; writing outside the variable space
+    /// overwrites the script bytecode. <see cref="IsSafeSlot(int)"/> also tells whether the slot
+    /// is above the space of VC's original <c>main.scm</c>, which is the area
+    /// recommended for a mod's variables.
     /// </para>
     ///
     /// <para>
-    /// Es el equivalente de <c>SCM.readVar</c>/<c>writeVar</c>/<c>bind</c> de CLEO Redux:
-    /// los ids son los mismos <c>$n</c> y el offset es <c>n * 4</c>. Una diferencia: aqui
-    /// <see cref="Claim"/> registra el slot en el proceso para que dos plugins de GTABridge no
-    /// lo usen a la vez, y <see cref="Bind"/> devuelve handles con nombre.
+    /// It is the equivalent of CLEO Redux's <c>SCM.readVar</c>/<c>writeVar</c>/<c>bind</c>:
+    /// the ids are the same <c>$n</c> and the offset is <c>n * 4</c>. One difference: here
+    /// <see cref="Claim"/> registers the slot in the process so that two GTABridge plugins do not
+    /// use it at the same time, and <see cref="Bind"/> returns named handles.
     /// </para>
     /// </summary>
     public static class ScriptGlobals
     {
-        /// <summary>Primera global valida: <c>$2</c> (offset 8). <c>$0</c> y <c>$1</c> no se usan.</summary>
+        /// <summary>First valid global: <c>$2</c> (offset 8). <c>$0</c> and <c>$1</c> are not used.</summary>
         public const int FirstSlot = 2;
 
         /// <summary>
-        /// Ultimo slot que cabe en el argumento de 16 bits del SCM: <c>$16383</c> (offset 65532).
-        /// El limite real puede ser menor, el que declare el <c>main.scm</c>.
+        /// Last slot that fits in the SCM's 16-bit argument: <c>$16383</c> (offset 65532).
+        /// The real limit can be lower, whichever the <c>main.scm</c> declares.
         /// </summary>
         public const int MaxSlot = 16383;
 
         /// <summary>
-        /// Tamano del espacio de variables del <c>main.scm</c> original de VC 1.0 EN
-        /// (<c>0x8620</c> = 34.336 bytes, hasta <c>$8583</c>). Todo lo que quede por encima no
-        /// lo puede referenciar el script original.
+        /// Size of the variable space of VC 1.0 EN's original <c>main.scm</c>
+        /// (<c>0x8620</c> = 34,336 bytes, up to <c>$8583</c>). Anything above it cannot be
+        /// referenced by the original script.
         /// </summary>
         public const int OriginalVariableSpace = 34336;
 
@@ -51,17 +51,17 @@ namespace GTABridge.Gameplay
         private static readonly Dictionary<int, string> ClaimedSlots = new Dictionary<int, string>();
 
         /// <summary>
-        /// Tamano en bytes del espacio de variables del <c>main.scm</c> cargado, leido de su
-        /// cabecera (<c>ScriptSpace[3..6]</c>). Devuelve 0 si no hay partida o si la cabecera no
-        /// es valida. La partida guardada restaura esos bytes, asi que tras cargar refleja el
-        /// <c>main.scm</c> con el que se guardo.
+        /// Size in bytes of the variable space of the loaded <c>main.scm</c>, read from its
+        /// header (<c>ScriptSpace[3..6]</c>). Returns 0 when there is no save game or when the
+        /// header is not valid. The save game restores those bytes, so after loading it reflects
+        /// the <c>main.scm</c> it was saved with.
         /// </summary>
         public static int VariableSpace
         {
             get
             {
-                // Fuera del juego no se toca memoria: la direccion solo es valida con gta-vc.exe
-                // detras (en un test o en el menu antes de cargar daria una AV no capturable).
+                // Outside the game memory is not touched: the address is only valid with gta-vc.exe
+                // behind it (in a test or in the menu before loading it would be an uncatchable AV).
                 if (!GameplayRuntime.IsAttached)
                     return 0;
 
@@ -71,9 +71,9 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Ultima global valida para el <c>main.scm</c> cargado: <c>varSpace / 4 - 1</c>, limitada
-        /// a <see cref="MaxSlot"/>. Devuelve 0 si no hay partida. Con el <c>main.scm</c> original
-        /// es <c>$8583</c>; con uno de 51.204 bytes, <c>$12800</c>.
+        /// Last valid global for the loaded <c>main.scm</c>: <c>varSpace / 4 - 1</c>, capped
+        /// at <see cref="MaxSlot"/>. Returns 0 when there is no save game. With the original
+        /// <c>main.scm</c> it is <c>$8583</c>; with one of 51,204 bytes, <c>$12800</c>.
         /// </summary>
         public static int LastSlot
         {
@@ -89,9 +89,9 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// True si el slot cabe entero en el espacio de variables del <c>main.scm</c> cargado
-        /// (<c>slot &gt;= FirstSlot</c> y <c>slot * 4 + 4 &lt;= varSpace</c>). No comprueba si el
-        /// script lo usa: eso no se puede saber desde el binario.
+        /// True when the slot fits entirely in the variable space of the loaded <c>main.scm</c>
+        /// (<c>slot &gt;= FirstSlot</c> and <c>slot * 4 + 4 &lt;= varSpace</c>). It does not
+        /// check whether the script uses it: that cannot be known from the binary.
         /// </summary>
         public static bool IsValidSlot(int slot)
         {
@@ -99,8 +99,9 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Igual que <see cref="IsValidSlot(int)"/> pero con un <paramref name="variableSpace"/>
-        /// explicito, para comprobar un slot contra un tamano conocido sin tocar memoria.
+        /// Same as <see cref="IsValidSlot(int)"/> but with an explicit
+        /// <paramref name="variableSpace"/>, to check a slot against a known size
+        /// without touching memory.
         /// </summary>
         public static bool IsValidSlot(int slot, int variableSpace)
         {
@@ -116,10 +117,10 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// True si el slot esta por encima del espacio del <c>main.scm</c> original
-        /// (<c>$8584</c> en adelante) y cabe en el espacio actual. Es la zona que un script
-        /// original no puede referenciar, asi que es la recomendada para mods; no garantiza que
-        /// un <c>main.scm</c> custom no la use.
+        /// True when the slot is above the space of the original <c>main.scm</c>
+        /// (<c>$8584</c> onwards) and fits in the current space. It is the area an
+        /// original script cannot reference, so it is the recommended one for mods; it does not
+        /// guarantee that a custom <c>main.scm</c> does not use it.
         /// </summary>
         public static bool IsSafeSlot(int slot)
         {
@@ -127,8 +128,8 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Igual que <see cref="IsSafeSlot(int)"/> con un <paramref name="variableSpace"/>
-        /// explicito, para tests o para comprobar contra un tamano conocido.
+        /// Same as <see cref="IsSafeSlot(int)"/> with an explicit
+        /// <paramref name="variableSpace"/>, for tests or to check against a known size.
         /// </summary>
         public static bool IsSafeSlot(int slot, int variableSpace)
         {
@@ -138,9 +139,9 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Lee una global como entero. Valida el slot contra el espacio del <c>main.scm</c>
-        /// cargado y lanza <see cref="GameplayException"/> si no hay partida o el slot se sale;
-        /// escribir fuera del espacio de variables corromperia el bytecode.
+        /// Reads a global as an integer. It validates the slot against the space of the loaded
+        /// <c>main.scm</c> and throws <see cref="GameplayException"/> when there is no save game or
+        /// the slot is out of range; writing outside the variable space would corrupt the bytecode.
         /// </summary>
         public static int GetInt(int slot)
         {
@@ -148,21 +149,21 @@ namespace GTABridge.Gameplay
             return CTheScripts.Globals(slot * 4);
         }
 
-        /// <summary>Escribe una global como entero. Mismas validaciones que <see cref="GetInt"/>.</summary>
+        /// <summary>Writes a global as an integer. Same validations as <see cref="GetInt"/>.</summary>
         public static void SetInt(int slot, int value)
         {
             EnsureSlot(slot, "ScriptGlobals.SetInt");
             CTheScripts.Globals(slot * 4, value);
         }
 
-        /// <summary>Lee una global como <c>float</c>. Mismas validaciones que <see cref="GetInt"/>.</summary>
+        /// <summary>Reads a global as <c>float</c>. Same validations as <see cref="GetInt"/>.</summary>
         public static float GetFloat(int slot)
         {
             EnsureSlot(slot, "ScriptGlobals.GetFloat");
             return CTheScripts.GlobalsFloat(slot * 4);
         }
 
-        /// <summary>Escribe una global como <c>float</c>. Mismas validaciones que <see cref="GetInt"/>.</summary>
+        /// <summary>Writes a global as <c>float</c>. Same validations as <see cref="GetInt"/>.</summary>
         public static void SetFloat(int slot, float value)
         {
             EnsureSlot(slot, "ScriptGlobals.SetFloat");
@@ -170,8 +171,8 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Version que no lanza de <see cref="GetInt"/>: devuelve false si no hay partida o el
-        /// slot no cabe. Util para sondear slots (por ejemplo, al elegir uno libre).
+        /// Non-throwing version of <see cref="GetInt"/>: returns false when there is no save
+        /// game or the slot does not fit. Useful to probe slots (for example, to pick a free one).
         /// </summary>
         public static bool TryGetInt(int slot, out int value)
         {
@@ -187,7 +188,7 @@ namespace GTABridge.Gameplay
             return true;
         }
 
-        /// <summary>Version que no lanza de <see cref="SetInt"/>.</summary>
+        /// <summary>Non-throwing version of <see cref="SetInt"/>.</summary>
         public static bool TrySetInt(int slot, int value)
         {
             if (!GameplayRuntime.IsAttached)
@@ -201,7 +202,7 @@ namespace GTABridge.Gameplay
             return true;
         }
 
-        /// <summary>Version que no lanza de <see cref="GetFloat"/>.</summary>
+        /// <summary>Non-throwing version of <see cref="GetFloat"/>.</summary>
         public static bool TryGetFloat(int slot, out float value)
         {
             value = 0f;
@@ -216,7 +217,7 @@ namespace GTABridge.Gameplay
             return true;
         }
 
-        /// <summary>Version que no lanza de <see cref="SetFloat"/>.</summary>
+        /// <summary>Non-throwing version of <see cref="SetFloat"/>.</summary>
         public static bool TrySetFloat(int slot, float value)
         {
             if (!GameplayRuntime.IsAttached)
@@ -231,22 +232,22 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Reclama un slot para un plugin y devuelve un <see cref="ScriptVariable"/> con nombre.
-        /// No toca memoria: solo comprueba el rango estatico (<c>$2..$16383</c>) y registra el
-        /// slot en el proceso. Si otro plugin ya lo reclamo, lanza
-        /// <see cref="GameplayException"/> con el nombre del duenyo.
+        /// Claims a slot for a plugin and returns a named <see cref="ScriptVariable"/>.
+        /// It does not touch memory: it only checks the static range (<c>$2..$16383</c>) and
+        /// registers the slot in the process. If another plugin already claimed it, it throws
+        /// <see cref="GameplayException"/> with the owner's name.
         ///
         /// <para>
-        /// El rango real del <c>main.scm</c> se valida al leer o escribir (el tamano puede
-        /// cambiar entre partidas). Reclamar un slot no lo hace tuyo frente al script del juego:
-        /// el registro solo cubre a los plugins de GTABridge. Para una variable de mod usa
-        /// <see cref="IsSafeSlot(int)"/> (la zona por encima de <c>$8583</c>) o declara la
-        /// variable en el <c>main.scm</c>.
+        /// The real range of the <c>main.scm</c> is validated on read or write (the size can
+        /// change between save games). Claiming a slot does not make it yours against the game's
+        /// script: the registry only covers GTABridge plugins. For a mod variable use
+        /// <see cref="IsSafeSlot(int)"/> (the area above <c>$8583</c>) or declare the
+        /// variable in the <c>main.scm</c>.
         /// </para>
         /// </summary>
-        /// <param name="owner">Duenyo del slot; usa el Id del plugin (por ejemplo "MiMision").</param>
-        /// <param name="name">Nombre legible de la variable, para el registro y los errores.</param>
-        /// <param name="slot">Indice <c>$n</c> de la global.</param>
+        /// <param name="owner">Owner of the slot; use the plugin Id (for example "MiMision").</param>
+        /// <param name="name">Readable name of the variable, for the registry and errors.</param>
+        /// <param name="slot">Index <c>$n</c> of the global.</param>
         public static ScriptVariable Claim(string owner, string name, int slot)
         {
             if (string.IsNullOrEmpty(owner))
@@ -278,8 +279,8 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Crea un conjunto de variables con nombre, estilo <c>SCM.bind</c> de CLEO Redux.
-        /// Cada <see cref="ScriptBindings.Add"/> llama a <see cref="Claim"/>.
+        /// Creates a set of named variables, in the <c>SCM.bind</c> style of CLEO Redux.
+        /// Each <see cref="ScriptBindings.Add"/> calls <see cref="Claim"/>.
         ///
         /// <code>
         /// private static readonly ScriptBindings Vars = ScriptGlobals.Bind("MiMision")
@@ -295,14 +296,14 @@ namespace GTABridge.Gameplay
             return new ScriptBindings(owner);
         }
 
-        /// <summary>True si algun plugin ha reclamado el slot en este proceso.</summary>
+        /// <summary>True if any plugin has claimed the slot in this process.</summary>
         public static bool IsClaimed(int slot)
         {
             lock (ClaimLock)
                 return ClaimedSlots.ContainsKey(slot);
         }
 
-        /// <summary>Duenyo que reclamo el slot, o <c>null</c> si esta libre.</summary>
+        /// <summary>Owner that claimed the slot, or <c>null</c> when it is free.</summary>
         public static string ClaimOwner(int slot)
         {
             lock (ClaimLock)
@@ -312,7 +313,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Libera un slot reclamado por <paramref name="owner"/>. Devuelve false si no era suyo.</summary>
+        /// <summary>Releases a slot claimed by <paramref name="owner"/>. Returns false if it was not theirs.</summary>
         public static bool Release(string owner, int slot)
         {
             if (string.IsNullOrEmpty(owner))
@@ -332,7 +333,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Libera todos los slots de un duenyo (util en tests o al reconfigurar un mod).</summary>
+        /// <summary>Releases all slots of an owner (useful in tests or when reconfiguring a mod).</summary>
         public static void ReleaseAll(string owner)
         {
             if (string.IsNullOrEmpty(owner))

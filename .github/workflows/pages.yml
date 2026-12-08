@@ -1,11 +1,11 @@
 name: Pages
 
-# Publica docs/web en GitHub Pages. La referencia API (content/api-data.js) NO se commitea:
-# se genera aqui desde el codigo C# en cada publicacion, asi que la web se puede editar
-# (estilos, paginas) y el siguiente push la reconstruye.
+# Publishes docs/web to GitHub Pages. The API reference (content/api-data.js) is NOT committed:
+# it is generated here from the C# code on every publication, so the site can be edited
+# (styles, pages) and the next push rebuilds it.
 #
-# Requisito: Pages habilitado en el repo (Settings -> Pages -> Source: GitHub Actions).
-# El job se salta solo si el repo vuelve a ser privado; con el repo publico se publica en
+# Requirement: Pages enabled in the repo (Settings -> Pages -> Source: GitHub Actions).
+# The job skips itself if the repo becomes private again; with the repo public it is published at
 # https://ete-okkk.github.io/GTABridge/
 
 on:
@@ -38,16 +38,16 @@ jobs:
       - name: Generate API reference
         run: node docs/web/tools/gen-api.js
 
-      # Paginas HTML estaticas (una por ruta), .md en la misma ruta,
-      # llms.txt/llms-full.txt, sitemap.xml y robots.txt. Un solo comando:
-      # build-static.js llama antes a gen-text.js.
+      # Static HTML pages (one per route), .md at the same route,
+      # llms.txt/llms-full.txt, sitemap.xml and robots.txt. A single command:
+      # build-static.js calls gen-text.js first.
       - name: Build docs (HTML + Markdown)
         run: node docs/web/tools/build-static.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
-          # Intenta habilitar Pages (Source: GitHub Actions) si aun no lo esta.
+          # Tries to enable Pages (Source: GitHub Actions) if it is not enabled yet.
           enablement: true
 
       - name: Upload site

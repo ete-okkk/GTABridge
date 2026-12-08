@@ -4,10 +4,10 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CSceneEdit wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Editor de escenas (movie maker). Direcciones verificadas contra plugin-sdk (CSceneEdit.h/.cpp)
-    /// y el binario (<c>Update</c> 0x606270 comprueba <c>m_bEditOn</c>@0xA10B2D;
-    /// <c>SelectWeapon</c> 0x6032E0 usa <c>m_nWeaponType</c>@0xA10A6E).
+    /// CSceneEdit wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Scene editor (movie maker). Addresses verified against plugin-sdk (CSceneEdit.h/.cpp)
+    /// and the binary (<c>Update</c> 0x606270 checks <c>m_bEditOn</c>@0xA10B2D;
+    /// <c>SelectWeapon</c> 0x6032E0 uses <c>m_nWeaponType</c>@0xA10A6E).
     /// </summary>
     public static class CSceneEdit
     {
@@ -70,7 +70,7 @@ namespace GTABridge.ViceCity
         public static CVehicle GetVehiclePtr(int i) { int p = Memory.ReadInt32(VehiclesAddress + i * 4); return p != 0 ? new CVehicle((IntPtr)p) : null; }
         public static CMovie GetMovie(int i) => new CMovie(MovieAddress + i * CMovie._Size);
 
-        // ---- Métodos (cdecl) ----
+        // ---- Methods (cdecl) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _BoolFn();

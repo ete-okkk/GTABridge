@@ -5,8 +5,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// cParticleSystemMgr wrapper (Vice City 1.0 EN). Size: <b>0x2FFC</b>.
-    /// Gestor de los 83 sistemas de partículas. Singleton global <c>mod_ParticleSystemManager</c> @ <b>0x975428</b>.
-    /// Direcciones verificadas contra plugin-sdk (cParticleSystemMgr.h/.cpp).
+    /// Manager of the 83 particle systems. Global singleton <c>mod_ParticleSystemManager</c> @ <b>0x975428</b>.
+    /// Addresses verified against plugin-sdk (cParticleSystemMgr.h/.cpp).
     /// </summary>
     public class cParticleSystemMgr
     {
@@ -20,7 +20,7 @@ namespace GTABridge.ViceCity
         public cParticleSystemMgr(IntPtr a) { BaseAddress = a.ToInt32(); }
         public cParticleSystemMgr(int a) { BaseAddress = a; }
 
-        /// <summary>m_systems[i] (0x0, stride 0x94, 83 entradas).</summary>
+        /// <summary>m_systems[i] (0x0, stride 0x94, 83 entries).</summary>
         public tParticleSystemData GetSystem(int i) => new tParticleSystemData(BaseAddress + i * tParticleSystemData._Size);
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]

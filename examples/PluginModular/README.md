@@ -1,71 +1,72 @@
-# PluginModular — ejemplo de plugin modular
+# PluginModular — modular plugin example
 
-Plugin de ejemplo que demuestra tres cosas que un mod real acaba necesitando:
+Example plugin that demonstrates three things a real mod eventually needs:
 
-1. **Varios `.cs` en un solo plugin.** `PluginModular.csproj` es SDK-style: compila todos los
-   `.cs` de la carpeta y subcarpetas en un único `PluginModular.net.dll`. No hay que tocar el
-   `.csproj` al añadir archivos.
-2. **Una dependencia NuGet de terceros.** `Newtonsoft.Json` se usa en `Logica/Contador.cs` para
-   guardar un contador en `PluginModular.json`. `Deploy` copia `Newtonsoft.Json.dll` junto al
+1. **Several `.cs` files in a single plugin.** `PluginModular.csproj` is SDK-style: it compiles
+   every `.cs` in the folder and its subfolders into a single `PluginModular.net.dll`. You do not
+   have to touch the `.csproj` when adding files.
+2. **A third-party NuGet dependency.** `Newtonsoft.Json` is used in `Logica/Contador.cs` to
+   save a counter in `PluginModular.json`. `Deploy` copies `Newtonsoft.Json.dll` next to the
    plugin.
-3. **Un menú propio con `UiMode`.** `UI/Menu.cs` dibuja el menú con el HUD y lo maneja con el ratón
-   sin que la cámara gire ni el jugador dispare.
+3. **Its own menu with `UiMode`.** `UI/Menu.cs` draws the menu with the HUD and handles it with the
+   mouse without the camera turning or the player firing.
 
-## Archivos
+## Files
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `Plugin.cs` | Entrada (`Script`): espera a que haya partida y avanza el menú cada frame. |
-| `Logica/Contador.cs` | Persistencia con `Newtonsoft.Json`; vive en la carpeta del plugin. |
-| `UI/Menu.cs` | Menú dibujado con `Hud.DrawRect`/`Game.Hud` y `UiMode` + `Game.Mouse`. |
+| `Plugin.cs` | Entry point (`Script`): waits for a game session and advances the menu every frame. |
+| `Logica/Contador.cs` | Persistence with `Newtonsoft.Json`; lives in the plugin folder. |
+| `UI/Menu.cs` | Menu drawn with `Hud.DrawRect`/`Game.Hud` and `UiMode` + `Game.Mouse`. |
 
-## Teclas
+## Keys
 
-- **B**: abre o cierra el menú.
-- **Clic izquierdo** en una opción: ejecutarla (dinero, curar, crear un Infernus, cerrar).
+- **B**: opens or closes the menu.
+- **Left click** on an option: runs it (money, heal, create an Infernus, close).
 
-## Compilar y desplegar
+## Build and deploy
 
-Copia `local.props.example` a `local.props` y pon la carpeta de **plugins** del juego (no la raíz):
+Copy `local.props.example` to `local.props` and point it at the game's **plugins** folder (not the
+root):
 
 ```powershell
 dotnet build -t:Deploy
 ```
 
-El `Deploy` del paquete copia **todo** el output del proyecto: `PluginModular.net.dll`,
-`GTABridge.dll`, EasyHook, los `System.*.dll` y `Newtonsoft.Json.dll`. También deja
-`GTABridgeLoader.asi` junto a `gta-vc.exe` si encuentra el ejecutable.
+The package's `Deploy` copies **everything** the project outputs: `PluginModular.net.dll`,
+`GTABridge.dll`, EasyHook, the `System.*.dll` files and `Newtonsoft.Json.dll`. It also leaves
+`GTABridgeLoader.asi` next to `gta-vc.exe` if it finds the executable.
 
-En el log (`<juego>\GTABridge\logs\`) debe aparecer `PluginModular` cargado y, al pulsar **B**,
-`PluginModular: menu abierto`.
+In the log (`<juego>\GTABridge\logs\`) `PluginModular` should appear loaded and, when you press
+**B**, `PluginModular: menu abierto`.
 
-> **Dentro del repo**, el `Directory.Build.targets` de esta carpeta existe para que mande el target
-> `Deploy` del paquete (el del repo copia solo el plugin y `GTABridge.dll`, y se dejaría
-> `Newtonsoft.Json.dll`). Si copias este ejemplo fuera del repo, ese archivo no estorba: puedes
-> borrarlo.
+> **Inside the repo**, this folder's `Directory.Build.targets` exists so that the package's
+> `Deploy` target takes precedence (the repo's one copies only the plugin and `GTABridge.dll`, and
+> would leave `Newtonsoft.Json.dll` out). If you copy this example outside the repo, that file does
+> no harm: you can delete it.
 
-## La dependencia de terceros
+## The third-party dependency
 
 ```xml
 <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 ```
 
-- Tiene que ser compatible con **.NET Framework 4.8** (`net48` o `netstandard2.0`). Un paquete
-  `net6.0`/`net8.0` no vale.
-- El proyecto es **x86**, como el juego. Una librería nativa debe ser de 32 bits.
-- Al desplegar, el CLR resuelve `Newtonsoft.Json.dll` desde la carpeta del plugin. No hay que
-  registrar nada.
-- No llames a una dependencia `Algo.net.dll`: el loader la trataría también como assembly de plugin
-  (no rompe, pero es confuso).
+- It must be compatible with **.NET Framework 4.8** (`net48` or `netstandard2.0`). A
+  `net6.0`/`net8.0` package will not do.
+- The project is **x86**, like the game. A native library must be 32-bit.
+- When deploying, the CLR resolves `Newtonsoft.Json.dll` from the plugin folder. There is nothing
+  to register.
+- Do not name a dependency `Algo.net.dll`: the loader would treat it as a plugin assembly too (it
+  does not break, but it is confusing).
 
-## ¿Y una ventana WinForms?
+## What about a WinForms window?
 
-Este ejemplo usa la UI **dentro** del juego (la ruta probada: HUD + `UiMode` + `Game.Mouse`). Una
-ventana WinForms real también es posible, pero necesita dos cosas:
+This example uses the UI **inside** the game (the tested path: HUD + `UiMode` + `Game.Mouse`). A
+real WinForms window is also possible, but it needs two things:
 
-1. **Hilo STA propio** con `Application.Run`; no la crees en el hilo del juego.
-2. **Marshalear al hilo del juego**: los botones no pueden llamar a la API nativa directamente.
-   Encolan la acción y la ejecuta el `OnTick`/`Main` del plugin.
+1. **Its own STA thread** with `Application.Run`; do not create it on the game thread.
+2. **Marshal to the game thread**: the buttons cannot call the native API directly. They queue the
+   action and the plugin's `OnTick`/`Main` runs it.
 
 ```csharp
 private readonly ConcurrentQueue<Action> _pendiente = new ConcurrentQueue<Action>();
@@ -95,13 +96,13 @@ private void AbrirVentana()
 }
 ```
 
-Una ventana real roba el foco al juego (el `Game.Input` deja de ver las teclas) y en pantalla
-completa el dispositivo D3D8 puede taparla: en la práctica va en **modo ventana**, `TopMost` y
-valorando `ShowWithoutActivation`. Para UI *dentro* del juego, quédate con `UiMode` + HUD u overlay
-D3D8; es lo que está validado en partida.
+A real window steals focus from the game (`Game.Input` stops seeing the keys) and in fullscreen the
+D3D8 device may cover it: in practice it works in **windowed mode**, `TopMost`, and considering
+`ShowWithoutActivation`. For UI *inside* the game, stick with `UiMode` + HUD or the D3D8 overlay;
+that is what is validated in a game session.
 
-## Más
+## More
 
-- [`docs/comandos-gameplay.md`](../../docs/comandos-gameplay.md): la capa de comandos fácil.
-- [`docs/fachada-game.md`](../../docs/fachada-game.md): la fachada `Game`.
-- [`docs/herramientas.md`](../../docs/herramientas.md): tests, smoke y generadores internos.
+- [`docs/comandos-gameplay.md`](../../docs/comandos-gameplay.md): the easy command layer.
+- [`docs/fachada-game.md`](../../docs/fachada-game.md): the `Game` facade.
+- [`docs/herramientas.md`](../../docs/herramientas.md): tests, smoke and internal generators.

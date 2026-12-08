@@ -3,16 +3,13 @@ using System.Runtime.CompilerServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CRenderer wrapper (Vice City 1.0 EN). Solo datos estáticos.
-    /// Direcciones verificadas contra plugin-sdk (CRenderer.cpp).
-    /// </summary>
+    /// <summary>CRenderer wrapper (Vice City 1.0 EN). Static data only. Addresses verified against plugin-sdk (CRenderer.cpp).</summary>
     public static class CRenderer
     {
         private const int ms_nNoOfVisibleEntitiesAddr = 0xA0D1E4;
         private const int ms_aVisibleEntityPtrsAddr = 0x7D54F8;
 
-        /// <summary>Número de entidades visibles este frame (ms_nNoOfVisibleEntities).</summary>
+        /// <summary>Number of visible entities this frame (ms_nNoOfVisibleEntities).</summary>
         public static int NoOfVisibleEntities
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -21,10 +18,10 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(ms_nNoOfVisibleEntitiesAddr, value);
         }
 
-        /// <summary>Base del array CEntity* ms_aVisibleEntityPtrs[] (indexación directa).</summary>
+        /// <summary>Base of the CEntity* ms_aVisibleEntityPtrs[] array (direct indexing).</summary>
         public static int VisibleEntityPtrsAddress => ms_aVisibleEntityPtrsAddr;
 
-        /// <summary>Obtiene el puntero a la entidad visible i, o 0 si fuera de rango.</summary>
+        /// <summary>Gets the pointer to visible entity i, or 0 when out of range.</summary>
         public static IntPtr GetVisibleEntityPtr(int index)
         {
             if (index < 0 || index >= NoOfVisibleEntities)
@@ -32,7 +29,7 @@ namespace GTABridge.ViceCity
             return (IntPtr)Memory.ReadInt32(ms_aVisibleEntityPtrsAddr + index * 4);
         }
 
-        /// <summary>Obtiene la entidad visible i envuelta en CEntity, o null.</summary>
+        /// <summary>Gets visible entity i wrapped in CEntity, or null.</summary>
         public static CEntity GetVisibleEntity(int index)
         {
             IntPtr ptr = GetVisibleEntityPtr(index);

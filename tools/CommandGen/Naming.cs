@@ -23,7 +23,7 @@ namespace GTABridge.CommandGen
              "virtual,void,volatile,while").Split(','),
             StringComparer.Ordinal);
 
-        /// <summary>PascalCase determinista para nombres de modelo del .ide.</summary>
+        /// <summary>Deterministic PascalCase for .ide model names.</summary>
         public static string Pascal(string name)
         {
             string[] parts = name.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
@@ -47,7 +47,7 @@ namespace GTABridge.CommandGen
             return Finish(sb.ToString(), "Model");
         }
 
-        /// <summary>PascalCase sin conservar acronimos: CONSTRU -&gt; Constru.</summary>
+        /// <summary>PascalCase without keeping acronyms: CONSTRU -&gt; Constru.</summary>
         public static string Title(string name)
         {
             string[] parts = name.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
@@ -62,7 +62,7 @@ namespace GTABridge.CommandGen
             return Finish(sb.ToString(), "Zone");
         }
 
-        /// <summary>Clave GXT: se conserva tal cual si es un identificador C# valido.</summary>
+        /// <summary>GXT key: it is kept as is if it is a valid C# identifier.</summary>
         public static string Gxt(string key)
         {
             if (IsIdentifier(key))
@@ -80,7 +80,7 @@ namespace GTABridge.CommandGen
             return AvoidKeyword(value);
         }
 
-        /// <summary>Identificador C# válido para un nombre de metodo o parametro.</summary>
+        /// <summary>Valid C# identifier for a method or parameter name.</summary>
         public static string Identifier(string value)
         {
             return Finish(value ?? string.Empty, "Member");

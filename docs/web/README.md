@@ -1,180 +1,184 @@
-# GTABridge — Documentación web
+# GTABridge — Web documentation
 
-Web de documentación **estática** (HTML/CSS/JS puro, sin framework ni dependencias). La web
-publicada tiene **una URL por página**, con el contenido ya renderizado en el HTML, y una versión
-**Markdown en la misma ruta** para agentes y lectores que no ejecutan JavaScript. También las
-fuentes van dentro de la carpeta (`assets/fonts/`), así que no hace falta conexión ni CDN.
+**Static** documentation site (pure HTML/CSS/JS, no framework or dependencies). The published site
+has **one URL per page**, with the content already rendered in the HTML, and a **Markdown version
+at the same path** for agents and readers that do not run JavaScript. The fonts also live inside
+the folder (`assets/fonts/`), so neither a connection nor a CDN is needed.
 
-## Publicación
+## Publishing
 
-Cada push a `master` publica esta carpeta en **GitHub Pages** (`.github/workflows/pages.yml`), que
-regenera antes la referencia API y todas las páginas estáticas desde el código C# y las fuentes de
-`content/`.
+Every push to `master` publishes this folder to **GitHub Pages**
+(`.github/workflows/pages.yml`), which first regenerates the API reference and all the static pages
+from the C# code and the sources in `content/`.
 
 - URL: `https://ete-okkk.github.io/GTABridge/`
-- Requisito: Pages habilitado con **Source: GitHub Actions** (Settings → Pages). En un repo público
-  está disponible en el plan gratuito; el workflow se salta solo si el repo volviera a ser privado.
+- Requirement: Pages enabled with **Source: GitHub Actions** (Settings → Pages). In a public repo
+  it is available on the free plan; the workflow skips itself if the repo ever becomes private
+  again.
 
-## Abrir en local
-
-```powershell
-node docs/web/tools/gen-api.js       # crea content/api-data.js y api.json (si cambió el SDK)
-node docs/web/tools/build-static.js  # crea index.html, <id>/index.html, .md, llms*.txt, sitemap…
-```
-
-Después, doble clic en `index.html` (o arrástralo a un navegador) o abre cualquier
-`<id>/index.html`. No necesita servidor: los enlaces y los assets son relativos. Sin el primer paso
-la web funciona, pero la referencia API muestra un aviso en lugar de las clases.
-
-> `build-static.js` llama antes a `gen-text.js`, así que un solo comando construye HTML, Markdown,
-> `llms*.txt`, `sitemap.xml` y `robots.txt`. `index.html` es **generado**: no lo edites a mano; la
-> plantilla es [`tools/shell.html`](tools/shell.html).
-
-## Inglés (`/en/`)
-
-Cada página tiene una gemela en `content/en/` con el mismo `id`, `group` y `order`. La traducción
-de la referencia API vive en `i18n/api.en.json` y la de las guías internas en `docs/en/`. El detalle
-del flujo, el glosario y el formato de la API están en [`i18n/README.md`](i18n/README.md).
+## Open locally
 
 ```powershell
-node docs\web\tools\check-i18n.js           # cobertura: avisa
-node docs\web\tools\check-i18n.js --strict  # falla si falta algo (meta de la fase C)
+node docs/web/tools/gen-api.js       # writes content/api-data.js and api.json (if the SDK changed)
+node docs/web/tools/build-static.js  # writes index.html, <id>/index.html, .md, llms*.txt, sitemap…
 ```
 
-## Estructura
+After that, double-click `index.html` (or drag it into a browser) or open any
+`<id>/index.html`. It does not need a server: links and assets are relative. Without the first
+step the site works, but the API reference shows a notice instead of the classes.
+
+> `build-static.js` calls `gen-text.js` first, so a single command builds HTML, Markdown,
+> `llms*.txt`, `sitemap.xml` and `robots.txt`. `index.html` is **generated**: do not edit it by
+> hand; the template is [`tools/shell.html`](tools/shell.html).
+
+## English (`/en/`)
+
+Each page has a twin in `content/en/` with the same `id`, `group` and `order`. The code is now
+documented in English, so `api.en.json` is generated from the `///` comments; the Spanish API
+reference is preserved by the `i18n/api.es.json` overlay, and the internal guides live in
+`docs/en/`. The details of the flow, the glossary and the API format are in
+[`i18n/README.md`](i18n/README.md).
+
+```powershell
+node docs\web\tools\check-i18n.js           # coverage: warns
+node docs\web\tools\check-i18n.js --strict  # fails if anything is missing
+```
+
+## Structure
 
 ```
 docs/web/
-├── index.html                 <- GENERADO: portada estática (plantilla: tools/shell.html)
-├── en/                        <- GENERADO: la versión inglesa (mismas rutas que la raíz)
-├── <id>/index.html            <- GENERADO: una página por ruta (quickstart/, gotchas/…)
-├── <id>.md                    <- GENERADO: la misma página en Markdown
-├── content/                   <- FUENTE: una página por fichero (español)
-├── content/en/                <- FUENTE: las gemelas inglesas
-├── i18n/api.en.json           <- FUENTE: traducción de la referencia API
+├── index.html                 <- GENERATED: static home (template: tools/shell.html)
+├── en/                        <- GENERATED: the English version (same routes as the root)
+├── <id>/index.html            <- GENERATED: one page per route (quickstart/, gotchas/…)
+├── <id>.md                    <- GENERATED: the same page in Markdown
+├── content/                   <- SOURCE: one page per file (Spanish)
+├── content/en/                <- SOURCE: the English twins
+├── i18n/api.es.json           <- SOURCE: Spanish API reference overlay (served at `/`)
 ├── api/
-│   ├── index.html             <- GENERADO: índice de la referencia API
+│   ├── index.html             <- GENERATED: API reference index
 │   ├── index.md
-│   └── <Tipo>/index.html      <- GENERADO: una página por tipo
-│   └── <Tipo>.md
-├── docs/<fichero>.md          <- GENERADO: copia de docs/*.md (guías internas)
-├── llms.txt                   <- GENERADO: mapa para agentes (convención llms.txt)
-├── llms-core.txt              <- GENERADO: lo esencial en una sola lectura corta
-├── llms-pegado.txt            <- GENERADO: autocontenido para pegar en un chat (17 KB)
-├── llms-full.txt              <- GENERADO: toda la guía junta (para agentes con fichero)
-├── sitemap.xml                <- GENERADO
-├── robots.txt                 <- GENERADO
+│   └── <Type>/index.html      <- GENERATED: one page per type
+│   └── <Type>.md
+├── docs/<file>.md             <- GENERATED: copy of docs/*.md (internal guides)
+├── llms.txt                   <- GENERATED: map for agents (llms.txt convention)
+├── llms-core.txt              <- GENERATED: the essentials in one short read
+├── llms-pegado.txt            <- GENERATED: self-contained, to paste into a chat (17 KB)
+├── llms-full.txt              <- GENERATED: the whole guide together (for agents with file access)
+├── sitemap.xml                <- GENERATED
+├── robots.txt                 <- GENERATED
 ├── assets/
 │   ├── css/
-│   │   ├── style.css          <- tema: variables, tipografía y componentes
-│   │   └── fonts.css          <- @font-face de las fuentes autoalojadas
-│   ├── fonts/                 <- .woff2 (subconjunto latin) + licencias OFL
+│   │   ├── style.css          <- theme: variables, typography and components
+│   │   └── fonts.css          <- @font-face for the self-hosted fonts
+│   ├── fonts/                 <- .woff2 (latin subset) + OFL licences
 │   └── js/
-│       ├── core.js            <- registro de páginas + helpers (Docs.code, Docs.csharp…)
-│       ├── highlight.js       <- resaltado de C# (tokenizador propio)
-│       ├── api.js             <- renderiza la referencia API (una página por clase)
-│       └── app.js             <- navegación, búsqueda, copiar código e hidratación estática
+│       ├── core.js            <- page registry + helpers (Docs.code, Docs.csharp…)
+│       ├── highlight.js       <- C# highlighting (own tokenizer)
+│       ├── api.js             <- renders the API reference (one page per class)
+│       └── app.js             <- navigation, search, copy code and static hydration
 ├── content/
-│   ├── api-data.js            <- GENERADO en CI/local (gitignored; no editar a mano)
-│   └── *.js                   <- una página de contenido por fichero
-├── api.json                   <- instantánea de la API (commiteada; la CI comprueba que está al día)
+│   ├── api-data.js            <- GENERATED in CI/local (gitignored; do not edit by hand)
+│   └── *.js                   <- one content page per file
+├── api.json                   <- API snapshot (committed; CI checks it is up to date)
+├── api.en.json                <- English API snapshot (committed; CI checks it is up to date)
 └── tools/
-    ├── shell.html             <- plantilla del layout (cabecera, nav, scripts)
-    ├── gen-api.js             <- genera content/api-data.js y api.json desde el código C#
-    ├── gen-text.js            <- genera .md, llms*.txt y copia de docs/*.md
-    └── build-static.js        <- genera <id>/index.html, sitemap.xml y robots.txt; llama a gen-text
+    ├── shell.html             <- layout template (header, nav, scripts)
+    ├── gen-api.js             <- generates content/api-data.js, api.json and api.en.json from the C# code
+    ├── gen-text.js            <- generates .md, llms*.txt and the docs/*.md copy
+    └── build-static.js        <- generates <id>/index.html, sitemap.xml and robots.txt; calls gen-text
 ```
 
-Los ficheros marcados **GENERADO** no se commitean (ver `.gitignore`), salvo `index.html` y
-`api.json`: el primero para que un clon recién bajado se pueda abrir sin construir; el segundo es la
-instantánea que valida la CI.
+Files marked **GENERATED** are not committed (see `.gitignore`), except `index.html` and
+`api.json`: the first so that a freshly cloned repo can be opened without building; the second is
+the snapshot that CI validates.
 
-## Cómo se lee la documentación
+## How the documentation is read
 
-La web publicada no es una SPA: cada página tiene su URL y su HTML. Las rutas son estables:
+The published site is not a SPA: each page has its own URL and its own HTML. The routes are stable:
 
-| Recurso | URL |
+| Resource | URL |
 |---|---|
-| Portada | `/` |
-| Una página | `/quickstart/`, `/gotchas/`, `/guia-hooks/`… |
-| Un tipo de la API | `/api/CFont/`, `/api/CVehicle/`… |
-| Índice de la API | `/api/` |
-| La misma página en Markdown | `/quickstart.md`, `/api/CFont.md`, `/api/index.md`, `/index.md` |
-| Mapa para agentes | `/llms.txt` |
-| Lo esencial en una lectura | `/llms-core.txt` |
-| Para pegar en un chat sin navegación | `/llms-pegado.txt` |
-| Toda la guía junta | `/llms-full.txt` |
-| Guías internas del repo | `/docs/arquitectura.md`, `/docs/comandos-vc.md`… |
+| Home | `/` |
+| A page | `/quickstart/`, `/gotchas/`, `/guia-hooks/`… |
+| An API type | `/api/CFont/`, `/api/CVehicle/`… |
+| API index | `/api/` |
+| The same page in Markdown | `/quickstart.md`, `/api/CFont.md`, `/api/index.md`, `/index.md` |
+| Map for agents | `/llms.txt` |
+| The essentials in one read | `/llms-core.txt` |
+| To paste into a chat without navigation | `/llms-pegado.txt` |
+| The whole guide together | `/llms-full.txt` |
+| Internal guides of the repo | `/docs/arquitectura.md`, `/docs/comandos-vc.md`… |
 | Sitemap | `/sitemap.xml` |
 
-Cada HTML incluye:
+Each HTML file includes:
 
-- `<link rel="alternate" type="text/markdown" href="...">`, para que un agente descubra la versión
-  Markdown sin adivinarla.
-- Una directiva oculta (`<a class="sr-only">`) al principio del `body` que apunta a `llms.txt`.
-- El contenido dentro de `<main>` antes que la barra lateral en el DOM; el CSS devuelve la barra a
-  la izquierda con `order`. Así el artículo aparece al principio cuando se convierte a texto.
+- `<link rel="alternate" type="text/markdown" href="...">`, so that an agent discovers the
+  Markdown version without guessing it.
+- A hidden directive (`<a class="sr-only">`) at the top of the `body` that points to `llms.txt`.
+- The content inside `<main>` before the sidebar in the DOM; the CSS moves the sidebar back to
+  the left with `order`. That way the article appears first when converted to text.
 
-Cada `.md` empieza con una línea que enlaza al índice y a la versión HTML, y todos los enlaces
-internos son absolutos (`https://ete-okkk.github.io/GTABridge/...`), de modo que un agente puede
-seguirlos sin conocer la ruta del fichero.
+Each `.md` starts with a line that links to the index and to the HTML version, and all internal
+links are absolute (`https://ete-okkk.github.io/GTABridge/...`), so an agent can follow them
+without knowing the file path.
 
-## Presupuesto y partición
+## Budget and splitting
 
-`llms.txt` es un **mapa**, no un volcado: enlaza las páginas y los 446 tipos de la API, y se queda
-por debajo de 50.000 caracteres. `llms-core.txt` es la única lectura corta (~12 KB): qué es, las
-reglas duras y un par de recetas.
+`llms.txt` is a **map**, not a dump: it links the pages and the 449 types of the API, and stays
+under 50,000 characters. `llms-core.txt` is the only short read (~12 KB): what this is, the hard
+rules and a couple of recipes.
 
-Las páginas se parten solo si superan **50.000 caracteres** (el umbral que usa
-[AFDocs](https://afdocs.dev) para documentación que consumen agentes). Las páginas normales caben
-enteras; solo las guías enormes (`gameplay-implementacion`, `comandos-vc`, `cobertura-vc`) y unos
-pocos tipos de la API se dividen en `<id>-2.md`, etc. El generador corta entre secciones, nunca
-dentro de un bloque de código, y repite la cabecera de las tablas.
+Pages are split only when they exceed **50,000 characters** (the threshold
+[AFDocs](https://afdocs.dev) uses for documentation consumed by agents). Normal pages fit whole;
+only the huge guides (`gameplay-implementacion`, `comandos-vc`, `cobertura-vc`) and a few API
+types are split into `<id>-2.md`, etc. The generator cuts between sections, never inside a code
+block, and repeats the table headers.
 
-`llms-full.txt` (~136 KB) es para agentes con acceso al fichero (Cursor, Claude Code, un checkout).
-El lector de URL de un chat suele cortar mucho antes: para ese caso están `llms-pegado.txt` (17 KB,
-autocontenido: esqueleto, trampas de nombres y firmas de los tipos que se usan), `llms-core.txt` y
-las páginas sueltas. `llms-pegado.txt` es además la respuesta cuando el chat rechaza los `.md`
-(GitHub Pages los sirve como `text/markdown`) o agota su límite de peticiones: se pega entero.
+`llms-full.txt` (~136 KB) is for agents with file access (Cursor, Claude Code, a checkout). A
+chat's URL reader usually cuts off much earlier: for that case there are `llms-pegado.txt` (17 KB,
+self-contained: skeleton, naming traps and signatures of the types that are used), `llms-core.txt`
+and the individual pages. `llms-pegado.txt` is also the answer when the chat rejects `.md` files
+(GitHub Pages serves them as `text/markdown`) or exhausts its request limit: you paste it whole.
 
-**Límite conocido:** unos pocos tipos con cientos de miembros (`GxtKey`, `Ped`, `Player`,
-`ScriptCommands`) generan una página HTML muy grande (hasta ~1 MB). Su Markdown sí se parte a
-50 KB. El siguiente paso, si molesta, es paginar también el HTML de esos tipos; no afecta al resto
-de la documentación.
+**Known limit:** a few types with hundreds of members (`GxtKey`, `Ped`, `Player`,
+`ScriptCommands`) generate a very large HTML page (up to ~1 MB). Their Markdown is split at
+50 KB. The next step, if it becomes a problem, is to paginate the HTML of those types too; it does
+not affect the rest of the documentation.
 
-## Referencia API (por clase)
+## API reference (per class)
 
-La referencia de clases se **genera desde el código fuente** del SDK. Cada clase, struct y enum
-tiene su propia página (métodos, propiedades, campos, eventos, firmas, parámetros y valores de
-enum), más un índice con filtro.
+The class reference is **generated from the SDK source code**. Each class, struct and enum has its
+own page (methods, properties, fields, events, signatures, parameters and enum values), plus an
+index with a filter.
 
-Regenerar tras cambiar el SDK:
+Regenerate after changing the SDK:
 
 ```powershell
 node docs/web/tools/gen-api.js
 ```
 
-El generador lee `GTABridge/Base`, `GTABridge/ViceCity` y `GTABridge/Generated/ViceCity`, fusiona
-las clases `partial` y emite:
+The generator reads `GTABridge/Base`, `GTABridge/ViceCity` and `GTABridge/Generated/ViceCity`,
+merges the `partial` classes and emits:
 
-- `content/api-data.js` — datos para la web (generado, no se commitea).
-- `api.json` — el mismo contenido en JSON puro, para herramientas e IA. **Sí se commitea**: es la
-  instantánea contra la que la CI verifica que la API está al día.
+- `content/api-data.js` — data for the site (generated, not committed).
+- `api.json` — the same content in pure JSON, for tools and AI. **It is committed**: it is the
+  snapshot against which CI verifies that the API is up to date.
 
-Los dos se escriben siempre con `\n` (ver `.gitattributes`). Cada miembro incluye su
-**descripción** (de los comentarios XML del código o generada automáticamente a partir del nombre,
-tipo y parámetros), la **dirección nativa** (`nativo 0x…`) y, en propiedades/campos, el **offset**
-(`offset 0x…`). Las páginas de clase también listan los **miembros heredados** (con enlace a la
-clase base) y enlaces "Ver también".
+Both are always written with `\n` (see `.gitattributes`). Each member includes its
+**description** (from the XML comments in the code or generated automatically from the name, type
+and parameters), the **native address** (`nativo 0x…`) and, in properties/fields, the **offset**
+(`offset 0x…`). Class pages also list the **inherited members** (with a link to the base class)
+and "See also" links.
 
-### Buscar
+### Search
 
-La búsqueda de la barra superior indexa **páginas** y **miembros de clase**: escribir `CFont` lleva
-a la clase, y `PrintString` (o `CFont.PrintString`) lleva directamente al método dentro de la página.
+The top-bar search indexes **pages** and **class members**: typing `CFont` takes you to the class,
+and `PrintString` (or `CFont.PrintString`) takes you straight to the method inside the page.
 
-## Cómo añadir una página de contenido
+## How to add a content page
 
-1. Crea `content/mi-pagina.js`:
+1. Create `content/mi-pagina.js`:
 
    ```js
    GTABridgeDocs.page({
@@ -194,50 +198,50 @@ a la clase, y `PrintString` (o `CFont.PrintString`) lleva directamente al métod
    });
    ```
 
-2. Añade su `<script src="{{REL}}content/mi-pagina.js"></script>` en
-   [`tools/shell.html`](tools/shell.html) (no en `index.html`, que es generado).
-3. Ejecuta `node docs/web/tools/build-static.js`.
+2. Add its `<script src="{{REL}}content/mi-pagina.js"></script>` in
+   [`tools/shell.html`](tools/shell.html) (not in `index.html`, which is generated).
+3. Run `node docs/web/tools/build-static.js`.
 
-Los bloques de código se escriben con `Docs.csharp`, `Docs.bash`, `Docs.text` o `Docs.xml`
-(plantillas con `String.raw`: las barras invertidas y comillas no se escapan). Callouts con
+Code blocks are written with `Docs.csharp`, `Docs.bash`, `Docs.text` or `Docs.xml` (templates with
+`String.raw`: backslashes and quotes are not escaped). Callouts with
 `Docs.callout('tip'|'info'|'warn'|'danger', 'Título', 'html')`.
 
-Las tablas se escriben como HTML normal (`<table>`): `app.js` las envuelve en `.table-scroll`, que
-pone el borde y añade scroll horizontal cuando no caben, sin romper el ancho en escritorio.
+Tables are written as normal HTML (`<table>`): `app.js` wraps them in `.table-scroll`, which adds
+the border and horizontal scroll when they do not fit, without breaking the width on desktop.
 
-## Tema y tipografía
+## Theme and typography
 
-Estilo «manual de taller»: fondo pizarra azul-verdosa, texto hueso y un solo acento ámbar
-(`#d9a24b`). Las cajas son planas, de esquinas rectas y separadas por líneas de 1 px; no hay sombras
-ni degradados. El color no decora: marca enlaces, la sección activa y los avisos.
+"Workshop manual" style: a blue-green chalkboard background, bone text and a single amber accent
+(`#d9a24b`). Boxes are flat, with square corners and separated by 1 px lines; there are no shadows
+or gradients. Color does not decorate: it marks links, the active section and warnings.
 
-- **Títulos:** Newsreader (serif de editorial).
-- **Texto:** IBM Plex Sans.
-- **Código, etiquetas y datos:** IBM Plex Mono.
+- **Headings:** Newsreader (editorial serif).
+- **Text:** IBM Plex Sans.
+- **Code, labels and data:** IBM Plex Mono.
 
-Las tres fuentes están **autoalojadas** en `assets/fonts/` (subconjunto latin, `woff2`, unos 150 KB) y
-se declaran en `assets/css/fonts.css`; la web no pide nada a terceros. Si cambias de familia,
-sustituye los `.woff2`, actualiza el CSS y conserva las licencias OFL (ver
+All three fonts are **self-hosted** in `assets/fonts/` (latin subset, `woff2`, about 150 KB) and
+are declared in `assets/css/fonts.css`; the site requests nothing from third parties. If you change
+family, replace the `.woff2` files, update the CSS and keep the OFL licenses (see
 [`assets/fonts/README.md`](assets/fonts/README.md)).
 
-Todo lo que hay que tocar vive en `:root` dentro de `style.css`: `--bg`, `--panel`, `--border`,
-`--text`, `--accent` y las familias `--serif`, `--sans`, `--mono`.
+Everything you need to touch lives in `:root` inside `style.css`: `--bg`, `--panel`, `--border`,
+`--text`, `--accent` and the `--serif`, `--sans`, `--mono` families.
 
-## Atajos
+## Shortcuts
 
-- `/` — enfoca la búsqueda.
-- `Esc` — cierra la búsqueda.
-- El botón **Copiar** aparece al pasar el ratón por un bloque de código.
+- `/` — focuses the search.
+- `Esc` — closes the search.
+- The **Copy** button appears when you hover over a code block.
 
-## Portada y orden de páginas
+## Home page and page order
 
-La portada es la página `home` (`content/home.js`). El id se declara en `core.js` como
-`Docs.homeId`; si la página no existe, `app.js` cae a la primera registrada. Para cambiar la
-portada, edita `home.js` o apunta `Docs.homeId` a otro id.
+The home page is the `home` page (`content/home.js`). The id is declared in `core.js` as
+`Docs.homeId`; if the page does not exist, `app.js` falls back to the first registered one. To
+change the home page, edit `home.js` or point `Docs.homeId` at another id.
 
-## Nota sobre GitHub Pages
+## Note about GitHub Pages
 
-GitHub Pages sirve `.md` con `text/markdown`, así que las URLs `.md` funcionan tal cual. Lo que **no**
-puede hacer un hosting estático es negociar `Accept: text/markdown` sobre la URL HTML ni devolver
-redirecciones/404 personalizados. Si algún día se necesita, hay que poner Cloudflare Pages o Netlify
-delante con una Function; no es un problema del generador.
+GitHub Pages serves `.md` as `text/markdown`, so the `.md` URLs work as they are. What a **static
+host cannot** do is negotiate `Accept: text/markdown` on the HTML URL or return custom redirects or
+404s. If that is ever needed, you have to put Cloudflare Pages or Netlify in front with a Function;
+it is not a problem with the generator.

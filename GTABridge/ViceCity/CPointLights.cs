@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CPointLights wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales.
-    /// Direcciones verificadas contra plugin-sdk (CPointLights.h/.cpp).
-    /// </summary>
+    /// <summary>CPointLights wrapper (Vice City 1.0 EN). All static (cdecl) + globals. Addresses verified against plugin-sdk (CPointLights.h/.cpp).</summary>
     public static class CPointLights
     {
         public const int MaxLights = 32;

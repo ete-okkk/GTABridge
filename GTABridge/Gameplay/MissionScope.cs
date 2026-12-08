@@ -114,7 +114,7 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>Opens a scope owned by the script that is running right now.</summary>
-        /// <param name="name">Name shown in logs; <c>null</c> means "misión".</param>
+        /// <param name="name">Name shown in logs; <c>null</c> means "mission".</param>
         /// <param name="cleanupMode">
         /// What to do with tracked peds/vehicles/objects on cleanup. Defaults to
         /// <see cref="GTABridge.Gameplay.CleanupMode.Delete"/>; models are always marked.
@@ -334,9 +334,9 @@ namespace GTABridge.Gameplay
         public override string ToString()
         {
             return IsActive
-                ? "MissionScope('" + _name + "', " + EntityCount + " entidades, " +
-                    ModelCount + " modelos)"
-                : "MissionScope('" + _name + "', cerrado)";
+                ? "MissionScope('" + _name + "', " + EntityCount + " entities, " +
+                    ModelCount + " models)"
+                : "MissionScope('" + _name + "', closed)";
         }
 
         // -----------------------------------------------------------------

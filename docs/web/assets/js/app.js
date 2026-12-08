@@ -1,14 +1,14 @@
 /* =====================================================================
-   GTABridge — Documentación local
-   App: barra lateral, router por hash, render, búsqueda y copiar código.
+   GTABridge — Local documentation
+   App: sidebar, hash router, render, search and copy code.
    ===================================================================== */
 (function () {
   var Docs = window.GTABridgeDocs;
 
-  /* En páginas estáticas build-static.js deja el id en GTABRIDGE_STATIC y el
-     prefijo hasta la raíz en GTABRIDGE_BASE ('' en la portada, '../' en
-     /quickstart/, '../../' en /api/CFont/). En la SPA antigua valen '' y se
-     usan las rutas por hash. */
+  /* On static pages build-static.js sets the id in GTABRIDGE_STATIC and the
+     prefix up to the root in GTABRIDGE_BASE ('' on the home page, '../' in
+     /quickstart/, '../../' in /api/CFont/). In the old SPA they are '' and the
+     hash routes are used. */
   var STATIC = window.GTABRIDGE_STATIC || '';
   var SITE_BASE = window.GTABRIDGE_BASE || '';
   var LANG = Docs.lang || 'es';
@@ -17,7 +17,7 @@
 
   var contentEl, navEl, sidebarEl, searchInput, searchResultsEl, menuBtn;
 
-  /* ---------------------------------------------------------- Navegación */
+  /* ---------------------------------------------------------- Navigation */
   function pagesOfGroup(groupId) {
     var list = [];
     for (var i = 0; i < Docs.pages.length; i++) {
@@ -38,8 +38,8 @@
     return id;
   }
 
-  /* Ruta real de una página (build-static.js): /quickstart/, /api/CFont/,
-     /api/ y / para la portada. En inglés todo cuelga de /en/. */
+  /* Real path of a page (build-static.js): /quickstart/, /api/CFont/,
+     /api/ and / for the home page. In English everything hangs off /en/. */
   function langPath(page) {
     if (!page || page.id === 'home') return '';
     if (page.api) return page.id === 'api-index' ? 'api/' : 'api/' + page.id + '/';
@@ -57,8 +57,8 @@
     return '#/' + id + (anchor ? '@' + anchor : '');
   }
 
-  /* Enlace a la misma página en el otro idioma. En estático es una ruta real;
-     en la SPA obliga a recargar, porque el registro es de un solo idioma. */
+  /* Link to the same page in the other language. When static it is a real path;
+     in the SPA it forces a reload, because the registry holds a single language. */
   function langHref(id) {
     var page = Docs.byId(id);
     if (!page) return null;
@@ -74,9 +74,9 @@
     return SITE_BASE + LANG_PREFIX + path;
   }
 
-  /* El body conserva sus enlaces #/id (vienen de content/*.js y api.js). En
-     una página estática se reescriben al renderizar para que un usuario con
-     JS también navegue por las URLs reales y no vuelva al router por hash. */
+  /* The body keeps its #/id links (they come from content/*.js and api.js). On
+     a static page they are rewritten when rendering so that a user with
+     JS also navigates the real URLs and does not fall back to the hash router. */
   function rewriteInternalLinks(root) {
     if (!STATIC || !root) return;
     var links = root.querySelectorAll('a[href^="#/"]');
@@ -98,7 +98,7 @@
       html += '<div class="nav-group"><div class="nav-group-title">' +
         Docs.escapeHtml(grp.title) + '</div><ul class="nav-list">';
       for (var i = 0; i < pages.length; i++) {
-        if (pages[i].nav === false) continue;   // páginas de clase: solo por búsqueda/índice
+        if (pages[i].nav === false) continue;   // class pages: only via search/index
         html += '<li><a class="nav-link" href="' + (pageHref(pages[i].id) || '#/' + pages[i].id) +
           '" data-id="' + pages[i].id + '">' + Docs.escapeHtml(pages[i].title) + '</a></li>';
       }
@@ -124,8 +124,8 @@
     return { id: id || fallback, anchor: anchor };
   }
 
-  /* Enlace al espejo en Markdown de la página (tools/gen-text.js). Es lo que
-     permite a un chatbot o a un crawler leer la página sin ejecutar JS. */
+  /* Link to the Markdown mirror of the page (tools/gen-text.js). It is what
+     lets a chatbot or a crawler read the page without running JS. */
   function addMarkdownLink(page) {
     if (!page || !page.id) return;
     var href = markdownHref(page);
@@ -182,7 +182,7 @@
     render(r.id, r.anchor);
   }
 
-  /* ------------------------------------------------------- Copiar código */
+  /* ------------------------------------------------------- Copy code */
   function wrapTables() {
     var tables = contentEl.querySelectorAll('.doc table');
     for (var i = 0; i < tables.length; i++) {
@@ -230,7 +230,7 @@
     document.body.removeChild(ta);
   }
 
-  /* ------------------------------------------------------------ Búsqueda */
+  /* ------------------------------------------------------------ Search */
   var index = [];
 
   function buildIndex() {
@@ -255,7 +255,7 @@
     var terms = query.split(/\s+/);
     var out = [];
 
-    // Páginas
+    // Pages
     for (var i = 0; i < index.length; i++) {
       var it = index[i];
       var title = it.title.toLowerCase();
@@ -274,7 +274,7 @@
       if (ok) out.push({ score: score, id: it.id, title: it.title, group: it.group, sub: groupTitle(it.group) });
     }
 
-    // Miembros de clase (CFont.PrintString, etc.)
+    // Class members (CFont.PrintString, etc.)
     if (Docs.apiSearch) {
       for (var a = 0; a < Docs.apiSearch.length; a++) {
         var e = Docs.apiSearch[a];
@@ -318,7 +318,7 @@
     if (searchResultsEl) searchResultsEl.hidden = true;
   }
 
-  /* --------------------------------------------------------- Nav móvil */
+  /* --------------------------------------------------------- Mobile nav */
   function toggleMobileNav() { document.body.classList.toggle('nav-open'); }
   function closeMobileNav() { document.body.classList.remove('nav-open'); }
 
@@ -343,10 +343,10 @@
 
     buildIndex();
 
-    /* En una página estática el HTML ya trae contenido y navegación. Se
-       hidrata desde el registro (para que el contenido no se quede viejo si
-       editas content/*.js) y se respeta un ancla normal (#PrintString). Si la
-       URL trae un hash de la aplicación (#/...), se usa el router de siempre. */
+    /* On a static page the HTML already brings content and navigation. It is
+       hydrated from the registry (so the content does not go stale if you
+       edit content/*.js) and a plain anchor (#PrintString) is respected. If the
+       URL brings an application hash (#/...), the usual router is used. */
     if (STATIC && !/^#\//.test(location.hash)) {
       render(STATIC, location.hash.replace(/^#/, ''));
     } else {

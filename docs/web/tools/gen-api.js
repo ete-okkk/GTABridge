@@ -1,11 +1,11 @@
 'use strict';
 /* =====================================================================
-   GTABridge — Generador de la referencia API
-   Parsea el código C# del SDK y emite docs/web/content/api-data.js con
-   la información estructurada de cada tipo público (clase/struct/enum):
-   resumen, miembros, firmas, parámetros y docs XML.
+   GTABridge — API reference generator
+   Parses the C# source of the SDK and emits docs/web/content/api-data.js with
+   the structured information of every public type (class/struct/enum):
+   summary, members, signatures, parameters and XML docs.
 
-   Uso:  node docs/web/tools/gen-api.js
+   Usage:  node docs/web/tools/gen-api.js
    ===================================================================== */
 
 const fs = require('fs');
@@ -18,11 +18,7 @@ const OUT_EN = path.join(WEB, 'content', 'api-data.en.js');
 const API_JSON = path.join(WEB, 'api.json');
 const API_JSON_EN = path.join(WEB, 'api.en.json');
 const I18N_DIR = path.join(WEB, 'i18n');
-const EN_TRANSLATIONS = path.join(I18N_DIR, 'api.en.json');
-const EN_PARAMS = path.join(I18N_DIR, 'api.en.params.json');
-const EN_RETURNS = path.join(I18N_DIR, 'api.en.returns.json');
-const EN_NOTES = path.join(I18N_DIR, 'api.en.notes.json');
-const EN_TEMPLATE = path.join(I18N_DIR, 'api.en.template.json');
+const ES_TRANSLATIONS = path.join(I18N_DIR, 'api.es.json');
 
 const SOURCES = [
   { dir: 'GTABridge/Base', ns: 'GTABridge' },
@@ -31,7 +27,7 @@ const SOURCES = [
   { dir: 'GTABridge/Generated/ViceCity', ns: 'GTABridge.ViceCity' }
 ];
 
-/* ----------------------------------------------------------- utilidades */
+/* --------------------------------------------------------------- utils */
 
 function walk(dir, out) {
   out = out || [];
@@ -46,8 +42,8 @@ function walk(dir, out) {
   return out;
 }
 
-/* Quita comentarios y neutraliza cadenas/caracteres para poder contar llaves.
-   Conserva el número de líneas. */
+/* Removes comments and neutralizes strings/characters so braces can be counted.
+   Keeps the number of lines. */
 function stripCode(src) {
   let out = '';
   let i = 0;
@@ -99,7 +95,7 @@ function parseXml(xml) {
   return out;
 }
 
-/* Recoge el bloque de comentarios inmediatamente encima de la línea idx. */
+/* Collects the comment block immediately above line idx. */
 function docsAbove(lines, idx) {
   const xml = [], note = [];
   let j = idx - 1;
@@ -115,8 +111,8 @@ function docsAbove(lines, idx) {
   return { xml: xml.join('\n'), note: note.join('\n') };
 }
 
-/* Acumula una declaración desde la línea start hasta encontrar { ; o => a nivel 0.
-   Devuelve { text, term } (text NO incluye el terminador). */
+/* Accumulates a declaration from the start line until it finds { ; or => at level 0.
+   Returns { text, term } (text does NOT include the terminator). */
 function collectDeclaration(lines, start) {
   let text = '';
   let depth = 0;
@@ -135,7 +131,7 @@ function collectDeclaration(lines, start) {
   return { text: text.trim(), term: ';' };
 }
 
-/* Divide parámetros por comas de nivel superior. */
+/* Splits parameters on top-level commas. */
 function splitParams(s) {
   const out = [];
   let depth = 0, cur = '';
@@ -150,8 +146,8 @@ function splitParams(s) {
   return out.filter(Boolean);
 }
 
-/* Quita TODOS los modificadores iniciales. Un solo .replace(/^.../g) solo quita el
-   primero (la bandera g no repite anclas '^'), y dejaba tipos como "static int" o
+/* Removes ALL leading modifiers. A single .replace(/^.../g) only removes the
+   first one (the g flag does not repeat '^' anchors), and left types like "static int" or
    "new const uint". */
 const MODIFIER = /^(?:public|protected|private|internal|static|virtual|override|abstract|sealed|new|unsafe|async|extern|partial|implicit|explicit|readonly|const|volatile)\s+/;
 
@@ -165,7 +161,7 @@ function stripModifiers(s) {
 }
 
 function parseParam(p) {
-  p = p.replace(/\s*=\s*[^=].*$/, '').trim();          // quita valor por defecto
+  p = p.replace(/\s*=\s*[^=].*$/, '').trim();          // strips the default value
   const mods = [];
   let rest = p;
   let m;
@@ -178,7 +174,7 @@ function parseParam(p) {
 
 /* --------------------------------------------------------------- parser */
 
-/* Captura la declaración completa de un miembro (firma + cuerpo). */
+/* Captures the full declaration of a member (signature + body). */
 function collectFull(lines, start) {
   let depth = 0, saw = false, text = '';
   for (let i = start; i < lines.length && i < start + 200; i++) {
@@ -194,7 +190,7 @@ function collectFull(lines, start) {
   return text;
 }
 
-/* Extrae la dirección nativa y el offset de un miembro desde su cuerpo. */
+/* Extracts the native address and the offset of a member from its body. */
 function extractMeta(full) {
   const meta = {};
   let m = /CallFunction<[^>]*>\(\s*(0x[0-9A-Fa-f]+)/.exec(full);
@@ -212,7 +208,7 @@ function extractMeta(full) {
   return meta;
 }
 
-/* =================================================== descripciones auto */
+/* =================================================== auto descriptions */
 const VERBS = {
   get: 'Devuelve', set: 'Establece', is: 'Comprueba si', are: 'Comprueba si', has: 'Comprueba si',
   can: 'Comprueba si puede', add: 'Añade', remove: 'Elimina', delete: 'Elimina', clear: 'Limpia',
@@ -289,7 +285,7 @@ const SPECIAL = {
   Placement: 'Matriz de posición y rotación (CPlaceable).'
 };
 
-/* Descripciones curadas por "Tipo.miembro" (tienen prioridad). */
+/* Descriptions curated per "Type.member" (they take priority). */
 const SPECIAL_M = {
   'CFont.PrintString': 'Dibuja el texto en las coordenadas indicadas (espacio de pantalla).',
   'CFont.PrintStringFromBottom': 'Dibuja el texto desde la parte inferior de la pantalla.',
@@ -389,10 +385,10 @@ const SPECIAL_M = {
   'tPickupMessage.fH': 'Altura del mensaje en píxeles.'
 };
 
-/* ------------------------------------------------------ versión inglesa */
-/* Las descripciones automáticas se generan en el idioma del sitio. Las
-   curadas (SPECIAL_M) también tienen su copia inglesa; lo que falte se queda
-   en español y aparece en el informe de cobertura. */
+/* ------------------------------------------------------ English version */
+/* The automatic descriptions are generated in the site language. The
+   curated ones (SPECIAL_M) also have their English copy; whatever is missing
+   stays in Spanish and shows up in the coverage report. */
 const VERBS_EN = {
   get: 'Returns', set: 'Sets', is: 'Checks whether', are: 'Checks whether', has: 'Checks whether',
   can: 'Checks whether it can', add: 'Adds', remove: 'Removes', delete: 'Removes', clear: 'Clears',
@@ -612,7 +608,7 @@ function humanize(name) {
 
 function translateTokens(tokens) {
   let i = 0;
-  // Salta prefijos húngaros (m, n, b, f...) pero conserva al menos un token.
+  // Skips Hungarian prefixes (m, n, b, f...) but keeps at least one token.
   while (i < tokens.length - 1 && PREFIX.test(tokens[i].toLowerCase())) i++;
   const out = [];
   for (; i < tokens.length; i++) {
@@ -721,8 +717,8 @@ function analyzeFile(file, defaultNs) {
       const name = tm[4];
       const base = tm[5] ? tm[5].trim().replace(/\s*where\b.*$/, '') : null;
 
-      // Solo la superficie pública (y protected, para quien herede). Un tipo privado
-      // anidado no forma parte de la API que ve un mod.
+      // Only the public surface (and protected, for inheritors). A private
+      // nested type is not part of the API a mod sees.
       if (access !== 'private' && access !== 'internal') {
         const docs = parseXml(docsAbove(lines, i).xml);
         const note = docsAbove(lines, i).note;
@@ -742,7 +738,7 @@ function analyzeFile(file, defaultNs) {
       }
     }
 
-    // Miembro directo de un tipo (profundidad = tipo + 1)
+    // Direct member of a type (depth = type + 1)
     if (!tm && stack.length && depth === stack[stack.length - 1].depth + 1 && RE_MEMBER.test(line)) {
       const t = stack[stack.length - 1].type;
       const decl = collectDeclaration(stripped, i);
@@ -770,12 +766,12 @@ function analyzeFile(file, defaultNs) {
       }
     }
 
-    // enum: valores
+    // enum: values
     if (stack.length && stack[stack.length - 1].type.kind === 'enum'
         && depth === stack[stack.length - 1].depth + 1) {
       const et = stack[stack.length - 1].type;
-      // El valor puede ser decimal, hex (0x1B1) o una expresión. Se captura completo
-      // (greedy + anclado a fin de línea) para no truncarlo a su primer carácter.
+      // The value may be decimal, hex (0x1B1) or an expression. It is captured whole
+      // (greedy + anchored to end of line) so it is not truncated to its first character.
       const em = /^\s*([A-Za-z_]\w*)\s*(?:=\s*([^,;]+))?\s*[,;]?\s*$/.exec(line);
       if (em && !RE_MEMBER.test(line)) {
         const d = docsAbove(lines, i);
@@ -785,7 +781,7 @@ function analyzeFile(file, defaultNs) {
           if (/^0x[0-9a-f]+$/i.test(raw)) num = parseInt(raw, 16);
           else if (/^-?\d+$/.test(raw)) num = parseInt(raw, 10);
         } else if (typeof et._enumPrev === 'number') {
-          num = et._enumPrev + 1;   // valor implícito: anterior + 1
+          num = et._enumPrev + 1;   // implicit value: previous + 1
         }
         if (typeof num === 'number') et._enumPrev = num;
         et.enumValues.push({
@@ -806,7 +802,7 @@ function analyzeFile(file, defaultNs) {
   return types;
 }
 
-/* ¿La propiedad (cuyo cuerpo empieza en/después de start) tiene setter? */
+/* Does the property (whose body starts at/after start) have a setter? */
 function propertyHasSet(lines, start) {
   let depth = 0, seen = false, body = '';
   for (let i = start; i < lines.length && i < start + 25; i++) {
@@ -834,7 +830,7 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
   }
 
   const paren = d.indexOf('(');
-  // Primer '=' de asignación a nivel 0 (no ==, =>, <=, >=, !=)
+  // First assignment '=' at level 0 (not ==, =>, <=, >=, !=)
   let firstEq = -1;
   for (let k = 0; k < d.length; k++) {
     if (d[k] !== '=') continue;
@@ -845,7 +841,7 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
   const isMethod = paren >= 0 && (firstEq < 0 || paren < firstEq);
   if (isMethod) {
     let before = d.slice(0, paren).trim();
-    before = before.replace(/<[^<>]*>\s*$/, '').trim();   // quita el <T> de un método genérico
+    before = before.replace(/<[^<>]*>\s*$/, '').trim();   // strips the <T> of a generic method
     const nm = /([A-Za-z_]\w*)$/.exec(before);
     let name = nm ? nm[1] : '';
     let retType = stripModifiers(before.slice(0, before.length - name.length));
@@ -859,8 +855,8 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
       name = 'this[]';
     }
 
-    /* Paréntesis que cierra el de la firma, no el último de la línea: en
-       `Ctor(IntPtr x) : base(x)` y en `int F() => G(1)` el último `)` es otro. */
+    /* Parenthesis that closes the signature one, not the last one on the line: in
+       `Ctor(IntPtr x) : base(x)` and in `int F() => G(1)` the last `)` is another. */
     let close = -1;
     let depth = 0;
     for (let k = paren; k < d.length; k++) {
@@ -882,7 +878,7 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
     };
   }
 
-  // Propiedad o campo
+  // Property or field
   const isProp = term === '=>' || term === '{';
   const nameSrc = isProp ? d : d.replace(/\s*=\s*[\s\S]*$/, '');
   let name = '';
@@ -914,7 +910,7 @@ function buildMember(decl, type, doc, note) {  const raw = decl.text;
   };
 }
 
-/* Desdobla declaraciones con varios nombres: "public float X, Y, Z;" -> X, Y, Z. */
+/* Splits declarations with several names: "public float X, Y, Z;" -> X, Y, Z. */
 function expandMember(m, decl) {
   if (m.kind !== 'field') return [m];
   const noInit = decl.text.replace(/\s*=\s*[\s\S]*$/, '').trim();
@@ -939,23 +935,23 @@ function expandMember(m, decl) {
 
 /* --------------------------------------------------------------- main */
 
-/* ------------------------------------------------- referencia en inglés */
+/* ------------------------------------------------- English reference */
 
 function memberKey(t, m) {
   return t.id + '|' + String(m.sig || (m.kind + ' ' + m.name)).replace(/\s+/g, ' ').trim();
 }
 
-function loadEnTranslations() {
-  if (!fs.existsSync(EN_TRANSLATIONS)) return { types: {}, members: {} };
+function loadEsTranslations() {
+  if (!fs.existsSync(ES_TRANSLATIONS)) return { types: {}, members: {} };
   try {
-    const text = fs.readFileSync(EN_TRANSLATIONS, 'utf8').replace(/^\uFEFF/, '');
+    const text = fs.readFileSync(ES_TRANSLATIONS, 'utf8').replace(/^\uFEFF/, '');
     const raw = JSON.parse(text);
     return {
       types: raw.types || {},
       members: raw.members || {}
     };
   } catch (e) {
-    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_TRANSLATIONS) + ': ' + e.message);
+    console.warn('  warning: could not read ' + path.relative(ROOT, ES_TRANSLATIONS) + ': ' + e.message);
     return { types: {}, members: {} };
   }
 }
@@ -977,37 +973,7 @@ function applyMemberTranslation(m, tr) {
   return applied;
 }
 
-function loadEnParams() {
-  if (!fs.existsSync(EN_PARAMS)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(EN_PARAMS, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (e) {
-    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_PARAMS) + ': ' + e.message);
-    return {};
-  }
-}
-
-function loadEnReturns() {
-  if (!fs.existsSync(EN_RETURNS)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(EN_RETURNS, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (e) {
-    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_RETURNS) + ': ' + e.message);
-    return {};
-  }
-}
-
-function loadEnNotes() {
-  if (!fs.existsSync(EN_NOTES)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(EN_NOTES, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (e) {
-    console.warn('  aviso: no se pudo leer ' + path.relative(ROOT, EN_NOTES) + ': ' + e.message);
-    return {};
-  }
-}
-
-function buildEnglish(data, tr, paramTr, returnsTr, notesTr) {
+function buildEnglish(data) {
   const en = JSON.parse(JSON.stringify(data));
   en.lang = 'en';
   const meta = {
@@ -1019,41 +985,16 @@ function buildEnglish(data, tr, paramTr, returnsTr, notesTr) {
 
   for (const t of en.types) {
     meta.types.total++;
-    const tt = tr.types[t.id];
-    const wasAuto = !!t.auto;
-    if (tt) {
-      let applied = false;
-      if (typeof tt.summary === 'string' && tt.summary.trim()) { t.summary = tt.summary; applied = true; }
-      if (typeof tt.remarks === 'string' && tt.remarks.trim()) { t.remarks = tt.remarks; applied = true; }
-      if (tt.enumValues && t.enumValues) {
-        for (const v of t.enumValues) {
-          const text = tt.enumValues[v.name];
-          if (typeof text === 'string' && text.trim()) { v.summary = text; applied = true; }
-          else if (text && typeof text.text === 'string' && text.text.trim()) { v.summary = text.text; applied = true; }
-        }
-      }
-      if (applied) { meta.types.translated++; }
-    }
-    if (wasAuto) {
+    if (t.auto) {
       t.summary = describeTypeEn(t);
       meta.types.auto++;
-    } else if (!tt || !(typeof tt.summary === 'string' && tt.summary.trim())) {
-      t.untranslated = true;
-      meta.types.hand++;
-      meta.types.missing++;
-    } else if (t.remarks && !(tt && typeof tt.remarks === 'string' && tt.remarks.trim())) {
-      t.untranslatedRemarks = true;
+    } else {
+      meta.types.translated++;
     }
 
     for (const m of t.members || []) {
       meta.members.total++;
-      const key = memberKey(t, m);
-      const mt = tr.members[key];
-      const memberAuto = !!m.auto;
-      if (mt) {
-        if (applyMemberTranslation(m, mt)) meta.members.translated++;
-      }
-      if (memberAuto) {
+      if (m.auto) {
         const d = describeMemberEn(t, m, true);
         if (d) { m.summary = d; m.auto = true; }
         if (m.params) {
@@ -1065,62 +1006,29 @@ function buildEnglish(data, tr, paramTr, returnsTr, notesTr) {
           }
         }
         meta.members.auto++;
-      } else if (!mt) {
-        m.untranslated = true;
-        meta.members.hand++;
-        meta.members.missing++;
+      } else {
+        meta.members.translated++;
       }
 
-      /* Parámetros: primero la traducción específica del miembro (mt.params),
-         después el diccionario único (api.en.params.json) y, si no hay nada,
-         se quedan en español y se marcan. */
       if (m.params) {
         for (const p of m.params) {
           if (!p.summary) continue;
           meta.params.total++;
-          const raw = mt && mt.params ? mt.params[p.name] : null;
-          const has = (typeof raw === 'string' && raw.trim()) ||
-            (raw && typeof raw.text === 'string' && raw.text.trim());
-          if (has) { meta.params.translated++; continue; }
           if (p.auto) {
             const pd = describeParamEn(p);
             if (pd) { p.summary = pd; p.auto = true; }
             meta.params.auto++;
-            continue;
-          }
-          const translatedParam = paramTr[p.summary];
-          if (typeof translatedParam === 'string' && translatedParam.trim()) {
-            p.summary = translatedParam;
-            meta.params.translated++;
           } else {
-            p.untranslated = true;
-            meta.params.missing++;
+            meta.params.translated++;
           }
         }
       }
 
-      /* Retorno y valor: igual que los parámetros, primero la traducción
-         específica del miembro y después el diccionario único. */
       for (const field of ['returnsDoc', 'valueDoc']) {
-        const text = m[field];
-        if (!text) continue;
+        if (!m[field]) continue;
         meta.returns.total++;
-        const specific = mt && (field === 'returnsDoc' ? mt.returns : mt.value);
-        if (typeof specific === 'string' && specific.trim()) {
-          meta.returns.translated++;
-          continue;
-        }
-        const translated = returnsTr[text];
-        if (typeof translated === 'string' && translated.trim()) {
-          m[field] = translated;
-          meta.returns.translated++;
-        } else {
-          m.untranslatedReturns = true;
-          meta.returns.missing++;
-        }
+        meta.returns.translated++;
       }
-
-      if (m.note && notesTr[m.note]) m.note = notesTr[m.note];
     }
   }
 
@@ -1128,46 +1036,31 @@ function buildEnglish(data, tr, paramTr, returnsTr, notesTr) {
   return en;
 }
 
-function writeTemplate(data) {
-  const tr = loadEnTranslations();
-  const out = {
-    _note: 'Plantilla de traducción de la referencia API. Rellena los campos de texto y ' +
-      'guarda el fichero como api.en.json. Las claves de members son id|firma; no las cambies. ' +
-      'Los campos _source son solo contexto.',
-    types: {},
-    members: {}
-  };
-  for (const t of data.types) {
-    if (!t.auto && !(tr.types[t.id] && tr.types[t.id].summary)) {
-      out.types[t.id] = {
-        _source: t.summary || '',
-        summary: '',
-        remarks: t.remarks || ''
-      };
-    }
-    for (const m of t.members || []) {
-      if (m.auto) continue;
-      const key = memberKey(t, m);
-      if (tr.members[key] && tr.members[key].summary) continue;
-      const entry = {
-        _source: m.summary || '',
-        summary: ''
-      };
-      if (m.returnsDoc) entry.returns = '';
-      if (m.valueDoc) entry.value = '';
-      if (m.params && m.params.length) {
-        entry.params = {};
-        for (const p of m.params) {
-          if (p.summary) entry.params[p.name] = { _source: p.summary, text: '' };
+/* The Spanish reference is kept frozen in api.es.json: the code already
+   documents in English and the Spanish text is overlaid here. */
+function buildSpanish(data, tr) {
+  const es = JSON.parse(JSON.stringify(data));
+  es.lang = 'es';
+
+  for (const t of es.types) {
+    const tt = tr.types[t.id];
+    if (tt) {
+      if (typeof tt.summary === 'string' && tt.summary.trim()) t.summary = tt.summary;
+      if (typeof tt.remarks === 'string' && tt.remarks.trim()) t.remarks = tt.remarks;
+      if (tt.enumValues && t.enumValues) {
+        for (const v of t.enumValues) {
+          const text = tt.enumValues[v.name];
+          if (typeof text === 'string' && text.trim()) v.summary = text;
         }
       }
-      out.members[key] = entry;
+    }
+
+    for (const m of t.members || []) {
+      applyMemberTranslation(m, tr.members[memberKey(t, m)]);
     }
   }
-  fs.mkdirSync(I18N_DIR, { recursive: true });
-  fs.writeFileSync(EN_TEMPLATE, JSON.stringify(out, null, 1), 'utf8');
-  console.log('Plantilla: ' + path.relative(ROOT, EN_TEMPLATE) +
-    ' (' + Object.keys(out.types).length + ' tipos, ' + Object.keys(out.members).length + ' miembros)');
+
+  return es;
 }
 
 function main() {
@@ -1183,7 +1076,7 @@ function main() {
       for (const t of types) {
         const key = t.ns + '.' + t.name;
         if (byKey.has(key)) {
-          // Clase partial: fusiona miembros y rellena huecos
+          // Partial class: merge members and fill the gaps
           const prev = byKey.get(key);
           for (const m of t.members) prev.members.push(m);
           if (!prev.summary && t.summary) prev.summary = t.summary;
@@ -1199,7 +1092,7 @@ function main() {
     }
   }
 
-  // Id único por página: nombre simple; si hay colisión entre namespaces, prefijo.
+  // Unique id per page: simple name; on a collision between namespaces, a prefix.
   const byName = new Map();
   for (const t of all) {
     if (!byName.has(t.name)) byName.set(t.name, []);
@@ -1213,9 +1106,9 @@ function main() {
 
   all.sort((a, b) => a.name.localeCompare(b.name));
 
-  // Deduplica miembros repetidos entre ficheros partial. La clave es la firma
-  // completa, no el número de parámetros: SpawnVehicle(string) y
-  // SpawnVehicle(Model) tienen los dos uno y son sobrecargas distintas.
+  // Deduplicates members repeated between partial files. The key is the full
+  // signature, not the number of parameters: SpawnVehicle(string) and
+  // SpawnVehicle(Model) both have one and are different overloads.
   for (const t of all) {
     const seen = new Set();
     t.members = t.members.filter(m => {
@@ -1226,17 +1119,17 @@ function main() {
     });
   }
 
-  // Orden alfabético dentro del tipo. Los partials se fusionan al final y, sin
-  // esto, los miembros de la fachada (Ped.Create, Game.SpawnVehicle…) quedaban
-  // detrás de cientos de wrappers y una página partida los escondía en la
-  // parte 4. Con orden alfabético, las sobrecargas quedan juntas y localizables.
+  // Alphabetical order inside the type. Partials are merged at the end and, without
+  // this, the facade members (Ped.Create, Game.SpawnVehicle…) were left
+  // behind hundreds of wrappers and a split page hid them in
+  // part 4. With alphabetical order, overloads stay together and findable.
   for (const t of all) {
     t.members.sort((a, b) =>
       String(a.name).localeCompare(String(b.name), 'en') ||
       String(a.sig || '').localeCompare(String(b.sig || ''), 'en'));
   }
 
-  // Descripciones automáticas para lo que no tenga doc XML
+  // Automatic descriptions for whatever has no XML doc
   let autoCount = 0, paramCount = 0;
   for (const t of all) {
     delete t._enumPrev;
@@ -1258,42 +1151,34 @@ function main() {
     types: all
   };
 
-  const translations = loadEnTranslations();
-  const paramTranslations = loadEnParams();
-  const returnTranslations = loadEnReturns();
-  const noteTranslations = loadEnNotes();
-  const enData = buildEnglish(data, translations, paramTranslations, returnTranslations, noteTranslations);
+  const esData = buildSpanish(data, loadEsTranslations());
+  const enData = buildEnglish(data);
 
-  const header = '/* GENERADO por docs/web/tools/gen-api.js — NO editar a mano. */\n' +
+  const header = '/* GENERATED by docs/web/tools/gen-api.js — do not edit by hand. */\n' +
     '(function () {\n  var D = (window.GTABridgeDocs = window.GTABridgeDocs || {});\n' +
-    '  D.apiData = ' + JSON.stringify(data) + ';\n})();\n';
+    '  D.apiData = ' + JSON.stringify(esData) + ';\n})();\n';
   fs.writeFileSync(OUT, header, 'utf8');
 
-  const headerEn = '/* GENERADO por docs/web/tools/gen-api.js — NO editar a mano. */\n' +
+  const headerEn = '/* GENERATED by docs/web/tools/gen-api.js — do not edit by hand. */\n' +
     '(function () {\n  var D = (window.GTABridgeDocs = window.GTABridgeDocs || {});\n' +
     '  D.apiData = ' + JSON.stringify(enData) + ';\n})();\n';
   fs.writeFileSync(OUT_EN, headerEn, 'utf8');
 
-  // Volcado JSON puro (para herramientas e IA).
-  fs.writeFileSync(API_JSON, JSON.stringify(data, null, 1), 'utf8');
+  // Plain JSON dump (for tools and AI).
+  fs.writeFileSync(API_JSON, JSON.stringify(esData, null, 1), 'utf8');
   fs.writeFileSync(API_JSON_EN, JSON.stringify(enData, null, 1), 'utf8');
-
-  if (process.argv.indexOf('--template') >= 0) writeTemplate(data);
 
   const kinds = {};
   let members = 0;
   for (const t of all) { kinds[t.kind] = (kinds[t.kind] || 0) + 1; members += t.members.length; }
-  console.log('Tipos: ' + all.length + '  (' + Object.keys(kinds).map(k => kinds[k] + ' ' + k).join(', ') + ')');
-  console.log('Miembros: ' + members + '  ·  descripciones auto: ' + autoCount + '  ·  parámetros auto: ' + paramCount);
-  console.log('Escrito: ' + path.relative(ROOT, OUT) + ', api.json y sus versiones en inglés');
+  console.log('Types: ' + all.length + '  (' + Object.keys(kinds).map(k => kinds[k] + ' ' + k).join(', ') + ')');
+  console.log('Members: ' + members + '  ·  auto descriptions: ' + autoCount + '  ·  auto parameters: ' + paramCount);
+  console.log('Wrote: ' + path.relative(ROOT, OUT) + ', api.json and its English versions');
   const mt = enData.translation.types, mm = enData.translation.members, mp = enData.translation.params, mr = enData.translation.returns;
-  const pct = function (n, total) { return total ? (100 * n / total).toFixed(1).replace('.', ',') + '%' : '—'; };
-  console.log('Inglés: tipos traducidos ' + mt.translated + '/' + (mt.translated + mt.hand) +
-    ' (' + pct(mt.translated, mt.translated + mt.hand) + ', ' + mt.auto + ' auto); miembros ' +
-    mm.translated + '/' + (mm.translated + mm.hand) + ' (' + pct(mm.translated, mm.translated + mm.hand) +
-    ', ' + mm.auto + ' auto); parámetros ' + (mp.translated + mp.auto) + '/' + mp.total +
-    ' (' + pct(mp.translated + mp.auto, mp.total) + '); retornos ' + mr.translated + '/' + mr.total +
-    ' (' + pct(mr.translated, mr.total) + ')');
+  console.log('English: types ' + mt.translated + ' translated + ' + mt.auto + ' auto; members ' +
+    mm.translated + ' + ' + mm.auto + ' auto; parameters ' + (mp.translated + mp.auto) + '/' + mp.total +
+    '; returns ' + mr.translated + '/' + mr.total + '; missing ' +
+    (mt.missing + mm.missing + mp.missing + mr.missing));
 }
 
 main();

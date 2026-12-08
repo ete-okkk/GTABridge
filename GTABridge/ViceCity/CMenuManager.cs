@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Página del menú (plugin-sdk CMenuManager.h).</summary>
+    /// <summary>Menu page (plugin-sdk CMenuManager.h).</summary>
     public enum eMenuScreen
     {
         MENUPAGE_NONE = -1,
@@ -46,11 +46,11 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CMenuManager wrapper (Vice City 1.0 EN). Size: <b>0x684</b>. Instancia global
+    /// CMenuManager wrapper (Vice City 1.0 EN). Size: <b>0x684</b>. Global instance
     /// <c>FrontEndMenuManager</c> @ <b>0x869630</b>.
-    /// Direcciones verificadas contra plugin-sdk (CMenuManager.cpp) y contra el desensamblado
+    /// Addresses verified against plugin-sdk (CMenuManager.cpp) and against the disassembly
     /// (0x48FE76 LoadSettings, 0x490230 SaveSettings, 0x4965BA UserInput, 0x498943 MessageScreen,
-    /// 0x49DF40 Draw): todas son entradas de función reales.
+    /// 0x49DF40 Draw): all of them are real function entries.
     /// </summary>
     public class CMenuManager
     {
@@ -66,10 +66,10 @@ namespace GTABridge.ViceCity
         public CMenuManager(IntPtr address) => BaseAddress = address.ToInt32();
         public CMenuManager(int address) => BaseAddress = address;
 
-        /// <summary>Instancia global <c>FrontEndMenuManager</c> @ 0x869630.</summary>
+        /// <summary>Global instance <c>FrontEndMenuManager</c> @ 0x869630.</summary>
         public static CMenuManager FrontEndMenuManager => _frontEnd;
 
-        #region Campos
+        #region Fields
         public bool PrefsShowHud
         {
             get => Memory.Read1bBool(BaseAddress + 0xA);
@@ -149,10 +149,10 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// bool <c>m_bDrawRadarOrMap</c> @ 0x35. Vale <b>1 solo mientras</b> el juego está
-        /// dibujando el mapa grande del menú (lo pone <c>CMenuManager::PrintMap</c> al entrar y lo
-        /// devuelve a 0 antes de volver), así que NO sirve para detectar "el mapa está abierto"
-        /// fuera de ese instante: para eso usa <see cref="CurrentMenuPage"/> == MENUPAGE_MAP.
+        /// bool <c>m_bDrawRadarOrMap</c> @ 0x35. It is <b>1 only while</b> the game is
+        /// drawing the big menu map (it is set by <c>CMenuManager::PrintMap</c> on entry and
+        /// returned to 0 before returning), so it does NOT serve to detect "the map is open"
+        /// outside that instant: for that use <see cref="CurrentMenuPage"/> == MENUPAGE_MAP.
         /// </summary>
         public bool DrawRadarOrMap
         {
@@ -160,21 +160,21 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + 0x35, value);
         }
 
-        /// <summary>float <c>m_fMapZoom</c> @ 0x40 (mínimo/por defecto 162).</summary>
+        /// <summary>float <c>m_fMapZoom</c> @ 0x40 (minimum/default 162).</summary>
         public float MapZoom
         {
             get => Memory.ReadFloat(BaseAddress + 0x40);
             set => Memory.WriteFloat(BaseAddress + 0x40, value);
         }
 
-        /// <summary>float <c>m_fMapBaseX</c> @ 0x44 (centro X del mapa, en unidades 640x448).</summary>
+        /// <summary>float <c>m_fMapBaseX</c> @ 0x44 (map X center, in 640x448 units).</summary>
         public float MapBaseX
         {
             get => Memory.ReadFloat(BaseAddress + 0x44);
             set => Memory.WriteFloat(BaseAddress + 0x44, value);
         }
 
-        /// <summary>float <c>m_fMapBaseY</c> @ 0x48 (centro Y del mapa, en unidades 640x448).</summary>
+        /// <summary>float <c>m_fMapBaseY</c> @ 0x48 (map Y center, in 640x448 units).</summary>
         public float MapBaseY
         {
             get => Memory.ReadFloat(BaseAddress + 0x48);
@@ -260,7 +260,7 @@ namespace GTABridge.ViceCity
         }
         #endregion
 
-        #region Métodos (thiscall)
+        #region Methods (thiscall)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
 

@@ -7,9 +7,9 @@ using System.Text.Json.Serialization;
 namespace GTABridge.CommandGen
 {
     /// <summary>
-    /// Un comando que se ha ejercitado EN PARTIDA, con la evidencia que lo demuestra.
-    /// La clave es el nombre Sanny (<c>CREATE_CHAR</c>), que es unico y estable; el tipo y
-    /// miembro C# los calcula el generador, asi que no pueden desincronizarse a mano.
+    /// A command that has been exercised IN GAME, with the evidence that proves it.
+    /// The key is the Sanny name (<c>CREATE_CHAR</c>), which is unique and stable; the C# type and
+    /// member are computed by the generator, so they cannot get out of sync by hand.
     /// </summary>
     internal sealed class VerifiedEntry
     {
@@ -26,9 +26,9 @@ namespace GTABridge.CommandGen
     }
 
     /// <summary>
-    /// Registro de evidencia de los comandos <c>Verified</c>. Es la unica fuente de ese estado:
-    /// un wrapper pasa a <c>Verified</c> cuando un mod, la demo o el smoke lo ejercita en partida
-    /// y se anota aqui con el log. Nada se marca por "compila".
+    /// Registry of evidence for the <c>Verified</c> commands. It is the only source of that state:
+    /// a wrapper becomes <c>Verified</c> when a mod, the demo or the smoke exercises it in game
+    /// and it is recorded here with the log. Nothing is marked because "it compiles".
     /// </summary>
     internal static class Verified
     {
@@ -39,7 +39,7 @@ namespace GTABridge.CommandGen
             string path = Path.Combine(Paths.SpecDir, FileName);
             if (!File.Exists(path))
                 throw new FileNotFoundException(
-                    "falta " + path + ".\n        Es el registro de evidencia de los comandos Verified.");
+                    "missing " + path + ".\n        It is the evidence log for Verified commands.");
 
             VerifiedSnapshot snapshot = JsonSerializer.Deserialize<VerifiedSnapshot>(
                 File.ReadAllText(path), Json.Options);
@@ -49,9 +49,9 @@ namespace GTABridge.CommandGen
         }
 
         /// <summary>
-        /// Indexa por nombre Sanny y valida contra el snapshot: cada entrada tiene que existir,
-        /// tener clase y no pertenecer a una clase excluida. Un nombre mal escrito o un comando
-        /// que no tiene wrapper rompe <c>--check</c> en vez de quedarse como un Verified falso.
+        /// Indexes by Sanny name and validates against the snapshot: every entry has to exist,
+        /// have a class and not belong to an excluded class. A misspelled name or a command
+        /// with no wrapper breaks <c>--check</c> instead of staying as a false Verified.
         /// </summary>
         public static Dictionary<string, VerifiedEntry> Index(VerifiedSnapshot snapshot,
             NativeSnapshot natives)
@@ -73,10 +73,10 @@ namespace GTABridge.CommandGen
                         FileName + ": '" + entry.Sanny + "' no existe en vc.json.");
                 if (string.IsNullOrEmpty(command.Class))
                     throw new InvalidOperationException(
-                        FileName + ": '" + entry.Sanny + "' no tiene clase Sanny.");
+                        FileName + ": '" + entry.Sanny + "' has no Sanny class.");
                 if (ExcludedClassesForValidation().Contains(command.Class))
                     throw new InvalidOperationException(
-                        FileName + ": '" + entry.Sanny + "' pertenece a una clase excluida (" +
+                        FileName + ": '" + entry.Sanny + "' belongs to an excluded class (" +
                         command.Class + ").");
                 if (string.IsNullOrEmpty(entry.Date) || string.IsNullOrEmpty(entry.Evidence))
                     throw new InvalidOperationException(
@@ -91,7 +91,7 @@ namespace GTABridge.CommandGen
             return index;
         }
 
-        // Evita exponer ExcludedClasses (privado del emisor) solo para la validacion.
+        // Avoids exposing ExcludedClasses (private to the emitter) just for the validation.
         private static HashSet<string> ExcludedClassesForValidation()
         {
             return Emit.ExcludedSannyClasses;

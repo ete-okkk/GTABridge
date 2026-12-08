@@ -32,21 +32,22 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Frameworks que necesita un plugin tipico (Keys, Color...). No se copian: van con .NET. -->
+    <!-- Frameworks a typical plugin needs (Keys, Color...). They are not copied: they ship with .NET. -->
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
   </ItemGroup>
 
   <!--
-    Deploy: el unico camino de "compilar -> carpeta del juego". No corre al compilar;
-    hay que pedirlo explicitamente con `dotnet build -t:Deploy`.
+    Deploy: the only "build -> game folder" path. It does not run on build;
+    you must ask for it explicitly with `dotnet build -t:Deploy`.
 
-    Copia TODO el output del mod: su X.net.dll, GTABridge.dll, EasyHook*.dll y los
-    System.*.dll. Asi un mod recien creado funciona sin desplegar el SDK aparte.
+    Copies the mod's WHOLE output: its X.net.dll, GTABridge.dll, EasyHook*.dll and the
+    System.*.dll files. That way a freshly created mod works without deploying the SDK
+    separately.
   -->
   <!--
-    EasyHook necesita sus DLL nativas junto al plugin. El paquete de EasyHook las trae
-    como `content`, que PackageReference ignora, asi que el SDK las copia aqui.
+    EasyHook needs its native DLLs next to the plugin. The EasyHook package ships them
+    as `content`, which PackageReference ignores, so the SDK copies them here.
   -->
   <Target Name="_GTABridgeCopyNativeRuntime" AfterTargets="Build">
     <ItemGroup>
@@ -59,7 +60,7 @@
   <Target Name="Deploy" DependsOnTargets="Build;_GTABridgeCopyNativeRuntime">
 
     <Error Condition="'$(GameFolder)' == ''"
-           Text="GTABRIDGE_GAME_FOLDER no esta definido. Copia local.props.example a local.props junto al .csproj y pon ahi la carpeta de plugins (por ejemplo ...\Grand Theft Auto Vice City\GTABridge), o exporta la variable de entorno GTABRIDGE_GAME_FOLDER." />
+           Text="GTABRIDGE_GAME_FOLDER is not set. Copy local.props.example to local.props next to the .csproj and set the plugins folder there (for example ...\Grand Theft Auto Vice City\GTABridge), or export the GTABRIDGE_GAME_FOLDER environment variable." />
 
     <PropertyGroup>
       <_GTABridgeGameFolder>$([System.IO.Path]::GetFullPath('$(GameFolder)').TrimEnd('\'))</_GTABridgeGameFolder>
@@ -101,7 +102,7 @@
 
     <Message Importance="high"
              Condition="Exists('$(GTABridgeLoaderSource)') and '$(GTABridgeSkipLoader)' != 'true' and !Exists('$(_GTABridgeLoaderFolder)\gta-vc.exe')"
-             Text="[Deploy] aviso: no se copio GTABridgeLoader.asi porque en '$(_GTABridgeLoaderFolder)' no hay gta-vc.exe. Ajusta GTABridgeLoaderFolder o copia el .asi a mano junto al ejecutable del juego." />
+             Text="[Deploy] warning: GTABridgeLoader.asi was not copied because '$(_GTABridgeLoaderFolder)' has no gta-vc.exe. Adjust GTABridgeLoaderFolder or copy the .asi by hand next to the game executable." />
   </Target>
 
 </Project>

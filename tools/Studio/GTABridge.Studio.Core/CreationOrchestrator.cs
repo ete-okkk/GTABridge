@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 namespace GTABridge.Studio.Core
 {
     /// <summary>
-    /// Orquesta el flujo de creacion de docs/studio.md §5: instalar plantilla, dotnet new,
-    /// fijar version, local.props, build con Deploy y verificacion de la version resuelta.
+    /// Orchestrates the creation flow of docs/studio.md §5: install template, dotnet new,
+    /// pin version, local.props, build with Deploy and verification of the resolved version.
     /// </summary>
     public sealed class CreationOrchestrator
     {
@@ -138,8 +138,8 @@ namespace GTABridge.Studio.Core
             string sampleId = request.SampleId == null ? string.Empty : request.SampleId.Trim();
             if (sampleId.Length > 0 || request.BaseKind == PluginBaseKind.Script)
             {
-                // Sin ejemplo, un Script no puede salir de la plantilla (que trae un IPlugin):
-                // se escribe el esqueleto de Samples.Empty con la base elegida.
+                // Without a sample, a Script cannot come out of the template (which ships an IPlugin):
+                // the Samples.Empty skeleton is written with the chosen base.
                 string sample = sampleId.Length > 0 ? sampleId : Samples.Empty;
                 string samplePath = Samples.Write(
                     target, sample, request.Name, request.Author, request.BaseKind);
@@ -301,8 +301,8 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// `dotnet new install` devuelve 106 cuando la plantilla ya esta instalada. Para
-        /// Studio eso es exito: la version pedida es la que se va a usar.
+        /// `dotnet new install` returns 106 when the template is already installed. For
+        /// Studio that is a success: the requested version is the one that will be used.
         /// </summary>
         private static bool IsAlreadyInstalled(ProcessRunResult result)
         {

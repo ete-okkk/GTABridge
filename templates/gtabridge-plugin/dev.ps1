@@ -61,7 +61,7 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 Set-Location $root
 
-# Solo ASCII: Windows PowerShell 5.1 lee los .ps1 sin BOM como ANSI y los acentos se rompen.
+# ASCII only: Windows PowerShell 5.1 reads .ps1 files without a BOM as ANSI and accents break.
 $watchedExtensions = @(".cs", ".csproj", ".props", ".targets", ".config", ".resx")
 $ignoredSegments = @("\bin\", "\obj\", "\.git\", "\.vs\", "\packages\")
 

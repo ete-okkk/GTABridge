@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CProjectile wrapper (Vice City 1.0 EN). Size: <b>0x194</b> (extiende <see cref="CObject"/>).
-    /// Dirección del constructor verificada contra plugin-sdk (CProjectile.h/.cpp) y el binario.
+    /// CProjectile wrapper (Vice City 1.0 EN). Size: <b>0x194</b> (extends <see cref="CObject"/>).
+    /// Constructor address verified against plugin-sdk (CProjectile.h/.cpp) and the binary.
     /// </summary>
     public class CProjectile : CObject
     {

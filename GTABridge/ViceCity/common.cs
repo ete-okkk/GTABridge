@@ -4,14 +4,14 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// Funciones "common" de plugin-sdk VC (Vice City 1.0 EN): buscadores del jugador, helpers de
-    /// RenderWare y luz ambiental, y helpers de animación. Todo cdecl.
-    /// <para>Direcciones verificadas contra plugin-sdk (common.h/.cpp) y el binario. <b>No</b> se expone
-    /// <c>common.cpp GetD3DDevice</c> (0x662EF0): está obsoleto para 1.0 EN — usar <see cref="D3D8Overlay"/>.</para>
+    /// plugin-sdk VC "common" functions (Vice City 1.0 EN): player finders, RenderWare and
+    /// ambient light helpers, and animation helpers. All cdecl.
+    /// <para>Addresses verified against plugin-sdk (common.h/.cpp) and the binary. <c>common.cpp GetD3DDevice</c>
+    /// (0x662EF0) is <b>not</b> exposed: it is obsolete for 1.0 EN — use <see cref="D3D8Overlay"/>.</para>
     /// </summary>
     public static class Common
     {
-        // ---- Buscadores del jugador ----
+        // ---- Player finders ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate float _FloatFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -23,9 +23,9 @@ namespace GTABridge.ViceCity
 
         /// <summary>FindPlayerHeading — 0x4BBF70.</summary>
         public static float FindPlayerHeading() => Memory.CallFunction<_FloatFn>(0x4BBF70)();
-        /// <summary>FindPlayerCentreOfWorld_NoSniperShift — 0x4BC020 (devuelve puntero a CVector).</summary>
+        /// <summary>FindPlayerCentreOfWorld_NoSniperShift — 0x4BC020 (returns a pointer to CVector).</summary>
         public static IntPtr FindPlayerCentreOfWorld_NoSniperShift() => Memory.CallFunction<_VoidPtrFn>(0x4BC020)();
-        /// <summary>FindPlayerCentreOfWorld — 0x4BC0A0 (devuelve puntero a CVector).</summary>
+        /// <summary>FindPlayerCentreOfWorld — 0x4BC0A0 (returns a pointer to CVector).</summary>
         public static IntPtr FindPlayerCentreOfWorld(int playerId) => Memory.CallFunction<_IntPtrFn>(0x4BC0A0)(playerId);
         /// <summary>FindPlayerPed — 0x4BC120.</summary>
         public static CPlayerPed FindPlayerPed() { IntPtr p = Memory.CallFunction<_VoidPtrFn>(0x4BC120)(); return p != IntPtr.Zero ? new CPlayerPed(p) : null; }
@@ -35,9 +35,9 @@ namespace GTABridge.ViceCity
         public static CEntity FindPlayerEntity() { IntPtr p = Memory.CallFunction<_VoidPtrFn>(0x4BC1B0)(); return p != IntPtr.Zero ? new CEntity(p) : null; }
         /// <summary>FindPlayerVehicle — 0x4BC1E0.</summary>
         public static CVehicle FindPlayerVehicle() { IntPtr p = Memory.CallFunction<_VoidPtrFn>(0x4BC1E0)(); return p != IntPtr.Zero ? new CVehicle(p) : null; }
-        /// <summary>FindPlayerSpeed — 0x4BC210 (devuelve puntero a CVector).</summary>
+        /// <summary>FindPlayerSpeed — 0x4BC210 (returns a pointer to CVector).</summary>
         public static IntPtr FindPlayerSpeed() => Memory.CallFunction<_VoidPtrFn>(0x4BC210)();
-        /// <summary>FindPlayerCoors — 0x4BC240 (retorno oculto por puntero).</summary>
+        /// <summary>FindPlayerCoors — 0x4BC240 (hidden return via pointer).</summary>
         private static IntPtr _coorsBuffer = IntPtr.Zero;
         public static CVector FindPlayerCoors()
         {
@@ -61,7 +61,7 @@ namespace GTABridge.ViceCity
         /// <summary>GetFirstAtomic — 0x57F980.</summary>
         public static IntPtr GetFirstAtomic(IntPtr clump) => Memory.CallFunction<_PtrFn>(0x57F980)(clump);
 
-        // ---- Luz ambiental/direccional ----
+        // ---- Ambient/directional light ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _FloatVoidFn(float f);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -108,7 +108,7 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _ObjDataFn(IntPtr obj, IntPtr data);
 
-        // ---- Animación (RpAnimBlend) ----
+        // ---- Animation (RpAnimBlend) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _ClumpCustomFn(IntPtr clump);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -130,7 +130,7 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _VoidBoolFn();
 
-        /// <summary>RpAnimBlendAllocateData — 0x407520 (devuelve puntero a CAnimBlendClumpData).</summary>
+        /// <summary>RpAnimBlendAllocateData — 0x407520 (returns a pointer to CAnimBlendClumpData).</summary>
         public static IntPtr RpAnimBlendAllocateData(IntPtr clump) => Memory.CallFunction<_ClumpCustomFn>(0x407520)(clump);
         /// <summary>RpAnimBlendClumpFillFrameArray — 0x407AC0.</summary>
         public static void RpAnimBlendClumpFillFrameArray(IntPtr clump, IntPtr frameData) => Memory.CallFunction<_FillFrameArrayFn>(0x407AC0)(clump, frameData);

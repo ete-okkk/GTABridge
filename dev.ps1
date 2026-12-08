@@ -1,54 +1,54 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Bucle de desarrollo: vigila el codigo, compila, despliega y (re)lanza GTA Vice City.
+    Development loop: watches the code, builds, deploys and (re)launches GTA Vice City.
 
 .DESCRIPTION
-    Sustituye el ciclo manual "parar el juego -> build -> -t:Deploy -> arrancar ->
-    cargar partida" por un solo comando:
+    Replaces the manual "stop the game -> build -> -t:Deploy -> start -> load
+    savegame" cycle with a single command:
 
-      1. compila el proyecto indicado (una vez al arrancar);
-      2. vigila los fuentes (*.cs, *.csproj, *.props, ...) ignorando bin/obj/.git/docs;
-      3. agrupa las rafagas de cambios (debounce), vuelve a compilar y desplegar;
-      4. si el juego esta abierto, lo cierra ANTES de copiar (mantiene los DLL
-         bloqueados) y lo relanza al terminar. Guarda la partida antes de cambiar
-         codigo: el cierre no pregunta. -NoRestart deja que lo cierres tu.
+      1. builds the given project (once at startup);
+      2. watches the sources (*.cs, *.csproj, *.props, ...) ignoring bin/obj/.git/docs;
+      3. groups bursts of changes (debounce), builds and deploys again;
+      4. if the game is open, closes it BEFORE copying (it keeps the DLLs
+         locked) and relaunches it when done. Save the game before changing
+         code: the close does not ask. -NoRestart lets you close it yourself.
 
-    No hay hot-reload real: los assemblies viven en el AppDomain por defecto y .NET
-    Framework no los puede descargar. Ver PLAN.md §1.1 (Fase 8).
+    There is no real hot-reload: assemblies live in the default AppDomain and .NET
+    Framework cannot unload them. See PLAN.md section 1.1 (Phase 8).
 
-    La carpeta de destino es la de PLUGINS (<juego>\GTABridge), la misma que usa
-    `Deploy`. Se lee de local.props (tiene prioridad) o de GTABRIDGE_GAME_FOLDER; el
-    ejecutable se deduce como la carpeta padre + gta-vc.exe.
+    The destination folder is the PLUGINS one (<game>\GTABridge), the same one used by
+    `Deploy`. It is read from local.props (takes priority) or from GTABRIDGE_GAME_FOLDER;
+    the executable is inferred as the parent folder + gta-vc.exe.
 
 .PARAMETER Project
-    Proyecto o solucion a compilar. Por defecto la solucion gestionada completa, para
-    que un cambio en el SDK se vea tambien en los mods.
+    Project or solution to build. By default the whole managed solution, so
+    that a change in the SDK is also picked up by the mods.
 
 .PARAMETER Configuration
-    Debug (por defecto) o Release.
+    Debug (default) or Release.
 
 .PARAMETER GameExe
-    Ruta a gta-vc.exe. Solo hace falta si el ejecutable no esta en la carpeta padre de
-    la carpeta de plugins (o si se usa una instalacion portatil con otro nombre).
+    Path to gta-vc.exe. Only needed if the executable is not in the parent folder of
+    the plugins folder (or if a portable install with another name is used).
 
 .PARAMETER Once
-    Compila, despliega y sale, sin vigilar. Si el juego esta abierto, lo cierra para
-    poder copiar (salvo -NoRestart) y lo relanza. Util para CI o para probar el script.
+    Builds, deploys and exits, without watching. If the game is open, it closes it so
+    it can copy (unless -NoRestart) and relaunches it. Useful for CI or to test the script.
 
 .PARAMETER NoLaunch
-    Compila y despliega, pero no arranca el juego. Implica no reiniciarlo tampoco.
+    Builds and deploys, but does not start the game. It also implies not restarting it.
 
 .PARAMETER NoRestart
-    Si el juego esta abierto, no lo cierra: avisa y deja que lo cierres tu. El deploy
-    fallara mientras siga abierto; al cerrarlo, pulsa Enter para reintentarlo.
+    If the game is open, it does not close it: it warns and lets you close it yourself.
+    The deploy will fail while it stays open; once closed, press Enter to retry.
 
 .PARAMETER Smoke
-    Arranca el juego con GTABRIDGE_SMOKE=1 (el plugin de smoke se ejecuta solo).
+    Starts the game with GTABRIDGE_SMOKE=1 (the smoke plugin runs by itself).
 
 .PARAMETER Debounce
-    Segundos de silencio antes de compilar, para no compilar en cada pulsacion. 1.5
-    por defecto.
+    Seconds of silence before building, so it does not build on every keystroke. 1.5
+    by default.
 
 .EXAMPLE
     .\dev.ps1
@@ -81,7 +81,7 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 Set-Location $root
 
-# Solo ASCII: Windows PowerShell 5.1 lee los .ps1 sin BOM como ANSI y los acentos se rompen.
+# ASCII only: Windows PowerShell 5.1 reads BOM-less .ps1 as ANSI and accents break.
 $watchedExtensions = @(".cs", ".csproj", ".props", ".targets", ".config", ".resx", ".slnf")
 $ignoredSegments = @("\bin\", "\obj\", "\.git\", "\.vs\", "\artifacts\", "\TestResults\", "\packages\", "\docs\")
 
@@ -105,7 +105,7 @@ function Resolve-GameFolder {
             }
         }
         catch {
-            Fail "local.props no es XML valido: $($_.Exception.Message)"
+            Fail "local.props is not valid XML: $($_.Exception.Message)"
         }
     }
     if ($env:GTABRIDGE_GAME_FOLDER) {
@@ -137,13 +137,13 @@ function Start-Game {
     if ($NoLaunch) { return }
     if (Get-GameProcesses) { return }
 
-    Say "lanzando $($script:processName).exe..." Cyan
+    Say "launching $($script:processName).exe..." Cyan
     $previousSmoke = $env:GTABRIDGE_SMOKE
     try {
         if ($Smoke) { $env:GTABRIDGE_SMOKE = "1" }
         $started = Start-Process -FilePath $script:gameExe `
             -WorkingDirectory (Split-Path -Parent $script:gameExe) -PassThru
-        Say "juego iniciado (PID $($started.Id))" Green
+        Say "game started (PID $($started.Id))" Green
     }
     finally {
         if ($Smoke) {
@@ -155,10 +155,10 @@ function Start-Game {
 
 function Stop-Game {
     foreach ($process in Get-GameProcesses) {
-        Say "cerrando $($process.ProcessName).exe (PID $($process.Id))..." Yellow
+        Say "closing $($process.ProcessName).exe (PID $($process.Id))..." Yellow
         try { $null = $process.CloseMainWindow() } catch { }
         if (-not $process.WaitForExit(5000)) {
-            Say "no cerro en 5 s; terminando el proceso" Yellow
+            Say "it did not close within 5 s; terminating the process" Yellow
             try { $process.Kill() } catch { }
             $null = $process.WaitForExit(3000)
         }
@@ -168,28 +168,28 @@ function Stop-Game {
 function Invoke-Build {
     $script:deployBlocked = $false
     $started = Get-Date
-    Say "compilando $Project ($Configuration)..." Cyan
+    Say "building $Project ($Configuration)..." Cyan
 
-    # 1) Solo compilar: si hay un error, el juego sigue abierto y no se toca nada.
+    # 1) Build only: if there is an error, the game stays open and nothing is touched.
     & dotnet build $script:projectPath -c $Configuration --nologo -v:minimal | Out-Host
     if ($LASTEXITCODE -ne 0) {
         $seconds = [int]((Get-Date) - $started).TotalSeconds
-        Say "build FALLIDO en ${seconds}s; el juego no se ha tocado" Red
+        Say "build FAILED in ${seconds}s; the game was not touched" Red
         return $false
     }
 
-    # 2) Desplegar. gta-vc.exe mantiene los DLL abiertos, asi que hay que cerrarlo
-    #    antes de copiar; -NoRestart/-NoLaunch dejan esa decision al usuario.
+    # 2) Deploy. gta-vc.exe keeps the DLLs open, so it has to be closed
+    #    before copying; -NoRestart/-NoLaunch leave that decision to the user.
     $stopped = $false
     if (Get-GameProcesses) {
         if ($NoLaunch) {
-            Say "el juego esta abierto y -NoLaunch no lo cierra: el deploy puede fallar" Yellow
+            Say "the game is open and -NoLaunch does not close it: the deploy may fail" Yellow
         }
         elseif ($NoRestart) {
-            Say "el juego esta abierto (-NoRestart): cierralo y pulsa Enter para reintentar el deploy" Yellow
+            Say "the game is open (-NoRestart): close it and press Enter to retry the deploy" Yellow
         }
         else {
-            Say "cerrando el juego para poder desplegar (guarda antes de cambiar codigo)" Yellow
+            Say "closing the game so it can deploy (save before changing code)" Yellow
             Stop-Game
             $stopped = $true
         }
@@ -200,22 +200,22 @@ function Invoke-Build {
     $seconds = [int]((Get-Date) - $started).TotalSeconds
 
     if ($exitCode -ne 0) {
-        Say "deploy FALLIDO en ${seconds}s" Red
+        Say "deploy FAILED in ${seconds}s" Red
         $script:deployBlocked = [bool](Get-GameProcesses)
         if ($stopped) {
-            Say "relanzando la version anterior" Yellow
+            Say "relaunching the previous version" Yellow
             Start-Game
         }
         return $false
     }
 
     $script:deployBlocked = $false
-    Say "build + deploy OK en ${seconds}s -> $script:pluginsFolder" Green
+    Say "build + deploy OK in ${seconds}s -> $script:pluginsFolder" Green
     return $true
 }
 
 function Read-EnterKey {
-    # En una consola redirigida ([Console]::KeyAvailable lanza) no hay teclado que leer.
+    # On a redirected console ([Console]::KeyAvailable throws) there is no keyboard to read.
     try {
         if (-not [Console]::KeyAvailable) { return $false }
         $key = [Console]::ReadKey($true)
@@ -243,7 +243,7 @@ function Watch {
                 $change = $watcher.WaitForChanged([IO.WatcherChangeTypes]::All, 250)
             }
             catch {
-                Say "aviso del watcher: $($_.Exception.Message)" Yellow
+                Say "watcher notice: $($_.Exception.Message)" Yellow
                 continue
             }
 
@@ -251,15 +251,15 @@ function Watch {
                 if (Read-EnterKey) {
                     if ($script:deployBlocked) {
                         if (Get-GameProcesses) {
-                            Say "el juego sigue abierto; cierralo y pulsa Enter para reintentar el deploy" Yellow
+                            Say "the game is still open; close it and press Enter to retry the deploy" Yellow
                         }
                         else {
-                            Say "reintentando el despliegue..." Cyan
+                            Say "retrying the deploy..." Cyan
                             if (Invoke-Build) { Start-Game }
                         }
                     }
                     elseif (Get-GameProcesses) {
-                        Say "el juego ya esta abierto" Yellow
+                        Say "the game is already open" Yellow
                     }
                     else {
                         Start-Game
@@ -270,8 +270,8 @@ function Watch {
 
             if (-not (Test-Relevant $change.Name)) { continue }
 
-            Say "cambio detectado: $($change.Name)" DarkGray
-            # Esperar a que la rafaga termine: cada evento reinicia la cuenta.
+            Say "change detected: $($change.Name)" DarkGray
+            # Wait for the burst to finish: every event restarts the countdown.
             while ($true) {
                 $next = $watcher.WaitForChanged([IO.WatcherChangeTypes]::All, $debounceMilliseconds)
                 if ($next.TimedOut) { break }
@@ -281,7 +281,7 @@ function Watch {
                 Start-Game
             }
             else {
-                Say "corrige el error y guarda; el siguiente cambio reintenta" Yellow
+                Say "fix the error and save; the next change retries" Yellow
             }
         }
     }
@@ -291,11 +291,11 @@ function Watch {
     }
 }
 
-# --------------------------------------------------------------------- inicio
+# ----------------------------------------------------------------------- start
 
 $pluginsFolder = Resolve-GameFolder
 if (-not $pluginsFolder) {
-    Fail "GTABRIDGE_GAME_FOLDER no esta definido. Crea local.props (ver local.props.example) o exporta la variable apuntando a la carpeta de plugins (<juego>\GTABridge)."
+    Fail "GTABRIDGE_GAME_FOLDER is not defined. Create local.props (see local.props.example) or export the variable pointing to the plugins folder (<game>\GTABridge)."
 }
 $script:pluginsFolder = [IO.Path]::GetFullPath($pluginsFolder).TrimEnd("\")
 
@@ -310,23 +310,23 @@ if (-not [IO.Path]::IsPathRooted($script:projectPath)) {
     $script:projectPath = Join-Path $root $script:projectPath
 }
 if (-not (Test-Path -LiteralPath $script:projectPath)) {
-    Fail "no encuentro el proyecto '$Project'. Pasa una ruta valida en -Project."
+    Fail "cannot find the project '$Project'. Pass a valid path in -Project."
 }
 
 if (-not (Test-Path -LiteralPath $script:pluginsFolder)) {
-    Say "aviso: la carpeta de plugins no existe todavia; Deploy la crea: $script:pluginsFolder" Yellow
+    Say "warning: the plugins folder does not exist yet; Deploy creates it: $script:pluginsFolder" Yellow
 }
 if (-not $NoLaunch -and -not (Test-Path -LiteralPath $script:gameExe)) {
-    Fail "no encuentro '$script:gameExe'. Pasa -GameExe <ruta a gta-vc.exe> o usa -NoLaunch."
+    Fail "cannot find '$script:gameExe'. Pass -GameExe <path to gta-vc.exe> or use -NoLaunch."
 }
 
 Say "GTABridge dev loop" Cyan
-Say "  proyecto  $script:projectPath ($Configuration)"
+Say "  project   $script:projectPath ($Configuration)"
 Say "  plugins   $script:pluginsFolder"
-Say "  juego     $script:gameExe"
-Say "  vigila    *.cs *.csproj *.props *.targets *.config *.resx *.slnf (Ctrl+C para salir)"
-if ($Once) { Say "  modo      una sola pasada (-Once)" }
-if ($NoRestart) { Say "  reinicio  manual (-NoRestart): cierra el juego y pulsa Enter para reintentar el deploy" }
+Say "  game      $script:gameExe"
+Say "  watching  *.cs *.csproj *.props *.targets *.config *.resx *.slnf (Ctrl+C to quit)"
+if ($Once) { Say "  mode      single pass (-Once)" }
+if ($NoRestart) { Say "  restart   manual (-NoRestart): close the game and press Enter to retry the deploy" }
 
 $script:deployBlocked = $false
 $firstBuildOk = Invoke-Build

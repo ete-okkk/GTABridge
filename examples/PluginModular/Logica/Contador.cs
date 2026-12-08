@@ -6,11 +6,11 @@ using Newtonsoft.Json;
 namespace PluginModular
 {
     /// <summary>
-    /// Persistencia minima con una dependencia de terceros (Newtonsoft.Json).
+    /// Minimal persistence with a third-party dependency (Newtonsoft.Json).
     ///
-    /// El fichero vive junto al <c>.net.dll</c>, no en la carpeta del juego: asi cada mod
-    /// guarda lo suyo. <c>Deploy</c> copia <c>Newtonsoft.Json.dll</c> al lado del plugin y
-    /// el CLR lo resuelve desde ahi; no hay que registrar nada a mano.
+    /// The file lives next to the <c>.net.dll</c>, not in the game folder: that way each mod
+    /// saves its own data. <c>Deploy</c> copies <c>Newtonsoft.Json.dll</c> next to the plugin and
+    /// the CLR resolves it from there; nothing has to be registered by hand.
     /// </summary>
     public sealed class Contador
     {
@@ -50,7 +50,7 @@ namespace PluginModular
             }
             catch (Exception ex)
             {
-                // Un JSON corrupto no puede tumbar el juego: se avisa y se empieza de cero.
+                // A corrupt JSON file cannot bring the game down: it warns and starts from zero.
                 Diagnostics.Warn("PluginModular: could not read " + _ruta + " (" + ex.Message + ")");
             }
         }
@@ -75,7 +75,7 @@ namespace PluginModular
             }
         }
 
-        /// <summary>Forma que se serializa; separada de la clase para no guardar la ruta.</summary>
+        /// <summary>Shape that gets serialized; kept separate from the class so the path is not saved.</summary>
         private sealed class Datos
         {
             public int Total;

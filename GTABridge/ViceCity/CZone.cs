@@ -4,9 +4,9 @@ using System.Runtime.CompilerServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// Tipo de zona. Verificado en las jump-tables de <c>CreateZone</c> (0x69152C) y
-    /// <c>FindZoneByLabelAndReturnIndex</c> (0x69151C): los índices 0 y 1 apuntan ambos a la
-    /// array de navegación (0x94B990), el 2 a la de info-zones (0x862508) y el 3 a la del mapa
+    /// Zone type. Verified in the jump tables of <c>CreateZone</c> (0x69152C) and
+    /// <c>FindZoneByLabelAndReturnIndex</c> (0x69151C): indices 0 and 1 both point to the
+    /// navigation array (0x94B990), 2 to the info-zones one (0x862508) and 3 to the map one
     /// (0x78BD20).
     /// </summary>
     public enum eZoneType : byte
@@ -20,21 +20,21 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// CZone wrapper (Vice City 1.0 EN). Size: <b>0x38</b>.
     /// <para>
-    /// <b>OJO</b>: el header de plugin-sdk VC (<c>CZone.h</c>) es <b>incorrecto</b> para
-    /// Vice City (declara <c>name[8]+text[8]</c> y límites <c>short</c> en 0x10..0x1A,
-    /// tamaño 0x20). El binario usa un <c>CZone</c> de <b>0x38</b> bytes con límites en
-    /// <b>float</b>:
+    /// <b>WARNING</b>: the plugin-sdk VC header (<c>CZone.h</c>) is <b>incorrect</b> for
+    /// Vice City (it declares <c>name[8]+text[8]</c> and <c>short</c> bounds at 0x10..0x1A,
+    /// size 0x20). The binary uses a <c>CZone</c> of <b>0x38</b> bytes with <b>float</b>
+    /// bounds:
     /// </para>
     /// <list type="bullet">
-    /// <item><c>CZone::PointLiesWithinZone</c> (0x4DD750) compara el punto contra floats en
-    /// <c>[this+0x8],[this+0xC],[this+0x10]</c> y <c>[this+0x14],[this+0x18],[this+0x1C]</c>.</item>
+    /// <item><c>CZone::PointLiesWithinZone</c> (0x4DD750) compares the point against floats at
+    /// <c>[this+0x8],[this+0xC],[this+0x10]</c> and <c>[this+0x14],[this+0x18],[this+0x1C]</c>.</item>
     /// <item><c>CTheZones::GetNavigationZone</c> (0x4DCC20) = <c>0x94B990 + i*0x38</c>.</item>
-    /// <item><c>CTheZones::FindZoneByLabelAndReturnIndex</c> (0x4DD5F0) compara el nombre de
-    /// 8 bytes en <c>[this]</c>/<c>[this+4]</c>.</item>
-    /// <item><c>CTheZones::LoadOneZone</c> (0x4DBB80) escribe floats en +0x8..+0x1C y campos
-    /// hasta +0x34 (stride 0x38 en todas las arrays).</item>
-    /// <item>Layout completo: <c>name[8]</c> en 0x0, límites <c>float</c> 0x8..0x1C,
-    /// <c>eZoneType</c> 0x20, <c>eLevelName</c> 0x24, <c>zoneinfoDay/Night</c> 0x28/0x2A y
+    /// <item><c>CTheZones::FindZoneByLabelAndReturnIndex</c> (0x4DD5F0) compares the 8-byte
+    /// name at <c>[this]</c>/<c>[this+4]</c>.</item>
+    /// <item><c>CTheZones::LoadOneZone</c> (0x4DBB80) writes floats at +0x8..+0x1C and fields
+    /// up to +0x34 (stride 0x38 in all the arrays).</item>
+    /// <item>Full layout: <c>name[8]</c> at 0x0, <c>float</c> bounds 0x8..0x1C,
+    /// <c>eZoneType</c> 0x20, <c>eLevelName</c> 0x24, <c>zoneinfoDay/Night</c> 0x28/0x2A and
     /// <c>child/parent/next</c> 0x2C/0x30/0x34.</item>
     /// </list>
     /// </summary>
@@ -63,7 +63,7 @@ namespace GTABridge.ViceCity
         private const int parentOffset = 0x30;
         private const int nextOffset = 0x34;
 
-        /// <summary>name[8] — etiqueta de la zona (comparada por FindZoneByLabelAndReturnIndex).</summary>
+        /// <summary>name[8] — zone label (compared by FindZoneByLabelAndReturnIndex).</summary>
         public string Name => Memory.ReadString(BaseAddress + nameOffset, 8);
 
         public float X1
@@ -114,7 +114,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + z2Offset, value);
         }
 
-        /// <summary><c>eZoneType</c> en 0x20 (4 bytes): 0/1 navegación, 2 info, 3 mapa.</summary>
+        /// <summary><c>eZoneType</c> at 0x20 (4 bytes): 0/1 navigation, 2 info, 3 map.</summary>
         public eZoneType Type
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -123,7 +123,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + typeOffset, (uint)value);
         }
 
-        /// <summary><c>eLevelName</c> en 0x24: isla a la que pertenece la zona.</summary>
+        /// <summary><c>eLevelName</c> at 0x24: island the zone belongs to.</summary>
         public eLevelName Level
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -132,7 +132,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + levelOffset, (uint)value);
         }
 
-        /// <summary><c>zoneinfoDay</c> en 0x28: índice dentro de <c>ZoneInfoArray</c> para el día.</summary>
+        /// <summary><c>zoneinfoDay</c> at 0x28: index into <c>ZoneInfoArray</c> for the day.</summary>
         public ushort ZoneInfoDay
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -141,7 +141,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt16(BaseAddress + zoneInfoDayOffset, value);
         }
 
-        /// <summary><c>zoneinfoNight</c> en 0x2A: índice dentro de <c>ZoneInfoArray</c> para la noche.</summary>
+        /// <summary><c>zoneinfoNight</c> at 0x2A: index into <c>ZoneInfoArray</c> for the night.</summary>
         public ushort ZoneInfoNight
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -150,21 +150,21 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt16(BaseAddress + zoneInfoNightOffset, value);
         }
 
-        /// <summary><c>child</c> (CZone*) en 0x2C: primera zona hija en la jerarquía.</summary>
+        /// <summary><c>child</c> (CZone*) at 0x2C: first child zone in the hierarchy.</summary>
         public IntPtr Child
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => (IntPtr)Memory.ReadInt32(BaseAddress + childOffset);
         }
 
-        /// <summary><c>parent</c> (CZone*) en 0x30.</summary>
+        /// <summary><c>parent</c> (CZone*) at 0x30.</summary>
         public IntPtr Parent
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => (IntPtr)Memory.ReadInt32(BaseAddress + parentOffset);
         }
 
-        /// <summary><c>next</c> (CZone*) en 0x34: siguiente hermana dentro del padre.</summary>
+        /// <summary><c>next</c> (CZone*) at 0x34: next sibling within the parent.</summary>
         public IntPtr Next
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

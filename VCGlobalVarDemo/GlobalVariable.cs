@@ -5,46 +5,46 @@ using GTABridge.Gameplay;
 
 namespace VCGlobalVarDemo
 {
-    /// <summary>Estado de la variable propia tras reclamarla o releerla.</summary>
+    /// <summary>State of the custom variable after claiming or re-reading it.</summary>
     public enum GlobalVariableState
     {
-        /// <summary>La cabecera del main.scm no es valida o el slot esta fuera del espacio.</summary>
+        /// <summary>The main.scm header is not valid or the slot is outside the space.</summary>
         Invalid,
 
-        /// <summary>El slot estaba a cero y se ha marcado con el magic (primera vez en esta partida).</summary>
+        /// <summary>The slot was zero and has been marked with the magic (first time in this save game).</summary>
         Created,
 
-        /// <summary>El slot ya tenia el magic: el valor viene de una partida guardada.</summary>
+        /// <summary>The slot already had the magic: the value comes from a saved game.</summary>
         Loaded,
 
-        /// <summary>El slot contiene otra cosa: es una variable del juego o de otro mod.</summary>
+        /// <summary>The slot holds something else: it is a game variable or another mod's variable.</summary>
         Occupied,
 
-        /// <summary>Tenia el magic y el juego lo ha sobrescrito (colision detectada en caliente).</summary>
+        /// <summary>It had the magic and the game overwrote it (collision detected at runtime).</summary>
         Lost
     }
 
     /// <summary>
-    /// Variable global "propia" dentro del espacio de variables del <c>main.scm</c>, la misma
-    /// que usa el SCM para <c>$n</c>: <c>offset = n * 4</c>.
+    /// "Custom" global variable inside the <c>main.scm</c> variable space, the same one
+    /// the SCM uses for <c>$n</c>: <c>offset = n * 4</c>.
     ///
     /// <para>
-    /// El acceso y las validaciones de rango las pone <see cref="ScriptGlobals"/> (el helper del
-    /// SDK); lo propio de este ejemplo es el <b>magic</b>: el valor se guarda como
-    /// <c>Magic | valor</c> (24 bits de marca + byte bajo con el valor 0..255). Si el slot tiene
-    /// cualquier otra cosa, el mod lo trata como ocupado y no escribe; si lo pisa el juego
-    /// despues, <see cref="Poll"/> lo detecta.
+    /// Access and range validation come from <see cref="ScriptGlobals"/> (the SDK helper);
+    /// what is specific to this example is the <b>magic</b>: the value is stored as
+    /// <c>Magic | value</c> (24 mark bits + low byte with the value 0..255). If the slot holds
+    /// anything else, the mod treats it as occupied and does not write; if the game stomps on
+    /// it later, <see cref="Poll"/> detects it.
     /// </para>
     ///
     /// <para>
-    /// El slot se reclama en el registro del SDK (<see cref="ScriptGlobals.Claim"/>). Ese registro
-    /// evita que dos plugins de GTABridge usen el mismo slot a la vez; no puede saber que
-    /// variables usa el script del juego, para eso esta el magic y elegir bien el slot.
+    /// The slot is claimed in the SDK registry (<see cref="ScriptGlobals.Claim"/>). That registry
+    /// prevents two GTABridge plugins from using the same slot at once; it cannot know which
+    /// variables the game script uses, that is what the magic is for, plus choosing the slot well.
     /// </para>
     /// </summary>
     public sealed class ModGlobalVariable
     {
-        /// <summary>"GVB\0" en los 24 bits altos; el valor va en el byte bajo.</summary>
+        /// <summary>"GVB\0" in the 24 high bits; the value goes in the low byte.</summary>
         public const int Magic = 0x47564200;
 
         private const int ValueMask = 0xFF;
@@ -60,40 +60,40 @@ namespace VCGlobalVarDemo
             _variableSpace = variableSpace;
         }
 
-        /// <summary>Indice de la global, en la misma numeracion que <c>$n</c> en Sanny.</summary>
+        /// <summary>Index of the global, in the same numbering as <c>$n</c> in Sanny.</summary>
         public int Slot
         {
             get { return _slot; }
         }
 
-        /// <summary>Offset en bytes desde <c>ScriptSpaceBase</c> (<c>n * 4</c>).</summary>
+        /// <summary>Offset in bytes from <c>ScriptSpaceBase</c> (<c>n * 4</c>).</summary>
         public int Offset
         {
             get { return _slot * 4; }
         }
 
-        /// <summary>Tamano del espacio de variables leido al abrir.</summary>
+        /// <summary>Size of the variable space read when opening.</summary>
         public int VariableSpace
         {
             get { return _variableSpace; }
         }
 
-        /// <summary>Ultima global valida para ese espacio (<c>varSpace / 4 - 1</c>).</summary>
+        /// <summary>Last valid global for that space (<c>varSpace / 4 - 1</c>).</summary>
         public int LastSlot
         {
             get { return _variableSpace / 4 - 1; }
         }
 
-        /// <summary>Valor actual (byte bajo del slot).</summary>
+        /// <summary>Current value (low byte of the slot).</summary>
         public int Value { get; private set; }
 
-        /// <summary>Valor crudo del slot, con el magic incluido.</summary>
+        /// <summary>Raw value of the slot, including the magic.</summary>
         public int Raw { get; private set; }
 
-        /// <summary>Estado actual.</summary>
+        /// <summary>Current state.</summary>
         public GlobalVariableState State { get; private set; }
 
-        /// <summary>True si el slot es nuestro y se puede escribir.</summary>
+        /// <summary>True if the slot is ours and can be written.</summary>
         public bool IsWritable
         {
             get
@@ -104,8 +104,8 @@ namespace VCGlobalVarDemo
         }
 
         /// <summary>
-        /// True si el <c>main.scm</c> reserva mas espacio que el original: hay hueco por encima
-        /// de los indices que el juego puede referenciar.
+        /// True if the <c>main.scm</c> reserves more space than the original: there is room above
+        /// the indexes the game can reference.
         /// </summary>
         public bool HasSlack
         {
@@ -113,9 +113,9 @@ namespace VCGlobalVarDemo
         }
 
         /// <summary>
-        /// Abre (o crea) la variable. <paramref name="requestedSlot"/> 0 = automatico. Nunca
-        /// lanza: un slot invalido o un <c>main.scm</c> sin cabecera dejan el estado en
-        /// <see cref="GlobalVariableState.Invalid"/> y el mod no toca memoria.
+        /// Opens (or creates) the variable. <paramref name="requestedSlot"/> 0 = automatic. It never
+        /// throws: an invalid slot or a <c>main.scm</c> without a header leave the state at
+        /// <see cref="GlobalVariableState.Invalid"/> and the mod does not touch memory.
         /// </summary>
         public static ModGlobalVariable Open(int requestedSlot)
         {
@@ -135,15 +135,15 @@ namespace VCGlobalVarDemo
         }
 
         /// <summary>
-        /// Slot automatico: el primero por encima del espacio original si el <c>main.scm</c> tiene
-        /// hueco; si no, el ultimo (con el riesgo de que sea una variable del juego).
+        /// Automatic slot: the first one above the original space if the <c>main.scm</c> has
+        /// room; otherwise the last one (with the risk that it is a game variable).
         /// </summary>
         public static int AutoSlot(int variableSpace)
         {
             if (variableSpace > ScriptGlobals.OriginalVariableSpace)
                 return ScriptGlobals.OriginalVariableSpace / 4; // 8584
 
-            return variableSpace / 4 - 1;                        // 8583 en el main.scm original
+            return variableSpace / 4 - 1;                        // 8583 in the original main.scm
         }
 
         private void Claim()
@@ -156,13 +156,13 @@ namespace VCGlobalVarDemo
                 return;
             }
 
-            // El handle del SDK: registra el slot en el proceso y valida en cada acceso.
+            // The SDK handle: registers the slot in the process and validates on every access.
             _handle = ScriptGlobals.Claim(Owner, "mission", _slot);
             Raw = _handle.Value;
 
             if (Raw == 0)
             {
-                // Partida nueva (o slot libre): lo marcamos como nuestro.
+                // New save game (or free slot): we mark it as ours.
                 _handle.Value = Magic;
                 Raw = Magic;
                 Value = 0;
@@ -175,7 +175,7 @@ namespace VCGlobalVarDemo
             }
             else
             {
-                // No es nuestro: no lo tocamos ni lo dejamos reclamado.
+                // It is not ours: we do not touch it and we do not leave it claimed.
                 ScriptGlobals.Release(Owner, _slot);
                 _handle = null;
                 State = GlobalVariableState.Occupied;
@@ -183,9 +183,9 @@ namespace VCGlobalVarDemo
         }
 
         /// <summary>
-        /// Relee el slot y actualiza <see cref="Value"/>. Si el juego escribe encima,
-        /// <see cref="State"/> pasa a <see cref="GlobalVariableState.Lost"/> y el mod deja de
-        /// escribir. Llamalo una vez por frame mientras la variable este viva.
+        /// Re-reads the slot and updates <see cref="Value"/>. If the game writes over it,
+        /// <see cref="State"/> changes to <see cref="GlobalVariableState.Lost"/> and the mod stops
+        /// writing. Call it once per frame while the variable is alive.
         /// </summary>
         public void Poll()
         {
@@ -209,7 +209,7 @@ namespace VCGlobalVarDemo
             Value = raw & ValueMask;
         }
 
-        /// <summary>Escribe el valor (0..255) conservando el magic. Devuelve false si no es nuestro.</summary>
+        /// <summary>Writes the value (0..255) keeping the magic. Returns false if it is not ours.</summary>
         public bool TrySet(int value)
         {
             if (!IsWritable)
@@ -233,12 +233,12 @@ namespace VCGlobalVarDemo
     }
 
     /// <summary>
-    /// Configuracion minima del ejemplo: <c>VCGlobalVarDemo.ini</c> junto al <c>.net.dll</c>.
-    /// <c>slot=0</c> (o el fichero ausente) deja el slot automatico.
+    /// Minimal configuration for the sample: <c>VCGlobalVarDemo.ini</c> next to the <c>.net.dll</c>.
+    /// <c>slot=0</c> (or a missing file) leaves the automatic slot.
     /// </summary>
     public static class DemoConfig
     {
-        /// <summary>Nombre del fichero de configuracion.</summary>
+        /// <summary>Configuration file name.</summary>
         public const string FileName = "VCGlobalVarDemo.ini";
 
         private static string FilePath
@@ -250,7 +250,7 @@ namespace VCGlobalVarDemo
             }
         }
 
-        /// <summary>Lee <c>slot=n</c>. 0 = automatico.</summary>
+        /// <summary>Reads <c>slot=n</c>. 0 = automatic.</summary>
         public static int ReadSlotOverride()
         {
             try

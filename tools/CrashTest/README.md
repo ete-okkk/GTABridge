@@ -1,29 +1,30 @@
-# CrashTest — comprobar el diagnóstico en partida
+# CrashTest — checking diagnostics in a running game
 
-Plugin de prueba de la **Fase 0**. No es un mod de ejemplo ni forma parte del SDK: sirve para
-verificar, con el juego delante, que un fallo nativo deja en disco lo que el sistema de
-diagnóstico promete dejar.
+Test plugin for **Phase 0**. It is not an example mod and does not form part of the SDK: it is used
+to verify, with the game in front of you, that a native crash leaves on disk what the diagnostics
+system promises to leave.
 
-> **Usarlo sólo en una instalación de pruebas.** Su único propósito es cerrar el juego.
+> **Use it only on a test installation.** Its sole purpose is to close the game.
 
-## Qué hace
+## What it does
 
-| Tecla | Acción | Qué debe pasar |
+| Key | Action | What should happen |
 |---|---|---|
-| `Ctrl + F6` | Llama a la dirección `0x00000004` (puntero inválido) | El juego muere con `0xC0000005` y aparece `logs\crash-<fecha>\` con `dump.dmp`, `context.txt` y `session.log`. En `context.txt` el último breadcrumb es `CrashTest: Ctrl+F6, antes de la llamada a 0x00000004`. |
-| `Ctrl + F7` | Escribe un `ERROR` | El juego **sigue vivo**; el log trae la sección de breadcrumbs volcada por ese `ERROR`. |
-| `CRASHTEST_AUTO=20` | Crashea solo a los 20 s **de partida cargada** | Igual que `Ctrl+F6`, pero sin pulsar nada. |
-| `CRASHTEST_AUTO=0` | Crashea en el constructor del plugin | Prueba del volcado sin cargar partida (ver nota). |
+| `Ctrl + F6` | Calls the address `0x00000004` (invalid pointer) | The game dies with `0xC0000005` and `logs\crash-<fecha>\` appears with `dump.dmp`, `context.txt` and `session.log`. In `context.txt` the last breadcrumb is `CrashTest: Ctrl+F6, antes de la llamada a 0x00000004`. |
+| `Ctrl + F7` | Writes an `ERROR` | The game **stays alive**; the log has the breadcrumb section dumped by that `ERROR`. |
+| `CRASHTEST_AUTO=20` | Crashes by itself 20 s **after the save is loaded** | Same as `Ctrl+F6`, but without pressing anything. |
+| `CRASHTEST_AUTO=0` | Crashes in the plugin constructor | Tests the dump without loading a save (see note). |
 
-Las teclas llevan el modificador `Ctrl` a propósito: `F6`/`F7` solas son del spawner de vehículos.
+The keys carry the `Ctrl` modifier on purpose: `F6`/`F7` on their own belong to the vehicle
+spawner.
 
-> **`Ctrl+F6` sólo funciona con la partida cargada**, no en el menú: el tick del SDK (`GameTicking`)
-> corre dentro del bucle de juego, y en el front-end no se ejecuta. Si necesitas probar el volcado
-> sin entrar a jugar, usa `CRASHTEST_AUTO=0`, que crashea desde el constructor del plugin.
+> **`Ctrl+F6` only works with a save loaded**, not in the menu: the SDK tick (`GameTicking`) runs
+> inside the game loop, and it does not run in the front-end. If you need to test the dump without
+> entering the game, use `CRASHTEST_AUTO=0`, which crashes from the plugin constructor.
 
-## Compilar
+## Build
 
-Con el SDK ya compilado (`GTABridge\bin\Debug\GTABridge.dll`):
+With the SDK already built (`GTABridge\bin\Debug\GTABridge.dll`):
 
 ```powershell
 & "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\Roslyn\csc.exe" `
@@ -31,46 +32,46 @@ Con el SDK ya compilado (`GTABridge\bin\Debug\GTABridge.dll`):
   /r:"..\..\GTABridge\bin\Debug\GTABridge.dll" /r:System.Windows.Forms.dll CrashTest.cs
 ```
 
-## Instalar
+## Install
 
-Copia `CrashTest.net.dll` a la carpeta de plugins, con el resto de mods:
+Copy `CrashTest.net.dll` to the plugins folder, along with the rest of the mods:
 
 ```
 …\Grand Theft Auto Vice City\GTABridge\CrashTest.net.dll
 ```
 
-Al arrancar, el log debe decir:
+On startup, the log should say:
 
 ```
 [GTABridge]   loaded CrashTest.CrashTestPlugin [1.0.0]
 ```
 
-## Comprobar el resultado
+## Check the result
 
-1. `Ctrl + F6` dentro del juego.
-2. El proceso se cierra. Mira `GTABridge\logs\`:
+1. `Ctrl + F6` inside the game.
+2. The process closes. Look in `GTABridge\logs\`:
 
    ```
    logs\
      crash-2026-12-01_21-00-00\
-       dump.dmp        ← volcado real (decenas o cientos de KB, nunca 0 bytes)
-       context.txt     ← SDK, build, plugins y breadcrumbs
-       session.log     ← copia del log de esa sesión
+       dump.dmp        ← real dump (tens or hundreds of KB, never 0 bytes)
+       context.txt     ← SDK, build, plugins and breadcrumbs
+       session.log     ← copy of the log of that session
    ```
 
-3. `dump.dmp` se abre con WinDbg/Visual Studio; `context.txt` se lee sin herramientas.
+3. `dump.dmp` opens with WinDbg/Visual Studio; `context.txt` can be read without tools.
 
-Si `dump.dmp` pesa **0 bytes**, el volcado falló: `context.txt` dirime entre «no se pudo escribir»
-y «dbghelp falló» (con el código de error). Ese fichero es el que hay que adjuntar en un reporte,
-junto al log de la sesión.
+If `dump.dmp` weighs **0 bytes**, the dump failed: `context.txt` decides between "it could not be
+written" and "dbghelp failed" (with the error code). That file is the one to attach in a report,
+together with the session log.
 
-## Desinstalar
+## Uninstall
 
-Borra `GTABridge\CrashTest.net.dll` (y `CrashTest.net.pdb` si está). No deja nada más.
+Delete `GTABridge\CrashTest.net.dll` (and `CrashTest.net.pdb` if present). It leaves nothing else.
 
-## Por qué no se puede «probar a ver si peta» desde .NET
+## Why you cannot "try to see if it crashes" from .NET
 
-Una violación de acceso es una *corrupted state exception*: en .NET 4 el runtime la deja escapar
-aunque haya `try/catch` alrededor del suscriptor del evento. Por eso este plugin no intenta
-capturar nada — sólo marca un breadcrumb antes de la llamada y deja que el VEH del SDK haga su
-trabajo. Es exactamente el mismo camino que seguirá el fallo real de un mod.
+An access violation is a *corrupted state exception*: in .NET 4 the runtime lets it escape even if
+there is a `try/catch` around the event subscriber. That is why this plugin does not try to catch
+anything — it only marks a breadcrumb before the call and lets the SDK's VEH do its job. It is
+exactly the same path a real mod crash will follow.

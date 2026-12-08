@@ -4,8 +4,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CAutoPilot wrapper (Vice City 1.0 EN). Size: <b>0x74</b>.
-    /// Layout verificado contra plugin-sdk (CAutoPilot.h). Sin métodos nativos:
-    /// es un bloque de datos embebido en <c>CVehicle</c>.
+    /// Layout verified against plugin-sdk (CAutoPilot.h). No native methods:
+    /// it is a data block embedded in <c>CVehicle</c>.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe struct CAutoPilot

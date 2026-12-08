@@ -15,12 +15,12 @@ namespace GTABridge.Studio.Core
         public bool IsDeployed { get; set; }
     }
 
-    /// <summary>Lee del disco lo que la lista muestra; no guarda estado.</summary>
+    /// <summary>Reads from disk what the list shows; it keeps no state.</summary>
     public static class ProjectInspector
     {
         /// <summary>
-        /// Acepta un .csproj o una carpeta. Con una carpeta exige un unico .csproj en el primer
-        /// nivel (no se escanea el disco en segundo plano, docs/studio.md §9).
+        /// Accepts a .csproj or a folder. With a folder it requires a single .csproj at the first
+        /// level (the disk is not scanned in the background, docs/studio.md §9).
         /// </summary>
         public static string ResolveCsproj(string fileOrDirectory)
         {
@@ -91,7 +91,7 @@ namespace GTABridge.Studio.Core
             }
             catch (StudioException)
             {
-                // Un local.props roto no debe impedir listar el proyecto; se muestra sin ruta.
+                // A broken local.props must not prevent listing the project; it is shown without a path.
             }
 
             if (string.IsNullOrEmpty(pluginsFolder) && settings != null

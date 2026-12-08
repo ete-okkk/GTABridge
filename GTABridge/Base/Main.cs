@@ -117,8 +117,8 @@ namespace GTABridge
                 // subscribe to it in their constructors.
                 GameEvents.Install();
 
-                // La capa Gameplay se suscribe a los eventos antes de que empiece la partida:
-                // InitGame/RestartGame llegan antes del primer tick y dejan el runtime attached.
+                // The Gameplay layer subscribes to the events before the save game starts:
+                // InitGame/RestartGame arrive before the first tick and leave the runtime attached.
                 Gameplay.GameplayRuntime.Attach();
 
                 var loader = new PluginsLoader(pluginDirectory, Environment.GetCommandLineArgs(), game);

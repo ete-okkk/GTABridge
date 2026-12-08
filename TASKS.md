@@ -1,429 +1,429 @@
 # GTABridge — TASKS
 
-> **Backlog único del proyecto.** Reúne lo que ya está cerrado, la fase actual y lo que queda por
-> hacer, en el orden en que se piensa atacar. `PLAN.md` es el documento de diseño; esto es la lista
-> de trabajo.
+> **The project's single backlog.** It gathers what is already closed, the current phase and what is
+> still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
+> this is the to-do list.
 >
-> **Última actualización:** 2026-12-06. **GTABridge 1.0.4 + Studio 0.4.0**
-> publicados: 187 tests del SDK y 146 de Studio verdes, `pack-studio.ps1` y zip generado. La **1.0.3**
-> corrige el reinicio de `Script` y `Game.IsShuttingDown` al volver al menú; la **1.0.2** publicó la
-> plantilla `gtabridge-plugin` **mínima** (sin la demo de la G ni `MiMod.json`) y el Studio 0.3.1,
-> cuyo *Vacío* escribe un `Plugin.cs` propio y cuyos ejemplos son esqueletos cortos; la **0.4.0**
-> deja elegir la base de ese esqueleto (`Plugin` o `Script`). Sin cambios de
-> API. P0 se probó en partida **desde cero** (sin `GTABridge\`, sin loader, sin `EasyHook*.dll`,
-> plantilla desinstalada y caché NuGet vacía): `version 1.0.1 | fingerprint: exact | hooks: 11`,
-> `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`
-> (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). P1 se verificó en la GUI con un
-> proyecto temporal: activar/desactivar `test.net.dll`, una línea `ERROR`/`0xC0000005` en el tail con
-> el resumen actualizado, el marcador de `dev.ps1` y el cambio `1.0.1 -> 1.* -> 1.0.1` con restore y
-> verificación. P2 añade galería de ejemplos, comprobación de actualizaciones, tema oscuro, idioma
-> castellano/inglés y persistencia; verificado en la GUI y con capturas reales en `/studio/`.
-> La **1.0.1** sigue publicada y la **1.0.0** deslistada.
+> **Last updated:** 2026-12-06. **GTABridge 1.0.4 + Studio 0.4.0**
+> published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated. **1.0.3**
+> fixes the restart of `Script` and `Game.IsShuttingDown` when returning to the menu; **1.0.2** published
+> the **minimal** `gtabridge-plugin` template (without the G demo or `MiMod.json`) and Studio 0.3.1,
+> whose *Empty* writes its own `Plugin.cs` and whose samples are short skeletons; **0.4.0**
+> lets you choose the base of that skeleton (`Plugin` or `Script`). No API changes.
+> P0 was tested in game **from scratch** (no `GTABridge\`, no loader, no `EasyHook*.dll`,
+> template uninstalled and empty NuGet cache): `version 1.0.1 | fingerprint: exact | hooks: 11`,
+> `loaded Demo`/`MiPlugin`, ped with M4 and `MissionScope('Demo') cerrado: 2 entidades, 1 modelos`
+> (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`). P1 was verified in the GUI with a
+> temporary project: enabling/disabling `test.net.dll`, an `ERROR`/`0xC0000005` line in the tail with
+> the updated summary, the `dev.ps1` marker and the `1.0.1 -> 1.* -> 1.0.1` change with restore and
+> verification. P2 adds a samples gallery, update check, dark theme, Spanish/English language
+> and persistence; verified in the GUI and with real screenshots at `/studio/`.
+> **1.0.1** remains published and **1.0.0** unlisted.
 >
-> **Studio 0.4.0 publicado el 2026-12-06** dentro del release `v1.0.3` (la 0.3.1 viajó en `v1.0.2`;
-> la 0.3.0 en `v1.0.1`). No se crea un tag `studio-v*`: Studio viaja dentro del release
-> del SDK.
+> **Studio 0.4.0 published on 2026-12-06** inside release `v1.0.3` (0.3.1 shipped in `v1.0.2`;
+> 0.3.0 in `v1.0.1`). No `studio-v*` tag is created: Studio ships inside the
+> SDK release.
 >
-> **1.0.3 retirada de GitHub (2026-12-06):** su release y tag se borraron; los paquetes 1.0.3
-> siguen en NuGet. Arreglo de `Script` y `Game.IsShuttingDown` al volver al menú y
-> empezar otra partida (§5.35 de `docs/gameplay-implementacion.md`), **verificado en partida**
-> (`gtabridge-2026-12-06_202926.log`). 162/162 tests. La **1.0.2 se retiró** de GitHub; en NuGet
-> queda deslistarla.
+> **1.0.3 withdrawn from GitHub (2026-12-06):** its release and tag were deleted; the 1.0.3 packages
+> remain on NuGet. Fix for `Script` and `Game.IsShuttingDown` when returning to the menu and
+> starting another game (§5.35 of `docs/gameplay-implementacion.md`), **verified in game**
+> (`gtabridge-2026-12-06_202926.log`). 162/162 tests. **1.0.2 was withdrawn** from GitHub; on NuGet
+> it remains to unlist it.
 >
-> **1.0.4 publicada (2026-12-06):** `GTABridge.Gameplay.ScriptGlobals` (globales `$n` con rango,
-> `Bind`/`Claim` y `ScriptVariable`/`ScriptBindings`), **187/187 tests** y **verificado en partida**
-> (`gtabridge-2026-12-06_225648.log`: `$8584` creada y recuperada con valor 3). Release `v1.0.4`
-> publicado con Studio 0.4.0, el loader, el zip y los dos `.nupkg`; los paquetes están en
-> `artifacts/`. Solo queda `v1.0.4` como release/tag.
+> **1.0.4 published (2026-12-06):** `GTABridge.Gameplay.ScriptGlobals` (`$n` globals with range,
+> `Bind`/`Claim` and `ScriptVariable`/`ScriptBindings`), **187/187 tests** and **verified in game**
+> (`gtabridge-2026-12-06_225648.log`: `$8584` created and read back with value 3). Release `v1.0.4`
+> published with Studio 0.4.0, the loader, the zip and the two `.nupkg`; the packages are in
+> `artifacts/`. Only `v1.0.4` remains as release/tag.
 >
-> **Siguiente tarea:** subir `GTABridge.VC.1.0.4.nupkg` y
-> `GTABridge.VC.Templates.1.0.4.nupkg` a nuget.org; deslistar los 1.0.2
-> (`dotnet nuget push`, §7 de
-> [`docs/publicacion.md`](docs/publicacion.md)) y §8 (publicación y comunidad): Discord, reserva
-> del prefijo `GTABridge.*` y revisión de la documentación pública. El checklist P0/P1 y la CI
-> verde (P0 `47577504123`, P1 `47582504934`, 0.2.1 `47584302861`) están en §7.3–§7.5.
+> **Next task:** upload `GTABridge.VC.1.0.4.nupkg` and
+> `GTABridge.VC.Templates.1.0.4.nupkg` to nuget.org; unlist the 1.0.2
+> (`dotnet nuget push`, §7 of
+> [`docs/publicacion.md`](docs/publicacion.md)) and §8 (publication and community): Discord, the
+> reservation of the `GTABridge.*` prefix and a review of the public documentation. The P0/P1 checklist and the
+> green CI (P0 `47577504123`, P1 `47582504934`, 0.2.1 `47584302861`) are in §7.3–§7.5.
 >
-> **Leyenda:**
-> - `- [x] ~~texto~~` → **hecho y verificado** (en partida si toca; el log está enlazado).
-> - `- [ ]` → **pendiente**.
-> - **▶** → **fase actual**: va después de las cerradas y antes de las futuras.
-> - Una fase no se marca cerrada solo porque compile (regla 12 de `AGENTS.md`).
+> **Legend:**
+> - `- [x] ~~texto~~` → **done and verified** (in game where applicable; the log is linked).
+> - `- [ ]` → **pending**.
+> - **▶** → **current phase**: it goes after the closed ones and before the future ones.
+> - A phase is not marked closed just because it compiles (rule 12 of `AGENTS.md`).
 
 ---
 
-## 0. Objetivo y alcance
+## 0. Goal and scope
 
-- [x] ~~SDK en C# para crear plugins y mods de GTA Vice City, envolviendo
-  [plugin-sdk](https://github.com/DK22Pac/plugin-sdk) con el layout real de las clases y llamadas
-  a las funciones del binario.~~
-- [x] ~~Alcance cerrado a **GTA Vice City 1.0 EN**; otro ejecutable no instala hooks ni plugins.~~
-- [x] ~~GTA III y San Andreas **congelados** hasta nuevo aviso; no se compilan en la solución
-  gestionada ni en CI.~~
-- [x] ~~Norte de ergonomía: que escribir un mod se sienta como **CLEO Redux**, pero en C# tipado y
-  con los nombres, clases y opcodes de **Sanny Builder**.~~
-- [x] ~~Decisiones de alcance: sin intérprete SCM, sin ABI de CLEO, sin ejecutar `.cleo` ajenos, sin
-  ImGui/toolkit de UI, sin dependencia de CLEO instalado.~~
+- [x] ~~A C# SDK for creating plugins and mods for GTA Vice City, wrapping
+  [plugin-sdk](https://github.com/DK22Pac/plugin-sdk) with the real class layout and calls
+  to the binary's functions.~~
+- [x] ~~Scope closed to **GTA Vice City 1.0 EN**; any other executable installs no hooks or plugins.~~
+- [x] ~~GTA III and San Andreas **frozen** until further notice; they are not compiled in the managed
+  solution or in CI.~~
+- [x] ~~Ergonomics north star: writing a mod should feel like **CLEO Redux**, but in typed C# and
+  with the names, classes and opcodes of **Sanny Builder**.~~
+- [x] ~~Scope decisions: no SCM interpreter, no CLEO ABI, no running third-party `.cleo`, no
+  ImGui/UI toolkit, no dependency on an installed CLEO.~~
 
 ---
 
-## 1. ✅ Base del SDK — modernización (fases 0–8, cerrada)
+## 1. ✅ SDK base — modernization (phases 0–8, closed)
 
-- [x] ~~Loader C++/CLI (`DllMain` → hilo propio → `Main.Init`), carga de `*.net.dll`/`*.cs`/`*.vb`,
-  `PluginInit()` 1× por tipo base, hook de tick y eventos.~~
-- [x] ~~Proyectos SDK-style `net48`/`x86`/C# 7.3, `GTABridge.Managed.slnf` y target `Deploy` con una
-  sola ruta (`GTABRIDGE_GAME_FOLDER` o `local.props`).~~
-- [x] ~~Paquete NuGet `GTABridge.VC`, plantilla `dotnet new gtabridge-plugin`, `pack.ps1`,
-  `release.ps1` y loader dentro del paquete.~~
-- [x] ~~Diagnóstico (log por sesión, breadcrumbs, minidump, `Diagnostics.Once`), `dev.ps1`, prefijo
-  `[Id]` en el log, apagado real de `IPlugin`, teclas con aviso de conflictos y
+- [x] ~~C++/CLI loader (`DllMain` → own thread → `Main.Init`), loading of `*.net.dll`/`*.cs`/`*.vb`,
+  `PluginInit()` 1× per base type, tick hook and events.~~
+- [x] ~~SDK-style projects `net48`/`x86`/C# 7.3, `GTABridge.Managed.slnf` and `Deploy` target with a
+  single path (`GTABRIDGE_GAME_FOLDER` or `local.props`).~~
+- [x] ~~NuGet package `GTABridge.VC`, `dotnet new gtabridge-plugin` template, `pack.ps1`,
+  `release.ps1` and the loader inside the package.~~
+- [x] ~~Diagnostics (per-session log, breadcrumbs, minidump, `Diagnostics.Once`), `dev.ps1`, `[Id]`
+  prefix in the log, real shutdown of `IPlugin`, keys with conflict warnings and
   `Game.SpawnVehicle`/`Game.Hud`/`LogOverlay`.~~
-- [x] ~~Smoke guiado con guardado/carga, cutscene y `Wasted`/`Busted`; presupuesto medido:
-  **3.176 B/frame** con 6 plugins (puerta: < 64 KB/frame).~~
-- [x] ~~Descartado por decisión: hot-reload real, desenganchar hooks en `ExitGame` y sustituir
-  `EasyHook`. Detalle en [`PLAN.md`](PLAN.md) §1.1.~~
-- [ ] Revisar el fix conocido de `GameVersion`: hoy es `internal` y solo detecta VC. No bloquea
-  porque el alcance es solo VC 1.0 EN.
+- [x] ~~Guided smoke with save/load, cutscene and `Wasted`/`Busted`; measured budget:
+  **3,176 B/frame** with 6 plugins (gate: < 64 KB/frame).~~
+- [x] ~~Discarded by decision: real hot-reload, unhooking in `ExitGame` and replacing
+  `EasyHook`. Detail in [`PLAN.md`](PLAN.md) §1.1.~~
+- [ ] Review the known `GameVersion` fix: today it is `internal` and only detects VC. It does not block
+  because the scope is only VC 1.0 EN.
 
 ---
 
-## 2. ✅ Cobertura de Vice City (cerrada)
+## 2. ✅ Vice City coverage (closed)
 
-- [x] ~~**199 headers** de plugin-sdk VC, bloques 1–18, con layout y métodos nativos; tablas ground
-  truth en `docs/cobertura-vc.md`; 18 bloques validados en partida.~~
-- [x] ~~Fingerprint del ejecutable: `3.088.896` bytes y PE checksum `0x002F4042`.~~
-- [x] ~~`CMessages` con anillo de buffers nativos; pool de objetos con stride `0x1A0`; animaciones y
-  huesos resueltos; overlay D3D8 opcional endurecido.~~
-- [x] ~~Sin headers pendientes de wrapper; solo quedan fuera los que no tienen ground truth en
-  plugin-sdk VC (`CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage`).~~
-- [ ] `CPauseMenu` no existe en plugin-sdk VC; si algún día hace falta, documentar la decisión y no
-  inventar una dirección.
+- [x] ~~**199 headers** of plugin-sdk VC, blocks 1–18, with layout and native methods; ground truth
+  tables in `docs/cobertura-vc.md`; 18 blocks validated in game.~~
+- [x] ~~Executable fingerprint: `3.088.896` bytes and PE checksum `0x002F4042`.~~
+- [x] ~~`CMessages` with a ring of native buffers; object pool with stride `0x1A0`; animations and
+  bones resolved; optional D3D8 overlay hardened.~~
+- [x] ~~No headers pending a wrapper; only those without ground truth in
+  plugin-sdk VC (`CCheat`, `CExplosion`, `CPauseMenu`, `CCollision`, `CGarage`) are left out.~~
+- [ ] `CPauseMenu` does not exist in plugin-sdk VC; if it is ever needed, document the decision and do not
+  invent an address.
 
 ---
 
-## 3. ✅ GTABridge.Gameplay — fases 0–2 cerradas en partida
+## 3. ✅ GTABridge.Gameplay — phases 0–2 closed in game
 
-- [x] ~~Runtime de scripts (`Script`/`Wait`/scheduler, `ScriptContext`, handles con `Exists`,
-  `GameplayException`, guard de hilo) y `MissionScope` con limpieza automática y anidamiento.~~
-- [x] ~~Catálogo curado: `Streaming`, `Ped`, `Car`, `Player`, `MapObject`, `Blip`, `Sphere`,
+- [x] ~~Script runtime (`Script`/`Wait`/scheduler, `ScriptContext`, handles with `Exists`,
+  `GameplayException`, thread guard) and `MissionScope` with automatic cleanup and nesting.~~
+- [x] ~~Curated catalog: `Streaming`, `Ped`, `Car`, `Player`, `MapObject`, `Blip`, `Sphere`,
   `Pickup`, `World`, `Clock`, `Camera`, `Text`, `Hud`, `Stats`, `Audio`, `Fx`, `Pad`, `Mission`,
-  `Roads`, `Zone`, `Gang`, `Garage`, `Phone`, `Txd`, `Restart` y vehículos especiales.~~
-- [x] ~~Fases 0, 1 y 2 validadas en partida; catálogo de Fase 1 con el tour **G**; lote de vehículos
-  especiales **V** (incluido el barco sobre agua); cutscenes y `ObjectPath`/`CardDecks`/`Debugger`
+  `Roads`, `Zone`, `Gang`, `Garage`, `Phone`, `Txd`, `Restart` and special vehicles.~~
+- [x] ~~Phases 0, 1 and 2 validated in game; Phase 1 catalog with the **G** tour; batch of special
+  vehicles **V** (including the boat on water); cutscenes and `ObjectPath`/`CardDecks`/`Debugger`
   (demo 0.9.3).~~
-- [x] ~~Ciclo de vida explícito (§2.7.2): `CleanupMode.Delete`/`MarkAsNoLongerNeeded` y `Keep`.
-  Cinco pasadas en partida dieron `delete=False/False/False; mark=True/True/True;
+- [x] ~~Explicit lifecycle (§2.7.2): `CleanupMode.Delete`/`MarkAsNoLongerNeeded` and `Keep`.
+  Five passes in game gave `delete=False/False/False; mark=True/True/True;
   keep=True/True/True` (`gtasdk-2026-12-04_232221.log`, `_233349.log`).~~
-- [x] ~~`AttachToComponent` curado (valida con `0x407BB0` y lanza `GameplayException` con la lista
-  real de componentes en vez de la AV de `0x00406599`).~~
-- [x] ~~`Fx.DrawShadow` fuera de alcance: VC no expone `CShadows` en plugin-sdk.~~
+- [x] ~~Curated `AttachToComponent` (validates with `0x407BB0` and throws `GameplayException` with the
+  real component list instead of the AV at `0x00406599`).~~
+- [x] ~~`Fx.DrawShadow` out of scope: VC does not expose `CShadows` in plugin-sdk.~~
 
 ---
 
-## 4. ✅ Catálogo Sanny tipado — fases 0–1 cerradas en partida
+## 4. ✅ Typed Sanny catalog — phases 0–1 closed in game
 
-- [x] ~~`tools/CommandGen` (net8): `--refresh-data`, `--generate`, `--check` y `--self-test`.~~
-- [x] ~~`NativeTable.g.cs` con los **1.436** nativos; `Native.Call/Check/Run/Get<T>`; **46 enums**
-  generados y catálogos (`Model`, `WeaponModel`, `ObjectModel`, `ZoneKey`, `NavZoneKey`, `GxtKey`).~~
-- [x] ~~**810/828** comandos con clase (**637** wrappers generados + **173** `CoveredBy`) y **18**
-  excluidos con motivo; 608 sin clase fuera por redundantes con C#.~~
-- [x] ~~`Verified` por comando: `spec/verified.json` (90 con log), `coverage.json` con
-  `typed.commands` (90 `Verified` / 147 `Ported` / 573 `Generated`) y `Estado` por opcode en
+- [x] ~~`tools/CommandGen` (net8): `--refresh-data`, `--generate`, `--check` and `--self-test`.~~
+- [x] ~~`NativeTable.g.cs` with the **1,436** natives; `Native.Call/Check/Run/Get<T>`; **46 enums**
+  generated and catalogs (`Model`, `WeaponModel`, `ObjectModel`, `ZoneKey`, `NavZoneKey`, `GxtKey`).~~
+- [x] ~~**810/828** commands with a class (**637** generated wrappers + **173** `CoveredBy`) and **18**
+  excluded with a reason; 608 class-less ones left out as redundant with C#.~~
+- [x] ~~`Verified` per command: `spec/verified.json` (90 with a log), `coverage.json` with
+  `typed.commands` (90 `Verified` / 147 `Ported` / 573 `Generated`) and `Estado` per opcode in
   `docs/comandos-vc.md`.~~
 
 ---
 
-## 5. ✅ Ratón / UI — Fase 3 cerrada en partida (2026-12-04)
+## 5. ✅ Mouse / UI — Phase 3 closed in game (2026-12-04)
 
-- [x] ~~`Game.Mouse` (`Visible`/`Captured`), `UiMode` y gate en `CPad::UpdateMouse`, con cursor al
-  instante y recentrado.~~
-- [x] ~~Matriz de UI anidada, 50 toggles, cierre por `MissionScope`, menú de pausa, `Alt+Tab`
-  (clip liberado y reaplicado), pantalla completa y cutscene (demo 0.9.1, **F10** + **X**).~~
-- [x] ~~Sobrevive a `Wasted`/`Busted`; teclas **X**/**N**/**M**/**Q**/**S** validadas en partida.~~
-- [ ] Botones **X1/X2**: solo si el ratón de prueba los tiene; el estado ya sale de
-  `CMouseControllerState.Bmx1/Bmx2` y `VK_XBUTTON1/2`.
-- [ ] Delta en **fullscreen exclusivo**: si el cursor se queda clavado, acumular el delta crudo de
+- [x] ~~`Game.Mouse` (`Visible`/`Captured`), `UiMode` and gate in `CPad::UpdateMouse`, with the cursor
+  instantly updated and recentered.~~
+- [x] ~~Nested UI matrix, 50 toggles, close via `MissionScope`, pause menu, `Alt+Tab`
+  (clip released and reapplied), fullscreen and cutscene (demo 0.9.1, **F10** + **X**).~~
+- [x] ~~Survives `Wasted`/`Busted`; keys **X**/**N**/**M**/**Q**/**S** validated in game.~~
+- [ ] **X1/X2** buttons: only if the test mouse has them; the state already comes out of
+  `CMouseControllerState.Bmx1/Bmx2` and `VK_XBUTTON1/2`.
+- [ ] Delta in **exclusive fullscreen**: if the cursor gets stuck, accumulate the raw delta from
   `CPad::UpdateMouse`.
 
 ---
 
-## 6. ✅ Fase 4 — cierre y experiencia de modder (cerrada el 2026-12-05)
+## 6. ✅ Phase 4 — closure and modder experience (closed on 2026-12-05)
 
-### 6.1 Hecho dentro de la fase
+### 6.1 Done within the phase
 
-- [x] ~~Ciclo de vida explícito y modelos tipados en todo lo público (§2.7.1/§2.7.2): demo, smoke,
-  XML docs, plantilla, fachada y guías con `Model.*` (`gtasdk-2026-12-05_102635.log`).~~
-- [x] ~~Smoke por familia: crea/lee/modifica/borra `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`,
-  `Pickup` y `ScriptFire` dentro de un `MissionScope`, con 7 entidades y 0 modelos al cerrar
-  (`gtasdk-2026-12-05_133726.log`, `SMOKE OK`, sin AV).~~
-- [x] ~~Presupuesto de rendimiento: 64 KB/frame configurable con `GTABRIDGE_SMOKE_MAX_ALLOC_KB`,
-  referencia 3.176 B/frame y medida de 238 B/frame en la pasada del smoke.~~
-- [x] ~~Web repasada contra la API actual: quickstart, plantilla, tutorial con `Game`/`Gameplay` y
-  script de 30 líneas, comandos buscables, recetas y `api.json` regenerado (446 tipos).~~
-- [x] ~~**Guía de migración Sanny → GTABridge** publicada (`#/guia-migracion`): equivalencias,
-  ejemplos lado a lado y trampas (`NavZoneKey`, `ScriptString`, streaming, reloj de `Wait.Ms`).~~
-- [x] ~~**Plantilla + ejemplo `.cs` suelto** cerrados en partida (`gtasdk-2026-12-05_120344.log`,
-  `_121400.log`, `_113301.log`): dos fallos reales corregidos (`AssemblyResolve`, `MonotonicClock`)
-  y `Blip.Remove` con handle `0`. Tests **160/160**.~~
-- [x] ~~**Onboarding offline**: `artifacts\` como fuente adicional solo si existe, parámetro
-  `Artifacts`, sin `nuget.config`; validado con caché NuGet vacía dentro y fuera del repo
+- [x] ~~Explicit lifecycle and typed models throughout the public surface (§2.7.1/§2.7.2): demo, smoke,
+  XML docs, template, facade and guides with `Model.*` (`gtasdk-2026-12-05_102635.log`).~~
+- [x] ~~Per-family smoke: creates/reads/modifies/deletes `Ped`, `Car`, `MapObject`, `Blip`, `Sphere`,
+  `Pickup` and `ScriptFire` inside a `MissionScope`, with 7 entities and 0 models on closing
+  (`gtasdk-2026-12-05_133726.log`, `SMOKE OK`, no AV).~~
+- [x] ~~Performance budget: 64 KB/frame configurable with `GTABRIDGE_SMOKE_MAX_ALLOC_KB`,
+  reference 3,176 B/frame and a measured 238 B/frame in the smoke run.~~
+- [x] ~~Web reviewed against the current API: quickstart, template, tutorial with `Game`/`Gameplay` and
+  a 30-line script, searchable commands, recipes and regenerated `api.json` (446 types).~~
+- [x] ~~**Sanny → GTABridge migration guide** published (`#/guia-migracion`): equivalences,
+  side-by-side examples and pitfalls (`NavZoneKey`, `ScriptString`, streaming, `Wait.Ms` clock).~~
+- [x] ~~**Template + loose `.cs` sample** closed in game (`gtasdk-2026-12-05_120344.log`,
+  `_121400.log`, `_113301.log`): two real bugs fixed (`AssemblyResolve`, `MonotonicClock`)
+  and `Blip.Remove` with handle `0`. Tests **160/160**.~~
+- [x] ~~**Offline onboarding**: `artifacts\` as an extra source only if it exists, the `Artifacts`
+  parameter, no `nuget.config`; validated with an empty NuGet cache inside and outside the repo
   (`docs/build.md` §7–§8).~~
-- [x] ~~**Renombre a GTABridge** (namespace, assembly, paquetes, plantilla, carpeta, loader y
-  variables), `Generated`/catálogo/API regenerados y mods migrados.~~
-- [x] ~~**1.0.0 publicada en nuget.org** (2026-12-05) y verificada desde el feed público con
-  `NUGET_PACKAGES` vacío.~~
+- [x] ~~**Rename to GTABridge** (namespace, assembly, packages, template, folder, loader and
+  variables), `Generated`/catalog/API regenerated and mods migrated.~~
+- [x] ~~**1.0.0 published on nuget.org** (2026-12-05) and verified from the public feed with
+  `NUGET_PACKAGES` empty.~~
 
-### 6.2 Pruebas, incidencias y evidencia (1.0.1)
+### 6.2 Tests, incidents and evidence (1.0.1)
 
-- [x] ~~**Prueba del junior (primera pasada).**~~ Instalación, `restore`/`build` y `Deploy` desde
-  nuget.org funcionaron, pero el juego arrancó con `hooks: 0` y `FileNotFoundException` de EasyHook:
-  el CLR no resolvía las dependencias desde `<juego>\GTABridge\` cuando no había copia en la raíz.
-  **Fallo real de la 1.0.0**, corregido con un `AssemblyResolve` en `Main.Init`.~~
-- [x] ~~**Publicar 1.0.1.**~~ **Hecho el 2026-12-05 21:05 UTC** (`GTABridge.VC`); la plantilla 1.0.1
-  quedó indexada a las 21:14. El `.nupkg` del feed lleva `.signature.p7s` de nuget.org, así que su
-  SHA-256 no coincide con el local; el `GTABridge.dll` de dentro sí es el build verificado.~~
-- [x] ~~**Prueba del junior (segunda pasada, en limpio).**~~ **2026-12-05, 17:26–17:33.** Se
-  borraron del juego `GTABridge\`, `GTABridgeLoader.asi` y los `EasyHook*.dll` de la raíz; plantilla
-  desinstalada, caché HTTP vaciada y `NUGET_PACKAGES` vacío. Solo con la documentación publicada:
-  `dotnet new install` → **1.0.1**, `dotnet new gtabridge-plugin`, `local.props`, el script de 30
-  líneas en `Demo.cs` y `dotnet build -t:Deploy`. **De cero a desplegado: ~2 min 20 s.** El `Deploy`
-  **creó** `<juego>\GTABridge\` y copió el loader. En partida:
-  `version 1.0.1 | hooks: 11 | plugins: 2`, `loaded Demo` y `loaded MiPlugin.Plugin`; ped con M4,
-  blip y texto, y `[Demo] MissionScope('Demo') cerrado: 2 entidades, 1 modelos` a los 15 s. Sin AV.~~
-- [x] ~~**Fricciones del tutorial corregidas** (commit `637fddf`, desplegado en Pages):
-  `Text.Print(GxtKey.M_PASS)` imprimía el marcador `$H` en crudo → ahora cadena literal; se indica
-  que el script va en `Demo.cs`; y se avisa de la consola que tapa el juego
+- [x] ~~**Junior's test (first pass).**~~ Installation, `restore`/`build` and `Deploy` from
+  nuget.org worked, but the game started with `hooks: 0` and a `FileNotFoundException` for EasyHook:
+  the CLR was not resolving dependencies from `<juego>\GTABridge\` when there was no copy in the root.
+  **A real 1.0.0 bug**, fixed with an `AssemblyResolve` in `Main.Init`.~~
+- [x] ~~**Publish 1.0.1.**~~ **Done on 2026-12-05 21:05 UTC** (`GTABridge.VC`); the 1.0.1 template
+  got indexed at 21:14. The feed's `.nupkg` carries nuget.org's `.signature.p7s`, so its
+  SHA-256 does not match the local one; the `GTABridge.dll` inside is indeed the verified build.~~
+- [x] ~~**Junior's test (second pass, clean).**~~ **2026-12-05, 17:26–17:33.** They
+  deleted `GTABridge\`, `GTABridgeLoader.asi` and the `EasyHook*.dll` from the game root; template
+  uninstalled, HTTP cache cleared and `NUGET_PACKAGES` empty. With only the published documentation:
+  `dotnet new install` → **1.0.1**, `dotnet new gtabridge-plugin`, `local.props`, the 30-line
+  script in `Demo.cs` and `dotnet build -t:Deploy`. **From zero to deployed: ~2 min 20 s.** `Deploy`
+  **created** `<juego>\GTABridge\` and copied the loader. In game:
+  `version 1.0.1 | hooks: 11 | plugins: 2`, `loaded Demo` and `loaded MiPlugin.Plugin`; ped with M4,
+  blip and text, and `[Demo] MissionScope('Demo') cerrado: 2 entidades, 1 modelos` at 15 s. No AV.~~
+- [x] ~~**Tutorial friction fixed** (commit `637fddf`, deployed to Pages):
+  `Text.Print(GxtKey.M_PASS)` printed the `$H` marker raw → now a literal string; it states
+  that the script goes in `Demo.cs`; and it warns about the console covering the game
   (`GTABRIDGE_CONSOLE=0`).~~
-- [x] ~~**Deslistar la 1.0.0 de ambos paquetes.**~~ El API devuelve `"listed": false` para las 1.0.0
-  y `true` para las 1.0.1.~~
-- [x] ~~**Release `v1.0.1` publicado** con `GTABridge.VC-1.0.1.zip` y los dos `.nupkg`.~~
-- Aviso honesto: el juego de pruebas tiene otros mods (CLEO, modloader, SilentPatch, d3d8); se quitó
-  GTABridge, no el resto, así que **no es un vanilla literal**. La ruta «máquina que nunca tuvo el
-  SDK» sí está probada.
+- [x] ~~**Unlist 1.0.0 from both packages.**~~ The API returns `"listed": false` for 1.0.0
+  and `true` for 1.0.1.~~
+- [x] ~~**Release `v1.0.1` published** with `GTABridge.VC-1.0.1.zip` and the two `.nupkg`.~~
+- Honest note: the test game has other mods (CLEO, modloader, SilentPatch, d3d8); GTABridge was
+  removed, not the rest, so **it is not a literal vanilla install**. The "machine that never had
+  the SDK" path is indeed tested.
 
-### 6.3 Pendientes abiertos de fases cerradas (no bloquean)
+### 6.3 Open loose ends from closed phases (non-blocking)
 
-- [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` (falta una ruta grabada por una misión).
-- [ ] `GameRules.HasSaveGameFinished` (`03D9` devuelve `True` en partida nueva).
-- [ ] Decidir si `VCTest`, `VCTrainer`, `VCGameDemo` y `VCVehicleSpawner` siguen en el `Deploy` por
-  defecto o se mueven a un perfil de pruebas (sus teclas no chocan con WASD, pero **H** es la
-  bocina).
-- [ ] Borde 3D opcional de territorios: recuperar los `C3dMarkers` del histórico `VCTerritory` como
-  extra de presentación, sin meterlo en la clase de lógica.
+- [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` (a route recorded by a mission is missing).
+- [ ] `GameRules.HasSaveGameFinished` (`03D9` returns `True` on a new game).
+- [ ] Decide whether `VCTest`, `VCTrainer`, `VCGameDemo` and `VCVehicleSpawner` stay in the default
+  `Deploy` or move to a test profile (their keys do not clash with WASD, but **H** is the
+  horn).
+- [ ] Optional 3D territory border: recover the `C3dMarkers` from the historic `VCTerritory` as a
+  presentation extra, without putting it in the logic class.
 
 ---
 
-## ▶ 7. FASE ACTUAL — 5. GTABridge Studio (0.4.0)
+## ▶ 7. CURRENT PHASE — 5. GTABridge Studio (0.4.0)
 
-### 7.1 Objetivo
+### 7.1 Goal
 
-Que un modder pueda **crear, listar, compilar, desplegar y lanzar** sus plugins sin escribir
-comandos, eligiendo la **versión del paquete**, y que siga pudiendo hacerlo por CLI si lo prefiere.
-El diseño completo, el porqué de cada decisión y el detalle de los flujos están en
+That a modder can **create, list, compile, deploy and launch** their plugins without typing
+commands, choosing the **package version**, and can still do it via CLI if they prefer.
+The full design, the reason behind each decision and the detail of the flows are in
 [`docs/studio.md`](docs/studio.md).
 
-### 7.2 Decisiones cerradas (2026-12-05)
+### 7.2 Closed decisions (2026-12-05)
 
-| Tema | Decisión |
+| Topic | Decision |
 |---|---|
-| Nombre | **GTABridge Studio**; carpeta `tools/Studio/`; exe `GTABridge.Studio.exe`. |
-| III / SA | **Deshabilitados en el combo** con el motivo; no se genera nada para ellos. |
-| Distribución | **Solo zip en el release** (`GTABridge.Studio-<ver>.zip`), sin `dotnet tool`. |
-| Versión del paquete | La GUI **parchea** la versión del `.csproj`; la plantilla no cambia. |
-| Versionado | **Independiente** del SDK (`0.1.0` P0, `0.2.0` P1, `0.2.1` arreglo de *Añadir existente*, `0.3.0` P2, `0.3.1` plantilla/ejemplos mínimos y `0.4.0` base `Plugin`/`Script`). |
-| Runtime / UI | WinForms `net8.0-windows` framework-dependent con `RollForward=LatestMajor`; castellano/inglés y tema claro/oscuro desde 0.3.0. |
+| Name | **GTABridge Studio**; folder `tools/Studio/`; exe `GTABridge.Studio.exe`. |
+| III / SA | **Disabled in the combo** with the reason; nothing is generated for them. |
+| Distribution | **Zip only in the release** (`GTABridge.Studio-<ver>.zip`), no `dotnet tool`. |
+| Package version | The GUI **patches** the `.csproj` version; the template does not change. |
+| Versioning | **Independent** of the SDK (`0.1.0` P0, `0.2.0` P1, `0.2.1` *Add existing* fix, `0.3.0` P2, `0.3.1` minimal template/samples and `0.4.0` `Plugin`/`Script` base). |
+| Runtime / UI | WinForms `net8.0-windows` framework-dependent with `RollForward=LatestMajor`; Spanish/English and light/dark theme since 0.3.0. |
 
-### 7.3 P0 — checklist (detalle en `docs/studio.md` §12)
+### 7.3 P0 — checklist (detail in `docs/studio.md` §12)
 
-- [x] **S0.1** Esqueleto: `Core` (net8), `Studio` (net8-windows) y `Tests` (xUnit) compilan; un test
-  trivial verde; los tres fuera de `GTABridge.Managed.slnf`. (`tools/Studio/`.)
-- [x] **S0.2** Catálogo de versiones desde
-  `api.nuget.org/v3-flatcontainer/gtabridge.vc/index.json`, con «última (1.\*)» por defecto, entrada
-  manual, caché y `1.0.0` marcada como no recomendada. Tests.
-- [x] **S0.3** Parcheo del `.csproj` (`1.*` → versión elegida, con BOM/CRLF) y escritura de
-  `local.props`. Tests, incluido el error claro si no encuentra el `PackageReference`.
-- [x] **S0.4** Runner de `dotnet`: `ArgumentList`, salida en streaming, código de salida y
-  cancelación con árbol de procesos. Tests con `cmd.exe` y cancelación real.
-- [x] **S0.5** `GameInstall`: localiza `gta-vc.exe`, normaliza la carpeta de plugins, prueba de
-  escritura, detección/cierre del proceso y lanzamiento con `GTABRIDGE_CONSOLE=0`. Tests de
-  resolución, tamaño y permisos.
-- [x] **S0.6** Almacén `%LOCALAPPDATA%\GTABridge\Studio\projects.json` (ajustes + proyectos, JSON
-  corrupto → respaldo). Tests de ida y vuelta, corrupción y deduplicación.
-- [x] **S0.7** Orquestación de creación: instalar la plantilla de la misma versión, `dotnet new`,
-  parchear, `local.props`, build, verificación de la versión resuelta y limpieza de caché HTTP si no
-  coincide. Tests con runner falso, incluida la plantilla ya instalada (código 106).
-- [x] **S0.8** Ventana principal: lista, botones, panel de salida y barra de estado.
-- [x] **S0.9** Asistente de creación (nombre, autor, carpeta, juego, versión, resumen de comandos) y
-  reanudación tras elevar con `--resume`.
-- [x] **S0.10** Compilar/desplegar/jugar desde la lista, cerrando el juego si está abierto.
-  Verificado con clics reales sobre `MiPlugin` (build 1,9 s; deploy y `Jugar` arrancaron el juego).
-- [x] **S0.11** Ajustes y lanzador de editor (VS Code, Visual Studio 2022/2026, Zed, otro o
-  Explorador) con ruta configurable al `.exe` y detección automática.
-- [x] **S0.12** `pack-studio.ps1`, pasos de CI (`-warnaserror` + `dotnet test` + `publish` +
-  artifact) y asset en `release.ps1`. Primera pasada remota **verde** (run `47577504123`).
-- [x] **S0.13** Prueba en partida desde cero y documentación al día (`README`, `#/quickstart`,
-  `docs/studio.md`, `AGENTS.md`, `TASKS.md`, `CHANGELOG`). Evidencia en la cabecera y en §7.4.
+- [x] **S0.1** Skeleton: `Core` (net8), `Studio` (net8-windows) and `Tests` (xUnit) compile; a
+  trivial test green; the three outside `GTABridge.Managed.slnf`. (`tools/Studio/`.)
+- [x] **S0.2** Version catalog from
+  `api.nuget.org/v3-flatcontainer/gtabridge.vc/index.json`, with "latest (1.\*)" by default, manual
+  entry, cache and `1.0.0` marked as not recommended. Tests.
+- [x] **S0.3** Patching of the `.csproj` (`1.*` → chosen version, with BOM/CRLF) and writing of
+  `local.props`. Tests, including the clear error if it does not find the `PackageReference`.
+- [x] **S0.4** `dotnet` runner: `ArgumentList`, streaming output, exit code and
+  cancellation with a process tree. Tests with `cmd.exe` and real cancellation.
+- [x] **S0.5** `GameInstall`: locates `gta-vc.exe`, normalizes the plugins folder, write test,
+  process detection/shutdown and launch with `GTABRIDGE_CONSOLE=0`. Tests of
+  resolution, size and permissions.
+- [x] **S0.6** Store `%LOCALAPPDATA%\GTABridge\Studio\projects.json` (settings + projects, corrupt
+  JSON → backup). Round-trip, corruption and deduplication tests.
+- [x] **S0.7** Creation orchestration: install the template of the same version, `dotnet new`,
+  patch, `local.props`, build, verification of the resolved version and HTTP cache cleanup if it does not
+  match. Tests with a fake runner, including the already installed template (code 106).
+- [x] **S0.8** Main window: list, buttons, output panel and status bar.
+- [x] **S0.9** Creation wizard (name, author, folder, game, version, command summary) and
+  resumption after elevation with `--resume`.
+- [x] **S0.10** Compile/deploy/play from the list, closing the game if it is open.
+  Verified with real clicks on `MiPlugin` (build 1.9 s; deploy and `Jugar` started the game).
+- [x] **S0.11** Settings and editor launcher (VS Code, Visual Studio 2022/2026, Zed, other or
+  Explorer) with a configurable path to the `.exe` and automatic detection.
+- [x] **S0.12** `pack-studio.ps1`, CI steps (`-warnaserror` + `dotnet test` + `publish` +
+  artifact) and asset in `release.ps1`. First remote pass **green** (run `47577504123`).
+- [x] **S0.13** In-game test from scratch and documentation up to date (`README`, `#/quickstart`,
+  `docs/studio.md`, `AGENTS.md`, `TASKS.md`, `CHANGELOG`). Evidence in the header and in §7.4.
 
-### 7.4 Criterio de cierre de P0
+### 7.4 P0 closure criterion
 
-1. [x] ~~Con el juego **sin** `GTABridge\`, sin `GTABridgeLoader.asi`, sin `EasyHook*.dll`, plantilla
-   desinstalada y caché NuGet vacía (`NUGET_PACKAGES` a una carpeta nueva), Studio crea `MiPlugin`
-   para VC con la versión **1.0.1**, lo despliega y arranca el juego.~~ (25,9 s la primera vez.)
-2. [x] ~~En partida: `version 1.0.1 | fingerprint: exact | hooks: 11`, `loaded MiPlugin`, HUD del
-   plugin visible, ped con M4 y blip del tutorial (`Demo`) y limpieza automática
-   (`MissionScope('Demo') cerrado: 2 entidades, 1 modelos`), sin AV.~~
-3. [x] ~~Al reabrir Studio el proyecto sigue en la lista y *Compilar*, *Desplegar* y *Jugar*
-   funcionan (build 1,9 s; el deploy copió DLL + runtime + loader; `Jugar` arrancó el juego y cargó
-   `Demo` y `MiPlugin`).~~
-4. [x] ~~La creación por CLI (los comandos del tutorial) sigue funcionando igual: la plantilla
-   instalada se usa con `dotnet new` y `dotnet build -t:Deploy`.~~
-5. [x] ~~Tests y CI verdes; sin AV ni excepciones no controladas.~~ **Local:** 118/118 tests (97 al
-   cerrar P0) y build `-warnaserror` verdes. **Remoto:** CI `47577504123` en verde (build + tests +
+1. [x] ~~With the game **without** `GTABridge\`, without `GTABridgeLoader.asi`, without `EasyHook*.dll`, template
+   uninstalled and an empty NuGet cache (`NUGET_PACKAGES` pointing to a new folder), Studio creates `MiPlugin`
+   for VC with version **1.0.1**, deploys it and starts the game.~~ (25.9 s the first time.)
+2. [x] ~~In game: `version 1.0.1 | fingerprint: exact | hooks: 11`, `loaded MiPlugin`, the plugin's
+   HUD visible, ped with M4 and tutorial blip (`Demo`) and automatic cleanup
+   (`MissionScope('Demo') cerrado: 2 entidades, 1 modelos`), no AV.~~
+3. [x] ~~On reopening Studio the project is still in the list and *Compile*, *Deploy* and *Play*
+   work (build 1.9 s; the deploy copied DLL + runtime + loader; `Jugar` started the game and loaded
+   `Demo` and `MiPlugin`).~~
+4. [x] ~~Creation via CLI (the tutorial commands) still works the same: the installed template
+   is used with `dotnet new` and `dotnet build -t:Deploy`.~~
+5. [x] ~~Tests and CI green; no AV and no unhandled exceptions.~~ **Local:** 118/118 tests (97 when
+   closing P0) and `-warnaserror` build green. **Remote:** CI `47577504123` green (build + tests +
    `pack-studio.ps1`).
 
 ### 7.5 P1
 
-- [x] **P1.1 Pestaña «Juego»**: lista los `*.net.dll` desplegados, activa/desactiva renombrando a
-  `.disabled` (cierra el juego si hace falta) y abre la carpeta de logs. Verificado en la GUI con
-  `test.net.dll`: `TOGGLE_OFF=True` y `TOGGLE_ON=True`.
-- [x] **P1.2 Tail del log**: sigue el `gtabridge-*.log` más reciente con lectura compartida, resalta
-  `ERROR`/`WARN`/AV y muestra versión, `fingerprint`, `hooks`, plugins cargados y conteo de
-  errores/avisos. Verificado añadiendo `ERROR ... 0xC0000005`: el texto apareció en rojo y el
-  resumen pasó a `errores: 1`.
-- [x] **P1.3 Dev loop**: lanza el `dev.ps1` del proyecto en una consola real (Ctrl+C funciona) con
-  aviso si el juego está abierto. Verificado con un `dev.ps1` temporal que escribió su marcador.
-- [x] **P1.4 Cambiar versión**: diálogo con catálogo/manual, parcheo con BOM/CRLF, `restore`,
-  verificación de la versión resuelta y **rollback** si falla. Verificado en la GUI:
-  `1.0.1 -> 1.* -> 1.0.1` con restore real y sin dejar el `.csproj` a medias.
+- [x] **P1.1 "Game" tab**: lists the deployed `*.net.dll`, enables/disables them by renaming to
+  `*.disabled` (closes the game if needed) and opens the logs folder. Verified in the GUI with
+  `test.net.dll`: `TOGGLE_OFF=True` and `TOGGLE_ON=True`.
+- [x] **P1.2 Log tail**: follows the most recent `gtabridge-*.log` with shared reading, highlights
+  `ERROR`/`WARN`/AV and shows version, `fingerprint`, `hooks`, loaded plugins and error/warning
+  count. Verified by adding `ERROR ... 0xC0000005`: the text turned red and the
+  summary changed to `errores: 1`.
+- [x] **P1.3 Dev loop**: launches the project's `dev.ps1` in a real console (Ctrl+C works) with
+  a warning if the game is open. Verified with a temporary `dev.ps1` that wrote its marker.
+- [x] **P1.4 Change version**: dialog with catalog/manual, patching with BOM/CRLF, `restore`,
+  verification of the resolved version and **rollback** on failure. Verified in the GUI:
+  `1.0.1 -> 1.* -> 1.0.1` with a real restore and without leaving the `.csproj` half-done.
 
-**Cierre de P1:** 118 tests (21 nuevos de `DeployedPlugins`, `GameLogs`, `DevLoop` y
-`VersionChangeOrchestrator`), build `-warnaserror` y GUI con proyecto temporal. La pestaña Juego
-solo lista `*.net.dll`; las fuentes `.cs` que el loader compila en caliente no aparecen (se avisa
-en la propia pestaña). **CI remota verde: run `47582504934`.**
+**P1 closure:** 118 tests (21 new for `DeployedPlugins`, `GameLogs`, `DevLoop` and
+`VersionChangeOrchestrator`), `-warnaserror` build and GUI with a temporary project. The Game tab
+only lists `*.net.dll`; the `.cs` sources that the loader compiles on the fly do not appear (it warns
+in the tab itself). **Remote CI green: run `47582504934`.**
 
-**0.2.1 (2026-12-05):** corrige el `ObjectDisposedException` de *Añadir existente*. El menú
-(`.csproj` / carpeta) se liberaba en `Closed` y `System.Windows.Forms` 9+ seguía cerrando el
-desplegable. Ahora se crea una vez por ventana y se libera con el formulario. Verificado en la GUI
-añadiendo `MiPlugin.csproj` desde el diálogo (fila en la lista y estado «Añadido MiPlugin», sin
-excepción); 118 tests y build `-warnaserror` verdes. **CI remota verde: run `47584302861`.**
+**0.2.1 (2026-12-05):** fixes the `ObjectDisposedException` of *Add existing*. The menu
+(`.csproj` / folder) was released on `Closed` and `System.Windows.Forms` 9+ kept closing the
+dropdown. Now it is created once per window and released with the form. Verified in the GUI
+by adding `MiPlugin.csproj` from the dialog (row in the list and "Added MiPlugin" state, no
+exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47584302861`.**
 
 ### 7.6 P2
 
-- [x] **Página web `/studio/` con capturas** (2026-12-06): requisitos, flujo, galería, tema oscuro e
-  idioma, límites; capturas reales de la ventana en claro y oscuro.
-- [x] **Comprobar actualizaciones del SDK publicado** (2026-12-06): botón *Actualizaciones* y
-  comprobación de arranque contra nuget.org; compara con las versiones fijadas y ofrece abrir el
-  paquete.
-- [x] **Galería de ejemplos** (2026-12-06): combo *Ejemplo* en el asistente (vacío, misión, vehículo,
-  HUD); `Samples.Write` escribe un `Plugin.cs` distinto por opción, sin tocar nada más.
-- [x] **Plantilla y vacío mínimos (1.0.2 / Studio 0.3.1, 2026-12-06):** `gtabridge-plugin` genera un
-  `Plugin.cs` vacío (sin G, `MiMod.json` ni `Settings`) y *Vacío* de Studio escribe ese mismo
-  esqueleto aunque la plantilla instalada traiga la demo. *Misión* queda en `Script` + `Wait.Until`;
-  *Vehículo* crea un coche y *HUD* pinta un contador. 141 tests.
-- [x] **Tema oscuro, idioma y persistencia** (2026-12-06): `StudioSettings.Theme` y
-  `.Language`, aplicados al guardar y recuperados al arrancar; tests de localización, normalización y
-  round-trip.
-- [x] **Ejemplo interno `examples/PluginModular/`** (varios `.cs`, `PackageReference` de
-  terceros, persistencia JSON y menú con `UiMode` + `Game.Mouse`). Se compila en CI, pero desde el
-  2026-12-06 no tiene página pública: los mods de prueba y `examples/` salieron de la web. La
-  galería generada por Studio (misión/vehículo/HUD con el script ya escrito) se cerró en 0.3.0 y
-  se redujo a esqueletos en 0.3.1.
-- [x] **Documentación de la capa fácil (2026-12-06):** `docs/comandos-gameplay.md` y `#/ref-comandos`
-  cubren el modelo, las reglas y los comandos de las 40 clases (`Ped`/`Car`/`Player`/`World`/`Text`/
-  `Hud`/`Streaming`...). Cada clase abre con una explicación de tres o cuatro frases y
-  `data/descriptions.json` añade resumen/parámetros/retorno en español a **los 637** wrappers
-  generados (IntelliSense y API), con **tres o cuatro frases** por comando, incluidas las variantes
-  `LOCATE_*`/`IS_*IN_AREA*` y las tareas `SET_*OBJ_*`. La web estrena portada de presentación
-  (`#/home`) y un tema propio de «manual de taller» (pizarra azul-verdosa, texto hueso, acento ámbar,
-  cajas planas y fuentes autoalojadas: Newsreader para títulos, IBM Plex Sans y IBM Plex Mono).
-  Cobertura publicada: 828 con clase, 810 con
-  wrapper, 90 `Verified`; el catálogo completo sigue en `docs/comandos-vc.md`. **CI remota verde:
+- [x] **`/studio/` web page with screenshots** (2026-12-06): requirements, flow, gallery, dark theme and
+  language, limits; real screenshots of the window in light and dark.
+- [x] **Check for updates of the published SDK** (2026-12-06): *Updates* button and
+  startup check against nuget.org; compares with the pinned versions and offers to open the
+  package.
+- [x] **Samples gallery** (2026-12-06): *Sample* combo in the wizard (empty, mission, vehicle,
+  HUD); `Samples.Write` writes a different `Plugin.cs` per option, without touching anything else.
+- [x] **Minimal template and empty (1.0.2 / Studio 0.3.1, 2026-12-06):** `gtabridge-plugin` generates an
+  empty `Plugin.cs` (no G, `MiMod.json` or `Settings`) and Studio's *Empty* writes that same
+  skeleton even if the installed template carries the demo. *Mission* stays as `Script` + `Wait.Until`;
+  *Vehicle* spawns a car and *HUD* paints a counter. 141 tests.
+- [x] **Dark theme, language and persistence** (2026-12-06): `StudioSettings.Theme` and
+  `.Language`, applied on save and restored on start; localization, normalization and
+  round-trip tests.
+- [x] **Internal sample `examples/PluginModular/`** (several `.cs`, third-party
+  `PackageReference`, JSON persistence and a menu with `UiMode` + `Game.Mouse`). It compiles in CI, but since
+  2026-12-06 it has no public page: the test mods and `examples/` left the site. The
+  gallery generated by Studio (mission/vehicle/HUD with the script already written) was closed in 0.3.0 and
+  reduced to skeletons in 0.3.1.
+- [x] **Easy-layer documentation (2026-12-06):** `docs/comandos-gameplay.md` and `#/ref-comandos`
+  cover the model, the rules and the commands of the 40 classes (`Ped`/`Car`/`Player`/`World`/`Text`/
+  `Hud`/`Streaming`...). Each class opens with a three- or four-sentence explanation and
+  `data/descriptions.json` adds a summary/parameters/return in Spanish to **the 637** generated
+  wrappers (IntelliSense and API), with **three or four sentences** per command, including the
+  `LOCATE_*`/`IS_*IN_AREA*` variants and the `SET_*OBJ_*` tasks. The site premieres a presentation
+  home page (`#/home`) and its own "workshop manual" theme (blue-green chalkboard, bone text, amber
+  accent, flat boxes and self-hosted fonts: Newsreader for headings, IBM Plex Sans and IBM Plex Mono).
+  Published coverage: 828 with a class, 810 with a
+  wrapper, 90 `Verified`; the full catalog remains in `docs/comandos-vc.md`. **Remote CI green:
   run `47658046414`.**
-- [x] **Composición del release y limpieza de mods (2026-12-06):** `release.ps1` adjunta siempre
-  Studio, `GTABridgeLoader.asi` suelto y `GTABridge.VC-<versión>.zip` con `GTABridgeLoader.asi` +
-  `GTABridge/` (runtime, README y licencias), sin ningún `.net.dll` de fábrica. `-Update -Publish`
-  reemplaza los assets de un release existente; v1.0.1 corregido en sitio con Studio 0.2.1 y, el
-  2026-12-06, con Studio 0.3.0. El 1.0.2 la 0.3.1 reescribe solo `Plugin.cs` y la plantilla del
-  paquete deja de traer la demo de la G. Los
-  mods de prueba (`VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameplayDemo`, `VCGameDemo`) y
-  `examples/` salieron de la web y de las guías públicas; solo quedan como arneses internos.
+- [x] **Release composition and mod cleanup (2026-12-06):** `release.ps1` always attaches
+  Studio, `GTABridgeLoader.asi` on its own and `GTABridge.VC-<version>.zip` with `GTABridgeLoader.asi` +
+  `GTABridge/` (runtime, README and licenses), without any factory `.net.dll`. `-Update -Publish`
+  replaces the assets of an existing release; v1.0.1 was fixed in place with Studio 0.2.1 and, on
+  2026-12-06, with Studio 0.3.0. In 1.0.2, 0.3.1 rewrites only `Plugin.cs` and the package
+  template stops carrying the G demo. The
+  test mods (`VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameplayDemo`, `VCGameDemo`) and
+  `examples/` left the site and the public guides; they remain only as internal harnesses.
 
-### 7.7 Riesgos asumidos
+### 7.7 Assumed risks
 
-- Exe sin firmar → SmartScreen la primera vez; se documenta.
-- `dotnet new install` toca el hive global de plantillas: se avisa y no se desinstala nada solo.
-- `net8.0-windows` fuera de soporte desde 2026-11; `RollForward=LatestMajor` corre sobre el runtime
-  instalado. Subir a `net10.0-windows` es una línea.
-- Cualquier función fuera de §7.3–§7.6 queda para una fase posterior.
-
----
-
-## 8. Pendientes abiertos (no bloquean la fase actual)
-
-- [ ] **Discord propio** y enlazarlo en `README`, README del paquete y web.
-- [ ] **Reserva del prefijo `GTABridge.*`** en nuget.org (correo a `account@nuget.org`).
-- [ ] **README de la plantilla desfasado** en 1.0.0/1.0.1 (dice que el SDK no está publicado).
-  Corregido en el repo; sale en la próxima versión del paquete.
-- [ ] Subir el **social preview** a mano (Settings → General → Social preview, `assets/banner.png`).
-- [ ] Revisar el AV preexistente al cerrar con el smoke (§5.31): resuelto con `CVehicle.Delete()`,
-  pero conviene dejarlo cubierto por el smoke de cierre.
-- [ ] `GameVersion` `internal` y solo VC (ver §1); `CPauseMenu` sin ground truth (ver §2).
-- [ ] X1/X2 y delta en fullscreen exclusivo (ver §5); `ObjectPath` y `HasSaveGameFinished` (ver §6.3).
+- Unsigned exe → SmartScreen the first time; it is documented.
+- `dotnet new install` touches the global template hive: it warns and nothing is uninstalled on its own.
+- `net8.0-windows` out of support since 2026-11; `RollForward=LatestMajor` runs on the installed
+  runtime. Moving to `net10.0-windows` is one line.
+- Any feature outside §7.3–§7.6 is left for a later phase.
 
 ---
 
-## 9. Fases futuras
+## 8. Open loose ends (non-blocking for the current phase)
 
-### 9.1 Publicación y puerta de calidad
-
-- [x] ~~Build desde un clon limpio sin `local.props` ni rutas de máquina.~~
-- [x] ~~Tests, CI, `Generated/` y catálogo verdes; `release.ps1` genera paquetes y zip instalable.~~
-- [x] ~~Documentación de usuario completa: instalar, compilar, primer mod, reportar un bug,
-  compatibilidad y soporte.~~
-- [x] ~~`CHANGELOG.md` al día y notas de release.~~
-- [x] ~~Repo público, Pages, Issues, Discussions y release `v1.0.1`.~~
-- [ ] Canal de soporte probado con un caso real (log + `crash-*/` + minidump).
-
-### 9.2 Mantenimiento posterior
-
-- [ ] **Traducción al inglés (1.1.0).** Web (36 páginas), READMEs de los paquetes y los **9.953
-  comentarios XML** de 342 archivos C#. La 1.0.x se publica en español por decisión consciente; el
-  alcance y el glosario están en [`docs/publicacion.md`](docs/publicacion.md).
-- [ ] Ventana de deprecación: `[Obsolete]` en el minor N y eliminación en el MAJOR siguiente.
-- [ ] Revisar offsets/wrappers cuando aparezca un fix que afecte a VC 1.0 EN.
-- [ ] Seguir ampliando `Verified` a medida que la comunidad ejercite comandos.
-- [ ] GTA III y San Andreas: **congelados**; solo se retomarían con una decisión explícita y un
-  alcance nuevo.
+- [ ] **Own Discord** and link it in `README`, the package README and the site.
+- [ ] **Reservation of the `GTABridge.*` prefix** on nuget.org (email to `account@nuget.org`).
+- [ ] **Out-of-date template README** in 1.0.0/1.0.1 (it says the SDK is not published).
+  Fixed in the repo; it ships in the next package version.
+- [ ] Upload the **social preview** by hand (Settings → General → Social preview, `assets/banner.png`).
+- [ ] Review the pre-existing AV on closing with the smoke (§5.31): fixed with `CVehicle.Delete()`,
+  but it is worth leaving it covered by the closing smoke.
+- [ ] `GameVersion` `internal` and VC only (see §1); `CPauseMenu` without ground truth (see §2).
+- [ ] X1/X2 and delta in exclusive fullscreen (see §5); `ObjectPath` and `HasSaveGameFinished` (see §6.3).
 
 ---
 
-## 10. Descartado por decisión (no son tareas)
+## 9. Future phases
 
-- [x] ~~Intérprete SCM, transpilador o ejecutar `.cs`/`.cleo` ajenos.~~
-- [x] ~~ABI de CLEO o dependencia de CLEO instalado.~~
-- [x] ~~ImGui, file, ini, clipboard, bitwise o memory como comandos: ya están en .NET o en
+### 9.1 Publication and quality gate
+
+- [x] ~~Build from a clean clone without `local.props` or machine paths.~~
+- [x] ~~Tests, CI, `Generated/` and catalog green; `release.ps1` generates packages and an installable zip.~~
+- [x] ~~Complete user documentation: install, build, first mod, report a bug,
+  compatibility and support.~~
+- [x] ~~`CHANGELOG.md` up to date and release notes.~~
+- [x] ~~Public repo, Pages, Issues, Discussions and release `v1.0.1`.~~
+- [ ] Support channel tested with a real case (log + `crash-*/` + minidump).
+
+### 9.2 Later maintenance
+
+- [ ] **English translation (1.1.0).** Site (36 pages), the package READMEs and the **9,953
+  XML comments** of 342 C# files. 1.0.x is published in Spanish by a deliberate decision; the
+  scope and the glossary are in [`docs/publicacion.md`](docs/publicacion.md).
+- [ ] Deprecation window: `[Obsolete]` in the N minor and removal in the next MAJOR.
+- [ ] Review offsets/wrappers when a fix affecting VC 1.0 EN appears.
+- [ ] Keep expanding `Verified` as the community exercises commands.
+- [ ] GTA III and San Andreas: **frozen**; they would only be resumed with an explicit decision and a
+  new scope.
+
+---
+
+## 10. Discarded by decision (not tasks)
+
+- [x] ~~SCM interpreter, transpiler or running third-party `.cs`/`.cleo`.~~
+- [x] ~~CLEO ABI or dependency on an installed CLEO.~~
+- [x] ~~ImGui, file, ini, clipboard, bitwise or memory as commands: they are already in .NET or in
   `Memory`.~~
-- [x] ~~Enums de IDs de modelo o de `SfxMission`; duplicar `PedType`, `Weather`, `PickupType`,
-  `GarageType` o `BlipColor`.~~
-- [x] ~~Copiar el texto del GXT: solo se usan las claves.~~
-- [x] ~~Fallback silencioso a `0`.~~
-- [x] ~~Portar los 608 comandos SCM sin clase: C# ya tiene `if`, `while`, variables y `Math`.~~
-- [x] ~~Soporte de GTA III y San Andreas (congelados).~~
-- [x] ~~Editor de código dentro de Studio o distribución como `dotnet tool`: la GUI lanza el editor
-  del usuario y se reparte como zip.~~
+- [x] ~~Enums of model IDs or of `SfxMission`; duplicating `PedType`, `Weather`, `PickupType`,
+  `GarageType` or `BlipColor`.~~
+- [x] ~~Copying the GXT text: only the keys are used.~~
+- [x] ~~Silent fallback to `0`.~~
+- [x] ~~Porting the 608 class-less SCM commands: C# already has `if`, `while`, variables and `Math`.~~
+- [x] ~~GTA III and San Andreas support (frozen).~~
+- [x] ~~Code editor inside Studio or distribution as a `dotnet tool`: the GUI launches the user's
+  editor and it is shipped as a zip.~~
 
 ---
 
-## 11. Identidad, licencia y créditos (cerrado)
+## 11. Identity, license and credits (closed)
 
-- [x] ~~Licencia **MIT** en `LICENSE` y en los paquetes.~~
+- [x] ~~**MIT** license in `LICENSE` and in the packages.~~
 - [x] ~~Copyright: `(c) 2020 Zeyad A.` + `(c) 2026 GTABridge contributors`.~~
-- [x] ~~`THIRD-PARTY.md` con plugin-sdk (zlib), EasyHook (MIT), paquetes `System.*`, Sanny Builder,
-  datos del juego y CLEO Redux (no redistribuido).~~
-- [x] ~~Nombre **`GTABridge`** (libre en NuGet, GitHub y dominios comprobados); rename completo.~~
-- [x] ~~Créditos (Zeyad A./EightyVice, uwx, DK22Pac, Sanny Builder, CLEO Redux, EasyHook y testers)
-  y aviso legal de no afiliación con Rockstar/Take-Two.~~
-- [x] ~~Banner e icono propios; README reescrito con linaje, soporte y licencia.~~
-- [x] ~~Metadatos de publicación (`Authors=ete-okkk`, `RepositoryUrl`, `PackageProjectUrl`, icono,
-  README) y cuenta de nuget.org con API keys.~~
-- [x] ~~Repo público con descripción, homepage, 11 topics, Issues, Discussions, secret scanning y
+- [x] ~~`THIRD-PARTY.md` with plugin-sdk (zlib), EasyHook (MIT), `System.*` packages, Sanny Builder,
+  game data and CLEO Redux (not redistributed).~~
+- [x] ~~Name **`GTABridge`** (free on NuGet, GitHub and domains checked); full rename.~~
+- [x] ~~Credits (Zeyad A./EightyVice, uwx, DK22Pac, Sanny Builder, CLEO Redux, EasyHook and testers)
+  and legal notice of non-affiliation with Rockstar/Take-Two.~~
+- [x] ~~Own banner and icon; README rewritten with lineage, support and license.~~
+- [x] ~~Publication metadata (`Authors=ete-okkk`, `RepositoryUrl`, `PackageProjectUrl`, icon,
+  README) and nuget.org account with API keys.~~
+- [x] ~~Public repo with description, homepage, 11 topics, Issues, Discussions, secret scanning and
   Pages.~~

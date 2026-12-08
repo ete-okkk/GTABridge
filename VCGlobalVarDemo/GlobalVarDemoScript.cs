@@ -6,24 +6,24 @@ using GTABridge.Gameplay;
 namespace VCGlobalVarDemo
 {
     /// <summary>
-    /// Ejemplo en partida de una <b>variable global propia</b> dentro del espacio de variables
-    /// del <c>main.scm</c>:
+    /// In-game example of a <b>custom global variable</b> inside the variable space of the
+    /// <c>main.scm</c>:
     ///
     /// <list type="bullet">
-    /// <item><b>La crea</b> la primera vez (slot a cero -&gt; magic),</item>
-    /// <item><b>la lee</b> del slot cada frame y al arrancar,</item>
-    /// <item><b>responde</b> al valor: la "mision" se completa al llegar a 3, y si al cargar
-    /// ya vale 3 avisa de que estaba completada,</item>
-    /// <item><b>persiste</b> porque el juego guarda el espacio de variables entero en la
-    /// partida: guarda, sal al menu, carga y el valor sigue ahi.</item>
+    /// <item><b>It creates it</b> the first time (slot at zero -&gt; magic),</item>
+    /// <item><b>reads it</b> from the slot every frame and on startup,</item>
+    /// <item><b>reacts</b> to the value: the "mission" is completed on reaching 3, and if it already
+    /// reads 3 when loading it warns that it was completed,</item>
+    /// <item><b>persists</b> because the game saves the whole variable space in the
+    /// save game: save, exit to the menu, load and the value is still there.</item>
     /// </list>
     ///
     /// <para>
-    /// Sin el fichero <c>VCGlobalVarDemo.ini</c> usa el primer global por encima del espacio
-    /// original del juego (<c>$8584</c> con un main.scm de 51.204 bytes de variables). Ese
-    /// rango es seguro porque el script original no puede referenciar indices mayores que
-    /// 0x8620 / 4 - 1; con el main.scm original (34.336 bytes) no hay hueco y el mod avisa:
-    /// ahi lo limpio es declarar la variable en el main.scm.
+    /// Without the <c>VCGlobalVarDemo.ini</c> file it uses the first global above the game's
+    /// original space (<c>$8584</c> with a main.scm with 51,204 bytes of variables). That
+    /// range is safe because the original script cannot reference indexes greater than
+    /// 0x8620 / 4 - 1; with the original main.scm (34,336 bytes) there is no room and the mod warns:
+    /// there, the clean approach is to declare the variable in the main.scm.
     /// </para>
     /// </summary>
     [PluginInfo(
@@ -37,7 +37,7 @@ namespace VCGlobalVarDemo
             "space: F5 reads, F11 advances, Shift+F11 resets.")]
     public sealed class GlobalVarDemoScript : Script
     {
-        /// <summary>Valor al que la "mision" de ejemplo se considera completada.</summary>
+        /// <summary>Value at which the sample "mission" is considered completed.</summary>
         private const int Completed = 3;
 
         private ModGlobalVariable _variable;
@@ -45,7 +45,7 @@ namespace VCGlobalVarDemo
 
         protected override IEnumerator Main()
         {
-            // En el menu principal no hay mundo ni script space cargado.
+            // In the main menu there is no world or script space loaded.
             yield return Wait.Until(() => Game.IsPlaying);
 
             _lostReported = false;
@@ -68,7 +68,7 @@ namespace VCGlobalVarDemo
                 if (Game.Input.IsKeyJustPressed(Keys.F5))
                     Report();
 
-                yield return null; // siguiente frame
+                yield return null; // next frame
             }
         }
 

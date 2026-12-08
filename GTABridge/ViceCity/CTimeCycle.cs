@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CTimeCycle wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CTimeCycle.h/.cpp) y el binario
-    /// (0x4CEA40 lee <c>CClock::ms_nGameClockSeconds</c> @0xA10A3C).
+    /// CTimeCycle wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Addresses verified against plugin-sdk (CTimeCycle.h/.cpp) and the binary
+    /// (0x4CEA40 reads <c>CClock::ms_nGameClockSeconds</c> @0xA10A3C).
     /// </summary>
     public static class CTimeCycle
     {

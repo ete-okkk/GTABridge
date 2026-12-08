@@ -51,7 +51,7 @@ namespace GTABridge.Gameplay
         public override string ToString()
         {
             return _bound
-                ? "ZoneInfo('" + Name + "', " + Level + ", coches " + CarDensity + ", peds " +
+                ? "ZoneInfo('" + Name + "', " + Level + ", cars " + CarDensity + ", peds " +
                     PedDensity + ")"
                 : "ZoneInfo(invalid)";
         }
@@ -63,7 +63,7 @@ namespace GTABridge.Gameplay
     ///
     /// <code>
     /// ZoneInfo zone = Zone.At(Player.Local.Position);
-    /// Text.Print("Estás en " + zone.Name, 3000);
+    /// Text.Print("You are in " + zone.Name, 3000);
     /// </code>
     ///
     /// <para>

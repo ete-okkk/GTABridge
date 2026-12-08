@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CRubbish wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Globales: `aSheets` @ <b>0x7F92F8</b>, listas <c>Start/End*List</c>, `gpRubbishTexture` @ <b>0x7DC0B8</b>.
-    /// Direcciones verificadas contra plugin-sdk (CRubbish.h/.cpp) y el binario.
+    /// CRubbish wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Globals: `aSheets` @ <b>0x7F92F8</b>, <c>Start/End*List</c> lists, `gpRubbishTexture` @ <b>0x7DC0B8</b>.
+    /// Addresses verified against plugin-sdk (CRubbish.h/.cpp) and the binary.
     /// </summary>
     public static class CRubbish
     {

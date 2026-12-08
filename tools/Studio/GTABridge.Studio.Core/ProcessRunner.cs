@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Comando externo descrito con ArgumentList (nunca una linea concatenada).</summary>
+    /// <summary>External command described with ArgumentList (never a concatenated line).</summary>
     public sealed class ProcessRunRequest
     {
         public ProcessRunRequest(string fileName = "dotnet")
@@ -21,7 +21,7 @@ namespace GTABridge.Studio.Core
         public string WorkingDirectory { get; set; }
         public Dictionary<string, string> Environment { get; } = new Dictionary<string, string>();
 
-        /// <summary>Representacion para el log; solo informativa, no se ejecuta.</summary>
+        /// <summary>Representation for the log; informational only, it is not executed.</summary>
         public string ToDisplayString()
         {
             var builder = new StringBuilder(FileName);
@@ -81,8 +81,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Ejecuta procesos con salida en streaming, codigo de salida y cancelacion que mata el
-    /// arbol completo (dotnet deja hijos como MSBuild/VBCSCompiler).
+    /// Runs processes with streamed output, exit code and a cancellation that kills the
+    /// whole tree (dotnet leaves children such as MSBuild/VBCSCompiler).
     /// </summary>
     public sealed class ProcessRunner : IProcessRunner
     {
@@ -180,7 +180,7 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception)
             {
-                // Si ya murio o no se puede matar, el WaitForExit de arriba termina.
+                // If it already died or cannot be killed, the WaitForExit above finishes.
             }
         }
     }

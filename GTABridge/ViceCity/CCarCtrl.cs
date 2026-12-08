@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCarCtrl wrapper (Vice City 1.0 EN). Solo funciones estáticas (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CCarCtrl.cpp).
-    /// </summary>
+    /// <summary>CCarCtrl wrapper (Vice City 1.0 EN). Static functions only (cdecl). Addresses verified against plugin-sdk (CCarCtrl.cpp).</summary>
     public static class CCarCtrl
     {
         private const int AddToLoadedVehicleArrayAddr = 0x4267D0;

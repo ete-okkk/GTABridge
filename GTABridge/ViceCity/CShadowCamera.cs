@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CShadowCamera wrapper (Vice City 1.0 EN). Size: <b>0x8</b>.
-    /// Cámara de sombras (RenderWare). Direcciones verificadas contra plugin-sdk (CShadowCamera.h/.cpp).
-    /// </summary>
+    /// <summary>CShadowCamera wrapper (Vice City 1.0 EN). Size: 0x8 . Shadow camera (RenderWare). Addresses verified against plugin-sdk (CShadowCamera.h/.cpp).</summary>
     public class CShadowCamera
     {
         public const int _Size = 0x8;

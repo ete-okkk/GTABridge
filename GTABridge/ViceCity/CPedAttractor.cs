@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipo de attractor de viandantes (plugin-sdk VC, CPedAttractor.h).</summary>
+    /// <summary>Ped attractor type (plugin-sdk VC, CPedAttractor.h).</summary>
     public enum ePedAttractorType : uint
     {
         ATTRACTOR_ATM = 0,
@@ -15,10 +15,10 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CPedAttractor wrapper (Vice City 1.0 EN). Size: <b>0x64</b>. Clase base polimórfica.
-    /// Layout verificado contra plugin-sdk (CPedAttractor.h) y el binario:
-    /// la vtable (0x6DBF00) tiene <c>[0]</c>=GetHeadOfQueueWaitTime (0x520EF0), <c>[1]</c>=dtor,
-    /// <c>[4]</c>=IsAtHeadOfQueue (0x62D120). Los <c>std::vector</c> ocupan 3 punteros (0xC) cada uno.
+    /// CPedAttractor wrapper (Vice City 1.0 EN). Size: <b>0x64</b>. Polymorphic base class.
+    /// Layout verified against plugin-sdk (CPedAttractor.h) and the binary:
+    /// the vtable (0x6DBF00) has <c>[0]</c>=GetHeadOfQueueWaitTime (0x520EF0), <c>[1]</c>=dtor,
+    /// <c>[4]</c>=IsAtHeadOfQueue (0x62D120). The <c>std::vector</c>s take 3 pointers (0xC) each.
     /// </summary>
     public class CPedAttractor
     {
@@ -104,7 +104,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteVector(BaseAddress + 0x58, value);
         }
 
-        // --- Virtuales (vtable indices; 0=GetHeadOfQueueWaitTime, 1=dtor) ---
+        // --- Virtuals (vtable indices; 0=GetHeadOfQueueWaitTime, 1=dtor) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate float _ThisFloatFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
@@ -122,7 +122,7 @@ namespace GTABridge.ViceCity
         /// <summary>CPedAttractor::GetHeadOfQueueWaitTime — vtable[0].</summary>
         public float GetHeadOfQueueWaitTime() => Memory.CallVirtualFunction<_ThisFloatFn>(BaseAddress, 0)((IntPtr)BaseAddress);
 
-        /// <summary>Equivale a plugin-sdk <c>GetType()</c> — vtable[2].</summary>
+        /// <summary>Equivalent to plugin-sdk <c>GetType()</c> — vtable[2].</summary>
         public ePedAttractorType GetAttractorType() => (ePedAttractorType)Memory.CallVirtualFunction<_ThisUIntFn>(BaseAddress, 2)((IntPtr)BaseAddress);
 
         /// <summary>CPedAttractor::UpdatePedStateOnDeparture — vtable[3].</summary>
@@ -140,7 +140,7 @@ namespace GTABridge.ViceCity
         /// <summary>CPedAttractor::BroadcastDeparture — vtable[7].</summary>
         public bool BroadcastDeparture(CPed ped) => Memory.CallVirtualFunction<_ThisPedBoolFn>(BaseAddress, 7)((IntPtr)BaseAddress, Ped(ped));
 
-        // --- No virtuales (thiscall) ---
+        // --- Non-virtual (thiscall) ---
         /// <summary>CPedAttractor::BroadcastArrival — 0x62C940.</summary>
         public bool BroadcastArrival(CPed ped) => Memory.CallFunction<_ThisPedBoolFn>(0x62C940)((IntPtr)BaseAddress, Ped(ped));
         /// <summary>CPedAttractor::DeRegisterPed — 0x62CA40.</summary>

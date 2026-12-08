@@ -1,18 +1,18 @@
 /* =====================================================================
-   GTABridge — Documentación local
-   Núcleo: configuración, registro de páginas y utilidades.
-   No depende de nada externo.
+   GTABridge — Local documentation
+   Core: configuration, page registry and utilities.
+   It does not depend on anything external.
    ===================================================================== */
 (function () {
-  /* Se expone como window.GTABridgeDocs y, además, como window.Docs: los ficheros
-     de contenido usan `${Docs.csharp`...`}` dentro de plantillas, y eso necesita
-     que `Docs` sea un global real (no basta con la variable local). */
+  /* Exposed as window.GTABridgeDocs and, in addition, as window.Docs: the content
+     files use `${Docs.csharp`...`}` inside templates, and that needs
+     `Docs` to be a real global (a local variable is not enough). */
   var Docs = (window.Docs = window.GTABridgeDocs = window.GTABridgeDocs || {});
 
   Docs.version = '0.2.0';
 
-  /* Idioma de la página. Lo fija build-static.js en cada HTML con
-     window.GTABRIDGE_LANG; en la SPA antigua se deduce de <html lang>. */
+  /* Language of the page. build-static.js sets it in each HTML with
+     window.GTABRIDGE_LANG; in the old SPA it is inferred from <html lang>. */
   Docs.lang = (function () {
     var lang = window.GTABRIDGE_LANG;
     if (!lang && document.documentElement && document.documentElement.lang) {
@@ -21,17 +21,17 @@
     return String(lang || 'es').toLowerCase().slice(0, 2) === 'en' ? 'en' : 'es';
   })();
 
-  /* Prefijo del idioma dentro del sitio: '' en la raíz y 'en/' en /en/. */
+  /* Language prefix inside the site: '' at the root and 'en/' in /en/. */
   Docs.langPrefix = Docs.lang === 'en' ? 'en/' : '';
   Docs.otherLang = Docs.lang === 'en' ? 'es' : 'en';
 
-  /* Página que se muestra cuando la URL no lleva hash. Debe existir una página
-     con este id (content/home.js); si no, app.js cae a la primera registrada. */
+  /* Page shown when the URL has no hash. A page with this id must exist
+     (content/home.js); otherwise app.js falls back to the first registered one. */
   Docs.homeId = 'home';
 
-  /* Orden de los grupos en la barra lateral. Añade aquí los que necesites;
-     un grupo sin páginas no se muestra. Los ids no se traducen: son la clave
-     que comparten las páginas de ambos idiomas. */
+  /* Order of the groups in the sidebar. Add the ones you need here; a group
+     with no pages is not shown. The ids are not translated: they are the key
+     shared by the pages of both languages. */
   var GROUPS = {
     es: [
       { id: 'inicio',     title: 'Inicio' },
@@ -55,8 +55,8 @@
 
   Docs.groups = GROUPS[Docs.lang];
 
-  /* Textos del armazón (shell, navegación y búsqueda). El contenido de cada
-     página vive en content/ (español) y content/en/ (inglés). */
+  /* Shell texts (shell, navigation and search). The content of each page
+     lives in content/ (Spanish) and content/en/ (English). */
   Docs.ui = {
     es: {
       menu: 'Mostrar u ocultar menú',
@@ -97,23 +97,23 @@
   Docs.pages = [];
 
   /**
-   * Registra una página.
+   * Registers a page.
    * @param {Object} p
-   * @param {string} p.id       Identificador único (aparece en la URL: #/id).
-   * @param {string} p.group    id de grupo (Docs.groups).
-   * @param {string} p.title    Título en la barra lateral y en la pestaña.
-   * @param {string} [p.summary]Resumen corto (opcional).
-   * @param {string[]} [p.tags] Palabras clave para la búsqueda.
-   * @param {number} [p.order]  Orden dentro del grupo (menor = antes).
-   * @param {string} p.body     HTML del contenido.
+   * @param {string} p.id       Unique identifier (shown in the URL: #/id).
+   * @param {string} p.group    Group id (Docs.groups).
+   * @param {string} p.title    Title in the sidebar and in the tab.
+   * @param {string} [p.summary]Short summary (optional).
+   * @param {string[]} [p.tags] Keywords for search.
+   * @param {number} [p.order]  Order inside the group (lower = earlier).
+   * @param {string} p.body     HTML of the content.
    */
   Docs.page = function (p) {
-    if (!p || !p.id) throw new Error('GTABridgeDocs.page: falta "id"');
-    if (!p.title) throw new Error('GTABridgeDocs.page(' + p.id + '): falta "title"');
+    if (!p || !p.id) throw new Error('GTABridgeDocs.page: missing "id"');
+    if (!p.title) throw new Error('GTABridgeDocs.page(' + p.id + '): missing "title"');
     if (!p.lang) p.lang = Docs.lang;
     if (p.lang !== Docs.lang) {
       throw new Error('GTABridgeDocs.page(' + p.id + '): lang "' + p.lang +
-        '" no coincide con la página "' + Docs.lang + '"');
+        '" does not match the page "' + Docs.lang + '"');
     }
     Docs.pages.push(p);
     return p;
@@ -140,31 +140,31 @@
   };
 
   /**
-   * Devuelve el markup de un bloque de código. El resaltado lo aplica app.js
-   * tras renderizar (lee el textContent, así que aquí se escapa el HTML).
+   * Returns the markup of a code block. The highlighting is applied by app.js
+   * after rendering (it reads the textContent, so the HTML is escaped here).
    */
   Docs.code = function (lang, src) {
     var text = String(src == null ? '' : src)
       .replace(/^\n/, '')
       .replace(/\s+$/, '');
-    // En bash/text/xml las barras invertidas se escriben dobles por comodidad de edición;
-    // se colapsan a una sola (en C# NO, porque "\\" es parte del literal).
+    // In bash/text/xml the backslashes are written doubled for editing convenience;
+    // they are collapsed to a single one (in C# NOT, because "\\" is part of the literal).
     if ((lang || 'csharp') !== 'csharp') text = text.replace(/\\\\/g, '\\');
     return '<pre class="code"><code data-lang="' + (lang || 'csharp') + '">' +
       Docs.escapeHtml(text) + '</code></pre>';
   };
 
-  /** Igual que Docs.code pero sin recortar (útil para bloques con sangría intencionada). */
+  /** Same as Docs.code but without trimming (useful for blocks with intentional indentation). */
   Docs.raw = function (lang, src) {
     return '<pre class="code"><code data-lang="' + (lang || 'text') + '">' +
       Docs.escapeHtml(String(src == null ? '' : src)) + '</code></pre>';
   };
 
   /**
-   * Helper de plantilla para bloques de código. Uso:
-   *   ${Docs.csharp`var x = "C:\ruta\n";`}
-   * Usa String.raw internamente, así que las barras invertidas y comillas se
-   * escriben tal cual (sin escapes). Admite interpolación ${expr}.
+   * Template helper for code blocks. Usage:
+   *   ${Docs.csharp`var x = "C:\path\n";`}
+   * It uses String.raw internally, so backslashes and quotes are
+   * written as-is (without escapes). It supports ${expr} interpolation.
    */
   function makeCodeTag(lang) {
     return function (strings) {
@@ -182,7 +182,7 @@
   Docs.text   = makeCodeTag('text');
   Docs.xml    = makeCodeTag('xml');
 
-  /** Callout con título opcional. kind = info | tip | warn | danger */
+  /** Callout with an optional title. kind = info | tip | warn | danger */
   Docs.callout = function (kind, title, html) {
     return '<div class="callout ' + kind + '">' +
       (title ? '<span class="callout-title">' + Docs.escapeHtml(title) + '</span>' : '') +

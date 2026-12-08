@@ -3,8 +3,8 @@ namespace GTABridge.Studio
     using GTABridge.Studio.Core;
 
     /// <summary>
-    /// Textos de la UI. Cada propiedad lee de <see cref="Localization"/>, asi que cambiar
-    /// el idioma y reconstruir la ventana basta; no hay copias por idioma en la UI.
+    /// UI texts. Each property reads from <see cref="Localization"/>, so changing
+    /// the language and rebuilding the window is enough; there are no per-language copies in the UI.
     /// </summary>
     internal static class Strings
     {

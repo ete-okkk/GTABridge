@@ -6,24 +6,24 @@ using GTABridge.ViceCity;
 namespace VCVehicleSpawner
 {
     /// <summary>
-    /// Mod de ejemplo: spawner de vehículos por NOMBRE con la fachada <see cref="Game"/>.
+    /// Sample mod: vehicle spawner by NAME with the <see cref="Game"/> facade.
     ///
-    /// Flujo:
-    ///   J  -> vehículo anterior        K -> vehículo siguiente
-    ///   L  -> spawnear el seleccionado (delante del jugador, con color aleatorio)
-    ///   O  -> mostrar/ocultar el overlay del log (<see cref="LogOverlay"/>)
+    /// Flow:
+    ///   J  -> previous vehicle        K -> next vehicle
+    ///   L  -> spawn the selected one (in front of the player, with a random colour)
+    ///   O  -> show/hide the log overlay (<see cref="LogOverlay"/>)
     ///
-    /// Ya no toca <c>CStreaming</c>, <c>CVehicle.Create</c> ni los offsets de la matriz del
-    /// jugador: <see cref="Game.SpawnVehicle(string, bool, float)"/> hace la receta completa
-    /// (pedir el modelo, esperar, crear la subclase correcta, pintar y añadir al mundo).
+    /// It no longer touches <c>CStreaming</c>, <c>CVehicle.Create</c> or the player matrix
+    /// offsets: <see cref="Game.SpawnVehicle(string, bool, float)"/> does the whole recipe
+    /// (request the model, wait, create the right subclass, paint it and add it to the world).
     ///
-    /// NOTA de teclas: F1-F3 son las de REPLAY de Vice City y F5 puede estar cogida por un
-    /// script de CLEO (guardar partida); por eso este ejemplo usa letras libres (J/K/L/O).
+    /// Key NOTE: F1-F3 are Vice City REPLAY keys and F5 may be taken by a CLEO
+    /// script (save game); that is why this sample uses free letters (J/K/L/O).
     /// </summary>
     [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "J,K,L,O")]
     public class VCVehicleSpawner : VCPlugin
     {
-        /// <summary>Nombres de modelo (data/default.ide, en minúsculas tal como los ve CModelInfo).</summary>
+        /// <summary>Model names (data/default.ide, lowercase as CModelInfo sees them).</summary>
         private static readonly string[] VehicleNames =
         {
             "infernus", "cheetah", "banshee", "stinger", "comet", "voodoo", "cuban",
@@ -87,7 +87,7 @@ namespace VCVehicleSpawner
             CVehicle car = Game.SpawnVehicle(name);
             if (car == null)
             {
-                // El motivo exacto queda en el log (Diagnostics.Once, una vez por modelo).
+                // The exact reason is left in the log (Diagnostics.Once, once per model).
                 Diagnostics.Warn("[VCVehicleSpawner] could not create '" + name + "' (check the log)");
                 ShowMessage("FAILED");
                 return;
@@ -98,7 +98,7 @@ namespace VCVehicleSpawner
             ShowMessage(name.ToUpperInvariant());
         }
 
-        /// <summary>Aviso breve en pantalla con la fuente del juego (Game.Hud).</summary>
+        /// <summary>Brief on-screen notice with the game font (Game.Hud).</summary>
         private void ShowMessage(string text)
         {
             _message = text;
@@ -110,7 +110,7 @@ namespace VCVehicleSpawner
             if (!Game.IsPlaying)
                 return;
 
-            // Nombre seleccionado arriba a la izquierda; la confirmacion, un poco mas abajo.
+            // Selected name at the top left; the confirmation, a bit lower.
             Game.Hud.Print("J/K: " + CurrentName + "   L: create", 20f, 20f);
 
             if (_message != null && _messageFrames > 0)

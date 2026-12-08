@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Colores de blip (plugin-sdk CRadar.h).</summary>
+    /// <summary>Blip colours (plugin-sdk CRadar.h).</summary>
     public enum eBlipColour : uint
     {
         BLIP_COLOUR_RED = 0,
@@ -16,7 +16,7 @@ namespace GTABridge.ViceCity
         BLIP_COLOUR_CYAN = 6
     }
 
-    /// <summary>Modo de visualización de un blip (plugin-sdk CRadar.h).</summary>
+    /// <summary>Blip display mode (plugin-sdk CRadar.h).</summary>
     public enum eBlipDisplay : ushort
     {
         BLIP_DISPLAY_NEITHER = 0,
@@ -25,7 +25,7 @@ namespace GTABridge.ViceCity
         BLIP_DISPLAY_BOTH = 3
     }
 
-    /// <summary>Tipo de blip (plugin-sdk CRadar.h).</summary>
+    /// <summary>Blip type (plugin-sdk CRadar.h).</summary>
     public enum eBlipType : uint
     {
         BLIP_NONE = 0,
@@ -39,10 +39,7 @@ namespace GTABridge.ViceCity
         BLIP_AIRSTRIP = 8
     }
 
-    /// <summary>
-    /// tRadarTrace wrapper (Vice City 1.0 EN). Size: 0x38.
-    /// Offsets verificados contra plugin-sdk (CRadar.h).
-    /// </summary>
+    /// <summary>tRadarTrace wrapper (Vice City 1.0 EN). Size: 0x38. Offsets verified against plugin-sdk (CRadar.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct tRadarTrace
     {
@@ -65,10 +62,7 @@ namespace GTABridge.ViceCity
         public ushort m_nRadarSprite; // 0x34  see eRadarSprite
     }
 
-    /// <summary>
-    /// CRadar wrapper (Vice City 1.0 EN). Solo datos estáticos y funciones (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CRadar.cpp).
-    /// </summary>
+    /// <summary>CRadar wrapper (Vice City 1.0 EN). Static data and functions only (cdecl). Addresses verified against plugin-sdk (CRadar.cpp).</summary>
     public static class CRadar
     {
         private const int cachedCosAddr = 0x704840;
@@ -124,21 +118,21 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(m_radarRangeAddr, value);
         }
 
-        /// <summary>Base del array tRadarTrace ms_RadarTrace @ 0x7D7D38.</summary>
+        /// <summary>Base of the tRadarTrace array ms_RadarTrace @ 0x7D7D38.</summary>
         public static int RadarTraceAddress => ms_RadarTraceAddr;
 
-        /// <summary>Base del array short MapLegendList @ 0xA10994.</summary>
+        /// <summary>Base of the short MapLegendList array @ 0xA10994.</summary>
         public static int MapLegendListAddress => MapLegendListAddr;
 
-        /// <summary>Devuelve el blip <paramref name="index"/> del array ms_RadarTrace.</summary>
+        /// <summary>Returns the blip <paramref name="index"/> from the ms_RadarTrace array.</summary>
         public static tRadarTrace GetTrace(int index)
             => Memory.ReadStruct<tRadarTrace>(ms_RadarTraceAddr + index * (int)tRadarTrace._Size);
 
-        /// <summary>Escribe el blip <paramref name="index"/> del array ms_RadarTrace.</summary>
+        /// <summary>Writes the blip <paramref name="index"/> of the ms_RadarTrace array.</summary>
         public static void SetTrace(int index, tRadarTrace trace)
             => Memory.WriteStruct(ms_RadarTraceAddr + index * (int)tRadarTrace._Size, trace);
 
-        // ---- Funciones estáticas (cdecl) ----
+        // ---- Static functions (cdecl) ----
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _Void();
@@ -181,15 +175,15 @@ namespace GTABridge.ViceCity
         public static void LoadTextures() => Memory.CallFunction<_Void>(0x4C5DC0)();
         public static void RemoveRadarSections() => Memory.CallFunction<_Void>(0x4C2930)();
         public static void SetBlipSprite(int i, int icon) => Memory.CallFunction<_IntInt>(0x4C3780)(i, icon);
-        /// <summary>CRadar::SetCoordBlip — 0x4C3C80. OJO: el CVector va <b>por valor</b> (12 bytes), no por referencia (plugin-sdk dice <c>CVector const&amp;</c> pero el binario lo pasa por valor).</summary>
+        /// <summary>CRadar::SetCoordBlip — 0x4C3C80. WARNING: the CVector is passed <b>by value</b> (12 bytes), not by reference (plugin-sdk says <c>CVector const&amp;</c> but the binary passes it by value).</summary>
         public static int SetCoordBlip(eBlipType type, CVector pos, uint colour, eBlipDisplay display)
             => Memory.CallFunction<_TypeVecUIntDisplay>(0x4C3C80)(type, pos, colour, display);
         public static void SetEntityBlip(eBlipType type, int handle, uint colour, eBlipDisplay display)
             => Memory.CallFunction<_TypeIntUIntDisplay>(0x4C3B40)(type, handle, colour, display);
-        /// <summary>CRadar::SetShortRangeCoordBlip — 0x4C3C00 (CVector por valor).</summary>
+        /// <summary>CRadar::SetShortRangeCoordBlip — 0x4C3C00 (CVector by value).</summary>
         public static int SetShortRangeCoordBlip(eBlipType type, CVector pos, uint colour, eBlipDisplay display)
             => Memory.CallFunction<_TypeVecUIntDisplay>(0x4C3C00)(type, pos, colour, display);
-        /// <summary>CRadar::ShowRadarMarker — 0x4C3100 (CVector por valor).</summary>
+        /// <summary>CRadar::ShowRadarMarker — 0x4C3100 (CVector by value).</summary>
         public static void ShowRadarMarker(CVector pos, uint colour, float radius)
             => Memory.CallFunction<_VecUIntFloat>(0x4C3100)(pos, colour, radius);
         public static void ShowRadarTraceWithHeight(float x, float y, uint size, byte red, byte green, byte blue, byte alpha, byte type)
@@ -198,7 +192,7 @@ namespace GTABridge.ViceCity
         public static void StreamRadarSections(int x, int y) => Memory.CallFunction<_IntInt>(0x4C2870)(x, y);
         public static void StreamRadarSections(ref CVector pos) => Memory.CallFunction<_VecRef>(0x4C1960)(ref pos);
 
-        // ---- Transformaciones (reimplementadas en C#, sólo usan cachedSin/Cos/range/origin) ----
+        // ---- Transformations (reimplemented in C#, using only cachedSin/Cos/range/origin) ----
 
         /// <summary>CRadar::TransformRealWorldPointToRadarSpace(CVector2D&amp;, CVector2D const&amp;)</summary>
         public static void TransformRealWorldPointToRadarSpace(out CVector2D result, CVector2D point)
@@ -220,11 +214,11 @@ namespace GTABridge.ViceCity
                 (c * point.Y - s * point.X) * RadarRange + RadarOrigin.Y);
         }
 
-        /// <summary>CRadar::LimitRadarPoint(CVector2D&amp;) — reimplementado en C#.</summary>
+        /// <summary>CRadar::LimitRadarPoint(CVector2D&amp;) — reimplemented in C#.</summary>
         public static float LimitRadarPoint(ref CVector2D point)
         {
             float dist = point.Magnitude();
-            // Con el mapa grande abierto el punto no se recorta (plugin-sdk CRadar.cpp).
+            // With the big map open the point is not clamped (plugin-sdk CRadar.cpp).
             if (CMenuManager.FrontEndMenuManager.DrawRadarOrMap)
                 return dist;
             if (dist > 1.0f)
@@ -235,18 +229,18 @@ namespace GTABridge.ViceCity
             return dist;
         }
 
-        // ---- Constantes de layout (0x68FD0C..0x68FD34) y transformaciones a pantalla ----
+        // ---- Layout constants (0x68FD0C..0x68FD34) and screen transforms ----
 
         /// <summary>
-        /// Constante K del layout del radar/mapa (0x68FD0C + index*4). Índices usados por
+        /// Layout constant K of the radar/map (0x68FD0C + index*4). Indices used by
         /// <see cref="TransformRadarPointToScreenSpace"/>: 0..10.
         /// </summary>
         public static float LayoutConstant(int index) => Memory.ReadFloat(0x68FD0C + index * 4);
 
         /// <summary>
         /// CRadar::TransformRadarPointToScreenSpace(CVector2D&amp; out, CVector2D const&amp; in).
-        /// Elige la rama según el estado actual del juego (<c>m_bDrawRadarOrMap</c>). Para forzar
-        /// una rama usa <see cref="TransformRadarPointToScreenSpaceMap"/> o
+        /// Chooses the branch according to the current game state (<c>m_bDrawRadarOrMap</c>). To force
+        /// a branch use <see cref="TransformRadarPointToScreenSpaceMap"/> or
         /// <see cref="TransformRadarPointToScreenSpaceRadar"/>.
         /// </summary>
         public static void TransformRadarPointToScreenSpace(out CVector2D result, CVector2D point)
@@ -258,30 +252,30 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// Rama <b>MAPA</b> del front-end (north-up). No depende de <c>m_bDrawRadarOrMap</c> (que
-        /// solo vale 1 DURANTE <c>CMenuManager::PrintMap</c>), así que es la que hay que usar al
-        /// dibujar sobre el mapa desde un hook/evento posterior a PrintMap.
+        /// <b>MAP</b> branch of the front-end (north-up). It does not depend on <c>m_bDrawRadarOrMap</c> (which
+        /// is only 1 DURING <c>CMenuManager::PrintMap</c>), so it is the one to use when
+        /// drawing on the map from a hook/event after PrintMap.
         ///
-        /// <para><b>OJO (medido en partida, 27 niveles de zoom):</b> la X usa el MISMO factor de
-        /// escala que la Y, <c>screenHeight * K5</c> (= height/448), y <b>no</b>
-        /// <c>screenWidth * K2</c> (= width/640) como dice el plugin-sdk. A 1366x715 el ratio entre
-        /// ambas era exactamente (715/448)/(1366/640) = 0.74775: con la fórmula del SDK la X salía
-        /// ~34% más ancha y desplazada. La Y del SDK sí es correcta.</para>
+        /// <para><b>WARNING (measured in game, 27 zoom levels):</b> X uses the SAME scale
+        /// factor as Y, <c>screenHeight * K5</c> (= height/448), and <b>not</b>
+        /// <c>screenWidth * K2</c> (= width/640) as plugin-sdk says. At 1366x715 the ratio between
+        /// both was exactly (715/448)/(1366/640) = 0.74775: with the SDK formula X came out
+        /// ~34% wider and offset. The SDK's Y is correct.</para>
         /// </summary>
         public static void TransformRadarPointToScreenSpaceMap(out CVector2D result, CVector2D point)
         {
             CMenuManager menu = CMenuManager.FrontEndMenuManager;
             float zoom = menu.MapZoom, baseX = menu.MapBaseX, baseY = menu.MapBaseY;
-            float scale = CScreen.Height * LayoutConstant(5); // K5 = 1/448 (uniforme en X e Y)
+            float scale = CScreen.Height * LayoutConstant(5); // K5 = 1/448 (uniform in X and Y)
             result = new CVector2D(
                 (LayoutConstant(0) * zoom * point.X + LayoutConstant(1) * zoom + baseX) * scale,
                 (baseY - LayoutConstant(4) * zoom - LayoutConstant(3) * zoom * point.Y) * scale);
         }
 
         /// <summary>
-        /// Rama <b>RADAR</b> in-game. El disco del radar es un CÍRCULO, así que la escala vertical
-        /// (<c>R</c>) vale para los DOS ejes (rx == ry); con la X del plugin-sdk el cuadrado se
-        /// deformaba y se desfasaba al girar la cámara.
+        /// <b>RADAR</b> in-game branch. The radar disc is a CIRCLE, so the vertical scale
+        /// (<c>R</c>) applies to BOTH axes (rx == ry); with the plugin-sdk X the square
+        /// got distorted and drifted when the camera rotated.
         /// </summary>
         public static void TransformRadarPointToScreenSpaceRadar(out CVector2D result, CVector2D point)
         {
@@ -293,8 +287,8 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// Punto del mundo → pantalla, usando el estado actual del juego (mapa del menú o radar
-        /// in-game). Combina <see cref="TransformRealWorldPointToRadarSpace"/> con
+        /// World point → screen, using the current game state (menu map or in-game radar).
+        /// Combines <see cref="TransformRealWorldPointToRadarSpace"/> with
         /// <see cref="TransformRadarPointToScreenSpace"/>.
         /// </summary>
         public static void TransformRealWorldPointToScreenSpace(out CVector2D result, CVector2D point)
@@ -305,9 +299,9 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// CRadar::ClipRadarPoly — 0x4C2280. Recorta un polígono (<c>CVector2D*</c>) al círculo del
-        /// radar. <paramref name="outPoints"/>/<paramref name="inPoints"/> son punteros a arrays de
-        /// CVector2D (8 bytes cada uno); devuelve el número de vértices del resultado.
+        /// CRadar::ClipRadarPoly — 0x4C2280. Clips a polygon (<c>CVector2D*</c>) to the radar
+        /// circle. <paramref name="outPoints"/>/<paramref name="inPoints"/> are pointers to arrays of
+        /// CVector2D (8 bytes each); returns the number of vertices in the result.
         /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _ClipRadarPolyFn(IntPtr outPoints, IntPtr inPoints);

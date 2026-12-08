@@ -1,111 +1,84 @@
-# Traducción al inglés (i18n)
+# English translation (i18n)
 
-La web publica dos árboles con el mismo contenido:
+The site publishes two trees with the same content:
 
-- `/` — español (`docs/web/content/*.js`).
-- `/en/` — inglés (`docs/web/content/en/*.js`).
+- `/` — Spanish (`docs/web/content/*.js`).
+- `/en/` — English (`docs/web/content/en/*.js`).
 
-Cada página tiene su gemela con el **mismo `id`**, `group` y `order`. Los `id`
-de página y los anclas (`id="..."`) no se traducen: son la clave de los enlaces
-cruzados (`#/id@ancla`).
+Every page has a twin with the **same `id`**, `group` and `order`. Page ids and anchors
+(`id="..."`) are not translated: they are the key for cross links (`#/id@anchor`).
 
-## Añadir o traducir una página
+## Adding or translating a page
 
-1. Copia `content/<id>.js` a `content/en/<id>.js`.
-2. Traduce `title`, `summary`, `tags`, el HTML de `body` y los comentarios de
-   los bloques de código. No toques identificadores, rutas, opcodes,
-   direcciones, clases ni nombres de API.
-3. Añade `lang: 'en'` al objeto de `GTABridgeDocs.page`.
-4. Añade el `<script>` en el bloque `<!-- lang:en -->` de
-   [`tools/shell.html`](../tools/shell.html).
-5. Ejecuta:
+1. Copy `content/<id>.js` to `content/en/<id>.js`.
+2. Translate `title`, `summary`, `tags`, the HTML of `body` and the comments in the code blocks.
+   Do not touch identifiers, paths, opcodes, addresses, classes or API names.
+3. Add `lang: 'en'` to the `GTABridgeDocs.page` object.
+4. Add the `<script>` to the `<!-- lang:en -->` block of [`tools/shell.html`](../tools/shell.html).
+5. Run:
 
    ```powershell
    node docs/web/tools/gen-api.js
    node docs/web/tools/build-static.js
-   node docs/web/tools/check-i18n.js
+   node docs/web/tools/check-i18n.js --strict
    ```
 
-   El chequeo compara los ids, los anclas y los enlaces internos. Sin
-   `--strict` avisa; con `--strict` falla (es el objetivo de la fase C).
+   The check compares ids, anchors and internal links. Without `--strict` it warns; with
+   `--strict` it fails.
 
-## Referencia API
+## API reference
 
-La referencia sale de los comentarios `///` del C# (`gen-api.js`) y de
-`descriptions.json` (comandos de `GTABridge.Gameplay`). El español es la
-fuente y el inglés se superpone desde [`api.en.json`](api.en.json):
+The reference comes from the English `///` comments in C# (`gen-api.js`) and from
+`tools/CommandGen/data/descriptions.json` (the `GTABridge.Gameplay` commands). The English snapshot
+is `docs/web/api.en.json`; the generator only adds automatic descriptions for fields, properties and
+parameters without docs.
+
+The Spanish edition is frozen in [`api.es.json`](api.es.json) and overlaid by `gen-api.js` when it
+writes `api.json`:
 
 ```json
 {
   "types": {
-    "CVehicle": { "summary": "...", "remarks": "..." }
+    "CVehicle": { "summary": "...", "remarks": "...", "enumValues": { "Bike": "..." } }
   },
   "members": {
     "CVehicle|public void SetColors(int, int);": {
       "summary": "...",
       "returns": "...",
+      "value": "...",
+      "note": "...",
       "params": { "primary": "...", "secondary": "..." }
     }
   }
 }
 ```
 
-- Las claves de `members` son `id|firma` y las genera `gen-api.js`; no las
-  escribas a mano. Usa [`api.en.template.json`](api.en.template.json) como
-  lista de trabajo: contiene solo lo que está escrito a mano y aún no tiene
-  traducción.
-- Los parámetros que se repiten mucho se traducen una sola vez en
-  [`api.en.params.json`](api.en.params.json), un diccionario `texto español →
-  texto inglés`. `gen-api.js` lo aplica a todos los miembros. Para regenerar la
-  lista de pendientes:
+- Member keys are `id|signature` and `gen-api.js` builds them; do not write them by hand.
+- The overlay is a **compatibility layer for `/` only**. The code is now documented in English, so
+  new or edited docs are English-only; you do not need to add Spanish entries.
+- If you need to add a Spanish entry, use the same keys the English snapshot shows for that type or
+  member and keep identifiers, opcodes and addresses untouched.
 
-  ```powershell
-  node docs/web/tools/extract-params-i18n.js   # crea i18n/params.todo.json
-  # traducir params.todo.json a api.en.params.json
-  ```
-
-- Los retornos y valores que se repiten se traducen igual en
-  `api.en.returns.json`:
-
-  ```powershell
-  node docs/web/tools/extract-returns-i18n.js  # crea i18n/returns.todo.json
-  # traducir returns.todo.json a api.en.returns.json
-  ```
-
-- Lo que genera el SDK automáticamente (campos, propiedades y parámetros con
-  nombre descriptivo) se traduce en el generador y no necesita entrada aquí.
-- Lo que falte se queda en español con la etiqueta `ES` y cuenta en
-  `api.en.json → translation`.
-
-Regenerar la plantilla y repartirla para traducir en paralelo:
+Regenerate the snapshots with:
 
 ```powershell
-node docs/web/tools/gen-api.js --template
-node docs/web/tools/split-api-i18n.js 6     # parts/api-01.json … api-06.json
-# traducir cada parte a parts/api-01.en.json …
-node docs/web/tools/merge-api-i18n.js       # reconstruye i18n/api.en.json
+node docs\web\tools\gen-api.js
 ```
 
-`api.en.template.json`, `parts/` y `status.json` son de trabajo y no se
-commitean. La instantánea que sí viaja en el repo es `api.en.json`.
+## Internal guides
 
-## Guías internas
+`docs/*.md` is published at `/docs/`. Its translation lives in `docs/en/*.md` with the same file
+name. `gen-text.js` copies each tree to its language and `check-i18n.js` compares the names.
 
-`docs/*.md` se publica en `/docs/`. Su traducción vive en `docs/en/*.md` con el
-mismo nombre de fichero. `gen-text.js` copia cada árbol a su idioma y
-`check-i18n.js` compara los nombres.
+## Generated files
 
-## Ficheros generados
+Not committed: `content/api-data*.js`, `en/llms*.txt`, `en/**/index.html`, `en/**/*.md`,
+`en/docs/`, `i18n/status.json` and the per-page static HTML. Committed: `api.json`, `api.en.json`,
+`i18n/api.es.json`, `index.html` and `en/index.html` as the snapshots CI validates.
 
-No se commitean: `content/api-data*.js`, `en/llms*.txt`, `en/**/index.html`,
-`en/**/*.md`, `en/docs/`, `i18n/status.json`, `api.en.template.json`, `params.todo.json`
-y `i18n/parts/`. Sí se commitean `api.json`, `api.en.json`, `api.en.params.json`,
-`index.html` y `en/index.html` como instantáneas que valida la CI. La plantilla y el
-`params.todo.json` se regeneran con `gen-api.js --template` y `extract-params-i18n.js`.
+## Glossary
 
-## Glosario
-
-| Español | Inglés |
+| Spanish | English |
 |---|---|
 | ped | ped |
 | blip | blip |

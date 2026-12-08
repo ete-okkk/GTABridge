@@ -5,9 +5,9 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CPedAttractorManager wrapper (Vice City 1.0 EN). Size: <b>0x54</b>.
-    /// Instancia global <c>pedAttrMgr</c> @ <b>0x786D80</b> (puntero). Layout y direcciones verificados
-    /// contra plugin-sdk (CPedAttractorManager.h/.cpp) y el binario (<c>GetPedAttractorManager</c> 0x62D030
-    /// inicializa el puntero y el flag 0x786D84).
+    /// Global instance <c>pedAttrMgr</c> @ <b>0x786D80</b> (pointer). Layout and addresses verified
+    /// against plugin-sdk (CPedAttractorManager.h/.cpp) and the binary (<c>GetPedAttractorManager</c> 0x62D030
+    /// initialises the pointer and the flag 0x786D84).
     /// </summary>
     public class CPedAttractorManager
     {
@@ -21,17 +21,17 @@ namespace GTABridge.ViceCity
         public CPedAttractorManager(IntPtr address) => BaseAddress = address.ToInt32();
         public CPedAttractorManager(int address) => BaseAddress = address;
 
-        /// <summary>Puntero global pedAttrMgr (puede ser 0 si aún no se inicializó).</summary>
+        /// <summary>Global pedAttrMgr pointer (can be 0 if it has not been initialised yet).</summary>
         public static IntPtr PedAttrMgr => (IntPtr)Memory.ReadInt32(PedAttrMgrAddress);
 
-        /// <summary>Instancia global vía CPedAttractorManager::GetPedAttractorManager — 0x62D030.</summary>
+        /// <summary>Global instance via CPedAttractorManager::GetPedAttractorManager — 0x62D030.</summary>
         public static CPedAttractorManager GetPedAttractorManager()
         {
             IntPtr p = Memory.CallFunction<_NoArgPtrFn>(0x62D030)();
             return p == IntPtr.Zero ? null : new CPedAttractorManager(p);
         }
 
-        // --- std::vector<...> fields (first/last/end = 3 punteros) ---
+        // --- std::vector<...> fields (first/last/end = 3 pointers) ---
         private int VectorCount(int offset)
         {
             int first = Memory.ReadInt32(BaseAddress + offset);
@@ -48,7 +48,7 @@ namespace GTABridge.ViceCity
         public int IceCreamAttractorCount => VectorCount(0x3C);
         public int VehicleToEffectCount => VectorCount(0x48);
 
-        /// <summary>Attractor i del vector dado (por offset) o null.</summary>
+        /// <summary>Attractor i of the given vector (by offset), or null.</summary>
         public CPedAttractor GetAttractor(int vectorOffset, int index)
         {
             int first = Memory.ReadInt32(BaseAddress + vectorOffset);
@@ -57,7 +57,7 @@ namespace GTABridge.ViceCity
             return p == 0 ? null : new CPedAttractor(p);
         }
 
-        // --- Métodos (thiscall) ---
+        // --- Methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisPedAttrBoolFn(IntPtr _this, IntPtr ped, IntPtr attr);
@@ -96,7 +96,7 @@ namespace GTABridge.ViceCity
             return p == IntPtr.Zero ? null : new CPedAttractor(p);
         }
 
-        // --- Estáticos (cdecl) ---
+        // --- Statics (cdecl) ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _NoArgPtrFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

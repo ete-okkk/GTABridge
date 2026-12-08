@@ -4,17 +4,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CFileLoader wrapper (Vice City 1.0 EN). Todo estático (cdecl). Size: <b>0x1</b>.
-    /// Direcciones verificadas contra plugin-sdk (CFileLoader.h/.cpp).
-    /// <para>
-    /// AVISO: la mayoría de estos métodos cargan ficheros y mutan el mundo (modelos, colisiones,
-    /// instancias de escena). No se invocan desde los tests; sólo se comprueba el enlace.
-    /// </para>
-    /// </summary>
+    /// <summary>CFileLoader wrapper (Vice City 1.0 EN). All static (cdecl). Size: 0x1 . Addresses verified against plugin-sdk (CFileLoader.h/.cpp). WARNING: most of these methods load files and mutate the world (models, collisions, scene instances). They are not invoked from the tests; only the binding is checked.</summary>
     public static class CFileLoader
     {
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int LoadAtomicFile2ReturnAddr = 0x48D7C0;
         private const int FindRelatedModelInfoCBAddr = 0x48D810;
         private const int SetRelatedModelInfoCBAddr = 0x48D690;
@@ -86,13 +79,13 @@ namespace GTABridge.ViceCity
             return p;
         }
 
-        /// <summary>CFileLoader::LoadAtomicFile2Return — 0x48D7C0 (carga un .dff → RpClump*).</summary>
+        /// <summary>CFileLoader::LoadAtomicFile2Return — 0x48D7C0 (loads a .dff → RpClump*).</summary>
         public static IntPtr LoadAtomicFile2Return(string file) => _LoadAtomicFile2Return(AllocAscii(file));
 
         /// <summary>CFileLoader::FindRelatedModelInfoCB — 0x48D810 (callback RpAtomic).</summary>
         public static IntPtr FindRelatedModelInfoCB(IntPtr atomic, IntPtr data) => _FindRelatedModelInfoCB(atomic, data);
 
-        /// <summary>CFileLoader::SetRelatedModelInfoCB — 0x48D690 (callback RpAtomic).</summary>
+        /// <summary>CFileLoader::SetRelatedModelInfoCB — 0x48D690 (RpAtomic callback).</summary>
         public static IntPtr SetRelatedModelInfoCB(IntPtr atomic, IntPtr data) => _SetRelatedModelInfoCB(atomic, data);
 
         /// <summary>CFileLoader::LoadLevel — 0x48D950.</summary>
@@ -146,7 +139,7 @@ namespace GTABridge.ViceCity
         /// <summary>CFileLoader::LoadObjectInstance — 0x48ABB0.</summary>
         public static void LoadObjectInstance(string line) => _LoadObjectInstance(AllocAscii(line));
 
-        /// <summary>CFileLoader::LoadCollisionModel — 0x48A3A0 (CColModel&amp; nativo).</summary>
+        /// <summary>CFileLoader::LoadCollisionModel — 0x48A3A0 (native CColModel&amp;).</summary>
         public static void LoadCollisionModel(IntPtr buf, IntPtr model, string modelname)
             => _LoadCollisionModel(buf, model, AllocAscii(modelname));
     }

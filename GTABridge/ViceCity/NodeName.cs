@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// NodeName wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Plugin de RenderWare que da nombre a los frames. Global <c>gPluginOffset</c> @ <b>0x77F470</b>
-    /// (verificado: <c>GetFrameNodeName</c> 0x580600 lee <c>[0x77F470]</c>).
+    /// NodeName wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// RenderWare plugin that names the frames. Global <c>gPluginOffset</c> @ <b>0x77F470</b>
+    /// (verified: <c>GetFrameNodeName</c> 0x580600 reads <c>[0x77F470]</c>).
     /// </summary>
     public static class NodeName
     {
@@ -29,9 +29,9 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _ObjectIntIntFn(IntPtr obj, int offsetInObject, int sizeInObject);
 
-        /// <summary>GetFrameNodeName — 0x580600 (devuelve char*).</summary>
+        /// <summary>GetFrameNodeName — 0x580600 (returns char*).</summary>
         public static IntPtr GetFrameNodeName(IntPtr frame) => Memory.CallFunction<_FramePtrFn>(0x580600)(frame);
-        /// <summary>GetFrameNodeName — 0x580600, como string.</summary>
+        /// <summary>GetFrameNodeName — 0x580600, as string.</summary>
         public static string GetFrameNodeNameStr(IntPtr frame) { IntPtr p = GetFrameNodeName(frame); return p != IntPtr.Zero ? Memory.ReadString(p.ToInt32(), 32) : null; }
         /// <summary>NodeNamePluginAttach — 0x580620 (RwBool).</summary>
         public static int NodeNamePluginAttach() => Memory.CallFunction<_VoidIntFn>(0x580620)();

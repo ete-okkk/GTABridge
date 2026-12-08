@@ -6,27 +6,27 @@ using GTABridge.ViceCity;
 namespace VCTrainer
 {
     /// <summary>
-    /// Mod de ejemplo "VCTrainer": un trainer con HUD propio que ejercita muchos
-    /// subsistemas del SDK ya wrappeados.
+    /// "VCTrainer" sample mod: a trainer with its own HUD that exercises many SDK subsystems
+    /// that are already wrapped.
     ///
-    /// <para><b>Teclas</b> (F1-F3 son replay en VC y F5-F11 las usan VCVehicleSpawner/VCTest):</para>
+    /// <para><b>Keys</b> (F1-F3 are replay in VC and F5-F11 are used by VCVehicleSpawner/VCTest):</para>
     /// <list type="bullet">
-    ///   <item><c>F12</c> — siguiente opción del menú</item>
-    ///   <item><c>F4</c> — ejecutar la opción seleccionada</item>
-    ///   <item><c>H</c> — mostrar / ocultar el HUD</item>
+    ///   <item><c>F12</c> — next menu option</item>
+    ///   <item><c>F4</c> — run the selected option</item>
+    ///   <item><c>H</c> — show / hide the HUD</item>
     /// </list>
     ///
-    /// <para><b>HUD</b>: se dibuja con <see cref="CFont"/> cada frame desde el evento
-    /// <see cref="GameEvents.Draw"/> (ruta validada en la Fase E, Bloque 5).</para>
+    /// <para><b>HUD</b>: drawn with <see cref="CFont"/> every frame from the
+    /// <see cref="GameEvents.Draw"/> event (path validated in Phase E, Block 5).</para>
     ///
-    /// <para>Subsistemas usados: <c>CClock</c>, <c>CWeather</c>, <c>CPed</c>/<c>CPlayerPed</c>,
-    /// <c>CPlayerInfo</c>, <c>CCamera</c>, <c>CWorld</c> (explosiones), <c>CRadar</c>, <c>CMatrix</c>,
-    /// <c>CFont</c>/<c>CRGBA</c> y el input del juego (<c>IsKeyJustPressed</c>).</para>
+    /// <para>Subsystems used: <c>CClock</c>, <c>CWeather</c>, <c>CPed</c>/<c>CPlayerPed</c>,
+    /// <c>CPlayerInfo</c>, <c>CCamera</c>, <c>CWorld</c> (explosions), <c>CRadar</c>, <c>CMatrix</c>,
+    /// <c>CFont</c>/<c>CRGBA</c> and game input (<c>IsKeyJustPressed</c>).</para>
     /// </summary>
     [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "F4,F12,H")]
     public class VCTrainer : VCPlugin
     {
-        /// <summary>Una opción del menú: nombre + acción.</summary>
+        /// <summary>A menu option: name + action.</summary>
         private sealed class Option
         {
             public readonly string Name;
@@ -34,45 +34,45 @@ namespace VCTrainer
             public Option(string name, Action run) { Name = name; Run = run; }
         }
 
-        /// <summary>Offset del vector "hacia delante" dentro de CMatrix (campo <c>up</c>).</summary>
+        /// <summary>Offset of the "forward" vector inside CMatrix (the <c>up</c> field).</summary>
         private const int ForwardOffset = 0x10;
 
         private readonly Option[] _options;
         private int _index;
 
-        // Estado de los "cheats" de tipo toggle.
+        // State of the toggle-style "cheats".
         private Weather _weather = Weather.Sunny;
 
-        // Colores del HUD (campos para poder pasarlos por 'ref' a los setters de CFont/CSprite2d).
-        // Paleta "Vice City": rosa/magenta + cian sobre morado oscuro.
-        private CRGBA _colTitle = new CRGBA(255, 90, 190, 255);   // rosa fuerte (titulo)
-        private CRGBA _colNormal = new CRGBA(236, 244, 255, 255); // blanco azulado
-        private CRGBA _colSel = new CRGBA(90, 240, 255, 255);     // cian (seleccion)
-        private CRGBA _colStatus = new CRGBA(255, 150, 215, 255); // rosa claro
+        // HUD colours (fields so they can be passed by 'ref' to the CFont/CSprite2d setters).
+        // "Vice City" palette: pink/magenta + cyan over dark purple.
+        private CRGBA _colTitle = new CRGBA(255, 90, 190, 255);   // hot pink (title)
+        private CRGBA _colNormal = new CRGBA(236, 244, 255, 255); // bluish white
+        private CRGBA _colSel = new CRGBA(90, 240, 255, 255);     // cyan (selection)
+        private CRGBA _colStatus = new CRGBA(255, 150, 215, 255); // light pink
         private CRGBA _colShadow = new CRGBA(0, 0, 0, 210);
-        private CRGBA _colPanel = new CRGBA(46, 4, 58, 200);      // morado oscuro (fondo)
-        private CRGBA _colBorder = new CRGBA(255, 40, 160, 235);  // rosa (borde exterior)
-        private CRGBA _colBorder2 = new CRGBA(90, 240, 255, 200); // cian (borde interior)
-        private CRGBA _colSelBar = new CRGBA(255, 40, 160, 130);  // rosa translucido (seleccion)
-        private CRGBA _colSep = new CRGBA(255, 40, 160, 180);     // rosa (separador)
+        private CRGBA _colPanel = new CRGBA(46, 4, 58, 200);      // dark purple (background)
+        private CRGBA _colBorder = new CRGBA(255, 40, 160, 235);  // pink (outer border)
+        private CRGBA _colBorder2 = new CRGBA(90, 240, 255, 200); // cyan (inner border)
+        private CRGBA _colSelBar = new CRGBA(255, 40, 160, 130);  // translucent pink (selection)
+        private CRGBA _colSep = new CRGBA(255, 40, 160, 180);     // pink (separator)
 
-        /// <summary>Altura de referencia del HUD de Vice City (RsGlobal se inicializa a 640x448).</summary>
+        /// <summary>Reference height of the Vice City HUD (RsGlobal is initialised to 640x448).</summary>
         private const float BaseHeight = 448f;
 
-        // Escala del HUD (multiplicada por H/448). Ajusta aquí el tamaño del panel/texto.
+        // HUD scale (multiplied by H/448). Adjust the panel/text size here.
         private const float HudScaleX = 0.34f;
         private const float HudScaleY = 0.70f;
-        private const float HudPad = 9f;     // padding del panel (x H/448)
-        private const float HudLineH = 13f;  // alto de linea (x H/448)
+        private const float HudPad = 9f;     // panel padding (x H/448)
+        private const float HudLineH = 13f;  // line height (x H/448)
 
         private bool _hudLoggedOnce;
         private bool _hudVisible = true;
 
         // =====================================================================
-        //  Cache del HUD
-        //  El HUD se dibuja desde el evento Draw, en el hilo del juego: cada string que se
-        //  construye por frame es basura que el GC recoge a mitad de frame. Solo cambia al
-        //  cambiar de opcion (F12), de resolucion o de un valor del estado, asi que se cachea.
+        //  HUD cache
+        //  The HUD is drawn from the Draw event, on the game thread: every string built per
+        //  frame is garbage that the GC collects mid-frame. It only changes when the option
+        //  (F12), the resolution or a state value changes, so it is cached.
         // =====================================================================
         private static readonly string Title =
             "[ VCTRAINER ]   F12 = next   F4 = run   H = hide";
@@ -112,7 +112,7 @@ namespace VCTrainer
             _optionLines = new string[_options.Length];
 
             GameTicking += Tick;
-            GameEvents.Draw += OnDraw; // HUD por frame
+            GameEvents.Draw += OnDraw; // per-frame HUD
 
             Console.WriteLine("[VCTrainer] F12 = next | F4 = run | H = show/hide HUD");
         }
@@ -147,7 +147,7 @@ namespace VCTrainer
         }
 
         // =====================================================================
-        //  Acciones (cada una ejercita un subsistema distinto del SDK)
+        //  Actions (each one exercises a different SDK subsystem)
         // =====================================================================
 
         private void OpTime()
@@ -208,8 +208,8 @@ namespace VCTrainer
 
         private void OpCamShake()
         {
-            // CamShake escala la sacudida segun la DISTANCIA al punto (x,y,z): hay que pasar una
-            // posicion cercana (la del jugador), no el origen.
+            // CamShake scales the shake according to the DISTANCE to the point (x,y,z): you must pass a
+            // nearby position (the player's), not the origin.
             CPed ped = CPed.FindPlayerPed();
             float x = 0f, y = 0f, z = 0f;
             if (ped != null)
@@ -233,8 +233,8 @@ namespace VCTrainer
             pos.X += fwd.X * 6f;
             pos.Y += fwd.Y * 6f;
 
-            // ADD_EXPLOSION (opcode 0x20C) crea una explosion VISIBLE en el punto. CWorld::TriggerExplosion
-            // solo afecta a entidades dentro del radio (en una calle vacia no se ve nada).
+            // ADD_EXPLOSION (opcode 0x20C) creates a VISIBLE explosion at the point. CWorld::TriggerExplosion
+            // only affects entities inside the radius (on an empty street nothing is seen).
             Scripting.Invoke((short)ScriptCommands.ADD_EXPLOSION, pos.X, pos.Y, pos.Z, 0);
             Console.WriteLine($"[VCTrainer]   explosion @ ({pos.X:0},{pos.Y:0},{pos.Z:0})");
         }
@@ -244,8 +244,8 @@ namespace VCTrainer
             CPed ped = CPed.FindPlayerPed();
             if (ped == null) return;
             CVector pos = ped.Placement.pos;
-            // SetCoordBlip asigna un tRadarTrace persistente (visible en radar/mapa);
-            // ShowRadarMarker solo dibuja un marcador de mundo.
+            // SetCoordBlip assigns a persistent tRadarTrace (visible on radar/map);
+            // ShowRadarMarker only draws a world marker.
             int idx = CRadar.SetCoordBlip(eBlipType.BLIP_COORD, pos,
                 (uint)eBlipColour.BLIP_COLOUR_YELLOW, eBlipDisplay.BLIP_DISPLAY_BOTH);
             Console.WriteLine($"[VCTrainer]   blip idx={idx} @ ({pos.X:0},{pos.Y:0})");
@@ -270,27 +270,27 @@ namespace VCTrainer
         }
 
         // =====================================================================
-        //  HUD (se dibuja cada frame desde el evento Draw)
+        //  HUD (drawn every frame from the Draw event)
         //
-        //  Estilo "GTA Vice City": panel centrado en pantalla, con fondo y borde
-        //  dorado, y la fuente HEADING (FONT_HEADING) para los titulos.
+        //  "GTA Vice City" style: panel centred on screen, with background and golden
+        //  border, and the HEADING font (FONT_HEADING) for the titles.
         //
-        //  Geometria: el HUD de VC vive en un espacio de 640x448 (RsGlobal). Se lee
-        //  la resolucion real (CScreen.MaximumWidth/Height) y se escala todo por
-        //  'H / 448' para que el tamano sea proporcional a la resolucion.
+        //  Geometry: the VC HUD lives in a 640x448 space (RsGlobal). The real resolution
+        //  (CScreen.MaximumWidth/Height) is read and everything is scaled by
+        //  'H / 448' so the size is proportional to the resolution.
         // =====================================================================
 
         private void OnDraw()
         {
-            if (!_hudVisible) return; // H = mostrar/ocultar
+            if (!_hudVisible) return; // H = show/hide
             try
             {
                 float w = CScreen.MaximumWidth;
                 float h = CScreen.MaximumHeight;
-                if (w < 64f || h < 64f) { w = 640f; h = 448f; } // fallback seguro
-                float s = h / BaseHeight;                       // factor de resolucion
+                if (w < 64f || h < 64f) { w = 640f; h = 448f; } // safe fallback
+                float s = h / BaseHeight;                       // resolution factor
 
-                // --- fuente HEADING (la de los titulos de GTA VC) ---
+                // --- HEADING font (the one for GTA VC titles) ---
                 CFont.SetFontStyle((short)eFontStyle.FONT_HEADING);
                 CFont.SetPropOn();
                 CFont.SetJustifyOff();
@@ -325,23 +325,23 @@ namespace VCTrainer
                         $"scale {s:0.###}, text {contentW:0}, panel {panelX:0}+{panelW:0}");
                 }
 
-                // --- panel: doble borde (rosa + cian) + fondo (morado) ---
-                float bt = Math.Max(2f, 2f * s); // grosor del borde
+                // --- panel: double border (pink + cyan) + background (purple) ---
+                float bt = Math.Max(2f, 2f * s); // border thickness
                 CRect outer = new CRect(panelX, panelY, panelX + panelW, panelY + panelH);
                 CRect mid = new CRect(panelX + bt, panelY + bt, panelX + panelW - bt, panelY + panelH - bt);
                 CRect inner = new CRect(panelX + bt * 2f, panelY + bt * 2f, panelX + panelW - bt * 2f, panelY + panelH - bt * 2f);
-                CSprite2d.DrawRect(ref outer, ref _colBorder);   // rosa
-                CSprite2d.DrawRect(ref mid, ref _colBorder2);    // cian
-                CSprite2d.DrawRect(ref inner, ref _colPanel);    // fondo morado
+                CSprite2d.DrawRect(ref outer, ref _colBorder);   // pink
+                CSprite2d.DrawRect(ref mid, ref _colBorder2);    // cyan
+                CSprite2d.DrawRect(ref inner, ref _colPanel);    // purple background
 
-                // --- titulo (centrado) ---
+                // --- title (centred) ---
                 CFont.SetColor(ref _colTitle);
                 DrawCentered(title, panelY + pad, w);
 
                 float sepY = panelY + pad + lineH * 1.35f;
                 DrawSeparator(panelX + pad * 0.5f, panelX + panelW - pad * 0.5f, sepY, s);
 
-                // --- opciones ---
+                // --- options ---
                 float y = sepY + lineH * 0.55f;
                 for (int i = 0; i < n; i++)
                 {
@@ -363,7 +363,7 @@ namespace VCTrainer
                     y += lineH;
                 }
 
-                // --- separador + estado (centrado) ---
+                // --- separator + status (centred) ---
                 float sepY2 = y + lineH * 0.15f;
                 DrawSeparator(panelX + pad * 0.5f, panelX + panelW - pad * 0.5f, sepY2, s);
 
@@ -372,7 +372,7 @@ namespace VCTrainer
             }
             catch
             {
-                // El HUD es opcional; nunca debe tumbar el frame de dibujado del juego.
+                // The HUD is optional; it must never bring down the game's draw frame.
             }
         }
 
@@ -415,11 +415,11 @@ namespace VCTrainer
             _layoutPad = HudPad * s;
             _layoutLineH = HudLineH * s;
 
-            // altura = pad + titulo + separador + n opciones + separador + estado + pad
+            // height = pad + title + separator + n options + separator + status + pad
             _layoutPanelH = _layoutPad * 2f + _layoutLineH * (n + 4);
             _layoutPanelY = (h - _layoutPanelH) * 0.5f;
 
-            // ancho = el texto mas largo + padding
+            // width = the longest text + padding
             float contentW = TextWidth(Title);
             for (int i = 0; i < n; i++)
                 contentW = Math.Max(contentW, TextWidth(_optionLines[i]));
@@ -430,11 +430,11 @@ namespace VCTrainer
             _layoutPanelX = (w - _layoutPanelW) * 0.5f;
         }
 
-        /// <summary>Ancho del texto en el espacio del HUD (CFont::GetStringWidth).</summary>
+        /// <summary>Text width in HUD space (CFont::GetStringWidth).</summary>
         private static float TextWidth(string text)
         {
-            // OJO: el 2º argumento debe ser TRUE; con FALSE GetStringWidth (0x550650) se detiene
-            // en el primer espacio (mide solo la primera palabra) -> panel demasiado estrecho.
+            // WARNING: the 2nd argument must be TRUE; with FALSE GetStringWidth (0x550650) stops
+            // at the first space (it measures only the first word) -> panel too narrow.
             float w = CFont.GetStringWidth(text, true);
             return w > 0f ? w : 0f;
         }

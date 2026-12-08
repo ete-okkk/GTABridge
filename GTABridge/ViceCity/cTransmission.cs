@@ -4,13 +4,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// cTransmission wrapper (Vice City 1.0 EN). Size: <b>0x60</b>.
-    /// Layout y direcciones verificados contra plugin-sdk (cTransmission.h/.cpp).
-    /// </summary>
+    /// <summary>cTransmission wrapper (Vice City 1.0 EN). Size: 0x60 . Layout and addresses verified against plugin-sdk (cTransmission.h/.cpp).</summary>
     public class cTransmission
     {
-        /// <summary>sizeof(cTransmission) nativo.</summary>
+        /// <summary>native sizeof(cTransmission).</summary>
         public const uint _Size = 0x60;
 
         public int BaseAddress;
@@ -30,16 +27,16 @@ namespace GTABridge.ViceCity
         private const int m_fMinGearVelocityOffset = 0x58;
         private const int m_fCurrentSpeedOffset = 0x5C;
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int CalculateDriveAccelerationAddr = 0x5B2E20;
         private const int CalculateGearForSimpleCarAddr = 0x5B2DC0;
         private const int InitGearRatiosAddr = 0x5B3120;
         private const int ConstructorAddr = 0x5B3240;
 
-        /// <summary>Número de marchas físicas del array.</summary>
+        /// <summary>Number of physical gears in the array.</summary>
         public const int NumGears = 6;
 
-        // --- Campos ---
+        // --- Fields ---
         public tTransmissionGear GetGear(int i)
             => Memory.ReadStruct<tTransmissionGear>(BaseAddress + m_aGearsOffset + i * (int)tTransmissionGear._Size);
 
@@ -100,7 +97,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fCurrentSpeedOffset, value);
         }
 
-        // --- Métodos ---
+        // --- Methods ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate float _CalcDriveAccelFn(IntPtr _this, ref float gasPedal, ref byte currentGear,
                                                  ref float arg2, ref float arg3,
@@ -128,7 +125,7 @@ namespace GTABridge.ViceCity
         /// <summary>cTransmission::InitGearRatios — 0x5B3120.</summary>
         public void InitGearRatios() => _InitGearRatios((IntPtr)BaseAddress);
 
-        /// <summary>cTransmission::cTransmission — 0x5B3240 (constructor sobre memoria ya asignada).</summary>
+        /// <summary>cTransmission::cTransmission — 0x5B3240 (constructor over already-allocated memory).</summary>
         public void Construct() => _Constructor((IntPtr)BaseAddress);
     }
 }

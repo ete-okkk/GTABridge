@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipo de luces de un vehículo (plugin-sdk eVehicleLightsSize).</summary>
+    /// <summary>Vehicle lights type (plugin-sdk eVehicleLightsSize).</summary>
     public enum eVehicleLightsSize : byte
     {
         LIGHTS_LONG = 0,
@@ -14,8 +14,8 @@ namespace GTABridge.ViceCity
 
     /// <summary>
     /// tHandlingData wrapper (Vice City 1.0 EN). Size: <b>0xDC</b>.
-    /// Layout verificado contra plugin-sdk (tHandlingData.h). Es un <c>class</c> (no struct)
-    /// porque embebe un <see cref="cTransmission"/>, que es una clase con métodos nativos.
+    /// Layout verified against plugin-sdk (tHandlingData.h). It is a <c>class</c> (not struct)
+    /// because it embeds a <see cref="cTransmission"/>, which is a class with native methods.
     /// </summary>
     public class tHandlingData
     {
@@ -80,7 +80,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + 0x30, value);
         }
 
-        /// <summary>Sub-bloque de transmisión @ 0x34 (tamaño 0x60).</summary>
+        /// <summary>Transmission sub-block @ 0x34 (size 0x60).</summary>
         public cTransmission TransmissionData => new cTransmission(BaseAddress + 0x34);
 
         public float BrakeDeceleration

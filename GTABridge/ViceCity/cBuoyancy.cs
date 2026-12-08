@@ -6,8 +6,8 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// cBuoyancy wrapper (Vice City 1.0 EN). Size: <b>0xCC</b>.
     /// <para>
-    /// Simulación de flotabilidad/boya para vehículos y objetos que caen al agua. Singleton global
-    /// <c>mod_Buoyancy</c> @ <b>0x978940</b>. Layout y direcciones verificados contra plugin-sdk
+    /// Buoyancy simulation for vehicles and objects that fall into the water. Global singleton
+    /// <c>mod_Buoyancy</c> @ <b>0x978940</b>. Layout and addresses verified against plugin-sdk
     /// (cBuoyancy.h/.cpp).
     /// </para>
     /// </summary>
@@ -15,7 +15,7 @@ namespace GTABridge.ViceCity
     {
         public const int _Size = 0xCC;
 
-        /// <summary>Singleton global <c>mod_Buoyancy</c> @ 0x978940.</summary>
+        /// <summary>Global singleton <c>mod_Buoyancy</c> @ 0x978940.</summary>
         public const int InstanceAddress = 0x978940;
         public static cBuoyancy Instance => new cBuoyancy(InstanceAddress);
 
@@ -52,7 +52,7 @@ namespace GTABridge.ViceCity
 
         /// <summary>
         /// cBuoyancy::ProcessBuoyancy — 0x5AAC90 (thiscall).
-        /// <paramref name="point"/> e <paramref name="impulse"/> son punteros a <see cref="CVector"/> (pueden ser nulos).
+        /// <paramref name="point"/> and <paramref name="impulse"/> are pointers to <see cref="CVector"/> (they may be null).
         /// </summary>
         public bool ProcessBuoyancy(CPhysical phys, float buoyancy, IntPtr point, IntPtr impulse)
             => Memory.CallFunction<_ProcessBuoyancyFn>(0x5AAC90)((IntPtr)BaseAddress, phys != null ? (IntPtr)phys.BaseAddress : IntPtr.Zero, buoyancy, point, impulse);

@@ -171,7 +171,7 @@ namespace GTABridge.Studio
             {
                 _wired = true;
 
-                // SplitterDistance necesita un tamano real; se fija al mostrarse.
+                // SplitterDistance needs a real size; it is set when shown.
                 Shown += (s, e) => _split.SplitterDistance = Math.Max(200, (int)(_split.Height * 0.55));
                 FormClosing += OnFormClosing;
             }
@@ -234,7 +234,7 @@ namespace GTABridge.Studio
             }
         }
 
-        /// <summary>Aplica idioma y tema guardados; reconstruye la ventana si cambia el idioma.</summary>
+        /// <summary>Applies the saved language and theme; rebuilds the window if the language changes.</summary>
         private void ApplySettingsToUi()
         {
             Localization.Current = _state.Settings.Language;
@@ -248,12 +248,12 @@ namespace GTABridge.Studio
         }
 
         /// <summary>
-        /// Vuelve a construir la ventana con el idioma activo. Los controles se recrean y los
-        /// manejadores se enganchan de nuevo en <see cref="BuildUi"/>; el estado no se toca.
+        /// Rebuilds the window with the active language. Controls are recreated and the
+        /// handlers are wired again in <see cref="BuildUi"/>; state is not touched.
         /// </summary>
         private void RebuildUi()
         {
-            // BuildUi vuelve a fijar el tamano; se conserva el que tenia la ventana.
+            // BuildUi sets the size again; the window's own size is preserved.
             Rectangle bounds = Bounds;
 
             SuspendLayout();
@@ -467,9 +467,9 @@ namespace GTABridge.Studio
 
         private void OnAddExisting(object sender, EventArgs e)
         {
-            // El menu se crea una sola vez y no se libera al cerrarse: si se hace Dispose en
-            // Closed, WinForms sigue cerrando el desplegable y peta con ObjectDisposedException
-            // (System.Windows.Forms 9+). Ver docs/studio.md §8.1.
+            // The menu is created once and is not released when it closes: if it is disposed in
+            // Closed, WinForms keeps closing the drop-down and crashes with ObjectDisposedException
+            // (System.Windows.Forms 9+). See docs/studio.md §8.1.
             if (_addExistingMenu == null)
             {
                 _addExistingMenu = new ContextMenuStrip();
@@ -780,7 +780,7 @@ namespace GTABridge.Studio
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                 {
-                    // La vista previa del tema se aplico al dialogo; la ventana vuelve al suyo.
+                    // The theme preview was applied to the dialog; the window goes back to its own.
                     ThemeManager.Apply(this, _state.Settings.Theme);
                     return;
                 }
@@ -799,8 +799,8 @@ namespace GTABridge.Studio
         }
 
         /// <summary>
-        /// Comprueba la ultima version publicada de GTABridge.VC en nuget.org. En segundo plano
-        /// solo pinta el aviso en la barra; a mano abre el dialogo y ofrece la pagina del paquete.
+        /// Checks the latest published version of GTABridge.VC on nuget.org. In the background it
+        /// only paints the notice on the bar; manually it opens the dialog and offers the package page.
         /// </summary>
         private async Task CheckUpdatesAsync(bool manual)
         {
@@ -864,7 +864,7 @@ namespace GTABridge.Studio
                 OpenPackagePage();
         }
 
-        /// <summary>Mayor version exacta conocida entre los proyectos y el historial.</summary>
+        /// <summary>Highest exact version known across the projects and the history.</summary>
         private string KnownPinnedVersion()
         {
             var versions = new List<string>();
@@ -904,7 +904,7 @@ namespace GTABridge.Studio
             }
             catch (Exception)
             {
-                // Sin navegador asociado no hay nada mas que hacer.
+                // Without an associated browser there is nothing else to do.
             }
         }
 

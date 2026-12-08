@@ -4,8 +4,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CPointLight wrapper (Vice City 1.0 EN). Size: <b>0x2C</b>. Data-only
-    /// (plugin-sdk lo marca PLUGIN_NO_DEFAULT_CONSTRUCTION).
-    /// Layout verificado contra plugin-sdk (CPointLight.h).
+    /// (plugin-sdk marks it PLUGIN_NO_DEFAULT_CONSTRUCTION).
+    /// Layout verified against plugin-sdk (CPointLight.h).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CPointLight

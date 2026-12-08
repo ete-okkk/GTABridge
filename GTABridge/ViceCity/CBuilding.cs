@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CBuilding wrapper (Vice City 1.0 EN). Size: <b>0x64</b> (extiende CEntity).
-    /// Direcciones verificadas contra plugin-sdk (CBuilding.h/.cpp) y el binario
-    /// (<c>operator new</c> 0x407E10 usa el pool de buildings @0x97F240).
+    /// CBuilding wrapper (Vice City 1.0 EN). Size: <b>0x64</b> (extends CEntity).
+    /// Addresses verified against plugin-sdk (CBuilding.h/.cpp) and the binary
+    /// (<c>operator new</c> 0x407E10 uses the buildings pool @0x97F240).
     /// </summary>
     public class CBuilding : CEntity
     {
@@ -20,7 +20,7 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisIntFn(IntPtr _this, int modelIndex);
 
-        /// <summary>CBuilding::GetIsATreadable — vtable[17] (devuelve CTreadable* o null).</summary>
+        /// <summary>CBuilding::GetIsATreadable — vtable[17] (returns a CTreadable* or null).</summary>
         public IntPtr GetIsATreadable() => Memory.CallVirtualFunction<_ThisPtrFn>(BaseAddress, 17)((IntPtr)BaseAddress);
 
         /// <summary>CBuilding::ReplaceWithNewModel — 0x407DB0.</summary>

@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CDarkel wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// "Kill frenzies" (matanzas cronometradas). Direcciones verificadas contra plugin-sdk (CDarkel.h/.cpp)
-    /// y el binario (<c>FrenzyOnGoing</c> 0x429FC0 / <c>Update</c> 0x42A650 leen <c>Status</c>@0xA10A72).
+    /// CDarkel wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// "Kill frenzies" (timed killing sprees). Addresses verified against plugin-sdk (CDarkel.h/.cpp)
+    /// and the binary (<c>FrenzyOnGoing</c> 0x429FC0 / <c>Update</c> 0x42A650 read <c>Status</c>@0xA10A72).
     /// </summary>
     public static class CDarkel
     {
@@ -48,7 +48,7 @@ namespace GTABridge.ViceCity
         public static bool StandardSoundAndMessages { get => Memory.Read1bBool(StandardSoundAndMessagesAddress); set => Memory.Write1bBool(StandardSoundAndMessagesAddress, value); }
         public static sbyte NeedHeadShot { get => (sbyte)Memory.ReadByte(NeedHeadShotAddress); set => Memory.WriteByte(NeedHeadShotAddress, (byte)value); }
 
-        // ---- Métodos (cdecl) ----
+        // ---- Methods (cdecl) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

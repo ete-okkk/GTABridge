@@ -1,30 +1,30 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Publica GTABridge Studio y deja el zip listo para el release.
+    Publishes GTABridge Studio and leaves the zip ready for the release.
 
 .DESCRIPTION
-    Compila Studio en Release (framework-dependent, win-x64), lo publica en una carpeta
-    temporal, anade README/LICENSE y genera:
+    Builds Studio in Release (framework-dependent, win-x64), publishes it into a temporary
+    folder, adds README/LICENSE and generates:
 
       artifacts\GTABridge.Studio-<version>.zip
 
-    La version por defecto es la del .csproj de Studio, independiente de la del SDK.
+    The default version is the one from the Studio .csproj, independent of the SDK one.
 
 .PARAMETER Configuration
-    Debug o Release. Por defecto Release.
+    Debug or Release. Release by default.
 
 .PARAMETER Output
-    Carpeta de artefactos (relativa a la raiz del repo). Por defecto artifacts.
+    Artifacts folder (relative to the repo root). artifacts by default.
 
 .PARAMETER Version
-    Version a publicar. Por defecto la del .csproj.
+    Version to publish. The .csproj one by default.
 
 .PARAMETER Release
-    Crea el tag anotado studio-v<version>. No publica nada sin -Publish.
+    Creates the annotated tag studio-v<version>. Publishes nothing without -Publish.
 
 .PARAMETER Publish
-    Con -Release: sube el tag y crea la release de GitHub (studio-v<version>) con el zip.
+    With -Release: pushes the tag and creates the GitHub release (studio-v<version>) with the zip.
 
 .EXAMPLE
     .\pack-studio.ps1
@@ -47,23 +47,23 @@ Push-Location $root
 try {
     $project = Join-Path $root "tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj"
     if (-not (Test-Path -LiteralPath $project)) {
-        throw "No existe $project"
+        throw "$project does not exist"
     }
 
     if (-not $Version) {
         [xml]$projectXml = Get-Content -LiteralPath $project
         $versionNode = $projectXml.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1
         if (-not $versionNode) {
-            throw "El .csproj de Studio no declara <Version>; pasa -Version."
+            throw "The Studio .csproj does not declare <Version>; pass -Version."
         }
         $Version = $versionNode.Version
     }
 
     if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z\.\-]+)?$') {
-        throw "Version '$Version' no parece una version (se espera X.Y.Z o X.Y.Z-sufijo)."
+        throw "Version '$Version' does not look like a version (expected X.Y.Z or X.Y.Z-suffix)."
     }
 
-    Write-Host "[studio] publicando $Version ($Configuration)" -ForegroundColor Cyan
+    Write-Host "[studio] publishing $Version ($Configuration)" -ForegroundColor Cyan
     $outDir = Join-Path $root $Output
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
@@ -75,7 +75,7 @@ try {
     dotnet publish $project -c $Configuration -r win-x64 --self-contained false `
         -p:Version=$Version -o $stage --nologo -v:minimal
     if ($LASTEXITCODE -ne 0) {
-        throw "dotnet publish fallo ($LASTEXITCODE)"
+        throw "dotnet publish failed ($LASTEXITCODE)"
     }
 
     foreach ($doc in @("LICENSE", "THIRD-PARTY.md")) {
@@ -104,33 +104,33 @@ try {
     if ($Release) {
         $tag = "studio-v$Version"
         if (git rev-parse --verify --quiet "refs/tags/$tag") {
-            throw "El tag $tag ya existe."
+            throw "Tag $tag already exists."
         }
 
         git tag -a $tag -m "GTABridge Studio $Version"
         if ($LASTEXITCODE -ne 0) {
-            throw "git tag fallo."
+            throw "git tag failed."
         }
-        Write-Host "  creado $tag (se publica con -Publish o con: git push origin $tag)"
+        Write-Host "  created $tag (published with -Publish or with: git push origin $tag)"
 
         if ($Publish) {
             if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-                throw "gh no esta instalado: crea la release a mano y adjunta $zip."
+                throw "gh is not installed: create the release by hand and attach $zip."
             }
 
             git push origin $tag
             if ($LASTEXITCODE -ne 0) {
-                throw "git push del tag fallo."
+                throw "git push of the tag failed."
             }
 
             gh release create $tag $zip --title "GTABridge Studio $Version" --generate-notes
             if ($LASTEXITCODE -ne 0) {
-                throw "gh release create fallo."
+                throw "gh release create failed."
             }
         }
     }
     elseif ($Publish) {
-        throw "-Publish necesita -Release."
+        throw "-Publish needs -Release."
     }
 
     Write-Host ""

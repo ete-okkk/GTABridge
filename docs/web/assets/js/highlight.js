@@ -28,13 +28,13 @@
       var c = src[i];
       var c2 = src.substr(i, 2);
 
-      // Comentario de bloque
+      // Block comment
       if (c2 === '/*') {
         var j = src.indexOf('*/', i + 2);
         j = (j < 0) ? n : j + 2;
         out += span('com', src.slice(i, j)); i = j; continue;
       }
-      // Comentario de línea
+      // Line comment
       if (c2 === '//') {
         var j = src.indexOf('\n', i);
         j = (j < 0) ? n : j;
@@ -59,7 +59,7 @@
         }
         out += span('str', src.slice(i, j)); i = j; continue;
       }
-      // Carácter
+      // Character literal
       if (c === "'") {
         var j = i + 1;
         while (j < n) {
@@ -69,7 +69,7 @@
         }
         out += span('str', src.slice(i, j)); i = j; continue;
       }
-      // Número (hex o decimal)
+      // Number (hex or decimal)
       if (c >= '0' && c <= '9') {
         var m = /^(0[xX][0-9a-fA-F]+|[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?[fFdDmMuUlL]*)/.exec(src.slice(i));
         out += span('num', m[0]); i += m[0].length; continue;
@@ -95,7 +95,7 @@
     var nodes = (root || document).querySelectorAll('pre.code > code[data-lang="csharp"]');
     for (var k = 0; k < nodes.length; k++) {
       var el = nodes[k];
-      // Evita re-resaltar si ya se hizo.
+      // Skip re-highlighting if it was already done.
       if (el.getAttribute('data-hl') === '1') continue;
       el.innerHTML = highlight(el.textContent);
       el.setAttribute('data-hl', '1');

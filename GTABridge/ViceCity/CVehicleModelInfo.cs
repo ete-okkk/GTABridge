@@ -4,20 +4,16 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CVehicleModelInfo wrapper (Vice City 1.0 EN). Size: 0x174.
-    /// Offsets verificados contra plugin-sdk (CVehicleModelInfo.h) y direcciones de
-    /// métodos/globales contra CVehicleModelInfo.cpp (10en).
-    /// </summary>
+    /// <summary>CVehicleModelInfo wrapper (Vice City 1.0 EN). Size: 0x174. Offsets verified against plugin-sdk (CVehicleModelInfo.h) and method/global addresses against CVehicleModelInfo.cpp (10en).</summary>
     public class CVehicleModelInfo : CClumpModelInfo
     {
-        /// <summary>sizeof(CVehicleModelInfo) nativo.</summary>
+        /// <summary>Native sizeof(CVehicleModelInfo).</summary>
         public new const int Size = 0x174;
 
         public CVehicleModelInfo(IntPtr address) : base(address) { }
         public CVehicleModelInfo(int address) : base(address) { }
 
-        // --- Direcciones de métodos (VC 1.0 EN) ---
+        // --- Method addresses (VC 1.0 EN) ---
         private const int AvoidSameVehicleColourAddr = 0x579090;   // thiscall
         private const int ChooseComponentAddr = 0x579670;          // thiscall
         private const int ChooseSecondComponentAddr = 0x5794F0;    // thiscall
@@ -67,7 +63,7 @@ namespace GTABridge.ViceCity
         private static readonly _VoidFn Call_LoadEnvironmentMaps = Memory.CallFunction<_VoidFn>(LoadEnvironmentMapsAddr);
         private static readonly _VoidFn Call_ShutdownEnvironmentMaps = Memory.CallFunction<_VoidFn>(ShutdownEnvironmentMapsAddr);
 
-        // --- Globales estáticas (VC 1.0 EN) ---
+        // --- Static globals (VC 1.0 EN) ---
         private const int ms_colourTextureTableAddr = 0x939228;
         private const int ms_compsToUseAddr = 0x699538;
         private const int ms_compsUsedAddr = 0xA10A70;
@@ -80,7 +76,7 @@ namespace GTABridge.ViceCity
         public static IntPtr EnvironmentMaps => (IntPtr)Memory.ReadInt32(ms_pEnvironmentMapsAddr);
         public static IntPtr VehicleDescs => (IntPtr)Memory.ReadInt32(ms_vehicleDescsAddr);
 
-        // --- Métodos ---
+        // --- Methods ---
         public void AvoidSameVehicleColour(IntPtr prim, IntPtr sec) => Call_AvoidSameVehicleColour((IntPtr)BaseAddress, prim, sec);
         public int ChooseComponent() => Call_ChooseComponent((IntPtr)BaseAddress);
         public int ChooseSecondComponent() => Call_ChooseSecondComponent((IntPtr)BaseAddress);
@@ -96,7 +92,7 @@ namespace GTABridge.ViceCity
         public static void LoadEnvironmentMaps() => Call_LoadEnvironmentMaps();
         public static void ShutdownEnvironmentMaps() => Call_ShutdownEnvironmentMaps();
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_nLastPrimaryColorOffset = 0x30;
         private const int m_nLastSecondaryColorOffset = 0x31;
         private const int m_szGameNameOffset = 0x32;        // char[10]
@@ -117,7 +113,7 @@ namespace GTABridge.ViceCity
         private const int m_nCurrentSecondaryColorOffset = 0x157;
         private const int m_pszAnimNameOffset = 0x170;
 
-        /// <summary>Último color primario (m_nLastPrimaryColor).</summary>
+        /// <summary>Last primary colour (m_nLastPrimaryColor).</summary>
         public sbyte LastPrimaryColor
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -126,7 +122,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteSByte(BaseAddress + m_nLastPrimaryColorOffset, value);
         }
 
-        /// <summary>Último color secundario (m_nLastSecondaryColor).</summary>
+        /// <summary>Last secondary colour (m_nLastSecondaryColor).</summary>
         public sbyte LastSecondaryColor
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -135,14 +131,14 @@ namespace GTABridge.ViceCity
             set => Memory.WriteSByte(BaseAddress + m_nLastSecondaryColorOffset, value);
         }
 
-        /// <summary>Nombre de juego del vehículo (m_szGameName, char[10]).</summary>
+        /// <summary>Game name of the vehicle (m_szGameName, char[10]).</summary>
         public string GameName
         {
             get => Memory.ReadString(BaseAddress + m_szGameNameOffset, 10);
             set => Memory.WriteString(BaseAddress + m_szGameNameOffset, value, 10);
         }
 
-        /// <summary>Tipo de vehículo (m_nVehicleType).</summary>
+        /// <summary>Vehicle type (m_nVehicleType).</summary>
         public eVehicleType VehicleType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -151,7 +147,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nVehicleTypeOffset, (int)value);
         }
 
-        /// <summary>Tamaño de rueda (m_fWheelSize).</summary>
+        /// <summary>Wheel size (m_fWheelSize).</summary>
         public float WheelSize
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -160,7 +156,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fWheelSizeOffset, value);
         }
 
-        /// <summary>Modelo de rueda (m_nWheelModelIndex).</summary>
+        /// <summary>Wheel model (m_nWheelModelIndex).</summary>
         public short WheelModelIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -169,7 +165,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_nWheelModelIndexOffset, value);
         }
 
-        /// <summary>ID de handling (m_nHandlingId).</summary>
+        /// <summary>Handling ID (m_nHandlingId).</summary>
         public short HandlingId
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -178,7 +174,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_nHandlingIdOffset, value);
         }
 
-        /// <summary>Número de puertas (m_nNumDoors).</summary>
+        /// <summary>Number of doors (m_nNumDoors).</summary>
         public byte NumDoors
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -187,7 +183,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nNumDoorsOffset, value);
         }
 
-        /// <summary>Clase de vehículo (m_nVehicleClass).</summary>
+        /// <summary>Vehicle class (m_nVehicleClass).</summary>
         public byte VehicleClass
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -196,7 +192,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nVehicleClassOffset, value);
         }
 
-        /// <summary>Nivel (m_nLvl).</summary>
+        /// <summary>Level (m_nLvl).</summary>
         public byte Lvl
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -205,7 +201,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nLvlOffset, value);
         }
 
-        /// <summary>Número de extras (m_nNumExtras).</summary>
+        /// <summary>Number of extras (m_nNumExtras).</summary>
         public byte NumExtras
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -214,7 +210,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nNumExtrasOffset, value);
         }
 
-        /// <summary>Frecuencia de radio (m_nFrq).</summary>
+        /// <summary>Radio frequency (m_nFrq).</summary>
         public ushort Frq
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -223,7 +219,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt16(BaseAddress + m_nFrqOffset, value);
         }
 
-        /// <summary>Reglas de componentes (m_nCompRules, bitfield uint).</summary>
+        /// <summary>Component rules (m_nCompRules, uint bitfield).</summary>
         public uint CompRules
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -232,7 +228,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nCompRulesOffset, value);
         }
 
-        /// <summary>Ángulo de dirección de moto (m_fBikeSteerAngle).</summary>
+        /// <summary>Bike steering angle (m_fBikeSteerAngle).</summary>
         public float BikeSteerAngle
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -241,7 +237,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fBikeSteerAngleOffset, value);
         }
 
-        /// <summary>Número de variaciones de color (m_nNumColorVariations).</summary>
+        /// <summary>Number of colour variations (m_nNumColorVariations).</summary>
         public byte NumColorVariations
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -250,7 +246,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nNumColorVariationsOffset, value);
         }
 
-        /// <summary>Última variación de color (m_nLastColorVariation).</summary>
+        /// <summary>Last colour variation (m_nLastColorVariation).</summary>
         public byte LastColorVariation
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -259,7 +255,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nLastColorVariationOffset, value);
         }
 
-        /// <summary>Color primario actual (m_nCurrentPrimaryColor).</summary>
+        /// <summary>Current primary colour (m_nCurrentPrimaryColor).</summary>
         public byte CurrentPrimaryColor
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -268,7 +264,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nCurrentPrimaryColorOffset, value);
         }
 
-        /// <summary>Color secundario actual (m_nCurrentSecondaryColor).</summary>
+        /// <summary>Current secondary colour (m_nCurrentSecondaryColor).</summary>
         public byte CurrentSecondaryColor
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -277,7 +273,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nCurrentSecondaryColorOffset, value);
         }
 
-        /// <summary>Puntero al nombre de animación (m_pszAnimName).</summary>
+        /// <summary>Pointer to the animation name (m_pszAnimName).</summary>
         public IntPtr AnimName
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

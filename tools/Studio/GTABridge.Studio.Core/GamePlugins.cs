@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Plugin desplegado en <c>&lt;juego&gt;\GTABridge</c> (activo o renombrado a .disabled).</summary>
+    /// <summary>Plugin deployed in <c>&lt;game&gt;\GTABridge</c> (enabled or renamed to .disabled).</summary>
     public sealed class DeployedPlugin
     {
         public string FileName { get; set; }
@@ -15,7 +15,7 @@ namespace GTABridge.Studio.Core
         public long Size { get; set; }
         public DateTime LastWriteUtc { get; set; }
 
-        /// <summary>Ruta que tendra el archivo al activarlo o desactivarlo.</summary>
+        /// <summary>Path the file will have when enabling or disabling it.</summary>
         public string ToggleTargetPath
         {
             get
@@ -28,8 +28,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Catalogo de plugins desplegados. El loader solo lee <c>*.net.dll</c>; desactivar es
-    /// renombrar a <c>X.net.dll.disabled</c>, sin tocar el contenido.
+    /// Catalog of deployed plugins. The loader only reads <c>*.net.dll</c>; disabling means
+    /// renaming to <c>X.net.dll.disabled</c>, without touching the contents.
     /// </summary>
     public static class DeployedPlugins
     {
@@ -72,7 +72,7 @@ namespace GTABridge.Studio.Core
                 .ToList();
         }
 
-        /// <summary>Renombra el plugin al estado contrario y devuelve el nuevo descriptor.</summary>
+        /// <summary>Renames the plugin to the opposite state and returns the new descriptor.</summary>
         public static DeployedPlugin Toggle(DeployedPlugin plugin)
         {
             if (plugin == null)
@@ -111,7 +111,7 @@ namespace GTABridge.Studio.Core
             if (toggled != null)
                 return toggled;
 
-            // No deberia pasar, pero no dejamos un handle nulo si el archivo es raro.
+            // This should not happen, but a null handle is not left if the file is odd.
             return new DeployedPlugin
             {
                 FileName = Path.GetFileName(target),
@@ -157,7 +157,7 @@ namespace GTABridge.Studio.Core
             }
             catch (IOException)
             {
-                // El archivo puede desaparecer entre el listado y la lectura.
+                // The file may disappear between the listing and the read.
             }
 
             return new DeployedPlugin

@@ -4,13 +4,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CTimer wrapper (Vice City 1.0 EN). Todo estático.
-    /// Direcciones verificadas contra plugin-sdk (plugin_vc/game_vc/CTimer.cpp).
-    /// </summary>
+    /// <summary>CTimer wrapper (Vice City 1.0 EN). All static. Addresses verified against plugin-sdk (plugin_vc/game_vc/CTimer.cpp).</summary>
     public static class CTimer
     {
-        // --- Campos estáticos (VC 1.0 EN) ---
+        // --- Static fields (VC 1.0 EN) ---
         private const int m_snTimeInMillisecondsPauseModeAddr = 0x691014;
         private const int m_snTimeInMillisecondsAddr = 0x974B2C;
         private const int ms_fTimeStepNonClippedAddr = 0x9753A8;
@@ -22,7 +19,7 @@ namespace GTABridge.ViceCity
         private const int m_UserPauseAddr = 0xA10B36;
         private const int m_CodePauseAddr = 0xA10B76;
 
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int EndUserPauseAddr = 0x4D0D90;
         private const int GetCurrentTimeInCyclesAddr = 0x4D0DF0;
         private const int GetCyclesPerMillisecondAddr = 0x4D0E30;
@@ -57,7 +54,7 @@ namespace GTABridge.ViceCity
         private static readonly _IntFn _GetCyclesPerMillisecond = Memory.CallFunction<_IntFn>(GetCyclesPerMillisecondAddr);
         private static readonly _BoolFn _GetIsSlowMotionActive = Memory.CallFunction<_BoolFn>(GetIsSlowMotionActiveAddr);
 
-        /// <summary>Tiempo en ms en modo pausa (menú de pausa).</summary>
+        /// <summary>Time in ms in pause mode (pause menu).</summary>
         public static int TimeInMillisecondsPauseMode
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -66,7 +63,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(m_snTimeInMillisecondsPauseModeAddr, value);
         }
 
-        /// <summary>Tiempo de juego actual en ms (se detiene en pausa).</summary>
+        /// <summary>Current game time in ms (stops when paused).</summary>
         public static int TimeInMilliseconds
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -75,7 +72,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(m_snTimeInMillisecondsAddr, value);
         }
 
-        /// <summary>Delta de tiempo sin recortar, en segundos.</summary>
+        /// <summary>Unclipped time delta, in seconds.</summary>
         public static float TimeStepNonClipped
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -84,7 +81,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(ms_fTimeStepNonClippedAddr, value);
         }
 
-        /// <summary>Delta de tiempo recortado (máx.), en segundos.</summary>
+        /// <summary>Clamped time delta (max), in seconds.</summary>
         public static float TimeStep
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -93,7 +90,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(ms_fTimeStepAddr, value);
         }
 
-        /// <summary>Tiempo del frame anterior en ms.</summary>
+        /// <summary>Previous frame time in ms.</summary>
         public static int PreviousTimeInMilliseconds
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -102,7 +99,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(m_snPreviousTimeInMillisecondsAddr, value);
         }
 
-        /// <summary>Escala de tiempo global (1.0 normal, 0.5 mitad, 2.0 doble).</summary>
+        /// <summary>Global time scale (1.0 normal, 0.5 half, 2.0 double).</summary>
         public static float TimeScale
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -111,7 +108,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(ms_fTimeScaleAddr, value);
         }
 
-        /// <summary>Tiempo en ms sin pausa ni recorte.</summary>
+        /// <summary>Time in ms with no pause or clipping.</summary>
         public static int TimeInMillisecondsNonClipped
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -120,7 +117,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(m_snTimeInMillisecondsNonClippedAddr, value);
         }
 
-        /// <summary>Contador de frames (incrementa cada frame).</summary>
+        /// <summary>Frame counter (increments every frame).</summary>
         public static uint FrameCounter
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -129,7 +126,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(m_FrameCounterAddr, value);
         }
 
-        /// <summary>Pausa de usuario activa (menú de pausa abierto).</summary>
+        /// <summary>User pause active (pause menu open).</summary>
         public static bool UserPause
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -138,7 +135,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(m_UserPauseAddr, value);
         }
 
-        /// <summary>Pausa de código activa (script/cutscene).</summary>
+        /// <summary>Code pause active (script/cutscene).</summary>
         public static bool CodePause
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -147,7 +144,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(m_CodePauseAddr, value);
         }
 
-        /// <summary>Hay alguna pausa activa (usuario o código).</summary>
+        /// <summary>Whether any pause is active (user or code).</summary>
         public static bool IsPaused => UserPause || CodePause;
 
         public static void EndUserPause() => _EndUserPause();
@@ -159,13 +156,13 @@ namespace GTABridge.ViceCity
         public static void Suspend() => _Suspend();
         public static void Update() => _Update();
 
-        /// <summary>Cuenta de ciclos de CPU actual (alta precisión).</summary>
+        /// <summary>Current CPU cycle count (high precision).</summary>
         public static uint GetCurrentTimeInCycles() => _GetCurrentTimeInCycles();
 
-        /// <summary>Ciclos de CPU por milisegundo.</summary>
+        /// <summary>CPU cycles per millisecond.</summary>
         public static int GetCyclesPerMillisecond() => _GetCyclesPerMillisecond();
 
-        /// <summary>¿Está activo el cámara lenta?</summary>
+        /// <summary>Is slow motion active?</summary>
         public static bool GetIsSlowMotionActive() => _GetIsSlowMotionActive();
     }
 }

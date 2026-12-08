@@ -7,10 +7,10 @@ using GTABridge.Studio.Core;
 namespace GTABridge.Studio
 {
     /// <summary>
-    /// Tema claro/oscuro de la UI. WinForms no trae temas, asi que se pintan los controles
-    /// propios (paneles, listas, cajas, botones y pestanas) y se pide a DWM la barra de
-    /// titulo oscura. Lo nativo que no se puede pintar (scrollbars, cabeceras de columna)
-    /// sigue el tema de Windows; esta documentado en docs/studio.md §13.
+    /// Light/dark UI theme. WinForms has no themes, so the custom controls are painted
+    /// (panels, lists, boxes, buttons and tabs) and DWM is asked for a dark title
+    /// bar. Anything native that cannot be painted (scrollbars, column headers)
+    /// follows the Windows theme; it is documented in docs/studio.md §13.
     /// </summary>
     internal static class ThemeManager
     {
@@ -66,7 +66,7 @@ namespace GTABridge.Studio
             Apply(form, Current);
         }
 
-        /// <summary>Aplica el tema a una ventana y a todos sus controles.</summary>
+        /// <summary>Applies the theme to a window and to all its controls.</summary>
         public static void Apply(Form form, StudioTheme theme)
         {
             if (form == null)
@@ -204,8 +204,8 @@ namespace GTABridge.Studio
         }
 
         /// <summary>
-        /// Las cabeceras del ListView son nativas y se quedan blancas; en oscuro se pinta la
-        /// lista entera (cabecera, filas y seleccion) para que no haya un rectangulo claro.
+        /// ListView headers are native and stay white; in dark mode the whole list is painted
+        /// (header, rows and selection) so there is no light rectangle.
         /// </summary>
         private static void ApplyListView(ListView list)
         {
@@ -225,7 +225,7 @@ namespace GTABridge.Studio
             FitLastColumn(list, EventArgs.Empty);
         }
 
-        /// <summary>Estira la ultima columna para que no quede un hueco blanco en la cabecera.</summary>
+        /// <summary>Stretches the last column so no white gap is left in the header.</summary>
         private static void FitLastColumn(object sender, EventArgs e)
         {
             var list = sender as ListView;
@@ -240,8 +240,8 @@ namespace GTABridge.Studio
             if (last > 80 && list.Columns[list.Columns.Count - 1].Width != last)
                 list.Columns[list.Columns.Count - 1].Width = last;
 
-            // La ultima columna cubre el ancho, asi que la barra horizontal sobra: se oculta
-            // (WinForms la vuelve a mostrar al cambiar el ancho si no se le dice lo contrario).
+            // The last column covers the width, so the horizontal bar is unnecessary: it is hidden
+            // (WinForms shows it again when the width changes unless told otherwise).
             if (list.IsHandleCreated)
                 ShowScrollBar(list.Handle, SbHorz, false);
         }
@@ -349,8 +349,8 @@ namespace GTABridge.Studio
             }
         }
 
-        // Barra de titulo oscura (Windows 10 1809+). Best effort: si DWM no lo acepta,
-        // la ventana sigue funcionando con la barra nativa.
+        // Dark title bar (Windows 10 1809+). Best effort: if DWM does not accept it,
+        // the window keeps working with the native bar.
         private const int DwmUseImmersiveDarkMode = 20;
 
         [DllImport("user32.dll")]
@@ -375,7 +375,7 @@ namespace GTABridge.Studio
                 }
                 catch (Exception)
                 {
-                    // Sin DWM (o Windows viejo) la barra se queda como esta.
+                    // Without DWM (or old Windows) the bar stays as it is.
                 }
             };
 

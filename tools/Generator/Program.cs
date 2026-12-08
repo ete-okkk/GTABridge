@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace GTABridge.Generator
 {
     // ---------------------------------------------------------------------------------------
-    // Modelo del spec. Un fichero JSON por tipo (clase o enum) en tools/Generator/spec.
+    // Spec model. One JSON file per type (class or enum) in tools/Generator/spec.
     // ---------------------------------------------------------------------------------------
     internal sealed class TypeSpec
     {
@@ -16,7 +16,7 @@ namespace GTABridge.Generator
         public string Name { get; set; }
         public string Underlying { get; set; }
 
-        // Clase
+        // Class
         public string Size { get; set; }
         public bool NewSize { get; set; }
         public bool HookNew { get; set; }
@@ -85,7 +85,7 @@ namespace GTABridge.Generator
     }
 
     // ---------------------------------------------------------------------------------------
-    // Emisor
+    // Emitter
     // ---------------------------------------------------------------------------------------
     internal static class Program
     {
@@ -118,10 +118,10 @@ namespace GTABridge.Generator
                         break;
                     case "-h":
                     case "--help":
-                        Console.WriteLine("uso: GTABridge.Generator [--check] [--spec DIR] [--out DIR]");
+                        Console.WriteLine("usage: GTABridge.Generator [--check] [--spec DIR] [--out DIR]");
                         return 0;
                     default:
-                        Console.Error.WriteLine("argumento desconocido: " + args[i]);
+                        Console.Error.WriteLine("unknown argument: " + args[i]);
                         return 2;
                 }
             }
@@ -162,7 +162,7 @@ namespace GTABridge.Generator
                 Directory.CreateDirectory(outDir);
                 foreach (var file in generated)
                     File.WriteAllText(Path.Combine(outDir, file.Key), file.Value, new UTF8Encoding(false));
-                Console.WriteLine("generados " + generated.Count + " ficheros en " + outDir);
+                Console.WriteLine("generated " + generated.Count + " files in " + outDir);
                 return 0;
             }
 
@@ -172,7 +172,7 @@ namespace GTABridge.Generator
                 string path = Path.Combine(outDir, file.Key);
                 if (!File.Exists(path))
                 {
-                    Console.Error.WriteLine("FALTA: " + file.Key);
+                    Console.Error.WriteLine("MISSING: " + file.Key);
                     failures++;
                     continue;
                 }
@@ -201,7 +201,7 @@ namespace GTABridge.Generator
                 return 0;
             }
 
-            Console.Error.WriteLine(failures + " problema(s): regenera con  dotnet run --project tools/Generator");
+            Console.Error.WriteLine(failures + " problem(s): regenerate with  dotnet run --project tools/Generator");
             return 1;
         }
 
@@ -232,12 +232,12 @@ namespace GTABridge.Generator
             return "distinto numero de lineas: " + a.Length + " vs " + e.Length;
         }
 
-        // ------------------------------- utilidades -------------------------------
+        // ------------------------------- utilities -------------------------------
 
         private static string Hex(string value)
         {
             if (string.IsNullOrEmpty(value))
-                throw new InvalidOperationException("falta una direccion/offset en el spec");
+                throw new InvalidOperationException("missing address/offset in the spec");
 
             int parsed = value.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
                 ? Convert.ToInt32(value.Substring(2), 16)
@@ -257,7 +257,7 @@ namespace GTABridge.Generator
             "unsigned char" => "ReadByte",
             "float" => "ReadFloat",
             "bool" => "ReadInt32",
-            _ => throw new InvalidOperationException("tipo escalar sin mapeo: " + native),
+            _ => throw new InvalidOperationException("scalar type without mapping: " + native),
         };
 
         private static string WriteOp(string native) => native switch
@@ -270,7 +270,7 @@ namespace GTABridge.Generator
             "unsigned char" => "WriteByte",
             "float" => "WriteFloat",
             "bool" => "WriteInt32",
-            _ => throw new InvalidOperationException("tipo escalar sin mapeo: " + native),
+            _ => throw new InvalidOperationException("scalar type without mapping: " + native),
         };
 
         private static string ManagedType(string native)
@@ -320,7 +320,7 @@ namespace GTABridge.Generator
             return sb.ToString();
         }
 
-        // ------------------------------- ficheros -------------------------------
+        // ------------------------------- files -------------------------------
 
         private static string EmitEnum(TypeSpec spec)
         {

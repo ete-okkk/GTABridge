@@ -3,13 +3,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CHeli wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x360).
-    /// Offsets/direcciones verificados contra plugin-sdk (CHeli.h/.cpp).
-    /// </summary>
+    /// <summary>CHeli wrapper (Vice City 1.0 EN). Extends CVehicle (size 0x360). Offsets/addresses verified against plugin-sdk (CHeli.h/.cpp).</summary>
     public class CHeli : CVehicle
     {
-        /// <summary>Tamaño del objeto en memoria (VALIDATE_SIZE(CHeli, 0x360)).</summary>
+        /// <summary>Size of the object in memory (VALIDATE_SIZE(CHeli, 0x360)).</summary>
         public new const uint _Size = 0x360;
 
         public CHeli(IntPtr address) : base(address) { }

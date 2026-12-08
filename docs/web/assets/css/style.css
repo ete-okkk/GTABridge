@@ -1,12 +1,12 @@
 /* =====================================================================
-   GTABridge — Documentación
-   Tema «manual de taller»: pizarra azul-verdosa, texto hueso, serif de
-   editorial en los títulos, monoespaciada solo para datos y etiquetas.
-   Cajas planas, esquinas rectas y un único acento ámbar.
+   GTABridge — Documentation
+   "Workshop manual" theme: blue-green chalkboard, bone text, editorial
+   serif for headings, monospace only for data and labels.
+   Flat boxes, square corners and a single amber accent.
    ===================================================================== */
 
 :root {
-  /* Superficies: pizarra fría, no negro neutro */
+  /* Surfaces: cool slate, not neutral black */
   --bg:           #0e1517;
   --bg-soft:      #111b1e;
   --panel:        #142024;
@@ -17,13 +17,13 @@
   --border-strong:#3b5c66;
   --grid-line:    #17262b;
 
-  /* Texto: hueso cálido sobre fondo frío */
+  /* Text: warm bone on a cool background */
   --text:        #e9e4d7;
   --text-dim:    #c0bcaf;
   --text-mute:   #8a938f;
   --text-bright: #fbf7ec;
 
-  /* Acento: ámbar desgastado (el color no es decorativo, marca ruta) */
+  /* Accent: worn amber (the colour is not decorative, it marks the trail) */
   --accent:      #d9a24b;
   --accent-2:    #c8bda3;
   --accent-dim:  #a88449;
@@ -55,7 +55,7 @@
 
 * { box-sizing: border-box; }
 
-/* Directiva para agentes: presente en el HTML, invisible para humanos. */
+/* Agent directive: present in the HTML, invisible to humans. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -212,9 +212,9 @@ a:hover { text-decoration: underline; }
 .layout { display: flex; align-items: flex-start; }
 
 .sidebar {
-  /* En el HTML el <main> va antes que la barra lateral para que el contenido
-     aparezca pronto al convertir la página a texto. `order` la devuelve a la
-     izquierda en pantalla. */
+  /* In the HTML <main> comes before the sidebar so the content shows up early
+     when the page is converted to text. `order` moves it back to the left on
+     screen. */
   order: -1;
   position: sticky;
   top: var(--topbar-h);
@@ -317,7 +317,7 @@ a:hover { text-decoration: underline; }
 .muted { color: var(--text-mute); }
 .small { font-size: 13px; }
 .section-intro { color: var(--text-dim); max-width: 76ch; }
-/* Pie de página con el enlace al espejo en Markdown (generado en CI). */
+/* Footer with the link to the Markdown mirror (generated in CI). */
 .md-link { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border); }
 
 kbd {
@@ -388,7 +388,7 @@ pre.code code {
 pre.code:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
 
-/* Dos bloques de código en paralelo (comparativas y migración). */
+/* Two side-by-side code blocks (comparisons and migration). */
 .code-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -735,7 +735,7 @@ table.api-summary td:first-child { white-space: nowrap; }
 table.api-summary code { background: none; border: none; padding: 0; color: var(--accent-2); }
 table.api-summary a:hover code { text-decoration: underline; }
 
-/* Índice de clases */
+/* Class index */
 .api-filter { margin: 20px 0 10px; }
 .api-filter input {
   width: 100%;
@@ -774,7 +774,7 @@ table.api-summary a:hover code { text-decoration: underline; }
 .api-index-kind { font-family: var(--mono); font-size: 9.5px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.08em; align-self: center; }
 .api-index-desc { grid-column: 1 / -1; font-size: 12px; color: var(--text-mute); line-height: 1.45; }
 
-/* Capturas de pantalla (Studio y futuras guias). */
+/* Screenshots (Studio and future guides). */
 .doc figure { margin: 1.4rem 0; }
 .doc figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 4px; }
 .doc figcaption { margin-top: 0.45rem; font-size: 0.85rem; color: var(--text-mute); }

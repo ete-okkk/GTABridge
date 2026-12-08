@@ -1,71 +1,71 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Diagnostica y sincroniza los worktrees de GTABridge con origin/master.
+    Diagnoses and synchronizes the GTABridge worktrees with origin/master.
 
 .DESCRIPTION
-    Regla del proyecto: ningun worktree puede trabajar sobre un HEAD desfasado.
-    Este script:
+    Project rule: no worktree may work on an out-of-date HEAD.
+    This script:
 
-      1. hace `git fetch --prune` (salvo -NoFetch);
-      2. recorre los worktrees (o solo el actual) y muestra rama, cambios sin
-         commitear y commits ahead/behind respecto de su upstream (o origin/master);
-      3. con -Pull, avanza por fast-forward los worktrees limpios que solo estan
-         detras;
-      4. con -Push, publica el HEAD del worktree actual en origin/master;
-      5. con -InstallHooks, instala los hooks locales de aviso.
+      1. runs `git fetch --prune` (unless -NoFetch);
+      2. walks the worktrees (or only the current one) and shows branch, uncommitted
+         changes and commits ahead/behind with respect to its upstream (or origin/master);
+      3. with -Pull, fast-forwards the clean worktrees that are only
+         behind;
+      4. with -Push, publishes the HEAD of the current worktree to origin/master;
+      5. with -InstallHooks, installs the local notice hooks.
 
-    No hace merge commits, no rebasea y nunca usa --force: si hay divergencia,
-    avisa y deja la decision a la persona.
+    It does not make merge commits, does not rebase and never uses --force: on divergence
+    it warns and leaves the decision to the person.
 
 .PARAMETER All
-    Aplica el diagnostico (y -Pull) a todos los worktrees, no solo al actual.
+    Applies the diagnosis (and -Pull) to all worktrees, not only the current one.
 
 .PARAMETER Pull
-    Fast-forward de los worktrees limpios que estan detras y no tienen commits
-    propios. Un worktree sucio o con commits propios no se toca.
+    Fast-forward of the clean worktrees that are behind and have no commits of their
+    own. A dirty worktree or one with its own commits is not touched.
 
 .PARAMETER Push
-    Publica el HEAD del worktree actual. Si la rama no tiene upstream, la
-    configura contra origin/master.
+    Publishes the HEAD of the current worktree. If the branch has no upstream, it
+    configures it against origin/master.
 
 .PARAMETER SetUpstream
-    Configura el upstream del worktree actual a origin/master (util para ramas
-    de sesion que nacieron sin tracking).
+    Configures the upstream of the current worktree to origin/master (useful for
+    session branches that were born without tracking).
 
 .PARAMETER InstallHooks
-    Instala tools\git-hooks\* en el directorio de hooks comun del repo. Los
-    hooks bloquean commits desde un worktree desfasado y avisan de commits sin
-    pushear.
+    Installs tools\git-hooks\* in the common hooks directory of the repo. The
+    hooks block commits from an out-of-date worktree and warn about unpushed
+    commits.
 
 .PARAMETER NoFetch
-    No contacta con el remoto; usa las referencias locales.
+    Does not contact the remote; uses the local references.
 
 .PARAMETER Remote
-    Remoto a usar. Por defecto origin.
+    Remote to use. origin by default.
 
 .PARAMETER Branch
-    Rama de integracion. Por defecto master.
+    Integration branch. master by default.
 
 .EXAMPLE
     .\sync.ps1
-    Diagnostico del worktree actual.
+    Diagnosis of the current worktree.
 
 .EXAMPLE
     .\sync.ps1 -All
-    Diagnostico de todos los worktrees.
+    Diagnosis of all worktrees.
 
 .EXAMPLE
     .\sync.ps1 -All -Pull
-    Sincroniza por fast-forward los worktrees limpios que solo estan detras.
+    Fast-forwards the clean worktrees that are only behind.
 
 .EXAMPLE
     .\sync.ps1 -Push
-    Publica el commit actual en origin/master.
+    Publishes the current commit to origin/master.
 
 .EXAMPLE
     .\sync.ps1 -InstallHooks
-    Instala los hooks locales (una vez por clon).
+    Installs the local hooks (once per clone).
 #>
 [CmdletBinding()]
 param(
@@ -99,7 +99,7 @@ function Get-Worktrees {
     $current = $null
     $lines = @(& git worktree list --porcelain 2>$null)
     if ($LASTEXITCODE -ne 0) {
-        Fail "no se pudieron listar los worktrees"
+        Fail "could not list the worktrees"
     }
 
     foreach ($line in $lines) {
@@ -135,8 +135,8 @@ function Get-State($worktree) {
 
     $upstream = $null
     if ($worktree.Branch) {
-        # for-each-ref devuelve vacio (exit 0) si la rama no tiene upstream; rev-parse '@{u}'
-        # escribe en stderr y en PowerShell 5.1 eso se convierte en un error nativo.
+        # for-each-ref returns empty (exit 0) if the branch has no upstream; rev-parse '@{u}'
+        # writes to stderr and in PowerShell 5.1 that becomes a native error.
         $ref = "refs/heads/" + $worktree.Branch
         $upstreamLines = @(& git -C $path for-each-ref --format='%(upstream:short)' $ref 2>$null)
         if ($LASTEXITCODE -eq 0 -and $upstreamLines.Count -gt 0 -and $upstreamLines[0]) {
@@ -179,11 +179,11 @@ function Get-State($worktree) {
 function Write-State($state, [bool]$isCurrent) {
     $mark = if ($isCurrent) { "*" } else { " " }
     $branch = if ($state.Detached) { "(detached)" } else { $state.Branch }
-    $upstream = if ($state.Upstream) { $state.Upstream } else { "(sin upstream; base $($state.Base))" }
+    $upstream = if ($state.Upstream) { $state.Upstream } else { "(no upstream; base $($state.Base))" }
 
     Write-Host ("{0} {1}" -f $mark, $state.Path) -ForegroundColor Cyan
-    Write-Host ("    rama: {0}   upstream: {1}" -f $branch, $upstream)
-    Write-Host ("    sin commitear: {0}   ahead: {1}   behind: {2}" -f `
+    Write-Host ("    branch: {0}   upstream: {1}" -f $branch, $upstream)
+    Write-Host ("    uncommitted: {0}   ahead: {1}   behind: {2}" -f `
         $state.Dirty, $state.Ahead, $state.Behind)
 }
 
@@ -198,13 +198,13 @@ function Test-Ok($state) {
 
 function Install-Hooks {
     $common = (git rev-parse --git-common-dir).Trim()
-    if (-not $common) { Fail "no se pudo localizar el directorio comun de git" }
+    if (-not $common) { Fail "could not locate the common git directory" }
     if (-not [System.IO.Path]::IsPathRooted($common)) {
         $common = Join-Path (Get-Location) $common
     }
 
     $sourceDir = Join-Path $PSScriptRoot "tools\git-hooks"
-    if (-not (Test-Path $sourceDir)) { Fail "no existe $sourceDir" }
+    if (-not (Test-Path $sourceDir)) { Fail "$sourceDir does not exist" }
 
     $hooksDir = Join-Path $common "hooks"
     New-Item -ItemType Directory -Force -Path $hooksDir | Out-Null
@@ -212,9 +212,9 @@ function Install-Hooks {
     foreach ($name in @("pre-commit", "post-commit")) {
         $source = Join-Path $sourceDir $name
         $target = Join-Path $hooksDir $name
-        if (-not (Test-Path $source)) { Fail "no existe $source" }
+        if (-not (Test-Path $source)) { Fail "$source does not exist" }
 
-        # Los hooks se ejecutan con sh: forzar LF aunque el checkout use CRLF.
+        # The hooks run with sh: force LF even if the checkout uses CRLF.
         $text = [System.IO.File]::ReadAllText($source) -replace "`r`n", "`n"
         [System.IO.File]::WriteAllText($target, $text)
 
@@ -223,7 +223,7 @@ function Install-Hooks {
         }
     }
 
-    Say "hooks instalados en $hooksDir" "Green"
+    Say "hooks installed in $hooksDir" "Green"
 }
 
 # --------------------------------------------------------------------------- main
@@ -239,12 +239,12 @@ if (-not $NoFetch) {
     Say "git fetch $Remote --prune" "Cyan"
     & git fetch $Remote --prune
     if ($LASTEXITCODE -ne 0) {
-        Write-Warning "no se pudo hacer fetch de $Remote; se usan las referencias locales"
+        Write-Warning "could not fetch from $Remote; using the local references"
     }
 }
 
 $currentPath = Normalize-Path ((git rev-parse --show-toplevel).Trim())
-if ($LASTEXITCODE -ne 0) { Fail "esto no parece un worktree de git" }
+if ($LASTEXITCODE -ne 0) { Fail "this does not look like a git worktree" }
 
 $worktrees = @(Get-Worktrees)
 $selected = if ($All) {
@@ -252,7 +252,7 @@ $selected = if ($All) {
 } else {
     @($worktrees | Where-Object { (Normalize-Path $_.Path) -ieq $currentPath })
 }
-if ($selected.Count -eq 0) { Fail "no se encontro el worktree actual en 'git worktree list'" }
+if ($selected.Count -eq 0) { Fail "the current worktree was not found in 'git worktree list'" }
 
 $states = @($selected | ForEach-Object { Get-State $_ })
 
@@ -264,12 +264,12 @@ foreach ($state in $states) {
 
 if ($SetUpstream) {
     $current = @($states | Where-Object { (Normalize-Path $_.Path) -ieq $currentPath })
-    if ($current.Count -eq 0) { Fail "no se encontro el worktree actual" }
-    if ($current[0].Detached) { Fail "HEAD detached: crea una rama antes de configurar upstream" }
+    if ($current.Count -eq 0) { Fail "the current worktree was not found" }
+    if ($current[0].Detached) { Fail "detached HEAD: create a branch before configuring upstream" }
 
     & git -C $currentPath branch --set-upstream-to="$Remote/$Branch"
-    if ($LASTEXITCODE -ne 0) { Fail "no se pudo configurar el upstream a $Remote/$Branch" }
-    Say "upstream de $($current[0].Branch) -> $Remote/$Branch" "Green"
+    if ($LASTEXITCODE -ne 0) { Fail "could not configure the upstream to $Remote/$Branch" }
+    Say "upstream of $($current[0].Branch) -> $Remote/$Branch" "Green"
 
     $states = @($selected | ForEach-Object { Get-State $_ })
     $currentState = @($states | Where-Object { (Normalize-Path $_.Path) -ieq $currentPath })[0]
@@ -282,54 +282,54 @@ if ($Pull) {
         if ($state.Behind -eq 0) { continue }
 
         if ($state.Detached) {
-            Say "no se toca $($state.Path): HEAD detached" "Yellow"
+            Say "not touching $($state.Path): detached HEAD" "Yellow"
             continue
         }
         if (-not $state.CountsOk) {
-            Say "no se toca $($state.Path): falta la referencia $($state.Base)" "Yellow"
+            Say "not touching $($state.Path): reference $($state.Base) is missing" "Yellow"
             continue
         }
         if ($state.Ahead -gt 0) {
-            Say "no se toca $($state.Path): tiene $($state.Ahead) commit(s) propios (rebase manual)" "Yellow"
+            Say "not touching $($state.Path): it has $($state.Ahead) commit(s) of its own (manual rebase)" "Yellow"
             continue
         }
         if ($state.Dirty -gt 0) {
-            Say "no se toca $($state.Path): hay $($state.Dirty) cambio(s) sin commitear" "Yellow"
+            Say "not touching $($state.Path): there are $($state.Dirty) uncommitted change(s)" "Yellow"
             continue
         }
 
         Say "fast-forward $($state.Path) -> $($state.Base)" "Cyan"
         & git -C $state.Path merge --ff-only $state.Base
-        if ($LASTEXITCODE -ne 0) { Fail "fallo el fast-forward de $($state.Path)" }
+        if ($LASTEXITCODE -ne 0) { Fail "fast-forward of $($state.Path) failed" }
     }
 
     $states = @($selected | ForEach-Object { Get-State $_ })
-    Say "estado tras -Pull:" "Cyan"
+    Say "state after -Pull:" "Cyan"
     foreach ($state in $states) {
         Write-State $state ((Normalize-Path $state.Path) -ieq $currentPath)
     }
 }
 
 if ($Push) {
-    if ($All) { Fail "-Push publica solo el worktree actual; no lo combines con -All" }
+    if ($All) { Fail "-Push publishes only the current worktree; do not combine it with -All" }
 
     $current = @($states | Where-Object { (Normalize-Path $_.Path) -ieq $currentPath })
-    if ($current.Count -eq 0) { Fail "no se encontro el worktree actual" }
+    if ($current.Count -eq 0) { Fail "the current worktree was not found" }
     $state = $current[0]
 
-    if ($state.Detached) { Fail "HEAD detached: crea una rama antes de pushear" }
-    if (-not $state.CountsOk) { Fail "no se pudo comparar con $($state.Base)" }
+    if ($state.Detached) { Fail "detached HEAD: create a branch before pushing" }
+    if (-not $state.CountsOk) { Fail "could not compare with $($state.Base)" }
     if ($state.Behind -gt 0) {
-        Fail "estas $($state.Behind) commit(s) detras de $($state.Base); sincroniza antes de pushear"
+        Fail "you are $($state.Behind) commit(s) behind $($state.Base); synchronize before pushing"
     }
     if ($state.Ahead -eq 0) {
-        Say "nada que pushear: HEAD ya esta en $($state.Base)" "Green"
+        Say "nothing to push: HEAD is already at $($state.Base)" "Green"
     }
     else {
         if ($state.Upstream) {
-            # La rama local puede llamarse distinto que su upstream (p.ej. ete-okkk/SDK ->
-            # origin/master). `git push` a secas falla con push.default=simple; usar el
-            # refspec explicito del upstream configurado.
+            # The local branch may have a different name than its upstream (e.g. ete-okkk/SDK ->
+            # origin/master). A plain `git push` fails with push.default=simple; use the
+            # explicit refspec of the configured upstream.
             $ref = "refs/heads/" + $state.Branch
             $upRemote = ([string](@(& git -C $state.Path for-each-ref `
                 --format='%(upstream:remotename)' $ref 2>$null))[0]).Trim()
@@ -347,9 +347,9 @@ if ($Push) {
             & git -C $state.Path push -u $Remote "HEAD:$Branch"
         }
         if ($LASTEXITCODE -ne 0) {
-            Fail "push rechazado; sincroniza (.\sync.ps1 -All -Pull), rebasea y reintenta"
+            Fail "push rejected; synchronize (.\sync.ps1 -All -Pull), rebase and retry"
         }
-        Say "commit publicado en $Remote/$Branch" "Green"
+        Say "commit published to $Remote/$Branch" "Green"
     }
 
     $states = @($selected | ForEach-Object { Get-State $_ })
@@ -360,10 +360,10 @@ if ($Push) {
 
 $problems = @($states | Where-Object { -not (Test-Ok $_) })
 if ($problems.Count -gt 0) {
-    Say "hay $($problems.Count) worktree(s) con desfase o sin upstream" "Yellow"
-    Say "sincroniza: .\sync.ps1 -All -Pull   |   publica: .\sync.ps1 -Push   |   upstream: .\sync.ps1 -SetUpstream" "Yellow"
+    Say "there are $($problems.Count) worktree(s) out of date or without upstream" "Yellow"
+    Say "synchronize: .\sync.ps1 -All -Pull   |   publish: .\sync.ps1 -Push   |   upstream: .\sync.ps1 -SetUpstream" "Yellow"
     exit 1
 }
 
-Say "todo sincronizado con $Remote/$Branch" "Green"
+Say "everything synchronized with $Remote/$Branch" "Green"
 exit 0

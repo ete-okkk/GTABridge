@@ -3,10 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWanted wrapper (Vice City 1.0 EN). Size: 0x210.
-    /// Offsets verificados contra plugin-sdk (plugin_vc/game_vc/CWanted.h).
-    /// </summary>
+    /// <summary>CWanted wrapper (Vice City 1.0 EN). Size: 0x210. Offsets verified against plugin-sdk (plugin_vc/game_vc/CWanted.h).</summary>
     public class CWanted
     {
         public int BaseAddress;
@@ -30,7 +27,7 @@ namespace GTABridge.ViceCity
         private const int m_nWantedLevelOffset = 0x20;
         private const int m_nWantedLevelBeforeParoleOffset = 0x24;
 
-        /// <summary>Nivel de caos (puntos de búsqueda).</summary>
+        /// <summary>Chaos level (wanted points).</summary>
         public uint ChaosLevel
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -87,7 +84,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nChanceOnRoadBlockOffset, value);
         }
 
-        /// <summary>Nivel de búsqueda (estrellas).</summary>
+        /// <summary>Wanted level (stars).</summary>
         public uint WantedLevel
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

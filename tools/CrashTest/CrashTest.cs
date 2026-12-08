@@ -6,27 +6,27 @@ using GTABridge.ViceCity;
 namespace CrashTest
 {
     /// <summary>
-    /// Plugin de prueba del diagnostico de la Fase 0. <b>No forma parte del SDK</b>: existe solo
-    /// para comprobar, en partida, que un fallo nativo deja en disco lo que debe dejar.
+    /// Phase 0 diagnostics test plugin. <b>It is not part of the SDK</b>: it exists only
+    /// to check, in game, that a native failure leaves on disk what it should leave.
     ///
-    /// <para><b>Teclas</b></para>
+    /// <para><b>Keys</b></para>
     /// <list type="bullet">
-    ///   <item><c>Ctrl + F6</c> — llama a la direccion <c>0x00000004</c>: violacion de acceso
-    ///   nativa (<c>0xC0000005</c>). Debe aparecer <c>logs\crash-&lt;fecha&gt;\</c> con
-    ///   <c>dump.dmp</c>, <c>context.txt</c> y <c>session.log</c>, y el ultimo breadcrumb debe
-    ///   ser el de este plugin.</item>
-    ///   <item><c>Ctrl + F7</c> — escribe un <c>ERROR</c> y <b>no</b> hace crash: sirve para
-    ///   comprobar que los breadcrumbs se vuelcan al log sin necesidad de morir.</item>
+    ///   <item><c>Ctrl + F6</c> — calls the address <c>0x00000004</c>: native access violation
+    ///   (<c>0xC0000005</c>). <c>logs\crash-&lt;fecha&gt;\</c> must appear with
+    ///   <c>dump.dmp</c>, <c>context.txt</c> and <c>session.log</c>, and the last breadcrumb must
+    ///   be the one from this plugin.</item>
+    ///   <item><c>Ctrl + F7</c> — writes an <c>ERROR</c> and does <b>not</b> crash: it is used to
+    ///   check that the breadcrumbs are flushed to the log without having to die.</item>
     /// </list>
     ///
     /// <para>
-    /// Tambien acepta <c>CRASHTEST_AUTO=&lt;segundos&gt;</c>: crashea solo tras N segundos, para
-    /// poder probar el volcado sin pulsar nada (util en un script).
+    /// It also accepts <c>CRASHTEST_AUTO=&lt;segundos&gt;</c>: it crashes on its own after N seconds, so
+    /// the dump can be tested without pressing anything (useful in a script).
     /// </para>
     ///
     /// <para>
-    /// Fuera del juego (con un <c>gta-vc.exe</c> de verdad) no sirve de nada; se borra cuando
-    /// termine la prueba.
+    /// Outside the game (with a real <c>gta-vc.exe</c>) it is useless; it is deleted when
+    /// the test is over.
     /// </para>
     /// </summary>
     [PluginInfo(
@@ -35,21 +35,21 @@ namespace CrashTest
         Id = "CrashTest",
         Name = "Crash test",
         Game = "VC",
-        Description = "Fuerza una AV nativa para verificar el minidump y los breadcrumbs.")]
+        Description = "Forces a native AV to verify the minidump and the breadcrumbs.")]
     public class CrashTestPlugin : VCPlugin
     {
         /// <summary>
-        /// Instante (<see cref="Environment.TickCount"/>) en el que hay que crashear solo, o 0.
-        /// Se activa con <c>CRASHTEST_AUTO=&lt;segundos&gt;</c> y existe porque inyectar teclas en
-        /// el juego no es fiable: VC lee el teclado por DirectInput, asi que SendKeys/AppActivate
-        /// no siempre llegan. Con esto la prueba del minidump se puede lanzar sin manos.
+        /// Instant (<see cref="Environment.TickCount"/>) at which it must crash on its own, or 0.
+        /// It is enabled with <c>CRASHTEST_AUTO=&lt;segundos&gt;</c> and exists because injecting keys in
+        /// the game is not reliable: VC reads the keyboard through DirectInput, so SendKeys/AppActivate
+        /// do not always get through. With this the minidump test can be launched hands-free.
         /// </summary>
         private static readonly int _autoCrashAt = ReadAutoCrash();
 
         private static bool _fired;
         private static int _ticksSeen;
 
-        /// <summary>True with <c>CRASHTEST_AUTO=0</c>: crashea en el constructor del plugin.</summary>
+        /// <summary>True with <c>CRASHTEST_AUTO=0</c>: it crashes in the plugin constructor.</summary>
         private static bool _crashImmediately;
 
         private static int ReadAutoCrash()
@@ -62,8 +62,8 @@ namespace CrashTest
                 {
                     if (seconds == 0)
                     {
-                        // Crashear ya: sirve para probar el volcado sin llegar a jugar (el
-                        // GameTicking solo corre con la partida cargada, no en el menu).
+                        // Crash now: it is used to test the dump without getting to play (the
+                        // GameTicking only runs with a save loaded, not in the menu).
                         _crashImmediately = true;
                         Diagnostics.Info("[CrashTest] CRASHTEST_AUTO=0 (crash en el constructor)");
                         return 0;
@@ -75,7 +75,7 @@ namespace CrashTest
             }
             catch
             {
-                // Sin variable: modo manual.
+                // No variable: manual mode.
             }
 
             return 0;
@@ -108,9 +108,9 @@ namespace CrashTest
                 CrashOnPurpose("CRASHTEST_AUTO, temporizador");
             }
 
-            // El modificador se comprueba con IsKeyPressed (estado) y la tecla con
-            // IsKeyJustPressed (transicion), para que el crash no se dispare dos veces
-            // mientras se mantiene pulsado.
+            // The modifier is checked with IsKeyPressed (state) and the key with
+            // IsKeyJustPressed (transition), so the crash does not fire twice
+            // while it is held down.
             if (!IsKeyPressed(Keys.ControlKey))
                 return;
 
@@ -123,8 +123,8 @@ namespace CrashTest
 
         private static void CrashOnPurpose(string origin)
         {
-            // El breadcrumb va ANTES de la llamada nativa: una AV no la captura try/catch en
-            // .NET 4, asi que esta linea es la unica prueba de que llegamos hasta aqui.
+            // The breadcrumb goes BEFORE the native call: an AV is not caught by try/catch in
+            // .NET 4, so this line is the only proof that we got this far.
             Diagnostics.Breadcrumb("CrashTest: " + origin + ", antes de la llamada a 0x00000004");
             Diagnostics.Info("[CrashTest] llamando a 0x00000004 a proposito (esto debe crashear)...");
 
@@ -134,11 +134,11 @@ namespace CrashTest
             }
             catch
             {
-                // Sin consola no hay nada que vaciar.
+                // Without a console there is nothing to flush.
             }
 
-            // Puntero de funcion invalido: el delegate salta a 0x00000004 y el proceso muere
-            // con 0xC0000005. Justo el caso que el VEH + MiniDumpWriteDump deben documentar.
+            // Invalid function pointer: the delegate jumps to 0x00000004 and the process dies
+            // with 0xC0000005. Exactly the case the VEH + MiniDumpWriteDump must document.
             Memory.CallFunction<Memory.VoidDelegate>(0x00000004)();
         }
 

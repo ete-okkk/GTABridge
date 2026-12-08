@@ -3,14 +3,14 @@ using System.Collections.Generic;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Idioma de la interfaz. Se guarda en <c>projects.json</c> con el resto de ajustes.</summary>
+    /// <summary>UI language. Stored in <c>projects.json</c> with the rest of the settings.</summary>
     public enum StudioLanguage
     {
         Spanish = 0,
         English = 1
     }
 
-    /// <summary>Apariencia de la interfaz. Se guarda con el resto de ajustes.</summary>
+    /// <summary>UI appearance. Stored with the rest of the settings.</summary>
     public enum StudioTheme
     {
         Light = 0,
@@ -18,12 +18,12 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Textos de la UI en un solo sitio, con castellano e ingles. La 1.0.x salio solo en
-    /// espanol; el cambio de idioma de Studio usa esta tabla (docs/studio.md §13).
+    /// UI texts in a single place, with Spanish and English. 1.0.x shipped in Spanish
+    /// only; Studio's language switch uses this table (docs/studio.md §13).
     /// </summary>
     public static class Localization
     {
-        /// <summary>Idioma activo. La UI lo fija al arrancar desde los ajustes.</summary>
+        /// <summary>Active language. The UI sets it on startup from the settings.</summary>
         public static StudioLanguage Current { get; set; } = StudioLanguage.Spanish;
 
         private static readonly Dictionary<string, string[]> Map =
@@ -31,7 +31,7 @@ namespace GTABridge.Studio.Core
             {
                 { "AppTitle", new[] { "GTABridge Studio 0.3.0", "GTABridge Studio 0.3.0" } },
 
-                // Barra de herramientas.
+                // Toolbar.
                 { "New", new[] { "Nuevo", "New" } },
                 { "AddExisting", new[] { "Añadir existente", "Add existing" } },
                 { "Build", new[] { "Compilar", "Build" } },
@@ -46,7 +46,7 @@ namespace GTABridge.Studio.Core
                 { "Settings", new[] { "Ajustes", "Settings" } },
                 { "Updates", new[] { "Actualizaciones", "Updates" } },
 
-                // Comunes.
+                // Common.
                 { "Cancel", new[] { "Cancelar", "Cancel" } },
                 { "Create", new[] { "Crear", "Create" } },
                 { "Browse", new[] { "...", "..." } },
@@ -54,18 +54,18 @@ namespace GTABridge.Studio.Core
                 { "Close", new[] { "Cerrar", "Close" } },
                 { "SelectProject", new[] { "Selecciona un proyecto de la lista.", "Select a project from the list." } },
 
-                // Lista de proyectos.
+                // Project list.
                 { "ColumnName", new[] { "Nombre", "Name" } },
                 { "ColumnFolder", new[] { "Carpeta", "Folder" } },
                 { "ColumnVersion", new[] { "Versión", "Version" } },
                 { "ColumnDeployed", new[] { "Desplegado", "Deployed" } },
                 { "ColumnLastBuild", new[] { "Último build", "Last build" } },
 
-                // Pestanas.
+                // Tabs.
                 { "TabProjects", new[] { "Proyectos", "Projects" } },
                 { "TabGame", new[] { "Juego", "Game" } },
 
-                // Salida.
+                // Output.
                 { "OutputTitle", new[] { "Salida de dotnet", "dotnet output" } },
                 { "Ready", new[] { "Listo.", "Ready." } },
                 { "Working", new[] { "Trabajando...", "Working..." } },
@@ -74,7 +74,7 @@ namespace GTABridge.Studio.Core
                 { "SdkDetecting", new[] { "SDK de .NET: detectando...", ".NET SDK: detecting..." } },
                 { "SdkVersion", new[] { "SDK de .NET {0}", ".NET SDK {0}" } },
 
-                // Asistente.
+                // Wizard.
                 { "NewProjectTitle", new[] { "Nuevo plugin", "New plugin" } },
                 { "SettingsTitle", new[] { "Ajustes", "Settings" } },
                 { "LabelName", new[] { "Nombre", "Name" } },
@@ -95,7 +95,7 @@ namespace GTABridge.Studio.Core
                 { "LabelTheme", new[] { "Tema", "Theme" } },
                 { "LabelLanguage", new[] { "Idioma", "Language" } },
 
-                // Editores.
+                // Editors.
                 { "EditorAuto", new[] { "Automático (VS Code, Visual Studio, Zed, Explorador)", "Automatic (VS Code, Visual Studio, Zed, Explorer)" } },
                 { "EditorVsCode", new[] { "Visual Studio Code", "Visual Studio Code" } },
                 { "EditorVisualStudio", new[] { "Visual Studio (2022/2026)", "Visual Studio (2022/2026)" } },
@@ -123,12 +123,12 @@ namespace GTABridge.Studio.Core
                 { "BrowseEditorAccessible", new[] { "Examinar el ejecutable del editor", "Browse the editor executable" } },
                 { "DetectEditorAccessible", new[] { "Detectar el ejecutable del editor", "Detect the editor executable" } },
 
-                // Version del paquete.
+                // Package version.
                 { "LatestVersion", new[] { "Última (1.*)", "Latest (1.*)" } },
                 { "ManualVersionHint", new[] { "Escribe 1.* o una versión como 1.0.1", "Type 1.* or a version like 1.0.1" } },
                 { "GameFolderHint", new[] { @"C:\Program Files (x86)\Grand Theft Auto Vice City", @"C:\Program Files (x86)\Grand Theft Auto Vice City" } },
 
-                // Confirmaciones.
+                // Confirmations.
                 { "ConfirmRemoveTitle", new[] { "Quitar de la lista", "Remove from list" } },
                 { "ConfirmRemove", new[] {
                     "Se quita el proyecto de la lista de Studio. Los archivos no se borran. ¿Continuar?",
@@ -142,7 +142,7 @@ namespace GTABridge.Studio.Core
                     "Sí = abrir en el editor\nNo = jugar\nCancelar = cerrar",
                     "Yes = open in editor\nNo = play\nCancel = close" } },
 
-                // Pestana Juego.
+                // Game tab.
                 { "GameFolderPrefix", new[] { "Juego: ", "Game: " } },
                 { "PluginsFolderPrefix", new[] { "Plugins: ", "Plugins: " } },
                 { "NoGame", new[] { "Selecciona un proyecto o configura la carpeta de GTA en Ajustes.", "Select a project or set the GTA folder in Settings." } },
@@ -185,7 +185,7 @@ namespace GTABridge.Studio.Core
                     "GTA Vice City is running. dev.ps1 will close it when you save a change; save your game first.\n\nOpen the Dev loop?" } },
                 { "DevLoopOpened", new[] { "Dev loop abierto en una consola.", "Dev loop opened in a console." } },
 
-                // Cambiar version.
+                // Change version.
                 { "ChangeVersionTitle", new[] { "Cambiar versión de GTABridge.VC", "Change GTABridge.VC version" } },
                 { "LabelCurrentVersion", new[] { "Versión actual", "Current version" } },
                 { "LabelNewVersion", new[] { "Nueva versión", "New version" } },
@@ -200,14 +200,14 @@ namespace GTABridge.Studio.Core
                     "GTABridge.VC is now pinned to {0} (resolved: {1}).\n\nBuild and deploy to apply the change." } },
                 { "VersionNotChanged", new[] { "GTABridge.VC ya estaba en {0} (resuelta: {1}).", "GTABridge.VC was already at {0} (resolved: {1})." } },
 
-                // Tema e idioma.
+                // Theme and language.
                 { "ThemeLight", new[] { "Claro", "Light" } },
                 { "ThemeDark", new[] { "Oscuro", "Dark" } },
                 { "LanguageSpanish", new[] { "Español", "Spanish" } },
                 { "LanguageEnglish", new[] { "Inglés", "English" } },
                 { "SettingsSaved", new[] { "Ajustes guardados.", "Settings saved." } },
 
-                // Actualizaciones.
+                // Updates.
                 { "UpdatesTitle", new[] { "Actualizaciones", "Updates" } },
                 { "CheckingUpdates", new[] { "Consultando nuget.org...", "Checking nuget.org..." } },
                 { "UpdateUpToDate", new[] { "GTABridge.VC {0} es la última versión publicada.", "GTABridge.VC {0} is the latest published version." } },
@@ -221,7 +221,7 @@ namespace GTABridge.Studio.Core
                 { "UpdateUnknown", new[] { "Sin conexión con nuget.org.", "No connection to nuget.org." } },
                 { "UpdateStatus", new[] { "Nueva versión de GTABridge.VC: {0}", "New GTABridge.VC version: {0}" } },
 
-                // Ejemplos.
+                // Samples.
                 { "SampleEmpty", new[] { "Vacío: esqueleto mínimo", "Empty: minimal skeleton" } },
                 { "SampleMission", new[] { "Misión: esqueleto de Script", "Mission: Script skeleton" } },
                 { "SampleVehicle", new[] { "Vehículo: crear un coche", "Vehicle: spawn a car" } },
@@ -230,7 +230,7 @@ namespace GTABridge.Studio.Core
                     "El ejemplo escribe solo Plugin.cs, sin tocar nada más del proyecto.",
                     "The sample writes only Plugin.cs and leaves the rest of the project untouched." } },
 
-                // Mensajes varios de la ventana principal.
+                // Miscellaneous messages of the main window.
                 { "Added", new[] { "Añadido {0}", "Added {0}" } },
                 { "ProjectRemoved", new[] { "Proyecto quitado de la lista.", "Project removed from the list." } },
                 { "GameLaunched", new[] { "Juego lanzado.", "Game launched." } },
@@ -261,7 +261,7 @@ namespace GTABridge.Studio.Core
                 { "Yes", new[] { "Sí", "Yes" } },
                 { "No", new[] { "No", "No" } },
 
-                // Textos que antes estaban incrustados en los formularios.
+                // Texts that used to be embedded in the forms.
                 { "CatalogError", new[] {
                     "No se pudo cargar el catálogo de versiones: ",
                     "Could not load the version catalog: " } },
@@ -307,7 +307,7 @@ namespace GTABridge.Studio.Core
                     "Yes = restart Studio as administrator\nNo = choose another game folder" } }
             };
 
-        /// <summary>Todas las claves conocidas (para tests y diagnostico).</summary>
+        /// <summary>All known keys (for tests and diagnostics).</summary>
         public static IEnumerable<string> Keys
         {
             get { return Map.Keys; }
@@ -318,7 +318,7 @@ namespace GTABridge.Studio.Core
             return key != null && Map.ContainsKey(key);
         }
 
-        /// <summary>Texto de la clave en el idioma activo. Una clave desconocida devuelve la clave.</summary>
+        /// <summary>Text of the key in the active language. An unknown key returns the key.</summary>
         public static string T(string key)
         {
             string[] pair;
@@ -328,7 +328,7 @@ namespace GTABridge.Studio.Core
             return Current == StudioLanguage.English ? pair[1] : pair[0];
         }
 
-        /// <summary>Texto de la clave en un idioma concreto (tests y vista previa).</summary>
+        /// <summary>Text of the key in a specific language (tests and preview).</summary>
         public static string T(string key, StudioLanguage language)
         {
             string[] pair;
@@ -344,15 +344,15 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Mensaje de una sola vez (errores y progreso de los servicios). No usa clave porque
-        /// cada texto aparece en un unico sitio; el castellano sigue siendo el idioma por defecto.
+        /// One-off message (errors and progress from the services). It does not use a key because
+        /// each text appears in a single place; Spanish remains the default language.
         /// </summary>
         public static string M(string spanish, string english)
         {
             return Current == StudioLanguage.English ? english : spanish;
         }
 
-        /// <summary>Igual que <see cref="M(string, string)"/> con formato <c>{0}</c>, <c>{1}</c>…</summary>
+        /// <summary>Same as <see cref="M(string, string)"/> with format <c>{0}</c>, <c>{1}</c>…</summary>
         public static string M(string spanish, string english, params object[] args)
         {
             return string.Format(Current == StudioLanguage.English ? english : spanish, args);

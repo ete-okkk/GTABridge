@@ -5,8 +5,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CRegisteredMotionBlurStreak wrapper (Vice City 1.0 EN). Size: <b>0x54</b>.
-    /// Layout verificado contra plugin-sdk (CRegisteredMotionBlurStreak.h) y el binario
-    /// (<c>Render</c> 0x572660 comprueba <c>m_bExists</c>@0x50).
+    /// Layout verified against plugin-sdk (CRegisteredMotionBlurStreak.h) and the binary
+    /// (<c>Render</c> 0x572660 checks <c>m_bExists</c>@0x50).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CRegisteredMotionBlurStreak
@@ -35,8 +35,8 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CMotionBlurStreaks wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Global <c>aStreaks</c> @ <b>0x94D798</b> (4 entradas). Direcciones de plugin-sdk (CMotionBlurStreaks.cpp).
+    /// CMotionBlurStreaks wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Global <c>aStreaks</c> @ <b>0x94D798</b> (4 entries). Addresses from plugin-sdk (CMotionBlurStreaks.cpp).
     /// </summary>
     public static class CMotionBlurStreaks
     {
@@ -52,7 +52,7 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _RegisterStreakFn(uint id, byte red, byte green, byte blue, CVector leftPoint, CVector rightPoint);
 
-        /// <summary>CMotionBlurStreaks::RegisterStreak — 0x572800 (<c>CVector</c> por valor).</summary>
+        /// <summary>CMotionBlurStreaks::RegisterStreak — 0x572800 (<c>CVector</c> by value).</summary>
         public static void RegisterStreak(uint id, byte red, byte green, byte blue, CVector leftPoint, CVector rightPoint)
             => Memory.CallFunction<_RegisterStreakFn>(0x572800)(id, red, green, blue, leftPoint, rightPoint);
 

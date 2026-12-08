@@ -184,7 +184,7 @@ namespace GTABridge.Studio.Tests
 
         public void Report(string value)
         {
-            // stdout y stderr llegan en dos hilos: List<T>.Add no es seguro sin lock.
+            // stdout and stderr arrive on two threads: List<T>.Add is not safe without a lock.
             lock (_gate)
             {
                 _sink(value);

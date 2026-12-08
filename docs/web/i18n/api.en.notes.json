@@ -1,8 +1,0 @@
-{
-  "--- Métodos no virtuales ---": "--- Non-virtual methods ---",
-  "--- Métodos virtuales (vtable). El índice 0 es el destructor. ---": "--- Virtual methods (vtable). Index 0 is the destructor. ---",
-  "--- Campos estáticos ---": "--- Static fields ---",
-  "--- Direcciones de los stores estáticos (m_nCount @ base, m_sObject @ base+4) ---": "--- Static store addresses (m_nCount @ base, m_sObject @ base+4) ---",
-  "--- Globales estáticos ---": "--- Static globals ---",
-  "--- Métodos ---": "--- Methods ---"
-}

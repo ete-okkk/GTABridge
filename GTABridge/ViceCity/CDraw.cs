@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CDraw wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Parámetros de proyección/fade. Direcciones verificadas contra plugin-sdk (CDraw.h/.cpp)
-    /// y el binario (<c>SetFOV</c> 0x54A2E0 escribe <c>ms_fFOV</c>@0x696658).
+    /// CDraw wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Projection/fade parameters. Addresses verified against plugin-sdk (CDraw.h/.cpp)
+    /// and the binary (<c>SetFOV</c> 0x54A2E0 writes <c>ms_fFOV</c>@0x696658).
     /// </summary>
     public static class CDraw
     {

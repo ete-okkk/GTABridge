@@ -7,13 +7,13 @@ using GTABridge.ViceCity;
 namespace PluginModular
 {
     /// <summary>
-    /// Menu propio dentro del juego. No es una ventana WinForms: se dibuja con el HUD y se
-    /// maneja con <see cref="Game.Mouse"/> dentro de un <see cref="UiMode"/>.
+    /// Custom in-game menu. It is not a WinForms window: it is drawn with the HUD and
+    /// handled with <see cref="Game.Mouse"/> inside a <see cref="UiMode"/>.
     ///
-    /// <see cref="UiMode"/> hace dos cosas mientras vive: muestra el cursor del sistema y
-    /// pone a cero el estado del pad, asi que mover el raton no gira la camara ni dispara.
-    /// Al cerrarlo se restauran cursor y camara sin el salto tipico de entrar o salir de
-    /// un menu.
+    /// <see cref="UiMode"/> does two things while it lives: it shows the system cursor and
+    /// zeroes the pad state, so moving the mouse does not turn the camera or fire.
+    /// Closing it restores the cursor and camera without the usual jump of entering or leaving
+    /// a menu.
     /// </summary>
     internal sealed class Menu
     {
@@ -41,7 +41,7 @@ namespace PluginModular
             get { return _ui != null; }
         }
 
-        /// <summary>Un tick por frame, en el hilo del juego (lo llama la corrutina).</summary>
+        /// <summary>One tick per frame, on the game thread (called by the coroutine).</summary>
         public void Tick()
         {
             if (Game.Input.IsKeyJustPressed(Keys.B))
@@ -56,7 +56,7 @@ namespace PluginModular
             if (!Abierto)
                 return;
 
-            // Si el juego cerro la UI (muerte, carga, MissionScope), el scope ya no vale.
+            // If the game closed the UI (death, loading, MissionScope), the scope is no longer valid.
             if (!UiMode.IsActive)
             {
                 _ui = null;
@@ -81,7 +81,7 @@ namespace PluginModular
             }
         }
 
-        /// <summary>Dibujo por frame, desde <c>OnDraw</c> (despues del HUD del juego).</summary>
+        /// <summary>Per-frame drawing, from <c>OnDraw</c> (after the game HUD).</summary>
         public void Draw()
         {
             if (!Abierto || !Game.IsPlaying)
@@ -137,8 +137,8 @@ namespace PluginModular
                     break;
 
                 case 2:
-                    // La fachada Game pide el modelo, espera al streaming y crea la clase
-                    // nativa correcta; en un menu sincrono no podemos hacer yield.
+                    // The Game facade requests the model, waits for streaming and creates the
+                    // right native class; in a synchronous menu we cannot yield.
                     CVehicle coche = Game.SpawnVehicle(Model.Infernus);
                     if (coche != null)
                         _contador.Sumar("Infernus created");

@@ -88,7 +88,7 @@ public class ModernPlugin : VCPlugin
         public void ReportsWhichCompilerIsUsed()
         {
             string name = CompilerName();
-            _output.WriteLine("compilador C# en caliente: " + name);
+            _output.WriteLine("hot C# compiler: " + name);
             Assert.False(string.IsNullOrEmpty(name));
             Assert.True(name.StartsWith("Roslyn", StringComparison.Ordinal) || name == "CodeDom (C# 5)",
                 "unexpected compiler description: " + name);

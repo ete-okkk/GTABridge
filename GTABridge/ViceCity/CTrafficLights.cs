@@ -4,10 +4,10 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CTrafficLights wrapper (Vice City 1.0 EN). Solo funciones estáticas (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CTrafficLights.h / meta.CTrafficLights.h).
-    /// Nota: el header declara <c>void ShouldCarStopForBridge()</c> sin argumentos, pero el
-    /// binario usa la firma real del juego (ver meta.CTrafficLights.h).
+    /// CTrafficLights wrapper (Vice City 1.0 EN). Static functions only (cdecl).
+    /// Addresses verified against plugin-sdk (CTrafficLights.h / meta.CTrafficLights.h).
+    /// Note: the header declares <c>void ShouldCarStopForBridge()</c> with no arguments, but
+    /// the binary uses the game's real signature (see meta.CTrafficLights.h).
     /// </summary>
     public static class CTrafficLights
     {

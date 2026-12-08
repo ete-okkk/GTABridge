@@ -1,8 +1,6 @@
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// Tipo de vehículo (from plugin-sdk eVehicleType, VC).
-    /// </summary>
+    /// <summary>Vehicle type (from plugin-sdk eVehicleType, VC).</summary>
     public enum eVehicleType
     {
         VEHICLE_INVALID = -1,

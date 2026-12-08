@@ -5,7 +5,7 @@ using GTABridge.Studio.Core;
 
 namespace GTABridge.Studio
 {
-    /// <summary>Elige la version de GTABridge.VC para un proyecto existente (P1).</summary>
+    /// <summary>Chooses the GTABridge.VC version for an existing project (P1).</summary>
     internal sealed class ChangeVersionForm : Form
     {
         private readonly ProjectDetails _project;
@@ -24,7 +24,7 @@ namespace GTABridge.Studio
             ThemeManager.Apply(this, ThemeManager.Current);
         }
 
-        /// <summary>Version elegida; null si se cancela.</summary>
+        /// <summary>Chosen version; null if cancelled.</summary>
         public string SelectedVersion { get; private set; }
 
         private void BuildUi()

@@ -5,12 +5,12 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CScene wrapper (Vice City 1.0 EN). Size: 0x8.
-    /// Instancia global <c>Scene</c> @ 0x8100B8.
-    /// Offsets verificados contra plugin-sdk (CScene.h/.cpp).
+    /// Global instance <c>Scene</c> @ 0x8100B8.
+    /// Offsets verified against plugin-sdk (CScene.h/.cpp).
     /// </summary>
     public class CScene
     {
-        /// <summary>Dirección de la instancia global <c>Scene</c>.</summary>
+        /// <summary>Address of the global instance <c>Scene</c>.</summary>
         public const int SceneAddress = 0x8100B8;
 
         public int BaseAddress;
@@ -18,7 +18,7 @@ namespace GTABridge.ViceCity
         public CScene(IntPtr address) => BaseAddress = address.ToInt32();
         public CScene(int address) => BaseAddress = address;
 
-        /// <summary>Instancia global de la escena RenderWare.</summary>
+        /// <summary>Global instance of the RenderWare scene.</summary>
         public static CScene Scene => new CScene(SceneAddress);
 
         /// <summary>RpWorld* m_pWorld @ 0x0.</summary>

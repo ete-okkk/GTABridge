@@ -16,7 +16,7 @@ namespace GTABridge.Studio.Core
         Error
     }
 
-    /// <summary>Clasificacion de lineas del log para resaltarlas en la pestana Juego.</summary>
+    /// <summary>Log line classification to highlight them in the Game tab.</summary>
     public static class GameLogLines
     {
         private static readonly Regex AccessViolation = new Regex(
@@ -64,7 +64,7 @@ namespace GTABridge.Studio.Core
         public int Errors { get; set; }
         public int Warnings { get; set; }
 
-        /// <summary>True si el archivo era grande y solo se escanearon cabeza y cola.</summary>
+        /// <summary>True if the file was large and only the head and tail were scanned.</summary>
         public bool PartialScan { get; set; }
 
         public bool HasHeader
@@ -88,8 +88,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Lectura de <c>&lt;juego&gt;\GTABridge\logs\gtabridge-*.log</c>. Abre siempre en modo
-    /// compartido: el juego mantiene el archivo abierto mientras escribe.
+    /// Reader for <c>&lt;game&gt;\GTABridge\logs\gtabridge-*.log</c>. Always opens in
+    /// shared mode: the game keeps the file open while it writes.
     /// </summary>
     public static class GameLogs
     {
@@ -113,7 +113,7 @@ namespace GTABridge.Studio.Core
                 : Path.Combine(pluginsFolder, LogFolderName);
         }
 
-        /// <summary>Log mas reciente de la carpeta, o null si todavia no hay ninguno.</summary>
+        /// <summary>Most recent log in the folder, or null if there is none yet.</summary>
         public static string FindLatest(string pluginsFolder)
         {
             string folder = LogsFolder(pluginsFolder);
@@ -157,8 +157,8 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Lee desde <paramref name="offset"/> hasta el final. Si el archivo se ha truncado o
-        /// reemplazado devuelve <see cref="LogReadResult.Reset"/> para que la UI recargue la cola.
+        /// Reads from <paramref name="offset"/> to the end. If the file has been truncated or
+        /// replaced it returns <see cref="LogReadResult.Reset"/> so the UI reloads the tail.
         /// </summary>
         public static LogReadResult ReadNew(string path, long offset, int maxBytes = 512 * 1024)
         {
@@ -304,8 +304,8 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Lee <paramref name="count"/> bytes y devuelve <paramref name="consumed"/> sin cortar un
-        /// caracter UTF-8 a medias: el resto se lee en el siguiente tick.
+        /// Reads <paramref name="count"/> bytes and returns <paramref name="consumed"/> without cutting a
+        /// UTF-8 character in half: the rest is read on the next tick.
         /// </summary>
         private static string ReadText(Stream stream, int count, out int consumed)
         {
@@ -337,7 +337,7 @@ namespace GTABridge.Studio.Core
             }
 
             if (index < 0)
-                return count; // Solo continuaciones: no hay cabecera que interpretar.
+                return count; // Continuations only: there is no header to interpret.
 
             byte lead = buffer[index];
             int expected;
@@ -350,7 +350,7 @@ namespace GTABridge.Studio.Core
             else if ((lead & 0xF8) == 0xF0)
                 expected = 4;
             else
-                return count; // Byte invalido: que el decoder lo sustituya.
+                return count; // Invalid byte: let the decoder replace it.
 
             return 1 + continuation < expected ? index : count;
         }

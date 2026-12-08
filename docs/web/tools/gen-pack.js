@@ -1,15 +1,15 @@
 /* =====================================================================
    GTABridge — llms-pegado.txt
-   Un solo fichero `text/plain` y pequeño (~17 KB) con lo necesario para
-   escribir un plugin típico: esqueleto, reglas, recetas y las firmas
-   exactas de los miembros que se usan de verdad.
+   A single `text/plain` file and small (~17 KB) with what is needed to
+   write a typical plugin: skeleton, rules, recipes and the exact
+   signatures of the members that are actually used.
 
-   Existe porque un chat con navegación limitada (límite de peticiones o
-   rechazo de `text/markdown`) no llega a las páginas `.md`. Esto se pega
-   en la conversación y no depende de ninguna petición.
+   It exists because a chat with limited browsing (request limit or
+   rejection of `text/markdown`) does not reach the `.md` pages. This is pasted
+   into the conversation and does not depend on any request.
 
-   Las firmas salen de api.json (no se escriben a mano), así que no
-   pueden desviarse de la API. Uso: node docs/web/tools/gen-pack.js
+   The signatures come from api.json (they are not written by hand), so they
+   cannot drift from the API. Usage: node docs/web/tools/gen-pack.js
    ===================================================================== */
 'use strict';
 
@@ -22,8 +22,8 @@ const BASE = (process.env.GTABRIDGE_DOCS_BASE || 'https://ete-okkk.github.io/GTA
 
 const BUDGET = 22 * 1024;
 
-/* Miembros que se incluyen por tipo. Solo los que aparecen en las recetas
-   y en el 90 % de los plugins; el resto está en api/<Tipo>.md. */
+/* Members included per type. Only those that appear in the recipes
+   and in 90 % of the plugins; the rest is in api/<Type>.md. */
 const TYPES = [
   { id: 'Ped', members: ['Create', 'CreateInsideCar', 'FromHandle', 'AddArmor', 'GetArmor',
     'SetHealth', 'GetHealth', 'GiveWeapon', 'SetCurrentWeapon', 'SetCoordinates',
@@ -60,10 +60,10 @@ const TYPES = [
   { id: 'MissionScope', members: ['Begin', 'Current', 'Cleanup', 'Keep', 'CleanupMode', 'IsActive'] }
 ];
 
-/* WeaponType (id) -> WeaponModel. Solo las filas comprobadas: las que
-   tienen alias con el mismo nombre en WeaponModel, o nombre de catálogo
-   idéntico. El resto: WeaponModel.Find("nombre") o
-   CWeaponInfo.GetWeaponInfo(tipo).ModelId. */
+/* WeaponType (id) -> WeaponModel. Only the verified rows: those that
+   have an alias with the same name in WeaponModel, or an identical catalog
+   name. The rest: WeaponModel.Find("name") or
+   CWeaponInfo.GetWeaponInfo(type).ModelId. */
 const WEAPONS = [
   ['Unarmed', 0, '', 'unarmedNote'],
   ['BrassKnuckles', 1, 'BrassKnuckle', 'fistsNote'],
@@ -225,8 +225,8 @@ const T = {
       detonatorNote: 'el modelo es bomb'
     },
     out: 'llms-pegado.txt',
-    warnBudget: 'aviso: llms-pegado.txt supera ',
-    warnBudgetTail: ' KB; recorta miembros'
+    warnBudget: 'warning: llms-pegado.txt exceeds ',
+    warnBudgetTail: ' KB; trim members'
   },
   en: {
     title: '# GTABridge: paste pack for a chat',
@@ -387,7 +387,7 @@ function signatures(type, names, warn) {
   for (const name of names) {
     const found = type.members.filter(function (m) { return m.name === name; });
     if (!found.length) {
-      warn.push(type.id + '.' + name + ' no existe en api.json');
+      warn.push(type.id + '.' + name + ' does not exist in api.json');
       continue;
     }
     const seen = new Set();
@@ -487,7 +487,7 @@ function build(lang) {
   p('');
   for (const spec of TYPES) {
     const type = byId.get(spec.id);
-    if (!type) { warn.push('falta el tipo ' + spec.id); continue; }
+    if (!type) { warn.push('missing type ' + spec.id); continue; }
     p('### `' + spec.id + '`');
     p('');
     p(T0.typeNotes[spec.id] || '');
@@ -503,7 +503,7 @@ function build(lang) {
   for (const line of T0.moreLinks) p(fill(line));
   p('');
 
-  for (const w of warn) console.warn('  aviso: ' + w);
+  for (const w of warn) console.warn('  warning: ' + w);
   return out.join('\n').replace(/\s+$/, '') + '\n';
 }
 

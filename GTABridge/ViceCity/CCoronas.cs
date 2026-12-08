@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCoronas wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales.
-    /// Direcciones verificadas contra plugin-sdk (CCoronas.h/.cpp).
-    /// </summary>
+    /// <summary>CCoronas wrapper (Vice City 1.0 EN). All static (cdecl) + globals. Addresses verified against plugin-sdk (CCoronas.h/.cpp).</summary>
     public static class CCoronas
     {
         // --- Globales ---
@@ -29,7 +26,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(ChangeBrightnessImmediatelyAddress, value);
         }
 
-        /// <summary>Puntero base al array de coronas registradas (CRegisteredCorona[] @ 0x815128).</summary>
+        /// <summary>Base pointer to the array of registered coronas (CRegisteredCorona[] @ 0x815128).</summary>
         public static IntPtr Coronas => (IntPtr)Memory.ReadInt32(CoronasAddress);
 
         public static int LastCamLook
@@ -44,7 +41,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(LightsMultAddress, value);
         }
 
-        /// <summary>Puntero a la tabla de texturas de coronas (RwTexture** @ 0x695538).</summary>
+        /// <summary>Pointer to the corona texture table (RwTexture** @ 0x695538).</summary>
         public static IntPtr CoronaTexture => (IntPtr)Memory.ReadInt32(CoronaTextureAddress);
 
         // --- Funciones (cdecl) ---
@@ -70,14 +67,14 @@ namespace GTABridge.ViceCity
         public static void UpdateCoronaCoors(uint id, ref CVector posn, float farClip, float angle)
             => Memory.CallFunction<_UpdateCoronaCoorsFn>(0x5423E0)(id, ref posn, farClip, angle);
 
-        /// <summary>CCoronas::RegisterCorona (por textura) — 0x542490.</summary>
+        /// <summary>CCoronas::RegisterCorona (by texture) — 0x542490.</summary>
         public static void RegisterCorona(uint coronaId, byte red, byte green, byte blue, byte alpha, ref CVector pos,
             float radius, float farClip, IntPtr texture, byte flare, byte reflection, byte arg11, byte arg12,
             float normalAngle, bool arg14, float arg15)
             => Memory.CallFunction<_RegisterCoronaTexFn>(0x542490)(coronaId, red, green, blue, alpha, ref pos,
                 radius, farClip, texture, flare, reflection, arg11, arg12, normalAngle, arg14, arg15);
 
-        /// <summary>CCoronas::RegisterCorona (por tipo) — 0x5427A0.</summary>
+        /// <summary>CCoronas::RegisterCorona (by type) — 0x5427A0.</summary>
         public static void RegisterCorona(uint coronaId, byte red, byte green, byte blue, byte alpha, ref CVector pos,
             float radius, float farClip, byte arg8, byte flare, byte reflection, byte arg11, byte arg12,
             float normalAngle, bool arg14, float arg15)

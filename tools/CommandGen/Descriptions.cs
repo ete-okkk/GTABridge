@@ -8,9 +8,9 @@ using System.Text.Json.Serialization;
 namespace GTABridge.CommandGen
 {
     /// <summary>
-    /// Texto revisado a mano para un comando del catalogo. Se emite como documentacion XML
-    /// del wrapper generado, de modo que IntelliSense y la referencia API no se queden en
-    /// "Sanny X": el modder ve que hace el comando y que significa cada argumento.
+    /// Hand-reviewed text for a catalog command. It is emitted as the XML documentation
+    /// of the generated wrapper, so that IntelliSense and the API reference do not stay at
+    /// "Sanny X": the modder sees what the command does and what each argument means.
     /// </summary>
     internal sealed class CommandDescription
     {
@@ -31,10 +31,10 @@ namespace GTABridge.CommandGen
     }
 
     /// <summary>
-    /// Carga <c>data/descriptions.json</c>. Los nombres son los de Sanny (unicos) y se
-    /// validan contra el snapshot: una errata en la clave hace fallar la generacion en vez
-    /// de dejar el comando sin documentar en silencio. Un parametro que ya no existe
-    /// tambien es un error.
+    /// Loads <c>data/descriptions.json</c>. The names are Sanny's (unique) and they are
+    /// validated against the snapshot: a typo in the key makes generation fail instead of
+    /// silently leaving the command undocumented. A parameter that no longer exists
+    /// is also an error.
     /// </summary>
     internal static class Descriptions
     {
@@ -59,7 +59,7 @@ namespace GTABridge.CommandGen
             catch (Exception ex)
             {
                 throw new InvalidOperationException(
-                    "data/descriptions.json no es JSON valido: " + ex.Message, ex);
+                    "data/descriptions.json is not valid JSON: " + ex.Message, ex);
             }
 
             if (snapshot == null || snapshot.Commands == null)
@@ -74,14 +74,14 @@ namespace GTABridge.CommandGen
                 NativeCommand command;
                 if (!byName.TryGetValue(pair.Key, out command))
                 {
-                    problems.Add(pair.Key + " (no existe en el catalogo)");
+                    problems.Add(pair.Key + " (not in the catalog)");
                     continue;
                 }
 
                 CommandDescription description = pair.Value;
                 if (description == null || string.IsNullOrWhiteSpace(description.Summary))
                 {
-                    problems.Add(pair.Key + " (sin summary)");
+                    problems.Add(pair.Key + " (no summary)");
                     continue;
                 }
 
@@ -107,7 +107,7 @@ namespace GTABridge.CommandGen
             return result;
         }
 
-        /// <summary>Escapa el texto para que sea contenido XML valido de un comentario.</summary>
+        /// <summary>Escapes the text so it is valid XML content of a comment.</summary>
         public static string Xml(string text)
         {
             if (string.IsNullOrEmpty(text))

@@ -2,10 +2,7 @@ using System;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCurrentVehicle wrapper (Vice City 1.0 EN). Size: <b>0x4</b>.
-    /// Guarda el vehículo actual del jugador. Layout verificado contra plugin-sdk (CCurrentVehicle.h).
-    /// </summary>
+    /// <summary>CCurrentVehicle wrapper (Vice City 1.0 EN). Size: 0x4 . Holds the player's current vehicle. Layout verified against plugin-sdk (CCurrentVehicle.h).</summary>
     public class CCurrentVehicle
     {
         public const int _Size = 0x4;

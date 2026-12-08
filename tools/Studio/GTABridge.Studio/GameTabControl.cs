@@ -8,8 +8,8 @@ using GTABridge.Studio.Core;
 namespace GTABridge.Studio
 {
     /// <summary>
-    /// Pestana «Juego»: plugins desplegados (activar/desactivar renombrando a .disabled) y tail
-    /// del ultimo <c>gtabridge-*.log</c> con resumen de la partida y resaltado de errores/AV.
+    /// "Game" tab: deployed plugins (enable/disable by renaming to .disabled) and the tail
+    /// of the latest <c>gtabridge-*.log</c> with a session summary and error/AV highlighting.
     /// </summary>
     internal sealed class GameTabControl : UserControl
     {
@@ -47,7 +47,7 @@ namespace GTABridge.Studio
             };
         }
 
-        /// <summary>Carpeta del juego o de plugins. Acepta ambas, como GameInstall.Resolve.</summary>
+        /// <summary>Game or plugins folder. Accepts both, like GameInstall.Resolve.</summary>
         public void SetPluginsFolder(string folder)
         {
             if (string.IsNullOrWhiteSpace(folder))
@@ -590,7 +590,7 @@ namespace GTABridge.Studio
 
             if (_log.TextLength > 500000 && _logPath != null)
             {
-                // Un log enorme no debe ralentizar la UI: se vuelve a cargar la cola.
+                // A huge log must not slow the UI down: the tail is reloaded.
                 try
                 {
                     string tail = GameLogs.ReadTail(_logPath);
@@ -601,7 +601,7 @@ namespace GTABridge.Studio
                 }
                 catch (Exception)
                 {
-                    // Si falla la recarga se deja la vista actual; el siguiente tick reintenta.
+                    // If the reload fails the current view is kept; the next tick retries.
                 }
             }
         }

@@ -9,8 +9,8 @@ namespace GTABridge.CommandGen
     internal static partial class Emit
     {
         /// <summary>
-        /// Clases Sanny con wrapper tipado. El valor es el tipo C# sobre el que se emiten
-        /// (Char -&gt; Ped porque el SDK llama Ped al wrapper curado).
+        /// Sanny classes with a typed wrapper. The value is the C# type they are emitted on
+        /// (Char -&gt; Ped because the SDK calls the curated wrapper Ped).
         /// </summary>
         private static readonly Dictionary<string, string> TypedCommandTypes =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -61,8 +61,8 @@ namespace GTABridge.CommandGen
             };
 
         /// <summary>
-        /// Clases Sanny que se dejan fuera a proposito. Sin esto el hueco seria un olvido
-        /// silencioso: <c>coverage.json</c> las publica con su motivo.
+        /// Sanny classes that are left out on purpose. Without this the gap would be a
+        /// silent omission: <c>coverage.json</c> publishes them with their reason.
         /// </summary>
         private static readonly Dictionary<string, string> ExcludedClasses =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -71,8 +71,8 @@ namespace GTABridge.CommandGen
                 { "Math", "son macros sobre variables de script (ABS_VAR_INT, ...): un out de C# no reproduce su semantica" },
             };
 
-        /// <summary>Clases cuyo tipo C# es estatico: todos sus wrappers son static.</summary>
-        /// <summary>Una clase Sanny que se deja fuera a proposito, con su motivo.</summary>
+        /// <summary>Classes whose C# type is static: all their wrappers are static.</summary>
+        /// <summary>A Sanny class left out on purpose, with its reason.</summary>
         internal sealed class ExcludedClass
         {
             public string Class { get; set; }
@@ -90,8 +90,8 @@ namespace GTABridge.CommandGen
             };
 
         /// <summary>
-        /// Miembro que representa al receptor del comando. Casi todos los wrappers son un
-        /// handle SCM, pero <c>Player</c> se identifica por indice.
+        /// Member that represents the command receiver. Almost all wrappers are an SCM
+        /// handle, but <c>Player</c> is identified by index.
         /// </summary>
         private static readonly Dictionary<string, string> SelfAccessors =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -99,7 +99,7 @@ namespace GTABridge.CommandGen
                 { "Player", "Index" },
             };
 
-        /// <summary>Handles que <see cref="MissionScope"/> sabe borrar al cerrar el scope.</summary>
+        /// <summary>Handles that <see cref="MissionScope"/> knows how to delete when the scope closes.</summary>
         private static readonly HashSet<string> TrackedHandles =
             new HashSet<string>(StringComparer.Ordinal)
             {
@@ -107,8 +107,8 @@ namespace GTABridge.CommandGen
             };
 
         /// <summary>
-        /// Comandos que ya cubre un miembro curado con la misma firma. Se marcan como
-        /// CoveredBy en vez de duplicar el metodo (C# no admite dos miembros iguales).
+        /// Commands already covered by a curated member with the same signature. They are marked
+        /// as CoveredBy instead of duplicating the method (C# does not allow two identical members).
         /// </summary>
         private static readonly Dictionary<string, string> CuratedCommandCoverage =
             new Dictionary<string, string>(StringComparer.Ordinal)
@@ -293,7 +293,7 @@ namespace GTABridge.CommandGen
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "GangType", "GangId" },
-                // WeatherType no se genera: el SDK ya expone CWeather.Weather (short).
+                // WeatherType is not generated: the SDK already exposes CWeather.Weather (short).
                 { "WeatherType", "Weather" },
             };
 
@@ -301,14 +301,14 @@ namespace GTABridge.CommandGen
             new HashSet<string>(StringComparer.Ordinal) { "PedType", "MoveState", "GangType" };
 
         /// <summary>
-        /// Tipos que Sanny usa en <c>vc.json</c> pero que no estan en su tabla de enums (no hay
-        /// valores que generar). Se emiten como <c>int</c>, que es como los trata Sanny; queda
-        /// documentado en el comentario del wrapper.
+        /// Types that Sanny uses in <c>vc.json</c> but that are not in its enum table (there are
+        /// no values to generate). They are emitted as <c>int</c>, which is how Sanny treats them;
+        /// this is documented in the wrapper's comment.
         /// </summary>
         private static readonly HashSet<string> IntFallbackTypes =
             new HashSet<string>(StringComparer.Ordinal) { "ControllerMode" };
 
-        /// <summary>Tipos de handle con <c>FromHandle</c> y <c>Handle</c> publicos.</summary>
+        /// <summary>Handle types with public <c>FromHandle</c> and <c>Handle</c>.</summary>
         private static readonly Dictionary<string, string> HandleStructs =
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -323,7 +323,7 @@ namespace GTABridge.CommandGen
                 { "Sphere", "Sphere" },
             };
 
-        /// <summary>Un comando con la clase Sanny de la que sale (varias pueden compartir tipo C#).</summary>
+        /// <summary>A command with the Sanny class it comes from (several can share a C# type).</summary>
         internal sealed class ClassCommand
         {
             public string SannyClass { get; set; }
@@ -331,9 +331,9 @@ namespace GTABridge.CommandGen
         }
 
         /// <summary>
-        /// Estado de un comando del catalogo. <c>Generated</c> solo tiene el wrapper del
-        /// generador; <c>Ported</c> lo cubre un miembro curado revisado a mano; <c>Verified</c>
-        /// se ha ejercitado en partida y hay log (ver <see cref="Verified"/>).
+        /// Status of a catalog command. <c>Generated</c> only has the generator's wrapper;
+        /// <c>Ported</c> is covered by a hand-reviewed curated member; <c>Verified</c> has been
+        /// exercised in game and there is a log (see <see cref="Verified"/>).
         /// </summary>
         internal sealed class CommandStatus
         {
@@ -356,9 +356,9 @@ namespace GTABridge.CommandGen
         {
             var enumNames = new HashSet<string>(enums.Enums.Select(e => e.Name), StringComparer.Ordinal);
 
-            // Un fichero por TIPO C#, no por clase Sanny: Audio+Sound y World+Weather comparten
-            // tipo. Antes se emitian dos ficheros con el mismo nombre y el segundo pisaba al
-            // primero (World.g.cs se comia el comando generado de Weather).
+            // One file per C# TYPE, not per Sanny class: Audio+Sound and World+Weather share
+            // a type. Previously two files with the same name were emitted and the second
+            // overwrote the first (World.g.cs ate Weather's generated command).
             foreach (var group in TypedCommandTypes
                 .OrderBy(m => m.Value, StringComparer.Ordinal)
                 .GroupBy(m => m.Value, StringComparer.Ordinal))
@@ -371,8 +371,8 @@ namespace GTABridge.CommandGen
                     .OrderBy(e => e.Command.Member, StringComparer.Ordinal)
                     .ToList();
 
-                // Una clase sin comandos propios no genera fichero: declararia un partial
-                // vacio que el tipo curado (estatico) tendria que aceptar.
+                // A class with no commands of its own does not generate a file: it would declare
+                // an empty partial that the curated (static) type would have to accept.
                 if (commands.Count == 0)
                     continue;
 
@@ -386,9 +386,9 @@ namespace GTABridge.CommandGen
         }
 
         /// <summary>
-        /// Estado de los 810 comandos con wrapper (637 generados + 173 <c>CoveredBy</c>) y de
-        /// los excluidos con motivo. Falla si un comando con clase e incluido no tiene wrapper:
-        /// seria un hueco contado como cubierto.
+        /// Status of the 810 wrapped commands (637 generated + 173 <c>CoveredBy</c>) and of
+        /// the excluded ones with their reason. It fails if an included command with a class
+        /// has no wrapper: it would be a gap counted as covered.
         /// </summary>
         internal static List<CommandStatus> BuildCommandStatuses(NativeSnapshot snapshot,
             EnumSnapshot enums, Dictionary<string, VerifiedEntry> verified)
@@ -419,8 +419,8 @@ namespace GTABridge.CommandGen
                 }
                 else
                 {
-                    // Solo cuenta lo que AppendCommand emite de verdad; asi el estado no
-                    // publica wrappers que el generador descarta por tipos no soportados.
+                    // Only counts what AppendCommand really emits; this way the status does not
+                    // publish wrappers the generator discards due to unsupported types.
                     var probe = new StringBuilder();
                     AppendCommand(probe, command, command.Class, typeName, enumNames,
                         StaticCommandHosts.Contains(command.Class));
@@ -450,7 +450,7 @@ namespace GTABridge.CommandGen
             return statuses;
         }
 
-        /// <summary>Miembro C# de la firma curada: <c>"Car.SetHealth"</c> o <c>"X.Y(Tipo)"</c>.</summary>
+        /// <summary>C# member of the curated signature: <c>"Car.SetHealth"</c> or <c>"X.Y(Tipo)"</c>.</summary>
         private static string CuratedMember(string signature)
         {
             int paren = signature.IndexOf('(');
@@ -491,7 +491,7 @@ namespace GTABridge.CommandGen
             return count;
         }
 
-        /// <summary>Clases fuera de alcance con su motivo, para coverage.json y la doc.</summary>
+        /// <summary>Out-of-scope classes with their reason, for coverage.json and the docs.</summary>
         internal static List<ExcludedClass> ExcludedClassReport(NativeSnapshot snapshot)
         {
             return ExcludedClasses.OrderBy(e => e.Key, StringComparer.Ordinal)
@@ -526,8 +526,8 @@ namespace GTABridge.CommandGen
 
             var sb = new StringBuilder();
             sb.Append("// <auto-generated />\n");
-            sb.Append("// Generado por tools/CommandGen desde vc.json. No editar a mano.\n");
-            sb.Append("// Fase 1: wrappers tipados de la clase Sanny ");
+            sb.Append("// Generated by tools/CommandGen from vc.json. Do not edit by hand.\n");
+            sb.Append("// Typed wrappers for the Sanny class ");
             sb.Append(string.Join(", ", commands.Select(c => "'" + c.SannyClass + "'")
                 .Distinct(StringComparer.Ordinal).OrderBy(c => c, StringComparer.Ordinal)))
                 .Append(".\n\n");
@@ -543,7 +543,7 @@ namespace GTABridge.CommandGen
                     StaticCommandHosts.Contains(entry.SannyClass), descriptions);
             }
 
-            // Si ninguna firma encaja (tipos no soportados), no se emite un partial vacio.
+            // If no signature fits (unsupported types), an empty partial is not emitted.
             if (sb.Length == before)
                 return null;
 
@@ -552,9 +552,9 @@ namespace GTABridge.CommandGen
         }
 
         /// <summary>
-        /// Documentacion XML del wrapper. Con una entrada en <c>data/descriptions.json</c> se
-        /// emiten el resumen real y los <c>&lt;param&gt;</c>/<c>&lt;returns&gt;</c>; sin ella se
-        /// mantiene el marcador "Sanny X." para que el hueco sea visible.
+        /// XML documentation of the wrapper. With an entry in <c>data/descriptions.json</c> the
+        /// real summary and the <c>&lt;param&gt;</c>/<c>&lt;returns&gt;</c> are emitted; without it
+        /// the "Sanny X." marker is kept so the gap stays visible.
         /// </summary>
         private static void AppendDocumentation(StringBuilder sb, NativeCommand command,
             CommandDescription description, IList<string> parameterNames, bool property)
@@ -623,8 +623,8 @@ namespace GTABridge.CommandGen
             if (command.Condition && outputs.Count > 0)
                 return;
 
-            // Un solo retorno: el valor de vuelta. Varios: parametros out (Sanny los llama
-            // salidas; C# no tiene tuplas en 7.3 sin ValueTuple, y out es explicito).
+            // A single return: the return value. Several: out parameters (Sanny calls them
+            // outputs; C# has no tuples in 7.3 without ValueTuple, and out is explicit).
             string returnType = null;
             bool outParameters = false;
             if (outputs.Count == 1)
@@ -687,8 +687,8 @@ namespace GTABridge.CommandGen
                 sb.Append("            Ensure(\"").Append(typeName).Append('.').Append(member)
                     .Append("\");\n");
 
-            // Un Create con un modelo sin cargar deja la entidad invisible (o peta en la pool):
-            // el wrapper lo dice antes de tocar el motor, sin cargar nada por su cuenta.
+            // A Create with an unloaded model leaves the entity invisible (or crashes in the pool):
+            // the wrapper says so before touching the engine, without loading anything on its own.
             if (command.Constructor)
             {
                 for (int i = 0; i < inputs.Count; i++)
@@ -735,8 +735,8 @@ namespace GTABridge.CommandGen
                     .Append(InvokeArguments(command.Id, args)).Append(");\n");
                 if (command.Constructor && TrackedHandles.Contains(returnType))
                 {
-                    // Un handle creado desde un scope se borra solo al cerrarlo, igual que
-                    // los Create() curados. Sin scope activo el registro no hace nada.
+                    // A handle created from a scope is deleted automatically when it closes, just
+                    // like the curated Create() calls. With no active scope the registration does nothing.
                     sb.Append("            ").Append(returnType).Append(" handle = ")
                         .Append(OutputExpression(outputs, returnType, enumNames)).Append(";\n");
                     sb.Append("            MissionScope.Track(handle);\n");
@@ -770,7 +770,7 @@ namespace GTABridge.CommandGen
                 .Append(InvokeArguments(command.Id, string.Join(", ", args))).Append(");\n");
         }
 
-        /// <summary>Expresion del receptor del comando (handle o indice de jugador).</summary>
+        /// <summary>Expression of the command receiver (handle or player index).</summary>
         private static string SelfExpression(string sannyClass)
         {
             string accessor;
@@ -806,8 +806,8 @@ namespace GTABridge.CommandGen
                 case "zone_key":
                     return "NavZoneKey";
                 case "SfxMission":
-                    // Sanny lo declara string (no hay enum de valores); el puente quiere
-                    // ScriptString, no un string crudo.
+                    // Sanny declares it as string (there is no value enum); the bridge wants
+                    // ScriptString, not a raw string.
                     return "ScriptString";
                 case "model_any":
                 case "model_char":
@@ -928,7 +928,7 @@ namespace GTABridge.CommandGen
             return OutputExpression(outputs[0], enumNames, 0);
         }
 
-        /// <summary>Expresion que lee una salida del array de locales.</summary>
+        /// <summary>Expression that reads an output from the locals array.</summary>
         private static string OutputExpression(NativeArg output, HashSet<string> enumNames, int index)
         {
             string read = "ScriptCall.IntAt(locals, " + index + ")";

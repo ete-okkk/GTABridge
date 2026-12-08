@@ -5,23 +5,23 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CFileMgr wrapper (Vice City 1.0 EN). Todo estático (cdecl). Size: <b>0x1</b>.
-    /// Direcciones verificadas contra plugin-sdk (CFileMgr.h/.cpp).
-    /// <para><c>FILESTREAM</c> es un <c>int</c> (handle del CRT interno del juego).</para>
+    /// CFileMgr wrapper (Vice City 1.0 EN). Everything is static (cdecl). Size: <b>0x1</b>.
+    /// Addresses verified against plugin-sdk (CFileMgr.h/.cpp).
+    /// <para><c>FILESTREAM</c> is an <c>int</c> (the game's internal CRT handle).</para>
     /// </summary>
     public static class CFileMgr
     {
-        // --- Globales (buffers de 128 bytes; ver CFileMgr.h) ---
+        // --- Globals (128-byte buffers; see CFileMgr.h) ---
         public const int DirNameAddress = 0x7F9C18;     // char ms_dirName[128]
         public const int RootDirNameAddress = 0x68BD50; // char ms_rootDirName[128]
 
-        /// <summary>Directorio de trabajo actual del juego.</summary>
+        /// <summary>Current working directory of the game.</summary>
         public static string DirName => Memory.ReadString(DirNameAddress, 128);
 
-        /// <summary>Directorio raíz del juego.</summary>
+        /// <summary>Game root directory.</summary>
         public static string RootDirName => Memory.ReadString(RootDirNameAddress, 128);
 
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int GetErrorReadWriteAddr = 0x48DE90;
         private const int CloseFileAddr = 0x48DEA0;
         private const int ReadLineAddr = 0x48DEB0;
@@ -72,9 +72,9 @@ namespace GTABridge.ViceCity
         private static readonly _VoidFn _Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
 
         /// <summary>
-        /// Buffer nativo persistente con la cadena ASCII <paramref name="s"/> terminada en NUL.
-        /// Se usa para las funciones del juego que guardan el puntero (regla 10). Se asigna por
-        /// llamada (operaciones de fichero poco frecuentes).
+        /// Persistent native buffer with the NUL-terminated ASCII string <paramref name="s"/>.
+        /// Used for game functions that store the pointer (rule 10). Allocated per
+        /// call (file operations are infrequent).
         /// </summary>
         private static IntPtr AllocAscii(string s)
         {
@@ -90,7 +90,7 @@ namespace GTABridge.ViceCity
         /// <summary>CFileMgr::CloseFile — 0x48DEA0.</summary>
         public static int CloseFile(int fileHandle) => _CloseFile(fileHandle);
 
-        /// <summary>CFileMgr::ReadLine — 0x48DEB0 (buffer nativo).</summary>
+        /// <summary>CFileMgr::ReadLine — 0x48DEB0 (native buffer).</summary>
         public static bool ReadLine(int fileHandle, IntPtr buffer, int maxSize) => _ReadLine(fileHandle, buffer, maxSize);
 
         /// <summary>CFileMgr::Seek — 0x48DEE0.</summary>
@@ -108,7 +108,7 @@ namespace GTABridge.ViceCity
         /// <summary>CFileMgr::OpenFile — 0x48DF90.</summary>
         public static int OpenFile(string filepath, string mode) => _OpenFile(AllocAscii(filepath), AllocAscii(mode));
 
-        /// <summary>CFileMgr::LoadFile — 0x48DFB0 (lee un fichero completo en un buffer nativo).</summary>
+        /// <summary>CFileMgr::LoadFile — 0x48DFB0 (reads a whole file into a native buffer).</summary>
         public static int LoadFile(string filepath, IntPtr buffer, int size, string mode)
             => _LoadFile(AllocAscii(filepath), buffer, size, AllocAscii(mode));
 

@@ -7,13 +7,13 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// cHandlingDataMgr wrapper (Vice City 1.0 EN). Size: <b>0x61FC</b>.
     /// Singleton global <c>gHandlingDataMgr</c> @ 0x978E58.
-    /// Direcciones verificadas contra plugin-sdk (cHandlingDataMgr.h/.cpp).
+    /// Addresses verified against plugin-sdk (cHandlingDataMgr.h/.cpp).
     /// </summary>
     public class cHandlingDataMgr
     {
         public const uint _Size = 0x61FC;
 
-        /// <summary>Dirección del singleton global <c>gHandlingDataMgr</c>.</summary>
+        /// <summary>Address of the global singleton <c>gHandlingDataMgr</c>.</summary>
         public const int InstanceAddress = 0x978E58;
 
         public const int VehicleHandlingOffset = 0x14;
@@ -33,7 +33,7 @@ namespace GTABridge.ViceCity
         /// <summary>Singleton global <c>gHandlingDataMgr</c>.</summary>
         public static cHandlingDataMgr Instance => new cHandlingDataMgr(InstanceAddress);
 
-        // --- Campos escalares ---
+        // --- Scalar fields ---
         public float Field0 { get => Memory.ReadFloat(BaseAddress + 0x0); set => Memory.WriteFloat(BaseAddress + 0x0, value); }
         public float Field4 { get => Memory.ReadFloat(BaseAddress + 0x4); set => Memory.WriteFloat(BaseAddress + 0x4, value); }
         public float Field8 { get => Memory.ReadFloat(BaseAddress + 0x8); set => Memory.WriteFloat(BaseAddress + 0x8, value); }
@@ -59,7 +59,7 @@ namespace GTABridge.ViceCity
         public void SetBoatHandling(int i, tBoatHandlingData v)
             => Memory.WriteStruct(BaseAddress + BoatHandlingOffset + i * (int)tBoatHandlingData._Size, v);
 
-        // --- Métodos (thiscall) ---
+        // --- Methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
 
@@ -75,18 +75,18 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate int _This4ArgFn(IntPtr _this, IntPtr line, IntPtr nameTable, int entrySize, int entryCount);
 
-        /// <summary>cHandlingDataMgr::cHandlingDataMgr — 0x5ABDC0 (NO llamar sobre el singleton en runtime).</summary>
+        /// <summary>cHandlingDataMgr::cHandlingDataMgr — 0x5ABDC0 (do NOT call on the runtime singleton).</summary>
         public void Construct() => Memory.CallFunction<_ThisVoidFn>(0x5ABDC0)((IntPtr)BaseAddress);
 
         /// <summary>cHandlingDataMgr::ConvertDataToGameUnits — 0x5ABAA0.</summary>
         public void ConvertDataToGameUnits(tHandlingData handling)
             => Memory.CallFunction<_ThisPtrVoidFn>(0x5ABAA0)((IntPtr)BaseAddress, (IntPtr)handling.BaseAddress);
 
-        /// <summary>cHandlingDataMgr::GetBoatPointer — 0x5ABA40 (devuelve puntero dentro del array).</summary>
+        /// <summary>cHandlingDataMgr::GetBoatPointer — 0x5ABA40 (returns a pointer inside the array).</summary>
         public IntPtr GetBoatPointer(byte handlingId)
             => Memory.CallFunction<_ThisBytePtrFn>(0x5ABA40)((IntPtr)BaseAddress, handlingId);
 
-        /// <summary>cHandlingDataMgr::GetFlyingPointer — 0x5ABA70 (devuelve puntero dentro del array).</summary>
+        /// <summary>cHandlingDataMgr::GetFlyingPointer — 0x5ABA70 (returns a pointer inside the array).</summary>
         public IntPtr GetFlyingPointer(byte handlingId)
             => Memory.CallFunction<_ThisBytePtrFn>(0x5ABA70)((IntPtr)BaseAddress, handlingId);
 
@@ -99,10 +99,7 @@ namespace GTABridge.ViceCity
 
         private static readonly IntPtr _nameBuffer = Memory.AllocateZeroed(64);
 
-        /// <summary>
-        /// cHandlingDataMgr::GetHandlingId — 0x5ABCC0.
-        /// (Se pasa un buffer nativo persistente; ver regla 10.)
-        /// </summary>
+        /// <summary>cHandlingDataMgr::GetHandlingId — 0x5ABCC0. (A persistent native buffer is passed; see rule 10.)</summary>
         public int GetHandlingId(string name)
         {
             var bytes = Encoding.ASCII.GetBytes(name);
@@ -112,7 +109,7 @@ namespace GTABridge.ViceCity
             return Memory.CallFunction<_ThisStrIntFn>(0x5ABCC0)((IntPtr)BaseAddress, _nameBuffer);
         }
 
-        /// <summary>cHandlingDataMgr::LoadHandlingData — 0x5AAE20 (side-effects: recarga handling.cfg).</summary>
+        /// <summary>cHandlingDataMgr::LoadHandlingData — 0x5AAE20 (side effects: reloads handling.cfg).</summary>
         public void LoadHandlingData() => Memory.CallFunction<_ThisVoidFn>(0x5AAE20)((IntPtr)BaseAddress);
     }
 }

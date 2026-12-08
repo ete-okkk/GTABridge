@@ -5,21 +5,21 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CPhoneInfo wrapper (Vice City 1.0 EN). Size: <b>0xA30</b>.
-    /// Gestor de los 50 teléfonos públicos. Direcciones verificadas contra plugin-sdk (CPhoneInfo.h/.cpp)
-    /// y el binario (<c>Initialise</c> 0x43CC60 pone <c>pCallBackPed</c>@0x7030F0 a 0).
+    /// Manager of the 50 public phones. Addresses verified against plugin-sdk (CPhoneInfo.h/.cpp)
+    /// and the binary (<c>Initialise</c> 0x43CC60 sets <c>pCallBackPed</c>@0x7030F0 to 0).
     /// </summary>
     public class CPhoneInfo
     {
         public const int _Size = 0xA30;
         public const int MaxPhones = 50;
 
-        /// <summary>Singleton <c>gPhoneInfo</c> (verificado en el binario: <c>Update</c> se llama con <c>ecx=0x817CF0</c>).</summary>
+        /// <summary>Singleton <c>gPhoneInfo</c> (verified in the binary: <c>Update</c> is called with <c>ecx=0x817CF0</c>).</summary>
         public const int GlobalAddress = 0x817CF0;
 
-        /// <summary><c>gPhoneInfo</c>: la tabla de cabinas que usa el juego.</summary>
+        /// <summary><c>gPhoneInfo</c>: the cabin table used by the game.</summary>
         public static CPhoneInfo Instance => new CPhoneInfo(GlobalAddress);
 
-        // ---- Globales ----
+        // ---- Globals ----
         public const int PhoneEnableControlsTimerAddress = 0x7030E0;
         public const int DisplayingPhoneMessageAddress = 0x7030E4;
         public const int PhoneDisplayingMessagesAddress = 0x7030E8;
@@ -54,7 +54,7 @@ namespace GTABridge.ViceCity
         /// <summary>m_aPhones[i] (0x8, stride 0x34).</summary>
         public CPhone GetPhone(int i) => new CPhone(BaseAddress + 0x8 + i * CPhone._Size);
 
-        // ---- Métodos (thiscall) ----
+        // ---- Methods (thiscall) ----
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate int _FindNearestFreePhoneFn(IntPtr _this, IntPtr point);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
@@ -78,7 +78,7 @@ namespace GTABridge.ViceCity
         public void Load(IntPtr buffer, uint structSize) => Memory.CallFunction<_LoadFn>(0x43C2B0)((IntPtr)BaseAddress, buffer, structSize);
         /// <summary>CPhoneInfo::Save — 0x43C370.</summary>
         public void Save(IntPtr buffer, IntPtr structSize) => Memory.CallFunction<_SaveFn>(0x43C370)((IntPtr)BaseAddress, buffer, structSize);
-        /// <summary>CPhoneInfo::SetPhoneMessage_JustOnce — 0x43C430 (los wchar_t* se guardan: usar buffer nativo persistente, regla 10).</summary>
+        /// <summary>CPhoneInfo::SetPhoneMessage_JustOnce — 0x43C430 (the wchar_t* are stored: use a persistent native buffer, rule 10).</summary>
         public void SetPhoneMessage_JustOnce(int index, IntPtr t1, IntPtr t2, IntPtr t3, IntPtr t4, IntPtr t5, IntPtr t6)
             => Memory.CallFunction<_SetPhoneMessageFn>(0x43C430)((IntPtr)BaseAddress, index, t1, t2, t3, t4, t5, t6);
         /// <summary>CPhoneInfo::Shutdown — 0x43CC50.</summary>

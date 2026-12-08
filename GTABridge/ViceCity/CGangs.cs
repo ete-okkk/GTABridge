@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CGangs wrapper (Vice City 1.0 EN). Size: <b>0x18</b>.
-    /// Layout y direcciones verificados contra plugin-sdk (CGangs.h/.cpp).
-    /// </summary>
+    /// <summary>CGangs wrapper (Vice City 1.0 EN). Size: 0x18 . Layout and addresses verified against plugin-sdk (CGangs.h/.cpp).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CGangs
     {
@@ -22,9 +19,9 @@ namespace GTABridge.ViceCity
         public int nWeapon0;        // 0x10 (nWeapons[0])
         public int nWeapon1;        // 0x14 (nWeapons[1])
 
-        /// <summary>CGangs::Gang — array global de 9 gángsters @ 0x7D9250.</summary>
+        /// <summary>CGangs::Gang — global array of 9 gangsters @ 0x7D9250.</summary>
         public const int GangAddress = 0x7D9250;
-        /// <summary>CGangs::GangAttackWithCops — array global de 19 bools @ 0x691DC1.</summary>
+        /// <summary>CGangs::GangAttackWithCops — global array of 19 bools @ 0x691DC1.</summary>
         public const int GangAttackWithCopsAddress = 0x691DC1;
         public const int NumGangs = 9;
         public const int NumGangAttackWithCops = 19;

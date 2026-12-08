@@ -5,8 +5,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CBulletTrace wrapper (Vice City 1.0 EN). Size: <b>0x2C</b>.
-    /// Layout verificado contra plugin-sdk (CBulletTrace.h) y el binario
-    /// (<c>CBulletTraces::Init</c> 0x573E80 escribe <c>m_bExist</c>@0x18 con stride 0x2C sobre 0x8118D0).
+    /// Layout verified against plugin-sdk (CBulletTrace.h) and the binary
+    /// (<c>CBulletTraces::Init</c> 0x573E80 writes <c>m_bExist</c>@0x18 with stride 0x2C over 0x8118D0).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CBulletTrace
@@ -28,10 +28,7 @@ namespace GTABridge.ViceCity
         private byte _pad2B;            // 0x2B
     }
 
-    /// <summary>
-    /// CBulletTraces wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones/globales verificados contra plugin-sdk (CBulletTraces.h/.cpp).
-    /// </summary>
+    /// <summary>CBulletTraces wrapper (Vice City 1.0 EN). All static (cdecl). Addresses/globals verified against plugin-sdk (CBulletTraces.h/.cpp).</summary>
     public static class CBulletTraces
     {
         /// <summary>CBulletTraces::aTraces — CBulletTrace[16] @ 0x8118D0.</summary>
@@ -45,7 +42,7 @@ namespace GTABridge.ViceCity
 
         public static CBulletTrace GetTrace(int i) => Memory.ReadStruct<CBulletTrace>(TracesAddress + i * (int)CBulletTrace._Size);
 
-        // --- Funciones (cdecl) ---
+        // --- Functions (cdecl) ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
@@ -55,11 +52,11 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _AddTraceEntityFn(ref CVector origin, ref CVector target, int weaponType, IntPtr entity);
 
-        /// <summary>CBulletTraces::AddTrace (radio/tiempo) — 0x573910.</summary>
+        /// <summary>CBulletTraces::AddTrace (radius/time) — 0x573910.</summary>
         public static void AddTrace(ref CVector origin, ref CVector target, float radius, uint time, byte transparency)
             => Memory.CallFunction<_AddTraceFrFn>(0x573910)(ref origin, ref target, radius, time, transparency);
 
-        /// <summary>CBulletTraces::AddTrace (por arma/entidad) — 0x573D40.</summary>
+        /// <summary>CBulletTraces::AddTrace (per weapon/entity) — 0x573D40.</summary>
         public static void AddTrace(ref CVector origin, ref CVector target, eWeaponType weaponType, CEntity entity)
             => Memory.CallFunction<_AddTraceEntityFn>(0x573D40)(ref origin, ref target, (int)weaponType,
                 entity != null ? (IntPtr)entity.BaseAddress : IntPtr.Zero);

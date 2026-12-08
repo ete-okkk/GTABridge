@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Envoltorio de los comandos de proyecto (build, list, restore) con log uniforme.</summary>
+    /// <summary>Wrapper for the project commands (build, list, restore) with a uniform log.</summary>
     public sealed class DotnetProjectService
     {
         private readonly IProcessRunner _runner;

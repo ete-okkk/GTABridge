@@ -2,10 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCrane wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CCrane.h/.cpp).
-    /// </summary>
+    /// <summary>CCrane wrapper (Vice City 1.0 EN). All static (cdecl). Addresses verified against plugin-sdk (CCrane.h/.cpp).</summary>
     public static class CCrane
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

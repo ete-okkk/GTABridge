@@ -48,7 +48,7 @@ namespace GTABridge.CommandGen
                 threw = true;
             }
 
-            Check(threw, "Unique debe fallar con colisiones");
+            Check(threw, "Unique must fail on collisions");
         }
 
         private static void EnumTests()
@@ -56,13 +56,13 @@ namespace GTABridge.CommandGen
             const string json = "{\"SeatId\":{\"FrontRight\":null,\"RearLeft\":null," +
                 "\"Passenger4\":3,\"Passenger5\":null},\"FileMode\":{\"ReadText\":\"rt\"}}";
             EnumSnapshot snapshot = Sources.BuildEnums(json);
-            Check(snapshot.Enums.Count == 1, "BuildEnums debe saltar enums de strings");
+            Check(snapshot.Enums.Count == 1, "BuildEnums must skip string enums");
             EnumDef seat = snapshot.Enums[0];
-            Check(seat.Name == "SeatId", "BuildEnums nombre");
-            Check(seat.Members[0].Value == 0, "auto-incremento empieza en 0");
-            Check(seat.Members[1].Value == 1, "auto-incremento consecutivo");
-            Check(seat.Members[2].Value == 3, "valor explicito");
-            Check(seat.Members[3].Value == 4, "auto-incremento tras explicito");
+            Check(seat.Name == "SeatId", "BuildEnums name");
+            Check(seat.Members[0].Value == 0, "auto-increment starts at 0");
+            Check(seat.Members[1].Value == 1, "consecutive auto-increment");
+            Check(seat.Members[2].Value == 3, "explicit value");
+            Check(seat.Members[3].Value == 4, "auto-increment after an explicit value");
         }
 
         private static void NativeTests()
@@ -78,10 +78,10 @@ namespace GTABridge.CommandGen
                 "{\"name\":\"zone\",\"type\":\"zone_key\"}],\"attrs\":{\"is_condition\":true}}]}]}";
 
             NativeSnapshot snapshot = Sources.BuildNatives(json);
-            Check(snapshot.Commands.Count == 2, "BuildNatives cuenta");
+            Check(snapshot.Commands.Count == 2, "BuildNatives count");
             NativeCommand print = snapshot.Commands.First(c => c.Name == "PRINT_BIG");
             Check(print.Id == "00BA", "BuildNatives opcode");
-            Check(print.Args.Count == 3, "BuildNatives argumentos");
+            Check(print.Args.Count == 3, "BuildNatives arguments");
             Check(print.Static, "BuildNatives static");
             NativeCommand zone = snapshot.Commands.First(c => c.Name == "IS_PLAYER_IN_ZONE");
             Check(zone.Condition, "BuildNatives condition");
@@ -133,38 +133,38 @@ namespace GTABridge.CommandGen
                 .ToDictionary(f => f.Key, f => f.Value);
 
             string ped = files["GTABridge/Gameplay/Generated/Commands/Ped.g.cs"];
-            Check(ped.Contains("public CVector GetCoordinates()"), "emisor: CVector de 3 floats");
+            Check(ped.Contains("public CVector GetCoordinates()"), "emitter: CVector from 3 floats");
             Check(ped.Contains("new LocalVar(0)") && ped.Contains("new LocalVar(2)"),
-                "emisor: salidas como LocalVar");
-            Check(!ped.Contains("IsInAnyCar"), "emisor: CoveredBy no duplica el miembro curado");
-            Check(ped.Contains("Ensure(\"Ped.GetCoordinates\")"), "emisor: guard de instancia");
+                "emitter: outputs as LocalVar");
+            Check(!ped.Contains("IsInAnyCar"), "emitter: CoveredBy does not duplicate the curated member");
+            Check(ped.Contains("Ensure(\"Ped.GetCoordinates\")"), "emitter: instance guard");
 
             string text = files["GTABridge/Gameplay/Generated/Commands/Text.g.cs"];
             Check(text.Contains("public static void PrintBig(GxtKey key, int time, TextStyle style)"),
-                "emisor: firma tipada de Text");
-            Check(text.Contains("key.ToScriptString()"), "emisor: GxtKey al puente");
+                "emitter: typed Text signature");
+            Check(text.Contains("key.ToScriptString()"), "emitter: GxtKey to the bridge");
 
             string car = files["GTABridge/Gameplay/Generated/Commands/Car.g.cs"];
             Check(car.Contains("public void GetColors(out int color1, out int color2)"),
-                "emisor: varias salidas como parametros out");
+                "emitter: several outputs as out parameters");
             Check(car.Contains("color2 = ScriptCall.IntAt(locals, 1);"),
-                "emisor: cada out lee su local");
+                "emitter: each out reads its own local");
 
             string player = files["GTABridge/Gameplay/Generated/Commands/Player.g.cs"];
             Check(player.Contains("ScriptCall.Run((ScriptCommands)0x0054, Index,"),
-                "emisor: Player usa Index como receptor");
+                "emitter: Player uses Index as the receiver");
 
             string blip = files["GTABridge/Gameplay/Generated/Commands/Blip.g.cs"];
             Check(blip.Contains("AddForPickup(Pickup pickup)") && blip.Contains("pickup.Handle"),
-                "emisor: handle de entrada como .Handle");
+                "emitter: input handle as .Handle");
             Check(blip.Contains("Blip handle = Blip.FromHandle(ScriptCall.IntAt(locals, 0));"),
-                "emisor: constructor devuelve el handle tipado");
+                "emitter: constructor returns the typed handle");
 
             string pickup = files["GTABridge/Gameplay/Generated/Commands/Pickup.g.cs"];
             Check(pickup.Contains("if (!modelId.IsLoaded)") &&
                 pickup.Contains("GameplayException.ModelNotLoaded(\"Pickup.Create\", modelId)") &&
                 pickup.Contains("MissionScope.Track(handle);"),
-                "emisor: constructor de handle se registra en el scope");
+                "emitter: handle constructor registers in the scope");
         }
 
         private static void VerifiedRegistryTests()
@@ -178,21 +178,21 @@ namespace GTABridge.CommandGen
             Dictionary<string, VerifiedEntry> index = Verified.Index(registry, natives);
             List<Emit.CommandStatus> statuses = Emit.BuildCommandStatuses(natives, enums, index);
 
-            // 637 generados + 173 CoveredBy: si alguien deja un comando con clase sin wrapper,
-            // BuildCommandStatuses ya habria lanzado; aqui se fija el total publicado.
-            Check(statuses.Count == 810, "estado por comando: 810 wrappers");
+            // 637 generated + 173 CoveredBy: if someone leaves a command with a class without a
+            // wrapper, BuildCommandStatuses would already have thrown; here the published total is fixed.
+            Check(statuses.Count == 810, "per-command status: 810 wrappers");
             Check(statuses.Count(s => s.Status == "Verified") == index.Count,
-                "Verified coincide con spec/verified.json");
+                "Verified matches spec/verified.json");
             Check(statuses.All(s => !string.IsNullOrEmpty(s.Sanny) &&
                 !string.IsNullOrEmpty(s.Type) && !string.IsNullOrEmpty(s.Member)),
-                "estado por comando completo");
+                "complete per-command status");
             Check(statuses.Count(s => s.Status == "Verified") +
                 statuses.Count(s => s.Status == "Ported") +
                 statuses.Count(s => s.Status == "Generated") == statuses.Count,
                 "Verified + Ported + Generated = total");
 
-            // World agrupa World+Weather: el comando de Weather ya no se pierde al pisar el
-            // fichero (antes se contaba como generado pero no existia el wrapper).
+            // World groups World+Weather: the Weather command is no longer lost when overwriting
+            // the file (before it was counted as generated but the wrapper did not exist).
             Check(statuses.Any(s => s.Sanny == "SET_ALLOW_HURRICANES" &&
                 s.Type == "World" && s.Status == "Generated"),
                 "Weather.SetAllowHurricanes emitido en World.g.cs");
@@ -215,7 +215,7 @@ namespace GTABridge.CommandGen
                 threw = true;
             }
 
-            Check(threw, "verified.json rechaza un comando inexistente");
+            Check(threw, "verified.json rejects a nonexistent command");
         }
 
         private static void GameDataTests()
@@ -250,7 +250,7 @@ namespace GTABridge.CommandGen
                 File.WriteAllBytes(Path.Combine(root, "TEXT", "american.gxt"), gxt.ToArray());
 
                 ModelSnapshot models = Sources.BuildModels(root);
-                Check(models.Models.Count == 5, "BuildModels cuenta");
+                Check(models.Models.Count == 5, "BuildModels count");
                 Check(models.Models.Any(m => m.Kind == "ped" && m.Name == "male01"), "BuildModels ped");
                 Check(models.Models.Any(m => m.Kind == "vehicle" && m.Name == "infernus"), "BuildModels vehicle");
                 Check(models.Models.Any(m => m.Kind == "weapon" && m.Name == "colt45"), "BuildModels weapon");
@@ -259,7 +259,7 @@ namespace GTABridge.CommandGen
                 ZoneSnapshot zones = Sources.BuildZones(root);
                 Check(zones.Zones.Count == 1 && zones.Zones[0] == "street3", "BuildZones");
                 Check(zones.Navigation.Count == 1 && zones.Navigation[0] == "BEACH1",
-                    "BuildZones navegacion");
+                    "BuildZones navigation");
 
                 GxtSnapshot gxtKeys = Sources.BuildGxt(root);
                 Check(gxtKeys.Keys.Count == 1 && gxtKeys.Keys[0] == "M_PASS", "BuildGxt");
@@ -277,20 +277,20 @@ namespace GTABridge.CommandGen
                 return;
 
             var nativeSnapshot = Read<NativeSnapshot>("natives.json");
-            Check(nativeSnapshot.Commands.Count >= 1400, "snapshot de nativos");
-            Check(nativeSnapshot.Commands.Any(c => c.Name == "CREATE_CHAR"), "CREATE_CHAR en el snapshot");
+            Check(nativeSnapshot.Commands.Count >= 1400, "natives snapshot");
+            Check(nativeSnapshot.Commands.Any(c => c.Name == "CREATE_CHAR"), "CREATE_CHAR in the snapshot");
 
             var enums = Read<EnumSnapshot>("enums.json");
-            Check(enums.Enums.Count >= 50, "snapshot de enums");
+            Check(enums.Enums.Count >= 50, "enums snapshot");
 
             var models = Read<ModelSnapshot>("models.json");
-            Check(models.Models.Count > 200, "snapshot de modelos");
+            Check(models.Models.Count > 200, "models snapshot");
 
             var zones = Read<ZoneSnapshot>("zones.json");
-            Check(zones.Zones.Count == 44, "snapshot de zonas");
+            Check(zones.Zones.Count == 44, "zones snapshot");
 
             var gxt = Read<GxtSnapshot>("gxt-keys.json");
-            Check(gxt.Keys.Count == 2449, "snapshot de GXT");
+            Check(gxt.Keys.Count == 2449, "GXT snapshot");
         }
 
         private static T Read<T>(string file)

@@ -4,10 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CDirectory wrapper (Vice City 1.0 EN). Size: <b>0xC</b>.
-    /// Direcciones verificadas contra plugin-sdk (CDirectory.h/.cpp).
-    /// </summary>
+    /// <summary>CDirectory wrapper (Vice City 1.0 EN). Size: 0xC . Addresses verified against plugin-sdk (CDirectory.h/.cpp).</summary>
     public class CDirectory
     {
         public const uint _Size = 0xC;
@@ -17,7 +14,7 @@ namespace GTABridge.ViceCity
         public CDirectory(IntPtr address) => BaseAddress = address.ToInt32();
         public CDirectory(int address) => BaseAddress = address;
 
-        /// <summary>Entrada de un fichero de directorio (VC 1.0 EN). Size: <b>0x20</b>.</summary>
+        /// <summary>Directory file entry (VC 1.0 EN). Size: 0x20 .</summary>
         [StructLayout(LayoutKind.Sequential)]
         public unsafe struct DirectoryInfo
         {
@@ -27,7 +24,7 @@ namespace GTABridge.ViceCity
             public uint Size;               // 0x4
             public fixed byte Name[24];     // 0x8 (char[24])
 
-            /// <summary>Nombre como cadena ASCII (termina en NUL).</summary>
+            /// <summary>Name as an ASCII string (NUL-terminated).</summary>
             public string NameString
             {
                 get
@@ -42,7 +39,7 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>Puntero al array de entradas (DirectoryInfo*).</summary>
+        /// <summary>Pointer to the entry array (DirectoryInfo*).</summary>
         public IntPtr Entries
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -51,7 +48,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + 0x0, value.ToInt32());
         }
 
-        /// <summary>Capacidad del array de entradas.</summary>
+        /// <summary>Capacity of the entry array.</summary>
         public uint Capacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -60,7 +57,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + 0x4, value);
         }
 
-        /// <summary>Número de entradas usadas.</summary>
+        /// <summary>Number of entries used.</summary>
         public uint NumEntries
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -69,11 +66,11 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + 0x8, value);
         }
 
-        /// <summary>Entrada por índice.</summary>
+        /// <summary>Entry by index.</summary>
         public DirectoryInfo GetEntry(int i)
             => Memory.ReadStruct<DirectoryInfo>(Entries.ToInt32() + i * (int)DirectoryInfo._Size);
 
-        // --- Métodos (VC 1.0 EN) ---
+        // --- Methods (VC 1.0 EN) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisIntVoidFn(IntPtr _this, int capacity);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
@@ -98,10 +95,10 @@ namespace GTABridge.ViceCity
         /// <summary>CDirectory::CDirectory — 0x487430.</summary>
         public void Construct(int capacity) => _Ctor((IntPtr)BaseAddress, capacity);
 
-        /// <summary>CDirectory::AddItem — 0x4873F0 (copia una entrada al array).</summary>
+        /// <summary>CDirectory::AddItem — 0x4873F0 (copies an entry into the array).</summary>
         public void AddItem(IntPtr entry) => _AddItem((IntPtr)BaseAddress, entry);
 
-        /// <summary>CDirectory::FindItem — 0x487220 (buffer de nombre persistente, regla 10).</summary>
+        /// <summary>CDirectory::FindItem — 0x487220 (persistent name buffer, rule 10).</summary>
         public bool FindItem(string name, out uint outOffset, out uint outSize)
         {
             byte[] bytes = System.Text.Encoding.ASCII.GetBytes(name ?? string.Empty);

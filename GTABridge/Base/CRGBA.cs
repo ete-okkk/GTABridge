@@ -4,7 +4,7 @@ namespace GTABridge
 {
     /// <summary>
     /// CRGBA (Vice City 1.0 EN). 4 bytes: <c>r @0x0</c>, <c>g @0x1</c>, <c>b @0x2</c>, <c>a @0x3</c>.
-    /// Es el mismo layout que <c>RwRGBA</c> (plugin-sdk shared/game/CRGBA.h).
+    /// It is the same layout as <c>RwRGBA</c> (plugin-sdk shared/game/CRGBA.h).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CRGBA
@@ -30,7 +30,7 @@ namespace GTABridge
             a = alpha;
         }
 
-        /// <summary>Desde un entero little-endian (<c>r | g&lt;&lt;8 | b&lt;&lt;16 | a&lt;&lt;24</c>).</summary>
+        /// <summary>From a little-endian integer (<c>r | g&lt;&lt;8 | b&lt;&lt;16 | a&lt;&lt;24</c>).</summary>
         public CRGBA(uint intValue)
         {
             r = (byte)(intValue & 0xFF);
@@ -71,7 +71,7 @@ namespace GTABridge
             a = rhs.a;
         }
 
-        /// <summary>ARGB de 32 bits (<c>a&lt;&lt;24 | r&lt;&lt;16 | g&lt;&lt;8 | b</c>).</summary>
+        /// <summary>32-bit ARGB (<c>a&lt;&lt;24 | r&lt;&lt;16 | g&lt;&lt;8 | b</c>).</summary>
         public void FromARGB(uint intValue)
         {
             a = (byte)((intValue >> 24) & 0xFF);
@@ -80,10 +80,10 @@ namespace GTABridge
             b = (byte)(intValue & 0xFF);
         }
 
-        /// <summary>Empaqueta como little-endian RGBA (r en el byte bajo).</summary>
+        /// <summary>Packs as little-endian RGBA (r in the low byte).</summary>
         public uint ToInt() => (uint)(r | (g << 8) | (b << 16) | (a << 24));
 
-        /// <summary>Empaqueta como ARGB de 32 bits (a en el byte alto).</summary>
+        /// <summary>Packs as 32-bit ARGB (a in the high byte).</summary>
         public uint ToIntARGB() => (uint)((a << 24) | (r << 16) | (g << 8) | b);
 
         public static readonly CRGBA White = new CRGBA(255, 255, 255, 255);

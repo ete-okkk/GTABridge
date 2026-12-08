@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>CAnimBlock wrapper (Vice City 1.0 EN). Size: <b>0x20</b>. Direcciones/layout de plugin-sdk (CAnimBlock.h).</summary>
+    /// <summary>CAnimBlock wrapper (Vice City 1.0 EN). Size: 0x20 . Addresses/layout from plugin-sdk (CAnimBlock.h).</summary>
     public class CAnimBlock
     {
         public const uint _Size = 0x20;
@@ -42,10 +42,7 @@ namespace GTABridge.ViceCity
         }
     }
 
-    /// <summary>
-    /// CAnimBlendAssociation wrapper (Vice City 1.0 EN). Size: <b>0x3C</b>.
-    /// Direcciones/layout de plugin-sdk (CAnimBlendAssociation.h).
-    /// </summary>
+    /// <summary>CAnimBlendAssociation wrapper (Vice City 1.0 EN). Size: 0x3C . Addresses/layout from plugin-sdk (CAnimBlendAssociation.h).</summary>
     public class CAnimBlendAssociation
     {
         public const uint _Size = 0x3C;
@@ -123,11 +120,7 @@ namespace GTABridge.ViceCity
         public IntPtr CallbackData => (IntPtr)Memory.ReadInt32(BaseAddress + 0x38);
     }
 
-    /// <summary>
-    /// CAnimManager wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones/globales de plugin-sdk (CAnimManager.h/.cpp). plugin-sdk VC sólo implementa
-    /// estos 6 métodos (los demás del header no tienen dirección).
-    /// </summary>
+    /// <summary>CAnimManager wrapper (Vice City 1.0 EN). All static (cdecl). Addresses/globals from plugin-sdk (CAnimManager.h/.cpp). plugin-sdk VC only implements these 6 methods (the rest of the header has no address).</summary>
     public static class CAnimManager
     {
         public const int NumAnimationsAddress = 0x978540;       // int ms_numAnimations
@@ -161,18 +154,18 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(NumAnimBlocksAddress, value);
         }
 
-        // ms_aAnimations (0x7F3D28), ms_aAnimBlocks (0x7DB428) y ms_aAnimAssocDefinitions (0x6857B0)
-        // son arrays DIRECTOS: el binario los indexa como [reg + 0xADDR] (p.ej. `add ebp,7DB428h`).
-        // En cambio ms_aAnimAssocGroups (0x9B5F0C) es un PUNTERO (`mov eax,ds:[009B5F0Ch]`).
+        // ms_aAnimations (0x7F3D28), ms_aAnimBlocks (0x7DB428) and ms_aAnimAssocDefinitions (0x6857B0)
+        // are DIRECT arrays: the binary indexes them as [reg + 0xADDR] (e.g. `add ebp,7DB428h`).
+        // By contrast, ms_aAnimAssocGroups (0x9B5F0C) is a POINTER (`mov eax,ds:[009B5F0Ch]`).
         public static IntPtr Animations => (IntPtr)AnimationsAddress;
         public static IntPtr AnimBlocks => (IntPtr)AnimBlocksAddress;
         public static IntPtr AnimAssocGroups => (IntPtr)Memory.ReadInt32(AnimAssocGroupsAddress);
         public static IntPtr AnimAssocDefinitions => (IntPtr)AnimAssocDefinitionsAddress;
 
-        /// <summary>Bloque i del array global (ms_aAnimBlocks @ 0x7DB428, stride 0x20).</summary>
+        /// <summary>Block i of the global array (ms_aAnimBlocks @ 0x7DB428, stride 0x20).</summary>
         public static CAnimBlock GetAnimBlock(int index) => new CAnimBlock(AnimBlocksAddress + index * (int)CAnimBlock._Size);
 
-        #region Métodos
+        #region Methods
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _StrIntFn([MarshalAs(UnmanagedType.LPStr)] string name);
 
@@ -229,7 +222,7 @@ namespace GTABridge.ViceCity
             return p == IntPtr.Zero ? null : new CAnimBlendAssociation(p);
         }
 
-        #region Animación de un clump (plugin RpAnimBlend)
+        #region Clump animation (RpAnimBlend plugin)
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _ClumpAction(IntPtr clump);

@@ -176,7 +176,7 @@ namespace GTABridge.Studio.Tests
             return csproj;
         }
 
-        /// <summary>Runner que simula dotnet y crea el proyecto al recibir `new gtabridge-plugin`.</summary>
+        /// <summary>Runner that simulates dotnet and creates the project on receiving `new gtabridge-plugin`.</summary>
         public static FakeProcessRunner CreateOrchestratorRunner(
             string csprojContent = null,
             string resolvedVersion = "1.0.1",

@@ -4,10 +4,10 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CRestart wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Puntos de reaparición (hospital/policía). Direcciones verificadas contra plugin-sdk (CRestart.h/.cpp)
-    /// y el binario (<c>Initialise</c> 0x443060 pone <c>HospitalRestartPoints</c>@0x94B930 a 0;
-    /// <c>AddPoliceRestartPoint</c> lee <c>NumberOfPoliceRestarts</c>@0xA10970).
+    /// CRestart wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Respawn points (hospital/police). Addresses verified against plugin-sdk (CRestart.h/.cpp)
+    /// and the binary (<c>Initialise</c> 0x443060 sets <c>HospitalRestartPoints</c>@0x94B930 to 0;
+    /// <c>AddPoliceRestartPoint</c> reads <c>NumberOfPoliceRestarts</c>@0xA10970).
     /// </summary>
     public static class CRestart
     {
@@ -46,7 +46,7 @@ namespace GTABridge.ViceCity
         public static byte OverrideHospitalLevel { get => Memory.ReadByte(OverrideHospitalLevelAddress); set => Memory.WriteByte(OverrideHospitalLevelAddress, value); }
         public static byte OverridePoliceStationLevel { get => Memory.ReadByte(OverridePoliceStationLevelAddress); set => Memory.WriteByte(OverridePoliceStationLevelAddress, value); }
 
-        // ---- Métodos (cdecl) ----
+        // ---- Methods (cdecl) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -64,7 +64,7 @@ namespace GTABridge.ViceCity
         public static void SaveAllRestartPoints(IntPtr buffer, IntPtr structSize) => Memory.CallFunction<_BufUIntPtrFn>(0x4425B0)(buffer, structSize);
         /// <summary>CRestart::CancelOverrideRestart — 0x4429D0.</summary>
         public static void CancelOverrideRestart() => Memory.CallFunction<_VoidFn>(0x4429D0)();
-        /// <summary>CRestart::OverrideNextRestart — 0x4429E0 (<c>CVector const&amp;</c> = puntero).</summary>
+        /// <summary>CRestart::OverrideNextRestart — 0x4429E0 (<c>CVector const&amp;</c> = pointer).</summary>
         public static void OverrideNextRestart(ref CVector point, float angle) => Memory.CallFunction<_VecFloatFn>(0x4429E0)(ref point, angle);
         /// <summary>CRestart::FindClosestPoliceRestartPoint — 0x442A10.</summary>
         public static void FindClosestPoliceRestartPoint(ref CVector point, IntPtr storedPoint, IntPtr storedAngle) => Memory.CallFunction<_FindClosestFn>(0x442A10)(ref point, storedPoint, storedAngle);

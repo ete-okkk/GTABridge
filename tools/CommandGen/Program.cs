@@ -48,7 +48,7 @@ namespace GTABridge.CommandGen
                             PrintHelp();
                             return 0;
                         default:
-                            Console.Error.WriteLine("argumento desconocido: " + args[i]);
+                            Console.Error.WriteLine("unknown argument: " + args[i]);
                             PrintHelp();
                             return 2;
                     }
@@ -65,7 +65,7 @@ namespace GTABridge.CommandGen
                 if (options.SelfTest)
                     SelfTests.Run();
 
-                // Un refresh o un self-test suelto no regenera: son pasos independientes.
+                // A refresh or a standalone self-test does not regenerate: they are independent steps.
                 if (!options.Generate && !options.Check)
                     return 0;
 
@@ -99,17 +99,17 @@ namespace GTABridge.CommandGen
 
         private static void PrintHelp()
         {
-            Console.WriteLine("uso: GTABridge.CommandGen [--generate | --check | --refresh-data | --self-test]");
+            Console.WriteLine("usage: GTABridge.CommandGen [--generate | --check | --refresh-data | --self-test]");
             Console.WriteLine("      [--refresh-sanny] [--refresh-game] [--game-root DIR] [--objects=all]");
             Console.WriteLine();
-            Console.WriteLine("  --generate       regenera GTABridge/Gameplay/Generated y docs/");
-            Console.WriteLine("  --check          falla si el arbol no esta regenerado (CI)");
-            Console.WriteLine("  --refresh-data   descarga vc.json/enums.json y lee el juego instalado");
-            Console.WriteLine("  --refresh-sanny  solo descarga vc.json/enums.json (commit fijado)");
-            Console.WriteLine("  --refresh-game   solo lee default.ide, info.zon y american.gxt");
-            Console.WriteLine("  --game-root DIR  raiz de GTA Vice City 1.0 EN (no la carpeta de plugins)");
-            Console.WriteLine("  --self-test      pruebas del parser y de los nombres");
-            Console.WriteLine("  --objects=all    emite los 4.142 objetos de los .ide (por defecto, los 317 comunes)");
+            Console.WriteLine("  --generate       regenerates GTABridge/Gameplay/Generated and docs/");
+            Console.WriteLine("  --check          fails if the tree is not regenerated (CI)");
+            Console.WriteLine("  --refresh-data   downloads vc.json/enums.json and reads the installed game");
+            Console.WriteLine("  --refresh-sanny  downloads vc.json/enums.json only (pinned commit)");
+            Console.WriteLine("  --refresh-game   reads default.ide, info.zon and american.gxt only");
+            Console.WriteLine("  --game-root DIR  GTA Vice City 1.0 EN root (not the plugins folder)");
+            Console.WriteLine("  --self-test      parser and naming tests");
+            Console.WriteLine("  --objects=all    emits the 4,142 .ide objects (by default, the 317 common ones)");
         }
 
         private static void RefreshSanny()
@@ -154,7 +154,7 @@ namespace GTABridge.CommandGen
             string path = Path.Combine(Paths.DataDir, file);
             if (!File.Exists(path))
                 throw new FileNotFoundException(
-                    "falta el snapshot " + path + ".\n        Ejecuta --refresh-data una vez y commitea el resultado.");
+                    "missing snapshot " + path + ".\n        Run --refresh-data once and commit the result.");
             return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json.Options);
         }
 
@@ -174,8 +174,8 @@ namespace GTABridge.CommandGen
                 File.WriteAllText(path, output.Value, new UTF8Encoding(false));
             }
 
-            // Un fichero .g.cs que ya no se emite (clase retirada) se queda huerfano y --check
-            // lo detectaria como SOBRA. Se borra para que el arbol sea siempre reproducible.
+            // A .g.cs file that is no longer emitted (retired class) becomes orphaned and --check
+            // would detect it as EXTRA. It is deleted so the tree is always reproducible.
             foreach (string path in Directory.GetFiles(Paths.GeneratedDir, "*.g.cs",
                 SearchOption.AllDirectories))
             {
@@ -184,7 +184,7 @@ namespace GTABridge.CommandGen
                     File.Delete(path);
             }
 
-            Console.WriteLine("generados " + outputs.Count + " ficheros.");
+            Console.WriteLine("generated " + outputs.Count + " files.");
         }
 
         private static string RelativeGeneratedPath(string path)
@@ -201,7 +201,7 @@ namespace GTABridge.CommandGen
                 string path = Path.Combine(Paths.RepoRoot, output.Key.Replace('/', Path.DirectorySeparatorChar));
                 if (!File.Exists(path))
                 {
-                    Console.Error.WriteLine("FALTA: " + output.Key);
+                    Console.Error.WriteLine("MISSING: " + output.Key);
                     failures++;
                     continue;
                 }
@@ -233,7 +233,7 @@ namespace GTABridge.CommandGen
                 return 0;
             }
 
-            Console.Error.WriteLine(failures + " problema(s): regenera con  dotnet run --project tools/CommandGen");
+            Console.Error.WriteLine(failures + " problem(s): regenerate with  dotnet run --project tools/CommandGen");
             return 1;
         }
 

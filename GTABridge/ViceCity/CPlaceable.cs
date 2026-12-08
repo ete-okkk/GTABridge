@@ -24,8 +24,8 @@ namespace GTABridge.ViceCity
             Memory.CallFunction<_SetHeadingFn>(SetHeadingAddress);
 
         /// <summary>
-        /// <c>CPlaceable::SetHeading</c> (VC 1.0 EN: 0x4BBA80): orienta la matriz hacia
-        /// <paramref name="heading"/> (radianes, como el resto del juego). La posición no cambia.
+        /// <c>CPlaceable::SetHeading</c> (VC 1.0 EN: 0x4BBA80): orients the matrix towards
+        /// <paramref name="heading"/> (radians, like the rest of the game). The position does not change.
         /// </summary>
         public void SetHeading(float heading)
         {

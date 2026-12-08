@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Estado de carga de un modelo (plugin-sdk CStreamingInfo.h).</summary>
+    /// <summary>Load state of a model (plugin-sdk CStreamingInfo.h).</summary>
     public enum StreamingLoadState
     {
         NotLoaded = 0,
@@ -14,9 +14,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// Flags de streaming (plugin-sdk CStreamingInfo.h, <c>eStreamingFlags</c>).
-    /// <para><b>OJO</b>: los valores anteriores del wrapper (0x1/0x2/0x8/0x10) eran incorrectos.
-    /// Los reales son los de plugin-sdk: GAME_REQUIRED=0x2, MISSION_REQUIRED=0x4,
+    /// Streaming flags (plugin-sdk CStreamingInfo.h, <c>eStreamingFlags</c>).
+    /// <para><b>WARNING</b>: the wrapper's previous values (0x1/0x2/0x8/0x10) were incorrect.
+    /// The real ones are plugin-sdk's: GAME_REQUIRED=0x2, MISSION_REQUIRED=0x4,
     /// KEEP_IN_MEMORY=0x8, PRIORITY_REQUEST=0x10, SCM_COMMAND_FLAG=0x16.</para>
     /// </summary>
     public enum StreamingFlags
@@ -30,11 +30,11 @@ namespace GTABridge.ViceCity
 
     /// <summary>
     /// CStreamingInfo wrapper (Vice City 1.0 EN). Size: <b>0x14</b>.
-    /// Layout verificado contra plugin-sdk (CStreamingInfo.h) y contra el desensamblado
-    /// (<c>CStreaming::LoadAllRequestedModels</c> 0x40B5F0 lee flags en base+0x9, CdPosn en
-    /// base+0xC y CdSize en base+0x10, con base = <see cref="CStreaming.InfoForModelAddress"/>).
-    /// <para><b>Corregido</b>: los offsets anteriores (ModelIndex 0xB, CdPosn 0xD, CdSize 0x11)
-    /// estaban desplazados +1.</para>
+    /// Layout verified against plugin-sdk (CStreamingInfo.h) and against the disassembly
+    /// (<c>CStreaming::LoadAllRequestedModels</c> 0x40B5F0 reads flags at base+0x9, CdPosn at
+    /// base+0xC and CdSize at base+0x10, with base = <see cref="CStreaming.InfoForModelAddress"/>).
+    /// <para><b>Fixed</b>: the previous offsets (ModelIndex 0xB, CdPosn 0xD, CdSize 0x11)
+    /// were shifted +1.</para>
     /// </summary>
     public class CStreamingInfo
     {
@@ -76,7 +76,7 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>uchar @ 0x8 (ver <see cref="StreamingLoadState"/>).</summary>
+        /// <summary>uchar @ 0x8 (see <see cref="StreamingLoadState"/>).</summary>
         public StreamingLoadState LoadState
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -85,7 +85,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + 0x8, (byte)value);
         }
 
-        /// <summary>uchar @ 0x9 (ver <see cref="StreamingFlags"/>).</summary>
+        /// <summary>uchar @ 0x9 (see <see cref="StreamingFlags"/>).</summary>
         public byte Flags
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

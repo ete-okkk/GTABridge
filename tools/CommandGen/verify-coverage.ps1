@@ -1,30 +1,30 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Auditoria independiente de la cobertura del catalogo Sanny de Vice City.
+    Independent audit of the coverage of the Vice City Sanny catalog.
 
 .DESCRIPTION
-    No confia en el generador: cruza tres fuentes y falla si algo no cuadra.
+    It does not trust the generator: it cross-checks three sources and fails if anything does not add up.
 
-      1. tools/CommandGen/data/natives.json  (los 1.436 nativos de vc.json)
-      2. docs/comandos-vc.md                 (la tabla publicada, opcode a opcode)
-      3. codigo: [Sanny] de Generated/Commands/*.g.cs y CoveredBy de EmitCommands.cs,
-         con la firma real del miembro curado comprobada por reflexion.
+      1. tools/CommandGen/data/natives.json  (the 1,436 natives from vc.json)
+      2. docs/comandos-vc.md                 (the published table, opcode by opcode)
+      3. code: [Sanny] in Generated/Commands/*.g.cs and CoveredBy in EmitCommands.cs,
+         with the real signature of the curated member checked by reflection.
 
-    Comprueba que:
-      - los 828 nativos con clase estan todos en la tabla;
-      - los 18 excluidos por decision son exactamente Credits (3) y Math (15);
-      - los 810 en alcance tienen wrapper generado o CoveredBy (637 + 173);
-      - cada wrapper y cada CoveredBy existe y cuadra con su comando;
-      - cada firma curada declarada existe de verdad en GTABridge.dll;
-      - los 90 Verified tienen entrada con log en spec/verified.json;
-      - el snapshot solo trae la extension `default` (ningun opcode >= 0A00:
-        las extensiones de CLEO Redux no forman parte del catalogo).
+    It checks that:
+      - the 828 natives with a class are all in the table;
+      - the 18 excluded by decision are exactly Credits (3) and Math (15);
+      - the 810 in scope have a generated wrapper or a CoveredBy (637 + 173);
+      - every wrapper and every CoveredBy exists and matches its command;
+      - every declared curated signature really exists in GTABridge.dll;
+      - the 90 Verified have an entry with a log in spec/verified.json;
+      - the snapshot only brings the `default` extension (no opcode >= 0A00:
+        the CLEO Redux extensions are not part of the catalog).
 
-    Requiere un build de GTABridge (Debug o Release). El assembly es net48/x86:
-    el script se relanza solo en el PowerShell de 32 bits.
+    Requires a GTABridge build (Debug or Release). The assembly is net48/x86:
+    the script relaunches itself in 32-bit PowerShell.
 
-.EJEMPLO
+.EXAMPLE
     .\tools\CommandGen\verify-coverage.ps1
     .\tools\CommandGen\verify-coverage.ps1 -AssemblyPath GTABridge\bin\Release\GTABridge.dll
 #>
@@ -35,10 +35,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# GTABridge es x86: hay que cargarlo en un proceso de 32 bits.
+# GTABridge is x86: it must be loaded in a 32-bit process.
 if ([IntPtr]::Size -ne 4) {
     $wow = Join-Path $env:SystemRoot 'SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
-    if (-not (Test-Path $wow)) { throw "No encuentro el PowerShell de 32 bits: $wow" }
+    if (-not (Test-Path $wow)) { throw "Cannot find 32-bit PowerShell: $wow" }
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
     if ($AssemblyPath) { $argList += @('-AssemblyPath', "`"$AssemblyPath`"") }
     & $wow @argList
@@ -58,7 +58,7 @@ if (-not $AssemblyPath) {
     }
 }
 if (-not $AssemblyPath -or -not (Test-Path $AssemblyPath)) {
-    throw "No encuentro GTABridge.dll. Compila el SDK o pasa -AssemblyPath."
+    throw "Cannot find GTABridge.dll. Build the SDK or pass -AssemblyPath."
 }
 
 # ---------------------------------------------------------------- natives
@@ -69,8 +69,8 @@ $withoutClass = @($all | Where-Object { -not $_.class })
 Ok ("nativos=" + $all.Count + " conClase=" + $withClass.Count + " sinClase=" + $withoutClass.Count)
 Ok ("snapshot: " + $snap.source + " v" + $snap.sannyVersion + " @" + $snap.sannyCommit.Substring(0, 12))
 
-# Las extensiones de CLEO Redux (audio, imgui, file, ini, clipboard, bitwise, memory)
-# empiezan en 0A00 y no se guardan: el snapshot solo tiene `default`.
+# The CLEO Redux extensions (audio, imgui, file, ini, clipboard, bitwise, memory)
+# start at 0A00 and are not stored: the snapshot only has `default`.
 $ext = @($all | Where-Object { [Convert]::ToInt32($_.id, 16) -ge 0x0A00 })
 if ($ext.Count -ne 0) { Bad ("hay opcodes de extension (>=0A00): " + $ext.Count) } else { Ok 'sin opcodes >= 0A00: solo la extension default (CLEO queda fuera por decision)' }
 
@@ -95,7 +95,7 @@ foreach ($r in $rows) { $docByOpcode[$r.Opcode] = $r }
 $docMismatch = @($rows | Where-Object { -not $byOpcode.ContainsKey($_.Opcode) -or $byOpcode[$_.Opcode].name -ne $_.Sanny })
 if ($docMismatch.Count -gt 0) { Bad ("filas que no cuadran con natives.json: " + $docMismatch.Count) } else { Ok 'cada fila (opcode + nombre) cuadra con natives.json' }
 
-# ---------------------------------------------------------------- excluidos por decision
+# ---------------------------------------------------------------- excluded by decision
 $excludedClasses = @{ 'Credits' = 3; 'Math' = 15 }
 foreach ($cls in $excludedClasses.Keys) {
     $n = @($withClass | Where-Object { $_.class -eq $cls }).Count

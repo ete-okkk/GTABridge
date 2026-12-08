@@ -2,10 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CStoredCollPoly wrapper (Vice City 1.0 EN). Size: <b>0x28</b>.
-    /// Triángulo de colisión guardado. Layout verificado contra plugin-sdk (CStoredCollPoly.h).
-    /// </summary>
+    /// <summary>CStoredCollPoly wrapper (Vice City 1.0 EN). Size: 0x28 . Stored collision triangle. Layout verified against plugin-sdk (CStoredCollPoly.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CStoredCollPoly
     {

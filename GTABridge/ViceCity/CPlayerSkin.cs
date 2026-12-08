@@ -5,7 +5,7 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CPlayerSkinData wrapper (Vice City 1.0 EN). Size: <b>0x308</b>.
-    /// Expuesta como clase con <c>BaseAddress</c> porque contiene buffers de 256 chars.
+    /// Exposed as a class with <c>BaseAddress</c> because it contains 256-char buffers.
     /// </summary>
     public class CPlayerSkinData
     {
@@ -30,11 +30,7 @@ namespace GTABridge.ViceCity
         }
     }
 
-    /// <summary>
-    /// CPlayerSkin wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Globales `m_txdSlot` @ <b>0x978608</b>, `gpPlayerClump` @ <b>0x786D50</b>.
-    /// Direcciones verificadas contra plugin-sdk (CPlayerSkin.h/.cpp) y el binario.
-    /// </summary>
+    /// <summary>CPlayerSkin wrapper (Vice City 1.0 EN). All static (cdecl). Globals `m_txdSlot` @ 0x978608 , `gpPlayerClump` @ 0x786D50 . Addresses verified against plugin-sdk (CPlayerSkin.h/.cpp) and the binary.</summary>
     public static class CPlayerSkin
     {
         public const int TxdSlotAddress = 0x978608;
@@ -69,7 +65,7 @@ namespace GTABridge.ViceCity
         /// <summary>CPlayerSkin::Shutdown — 0x627FA0.</summary>
         public static void Shutdown() => Memory.CallFunction<_VoidFn>(0x627FA0)();
 
-        /// <summary>CPlayerSkin::GetSkinTexture — 0x627E60 (usa buffer nativo persistente, regla 10).</summary>
+        /// <summary>CPlayerSkin::GetSkinTexture — 0x627E60 (uses a persistent native buffer, rule 10).</summary>
         public static int GetSkinTexture(string skinName)
         {
             IntPtr buf = Memory.Allocate((uint)(skinName.Length + 1));

@@ -1,22 +1,22 @@
 <Project>
 
   <!--
-    Target `Deploy`: el unico camino de "compilar -> carpeta del juego".
+    `Deploy` target: the only path from "build -> game folder".
 
-    Uso:
-      dotnet build -t:Deploy                 (proyecto suelto)
-      dotnet build GTABridge.Managed.slnf -t:Deploy   (SDK + los 4 mods, en orden)
+    Usage:
+      dotnet build -t:Deploy                 (standalone project)
+      dotnet build GTABridge.Managed.slnf -t:Deploy   (SDK + the 4 mods, in order)
 
-    No se ejecuta al compilar: `Build` no toca la carpeta del juego. Esto elimina el
-    bug historico de que el SDK de VC se copiase a la carpeta de GTA III y deja una
-    sola variable (GameFolder) para las dos rutas.
+    It does not run on build: `Build` does not touch the game folder. This removes the
+    historical bug where the VC SDK was copied into the GTA III folder and leaves a
+    single variable (GameFolder) for both paths.
   -->
   <Target Name="Deploy"
           DependsOnTargets="Build"
           Condition="'$(GTABridgeDeploy)' == 'true'">
 
     <Error Condition="'$(GameFolder)' == ''"
-           Text="GTABRIDGE_GAME_FOLDER no esta definido. Crea local.props en la raiz del repo (ver local.props.example) o exporta la variable de entorno GTABRIDGE_GAME_FOLDER apuntando a la carpeta de plugins (por ejemplo ...\Grand Theft Auto Vice City\GTABridge)." />
+           Text="GTABRIDGE_GAME_FOLDER is not defined. Create local.props at the repo root (see local.props.example) or export the GTABRIDGE_GAME_FOLDER environment variable pointing to the plugins folder (for example ...\Grand Theft Auto Vice City\GTABridge)." />
 
     <PropertyGroup>
       <_GameFolder>$([System.IO.Path]::GetFullPath('$(GameFolder)').TrimEnd('\'))</_GameFolder>
@@ -25,12 +25,12 @@
     <MakeDir Directories="$(_GameFolder)" />
 
     <!--
-      El SDK despliega TODO su output (GTABridge.dll + .pdb + EasyHook*.dll + System.*.dll):
-      es el runtime completo y vive una sola vez en esa carpeta.
+      The SDK deploys ALL of its output (GTABridge.dll + .pdb + EasyHook*.dll + System.*.dll):
+      it is the full runtime and lives only once in that folder.
 
-      Un plugin despliega su DLL (+ .pdb) y la copia recien compilada de GTABridge.dll:
-      como viene de un ProjectReference es el mismo binario, no una version distinta, y
-      evita el MissingMethodException al cambiar la API y compilar solo el mod.
+      A plugin deploys its DLL (+ .pdb) and the freshly built copy of GTABridge.dll:
+      since it comes from a ProjectReference it is the same binary, not a different version, and
+      it avoids the MissingMethodException when the API changes and only the mod is built.
     -->
     <ItemGroup Condition="'$(GTABridgeDeployWholeOutput)' == 'true'">
       <_DeploySource Include="$(TargetDir)**\*.*" />

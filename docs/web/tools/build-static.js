@@ -1,31 +1,31 @@
 #!/usr/bin/env node
 /* =====================================================================
-   GTABridge — genera la web estática a partir de las mismas fuentes.
+   GTABridge — generates the static site from the same sources.
 
-   La web era una SPA con rutas por hash: un crawler o un lector de URL
-   recibía el shell vacío. Este script reutiliza el registro de páginas
-   (content/*.js + api.js + api.json) y escribe, para cada página:
+   The site used to be an SPA with hash routes: a crawler or a URL reader
+   got the empty shell. This script reuses the page registry
+   (content/*.js + api.js + api.json) and writes, for each page:
 
-     <id>/index.html      HTML completo con el contenido y la navegación
-     <id>.md              el mismo contenido en Markdown (gen-text.js)
-     en/<id>/index.html   la versión inglesa (content/en/*.js)
+     <id>/index.html      full HTML with the content and the navigation
+     <id>.md              the same content in Markdown (gen-text.js)
+     en/<id>/index.html   the English version (content/en/*.js)
      en/<id>.md
-     api/<Tipo>/index.html
-     api/<Tipo>.md
+     api/<Type>/index.html
+     api/<Type>.md
 
-   Además genera sitemap.xml (con hreflang) y robots.txt, y deja en cada
-   HTML:
+   It also generates sitemap.xml (with hreflang) and robots.txt, and leaves in
+   each HTML:
      - <link rel="alternate" type="text/markdown" href="...">
      - <link rel="alternate" hreflang="es|en" href="...">
-     - una directiva oculta hacia llms.txt
+     - a hidden directive towards llms.txt
 
-   No hay framework ni dependencias: el HTML ya existe en page.body; esto
-   solo lo envuelve. Los .md y llms*.txt los genera gen-text.js, que se
-   llama al principio para que un solo comando construya todo.
+   There is no framework and no dependencies: the HTML already exists in
+   page.body; this only wraps it. gen-text.js generates the .md and llms*.txt
+   files and is called first so that a single command builds everything.
 
-   Uso:
+   Usage:
      node docs/web/tools/build-static.js
-     GTABRIDGE_DOCS_BASE=https://ejemplo/docs/ node docs/web/tools/build-static.js
+     GTABRIDGE_DOCS_BASE=https://example/docs/ node docs/web/tools/build-static.js
    ===================================================================== */
 'use strict';
 
@@ -75,17 +75,17 @@ function mdPath(page, lang) {
   return prefix + page.id + '.md';
 }
 
-/* Prefijo relativo desde la página hasta la raíz del sitio. Sirve para
-   `file://` y para GitHub Pages sin depender del subpath. */
+/* Relative prefix from the page up to the site root. It works for
+   `file://` and for GitHub Pages without depending on the subpath. */
 function relativePrefix(htmlPath) {
   const depth = htmlPath.split('/').filter(Boolean).length;
   return '../'.repeat(depth);
 }
 
 function loadRegistry(lang) {
-  /* gen-text.main() ya ejecutó core.js + content/*.js en este proceso. Se
-     reinicia el registro y se cargan también api-data.js + api.js para tener
-     el HTML de los 449 tipos. */
+  /* gen-text.main() has already executed core.js + content/*.js in this process.
+     The registry is reset and api-data.js + api.js are also loaded to have
+     the HTML of all 449 types. */
   global.GTABridgeDocs = undefined;
   global.Docs = undefined;
   global.GTABRIDGE_LANG = lang;
@@ -124,7 +124,7 @@ function loadRegistry(lang) {
   }
   for (const file of files) {
     if (!fs.existsSync(path.join(WEB, file))) {
-      console.warn('  aviso: falta ' + file + ' (página sin traducir)');
+      console.warn('  warning: missing ' + file + ' (untranslated page)');
       continue;
     }
     run(file);
@@ -132,7 +132,7 @@ function loadRegistry(lang) {
 
   const Docs = sandboxGlobal.GTABridgeDocs;
   if (!Docs || !Docs.pages || !Docs.pages.length) {
-    throw new Error('No se cargaron páginas para "' + lang + '": revisa assets/js/core.js y shell.html');
+    throw new Error('No pages loaded for "' + lang + '": check assets/js/core.js and shell.html');
   }
   return { pages: Docs.pages.slice(), groups: Docs.groups, ui: Docs.ui, homeId: Docs.homeId };
 }
@@ -159,10 +159,10 @@ const KIND_LABEL = {
   }
 };
 
-/* Unos pocos tipos (GxtKey) tienen cientos de miembros y el HTML completo pasa
-   de 1 MB. Para esos se genera un índice compacto con todos los nombres y un
-   enlace al Markdown, que conserva firmas, parámetros y offsets. El resto de
-   la web sigue igual. */
+/* A few types (GxtKey) have hundreds of members and the full HTML goes
+   past 1 MB. For those, a compact index is generated with all the names and a
+   link to the Markdown, which keeps the signatures, parameters and offsets. The rest of
+   the site stays the same. */
 function compactApiBody(page, prefix, type, lang) {
   if (!type) return page.body;
   const labels = KIND_LABEL[lang] || KIND_LABEL.es;
@@ -208,8 +208,8 @@ function compactApiBody(page, prefix, type, lang) {
   return html;
 }
 
-/* `#/id` y `#/id@ancla` → ruta real de la página. En HTML estático los
-   enlaces internos dejan de ser rutas de la aplicación. */
+/* `#/id` and `#/id@anchor` → real path of the page. In static HTML the
+   internal links are no longer application routes. */
 function rewriteLinks(html, prefix, api, lang) {
   return String(html || '').replace(/href="#\/([^"@]*)(?:@([^"]*))?"/g, function (match, id, anchor) {
     let target;
@@ -322,8 +322,8 @@ function sitemapUrl(url, alternates) {
 }
 
 function main() {
-  /* Primero el espejo de texto: .md en la misma ruta, llms.txt, llms-full.txt
-     y el paquete para pegar en un chat (llms-pegado.txt). */
+  /* First the text mirror: .md at the same path, llms.txt, llms-full.txt
+     and the pack to paste into a chat (llms-pegado.txt). */
   genText.main();
   genPack.main();
 
@@ -332,7 +332,7 @@ function main() {
     try {
       registries[lang.code] = loadRegistry(lang.code);
     } catch (e) {
-      console.warn('  aviso: no se pudo cargar "' + lang.code + '": ' + e.message);
+      console.warn('  warning: could not load "' + lang.code + '": ' + e.message);
       registries[lang.code] = { pages: [], groups: [], ui: {}, homeId: 'home' };
     }
   }
@@ -374,8 +374,8 @@ function main() {
     }
   }
 
-  /* Las guías internas solo existen en Markdown: se anuncian en el sitemap
-     para que llms.txt y el sitemap cubran el mismo conjunto. */
+  /* The internal guides only exist in Markdown: they are announced in the sitemap
+     so that llms.txt and the sitemap cover the same set. */
   const docsDir = path.join(WEB, 'docs');
   if (fs.existsSync(docsDir)) {
     for (const file of fs.readdirSync(docsDir).filter(function (f) { return /\.md$/i.test(f); })) {
@@ -398,12 +398,12 @@ function main() {
   genText.write(path.join(WEB, 'robots.txt'),
     'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + 'sitemap.xml');
 
-  console.log('GTABridge — documentación estática');
+  console.log('GTABridge — static documentation');
   for (const lang of LANGS) {
     const reg = registries[lang.code];
-    if (reg.pages.length) console.log('  ' + lang.code + '        ' + reg.pages.length + ' páginas de contenido');
+    if (reg.pages.length) console.log('  ' + lang.code + '        ' + reg.pages.length + ' content pages');
   }
-  console.log('  páginas   ' + (bytes ? (bytes / 1024).toFixed(1) + ' KB' : '0 KB'));
+  console.log('  pages     ' + (bytes ? (bytes / 1024).toFixed(1) + ' KB' : '0 KB'));
   console.log('  sitemap   ' + urls.length + ' URLs');
 }
 

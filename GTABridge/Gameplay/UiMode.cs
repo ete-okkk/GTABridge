@@ -148,7 +148,7 @@ namespace GTABridge.Gameplay
                 GameMouse.Shared.Visible = _savedVisible;
                 GameMouse.Shared.Captured = _savedCaptured;
                 GameMouse.Shared.ResetDelta();
-                Diagnostics.Info("UiMode: cerrado (cursor y look restaurados)");
+                Diagnostics.Info("UiMode: closed (cursor and look restored)");
             }
         }
 

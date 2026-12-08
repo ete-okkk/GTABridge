@@ -4,39 +4,39 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// <c>CMessages</c> (Vice City 1.0 EN): mensajes pequeños y grandes en pantalla.
+    /// <c>CMessages</c> (Vice City 1.0 EN): small and big on-screen messages.
     ///
     /// <para>
-    /// <b>Regla dura 10:</b> estas funciones <b>no copian</b> el texto. Guardan el puntero
-    /// que reciben en sus propias estructuras (los mensajes grandes en
-    /// <c>0x861010 + style*0xB0</c> y los pequeños en <c>0x9458D0 + slot*0x2C</c>) y lo leen
-    /// al renderizar, varios frames después. Pasar un <see cref="string"/> de .NET deja un
-    /// puntero colgante (el marshaler libera su buffer temporal al volver) y cuelga el juego.
+    /// <b>Hard rule 10:</b> these functions <b>do not copy</b> the text. They store the pointer
+    /// they receive in their own structures (big messages at
+    /// <c>0x861010 + style*0xB0</c> and small ones at <c>0x9458D0 + slot*0x2C</c>) and read it
+    /// when rendering, several frames later. Passing a .NET <see cref="string"/> leaves a
+    /// dangling pointer (the marshaler frees its temporary buffer on return) and hangs the game.
     /// </para>
     ///
     /// <para>
-    /// Por eso los métodos públicos copian el texto a un <b>buffer nativo persistente</b>
-    /// (un anillo de <see cref="MessageBufferSlots"/> buffers que nunca se liberan; 4 KB cada
-    /// uno). El juego guarda hasta 8 mensajes pequeños y unos pocos grandes a la vez, así que
-    /// el anillo evita reutilizar un buffer que todavía se esté mostrando. Si necesitas más
-    /// control, usa <see cref="PinMessage"/> y guarda el <see cref="IntPtr"/>.
+    /// That is why the public methods copy the text to a <b>persistent native buffer</b>
+    /// (a ring of <see cref="MessageBufferSlots"/> buffers that are never freed; 4 KB each).
+    /// The game holds up to 8 small messages and a few big ones at once, so
+    /// the ring avoids reusing a buffer that is still being shown. If you need more
+    /// control, use <see cref="PinMessage"/> and keep the <see cref="IntPtr"/>.
     /// </para>
     /// </summary>
     public static class CMessages
     {
         // ----------------------------------------------------------------
-        //  Buffers nativos persistentes (regla dura 10)
+        //  Persistent native buffers (hard rule 10)
         // ----------------------------------------------------------------
 
-        /// <summary>Número de buffers en el anillo; más que los mensajes simultáneos del juego.</summary>
+        /// <summary>Number of buffers in the ring; more than the game's simultaneous messages.</summary>
         private const int MessageBufferSlots = 32;
 
-        /// <summary>Capacidad en <c>wchar_t</c> de cada buffer (el juego trunca a 255).</summary>
+        /// <summary>Capacity in <c>wchar_t</c> of each buffer (the game truncates to 255).</summary>
         private const int MessageBufferChars = 2048;
 
         /// <summary>
-        /// Longitud máxima (en caracteres) que conserva <see cref="PinMessage"/>; el resto se
-        /// trunca. El juego, además, sólo muestra los primeros 255 caracteres.
+        /// Maximum length (in characters) kept by <see cref="PinMessage"/>; the rest is
+        /// truncated. The game also only shows the first 255 characters.
         /// </summary>
         public const int MaxMessageLength = MessageBufferChars - 1;
 
@@ -44,9 +44,9 @@ namespace GTABridge.ViceCity
         private static readonly object MessageLock = new object();
         private static int _nextMessageBuffer;
 
-        // Buffers más grandes y aparte para las utilidades que ESCRIBEN en el buffer
+        // Bigger, separate buffers for the utilities that WRITE to the buffer
         // (InsertStringInString, InsertNumberInString, InsertPlayerControlKeysInString,
-        // WideStringCopy): la inserción puede alargar el texto, así que necesitan margen.
+        // WideStringCopy): insertion can lengthen the text, so they need headroom.
         private const int WideBufferSlots = 4;
         private const int WideBufferChars = 8192;
 
@@ -54,10 +54,10 @@ namespace GTABridge.ViceCity
         private static int _nextWideBuffer;
 
         /// <summary>
-        /// Copia <paramref name="text"/> a un buffer nativo persistente (UTF-16,
-        /// null-terminated, truncado a <see cref="MaxMessageLength"/>) y devuelve su
-        /// puntero. El buffer no se libera: el anillo entero son ~192 KB y así el juego
-        /// nunca lee un puntero colgante.
+        /// Copies <paramref name="text"/> to a persistent native buffer (UTF-16,
+        /// null-terminated, truncated to <see cref="MaxMessageLength"/>) and returns its
+        /// pointer. The buffer is not freed: the whole ring is ~192 KB and that way the game
+        /// never reads a dangling pointer.
         /// </summary>
         public static IntPtr PinMessage(string text)
         {
@@ -84,10 +84,10 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// Escribe <paramref name="text"/> como UTF-16 null-terminated en
-        /// <paramref name="buffer"/>. Limpia el buffer antes: un slot reciclado no puede
-        /// dejar texto viejo detrás del terminador (las utilidades nativas leen el buffer y
-        /// algunas escriben sin terminarlo). Trunca a <c>capacity - 1</c> caracteres.
+        /// Writes <paramref name="text"/> as UTF-16 null-terminated into
+        /// <paramref name="buffer"/>. It clears the buffer first: a recycled slot cannot
+        /// leave old text behind the terminator (the native utilities read the buffer and
+        /// some write without terminating it). Truncates to <c>capacity - 1</c> characters.
         /// </summary>
         private static void WriteString(IntPtr buffer, int capacity, string text)
         {
@@ -102,7 +102,7 @@ namespace GTABridge.ViceCity
                 Marshal.WriteInt16(buffer, i * sizeof(char), (short)text[i]);
         }
 
-        /// <summary>Clampa un recuento de <c>short</c> a <c>[0, max]</c> (un negativo se vuelve 0).</summary>
+        /// <summary>Clamps a <c>short</c> count to <c>[0, max]</c> (a negative becomes 0).</summary>
         private static uint Clamp(short value, int max)
         {
             if (value <= 0)
@@ -111,12 +111,12 @@ namespace GTABridge.ViceCity
         }
 
         // ----------------------------------------------------------------
-        //  Mensajes grandes
+        //  Big messages
         // ----------------------------------------------------------------
 
-        // (No se exponen delegados que reciban string: el marshaler libera su buffer al
-        // volver y el juego lee el puntero después → AV. Todos los métodos de abajo usan
-        // IntPtr a un buffer persistente.)
+        // (No delegates that receive string are exposed: the marshaler frees its buffer on
+        // return and the game reads the pointer afterwards → AV. All methods below use
+        // IntPtr to a persistent buffer.)
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrStringTimeFlagFn(IntPtr text, uint time, ushort flag);
@@ -127,9 +127,9 @@ namespace GTABridge.ViceCity
             int n1, int n2, int n3, int n4, int n5, int n6);
 
         /// <summary>
-        /// <c>CMessages::AddBigMessage</c> (0x584050). El texto se copia a un buffer persistente,
-        /// así que este método es seguro (la versión que recibe un <see cref="string"/> y lo
-        /// pasa directamente NO lo es; ver la nota de la clase).
+        /// <c>CMessages::AddBigMessage</c> (0x584050). The text is copied to a persistent buffer,
+        /// so this method is safe (the version that receives a <see cref="string"/> and passes it
+        /// directly is NOT; see the class note).
         /// </summary>
         public static void AddBigMessage(string Message, int Time, short Style)
         {
@@ -137,7 +137,7 @@ namespace GTABridge.ViceCity
             Memory.CallFunction<_PtrStringTimeFlagFn>(0x584050)(text, (uint)Time, (ushort)Style);
         }
 
-        /// <summary><c>CMessages::AddBigMessageQ</c> (0x583F40), con buffer persistente.</summary>
+        /// <summary><c>CMessages::AddBigMessageQ</c> (0x583F40), with a persistent buffer.</summary>
         public static void AddBigMessageQ(string Message, int Time, short Style)
         {
             IntPtr text = PinMessage(Message);
@@ -155,20 +155,20 @@ namespace GTABridge.ViceCity
         }
 
         // ----------------------------------------------------------------
-        //  Mensajes pequeños
+        //  Small messages
         // ----------------------------------------------------------------
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrStringTimeSmallFlagFn(IntPtr text, uint time, ushort flag);
 
-        /// <summary><c>CMessages::AddMessage</c> (0x584410), con buffer persistente.</summary>
+        /// <summary><c>CMessages::AddMessage</c> (0x584410), with a persistent buffer.</summary>
         public static void AddMessage(string Message, int Time, short Flag)
         {
             IntPtr text = PinMessage(Message);
             Memory.CallFunction<_PtrStringTimeSmallFlagFn>(0x584410)(text, (uint)Time, (ushort)Flag);
         }
 
-        /// <summary><c>CMessages::AddMessageJumpQ</c> (0x584300), con buffer persistente.</summary>
+        /// <summary><c>CMessages::AddMessageJumpQ</c> (0x584300), with a persistent buffer.</summary>
         public static void AddMessageJumpQ(string Message, int Time, short Flag)
         {
             IntPtr text = PinMessage(Message);
@@ -220,20 +220,20 @@ namespace GTABridge.ViceCity
         }
 
         // ----------------------------------------------------------------
-        //  Limpieza / ciclo de vida
+        //  Cleanup / lifecycle
         // ----------------------------------------------------------------
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrStrFn(IntPtr text);
 
-        /// <summary><c>CMessages::ClearThisBigPrint</c> (0x582CF0). Compara por contenido.</summary>
+        /// <summary><c>CMessages::ClearThisBigPrint</c> (0x582CF0). Compares by content.</summary>
         public static void ClearThisBigPrint(string Message)
         {
             IntPtr text = PinMessage(Message);
             Memory.CallFunction<_PtrStrFn>(0x582CF0)(text);
         }
 
-        /// <summary><c>CMessages::ClearThisPrint</c> (0x582FA0). Compara por contenido.</summary>
+        /// <summary><c>CMessages::ClearThisPrint</c> (0x582FA0). Compares by content.</summary>
         public static void ClearThisPrint(string Message)
         {
             IntPtr text = PinMessage(Message);
@@ -271,7 +271,7 @@ namespace GTABridge.ViceCity
         }
 
         // ----------------------------------------------------------------
-        //  Utilidades de cadenas
+        //  String utilities
         // ----------------------------------------------------------------
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -279,9 +279,9 @@ namespace GTABridge.ViceCity
             IntPtr text, int n1, int n2, int n3, int n4, int n5, int n6, IntPtr dest);
 
         /// <summary>
-        /// <c>CMessages::InsertNumberInString</c> (0x583C80): sustituye los marcadores de
-        /// <paramref name="Text"/> por números y devuelve el resultado. El destino es un buffer
-        /// ancho del SDK (la inserción alarga el texto), así que no deja punteros colgantes.
+        /// <c>CMessages::InsertNumberInString</c> (0x583C80): replaces the markers of
+        /// <paramref name="Text"/> with numbers and returns the result. The destination is a wide
+        /// SDK buffer (insertion lengthens the text), so it leaves no dangling pointers.
         /// </summary>
         public static string InsertNumberInString(string Text,
             int number1, int number2, int number3, int number4, int number5, int number6)
@@ -297,9 +297,9 @@ namespace GTABridge.ViceCity
         private delegate void _PtrStrWriteFn(IntPtr text);
 
         /// <summary>
-        /// <c>CMessages::InsertPlayerControlKeysInString</c> (0x5836B0): el juego escribe en
-        /// el buffer (sustituye los marcadores de teclas), por eso se copia a un buffer del
-        /// anillo y se devuelve el texto resultante.
+        /// <c>CMessages::InsertPlayerControlKeysInString</c> (0x5836B0): the game writes to
+        /// the buffer (it replaces the key markers), so it is copied to a ring buffer
+        /// and the resulting text is returned.
         /// </summary>
         public static string InsertPlayerControlKeysInString(string Text)
         {
@@ -308,7 +308,7 @@ namespace GTABridge.ViceCity
             return Memory.ReadUnicodeString(buffer);
         }
 
-        /// <summary>Alias con el nombre original (typo incluido) del SDK.</summary>
+        /// <summary>Alias with the SDK's original name (typo included).</summary>
         public static string InsertPlayerControlerKeysInString(string String)
         {
             return InsertPlayerControlKeysInString(String);
@@ -318,9 +318,9 @@ namespace GTABridge.ViceCity
         private delegate void _InsertStringFn(IntPtr text, IntPtr str);
 
         /// <summary>
-        /// <c>CMessages::InsertStringInString</c> (0x583AF0): inserta <paramref name="Str"/> en
-        /// <paramref name="Text"/> y devuelve el resultado. El primer argumento nativo es un
-        /// buffer escribible; la versión vieja le pasaba un <see cref="string"/> de .NET.
+        /// <c>CMessages::InsertStringInString</c> (0x583AF0): inserts <paramref name="Str"/> into
+        /// <paramref name="Text"/> and returns the result. The first native argument is a
+        /// writable buffer; the old version passed it a .NET <see cref="string"/>.
         /// </summary>
         public static string InsertStringInString(string Text, string Str)
         {
@@ -335,14 +335,14 @@ namespace GTABridge.ViceCity
         private delegate bool _WideStringCompareFn(IntPtr str1, IntPtr str2, ushort lengthToCompare);
 
         /// <summary>
-        /// <c>CMessages::WideStringCompare</c> (0x5848D0). El wrapper viejo apuntaba a
-        /// 0x583AF0 (<c>InsertStringInString</c>) y no devolvía nada.
+        /// <c>CMessages::WideStringCompare</c> (0x5848D0). The old wrapper pointed to
+        /// 0x583AF0 (<c>InsertStringInString</c>) and returned nothing.
         ///
         /// <para>
-        /// A diferencia de <see cref="WideStringCopy"/>, aquí <paramref name="lengthToCompare"/>
-        /// es el <b>número de caracteres a comparar</b> (el bucle compara con
-        /// <c>i &lt; lengthToCompare</c>), no el tamaño de un buffer. Compara las longitudes
-        /// completas y luego hasta <paramref name="lengthToCompare"/> caracteres.
+        /// Unlike <see cref="WideStringCopy"/>, here <paramref name="lengthToCompare"/>
+        /// is the <b>number of characters to compare</b> (the loop compares with
+        /// <c>i &lt; lengthToCompare</c>), not the size of a buffer. It compares the full
+        /// lengths and then up to <paramref name="lengthToCompare"/> characters.
         /// </para>
         /// </summary>
         public static bool WideStringCompare(string String1, string String2, short lengthToCompare)
@@ -358,16 +358,16 @@ namespace GTABridge.ViceCity
         private delegate void _WideStringCopyFn(IntPtr dest, IntPtr src, ushort lengthToCopy);
 
         /// <summary>
-        /// <c>CMessages::WideStringCopy</c> (0x584940): copia <paramref name="Source"/> a un
-        /// buffer temporal y devuelve el resultado.
+        /// <c>CMessages::WideStringCopy</c> (0x584940): copies <paramref name="Source"/> to a
+        /// temporary buffer and returns the result.
         ///
         /// <para>
-        /// <b><paramref name="lengthToCopy"/> es el TAMAÑO del buffer destino</b>, no el número
-        /// de caracteres a copiar: el original reserva un hueco para el terminador, así que
-        /// copia como mucho <c>lengthToCopy - 1</c> caracteres y escribe el NUL en
-        /// <c>[lengthToCopy - 1]</c> (verificado en el desensamblado: <c>dec ebp</c> sobre el
-        /// argumento y el bucle sale con <c>i &gt;= lengthToCopy - 1</c>; los call-sites del
-        /// juego pasan el tamaño del buffer, p.ej. <c>push 100h</c> para 256 <c>wchar_t</c>).
+        /// <b><paramref name="lengthToCopy"/> is the SIZE of the destination buffer</b>, not the number
+        /// of characters to copy: the original reserves room for the terminator, so it
+        /// copies at most <c>lengthToCopy - 1</c> characters and writes the NUL at
+        /// <c>[lengthToCopy - 1]</c> (verified in the disassembly: <c>dec ebp</c> on the
+        /// argument and the loop exits with <c>i &gt;= lengthToCopy - 1</c>; the game's
+        /// call-sites pass the buffer size, e.g. <c>push 100h</c> for 256 <c>wchar_t</c>).
         /// </para>
         /// </summary>
         public static string WideStringCopy(string Source, short lengthToCopy)

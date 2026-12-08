@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipos de marcador 3D (plugin-sdk VC, C3dMarkers.h).</summary>
+    /// <summary>3D marker types (plugin-sdk VC, C3dMarkers.h).</summary>
     public enum e3dMarkerType
     {
         MARKERTYPE_0 = 0,
@@ -14,9 +14,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// C3dMarkers wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones/globales verificados contra plugin-sdk (C3dMarkers.h/.cpp) y el binario
-    /// (<c>Init</c> 0x570CA0 toca el array @0x814018; <c>Render</c> 0x570BA0 resetea 0x978E10).
+    /// C3dMarkers wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Addresses/globals verified against plugin-sdk (C3dMarkers.h/.cpp) and the binary
+    /// (<c>Init</c> 0x570CA0 touches the array @0x814018; <c>Render</c> 0x570BA0 resets 0x978E10).
     /// </summary>
     public static class C3dMarkers
     {
@@ -34,13 +34,13 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(NumActiveMarkersAddress, value);
         }
 
-        /// <summary>Puntero al array de clumps (RpClump** @ 0x974C10).</summary>
+        /// <summary>Pointer to the clump array (RpClump** @ 0x974C10).</summary>
         public static IntPtr RpClumpArray => (IntPtr)Memory.ReadInt32(RpClumpArrayAddress);
 
-        /// <summary>Acceso al marcador i del array global.</summary>
+        /// <summary>Access to marker i of the global array.</summary>
         public static C3dMarker GetMarker(int i) => new C3dMarker(MarkerArrayAddress + i * (int)C3dMarker._Size);
 
-        // --- Funciones (cdecl) ---
+        // --- Functions (cdecl) ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
@@ -63,7 +63,7 @@ namespace GTABridge.ViceCity
             byte r, byte g, byte b, byte a, ushort pulsePeriod, float pulseFraction, short rotateRate)
             => Memory.CallFunction<_PlaceMarkerSetFn>(0x570270)(id, type, ref pos, size, r, g, b, a, pulsePeriod, pulseFraction, rotateRate);
 
-        /// <summary>C3dMarkers::PlaceMarker — 0x570340 (devuelve el marcador creado).</summary>
+        /// <summary>C3dMarkers::PlaceMarker — 0x570340 (returns the created marker).</summary>
         public static C3dMarker PlaceMarker(uint id, ushort type, ref CVector pos, float size,
             byte r, byte g, byte b, byte a, ushort pulsePeriod, float pulseFraction, short rotateRate)
         {

@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Rutas de datos del usuario. La raiz se inyecta en tests.</summary>
+    /// <summary>User data paths. The root is injected in tests.</summary>
     public sealed class StudioPaths
     {
         public StudioPaths(string root = null)
@@ -22,7 +22,7 @@ namespace GTABridge.Studio.Core
         public string VersionCacheFile { get { return Path.Combine(Root, "versions-gtabridge.vc.json"); } }
         public string HeadlessLogFile { get { return Path.Combine(Root, "headless.log"); } }
 
-        /// <summary>El estado de reanudacion viaja por %TEMP% (docs/studio.md §7.1).</summary>
+        /// <summary>The resume state travels through %TEMP% (docs/studio.md §7.1).</summary>
         public string PendingFile
         {
             get
@@ -69,8 +69,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Almacen de <c>%LOCALAPPDATA%\GTABridge\Studio\projects.json</c>. Un JSON corrupto se
-    /// aparta a <c>projects.json.bad</c> y se arranca con valores por defecto.
+    /// Store for <c>%LOCALAPPDATA%\GTABridge\Studio\projects.json</c>. A corrupt JSON is
+    /// moved aside to <c>projects.json.bad</c> and startup proceeds with default values.
     /// </summary>
     public sealed class ProjectStore
     {
@@ -109,8 +109,8 @@ namespace GTABridge.Studio.Core
                 }
                 catch (IOException)
                 {
-                    // Si tampoco se puede apartar, se sigue con valores por defecto; el
-                    // siguiente guardado lo sobreescribira.
+                    // If it cannot be moved aside either, startup continues with default values; the
+                    // next save will overwrite it.
                 }
 
                 warning = "projects.json no se pudo leer (" + ex.Message +
@@ -180,7 +180,7 @@ namespace GTABridge.Studio.Core
         }
     }
 
-    /// <summary>Estado serializado para reanudar la creacion tras elevar con <c>--resume</c>.</summary>
+    /// <summary>Serialized state to resume creation after elevating with <c>--resume</c>.</summary>
     public sealed class PendingCreate
     {
         public CreatePluginRequest Request { get; set; } = new CreatePluginRequest();
@@ -222,7 +222,7 @@ namespace GTABridge.Studio.Core
             }
             catch (IOException)
             {
-                // No es critico: la proxima creacion lo sobreescribe.
+                // Not critical: the next creation overwrites it.
             }
         }
     }

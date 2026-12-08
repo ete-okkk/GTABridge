@@ -119,7 +119,7 @@
    "summary": "ActiveOccluderLine wrapper (Vice City 1.0 EN). Size: 0x14 . Segmento 2D usado por el sistema de oclusión. Layout verificado contra plugin-sdk (COcclusion.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/COcclusion.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -3885,7 +3885,7 @@
    "summary": "CActiveOccluder wrapper (Vice City 1.0 EN). Size: 0x80 . Array global aActiveOccluders[48] @ 0x7EE608 (stride 0x80).",
    "remarks": "",
    "file": "GTABridge/ViceCity/COcclusion.cs",
-   "line": 42,
+   "line": 39,
    "members": [
     {
      "kind": "field",
@@ -5412,7 +5412,7 @@
    "summary": "CAnimBlendAssocGroup wrapper (Vice City 1.0 EN). Size: 0x14 . Data-only. Layout verificado contra plugin-sdk (CAnimBlendAssocGroup.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CAnimBlendAssocGroup.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -5536,7 +5536,7 @@
    "summary": "CAnimBlendAssociation wrapper (Vice City 1.0 EN). Size: 0x3C . Direcciones/layout de plugin-sdk (CAnimBlendAssociation.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CAnimManager.cs",
-   "line": 49,
+   "line": 46,
    "members": [
     {
      "kind": "field",
@@ -6081,7 +6081,7 @@
    "summary": "CAnimManager wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones/globales de plugin-sdk (CAnimManager.h/.cpp). plugin-sdk VC sólo implementa estos 6 métodos (los demás del header no tienen dirección).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CAnimManager.cs",
-   "line": 131,
+   "line": 124,
    "members": [
     {
      "kind": "method",
@@ -10191,7 +10191,7 @@
    "summary": "cAudioScriptObject wrapper (Vice City 1.0 EN). Size: 0x14 . Direcciones/layout de plugin-sdk (cAudioScriptObject.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/cAudio.cs",
-   "line": 145,
+   "line": 142,
    "members": [
     {
      "kind": "field",
@@ -10896,7 +10896,7 @@
    "summary": "CBaseModelInfo wrapper (Vice City 1.0 EN). Size: 0x28. Offsets verificados contra plugin-sdk (CBaseModelInfo.h) y direcciones de métodos contra CBaseModelInfo.cpp (10en). Clase base abstracta del original.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CBaseModelInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "method",
@@ -11311,7 +11311,7 @@
    "summary": "CBike wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x4EC). Offsets/direcciones verificados contra plugin-sdk (CBike.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CBike.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -11386,7 +11386,7 @@
    "summary": "CBoat wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x4C0). Offsets/direcciones verificados contra plugin-sdk (CBoat.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CBoat.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -11515,7 +11515,7 @@
    "summary": "CBrightLight wrapper (Vice City 1.0 EN). Size: 0x38 . Luz \"brillante\" orientada a cámara. Layout verificado contra plugin-sdk (CBrightLights.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CBrightLights.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -11695,7 +11695,7 @@
    "summary": "CBrightLights wrapper (Vice City 1.0 EN). Todo estático (cdecl). Globales: aBrightLights (CBrightLight[32]) @ 0x818848 , NumBrightLights @ 0x97F2BC (verificado: Render 0x5719B0 compara [0x97F2BC] con 0).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CBrightLights.cs",
-   "line": 37,
+   "line": 34,
    "members": [
     {
      "kind": "field",
@@ -12440,7 +12440,7 @@
    "summary": "CBulletTraces wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones/globales verificados contra plugin-sdk (CBulletTraces.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CBulletTrace.cs",
-   "line": 35,
+   "line": 32,
    "members": [
     {
      "kind": "method",
@@ -13346,7 +13346,7 @@
    "summary": "CCamera wrapper (Vice City 1.0 EN). Extiende CPlaceable. Instancia global TheCamera @ 0x7E4688. Offsets verificados contra plugin-sdk (plugin_vc/game_vc/CCamera.h) y direcciones de métodos contra CCamera.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCamera.cs",
-   "line": 13,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -13917,7 +13917,7 @@
    "summary": "CCarAI wrapper (Vice City 1.0 EN). Solo funciones estáticas (cdecl). Direcciones verificadas contra plugin-sdk (CCarAI.h / meta.CCarAI.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCarAI.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -14262,7 +14262,7 @@
    "summary": "CCarCtrl wrapper (Vice City 1.0 EN). Solo funciones estáticas (cdecl). Direcciones verificadas contra plugin-sdk (CCarCtrl.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCarCtrl.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -15136,7 +15136,7 @@
    "summary": "CCarGenerator wrapper (Vice City 1.0 EN). Size: 0x2C . Layout y direcciones verificados contra plugin-sdk (CCarGenerator.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCarGenerator.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -16007,7 +16007,7 @@
    "summary": "CClouds wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones verificadas contra plugin-sdk (CClouds.h/.cpp) y el binario.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CClouds.cs",
-   "line": 9,
+   "line": 6,
    "members": [
     {
      "kind": "method",
@@ -16145,7 +16145,7 @@
    "summary": "CClumpModelInfo wrapper (Vice City 1.0 EN). Size: 0x30. Offsets verificados contra plugin-sdk (CClumpModelInfo.h) y direcciones de métodos contra CClumpModelInfo.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CClumpModelInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -18279,7 +18279,7 @@
    "summary": "CCoronas wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales. Direcciones verificadas contra plugin-sdk (CCoronas.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCoronas.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "property",
@@ -18831,7 +18831,7 @@
    "summary": "CCrane wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones verificadas contra plugin-sdk (CCrane.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCrane.cs",
-   "line": 9,
+   "line": 6,
    "members": [
     {
      "kind": "method",
@@ -19023,7 +19023,7 @@
    "summary": "CCurrentVehicle wrapper (Vice City 1.0 EN). Size: 0x4 . Guarda el vehículo actual del jugador. Layout verificado contra plugin-sdk (CCurrentVehicle.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCurrentVehicle.cs",
-   "line": 9,
+   "line": 6,
    "members": [
     {
      "kind": "field",
@@ -19117,7 +19117,7 @@
    "summary": "CCutsceneMgr wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales. Direcciones verificadas contra plugin-sdk (CCutsceneMgr.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCutsceneMgr.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "property",
@@ -19260,7 +19260,7 @@
    "summary": "CCutsceneObject wrapper (Vice City 1.0 EN). Extiende CObject. Size: 0x1A0 . Offsets verificados contra plugin-sdk (CCutsceneObject.h) y direcciones de métodos contra CCutsceneObject.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCutsceneObject.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -19384,7 +19384,7 @@
    "summary": "CCutsceneShadow wrapper (Vice City 1.0 EN). Size: 0x58 . Sombra proyectada de un objeto durante un cutscene. Layout y direcciones verificados contra plugin-sdk (CCutsceneShadow.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CCutsceneShadow.cs",
-   "line": 29,
+   "line": 25,
    "members": [
     {
      "kind": "field",
@@ -19814,7 +19814,7 @@
    "summary": "CDamageManager wrapper (Vice City 1.0 EN). Size: 0x18 . Layout y direcciones verificados contra plugin-sdk (CDamageManager.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CDamageManager.cs",
-   "line": 88,
+   "line": 85,
    "members": [
     {
      "kind": "field",
@@ -21154,7 +21154,7 @@
    "summary": "CDirectory wrapper (Vice City 1.0 EN). Size: 0xC . Direcciones verificadas contra plugin-sdk (CDirectory.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CDirectory.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -21789,7 +21789,7 @@
    "summary": "CDoor wrapper (Vice City 1.0 EN). Size: 0x24. Offsets verificados contra plugin-sdk (CDoor.h). Sin métodos nativos.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CDoor.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -24709,7 +24709,7 @@
    "summary": "CEscalators wrapper (Vice City 1.0 EN). Todo estático/instancia (AddOne/Update son thiscall). Global `NumEscalators` @ 0x9786A4 . Direcciones de plugin-sdk (CEscalators.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CEscalators.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -24857,7 +24857,7 @@
    "summary": "CFileLoader wrapper (Vice City 1.0 EN). Todo estático (cdecl). Size: 0x1 . Direcciones verificadas contra plugin-sdk (CFileLoader.h/.cpp). AVISO: la mayoría de estos métodos cargan ficheros y mutan el mundo (modelos, colisiones, instancias de escena). No se invocan desde los tests; sólo se comprueba el enlace.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CFileLoader.cs",
-   "line": 15,
+   "line": 8,
    "members": [
     {
      "kind": "method",
@@ -28297,7 +28297,7 @@
    "summary": "CGameLogic wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones verificadas contra plugin-sdk (CGameLogic.h/.cpp) y el binario.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CGameLogic.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -28439,7 +28439,7 @@
    "summary": "CGangs wrapper (Vice City 1.0 EN). Size: 0x18 . Layout y direcciones verificados contra plugin-sdk (CGangs.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CGangs.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -29701,7 +29701,7 @@
    "summary": "CHeli wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x360). Offsets/direcciones verificados contra plugin-sdk (CHeli.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CHeli.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -33418,7 +33418,7 @@
    "summary": "CMouseControllerState wrapper (Vice City 1.0 EN). Size: 0x10 . Estado de botones + posición del ratón. Layout verificado contra plugin-sdk (CMouseControllerState.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CMouseControllerState.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -33709,7 +33709,7 @@
    "summary": "CMovie wrapper (Vice City 1.0 EN). Size: 0x24 . Comando del editor de escenas. Direcciones verificadas contra plugin-sdk (CMovie.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CMovie.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -33983,7 +33983,7 @@
    "summary": "CObject wrapper (Vice City 1.0 EN). Extiende CPhysical. Size: 0x194. Offsets verificados contra plugin-sdk (CObject.h) y direcciones de métodos contra CObject.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CObject.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -34430,7 +34430,7 @@
    "summary": "COccluder wrapper (Vice City 1.0 EN). Size: 0x10 . Caja de oclusión. Array global aOccluders[350] @ 0x944148 (stride 0x10). Direcciones verificadas contra plugin-sdk (COcclusion.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/COcclusion.cs",
-   "line": 73,
+   "line": 70,
    "members": [
     {
      "kind": "field",
@@ -34670,7 +34670,7 @@
    "summary": "COcclusion wrapper (Vice City 1.0 EN). Todo estático (cdecl). Direcciones verificadas contra plugin-sdk (COcclusion.h/.cpp) y el binario.",
    "remarks": "",
    "file": "GTABridge/ViceCity/COcclusion.cs",
-   "line": 110,
+   "line": 104,
    "members": [
     {
      "kind": "field",
@@ -36535,7 +36535,7 @@
    "summary": "COnscreenCounterEntry wrapper (Vice City 1.0 EN). Size: 0x3C . Linea de contador en pantalla. Layout verificado contra plugin-sdk (COnscreenTimer.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/COnscreenTimer.cs",
-   "line": 35,
+   "line": 29,
    "members": [
     {
      "kind": "field",
@@ -36682,7 +36682,7 @@
    "summary": "COnscreenTimer wrapper (Vice City 1.0 EN). Size: 0xF4 . Timer/contadores de misión en pantalla. Direcciones verificadas contra plugin-sdk (COnscreenTimer.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/COnscreenTimer.cs",
-   "line": 54,
+   "line": 45,
    "members": [
     {
      "kind": "field",
@@ -36980,7 +36980,7 @@
    "summary": "COnscreenTimerEntry wrapper (Vice City 1.0 EN). Size: 0x3C . Linea de reloj en pantalla. Layout verificado contra plugin-sdk (COnscreenTimer.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/COnscreenTimer.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -43804,7 +43804,7 @@
    "summary": "CPedIK wrapper (Vice City 1.0 EN). Size: 0x28 . Layout y direcciones verificados contra plugin-sdk (CPedIK.h/.cpp) y el binario.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPedIK.cs",
-   "line": 47,
+   "line": 44,
    "members": [
     {
      "kind": "field",
@@ -44243,7 +44243,7 @@
    "summary": "CPedModelInfo wrapper (Vice City 1.0 EN). Size: 0x48. Offsets verificados contra plugin-sdk (CPedModelInfo.h) y direcciones de métodos contra CPedModelInfo.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPedModelInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "method",
@@ -44482,7 +44482,7 @@
    "summary": "CPedPlacement wrapper (Vice City 1.0 EN). Solo funciones estáticas. Direcciones verificadas contra plugin-sdk (CPedPlacement.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPedPlacement.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -44740,7 +44740,7 @@
    "summary": "CPedStats wrapper (Vice City 1.0 EN). Size: 0x34. Offsets y direcciones verificados contra plugin-sdk (CPedStats.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPedStats.cs",
-   "line": 58,
+   "line": 53,
    "members": [
     {
      "kind": "property",
@@ -45109,7 +45109,7 @@
    "summary": "CPedType wrapper (Vice City 1.0 EN). Size: 0x20. Offsets y direcciones verificados contra plugin-sdk (CPedType.h/.cpp). El campo m_Type/m_Threat/m_Avoid son bitfields de 32 bits; aquí se exponen como uint crudo.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPedType.cs",
-   "line": 13,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -45423,7 +45423,7 @@
    "summary": "CPhone wrapper (Vice City 1.0 EN). Size: 0x34 . Teléfono público con mensajes. Direcciones verificadas contra plugin-sdk (CPhone.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPhone.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -46557,7 +46557,7 @@
    "summary": "CPickup wrapper (Vice City 1.0 EN). Size: 0x34 . Layout y direcciones verificados contra plugin-sdk (CPickups.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPickups.cs",
-   "line": 31,
+   "line": 25,
    "members": [
     {
      "kind": "field",
@@ -46883,7 +46883,7 @@
    "summary": "CPickups wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales. Direcciones verificadas contra plugin-sdk (CPickups.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPickups.cs",
-   "line": 159,
+   "line": 150,
    "members": [
     {
      "kind": "property",
@@ -47749,7 +47749,7 @@
    "summary": "CPlane wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x2B4). Offsets/direcciones verificados contra plugin-sdk (CPlane.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPlane.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -47860,7 +47860,7 @@
    "summary": "CPlayerInfo wrapper (Vice City 1.0 EN). Size: 0x170. Array de 8 jugadores en CWorld::Players @ 0x94AD28. Offsets verificados contra plugin-sdk (CPlayerInfo.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPlayerInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -48439,7 +48439,7 @@
    "summary": "CPlayerPed wrapper (Vice City 1.0 EN). Extiende CPed (tamaño 0x6D8). Offsets verificados contra plugin-sdk (CPlayerPed.h) y direcciones de métodos contra CPlayerPed.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPlayerPed.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -48895,7 +48895,7 @@
    "summary": "CPlayerSkin wrapper (Vice City 1.0 EN). Todo estático (cdecl). Globales `m_txdSlot` @ 0x978608 , `gpPlayerClump` @ 0x786D50 . Direcciones verificadas contra plugin-sdk (CPlayerSkin.h/.cpp) y el binario.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPlayerSkin.cs",
-   "line": 38,
+   "line": 34,
    "members": [
     {
      "kind": "method",
@@ -49333,7 +49333,7 @@
    "summary": "CPointLights wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales. Direcciones verificadas contra plugin-sdk (CPointLights.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPointLights.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -53336,7 +53336,7 @@
    "summary": "CRadar wrapper (Vice City 1.0 EN). Solo datos estáticos y funciones (cdecl). Direcciones verificadas contra plugin-sdk (CRadar.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CRadar.cs",
-   "line": 72,
+   "line": 66,
    "members": [
     {
      "kind": "property",
@@ -55034,7 +55034,7 @@
    "summary": "CRenderer wrapper (Vice City 1.0 EN). Solo datos estáticos. Direcciones verificadas contra plugin-sdk (CRenderer.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CRenderer.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -58844,7 +58844,7 @@
    "summary": "CShadowCamera wrapper (Vice City 1.0 EN). Size: 0x8 . Cámara de sombras (RenderWare). Direcciones verificadas contra plugin-sdk (CShadowCamera.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CShadowCamera.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -59483,7 +59483,7 @@
    "summary": "CSimpleModelInfo wrapper (Vice City 1.0 EN). Size: 0x44. Offsets verificados contra plugin-sdk (CSimpleModelInfo.h) y direcciones de métodos contra CSimpleModelInfo.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CSimpleModelInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "constructor",
@@ -63013,7 +63013,7 @@
    "summary": "CStinger wrapper (Vice City 1.0 EN). Size: 0x234 . Layout verificado contra plugin-sdk (CStinger.h). Direcciones de plugin-sdk (CStinger.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CStinger.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -63534,7 +63534,7 @@
    "summary": "CStoredCollPoly wrapper (Vice City 1.0 EN). Size: 0x28 . Triángulo de colisión guardado. Layout verificado contra plugin-sdk (CStoredCollPoly.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CStoredCollPoly.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -67066,7 +67066,7 @@
    "summary": "CTimer wrapper (Vice City 1.0 EN). Todo estático. Direcciones verificadas contra plugin-sdk (plugin_vc/game_vc/CTimer.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CTimer.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -67431,7 +67431,7 @@
    "summary": "CTrain wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x2FC). Offsets/direcciones verificados contra plugin-sdk (CTrain.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CTrain.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -67506,7 +67506,7 @@
    "summary": "cTransmission wrapper (Vice City 1.0 EN). Size: 0x60 . Layout y direcciones verificados contra plugin-sdk (cTransmission.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/cTransmission.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -67968,7 +67968,7 @@
    "summary": "CTxdStore wrapper (Vice City 1.0 EN). Solo miembros estáticos (cdecl). Direcciones verificadas contra plugin-sdk (CTxdStore.h/.cpp). ms_pTxdPool SÍ es una variable puntero (la global está en 0x9B6A4C): su valor (un CPool&lt;TxdDef&gt;*) se lee con ReadInt32.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CTxdStore.cs",
-   "line": 13,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -70645,7 +70645,7 @@
    "summary": "CVehicleModelInfo wrapper (Vice City 1.0 EN). Size: 0x174. Offsets verificados contra plugin-sdk (CVehicleModelInfo.h) y direcciones de métodos/globales contra CVehicleModelInfo.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CVehicleModelInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -71239,7 +71239,7 @@
    "summary": "CVisibilityPlugins wrapper (Vice City 1.0 EN). Solo miembros estáticos (cdecl). Direcciones verificadas contra plugin-sdk (CVisibilityPlugins.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CVisibilityPlugins.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "method",
@@ -71281,7 +71281,7 @@
    "summary": "CWanted wrapper (Vice City 1.0 EN). Size: 0x210. Offsets verificados contra plugin-sdk (plugin_vc/game_vc/CWanted.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWanted.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -72279,7 +72279,7 @@
    "summary": "CWeapon wrapper (Vice City 1.0 EN). Size: 0x18. Parte de los slots de arma de CPed. Offsets verificados contra plugin-sdk (CWeapon.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -72782,7 +72782,7 @@
    "summary": "CWeaponInfo wrapper (Vice City 1.0 EN). Size: 0x64. Array estático aWeaponInfo[37] (puntero en 0x782A14). Offsets verificados contra plugin-sdk (CWeaponInfo.h / CWeaponInfo.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeaponInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -73098,7 +73098,7 @@
    "summary": "CWeaponModelInfo wrapper (Vice City 1.0 EN). Size: 0x48. Offsets verificados contra plugin-sdk (CWeaponModelInfo.h) y direcciones de métodos contra CWeaponModelInfo.cpp (10en).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeaponModelInfo.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "property",
@@ -73528,7 +73528,7 @@
    "summary": "CWheel wrapper (Vice City 1.0 EN). Size: 0x28. Offsets verificados contra plugin-sdk (CWheel.h). Sin métodos nativos.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWheel.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -73583,7 +73583,7 @@
    "summary": "CWindModifier wrapper (Vice City 1.0 EN). Size: 0x10 . Zona que modifica la dirección/intensidad del viento. Layout verificado contra plugin-sdk (CWindModifiers.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWindModifiers.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -73638,7 +73638,7 @@
    "summary": "CWindModifiers wrapper (Vice City 1.0 EN). Todo estático (cdecl). Globales: Array (CWindModifier[16]) @ 0x7FFD38 , Number @ 0xA0D1F0 . Direcciones verificadas contra plugin-sdk (CWindModifiers.h/.cpp) y el binario.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWindModifiers.cs",
-   "line": 24,
+   "line": 21,
    "members": [
     {
      "kind": "field",
@@ -73833,7 +73833,7 @@
    "summary": "CWorld wrapper (Vice City 1.0 EN). Todo estático (cdecl). El mundo es un grid de 80×80 sectores de 50×50 unidades; origen del mundo en (-2400, -2000). Direcciones verificadas contra plugin-sdk (CWorld.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWorld.cs",
-   "line": 12,
+   "line": 8,
    "members": [
     {
      "kind": "method",
@@ -78444,7 +78444,7 @@
    "summary": "Entrada de un fichero de directorio (VC 1.0 EN). Size: 0x20 .",
    "remarks": "",
    "file": "GTABridge/ViceCity/CDirectory.cs",
-   "line": 22,
+   "line": 19,
    "members": [
     {
      "kind": "field",
@@ -80216,7 +80216,7 @@
    "summary": "Tipo de objeto (from plugin-sdk eObjectType).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CObject.cs",
-   "line": 293,
+   "line": 289,
    "members": [],
    "enumValues": [
     {
@@ -80628,7 +80628,7 @@
    "summary": "Personalidad de ped (from plugin-sdk ePersonalityType, VC).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPedStats.cs",
-   "line": 10,
+   "line": 8,
    "members": [],
    "enumValues": [
     {
@@ -80884,7 +80884,7 @@
    "summary": "Estado del jugador (from plugin-sdk ePlayerState).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPlayerInfo.cs",
-   "line": 453,
+   "line": 449,
    "members": [],
    "enumValues": [
     {
@@ -81172,7 +81172,7 @@
    "summary": "Tipo de vehículo (from plugin-sdk eVehicleType, VC).",
    "remarks": "",
    "file": "GTABridge/ViceCity/eVehicleType.cs",
-   "line": 6,
+   "line": 4,
    "members": [],
    "enumValues": [
     {
@@ -81230,7 +81230,7 @@
    "summary": "Tipo de disparo (from plugin-sdk eWeaponFire).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeaponInfo.cs",
-   "line": 237,
+   "line": 233,
    "members": [],
    "enumValues": [
     {
@@ -81282,7 +81282,7 @@
    "summary": "Estado del arma (from plugin-sdk eWeaponState).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 116,
+   "line": 112,
    "members": [],
    "enumValues": [
     {
@@ -81322,7 +81322,7 @@
    "summary": "Tipo de arma (from plugin-sdk eWeaponType, VC).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 125,
+   "line": 121,
    "members": [],
    "enumValues": [
     {
@@ -83299,7 +83299,7 @@
    "summary": "Text on screen with the game font, exposed as . Es la ruta de con una escala proporcional a la resolución, empaquetada para que un mod no tenga que recordar la secuencia de setters. Llámalo desde un callback de dibujo ( OnDraw , o ): los setters de son estado global, así que cada llamada los vuelve a fijar. Fuera de partida no dibuja y no falla : devuelve false en el menú, la pantalla de carga o durante la muerte. La fuente del juego depende de recursos que solo existen con una partida cargada. public void OnDraw() { Game.Hud.Print(\"F5: coche\", 20f, 20f); Game.Hud.PrintCentered(\"Misión completada\", Game.Hud.Height * 0.25f); }",
    "remarks": "",
    "file": "GTABridge/Base/GameHud.cs",
-   "line": 30,
+   "line": 29,
    "members": [
     {
      "kind": "field",
@@ -85757,7 +85757,7 @@
    "summary": "GenericGameStorage wrapper (Vice City 1.0 EN). Funciones cdecl + global. Direcciones verificadas contra plugin-sdk (GenericGameStorage.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/GenericGameStorage.cs",
-   "line": 9,
+   "line": 6,
    "members": [
     {
      "kind": "method",
@@ -146381,7 +146381,7 @@
    "summary": "RwObjectNameIdAssocation wrapper (Vice City 1.0 EN). Size: 0xC . Asociación nombre de frame ↔ id de jerarquía. Layout verificado contra plugin-sdk (RwObjectNameIdAssocation.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/RwObjectNameIdAssocation.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -146916,7 +146916,7 @@
    "summary": "Conjunto de con nombre, creado por . Es el equivalente de SCM.bind de CLEO Redux: asigna un nombre a un $n para no repetir el numero (ni el * 4 ) por el mod. private static readonly ScriptBindings Vars = ScriptGlobals.Bind(\"MiMision\") .Add(\"stage\", 300) .Add(\"flag_a\", 301); Vars[\"stage\"].Value = 2; int stage = Vars[\"stage\"].Value; Vars[\"flag_a\"].FloatValue = 1.5f; Cada reclama el slot en el proceso (ver ): si otro plugin ya lo tiene, lanza al declararlo, no al usarlo. El rango real del main.scm se valida en cada lectura o escritura.",
    "remarks": "",
    "file": "GTABridge/Gameplay/ScriptBindings.cs",
-   "line": 27,
+   "line": 29,
    "members": [
     {
      "kind": "method",
@@ -157637,7 +157637,7 @@
    "summary": "Handle a una global concreta ( $n ) creado por o por . Guarda el nombre, el duenyo y el slot, y lee/escribe con las validaciones de : si el slot se sale del espacio del main.scm cargado o no hay partida, lanza en vez de corromper el script. ScriptVariable stage = ScriptGlobals.Claim(\"MiMision\", \"stage\", 300); stage.Value = 2; // $300 como entero float f = stage.FloatValue; // el mismo slot, leido como float",
    "remarks": "",
    "file": "GTABridge/Gameplay/ScriptVariable.cs",
-   "line": 21,
+   "line": 22,
    "members": [
     {
      "kind": "property",
@@ -160882,7 +160882,7 @@
    "summary": "tCamPathSplines wrapper (Vice City 1.0 EN). Size: 0x4 . Puntero al array de datos de la spline de cámara (800 floats). Layout verificado contra plugin-sdk (tCamPathSplines.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/tCamPathSplines.cs",
-   "line": 11,
+   "line": 8,
    "members": [
     {
      "kind": "field",
@@ -164308,7 +164308,7 @@
    "summary": "tParticleSystemData wrapper (Vice City 1.0 EN). Size: 0x94 . Datos de configuración de un sistema de partículas. Layout verificado contra plugin-sdk (tParticleSystemData.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/tParticleSystemData.cs",
-   "line": 28,
+   "line": 25,
    "members": [
     {
      "kind": "field",
@@ -165003,7 +165003,7 @@
    "summary": "tPickupMessage wrapper (Vice City 1.0 EN). Size: 0x1C . Layout verificado contra plugin-sdk (CPickups.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPickups.cs",
-   "line": 12,
+   "line": 9,
    "members": [
     {
      "kind": "field",
@@ -165123,7 +165123,7 @@
    "summary": "tQueuedMode wrapper (Vice City 1.0 EN). Size: 0xC . Modo de cámara en cola. Layout verificado contra plugin-sdk (tQueuedMode.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/tQueuedMode.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -165204,7 +165204,7 @@
    "summary": "tRadarTrace wrapper (Vice City 1.0 EN). Size: 0x38. Offsets verificados contra plugin-sdk (CRadar.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CRadar.cs",
-   "line": 47,
+   "line": 44,
    "members": [
     {
      "kind": "field",
@@ -165689,7 +165689,7 @@
    "summary": "TxdDef wrapper (Vice City 1.0 EN). Size: 0x1C. Offsets verificados contra plugin-sdk (TxdDef.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/TxdDef.cs",
-   "line": 10,
+   "line": 7,
    "members": [
     {
      "kind": "field",
@@ -171629,5 +171629,6 @@
    "enumValues": [],
    "size": null
   }
- ]
+ ],
+ "lang": "es"
 }

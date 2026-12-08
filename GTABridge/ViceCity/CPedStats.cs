@@ -4,9 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// Personalidad de ped (from plugin-sdk ePersonalityType, VC).
-    /// </summary>
+    /// <summary>Ped personality (from plugin-sdk ePersonalityType, VC).</summary>
     public enum ePersonalityType : uint
     {
         PERSONALITY_PLAYER = 0,
@@ -51,20 +49,17 @@ namespace GTABridge.ViceCity
         PERSONALITY_COWARD = 39
     }
 
-    /// <summary>
-    /// CPedStats wrapper (Vice City 1.0 EN). Size: 0x34.
-    /// Offsets y direcciones verificados contra plugin-sdk (CPedStats.h/.cpp).
-    /// </summary>
+    /// <summary>CPedStats wrapper (Vice City 1.0 EN). Size: 0x34. Offsets and addresses verified against plugin-sdk (CPedStats.h/.cpp).</summary>
     public class CPedStats
     {
-        /// <summary>sizeof(CPedStats) nativo.</summary>
+        /// <summary>Native sizeof(CPedStats).</summary>
         public const int Size = 0x34;
 
-        // NOTA: aunque plugin-sdk declara ms_apPedStats como referencia a array,
-        // el binario (gta-vc.exe 1.0 EN) la indexa DIRECTAMENTE:
-        //   mov dword ptr [ecx*4 + 0x938828], eax   (en CPedStats::Initialise 0x530260)
-        // Por eso el array de punteros CPedStats*[40] está EN 0x938828 (sin indirección).
-        /// <summary>Base del array CPedStats* ms_apPedStats[40] (dirección directa).</summary>
+        // NOTE: although plugin-sdk declares ms_apPedStats as a reference to an array,
+        // the binary (gta-vc.exe 1.0 EN) indexes it DIRECTLY:
+        //   mov dword ptr [ecx*4 + 0x938828], eax   (in CPedStats::Initialise 0x530260)
+        // That is why the CPedStats*[40] pointer array is AT 0x938828 (without indirection).
+        /// <summary>Base of the CPedStats* ms_apPedStats[40] array (direct address).</summary>
         private const int ms_apPedStatsAddr = 0x938828;
 
         public int BaseAddress;
@@ -73,7 +68,7 @@ namespace GTABridge.ViceCity
 
         public CPedStats(int address) => BaseAddress = address;
 
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int InitialiseAddr = 0x530260;
         private const int ShutdownAddr = 0x530220;
         private const int LoadPedStatsAddr = 0x530020;
@@ -95,7 +90,7 @@ namespace GTABridge.ViceCity
         public delegate uint CPedStats__GetPedStatType(string pedStatName);
         private static readonly CPedStats__GetPedStatType Call_CPedStats__GetPedStatType = Memory.CallFunction<CPedStats__GetPedStatType>(GetPedStatTypeAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_PersonalityOffset = 0x0;
         private const int m_aszNameOffset = 0x4;         // char[24]
         private const int m_fFleeDistanceOffset = 0x1C;
@@ -108,7 +103,7 @@ namespace GTABridge.ViceCity
         private const int m_fDefendWeaknessOffset = 0x2C;
         private const int m_nFlagsOffset = 0x30;
 
-        /// <summary>Obtiene la stats por índice del array ms_apPedStats (0..39).</summary>
+        /// <summary>Gets the stats by index from the ms_apPedStats array (0..39).</summary>
         public static CPedStats GetByIndex(int index)
         {
             if (index < 0 || index >= 40) throw new ArgumentOutOfRangeException(nameof(index), "0..39");
@@ -121,7 +116,7 @@ namespace GTABridge.ViceCity
         public static void LoadPedStats() => Call_CPedStats__LoadPedStats();
         public static uint GetPedStatType(string pedStatName) => Call_CPedStats__GetPedStatType(pedStatName);
 
-        /// <summary>Personalidad.</summary>
+        /// <summary>Personality.</summary>
         public ePersonalityType Personality
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -130,14 +125,14 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_PersonalityOffset, (uint)value);
         }
 
-        /// <summary>Nombre de la stats.</summary>
+        /// <summary>Stats name.</summary>
         public string Name
         {
             get => Memory.ReadString(BaseAddress + m_aszNameOffset, 24);
             set => Memory.WriteString(BaseAddress + m_aszNameOffset, value, 24);
         }
 
-        /// <summary>Distancia de huida.</summary>
+        /// <summary>Flee distance.</summary>
         public float FleeDistance
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -146,7 +141,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fFleeDistanceOffset, value);
         }
 
-        /// <summary>Tasa de cambio de rumbo.</summary>
+        /// <summary>Rate of heading change.</summary>
         public float HeadingChangeRate
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -155,7 +150,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fHeadingChangeRateOffset, value);
         }
 
-        /// <summary>Miedo.</summary>
+        /// <summary>Fear.</summary>
         public byte Fear
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -164,7 +159,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nFearOffset, value);
         }
 
-        /// <summary>Carácter.</summary>
+        /// <summary>Temperament.</summary>
         public byte Temper
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -173,7 +168,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nTemperOffset, value);
         }
 
-        /// <summary>Legalidad.</summary>
+        /// <summary>Lawfulness.</summary>
         public byte Lawfullness
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -182,7 +177,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nLawfullnessOffset, value);
         }
 
-        /// <summary>Atractivo.</summary>
+        /// <summary>Attractiveness.</summary>
         public byte Sexiness
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -191,7 +186,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nSexinessOffset, value);
         }
 
-        /// <summary>Fuerza de ataque.</summary>
+        /// <summary>Attack strength.</summary>
         public float AttackStrength
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -200,7 +195,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fAttackStrengthOffset, value);
         }
 
-        /// <summary>Debilidad al defenderse.</summary>
+        /// <summary>Weakness when defending.</summary>
         public float DefendWeakness
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -209,7 +204,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fDefendWeaknessOffset, value);
         }
 
-        /// <summary>Banderas (byte).</summary>
+        /// <summary>Flags (byte).</summary>
         public byte Flags
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

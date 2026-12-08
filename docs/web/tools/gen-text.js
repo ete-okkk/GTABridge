@@ -1,35 +1,35 @@
 #!/usr/bin/env node
 /* =====================================================================
-   GTABridge — genera la versión en texto de la documentación.
+   GTABridge — generates the text version of the documentation.
 
-   La web es una SPA con rutas por hash: un lector que no ejecuta JavaScript
-   (un chatbot con búsqueda, un crawler, `curl`) recibe el shell vacío. Este
-   script produce la misma documentación en formatos que sí se pueden leer
-   tal cual:
+   The site is an SPA with hash routes: a reader that does not execute JavaScript
+   (a chatbot with search, a crawler, `curl`) gets the empty shell. This
+   script produces the same documentation in formats that can be read
+   as-is:
 
-     llms.txt          mapa de la documentación (convención llms.txt)
-     llms-core.txt     lo esencial en un fichero que cabe en una lectura
-     llms-full.txt     toda la guía en un solo fichero (para agentes con fichero)
-     <id>.md           la página <id> en Markdown, en la misma ruta que el HTML
-     api/index.md      los 446 tipos, solo nombres
-     api/<Tipo>.md     un tipo por fichero (firmas, parámetros, offsets)
-     docs/*.md         copia de docs/*.md (guías internas del repo)
+     llms.txt          map of the documentation (llms.txt convention)
+     llms-core.txt     the essentials in one file that fits in a single read
+     llms-full.txt     the whole guide in a single file (for agents with file access)
+     <id>.md           the <id> page in Markdown, at the same path as the HTML
+     api/index.md      the 446 types, names only
+     api/<Type>.md     one type per file (signatures, parameters, offsets)
+     docs/*.md         copy of docs/*.md (internal guides of the repo)
 
-   Los lectores de URL no leen un fichero entero: cortan por su cuenta. Medido
-   con Gemini en 2026-12 sobre llms-full.txt: entregó 13.472 caracteres y paró.
-   De ahí llms-core.txt (una sola lectura corta). Para las páginas el umbral
-   realista es 50.000 caracteres (AFDocs); solo se parte lo que lo supera.
+   URL readers do not read a whole file: they cut it on their own. Measured
+   with Gemini in 2026-12 on llms-full.txt: it delivered 13,472 characters and stopped.
+   Hence llms-core.txt (a single short read). For the pages the realistic
+   threshold is 50,000 characters (AFDocs); only what exceeds it is split.
 
-   Las fuentes son las de la web (tools/shell.html + content/*.js), no una
-   segunda copia: la lista de ficheros de contenido se lee de la plantilla, así
-   que si añades una página allí aparece aquí sin tocar nada.
+   The sources are those of the site (tools/shell.html + content/*.js), not a
+   second copy: the list of content files is read from the template, so
+   if you add a page there it appears here without touching anything.
 
-   Uso:
+   Usage:
      node docs/web/tools/gen-text.js
-     GTABRIDGE_DOCS_BASE=https://ejemplo/docs/ node docs/web/tools/gen-text.js
+     GTABRIDGE_DOCS_BASE=https://example/docs/ node docs/web/tools/gen-text.js
 
-   Los ficheros generados no se commitean: los reconstruye la CI antes de
-   publicar en GitHub Pages (ver .github/workflows/pages.yml).
+   The generated files are not committed: CI rebuilds them before
+   publishing to GitHub Pages (see .github/workflows/pages.yml).
    ===================================================================== */
 'use strict';
 
@@ -41,8 +41,8 @@ const content = require('./content');
 const WEB = path.resolve(__dirname, '..');
 const ROOT = path.resolve(WEB, '..', '..');
 
-/* Idioma y rutas de salida de la ejecución actual. `run(lang)` los fija; el
-   resto de funciones los leen para no duplicar el generador. */
+/* Language and output paths of the current run. `run(lang)` sets them; the
+   rest of the functions read them so the generator is not duplicated. */
 let LANG = 'es';
 let L = null;
 let OUT_DIR = WEB;
@@ -52,40 +52,40 @@ let OUT_FULL = path.join(WEB, 'llms-full.txt');
 let OUT_CORE = path.join(WEB, 'llms-core.txt');
 let OUT_LLMS = path.join(WEB, 'llms.txt');
 
-/* Raíz pública del sitio: se usa en los enlaces absolutos de llms.txt y
-   llms-full.txt. Se puede sobreescribir para probar en otro alojamiento. */
+/* Public root of the site: used in the absolute links of llms.txt and
+   llms-full.txt. It can be overridden to test on another host. */
 const BASE = (process.env.GTABRIDGE_DOCS_BASE || 'https://ete-okkk.github.io/GTABridge/')
   .replace(/\/*$/, '/');
 
 let BASE_LANG = BASE;
 
-/* Origen de las guías internas (docs/*.md) para que "Ver también" y las
-   referencias que salen de la carpeta docs/ no se rompan al copiarlas. */
+/* Source of the internal guides (docs/*.md) so that "See also" and the
+   references that leave the docs/ folder do not break when copying them. */
 const REPO_BLOB = 'https://github.com/ete-okkk/GTABridge/blob/master/';
 
-/* Presupuesto de una página. AFDocs (el estándar de facto para documentación
-   que consumen agentes) considera aceptable hasta 50.000 caracteres y
-   problemático por encima de 100.000. 50 KB deja enteras las páginas normales
-   y solo parte las guías enormes (comandos-vc, cobertura-vc,
+/* Budget of a page. AFDocs (the de facto standard for documentation
+   consumed by agents) considers up to 50,000 characters acceptable and
+   problematic above 100,000. 50 KB keeps the normal pages whole
+   and only splits the huge guides (comandos-vc, cobertura-vc,
    gameplay-implementacion). */
 const FETCH_BUDGET = 50000;
 
-/* Presupuesto de llms-core.txt: un chat con contexto de URL puede leer una
-   sola URL y muchos cortan alrededor de 13 KB. Se queda pequeño a propósito. */
+/* Budget of llms-core.txt: a chat with URL context can read a single
+   URL and many cut around 13 KB. It stays small on purpose. */
 const CORE_BUDGET = 13200;
 
-/* Tope del índice llms.txt. */
+/* Cap of the llms.txt index. */
 const LLMS_BUDGET = 50000;
 
-/* Páginas que forman llms-core.txt: lo que un chat sin acceso a ficheros
-   necesita para responder la mayoría de preguntas leyendo una sola URL. Se
-   escriben en este orden y se recortan por presupuesto, así que lo primero es
-   lo imprescindible. */
+/* Pages that make up llms-core.txt: what a chat without file access
+   needs to answer most questions reading a single URL. They are
+   written in this order and trimmed by budget, so the first ones are
+   the essential ones. */
 const CORE_PAGES = ['gotchas', 'recetas-vehiculos', 'recetas-hud'];
 
-/* Textos fijos del generador en cada idioma. El contenido de las páginas sale
-   de content/ y content/en/; esto solo es el andamiaje (índices, directivas y
-   cabeceras de llms*.txt). */
+/* Fixed texts of the generator in each language. The content of the pages comes
+   from content/ and content/en/; this is only the scaffolding (indexes, directives and
+   headers of llms*.txt). */
 const T = {
   es: {
     apiReference: 'Referencia API',
@@ -195,16 +195,16 @@ const T = {
     llmsOptional: '## Optional',
     llmsRepo: '- [Repositorio](https://github.com/ete-okkk/GTABridge)',
     llmsWeb: '- [Web navegable]({base})',
-    consoleTitle: 'GTABridge — documentación en texto',
-    consolePages: 'páginas',
-    consoleOfContent: 'de contenido',
+    consoleTitle: 'GTABridge — text documentation',
+    consolePages: 'pages',
+    consoleOfContent: 'of content',
     consoleApi: 'api',
-    consoleTypes: 'tipos',
-    consoleOmitted: 'omitida',
+    consoleTypes: 'types',
+    consoleOmitted: 'omitted',
     consoleDocs: 'docs',
-    consoleGuides: 'guías internas',
-    consoleApiDir: 'api/ (446 tipos)',
-    consoleDocsDir: 'docs/ (copia)'
+    consoleGuides: 'internal guides',
+    consoleApiDir: 'api/ (446 types)',
+    consoleDocsDir: 'docs/ (copy)'
   },
   en: {
     apiReference: 'API reference',
@@ -406,8 +406,8 @@ function sizeOf(text) {
   return Buffer.byteLength(text, 'utf8');
 }
 
-/* Borra los .md de un directorio antes de regenerarlo: si una página deja de
-   partirse, no debe quedar su md/<id>-2.md de la ejecución anterior. */
+/* Deletes the .md files of a directory before regenerating it: if a page stops
+   being split, its md/<id>-2.md from the previous run must not remain. */
 function clearMarkdown(dir) {
   if (!fs.existsSync(dir)) return;
   for (const f of fs.readdirSync(dir)) {
@@ -415,16 +415,16 @@ function clearMarkdown(dir) {
   }
 }
 
-/* Borra el espejo antiguo (docs/web/md/). Ahora los .md viven en la misma
-   ruta que su página y no queremos que el artefacto arrastre una copia. */
+/* Deletes the old mirror (docs/web/md/). The .md files now live at the same
+   path as their page and we do not want the artifact to drag an old copy. */
 function removeLegacy() {
   const legacy = path.join(WEB, 'md');
   if (fs.existsSync(legacy)) fs.rmSync(legacy, { recursive: true, force: true });
 }
 
-/* Borra los .md generados en la raíz del idioma (index.md, quickstart.md…)
-   sin tocar el README. Si una página desaparece, no debe quedar su .md de la
-   vez anterior. */
+/* Deletes the .md files generated at the root of the language (index.md, quickstart.md…)
+   without touching the README. If a page disappears, its .md from the
+   previous run must not remain. */
 function clearRootMarkdown(dir) {
   fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) {
@@ -434,11 +434,11 @@ function clearRootMarkdown(dir) {
   }
 }
 
-/* Parte un Markdown en trozos que quepan en una lectura. Corta entre
-   secciones y, si una sigue siendo grande, baja un nivel de encabezado
-   (## → ### → …). Si el trozo es una tabla, reparte las filas repitiendo la
-   cabecera. Nunca parte un bloque de código: si uno solo pasa del límite, se
-   queda entero y el llamador avisa. */
+/* Splits a Markdown file into chunks that fit in one read. It cuts between
+   sections and, if one is still large, drops a heading level
+   (## → ### → …). If the chunk is a table, it spreads the rows repeating the
+   header. It never splits a code block: if a single one exceeds the limit, it is
+   kept whole and the caller warns. */
 function splitMarkdown(md, limit) {
   if (md.length <= limit) return [md];
   return splitByHeading(md, limit, 2);
@@ -508,15 +508,15 @@ function splitTable(md, limit) {
     while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
     i--;
 
-    /* Una tabla que cabe se deja tal cual. */
+    /* A table that fits is left as-is. */
     if (sizeOf(rows.join('\n')) <= limit) {
       for (const row of rows) push(row);
       continue;
     }
 
-    /* Las dos primeras líneas son los títulos y el separador: cada trozo las
-       repite para que el Markdown siga siendo una tabla válida. La tabla
-       continúa el trozo actual: no se separa de su encabezado. */
+    /* The first two lines are the headers and the separator: each chunk repeats them
+       so the Markdown is still a valid table. The table continues the current
+       chunk: it is not detached from its heading. */
     const head = rows.slice(0, 2);
     if (cur.length && cur[cur.length - 1].trim() !== '') push('');
     for (const l of head) { cur.push(l); size += l.length + 1; }
@@ -553,7 +553,7 @@ function decodeEntities(s) {
   });
 }
 
-/* --------------------------------------------------------- parser de HTML */
+/* --------------------------------------------------------- HTML parser */
 
 const VOID = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'col', 'wbr', 'area', 'base']);
 const ATTR_RE = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
@@ -617,8 +617,8 @@ function textOf(node) {
   return (node.children || []).map(textOf).join('');
 }
 
-/* Busca el primer descendiente que cumpla el predicado (incluye al propio nodo
-   solo en sus hijos, que es lo que necesitan los li con divs intermedios). */
+/* Looks for the first descendant that satisfies the predicate (it includes the node
+   itself only among its children, which is what the li with intermediate divs need). */
 function findDeep(node, pred) {
   for (const c of node.children || []) {
     if (typeof c === 'string') continue;
@@ -637,7 +637,7 @@ function escapeText(s) {
   return s.replace(/([*_`\[\]])/g, '\\$1');
 }
 
-/* Junta piezas inline sin duplicar espacios en las costuras. */
+/* Joins inline pieces without duplicating spaces at the seams. */
 function joinInline(parts) {
   let out = '';
   for (let i = 0; i < parts.length; i++) {
@@ -742,7 +742,7 @@ function makeConverter(resolveLink) {
   }
 
   function block(node) {
-    /* Rótulo decorativo de la portada: no aporta nada al texto. */
+    /* Decorative label of the cover: it adds nothing to the text. */
     if (hasClass(node, 'hero-kicker')) return '';
     switch (node.tag) {
       case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6': {
@@ -806,8 +806,8 @@ function makeConverter(resolveLink) {
   }
 
   function renderListItem(li) {
-    /* Los pasos numerados del inicio meten un h3 dentro del li: en Markdown un
-       encabezado dentro de una lista se lee mal, así que va en negrita. */
+    /* The numbered steps of the home page put an h3 inside the li: in Markdown a
+       heading inside a list reads badly, so it goes in bold. */
     if (hasClass(li, 'step')) {
       const head = findDeep(li, function (c) { return /^h[1-6]$/.test(c.tag); });
       const para = findDeep(li, function (c) { return c.tag === 'p'; });
@@ -915,8 +915,8 @@ function makeConverter(resolveLink) {
   };
 }
 
-/* Limpia el resultado: sin más de una línea en blanco seguida y sin espacios
-   finales. Respeta el interior de los bloques de código. */
+/* Cleans the result: no more than one blank line in a row and no trailing
+   spaces. It respects the inside of code blocks. */
 function tidy(md) {
   const lines = String(md).replace(/\r\n/g, '\n').split('\n');
   const out = [];
@@ -943,10 +943,10 @@ function tidy(md) {
   return out.join('\n').replace(/^\n+/, '').replace(/\n+$/, '');
 }
 
-/* ------------------------------------------------- carga de content/*.js */
+/* ------------------------------------------------- loading content/*.js */
 
 function contentFiles(indexHtml) {
-  /* La lista vive en los bloques <!-- lang:xx --> de shell.html. */
+  /* The list lives in the <!-- lang:xx --> blocks of shell.html. */
   return content.contentFiles(indexHtml, LANG);
 }
 
@@ -963,8 +963,8 @@ function loadPages() {
     }
   };
 
-  /* La lista de scripts vive en la plantilla, no en index.html (que se
-     genera). Así el generador de texto no depende de una salida. */
+  /* The list of scripts lives in the template, not in index.html (which is
+     generated). That way the text generator does not depend on an output. */
   global.GTABridgeDocs = undefined;
   global.Docs = undefined;
   global.GTABRIDGE_LANG = LANG;
@@ -975,7 +975,7 @@ function loadPages() {
   const run = function (file) {
     const full = path.join(WEB, file);
     if (!fs.existsSync(full)) {
-      console.warn('  aviso: falta ' + file + ' (página sin traducir)');
+      console.warn('  warning: missing ' + file + ' (untranslated page)');
       return;
     }
     vm.runInThisContext(read(full), { filename: full });
@@ -984,7 +984,7 @@ function loadPages() {
   for (const f of files) run(f);
 
   const Docs = sandboxGlobal.GTABridgeDocs;
-  if (!Docs || !Docs.pages) throw new Error('No se cargaron páginas: revisa assets/js/core.js');
+  if (!Docs || !Docs.pages) throw new Error('No pages loaded: check assets/js/core.js');
 
   const groups = Docs.groups.map(function (g) { return g.id; });
   const pages = Docs.pages.slice().sort(function (a, b) {
@@ -997,12 +997,12 @@ function loadPages() {
   return { pages: pages, groups: Docs.groups, homeId: Docs.homeId };
 }
 
-/* -------------------------------------------------------- referencia API */
+/* -------------------------------------------------------- API reference */
 
 function loadApi(lang) {
   const file = path.join(WEB, lang === 'en' ? 'api.en.json' : 'api.json');
   if (!fs.existsSync(file)) {
-    console.warn('  aviso: falta docs/web/' + path.basename(file) + '; se omite la referencia API');
+    console.warn('  warning: missing docs/web/' + path.basename(file) + '; the API reference is skipped');
     return null;
   }
   return JSON.parse(read(file));
@@ -1037,8 +1037,8 @@ function truncate(s, n) {
   return s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…';
 }
 
-/* Los resúmenes de api.json vienen con entidades HTML (de los comentarios XML):
-   `&lt;&lt;` es `<<`. Se decodifican al pasarlas a texto plano. */
+/* The api.json summaries come with HTML entities (from the XML comments):
+   `&lt;&lt;` is `<<`. They are decoded when turned into plain text. */
 function plain(s) {
   return decodeEntities(String(s == null ? '' : s)).replace(/\s+/g, ' ').trim();
 }
@@ -1125,10 +1125,10 @@ function renderApiType(t, byName) {
     out.push('');
   }
 
-  /* Métodos antes que propiedades: en los wrappers del juego las propiedades
-     son acceso a campos (cientos en Ped/Car) y lo que se busca en la
-     referencia suele ser la firma de un método. Así las firmas caen en la
-     primera parte cuando el tipo se pagina. */
+  /* Methods before properties: in the game wrappers the properties
+     are field access (hundreds in Ped/Car) and what is looked up in the
+     reference is usually the signature of a method. That way the signatures fall in the
+     first part when the type is paginated. */
   const sections = LANG === 'en'
     ? [
       ['Constructors', 'constructor'],
@@ -1174,7 +1174,7 @@ function renderApiType(t, byName) {
     }
   }
 
-  /* Miembros heredados: enlace a la clase base en vez de repetirlos. */
+  /* Inherited members: link to the base class instead of repeating them. */
   const inherited = [];
   let cur = t, guard = 0;
   while (guard++ < 12) {
@@ -1196,11 +1196,11 @@ function renderApiType(t, byName) {
   return out.join('\n');
 }
 
-/* ------------------------------------------------------------- salida md */
+/* ------------------------------------------------------------- md output */
 
-/* Ruta del Markdown de una página. Vive en la misma ruta que el HTML:
+/* Markdown path of a page. It lives at the same path as the HTML:
    /quickstart/ ↔ /quickstart.md, /api/CFont/ ↔ /api/CFont.md,
-   /api/ ↔ /api/index.md y la portada ↔ /index.md. */
+   /api/ ↔ /api/index.md and the home page ↔ /index.md. */
 function mdPath(p, part) {
   const suffix = part ? '-' + (part + 1) : '';
   const prefix = LANG === 'en' ? 'en/' : '';
@@ -1209,7 +1209,7 @@ function mdPath(p, part) {
   return prefix + p.id + suffix + '.md';
 }
 
-/* Ruta HTML de una página (con barra final, salvo la portada). */
+/* HTML path of a page (with a trailing slash, except the home page). */
 function pagePath(p) {
   const prefix = LANG === 'en' ? 'en/' : '';
   if (!p || p.id === 'home') return prefix;
@@ -1217,9 +1217,9 @@ function pagePath(p) {
   return prefix + p.id + '/';
 }
 
-/* Convierte un enlace interno de la web (`#/id`, `#/id@ancla`) en la URL
-   absoluta de su Markdown. Los enlaces absolutos son los que un agente puede
-   seguir sin conocer la ruta del fichero (check de portabilidad de AFDocs). */
+/* Turns an internal link of the site (`#/id`, `#/id@anchor`) into the absolute
+   URL of its Markdown. Absolute links are the ones an agent can
+   follow without knowing the file path (AFDocs portability check). */
 function pageMdLinks(pageSet, apiSet) {
   return function (href) {
     if (!href) return null;
@@ -1240,8 +1240,8 @@ function pageMdLinks(pageSet, apiSet) {
     else if (apiSet.has(id)) target = 'api/' + id + '.md';
     else if (pageSet.has(id)) target = id + '.md';
     else {
-      /* Una página aún sin traducir: el .md inglés no existe, pero el español
-         sí. El enlace apunta al español en vez de desaparecer. */
+      /* A page not translated yet: the English .md does not exist, but the Spanish
+         one does. The link points to the Spanish one instead of disappearing. */
       translated = false;
       target = (apiSet.size && /^C[A-Z]/.test(id) ? 'api/' + id + '.md' : id + '.md');
     }
@@ -1251,12 +1251,12 @@ function pageMdLinks(pageSet, apiSet) {
   };
 }
 
-/* Cabecera de cada .md: dice dónde está el índice y la versión HTML. Es la
-   directiva que buscan los agentes (`llms-txt-directive-md`). */
+/* Header of each .md: it says where the index is and the HTML version. It is the
+   directive agents look for (`llms-txt-directive-md`). */
 function mdDirective(p, htmlUrl) {
   const html = htmlUrl === undefined ? (p ? BASE + pagePath(p) : null) : htmlUrl;
-  /* El primer enlace es un .md válido a propósito: algunos lectores muestrean
-     el primer enlace de la página para comprobar que se puede seguir. */
+  /* The first link is a valid .md on purpose: some readers sample
+     the first link of the page to check that it can be followed. */
   const line = '> [' + T[LANG].directiveIndex + '](' + BASE_LANG + 'index.md) · ' +
     '[' + T[LANG].directiveMap + '](' + BASE_LANG + 'llms.txt)' +
     (html ? ' · ' + T[LANG].directiveHtml + ': ' + html : '') + '\n\n';
@@ -1303,9 +1303,8 @@ function run(lang) {
   const apiSet = new Set(api ? api.types.map(function (t) { return t.id; }) : []);
   const resolve = pageMdLinks(pageSet, apiSet);
   const mdAbs = makeConverter(resolve);
-  /* llms-core.txt vive en la raíz del idioma: allí los enlaces relativos
-     funcionan y ahorran ~40 caracteres por enlace, que es lo que le permite
-     caber. */
+  /* llms-core.txt lives at the root of the language: there the relative links
+     work and save ~40 characters per link, which is what lets it fit. */
   const mdCore = makeConverter(function (href) {
     const abs = resolve(href);
     if (!abs) return null;
@@ -1313,7 +1312,7 @@ function run(lang) {
     return abs.slice(BASE_LANG.length);
   });
 
-  /* 1. Páginas de contenido → <id>.md en la raíz (home → index.md) */
+  /* 1. Content pages → <id>.md at the root (home → index.md) */
   if (lang === 'es') removeLegacy();
   clearRootMarkdown(OUT_DIR);
   clearMarkdown(OUT_API);
@@ -1338,7 +1337,7 @@ function run(lang) {
       }
       text = mdDirective(p) + text;
       if (sizeOf(text) > FETCH_BUDGET) {
-        console.warn('  aviso: ' + file + ' pasa del presupuesto (' + bytes(sizeOf(text)) + ')');
+        console.warn('  warning: ' + file + ' goes over the budget (' + bytes(sizeOf(text)) + ')');
       }
       write(path.join(WEB, file), text);
       parts.push({ file: file, size: sizeOf(text) });
@@ -1346,7 +1345,7 @@ function run(lang) {
     rendered.push({ page: p, md: body, full: fullBody, core: coreBody, parts: parts });
   }
 
-  /* 2. Referencia API → api/<Tipo>.md + api/index.md */
+  /* 2. API reference → api/<Type>.md + api/index.md */
   let apiBytes = 0;
   let apiIndexText = '';
   const apiSplit = [];
@@ -1375,9 +1374,9 @@ function run(lang) {
 
     const byNs = {};
     for (const t of api.types) (byNs[t.ns] = byNs[t.ns] || []).push(t);
-    /* Solo nombres: con los resúmenes el índice pasaba de 59 KB y ningún lector
-       de URL lo entrega entero. El resumen y los miembros están en
-       api/<Tipo>.md. */
+    /* Names only: with the summaries the index went past 59 KB and no URL
+       reader delivers it whole. The summary and the members are in
+       api/<Type>.md. */
     const idx = [];
     idx.push('# ' + T[LANG].apiIndexTitle);
     idx.push('');
@@ -1392,13 +1391,13 @@ function run(lang) {
     }
     const idxText = idx.join('\n');
     if (sizeOf(idxText) > FETCH_BUDGET) {
-      console.warn('  aviso: api/index.md pasa del presupuesto (' + bytes(sizeOf(idxText)) + ')');
+      console.warn('  warning: api/index.md goes over the budget (' + bytes(sizeOf(idxText)) + ')');
     }
     write(path.join(OUT_API, 'index.md'), mdDirective({ id: 'api-index', api: true }) + idxText);
     apiIndexText = idxText;
   }
 
-  /* 3. Guías internas del repo → docs/<fichero>.md */
+  /* 3. Internal guides of the repo → docs/<file>.md */
   const docsDir = path.join(ROOT, 'docs', lang === 'en' ? 'en' : '');
   clearMarkdown(OUT_DOCS);
   const docsFiles = fs.existsSync(docsDir)
@@ -1407,12 +1406,12 @@ function run(lang) {
   const docsIndex = [];
   for (const f of docsFiles) {
     let text = read(path.join(docsDir, f));
-    /* Los enlaces que salen de docs/ (PLAN.md, TASKS.md, AGENTS.md) apuntan al
-       repositorio. Los .md que sí se copian se enlazan en el espejo. */
+    /* The links that leave docs/ (PLAN.md, TASKS.md, AGENTS.md) point to the
+       repository. The .md files that are actually copied are linked in the mirror. */
     text = text.replace(/\]\(\.\.\/([A-Za-z0-9_.\-]+)\)/g, '](' + REPO_BLOB + '$1)');
     text = text.replace(/\]\(([A-Za-z0-9_.\-]+\.md)\)/g, '](' + BASE_LANG + 'docs/$1)');
-    /* Los enlaces a ficheros que no se copian (coverage.json, imágenes) se
-       apuntan al repositorio, igual que los que salen de docs/. */
+    /* Links to files that are not copied (coverage.json, images) point
+       to the repository, just like the ones that leave docs/. */
     text = text.replace(
       /\]\(([A-Za-z0-9_.\-]+\.(?:json|png|svg|jpe?g|gif|yml|yaml|ps1|txt))\)/g,
       '](' + REPO_BLOB + 'docs/$1)');
@@ -1438,7 +1437,7 @@ function run(lang) {
     docsIndex.push({ file: f, title: title, parts: parts });
   }
 
-  /* 4. llms-full.txt: toda la guía en un fichero */
+  /* 4. llms-full.txt: the whole guide in one file */
   const fill = function (s) { return String(s).replace(/\{base\}/g, BASE_LANG); };
   const full = [];
   full.push(T[LANG].fullTitle);
@@ -1460,9 +1459,9 @@ function run(lang) {
   const fullText = full.join('\n');
   write(OUT_FULL, fullText);
 
-  /* 4b. llms-core.txt: lo esencial en una sola lectura.
-     Un chatbot con contexto de URL no puede pedir un segundo fichero, así que
-     este es el único que tiene que leer para responder lo habitual. */
+  /* 4b. llms-core.txt: the essentials in a single read.
+     A chatbot with URL context cannot request a second file, so this is
+     the only one it has to read to answer the usual questions. */
   const coreById = {};
   for (const r of rendered) coreById[r.page.id] = r;
   const core = [];
@@ -1482,10 +1481,10 @@ function run(lang) {
   core.push(fill(T[LANG].coreHtml));
   core.push('');
 
-  /* Esqueleto mínimo, después de la guía de lectura y antes del contenido.
-     Va aquí porque un chat que solo lee este fichero acaba inventándose el
-     arranque del plugin (`GameEvents.GameTicking`, `Script.Start`), que es
-     justo lo que no existe: el loader descubre `VCPlugin`/`Script`. */
+  /* Minimal skeleton, after the reading guide and before the content.
+     It goes here because a chat that only reads this file ends up inventing the
+     plugin startup (`GameEvents.GameTicking`, `Script.Start`), which is
+     exactly what does not exist: the loader discovers `VCPlugin`/`Script`. */
   core.push(T[LANG].coreSkeletonTitle);
   core.push('');
   core.push(T[LANG].coreSkeletonIntro);
@@ -1501,10 +1500,10 @@ function run(lang) {
 
   for (const id of CORE_PAGES) {
     const r = coreById[id];
-    if (!r) { console.warn('  aviso: llms-core.txt: no existe la página "' + id + '"'); continue; }
+    if (!r) { console.warn('  warning: llms-core.txt: page "' + id + '" does not exist'); continue; }
     const md = demoteHeadings(r.core);
     if (sizeOf(core.join('\n')) + sizeOf(md) > CORE_BUDGET) {
-      console.warn('  aviso: llms-core.txt: "' + id + '" no cabe en el presupuesto y se omite');
+      console.warn('  warning: llms-core.txt: "' + id + '" does not fit in the budget and is omitted');
       continue;
     }
     core.push(md);
@@ -1513,7 +1512,7 @@ function run(lang) {
   const coreText = core.join('\n');
   write(OUT_CORE, coreText);
 
-  /* 5. llms.txt: índice corto con enlaces absolutos */
+  /* 5. llms.txt: short index with absolute links */
   const llms = [];
   llms.push(T[LANG].llmsTitle);
   llms.push('');
@@ -1605,11 +1604,11 @@ function run(lang) {
   llms.push('');
   const llmsText = llms.join('\n');
   if (sizeOf(llmsText) > LLMS_BUDGET) {
-    console.warn('  aviso: llms.txt pasa del presupuesto (' + bytes(sizeOf(llmsText)) + ')');
+    console.warn('  warning: llms.txt goes over the budget (' + bytes(sizeOf(llmsText)) + ')');
   }
   write(OUT_LLMS, llmsText);
 
-  /* Resumen */
+  /* Summary */
   const sizes = [
     ['llms.txt', Buffer.byteLength(llmsText, 'utf8')],
     ['llms-core.txt', sizeOf(coreText)],

@@ -3,19 +3,20 @@ using System;
 namespace GTABridge.Gameplay
 {
     /// <summary>
-    /// Handle a una global concreta (<c>$n</c>) creado por <see cref="ScriptGlobals.Claim"/> o
-    /// por <see cref="ScriptBindings.Add"/>.
+    /// Handle to one specific global (<c>$n</c>) created by <see cref="ScriptGlobals.Claim"/> or
+    /// by <see cref="ScriptBindings.Add"/>.
     ///
     /// <para>
-    /// Guarda el nombre, el duenyo y el slot, y lee/escribe con las validaciones de
-    /// <see cref="ScriptGlobals"/>: si el slot se sale del espacio del <c>main.scm</c> cargado
-    /// o no hay partida, lanza <see cref="GameplayException"/> en vez de corromper el script.
+    /// It stores the name, the owner and the slot, and reads/writes with the validations of
+    /// <see cref="ScriptGlobals"/>: if the slot falls outside the space of the loaded
+    /// <c>main.scm</c> or there is no save game, it throws <see cref="GameplayException"/>
+    /// instead of corrupting the script.
     /// </para>
     ///
     /// <code>
     /// ScriptVariable stage = ScriptGlobals.Claim("MiMision", "stage", 300);
-    /// stage.Value = 2;              // $300 como entero
-    /// float f = stage.FloatValue;   // el mismo slot, leido como float
+    /// stage.Value = 2;              // $300 as an integer
+    /// float f = stage.FloatValue;   // the same slot, read as float
     /// </code>
     /// </summary>
     public sealed class ScriptVariable
@@ -27,24 +28,24 @@ namespace GTABridge.Gameplay
             Slot = slot;
         }
 
-        /// <summary>Duenyo que reclamo el slot (normalmente el Id del plugin).</summary>
+        /// <summary>Owner that claimed the slot (usually the plugin Id).</summary>
         public string Owner { get; private set; }
 
-        /// <summary>Nombre legible de la variable, para el registro y los errores.</summary>
+        /// <summary>Readable name of the variable, for logging and errors.</summary>
         public string Name { get; private set; }
 
-        /// <summary>Indice <c>$n</c> de la global.</summary>
+        /// <summary>Index <c>$n</c> of the global.</summary>
         public int Slot { get; private set; }
 
-        /// <summary>Offset en bytes dentro de <c>ScriptSpace</c> (<c>n * 4</c>).</summary>
+        /// <summary>Offset in bytes inside <c>ScriptSpace</c> (<c>n * 4</c>).</summary>
         public int Offset
         {
             get { return Slot * 4; }
         }
 
         /// <summary>
-        /// True si el slot cabe en el espacio de variables del <c>main.scm</c> cargado ahora
-        /// mismo. No dice si el script del juego lo usa.
+        /// True when the slot fits in the variable space of the <c>main.scm</c> loaded right
+        /// now. It does not say whether the game's script uses it.
         /// </summary>
         public bool IsValid
         {
@@ -52,15 +53,15 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// True si el slot esta por encima del espacio del <c>main.scm</c> original y cabe en el
-        /// actual: la zona recomendada para variables de mods.
+        /// True when the slot is above the space of the original <c>main.scm</c> and fits in the
+        /// current one: the area recommended for mod variables.
         /// </summary>
         public bool IsSafe
         {
             get { return ScriptGlobals.IsSafeSlot(Slot); }
         }
 
-        /// <summary>Valor del slot como entero. Lee o escribe con validacion de rango.</summary>
+        /// <summary>Slot value as an integer. Reads or writes with range validation.</summary>
         public int Value
         {
             get { return ScriptGlobals.GetInt(Slot); }
@@ -68,8 +69,8 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// El mismo slot leido o escrito como <c>float</c>. El juego no distingue tipos: es el
-        /// mismo int32 interpretado como IEEE 754, igual que <c>$var</c> y <c>$var@</c> en Sanny.
+        /// The same slot read or written as <c>float</c>. The game does not distinguish types: it
+        /// is the same int32 interpreted as IEEE 754, just like <c>$var</c> and <c>$var@</c> in Sanny.
         /// </summary>
         public float FloatValue
         {
@@ -77,7 +78,7 @@ namespace GTABridge.Gameplay
             set { ScriptGlobals.SetFloat(Slot, value); }
         }
 
-        /// <summary>Identificacion corta para logs: <c>$300 (stage, MiMision)</c>.</summary>
+        /// <summary>Short identification for logs: <c>$300 (stage, MiMision)</c>.</summary>
         public override string ToString()
         {
             return "$" + Slot + " (" + Name + ", " + Owner + ")";

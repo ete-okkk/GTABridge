@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipo de explosión (plugin-sdk VC, eExplosionType.h). Para <see cref="CWorld.TriggerExplosion"/>.</summary>
+    /// <summary>Explosion type (plugin-sdk VC, eExplosionType.h). For <see cref="CWorld.TriggerExplosion"/>.</summary>
     public enum eExplosionType
     {
         EXPLOSION_GRENADE = 0,
@@ -23,7 +23,7 @@ namespace GTABridge.ViceCity
 
     /// <summary>
     /// CProjectileInfo wrapper (Vice City 1.0 EN). Size: <b>0x1C</b>.
-    /// Array global <c>ms_apProjectile</c> @ <b>0x7DB888</b> (32 entradas). Direcciones de plugin-sdk (CProjectileInfo.cpp).
+    /// Array global <c>ms_apProjectile</c> @ <b>0x7DB888</b> (32 entries). Addresses from plugin-sdk (CProjectileInfo.cpp).
     /// </summary>
     public class CProjectileInfo
     {
@@ -66,10 +66,10 @@ namespace GTABridge.ViceCity
             set => Memory.WriteVector(BaseAddress + 0x10, value);
         }
 
-        /// <summary>Entrada i del array global de proyectiles.</summary>
+        /// <summary>Entry i of the global projectile array.</summary>
         public static CProjectileInfo GetByIndex(int index) => new CProjectileInfo(ProjectileArrayAddress + index * (int)_Size);
 
-        #region Estáticos (cdecl)
+        #region Statics (cdecl)
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

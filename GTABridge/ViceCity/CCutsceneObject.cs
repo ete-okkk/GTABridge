@@ -4,11 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCutsceneObject wrapper (Vice City 1.0 EN). Extiende CObject. Size: <b>0x1A0</b>.
-    /// Offsets verificados contra plugin-sdk (CCutsceneObject.h) y direcciones de métodos
-    /// contra CCutsceneObject.cpp (10en).
-    /// </summary>
+    /// <summary>CCutsceneObject wrapper (Vice City 1.0 EN). Extends CObject. Size: 0x1A0 . Offsets verified against plugin-sdk (CCutsceneObject.h) and method addresses against CCutsceneObject.cpp (10en).</summary>
     public class CCutsceneObject : CObject
     {
         public new const uint _Size = 0x1A0;
@@ -26,7 +22,7 @@ namespace GTABridge.ViceCity
         private static readonly _ThisVoidFn _Constructor = Memory.CallFunction<_ThisVoidFn>(0x4E04D0);
         private static readonly _ThisVoidFn _CreateShadow = Memory.CallFunction<_ThisVoidFn>(0x4E03E0);
 
-        /// <summary>Sombra de cutscene asociada (CCutsceneShadow*).</summary>
+        /// <summary>Associated cutscene shadow (CCutsceneShadow*).</summary>
         public IntPtr CutsceneShadow
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -35,7 +31,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pCutsceneShadowOffset, value.ToInt32());
         }
 
-        /// <summary>Frame al que se adjunta (RwFrame*).</summary>
+        /// <summary>Frame it is attached to (RwFrame*).</summary>
         public IntPtr AttachTo
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -44,7 +40,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pAttachToOffset, value.ToInt32());
         }
 
-        /// <summary>Objeto al que está adjunto (CObject*).</summary>
+        /// <summary>Object it is attached to (CObject*).</summary>
         public IntPtr AttachmentObject
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

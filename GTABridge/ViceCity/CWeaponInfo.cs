@@ -4,11 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWeaponInfo wrapper (Vice City 1.0 EN). Size: 0x64.
-    /// Array estático aWeaponInfo[37] (puntero en 0x782A14).
-    /// Offsets verificados contra plugin-sdk (CWeaponInfo.h / CWeaponInfo.cpp).
-    /// </summary>
+    /// <summary>CWeaponInfo wrapper (Vice City 1.0 EN). Size: 0x64. Static array aWeaponInfo[37] (pointer at 0x782A14). Offsets verified against plugin-sdk (CWeaponInfo.h / CWeaponInfo.cpp).</summary>
     public class CWeaponInfo
     {
         private const int aWeaponInfoAddr = 0x782A14;      // CWeaponInfo aWeaponInfo[37]
@@ -20,7 +16,7 @@ namespace GTABridge.ViceCity
 
         public CWeaponInfo(int address) => BaseAddress = address;
 
-        // --- Direcciones de métodos (VC 1.0 EN) ---
+        // --- Method addresses (VC 1.0 EN) ---
         private const int GetWeaponInfoAddr = 0x5D5710;      // cdecl CWeaponInfo* (eWeaponType)
         private const int InitialiseAddr = 0x5D5750;         // cdecl
         private const int LoadWeaponDataAddr = 0x5D5250;     // cdecl
@@ -36,7 +32,7 @@ namespace GTABridge.ViceCity
         private static readonly _VoidFn _LoadWeaponData = Memory.CallFunction<_VoidFn>(LoadWeaponDataAddr);
         private static readonly _VoidFn _Shutdown = Memory.CallFunction<_VoidFn>(ShutdownAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_eWeaponFireOffset = 0x0;
         private const int m_fRangeOffset = 0x4;
         private const int m_nFiringRateOffset = 0x8;
@@ -61,26 +57,26 @@ namespace GTABridge.ViceCity
         private const int m_nWeaponFlagsOffset = 0x5C;
         private const int m_WeaponSlotOffset = 0x60;
 
-        /// <summary>Obtiene la info de un tipo de arma (llama al juego).</summary>
+        /// <summary>Gets the info of a weapon type (calls the game).</summary>
         public static CWeaponInfo GetWeaponInfo(eWeaponType weaponType)
         {
             IntPtr ptr = _GetWeaponInfo((uint)weaponType);
             return ptr != IntPtr.Zero ? new CWeaponInfo(ptr) : null;
         }
 
-        /// <summary>Carga los datos de armas desde data/weapon.dat.</summary>
+        /// <summary>Loads the weapon data from data/weapon.dat.</summary>
         public static void LoadWeaponData() => _LoadWeaponData();
 
-        /// <summary>Inicializa el sistema de armas.</summary>
+        /// <summary>Initialises the weapon system.</summary>
         public static void Initialise() => _Initialise();
 
-        /// <summary>Apaga el sistema de armas.</summary>
+        /// <summary>Shuts down the weapon system.</summary>
         public static void Shutdown() => _Shutdown();
 
         /// <summary>
-        /// Obtiene la info por índice del array aWeaponInfo (0..36). El array es estático en
-        /// 0x782A14 (lo confirma <c>GetWeaponInfo</c> en 0x5D5710: <c>lea eax,[type*0x64+0x782A14]</c>);
-        /// no hay un puntero intermedio que leer.
+        /// Gets the info by index of the aWeaponInfo array (0..36). The array is static at
+        /// 0x782A14 (confirmed by <c>GetWeaponInfo</c> at 0x5D5710: <c>lea eax,[type*0x64+0x782A14]</c>);
+        /// there is no intermediate pointer to read.
         /// </summary>
         public static CWeaponInfo GetByIndex(int index)
         {
@@ -88,7 +84,7 @@ namespace GTABridge.ViceCity
             return new CWeaponInfo(aWeaponInfoAddr + index * WeaponInfoSize);
         }
 
-        /// <summary>Tipo de disparo.</summary>
+        /// <summary>Fire type.</summary>
         public eWeaponFire WeaponFire
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -97,7 +93,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_eWeaponFireOffset, (uint)value);
         }
 
-        /// <summary>Alcance en metros.</summary>
+        /// <summary>Range in metres.</summary>
         public float Range
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -106,7 +102,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fRangeOffset, value);
         }
 
-        /// <summary>Cadencia de disparo (ms entre disparos).</summary>
+        /// <summary>Rate of fire (ms between shots).</summary>
         public uint FiringRate
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -115,7 +111,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nFiringRateOffset, value);
         }
 
-        /// <summary>Tiempo de recarga (ms).</summary>
+        /// <summary>Reload time (ms).</summary>
         public uint ReloadTime
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -124,7 +120,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nReloadOffset, value);
         }
 
-        /// <summary>Municíón por cargador.</summary>
+        /// <summary>Ammo per clip.</summary>
         public uint Ammunition
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -133,7 +129,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nAmountofAmmunitionOffset, value);
         }
 
-        /// <summary>Daño por disparo.</summary>
+        /// <summary>Damage per shot.</summary>
         public uint Damage
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -142,7 +138,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nDamageOffset, value);
         }
 
-        /// <summary>Velocidad del proyectil.</summary>
+        /// <summary>Projectile speed.</summary>
         public float Speed
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -151,7 +147,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fSpeedOffset, value);
         }
 
-        /// <summary>Radio de explosión (explosivos).</summary>
+        /// <summary>Explosion radius (explosives).</summary>
         public float Radius
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -160,7 +156,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fRadiusOffset, value);
         }
 
-        /// <summary>Vida del proyectil.</summary>
+        /// <summary>Projectile life.</summary>
         public float Lifespan
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -169,7 +165,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fLifespanOffset, value);
         }
 
-        /// <summary>Dispersión (precisión).</summary>
+        /// <summary>Spread (accuracy).</summary>
         public float Spread
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -178,7 +174,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fSpreadOffset, value);
         }
 
-        /// <summary>Offset de disparo respecto al ped/vehículo.</summary>
+        /// <summary>Fire offset relative to the ped/vehicle.</summary>
         public CVector FireOffset
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -187,7 +183,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteVector(BaseAddress + m_vecFireOffsetOffset, value);
         }
 
-        /// <summary>Animación a reproducir.</summary>
+        /// <summary>Animation to play.</summary>
         public int AnimToPlay
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -196,7 +192,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nAnimToPlayOffset, value);
         }
 
-        /// <summary>ID del modelo del arma.</summary>
+        /// <summary>Weapon model id.</summary>
         public int ModelId
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -205,7 +201,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nModelIdOffset, value);
         }
 
-        /// <summary>ID del segundo modelo (doble empuñadura, etc.).</summary>
+        /// <summary>Second model id (dual wield, etc.).</summary>
         public int Model2Id
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -214,7 +210,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nModel2IdOffset, value);
         }
 
-        /// <summary>Banderas del arma.</summary>
+        /// <summary>Weapon flags.</summary>
         public uint WeaponFlags
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -223,7 +219,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nWeaponFlagsOffset, value);
         }
 
-        /// <summary>Slot del arma (0-9).</summary>
+        /// <summary>Weapon slot (0-9).</summary>
         public uint WeaponSlot
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -233,7 +229,7 @@ namespace GTABridge.ViceCity
         }
     }
 
-    /// <summary>Tipo de disparo (from plugin-sdk eWeaponFire).</summary>
+    /// <summary>Fire type (from plugin-sdk eWeaponFire).</summary>
     public enum eWeaponFire : uint
     {
         WEAPON_FIRE_MELEE = 0,

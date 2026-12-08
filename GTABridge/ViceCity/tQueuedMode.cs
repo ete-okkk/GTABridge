@@ -2,10 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// tQueuedMode wrapper (Vice City 1.0 EN). Size: <b>0xC</b>.
-    /// Modo de cámara en cola. Layout verificado contra plugin-sdk (tQueuedMode.h).
-    /// </summary>
+    /// <summary>tQueuedMode wrapper (Vice City 1.0 EN). Size: 0xC . Queued camera mode. Layout verified against plugin-sdk (tQueuedMode.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct tQueuedMode
     {

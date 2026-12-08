@@ -2,10 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CDoor wrapper (Vice City 1.0 EN). Size: 0x24.
-    /// Offsets verificados contra plugin-sdk (CDoor.h). Sin métodos nativos.
-    /// </summary>
+    /// <summary>CDoor wrapper (Vice City 1.0 EN). Size: 0x24. Offsets verified against plugin-sdk (CDoor.h). No native methods.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CDoor
     {

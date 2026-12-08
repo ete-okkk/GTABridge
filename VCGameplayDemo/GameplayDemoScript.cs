@@ -516,7 +516,7 @@ namespace VCGameplayDemo
                 _cutsceneProp = CreateCutsceneObject("prop",
                     Model.FromId(CutsceneSpecialModel));
                 _cutsceneHeli = CreateCutsceneObject("heli", Model.Maverick);
-                Diagnostics.Info("GTABridge.Gameplay: F10 objetos char=" + _cutsceneChar +
+                Diagnostics.Info("GTABridge.Gameplay: F10 objects char=" + _cutsceneChar +
                     " prop=" + _cutsceneProp + " heli=" + _cutsceneHeli);
 
                 if (_cutsceneChar.Exists && hasSceneAnim)
@@ -808,7 +808,7 @@ namespace VCGameplayDemo
                 int hierarchy = Memory.ReadInt32(entry + 0x14);
                 string name = CutsceneAnimationName(associations, i);
                 Diagnostics.Info("GTABridge.Gameplay: F10 asociacion " + i + " hierarchy=0x" +
-                    hierarchy.ToString("X8") + " nombre=" + (name ?? "<sin modelo>"));
+                    hierarchy.ToString("X8") + " name=" + (name ?? "<no model>"));
             }
         }
 

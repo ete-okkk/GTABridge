@@ -81,10 +81,7 @@ namespace GTABridge.ViceCity
         LIGHT_REAR_LEFT = 3
     }
 
-    /// <summary>
-    /// CDamageManager wrapper (Vice City 1.0 EN). Size: <b>0x18</b>.
-    /// Layout y direcciones verificados contra plugin-sdk (CDamageManager.h/.cpp).
-    /// </summary>
+    /// <summary>CDamageManager wrapper (Vice City 1.0 EN). Size: 0x18 . Layout and addresses verified against plugin-sdk (CDamageManager.h/.cpp).</summary>
     public class CDamageManager
     {
         public const uint _Size = 0x18;
@@ -121,7 +118,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + uPanelBitsOffset, value);
         }
 
-        // --- Métodos (thiscall) ---
+        // --- Methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ApplyDamageFn(IntPtr _this, tComponent component, float intensity, float arg2);
@@ -166,7 +163,7 @@ namespace GTABridge.ViceCity
         public void SetEngineStatus(uint status) => Memory.CallFunction<_ThisUIntVoidFn>(0x5A97F0)((IntPtr)BaseAddress, status);
         public void SetWheelStatus(int wheel, uint status) => Memory.CallFunction<_ThisIntUIntVoidFn>(0x5A9840)((IntPtr)BaseAddress, wheel, status);
 
-        /// <summary>CDamageManager::SetLightStatus — implementado managed (plugin-sdk no le da dirección).</summary>
+        /// <summary>CDamageManager::SetLightStatus — implemented in managed code (plugin-sdk gives it no address).</summary>
         public void SetLightStatus(eLights light, uint status)
         {
             int mask = 3 << (2 * (int)light);

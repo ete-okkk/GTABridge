@@ -2,13 +2,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// GenericGameStorage wrapper (Vice City 1.0 EN). Funciones cdecl + global.
-    /// Direcciones verificadas contra plugin-sdk (GenericGameStorage.h/.cpp).
-    /// </summary>
+    /// <summary>GenericGameStorage wrapper (Vice City 1.0 EN). cdecl functions + global. Addresses verified against plugin-sdk (GenericGameStorage.h/.cpp).</summary>
     public static class GenericGameStorage
     {
-        /// <summary>¿Se encontró un guardado reciente que el usuario quiere cargar?</summary>
+        /// <summary>Was a recent save game found that the user wants to load?</summary>
         public const int FoundRecentSavedGameWantToLoadAddress = 0xA10B6E; // bool
 
         /// <summary><c>b_FoundRecentSavedGameWantToLoad</c> — global @ 0xA10B6E.</summary>

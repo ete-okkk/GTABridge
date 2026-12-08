@@ -30,11 +30,11 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Fuerza la suscripcion a los eventos del juego antes de que empiece la partida. La
-        /// llama <c>Main.Init</c> al cargar los plugins: sin esto, el primer uso de la capa (el
-        /// primer <c>OnTick</c>) llegaria despues de <c>InitGame</c>/<c>RestartGame</c> y el
-        /// runtime creeria que no hay juego hasta el <c>GameProcess</c> de ese frame, que corre
-        /// despues del tick. Es internal: un mod no necesita llamarla.
+        /// Forces the subscription to the game events before the session starts. It is called by
+        /// <c>Main.Init</c> when loading the plugins: without it, the first use of the layer (the
+        /// first <c>OnTick</c>) would arrive after <c>InitGame</c>/<c>RestartGame</c> and the
+        /// runtime would believe there is no game until the <c>GameProcess</c> of that frame,
+        /// which runs after the tick. It is internal: a mod does not need to call it.
         /// </summary>
         internal static void Attach()
         {

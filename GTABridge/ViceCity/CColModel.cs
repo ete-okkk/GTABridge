@@ -6,12 +6,12 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CColModel wrapper (Vice City 1.0 EN). Size: 0x4C.
-    /// Offsets y direcciones verificados contra plugin-sdk (CColModel.h/.cpp) y el
-    /// desensamblado (ctor 0x417120; carga desde fichero 0x48A3A0).
+    /// Offsets and addresses verified against plugin-sdk (CColModel.h/.cpp) and the
+    /// disassembly (ctor 0x417120; load from file 0x48A3A0).
     /// <para>
-    /// Nota: el <c>m_boundSphere</c> embebido es un <see cref="CSphere"/> (0x10), NO un
-    /// <see cref="CColSphere"/> (0x14); el desensamblado lo confirma (radius@0xC, centro@0x0
-    /// y <c>m_boundBox</c> justo en 0x10).
+    /// Note: the embedded <c>m_boundSphere</c> is a <see cref="CSphere"/> (0x10), NOT a
+    /// <see cref="CColSphere"/> (0x14); the disassembly confirms it (radius@0xC, center@0x0
+    /// and <c>m_boundBox</c> right at 0x10).
     /// </para>
     /// </summary>
     public class CColModel
@@ -36,7 +36,7 @@ namespace GTABridge.ViceCity
         private const int m_pTrianglesOffset = 0x44;
         private const int m_pTrianglePlanesOffset = 0x48;
 
-        /// <summary>Esfera envolvente (CSphere, 0x10).</summary>
+        /// <summary>Bounding sphere (CSphere, 0x10).</summary>
         public CSphere BoundSphere
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -45,7 +45,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteStruct(BaseAddress + m_boundSphereOffset, value);
         }
 
-        /// <summary>Caja envolvente (CBox, 0x18).</summary>
+        /// <summary>Bounding box (CBox, 0x18).</summary>
         public CBox BoundBox
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -140,11 +140,11 @@ namespace GTABridge.ViceCity
         /// <summary>
         /// CColModel::GetLinkPtr() — 0x416A70.
         /// <para>
-        /// <b>PELIGROSO</b>: el original <b>desreferencia</b> <c>m_pTrianglePlanes</c> (0x48)
-        /// —&gt; <c>((char*)planes + numTriangles*0x14 + 3) &amp; ~3</c> y lee un dword. Si
-        /// <c>m_pTrianglePlanes</c> es null devuelve AV en dirección 0, que en .NET 4 <b>NO</b>
-        /// es capturable por <c>try/catch</c> (corrupted state exception) y tumba el juego.
-        /// Comprueba <see cref="TrianglePlanesPtr"/> antes de llamar.
+        /// <b>DANGEROUS</b>: the original <b>dereferences</b> <c>m_pTrianglePlanes</c> (0x48)
+        /// —&gt; <c>((char*)planes + numTriangles*0x14 + 3) &amp; ~3</c> and reads a dword. If
+        /// <c>m_pTrianglePlanes</c> is null it returns an AV at address 0, which in .NET 4 is <b>NOT</b>
+        /// catchable by <c>try/catch</c> (corrupted state exception) and takes the game down.
+        /// Check <see cref="TrianglePlanesPtr"/> before calling.
         /// </para>
         /// </summary>
         public int GetLinkPtr()

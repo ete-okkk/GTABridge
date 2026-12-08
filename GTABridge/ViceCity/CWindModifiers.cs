@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWindModifier wrapper (Vice City 1.0 EN). Size: <b>0x10</b>.
-    /// Zona que modifica la dirección/intensidad del viento. Layout verificado contra plugin-sdk (CWindModifiers.h).
-    /// </summary>
+    /// <summary>CWindModifier wrapper (Vice City 1.0 EN). Size: 0x10 . Zone that modifies the wind direction/intensity. Layout verified against plugin-sdk (CWindModifiers.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CWindModifier
     {
@@ -17,9 +14,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CWindModifiers wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Globales: <c>Array</c> (CWindModifier[16]) @ <b>0x7FFD38</b>, <c>Number</c> @ <b>0xA0D1F0</b>.
-    /// Direcciones verificadas contra plugin-sdk (CWindModifiers.h/.cpp) y el binario.
+    /// CWindModifiers wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Globals: <c>Array</c> (CWindModifier[16]) @ <b>0x7FFD38</b>, <c>Number</c> @ <b>0xA0D1F0</b>.
+    /// Addresses verified against plugin-sdk (CWindModifiers.h/.cpp) and the binary.
     /// </summary>
     public static class CWindModifiers
     {
@@ -41,13 +38,13 @@ namespace GTABridge.ViceCity
         private delegate void _CtorFn(IntPtr _this);
 
         /// <summary>
-        /// CWindModifiers::FindWindModifier — 0x629C90 (<c>CVector</c> por valor; <paramref name="x"/>/<paramref name="y"/>
-        /// son <c>float*</c> de salida, pueden ser nulos).
+        /// CWindModifiers::FindWindModifier — 0x629C90 (<c>CVector</c> by value; <paramref name="x"/>/<paramref name="y"/>
+        /// are output <c>float*</c>s and may be null).
         /// </summary>
         public static bool FindWindModifier(CVector pos, IntPtr x, IntPtr y)
             => Memory.CallFunction<_FindWindModifierFn>(0x629C90)(pos, x, y);
 
-        /// <summary>CWindModifiers::RegisterOne — 0x629E90 (<c>CVector</c> por valor).</summary>
+        /// <summary>CWindModifiers::RegisterOne — 0x629E90 (<c>CVector</c> by value).</summary>
         public static void RegisterOne(CVector pos, int type)
             => Memory.CallFunction<_RegisterOneFn>(0x629E90)(pos, type);
 

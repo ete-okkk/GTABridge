@@ -292,7 +292,7 @@ namespace GTABridge.Studio.Tests
         public void VisualStudio_without_installation_has_clear_error()
         {
             if (EditorLauncher.FindVisualStudio() != null)
-                return; // en una maquina con VS hay una ruta valida; el caso ya esta cubierto
+                return; // on a machine with VS there is a valid path; the case is already covered
 
             using (var temp = new TempDirectory())
             {

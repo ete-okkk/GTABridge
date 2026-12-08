@@ -3,19 +3,13 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CTxdStore wrapper (Vice City 1.0 EN). Solo miembros estáticos (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CTxdStore.h/.cpp).
-    ///
-    /// ms_pTxdPool SÍ es una variable puntero (la global está en 0x9B6A4C):
-    /// su valor (un CPool&lt;TxdDef&gt;*) se lee con ReadInt32.
-    /// </summary>
+    /// <summary>CTxdStore wrapper (Vice City 1.0 EN). Static members only (cdecl). Addresses verified against plugin-sdk (CTxdStore.h/.cpp). ms_pTxdPool IS a pointer variable (the global is at 0x9B6A4C): its value (a CPool&lt;TxdDef&gt;*) is read with ReadInt32.</summary>
     public static class CTxdStore
     {
-        /// <summary>Dirección de la variable global CPool&lt;TxdDef&gt;* ms_pTxdPool.</summary>
+        /// <summary>Address of the global variable CPool&lt;TxdDef&gt;* ms_pTxdPool.</summary>
         public const int TxdPoolPointerAddress = 0x9B6A4C;
 
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int AddRefAddr = 0x580A60;
         private const int AddTxdSlotAddr = 0x580F00;
         private const int CreateAddr = 0x580B60;
@@ -75,10 +69,10 @@ namespace GTABridge.ViceCity
         private static readonly _IStreamBoolFn Call_StartLoadTxd = Memory.CallFunction<_IStreamBoolFn>(StartLoadTxdAddr);
         private static readonly _VoidFn Call_Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
 
-        /// <summary>Dirección del CPool&lt;TxdDef&gt; (valor de ms_pTxdPool), o 0 si no inicializado.</summary>
+        /// <summary>Address of the CPool&lt;TxdDef&gt; (value of ms_pTxdPool), or 0 if not initialised.</summary>
         public static int TxdPoolAddress => Memory.ReadInt32(TxdPoolPointerAddress);
 
-        /// <summary>Tamaño del pool (CPool::m_nSize, offset 0x8).</summary>
+        /// <summary>Pool size (CPool::m_nSize, offset 0x8).</summary>
         public static int TxdPoolSize
         {
             get
@@ -88,7 +82,7 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>Obtiene el TxdDef de un slot del pool (o null si libre/inválido).</summary>
+        /// <summary>Gets the TxdDef of a pool slot (or null if free/invalid).</summary>
         public static TxdDef GetTxd(int index)
         {
             int pool = TxdPoolAddress;

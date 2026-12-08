@@ -7,14 +7,14 @@ using System.Linq;
 namespace GTABridge.Studio.Core
 {
     /// <summary>
-    /// Abre el proyecto en el editor configurado: VS Code, Visual Studio (incluido 2026), Zed, el
-    /// Explorador o un ejecutable propio. La ruta del .exe se puede fijar en Ajustes.
+    /// Opens the project in the configured editor: VS Code, Visual Studio (including 2026), Zed,
+    /// Explorer or a custom executable. The .exe path can be set in Settings.
     /// </summary>
     public static class EditorLauncher
     {
         /// <summary>
-        /// Lanza el editor. El delegado <paramref name="starter"/> permite testear la eleccion
-        /// sin abrir ventanas; en produccion es <c>Process.Start</c>.
+        /// Launches the editor. The <paramref name="starter"/> delegate allows testing the choice
+        /// without opening windows; in production it is <c>Process.Start</c>.
         /// </summary>
         public static bool Launch(
             string projectDirectory,
@@ -26,9 +26,9 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Igual que <see cref="Launch(string, EditorKind, bool, Action{ProcessStartInfo})"/> pero con
-        /// una ruta explicita al ejecutable. Si <paramref name="editorPath"/> esta vacia se usa la
-        /// deteccion del sistema.
+        /// Same as <see cref="Launch(string, EditorKind, bool, Action{ProcessStartInfo})"/> but with
+        /// an explicit path to the executable. If <paramref name="editorPath"/> is empty, system
+        /// detection is used.
         /// </summary>
         public static bool Launch(
             string projectDirectory,
@@ -48,7 +48,7 @@ namespace GTABridge.Studio.Core
             string target = preferSolution ? FindSolution(projectDirectory) ?? projectDirectory : projectDirectory;
             string configured = ResolveConfiguredEditor(editorPath);
 
-            // El Explorador nunca usa el ejecutable configurado.
+            // Explorer never uses the configured executable.
             if (editor == EditorKind.Explorer)
             {
                 start(ExplorerStartInfo(projectDirectory));
@@ -57,7 +57,7 @@ namespace GTABridge.Studio.Core
 
             if (configured != null)
             {
-                // Visual Studio abre la .sln; el resto de editores abren la carpeta.
+                // Visual Studio opens the .sln; the rest of the editors open the folder.
                 StartEditor(start, EditorStartInfo(configured,
                     editor == EditorKind.VisualStudio ? target : projectDirectory));
                 return true;
@@ -120,8 +120,8 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Normaliza y valida la ruta configurada. Devuelve <c>null</c> si esta vacia y lanza
-        /// <see cref="StudioException"/> si apunta a un archivo que no existe.
+        /// Normalizes and validates the configured path. Returns <c>null</c> if it is empty and throws
+        /// <see cref="StudioException"/> if it points to a file that does not exist.
         /// </summary>
         public static string ResolveConfiguredEditor(string editorPath)
         {
@@ -140,7 +140,7 @@ namespace GTABridge.Studio.Core
             return Path.GetFullPath(path);
         }
 
-        /// <summary>Ruta detectada para un editor, o <c>null</c> si no se encuentra.</summary>
+        /// <summary>Detected path for an editor, or <c>null</c> if it is not found.</summary>
         public static string DetectEditor(EditorKind editor)
         {
             switch (editor)
@@ -162,7 +162,7 @@ namespace GTABridge.Studio.Core
             }
         }
 
-        /// <summary>code.exe/code.cmd instalado o en el PATH.</summary>
+        /// <summary>code.exe/code.cmd installed or on the PATH.</summary>
         public static string FindVisualStudioCode()
         {
             foreach (string candidate in VisualStudioCodeCandidates())
@@ -174,7 +174,7 @@ namespace GTABridge.Studio.Core
             return FindOnPath("code.exe") ?? FindOnPath("code.cmd");
         }
 
-        /// <summary>devenv.exe segun vswhere (incluye previews como VS 2026) o carpetas conocidas.</summary>
+        /// <summary>devenv.exe according to vswhere (previews such as VS 2026 included) or known folders.</summary>
         public static string FindVisualStudio()
         {
             string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
@@ -194,7 +194,7 @@ namespace GTABridge.Studio.Core
                     var info = new ProcessStartInfo
                     {
                         FileName = vswhere,
-                        // -prerelease incluye VS 2026 Insiders/Preview.
+                        // -prerelease includes VS 2026 Insiders/Preview.
                         Arguments = "-latest -prerelease -products * -property productPath",
                         UseShellExecute = false,
                         CreateNoWindow = true,
@@ -214,14 +214,14 @@ namespace GTABridge.Studio.Core
                 }
                 catch (Exception)
                 {
-                    // Se intenta el fallback por carpetas.
+                    // The folder fallback is attempted.
                 }
             }
 
             return FindVisualStudioByFolder();
         }
 
-        /// <summary>Zed instalado (incluido el instalador de Windows) o en el PATH.</summary>
+        /// <summary>Zed installed (Windows installer included) or on the PATH.</summary>
         public static string FindZed()
         {
             foreach (string candidate in ZedCandidates())
@@ -233,7 +233,7 @@ namespace GTABridge.Studio.Core
             return FindOnPath("zed.exe");
         }
 
-        /// <summary>Busca un ejecutable en las carpetas de PATH.</summary>
+        /// <summary>Looks for an executable in the PATH folders.</summary>
         public static string FindOnPath(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName))
@@ -254,7 +254,7 @@ namespace GTABridge.Studio.Core
                 }
                 catch (ArgumentException)
                 {
-                    // Entrada de PATH invalida: se ignora.
+                    // Invalid PATH entry: ignored.
                 }
             }
 
@@ -273,7 +273,7 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception)
             {
-                // Sin 'code' en el PATH se prueban VS, Zed y el Explorador.
+                // Without 'code' on the PATH, VS, Zed and Explorer are tried.
             }
 
             string visualStudio = FindVisualStudio();
@@ -325,7 +325,7 @@ namespace GTABridge.Studio.Core
             }
             catch (ArgumentException)
             {
-                // Un nombre sin ruta (code) no tiene carpeta de trabajo propia.
+                // A name without a path (code) has no working folder of its own.
             }
 
             return info;
@@ -368,7 +368,7 @@ namespace GTABridge.Studio.Core
 
         private static string FindVisualStudioByFolder()
         {
-            // VS 2026 usa la carpeta '18'; VS 2022 usa '2022'. Se aceptan ambas y las previews.
+            // VS 2026 uses the '18' folder; VS 2022 uses '2022'. Both and the previews are accepted.
             string[] versions = { "2026", "18", "2022", "17" };
             string[] editions =
             {
@@ -411,7 +411,7 @@ namespace GTABridge.Studio.Core
                     }
                     catch (Exception)
                     {
-                        // Sin permisos de listado se sigue con otra raiz.
+                        // Without listing permissions, the next root is tried.
                     }
                 }
             }

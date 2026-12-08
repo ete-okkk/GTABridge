@@ -27,16 +27,16 @@ namespace GTABridge.ViceCity
             Memory.CallFunction<_GetVehicleAppearanceFn>(GetVehicleAppearanceAddr);
 
         /// <summary>
-        /// <c>CVehicle::GetVehicleAppearance</c> (VC 1.0 EN: 0x5BAA80): cómo se comporta
-        /// el vehículo, leído de los bits 16-19 de <c>tHandlingData::uFlags</c>
-        /// (0 = coche, 0x10000 = moto, 0x20000 = helicóptero, 0x40000 = avión,
-        /// 0x80000 = barco).
+        /// <c>CVehicle::GetVehicleAppearance</c> (VC 1.0 EN: 0x5BAA80): how the vehicle
+        /// behaves, read from bits 16-19 of <c>tHandlingData::uFlags</c>
+        /// (0 = car, 0x10000 = bike, 0x20000 = helicopter, 0x40000 = plane,
+        /// 0x80000 = boat).
         ///
         /// <para>
-        /// En Vice City esto es lo que decide si un modelo vuela, <b>no</b> la clase ni el
-        /// tipo del <c>.ide</c>: el <c>maverick</c> está declarado como <c>car</c> y el
-        /// juego lo crea como <see cref="CAutomobile"/>, pero sus flags de handling lo
-        /// hacen volar como helicóptero (<see cref="eVehicleAppearance.VEHICLE_APPEARANCE_HELI"/>).
+        /// In Vice City this is what decides whether a model flies, <b>not</b> the class or the
+        /// <c>.ide</c> type: <c>maverick</c> is declared as <c>car</c> and the
+        /// game creates it as <see cref="CAutomobile"/>, but its handling flags
+        /// make it fly as a helicopter (<see cref="eVehicleAppearance.VEHICLE_APPEARANCE_HELI"/>).
         /// </para>
         /// </summary>
         public eVehicleAppearance GetVehicleAppearance()
@@ -45,43 +45,43 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>
-        /// Crea un vehículo de la <b>subclase correcta</b> según el tipo del modelo
-        /// (<see cref="eVehicleType"/>), siguiendo la tabla de clases del juego
-        /// (VC 1.0 EN: 0x6DB7C4, dentro de 0x621230).
+        /// Creates a vehicle of the <b>correct subclass</b> according to the model type
+        /// (<see cref="eVehicleType"/>), following the game's class table
+        /// (VC 1.0 EN: 0x6DB7C4, inside 0x621230).
         ///
         /// <para>
-        /// Esa tabla <b>no</b> es el handler de script <c>CREATE_CAR</c> (0x44A1F3): el
-        /// handler sólo distingue barco y moto y crea <see cref="CAutomobile"/> para todo lo
-        /// demás, lo que revienta con los modelos <c>plane</c>. Esta fábrica elige por el
-        /// tipo del <c>.ide</c>: <c>bike</c> → <see cref="CBike"/>, <c>boat</c> →
+        /// That table is <b>not</b> the <c>CREATE_CAR</c> script handler (0x44A1F3): the
+        /// handler only distinguishes boat and bike and creates <see cref="CAutomobile"/> for everything
+        /// else, which blows up with <c>plane</c> models. This factory chooses by the
+        /// <c>.ide</c> type: <c>bike</c> → <see cref="CBike"/>, <c>boat</c> →
         /// <see cref="CBoat"/>, <c>heli</c> → <see cref="CHeli"/>, <c>plane</c> →
-        /// <see cref="CPlane"/>, <c>train</c> → <see cref="CTrain"/> y <c>car</c> →
+        /// <see cref="CPlane"/>, <c>train</c> → <see cref="CTrain"/> and <c>car</c> →
         /// <see cref="CAutomobile"/>.
         /// </para>
         ///
         /// <para>
-        /// <b>Por qué no vale imitar <c>CREATE_CAR</c>:</b> crear un <see cref="CAutomobile"/>
-        /// con un modelo <c>plane</c> (p. ej. <c>deaddodo</c>, #181) deja nulos los nodos que
-        /// <see cref="CAutomobile"/> espera y el juego hace una AV (0xC0000005) ya en el
-        /// constructor — verificado en partida. El juego crea los aviones como
-        /// <see cref="CPlane"/> (0x5B1DEF lo hace con <c>deaddodo</c>) y los helicópteros
-        /// ambientales como <see cref="CHeli"/> (0x5ACB3E con <c>chopper</c>). Del mismo modo,
-        /// una moto como <see cref="CAutomobile"/> acaba en <c>CMatrix::Attach</c> (0x4DFB00)
-        /// con un puntero nulo en las ruedas.
+        /// <b>Why imitating <c>CREATE_CAR</c> does not work:</b> creating a <see cref="CAutomobile"/>
+        /// with a <c>plane</c> model (e.g. <c>deaddodo</c>, #181) leaves the nodes that
+        /// <see cref="CAutomobile"/> expects null and the game hits an AV (0xC0000005) already in the
+        /// constructor — verified in game. The game creates planes as
+        /// <see cref="CPlane"/> (0x5B1DEF does it with <c>deaddodo</c>) and ambient helicopters
+        /// as <see cref="CHeli"/> (0x5ACB3E with <c>chopper</c>). Likewise,
+        /// a bike as <see cref="CAutomobile"/> ends up in <c>CMatrix::Attach</c> (0x4DFB00)
+        /// with a null pointer in the wheels.
         /// </para>
         ///
         /// <para>
-        /// Ojo: el tipo del <c>.ide</c> <b>no</b> decide si el vehículo vuela. En Vice City
-        /// <c>maverick</c>, <c>hunter</c>, <c>sparrow</c>… están declarados <c>car</c> y se
-        /// crean como <see cref="CAutomobile"/>; lo que los hace volar son los flags del
-        /// handling, que se consultan con <see cref="GetVehicleAppearance"/>.
+        /// Note: the <c>.ide</c> type <b>does not</b> decide whether the vehicle flies. In Vice City
+        /// <c>maverick</c>, <c>hunter</c>, <c>sparrow</c>… are declared <c>car</c> and are
+        /// created as <see cref="CAutomobile"/>; what makes them fly are the handling
+        /// flags, which are queried with <see cref="GetVehicleAppearance"/>.
         /// </para>
         /// </summary>
-        /// <param name="modelIndex">Id de modelo (ver <see cref="CModelInfo"/>).</param>
-        /// <param name="createdBy">Tipo de creación (<c>eVehicleCreatedBy</c>: 1 = tráfico aleatorio, 2 = script/misión, 3 = aparcado, 4 = permanente).</param>
+        /// <param name="modelIndex">Model id (see <see cref="CModelInfo"/>).</param>
+        /// <param name="createdBy">Creation type (<c>eVehicleCreatedBy</c>: 1 = random traffic, 2 = script/mission, 3 = parked, 4 = permanent).</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// Si <paramref name="modelIndex"/> no es un modelo de vehículo: mejor una excepción
-        /// gestionada que pasar un id inválido a los ctors nativos (AV).
+        /// If <paramref name="modelIndex"/> is not a vehicle model: a managed exception is better
+        /// than passing an invalid id to the native ctors (AV).
         /// </exception>
         public static CVehicle Create(int modelIndex, byte createdBy)
         {

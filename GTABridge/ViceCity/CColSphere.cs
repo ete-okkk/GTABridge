@@ -5,11 +5,11 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// CColSphere wrapper (Vice City 1.0 EN). Size: <b>0x14</b>.
     /// <para>
-    /// <b>OJO</b>: el header de plugin-sdk VC declara <c>VALIDATE_SIZE(CColSphere, 0x10)</c> y
-    /// <c>CColSphere : CSphere</c> sin campos, pero eso es <b>incorrecto</b>. El desensamblado de
-    /// <c>CColSphere::Set</c> (0x4173A0) escribe <c>material</c> en <c>[this+0x10]</c> y
-    /// <c>flags</c> en <c>[this+0x11]</c>, y el código que copia arrays de CColSphere usa
-    /// <c>stride 0x14</c> (ver 0x48A45A). Los campos van aquí tal cual.
+    /// <b>WARNING</b>: the plugin-sdk VC header declares <c>VALIDATE_SIZE(CColSphere, 0x10)</c> and
+    /// <c>CColSphere : CSphere</c> with no fields, but that is <b>wrong</b>. The disassembly of
+    /// <c>CColSphere::Set</c> (0x4173A0) writes <c>material</c> at <c>[this+0x10]</c> and
+    /// <c>flags</c> at <c>[this+0x11]</c>, and the code that copies CColSphere arrays uses
+    /// <c>stride 0x14</c> (see 0x48A45A). The fields go here as they are.
     /// </para>
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]

@@ -6,43 +6,42 @@ namespace GTABridge
     /// Text on screen with the game font, exposed as <see cref="Game.Hud"/>.
     ///
     /// <para>
-    /// Es la ruta de <see cref="CFont"/> con una escala proporcional a la resolución,
-    /// empaquetada para que un mod no tenga que recordar la secuencia de setters.
-    /// Llámalo desde un callback de dibujo (<c>OnDraw</c>, <see cref="GameEvents.Draw"/> o
-    /// <see cref="GameEvents.DrawAfterFade"/>): los setters de <see cref="CFont"/> son estado
-    /// global, así que cada llamada los vuelve a fijar.
+    /// It is the <see cref="CFont"/> path with a scale proportional to the resolution, packaged
+    /// so a mod does not have to remember the sequence of setters. Call it from a drawing callback
+    /// (<c>OnDraw</c>, <see cref="GameEvents.Draw"/> or <see cref="GameEvents.DrawAfterFade"/>):
+    /// the <see cref="CFont"/> setters are global state, so every call sets them again.
     /// </para>
     ///
     /// <para>
-    /// <b>Fuera de partida no dibuja y no falla</b>: devuelve <c>false</c> en el menú, la pantalla
-    /// de carga o durante la muerte. La fuente del juego depende de recursos que solo existen con
-    /// una partida cargada.
+    /// <b>Outside a save game it draws nothing and does not fail</b>: it returns <c>false</c> in
+    /// the menu, the loading screen or during death. The game font depends on resources that only
+    /// exist with a save game loaded.
     /// </para>
     ///
     /// <code>
     /// public void OnDraw()
     /// {
-    ///     Game.Hud.Print("F5: coche", 20f, 20f);
-    ///     Game.Hud.PrintCentered("Misión completada", Game.Hud.Height * 0.25f);
+    ///     Game.Hud.Print("F5: car", 20f, 20f);
+    ///     Game.Hud.PrintCentered("Mission completed", Game.Hud.Height * 0.25f);
     /// }
     /// </code>
     /// </summary>
     public sealed class GameHud
     {
-        /// <summary>Altura de referencia del juego: la escala del texto se calcula contra ella.</summary>
+        /// <summary>Game reference height: text scale is computed against it.</summary>
         public const float BaseHeight = 448f;
 
-        /// <summary>Escala horizontal de <see cref="CFont"/> para <c>scale = 1</c> a 448p.</summary>
+        /// <summary>Horizontal scale of <see cref="CFont"/> for <c>scale = 1</c> at 448p.</summary>
         public const float BaseScaleX = 0.34f;
 
-        /// <summary>Escala vertical de <see cref="CFont"/> para <c>scale = 1</c> a 448p.</summary>
+        /// <summary>Vertical scale of <see cref="CFont"/> for <c>scale = 1</c> at 448p.</summary>
         public const float BaseScaleY = 0.70f;
 
         private static readonly CRGBA ShadowColor = new CRGBA(0, 0, 0, 255);
 
         internal GameHud() { }
 
-        /// <summary>Ancho de la pantalla en píxeles (640 si el juego aún no lo dice).</summary>
+        /// <summary>Screen width in pixels (640 if the game does not say yet).</summary>
         public float Width
         {
             get
@@ -52,7 +51,7 @@ namespace GTABridge
             }
         }
 
-        /// <summary>Alto de la pantalla en píxeles (448 si el juego aún no lo dice).</summary>
+        /// <summary>Screen height in pixels (448 if the game has not reported it yet).</summary>
         public float Height
         {
             get
@@ -63,8 +62,8 @@ namespace GTABridge
         }
 
         /// <summary>
-        /// Alto de una línea con <paramref name="scale"/> en píxeles, para separar varias líneas
-        /// sin adivinar.
+        /// Height of one line with <paramref name="scale"/> in pixels, to separate several lines
+        /// without guessing.
         /// </summary>
         public float LineHeight(float scale = 1f)
         {
@@ -72,12 +71,12 @@ namespace GTABridge
         }
 
         /// <summary>
-        /// Dibuja una línea de texto en coordenadas de pantalla (en píxeles, con el mismo espacio
-        /// que usa <see cref="Width"/>). <paramref name="scale"/> es un multiplicador sobre el
-        /// tamaño de referencia (1 ≈ el tamaño base del HUD); el tamaño real se ajusta
-        /// solo a la resolución.
+        /// Draws one line of text in screen coordinates (in pixels, with the same space that
+        /// <see cref="Width"/> uses). <paramref name="scale"/> is a multiplier over the reference
+        /// size (1 ≈ the base HUD size); the real size is adjusted automatically to the
+        /// resolution.
         /// </summary>
-        /// <returns><c>false</c> si no se dibujó (sin partida, texto vacío o fallo de la fuente).</returns>
+        /// <returns><c>false</c> if nothing was drawn (no save game, empty text or font failure).</returns>
         public bool Print(string text, float x, float y,
             float scale = 1f,
             CRGBA? color = null,
@@ -99,12 +98,12 @@ namespace GTABridge
             }
             catch
             {
-                // El HUD es opcional: un fallo de fuente no debe tumbar el frame.
+                // The HUD is optional: a font failure must not take the frame down.
                 return false;
             }
         }
 
-        /// <summary>Como <see cref="Print"/> pero centrado horizontalmente en la pantalla.</summary>
+        /// <summary>Like <see cref="Print"/> but centred horizontally on the screen.</summary>
         public bool PrintCentered(string text, float y,
             float scale = 1f,
             CRGBA? color = null,
@@ -127,7 +126,7 @@ namespace GTABridge
             }
         }
 
-        /// <summary>Ancho del texto en píxeles con la escala y estilo por defecto de <see cref="Print"/>.</summary>
+        /// <summary>Width of the text in pixels with the default scale and style of <see cref="Print"/>.</summary>
         public float Measure(string text, float scale = 1f)
         {
             if (string.IsNullOrEmpty(text))
@@ -160,7 +159,7 @@ namespace GTABridge
             CFont.SetPropOn();
             CFont.SetBackgroundOff();
 
-            // Limpia la orientación anterior antes de fijar la nueva: los setters son acumulativos.
+            // Clears the previous orientation before setting the new one: the setters are cumulative.
             CFont.SetJustifyOff();
             CFont.SetRightJustifyOff();
             CFont.SetCentreOff();
@@ -182,8 +181,8 @@ namespace GTABridge
 
         private static float MeasureCurrent(string text)
         {
-            // El segundo argumento debe ser true: con false GetStringWidth se detiene en el
-            // primer espacio y mide solo la primera palabra.
+            // The second argument must be true: with false GetStringWidth stops at the
+            // first space and measures only the first word.
             float width = CFont.GetStringWidth(text, true);
             return width > 0f ? width : 0f;
         }

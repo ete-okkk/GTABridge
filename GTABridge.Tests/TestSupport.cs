@@ -6,8 +6,8 @@ using System.Text;
 using GTABridge;
 using Xunit;
 
-// El SDK es estado estatico (Diagnostics, GameInfo, Addr, GameEvents): los tests no pueden
-// correr en paralelo o se pisan los env vars y la tabla de direcciones activa.
+// The SDK is static state (Diagnostics, GameInfo, Addr, GameEvents): the tests cannot run in
+// parallel or they overwrite each other's env vars and the active address table.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace GTABridge.Tests

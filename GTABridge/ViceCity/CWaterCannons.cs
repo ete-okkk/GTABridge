@@ -5,9 +5,9 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CWaterCannon wrapper (Vice City 1.0 EN). Size: <b>0x19C</b>.
-    /// Las 3 cañones viven en <see cref="CWaterCannons.CannonsAddress"/>.
-    /// Layout y direcciones verificados contra plugin-sdk (CWaterCannons.h/.cpp) y el binario
-    /// (<c>CWaterCannons::Init</c> 0x57B2C0 usa <c>0x97F34C</c>).
+    /// The 3 cannons live at <see cref="CWaterCannons.CannonsAddress"/>.
+    /// Layout and addresses verified against plugin-sdk (CWaterCannons.h/.cpp) and the binary
+    /// (<c>CWaterCannons::Init</c> 0x57B2C0 uses <c>0x97F34C</c>).
     /// </summary>
     public class CWaterCannon
     {
@@ -51,7 +51,7 @@ namespace GTABridge.ViceCity
         public byte GetSectionState(int i) => Memory.ReadByte(BaseAddress + 0x18C + i);
         public void SetSectionState(int i, byte v) => Memory.WriteByte(BaseAddress + 0x18C + i, v);
 
-        // --- Métodos nativos (thiscall) ---
+        // --- Native methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
@@ -68,8 +68,8 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CWaterCannons wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Global <c>aCannons</c> @ <b>0x97F34C</b> (3 entradas). Direcciones de plugin-sdk (CWaterCannons.cpp).
+    /// CWaterCannons wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Global <c>aCannons</c> @ <b>0x97F34C</b> (3 entries). Addresses from plugin-sdk (CWaterCannons.cpp).
     /// </summary>
     public static class CWaterCannons
     {

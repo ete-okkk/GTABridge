@@ -4,14 +4,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CBaseModelInfo wrapper (Vice City 1.0 EN). Size: 0x28.
-    /// Offsets verificados contra plugin-sdk (CBaseModelInfo.h) y direcciones de
-    /// métodos contra CBaseModelInfo.cpp (10en). Clase base abstracta del original.
-    /// </summary>
+    /// <summary>CBaseModelInfo wrapper (Vice City 1.0 EN). Size: 0x28. Offsets verified against plugin-sdk (CBaseModelInfo.h) and method addresses against CBaseModelInfo.cpp (10en). Abstract base class of the original.</summary>
     public class CBaseModelInfo
     {
-        /// <summary>sizeof(CBaseModelInfo) nativo.</summary>
+        /// <summary>native sizeof(CBaseModelInfo).</summary>
         public const int Size = 0x28;
 
         public int BaseAddress;
@@ -20,7 +16,7 @@ namespace GTABridge.ViceCity
 
         public CBaseModelInfo(int address) => BaseAddress = address;
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall salvo indicación) ---
+        // --- Method addresses (VC 1.0 EN, thiscall unless noted) ---
         private const int RemoveRefAddr = 0x53F1A0;
         private const int AddRefAddr = 0x53F1B0;
         private const int RemoveTexDictionaryRefAddr = 0x53F1C0;
@@ -52,7 +48,7 @@ namespace GTABridge.ViceCity
         private static readonly _ThisIntPtrFn Call_Get2dEffect = Memory.CallFunction<_ThisIntPtrFn>(Get2dEffectAddr);
         private static readonly _ThisNoArgPtrFn Call_GetColModel = Memory.CallFunction<_ThisNoArgPtrFn>(GetColModelAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_szNameOffset = 0x4;              // char[21]
         private const int m_nTypeOffset = 0x19;              // eModelInfoType (int8)
         private const int m_nNum2dEffectsOffset = 0x1A;      // unsigned char
@@ -63,7 +59,7 @@ namespace GTABridge.ViceCity
         private const int m_nRefCountOffset = 0x24;          // unsigned short
         private const int m_nTxdIndexOffset = 0x26;          // short
 
-        // --- Métodos no virtuales ---
+        // --- Non-virtual methods ---
         public void RemoveRef() => Call_RemoveRef((IntPtr)BaseAddress);
         public void AddRef() => Call_AddRef((IntPtr)BaseAddress);
         public void RemoveTexDictionaryRef() => Call_RemoveTexDictionaryRef((IntPtr)BaseAddress);
@@ -74,10 +70,10 @@ namespace GTABridge.ViceCity
         public IntPtr Get2dEffect(int effectNumber) => Call_Get2dEffect((IntPtr)BaseAddress, effectNumber);
         public IntPtr GetColModel() => Call_GetColModel((IntPtr)BaseAddress);
 
-        /// <summary>inline en el original: devuelve m_nType.</summary>
+        /// <summary>inline in the original: returns m_nType.</summary>
         public eModelInfoType GetModelType() => (eModelInfoType)Memory.ReadSByte(BaseAddress + m_nTypeOffset);
 
-        // --- Métodos virtuales (vtable). El índice 0 es el destructor. ---
+        // --- Virtual methods (vtable). Index 0 is the destructor. ---
         public void Shutdown() => Memory.CallVirtualFunction<_ThisVoidFn>(BaseAddress, 1)((IntPtr)BaseAddress);
         public void DeleteRwObject() => Memory.CallVirtualFunction<_ThisVoidFn>(BaseAddress, 2)((IntPtr)BaseAddress);
         public IntPtr CreateInstance() => Memory.CallVirtualFunction<_ThisNoArgPtrFn>(BaseAddress, 3)((IntPtr)BaseAddress);
@@ -86,14 +82,14 @@ namespace GTABridge.ViceCity
         public void ConvertAnimFileIndex() => Memory.CallVirtualFunction<_ThisVoidFn>(BaseAddress, 7)((IntPtr)BaseAddress);
         public int GetAnimFileIndex() => Memory.CallVirtualFunction<_ThisNoArgPtrFn>(BaseAddress, 8)((IntPtr)BaseAddress).ToInt32();
 
-        /// <summary>Nombre del modelo (m_szName, char[21]).</summary>
+        /// <summary>Model name (m_szName, char[21]).</summary>
         public string Name
         {
             get => Memory.ReadString(BaseAddress + m_szNameOffset, 21);
             set => Memory.WriteString(BaseAddress + m_szNameOffset, value, 21);
         }
 
-        /// <summary>Tipo de modelo (m_nType).</summary>
+        /// <summary>Model type (m_nType).</summary>
         public eModelInfoType ModelType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -102,7 +98,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteSByte(BaseAddress + m_nTypeOffset, (sbyte)value);
         }
 
-        /// <summary>Número de efectos 2D (m_nNum2dEffects).</summary>
+        /// <summary>Number of 2D effects (m_nNum2dEffects).</summary>
         public byte Num2dEffects
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -111,7 +107,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nNum2dEffectsOffset, value);
         }
 
-        /// <summary>¿Es dueño del colmodel? (m_bDoWeOwnTheColModel).</summary>
+        /// <summary>Does it own the colmodel? (m_bDoWeOwnTheColModel).</summary>
         public bool DoWeOwnTheColModel
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -120,7 +116,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bDoWeOwnTheColModelOffset, value);
         }
 
-        /// <summary>Puntero al colmodel (m_pColModel).</summary>
+        /// <summary>Pointer to the colmodel (m_pColModel).</summary>
         public IntPtr ColModel
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -129,7 +125,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pColModelOffset, value.ToInt32());
         }
 
-        /// <summary>Índice de efecto 2D (m_n2dEffectIndex).</summary>
+        /// <summary>2D effect index (m_n2dEffectIndex).</summary>
         public short Effect2dIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -138,7 +134,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_n2dEffectIndexOffset, value);
         }
 
-        /// <summary>Índice de object.dat (m_nObjectDataIndex).</summary>
+        /// <summary>object.dat index (m_nObjectDataIndex).</summary>
         public short ObjectDataIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -147,7 +143,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_nObjectDataIndexOffset, value);
         }
 
-        /// <summary>Contador de referencias (m_nRefCount).</summary>
+        /// <summary>Reference count (m_nRefCount).</summary>
         public ushort RefCount
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -156,7 +152,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt16(BaseAddress + m_nRefCountOffset, value);
         }
 
-        /// <summary>Índice del TXD (m_nTxdIndex).</summary>
+        /// <summary>TXD index (m_nTxdIndex).</summary>
         public short TxdIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

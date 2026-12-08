@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CMovie wrapper (Vice City 1.0 EN). Size: <b>0x24</b>.
-    /// Comando del editor de escenas. Direcciones verificadas contra plugin-sdk (CMovie.h/.cpp).
-    /// </summary>
+    /// <summary>CMovie wrapper (Vice City 1.0 EN). Size: 0x24 . Scene editor command. Addresses verified against plugin-sdk (CMovie.h/.cpp).</summary>
     public class CMovie
     {
         public const int _Size = 0x24;

@@ -5,10 +5,10 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// C3dMarker wrapper (Vice City 1.0 EN). Size: <b>0x78</b>.
-    /// Layout verificado contra plugin-sdk (C3dMarker.h) y el binario
-    /// (<c>C3dMarkers::Init</c> 0x570CA0 escribe <c>m_pAtomic</c>@0x48 y <c>m_nType</c>@0x50;
-    /// <c>C3dMarker::AddMarker</c> 0x570E90 escribe <c>m_nIdentifier</c>@0x54).
-    /// Los marcadores viven en el array global <see cref="C3dMarkers.MarkerArrayAddress"/>.
+    /// Layout verified against plugin-sdk (C3dMarker.h) and the binary
+    /// (<c>C3dMarkers::Init</c> 0x570CA0 writes <c>m_pAtomic</c>@0x48 and <c>m_nType</c>@0x50;
+    /// <c>C3dMarker::AddMarker</c> 0x570E90 writes <c>m_nIdentifier</c>@0x54).
+    /// The markers live in the global array <see cref="C3dMarkers.MarkerArrayAddress"/>.
     /// </summary>
     public class C3dMarker
     {
@@ -127,7 +127,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + 0x74, value);
         }
 
-        // --- Métodos nativos (thiscall) ---
+        // --- Native methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _AddMarkerFn(IntPtr _this, uint nId, ushort nType, float fSize,
             byte bRed, byte bGreen, byte bBlue, byte bAlpha, uint nPulsePeriod, float fPulseFraction, ushort nRotateRate);
@@ -144,7 +144,7 @@ namespace GTABridge.ViceCity
         /// <summary>C3dMarker::Render — 0x570DA0.</summary>
         public void Render() => Memory.CallFunction<_ThisVoidFn>(0x570DA0)((IntPtr)BaseAddress);
 
-        /// <summary>Libera el objeto RenderWare del marcador y lo marca como no usado (inline en plugin-sdk).</summary>
+        /// <summary>Frees the marker's RenderWare object and marks it as unused (inline in plugin-sdk).</summary>
         public void DeleteMarkerObject()
         {
             Identifier = 0;
@@ -152,7 +152,7 @@ namespace GTABridge.ViceCity
             IsUsed = false;
             IsActive = false;
             Type = 0x101;
-            // No destruimos el RpAtomic (requeriría RpAtomicDestroy/RwFrameDestroy).
+            // We do not destroy the RpAtomic (it would require RpAtomicDestroy/RwFrameDestroy).
             Atomic = IntPtr.Zero;
         }
     }

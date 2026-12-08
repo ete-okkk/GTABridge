@@ -12,7 +12,7 @@ using GTABridge.Studio.Core;
 
 namespace GTABridge.Studio
 {
-    /// <summary>Asistente de creacion: nombre, autor, carpetas, version y resumen de comandos.</summary>
+    /// <summary>Creation wizard: name, author, folders, version and command summary.</summary>
     internal sealed class NewProjectForm : Form
     {
         private readonly StudioSettings _settings;
@@ -98,7 +98,7 @@ namespace GTABridge.Studio
                 Text = Strings.LatestVersion
             };
 
-            // Decision cerrada: VC habilitado; III y SA visibles pero deshabilitados con el motivo.
+            // Closed decision: VC enabled; III and SA visible but disabled with the reason.
             _gameChoice = new ComboBox
             {
                 Dock = DockStyle.Fill,
@@ -518,7 +518,7 @@ namespace GTABridge.Studio
         }
 
         /// <summary>
-        /// La base solo se elige para "vacío": misión, vehículo y HUD son siempre <c>Script</c>.
+        /// The base is only chosen for "empty": mission, vehicle and HUD are always <c>Script</c>.
         /// </summary>
         private void UpdateBaseAvailability()
         {

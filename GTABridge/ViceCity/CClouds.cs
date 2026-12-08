@@ -2,10 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CClouds wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CClouds.h/.cpp) y el binario.
-    /// </summary>
+    /// <summary>CClouds wrapper (Vice City 1.0 EN). All static (cdecl). Addresses verified against plugin-sdk (CClouds.h/.cpp) and the binary.</summary>
     public static class CClouds
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Alineación de texto (plugin-sdk CFont.h).</summary>
+    /// <summary>Text alignment (plugin-sdk CFont.h).</summary>
     public enum eFontAlignment : byte
     {
         ALIGN_CENTER = 0,
@@ -12,7 +12,7 @@ namespace GTABridge.ViceCity
         ALIGN_RIGHT = 2
     }
 
-    /// <summary>Estilo de fuente (plugin-sdk CFont.h).</summary>
+    /// <summary>Font style (plugin-sdk CFont.h).</summary>
     public enum eFontStyle : byte
     {
         FONT_BANK = 0,
@@ -21,9 +21,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CFontDetails (Vice City 1.0 EN). Size: <b>0x54</b>. Instancia global
-    /// <c>CFont::Details</c> @ <b>0x97F820</b> (confirmado: <c>CFont::SetColor</c> 0x550170
-    /// escribe r/g/b/a en 0x97F820..0x97F823).
+    /// CFontDetails (Vice City 1.0 EN). Size: <b>0x54</b>. Global instance
+    /// <c>CFont::Details</c> @ <b>0x97F820</b> (confirmed: <c>CFont::SetColor</c> 0x550170
+    /// writes r/g/b/a at 0x97F820..0x97F823).
     /// </summary>
     public class CFontDetails
     {
@@ -157,7 +157,7 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CFontRenderState (Vice City 1.0 EN). Size: <b>0x30</b>. Instancia global
+    /// CFontRenderState (Vice City 1.0 EN). Size: <b>0x30</b>. Global instance
     /// <c>CFont::RenderState</c> @ <b>0x94B8F8</b>.
     /// </summary>
     public class CFontRenderState
@@ -252,17 +252,17 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CFont wrapper (Vice City 1.0 EN). Todo estático (cdecl salvo los constructores).
-    /// Direcciones verificadas contra plugin-sdk (CFont.cpp) y contra el desensamblado:
+    /// CFont wrapper (Vice City 1.0 EN). Everything is static (cdecl except the constructors).
+    /// Addresses verified against plugin-sdk (CFont.cpp) and against the disassembly:
     /// 0x550230 SetScale, 0x550170 SetColor, 0x551040 PrintString, 0x550650 GetStringWidth.
-    /// Los setters de color reciben un <b>puntero a CRGBA</b> (el binario hace
-    /// <c>mov ebx,[esp+18h]; mov dl,[ebx]</c>) → de ahí <c>ref CRGBA</c>.
+    /// The color setters take a <b>pointer to CRGBA</b> (the binary does
+    /// <c>mov ebx,[esp+18h]; mov dl,[ebx]</c>) → hence <c>ref CRGBA</c>.
     /// </summary>
     public static class CFont
     {
         public const int DetailsAddress = 0x97F820;
         public const int RenderStateAddress = 0x94B8F8;
-        /// <summary>CFont::Sprite @ 0xA108B4 (CSprite2d[3], 4 bytes cada uno).</summary>
+        /// <summary>CFont::Sprite @ 0xA108B4 (CSprite2d[3], 4 bytes each).</summary>
         public const int SpriteAddress = 0xA108B4;
 
         private static readonly CFontDetails _details = new CFontDetails(DetailsAddress);
@@ -282,7 +282,7 @@ namespace GTABridge.ViceCity
         public static int FindNewCharacter(short character) => Memory.CallFunction<_FindNewCharacterFn>(0x54FE70)(character);
         #endregion
 
-        #region Setters simples
+        #region Simple setters
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _ShortVoidFn(short a);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -320,7 +320,7 @@ namespace GTABridge.ViceCity
         public static void SetColor(ref CRGBA color) => Memory.CallFunction<_ColorVoidFn>(0x550170)(ref color);
         #endregion
 
-        #region Render / input de texto
+        #region Render / text input
         public static void DrawFonts() => Memory.CallFunction<_VoidFn>(0x550250)();
         public static void RenderFontBuffer() => Memory.CallFunction<_VoidFn>(0x551A30)();
         public static void InitPerFrame() => Memory.CallFunction<_VoidFn>(0x5522B0)();
@@ -337,7 +337,7 @@ namespace GTABridge.ViceCity
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PrintStringArgsFn(float x, float y, uint arg2, IntPtr arg3, IntPtr arg4, float arg5);
-        /// <summary>Variante con argumentos (0x5516C0): dos punteros a texto UTF-16.</summary>
+        /// <summary>Variant with arguments (0x5516C0): two pointers to UTF-16 text.</summary>
         public static void PrintString(float x, float y, uint arg2, IntPtr arg3, IntPtr arg4, float arg5)
             => Memory.CallFunction<_PrintStringArgsFn>(0x5516C0)(x, y, arg2, arg3, arg4, arg5);
 
@@ -369,14 +369,14 @@ namespace GTABridge.ViceCity
         private delegate IntPtr _ParseTokenFn(IntPtr str);
         public static IntPtr ParseToken(IntPtr str) => Memory.CallFunction<_ParseTokenFn>(0x5502D0)(str);
 
-        // OJO: los bool& nativos son de 1 byte -> ref byte, no ref bool (regla dura 14).
+        // WARNING: native bool& is 1 byte -> ref byte, not ref bool (hard rule 14).
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _ParseTokenFullFn(IntPtr str, ref CRGBA color, ref byte flashing, ref byte bold);
         public static IntPtr ParseToken(IntPtr str, ref CRGBA color, ref byte flashing, ref byte bold)
             => Memory.CallFunction<_ParseTokenFullFn>(0x550510)(str, ref color, ref flashing, ref bold);
         #endregion
 
-        #region Utilidades Unicode libres
+        #region Free Unicode utilities
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _UnicodeMakeUpperCaseFn(IntPtr strOut, IntPtr strIn);
         public static void UnicodeMakeUpperCase(IntPtr strOut, IntPtr strIn) => Memory.CallFunction<_UnicodeMakeUpperCaseFn>(0x552470)(strOut, strIn);
@@ -390,7 +390,7 @@ namespace GTABridge.ViceCity
         public static void AsciiToUnicode(string ascii, IntPtr unicode) => Memory.CallFunction<_AsciiToUnicodeFn>(0x552500)(ascii, unicode);
         #endregion
 
-        /// <summary>Atajo: fija la orientación (SetCentreOn/SetJustifyOn/SetRightJustifyOn).</summary>
+        /// <summary>Shorthand: sets the orientation (SetCentreOn/SetJustifyOn/SetRightJustifyOn).</summary>
         public static void SetOrientation(eFontAlignment alignment)
         {
             if (alignment == eFontAlignment.ALIGN_CENTER) SetCentreOn();

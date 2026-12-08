@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipo de cámara de sombra (plugin-sdk VC CCutsceneShadow.h).</summary>
+    /// <summary>Shadow camera type (plugin-sdk VC CCutsceneShadow.h).</summary>
     public enum eShadowCameraType : uint
     {
         RASTER = 0,
@@ -12,7 +12,7 @@ namespace GTABridge.ViceCity
         GRADIENT = 3
     }
 
-    /// <summary>RwSphere (RenderWare): centro + radio. Size: <b>0x10</b>.</summary>
+    /// <summary>RwSphere (RenderWare): centre + radius. Size: 0x10 .</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct RwSphere
     {
@@ -21,11 +21,7 @@ namespace GTABridge.ViceCity
         public float Radius;   // 0xC
     }
 
-    /// <summary>
-    /// CCutsceneShadow wrapper (Vice City 1.0 EN). Size: <b>0x58</b>.
-    /// Sombra proyectada de un objeto durante un cutscene. Layout y direcciones verificados contra
-    /// plugin-sdk (CCutsceneShadow.h/.cpp).
-    /// </summary>
+    /// <summary>CCutsceneShadow wrapper (Vice City 1.0 EN). Size: 0x58 . Projected shadow of an object during a cutscene. Layout and addresses verified against plugin-sdk (CCutsceneShadow.h/.cpp).</summary>
     public class CCutsceneShadow
     {
         public const int _Size = 0x58;

@@ -5,9 +5,9 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CWeaponEffects wrapper (Vice City 1.0 EN). Size: <b>0x1C</b>.
-    /// Instancia global <c>gCrossHair</c> @ <b>0x9786EC</b>; textura <c>gpCrossHairTex</c> @ <b>0xA0FD40</b>.
-    /// Layout verificado contra plugin-sdk (CWeaponEffects.h) y el binario
-    /// (<c>MarkTarget</c> 0x5D5060 escribe <c>m_bActive</c>@0x9786EC y <c>m_vecPosn.X</c>@0x9786F0).
+    /// Global instance <c>gCrossHair</c> @ <b>0x9786EC</b>; texture <c>gpCrossHairTex</c> @ <b>0xA0FD40</b>.
+    /// Layout verified against plugin-sdk (CWeaponEffects.h) and the binary
+    /// (<c>MarkTarget</c> 0x5D5060 writes <c>m_bActive</c>@0x9786EC and <c>m_vecPosn.X</c>@0x9786F0).
     /// </summary>
     public class CWeaponEffects
     {
@@ -23,7 +23,7 @@ namespace GTABridge.ViceCity
         public CWeaponEffects(IntPtr address) => BaseAddress = address.ToInt32();
         public CWeaponEffects(int address) => BaseAddress = address;
 
-        /// <summary>Instancia global gCrossHair.</summary>
+        /// <summary>Global instance gCrossHair.</summary>
         public static CWeaponEffects Global => new CWeaponEffects(GlobalAddress);
 
         /// <summary>m_bActive @0x0.</summary>
@@ -61,10 +61,10 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + 0x18, value);
         }
 
-        /// <summary>Puntero a la textura de mira (RwTexture* @ 0xA0FD40).</summary>
+        /// <summary>Pointer to the crosshair texture (RwTexture* @ 0xA0FD40).</summary>
         public static IntPtr CrossHairTex => (IntPtr)Memory.ReadInt32(CrossHairTexAddress);
 
-        // --- Funciones ---
+        // --- Functions ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
@@ -77,7 +77,7 @@ namespace GTABridge.ViceCity
         /// <summary>CWeaponEffects::Init — 0x5D50B0.</summary>
         public static void Init() => Memory.CallFunction<_VoidFn>(0x5D50B0)();
 
-        /// <summary>CWeaponEffects::MarkTarget — 0x5D5060 (<c>CVector</c> por valor).</summary>
+        /// <summary>CWeaponEffects::MarkTarget - 0x5D5060 (<c>CVector</c> by value).</summary>
         public static void MarkTarget(CVector pos, byte red, byte green, byte blue, byte alpha, float size)
             => Memory.CallFunction<_MarkTargetFn>(0x5D5060)(pos, red, green, blue, alpha, size);
 

@@ -206,7 +206,7 @@ namespace GTABridge.Studio
             SelectChoice(_theme, _draft.Theme);
             _theme.SelectedIndexChanged += (s, e) =>
             {
-                // Vista previa inmediata: el tema se aplica a este mismo dialogo.
+                // Immediate preview: the theme is applied to this same dialog.
                 ThemeManager.Apply(this, SelectedTheme());
             };
             table.Controls.Add(themeCaption, 0, 5);
@@ -278,7 +278,7 @@ namespace GTABridge.Studio
             _browseEditor.Enabled = usesExecutable;
             _detectEditor.Enabled = usesExecutable && kind != EditorKind.Custom;
 
-            // Al cambiar a un editor concreto se propone la ruta detectada (si la hay).
+            // When switching to a specific editor the detected path is proposed (if there is one).
             if (usesExecutable && kind != EditorKind.Auto && kind != EditorKind.Custom
                 && string.IsNullOrWhiteSpace(_editorPath.Text))
             {
@@ -362,7 +362,7 @@ namespace GTABridge.Studio
                     return false;
                 }
 
-                // VsCode/VS/Zed/Auto sin ruta: se detecta al abrir.
+                // VsCode/VS/Zed/Auto without a path: detected when opening.
                 return true;
             }
 

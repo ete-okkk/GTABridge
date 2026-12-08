@@ -6,26 +6,26 @@ using Xunit;
 namespace GTABridge.Tests
 {
     /// <summary>
-    /// <see cref="ScriptGlobals"/> fuera del juego: el rango de <c>$n</c> contra el tamano del
-    /// <c>main.scm</c>, la zona segura por encima del espacio original y el registro de slots
-    /// reclamados. Las lecturas y escrituras reales necesitan gta-vc.exe y no se tocan aqui.
+    /// <see cref="ScriptGlobals"/> outside the game: the range of <c>$n</c> against the size of
+    /// the <c>main.scm</c>, the safe zone above the original space and the registry of claimed
+    /// slots. Real reads and writes need gta-vc.exe and are not touched here.
     /// </summary>
     public class ScriptGlobalsTests
     {
         [Theory]
-        // main.scm original de VC 1.0 EN: 34.336 bytes -> $2..$8583.
+        // original VC 1.0 EN main.scm: 34,336 bytes -> $2..$8583.
         [InlineData(2, 34336, true)]
         [InlineData(8583, 34336, true)]
         [InlineData(8584, 34336, false)]
-        // main.scm de pruebas de 51.204 bytes -> $2..$12800.
+        // test main.scm of 51,204 bytes -> $2..$12800.
         [InlineData(300, 51204, true)]
         [InlineData(12800, 51204, true)]
         [InlineData(12801, 51204, false)]
-        // $0 y $1 no se usan; un espacio menor de 8 bytes no tiene ningun slot.
+        // $0 and $1 are not used; a space smaller than 8 bytes has no slot at all.
         [InlineData(0, 51204, false)]
         [InlineData(1, 51204, false)]
         [InlineData(2, 4, false)]
-        // El argumento del SCM es de 16 bits: nunca por encima de $16383, aunque sobre espacio.
+        // The SCM argument is 16 bits wide: never above $16383, even if there is room left.
         [InlineData(16383, 260512, true)]
         [InlineData(16384, 260512, false)]
         public void IsValidSlotUsesTheVariableSpace(int slot, int variableSpace, bool expected)
@@ -34,13 +34,13 @@ namespace GTABridge.Tests
         }
 
         [Theory]
-        // $300-$303 estan dentro del espacio original (posibles variables del juego): no son "safe".
+        // $300-$303 are inside the original space (possible game variables): not "safe".
         [InlineData(300, 51204, false)]
         [InlineData(8583, 51204, false)]
-        // $8584 es el primero por encima del espacio original: la arena recomendada para mods.
+        // $8584 is the first one above the original space: the arena recommended for mods.
         [InlineData(8584, 51204, true)]
         [InlineData(12800, 51204, true)]
-        // Sin hueco (main.scm original) o fuera del espacio, no hay slot seguro.
+        // No room left (original main.scm) or outside the space: there is no safe slot.
         [InlineData(8584, 34336, false)]
         [InlineData(12801, 51204, false)]
         public void IsSafeSlotIsAboveTheOriginalSpace(int slot, int variableSpace, bool expected)
@@ -96,7 +96,7 @@ namespace GTABridge.Tests
                 Assert.True(ScriptGlobals.IsClaimed(400));
                 Assert.Equal(owner, ScriptGlobals.ClaimOwner(400));
 
-                // El mismo duenyo puede volver a reclamarlo (por ejemplo, al recargar el mod).
+                // The same owner can claim it again (for example, when the mod is reloaded).
                 ScriptGlobals.Claim(owner, "stage", 400);
             }
             finally
@@ -140,7 +140,7 @@ namespace GTABridge.Tests
                 Assert.True(ScriptGlobals.Release(first, 402));
                 Assert.False(ScriptGlobals.IsClaimed(402));
 
-                // Un duenyo no puede liberar el slot de otro.
+                // An owner cannot release another owner's slot.
                 ScriptGlobals.Claim(first, "stage", 403);
                 Assert.False(ScriptGlobals.Release(second, 403));
                 Assert.True(ScriptGlobals.Release(first, 403));

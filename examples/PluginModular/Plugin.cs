@@ -5,12 +5,12 @@ using GTABridge.Gameplay;
 namespace PluginModular
 {
     /// <summary>
-    /// Entrada del plugin. El cuerpo del mod es una corrutina (<see cref="Script"/>): se
-    /// avanza una vez por frame en el hilo del juego y puede esperar con <see cref="Wait"/>.
+    /// Plugin entry point. The mod body is a coroutine (<see cref="Script"/>): it advances
+    /// once per frame on the game thread and can wait with <see cref="Wait"/>.
     ///
-    /// El reparto en archivos es libre: el SDK-style compila todos los .cs de la carpeta y
-    /// subcarpetas en un unico <c>PluginModular.net.dll</c>. Este archivo solo orquesta:
-    /// la persistencia vive en <c>Logica/Contador.cs</c> y el menu en <c>UI/Menu.cs</c>.
+    /// Splitting into files is free: SDK-style compiles every .cs in the folder and
+    /// subfolders into a single <c>PluginModular.net.dll</c>. This file only orchestrates:
+    /// persistence lives in <c>Logica/Contador.cs</c> and the menu in <c>UI/Menu.cs</c>.
     /// </summary>
     [PluginInfo(
         Id = "PluginModular",
@@ -27,7 +27,7 @@ namespace PluginModular
 
         protected override IEnumerator Main()
         {
-            // En el menu principal no hay mundo; espera a que haya partida.
+            // In the main menu there is no world; wait until there is a save game.
             yield return Wait.Until(() => Game.IsPlaying);
 
             _contador.Load();
@@ -37,7 +37,7 @@ namespace PluginModular
             while (true)
             {
                 _menu.Tick();
-                yield return null; // siguiente frame
+                yield return null; // next frame
             }
         }
 

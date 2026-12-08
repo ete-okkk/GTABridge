@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CMouseControllerState wrapper (Vice City 1.0 EN). Size: <b>0x10</b>.
-    /// Estado de botones + posición del ratón. Layout verificado contra plugin-sdk (CMouseControllerState.h).
-    /// </summary>
+    /// <summary>CMouseControllerState wrapper (Vice City 1.0 EN). Size: 0x10 . Button state + mouse position. Layout verified against plugin-sdk (CMouseControllerState.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CMouseControllerState
     {

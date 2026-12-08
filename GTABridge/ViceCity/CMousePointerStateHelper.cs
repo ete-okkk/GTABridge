@@ -6,7 +6,7 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// CMousePointerStateHelper wrapper (Vice City 1.0 EN). Size: <b>0x2</b> (<c>#pragma pack(1)</c>).
     /// Singleton global <c>MousePointerStateHelper</c> @ <b>0xA10A4C</b>.
-    /// Direcciones verificadas contra plugin-sdk (CMousePointerStateHelper.h/.cpp) y el binario.
+    /// Addresses verified against plugin-sdk (CMousePointerStateHelper.h/.cpp) and the binary.
     /// </summary>
     public class CMousePointerStateHelper
     {
@@ -25,7 +25,7 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _GetMouseSetUpFn(IntPtr _this, ref CMouseControllerState ret);
 
-        /// <summary>CMousePointerStateHelper::GetMouseSetUp — 0x4ADA20 (retorno oculto por puntero).</summary>
+        /// <summary>CMousePointerStateHelper::GetMouseSetUp - 0x4ADA20 (hidden return via pointer).</summary>
         public CMouseControllerState GetMouseSetUp()
         {
             var ret = new CMouseControllerState();

@@ -3,13 +3,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CBoat wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x4C0).
-    /// Offsets/direcciones verificados contra plugin-sdk (CBoat.h/.cpp).
-    /// </summary>
+    /// <summary>CBoat wrapper (Vice City 1.0 EN). Extends CVehicle (size 0x4C0). Offsets/addresses verified against plugin-sdk (CBoat.h/.cpp).</summary>
     public class CBoat : CVehicle
     {
-        /// <summary>Tamaño del objeto en memoria (VALIDATE_SIZE(CBoat, 0x4C0)).</summary>
+        /// <summary>Size of the object in memory (VALIDATE_SIZE(CBoat, 0x4C0)).</summary>
         public new const uint _Size = 0x4C0;
 
         public CBoat(IntPtr address) : base(address) { }

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Estado de una ranura de guardado (plugin-sdk eSaveSlot).</summary>
+    /// <summary>State of a save slot (plugin-sdk eSaveSlot).</summary>
     public enum eSaveSlot : byte
     {
         SLOT_OK = 0,
@@ -12,7 +12,7 @@ namespace GTABridge.ViceCity
         SLOT_CORRUPTED = 2
     }
 
-    /// <summary>Código de error de guardado (plugin-sdk eSaveStatus).</summary>
+    /// <summary>Save error code (plugin-sdk eSaveStatus).</summary>
     public enum eSaveStatus : uint
     {
         SAVESTATUS_SUCCESSFUL = 0,
@@ -31,13 +31,13 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// C_PcSave wrapper (Vice City 1.0 EN). Size: <b>0x4</b>.
     /// Singleton global <c>PcSaveHelper</c> @ 0x9753C4.
-    /// Direcciones verificadas contra plugin-sdk (C_PcSave.h/.cpp).
+    /// Addresses verified against plugin-sdk (C_PcSave.h/.cpp).
     /// </summary>
     public class C_PcSave
     {
         public const uint _Size = 0x4;
 
-        /// <summary>Dirección del singleton global <c>PcSaveHelper</c>.</summary>
+        /// <summary>Address of the global singleton <c>PcSaveHelper</c>.</summary>
         public const int InstanceAddress = 0x9753C4;
 
         public int BaseAddress;
@@ -48,7 +48,7 @@ namespace GTABridge.ViceCity
         /// <summary>Singleton global <c>PcSaveHelper</c>.</summary>
         public static C_PcSave Instance => new C_PcSave(InstanceAddress);
 
-        /// <summary>Último código de error de guardado/carga.</summary>
+        /// <summary>Last save/load error code.</summary>
         public eSaveStatus ErrorCode
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -57,7 +57,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + 0x0, (uint)value);
         }
 
-        // --- Métodos (VC 1.0 EN) ---
+        // --- Methods (VC 1.0 EN) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisIntBoolFn(IntPtr _this, int slot);
@@ -77,7 +77,7 @@ namespace GTABridge.ViceCity
         private static readonly _ThisIntByteFn _SaveSlot = Memory.CallFunction<_ThisIntByteFn>(0x61D8B0);
         private static readonly _StrVoidFn _SetSaveDirectory = Memory.CallFunction<_StrVoidFn>(0x61D930);
 
-        /// <summary>C_PcSave::DeleteSlot — 0x61D430 (side-effects: borra un fichero de guardado).</summary>
+        /// <summary>C_PcSave::DeleteSlot — 0x61D430 (side-effects: deletes a save file).</summary>
         public bool DeleteSlot(int slot) => _DeleteSlot((IntPtr)BaseAddress, slot);
 
         /// <summary>C_PcSave::PcClassSaveRoutine — 0x61D7A0.</summary>
@@ -87,10 +87,10 @@ namespace GTABridge.ViceCity
         /// <summary>C_PcSave::PopulateSlotInfo — 0x61D4A0 (side-effects).</summary>
         public void PopulateSlotInfo() => _PopulateSlotInfo((IntPtr)BaseAddress);
 
-        /// <summary>C_PcSave::SaveSlot — 0x61D8B0 (side-effects: escribe un guardado).</summary>
+        /// <summary>C_PcSave::SaveSlot — 0x61D8B0 (side-effects: writes a save game).</summary>
         public eSaveSlot SaveSlot(int slot) => (eSaveSlot)_SaveSlot((IntPtr)BaseAddress, slot);
 
-        /// <summary>C_PcSave::SetSaveDirectory — 0x61D930 (cdecl, estático).</summary>
+        /// <summary>C_PcSave::SetSaveDirectory — 0x61D930 (cdecl, static).</summary>
         public static void SetSaveDirectory(string path)
         {
             byte[] bytes = System.Text.Encoding.ASCII.GetBytes(path ?? string.Empty);

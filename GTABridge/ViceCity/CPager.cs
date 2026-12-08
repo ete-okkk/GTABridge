@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CPager wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Mensajes del buscapersonas. Direcciones verificadas contra plugin-sdk (CPager.h/.cpp).
-    /// (La instancia global vive en 0x978AA8; <c>CUserDisplay::Process</c> la usa.)
+    /// CPager wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Pager messages. Addresses verified against plugin-sdk (CPager.h/.cpp).
+    /// (The global instance lives at 0x978AA8; <c>CUserDisplay::Process</c> uses it.)
     /// </summary>
     public static class CPager
     {

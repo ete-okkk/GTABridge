@@ -7,10 +7,10 @@ namespace GTABridge.Gameplay
     /// it when the condition is true.
     ///
     /// <code>
-    /// yield return Wait.Frames(1);                       // un frame
-    /// yield return Wait.Ms(500);                         // medio segundo de juego
-    /// yield return Wait.Until(() => Game.IsPlaying);     // hasta que haya partida
-    /// yield return Wait.While(() => ped.Exists);         // mientras exista
+    /// yield return Wait.Frames(1);                       // one frame
+    /// yield return Wait.Ms(500);                         // half a second of game time
+    /// yield return Wait.Until(() => Game.IsPlaying);     // until there is a session
+    /// yield return Wait.While(() => ped.Exists);         // while it exists
     /// </code>
     ///
     /// <para>

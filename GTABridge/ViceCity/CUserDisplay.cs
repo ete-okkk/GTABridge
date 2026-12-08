@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CUserDisplay wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Globales: <c>OnscnTimer</c> @ <b>0x9B6CF8</b>, <c>CurrentVehicle</c> @ <b>0x9B6A80</b>
-    /// (verificado en el binario: <c>Process</c> 0x4D1400 y <c>Init</c> 0x4D1490 los usan).
+    /// CUserDisplay wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Globals: <c>OnscnTimer</c> @ <b>0x9B6CF8</b>, <c>CurrentVehicle</c> @ <b>0x9B6A80</b>
+    /// (verified in the binary: <c>Process</c> 0x4D1400 and <c>Init</c> 0x4D1490 use them).
     /// </summary>
     public static class CUserDisplay
     {

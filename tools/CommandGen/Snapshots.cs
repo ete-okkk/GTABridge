@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace GTABridge.CommandGen
 {
     // ---------------------------------------------------------------------------------------
-    // Snapshots que se commitean (datos factuales derivados de Sanny y del juego).
+    // Snapshots that are committed (factual data derived from Sanny and the game).
     // ---------------------------------------------------------------------------------------
 
     internal sealed class NativeSnapshot
@@ -88,7 +88,7 @@ namespace GTABridge.CommandGen
     }
 
     // ---------------------------------------------------------------------------------------
-    // Formato original de Sanny (solo se usa con --refresh-sanny).
+    // Sanny's original format (only used with --refresh-sanny).
     // ---------------------------------------------------------------------------------------
 
     internal sealed class SannyRoot

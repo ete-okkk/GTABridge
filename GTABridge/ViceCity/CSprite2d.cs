@@ -6,8 +6,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CSprite2d wrapper (Vice City 1.0 EN). Size: <b>0x4</b> (<c>m_pTexture @0x0</c>).
-    /// Direcciones verificadas contra plugin-sdk (CSprite2d.cpp).
-    /// Los <c>CRGBA const&amp;</c> son punteros → <c>ref CRGBA</c> (igual que en CFont).
+    /// Addresses verified against plugin-sdk (CSprite2d.cpp).
+    /// The <c>CRGBA const&amp;</c> are pointers → <c>ref CRGBA</c> (same as in CFont).
     /// </summary>
     public class CSprite2d
     {
@@ -18,7 +18,7 @@ namespace GTABridge.ViceCity
         public CSprite2d(IntPtr address) => BaseAddress = address.ToInt32();
         public CSprite2d(int address) => BaseAddress = address;
 
-        // --- Globales estáticos ---
+        // --- Static globals ---
         /// <summary>RwIm2DVertex* maVertices @ 0x7D4040.</summary>
         public const int VerticesAddress = 0x7D4040;
         /// <summary>float RecipNearClip @ 0x94DB54.</summary>
@@ -63,33 +63,33 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + 0x0, value.ToInt32());
         }
 
-        #region cdecl (estáticos)
+        #region cdecl (static)
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _DrawAnyRectFn(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
             ref CRGBA c1, ref CRGBA c2, ref CRGBA c3, ref CRGBA c4);
         /// <summary>
-        /// Dibuja un quad de 4 puntos arbitrarios. <b>OJO:</b> internamente es un <b>triangle
-        /// strip</b> de 4 vértices y su 2º triángulo se forma como <c>(v2,v1,v3)</c>, así que pasar
-        /// los puntos en <b>orden perimetral</b> (p.ej. SW→SE→NE→NW) produce un <b>"bowtie"</b>: un
-        /// triángulo sale invertido → una zona queda transparente y la opuesta con doble alpha.
-        /// Para quads/triángulos sueltos usa <see cref="DrawQuad"/>/<see cref="DrawTriangle"/>, que
-        /// evitan el problema.
+        /// Draws a quad of 4 arbitrary points. <b>WARNING:</b> internally it is a <b>triangle
+        /// strip</b> of 4 vertices and its 2nd triangle is formed as <c>(v2,v1,v3)</c>, so passing
+        /// the points in <b>perimeter order</b> (e.g. SW→SE→NE→NW) produces a <b>"bowtie"</b>: one
+        /// triangle comes out inverted → one zone becomes transparent and the opposite one gets double alpha.
+        /// For single quads/triangles use <see cref="DrawQuad"/>/<see cref="DrawTriangle"/>, which
+        /// avoid the problem.
         /// </summary>
         public static void DrawAnyRect(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
             ref CRGBA c1, ref CRGBA c2, ref CRGBA c3, ref CRGBA c4)
             => Memory.CallFunction<_DrawAnyRectFn>(0x5779B0)(x1, y1, x2, y2, x3, y3, x4, y4, ref c1, ref c2, ref c3, ref c4);
 
         /// <summary>
-        /// Dibuja un <b>triángulo</b> sólido del color <paramref name="color"/>. Evita el "bowtie"
-        /// de <see cref="DrawAnyRect"/> pasando el 4º vértice repetido (el strip pinta exactamente
-        /// un triángulo).
+        /// Draws a solid <b>triangle</b> of colour <paramref name="color"/>. It avoids the "bowtie"
+        /// of <see cref="DrawAnyRect"/> by passing the 4th vertex repeated (the strip paints exactly
+        /// one triangle).
         /// </summary>
         public static void DrawTriangle(float x1, float y1, float x2, float y2, float x3, float y3, ref CRGBA color)
             => DrawAnyRect(x1, y1, x2, y2, x3, y3, x3, y3, ref color, ref color, ref color, ref color);
 
         /// <summary>
-        /// Dibuja un <b>quad convexo</b> con perímetro <c>p1→p2→p3→p4</c> como 2 triángulos exactos
-        /// (evita el "bowtie" de <see cref="DrawAnyRect"/>). Ver <see cref="DrawTriangle"/>.
+        /// Draws a <b>convex quad</b> with perimeter <c>p1→p2→p3→p4</c> as 2 exact triangles
+        /// (it avoids the "bowtie" of <see cref="DrawAnyRect"/>). See <see cref="DrawTriangle"/>.
         /// </summary>
         public static void DrawQuad(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, ref CRGBA color)
         {
@@ -97,11 +97,7 @@ namespace GTABridge.ViceCity
             DrawTriangle(x1, y1, x3, y3, x4, y4, ref color);
         }
 
-        /// <summary>
-        /// Rellena un <b>polígono convexo</b> (puntos en cualquier orden) como un abanico de
-        /// triángulos desde su centroide. Los vértices se reordenan por ángulo alrededor del
-        /// centroide antes de triangular, así que es robusto y nunca genera "bowtie".
-        /// </summary>
+        /// <summary>Fills a convex polygon (points in any order) as a triangle fan from its centroid. The vertices are reordered by angle around the centroid before triangulating, so it is robust and never produces a "bowtie".</summary>
         public static void DrawConvexPolygon(CVector2D[] points, ref CRGBA color)
         {
             if (points == null || points.Length < 3)
@@ -149,7 +145,7 @@ namespace GTABridge.ViceCity
         public static void SetRecipNearClip() => Memory.CallFunction<_VoidFn>(0x578A10)();
         #endregion
 
-        #region thiscall (instancia)
+        #region thiscall (instance)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
         public void SetRenderState() => Memory.CallFunction<_ThisVoidFn>(0x577B90)((IntPtr)BaseAddress);

@@ -3,19 +3,19 @@ using GTABridge;
 using GTABridge.Gameplay;
 using GTABridge.ViceCity;
 
-// Copia este unico fichero a la carpeta de plugins del juego
-// (...\Grand Theft Auto Vice City\GTABridge) y arranca gta-vc.exe.
+// Copy this single file to the game's plugins folder
+// (...\Grand Theft Auto Vice City\GTABridge) and launch gta-vc.exe.
 //
-// No hay proyecto ni build: el loader compila el .cs en memoria con Roslyn.
-// Para desactivarlo, borra el fichero y reinicia el juego.
+// There is no project or build: the loader compiles the .cs in memory with Roslyn.
+// To disable it, delete the file and restart the game.
 //
-// Carga una partida y, al entrar en juego, crea un ped con M4, un blip y un
-// texto; a los 15 s MissionScope lo limpia solo (ped y blip).
+// Load a save game and, once in game, it creates a ped with an M4, a blip and a
+// text; after 15 s MissionScope cleans it up on its own (ped and blip).
 
 [PluginInfo(
     Id = "EjemploSuelto",
-    Name = "Ejemplo suelto",
-    Author = "Tu nombre",
+    Name = "Loose sample",
+    Author = "Your name",
     Version = "1.0.0",
     Game = "VC",
     Description = "A single .cs: a ped with an M4, a blip and text that clean themselves up.")]
@@ -25,7 +25,7 @@ public sealed class EjemploSuelto : Script
     {
         yield return Wait.Until(() => Game.IsPlaying);
 
-        // El streaming es explicito, como en Sanny: pedir, esperar, crear.
+        // Streaming is explicit, as in Sanny: request, wait, create.
         yield return Streaming.LoadModel(Model.Male01);
         yield return Streaming.LoadModel(WeaponModel.M4);
         if (!Game.IsPlaying)
@@ -34,8 +34,8 @@ public sealed class EjemploSuelto : Script
         Ped ped;
         Blip blip;
 
-        // Todo lo creado aqui dentro lo borra el scope al salir del using.
-        using (MissionScope scope = MissionScope.Begin("Ejemplo suelto"))
+        // Everything created in here is deleted by the scope when leaving the using.
+        using (MissionScope scope = MissionScope.Begin("Loose sample"))
         {
             CVector position = Player.Local.Position + new CVector(2f, 2f, 0.5f);
 

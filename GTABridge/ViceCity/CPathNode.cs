@@ -4,8 +4,8 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CPathNode wrapper (Vice City 1.0 EN). Size: 0x14.
-    /// Offsets verificados contra plugin-sdk (CPathNode.h).
-    /// La posición va comprimida a 1/8 de unidad (<see cref="GetPosition"/>).
+    /// Offsets verified against plugin-sdk (CPathNode.h).
+    /// The position is compressed to 1/8 of a unit (<see cref="GetPosition"/>).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CPathNode
@@ -24,7 +24,7 @@ namespace GTABridge.ViceCity
         public short field_E1;     // 0x10
         public short field_E2;     // 0x12
 
-        /// <summary>Posición en el mundo (<c>wPos / 8.0f</c>).</summary>
+        /// <summary>Position in the world (<c>wPos / 8.0f</c>).</summary>
         public CVector GetPosition()
             => new CVector(m_wPosX / 8.0f, m_wPosY / 8.0f, m_wPosZ / 8.0f);
     }

@@ -4,20 +4,16 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWeaponModelInfo wrapper (Vice City 1.0 EN). Size: 0x48.
-    /// Offsets verificados contra plugin-sdk (CWeaponModelInfo.h) y direcciones de
-    /// métodos contra CWeaponModelInfo.cpp (10en).
-    /// </summary>
+    /// <summary>CWeaponModelInfo wrapper (Vice City 1.0 EN). Size: 0x48. Offsets verified against plugin-sdk (CWeaponModelInfo.h) and method addresses against CWeaponModelInfo.cpp (10en).</summary>
     public class CWeaponModelInfo : CSimpleModelInfo
     {
-        /// <summary>sizeof(CWeaponModelInfo) nativo.</summary>
+        /// <summary>native sizeof(CWeaponModelInfo).</summary>
         public new const int Size = 0x48;
 
         public CWeaponModelInfo(IntPtr address) : base(address) { }
         public CWeaponModelInfo(int address) : base(address) { }
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int GetWeaponInfoAddr = 0x629C20;
         private const int InitAddr = 0x629C70;
         private const int SetWeaponInfoAddr = 0x629C30;
@@ -33,14 +29,14 @@ namespace GTABridge.ViceCity
         private static readonly _ThisVoidFn Call_Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
         private static readonly _ThisIntIntFn Call_SetWeaponInfo = Memory.CallFunction<_ThisIntIntFn>(SetWeaponInfoAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_pszAnimFileNameOffset = 0x44; // char* / int m_nAnimFileIndex
 
         public int GetWeaponInfo() => Call_GetWeaponInfo((IntPtr)BaseAddress);
         public new void Init() => Call_Init((IntPtr)BaseAddress);
         public int SetWeaponInfo(int weaponType) => Call_SetWeaponInfo((IntPtr)BaseAddress, weaponType);
 
-        /// <summary>Puntero al nombre de fichero de animación (m_pszAnimFileName).</summary>
+        /// <summary>Pointer to the animation file name (m_pszAnimFileName).</summary>
         public IntPtr AnimFileName
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -49,7 +45,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pszAnimFileNameOffset, value.ToInt32());
         }
 
-        /// <summary>Índice de fichero de animación (m_nAnimFileIndex).</summary>
+        /// <summary>Animation file index (m_nAnimFileIndex).</summary>
         public int AnimFileIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

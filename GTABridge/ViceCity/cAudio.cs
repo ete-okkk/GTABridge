@@ -5,8 +5,8 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// cDMAudio wrapper (Vice City 1.0 EN). Instancia global <c>DMAudio</c> @ <b>0xA10B8A</b>.
-    /// Direcciones de plugin-sdk (cDMAudio.cpp).
+    /// cDMAudio wrapper (Vice City 1.0 EN). Global instance <c>DMAudio</c> @ <b>0xA10B8A</b>.
+    /// Addresses from plugin-sdk (cDMAudio.cpp).
     /// </summary>
     public class cDMAudio
     {
@@ -19,7 +19,7 @@ namespace GTABridge.ViceCity
         public cDMAudio(IntPtr address) => BaseAddress = address.ToInt32();
         public cDMAudio(int address) => BaseAddress = address;
 
-        /// <summary>Instancia global <c>DMAudio</c> @ 0xA10B8A.</summary>
+        /// <summary>Global instance <c>DMAudio</c> @ 0xA10B8A.</summary>
         public static cDMAudio DMAudio => _dmaudio;
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
@@ -56,8 +56,8 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// cAudioManager wrapper (Vice City 1.0 EN). Size: <b>0x70</b>. Instancia global <c>AudioManager</c> @ <b>0x78D718</b>.
-    /// Direcciones/layout de plugin-sdk (cAudioManager.h/.cpp).
+    /// cAudioManager wrapper (Vice City 1.0 EN). Size: <b>0x70</b>. Global instance <c>AudioManager</c> @ <b>0x78D718</b>.
+    /// Addresses/layout from plugin-sdk (cAudioManager.h/.cpp).
     /// </summary>
     public class cAudioManager
     {
@@ -71,7 +71,7 @@ namespace GTABridge.ViceCity
         public cAudioManager(IntPtr address) => BaseAddress = address.ToInt32();
         public cAudioManager(int address) => BaseAddress = address;
 
-        /// <summary>Instancia global <c>AudioManager</c> @ 0x78D718.</summary>
+        /// <summary>Global instance <c>AudioManager</c> @ 0x78D718.</summary>
         public static cAudioManager AudioManager => _audioManager;
 
         public bool IsInitialised
@@ -127,9 +127,9 @@ namespace GTABridge.ViceCity
 
         /// <summary>
         /// cAudioManager::FindVehicleOfPlayer() — 0x5F5A60.
-        /// El binario lo invoca en <b>thiscall</b> con <c>ecx = &amp;AudioManager</c>
-        /// (el call-site en 0x5F9F40 hace <c>mov ecx, 78D718h</c>). plugin-sdk lo declara
-        /// <c>static</c>, pero pasar <c>ecx</c> es inocuo en ambos casos.
+        /// The binary calls it as <b>thiscall</b> with <c>ecx = &amp;AudioManager</c>
+        /// (the call-site at 0x5F9F40 does <c>mov ecx, 78D718h</c>). plugin-sdk declares it
+        /// <c>static</c>, but passing <c>ecx</c> is harmless in both cases.
         /// </summary>
         public static CVehicle FindVehicleOfPlayer()
         {
@@ -138,10 +138,7 @@ namespace GTABridge.ViceCity
         }
     }
 
-    /// <summary>
-    /// cAudioScriptObject wrapper (Vice City 1.0 EN). Size: <b>0x14</b>.
-    /// Direcciones/layout de plugin-sdk (cAudioScriptObject.h/.cpp).
-    /// </summary>
+    /// <summary>cAudioScriptObject wrapper (Vice City 1.0 EN). Size: 0x14 . Addresses/layout from plugin-sdk (cAudioScriptObject.h/.cpp).</summary>
     public class cAudioScriptObject
     {
         public const uint _Size = 0x14;
@@ -163,7 +160,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteVector(BaseAddress + 0x4, value);
         }
 
-        /// <summary>&gt;=0 índice de sonido, &lt;0 estado de error.</summary>
+        /// <summary>&gt;=0 sound index, &lt;0 error state.</summary>
         public int StatusIndex
         {
             get => Memory.ReadInt32(BaseAddress + 0x10);

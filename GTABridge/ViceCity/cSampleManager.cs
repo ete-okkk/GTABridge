@@ -43,7 +43,7 @@ namespace GTABridge.ViceCity
         public byte NumberOfProviders { get => Memory.ReadByte(BaseAddress + 0x57); set => Memory.WriteByte(BaseAddress + 0x57, value); }
         public IntPtr GetAudioProvider(int i) => (IntPtr)Memory.ReadInt32(BaseAddress + 0x58 + i * 4);
 
-        /// <summary>m_aSamples[i] (0x158, stride 0x14, 9941 entradas).</summary>
+        /// <summary>m_aSamples[i] (0x158, stride 0x14, 9941 entries).</summary>
         public tSample GetSample(int i) => Memory.ReadStruct<tSample>(BaseAddress + 0x158 + i * tSample._Size);
         public void SetSample(int i, tSample s) => Memory.WriteStruct(BaseAddress + 0x158 + i * tSample._Size, s);
 
@@ -56,7 +56,7 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _BoolFn();
 
-        /// <summary>cSampleManager::IsMP3RadioChannelAvailable — 0x5D80E0 (estático).</summary>
+        /// <summary>cSampleManager::IsMP3RadioChannelAvailable — 0x5D80E0 (static).</summary>
         public static bool IsMP3RadioChannelAvailable() => Memory.CallFunction<_BoolFn>(0x5D80E0)();
     }
 }

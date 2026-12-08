@@ -1,44 +1,44 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Prepara una release de GTABridge: tests, paquetes, zip instalable y tag.
+    Prepares a GTABridge release: tests, packages, installable zip and tag.
 
 .DESCRIPTION
-    Hace todo lo mecanico de una release, en este orden:
-      1. comprueba que el arbol esta limpio y en la rama esperada;
-      2. pasa los tests (GTABridge.Tests, fuera del juego);
-      3. empaqueta GTABridge.VC y la plantilla con la version pedida;
-      4. publica GTABridge Studio (la version del .csproj) y deja su zip;
-      5. deja el zip "de jugador" con GTABridgeLoader.asi y la carpeta GTABridge\
-         (runtime completo, sin mods de fabrica);
-      6. opcionalmente crea el tag y el borrador de release en GitHub.
+    Does all the mechanical work of a release, in this order:
+      1. checks that the tree is clean and on the expected branch;
+      2. runs the tests (GTABridge.Tests, outside the game);
+      3. packages GTABridge.VC and the template with the requested version;
+      4. publishes GTABridge Studio (the version from the .csproj) and leaves its zip;
+      5. leaves the "player" zip with GTABridgeLoader.asi and the GTABridge\ folder
+         (full runtime, without factory mods);
+      6. optionally creates the tag and the draft release on GitHub.
 
-    Con -Update no se crea ningun tag: se reconstruyen los artefactos y, con -Publish,
-    se reemplazan los assets de un release que ya existe (gh release upload --clobber).
+    With -Update no tag is created: the artifacts are rebuilt and, with -Publish,
+    the assets of an existing release are replaced (gh release upload --clobber).
 
-    No publica nada en nuget.org ni en GitHub sin -Publish. La lista de comprobacion en
-    partida (GTABridge.Smoke) sigue siendo manual: la release la firma una persona.
+    It publishes nothing to nuget.org or GitHub without -Publish. The in-game
+    checklist (GTABridge.Smoke) is still manual: a person signs off the release.
 
 .PARAMETER Version
-    Version de la release, sin el prefijo "v" (p. ej. 1.0.0). Se pasa a MSBuild como
-    -p:Version, asi que el banner y el log diran esa version.
+    Version of the release, without the "v" prefix (e.g. 1.0.0). It is passed to MSBuild
+    as -p:Version, so the banner and the log will show that version.
 
 .PARAMETER Configuration
-    Debug o Release. Por defecto Release.
+    Debug or Release. Release by default.
 
 .PARAMETER SkipTests
-    No ejecuta los tests (solo para reempaquetar una release ya validada).
+    Does not run the tests (only to repackage an already validated release).
 
 .PARAMETER Tag
-    Crea el tag anotado v<Version> en el commit actual.
+    Creates the annotated tag v<Version> on the current commit.
 
 .PARAMETER Publish
-    Con -Tag, ademas crea el borrador de release en GitHub con "gh" y adjunta los artefactos.
-    Con -Update, reemplaza los assets del release existente.
+    With -Tag, also creates the draft release on GitHub with "gh" and attaches the artifacts.
+    With -Update, replaces the assets of the existing release.
 
 .PARAMETER Update
-    Actualiza los assets de un tag/release que ya existe. No crea tags. Pensado para
-    corregir la composicion de un release ya publicado sin cambiar la version.
+    Updates the assets of an existing tag/release. Does not create tags. Meant to
+    fix the composition of an already published release without changing the version.
 
 .EXAMPLE
     .\release.ps1 -Version 1.0.0
@@ -58,10 +58,10 @@ param(
     [switch]$Publish,
     [switch]$Update,
 
-    # Rama desde la que se permite publicar.
+    # Branch the release may be published from.
     [string]$Branch = "master",
 
-    # Carpeta de artefactos (relativa a la raiz del repo).
+    # Artifacts folder (relative to the repo root).
     [string]$Output = "artifacts"
 )
 
@@ -82,81 +82,81 @@ function Fail([string]$text) {
 try {
     # ---------------------------------------------------------------- version
     if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z\.\-]+)?$') {
-        Fail "Version '$Version' no parece una version (se espera X.Y.Z o X.Y.Z-sufijo)."
+        Fail "Version '$Version' does not look like a version (expected X.Y.Z or X.Y.Z-suffix)."
     }
     if ($Version.StartsWith("v")) {
-        Fail "La version va sin 'v'. El tag se crea como v$Version."
+        Fail "The version goes without the 'v'. The tag is created as v$Version."
     }
 
     $tagName = "v$Version"
     $versionArg = "-p:Version=$Version"
 
     # ------------------------------------------------------------------- git
-    Step "Estado del repositorio"
+    Step "Repository status"
     $branchNow = (git rev-parse --abbrev-ref HEAD).Trim()
     if ($branchNow -ne $Branch) {
-        Fail "Estas en '$branchNow'; una release se corta desde '$Branch'."
+        Fail "You are on '$branchNow'; a release is cut from '$Branch'."
     }
 
     $dirty = git status --porcelain
     if ($dirty) {
         Write-Host $dirty
-        Fail "Hay cambios sin commitear: la release tiene que salir de un arbol limpio."
+        Fail "There are uncommitted changes: the release must come from a clean tree."
     }
 
     if ($Update) {
         if ($Tag) {
-            Fail "-Update reemplaza los assets de un release existente; no combines con -Tag."
+            Fail "-Update replaces the assets of an existing release; do not combine it with -Tag."
         }
         if (-not (git rev-parse --verify --quiet "refs/tags/$tagName")) {
-            Fail "El tag $tagName no existe: -Update solo actualiza un release ya publicado."
+            Fail "Tag $tagName does not exist: -Update only updates an already published release."
         }
         if ($Publish -and -not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            Fail "gh no esta instalado: no se puede actualizar el release $tagName."
+            Fail "gh is not installed: cannot update release $tagName."
         }
         if ($Publish) {
             gh release view $tagName *> $null
-            if ($LASTEXITCODE -ne 0) { Fail "No existe el release $tagName en GitHub." }
+            if ($LASTEXITCODE -ne 0) { Fail "Release $tagName does not exist on GitHub." }
         }
     }
     elseif (git rev-parse --verify --quiet "refs/tags/$tagName") {
-        Fail "El tag $tagName ya existe. Usa -Update para reemplazar los assets de ese release."
+        Fail "Tag $tagName already exists. Use -Update to replace the assets of that release."
     }
 
     $head = (git rev-parse --short HEAD).Trim()
-    Write-Host "  rama $branchNow @ $head"
+    Write-Host "  branch $branchNow @ $head"
 
     # ----------------------------------------------------------------- tests
     if (-not $SkipTests) {
         Step "Tests (GTABridge.Tests)"
         dotnet test "GTABridge.Tests\GTABridge.Tests.csproj" -c $Configuration --nologo
-        if ($LASTEXITCODE -ne 0) { Fail "Los tests fallaron: no se publica una release rota." }
+        if ($LASTEXITCODE -ne 0) { Fail "The tests failed: a broken release is not published." }
     }
     else {
-        Write-Host "  (tests omitidos con -SkipTests)" -ForegroundColor Yellow
+        Write-Host "  (tests skipped with -SkipTests)" -ForegroundColor Yellow
     }
 
-    # ---------------------------------------------------------------- salida
+    # ------------------------------------------------------------------- output
     $outDir = Join-Path $root $Output
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
     # ----------------------------------------------------------------- studio
-    # El release del SDK lleva siempre el Studio de la version actual del .csproj.
+    # The SDK release always ships the Studio of the current .csproj version.
     Step "GTABridge Studio"
     & "$root\pack-studio.ps1" -Configuration $Configuration -Output $Output
-    if ($LASTEXITCODE -ne 0) { Fail "pack-studio.ps1 fallo." }
+    if ($LASTEXITCODE -ne 0) { Fail "pack-studio.ps1 failed." }
     [xml]$studioProject = Get-Content (Join-Path $root "tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj")
     $studioVersion = ($studioProject.Project.PropertyGroup | Where-Object { $_.Version } |
         Select-Object -First 1).Version
-    if (-not $studioVersion) { Fail "El .csproj de Studio no declara <Version>." }
+    if (-not $studioVersion) { Fail "The Studio .csproj does not declare <Version>." }
     $studioZip = Join-Path $outDir "GTABridge.Studio-$studioVersion.zip"
     if (-not (Test-Path $studioZip)) {
-        Fail "No se genero GTABridge.Studio-$studioVersion.zip; el release saldria sin Studio."
+        Fail "GTABridge.Studio-$studioVersion.zip was not generated; the release would ship without Studio."
     }
     Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $studioZip -Leaf), ((Get-Item $studioZip).Length / 1KB))
 
     # ----------------------------------------------------------------- loader
-    Step "Loader precompilado"
+    Step "Prebuilt loader"
     $prebuiltLoader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
     $builtLoader = @(
         (Join-Path $root "GTABridgeLoader\bin\$Configuration\GTABridgeLoader.asi"),
@@ -168,21 +168,21 @@ try {
         Write-Host "  $builtLoader -> prebuilt"
     }
     if (-not (Test-Path $prebuiltLoader)) {
-        Fail "Falta GTABridgeLoader\prebuilt\GTABridgeLoader.asi: el paquete y el zip saldrian sin loader. Compilalo con MSBuild (docs/build.md) o deja una copia valida en prebuilt."
+        Fail "Missing GTABridgeLoader\prebuilt\GTABridgeLoader.asi: the package and the zip would ship without the loader. Build it with MSBuild (docs/build.md) or leave a valid copy in prebuilt."
     }
     Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $prebuiltLoader -Leaf), ((Get-Item $prebuiltLoader).Length / 1KB))
 
     # ----------------------------------------------------------------- pack
-    Step "Paquetes NuGet"
+    Step "NuGet packages"
     & "$root\pack.ps1" -Configuration $Configuration -Output $Output -Version $Version
-    if ($LASTEXITCODE -ne 0) { Fail "pack.ps1 fallo." }
+    if ($LASTEXITCODE -ne 0) { Fail "pack.ps1 failed." }
 
-    # --------------------------------------------------------- zip instalable
-    Step "Zip instalable (jugador)"
-    # El runtime se compila una vez mas con la version final para que el banner y el
-    # FileVersion del zip coincidan con los del paquete.
+    # --------------------------------------------------------- installable zip
+    Step "Installable zip (player)"
+    # The runtime is built once more with the final version so the banner and the
+    # FileVersion in the zip match those of the package.
     dotnet build "GTABridge\GTABridge.csproj" -c $Configuration $versionArg --nologo -v:minimal
-    if ($LASTEXITCODE -ne 0) { Fail "dotnet build (runtime) fallo." }
+    if ($LASTEXITCODE -ne 0) { Fail "dotnet build (runtime) failed." }
 
     $binDir = Join-Path $root "GTABridge\bin\$Configuration"
     $stage = Join-Path $outDir "runtime-$Version"
@@ -190,7 +190,7 @@ try {
     $stagePlugins = Join-Path $stage "GTABridge"
     New-Item -ItemType Directory -Force -Path $stagePlugins | Out-Null
 
-    # Lo que el jugador copia a <juego>\GTABridge\: el runtime completo, sin .pdb.
+    # What the player copies to <game>\GTABridge\: the full runtime, without .pdb.
     $runtimeFiles = @(
         "GTABridge.dll", "GTABridge.dll.config",
         "EasyHook.dll", "EasyHook32.dll", "EasyHook32Svc.exe", "EasyLoad32.dll",
@@ -199,17 +199,17 @@ try {
     )
     foreach ($name in $runtimeFiles) {
         $source = Join-Path $binDir $name
-        if (-not (Test-Path $source)) { Fail "Falta $name en $binDir; el zip saldria incompleto." }
+        if (-not (Test-Path $source)) { Fail "Missing $name in $binDir; the zip would be incomplete." }
         Copy-Item $source (Join-Path $stagePlugins $name)
     }
 
-    # El loader va a la raiz del juego y el runtime en GTABridge\. Cero mods de fabrica:
-    # el zip no lleva ni el smoke ni los proyectos de prueba del repositorio.
+    # The loader goes to the game root and the runtime in GTABridge\. Zero factory mods:
+    # the zip carries neither the smoke nor the test projects of the repository.
     $prebuiltLoader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
-    if (-not (Test-Path $prebuiltLoader)) { Fail "Falta $prebuiltLoader." }
+    if (-not (Test-Path $prebuiltLoader)) { Fail "Missing $prebuiltLoader." }
     Copy-Item $prebuiltLoader (Join-Path $stage "GTABridgeLoader.asi")
 
-    # Avisos legales y README dentro de la carpeta del runtime (MIT y terceros).
+    # Legal notices and README inside the runtime folder (MIT and third parties).
     foreach ($doc in @("LICENSE", "THIRD-PARTY.md", "README.md")) {
         $source = Join-Path $root $doc
         if (Test-Path $source) { Copy-Item $source (Join-Path $stagePlugins $doc) }
@@ -217,7 +217,7 @@ try {
 
     $mods = @(Get-ChildItem $stage -Recurse -File -Filter "*.net.dll")
     if ($mods.Count -gt 0) {
-        Fail ("El zip no debe llevar mods de fabrica: " + (($mods | ForEach-Object { $_.Name }) -join ", "))
+        Fail ("The zip must not carry factory mods: " + (($mods | ForEach-Object { $_.Name }) -join ", "))
     }
 
     $loaderAsset = Join-Path $outDir "GTABridgeLoader.asi"
@@ -228,7 +228,7 @@ try {
     $zip = Join-Path $outDir "GTABridge.VC-$Version.zip"
     if (Test-Path $zip) { Remove-Item $zip -Force }
 
-    # Zip con separadores '/' (no '\'): Windows Explorer, 7-Zip y Linux/macOS lo leen igual.
+    # Zip with '/' separators (not '\'): Windows Explorer, 7-Zip and Linux/macOS read it the same.
     $zipStream = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($file in Get-ChildItem $stage -Recurse -File) {
@@ -241,8 +241,8 @@ try {
     }
     Remove-Item $stage -Recurse -Force
 
-    # Comprobacion del contrato del zip: loader en la raiz, runtime en GTABridge\ y
-    # ni un solo plugin de fabrica.
+    # Check of the zip contract: loader at the root, runtime in GTABridge\ and
+    # not a single factory plugin.
     $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
     try {
         $entries = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
@@ -256,10 +256,10 @@ try {
             "GTABridge/LICENSE",
             "GTABridge/THIRD-PARTY.md"
         )) {
-            if ($entries -notcontains $required) { Fail "El zip no contiene $required." }
+            if ($entries -notcontains $required) { Fail "The zip does not contain $required." }
         }
         $unexpected = @($entries | Where-Object { $_ -like "*.net.dll" })
-        if ($unexpected.Count -gt 0) { Fail ("El zip contiene mods: " + ($unexpected -join ", ")) }
+        if ($unexpected.Count -gt 0) { Fail ("The zip contains mods: " + ($unexpected -join ", ")) }
     }
     finally {
         $archive.Dispose()
@@ -270,29 +270,29 @@ try {
     if ($Tag) {
         Step "Tag $tagName"
         git tag -a $tagName -m "GTABridge $Version"
-        if ($LASTEXITCODE -ne 0) { Fail "git tag fallo." }
-        Write-Host "  creado $tagName (se publica con -Publish o con: git push origin $tagName)"
+        if ($LASTEXITCODE -ne 0) { Fail "git tag failed." }
+        Write-Host "  created $tagName (published with -Publish or with: git push origin $tagName)"
     }
 
     # -------------------------------------------------------------- publish
     if ($Publish) {
-        if (-not $Update -and -not $Tag) { Fail "-Publish necesita -Tag (o -Update para un release existente)." }
+        if (-not $Update -and -not $Tag) { Fail "-Publish needs -Tag (or -Update for an existing release)." }
 
-        Step "Push del tag"
+        Step "Push of the tag"
         if (-not $Update) {
             git push origin $tagName
-            if ($LASTEXITCODE -ne 0) { Fail "git push del tag fallo." }
+            if ($LASTEXITCODE -ne 0) { Fail "git push of the tag failed." }
         }
         else {
-            Write-Host "  (-Update: el tag $tagName ya existe; no se toca)"
+            Write-Host "  (-Update: tag $tagName already exists; it is not touched)"
         }
 
-        Step "Release en GitHub"
+        Step "GitHub release"
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            Fail "gh no esta instalado: crea el release a mano y adjunta $zip, Studio y el loader."
+            Fail "gh is not installed: create the release by hand and attach $zip, Studio and the loader."
         }
         if (-not $env:GH_TOKEN -and -not (gh auth status 2>$null)) {
-            Fail "gh no esta autenticado (gh auth login o GH_TOKEN)."
+            Fail "gh is not authenticated (gh auth login or GH_TOKEN)."
         }
 
         $assets = @()
@@ -305,27 +305,27 @@ try {
 
         if ($Update) {
             gh release upload $tagName $assets --clobber
-            if ($LASTEXITCODE -ne 0) { Fail "gh release upload fallo." }
+            if ($LASTEXITCODE -ne 0) { Fail "gh release upload failed." }
         }
         else {
             gh release create $tagName $assets --draft --title "GTABridge $Version" --generate-notes
-            if ($LASTEXITCODE -ne 0) { Fail "gh release create fallo." }
+            if ($LASTEXITCODE -ne 0) { Fail "gh release create failed." }
         }
     }
 
-    Step "Hecho"
+    Step "Done"
     Write-Host "  version  $Version"
-    Write-Host "  artefactos en $outDir"
+    Write-Host "  artifacts in $outDir"
     Write-Host "  zip      $(Split-Path $zip -Leaf)  (GTABridgeLoader.asi + GTABridge\)"
     Write-Host "  studio   $(Split-Path $studioZip -Leaf)"
     Write-Host "  loader   $(Split-Path $loaderAsset -Leaf)"
     Write-Host ""
-    Write-Host "  El zip no lleva mods: solo el loader y el runtime." -ForegroundColor Green
+    Write-Host "  The zip carries no mods: only the loader and the runtime." -ForegroundColor Green
     Write-Host ""
-    Write-Host "  Antes de publicar, en partida con un build de desarrollo (GTABRIDGE_SMOKE=1):" -ForegroundColor Yellow
-    Write-Host "    - GTABridge.Smoke escribe 'SMOKE OK' en logs\gtabridge-<fecha>.log"
-    Write-Host "    - guardar/cargar partida y entrar/salir de una cutscene (checklist manual)"
-    Write-Host "    - el smoke es una herramienta interna: no viaja en el zip del release"
+    Write-Host "  Before publishing, in game with a development build (GTABRIDGE_SMOKE=1):" -ForegroundColor Yellow
+    Write-Host "    - GTABridge.Smoke writes 'SMOKE OK' to logs\gtabridge-<date>.log"
+    Write-Host "    - save/load the game and enter/exit a cutscene (manual checklist)"
+    Write-Host "    - the smoke is an internal tool: it does not travel in the release zip"
 }
 finally {
     Pop-Location

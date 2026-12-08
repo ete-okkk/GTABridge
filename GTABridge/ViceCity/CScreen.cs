@@ -3,8 +3,8 @@ using System.Runtime.CompilerServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CScreen (Vice City 1.0 EN). No existe como clase en plugin-sdk VC; la resolución vive en
-    /// el global de RenderWare <c>RsGlobal</c> @ <b>0x9B48D8</b> (<c>RsGlobalType</c>).
+    /// CScreen (Vice City 1.0 EN). It does not exist as a class in plugin-sdk VC; the resolution lives in
+    /// the RenderWare global <c>RsGlobal</c> @ <b>0x9B48D8</b> (<c>RsGlobalType</c>).
     /// Layout (plugin-sdk rw/skeleton.h): <c>appName @0x0</c>, <c>maximumWidth @0x4</c>,
     /// <c>maximumHeight @0x8</c>, <c>screenWidth @0xC</c>, <c>screenHeight @0x10</c>,
     /// <c>maxFPS @0x14</c>, <c>quit @0x18</c>.

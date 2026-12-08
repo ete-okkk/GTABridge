@@ -4,13 +4,13 @@ using System.Runtime.CompilerServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CCam - instancia individual de cámara (Vice City 1.0 EN).
-    /// Parte de <see cref="CCamera"/> (m_asCams[3]).
-    /// Offsets verificados contra plugin-sdk (plugin_vc/game_vc/CCam.h).
+    /// CCam - individual camera instance (Vice City 1.0 EN).
+    /// Part of <see cref="CCamera"/> (m_asCams[3]).
+    /// Offsets verified against plugin-sdk (plugin_vc/game_vc/CCam.h).
     /// </summary>
     public class CCam
     {
-        /// <summary>sizeof(CCam) nativo.</summary>
+        /// <summary>native sizeof(CCam).</summary>
         public const int Size = 0x1CC;
 
         public int BaseAddress;
@@ -19,7 +19,7 @@ namespace GTABridge.ViceCity
 
         public CCam(int address) => BaseAddress = address;
 
-        // --- Banderas bool (byte) ---
+        // --- bool (byte) flags ---
         private const int m_bBelowMinDistOffset = 0x0;
         private const int m_bBehindPlayerDesiredOffset = 0x1;
         private const int m_bCamLookingAtVectorOffset = 0x2;
@@ -97,7 +97,7 @@ namespace GTABridge.ViceCity
         private const int m_fMinRealGroundDistOffset = 0xF4;
         private const int m_fTargetCloseInDistOffset = 0xF8;
 
-        // --- Vectores ---
+        // --- Vectors ---
         private const int m_vecSourceSpeedOverOneFrameOffset = 0xFC;
         private const int m_vecTargetSpeedOverOneFrameOffset = 0x108;
         private const int m_vecUpOverOneFrameOffset = 0x114;
@@ -120,9 +120,9 @@ namespace GTABridge.ViceCity
         private const int m_pLastPedLookedAtOffset = 0x1C4;
         private const int m_bFirstPersonRunAboutActiveOffset = 0x1C8;
 
-        // --- Propiedades ---
+        // --- Properties ---
 
-        /// <summary>Modo de cámara actual (eCamMode).</summary>
+        /// <summary>Current camera mode (eCamMode).</summary>
         public short CamMode
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -131,7 +131,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_nCamModeOffset, value);
         }
 
-        /// <summary>Tiempo en que el modo termina.</summary>
+        /// <summary>Time at which the mode ends.</summary>
         public uint FinishTime
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -188,7 +188,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fVerticalAngleOffset, value);
         }
 
-        /// <summary>Vector "front" (dirección de vista).</summary>
+        /// <summary>Vector "front" (view direction).</summary>
         public CVector Front
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -197,7 +197,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteVector(BaseAddress + m_vecFrontOffset, value);
         }
 
-        /// <summary>Vector "source" (posición de la cámara en el mundo).</summary>
+        /// <summary>Vector "source" (camera position in the world).</summary>
         public CVector Source
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -223,7 +223,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteVector(BaseAddress + m_vecUpOffset, value);
         }
 
-        /// <summary>Entidad objetivo de la cámara.</summary>
+        /// <summary>Camera target entity.</summary>
         public CEntity CamTargetEntity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

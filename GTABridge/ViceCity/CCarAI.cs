@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCarAI wrapper (Vice City 1.0 EN). Solo funciones estáticas (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CCarAI.h / meta.CCarAI.h).
-    /// </summary>
+    /// <summary>CCarAI wrapper (Vice City 1.0 EN). Static functions only (cdecl). Addresses verified against plugin-sdk (CCarAI.h / meta.CCarAI.h).</summary>
     public static class CCarAI
     {
         private const int AddAmbulanceOccupantsAddr = 0x419B90;

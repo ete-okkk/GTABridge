@@ -5,7 +5,7 @@ using System.Text;
 
 namespace GTABridge.Studio.Core
 {
-    /// <summary>Un ejemplo de la galeria: id estable, claves de texto y fuente C#.</summary>
+    /// <summary>A gallery sample: stable id, text keys and C# source.</summary>
     public sealed class SampleInfo
     {
         public SampleInfo(string id, string nameKey, string descriptionKey)
@@ -15,7 +15,7 @@ namespace GTABridge.Studio.Core
             DescriptionKey = descriptionKey;
         }
 
-        /// <summary>Identificador que viaja en <see cref="CreatePluginRequest.SampleId"/>.</summary>
+        /// <summary>Identifier that travels in <see cref="CreatePluginRequest.SampleId"/>.</summary>
         public string Id { get; }
 
         public string NameKey { get; }
@@ -24,11 +24,11 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Galeria de ejemplos de Studio (docs/studio.md §13, P2). Cada ejemplo escribe un
-    /// <c>Plugin.cs</c> distinto, minimo y compilable; no toca ningun otro fichero del proyecto.
-    /// "Vacio" tambien escribe su propio <c>Plugin.cs</c>, para no heredar la demo que trae la
-    /// plantilla publicada, y puede ser la base <c>Plugin</c> (<c>VCPlugin, IPlugin</c>) o
-    /// <c>Script</c> (corrutina). Los ejemplos de mision/vehiculo/HUD son siempre <c>Script</c>.
+    /// Studio samples gallery (docs/studio.md §13, P2). Each sample writes a different,
+    /// minimal and compilable <c>Plugin.cs</c>; it does not touch any other file in the project.
+    /// "Empty" also writes its own <c>Plugin.cs</c>, so it does not inherit the demo shipped by
+    /// the published template, and it can be based on <c>Plugin</c> (<c>VCPlugin, IPlugin</c>) or
+    /// <c>Script</c> (coroutine). The mission/vehicle/HUD samples are always <c>Script</c>.
     /// </summary>
     public static class Samples
     {
@@ -37,7 +37,7 @@ namespace GTABridge.Studio.Core
         public const string Vehicle = "vehicle";
         public const string Hud = "hud";
 
-        /// <summary>Nombre del fichero que genera la plantilla y que el ejemplo reescribe.</summary>
+        /// <summary>Name of the file the template generates and the sample rewrites.</summary>
         public const string FileName = "Plugin.cs";
 
         public static readonly IReadOnlyList<SampleInfo> All = new[]
@@ -62,13 +62,13 @@ namespace GTABridge.Studio.Core
             return false;
         }
 
-        /// <summary>Codigo del ejemplo con el namespace y el id ya puestos.</summary>
-        /// <param name="id">Id de <see cref="All"/>.</param>
-        /// <param name="projectName">Nombre del proyecto (namespace e Id).</param>
-        /// <param name="author">Autor del <c>[PluginInfo]</c>.</param>
+        /// <summary>Sample source with the namespace and the id already filled in.</summary>
+        /// <param name="id">Id from <see cref="All"/>.</param>
+        /// <param name="projectName">Project name (namespace and Id).</param>
+        /// <param name="author">Author of the <c>[PluginInfo]</c>.</param>
         /// <param name="baseKind">
-        /// Base del esqueleto cuando el ejemplo es <see cref="Empty"/>: <c>Plugin</c> o
-        /// <c>Script</c>. Los ejemplos de mision/vehiculo/HUD son siempre <c>Script</c>.
+        /// Base of the skeleton when the sample is <see cref="Empty"/>: <c>Plugin</c> or
+        /// <c>Script</c>. The mission/vehicle/HUD samples are always <c>Script</c>.
         /// </param>
         public static string Source(string id, string projectName, string author,
             PluginBaseKind baseKind = PluginBaseKind.Plugin)
@@ -105,11 +105,11 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Escribe el ejemplo en <c>&lt;proyecto&gt;\Plugin.cs</c> y devuelve la ruta. Siempre
-        /// reescribe el fichero, tambien para "vacio": la plantilla publicada puede traer una demo
-        /// y el proyecto tiene que quedarse con lo que el usuario eligio.
+        /// Writes the sample to <c>&lt;project&gt;\Plugin.cs</c> and returns the path. It always
+        /// rewrites the file, also for "empty": the published template may bring a demo
+        /// and the project has to keep whatever the user chose.
         /// </summary>
-        /// <param name="baseKind">Base del esqueleto cuando <paramref name="id"/> es <see cref="Empty"/>.</param>
+        /// <param name="baseKind">Base of the skeleton when <paramref name="id"/> is <see cref="Empty"/>.</param>
         public static string Write(string projectDirectory, string id, string projectName, string author,
             PluginBaseKind baseKind = PluginBaseKind.Plugin)
         {
@@ -296,8 +296,8 @@ namespace __NAMESPACE__
 }
 ";
 
-        /* Versiones inglesas: la UI de Studio es bilingüe y el código generado
-           debe seguir el idioma activo. Los identificadores de la API no cambian. */
+        /* English versions: Studio's UI is bilingual and the generated code
+           must follow the active language. API identifiers do not change. */
         private const string EmptySourceEn =
 @"using GTABridge;
 using GTABridge.ViceCity;

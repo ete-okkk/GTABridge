@@ -1,103 +1,103 @@
 # VCGlobalVarDemo
 
-Ejemplo mínimo de una **variable global propia** dentro del espacio de variables del
-`main.scm` de Vice City: la crea, la lee, responde a su valor y sobrevive a guardar y cargar
-la partida (sin ficheros propios).
+Minimal example of a **global variable of your own** inside the variable space of Vice City's
+`main.scm`: it creates it, reads it, responds to its value and survives saving and loading the game
+(without its own files).
 
-## Qué demuestra
+## What it demonstrates
 
-- **Crear**: la primera vez el slot está a cero y el mod escribe un *magic* en los 24 bits
-  altos (`0x47564200`, "GVB"). En ese momento la variable "existe".
-- **Leer**: cada frame relee el slot; al arrancar (partida nueva o save cargado) lo lee antes
-  de nada.
-- **Responder**: el valor es el progreso de una "misión" (0 a 3). Al llegar a 3 avisa de que
-  está completada; si al cargar ya vale 3, dice "la misión ya estaba completada" en vez de
-  ofrecerla otra vez.
-- **Persistir**: `CTheScripts::SaveAllScripts` guarda el espacio de variables entero en la
-  partida y `LoadAllScripts` lo restaura. No hay JSON, ni INI de estado, ni sidecar: el valor
-  viaja dentro del save del juego.
-- **No pisar al juego**: si el slot contiene algo que no es el magic, el mod lo marca como
-  *ocupado* y no escribe. Si el juego lo sobrescribe después, lo detecta en caliente y se
-  desactiva.
+- **Create**: the first time the slot is zero and the mod writes a *magic* in the top 24 bits
+  (`0x47564200`, "GVB"). At that point the variable "exists".
+- **Read**: every frame it re-reads the slot; on startup (new game or loaded save) it reads it
+  before anything else.
+- **Respond**: the value is the progress of a "mission" (0 to 3). When it reaches 3 it announces
+  that it is complete; if it is already 3 when loading, it says "the mission was already complete"
+  instead of offering it again.
+- **Persist**: `CTheScripts::SaveAllScripts` saves the whole variable space in the game save and
+  `LoadAllScripts` restores it. There is no JSON, no state INI, no sidecar: the value travels
+  inside the game's save.
+- **Not stepping on the game**: if the slot contains something that is not the magic, the mod marks
+  it as *busy* and does not write. If the game overwrites it later, it detects it live and
+  deactivates itself.
 
-## Teclas
+## Keys
 
-| Tecla | Acción |
+| Key | Action |
 |---|---|
-| **F5** | Leer y mostrar el valor actual (no escribe). |
-| **F11** | Avanzar la "misión" (0 → 1 → 2 → 3). |
-| **Shift+F11** | Reiniciar la variable a 0. |
+| **F5** | Reads and shows the current value (does not write). |
+| **F11** | Advances the "mission" (0 → 1 → 2 → 3). |
+| **Shift+F11** | Resets the variable to 0. |
 
-El arranque y cada tecla dejan una línea en el log `GTABridge\logs\gtabridge-*.log` con el
-slot, el offset y el valor.
+Startup and each key leave a line in the `GTABridge\logs\gtabridge-*.log` log with the slot, the
+offset and the value.
 
-## Compilar y desplegar
+## Build and deploy
 
 ```powershell
 dotnet build VCGlobalVarDemo\VCGlobalVarDemo.csproj -c Release
 ```
 
-Copia `VCGlobalVarDemo\bin\Release\VCGlobalVarDemo.net.dll` (y el `.pdb` si quieres) a la
-carpeta de plugins, por ejemplo:
+Copy `VCGlobalVarDemo\bin\Release\VCGlobalVarDemo.net.dll` (and the `.pdb` if you want) to the
+plugins folder, for example:
 
 ```text
 C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge\
 ```
 
-O, con `GameFolder` configurado en `local.props`:
+Or, with `GameFolder` configured in `local.props`:
 
 ```powershell
 dotnet build VCGlobalVarDemo\VCGlobalVarDemo.csproj -c Release -t:Deploy
 ```
 
-## Elegir el slot
+## Choosing the slot
 
-El índice es el mismo que el `$n` de Sanny; el offset en bytes es `n * 4`.
+The index is the same as Sanny's `$n`; the offset in bytes is `n * 4`.
 
-Sin `VCGlobalVarDemo.ini` usa el **primer global por encima del espacio original del juego**
-(`$8584` con un `main.scm` de 51.204 bytes de variables, `$12800` es el último). Ese rango es
-seguro porque el script original no puede referenciar índices mayores que
-`34336 / 4 - 1 = 8583`: su espacio de variables mide 34.336 bytes.
+Without `VCGlobalVarDemo.ini` it uses the **first global above the game's original space**
+(`$8584` with a `main.scm` of 51,204 bytes of variables, `$12800` is the last one). That range is
+safe because the original script cannot reference indices greater than
+`34336 / 4 - 1 = 8583`: its variable space measures 34,336 bytes.
 
-Para forzar otro slot, crea `VCGlobalVarDemo.ini` junto al `.net.dll`:
+To force another slot, create `VCGlobalVarDemo.ini` next to the `.net.dll`:
 
 ```ini
 ; 0 o ausente = automatico
 slot=8584
 ```
 
-Con el `main.scm` **original** (34.336 bytes de variables) no hay hueco por encima del juego:
-el mod avisa por el log y usa el último global, que puede ser una variable del juego. Ahí lo
-limpio es declarar la variable en el `main.scm` (Sanny) y compilar; el mod no puede crear
-espacio nuevo en un `main.scm` ya compilado.
+With the **original** `main.scm` (34,336 bytes of variables) there is no gap above the game: the
+mod warns in the log and uses the last global, which may be a game variable. There the clean
+thing is to declare the variable in `main.scm` (Sanny) and compile; the mod cannot create new
+space in an already compiled `main.scm`.
 
-## Slots concretos ($300, $301, $302, $303…)
+## Specific slots ($300, $301, $302, $303…)
 
-Un slot no se crea: el array de variables lo fija el `main.scm` y `$n` existe siempre en el
-offset `n * 4`. Elegir `$300` es **reclamar** ese hueco, igual que
-`SCM.bind({ MI_VAR: 300 })` en CLEO Redux: no reserva nada, solo le pone nombre.
+A slot is not created: the variable array is fixed by `main.scm` and `$n` always exists at offset
+`n * 4`. Choosing `$300` is **claiming** that gap, just like `SCM.bind({ MI_VAR: 300 })` in CLEO
+Redux: it reserves nothing, it only gives it a name.
 
-- En el `main.scm` original de VC el juego asigna `$2..$8583`; `$300`–`$303` son casi seguro
-  variables del juego. No las uses ahí.
-- En un `main.scm` propio (como el de 51.204 bytes de este ejemplo) puedes usar slots bajos
-  que ese script no referencie, pero es una propiedad de ese `main.scm`, no una garantía: los
-  scripts de misión originales también comparten el mismo array.
-- La opción sin tocar el `main.scm` es el arena por encima de `$8583`, que es lo que usa el mod.
+- In VC's original `main.scm` the game assigns `$2..$8583`; `$300`–`$303` are almost certainly
+  game variables. Do not use them there.
+- In your own `main.scm` (like the 51,204-byte one in this example) you can use low slots that
+  script does not reference, but that is a property of that `main.scm`, not a guarantee: the
+  original mission scripts also share the same array.
+- The option without touching `main.scm` is the area above `$8583`, which is what the mod uses.
 
-Para leerlas por nombre, el helper del SDK (`GTABridge.Gameplay.ScriptGlobals`) ya hace el
-`* 4`, la validación de rango y el registro de slots reclamados:
+To read them by name, the SDK helper (`GTABridge.Gameplay.ScriptGlobals`) already does the
+`* 4`, the range validation and the registry of claimed slots:
 
 ```csharp
 private static readonly ScriptBindings Vars = ScriptGlobals.Bind("MiMod")
     .Add("stage", 300)
     .Add("flag_a", 301);
 
-// $n -> offset n * 4, con validación en cada acceso
+// $n -> offset n * 4, with validation on every access
 Vars["stage"].Value = 2;
 int stage = Vars["stage"].Value;
 ```
 
-O una propiedad por slot, si prefieres el acceso directo:
+Or one property per slot, if you prefer direct access:
 
 ```csharp
 private static int MissionStage
@@ -107,36 +107,35 @@ private static int MissionStage
 }
 ```
 
-Documentado en `docs/comandos-gameplay.md` §5.16.
+Documented in `docs/comandos-gameplay.md` §5.16.
 
-## Verificado en partida
+## Verified in a game session
 
-2026-12-06, log `gtabridge-2026-12-06_221644.log`: `$8584` creada a las 22:16:49, **F11**
-hasta 3, guardado a las 22:17:13 y cargado a las 22:17:18 con "cargada con valor 3". El save
-guarda `0x47564203` en el slot (magic + 3).
+2026-12-06, log `gtabridge-2026-12-06_221644.log`: `$8584` created at 22:16:49, **F11** up to 3,
+saved at 22:17:13 and loaded at 22:17:18 with "cargada con valor 3". The save stores `0x47564203`
+in the slot (magic + 3).
 
 
-## Prueba de persistencia (la que cierra el ejemplo)
+## Persistence test (the one that closes the example)
 
-1. Carga una partida (o empieza una nueva). Debe salir "Variable propia creada: $8584" o
-   "Variable propia $8584 = N/3".
-2. Pulsa **F11** tres veces: 1/3, 2/3 y "MISIÓN COMPLETADA".
-3. Guarda con el menú del juego (no hace falta que sea autoguardado).
-4. Vuelve al menú principal y carga la misma partida (o cierra el juego y vuelve a entrar).
-5. Debe salir "La misión ya estaba completada ($8584 = 3)." Pulsa **F5** para confirmar.
-6. **Shift+F11** la deja a 0 y vuelve a empezar.
+1. Load a save (or start a new one). It should print "Custom variable created: $8584" or
+   "Custom variable $8584 = N/3".
+2. Press **F11** three times: 1/3, 2/3 and "MISSION COMPLETE".
+3. Save with the game menu (it does not have to be an autosave).
+4. Go back to the main menu and load the same save (or close the game and come back in).
+5. It should print "The mission was already completed ($8584 = 3)." Press **F5** to confirm.
+6. **Shift+F11** sets it back to 0 and starts over.
 
-Si en el paso 5 sale "Variable propia creada" otra vez, el valor no estaba entrando en el
-save: revisa que el slot sea el mismo (mira el log de las dos sesiones) y que la partida se
-haya guardado de verdad.
+If in step 5 "Variable propia creada" appears again, the value was not making it into the save:
+check that the slot is the same (look at the log of both sessions) and that the game was actually
+saved.
 
-## Dónde está el código
+## Where the code is
 
-- `GlobalVariable.cs`: la variable (magic, detección de ocupado/perdido y lectura del INI). El
-  acceso al slot y las validaciones de rango los pone el SDK
-  (`GTABridge.Gameplay.ScriptGlobals`), no el demo.
-- `GlobalVarDemoScript.cs`: el `Script` con el bucle de teclas y las respuestas.
+- `GlobalVariable.cs`: the variable (magic, busy/lost detection and INI reading). Slot access and
+  range validations are provided by the SDK (`GTABridge.Gameplay.ScriptGlobals`), not by the demo.
+- `GlobalVarDemoScript.cs`: the `Script` with the key loop and the responses.
 
-La variable se lee en `Main`, **no** en `OnRestart`: al cargar, `RestartGame` se dispara antes
-de que `LoadAllScripts` restaure el espacio de variables, así que `OnRestart` vería el save
-todavía sin cargar. `Main` empieza en el frame siguiente, ya con los valores restaurados.
+The variable is read in `Main`, **not** in `OnRestart`: when loading, `RestartGame` fires before
+`LoadAllScripts` restores the variable space, so `OnRestart` would see the save still not loaded.
+`Main` starts on the next frame, with the values already restored.

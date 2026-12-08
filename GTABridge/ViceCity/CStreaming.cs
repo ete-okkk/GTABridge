@@ -5,14 +5,14 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CStreaming wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CStreaming.h/.cpp) y contra el desensamblado
-    /// (<c>LoadAllRequestedModels</c> 0x40B5F0 usa la base 0x94DDD0 con stride 0x14 para
+    /// CStreaming wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Addresses verified against plugin-sdk (CStreaming.h/.cpp) and against the disassembly
+    /// (<c>LoadAllRequestedModels</c> 0x40B5F0 uses base 0x94DDD0 with stride 0x14 for
     /// <c>ms_aInfoForModel</c>).
     /// </summary>
     public static class CStreaming
     {
-        #region Variables globales
+        #region Global variables
         public const int LoadingBigModelAddress = 0x6F7759;      // bool  ms_bLoadingBigModel
         public const int ImageOffsetsAddress = 0x7D1530;         // int[6] ms_imageOffsets
         public const int VehiclesLoadedAddress = 0x860F38;       // int[2] ms_vehiclesLoaded
@@ -20,7 +20,7 @@ namespace GTABridge.ViceCity
         public const int StreamingBufferAddress = 0x94B840;      // char*& ms_pStreamingBuffer
         public const int ChannelErrorAddress = 0x94DB60;         // int ms_channelError
         public const int LastImageReadAddress = 0x94DBE4;        // int ms_lastImageRead
-        /// <summary>CStreamingInfo* ms_aInfoForModel (array directo, stride 0x14) @ 0x94DDD0.</summary>
+        /// <summary>CStreamingInfo* ms_aInfoForModel (direct array, stride 0x14) @ 0x94DDD0.</summary>
         public const int InfoForModelAddress = 0x94DDD0;
         public const int NumModelsRequestedAddress = 0x975354;   // int ms_numModelsRequested
         public const int ImageSizeAddress = 0x978578;            // int ms_imageSize
@@ -125,18 +125,18 @@ namespace GTABridge.ViceCity
         public static int GetVehiclesLoaded(int i) => Memory.ReadInt32(VehiclesLoadedAddress + i * 4);
         public static bool GetPedFromGroupLoaded(int i) => Memory.Read1bBool(PedGroupLoadedAddress + i);
 
-        /// <summary>Devuelve el <c>CStreamingInfo</c> de un modelo (array directo 0x94DDD0, stride 0x14).</summary>
+        /// <summary>Returns the <c>CStreamingInfo</c> of a model (direct array 0x94DDD0, stride 0x14).</summary>
         public static CStreamingInfo GetInfoForModel(int modelID)
             => new CStreamingInfo(InfoForModelAddress + modelID * (int)CStreamingInfo._Size);
         #endregion
 
-        #region Implementadas en C# (no llaman a nativo)
-        /// <summary>CStreaming::HasModelLoaded — lee m_nLoadState == LOADSTATE_LOADED.</summary>
+        #region Implemented in C# (do not call native)
+        /// <summary>CStreaming::HasModelLoaded — reads m_nLoadState == LOADSTATE_LOADED.</summary>
         public static bool HasModelLoaded(int modelIndex)
             => GetInfoForModel(modelIndex).LoadState == StreamingLoadState.Loaded;
         #endregion
 
-        #region Delegados
+        #region Delegates
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -184,7 +184,7 @@ namespace GTABridge.ViceCity
         private delegate sbyte _IntStrIntSByteFn(int a, [MarshalAs(UnmanagedType.LPStr)] string name, int flags);
         #endregion
 
-        #region Métodos
+        #region Methods
         public static void AddModelsToRequestList(ref CVector pos, uint streamingFlags) => Memory.CallFunction<_VecUIntVoidFn>(0x40EA10)(ref pos, streamingFlags);
         public static bool AddToLoadedVehiclesList(int modelIndex) => Memory.CallFunction<_IntBoolFn>(0x408B40)(modelIndex);
         public static bool AreAnimsUsedByRequestedModels(int animFileIndex) => Memory.CallFunction<_IntBoolFn>(0x40C9C0)(animFileIndex);

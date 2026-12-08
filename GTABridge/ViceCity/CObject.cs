@@ -4,21 +4,17 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CObject wrapper (Vice City 1.0 EN). Extiende CPhysical. Size: 0x194.
-    /// Offsets verificados contra plugin-sdk (CObject.h) y direcciones de
-    /// métodos contra CObject.cpp (10en).
-    /// </summary>
+    /// <summary>CObject wrapper (Vice City 1.0 EN). Extends CPhysical. Size: 0x194. Offsets verified against plugin-sdk (CObject.h) and method addresses against CObject.cpp (10en).</summary>
     public class CObject : CPhysical
     {
         public CObject(IntPtr address) : base(address) { }
 
         public CObject(int address) : base((IntPtr)address) { }
 
-        /// <summary>Dirección del contador global nNoTempObjects.</summary>
+        /// <summary>Address of the global nNoTempObjects counter.</summary>
         private const int nNoTempObjectsAddr = 0xA10A64;
 
-        // --- Direcciones de métodos (VC 1.0 EN) ---
+        // --- Method addresses (VC 1.0 EN) ---
         private const int InitAddr = 0x4E3E50;
         private const int CanBeDeletedAddr = 0x4E3E20;
         private const int ObjectDamageAddr = 0x4E0990;
@@ -49,7 +45,7 @@ namespace GTABridge.ViceCity
         private static readonly _VoidFn _DeleteAllTempObjects = Memory.CallFunction<_VoidFn>(DeleteAllTempObjectsAddr);
         private static readonly _VectorFloatFn _DeleteAllTempObjectsInArea = Memory.CallFunction<_VectorFloatFn>(DeleteAllTempObjectsInAreaAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_matDummyInitialOffset = 0x120;      // CMatrix
         private const int m_fAttachForceOffset = 0x168;
         private const int m_nObjectTypeOffset = 0x16C;
@@ -67,7 +63,7 @@ namespace GTABridge.ViceCity
         private const int m_pContactPhysicalOffset = 0x18C;
         private const int m_nCarColorOffset = 0x190;            // byte[2]
 
-        /// <summary>Contador global de objetos temporales.</summary>
+        /// <summary>Global count of temporary objects.</summary>
         public static byte NoTempObjects
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -76,7 +72,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(nNoTempObjectsAddr, value);
         }
 
-        /// <summary>Tipo de objeto (eObjectType).</summary>
+        /// <summary>Object type (eObjectType).</summary>
         public eObjectType ObjectType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -85,7 +81,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nObjectTypeOffset, (byte)value);
         }
 
-        /// <summary>Fuerza de adherencia.</summary>
+        /// <summary>Attachment force.</summary>
         public float AttachForce
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -94,7 +90,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fAttachForceOffset, value);
         }
 
-        /// <summary>Byte 0 de las banderas del objeto.</summary>
+        /// <summary>Byte 0 of the object flags.</summary>
         public byte ObjectFlags
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -103,7 +99,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nObjectFlagsOffset, value);
         }
 
-        // --- Helpers de bits (byte 0) ---
+        // --- Bit helpers (byte 0) ---
         public bool IsPickupObject
         {
             get => (ObjectFlags & (1 << 0)) != 0;
@@ -152,7 +148,7 @@ namespace GTABridge.ViceCity
             ObjectFlags = f;
         }
 
-        /// <summary>Valor de bonus (para pickups).</summary>
+        /// <summary>Bonus value (for pickups).</summary>
         public byte BonusValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -161,7 +157,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nBonusValueOffset, value);
         }
 
-        /// <summary>Valor de coste.</summary>
+        /// <summary>Cost value.</summary>
         public ushort CostValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -170,7 +166,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt16(BaseAddress + m_wCostValueOffset, value);
         }
 
-        /// <summary>Multiplicador de daño.</summary>
+        /// <summary>Damage multiplier.</summary>
         public float DamageMultiplier
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -179,7 +175,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fDamageMultiplierOffset, value);
         }
 
-        /// <summary>Tipo de daño de colisión.</summary>
+        /// <summary>Collision damage type.</summary>
         public byte CollisionDamageType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -188,7 +184,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_CollisionDamageTypeOffset, value);
         }
 
-        /// <summary>Tipo de colisión especial.</summary>
+        /// <summary>Special collision type.</summary>
         public byte SpecialCollisionType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -197,7 +193,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nSpecialCollisionTypeOffset, value);
         }
 
-        /// <summary>La cámara evita este objeto.</summary>
+        /// <summary>The camera avoids this object.</summary>
         public bool CameraAvoids
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -206,7 +202,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bCameraAvoidsOffset, value);
         }
 
-        /// <summary>Puntuación de rebote.</summary>
+        /// <summary>Bounce score.</summary>
         public byte BounceScore
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -215,7 +211,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nBounceScoreOffset, value);
         }
 
-        /// <summary>Temporizador del objeto (ms).</summary>
+        /// <summary>Object timer (ms).</summary>
         public int ObjectTimer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -224,7 +220,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_dwObjectTimerOffset, value);
         }
 
-        /// <summary>ID del modelo referenciado.</summary>
+        /// <summary>ID of the referenced model.</summary>
         public short RefModelId
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -233,21 +229,21 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_wRefModelIdOffset, value);
         }
 
-        /// <summary>Superficie inicial.</summary>
+        /// <summary>Initial surface.</summary>
         public CEntity InitialSurface
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => new CEntity((IntPtr)Memory.ReadInt32(BaseAddress + m_pInitialSurfaceOffset));
         }
 
-        /// <summary>Entidad física de contacto.</summary>
+        /// <summary>Physical contact entity.</summary>
         public CPhysical ContactPhysical
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => new CPhysical((IntPtr)Memory.ReadInt32(BaseAddress + m_pContactPhysicalOffset));
         }
 
-        /// <summary>Color de coche 1 (para componentes de vehículo).</summary>
+        /// <summary>Car colour 1 (for vehicle components).</summary>
         public byte CarColor1
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -256,7 +252,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nCarColorOffset, value);
         }
 
-        /// <summary>Color de coche 2.</summary>
+        /// <summary>Car colour 2.</summary>
         public byte CarColor2
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -265,31 +261,31 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nCarColorOffset + 1, value);
         }
 
-        // --- Métodos ---
+        // --- Methods ---
 
-        /// <summary>Inicializa el objeto (tras crearlo).</summary>
+        /// <summary>Initialises the object (after creating it).</summary>
         public void Init() => _Init((IntPtr)BaseAddress);
 
-        /// <summary>¿Se puede borrar el objeto?</summary>
+        /// <summary>Can the object be deleted?</summary>
         public bool CanBeDeleted() => _CanBeDeleted((IntPtr)BaseAddress);
 
-        /// <summary>Aplica daño al objeto.</summary>
+        /// <summary>Applies damage to the object.</summary>
         public void ObjectDamage(float damage) => _ObjectDamage((IntPtr)BaseAddress, damage);
 
-        /// <summary>Referencia la info del modelo (incrementa ref count).</summary>
+        /// <summary>References the model info (increments the ref count).</summary>
         public void RefModelInfo(int modelIndex) => _RefModelInfo((IntPtr)BaseAddress, modelIndex);
 
-        /// <summary>Borra todos los objetos de misión.</summary>
+        /// <summary>Deletes all mission objects.</summary>
         public static void DeleteAllMissionObjects() => _DeleteAllMissionObjects();
 
-        /// <summary>Borra todos los objetos temporales.</summary>
+        /// <summary>Deletes all temporary objects.</summary>
         public static void DeleteAllTempObjects() => _DeleteAllTempObjects();
 
-        /// <summary>Borra todos los objetos temporales en un área.</summary>
+        /// <summary>Deletes all temporary objects in an area.</summary>
         public static void DeleteAllTempObjectsInArea(CVector point, float radius) => _DeleteAllTempObjectsInArea(point, radius);
     }
 
-    /// <summary>Tipo de objeto (from plugin-sdk eObjectType).</summary>
+    /// <summary>Object type (from plugin-sdk eObjectType).</summary>
     public enum eObjectType : byte
     {
         OBJECT_NA = 0,

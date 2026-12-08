@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CBrightLight wrapper (Vice City 1.0 EN). Size: <b>0x38</b>.
-    /// Luz "brillante" orientada a cámara. Layout verificado contra plugin-sdk (CBrightLights.h).
-    /// </summary>
+    /// <summary>CBrightLight wrapper (Vice City 1.0 EN). Size: 0x38 . Camera-facing "bright" light. Layout verified against plugin-sdk (CBrightLights.h).</summary>
     public class CBrightLight
     {
         public const int _Size = 0x38;
@@ -30,9 +27,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CBrightLights wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Globales: <c>aBrightLights</c> (CBrightLight[32]) @ <b>0x818848</b>, <c>NumBrightLights</c> @ <b>0x97F2BC</b>
-    /// (verificado: <c>Render</c> 0x5719B0 compara <c>[0x97F2BC]</c> con 0).
+    /// CBrightLights wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Globals: <c>aBrightLights</c> (CBrightLight[32]) @ <b>0x818848</b>, <c>NumBrightLights</c> @ <b>0x97F2BC</b>
+    /// (verified: <c>Render</c> 0x5719B0 compares <c>[0x97F2BC]</c> with 0).
     /// </summary>
     public static class CBrightLights
     {
@@ -48,7 +45,7 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
-        /// <summary>CBrightLights::RegisterOne — 0x571820 (los 4 <c>CVector</c> van por valor según plugin-sdk).</summary>
+        /// <summary>CBrightLights::RegisterOne — 0x571820 (the 4 <c>CVector</c>s are passed by value according to plugin-sdk).</summary>
         public static void RegisterOne(CVector posn, CVector right, CVector up, CVector at, byte red, byte green, byte blue, byte alpha)
             => Memory.CallFunction<_RegisterOneFn>(0x571820)(posn, right, up, at, red, green, blue, alpha);
 

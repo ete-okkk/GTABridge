@@ -3,8 +3,8 @@ using System;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CReplay wrapper (Vice City 1.0 EN). Todo estático.
-    /// Global <c>Mode</c> @ <b>0xA10AF6</b> (verificado: <c>COnscreenTimer::Process</c> 0x434B90 lo compara con 1).
+    /// CReplay wrapper (Vice City 1.0 EN). Everything is static.
+    /// Global <c>Mode</c> @ <b>0xA10AF6</b> (verified: <c>COnscreenTimer::Process</c> 0x434B90 compares it with 1).
     /// </summary>
     public static class CReplay
     {

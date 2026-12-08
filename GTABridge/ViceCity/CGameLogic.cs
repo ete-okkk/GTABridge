@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CGameLogic wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CGameLogic.h/.cpp) y el binario.
-    /// </summary>
+    /// <summary>CGameLogic wrapper (Vice City 1.0 EN). All static (cdecl). Addresses verified against plugin-sdk (CGameLogic.h/.cpp) and the binary.</summary>
     public static class CGameLogic
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -31,7 +28,7 @@ namespace GTABridge.ViceCity
         /// <summary>CGameLogic::PassTime — 0x42B8A0.</summary>
         public static void PassTime(uint time) => Memory.CallFunction<_UIntFn>(0x42B8A0)(time);
 
-        /// <summary>CGameLogic::RestorePlayerStuffDuringResurrection — 0x42B900 (<c>CVector</c> por valor).</summary>
+        /// <summary>CGameLogic::RestorePlayerStuffDuringResurrection - 0x42B900 (<c>CVector</c> by value).</summary>
         public static void RestorePlayerStuffDuringResurrection(CPlayerPed ped, CVector pos, float arg3)
             => Memory.CallFunction<_PedVecFloatFn>(0x42B900)(ped != null ? (IntPtr)ped.BaseAddress : IntPtr.Zero, pos, arg3);
     }

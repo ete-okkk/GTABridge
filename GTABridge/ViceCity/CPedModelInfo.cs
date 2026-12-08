@@ -4,20 +4,16 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CPedModelInfo wrapper (Vice City 1.0 EN). Size: 0x48.
-    /// Offsets verificados contra plugin-sdk (CPedModelInfo.h) y direcciones de
-    /// métodos contra CPedModelInfo.cpp (10en).
-    /// </summary>
+    /// <summary>CPedModelInfo wrapper (Vice City 1.0 EN). Size: 0x48. Offsets verified against plugin-sdk (CPedModelInfo.h) and method addresses against CPedModelInfo.cpp (10en).</summary>
     public class CPedModelInfo : CClumpModelInfo
     {
-        /// <summary>sizeof(CPedModelInfo) nativo.</summary>
+        /// <summary>native sizeof(CPedModelInfo).</summary>
         public new const int Size = 0x48;
 
         public CPedModelInfo(IntPtr address) : base(address) { }
         public CPedModelInfo(int address) : base(address) { }
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int AnimatePedColModelSkinnedAddr = 0x566150;
         private const int AnimatePedColModelSkinnedWorldAddr = 0x566060;
         private const int CreateHitColModelSkinnedAddr = 0x566300;
@@ -29,7 +25,7 @@ namespace GTABridge.ViceCity
         private static readonly _ThisClumpVoidFn Call_AnimatePedColModelSkinnedWorld = Memory.CallFunction<_ThisClumpVoidFn>(AnimatePedColModelSkinnedWorldAddr);
         private static readonly _ThisClumpVoidFn Call_CreateHitColModelSkinned = Memory.CallFunction<_ThisClumpVoidFn>(CreateHitColModelSkinnedAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_nAnigGroupIdOffset = 0x30;
         private const int m_nPedTypeOffset = 0x34;
         private const int m_nPedStatTypeOffset = 0x38;
@@ -41,7 +37,7 @@ namespace GTABridge.ViceCity
         public void AnimatePedColModelSkinnedWorld(IntPtr clump) => Call_AnimatePedColModelSkinnedWorld((IntPtr)BaseAddress, clump);
         public void CreateHitColModelSkinned(IntPtr clump) => Call_CreateHitColModelSkinned((IntPtr)BaseAddress, clump);
 
-        /// <summary>ID del grupo de animación (m_nAnigGroupId).</summary>
+        /// <summary>Animation group ID (m_nAnigGroupId).</summary>
         public uint AnimGroupId
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -50,7 +46,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nAnigGroupIdOffset, value);
         }
 
-        /// <summary>Tipo de ped (m_nPedType).</summary>
+        /// <summary>Ped type (m_nPedType).</summary>
         public uint PedType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -59,7 +55,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nPedTypeOffset, value);
         }
 
-        /// <summary>Tipo de stats de ped (m_nPedStatType).</summary>
+        /// <summary>Ped stats type (m_nPedStatType).</summary>
         public uint PedStatType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -68,7 +64,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nPedStatTypeOffset, value);
         }
 
-        /// <summary>Máscara de coches que puede conducir (m_nCarsCanDriveMask).</summary>
+        /// <summary>Mask of cars it can drive (m_nCarsCanDriveMask).</summary>
         public uint CarsCanDriveMask
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -77,7 +73,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nCarsCanDriveMaskOffset, value);
         }
 
-        /// <summary>Puntero al colmodel de golpes (m_pHitColModel).</summary>
+        /// <summary>Pointer to the hit colmodel (m_pHitColModel).</summary>
         public IntPtr HitColModel
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

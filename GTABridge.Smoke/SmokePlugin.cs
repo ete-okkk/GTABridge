@@ -38,10 +38,10 @@ namespace GTABridge.Smoke
     public class SmokePlugin : VCPlugin, IPlugin
     {
         // =====================================================================
-        //  Modelos: uno de CADA subclase de CVehicle (regla dura 12).
-        //  CVehicle.Create despacha por el tipo del .ide (tabla 0x6DB7C4), NO por
-        //  el handler CREATE_CAR: crear CAutomobile con un modelo plane hace AV.
-        //  maverick es `car` -> CAutomobile, pero vuela por el handling
+        //  Models: one of EACH CVehicle subclass (hard rule 12).
+        //  CVehicle.Create dispatches by the .ide type (table 0x6DB7C4), NOT by
+        //  the CREATE_CAR handler: creating CAutomobile with a plane model causes an AV.
+        //  maverick is `car` -> CAutomobile, but it flies because of the handling
         //  (GetVehicleAppearance == HELI).
         // =====================================================================
         private static readonly string[] VehicleModels =
@@ -49,7 +49,7 @@ namespace GTABridge.Smoke
             "landstal",  // car   -> CAutomobile
             "pcj600",    // bike  -> CBike
             "speeder",   // boat  -> CBoat
-            "maverick",  // car   -> CAutomobile (vuela por handling)
+            "maverick",  // car   -> CAutomobile (flies because of the handling)
             "chopper",   // heli  -> CHeli
             "deaddodo",  // plane -> CPlane
         };
@@ -197,25 +197,25 @@ namespace GTABridge.Smoke
         private void OnGuidedMissionStart()
         {
             _guidedMissionStarts++;
-            Report("guiado: MissionStart #" + _guidedMissionStarts);
+            Report("guided: MissionStart #" + _guidedMissionStarts);
         }
 
         private void OnGuidedMissionEnd()
         {
             _guidedMissionEnds++;
-            Report("guiado: MissionEnd #" + _guidedMissionEnds);
+            Report("guided: MissionEnd #" + _guidedMissionEnds);
         }
 
         private void OnGuidedWasted()
         {
             _guidedWasted = true;
-            Report("guiado: Wasted (estado " + GameEvents.PlayerState + ")");
+            Report("guided: Wasted (state " + GameEvents.PlayerState + ")");
         }
 
         private void OnGuidedBusted()
         {
             _guidedBusted = true;
-            Report("guiado: Busted (estado " + GameEvents.PlayerState + ")");
+            Report("guided: Busted (state " + GameEvents.PlayerState + ")");
         }
 
         private static bool IsTrue(string value)
@@ -300,12 +300,12 @@ namespace GTABridge.Smoke
                 if (cutscene)
                 {
                     _guidedCutsceneStarts++;
-                    Report("guiado: cutscene empieza (#" + _guidedCutsceneStarts + ")");
+                    Report("guided: cutscene starts (#" + _guidedCutsceneStarts + ")");
                 }
                 else
                 {
                     _guidedCutsceneEnds++;
-                    Report("guiado: cutscene termina (#" + _guidedCutsceneEnds + ")");
+                    Report("guided: cutscene ends (#" + _guidedCutsceneEnds + ")");
                 }
             }
 
@@ -344,7 +344,7 @@ namespace GTABridge.Smoke
             _guidedSaves++;
             _guidedSaveName = name;
             Report(string.Format(CultureInfo.InvariantCulture,
-                "guiado: guardado escrito #{0} ({1}, {2:HH:mm:ss})",
+                "guided: save written #{0} ({1}, {2:HH:mm:ss})",
                 _guidedSaves, name ?? "?", stamp));
         }
 
@@ -381,7 +381,7 @@ namespace GTABridge.Smoke
         private void ReportGuidedStatus()
         {
             Report(string.Format(CultureInfo.InvariantCulture,
-                "guiado estado: RestartGame={0}, guardados={1} ({2}), misiones={3}/{4}, " +
+                "guided status: RestartGame={0}, saves={1} ({2}), missions={3}/{4}, " +
                 "cutscenes={5}/{6}, wasted={7}, busted={8}, frames={9}, playerState={10} ({11})",
                 _guidedRestarts, _guidedSaves, _guidedSaveName ?? "-",
                 _guidedMissionStarts, _guidedMissionEnds,
@@ -431,7 +431,7 @@ namespace GTABridge.Smoke
             // up (the log ended right there, with the probe still pending). Saying it out loud
             // also explains the few seconds between the last check and the verdict.
             Report(string.Format(CultureInfo.InvariantCulture,
-                "midiendo asignaciones: {0} frames de warmup + {1} de medida (no cierres el juego)...",
+                "measuring allocations: {0} warmup frames + {1} measured frames (do not close the game)...",
                 AllocationWarmupFrames, AllocationSampleFrames));
         }
 
@@ -514,12 +514,12 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("Game facade lanzo " + ex.GetType().Name, false, 0);
+                Check("Game facade threw " + ex.GetType().Name, false, 0);
             }
         }
 
         /// <summary>
-        /// Fase 3: the mouse facade is read-only (position/delta/buttons) and the cursor and
+        /// Phase 3: the mouse facade is read-only (position/delta/buttons) and the cursor and
         /// <see cref="UiMode"/> requests go back to where they were. Everything here runs in
         /// gameplay, so <see cref="UiMode.Begin"/> must be active (not inert).
         /// </summary>
@@ -554,23 +554,23 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("Game.Mouse lanzo " + ex.GetType().Name + ": " + ex.Message, false, 0);
+                Check("Game.Mouse threw " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
         }
 
         /// <summary>
-        /// Fase 0 del catálogo: comprueba en partida que los nombres generados resuelven y que
-        /// <see cref="Native"/> ejecuta opcodes por nombre. No crea entidades, así que no deja
-        /// nada que limpiar.
+        /// Catalog Phase 0: checks in game that the generated names resolve and that
+        /// <see cref="Native"/> runs opcodes by name. It does not create entities, so it leaves
+        /// nothing to clean up.
         /// </summary>
         private void CheckGameplayCatalog()
         {
             try
             {
-                Check("Model.Male01 resuelve a ped", Model.Male01.IsPed, 0);
+                Check("Model.Male01 resolves to a ped", Model.Male01.IsPed, 0);
                 Check("Model.Infernus resolves to a vehicle", Model.Infernus.IsVehicle, 0);
-                Check("WeaponModel.M4 resuelve", WeaponModel.M4.IsValid, 0);
-                Check("ObjectModel.Money resuelve", ObjectModel.Money.IsValid, 0);
+                Check("WeaponModel.M4 resolves", WeaponModel.M4.IsValid, 0);
+                Check("ObjectModel.Money resolves", ObjectModel.Money.IsValid, 0);
                 Check("ZoneKey.Street3", ZoneKey.Street3.Key == "street3", 0);
                 Check("GxtKey.M_PASS", GxtKey.M_PASS.Key == "M_PASS", 0);
                 Check("Native conoce SET_PLAYER_HEALTH", Native.Exists("SET_PLAYER_HEALTH"), 0);
@@ -582,24 +582,24 @@ namespace GTABridge.Smoke
                     Math.Abs(coords.GetFloat(1) - pos.Y) < 1f &&
                     Math.Abs(coords.GetFloat(2) - pos.Z) < 1f, 0);
 
-                // Fase 1: wrappers generados de solo lectura. No crean nada, así que el smoke
-                // sigue sin dejar estado que limpiar (lo que crea y borra es la demo).
+                // Phase 1: generated read-only wrappers. They create nothing, so the smoke
+                // still leaves no state to clean up (what creates and deletes is the demo).
                 CVector typedCoords = Player.Local.GetCoordinates();
-                Check("Player.GetCoordinates generado",
+                Check("Player.GetCoordinates is generated",
                     Math.Abs(typedCoords.X - pos.X) < 1f && Math.Abs(typedCoords.Y - pos.Y) < 1f, 0);
-                Check("Player.GetHeading generado", Player.Local.GetHeading() >= 0f, 0);
+                Check("Player.GetHeading is generated", Player.Local.GetHeading() >= 0f, 0);
                 Check("GameRules.IsPcVersion", GameRules.IsPcVersion(), 0);
-                Report("GameRules idioma: FR=" + GameRules.IsFrench() + ", DE=" + GameRules.IsGerman() +
+                Report("GameRules language: FR=" + GameRules.IsFrench() + ", DE=" + GameRules.IsGerman() +
                     ", AU=" + GameRules.IsAustralian());
-                Report("GameRules coleccionables=" + GameRules.GetCollectablesCollected() +
+                Report("GameRules collectables=" + GameRules.GetCollectablesCollected() +
                     ", measurements in meters=" + GameRules.AreMeasurementsInMeters());
                 Report("Pad.GetControllerMode=" + Pad.GetControllerMode());
                 Report("Camera.IsPointOnScreen=" +
                     Camera.IsPointOnScreen(pos.X, pos.Y, pos.Z, 2f));
 
-                // La condición puede ser true o false según dónde esté el jugador; lo que se
-                // valida es que el opcode se ejecute y devuelva un bool sin AV. Tiene que ser
-                // NavZoneKey (navig.zon): un ZoneKey de info.zon cae en AV.
+                // The condition may be true or false depending on where the player is; what is
+                // validated is that the opcode runs and returns a bool without an AV. It has to be
+                // NavZoneKey (navig.zon): a ZoneKey from info.zon ends in an AV.
                 Native.Check("IS_PLAYER_IN_ZONE", 0, NavZoneKey.Beach1);
                 Report("Native.Check IS_PLAYER_IN_ZONE ejecutado");
             }
@@ -610,8 +610,8 @@ namespace GTABridge.Smoke
         }
 
         /// <summary>
-        /// Fase 2: clases y extras nuevos. Solo lecturas y consultas de pool, para que el smoke
-        /// siga sin dejar estado que limpiar; lo que crea y borra lo prueba la demo interactiva.
+        /// Phase 2: new classes and extras. Only reads and pool queries, so the smoke still
+        /// leaves no state to clean up; what is created and deleted is tested by the interactive demo.
         /// </summary>
         private void CheckPhase2()
         {
@@ -632,7 +632,7 @@ namespace GTABridge.Smoke
                 Report("infernus name='" + infernusName + "'");
 
                 Model m4Model = Weapon.GetModel(WeaponType.M4);
-                Check("Weapon.GetModel(M4) resuelve", m4Model.IsValid, 0);
+                Check("Weapon.GetModel(M4) resolves", m4Model.IsValid, 0);
                 Check("Weapon.GetTypeForModel(M4) vuelve a M4",
                     Weapon.GetTypeForModel(m4Model) == WeaponType.M4, 0);
                 Report("M4 model=#" + m4Model.Id + " slot=" + Weapon.GetSlot(WeaponType.M4));
@@ -652,15 +652,15 @@ namespace GTABridge.Smoke
         }
 
         /// <summary>
-        /// Smoke por familia (Fase 4, §6.2): crear, leer, modificar y borrar con cada familia
-        /// que tiene entidad. Todo vive dentro de un <see cref="MissionScope"/>, asi que la
-        /// limpieza es la misma que usa un mod: si una familia deja basura, el scope lo delata.
-        /// Los comandos que se ejercitan se anuncian con <c>verified-candidate</c>; pasan a
-        /// <c>Verified</c> en <c>coverage.json</c> cuando hay un log (spec/verified.json).
+        /// Smoke by family (Phase 4, §6.2): create, read, modify and delete with each family
+        /// that has an entity. Everything lives inside a <see cref="MissionScope"/>, so the
+        /// cleanup is the same one a mod uses: if a family leaves garbage behind, the scope exposes it.
+        /// The commands exercised are announced as <c>verified-candidate</c>; they move to
+        /// <c>Verified</c> in <c>coverage.json</c> once there is a log (spec/verified.json).
         /// </summary>
         private void CheckFamilies()
         {
-            Report("familias: crear / leer / modificar / borrar (MissionScope)");
+            Report("families: create / read / modify / delete (MissionScope)");
 
             if (Game.Player == null)
             {
@@ -861,19 +861,19 @@ namespace GTABridge.Smoke
                     Check("MissionScope tracks the families", tracked >= 7, tracked);
                 }
 
-                // El scope borra peds, coches, objetos y blips en el acto; esferas, pickups
-                // y fuegos no tienen opcode de "existe" y se validan por el recuento del scope.
+                // The scope deletes peds, cars, objects and blips on the spot; spheres, pickups
+                // and fires have no "exists" opcode and are validated by the scope's entity count.
                 Check("Ped family deleted by the scope", !ped.Exists, 0);
                 Check("Car family deleted by the scope", !car.Exists, 0);
                 Check("MapObject family deleted by the scope", !mapObject.Exists, 0);
-                // Blip.Exists se protege con _createdFrame + 1 (el radar aun no ha procesado
-                // el alta en el mismo frame), asi que aqui solo se comprueba que el scope lo
-                // registro; el Remove lo hace MissionScope.
+                // Blip.Exists is guarded with _createdFrame + 1 (the radar has not processed
+                // the creation in the same frame yet), so here we only check that the scope
+                // registered it; MissionScope does the Remove.
                 Report("Blip family: the scope requested Remove (Exists settles on the next frame)");
             }
             catch (Exception ex)
             {
-                Check("familias lanzaron " + ex.GetType().Name + ": " + ex.Message, false, 0);
+                Check("families threw " + ex.GetType().Name + ": " + ex.Message, false, 0);
             }
             finally
             {
@@ -890,7 +890,7 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("familia " + name + " lanzo " + ex.GetType().Name + ": " + ex.Message,
+                Check("family " + name + " threw " + ex.GetType().Name + ": " + ex.Message,
                     false, 0);
             }
         }
@@ -908,7 +908,7 @@ namespace GTABridge.Smoke
         {
             if (!model.IsValid)
             {
-                Report("familia: modelo invalido " + model);
+                Report("family: invalid model " + model);
                 return false;
             }
 
@@ -965,7 +965,7 @@ namespace GTABridge.Smoke
             Check("GameEvents.Draw", _draw > 0, _draw);
             Check("GameEvents.DrawHud", _drawHud > 0, _drawHud);
             Check("GameEvents.ProcessScripts", _processScripts > 0, _processScripts);
-            Report(string.Format("Wasted={0} Busted={1} (0 es lo esperado en una partida sana)",
+            Report(string.Format("Wasted={0} Busted={1} (0 is expected in a healthy session)",
                 _wasted, _busted));
         }
 
@@ -1058,7 +1058,7 @@ namespace GTABridge.Smoke
 
                 if (info == null || !CModelInfo.IsVehicleModel(id))
                 {
-                    Check("modelo '" + model + "' resuelve", false, 0);
+                    Check("model '" + model + "' resolves", false, 0);
                     return;
                 }
 
@@ -1071,24 +1071,24 @@ namespace GTABridge.Smoke
                     return;
                 }
 
-                // Marca ANTES de entrar en el ctor nativo: si vuelve a haber una AV, el
-                // ultimo breadcrumb dice exactamente que modelo la provoca (regla 13).
+                // Mark BEFORE entering the native ctor: if there is an AV again, the
+                // last breadcrumb says exactly which model causes it (rule 13).
                 Diagnostics.Breadcrumb("smoke: creating " + model + " (#" + id + ") como " + expected);
                 Report("creando '" + model + "' (#" + id + ") as " + expected + "...");
 
                 vehicle = create(id, createdBy);
                 if (vehicle == null || vehicle.BaseAddress == 0)
                 {
-                    Check("crear '" + model + "'", false, 0);
+                    Check("create '" + model + "'", false, 0);
                     return;
                 }
 
-                vehicle.State = 4; // abandonado por el jugador
+                vehicle.State = 4; // abandoned by the player
 
                 string actual = vehicle.GetType().Name;
-                Check("crear '" + model + "' (#" + id + ") -> " + actual, actual == expected, 0);
+                Check("create '" + model + "' (#" + id + ") -> " + actual, actual == expected, 0);
 
-                // El tipo del .ide no dice si vuela: lo dice el handling.
+                // The .ide type does not say whether it flies: the handling does.
                 if (model == "maverick")
                 {
                     Check("maverick: GetVehicleAppearance() == HELI",
@@ -1097,13 +1097,13 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("crear '" + model + "' lanzo " + ex.GetType().Name, false, 0);
+                Check("create '" + model + "' threw " + ex.GetType().Name, false, 0);
             }
             finally
             {
-                // DELETE_CAR lo saca del mundo y devuelve el slot a la pool. Antes solo se
-                // hacia CWorld.Remove: el slot quedaba ocupado y gta-vc.exe daba AV al salir
-                // (§5.31 de docs/gameplay-implementacion.md).
+                // DELETE_CAR takes it out of the world and returns the slot to the pool. Before,
+                // only CWorld.Remove was done: the slot stayed occupied and gta-vc.exe crashed
+                // with an AV on exit (§5.31 of docs/gameplay-implementacion.md).
                 ReleaseVehicle(vehicle);
             }
         }
@@ -1176,11 +1176,11 @@ namespace GTABridge.Smoke
                 Check("CRunningScript: all active scripts are readable", badScripts == 0, 0);
                 Check("CTheScripts.ActiveScriptCount matches the walk",
                     CTheScripts.ActiveScriptCount == scripts, scripts);
-                Report("scripts activos: " + scripts);
+                Report("active scripts: " + scripts);
             }
             catch (Exception ex)
             {
-                Check("listas enlazadas lanzaron " + ex.GetType().Name, false, 0);
+                Check("linked lists threw " + ex.GetType().Name, false, 0);
             }
         }
 
@@ -1241,7 +1241,7 @@ namespace GTABridge.Smoke
             }
             catch (Exception ex)
             {
-                Check("CMessages lanzo " + ex.GetType().Name, false, 0);
+                Check("CMessages threw " + ex.GetType().Name, false, 0);
             }
         }
 
@@ -1271,17 +1271,17 @@ namespace GTABridge.Smoke
             double perFrame = total / (double)AllocationSampleFrames;
 
             Report(string.Format(CultureInfo.InvariantCulture,
-                "asignaciones en juego: {0} B en {1} frames ({2:F1} B/frame, ~{3:F1} KB/s a 30 fps)",
+                "in-game allocations: {0} B in {1} frames ({2:F1} B/frame, ~{3:F1} KB/s at 30 fps)",
                 total, AllocationSampleFrames, perFrame, perFrame * 30.0 / 1024.0));
 
             long budgetKb = AllocationBudgetBytes / 1024;
             Report(string.Format(CultureInfo.InvariantCulture,
-                "presupuesto: {0} KB/frame (baseline historico: 3176 B/frame con 6 plugins)",
+                "budget: {0} KB/frame (historical baseline: 3176 B/frame with 6 plugins)",
                 budgetKb));
 
             // A gross regression (a per-frame array or a rebuilt string per event) shows up
             // here as tens of KB per frame; the HUD of the mods is far below this gate.
-            Check("asignaciones por frame < " + budgetKb + " KB",
+            Check("allocations per frame < " + budgetKb + " KB",
                 perFrame < AllocationBudgetBytes, (int)perFrame);
 
             // The run is only over once the probe reported, so the verdict is the last line.

@@ -1,17 +1,13 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWorld wrapper (Vice City 1.0 EN). Todo estático (cdecl). El mundo es un grid de
-    /// 80×80 sectores de 50×50 unidades; origen del mundo en (-2400, -2000).
-    /// Direcciones verificadas contra plugin-sdk (CWorld.h/.cpp).
-    /// </summary>
+    /// <summary>CWorld wrapper (Vice City 1.0 EN). All static (cdecl). The world is an 80×80 grid of 50×50-unit sectors; world origin at (-2400, -2000). Addresses verified against plugin-sdk (CWorld.h/.cpp).</summary>
     public static class CWorld
     {
-        #region Constantes del grid
+        #region Grid constants
         public const float SectorSizeX = 50.0f;
         public const float SectorSizeY = 50.0f;
         public const int NumSectorsX = 80;
@@ -23,7 +19,7 @@ namespace GTABridge.ViceCity
         public const float MapZLowLimit = -100.0f;
         #endregion
 
-        #region Variables globales
+        #region Global variables
         /// <summary>CPlayerInfo* CWorld::Players @ 0x94AD28 (stride 0x170).</summary>
         public const int PlayersAddress = 0x94AD28;
         public const int PlayerInfoSize = 0x170;
@@ -39,7 +35,7 @@ namespace GTABridge.ViceCity
         public const int ForceProcessControlAddress = 0xA10B4A;   // bool
         public const int SecondShiftAddress = 0xA10B70;           // bool
         public const int IncludeCarTyresAddress = 0xA10B96;       // bool
-        /// <summary>CSector CWorld::ms_aSectors[6400] @ 0x792D30 (array de 80x80 sectores de 50x50).</summary>
+        /// <summary>CSector CWorld::ms_aSectors[6400] @ 0x792D30 (array of 80x80 sectors of 50x50).</summary>
         public const int SectorsAddress = 0x792D30;
 
         /// <summary>CWorld::ms_aSectors[index] (0..6399).</summary>
@@ -115,7 +111,7 @@ namespace GTABridge.ViceCity
         }
         #endregion
 
-        #region Helpers de sector (inline en el header de plugin-sdk)
+        #region Sector helpers (inline in the plugin-sdk header)
         public static float GetSectorX(float f) => (f - WorldMinX) / SectorSizeX;
         public static float GetSectorY(float f) => (f - WorldMinY) / SectorSizeY;
         public static int GetSectorIndexX(float f) => (int)GetSectorX(f);
@@ -133,7 +129,7 @@ namespace GTABridge.ViceCity
         }
         #endregion
 
-        #region Delegados
+        #region Delegates
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -193,7 +189,7 @@ namespace GTABridge.ViceCity
             bool vehicles, bool peds, bool objects);
         #endregion
 
-        #region Métodos
+        #region Methods
         public static void Add(CEntity entity) => Memory.CallFunction<_PtrVoidFn>(0x4DB3F0)((IntPtr)entity.BaseAddress);
         public static void Remove(CEntity entity) => Memory.CallFunction<_PtrVoidFn>(0x4DB310)((IntPtr)entity.BaseAddress);
         public static void AddParticles() => Memory.CallFunction<_VoidFn>(0x4D4BB0)();
@@ -245,7 +241,7 @@ namespace GTABridge.ViceCity
             return p == IntPtr.Zero ? null : new CEntity(p);
         }
 
-        /// <summary>Itera entidades del mundo dentro de un radio. <paramref name="outEntities"/> = CEntity* buffer, <paramref name="outCount"/> = short*.</summary>
+        /// <summary>Iterates world entities within a radius. <paramref name="outEntities"/> = CEntity* buffer, <paramref name="outCount"/> = short*.</summary>
         public static void FindObjectsInRange(ref CVector point, float radius, bool b2D, IntPtr outCount, short maxCount, IntPtr outEntities,
             bool buildings, bool vehicles, bool peds, bool objects, bool dummies)
             => Memory.CallFunction<_FindObjectsInRangeFn>(0x4D6B90)(ref point, radius, b2D, outCount, maxCount, outEntities, buildings, vehicles, peds, objects, dummies);

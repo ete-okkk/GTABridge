@@ -2,7 +2,7 @@ using System;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Flags de un sistema de partículas (plugin-sdk VC tParticleSystemData.h).</summary>
+    /// <summary>Flags of a particle system (plugin-sdk VC tParticleSystemData.h).</summary>
     [Flags]
     public enum eParticleSystemDataFlags : uint
     {
@@ -21,10 +21,7 @@ namespace GTABridge.ViceCity
         PSYSTEM_Z_CHECK_BUMP_FIRST = 0x2000
     }
 
-    /// <summary>
-    /// tParticleSystemData wrapper (Vice City 1.0 EN). Size: <b>0x94</b>.
-    /// Datos de configuración de un sistema de partículas. Layout verificado contra plugin-sdk (tParticleSystemData.h).
-    /// </summary>
+    /// <summary>tParticleSystemData wrapper (Vice City 1.0 EN). Size: 0x94 . Configuration data for a particle system. Layout verified against plugin-sdk (tParticleSystemData.h).</summary>
     public class tParticleSystemData
     {
         public const int _Size = 0x94;

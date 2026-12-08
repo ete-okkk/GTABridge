@@ -4,20 +4,16 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CClumpModelInfo wrapper (Vice City 1.0 EN). Size: 0x30.
-    /// Offsets verificados contra plugin-sdk (CClumpModelInfo.h) y direcciones de
-    /// métodos contra CClumpModelInfo.cpp (10en).
-    /// </summary>
+    /// <summary>CClumpModelInfo wrapper (Vice City 1.0 EN). Size: 0x30. Offsets verified against plugin-sdk (CClumpModelInfo.h) and method addresses against CClumpModelInfo.cpp (10en).</summary>
     public class CClumpModelInfo : CBaseModelInfo
     {
-        /// <summary>sizeof(CClumpModelInfo) nativo.</summary>
+        /// <summary>native sizeof(CClumpModelInfo).</summary>
         public new const int Size = 0x30;
 
         public CClumpModelInfo(IntPtr address) : base(address) { }
         public CClumpModelInfo(int address) : base(address) { }
 
-        // --- Direcciones de métodos (VC 1.0 EN) ---
+        // --- Method addresses (VC 1.0 EN) ---
         private const int FillFrameArrayAddr = 0x541100;          // cdecl
         private const int FindFrameFromIdCBAddr = 0x541160;       // cdecl
         private const int FindFrameFromNameCBAddr = 0x5411E0;     // cdecl
@@ -47,11 +43,11 @@ namespace GTABridge.ViceCity
         private static readonly _PtrPtrVoidFn Call_SetAtomicRendererCB = Memory.CallFunction<_PtrPtrVoidFn>(SetAtomicRendererCBAddr);
         private static readonly _ThisPtrVoidFn Call_SetFrameIds = Memory.CallFunction<_ThisPtrVoidFn>(SetFrameIdsAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_pClumpOffset = 0x28;           // RpClump*
         private const int m_pszAnimFileNameOffset = 0x2C;  // char* / int m_nAnimFileIndex
 
-        /// <summary>vtable[9]: asignar clump.</summary>
+        /// <summary>vtable[9]: assign the clump.</summary>
         public void SetClump(IntPtr clump)
             => Memory.CallVirtualFunction<_ThisClumpVoidFn>(BaseAddress, 9)((IntPtr)BaseAddress, clump);
 
@@ -63,7 +59,7 @@ namespace GTABridge.ViceCity
         public static void SetAtomicRendererCB(IntPtr atomic, IntPtr renderFunc) => Call_SetAtomicRendererCB(atomic, renderFunc);
         public void SetFrameIds(IntPtr data) => Call_SetFrameIds((IntPtr)BaseAddress, data);
 
-        /// <summary>Puntero al clump (m_pClump).</summary>
+        /// <summary>Pointer to the clump (m_pClump).</summary>
         public IntPtr Clump
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -72,7 +68,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pClumpOffset, value.ToInt32());
         }
 
-        /// <summary>Puntero al nombre de fichero de animación (m_pszAnimFileName).</summary>
+        /// <summary>Pointer to the animation file name (m_pszAnimFileName).</summary>
         public IntPtr AnimFileName
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -81,7 +77,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pszAnimFileNameOffset, value.ToInt32());
         }
 
-        /// <summary>Índice de fichero de animación (m_nAnimFileIndex, unión con m_pszAnimFileName).</summary>
+        /// <summary>Animation file index (m_nAnimFileIndex, union with m_pszAnimFileName).</summary>
         public int AnimFileIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

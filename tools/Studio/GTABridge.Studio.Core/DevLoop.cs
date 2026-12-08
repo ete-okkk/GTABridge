@@ -5,8 +5,8 @@ using System.IO;
 namespace GTABridge.Studio.Core
 {
     /// <summary>
-    /// Abre el <c>dev.ps1</c> del proyecto en una consola real: vigila fuentes, compila con
-    /// Deploy y relanza el juego. Ctrl+C funciona porque es una consola de Windows.
+    /// Opens the project's <c>dev.ps1</c> in a real console: it watches sources, builds with
+    /// Deploy and relaunches the game. Ctrl+C works because it is a Windows console.
     /// </summary>
     public static class DevLoop
     {
@@ -47,7 +47,7 @@ namespace GTABridge.Studio.Core
         }
 
         /// <summary>
-        /// Lanza la consola. <paramref name="starter"/> permite testear sin abrir ventanas.
+        /// Launches the console. <paramref name="starter"/> allows testing without opening windows.
         /// </summary>
         public static void Launch(string projectDirectory, Action<ProcessStartInfo> starter = null)
         {

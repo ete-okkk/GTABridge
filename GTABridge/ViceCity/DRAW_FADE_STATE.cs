@@ -1,6 +1,6 @@
 namespace GTABridge.ViceCity
 {
-    /// <summary>Estado de fade del HUD (plugin-sdk VC DRAW_FADE_STATE.h).</summary>
+    /// <summary>HUD fade state (plugin-sdk VC DRAW_FADE_STATE.h).</summary>
     public enum DRAW_FADE_STATE
     {
         DRAW_FADE_STATE_WANTED = 0,

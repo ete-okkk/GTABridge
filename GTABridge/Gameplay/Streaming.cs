@@ -13,15 +13,15 @@ namespace GTABridge.Gameplay
     /// var ped = Ped.Create(Model.Male01, pos);
     /// </code>
     ///
-    /// <para>Dentro de un <see cref="Script"/>, la forma corta es una sola línea:</para>
+    /// <para>Inside a <see cref="Script"/>, the short form is a single line:</para>
     /// <code>
     /// yield return Streaming.LoadModel(Model.Male01);
     /// </code>
     ///
     /// <para>
-    /// Una petición SCM no se carga sola: el juego necesita que alguien procese la cola
-    /// (<c>LOAD_ALL_MODELS_NOW</c>). <see cref="Pump"/> hace eso y <see cref="LoadModel"/>
-    /// lo repite cada frame hasta que el modelo está en memoria.
+    /// An SCM request does not load by itself: the game needs someone to process the queue
+    /// (<c>LOAD_ALL_MODELS_NOW</c>). <see cref="Pump"/> does that and <see cref="LoadModel"/>
+    /// repeats it every frame until the model is in memory.
     /// </para>
     /// </summary>
     public static partial class Streaming

@@ -1,108 +1,110 @@
 # tools/CommandGen
 
-Genera el catálogo de comandos de `GTABridge.Gameplay` y sus catálogos de datos:
+Generates the `GTABridge.Gameplay` command catalog and its data catalogs:
 
-- `GTABridge/Gameplay/Generated/NativeTable.g.cs` — los 1.436 nativos de VC 1.0 EN.
-- `GTABridge/Gameplay/Generated/Enums.g.cs` — los enums de Sanny que no existen ya en el SDK.
-- `GTABridge/Gameplay/Generated/Models.g.cs` — peds y vehículos.
-- `GTABridge/Gameplay/Generated/WeaponModels.g.cs` — los 37 modelos de arma.
-- `GTABridge/Gameplay/Generated/ObjectModels.g.cs` — objetos comunes.
-- `GTABridge/Gameplay/Generated/Zones.g.cs` — las 44 zonas de `info.zon`.
-- `GTABridge/Gameplay/Generated/GxtKeys.g.cs` — las 2.449 claves del GXT.
-- `GTABridge/Gameplay/Generated/Commands/Ped.g.cs` y `Text.g.cs` — piloto de la Fase 1:
-  wrappers tipados de las clases Sanny `Char` y `Text`, con `[Sanny]` y `CoveredBy`.
-- `GTABridge/Gameplay/Generated/Commands/*.g.cs` — Fase 2: `Cutscene`, `CutsceneObject`,
-  `ObjectPath`, `CardDecks`, `Debugger` y el resto de clases con wrapper tipado.
-- `docs/comandos-vc.md`, `docs/catalogos-vc.md` y `docs/coverage.json`.
+- `GTABridge/Gameplay/Generated/NativeTable.g.cs` — the 1,436 VC 1.0 EN natives.
+- `GTABridge/Gameplay/Generated/Enums.g.cs` — the Sanny enums that do not already exist in the SDK.
+- `GTABridge/Gameplay/Generated/Models.g.cs` — peds and vehicles.
+- `GTABridge/Gameplay/Generated/WeaponModels.g.cs` — the 37 weapon models.
+- `GTABridge/Gameplay/Generated/ObjectModels.g.cs` — common objects.
+- `GTABridge/Gameplay/Generated/Zones.g.cs` — the 44 zones of `info.zon`.
+- `GTABridge/Gameplay/Generated/GxtKeys.g.cs` — the 2,449 GXT keys.
+- `GTABridge/Gameplay/Generated/Commands/Ped.g.cs` and `Text.g.cs` — Phase 1 pilot:
+  typed wrappers of the Sanny classes `Char` and `Text`, with `[Sanny]` and `CoveredBy`.
+- `GTABridge/Gameplay/Generated/Commands/*.g.cs` — Phase 2: `Cutscene`, `CutsceneObject`,
+  `ObjectPath`, `CardDecks`, `Debugger` and the rest of the classes with a typed wrapper.
+- `docs/comandos-vc.md`, `docs/catalogos-vc.md` and `docs/coverage.json`.
 
-Además, **`data/descriptions.json`** guarda los textos revisados a mano (resumen, `param` y
-`returns` en español) de **los 637 wrappers generados**. Cada resumen ocupa tres o cuatro frases
-(qué hace, qué devuelve, cuándo se usa y qué límite tiene). No genera un fichero aparte: se emite como
-documentación XML de los wrappers de `Generated/Commands/`, así que IntelliSense y la referencia API
-muestran qué hace el comando y qué significa cada argumento, no solo «Sanny X». Una clave que no
-exista en el catálogo o un parámetro mal escrito **hacen fallar la generación**.
+Also, **`data/descriptions.json`** stores the hand-reviewed texts (summary, `param` and
+`returns` in Spanish) of **the 637 generated wrappers**. Each summary is three or four sentences
+(what it does, what it returns, when it is used and what limit it has). It does not generate a
+separate file: it is emitted as XML documentation of the wrappers in `Generated/Commands/`, so
+IntelliSense and the API reference show what the command does and what each argument means, not
+just "Sanny X". A key that does not exist in the catalog or a misspelled parameter **makes
+generation fail**.
 
-Es una herramienta net8, no forma parte del SDK (net48/x86). Los ficheros generados se
-commitean; la CI comprueba que están al día.
+It is a net8 tool, not part of the SDK (net48/x86). The generated files are committed; CI checks
+that they are up to date.
 
-## Uso
+## Usage
 
 ```powershell
-# Regenerar tras cambiar cualquier snapshot o plantilla
+# Regenerate after changing any snapshot or template
 dotnet run --project tools\CommandGen -- --generate
 
-# Comprobar sin escribir (CI)
+# Check without writing (CI)
 dotnet run --project tools\CommandGen -- --check
 
-# Emitir los 4.142 objetos de los .ide en vez de los 317 comunes
+# Emit the 4,142 .ide objects instead of the 317 common ones
 dotnet run --project tools\CommandGen -- --generate --objects=all
 
-# Pruebas del parser, los nombres y los conteos
+# Parser, naming and count tests
 dotnet run --project tools\CommandGen -- --self-test
 
-# Refrescar todo (requiere red y una instalación de VC 1.0 EN)
+# Refresh everything (needs network and a VC 1.0 EN install)
 dotnet run --project tools\CommandGen -- --refresh-data
 
-# Solo una fuente
+# Only one source
 dotnet run --project tools\CommandGen -- --refresh-sanny
 dotnet run --project tools\CommandGen -- --refresh-game --game-root "D:\GTA Vice City"
 ```
 
-`--refresh-sanny` descarga `vc.json` y `enums.json` del commit fijado
-`4ea6da3c50e25a4607df826dd1114b290549cfde` de `sannybuilder/library`. No se vendoriza el JSON
-completo: los snapshots (`data/natives.json`, `data/enums.json`) solo guardan opcodes, nombres,
-tipos y valores, que son datos factuales, y no copian descripciones ni texto del GXT.
+`--refresh-sanny` downloads `vc.json` and `enums.json` from the pinned commit
+`4ea6da3c50e25a4607df826dd1114b290549cfde` of `sannybuilder/library`. The full JSON is not
+vendored: the snapshots (`data/natives.json`, `data/enums.json`) only store opcodes, names, types
+and values, which are factual data, and do not copy descriptions or GXT text.
 
-`--refresh-game` lee `data/default.ide`, `data/maps/**/*.ide`, `data/info.zon` y
-`TEXT/american.gxt`. La raíz del juego se resuelve en este orden:
+`--refresh-game` reads `data/default.ide`, `data/maps/**/*.ide`, `data/info.zon` and
+`TEXT/american.gxt`. The game root is resolved in this order:
 
 1. `--game-root`.
 2. `GTABRIDGE_VC_ROOT`.
-3. El padre de `GTABRIDGE_GAME_FOLDER` (la carpeta de plugins).
+3. The parent of `GTABRIDGE_GAME_FOLDER` (the plugins folder).
 4. `local.props`.
 5. `C:\Program Files (x86)\Grand Theft Auto Vice City`.
 
-## Datos y reglas
+## Data and rules
 
-| Snapshot | Fuente | Contenido |
+| Snapshot | Source | Content |
 |---|---|---|
-| `data/natives.json` | `vc/vc.json` (commit fijado) | opcode, nombre, clase, miembro, argumentos, flags |
-| `data/enums.json` | `vc/enums.json` | enums y valores; `null` se resuelve con auto-incremento |
-| `data/models.json` | `.ide` | id, nombre, tipo y fichero de origen |
-| `data/zones.json` | `info.zon` | claves de zona (máx. 7 caracteres) |
-| `data/gxt-keys.json` | `american.gxt` (TKEY) | claves (máx. 7 caracteres), nunca el texto |
-| `spec/verified.json` | **revisión a mano** | comandos ejercitados en partida: `sanny`, `date`, `evidence` (log) y `how` |
-| `data/descriptions.json` | **revisión a mano** | resumen, parámetros y retorno en español; se emite como XML de los wrappers |
+| `data/natives.json` | `vc/vc.json` (pinned commit) | opcode, name, class, member, arguments, flags |
+| `data/enums.json` | `vc/enums.json` | enums and values; `null` is resolved with auto-increment |
+| `data/models.json` | `.ide` | id, name, type and source file |
+| `data/zones.json` | `info.zon` | zone keys (max. 7 characters) |
+| `data/gxt-keys.json` | `american.gxt` (TKEY) | keys (max. 7 characters), never the text |
+| `spec/verified.json` | **hand review** | commands exercised in a game session: `sanny`, `date`, `evidence` (log) and `how` |
+| `data/descriptions.json` | **hand review** | summary, parameters and return in Spanish; emitted as the wrappers' XML |
 
-- Los modelos se resuelven **por nombre** en runtime; el id del `.ide` solo se documenta.
-- Las colisiones de nombre normalizado **hacen fallar el generador**; no se elige una al azar.
-- Los enums que ya existen en el SDK (`PedType`, `Weather`, `PickupType`, `GarageType`,
-  `BlipColor`, `BlipDisplay`, `DayOrNight`, `GangId`) no se duplican.
-- `Font` se emite como `TextFont` para no chocar con `System.Drawing.Font`.
-- `SfxMission` y `FileMode` son strings en Sanny: no se generan como enums.
-- Los wrappers que ya cubre un miembro curado se omiten con `CoveredBy` (`CuratedCommandCoverage`
-  en `EmitCommands.cs`) en vez de duplicar la firma.
-- El estado por comando sale de tres fuentes inequívocas: `Generated` (solo el wrapper del
-  generador), `Ported` (lo cubre un miembro curado) y `Verified` (hay una entrada en
-  `spec/verified.json`). `--check` falla si un `Verified` no existe, no tiene clase o es de una
-  clase excluida; **no** se marca nada por compilar.
-- Un **tipo C#** emite un solo fichero aunque lo alimenten varias clases Sanny (`World` +
-  `Weather`, `Audio` + `Sound`). Antes se pisaban entre sí.
-- La salida es determinista y LF; `--check` también detecta `.cs` sobrantes en `Generated/`.
+- Models are resolved **by name** at runtime; the `.ide` id is only documented.
+- Normalized-name collisions **make the generator fail**; one is not chosen at random.
+- Enums that already exist in the SDK (`PedType`, `Weather`, `PickupType`, `GarageType`,
+  `BlipColor`, `BlipDisplay`, `DayOrNight`, `GangId`) are not duplicated.
+- `Font` is emitted as `TextFont` so it does not clash with `System.Drawing.Font`.
+- `SfxMission` and `FileMode` are strings in Sanny: they are not generated as enums.
+- Wrappers already covered by a curated member are omitted with `CoveredBy`
+  (`CuratedCommandCoverage` in `EmitCommands.cs`) instead of duplicating the signature.
+- The per-command status comes from three unambiguous sources: `Generated` (only the generator's
+  wrapper), `Ported` (covered by a curated member) and `Verified` (there is an entry in
+  `spec/verified.json`). `--check` fails if a `Verified` does not exist, has no class or belongs to
+  an excluded class; **nothing** is marked just for compiling.
+- A **C# type** emits a single file even if several Sanny classes feed it (`World` + `Weather`,
+  `Audio` + `Sound`). Previously they overwrote each other.
+- The output is deterministic and LF; `--check` also detects leftover `.cs` files in `Generated/`.
 
-## Auditoría de cobertura
+## Coverage audit
 
-`verify-coverage.ps1` no confía en el generador: cruza `data/natives.json`, la tabla publicada en
-`docs/comandos-vc.md`, los atributos `[Sanny]` de `Generated/Commands/*.g.cs` y las firmas de
-`CuratedCommandCoverage` por reflexión sobre `GTABridge.dll`. Falla si un comando en alcance queda
-sin wrapper ni `CoveredBy`, si un estado `Generated`/`Ported`/`Verified` no cuadra, si una firma
-curada ya no existe o si un `Verified` no tiene log. Como el SDK es `net48`/`x86`, el script se
-relanza solo en el PowerShell de 32 bits.
+`verify-coverage.ps1` does not trust the generator: it cross-checks `data/natives.json`, the table
+published in `docs/comandos-vc.md`, the `[Sanny]` attributes of `Generated/Commands/*.g.cs` and
+the `CuratedCommandCoverage` signatures by reflection over `GTABridge.dll`. It fails if an
+in-scope command is left without a wrapper or `CoveredBy`, if a `Generated`/`Ported`/`Verified`
+status does not add up, if a curated signature no longer exists or if a `Verified` has no log.
+Because the SDK is `net48`/`x86`, the script relaunches itself in 32-bit PowerShell.
 
 ```powershell
 dotnet build GTABridge\GTABridge.csproj
 .\tools\CommandGen\verify-coverage.ps1
 ```
 
-Comprueba también el alcance: los 608 comandos sin clase quedan fuera (C# cubre `if`, `while`,
-variables y `Math`) y el snapshot no trae opcodes `>= 0A00` (extensiones de CLEO Redux).
+It also checks the scope: the 608 commands without a class are out of scope (C# covers `if`,
+`while`, variables and `Math`) and the snapshot does not bring opcodes `>= 0A00` (CLEO Redux
+extensions).

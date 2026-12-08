@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CCranes wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (CCranes.h/.cpp) y el binario
-    /// (<c>InitCranes</c> 0x5A94B0 escribe 0x9B6CE4; <c>IsThisCarBeingTargetted</c> 0x5A7A80 usa 0x974C34).
+    /// CCranes wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Addresses verified against plugin-sdk (CCranes.h/.cpp) and the binary
+    /// (<c>InitCranes</c> 0x5A94B0 writes 0x9B6CE4; <c>IsThisCarBeingTargetted</c> 0x5A7A80 uses 0x974C34).
     /// </summary>
     public static class CCranes
     {

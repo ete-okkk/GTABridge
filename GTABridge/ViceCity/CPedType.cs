@@ -4,18 +4,13 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CPedType wrapper (Vice City 1.0 EN). Size: 0x20.
-    /// Offsets y direcciones verificados contra plugin-sdk (CPedType.h/.cpp).
-    /// El campo m_Type/m_Threat/m_Avoid son bitfields de 32 bits; aquí se
-    /// exponen como uint crudo.
-    /// </summary>
+    /// <summary>CPedType wrapper (Vice City 1.0 EN). Size: 0x20. Offsets and addresses verified against plugin-sdk (CPedType.h/.cpp). The m_Type/m_Threat/m_Avoid fields are 32-bit bitfields; here they are exposed as raw uint.</summary>
     public class CPedType
     {
-        /// <summary>sizeof(CPedType) nativo.</summary>
+        /// <summary>Native sizeof(CPedType).</summary>
         public const int Size = 0x20;
 
-        /// <summary>Base del array CPedType* ms_apPedType[23] (dirección directa, verificado en disasm).</summary>
+        /// <summary>Base of the CPedType* ms_apPedType[23] array (direct address, verified in disasm).</summary>
         private const int ms_apPedTypeAddr = 0xA0DA64;
 
         public int BaseAddress;
@@ -24,7 +19,7 @@ namespace GTABridge.ViceCity
 
         public CPedType(int address) => BaseAddress = address;
 
-        // --- Direcciones de métodos (VC 1.0 EN, cdecl) ---
+        // --- Method addresses (VC 1.0 EN, cdecl) ---
         private const int InitialiseAddr = 0x530F00;
         private const int ShutdownAddr = 0x530EC0;
         private const int LoadPedDataAddr = 0x530B90;
@@ -51,7 +46,7 @@ namespace GTABridge.ViceCity
         public delegate uint CPedType__FindPedFlag(string flagName);
         private static readonly CPedType__FindPedFlag Call_CPedType__FindPedFlag = Memory.CallFunction<CPedType__FindPedFlag>(FindPedFlagAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_TypeOffset = 0x0;
         private const int field_4Offset = 0x4;
         private const int field_8Offset = 0x8;
@@ -61,7 +56,7 @@ namespace GTABridge.ViceCity
         private const int m_ThreatOffset = 0x18;
         private const int m_AvoidOffset = 0x1C;
 
-        /// <summary>Obtiene el CPedType por índice del array ms_apPedType (0..22).</summary>
+        /// <summary>Gets the CPedType by index from the ms_apPedType array (0..22).</summary>
         public static CPedType GetByIndex(int index)
         {
             if (index < 0 || index >= 23) throw new ArgumentOutOfRangeException(nameof(index), "0..22");
@@ -75,7 +70,7 @@ namespace GTABridge.ViceCity
         public static uint FindPedType(string pedName) => Call_CPedType__FindPedType(pedName);
         public static uint FindPedFlag(string flagName) => Call_CPedType__FindPedFlag(flagName);
 
-        /// <summary>Banderas del tipo (bitfield uint).</summary>
+        /// <summary>Type flags (uint bitfield).</summary>
         public uint Type
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -124,7 +119,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + field_14Offset, value);
         }
 
-        /// <summary>Banderas de amenaza (bitfield uint).</summary>
+        /// <summary>Threat flags (uint bitfield).</summary>
         public uint Threat
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -133,7 +128,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_ThreatOffset, value);
         }
 
-        /// <summary>Banderas de evitación (bitfield uint).</summary>
+        /// <summary>Avoidance flags (uint bitfield).</summary>
         public uint Avoid
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

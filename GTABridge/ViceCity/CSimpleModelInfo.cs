@@ -4,20 +4,16 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CSimpleModelInfo wrapper (Vice City 1.0 EN). Size: 0x44.
-    /// Offsets verificados contra plugin-sdk (CSimpleModelInfo.h) y direcciones de
-    /// métodos contra CSimpleModelInfo.cpp (10en).
-    /// </summary>
+    /// <summary>CSimpleModelInfo wrapper (Vice City 1.0 EN). Size: 0x44. Offsets verified against plugin-sdk (CSimpleModelInfo.h) and method addresses against CSimpleModelInfo.cpp (10en).</summary>
     public class CSimpleModelInfo : CBaseModelInfo
     {
-        /// <summary>sizeof(CSimpleModelInfo) nativo.</summary>
+        /// <summary>Native sizeof(CSimpleModelInfo).</summary>
         public new const int Size = 0x44;
 
         public CSimpleModelInfo(IntPtr address) : base(address) { }
         public CSimpleModelInfo(int address) : base(address) { }
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int GetAtomicFromDistanceAddr = 0x56F690;
         private const int GetLargestLodDistanceAddr = 0x56F660;
         private const int GetLastAtomicAddr = 0x56F620;
@@ -49,16 +45,16 @@ namespace GTABridge.ViceCity
         private static readonly _ThisPtrFn Call_SetLodDistances = Memory.CallFunction<_ThisPtrFn>(SetLodDistancesAddr);
         private static readonly _ThisIIFn Call_SetupBigBuilding = Memory.CallFunction<_ThisIIFn>(SetupBigBuildingAddr);
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_apAtomicsOffset = 0x28;        // RpAtomic*[2]
         private const int m_pLodModelInfoOffset = 0x30;    // CSimpleModelInfo* / int m_nWeaponType
         private const int m_afLodDistancesOffset = 0x34;   // float[2]
         private const int m_fLodModelDistanceOffset = 0x3C; // float
         private const int m_nNumAtomicsOffset = 0x40;      // unsigned char
-        private const int m_nVisibilityOffset = 0x41;      // unsigned char (0 oculto, 255 visible)
+        private const int m_nVisibilityOffset = 0x41;      // unsigned char (0 hidden, 255 visible)
         private const int m_nFlagsOffset = 0x42;           // unsigned short (bitfield)
 
-        /// <summary>vtable[9]: asignar atomic por índice.</summary>
+        /// <summary>vtable[9]: assigns the atomic by index.</summary>
         public void SetAtomic(int atomicIndex, IntPtr atomic)
             => Memory.CallVirtualFunction<_ThisIntPtrVoidFn>(BaseAddress, 9)((IntPtr)BaseAddress, atomicIndex, atomic);
 
@@ -76,7 +72,7 @@ namespace GTABridge.ViceCity
         public void SetLodDistances(IntPtr distances) => Call_SetLodDistances((IntPtr)BaseAddress, distances);
         public void SetupBigBuilding(int minLineIndex, int maxLineIndex) => Call_SetupBigBuilding((IntPtr)BaseAddress, minLineIndex, maxLineIndex);
 
-        /// <summary>Puntero al modelo LOD (m_pLodModelInfo).</summary>
+        /// <summary>Pointer to the LOD model (m_pLodModelInfo).</summary>
         public IntPtr LodModelInfo
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -85,14 +81,14 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_pLodModelInfoOffset, value.ToInt32());
         }
 
-        /// <summary>Distancia de LOD 0/1 (m_afLodDistances[i]).</summary>
+        /// <summary>LOD distance 0/1 (m_afLodDistances[i]).</summary>
         public float GetLodDistanceValue(int i)
         {
             if (i < 0 || i >= 2) throw new ArgumentOutOfRangeException(nameof(i), "0..1");
             return Memory.ReadFloat(BaseAddress + m_afLodDistancesOffset + i * 4);
         }
 
-        /// <summary>Distancia de LOD del modelo (m_fLodModelDistance).</summary>
+        /// <summary>LOD distance of the model (m_fLodModelDistance).</summary>
         public float LodModelDistance
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -101,7 +97,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fLodModelDistanceOffset, value);
         }
 
-        /// <summary>Número de atomics (m_nNumAtomics).</summary>
+        /// <summary>Number of atomics (m_nNumAtomics).</summary>
         public byte NumAtomics
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -110,7 +106,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nNumAtomicsOffset, value);
         }
 
-        /// <summary>Visibilidad (m_nVisibility): 0 invisible, 255 totalmente visible.</summary>
+        /// <summary>Visibility (m_nVisibility): 0 invisible, 255 fully visible.</summary>
         public byte Visibility
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -119,7 +115,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nVisibilityOffset, value);
         }
 
-        /// <summary>Banderas bitfield (m_nFlags).</summary>
+        /// <summary>Bitfield flags (m_nFlags).</summary>
         public ushort Flags
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

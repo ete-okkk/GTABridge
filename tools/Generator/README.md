@@ -1,41 +1,42 @@
 # tools/Generator
 
-Genera `GTABridge/Generated/ViceCity/*.cs` a partir de los specs JSON de `spec/`.
+Generates `GTABridge/Generated/ViceCity/*.cs` from the JSON specs in `spec/`.
 
-Es una herramienta de desarrollo: corre con **.NET 8** (`RollForward` permite usar un runtime
-más nuevo) y **no** forma parte del SDK, que sigue siendo `net48`/x86. Los ficheros generados se
-commitean; la CI comprueba que regenerarlos no cambia nada.
+It is a development tool: it runs on **.NET 8** (`RollForward` allows a newer runtime) and is
+**not** part of the SDK, which remains `net48`/x86. The generated files are committed; CI checks
+that regenerating them changes nothing.
 
-## Uso
+## Usage
 
 ```powershell
-# Regenerar los 10 ficheros
+# Regenerate the 10 files
 dotnet run --project tools\Generator
 
-# Comprobar sin escribir (lo que ejecuta la CI)
+# Check without writing (what CI runs)
 dotnet run --project tools\Generator -- --check
 
 # Rutas alternativas (tests locales)
 dotnet run --project tools\Generator -- --spec <dir> --out <dir>
 ```
 
-`--check` compara **contenido normalizado a LF** y también falla si sobra un `.cs` en la carpeta
-de salida (un fichero que ya no produce ningún spec).
+`--check` compares **content normalized to LF** and also fails if there is a leftover `.cs` in the
+output folder (a file that no spec produces any more).
 
-## Reglas
+## Rules
 
-1. **`Generated/` no se edita a mano.** Si falta un campo o un método, se añade al JSON del tipo y
-   se regenera. La CI falla si el árbol no está regenerado.
-2. **Salida determinista y LF**, con salto de línea final. `spec/*.json` se lee en orden alfabético
-   y un tipo genera siempre `<Nombre>.Fields.cs` + `<Nombre>.Methods.cs` (un enum, `<Nombre>.cs`).
-3. **Nada de lógica**: el generador solo formatea. Las direcciones son las de VC 1.0 EN
-   (decisión de `AGENTS.md`: no se migran a `offsets.json`).
-4. **No se puede usar desde el proceso del juego** ni se referencia desde `GTABridge.dll`: solo
-   escribe texto.
+1. **`Generated/` is not edited by hand.** If a field or a method is missing, it is added to the
+   type's JSON and regenerated. CI fails if the tree is not regenerated.
+2. **Deterministic output and LF**, with a trailing newline. `spec/*.json` is read in alphabetical
+   order and a type always generates `<Nombre>.Fields.cs` + `<Nombre>.Methods.cs` (an enum,
+   `<Nombre>.cs`).
+3. **No logic**: the generator only formats. The addresses are those of VC 1.0 EN (decision in
+   `AGENTS.md`: they are not migrated to `offsets.json`).
+4. **It cannot be used from the game process** nor referenced from `GTABridge.dll`: it only writes
+   text.
 
-## Formato del spec
+## Spec format
 
-Un fichero por tipo en `spec/`:
+One file per type in `spec/`:
 
 ```json
 {
@@ -50,45 +51,45 @@ Un fichero por tipo en `spec/`:
 }
 ```
 
-- `size`: `sizeof` nativo (`_Size`). `newSize`/`hookNew` emiten `new const` / `new static class Hook`
-  en las clases que ocultan la base (`CPed`, `CVehicle`).
-- `methods: false` evita `X.Methods.cs` en tipos sin métodos nativos (`CPad`).
-- Un enum usa `kind: "enum"`, `underlying` y `values: [{ "name": "...", "value": 0 }]`.
+- `size`: native `sizeof` (`_Size`). `newSize`/`hookNew` emit `new const` / `new static class Hook`
+  in the classes that hide the base (`CPed`, `CVehicle`).
+- `methods: false` avoids `X.Methods.cs` in types without native methods (`CPad`).
+- An enum uses `kind: "enum"`, `underlying` and `values: [{ "name": "...", "value": 0 }]`.
 
-### Campos (`fields`)
+### Fields (`fields`)
 
-| `kind` | Campos | Emite |
+| `kind` | Fields | Emits |
 |---|---|---|
-| `scalar` | `native`, `name`, `offset`, opcional `docs`, `visibility` | getter/setter `Memory.Read*/Write*` sobre `BaseAddress` |
-| `static` | `native`, `name`, `address` | getter/setter sobre una dirección absoluta |
+| `scalar` | `native`, `name`, `offset`, optional `docs`, `visibility` | getter/setter `Memory.Read*/Write*` over `BaseAddress` |
+| `static` | `native`, `name`, `address` | getter/setter over an absolute address |
 | `struct` | `type`, `name`, `offset` | `ReadStruct<T>`/`WriteStruct<T>` |
-| `object` | `type`, `name`, `offset`, `size` | `new T(...)` y copia por `Memory.CopyRegion` |
-| `pointer` | `type`, `name`, `offset` | `IntPtr` con el valor del campo (`Memory.ReadInt32`, la **dirección apuntada**) |
-| `vtable` | `name`, `offset`, `visibility` | `IntPtr` a la **dirección del campo** (lo que espera `CallVirtualFunction`; `internal` en `CEntity`) |
-| `padding` | `name`, `offset`, `size` | `Span<byte>` privado (`GetSpan`/`WriteSpan`) |
-| `bitfield` | `native`, `size`, `bits[]` | grupo de bits; cada bit `{ name, offset, bit, width, bool }` |
-| `union` | `unionOf`, `members[]` | comentarios `Beginning/End of union` + miembros |
-| `array` | `native`, `name`, `offset`, `count`, `size`, `getter`, opcional `setter`, `docs`, `suffix`, `errorName` | par `GetX(index)`/`SetX(index, value)` con comprobación de rango |
-| `comment` | `text` | una línea de comentario (huecos que no se exponen) |
+| `object` | `type`, `name`, `offset`, `size` | `new T(...)` and copy via `Memory.CopyRegion` |
+| `pointer` | `type`, `name`, `offset` | `IntPtr` with the field's value (`Memory.ReadInt32`, the **pointed-to address**) |
+| `vtable` | `name`, `offset`, `visibility` | `IntPtr` to the **field address** (what `CallVirtualFunction` expects; `internal` in `CEntity`) |
+| `padding` | `name`, `offset`, `size` | private `Span<byte>` (`GetSpan`/`WriteSpan`) |
+| `bitfield` | `native`, `size`, `bits[]` | bit group; each bit `{ name, offset, bit, width, bool }` |
+| `union` | `unionOf`, `members[]` | `Beginning/End of union` comments + members |
+| `array` | `native`, `name`, `offset`, `count`, `size`, `getter`, optional `setter`, `docs`, `suffix`, `errorName` | `GetX(index)`/`SetX(index, value)` pair with range checking |
+| `comment` | `text` | a comment line (gaps that are not exposed) |
 
-`native` es el tipo C++ tal cual aparece en el comentario (`unsigned int`, `char`, `bool`…) y
-determina el tipo gestionado y la función de `Memory` (`bool` → `int`).
+`native` is the C++ type as it appears in the comment (`unsigned int`, `char`, `bool`…) and
+determines the managed type and the `Memory` function (`bool` → `int`).
 
-### Miembros (`members`)
+### Members (`members`)
 
-El orden del array es el orden del fichero (los hooks salen de los `method`, en ese mismo orden).
+The array order is the file order (the hooks come from the `method` entries, in that same order).
 
-| `kind` | Campos | Emite |
+| `kind` | Fields | Emits |
 |---|---|---|
-| `vtable` | `index`, `name`, `return`, `params[]` | delegado + `Memory.CallVirtualFunction<...>(_vtable.ToInt32(), index)` |
-| `method` | `name`, `return`, `address`, `convention` (`ThisCall`/`Cdecl`), `params[]`, `managedReturn`, `hook` | delegado + `Memory.CallFunction<T>(addr)`, y entrada en `Hook` |
-| `partial` | `name`, `return`, `impl`, `offset` | sobrecarga que delega en el helper parcial escrito a mano |
+| `vtable` | `index`, `name`, `return`, `params[]` | delegate + `Memory.CallVirtualFunction<...>(_vtable.ToInt32(), index)` |
+| `method` | `name`, `return`, `address`, `convention` (`ThisCall`/`Cdecl`), `params[]`, `managedReturn`, `hook` | delegate + `Memory.CallFunction<T>(addr)`, and an entry in `Hook` |
+| `partial` | `name`, `return`, `impl`, `offset` | overload that delegates to the hand-written partial helper |
 
-Parámetros: `{ "native": "CVector&", "name": "posn" }`. Se traducen a `ref CVector`, `int`
-(para `bool`), `IntPtr` (para punteros) o, si llevan `"wrap": "CVehicle"`, a `CVehicle` en la API
-pública y `IntPtr` en el delegado (con `(IntPtr)vehicle.BaseAddress` en la llamada).
+Parameters: `{ "native": "CVector&", "name": "posn" }`. They are translated to `ref CVector`,
+`int` (for `bool`), `IntPtr` (for pointers) or, if they carry `"wrap": "CVehicle"`, to `CVehicle`
+in the public API and `IntPtr` in the delegate (with `(IntPtr)vehicle.BaseAddress` in the call).
 
-### Ejemplo mínimo
+### Minimal example
 
 ```json
 {

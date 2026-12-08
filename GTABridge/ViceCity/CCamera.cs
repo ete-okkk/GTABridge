@@ -4,12 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCamera wrapper (Vice City 1.0 EN). Extiende CPlaceable.
-    /// Instancia global TheCamera @ 0x7E4688.
-    /// Offsets verificados contra plugin-sdk (plugin_vc/game_vc/CCamera.h) y
-    /// direcciones de métodos contra CCamera.cpp (10en).
-    /// </summary>
+    /// <summary>CCamera wrapper (Vice City 1.0 EN). Extends CPlaceable. Global instance TheCamera @ 0x7E4688. Offsets verified against plugin-sdk (plugin_vc/game_vc/CCamera.h) and method addresses against CCamera.cpp (10en).</summary>
     public class CCamera : CPlaceable
     {
         // TheCamera global (VC 1.0 EN)
@@ -17,7 +12,7 @@ namespace GTABridge.ViceCity
 
         private static CCamera _theCamera;
 
-        /// <summary>Instancia global de cámara (TheCamera).</summary>
+        /// <summary>Global camera instance (TheCamera).</summary>
         public static CCamera TheCamera
         {
             get
@@ -32,7 +27,7 @@ namespace GTABridge.ViceCity
 
         public CCamera(int address) : base((IntPtr)address) { }
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_bWideScreenOnOffset = 0x6D;
         private const int m_nActiveCamOffset = 0x76;
         private const int m_fCarZoomValueSmoothOffset = 0xE4;
@@ -53,7 +48,7 @@ namespace GTABridge.ViceCity
         private const int m_nFadeTimeStartedOffset = 0x950;
         private const int m_nFadeTimeStartedMusicOffset = 0x954;
 
-        // --- Campos estáticos ---
+        // --- Static fields ---
         private const int m_nFadeColorsSetAddr = 0x6FAD6C;
         private const int m_bUseMouse3rdPersonAddr = 0xA10B4C;
         private const int m_f3rdPersonCHairMultXAddr = 0xA0D91C;
@@ -61,7 +56,7 @@ namespace GTABridge.ViceCity
         private const int m_fMouseAccelVerticalAddr = 0xA0D964;
         private const int m_fMouseAccelHorzntalAddr = 0x94DBD0;
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int InitAddr = 0x46F108;
         private const int ProcessAddr = 0x46C58C;
         private const int FadeAddr = 0x46FBCB;
@@ -110,9 +105,9 @@ namespace GTABridge.ViceCity
         private static readonly _ThisBoolFn _GetScreenFadeStatus = Memory.CallFunction<_ThisBoolFn>(GetScreenFadeStatusAddr);
         private static readonly _ThisBoolFn _GetFading = Memory.CallFunction<_ThisBoolFn>(GetFadingAddr);
 
-        // --- Propiedades de campos ---
+        // --- Field properties ---
 
-        /// <summary>Índice de la cámara activa (0..2).</summary>
+        /// <summary>Index of the active camera (0..2).</summary>
         public byte ActiveCamIndex
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -121,7 +116,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nActiveCamOffset, value);
         }
 
-        /// <summary>Modo panorámico activo.</summary>
+        /// <summary>Widescreen mode active.</summary>
         public bool WideScreenOn
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -130,7 +125,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bWideScreenOnOffset, value);
         }
 
-        /// <summary>Fade in/out activo.</summary>
+        /// <summary>Fade in/out active.</summary>
         public bool Fading
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -139,7 +134,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bFadingOffset, value);
         }
 
-        /// <summary>Fade de música activo.</summary>
+        /// <summary>Music fade active.</summary>
         public bool MusicFading
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -148,7 +143,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bMusicFadingOffset, value);
         }
 
-        /// <summary>Dirección del fade (-1 = fundido a negro, 1 = desde negro).</summary>
+        /// <summary>Fade direction (-1 = fade to black, 1 = from black).</summary>
         public short FadingDirection
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -157,7 +152,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_nFadingDirectionOffset, value);
         }
 
-        /// <summary>Momento en que empezó el fade (ms).</summary>
+        /// <summary>Time the fade started (ms).</summary>
         public uint FadeTimeStarted
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -166,7 +161,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nFadeTimeStartedOffset, value);
         }
 
-        /// <summary>Valor de fade en coma flotante (0.0 - 1.0).</summary>
+        /// <summary>Floating-point fade value (0.0 - 1.0).</summary>
         public float FloatFade
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -175,7 +170,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fFLOATingFadeOffset, value);
         }
 
-        /// <summary>Fuerza del temblor de cámara.</summary>
+        /// <summary>Camera shake force.</summary>
         public float CamShakeForce
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -184,7 +179,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fCamShakeForceOffset, value);
         }
 
-        /// <summary>Orientación de la cámara (para peds andando).</summary>
+        /// <summary>Camera orientation (for walking peds).</summary>
         public float Orientation
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -193,7 +188,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fOrientationOffset, value);
         }
 
-        /// <summary>Agotamiento del jugador (apuntado impreciso) 0.0-1.0.</summary>
+        /// <summary>Player exhaustion (inaccurate aiming) 0.0-1.0.</summary>
         public float PlayerExhaustion
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -202,7 +197,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fPlayerExhaustionOffset, value);
         }
 
-        /// <summary>Near clip fijado por script.</summary>
+        /// <summary>Near clip set by script.</summary>
         public float NearClipScript
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -211,7 +206,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fNearClipScriptOffset, value);
         }
 
-        /// <summary>FOV en modo panorámico.</summary>
+        /// <summary>FOV in widescreen mode.</summary>
         public float FOV_Wide_Screen
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -220,7 +215,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fFOV_Wide_ScreenOffset, value);
         }
 
-        /// <summary>Valor de zoom de coche (suavizado).</summary>
+        /// <summary>Car zoom value (smoothed).</summary>
         public float CarZoomValueSmooth
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -229,7 +224,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fCarZoomValueSmoothOffset, value);
         }
 
-        /// <summary>Valor de zoom de peatón (suavizado).</summary>
+        /// <summary>Ped zoom value (smoothed).</summary>
         public float PedZoomValueSmooth
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -238,7 +233,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fPedZoomValueSmoothOffset, value);
         }
 
-        /// <summary>Obtiene la instancia CCam activa.</summary>
+        /// <summary>Gets the active CCam instance.</summary>
         public CCam ActiveCam
         {
             get
@@ -249,14 +244,14 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>Obtiene una cámara por índice (0..2).</summary>
+        /// <summary>Gets a camera by index (0..2).</summary>
         public CCam GetCam(int index)
         {
             if (index < 0 || index > 2) throw new ArgumentOutOfRangeException(nameof(index), "0..2");
             return new CCam(BaseAddress + m_asCamsOffset + index * CCam.Size);
         }
 
-        // --- Campos estáticos ---
+        // --- Static fields ---
         public static bool UseMouse3rdPerson
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -297,29 +292,29 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(m_f3rdPersonCHairMultYAddr, value);
         }
 
-        // --- Métodos ---
+        // --- Methods ---
 
         public void Init() => _Init((IntPtr)BaseAddress);
 
         public void Process() => _Process((IntPtr)BaseAddress);
 
-        /// <summary>Inicia un fade.</summary>
-        /// <param name="timeToFade">Tiempo en segundos.</param>
-        /// <param name="fadingDirection">-1 = fundido a negro, 1 = desde negro.</param>
+        /// <summary>Starts a fade.</summary>
+        /// <param name="timeToFade">Time in seconds.</param>
+        /// <param name="fadingDirection">-1 = fade to black, 1 = from black.</param>
         public void Fade(float timeToFade, short fadingDirection) => _Fade((IntPtr)BaseAddress, timeToFade, fadingDirection);
 
         public void SetWideScreenOn() => _SetWideScreenOn((IntPtr)BaseAddress);
 
         public void SetWideScreenOff() => _SetWideScreenOff((IntPtr)BaseAddress);
 
-        /// <summary>Hace temblar la cámara.</summary>
+        /// <summary>Shakes the camera.</summary>
         public void CamShake(float force, float x, float y, float z) => _CamShake((IntPtr)BaseAddress, force, x, y, z);
 
-        /// <summary>Aplica motion blur.</summary>
+        /// <summary>Applies motion blur.</summary>
         public void SetMotionBlur(int red, int green, int blue, int motionBlur, int blurType)
             => _SetMotionBlur((IntPtr)BaseAddress, red, green, blue, motionBlur, blurType);
 
-        /// <summary>Fija el color del fade.</summary>
+        /// <summary>Sets the fade colour.</summary>
         public void SetFadeColour(byte red, byte green, byte blue)
             => _SetFadeColour((IntPtr)BaseAddress, red, green, blue);
 
@@ -327,14 +322,14 @@ namespace GTABridge.ViceCity
 
         public void RestoreWithJumpCut() => _RestoreWithJumpCut((IntPtr)BaseAddress);
 
-        /// <summary>Obtiene el rectángulo de pantalla (para posicionar HUD).</summary>
+        /// <summary>Gets the screen rectangle (to position the HUD).</summary>
         public CRect GetScreenRect()
         {
             _GetScreenRect((IntPtr)BaseAddress, out CRect rect);
             return rect;
         }
 
-        /// <summary>Obtiene la posición de la cámara de juego.</summary>
+        /// <summary>Gets the game camera position.</summary>
         public CVector GetGameCamPosition()
         {
             IntPtr vecPtr = _GetGameCamPosition((IntPtr)BaseAddress);
@@ -342,10 +337,10 @@ namespace GTABridge.ViceCity
             return Memory.ReadVector(vecPtr.ToInt32());
         }
 
-        /// <summary>Devuelve true si la pantalla está fundida a negro.</summary>
+        /// <summary>Returns true if the screen is faded to black.</summary>
         public bool GetScreenFadeStatus() => _GetScreenFadeStatus((IntPtr)BaseAddress);
 
-        /// <summary>Devuelve true si hay un fade en curso.</summary>
+        /// <summary>Returns true if a fade is in progress.</summary>
         public bool GetFading() => _GetFading((IntPtr)BaseAddress);
     }
 }

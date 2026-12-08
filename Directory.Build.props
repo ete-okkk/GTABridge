@@ -1,16 +1,16 @@
 <Project>
 
   <!--
-    Propiedades comunes a todos los proyectos gestionados del repo.
+    Properties common to every managed project in the repo.
 
-    Se aplica SOLO a los proyectos SDK-style (los que declaran Sdk="Microsoft.NET.Sdk").
-    Los .csproj antiguos congelados (IIIExample, SAExample) y el .vcxproj del loader
-    siguen como estaban: no llevan esta configuracion.
+    It applies ONLY to SDK-style projects (those declaring Sdk="Microsoft.NET.Sdk").
+    The old frozen .csproj files (IIIExample, SAExample) and the loader .vcxproj
+    stay as they were: they do not carry this configuration.
 
-    El porque: este SDK se inyecta en gta-vc.exe (proceso de 32 bits) y solo soporta
-    VC 1.0 EN. Cualquier proyecto .NET del repo tiene que salir igual: net48, x86 y
-    C# 7.3 (el mismo lenguaje que acepta SourceCompiler en caliente, para que un
-    fragmento pegado en un plugin precompilado se comporte igual).
+    The reason: this SDK is injected into gta-vc.exe (a 32-bit process) and only supports
+    VC 1.0 EN. Any .NET project in the repo has to come out the same: net48, x86 and
+    C# 7.3 (the same language SourceCompiler accepts at runtime, so that a
+    snippet pasted into a precompiled plugin behaves the same).
   -->
   <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
     <TargetFramework>net48</TargetFramework>
@@ -18,48 +18,48 @@
     <PlatformTarget>x86</PlatformTarget>
     <Deterministic>true</Deterministic>
 
-    <!-- Salida plana (bin\Debug\ en vez de bin\Debug\net48\): el juego no entiende de TFM. -->
+    <!-- Flat output (bin\Debug\ instead of bin\Debug\net48\): the game does not understand TFMs. -->
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
 
     <!--
-      Version unica. AssemblyVersion se queda en major.0.0.0 A PROPOSITO: el assembly no
-      esta firmado con nombre fuerte y el binding es por nombre simple, asi que subir el
-      AssemblyVersion en un minor no aporta nada y solo arriesga. Lo que ve el usuario
-      (banner, log, Explorador) es FileVersion/InformationalVersion = Version.
+      Single version. AssemblyVersion stays at major.0.0.0 ON PURPOSE: the assembly is not
+      strong-name signed and binding is by simple name, so bumping
+      AssemblyVersion on a minor buys nothing and only adds risk. What the user sees
+      (banner, log, Explorer) is FileVersion/InformationalVersion = Version.
     -->
     <Version>1.0.4</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
-    <!-- Version limpia en el banner/log: sin "+<sha>" (el SHA es del ultimo commit, no del codigo). -->
+    <!-- Clean version in the banner/log: no "+<sha>" (the SHA is of the last commit, not of the code). -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
     <!--
-      Documentacion XML: el paquete la emite (pack.ps1 pasa -p:GenerateDocumentationFile=true)
-      para que el modder tenga IntelliSense. En el build normal del repo sigue apagada porque la
-      cobertura de sumarios aun no llega al 100% y CS1591 inundaria el log; activarla sin cerrar
-      la cobertura es ruido, no informacion.
+      XML documentation: the package emits it (pack.ps1 passes -p:GenerateDocumentationFile=true)
+      so the modder gets IntelliSense. In the normal repo build it stays off because summary
+      coverage does not reach 100% yet and CS1591 would flood the log; enabling it without closing
+      coverage is noise, not information.
     -->
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
 
     <!--
-      Analyzers en modo minimo: las reglas de "esto casi seguro es un bug" sin el ruido
-      de las ~200 sugerencias de estilo en un codigo de 235 archivos.
+      Analyzers in minimum mode: the "this is almost certainly a bug" rules without the noise
+      of the ~200 style suggestions in a 235-file codebase.
     -->
     <AnalysisMode>Minimum</AnalysisMode>
 
-    <!-- Local no rompe; la CI (Fase 3) es la que decide con -warnaserror. -->
+    <!-- Locally it does not break; CI (Phase 3) is what decides with -warnaserror. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <!--
-    Carpeta de despliegue (donde viven GTABridge.dll y los *.net.dll).
+    Deploy folder (where GTABridge.dll and the *.net.dll live).
 
-    Valor, por orden de prioridad:
-      1. local.props            (overrides de la maquina; gitignored)
-      2. variable de entorno GTABRIDGE_GAME_FOLDER
-    Sin ninguno de los dos, `Deploy` falla con un mensaje claro. No hay rutas de
-    maquina cableadas en el repo.
+    Value, in order of priority:
+      1. local.props            (machine overrides; gitignored)
+      2. GTABRIDGE_GAME_FOLDER environment variable
+    Without either of the two, `Deploy` fails with a clear message. There are no
+    hardcoded machine paths in the repo.
   -->
   <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
 

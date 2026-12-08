@@ -1,11 +1,11 @@
 name: CI
 
-# Puerta de calidad de la Fase 3: nada llega a master sin compilar, sin pasar los tests
-# y sin la referencia de la API regenerada.
+# Phase 3 quality gate: nothing reaches master without compiling, without passing the tests
+# and without the API reference regenerated.
 #
-# Lo que NO se construye aqui: GTABridgeLoader (C++/CLI). Su .vcxproj pide el toolset v141 y
-# el SDK 10.0.17763, que no estan en la imagen; se compila en local con MSBuild de VS
-# (docs/build.md). El resto (SDK + mods + tests + smoke + paquetes) si.
+# What is NOT built here: GTABridgeLoader (C++/CLI). Its .vcxproj requires toolset v141 and
+# SDK 10.0.17763, which are not in the image; it is built locally with VS MSBuild
+# (docs/build.md). Everything else (SDK + mods + tests + smoke + packages) is.
 
 on:
   push:
@@ -32,17 +32,17 @@ jobs:
       - name: Build SDK, samples, tests and smoke
         run: dotnet build GTABridge.Managed.slnf -c Release --nologo -warnaserror
 
-      # Ejemplo de docs: varios .cs + PackageReference de terceros + menu con UiMode.
-      # Va aparte del .slnf porque usa el paquete publicado, como un mod de verdad.
+      # Docs example: several .cs + third-party PackageReference + menu with UiMode.
+      # It lives apart from the .slnf because it uses the published package, like a real mod.
       - name: Build modular example
         run: dotnet build examples\PluginModular\PluginModular.csproj -c Release --nologo -warnaserror
 
-      # Los tests que necesitan gta-vc.exe (fingerprint, bytes de las funciones) se
-      # saltan solos cuando no hay juego instalado: en el runner no lo hay.
+      # The tests that need gta-vc.exe (fingerprint, function bytes) skip
+      # themselves when no game is installed: there is none on the runner.
       - name: Test
         run: dotnet test GTABridge.Tests\GTABridge.Tests.csproj -c Release --no-build --nologo --logger "trx;LogFileName=tests.trx"
 
-      # Fase 5: Studio es una herramienta net8/WinForms, fuera de GTABridge.Managed.slnf.
+      # Phase 5: Studio is a net8/WinForms tool, outside GTABridge.Managed.slnf.
       - name: Build GTABridge Studio
         run: dotnet build tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj -c Release --nologo -warnaserror
 
@@ -57,31 +57,31 @@ jobs:
         shell: pwsh
         run: |
           node docs/web/tools/gen-api.js
-          # api-data.js es generado y no se commitea; la instantanea de referencia es api.json.
-          # --ignore-cr-at-eol: el contenido es lo que importa. Con .gitattributes los
-          # generados son siempre LF, pero asi el paso no depende de core.autocrlf.
+          # api-data.js is generated and not committed; the reference snapshot is api.json.
+          # --ignore-cr-at-eol: the content is what matters. With .gitattributes the
+          # generated files are always LF, but this way the step does not depend on core.autocrlf.
           git diff --quiet --ignore-cr-at-eol -- docs/web/api.json docs/web/api.en.json
           if ($LASTEXITCODE -ne 0) {
-            Write-Host "La referencia API no esta regenerada:" -ForegroundColor Red
+            Write-Host "The API reference is not regenerated:" -ForegroundColor Red
             git --no-pager diff --stat --ignore-cr-at-eol -- docs/web
             exit 1
           }
-          # Documentacion completa (HTML por pagina + .md + llms*.txt + sitemap): no se
-          # commitea, pero se genera aqui para validar el pipeline y para que viaje en
-          # el artifact api-site. build-static.js llama antes a gen-text.js.
+          # Full documentation (per-page HTML + .md + llms*.txt + sitemap): not
+          # committed, but generated here to validate the pipeline and so it travels in
+          # the api-site artifact. build-static.js calls gen-text.js first.
           node docs/web/tools/build-static.js
           node docs/web/tools/check-i18n.js --strict
-          # index.html si se commitea (para abrir un clon sin construir): comprueba que
-          # la portada generada coincide con content/home.js y tools/shell.html.
+          # index.html is committed (to open a clone without building): it checks that
+          # the generated home page matches content/home.js and tools/shell.html.
           git diff --quiet --ignore-cr-at-eol -- docs/web/index.html docs/web/en/index.html
           if ($LASTEXITCODE -ne 0) {
-            Write-Host "La portada generada no esta al dia: corre build-static.js" -ForegroundColor Red
+            Write-Host "The generated home page is out of date: run build-static.js" -ForegroundColor Red
             git --no-pager diff --stat --ignore-cr-at-eol -- docs/web/index.html docs/web/en/index.html
             exit 1
           }
 
-      # La web se publica como artifact descargable en cada run; pages.yml la publica en
-      # GitHub Pages cuando el repo es publico.
+      # The site is published as a downloadable artifact on every run; pages.yml publishes it to
+      # GitHub Pages when the repo is public.
       - name: Upload API site
         uses: actions/upload-artifact@v7
         with:
@@ -89,17 +89,17 @@ jobs:
           path: docs/web
           if-no-files-found: error
 
-      # Fase 5: Generated/ es salida de tools/Generator, no codigo editado a mano.
+      # Phase 5: Generated/ is the output of tools/Generator, not code edited by hand.
       - name: Generated sources are up to date
         shell: pwsh
         run: |
           dotnet run --project tools\Generator -c Release -- --check
           if ($LASTEXITCODE -ne 0) {
-            Write-Host "GTABridge/Generated no esta regenerado: corre 'dotnet run --project tools/Generator'" -ForegroundColor Red
+            Write-Host "GTABridge/Generated is not regenerated: run 'dotnet run --project tools/Generator'" -ForegroundColor Red
             exit 1
           }
 
-      # Fase 0 del catalogo: los snapshots y los ficheros generados se commitean.
+      # Catalog phase 0: the snapshots and the generated files are committed.
       - name: Command catalog is up to date
         shell: pwsh
         run: |
@@ -107,7 +107,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project tools\CommandGen -c Release -- --check
           if ($LASTEXITCODE -ne 0) {
-            Write-Host "El catalogo de comandos no esta regenerado: corre 'dotnet run --project tools/CommandGen'" -ForegroundColor Red
+            Write-Host "The command catalog is not regenerated: run 'dotnet run --project tools/CommandGen'" -ForegroundColor Red
             exit 1
           }
 

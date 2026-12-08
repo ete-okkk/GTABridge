@@ -16,8 +16,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Cambia la version de <c>GTABridge.VC</c> de un proyecto existente: parchea el .csproj,
-    /// restaura, verifica la version resuelta y revierte si algo falla (docs/studio.md §13).
+    /// Changes the <c>GTABridge.VC</c> version of an existing project: patches the .csproj,
+    /// restores, verifies the resolved version and rolls back if anything fails (docs/studio.md §13).
     /// </summary>
     public sealed class VersionChangeOrchestrator
     {

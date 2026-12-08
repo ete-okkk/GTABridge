@@ -12,8 +12,8 @@ namespace GTABridge.ViceCity
 
     /// <summary>
     /// CRegisteredShinyText wrapper (Vice City 1.0 EN). Size: <b>0x58</b>.
-    /// Layout verificado contra plugin-sdk (CShinyTexts.h) y el binario
-    /// (<c>CRegisteredShinyText::CRegisteredShinyText</c> 0x575130 es trivial: <c>mov eax,ecx; ret</c>).
+    /// Layout verified against plugin-sdk (CShinyTexts.h) and the binary
+    /// (<c>CRegisteredShinyText::CRegisteredShinyText</c> 0x575130 is trivial: <c>mov eax,ecx; ret</c>).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CRegisteredShinyText
@@ -33,9 +33,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CShinyTexts wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Global <c>aShinyTexts</c> @ <b>0x94A218</b>, <c>NumShinyTexts</c> @ <b>0x978618</b> (verificado en el binario:
-    /// <c>CShinyTexts::Render</c> 0x571240 compara <c>[0x978618]</c>).
+    /// CShinyTexts wrapper (Vice City 1.0 EN). Everything is static (cdecl).
+    /// Global <c>aShinyTexts</c> @ <b>0x94A218</b>, <c>NumShinyTexts</c> @ <b>0x978618</b> (verified in the binary:
+    /// <c>CShinyTexts::Render</c> 0x571240 compares <c>[0x978618]</c>).
     /// </summary>
     public static class CShinyTexts
     {

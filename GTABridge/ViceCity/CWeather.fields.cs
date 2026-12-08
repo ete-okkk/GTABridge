@@ -15,7 +15,7 @@ namespace GTABridge.ViceCity
         Sunnier = 4,
         Hurricane = 5,
 
-        // Alias Sanny (WeatherType). ExtraColours solo es valido como valor de script.
+        // Sanny alias (WeatherType). ExtraColours is only valid as a script value.
         ExtraSunny = Sunnier,
         ExtraColours = 6
     }

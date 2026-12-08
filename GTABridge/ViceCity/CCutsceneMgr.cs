@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCutsceneMgr wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales.
-    /// Direcciones verificadas contra plugin-sdk (CCutsceneMgr.h/.cpp).
-    /// </summary>
+    /// <summary>CCutsceneMgr wrapper (Vice City 1.0 EN). All static (cdecl) + globals. Addresses verified against plugin-sdk (CCutsceneMgr.h/.cpp).</summary>
     public static class CCutsceneMgr
     {
         // --- Globales ---
@@ -15,27 +12,27 @@ namespace GTABridge.ViceCity
         public const int CutsceneObjectsAddress = 0x938288;    // CCutsceneObject**
         public const int NumCutsceneObjsAddress = 0xA0FC74;    // int32
 
-        /// <summary>Nombre del cutscene actual (char* → string).</summary>
+        /// <summary>Name of the current cutscene (char* → string).</summary>
         public static IntPtr CutsceneName => (IntPtr)Memory.ReadInt32(CutsceneNameAddress);
 
-        /// <summary>¿Hay un cutscene en ejecución?</summary>
+        /// <summary>Is a cutscene running?</summary>
         public static bool Running
         {
             get => Memory.Read1bBool(RunningAddress);
             set => Memory.Write1bBool(RunningAddress, value);
         }
 
-        /// <summary>Array de objetos del cutscene (CCutsceneObject**).</summary>
+        /// <summary>Array of cutscene objects (CCutsceneObject**).</summary>
         public static IntPtr CutsceneObjects => (IntPtr)Memory.ReadInt32(CutsceneObjectsAddress);
 
-        /// <summary>Número de objetos del cutscene actual.</summary>
+        /// <summary>Number of objects in the current cutscene.</summary>
         public static int NumCutsceneObjs
         {
             get => Memory.ReadInt32(NumCutsceneObjsAddress);
             set => Memory.WriteInt32(NumCutsceneObjsAddress, value);
         }
 
-        /// <summary>Objeto de cutscene por índice.</summary>
+        /// <summary>Cutscene object by index.</summary>
         public static CCutsceneObject GetCutsceneObject(int i)
         {
             IntPtr arr = CutsceneObjects;

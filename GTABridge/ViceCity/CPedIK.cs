@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Resultado de <see cref="CPedIK.MoveLimb"/> (plugin-sdk VC, CPedIK.h).</summary>
+    /// <summary>Result of <see cref="CPedIK.MoveLimb"/> (plugin-sdk VC, CPedIK.h).</summary>
     public enum MoveLimbResult
     {
         CANT_REACH_TARGET = 0,
@@ -40,15 +40,12 @@ namespace GTABridge.ViceCity
         public float Z;
     }
 
-    /// <summary>
-    /// CPedIK wrapper (Vice City 1.0 EN). Size: <b>0x28</b>.
-    /// Layout y direcciones verificados contra plugin-sdk (CPedIK.h/.cpp) y el binario.
-    /// </summary>
+    /// <summary>CPedIK wrapper (Vice City 1.0 EN). Size: 0x28 . Layout and addresses verified against plugin-sdk (CPedIK.h/.cpp) and the binary.</summary>
     public class CPedIK
     {
         public const uint _Size = 0x28;
 
-        // LimbMovementInfo globales.
+        // LimbMovementInfo globals.
         public const int HeadInfoAddress = 0x694670;
         public const int HeadRestoreInfoAddress = 0x694688;
         public const int TorsoInfoAddress = 0x6946A0;
@@ -126,7 +123,7 @@ namespace GTABridge.ViceCity
             set => Flags = value ? (Flags | 8u) : (Flags & ~8u);
         }
 
-        // --- Métodos (thiscall) ---
+        // --- Methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate MoveLimbResult _MoveLimbFn(IntPtr _this, ref LimbOrientation limb, float yaw, float pitch, ref LimbMovementInfo moveInfo);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]

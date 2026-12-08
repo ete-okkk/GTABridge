@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipo de policía (plugin-sdk VC, enums/eCopType.h).</summary>
+    /// <summary>Cop type (plugin-sdk VC, enums/eCopType.h).</summary>
     public enum eCopType : uint
     {
         COP_TYPE_COP = 0,
@@ -15,9 +15,9 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CCopPed wrapper (Vice City 1.0 EN). Size: <b>0x62C</b> (extiende CPed).
-    /// Layout y direcciones verificados contra plugin-sdk (CCopPed.h/.cpp) y el binario
-    /// (<c>CCopPed::ArrestPlayer</c> 0x4EB470 escribe <c>[ebx+0x1F8]</c>).
+    /// CCopPed wrapper (Vice City 1.0 EN). Size: <b>0x62C</b> (extends CPed).
+    /// Layout and addresses verified against plugin-sdk (CCopPed.h/.cpp) and the binary
+    /// (<c>CCopPed::ArrestPlayer</c> 0x4EB470 writes <c>[ebx+0x1F8]</c>).
     /// </summary>
     public class CCopPed : CPed
     {
@@ -79,7 +79,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + 0x620, value != null ? value.BaseAddress : 0);
         }
 
-        // --- Métodos (thiscall) ---
+        // --- Methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]

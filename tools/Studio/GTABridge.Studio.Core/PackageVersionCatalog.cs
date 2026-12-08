@@ -16,7 +16,7 @@ namespace GTABridge.Studio.Core
         public const string FeedUrl =
             "https://api.nuget.org/v3-flatcontainer/gtabridge.vc/index.json";
 
-        /// <summary>Version con el bug de EasyHook en instalacion limpia (corregido en 1.0.1).</summary>
+        /// <summary>Version with the EasyHook bug on a clean install (fixed in 1.0.1).</summary>
         public const string KnownBadVersion = "1.0.0";
 
         public static bool IsValidSpec(string spec)
@@ -42,7 +42,7 @@ namespace GTABridge.Studio.Core
             return string.Equals(version, KnownBadVersion, StringComparison.Ordinal);
         }
 
-        /// <summary>True si <paramref name="resolved"/> cumple la version pedida (exacta o 1.*).</summary>
+        /// <summary>True if <paramref name="resolved"/> satisfies the requested version (exact or 1.*).</summary>
         public static bool MatchesSpec(string spec, string resolved)
         {
             if (string.IsNullOrWhiteSpace(resolved))
@@ -67,7 +67,7 @@ namespace GTABridge.Studio.Core
                 : null;
         }
 
-        /// <summary>True si <paramref name="candidate"/> es mas nueva que <paramref name="current"/>.</summary>
+        /// <summary>True if <paramref name="candidate"/> is newer than <paramref name="current"/>.</summary>
         public static bool IsNewer(string candidate, string current)
         {
             if (string.IsNullOrWhiteSpace(candidate))
@@ -88,7 +88,7 @@ namespace GTABridge.Studio.Core
                 .ToList();
         }
 
-        /// <summary>Ultima version estable de la rama 1.x (o de cualquier major si no hay 1.x).</summary>
+        /// <summary>Latest stable version of the 1.x branch (or of any major if there is no 1.x).</summary>
         public static string LatestOneX(IEnumerable<string> versions)
         {
             List<string> sorted = SortDescending(versions).ToList();
@@ -121,7 +121,7 @@ namespace GTABridge.Studio.Core
                 bool px = x.IndexOf('-') >= 0;
                 bool py = y.IndexOf('-') >= 0;
                 if (px != py)
-                    return px ? -1 : 1; // una estable es mayor que su prerelease
+                    return px ? -1 : 1; // a stable version is greater than its prerelease
 
                 return string.Compare(x, y, StringComparison.OrdinalIgnoreCase);
             }
@@ -170,8 +170,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Catalogo de versiones publicado en api.nuget.org. La red manda; la cache solo se usa
-    /// si la peticion falla, para que la lista no se quede congelada.
+    /// Version catalog published on api.nuget.org. The network rules; the cache is only used
+    /// if the request fails, so the list does not get frozen.
     /// </summary>
     public sealed class PackageVersionCatalog
     {
@@ -279,7 +279,7 @@ namespace GTABridge.Studio.Core
             }
             catch (IOException)
             {
-                // La cache es una comodidad; no romper la creacion por no poder escribirla.
+                // The cache is a convenience; creation must not break because it cannot be written.
             }
             catch (UnauthorizedAccessException)
             {

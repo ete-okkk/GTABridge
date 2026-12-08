@@ -123,7 +123,7 @@ namespace GTABridge.Gameplay
 
         public Territory(string name, float minX, float minY, float maxX, float maxY)
         {
-            Name = string.IsNullOrEmpty(name) ? "TERRITORIO" : name;
+            Name = string.IsNullOrEmpty(name) ? "TERRITORY" : name;
             MinX = Math.Min(minX, maxX);
             MinY = Math.Min(minY, maxY);
             MaxX = Math.Max(minX, maxX);
@@ -410,7 +410,7 @@ namespace GTABridge.Gameplay
         private static string CleanName(string name)
         {
             if (string.IsNullOrEmpty(name))
-                return "TERRITORIO";
+                return "TERRITORY";
             return name.Trim().TrimEnd('\0');
         }
     }

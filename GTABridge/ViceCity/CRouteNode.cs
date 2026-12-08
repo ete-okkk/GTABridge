@@ -6,8 +6,8 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// CRouteNode wrapper (Vice City 1.0 EN). Size: <b>0x10</b>.
     /// <para>
-    /// Punto de una ruta (taxi/autobús). Array global <c>gaRoutes[200]</c> @ <b>0x708018</b>
-    /// (stride 0x10). Direcciones verificadas contra plugin-sdk (CRouteNode.h/.cpp) y el binario.
+    /// Point of a route (taxi/bus). Global array <c>gaRoutes[200]</c> @ <b>0x708018</b>
+    /// (stride 0x10). Addresses verified against plugin-sdk (CRouteNode.h/.cpp) and the binary.
     /// </para>
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -15,12 +15,12 @@ namespace GTABridge.ViceCity
     {
         public const int _Size = 0x10;
 
-        /// <summary>Índice de la ruta a la que pertenece el punto (0x0).</summary>
+        /// <summary>Index of the route the point belongs to (0x0).</summary>
         public short Route;
 
-        // 2 bytes de relleno implícitos (alineación de CVector a 4 bytes).
+        // 2 implicit padding bytes (CVector 4-byte alignment).
 
-        /// <summary>Posición del punto (0x4).</summary>
+        /// <summary>Position of the point (0x4).</summary>
         public CVector Position;
 
         // ---- Global ----
@@ -31,7 +31,7 @@ namespace GTABridge.ViceCity
         public static CRouteNode GetRouteNode(int index) => Memory.ReadStruct<CRouteNode>(GaRoutesAddress + index * _Size);
         public static void SetRouteNode(int index, CRouteNode node) => Memory.WriteStruct(GaRoutesAddress + index * _Size, node);
 
-        // ---- Estáticos (cdecl) ----
+        // ---- Statics (cdecl) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _ShortVecFn(short route, CVector pos);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -45,10 +45,10 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate IntPtr _CtorFn(IntPtr _this);
 
-        /// <summary>CRouteNode::AddRoutePoint — 0x52FCA0 (<c>CVector</c> por valor).</summary>
+        /// <summary>CRouteNode::AddRoutePoint — 0x52FCA0 (<c>CVector</c> by value).</summary>
         public static void AddRoutePoint(short route, CVector pos) => Memory.CallFunction<_ShortVecFn>(0x52FCA0)(route, pos);
 
-        /// <summary>CRouteNode::GetPointPosition — 0x52FC60 (retorno oculto <c>CVector*</c>).</summary>
+        /// <summary>CRouteNode::GetPointPosition — 0x52FC60 (hidden <c>CVector*</c> return).</summary>
         public static CVector GetPointPosition(short point)
         {
             var ret = new CVector();

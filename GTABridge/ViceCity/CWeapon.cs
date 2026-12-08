@@ -4,14 +4,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWeapon wrapper (Vice City 1.0 EN). Size: 0x18.
-    /// Parte de los slots de arma de CPed.
-    /// Offsets verificados contra plugin-sdk (CWeapon.h).
-    /// </summary>
+    /// <summary>CWeapon wrapper (Vice City 1.0 EN). Size: 0x18. Part of CPed's weapon slots. Offsets verified against plugin-sdk (CWeapon.h).</summary>
     public class CWeapon
     {
-        /// <summary>sizeof(CWeapon) nativo.</summary>
+        /// <summary>Native sizeof(CWeapon).</summary>
         public const int Size = 0x18;
 
         public int BaseAddress;
@@ -28,7 +24,7 @@ namespace GTABridge.ViceCity
         private const int m_nNextShotTimeOffset = 0x10;
         private const int m_bAddRotOffsetOffset = 0x14;
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int HasWeaponAmmoToBeUsedAddr = 0x5C8AB0;
         private const int IsTypeMeleeAddr = 0x5C9B90;
         private const int IsType2HandedAddr = 0x5C9B50;
@@ -45,7 +41,7 @@ namespace GTABridge.ViceCity
         private static readonly _ThisBoolFn _IsType2Handed = Memory.CallFunction<_ThisBoolFn>(IsType2HandedAddr);
         private static readonly _ThisVoidFn _Reload = Memory.CallFunction<_ThisVoidFn>(ReloadAddr);
 
-        /// <summary>Tipo de arma (eWeaponType).</summary>
+        /// <summary>Weapon type (eWeaponType).</summary>
         public eWeaponType WeaponType
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -54,7 +50,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_eWeaponTypeOffset, (uint)value);
         }
 
-        /// <summary>Estado del arma.</summary>
+        /// <summary>Weapon state.</summary>
         public eWeaponState WeaponState
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -63,7 +59,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_eWeaponStateOffset, (uint)value);
         }
 
-        /// <summary>Municíón en el cargador.</summary>
+        /// <summary>Ammo in the clip.</summary>
         public uint AmmoInClip
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -72,7 +68,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nAmmoInClipOffset, value);
         }
 
-        /// <summary>Municíón total (incluye cargador).</summary>
+        /// <summary>Total ammo (includes the magazine).</summary>
         public uint AmmoTotal
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -81,7 +77,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nAmmoTotalOffset, value);
         }
 
-        /// <summary>Momento del próximo disparo (ms).</summary>
+        /// <summary>Time of the next shot (ms).</summary>
         public uint NextShotTime
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -90,7 +86,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nNextShotTimeOffset, value);
         }
 
-        /// <summary>Añadir offset de rotación.</summary>
+        /// <summary>Add a rotation offset.</summary>
         public bool AddRotOffset
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -99,20 +95,20 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bAddRotOffsetOffset, value);
         }
 
-        /// <summary>¿Tiene munición para usar?</summary>
+        /// <summary>Does it have ammo to use?</summary>
         public bool HasWeaponAmmoToBeUsed() => _HasWeaponAmmoToBeUsed((IntPtr)BaseAddress);
 
-        /// <summary>¿Es un arma cuerpo a cuerpo?</summary>
+        /// <summary>Is it a melee weapon?</summary>
         public bool IsTypeMelee() => _IsTypeMelee((IntPtr)BaseAddress);
 
-        /// <summary>¿Es un arma a dos manos?</summary>
+        /// <summary>Is it a two-handed weapon?</summary>
         public bool IsType2Handed() => _IsType2Handed((IntPtr)BaseAddress);
 
-        /// <summary>Recarga el arma.</summary>
+        /// <summary>Reloads the weapon.</summary>
         public void Reload() => _Reload((IntPtr)BaseAddress);
     }
 
-    /// <summary>Estado del arma (from plugin-sdk eWeaponState).</summary>
+    /// <summary>Weapon state (from plugin-sdk eWeaponState).</summary>
     public enum eWeaponState : uint
     {
         WEAPONSTATE_READY = 0,
@@ -121,7 +117,7 @@ namespace GTABridge.ViceCity
         WEAPONSTATE_OUT_OF_AMMO = 3
     }
 
-    /// <summary>Tipo de arma (from plugin-sdk eWeaponType, VC).</summary>
+    /// <summary>Weapon type (from plugin-sdk eWeaponType, VC).</summary>
     public enum eWeaponType : uint
     {
         WEAPONTYPE_UNARMED = 0,

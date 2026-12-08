@@ -107,7 +107,7 @@ namespace GTABridge.Tests
         {
             // The runtime learns the game thread from a real GameProcess/RestartGame event.
             // Adopting the first caller only enables the thread check; it must not make
-            // MissionScope believe it can read gta-vc.exe memory (see §5.17 of the bitácora).
+            // MissionScope believe it can read gta-vc.exe memory (see §5.17 of the log).
             Assert.False(GameplayRuntime.IsAttached);
 
             GameplayRuntime.EnsureGameThread();
@@ -595,7 +595,7 @@ namespace GTABridge.Tests
                 new[] { typeof(float), typeof(float), typeof(float),
                         typeof(float), typeof(float), typeof(float) }));
 
-            // Fase 2 extras: they are native C# members, not CLEO opcodes.
+            // Phase 2 extras: they are native C# members, not CLEO opcodes.
             Assert.NotNull(typeof(Camera).GetProperty("IsWidescreen"));
             Assert.NotNull(typeof(Weapon).GetMethod("GetModel", new[] { typeof(WeaponType) }));
             Assert.NotNull(typeof(Weapon).GetMethod("GetTypeForModel", new[] { typeof(Model) }));

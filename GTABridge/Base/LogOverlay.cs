@@ -5,24 +5,24 @@ namespace GTABridge
     /// <see cref="Game.Hud"/> from <see cref="GameEvents.DrawAfterFade"/>.
     ///
     /// <para>
-    /// <b>Está desactivado por defecto</b> y no se engancha a nada hasta que lo pides. Es la
-    /// forma rápida de ver en pantalla lo que un mod acaba de escribir sin salir a mirar el
-    /// fichero (útil en pruebas con el juego en pantalla completa o en otra máquina):
+    /// <b>It is disabled by default</b> and does not hook anything until you ask for it. It is the
+    /// quick way to see on screen what a mod has just written without leaving the game to look at
+    /// the file (useful in tests with the game in fullscreen or on another machine):
     /// </para>
     ///
     /// <code>
     /// if (Game.Input.IsKeyJustPressed(Keys.F8))
     ///     LogOverlay.Enabled = !LogOverlay.Enabled;
     ///
-    /// LogOverlay.Lines = 8;      // 1..40, por defecto 12
-    /// LogOverlay.Scale = 0.7f;   // tamaño del texto
+    /// LogOverlay.Lines = 8;      // 1..40, 12 by default
+    /// LogOverlay.Scale = 0.7f;   // text size
     /// LogOverlay.Color = new CRGBA(255, 255, 160);
     /// </code>
     ///
     /// <para>
-    /// No sustituye al fichero: los mismos mensajes siguen en <see cref="Diagnostics.LogFile"/>.
-    /// El anillo en memoria se llena con lo que pasa el filtro de nivel (<c>GTABRIDGE_LOGLEVEL</c>),
-    /// así que con <c>GTABRIDGE_LOGLEVEL=Debug</c> también se ven las líneas de depuración.
+    /// It does not replace the file: the same messages still go to <see cref="Diagnostics.LogFile"/>.
+    /// The in-memory ring fills with whatever passes the level filter (<c>GTABRIDGE_LOGLEVEL</c>),
+    /// so with <c>GTABRIDGE_LOGLEVEL=Debug</c> the debug lines are shown too.
     /// </para>
     /// </summary>
     public static class LogOverlay
@@ -37,9 +37,9 @@ namespace GTABridge
         private static CRGBA _color = new CRGBA(255, 255, 160, 255);
 
         /// <summary>
-        /// Activa o desactiva el overlay. Al activarlo se suscribe a
-        /// <see cref="GameEvents.DrawAfterFade"/>; al desactivarlo se da de baja. Cámbialo desde
-        /// un tick (hilo del juego), no desde otro hilo.
+        /// Enables or disables the overlay. Enabling it subscribes to
+        /// <see cref="GameEvents.DrawAfterFade"/>; disabling it unsubscribes. Change it from
+        /// a tick (game thread), not from another thread.
         /// </summary>
         public static bool Enabled
         {
@@ -57,35 +57,35 @@ namespace GTABridge
             }
         }
 
-        /// <summary>Cuántas líneas se muestran (1..40). Por defecto 12.</summary>
+        /// <summary>How many lines are shown (1..40). Default 12.</summary>
         public static int Lines
         {
             get { return _lines; }
             set { _lines = value < 1 ? 1 : (value > MaxLines ? MaxLines : value); }
         }
 
-        /// <summary>Multiplicador del tamaño del texto (ver <see cref="GameHud.Print"/>).</summary>
+        /// <summary>Multiplier of the text size (see <see cref="GameHud.Print"/>).</summary>
         public static float Scale
         {
             get { return _scale; }
             set { _scale = value <= 0f || float.IsNaN(value) ? 1f : value; }
         }
 
-        /// <summary>Coordenada X del overlay, en píxeles de pantalla.</summary>
+        /// <summary>X coordinate of the overlay, in screen pixels.</summary>
         public static float X
         {
             get { return _x; }
             set { _x = value; }
         }
 
-        /// <summary>Coordenada Y de la primera línea, en píxeles de pantalla.</summary>
+        /// <summary>Y coordinate of the first line, in screen pixels.</summary>
         public static float Y
         {
             get { return _y; }
             set { _y = value; }
         }
 
-        /// <summary>Color del texto (por defecto un amarillo claro).</summary>
+        /// <summary>Text colour (a light yellow by default).</summary>
         public static CRGBA Color
         {
             get { return _color; }

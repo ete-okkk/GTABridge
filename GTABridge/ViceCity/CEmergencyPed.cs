@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CEmergencyPed wrapper (Vice City 1.0 EN). Size: <b>0x60C</b> (extiende CPed).
-    /// Layout y direcciones verificados contra plugin-sdk (CEmergencyPed.h/.cpp) y el binario
-    /// (<c>FiremanAI</c> 0x4EDA80 lee <c>[ebx+0x5F8]</c>).
+    /// CEmergencyPed wrapper (Vice City 1.0 EN). Size: <b>0x60C</b> (extends CPed).
+    /// Layout and addresses verified against plugin-sdk (CEmergencyPed.h/.cpp) and the binary
+    /// (<c>FiremanAI</c> 0x4EDA80 reads <c>[ebx+0x5F8]</c>).
     /// </summary>
     public class CEmergencyPed : CPed
     {
@@ -49,7 +49,7 @@ namespace GTABridge.ViceCity
         /// <summary>CEmergencyPed::MedicAI — 0x4EDC90.</summary>
         public void MedicAI() => Memory.CallFunction<_ThisVoidFn>(0x4EDC90)((IntPtr)BaseAddress);
 
-        /// <summary>CEmergencyPed::CEmergencyPed — 0x4EEB40 (thiscall). emergencyType: 16=médico, 17=bombero.</summary>
+        /// <summary>CEmergencyPed::CEmergencyPed - 0x4EEB40 (thiscall). emergencyType: 16=medic, 17=fireman.</summary>
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _CtorFn(IntPtr _this, uint emergencyType);
         public static void Construct(IntPtr address, uint emergencyType)

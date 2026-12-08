@@ -24,8 +24,8 @@ namespace GTABridge.Studio.Core
     }
 
     /// <summary>
-    /// Argumentos de linea de comandos. La GUI no los necesita, pero <c>--resume</c> (elevacion)
-    /// y <c>--create-headless</c> (verificacion/CI) usan el mismo orquestador que los botones.
+    /// Command-line arguments. The GUI does not need them, but <c>--resume</c> (elevation)
+    /// and <c>--create-headless</c> (verification/CI) use the same orchestrator as the buttons.
     /// </summary>
     public static class StudioCommandLine
     {
@@ -186,8 +186,8 @@ namespace GTABridge.Studio.Core
     public static class ElevationHelper
     {
         /// <summary>
-        /// Relanza Studio con <c>runas</c> conservando el estado pendiente. Si el proceso actual es
-        /// <c>dotnet.exe</c> (desarrollo), pasa primero el assembly de entrada.
+        /// Relaunches Studio with <c>runas</c> keeping the pending state. If the current process is
+        /// <c>dotnet.exe</c> (development), it passes the entry assembly first.
         /// </summary>
         public static System.Diagnostics.ProcessStartInfo BuildElevatedStartInfo(string pendingPath)
         {

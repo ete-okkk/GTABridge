@@ -4,10 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// tPickupMessage wrapper (Vice City 1.0 EN). Size: <b>0x1C</b>.
-    /// Layout verificado contra plugin-sdk (CPickups.h).
-    /// </summary>
+    /// <summary>tPickupMessage wrapper (Vice City 1.0 EN). Size: 0x1C . Layout verified against plugin-sdk (CPickups.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct tPickupMessage
     {
@@ -24,10 +21,7 @@ namespace GTABridge.ViceCity
         private byte _pad1;         // 0x1B
     }
 
-    /// <summary>
-    /// CPickup wrapper (Vice City 1.0 EN). Size: <b>0x34</b>.
-    /// Layout y direcciones verificados contra plugin-sdk (CPickups.h/.cpp).
-    /// </summary>
+    /// <summary>CPickup wrapper (Vice City 1.0 EN). Size: 0x34 . Layout and addresses verified against plugin-sdk (CPickups.h/.cpp).</summary>
     public class CPickup
     {
         public const uint _Size = 0x34;
@@ -126,7 +120,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + bEffectsOffset, value);
         }
 
-        // --- Métodos (thiscall) ---
+        // --- Methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate int _GiveObjectFn(IntPtr _this, ref IntPtr arg0, ref IntPtr arg1, int arg2, int arg3);
 
@@ -152,13 +146,10 @@ namespace GTABridge.ViceCity
         public void Construct() => _Constructor((IntPtr)BaseAddress);
     }
 
-    /// <summary>
-    /// CPickups wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales.
-    /// Direcciones verificadas contra plugin-sdk (CPickups.h/.cpp).
-    /// </summary>
+    /// <summary>CPickups wrapper (Vice City 1.0 EN). All static (cdecl) + globals. Addresses verified against plugin-sdk (CPickups.h/.cpp).</summary>
     public static class CPickups
     {
-        // --- Globales ---
+        // --- Globals ---
         public const int PlayerOnWeaponPickupAddress = 0x978744;
         public const int StaticCamStartTimeAddress = 0x974C24;
         public const int StaticCamCoorsAddress = 0xA0CFA0;
@@ -223,7 +214,7 @@ namespace GTABridge.ViceCity
 
         public static CPickup GetPickUp(int i) => new CPickup(PickUpsAddress + i * (int)CPickup._Size);
 
-        // --- Funciones (cdecl) ---
+        // --- Functions (cdecl) ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VecIntVoidFn(CVector posn, int arg1);
 

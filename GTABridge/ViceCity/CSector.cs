@@ -6,9 +6,9 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// CSector wrapper (Vice City 1.0 EN). Size: <b>0x28</b>.
     /// <para>
-    /// Un sector del mundo almacena 10 listas enlazadas de punteros (<see cref="CPtrList"/>) con las
-    /// entidades que caen dentro de él y las que lo solapan. Layout verificado contra plugin-sdk
-    /// (CSector.h) y el binario (<c>CWorld::ms_aSectors</c>).
+    /// A world sector stores 10 linked lists of pointers (<see cref="CPtrList"/>) with the
+    /// entities that fall inside it and those that overlap it. Layout verified against plugin-sdk
+    /// (CSector.h) and the binary (<c>CWorld::ms_aSectors</c>).
     /// </para>
     /// </summary>
     public class CSector

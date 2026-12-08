@@ -1,6 +1,6 @@
 namespace GTABridge.ViceCity
 {
-    /// <summary>Tipo de partícula (plugin-sdk VC tParticleType.h). Valores 0..82.</summary>
+    /// <summary>Particle type (plugin-sdk VC tParticleType.h). Values 0..82.</summary>
     public enum tParticleType : uint
     {
         PARTICLE_SPARK = 0, PARTICLE_SPARK_SMALL = 1, PARTICLE_WATER_SPARK = 2, PARTICLE_WHEEL_DIRT = 3,

@@ -39,7 +39,7 @@ namespace GTABridge.Gameplay
         HideoutEleven = 31,
         HideoutTwelve = 32,
 
-        // Alias Sanny (GarageType); el nombre original de Sanny empieza por digito.
+        // Sanny alias (GarageType); Sanny's original name starts with a digit.
         _60Seconds = SixtySeconds
     }
 

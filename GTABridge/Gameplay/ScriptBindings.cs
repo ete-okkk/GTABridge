@@ -4,9 +4,10 @@ using System.Collections.Generic;
 namespace GTABridge.Gameplay
 {
     /// <summary>
-    /// Conjunto de <see cref="ScriptVariable"/> con nombre, creado por
-    /// <see cref="ScriptGlobals.Bind"/>. Es el equivalente de <c>SCM.bind</c> de CLEO Redux:
-    /// asigna un nombre a un <c>$n</c> para no repetir el numero (ni el <c>* 4</c>) por el mod.
+    /// Set of named <see cref="ScriptVariable"/> handles, created by
+    /// <see cref="ScriptGlobals.Bind"/>. It is the equivalent of CLEO Redux's <c>SCM.bind</c>:
+    /// it gives a name to an <c>$n</c> so the number (and the <c>* 4</c>) is not repeated
+    /// all over the mod.
     ///
     /// <code>
     /// private static readonly ScriptBindings Vars = ScriptGlobals.Bind("MiMision")
@@ -19,9 +20,10 @@ namespace GTABridge.Gameplay
     /// </code>
     ///
     /// <para>
-    /// Cada <see cref="Add"/> reclama el slot en el proceso (ver <see cref="ScriptGlobals.Claim"/>):
-    /// si otro plugin ya lo tiene, lanza <see cref="GameplayException"/> al declararlo, no al
-    /// usarlo. El rango real del <c>main.scm</c> se valida en cada lectura o escritura.
+    /// Each <see cref="Add"/> claims the slot in the process (see <see cref="ScriptGlobals.Claim"/>):
+    /// if another plugin already owns it, it throws <see cref="GameplayException"/> when
+    /// declared, not when used. The real range of the <c>main.scm</c> is validated on every
+    /// read or write.
     /// </para>
     /// </summary>
     public sealed class ScriptBindings
@@ -37,24 +39,24 @@ namespace GTABridge.Gameplay
             Owner = owner;
         }
 
-        /// <summary>Duenyo de todas las variables del conjunto.</summary>
+        /// <summary>Owner of all the variables in the set.</summary>
         public string Owner { get; private set; }
 
-        /// <summary>Numero de variables declaradas.</summary>
+        /// <summary>Number of declared variables.</summary>
         public int Count
         {
             get { return _variables.Count; }
         }
 
-        /// <summary>Todas las variables declaradas.</summary>
+        /// <summary>All declared variables.</summary>
         public IEnumerable<ScriptVariable> Variables
         {
             get { return _variables.Values; }
         }
 
         /// <summary>
-        /// Devuelve la variable con ese nombre. Lanza <see cref="KeyNotFoundException"/> si no
-        /// esta declarada (un typo en el nombre es un error del mod, no del juego).
+        /// Returns the variable with that name. It throws <see cref="KeyNotFoundException"/> when it
+        /// is not declared (a typo in the name is a mod error, not a game error).
         /// </summary>
         public ScriptVariable this[string name]
         {
@@ -71,10 +73,7 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>
-        /// Declara (y reclama) una variable con nombre. Devuelve el propio conjunto para
-        /// encadenar. Lanza si el nombre ya existe o si otro plugin tiene el slot.
-        /// </summary>
+        /// <summary>Declares (and claims) a named variable. Returns the set itself for chaining. Throws if the name already exists or if another plugin owns the slot.</summary>
         public ScriptBindings Add(string name, int slot)
         {
             if (string.IsNullOrEmpty(name))
@@ -89,13 +88,13 @@ namespace GTABridge.Gameplay
             return this;
         }
 
-        /// <summary>Busca una variable sin lanzar. Devuelve false si el nombre no existe.</summary>
+        /// <summary>Looks up a variable without throwing. It returns false if the name does not exist.</summary>
         public bool TryGet(string name, out ScriptVariable variable)
         {
             return _variables.TryGetValue(name, out variable);
         }
 
-        /// <summary>Libera los slots de este conjunto (los que sigan siendo de <see cref="Owner"/>).</summary>
+        /// <summary>Releases the slots of this set (those that still belong to <see cref="Owner"/>).</summary>
         public void Release()
         {
             foreach (ScriptVariable variable in _variables.Values)

@@ -5,14 +5,14 @@ namespace GTABridge.ViceCity
 {
     /// <summary>
     /// CParticle wrapper (Vice City 1.0 EN). Size: <b>0x58</b>.
-    /// Partícula individual. Array global <c>gParticles[750]</c> @ <b>0x76E4EC</b> (stride 0x58).
-    /// Direcciones verificadas contra plugin-sdk (CParticle.h/.cpp) y el binario.
+    /// Individual particle. Global array <c>gParticles[750]</c> @ <b>0x76E4EC</b> (stride 0x58).
+    /// Addresses verified against plugin-sdk (CParticle.h/.cpp) and the binary.
     /// </summary>
     public class CParticle
     {
         public const int _Size = 0x58;
 
-        // ---- Globales ----
+        // ---- Globals ----
         public const int RandTableAddress = 0x7D54A8;      // float[20]
         public const int CosTableAddress = 0x7EFE50;       // float[1024]
         public const int SinTableAddress = 0x943088;       // float[1024]
@@ -54,7 +54,7 @@ namespace GTABridge.ViceCity
         public CRGBA Color { get => Memory.ReadStruct<CRGBA>(BaseAddress + 0x4F); set => Memory.WriteStruct(BaseAddress + 0x4F, value); }
         public IntPtr Next { get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x54); set => Memory.WriteInt32(BaseAddress + 0x54, value.ToInt32()); }
 
-        // ---- Métodos (cdecl) ----
+        // ---- Methods (cdecl) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -76,13 +76,13 @@ namespace GTABridge.ViceCity
 
         /// <summary>CParticle::AddJetExplosion — 0x5604F0.</summary>
         public static void AddJetExplosion(ref CVector posn, float power, float size) => Memory.CallFunction<_VecFloatFloatFn>(0x5604F0)(ref posn, power, size);
-        /// <summary>CParticle::AddParticle (con color) — 0x563CC0.</summary>
+        /// <summary>CParticle::AddParticle (with colour) — 0x563CC0.</summary>
         public static CParticle AddParticle(tParticleType particleType, ref CVector posn, ref CVector direction, CEntity entity, float size, IntPtr color, int rotationSpeed, int rotation, int startFrame, int lifeSpan)
         {
             IntPtr p = Memory.CallFunction<_AddParticleColorFn>(0x563CC0)((uint)particleType, ref posn, ref direction, entity != null ? (IntPtr)entity.BaseAddress : IntPtr.Zero, size, color, rotationSpeed, rotation, startFrame, lifeSpan);
             return p != IntPtr.Zero ? new CParticle(p) : null;
         }
-        /// <summary>CParticle::AddParticle (sin color) — 0x5648F0.</summary>
+        /// <summary>CParticle::AddParticle (no colour) — 0x5648F0.</summary>
         public static CParticle AddParticle(tParticleType particleType, ref CVector posn, ref CVector direction, CEntity entity, float size, int rotationSpeed, int rotation, int startFrame, int lifeSpan)
         {
             IntPtr p = Memory.CallFunction<_AddParticleFn>(0x5648F0)((uint)particleType, ref posn, ref direction, entity != null ? (IntPtr)entity.BaseAddress : IntPtr.Zero, size, rotationSpeed, rotation, startFrame, lifeSpan);

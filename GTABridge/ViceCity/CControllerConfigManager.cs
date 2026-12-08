@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>Acciones del mando/teclado configurables (plugin-sdk VC CControllerConfigManager.h).</summary>
+    /// <summary>Configurable pad/keyboard actions (plugin-sdk VC CControllerConfigManager.h).</summary>
     public enum e_ControllerAction
     {
         PED_FIREWEAPON = 0,
@@ -54,7 +54,7 @@ namespace GTABridge.ViceCity
         NUM_CONTROLLER_ACTIONS
     }
 
-    /// <summary>Tipo de dispositivo de control (plugin-sdk VC CControllerConfigManager.h).</summary>
+    /// <summary>Control device type (plugin-sdk VC CControllerConfigManager.h).</summary>
     public enum eControllerType
     {
         CONTROLLER_KEYBOARD1 = 0,
@@ -82,8 +82,8 @@ namespace GTABridge.ViceCity
 
     /// <summary>
     /// CControllerConfigManager wrapper (Vice City 1.0 EN). Size: <b>0x158C</b>.
-    /// Singleton global <c>ControlsManager</c> @ <b>0x9B491C</b> (verificado: 46 referencias en el binario).
-    /// Layout verificado contra plugin-sdk (CControllerConfigManager.h). Los <c>DIJOYSTATE2</c> se exponen como punteros crudos.
+    /// Singleton global <c>ControlsManager</c> @ <b>0x9B491C</b> (verified: 46 references in the binary).
+    /// Layout verified against plugin-sdk (CControllerConfigManager.h). The <c>DIJOYSTATE2</c>s are exposed as raw pointers.
     /// </summary>
     public class CControllerConfigManager
     {
@@ -109,7 +109,7 @@ namespace GTABridge.ViceCity
         public CControllerAction GetAction(int i) => Memory.ReadStruct<CControllerAction>(BaseAddress + 0xFF8 + i * CControllerAction._Size);
         public void SetAction(int i, CControllerAction a) => Memory.WriteStruct(BaseAddress + 0xFF8 + i * CControllerAction._Size, a);
 
-        /// <summary>m_aActionNames[i] (0x224, 40 wchar_t cada uno).</summary>
+        /// <summary>m_aActionNames[i] (0x224, 40 wchar_t each).</summary>
         public string GetActionName(int i) => Memory.ReadUnicodeString((IntPtr)(BaseAddress + 0x224 + i * 40 * 2));
 
         public bool MouseAssociated { get => Memory.Read1bBool(BaseAddress + 0x1588); set => Memory.Write1bBool(BaseAddress + 0x1588, value); }

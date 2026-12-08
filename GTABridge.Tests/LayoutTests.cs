@@ -16,7 +16,7 @@ namespace GTABridge.Tests
     /// </summary>
     public class LayoutTests
     {
-        /// <summary>Documented size of each wrapped structure (see AGENTS.md, Fase E).</summary>
+        /// <summary>Documented size of each wrapped structure (see AGENTS.md, Phase E).</summary>
         private static readonly Dictionary<Type, uint> ExpectedSizes = new Dictionary<Type, uint>
         {
             // Base math and small helpers.

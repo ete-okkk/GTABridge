@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CStinger wrapper (Vice City 1.0 EN). Size: <b>0x234</b>.
-    /// Layout verificado contra plugin-sdk (CStinger.h). Direcciones de plugin-sdk (CStinger.cpp).
-    /// </summary>
+    /// <summary>CStinger wrapper (Vice City 1.0 EN). Size: 0x234 . Layout verified against plugin-sdk (CStinger.h). Addresses from plugin-sdk (CStinger.cpp).</summary>
     public class CStinger
     {
         public const uint _Size = 0x234;
@@ -72,7 +69,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + 0x230, value);
         }
 
-        // --- Métodos nativos (thiscall) ---
+        // --- Native methods (thiscall) ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]

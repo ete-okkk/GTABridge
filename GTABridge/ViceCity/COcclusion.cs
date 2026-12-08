@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// ActiveOccluderLine wrapper (Vice City 1.0 EN). Size: <b>0x14</b>.
-    /// Segmento 2D usado por el sistema de oclusión. Layout verificado contra plugin-sdk (COcclusion.h).
-    /// </summary>
+    /// <summary>ActiveOccluderLine wrapper (Vice City 1.0 EN). Size: 0x14 . 2D segment used by the occlusion system. Layout verified against plugin-sdk (COcclusion.h).</summary>
     public class ActiveOccluderLine
     {
         public const int _Size = 0x14;
@@ -15,19 +12,19 @@ namespace GTABridge.ViceCity
         public ActiveOccluderLine(IntPtr a) { BaseAddress = a.ToInt32(); }
         public ActiveOccluderLine(int a) { BaseAddress = a; }
 
-        /// <summary>Origen 2D (0x0).</summary>
+        /// <summary>2D origin (0x0).</summary>
         public CVector2D Origin
         {
             get => Memory.ReadVector2D(BaseAddress + 0x0);
             set => Memory.WriteVector2D(BaseAddress + 0x0, value);
         }
-        /// <summary>Dirección 2D (0x8).</summary>
+        /// <summary>2D address (0x8).</summary>
         public CVector2D Direction
         {
             get => Memory.ReadVector2D(BaseAddress + 0x8);
             set => Memory.WriteVector2D(BaseAddress + 0x8, value);
         }
-        /// <summary>Longitud (0x10).</summary>
+        /// <summary>Length (0x10).</summary>
         public float Length
         {
             get => Memory.ReadFloat(BaseAddress + 0x10);
@@ -67,8 +64,8 @@ namespace GTABridge.ViceCity
 
     /// <summary>
     /// COccluder wrapper (Vice City 1.0 EN). Size: <b>0x10</b>.
-    /// Caja de oclusión. Array global <c>aOccluders[350]</c> @ 0x944148 (stride 0x10).
-    /// Direcciones verificadas contra plugin-sdk (COcclusion.h/.cpp).
+    /// Occlusion box. Global array <c>aOccluders[350]</c> @ 0x944148 (stride 0x10).
+    /// Addresses verified against plugin-sdk (COcclusion.h/.cpp).
     /// </summary>
     public class COccluder
     {
@@ -103,13 +100,10 @@ namespace GTABridge.ViceCity
             => Memory.CallFunction<_ProcessOneOccluderFn>(0x6358D0)((IntPtr)BaseAddress, occl != null ? (IntPtr)occl.BaseAddress : IntPtr.Zero);
     }
 
-    /// <summary>
-    /// COcclusion wrapper (Vice City 1.0 EN). Todo estático (cdecl).
-    /// Direcciones verificadas contra plugin-sdk (COcclusion.h/.cpp) y el binario.
-    /// </summary>
+    /// <summary>COcclusion wrapper (Vice City 1.0 EN). All static (cdecl). Addresses verified against plugin-sdk (COcclusion.h/.cpp) and the binary.</summary>
     public static class COcclusion
     {
-        // ---- Globales ----
+        // ---- Globals ----
         public const int FarAwayListAddress = 0x6DC420;
         public const int NearbyListAddress = 0x6DC424;
         public const int ListWalkThroughFAAddress = 0x6DC428;
@@ -139,7 +133,7 @@ namespace GTABridge.ViceCity
         public const int MaxYInOccluderAddress = 0xA0DAD0;
         public const int MinYInOccluderAddress = 0xA0DAD4;
 
-        // ---- Métodos (cdecl) ----
+        // ---- Methods (cdecl) ----
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _SevenFloatVoidFn(float x, float y, float z, float width, float length, float height, float angle);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

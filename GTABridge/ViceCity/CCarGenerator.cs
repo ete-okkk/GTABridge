@@ -4,32 +4,29 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CCarGenerator wrapper (Vice City 1.0 EN). Size: <b>0x2C</b>.
-    /// Layout y direcciones verificados contra plugin-sdk (CCarGenerator.h/.cpp).
-    /// </summary>
+    /// <summary>CCarGenerator wrapper (Vice City 1.0 EN). Size: 0x2C . Layout and addresses verified against plugin-sdk (CCarGenerator.h/.cpp).</summary>
     public class CCarGenerator
     {
-        /// <summary>sizeof(CCarGenerator) nativo.</summary>
+        /// <summary>Native sizeof(CCarGenerator).</summary>
         public const uint _Size = 0x2C;
 
         /// <summary>
-        /// Dirección del array global de generadores (<c>CCarGenerator::aCarGenerators</c>, stride 0x2C).
-        /// Confirmado en el desensamblado (indexado con <c>imul ...,2Ch</c> + <c>add ...,0A0DC94h</c>).
+        /// Address of the global generator array (<c>CCarGenerator::aCarGenerators</c>, stride 0x2C).
+        /// Confirmed in the disassembly (indexed with <c>imul ...,2Ch</c> + <c>add ...,0A0DC94h</c>).
         /// </summary>
         public const int CarGeneratorsAddress = 0xA0DC94;
 
-        /// <summary>Dirección del contador global de generadores (<c>CCarGenerator::NumCarGenerators</c>).</summary>
+        /// <summary>Address of the global generator counter (<c>CCarGenerator::NumCarGenerators</c>).</summary>
         public const int NumCarGeneratorsAddress = 0x975360;
 
-        /// <summary>Número actual de generadores (los que el juego ha registrado).</summary>
+        /// <summary>Current number of generators (the ones the game has registered).</summary>
         public static int NumCarGenerators
         {
             get => Memory.ReadInt32(NumCarGeneratorsAddress);
             set => Memory.WriteInt32(NumCarGeneratorsAddress, value);
         }
 
-        /// <summary>Generador i del array global (aCarGenerators @ 0xA0DC94).</summary>
+        /// <summary>Car generator i of the global array (aCarGenerators @ 0xA0DC94).</summary>
         public static CCarGenerator GetCarGenerator(int index)
             => new CCarGenerator(CarGeneratorsAddress + index * (int)_Size);
 
@@ -56,7 +53,7 @@ namespace GTABridge.ViceCity
         private const int field_2AOffset = 0x2A;
         private const int field_2BOffset = 0x2B;
 
-        // --- Direcciones de métodos (VC 1.0 EN, thiscall) ---
+        // --- Method addresses (VC 1.0 EN, thiscall) ---
         private const int CheckForBlockageAddr = 0x5A6FC0;
         private const int CheckIfWithinRangeOfAnyPlayersAddr = 0x5A6D00;
         private const int DoInternalProcessingAddr = 0x5A71C0;
@@ -65,7 +62,7 @@ namespace GTABridge.ViceCity
         private const int SwitchOffAddr = 0x5A7670;
         private const int SwitchOnAddr = 0x5A7650;
 
-        // --- Campos ---
+        // --- Fields ---
         public int ModelId
         {
             get => Memory.ReadInt32(BaseAddress + m_nModelIdOffset);
@@ -156,7 +153,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + field_2BOffset, value);
         }
 
-        // --- Métodos ---
+        // --- Methods ---
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisIntBoolFn(IntPtr _this, int modelId);

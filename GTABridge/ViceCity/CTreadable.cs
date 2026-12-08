@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CTreadable wrapper (Vice City 1.0 EN). Size: <b>0x64</b> (extiende <see cref="CBuilding"/>).
-    /// Direcciones verificadas contra plugin-sdk (CTreadable.h/.cpp) y el binario
-    /// (<c>operator new</c> 0x407FF0 usa el pool de buildings @0x97F240).
+    /// CTreadable wrapper (Vice City 1.0 EN). Size: <b>0x64</b> (extends <see cref="CBuilding"/>).
+    /// Addresses verified against plugin-sdk (CTreadable.h/.cpp) and the binary
+    /// (<c>operator new</c> 0x407FF0 uses the buildings pool @0x97F240).
     /// </summary>
     public class CTreadable : CBuilding
     {

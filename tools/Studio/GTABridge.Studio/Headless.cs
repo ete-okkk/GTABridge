@@ -10,8 +10,8 @@ namespace GTABridge.Studio
     internal static class Headless
     {
         /// <summary>
-        /// Creacion sin ventana: mismo orquestador que el asistente. Pensada para la
-        /// verificacion automatizada y la CI, no para el uso normal.
+        /// Windowless creation: same orchestrator as the wizard. Intended for automated
+        /// verification and CI, not for normal use.
         /// </summary>
         public static int Run(StudioOptions options)
         {
@@ -41,7 +41,7 @@ namespace GTABridge.Studio
 
                 try
                 {
-                    // El idioma activo manda tambien en los mensajes del orquestador.
+                    // The active language also rules the orchestrator messages.
                     var paths = new StudioPaths();
                     var store = new ProjectStore(paths.StateFile);
                     string loadWarning;
@@ -54,8 +54,8 @@ namespace GTABridge.Studio
 
                     var catalog = new PackageVersionCatalog();
                     var orchestrator = new CreationOrchestrator(new ProcessRunner(), catalog);
-                    // Progress<T> despacha al thread pool y desordena el log; aqui se
-                    // escribe en el mismo hilo que ejecuta dotnet.
+                    // Progress<T> dispatches to the thread pool and scrambles the log; here it is
+                    // written on the same thread that runs dotnet.
                     var progress = new InlineProgress(write);
 
                     CreatePluginResult result = orchestrator.CreateAsync(
@@ -73,7 +73,7 @@ namespace GTABridge.Studio
                     foreach (string warning in result.Warnings)
                         write("RESULT warning=" + warning);
 
-                    // Igual que la GUI: el proyecto queda en la lista al reabrir Studio.
+                    // Same as the GUI: the project stays in the list when Studio is reopened.
                     ProjectDetails details = ProjectInspector.Inspect(result.CsprojPath, state.Settings);
                     ProjectEntry entry = ProjectInspector.ToEntry(details);
                     entry.LastBuildUtc = DateTimeOffset.UtcNow;

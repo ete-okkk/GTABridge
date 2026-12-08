@@ -44,14 +44,14 @@ namespace GTABridge.Studio.Core
         }
     }
 
-    /// <summary>Localizacion del juego, permisos de la carpeta de plugins y ciclo del proceso.</summary>
+    /// <summary>Game location, plugins folder permissions and process lifecycle.</summary>
     public static class GameInstall
     {
         public const string ExecutableName = "gta-vc.exe";
         public const string ProcessName = "gta-vc";
         public const string PluginsFolderName = "GTABridge";
 
-        /// <summary>Tamano exacto de GTA Vice City 1.0 EN.</summary>
+        /// <summary>Exact size of GTA Vice City 1.0 EN.</summary>
         public const long ExpectedExeSize = 3088896;
 
         public static GameLocation Resolve(string selectedFolder)
@@ -163,7 +163,7 @@ namespace GTABridge.Studio.Core
             }
         }
 
-        /// <summary>Ruta del .dll del plugin en la carpeta de plugins (asumiendo nombre X.net.dll).</summary>
+        /// <summary>Path of the plugin .dll in the plugins folder (assuming name X.net.dll).</summary>
         public static string DeployedPluginPath(string pluginsFolder, string assemblyName)
         {
             if (string.IsNullOrWhiteSpace(pluginsFolder))
@@ -181,7 +181,7 @@ namespace GTABridge.Studio.Core
             return GetRunningProcesses().Count > 0;
         }
 
-        /// <summary>Cierra el juego con CloseMainWindow, espera y, si no cede, mata el proceso.</summary>
+        /// <summary>Closes the game with CloseMainWindow, waits and, if it does not yield, kills the process.</summary>
         public static IReadOnlyList<int> CloseGame(TimeSpan timeout)
         {
             var closed = new List<int>();

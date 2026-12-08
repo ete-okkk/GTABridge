@@ -17,17 +17,17 @@ namespace GTABridge.ViceCity
         public CKeyEntry(IntPtr address) => BaseAddress = address.ToInt32();
         public CKeyEntry(int address) => BaseAddress = address;
 
-        /// <summary>Puntero (wchar_t*) al texto del GXT.</summary>
+        /// <summary>Pointer (wchar_t*) to the GXT text.</summary>
         public IntPtr Value
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x0);
         }
 
-        /// <summary>Texto resuelto (UTF-16) o null.</summary>
+        /// <summary>Resolved text (UTF-16), or null.</summary>
         public string Text => Memory.ReadUnicodeString(Value);
 
-        /// <summary>Clave de 8 bytes (ASCII).</summary>
+        /// <summary>8-byte key (ASCII).</summary>
         public string Key => Memory.ReadString(BaseAddress + 0x4, 8);
     }
 
@@ -95,11 +95,11 @@ namespace GTABridge.ViceCity
     }
 
     /// <summary>
-    /// CText wrapper (Vice City 1.0 EN). Size: <b>0x468</b>. Instancia global
+    /// CText wrapper (Vice City 1.0 EN). Size: <b>0x468</b>. Global instance
     /// <c>TheText</c> @ <b>0x94B220</b>.
-    /// <para>Offsets verificados contra plugin-sdk (CText.h); <c>CText::Get</c> @ 0x584F30
-    /// confirmado en el desensamblado como destino de <c>call</c> (es el helper que usan
-    /// los opcodes de string/PRINT y <c>CMessages</c>).</para>
+    /// <para>Offsets verified against plugin-sdk (CText.h); <c>CText::Get</c> @ 0x584F30
+    /// confirmed in the disassembly as the <c>call</c> target (it is the helper used by
+    /// the string/PRINT opcodes and <c>CMessages</c>).</para>
     /// </summary>
     public class CText
     {
@@ -113,7 +113,7 @@ namespace GTABridge.ViceCity
         public CText(IntPtr address) => BaseAddress = address.ToInt32();
         public CText(int address) => BaseAddress = address;
 
-        /// <summary>Instancia global <c>TheText</c> @ 0x94B220.</summary>
+        /// <summary>Global instance <c>TheText</c> @ 0x94B220.</summary>
         public static CText TheText => _theText;
 
         public CKeyArray KeyArray => new CKeyArray(BaseAddress + 0x0);
@@ -129,8 +129,8 @@ namespace GTABridge.ViceCity
         private delegate IntPtr _GetFn(IntPtr _this, [MarshalAs(UnmanagedType.LPStr)] string key);
 
         /// <summary>
-        /// CText::Get(char const* key) — 0x584F30 (thiscall). Devuelve el texto del GXT
-        /// (UTF-16) asociado a <paramref name="key"/>, o null si no existe.
+        /// CText::Get(char const* key) — 0x584F30 (thiscall). Returns the GXT text
+        /// (UTF-16) associated with <paramref name="key"/>, or null if it does not exist.
         /// </summary>
         public string Get(string key)
         {
@@ -138,7 +138,7 @@ namespace GTABridge.ViceCity
             return Memory.ReadUnicodeString(p);
         }
 
-        /// <summary>Busca una clave en el array principal (lineal). Devuelve null si no está.</summary>
+        /// <summary>Searches for a key in the main array (linear). Returns null if it is not there.</summary>
         public CKeyEntry FindKey(string key)
         {
             CKeyArray ka = KeyArray;

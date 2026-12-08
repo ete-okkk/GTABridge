@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CDummy wrapper (Vice City 1.0 EN). Size: <b>0x68</b> (extiende CEntity).
-    /// Direcciones verificadas contra plugin-sdk (CDummy.h/.cpp) y el binario
-    /// (<c>operator new</c> 0x4877B0 usa el pool de dummies @0x97F25C).
+    /// CDummy wrapper (Vice City 1.0 EN). Size: <b>0x68</b> (extends CEntity).
+    /// Addresses verified against plugin-sdk (CDummy.h/.cpp) and the binary
+    /// (<c>operator new</c> 0x4877B0 uses the dummies pool @0x97F25C).
     /// </summary>
     public class CDummy : CEntity
     {

@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// COnscreenTimerEntry wrapper (Vice City 1.0 EN). Size: <b>0x3C</b>.
-    /// Linea de reloj en pantalla. Layout verificado contra plugin-sdk (COnscreenTimer.h).
-    /// </summary>
+    /// <summary>COnscreenTimerEntry wrapper (Vice City 1.0 EN). Size: 0x3C . On-screen clock line. Layout verified against plugin-sdk (COnscreenTimer.h).</summary>
     public class COnscreenTimerEntry
     {
         public const int _Size = 0x3C;
@@ -28,10 +25,7 @@ namespace GTABridge.ViceCity
         public void Process() => Memory.CallFunction<_ThisVoidFn>(0x434DE0)((IntPtr)BaseAddress);
     }
 
-    /// <summary>
-    /// COnscreenCounterEntry wrapper (Vice City 1.0 EN). Size: <b>0x3C</b>.
-    /// Linea de contador en pantalla. Layout verificado contra plugin-sdk (COnscreenTimer.h).
-    /// </summary>
+    /// <summary>COnscreenCounterEntry wrapper (Vice City 1.0 EN). Size: 0x3C . Counter line on screen. Layout verified against plugin-sdk (COnscreenTimer.h).</summary>
     public class COnscreenCounterEntry
     {
         public const int _Size = 0x3C;
@@ -47,10 +41,7 @@ namespace GTABridge.ViceCity
         public bool Enabled { get => Memory.Read1bBool(BaseAddress + 0x3A); set => Memory.Write1bBool(BaseAddress + 0x3A, value); }
     }
 
-    /// <summary>
-    /// COnscreenTimer wrapper (Vice City 1.0 EN). Size: <b>0xF4</b>.
-    /// Timer/contadores de misión en pantalla. Direcciones verificadas contra plugin-sdk (COnscreenTimer.h/.cpp).
-    /// </summary>
+    /// <summary>COnscreenTimer wrapper (Vice City 1.0 EN). Size: 0xF4 . On-screen mission timer/counters. Addresses verified against plugin-sdk (COnscreenTimer.h/.cpp).</summary>
     public class COnscreenTimer
     {
         public const int _Size = 0xF4;
@@ -59,15 +50,15 @@ namespace GTABridge.ViceCity
         public COnscreenTimer(IntPtr a) { BaseAddress = a.ToInt32(); }
         public COnscreenTimer(int a) { BaseAddress = a; }
 
-        /// <summary>m_aClocks[i] (0x0, stride 0x3C; 1 por defecto).</summary>
+        /// <summary>m_aClocks[i] (0x0, stride 0x3C; 1 by default).</summary>
         public COnscreenTimerEntry GetClock(int i) => new COnscreenTimerEntry(BaseAddress + i * COnscreenTimerEntry._Size);
-        /// <summary>m_aCounters[i] (0x3C, stride 0x3C; 3 por defecto).</summary>
+        /// <summary>m_aCounters[i] (0x3C, stride 0x3C; 3 by default).</summary>
         public COnscreenCounterEntry GetCounter(int i) => new COnscreenCounterEntry(BaseAddress + 0x3C + i * COnscreenCounterEntry._Size);
 
         public bool Display { get => Memory.Read1bBool(BaseAddress + 0xF0); set => Memory.Write1bBool(BaseAddress + 0xF0, value); }
         public bool TimerFrozen { get => Memory.Read1bBool(BaseAddress + 0xF1); set => Memory.Write1bBool(BaseAddress + 0xF1, value); }
 
-        // ---- Métodos (thiscall) ----
+        // ---- Methods (thiscall) ----
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _AddClockFn(IntPtr _this, uint varId, IntPtr textKey, [MarshalAs(UnmanagedType.U1)] bool a2);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
@@ -77,9 +68,9 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
 
-        /// <summary>COnscreenTimer::AddClock — 0x434B30 (char* se guarda: usar buffer nativo persistente, regla 10).</summary>
+        /// <summary>COnscreenTimer::AddClock — 0x434B30 (char* is stored: use a persistent native buffer, rule 10).</summary>
         public void AddClock(uint varId, IntPtr textKey, bool a2) => Memory.CallFunction<_AddClockFn>(0x434B30)((IntPtr)BaseAddress, varId, textKey, a2);
-        /// <summary>COnscreenTimer::AddCounter — 0x434AE0 (idem).</summary>
+        /// <summary>COnscreenTimer::AddCounter — 0x434AE0 (ditto).</summary>
         public void AddCounter(uint varId, ushort type, IntPtr textKey, ushort a3) => Memory.CallFunction<_AddCounterFn>(0x434AE0)((IntPtr)BaseAddress, varId, type, textKey, a3);
         /// <summary>COnscreenTimer::ClearClock — 0x434AA0.</summary>
         public void ClearClock(uint varId) => Memory.CallFunction<_ThisUIntFn>(0x434AA0)((IntPtr)BaseAddress, varId);

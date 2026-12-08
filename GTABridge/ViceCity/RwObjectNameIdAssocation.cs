@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// RwObjectNameIdAssocation wrapper (Vice City 1.0 EN). Size: <b>0xC</b>.
-    /// Asociación nombre de frame ↔ id de jerarquía. Layout verificado contra plugin-sdk (RwObjectNameIdAssocation.h).
-    /// </summary>
+    /// <summary>RwObjectNameIdAssocation wrapper (Vice City 1.0 EN). Size: 0xC . Frame name ↔ hierarchy id association. Layout verified against plugin-sdk (RwObjectNameIdAssocation.h).</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct RwObjectNameIdAssocation
     {

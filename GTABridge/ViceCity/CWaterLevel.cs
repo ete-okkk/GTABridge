@@ -4,49 +4,49 @@ using System.Runtime.InteropServices;
 namespace GTABridge.ViceCity
 {
     /// <summary>
-    /// CWaterLevel wrapper (Vice City 1.0 EN). Solo las consultas de nivel de agua; la
-    /// malla, las olas y el render siguen en el juego.
-    /// Direcciones verificadas contra plugin-sdk / gtamods (VC 1.0 EN).
+    /// CWaterLevel wrapper (Vice City 1.0 EN). Water-level queries only; the
+    /// mesh, the waves and the render stay in the game.
+    /// Addresses verified against plugin-sdk / gtamods (VC 1.0 EN).
     /// </summary>
     /// <remarks>
-    /// La tabla interna del juego es un grid de 128×128 sectores de 32×32 unidades que cubre
-    /// <c>x ∈ [-2448, 1648)</c> e <c>y ∈ [-2048, 2048)</c> (el eje X va desplazado por
-    /// <see cref="WaterXOffset"/>). El binario de VC 1.0 <b>no</b> comprueba los índices: un
-    /// punto fuera de ese rango lee fuera de la tabla. Esta clase valida el punto antes de
-    /// llamar a la función nativa.
+    /// The game's internal table is a grid of 128×128 sectors of 32×32 units that covers
+    /// <c>x ∈ [-2448, 1648)</c> and <c>y ∈ [-2048, 2048)</c> (the X axis is offset by
+    /// <see cref="WaterXOffset"/>). The VC 1.0 binary <b>does not</b> check the indices: a
+    /// point outside that range reads outside the table. This class validates the point before
+    /// calling the native function.
     /// </remarks>
     public static class CWaterLevel
     {
-        #region Constantes de la tabla
-        /// <summary>Tamaño de un sector de la tabla de agua.</summary>
+        #region Table constants
+        /// <summary>Size of a sector of the water table.</summary>
         public const float SmallSectorSize = 32.0f;
 
-        /// <summary>Número de sectores por eje (<c>MAX_SMALL_SECTORS</c>).</summary>
+        /// <summary>Number of sectors per axis (<c>MAX_SMALL_SECTORS</c>).</summary>
         public const int NumSmallSectors = 128;
 
-        /// <summary>Desplazamiento del eje X de la tabla (<c>WATER_X_OFFSET</c>).</summary>
+        /// <summary>X-axis offset of the table (<c>WATER_X_OFFSET</c>).</summary>
         public const float WaterXOffset = 400.0f;
 
-        /// <summary>Altura a la que se crea una entidad flotante (<c>WATER_Z_OFFSET</c>).</summary>
+        /// <summary>Height at which a floating entity is created (<c>WATER_Z_OFFSET</c>).</summary>
         public const float WaterZOffset = 0.5f;
 
-        /// <summary>Valor de <c>aWaterFineBlockList</c> para un sector sin agua.</summary>
+        /// <summary>Value of <c>aWaterFineBlockList</c> for a sector without water.</summary>
         public const sbyte NoWater = -128;
 
-        /// <summary>Primer X con sector válido (y + <see cref="WaterXOffset"/>).</summary>
+        /// <summary>First X with a valid sector (y + <see cref="WaterXOffset"/>).</summary>
         public const float QueryMinX = -2448.0f;
 
-        /// <summary>Primer X fuera de la tabla.</summary>
+        /// <summary>First X outside the table.</summary>
         public const float QueryMaxX = 1648.0f;
 
-        /// <summary>Primer Y con sector válido.</summary>
+        /// <summary>First Y with a valid sector.</summary>
         public const float QueryMinY = -2048.0f;
 
-        /// <summary>Primer Y fuera de la tabla.</summary>
+        /// <summary>First Y outside the table.</summary>
         public const float QueryMaxY = 2048.0f;
         #endregion
 
-        #region Delegados nativos
+        #region Native delegates
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _GetWaterLevelFn(float x, float y, float z, IntPtr outLevel, bool dontCheckZ);
@@ -57,18 +57,18 @@ namespace GTABridge.ViceCity
         #endregion
 
         /// <summary>
-        /// True si <paramref name="x"/>,<paramref name="y"/> cae dentro de la tabla de agua.
-        /// Fuera de este rectángulo las funciones nativas leen fuera de límites.
+        /// True if <paramref name="x"/>,<paramref name="y"/> falls inside the water table.
+        /// Outside this rectangle the native functions read out of bounds.
         /// </summary>
         public static bool IsInWaterTable(float x, float y) =>
             x >= QueryMinX && x < QueryMaxX && y >= QueryMinY && y < QueryMaxY;
 
         /// <summary>
-        /// Nivel de agua con olas en el punto (<c>CWaterLevel::GetWaterLevel</c>, 0x5C2C80).
+        /// Water level with waves at the point (<c>CWaterLevel::GetWaterLevel</c>, 0x5C2C80).
         /// </summary>
         /// <param name="dontCheckZ">
-        /// Si es <c>false</c>, devuelve <c>false</c> cuando el agua está más de 3 m por
-        /// encima de <paramref name="z"/> (el punto queda muy por debajo de la superficie).
+        /// If it is <c>false</c>, returns <c>false</c> when the water is more than 3 m
+        /// above <paramref name="z"/> (the point is well below the surface).
         /// </param>
         public static bool GetWaterLevel(float x, float y, float z, out float level, bool dontCheckZ)
         {
@@ -93,21 +93,21 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>Nivel de agua con olas y comprobación de Z (comportamiento del opcode).</summary>
+        /// <summary>Water level with waves and Z check (the opcode's behaviour).</summary>
         public static bool GetWaterLevel(float x, float y, float z, out float level) =>
             GetWaterLevel(x, y, z, out level, false);
 
         /// <summary>
-        /// Nivel de agua sin olas (<c>CWaterLevel::GetWaterLevelNoWaves</c>, 0x5C2BE0).
-        /// Es el valor estable de la tabla e ignora la Z: úsalo para saber si un punto es
-        /// agua y a qué altura está la superficie.
+        /// Water level without waves (<c>CWaterLevel::GetWaterLevelNoWaves</c>, 0x5C2BE0).
+        /// It is the stable value from the table and ignores Z: use it to know whether a point is
+        /// water and at what height the surface is.
         /// </summary>
         public static bool GetWaterLevelNoWaves(float x, float y, out float level) =>
             GetWaterLevelNoWaves(x, y, 0f, out level);
 
         /// <summary>
-        /// Nivel de agua sin olas con la firma nativa completa (incluye <paramref name="z"/>,
-        /// que la función ignora).
+        /// Water level without waves with the full native signature (it includes <paramref name="z"/>,
+        /// which the function ignores).
         /// </summary>
         public static bool GetWaterLevelNoWaves(float x, float y, float z, out float level)
         {
@@ -132,7 +132,7 @@ namespace GTABridge.ViceCity
             }
         }
 
-        /// <summary>True si la tabla marca agua en <paramref name="x"/>,<paramref name="y"/>.</summary>
+        /// <summary>True if the table marks water at <paramref name="x"/>,<paramref name="y"/>.</summary>
         public static bool IsWaterAt(float x, float y)
         {
             float level;

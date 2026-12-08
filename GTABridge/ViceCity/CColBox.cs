@@ -5,10 +5,10 @@ namespace GTABridge.ViceCity
     /// <summary>
     /// CColBox wrapper (Vice City 1.0 EN). Size: <b>0x1C</b>.
     /// <para>
-    /// <b>OJO</b>: el header de plugin-sdk VC declara <c>VALIDATE_SIZE(CColBox, 0x18)</c>, pero el
-    /// desensamblado de <c>CColBox::Set</c> (0x4108D0) escribe <c>material</c> en <c>[this+0x18]</c>
-    /// y <c>flags</c> en <c>[this+0x19]</c>; el código que copia arrays usa <c>stride 0x1C</c>
-    /// (ver 0x48A510).
+    /// <b>WARNING</b>: the plugin-sdk VC header declares <c>VALIDATE_SIZE(CColBox, 0x18)</c>, but the
+    /// disassembly of <c>CColBox::Set</c> (0x4108D0) writes <c>material</c> at <c>[this+0x18]</c>
+    /// and <c>flags</c> at <c>[this+0x19]</c>; the code that copies arrays uses <c>stride 0x1C</c>
+    /// (see 0x48A510).
     /// </para>
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]

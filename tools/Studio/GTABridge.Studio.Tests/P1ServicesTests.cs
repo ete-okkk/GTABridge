@@ -135,7 +135,7 @@ namespace GTABridge.Studio.Tests
             Assert.Equal(LogLineKind.Normal,
                 GameLogLines.Classify("10:00:00.000 INFO  algo sin marcador"));
 
-            // El checksum de la cabecera no es una AV.
+            // The header checksum is not an AV.
             Assert.Equal(LogLineKind.Header,
                 GameLogLines.Classify(
                     "10:00:00.000 INFO  [GTABridge] gta-vc.exe (3088896 bytes, PE checksum 0x002F4042)"));

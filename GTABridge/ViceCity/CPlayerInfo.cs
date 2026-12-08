@@ -4,20 +4,16 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CPlayerInfo wrapper (Vice City 1.0 EN). Size: 0x170.
-    /// Array de 8 jugadores en CWorld::Players @ 0x94AD28.
-    /// Offsets verificados contra plugin-sdk (CPlayerInfo.h).
-    /// </summary>
+    /// <summary>CPlayerInfo wrapper (Vice City 1.0 EN). Size: 0x170. Array of 8 players at CWorld::Players @ 0x94AD28. Offsets verified against plugin-sdk (CPlayerInfo.h).</summary>
     public class CPlayerInfo
     {
-        /// <summary>Dirección base del array CPlayerInfo[8] (CWorld::Players).</summary>
+        /// <summary>Base address of the CPlayerInfo[8] array (CWorld::Players).</summary>
         private const int PlayersArrayAddr = 0x94AD28;
         private const int PlayerInfoSize = 0x170;
 
         private static CPlayerInfo[] _playersCache;
 
-        // --- Cambio de modelo/skin del jugador (VC 1.0 EN) ---
+        // --- Player model/skin change (VC 1.0 EN) ---
         // CPlayerInfo::SetPlayerSkin(char const*) 0x4BBB70 (thiscall)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _SetPlayerSkinFn(IntPtr _this, IntPtr skinName);
@@ -29,20 +25,20 @@ namespace GTABridge.ViceCity
         private static readonly _ThisVoidFn _LoadPlayerSkin = Memory.CallFunction<_ThisVoidFn>(0x4BBB30);
         private static readonly _ThisVoidFn _DeletePlayerSkin = Memory.CallFunction<_ThisVoidFn>(0x4BBB10);
 
-        // Buffer nativo persistente para el nombre (la funcion guarda el puntero, regla 10).
+        // Persistent native buffer for the name (the function stores the pointer, rule 10).
         private static IntPtr _skinNameBuffer;
 
-        /// <summary>Obtiene un jugador por índice (0-7).</summary>
+        /// <summary>Gets a player by index (0-7).</summary>
         public static CPlayerInfo GetPlayer(int index)
         {
             if (index < 0 || index >= 8) throw new ArgumentOutOfRangeException(nameof(index), "0..7");
             return new CPlayerInfo((IntPtr)(PlayersArrayAddr + index * PlayerInfoSize));
         }
 
-        /// <summary>Jugador 1 (principal).</summary>
+        /// <summary>Player 1 (main).</summary>
         public static CPlayerInfo Player1 => GetPlayer(0);
 
-        /// <summary>Los 8 slots de jugador.</summary>
+        /// <summary>The 8 player slots.</summary>
         public static CPlayerInfo[] AllPlayers
         {
             get
@@ -63,7 +59,7 @@ namespace GTABridge.ViceCity
 
         public int BaseAddress { get; }
 
-        // --- Offsets de campos (VALIDATE_OFFSET, VC 1.0 EN) ---
+        // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_pPedOffset = 0x0;
         private const int m_pRemoteVehicleOffset = 0x4;
         private const int m_ColModelOffset = 0x8;
@@ -109,28 +105,28 @@ namespace GTABridge.ViceCity
         private const int m_szSkinNameOffset = 0x14C;            // char[32]
         private const int m_pSkinTextureOffset = 0x16C;
 
-        /// <summary>Ped del jugador.</summary>
+        /// <summary>Player's ped.</summary>
         public CPlayerPed Ped
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => new CPlayerPed((IntPtr)Memory.ReadInt32(BaseAddress + m_pPedOffset));
         }
 
-        /// <summary>Vehículo remoto (coche teledirigido, etc.).</summary>
+        /// <summary>Remote vehicle (RC car, etc.).</summary>
         public CVehicle RemoteVehicle
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => new CVehicle((IntPtr)Memory.ReadInt32(BaseAddress + m_pRemoteVehicleOffset));
         }
 
-        /// <summary>Nombre del jugador.</summary>
+        /// <summary>Player name.</summary>
         public string PlayerName
         {
             get => Memory.ReadString(BaseAddress + m_aszPlayerNameOffset, 70);
             set => Memory.WriteString(BaseAddress + m_aszPlayerNameOffset, value, 70);
         }
 
-        /// <summary>Dinero (real).</summary>
+        /// <summary>Money (real).</summary>
         public int Money
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -139,7 +135,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nMoneyOffset, value);
         }
 
-        /// <summary>Dinero mostrado en el HUD.</summary>
+        /// <summary>Money shown in the HUD.</summary>
         public int DisplayMoney
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -148,7 +144,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nDisplayMoneyOffset, value);
         }
 
-        /// <summary>Coleccionables recogidos.</summary>
+        /// <summary>Collectables collected.</summary>
         public int CollectablesCollected
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -157,7 +153,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nCollectablesCollectedOffset, value);
         }
 
-        /// <summary>Total de coleccionables.</summary>
+        /// <summary>Total collectables.</summary>
         public int CollectablesTotal
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -166,7 +162,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nCollectablesTotalOffset, value);
         }
 
-        /// <summary>Temporizador de taxi.</summary>
+        /// <summary>Taxi timer.</summary>
         public uint TaxiTimer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -175,7 +171,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nTaxiTimerOffset, value);
         }
 
-        /// <summary>Puntuación de taxi activa.</summary>
+        /// <summary>Taxi score active.</summary>
         public bool TaxiTimerScore
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -184,7 +180,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bTaxiTimerScoreOffset, value);
         }
 
-        /// <summary>Temporizador de prostituta.</summary>
+        /// <summary>Hooker timer.</summary>
         public int HookerTimer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -193,21 +189,21 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nHookerTimerOffset, value);
         }
 
-        /// <summary>Prostituta asociada.</summary>
+        /// <summary>Associated prostitute.</summary>
         public CPed Hooker
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => new CPed((IntPtr)Memory.ReadInt32(BaseAddress + m_pHookerOffset));
         }
 
-        /// <summary>Estado del jugador.</summary>
+        /// <summary>Player state.</summary>
         public ePlayerState PlayerState
         {
             get => (ePlayerState)Memory.ReadByte(BaseAddress + m_nPlayerStateOffset);
             set => Memory.WriteByte(BaseAddress + m_nPlayerStateOffset, (byte)value);
         }
 
-        /// <summary>Temporizador de fundido de muerte.</summary>
+        /// <summary>Death fade timer.</summary>
         public uint DeathFadeTimer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -216,7 +212,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nDeathFadeTimerOffset, value);
         }
 
-        /// <summary>Última vez arrestado.</summary>
+        /// <summary>Last time arrested.</summary>
         public uint LastTimeArrested
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -225,7 +221,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nLastTimeArrestedOffset, value);
         }
 
-        /// <summary>Última vez sin energía.</summary>
+        /// <summary>Last time without energy.</summary>
         public uint LastTimeEnergyLost
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -234,7 +230,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nLastTimeEnergyLostOffset, value);
         }
 
-        /// <summary>Última vez sin armadura.</summary>
+        /// <summary>Last time without armour.</summary>
         public uint LastTimeArmourLost
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -243,7 +239,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nLastTimeArmourLostOffset, value);
         }
 
-        /// <summary>Última vez disparada arma grande.</summary>
+        /// <summary>Last time a big gun was fired.</summary>
         public uint LastTimeBigGunFired
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -252,7 +248,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nLastTimeBigGunFiredOffset, value);
         }
 
-        /// <summary>Veces boca abajo seguidas.</summary>
+        /// <summary>Times upside down in a row.</summary>
         public uint TimesUpsideDownInARow
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -261,7 +257,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nTimesUpsideDownInARowOffset, value);
         }
 
-        /// <summary>Veces atascado seguidas.</summary>
+        /// <summary>Times stuck in a row.</summary>
         public uint TimesStuckInARow
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -270,7 +266,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nTimesStuckInARowOffset, value);
         }
 
-        /// <summary>Tiempo del vehículo sobre dos ruedas.</summary>
+        /// <summary>Time the vehicle has been on two wheels.</summary>
         public uint VehicleTimeOnTwoWheels
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -279,7 +275,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nVehicleTimeOnTwoWheelsOffset, value);
         }
 
-        /// <summary>Distancia del vehículo sobre dos ruedas.</summary>
+        /// <summary>Distance of the vehicle on two wheels.</summary>
         public float VehicleDistanceOnTwoWheels
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -288,7 +284,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fVehicleDistanceOnTwoWheelsOffset, value);
         }
 
-        /// <summary>Tiempo del vehículo en el aire.</summary>
+        /// <summary>Time the vehicle has been in the air.</summary>
         public uint VehicleTimeInAir
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -297,7 +293,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteUInt32(BaseAddress + m_nVehicleTimeInAirOffset, value);
         }
 
-        /// <summary>Densidad de coches para la zona actual.</summary>
+        /// <summary>Car density for the current zone.</summary>
         public short CarDensityForCurrentZone
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -306,7 +302,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt16(BaseAddress + m_nCarDensityForCurrentZoneOffset, value);
         }
 
-        /// <summary>Densidad de tráfico alrededor del jugador.</summary>
+        /// <summary>Traffic density around the player.</summary>
         public float RoadDensityAroundPlayer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -315,7 +311,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fRoadDensityAroundPlayerOffset, value);
         }
 
-        /// <summary>Momento de la última explosión de coche causada.</summary>
+        /// <summary>Time of the last car explosion caused.</summary>
         public int TimeOfLastCarExplosionCaused
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -324,7 +320,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nTimeOfLastCarExplosionCausedOffset, value);
         }
 
-        /// <summary>Multiplicador de explosión.</summary>
+        /// <summary>Explosion multiplier.</summary>
         public int ExplosionMultiplier
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -333,7 +329,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteInt32(BaseAddress + m_nExplosionMultiplierOffset, value);
         }
 
-        /// <summary>Truco de sprint infinito activo.</summary>
+        /// <summary>Infinite sprint cheat active.</summary>
         public bool InfiniteSprint
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -342,7 +338,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bInfiniteSprintOffset, value);
         }
 
-        /// <summary>Truco de recarga rápida activo.</summary>
+        /// <summary>Fast reload cheat active.</summary>
         public bool FastReload
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -351,7 +347,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bFastReloadOffset, value);
         }
 
-        /// <summary>Truco de inmunidad al fuego activo.</summary>
+        /// <summary>Fire immunity cheat active.</summary>
         public bool FireProof
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -360,7 +356,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bFireProofOffset, value);
         }
 
-        /// <summary>Salud máxima (0-255).</summary>
+        /// <summary>Maximum health (0-255).</summary>
         public byte MaxHealth
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -369,7 +365,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nMaxHealthOffset, value);
         }
 
-        /// <summary>Armadura máxima (0-255).</summary>
+        /// <summary>Maximum armour (0-255).</summary>
         public byte MaxArmour
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -378,7 +374,7 @@ namespace GTABridge.ViceCity
             set => Memory.WriteByte(BaseAddress + m_nMaxArmourOffset, value);
         }
 
-        /// <summary>No pierde dinero/armas al ser arrestado.</summary>
+        /// <summary>Does not lose money/weapons when arrested.</summary>
         public bool GetOutOfJailFree
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -387,7 +383,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bGetOutOfJailFreeOffset, value);
         }
 
-        /// <summary>No pierde dinero al ser curado.</summary>
+        /// <summary>Does not lose money when healed.</summary>
         public bool GetOutOfHospitalFree
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -396,7 +392,7 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bGetOutOfHospitalFreeOffset, value);
         }
 
-        /// <summary>Puede hacer drive-by.</summary>
+        /// <summary>Can do drive-by.</summary>
         public bool CanDoDriveBy
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -405,14 +401,14 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + m_bCanDoDriveByOffset, value);
         }
 
-        /// <summary>Nombre del skin.</summary>
+        /// <summary>Skin name.</summary>
         public string SkinName
         {
             get => Memory.ReadString(BaseAddress + m_szSkinNameOffset, 32);
             set => Memory.WriteString(BaseAddress + m_szSkinNameOffset, value, 32);
         }
 
-        /// <summary>Posición del jugador (desde el ped).</summary>
+        /// <summary>Player position (from the ped).</summary>
         public CVector GetPos()
         {
             var ped = Ped;
@@ -420,20 +416,20 @@ namespace GTABridge.ViceCity
             return ped.Placement.pos;
         }
 
-        /// <summary>¿El jugador está vivo y jugando?</summary>
+        /// <summary>Is the player alive and playing?</summary>
         public bool IsPlaying => PlayerState == ePlayerState.PLAYERSTATE_PLAYING;
 
-        /// <summary>¿El jugador ha muerto?</summary>
+        /// <summary>Has the player died?</summary>
         public bool HasDied => PlayerState == ePlayerState.PLAYERSTATE_HASDIED;
 
-        /// <summary>¿El jugador ha sido arrestado?</summary>
+        /// <summary>Has the player been arrested?</summary>
         public bool HasBeenArrested => PlayerState == ePlayerState.PLAYERSTATE_HASBEENARRESTED;
 
         /// <summary>
-        /// Cambia el modelo/skin del jugador por NOMBRE (llama a <c>CPlayerInfo::SetPlayerSkin</c> 0x4BBB70).
-        /// El modelo debe estar cargado antes (p. ej. con <see cref="CStreaming.RequestSpecialChar"/> /
-        /// el opcode <c>023C LOAD_SPECIAL_CHARACTER</c>). Es la via correcta: <c>CEntity.SetModelIndex</c>
-        /// a pelo deja el clump del jugador inconsistente y el juego se cae.
+        /// Changes the player model/skin by NAME (calls <c>CPlayerInfo::SetPlayerSkin</c> 0x4BBB70).
+        /// The model must be loaded first (e.g. with <see cref="CStreaming.RequestSpecialChar"/> /
+        /// the <c>023C LOAD_SPECIAL_CHARACTER</c> opcode). This is the right way: <c>CEntity.SetModelIndex</c>
+        /// directly leaves the player's clump inconsistent and the game crashes.
         /// </summary>
         public void SetPlayerSkin(string skinName)
         {
@@ -442,14 +438,14 @@ namespace GTABridge.ViceCity
             _SetPlayerSkin((IntPtr)BaseAddress, _skinNameBuffer);
         }
 
-        /// <summary>Carga la skin actual del jugador (<c>CPlayerInfo::LoadPlayerSkin</c> 0x4BBB30).</summary>
+        /// <summary>Loads the player's current skin (<c>CPlayerInfo::LoadPlayerSkin</c> 0x4BBB30).</summary>
         public void LoadPlayerSkin() => _LoadPlayerSkin((IntPtr)BaseAddress);
 
-        /// <summary>Elimina la skin actual del jugador (<c>CPlayerInfo::DeletePlayerSkin</c> 0x4BBB10).</summary>
+        /// <summary>Removes the player's current skin (<c>CPlayerInfo::DeletePlayerSkin</c> 0x4BBB10).</summary>
         public void DeletePlayerSkin() => _DeletePlayerSkin((IntPtr)BaseAddress);
     }
 
-    /// <summary>Estado del jugador (from plugin-sdk ePlayerState).</summary>
+    /// <summary>Player state (from plugin-sdk ePlayerState).</summary>
     public enum ePlayerState : byte
     {
         PLAYERSTATE_PLAYING = 0,

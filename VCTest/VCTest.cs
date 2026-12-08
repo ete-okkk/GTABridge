@@ -8,20 +8,20 @@ using GTABridge.ViceCity;
 namespace VCTest
 {
     /// <summary>
-    /// Harness de validacion en partida del SDK.
+    /// In-game validation harness for the SDK.
     /// <para>
-    /// <b>Teclas</b>: <c>F2</c> = releer <c>VCTest.json</c> (<see cref="Settings.Reload{T}(T)"/>).
-    /// <c>F3</c> = activar/desactivar <c>VCTrainer</c> y <c>VCGameDemo</c> en caliente
-    /// (<see cref="GameEvents.SetPluginEnabled"/>): deben parar su HUD/teclas y el tick del segundo.
-    /// <c>F1</c> = probar <see cref="Diagnostics.Once"/> (el mismo aviso cinco veces).
-    /// <c>F8</c> = ejecutar los tests del bloque actual (Bloque 18, particulas/render).
-    /// <c>Insert</c> = alternar el dibujado del overlay D3D8; <c>Delete</c> = estado del overlay.
+    /// <b>Keys</b>: <c>F2</c> = re-read <c>VCTest.json</c> (<see cref="Settings.Reload{T}(T)"/>).
+    /// <c>F3</c> = enable/disable <c>VCTrainer</c> and <c>VCGameDemo</c> at runtime
+    /// (<see cref="GameEvents.SetPluginEnabled"/>): they must stop their HUD/keys and the second one's tick.
+    /// <c>F1</c> = test <see cref="Diagnostics.Once"/> (the same warning five times).
+    /// <c>F8</c> = run the tests of the current block (Block 18, particles/render).
+    /// <c>Insert</c> = toggle drawing of the D3D8 overlay; <c>Delete</c> = overlay state.
     /// </para>
     /// </summary>
     [PluginInfo(Author = "EightyVice", Version = "1.0", Hotkeys = "F1,F2,F3,F8,Insert,Delete")]
     public class VCTest : VCPlugin
     {
-        /// <summary>Ajustes de ejemplo para probar la recarga en caliente (VCTest.json).</summary>
+        /// <summary>Sample settings to test hot reloading (VCTest.json).</summary>
         public sealed class Config
         {
             public string Message = "hello from VCTest.json";
@@ -60,11 +60,11 @@ namespace VCTest
             if (IsKeyJustPressed(Keys.F3))
             {
                 _modsEnabled = !_modsEnabled;
-                // VCTrainer se apaga por sus suscriptores de eventos; VCGameDemo por el
-                // despacho de IPlugin (antes seguia tickeando aunque estuviera "apagado").
+                // VCTrainer shuts down through its event subscribers; VCGameDemo through the
+                // IPlugin dispatch (it used to keep ticking even when "disabled").
                 GameEvents.SetPluginEnabled("VCTrainer", _modsEnabled);
                 GameEvents.SetPluginEnabled("VCGameDemo", _modsEnabled);
-                Diagnostics.Info($"[convivencia] VCTrainer/VCGameDemo enabled={_modsEnabled} (F3 alterna; deben parar las teclas del trainer y la pasta de F6)");
+                Diagnostics.Info($"[coexistence] VCTrainer/VCGameDemo enabled={_modsEnabled} (F3 toggles; the trainer keys and the F6 cash must stop working)");
             }
 
             if (IsKeyJustPressed(Keys.F1))
@@ -84,7 +84,7 @@ namespace VCTest
             if (IsKeyJustPressed(Keys.Insert))
             {
                 _overlayDraw = !_overlayDraw;
-                Diagnostics.Info($"[D3D8] dibujo de overlay = {_overlayDraw}  (installed={D3D8Overlay.Installed}, device=0x{D3D8Overlay.Device.ToInt32():X})");
+                Diagnostics.Info($"[D3D8] overlay drawing = {_overlayDraw}  (installed={D3D8Overlay.Installed}, device=0x{D3D8Overlay.Device.ToInt32():X})");
             }
             if (IsKeyJustPressed(Keys.Delete))
             {
@@ -93,21 +93,21 @@ namespace VCTest
         }
 
         // =====================================================================
-        //  Bloque 18 - Particulas + render restante
+        //  Block 18 - Particles + remaining render
         //  (CParticle, tParticleType/tParticleSystemData, cParticleSystemMgr, CDraw,
         //   CShadowCamera, CCutsceneShadow, CBrightLights, CPager, NodeName, common)
         // =====================================================================
         void RunCurrentTests()
         {
-            Console.WriteLine("===== BLOQUE 18 (particulas/render) TESTS =====");
+            Console.WriteLine("===== BLOCK 18 (particles/render) TESTS =====");
 
-            // ---- Tamanos ----
+            // ---- Sizes ----
             try
             {
                 Console.WriteLine($"sizes: CParticle=0x{CParticle._Size:X} tParticleSystemData=0x{tParticleSystemData._Size:X} cParticleSystemMgr=0x{cParticleSystemMgr._Size:X} " +
                     $"CDraw(n/a) CShadowCamera=0x{CShadowCamera._Size:X} CCutsceneShadow=0x{CCutsceneShadow._Size:X} CBrightLight=0x{CBrightLight._Size:X} " +
                     $"RwSphere=0x{RwSphere._Size:X} tCamPathSplines=0x{tCamPathSplines._Size:X} tQueuedMode=0x{tQueuedMode._Size:X} RwObjectNameIdAssocation=0x{RwObjectNameIdAssocation._Size:X}");
-                Console.WriteLine("  esperado: 0x58/0x94/0x2FFC/-/0x8/0x58/0x38/0x10/0x4/0xC/0xC");
+                Console.WriteLine("  expected: 0x58/0x94/0x2FFC/-/0x8/0x58/0x38/0x10/0x4/0xC/0xC");
                 Console.WriteLine($"marshalled: RwSphere=0x{Marshal.SizeOf(typeof(RwSphere)):X} tQueuedMode=0x{Marshal.SizeOf(typeof(tQueuedMode)):X} RwObjectNameIdAssocation=0x{Marshal.SizeOf(typeof(RwObjectNameIdAssocation)):X}");
                 Console.WriteLine($"tParticleType: PARTICLE_SPARK={(uint)tParticleType.PARTICLE_SPARK} PARTICLE_FLAME={(uint)tParticleType.PARTICLE_FLAME} PARTICLE_HEATHAZE_IN_DIST={(uint)tParticleType.PARTICLE_HEATHAZE_IN_DIST}");
             }
@@ -136,7 +136,7 @@ namespace VCTest
             }
             catch (Exception ex) { Console.WriteLine($"CParticle error: {ex.Message}"); }
 
-            // ---- CParticle::AddParticle (ruta end-to-end) ----
+            // ---- CParticle::AddParticle (end-to-end path) ----
             try
             {
                 CPlayerPed ped = CWorld.Player.Ped;
@@ -185,7 +185,7 @@ namespace VCTest
             }
             catch (Exception ex) { Console.WriteLine($"NodeName error: {ex.Message}"); }
 
-            // ---- common (buscadores del jugador) ----
+            // ---- common (player lookups) ----
             try
             {
                 Console.WriteLine($"common: FindPlayerHeading={Common.FindPlayerHeading():F3}");
@@ -239,7 +239,7 @@ namespace VCTest
                 Console.WriteLine($"  vtable=0x{vt:X}");
                 Console.WriteLine($"  vtbl[14 Reset]=0x{Memory.ReadInt32(vt + 14 * 4):X}  vtbl[15 Present]=0x{Memory.ReadInt32(vt + 15 * 4):X}  vtbl[35 EndScene]=0x{Memory.ReadInt32(vt + 35 * 4):X}");
             }
-            Console.WriteLine($"  EndScene calls={_endSceneCount}  Present calls={_presentCount}  (dibujo={_overlayDraw})");
+            Console.WriteLine($"  EndScene calls={_endSceneCount}  Present calls={_presentCount}  (drawing={_overlayDraw})");
             Console.WriteLine(D3D8Overlay.Describe());
             Console.WriteLine("===== FIN TESTS =====");
         }

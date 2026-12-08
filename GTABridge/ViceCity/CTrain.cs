@@ -3,13 +3,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CTrain wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x2FC).
-    /// Offsets/direcciones verificados contra plugin-sdk (CTrain.h/.cpp).
-    /// </summary>
+    /// <summary>CTrain wrapper (Vice City 1.0 EN). Extends CVehicle (size 0x2FC). Offsets/addresses verified against plugin-sdk (CTrain.h/.cpp).</summary>
     public class CTrain : CVehicle
     {
-        /// <summary>Tamaño del objeto en memoria (VALIDATE_SIZE(CTrain, 0x2FC)).</summary>
+        /// <summary>Size of the object in memory (VALIDATE_SIZE(CTrain, 0x2FC)).</summary>
         public new const uint _Size = 0x2FC;
 
         public CTrain(IntPtr address) : base(address) { }

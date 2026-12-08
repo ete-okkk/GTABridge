@@ -12,8 +12,8 @@ namespace GTABridge.CommandGen
 {
     internal static class Sources
     {
-        // Commit fijado de sannybuilder/library (2026-11-01). No se usa master: un cambio de
-        // nombres u opcodes no debe alterar el catalogo sin revisar el diff.
+        // Pinned commit of sannybuilder/library (2026-11-01). master is not used: a change of
+        // names or opcodes must not alter the catalog without reviewing the diff.
         public const string SannyCommit = "4ea6da3c50e25a4607df826dd1114b290549cfde";
         public const string SannyVersion = "0.408";
         private const string SannyBase =
@@ -107,7 +107,7 @@ namespace GTABridge.CommandGen
                         }
                         else
                         {
-                            // SfxMission y FileMode son strings: no son enums de C#.
+                            // SfxMission and FileMode are strings: they are not C# enums.
                             stringValued = true;
                             break;
                         }
@@ -125,7 +125,7 @@ namespace GTABridge.CommandGen
         }
 
         // -----------------------------------------------------------------------------------
-        // Juego
+        // Game
         // -----------------------------------------------------------------------------------
 
         public static string FindGameRoot(string explicitRoot)
@@ -176,8 +176,8 @@ namespace GTABridge.CommandGen
             {
                 if (!File.Exists(file))
                     throw new FileNotFoundException(
-                        "no encuentro la instalacion de GTA VC 1.0 EN: falta " + file +
-                        "\n        Pasa --game-root <carpeta del juego> o define GTABRIDGE_VC_ROOT.");
+                        "cannot find the GTA VC 1.0 EN install: missing " + file +
+                        "\n        Pass --game-root <game folder> or set GTABRIDGE_VC_ROOT.");
             }
 
             return root;
@@ -323,7 +323,7 @@ namespace GTABridge.CommandGen
                         if (entry + 12 > bytes.Length)
                             throw new InvalidOperationException("TKEY truncado en " + path);
 
-                        // Cada entrada TKEY son 4 bytes de offset + 8 bytes de clave.
+                        // Each TKEY entry is 4 offset bytes + 8 key bytes.
                         string key = Encoding.ASCII.GetString(bytes, entry + 4, 8).TrimEnd('\0');
                         if (key.Length == 0 || key.Length > 7)
                             throw new InvalidOperationException("clave GXT invalida: '" + key + "'");

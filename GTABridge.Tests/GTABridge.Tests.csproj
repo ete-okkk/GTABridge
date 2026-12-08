@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Tests del SDK fuera del juego (xUnit, net48, x86).
+    SDK tests outside the game (xUnit, net48, x86).
 
-    Lo que se comprueba aqui NO necesita gta-vc.exe: memoria, encoding SCM, tamanos y
-    offsets de structs, tablas de direcciones embebidas y reglas del manifiesto. Los
-    tests que si necesitan el ejecutable (fingerprint, bytes de las funciones enganchadas)
-    solo corren cuando existe una copia: se busca GTABRIDGE_VC_EXE y, si no esta, la ruta
-    tipica de instalacion. En la CI no hay juego: esos casos se saltan solos.
+    What is checked here does NOT need gta-vc.exe: memory, SCM encoding, struct sizes and
+    offsets, embedded address tables and manifest rules. The tests that do need the
+    executable (fingerprint, bytes of the hooked functions) only run when a copy exists:
+    they look for GTABRIDGE_VC_EXE and, failing that, the typical install path. CI has no
+    game: those cases skip themselves.
 
-    net48 y x86 los pone Directory.Build.props, igual que al SDK.
+    net48 and x86 come from Directory.Build.props, the same as for the SDK.
   -->
   <PropertyGroup>
     <OutputType>Library</OutputType>

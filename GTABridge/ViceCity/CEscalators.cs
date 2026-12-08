@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CEscalators wrapper (Vice City 1.0 EN). Todo estático/instancia (AddOne/Update son thiscall).
-    /// Global `NumEscalators` @ <b>0x9786A4</b>. Direcciones de plugin-sdk (CEscalators.h/.cpp).
-    /// </summary>
+    /// <summary>CEscalators wrapper (Vice City 1.0 EN). Everything static/instance (AddOne/Update are thiscall). Global `NumEscalators` @ 0x9786A4 . Addresses from plugin-sdk (CEscalators.h/.cpp).</summary>
     public static class CEscalators
     {
         public const int NumEscalatorsAddress = 0x9786A4;

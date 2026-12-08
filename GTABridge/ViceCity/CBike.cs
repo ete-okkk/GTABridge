@@ -3,13 +3,10 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CBike wrapper (Vice City 1.0 EN). Extiende CVehicle (tamaño 0x4EC).
-    /// Offsets/direcciones verificados contra plugin-sdk (CBike.h/.cpp).
-    /// </summary>
+    /// <summary>CBike wrapper (Vice City 1.0 EN). Extends CVehicle (size 0x4EC). Offsets/addresses verified against plugin-sdk (CBike.h/.cpp).</summary>
     public class CBike : CVehicle
     {
-        /// <summary>Tamaño del objeto en memoria (VALIDATE_SIZE(CBike, 0x4EC)).</summary>
+        /// <summary>Size of the object in memory (VALIDATE_SIZE(CBike, 0x4EC)).</summary>
         public new const uint _Size = 0x4EC;
 
         public CBike(IntPtr address) : base(address) { }

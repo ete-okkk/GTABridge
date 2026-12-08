@@ -31,7 +31,7 @@ namespace GTABridge.CommandGen
             get { return Path.Combine(RepoRoot, "GTABridge", "Gameplay", "Generated"); }
         }
 
-        /// <summary>Datos revisados a mano (por ejemplo, la evidencia de los comandos `Verified`).</summary>
+        /// <summary>Hand-reviewed data (for example, the evidence of the `Verified` commands).</summary>
         public static string SpecDir
         {
             get { return Path.Combine(RepoRoot, "tools", "CommandGen", "spec"); }

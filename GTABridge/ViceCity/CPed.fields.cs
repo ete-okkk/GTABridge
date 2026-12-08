@@ -34,7 +34,7 @@ namespace GTABridge.ViceCity
         UNUSED2,
         NUM_PEDTYPES,
 
-        // Alias Sanny (enums.json). No se crea un segundo PedType.
+        // Sanny alias (enums.json). No second PedType is created.
         Player1 = PLAYER1,
         Player2 = PLAYER2,
         Player3 = PLAYER3,

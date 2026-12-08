@@ -2,10 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>
-    /// CWheel wrapper (Vice City 1.0 EN). Size: 0x28.
-    /// Offsets verificados contra plugin-sdk (CWheel.h). Sin métodos nativos.
-    /// </summary>
+    /// <summary>CWheel wrapper (Vice City 1.0 EN). Size: 0x28. Offsets verified against plugin-sdk (CWheel.h). No native methods.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct CWheel
     {
