@@ -35,7 +35,7 @@ dotnet build GTABridge.Managed.slnf -t:Deploy    # builds and copies to the game
 
 `GTABridge.Managed.slnf` is a **solution filter**: the real solution (`GTABridge.sln`) without the
 C++/CLI project, which the .NET SDK does not understand. The SDK and the five mods are output to
-`<proyecto>\bin\<Configuración>\`.
+`<project>\bin\<Configuration>\`.
 
 > `dotnet build GTABridge.sln` also works (the `Any CPU` configuration does not select the
 > `.vcxproj`), but it also builds the frozen III/SA examples —and `IIIExample` still writes to its old
@@ -166,7 +166,7 @@ the SDK does not generate is needed (`InternalsVisibleTo`, for example), it is a
 |---|---|
 | `MSB3644: no se encontraron las referencias para .NETFramework,Version=v4.8` | Missing the 4.8 *Developer Pack*. Install it or add `/p:TargetFrameworkRootPath=...`. |
 | `MSB4236: El SDK "Microsoft.NET.Sdk" ... no se pudo encontrar` | VS MSBuild without the .NET SDK component. Use `dotnet build` (§2). |
-| `ERROR al compilar` in `Deploy`: *GTABRIDGE_GAME_FOLDER no está definido* | Missing `local.props` or the environment variable (§3). |
+| `Build error` in `Deploy`: *GTABRIDGE_GAME_FOLDER is not set* | Missing `local.props` or the environment variable (§3). |
 | `Access denied` when deploying | The game is open. |
 | The plugin loads an old version of the SDK | You only built the mod without `Deploy`: the target also copies the freshly built `GTABridge.dll`. If you still see it, check the `GameFolder` path. |
 
@@ -320,8 +320,8 @@ public class MiMod : VCPlugin
 
 | Package | Contents |
 |---|---|
-| `GTABridge.VC.<versión>.nupkg` | `lib/net48/GTABridge.dll` + `.xml`, `build/` (`Deploy` target, `X.net.dll` name, framework references) and `build/native/` (EasyHook natives) |
-| `GTABridge.VC.Templates.<versión>.nupkg` | `dotnet new gtabridge-plugin` template |
+| `GTABridge.VC.<version>.nupkg` | `lib/net48/GTABridge.dll` + `.xml`, `build/` (`Deploy` target, `X.net.dll` name, framework references) and `build/native/` (EasyHook natives) |
+| `GTABridge.VC.Templates.<version>.nupkg` | `dotnet new gtabridge-plugin` template |
 
 `GTABridge.xml` is generated **only when packaging** (with `NoWarn=1591`), not in the normal build:
 full summary coverage arrives in Phase 4.
@@ -418,9 +418,9 @@ initialize the class.
 
 The script requires a clean tree and the `master` branch, checks that the precompiled loader exists,
 runs the tests, packages with `pack.ps1`, publishes GTABridge Studio with `pack-studio.ps1` and leaves
-`artifacts\GTABridge.VC-<versión>.zip` with `GTABridgeLoader.asi` at the root and the `GTABridge\`
+`artifacts\GTABridge.VC-<version>.zip` with `GTABridgeLoader.asi` at the root and the `GTABridge\`
 folder with the complete runtime. **The zip carries no factory mods**: neither smoke nor test projects.
-It also leaves `GTABridgeLoader.asi` loose and `GTABridge.Studio-<versión>.zip`. With `-Tag` it tags;
+It also leaves `GTABridgeLoader.asi` loose and `GTABridge.Studio-<version>.zip`. With `-Tag` it tags;
 with `-Publish` it pushes the tag and opens the release draft on GitHub with `gh`, attaching the zip,
 Studio, the loader and the `.nupkg`; the notes are reviewed and published by hand. With `-Update` no
 tag is created: the artifacts are rebuilt and the assets of the existing release are replaced.

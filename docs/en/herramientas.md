@@ -26,7 +26,7 @@
 
 `tools/Studio/` is the desktop application that creates, builds, deploys and launches plugins without
 a terminal. It is published separately with `.\pack-studio.ps1` and its zip is one more asset of the
-SDK release (`GTABridge.Studio-<versión>.zip`). It is not part of the runtime that is copied to the
+SDK release (`GTABridge.Studio-<version>.zip`). It is not part of the runtime that is copied to the
 game.
 
 ## Development flow

@@ -1,6 +1,6 @@
 /* =====================================================================
-   GTABridge — Documentación local
-   Resaltado de código C# (tokenizador mínimo, sin dependencias).
+   GTABridge — Local documentation
+   C# syntax highlighting (minimal tokenizer, no dependencies).
    ===================================================================== */
 (function () {
   var Docs = window.GTABridgeDocs;
