@@ -280,8 +280,15 @@ try {
 
         Step "Push of the tag"
         if (-not $Update) {
+            # git writes its progress to stderr. With ErrorActionPreference=Stop that
+            # becomes a terminating NativeCommandError even when the push worked, so
+            # the exit code is checked explicitly.
+            $previousEap = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
             git push origin $tagName
-            if ($LASTEXITCODE -ne 0) { Fail "git push of the tag failed." }
+            $pushExit = $LASTEXITCODE
+            $ErrorActionPreference = $previousEap
+            if ($pushExit -ne 0) { Fail "git push of the tag failed." }
         }
         else {
             Write-Host "  (-Update: tag $tagName already exists; it is not touched)"
