@@ -1,12 +1,19 @@
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace UiMenu.Preview
 {
     /// <summary>
-    /// Abre <see cref="MenuForm"/> fuera del juego, para ver el diseño real y probar las
-    /// pestañas sin cargar una partida. Los botones que hablan con el juego sólo encolan la
-    /// accion (<c>UiWindow.RunInGame</c>) y nadie la ejecuta: no hay tick.
+    /// Abre <see cref="MenuForm"/> fuera del juego para probar el diseño y la interaccion sin
+    /// cargar una partida.
+    ///
+    /// <para>
+    /// Las pestañas cambian de verdad (el constructor llama a <c>SelectPage</c> y los botones de
+    /// pestaña lo repiten). Los botones de accion encolan su trabajo con <c>UiWindow.RunInGame</c>
+    /// y nadie lo ejecuta porque no hay tick: para que se vea que el clic llega, el titulo de la
+    /// ventana muestra el ultimo boton pulsado.
+    /// </para>
     /// </summary>
     internal static class Program
     {
@@ -15,7 +22,37 @@ namespace UiMenu.Preview
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MenuForm());
+
+            MenuForm form = new MenuForm();
+            form.StartPosition = FormStartPosition.Manual;
+            form.Location = new Point(200, 150);
+
+            // En el juego estos valores los manda el plugin con SetStatus; aca son de ejemplo
+            // para ver como queda la linea de estado con datos reales.
+            form.SetStatus(100f, 0f, 1500, 2, 12, 3, "Ocean Beach");
+
+            ObserveClicks(form.Controls, form);
+
+            Application.Run(form);
+        }
+
+        private static void ObserveClicks(Control.ControlCollection controls, Form form)
+        {
+            foreach (Control control in controls)
+            {
+                System.Windows.Forms.Button button = control as System.Windows.Forms.Button;
+                if (button != null && button.Name != "close")
+                {
+                    System.Windows.Forms.Button clicked = button;
+                    clicked.Click += delegate
+                    {
+                        form.Text = "preview - click: " + clicked.Text;
+                    };
+                }
+
+                if (control.HasChildren)
+                    ObserveClicks(control.Controls, form);
+            }
         }
     }
 }

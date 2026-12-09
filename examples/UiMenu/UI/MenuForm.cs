@@ -147,6 +147,11 @@ namespace UiMenu
 
         }
 
+        private void MenuForm_Load(object sender, System.EventArgs e)
+        {
+
+        }
+
         #endregion
     }
 }
