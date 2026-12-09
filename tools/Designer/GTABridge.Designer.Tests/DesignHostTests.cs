@@ -1,89 +1,18 @@
 using System;
-using System.CodeDom.Compiler;
+using System.ComponentModel;
 using System.Drawing.Design;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 using GTABridge.Designer.Core;
-using Microsoft.CSharp;
 using Xunit;
 
 namespace GTABridge.Designer.Tests
 {
     public sealed class DesignHostTests
     {
-        private const string FormsSource = @"
-using System;
-using System.Drawing;
-using System.Windows.Forms;
-
-namespace FakePlugin
-{
-    public class FakeForm : Form
-    {
-        private Button ok;
-        private Label caption;
-
-        public FakeForm()
-        {
-            this.ok = new Button();
-            this.ok.Text = ""OK"";
-            this.ok.Location = new Point(12, 12);
-            this.caption = new Label();
-            this.caption.Text = ""Fake"";
-            this.caption.Location = new Point(12, 48);
-            this.Controls.Add(this.ok);
-            this.Controls.Add(this.caption);
-            this.ClientSize = new Size(320, 200);
-        }
-    }
-
-    public class BrokenForm : Form
-    {
-        public BrokenForm()
-        {
-            throw new InvalidOperationException(""the constructor is not design-safe"");
-        }
-    }
-}
-";
-
-        private const string KitSource = @"
-using System.Windows.Forms;
-
-namespace FakeKit
-{
-    public class FancyButton : Button
-    {
-    }
-
-    internal class HiddenButton : Button
-    {
-    }
-
-    public abstract class AbstractPanel : Panel
-    {
-    }
-
-    public class NeedsArguments : Control
-    {
-        public NeedsArguments(string name)
-        {
-        }
-    }
-
-    public class FakeSettingsForm : Form
-    {
-    }
-}
-";
-
-        private static readonly Lazy<Assembly> FakeAssembly =
-            new Lazy<Assembly>(() => Assembly.LoadFrom(Compile("FakePlugin", FormsSource)));
-
         [Fact]
         public void Toolbox_StartsWithTheWindowsFormsControls()
         {
@@ -98,7 +27,7 @@ namespace FakeKit
         public void Toolbox_AddAssembly_AddsOnlyUsableControls()
         {
             DesignerToolbox toolbox = new DesignerToolbox();
-            string path = Compile("FakeKit", KitSource);
+            string path = FakePluginAssembly.Compile("FakeKit", FakePluginAssembly.KitSource);
 
             int added = toolbox.AddAssembly(path);
 
@@ -128,7 +57,7 @@ namespace FakeKit
         {
             OnSta(() =>
             {
-                Type formType = FakeAssembly.Value.GetType("FakePlugin.FakeForm", true);
+                Type formType = FakePluginAssembly.Form;
 
                 using (DesignHost host = new DesignHost())
                 {
@@ -136,7 +65,7 @@ namespace FakeKit
                     Assert.False(host.IsFallback);
                     Assert.Null(host.LoadError);
                     Assert.Equal("FakePlugin.FakeForm", host.RootType.FullName);
-                    Assert.Equal(2, host.RootControlCount);
+                    Assert.Equal(3, host.RootControlCount);
                     Assert.NotNull(host.View);
                     Assert.NotNull(host.Host);
                     Assert.NotNull(host.Selection);
@@ -150,7 +79,7 @@ namespace FakeKit
         {
             OnSta(() =>
             {
-                Type formType = FakeAssembly.Value.GetType("FakePlugin.BrokenForm", true);
+                Type formType = FakePluginAssembly.BrokenForm;
 
                 using (DesignHost host = new DesignHost())
                 {
@@ -169,7 +98,7 @@ namespace FakeKit
         {
             OnSta(() =>
             {
-                Type formType = FakeAssembly.Value.GetType("FakePlugin.FakeForm", true);
+                Type formType = FakePluginAssembly.Form;
 
                 using (DesignHost host = new DesignHost())
                 {
@@ -179,7 +108,7 @@ namespace FakeKit
                     System.ComponentModel.IComponent created = host.AddFromToolbox(button);
 
                     Assert.NotNull(created);
-                    Assert.Equal(3, host.RootControlCount);
+                    Assert.Equal(4, host.RootControlCount);
                     Assert.Same(created, host.Selection.PrimarySelection);
                 }
             });
@@ -235,6 +164,15 @@ namespace FakeKit
                         Assert.True(host.RootControlCount > 0, "the real form has no controls");
                         Assert.NotNull(host.View);
 
+                        // UiKit declares Items as string[] and Style as an enum; the grid uses
+                        // the standard collection editor and the enum drop-down for them.
+                        PropertyDescriptor items = FindProperty(
+                            host.RootComponent as Control, "Items", typeof(string[]));
+                        Assert.NotNull(items);
+                        UITypeEditor editor = items.GetEditor(typeof(UITypeEditor)) as UITypeEditor;
+                        Assert.NotNull(editor);
+                        Assert.Equal("StringArrayEditor", editor.GetType().Name);
+
                         string kitCategory = toolbox.Categories.FirstOrDefault(category =>
                             !string.Equals(category, DesignerToolbox.WinFormsCategory, StringComparison.OrdinalIgnoreCase) &&
                             toolbox.GetItems(category).Count > 0);
@@ -246,6 +184,27 @@ namespace FakeKit
                             Assert.NotNull(added);
                             Assert.Equal(before + 1, host.RootControlCount);
                         }
+
+                        // The events tab must reach the toolbar, not only the tab collection.
+                        using (Form window = new Form())
+                        using (PropertyGrid grid = new PropertyGrid())
+                        {
+                            window.Controls.Add(grid);
+                            grid.Dock = DockStyle.Fill;
+                            window.Show();
+
+                            using (new DesignerPropertyGrid(grid, host))
+                            {
+                                FieldInfo buttonsField = typeof(PropertyGrid).GetField("viewTabButtons",
+                                    BindingFlags.Instance | BindingFlags.NonPublic);
+                                ToolStripButton[] buttons = buttonsField == null
+                                    ? null
+                                    : buttonsField.GetValue(grid) as ToolStripButton[];
+
+                                Assert.NotNull(buttons);
+                                Assert.True(buttons.Length >= 2, "the real form did not get the events button");
+                            }
+                        }
                     }
                 });
             }
@@ -253,54 +212,26 @@ namespace FakeKit
 
         private static void OnSta(Action action)
         {
-            Exception failure = null;
-            Thread thread = new Thread(() =>
-            {
-                try
-                {
-                    action();
-                }
-                catch (Exception ex)
-                {
-                    failure = ex;
-                }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-
-            if (failure != null)
-                throw new Xunit.Sdk.XunitException(failure.ToString());
+            StaThread.Run(action);
         }
 
-        private static string Compile(string assemblyName, string source)
+        private static PropertyDescriptor FindProperty(Control root, string name, Type type)
         {
-            string directory = Path.Combine(Path.GetTempPath(), "gtabridge-designer-designhost");
-            Directory.CreateDirectory(directory);
+            if (root == null)
+                return null;
 
-            string path = Path.Combine(directory, assemblyName + ".dll");
-            if (File.Exists(path))
-                File.Delete(path);
+            PropertyDescriptor property = TypeDescriptor.GetProperties(root)[name];
+            if (property != null && (type == null || property.PropertyType == type))
+                return property;
 
-            using (CSharpCodeProvider provider = new CSharpCodeProvider())
+            foreach (Control child in root.Controls)
             {
-                CompilerParameters parameters = new CompilerParameters
-                {
-                    OutputAssembly = path,
-                    GenerateExecutable = false,
-                    GenerateInMemory = false,
-                    CompilerOptions = "/target:library"
-                };
-                parameters.ReferencedAssemblies.Add("System.dll");
-                parameters.ReferencedAssemblies.Add("System.Drawing.dll");
-                parameters.ReferencedAssemblies.Add("System.Windows.Forms.dll");
-
-                CompilerResults results = provider.CompileAssemblyFromSource(parameters, source);
-                Assert.False(results.Errors.HasErrors,
-                    assemblyName + ": " + string.Join(Environment.NewLine, results.Errors.Cast<CompilerError>().Select(e => e.ToString())));
+                property = FindProperty(child, name, type);
+                if (property != null)
+                    return property;
             }
 
-            return path;
+            return null;
         }
     }
 }

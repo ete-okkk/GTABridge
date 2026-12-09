@@ -22,6 +22,8 @@ namespace GTABridge.Designer.Core
     {
         private readonly DesignerToolbox _toolbox;
         private DesignSurface _surface;
+        private DesignerEventBindingService _events;
+        private IComponentChangeService _changes;
         private int _cascade;
         private bool _disposed;
 
@@ -86,6 +88,30 @@ namespace GTABridge.Designer.Core
             get { return _surface.GetService(typeof(ISelectionService)) as ISelectionService; }
         }
 
+        /// <summary>Event binding service of the loaded form (for the events tab).</summary>
+        public DesignerEventBindingService Events
+        {
+            get { return _events; }
+        }
+
+        /// <summary>Change service of the loaded form, or <c>null</c> before loading.</summary>
+        public IComponentChangeService Changes
+        {
+            get { return _changes; }
+        }
+
+        /// <summary>Whether the form was changed after loading or after the last <see cref="MarkSaved"/>.</summary>
+        public bool IsModified { get; private set; }
+
+        /// <summary>Raised when <see cref="IsModified"/> changes.</summary>
+        public event EventHandler Modified;
+
+        /// <summary>Marks the current state as saved, so <see cref="IsModified"/> returns to <c>false</c>.</summary>
+        public void MarkSaved()
+        {
+            SetModified(false);
+        }
+
         /// <summary>Whether the last load fell back to a plain <see cref="Form"/>.</summary>
         public bool IsFallback { get; private set; }
 
@@ -120,6 +146,7 @@ namespace GTABridge.Designer.Core
             try
             {
                 BeginLoad(formType);
+                ResetModified();
                 return true;
             }
             catch (Exception ex)
@@ -132,6 +159,7 @@ namespace GTABridge.Designer.Core
                 try
                 {
                     BeginLoad(typeof(Form));
+                    ResetModified();
                 }
                 catch (Exception fallback)
                 {
@@ -183,6 +211,13 @@ namespace GTABridge.Designer.Core
                 return;
 
             _disposed = true;
+            UnhookChanges();
+            if (_events != null)
+            {
+                _events.Changed -= OnEventBindingChanged;
+                _events = null;
+            }
+
             try
             {
                 _surface.Dispose();
@@ -205,6 +240,8 @@ namespace GTABridge.Designer.Core
 
             if (View == null)
                 throw new DesignerException("The design surface did not create a view." + DescribeLoadErrors());
+
+            HookChanges();
         }
 
         /// <summary>
@@ -226,6 +263,13 @@ namespace GTABridge.Designer.Core
 
         private void RecreateSurface()
         {
+            UnhookChanges();
+            if (_events != null)
+            {
+                _events.Changed -= OnEventBindingChanged;
+                _events = null;
+            }
+
             try
             {
                 _surface.Dispose();
@@ -248,6 +292,81 @@ namespace GTABridge.Designer.Core
                 throw new DesignerException("The design surface did not provide an IServiceContainer.");
 
             container.AddService(typeof(IToolboxService), _toolbox);
+
+            // The events tab of the property grid only exists when the host answers
+            // IEventBindingService; the runtime design surface does not provide one.
+            _events = new DesignerEventBindingService(_surface);
+            _events.Changed += OnEventBindingChanged;
+            container.AddService(typeof(IEventBindingService), _events);
+        }
+
+        private void HookChanges()
+        {
+            if (_changes != null)
+                return;
+
+            _changes = _surface.GetService(typeof(IComponentChangeService)) as IComponentChangeService;
+            if (_changes == null)
+                return;
+
+            _changes.ComponentChanged += OnComponentChanged;
+            _changes.ComponentAdded += OnComponentAdded;
+            _changes.ComponentRemoved += OnComponentRemoved;
+            _changes.ComponentRename += OnComponentRenamed;
+        }
+
+        private void UnhookChanges()
+        {
+            if (_changes == null)
+                return;
+
+            _changes.ComponentChanged -= OnComponentChanged;
+            _changes.ComponentAdded -= OnComponentAdded;
+            _changes.ComponentRemoved -= OnComponentRemoved;
+            _changes.ComponentRename -= OnComponentRenamed;
+            _changes = null;
+        }
+
+        private void OnComponentChanged(object sender, ComponentChangedEventArgs e)
+        {
+            SetModified(true);
+        }
+
+        private void OnComponentAdded(object sender, ComponentEventArgs e)
+        {
+            SetModified(true);
+        }
+
+        private void OnComponentRemoved(object sender, ComponentEventArgs e)
+        {
+            SetModified(true);
+        }
+
+        private void OnComponentRenamed(object sender, ComponentRenameEventArgs e)
+        {
+            SetModified(true);
+        }
+
+        private void OnEventBindingChanged(object sender, EventArgs e)
+        {
+            SetModified(true);
+        }
+
+        private void SetModified(bool value)
+        {
+            if (IsModified == value)
+                return;
+
+            IsModified = value;
+            EventHandler handler = Modified;
+            if (handler != null)
+                handler(this, EventArgs.Empty);
+        }
+
+        private void ResetModified()
+        {
+            // The initial layout is not an edit; no event is needed because nobody is listening yet.
+            IsModified = false;
         }
     }
 }

@@ -7,8 +7,8 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.2 done** (skeleton, project host
-> and design surface, 43 tests) and D1.3 (properties and events) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.3 done** (skeleton, project host,
+> design surface and property grid, 51 tests) and D1.4 (save to `*.Designer.cs`) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -49,9 +49,9 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1 and D1.2 are
-> done** (skeleton, `ProjectHost` and `DesignHost` + toolbox, 43 tests green); the next milestone is
-> **D1.3** (properties and events).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2 and D1.3
+> are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox and property grid, 51 tests green);
+> the next milestone is **D1.4** (save to `*.Designer.cs`).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -479,7 +479,15 @@ A form/kit is designable when:
   has toolbox, canvas, `PropertyGrid` and status bar. **43 tests green**; the gated ones loaded
   `MiForm` and `MainForm` and added a `UiKit` control; the window opened `MiForm` with `UiKit` in the
   toolbox and 7 controls, **without hiding any DLL**.
-- [ ] **D1.3** Properties and events: `PropertyGrid` with `Style`/`Items` and the events tab.
+- [x] **D1.3** Properties and events: `PropertyGrid` with `Style`/`Items` and the events tab.
+  **Done on 2026-12-09**: `DesignerPropertyGrid` binds the selection (one or several controls) to
+  the grid and adds the design-time `EventsTab`; `DesignerEventBindingService` (a real
+  `IEventBindingService` registered in the surface) lists every public event and reads the handler
+  the compiled form already wired (WinForms `EventHandlerList` and direct event fields). `DesignHost`
+  subscribes to `IComponentChangeService` and exposes `IsModified`/`Modified`/`MarkSaved`; the
+  window shows `*` in the title. `Style` (enum) and `Items` (`string[]`) use the standard
+  `EnumConverter` and `StringArrayEditor`. **51 tests green** (8 new); the gated ones verified
+  `Items` on the real `MiUI`/`UITest` forms.
 - [ ] **D1.4** Save: CodeDom back to `*.Designer.cs` preserving format and order; round-trip test
   (open → save → no diff).
 - [ ] **D1.5** Event wiring: double click on an event → handler in `*.cs` + `+=` in the designer.

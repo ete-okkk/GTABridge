@@ -4,11 +4,12 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 skeleton (D1.0–D1.2).** The command line, the window, the project host and the
-> design surface work: the project is built, its assemblies are resolved from the output, and the
-> compiled form opens on a `DesignSurface` with the `UiKit` toolbox and a property grid. Saving to
-> `*.Designer.cs` (D1.4) is the next step. The plan, the diagnosis of the previous designer and the
-> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> **Status: 0.1.0 skeleton (D1.0–D1.3).** The command line, the window, the project host, the
+> design surface and the property grid work: the project is built, its assemblies are resolved from
+> the output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, and the grid
+> edits properties (`Style`, `Items`) and shows the events tab with the handlers already wired.
+> Saving to `*.Designer.cs` (D1.4) is the next step. The plan, the diagnosis of the previous
+> designer and the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -75,12 +76,35 @@ that same output folder while the designer is open, and stops on `Dispose`.
   not listed: you design a form, you do not drop one on another.
 - **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Selection,
   move, resize and snap lines come from the framework designer.
-- **Properties** — the standard grid for the selected control (`Style`, `Items`, …).
-- **Status bar** — loaded type, number of controls, output folder and the 32-bit host.
+- **Properties** — the standard grid for the selection, one control or several. `Style` is an enum
+  drop-down, `Items` opens the **String Collection Editor**, and the events tab lists every public
+  event with the handler the compiled form already wired.
+- **Status bar** — loaded type, number of controls, output folder and the 32-bit host. The title
+  gains a `*` as soon as something changes.
 
 If the form constructor is not design-safe (it touches `Player`, `Game` or a native address), the
 canvas falls back to a plain `Form` and the reason is shown; the process does not crash. Changes are
 in memory for now: saving them to `*.Designer.cs` is D1.4.
+
+## Properties and events
+
+`DesignerPropertyGrid` binds the surface's `ISelectionService` to the grid and adds the design-time
+`EventsTab`. The runtime `PropertyGrid` does not add that tab by itself; it only appears when the
+host provides an `IEventBindingService`, so `DesignHost` registers `DesignerEventBindingService` in
+the surface container.
+
+- `Style` is an enum and uses the standard `EnumConverter` (drop-down).
+- `Items` is a `string[]`, so the grid offers the **String Collection Editor** out of the box.
+- The events tab lists the public events and shows the handler name that `InitializeComponent`
+  already attached. The service reads both WinForms `EventHandlerList` keys (`EventClick`,
+  `EVENT_SELECTEDINDEXCHANGED`, …) and the direct event field C# generates for a normal
+  `public event EventHandler Foo;` (the way `UiKit` declares them).
+- Editing an event name records it in memory and marks the document as modified. Creating the
+  method and the `+=` line in the source is D1.5.
+
+`DesignHost` subscribes to `IComponentChangeService` (`ComponentChanged`, `ComponentAdded`,
+`ComponentRemoved`, `ComponentRename`) and exposes `IsModified`, `Modified` and `MarkSaved`; the
+window shows `*` in the title. `MarkSaved` is what D1.4 will call after writing the file.
 
 ## Tests
 
@@ -93,13 +117,17 @@ dotnet test tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csp
 ```
 
 The real-project tests skip themselves when `GTABRIDGE_DESIGNER_PROJECT` is not set: CI has no
-plugin to build.
+plugin to build. They check that the form loads, that the toolbox adds a `UiKit` control and that a
+real `UiKit` control exposes `Items` with the string collection editor. The suite has **51 tests**
+and runs its design sessions sequentially: WinForms and the design surface keep process-wide state
+(`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
 
 ## Layout
 
 ```
 tools/Designer/
-├── GTABridge.Designer.Core/    net48, x86: command line, project host, resolver, design host, toolbox
+├── GTABridge.Designer.Core/    net48, x86: command line, project host, resolver, design host, toolbox,
+│                              property grid and event binding
 ├── GTABridge.Designer/         net48, x86, WinForms: the window (GTABridge.Designer.exe)
 └── GTABridge.Designer.Tests/   net48, x86: xUnit
 ```

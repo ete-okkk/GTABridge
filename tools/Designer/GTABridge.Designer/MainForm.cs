@@ -29,6 +29,7 @@ namespace GTABridge.Designer
         private string _formPath;
         private DesignerToolbox _toolbox;
         private DesignHost _designHost;
+        private DesignerPropertyGrid _propertyGrid;
         private AssemblyResolver _resolver;
         private ProjectOutput _output;
         private bool _building;
@@ -153,7 +154,8 @@ namespace GTABridge.Designer
                 Size = new Size(960, 620),
                 SplitterWidth = 5
             };
-            // Minimums after Size: on the default 150 px control they would throw.            _inner.Panel1MinSize = 240;
+            // Minimums after Size: on the default 150 px control they would throw.
+            _inner.Panel1MinSize = 240;
             _inner.Panel2MinSize = 220;
             _inner.Panel1.Controls.Add(_canvas);
             _inner.Panel2.Controls.Add(_properties);
@@ -224,8 +226,15 @@ namespace GTABridge.Designer
         {
             base.OnFormClosing(e);
 
+            if (_propertyGrid != null)
+            {
+                _propertyGrid.Dispose();
+                _propertyGrid = null;
+            }
+
             if (_designHost != null)
             {
+                _designHost.Modified -= OnModified;
                 _designHost.Dispose();
                 _designHost = null;
             }
@@ -365,13 +374,15 @@ namespace GTABridge.Designer
                 _designHost = new DesignHost(_toolbox);
                 bool loaded = _designHost.Load(formType);
 
+                _propertyGrid = new DesignerPropertyGrid(_properties, _designHost);
+                _designHost.Modified += OnModified;
+
                 _canvas.Controls.Clear();
                 Control view = _designHost.View;
                 view.Dock = DockStyle.Fill;
                 _canvas.Controls.Add(view);
 
                 PopulateToolbox();
-                WireSelection();
 
                 if (loaded)
                 {
@@ -493,16 +504,12 @@ namespace GTABridge.Designer
             }
         }
 
-        private void WireSelection()
+        private void OnModified(object sender, EventArgs e)
         {
-            if (_designHost.Selection != null)
-            {
-                _designHost.Selection.SelectionChanged += delegate
-                {
-                    _properties.SelectedObject = _designHost.Selection.PrimarySelection;
-                };
-                _properties.SelectedObject = _designHost.Selection.PrimarySelection;
-            }
+            UpdateTitle();
+            SetStatus(_designHost != null && _designHost.IsModified
+                ? "Modified in memory (saving to the .Designer.cs is the next milestone)."
+                : "Ready.");
         }
 
         private void Toolbox_NodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
@@ -538,7 +545,8 @@ namespace GTABridge.Designer
         private void UpdateTitle()
         {
             string target = _formPath == null ? null : Path.GetFileName(_formPath);
-            Text = ProgramInfo.Title + (target == null ? string.Empty : " - " + target);
+            string dirty = _designHost != null && _designHost.IsModified ? " *" : string.Empty;
+            Text = ProgramInfo.Title + (target == null ? string.Empty : " - " + target) + dirty;
         }
 
         private static string FirstLine(Exception exception)
