@@ -33,6 +33,10 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   thread from the window and get the result back (or the original exception, rethrown on the
   caller). Called from the game thread itself they run inline; from the window thread they wait for
   the next `Tick()` with a timeout, so a paused or loading game cannot freeze the window forever.
+- **`UiWindow<TForm>` follows the game window when it is minimized**: the form hides while the game
+  window is minimized or hidden (it no longer stays floating over the desktop) and comes back in the
+  same place on restore. The window thread checks the game window itself, so it also works if the
+  game stops ticking while minimized. 4 new tests.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 
@@ -52,7 +56,7 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   The helper now emits a small subclass of the form at runtime with the style in `CreateParams`
   and `ShowWithoutActivation`, so the mod keeps a plain `Form` (the designer is untouched) and the
   window never activates, not even the first time. A sealed form falls back to the previous
-  behaviour with a warning. 4 new tests (221 in total).
+  behaviour with a warning. 4 new tests (225 in total).
 
 ## [1.0.5] - 2026-12-07
 

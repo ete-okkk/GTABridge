@@ -34,8 +34,9 @@ namespace GTABridge.Gameplay
     /// <see cref="Send"/> can be called from any thread (normally the game thread);
     /// <see cref="Received"/> is raised by <see cref="UiWindow{TForm}.Tick()"/> on the window
     /// thread, 20 times per second. Values sent before the form subscribes are kept (up to
-    /// <see cref="MaxPending"/>) and delivered once it does. While the window is closed the
-    /// queued values are discarded, but <see cref="Last"/> still holds the latest one.
+    /// <see cref="MaxPending"/>) and delivered once it does. While the window is closed or the
+    /// game is minimized the queued values are discarded, but <see cref="Last"/> still holds the
+    /// latest one.
     /// </para>
     ///
     /// <para>

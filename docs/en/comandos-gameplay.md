@@ -808,6 +808,9 @@ private void money_Click(object sender, EventArgs e)
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
 - `ControlPlayer` (true by default) removes the player control while the window is open.
+- It hides itself when the game window is minimized or not visible, and comes back in the same
+  place on restore; the window thread checks the game window itself, so it also works when the game
+  stops ticking while minimized.
 - `Channel<T>(name?)` is the typed game → window channel: `Send` from `OnTick`, `Received` on the
   window thread, and `Last` to paint a fresh open. Values sent before subscribing are delivered
   once it does; while the window is closed they are discarded.

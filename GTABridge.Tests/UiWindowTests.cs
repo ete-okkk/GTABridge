@@ -161,5 +161,16 @@ namespace GTABridge.Tests
             UiWindow<Form>.RunInGame(null);
             UiWindow<Form>.Post(null);
         }
+
+        [Theory]
+        [InlineData(true, false, true)]
+        [InlineData(true, true, false)]
+        [InlineData(false, false, false)]
+        [InlineData(false, true, false)]
+        public void TheWindowHidesWhenTheGameIsMinimizedOrHidden(bool visible, bool iconic,
+            bool expected)
+        {
+            Assert.Equal(expected, UiWindow<Form>.GameIsVisible(visible, iconic));
+        }
     }
 }

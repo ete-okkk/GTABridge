@@ -810,6 +810,9 @@ private void money_Click(object sender, EventArgs e)
 - `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
   juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
 - `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.
+- Se oculta sola cuando la ventana del juego está minimizada o no es visible, y vuelve a la misma
+  posición al restaurarla; el hilo de la ventana lo comprueba él mismo, así que también funciona si
+  el juego deja de dar ticks con la ventana minimizada.
 - `Channel<T>(nombre?)` es el canal tipado juego → ventana: `Send` desde `OnTick` y `Received` en
   el hilo de la ventana, con `Last` para pintar una apertura nueva. Los valores enviados antes de
   suscribirse se entregan al suscribirse; con la ventana cerrada se descartan.

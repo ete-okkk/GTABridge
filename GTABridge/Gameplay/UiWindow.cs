@@ -109,6 +109,11 @@ namespace GTABridge.Gameplay
         private static volatile int _clientWidth;
         private static volatile int _clientHeight;
 
+        // Handle of the game window, published by the game thread for the window thread: the
+        // window thread checks it every tick to hide the form when the game is minimized or
+        // hidden, even if the game stops ticking. IntPtr reads/writes are atomic on x86.
+        private static IntPtr _publishedGameWindow;
+
         private static readonly ConcurrentQueue<Action> ToGame = new ConcurrentQueue<Action>();
         private static readonly ConcurrentQueue<Action<TForm>> ToWindow =
             new ConcurrentQueue<Action<TForm>>();
@@ -277,6 +282,7 @@ namespace GTABridge.Gameplay
                 return;
 
             _open = true;
+            _hiddenByGame = false;
 
             // Interactive window: the cursor appears, the mouse look stops and the player
             // stands still. A HUD only paints.
@@ -514,7 +520,8 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Runs an action on the window thread, from the game thread (data to paint, a hide,
-        /// a confirmation). Actions posted while the window is closed are discarded.
+        /// a confirmation). Actions posted while the window is closed or the game is minimized
+        /// are discarded.
         /// </summary>
         public static void Post(Action<TForm> action)
         {
@@ -645,6 +652,25 @@ namespace GTABridge.Gameplay
                     return;
                 }
 
+                // The game is minimized or hidden: the form must not stay floating over the
+                // desktop. The window thread checks the game window itself, so it also works
+                // when the game stops ticking while minimized.
+                if (!GameWindowIsVisible())
+                {
+                    while (ToWindow.TryDequeue(out _))
+                    {
+                    }
+
+                    DiscardChannels();
+
+                    if (form.Visible)
+                    {
+                        form.Hide();
+                        _hiddenByGame = true;
+                    }
+                    return;
+                }
+
                 Action<TForm> action;
                 while (ToWindow.TryDequeue(out action))
                 {
@@ -659,6 +685,17 @@ namespace GTABridge.Gameplay
                 }
 
                 DeliverChannels();
+
+                if (_hiddenByGame)
+                {
+                    // Back from minimized: show it where it was, without re-anchoring (that
+                    // would lose the position the player dragged it to).
+                    _hiddenByGame = false;
+                    form.Show();
+                    _lastClientX = _clientX;
+                    _lastClientY = _clientY;
+                    return;
+                }
 
                 if (!form.Visible)
                 {
@@ -695,6 +732,26 @@ namespace GTABridge.Gameplay
         // Window thread only.
         private static int _lastClientX;
         private static int _lastClientY;
+        private static bool _hiddenByGame;
+
+        /// <summary>
+        /// Whether the game window is visible and not minimized. Pure, so it can be tested
+        /// outside the game.
+        /// </summary>
+        internal static bool GameIsVisible(bool windowVisible, bool iconic)
+        {
+            return windowVisible && !iconic;
+        }
+
+        private static bool GameWindowIsVisible()
+        {
+            IntPtr window = _publishedGameWindow;
+            if (window == IntPtr.Zero)
+                return true;   // not resolved yet: do not hide a window we cannot check
+
+            return GameIsVisible(UiWindowNative.IsWindowVisible(window),
+                UiWindowNative.IsIconic(window));
+        }
 
         /// <summary>Delivers the pending values of every channel (window thread).</summary>
         private static void DeliverChannels()
@@ -836,6 +893,8 @@ namespace GTABridge.Gameplay
             if (hwnd == IntPtr.Zero)
                 return;
 
+            _publishedGameWindow = hwnd;
+
             UiWindowNative.RECT client;
             if (!UiWindowNative.GetClientRect(hwnd, out client))
                 return;
@@ -941,6 +1000,9 @@ namespace GTABridge.Gameplay
 
         [DllImport("user32.dll")]
         internal static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        internal static extern bool IsIconic(IntPtr hWnd);
 
         [DllImport("user32.dll")]
         internal static extern IntPtr GetForegroundWindow();

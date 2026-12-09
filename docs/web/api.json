@@ -165800,10 +165800,10 @@
    "mods": "sealed",
    "ns": "GTABridge.Gameplay",
    "base": null,
-   "summary": "Typed one-way channel between the game thread and the window thread of a . It removes the need to write a form method with a huge signature (one parameter per value): the mod declares the channel once, sends a whole object through it and the form subscribes to with the type it already knows. The handler runs on the window thread, so it can touch the controls directly. // Plugin.cs (game thread) UiWindow&lt;MenuForm&gt;.Channel&lt;Snapshot&gt;().Send(new Snapshot(health, money)); // MenuForm.cs (window thread) public MenuForm() { InitializeComponent(); UiWindow&lt;MenuForm&gt;.Channel&lt;Snapshot&gt;().Received += s =&gt; { healthLabel.Text = s.Health.ToString(); moneyLabel.Text = s.Money.ToString(); }; } can be called from any thread (normally the game thread); is raised by on the window thread, 20 times per second. Values sent before the form subscribes are kept (up to ) and delivered once it does. While the window is closed the queued values are discarded, but still holds the latest one. A channel is identified by its name inside its UiWindow&lt;TForm&gt; : two calls with the same name return the same instance, and reusing a name with a different type throws. Channel&lt;T&gt;() uses the type name, so the usual case needs no string.",
+   "summary": "Typed one-way channel between the game thread and the window thread of a . It removes the need to write a form method with a huge signature (one parameter per value): the mod declares the channel once, sends a whole object through it and the form subscribes to with the type it already knows. The handler runs on the window thread, so it can touch the controls directly. // Plugin.cs (game thread) UiWindow&lt;MenuForm&gt;.Channel&lt;Snapshot&gt;().Send(new Snapshot(health, money)); // MenuForm.cs (window thread) public MenuForm() { InitializeComponent(); UiWindow&lt;MenuForm&gt;.Channel&lt;Snapshot&gt;().Received += s =&gt; { healthLabel.Text = s.Health.ToString(); moneyLabel.Text = s.Money.ToString(); }; } can be called from any thread (normally the game thread); is raised by on the window thread, 20 times per second. Values sent before the form subscribes are kept (up to ) and delivered once it does. While the window is closed or the game is minimized the queued values are discarded, but still holds the latest one. A channel is identified by its name inside its UiWindow&lt;TForm&gt; : two calls with the same name return the same instance, and reusing a name with a different type throws. Channel&lt;T&gt;() uses the type name, so the usual case needs no string.",
    "remarks": "",
    "file": "GTABridge/Gameplay/UiChannel.cs",
-   "line": 48,
+   "line": 49,
    "members": [
     {
      "kind": "method",
@@ -166233,7 +166233,7 @@
      ],
      "sig": "public static void Post(Action<TForm> action)",
      "isStatic": true,
-     "summary": "Runs an action on the window thread, from the game thread (data to paint, a hide, a confirmation). Actions posted while the window is closed are discarded.",
+     "summary": "Runs an action on the window thread, from the game thread (data to paint, a hide, a confirmation). Actions posted while the window is closed or the game is minimized are discarded.",
      "returnsDoc": "",
      "note": ""
     },
