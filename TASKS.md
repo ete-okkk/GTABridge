@@ -7,8 +7,8 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0 done** (skeleton, 15 tests) and D1.1
-> (project host) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.1 done** (skeleton and project
+> host, 34 tests) and D1.2 (design surface and toolbox) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -49,9 +49,9 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0 is done** (skeleton in
-> `tools/Designer/`, 15 tests green, x86 host verified); the next milestone is **D1.1**
-> (`ProjectHost`).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0 and D1.1 are done**
+> (skeleton in `tools/Designer/` and `ProjectHost`, 34 tests green); the next milestone is **D1.2**
+> (`DesignHost` + toolbox).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -463,8 +463,13 @@ A form/kit is designable when:
   DPI-unaware, window with the target) and `GTABridge.Designer.Tests` (15 tests green). The PE
   header says `0x014C` (x86) and the window opens with `MiUI` as target. Commands and decisions in
   [`tools/Designer/README.md`](tools/Designer/README.md).
-- [ ] **D1.1** `ProjectHost`: build the `.csproj` and resolve assemblies from its output plus the
-  `GTABridge` package; clear error if the build fails. Tests.
+- [x] **D1.1** `ProjectHost`: build the `.csproj` and resolve assemblies from its output plus the
+  `GTABridge` package; clear error if the build fails. Tests. **Done on 2026-12-09**:
+  `ProjectHost` runs `dotnet build` and asks `dotnet msbuild -getProperty:TargetPath` for the real
+  output (no `bin` guessing, no Configuration dialog), `AssemblyResolver` probes that folder on
+  `AssemblyResolve`, and `IProcessRunner` keeps the tests off MSBuild. **34 tests green**, including
+  two gated by `GTABRIDGE_DESIGNER_PROJECT` that built the real `MiUI` project, resolved
+  `MiUI.net.dll` and found its `Form` type (11 s).
 - [ ] **D1.2** `DesignHost` + toolbox: open a `*.Designer.cs`, create the root as its base type,
   apply the statements and show `UiKit` + `System.Windows.Forms` in the toolbox. Verified with
   `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs`.

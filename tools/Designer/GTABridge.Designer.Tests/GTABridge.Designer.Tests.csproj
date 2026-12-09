@@ -31,4 +31,9 @@
     <ProjectReference Include="..\GTABridge.Designer.Core\GTABridge.Designer.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The real-project test checks that the plugin form type is a Form. -->
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
 </Project>
