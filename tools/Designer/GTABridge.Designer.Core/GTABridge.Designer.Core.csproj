@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GTABridge Designer, host-independent logic.
+
+    The design host itself has to be x86 (the plugins and GTABridge.dll are marked
+    32BITREQUIRED), so this library keeps net48/x86 from Directory.Build.props: the tests
+    and the GUI run on the same runtime as the game and no P/Invoke or bitness surprise can
+    appear later. There is no reference to GTABridge.dll on purpose: the SDK is loaded by
+    reflection from the project output, so the designer does not need to be rebuilt when
+    the SDK version changes.
+  -->
+  <PropertyGroup>
+    <AssemblyName>GTABridge.Designer.Core</AssemblyName>
+    <RootNamespace>GTABridge.Designer.Core</RootNamespace>
+    <!-- Independent of the SDK version, like Studio (see the host project for AssemblyVersion). -->
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <GTABridgeDeploy>false</GTABridgeDeploy>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+</Project>

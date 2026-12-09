@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GTABridge Designer: the design host (WinForms, net48, x86).
+
+    net48 and x86 come from Directory.Build.props, and they are not optional here: the
+    plugins, GTABridge.dll and EasyHook are marked 32BITREQUIRED, so a 64-bit process cannot
+    load them (that is exactly why the previous designer never saw the UiKit controls).
+
+    The manifest keeps the process DPI-unaware, like gta-vc.exe, so the canvas and the live
+    preview show the same pixels as the game.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>GTABridge.Designer</AssemblyName>
+    <RootNamespace>GTABridge.Designer</RootNamespace>
+    <!--
+      Independent of the SDK version, like Studio. AssemblyVersion is overridden because
+      Directory.Build.props pins it at 1.0.0.0 for the SDK; the window shows this version.
+    -->
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GTABridgeDeploy>false</GTABridgeDeploy>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GTABridge.Designer.Core\GTABridge.Designer.Core.csproj" />
+  </ItemGroup>
+
+</Project>

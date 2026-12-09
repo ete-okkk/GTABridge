@@ -83,7 +83,12 @@ and its methods call the binary's functions.
 - Discarded by decision: real hot-reload (without an isolated AppDomain an assembly cannot be
   reloaded; `dev.ps1` is used instead), closing hooks in `ExitGame` and replacing `EasyHook` (no
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
-- **Current priority:** **Phase 5 — GTABridge Studio** (2026-12-06). **P0, P1 and P2 implemented and
+- **Current priority (2026-12-09):** **Phase 6 — GTABridge Designer** (`TASKS.md` §8): a 32-bit
+  design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
+  preview of the real form. **D1.0 done**: `tools/Designer/` (`GTABridge.Designer.Core` net48,
+  `GTABridge.Designer.exe` x86 and DPI-unaware, `GTABridge.Designer.Tests`; 15 tests green, PE
+  `0x014C`). Next: **D1.1** `ProjectHost`.
+- **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 141 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs
   `gtabridge-2026-12-05_181703.log`, `_181850.log` and `_182344.log`; `version 1.0.1`, `hooks: 11`,

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for GTABridge.Designer.Core. They do not need the game, a project or a form:
+    the command line is pure logic. The design host tests arrive with D1.1 (project build)
+    and D1.2 (design surface).
+
+    net48/x86 come from Directory.Build.props, so the tests run on the same runtime as the
+    designer and the game.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AssemblyName>GTABridge.Designer.Tests</AssemblyName>
+    <RootNamespace>GTABridge.Designer.Tests</RootNamespace>
+    <GTABridgeDeploy>false</GTABridgeDeploy>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GTABridge.Designer.Core\GTABridge.Designer.Core.csproj" />
+  </ItemGroup>
+
+</Project>

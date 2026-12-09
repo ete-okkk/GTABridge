@@ -7,7 +7,8 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **nothing implemented yet**.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0 done** (skeleton, 15 tests) and D1.1
+> (project host) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -48,8 +49,9 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3); waiting for the go-ahead to
-> start with D1.0.
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0 is done** (skeleton in
+> `tools/Designer/`, 15 tests green, x86 host verified); the next milestone is **D1.1**
+> (`ProjectHost`).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -455,8 +457,12 @@ A form/kit is designable when:
 
 ### 8.6 Milestones
 
-- [ ] **D1.0** Skeleton: `tools/Designer/` with `Core` (net48), `Designer` (WinForms, x86) and
-  `Tests`; outside `GTABridge.Managed.slnf`; one trivial test green.
+- [x] **D1.0** Skeleton: `tools/Designer/` with `Core` (net48), `Designer` (WinForms, x86) and
+  `Tests`; outside `GTABridge.Managed.slnf`; one trivial test green. **Done on 2026-12-09**:
+  `GTABridge.Designer.Core` (command line, `DesignerOptions`), `GTABridge.Designer.exe` (x86,
+  DPI-unaware, window with the target) and `GTABridge.Designer.Tests` (15 tests green). The PE
+  header says `0x014C` (x86) and the window opens with `MiUI` as target. Commands and decisions in
+  [`tools/Designer/README.md`](tools/Designer/README.md).
 - [ ] **D1.1** `ProjectHost`: build the `.csproj` and resolve assemblies from its output plus the
   `GTABridge` package; clear error if the build fails. Tests.
 - [ ] **D1.2** `DesignHost` + toolbox: open a `*.Designer.cs`, create the root as its base type,
