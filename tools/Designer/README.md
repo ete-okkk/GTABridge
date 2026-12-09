@@ -4,16 +4,18 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 (D1.0–D1.6).** The command line, the window, the project host, the design
-> surface, the property grid, the save path, event wiring and editing work: the project is built,
-> its assemblies are resolved from the output, the compiled form opens on a `DesignSurface` with the
-> `UiKit` toolbox, the constructor's controls are editable (move, resize, snap lines, align, z-order,
-> undo/redo and clipboard), the grid edits properties (`Style`, `Items`) and shows the events tab with
-> the handlers already wired, **Save** writes the changes back to the `*.Designer.cs` without
-> reformatting the rest of the file, and double-clicking an event writes the handler method to the
-> `*.cs` and the `+=` line to the designer. A form that is not edited is byte-for-byte the same after
-> a save. Live preview (D1.7) is the next step. The plan, the diagnosis of the previous designer and
-> the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> **Status: 0.1.0 (D1.0–D1.7).** The command line, the window, the project host, the design
+> surface, the property grid, the save path, event wiring, editing and the live preview work: the
+> project is built, its assemblies are resolved from the output, the compiled form opens on a
+> `DesignSurface` with the `UiKit` toolbox, the constructor's controls are editable (move, resize,
+> snap lines, align, z-order, undo/redo and clipboard), the grid edits properties (`Style`, `Items`)
+> and shows the events tab with the handlers already wired, **Save** writes the changes back to the
+> `*.Designer.cs` without reformatting the rest of the file, double-clicking an event writes the
+> handler method to the `*.cs` and the `+=` line to the designer, and **Preview** (`F5`) shows the
+> real form outside the game, with the design canvas as fallback when the constructor is not
+> design-safe. A form that is not edited is byte-for-byte the same after a save. Studio integration
+> and packaging (D1.8) are the next step. The plan, the diagnosis of the previous designer and the
+> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -90,6 +92,7 @@ that same output folder while the designer is open, and stops on `Dispose`.
   gains a `*` as soon as something changes.
 - **Save** — writes the changes to the `*.Designer.cs` (`Ctrl+S` or the button). Closing the window
   with unsaved changes asks first.
+- **Preview** — `F5` shows the real form outside the game; see [Preview](#preview).
 
 If the form constructor is not design-safe (it touches `Player`, `Game` or a native address), the
 canvas falls back to a plain `Form` and the reason is shown; the process does not crash.
@@ -151,6 +154,29 @@ With that in place:
 Keyboard shortcuts are handled by the window (`ProcessCmdKey`) only while the canvas has focus, so
 the property grid keeps its own undo/copy/delete for the text editors and the toolbox keeps the
 arrows for its tree. The menu shows the shortcut text; it does not register the shortcut itself.
+
+## Preview
+
+**Preview** (`F5`, the button or `View > Preview`) shows the real form outside the game. The
+designer creates a second instance of the compiled root type and embeds it in the canvas as a
+borderless child (`TopLevel = false`, `FormBorderStyle = None`), centered in an auto-scroll panel:
+the plugin paints its own controls without the design grid, the selection handles or the
+design-time values. **Design** (the same button) restores the design surface without reloading it.
+
+`DesignerPreview.Sync` copies the current designer state over the preview: the same values
+`DesignerWriter` would save (`Text`, `Location`, `Size`, `Style`, `Items`, colors, font, …), the
+controls added or removed in the session and their z-order. Editing a property in the grid while
+the preview is visible updates it immediately, before the next build. The root `ClientSize` is read
+from the live design form because it is not browsable and the snapshot does not carry it.
+
+The preview is **read-only**: a `NativeWindow` per control swallows mouse buttons, the wheel and the
+keyboard, so clicking a button never runs a plugin handler that expects the game (hover and
+painting still work). That is why the game is not needed to design and a stray click cannot crash
+the host.
+
+If the constructor is not design-safe, `DesignerPreview.Load` catches the exception, keeps it in
+`Error` and returns `false`: the window shows the reason and keeps the design canvas. When the
+design host itself already fell back to a plain `Form`, **Preview** is disabled.
 
 ## Save
 
@@ -234,10 +260,10 @@ plugin to build. They check that the form loads, that the toolbox adds a `UiKit`
 real `UiKit` control exposes `Items` with the string collection editor, that **saving the real form
 without edits leaves its file identical**, that a changed property is written to a copy of it, that a
 control added from the toolbox is written to another copy, that a moved control is written to
-another copy and that `btnClose.Click` is replaced in another copy (designer line and handler
-method). The suite has **95 tests** and runs its design sessions sequentially: WinForms and the
-design surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must
-not overlap.
+another copy, that `btnClose.Click` is replaced in another copy (designer line and handler method)
+and that the real form is previewed with the same control count as the design root. The suite has
+**102 tests** and runs its design sessions sequentially: WinForms and the design surface keep
+process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
 
 ## Layout
 
@@ -245,8 +271,8 @@ not overlap.
 tools/Designer/
 ├── GTABridge.Designer.Core/    net48, x86: command line, project host, resolver, design host, toolbox,
 │                              property grid, inheritance fix, commands, undo/redo, clipboard adapter,
-│                              event binding/wiring, snapshot, source scanner, writer and code-behind
-│                              method writer
+│                              event binding/wiring, preview, snapshot, source scanner, writer and
+│                              code-behind method writer
 ├── GTABridge.Designer/         net48, x86, WinForms: the window (GTABridge.Designer.exe)
 └── GTABridge.Designer.Tests/   net48, x86: xUnit
 ```

@@ -7,9 +7,9 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.6 done** (skeleton, project host,
-> design surface, property grid, save to `*.Designer.cs`, event wiring and editing, 94 tests) and
-> D1.7 (live preview) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.7 done** (skeleton, project host,
+> design surface, property grid, save to `*.Designer.cs`, event wiring, editing and live preview,
+> 102 tests) and D1.8 (Studio integration and packaging) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -50,10 +50,10 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2, D1.3,
-> D1.4, D1.5 and D1.6 are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid,
-> save, event wiring and editing, 94 tests green); the next milestone is **D1.7** (live preview of
-> the real form, with fallback to the canvas).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0–D1.7 are done**
+> (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid, save, event wiring, editing and
+> live preview, 102 tests green); the next milestone is **D1.8** (Studio *Design* button,
+> `pack-designer.ps1`, release asset and CI).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -534,8 +534,25 @@ A form/kit is designable when:
   filtered); z-order is saved by rewriting the `Controls.Add` lines and is undoable through a
   `DesignerCommands` step. **95 tests green** (14 new);
   the gated ones move `btnClose` in a copy of the real `MiUI` form and assert the new `Location`.
-  Z-order changes are not undoable yet (documented).
-- [ ] **D1.7** Live preview of the real form, with fallback to the canvas if the constructor throws.
+  Undoing an add keeps the instance in the design container until the session ends so redo can
+  reuse it (documented in §8.8).
+- [x] **D1.7** Live preview of the real form, with fallback to the canvas if the constructor throws.
+  **Done on 2026-12-09**: `DesignerPreview` creates a second instance of the compiled root type and
+  embeds it as a borderless child (`TopLevel = false`, `FormBorderStyle = None`) in an auto-scroll
+  panel, centered, so the plugin paints as in the game without the design grid or selection handles.
+  The window has a **Preview** button and `View > Preview` (`F5`); switching back restores the design
+  canvas without reloading the surface. `Sync` copies the current designer state over the preview
+  (the values `DesignerWriter` would save, including controls added or removed and the z-order), so
+  unsaved edits show at once; the root `ClientSize` is read from the live design form because it is
+  not browsable and the snapshot never carries it. The preview is **read-only**: mouse, wheel and
+  keyboard messages are swallowed per control with a `NativeWindow`, so a click never runs a plugin
+  handler that expects the game (hover and painting still work). A constructor that is not
+  design-safe makes `Load` return `false`, the reason stays in `Error` and the window keeps the
+  canvas; when the design host itself fell back to a plain `Form`, **Preview** is disabled.
+  `DesignerSnapshot` now records the resolved parent name (site fallback) instead of raw
+  `Control.Name`, so the preview and the z-order grouping work when a control has no name.
+  **102 tests green** (7 new); the gated one builds the real project, previews its form and checks
+  that the control count matches the design root.
 - [ ] **D1.8** Studio integration (*Design* button) + `pack-designer.ps1` + release asset + CI.
 - [ ] **D1.9** End to end: edit `MiUI\MiForm.Designer.cs`, save, `dotnet build -t:Deploy` and verify
   in game (NUM9).
@@ -567,7 +584,9 @@ A form/kit is designable when:
   and index. Z-order is saved and undoable (the `DesignerCommands` step captures the child order);
   undoing an add keeps the instance in the design container until the session ends so redo can reuse
   it.
-- **Preview only if the constructor is design-safe**; otherwise the canvas is the fallback.
+- **Preview only if the constructor is design-safe**; otherwise the canvas is the fallback. The
+  preview is a second instance and is read-only (input is swallowed), so its handlers do not run
+  outside the game.
 - **DPI**: the designer must be DPI-unaware (like `gta-vc.exe`) or the preview will not match.
 
 ---

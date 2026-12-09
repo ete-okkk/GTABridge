@@ -56,11 +56,12 @@ namespace GTABridge.Designer.Core
                 throw new ArgumentNullException(nameof(root));
 
             List<DesignerComponent> components = new List<DesignerComponent>();
-            Capture(root, null, 0, components);
-            return new DesignerSnapshot(root.Name, root.GetType().FullName, components);
+            string rootName = Capture(root, null, 0, components);
+            return new DesignerSnapshot(rootName, root.GetType().FullName, components);
         }
 
-        private static void Capture(Control control, Control parent, int index, List<DesignerComponent> components)
+        private static string Capture(Control control, string parentName, int index,
+            List<DesignerComponent> components)
         {
             // The design surface names a control through its site; Control.Name is hidden from the
             // property grid and may be empty for a control created from the toolbox without a name
@@ -74,7 +75,7 @@ namespace GTABridge.Designer.Core
             Dictionary<string, PropertyDescriptor> descriptors =
                 new Dictionary<string, PropertyDescriptor>(StringComparer.Ordinal);
 
-            bool isRoot = parent == null;
+            bool isRoot = parentName == null;
             foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(control))
             {
                 if (!DesignerPropertyFilter.IsCandidate(property, isRoot))
@@ -113,10 +114,12 @@ namespace GTABridge.Designer.Core
             }
 
             components.Add(new DesignerComponent(control, name, control.GetType().FullName,
-                parent == null ? null : parent.Name, index, isRoot, values, descriptors));
+                parentName, index, isRoot, values, descriptors));
 
             for (int i = 0; i < control.Controls.Count; i++)
-                Capture(control.Controls[i], control, i, components);
+                Capture(control.Controls[i], name, i, components);
+
+            return name;
         }
     }
 

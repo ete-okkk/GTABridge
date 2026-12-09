@@ -32,6 +32,8 @@ namespace GTABridge.Designer
         private string _formPath;
         private DesignerToolbox _toolbox;
         private DesignHost _designHost;
+        private DesignerPreview _preview;
+        private bool _previewMode;
         private DesignerPropertyGrid _propertyGrid;
         private AssemblyResolver _resolver;
         private ProjectOutput _output;
@@ -41,6 +43,7 @@ namespace GTABridge.Designer
         private Button _openButton;
         private Button _buildButton;
         private Button _saveButton;
+        private Button _previewButton;
         private Label _targetLabel;
         private TreeView _toolboxTree;
         private Panel _canvas;
@@ -98,12 +101,15 @@ namespace GTABridge.Designer
             _saveButton = new Button { Text = "Save", Location = new Point(192, 8), Size = new Size(84, 28), Enabled = false };
             _saveButton.Click += Save_Click;
 
+            _previewButton = new Button { Text = "Preview", Location = new Point(284, 8), Size = new Size(84, 28), Enabled = false };
+            _previewButton.Click += Preview_Click;
+
             _targetLabel = new Label
             {
                 AutoSize = false,
                 AutoEllipsis = true,
-                Location = new Point(288, 13),
-                Size = new Size(870, 18),
+                Location = new Point(380, 13),
+                Size = new Size(688, 18),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ForeColor = Color.FromArgb(80, 80, 80),
                 Text = _options.HasTarget ? _options.ProjectPath : "No project: use Open... or --project/--form."
@@ -112,6 +118,7 @@ namespace GTABridge.Designer
             toolbar.Controls.Add(_openButton);
             toolbar.Controls.Add(_buildButton);
             toolbar.Controls.Add(_saveButton);
+            toolbar.Controls.Add(_previewButton);
             toolbar.Controls.Add(_targetLabel);
 
             _toolboxTree = new TreeView
@@ -285,6 +292,10 @@ namespace GTABridge.Designer
             format.DropDownItems.Add(CommandItem("Tab Order", StandardCommands.TabOrder));
             menu.Items.Add(format);
 
+            ToolStripMenuItem view = new ToolStripMenuItem("&View");
+            view.DropDownItems.Add(TextItem("Preview", Keys.F5, Preview_Click));
+            menu.Items.Add(view);
+
             return menu;
         }
 
@@ -452,6 +463,12 @@ namespace GTABridge.Designer
 
             base.OnFormClosing(e);
 
+            if (_preview != null)
+            {
+                _preview.Dispose();
+                _preview = null;
+            }
+
             if (_propertyGrid != null)
             {
                 _propertyGrid.Dispose();
@@ -546,6 +563,79 @@ namespace GTABridge.Designer
             }
         }
 
+        private void Preview_Click(object sender, EventArgs e)
+        {
+            TogglePreview();
+        }
+
+        private void TogglePreview()
+        {
+            if (_previewMode)
+            {
+                ShowCanvas();
+                return;
+            }
+
+            if (_designHost == null)
+            {
+                SetStatus("Open a form first.");
+                return;
+            }
+
+            if (_designHost.IsFallback)
+            {
+                SetStatus("Preview unavailable: the form constructor is not design-safe.");
+                MessageBox.Show(this,
+                    "The form constructor is not design-safe, so there is nothing to preview." +
+                    Environment.NewLine + Environment.NewLine + _designHost.LoadError,
+                    ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_preview == null)
+                _preview = new DesignerPreview();
+
+            if (!_preview.IsLoaded && !_preview.Load(_designHost.RootType))
+            {
+                SetStatus("Preview unavailable: " + FirstLine(_preview.Error));
+                MessageBox.Show(this,
+                    "The real form could not be created for the preview, so the canvas stays." +
+                    Environment.NewLine + Environment.NewLine + _preview.Error,
+                    ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // The preview is a second instance: copy the designer's current state so unsaved
+            // edits show before the next build.
+            _preview.Sync(_designHost.RootComponent as Control);
+
+            _previewMode = true;
+            _canvas.Controls.Clear();
+            _canvas.Controls.Add(_preview.View);
+            _previewButton.Text = "Design";
+            SetStatus("Preview: " + _designHost.RootType.FullName + " · " +
+                      _designHost.RootControlCount + " controls · F5 returns to the designer");
+        }
+
+        private void ShowCanvas()
+        {
+            _previewMode = false;
+            _previewButton.Text = "Preview";
+
+            if (_designHost == null || _designHost.View == null)
+            {
+                UpdateButtons();
+                return;
+            }
+
+            _canvas.Controls.Clear();
+            Control view = _designHost.View;
+            view.Dock = DockStyle.Fill;
+            _canvas.Controls.Add(view);
+            view.Focus();
+            UpdateSelectionStatus();
+        }
+
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == (Keys.Control | Keys.S))
@@ -553,6 +643,16 @@ namespace GTABridge.Designer
                 Save_Click(this, EventArgs.Empty);
                 return true;
             }
+
+            if (keyData == Keys.F5)
+            {
+                TogglePreview();
+                return true;
+            }
+
+            // The preview is read-only: its keys must not move the hidden design selection.
+            if (_previewMode)
+                return base.ProcessCmdKey(ref msg, keyData);
 
             if (_designHost == null || _designHost.Commands == null)
                 return base.ProcessCmdKey(ref msg, keyData);
@@ -865,6 +965,10 @@ namespace GTABridge.Designer
             UpdateButtons();
             UpdateCommandStates();
 
+            // The preview is a second instance: keep it in step with unsaved edits.
+            if (_previewMode && _preview != null && _preview.IsLoaded && _designHost != null)
+                _preview.Sync(_designHost.RootComponent as Control);
+
             if (_designHost != null && _designHost.Events != null && _designHost.Events.LastError != null)
             {
                 SetStatus("Event not written: " + FirstLine(_designHost.Events.LastError));
@@ -897,7 +1001,7 @@ namespace GTABridge.Designer
             try
             {
                 _designHost.AddFromToolbox(item);
-                if (_designHost.View != null)
+                if (!_previewMode && _designHost.View != null)
                     _designHost.View.Focus();
                 UpdateCommandStates();
                 SetStatus(_designHost.RootType.FullName + " · " + _designHost.RootControlCount + " controls");
@@ -915,6 +1019,9 @@ namespace GTABridge.Designer
             _buildButton.Enabled = hasTarget && !_building;
             _openButton.Enabled = !_building;
             _saveButton.Enabled = _designHost != null && !_building;
+            _previewButton.Enabled = _designHost != null && !_building && !_designHost.IsFallback;
+            if (!_previewMode)
+                _previewButton.Text = "Preview";
         }
 
         private void SetStatus(string text)

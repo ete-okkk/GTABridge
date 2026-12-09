@@ -85,9 +85,9 @@ and its methods call the binary's functions.
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
 - **Current priority (2026-12-09):** **Phase 6 — GTABridge Designer** (`TASKS.md` §8): a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-  preview of the real form. **D1.0–D1.6 done**: `tools/Designer/`
+  preview of the real form. **D1.0–D1.7 done**: `tools/Designer/`
   (`GTABridge.Designer.Core` net48, `GTABridge.Designer.exe` x86 and DPI-unaware,
-  `GTABridge.Designer.Tests`; 94 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
+  `GTABridge.Designer.Tests`; 102 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
   MSBuild for `TargetPath`, `AssemblyResolver` loads its dependencies from that output, and
   `DesignHost` + `DesignerToolbox` open the compiled form on a `DesignSurface` with the `UiKit`
   controls; `DesignerPropertyGrid` + `DesignerEventBindingService` give the properties/events tabs,
@@ -100,10 +100,14 @@ and its methods call the binary's functions.
   constructor's controls designer-owned (they were `InheritedReadOnly`), so the grid, the selection
   handles and the standard commands work: drag/resize with snap lines, arrows/`Shift`/`Ctrl`, align,
   size, spacing, z-order, cut/copy/paste/delete and undo/redo (property changes, add/remove and
-  z-order). The gated tests loaded `MiUI.MiForm` and `UITest.MainForm`,
+  z-order). **Preview** (`F5`) shows a second instance of the compiled form as a borderless child
+  in a panel, without the design grid, and `Sync` copies the current designer values (including
+  added/removed controls and z-order) so unsaved edits show at once; input is swallowed per control
+  so a click never runs a plugin handler. A constructor that throws leaves `DesignerPreview.Error`
+  and the design canvas stays. The gated tests loaded `MiUI.MiForm` and `UITest.MainForm`,
   round-tripped their files, wrote a changed property to a copy, replaced `btnClose.Click` in another
-  copy and moved `btnClose` in another. Next: **D1.7** live preview of the real form, with fallback
-  to the canvas.
+  copy, moved `btnClose` in another and previewed the real form. Next: **D1.8** Studio integration
+  and packaging.
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 141 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs
