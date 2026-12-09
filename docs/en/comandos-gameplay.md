@@ -802,15 +802,18 @@ private void money_Click(object sender, EventArgs e)
 
 - `Tick()` must be called every frame from `OnTick`; the overload takes the toggle key.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` and `Shutdown` control it programmatically.
-- `Margin` and `Corner` (`UiCorner`) place it; `Position` sets an exact point in client pixels
-  (it wins over the corner, the margin and `Offset`) and `Offset` shifts the chosen corner. Either
-  way it follows the game window when it moves.
+- `Margin` and `Corner` (`UiCorner`) place it. `Corner` accepts `TopLeft`, `TopRight`,
+  `BottomLeft`, `BottomRight`, `TopCenter`, `BottomCenter` and `Center`; `Margin` separates it
+  from the border and `Offset` shifts the chosen corner. To center it:
+  `UiWindow<MainForm>.Corner = UiCorner.Center;`. `Position` sets an exact point in client pixels
+  (it wins over the corner, the margin and `Offset`). Either way it follows the game window when
+  it moves.
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
 - `ControlPlayer` (true by default) removes the player control while the window is open.
-- It hides itself when the game window is minimized or not visible, and comes back in the same
-  place on restore; the window thread checks the game window itself, so it also works when the game
-  stops ticking while minimized.
+- It hides itself when the game window is minimized, not visible, out of focus or showing the pause
+  menu, and comes back in the same place; the window thread checks the game window itself, so it
+  also works when the game stops ticking while minimized.
 - `Channel<T>(name?)` is the typed game → window channel: `Send` from `OnTick`, `Received` on the
   window thread, and `Last` to paint a fresh open. Values sent before subscribing are delivered
   once it does; while the window is closed they are discarded.

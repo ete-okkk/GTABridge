@@ -48,6 +48,48 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void TopCenterCentersHorizontallyAtTheTopMargin()
+        {
+            Point point = UiWindow<Form>.CornerPosition(Client, Window, UiCorner.TopCenter, 24);
+
+            Assert.Equal(new Point(350, 224), point);
+        }
+
+        [Fact]
+        public void BottomCenterCentersHorizontallyAtTheBottomMargin()
+        {
+            Point point = UiWindow<Form>.CornerPosition(Client, Window, UiCorner.BottomCenter, 24);
+
+            Assert.Equal(new Point(350, 626), point);
+        }
+
+        [Fact]
+        public void CenterCentersInTheClientArea()
+        {
+            Point point = UiWindow<Form>.CornerPosition(Client, Window, UiCorner.Center, 24);
+
+            Assert.Equal(new Point(350, 425), point);
+        }
+
+        [Fact]
+        public void CenterIgnoresTheMarginWhenTheWindowFits()
+        {
+            Point tight = UiWindow<Form>.CornerPosition(Client, Window, UiCorner.Center, 0);
+            Point wide = UiWindow<Form>.CornerPosition(Client, Window, UiCorner.Center, 200);
+
+            Assert.Equal(tight, wide);
+        }
+
+        [Fact]
+        public void OffsetMovesTheCenteredWindow()
+        {
+            Point point = UiWindow<Form>.ResolvePosition(Client, Window, UiCorner.Center, 24,
+                null, new Point(10, -10));
+
+            Assert.Equal(new Point(360, 415), point);
+        }
+
+        [Fact]
         public void AZeroMarginSitsOnTheCorner()
         {
             Point point = UiWindow<Form>.CornerPosition(Client, Window, UiCorner.TopLeft, 0);

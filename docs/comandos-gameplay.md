@@ -804,15 +804,19 @@ private void money_Click(object sender, EventArgs e)
 
 - `Tick()` se llama cada frame desde `OnTick`; la sobrecarga recibe la tecla que la abre y cierra.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` y `Shutdown` la controlan por código.
-- `Margin` y `Corner` (`UiCorner`) la colocan; `Position` fija un punto exacto en píxeles del área
-  cliente (manda sobre esquina, margen y `Offset`) y `Offset` desplaza la esquina elegida. En los
-  dos casos acompaña a la ventana del juego cuando se mueve.
+- `Margin` y `Corner` (`UiCorner`) la colocan. `Corner` acepta `TopLeft`, `TopRight`,
+  `BottomLeft`, `BottomRight`, `TopCenter`, `BottomCenter` y `Center`; `Margin` separa del borde y
+  `Offset` desplaza la esquina elegida. Para centrarla:
+  `UiWindow<MainForm>.Corner = UiCorner.Center;`. `Position` fija un punto exacto en píxeles del
+  área cliente (manda sobre esquina, margen y `Offset`). En todos los casos acompaña a la ventana
+  del juego cuando se mueve.
 - `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
   juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
 - `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.
-- Se oculta sola cuando la ventana del juego está minimizada o no es visible, y vuelve a la misma
-  posición al restaurarla; el hilo de la ventana lo comprueba él mismo, así que también funciona si
-  el juego deja de dar ticks con la ventana minimizada.
+- Se oculta sola cuando la ventana del juego está minimizada, no es visible, pierde el foco o está
+  abierto el menú de pausa, y vuelve a la misma posición al volver; el hilo de la ventana lo
+  comprueba él mismo, así que también funciona si el juego deja de dar ticks con la ventana
+  minimizada.
 - `Channel<T>(nombre?)` es el canal tipado juego → ventana: `Send` desde `OnTick` y `Received` en
   el hilo de la ventana, con `Last` para pintar una apertura nueva. Los valores enviados antes de
   suscribirse se entregan al suscribirse; con la ventana cerrada se descartan.

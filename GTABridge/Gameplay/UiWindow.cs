@@ -20,7 +20,16 @@ namespace GTABridge.Gameplay
         /// <summary>Bottom-left.</summary>
         BottomLeft,
         /// <summary>Bottom-right.</summary>
-        BottomRight
+        BottomRight,
+        /// <summary>Centered horizontally, at the top margin.</summary>
+        TopCenter,
+        /// <summary>Centered horizontally, at the bottom margin.</summary>
+        BottomCenter,
+        /// <summary>
+        /// Centered in the game's client area (the margin only applies when the window does
+        /// not fit).
+        /// </summary>
+        Center
     }
 
     /// <summary>
@@ -113,6 +122,11 @@ namespace GTABridge.Gameplay
         // window thread checks it every tick to hide the form when the game is minimized or
         // hidden, even if the game stops ticking. IntPtr reads/writes are atomic on x86.
         private static IntPtr _publishedGameWindow;
+
+        // Pause/front-end menu state. Read on the game thread from GameProcess (the mod's tick
+        // is skipped while the game is paused) and read by the window thread to hide the form.
+        private static volatile bool _gameMenuActive;
+        private static bool _gameStateSubscribed;
 
         private static readonly ConcurrentQueue<Action> ToGame = new ConcurrentQueue<Action>();
         private static readonly ConcurrentQueue<Action<TForm>> ToWindow =
@@ -226,6 +240,8 @@ namespace GTABridge.Gameplay
         /// </summary>
         public static void Tick()
         {
+            EnsureGameStateSubscription();
+
             if (_closeRequested)
             {
                 _closeRequested = false;
@@ -275,11 +291,39 @@ namespace GTABridge.Gameplay
             Tick();
         }
 
+        /// <summary>
+        /// Subscribes once to <see cref="GameEvents.GameProcess"/> to read the pause/front-end
+        /// menu state. It cannot be read from <see cref="Tick()"/>: the mod's tick is skipped
+        /// while the game is paused, which is exactly when the window has to hide.
+        /// </summary>
+        private static void EnsureGameStateSubscription()
+        {
+            if (_gameStateSubscribed)
+                return;
+
+            _gameStateSubscribed = true;
+            GameEvents.GameProcess += PublishGameState;
+        }
+
+        /// <summary>
+        /// Reads the menu state on the game thread. The address is validated first so a test or
+        /// the Studio can raise the event without gta-vc.exe behind it.
+        /// </summary>
+        private static void PublishGameState()
+        {
+            if (!Memory.IsReadable(CMenuManager.FrontEndMenuManagerAddress + 0x38, 1))
+                return;
+
+            _gameMenuActive = CMenuManager.FrontEndMenuManager.MenuActive;
+        }
+
         /// <summary>Opens the window (no-op in the frontend, while loading or if already open).</summary>
         public static void Open()
         {
             if (_open || Game.IsShuttingDown || !Game.IsPlaying)
                 return;
+
+            EnsureGameStateSubscription();
 
             _open = true;
             _hiddenByGame = false;
@@ -652,10 +696,12 @@ namespace GTABridge.Gameplay
                     return;
                 }
 
-                // The game is minimized or hidden: the form must not stay floating over the
-                // desktop. The window thread checks the game window itself, so it also works
-                // when the game stops ticking while minimized.
-                if (!GameWindowIsVisible())
+                // The game is minimized, hidden, out of focus or showing the pause menu: the
+                // form must not stay floating over the desktop or over the game menu. The
+                // window thread checks the window itself (so it also works when the game stops
+                // ticking while minimized); the menu flag comes from GameProcess, because the
+                // mod's tick is skipped while the game is paused.
+                if (!GameWindowIsVisible() || !GameWindowIsForeground() || _gameMenuActive)
                 {
                     while (ToWindow.TryDequeue(out _))
                     {
@@ -751,6 +797,19 @@ namespace GTABridge.Gameplay
 
             return GameIsVisible(UiWindowNative.IsWindowVisible(window),
                 UiWindowNative.IsIconic(window));
+        }
+
+        /// <summary>
+        /// True when the game window is the foreground window. The form never takes the focus
+        /// (<c>WS_EX_NOACTIVATE</c>), so clicking it does not change this.
+        /// </summary>
+        private static bool GameWindowIsForeground()
+        {
+            IntPtr window = _publishedGameWindow;
+            if (window == IntPtr.Zero)
+                return true;
+
+            return UiWindowNative.GetForegroundWindow() == window;
         }
 
         /// <summary>Delivers the pending values of every channel (window thread).</summary>
@@ -850,6 +909,18 @@ namespace GTABridge.Gameplay
                 case UiCorner.BottomRight:
                     x = client.Right - size.Width - margin;
                     y = client.Bottom - size.Height - margin;
+                    break;
+                case UiCorner.TopCenter:
+                    x = client.X + (client.Width - size.Width) / 2;
+                    y = client.Y + margin;
+                    break;
+                case UiCorner.BottomCenter:
+                    x = client.X + (client.Width - size.Width) / 2;
+                    y = client.Bottom - size.Height - margin;
+                    break;
+                case UiCorner.Center:
+                    x = client.X + (client.Width - size.Width) / 2;
+                    y = client.Y + (client.Height - size.Height) / 2;
                     break;
                 default:
                     x = client.X + margin;
