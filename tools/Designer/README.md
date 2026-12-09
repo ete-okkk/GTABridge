@@ -4,11 +4,11 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 skeleton (D1.0–D1.1).** The command line, the window and the project host exist:
-> it builds the plugin, asks MSBuild for the real `TargetPath` and resolves the plugin's
-> dependencies from that output. The design surface and the toolbox (D1.2) are next. The plan, the
-> diagnosis of the previous designer and the compatibility contract are in
-> [`TASKS.md`](../../TASKS.md) §8.
+> **Status: 0.1.0 skeleton (D1.0–D1.2).** The command line, the window, the project host and the
+> design surface work: the project is built, its assemblies are resolved from the output, and the
+> compiled form opens on a `DesignSurface` with the `UiKit` toolbox and a property grid. Saving to
+> `*.Designer.cs` (D1.4) is the next step. The plan, the diagnosis of the previous designer and the
+> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -66,6 +66,22 @@ no Configuration dialog.
 `AssemblyResolver` then resolves the plugin's dependencies (`GTABridge.dll`, `UiKit.dll`, …) from
 that same output folder while the designer is open, and stops on `Dispose`.
 
+## The window
+
+`GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
+
+- **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
+  (`UiKit`: `UiButton`, `UiCard`, `UiList`, …). Double click an item to add it to the form. Forms are
+  not listed: you design a form, you do not drop one on another.
+- **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Selection,
+  move, resize and snap lines come from the framework designer.
+- **Properties** — the standard grid for the selected control (`Style`, `Items`, …).
+- **Status bar** — loaded type, number of controls, output folder and the 32-bit host.
+
+If the form constructor is not design-safe (it touches `Player`, `Game` or a native address), the
+canvas falls back to a plain `Form` and the reason is shown; the process does not crash. Changes are
+in memory for now: saving them to `*.Designer.cs` is D1.4.
+
 ## Tests
 
 ```powershell
@@ -83,7 +99,7 @@ plugin to build.
 
 ```
 tools/Designer/
-├── GTABridge.Designer.Core/    net48, x86: command line, project host, assembly resolver
+├── GTABridge.Designer.Core/    net48, x86: command line, project host, resolver, design host, toolbox
 ├── GTABridge.Designer/         net48, x86, WinForms: the window (GTABridge.Designer.exe)
 └── GTABridge.Designer.Tests/   net48, x86: xUnit
 ```

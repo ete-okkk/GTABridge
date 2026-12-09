@@ -7,8 +7,8 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.1 done** (skeleton and project
-> host, 34 tests) and D1.2 (design surface and toolbox) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.2 done** (skeleton, project host
+> and design surface, 43 tests) and D1.3 (properties and events) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -49,9 +49,9 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0 and D1.1 are done**
-> (skeleton in `tools/Designer/` and `ProjectHost`, 34 tests green); the next milestone is **D1.2**
-> (`DesignHost` + toolbox).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1 and D1.2 are
+> done** (skeleton, `ProjectHost` and `DesignHost` + toolbox, 43 tests green); the next milestone is
+> **D1.3** (properties and events).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -470,9 +470,15 @@ A form/kit is designable when:
   `AssemblyResolve`, and `IProcessRunner` keeps the tests off MSBuild. **34 tests green**, including
   two gated by `GTABRIDGE_DESIGNER_PROJECT` that built the real `MiUI` project, resolved
   `MiUI.net.dll` and found its `Form` type (11 s).
-- [ ] **D1.2** `DesignHost` + toolbox: open a `*.Designer.cs`, create the root as its base type,
+- [x] **D1.2** `DesignHost` + toolbox: open a `*.Designer.cs`, create the root as its base type,
   apply the statements and show `UiKit` + `System.Windows.Forms` in the toolbox. Verified with
-  `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs`.
+  `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs`. **Done on 2026-12-09**: `DesignHost`
+  loads the compiled form on a `DesignSurface` (root = the real type; falls back to `Form` when the
+  constructor is not design-safe, with the reason from `LoadErrors`), `DesignerToolbox` is a real
+  `IToolboxService` (Windows Forms + one category per output assembly with controls) and the window
+  has toolbox, canvas, `PropertyGrid` and status bar. **43 tests green**; the gated ones loaded
+  `MiForm` and `MainForm` and added a `UiKit` control; the window opened `MiForm` with `UiKit` in the
+  toolbox and 7 controls, **without hiding any DLL**.
 - [ ] **D1.3** Properties and events: `PropertyGrid` with `Style`/`Items` and the events tab.
 - [ ] **D1.4** Save: CodeDom back to `*.Designer.cs` preserving format and order; round-trip test
   (open → save → no diff).

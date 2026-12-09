@@ -1,17 +1,48 @@
 using System;
 using System.Drawing;
+using System.Drawing.Design;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using GTABridge.Designer.Core;
 
 namespace GTABridge.Designer
 {
     /// <summary>
-    /// The designer window. 0.1.0 only shows the parsed target: the project host, the design
-    /// surface and the toolbox arrive in the next milestones (TASKS.md §8.6).
+    /// The designer window: toolbox on the left, canvas in the middle, properties on the right.
+    /// The heavy work (build, assembly resolution, design surface) lives in
+    /// <see cref="GTABridge.Designer.Core"/>; this class only arranges it.
     /// </summary>
     internal sealed class MainForm : Form
     {
+        private static readonly string[] IgnoredToolboxAssemblies =
+        {
+            "GTABridge", "EasyHook", "EasyHook32", "EasyHook32Svc", "EasyLoad32"
+        };
+
         private readonly DesignerOptions _options;
+        private readonly ProjectHost _projectHost = new ProjectHost();
+
+        private string _projectPath;
+        private string _formPath;
+        private DesignerToolbox _toolbox;
+        private DesignHost _designHost;
+        private AssemblyResolver _resolver;
+        private ProjectOutput _output;
+        private bool _building;
+
+        private Button _openButton;
+        private Button _buildButton;
+        private Label _targetLabel;
+        private TreeView _toolboxTree;
+        private Panel _canvas;
+        private Label _hint;
+        private PropertyGrid _properties;
+        private SplitContainer _outer;
+        private SplitContainer _inner;
+        private ToolStripStatusLabel _status;
 
         public MainForm(DesignerOptions options)
         {
@@ -19,109 +50,517 @@ namespace GTABridge.Designer
                 throw new ArgumentNullException(nameof(options));
 
             _options = options;
+            _projectPath = options.ProjectPath;
+            _formPath = options.FormPath;
             BuildLayout();
+            UpdateTitle();
         }
 
         private void BuildLayout()
         {
             SuspendLayout();
 
-            // The game is DPI-unaware: literal coordinates keep the host predictable.
             AutoScaleMode = AutoScaleMode.None;
-            BackColor = Color.FromArgb(250, 250, 250);
-            ClientSize = new Size(660, 396);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
+            BackColor = Color.FromArgb(246, 246, 246);
+            ClientSize = new Size(1080, 660);
+            MinimumSize = new Size(820, 520);
             StartPosition = FormStartPosition.CenterScreen;
             Text = ProgramInfo.Title;
 
-            Label heading = new Label
+            Panel toolbar = new Panel
             {
-                Text = "GTABridge Designer",
-                Font = new Font("Segoe UI", 15.75f, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(18, 14)
+                Dock = DockStyle.Top,
+                Height = 44,
+                BackColor = Color.FromArgb(250, 250, 250),
+                Padding = new Padding(8, 7, 8, 7)
             };
 
-            Label subtitle = new Label
+            _openButton = new Button { Text = "Open...", Location = new Point(8, 8), Size = new Size(84, 28) };
+            _openButton.Click += Open_Click;
+
+            _buildButton = new Button { Text = "Build", Location = new Point(100, 8), Size = new Size(84, 28) };
+            _buildButton.Click += Build_Click;
+
+            _targetLabel = new Label
             {
-                Text = "32-bit design host for GTABridge forms",
-                Font = new Font("Segoe UI", 9f),
-                ForeColor = Color.FromArgb(90, 90, 90),
-                AutoSize = true,
-                Location = new Point(21, 50)
-            };
-
-            GroupBox target = new GroupBox
-            {
-                Text = "Target",
-                Location = new Point(18, 78),
-                Size = new Size(624, 148)
-            };
-
-            AddRow(target, "Project", _options.ProjectPath, 24);
-            AddRow(target, "Form", _options.FormPath, 52);
-            AddRow(target, "Configuration", _options.Configuration, 80);
-
-            string host = (IntPtr.Size * 8) + "-bit" +
-                          (IntPtr.Size == 4 ? " (x86), DPI-unaware" : " (x64: the plugin assemblies will not load)");
-            Label hostValue = AddRow(target, "Host", host, 108);
-            if (IntPtr.Size != 4)
-                hostValue.ForeColor = Color.Firebrick;
-
-            Label note = new Label
-            {
-                Text = "0.1.0 is the skeleton: it reads the command line and shows the target.\r\n\r\n" +
-                       "Next: build the project and resolve its assemblies (D1.1), open the form on a " +
-                       "DesignSurface with the UiKit toolbox (D1.2) and save it back to *.Designer.cs (D1.4).",
-                Font = new Font("Segoe UI", 9f),
+                AutoSize = false,
+                AutoEllipsis = true,
+                Location = new Point(196, 13),
+                Size = new Size(960, 18),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ForeColor = Color.FromArgb(80, 80, 80),
-                Location = new Point(21, 242),
-                Size = new Size(618, 86)
+                Text = _options.HasTarget ? _options.ProjectPath : "No project: use Open... or --project/--form."
             };
 
-            Button close = new Button
+            toolbar.Controls.Add(_openButton);
+            toolbar.Controls.Add(_buildButton);
+            toolbar.Controls.Add(_targetLabel);
+
+            _toolboxTree = new TreeView
             {
-                Text = "Close",
-                Location = new Point(542, 350),
-                Size = new Size(100, 30)
+                Dock = DockStyle.Fill,
+                HideSelection = false,
+                FullRowSelect = true,
+                ShowLines = false,
+                BorderStyle = BorderStyle.None
             };
-            close.Click += delegate { Close(); };
+            _toolboxTree.NodeMouseDoubleClick += Toolbox_NodeMouseDoubleClick;
 
-            Controls.Add(heading);
-            Controls.Add(subtitle);
-            Controls.Add(target);
-            Controls.Add(note);
-            Controls.Add(close);
+            Panel toolboxPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8, 6, 6, 6) };
+            Label toolboxTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 20,
+                Text = "Toolbox",
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold)
+            };
+            toolboxPanel.Controls.Add(_toolboxTree);
+            toolboxPanel.Controls.Add(toolboxTitle);
+
+            _canvas = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                BackColor = Color.FromArgb(190, 195, 200),
+                Padding = new Padding(0)
+            };
+
+            _hint = new Label
+            {
+                AutoSize = false,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.FromArgb(70, 70, 70),
+                Text = "Open a GTABridge plugin project to design its form.\r\n\r\n" +
+                       "GTABridge.Designer.exe --project <mod.csproj> --form <Form.Designer.cs>"
+            };
+            _canvas.Controls.Add(_hint);
+
+            _properties = new PropertyGrid
+            {
+                Dock = DockStyle.Fill,
+                ToolbarVisible = true,
+                HelpVisible = true,
+                PropertySort = PropertySort.Categorized,
+                CommandsVisibleIfAvailable = true
+            };
+
+            _inner = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                FixedPanel = FixedPanel.Panel2,
+                Size = new Size(960, 620),
+                SplitterWidth = 5
+            };
+            // Minimums after Size: on the default 150 px control they would throw.            _inner.Panel1MinSize = 240;
+            _inner.Panel2MinSize = 220;
+            _inner.Panel1.Controls.Add(_canvas);
+            _inner.Panel2.Controls.Add(_properties);
+
+            _outer = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                FixedPanel = FixedPanel.Panel1,
+                Size = new Size(1080, 620),
+                SplitterWidth = 5
+            };
+            _outer.Panel1MinSize = 150;
+            _outer.Panel2MinSize = 400;
+            _outer.Panel1.Controls.Add(toolboxPanel);
+            _outer.Panel2.Controls.Add(_inner);
+
+            StatusStrip statusStrip = new StatusStrip { SizingGrip = true };
+            _status = new ToolStripStatusLabel
+            {
+                Spring = true,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Text = "Ready."
+            };
+            ToolStripStatusLabel bits = new ToolStripStatusLabel
+            {
+                Text = (IntPtr.Size * 8) + "-bit" + (IntPtr.Size == 4 ? " (x86)" : " (x64!)"),
+                ForeColor = IntPtr.Size == 4 ? SystemColors.ControlText : Color.Firebrick
+            };
+            statusStrip.Items.Add(_status);
+            statusStrip.Items.Add(bits);
+
+            Controls.Add(_outer);
+            Controls.Add(toolbar);
+            Controls.Add(statusStrip);
 
             ResumeLayout(false);
+            PerformLayout();
         }
 
-        private static Label AddRow(Control parent, string caption, string value, int top)
+        protected override void OnLoad(EventArgs e)
         {
-            bool empty = string.IsNullOrEmpty(value);
+            base.OnLoad(e);
 
-            Label name = new Label
+            try
             {
-                Text = caption,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(14, top)
-            };
+                int outerDistance = Math.Min(210, _outer.Width - _outer.Panel2MinSize - _outer.SplitterWidth);
+                if (outerDistance >= _outer.Panel1MinSize)
+                    _outer.SplitterDistance = outerDistance;
 
-            Label text = new Label
+                int innerDistance = Math.Max(_inner.Panel1MinSize, _inner.Width - 320);
+                innerDistance = Math.Min(innerDistance, _inner.Width - _inner.Panel2MinSize - _inner.SplitterWidth);
+                if (innerDistance >= _inner.Panel1MinSize)
+                    _inner.SplitterDistance = innerDistance;
+            }
+            catch (InvalidOperationException)
             {
-                Text = empty ? "(none)" : value,
-                Font = new Font("Segoe UI", 9f),
-                ForeColor = empty ? Color.FromArgb(120, 120, 120) : SystemColors.ControlText,
-                Location = new Point(112, top),
-                Size = new Size(496, 18),
-                AutoEllipsis = true
-            };
+                // The window is too small for the requested distances; the defaults are fine.
+            }
 
-            parent.Controls.Add(name);
-            parent.Controls.Add(text);
-            return text;
+            UpdateButtons();
+
+            if (_options.HasTarget)
+                StartBuild();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+
+            if (_designHost != null)
+            {
+                _designHost.Dispose();
+                _designHost = null;
+            }
+
+            if (_resolver != null)
+            {
+                _resolver.Dispose();
+                _resolver = null;
+            }
+        }
+
+        private void Open_Click(object sender, EventArgs e)
+        {
+            if (_building)
+                return;
+
+            using (OpenFileDialog projectDialog = new OpenFileDialog())
+            {
+                projectDialog.Title = "Open a GTABridge plugin project";
+                projectDialog.Filter = "C# project (*.csproj)|*.csproj";
+                if (projectDialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                using (OpenFileDialog formDialog = new OpenFileDialog())
+                {
+                    formDialog.Title = "Open the form to design";
+                    formDialog.Filter = "Designer file (*.Designer.cs)|*.Designer.cs";
+                    formDialog.InitialDirectory = Path.GetDirectoryName(projectDialog.FileName);
+                    if (formDialog.ShowDialog(this) != DialogResult.OK)
+                        return;
+
+                    SetTarget(projectDialog.FileName, formDialog.FileName);
+                }
+            }
+        }
+
+        private void SetTarget(string projectPath, string formPath)
+        {
+            _projectPath = projectPath;
+            _formPath = formPath;
+            _targetLabel.Text = projectPath;
+            UpdateTitle();
+            StartBuild();
+        }
+
+        private void Build_Click(object sender, EventArgs e)
+        {
+            if (_designHost != null)
+            {
+                SetStatus("A form is already loaded. Restart the designer to load a new build.");
+                return;
+            }
+
+            StartBuild();
+        }
+
+        private void StartBuild()
+        {
+            if (_building || string.IsNullOrEmpty(_projectPath) || string.IsNullOrEmpty(_formPath))
+            {
+                UpdateButtons();
+                return;
+            }
+
+            _building = true;
+            UpdateButtons();
+            SetStatus("Building " + Path.GetFileName(_projectPath) + "...");
+
+            string project = _projectPath;
+            string configuration = _options.Configuration;
+
+            Task.Run(delegate
+            {
+                try
+                {
+                    return new BuildOutcome(_projectHost.Build(project, configuration), null);
+                }
+                catch (Exception ex)
+                {
+                    return new BuildOutcome(null, ex);
+                }
+            }).ContinueWith(delegate (Task<BuildOutcome> task)
+            {
+                if (IsDisposed)
+                    return;
+
+                try
+                {
+                    BeginInvoke(new Action(delegate { OnBuilt(task.Result); }));
+                }
+                catch (InvalidOperationException)
+                {
+                    // The window closed while the build was running.
+                }
+            });
+        }
+
+        private void OnBuilt(BuildOutcome outcome)
+        {
+            _building = false;
+            UpdateButtons();
+
+            if (outcome.Error != null)
+            {
+                SetStatus("Build failed.");
+                MessageBox.Show(this, outcome.Error.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _output = outcome.Output;
+            SetStatus("Built " + Path.GetFileName(_output.TargetPath) + ". Loading...");
+            LoadForm();
+        }
+
+        private void LoadForm()
+        {
+            if (_designHost != null)
+                return;
+
+            try
+            {
+                _resolver = new AssemblyResolver(_output.OutputDirectory);
+
+                Assembly assembly = Assembly.LoadFrom(_output.TargetPath);
+                Type formType = FindFormType(assembly, _formPath);
+                if (formType == null)
+                {
+                    throw new DesignerException(
+                        "No Form type was found in '" + _output.TargetPath + "' for " +
+                        Path.GetFileName(_formPath) + ".");
+                }
+
+                _toolbox = new DesignerToolbox();
+                AddToolboxAssemblies(_output.OutputDirectory);
+
+                _designHost = new DesignHost(_toolbox);
+                bool loaded = _designHost.Load(formType);
+
+                _canvas.Controls.Clear();
+                Control view = _designHost.View;
+                view.Dock = DockStyle.Fill;
+                _canvas.Controls.Add(view);
+
+                PopulateToolbox();
+                WireSelection();
+
+                if (loaded)
+                {
+                    SetStatus(_designHost.RootType.FullName + " · " + _designHost.RootControlCount +
+                              " controls · " + _output.OutputDirectory);
+                }
+                else
+                {
+                    SetStatus("Fallback to a plain Form: " + FirstLine(_designHost.LoadError));
+                    MessageBox.Show(this,
+                        "The form constructor is not design-safe, so the canvas shows a plain Form." +
+                        Environment.NewLine + Environment.NewLine + _designHost.LoadError,
+                        ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+
+                UpdateTitle();
+            }
+            catch (DesignerException ex)
+            {
+                if (_designHost == null)
+                    ResetResolver();
+
+                SetStatus("Could not open the form.");
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                if (_designHost == null)
+                    ResetResolver();
+
+                SetStatus("Could not open the form.");
+                MessageBox.Show(this, ex.ToString(), ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ResetResolver()
+        {
+            if (_resolver == null)
+                return;
+
+            _resolver.Dispose();
+            _resolver = null;
+        }
+
+        private static Type FindFormType(Assembly assembly, string formPath)
+        {
+            string file = Path.GetFileName(formPath);
+            const string suffix = ".Designer.cs";
+            string name = file.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+                ? file.Substring(0, file.Length - suffix.Length)
+                : Path.GetFileNameWithoutExtension(file);
+
+            Type[] types;
+            try
+            {
+                types = assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                types = ex.Types.Where(type => type != null).ToArray();
+            }
+
+            Type byName = types.FirstOrDefault(type =>
+                string.Equals(type.Name, name, StringComparison.OrdinalIgnoreCase) &&
+                typeof(Control).IsAssignableFrom(type) &&
+                !type.IsAbstract);
+
+            if (byName != null)
+                return byName;
+
+            return types.FirstOrDefault(type =>
+                typeof(Form).IsAssignableFrom(type) && !type.IsAbstract && type.IsPublic);
+        }
+
+        private void AddToolboxAssemblies(string outputDirectory)
+        {
+            foreach (string path in Directory.GetFiles(outputDirectory, "*.dll"))
+            {
+                string name = Path.GetFileNameWithoutExtension(path);
+                if (IgnoredToolboxAssemblies.Contains(name, StringComparer.OrdinalIgnoreCase) ||
+                    name.StartsWith("System.", StringComparison.OrdinalIgnoreCase) ||
+                    name.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _toolbox.AddAssembly(path);
+                }
+                catch (Exception ex) when (ex is DesignerException || ex is BadImageFormatException || ex is FileLoadException)
+                {
+                    // Native or 64-bit DLL in the output: not a toolbox source.
+                }
+            }
+        }
+
+        private void PopulateToolbox()
+        {
+            _toolboxTree.BeginUpdate();
+            try
+            {
+                _toolboxTree.Nodes.Clear();
+                foreach (string category in _toolbox.Categories)
+                {
+                    TreeNode node = new TreeNode(category);
+                    foreach (ToolboxItem item in _toolbox.GetItems(category))
+                        node.Nodes.Add(new TreeNode(item.DisplayName) { Tag = item });
+
+                    node.Expand();
+                    _toolboxTree.Nodes.Add(node);
+                }
+            }
+            finally
+            {
+                _toolboxTree.EndUpdate();
+            }
+        }
+
+        private void WireSelection()
+        {
+            if (_designHost.Selection != null)
+            {
+                _designHost.Selection.SelectionChanged += delegate
+                {
+                    _properties.SelectedObject = _designHost.Selection.PrimarySelection;
+                };
+                _properties.SelectedObject = _designHost.Selection.PrimarySelection;
+            }
+        }
+
+        private void Toolbox_NodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
+        {
+            ToolboxItem item = e.Node.Tag as ToolboxItem;
+            if (item == null || _designHost == null)
+                return;
+
+            try
+            {
+                _designHost.AddFromToolbox(item);
+                SetStatus(_designHost.RootType.FullName + " · " + _designHost.RootControlCount + " controls");
+            }
+            catch (DesignerException ex)
+            {
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void UpdateButtons()
+        {
+            bool hasTarget = !string.IsNullOrEmpty(_projectPath) && !string.IsNullOrEmpty(_formPath);
+            _buildButton.Enabled = hasTarget && !_building;
+            _openButton.Enabled = !_building;
+        }
+
+        private void SetStatus(string text)
+        {
+            _status.Text = text;
+        }
+
+        private void UpdateTitle()
+        {
+            string target = _formPath == null ? null : Path.GetFileName(_formPath);
+            Text = ProgramInfo.Title + (target == null ? string.Empty : " - " + target);
+        }
+
+        private static string FirstLine(Exception exception)
+        {
+            if (exception == null)
+                return "(no detail)";
+
+            string message = exception.Message ?? exception.GetType().Name;
+            int newLine = message.IndexOfAny(new[] { '\r', '\n' });
+            return newLine < 0 ? message : message.Substring(0, newLine);
+        }
+
+        private sealed class BuildOutcome
+        {
+            public BuildOutcome(ProjectOutput output, Exception error)
+            {
+                Output = output;
+                Error = error;
+            }
+
+            public ProjectOutput Output { get; }
+            public Exception Error { get; }
         }
     }
 }

@@ -85,11 +85,12 @@ and its methods call the binary's functions.
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
 - **Current priority (2026-12-09):** **Phase 6 — GTABridge Designer** (`TASKS.md` §8): a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-  preview of the real form. **D1.0 and D1.1 done**: `tools/Designer/` (`GTABridge.Designer.Core`
-  net48, `GTABridge.Designer.exe` x86 and DPI-unaware, `GTABridge.Designer.Tests`; 34 tests green,
-  PE `0x014C`). `ProjectHost` builds the plugin and asks MSBuild for `TargetPath`, and
-  `AssemblyResolver` loads its dependencies from that output; the gated tests built `MiUI` and found
-  `MiUI.MiForm`. Next: **D1.2** `DesignHost` + toolbox.
+  preview of the real form. **D1.0, D1.1 and D1.2 done**: `tools/Designer/` (`GTABridge.Designer.Core`
+  net48, `GTABridge.Designer.exe` x86 and DPI-unaware, `GTABridge.Designer.Tests`; 43 tests green,
+  PE `0x014C`). `ProjectHost` builds the plugin and asks MSBuild for `TargetPath`,
+  `AssemblyResolver` loads its dependencies from that output, and `DesignHost` + `DesignerToolbox`
+  open the compiled form on a `DesignSurface` with the `UiKit` controls; the gated tests loaded
+  `MiUI.MiForm` and `UITest.MainForm`. Next: **D1.3** properties and events.
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 141 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs

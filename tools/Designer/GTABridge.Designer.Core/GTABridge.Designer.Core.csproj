@@ -20,4 +20,17 @@
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!--
+      System.Design brings DesignSurface, IDesignerHost and IToolboxService; the design host
+      needs WinForms and Drawing to host and inspect controls. These are framework references,
+      not packages, so nothing is downloaded.
+    -->
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Design" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
 </Project>
