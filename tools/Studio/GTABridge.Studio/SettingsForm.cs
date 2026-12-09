@@ -14,6 +14,8 @@ namespace GTABridge.Studio
         private TextBox _editorPath;
         private Button _browseEditor;
         private Button _detectEditor;
+        private TextBox _designerPath;
+        private Button _browseDesigner;
         private CheckBox _console;
         private ComboBox _theme;
         private ComboBox _language;
@@ -32,6 +34,7 @@ namespace GTABridge.Studio
                 DefaultGameFolder = source.DefaultGameFolder,
                 Editor = source.Editor,
                 EditorPath = source.EditorPath,
+                DesignerPath = source.DesignerPath,
                 ShowConsole = source.ShowConsole,
                 Theme = source.Theme,
                 Language = source.Language,
@@ -44,7 +47,7 @@ namespace GTABridge.Studio
         {
             Text = Strings.SettingsTitle;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(660, 400);
+            ClientSize = new Size(660, 460);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -55,13 +58,15 @@ namespace GTABridge.Studio
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 3,
-                RowCount = 8,
+                RowCount = 10,
                 Padding = new Padding(14, 14, 14, 6)
             };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 40f));
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 40f));
@@ -100,6 +105,42 @@ namespace GTABridge.Studio
             table.Controls.Add(_game, 1, 0);
             table.Controls.Add(browseGame, 2, 0);
 
+            var designerCaption = new Label
+            {
+                Text = Strings.LabelDesignerPath,
+                AutoSize = true,
+                Margin = new Padding(3, 7, 8, 3)
+            };
+            _designerPath = new TextBox
+            {
+                Dock = DockStyle.Fill,
+                Text = _draft.DesignerPath,
+                PlaceholderText = @"C:\...\GTABridge.Designer.exe",
+                AccessibleName = Strings.LabelDesignerPath
+            };
+            _browseDesigner = new Button
+            {
+                Text = Strings.Browse,
+                Width = 34,
+                AccessibleName = Strings.BrowseDesignerAccessible
+            };
+            _browseDesigner.Click += (s, e) => BrowseDesigner();
+            table.Controls.Add(designerCaption, 0, 1);
+            table.Controls.Add(_designerPath, 1, 1);
+            table.Controls.Add(_browseDesigner, 2, 1);
+
+            var designerHint = new Label
+            {
+                Text = Strings.DesignerPathHint,
+                AutoSize = false,
+                Dock = DockStyle.Fill,
+                ForeColor = Color.DimGray,
+                Margin = new Padding(3, 3, 3, 3),
+                Padding = new Padding(3, 0, 3, 0)
+            };
+            table.Controls.Add(designerHint, 0, 2);
+            table.SetColumnSpan(designerHint, 3);
+
             var editorCaption = new Label
             {
                 Text = Strings.LabelEditor,
@@ -120,8 +161,8 @@ namespace GTABridge.Studio
             _editor.Items.Add(new EditorChoice(EditorKind.Explorer, Strings.EditorExplorer));
             SelectEditor(_draft.Editor);
             _editor.SelectedIndexChanged += (s, e) => OnEditorChanged();
-            table.Controls.Add(editorCaption, 0, 1);
-            table.Controls.Add(_editor, 1, 1);
+            table.Controls.Add(editorCaption, 0, 3);
+            table.Controls.Add(_editor, 1, 3);
             table.SetColumnSpan(_editor, 2);
 
             var pathCaption = new Label
@@ -163,9 +204,9 @@ namespace GTABridge.Studio
             buttons.Controls.Add(_browseEditor);
             buttons.Controls.Add(_detectEditor);
 
-            table.Controls.Add(pathCaption, 0, 2);
-            table.Controls.Add(_editorPath, 1, 2);
-            table.Controls.Add(buttons, 2, 2);
+            table.Controls.Add(pathCaption, 0, 4);
+            table.Controls.Add(_editorPath, 1, 4);
+            table.Controls.Add(buttons, 2, 4);
 
             var hint = new Label
             {
@@ -176,7 +217,7 @@ namespace GTABridge.Studio
                 Margin = new Padding(3, 3, 3, 3),
                 Padding = new Padding(3, 0, 3, 0)
             };
-            table.Controls.Add(hint, 0, 3);
+            table.Controls.Add(hint, 0, 5);
             table.SetColumnSpan(hint, 3);
 
             _console = new CheckBox
@@ -186,7 +227,7 @@ namespace GTABridge.Studio
                 AutoSize = true,
                 Margin = new Padding(3, 8, 3, 3)
             };
-            table.Controls.Add(_console, 0, 4);
+            table.Controls.Add(_console, 0, 6);
             table.SetColumnSpan(_console, 3);
 
             var themeCaption = new Label
@@ -209,8 +250,8 @@ namespace GTABridge.Studio
                 // Immediate preview: the theme is applied to this same dialog.
                 ThemeManager.Apply(this, SelectedTheme());
             };
-            table.Controls.Add(themeCaption, 0, 5);
-            table.Controls.Add(_theme, 1, 5);
+            table.Controls.Add(themeCaption, 0, 7);
+            table.Controls.Add(_theme, 1, 7);
             table.SetColumnSpan(_theme, 2);
 
             var languageCaption = new Label
@@ -228,8 +269,8 @@ namespace GTABridge.Studio
             _language.Items.Add(new Choice<StudioLanguage>(StudioLanguage.Spanish, Strings.LanguageSpanish));
             _language.Items.Add(new Choice<StudioLanguage>(StudioLanguage.English, Strings.LanguageEnglish));
             SelectChoice(_language, _draft.Language);
-            table.Controls.Add(languageCaption, 0, 6);
-            table.Controls.Add(_language, 1, 6);
+            table.Controls.Add(languageCaption, 0, 8);
+            table.Controls.Add(_language, 1, 8);
             table.SetColumnSpan(_language, 2);
 
             var languageHint = new Label
@@ -239,7 +280,7 @@ namespace GTABridge.Studio
                 ForeColor = Color.DimGray,
                 Margin = new Padding(3, 4, 3, 0)
             };
-            table.Controls.Add(languageHint, 0, 7);
+            table.Controls.Add(languageHint, 0, 9);
             table.SetColumnSpan(languageHint, 3);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(10, 6, 10, 6) };
@@ -253,6 +294,8 @@ namespace GTABridge.Studio
             save.Click += (s, e) =>
             {
                 if (!ValidateEditorPath())
+                    return;
+                if (!ValidateDesignerPath())
                     return;
 
                 DialogResult = DialogResult.OK;
@@ -345,6 +388,34 @@ namespace GTABridge.Studio
             }
         }
 
+        private void BrowseDesigner()
+        {
+            using (var dialog = new OpenFileDialog
+            {
+                Title = Strings.BrowseDesignerTitle,
+                Filter = Strings.BrowseDesignerFilter,
+                CheckFileExists = true
+            })
+            {
+                string current = CleanPath(_designerPath.Text);
+                if (File.Exists(current))
+                    dialog.FileName = current;
+
+                try
+                {
+                    string directory = Path.GetDirectoryName(current);
+                    if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+                        dialog.InitialDirectory = directory;
+                }
+                catch (ArgumentException)
+                {
+                }
+
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                    _designerPath.Text = dialog.FileName;
+            }
+        }
+
         private bool ValidateEditorPath()
         {
             EditorKind kind = SelectedEditor();
@@ -376,6 +447,26 @@ namespace GTABridge.Studio
                 MessageBox.Show(this, ex.Message, Strings.SettingsTitle,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 _editorPath.Focus();
+                return false;
+            }
+        }
+
+        private bool ValidateDesignerPath()
+        {
+            string path = CleanPath(_designerPath.Text);
+            if (path.Length == 0)
+                return true;
+
+            try
+            {
+                _designerPath.Text = DesignerLauncher.ResolveConfigured(path) ?? string.Empty;
+                return true;
+            }
+            catch (StudioException ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.SettingsTitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _designerPath.Focus();
                 return false;
             }
         }
@@ -438,6 +529,7 @@ namespace GTABridge.Studio
             target.DefaultGameFolder = _game.Text.Trim().Trim('"');
             target.Editor = SelectedEditor();
             target.EditorPath = CleanPath(_editorPath.Text);
+            target.DesignerPath = CleanPath(_designerPath.Text);
             target.ShowConsole = _console.Checked;
             target.Theme = SelectedTheme();
             target.Language = SelectedLanguage();

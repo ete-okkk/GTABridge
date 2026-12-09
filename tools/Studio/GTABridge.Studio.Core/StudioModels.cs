@@ -49,6 +49,12 @@ namespace GTABridge.Studio.Core
         /// </summary>
         public string EditorPath { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Path to <c>GTABridge.Designer.exe</c> (optional). If it is empty, the designer is looked
+        /// for next to Studio, in a <c>Designer</c> folder and on the PATH.
+        /// </summary>
+        public string DesignerPath { get; set; } = string.Empty;
+
         public bool ShowConsole { get; set; }
         public List<string> LastKnownVersions { get; set; } = new List<string>();
 
@@ -79,6 +85,8 @@ namespace GTABridge.Studio.Core
                 Settings = new StudioSettings();
             if (Settings.EditorPath == null)
                 Settings.EditorPath = string.Empty;
+            if (Settings.DesignerPath == null)
+                Settings.DesignerPath = string.Empty;
             if (Settings.LastKnownVersions == null)
                 Settings.LastKnownVersions = new List<string>();
             if (!Enum.IsDefined(typeof(StudioTheme), Settings.Theme))

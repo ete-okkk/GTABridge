@@ -4,18 +4,19 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 (D1.0–D1.7).** The command line, the window, the project host, the design
-> surface, the property grid, the save path, event wiring, editing and the live preview work: the
-> project is built, its assemblies are resolved from the output, the compiled form opens on a
-> `DesignSurface` with the `UiKit` toolbox, the constructor's controls are editable (move, resize,
-> snap lines, align, z-order, undo/redo and clipboard), the grid edits properties (`Style`, `Items`)
-> and shows the events tab with the handlers already wired, **Save** writes the changes back to the
-> `*.Designer.cs` without reformatting the rest of the file, double-clicking an event writes the
-> handler method to the `*.cs` and the `+=` line to the designer, and **Preview** (`F5`) shows the
-> real form outside the game, with the design canvas as fallback when the constructor is not
-> design-safe. A form that is not edited is byte-for-byte the same after a save. Studio integration
-> and packaging (D1.8) are the next step. The plan, the diagnosis of the previous designer and the
-> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> **Status: 0.1.0 (D1.0–D1.8).** The command line, the window, the project host, the design
+> surface, the property grid, the save path, event wiring, editing, the live preview and the
+> Studio/packaging integration work: the project is built, its assemblies are resolved from the
+> output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
+> controls are editable (move, resize, snap lines, align, z-order, undo/redo and clipboard), the
+> grid edits properties (`Style`, `Items`) and shows the events tab with the handlers already
+> wired, **Save** writes the changes back to the `*.Designer.cs` without reformatting the rest of
+> the file, double-clicking an event writes the handler method to the `*.cs` and the `+=` line to
+> the designer, and **Preview** (`F5`) shows the real form outside the game, with the design canvas
+> as fallback when the constructor is not design-safe. Studio has a **Design** button and
+> `.\pack-designer.ps1` produces the release zip. A form that is not edited is byte-for-byte the
+> same after a save. End-to-end verification (D1.9) is the next step. The plan, the diagnosis of
+> the previous designer and the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -60,6 +61,31 @@ tools\Designer\GTABridge.Designer\bin\Debug\GTABridge.Designer.exe --project <pa
 Without arguments the window opens without a target. `--help`, `--version` and command line errors
 also show a dialog, because the tool is usually launched from Explorer or Studio and a `WinExe` has
 no console to write to. Errors exit with code `2`.
+
+## Distribution and Studio
+
+```powershell
+.\pack-designer.ps1                 # artifacts\GTABridge.Designer-<version>.zip
+.\release.ps1 -Version 1.0.6        # attaches it to the SDK release
+```
+
+`pack-designer.ps1` publishes the Release build, drops the symbols, checks the PE header
+(`0x014C`, x86: a 64-bit build could not load the plugin) and adds `README.md`, `LICENSE` and
+`THIRD-PARTY.md`. The version comes from the designer `.csproj`, independently of the SDK one, like
+Studio.
+
+Studio's **Design** button opens this tool on the selected project:
+
+- it looks for `GTABridge.Designer.exe` next to Studio, in a `Designer` subfolder, on the `PATH` or
+  in the repository build (`tools\Designer\...\bin\Release|Debug`); Settings > **Designer** pins an
+  explicit path;
+- it uses the project's only `*.Designer.cs`, or asks which one when there are several (`bin` and
+  `obj` are ignored);
+- it starts `GTABridge.Designer.exe --project <csproj> --form <Designer.cs> --configuration Debug`
+  detached, so Studio keeps running.
+
+Designing and building happen in the x86 designer; closing it and pressing Studio's **Build** or
+**Deploy** applies the saved form. The game is not needed to design.
 
 ## Project host
 

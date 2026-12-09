@@ -69,6 +69,7 @@ namespace GTABridge.Studio
             AddButton(toolbar, Strings.BuildAndDeploy, OnBuildAndDeploy);
             AddButton(toolbar, Strings.Play, OnPlay);
             AddButton(toolbar, Strings.DevLoop, OnDevLoop);
+            AddButton(toolbar, Strings.Design, OnDesign);
             AddButton(toolbar, Strings.OpenFolder, OnOpenFolder);
             AddButton(toolbar, Strings.OpenEditor, OnOpenEditor);
             AddButton(toolbar, Strings.ChangeVersion, OnChangeVersion);
@@ -672,6 +673,48 @@ namespace GTABridge.Studio
             catch (StudioException ex)
             {
                 MessageBox.Show(this, ex.Message, Strings.DevLoop,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Opens the x86 designer with the selected project and its form. When the project has
+        /// several forms, a small picker asks which one; with one it opens straight away.
+        /// </summary>
+        private void OnDesign(object sender, EventArgs e)
+        {
+            ProjectDetails details = SelectedDetails();
+            if (details == null)
+                return;
+
+            try
+            {
+                string executable = DesignerLauncher.FindExecutable(_state.Settings.DesignerPath);
+                IReadOnlyList<string> forms = DesignerLauncher.FindForms(details.ProjectDirectory);
+                string form = forms[0];
+
+                if (forms.Count > 1)
+                {
+                    using (var picker = new DesignerFormPicker(
+                        forms, details.ProjectDirectory, _state.Settings.Theme))
+                    {
+                        if (picker.ShowDialog(this) != DialogResult.OK)
+                            return;
+                        form = picker.SelectedForm;
+                    }
+                }
+
+                DesignerLauncher.Launch(executable, details.CsprojPath, form);
+                _status.Text = Strings.Format("DesignerOpened", Path.GetFileName(form));
+            }
+            catch (StudioException ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.Design,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, Strings.OpenDesignerFailed + ex.Message, Strings.Design,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

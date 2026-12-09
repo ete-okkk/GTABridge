@@ -418,14 +418,15 @@ que `try/catch` **no** captura. Los tamaños de esos tipos se comprueban con sus
 ```
 
 El script exige árbol limpio y rama `master`, comprueba que existe el loader precompilado, pasa los
-tests, empaqueta con `pack.ps1`, publica GTABridge Studio con `pack-studio.ps1` y deja
-`artifacts\GTABridge.VC-<versión>.zip` con `GTABridgeLoader.asi` en la raíz y la carpeta
-`GTABridge\` con el runtime completo. **El zip no lleva mods de fábrica**: ni smoke ni proyectos de
-prueba. También deja `GTABridgeLoader.asi` suelto y `GTABridge.Studio-<versión>.zip`. Con `-Tag`
+tests, empaqueta con `pack.ps1`, publica GTABridge Studio con `pack-studio.ps1`, publica GTABridge
+Designer con `pack-designer.ps1` y deja `artifacts\GTABridge.VC-<versión>.zip` con
+`GTABridgeLoader.asi` en la raíz y la carpeta `GTABridge\` con el runtime completo. **El zip no lleva
+mods de fábrica**: ni smoke ni proyectos de prueba. También deja `GTABridgeLoader.asi` suelto,
+`GTABridge.Studio-<versión>.zip` y `GTABridge.Designer-<versión>.zip`. Con `-Tag`
 etiqueta; con `-Publish` empuja el tag y abre el borrador de release en GitHub con `gh`, adjuntando
-el zip, Studio, el loader y los `.nupkg`; las notas se revisan y se publican a mano. Con `-Update`
-no se crea ningún tag: se reconstruyen los artefactos y se reemplazan los assets del release
-existente.
+el zip, Studio, el diseñador, el loader y los `.nupkg`; las notas se revisan y se publican a mano.
+Con `-Update` no se crea ningún tag: se reconstruyen los artefactos y se reemplazan los assets del
+release existente.
 
 > La rama de este worktree puede no llamarse `master`: pasa `-Branch "ete-okkk/SDK"` (o la tuya).
 

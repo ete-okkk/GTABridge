@@ -27,7 +27,7 @@ y <code>dotnet build -t:Deploy</code>. Además administra la lista de plugins, e
     </tr>
     <tr>
       <td>Lista los proyectos, compila, despliega, lanza el juego y abre el editor.</td>
-      <td>No edita código ni carga los assemblies del plugin dentro de Studio.</td>
+      <td>No edita código ni carga los assemblies dentro de Studio: para formularios abre GTABridge Designer.</td>
     </tr>
     <tr>
       <td>Genera un proyecto <b>con un ejemplo ya escrito</b> (misión, vehículo o HUD).</td>
@@ -50,7 +50,8 @@ y <code>dotnet build -t:Deploy</code>. Además administra la lista de plugins, e
 
 <h2>Instalar</h2>
 <ol>
-  <li>Descarga <code>GTABridge.Studio-&lt;versión&gt;.zip</code> del
+  <li>Descarga <code>GTABridge.Studio-&lt;versión&gt;.zip</code> (y, si vas a diseñar formularios,
+      <code>GTABridge.Designer-&lt;versión&gt;.zip</code>) del
       <a href="https://github.com/ete-okkk/GTABridge/releases">release</a>.</li>
   <li>Descomprímelo donde quieras y ejecuta <code>GTABridge.Studio.exe</code>.</li>
   <li>La primera vez Windows puede avisar de que el ejecutable no está firmado (SmartScreen).</li>
@@ -95,6 +96,17 @@ compilan contra el SDK sin dependencias extra.</p>
   <li><b>Actualizaciones</b>: consulta <code>nuget.org</code>; si hay una versión nueva, la anuncia
       en la barra y ofrece abrir la página del paquete.</li>
 </ul>
+
+<h2>Diseñar formularios</h2>
+<p>El botón <b>Diseñar</b> abre <b>GTABridge Designer</b>, un proceso <b>x86</b> aparte (los plugins,
+<code>GTABridge.dll</code> y EasyHook son de 32 bits), en el formulario del proyecto seleccionado.
+Studio usa el único <code>*.Designer.cs</code> o pregunta cuál cuando hay varios; si el proyecto no
+tiene formulario, lo dice. El diseñador compila el proyecto, ofrece el cuadro de herramientas de
+<code>UiKit</code>, las propiedades y los eventos, guarda el <code>*.Designer.cs</code> y tiene
+<b>vista previa</b> (<code>F5</code>).</p>
+<p>Se busca junto a Studio, en una carpeta <code>Designer</code>, en el <code>PATH</code> o en el build
+del repositorio; <b>Ajustes &gt; Diseñador</b> fija la ruta. El juego no hace falta para diseñar:
+después de guardar, vuelve a Studio y pulsa <b>Compilar</b> o <b>Desplegar</b>.</p>
 
 <h2>Tema e idioma</h2>
 <p>En <b>Ajustes</b> hay tema (claro/oscuro) e idioma (español/inglés). El tema se aplica al

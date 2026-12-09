@@ -9,9 +9,10 @@
       2. runs the tests (GTABridge.Tests, outside the game);
       3. packages GTABridge.VC and the template with the requested version;
       4. publishes GTABridge Studio (the version from the .csproj) and leaves its zip;
-      5. leaves the "player" zip with GTABridgeLoader.asi and the GTABridge\ folder
+      5. publishes GTABridge Designer (the version from its .csproj) and leaves its zip;
+      6. leaves the "player" zip with GTABridgeLoader.asi and the GTABridge\ folder
          (full runtime, without factory mods);
-      6. optionally creates the tag and the draft release on GitHub.
+      7. optionally creates the tag and the draft release on GitHub.
 
     With -Update no tag is created: the artifacts are rebuilt and, with -Publish,
     the assets of an existing release are replaced (gh release upload --clobber).
@@ -155,6 +156,21 @@ try {
     }
     Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $studioZip -Leaf), ((Get-Item $studioZip).Length / 1KB))
 
+    # --------------------------------------------------------------- designer
+    # The SDK release also ships the x86 designer of the current .csproj version.
+    Step "GTABridge Designer"
+    & "$root\pack-designer.ps1" -Configuration $Configuration -Output $Output
+    if ($LASTEXITCODE -ne 0) { Fail "pack-designer.ps1 failed." }
+    [xml]$designerProject = Get-Content (Join-Path $root "tools\Designer\GTABridge.Designer\GTABridge.Designer.csproj")
+    $designerVersion = ($designerProject.Project.PropertyGroup | Where-Object { $_.Version } |
+        Select-Object -First 1).Version
+    if (-not $designerVersion) { Fail "The designer .csproj does not declare <Version>." }
+    $designerZip = Join-Path $outDir "GTABridge.Designer-$designerVersion.zip"
+    if (-not (Test-Path $designerZip)) {
+        Fail "GTABridge.Designer-$designerVersion.zip was not generated; the release would ship without the designer."
+    }
+    Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $designerZip -Leaf), ((Get-Item $designerZip).Length / 1KB))
+
     # ----------------------------------------------------------------- loader
     Step "Prebuilt loader"
     $prebuiltLoader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
@@ -296,7 +312,7 @@ try {
 
         Step "GitHub release"
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            Fail "gh is not installed: create the release by hand and attach $zip, Studio and the loader."
+            Fail "gh is not installed: create the release by hand and attach $zip, Studio, the designer and the loader."
         }
         if (-not $env:GH_TOKEN -and -not (gh auth status 2>$null)) {
             Fail "gh is not authenticated (gh auth login or GH_TOKEN)."
@@ -307,6 +323,7 @@ try {
         $assets += @(Get-ChildItem $outDir -Filter "GTABridge.VC.Templates.$Version.nupkg" | ForEach-Object { $_.FullName })
         $assets += $zip
         $assets += $studioZip
+        $assets += $designerZip
         $assets += $loaderAsset
         $assets = @($assets | Where-Object { Test-Path $_ })
 
@@ -325,6 +342,7 @@ try {
     Write-Host "  artifacts in $outDir"
     Write-Host "  zip      $(Split-Path $zip -Leaf)  (GTABridgeLoader.asi + GTABridge\)"
     Write-Host "  studio   $(Split-Path $studioZip -Leaf)"
+    Write-Host "  designer $(Split-Path $designerZip -Leaf)"
     Write-Host "  loader   $(Split-Path $loaderAsset -Leaf)"
     Write-Host ""
     Write-Host "  The zip carries no mods: only the loader and the runtime." -ForegroundColor Green

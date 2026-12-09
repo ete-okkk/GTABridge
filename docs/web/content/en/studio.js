@@ -28,7 +28,7 @@ last session and checks whether there is a new SDK version.</p>
     </tr>
     <tr>
       <td>Lists projects, builds, deploys, launches the game and opens the editor.</td>
-      <td>It does not edit code or load the plugin assemblies inside Studio.</td>
+      <td>It does not edit code or load the assemblies inside Studio: forms are opened with GTABridge Designer.</td>
     </tr>
     <tr>
       <td>Generates a project <b>with an example already written</b> (mission, vehicle or HUD).</td>
@@ -51,7 +51,8 @@ last session and checks whether there is a new SDK version.</p>
 
 <h2>Install</h2>
 <ol>
-  <li>Download <code>GTABridge.Studio-&lt;version&gt;.zip</code> from the
+  <li>Download <code>GTABridge.Studio-&lt;version&gt;.zip</code> (and, if you are going to design
+      forms, <code>GTABridge.Designer-&lt;version&gt;.zip</code>) from the
       <a href="https://github.com/ete-okkk/GTABridge/releases">release</a>.</li>
   <li>Unzip it wherever you want and run <code>GTABridge.Studio.exe</code>.</li>
   <li>The first time, Windows may warn that the executable is not signed (SmartScreen).</li>
@@ -96,6 +97,17 @@ All of them build against the SDK with no extra dependencies.</p>
   <li><b>Updates</b>: queries <code>nuget.org</code>; if there is a new version, it announces it in
       the bar and offers to open the package page.</li>
 </ul>
+
+<h2>Designing forms</h2>
+<p>The <b>Design</b> button opens <b>GTABridge Designer</b>, a separate <b>x86</b> process (the
+plugins, <code>GTABridge.dll</code> and EasyHook are 32-bit), on the selected project's form. Studio
+uses the only <code>*.Designer.cs</code> or asks which one when there are several; if the project has
+no form, it says so. The designer builds the project, offers the <code>UiKit</code> toolbox, the
+properties and the events, saves the <code>*.Designer.cs</code> and has a <b>preview</b>
+(<code>F5</code>).</p>
+<p>It is looked for next to Studio, in a <code>Designer</code> folder, on the <code>PATH</code> or in
+the repository build; <b>Settings &gt; Designer</b> pins the path. The game is not needed to design:
+after saving, go back to Studio and press <b>Build</b> or <b>Deploy</b>.</p>
 
 <h2>Theme and language</h2>
 <p>In <b>Settings</b> there is theme (light/dark) and language (Spanish/English). The theme applies

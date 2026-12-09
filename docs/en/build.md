@@ -417,13 +417,16 @@ initialize the class.
 ```
 
 The script requires a clean tree and the `master` branch, checks that the precompiled loader exists,
-runs the tests, packages with `pack.ps1`, publishes GTABridge Studio with `pack-studio.ps1` and leaves
+runs the tests, packages with `pack.ps1`, publishes GTABridge Studio with `pack-studio.ps1`,
+publishes GTABridge Designer with `pack-designer.ps1` and leaves
 `artifacts\GTABridge.VC-<version>.zip` with `GTABridgeLoader.asi` at the root and the `GTABridge\`
 folder with the complete runtime. **The zip carries no factory mods**: neither smoke nor test projects.
-It also leaves `GTABridgeLoader.asi` loose and `GTABridge.Studio-<version>.zip`. With `-Tag` it tags;
+It also leaves `GTABridgeLoader.asi` loose, `GTABridge.Studio-<version>.zip` and
+`GTABridge.Designer-<version>.zip`. With `-Tag` it tags;
 with `-Publish` it pushes the tag and opens the release draft on GitHub with `gh`, attaching the zip,
-Studio, the loader and the `.nupkg`; the notes are reviewed and published by hand. With `-Update` no
-tag is created: the artifacts are rebuilt and the assets of the existing release are replaced.
+Studio, the designer, the loader and the `.nupkg`; the notes are reviewed and published by hand. With
+`-Update` no tag is created: the artifacts are rebuilt and the assets of the existing release are
+replaced.
 
 > The branch of this worktree may not be called `master`: pass `-Branch "ete-okkk/SDK"` (or yours).
 

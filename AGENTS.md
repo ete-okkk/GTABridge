@@ -85,7 +85,7 @@ and its methods call the binary's functions.
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
 - **Current priority (2026-12-09):** **Phase 6 — GTABridge Designer** (`TASKS.md` §8): a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-  preview of the real form. **D1.0–D1.7 done**: `tools/Designer/`
+  preview of the real form. **D1.0–D1.8 done**: `tools/Designer/`
   (`GTABridge.Designer.Core` net48, `GTABridge.Designer.exe` x86 and DPI-unaware,
   `GTABridge.Designer.Tests`; 102 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
   MSBuild for `TargetPath`, `AssemblyResolver` loads its dependencies from that output, and
@@ -104,12 +104,17 @@ and its methods call the binary's functions.
   in a panel, without the design grid, and `Sync` copies the current designer values (including
   added/removed controls and z-order) so unsaved edits show at once; input is swallowed per control
   so a click never runs a plugin handler. A constructor that throws leaves `DesignerPreview.Error`
-  and the design canvas stays. The gated tests loaded `MiUI.MiForm` and `UITest.MainForm`,
+  and the design canvas stays. **Studio integration** adds a **Design** button: `DesignerLauncher`
+  finds `GTABridge.Designer.exe` (configured, next to Studio, a `Designer` folder, the `PATH` or the
+  repository build), picks the single `*.Designer.cs` or asks which one, and starts it with
+  `--project/--form`; `StudioSettings.DesignerPath` pins it in Settings. `pack-designer.ps1` publishes
+  the x86 zip (PE `0x014C` checked), `release.ps1` attaches it and CI builds, tests and packs it. The
+  gated tests loaded `MiUI.MiForm` and `UITest.MainForm`,
   round-tripped their files, wrote a changed property to a copy, replaced `btnClose.Click` in another
-  copy, moved `btnClose` in another and previewed the real form. Next: **D1.8** Studio integration
-  and packaging.
+  copy, moved `btnClose` in another and previewed the real form. Next: **D1.9** end-to-end edit, save,
+  deploy and in-game check.
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
-  verified**: `tools/Studio/` (Core net8 + WinForms GUI + 141 tests), `pack-studio.ps1`, CI and the
+  verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs
   `gtabridge-2026-12-05_181703.log`, `_181850.log` and `_182344.log`; `version 1.0.1`, `hooks: 11`,
   `loaded Demo`/`MiPlugin`, ped/blip and `MissionScope('Demo') closed`). P1 adds the **Game** tab
@@ -143,7 +148,8 @@ and its methods call the binary's functions.
   access. `examples/PluginModular/` (several `.cs` files, NuGet and a menu with `UiMode`) is part of
   CI (run `47658046414`). **P2** was closed in Studio 0.3.0 (§7.6 of `TASKS.md`).
 - **Release composition (2026-12-06).** `release.ps1` always attaches `GTABridge.Studio-<ver>.zip`,
-  `GTABridgeLoader.asi` on its own and `GTABridge.VC-<ver>.zip` with `GTABridgeLoader.asi` at the
+  `GTABridge.Designer-<ver>.zip`, `GTABridgeLoader.asi` on its own and `GTABridge.VC-<ver>.zip` with
+  `GTABridgeLoader.asi` at the
   root + `GTABridge\` (runtime, README and licenses). **Zero factory mods**: neither smoke nor test
   projects. `-Update -Publish` rebuilds and replaces the assets of an existing release; v1.0.1 was
   fixed in place on 2026-12-06 and that same day moved from Studio 0.2.1 to **Studio 0.3.0** (old
@@ -245,12 +251,13 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.3.1: Core (net8) + WinForms GUI (net8-windows) + tests
+tools/Designer/           ← GTABridge Designer 0.1.0: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
 dev.ps1                   ← development loop: watch, build, deploy and (re)launch the game
 sync.ps1                  ← checks/synchronizes the worktrees with origin/master
-pack.ps1 / release.ps1    ← packages in artifacts/; tests + zip (loader + GTABridge/) + Studio
+pack.ps1 / release.ps1    ← packages in artifacts/; tests + zip (loader + GTABridge/) + Studio + Designer
 tools/git-hooks/          ← optional local hooks (pre-commit/post-commit)
 local.props               ← machine paths (gitignored; see local.props.example)
 ```
@@ -276,16 +283,19 @@ dotnet run --project tools\Generator -- --check   # fails if Generated/ is out o
 dotnet build tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj -c Release -warnaserror
 dotnet test tools\Studio\GTABridge.Studio.Tests\GTABridge.Studio.Tests.csproj -c Release
 .\pack-studio.ps1                                 # Studio zip in artifacts\
+dotnet build tools\Designer\GTABridge.Designer\GTABridge.Designer.csproj -c Release -warnaserror
+dotnet test tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csproj -c Release
+.\pack-designer.ps1                               # Designer zip in artifacts\
 node docs\web\tools\gen-api.js                    # regenerates the API reference (api.json + api-data.js)
 .\pack.ps1                                        # NuGet packages in artifacts\
-.\release.ps1 -Version 1.0.0                      # tests + packages + zip + Studio
+.\release.ps1 -Version 1.0.0                      # tests + packages + zip + Studio + Designer
 .\release.ps1 -Version 1.0.0 -Update -Publish      # replaces the assets of an existing release
 ```
 
 - CI (`.github/workflows/ci.yml`): `-warnaserror` build, tests, API and `Generated/` up to date,
-  packages, the `api-site` artifact (downloadable `docs/web`) and publication to GitHub Pages
-  (`.github/workflows/pages.yml`). The C++/CLI loader is **not** built in CI (it needs the `v141`
-  toolset, which is not in the image): build it locally with VS MSBuild, see
+  packages, the `api-site` artifact (downloadable `docs/web`), the Studio and Designer zips and
+  publication to GitHub Pages (`.github/workflows/pages.yml`). The C++/CLI loader is **not** built in
+  CI (it needs the `v141` toolset, which is not in the image): build it locally with VS MSBuild, see
   [`docs/build.md`](docs/build.md).
 - `docs/web/content/api-data.js` is **generated and not committed**; `docs/web/api.json` is (it is
   the snapshot against which CI checks that the API is up to date).
@@ -382,6 +392,7 @@ node docs\web\tools\gen-api.js                    # regenerates the API referenc
 | English translation: status, flow, API and decisions | [`docs/i18n.md`](docs/i18n.md) |
 | Project plan: what is done and what is next (phases 1–5 and closure criteria) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, architecture, flows and closure criteria | [`docs/studio.md`](docs/studio.md) |
+| GTABridge Designer: usage, save/preview and packaging | [`tools/Designer/README.md`](tools/Designer/README.md) |
 | Single backlog: done tasks (struck through), current phase, future work and identity/license | [`TASKS.md`](TASKS.md) |
 | Publication: operational checklist, public repo, packages and verification | [`docs/publicacion.md`](docs/publicacion.md) |
 | Catalog of the 1,436 VC natives (opcode, Sanny, class and arguments) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |

@@ -1,6 +1,8 @@
 # GTABridge Studio — plan de implementación
 
-> **Estado:** **P0, P1 y P2 implementados** (`tools/Studio/`, 146 tests, `pack-studio.ps1` y CI).
+> **Estado:** **P0, P1 y P2 implementados** (`tools/Studio/`, 158 tests, `pack-studio.ps1` y CI).
+> La integración con **GTABridge Designer** (botón *Diseñar*, D1.8) está hecha: Studio localiza el
+> ejecutable x86, elige el `*.Designer.cs` del proyecto y lo abre con `--project`/`--form`.
 > P0 se verificó en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact
 > | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,
 > 1 modelos`, sin AV (`gtabridge-2026-12-05_181703.log`, `_181850.log`, `_182344.log`); CI verde
@@ -34,12 +36,15 @@ plugins del usuario.
   caché de NuGet con la versión vieja y consola del log tapando el juego.
 - Abrir el proyecto en el editor configurado: VS Code, Visual Studio 2022/2026, Zed, el Explorador
   u otro ejecutable indicado en Ajustes.
+- **Diseñar**: abrir GTABridge Designer (x86) en el formulario del proyecto seleccionado. El
+  diseñador es un zip aparte del release; Studio solo lo localiza y lo lanza.
 
 **No hace:**
 
 - No sustituye a la CLI ni a `dev.ps1`: la documentación sigue enseñando los comandos.
 - No compila por su cuenta: ejecuta `dotnet` y muestra su salida.
-- No edita código ni carga los assemblies del plugin.
+- No edita código ni carga los assemblies del plugin: para los formularios delega en GTABridge
+  Designer, que es un proceso x86 independiente.
 - No soporta GTA III ni San Andreas, y no instala el juego.
 - No requiere el repositorio del SDK: funciona contra nuget.org.
 
@@ -223,12 +228,17 @@ plugin** (`Plugin` = `VCPlugin, IPlugin` o `Script` = corrutina con `Main`) cuan
 ### 8.3 Ajustes
 
 Carpeta de GTA por defecto, editor (auto / VS Code / Visual Studio / Zed / otro / Explorador),
-ruta opcional al ejecutable del editor y consola del SDK sí/no.
+ruta opcional al ejecutable del editor, ruta opcional a `GTABridge.Designer.exe` y consola del SDK
+sí/no.
 
 - **Ruta al ejecutable:** si se rellena, *Abrir en el editor* usa siempre ese `.exe` (por ejemplo
   `Code.exe`, `devenv.exe` o `zed.exe`). Vacía = detección automática (PATH, instalación de VS Code o
   Zed y `vswhere`, que incluye VS 2026). *Detectar* propone la ruta encontrada; `...` permite
   elegirla a mano. «Otro» exige ruta y no se usa con el Explorador.
+- **Diseñador:** ruta opcional a `GTABridge.Designer.exe` (archivo o carpeta). Vacía = se busca junto
+  a Studio, en una carpeta `Designer`, en el `PATH` y en el build del repositorio. El botón *Diseñar*
+  abre el único `*.Designer.cs` del proyecto o pregunta cuál cuando hay varios; `bin` y `obj` se
+  ignoran.
 
 ### 8.4 Pestaña «Juego» (P1)
 
@@ -286,14 +296,23 @@ Ajustes). Primero comprueba que exista `gta-vc.exe` y muestra la ruta.
   dotnet build tools\Studio\GTABridge.Studio\GTABridge.Studio.csproj -c Release -warnaserror
   dotnet test  tools\Studio\GTABridge.Studio.Tests\GTABridge.Studio.Tests.csproj -c Release
   .\pack-studio.ps1
+
+  dotnet build tools\Designer\GTABridge.Designer\GTABridge.Designer.csproj -c Release -warnaserror
+  dotnet test  tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csproj -c Release
+  .\pack-designer.ps1
   ```
-  y sube `artifacts/GTABridge.Studio-*.zip` como artifact (`studio`).
+  y sube `artifacts/GTABridge.Studio-*.zip` (`studio`) y `artifacts/GTABridge.Designer-*.zip`
+  (`designer`) como artifacts.
 - **`pack-studio.ps1`**: publica en `artifacts\studio-<ver>` (framework-dependent, `win-x64`),
   anade README/LICENSE y comprime `artifacts\GTABridge.Studio-<ver>.zip`. `-Version` opcional (por
   defecto la del `.csproj`); `-Release` crea el tag `studio-v<ver>` y `-Publish` lo sube y crea la
   release de GitHub para cambios que no van con una release del SDK.
-- **`release.ps1`**: construye Studio con `pack-studio.ps1` y añade siempre el zip a los assets de la
-  release del SDK. Studio se actualiza sin obligar a subir el SDK.
+- **`pack-designer.ps1`**: publica en `artifacts\designer-<ver>` (net48, x86), quita los símbolos,
+  comprueba la cabecera PE (`0x014C`) y comprime `artifacts\GTABridge.Designer-<ver>.zip`. La versión
+  también sale del `.csproj` del diseñador.
+- **`release.ps1`**: construye Studio con `pack-studio.ps1`, el diseñador con `pack-designer.ps1` y
+  añade siempre los dos zips a los assets de la release del SDK. Se actualizan sin obligar a subir el
+  SDK.
 - **Documentación**: este documento; `README` y `#/quickstart` con un aviso de 3 líneas («¿prefieres
   no usar la terminal? Studio está en el release»); `AGENTS.md` (mapa e índice) y `TASKS.md` al día.
 - La CLI y `dev.ps1` **siguen siendo el camino documentado**; Studio es un atajo opcional.

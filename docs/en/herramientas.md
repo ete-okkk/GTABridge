@@ -29,6 +29,16 @@ a terminal. It is published separately with `.\pack-studio.ps1` and its zip is o
 SDK release (`GTABridge.Studio-<version>.zip`). It is not part of the runtime that is copied to the
 game.
 
+## GTABridge Designer
+
+`tools/Designer/` is the design host for GTABridge forms (x86, net48). It is published with
+`.\pack-designer.ps1` and its zip (`GTABridge.Designer-<version>.zip`) is another release asset.
+Studio opens it with the *Design* button; it can also be run by hand:
+
+```powershell
+tools\Designer\GTABridge.Designer\bin\Debug\GTABridge.Designer.exe --project <mod.csproj> --form <Form.Designer.cs>
+```
+
 ## Development flow
 
 ```powershell

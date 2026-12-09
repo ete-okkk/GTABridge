@@ -39,6 +39,7 @@ namespace GTABridge.Studio.Core
                 { "BuildAndDeploy", new[] { "Compilar y desplegar", "Build and deploy" } },
                 { "Play", new[] { "Jugar", "Play" } },
                 { "DevLoop", new[] { "Dev loop", "Dev loop" } },
+                { "Design", new[] { "Diseñar", "Design" } },
                 { "ChangeVersion", new[] { "Cambiar versión", "Change version" } },
                 { "OpenFolder", new[] { "Abrir carpeta", "Open folder" } },
                 { "OpenEditor", new[] { "Abrir en el editor", "Open in editor" } },
@@ -52,6 +53,7 @@ namespace GTABridge.Studio.Core
                 { "Browse", new[] { "...", "..." } },
                 { "Save", new[] { "Guardar", "Save" } },
                 { "Close", new[] { "Cerrar", "Close" } },
+                { "Open", new[] { "Abrir", "Open" } },
                 { "SelectProject", new[] { "Selecciona un proyecto de la lista.", "Select a project from the list." } },
 
                 // Project list.
@@ -91,6 +93,10 @@ namespace GTABridge.Studio.Core
                 { "LabelEditor", new[] { "Editor", "Editor" } },
                 { "LabelEditorPath", new[] { "Ejecutable", "Executable" } },
                 { "Detect", new[] { "Detectar", "Detect" } },
+                { "LabelDesignerPath", new[] { "Diseñador", "Designer" } },
+                { "DesignerPathHint", new[] {
+                    "Opcional: GTABridge.Designer.exe (archivo o carpeta). Vacío = junto a Studio, en una carpeta Designer, en el PATH o en el build del repositorio.",
+                    "Optional: GTABridge.Designer.exe (file or folder). Empty = next to Studio, in a Designer folder, on the PATH or in the repository build." } },
                 { "LabelSample", new[] { "Ejemplo", "Sample" } },
                 { "LabelTheme", new[] { "Tema", "Theme" } },
                 { "LabelLanguage", new[] { "Idioma", "Language" } },
@@ -114,6 +120,10 @@ namespace GTABridge.Studio.Core
                 { "BrowseEditorFilter", new[] {
                     "Ejecutables (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|Todos los archivos (*.*)|*.*",
                     "Executables (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|All files (*.*)|*.*" } },
+                { "BrowseDesignerTitle", new[] { "Elegir GTABridge.Designer.exe", "Choose GTABridge.Designer.exe" } },
+                { "BrowseDesignerFilter", new[] {
+                    "Ejecutables (*.exe)|*.exe|Todos los archivos (*.*)|*.*",
+                    "Executables (*.exe)|*.exe|All files (*.*)|*.*" } },
                 { "ShowConsole", new[] {
                     "Mostrar la consola del SDK al lanzar el juego (GTABRIDGE_CONSOLE=1)",
                     "Show the SDK console when launching the game (GTABRIDGE_CONSOLE=1)" } },
@@ -122,6 +132,7 @@ namespace GTABridge.Studio.Core
                 { "BrowseGameAccessible", new[] { "Elegir la carpeta del juego", "Choose the game folder" } },
                 { "BrowseEditorAccessible", new[] { "Examinar el ejecutable del editor", "Browse the editor executable" } },
                 { "DetectEditorAccessible", new[] { "Detectar el ejecutable del editor", "Detect the editor executable" } },
+                { "BrowseDesignerAccessible", new[] { "Examinar GTABridge.Designer.exe", "Browse GTABridge.Designer.exe" } },
 
                 // Package version.
                 { "LatestVersion", new[] { "Última (1.*)", "Latest (1.*)" } },
@@ -246,6 +257,12 @@ namespace GTABridge.Studio.Core
                 { "AddFailed", new[] { "No se pudo añadir el proyecto: ", "Could not add the project: " } },
                 { "OpenFolderFailed", new[] { "No se pudo abrir la carpeta: ", "Could not open the folder: " } },
                 { "OpenEditorFailed", new[] { "No se pudo abrir el editor: ", "Could not open the editor: " } },
+                { "DesignerOpened", new[] { "Diseñador abierto: {0}", "Designer opened: {0}" } },
+                { "OpenDesignerFailed", new[] { "No se pudo abrir el diseñador: ", "Could not open the designer: " } },
+                { "DesignerFormTitle", new[] { "Elegir el formulario", "Choose the form" } },
+                { "DesignerFormPrompt", new[] {
+                    "El proyecto tiene varios formularios. Elige el que quieres diseñar:",
+                    "The project has several forms. Choose the one to design:" } },
                 { "ClosingGame", new[] { "Cerrando GTA Vice City...", "Closing GTA Vice City..." } },
                 { "GameRelaunched", new[] { "Juego relanzado.", "Game relaunched." } },
                 { "BuildOk", new[] { "OK en {0} s", "OK in {0} s" } },

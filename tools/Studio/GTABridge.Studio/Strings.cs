@@ -16,6 +16,7 @@ namespace GTABridge.Studio
         public static string BuildAndDeploy => Localization.T("BuildAndDeploy");
         public static string Play => Localization.T("Play");
         public static string DevLoop => Localization.T("DevLoop");
+        public static string Design => Localization.T("Design");
         public static string ChangeVersion => Localization.T("ChangeVersion");
         public static string OpenFolder => Localization.T("OpenFolder");
         public static string OpenEditor => Localization.T("OpenEditor");
@@ -27,6 +28,7 @@ namespace GTABridge.Studio
         public static string Browse => Localization.T("Browse");
         public static string Save => Localization.T("Save");
         public static string Close => Localization.T("Close");
+        public static string Open => Localization.T("Open");
         public static string SelectProject => Localization.T("SelectProject");
         public static string ColumnName => Localization.T("ColumnName");
         public static string ColumnFolder => Localization.T("ColumnFolder");
@@ -58,6 +60,8 @@ namespace GTABridge.Studio
         public static string LabelEditor => Localization.T("LabelEditor");
         public static string LabelEditorPath => Localization.T("LabelEditorPath");
         public static string Detect => Localization.T("Detect");
+        public static string LabelDesignerPath => Localization.T("LabelDesignerPath");
+        public static string DesignerPathHint => Localization.T("DesignerPathHint");
         public static string LabelSample => Localization.T("LabelSample");
         public static string LabelTheme => Localization.T("LabelTheme");
         public static string LabelLanguage => Localization.T("LabelLanguage");
@@ -73,6 +77,9 @@ namespace GTABridge.Studio
         public static string BrowseGameFolder => Localization.T("BrowseGameFolder");
         public static string BrowseEditorTitle => Localization.T("BrowseEditorTitle");
         public static string BrowseEditorFilter => Localization.T("BrowseEditorFilter");
+        public static string BrowseDesignerTitle => Localization.T("BrowseDesignerTitle");
+        public static string BrowseDesignerFilter => Localization.T("BrowseDesignerFilter");
+        public static string BrowseDesignerAccessible => Localization.T("BrowseDesignerAccessible");
         public static string ShowConsole => Localization.T("ShowConsole");
         public static string ThemeHint => Localization.T("ThemeHint");
         public static string LanguageHint => Localization.T("LanguageHint");
@@ -159,6 +166,10 @@ namespace GTABridge.Studio
         public static string AddFailed => Localization.T("AddFailed");
         public static string OpenFolderFailed => Localization.T("OpenFolderFailed");
         public static string OpenEditorFailed => Localization.T("OpenEditorFailed");
+        public static string DesignerOpened => Localization.T("DesignerOpened");
+        public static string OpenDesignerFailed => Localization.T("OpenDesignerFailed");
+        public static string DesignerFormTitle => Localization.T("DesignerFormTitle");
+        public static string DesignerFormPrompt => Localization.T("DesignerFormPrompt");
         public static string ClosingGame => Localization.T("ClosingGame");
         public static string GameRelaunched => Localization.T("GameRelaunched");
         public static string BuildOk => Localization.T("BuildOk");

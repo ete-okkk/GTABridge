@@ -61,6 +61,17 @@ jobs:
         shell: pwsh
         run: .\pack-studio.ps1
 
+      # Phase 6: the designer is net48/x86, outside GTABridge.Managed.slnf like Studio.
+      - name: Build GTABridge Designer
+        run: dotnet build tools\Designer\GTABridge.Designer\GTABridge.Designer.csproj -c Release --nologo -warnaserror
+
+      - name: Test GTABridge Designer
+        run: dotnet test tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csproj -c Release --nologo --logger "trx;LogFileName=designer-tests.trx"
+
+      - name: Pack GTABridge Designer
+        shell: pwsh
+        run: .\pack-designer.ps1
+
       - name: API reference is up to date and docs build
         shell: pwsh
         run: |
@@ -133,6 +144,7 @@ jobs:
           path: |
             GTABridge.Tests/TestResults/**/*.trx
             tools/Studio/GTABridge.Studio.Tests/TestResults/**/*.trx
+            tools/Designer/GTABridge.Designer.Tests/TestResults/**/*.trx
           if-no-files-found: ignore
 
       - name: Upload Studio
@@ -140,6 +152,13 @@ jobs:
         with:
           name: studio
           path: artifacts/GTABridge.Studio-*.zip
+          if-no-files-found: error
+
+      - name: Upload Designer
+        uses: actions/upload-artifact@v7
+        with:
+          name: designer
+          path: artifacts/GTABridge.Designer-*.zip
           if-no-files-found: error
 
       - name: Upload packages

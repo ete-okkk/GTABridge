@@ -113,10 +113,11 @@ dotnet nuget push artifacts\GTABridge.VC.Templates.1.0.0.nupkg `
 | `GTABridge.VC-<version>.zip` | `GTABridgeLoader.asi` at the root and the `GTABridge\` folder with the full runtime (`GTABridge.dll`, EasyHook, `System.*`, README and licences). **Zero factory mods.** |
 | `GTABridgeLoader.asi` | The loader on its own, for those who already have the folder installed. |
 | `GTABridge.Studio-<version>.zip` | GTABridge Studio at the most recent version of the `.csproj`. |
+| `GTABridge.Designer-<version>.zip` | GTABridge Designer (x86, net48) at the most recent version of its `.csproj`. |
 | `GTABridge.VC.<version>.nupkg` | The SDK's NuGet package. |
 | `GTABridge.VC.Templates.<version>.nupkg` | The `dotnet new` template. |
 
-`release.ps1` builds and attaches the five. `GTABridge.Smoke.net.dll` or any test project from the
+`release.ps1` builds and attaches the six. `GTABridge.Smoke.net.dll` or any test project from the
 root is not uploaded.
 
 **Automatic (with `gh` authenticated):**

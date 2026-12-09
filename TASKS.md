@@ -4,12 +4,14 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
-> published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
+> **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
+> 158 Studio and 102 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release).
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.7 done** (skeleton, project host,
-> design surface, property grid, save to `*.Designer.cs`, event wiring, editing and live preview,
-> 102 tests) and D1.8 (Studio integration and packaging) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.8 done** (skeleton, project host,
+> design surface, property grid, save to `*.Designer.cs`, event wiring, editing, live preview and
+> Studio/packaging integration, 102 tests) and D1.9 (end-to-end edit, save, deploy and in-game check)
+> is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -50,10 +52,10 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0–D1.7 are done**
-> (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid, save, event wiring, editing and
-> live preview, 102 tests green); the next milestone is **D1.8** (Studio *Design* button,
-> `pack-designer.ps1`, release asset and CI).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0–D1.8 are done**
+> (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid, save, event wiring, editing, live
+> preview and Studio/`pack-designer.ps1` integration, 102 designer tests and 158 Studio tests green);
+> the next milestone is **D1.9** (edit, save, deploy and verify in game).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -553,7 +555,18 @@ A form/kit is designable when:
   `Control.Name`, so the preview and the z-order grouping work when a control has no name.
   **102 tests green** (7 new); the gated one builds the real project, previews its form and checks
   that the control count matches the design root.
-- [ ] **D1.8** Studio integration (*Design* button) + `pack-designer.ps1` + release asset + CI.
+- [x] **D1.8** Studio integration (*Design* button) + `pack-designer.ps1` + release asset + CI.
+  **Done on 2026-12-09**: `DesignerLauncher` (Studio Core) finds `GTABridge.Designer.exe` (configured
+  path, next to Studio, a `Designer` folder, the `PATH` or the repository build), lists the project's
+  `*.Designer.cs` (skipping `bin`/`obj`) and starts it detached with
+  `--project … --form … --configuration Debug`. Studio has a **Design** button: with one form it opens
+  straight away, with several a picker asks, and a project without a form gets a clear message.
+  `StudioSettings.DesignerPath` + **Settings > Designer** pin the executable (file or folder), with
+  Spanish/English texts and validation. `pack-designer.ps1` publishes the Release x86 build, drops the
+  symbols, checks the PE header (`0x014C`) and produces `artifacts\GTABridge.Designer-<ver>.zip` with
+  README, LICENSE and THIRD-PARTY. `release.ps1` attaches it to the SDK release and CI builds, tests
+  and packs it (`designer` artifact). **158 Studio tests green** (12 new for the launcher) and the
+  designer suite still 102/102.
 - [ ] **D1.9** End to end: edit `MiUI\MiForm.Designer.cs`, save, `dotnet build -t:Deploy` and verify
   in game (NUM9).
 

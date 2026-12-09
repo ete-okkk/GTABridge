@@ -27,6 +27,8 @@ using the terminal, plus day-to-day work:
 - **Game tab**: deployed `*.net.dll` plugins, enable/disable with `.disabled`, open logs and tail
   the latest `gtabridge-*.log` with `ERROR`/AV and a session summary.
 - **Dev loop**: opens the project's `dev.ps1` in a console (Ctrl+C works).
+- **Design**: opens GTABridge Designer on the project form. The designer is a separate x86 tool
+  shipped as its own zip (`GTABridge.Designer-<version>.zip`).
 - **Change version**: patches the `.csproj`, restores, verifies the resolved version and rolls back
   on failure.
 - **Sample gallery**: when creating a plugin you can start from a minimal, already written
@@ -60,6 +62,8 @@ The editor and breakpoint debugging are out of scope by design.
 5. **Game tab**: review the deployed plugins, enable/disable them and follow the log.
 6. **Dev loop**: opens `dev.ps1` in a console to watch, build and relaunch on save.
 7. **Change version**: pick another `GTABridge.VC` version without editing the `.csproj` by hand.
+8. **Design**: opens the x86 designer on the project's form; save there and back in Studio press
+   **Build** or **Deploy**.
 
 The project list lives in `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. The game folder is read
 from each project's `local.props`.
@@ -71,12 +75,32 @@ from each project's `local.props`.
 `devenv.exe`, `zed.exe`...) to always open with it; **Detect** fills in the installed path and
 `...` lets you choose it by hand.
 
+## Design
+
+**Design** opens [GTABridge Designer](../Designer/README.md) on the selected project without asking
+for a `bin` folder or a configuration. The designer builds the project in `Debug` (the configuration
+Studio uses), resolves the assemblies from the real output and opens the form on a design surface
+with the `UiKit` toolbox; it has **Preview** (`F5`), saves the `*.Designer.cs` and wires events.
+
+- If the project has one `*.Designer.cs`, it opens it; with several, a small dialog asks which one.
+  `bin` and `obj` are ignored. A project with no form gets a clear message.
+- The designer is found next to Studio, in a `Designer` subfolder, on the `PATH` or in the repository
+  build; **Settings > Designer** pins an explicit `GTABridge.Designer.exe`.
+- It is a **separate x86 process** on purpose: the plugins, `GTABridge.dll` and `EasyHook` are
+  marked 32BITREQUIRED, so a 64-bit host could not load them. Download
+  `GTABridge.Designer-<version>.zip` from the same release and extract it next to Studio (or set its
+  path in Settings).
+
+The game is not needed to design. After saving in the designer, **Build/Deploy** in Studio copies the
+new form to the game.
+
 ## Settings: theme, language and updates
 
 In **Settings** you choose the **theme** (light or dark) and the **language** (Spanish or English).
-The theme applies immediately; the language applies when you save, without restarting. Both are
-stored with the project list in `%LOCALAPPDATA%\GTABridge\Studio\projects.json`, so they come back
-on the next start. The **Updates** button checks the latest published `GTABridge.VC` version on
+**Settings > Designer** optionally pins the path to `GTABridge.Designer.exe`; empty means automatic
+detection. The theme applies immediately; the language applies when you save, without restarting.
+Both are stored with the project list in `%LOCALAPPDATA%\GTABridge\Studio\projects.json`, so they come
+back on the next start. The **Updates** button checks the latest published `GTABridge.VC` version on
 nuget.org and offers to open the package page; on startup it checks in the background and, if there
 is a new one, announces it in the status bar.
 
