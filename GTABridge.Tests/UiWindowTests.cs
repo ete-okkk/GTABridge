@@ -75,6 +75,60 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void PositionIsTakenFromTheClientOrigin()
+        {
+            Point point = UiWindow<Form>.ResolvePosition(Client, Window, UiCorner.TopLeft, 24,
+                new Point(50, 60), Point.Empty);
+
+            Assert.Equal(new Point(150, 260), point);
+        }
+
+        [Fact]
+        public void PositionOverridesTheCornerTheMarginAndTheOffset()
+        {
+            Point point = UiWindow<Form>.ResolvePosition(Client, Window, UiCorner.BottomRight, 24,
+                new Point(10, 20), new Point(500, 500));
+
+            Assert.Equal(new Point(110, 220), point);
+        }
+
+        [Fact]
+        public void OffsetShiftsTheCornerAnchor()
+        {
+            Point point = UiWindow<Form>.ResolvePosition(Client, Window, UiCorner.BottomRight, 24,
+                null, new Point(-8, -6));
+
+            Assert.Equal(new Point(568, 620), point);
+        }
+
+        [Fact]
+        public void WithoutPositionOrOffsetTheCornerIsUsed()
+        {
+            Point point = UiWindow<Form>.ResolvePosition(Client, Window, UiCorner.TopLeft, 24,
+                null, Point.Empty);
+
+            Assert.Equal(new Point(124, 224), point);
+        }
+
+        [Fact]
+        public void PositionAndOffsetAreStored()
+        {
+            try
+            {
+                UiWindow<Form>.Position = new Point(12, 34);
+                UiWindow<Form>.Offset = new Point(-5, 6);
+
+                Assert.Equal(new Point(12, 34), UiWindow<Form>.Position.Value);
+                Assert.Equal(new Point(-5, 6), UiWindow<Form>.Offset);
+            }
+            finally
+            {
+                UiWindow<Form>.Position = null;
+                UiWindow<Form>.Offset = Point.Empty;
+            }
+        }
+
+        [Fact]
         public void TheMarginPropertyClampsNegatives()
         {
             try
@@ -94,6 +148,8 @@ namespace GTABridge.Tests
         {
             Assert.Equal(24, UiWindow<Form>.Margin);
             Assert.Equal(UiCorner.TopLeft, UiWindow<Form>.Corner);
+            Assert.Null(UiWindow<Form>.Position);
+            Assert.Equal(Point.Empty, UiWindow<Form>.Offset);
             Assert.False(UiWindow<Form>.ClickThrough);
             Assert.True(UiWindow<Form>.ControlPlayer);
             Assert.False(UiWindow<Form>.IsOpen);

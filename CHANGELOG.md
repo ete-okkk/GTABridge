@@ -15,7 +15,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   (and it follows the game window when it moves), `UiMode` plus `SET_PLAYER_CONTROL` while it is
   open with the restore on every exit path (close, death, arrest, load, back to the frontend), and a
   two-way bridge (`Post` to the window thread, `RunInGame` to the game thread). `ClickThrough`
-  turns it into a click-through HUD. 10 new tests for the placement and the configuration.
+  turns it into a click-through HUD. 15 new tests for the placement and the configuration.
+- **`UiWindow<TForm>.Position` and `.Offset`**: an exact point inside the game's client area in
+  client pixels (`Position`, which wins over the corner, the margin and the offset) and a
+  displacement from the chosen corner (`Offset`). Both are re-applied on each open and keep
+  following the game window. 5 new tests.
 - **`examples/UiMenu/`**: a complete WinForms menu over the game (`UI/MenuForm.cs` +
   `UI/MenuForm.Designer.cs` designed in Visual Studio, three calls to `UiWindow<TForm>`), built by
   CI. The plugin only reads the state on the game thread, paints it with `Post` and queues every
@@ -33,7 +37,7 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   The helper now emits a small subclass of the form at runtime with the style in `CreateParams`
   and `ShowWithoutActivation`, so the mod keeps a plain `Form` (the designer is untouched) and the
   window never activates, not even the first time. A sealed form falls back to the previous
-  behaviour with a warning. 4 new tests (201 in total).
+  behaviour with a warning. 4 new tests (206 in total).
 
 ## [1.0.5] - 2026-12-07
 

@@ -787,7 +787,9 @@ private void money_Click(object sender, EventArgs e)
 
 - `Tick()` se llama cada frame desde `OnTick`; la sobrecarga recibe la tecla que la abre y cierra.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` y `Shutdown` la controlan por código.
-- `Margin` y `Corner` (`UiCorner`) la colocan, y acompaña a la ventana del juego cuando se mueve.
+- `Margin` y `Corner` (`UiCorner`) la colocan; `Position` fija un punto exacto en píxeles del área
+  cliente (manda sobre esquina, margen y `Offset`) y `Offset` desplaza la esquina elegida. En los
+  dos casos acompaña a la ventana del juego cuando se mueve.
 - `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
   juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
 - `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.

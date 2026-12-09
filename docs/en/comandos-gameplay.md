@@ -785,7 +785,9 @@ private void money_Click(object sender, EventArgs e)
 
 - `Tick()` must be called every frame from `OnTick`; the overload takes the toggle key.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` and `Shutdown` control it programmatically.
-- `Margin` and `Corner` (`UiCorner`) place it, and it follows the game window when it moves.
+- `Margin` and `Corner` (`UiCorner`) place it; `Position` sets an exact point in client pixels
+  (it wins over the corner, the margin and `Offset`) and `Offset` shifts the chosen corner. Either
+  way it follows the game window when it moves.
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
 - `ControlPlayer` (true by default) removes the player control while the window is open.

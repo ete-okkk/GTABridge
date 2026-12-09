@@ -93,6 +93,8 @@ namespace GTABridge.Gameplay
         // it before the first open (a change while the window is open applies the next time).
         private static int _margin = 24;
         private static UiCorner _corner = UiCorner.TopLeft;
+        private static Point? _position;
+        private static Point _offset;
         private static bool _clickThrough;
         private static bool _controlPlayer = true;
 
@@ -137,6 +139,29 @@ namespace GTABridge.Gameplay
         {
             get { return _corner; }
             set { _corner = value; }
+        }
+
+        /// <summary>
+        /// Exact position of the window inside the game's client area, in client pixels
+        /// (the top-left of the client area is <c>0, 0</c>). When set it overrides
+        /// <see cref="Corner"/>, <see cref="Margin"/> and <see cref="Offset"/>.
+        /// Null by default: the window uses the corner and the margin.
+        /// </summary>
+        public static Point? Position
+        {
+            get { return _position; }
+            set { _position = value; }
+        }
+
+        /// <summary>
+        /// Pixels added to the position chosen by <see cref="Corner"/> and
+        /// <see cref="Margin"/>: negative moves it left/up, positive right/down. It is
+        /// ignored when <see cref="Position"/> is set. Zero by default.
+        /// </summary>
+        public static Point Offset
+        {
+            get { return _offset; }
+            set { _offset = value; }
         }
 
         /// <summary>
@@ -454,7 +479,8 @@ namespace GTABridge.Gameplay
                 if (!form.Visible)
                 {
                     // Fresh open: anchor to the configured corner of the game's client area.
-                    form.Location = CornerPosition(ClientRect(), form.Size, _corner, _margin);
+                    form.Location = ResolvePosition(ClientRect(), form.Size, _corner, _margin,
+                        _position, _offset);
                     form.Show();
                     _lastClientX = _clientX;
                     _lastClientY = _clientY;
@@ -564,6 +590,25 @@ namespace GTABridge.Gameplay
                 y = client.Y + margin;
 
             return new Point(x, y);
+        }
+
+        /// <summary>
+        /// Position of the window inside the client area: an exact <paramref name="position"/>
+        /// when it is set, otherwise the corner anchor plus the optional offset. Pure, so it
+        /// can be tested outside the game.
+        /// </summary>
+        internal static Point ResolvePosition(Rectangle client, Size size, UiCorner corner,
+            int margin, Point? position, Point offset)
+        {
+            if (position.HasValue)
+            {
+                return new Point(
+                    client.X + position.Value.X,
+                    client.Y + position.Value.Y);
+            }
+
+            Point anchor = CornerPosition(client, size, corner, margin);
+            return new Point(anchor.X + offset.X, anchor.Y + offset.Y);
         }
 
         /// <summary>Client area of the game window, in screen coordinates (game thread).</summary>

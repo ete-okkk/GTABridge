@@ -165972,6 +165972,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "Offset",
+     "type": "Point",
+     "accessors": "get; set;",
+     "sig": "public static Point Offset { get; set; }",
+     "isStatic": true,
+     "summary": "Pixels added to the position chosen by and : negative moves it left/up, positive right/down. It is ignored when is set. Zero by default.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Open",
      "returns": "void",
@@ -165980,6 +165991,17 @@
      "isStatic": true,
      "summary": "Opens the window (no-op in the frontend, while loading or if already open).",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "Point?",
+     "accessors": "get; set;",
+     "sig": "public static Point? Position { get; set; }",
+     "isStatic": true,
+     "summary": "Exact position of the window inside the game's client area, in client pixels (the top-left of the client area is 0, 0 ). When set it overrides , and . Null by default: the window uses the corner and the margin.",
+     "valueDoc": "",
      "note": ""
     },
     {
