@@ -64,6 +64,30 @@ Two practical notes:
 - `TopMost`, `ShowInTaskbar` and `StartPosition` are set in the designer to what `UiWindow` applies
   at runtime, so the property grid does not disagree with the game.
 
+### Selecting the overlapping pages
+
+The two panels (`pagePlayer`, `pageWorld`) share the same rectangle and the designer ignores
+`Visible`, so both are drawn on top of each other and the last one (Mundo) covers the other. That
+is normal, not a bug.
+
+- **Properties** (the grid icon at the top of the window, not the lightning bolt): every value of
+  the selected control. The dropdown above it lists all the controls, including the hidden page.
+- **Document Outline** (`View > Other Windows > Document Outline` in Visual Studio): the tree of
+  controls, the quickest way to select `pagePlayer` / `pageWorld` and their buttons.
+
+### Run it without the game
+
+`examples/UiMenu.Preview` is a tiny WinExe that opens `MenuForm` on its own:
+
+```powershell
+dotnet run --project examples\UiMenu.Preview\UiMenu.Preview.csproj
+```
+
+Tabs, colours, fonts and hover work. The buttons only queue their action
+(`UiWindow.RunInGame`) and nothing runs it, and the status line keeps the placeholder: the real
+values come from the game when the plugin is running. In Visual Studio, open
+`examples/UiMenu.Preview/Program.cs` and press **F5**.
+
 ## How the two directions are used here
 
 ```csharp

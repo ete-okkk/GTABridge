@@ -41,6 +41,10 @@ jobs:
       - name: Build WinForms example
         run: dotnet build examples\UiMenu\UiMenu.csproj -c Release --nologo -warnaserror
 
+      # Design runner for that example (opens the form outside the game).
+      - name: Build WinForms example preview
+        run: dotnet build examples\UiMenu.Preview\UiMenu.Preview.csproj -c Release --nologo -warnaserror
+
       # The tests that need gta-vc.exe (fingerprint, function bytes) skip
       # themselves when no game is installed: there is none on the runner.
       - name: Test

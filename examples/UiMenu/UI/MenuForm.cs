@@ -142,6 +142,11 @@ namespace UiMenu
             UiWindow<MenuForm>.RequestClose();
         }
 
+        private void Status_Click(object sender, System.EventArgs e)
+        {
+
+        }
+
         #endregion
     }
 }

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runner de diseño: abre MenuForm fuera del juego para probar las pestañas, los colores y
+    los botones sin cargar una partida (los clics sólo encolan acciones, no las ejecutan).
+
+    No es un mod: no lleva *.net.dll ni se despliega. Se abre con F5 en Visual Studio.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>UiMenu.Preview</RootNamespace>
+    <AssemblyName>UiMenu.Preview</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UiMenu\UiMenu.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+</Project>

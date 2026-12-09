@@ -23,6 +23,11 @@
     <!-- El loader solo carga *.net.dll. -->
     <AssemblyName>UiMenu.net</AssemblyName>
     <GTABridgeDeploy>true</GTABridgeDeploy>
+
+    <!-- Salida plana (bin\Debug\ en vez de bin\Debug\net48\): el diseñador de VS resuelve
+         los ensamblados desde esa carpeta y, si no coincide, cae a las fuentes por defecto. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
