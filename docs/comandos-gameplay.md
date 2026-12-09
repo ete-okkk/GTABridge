@@ -798,6 +798,11 @@ private void money_Click(object sender, EventArgs e)
 Hay un ejemplo completo en `examples/UiMenu/`: el formulario (`UI/MenuForm.cs` +
 `UI/MenuForm.Designer.cs`) se diseña en Visual Studio y el plugin son tres llamadas.
 
+El diseñador es **opcional**: un `Form` es una clase que agrega sus controles en el constructor y el
+diseñador sólo genera ese código. También se puede escribir a mano, en un solo `MenuForm.cs` sin
+`.Designer.cs`, en cualquier editor; `examples/UiMenu.Preview` lo abre fuera del juego para probar
+pestañas y clics sin cargar una partida.
+
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 
 | En Sanny | Aquí |

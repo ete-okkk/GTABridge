@@ -237,6 +237,10 @@ inside the game, <code>UiWindow&lt;TForm&gt;</code> hosts a normal <code>Form</c
 STA thread, <code>WS_EX_NOACTIVATE</code> so a click never takes the focus from the game, the position
 anchored to the game's client area, <code>UiMode</code> and the player control while it is open, and the
 restore on death, arrest, load or back to the frontend. The mod only writes the form and three calls.</p>
+<p>The designer is optional: a <code>Form</code> is a class that adds its controls in the constructor,
+so the form can also be written by hand in a single file, with no <code>.Designer.cs</code>, in any
+editor. <code>examples/UiMenu.Preview</code> opens it outside the game to test tabs and clicks without
+loading a save.</p>
 ${Docs.csharp`
 public void OnTick()
 {

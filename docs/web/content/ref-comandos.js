@@ -256,6 +256,10 @@ private void heal_Click(object sender, EventArgs e)
 <p><code>ClickThrough = true</code> la convierte en HUD: cada clic va al juego y el jugador conserva el
 control. No se ve sobre fullscreen exclusivo, igual que la consola. Hay un ejemplo completo (el
 formulario diseñado en Visual Studio y el plugin de tres llamadas) en <code>examples/UiMenu/</code>.</p>
+<p>El diseñador es opcional: un <code>Form</code> es una clase que agrega sus controles en el
+constructor, así que el formulario también se puede escribir a mano en un solo archivo, sin
+<code>.Designer.cs</code>, en cualquier editor. <code>examples/UiMenu.Preview</code> lo abre fuera del
+juego para probar pestañas y clics sin cargar una partida.</p>
 
 <h2>Estado: Generated, Ported, Verified</h2>
 <ul>

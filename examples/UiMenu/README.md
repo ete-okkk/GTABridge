@@ -88,6 +88,34 @@ Tabs, colours, fonts and hover work. The buttons only queue their action
 values come from the game when the plugin is running. In Visual Studio, open
 `examples/UiMenu.Preview/Program.cs` and press **F5**.
 
+### The designer is optional
+
+A form is a class that adds its controls in the constructor; the Windows Forms designer only
+generates that code. The whole form can be written by hand, in a single file with no `.Designer.cs`
+and no `.resx`, and edited in any text editor:
+
+```csharp
+public class MenuForm : Form
+{
+    public MenuForm()
+    {
+        Text = "menu";
+        ClientSize = new Size(340, 270);
+        DoubleBuffered = true;
+
+        Controls.Add(new Label
+        {
+            Text = "NUM7 opens and closes",
+            Location = new Point(14, 14),
+            AutoSize = true
+        });
+    }
+}
+```
+
+`examples/UiMenu` keeps the split (`MenuForm.cs` + `MenuForm.Designer.cs`) because it is meant to be
+opened in Visual Studio; neither shape is better for the SDK. `UiMenu.Preview` works with both.
+
 ## How the two directions are used here
 
 ```csharp
