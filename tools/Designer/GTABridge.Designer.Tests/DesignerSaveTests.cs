@@ -188,6 +188,32 @@ namespace GTABridge.Designer.Tests
             }
         }
 
+        [Fact]
+        public void EventLine_IsPreservedOnASaveAndRemovedWithItsControl()
+        {
+            string sample = Sample.Replace(
+                "            this.ok.Text = \"OK\";\n",
+                "            this.ok.Text = \"OK\";\n" +
+                "            this.ok.Click += new System.EventHandler(this.ok_Click);\n");
+
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                // The event line is not a property: an untouched save must keep it as is.
+                Assert.Equal(sample, DesignerWriter.Write(form, before, sample));
+
+                Button ok = form.Controls.OfType<Button>().Single();
+                form.Controls.Remove(ok);
+
+                string updated = DesignerWriter.Write(form, before, sample);
+
+                Assert.DoesNotContain("this.ok.Click", updated);
+                Assert.DoesNotContain("ok_Click", updated);
+                Assert.Contains("this.caption.Text = \"Caption\";", updated);
+            }
+        }
+
         private static Form CreateForm()
         {
             Form form = new Form

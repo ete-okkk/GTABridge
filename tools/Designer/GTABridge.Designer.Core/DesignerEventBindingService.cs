@@ -3,7 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.Design;
+using System.Linq;
 using System.Reflection;
+using System.Windows.Forms;
 
 namespace GTABridge.Designer.Core
 {
@@ -20,8 +22,10 @@ namespace GTABridge.Designer.Core
     /// <para>
     /// Reading the attached handler is done by reflection because the form is loaded as a
     /// compiled type, not from source: direct event fields (the C# default) and the WinForms
-    /// <see cref="EventHandlerList"/> keys are both covered. Writing a handler name only records
-    /// it for now; creating the method and the <c>+=</c> line is milestone D1.5.
+    /// <see cref="EventHandlerList"/> keys are both covered. Writing a handler name writes the
+    /// method and the <c>+=</c> line when a source is attached (see
+    /// <see cref="DesignerEventWiring"/>); without a source the change stays pending until
+    /// <see cref="FlushPending"/> runs.
     /// </para>
     /// </remarks>
     public sealed class DesignerEventBindingService : IEventBindingService
@@ -29,6 +33,9 @@ namespace GTABridge.Designer.Core
         private readonly IServiceProvider _provider;
         private readonly Dictionary<IComponent, Dictionary<string, string>> _names =
             new Dictionary<IComponent, Dictionary<string, string>>();
+        private readonly Dictionary<string, DesignerEventBinding> _pending =
+            new Dictionary<string, DesignerEventBinding>(StringComparer.Ordinal);
+        private DesignerEventWiring _wiring;
 
         /// <summary>Creates the service on top of <paramref name="provider"/> (the design surface).</summary>
         public DesignerEventBindingService(IServiceProvider provider)
@@ -42,9 +49,64 @@ namespace GTABridge.Designer.Core
         /// <summary>Raised when an event is bound or unbound through the property grid.</summary>
         public event EventHandler Changed;
 
+        /// <summary>Raised after a binding was written to the source files.</summary>
+        public event EventHandler<DesignerEventBindingEventArgs> Applied;
+
+        /// <summary>The source files the bindings are written to, or <c>null</c> before attaching.</summary>
+        public DesignerEventWiring Wiring
+        {
+            get { return _wiring; }
+        }
+
+        /// <summary>Why the last immediate write failed, or <c>null</c> when it worked.</summary>
+        public Exception LastError { get; private set; }
+
+        /// <summary>
+        /// Attaches the <c>*.Designer.cs</c> and its code-behind. From then on a new handler is
+        /// written as soon as it is picked, like Visual Studio does; without a source the change
+        /// stays in memory and is marked as modified.
+        /// </summary>
+        /// <exception cref="DesignerException">The designer file is missing or has no class.</exception>
+        public void AttachSource(string designerPath)
+        {
+            _wiring = new DesignerEventWiring(designerPath);
+        }
+
+        /// <summary>
+        /// Writes the bindings that could not be written when they were picked (no source attached,
+        /// or a control that had not been saved yet).
+        /// </summary>
+        /// <exception cref="DesignerException">A pending binding still cannot be written.</exception>
+        public void FlushPending()
+        {
+            if (_pending.Count == 0)
+                return;
+
+            if (_wiring == null)
+                throw new DesignerException(
+                    "There are event handlers to write, but no .Designer.cs is attached.");
+
+            foreach (DesignerEventBinding binding in _pending.Values.ToList())
+            {
+                try
+                {
+                    _wiring.Apply(binding);
+                }
+                catch (Exception ex)
+                {
+                    LastError = ex;
+                    throw;
+                }
+
+                _pending.Remove(binding.Key);
+            }
+
+            LastError = null;
+        }
+
         /// <summary>
         /// Returns the handler name attached to <paramref name="e"/> on <paramref name="component"/>,
-        /// or <c>null</c> when the event is not wired.
+        /// or <c>null</c>/an empty string when the event is not wired.
         /// </summary>
         public string GetHandlerName(IComponent component, EventDescriptor e)
         {
@@ -54,14 +116,15 @@ namespace GTABridge.Designer.Core
             string recorded;
             Dictionary<string, string> perComponent;
             if (_names.TryGetValue(component, out perComponent) && perComponent.TryGetValue(e.Name, out recorded))
-                return recorded;
+                return recorded; // may be empty: the user unbound the event
 
             return FindCompiledHandler(component, e);
         }
 
         /// <summary>
-        /// Records <paramref name="handlerName"/> for <paramref name="e"/> (an empty name unbinds it)
-        /// and notifies the change service so the document is marked as modified.
+        /// Records <paramref name="handlerName"/> for <paramref name="e"/> (an empty name unbinds it).
+        /// When a source is attached the files are written at once; otherwise the change stays
+        /// pending and marks the document as modified until <see cref="FlushPending"/> runs.
         /// </summary>
         public void SetHandlerName(IComponent component, EventDescriptor e, string handlerName)
         {
@@ -72,29 +135,62 @@ namespace GTABridge.Designer.Core
             if (string.Equals(oldName, handlerName, StringComparison.Ordinal))
                 return;
 
-            if (string.IsNullOrEmpty(handlerName))
+            Dictionary<string, string> perComponent;
+            if (!_names.TryGetValue(component, out perComponent))
             {
-                Dictionary<string, string> perComponent;
-                if (_names.TryGetValue(component, out perComponent))
-                {
-                    perComponent.Remove(e.Name);
-                    if (perComponent.Count == 0)
-                        _names.Remove(component);
-                }
-            }
-            else
-            {
-                Dictionary<string, string> perComponent;
-                if (!_names.TryGetValue(component, out perComponent))
-                {
-                    perComponent = new Dictionary<string, string>(StringComparer.Ordinal);
-                    _names.Add(component, perComponent);
-                }
-
-                perComponent[e.Name] = handlerName;
+                perComponent = new Dictionary<string, string>(StringComparer.Ordinal);
+                _names.Add(component, perComponent);
             }
 
-            NotifyChanged(component, e, oldName, handlerName);
+            // An explicit empty string is different from "no override": it means the user cleared
+            // the event, so GetHandlerName must not fall back to the compiled handler again.
+            perComponent[e.Name] = handlerName ?? string.Empty;
+
+            DesignerEventBinding binding = CreateBinding(component, e, handlerName ?? string.Empty);
+            if (TryApply(binding))
+            {
+                _pending.Remove(binding.Key);
+                LastError = null;
+
+                EventHandler<DesignerEventBindingEventArgs> applied = Applied;
+                if (applied != null)
+                    applied(this, new DesignerEventBindingEventArgs(binding));
+
+                // The files are already on disk: this is not an unsaved change.
+                return;
+            }
+
+            _pending[binding.Key] = binding;
+            NotifyChanged(component, e, oldName, handlerName ?? string.Empty);
+        }
+
+        /// <summary>
+        /// Every handler currently wired in the form, in container order. Useful to report what
+        /// the save path will write and to test the discovery of compiled handlers.
+        /// </summary>
+        public IReadOnlyList<DesignerEventBinding> GetBindings()
+        {
+            List<DesignerEventBinding> bindings = new List<DesignerEventBinding>();
+            IDesignerHost host = GetService<IDesignerHost>();
+            if (host == null || host.Container == null)
+                return bindings;
+
+            foreach (IComponent component in host.Container.Components)
+            {
+                if (component == null)
+                    continue;
+
+                bool isRoot = ReferenceEquals(host.RootComponent, component);
+                string name = isRoot && _wiring != null ? _wiring.ClassName : ComponentName(component);
+                foreach (EventDescriptor e in TypeDescriptor.GetEvents(component))
+                {
+                    string handler = GetHandlerName(component, e);
+                    if (!string.IsNullOrEmpty(handler))
+                        bindings.Add(new DesignerEventBinding(name, e.Name, handler, e.EventType, isRoot));
+                }
+            }
+
+            return bindings;
         }
 
         // ---- IEventBindingService -------------------------------------------------------
@@ -102,14 +198,7 @@ namespace GTABridge.Designer.Core
         /// <summary>Suggests <c>control_Event</c> and appends a number when it is already taken.</summary>
         public string CreateUniqueMethodName(IComponent component, EventDescriptor e)
         {
-            string owner = "control";
-            if (component != null)
-            {
-                owner = component.Site != null && !string.IsNullOrEmpty(component.Site.Name)
-                    ? component.Site.Name
-                    : component.GetType().Name;
-            }
-
+            string owner = component == null ? "control" : ComponentName(component);
             string baseName = ToIdentifier(owner) + "_" + ToIdentifier(e == null ? "Event" : e.Name);
             string name = baseName;
             int suffix = 1;
@@ -189,22 +278,43 @@ namespace GTABridge.Designer.Core
             return e == null ? null : new EventPropertyDescriptor(e, this);
         }
 
-        /// <summary>Opening the source file is D1.5; until then the grid stays in place.</summary>
+        /// <summary>Opens the code-behind of the form at the top.</summary>
         public bool ShowCode()
         {
-            return false;
+            return _wiring != null && _wiring.OpenFile(0);
         }
 
-        /// <summary>Opening the source file is D1.5; until then the grid stays in place.</summary>
+        /// <summary>Opens the code-behind of the form at <paramref name="lineNumber"/> (1-based).</summary>
         public bool ShowCode(int lineNumber)
         {
-            return false;
+            return _wiring != null && _wiring.OpenFile(lineNumber);
         }
 
-        /// <summary>Opening the source file is D1.5; until then the grid stays in place.</summary>
+        /// <summary>
+        /// Opens the code-behind at the handler of <paramref name="e"/>. When the event is not
+        /// wired yet, nothing is opened; the grid first creates a name with
+        /// <see cref="CreateUniqueMethodName"/>.
+        /// </summary>
         public bool ShowCode(IComponent component, EventDescriptor e)
         {
-            return false;
+            if (component == null || e == null || _wiring == null)
+                return false;
+
+            string handler = GetHandlerName(component, e);
+            if (string.IsNullOrEmpty(handler))
+                return false;
+
+            try
+            {
+                DesignerEventBinding binding = CreateBinding(component, e, handler);
+                _wiring.EnsureHandler(binding);
+                return _wiring.OpenHandler(handler);
+            }
+            catch (Exception ex)
+            {
+                LastError = ex;
+                return false;
+            }
         }
 
         // ---- Handler discovery ----------------------------------------------------------
@@ -339,6 +449,47 @@ namespace GTABridge.Designer.Core
             }
 
             return false;
+        }
+
+        private DesignerEventBinding CreateBinding(IComponent component, EventDescriptor e, string handlerName)
+        {
+            IDesignerHost host = GetService<IDesignerHost>();
+            bool isRoot = host != null && ReferenceEquals(host.RootComponent, component);
+
+            // A form event is 'this.Load', not 'this.form.Load': the class name is what the
+            // designer file uses as the block header for the root.
+            string name = isRoot && _wiring != null ? _wiring.ClassName : ComponentName(component);
+            return new DesignerEventBinding(name, e.Name, handlerName, e.EventType, isRoot);
+        }
+
+        private static string ComponentName(IComponent component)
+        {
+            Control control = component as Control;
+            if (control != null && !string.IsNullOrEmpty(control.Name))
+                return control.Name;
+            if (component.Site != null && !string.IsNullOrEmpty(component.Site.Name))
+                return component.Site.Name;
+
+            return component.GetType().Name;
+        }
+
+        private bool TryApply(DesignerEventBinding binding)
+        {
+            if (_wiring == null)
+                return false;
+
+            try
+            {
+                _wiring.Apply(binding);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // A missing code-behind or a control that is not in the file yet: keep the change
+                // pending so Save can retry it and report the reason.
+                LastError = ex;
+                return false;
+            }
         }
 
         private void NotifyChanged(IComponent component, EventDescriptor e, string oldValue, string newValue)

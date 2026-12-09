@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -97,37 +95,7 @@ namespace GTABridge.Designer.Core
         /// <summary>Applies <see cref="Write"/> and saves the file, keeping its encoding.</summary>
         public static void Save(Control root, DesignerSnapshot before, string path)
         {
-            if (string.IsNullOrWhiteSpace(path))
-                throw new DesignerException("No destination file was given.");
-
-            string full;
-            try
-            {
-                full = Path.GetFullPath(path);
-            }
-            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException)
-            {
-                throw new DesignerException("Invalid designer file path: " + path, ex);
-            }
-
-            if (!File.Exists(full))
-                throw new DesignerException("The designer file does not exist: " + full);
-
-            byte[] bytes = File.ReadAllBytes(full);
-            int preamble;
-            Encoding encoding = DetectEncoding(bytes, out preamble);
-            string text = encoding.GetString(bytes, preamble, bytes.Length - preamble);
-
-            string updated = Write(root, before, text);
-            if (string.Equals(updated, text, StringComparison.Ordinal))
-                return;
-
-            byte[] body = encoding.GetBytes(updated);
-            byte[] head = encoding.GetPreamble();
-            byte[] output = new byte[head.Length + body.Length];
-            Buffer.BlockCopy(head, 0, output, 0, head.Length);
-            Buffer.BlockCopy(body, 0, output, head.Length, body.Length);
-            File.WriteAllBytes(full, output);
+            DesignerFile.Update(path, text => Write(root, before, text));
         }
 
         private static string Rename(string text, string oldName, string newName)
@@ -278,6 +246,7 @@ namespace GTABridge.Designer.Core
 
             DesignerStatement last = source.Statements
                 .Where(statement => !statement.IsComment &&
+                                    !statement.IsEvent &&
                                     !string.IsNullOrEmpty(statement.ComponentName) &&
                                     string.IsNullOrEmpty(statement.MemberName) &&
                                     statement.Text.IndexOf("new ", StringComparison.Ordinal) >= 0)
@@ -296,6 +265,7 @@ namespace GTABridge.Designer.Core
 
             DesignerStatement last = source.Statements
                 .Where(statement => !statement.IsComment &&
+                                    !statement.IsEvent &&
                                     !string.IsNullOrEmpty(statement.ComponentName) &&
                                     string.IsNullOrEmpty(statement.MemberName) &&
                                     statement.Text.IndexOf("new ", StringComparison.Ordinal) >= 0)
@@ -499,30 +469,6 @@ namespace GTABridge.Designer.Core
         private static string NewLine(DesignerSource source)
         {
             return source.Text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
-        }
-
-        private static Encoding DetectEncoding(byte[] bytes, out int preamble)
-        {
-            if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
-            {
-                preamble = 3;
-                return new UTF8Encoding(true);
-            }
-
-            if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
-            {
-                preamble = 2;
-                return new UnicodeEncoding(false, true);
-            }
-
-            if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
-            {
-                preamble = 2;
-                return new UnicodeEncoding(true, true);
-            }
-
-            preamble = 0;
-            return new UTF8Encoding(false);
         }
     }
 }

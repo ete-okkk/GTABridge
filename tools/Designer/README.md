@@ -4,14 +4,15 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 (D1.0–D1.4).** The command line, the window, the project host, the design
-> surface, the property grid and the save path work: the project is built, its assemblies are
-> resolved from the output, the compiled form opens on a `DesignSurface` with the `UiKit`
-> toolbox, the grid edits properties (`Style`, `Items`) and shows the events tab with the
-> handlers already wired, and **Save** writes the changes back to the `*.Designer.cs` without
-> reformatting the rest of the file. A form that is not edited is byte-for-byte the same after a
-> save. Event wiring (D1.5) is the next step. The plan, the diagnosis of the previous designer and
-> the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> **Status: 0.1.0 (D1.0–D1.5).** The command line, the window, the project host, the design
+> surface, the property grid, the save path and event wiring work: the project is built, its
+> assemblies are resolved from the output, the compiled form opens on a `DesignSurface` with the
+> `UiKit` toolbox, the grid edits properties (`Style`, `Items`) and shows the events tab with the
+> handlers already wired, **Save** writes the changes back to the `*.Designer.cs` without
+> reformatting the rest of the file, and double-clicking an event writes the handler method to the
+> `*.cs` and the `+=` line to the designer. A form that is not edited is byte-for-byte the same after
+> a save. Editing (D1.6) is the next step. The plan, the diagnosis of the previous designer and the
+> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -102,8 +103,10 @@ the surface container.
   already attached. The service reads both WinForms `EventHandlerList` keys (`EventClick`,
   `EVENT_SELECTEDINDEXCHANGED`, …) and the direct event field C# generates for a normal
   `public event EventHandler Foo;` (the way `UiKit` declares them).
-- Editing an event name records it in memory and marks the document as modified. Creating the
-  method and the `+=` line in the source is D1.5.
+- Editing an event name records it and writes it immediately: the handler method goes to the
+  code-behind `*.cs` and the `+=` line to the `*.Designer.cs` (see [Event wiring](#event-wiring)).
+- Double-clicking an event row creates a unique handler when the event has none and opens the
+  code-behind at the method.
 
 `DesignHost` subscribes to `IComponentChangeService` (`ComponentChanged`, `ComponentAdded`,
 `ComponentRemoved`, `ComponentRename`) and exposes `IsModified`, `Modified` and `MarkSaved`; the
@@ -137,7 +140,37 @@ Numbers use the invariant culture: a Spanish machine writes `1.5F`, not `1,5F`.
 `button1`, …); the design surface loaded from a type does not provide one.
 
 Limits of D1.4: images, icons, cursors and other resources are not written (they need a `.resx`,
-which comes later); an event handler is still D1.5.
+which comes later).
+
+## Event wiring
+
+The events tab shows the handler the compiled form already attached. Choosing another name (or
+double-clicking a row with no handler) writes both files at once:
+
+1. `DesignerCodeFile` inserts the method before the closing brace of the partial class, with the
+   signature of the delegate's `Invoke` and the indentation of the first member. `EventHandler`
+   becomes `private void ok_Click(object sender, System.EventArgs e)`; `MouseEventHandler` uses its
+   own `MouseEventArgs`; a generic delegate is expanded. An existing method with that name is left
+   alone.
+2. `DesignerEventWriter` adds `this.ok.Click += new System.EventHandler(this.ok_Click);` after the
+   last property of the control block (the WinForms order). A form event is `this.Load += …`, not
+   `this.form.Load += …`. Changing the name replaces it in place; clearing the event removes the
+   line and keeps the method, as Visual Studio does.
+
+`DesignerFile` reads and writes both files with their encoding, BOM and line endings, and does not
+touch a file whose text did not change. The handler is written first, so a `+=` line never points at
+a method that is not there.
+
+The events tab uses `EventHandlerNameConverter` to offer the methods of the form whose signature
+matches the event; the value is still a string, so a new name can be typed. The rows are painted by
+the internal `PropertyGridView`, which is the control that receives the double click (the
+`PropertyGrid` does not forward it), so `DesignerPropertyGrid` hooks both. `ShowCode` opens the
+code-behind at the method with the shell association and falls back to Notepad.
+
+If the control is not in the `.Designer.cs` yet (added from the toolbox and not saved), the binding
+stays pending and `Save` writes it after the control. Wiring an event that the constructor already
+attaches in hand-written code adds a second `+=`; remove the hand-written one if the designer takes
+over. Those are the D1.5 limits.
 
 ## Tests
 
@@ -152,8 +185,9 @@ dotnet test tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csp
 The real-project tests skip themselves when `GTABRIDGE_DESIGNER_PROJECT` is not set: CI has no
 plugin to build. They check that the form loads, that the toolbox adds a `UiKit` control, that a
 real `UiKit` control exposes `Items` with the string collection editor, that **saving the real form
-without edits leaves its file identical**, that a changed property is written to a copy of it and
-that a control added from the toolbox is written to another copy. The suite has **64 tests** and
+without edits leaves its file identical**, that a changed property is written to a copy of it, that a
+control added from the toolbox is written to another copy and that `btnClose.Click` is replaced in
+another copy (designer line and handler method). The suite has **81 tests** and
 runs its design sessions sequentially: WinForms and the design surface keep process-wide state
 (`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
 
@@ -162,7 +196,8 @@ runs its design sessions sequentially: WinForms and the design surface keep proc
 ```
 tools/Designer/
 ├── GTABridge.Designer.Core/    net48, x86: command line, project host, resolver, design host, toolbox,
-│                              property grid, event binding, snapshot, source scanner and writer
+│                              property grid, event binding/wiring, snapshot, source scanner, writer
+│                              and code-behind method writer
 ├── GTABridge.Designer/         net48, x86, WinForms: the window (GTABridge.Designer.exe)
 └── GTABridge.Designer.Tests/   net48, x86: xUnit
 ```

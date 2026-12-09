@@ -87,7 +87,7 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
-        public void EventBinding_SettingANameMarksTheDocumentAndResettingRestoresTheCompiledHandler()
+        public void EventBinding_SettingANameMarksTheDocumentAndResettingClearsIt()
         {
             OnSta(() =>
             {
@@ -107,9 +107,12 @@ namespace GTABridge.Designer.Tests
                     Assert.True(host.IsModified);
                     Assert.Equal(1, modified);
 
+                    // An empty name unbinds the event; it does not fall back to the compiled
+                    // handler, because the save path has to remove the += line.
                     property.ResetValue(button);
 
-                    Assert.Equal("ok_Click", property.GetValue(button));
+                    Assert.Equal(string.Empty, property.GetValue(button));
+                    Assert.False(property.CanResetValue(button));
                     Assert.True(host.IsModified);
 
                     host.MarkSaved();
@@ -234,6 +237,86 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void PropertyGrid_WireSelectedEvent_CreatesAHandlerForTheEventRow()
+        {
+            OnSta(() =>
+            {
+                using (DesignHost host = new DesignHost())
+                using (Form window = new Form())
+                using (PropertyGrid grid = new PropertyGrid())
+                {
+                    window.Controls.Add(grid);
+                    grid.Dock = DockStyle.Fill;
+                    window.Show();
+
+                    host.Load(FakePluginAssembly.Form);
+                    Button button = Find<Button>(host);
+
+                    using (DesignerPropertyGrid binder = new DesignerPropertyGrid(grid, host))
+                    {
+                        host.Selection.SetSelectedComponents(new object[] { button });
+
+                        // The events tab is the second toolbar button.
+                        FieldInfo buttonsField = typeof(PropertyGrid).GetField("viewTabButtons",
+                            BindingFlags.Instance | BindingFlags.NonPublic);
+                        ToolStripButton[] buttons = buttonsField == null
+                            ? null
+                            : buttonsField.GetValue(grid) as ToolStripButton[];
+                        Assert.NotNull(buttons);
+                        Assert.True(buttons.Length >= 2);
+                        buttons[1].PerformClick();
+
+                        GridItem clickItem = FindEventItem(grid, "MouseDown");
+                        Assert.True(clickItem != null, Describe(grid) + "\n" + DescribeButtons(buttons));                        grid.SelectedGridItem = clickItem;
+
+                        EventDescriptor click = TypeDescriptor.GetEvents(button)["MouseDown"];
+                        string before = host.Events.GetHandlerName(button, click);
+                        Assert.True(string.IsNullOrEmpty(before));
+
+                        // The row is painted by an internal PropertyGridView child; raise its
+                        // MouseDoubleClick the way the real mouse does.
+                        Control view = grid.Controls.Cast<Control>()
+                            .First(control => control.GetType().Name == "PropertyGridView");
+                        MethodInfo onDoubleClick = typeof(Control).GetMethod("OnMouseDoubleClick",
+                            BindingFlags.Instance | BindingFlags.NonPublic);
+                        Assert.NotNull(onDoubleClick);
+                        onDoubleClick.Invoke(view, new object[]
+                        {
+                            new MouseEventArgs(MouseButtons.Left, 2, 0, 0, 0)
+                        });
+
+                        Assert.True(host.IsModified);
+                        Assert.False(string.IsNullOrEmpty(host.Events.GetHandlerName(button, click)));
+                    }
+                }
+            });
+        }
+
+        [Fact]
+        public void EventProperty_UsesTheHandlerNameConverter()
+        {
+            OnSta(() =>
+            {
+                using (DesignHost host = new DesignHost())
+                {
+                    host.Load(FakePluginAssembly.Form);
+                    Button button = Find<Button>(host);
+                    EventDescriptor click = TypeDescriptor.GetEvents(button)["Click"];
+                    PropertyDescriptor property = host.Events.GetEventProperty(click);
+
+                    TypeConverter converter = property.Converter;
+                    Assert.True(converter.GetStandardValuesSupported());
+                    Assert.False(converter.GetStandardValuesExclusive());
+                    Assert.Contains("ok_Click",
+                        converter.GetStandardValues(null).Cast<string>());
+
+                    Assert.Equal("ok_Click", converter.ConvertTo(property.GetValue(button), typeof(string)));
+                    Assert.Equal("newHandler", converter.ConvertFrom("newHandler"));
+                }
+            });
+        }
+
+        [Fact]
         public void PropertyGrid_UsesTheStandardStyleAndItemsEditors()
         {
             Control styled = (Control)Activator.CreateInstance(FakePluginAssembly.StyledControl);
@@ -258,6 +341,85 @@ namespace GTABridge.Designer.Tests
             }
 
             return null;
+        }
+
+        private static GridItem FindEventItem(PropertyGrid grid, string name)
+        {
+            GridItem selected = grid.SelectedGridItem;
+            if (selected == null)
+                return null;
+
+            GridItem root = selected;
+            while (root.Parent != null)
+                root = root.Parent;
+
+            return FindEventItem(root, name);
+        }
+
+        private static GridItem FindEventItem(GridItem item, string name)
+        {
+            if (item.GridItemType == GridItemType.Property &&
+                string.Equals(item.Label, name, StringComparison.Ordinal) &&
+                item.PropertyDescriptor is EventPropertyDescriptor)
+            {
+                return item;
+            }
+
+            foreach (GridItem child in item.GridItems)
+            {
+                GridItem found = FindEventItem(child, name);
+                if (found != null)
+                    return found;
+            }
+
+            return null;
+        }
+
+        private static string Describe(PropertyGrid grid)
+        {
+            GridItem selected = grid.SelectedGridItem;
+            if (selected == null)
+                return "no selected grid item";
+
+            GridItem root = selected;
+            while (root.Parent != null)
+                root = root.Parent;
+
+            System.Text.StringBuilder builder = new System.Text.StringBuilder();
+            builder.Append("selected=").Append(selected.Label).Append("; tab=")
+                .Append(grid.SelectedTab == null ? "<null>" : grid.SelectedTab.TabName)
+                .Append("; objects=");
+            object[] objects = grid.SelectedObjects ?? new object[0];
+            foreach (object item in objects)
+                builder.Append(item.GetType().Name).Append(' ');
+            builder.Append("; items=");
+            Describe(root, builder, 0);
+            return builder.ToString();
+        }
+
+        private static void Describe(GridItem item, System.Text.StringBuilder builder, int depth)
+        {
+            builder.Append(new string(' ', depth * 2)).Append(item.Label).Append(" [")
+                .Append(item.GridItemType).Append("; ")
+                .Append(item.PropertyDescriptor == null ? "null" : item.PropertyDescriptor.GetType().Name)
+                .Append("]\n");
+            foreach (GridItem child in item.GridItems)
+                Describe(child, builder, depth + 1);
+        }
+
+        private static string DescribeButtons(ToolStripButton[] buttons)
+        {
+            System.Text.StringBuilder builder = new System.Text.StringBuilder("buttons:");
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                builder.Append("\n  ").Append(i).Append(": text='").Append(buttons[i].Text)
+                    .Append("' tip='").Append(buttons[i].ToolTipText)
+                    .Append("' visible=").Append(buttons[i].Visible)
+                    .Append(" enabled=").Append(buttons[i].Enabled)
+                    .Append(" checked=").Append(buttons[i].Checked);
+            }
+
+            return builder.ToString();
         }
 
         private static T Find<T>(DesignHost host) where T : class

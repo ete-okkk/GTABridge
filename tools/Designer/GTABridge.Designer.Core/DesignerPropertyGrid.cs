@@ -47,6 +47,7 @@ namespace GTABridge.Designer.Core
             _grid.Site = new GridSite(_host.Surface, _grid);
 
             AddEventsTab(_grid);
+            HookMouseDoubleClick();
 
             // The grid may already follow the design host; clear the selection so the next one
             // counts as a change and the toolbar picks up the events tab.
@@ -105,6 +106,52 @@ namespace GTABridge.Designer.Core
             OnSelectionChanged(null, EventArgs.Empty);
         }
 
+        /// <summary>
+        /// Creates the handler of the event row selected in the grid (if it has none) and opens
+        /// the code-behind at it. This is what a double click on an event does.
+        /// </summary>
+        /// <returns>Whether the selected row was an event with a handler.</returns>
+        public bool WireSelectedEvent()
+        {
+            if (_disposed)
+                return false;
+
+            GridItem item = _grid.SelectedGridItem;
+            if (item == null || item.GridItemType != GridItemType.Property)
+                return false;
+
+            EventPropertyDescriptor descriptor = item.PropertyDescriptor as EventPropertyDescriptor;
+            if (descriptor == null)
+                return false;
+
+            IComponent component = _selection == null ? null : _selection.PrimarySelection as IComponent;
+            if (component == null)
+                return false;
+
+            try
+            {
+                string handler = _host.Events.GetHandlerName(component, descriptor.Event);
+                if (string.IsNullOrEmpty(handler))
+                {
+                    handler = _host.Events.CreateUniqueMethodName(component, descriptor.Event);
+                    _host.Events.SetHandlerName(component, descriptor.Event, handler);
+                    handler = _host.Events.GetHandlerName(component, descriptor.Event);
+                }
+
+                if (string.IsNullOrEmpty(handler))
+                    return false;
+
+                _host.Events.ShowCode(component, descriptor.Event);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(_grid, ex.Message, "GTABridge Designer",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
         /// <summary>Stops listening to the selection service.</summary>
         public void Dispose()
         {
@@ -112,11 +159,42 @@ namespace GTABridge.Designer.Core
                 return;
 
             _disposed = true;
+            _grid.MouseDoubleClick -= OnGridMouseDoubleClick;
+            _grid.ControlAdded -= OnGridControlAdded;
+            foreach (Control child in _grid.Controls)
+                child.MouseDoubleClick -= OnGridMouseDoubleClick;
             if (_selection != null)
             {
                 _selection.SelectionChanged -= OnSelectionChanged;
                 _selection = null;
             }
+        }
+
+        /// <summary>
+        /// The grid rows are painted by an internal <c>PropertyGridView</c> child, which is the
+        /// control that receives the double click; the <see cref="PropertyGrid"/> itself does not
+        /// forward it. Subscribe to both, so the handler works whichever control gets the event.
+        /// </summary>
+        private void HookMouseDoubleClick()
+        {
+            _grid.MouseDoubleClick += OnGridMouseDoubleClick;
+            foreach (Control child in _grid.Controls)
+                child.MouseDoubleClick += OnGridMouseDoubleClick;
+
+            _grid.ControlAdded += OnGridControlAdded;
+        }
+
+        private void OnGridControlAdded(object sender, ControlEventArgs e)
+        {
+            if (e.Control != null)
+                e.Control.MouseDoubleClick += OnGridMouseDoubleClick;
+        }
+
+        private void OnGridMouseDoubleClick(object sender, MouseEventArgs e)
+        {
+            // A double click on a property row of the properties tab does nothing here: only the
+            // event rows carry an EventPropertyDescriptor.
+            WireSelectedEvent();
         }
 
         private void HookSelection()
@@ -138,12 +216,14 @@ namespace GTABridge.Designer.Core
             if (components == null || components.Count == 0)
             {
                 _grid.SelectedObjects = null;
+                RefreshTabVisibility(_grid);
                 return;
             }
 
             object[] selected = new object[components.Count];
             components.CopyTo(selected, 0);
             _grid.SelectedObjects = selected;
+            RefreshTabVisibility(_grid);
         }
 
         /// <summary>

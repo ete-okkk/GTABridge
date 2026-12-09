@@ -44,8 +44,12 @@ namespace GTABridge.Designer.Core
             MethodBodyStart = methodStart;
             MethodBodyEnd = methodEnd;
 
+            string className;
+            string namespaceName;
             int classEnd;
-            FindClassEnd(text, methodStart, out classEnd);
+            FindClass(text, methodStart, out className, out namespaceName, out classEnd);
+            ClassName = className;
+            NamespaceName = namespaceName;
             ClassBodyEnd = classEnd;
 
             ScanStatements(text, MethodBodyStart, MethodBodyEnd, rootName, names, _statements);
@@ -69,6 +73,12 @@ namespace GTABridge.Designer.Core
 
         /// <summary>Offset just after the closing brace of the form class.</summary>
         public int ClassBodyEnd { get; }
+
+        /// <summary>Name of the class that owns <c>InitializeComponent</c>.</summary>
+        public string ClassName { get; }
+
+        /// <summary>Namespace of the class, or an empty string when the file has none.</summary>
+        public string NamespaceName { get; }
 
         /// <summary>Indentation of the statements inside <c>InitializeComponent</c>.</summary>
         public string Indent { get; }
@@ -123,7 +133,7 @@ namespace GTABridge.Designer.Core
         public DesignerStatement FindCreation(string componentName)
         {
             return StatementsFor(componentName).FirstOrDefault(statement =>
-                string.IsNullOrEmpty(statement.MemberName));
+                !statement.IsEvent && string.IsNullOrEmpty(statement.MemberName));
         }
 
         /// <summary>Field declaration of a control, or <c>null</c>.</summary>
@@ -228,13 +238,25 @@ namespace GTABridge.Designer.Core
             bodyEnd = close;
         }
 
-        private static void FindClassEnd(string text, int methodStart, out int classEnd)
+        private static void FindClass(string text, int methodStart, out string className,
+            out string namespaceName, out int classEnd)
         {
-            int keyword = text.LastIndexOf("class ", methodStart, StringComparison.Ordinal);
-            if (keyword < 0)
+            string before = text.Substring(0, methodStart);
+
+            Match classMatch = Regex.Match(before,
+                @"(?<![A-Za-z0-9_])(?:partial\s+)?class\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)",
+                RegexOptions.RightToLeft);
+            if (!classMatch.Success)
                 throw new DesignerException("The class that owns InitializeComponent was not found.");
 
-            int open = text.IndexOf('{', keyword);
+            className = classMatch.Groups["name"].Value;
+
+            Match namespaceMatch = Regex.Match(before,
+                @"(?<![A-Za-z0-9_])namespace\s+(?<name>[A-Za-z_][A-Za-z0-9_\.]*)",
+                RegexOptions.RightToLeft);
+            namespaceName = namespaceMatch.Success ? namespaceMatch.Groups["name"].Value : string.Empty;
+
+            int open = text.IndexOf('{', classMatch.Index);
             if (open < 0 || open > methodStart)
                 throw new DesignerException("The class that owns InitializeComponent has no body.");
 
@@ -511,10 +533,13 @@ namespace GTABridge.Designer.Core
         public int LineEnd { get; private set; }
         public string Text { get; private set; }
         public bool IsComment { get; private set; }
+        public bool IsEvent { get; private set; }
         public string ComponentName { get; private set; }
         public string MemberName { get; private set; }
         public string ChildName { get; private set; }
         public string CommentName { get; private set; }
+        public string EventName { get; private set; }
+        public string HandlerName { get; private set; }
 
         public static DesignerStatement Comment(string text, int lineStart, int start, int end)
         {
@@ -561,6 +586,32 @@ namespace GTABridge.Designer.Core
                 result.ComponentName = match.Groups[1].Value;
                 result.MemberName = "Controls.Add";
                 result.ChildName = match.Groups[2].Value;
+                return result;
+            }
+
+            // this.ok.Click += new System.EventHandler(this.ok_Click);
+            // this.Load += new System.EventHandler(this.Form1_Load);
+            match = Regex.Match(trimmed,
+                @"^this\.([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\s*\+=\s*" +
+                @"(?:new\s+[A-Za-z_][A-Za-z0-9_\.]*(?:<[^>]+>)?\s*\(\s*)?this\.([A-Za-z_][A-Za-z0-9_]*)");
+            if (match.Success)
+            {
+                result.ComponentName = match.Groups[1].Value;
+                result.EventName = match.Groups[2].Value;
+                result.HandlerName = match.Groups[3].Value;
+                result.IsEvent = true;
+                return result;
+            }
+
+            match = Regex.Match(trimmed,
+                @"^this\.([A-Za-z_][A-Za-z0-9_]*)\s*\+=\s*" +
+                @"(?:new\s+[A-Za-z_][A-Za-z0-9_\.]*(?:<[^>]+>)?\s*\(\s*)?this\.([A-Za-z_][A-Za-z0-9_]*)");
+            if (match.Success)
+            {
+                result.ComponentName = rootName;
+                result.EventName = match.Groups[1].Value;
+                result.HandlerName = match.Groups[2].Value;
+                result.IsEvent = true;
                 return result;
             }
 

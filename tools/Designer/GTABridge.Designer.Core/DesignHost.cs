@@ -136,8 +136,8 @@ namespace GTABridge.Designer.Core
         }
 
         /// <summary>
-        /// Saves the current form to <paramref name="path"/> (its <c>*.Designer.cs</c>) and marks
-        /// the document as saved.
+        /// Saves the current form to <paramref name="path"/> (its <c>*.Designer.cs</c>), writes
+        /// any pending event handler and marks the document as saved.
         /// </summary>
         /// <exception cref="DesignerException">There is no form, no snapshot or the file is missing.</exception>
         public void Save(string path)
@@ -149,7 +149,23 @@ namespace GTABridge.Designer.Core
                 throw new DesignerException("The form has no baseline snapshot; load it again.");
 
             DesignerWriter.Save(root, Snapshot, path);
+            if (_events != null)
+                _events.FlushPending();
             MarkSaved();
+        }
+
+        /// <summary>
+        /// Attaches the <c>*.Designer.cs</c> of the loaded form so the events tab can write the
+        /// handler method and the <c>+=</c> line. Without it, event changes stay in memory and are
+        /// written by <see cref="Save"/> only if a source is attached before saving.
+        /// </summary>
+        /// <exception cref="DesignerException">The designer file is missing or has no class.</exception>
+        public void AttachSource(string designerPath)
+        {
+            if (_events == null)
+                throw new DesignerException("The design surface is not ready.");
+
+            _events.AttachSource(designerPath);
         }
 
         /// <summary>Number of child controls of the root (0 when nothing is loaded).</summary>

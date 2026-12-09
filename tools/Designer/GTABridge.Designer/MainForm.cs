@@ -33,6 +33,7 @@ namespace GTABridge.Designer
         private AssemblyResolver _resolver;
         private ProjectOutput _output;
         private bool _building;
+        private Exception _eventWiringError;
 
         private Button _openButton;
         private Button _buildButton;
@@ -265,6 +266,8 @@ namespace GTABridge.Designer
             if (_designHost != null)
             {
                 _designHost.Modified -= OnModified;
+                if (_designHost.Events != null)
+                    _designHost.Events.Applied -= OnEventApplied;
                 _designHost.Dispose();
                 _designHost = null;
             }
@@ -452,12 +455,26 @@ namespace GTABridge.Designer
                 // showing it is not written back as an edit.
                 _designHost.CaptureSnapshot();
 
+                // From here on the events tab can write the handler method and the += line.
+                try
+                {
+                    _designHost.AttachSource(_formPath);
+                    _designHost.Events.Applied += OnEventApplied;
+                }
+                catch (DesignerException ex)
+                {
+                    _eventWiringError = ex;
+                }
+
                 PopulateToolbox();
 
                 if (loaded)
                 {
-                    SetStatus(_designHost.RootType.FullName + " · " + _designHost.RootControlCount +
-                              " controls · " + _output.OutputDirectory);
+                    string status = _designHost.RootType.FullName + " · " + _designHost.RootControlCount +
+                                    " controls · " + _output.OutputDirectory;
+                    if (_eventWiringError != null)
+                        status += " · event wiring disabled: " + FirstLine(_eventWiringError);
+                    SetStatus(status);
                 }
                 else
                 {
@@ -579,9 +596,28 @@ namespace GTABridge.Designer
         {
             UpdateTitle();
             UpdateButtons();
+
+            if (_designHost != null && _designHost.Events != null && _designHost.Events.LastError != null)
+            {
+                SetStatus("Event not written: " + FirstLine(_designHost.Events.LastError));
+                return;
+            }
+
             SetStatus(_designHost != null && _designHost.IsModified
                 ? "Modified: press Ctrl+S or Save to write the .Designer.cs."
                 : "Ready.");
+        }
+
+        private void OnEventApplied(object sender, DesignerEventBindingEventArgs e)
+        {
+            if (e == null || e.Binding == null || _designHost == null || _designHost.Events.Wiring == null)
+                return;
+
+            string target = e.Binding.IsRoot
+                ? e.Binding.EventName
+                : e.Binding.ComponentName + "." + e.Binding.EventName;
+            SetStatus("Wired " + target + " -> " + e.Binding.HandlerName + " (" +
+                      Path.GetFileName(_designHost.Events.Wiring.CodeBehindPath) + ").");
         }
 
         private void Toolbox_NodeMouseDoubleClick(object sender, TreeNodeMouseClickEventArgs e)

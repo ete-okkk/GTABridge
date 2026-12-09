@@ -7,9 +7,9 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.4 done** (skeleton, project host,
-> design surface, property grid and save to `*.Designer.cs`, 64 tests) and D1.5 (event wiring) is
-> next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.5 done** (skeleton, project host,
+> design surface, property grid, save to `*.Designer.cs` and event wiring, 81 tests) and D1.6
+> (editing) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -50,9 +50,10 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2, D1.3 and
-> D1.4 are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid and save, 64 tests
-> green); the next milestone is **D1.5** (event wiring).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2, D1.3,
+> D1.4 and D1.5 are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid, save and
+> event wiring, 81 tests green); the next milestone is **D1.6** (editing: move, resize, snap, z-order,
+> align, undo/redo and clipboard).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -501,7 +502,20 @@ A form/kit is designable when:
   window has **Save** and `Ctrl+S`, and closing with unsaved changes asks first. **64 tests green**
   (13 new); the gated ones open the real `MiUI`/`UITest` forms, save without edits and assert the
   file is identical, change a property in a copy and add a `UiKit` control in another copy.
-- [ ] **D1.5** Event wiring: double click on an event → handler in `*.cs` + `+=` in the designer.
+- [x] **D1.5** Event wiring: double click on an event → handler in `*.cs` + `+=` in the designer.
+  **Done on 2026-12-09**: `DesignerEventBindingService` writes the binding as soon as the handler is
+  picked (or the event row is double-clicked), with `DesignerEventWiring` patching both source
+  files. `DesignerEventWriter` adds/replaces/removes the `+=` line after the properties of the
+  control block (form events use `this.Load`, not `this.form.Load`), and `DesignerCodeFile` inserts
+  the method before the class closing brace with the signature of the delegate
+  (`EventHandler` → `object sender, System.EventArgs e`, `MouseEventHandler` → its own args) and the
+  file's indentation. `DesignerFile` keeps the encoding, BOM and line endings and does not rewrite
+  an unchanged file. The events tab offers a drop-down of compatible methods (`EventHandlerNameConverter`)
+  and still accepts a new name; the `PropertyGridView` child, not the `PropertyGrid`, receives the
+  double click, so both are hooked. `ShowCode` opens the code-behind at the handler (the shell
+  association, Notepad as fallback). A control that is not in the `.Designer.cs` yet keeps the
+  binding pending and `Save` writes it after adding the control. **81 tests green** (17 new); the
+  gated one replaces `btnClose.Click` in a copy of the real `UITest`/`MiUI` form.
 - [ ] **D1.6** Editing: move, resize, snap, z-order, align, undo/redo and clipboard.
 - [ ] **D1.7** Live preview of the real form, with fallback to the canvas if the constructor throws.
 - [ ] **D1.8** Studio integration (*Design* button) + `pack-designer.ps1` + release asset + CI.
