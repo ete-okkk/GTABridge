@@ -8,9 +8,10 @@
 > 158 Studio and 102 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.0), a 32-bit design host for
-> GTABridge forms. **D1.0–D1.9 done** (skeleton, project host, design surface, property grid, save
-> to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration and the
-> end-to-end edit, save, deploy and in-game check); plan and evidence in §8. The next work is §9
+> GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
+> to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
+> end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
+> four new controls and shape-based styles); plan and evidence in §8. The next work is §9
 > (publication and community).
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
@@ -52,10 +53,12 @@
 >
 > **Next task — current priority (2026-12-09):** **Phase 6 — GTABridge Designer is closed** (§8). The
 > 32-bit design host opens the real forms with the `UiKit` toolbox, no assembly hiding and a live
-> preview, and **D1.9** edited `MiUI\MiForm.Designer.cs` in the GUI, saved it, deployed it and
-> verified the result in game (`gtabridge-2026-12-09_185742.log`). **102 designer tests and 158
-> Studio tests green**; `pack-designer.ps1` ships the x86 zip. The remaining work is §9
-> (publication and community).
+> preview. **D1.9** edited `MiUI\MiForm.Designer.cs` in the GUI, saved it, deployed it and verified
+> the result in game (`gtabridge-2026-12-09_185742.log`); **D1.10** added the real `UiTabControl`
+> with pages (switching tabs in the designer and editing each page), four new controls and
+> shape-based styles, verified in the designer and in game
+> (`gtabridge-2026-12-09_193113.log`). **102 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip. The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -378,7 +381,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.0) - closed (D1.0-D1.9, 2026-12-09)
+## ▶ 8. GTABridge Designer (0.1.0) - closed (D1.0-D1.10, 2026-12-09)
 
 ### 8.1 Goal
 
@@ -387,7 +390,7 @@ the `UiKit` controls, without hiding assemblies, without choosing `bin` and with
 instance:
 
 1. **Open** any `*.Designer.cs` of a plugin (or of a standalone WinForms test project).
-2. **Toolbox** with `UiKit` (8 controls) and `System.Windows.Forms`, always populated.
+2. **Toolbox** with `UiKit` (14 controls) and `System.Windows.Forms`, always populated.
 3. **Edit**: select, move, resize, snap lines, z-order, align, undo/redo and clipboard.
 4. **Properties**: `Style` enums, `Items` with the string collection editor and the events tab.
 5. **Save** to the same `*.Designer.cs`, preserving the format, and generate the `+=` handler in the
@@ -412,7 +415,8 @@ Out of scope for 0.1.0: GTA III/SA, `.resx` with images, inherited forms and a c
 - **32-bit host over the x86 plugin:** `EasyHook`, `EasyLoad32`, `GTABridge`, `UiKit` and
   `UITest.net` load with **0 `BadImageFormatException`** (the same scan in 64 bits throws 5).
 - **Design engine:** `DesignSurface` + `IDesignerHost` and the designer's own deserializer read
-  `UITest\MainForm.Designer.cs` → `392×320` with its 8 controls in place.
+  `UITest\MainForm.Designer.cs` → `392×332` with its controls (including the `UiTabControl` pages)
+  in place.
 - **Real form outside the game:** `new UITest.MainForm()` builds, shows and paints (7 controls,
   `Acciones`/`Ajustes` loaded). `UiWindow` in the constructor is safe without the game.
 - **Kit catalog:** `UiKitCatalog` builds with its 32 controls.
@@ -579,6 +583,27 @@ A form/kit is designable when:
   (`gtabridge-2026-12-09_185742.log`: `UiWindow<MiForm>: open`). After the check the sample form was
   restored and redeployed with `--no-incremental` (the string `Mi menu D1.9` is in neither the
   deployed DLL nor the source), and `UITest`/`UiMenu` were re-enabled.
+- [x] **D1.10** UiKit 0.2.0: a real `UiTabControl` with pages, new controls and shape-based styles.
+  **Done on 2026-12-09**: `UiTabControl : Panel` holds `UiTabPage : Panel` children, lays them in the
+  content area and clips the non-selected ones with `Region` (no `Visible` or z-order churn), so a
+  save after walking the tabs writes nothing about them. `UiTabControlDesigner :
+  ParentControlDesigner` handles `WM_LBUTTONDOWN` on the strip, so in the designer a click changes
+  page and the visible page's controls are selectable and editable. Six styles: `Segmented`,
+  `Underline`, `Pills`, `Folder`, `Boxed` and `Rail` (vertical). New controls: `UiInput`,
+  `UiStepper`, `UiBadge` and `UiDivider`. New variants that change the shape, not only the color:
+  `Gradient`, `Raised`, `Pill` and `Neon` (button); `Dashed`, `Notch`, `Header` and `Glow` (card);
+  `Timeline` and `Banded` (list); `Dots`, `Glow` and `Striped` (progress); `Ticks`, `Dots` and
+  `Neon` (slider); `DayNight` and `Rocker` (toggle); `Folder` and `Boxed` (tabs); `Traffic` and
+  `Solid` (title bar). `UiKitGallery` (`UiKitDemo.exe gallery`) shows every variant and `UiKitDemo`
+  now uses `UiTabControl`. **Verified in the designer**: `UiKitDemo` opened and clicking *Ajustes*
+  switched the page; in `UITest`, clicking *Ajustes* switched the page, clicking `toggleAuto` inside
+  it selected `(310, 4) 42×24` and **Save** wrote only `this.tabs.SelectedIndex = 1;` for the chosen
+  tab (no `Visible`, z-order or `Region` lines; the file was restored afterwards). **Verified in
+  game**: **NUM0** opened the new `UITest` menu with the *Acciones* and *Ajustes* pages, clicking
+  *Ajustes* showed the toggle and slider and both worked, and NUM0 closed it without an AV
+  (`gtabridge-2026-12-09_193113.log`: `UiWindow<MainForm>: open`). `UiKit` builds as AnyCPU/net48 and
+  now also references `System.Design` for the designer; the game resolves it from the GAC (the menu
+  loaded in game). The designer suite (102) and the Studio suite (158) stay green.
 
 ### 8.7 Closure criterion
 
@@ -596,6 +621,10 @@ A form/kit is designable when:
    CI run `48424289767` built, tested, packed and uploaded the `designer` artifact.)
 5. [x] Verified in game: the menu edited in the designer looks and works the same. (D1.9, NUM9:
    `Mi menu D1.9`, the moved hint, the settings tab and a clean close.)
+6. [x] A real `UiTabControl` with pages: the designer switches tabs with a click, each page's
+   controls are editable and a save does not rewrite the pages, and the pages switch in game.
+   (D1.10: `UiKitDemo`/`UITest`, `SelectedIndex` as the only saved statement, NUM0 with Acciones and
+   Ajustes working, `gtabridge-2026-12-09_193113.log`.)
 
 ### 8.8 Risks and limits
 
@@ -618,6 +647,35 @@ A form/kit is designable when:
   preview is a second instance and is read-only (input is swallowed), so its handlers do not run
   outside the game.
 - **DPI**: the designer must be DPI-unaware (like `gta-vc.exe`) or the preview will not match.
+
+### 8.9 UiKit 0.2.0 — pages, new controls and shape-based styles
+
+The kit that the designer offers in its toolbox grew with D1.10 (all of it lives in the companion
+`UiKit` sample project outside this repository, next to `MiUI`/`UITest`; the designer discovers the
+controls by reflection, so no host change was needed):
+
+| Control | Styles |
+|---|---|
+| `UiTabControl` + `UiTabPage` | `Segmented`, `Underline`, `Pills`, `Folder`, `Boxed`, `Rail` |
+| `UiButton` | + `Gradient`, `Raised`, `Pill`, `Neon` |
+| `UiCard` | + `Dashed`, `Notch`, `Header`, `Glow` |
+| `UiList` | + `Timeline`, `Banded` |
+| `UiProgress` | + `Dots`, `Glow`, `Striped` |
+| `UiSlider` | + `Ticks`, `Dots`, `Neon` |
+| `UiToggle` | + `DayNight`, `Rocker` |
+| `UiTabs` | + `Folder`, `Boxed` |
+| `UiTitleBar` | + `Traffic`, `Solid` |
+| `UiInput` (new) | `Boxed`, `Underline`, `Filled`, `Pill` |
+| `UiStepper` (new) | `Boxed`, `Pill` |
+| `UiBadge` (new) | `Solid`, `Outline`, `Dot`, `Tag` |
+| `UiDivider` (new) | `Line`, `Dashed`; horizontal or vertical |
+
+The tab control is the one that changes how a form is designed: `UiTabPage` is a `Panel` (not a
+`UserControl`), so dropping controls inside a page and clicking the strip in the designer edits
+each page in place. `UiTabControlDesigner` is a `ParentControlDesigner` that routes
+`WM_LBUTTONDOWN` on the strip to `SelectedIndex`. The selected page is shown by clipping with
+`Region`, so `Visible` and the z-order never change and the generic save path writes only what the
+user edited. `UiKitGallery` (`UiKitDemo.exe gallery`) shows every variant side by side.
 
 ---
 

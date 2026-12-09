@@ -85,7 +85,7 @@ and its methods call the binary's functions.
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
 - **Phase 6 — GTABridge Designer closed (2026-12-09):** a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-  preview of the real form. **D1.0–D1.9 done**: `tools/Designer/`
+  preview of the real form. **D1.0–D1.10 done**: `tools/Designer/`
   (`GTABridge.Designer.Core` net48, `GTABridge.Designer.exe` x86 and DPI-unaware,
   `GTABridge.Designer.Tests`; 102 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
   MSBuild for `TargetPath`, `AssemblyResolver` loads its dependencies from that output, and
@@ -115,7 +115,18 @@ and its methods call the binary's functions.
   the real `MiUI` form was edited in the GUI (`titleBar.Title` and a moved `lblHint`), **Save** wrote
   exactly those two statements, `dotnet build -t:Deploy` compiled and deployed it, and **NUM9** in
   game showed the new title and the moved hint with the settings tab working
-  (`gtabridge-2026-12-09_185742.log`); the sample was then restored and redeployed. Next: §9
+  (`gtabridge-2026-12-09_185742.log`); the sample was then restored and redeployed. **D1.10** closed
+  the kit side: `UiKit` 0.2.0 adds the real **`UiTabControl`** with `UiTabPage` children (a `Panel`,
+  not a `UserControl`, so each page is edited in place), six styles (`Segmented`, `Underline`,
+  `Pills`, `Folder`, `Boxed`, `Rail`), **`UiInput`**, **`UiStepper`**, **`UiBadge`** and
+  **`UiDivider`**, and shape-based variants in every existing control (`Raised`, `Notch`, `Timeline`,
+  `DayNight`, `Traffic`, …). `UiTabControlDesigner : ParentControlDesigner` handles the click on the
+  strip so the designer switches pages, and the non-selected pages are clipped with `Region` so
+  **Save** after walking the tabs writes only `SelectedIndex` (no `Visible`/z-order noise). Verified
+  in the designer (`UiKitDemo`: *Ajustes* switched with a click; `UITest`: *Ajustes* switched, the
+  toggle inside it was selected and **Save** wrote one `SelectedIndex` statement) and in game
+  (**NUM0** opened `UITest` with the *Acciones*/*Ajustes* pages and both
+  worked; `gtabridge-2026-12-09_193113.log`); `UiKitDemo.exe gallery` shows every variant. Next: §9
   (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the

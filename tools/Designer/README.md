@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 (D1.0–D1.9).** The command line, the window, the project host, the design
+> **Status: 0.1.0 (D1.0–D1.10).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -16,7 +16,9 @@ of a generic designer.
 > as fallback when the constructor is not design-safe. Studio has a **Design** button and
 > `.\pack-designer.ps1` produces the release zip. A form that is not edited is byte-for-byte the
 > same after a save. **D1.9 closed the phase in game** on 2026-12-09 (see
-> [Verified end to end](#verified-end-to-end)). The plan, the diagnosis of the previous designer and
+> [Verified end to end](#verified-end-to-end)) and **D1.10** added the `UiKit` 0.2.0 controls,
+> including **`UiTabControl`** with real pages that switch with a click on the strip and are edited
+> in place (see [Tab pages](#tab-pages)). The plan, the diagnosis of the previous designer and
 > the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
@@ -117,7 +119,8 @@ that same output folder while the designer is open, and stops on `Dispose`.
 `GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
 
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
-  (`UiKit`: `UiButton`, `UiCard`, `UiList`, …). Double click an item to add it to the form. Forms are
+  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 14 controls in 0.2.0).
+  Double click an item to add it to the form or to the selected container. Forms are
   not listed: you design a form, you do not drop one on another.
 - **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Select,
   move, resize and snap lines work with the mouse and the keyboard; the `Format` menu aligns, sizes,
@@ -135,6 +138,20 @@ that same output folder while the designer is open, and stops on `Dispose`.
 
 If the form constructor is not design-safe (it touches `Player`, `Game` or a native address), the
 canvas falls back to a plain `Form` and the reason is shown; the process does not crash.
+
+## Tab pages
+
+`UiKit.UiTabControl` is a real container: its `UiTabPage` children are pages (`Panel`, not
+`UserControl`), so dropping a button inside a page and editing it is the same as inside a `Panel`.
+In the designer, **clicking the strip changes page** — `UiTabControlDesigner` is a
+`ParentControlDesigner` that handles `WM_LBUTTONDOWN` before the surface uses the click to select
+the control. The chosen page is visible and its controls are selectable, movable and configurable in
+the grid; the rest are clipped with `Region`.
+
+Because `Region` is not part of the saved state and `Visible`/z-order never change, **Save** after
+walking the tabs writes only the changed `SelectedIndex` (and whatever was actually edited). That
+keeps the byte-for-byte round trip and the "only the edits" contract of
+[Save](#save).
 
 ## Properties and events
 
