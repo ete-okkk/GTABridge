@@ -210,6 +210,185 @@ namespace GTABridge.Designer.Tests
             }
         }
 
+        [Fact]
+        public void Save_RealForm_WithoutChanges_LeavesTheFileIdentical()
+        {
+            // Machine-specific check: set GTABRIDGE_DESIGNER_PROJECT to the mod's .csproj.
+            string project = Environment.GetEnvironmentVariable("GTABRIDGE_DESIGNER_PROJECT");
+            if (string.IsNullOrWhiteSpace(project))
+                return;
+
+            ProjectOutput output = new ProjectHost().Build(project, "Debug");
+            string directory = Path.GetDirectoryName(Path.GetFullPath(project));
+            string formPath = Directory.GetFiles(directory, "*.Designer.cs").FirstOrDefault();
+            Assert.NotNull(formPath);
+
+            string original = File.ReadAllText(formPath);
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(output.TargetPath);
+                Type formType = assembly.GetTypes().First(type =>
+                    typeof(Form).IsAssignableFrom(type) && !type.IsAbstract && type.IsPublic);
+
+                OnSta(() =>
+                {
+                    using (DesignHost host = new DesignHost())
+                    {
+                        bool loaded = host.Load(formType);
+                        Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        string updated = DesignerWriter.Write(
+                            host.RootComponent as Control, host.Snapshot, original);
+
+                        Assert.Equal(original, updated);
+                    }
+                });
+            }
+        }
+
+        [Fact]
+        public void Save_RealForm_WithAChange_WritesTheFile()
+        {
+            // Machine-specific check: set GTABRIDGE_DESIGNER_PROJECT to the mod's .csproj.
+            string project = Environment.GetEnvironmentVariable("GTABRIDGE_DESIGNER_PROJECT");
+            if (string.IsNullOrWhiteSpace(project))
+                return;
+
+            ProjectOutput output = new ProjectHost().Build(project, "Debug");
+            string directory = Path.GetDirectoryName(Path.GetFullPath(project));
+            string formPath = Directory.GetFiles(directory, "*.Designer.cs").FirstOrDefault();
+            Assert.NotNull(formPath);
+
+            string tempDirectory = Path.Combine(Path.GetTempPath(), "gtabridge-designer-save");
+            Directory.CreateDirectory(tempDirectory);
+            string tempPath = Path.Combine(tempDirectory, Path.GetFileName(formPath));
+            File.Copy(formPath, tempPath, true);
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(output.TargetPath);
+                Type formType = assembly.GetTypes().First(type =>
+                    typeof(Form).IsAssignableFrom(type) && !type.IsAbstract && type.IsPublic);
+
+                OnSta(() =>
+                {
+                    using (DesignHost host = new DesignHost())
+                    {
+                        bool loaded = host.Load(formType);
+                        Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        Control root = host.RootComponent as Control;
+                        Control target = FindNamed(root, "lblHealth") ?? FindNamed(root, "btnClose") ??
+                                         FindLabel(root);
+                        Assert.NotNull(target);
+
+                        string before = target.Text ?? string.Empty;
+                        target.Text = before + "!";
+
+                        host.Save(tempPath);
+
+                        string saved = File.ReadAllText(tempPath);
+                        Assert.Contains("this." + target.Name + ".Text = \"" + before + "!\";", saved);
+                        Assert.False(host.IsModified);
+                    }
+                });
+            }
+        }
+
+        [Fact]
+        public void Save_RealForm_WithANewControl_WritesIt()
+        {
+            // Machine-specific check: set GTABRIDGE_DESIGNER_PROJECT to the mod's .csproj.
+            string project = Environment.GetEnvironmentVariable("GTABRIDGE_DESIGNER_PROJECT");
+            if (string.IsNullOrWhiteSpace(project))
+                return;
+
+            ProjectOutput output = new ProjectHost().Build(project, "Debug");
+            string directory = Path.GetDirectoryName(Path.GetFullPath(project));
+            string formPath = Directory.GetFiles(directory, "*.Designer.cs").FirstOrDefault();
+            Assert.NotNull(formPath);
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            string tempDirectory = Path.Combine(Path.GetTempPath(), "gtabridge-designer-save");
+            Directory.CreateDirectory(tempDirectory);
+            string tempPath = Path.Combine(tempDirectory, "new-" + Path.GetFileName(formPath));
+            File.Copy(formPath, tempPath, true);
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(output.TargetPath);
+                Type formType = assembly.GetTypes().First(type =>
+                    typeof(Form).IsAssignableFrom(type) && !type.IsAbstract && type.IsPublic);
+
+                OnSta(() =>
+                {
+                    DesignerToolbox toolbox = new DesignerToolbox();
+                    toolbox.AddAssembly(kit);
+
+                    using (DesignHost host = new DesignHost(toolbox))
+                    {
+                        bool loaded = host.Load(formType);
+                        Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        string category = toolbox.Categories.First(c =>
+                            !string.Equals(c, DesignerToolbox.WinFormsCategory, StringComparison.OrdinalIgnoreCase));
+                        ToolboxItem item = toolbox.GetItems(category)[0];
+                        Control created = host.AddFromToolbox(item) as Control;
+                        Assert.NotNull(created);
+
+                        string name = created.Site != null && !string.IsNullOrEmpty(created.Site.Name)
+                            ? created.Site.Name
+                            : created.Name;
+                        Assert.False(string.IsNullOrEmpty(name));
+
+                        host.Save(tempPath);
+
+                        string saved = File.ReadAllText(tempPath);
+                        Assert.Contains("private " + created.GetType().FullName + " " + name + ";", saved);
+                        Assert.Contains("this." + name + " = new " + created.GetType().FullName + "();", saved);
+                        Assert.Contains("// " + name, saved);
+                        Assert.Contains("this.Controls.Add(this." + name + ");", saved);
+                    }
+                });
+            }
+        }
+
+        private static Control FindNamed(Control root, string name)
+        {
+            if (root == null)
+                return null;
+            if (string.Equals(root.Name, name, StringComparison.Ordinal))
+                return root;
+
+            foreach (Control child in root.Controls)
+            {
+                Control found = FindNamed(child, name);
+                if (found != null)
+                    return found;
+            }
+
+            return null;
+        }
+
+        private static Control FindLabel(Control root)
+        {
+            if (root is Label && !string.IsNullOrEmpty(root.Name))
+                return root;
+
+            foreach (Control child in root.Controls)
+            {
+                Control found = FindLabel(child);
+                if (found != null)
+                    return found;
+            }
+
+            return null;
+        }
+
         private static void OnSta(Action action)
         {
             StaThread.Run(action);

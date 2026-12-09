@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.ComponentModel.Design;
+using System.ComponentModel.Design.Serialization;
 using System.Drawing;
 using System.Drawing.Design;
 using System.Windows.Forms;
@@ -118,6 +119,39 @@ namespace GTABridge.Designer.Core
         /// <summary>Why the last load fell back, or <c>null</c> when it loaded the real form.</summary>
         public Exception LoadError { get; private set; }
 
+        /// <summary>
+        /// State of the form right after loading. <see cref="Save"/> compares it with the live
+        /// form to write only what the user changed.
+        /// </summary>
+        public DesignerSnapshot Snapshot { get; private set; }
+
+        /// <summary>
+        /// Takes a new baseline snapshot. The window calls it once the form is docked in the
+        /// canvas, so layout performed while showing it is not mistaken for an edit.
+        /// </summary>
+        public void CaptureSnapshot()
+        {
+            Control root = RootComponent as Control;
+            Snapshot = root == null ? null : DesignerSnapshot.Capture(root);
+        }
+
+        /// <summary>
+        /// Saves the current form to <paramref name="path"/> (its <c>*.Designer.cs</c>) and marks
+        /// the document as saved.
+        /// </summary>
+        /// <exception cref="DesignerException">There is no form, no snapshot or the file is missing.</exception>
+        public void Save(string path)
+        {
+            Control root = RootComponent as Control;
+            if (root == null)
+                throw new DesignerException("No form is loaded.");
+            if (Snapshot == null)
+                throw new DesignerException("The form has no baseline snapshot; load it again.");
+
+            DesignerWriter.Save(root, Snapshot, path);
+            MarkSaved();
+        }
+
         /// <summary>Number of child controls of the root (0 when nothing is loaded).</summary>
         public int RootControlCount
         {
@@ -147,6 +181,7 @@ namespace GTABridge.Designer.Core
             {
                 BeginLoad(formType);
                 ResetModified();
+                CaptureSnapshot();
                 return true;
             }
             catch (Exception ex)
@@ -160,6 +195,7 @@ namespace GTABridge.Designer.Core
                 {
                     BeginLoad(typeof(Form));
                     ResetModified();
+                    CaptureSnapshot();
                 }
                 catch (Exception fallback)
                 {
@@ -241,6 +277,12 @@ namespace GTABridge.Designer.Core
             if (View == null)
                 throw new DesignerException("The design surface did not create a view." + DescribeLoadErrors());
 
+            // The name service gives the root a generated name (miForm1); keep the form's own
+            // name so the property grid and the events tab speak of MiForm, not miForm1.
+            Control root = host.RootComponent as Control;
+            if (root != null && !string.IsNullOrEmpty(root.Name) && root.Site != null)
+                root.Site.Name = root.Name;
+
             HookChanges();
         }
 
@@ -292,6 +334,10 @@ namespace GTABridge.Designer.Core
                 throw new DesignerException("The design surface did not provide an IServiceContainer.");
 
             container.AddService(typeof(IToolboxService), _toolbox);
+
+            // The design surface loaded from a type has no name creation service, so a control
+            // created from the toolbox would be nameless. The save path needs a name.
+            container.AddService(typeof(INameCreationService), new DesignerNameCreationService());
 
             // The events tab of the property grid only exists when the host answers
             // IEventBindingService; the runtime design surface does not provide one.

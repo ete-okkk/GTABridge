@@ -1,0 +1,228 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using GTABridge.Designer.Core;
+using Xunit;
+
+namespace GTABridge.Designer.Tests
+{
+    /// <summary>
+    /// D1.4: the save path edits only what changed and leaves the rest of the file alone.
+    /// </summary>
+    public sealed class DesignerSaveTests
+    {
+        private const string Sample =
+            "namespace Sample\n" +
+            "{\n" +
+            "    partial class SampleForm\n" +
+            "    {\n" +
+            "        private void InitializeComponent()\n" +
+            "        {\n" +
+            "            this.ok = new System.Windows.Forms.Button();\n" +
+            "            this.caption = new System.Windows.Forms.Label();\n" +
+            "            this.SuspendLayout();\n" +
+            "            //\n" +
+            "            // ok\n" +
+            "            //\n" +
+            "            this.ok.Location = new System.Drawing.Point(12, 12);\n" +
+            "            this.ok.Name = \"ok\";\n" +
+            "            this.ok.Size = new System.Drawing.Size(75, 23);\n" +
+            "            this.ok.TabIndex = 0;\n" +
+            "            this.ok.Text = \"OK\";\n" +
+            "            //\n" +
+            "            // caption\n" +
+            "            //\n" +
+            "            this.caption.Location = new System.Drawing.Point(12, 48);\n" +
+            "            this.caption.Name = \"caption\";\n" +
+            "            this.caption.Size = new System.Drawing.Size(100, 23);\n" +
+            "            this.caption.TabIndex = 1;\n" +
+            "            this.caption.Text = \"Caption\";\n" +
+            "            //\n" +
+            "            // SampleForm\n" +
+            "            //\n" +
+            "            this.ClientSize = new System.Drawing.Size(320, 200);\n" +
+            "            this.Controls.Add(this.ok);\n" +
+            "            this.Controls.Add(this.caption);\n" +
+            "            this.Name = \"SampleForm\";\n" +
+            "            this.Text = \"Sample\";\n" +
+            "            this.ResumeLayout(false);\n" +
+            "        }\n" +
+            "\n" +
+            "        private System.Windows.Forms.Button ok;\n" +
+            "        private System.Windows.Forms.Label caption;\n" +
+            "    }\n" +
+            "}\n";
+
+        [Fact]
+        public void SaveWithoutChanges_ReturnsTheSameText()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Equal(Sample, updated);
+            }
+        }
+
+        [Fact]
+        public void ChangedProperty_ReplacesOnlyTheValue()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Button ok = form.Controls.OfType<Button>().Single();
+                ok.Text = "Changed";
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Contains("this.ok.Text = \"Changed\";", updated);
+                Assert.DoesNotContain("this.ok.Text = \"OK\";", updated);
+                Assert.Contains("this.caption.Text = \"Caption\";", updated);
+                Assert.Equal(CountLines(Sample), CountLines(updated));
+            }
+        }
+
+        [Fact]
+        public void VisibleChange_WritesTheLocalFlag()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Label caption = form.Controls.OfType<Label>().Single();
+                caption.Visible = false;
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Contains("this.caption.Visible = false;", updated);
+            }
+        }
+
+        [Fact]
+        public void NewProperty_IsInsertedInAlphabeticalOrder()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Button ok = form.Controls.OfType<Button>().Single();
+                ok.Enabled = false;
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                int enabled = updated.IndexOf("this.ok.Enabled", StringComparison.Ordinal);
+                int location = updated.IndexOf("this.ok.Location", StringComparison.Ordinal);
+
+                Assert.True(enabled > 0, "Enabled was not written");
+                Assert.True(enabled < location, "Enabled must come before Location");
+            }
+        }
+
+        [Fact]
+        public void AddedControl_WritesFieldCreationBlockAndControlsAdd()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Label extra = new Label
+                {
+                    Name = "extra",
+                    Text = "Extra",
+                    Location = new Point(12, 84),
+                    Size = new Size(100, 23),
+                    TabIndex = 2
+                };
+                form.Controls.Add(extra);
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Contains("private System.Windows.Forms.Label extra;", updated);
+                Assert.Contains("this.extra = new System.Windows.Forms.Label();", updated);
+                Assert.Contains("// extra", updated);
+                Assert.Contains("this.extra.Name = \"extra\";", updated);
+                Assert.Contains("this.extra.Text = \"Extra\";", updated);
+                Assert.Contains("this.Controls.Add(this.extra);", updated);
+            }
+        }
+
+        [Fact]
+        public void RemovedControl_RemovesItsFieldCreationBlockAndControlsAdd()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Label caption = form.Controls.OfType<Label>().Single();
+                form.Controls.Remove(caption);
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.DoesNotContain("caption", updated);
+                Assert.DoesNotContain("this.Controls.Add(this.caption);", updated);
+            }
+        }
+
+        [Fact]
+        public void RenamedControl_RenamesTheFieldAndTheReferences()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Button ok = form.Controls.OfType<Button>().Single();
+                ok.Name = "accept";
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Contains("private System.Windows.Forms.Button accept;", updated);
+                Assert.Contains("this.accept = new System.Windows.Forms.Button();", updated);
+                Assert.Contains("this.accept.Name = \"accept\";", updated);
+                Assert.Contains("// accept", updated);
+                Assert.Contains("this.Controls.Add(this.accept);", updated);
+                Assert.DoesNotContain("this.ok", updated);
+                Assert.DoesNotContain("private System.Windows.Forms.Button ok;", updated);
+            }
+        }
+
+        private static Form CreateForm()
+        {
+            Form form = new Form
+            {
+                Name = "SampleForm",
+                Text = "Sample",
+                ClientSize = new Size(320, 200)
+            };
+
+            Button ok = new Button
+            {
+                Name = "ok",
+                Text = "OK",
+                Location = new Point(12, 12),
+                Size = new Size(75, 23),
+                TabIndex = 0
+            };
+            form.Controls.Add(ok);
+
+            Label caption = new Label
+            {
+                Name = "caption",
+                Text = "Caption",
+                Location = new Point(12, 48),
+                Size = new Size(100, 23),
+                TabIndex = 1
+            };
+            form.Controls.Add(caption);
+
+            return form;
+        }
+
+        private static int CountLines(string text)
+        {
+            return text.Split('\n').Length;
+        }
+    }
+}

@@ -36,6 +36,7 @@ namespace GTABridge.Designer
 
         private Button _openButton;
         private Button _buildButton;
+        private Button _saveButton;
         private Label _targetLabel;
         private TreeView _toolboxTree;
         private Panel _canvas;
@@ -66,6 +67,7 @@ namespace GTABridge.Designer
             ClientSize = new Size(1080, 660);
             MinimumSize = new Size(820, 520);
             StartPosition = FormStartPosition.CenterScreen;
+            KeyPreview = true;
             Text = ProgramInfo.Title;
 
             Panel toolbar = new Panel
@@ -82,12 +84,15 @@ namespace GTABridge.Designer
             _buildButton = new Button { Text = "Build", Location = new Point(100, 8), Size = new Size(84, 28) };
             _buildButton.Click += Build_Click;
 
+            _saveButton = new Button { Text = "Save", Location = new Point(192, 8), Size = new Size(84, 28), Enabled = false };
+            _saveButton.Click += Save_Click;
+
             _targetLabel = new Label
             {
                 AutoSize = false,
                 AutoEllipsis = true,
-                Location = new Point(196, 13),
-                Size = new Size(960, 18),
+                Location = new Point(288, 13),
+                Size = new Size(870, 18),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ForeColor = Color.FromArgb(80, 80, 80),
                 Text = _options.HasTarget ? _options.ProjectPath : "No project: use Open... or --project/--form."
@@ -95,6 +100,7 @@ namespace GTABridge.Designer
 
             toolbar.Controls.Add(_openButton);
             toolbar.Controls.Add(_buildButton);
+            toolbar.Controls.Add(_saveButton);
             toolbar.Controls.Add(_targetLabel);
 
             _toolboxTree = new TreeView
@@ -224,6 +230,30 @@ namespace GTABridge.Designer
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (_designHost != null && _designHost.IsModified &&
+                e.CloseReason == CloseReason.UserClosing)
+            {
+                DialogResult result = MessageBox.Show(this,
+                    "Save the changes to " + Path.GetFileName(_formPath) + "?",
+                    ProgramInfo.Title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
+                if (result == DialogResult.Cancel)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
+                if (result == DialogResult.Yes)
+                {
+                    Save_Click(this, EventArgs.Empty);
+                    if (_designHost.IsModified)
+                    {
+                        e.Cancel = true;
+                        return;
+                    }
+                }
+            }
+
             base.OnFormClosing(e);
 
             if (_propertyGrid != null)
@@ -289,6 +319,42 @@ namespace GTABridge.Designer
             }
 
             StartBuild();
+        }
+
+        private void Save_Click(object sender, EventArgs e)
+        {
+            if (_building || _designHost == null || string.IsNullOrEmpty(_formPath))
+                return;
+
+            try
+            {
+                _designHost.Save(_formPath);
+                SetStatus("Saved " + Path.GetFileName(_formPath) + ".");
+                UpdateTitle();
+            }
+            catch (DesignerException ex)
+            {
+                SetStatus("Could not save.");
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Could not save.");
+                MessageBox.Show(this, ex.ToString(), ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.S))
+            {
+                Save_Click(this, EventArgs.Empty);
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void StartBuild()
@@ -382,6 +448,10 @@ namespace GTABridge.Designer
                 view.Dock = DockStyle.Fill;
                 _canvas.Controls.Add(view);
 
+                // The form is docked now: take the baseline here so any layout performed while
+                // showing it is not written back as an edit.
+                _designHost.CaptureSnapshot();
+
                 PopulateToolbox();
 
                 if (loaded)
@@ -399,6 +469,7 @@ namespace GTABridge.Designer
                 }
 
                 UpdateTitle();
+                UpdateButtons();
             }
             catch (DesignerException ex)
             {
@@ -507,8 +578,9 @@ namespace GTABridge.Designer
         private void OnModified(object sender, EventArgs e)
         {
             UpdateTitle();
+            UpdateButtons();
             SetStatus(_designHost != null && _designHost.IsModified
-                ? "Modified in memory (saving to the .Designer.cs is the next milestone)."
+                ? "Modified: press Ctrl+S or Save to write the .Designer.cs."
                 : "Ready.");
         }
 
@@ -535,6 +607,7 @@ namespace GTABridge.Designer
             bool hasTarget = !string.IsNullOrEmpty(_projectPath) && !string.IsNullOrEmpty(_formPath);
             _buildButton.Enabled = hasTarget && !_building;
             _openButton.Enabled = !_building;
+            _saveButton.Enabled = _designHost != null && !_building;
         }
 
         private void SetStatus(string text)

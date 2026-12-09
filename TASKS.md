@@ -7,8 +7,9 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.3 done** (skeleton, project host,
-> design surface and property grid, 51 tests) and D1.4 (save to `*.Designer.cs`) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.4 done** (skeleton, project host,
+> design surface, property grid and save to `*.Designer.cs`, 64 tests) and D1.5 (event wiring) is
+> next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -49,9 +50,9 @@
 >
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2 and D1.3
-> are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox and property grid, 51 tests green);
-> the next milestone is **D1.4** (save to `*.Designer.cs`).
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2, D1.3 and
+> D1.4 are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid and save, 64 tests
+> green); the next milestone is **D1.5** (event wiring).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -424,7 +425,7 @@ GTABridge.Designer.exe   x86, net48, WinForms (Core + GUI + Tests, like Studio)
 ├── ProjectHost       dotnet build + AssemblyResolve (bin\Debug + GTABridge package)
 ├── DesignHost        DesignSurface + IDesignerHost, one per form
 ├── Toolbox           UiKit + System.Windows.Forms (own IToolboxService)
-├── CodeModel         Roslyn: .Designer.cs -> CodeDom -> .Designer.cs
+├── CodeModel         snapshot + text scanner + writer: .Designer.cs -> edits -> .Designer.cs
 ├── EventWiring       handler in .cs + `+=` in .Designer.cs
 └── Preview           real form in a panel, with fallback to the canvas
 ```
@@ -436,7 +437,7 @@ Decisions:
 | Bitness | **x86** (`PlatformTarget x86`); AnyCPU would run 64-bit and break |
 | Versioning | independent of the SDK, `0.1.0` first, shipped inside the SDK release like Studio |
 | Distribution | `GTABridge.Designer-<ver>.zip` in the release (`pack-designer.ps1`) |
-| Dependencies | only `System.Design` + Roslyn; **no compile-time reference to `GTABridge.dll`** (loaded by reflection) |
+| Dependencies | only `System.Design`; **no compile-time reference to `GTABridge.dll`** (loaded by reflection) and no Roslyn (the save path scans the small `.Designer.cs` subset and uses the framework's CodeDom serializers for the values) |
 | Rebuild | restart the design process (no assembly unload in .NET Framework) |
 
 ### 8.5 Compatibility contract (what makes it 100 %)
@@ -488,8 +489,18 @@ A form/kit is designable when:
   window shows `*` in the title. `Style` (enum) and `Items` (`string[]`) use the standard
   `EnumConverter` and `StringArrayEditor`. **51 tests green** (8 new); the gated ones verified
   `Items` on the real `MiUI`/`UITest` forms.
-- [ ] **D1.4** Save: CodeDom back to `*.Designer.cs` preserving format and order; round-trip test
-  (open → save → no diff).
+- [x] **D1.4** Save: CodeDom back to `*.Designer.cs` preserving format and order; round-trip test
+  (open → save → no diff). **Done on 2026-12-09**: `DesignerSnapshot` captures the live form at load
+  (the framework marks the constructor's controls as inherited and read-only, so its serializer skips
+  them); `DesignerWriter` compares that baseline with the form at save and edits only the changed
+  statements, and `DesignerSource` patches the original text, so an untouched form is byte-for-byte
+  the same. Supports changed properties (replaced in place or inserted in alphabetical order),
+  renamed controls (field, `this.old` references and `// name` header), added controls (field,
+  creation, block and `Controls.Add`) and removed controls. Values come from the framework's CodeDom
+  serializers with the invariant culture (`1.5F`, `Color.FromArgb`, `new string[] { ... }`). The
+  window has **Save** and `Ctrl+S`, and closing with unsaved changes asks first. **64 tests green**
+  (13 new); the gated ones open the real `MiUI`/`UITest` forms, save without edits and assert the
+  file is identical, change a property in a copy and add a `UiKit` control in another copy.
 - [ ] **D1.5** Event wiring: double click on an event → handler in `*.cs` + `+=` in the designer.
 - [ ] **D1.6** Editing: move, resize, snap, z-order, align, undo/redo and clipboard.
 - [ ] **D1.7** Live preview of the real form, with fallback to the canvas if the constructor throws.
@@ -513,7 +524,10 @@ A form/kit is designable when:
 - **One process per design session**: no assembly unload in .NET Framework; a rebuild means
   restarting the designer (same as VS's design server).
 - **Code serialization is the risky 20 %**: preserving formatting, comments and order, and naming
-  event handlers without collisions.
+  event handlers without collisions. D1.4 solves it by patching the original text instead of
+  regenerating it; the remaining limits are resources (images/icons need a `.resx`) and a new
+  container with children added in the same save, whose `Controls.Add` may land outside the
+  container block.
 - **Preview only if the constructor is design-safe**; otherwise the canvas is the fallback.
 - **DPI**: the designer must be DPI-unaware (like `gta-vc.exe`) or the preview will not match.
 
