@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.Design;
 using System.Drawing;
 using System.Drawing.Design;
 using System.IO;
@@ -46,6 +49,10 @@ namespace GTABridge.Designer
         private SplitContainer _outer;
         private SplitContainer _inner;
         private ToolStripStatusLabel _status;
+        private MenuStrip _menu;
+        private ToolStripMenuItem _undoItem;
+        private ToolStripMenuItem _redoItem;
+        private readonly List<ToolStripMenuItem> _commandItems = new List<ToolStripMenuItem>();
 
         public MainForm(DesignerOptions options)
         {
@@ -70,6 +77,9 @@ namespace GTABridge.Designer
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             Text = ProgramInfo.Title;
+
+            _menu = BuildMenu();
+            MainMenuStrip = _menu;
 
             Panel toolbar = new Panel
             {
@@ -197,10 +207,194 @@ namespace GTABridge.Designer
 
             Controls.Add(_outer);
             Controls.Add(toolbar);
+            Controls.Add(_menu);
             Controls.Add(statusStrip);
 
             ResumeLayout(false);
             PerformLayout();
+        }
+
+        private MenuStrip BuildMenu()
+        {
+            MenuStrip menu = new MenuStrip
+            {
+                Dock = DockStyle.Top,
+                BackColor = Color.FromArgb(250, 250, 250)
+            };
+
+            ToolStripMenuItem file = new ToolStripMenuItem("&File");
+            file.DropDownItems.Add(TextItem("Save", Keys.Control | Keys.S, Save_Click));
+            file.DropDownItems.Add(new ToolStripSeparator());
+            file.DropDownItems.Add(TextItem("Exit", Keys.None, delegate { Close(); }));
+            menu.Items.Add(file);
+
+            ToolStripMenuItem edit = new ToolStripMenuItem("&Edit");
+            _undoItem = TextItem("Undo", Keys.Control | Keys.Z, delegate { ExecuteUndo(); });
+            _redoItem = TextItem("Redo", Keys.Control | Keys.Y, delegate { ExecuteRedo(); });
+            _undoItem.Enabled = false;
+            _redoItem.Enabled = false;
+            edit.DropDownItems.Add(_undoItem);
+            edit.DropDownItems.Add(_redoItem);
+            edit.DropDownItems.Add(new ToolStripSeparator());
+            edit.DropDownItems.Add(CommandItem("Cut", StandardCommands.Cut, "Ctrl+X"));
+            edit.DropDownItems.Add(CommandItem("Copy", StandardCommands.Copy, "Ctrl+C"));
+            edit.DropDownItems.Add(CommandItem("Paste", StandardCommands.Paste, "Ctrl+V"));
+            edit.DropDownItems.Add(CommandItem("Delete", StandardCommands.Delete, "Del"));
+            edit.DropDownItems.Add(new ToolStripSeparator());
+            edit.DropDownItems.Add(CommandItem("Select All", StandardCommands.SelectAll, "Ctrl+A"));
+            menu.Items.Add(edit);
+
+            ToolStripMenuItem format = new ToolStripMenuItem("F&ormat");
+
+            ToolStripMenuItem align = new ToolStripMenuItem("Align");
+            align.DropDownItems.Add(CommandItem("Left", StandardCommands.AlignLeft));
+            align.DropDownItems.Add(CommandItem("Right", StandardCommands.AlignRight));
+            align.DropDownItems.Add(CommandItem("Top", StandardCommands.AlignTop));
+            align.DropDownItems.Add(CommandItem("Bottom", StandardCommands.AlignBottom));
+            align.DropDownItems.Add(CommandItem("Horizontal Centers", StandardCommands.AlignHorizontalCenters));
+            align.DropDownItems.Add(CommandItem("Vertical Centers", StandardCommands.AlignVerticalCenters));
+            format.DropDownItems.Add(align);
+
+            ToolStripMenuItem size = new ToolStripMenuItem("Make Same Size");
+            size.DropDownItems.Add(CommandItem("Width", StandardCommands.SizeToControlWidth));
+            size.DropDownItems.Add(CommandItem("Height", StandardCommands.SizeToControlHeight));
+            size.DropDownItems.Add(CommandItem("Both", StandardCommands.SizeToControl));
+            format.DropDownItems.Add(size);
+
+            format.DropDownItems.Add(CommandItem("Size to Grid", StandardCommands.SizeToGrid));
+
+            ToolStripMenuItem center = new ToolStripMenuItem("Center in Form");
+            center.DropDownItems.Add(CommandItem("Horizontally", StandardCommands.CenterHorizontally));
+            center.DropDownItems.Add(CommandItem("Vertically", StandardCommands.CenterVertically));
+            format.DropDownItems.Add(center);
+
+            ToolStripMenuItem spacing = new ToolStripMenuItem("Spacing");
+            spacing.DropDownItems.Add(CommandItem("Make Equal Horizontally", StandardCommands.HorizSpaceMakeEqual));
+            spacing.DropDownItems.Add(CommandItem("Make Equal Vertically", StandardCommands.VertSpaceMakeEqual));
+            spacing.DropDownItems.Add(CommandItem("Increase Horizontally", StandardCommands.HorizSpaceIncrease));
+            spacing.DropDownItems.Add(CommandItem("Increase Vertically", StandardCommands.VertSpaceIncrease));
+            spacing.DropDownItems.Add(CommandItem("Decrease Horizontally", StandardCommands.HorizSpaceDecrease));
+            spacing.DropDownItems.Add(CommandItem("Decrease Vertically", StandardCommands.VertSpaceDecrease));
+            format.DropDownItems.Add(spacing);
+
+            format.DropDownItems.Add(new ToolStripSeparator());
+            format.DropDownItems.Add(CommandItem("Bring to Front", StandardCommands.BringToFront));
+            format.DropDownItems.Add(CommandItem("Send to Back", StandardCommands.SendToBack));
+            format.DropDownItems.Add(new ToolStripSeparator());
+            format.DropDownItems.Add(CommandItem("Lock Controls", StandardCommands.LockControls));
+            format.DropDownItems.Add(CommandItem("Tab Order", StandardCommands.TabOrder));
+            menu.Items.Add(format);
+
+            return menu;
+        }
+
+        private static ToolStripMenuItem TextItem(string text, Keys shortcut, EventHandler click)
+        {
+            ToolStripMenuItem item = new ToolStripMenuItem(text);
+            if (shortcut != Keys.None)
+                item.ShortcutKeyDisplayString = new KeysConverter().ConvertToString(shortcut);
+            item.Click += click;
+            return item;
+        }
+
+        private ToolStripMenuItem CommandItem(string text, CommandID command, string shortcut = null)
+        {
+            ToolStripMenuItem item = new ToolStripMenuItem(text) { Tag = command, Enabled = false };
+            if (!string.IsNullOrEmpty(shortcut))
+                item.ShortcutKeyDisplayString = shortcut;
+            item.Click += Command_Click;
+            _commandItems.Add(item);
+            return item;
+        }
+
+        private void Command_Click(object sender, EventArgs e)
+        {
+            ToolStripMenuItem item = sender as ToolStripMenuItem;
+            if (item != null)
+                Execute(item.Tag as CommandID);
+        }
+
+        private void Execute(CommandID command)
+        {
+            if (command == null || _designHost == null || _designHost.Commands == null)
+                return;
+
+            try
+            {
+                _designHost.Commands.Invoke(command);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            UpdateCommandStates();
+        }
+
+        private void ExecuteUndo()
+        {
+            if (_designHost == null || _designHost.Commands == null)
+                return;
+
+            _designHost.Commands.Undo();
+            UpdateCommandStates();
+        }
+
+        private void ExecuteRedo()
+        {
+            if (_designHost == null || _designHost.Commands == null)
+                return;
+
+            _designHost.Commands.Redo();
+            UpdateCommandStates();
+        }
+
+        private void UpdateCommandStates()
+        {
+            bool ready = _designHost != null && _designHost.Commands != null;
+
+            if (_undoItem != null)
+                _undoItem.Enabled = ready && _designHost.Commands.CanUndo;
+            if (_redoItem != null)
+                _redoItem.Enabled = ready && _designHost.Commands.CanRedo;
+
+            foreach (ToolStripMenuItem item in _commandItems)
+            {
+                CommandID command = item.Tag as CommandID;
+                item.Enabled = ready && command != null && _designHost.Commands.CanInvoke(command);
+            }
+        }
+
+        private void OnCommandsChanged(object sender, EventArgs e)
+        {
+            UpdateCommandStates();
+            UpdateSelectionStatus();
+        }
+
+        private void UpdateSelectionStatus()
+        {
+            if (_designHost == null || _designHost.Selection == null)
+                return;
+
+            IComponent selected = _designHost.Selection.PrimarySelection as IComponent;
+            Control control = selected as Control;
+            if (control != null && !(control is Form))
+            {
+                string name = string.IsNullOrEmpty(control.Name)
+                    ? control.GetType().Name
+                    : control.Name;
+                SetStatus("Selected " + name + " · (" + control.Left + ", " + control.Top + ") · " +
+                          control.Width + "×" + control.Height);
+            }
+            else if (selected != null)
+            {
+                SetStatus("Selected " + selected.GetType().Name);
+            }
+            else
+            {
+                SetStatus("Ready.");
+            }
         }
 
         protected override void OnLoad(EventArgs e)
@@ -224,6 +418,7 @@ namespace GTABridge.Designer
             }
 
             UpdateButtons();
+            UpdateCommandStates();
 
             if (_options.HasTarget)
                 StartBuild();
@@ -266,6 +461,8 @@ namespace GTABridge.Designer
             if (_designHost != null)
             {
                 _designHost.Modified -= OnModified;
+                if (_designHost.Commands != null)
+                    _designHost.Commands.Changed -= OnCommandsChanged;
                 if (_designHost.Events != null)
                     _designHost.Events.Applied -= OnEventApplied;
                 _designHost.Dispose();
@@ -357,6 +554,71 @@ namespace GTABridge.Designer
                 return true;
             }
 
+            if (_designHost == null || _designHost.Commands == null)
+                return base.ProcessCmdKey(ref msg, keyData);
+
+            // Editing keys belong to the canvas. The property grid keeps its own undo/copy/delete
+            // for the text editors, and the toolbox keeps the arrows for its tree.
+            if (_properties != null && _properties.ContainsFocus)
+                return base.ProcessCmdKey(ref msg, keyData);
+            if (_canvas == null || !_canvas.ContainsFocus)
+                return base.ProcessCmdKey(ref msg, keyData);
+
+            bool control = (keyData & Keys.Control) != 0;
+            bool shift = (keyData & Keys.Shift) != 0;
+            bool alt = (keyData & Keys.Alt) != 0;
+            Keys key = keyData & Keys.KeyCode;
+
+            if (alt)
+                return base.ProcessCmdKey(ref msg, keyData);
+
+            if (control && !shift)
+            {
+                switch (key)
+                {
+                    case Keys.Z:
+                        ExecuteUndo();
+                        return true;
+                    case Keys.Y:
+                        ExecuteRedo();
+                        return true;
+                    case Keys.X:
+                        Execute(StandardCommands.Cut);
+                        return true;
+                    case Keys.C:
+                        Execute(StandardCommands.Copy);
+                        return true;
+                    case Keys.V:
+                        Execute(StandardCommands.Paste);
+                        return true;
+                    case Keys.A:
+                        Execute(StandardCommands.SelectAll);
+                        return true;
+                }
+            }
+
+            if (control && shift && key == Keys.Z)
+            {
+                ExecuteRedo();
+                return true;
+            }
+
+            if (!control && !shift && key == Keys.Delete)
+            {
+                Execute(StandardCommands.Delete);
+                return true;
+            }
+
+            if (key == Keys.Left || key == Keys.Right || key == Keys.Up || key == Keys.Down)
+            {
+                CommandID command = shift
+                    ? DesignerCommands.SizeCommand(key, control)
+                    : DesignerCommands.MoveCommand(key, control);
+                if (command != null)
+                    Execute(command);
+                return true;
+            }
+
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -445,6 +707,7 @@ namespace GTABridge.Designer
 
                 _propertyGrid = new DesignerPropertyGrid(_properties, _designHost);
                 _designHost.Modified += OnModified;
+                _designHost.Commands.Changed += OnCommandsChanged;
 
                 _canvas.Controls.Clear();
                 Control view = _designHost.View;
@@ -454,6 +717,8 @@ namespace GTABridge.Designer
                 // The form is docked now: take the baseline here so any layout performed while
                 // showing it is not written back as an edit.
                 _designHost.CaptureSnapshot();
+                _designHost.ResetUndo();
+                view.Focus();
 
                 // From here on the events tab can write the handler method and the += line.
                 try
@@ -467,6 +732,8 @@ namespace GTABridge.Designer
                 }
 
                 PopulateToolbox();
+                UpdateCommandStates();
+                UpdateSelectionStatus();
 
                 if (loaded)
                 {
@@ -596,6 +863,7 @@ namespace GTABridge.Designer
         {
             UpdateTitle();
             UpdateButtons();
+            UpdateCommandStates();
 
             if (_designHost != null && _designHost.Events != null && _designHost.Events.LastError != null)
             {
@@ -629,6 +897,9 @@ namespace GTABridge.Designer
             try
             {
                 _designHost.AddFromToolbox(item);
+                if (_designHost.View != null)
+                    _designHost.View.Focus();
+                UpdateCommandStates();
                 SetStatus(_designHost.RootType.FullName + " · " + _designHost.RootControlCount + " controls");
             }
             catch (DesignerException ex)

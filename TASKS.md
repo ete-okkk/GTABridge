@@ -7,9 +7,9 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
 > **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.5 done** (skeleton, project host,
-> design surface, property grid, save to `*.Designer.cs` and event wiring, 81 tests) and D1.6
-> (editing) is next.
+> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.6 done** (skeleton, project host,
+> design surface, property grid, save to `*.Designer.cs`, event wiring and editing, 94 tests) and
+> D1.7 (live preview) is next.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -51,9 +51,9 @@
 > **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
 > design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
 > preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0, D1.1, D1.2, D1.3,
-> D1.4 and D1.5 are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid, save and
-> event wiring, 81 tests green); the next milestone is **D1.6** (editing: move, resize, snap, z-order,
-> align, undo/redo and clipboard).
+> D1.4, D1.5 and D1.6 are done** (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid,
+> save, event wiring and editing, 94 tests green); the next milestone is **D1.7** (live preview of
+> the real form, with fallback to the canvas).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -516,7 +516,25 @@ A form/kit is designable when:
   association, Notepad as fallback). A control that is not in the `.Designer.cs` yet keeps the
   binding pending and `Save` writes it after adding the control. **81 tests green** (17 new); the
   gated one replaces `btnClose.Click` in a copy of the real `UITest`/`MiUI` form.
-- [ ] **D1.6** Editing: move, resize, snap, z-order, align, undo/redo and clipboard.
+- [x] **D1.6** Editing: move, resize, snap, z-order, align, undo/redo and clipboard. **Done on
+  2026-12-09**: the form is loaded from its compiled type, so the constructor's controls were marked
+  `InheritedReadOnly` and neither the grid nor the standard commands touched them. `DesignHost` now
+  replaces the inheritance service with `DesignerInheritanceService` (everything `NotInherited`),
+  clears the attribute each designer cached and refreshes the descriptors, so the controls are
+  editable and `ControlDesigner.SelectionRules` returns `Moveable`/`AllSizeable`. The surface gets
+  a `MenuCommandService` (the framework registers cut/copy/paste, delete, select all, align, size,
+  spacing, z-order, tab order, lock and the keyboard move/resize there), a
+  `WindowsFormsDesignerOptionService` with snap lines on, a `CodeDomComponentSerializationService`
+  with the `IDesignerSerializationService` adapter the clipboard needs, and a `DesignerUndoEngine`.
+  The window has **File/Edit/Format** menus and `Ctrl+Z`/`Ctrl+Y`/`Ctrl+X`/`Ctrl+C`/`Ctrl+V`/
+  `Delete`/`Ctrl+A`, arrows move, `Shift`+arrows resize, `Ctrl`+arrows snap and `Ctrl+Shift`+arrows
+  snap the size; the shortcuts only run while the canvas has focus, so the property grid keeps its
+  own keys. Undo/redo records property changes and a custom add/remove step with the parent and the
+  index (`Controls`/`Parent` framework units cannot be restored for a compiled form and are
+  filtered); z-order is saved by rewriting the `Controls.Add` lines and is undoable through a
+  `DesignerCommands` step. **95 tests green** (14 new);
+  the gated ones move `btnClose` in a copy of the real `MiUI` form and assert the new `Location`.
+  Z-order changes are not undoable yet (documented).
 - [ ] **D1.7** Live preview of the real form, with fallback to the canvas if the constructor throws.
 - [ ] **D1.8** Studio integration (*Design* button) + `pack-designer.ps1` + release asset + CI.
 - [ ] **D1.9** End to end: edit `MiUI\MiForm.Designer.cs`, save, `dotnet build -t:Deploy` and verify
@@ -542,6 +560,13 @@ A form/kit is designable when:
   regenerating it; the remaining limits are resources (images/icons need a `.resx`) and a new
   container with children added in the same save, whose `Controls.Add` may land outside the
   container block.
+- **Compiled form and undo**: `BeginLoad(Type)` runs the constructor and the framework marks its
+  controls `InheritedReadOnly`; D1.6 replaces the inheritance service so the grid and the standard
+  commands work. The framework undo cannot restore `Controls`/`Parent` for such a form (it can clear
+  the whole form), so D1.6 filters those notifications and records add/remove itself with the parent
+  and index. Z-order is saved and undoable (the `DesignerCommands` step captures the child order);
+  undoing an add keeps the instance in the design container until the session ends so redo can reuse
+  it.
 - **Preview only if the constructor is design-safe**; otherwise the canvas is the fallback.
 - **DPI**: the designer must be DPI-unaware (like `gta-vc.exe`) or the preview will not match.
 

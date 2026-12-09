@@ -174,12 +174,45 @@ namespace GTABridge.Designer.Tests
 
                         host.Selection.SetSelectedComponents(new object[] { button, fancy });
 
-                        Assert.Equal(2, grid.SelectedObjects.Length);
+                        Assert.True(grid.SelectedObjects.Length == 2,
+                            "selection=" + host.Selection.SelectionCount +
+                            " primary=" + host.Selection.PrimarySelection +
+                            " grid=" + string.Join(",", grid.SelectedObjects.Select(value => value.GetType().Name)) +
+                            " selected=" + string.Join(",",
+                                host.Selection.GetSelectedComponents().Cast<object>()
+                                    .Select(value => value.GetType().Name)));
                         Assert.Contains((object)button, grid.SelectedObjects);
                         Assert.Contains((object)fancy, grid.SelectedObjects);
 
                         host.Selection.SetSelectedComponents(null);
                         Assert.Empty(grid.SelectedObjects);
+                    }
+                }
+            });
+        }
+
+        [Fact]
+        public void PropertyGrid_CanEditTheConstructorControls()
+        {
+            OnSta(() =>
+            {
+                using (DesignHost host = new DesignHost())
+                using (PropertyGrid grid = new PropertyGrid())
+                {
+                    host.Load(FakePluginAssembly.Form);
+                    Button button = Find<Button>(host);
+
+                    using (new DesignerPropertyGrid(grid, host))
+                    {
+                        host.Selection.SetSelectedComponents(new object[] { button });
+
+                        PropertyDescriptor text = TypeDescriptor.GetProperties(button)["Text"];
+                        Assert.False(text.IsReadOnly);
+                        Assert.Equal("OK", text.GetValue(button));
+
+                        text.SetValue(button, "Changed");
+
+                        Assert.Equal("Changed", button.Text);
                     }
                 }
             });

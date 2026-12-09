@@ -4,15 +4,16 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 (D1.0–D1.5).** The command line, the window, the project host, the design
-> surface, the property grid, the save path and event wiring work: the project is built, its
-> assemblies are resolved from the output, the compiled form opens on a `DesignSurface` with the
-> `UiKit` toolbox, the grid edits properties (`Style`, `Items`) and shows the events tab with the
-> handlers already wired, **Save** writes the changes back to the `*.Designer.cs` without
+> **Status: 0.1.0 (D1.0–D1.6).** The command line, the window, the project host, the design
+> surface, the property grid, the save path, event wiring and editing work: the project is built,
+> its assemblies are resolved from the output, the compiled form opens on a `DesignSurface` with the
+> `UiKit` toolbox, the constructor's controls are editable (move, resize, snap lines, align, z-order,
+> undo/redo and clipboard), the grid edits properties (`Style`, `Items`) and shows the events tab with
+> the handlers already wired, **Save** writes the changes back to the `*.Designer.cs` without
 > reformatting the rest of the file, and double-clicking an event writes the handler method to the
 > `*.cs` and the `+=` line to the designer. A form that is not edited is byte-for-byte the same after
-> a save. Editing (D1.6) is the next step. The plan, the diagnosis of the previous designer and the
-> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> a save. Live preview (D1.7) is the next step. The plan, the diagnosis of the previous designer and
+> the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -77,11 +78,14 @@ that same output folder while the designer is open, and stops on `Dispose`.
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
   (`UiKit`: `UiButton`, `UiCard`, `UiList`, …). Double click an item to add it to the form. Forms are
   not listed: you design a form, you do not drop one on another.
-- **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Selection,
-  move, resize and snap lines come from the framework designer.
+- **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Select,
+  move, resize and snap lines work with the mouse and the keyboard; the `Format` menu aligns, sizes,
+  centers, spaces and changes the z-order.
 - **Properties** — the standard grid for the selection, one control or several. `Style` is an enum
   drop-down, `Items` opens the **String Collection Editor**, and the events tab lists every public
   event with the handler the compiled form already wired.
+- **Edit** — undo/redo (`Ctrl+Z`/`Ctrl+Y`), cut/copy/paste, delete and select all. The clipboard uses
+  the framework's designer serialization, so a pasted control keeps its properties and its name.
 - **Status bar** — loaded type, number of controls, output folder and the 32-bit host. The title
   gains a `*` as soon as something changes.
 - **Save** — writes the changes to the `*.Designer.cs` (`Ctrl+S` or the button). Closing the window
@@ -112,6 +116,42 @@ the surface container.
 `ComponentRemoved`, `ComponentRename`) and exposes `IsModified`, `Modified` and `MarkSaved`; the
 window shows `*` in the title.
 
+## Editing
+
+A form loaded with `DesignSurface.BeginLoad(Type)` runs its constructor, and the framework marks the
+controls the constructor created as `InheritedReadOnly`: the property grid turns read-only and the
+standard commands refuse to move them. That is exactly the form this host has to edit, so after the
+load `DesignerInheritanceService` replaces the inheritance service with one that answers
+`NotInherited`, the attribute each designer cached is cleared and the type descriptors are refreshed.
+The controls are then designer-owned for the rest of the session; the save path is still the diff,
+so nothing is regenerated.
+
+With that in place:
+
+- **Move and resize** — drag the selection or its handles; the framework draws the snap lines of the
+  other controls. The keyboard works too: arrows move one pixel, `Shift`+arrows resize one pixel,
+  `Ctrl`+arrows snap to the next snap line and `Ctrl+Shift`+arrows snap the size.
+- **Align, size, center, spacing** — the `Format` menu uses `StandardCommands.AlignLeft`/`Right`/
+  `Top`/`Bottom`/`AlignHorizontalCenters`/`AlignVerticalCenters`, `SizeToControl`/`Width`/`Height`,
+  `SizeToGrid`, `CenterHorizontally`/`CenterVertically` and the `HorizSpace*`/`VertSpace*` commands.
+  The designer enables them only when the selection allows it.
+- **Z-order** — `Bring to Front` and `Send to Back`; the save path rewrites the `Controls.Add` lines
+  in the new order (that order is the z-order).
+- **Undo and redo** — `Ctrl+Z`/`Ctrl+Y` or the `Edit` menu. Property changes, moves, resizes, aligns,
+  z-order and the add/remove of controls are recorded. `DesignerUndoEngine` keeps the framework units
+  for properties and a small custom step for each added or removed control, with its parent and index:
+  the framework's own `Controls`/`Parent` units cannot be restored for a compiled form and are
+  filtered out (`DesignerChangeService`), which used to clear the whole form on undo. The z-order
+  step is captured by `DesignerCommands` around `Bring to Front`/`Send to Back`.
+- **Clipboard** — `Ctrl+X`/`Ctrl+C`/`Ctrl+V` and `Delete` use the framework's `CommandSet` and
+  `CodeDomComponentSerializationService`. `DesignerSerializationService` is the adapter the commands
+  ask for (`IDesignerSerializationService`); the runtime surface does not provide one. A pasted
+  control keeps its properties and receives a unique name from `DesignerNameCreationService`.
+
+Keyboard shortcuts are handled by the window (`ProcessCmdKey`) only while the canvas has focus, so
+the property grid keeps its own undo/copy/delete for the text editors and the toolbox keeps the
+arrows for its tree. The menu shows the shortcut text; it does not register the shortcut itself.
+
 ## Save
 
 The form is loaded as a **compiled type**, so the design surface marks the controls created by the
@@ -125,7 +165,13 @@ file with CodeDom would also rewrite it whole. The save path therefore does two 
    - a renamed control renames its field, its `this.old` references and its `// name` header;
    - a control added from the toolbox gets its field, creation statement, `// name` block and
      `Controls.Add`;
-   - a removed control loses the same four pieces.
+   - a removed control loses the same four pieces;
+   - a z-order change rewrites the `Controls.Add` lines of the parent in the new order.
+
+Controls are paired by identity first and by name and type second, so a control that undo restored
+(a new instance with the same name) is seen as the same control, not as a remove plus an add.
+Design-only properties (`Locked`, `DrawGrid`, `GridSize`, `CurrentGridSize`, …) are not captured:
+they belong to the designer, not to the form, and writing them would not compile.
 
 `DesignerSource` scans `InitializeComponent` (statements may span several lines, as an `Items`
 array does) and the `private` fields, and `Apply` patches the original text. Nothing else is
@@ -139,8 +185,9 @@ Numbers use the invariant culture: a Spanish machine writes `1.5F`, not `1,5F`.
 `DesignerNameCreationService` gives a control created from the toolbox a name (`uiButton1`,
 `button1`, …); the design surface loaded from a type does not provide one.
 
-Limits of D1.4: images, icons, cursors and other resources are not written (they need a `.resx`,
-which comes later).
+Limits of 0.1.0: images, icons, cursors and other resources are not written (they need a `.resx`,
+which comes later). Undoing an add removes the control from the form but keeps the instance in the
+design container until the session ends, so redo can put the same instance back.
 
 ## Event wiring
 
@@ -186,18 +233,20 @@ The real-project tests skip themselves when `GTABRIDGE_DESIGNER_PROJECT` is not 
 plugin to build. They check that the form loads, that the toolbox adds a `UiKit` control, that a
 real `UiKit` control exposes `Items` with the string collection editor, that **saving the real form
 without edits leaves its file identical**, that a changed property is written to a copy of it, that a
-control added from the toolbox is written to another copy and that `btnClose.Click` is replaced in
-another copy (designer line and handler method). The suite has **81 tests** and
-runs its design sessions sequentially: WinForms and the design surface keep process-wide state
-(`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
+control added from the toolbox is written to another copy, that a moved control is written to
+another copy and that `btnClose.Click` is replaced in another copy (designer line and handler
+method). The suite has **95 tests** and runs its design sessions sequentially: WinForms and the
+design surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must
+not overlap.
 
 ## Layout
 
 ```
 tools/Designer/
 ├── GTABridge.Designer.Core/    net48, x86: command line, project host, resolver, design host, toolbox,
-│                              property grid, event binding/wiring, snapshot, source scanner, writer
-│                              and code-behind method writer
+│                              property grid, inheritance fix, commands, undo/redo, clipboard adapter,
+│                              event binding/wiring, snapshot, source scanner, writer and code-behind
+│                              method writer
 ├── GTABridge.Designer/         net48, x86, WinForms: the window (GTABridge.Designer.exe)
 └── GTABridge.Designer.Tests/   net48, x86: xUnit
 ```

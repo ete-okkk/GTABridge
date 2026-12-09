@@ -30,4 +30,9 @@
     <ProjectReference Include="..\GTABridge.Designer.Core\GTABridge.Designer.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- StandardCommands and MenuCommands live in System.Design. -->
+    <Reference Include="System.Design" />
+  </ItemGroup>
+
 </Project>

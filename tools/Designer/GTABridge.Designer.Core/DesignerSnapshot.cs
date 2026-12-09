@@ -228,6 +228,14 @@ namespace GTABridge.Designer.Core
                 (DesignerSerializationVisibilityAttribute)property.Attributes[typeof(DesignerSerializationVisibilityAttribute)];
             if (visibility != null && visibility.Visibility == DesignerSerializationVisibility.Hidden)
                 return false;
+
+            // Design-only properties (Locked, DrawGrid, GridSize, CurrentGridSize, ...) are
+            // provided by the designer, not by the control: writing them would not compile.
+            DesignOnlyAttribute designOnly =
+                (DesignOnlyAttribute)property.Attributes[typeof(DesignOnlyAttribute)];
+            if (designOnly != null && designOnly.IsDesignOnly)
+                return false;
+
             if (Ignored.Contains(property.Name))
                 return false;
 

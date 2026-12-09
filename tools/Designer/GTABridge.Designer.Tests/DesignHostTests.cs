@@ -297,6 +297,62 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void Editing_RealForm_MoveAndSaveWritesTheNewLocation()
+        {
+            // Machine-specific check: set GTABRIDGE_DESIGNER_PROJECT to the mod's .csproj.
+            string project = Environment.GetEnvironmentVariable("GTABRIDGE_DESIGNER_PROJECT");
+            if (string.IsNullOrWhiteSpace(project))
+                return;
+
+            ProjectOutput output = new ProjectHost().Build(project, "Debug");
+            string directory = Path.GetDirectoryName(Path.GetFullPath(project));
+            string formPath = Directory.GetFiles(directory, "*.Designer.cs").FirstOrDefault();
+            Assert.NotNull(formPath);
+
+            string tempDirectory = Path.Combine(Path.GetTempPath(), "gtabridge-designer-save");
+            Directory.CreateDirectory(tempDirectory);
+            string tempPath = Path.Combine(tempDirectory, "moved-" + Path.GetFileName(formPath));
+            File.Copy(formPath, tempPath, true);
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(output.TargetPath);
+                Type formType = assembly.GetTypes().First(type =>
+                    typeof(Form).IsAssignableFrom(type) && !type.IsAbstract && type.IsPublic);
+
+                OnSta(() =>
+                {
+                    using (DesignHost host = new DesignHost())
+                    {
+                        bool loaded = host.Load(formType);
+                        Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        Control root = host.RootComponent as Control;
+                        Control target = FindNamed(root, "btnClose") ?? FindNamed(root, "lblHealth");
+                        Assert.NotNull(target);
+
+                        host.ResetUndo();
+                        host.Selection.SetSelectedComponents(new object[] { target });
+
+                        int x = target.Location.X;
+                        int y = target.Location.Y;
+
+                        Assert.True(host.Commands.Invoke(MenuCommands.KeyMoveRight));
+                        Assert.Equal(x + 1, target.Location.X);
+                        Assert.Equal(y, target.Location.Y);
+
+                        host.Save(tempPath);
+
+                        string saved = File.ReadAllText(tempPath);
+                        Assert.Contains("this." + target.Name + ".Location = new System.Drawing.Point(" +
+                                        target.Location.X + ", " + target.Location.Y + ");", saved);
+                        Assert.False(host.IsModified);
+                    }
+                });
+            }
+        }
+
+        [Fact]
         public void Save_RealForm_WithANewControl_WritesIt()
         {
             // Machine-specific check: set GTABRIDGE_DESIGNER_PROJECT to the mod's .csproj.

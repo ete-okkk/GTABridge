@@ -4,6 +4,7 @@ using System.ComponentModel.Design;
 using System.ComponentModel.Design.Serialization;
 using System.Drawing;
 using System.Drawing.Design;
+using System.Reflection;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 
@@ -25,6 +26,12 @@ namespace GTABridge.Designer.Core
         private DesignSurface _surface;
         private DesignerEventBindingService _events;
         private IComponentChangeService _changes;
+        private MenuCommandService _menu;
+        private WindowsFormsDesignerOptionService _options;
+        private ComponentSerializationService _serialization;
+        private DesignerChangeService _changeFilter;
+        private DesignerUndoEngine _undo;
+        private DesignerCommands _commands;
         private int _cascade;
         private bool _disposed;
 
@@ -95,6 +102,30 @@ namespace GTABridge.Designer.Core
             get { return _events; }
         }
 
+        /// <summary>Edit commands (move, resize, align, z-order, clipboard) and their state.</summary>
+        public DesignerCommands Commands
+        {
+            get { return _commands; }
+        }
+
+        /// <summary>Undo/redo engine of the loaded form.</summary>
+        public DesignerUndoEngine Undo
+        {
+            get { return _undo; }
+        }
+
+        /// <summary>Layout options (grid size, snap lines) the surface was created with.</summary>
+        public WindowsFormsDesignerOptionService Options
+        {
+            get { return _options; }
+        }
+
+        /// <summary>The menu command service the designer registered its commands in.</summary>
+        public IMenuCommandService MenuCommands
+        {
+            get { return _menu; }
+        }
+
         /// <summary>Change service of the loaded form, or <c>null</c> before loading.</summary>
         public IComponentChangeService Changes
         {
@@ -133,6 +164,16 @@ namespace GTABridge.Designer.Core
         {
             Control root = RootComponent as Control;
             Snapshot = root == null ? null : DesignerSnapshot.Capture(root);
+        }
+
+        /// <summary>
+        /// Drops the undo history. The window calls it after docking the form and taking the
+        /// baseline snapshot, so the layout performed while showing it is not undoable.
+        /// </summary>
+        public void ResetUndo()
+        {
+            if (_undo != null)
+                _undo.Clear();
         }
 
         /// <summary>
@@ -264,10 +305,28 @@ namespace GTABridge.Designer.Core
 
             _disposed = true;
             UnhookChanges();
+            if (_commands != null)
+            {
+                _commands.Dispose();
+                _commands = null;
+            }
+
             if (_events != null)
             {
                 _events.Changed -= OnEventBindingChanged;
                 _events = null;
+            }
+
+            if (_changeFilter != null)
+            {
+                _changeFilter.Dispose();
+                _changeFilter = null;
+            }
+
+            if (_undo != null)
+            {
+                _undo.Dispose();
+                _undo = null;
             }
 
             try
@@ -299,7 +358,117 @@ namespace GTABridge.Designer.Core
             if (root != null && !string.IsNullOrEmpty(root.Name) && root.Site != null)
                 root.Site.Name = root.Name;
 
+            // The constructor created the controls, so the framework marks them inherited and
+            // read-only; make them owned by the designer so they can be edited and moved.
+            MakeComponentsEditable();
+            CreateUndoAndCommands();
+
             HookChanges();
+        }
+
+        /// <summary>
+        /// Creates the undo engine and the command facade once the host and the change service
+        /// exist. The undo engine receives a filtered view of the change service: the
+        /// <c>Controls</c> notifications are not recorded because the framework cannot restore
+        /// that member for a form loaded from a compiled type.
+        /// </summary>
+        private void CreateUndoAndCommands()
+        {
+            IComponentChangeService changes =
+                _surface.GetService(typeof(IComponentChangeService)) as IComponentChangeService;
+            if (changes != null)
+            {
+                _changeFilter = new DesignerChangeService(changes);
+                _undo = new DesignerUndoEngine(new UndoServiceProvider(_surface, _changeFilter), changes);
+                _changeFilter.IgnoreChanges = _undo.IsNewControl;
+            }
+
+            _commands = new DesignerCommands(_surface, _menu, _undo);
+            _commands.Attach();
+        }
+
+        /// <summary>
+        /// Turns the controls the form constructor created into designer-owned components.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="DesignSurface.BeginLoad(Type)"/> runs the constructor and the framework
+        /// marks those controls <see cref="InheritanceLevel.InheritedReadOnly"/>, which makes the
+        /// property grid read-only and removes the move/resize rules. The inheritance service is
+        /// replaced with one that answers <see cref="InheritanceAttribute.NotInherited"/>, the
+        /// attribute cached by each designer is cleared and the type descriptors are refreshed, so
+        /// the property grid and the standard commands work on the form the plugin already has.
+        /// </remarks>
+        private void MakeComponentsEditable()
+        {
+            IDesignerHost host = Host;
+            if (host == null)
+                return;
+
+            IServiceContainer container = _surface.GetService(typeof(IServiceContainer)) as IServiceContainer;
+            if (container != null)
+            {
+                IInheritanceService current = _surface.GetService(typeof(IInheritanceService)) as IInheritanceService;
+                container.RemoveService(typeof(IInheritanceService));
+                container.AddService(typeof(IInheritanceService), new DesignerInheritanceService(current));
+            }
+
+            // ComponentDesigner caches the attribute the first time it is asked; clearing the
+            // field makes the next query reach the new inheritance service.
+            FieldInfo cached = typeof(ComponentDesigner).GetField("inheritanceAttribute",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+
+            System.Collections.Generic.HashSet<object> seen =
+                new System.Collections.Generic.HashSet<object>();
+
+            System.ComponentModel.ComponentCollection components = null;
+            try
+            {
+                components = host.Container == null ? null : host.Container.Components;
+            }
+            catch (Exception)
+            {
+                // A half-loaded container can throw; the control tree below still covers it.
+            }
+
+            if (components != null)
+            {
+                foreach (IComponent component in components)
+                    MakeEditable(host, component, cached, seen);
+            }
+
+            Control root = host.RootComponent as Control;
+            if (root != null)
+                MakeEditableTree(host, root, cached, seen);
+        }
+
+        private static void MakeEditableTree(IDesignerHost host, Control control, FieldInfo cached,
+            System.Collections.Generic.HashSet<object> seen)
+        {
+            MakeEditable(host, control, cached, seen);
+            foreach (Control child in control.Controls)
+                MakeEditableTree(host, child, cached, seen);
+        }
+
+        private static void MakeEditable(IDesignerHost host, IComponent component, FieldInfo cached,
+            System.Collections.Generic.HashSet<object> seen)
+        {
+            if (component == null || !seen.Add(component))
+                return;
+
+            IDesigner designer = host.GetDesigner(component);
+            if (designer != null && cached != null)
+            {
+                try
+                {
+                    cached.SetValue(designer, null);
+                }
+                catch (Exception)
+                {
+                    // A designer without the field (or a different runtime) keeps its cache.
+                }
+            }
+
+            TypeDescriptor.Refresh(component);
         }
 
         /// <summary>
@@ -322,11 +491,33 @@ namespace GTABridge.Designer.Core
         private void RecreateSurface()
         {
             UnhookChanges();
+            if (_commands != null)
+            {
+                _commands.Dispose();
+                _commands = null;
+            }
+
             if (_events != null)
             {
                 _events.Changed -= OnEventBindingChanged;
                 _events = null;
             }
+
+            if (_changeFilter != null)
+            {
+                _changeFilter.Dispose();
+                _changeFilter = null;
+            }
+
+            if (_undo != null)
+            {
+                _undo.Dispose();
+                _undo = null;
+            }
+
+            _menu = null;
+            _options = null;
+            _serialization = null;
 
             try
             {
@@ -360,6 +551,31 @@ namespace GTABridge.Designer.Core
             _events = new DesignerEventBindingService(_surface);
             _events.Changed += OnEventBindingChanged;
             container.AddService(typeof(IEventBindingService), _events);
+
+            // The designer registers cut/copy/paste, align, z-order and the keyboard move and
+            // resize commands in the menu service of the surface, but the runtime design surface
+            // does not create one.
+            _menu = new MenuCommandService(_surface);
+            container.AddService(typeof(IMenuCommandService), _menu);
+
+            // Layout options: the surface reads them through DesignerUtils. Snap lines are the
+            // Visual Studio default; they are also what ControlDesigner.GetSnapLines feeds.
+            _options = new WindowsFormsDesignerOptionService();
+            _options.CompatibilityOptions.GridSize = new Size(8, 8);
+            _options.CompatibilityOptions.ShowGrid = true;
+            _options.CompatibilityOptions.SnapToGrid = true;
+            _options.CompatibilityOptions.UseSnapLines = true;
+            _options.CompatibilityOptions.UseSmartTags = false;
+            container.AddService(typeof(DesignerOptionService), _options);
+            container.AddService(typeof(IDesignerOptionService), _options);
+
+            // Clipboard and undo both serialize components. The surface provides the
+            // component service but not the designer-facing adapter; the undo engine is
+            // created after the load, when the change service exists.
+            _serialization = new CodeDomComponentSerializationService(_surface);
+            container.AddService(typeof(ComponentSerializationService), _serialization);
+            container.AddService(typeof(IDesignerSerializationService),
+                new DesignerSerializationService(_serialization));
         }
 
         private void HookChanges()

@@ -214,6 +214,57 @@ namespace GTABridge.Designer.Tests
             }
         }
 
+        [Fact]
+        public void ZOrderChange_ReordersTheControlsAddLines()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Label caption = form.Controls.OfType<Label>().Single();
+                form.Controls.SetChildIndex(caption, 0);
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                int captionAdd = updated.IndexOf("this.Controls.Add(this.caption);", StringComparison.Ordinal);
+                int okAdd = updated.IndexOf("this.Controls.Add(this.ok);", StringComparison.Ordinal);
+
+                Assert.True(captionAdd > 0, "the caption add line is missing");
+                Assert.True(okAdd > 0, "the ok add line is missing");
+                Assert.True(captionAdd < okAdd, "the Controls.Add lines were not reordered");
+            }
+        }
+
+        [Fact]
+        public void RestoredControl_AfterUndoKeepsTheFileIdentical()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Label caption = form.Controls.OfType<Label>().Single();
+                Point location = caption.Location;
+                Size size = caption.Size;
+                int tabIndex = caption.TabIndex;
+                form.Controls.Remove(caption);
+
+                // Undoing a delete restores a new instance with the same name and values.
+                Label restored = new Label
+                {
+                    Name = "caption",
+                    Text = "Caption",
+                    Location = location,
+                    Size = size,
+                    TabIndex = tabIndex
+                };
+                form.Controls.Add(restored);
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Equal(Sample, updated);
+            }
+        }
+
         private static Form CreateForm()
         {
             Form form = new Form

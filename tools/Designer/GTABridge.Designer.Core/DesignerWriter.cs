@@ -17,9 +17,10 @@ namespace GTABridge.Designer.Core
     /// live form at save and edits only the statements that changed. A save without edits returns
     /// the original text, byte for byte, which is what the round-trip test checks.
     /// <para>
-    /// The supported edits are the ones the property grid and the toolbox produce: a changed
-    /// property value, a renamed control, a control added from the toolbox and a control removed.
-    /// Event handlers are D1.5.
+    /// The supported edits are the ones the designer produces: a changed property value, a
+    /// renamed control, a control added from the toolbox, a control removed and a z-order change
+    /// (the <c>Controls.Add</c> lines are rewritten in the new order). Event handlers are written
+    /// by <see cref="DesignerEventWiring"/>.
     /// </para>
     /// </remarks>
     public static class DesignerWriter
@@ -42,8 +43,8 @@ namespace GTABridge.Designer.Core
                 throw new ArgumentNullException(nameof(sourceText));
 
             DesignerSnapshot after = DesignerSnapshot.Capture(root);
-            Dictionary<object, DesignerComponent> beforeByComponent = before.Components
-                .ToDictionary(component => component.Component);
+            HashSet<object> matchedBefore;
+            Dictionary<object, DesignerComponent> pairs = PairComponents(before, after, out matchedBefore);
 
             // Renames first: they change the length of the text, so every other edit is computed
             // against the renamed file.
@@ -51,7 +52,7 @@ namespace GTABridge.Designer.Core
             foreach (DesignerComponent component in after.Components)
             {
                 DesignerComponent old;
-                if (beforeByComponent.TryGetValue(component.Component, out old) &&
+                if (pairs.TryGetValue(component.Component, out old) &&
                     !string.Equals(old.Name, component.Name, StringComparison.Ordinal))
                 {
                     text = Rename(text, old.Name, component.Name);
@@ -64,13 +65,10 @@ namespace GTABridge.Designer.Core
                 StringComparer.Ordinal);
             DesignerSource source = DesignerSource.Parse(text, after.RootName, names);
 
-            Dictionary<object, DesignerComponent> afterByComponent = after.Components
-                .ToDictionary(component => component.Component);
-
             // Removed controls: their field, creation, block and Controls.Add go away.
             foreach (DesignerComponent component in before.Components)
             {
-                if (!afterByComponent.ContainsKey(component.Component) && !component.IsRoot)
+                if (!matchedBefore.Contains(component.Component) && !component.IsRoot)
                     RemoveComponent(source, component);
             }
 
@@ -78,18 +76,159 @@ namespace GTABridge.Designer.Core
             foreach (DesignerComponent component in after.Components)
             {
                 DesignerComponent old;
-                if (beforeByComponent.TryGetValue(component.Component, out old))
+                if (pairs.TryGetValue(component.Component, out old))
                     ApplyPropertyChanges(source, component, old);
             }
 
             // New controls, in depth-first order so a parent block exists before its children.
             foreach (DesignerComponent component in after.Components)
             {
-                if (!beforeByComponent.ContainsKey(component.Component))
+                if (!pairs.ContainsKey(component.Component))
                     AddComponent(source, after, component);
             }
 
-            return source.Apply();
+            // The statements of a DesignerSource are fixed at parse time and adding a control
+            // inserts its own Controls.Add, so the z-order pass runs on the resulting text.
+            string updated = source.Apply();
+            DesignerSource final = DesignerSource.Parse(updated, after.RootName, names);
+            ApplyZOrder(final, after, pairs);
+            return final.Apply();
+        }
+
+        /// <summary>
+        /// Pairs the components of two snapshots. Identity is the normal key; a component that
+        /// was removed and restored by undo comes back as a new instance, so its name and type
+        /// pair it with the one it replaces.
+        /// </summary>
+        private static Dictionary<object, DesignerComponent> PairComponents(DesignerSnapshot before,
+            DesignerSnapshot after, out HashSet<object> matchedBefore)
+        {
+            Dictionary<object, DesignerComponent> beforeByComponent =
+                new Dictionary<object, DesignerComponent>();
+            Dictionary<string, DesignerComponent> beforeByName =
+                new Dictionary<string, DesignerComponent>(StringComparer.Ordinal);
+
+            foreach (DesignerComponent component in before.Components)
+            {
+                beforeByComponent[component.Component] = component;
+                if (!string.IsNullOrEmpty(component.Name) && !beforeByName.ContainsKey(component.Name))
+                    beforeByName.Add(component.Name, component);
+            }
+
+            Dictionary<object, DesignerComponent> pairs = new Dictionary<object, DesignerComponent>();
+            matchedBefore = new HashSet<object>();
+            List<DesignerComponent> pending = new List<DesignerComponent>();
+
+            foreach (DesignerComponent component in after.Components)
+            {
+                DesignerComponent old;
+                if (beforeByComponent.TryGetValue(component.Component, out old))
+                {
+                    pairs.Add(component.Component, old);
+                    matchedBefore.Add(old.Component);
+                }
+                else
+                {
+                    pending.Add(component);
+                }
+            }
+
+            foreach (DesignerComponent component in pending)
+            {
+                DesignerComponent old;
+                if (!string.IsNullOrEmpty(component.Name) &&
+                    beforeByName.TryGetValue(component.Name, out old) &&
+                    !matchedBefore.Contains(old.Component) &&
+                    string.Equals(old.TypeName, component.TypeName, StringComparison.Ordinal))
+                {
+                    pairs.Add(component.Component, old);
+                    matchedBefore.Add(old.Component);
+                }
+            }
+
+            return pairs;
+        }
+
+        /// <summary>
+        /// Rewrites the <c>Controls.Add</c> lines of each parent when the z-order changed.
+        /// </summary>
+        /// <remarks>
+        /// The order of the <c>Controls.Add</c> calls is the z-order: the first one is the front
+        /// control. The file order at load is the snapshot's <see cref="DesignerComponent.Index"/>;
+        /// controls added after the load are appended, so their current key follows the existing
+        /// ones. The lines are then rewritten with the names in the new order.
+        /// </remarks>
+        private static void ApplyZOrder(DesignerSource source, DesignerSnapshot after,
+            Dictionary<object, DesignerComponent> pairs)
+        {
+            Dictionary<string, int> beforeIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (DesignerComponent component in after.Components)
+            {
+                DesignerComponent old;
+                if (pairs.TryGetValue(component.Component, out old))
+                    beforeIndex[component.Name] = old.Index;
+            }
+
+            foreach (DesignerComponent parent in after.Components)
+            {
+                List<DesignerComponent> children = after.Components
+                    .Where(component => !component.IsRoot &&
+                                        string.Equals(component.ParentName, parent.Name, StringComparison.Ordinal))
+                    .OrderBy(component => component.Index)
+                    .ToList();
+                if (children.Count < 2)
+                    continue;
+
+                List<DesignerStatement> adds = source.StatementsFor(parent.Name)
+                    .Where(statement => string.Equals(statement.MemberName, "Controls.Add", StringComparison.Ordinal))
+                    .ToList();
+                if (adds.Count != children.Count)
+                    continue;
+
+                int next = children.Count;
+                List<KeyValuePair<int, DesignerStatement>> ordered =
+                    new List<KeyValuePair<int, DesignerStatement>>();
+                foreach (DesignerStatement add in adds)
+                {
+                    int key;
+                    if (!beforeIndex.TryGetValue(add.ChildName, out key))
+                        key = next++;
+                    ordered.Add(new KeyValuePair<int, DesignerStatement>(key, add));
+                }
+
+                ordered.Sort((left, right) => left.Key.CompareTo(right.Key));
+
+                bool changed = false;
+                for (int i = 0; i < ordered.Count; i++)
+                {
+                    if (!string.Equals(ordered[i].Value.ChildName, children[i].Name, StringComparison.Ordinal))
+                    {
+                        changed = true;
+                        break;
+                    }
+                }
+
+                if (!changed)
+                    continue;
+
+                for (int i = 0; i < ordered.Count; i++)
+                {
+                    DesignerStatement statement = ordered[i].Value;
+                    string replacement = ReplaceChild(statement.Text, statement.ChildName, children[i].Name);
+                    if (!string.Equals(replacement, statement.Text, StringComparison.Ordinal))
+                        source.Replace(statement.Start, statement.End - statement.Start, replacement);
+                }
+            }
+        }
+
+        private static string ReplaceChild(string statement, string oldName, string newName)
+        {
+            if (string.IsNullOrEmpty(oldName) || string.Equals(oldName, newName, StringComparison.Ordinal))
+                return statement;
+
+            return Regex.Replace(statement,
+                @"this\." + Regex.Escape(oldName) + @"(?![A-Za-z0-9_])",
+                "this." + newName);
         }
 
         /// <summary>Applies <see cref="Write"/> and saves the file, keeping its encoding.</summary>
