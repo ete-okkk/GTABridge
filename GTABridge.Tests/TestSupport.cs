@@ -96,6 +96,17 @@ namespace GTABridge.Tests
                 .SetValue(null, false);
         }
 
+        /// <summary>
+        /// Sets the thread the runtime considers the game thread. <c>-1</c> means "nobody", so a
+        /// call from the test thread takes the queued path instead of running inline.
+        /// </summary>
+        public static void SetGameThread(int threadId)
+        {
+            typeof(GTABridge.Gameplay.GameplayRuntime)
+                .GetField("_gameThreadId", BindingFlags.NonPublic | BindingFlags.Static)
+                .SetValue(null, threadId);
+        }
+
         /// <summary>Sets environment variables for the duration of a <c>using</c> block.</summary>
         public sealed class EnvScope : IDisposable
         {

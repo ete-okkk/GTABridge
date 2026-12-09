@@ -10,7 +10,7 @@ namespace GTABridge.Gameplay
     /// </summary>
     internal static class GameplayRuntime
     {
-        private static int _gameThreadId;
+        private static volatile int _gameThreadId;
 
         // Only a real game event sets this. EnsureGameThread also adopts the first caller (so
         // pure C# tests keep working), but that adoption must NOT make the runtime think the
@@ -55,6 +55,20 @@ namespace GTABridge.Gameplay
         public static bool IsAttached
         {
             get { return _attached; }
+        }
+
+        /// <summary>
+        /// True when the caller is the thread that owns the game calls. False before the first
+        /// game event (the owner is still unknown), which keeps a pure C# test from running
+        /// native code inline by mistake.
+        /// </summary>
+        public static bool IsGameThread
+        {
+            get
+            {
+                int owner = _gameThreadId;
+                return owner != 0 && owner == Thread.CurrentThread.ManagedThreadId;
+            }
         }
 
         /// <summary>

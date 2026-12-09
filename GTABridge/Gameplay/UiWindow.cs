@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -110,6 +112,20 @@ namespace GTABridge.Gameplay
         private static readonly ConcurrentQueue<Action> ToGame = new ConcurrentQueue<Action>();
         private static readonly ConcurrentQueue<Action<TForm>> ToWindow =
             new ConcurrentQueue<Action<TForm>>();
+
+        // Channels live as long as the process: they are the typed path for the data the game
+        // sends to the window. The slot keeps non-generic delegates so the window thread can
+        // drain every channel without knowing its type.
+        private static readonly Dictionary<string, ChannelSlot> Channels =
+            new Dictionary<string, ChannelSlot>(StringComparer.Ordinal);
+        private static readonly object ChannelsLock = new object();
+
+        private sealed class ChannelSlot
+        {
+            public object Channel;
+            public Action Deliver;
+            public Action Discard;
+        }
 
         // Game thread only.
         private static UiMode _ui;
@@ -324,12 +340,176 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Runs an action on the game thread, from the window thread. Queued and executed by
-        /// the next <see cref="Tick()"/>.
+        /// the next <see cref="Tick()"/>. Fire and forget: when the result or the confirmation
+        /// matters, use <see cref="InvokeInGame(Action,int)"/> or
+        /// <see cref="InvokeInGame{T}(Func{T},int)"/>.
         /// </summary>
         public static void RunInGame(Action action)
         {
             if (action != null)
                 ToGame.Enqueue(action);
+        }
+
+        /// <summary>
+        /// Runs an action on the game thread and waits for it, from the window thread. It is the
+        /// synchronous version of <see cref="RunInGame"/>: the form gets the confirmation (or
+        /// the exception) instead of firing and forgetting.
+        ///
+        /// <para>
+        /// Called from the game thread itself (a <see cref="RunInGame"/> handler, a Script) it
+        /// runs inline. Otherwise it waits up to <paramref name="timeoutMs"/> for the next
+        /// <see cref="Tick()"/>: keep that timeout short, because the window thread is frozen
+        /// while it waits (the game may be paused or loading and not ticking).
+        /// </para>
+        /// </summary>
+        /// <returns>True when the action ran; false when the wait timed out.</returns>
+        public static bool TryInvokeInGame(Action action, int timeoutMs = 1000)
+        {
+            if (action == null)
+                throw new ArgumentNullException(nameof(action));
+
+            bool ignored;
+            return TryInvokeInGame(delegate { action(); return true; }, out ignored, timeoutMs);
+        }
+
+        /// <summary>
+        /// Runs an action on the game thread and waits for it. Same as
+        /// <see cref="TryInvokeInGame(Action,int)"/> but throws <see cref="TimeoutException"/>
+        /// when the game does not run it in time.
+        /// </summary>
+        public static void InvokeInGame(Action action, int timeoutMs = 1000)
+        {
+            if (!TryInvokeInGame(action, timeoutMs))
+                throw TimeoutError(timeoutMs);
+        }
+
+        /// <summary>
+        /// Runs a function on the game thread and returns its result, from the window thread.
+        /// This is how a form asks the game for data on demand (a click, a fresh open) instead
+        /// of receiving it every frame through a channel.
+        ///
+        /// <code>
+        /// int money = UiWindow&lt;MenuForm&gt;.InvokeInGame(() =&gt; Game.PlayerInfo.Money);
+        /// </code>
+        /// </summary>
+        public static T InvokeInGame<T>(Func<T> function, int timeoutMs = 1000)
+        {
+            T result;
+            if (!TryInvokeInGame(function, out result, timeoutMs))
+                throw TimeoutError(timeoutMs);
+
+            return result;
+        }
+
+        /// <summary>
+        /// <see cref="InvokeInGame{T}(Func{T},int)"/> without throwing on timeout. The
+        /// exception thrown by <paramref name="function"/> is rethrown here, on the caller's
+        /// thread, with its original stack.
+        /// </summary>
+        /// <returns>True when the function ran; false when the wait timed out.</returns>
+        public static bool TryInvokeInGame<T>(Func<T> function, out T result, int timeoutMs = 1000)
+        {
+            if (function == null)
+                throw new ArgumentNullException(nameof(function));
+
+            // Already on the game thread: run it now. Queueing it would wait for a Tick that
+            // cannot happen until this call returns.
+            if (GameplayRuntime.IsGameThread)
+            {
+                result = function();
+                return true;
+            }
+
+            T value = default(T);
+            Exception error = null;
+            bool ran = false;
+
+            // Not disposed on timeout on purpose: the queued call may still run on a later Tick
+            // and Set() on a disposed event would throw inside the game thread.
+            ManualResetEventSlim done = new ManualResetEventSlim(false);
+
+            ToGame.Enqueue(delegate
+            {
+                try
+                {
+                    value = function();
+                    ran = true;
+                }
+                catch (Exception ex)
+                {
+                    error = ex;
+                }
+                finally
+                {
+                    done.Set();
+                }
+            });
+
+            if (!done.Wait(timeoutMs < 0 ? Timeout.Infinite : timeoutMs))
+            {
+                result = default(T);
+                return false;
+            }
+
+            if (error != null)
+                ExceptionDispatchInfo.Capture(error).Throw();
+
+            result = value;
+            return ran;
+        }
+
+        private static TimeoutException TimeoutError(int timeoutMs)
+        {
+            return new TimeoutException(
+                "UiWindow<" + Name + ">.InvokeInGame: the game did not run the call within " +
+                timeoutMs + " ms. Is Tick() still called from OnTick and is the game running?");
+        }
+
+        /// <summary>
+        /// Typed channel from the game thread to the window thread, by name. Same name, same
+        /// instance; a name reused with another type throws.
+        /// </summary>
+        public static UiChannel<T> Channel<T>(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                throw new ArgumentException("The channel name cannot be empty.", nameof(name));
+
+            lock (ChannelsLock)
+            {
+                ChannelSlot slot;
+                if (Channels.TryGetValue(name, out slot))
+                {
+                    UiChannel<T> existing = slot.Channel as UiChannel<T>;
+                    if (existing == null)
+                    {
+                        throw new InvalidOperationException(
+                            "UiWindow<" + Name + ">: the channel '" + name + "' already exists " +
+                            "with type " + slot.Channel.GetType().GetGenericArguments()[0].FullName +
+                            " and cannot be reused as " + typeof(T).FullName + ".");
+                    }
+
+                    return existing;
+                }
+
+                UiChannel<T> channel = new UiChannel<T>(name);
+                Channels[name] = new ChannelSlot
+                {
+                    Channel = channel,
+                    Deliver = channel.Deliver,
+                    Discard = channel.Discard
+                };
+
+                return channel;
+            }
+        }
+
+        /// <summary>
+        /// Typed channel whose name is the type name: the usual case, no string to keep in
+        /// sync between the plugin and the form.
+        /// </summary>
+        public static UiChannel<T> Channel<T>()
+        {
+            return Channel<T>(typeof(T).Name);
         }
 
         /// <summary>
@@ -458,6 +638,8 @@ namespace GTABridge.Gameplay
                     {
                     }
 
+                    DiscardChannels();
+
                     if (form.Visible)
                         form.Hide();
                     return;
@@ -475,6 +657,8 @@ namespace GTABridge.Gameplay
                         Diagnostics.Error("UiWindow<" + Name + ">.Post", ex);
                     }
                 }
+
+                DeliverChannels();
 
                 if (!form.Visible)
                 {
@@ -511,6 +695,40 @@ namespace GTABridge.Gameplay
         // Window thread only.
         private static int _lastClientX;
         private static int _lastClientY;
+
+        /// <summary>Delivers the pending values of every channel (window thread).</summary>
+        private static void DeliverChannels()
+        {
+            ChannelSlot[] slots;
+            lock (ChannelsLock)
+            {
+                if (Channels.Count == 0)
+                    return;
+
+                slots = new ChannelSlot[Channels.Count];
+                Channels.Values.CopyTo(slots, 0);
+            }
+
+            for (int i = 0; i < slots.Length; i++)
+                slots[i].Deliver();
+        }
+
+        /// <summary>Drops the pending values of every channel (window closed).</summary>
+        private static void DiscardChannels()
+        {
+            ChannelSlot[] slots;
+            lock (ChannelsLock)
+            {
+                if (Channels.Count == 0)
+                    return;
+
+                slots = new ChannelSlot[Channels.Count];
+                Channels.Values.CopyTo(slots, 0);
+            }
+
+            for (int i = 0; i < slots.Length; i++)
+                slots[i].Discard();
+        }
 
         private static Rectangle ClientRect()
         {

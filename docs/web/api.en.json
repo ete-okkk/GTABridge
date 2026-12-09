@@ -1,5 +1,5 @@
 {
- "count": 451,
+ "count": 452,
  "types": [
   {
    "id": "_CMatrix",
@@ -165794,6 +165794,138 @@
    "size": null
   },
   {
+   "id": "UiChannel",
+   "name": "UiChannel",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Typed one-way channel between the game thread and the window thread of a . It removes the need to write a form method with a huge signature (one parameter per value): the mod declares the channel once, sends a whole object through it and the form subscribes to with the type it already knows. The handler runs on the window thread, so it can touch the controls directly. // Plugin.cs (game thread) UiWindow&lt;MenuForm&gt;.Channel&lt;Snapshot&gt;().Send(new Snapshot(health, money)); // MenuForm.cs (window thread) public MenuForm() { InitializeComponent(); UiWindow&lt;MenuForm&gt;.Channel&lt;Snapshot&gt;().Received += s =&gt; { healthLabel.Text = s.Health.ToString(); moneyLabel.Text = s.Money.ToString(); }; } can be called from any thread (normally the game thread); is raised by on the window thread, 20 times per second. Values sent before the form subscribes are kept (up to ) and delivered once it does. While the window is closed the queued values are discarded, but still holds the latest one. A channel is identified by its name inside its UiWindow&lt;TForm&gt; : two calls with the same name return the same instance, and reusing a name with a different type throws. Channel&lt;T&gt;() uses the type name, so the usual case needs no string.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/UiChannel.cs",
+   "line": 48,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Clear",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Clear()",
+     "isStatic": false,
+     "summary": "Drops the pending values and forgets .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "HasValue",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HasValue { get; }",
+     "isStatic": false,
+     "summary": "True once a value has been sent (and not cleared).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Last",
+     "type": "T",
+     "accessors": "get;",
+     "sig": "public T Last { get; }",
+     "isStatic": false,
+     "summary": "Latest value sent, even when it was already delivered: useful to paint a fresh open with the last known state. Default when nothing was sent yet.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxPending",
+     "type": "int",
+     "init": "256",
+     "sig": "public const int MaxPending = 256;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Maximum values waiting for a subscriber. When the queue is full the oldest value is dropped, so a channel that nobody reads cannot grow without limit.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Name",
+     "type": "string",
+     "accessors": "get;",
+     "sig": "public string Name { get; }",
+     "isStatic": false,
+     "summary": "Name of the channel inside its UiWindow&lt;TForm&gt; .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Pending",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Pending { get; }",
+     "isStatic": false,
+     "summary": "Values waiting to be delivered.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "event",
+     "name": "Received",
+     "type": "Action<T>",
+     "sig": "public event Action<T> Received;",
+     "isStatic": false,
+     "summary": "Raised on the window thread for every value sent, in order, while the window is open. Subscribe from the form (its constructor is the natural place).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Send",
+     "returns": "void",
+     "params": [
+      {
+       "name": "value",
+       "type": "T",
+       "mods": [],
+       "summary": "Value.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Send(T value)",
+     "isStatic": false,
+     "summary": "Sends a value to the window. Thread-safe: normally called from the game thread ( OnTick ). The value is delivered on the next tick of the window.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryReceive",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "value",
+       "type": "T",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Value.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool TryReceive(out T value)",
+     "isStatic": false,
+     "summary": "Takes the oldest value without waiting. It is the manual alternative to (poll it from a form timer); do not mix both for the same data, because the delivery of drains the queue first.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "UiCorner",
    "name": "UiCorner",
    "kind": "enum",
@@ -165803,7 +165935,7 @@
    "summary": "Corner of the game's client area where an external window is anchored.",
    "remarks": "",
    "file": "GTABridge/Gameplay/UiWindow.cs",
-   "line": 12,
+   "line": 14,
    "members": [],
    "enumValues": [
     {
@@ -165903,8 +166035,38 @@
    "summary": "Hosts a WinForms form as an external window over the game, so a mod can use the designer ( Form.cs + Form.Designer.cs ) and let the SDK deal with the hard parts. The helper owns: a dedicated STA thread with its own message loop (WinForms is not safe on the game thread); WS_EX_NOACTIVATE present when the window is created (and not only applied afterwards), so neither a click nor the first show takes the focus from the game (in Vice City, losing the focus opens the pause menu and stops the tick); the position: anchored to the client area of the game window, not to the screen, so it lands on the monitor the game uses and follows it when the game window moves; (system cursor visible, mouse look gated) and SET_PLAYER_CONTROL while the window is open, plus the restore on every exit path (close, death, arrest, load, back to the frontend); a two-way bridge: (game thread to the window) and (window to the game thread). The mod only designs the form. The class does not have to derive from anything: it is a normal created by the Visual Studio designer. // Plugin.cs public sealed class Plugin : VCPlugin, IPlugin { public void OnTick() { UiWindow&lt;MenuForm&gt;.Tick(Keys.NumPad7); // NUM7 opens and closes it UiWindow&lt;MenuForm&gt;.Post(f => f.SetHealth(Player.Local.Health)); } public void Shutdown() { UiWindow&lt;MenuForm&gt;.Close(); } } // MenuForm.cs (designed in Visual Studio) private void money_Click(object sender, EventArgs e) { UiWindow&lt;MenuForm&gt;.RunInGame(delegate { Game.PlayerInfo.Money += 1000; }); } The form's own events (buttons, lists) run on the window thread: they can read their own controls, never the game. Everything that touches the game goes through , and everything that touches the window goes through . This is the same rule the rest of the layer follows, without the mod having to write a single queue. Not visible over exclusive fullscreen. Like AllocConsole , an external window cannot be drawn over a truly exclusive fullscreen device; in windowed or borderless mode it works.",
    "remarks": "",
    "file": "GTABridge/Gameplay/UiWindow.cs",
-   "line": 90,
+   "line": 92,
    "members": [
+    {
+     "kind": "method",
+     "name": "Channel",
+     "returns": "UiChannel<T>",
+     "params": [],
+     "sig": "public static UiChannel<T> Channel<T>()",
+     "isStatic": true,
+     "summary": "Typed channel whose name is the type name: the usual case, no string to keep in sync between the plugin and the form.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Channel",
+     "returns": "UiChannel<T>",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Name.",
+       "auto": true
+      }
+     ],
+     "sig": "public static UiChannel<T> Channel<T>(string name)",
+     "isStatic": true,
+     "summary": "Typed channel from the game thread to the window thread, by name. Same name, same instance; a name reused with another type throws.",
+     "returnsDoc": "",
+     "note": ""
+    },
     {
      "kind": "property",
      "name": "ClickThrough",
@@ -165947,6 +166109,58 @@
      "isStatic": true,
      "summary": "Corner of the game's client area the window opens at. Top-left by default.",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "InvokeInGame",
+     "returns": "T",
+     "params": [
+      {
+       "name": "function",
+       "type": "Func<T>",
+       "mods": [],
+       "summary": "Function.",
+       "auto": true
+      },
+      {
+       "name": "timeoutMs",
+       "type": "int",
+       "mods": [],
+       "summary": "Timeout ms.",
+       "auto": true
+      }
+     ],
+     "sig": "public static T InvokeInGame<T>(Func<T> function, int timeoutMs = 1000)",
+     "isStatic": true,
+     "summary": "Runs a function on the game thread and returns its result, from the window thread. This is how a form asks the game for data on demand (a click, a fresh open) instead of receiving it every frame through a channel. int money = UiWindow&lt;MenuForm&gt;.InvokeInGame(() =&gt; Game.PlayerInfo.Money);",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "InvokeInGame",
+     "returns": "void",
+     "params": [
+      {
+       "name": "action",
+       "type": "Action",
+       "mods": [],
+       "summary": "Action.",
+       "auto": true
+      },
+      {
+       "name": "timeoutMs",
+       "type": "int",
+       "mods": [],
+       "summary": "Timeout ms.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void InvokeInGame(Action action, int timeoutMs = 1000)",
+     "isStatic": true,
+     "summary": "Runs an action on the game thread and waits for it. Same as but throws when the game does not run it in time.",
+     "returnsDoc": "",
      "note": ""
     },
     {
@@ -166049,7 +166263,7 @@
      ],
      "sig": "public static void RunInGame(Action action)",
      "isStatic": true,
-     "summary": "Runs an action on the game thread, from the window thread. Queued and executed by the next .",
+     "summary": "Runs an action on the game thread, from the window thread. Queued and executed by the next . Fire and forget: when the result or the confirmation matters, use or .",
      "returnsDoc": "",
      "note": ""
     },
@@ -166102,6 +166316,67 @@
      "isStatic": true,
      "summary": "Opens the window when it is closed and closes it when it is open.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryInvokeInGame",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "action",
+       "type": "Action",
+       "mods": [],
+       "summary": "Action.",
+       "auto": true
+      },
+      {
+       "name": "timeoutMs",
+       "type": "int",
+       "mods": [],
+       "summary": "Timeout ms.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryInvokeInGame(Action action, int timeoutMs = 1000)",
+     "isStatic": true,
+     "summary": "Runs an action on the game thread and waits for it, from the window thread. It is the synchronous version of : the form gets the confirmation (or the exception) instead of firing and forgetting. Called from the game thread itself (a handler, a Script) it runs inline. Otherwise it waits up to for the next : keep that timeout short, because the window thread is frozen while it waits (the game may be paused or loading and not ticking).",
+     "returnsDoc": "True when the action ran; false when the wait timed out.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryInvokeInGame",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "function",
+       "type": "Func<T>",
+       "mods": [],
+       "summary": "Function.",
+       "auto": true
+      },
+      {
+       "name": "result",
+       "type": "T",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Result.",
+       "auto": true
+      },
+      {
+       "name": "timeoutMs",
+       "type": "int",
+       "mods": [],
+       "summary": "Timeout ms.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryInvokeInGame<T>(Func<T> function, out T result, int timeoutMs = 1000)",
+     "isStatic": true,
+     "summary": "without throwing on timeout. The exception thrown by is rethrown here, on the caller's thread, with its original stack.",
+     "returnsDoc": "True when the function ran; false when the wait timed out.",
      "note": ""
     }
    ],
@@ -171888,28 +172163,28 @@
  "lang": "en",
  "translation": {
   "types": {
-   "total": 451,
+   "total": 452,
    "hand": 0,
-   "translated": 401,
+   "translated": 402,
    "auto": 50,
    "missing": 0
   },
   "members": {
-   "total": 9217,
+   "total": 9232,
    "hand": 0,
-   "translated": 5918,
+   "translated": 5933,
    "auto": 3299,
    "missing": 0
   },
   "params": {
-   "total": 4960,
+   "total": 4972,
    "translated": 1547,
-   "auto": 3413,
+   "auto": 3425,
    "missing": 0
   },
   "returns": {
-   "total": 236,
-   "translated": 236,
+   "total": 238,
+   "translated": 238,
    "missing": 0
   }
  }

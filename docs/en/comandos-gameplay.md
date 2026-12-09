@@ -768,18 +768,35 @@ public sealed class Plugin : VCPlugin, IPlugin
 
         if (UiWindow<MainForm>.IsOpen)
         {
-            float health = Player.Local.Health;             // read on the game thread...
-            UiWindow<MainForm>.Post(f => f.SetHealth(health));   // ...and paint it there
+            // Typed data in a single object: no methods with huge signatures.
+            UiWindow<MainForm>.Channel<Snapshot>().Send(
+                new Snapshot(Player.Local.Health, Game.PlayerInfo.Money));
         }
     }
 
     public void Shutdown() { UiWindow<MainForm>.Shutdown(); }
 }
 
-// MainForm.cs, designed in Visual Studio: the form touches the game only through RunInGame.
+// MainForm.cs, designed in Visual Studio: it subscribes once and receives on its own thread.
+public MainForm()
+{
+    InitializeComponent();
+    UiWindow<MainForm>.Channel<Snapshot>().Received += s =>
+    {
+        healthLabel.Text = s.Health.ToString("0");
+        moneyLabel.Text = s.Money.ToString();
+    };
+}
+
 private void money_Click(object sender, EventArgs e)
 {
-    UiWindow<MainForm>.RunInGame(delegate { Game.PlayerInfo.Money += 1000; });
+    // Runs on the game thread and gives the result back to the window.
+    int money = UiWindow<MainForm>.InvokeInGame(() =>
+    {
+        Game.PlayerInfo.Money += 1000;
+        return Game.PlayerInfo.Money;
+    });
+    moneyLabel.Text = money.ToString();
 }
 ```
 
@@ -791,8 +808,13 @@ private void money_Click(object sender, EventArgs e)
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
 - `ControlPlayer` (true by default) removes the player control while the window is open.
-- Two-way bridge: `Post` (game to window) and `RunInGame` (window to game). A delegate created on
-  the game thread must carry values, not game handles.
+- `Channel<T>(name?)` is the typed game → window channel: `Send` from `OnTick`, `Received` on the
+  window thread, and `Last` to paint a fresh open. Values sent before subscribing are delivered
+  once it does; while the window is closed they are discarded.
+- `InvokeInGame`/`TryInvokeInGame` run on the game thread and return the result (or rethrow the
+  exception there); called from the game thread itself they run inline.
+- `Post` (game to window) and `RunInGame` (window to game) are still there for one-off actions. A
+  delegate created on the game thread must carry values, not game handles.
 - Not visible over exclusive fullscreen, exactly like the console.
 
 A complete example is in `examples/UiMenu/`: the form (`UI/MenuForm.cs` + `UI/MenuForm.Designer.cs`)

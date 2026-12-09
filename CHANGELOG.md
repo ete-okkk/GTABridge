@@ -24,11 +24,26 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `UI/MenuForm.Designer.cs` designed in Visual Studio, three calls to `UiWindow<TForm>`), built by
   CI. The plugin only reads the state on the game thread, paints it with `Post` and queues every
   button with `RunInGame`.
+- **`UiWindow<TForm>.Channel<T>(name?)`** and **`UiChannel<T>`**: a typed channel from the game
+  thread to the window thread, so the mod sends a whole object (`Send`) instead of writing a form
+  method with one parameter per value. The form subscribes to `Received` once and the handler runs
+  on the window thread; `Last` paints a fresh open, values sent before subscribing are delivered
+  afterwards and a full channel drops the oldest. 15 new tests.
+- **`UiWindow<TForm>.InvokeInGame` / `TryInvokeInGame`**: run an action or a function on the game
+  thread from the window and get the result back (or the original exception, rethrown on the
+  caller). Called from the game thread itself they run inline; from the window thread they wait for
+  the next `Tick()` with a timeout, so a paused or loading game cannot freeze the window forever.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 
 ### Fixed
 
+- **`CTheScripts` faulted outside the game and took the test suite with it.** The
+  `_startNewScript` delegate was built in the field initializer with
+  `Marshal.GetDelegateForFunctionPointer` against a `gta-vc.exe` address, and any access to the
+  type (even `ScriptGlobals.IsValidSlot` reading `ScriptSpaceLength`) ran it in a process without
+  the game behind it: an uncatchable access violation in `dotnet test`. The delegate is now created
+  on first use, so the type is safe to touch outside the game and the full suite passes again.
 - **`UiWindow<TForm>` stole the focus (and paused the game) the first time it opened.** Windows
   only honours `WS_EX_NOACTIVATE` when the window is **created** with it: applying it with
   `SetWindowLong` afterwards covers clicks, but the first `ShowWindow` still activates the window.
@@ -37,7 +52,7 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   The helper now emits a small subclass of the form at runtime with the style in `CreateParams`
   and `ShowWithoutActivation`, so the mod keeps a plain `Form` (the designer is untouched) and the
   window never activates, not even the first time. A sealed form falls back to the previous
-  behaviour with a warning. 4 new tests (206 in total).
+  behaviour with a warning. 4 new tests (221 in total).
 
 ## [1.0.5] - 2026-12-07
 

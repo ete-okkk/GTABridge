@@ -770,18 +770,35 @@ public sealed class Plugin : VCPlugin, IPlugin
 
         if (UiWindow<MainForm>.IsOpen)
         {
-            float health = Player.Local.Health;             // se lee en el hilo del juego...
-            UiWindow<MainForm>.Post(f => f.SetHealth(health));   // ...y se pinta en el otro
+            // Datos tipados en un solo objeto: sin métodos con firmas enormes.
+            UiWindow<MainForm>.Channel<Snapshot>().Send(
+                new Snapshot(Player.Local.Health, Game.PlayerInfo.Money));
         }
     }
 
     public void Shutdown() { UiWindow<MainForm>.Shutdown(); }
 }
 
-// MainForm.cs, diseñado en Visual Studio: toca el juego solo a través de RunInGame.
+// MainForm.cs, diseñado en Visual Studio: se suscribe una vez y recibe en su propio hilo.
+public MainForm()
+{
+    InitializeComponent();
+    UiWindow<MainForm>.Channel<Snapshot>().Received += s =>
+    {
+        healthLabel.Text = s.Health.ToString("0");
+        moneyLabel.Text = s.Money.ToString();
+    };
+}
+
 private void money_Click(object sender, EventArgs e)
 {
-    UiWindow<MainForm>.RunInGame(delegate { Game.PlayerInfo.Money += 1000; });
+    // Se ejecuta en el hilo del juego y devuelve el resultado a la ventana.
+    int money = UiWindow<MainForm>.InvokeInGame(() =>
+    {
+        Game.PlayerInfo.Money += 1000;
+        return Game.PlayerInfo.Money;
+    });
+    moneyLabel.Text = money.ToString();
 }
 ```
 
@@ -793,8 +810,13 @@ private void money_Click(object sender, EventArgs e)
 - `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
   juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
 - `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.
-- Puente en los dos sentidos: `Post` (juego a ventana) y `RunInGame` (ventana a juego). Un delegado
-  creado en el hilo del juego tiene que llevar valores, no handles del juego.
+- `Channel<T>(nombre?)` es el canal tipado juego → ventana: `Send` desde `OnTick` y `Received` en
+  el hilo de la ventana, con `Last` para pintar una apertura nueva. Los valores enviados antes de
+  suscribirse se entregan al suscribirse; con la ventana cerrada se descartan.
+- `InvokeInGame`/`TryInvokeInGame` ejecutan en el hilo del juego y devuelven el resultado (o
+  relanzan allí la excepción); desde el propio hilo del juego se ejecutan en línea.
+- `Post` (juego a ventana) y `RunInGame` (ventana a juego) siguen ahí para acciones sueltas. Un
+  delegado creado en el hilo del juego tiene que llevar valores, no handles del juego.
 - No se ve sobre fullscreen exclusivo, igual que la consola.
 
 Hay un ejemplo completo en `examples/UiMenu/`: el formulario (`UI/MenuForm.cs` +

@@ -24,7 +24,28 @@ namespace GTABridge.ViceCity
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _StartNewScript(int scriptIpOffset);
-        private static readonly _StartNewScript _startNewScript = Memory.CallFunction<_StartNewScript>(StartNewScriptAddr);
+
+        // Created on first use, not in a field initializer. A field initializer runs as soon as
+        // the type is touched, and Marshal.GetDelegateForFunctionPointer against an address of
+        // gta-vc.exe faults in a process without the game behind it (the test host, the Studio,
+        // the preview): ScriptGlobals.IsValidSlot only needs ScriptSpaceLength, but that access
+        // initialized the whole type. Lazy keeps the class safe to touch outside the game.
+        private static _StartNewScript _startNewScript;
+
+        private static _StartNewScript StartNewScriptFunction
+        {
+            get
+            {
+                _StartNewScript function = _startNewScript;
+                if (function == null)
+                {
+                    function = Memory.CallFunction<_StartNewScript>(StartNewScriptAddr);
+                    _startNewScript = function;
+                }
+
+                return function;
+            }
+        }
 
         /// <summary>Base address of ScriptSpace (globals + script bytecode).</summary>
         public static int ScriptSpaceBase => ScriptSpaceAddr;
@@ -102,7 +123,7 @@ namespace GTABridge.ViceCity
         /// Returns the created CRunningScript instance, or null on failure.</summary>
         public static CRunningScript StartNewScript(int scriptIpOffset)
         {
-            IntPtr result = _startNewScript(scriptIpOffset);
+            IntPtr result = StartNewScriptFunction(scriptIpOffset);
             if (result == IntPtr.Zero) return null;
             return new CRunningScript(result);
         }
