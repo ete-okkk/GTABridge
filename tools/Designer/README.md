@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.0 (D1.0–D1.8).** The command line, the window, the project host, the design
+> **Status: 0.1.0 (D1.0–D1.9).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -15,8 +15,9 @@ of a generic designer.
 > the designer, and **Preview** (`F5`) shows the real form outside the game, with the design canvas
 > as fallback when the constructor is not design-safe. Studio has a **Design** button and
 > `.\pack-designer.ps1` produces the release zip. A form that is not edited is byte-for-byte the
-> same after a save. End-to-end verification (D1.9) is the next step. The plan, the diagnosis of
-> the previous designer and the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> same after a save. **D1.9 closed the phase in game** on 2026-12-09 (see
+> [Verified end to end](#verified-end-to-end)). The plan, the diagnosis of the previous designer and
+> the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -86,6 +87,18 @@ Studio's **Design** button opens this tool on the selected project:
 
 Designing and building happen in the x86 designer; closing it and pressing Studio's **Build** or
 **Deploy** applies the saved form. The game is not needed to design.
+
+## Verified end to end
+
+**D1.9, 2026-12-09.** The real `MiUI` form was opened in the designer, `titleBar.Title` was changed
+to `Mi menu D1.9` and `lblHint` was moved from `(14, 282)` to `(26, 276)`. **Save** produced exactly
+two changed statements (2 insertions, 2 deletions; the rest of the file byte-for-byte identical) and
+removed the modified `*`. `dotnet build -t:Deploy` compiled and deployed `MiUI.net.dll`; in game
+**NUM9** opened the menu with the new title and the moved hint, the **Ajustes** tab, the toggle and
+the slider still worked, and NUM9 closed it again
+(`gtabridge-2026-12-09_185742.log`: `UiWindow<MiForm>: open`). The sample was then restored and
+redeployed with `--no-incremental` so `MiUI` stays as it was, and the old `design.ps1` that hid the
+x86 assemblies from the 64-bit UiTools designer is no longer needed.
 
 ## Project host
 

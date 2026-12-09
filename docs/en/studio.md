@@ -1,7 +1,9 @@
 # GTABridge Studio — implementation plan
 
 > **Status:** **P0, P1 and P2 implemented** (`tools/Studio/`, 158 tests, `pack-studio.ps1` and CI).
-> The **GTABridge Designer** integration (*Design* button, D1.8) is done: Studio locates the x86
+> The **GTABridge Designer** integration (*Design* button, D1.8) is done and the designer was
+> verified end to end (D1.9, 2026-12-09): edit the form, save, `dotnet build -t:Deploy` and open it
+> with NUM9 in the game. Studio locates the x86
 > executable, picks the project's `*.Designer.cs` and opens it with `--project`/`--form`.
 > P0 was verified in a session from a clean installation: `version 1.0.1 | fingerprint: exact
 > | hooks: 11`, `loaded Demo`/`MiPlugin`, ped with M4 and `MissionScope('Demo') cerrado: 2 entidades,

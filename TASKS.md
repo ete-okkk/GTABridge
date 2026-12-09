@@ -7,11 +7,11 @@
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
 > 158 Studio and 102 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release).
-> **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
-> GTABridge forms. Feasibility verified and plan in §8; **D1.0–D1.8 done** (skeleton, project host,
-> design surface, property grid, save to `*.Designer.cs`, event wiring, editing, live preview and
-> Studio/packaging integration, 102 tests) and D1.9 (end-to-end edit, save, deploy and in-game check)
-> is next.
+> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.0), a 32-bit design host for
+> GTABridge forms. **D1.0–D1.9 done** (skeleton, project host, design surface, property grid, save
+> to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration and the
+> end-to-end edit, save, deploy and in-game check); plan and evidence in §8. The next work is §9
+> (publication and community).
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -50,12 +50,12 @@
 > descriptions, bilingual site preserved and the static-page layout fix. Release `v1.0.5` with
 > Studio 0.4.0, the loader, the zip and the two `.nupkg`; the packages are in `artifacts/`.
 >
-> **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
-> design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-> preview of the real form. Feasibility verified on 2026-12-09 (§8.3). **D1.0–D1.8 are done**
-> (skeleton, `ProjectHost`, `DesignHost` + toolbox, property grid, save, event wiring, editing, live
-> preview and Studio/`pack-designer.ps1` integration, 102 designer tests and 158 Studio tests green);
-> the next milestone is **D1.9** (edit, save, deploy and verify in game).
+> **Next task — current priority (2026-12-09):** **Phase 6 — GTABridge Designer is closed** (§8). The
+> 32-bit design host opens the real forms with the `UiKit` toolbox, no assembly hiding and a live
+> preview, and **D1.9** edited `MiUI\MiForm.Designer.cs` in the GUI, saved it, deployed it and
+> verified the result in game (`gtabridge-2026-12-09_185742.log`). **102 designer tests and 158
+> Studio tests green**; `pack-designer.ps1` ships the x86 zip. The remaining work is §9
+> (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -378,7 +378,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. CURRENT PHASE — 6. GTABridge Designer (0.1.0)
+## ▶ 8. GTABridge Designer (0.1.0) - closed (D1.0-D1.9, 2026-12-09)
 
 ### 8.1 Goal
 
@@ -567,18 +567,35 @@ A form/kit is designable when:
   README, LICENSE and THIRD-PARTY. `release.ps1` attaches it to the SDK release and CI builds, tests
   and packs it (`designer` artifact). **158 Studio tests green** (12 new for the launcher) and the
   designer suite still 102/102.
-- [ ] **D1.9** End to end: edit `MiUI\MiForm.Designer.cs`, save, `dotnet build -t:Deploy` and verify
-  in game (NUM9).
+- [x] **D1.9** End to end: edit `MiUI\MiForm.Designer.cs`, save, `dotnet build -t:Deploy` and verify
+  in game (NUM9). **Done on 2026-12-09**: the real `MiUI` form was opened in
+  `GTABridge.Designer.exe` (Debug, 7 controls), `titleBar.Title` was changed to `Mi menu D1.9` in the
+  property grid and `lblHint` was moved from `(14, 282)` to `(26, 276)` with the keyboard (the * and
+  the status bar confirmed both edits). **Save** rewrote exactly those two statements (2 insertions,
+  2 deletions; every other byte identical, same encoding and line endings) and cleared the modified
+  marker. `dotnet build -t:Deploy` compiled and deployed `MiUI.net.dll` with the other plugins
+  disabled. In game **NUM9** opened the menu with the new title and the hint on the button row; the
+  **Ajustes** tab still switched, the toggle and the slider worked and the menu closed with NUM9
+  (`gtabridge-2026-12-09_185742.log`: `UiWindow<MiForm>: open`). After the check the sample form was
+  restored and redeployed with `--no-incremental` (the string `Mi menu D1.9` is in neither the
+  deployed DLL nor the source), and `UITest`/`UiMenu` were re-enabled.
 
 ### 8.7 Closure criterion
 
-1. [ ] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly
-   errors and **without hiding** any DLL.
-2. [ ] Change a `Style`, move a control, edit `Items`, add a button and wire `Click`; save and the
-   project compiles without manual fixes.
-3. [ ] `design.ps1` is no longer needed for the mods.
-4. [ ] Tests green and CI builds/packs the x86 designer.
-5. [ ] Verified in game: the menu edited in the designer looks and works the same.
+1. [x] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly
+   errors and **without hiding** any DLL. (D1.2 and the gated tests; D1.9 opened `MiUI` from the GUI
+   with all its dependencies in place.)
+2. [x] Change a `Style`, move a control, edit `Items`, add a button and wire `Click`; save and the
+   project compiles without manual fixes. (D1.3–D1.6 tests do it on copies of the real forms,
+   including the `+=` line and the handler; D1.9 changed a property and moved a control on the real
+   project, saved two statements and compiled/deployed it without fixes.)
+3. [x] `design.ps1` is no longer needed for the mods. (It was the 64-bit UiTools workaround that moved
+   `GTABridge.dll`, `*.net.dll` and `EasyHook*` out of `bin`; the designer is x86, loads them and
+   hides nothing. The old script is left in `MiUI` only as history.)
+4. [x] Tests green and CI builds/packs the x86 designer. (102 designer tests and 158 Studio tests;
+   CI run `48424289767` built, tested, packed and uploaded the `designer` artifact.)
+5. [x] Verified in game: the menu edited in the designer looks and works the same. (D1.9, NUM9:
+   `Mi menu D1.9`, the moved hint, the settings tab and a clean close.)
 
 ### 8.8 Risks and limits
 
