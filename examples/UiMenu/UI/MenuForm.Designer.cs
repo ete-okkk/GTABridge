@@ -364,6 +364,8 @@ namespace UiMenu
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular,
+                System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))),
                 ((int)(((byte)(18)))), ((int)(((byte)(18)))));
             this.ClientSize = new System.Drawing.Size(340, 270);
@@ -381,7 +383,10 @@ namespace UiMenu
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "MenuForm";
+            this.ShowInTaskbar = false;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
             this.Text = "GTABridge - menu (NUM7)";
+            this.TopMost = true;
             this.statusPanel.ResumeLayout(false);
             this.pagePlayer.ResumeLayout(false);
             this.pageWorld.ResumeLayout(false);

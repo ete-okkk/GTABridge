@@ -47,6 +47,23 @@ the pause menu. The consequence is that **the keyboard goes to the game**: it is
 - The form is created hidden and shown by the helper already positioned, so it never flashes at a
   screen corner first.
 
+### Why the designer does not look exactly like the game
+
+The Windows Forms designer renders **only** what is in `MenuForm.Designer.cs`. Anything that runs
+in code does not appear in the preview: the selected tab (the constructor calls `SelectPage(0)` to
+colour it and to swap the two panels), `DoubleBuffered`, and every value that comes from the game
+(the status line is filled by `SetStatus`). Layout, colours, fonts and the visible page are the
+real ones.
+
+Two practical notes:
+
+- Build the project in **Debug** once (`dotnet build -c Debug`) before opening the designer: it
+  resolves the referenced assemblies from `bin\Debug`, and without them it falls back to default
+  fonts and styles (the `No .dll or .exe files found in bin directory` warning in the Output
+  window).
+- `TopMost`, `ShowInTaskbar` and `StartPosition` are set in the designer to what `UiWindow` applies
+  at runtime, so the property grid does not disagree with the game.
+
 ## How the two directions are used here
 
 ```csharp
