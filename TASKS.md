@@ -4,8 +4,10 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-07. **GTABridge 1.0.5 + Studio 0.4.0**
+> **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0**
 > published: 187 SDK tests and 146 Studio tests green, `pack-studio.ps1` and the zip generated.
+> **Current priority (2026-12-09):** **GTABridge Designer** (phase 6) — a 32-bit design host for
+> GTABridge forms. Feasibility verified and plan in §8; **nothing implemented yet**.
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
 > English) with the Spanish API reference in `docs/web/i18n/api.es.json` and fixes the flash of
@@ -44,10 +46,15 @@
 > descriptions, bilingual site preserved and the static-page layout fix. Release `v1.0.5` with
 > Studio 0.4.0, the loader, the zip and the two `.nupkg`; the packages are in `artifacts/`.
 >
-> **Next task:** upload `GTABridge.VC.1.0.5.nupkg` and
+> **Next task — current priority (2026-12-09):** **GTABridge Designer**, phase 6 (§8): a 32-bit
+> design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
+> preview of the real form. Feasibility verified on 2026-12-09 (§8.3); waiting for the go-ahead to
+> start with D1.0.
+>
+> **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
 > (`dotnet nuget push`, §7 of
-> [`docs/publicacion.md`](docs/publicacion.md)) and §8 (publication and community): Discord, the
+> [`docs/publicacion.md`](docs/publicacion.md)) and §9 (publication and community): Discord, the
 > reservation of the `GTABridge.*` prefix and a review of the public documentation. The P0/P1 checklist and the
 > green CI (P0 `47577504123`, P1 `47582504934`, 0.2.1 `47584302861`) are in §7.3–§7.5.
 >
@@ -220,7 +227,7 @@
 
 ---
 
-## ▶ 7. CURRENT PHASE — 5. GTABridge Studio (0.4.0)
+## ✅ 7. GTABridge Studio (0.4.0) — closed (P0–P2)
 
 ### 7.1 Goal
 
@@ -365,7 +372,129 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## 8. Open loose ends (non-blocking for the current phase)
+## ▶ 8. CURRENT PHASE — 6. GTABridge Designer (0.1.0)
+
+### 8.1 Goal
+
+A **design host for GTABridge forms** that works out of the box with a plugin (x86, net48) and with
+the `UiKit` controls, without hiding assemblies, without choosing `bin` and without a single
+instance:
+
+1. **Open** any `*.Designer.cs` of a plugin (or of a standalone WinForms test project).
+2. **Toolbox** with `UiKit` (8 controls) and `System.Windows.Forms`, always populated.
+3. **Edit**: select, move, resize, snap lines, z-order, align, undo/redo and clipboard.
+4. **Properties**: `Style` enums, `Items` with the string collection editor and the events tab.
+5. **Save** to the same `*.Designer.cs`, preserving the format, and generate the `+=` handler in the
+   `*.cs`.
+6. **Live preview** of the real form outside the game (the game is not needed to design).
+7. **Studio integration**: a *Design* button that opens the designer with the project and the form.
+
+Out of scope for 0.1.0: GTA III/SA, `.resx` with images, inherited forms and a code editor.
+
+### 8.2 Why — diagnosis of the current designer (UiTools)
+
+| Symptom | Cause | What this host does |
+|---|---|---|
+| The toolbox never shows `UiKit` | 64-bit host; `GTABridge.dll`, `*.net.dll` and `EasyHook*` are marked **x86** (`32BITREQUIRED`); the scan has no `try/catch` and aborts on the first failure | **x86** host: everything loads, nothing is hidden |
+| `Bin directory '...\bin\Release' not found` | `bin` is derived from the Configuration chosen in a dialog | builds the project and resolves from its real output, always the same folder |
+| `Could not find type 'UITest.MainForm'` | the plugin assembly is x86 and the host is 64-bit | resolves in x86 |
+| Assemblies restored too early / "another instance is open" | single instance plus an external script guessing when it ends | one process that owns its lifecycle |
+| The canvas is a bare `Form` | the root type cannot be loaded | same fallback **by design**, plus a real preview on demand |
+
+### 8.3 Feasibility — verified on 2026-12-09 (local harnesses, no game)
+
+- **32-bit host over the x86 plugin:** `EasyHook`, `EasyLoad32`, `GTABridge`, `UiKit` and
+  `UITest.net` load with **0 `BadImageFormatException`** (the same scan in 64 bits throws 5).
+- **Design engine:** `DesignSurface` + `IDesignerHost` and the designer's own deserializer read
+  `UITest\MainForm.Designer.cs` → `392×320` with its 8 controls in place.
+- **Real form outside the game:** `new UITest.MainForm()` builds, shows and paints (7 controls,
+  `Acciones`/`Ajustes` loaded). `UiWindow` in the constructor is safe without the game.
+- **Kit catalog:** `UiKitCatalog` builds with its 32 controls.
+
+Conclusion: the engine is free (`System.ComponentModel.Design`); what is missing is the host.
+
+### 8.4 Architecture
+
+`tools/Designer/` (outside `GTABridge.Managed.slnf`, like Studio):
+
+```
+GTABridge.Designer.exe   x86, net48, WinForms (Core + GUI + Tests, like Studio)
+├── ProjectHost       dotnet build + AssemblyResolve (bin\Debug + GTABridge package)
+├── DesignHost        DesignSurface + IDesignerHost, one per form
+├── Toolbox           UiKit + System.Windows.Forms (own IToolboxService)
+├── CodeModel         Roslyn: .Designer.cs -> CodeDom -> .Designer.cs
+├── EventWiring       handler in .cs + `+=` in .Designer.cs
+└── Preview           real form in a panel, with fallback to the canvas
+```
+
+Decisions:
+
+| Topic | Decision |
+|---|---|
+| Bitness | **x86** (`PlatformTarget x86`); AnyCPU would run 64-bit and break |
+| Versioning | independent of the SDK, `0.1.0` first, shipped inside the SDK release like Studio |
+| Distribution | `GTABridge.Designer-<ver>.zip` in the release (`pack-designer.ps1`) |
+| Dependencies | only `System.Design` + Roslyn; **no compile-time reference to `GTABridge.dll`** (loaded by reflection) |
+| Rebuild | restart the design process (no assembly unload in .NET Framework) |
+
+### 8.5 Compatibility contract (what makes it 100 %)
+
+A form/kit is designable when:
+
+- [ ] the layout lives in `InitializeComponent` (nothing laid out in the constructor);
+- [ ] the class is `partial`, has a parameterless constructor and no `Application.Run`;
+- [ ] the constructor does not touch the game (`UiWindow` is safe, `Player`/`Game` are not);
+- [ ] controls are `public`, with a parameterless constructor and `[ToolboxItem(true)]`;
+- [ ] properties are designer-serializable (`enum`, `string`, `int`, `float`, `Color`, `string[]`);
+- [ ] events are `public event EventHandler`;
+- [ ] `[DefaultValue]`, `[Category]` and `[Description]` are present (clean grid);
+- [ ] no `UiWindow` inside the form (it belongs to the plugin);
+- [ ] the designer runs **DPI-unaware**, like the game, so the preview matches.
+
+`UiKit` already satisfies all of them; the checklist is what the designer must enforce and document.
+
+### 8.6 Milestones
+
+- [ ] **D1.0** Skeleton: `tools/Designer/` with `Core` (net48), `Designer` (WinForms, x86) and
+  `Tests`; outside `GTABridge.Managed.slnf`; one trivial test green.
+- [ ] **D1.1** `ProjectHost`: build the `.csproj` and resolve assemblies from its output plus the
+  `GTABridge` package; clear error if the build fails. Tests.
+- [ ] **D1.2** `DesignHost` + toolbox: open a `*.Designer.cs`, create the root as its base type,
+  apply the statements and show `UiKit` + `System.Windows.Forms` in the toolbox. Verified with
+  `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs`.
+- [ ] **D1.3** Properties and events: `PropertyGrid` with `Style`/`Items` and the events tab.
+- [ ] **D1.4** Save: CodeDom back to `*.Designer.cs` preserving format and order; round-trip test
+  (open → save → no diff).
+- [ ] **D1.5** Event wiring: double click on an event → handler in `*.cs` + `+=` in the designer.
+- [ ] **D1.6** Editing: move, resize, snap, z-order, align, undo/redo and clipboard.
+- [ ] **D1.7** Live preview of the real form, with fallback to the canvas if the constructor throws.
+- [ ] **D1.8** Studio integration (*Design* button) + `pack-designer.ps1` + release asset + CI.
+- [ ] **D1.9** End to end: edit `MiUI\MiForm.Designer.cs`, save, `dotnet build -t:Deploy` and verify
+  in game (NUM9).
+
+### 8.7 Closure criterion
+
+1. [ ] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly
+   errors and **without hiding** any DLL.
+2. [ ] Change a `Style`, move a control, edit `Items`, add a button and wire `Click`; save and the
+   project compiles without manual fixes.
+3. [ ] `design.ps1` is no longer needed for the mods.
+4. [ ] Tests green and CI builds/packs the x86 designer.
+5. [ ] Verified in game: the menu edited in the designer looks and works the same.
+
+### 8.8 Risks and limits
+
+- **x86 mandatory**: a 64-bit host would need `GTABridge` and the plugins rebuilt as AnyCPU.
+- **One process per design session**: no assembly unload in .NET Framework; a rebuild means
+  restarting the designer (same as VS's design server).
+- **Code serialization is the risky 20 %**: preserving formatting, comments and order, and naming
+  event handlers without collisions.
+- **Preview only if the constructor is design-safe**; otherwise the canvas is the fallback.
+- **DPI**: the designer must be DPI-unaware (like `gta-vc.exe`) or the preview will not match.
+
+---
+
+## 9. Open loose ends (non-blocking for the current phase)
 
 - [ ] **Own Discord** and link it in `README`, the package README and the site.
 - [ ] **Reservation of the `GTABridge.*` prefix** on nuget.org (email to `account@nuget.org`).
@@ -379,9 +508,9 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## 9. Future phases
+## 10. Future phases
 
-### 9.1 Publication and quality gate
+### 10.1 Publication and quality gate
 
 - [x] ~~Build from a clean clone without `local.props` or machine paths.~~
 - [x] ~~Tests, CI, `Generated/` and catalog green; `release.ps1` generates packages and an installable zip.~~
@@ -391,7 +520,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 - [x] ~~Public repo, Pages, Issues, Discussions and release `v1.0.1`.~~
 - [ ] Support channel tested with a real case (log + `crash-*/` + minidump).
 
-### 9.2 Later maintenance
+### 10.2 Later maintenance
 
 - [ ] **English translation (1.1.0).** Site (36 pages), the package READMEs and the **9,953
   XML comments** of 342 C# files. 1.0.x is published in Spanish by a deliberate decision; the
@@ -404,7 +533,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## 10. Discarded by decision (not tasks)
+## 11. Discarded by decision (not tasks)
 
 - [x] ~~SCM interpreter, transpiler or running third-party `.cs`/`.cleo`.~~
 - [x] ~~CLEO ABI or dependency on an installed CLEO.~~
@@ -421,7 +550,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## 11. Identity, license and credits (closed)
+## 12. Identity, license and credits (closed)
 
 - [x] ~~**MIT** license in `LICENSE` and in the packages.~~
 - [x] ~~Copyright: `(c) 2020 Zeyad A.` + `(c) 2026 GTABridge contributors`.~~

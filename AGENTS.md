@@ -147,7 +147,7 @@ and its methods call the binary's functions.
   `<game>\GTABridge\`); `Main.Init` now registers an `AssemblyResolve` and the fix ships as
   **1.0.1**. Verified without EasyHook at the root: `hooks: 11` and the vehicle is created.
   **Next task:** create the Discord, request the `GTABridge.*` prefix reservation and review the
-  public documentation (§8). The project remains closed to contributions.
+  public documentation (§9). The project remains closed to contributions.
   The tutorial now creates the ped at `Player.Local.Position`.
   The **`dotnet new` template + loose `.cs` sample** was **closed in game on 2026-12-05**
   (`gtasdk-2026-12-05_121400.log`, clean sample): the `.cs` is compiled in memory, creates ped + M4 +
