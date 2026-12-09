@@ -22,8 +22,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   following the game window. 5 new tests.
 - **`examples/UiMenu/`**: a complete WinForms menu over the game (`UI/MenuForm.cs` +
   `UI/MenuForm.Designer.cs` designed in Visual Studio, three calls to `UiWindow<TForm>`), built by
-  CI. The plugin only reads the state on the game thread, paints it with `Post` and queues every
-  button with `RunInGame`.
+  CI. The plugin reads the state on the game thread and sends it through a typed `Channel`; every
+  button is queued with `RunInGame`.
 - **`UiWindow<TForm>.Channel<T>(name?)`** and **`UiChannel<T>`**: a typed channel from the game
   thread to the window thread, so the mod sends a whole object (`Send`) instead of writing a form
   method with one parameter per value. The form subscribes to `Received` once and the handler runs

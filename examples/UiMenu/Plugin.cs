@@ -6,13 +6,30 @@ using GTABridge.ViceCity;
 namespace UiMenu
 {
     /// <summary>
+    /// Everything the menu paints, in a single object: the plugin reads it on the game thread
+    /// and sends it through a <see cref="UiChannel{T}"/>, so the form never needs a method with
+    /// one parameter per value.
+    /// </summary>
+    public struct MenuStatus
+    {
+        public float Health;
+        public float Armour;
+        public int Money;
+        public int Wanted;
+        public int Hours;
+        public int Minutes;
+        public string Zone;
+    }
+
+    /// <summary>
     /// Ejemplo de UI externa: el menu se disena en Visual Studio (MenuForm.cs +
     /// MenuForm.Designer.cs), y <see cref="UiWindow{TForm}"/> se encarga del hilo STA, el
     /// foco, la posicion, <see cref="UiMode"/> y el control del jugador.
     ///
     /// <para>
-    /// NUM7 lo abre y lo cierra. Los botones no tocan el juego: encolan la accion con
-    /// <c>RunInGame</c> y el tick la ejecuta en el hilo correcto.
+    /// NUM7 lo abre y lo cierra. El estado viaja por un <see cref="UiChannel{T}"/> tipado y los
+    /// botones no tocan el juego: encolan la accion con <c>RunInGame</c> y el tick la ejecuta en
+    /// el hilo correcto.
     /// </para>
     /// </summary>
     [PluginInfo(
@@ -37,20 +54,20 @@ namespace UiMenu
             if (!UiWindow<MenuForm>.IsOpen || _tick++ % RefreshEvery != 0)
                 return;
 
-            // Read on the game thread. The window thread only receives these copies: it
-            // must never touch Game, Player, Clock or Zone by itself.
-            float health = Player.Local.Health;
-            float armour = Player.Local.Armour;
-            int money = Game.PlayerInfo.Money;
-            int wanted = Player.Local.WantedLevel;
-            int hours = Clock.Hours;
-            int minutes = Clock.Minutes;
-            string zone = Zone.NameAt(Player.Local.Position);
-
-            UiWindow<MenuForm>.Post(delegate (MenuForm form)
+            // Read on the game thread. The window thread only receives this copy: it must
+            // never touch Game, Player, Clock or Zone by itself.
+            MenuStatus status = new MenuStatus
             {
-                form.SetStatus(health, armour, money, wanted, hours, minutes, zone);
-            });
+                Health = Player.Local.Health,
+                Armour = Player.Local.Armour,
+                Money = Game.PlayerInfo.Money,
+                Wanted = Player.Local.WantedLevel,
+                Hours = Clock.Hours,
+                Minutes = Clock.Minutes,
+                Zone = Zone.NameAt(Player.Local.Position)
+            };
+
+            UiWindow<MenuForm>.Channel<MenuStatus>().Send(status);
         }
 
         public void OnDraw()

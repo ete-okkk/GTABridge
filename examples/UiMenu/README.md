@@ -8,7 +8,7 @@ position or a queue: the SDK does.
 
 | File | What it does |
 |---|---|
-| `Plugin.cs` | The plugin. Three calls to `UiWindow<MenuForm>`: the toggle key, `Post` for the status and `Shutdown`. |
+| `Plugin.cs` | The plugin. Three calls to `UiWindow<MenuForm>`: the toggle key, a typed channel for the status and `Shutdown`. |
 | `UI/MenuForm.cs` | The form: `SetStatus` and the button handlers. |
 | `UI/MenuForm.Designer.cs` | The layout, exactly as the designer writes it. |
 
@@ -35,7 +35,7 @@ the pause menu. The consequence is that **the keyboard goes to the game**: it is
 | Screen coordinates land on the wrong monitor | anchored to the game's client area; `Margin` and `Corner` |
 | The player has to stand still while the menu is open | `UiMode` + `SET_PLAYER_CONTROL` on open, restored on close |
 | Death, arrest or a load leaves the cursor taken | safety close in `Tick` + `_needRestoreControl` |
-| The form cannot touch the game | `RunInGame` (window to game) and `Post` (game to window) |
+| The form cannot touch the game | `RunInGame` (window to game) and `Channel<T>` (game to window) |
 
 ## Design notes
 
@@ -119,10 +119,16 @@ opened in Visual Studio; neither shape is better for the SDK. `UiMenu.Preview` w
 ## How the two directions are used here
 
 ```csharp
-// Game thread -> window thread: values, never game handles.
-float health = Player.Local.Health;
-int money = Game.PlayerInfo.Money;
-UiWindow<MenuForm>.Post(f => f.SetStatus(health, money, ...));
+// Game thread -> window thread: one typed object, never game handles.
+UiWindow<MenuForm>.Channel<MenuStatus>().Send(new MenuStatus
+{
+    Health = Player.Local.Health,
+    Money = Game.PlayerInfo.Money,
+    ...
+});
+
+// The form subscribes once, in its constructor (the handler runs on the window thread).
+UiWindow<MenuForm>.Channel<MenuStatus>().Received += SetStatus;
 
 // Window thread -> game thread: the click only queues the action.
 private void money_Click(object sender, EventArgs e)
@@ -130,6 +136,12 @@ private void money_Click(object sender, EventArgs e)
 ```
 
 The status is refreshed every 6 ticks, not every frame: a menu does not need 60 updates per second.
+When the form needs a value on demand instead of a stream, `InvokeInGame` runs a function on the
+game thread and returns the result:
+
+```csharp
+int money = UiWindow<MenuForm>.InvokeInGame(() => Game.PlayerInfo.Money);
+```
 
 ## Build and deploy
 

@@ -32,20 +32,24 @@ namespace UiMenu
             // El panel de estado se repinta varias veces por segundo: menos parpadeo.
             DoubleBuffered = true;
 
+            // El estado llega por un canal tipado y ya corre en el hilo de la ventana.
+            UiWindow<MenuForm>.Channel<MenuStatus>().Received += SetStatus;
+
             SelectPage(0);
         }
 
         /// <summary>
         /// Pinta el estado que el plugin leyo en el hilo del juego. Se llama desde
-        /// <c>UiWindow&lt;MenuForm&gt;.Post</c>, asi que ya corre en el hilo de la ventana.
+        /// <see cref="UiWindow{TForm}.Channel{T}(string)"/>, asi que ya corre en el hilo de la
+        /// ventana.
         /// </summary>
-        public void SetStatus(float health, float armour, int money, int wanted, int hours,
-            int minutes, string zone)
+        public void SetStatus(MenuStatus snapshot)
         {
             status.Text = string.Format(
                 "vida {0,3:0}   chaleco {1,3:0}   ${2}\r\n" +
                 "{3:00}:{4:00}   buscado {5}   {6}",
-                health, armour, money, hours, minutes, wanted, zone);
+                snapshot.Health, snapshot.Armour, snapshot.Money, snapshot.Hours,
+                snapshot.Minutes, snapshot.Wanted, snapshot.Zone);
         }
 
         #region Pestañas

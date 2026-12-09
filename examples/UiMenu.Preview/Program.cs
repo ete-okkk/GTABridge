@@ -27,9 +27,18 @@ namespace UiMenu.Preview
             form.StartPosition = FormStartPosition.Manual;
             form.Location = new Point(200, 150);
 
-            // En el juego estos valores los manda el plugin con SetStatus; aca son de ejemplo
+            // En el juego estos valores los manda el plugin por el canal; aca son de ejemplo
             // para ver como queda la linea de estado con datos reales.
-            form.SetStatus(100f, 0f, 1500, 2, 12, 3, "Ocean Beach");
+            form.SetStatus(new MenuStatus
+            {
+                Health = 100f,
+                Armour = 0f,
+                Money = 1500,
+                Wanted = 2,
+                Hours = 12,
+                Minutes = 3,
+                Zone = "Ocean Beach"
+            });
 
             ObserveClicks(form.Controls, form);
 
