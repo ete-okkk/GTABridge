@@ -4,10 +4,10 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
+> **Last updated:** 2026-12-10. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
 > 158 Studio and 109 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release).
-> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.0), a 32-bit design host for
+> designer ships from the next release, now **0.1.1** with the interactive preview).
+> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.1), a 32-bit design host for
 > GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
@@ -63,7 +63,9 @@
 > save, added page management (verbs, `TabPages` dialog, two default pages) and made the preview
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **109 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip. The remaining work is §9 (publication and community).
+> `pack-designer.ps1` ships the x86 zip, now **0.1.1**: the `0.1.0` artifact was packed just
+> before the interactive preview, so it kept the read-only one. The remaining work is §9
+> (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -386,7 +388,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.0) - closed (D1.0-D1.10, 2026-12-09)
+## ▶ 8. GTABridge Designer (0.1.1) - closed (D1.0-D1.13, 2026-12-10)
 
 ### 8.1 Goal
 
@@ -403,7 +405,7 @@ instance:
 6. **Live preview** of the real form outside the game (the game is not needed to design).
 7. **Studio integration**: a *Design* button that opens the designer with the project and the form.
 
-Out of scope for 0.1.0: GTA III/SA, `.resx` with images, inherited forms and a code editor.
+Out of scope for 0.1.1: GTA III/SA, `.resx` with images, inherited forms and a code editor.
 
 ### 8.2 Why — diagnosis of the current designer (UiTools)
 
@@ -675,6 +677,17 @@ A form/kit is designable when:
   timed probe (toggle 0→0.19→…→1 and hover the same) and by painting every style with custom
   colors. `UiKit` 0.4.0 builds with `-warnaserror`; 109 designer tests and 158 Studio tests stay
   green.
+
+- [x] **D1.13** Designer 0.1.1: the published zip carries the interactive preview.
+  **Done on 2026-12-10.** The `GTABridge.Designer-0.1.0.zip` in `artifacts/` was packed at
+  12:44:12, six seconds before the interactive preview landed (12:44:18): whoever downloaded it
+  got the old read-only preview, where the form painted but a click on a tab or a toggle did
+  nothing and the status bar did not mention the handlers. Both designer projects move to
+  **0.1.1**, `.\pack-designer.ps1` repacks the zip from the current Release build (x86 checked) and
+  the stale 0.1.0 zip is removed, so the window title and the preview status
+  (`interactive, handlers run`) tell the two builds apart. Verified with the packaged exe on
+  `MENUTEST`: `F5` showed the interactive status, a click switched to *Settings* (`label2`) and the
+  toggle went from checked to unchecked. 109 designer tests and 158 Studio tests stay green.
 
 ### 8.7 Closure criterion
 

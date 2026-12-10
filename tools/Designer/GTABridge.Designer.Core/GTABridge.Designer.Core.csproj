@@ -14,8 +14,8 @@
     <AssemblyName>GTABridge.Designer.Core</AssemblyName>
     <RootNamespace>GTABridge.Designer.Core</RootNamespace>
     <!-- Independent of the SDK version, like Studio (see the host project for AssemblyVersion). -->
-    <Version>0.1.0</Version>
-    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <Version>0.1.1</Version>
+    <AssemblyVersion>0.1.1.0</AssemblyVersion>
     <GTABridgeDeploy>false</GTABridgeDeploy>
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
   </PropertyGroup>
