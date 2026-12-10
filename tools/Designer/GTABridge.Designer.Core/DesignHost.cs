@@ -192,6 +192,11 @@ namespace GTABridge.Designer.Core
             DesignerWriter.Save(root, Snapshot, path);
             if (_events != null)
                 _events.FlushPending();
+
+            // What is on disk is the new baseline. Without this, a second save in the same
+            // session would see every control added since the load as "new" again and write a
+            // duplicate field, creation and Controls.Add line, leaving a file that cannot compile.
+            CaptureSnapshot();
             MarkSaved();
         }
 

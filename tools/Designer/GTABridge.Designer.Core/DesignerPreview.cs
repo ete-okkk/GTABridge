@@ -150,14 +150,14 @@ namespace GTABridge.Designer.Core
                 new Dictionary<string, List<DesignerComponent>>(StringComparer.Ordinal);
             foreach (DesignerComponent component in snapshot.Components)
             {
-                if (component.IsRoot || component.ParentName == null)
+                if (component.IsRoot || component.ParentKey == null)
                     continue;
 
                 List<DesignerComponent> list;
-                if (!children.TryGetValue(component.ParentName, out list))
+                if (!children.TryGetValue(component.ParentKey, out list))
                 {
                     list = new List<DesignerComponent>();
-                    children.Add(component.ParentName, list);
+                    children.Add(component.ParentKey, list);
                 }
 
                 list.Add(component);
@@ -221,18 +221,29 @@ namespace GTABridge.Designer.Core
             ApplyValues(component, target);
 
             List<DesignerComponent> designChildren;
-            if (!children.TryGetValue(component.Name, out designChildren))
+            if (!children.TryGetValue(component.Key, out designChildren))
                 designChildren = new List<DesignerComponent>();
 
-            // Drop what the designer removed.
-            HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+            // Pair the fresh instance's controls with the design ones. The names match for
+            // designer-created controls; a control created by the form constructor may have no
+            // name (or share it), so type and position are the fallback. The key is stamped on
+            // the preview control so later syncs are unambiguous.
+            HashSet<Control> used = new HashSet<Control>();
+            List<Control> matches = new List<Control>(designChildren.Count);
             foreach (DesignerComponent child in designChildren)
-                names.Add(child.Name);
+            {
+                Control match = FindDirect(target, child, used);
+                if (match != null)
+                    used.Add(match);
 
+                matches.Add(match);
+            }
+
+            // Drop what the designer removed.
             for (int i = target.Controls.Count - 1; i >= 0; i--)
             {
                 Control existing = target.Controls[i];
-                if (names.Contains(NameOf(existing)))
+                if (used.Contains(existing))
                     continue;
 
                 target.Controls.RemoveAt(i);
@@ -240,9 +251,11 @@ namespace GTABridge.Designer.Core
             }
 
             // Update what is there and create what is new.
-            foreach (DesignerComponent child in designChildren)
+            for (int i = 0; i < designChildren.Count; i++)
             {
-                Control control = FindDirect(target, child.Name);
+                DesignerComponent child = designChildren[i];
+                Control control = matches[i];
+
                 if (control != null &&
                     !string.Equals(control.GetType().FullName, child.TypeName, StringComparison.Ordinal))
                 {
@@ -260,13 +273,14 @@ namespace GTABridge.Designer.Core
                     target.Controls.Add(control);
                 }
 
+                control.Name = child.Key;
                 SyncComponent(child, control, children);
             }
 
             // Controls[0] is the front-most control; the snapshot index is the z-order.
             for (int i = 0; i < designChildren.Count; i++)
             {
-                Control control = FindDirect(target, designChildren[i].Name);
+                Control control = FindDirect(target, designChildren[i], new HashSet<Control>());
                 if (control != null)
                     target.Controls.SetChildIndex(control, i);
             }
@@ -284,7 +298,7 @@ namespace GTABridge.Designer.Core
                 if (control == null)
                     return null;
 
-                control.Name = component.Name;
+                control.Name = component.Key;
                 return control;
             }
             catch (Exception)
@@ -365,11 +379,31 @@ namespace GTABridge.Designer.Core
             return left.Equals(right);
         }
 
-        private static Control FindDirect(Control parent, string name)
+        private static Control FindDirect(Control parent, DesignerComponent component,
+            HashSet<Control> used)
         {
+            // A designer-created control carries the key as its name.
             foreach (Control child in parent.Controls)
             {
-                if (string.Equals(NameOf(child), name, StringComparison.Ordinal))
+                if (!used.Contains(child) &&
+                    string.Equals(NameOf(child), component.Key, StringComparison.Ordinal))
+                    return child;
+            }
+
+            // A control created by the form constructor may have no name: same type and position.
+            if (component.Index >= 0 && component.Index < parent.Controls.Count)
+            {
+                Control at = parent.Controls[component.Index];
+                if (!used.Contains(at) &&
+                    string.Equals(at.GetType().FullName, component.TypeName, StringComparison.Ordinal))
+                    return at;
+            }
+
+            // Last resort: the first unused control of the same type.
+            foreach (Control child in parent.Controls)
+            {
+                if (!used.Contains(child) &&
+                    string.Equals(child.GetType().FullName, component.TypeName, StringComparison.Ordinal))
                     return child;
             }
 

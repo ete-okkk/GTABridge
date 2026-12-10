@@ -105,7 +105,9 @@ tiene formulario, lo dice. El diseñador compila el proyecto, ofrece el cuadro d
 <code>UiKit</code>, las propiedades y los eventos, guarda el <code>*.Designer.cs</code> y tiene
 <b>vista previa</b> (<code>F5</code>). El <code>UiTabControl</code> del kit trae páginas reales: en el
 lienzo se cambia de pestaña con un click y se edita el contenido de cada una, como en el
-<code>TabControl</code> de Windows Forms.</p>
+<code>TabControl</code> de Windows Forms. Con el control seleccionado, el menú <b>Control</b> (y el
+menú contextual del lienzo) ofrece <b>Add page</b>, <b>Remove page</b> y <b>TabPages...</b>, que abre
+un diálogo para agregar, quitar, renombrar y reordenar las pestañas.</p>
 <p>Se busca junto a Studio, en una carpeta <code>Designer</code>, en el <code>PATH</code> o en el build
 del repositorio; <b>Ajustes &gt; Diseñador</b> fija la ruta. El juego no hace falta para diseñar:
 después de guardar, vuelve a Studio y pulsa <b>Compilar</b> o <b>Desplegar</b>.</p>

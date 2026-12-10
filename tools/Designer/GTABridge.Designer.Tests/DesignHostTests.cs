@@ -13,6 +13,21 @@ namespace GTABridge.Designer.Tests
 {
     public sealed class DesignHostTests
     {
+        private const string MinimalDesigner =
+            "namespace FakePlugin\n" +
+            "{\n" +
+            "    partial class FakeForm\n" +
+            "    {\n" +
+            "        private void InitializeComponent()\n" +
+            "        {\n" +
+            "            this.SuspendLayout();\n" +
+            "            this.ClientSize = new System.Drawing.Size(320, 200);\n" +
+            "            this.Name = \"fakeForm1\";\n" +
+            "            this.ResumeLayout(false);\n" +
+            "        }\n" +
+            "    }\n" +
+            "}\n";
+
         [Fact]
         public void Toolbox_StartsWithTheWindowsFormsControls()
         {
@@ -411,6 +426,60 @@ namespace GTABridge.Designer.Tests
                     }
                 });
             }
+        }
+
+        [Fact]
+        public void SaveTwice_KeepsTheControlAddedOnceAndWritesLaterEdits()
+        {
+            OnSta(() =>
+            {
+                using (TempDirectory temp = new TempDirectory())
+                {
+                    string path = Path.Combine(temp.Path, "FakeForm.Designer.cs");
+                    File.WriteAllText(path, MinimalDesigner);
+
+                    using (DesignHost host = new DesignHost())
+                    {
+                        Assert.True(host.Load(FakePluginAssembly.Form));
+
+                        // The file is the source of truth; a save without edits leaves it alone.
+                        host.Save(path);
+                        Assert.Equal(MinimalDesigner, File.ReadAllText(path));
+
+                        IComponent created = host.AddFromToolbox(
+                            host.Toolbox.Find("Button", DesignerToolbox.WinFormsCategory));
+                        Assert.NotNull(created);
+
+                        host.Save(path);
+                        string once = File.ReadAllText(path);
+                        Assert.Equal(1, CountOccurrences(once, "Button button1;"));
+
+                        // The baseline moved to what was saved: a property changed after the first
+                        // save is written, and the control is not declared a second time.
+                        Button button = (Button)FindNamed((Control)host.RootComponent, "button1");
+                        Assert.NotNull(button);
+                        button.Text = "Changed";
+
+                        host.Save(path);
+                        string twice = File.ReadAllText(path);
+                        Assert.Equal(1, CountOccurrences(twice, "Button button1;"));
+                        Assert.Contains("this.button1.Text = \"Changed\";", twice);
+                    }
+                }
+            });
+        }
+
+        private static int CountOccurrences(string text, string value)
+        {
+            int count = 0;
+            int index = 0;
+            while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                index += value.Length;
+            }
+
+            return count;
         }
 
         private static Control FindNamed(Control root, string name)

@@ -150,6 +150,32 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void Sync_KeepsTwoUnnamedControlsApart()
+        {
+            OnSta(() =>
+            {
+                using (Form design = new Form())
+                using (DesignerPreview preview = new DesignerPreview())
+                {
+                    // Constructor-created controls often have no Name; two of the same type used to
+                    // collapse into one because the preview paired only by name.
+                    Panel first = new Panel { Location = new Point(1, 1), Size = new Size(20, 20) };
+                    Panel second = new Panel { Location = new Point(40, 40), Size = new Size(20, 20) };
+                    design.Controls.Add(first);
+                    design.Controls.Add(second);
+
+                    Assert.True(preview.Load(typeof(Form)));
+                    preview.Sync(design);
+
+                    Form shown = (Form)preview.Root;
+                    Assert.Equal(2, shown.Controls.Count);
+                    Assert.Equal(new Point(1, 1), shown.Controls[0].Location);
+                    Assert.Equal(new Point(40, 40), shown.Controls[1].Location);
+                }
+            });
+        }
+
+        [Fact]
         public void Dispose_IsIdempotent()
         {
             DesignerPreview preview = new DesignerPreview();

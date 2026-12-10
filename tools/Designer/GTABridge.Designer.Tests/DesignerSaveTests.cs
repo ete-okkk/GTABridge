@@ -265,6 +265,34 @@ namespace GTABridge.Designer.Tests
             }
         }
 
+        [Fact]
+        public void SaveWithTheSameStaleBaseline_DoesNotDuplicateAControl()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Button added = new Button
+                {
+                    Name = "extra",
+                    Text = "Extra",
+                    Location = new Point(12, 84),
+                    Size = new Size(75, 23),
+                    TabIndex = 2
+                };
+                form.Controls.Add(added);
+
+                string once = DesignerWriter.Write(form, before, Sample);
+                Assert.Equal(1, CountOccurrences(once, "private System.Windows.Forms.Button extra;"));
+
+                // Saving again without refreshing the baseline (the old behaviour) used to write
+                // the same control a second time and leave a file that did not compile.
+                string twice = DesignerWriter.Write(form, before, once);
+                Assert.Equal(once, twice);
+                Assert.Equal(1, CountOccurrences(twice, "private System.Windows.Forms.Button extra;"));
+            }
+        }
+
         private static Form CreateForm()
         {
             Form form = new Form
@@ -300,6 +328,19 @@ namespace GTABridge.Designer.Tests
         private static int CountLines(string text)
         {
             return text.Split('\n').Length;
+        }
+
+        private static int CountOccurrences(string text, string value)
+        {
+            int count = 0;
+            int index = 0;
+            while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                index += value.Length;
+            }
+
+            return count;
         }
     }
 }

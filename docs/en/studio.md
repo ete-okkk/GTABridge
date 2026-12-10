@@ -41,7 +41,10 @@ list.
 - Open the project in the configured editor: VS Code, Visual Studio 2022/2026, Zed, Explorer or
   another executable set in Settings.
 - **Design**: open GTABridge Designer (x86) on the selected project's form. The designer is a
-  separate zip of the release; Studio only locates it and launches it.
+  separate zip of the release; Studio only locates it and launches it. With a `UiTabControl`
+  selected, its **Control** and context menus offer **Add page**, **Remove page** and
+  **TabPages...** to add, remove, rename and reorder tabs; each page's content is edited on the
+  canvas.
 
 **It does not:**
 

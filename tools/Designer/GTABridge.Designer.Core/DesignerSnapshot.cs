@@ -56,12 +56,13 @@ namespace GTABridge.Designer.Core
                 throw new ArgumentNullException(nameof(root));
 
             List<DesignerComponent> components = new List<DesignerComponent>();
-            string rootName = Capture(root, null, 0, components);
+            HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
+            string rootName = Capture(root, null, null, 0, keys, components);
             return new DesignerSnapshot(rootName, root.GetType().FullName, components);
         }
 
-        private static string Capture(Control control, string parentName, int index,
-            List<DesignerComponent> components)
+        private static string Capture(Control control, string parentName, string parentKey, int index,
+            HashSet<string> keys, List<DesignerComponent> components)
         {
             // The design surface names a control through its site; Control.Name is hidden from the
             // property grid and may be empty for a control created from the toolbox without a name
@@ -71,6 +72,11 @@ namespace GTABridge.Designer.Core
                 : (control.Site != null && !string.IsNullOrEmpty(control.Site.Name)
                     ? control.Site.Name
                     : control.GetType().Name);
+
+            // Name is what the file writes; Key identifies the control inside the designer even
+            // when two controls share a name (or have none). The preview pairs by Key.
+            string key = UniqueKey(name, control.GetType().Name, keys);
+
             Dictionary<string, object> values = new Dictionary<string, object>(StringComparer.Ordinal);
             Dictionary<string, PropertyDescriptor> descriptors =
                 new Dictionary<string, PropertyDescriptor>(StringComparer.Ordinal);
@@ -113,13 +119,25 @@ namespace GTABridge.Designer.Core
                     descriptors["Visible"] = visible;
             }
 
-            components.Add(new DesignerComponent(control, name, control.GetType().FullName,
-                parentName, index, isRoot, values, descriptors));
+            components.Add(new DesignerComponent(control, name, key, control.GetType().FullName,
+                parentName, parentKey, index, isRoot, values, descriptors));
 
             for (int i = 0; i < control.Controls.Count; i++)
-                Capture(control.Controls[i], name, i, components);
+                Capture(control.Controls[i], name, key, i, keys, components);
 
             return name;
+        }
+
+        private static string UniqueKey(string name, string typeName, HashSet<string> keys)
+        {
+            string baseKey = string.IsNullOrEmpty(name) ? typeName : name;
+            string key = baseKey;
+            int suffix = 2;
+
+            while (!keys.Add(key))
+                key = baseKey + "#" + suffix++;
+
+            return key;
         }
     }
 
@@ -127,14 +145,17 @@ namespace GTABridge.Designer.Core
     public sealed class DesignerComponent
     {
         /// <summary>Creates a component entry.</summary>
-        public DesignerComponent(object component, string name, string typeName, string parentName, int index,
-            bool isRoot, IReadOnlyDictionary<string, object> values,
+        public DesignerComponent(object component, string name, string key, string typeName,
+            string parentName, string parentKey, int index, bool isRoot,
+            IReadOnlyDictionary<string, object> values,
             IReadOnlyDictionary<string, PropertyDescriptor> descriptors)
         {
             Component = component;
             Name = name ?? string.Empty;
+            Key = key ?? Name;
             TypeName = typeName ?? string.Empty;
             ParentName = parentName;
+            ParentKey = parentKey;
             Index = index;
             IsRoot = isRoot;
             Values = values ?? new Dictionary<string, object>(StringComparer.Ordinal);
@@ -147,11 +168,21 @@ namespace GTABridge.Designer.Core
         /// <summary>Value of the <c>Name</c> property (or the type name when it is empty).</summary>
         public string Name { get; }
 
+        /// <summary>
+        /// Unique key of the control inside the design surface. It is <see cref="Name"/> unless
+        /// that name is empty or repeated; the preview pairs the design tree with the fresh
+        /// instance by this key, so a form that creates two unnamed panels still previews them.
+        /// </summary>
+        public string Key { get; }
+
         /// <summary>Full name of the control type.</summary>
         public string TypeName { get; }
 
         /// <summary>Name of the parent control, or <c>null</c> for the root.</summary>
         public string ParentName { get; }
+
+        /// <summary>Unique key of the parent control, or <c>null</c> for the root.</summary>
+        public string ParentKey { get; }
 
         /// <summary>Position inside the parent's <c>Controls</c> collection.</summary>
         public int Index { get; }

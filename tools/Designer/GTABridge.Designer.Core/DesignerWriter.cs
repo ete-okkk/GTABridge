@@ -351,6 +351,13 @@ namespace GTABridge.Designer.Core
             if (control == null)
                 return;
 
+            // The file already declares this control. It means the baseline was stale (a second
+            // save in the same session before the baseline was refreshed); writing it again would
+            // duplicate the field, the creation and the Controls.Add line and the file would no
+            // longer compile.
+            if (source.FindField(component.Name) != null)
+                return;
+
             AddField(source, component);
             AddCreation(source, component);
 

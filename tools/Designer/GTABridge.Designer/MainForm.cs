@@ -55,6 +55,8 @@ namespace GTABridge.Designer
         private MenuStrip _menu;
         private ToolStripMenuItem _undoItem;
         private ToolStripMenuItem _redoItem;
+        private ToolStripMenuItem _controlMenu;
+        private ContextMenuStrip _designMenu;
         private readonly List<ToolStripMenuItem> _commandItems = new List<ToolStripMenuItem>();
 
         public MainForm(DesignerOptions options)
@@ -292,6 +294,13 @@ namespace GTABridge.Designer
             format.DropDownItems.Add(CommandItem("Tab Order", StandardCommands.TabOrder));
             menu.Items.Add(format);
 
+            // Designer verbs and modal property editors of the selected control. This is where
+            // "Add page"/"Remove page" of UiTabControl live: the runtime PropertyGrid of this
+            // host does not draw its command links, and the verbs must be reachable.
+            _controlMenu = new ToolStripMenuItem("&Control");
+            _controlMenu.DropDownOpening += delegate { PopulateDesignerActions(_controlMenu.DropDownItems); };
+            menu.Items.Add(_controlMenu);
+
             ToolStripMenuItem view = new ToolStripMenuItem("&View");
             view.DropDownItems.Add(TextItem("Preview", Keys.F5, Preview_Click));
             menu.Items.Add(view);
@@ -359,6 +368,199 @@ namespace GTABridge.Designer
 
             _designHost.Commands.Redo();
             UpdateCommandStates();
+        }
+
+        /// <summary>
+        /// Fills a menu with the designer verbs of the selected control and the properties that
+        /// open a modal editor (for example <c>UiTabControl.TabPages</c>). The runtime
+        /// <see cref="PropertyGrid"/> of this host does not paint its command links, so this is
+        /// the discoverable path for "Add page"/"Remove page" and the page list.
+        /// </summary>
+        private void PopulateDesignerActions(ToolStripItemCollection items)
+        {
+            items.Clear();
+
+            if (_designHost == null || _designHost.Host == null || _designHost.Selection == null)
+            {
+                items.Add(new ToolStripMenuItem("No form loaded") { Enabled = false });
+                return;
+            }
+
+            IComponent selected = _designHost.Selection.PrimarySelection as IComponent;
+            if (selected == null)
+                selected = _designHost.RootComponent;
+            if (selected == null)
+            {
+                items.Add(new ToolStripMenuItem("No selection") { Enabled = false });
+                return;
+            }
+
+            int count = 0;
+            IDesigner designer = _designHost.Host.GetDesigner(selected);
+            if (designer != null && designer.Verbs != null)
+            {
+                foreach (DesignerVerb verb in designer.Verbs)
+                {
+                    if (verb == null)
+                        continue;
+
+                    DesignerVerb captured = verb;
+                    ToolStripMenuItem item = new ToolStripMenuItem(verb.Text) { Enabled = verb.Enabled };
+                    item.Click += delegate { InvokeDesignerVerb(captured); };
+                    items.Add(item);
+                    count++;
+                }
+            }
+
+            foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(selected))
+            {
+                if (!property.IsBrowsable)
+                    continue;
+
+                UITypeEditor editor = property.GetEditor(typeof(UITypeEditor)) as UITypeEditor;
+                if (editor == null || editor.GetEditStyle(null) != UITypeEditorEditStyle.Modal)
+                    continue;
+
+                // The standard pickers are already reachable from the property grid and would
+                // bury the verbs. The menu keeps the collection editors (TabPages, Items, ...).
+                string editorName = editor.GetType().Name;
+                if (string.Equals(editorName, "FontEditor", StringComparison.Ordinal) ||
+                    string.Equals(editorName, "ImageEditor", StringComparison.Ordinal) ||
+                    string.Equals(editorName, "CursorEditor", StringComparison.Ordinal))
+                    continue;
+
+                PropertyDescriptor captured = property;
+                ToolStripMenuItem item = new ToolStripMenuItem(property.DisplayName + "...");
+                item.Click += delegate { InvokePropertyEditor(selected, captured); };
+                items.Add(item);
+                count++;
+            }
+
+            if (count == 0)
+            {
+                Control control = selected as Control;
+                string name = control != null && !string.IsNullOrEmpty(control.Name)
+                    ? control.Name
+                    : selected.GetType().Name;
+                items.Add(new ToolStripMenuItem("No actions for " + name) { Enabled = false });
+            }
+        }
+
+        private void InvokeDesignerVerb(DesignerVerb verb)
+        {
+            if (verb == null)
+                return;
+
+            try
+            {
+                verb.Invoke();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            RefreshAfterDesignerAction();
+        }
+
+        private void InvokePropertyEditor(object selected, PropertyDescriptor property)
+        {
+            if (_designHost == null)
+                return;
+
+            UITypeEditor editor = property.GetEditor(typeof(UITypeEditor)) as UITypeEditor;
+            if (editor == null)
+                return;
+
+            try
+            {
+                object value = property.GetValue(selected);
+                editor.EditValue(new SelectionContext(selected), _designHost.Surface, value);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            RefreshAfterDesignerAction();
+        }
+
+        private void RefreshAfterDesignerAction()
+        {
+            if (_propertyGrid != null)
+                _propertyGrid.RefreshSelection();
+
+            UpdateCommandStates();
+            UpdateSelectionStatus();
+
+            if (_designHost != null && _designHost.View != null)
+                _designHost.View.Focus();
+        }
+
+        /// <summary>Puts the designer actions menu on the canvas and on every control in it.</summary>
+        private void AttachDesignContextMenu(Control control)
+        {
+            if (control == null)
+                return;
+
+            if (_designMenu != null && control.ContextMenuStrip == null)
+                control.ContextMenuStrip = _designMenu;
+
+            control.ControlAdded -= ControlAddedForContextMenu;
+            control.ControlAdded += ControlAddedForContextMenu;
+
+            foreach (Control child in control.Controls)
+                AttachDesignContextMenu(child);
+        }
+
+        private void ControlAddedForContextMenu(object sender, ControlEventArgs e)
+        {
+            AttachDesignContextMenu(e.Control);
+        }
+
+        /// <summary>
+        /// Minimal <see cref="ITypeDescriptorContext"/> for the property editors that the host
+        /// invokes from the menu: the editor only needs the selected instance and the services.
+        /// </summary>
+        private sealed class SelectionContext : ITypeDescriptorContext
+        {
+            private readonly object _instance;
+
+            public SelectionContext(object instance)
+            {
+                _instance = instance;
+            }
+
+            public IContainer Container
+            {
+                get { return null; }
+            }
+
+            public object Instance
+            {
+                get { return _instance; }
+            }
+
+            public PropertyDescriptor PropertyDescriptor
+            {
+                get { return null; }
+            }
+
+            public bool OnComponentChanging()
+            {
+                return true;
+            }
+
+            public void OnComponentChanged()
+            {
+            }
+
+            public object GetService(Type serviceType)
+            {
+                return null;
+            }
         }
 
         private void UpdateCommandStates()
@@ -813,6 +1015,10 @@ namespace GTABridge.Designer
                 Control view = _designHost.View;
                 view.Dock = DockStyle.Fill;
                 _canvas.Controls.Add(view);
+
+                _designMenu = new ContextMenuStrip();
+                _designMenu.Opening += delegate { PopulateDesignerActions(_designMenu.Items); };
+                AttachDesignContextMenu(view);
 
                 // The form is docked now: take the baseline here so any layout performed while
                 // showing it is not written back as an edit.

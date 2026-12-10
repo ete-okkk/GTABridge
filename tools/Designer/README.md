@@ -18,8 +18,12 @@ of a generic designer.
 > same after a save. **D1.9 closed the phase in game** on 2026-12-09 (see
 > [Verified end to end](#verified-end-to-end)) and **D1.10** added the `UiKit` 0.2.0 controls,
 > including **`UiTabControl`** with real pages that switch with a click on the strip and are edited
-> in place (see [Tab pages](#tab-pages)). The plan, the diagnosis of the previous designer and
-> the compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> in place (see [Tab pages](#tab-pages)). The **2026-12-10 follow-up** closed what the first real
+> session with `MENUTEST` exposed: a second save no longer duplicates the controls added since the
+> load, pages are added/removed/renamed from the **Control** menu and the **`TabPages`** dialog,
+> and the preview keeps unnamed or repeated names apart (see [Save](#save) and
+> [Preview](#preview)). The plan, the diagnosis of the previous designer and the compatibility
+> contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -128,6 +132,10 @@ that same output folder while the designer is open, and stops on `Dispose`.
 - **Properties** — the standard grid for the selection, one control or several. `Style` is an enum
   drop-down, `Items` opens the **String Collection Editor**, and the events tab lists every public
   event with the handler the compiled form already wired.
+- **Control menu** — the designer verbs and modal property editors of the selected control:
+  **Add page**/**Remove page** for a `UiTabControl`, **TabPages...** for its page list, and the same
+  items on the canvas context menu. This host's runtime `PropertyGrid` does not paint its command
+  links, so the menu is the discoverable path for them.
 - **Edit** — undo/redo (`Ctrl+Z`/`Ctrl+Y`), cut/copy/paste, delete and select all. The clipboard uses
   the framework's designer serialization, so a pasted control keeps its properties and its name.
 - **Status bar** — loaded type, number of controls, output folder and the 32-bit host. The title
@@ -147,6 +155,19 @@ In the designer, **clicking the strip changes page** — `UiTabControlDesigner` 
 `ParentControlDesigner` that handles `WM_LBUTTONDOWN` before the surface uses the click to select
 the control. The chosen page is visible and its controls are selectable, movable and configurable in
 the grid; the rest are clipped with `Region`.
+
+Pages are managed like the Windows Forms `TabControl`:
+
+- dropping a `UiTabControl` from the toolbox creates **two pages** (`InitializeNewComponent`), so
+  the control is visible and editable immediately;
+- with the **tab control** selected, **Control > Add page** / **Remove page** add or remove the
+  selected page, and **TabPages...** opens a dialog that lists the pages and lets you add, remove,
+  rename and reorder them (`UiTabPagesEditor` creates and destroys pages through the designer host,
+  so the save path writes them like any other control);
+- clicking **inside** a page selects the page itself; its tab title is the `Text` property in the
+  grid (`UiTabPage` makes it browsable again, because a plain `Panel` hides it);
+- an empty control paints its frame at run time instead of disappearing from the preview or the
+  game.
 
 Because `Region` is not part of the saved state and `Visible`/z-order never change, **Save** after
 walking the tabs writes only the changed `SelectedIndex` (and whatever was actually edited). That
@@ -225,6 +246,12 @@ controls added or removed in the session and their z-order. Editing a property i
 the preview is visible updates it immediately, before the next build. The root `ClientSize` is read
 from the live design form because it is not browsable and the snapshot does not carry it.
 
+The design tree and the fresh instance are paired by a unique **key** that `DesignerSnapshot`
+assigns to every control (its name, or `name#2`, or the type name when it has none). A constructor
+control with no `Name`, or two controls with the same one, therefore keep their own preview
+control; type and position are the fallback. This is what made a `UiTabControl` show both pages
+with their own titles instead of collapsing them into one.
+
 The preview is **read-only**: a `NativeWindow` per control swallows mouse buttons, the wheel and the
 keyboard, so clicking a button never runs a plugin handler that expects the game (hover and
 painting still work). That is why the game is not needed to design and a stray click cannot crash
@@ -252,6 +279,9 @@ file with CodeDom would also rewrite it whole. The save path therefore does two 
 
 Controls are paired by identity first and by name and type second, so a control that undo restored
 (a new instance with the same name) is seen as the same control, not as a remove plus an add.
+After a successful save the baseline is **refreshed** to the file that was just written, so a
+second save in the same session does not see the controls added since the load as new again; a
+writer guard also skips a field that already exists, as a second line of defence.
 Design-only properties (`Locked`, `DrawGrid`, `GridSize`, `CurrentGridSize`, …) are not captured:
 they belong to the designer, not to the form, and writing them would not compile.
 

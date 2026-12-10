@@ -41,7 +41,10 @@ plugins del usuario.
 - Abrir el proyecto en el editor configurado: VS Code, Visual Studio 2022/2026, Zed, el Explorador
   u otro ejecutable indicado en Ajustes.
 - **Diseñar**: abrir GTABridge Designer (x86) en el formulario del proyecto seleccionado. El
-  diseñador es un zip aparte del release; Studio solo lo localiza y lo lanza.
+  diseñador es un zip aparte del release; Studio solo lo localiza y lo lanza. Con un
+  `UiTabControl` seleccionado, sus menús **Control** y contextual ofrecen **Add page**,
+  **Remove page** y **TabPages...** para agregar, quitar, renombrar y reordenar pestañas; el
+  contenido de cada página se edita en el lienzo.
 
 **No hace:**
 

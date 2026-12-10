@@ -126,7 +126,13 @@ and its methods call the binary's functions.
   in the designer (`UiKitDemo`: *Ajustes* switched with a click; `UITest`: *Ajustes* switched, the
   toggle inside it was selected and **Save** wrote one `SelectedIndex` statement) and in game
   (**NUM0** opened `UITest` with the *Acciones*/*Ajustes* pages and both
-  worked; `gtabridge-2026-12-09_193113.log`); `UiKitDemo.exe gallery` shows every variant. Next: §9
+  worked; `gtabridge-2026-12-09_193113.log`); `UiKitDemo.exe gallery` shows every variant. The
+  **2026-12-10 follow-up** closed the three rough edges found with `MENUTEST`: a second **Save** no
+  longer duplicates the controls added since the load (baseline refresh plus a writer guard); pages
+  are added, removed and renamed from the **Control** menu and the **`TabPages`** dialog, with two
+  default pages when the control is dropped; and the preview pairs by a unique snapshot **Key**, so
+  unnamed or duplicate-named controls no longer disappear. Verified with `MENUTEST` in the designer
+  and in game (`gtabridge-2026-12-10_114726.log`); 105 designer tests green. Next: §9
   (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the

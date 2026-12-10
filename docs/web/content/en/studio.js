@@ -105,7 +105,10 @@ uses the only <code>*.Designer.cs</code> or asks which one when there are severa
 no form, it says so. The designer builds the project, offers the <code>UiKit</code> toolbox, the
 properties and the events, saves the <code>*.Designer.cs</code> and has a <b>preview</b>
 (<code>F5</code>). The kit's <code>UiTabControl</code> has real pages: on the canvas a click switches
-tab and the content of each page is edited in place, like the Windows Forms <code>TabControl</code>.</p>
+tab and the content of each page is edited in place, like the Windows Forms <code>TabControl</code>.
+With the control selected, the <b>Control</b> menu (and the canvas context menu) offers
+<b>Add page</b>, <b>Remove page</b> and <b>TabPages...</b>, which opens a dialog to add, remove,
+rename and reorder the tabs.</p>
 <p>It is looked for next to Studio, in a <code>Designer</code> folder, on the <code>PATH</code> or in
 the repository build; <b>Settings &gt; Designer</b> pins the path. The game is not needed to design:
 after saving, go back to Studio and press <b>Build</b> or <b>Deploy</b>.</p>

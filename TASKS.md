@@ -5,7 +5,7 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 102 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 105 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.0), a 32-bit design host for
 > GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
@@ -57,7 +57,10 @@
 > the result in game (`gtabridge-2026-12-09_185742.log`); **D1.10** added the real `UiTabControl`
 > with pages (switching tabs in the designer and editing each page), four new controls and
 > shape-based styles, verified in the designer and in game
-> (`gtabridge-2026-12-09_193113.log`). **102 designer tests and 158 Studio tests green**;
+> (`gtabridge-2026-12-09_193113.log`). The **2026-12-10 follow-up** fixed the duplicate second
+> save, added page management (verbs, `TabPages` dialog, two default pages) and made the preview
+> pair unnamed controls, verified with `MENUTEST` and in game
+> (`gtabridge-2026-12-10_114726.log`). **105 designer tests and 158 Studio tests green**;
 > `pack-designer.ps1` ships the x86 zip. The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
@@ -605,6 +608,22 @@ A form/kit is designable when:
   now also references `System.Design` for the designer; the game resolves it from the GAC (the menu
   loaded in game). The designer suite (102) and the Studio suite (158) stay green.
 
+  **Follow-up (2026-12-10), from the first real session with `MENUTEST`:** three rough edges, all
+  fixed. (1) A second **Save** in the same session duplicated every control added since the load:
+  `DesignHost.Save` now refreshes the baseline snapshot after writing and `DesignerWriter` skips a
+  field that is already in the file. (2) `UiTabControl` had no way to add or remove pages and an
+  empty one painted nothing in the preview or the game: the designer now offers the verbs
+  **Add page**/**Remove page** and the **`TabPages`** editor (Add/Remove/Up/Down/Title), a dropped
+  control starts with two pages, and an empty control paints its frame at run time. (3) The preview
+  paired controls by `Name` only, so unnamed or duplicate-named controls collapsed into one: the
+  snapshot now carries a unique `Key` per control and the preview pairs by it, with type/position
+  as fallback. Because this host's runtime `PropertyGrid` does not draw its command links, the new
+  **Control** menu and the canvas context menu expose the selected designer's verbs and modal
+  property editors. **Verified in the designer** with `MENUTEST`: add a page, rename it in the
+  `TabPages` dialog, save twice without duplicates, and preview with all the kit controls;
+  **verified in game** (NUM0, *Acciones*/*Ajustes*) without an AV (`gtabridge-2026-12-10_114726.log`).
+  **105 designer tests green**; the gated real-form save and preview checks pass with `UiKitDemo`.
+
 ### 8.7 Closure criterion
 
 1. [x] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly
@@ -617,14 +636,16 @@ A form/kit is designable when:
 3. [x] `design.ps1` is no longer needed for the mods. (It was the 64-bit UiTools workaround that moved
    `GTABridge.dll`, `*.net.dll` and `EasyHook*` out of `bin`; the designer is x86, loads them and
    hides nothing. The old script is left in `MiUI` only as history.)
-4. [x] Tests green and CI builds/packs the x86 designer. (102 designer tests and 158 Studio tests;
+4. [x] Tests green and CI builds/packs the x86 designer. (105 designer tests and 158 Studio tests;
    CI run `48424289767` built, tested, packed and uploaded the `designer` artifact.)
 5. [x] Verified in game: the menu edited in the designer looks and works the same. (D1.9, NUM9:
    `Mi menu D1.9`, the moved hint, the settings tab and a clean close.)
 6. [x] A real `UiTabControl` with pages: the designer switches tabs with a click, each page's
    controls are editable and a save does not rewrite the pages, and the pages switch in game.
    (D1.10: `UiKitDemo`/`UITest`, `SelectedIndex` as the only saved statement, NUM0 with Acciones and
-   Ajustes working, `gtabridge-2026-12-09_193113.log`.)
+   Ajustes working, `gtabridge-2026-12-09_193113.log`; the 2026-12-10 follow-up adds/removes and
+   renames pages from the designer and closes the second-save duplication, with `MENUTEST` and the
+   `gtabridge-2026-12-10_114726.log` game check.)
 
 ### 8.8 Risks and limits
 
@@ -676,6 +697,12 @@ each page in place. `UiTabControlDesigner` is a `ParentControlDesigner` that rou
 `WM_LBUTTONDOWN` on the strip to `SelectedIndex`. The selected page is shown by clipping with
 `Region`, so `Visible` and the z-order never change and the generic save path writes only what the
 user edited. `UiKitGallery` (`UiKitDemo.exe gallery`) shows every variant side by side.
+
+Pages are managed like the Windows Forms `TabControl`: dropping the control creates two pages; with
+the control selected, **Control > Add page**, **Remove page** and **TabPages...** (also on the canvas
+context menu) add, remove, rename and reorder them. The page title is `Text`; `UiTabPage` makes it
+browsable again because a plain `Panel` hides it. An empty control paints its frame outside the
+designer instead of vanishing, so the preview and the game always show it.
 
 ---
 
