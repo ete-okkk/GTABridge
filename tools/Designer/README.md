@@ -12,8 +12,9 @@ of a generic designer.
 > grid edits properties (`Style`, `Items`) and shows the events tab with the handlers already
 > wired, **Save** writes the changes back to the `*.Designer.cs` without reformatting the rest of
 > the file, double-clicking an event writes the handler method to the `*.cs` and the `+=` line to
-> the designer, and **Preview** (`F5`) shows the real form outside the game, with the design canvas
-> as fallback when the constructor is not design-safe. Studio has a **Design** button and
+> the designer, and **Preview** (`F5`) shows the real form outside the game, interactive (a tab
+> switches, a toggle toggles, the handlers run) and with the design canvas as fallback when the
+> constructor is not design-safe. Studio has a **Design** button and
 > `.\pack-designer.ps1` produces the release zip. A form that is not edited is byte-for-byte the
 > same after a save. **D1.9 closed the phase in game** on 2026-12-09 (see
 > [Verified end to end](#verified-end-to-end)) and **D1.10** added the `UiKit` 0.2.0 controls,
@@ -252,10 +253,16 @@ control with no `Name`, or two controls with the same one, therefore keep their 
 control; type and position are the fallback. This is what made a `UiTabControl` show both pages
 with their own titles instead of collapsing them into one.
 
-The preview is **read-only**: a `NativeWindow` per control swallows mouse buttons, the wheel and the
-keyboard, so clicking a button never runs a plugin handler that expects the game (hover and
-painting still work). That is why the game is not needed to design and a stray click cannot crash
-the host.
+The preview is **interactive**: it is the compiled form, so a click on a `UiTabControl` switches
+page, a toggle toggles, a slider drags and a button runs the handler the form wired, exactly as in
+game. That is what makes it useful to try the navigation and the state changes before deploying.
+Because a handler that calls the game API has no game to talk to (a native access violation closes
+the designer process), `View > Run handlers in preview` turns them off: the form is then read-only,
+with a `NativeWindow` per control swallowing mouse buttons, the wheel and the keyboard, which is
+what a pure layout check needs. The option applies at once to the visible preview. If a handler
+throws a managed exception, the window reports it and the designer keeps running; a native access
+violation (a game address that is not mapped here) cannot be caught, which is why the option
+exists.
 
 If the constructor is not design-safe, `DesignerPreview.Load` catches the exception, keeps it in
 `Error` and returns `false`: the window shows the reason and keeps the design canvas. When the
@@ -347,8 +354,10 @@ real `UiKit` control exposes `Items` with the string collection editor, that **s
 without edits leaves its file identical**, that a changed property is written to a copy of it, that a
 control added from the toolbox is written to another copy, that a moved control is written to
 another copy, that `btnClose.Click` is replaced in another copy (designer line and handler method)
-and that the real form is previewed with the same control count as the design root. The suite has
-**102 tests** and runs its design sessions sequentially: WinForms and the design surface keep
+and that the real form is previewed with the same control count as the design root; when the
+project has them, the preview test also clicks the strip of a real `UiTabControl` and the
+`UiToggle` and checks that the page and the state change through real mouse messages. The suite has
+**109 tests** and runs its design sessions sequentially: WinForms and the design surface keep
 process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
 
 ## Layout

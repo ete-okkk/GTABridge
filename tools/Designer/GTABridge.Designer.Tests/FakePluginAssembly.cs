@@ -122,6 +122,30 @@ namespace FakePlugin
             throw new InvalidOperationException(""the constructor is not design-safe"");
         }
     }
+
+    public class ClickPad : Control
+    {
+        public bool Pressed;
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            this.Pressed = true;
+        }
+    }
+
+    public class ClickForm : Form
+    {
+        public ClickForm()
+        {
+            ClickPad pad = new ClickPad();
+            pad.Name = ""pad"";
+            pad.Location = new Point(8, 8);
+            pad.Size = new Size(120, 80);
+            this.Controls.Add(pad);
+            this.ClientSize = new Size(220, 140);
+        }
+    }
 }
 ";
 
@@ -141,6 +165,11 @@ namespace FakePlugin
         public static Type BrokenForm
         {
             get { return Assembly.GetType("FakePlugin.BrokenForm", true); }
+        }
+
+        public static Type ClickForm
+        {
+            get { return Assembly.GetType("FakePlugin.ClickForm", true); }
         }
 
         public static Type StyledControl

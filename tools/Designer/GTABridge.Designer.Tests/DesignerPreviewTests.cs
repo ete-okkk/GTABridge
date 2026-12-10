@@ -40,6 +40,69 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void Interactive_IsTheDefault()
+        {
+            using (DesignerPreview preview = new DesignerPreview())
+                Assert.True(preview.Interactive);
+        }
+
+        [Fact]
+        public void Interactive_PreviewLetsTheControlHandleTheMouse()
+        {
+            OnSta(() =>
+            {
+                using (DesignerPreview preview = new DesignerPreview())
+                {
+                    Assert.True(preview.Load(FakePluginAssembly.ClickForm));
+
+                    Control pad = ((Form)preview.Root).Controls["pad"];
+                    SendLeftButtonDown(pad);
+
+                    Assert.True(Pressed(pad));
+                }
+            });
+        }
+
+        [Fact]
+        public void ReadOnlyPreview_SwallowsTheMouse()
+        {
+            OnSta(() =>
+            {
+                using (DesignerPreview preview = new DesignerPreview { Interactive = false })
+                {
+                    Assert.True(preview.Load(FakePluginAssembly.ClickForm));
+
+                    Control pad = ((Form)preview.Root).Controls["pad"];
+                    SendLeftButtonDown(pad);
+
+                    Assert.False(Pressed(pad));
+                }
+            });
+        }
+
+        [Fact]
+        public void Interactive_CanBeTurnedOffOnALoadedPreview()
+        {
+            OnSta(() =>
+            {
+                using (DesignerPreview preview = new DesignerPreview())
+                {
+                    Assert.True(preview.Load(FakePluginAssembly.ClickForm));
+
+                    Control pad = ((Form)preview.Root).Controls["pad"];
+                    SendLeftButtonDown(pad);
+                    Assert.True(Pressed(pad));
+
+                    preview.Interactive = false;
+                    pad.GetType().GetField("Pressed").SetValue(pad, false);
+
+                    SendLeftButtonDown(pad);
+                    Assert.False(Pressed(pad));
+                }
+            });
+        }
+
+        [Fact]
         public void Load_Fails_WhenTheConstructorThrows()
         {
             OnSta(() =>
@@ -208,7 +271,15 @@ namespace GTABridge.Designer.Tests
 
                     using (DesignHost host = new DesignHost(toolbox))
                     using (DesignerPreview preview = new DesignerPreview())
+                    using (Form window = new Form())
                     {
+                        // Host the preview panel in a real, visible window: a button-like control
+                        // only raises Click when its window hierarchy is on screen.
+                        window.ClientSize = new Size(900, 700);
+                        preview.View.Dock = DockStyle.Fill;
+                        window.Controls.Add(preview.View);
+                        window.Show();
+
                         bool loaded = host.Load(formType);
                         Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
 
@@ -218,14 +289,87 @@ namespace GTABridge.Designer.Tests
 
                         Assert.True(host.RootControlCount > 0, "the real form has no controls");
                         Assert.Equal(host.RootControlCount, ((Control)preview.Root).Controls.Count);
+
+                        // The preview is interactive: a real UiTabControl switches page with a
+                        // click on its strip, exactly as it does in game.
+                        Control tabs = FindByTypeName((Control)preview.Root, "UiTabControl");
+                        if (tabs != null && tabs.Controls.Count > 1)
+                        {
+                            PropertyInfo selected = tabs.GetType().GetProperty("SelectedIndex");
+                            Assert.NotNull(selected);
+                            selected.SetValue(tabs, 0, null);
+
+                            // The strip splits its width in one segment per page: the far right
+                            // one selects the last page.
+                            int last = tabs.Controls.Count - 1;
+                            int lParam = (5 << 16) | (tabs.Width - 2);
+                            SendMessage(tabs.Handle, WmLeftButtonDown, (IntPtr)1, (IntPtr)lParam);
+
+                            Assert.Equal(last, (int)selected.GetValue(tabs, null));
+                        }
+
+                        // A toggle flips and runs its handler, as in a real window.
+                        Control toggle = FindByTypeName((Control)preview.Root, "UiToggle");
+                        if (toggle != null)
+                        {
+                            PropertyInfo isChecked = toggle.GetType().GetProperty("Checked");
+                            Assert.NotNull(isChecked);
+
+                            // Select the page that holds the toggle first: the other pages are
+                            // clipped, so a real click could not reach it.
+                            Control page = toggle;
+                            while (page != null && page.Parent != null && page.Parent != tabs)
+                                page = page.Parent;
+                            if (page != null && page.Parent == tabs && tabs != null)
+                                tabs.GetType().GetProperty("SelectedIndex").SetValue(
+                                    tabs, tabs.Controls.GetChildIndex(page), null);
+
+                            bool before = (bool)isChecked.GetValue(toggle, null);
+                            SendMessage(toggle.Handle, WmLeftButtonDown, (IntPtr)1, (IntPtr)0);
+                            SendMessage(toggle.Handle, WmLeftButtonUp, IntPtr.Zero, IntPtr.Zero);
+
+                            Assert.NotEqual(before, (bool)isChecked.GetValue(toggle, null));
+                        }
                     }
                 });
             }
         }
 
+        private static Control FindByTypeName(Control root, string typeName)
+        {
+            foreach (Control child in root.Controls)
+            {
+                if (child.GetType().Name == typeName)
+                    return child;
+
+                Control nested = FindByTypeName(child, typeName);
+                if (nested != null)
+                    return nested;
+            }
+
+            return null;
+        }
+
         private static void OnSta(Action action)
         {
             StaThread.Run(action);
+        }
+
+        private const int WmLeftButtonDown = 0x0201;
+        private const int WmLeftButtonUp = 0x0202;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private static void SendLeftButtonDown(Control control)
+        {
+            int lParam = (10 << 16) | 10;
+            SendMessage(control.Handle, WmLeftButtonDown, (IntPtr)1, (IntPtr)lParam);
+        }
+
+        private static bool Pressed(Control pad)
+        {
+            return (bool)pad.GetType().GetField("Pressed").GetValue(pad);
         }
     }
 }

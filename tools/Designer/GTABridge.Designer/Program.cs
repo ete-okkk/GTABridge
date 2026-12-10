@@ -39,8 +39,32 @@ namespace GTABridge.Designer
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            // The preview is interactive: its handlers are the plugin code. A managed exception
+            // escaping one is reported and the designer keeps running; a native access violation
+            // cannot be caught (View > Run handlers in preview turns the handlers off).
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += OnThreadException;
+
             Application.Run(new MainForm(options));
             return 0;
+        }
+
+        private static void OnThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
+        {
+            Exception error = e == null ? null : e.Exception;
+            if (error == null)
+                return;
+
+            Form owner = Form.ActiveForm;
+            string message = "A form handler threw an exception. The designer keeps running." +
+                             Environment.NewLine + Environment.NewLine +
+                             error.GetType().Name + ": " + error.Message;
+
+            if (owner != null)
+                MessageBox.Show(owner, message, ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else
+                MessageBox.Show(message, ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

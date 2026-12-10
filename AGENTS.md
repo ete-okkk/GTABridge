@@ -102,8 +102,10 @@ and its methods call the binary's functions.
   size, spacing, z-order, cut/copy/paste/delete and undo/redo (property changes, add/remove and
   z-order). **Preview** (`F5`) shows a second instance of the compiled form as a borderless child
   in a panel, without the design grid, and `Sync` copies the current designer values (including
-  added/removed controls and z-order) so unsaved edits show at once; input is swallowed per control
-  so a click never runs a plugin handler. A constructor that throws leaves `DesignerPreview.Error`
+  added/removed controls and z-order) so unsaved edits show at once. It is **interactive**: a tab
+  switches with a click, a toggle toggles and the plugin's handlers run, like the real form;
+  `View > Run handlers in preview` turns them off (mouse, wheel and keyboard are swallowed per
+  control) for a pure layout check. A constructor that throws leaves `DesignerPreview.Error`
   and the design canvas stays. **Studio integration** adds a **Design** button: `DesignerLauncher`
   finds `GTABridge.Designer.exe` (configured, next to Studio, a `Designer` folder, the `PATH` or the
   repository build), picks the single `*.Designer.cs` or asks which one, and starts it with
@@ -131,8 +133,11 @@ and its methods call the binary's functions.
   longer duplicates the controls added since the load (baseline refresh plus a writer guard); pages
   are added, removed and renamed from the **Control** menu and the **`TabPages`** dialog, with two
   default pages when the control is dropped; and the preview pairs by a unique snapshot **Key**, so
-  unnamed or duplicate-named controls no longer disappear. Verified with `MENUTEST` in the designer
-  and in game (`gtabridge-2026-12-10_114726.log`); 105 designer tests green. Next: §9
+  unnamed or duplicate-named controls no longer disappear. The preview is also **interactive** now:
+  a real `UiTabControl` switches page with a click, a toggle toggles and the handlers run;
+  **View > Run handlers in preview** switches back to the read-only mode when a handler that
+  expects the game must not run. Verified with `MENUTEST` in the designer and in game
+  (`gtabridge-2026-12-10_114726.log`); 109 designer tests green. Next: §9
   (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the

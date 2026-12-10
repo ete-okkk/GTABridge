@@ -22,9 +22,12 @@ namespace GTABridge.Designer.Core
     /// the design canvas instead of taking the process down.
     /// </para>
     /// <para>
-    /// The preview is read-only: mouse buttons, the wheel and the keyboard are swallowed on every
-    /// control, so a click never runs a plugin handler that expects the game. Hover and painting
-    /// still work, which is what a visual check needs.
+    /// The preview is interactive: it is the compiled form, so its controls behave like any
+    /// Windows Forms control (a tab switches with a click, a toggle toggles, a slider drags) and
+    /// the plugin's handlers run, exactly as in game. A handler that expects the game can fault
+    /// the designer process, so <see cref="Interactive"/> can be turned off: the form is then
+    /// read-only and its mouse, wheel and keyboard messages are swallowed per control, which is
+    /// what a layout check needs.
     /// </para>
     /// </remarks>
     public sealed class DesignerPreview : IDisposable
@@ -33,7 +36,27 @@ namespace GTABridge.Designer.Core
         private readonly Dictionary<Control, InputBlocker> _blockers =
             new Dictionary<Control, InputBlocker>();
         private Control _root;
+        private bool _interactive = true;
         private bool _disposed;
+
+        /// <summary>
+        /// Whether the preview behaves as the real form. When it is <c>true</c> (the default) the
+        /// controls receive the mouse, the wheel and the keyboard and the plugin's handlers run.
+        /// When it is <c>false</c> the form only paints: the input is swallowed per control and no
+        /// handler runs, which keeps a handler that expects the game from running.
+        /// </summary>
+        public bool Interactive
+        {
+            get { return _interactive; }
+            set
+            {
+                if (_interactive == value)
+                    return;
+
+                _interactive = value;
+                ApplyInputMode(_root);
+            }
+        }
 
         /// <summary>Creates the preview panel (empty until <see cref="Load"/>).</summary>
         public DesignerPreview()
@@ -62,7 +85,7 @@ namespace GTABridge.Designer.Core
         /// <summary>Whether a form is being shown.</summary>
         public bool IsLoaded
         {
-            get { return _root != null; }
+            get { return _root != null && !_root.IsDisposed; }
         }
 
         /// <summary>Why the last <see cref="Load"/> failed, or <c>null</c> when it worked.</summary>
@@ -106,7 +129,7 @@ namespace GTABridge.Designer.Core
                     form.Show();
 
                 _root = created;
-                BlockInput(created);
+                ApplyInputMode(created);
                 Center();
                 return true;
             }
@@ -139,7 +162,7 @@ namespace GTABridge.Designer.Core
         /// </summary>
         public void Sync(Control designRoot)
         {
-            if (designRoot == null || _root == null)
+            if (designRoot == null || _root == null || _root.IsDisposed)
                 return;
 
             DesignerSnapshot snapshot = DesignerSnapshot.Capture(designRoot);
@@ -173,7 +196,7 @@ namespace GTABridge.Designer.Core
             if (_root.ClientSize != designRoot.ClientSize)
                 _root.ClientSize = designRoot.ClientSize;
 
-            BlockInput(_root);
+            ApplyInputMode(_root);
             Center();
         }
 
@@ -191,13 +214,7 @@ namespace GTABridge.Designer.Core
 
         private void DisposeRoot()
         {
-            foreach (KeyValuePair<Control, InputBlocker> pair in _blockers)
-            {
-                pair.Key.ControlAdded -= OnPreviewControlAdded;
-                pair.Value.Detach();
-            }
-
-            _blockers.Clear();
+            DetachBlockers();
 
             Control root = _root;
             _root = null;
@@ -205,6 +222,9 @@ namespace GTABridge.Designer.Core
                 return;
 
             _view.Controls.Remove(root);
+            if (root.IsDisposed)
+                return;
+
             try
             {
                 root.Dispose();
@@ -436,6 +456,32 @@ namespace GTABridge.Designer.Core
             Center();
         }
 
+        /// <summary>
+        /// Shows or swallows the input of the preview according to <see cref="Interactive"/>.
+        /// A read-only preview still paints the real form, but no handler runs.
+        /// </summary>
+        private void ApplyInputMode(Control root)
+        {
+            if (root == null || _disposed)
+                return;
+
+            if (_interactive)
+                DetachBlockers();
+            else
+                BlockInput(root);
+        }
+
+        private void DetachBlockers()
+        {
+            foreach (KeyValuePair<Control, InputBlocker> pair in _blockers)
+            {
+                pair.Key.ControlAdded -= OnPreviewControlAdded;
+                pair.Value.Detach();
+            }
+
+            _blockers.Clear();
+        }
+
         private void BlockInput(Control control)
         {
             if (control == null || _disposed)
@@ -458,8 +504,8 @@ namespace GTABridge.Designer.Core
         }
 
         /// <summary>
-        /// Swallows the input of one control: a preview must paint the real form but not run its
-        /// handlers, which may expect the game.
+        /// Swallows the input of one control for a read-only preview: the form paints the real
+        /// layout, but a click does not run a handler that may expect the game.
         /// </summary>
         private sealed class InputBlocker : NativeWindow
         {

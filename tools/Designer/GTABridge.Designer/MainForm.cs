@@ -34,6 +34,7 @@ namespace GTABridge.Designer
         private DesignHost _designHost;
         private DesignerPreview _preview;
         private bool _previewMode;
+        private bool _previewInteractive = true;
         private DesignerPropertyGrid _propertyGrid;
         private AssemblyResolver _resolver;
         private ProjectOutput _output;
@@ -56,6 +57,7 @@ namespace GTABridge.Designer
         private ToolStripMenuItem _undoItem;
         private ToolStripMenuItem _redoItem;
         private ToolStripMenuItem _controlMenu;
+        private ToolStripMenuItem _previewHandlersItem;
         private ContextMenuStrip _designMenu;
         private readonly List<ToolStripMenuItem> _commandItems = new List<ToolStripMenuItem>();
 
@@ -303,6 +305,14 @@ namespace GTABridge.Designer
 
             ToolStripMenuItem view = new ToolStripMenuItem("&View");
             view.DropDownItems.Add(TextItem("Preview", Keys.F5, Preview_Click));
+            view.DropDownItems.Add(new ToolStripSeparator());
+            _previewHandlersItem = new ToolStripMenuItem("Run handlers in preview")
+            {
+                Checked = _previewInteractive,
+                CheckOnClick = true
+            };
+            _previewHandlersItem.CheckedChanged += PreviewHandlers_CheckedChanged;
+            view.DropDownItems.Add(_previewHandlersItem);
             menu.Items.Add(view);
 
             return menu;
@@ -797,6 +807,8 @@ namespace GTABridge.Designer
             if (_preview == null)
                 _preview = new DesignerPreview();
 
+            _preview.Interactive = _previewInteractive;
+
             if (!_preview.IsLoaded && !_preview.Load(_designHost.RootType))
             {
                 SetStatus("Preview unavailable: " + FirstLine(_preview.Error));
@@ -808,15 +820,36 @@ namespace GTABridge.Designer
             }
 
             // The preview is a second instance: copy the designer's current state so unsaved
-            // edits show before the next build.
+            // edits show before the next build. When it is interactive it is the real form:
+            // its controls handle the input and the plugin's handlers run.
             _preview.Sync(_designHost.RootComponent as Control);
 
             _previewMode = true;
             _canvas.Controls.Clear();
             _canvas.Controls.Add(_preview.View);
+            if (_preview.Root != null)
+                _preview.Root.Focus();
             _previewButton.Text = "Design";
-            SetStatus("Preview: " + _designHost.RootType.FullName + " · " +
-                      _designHost.RootControlCount + " controls · F5 returns to the designer");
+            SetStatus(PreviewStatus());
+        }
+
+        private void PreviewHandlers_CheckedChanged(object sender, EventArgs e)
+        {
+            _previewInteractive = _previewHandlersItem != null && _previewHandlersItem.Checked;
+
+            if (_preview != null)
+                _preview.Interactive = _previewInteractive;
+
+            if (_previewMode)
+                SetStatus(PreviewStatus());
+        }
+
+        private string PreviewStatus()
+        {
+            return "Preview: " + _designHost.RootType.FullName + " · " +
+                   _designHost.RootControlCount + " controls · " +
+                   (_previewInteractive ? "interactive, handlers run" : "read-only, handlers off") +
+                   " · F5 returns to the designer";
         }
 
         private void ShowCanvas()
@@ -852,7 +885,8 @@ namespace GTABridge.Designer
                 return true;
             }
 
-            // The preview is read-only: its keys must not move the hidden design selection.
+            // While the preview is visible its keys belong to the form, not to the design commands
+            // of the hidden surface.
             if (_previewMode)
                 return base.ProcessCmdKey(ref msg, keyData);
 

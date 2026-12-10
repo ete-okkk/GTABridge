@@ -5,7 +5,7 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-09. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 105 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 109 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.0), a 32-bit design host for
 > GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
@@ -60,7 +60,7 @@
 > (`gtabridge-2026-12-09_193113.log`). The **2026-12-10 follow-up** fixed the duplicate second
 > save, added page management (verbs, `TabPages` dialog, two default pages) and made the preview
 > pair unnamed controls, verified with `MENUTEST` and in game
-> (`gtabridge-2026-12-10_114726.log`). **105 designer tests and 158 Studio tests green**;
+> (`gtabridge-2026-12-10_114726.log`). **109 designer tests and 158 Studio tests green**;
 > `pack-designer.ps1` ships the x86 zip. The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
@@ -553,11 +553,13 @@ A form/kit is designable when:
   canvas without reloading the surface. `Sync` copies the current designer state over the preview
   (the values `DesignerWriter` would save, including controls added or removed and the z-order), so
   unsaved edits show at once; the root `ClientSize` is read from the live design form because it is
-  not browsable and the snapshot never carries it. The preview is **read-only**: mouse, wheel and
-  keyboard messages are swallowed per control with a `NativeWindow`, so a click never runs a plugin
-  handler that expects the game (hover and painting still work). A constructor that is not
-  design-safe makes `Load` return `false`, the reason stays in `Error` and the window keeps the
-  canvas; when the design host itself fell back to a plain `Form`, **Preview** is disabled.
+  not browsable and the snapshot never carries it. The preview started as **read-only** (mouse,
+  wheel and keyboard messages swallowed per control with a `NativeWindow`, so a click never ran a
+  plugin handler); **on 2026-12-10 it became interactive** (see the D1.10 follow-up): the real
+  controls handle the input and the handlers run, and `View > Run handlers in preview` switches
+  back to the read-only mode when a handler that expects the game must not run. A constructor that
+  is not design-safe makes `Load` return `false`, the reason stays in `Error` and the window keeps
+  the canvas; when the design host itself fell back to a plain `Form`, **Preview** is disabled.
   `DesignerSnapshot` now records the resolved parent name (site fallback) instead of raw
   `Control.Name`, so the preview and the z-order grouping work when a control has no name.
   **102 tests green** (7 new); the gated one builds the real project, previews its form and checks
@@ -622,7 +624,20 @@ A form/kit is designable when:
   property editors. **Verified in the designer** with `MENUTEST`: add a page, rename it in the
   `TabPages` dialog, save twice without duplicates, and preview with all the kit controls;
   **verified in game** (NUM0, *Acciones*/*Ajustes*) without an AV (`gtabridge-2026-12-10_114726.log`).
-  **105 designer tests green**; the gated real-form save and preview checks pass with `UiKitDemo`.
+
+  **Same day, the preview became interactive:** it was read-only by design (a `NativeWindow` per
+  control swallowed the mouse, the wheel and the keyboard so a click could not run a handler that
+  expects the game), but that also kept a `UiTabControl` from switching page and a toggle from
+  toggling, so the preview was "just a picture". The controls now receive the input and the
+  plugin's handlers run, exactly like the real form; `DesignerPreview.Interactive` (the new
+  **View > Run handlers in preview** item) turns them off and restores the read-only mode when a
+  handler that calls the game API must not run (the designer process is x86 and a native access
+  violation cannot be caught). The gated real-form test clicks the strip of a real `UiTabControl`
+  and the `UiToggle` of `UiKitDemo` and checks that `SelectedIndex` and `Checked` change through
+  real `WM_LBUTTON*` messages, and four unit tests cover the interactive default, a real
+  `WM_LBUTTONDOWN` arriving at the control and the read-only mode swallowing it (also when it is
+  switched on a loaded preview). **109 designer tests green**; the gated real-form save and preview
+  checks pass with `UiKitDemo`.
 
 ### 8.7 Closure criterion
 
@@ -636,7 +651,7 @@ A form/kit is designable when:
 3. [x] `design.ps1` is no longer needed for the mods. (It was the 64-bit UiTools workaround that moved
    `GTABridge.dll`, `*.net.dll` and `EasyHook*` out of `bin`; the designer is x86, loads them and
    hides nothing. The old script is left in `MiUI` only as history.)
-4. [x] Tests green and CI builds/packs the x86 designer. (105 designer tests and 158 Studio tests;
+4. [x] Tests green and CI builds/packs the x86 designer. (109 designer tests and 158 Studio tests;
    CI run `48424289767` built, tested, packed and uploaded the `designer` artifact.)
 5. [x] Verified in game: the menu edited in the designer looks and works the same. (D1.9, NUM9:
    `Mi menu D1.9`, the moved hint, the settings tab and a clean close.)
@@ -665,8 +680,9 @@ A form/kit is designable when:
   undoing an add keeps the instance in the design container until the session ends so redo can reuse
   it.
 - **Preview only if the constructor is design-safe**; otherwise the canvas is the fallback. The
-  preview is a second instance and is read-only (input is swallowed), so its handlers do not run
-  outside the game.
+  preview is a second instance and, by default, **interactive**: the controls handle the input and
+  the handlers run; **View > Run handlers in preview** makes it read-only (input swallowed) for a
+  handler that does not have the game.
 - **DPI**: the designer must be DPI-unaware (like `gta-vc.exe`) or the preview will not match.
 
 ### 8.9 UiKit 0.2.0 — pages, new controls and shape-based styles
