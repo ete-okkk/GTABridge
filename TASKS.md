@@ -684,7 +684,8 @@ A form/kit is designable when:
   got the old read-only preview, where the form painted but a click on a tab or a toggle did
   nothing and the status bar did not mention the handlers. Both designer projects move to
   **0.1.1**, `.\pack-designer.ps1` repacks the zip from the current Release build (x86 checked) and
-  the stale 0.1.0 zip is removed, so the window title and the preview status
+  the stale 0.1.0 zip is removed, so the window title, the Explorer file version (until now
+  `Directory.Build.props` pinned it at the SDK `1.0.6`) and the preview status
   (`interactive, handlers run`) tell the two builds apart. Verified with the packaged exe on
   `MENUTEST`: `F5` showed the interactive status, a click switched to *Settings* (`label2`) and the
   toggle went from checked to unchecked. 109 designer tests and 158 Studio tests stay green.

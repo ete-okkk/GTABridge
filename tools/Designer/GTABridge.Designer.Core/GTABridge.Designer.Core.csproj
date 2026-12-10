@@ -16,6 +16,8 @@
     <!-- Independent of the SDK version, like Studio (see the host project for AssemblyVersion). -->
     <Version>0.1.1</Version>
     <AssemblyVersion>0.1.1.0</AssemblyVersion>
+    <!-- Directory.Build.props sets FileVersion from the SDK Version (1.0.6) before this file. -->
+    <FileVersion>$(AssemblyVersion)</FileVersion>
     <GTABridgeDeploy>false</GTABridgeDeploy>
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
   </PropertyGroup>
