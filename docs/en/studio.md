@@ -5,7 +5,8 @@
 > verified end to end (D1.9, 2026-12-09): edit the form, save, `dotnet build -t:Deploy` and open it
 > with NUM9 in the game. **UiKit 0.2.0** (D1.10) adds `UiTabControl` with real pages: the designer
 > switches tabs with a click and each page is edited on the canvas, without a save writing
-> `Visible` or the z-order. Studio locates the x86
+> `Visible` or the z-order. **UiKit 0.3.0** gives every control its own colors (surface, border, text,
+accent, track and knob) and at least three new styles per control. Studio locates the x86
 > executable, picks the project's `*.Designer.cs` and opens it with `--project`/`--form`.
 > P0 was verified in a session from a clean installation: `version 1.0.1 | fingerprint: exact
 > | hooks: 11`, `loaded Demo`/`MiPlugin`, ped with M4 and `MissionScope('Demo') cerrado: 2 entidades,

@@ -128,8 +128,12 @@ and its methods call the binary's functions.
   in the designer (`UiKitDemo`: *Ajustes* switched with a click; `UITest`: *Ajustes* switched, the
   toggle inside it was selected and **Save** wrote one `SelectedIndex` statement) and in game
   (**NUM0** opened `UITest` with the *Acciones*/*Ajustes* pages and both
-  worked; `gtabridge-2026-12-09_193113.log`); `UiKitDemo.exe gallery` shows every variant. The
-  **2026-12-10 follow-up** closed the three rough edges found with `MENUTEST`: a second **Save** no
+  worked; `gtabridge-2026-12-09_193113.log`); `UiKitDemo.exe gallery` shows every variant. **UiKit
+  0.3.0** (D1.11) adds per-control colors (`SurfaceColor`, `BorderColor`, `TextColor`, `MutedColor`,
+  `AccentColor`, `OnAccentColor`, `TrackColor`, `KnobColor`) that follow `UiTheme` until the mod
+  changes one, plus three more styles per control (13 button variants, 10 cards, 9 progress bars,
+  8 lists/sliders/tabs, …). The **2026-12-10 follow-up** closed the three rough edges found with
+  `MENUTEST`: a second **Save** no
   longer duplicates the controls added since the load (baseline refresh plus a writer guard); pages
   are added, removed and renamed from the **Control** menu and the **`TabPages`** dialog, with two
   default pages when the control is dropped; and the preview pairs by a unique snapshot **Key**, so

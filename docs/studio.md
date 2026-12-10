@@ -5,7 +5,9 @@
 > verificado de punta a punta (D1.9, 2026-12-09): editar el formulario, guardar, `dotnet build
 > -t:Deploy` y abrirlo con NUM9 en el juego. **UiKit 0.2.0** (D1.10) añade `UiTabControl` con
 > páginas reales: en el diseñador se cambia de pestaña con un click y cada página se edita en el
-> lienzo, sin que guardar escriba `Visible` ni el orden Z. Studio localiza el
+> lienzo, sin que guardar escriba `Visible` ni el orden Z. **UiKit 0.3.0** da a cada control colores
+propios (superficie, borde, texto, acento, pista y pomo) y al menos tres estilos nuevos por
+control. Studio localiza el
 > ejecutable x86, elige el `*.Designer.cs` del proyecto y lo abre con `--project`/`--form`.
 > P0 se verificó en partida desde una instalación limpia: `version 1.0.1 | fingerprint: exact
 > | hooks: 11`, `loaded Demo`/`MiPlugin`, ped con M4 y `MissionScope('Demo') cerrado: 2 entidades,

@@ -11,7 +11,8 @@
 > GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
-> four new controls and shape-based styles); plan and evidence in §8. The next work is §9
+> four new controls and shape-based styles; **UiKit 0.3.0** adds per-control colors and at least
+> three more styles to every control); plan and evidence in §8. The next work is §9
 > (publication and community).
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
@@ -633,11 +634,31 @@ A form/kit is designable when:
   **View > Run handlers in preview** item) turns them off and restores the read-only mode when a
   handler that calls the game API must not run (the designer process is x86 and a native access
   violation cannot be caught). The gated real-form test clicks the strip of a real `UiTabControl`
-  and the `UiToggle` of `UiKitDemo` and checks that `SelectedIndex` and `Checked` change through
-  real `WM_LBUTTON*` messages, and four unit tests cover the interactive default, a real
+  and sends the mouse messages to the `UiToggle` of `UiKitDemo`, checks that both arrive and that
+  `SelectedIndex` and `Checked` change (the toggle's `Click` is completed through `OnClick` when
+  another window covers the `WindowFromPoint` check, so the test does not depend on the desktop
+  stacking), and four unit tests cover the interactive default, a real
   `WM_LBUTTONDOWN` arriving at the control and the read-only mode swallowing it (also when it is
   switched on a loaded preview). **109 designer tests green**; the gated real-form save and preview
   checks pass with `UiKitDemo`.
+
+- [x] **D1.11** UiKit 0.3.0: per-control colors and at least three more styles per control.
+  **Done on 2026-12-10.** Every control now derives from `UiControl`/`UiPanel`, which expose
+  `SurfaceColor`, `BorderColor`, `TextColor`, `MutedColor`, `AccentColor`, `OnAccentColor`,
+  `TrackColor` and `KnobColor` (plus `DangerColor`/`SuccessColor`/`WarningColor` where they apply)
+  in the `UiKit` category. A color that is not set follows `UiTheme` on every paint, so the global
+  theme still works; setting one changes only that instance. `ForeColor` is honored for text and
+  the `ShouldSerialize` methods keep the unset colors out of the `*.Designer.cs` (the gated
+  real-project test adds a control, sets `SurfaceColor` and checks that exactly that line is
+  written). The new styles are **Button** `Success`, `Soft`, `Glass`; **Badge** `Gradient`, `Soft`,
+  `Square`; **Card** `Accent`, `Inset`, `Glass`; **Divider** `Dotted`, `Accent`, `Gradient`;
+  **Input** `Outline`, `Soft`, `Search`; **List** `Sidebar`, `Checklist`, `Framed`; **Progress**
+  `Neon`, `Ruler`, `Slim`; **Slider** `Segmented`, `Boxed`, `Minimal`; **Stepper** `Outline`,
+  `Ghost`, `Split`; **Tabs** `Buttons`, `Minimal`, `Chips`; **TabControl** `Cards`, `Minimal`,
+  `Framed`; **TitleBar** `Gradient`, `Minimal`, `Surface`; **Toggle** `Power`, `Plus`, `Star`.
+  `UiKitGallery` (`UiKitDemo.exe gallery`) shows every style and a "Colores por control" row with
+  cyan/green/custom instances. `UiKit` 0.3.0 builds with `-warnaserror`; 109 designer tests and 158
+  Studio tests stay green.
 
 ### 8.7 Closure criterion
 
@@ -719,6 +740,53 @@ the control selected, **Control > Add page**, **Remove page** and **TabPages...*
 context menu) add, remove, rename and reorder them. The page title is `Text`; `UiTabPage` makes it
 browsable again because a plain `Panel` hides it. An empty control paints its frame outside the
 designer instead of vanishing, so the preview and the game always show it.
+
+### 8.10 UiKit 0.3.0 — colors per control and three new styles per control
+
+The 2026-12-10 request was that the modder can set the colors of each control from the property
+grid, as with `BackColor`/`ForeColor` in Windows Forms, instead of the colors being hardcoded in
+`UiTheme`. `UiKit` 0.3.0 adds the `UiKit` category to every control:
+
+| Property | Role | Default |
+|---|---|---|
+| `SurfaceColor` | body fill | `UiTheme.Surface` |
+| `BorderColor` | borders and separators | `UiTheme.Border` |
+| `TextColor` | primary text | `UiTheme.Text` (or `ForeColor` when the mod changes it) |
+| `MutedColor` | secondary text and labels | `UiTheme.TextMuted` |
+| `AccentColor` | selection, focus, main fill | `UiTheme.Accent` |
+| `OnAccentColor` | text/icons over the accent | `Contrast(AccentColor)` |
+| `TrackColor` | bars and sunken areas | `UiTheme.Surface` |
+| `KnobColor` | slider/toggle knob | `Color.White` |
+
+Each property is nullable internally: unset follows `UiTheme` live (the old behavior), set changes
+only that instance, and `ShouldSerializeX`/`ResetX` keep the default out of the designer file. The
+existing aliases `UiBadge.Accent` and `UiProgress.Color` are kept for source compatibility but
+hidden from the grid (use `AccentColor`). `UiCard` and `UiTabControl` derive from `UiPanel`, which
+exposes the same colors.
+
+The styles added on top of 8.9 are:
+
+| Control | New styles | Total |
+|---|---|---|
+| `UiButton` | `Success`, `Soft`, `Glass` | 13 |
+| `UiBadge` | `Gradient`, `Soft`, `Square` | 7 |
+| `UiCard` | `Accent`, `Inset`, `Glass` | 10 |
+| `UiDivider` | `Dotted`, `Accent`, `Gradient` | 5 |
+| `UiInput` | `Outline`, `Soft`, `Search` (with a magnifier) | 7 |
+| `UiList` | `Sidebar`, `Checklist`, `Framed` | 8 |
+| `UiProgress` | `Neon`, `Ruler`, `Slim` | 9 |
+| `UiSlider` | `Segmented`, `Boxed`, `Minimal` | 8 |
+| `UiStepper` | `Outline`, `Ghost`, `Split` | 5 |
+| `UiTabs` | `Buttons`, `Minimal`, `Chips` | 8 |
+| `UiTabControl` | `Cards`, `Minimal`, `Framed` | 9 |
+| `UiTitleBar` | `Gradient`, `Minimal`, `Surface` | 7 |
+| `UiToggle` | `Power`, `Plus`, `Star` | 7 |
+
+`UiKitGallery` wraps its sections and shows every style, plus a **Colores por control** row built
+from the same controls with cyan/green/custom colors. The designer tests are unchanged in count
+(109); the gated save test now also writes a `SurfaceColor` and checks the line, and the preview
+test clicks a real tab strip and sends `WM_LBUTTON*` to a real toggle (completing the `Click`
+through `OnClick` when the desktop covers `WindowFromPoint`). `UiKit.csproj` moved to **0.3.0**.
 
 ---
 

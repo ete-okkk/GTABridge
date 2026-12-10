@@ -19,7 +19,10 @@ of a generic designer.
 > same after a save. **D1.9 closed the phase in game** on 2026-12-09 (see
 > [Verified end to end](#verified-end-to-end)) and **D1.10** added the `UiKit` 0.2.0 controls,
 > including **`UiTabControl`** with real pages that switch with a click on the strip and are edited
-> in place (see [Tab pages](#tab-pages)). The **2026-12-10 follow-up** closed what the first real
+> in place (see [Tab pages](#tab-pages)). **UiKit 0.3.0** gives every control its own colors
+> (`SurfaceColor`, `BorderColor`, `TextColor`, `MutedColor`, `AccentColor`, `OnAccentColor`,
+> `TrackColor`, `KnobColor`) and adds at least three new styles per control, for 13 button
+> variants, 10 cards, 9 progress bars, etc. The **2026-12-10 follow-up** closed what the first real
 > session with `MENUTEST` exposed: a second save no longer duplicates the controls added since the
 > load, pages are added/removed/renamed from the **Control** menu and the **`TabPages`** dialog,
 > and the preview keeps unnamed or repeated names apart (see [Save](#save) and
@@ -124,9 +127,16 @@ that same output folder while the designer is open, and stops on `Dispose`.
 `GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
 
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
-  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 14 controls in 0.2.0).
+  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 14 controls in 0.3.0).
   Double click an item to add it to the form or to the selected container. Forms are
   not listed: you design a form, you do not drop one on another.
+- **Colors** — every `UiKit` control exposes `SurfaceColor`, `BorderColor`, `TextColor`,
+  `MutedColor`, `AccentColor`, `OnAccentColor`, `TrackColor` and `KnobColor` in the `UiKit`
+  category (plus `DangerColor`, `SuccessColor` and `WarningColor` where they make sense). Unset
+  values follow `UiTheme` at paint time; setting one changes only that control, like
+  `BackColor`/`ForeColor` in Windows Forms. `ForeColor` is honored for text and the designer only
+  writes the colors the mod actually changes (`ShouldSerialize`). The same control can therefore
+  have a green accent on one card and a cyan one on another without a second theme.
 - **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Select,
   move, resize and snap lines work with the mouse and the keyboard; the `Format` menu aligns, sizes,
   centers, spaces and changes the z-order.
@@ -343,22 +353,28 @@ over. Those are the D1.5 limits.
 ```powershell
 dotnet test tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csproj
 
-# Includes the two real-project tests: builds the project and loads its form type.
+# Includes the real-project tests: builds the project and loads its form type.
 $env:GTABRIDGE_DESIGNER_PROJECT = 'C:\...\MiUI\MiUI.csproj'
 dotnet test tools\Designer\GTABridge.Designer.Tests\GTABridge.Designer.Tests.csproj
 ```
 
 The real-project tests skip themselves when `GTABRIDGE_DESIGNER_PROJECT` is not set: CI has no
 plugin to build. They check that the form loads, that the toolbox adds a `UiKit` control, that a
-real `UiKit` control exposes `Items` with the string collection editor, that **saving the real form
+form with a list exposes `Items` with the string collection editor, that **saving the real form
 without edits leaves its file identical**, that a changed property is written to a copy of it, that a
-control added from the toolbox is written to another copy, that a moved control is written to
+control added from the toolbox is written to another copy (including a `SurfaceColor` change, so a
+per-control color is serialized only when it was set), that a moved control is written to
 another copy, that `btnClose.Click` is replaced in another copy (designer line and handler method)
 and that the real form is previewed with the same control count as the design root; when the
-project has them, the preview test also clicks the strip of a real `UiTabControl` and the
-`UiToggle` and checks that the page and the state change through real mouse messages. The suite has
+project has them, the preview test also clicks the strip of a real `UiTabControl` and sends the
+mouse messages to the `UiToggle`, checks that both arrive and that the page and the state change
+(the toggle's `Click` is completed through `OnClick` when another window covers the
+`WindowFromPoint` check, so the result does not depend on the desktop stacking). The suite has
 **109 tests** and runs its design sessions sequentially: WinForms and the design surface keep
 process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
+The `MENUTEST` form only has tabs and labels, so the two tests that look for `btnClose`/`lblHealth`
+and a compiled `Click` handler move the first child or skip themselves there; use `UiKitDemo` or
+`MiUI` to run every gated check.
 
 ## Layout
 

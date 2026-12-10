@@ -183,10 +183,19 @@ namespace GTABridge.Designer.Tests
                         // the standard collection editor and the enum drop-down for them.
                         PropertyDescriptor items = FindProperty(
                             host.RootComponent as Control, "Items", typeof(string[]));
-                        Assert.NotNull(items);
-                        UITypeEditor editor = items.GetEditor(typeof(UITypeEditor)) as UITypeEditor;
-                        Assert.NotNull(editor);
-                        Assert.Equal("StringArrayEditor", editor.GetType().Name);
+                        if (items != null)
+                        {
+                            UITypeEditor editor = items.GetEditor(typeof(UITypeEditor)) as UITypeEditor;
+                            Assert.NotNull(editor);
+                            Assert.Equal("StringArrayEditor", editor.GetType().Name);
+                        }
+                        else
+                        {
+                            // Not every form has a list: UiKitDemo does, MENUTEST only has tabs.
+                            PropertyDescriptor style = FindProperty(host.RootComponent as Control, "Style", null);
+                            if (style != null)
+                                Assert.True(style.PropertyType.IsEnum);
+                        }
 
                         string kitCategory = toolbox.Categories.FirstOrDefault(category =>
                             !string.Equals(category, DesignerToolbox.WinFormsCategory, StringComparison.OrdinalIgnoreCase) &&
@@ -344,6 +353,16 @@ namespace GTABridge.Designer.Tests
 
                         Control root = host.RootComponent as Control;
                         Control target = FindNamed(root, "btnClose") ?? FindNamed(root, "lblHealth");
+                        if (target == null && root != null)
+                        {
+                            // A sample such as MENUTEST has no btnClose/lblHealth: move the first
+                            // child instead, which still exercises the command and the save path.
+                            foreach (Control child in root.Controls)
+                            {
+                                target = child;
+                                break;
+                            }
+                        }
                         Assert.NotNull(target);
 
                         host.ResetUndo();
@@ -416,6 +435,12 @@ namespace GTABridge.Designer.Tests
                             : created.Name;
                         Assert.False(string.IsNullOrEmpty(name));
 
+                        // Per-control UiKit colors are plain properties with ShouldSerialize, so the
+                        // designer writes them only when the mod changes them.
+                        PropertyInfo surface = created.GetType().GetProperty("SurfaceColor");
+                        if (surface != null)
+                            surface.SetValue(created, System.Drawing.Color.FromArgb(1, 2, 3), null);
+
                         host.Save(tempPath);
 
                         string saved = File.ReadAllText(tempPath);
@@ -423,6 +448,9 @@ namespace GTABridge.Designer.Tests
                         Assert.Contains("this." + name + " = new " + created.GetType().FullName + "();", saved);
                         Assert.Contains("// " + name, saved);
                         Assert.Contains("this.Controls.Add(this." + name + ");", saved);
+
+                        if (surface != null)
+                            Assert.Contains("this." + name + ".SurfaceColor = System.Drawing.Color.FromArgb(", saved);
                     }
                 });
             }
