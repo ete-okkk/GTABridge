@@ -12,7 +12,8 @@
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
 > four new controls and shape-based styles; **UiKit 0.3.0** adds per-control colors and at least
-> three more styles to every control); plan and evidence in §8. The next work is §9
+> three more styles to every control, and **UiKit 0.4.0** adds fill/hover/press/selection/glow/
+> shadow/light colors and configurable animations); plan and evidence in §8. The next work is §9
 > (publication and community).
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
@@ -660,6 +661,21 @@ A form/kit is designable when:
   cyan/green/custom instances. `UiKit` 0.3.0 builds with `-warnaserror`; 109 designer tests and 158
   Studio tests stay green.
 
+- [x] **D1.12** UiKit 0.4.0: fill/hover/press colors for every style and configurable animations.
+  **Done on 2026-12-10.** The second color pass adds `FillColor` (the style's main fill, so `Pill`,
+  `Neon`, `Glass` and the rest accept a fill), `HoverColor`, `PressedColor`, `DisabledColor`,
+  `SelectionColor`, `GlowColor`, `ShadowColor` and `HighlightColor`, and makes an explicit
+  `BorderColor`/`TextColor` win in every variant (before, `Primary` ignored `TextColor`). Each
+  control also exposes `AnimationEnabled`, `AnimationDuration` (ms) and `AnimationEasing`
+  (`Linear`, `EaseOut`, `EaseInOut`, `EaseOutBack`, `Bounce`); hover/press, the toggle knob, the
+  progress bar, the tab/list/stepper row highlight and the title bar close button tween with them.
+  The toggle animation "did not play" because the shared animator created every channel with
+  `Current = to`: the first frame already was the destination. `UiAnimator.Animate` now takes the
+  `from` value, keeps a single timer and stops it when the last channel ends. Verified with a
+  timed probe (toggle 0→0.19→…→1 and hover the same) and by painting every style with custom
+  colors. `UiKit` 0.4.0 builds with `-warnaserror`; 109 designer tests and 158 Studio tests stay
+  green.
+
 ### 8.7 Closure criterion
 
 1. [x] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly
@@ -787,6 +803,40 @@ from the same controls with cyan/green/custom colors. The designer tests are unc
 (109); the gated save test now also writes a `SurfaceColor` and checks the line, and the preview
 test clicks a real tab strip and sends `WM_LBUTTON*` to a real toggle (completing the `Click`
 through `OnClick` when the desktop covers `WindowFromPoint`). `UiKit.csproj` moved to **0.3.0**.
+
+### 8.11 UiKit 0.4.0 — full palette per style and configurable animations
+
+The 2026-12-10 follow-up found two limits: a style such as `Pill` had no property to change its
+fill (the body was a blend only some variants exposed), and several colors that one variant accepted
+were ignored by another. `UiKit` 0.4.0 makes the palette explicit and adds motion:
+
+| Property | Role | Default |
+|---|---|---|
+| `FillColor` | main fill of the style | what the variant picks (`AccentColor` in `Primary`, `SurfaceColor` in `Secondary`, `DangerColor` in `Danger`, …) |
+| `HoverColor` | fill under the pointer (animated) | the style lightens the fill |
+| `PressedColor` | fill while pressed | the style darkens the fill |
+| `DisabledColor` | fill when disabled | fill blended with `TrackColor` |
+| `SelectionColor` | selected row/tab | `AccentColor` |
+| `GlowColor` | halo of `Neon`/`Glow` and the progress bar | `AccentColor`, or the fill in bars |
+| `ShadowColor` | shadows, dark bevels and pressed tint | `Color.Black` |
+| `HighlightColor` | light lines, gradient end and hover tint | `Color.White` |
+
+`ResolveFill` applies the base fill, then hover and press with the animation level, then the
+disabled fill; `StyleBorder`/`StyleText` make an explicit `BorderColor`/`TextColor` win in every
+variant. Style-specific colors keep their own properties: `UiButton.DangerColor`/`SuccessColor`,
+`UiTitleBar.DangerColor`/`WarningColor`/`SuccessColor`, `UiInput.PlaceholderColor`/`CaretColor`,
+`UiBadge.DotColor`, `UiDivider.LineColor`/`LabelColor`.
+
+Motion is part of the base classes: `AnimationEnabled` (default `true`), `AnimationDuration`
+(milliseconds, default 160, `0` = instant) and `AnimationEasing` (`Linear`, `EaseOut` = the old
+curve, `EaseInOut`, `EaseOutBack`, `Bounce`). The single-timer `UiAnimator` now takes the starting
+value of each channel, so a re-entry continues from the current frame, and it removes the channel
+when it finishes. The toggle bug was exactly that: `Current` started at the destination and the
+knob jumped; the timed probe reads `0 → 0.19 → 0.36 → … → 1.00` over ~160 ms. The same animation
+drives the button hover/press, the progress value, the hovered row of `UiList`/`UiTabs`/
+`UiTabControl`/`UiStepper` and the close button of `UiTitleBar`. `UiKitGallery` gained a row with a
+filled `Pill`, a custom `Neon`, a slow `EaseOutBack` button, a custom bar/card and an animated
+toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tests stay green.
 
 ---
 

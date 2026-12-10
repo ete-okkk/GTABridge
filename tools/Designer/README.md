@@ -22,12 +22,15 @@ of a generic designer.
 > in place (see [Tab pages](#tab-pages)). **UiKit 0.3.0** gives every control its own colors
 > (`SurfaceColor`, `BorderColor`, `TextColor`, `MutedColor`, `AccentColor`, `OnAccentColor`,
 > `TrackColor`, `KnobColor`) and adds at least three new styles per control, for 13 button
-> variants, 10 cards, 9 progress bars, etc. The **2026-12-10 follow-up** closed what the first real
-> session with `MENUTEST` exposed: a second save no longer duplicates the controls added since the
-> load, pages are added/removed/renamed from the **Control** menu and the **`TabPages`** dialog,
-> and the preview keeps unnamed or repeated names apart (see [Save](#save) and
-> [Preview](#preview)). The plan, the diagnosis of the previous designer and the compatibility
-> contract are in [`TASKS.md`](../../TASKS.md) §8.
+> variants, 10 cards, 9 progress bars, etc. **UiKit 0.4.0** completes the palette (`FillColor`,
+> `HoverColor`, `PressedColor`, `DisabledColor`, `SelectionColor`, `GlowColor`, `ShadowColor`,
+> `HighlightColor`) so every variant accepts a fill, and adds `AnimationEnabled`,
+> `AnimationDuration` and `AnimationEasing` to every control. The **2026-12-10 follow-up** closed
+> what the first real session with `MENUTEST` exposed: a second save no longer duplicates the
+> controls added since the load, pages are added/removed/renamed from the **Control** menu and the
+> **`TabPages`** dialog, and the preview keeps unnamed or repeated names apart (see
+> [Save](#save) and [Preview](#preview)). The plan, the diagnosis of the previous designer and the
+> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
 
@@ -127,16 +130,25 @@ that same output folder while the designer is open, and stops on `Dispose`.
 `GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
 
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
-  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 14 controls in 0.3.0).
+  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 14 controls in 0.4.0).
   Double click an item to add it to the form or to the selected container. Forms are
   not listed: you design a form, you do not drop one on another.
 - **Colors** — every `UiKit` control exposes `SurfaceColor`, `BorderColor`, `TextColor`,
-  `MutedColor`, `AccentColor`, `OnAccentColor`, `TrackColor` and `KnobColor` in the `UiKit`
-  category (plus `DangerColor`, `SuccessColor` and `WarningColor` where they make sense). Unset
-  values follow `UiTheme` at paint time; setting one changes only that control, like
-  `BackColor`/`ForeColor` in Windows Forms. `ForeColor` is honored for text and the designer only
-  writes the colors the mod actually changes (`ShouldSerialize`). The same control can therefore
-  have a green accent on one card and a cyan one on another without a second theme.
+  `MutedColor`, `AccentColor`, `OnAccentColor`, `TrackColor`, `KnobColor`, `FillColor`, `HoverColor`,
+  `PressedColor`, `DisabledColor`, `SelectionColor`, `GlowColor`, `ShadowColor` and
+  `HighlightColor` in the `UiKit` category (plus `DangerColor`, `SuccessColor`, `WarningColor`,
+  `PlaceholderColor`, `CaretColor`, `DotColor`, `LineColor` and `LabelColor` where they make
+  sense). Unset values follow `UiTheme` at paint time; setting one changes only that control, like
+  `BackColor`/`ForeColor` in Windows Forms. `FillColor` is the style's own fill, so `Pill`, `Neon`
+  or `Glass` can be recolored, and an explicit `BorderColor`/`TextColor` wins in every variant.
+  `ForeColor` is honored for text and the designer only writes the colors the mod actually changes
+  (`ShouldSerialize`). The same control can therefore have a green accent on one card and a cyan
+  one on another without a second theme.
+- **Motion** — every control also exposes `AnimationEnabled`, `AnimationDuration` (milliseconds;
+  `0` = instant) and `AnimationEasing` (`Linear`, `EaseOut`, `EaseInOut`, `EaseOutBack`, `Bounce`).
+  They drive the hover/press of buttons, the toggle knob, the progress bar, the highlighted row of
+  lists/tabs/steppers and the title bar close button. The designer does not run timers while saving,
+  so the defaults stay out of the `*.Designer.cs`.
 - **Canvas** — the compiled form on a `DesignSurface`, with the same layout the game runs. Select,
   move, resize and snap lines work with the mouse and the keyboard; the `Format` menu aligns, sizes,
   centers, spaces and changes the z-order.
