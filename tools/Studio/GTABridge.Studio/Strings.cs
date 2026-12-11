@@ -8,7 +8,7 @@ namespace GTABridge.Studio
     /// </summary>
     internal static class Strings
     {
-        public static string AppTitle => Localization.T("AppTitle");
+        public static string AppTitle => Localization.T("AppTitle") + " " + Localization.Version;
         public static string New => Localization.T("New");
         public static string AddExisting => Localization.T("AddExisting");
         public static string Build => Localization.T("Build");

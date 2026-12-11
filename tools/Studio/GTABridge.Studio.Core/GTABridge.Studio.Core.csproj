@@ -16,7 +16,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <AssemblyName>GTABridge.Studio.Core</AssemblyName>
     <RootNamespace>GTABridge.Studio.Core</RootNamespace>
-    <Version>0.3.1</Version>
+    <Version>0.4.0</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GTABridgeDeploy>false</GTABridgeDeploy>
     <!-- Herramienta, no SDK: los analyzers de estilo no aportan y la CI exige -warnaserror. -->

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Reflection;
 
 namespace GTABridge.Studio.Core
 {
@@ -26,10 +28,44 @@ namespace GTABridge.Studio.Core
         /// <summary>Active language. The UI sets it on startup from the settings.</summary>
         public static StudioLanguage Current { get; set; } = StudioLanguage.Spanish;
 
+        /// <summary>
+        /// Version of this Studio build (<c>0.4.0</c>), read from the assembly instead of typed
+        /// again: the window title is built from it, so a hardcoded number cannot go stale
+        /// (0.4.0 shipped as "GTABridge Studio 0.3.0" in the title). The Core and the window
+        /// project are released together; <c>pack-studio.ps1</c> fails if their versions differ.
+        /// </summary>
+        public static readonly string Version = ReadVersion();
+
+        private static string ReadVersion()
+        {
+            Assembly assembly = typeof(Localization).Assembly;
+            string version = null;
+            try
+            {
+                FileVersionInfo info = FileVersionInfo.GetVersionInfo(assembly.Location);
+                version = info.ProductVersion;
+                if (string.IsNullOrEmpty(version))
+                    version = info.FileVersion;
+            }
+            catch (Exception)
+            {
+                // Locked or shadow-copied assembly: the assembly version is enough.
+            }
+
+            if (string.IsNullOrEmpty(version))
+                version = assembly.GetName().Version.ToString();
+
+            int metadata = version.IndexOf('+');   // "0.4.0+<sha>"
+            if (metadata > 0)
+                version = version.Substring(0, metadata);
+
+            return version.Trim();
+        }
+
         private static readonly Dictionary<string, string[]> Map =
             new Dictionary<string, string[]>(StringComparer.Ordinal)
             {
-                { "AppTitle", new[] { "GTABridge Studio 0.3.0", "GTABridge Studio 0.3.0" } },
+                { "AppTitle", new[] { "GTABridge Studio", "GTABridge Studio" } },
 
                 // Toolbar.
                 { "New", new[] { "Nuevo", "New" } },

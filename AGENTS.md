@@ -178,8 +178,12 @@ and its methods call the binary's functions.
   example exposed it. **128 designer tests and 158 Studio tests green.**
   Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
-  verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the
-  asset in `release.ps1`. P0 was tested in game from a clean install (logs
+  verified**: `tools/Studio/` (Core net8 + WinForms GUI + 160 tests), `pack-studio.ps1`, CI and the
+  asset in `release.ps1`. **0.4.0 repacked (2026-12-11):** the zip shipped `GTABridge Studio 0.3.0`
+  in the window title (a string hardcoded in `Localization`, never bumped). The title is built from
+  the assembly's `FileVersion` (`Localization.Version`) and `pack-studio.ps1` fails if Studio and
+  Core disagree, so it cannot go stale again; the exe now reports `GTABridge Studio 0.4.0`.
+  P0 was tested in game from a clean install (logs
   `gtabridge-2026-12-05_181703.log`, `_181850.log` and `_182344.log`; `version 1.0.1`, `hooks: 11`,
   `loaded Demo`/`MiPlugin`, ped/blip and `MissionScope('Demo') closed`). P1 adds the **Game** tab
   (deployed plugins and enable/disable with `.disabled`), the **log tail** with `ERROR`/AV and a
@@ -369,9 +373,10 @@ node docs\web\tools\gen-api.js                    # regenerates the API referenc
 Every **big update or finished milestone** ends by refreshing these two folders. They live
 **outside the repo**, are never committed and are not published:
 
-- `C:\Users\ete\Documents\GTABridge\GTABridge-Setup\`: the newest packed **Studio** and **Designer**
-  (`GTABridge.Studio-<ver>.zip`, `GTABridge.Designer-<ver>.zip`). Only the current version stays:
-  the previous zip is replaced, not accumulated. `README.txt` lists the versions and the date.
+- `C:\Users\ete\Documents\GTABridge-Setup\` (next to `GTABridge\`, never inside it): the newest
+  packed **Studio** and **Designer** (`GTABridge.Studio-<ver>.zip`,
+  `GTABridge.Designer-<ver>.zip`). Only the current version stays: the previous zip is replaced,
+  not accumulated. `README.txt` lists the versions and the date.
 - `C:\Users\ete\Documents\GTABridge\artifacts\`: the newest **NuGet** packages
   (`GTABridge.VC.<ver>.nupkg` and `GTABridge.VC.Templates.<ver>.nupkg`), same rule (current version
   only).

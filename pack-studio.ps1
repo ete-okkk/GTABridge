@@ -63,6 +63,19 @@ try {
         throw "Version '$Version' does not look like a version (expected X.Y.Z or X.Y.Z-suffix)."
     }
 
+    # The window title reads the version of the Core assembly: if the two projects disagree, the
+    # zip is named one thing and the exe says another (0.4.0 shipped with "Studio 0.3.0").
+    $coreProject = Join-Path $root "tools\Studio\GTABridge.Studio.Core\GTABridge.Studio.Core.csproj"
+    [xml]$coreXml = Get-Content -LiteralPath $coreProject
+    $coreVersionNode = $coreXml.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1
+    if (-not $coreVersionNode) {
+        throw "GTABridge.Studio.Core does not declare <Version>."
+    }
+    if ($coreVersionNode.Version -ne $Version) {
+        throw ("Version mismatch: Studio $Version, Core $($coreVersionNode.Version). " +
+               "Bump both (the window title reads the Core assembly).")
+    }
+
     Write-Host "[studio] publishing $Version ($Configuration)" -ForegroundColor Cyan
     $outDir = Join-Path $root $Output
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null

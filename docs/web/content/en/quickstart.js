@@ -17,7 +17,7 @@ GTABridgeDocs.page({
   <b>GTABridge Studio</b> creates, lists, builds, deploys and launches plugins with buttons, with a
   Game tab (plugins and log tail), dev loop, version switching, example gallery, update check,
   light/dark theme and Spanish/English language. It is downloaded as
-  <code>GTABridge.Studio-0.3.1.zip</code> in the GitHub release and needs the .NET 8 SDK or later.
+  <code>GTABridge.Studio-0.4.0.zip</code> in the GitHub release and needs the .NET 8 SDK or later.
   The CLI on this page is still the documented path.
 </div>
 

@@ -46,6 +46,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **Studio 0.4.0 shipped with `GTABridge Studio 0.3.0` in the window title.** The title was a
+  hardcoded string in `Localization` that was not bumped with `<Version>`. It is built from the
+  assembly's `FileVersion` now (`Localization.Version`, metadata stripped), so bumping the version
+  is enough; `pack-studio.ps1` refuses to pack when Studio and Core disagree, and two tests pin the
+  title to the assembly. The `0.4.0` zip in `artifacts\` was repacked (the title is what tells the
+  two builds apart).
 - **`CTheScripts` faulted outside the game and took the test suite with it.** The
   `_startNewScript` delegate was built in the field initializer with
   `Marshal.GetDelegateForFunctionPointer` against a `gta-vc.exe` address, and any access to the

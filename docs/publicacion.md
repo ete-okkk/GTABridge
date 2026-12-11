@@ -249,8 +249,9 @@ versión hay publicada sin depender de la caché:
 Fuera del repositorio se guardan siempre las últimas builds, para no tener que buscarlas en
 `artifacts\` ni en un release antiguo (regla desde el 2026-12-11, ver `AGENTS.md`):
 
-- `C:\Users\ete\Documents\GTABridge\GTABridge-Setup\`: `GTABridge.Studio-<ver>.zip` y
-  `GTABridge.Designer-<ver>.zip`, solo la versión actual, con un `README.txt` que las lista.
+- `C:\Users\ete\Documents\GTABridge-Setup\` (hermana de `GTABridge\`, nunca dentro): los
+  `GTABridge.Studio-<ver>.zip` y `GTABridge.Designer-<ver>.zip`, solo la versión actual, con un
+  `README.txt` que las lista.
 - `C:\Users\ete\Documents\GTABridge\artifacts\`: `GTABridge.VC.<ver>.nupkg` y
   `GTABridge.VC.Templates.<ver>.nupkg`, solo la versión actual.
 
