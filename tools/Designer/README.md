@@ -143,6 +143,14 @@ no Configuration dialog.
 `AssemblyResolver` then resolves the plugin's dependencies (`GTABridge.dll`, `UiKit.dll`, …) from
 that same output folder while the designer is open, and stops on `Dispose`.
 
+The assemblies are loaded from a **shadow copy** (`AssemblyShadow`), not from `bin\`: Windows keeps a
+loaded assembly mapped for the life of the process, and loading `…\mimenu.net.dll` directly made the
+next `dotnet build` fail with `MSB3026`/`MSB3027` ("being used by another process"). The copy lives in
+`%TEMP%\gtabridge-designer-shadow\<pid>-<random>` (without `.pdb`, without `ref\`, and the folders of
+processes that are gone are removed on start), so `dev.ps1` can rebuild and deploy while the designer
+is open. The session keeps the copy it loaded: to design the **new** build, restart the designer
+(.NET Framework cannot unload assemblies).
+
 ## The window
 
 `GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
@@ -523,7 +531,7 @@ mouse messages to the `UiToggle`, checks that both arrive and that the page and 
 control can be dropped from the toolbox and written to a copy, and the combo, radio, accordion and
 tooltip work outside the designer. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **159 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **162 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

@@ -5,11 +5,11 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 159 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 162 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release, now **0.2.0**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog and the first-save format fix).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
-> GTABridge forms. **D1.0-D1.19 done** (skeleton, project host, design surface, property grid, save
+> GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
 > four new controls and shape-based styles; **UiKit 0.3.0** adds per-control colors and at least
@@ -67,7 +67,7 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **158 designer tests and 158 Studio tests green**;
+> them. **162 designer tests and 158 Studio tests green**;
 > `pack-designer.ps1` ships the x86 zip, now **0.2.0**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
@@ -396,7 +396,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.2.0) - closed (D1.0-D1.19, 2026-12-11)
+## ▶ 8. GTABridge Designer (0.2.0) - closed (D1.0-D1.20, 2026-12-11)
 
 ### 8.1 Goal
 
@@ -792,7 +792,7 @@ A form/kit is designable when:
   `C:\Users\ete\Documents\GTABridge\mimenu` (template project, empty `Menus` folder): the GUI dialog
   created `Menus\MenuForm` and a second form, both built and loaded on the canvas
   (`mimenu.Menus.MenuForm · 0 controls`), and `DesignerFormScaffoldTests` compile the pair, load it
-  on a `DesignSurface`, add a button, save and compile the result again. **159 designer tests.**
+  on a `DesignSurface`, add a button, save and compile the result again. **162 designer tests.**
   The first real session with `mimenu` closed two more things: the toolbox titles itself
   `Toolbox (WinForms only)` (and the status says what is missing) when the project's output has no
   control library, because the kit only reaches the toolbox through `bin\Debug` — `mimenu` needed
@@ -801,6 +801,17 @@ A form/kit is designable when:
   from the `*.Designer.cs`, so `Menus\MainForm` and a root `MainForm` no longer load each other.
   Verified on `mimenu\Menus\MainForm.Designer.cs`: `mimenu.Menus.MainForm · 0 controls`, the
   toolbox with the 18 `UiKit` controls and a `UiKit.UiButton` added from it.
+
+- [x] **D1.20** Rebuild with the designer open: shadow copy of the output.
+  **Done on 2026-12-11.** `dev.ps1` failed with `MSB3026`/`MSB3027` ("being used by another
+  process", blocked by `GTABridge.Designer`) because `Assembly.LoadFrom` on
+  `bin\Debug\mimenu.net.dll` keeps the file mapped for the life of the process. `AssemblyShadow`
+  copies the output to `%TEMP%\gtabridge-designer-shadow\<pid>-<random>` (no `.pdb`, no `ref\`,
+  folders of dead processes removed on start, three retries per file for a build that is
+  finishing) and the window loads the form, resolves the dependencies and fills the toolbox from
+  the copy. The original `bin\` is free: verified with `mimenu` (designer open, `dotnet build`
+  exited 0 while the form stayed loaded). The session keeps the copy it loaded, so designing a new
+  build still needs a restart. 3 tests, **162**.
 
 ### 8.7 Closure criterion
 
@@ -829,7 +840,11 @@ A form/kit is designable when:
 
 - **x86 mandatory**: a 64-bit host would need `GTABridge` and the plugins rebuilt as AnyCPU.
 - **One process per design session**: no assembly unload in .NET Framework; a rebuild means
-  restarting the designer (same as VS's design server).
+  restarting the designer (same as VS's design server). The rebuild itself is possible with the
+  designer open: D1.20 loads the assemblies from a **shadow copy** in `%TEMP%`, so `bin\` stays free
+  and `dev.ps1` builds and deploys while the form is being designed
+  (`AssemblyShadowTests` locks the behavior: the original file can be replaced while the copy is
+  loaded).
 - **Code serialization is the risky 20 %**: preserving formatting, comments and order, and naming
   event handlers without collisions. D1.4 solves it by patching the original text instead of
   regenerating it; the remaining limits are resources (images/icons need a `.resx`) and a new

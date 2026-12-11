@@ -14,7 +14,9 @@ namespace GTABridge.Designer.Core
     /// which is where <c>dotnet build</c> left them.
     /// <para>
     /// .NET Framework cannot unload assemblies: the designer resolves once per process, so a
-    /// rebuild of the plugin requires restarting it (TASKS.md §8.8).
+    /// rebuild of the plugin requires restarting it to design the new build (TASKS.md §8.8). The
+    /// rebuild itself does not: <see cref="AssemblyShadow"/> loads the assemblies from a copy so
+    /// <c>bin\</c> stays free.
     /// </para>
     /// </remarks>
     public sealed class AssemblyResolver : IDisposable

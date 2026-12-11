@@ -54,7 +54,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   when the project's output has no `UiKit.dll` (the kit only reaches the toolbox through the
   project's output, so the reference has to be in the `.csproj`), and `FindFormType` resolves the
   type by namespace + class from the file, so a `MainForm` in `Menus\` is not confused with another
-  `MainForm` in the project root. 159 designer tests.
+  `MainForm` in the project root. **The design session loads the project's assemblies from a shadow
+  copy** (`AssemblyShadow`): the files in `bin\` stay free, so `dev.ps1` can rebuild and deploy while
+  the designer is open (it failed with `MSB3026`/`MSB3027`, "being used by another process"); the
+  session keeps the copy it loaded, so designing a new build still needs a restart. 162 designer
+  tests.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 

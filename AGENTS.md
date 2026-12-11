@@ -180,13 +180,16 @@ and its methods call the binary's functions.
   `<Name>.Designer.cs` (Visual Studio template: WinForms defaults, namespace from `RootNamespace`
   plus the folders, UTF-8 without BOM, CRLF, empty fields block) inside the project, build and open
   it, so a menu no longer starts with hand-written files; the folder must be inside the project
-  folder and `DesignerFormScaffold` says why. **158 designer tests and 158 Studio tests green.**
+  folder and `DesignerFormScaffold` says why. **162 designer tests and 158 Studio tests green.**
   Verified with `mimenu` (GUI dialog and CLI, form loaded on the canvas). The first real use
   exposed two rough edges, both closed: the toolbox titles itself `Toolbox (WinForms only)` and the
   status says what is missing when the project has no control library in its output (a new form in a
   project without the `UiKit` reference showed only the WinForms controls), and the form type is
   resolved by **namespace + class** from the `*.Designer.cs` instead of the class name alone, so two
-  `MainForm`s in different folders no longer load each other. 159 designer tests.
+  `MainForm`s in different folders no longer load each other. **Designer 0.2.0 loads the assemblies
+  from a shadow copy** (`AssemblyShadow`, `%TEMP%\gtabridge-designer-shadow`): the files in `bin\`
+  stay free, so `dev.ps1` rebuilds and deploys with the designer open (it used to fail with
+  `MSB3026`/`MSB3027`); designing a new build still needs a restart. 162 designer tests.
   Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 160 tests), `pack-studio.ps1`, CI and the

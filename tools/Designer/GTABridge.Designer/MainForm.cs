@@ -38,6 +38,7 @@ namespace GTABridge.Designer
         private bool _previewInteractive = true;
         private DesignerPropertyGrid _propertyGrid;
         private AssemblyResolver _resolver;
+        private AssemblyShadow _shadow;
         private ProjectOutput _output;
         private bool _building;
         private Exception _eventWiringError;
@@ -746,6 +747,12 @@ namespace GTABridge.Designer
                 _resolver.Dispose();
                 _resolver = null;
             }
+
+            if (_shadow != null)
+            {
+                _shadow.Dispose();
+                _shadow = null;
+            }
         }
 
         private void NewForm_Click(object sender, EventArgs e)
@@ -1256,9 +1263,13 @@ namespace GTABridge.Designer
 
             try
             {
-                _resolver = new AssemblyResolver(_output.OutputDirectory);
+                // The assemblies are loaded from a copy: Windows keeps a loaded assembly mapped and
+                // the next dotnet build would fail with "being used by another process" (MSB3026).
+                // With the copy in %TEMP% the dev loop can rebuild while the designer is open.
+                _shadow = AssemblyShadow.Create(_output.OutputDirectory);
+                _resolver = new AssemblyResolver(_shadow.Directory);
 
-                Assembly assembly = Assembly.LoadFrom(_output.TargetPath);
+                Assembly assembly = Assembly.LoadFrom(_shadow.PathFor(Path.GetFileName(_output.TargetPath)));
                 Type formType = FindFormType(assembly, _formPath);
                 if (formType == null)
                 {
@@ -1268,7 +1279,7 @@ namespace GTABridge.Designer
                 }
 
                 _toolbox = new DesignerToolbox();
-                AddToolboxAssemblies(_output.OutputDirectory);
+                AddToolboxAssemblies(_shadow.Directory);
 
                 _designHost = new DesignHost(_toolbox, _settings);
                 bool loaded = _designHost.Load(formType);
@@ -1354,11 +1365,17 @@ namespace GTABridge.Designer
 
         private void ResetResolver()
         {
-            if (_resolver == null)
-                return;
+            if (_resolver != null)
+            {
+                _resolver.Dispose();
+                _resolver = null;
+            }
 
-            _resolver.Dispose();
-            _resolver = null;
+            if (_shadow != null)
+            {
+                _shadow.Dispose();
+                _shadow = null;
+            }
         }
 
         private static Type FindFormType(Assembly assembly, string formPath)
