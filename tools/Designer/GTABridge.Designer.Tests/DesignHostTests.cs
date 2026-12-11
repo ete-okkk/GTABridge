@@ -68,6 +68,48 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void LayoutOptions_ComeFromSettings()
+        {
+            OnSta(() =>
+            {
+                DesignerSettings settings = new DesignerSettings
+                {
+                    ShowGrid = false,
+                    SnapToGrid = false,
+                    GridSize = 16,
+                    SnapLines = false,
+                    SmartTags = true
+                };
+
+                using (DesignHost host = new DesignHost(null, settings))
+                {
+                    Assert.Equal(new System.Drawing.Size(16, 16), host.Options.CompatibilityOptions.GridSize);
+                    Assert.False(host.Options.CompatibilityOptions.ShowGrid);
+                    Assert.False(host.Options.CompatibilityOptions.SnapToGrid);
+                    Assert.False(host.Options.CompatibilityOptions.UseSnapLines);
+                    Assert.True(host.Options.CompatibilityOptions.UseSmartTags);
+
+                    // The settings dialog applies changes to the live surface, not only to a
+                    // host created from scratch.
+                    host.ApplySettings(new DesignerSettings
+                    {
+                        ShowGrid = true,
+                        SnapToGrid = true,
+                        GridSize = 4,
+                        SnapLines = true,
+                        SmartTags = false
+                    });
+
+                    Assert.Equal(new System.Drawing.Size(4, 4), host.Options.CompatibilityOptions.GridSize);
+                    Assert.True(host.Options.CompatibilityOptions.ShowGrid);
+                    Assert.True(host.Options.CompatibilityOptions.SnapToGrid);
+                    Assert.True(host.Options.CompatibilityOptions.UseSnapLines);
+                    Assert.False(host.Options.CompatibilityOptions.UseSmartTags);
+                }
+            });
+        }
+
+        [Fact]
         public void Load_CreatesTheRootTheViewAndTheServices()
         {
             OnSta(() =>

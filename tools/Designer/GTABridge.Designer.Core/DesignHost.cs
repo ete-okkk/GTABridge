@@ -23,6 +23,7 @@ namespace GTABridge.Designer.Core
     public sealed class DesignHost : IDisposable
     {
         private readonly DesignerToolbox _toolbox;
+        private DesignerSettings _settings;
         private DesignSurface _surface;
         private DesignerEventBindingService _events;
         private IComponentChangeService _changes;
@@ -36,9 +37,10 @@ namespace GTABridge.Designer.Core
         private bool _disposed;
 
         /// <summary>Creates the host with <paramref name="toolbox"/> (a default one if null).</summary>
-        public DesignHost(DesignerToolbox toolbox = null)
+        public DesignHost(DesignerToolbox toolbox = null, DesignerSettings settings = null)
         {
             _toolbox = toolbox ?? new DesignerToolbox();
+            _settings = settings ?? new DesignerSettings();
             CreateSurface();
         }
 
@@ -174,6 +176,30 @@ namespace GTABridge.Designer.Core
         {
             if (_undo != null)
                 _undo.Clear();
+        }
+
+        /// <summary>
+        /// Applies new layout preferences (grid, snap lines, smart tags) to the live surface.
+        /// The window calls it when the settings dialog is accepted, so the canvas changes
+        /// without rebuilding or reopening the form.
+        /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="settings"/> is null.</exception>
+        public void ApplySettings(DesignerSettings settings)
+        {
+            if (settings == null)
+                throw new ArgumentNullException(nameof(settings));
+
+            _settings = settings;
+            ApplyLayoutOptions();
+
+            Control root = RootComponent as Control;
+            if (root != null)
+            {
+                root.Invalidate(true);
+                Control view = View;
+                if (view != null)
+                    view.Invalidate(true);
+            }
         }
 
         /// <summary>
@@ -566,13 +592,9 @@ namespace GTABridge.Designer.Core
             // Layout options: the surface reads them through DesignerUtils. Snap lines are the
             // Visual Studio default; they are also what ControlDesigner.GetSnapLines feeds.
             _options = new WindowsFormsDesignerOptionService();
-            _options.CompatibilityOptions.GridSize = new Size(8, 8);
-            _options.CompatibilityOptions.ShowGrid = true;
-            _options.CompatibilityOptions.SnapToGrid = true;
-            _options.CompatibilityOptions.UseSnapLines = true;
-            _options.CompatibilityOptions.UseSmartTags = false;
             container.AddService(typeof(DesignerOptionService), _options);
             container.AddService(typeof(IDesignerOptionService), _options);
+            ApplyLayoutOptions();
 
             // Clipboard and undo both serialize components. The surface provides the
             // component service but not the designer-facing adapter; the undo engine is
@@ -581,6 +603,20 @@ namespace GTABridge.Designer.Core
             container.AddService(typeof(ComponentSerializationService), _serialization);
             container.AddService(typeof(IDesignerSerializationService),
                 new DesignerSerializationService(_serialization));
+        }
+
+        /// <summary>Pushes the grid preferences into the option service of the surface.</summary>
+        private void ApplyLayoutOptions()
+        {
+            if (_options == null)
+                return;
+
+            int size = _settings.GridSize < 2 ? 2 : _settings.GridSize;
+            _options.CompatibilityOptions.GridSize = new Size(size, size);
+            _options.CompatibilityOptions.ShowGrid = _settings.ShowGrid;
+            _options.CompatibilityOptions.SnapToGrid = _settings.SnapToGrid;
+            _options.CompatibilityOptions.UseSnapLines = _settings.SnapLines;
+            _options.CompatibilityOptions.UseSmartTags = _settings.SmartTags;
         }
 
         private void HookChanges()

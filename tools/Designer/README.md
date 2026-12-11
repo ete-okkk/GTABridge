@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.2 (D1.0–D1.10).** The command line, the window, the project host, the design
+> **Status: 0.1.3 (D1.0–D1.15).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -68,7 +68,7 @@ tools\Designer\GTABridge.Designer\bin\Debug\GTABridge.Designer.exe --project <pa
 |---|---|
 | `--project` | Plugin or test project to build and design against. |
 | `--form` | `*.Designer.cs` to open. Requires `--project`. |
-| `--configuration` | `Debug` (default) or `Release`, used by the project host. |
+| `--configuration` | `Debug` (default) or `Release`, used by the project host. Overrides the saved setting. |
 | `--help`, `-h`, `/?` | Usage text. |
 | `--version` | Version. |
 
@@ -90,7 +90,8 @@ Studio. **Repack after changing the designer**: the zip is a snapshot, so a copy
 feature landed keeps the old behaviour even though the sources are current. The title bar shows the
 version and the preview status says `interactive, handlers run` when the build is the one that
 runs the form, which is how an old `0.1.0` zip (read-only preview) and the `0.1.1` that still
-failed to save after deleting a container are told apart from `0.1.2`.
+failed to save after deleting a container are told apart from `0.1.3`, which also has the settings
+dialog.
 
 Studio's **Design** button opens this tool on the selected project:
 
@@ -169,6 +170,9 @@ that same output folder while the designer is open, and stops on `Dispose`.
   gains a `*` as soon as something changes.
 - **Save** — writes the changes to the `*.Designer.cs` (`Ctrl+S` or the button). Closing the window
   with unsaved changes asks first.
+- **Settings** — `File > Settings...` (`Ctrl+,`) keeps the build configuration, the design grid,
+  the property order, the close confirmation, the preview handlers and the window layout; see
+  [Settings](#settings).
 - **Preview** — `F5` shows the real form outside the game; see [Preview](#preview).
 
 If the form constructor is not design-safe (it touches `Player`, `Game` or a native address), the
@@ -290,8 +294,8 @@ throws a managed exception, the window reports it and the designer keeps running
 violation (a game address that is not mapped here) cannot be caught, which is why the option
 exists. The status bar states `interactive, handlers run` (or `read-only, handlers off`); if that
 text is missing, the running copy is older than **0.1.1** and its preview is the old read-only one.
-Use **0.1.2 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
-a container (`Two edits overlap`).
+Use **0.1.3 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
+a container (`Two edits overlap`), and the settings dialog arrived in `0.1.3`.
 
 If the constructor is not design-safe, `DesignerPreview.Load` catches the exception, keeps it in
 `Error` and returns `false`: the window shows the reason and keeps the design canvas. When the
@@ -335,9 +339,32 @@ Numbers use the invariant culture: a Spanish machine writes `1.5F`, not `1,5F`.
 `DesignerNameCreationService` gives a control created from the toolbox a name (`uiButton1`,
 `button1`, …); the design surface loaded from a type does not provide one.
 
-Limits of 0.1.2: images, icons, cursors and other resources are not written (they need a `.resx`,
+Limits of 0.1.3: images, icons, cursors and other resources are not written (they need a `.resx`,
 which comes later). Undoing an add removes the control from the form but keeps the instance in the
 design container until the session ends, so redo can put the same instance back.
+
+## Settings
+
+`File > Settings...` (`Ctrl+,`) opens the preferences dialog. It edits a copy of
+`DesignerSettings`, so **Cancel** leaves the running session untouched, and the accepted values are
+applied at once (property order, grid, preview handlers) and written to
+`%APPDATA%\GTABridge\Designer\settings.ini` for the next session:
+
+- **Build** — `Debug` or `Release` for the next `dotnet build`. `--configuration` still wins when it
+  is passed on the command line, which is what Studio and the scripts do.
+- **Design grid** — show the grid, snap to it, grid size (2–64 px), snap lines and smart tags. They
+  are pushed into the `WindowsFormsDesignerOptionService` of the surface, so the canvas changes
+  without rebuilding the project.
+- **Editor** — property order (`Categorized` or `Alphabetical`), ask before closing with unsaved
+  changes, and run the form handlers in the preview by default (the same value as
+  `View > Run handlers in preview`).
+- **Window** — remember position, size and the widths of the toolbox and properties panels.
+
+The file is plain `key=value`: it can be edited by hand, unknown keys are ignored and a missing or
+out-of-range value falls back to the default instead of breaking the window (`GridSize` is clamped,
+a rectangle that no longer touches a connected screen is not restored). Writes go to a temporary
+file first, so a crash never leaves a truncated settings file. `GTABRIDGE_DESIGNER_SETTINGS`
+overrides the path, which is useful for a portable copy and for the automated GUI checks.
 
 ## Event wiring
 

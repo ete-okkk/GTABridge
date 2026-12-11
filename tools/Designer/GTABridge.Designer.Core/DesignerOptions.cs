@@ -20,12 +20,14 @@ namespace GTABridge.Designer.Core
     /// </summary>
     public sealed class DesignerOptions
     {
-        private DesignerOptions(DesignerMode mode, string projectPath, string formPath, string configuration)
+        private DesignerOptions(DesignerMode mode, string projectPath, string formPath, string configuration,
+            bool configurationSpecified)
         {
             Mode = mode;
             ProjectPath = projectPath;
             FormPath = formPath;
             Configuration = configuration;
+            ConfigurationSpecified = configurationSpecified;
         }
 
         /// <summary>What the process has to do.</summary>
@@ -43,25 +45,33 @@ namespace GTABridge.Designer.Core
         /// <summary>Build configuration used by the project host (<c>Debug</c> or <c>Release</c>).</summary>
         public string Configuration { get; }
 
+        /// <summary>
+        /// Whether <c>--configuration</c> was passed. When it was not, the window uses the value
+        /// stored in <see cref="DesignerSettings"/>.
+        /// </summary>
+        public bool ConfigurationSpecified { get; }
+
         /// <summary>Whether a project and a form were supplied.</summary>
         public bool HasTarget
         {
             get { return ProjectPath != null && FormPath != null; }
         }
 
-        internal static DesignerOptions ForDesign(string projectPath, string formPath, string configuration)
+        internal static DesignerOptions ForDesign(string projectPath, string formPath, string configuration,
+            bool configurationSpecified)
         {
-            return new DesignerOptions(DesignerMode.Design, projectPath, formPath, configuration);
+            return new DesignerOptions(DesignerMode.Design, projectPath, formPath, configuration,
+                configurationSpecified);
         }
 
         internal static DesignerOptions ForHelp()
         {
-            return new DesignerOptions(DesignerMode.Help, null, null, "Debug");
+            return new DesignerOptions(DesignerMode.Help, null, null, "Debug", false);
         }
 
         internal static DesignerOptions ForVersion()
         {
-            return new DesignerOptions(DesignerMode.Version, null, null, "Debug");
+            return new DesignerOptions(DesignerMode.Version, null, null, "Debug", false);
         }
     }
 }

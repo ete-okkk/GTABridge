@@ -26,7 +26,7 @@
     .\pack-designer.ps1
 
 .EXAMPLE
-    .\pack-designer.ps1 -Version 0.1.2
+    .\pack-designer.ps1 -Version 0.1.3
 #>
 [CmdletBinding()]
 param(

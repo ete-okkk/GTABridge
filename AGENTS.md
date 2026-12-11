@@ -152,7 +152,12 @@ and its methods call the binary's functions.
   apart. **0.1.2 fixes Save after deleting a container:** a page's `Controls.Add` line belongs to
   the tab control and to the page, so it was recorded twice and the save failed with
   `Two edits overlap at offset 2769`; each line is removed once now, and the gated test deletes
-  `MENUTEST`'s `UiTabControl` and saves a copy. Next: §9 (publication and community).
+  `MENUTEST`'s `UiTabControl` and saves a copy. **0.1.3 adds the settings dialog** (`File > Settings...`,
+  `Ctrl+,`): build configuration, design grid (show/snap, 2–64 px, snap lines, smart tags), property
+  order, confirm-on-close, preview handlers and remembered window layout, persisted in
+  `%APPDATA%\GTABridge\Designer\settings.ini` (plain `key=value`, validated on load) and applied to the
+  live canvas through `DesignHost.ApplySettings`; `GTABRIDGE_DESIGNER_SETTINGS` points at another
+  file. 122 designer tests green. Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs
@@ -291,7 +296,7 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.3.1: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.1.2: x86 net48 design host (Core + WinForms GUI + tests)
+tools/Designer/           ← GTABridge Designer 0.1.3: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target

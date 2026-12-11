@@ -21,7 +21,7 @@ namespace GTABridge.Designer.Core
             "Options:\r\n" +
             "  --project        Plugin or test project to build and design against.\r\n" +
             "  --form           Designer file to open (*.Designer.cs).\r\n" +
-            "  --configuration  Build configuration for the project host (default: Debug).\r\n" +
+            "  --configuration  Build configuration (Debug or Release); overrides the saved setting.\r\n" +
             "  --help, -h, /?   Show this text.\r\n" +
             "  --version        Show the version.\r\n";
 
@@ -38,6 +38,7 @@ namespace GTABridge.Designer.Core
             string projectPath = null;
             string formPath = null;
             string configuration = "Debug";
+            bool configurationSpecified = false;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -68,6 +69,7 @@ namespace GTABridge.Designer.Core
 
                     case "--configuration":
                         configuration = NormalizeConfiguration(TakeValue(args, ref i, arg));
+                        configurationSpecified = true;
                         break;
 
                     default:
@@ -81,7 +83,7 @@ namespace GTABridge.Designer.Core
                     "--form needs --project: the designer builds the project to resolve the form type." +
                     Environment.NewLine + Environment.NewLine + HelpText);
 
-            return DesignerOptions.ForDesign(projectPath, formPath, configuration);
+            return DesignerOptions.ForDesign(projectPath, formPath, configuration, configurationSpecified);
         }
 
         private static string TakeValue(string[] args, ref int index, string name)

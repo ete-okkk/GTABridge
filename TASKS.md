@@ -5,10 +5,10 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-10. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 109 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.1.2** with the interactive preview and the
-> container-delete fix).
-> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.2), a 32-bit design host for
+> 158 Studio and 122 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.1.3** with the interactive preview, the
+> container-delete fix and a settings dialog).
+> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.3), a 32-bit design host for
 > GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
@@ -63,10 +63,11 @@
 > (`gtabridge-2026-12-09_193113.log`). The **2026-12-10 follow-up** fixed the duplicate second
 > save, added page management (verbs, `TabPages` dialog, two default pages) and made the preview
 > pair unnamed controls, verified with `MENUTEST` and in game
-> (`gtabridge-2026-12-10_114726.log`). **109 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.1.2**: the `0.1.0` artifact was packed just
-> before the interactive preview, so it kept the read-only one, and `0.1.1` still failed to save
-> after deleting a container. The remaining work is §9 (publication and community).
+> (`gtabridge-2026-12-10_114726.log`). **122 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.1.3**: the `0.1.0` artifact was packed just
+> before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
+> after deleting a container, and `0.1.3` adds the settings dialog (`File > Settings...`,
+> `Ctrl+,`). The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -389,7 +390,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.2) - closed (D1.0-D1.14, 2026-12-10)
+## ▶ 8. GTABridge Designer (0.1.3) - closed (D1.0-D1.15, 2026-12-10)
 
 ### 8.1 Goal
 
@@ -406,7 +407,7 @@ instance:
 6. **Live preview** of the real form outside the game (the game is not needed to design).
 7. **Studio integration**: a *Design* button that opens the designer with the project and the form.
 
-Out of scope for 0.1.2: GTA III/SA, `.resx` with images, inherited forms and a code editor.
+Out of scope for 0.1.3: GTA III/SA, `.resx` with images, inherited forms and a code editor.
 
 ### 8.2 Why — diagnosis of the current designer (UiTools)
 
@@ -703,6 +704,22 @@ A form/kit is designable when:
   that the pages are gone while the title bar stays. 111 designer tests and 158 Studio tests stay
   green; the packaged designer is repacked as **0.1.2**, because the `0.1.1` zip was already
   downloadable and still had the overlap.
+
+- [x] **D1.15** Settings dialog: useful preferences, persisted and applied live.
+  **Done on 2026-12-10.** `File > Settings...` (`Ctrl+,`) opens a dialog with four groups:
+  **Build** (`Debug`/`Release` for the next build, still overridden by `--configuration`),
+  **Design grid** (show grid, snap to grid, size 2–64 px, snap lines and smart tags, pushed into
+  the surface's `WindowsFormsDesignerOptionService` and applied to the live canvas),
+  **Editor** (property order `Categorized`/`Alphabetical`, confirm on close and run preview
+  handlers by default) and **Window** (remember position, size, toolbox and properties widths).
+  `DesignerSettings` persists them in `%APPDATA%\GTABridge\Designer\settings.ini` as plain
+  `key=value`, validates every value on load (a bad or out-of-range one falls back instead of
+  breaking the window), writes through a temporary file and honours
+  `GTABRIDGE_DESIGNER_SETTINGS` for a portable copy or a test. A saved rectangle that no longer
+  touches a connected screen is ignored. Verified with the packaged exe: `Ctrl+,` opened the
+  dialog, toggling **Show the grid** and accepting wrote `ShowGrid=false`, and closing stored the
+  window size and panel widths. **122 designer tests** (11 new) and 158 Studio tests stay green;
+  the zip is repacked as **0.1.3**.
 
 ### 8.7 Closure criterion
 

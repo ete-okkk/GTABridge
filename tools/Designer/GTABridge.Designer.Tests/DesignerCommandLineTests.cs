@@ -62,6 +62,17 @@ namespace GTABridge.Designer.Tests
             DesignerOptions options = DesignerCommandLine.Parse(new[] { "--project", "mod.csproj" });
 
             Assert.Equal("Debug", options.Configuration);
+            Assert.False(options.ConfigurationSpecified);
+        }
+
+        [Fact]
+        public void Configuration_IsExplicitOnlyWhenTheSwitchIsPassed()
+        {
+            DesignerOptions options = DesignerCommandLine.Parse(
+                new[] { "--project", "mod.csproj", "--configuration", "Release" });
+
+            Assert.Equal("Release", options.Configuration);
+            Assert.True(options.ConfigurationSpecified);
         }
 
         [Theory]

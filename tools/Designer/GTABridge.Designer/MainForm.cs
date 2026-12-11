@@ -28,6 +28,7 @@ namespace GTABridge.Designer
         private readonly DesignerOptions _options;
         private readonly ProjectHost _projectHost = new ProjectHost();
 
+        private DesignerSettings _settings;
         private string _projectPath;
         private string _formPath;
         private DesignerToolbox _toolbox;
@@ -67,6 +68,8 @@ namespace GTABridge.Designer
                 throw new ArgumentNullException(nameof(options));
 
             _options = options;
+            _settings = DesignerSettings.Load(DesignerSettings.GetDefaultPath());
+            _previewInteractive = _settings.RunHandlersInPreview;
             _projectPath = options.ProjectPath;
             _formPath = options.FormPath;
             BuildLayout();
@@ -170,7 +173,9 @@ namespace GTABridge.Designer
                 Dock = DockStyle.Fill,
                 ToolbarVisible = true,
                 HelpVisible = true,
-                PropertySort = PropertySort.Categorized,
+                PropertySort = _settings.PropertySort == DesignerPropertySort.Alphabetical
+                    ? PropertySort.Alphabetical
+                    : PropertySort.Categorized,
                 CommandsVisibleIfAvailable = true
             };
 
@@ -235,6 +240,8 @@ namespace GTABridge.Designer
 
             ToolStripMenuItem file = new ToolStripMenuItem("&File");
             file.DropDownItems.Add(TextItem("Save", Keys.Control | Keys.S, Save_Click));
+            file.DropDownItems.Add(new ToolStripSeparator());
+            file.DropDownItems.Add(TextItem("Settings...", Keys.Control | Keys.Oemcomma, Settings_Click));
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(TextItem("Exit", Keys.None, delegate { Close(); }));
             menu.Items.Add(file);
@@ -640,6 +647,7 @@ namespace GTABridge.Designer
                 // The window is too small for the requested distances; the defaults are fine.
             }
 
+            RestoreWindowLayout();
             UpdateButtons();
             UpdateCommandStates();
 
@@ -649,7 +657,7 @@ namespace GTABridge.Designer
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (_designHost != null && _designHost.IsModified &&
+            if (_settings.ConfirmSaveOnClose && _designHost != null && _designHost.IsModified &&
                 e.CloseReason == CloseReason.UserClosing)
             {
                 DialogResult result = MessageBox.Show(this,
@@ -674,6 +682,11 @@ namespace GTABridge.Designer
             }
 
             base.OnFormClosing(e);
+
+            // The layout is captured before disposing the containers: after that the splitters
+            // no longer exist, and the next session would start with the default window.
+            CaptureWindowLayout();
+            SaveSettings();
 
             if (_preview != null)
             {
@@ -773,6 +786,148 @@ namespace GTABridge.Designer
                 MessageBox.Show(this, ex.ToString(), ProgramInfo.Title,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void Settings_Click(object sender, EventArgs e)
+        {
+            OpenSettings();
+        }
+
+        /// <summary>
+        /// Opens the preferences dialog. The accepted values are applied to the running window
+        /// (property order, grid, preview handlers) and written to disk, so the next session
+        /// starts the same way.
+        /// </summary>
+        private void OpenSettings()
+        {
+            using (SettingsForm dialog = new SettingsForm(_settings))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Result == null)
+                    return;
+
+                ApplySettings(dialog.Result);
+                SaveSettings();
+                SetStatus("Settings saved to " + DesignerSettings.GetDefaultPath() + ".");
+            }
+        }
+
+        private void ApplySettings(DesignerSettings settings)
+        {
+            _settings = settings;
+            _previewInteractive = settings.RunHandlersInPreview;
+
+            if (_previewHandlersItem != null)
+                _previewHandlersItem.Checked = _previewInteractive;
+
+            if (_properties != null)
+            {
+                _properties.PropertySort = settings.PropertySort == DesignerPropertySort.Alphabetical
+                    ? PropertySort.Alphabetical
+                    : PropertySort.Categorized;
+            }
+
+            if (_preview != null)
+                _preview.Interactive = _previewInteractive;
+
+            if (_designHost != null)
+                _designHost.ApplySettings(settings);
+
+            if (_previewMode && _designHost != null)
+                SetStatus(PreviewStatus());
+        }
+
+        private void SaveSettings()
+        {
+            try
+            {
+                _settings.Save(DesignerSettings.GetDefaultPath());
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    SetStatus("Could not save settings: " + FirstLine(ex));
+            }
+        }
+
+        /// <summary>Moves and resizes the window to the stored rectangle, when it is usable.</summary>
+        private void RestoreWindowLayout()
+        {
+            if (!_settings.RememberWindowLayout || !_settings.HasWindowLayout)
+                return;
+
+            Rectangle bounds = new Rectangle(_settings.WindowLeft, _settings.WindowTop,
+                _settings.WindowWidth, _settings.WindowHeight);
+            if (!IsOnScreen(bounds))
+                return;
+
+            StartPosition = FormStartPosition.Manual;
+            Bounds = bounds;
+            if (_settings.WindowMaximized)
+                WindowState = FormWindowState.Maximized;
+
+            RestoreSplitters();
+        }
+
+        private void RestoreSplitters()
+        {
+            try
+            {
+                if (_settings.ToolboxWidth > 0)
+                {
+                    int maximum = _outer.Width - _outer.Panel2MinSize - _outer.SplitterWidth;
+                    _outer.SplitterDistance = Math.Max(_outer.Panel1MinSize,
+                        Math.Min(_settings.ToolboxWidth, maximum));
+                }
+
+                if (_settings.PropertiesWidth > 0)
+                {
+                    int distance = _inner.Width - _settings.PropertiesWidth - _inner.SplitterWidth;
+                    int maximum = _inner.Width - _inner.Panel2MinSize - _inner.SplitterWidth;
+                    _inner.SplitterDistance = Math.Max(_inner.Panel1MinSize,
+                        Math.Min(distance, maximum));
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // The window is too small for those distances; the current ones stay.
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // Same case, reported by a different SplitterDistance code path.
+            }
+        }
+
+        private void CaptureWindowLayout()
+        {
+            if (!_settings.RememberWindowLayout)
+                return;
+
+            Rectangle bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            if (bounds.Width < 640 || bounds.Height < 480)
+                return;
+
+            _settings.WindowLeft = bounds.X;
+            _settings.WindowTop = bounds.Y;
+            _settings.WindowWidth = bounds.Width;
+            _settings.WindowHeight = bounds.Height;
+            _settings.WindowMaximized = WindowState == FormWindowState.Maximized;
+
+            if (_outer != null && _outer.Width > 0)
+                _settings.ToolboxWidth = _outer.Panel1.Width;
+            if (_inner != null && _inner.Width > 0)
+                _settings.PropertiesWidth = _inner.Panel2.Width;
+        }
+
+        private static bool IsOnScreen(Rectangle bounds)
+        {
+            foreach (Screen screen in Screen.AllScreens)
+            {
+                Rectangle overlap = Rectangle.Intersect(screen.WorkingArea, bounds);
+                if (overlap.Width >= 120 && overlap.Height >= 60)
+                    return true;
+            }
+
+            return false;
         }
 
         private void Preview_Click(object sender, EventArgs e)
@@ -879,6 +1034,12 @@ namespace GTABridge.Designer
                 return true;
             }
 
+            if (keyData == (Keys.Control | Keys.Oemcomma))
+            {
+                OpenSettings();
+                return true;
+            }
+
             if (keyData == Keys.F5)
             {
                 TogglePreview();
@@ -971,7 +1132,9 @@ namespace GTABridge.Designer
             SetStatus("Building " + Path.GetFileName(_projectPath) + "...");
 
             string project = _projectPath;
-            string configuration = _options.Configuration;
+            string configuration = _options.ConfigurationSpecified
+                ? _options.Configuration
+                : _settings.Configuration;
 
             Task.Run(delegate
             {
@@ -1038,10 +1201,13 @@ namespace GTABridge.Designer
                 _toolbox = new DesignerToolbox();
                 AddToolboxAssemblies(_output.OutputDirectory);
 
-                _designHost = new DesignHost(_toolbox);
+                _designHost = new DesignHost(_toolbox, _settings);
                 bool loaded = _designHost.Load(formType);
 
                 _propertyGrid = new DesignerPropertyGrid(_properties, _designHost);
+                _properties.PropertySort = _settings.PropertySort == DesignerPropertySort.Alphabetical
+                    ? PropertySort.Alphabetical
+                    : PropertySort.Categorized;
                 _designHost.Modified += OnModified;
                 _designHost.Commands.Changed += OnCommandsChanged;
 
