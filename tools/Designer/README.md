@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.2.1 (D1.0–D1.24).** The command line, the window, the project host, the design
+> **Status: 0.2.2 (D1.0–D1.25).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -38,7 +38,9 @@ of a generic designer.
 > template, ready to design and to compile), so a menu no longer starts with hand-written files; see
 > [New form](#new-form). **0.2.1** remembers the form's size: a form resized in the canvas keeps its
 > `ClientSize` after **Save** and reopens at that size (`ClientSize` is not a browsable property, so
-> the save path used to skip it and the form came back at its old size). The plan, the diagnosis of
+> the save path used to skip it and the form came back at its old size). **0.2.2** adds a dedicated
+> folder for private fonts (`File > Fonts folder...`) and copies the files to the project output on
+> every build; see [Private fonts](#private-fonts). The plan, the diagnosis of
 > the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
@@ -501,14 +503,27 @@ over. Those are the D1.5 limits.
 ## Private fonts
 
 `UiFonts` (UiKit 0.5.0) loads `.ttf`/`.otf`/`.ttc` from a folder with a
-`PrivateFontCollection`, without installing them in Windows. The default folder is `Fonts` next to
-`UiKit.dll` — in the designer, the project's output — and `GTABRIDGE_FONTS` points at another one.
-The designer loads the form by running its constructor, so a form (or a page) that calls
-`UiFonts.LoadDefault()` and assigns `UiFonts.Create(...)` to `UiTheme.Body`/`Title`/`Small`/`Mono`
-before creating its controls shows the private font on the canvas and in the preview. A project
-that keeps the fonts in `<project>\Fonts` must mark them to copy to the output
-(`<None Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />`) so the designer's output
-folder has them; otherwise set `GTABRIDGE_FONTS` before launching the designer.
+`PrivateFontCollection`, without installing them in Windows. The designer has its own folder for
+them: **`%APPDATA%\GTABridge\Designer\Fonts`** (`GTABRIDGE_DESIGNER_FONTS` overrides it).
+**File > Fonts folder...** creates it, opens it in Explorer and writes a `README.txt` with the
+example below.
+
+At startup the designer adds that folder to `GTABRIDGE_FONTS` for its own process, and every build
+copies the font files to `<project output>\Fonts`. The form is then loaded from a shadow copy of
+that output, so `UiFonts` finds the files next to `UiKit.dll` on the canvas and in the preview; and
+because the `GTABridge.VC` package deploys the whole output, `dotnet build -t:Deploy` leaves them in
+`<game>\GTABridge\Fonts` too. To use a font, drop the file in the folder and set it in the form's
+constructor, before the controls are created:
+
+```csharp
+UiFonts.LoadDefault();
+UiTheme.Title = UiFonts.Create("Rage Italic", 18f);
+label1.Font = UiFonts.Create("Rage Italic", 20.25f, FontStyle.Bold);
+```
+
+A project can also keep its own `<project>\Fonts` and mark it to copy to the output
+(`<None Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />`); `GTABRIDGE_FONTS` points
+at another folder when the files live elsewhere.
 
 The `PropertyGrid` font editor lists **installed** fonts, not the private collection, and
 `new Font("Familia", ...)` does not see it. Set a private font in code with
@@ -546,7 +561,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **163 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **170 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.Design;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Design;
 using System.IO;
@@ -252,6 +253,7 @@ namespace GTABridge.Designer
             file.DropDownItems.Add(TextItem("Save", Keys.Control | Keys.S, Save_Click));
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(TextItem("Settings...", Keys.Control | Keys.Oemcomma, Settings_Click));
+            file.DropDownItems.Add(TextItem("Fonts folder...", Keys.None, FontsFolder_Click));
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(TextItem("Exit", Keys.None, delegate { Close(); }));
             menu.Items.Add(file);
@@ -657,6 +659,9 @@ namespace GTABridge.Designer
                 // The window is too small for the requested distances; the defaults are fine.
             }
 
+            // Also here for a window built without Program.Main (the GUI checks do that).
+            DesignerFonts.Register();
+
             RestoreWindowLayout();
             UpdateButtons();
             UpdateCommandStates();
@@ -867,6 +872,31 @@ namespace GTABridge.Designer
         private void Settings_Click(object sender, EventArgs e)
         {
             OpenSettings();
+        }
+
+        /// <summary>
+        /// Opens the designer's private-font folder in Explorer. A font dropped there is loaded
+        /// by the next build (and copied to the project output, so the game sees it too).
+        /// </summary>
+        private void FontsFolder_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string folder = DesignerFonts.EnsureFolder();
+                DesignerFonts.Register();
+
+                int count = DesignerFonts.FontFiles().Count;
+                SetStatus("Custom fonts: " + count + " file(s) in " + folder +
+                          ". Drop .ttf, .otf or .ttc there and build.");
+
+                Process.Start("explorer.exe", "\"" + folder + "\"");
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Could not open the fonts folder.");
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         /// <summary>
@@ -1252,7 +1282,14 @@ namespace GTABridge.Designer
             }
 
             _output = outcome.Output;
-            SetStatus("Built " + Path.GetFileName(_output.TargetPath) + ". Loading...");
+
+            // The form's UiFonts reads <output>\Fonts (next to UiKit.dll), and the shadow copy
+            // takes the whole folder: copying here makes the private fonts available on the
+            // canvas and leaves them ready for the next Deploy to the game.
+            int fonts = DesignerFonts.CopyTo(_output.OutputDirectory);
+
+            SetStatus("Built " + Path.GetFileName(_output.TargetPath) +
+                      (fonts > 0 ? " · " + fonts + " custom font(s)" : string.Empty) + ". Loading...");
             LoadForm();
         }
 

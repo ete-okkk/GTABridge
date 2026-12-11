@@ -40,6 +40,10 @@ namespace GTABridge.Designer
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            // Before any form is loaded: the compiled form calls UiFonts.LoadDefault() in its
+            // constructor, and the designer folder has to be part of GTABRIDGE_FONTS by then.
+            DesignerFonts.Register();
+
             // The preview is interactive: its handlers are the plugin code. A managed exception
             // escaping one is reported and the designer keeps running; a native access violation
             // cannot be caught (View > Run handlers in preview turns the handlers off).

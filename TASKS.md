@@ -5,9 +5,10 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 163 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.2.1**, with **New form**, the interactive preview,
-> the container-delete fix, a settings dialog, the first-save format fix and the form size saved).
+> 158 Studio and 170 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.2.2**, with **New form**, the interactive preview,
+> the container-delete fix, a settings dialog, the first-save format fix, the form size saved and a
+> folder for private fonts).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
@@ -67,8 +68,8 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **163 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.2.1**: the `0.1.0` artifact was packed just
+> them. **170 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.2.2**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
 > `Ctrl+,`), `0.1.4` fixes the format of the first save on a form without fields, **0.2.0**
@@ -861,6 +862,27 @@ A form/kit is designable when:
   snapshot instead of the old workaround. `ResizedForm_WritesTheClientSize` locks it (resizing the
   form to 500×420 replaces 320×200) and the untouched-form test stays byte-for-byte; **163 designer
   tests** green. Designer **0.2.1** (repacked and delivered to `GTABridge-Setup`).
+
+- [x] **D1.25** A dedicated folder for private fonts.
+  **Done on 2026-12-11.** A downloaded font that is not installed in Windows could not be used in a
+  form designed with the designer: the form's `UiFonts.Create` looked in `<output>\Fonts` and the
+  user had to guess that path. The designer now has **`%APPDATA%\GTABridge\Designer\Fonts`**
+  (`GTABRIDGE_DESIGNER_FONTS` overrides it), created on startup with a `README.txt`;
+  `File > Fonts folder...` opens it. `DesignerFonts.Register` adds it to `GTABRIDGE_FONTS` before the
+  form constructor runs, and every build copies the `.ttf`/`.otf`/`.ttc` files to
+  `<output>\Fonts`, so the canvas and the preview see them and `dotnet build -t:Deploy` copies the
+  output folder (fonts included) to `<game>\GTABridge`. Verified with the downloaded
+  `rage italic.ttf` (family **Rage Italic**): the designer's folder loads it, the `mimenu` form shows
+  it in the title and it is in the game folder. 7 new `DesignerFontsTests` (the path, the README,
+  the filter, the copy, the merge and the environment), **170 designer tests** green.
+- [x] **D1.26** Square variants for the controls that only had rounded boxes.
+  **Done on 2026-12-11.** **UiKit 0.8.0** adds a `Square` style (straight corners, radius 0) to
+  `UiButton`, `UiCard`, `UiInput`, `UiComboBox`, `UiStepper`, `UiAccordion`, `UiToolTip`,
+  `UiProgress`, `UiSlider` and `UiRadioGroup`, mirroring each one's base style; `UiBadge.Square`
+  changes from radius 3 to 0. The controls that already had a straight variant (`UiList.Plain`,
+  `UiTabs.Underline`, `UiToggle.Check`, `UiTitleBar`, `UiDivider`, ...) are unchanged. The gallery
+  picks the new values up from the enums. The kit was rebuilt and `deploy.ps1` left 0.8.0
+  (154,112 bytes, SHA-256 `FCF1BD70FD15…`) in `mimenu`, `UiKitDemo` and the game.
 
 ### 8.7 Closure criterion
 

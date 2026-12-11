@@ -64,11 +64,24 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   the designer is open (it failed with `MSB3026`/`MSB3027`, "being used by another process"); the
   session keeps the copy it loaded, so designing a new build still needs a restart. 162 designer
   tests.
+- **GTABridge Designer 0.2.2 — private fonts that are not installed.** The designer has its own
+  folder, **`%APPDATA%\GTABridge\Designer\Fonts`** (`GTABRIDGE_DESIGNER_FONTS` overrides it), and
+  **File > Fonts folder...** creates it, opens it in Explorer and writes a `README.txt`. The folder
+  is added to `GTABRIDGE_FONTS` before the form constructor runs and its `.ttf`/`.otf`/`.ttc` files
+  are copied to `<project output>\Fonts` on every build, so the canvas and the preview draw the
+  private font and `dotnet build -t:Deploy` leaves it in `<game>\GTABridge\Fonts`. Verified with a
+  downloaded `Rage Italic` and the `mimenu` form; 7 new tests.
+- **UiKit 0.8.0 — `Square` variants.** The controls that only had rounded boxes (`UiButton`,
+  `UiCard`, `UiInput`, `UiComboBox`, `UiStepper`, `UiAccordion`, `UiToolTip`, `UiProgress`,
+  `UiSlider` and `UiRadioGroup`) get a `Square` style with straight corners; `UiBadge.Square` is
+  truly square now. The controls that already had a straight variant are unchanged.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 
 ### Fixed
 
+- **`UiBadge.Square` still had rounded corners.** The style named `Square` drew a 3 px radius; it
+  now uses 0, like the new `Square` variants of the other controls. **UiKit 0.8.0.**
 - **The designer did not save the form's size.** `ClientSize` is `[Browsable(false)]` on `Control`,
   so `DesignerSnapshot` skipped it; the save path writes `ClientSize` for the root (not `Size`), so
   a form resized in the canvas was saved without its new size and reopened at the old one. It is

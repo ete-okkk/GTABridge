@@ -14,8 +14,8 @@
     <AssemblyName>GTABridge.Designer.Core</AssemblyName>
     <RootNamespace>GTABridge.Designer.Core</RootNamespace>
     <!-- Independent of the SDK version, like Studio (see the host project for AssemblyVersion). -->
-    <Version>0.2.1</Version>
-    <AssemblyVersion>0.2.1.0</AssemblyVersion>
+    <Version>0.2.2</Version>
+    <AssemblyVersion>0.2.2.0</AssemblyVersion>
     <!-- Directory.Build.props sets FileVersion from the SDK Version (1.0.6) before this file. -->
     <FileVersion>$(AssemblyVersion)</FileVersion>
     <GTABridgeDeploy>false</GTABridgeDeploy>
