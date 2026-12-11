@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.1 (D1.0–D1.10).** The command line, the window, the project host, the design
+> **Status: 0.1.2 (D1.0–D1.10).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -89,7 +89,8 @@ no console to write to. Errors exit with code `2`.
 Studio. **Repack after changing the designer**: the zip is a snapshot, so a copy packed before a
 feature landed keeps the old behaviour even though the sources are current. The title bar shows the
 version and the preview status says `interactive, handlers run` when the build is the one that
-runs the form, which is how an old `0.1.0` zip (read-only preview) is told apart from `0.1.1`.
+runs the form, which is how an old `0.1.0` zip (read-only preview) and the `0.1.1` that still
+failed to save after deleting a container are told apart from `0.1.2`.
 
 Studio's **Design** button opens this tool on the selected project:
 
@@ -288,8 +289,9 @@ what a pure layout check needs. The option applies at once to the visible previe
 throws a managed exception, the window reports it and the designer keeps running; a native access
 violation (a game address that is not mapped here) cannot be caught, which is why the option
 exists. The status bar states `interactive, handlers run` (or `read-only, handlers off`); if that
-text is missing, the running copy is older than **0.1.1** and its preview is the old read-only one,
-so extract the current `GTABridge.Designer-0.1.1.zip`.
+text is missing, the running copy is older than **0.1.1** and its preview is the old read-only one.
+Use **0.1.2 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
+a container (`Two edits overlap`).
 
 If the constructor is not design-safe, `DesignerPreview.Load` catches the exception, keeps it in
 `Error` and returns `false`: the window shows the reason and keeps the design canvas. When the
@@ -308,7 +310,9 @@ file with CodeDom would also rewrite it whole. The save path therefore does two 
    - a renamed control renames its field, its `this.old` references and its `// name` header;
    - a control added from the toolbox gets its field, creation statement, `// name` block and
      `Controls.Add`;
-   - a removed control loses the same four pieces;
+   - a removed control loses the same four pieces (deleting a container also removes its
+     children's fields, blocks and `Controls.Add` lines, and each line is removed once: a child's
+     `Controls.Add` is also a statement of its parent, so walking both used to record it twice);
    - a z-order change rewrites the `Controls.Add` lines of the parent in the new order.
 
 Controls are paired by identity first and by name and type second, so a control that undo restored
@@ -331,7 +335,7 @@ Numbers use the invariant culture: a Spanish machine writes `1.5F`, not `1,5F`.
 `DesignerNameCreationService` gives a control created from the toolbox a name (`uiButton1`,
 `button1`, …); the design surface loaded from a type does not provide one.
 
-Limits of 0.1.1: images, icons, cursors and other resources are not written (they need a `.resx`,
+Limits of 0.1.2: images, icons, cursors and other resources are not written (they need a `.resx`,
 which comes later). Undoing an add removes the control from the form but keeps the instance in the
 design container until the session ends, so redo can put the same instance back.
 

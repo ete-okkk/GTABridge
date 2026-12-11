@@ -6,8 +6,9 @@
 >
 > **Last updated:** 2026-12-10. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
 > 158 Studio and 109 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.1.1** with the interactive preview).
-> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.1), a 32-bit design host for
+> designer ships from the next release, now **0.1.2** with the interactive preview and the
+> container-delete fix).
+> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.2), a 32-bit design host for
 > GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
@@ -63,9 +64,9 @@
 > save, added page management (verbs, `TabPages` dialog, two default pages) and made the preview
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **109 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.1.1**: the `0.1.0` artifact was packed just
-> before the interactive preview, so it kept the read-only one. The remaining work is §9
-> (publication and community).
+> `pack-designer.ps1` ships the x86 zip, now **0.1.2**: the `0.1.0` artifact was packed just
+> before the interactive preview, so it kept the read-only one, and `0.1.1` still failed to save
+> after deleting a container. The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -388,7 +389,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.1) - closed (D1.0-D1.13, 2026-12-10)
+## ▶ 8. GTABridge Designer (0.1.2) - closed (D1.0-D1.14, 2026-12-10)
 
 ### 8.1 Goal
 
@@ -405,7 +406,7 @@ instance:
 6. **Live preview** of the real form outside the game (the game is not needed to design).
 7. **Studio integration**: a *Design* button that opens the designer with the project and the form.
 
-Out of scope for 0.1.1: GTA III/SA, `.resx` with images, inherited forms and a code editor.
+Out of scope for 0.1.2: GTA III/SA, `.resx` with images, inherited forms and a code editor.
 
 ### 8.2 Why — diagnosis of the current designer (UiTools)
 
@@ -689,6 +690,19 @@ A form/kit is designable when:
   (`interactive, handlers run`) tell the two builds apart. Verified with the packaged exe on
   `MENUTEST`: `F5` showed the interactive status, a click switched to *Settings* (`label2`) and the
   toggle went from checked to unchecked. 109 designer tests and 158 Studio tests stay green.
+
+- [x] **D1.14** Save after deleting a container: one removal per line.
+  **Done on 2026-12-10.** Deleting `MENUTEST`'s `UiTabControl` failed to save with
+  `Two edits overlap at offset 2769`, which is exactly the
+  `this.uiTabControl1.Controls.Add(this.uiTabPage1);` line. That line is a statement of the tab
+  control and the page's own `Controls.Add`, so `RemoveComponent` recorded the removal twice and
+  `DesignerSource.Apply` rejected the overlap. `RemoveComponent` now receives the set of lines
+  already removed and removes each one once, so deleting a container also deletes its pages and
+  their controls without touching the rest of the file. Covered by a synthetic container test and
+  by the gated real-form test that deletes `MENUTEST`'s `UiTabControl`, saves a copy and checks
+  that the pages are gone while the title bar stays. 111 designer tests and 158 Studio tests stay
+  green; the packaged designer is repacked as **0.1.2**, because the `0.1.1` zip was already
+  downloadable and still had the overlap.
 
 ### 8.7 Closure criterion
 

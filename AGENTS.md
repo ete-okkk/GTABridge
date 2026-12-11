@@ -149,7 +149,10 @@ and its methods call the binary's functions.
   zip: the `0.1.0` artifact was packed seconds before the interactive preview landed, so whoever
   downloaded it got the old read-only preview (the form painted, but tabs and toggles did
   nothing). The title bar and the status bar (`interactive, handlers run`) now tell the builds
-  apart. Next: §9 (publication and community).
+  apart. **0.1.2 fixes Save after deleting a container:** a page's `Controls.Add` line belongs to
+  the tab control and to the page, so it was recorded twice and the save failed with
+  `Two edits overlap at offset 2769`; each line is removed once now, and the gated test deletes
+  `MENUTEST`'s `UiTabControl` and saves a copy. Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs
@@ -288,7 +291,7 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.3.1: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.1.1: x86 net48 design host (Core + WinForms GUI + tests)
+tools/Designer/           ← GTABridge Designer 0.1.2: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target

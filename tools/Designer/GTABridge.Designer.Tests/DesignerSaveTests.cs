@@ -1,6 +1,9 @@
 using System;
+using System.ComponentModel.Design;
 using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 using GTABridge.Designer.Core;
 using Xunit;
@@ -51,6 +54,57 @@ namespace GTABridge.Designer.Tests
             "\n" +
             "        private System.Windows.Forms.Button ok;\n" +
             "        private System.Windows.Forms.Label caption;\n" +
+            "    }\n" +
+            "}\n";
+
+        private const string ContainerSample =
+            "namespace Sample\n" +
+            "{\n" +
+            "    partial class SampleForm\n" +
+            "    {\n" +
+            "        private void InitializeComponent()\n" +
+            "        {\n" +
+            "            this.panel = new System.Windows.Forms.Panel();\n" +
+            "            this.panel.SuspendLayout();\n" +
+            "            this.inner = new System.Windows.Forms.Label();\n" +
+            "            this.ok = new System.Windows.Forms.Button();\n" +
+            "            this.SuspendLayout();\n" +
+            "            //\n" +
+            "            // panel\n" +
+            "            //\n" +
+            "            this.panel.Name = \"panel\";\n" +
+            "            this.panel.Controls.Add(this.inner);\n" +
+            "            this.panel.ResumeLayout(false);\n" +
+            "            //\n" +
+            "            // inner\n" +
+            "            //\n" +
+            "            this.inner.Location = new System.Drawing.Point(6, 6);\n" +
+            "            this.inner.Name = \"inner\";\n" +
+            "            this.inner.Size = new System.Drawing.Size(100, 23);\n" +
+            "            this.inner.TabIndex = 0;\n" +
+            "            this.inner.Text = \"Inner\";\n" +
+            "            //\n" +
+            "            // ok\n" +
+            "            //\n" +
+            "            this.ok.Location = new System.Drawing.Point(12, 12);\n" +
+            "            this.ok.Name = \"ok\";\n" +
+            "            this.ok.Size = new System.Drawing.Size(75, 23);\n" +
+            "            this.ok.TabIndex = 1;\n" +
+            "            this.ok.Text = \"OK\";\n" +
+            "            //\n" +
+            "            // SampleForm\n" +
+            "            //\n" +
+            "            this.ClientSize = new System.Drawing.Size(320, 200);\n" +
+            "            this.Controls.Add(this.panel);\n" +
+            "            this.Controls.Add(this.ok);\n" +
+            "            this.Name = \"SampleForm\";\n" +
+            "            this.Text = \"Sample\";\n" +
+            "            this.ResumeLayout(false);\n" +
+            "        }\n" +
+            "\n" +
+            "        private System.Windows.Forms.Panel panel;\n" +
+            "        private System.Windows.Forms.Label inner;\n" +
+            "        private System.Windows.Forms.Button ok;\n" +
             "    }\n" +
             "}\n";
 
@@ -163,6 +217,88 @@ namespace GTABridge.Designer.Tests
 
                 Assert.DoesNotContain("caption", updated);
                 Assert.DoesNotContain("this.Controls.Add(this.caption);", updated);
+            }
+        }
+
+        [Fact]
+        public void RemovedContainer_RemovesItsChildrenWithoutOverlappingEdits()
+        {
+            // Deleting a UiTabControl also deletes its pages and their controls. The page's
+            // this.tabs.Controls.Add(this.page) line belongs to the tab control's statements and to
+            // the page's own Controls.Add, so it used to be recorded twice and the save failed with
+            // "Two edits overlap at offset ..." (MENUTEST, 2026-12-10).
+            using (Form form = CreateContainerForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Panel panel = form.Controls.OfType<Panel>().Single();
+                form.Controls.Remove(panel);
+
+                string updated = DesignerWriter.Write(form, before, ContainerSample);
+
+                Assert.DoesNotContain("panel", updated);
+                Assert.DoesNotContain("inner", updated);
+                Assert.Contains("this.ok.Text = \"OK\";", updated);
+                Assert.Contains("this.Controls.Add(this.ok);", updated);
+            }
+        }
+
+        [Fact]
+        public void Save_RealForm_DeletingAContainer_RemovesItsWholeSubtree()
+        {
+            // Machine-specific check: set GTABRIDGE_DESIGNER_PROJECT to the mod's .csproj. It was
+            // MENUTEST that exposed the overlap: deleting its UiTabControl also deletes the pages.
+            string project = Environment.GetEnvironmentVariable("GTABRIDGE_DESIGNER_PROJECT");
+            if (string.IsNullOrWhiteSpace(project))
+                return;
+
+            ProjectOutput output = new ProjectHost().Build(project, "Debug");
+            string directory = Path.GetDirectoryName(Path.GetFullPath(project));
+            string formPath = Directory.GetFiles(directory, "*.Designer.cs").FirstOrDefault();
+            Assert.NotNull(formPath);
+
+            string tempDirectory = Path.Combine(Path.GetTempPath(), "gtabridge-designer-save");
+            Directory.CreateDirectory(tempDirectory);
+            string tempPath = Path.Combine(tempDirectory, "deleted-" + Path.GetFileName(formPath));
+            File.Copy(formPath, tempPath, true);
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(output.TargetPath);
+                Type formType = assembly.GetTypes().First(type =>
+                    typeof(Form).IsAssignableFrom(type) && !type.IsAbstract && type.IsPublic);
+
+                OnSta(() =>
+                {
+                    using (DesignHost host = new DesignHost())
+                    {
+                        bool loaded = host.Load(formType);
+                        Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        Control root = host.RootComponent as Control;
+                        Control container = FindContainer(root);
+                        if (container == null)
+                            return;
+
+                        string name = container.Name;
+                        string sibling = root.Controls.Cast<Control>()
+                            .Where(control => control != container && !string.IsNullOrEmpty(control.Name))
+                            .Select(control => control.Name)
+                            .FirstOrDefault();
+
+                        host.Selection.SetSelectedComponents(new object[] { container });
+                        Assert.True(host.Commands.Invoke(StandardCommands.Delete));
+
+                        host.Save(tempPath);
+
+                        string saved = File.ReadAllText(tempPath);
+                        Assert.DoesNotContain(name, saved);
+                        Assert.DoesNotContain("UiTabPage", saved);
+                        Assert.Contains("void InitializeComponent()", saved);
+                        if (sibling != null)
+                            Assert.Contains("this." + sibling, saved);
+                    }
+                });
             }
         }
 
@@ -291,6 +427,75 @@ namespace GTABridge.Designer.Tests
                 Assert.Equal(once, twice);
                 Assert.Equal(1, CountOccurrences(twice, "private System.Windows.Forms.Button extra;"));
             }
+        }
+
+        private static void OnSta(Action action)
+        {
+            StaThread.Run(action);
+        }
+
+        private static Control FindContainer(Control root)
+        {
+            Control tabs = FindByTypeName(root, "UiTabControl");
+            return tabs != null && tabs.Controls.Count > 1 ? tabs : null;
+        }
+
+        private static Control FindByTypeName(Control root, string typeName)
+        {
+            if (root == null)
+                return null;
+
+            foreach (Control child in root.Controls)
+            {
+                if (string.Equals(child.GetType().Name, typeName, StringComparison.Ordinal))
+                    return child;
+
+                Control nested = FindByTypeName(child, typeName);
+                if (nested != null)
+                    return nested;
+            }
+
+            return null;
+        }
+
+        private static Form CreateContainerForm()
+        {
+            Form form = new Form
+            {
+                Name = "SampleForm",
+                Text = "Sample",
+                ClientSize = new Size(320, 200)
+            };
+
+            Panel panel = new Panel
+            {
+                Name = "panel",
+                Location = new Point(12, 12),
+                Size = new Size(160, 120)
+            };
+
+            Label inner = new Label
+            {
+                Name = "inner",
+                Text = "Inner",
+                Location = new Point(6, 6),
+                Size = new Size(100, 23),
+                TabIndex = 0
+            };
+            panel.Controls.Add(inner);
+            form.Controls.Add(panel);
+
+            Button ok = new Button
+            {
+                Name = "ok",
+                Text = "OK",
+                Location = new Point(12, 140),
+                Size = new Size(75, 23),
+                TabIndex = 1
+            };
+            form.Controls.Add(ok);
+
+            return form;
         }
 
         private static Form CreateForm()

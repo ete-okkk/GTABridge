@@ -65,11 +65,14 @@ namespace GTABridge.Designer.Core
                 StringComparer.Ordinal);
             DesignerSource source = DesignerSource.Parse(text, after.RootName, names);
 
-            // Removed controls: their field, creation, block and Controls.Add go away.
+            // Removed controls: their field, creation, block and Controls.Add go away. A line can
+            // belong to two removed controls (a child's Controls.Add is also a statement of its
+            // parent), so a line is removed once.
+            HashSet<int> removedLines = new HashSet<int>();
             foreach (DesignerComponent component in before.Components)
             {
                 if (!matchedBefore.Contains(component.Component) && !component.IsRoot)
-                    RemoveComponent(source, component);
+                    RemoveComponent(source, component, removedLines);
             }
 
             // Changed properties on controls that are still there.
@@ -496,20 +499,31 @@ namespace GTABridge.Designer.Core
             source.Insert(position, line);
         }
 
-        private static void RemoveComponent(DesignerSource source, DesignerComponent component)
+        private static void RemoveComponent(DesignerSource source, DesignerComponent component,
+            HashSet<int> removedLines)
         {
             DesignerField field = source.FindField(component.Name);
             if (field != null)
-                source.Remove(field.LineStart, field.LineEnd - field.LineStart);
+                RemoveLine(source, removedLines, field.LineStart, field.LineEnd);
 
             foreach (DesignerStatement header in source.FindCommentHeader(component.Name).ToList())
-                source.Remove(header.LineStart, header.LineEnd - header.LineStart);
+                RemoveLine(source, removedLines, header.LineStart, header.LineEnd);
 
             foreach (DesignerStatement statement in source.StatementsFor(component.Name).ToList())
-                source.Remove(statement.LineStart, statement.LineEnd - statement.LineStart);
+                RemoveLine(source, removedLines, statement.LineStart, statement.LineEnd);
 
             foreach (DesignerStatement add in source.FindControlsAdd(component.Name).ToList())
-                source.Remove(add.LineStart, add.LineEnd - add.LineStart);
+                RemoveLine(source, removedLines, add.LineStart, add.LineEnd);
+        }
+
+        private static void RemoveLine(DesignerSource source, HashSet<int> removedLines, int start,
+            int end)
+        {
+            // Deleting a container and its children walks the child's Controls.Add twice: once as
+            // the parent's statement and once as the child's add line. Applying the same removal
+            // twice used to fail with "Two edits overlap at offset ...".
+            if (removedLines.Add(start))
+                source.Remove(start, end - start);
         }
 
         private static bool ShouldWrite(DesignerComponent component, string name, object value)
