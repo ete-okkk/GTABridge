@@ -244,6 +244,19 @@ versión hay publicada sin depender de la caché:
 (Invoke-RestMethod https://api.nuget.org/v3-flatcontainer/gtabridge.vc/index.json).versions
 ```
 
+## Carpetas locales de entrega
+
+Fuera del repositorio se guardan siempre las últimas builds, para no tener que buscarlas en
+`artifacts\` ni en un release antiguo (regla desde el 2026-12-11, ver `AGENTS.md`):
+
+- `C:\Users\ete\Documents\GTABridge\GTABridge-Setup\`: `GTABridge.Studio-<ver>.zip` y
+  `GTABridge.Designer-<ver>.zip`, solo la versión actual, con un `README.txt` que las lista.
+- `C:\Users\ete\Documents\GTABridge\artifacts\`: `GTABridge.VC.<ver>.nupkg` y
+  `GTABridge.VC.Templates.<ver>.nupkg`, solo la versión actual.
+
+Se copian desde `artifacts\` del repositorio después de `pack-studio.ps1`, `pack-designer.ps1` o
+`pack.ps1`, comprobando antes la versión del exe dentro del zip y el SHA-256 de los `.nupkg`.
+
 ## Si algo sale mal
 
 - NuGet **no permite borrar** una versión: se **deslista** (ver el procedimiento de arriba) y se

@@ -364,6 +364,23 @@ node docs\web\tools\gen-api.js                    # regenerates the API referenc
 - `docs/web/content/api-data.js` is **generated and not committed**; `docs/web/api.json` is (it is
   the snapshot against which CI checks that the API is up to date).
 
+## Deliverables on this machine (mandatory from 2026-12-11)
+
+Every **big update or finished milestone** ends by refreshing these two folders. They live
+**outside the repo**, are never committed and are not published:
+
+- `C:\Users\ete\Documents\GTABridge\GTABridge-Setup\`: the newest packed **Studio** and **Designer**
+  (`GTABridge.Studio-<ver>.zip`, `GTABridge.Designer-<ver>.zip`). Only the current version stays:
+  the previous zip is replaced, not accumulated. `README.txt` lists the versions and the date.
+- `C:\Users\ete\Documents\GTABridge\artifacts\`: the newest **NuGet** packages
+  (`GTABridge.VC.<ver>.nupkg` and `GTABridge.VC.Templates.<ver>.nupkg`), same rule (current version
+  only).
+
+The source is the repo's `artifacts\` (`pack-studio.ps1`, `pack-designer.ps1`, `pack.ps1`). Copy from
+there and verify before copying: `GTABridge.Studio.exe`/`GTABridge.Designer.exe` `FileVersion` inside
+the zip and the nupkgs by SHA-256. Never hand-edit a zip or a nupkg, and report the copied versions
+in the answer.
+
 ## Git, branches and worktrees (mandatory)
 
 > A stale worktree produced a false verification on 2026-12-05: the checkout was 9 commits behind
