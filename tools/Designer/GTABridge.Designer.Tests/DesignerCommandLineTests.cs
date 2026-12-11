@@ -118,9 +118,76 @@ namespace GTABridge.Designer.Tests
         {
             Assert.Contains("--project", DesignerCommandLine.HelpText);
             Assert.Contains("--form", DesignerCommandLine.HelpText);
+            Assert.Contains("--new-form", DesignerCommandLine.HelpText);
+            Assert.Contains("--folder", DesignerCommandLine.HelpText);
             Assert.Contains("--configuration", DesignerCommandLine.HelpText);
             Assert.Contains("--help", DesignerCommandLine.HelpText);
             Assert.Contains("--version", DesignerCommandLine.HelpText);
+        }
+
+        [Fact]
+        public void NewForm_ReadsTheNameAndTheFolder()
+        {
+            DesignerOptions options = DesignerCommandLine.Parse(new[]
+            {
+                "--project", @"C:\mods\mimenu\mimenu.csproj",
+                "--new-form", "MenuForm",
+                "--folder", @"C:\mods\mimenu\Menus"
+            });
+
+            Assert.Equal("MenuForm", options.NewFormName);
+            Assert.Equal(@"C:\mods\mimenu\Menus", options.NewFormFolder);
+            Assert.True(options.HasNewForm);
+            Assert.False(options.HasTarget);
+        }
+
+        [Fact]
+        public void NewForm_DefaultsTheFolderToTheProjectOne()
+        {
+            DesignerOptions options = DesignerCommandLine.Parse(
+                new[] { "--project", "mimenu.csproj", "--new-form", "MenuForm" });
+
+            Assert.Null(options.NewFormFolder);
+            Assert.True(options.HasNewForm);
+        }
+
+        [Fact]
+        public void NewFormWithoutProject_IsRejected()
+        {
+            DesignerException error = Assert.Throws<DesignerException>(
+                () => DesignerCommandLine.Parse(new[] { "--new-form", "MenuForm" }));
+
+            Assert.Contains("--project", error.Message);
+        }
+
+        [Fact]
+        public void NewFormAndForm_AreExclusive()
+        {
+            Assert.Throws<DesignerException>(() => DesignerCommandLine.Parse(new[]
+            {
+                "--project", "mimenu.csproj",
+                "--new-form", "MenuForm",
+                "--form", "Main.Designer.cs"
+            }));
+        }
+
+        [Fact]
+        public void FolderWithoutNewForm_IsRejected()
+        {
+            DesignerException error = Assert.Throws<DesignerException>(
+                () => DesignerCommandLine.Parse(new[] { "--project", "mimenu.csproj", "--folder", "Menus" }));
+
+            Assert.Contains("--new-form", error.Message);
+        }
+
+        [Theory]
+        [InlineData("1Form")]
+        [InlineData("Menu Form")]
+        [InlineData("class")]
+        public void NewFormWithAnInvalidName_IsRejected(string name)
+        {
+            Assert.Throws<DesignerException>(() => DesignerCommandLine.Parse(
+                new[] { "--project", "mimenu.csproj", "--new-form", name }));
         }
     }
 }

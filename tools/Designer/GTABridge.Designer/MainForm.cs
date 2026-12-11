@@ -43,6 +43,7 @@ namespace GTABridge.Designer
         private Exception _eventWiringError;
 
         private Button _openButton;
+        private Button _newFormButton;
         private Button _buildButton;
         private Button _saveButton;
         private Button _previewButton;
@@ -102,27 +103,31 @@ namespace GTABridge.Designer
             _openButton = new Button { Text = "Open...", Location = new Point(8, 8), Size = new Size(84, 28) };
             _openButton.Click += Open_Click;
 
-            _buildButton = new Button { Text = "Build", Location = new Point(100, 8), Size = new Size(84, 28) };
+            _newFormButton = new Button { Text = "New form", Location = new Point(100, 8), Size = new Size(84, 28) };
+            _newFormButton.Click += NewForm_Click;
+
+            _buildButton = new Button { Text = "Build", Location = new Point(192, 8), Size = new Size(84, 28) };
             _buildButton.Click += Build_Click;
 
-            _saveButton = new Button { Text = "Save", Location = new Point(192, 8), Size = new Size(84, 28), Enabled = false };
+            _saveButton = new Button { Text = "Save", Location = new Point(284, 8), Size = new Size(84, 28), Enabled = false };
             _saveButton.Click += Save_Click;
 
-            _previewButton = new Button { Text = "Preview", Location = new Point(284, 8), Size = new Size(84, 28), Enabled = false };
+            _previewButton = new Button { Text = "Preview", Location = new Point(376, 8), Size = new Size(84, 28), Enabled = false };
             _previewButton.Click += Preview_Click;
 
             _targetLabel = new Label
             {
                 AutoSize = false,
                 AutoEllipsis = true,
-                Location = new Point(380, 13),
-                Size = new Size(688, 18),
+                Location = new Point(468, 13),
+                Size = new Size(600, 18),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ForeColor = Color.FromArgb(80, 80, 80),
                 Text = _options.HasTarget ? _options.ProjectPath : "No project: use Open... or --project/--form."
             };
 
             toolbar.Controls.Add(_openButton);
+            toolbar.Controls.Add(_newFormButton);
             toolbar.Controls.Add(_buildButton);
             toolbar.Controls.Add(_saveButton);
             toolbar.Controls.Add(_previewButton);
@@ -239,6 +244,9 @@ namespace GTABridge.Designer
             };
 
             ToolStripMenuItem file = new ToolStripMenuItem("&File");
+            file.DropDownItems.Add(TextItem("New form...", Keys.Control | Keys.N, NewForm_Click));
+            file.DropDownItems.Add(TextItem("Open...", Keys.Control | Keys.O, Open_Click));
+            file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(TextItem("Save", Keys.Control | Keys.S, Save_Click));
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(TextItem("Settings...", Keys.Control | Keys.Oemcomma, Settings_Click));
@@ -651,8 +659,29 @@ namespace GTABridge.Designer
             UpdateButtons();
             UpdateCommandStates();
 
-            if (_options.HasTarget)
+            if (_options.HasNewForm)
+                CreateInitialForm();
+            else if (_options.HasTarget)
                 StartBuild();
+        }
+
+        /// <summary>
+        /// <c>--new-form</c>: writes the pair before the first build, so opening it is the same as
+        /// opening any other designer file.
+        /// </summary>
+        private void CreateInitialForm()
+        {
+            try
+            {
+                FormScaffoldResult result = DesignerFormScaffold.Create(
+                    _options.ProjectPath, _options.NewFormFolder, _options.NewFormName);
+                SetTarget(result.ProjectPath, result.DesignerPath);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Could not create the form.");
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -715,6 +744,45 @@ namespace GTABridge.Designer
             {
                 _resolver.Dispose();
                 _resolver = null;
+            }
+        }
+
+        private void NewForm_Click(object sender, EventArgs e)
+        {
+            if (_building)
+                return;
+
+            using (NewFormForm dialog = new NewFormForm(_projectPath))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                try
+                {
+                    FormScaffoldResult result = DesignerFormScaffold.Create(
+                        dialog.ProjectPath, dialog.Directory, dialog.FormName);
+
+                    if (_designHost != null)
+                    {
+                        // Assemblies cannot be unloaded, so this window keeps designing the form
+                        // it already has. The pair is on disk and opens in the next session.
+                        MessageBox.Show(this,
+                            "Created:" + Environment.NewLine + result.CodePath + Environment.NewLine +
+                            result.DesignerPath + Environment.NewLine + Environment.NewLine +
+                            "This window is already designing " + Path.GetFileName(_formPath) +
+                            ". Restart the designer to open the new form.",
+                            ProgramInfo.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    SetTarget(result.ProjectPath, result.DesignerPath);
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Could not create the form.");
+                    MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
@@ -1424,6 +1492,7 @@ namespace GTABridge.Designer
             bool hasTarget = !string.IsNullOrEmpty(_projectPath) && !string.IsNullOrEmpty(_formPath);
             _buildButton.Enabled = hasTarget && !_building;
             _openButton.Enabled = !_building;
+            _newFormButton.Enabled = !_building;
             _saveButton.Enabled = _designHost != null && !_building;
             _previewButton.Enabled = _designHost != null && !_building && !_designHost.IsFallback;
             if (!_previewMode)

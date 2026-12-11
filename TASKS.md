@@ -4,12 +4,12 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-10. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 128 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.1.4** with the interactive preview, the
-> container-delete fix, a settings dialog and the first-save format fix).
-> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.4), a 32-bit design host for
-> GTABridge forms. **D1.0-D1.18 done** (skeleton, project host, design surface, property grid, save
+> **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
+> 158 Studio and 158 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.2.0**, with **New form**, the interactive preview,
+> the container-delete fix, a settings dialog and the first-save format fix).
+> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
+> GTABridge forms. **D1.0-D1.19 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
 > four new controls and shape-based styles; **UiKit 0.3.0** adds per-control colors and at least
@@ -67,11 +67,13 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **128 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.1.4**: the `0.1.0` artifact was packed just
+> them. **158 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.2.0**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
-> `Ctrl+,`) and `0.1.4` fixes the format of the first save on a form without fields. The remaining work is §9 (publication and community).
+> `Ctrl+,`), `0.1.4` fixes the format of the first save on a form without fields and **0.2.0**
+> writes a new form (`<Name>.cs` + `<Name>.Designer.cs`) from the window or with `--new-form`.
+> The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -394,7 +396,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.4) - closed (D1.0-D1.18, 2026-12-10)
+## ▶ 8. GTABridge Designer (0.2.0) - closed (D1.0-D1.19, 2026-12-11)
 
 ### 8.1 Goal
 
@@ -402,7 +404,8 @@ A **design host for GTABridge forms** that works out of the box with a plugin (x
 the `UiKit` controls, without hiding assemblies, without choosing `bin` and without a single
 instance:
 
-1. **Open** any `*.Designer.cs` of a plugin (or of a standalone WinForms test project).
+1. **Open** any `*.Designer.cs` of a plugin (or of a standalone WinForms test project), or create
+   it from scratch (`File > New form...` / `--new-form`: `<Name>.cs` + `<Name>.Designer.cs`).
 2. **Toolbox** with `UiKit` (18 controls in 0.5.0) and `System.Windows.Forms`, always populated.
 3. **Edit**: select, move, resize, snap lines, z-order, align, undo/redo and clipboard.
 4. **Properties**: `Style` enums, `Items` with the string collection editor and the events tab.
@@ -411,7 +414,7 @@ instance:
 6. **Live preview** of the real form outside the game (the game is not needed to design).
 7. **Studio integration**: a *Design* button that opens the designer with the project and the form.
 
-Out of scope for 0.1.4: GTA III/SA, `.resx` with images, inherited forms and a code editor.
+Out of scope for 0.2.0: GTA III/SA, `.resx` with images, inherited forms and a code editor.
 
 ### 8.2 Why — diagnosis of the current designer (UiTools)
 
@@ -774,6 +777,22 @@ A form/kit is designable when:
   `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` test locks the exact output and
   **128 designer tests** stay green (with and without `GTABRIDGE_DESIGNER_PROJECT`); the zip is
   repacked as **0.1.4**.
+
+- [x] **D1.19** New form from the designer: `<Name>.cs` + `<Name>.Designer.cs`.
+  **Done on 2026-12-11.** Creating a menu by hand failed because the two files have to live inside
+  the project folder and follow the Visual Studio template, so the designer now writes them:
+  **File > New form...** (`Ctrl+N`), a toolbar button and `--project <csproj> --new-form <Name>
+  [--folder <dir>]`. `DesignerFormScaffold` (Core) validates the class name (identifier, no keyword,
+  no device name), refuses an existing file and a folder outside the project, derives the namespace
+  from `RootNamespace` plus the folders, and writes UTF-8 without BOM / CRLF with the WinForms
+  defaults (`AutoScaleDimensions`, `AutoScaleMode`, `ClientSize` 300×300, `Name`, `Text`,
+  `components`, `Dispose`, empty fields block). After creating it the project is built and the form
+  is opened, so the toolbox, Save and Preview work at once; with another form already loaded the
+  pair is written and the window asks for a restart (assemblies cannot be unloaded). Verified with
+  `C:\Users\ete\Documents\GTABridge\mimenu` (template project, empty `Menus` folder): the GUI dialog
+  created `Menus\MenuForm` and a second form, both built and loaded on the canvas
+  (`mimenu.Menus.MenuForm · 0 controls`), and `DesignerFormScaffoldTests` compile the pair, load it
+  on a `DesignSurface`, add a button, save and compile the result again. **158 designer tests.**
 
 ### 8.7 Closure criterion
 

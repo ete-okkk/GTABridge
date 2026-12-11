@@ -15,12 +15,17 @@ namespace GTABridge.Designer.Core
             "Usage:\r\n" +
             "  GTABridge.Designer.exe [--project <path.csproj>] [--form <path.Designer.cs>]\r\n" +
             "                         [--configuration <Debug|Release>]\r\n" +
+            "  GTABridge.Designer.exe --project <path.csproj> --new-form <Name> [--folder <dir>]\r\n" +
+            "                         [--configuration <Debug|Release>]\r\n" +
             "  GTABridge.Designer.exe --help\r\n" +
             "  GTABridge.Designer.exe --version\r\n" +
             "\r\n" +
             "Options:\r\n" +
             "  --project        Plugin or test project to build and design against.\r\n" +
             "  --form           Designer file to open (*.Designer.cs).\r\n" +
+            "  --new-form       Create <Name>.cs and <Name>.Designer.cs in the project and open it.\r\n" +
+            "  --folder         Folder for --new-form (inside the project folder); the project\r\n" +
+            "                   folder by default.\r\n" +
             "  --configuration  Build configuration (Debug or Release); overrides the saved setting.\r\n" +
             "  --help, -h, /?   Show this text.\r\n" +
             "  --version        Show the version.\r\n";
@@ -37,6 +42,8 @@ namespace GTABridge.Designer.Core
 
             string projectPath = null;
             string formPath = null;
+            string newFormName = null;
+            string newFormFolder = null;
             string configuration = "Debug";
             bool configurationSpecified = false;
 
@@ -67,6 +74,14 @@ namespace GTABridge.Designer.Core
                         formPath = TakeValue(args, ref i, arg);
                         break;
 
+                    case "--new-form":
+                        newFormName = TakeValue(args, ref i, arg);
+                        break;
+
+                    case "--folder":
+                        newFormFolder = TakeValue(args, ref i, arg);
+                        break;
+
                     case "--configuration":
                         configuration = NormalizeConfiguration(TakeValue(args, ref i, arg));
                         configurationSpecified = true;
@@ -83,7 +98,32 @@ namespace GTABridge.Designer.Core
                     "--form needs --project: the designer builds the project to resolve the form type." +
                     Environment.NewLine + Environment.NewLine + HelpText);
 
-            return DesignerOptions.ForDesign(projectPath, formPath, configuration, configurationSpecified);
+            if (newFormName != null)
+            {
+                if (projectPath == null)
+                    throw new DesignerException(
+                        "--new-form needs --project: the form is created inside that project." +
+                        Environment.NewLine + Environment.NewLine + HelpText);
+
+                if (formPath != null)
+                    throw new DesignerException(
+                        "--new-form and --form are exclusive: a new form is opened after it is created." +
+                        Environment.NewLine + Environment.NewLine + HelpText);
+
+                if (!DesignerFormScaffold.IsValidName(newFormName))
+                    throw new DesignerException(
+                        "'" + newFormName + "' is not a valid class name for a form: letters, digits " +
+                        "and underscores only, it cannot start with a digit and it cannot be a C# keyword." +
+                        Environment.NewLine + Environment.NewLine + HelpText);
+            }
+            else if (newFormFolder != null)
+            {
+                throw new DesignerException(
+                    "--folder needs --new-form." + Environment.NewLine + Environment.NewLine + HelpText);
+            }
+
+            return DesignerOptions.ForDesign(projectPath, formPath, configuration, configurationSpecified,
+                newFormName, newFormFolder);
         }
 
         private static string TakeValue(string[] args, ref int index, string name)

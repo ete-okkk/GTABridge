@@ -175,7 +175,13 @@ and its methods call the binary's functions.
   Silkscreen in a real form and in the designer. **0.1.4 fixes the first save on a form without
   fields**: creations no longer get a blank line each (they go at the first statement's line) and
   the fields are written above the class brace with its indentation; authoring the `MenuDemo`
-  example exposed it. **128 designer tests and 158 Studio tests green.**
+  example exposed it. **0.2.0 (2026-12-11) adds New form**: `File > New form...` (`Ctrl+N`), a
+  toolbar button and `--project <csproj> --new-form <Name> [--folder <dir>]` write `<Name>.cs` and
+  `<Name>.Designer.cs` (Visual Studio template: WinForms defaults, namespace from `RootNamespace`
+  plus the folders, UTF-8 without BOM, CRLF, empty fields block) inside the project, build and open
+  it, so a menu no longer starts with hand-written files; the folder must be inside the project
+  folder and `DesignerFormScaffold` says why. **158 designer tests and 158 Studio tests green.**
+  Verified with `mimenu` (GUI dialog and CLI, form loaded on the canvas).
   Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 160 tests), `pack-studio.ps1`, CI and the
@@ -318,8 +324,8 @@ GTABridge.Smoke/            ← in-game verification plugin (GTABRIDGE_SMOKE=1 o
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/frozen (outside .slnf; see docs/herramientas.md)
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
-tools/Studio/             ← GTABridge Studio 0.3.1: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.1.4: x86 net48 design host (Core + WinForms GUI + tests)
+tools/Studio/             ← GTABridge Studio 0.4.0: Core (net8) + WinForms GUI (net8-windows) + tests
+tools/Designer/           ← GTABridge Designer 0.2.0: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target

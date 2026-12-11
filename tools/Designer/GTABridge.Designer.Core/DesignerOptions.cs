@@ -21,13 +21,15 @@ namespace GTABridge.Designer.Core
     public sealed class DesignerOptions
     {
         private DesignerOptions(DesignerMode mode, string projectPath, string formPath, string configuration,
-            bool configurationSpecified)
+            bool configurationSpecified, string newFormName = null, string newFormFolder = null)
         {
             Mode = mode;
             ProjectPath = projectPath;
             FormPath = formPath;
             Configuration = configuration;
             ConfigurationSpecified = configurationSpecified;
+            NewFormName = newFormName;
+            NewFormFolder = newFormFolder;
         }
 
         /// <summary>What the process has to do.</summary>
@@ -57,11 +59,27 @@ namespace GTABridge.Designer.Core
             get { return ProjectPath != null && FormPath != null; }
         }
 
+        /// <summary>
+        /// Class name of a form to create before the project is built (<c>--new-form</c>), or
+        /// <c>null</c>. The designer writes the pair and opens it, so a new form needs no manual
+        /// file authoring.
+        /// </summary>
+        public string NewFormName { get; }
+
+        /// <summary>Folder for the new form, or <c>null</c> for the project folder.</summary>
+        public string NewFormFolder { get; }
+
+        /// <summary>Whether the session starts by creating a form.</summary>
+        public bool HasNewForm
+        {
+            get { return !string.IsNullOrEmpty(NewFormName); }
+        }
+
         internal static DesignerOptions ForDesign(string projectPath, string formPath, string configuration,
-            bool configurationSpecified)
+            bool configurationSpecified, string newFormName = null, string newFormFolder = null)
         {
             return new DesignerOptions(DesignerMode.Design, projectPath, formPath, configuration,
-                configurationSpecified);
+                configurationSpecified, newFormName, newFormFolder);
         }
 
         internal static DesignerOptions ForHelp()

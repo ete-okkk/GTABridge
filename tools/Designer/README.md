@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.4 (D1.0–D1.18).** The command line, the window, the project host, the design
+> **Status: 0.2.0 (D1.0–D1.19).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -33,7 +33,10 @@ of a generic designer.
 > **`TabPages`** dialog, and the preview keeps unnamed or repeated names apart (see
 > [Save](#save) and [Preview](#preview)). **0.1.4** fixes the format of the first save on a form
 > that had no controls yet: the controls are created without a blank line between each pair and
-> the fields are written above the class brace, with its indentation. The plan, the diagnosis of
+> the fields are written above the class brace, with its indentation. **0.2.0** adds **New form**:
+> the window writes `<Name>.cs` and `<Name>.Designer.cs` from a class name (the Visual Studio
+> template, ready to design and to compile), so a menu no longer starts with hand-written files; see
+> [New form](#new-form). The plan, the diagnosis of
 > the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
@@ -67,12 +70,17 @@ the SDK build does not depend on this tool.
 
 ```powershell
 tools\Designer\GTABridge.Designer\bin\Debug\GTABridge.Designer.exe --project <path.csproj> --form <path.Designer.cs>
+
+# From scratch: writes Menus\MenuForm.cs and Menus\MenuForm.Designer.cs and opens it.
+tools\Designer\GTABridge.Designer\bin\Debug\GTABridge.Designer.exe --project <path.csproj> --new-form MenuForm --folder <project>\Menus
 ```
 
 | Option | Meaning |
 |---|---|
 | `--project` | Plugin or test project to build and design against. |
 | `--form` | `*.Designer.cs` to open. Requires `--project`. |
+| `--new-form` | Creates `<Name>.cs` and `<Name>.Designer.cs` in the project and opens the new form. Requires `--project`. |
+| `--folder` | Folder for `--new-form` (inside the project folder); the project folder by default. |
 | `--configuration` | `Debug` (default) or `Release`, used by the project host. Overrides the saved setting. |
 | `--help`, `-h`, `/?` | Usage text. |
 | `--version` | Version. |
@@ -182,6 +190,48 @@ that same output folder while the designer is open, and stops on `Dispose`.
 
 If the form constructor is not design-safe (it touches `Player`, `Game` or a native address), the
 canvas falls back to a plain `Form` and the reason is shown; the process does not crash.
+
+## New form
+
+**File > New form...** (`Ctrl+N`) or the toolbar button asks for the project, the folder and the
+class name, and writes the pair Visual Studio writes:
+
+```
+<project>\Menus\MenuForm.cs
+<project>\Menus\MenuForm.Designer.cs
+```
+
+```csharp
+// MenuForm.cs
+public partial class MenuForm : Form
+{
+    public MenuForm()
+    {
+        InitializeComponent();
+    }
+}
+```
+
+The designer file carries the WinForms defaults (`AutoScaleDimensions`/`AutoScaleMode`,
+`ClientSize = 300×300`, `Name` and `Text` with the class name, `components`, `Dispose` and the
+`InitializeComponent` block). The namespace is the project's `RootNamespace` plus the folders
+between the project and the form (`Menus\Screens` → `mimenu.Menus.Screens`), the encoding is UTF-8
+without BOM and the line endings are CRLF, exactly what `DesignerWriter` keeps. The fields block is
+empty on purpose: the first control added from the toolbox is written by the same code that edits
+an existing form, and the tests compile the pair, load it on a `DesignSurface`, add a button,
+save and compile the result again.
+
+Rules the dialog enforces (and the error says which one failed):
+
+- the name is a C# class name: letters, digits and underscores, no leading digit, no keyword;
+- neither `<Name>.cs` nor `<Name>.Designer.cs` may exist already;
+- the folder must be **inside the project folder**: an SDK-style project compiles only the `.cs`
+  files under its own directory, so a form written outside it would not compile and the designer
+  would not find its type after the build. This is the step that a hand-made menu misses.
+
+After creating it the designer builds the project and opens the form, so **Save**, **Preview** and
+the toolbox work at once. A design session cannot swap its assembly, so if another form is already
+open the files are written and the window asks for a restart before opening the new one.
 
 ## Tab pages
 
@@ -316,9 +366,9 @@ throws a managed exception, the window reports it and the designer keeps running
 violation (a game address that is not mapped here) cannot be caught, which is why the option
 exists. The status bar states `interactive, handlers run` (or `read-only, handlers off`); if that
 text is missing, the running copy is older than **0.1.1** and its preview is the old read-only one.
-Use **0.1.4 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
-a container (`Two edits overlap`), the settings dialog arrived in `0.1.3`, and `0.1.4` fixes the
-format of the first save on an empty form.
+Use **0.2.0 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
+a container (`Two edits overlap`), the settings dialog arrived in `0.1.3`, `0.1.4` fixes the
+format of the first save on an empty form, and `0.2.0` adds **New form**.
 
 If the constructor is not design-safe, `DesignerPreview.Load` catches the exception, keeps it in
 `Error` and returns `false`: the window shows the reason and keeps the design canvas. When the
@@ -362,7 +412,7 @@ Numbers use the invariant culture: a Spanish machine writes `1.5F`, not `1,5F`.
 `DesignerNameCreationService` gives a control created from the toolbox a name (`uiButton1`,
 `button1`, …); the design surface loaded from a type does not provide one.
 
-Limits of 0.1.4: images, icons, cursors and other resources are not written (they need a `.resx`,
+Limits (0.2.0): images, icons, cursors and other resources are not written (they need a `.resx`,
 which comes later). Undoing an add removes the control from the form but keeps the instance in the
 design container until the session ends, so redo can put the same instance back.
 
@@ -465,10 +515,13 @@ mouse messages to the `UiToggle`, checks that both arrive and that the page and 
 control can be dropped from the toolbox and written to a copy, and the combo, radio, accordion and
 tooltip work outside the designer. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **128 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **158 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.
+`DesignerFormScaffoldTests` covers **New form**: the names the dialog accepts, the two files and
+their namespace, the refusals (existing file, folder outside the project), and the generated pair
+compiled, loaded on a `DesignSurface`, given a button, saved and compiled again.
 The `MENUTEST` form only has tabs and labels, so the two tests that look for `btnClose`/`lblHealth`
 and a compiled `Click` handler move the first child or skip themselves there; use `UiKitDemo` or
 `MiUI` to run every gated check.

@@ -182,7 +182,7 @@ namespace FakePlugin
             get { return Assembly.GetType("FakePlugin.FancyControl", true); }
         }
 
-        public static string Compile(string assemblyName, string source)
+        public static string Compile(string assemblyName, params string[] sources)
         {
             string directory = Path.Combine(Path.GetTempPath(), "gtabridge-designer-designhost");
             Directory.CreateDirectory(directory);
@@ -204,7 +204,7 @@ namespace FakePlugin
                 parameters.ReferencedAssemblies.Add("System.Drawing.dll");
                 parameters.ReferencedAssemblies.Add("System.Windows.Forms.dll");
 
-                CompilerResults results = provider.CompileAssemblyFromSource(parameters, source);
+                CompilerResults results = provider.CompileAssemblyFromSource(parameters, sources);
                 Assert.False(results.Errors.HasErrors,
                     assemblyName + ": " + string.Join(Environment.NewLine,
                         results.Errors.Cast<CompilerError>().Select(e => e.ToString())));

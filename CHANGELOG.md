@@ -41,6 +41,15 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 - **`UiCorner.Center`, `TopCenter` and `BottomCenter`**: the window can be centered in the game's
   client area (or horizontally centered at the top/bottom margin) instead of only in a corner.
   `Offset` and `Position` keep working on top of it. 5 new tests.
+- **GTABridge Designer 0.2.0 — New form.** `File > New form...` (`Ctrl+N`), the toolbar button and
+  `--project <csproj> --new-form <Name> [--folder <dir>]` write `<Name>.cs` and
+  `<Name>.Designer.cs` with the Visual Studio template (WinForms defaults, namespace from
+  `RootNamespace` plus the folders, UTF-8 without BOM, CRLF, empty fields block), build the project
+  and open the form. The class name is validated, an existing file is refused and the folder must be
+  inside the project folder (an SDK-style project compiles only its own files, which is what a
+  hand-made menu misses); `pack-designer.ps1` fails if Studio and Core versions differ. Verified with
+  `mimenu` (both the dialog and the command line; `mimenu.Menus.MenuForm · 0 controls` on the
+  canvas) and with 30 new tests, 158 in the suite.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 
