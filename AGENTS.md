@@ -406,6 +406,32 @@ there and verify before copying: `GTABridge.Studio.exe`/`GTABridge.Designer.exe`
 the zip and the nupkgs by SHA-256. Never hand-edit a zip or a nupkg, and report the copied versions
 in the answer.
 
+## UiKit updates (mandatory from 2026-12-11)
+
+`UiKit` lives outside this repo (`C:\Users\ete\Documents\GTABridge\UiKit`), but neither the designer
+nor the game reads it from there: the designer loads the **project output**
+(`…\bin\<config>\UiKit.dll`, shadow-copied when the form opens) and the game loads
+`<game>\GTABridge\UiKit.dll`. A freshly built `UiKit.dll` that stays in `UiKit\bin\` is invisible to
+both, and the symptom is a fix that "does not work" in the preview or in the game.
+
+So **after every UiKit change** (version bump, control fix, new control), before opening or
+reopening the form in the designer, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\ete\Documents\GTABridge\UiKit\deploy.ps1
+```
+
+It builds the kit, copies `UiKit.dll` (plus `.pdb`/`.xml`) to every project output that already has a
+copy under `…\bin\<config>\` (`mimenu`, `UiKitDemo`, …) and to the game folder
+(`GTABRIDGE_GAME_FOLDER`, the known path or `-GameFolder`), and prints the `ProductVersion`, the size
+and the SHA-256 of every copy; it fails if they differ. `-Configuration Release` does the same for a
+Release output, `-Check` only verifies, and `-SkipGame`/`-NoBuild` narrow it down. Then reopen the
+form: .NET Framework cannot unload an assembly, so a designer that was already open keeps the shadow
+copy it loaded.
+
+Never leave a UiKit update that only exists in `UiKit\bin\`, and report the version and the locations
+in the answer (like the other deliverables).
+
 ## Git, branches and worktrees (mandatory)
 
 > A stale worktree produced a false verification on 2026-12-05: the checkout was 9 commits behind

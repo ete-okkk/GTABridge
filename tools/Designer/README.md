@@ -162,6 +162,10 @@ is open. The session keeps the copy it loaded: to design the **new** build, rest
   assemblies in the **project's output**, so a project that does not reference `UiKit` shows only
   `Windows Forms` and the title says `Toolbox (WinForms only)`; add the reference
   (`<ProjectReference Include="..\UiKit\UiKit.csproj" />`), build and the kit appears.
+  After changing the kit, run its `deploy.ps1` (in the `UiKit` folder: it builds the kit and
+  refreshes every mod output and the game folder, checking the SHA-256 of each copy) and reopen
+  the form: the designer only reads the output, so a `UiKit.dll` left in `UiKit\bin\` is not the
+  one it loads.
 - **Colors** — every `UiKit` control exposes `SurfaceColor`, `BorderColor`, `TextColor`,
   `MutedColor`, `AccentColor`, `OnAccentColor`, `TrackColor`, `KnobColor`, `FillColor`, `HoverColor`,
   `PressedColor`, `DisabledColor`, `SelectionColor`, `GlowColor`, `ShadowColor` and

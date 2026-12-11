@@ -7,6 +7,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **`UiKit\deploy.ps1` and the UiKit update rule**: the designer loads the kit from the *mod's*
+  output (shadow-copied) and the game from `<game>\GTABridge`, so a `UiKit.dll` left in `UiKit\bin\`
+  was used by neither. The script builds the kit, refreshes every `…\bin\<config>\` that already has
+  a copy and the game folder (Debug/Release aware), prints the version, size and SHA-256 of each
+  copy and fails if they differ, and the rule is now mandatory in `AGENTS.md`.
 - **`GTABridge.Gameplay.UiWindow<TForm>`**: hosts a WinForms form as an external window over the
   game without writing any plumbing. The mod only designs the form (`Form.cs` +
   `Form.Designer.cs`); the helper owns the STA thread with its own message loop,

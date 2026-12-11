@@ -825,6 +825,17 @@ A form/kit is designable when:
   keeps the authored layout. The gated `UiKitControlsTests` check the new runtime accordion (height
   40/160 and the label below at 80/200) against the real `UiKitDemo`; 162 designer tests green.
 
+- [x] **D1.22** A UiKit update reaches the designer on the first try.
+  **Done on 2026-12-11.** A kit built in `UiKit\bin\` was invisible to the designer (it loads the
+  *mod's* output and shadow-copies it) and to the game (`<game>\GTABridge\UiKit.dll`), so a fix
+  could still look broken after a clean kit build. `UiKit\deploy.ps1` builds the kit, refreshes
+  `UiKit.dll` (+ `.pdb`/`.xml`) in every `…\bin\<config>\` that already has a copy (`mimenu`,
+  `UiKitDemo`, …) and in the game folder (`GTABRIDGE_GAME_FOLDER`/`-GameFolder`), respects
+  Debug/Release and fails if a SHA-256 differs; `-Check`, `-SkipGame` and `-NoBuild` narrow it.
+  The rule is in `AGENTS.md` (section *UiKit updates*), the kit README and the designer README.
+  Verified with `-Check` after a full run: 0.6.0, 152576 bytes, `0D5E5431F43C…` in `mimenu`,
+  `UiKitDemo` and the game.
+
 ### 8.7 Closure criterion
 
 1. [x] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly
