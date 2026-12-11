@@ -85,9 +85,9 @@ and its methods call the binary's functions.
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
 - **Phase 6 — GTABridge Designer closed (2026-12-09):** a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-  preview of the real form. **D1.0-D1.17 done**: `tools/Designer/`
+  preview of the real form. **D1.0-D1.18 done**: `tools/Designer/`
   (`GTABridge.Designer.Core` net48, `GTABridge.Designer.exe` x86 and DPI-unaware,
-  `GTABridge.Designer.Tests`; 127 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
+  `GTABridge.Designer.Tests`; 128 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
   MSBuild for `TargetPath`, `AssemblyResolver` loads its dependencies from that output, and
   `DesignHost` + `DesignerToolbox` open the compiled form on a `DesignSurface` with the `UiKit`
   controls; `DesignerPropertyGrid` + `DesignerEventBindingService` give the properties/events tabs,
@@ -172,7 +172,10 @@ and its methods call the binary's functions.
   `Fonts` next to `UiKit.dll` (`<GTA>\GTABridge\Fonts`; the project output in the designer),
   `GTABRIDGE_FONTS` overrides it, and `UiTheme.Title`/`Body`/`Small`/`Mono` are writable so
   `UiFonts.Create` can be applied before the menu is built. `UiKitDemo\Fonts` proves it with
-  Silkscreen in a real form and in the designer. **127 designer tests and 158 Studio tests green.**
+  Silkscreen in a real form and in the designer. **0.1.4 fixes the first save on a form without
+  fields**: creations no longer get a blank line each (they go at the first statement's line) and
+  the fields are written above the class brace with its indentation; authoring the `MenuDemo`
+  example exposed it. **128 designer tests and 158 Studio tests green.**
   Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the
@@ -312,7 +315,7 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.3.1: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.1.3: x86 net48 design host (Core + WinForms GUI + tests)
+tools/Designer/           ← GTABridge Designer 0.1.4: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target

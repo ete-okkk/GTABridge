@@ -51,6 +51,8 @@ namespace GTABridge.Designer.Core
             ClassName = className;
             NamespaceName = namespaceName;
             ClassBodyEnd = classEnd;
+            ClassBodyLineStart = LineStartOf(text, classEnd - 1);
+            ClassIndent = text.Substring(ClassBodyLineStart, classEnd - 1 - ClassBodyLineStart);
 
             ScanStatements(text, MethodBodyStart, MethodBodyEnd, rootName, names, _statements);
             ScanFields(text, MethodBodyEnd, ClassBodyEnd, _fields);
@@ -73,6 +75,20 @@ namespace GTABridge.Designer.Core
 
         /// <summary>Offset just after the closing brace of the form class.</summary>
         public int ClassBodyEnd { get; }
+
+        /// <summary>Offset of the line that holds the closing brace of the form class.</summary>
+        public int ClassBodyLineStart { get; }
+
+        /// <summary>Indentation of the closing brace of the form class (4 spaces in a namespace).</summary>
+        public string ClassIndent { get; }
+
+        /// <summary>
+        /// True once a save has inserted the first field declaration. A file without fields has
+        /// no anchor to append to, so every new field goes at the start of the class' closing
+        /// brace; the flag keeps the blank line before the block from being written once per
+        /// field.
+        /// </summary>
+        public bool FieldsBlockStarted { get; set; }
 
         /// <summary>Name of the class that owns <c>InitializeComponent</c>.</summary>
         public string ClassName { get; }

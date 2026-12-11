@@ -204,6 +204,81 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout()
+        {
+            // The file a new form starts with has no fields and no creation statements, so the
+            // writer used to insert every creation right after the opening brace (one blank line
+            // per control) and the fields at ClassBodyEnd - 1 (the class brace lost its
+            // indentation). MENUTEST/MenuDemo exposed both when the first controls were added.
+            const string emptyForm =
+                "namespace Sample\n" +
+                "{\n" +
+                "    partial class SampleForm\n" +
+                "    {\n" +
+                "        private void InitializeComponent()\n" +
+                "        {\n" +
+                "            this.SuspendLayout();\n" +
+                "            //\n" +
+                "            // SampleForm\n" +
+                "            //\n" +
+                "            this.ClientSize = new System.Drawing.Size(320, 200);\n" +
+                "            this.Name = \"SampleForm\";\n" +
+                "            this.Text = \"Sample\";\n" +
+                "            this.ResumeLayout(false);\n" +
+                "        }\n" +
+                "    }\n" +
+                "}\n";
+
+            using (Form form = new Form())
+            {
+                form.Name = "SampleForm";
+                form.ClientSize = new Size(320, 200);
+                form.Text = "Sample";
+
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                Button ok = new Button
+                {
+                    Name = "ok",
+                    Text = "OK",
+                    Location = new Point(12, 12),
+                    Size = new Size(75, 23),
+                    TabIndex = 0
+                };
+                form.Controls.Add(ok);
+
+                Label caption = new Label
+                {
+                    Name = "caption",
+                    Text = "Caption",
+                    Location = new Point(12, 48),
+                    Size = new Size(100, 23),
+                    TabIndex = 1
+                };
+                form.Controls.Add(caption);
+
+                string updated = DesignerWriter.Write(form, before, emptyForm);
+
+                Assert.Contains(
+                    "            this.ok = new System.Windows.Forms.Button();\n" +
+                    "            this.caption = new System.Windows.Forms.Label();\n" +
+                    "            this.SuspendLayout();\n",
+                    updated);
+
+                Assert.Contains(
+                    "        }\n" +
+                    "\n" +
+                    "        private System.Windows.Forms.Button ok;\n" +
+                    "        private System.Windows.Forms.Label caption;\n" +
+                    "    }\n" +
+                    "}\n",
+                    updated);
+
+                Assert.DoesNotContain("\n\n\n", updated);
+            }
+        }
+
+        [Fact]
         public void RemovedControl_RemovesItsFieldCreationBlockAndControlsAdd()
         {
             using (Form form = CreateForm())

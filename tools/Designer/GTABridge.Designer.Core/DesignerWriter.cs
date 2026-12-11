@@ -375,17 +375,29 @@ namespace GTABridge.Designer.Core
         private static void AddField(DesignerSource source, DesignerComponent component)
         {
             string newline = NewLine(source);
-            string indent = source.Fields.Count > 0 ? source.Fields[source.Fields.Count - 1].Indent : "        ";
-            string line = indent + "private " + TypeName(component) + " " + component.Name + ";" + newline;
 
             if (source.Fields.Count > 0)
             {
-                source.Insert(source.Fields[source.Fields.Count - 1].LineEnd, line);
+                DesignerField last = source.Fields[source.Fields.Count - 1];
+                source.Insert(last.LineEnd,
+                    last.Indent + "private " + TypeName(component) + " " + component.Name + ";" + newline);
+                return;
             }
-            else
+
+            // A file without fields (the one a new form starts with) has no field to append to.
+            // The block goes right before the class' closing brace, with its own indentation and
+            // a blank line above it, exactly where Visual Studio writes it.
+            string indent = source.ClassIndent + "    ";
+            string line = indent + "private " + TypeName(component) + " " + component.Name + ";" + newline;
+            string prefix = string.Empty;
+            if (!source.FieldsBlockStarted)
             {
-                source.Insert(source.ClassBodyEnd - 1, line);
+                source.FieldsBlockStarted = true;
+                if (!EndsWithBlankLine(source.Text.Substring(0, source.ClassBodyLineStart)))
+                    prefix = newline;
             }
+
+            source.Insert(source.ClassBodyLineStart, prefix + line);
         }
 
         private static void AddCreation(DesignerSource source, DesignerComponent component)
@@ -404,7 +416,7 @@ namespace GTABridge.Designer.Core
             if (last != null)
                 source.Insert(last.LineEnd, line);
             else
-                source.Insert(source.MethodBodyStart, newline + line);
+                InsertAtTheTop(source, line);
         }
 
         private static void AddSuspendLayout(DesignerSource source, string name)
@@ -423,7 +435,37 @@ namespace GTABridge.Designer.Core
             if (last != null)
                 source.Insert(last.LineEnd, line);
             else
-                source.Insert(source.MethodBodyStart, newline + line);
+                InsertAtTheTop(source, line);
+        }
+
+        /// <summary>
+        /// Inserts a statement before the first line of <c>InitializeComponent</c>. Inserting at
+        /// <see cref="DesignerSource.MethodBodyStart"/> (just after the brace) would add one
+        /// newline per statement and leave a blank line between every control.
+        /// </summary>
+        private static void InsertAtTheTop(DesignerSource source, string line)
+        {
+            if (source.Statements.Count > 0)
+                source.Insert(source.Statements[0].LineStart, line);
+            else
+                source.Insert(source.MethodBodyStart, NewLine(source) + line);
+        }
+
+        private static bool EndsWithBlankLine(string text)
+        {
+            int end = text.Length;
+            while (end > 0 && (text[end - 1] == ' ' || text[end - 1] == '\t'))
+                end--;
+
+            if (end == 0 || text[end - 1] != '\n')
+                return false;
+
+            // Walk over the previous line: a blank line only has whitespace (and its \r).
+            int i = end - 2;
+            while (i >= 0 && (text[i] == ' ' || text[i] == '\t' || text[i] == '\r'))
+                i--;
+
+            return i >= 0 && text[i] == '\n';
         }
 
         private static void AddBlock(DesignerSource source, DesignerSnapshot snapshot,
@@ -483,6 +525,15 @@ namespace GTABridge.Designer.Core
             if (last != null)
             {
                 source.Insert(last.LineEnd, line);
+                return;
+            }
+
+            // A form with no Controls.Add lines of its own (a new form) gets them in its own
+            // block, before ClientSize/Name/Text, not before the first statement that happens to
+            // sort after "Controls.Add" (usually SuspendLayout).
+            if (parentIsRoot && source.RootBlockStart >= 0)
+            {
+                source.Insert(source.RootBlockStart, line);
                 return;
             }
 

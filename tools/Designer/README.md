@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.3 (D1.0–D1.17).** The command line, the window, the project host, the design
+> **Status: 0.1.4 (D1.0–D1.18).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -31,7 +31,10 @@ of a generic designer.
 > what the first real session with `MENUTEST` exposed: a second save no longer duplicates the
 > controls added since the load, pages are added/removed/renamed from the **Control** menu and the
 > **`TabPages`** dialog, and the preview keeps unnamed or repeated names apart (see
-> [Save](#save) and [Preview](#preview)). The plan, the diagnosis of the previous designer and the
+> [Save](#save) and [Preview](#preview)). **0.1.4** fixes the format of the first save on a form
+> that had no controls yet: the controls are created without a blank line between each pair and
+> the fields are written above the class brace, with its indentation. The plan, the diagnosis of
+> the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
 ## Why its own host
@@ -313,8 +316,9 @@ throws a managed exception, the window reports it and the designer keeps running
 violation (a game address that is not mapped here) cannot be caught, which is why the option
 exists. The status bar states `interactive, handlers run` (or `read-only, handlers off`); if that
 text is missing, the running copy is older than **0.1.1** and its preview is the old read-only one.
-Use **0.1.3 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
-a container (`Two edits overlap`), and the settings dialog arrived in `0.1.3`.
+Use **0.1.4 or newer**: `0.1.1` had the interactive preview but still failed to save after deleting
+a container (`Two edits overlap`), the settings dialog arrived in `0.1.3`, and `0.1.4` fixes the
+format of the first save on an empty form.
 
 If the constructor is not design-safe, `DesignerPreview.Load` catches the exception, keeps it in
 `Error` and returns `false`: the window shows the reason and keeps the design canvas. When the
@@ -358,7 +362,7 @@ Numbers use the invariant culture: a Spanish machine writes `1.5F`, not `1,5F`.
 `DesignerNameCreationService` gives a control created from the toolbox a name (`uiButton1`,
 `button1`, …); the design surface loaded from a type does not provide one.
 
-Limits of 0.1.3: images, icons, cursors and other resources are not written (they need a `.resx`,
+Limits of 0.1.4: images, icons, cursors and other resources are not written (they need a `.resx`,
 which comes later). Undoing an add removes the control from the form but keeps the instance in the
 design container until the session ends, so redo can put the same instance back.
 
@@ -461,9 +465,10 @@ mouse messages to the `UiToggle`, checks that both arrive and that the page and 
 control can be dropped from the toolbox and written to a copy, and the combo, radio, accordion and
 tooltip work outside the designer. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **127 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **128 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
-overlap.
+overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
+scenario that produced blank lines between the creations and a de-indented class brace.
 The `MENUTEST` form only has tabs and labels, so the two tests that look for `btnClose`/`lblHealth`
 and a compiled `Click` handler move the first child or skip themselves there; use `UiKitDemo` or
 `MiUI` to run every gated check.

@@ -5,11 +5,11 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-10. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 127 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.1.3** with the interactive preview, the
-> container-delete fix and a settings dialog).
-> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.3), a 32-bit design host for
-> GTABridge forms. **D1.0-D1.17 done** (skeleton, project host, design surface, property grid, save
+> 158 Studio and 128 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.1.4** with the interactive preview, the
+> container-delete fix, a settings dialog and the first-save format fix).
+> **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.4), a 32-bit design host for
+> GTABridge forms. **D1.0-D1.18 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
 > four new controls and shape-based styles; **UiKit 0.3.0** adds per-control colors and at least
@@ -67,11 +67,11 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **127 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.1.3**: the `0.1.0` artifact was packed just
+> them. **128 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.1.4**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
-> after deleting a container, and `0.1.3` adds the settings dialog (`File > Settings...`,
-> `Ctrl+,`). The remaining work is §9 (publication and community).
+> after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
+> `Ctrl+,`) and `0.1.4` fixes the format of the first save on a form without fields. The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -394,7 +394,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.3) - closed (D1.0-D1.17, 2026-12-10)
+## ▶ 8. GTABridge Designer (0.1.4) - closed (D1.0-D1.18, 2026-12-10)
 
 ### 8.1 Goal
 
@@ -411,7 +411,7 @@ instance:
 6. **Live preview** of the real form outside the game (the game is not needed to design).
 7. **Studio integration**: a *Design* button that opens the designer with the project and the form.
 
-Out of scope for 0.1.3: GTA III/SA, `.resx` with images, inherited forms and a code editor.
+Out of scope for 0.1.4: GTA III/SA, `.resx` with images, inherited forms and a code editor.
 
 ### 8.2 Why — diagnosis of the current designer (UiTools)
 
@@ -743,7 +743,7 @@ A form/kit is designable when:
   `UiKitDemo.exe controls` is an interactive window for the four, and the four control checks in
   `UiKitControlsTests` verify the toolbox, the unchanged catalog round-trip, dropping and saving
   each control, and the live combo/radio/accordion/tooltip behavior; the fifth check is the
-  private-font test of D1.17. **127 designer tests** and 158 Studio tests green.
+  private-font test of D1.17. **128 designer tests** and 158 Studio tests green.
 
 - [x] **D1.17** Private fonts from a folder, without installing them.
   **Done on 2026-12-10.** `UiFonts` loads `.ttf`/`.otf`/`.ttc` with a process-wide
@@ -759,6 +759,21 @@ A form/kit is designable when:
   alone did not make `new Font("name")` see the font, so `UiFonts.Create` is the supported path.
   Limits: a private font is assigned in code (the grid's font editor lists installed fonts) and
   the collection lives until the process ends.
+
+- [x] **D1.18** First save on a form without fields, with designer formatting.
+  **Done on 2026-12-10.** Authoring `MenuDemo` (a plugin menu, NUM9) through the design surface
+  exposed two format bugs in `DesignerWriter`, both cosmetic but visible the first time a modder
+  adds controls to a form that the template left empty: every creation was inserted right after
+  the `{` with one leading newline, so the file ended up with a blank line between each pair of
+  controls, and the first field went to `ClassBodyEnd - 1`, which wrote it on the class brace's
+  line and left the brace at column 0. `DesignerSource` now exposes `ClassBodyLineStart`,
+  `ClassIndent` and a `FieldsBlockStarted` flag; `AddCreation`/`AddSuspendLayout` insert at the
+  first statement's line start when there is no `new` statement to append to; `AddField` writes
+  the block above the class brace, with `ClassIndent + "    "` and a single blank line, and a new
+  form's `Controls.Add` lines go in its own block instead of before `SuspendLayout`. The new
+  `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` test locks the exact output and
+  **128 designer tests** stay green (with and without `GTABRIDGE_DESIGNER_PROJECT`); the zip is
+  repacked as **0.1.4**.
 
 ### 8.7 Closure criterion
 
