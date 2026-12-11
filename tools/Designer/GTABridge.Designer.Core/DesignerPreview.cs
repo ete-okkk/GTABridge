@@ -191,8 +191,9 @@ namespace GTABridge.Designer.Core
 
             SyncComponent(snapshot.Root, _root, children);
 
-            // ClientSize is not a browsable property, so the snapshot does not carry it: the
-            // root is measured from the live design form instead.
+            // ClientSize is not a browsable property in Control, but the snapshot carries it for
+            // the root, so SyncComponent already applies it; the explicit check keeps the preview
+            // in step even if that value could not be set above.
             if (_root.ClientSize != designRoot.ClientSize)
                 _root.ClientSize = designRoot.ClientSize;
 

@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.2.0 (D1.0–D1.19).** The command line, the window, the project host, the design
+> **Status: 0.2.1 (D1.0–D1.24).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -36,7 +36,9 @@ of a generic designer.
 > the fields are written above the class brace, with its indentation. **0.2.0** adds **New form**:
 > the window writes `<Name>.cs` and `<Name>.Designer.cs` from a class name (the Visual Studio
 > template, ready to design and to compile), so a menu no longer starts with hand-written files; see
-> [New form](#new-form). The plan, the diagnosis of
+> [New form](#new-form). **0.2.1** remembers the form's size: a form resized in the canvas keeps its
+> `ClientSize` after **Save** and reopens at that size (`ClientSize` is not a browsable property, so
+> the save path used to skip it and the form came back at its old size). The plan, the diagnosis of
 > the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
@@ -368,8 +370,8 @@ the preview does not draw them either. A menu that needs a header inside the for
 `DesignerPreview.Sync` copies the current designer state over the preview: the same values
 `DesignerWriter` would save (`Text`, `Location`, `Size`, `Style`, `Items`, colors, font, …), the
 controls added or removed in the session and their z-order. Editing a property in the grid while
-the preview is visible updates it immediately, before the next build. The root `ClientSize` is read
-from the live design form because it is not browsable and the snapshot does not carry it.
+the preview is visible updates it immediately, before the next build. The root `ClientSize` travels in
+the snapshot like any other value (0.2.1), so the preview shows the form at the size it will have.
 
 The design tree and the fresh instance are paired by a unique **key** that `DesignerSnapshot`
 assigns to every control (its name, or `name#2`, or the type name when it has none). A constructor
@@ -404,8 +406,8 @@ file with CodeDom would also rewrite it whole. The save path therefore does two 
 
 1. `DesignerSnapshot` captures the live form right after loading (the baseline) and again at save.
 2. `DesignerWriter` compares the two and edits only the statements that changed:
-   - a property value (`Style`, `Items`, `Text`, `Location`, `Size`, `Visible`, …) is replaced in
-     place, or inserted in alphabetical order when the property was not written before;
+   - a property value (`Style`, `Items`, `Text`, `Location`, `Size`, `ClientSize`, `Visible`, …) is
+     replaced in place, or inserted in alphabetical order when the property was not written before;
    - a renamed control renames its field, its `this.old` references and its `// name` header;
    - a control added from the toolbox gets its field, creation statement, `// name` block and
      `Controls.Add`;
@@ -413,6 +415,11 @@ file with CodeDom would also rewrite it whole. The save path therefore does two 
      children's fields, blocks and `Controls.Add` lines, and each line is removed once: a child's
      `Controls.Add` is also a statement of its parent, so walking both used to record it twice);
    - a z-order change rewrites the `Controls.Add` lines of the parent in the new order.
+
+The form's own size was the one property the save path could not see: `ClientSize` is
+`[Browsable(false)]` on `Control`, so the property capture skipped it and a form resized in the
+canvas reopened at the old size. **0.2.1** captures it explicitly for the root (the generic pass
+still skips it), and `ResizedForm_WritesTheClientSize` locks it.
 
 Controls are paired by identity first and by name and type second, so a control that undo restored
 (a new instance with the same name) is seen as the same control, not as a remove plus an add.
@@ -539,7 +546,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **162 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **163 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

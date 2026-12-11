@@ -119,6 +119,20 @@ namespace GTABridge.Designer.Core
                     descriptors["Visible"] = visible;
             }
 
+            // ClientSize is [Browsable(false)] in Control, so the generic pass skips it, but for
+            // the form itself it is the property the designer writes (Size and Location are left
+            // out for the root): without this, resizing the form was never saved and it reopened
+            // at the old size.
+            if (isRoot)
+            {
+                PropertyDescriptor clientSize = TypeDescriptor.GetProperties(control)["ClientSize"];
+                if (clientSize != null)
+                {
+                    values["ClientSize"] = clientSize.GetValue(control);
+                    descriptors["ClientSize"] = clientSize;
+                }
+            }
+
             components.Add(new DesignerComponent(control, name, key, control.GetType().FullName,
                 parentName, parentKey, index, isRoot, values, descriptors));
 

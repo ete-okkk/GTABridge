@@ -69,6 +69,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **The designer did not save the form's size.** `ClientSize` is `[Browsable(false)]` on `Control`,
+  so `DesignerSnapshot` skipped it; the save path writes `ClientSize` for the root (not `Size`), so
+  a form resized in the canvas was saved without its new size and reopened at the old one. It is
+  captured explicitly for the root now, the preview takes it from the snapshot too, and
+  `ResizedForm_WritesTheClientSize` covers it. **Designer 0.2.1.**
 - **`UiList` looked empty outside the designer.** A list without `Items` painted nothing at runtime,
   while the canvas showed three sample rows (`Item 1..3`) that were not real rows: `mimenu`'s form
   looked broken in the preview and in the game while the cursor changed over the invisible control.

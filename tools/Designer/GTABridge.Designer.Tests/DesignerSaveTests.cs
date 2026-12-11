@@ -121,6 +121,23 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void ResizedForm_WritesTheClientSize()
+        {
+            // ClientSize is not browsable on Control, so it used to be left out of the snapshot
+            // and the form reopened at its old size in the designer.
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+                form.ClientSize = new Size(500, 420);
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Contains("this.ClientSize = new System.Drawing.Size(500, 420);", updated);
+                Assert.DoesNotContain("new System.Drawing.Size(320, 200)", updated);
+            }
+        }
+
+        [Fact]
         public void ChangedProperty_ReplacesOnlyTheValue()
         {
             using (Form form = CreateForm())

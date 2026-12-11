@@ -5,9 +5,9 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 162 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.2.0**, with **New form**, the interactive preview,
-> the container-delete fix, a settings dialog and the first-save format fix).
+> 158 Studio and 163 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.2.1**, with **New form**, the interactive preview,
+> the container-delete fix, a settings dialog, the first-save format fix and the form size saved).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
@@ -67,12 +67,14 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **162 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.2.0**: the `0.1.0` artifact was packed just
+> them. **163 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.2.1**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
-> `Ctrl+,`), `0.1.4` fixes the format of the first save on a form without fields and **0.2.0**
-> writes a new form (`<Name>.cs` + `<Name>.Designer.cs`) from the window or with `--new-form`.
+> `Ctrl+,`), `0.1.4` fixes the format of the first save on a form without fields, **0.2.0**
+> writes a new form (`<Name>.cs` + `<Name>.Designer.cs`) from the window or with `--new-form`,
+> and **0.2.1** saves the form's `ClientSize` (it is not browsable, so a resized form reopened at
+> its old size).
 > The remaining work is §9 (publication and community).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
@@ -848,6 +850,17 @@ A form/kit is designable when:
   clip; a docked accordion changes height but does not push. Verified with `UiKitDemo` in the
   designer and with a real `mimenu` form (two folded sections at `Top` 13 and 53; expanding the
   first moves the second to 173 and back), 162 designer tests green.
+
+- [x] **D1.24** The designer saves the form's size.
+  **Done on 2026-12-11.** A form resized in the canvas reopened at its old size (300×300 in
+  `mimenu`). `ClientSize` is `[Browsable(false)]` on `Control`, so `DesignerSnapshot` never carried
+  it, `DesignerPropertyFilter` writes `ClientSize` instead of `Size` for the root, and the save had
+  nothing to compare: **Save** wrote every other property and left the old `ClientSize`. The
+  snapshot now captures it explicitly for the root, the writer replaces the existing
+  `this.ClientSize = new System.Drawing.Size(...)` statement, and the preview receives it from the
+  snapshot instead of the old workaround. `ResizedForm_WritesTheClientSize` locks it (resizing the
+  form to 500×420 replaces 320×200) and the untouched-form test stays byte-for-byte; **163 designer
+  tests** green. Designer **0.2.1** (repacked and delivered to `GTABridge-Setup`).
 
 ### 8.7 Closure criterion
 

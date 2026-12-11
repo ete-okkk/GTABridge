@@ -189,7 +189,10 @@ and its methods call the binary's functions.
   `MainForm`s in different folders no longer load each other. **Designer 0.2.0 loads the assemblies
   from a shadow copy** (`AssemblyShadow`, `%TEMP%\gtabridge-designer-shadow`): the files in `bin\`
   stay free, so `dev.ps1` rebuilds and deploys with the designer open (it used to fail with
-  `MSB3026`/`MSB3027`); designing a new build still needs a restart. 162 designer tests.
+  `MSB3026`/`MSB3027`); designing a new build still needs a restart. 163 designer tests.
+  **Designer 0.2.1** saves the form's size: `ClientSize` is `[Browsable(false)]` on `Control`, so the
+  snapshot never captured it and a form resized in the canvas reopened at its old size; it is now
+  captured explicitly for the root (and the preview uses it too).
   **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
   `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
   the preview and the game showed nothing) and `UiAccordion` grows/collapses pushing the controls
@@ -341,7 +344,7 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.0: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.2.0: x86 net48 design host (Core + WinForms GUI + tests)
+tools/Designer/           ← GTABridge Designer 0.2.1: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
