@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Design;
 using System.IO;
@@ -38,6 +39,7 @@ namespace GTABridge.Designer.Tests
             Assert.NotNull(toolbox.Find("UiRadioGroup", "UiKit"));
             Assert.NotNull(toolbox.Find("UiAccordion", "UiKit"));
             Assert.NotNull(toolbox.Find("UiToolTip", "UiKit"));
+            Assert.NotNull(toolbox.Find("UiLabel", "UiKit"));
         }
 
         [Fact]
@@ -315,6 +317,81 @@ namespace GTABridge.Designer.Tests
                         Control label = FindByName((Control)host.RootComponent, "lblFontPreview");
                         Assert.NotNull(label);
                         Assert.Equal("Silkscreen", label.Font.FontFamily.Name);
+                    }
+                });
+            }
+        }
+
+        [Fact]
+        public void UiLabel_PrioritizesTheUiKitFontProperties()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            string fontsFolder = Path.Combine(output.OutputDirectory, "Fonts");
+            if (!File.Exists(kit) || !Directory.Exists(fontsFolder))
+                return;
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(kit);
+                Type labelType = assembly.GetType("UiKit.UiLabel");
+                Type fonts = assembly.GetType("UiKit.UiFonts");
+                if (labelType == null || fonts == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    fonts.GetMethod("LoadDefault").Invoke(null, null);
+
+                    Control label = (Control)Activator.CreateInstance(labelType);
+                    try
+                    {
+                        PropertyInfo family = labelType.GetProperty("FontFamily");
+                        PropertyInfo size = labelType.GetProperty("FontSize");
+                        PropertyInfo style = labelType.GetProperty("FontStyle");
+                        PropertyInfo font = labelType.GetProperty("Font");
+                        Assert.NotNull(family);
+                        Assert.NotNull(size);
+                        Assert.NotNull(style);
+                        Assert.NotNull(font);
+
+                        BrowsableAttribute browsable = font.GetCustomAttribute<BrowsableAttribute>();
+                        Assert.NotNull(browsable);
+                        Assert.False(browsable.Browsable, "The standard Font stays out of the grid.");
+
+                        family.SetValue(label, "Silkscreen");
+                        size.SetValue(label, 14f);
+                        style.SetValue(label, FontStyle.Regular);
+
+                        Assert.Equal("Silkscreen", label.Font.FontFamily.Name);
+                        Assert.Equal(14f, label.Font.Size);
+
+                        PropertyDescriptor descriptor = TypeDescriptor.GetProperties(label)["FontFamily"];
+                        Assert.NotNull(descriptor);
+                        StringConverter converter = descriptor.Converter as StringConverter;
+                        Assert.NotNull(converter);
+                        Assert.Contains("Silkscreen", converter.GetStandardValues(null).Cast<string>());
+
+                        // The UiKit family wins even after assigning the standard Font.
+                        using (Font standard = new Font("Arial", 20f))
+                        {
+                            label.Font = standard;
+                            Assert.Equal("Silkscreen", label.Font.FontFamily.Name);
+                        }
+
+                        // Clearing every UiKit font property returns to the standard font.
+                        family.SetValue(label, string.Empty);
+                        size.SetValue(label, 0f);
+                        style.SetValue(label, FontStyle.Regular);
+                        Assert.Equal("Arial", label.Font.FontFamily.Name);
+                        Assert.Equal(20f, label.Font.Size);
+                    }
+                    finally
+                    {
+                        label.Dispose();
                     }
                 });
             }

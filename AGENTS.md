@@ -189,7 +189,7 @@ and its methods call the binary's functions.
   `MainForm`s in different folders no longer load each other. **Designer 0.2.0 loads the assemblies
   from a shadow copy** (`AssemblyShadow`, `%TEMP%\gtabridge-designer-shadow`): the files in `bin\`
   stay free, so `dev.ps1` rebuilds and deploys with the designer open (it used to fail with
-  `MSB3026`/`MSB3027`); designing a new build still needs a restart. 170 designer tests.
+  `MSB3026`/`MSB3027`); designing a new build still needs a restart. 171 designer tests.
   **Designer 0.2.1** saves the form's size: `ClientSize` is `[Browsable(false)]` on `Control`, so the
   snapshot never captured it and a form resized in the canvas reopened at its old size; it is now
   captured explicitly for the root (and the preview uses it too). **Designer 0.2.2** adds
@@ -200,6 +200,13 @@ and its methods call the binary's functions.
   **UiKit 0.8.0** adds a `Square` style (straight corners, no radius) to the controls that only had
   rounded boxes (`UiButton`, `UiCard`, `UiInput`, `UiComboBox`, `UiStepper`, `UiAccordion`,
   `UiToolTip`, `UiProgress`, `UiSlider`, `UiRadioGroup`) and makes `UiBadge.Square` truly square.
+  **UiKit 0.9.0** puts `FontFamily`, `FontSize` and `FontStyle` in the **UiKit** category of
+  `UiControl` and `UiPanel`: the private family wins over the standard `Font` (hidden from the
+  grid), `UiFontFamilyConverter` lists the folder's families first and `UiFonts.Refresh()` re-scans
+  the folder when the dropdown opens, so a new `.ttf` appears without a restart. `UiLabel` is the
+  label-like control with those properties, `TextAlign`, `UseMnemonic` and `AutoSize`; a property
+  change repaints the canvas immediately and **Save** writes the string/float/enum to the
+  `*.Designer.cs`. Only the one-time kit update needs a designer restart.
   **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
   `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
   the preview and the game showed nothing) and `UiAccordion` grows/collapses pushing the controls

@@ -40,7 +40,10 @@ of a generic designer.
 > `ClientSize` after **Save** and reopens at that size (`ClientSize` is not a browsable property, so
 > the save path used to skip it and the form came back at its old size). **0.2.2** adds a dedicated
 > folder for private fonts (`File > Fonts folder...`) and copies the files to the project output on
-> every build; see [Private fonts](#private-fonts). The plan, the diagnosis of
+> every build; see [Private fonts](#private-fonts). **UiKit 0.9.0** exposes `FontFamily`,
+> `FontSize` and `FontStyle` in the **UiKit** category of every kit control (the private family
+> wins over the standard `Font`) and adds `UiLabel`; the family dropdown re-scans the folder, so a
+> new `.ttf` appears without restarting. The plan, the diagnosis of
 > the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
@@ -512,18 +515,28 @@ At startup the designer adds that folder to `GTABRIDGE_FONTS` for its own proces
 copies the font files to `<project output>\Fonts`. The form is then loaded from a shadow copy of
 that output, so `UiFonts` finds the files next to `UiKit.dll` on the canvas and in the preview; and
 because the `GTABridge.VC` package deploys the whole output, `dotnet build -t:Deploy` leaves them in
-`<game>\GTABridge\Fonts` too. To use a font, drop the file in the folder and set it in the form's
-constructor, before the controls are created:
+`<game>\GTABridge\Fonts` too.
+
+With **UiKit 0.9.0** the font is a property, not code: every `UiControl`/`UiPanel` shows
+**FontFamily**, **FontSize** and **FontStyle** in the **UiKit** category. `FontFamily` is a
+dropdown that lists the folder's families first and the installed ones after; it calls
+`UiFonts.Refresh()` when it opens, so a `.ttf` copied while the designer is open appears without a
+restart. The UiKit family wins over the standard `Font`, and `UiLabel` is the label control that
+uses it. **Save** writes the values to the `*.Designer.cs`:
 
 ```csharp
-UiFonts.LoadDefault();
-UiTheme.Title = UiFonts.Create("Rage Italic", 18f);
-label1.Font = UiFonts.Create("Rage Italic", 20.25f, FontStyle.Bold);
+this.uiLabel1.FontFamily = "Rage Italic";
+this.uiLabel1.FontSize = 18F;
 ```
 
-A project can also keep its own `<project>\Fonts` and mark it to copy to the output
-(`<None Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />`); `GTABRIDGE_FONTS` points
-at another folder when the files live elsewhere.
+The form constructor can still set `UiTheme.Title = UiFonts.Create(...)` when the whole menu should
+use the private font. A project can also keep its own `<project>\Fonts` and mark it to copy to the
+output (`<None Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />`);
+`GTABRIDGE_FONTS` points at another folder when the files live elsewhere.
+
+The standard `Font` property of the kit controls is hidden from the grid: the Windows font editor
+only lists installed fonts. The first kit update (0.9.0) needs one designer restart to load the new
+`UiKit.dll`; after that, changing the font or adding a family is live.
 
 The `PropertyGrid` font editor lists **installed** fonts, not the private collection, and
 `new Font("Familia", ...)` does not see it. Set a private font in code with
@@ -561,7 +574,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **170 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **171 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

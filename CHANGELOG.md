@@ -75,6 +75,13 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `UiCard`, `UiInput`, `UiComboBox`, `UiStepper`, `UiAccordion`, `UiToolTip`, `UiProgress`,
   `UiSlider` and `UiRadioGroup`) get a `Square` style with straight corners; `UiBadge.Square` is
   truly square now. The controls that already had a straight variant are unchanged.
+- **UiKit 0.9.0 — `UiLabel` and the UiKit font properties.** `UiControl` and `UiPanel` expose
+  `FontFamily`, `FontSize` and `FontStyle` in the **UiKit** category; a set family/size/style wins
+  over the standard `Font` (hidden from the grid) and resolves through `UiFonts`. The
+  `UiFontFamilyConverter` lists the fonts folder first and calls `UiFonts.Refresh()` when it opens,
+  so a new `.ttf` shows up without restarting the designer; `UiLabel` is the label control with
+  `TextAlign`, `UseMnemonic` and `AutoSize`. Verified in the designer: a property change repaints
+  the canvas and **Save** writes `FontFamily = "..."`/`FontSize` to the `*.Designer.cs`.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 

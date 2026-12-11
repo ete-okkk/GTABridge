@@ -5,10 +5,10 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 170 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 171 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release, now **0.2.2**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog, the first-save format fix, the form size saved and a
-> folder for private fonts).
+> folder for private fonts). **UiKit 0.9.0** adds the UiKit font properties and `UiLabel`.
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
@@ -68,7 +68,7 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **170 designer tests and 158 Studio tests green**;
+> them. **171 designer tests and 158 Studio tests green**;
 > `pack-designer.ps1` ships the x86 zip, now **0.2.2**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
@@ -883,6 +883,21 @@ A form/kit is designable when:
   `UiTabs.Underline`, `UiToggle.Check`, `UiTitleBar`, `UiDivider`, ...) are unchanged. The gallery
   picks the new values up from the enums. The kit was rebuilt and `deploy.ps1` left 0.8.0
   (154,112 bytes, SHA-256 `FCF1BD70FD15…`) in `mimenu`, `UiKitDemo` and the game.
+
+- [x] **D1.27** `UiLabel` and the UiKit font properties.
+  **Done on 2026-12-11.** The label-like control and the font properties are in **UiKit 0.9.0**.
+  `UiControl` and `UiPanel` expose **`FontFamily`**, **`FontSize`** and **`FontStyle`** in the
+  **UiKit** category: when one is set, the private family from the fonts folder wins over the
+  standard `Font` (which is hidden from the grid, so the Windows editor that only lists installed
+  fonts is not in the way). `UiFontFamilyConverter` lists the folder's families first and the
+  installed ones after, and calls `UiFonts.Refresh()` when the dropdown opens, so a `.ttf` copied
+  with the designer open appears without a restart. `UiLabel` is the label (`TextAlign`,
+  `UseMnemonic`, `AutoSize`, `Padding`, `GetPreferredSize`) with the same font properties.
+  Verified in the real designer with `FontLabelDemo`: selecting `Rage Italic` repainted the canvas
+  immediately, **Save** wrote `this.probeLabel1.FontFamily = "Rage Italic"` (and `FontSize`), and a
+  new font added while the designer was open appeared in the dropdown and was applied live. The
+  gated `UiLabel_PrioritizesTheUiKitFontProperties` locks the priority, the hidden `Font` and the
+  converter; **171 designer tests** green. The only restart is the one-time `UiKit.dll` update.
 
 ### 8.7 Closure criterion
 
