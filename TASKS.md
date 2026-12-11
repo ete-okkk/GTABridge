@@ -836,6 +836,19 @@ A form/kit is designable when:
   Verified with `-Check` after a full run: 0.6.0, 152576 bytes, `0D5E5431F43C…` in `mimenu`,
   `UiKitDemo` and the game.
 
+- [x] **D1.23** UiKit 0.7.0: two accordions can be stacked in the canvas.
+  **Done on 2026-12-11.** `mimenu`'s form exposed it: a folded section kept the height of the
+  unfolded one and clipped the body, so its invisible rectangle owned the space below the header;
+  a second section dropped there was covered (or became a child of the first) and the canvas could
+  not be stacked. Now the control's height is the visible state: folding shrinks it to the header,
+  the canvas pushes the controls below it like the game, and opening a form moves nothing (the
+  authored layout is the state). A folded `Size` is saved with **`ExpandedHeight`** (written by the
+  designer itself), and the sibling offset is **relative** to the height change instead of absolute
+  positions captured at creation. `PushSiblings = false` keeps the fixed height and the region
+  clip; a docked accordion changes height but does not push. Verified with `UiKitDemo` in the
+  designer and with a real `mimenu` form (two folded sections at `Top` 13 and 53; expanding the
+  first moves the second to 173 and back), 162 designer tests green.
+
 ### 8.7 Closure criterion
 
 1. [x] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly

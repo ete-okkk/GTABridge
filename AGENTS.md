@@ -192,10 +192,12 @@ and its methods call the binary's functions.
   `MSB3026`/`MSB3027`); designing a new build still needs a restart. 162 designer tests.
   **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
   `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
-  the preview and the game showed nothing) and `UiAccordion` grows/collapses at runtime pushing the
-  controls below it, like a web accordion (`PushSiblings`, default `true`; the canvas still only
-  clips so the save keeps the authored layout). Verified with the gated suite against `UiKitDemo`
-  and with `mimenu` in the designer preview.
+  the preview and the game showed nothing) and `UiAccordion` grows/collapses pushing the controls
+  below it, like a web accordion (`PushSiblings`, default `true`). **UiKit 0.7.0** (same day) closes
+  the canvas side: the control's height is what you see, so a folded section measures its header,
+  two sections stack without the upper one owning the empty space, and the canvas pushes the
+  siblings like the game (a folded `Size` is saved with `ExpandedHeight`, and opening the form moves
+  nothing). Verified with the gated suite against `UiKitDemo` and with `mimenu` in the designer.
   Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 160 tests), `pack-studio.ps1`, CI and the

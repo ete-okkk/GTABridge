@@ -77,10 +77,17 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 - **`UiAccordion` did not make room when it expanded.** It kept its height and clipped the body, so
   the content below stayed where it was. At runtime (and in the designer preview) it now grows and
   pushes the controls below it in the same container, and pulls them back when it collapses, like a
-  web accordion; the offset is absolute (positions captured when the form is created), so repeated
-  toggles, a half-finished animation or an external resize always land in the same place.
-  `PushSiblings = false` restores the fixed-height clip, a docked accordion never pushes, and the
-  design canvas still only clips so **Save** keeps writing the authored layout. **UiKit 0.6.0.**
+  web accordion; the offset was absolute (positions captured when the form is created) and 0.7.0
+  made it relative. `PushSiblings = false` restores the fixed-height clip and a docked accordion
+  never pushes. **UiKit 0.6.0.**
+- **`UiAccordion` could not be stacked in the design canvas.** A folded section kept the height and
+  clipped the body, so its invisible rectangle covered the space below the header; a second section
+  dropped there was hidden (or became a child of the first) and two accordions could not be stacked.
+  The control's height is now the visible state (a folded section measures its header), the canvas
+  pushes the controls below it like the game, and opening a form does not move anything; a folded
+  `Size` is saved with `ExpandedHeight` (written by the designer itself) and the sibling offset is
+  relative to the height change. `PushSiblings = false` keeps the fixed height and the region clip.
+  **UiKit 0.7.0.**
 - **Studio 0.4.0 shipped with `GTABridge Studio 0.3.0` in the window title.** The title was a
   hardcoded string in `Localization` that was not bumped with `<Version>`. It is built from the
   assembly's `FileVersion` now (`Localization.Version`, metadata stripped), so bumping the version

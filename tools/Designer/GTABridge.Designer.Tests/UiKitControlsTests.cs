@@ -238,8 +238,8 @@ namespace GTABridge.Designer.Tests
                         Assert.Same(accordion.Controls, Get(accordion, "Content"));
                         Assert.Equal(160, accordion.Height);
 
-                        // 0.6.0: en partida se pliega de verdad y empuja lo que tiene debajo; ya no
-                        // recorta con una region (eso queda para el lienzo del disenador).
+                        // 0.7.0: el alto es el estado visible, asi que se encoge de verdad y empuja
+                        // a los controles de debajo; el lienzo del disenador sigue la misma regla.
                         Set(accordion, "Expanded", false);
                         Assert.Null(accordion.Region);
                         Assert.Equal(40, accordion.Height);
