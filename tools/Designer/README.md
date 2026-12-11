@@ -150,7 +150,10 @@ that same output folder while the designer is open, and stops on `Dispose`.
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
   (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 18 controls in 0.5.0).
   Double click an item to add it to the form or to the selected container. Forms are
-  not listed: you design a form, you do not drop one on another.
+  not listed: you design a form, you do not drop one on another. The categories come from the
+  assemblies in the **project's output**, so a project that does not reference `UiKit` shows only
+  `Windows Forms` and the title says `Toolbox (WinForms only)`; add the reference
+  (`<ProjectReference Include="..\UiKit\UiKit.csproj" />`), build and the kit appears.
 - **Colors** — every `UiKit` control exposes `SurfaceColor`, `BorderColor`, `TextColor`,
   `MutedColor`, `AccentColor`, `OnAccentColor`, `TrackColor`, `KnobColor`, `FillColor`, `HoverColor`,
   `PressedColor`, `DisabledColor`, `SelectionColor`, `GlowColor`, `ShadowColor` and
@@ -343,6 +346,11 @@ borderless child (`TopLevel = false`, `FormBorderStyle = None`), centered in an 
 the plugin paints its own controls without the design grid, the selection handles or the
 design-time values. **Design** (the same button) restores the design surface without reloading it.
 
+That is what the game shows: `UiWindow<TForm>` hosts the form as a borderless child over Vice City,
+so the Windows caption, the minimize/maximize buttons and the window border never appear in game and
+the preview does not draw them either. A menu that needs a header inside the form uses a control
+(the kit's `UiTitleBar`, for example), not `FormBorderStyle`.
+
 `DesignerPreview.Sync` copies the current designer state over the preview: the same values
 `DesignerWriter` would save (`Text`, `Location`, `Size`, `Style`, `Items`, colors, font, …), the
 controls added or removed in the session and their z-order. Editing a property in the grid while
@@ -515,7 +523,7 @@ mouse messages to the `UiToggle`, checks that both arrive and that the page and 
 control can be dropped from the toolbox and written to a copy, and the combo, radio, accordion and
 tooltip work outside the designer. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **158 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **159 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.
@@ -540,3 +548,4 @@ tools/Designer/
 
 `GTABridge.dll` is loaded by reflection from the project output, never referenced at compile time,
 so the designer keeps working when the SDK version changes.
+

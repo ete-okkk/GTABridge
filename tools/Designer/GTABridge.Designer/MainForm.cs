@@ -49,6 +49,7 @@ namespace GTABridge.Designer
         private Button _previewButton;
         private Label _targetLabel;
         private TreeView _toolboxTree;
+        private Label _toolboxTitle;
         private Panel _canvas;
         private Label _hint;
         private PropertyGrid _properties;
@@ -144,7 +145,7 @@ namespace GTABridge.Designer
             _toolboxTree.NodeMouseDoubleClick += Toolbox_NodeMouseDoubleClick;
 
             Panel toolboxPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8, 6, 6, 6) };
-            Label toolboxTitle = new Label
+            _toolboxTitle = new Label
             {
                 Dock = DockStyle.Top,
                 Height = 20,
@@ -152,7 +153,7 @@ namespace GTABridge.Designer
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold)
             };
             toolboxPanel.Controls.Add(_toolboxTree);
-            toolboxPanel.Controls.Add(toolboxTitle);
+            toolboxPanel.Controls.Add(_toolboxTitle);
 
             _canvas = new Panel
             {
@@ -1313,6 +1314,8 @@ namespace GTABridge.Designer
                 {
                     string status = _designHost.RootType.FullName + " · " + _designHost.RootControlCount +
                                     " controls · " + _output.OutputDirectory;
+                    if (_toolbox.Categories.Count <= 1)
+                        status += " · the output has no control library: add the UiKit reference to the project";
                     if (_eventWiringError != null)
                         status += " · event wiring disabled: " + FirstLine(_eventWiringError);
                     SetStatus(status);
@@ -1376,6 +1379,17 @@ namespace GTABridge.Designer
                 types = ex.Types.Where(type => type != null).ToArray();
             }
 
+            // Two forms can have the same class name in different folders and namespaces, so the
+            // namespace written in the file decides; the name alone is the fallback.
+            string fullName = DesignerFormScaffold.FullNameFor(formPath);
+            if (!string.IsNullOrEmpty(fullName))
+            {
+                Type exact = types.FirstOrDefault(type =>
+                    string.Equals(type.FullName, fullName, StringComparison.Ordinal));
+                if (exact != null)
+                    return exact;
+            }
+
             Type byName = types.FirstOrDefault(type =>
                 string.Equals(type.Name, name, StringComparison.OrdinalIgnoreCase) &&
                 typeof(Control).IsAssignableFrom(type) &&
@@ -1426,6 +1440,11 @@ namespace GTABridge.Designer
                     node.Expand();
                     _toolboxTree.Nodes.Add(node);
                 }
+
+                // Only the standard controls: the project does not reference a control library
+                // (for a GTABridge menu, UiKit), so its assembly is not in the output the toolbox
+                // reads. Saying it here saves a round of "the kit disappeared".
+                _toolboxTitle.Text = _toolbox.Categories.Count > 1 ? "Toolbox" : "Toolbox (WinForms only)";
             }
             finally
             {

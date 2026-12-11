@@ -225,6 +225,34 @@ namespace GTABridge.Designer.Core
             return text.ToString();
         }
 
+        /// <summary>
+        /// Full name (namespace + class) declared by a <c>*.Designer.cs</c>, or <c>null</c> when the
+        /// file is missing or does not look like a designer file. Two forms can share the class name
+        /// in different folders/namespaces, so the designer resolves the type with this instead of
+        /// taking the first <c>MainForm</c> in the assembly.
+        /// </summary>
+        public static string FullNameFor(string designerPath)
+        {
+            if (string.IsNullOrWhiteSpace(designerPath))
+                return null;
+
+            try
+            {
+                DesignerSource source = DesignerSource.Parse(DesignerFile.Read(designerPath), string.Empty);
+                if (string.IsNullOrEmpty(source.ClassName))
+                    return null;
+
+                return string.IsNullOrEmpty(source.NamespaceName)
+                    ? source.ClassName
+                    : source.NamespaceName + "." + source.ClassName;
+            }
+            catch (Exception ex) when (ex is DesignerException || ex is ArgumentException ||
+                                       ex is NotSupportedException || ex is PathTooLongException)
+            {
+                return null;
+            }
+        }
+
         // ---- helpers -----------------------------------------------------------------------
 
         private static string ValidateProject(string projectPath)

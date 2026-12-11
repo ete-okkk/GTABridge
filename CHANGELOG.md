@@ -49,7 +49,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   inside the project folder (an SDK-style project compiles only its own files, which is what a
   hand-made menu misses); `pack-designer.ps1` fails if Studio and Core versions differ. Verified with
   `mimenu` (both the dialog and the command line; `mimenu.Menus.MenuForm · 0 controls` on the
-  canvas) and with 30 new tests, 158 in the suite.
+  canvas) and with 30 new tests, 158 in the suite. The first real session with `mimenu` added two
+  fixes: the toolbox says `Toolbox (WinForms only)` and the status names the missing control library
+  when the project's output has no `UiKit.dll` (the kit only reaches the toolbox through the
+  project's output, so the reference has to be in the `.csproj`), and `FindFormType` resolves the
+  type by namespace + class from the file, so a `MainForm` in `Menus\` is not confused with another
+  `MainForm` in the project root. 159 designer tests.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 

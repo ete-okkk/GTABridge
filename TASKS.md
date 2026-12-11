@@ -5,7 +5,7 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 158 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 159 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release, now **0.2.0**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog and the first-save format fix).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
@@ -792,7 +792,15 @@ A form/kit is designable when:
   `C:\Users\ete\Documents\GTABridge\mimenu` (template project, empty `Menus` folder): the GUI dialog
   created `Menus\MenuForm` and a second form, both built and loaded on the canvas
   (`mimenu.Menus.MenuForm · 0 controls`), and `DesignerFormScaffoldTests` compile the pair, load it
-  on a `DesignSurface`, add a button, save and compile the result again. **158 designer tests.**
+  on a `DesignSurface`, add a button, save and compile the result again. **159 designer tests.**
+  The first real session with `mimenu` closed two more things: the toolbox titles itself
+  `Toolbox (WinForms only)` (and the status says what is missing) when the project's output has no
+  control library, because the kit only reaches the toolbox through `bin\Debug` — `mimenu` needed
+  `<ProjectReference Include="..\UiKit\UiKit.csproj" />`, which also makes the package's `Deploy`
+  copy `UiKit.dll` to the game; and `FindFormType` resolves the type by **namespace + class** read
+  from the `*.Designer.cs`, so `Menus\MainForm` and a root `MainForm` no longer load each other.
+  Verified on `mimenu\Menus\MainForm.Designer.cs`: `mimenu.Menus.MainForm · 0 controls`, the
+  toolbox with the 18 `UiKit` controls and a `UiKit.UiButton` added from it.
 
 ### 8.7 Closure criterion
 

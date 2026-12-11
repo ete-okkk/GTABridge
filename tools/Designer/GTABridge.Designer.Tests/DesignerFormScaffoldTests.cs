@@ -108,6 +108,36 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void FullNameFor_reads_the_namespace_and_the_class_from_the_file()
+        {
+            string project = CreateProject();
+            try
+            {
+                FormScaffoldResult result = DesignerFormScaffold.Create(
+                    project, Path.Combine(Path.GetDirectoryName(project), "Menus"), "MenuForm");
+
+                Assert.Equal("mimenu.Menus.MenuForm", DesignerFormScaffold.FullNameFor(result.DesignerPath));
+
+                File.WriteAllText(result.DesignerPath,
+                    "namespace Otro\r\n{\r\n    partial class MainForm\r\n    {\r\n" +
+                    "        private void InitializeComponent()\r\n        {\r\n        }\r\n    }\r\n}\r\n",
+                    new UTF8Encoding(false));
+                Assert.Equal("Otro.MainForm", DesignerFormScaffold.FullNameFor(result.DesignerPath));
+
+                File.WriteAllText(result.DesignerPath,
+                    "partial class NoNamespace\r\n{\r\n    private void InitializeComponent()\r\n    {\r\n    }\r\n}\r\n",
+                    new UTF8Encoding(false));
+                Assert.Equal("NoNamespace", DesignerFormScaffold.FullNameFor(result.DesignerPath));
+
+                Assert.Null(DesignerFormScaffold.FullNameFor(Path.Combine(Path.GetDirectoryName(project), "Nope.Designer.cs")));
+            }
+            finally
+            {
+                Delete(project);
+            }
+        }
+
+        [Fact]
         public void Create_refuses_a_file_that_already_exists()
         {
             string project = CreateProject();
