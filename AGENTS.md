@@ -85,9 +85,9 @@ and its methods call the binary's functions.
   measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
 - **Phase 6 — GTABridge Designer closed (2026-12-09):** a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
-  preview of the real form. **D1.0–D1.10 done**: `tools/Designer/`
+  preview of the real form. **D1.0-D1.17 done**: `tools/Designer/`
   (`GTABridge.Designer.Core` net48, `GTABridge.Designer.exe` x86 and DPI-unaware,
-  `GTABridge.Designer.Tests`; 102 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
+  `GTABridge.Designer.Tests`; 127 tests green, PE `0x014C`). `ProjectHost` builds the plugin and asks
   MSBuild for `TargetPath`, `AssemblyResolver` loads its dependencies from that output, and
   `DesignHost` + `DesignerToolbox` open the compiled form on a `DesignSurface` with the `UiKit`
   controls; `DesignerPropertyGrid` + `DesignerEventBindingService` give the properties/events tabs,
@@ -157,7 +157,23 @@ and its methods call the binary's functions.
   order, confirm-on-close, preview handlers and remembered window layout, persisted in
   `%APPDATA%\GTABridge\Designer\settings.ini` (plain `key=value`, validated on load) and applied to the
   live canvas through `DesignHost.ApplySettings`; `GTABRIDGE_DESIGNER_SETTINGS` points at another
-  file. 122 designer tests green. Next: §9 (publication and community).
+  file. **D1.16 adds UiKit 0.5.0**: `UiComboBox` (five styles, a floating list owned by the form,
+  keyboard and wheel, outside-click close, `SelectedIndexChanged`/`DropDown`/`DropDownClosed`),
+  `UiRadioGroup` (List/Pills/Segmented/Cards/Dots, one selected, animated dot), `UiAccordion`
+  (Card/Underline/Filled/Ghost/Accent, a real container whose children sit under the header and
+  whose body is clipped with a `Region`, with **Expand**/**Collapse** verbs) and `UiToolTip`
+  (Bubble/Card/Accent/Outline/Dark, `SetToolTip`/`ShowFor`/`ShowAt`, above or below, click-through
+  `HTTRANSPARENT` and a design-time sample). The checkbox was left out on purpose: `UiToggle`
+  already has the `Check` style. The catalog, the gallery and `UiKitDemo.exe controls` show them,
+  and four gated `UiKitControlsTests` checks plus a fifth for the fonts cover the toolbox, the
+  unchanged catalog round-trip, dropping and saving each control and the live behavior. **D1.17
+  adds private fonts**: `UiFonts` loads
+  `.ttf`/`.otf`/`.ttc` with a `PrivateFontCollection` (no installation), the default folder is
+  `Fonts` next to `UiKit.dll` (`<GTA>\GTABridge\Fonts`; the project output in the designer),
+  `GTABRIDGE_FONTS` overrides it, and `UiTheme.Title`/`Body`/`Small`/`Mono` are writable so
+  `UiFonts.Create` can be applied before the menu is built. `UiKitDemo\Fonts` proves it with
+  Silkscreen in a real form and in the designer. **127 designer tests and 158 Studio tests green.**
+  Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 158 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. P0 was tested in game from a clean install (logs

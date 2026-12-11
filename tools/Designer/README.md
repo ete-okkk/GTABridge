@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.1.3 (D1.0–D1.15).** The command line, the window, the project host, the design
+> **Status: 0.1.3 (D1.0–D1.17).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -25,7 +25,9 @@ of a generic designer.
 > variants, 10 cards, 9 progress bars, etc. **UiKit 0.4.0** completes the palette (`FillColor`,
 > `HoverColor`, `PressedColor`, `DisabledColor`, `SelectionColor`, `GlowColor`, `ShadowColor`,
 > `HighlightColor`) so every variant accepts a fill, and adds `AnimationEnabled`,
-> `AnimationDuration` and `AnimationEasing` to every control. The **2026-12-10 follow-up** closed
+> `AnimationDuration` and `AnimationEasing` to every control. **UiKit 0.5.0** adds `UiComboBox`,
+> `UiRadioGroup`, `UiAccordion` and `UiToolTip` (see [New controls in 0.5.0](#new-controls-in-050)).
+> The **2026-12-10 follow-up** closed
 > what the first real session with `MENUTEST` exposed: a second save no longer duplicates the
 > controls added since the load, pages are added/removed/renamed from the **Control** menu and the
 > **`TabPages`** dialog, and the preview keeps unnamed or repeated names apart (see
@@ -135,7 +137,7 @@ that same output folder while the designer is open, and stops on `Dispose`.
 `GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
 
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
-  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 14 controls in 0.4.0).
+  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 18 controls in 0.5.0).
   Double click an item to add it to the form or to the selected container. Forms are
   not listed: you design a form, you do not drop one on another.
 - **Colors** — every `UiKit` control exposes `SurfaceColor`, `BorderColor`, `TextColor`,
@@ -204,6 +206,23 @@ Because `Region` is not part of the saved state and `Visible`/z-order never chan
 walking the tabs writes only the changed `SelectedIndex` (and whatever was actually edited). That
 keeps the byte-for-byte round trip and the "only the edits" contract of
 [Save](#save).
+
+## New controls in 0.5.0
+
+| Control | Styles | What it does |
+|---|---|---|
+| `UiComboBox` | `Boxed`, `Underline`, `Filled`, `Pill`, `Outline` | Shows the chosen option and opens a floating list owned by the form (not a new window), above or below. Mouse, wheel, arrows, `Home`/`End`, `Enter`/`Escape`; closes on an outside click. |
+| `UiRadioGroup` | `List`, `Pills`, `Segmented`, `Cards`, `Dots` | Exclusive options drawn by the kit; one selected, animated dot, `SelectedIndexChanged` and `SelectedItem`. |
+| `UiAccordion` | `Card`, `Underline`, `Filled`, `Ghost`, `Accent` | Collapsible section with real children. They sit under the header and the body is clipped with a `Region` when collapsed. `Content` is the same `Controls` collection. |
+| `UiToolTip` | `Bubble`, `Card`, `Accent`, `Outline`, `Dark` | Context help: `SetToolTip(control, text)` like a `ToolTip`, or `ShowFor`/`ShowAt`. Above or below, never steals a click (`HTTRANSPARENT`); a dashed sample is painted in the designer. |
+
+`UiToggle` already covers the checkbox role with its `Check` style, so no separate `UiCheckBox` was
+added. The four controls are in the `UiKit` toolbox category (18 controls in 0.5.0), in
+`UiKitCatalog`, in `UiKitGallery` (`UiKitDemo.exe gallery`) and in the interactive
+`UiKitDemo.exe controls` window. `UiComboBox` does not open its list in the designer: edit `Items`
+and `SelectedIndex` in the grid. For `UiAccordion`, drop the children on the body; the
+**Expand**/**Collapse** verbs test the fold without touching the property. For `UiToolTip`, set
+`TipText` and `Target` in the grid or call `SetToolTip` from the form code.
 
 ## Properties and events
 
@@ -396,6 +415,25 @@ stays pending and `Save` writes it after the control. Wiring an event that the c
 attaches in hand-written code adds a second `+=`; remove the hand-written one if the designer takes
 over. Those are the D1.5 limits.
 
+## Private fonts
+
+`UiFonts` (UiKit 0.5.0) loads `.ttf`/`.otf`/`.ttc` from a folder with a
+`PrivateFontCollection`, without installing them in Windows. The default folder is `Fonts` next to
+`UiKit.dll` — in the designer, the project's output — and `GTABRIDGE_FONTS` points at another one.
+The designer loads the form by running its constructor, so a form (or a page) that calls
+`UiFonts.LoadDefault()` and assigns `UiFonts.Create(...)` to `UiTheme.Body`/`Title`/`Small`/`Mono`
+before creating its controls shows the private font on the canvas and in the preview. A project
+that keeps the fonts in `<project>\Fonts` must mark them to copy to the output
+(`<None Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />`) so the designer's output
+folder has them; otherwise set `GTABRIDGE_FONTS` before launching the designer.
+
+The `PropertyGrid` font editor lists **installed** fonts, not the private collection, and
+`new Font("Familia", ...)` does not see it. Set a private font in code with
+`UiFonts.Create("Familia", size, style)`; the generated `*.Designer.cs` keeps the default font and
+the constructor applies the private one. The `UiKitDemo` *Ajustes* page is the working example:
+`Fonts\Silkscreen-Regular.ttf`, a label with the private font and the same result in the designer
+and in the app. Details and the API are in `UiKit\README.md`.
+
 ## Tests
 
 ```powershell
@@ -417,9 +455,15 @@ and that the real form is previewed with the same control count as the design ro
 project has them, the preview test also clicks the strip of a real `UiTabControl` and sends the
 mouse messages to the `UiToggle`, checks that both arrive and that the page and the state change
 (the toggle's `Click` is completed through `OnClick` when another window covers the
-`WindowFromPoint` check, so the result does not depend on the desktop stacking). The suite has
-**109 tests** and runs its design sessions sequentially: WinForms and the design surface keep
-process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not overlap.
+`WindowFromPoint` check, so the result does not depend on the desktop stacking). The gated
+`UiKitControlsTests` add the 0.5.0 checks: the toolbox lists `UiComboBox`/`UiRadioGroup`/
+`UiAccordion`/`UiToolTip`, the real `UiKitCatalog` loads and saves **byte-for-byte**, each new
+control can be dropped from the toolbox and written to a copy, and the combo, radio, accordion and
+tooltip work outside the designer. A fifth gated check loads the private `Silkscreen` font from
+the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
+The suite has **127 tests** and runs its design sessions sequentially: WinForms and the design
+surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
+overlap.
 The `MENUTEST` form only has tabs and labels, so the two tests that look for `btnClose`/`lblHealth`
 and a compiled `Click` handler move the first child or skip themselves there; use `UiKitDemo` or
 `MiUI` to run every gated check.

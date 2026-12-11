@@ -1,0 +1,406 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Design;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+using GTABridge.Designer.Core;
+using Xunit;
+
+namespace GTABridge.Designer.Tests
+{
+    /// <summary>
+    /// End-to-end checks for the four UiKit controls added in 0.5.0 (UiComboBox, UiRadioGroup,
+    /// UiAccordion and UiToolTip). They are machine-specific, like the other real-project tests:
+    /// set <c>GTABRIDGE_DESIGNER_PROJECT</c> to UiKitDemo (or any mod that copies UiKit.dll to
+    /// its output) to run them.
+    /// </summary>
+    public sealed class UiKitControlsTests
+    {
+        [Fact]
+        public void Toolbox_ListsTheNewControls()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            DesignerToolbox toolbox = new DesignerToolbox();
+            int added = toolbox.AddAssembly(kit);
+
+            Assert.True(added >= 17, "UiKit controls added to the toolbox: " + added);
+            Assert.NotNull(toolbox.Find("UiComboBox", "UiKit"));
+            Assert.NotNull(toolbox.Find("UiRadioGroup", "UiKit"));
+            Assert.NotNull(toolbox.Find("UiAccordion", "UiKit"));
+            Assert.NotNull(toolbox.Find("UiToolTip", "UiKit"));
+        }
+
+        [Fact]
+        public void Catalog_LoadsWithTheNewControlsAndSavesUnchanged()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            string source = FindCatalogSource(output);
+            if (!File.Exists(kit) || source == null)
+                return;
+
+            string original = File.ReadAllText(source);
+            string temp = Path.Combine(Path.GetTempPath(),
+                "gtabridge-uikit-catalog-" + Guid.NewGuid().ToString("N") + ".Designer.cs");
+            File.Copy(source, temp, true);
+
+            try
+            {
+                using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+                {
+                    Assembly assembly = Assembly.LoadFrom(kit);
+                    Type catalog = assembly.GetTypes().FirstOrDefault(type => type.Name == "UiKitCatalog");
+                    if (catalog == null)
+                        return;
+
+                    OnSta(() =>
+                    {
+                        DesignerToolbox toolbox = new DesignerToolbox();
+                        toolbox.AddAssembly(kit);
+
+                        using (DesignHost host = new DesignHost(toolbox))
+                        {
+                            bool loaded = host.Load(catalog);
+                            Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                            Control root = host.RootComponent as Control;
+                            Assert.NotNull(FindByTypeName(root, "UiComboBox"));
+                            Assert.NotNull(FindByTypeName(root, "UiRadioGroup"));
+                            Assert.NotNull(FindByTypeName(root, "UiAccordion"));
+                            Assert.NotNull(FindByTypeName(root, "UiToolTip"));
+
+                            host.Save(temp);
+                        }
+                    });
+                }
+
+                Assert.Equal(original, File.ReadAllText(temp));
+            }
+            finally
+            {
+                File.Delete(temp);
+            }
+        }
+
+        [Fact]
+        public void NewControls_CanBeDroppedAndSaved()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            string source = FindCatalogSource(output);
+            if (!File.Exists(kit) || source == null)
+                return;
+
+            string temp = Path.Combine(Path.GetTempPath(),
+                "gtabridge-uikit-dropped-" + Guid.NewGuid().ToString("N") + ".Designer.cs");
+            File.Copy(source, temp, true);
+
+            try
+            {
+                using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+                {
+                    Assembly assembly = Assembly.LoadFrom(kit);
+                    Type catalog = assembly.GetTypes().FirstOrDefault(type => type.Name == "UiKitCatalog");
+                    if (catalog == null)
+                        return;
+
+                    OnSta(() =>
+                    {
+                        DesignerToolbox toolbox = new DesignerToolbox();
+                        toolbox.AddAssembly(kit);
+
+                        using (DesignHost host = new DesignHost(toolbox))
+                        {
+                            bool loaded = host.Load(catalog);
+                            Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                            Control combo = Add(host, toolbox, "UiComboBox", "e2eCombo");
+                            Set(combo, "Items", new[] { "Uno", "Dos" });
+                            Set(combo, "SelectedIndex", 1);
+                            Set(combo, "Style", EnumValue(combo, "UiComboBoxStyle", "Pill"));
+
+                            Control radio = Add(host, toolbox, "UiRadioGroup", "e2eRadio");
+                            Set(radio, "Items", new[] { "A", "B" });
+                            Set(radio, "SelectedIndex", 0);
+
+                            Control accordion = Add(host, toolbox, "UiAccordion", "e2eAccordion");
+                            Set(accordion, "Text", "Seccion E2E");
+                            Set(accordion, "Expanded", false);
+
+                            Label inside = new Label();
+                            inside.Name = "e2eInside";
+                            inside.Text = "Dentro";
+                            inside.Location = new System.Drawing.Point(4, 4);
+                            accordion.Controls.Add(inside);
+
+                            Control tip = Add(host, toolbox, "UiToolTip", "e2eTip");
+                            Set(tip, "TipText", "Ayuda E2E");
+
+                            host.Save(temp);
+                        }
+                    });
+                }
+
+                string saved = File.ReadAllText(temp);
+                Assert.Contains("e2eCombo", saved);
+                Assert.Contains("e2eRadio", saved);
+                Assert.Contains("e2eAccordion", saved);
+                Assert.Contains("e2eTip", saved);
+                Assert.Contains("new UiKit.UiComboBox()", saved);
+                Assert.Contains("new UiKit.UiRadioGroup()", saved);
+                Assert.Contains("new UiKit.UiAccordion()", saved);
+                Assert.Contains("new UiKit.UiToolTip()", saved);
+                Assert.Contains("this.e2eAccordion.Text = \"Seccion E2E\";", saved);
+                Assert.Contains("this.e2eAccordion.Expanded = false;", saved);
+                Assert.Contains("this.e2eAccordion.Controls.Add(this.e2eInside);", saved);
+                Assert.Contains("this.e2eInside.Location = new System.Drawing.Point(4, 40);", saved);
+                Assert.Contains("this.e2eTip.TipText = \"Ayuda E2E\";", saved);
+            }
+            finally
+            {
+                File.Delete(temp);
+            }
+        }
+
+        [Fact]
+        public void Controls_WorkOutsideTheDesigner()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(kit);
+                Type comboType = assembly.GetType("UiKit.UiComboBox");
+                Type radioType = assembly.GetType("UiKit.UiRadioGroup");
+                Type accordionType = assembly.GetType("UiKit.UiAccordion");
+                Type tipType = assembly.GetType("UiKit.UiToolTip");
+                if (comboType == null || radioType == null || accordionType == null || tipType == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    using (Form form = new Form())
+                    {
+                        form.ClientSize = new System.Drawing.Size(420, 320);
+                        form.Show();
+
+                        Control combo = (Control)Activator.CreateInstance(comboType);
+                        combo.Location = new System.Drawing.Point(10, 10);
+                        form.Controls.Add(combo);
+                        Set(combo, "Items", new[] { "Uno", "Dos", "Tres" });
+                        Set(combo, "SelectedIndex", 1);
+                        Assert.Equal("Dos", Get(combo, "SelectedItem"));
+
+                        Invoke(combo, "OpenDropDown");
+                        Assert.True((bool)Get(combo, "DroppedDown"));
+                        Invoke(combo, "CloseDropDown");
+                        Assert.False((bool)Get(combo, "DroppedDown"));
+
+                        Control radio = (Control)Activator.CreateInstance(radioType);
+                        form.Controls.Add(radio);
+                        Set(radio, "Items", new[] { "Facil", "Normal" });
+                        Set(radio, "SelectedIndex", 0);
+                        Assert.Equal("Facil", Get(radio, "SelectedItem"));
+
+                        Control accordion = (Control)Activator.CreateInstance(accordionType);
+                        form.Controls.Add(accordion);
+                        Set(accordion, "AnimationEnabled", false);
+                        Label inside = new Label();
+                        inside.Text = "Contenido";
+                        accordion.Controls.Add(inside);
+                        Assert.Same(accordion.Controls, Get(accordion, "Content"));
+                        Set(accordion, "Expanded", false);
+                        Assert.NotNull(accordion.Region);
+                        Set(accordion, "Expanded", true);
+                        Assert.Null(accordion.Region);
+
+                        Control tip = (Control)Activator.CreateInstance(tipType);
+                        tip.Location = new System.Drawing.Point(0, 0);
+                        form.Controls.Add(tip);
+                        Set(tip, "TipText", "Ayuda");
+                        Invoke(tip, "SetToolTip", combo, "Ayuda del combo");
+                        Invoke(tip, "ShowFor", combo, "Ayuda visible");
+                        Assert.True(tip.Visible);
+                        Invoke(tip, "HideTip");
+                        Assert.False(tip.Visible);
+
+                        form.Close();
+                    }
+                });
+            }
+        }
+
+        [Fact]
+        public void PrivateFonts_WorkInTheFormAndInTheDesigner()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            string fontsFolder = Path.Combine(output.OutputDirectory, "Fonts");
+            if (!File.Exists(kit) || !Directory.Exists(fontsFolder))
+                return;
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(kit);
+                Type fonts = assembly.GetType("UiKit.UiFonts");
+                Type demo = assembly.GetTypes().FirstOrDefault(type => type.Name == "DemoForm");
+                if (fonts == null || demo == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    MethodInfo loadDefault = fonts.GetMethod("LoadDefault");
+                    Assert.NotNull(loadDefault);
+                    loadDefault.Invoke(null, null);
+
+                    IReadOnlyList<string> names =
+                        (IReadOnlyList<string>)fonts.GetProperty("FamilyNames").GetValue(null, null);
+                    Assert.Contains("Silkscreen", names);
+
+                    object created = fonts.GetMethod("Create").Invoke(null,
+                        new object[] { "Silkscreen", 9f, FontStyle.Regular });
+                    using (Font font = (Font)created)
+                    {
+                        Assert.Equal("Silkscreen", font.FontFamily.Name);
+                        Assert.True(TextRenderer.MeasureText("Hola", font).Width > 0);
+                    }
+                });
+
+                OnSta(() =>
+                {
+                    using (DesignHost host = new DesignHost())
+                    {
+                        bool loaded = host.Load(demo);
+                        Assert.True(loaded, host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        Control label = FindByName((Control)host.RootComponent, "lblFontPreview");
+                        Assert.NotNull(label);
+                        Assert.Equal("Silkscreen", label.Font.FontFamily.Name);
+                    }
+                });
+            }
+        }
+
+        private static ProjectOutput BuildConfiguredProject()
+        {
+            string project = Environment.GetEnvironmentVariable("GTABRIDGE_DESIGNER_PROJECT");
+            if (string.IsNullOrWhiteSpace(project))
+                return null;
+
+            return new ProjectHost().Build(project, "Debug");
+        }
+
+        private static string FindCatalogSource(ProjectOutput output)
+        {
+            string project = Path.GetDirectoryName(Path.GetFullPath(output.TargetPath));
+            string root = Path.GetFullPath(Path.Combine(project, "..", ".."));
+
+            // UiKitDemo lives next to UiKit in this machine; any other project simply skips the
+            // catalog round-trip (the toolbox and the live controls still run).
+            string source = Path.Combine(root, "..", "UiKit", "UiKitCatalog.Designer.cs");
+            return File.Exists(source) ? Path.GetFullPath(source) : null;
+        }
+
+        private static Control Add(DesignHost host, DesignerToolbox toolbox, string name, string field)
+        {
+            ToolboxItem item = toolbox.Find(name, "UiKit");
+            Assert.NotNull(item);
+
+            Control control = host.AddFromToolbox(item) as Control;
+            Assert.NotNull(control);
+            control.Name = field;
+            if (control.Site != null)
+                control.Site.Name = field;
+
+            return control;
+        }
+
+        private static Control FindByName(Control root, string name)
+        {
+            if (root == null)
+                return null;
+
+            if (string.Equals(root.Name, name, StringComparison.Ordinal))
+                return root;
+
+            foreach (Control child in root.Controls)
+            {
+                Control found = FindByName(child, name);
+                if (found != null)
+                    return found;
+            }
+
+            return null;
+        }
+
+        private static Control FindByTypeName(Control root, string typeName)
+        {
+            if (root == null)
+                return null;
+
+            if (root.GetType().Name == typeName)
+                return root;
+
+            foreach (Control child in root.Controls)
+            {
+                Control found = FindByTypeName(child, typeName);
+                if (found != null)
+                    return found;
+            }
+
+            return null;
+        }
+
+        private static object Get(object target, string property)
+        {
+            return target.GetType().GetProperty(property).GetValue(target, null);
+        }
+
+        private static void Set(object target, string property, object value)
+        {
+            target.GetType().GetProperty(property).SetValue(target, value, null);
+        }
+
+        private static object EnumValue(object target, string enumName, string value)
+        {
+            Type type = target.GetType().Assembly.GetType("UiKit." + enumName);
+            Assert.NotNull(type);
+            return Enum.Parse(type, value);
+        }
+
+        private static void Invoke(object target, string method, params object[] arguments)
+        {
+            target.GetType().GetMethod(method).Invoke(target, arguments);
+        }
+
+        private static void OnSta(Action action)
+        {
+            StaThread.Run(action);
+        }
+    }
+}

@@ -5,16 +5,18 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-10. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 122 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 127 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release, now **0.1.3** with the interactive preview, the
 > container-delete fix and a settings dialog).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.1.3), a 32-bit design host for
-> GTABridge forms. **D1.0–D1.10 done** (skeleton, project host, design surface, property grid, save
+> GTABridge forms. **D1.0-D1.17 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
 > end-to-end edit, save, deploy and in-game check, and **UiKit 0.2.0**: `UiTabControl` with pages,
 > four new controls and shape-based styles; **UiKit 0.3.0** adds per-control colors and at least
-> three more styles to every control, and **UiKit 0.4.0** adds fill/hover/press/selection/glow/
-> shadow/light colors and configurable animations); plan and evidence in §8. The next work is §9
+> three more styles to every control, **UiKit 0.4.0** adds fill/hover/press/selection/glow/
+> shadow/light colors and configurable animations, and **UiKit 0.5.0** adds `UiComboBox`,
+> `UiRadioGroup`, `UiAccordion` and `UiToolTip` with their styles, colors, animations, catalog,
+> gallery and end-to-end tests); plan and evidence in §8. The next work is §9
 > (publication and community).
 > **1.0.5** documents the code in English (comments and XML/IntelliSense), regenerates the 637
 > command wrappers from the English descriptions, keeps the bilingual site (`/` Spanish, `/en/`
@@ -63,7 +65,9 @@
 > (`gtabridge-2026-12-09_193113.log`). The **2026-12-10 follow-up** fixed the duplicate second
 > save, added page management (verbs, `TabPages` dialog, two default pages) and made the preview
 > pair unnamed controls, verified with `MENUTEST` and in game
-> (`gtabridge-2026-12-10_114726.log`). **122 designer tests and 158 Studio tests green**;
+> (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
+> `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
+> them. **127 designer tests and 158 Studio tests green**;
 > `pack-designer.ps1` ships the x86 zip, now **0.1.3**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, and `0.1.3` adds the settings dialog (`File > Settings...`,
@@ -390,7 +394,7 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
 
 ---
 
-## ▶ 8. GTABridge Designer (0.1.3) - closed (D1.0-D1.15, 2026-12-10)
+## ▶ 8. GTABridge Designer (0.1.3) - closed (D1.0-D1.17, 2026-12-10)
 
 ### 8.1 Goal
 
@@ -399,7 +403,7 @@ the `UiKit` controls, without hiding assemblies, without choosing `bin` and with
 instance:
 
 1. **Open** any `*.Designer.cs` of a plugin (or of a standalone WinForms test project).
-2. **Toolbox** with `UiKit` (14 controls) and `System.Windows.Forms`, always populated.
+2. **Toolbox** with `UiKit` (18 controls in 0.5.0) and `System.Windows.Forms`, always populated.
 3. **Edit**: select, move, resize, snap lines, z-order, align, undo/redo and clipboard.
 4. **Properties**: `Style` enums, `Items` with the string collection editor and the events tab.
 5. **Save** to the same `*.Designer.cs`, preserving the format, and generate the `+=` handler in the
@@ -428,7 +432,7 @@ Out of scope for 0.1.3: GTA III/SA, `.resx` with images, inherited forms and a c
   in place.
 - **Real form outside the game:** `new UITest.MainForm()` builds, shows and paints (7 controls,
   `Acciones`/`Ajustes` loaded). `UiWindow` in the constructor is safe without the game.
-- **Kit catalog:** `UiKitCatalog` builds with its 32 controls.
+- **Kit catalog:** `UiKitCatalog` builds with its controls, now including the four new families.
 
 Conclusion: the engine is free (`System.ComponentModel.Design`); what is missing is the host.
 
@@ -720,6 +724,41 @@ A form/kit is designable when:
   dialog, toggling **Show the grid** and accepting wrote `ShowGrid=false`, and closing stored the
   window size and panel widths. **122 designer tests** (11 new) and 158 Studio tests stay green;
   the zip is repacked as **0.1.3**.
+
+- [x] **D1.16** UiKit 0.5.0: four more controls, end to end.
+  **Done on 2026-12-10.** `UiComboBox` (Boxed, Underline, Filled, Pill, Outline) shows the chosen
+  option and opens a floating list as a child of the form, so no new window steals the focus in
+  game; it chooses above or below, scrolls wheeling, takes the arrows/Home/End/Enter/Escape, closes
+  on an outside click and raises `SelectedIndexChanged`/`DropDown`/`DropDownClosed`.
+  `UiRadioGroup` (List, Pills, Segmented, Cards, Dots) keeps one option selected, works with the
+  mouse and the keyboard, animates the chosen dot and raises `SelectedIndexChanged`.
+  `UiAccordion` (Card, Underline, Filled, Ghost, Accent) is a real container: children added from
+  the toolbox or with `Controls.Add` live under the header, `Content` is the same collection, the
+  body is clipped with a `Region` while the header animates, and the designer exposes
+  **Expand**/**Collapse** verbs. `UiToolTip` (Bubble, Card, Accent, Outline, Dark) can be used like
+  a `ToolTip` with `SetToolTip(control, text)` or explicitly with `ShowFor`/`ShowAt`, chooses above
+  or below, and its `HTTRANSPARENT` window lets clicks pass through; it paints a dashed sample in
+  the designer so it can be placed. The checkbox was intentionally left out: `UiToggle` already
+  covers it with its `Check` style. `UiKitCatalog` and `UiKitGallery` show every style,
+  `UiKitDemo.exe controls` is an interactive window for the four, and the four control checks in
+  `UiKitControlsTests` verify the toolbox, the unchanged catalog round-trip, dropping and saving
+  each control, and the live combo/radio/accordion/tooltip behavior; the fifth check is the
+  private-font test of D1.17. **127 designer tests** and 158 Studio tests green.
+
+- [x] **D1.17** Private fonts from a folder, without installing them.
+  **Done on 2026-12-10.** `UiFonts` loads `.ttf`/`.otf`/`.ttc` with a process-wide
+  `PrivateFontCollection`: `AddDirectory`, `AddFile`, `LoadDefault`, `HasFamily`, `GetFamily` and
+  `Create`. The default folder is `Fonts` next to `UiKit.dll` (in the game
+  `<GTA>\GTABridge\Fonts`; in the designer, the project output), and `GTABRIDGE_FONTS` points at
+  another folder or a `;`-separated list. `UiTheme.Title`/`Body`/`Small`/`Mono` are no longer
+  `readonly`, so a mod can set them to `UiFonts.Create(...)` before building the menu.
+  `UiKitDemo\Fonts` ships Silkscreen and Press Start 2P, the `.csproj` copies them to the output and
+  `PageAjustes` paints a label with Silkscreen; the designer runs the same constructor and shows
+  the private font, which the gated test asserts. The probe confirmed that the private
+  `FontFamily` works with the `TextRenderer` that `UiTheme.DrawText` uses; `AddFontResourceEx`
+  alone did not make `new Font("name")` see the font, so `UiFonts.Create` is the supported path.
+  Limits: a private font is assigned in code (the grid's font editor lists installed fonts) and
+  the collection lives until the process ends.
 
 ### 8.7 Closure criterion
 
