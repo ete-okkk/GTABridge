@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.2.2 (D1.0–D1.25).** The command line, the window, the project host, the design
+> **Status: 0.2.3 (D1.0–D1.25).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -43,7 +43,11 @@ of a generic designer.
 > every build; see [Private fonts](#private-fonts). **UiKit 0.9.0** exposes `FontFamily`,
 > `FontSize` and `FontStyle` in the **UiKit** category of every kit control (the private family
 > wins over the standard `Font`) and adds `UiLabel`; the family dropdown re-scans the folder, so a
-> new `.ttf` appears without restarting. The plan, the diagnosis of
+> new `.ttf` appears without restarting. **0.2.3** stops saving the colours a control derives from
+> another one (`FillColor` from `SurfaceColor`, `TextColor` from `ForeColor`, the hover/press/
+> disabled shades from the fill): they were written as explicit values, so a `Click` handler that
+> changed `SurfaceColor` or `ForeColor` at runtime no longer repainted anything; see
+> [Save](#save). The plan, the diagnosis of
 > the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
@@ -434,6 +438,18 @@ writer guard also skips a field that already exists, as a second line of defence
 Design-only properties (`Locked`, `DrawGrid`, `GridSize`, `CurrentGridSize`, …) are not captured:
 they belong to the designer, not to the form, and writing them would not compile.
 
+**0.2.3** stops writing the properties a control derives from another one. The snapshot compares
+values, so changing `SurfaceColor` also changes the `FillColor` getter (and `TextColor` follows
+`ForeColor`, the hover/press/disabled shades follow the fill); the save used to write those copies
+too, and from then on the derived property was explicit and the base one did nothing at runtime — a
+`Click` handler that set `SurfaceColor` or `ForeColor` on a `UiButton` looked like it was ignored.
+The writer now asks the control's own `ShouldSerializeXxx` (`PropertyDescriptor.ShouldSerializeValue`)
+before writing a property that is not in the file yet, and keeps writing a statement that is already
+there (so resetting a property to its default still reaches the file). `DerivedColor_...`,
+`NewControl_WritesOnlyThePropertiesItSerializes` and `ResetColor_StillUpdatesAnExistingStatement`
+lock the three cases. If an older save already froze the copies, delete those lines once: they are
+the values the control computes by itself.
+
 `DesignerSource` scans `InitializeComponent` (statements may span several lines, as an `Items`
 array does) and the `private` fields, and `Apply` patches the original text. Nothing else is
 touched: comments, regions, the XML doc comment, the encoding and the line endings stay as they
@@ -574,7 +590,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **171 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **174 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

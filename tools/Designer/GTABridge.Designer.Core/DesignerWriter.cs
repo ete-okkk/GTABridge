@@ -276,6 +276,15 @@ namespace GTABridge.Designer.Core
                     if (ValuesEqual(oldValue, pair.Value))
                         continue;
 
+                    // A value the control says it does not serialize is a copy derived from
+                    // another property (FillColor follows SurfaceColor, TextColor follows
+                    // ForeColor...). Writing it would freeze it and the base property would stop
+                    // repainting anything at runtime. A statement that is already in the file is
+                    // still updated: resetting a property to its default has to reach the file.
+                    if (source.FindStatement(component.Name, pair.Key) == null &&
+                        !component.ShouldSerialize(pair.Key))
+                        continue;
+
                     string expression;
                     if (!writer.TryWrite(pair.Value, out expression))
                         continue;
@@ -584,6 +593,10 @@ namespace GTABridge.Designer.Core
                 string.Equals(name, "Size", StringComparison.Ordinal) ||
                 string.Equals(name, "TabIndex", StringComparison.Ordinal))
                 return true;
+
+            // Derived values are not written: see DesignerComponent.ShouldSerialize.
+            if (!component.ShouldSerialize(name))
+                return false;
 
             PropertyDescriptor descriptor;
             if (!component.Descriptors.TryGetValue(name, out descriptor))

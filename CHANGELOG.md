@@ -82,6 +82,14 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   so a new `.ttf` shows up without restarting the designer; `UiLabel` is the label control with
   `TextAlign`, `UseMnemonic` and `AutoSize`. Verified in the designer: a property change repaints
   the canvas and **Save** writes `FontFamily = "..."`/`FontSize` to the `*.Designer.cs`.
+- **GTABridge Designer 0.2.3 — the derived colours are not written.** Changing `SurfaceColor` or
+  `ForeColor` in code (a `Click` handler) did nothing on a button that had been saved once: the
+  snapshot compares values, so the save also wrote the derived `FillColor`, `TextColor`,
+  `HoverColor`, `PressedColor` and `DisabledColor` as explicit values, and those shadowed the base
+  properties from then on. The writer asks `PropertyDescriptor.ShouldSerializeValue` before adding
+  a property that is not in the file yet (and still updates a statement that is already there), so
+  a control keeps resolving the derived colours by itself. Three tests; the `mimenu` button now
+  goes from purple/white to white/black on click.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 

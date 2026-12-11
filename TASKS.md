@@ -5,10 +5,11 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 171 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.2.2**, with **New form**, the interactive preview,
-> the container-delete fix, a settings dialog, the first-save format fix, the form size saved and a
-> folder for private fonts). **UiKit 0.9.0** adds the UiKit font properties and `UiLabel`.
+> 158 Studio and 174 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.2.3**, with **New form**, the interactive preview,
+> the container-delete fix, a settings dialog, the first-save format fix, the form size saved, a
+> folder for private fonts and the derived-color save fix). **UiKit 0.9.0** adds the UiKit font
+> properties and `UiLabel`.
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
@@ -68,8 +69,8 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **171 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.2.2**: the `0.1.0` artifact was packed just
+> them. **174 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.2.3**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
 > `Ctrl+,`), `0.1.4` fixes the format of the first save on a form without fields, **0.2.0**
@@ -898,6 +899,20 @@ A form/kit is designable when:
   new font added while the designer was open appeared in the dropdown and was applied live. The
   gated `UiLabel_PrioritizesTheUiKitFontProperties` locks the priority, the hidden `Font` and the
   converter; **171 designer tests** green. The only restart is the one-time `UiKit.dll` update.
+
+- [x] **D1.28** Do not freeze the colours a control derives from another one.
+  **Done on 2026-12-11.** A `Click` handler on a `UiButton` that set `SurfaceColor`/`ForeColor` did
+  nothing. The handler ran, but **Save** had already written `FillColor`, `TextColor`, `HoverColor`,
+  `PressedColor` and `DisabledColor` from the previous session: the snapshot compares values, so
+  changing `SurfaceColor` also changed the `FillColor` getter and the writer stored the derived copy
+  as an explicit value; from then on `FillColor` shadowed `SurfaceColor` and `TextColor` shadowed
+  `ForeColor`. `DesignerWriter` now asks `PropertyDescriptor.ShouldSerializeValue` before adding a
+  property that is not in the file yet and keeps updating an existing statement (so a reset still
+  reaches the file). `mimenu`'s `uiButton1` was cleaned of the five frozen lines; the real form and
+  event, invoked through `Control.OnClick`, went from purple/white to white/black. Three tests:
+  `DerivedColor_FollowsTheBaseInsteadOfBeingWritten`,
+  `NewControl_WritesOnlyThePropertiesItSerializes` and
+  `ResetColor_StillUpdatesAnExistingStatement`; **174 designer tests** green.
 
 ### 8.7 Closure criterion
 

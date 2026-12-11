@@ -521,6 +521,84 @@ namespace GTABridge.Designer.Tests
             }
         }
 
+        [Fact]
+        public void DerivedColor_FollowsTheBaseInsteadOfBeingWritten()
+        {
+            // FillColor follows SurfaceColor and shouldSerialize is false while it was not set:
+            // writing the derived value froze it and later changes to SurfaceColor (from code,
+            // like a Click handler) stopped repainting the control.
+            using (Form form = CreateForm())
+            using (DerivedColorControl tint = new DerivedColorControl
+            {
+                Name = "tint",
+                Location = new Point(12, 84),
+                Size = new Size(100, 23),
+                TabIndex = 2
+            })
+            {
+                form.Controls.Add(tint);
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                tint.SurfaceColor = Color.Purple;
+
+                string updated = DesignerWriter.Write(form, before, Sample);
+
+                Assert.Contains("this.tint.SurfaceColor = System.Drawing.Color.Purple;", updated);
+                Assert.DoesNotContain("this.tint.FillColor", updated);
+            }
+        }
+
+        [Fact]
+        public void NewControl_WritesOnlyThePropertiesItSerializes()
+        {
+            using (Form form = CreateForm())
+            {
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                using (DerivedColorControl tint = new DerivedColorControl
+                {
+                    Name = "tint",
+                    Location = new Point(12, 84),
+                    Size = new Size(100, 23),
+                    TabIndex = 2
+                })
+                {
+                    tint.SurfaceColor = Color.Purple;
+                    form.Controls.Add(tint);
+
+                    string updated = DesignerWriter.Write(form, before, Sample);
+
+                    Assert.Contains("this.tint.SurfaceColor = System.Drawing.Color.Purple;", updated);
+                    Assert.DoesNotContain("this.tint.FillColor", updated);
+                }
+            }
+        }
+
+        [Fact]
+        public void ResetColor_StillUpdatesAnExistingStatement()
+        {
+            // A statement that is already in the file must be written even when the value goes
+            // back to the default: otherwise the old colour stays in the file.
+            string sample = Sample.Replace(
+                "            this.ok.Text = \"OK\";",
+                "            this.ok.BackColor = System.Drawing.Color.Red;\n" +
+                "            this.ok.Text = \"OK\";");
+
+            using (Form form = CreateForm())
+            {
+                Button ok = form.Controls.OfType<Button>().Single();
+                ok.BackColor = Color.Red;
+                DesignerSnapshot before = DesignerSnapshot.Capture(form);
+
+                ok.BackColor = Control.DefaultBackColor;
+
+                string updated = DesignerWriter.Write(form, before, sample);
+
+                Assert.DoesNotContain("this.ok.BackColor = System.Drawing.Color.Red;", updated);
+                Assert.Contains("this.ok.BackColor = System.Drawing.", updated);
+            }
+        }
+
         private static void OnSta(Action action)
         {
             StaThread.Run(action);
@@ -627,8 +705,7 @@ namespace GTABridge.Designer.Tests
             return text.Split('\n').Length;
         }
 
-        private static int CountOccurrences(string text, string value)
-        {
+        private static int CountOccurrences(string text, string value)        {
             int count = 0;
             int index = 0;
             while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
@@ -638,6 +715,46 @@ namespace GTABridge.Designer.Tests
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Minimal copy of a UiKit control: <see cref="FillColor"/> follows
+        /// <see cref="SurfaceColor"/> and only counts as set when it was assigned.
+        /// </summary>
+        public sealed class DerivedColorControl : Control
+        {
+            private Color _surface = SystemColors.Control;
+            private Color? _fill;
+
+            public Color SurfaceColor
+            {
+                get { return _surface; }
+                set
+                {
+                    _surface = value;
+                    Invalidate();
+                }
+            }
+
+            public Color FillColor
+            {
+                get { return _fill ?? _surface; }
+                set
+                {
+                    _fill = value;
+                    Invalidate();
+                }
+            }
+
+            public bool ShouldSerializeSurfaceColor()
+            {
+                return !_surface.Equals(SystemColors.Control);
+            }
+
+            public bool ShouldSerializeFillColor()
+            {
+                return _fill.HasValue;
+            }
         }
     }
 }

@@ -215,6 +215,35 @@ namespace GTABridge.Designer.Core
         {
             get { return Component as Control; }
         }
+
+        /// <summary>
+        /// Whether the control wants <paramref name="name"/> written, i.e. whether its own
+        /// <c>ShouldSerializeXxx</c> says so.
+        /// </summary>
+        /// <remarks>
+        /// Some properties are derived from another one: a UiKit control resolves
+        /// <c>FillColor</c> from <c>SurfaceColor</c>, <c>TextColor</c> from <c>ForeColor</c> and
+        /// the hover/press/disabled colors from the fill. The getters change when the base
+        /// property changes, so the snapshot sees them as edited and used to write them; from
+        /// then on the copy was explicit and later changes to the base property did nothing at
+        /// runtime. The control's <c>ShouldSerializeXxx</c> is the authority on whether the value
+        /// was really set.
+        /// </remarks>
+        public bool ShouldSerialize(string name)
+        {
+            PropertyDescriptor descriptor;
+            if (Component == null || !Descriptors.TryGetValue(name, out descriptor) || descriptor == null)
+                return true;
+
+            try
+            {
+                return descriptor.ShouldSerializeValue(Component);
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
     }
 
     /// <summary>Reads the local visible flag of a control, which is what the designer edits.</summary>
