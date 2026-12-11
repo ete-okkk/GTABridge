@@ -813,6 +813,18 @@ A form/kit is designable when:
   exited 0 while the form stayed loaded). The session keeps the copy it loaded, so designing a new
   build still needs a restart. 3 tests, **162**.
 
+- [x] **D1.21** UiKit 0.6.0: the two traps the real menu exposed.
+  **Done on 2026-12-11.** `mimenu`'s `MainForm` showed both: (1) `UiList` painted its three sample
+  rows only in the designer, so a list without `Items` was invisible in the preview and in the game
+  (the cursor changed over an empty rectangle) — the canvas keeps the samples and the runtime draws
+  a muted `Sin elementos` in the first row; (2) `UiAccordion` kept its height and clipped the body,
+  so expanding it did not move anything below — at runtime and in the preview it now grows and
+  pushes the sibling controls below it (absolute offsets captured at form creation, so toggles,
+  partial animations and external resizes stay consistent), `PushSiblings=false` restores the fixed
+  height clip, a docked accordion never pushes and the design canvas still only clips so the save
+  keeps the authored layout. The gated `UiKitControlsTests` check the new runtime accordion (height
+  40/160 and the label below at 80/200) against the real `UiKitDemo`; 162 designer tests green.
+
 ### 8.7 Closure criterion
 
 1. [x] Opens `UITest\MainForm.Designer.cs` and `MiUI\MiForm.Designer.cs` with **zero** assembly

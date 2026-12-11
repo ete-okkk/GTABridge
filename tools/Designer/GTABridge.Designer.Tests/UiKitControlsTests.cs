@@ -225,16 +225,30 @@ namespace GTABridge.Designer.Tests
                         Assert.Equal("Facil", Get(radio, "SelectedItem"));
 
                         Control accordion = (Control)Activator.CreateInstance(accordionType);
+                        Label below = new Label();
+                        below.Text = "Debajo";
+                        below.Location = new System.Drawing.Point(0, 200);
+                        form.Controls.Add(below);
                         form.Controls.Add(accordion);
+                        accordion.CreateControl();
                         Set(accordion, "AnimationEnabled", false);
                         Label inside = new Label();
                         inside.Text = "Contenido";
                         accordion.Controls.Add(inside);
                         Assert.Same(accordion.Controls, Get(accordion, "Content"));
+                        Assert.Equal(160, accordion.Height);
+
+                        // 0.6.0: en partida se pliega de verdad y empuja lo que tiene debajo; ya no
+                        // recorta con una region (eso queda para el lienzo del disenador).
                         Set(accordion, "Expanded", false);
-                        Assert.NotNull(accordion.Region);
+                        Assert.Null(accordion.Region);
+                        Assert.Equal(40, accordion.Height);
+                        Assert.Equal(80, below.Top);
+
                         Set(accordion, "Expanded", true);
                         Assert.Null(accordion.Region);
+                        Assert.Equal(160, accordion.Height);
+                        Assert.Equal(200, below.Top);
 
                         Control tip = (Control)Activator.CreateInstance(tipType);
                         tip.Location = new System.Drawing.Point(0, 0);

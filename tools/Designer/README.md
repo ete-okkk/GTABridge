@@ -156,7 +156,7 @@ is open. The session keeps the copy it loaded: to design the **new** build, rest
 `GTABridge.Designer.exe --project MiUI.csproj --form MiForm.Designer.cs` builds the project and then:
 
 - **Toolbox** — `Windows Forms` plus one category per assembly in the output that contains controls
-  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 18 controls in 0.5.0).
+  (`UiKit`: `UiButton`, `UiCard`, `UiList`, `UiTabControl`, `UiInput`, … — 18 controls in 0.6.0).
   Double click an item to add it to the form or to the selected container. Forms are
   not listed: you design a form, you do not drop one on another. The categories come from the
   assemblies in the **project's output**, so a project that does not reference `UiKit` shows only
@@ -281,7 +281,7 @@ keeps the byte-for-byte round trip and the "only the edits" contract of
 | `UiToolTip` | `Bubble`, `Card`, `Accent`, `Outline`, `Dark` | Context help: `SetToolTip(control, text)` like a `ToolTip`, or `ShowFor`/`ShowAt`. Above or below, never steals a click (`HTTRANSPARENT`); a dashed sample is painted in the designer. |
 
 `UiToggle` already covers the checkbox role with its `Check` style, so no separate `UiCheckBox` was
-added. The four controls are in the `UiKit` toolbox category (18 controls in 0.5.0), in
+added. The four controls are in the `UiKit` toolbox category (18 controls in 0.6.0), in
 `UiKitCatalog`, in `UiKitGallery` (`UiKitDemo.exe gallery`) and in the interactive
 `UiKitDemo.exe controls` window. `UiComboBox` does not open its list in the designer: edit `Items`
 and `SelectedIndex` in the grid. For `UiAccordion`, drop the children on the body; the
@@ -526,10 +526,12 @@ project has them, the preview test also clicks the strip of a real `UiTabControl
 mouse messages to the `UiToggle`, checks that both arrive and that the page and the state change
 (the toggle's `Click` is completed through `OnClick` when another window covers the
 `WindowFromPoint` check, so the result does not depend on the desktop stacking). The gated
-`UiKitControlsTests` add the 0.5.0 checks: the toolbox lists `UiComboBox`/`UiRadioGroup`/
+`UiKitControlsTests` add the 0.6.0 checks: the toolbox lists `UiComboBox`/`UiRadioGroup`/
 `UiAccordion`/`UiToolTip`, the real `UiKitCatalog` loads and saves **byte-for-byte**, each new
 control can be dropped from the toolbox and written to a copy, and the combo, radio, accordion and
-tooltip work outside the designer. A fifth gated check loads the private `Silkscreen` font from
+tooltip work outside the designer. The accordion check is the 0.6.0 behavior: at runtime it shrinks
+to its header and the label below it moves up (and back), instead of keeping its height behind a
+clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
 The suite has **162 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not

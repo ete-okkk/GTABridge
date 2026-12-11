@@ -64,6 +64,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`UiList` looked empty outside the designer.** A list without `Items` painted nothing at runtime,
+  while the canvas showed three sample rows (`Item 1..3`) that were not real rows: `mimenu`'s form
+  looked broken in the preview and in the game while the cursor changed over the invisible control.
+  The samples stay in the canvas and the runtime now draws a muted `Sin elementos` in the first row;
+  the mod fills the list with `Items` (collection editor) or `SetItems(...)`. **UiKit 0.6.0.**
+- **`UiAccordion` did not make room when it expanded.** It kept its height and clipped the body, so
+  the content below stayed where it was. At runtime (and in the designer preview) it now grows and
+  pushes the controls below it in the same container, and pulls them back when it collapses, like a
+  web accordion; the offset is absolute (positions captured when the form is created), so repeated
+  toggles, a half-finished animation or an external resize always land in the same place.
+  `PushSiblings = false` restores the fixed-height clip, a docked accordion never pushes, and the
+  design canvas still only clips so **Save** keeps writing the authored layout. **UiKit 0.6.0.**
 - **Studio 0.4.0 shipped with `GTABridge Studio 0.3.0` in the window title.** The title was a
   hardcoded string in `Localization` that was not bumped with `<Version>`. It is built from the
   assembly's `FileVersion` now (`Localization.Version`, metadata stripped), so bumping the version

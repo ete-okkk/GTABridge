@@ -190,6 +190,12 @@ and its methods call the binary's functions.
   from a shadow copy** (`AssemblyShadow`, `%TEMP%\gtabridge-designer-shadow`): the files in `bin\`
   stay free, so `dev.ps1` rebuilds and deploys with the designer open (it used to fail with
   `MSB3026`/`MSB3027`); designing a new build still needs a restart. 162 designer tests.
+  **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
+  `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
+  the preview and the game showed nothing) and `UiAccordion` grows/collapses at runtime pushing the
+  controls below it, like a web accordion (`PushSiblings`, default `true`; the canvas still only
+  clips so the save keeps the authored layout). Verified with the gated suite against `UiKitDemo`
+  and with `mimenu` in the designer preview.
   Next: §9 (publication and community).
 - **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 160 tests), `pack-studio.ps1`, CI and the
