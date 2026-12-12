@@ -16,6 +16,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`SetInvincible` no longer calls an opcode Vice City does not have.**
+  `SET_PLAYER_INVINCIBLE`/`SET_CHAR_INVINCIBLE` (`012D`/`012C`) are marked unsupported in the VC
+  catalogue (the game has no handler for them), so `Player.SetInvincible`/`Ped.SetInvincible` were
+  a no-op that still promised invulnerability. `Player.SetInvincible` is now an alias of the new
+  `SetProtected` and `Ped.SetInvincible` of `SetProofs`.
 - **UiKit 0.9.5 — a menu no longer types without a click.** Windows Forms gives the focus to the
   first selectable control when a form is shown; in the game host the `UiInput` keyboard hook then
   applied every game key to the field without the player clicking it, and the tab control opened on
@@ -39,6 +44,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Control and invulnerability as separate player operations.** `Player.SetControl(bool state,
+  bool invulnerable)` chooses the old `MakePlayerSafe` or an input-only freeze; `Player.FreezeInput`
+  takes/releases the input without touching the damage flags, `Player.SetProtected` flips the
+  damage gate without touching the input, and `IsInputFrozen`/`IsProtected` read both.
+  `FreezeInput` only clears the pad bit it set (a mission's own `SET_PLAYER_CONTROL 0` survives),
+  and `SetProtected(false)` also clears the five proofs and `bOnlyDamagedByPlayer` that
+  `MakePlayerSafe` leaves. Underneath: `CPad.SetDisablePlayerControls`/
+  `SetEnablePlayerControls`, `CPad.ArePlayerControlsDisabled`, the `ePlayerControl` flags and
+  `CPlayerPed.CanBeDamaged` (reVC's `m_bCanBeDamaged`, the gate `InflictDamage`/`SetDie` check for
+  the player; plugin-sdk labels the same byte `m_bDrunkVisualsWearOff`).
 - **`UiWindow<TForm>.Update()` and `Toggle(Keys)`.** The per-frame work is now `Update()` (the
   queue of `RunInGame`/`InvokeInGame`, `RequestClose`, the safety close and the position) and
   opening/closing is `Toggle()` or `Toggle(Keys)`; `Tick()` and `Tick(Keys)` stay as the old names.

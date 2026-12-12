@@ -643,12 +643,16 @@ namespace GTABridge.Gameplay
                 ScriptCall.IntAt(locals, 1), ScriptCall.IntAt(locals, 2));
         }
 
-        /// <summary>Makes the ped invulnerable (or vulnerable again).</summary>
+        /// <summary>
+        /// Makes the ped invulnerable (or vulnerable again). Vice City does not implement
+        /// <c>SET_CHAR_INVINCIBLE</c> (0x012C is marked unsupported), so this sets the five proof
+        /// flags instead, which is how a mission protects a char: bullets, fire, explosions,
+        /// collisions, melee and falls stop hurting it. For the player, whose damage gate is
+        /// <c>CPlayerPed.CanBeDamaged</c>, use <see cref="Player.SetProtected"/>.
+        /// </summary>
         public void SetInvincible(bool state)
         {
-            Ensure("Ped.SetInvincible");
-            if (Handle >= 0)
-                ScriptCall.Call(ScriptCommands.SET_CHAR_INVINCIBLE, Handle, state);
+            SetProofs(state, state, state, state, state);
         }
 
         /// <summary>Sets the five proof flags at once.</summary>

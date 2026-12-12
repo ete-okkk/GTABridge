@@ -48694,6 +48694,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "CanBeDamaged",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool CanBeDamaged { get; set; }",
+     "isStatic": false,
+     "summary": "False while the player cannot take damage (reVC: m_bCanBeDamaged ). It is the gate CPed::InflictDamage and CPed::SetDie check for the player, so it blocks every damage source (bullets, fire, explosions, collisions, falls, drowning) without touching the input, the proof flags or the wanted level. The script opcode SET_PLAYER_CONTROL 0 ( CPlayerInfo::MakePlayerSafe ) sets it to false along with the five proofs and bOnlyDamagedByPlayer ; this field is the piece that actually prevents the death. plugin-sdk names this byte m_bDrunkVisualsWearOff , but the game reads it as the damage gate (reVC).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "ClearAdrenaline",
      "returns": "void",
@@ -141505,6 +141516,25 @@
     },
     {
      "kind": "method",
+     "name": "FreezeInput",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public void FreezeInput(bool state)",
+     "isStatic": false,
+     "summary": "Freezes or releases the input of the player without touching the damage flags: no WASD, jump, shoot or camera input, but the ped can still be hurt. It switches the PLAYERCONTROL_PLAYERINFO bit of CPad.DisablePlayerControls , the same mask the game reads in every input getter (what UiWindow.FreezePlayer uses). Use to read it. It only clears the bit when it was the one that set it: if a mission had disabled the controls with its own SET_PLAYER_CONTROL 0 , releasing the freeze leaves them disabled. Freezing twice or releasing twice is safe.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "From",
      "returns": "Player",
      "params": [
@@ -142628,6 +142658,17 @@
     },
     {
      "kind": "property",
+     "name": "IsInputFrozen",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsInputFrozen { get; }",
+     "isStatic": false,
+     "summary": "True while the pad mask has the input of this player disabled, whether this API or the game (a mission, a cutscene) took it.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsInRemoteMode",
      "type": "bool",
      "accessors": "get;",
@@ -142718,6 +142759,17 @@
      "sig": "public bool IsPressingHorn { get; }",
      "isStatic": false,
      "summary": "Indica si el jugador está pulsando el claxon en este momento, mientras conduce. Devuelve true solo mientras mantiene la tecla y false en cuanto la suelta o si va a pie. Se usa para triggers de misión, como hacer que un contacto aparezca al oír el claxon o para completar una prueba de conducción. Es una lectura instantánea: si necesitas detectar una pulsación concreta, combínala con una espera o con un contador en el script.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsProtected",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsProtected { get; }",
+     "isStatic": false,
+     "summary": "True while is false for the player.",
      "valueDoc": "",
      "note": ""
     },
@@ -144857,6 +144909,30 @@
        "name": "state",
        "type": "bool",
        "mods": [],
+       "summary": "True to give the control back, false to take it away."
+      },
+      {
+       "name": "invulnerable",
+       "type": "bool",
+       "mods": [],
+       "summary": "True for MakePlayerSafe , false to leave the ped damageable."
+      }
+     ],
+     "sig": "public void SetControl(bool state, bool invulnerable)",
+     "isStatic": false,
+     "summary": "Enables or disables the player control and chooses whether the player becomes invulnerable. With true this is the classic ( SET_PLAYER_CONTROL → MakePlayerSafe ). With it false it undoes any protection MakePlayerSafe left (the five proofs and bOnlyDamagedByPlayer ) and only takes the input away, so the ped is frozen but can still be shot, run over or killed: SetControl(false, false) freezes, SetControl(true, false) gives the control back. It is the same freeze does, with the safety that it never leaves the invulnerability behind.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetControl",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
        "summary": "Estado.",
        "auto": true
       }
@@ -145179,6 +145255,25 @@
      "sig": "public void SetPosition(CVector position)",
      "isStatic": false,
      "summary": "Changes the player's position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetProtected",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "Estado.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetProtected(bool state)",
+     "isStatic": false,
+     "summary": "Makes the player invulnerable (or damageable again) without touching the input or the camera. It writes CPlayerPed.CanBeDamaged (reVC: m_bCanBeDamaged ), the flag CPed::InflictDamage and CPed::SetDie check for the player, so no source hurts or kills it: bullets, fire, explosions, collisions, falls and drowning. Turning it off also clears the five proofs and bOnlyDamagedByPlayer , so a ped protected earlier by SET_PLAYER_CONTROL 0 (or ) really goes back to normal. Unlike MakePlayerSafe it does not stop the law enforcers, clear fires or alter the wanted level. Use to read it.",
      "returnsDoc": "",
      "note": ""
     },

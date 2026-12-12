@@ -33,7 +33,9 @@ namespace GTABridge.ViceCity
         private const int m_nDrunkCountdownOffset = 0x63A;
         private const int m_bAdrenalineOffset = 0x63B;
         private const int m_bHasLockOnTargetOffset = 0x63C;
-        private const int m_bDrunkVisualsWearOffOffset = 0x63D;
+        // reVC: m_bCanBeDamaged (MakePlayerSafe toggles it and InflictDamage/SetDie return early
+        // for the player while it is false). plugin-sdk labels this same byte m_bDrunkVisualsWearOff.
+        private const int m_bCanBeDamagedOffset = 0x63D;
         private const int m_checkPlayerFlagOffset = 0x63E;
         private const int m_vecSafePosOffset = 0x640;            // CVector[6]
         private const int m_pPedAtSafePosOffset = 0x688;         // CPed*[6]
@@ -223,6 +225,27 @@ namespace GTABridge.ViceCity
             get => Memory.ReadUInt32(BaseAddress + m_nAdrenalineEndTimeOffset);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => Memory.WriteUInt32(BaseAddress + m_nAdrenalineEndTimeOffset, value);
+        }
+
+        /// <summary>
+        /// False while the player cannot take damage (reVC: <c>m_bCanBeDamaged</c>). It is the
+        /// gate <c>CPed::InflictDamage</c> and <c>CPed::SetDie</c> check for the player, so it
+        /// blocks every damage source (bullets, fire, explosions, collisions, falls, drowning)
+        /// without touching the input, the proof flags or the wanted level.
+        ///
+        /// <para>
+        /// The script opcode <c>SET_PLAYER_CONTROL 0</c> (<c>CPlayerInfo::MakePlayerSafe</c>) sets
+        /// it to false along with the five proofs and <c>bOnlyDamagedByPlayer</c>; this field is
+        /// the piece that actually prevents the death. plugin-sdk names this byte
+        /// <c>m_bDrunkVisualsWearOff</c>, but the game reads it as the damage gate (reVC).
+        /// </para>
+        /// </summary>
+        public bool CanBeDamaged
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.Read1bBool(BaseAddress + m_bCanBeDamagedOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.Write1bBool(BaseAddress + m_bCanBeDamagedOffset, value);
         }
 
         /// <summary>Drunkenness level (0-255).</summary>

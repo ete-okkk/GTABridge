@@ -48694,6 +48694,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "CanBeDamaged",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool CanBeDamaged { get; set; }",
+     "isStatic": false,
+     "summary": "False while the player cannot take damage (reVC: m_bCanBeDamaged ). It is the gate CPed::InflictDamage and CPed::SetDie check for the player, so it blocks every damage source (bullets, fire, explosions, collisions, falls, drowning) without touching the input, the proof flags or the wanted level. The script opcode SET_PLAYER_CONTROL 0 ( CPlayerInfo::MakePlayerSafe ) sets it to false along with the five proofs and bOnlyDamagedByPlayer ; this field is the piece that actually prevents the death. plugin-sdk names this byte m_bDrunkVisualsWearOff , but the game reads it as the damage gate (reVC).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "ClearAdrenaline",
      "returns": "void",
@@ -137022,7 +137033,7 @@
      ],
      "sig": "public void SetInvincible(bool state)",
      "isStatic": false,
-     "summary": "Makes the ped invulnerable (or vulnerable again).",
+     "summary": "Makes the ped invulnerable (or vulnerable again). Vice City does not implement SET_CHAR_INVINCIBLE (0x012C is marked unsupported), so this sets the five proof flags instead, which is how a mission protects a char: bullets, fire, explosions, collisions, melee and falls stop hurting it. For the player, whose damage gate is CPlayerPed.CanBeDamaged , use .",
      "returnsDoc": "",
      "note": ""
     },
@@ -141505,6 +141516,25 @@
     },
     {
      "kind": "method",
+     "name": "FreezeInput",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "State.",
+       "auto": true
+      }
+     ],
+     "sig": "public void FreezeInput(bool state)",
+     "isStatic": false,
+     "summary": "Freezes or releases the input of the player without touching the damage flags: no WASD, jump, shoot or camera input, but the ped can still be hurt. It switches the PLAYERCONTROL_PLAYERINFO bit of CPad.DisablePlayerControls , the same mask the game reads in every input getter (what UiWindow.FreezePlayer uses). Use to read it. It only clears the bit when it was the one that set it: if a mission had disabled the controls with its own SET_PLAYER_CONTROL 0 , releasing the freeze leaves them disabled. Freezing twice or releasing twice is safe.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "From",
      "returns": "Player",
      "params": [
@@ -142628,6 +142658,17 @@
     },
     {
      "kind": "property",
+     "name": "IsInputFrozen",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsInputFrozen { get; }",
+     "isStatic": false,
+     "summary": "True while the pad mask has the input of this player disabled, whether this API or the game (a mission, a cutscene) took it.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsInRemoteMode",
      "type": "bool",
      "accessors": "get;",
@@ -142718,6 +142759,17 @@
      "sig": "public bool IsPressingHorn { get; }",
      "isStatic": false,
      "summary": "Indicates whether the player is pressing the horn right now, while driving. It returns true only while the key is held and false as soon as it is released or if on foot. Use it for mission triggers, such as making a contact appear when they hear the horn or to complete a driving test. It is an instantaneous read: if you need to detect a specific press, combine it with a wait or a counter in the script.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsProtected",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsProtected { get; }",
+     "isStatic": false,
+     "summary": "True while is false for the player.",
      "valueDoc": "",
      "note": ""
     },
@@ -144857,13 +144909,37 @@
        "name": "state",
        "type": "bool",
        "mods": [],
+       "summary": "True to give the control back, false to take it away."
+      },
+      {
+       "name": "invulnerable",
+       "type": "bool",
+       "mods": [],
+       "summary": "True for MakePlayerSafe , false to leave the ped damageable."
+      }
+     ],
+     "sig": "public void SetControl(bool state, bool invulnerable)",
+     "isStatic": false,
+     "summary": "Enables or disables the player control and chooses whether the player becomes invulnerable. With true this is the classic ( SET_PLAYER_CONTROL → MakePlayerSafe ). With it false it undoes any protection MakePlayerSafe left (the five proofs and bOnlyDamagedByPlayer ) and only takes the input away, so the ped is frozen but can still be shot, run over or killed: SetControl(false, false) freezes, SetControl(true, false) gives the control back. It is the same freeze does, with the safety that it never leaves the invulnerability behind.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetControl",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
        "summary": "State.",
        "auto": true
       }
      ],
      "sig": "public void SetControl(bool state)",
      "isStatic": false,
-     "summary": "Enables or disables the player control. In Vice City the opcode is CPlayerInfo::MakePlayerSafe(!state) : disabling it also makes the ped invulnerable (bullet, fire, explosion and collision proof and m_bCanBeDamaged = false ), stops the law enforcers and clears fires and projectiles around it. It is not the same as taking the input away: for that use CPad.GetPad(0).SetDisablePlayerControls , which leaves the player damageable.",
+     "summary": "Enables or disables the player control. In Vice City the opcode is CPlayerInfo::MakePlayerSafe(!state) : disabling it also makes the ped invulnerable (bullet, fire, explosion and collision proof and m_bCanBeDamaged = false ), stops the law enforcers and clears fires and projectiles around it. That coupling is not always wanted. Use with invulnerable: false to take the control away and keep the player damageable, or / to handle the two halves separately.",
      "returnsDoc": "",
      "note": ""
     },
@@ -145097,7 +145173,7 @@
      ],
      "sig": "public void SetInvincible(bool state)",
      "isStatic": false,
-     "summary": "Makes the player invulnerable.",
+     "summary": "Makes the player invulnerable or damageable again, with the input untouched. Vice City does not implement SET_PLAYER_INVINCIBLE (0x012D is marked unsupported; the game has no handler for it), so this is an alias of and not a call to that opcode.",
      "returnsDoc": "",
      "note": ""
     },
@@ -145179,6 +145255,25 @@
      "sig": "public void SetPosition(CVector position)",
      "isStatic": false,
      "summary": "Changes the player's position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetProtected",
+     "returns": "void",
+     "params": [
+      {
+       "name": "state",
+       "type": "bool",
+       "mods": [],
+       "summary": "State.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetProtected(bool state)",
+     "isStatic": false,
+     "summary": "Makes the player invulnerable (or damageable again) without touching the input or the camera. It writes CPlayerPed.CanBeDamaged (reVC: m_bCanBeDamaged ), the flag CPed::InflictDamage and CPed::SetDie check for the player, so no source hurts or kills it: bullets, fire, explosions, collisions, falls and drowning. Turning it off also clears the five proofs and bOnlyDamagedByPlayer , so a ped protected earlier by SET_PLAYER_CONTROL 0 (or ) really goes back to normal. Unlike MakePlayerSafe it does not stop the law enforcers, clear fires or alter the wanted level. Use to read it.",
      "returnsDoc": "",
      "note": ""
     },
@@ -173157,16 +173252,16 @@
    "missing": 0
   },
   "members": {
-   "total": 9293,
+   "total": 9299,
    "hand": 0,
-   "translated": 6001,
+   "translated": 6007,
    "auto": 3292,
    "missing": 0
   },
   "params": {
-   "total": 4988,
-   "translated": 1550,
-   "auto": 3438,
+   "total": 4992,
+   "translated": 1552,
+   "auto": 3440,
    "missing": 0
   },
   "returns": {

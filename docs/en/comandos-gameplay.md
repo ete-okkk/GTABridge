@@ -322,6 +322,28 @@ and the states the HUD shows for the player.
 `SetNeverGetsTired`, `SetFastReload`, `SetCanDoDriveBy`, `SetAutoAim`, `SetFireProof`,
 `AddArmour`, `WarpIntoCar`, `WarpFromCarTo`, `SetSkin`...
 
+**Control and invulnerability, separately.** `SetControl(state)` is the `SET_PLAYER_CONTROL`
+opcode (`MakePlayerSafe`): it takes the input away **and** makes the player invulnerable. To keep
+only one half:
+
+```csharp
+Player.Local.SetControl(false, invulnerable: false);  // frozen, but can still be killed
+Player.Local.SetControl(false, invulnerable: true);   // same as SetControl(false)
+Player.Local.FreezeInput(true);    // input only (pad mask), damageable
+Player.Local.SetProtected(true);   // damage only: cannot die, but walks and looks around
+Player.Local.IsInputFrozen;        // is the input disabled?
+Player.Local.IsProtected;          // is the player invulnerable?
+```
+
+`FreezeInput` does not touch the damage flags, and releasing it only clears its own bit, without
+re-enabling a `SET_PLAYER_CONTROL 0` a mission set. `SetProtected` writes
+`CPlayerPed.CanBeDamaged` (`m_bCanBeDamaged`), the gate `InflictDamage` and `SetDie` check for the
+player, so it blocks every damage source (bullets, fire, explosions, collisions, falls, drowning)
+without touching the input; turning it off also clears the five proofs and
+`bOnlyDamagedByPlayer` that `MakePlayerSafe` leaves. None of this depends on `UiWindow`.
+`SetInvincible` does not exist as a VC opcode (`012D` is marked unsupported): it is now an alias of
+`SetProtected`, and in `Ped` of `SetProofs`.
+
 ### 5.4 `World` (Sanny `World` + `Weather`)
 
 Global commands: they need neither a handle nor an entity. Here are weather, time and traffic

@@ -19,6 +19,12 @@ namespace GTABridge.Gameplay
     /// </summary>
     public readonly partial struct Player : IEquatable<Player>
     {
+        // Ownership of the custom input freeze, per player. Releasing the freeze must not clear
+        // a bit a mission set with its own SET_PLAYER_CONTROL 0, so every freeze remembers
+        // whether the pad was already disabled when it took the bit.
+        private static readonly bool[] InputFrozenByMod = new bool[2];
+        private static readonly bool[] PadHadInputBit = new bool[2];
+
         private readonly bool _bound;
 
         /// <summary>Player index (0 for the single-player protagonist).</summary>
@@ -309,20 +315,190 @@ namespace GTABridge.Gameplay
         /// <c>CPlayerInfo::MakePlayerSafe(!state)</c>: disabling it also makes the ped
         /// <b>invulnerable</b> (bullet, fire, explosion and collision proof and
         /// <c>m_bCanBeDamaged = false</c>), stops the law enforcers and clears fires and
-        /// projectiles around it. It is not the same as taking the input away: for that use
-        /// <c>CPad.GetPad(0).SetDisablePlayerControls</c>, which leaves the player damageable.
+        /// projectiles around it.
+        ///
+        /// <para>
+        /// That coupling is not always wanted. Use <see cref="SetControl(bool,bool)"/> with
+        /// <c>invulnerable: false</c> to take the control away and keep the player damageable, or
+        /// <see cref="FreezeInput"/> / <see cref="SetProtected"/> to handle the two halves
+        /// separately.
+        /// </para>
         /// </summary>
         public void SetControl(bool state)
         {
-            if (Exists)
-                ScriptCall.Call(ScriptCommands.SET_PLAYER_CONTROL, Index, state);
+            if (!Exists)
+                return;
+
+            ScriptCall.Call(ScriptCommands.SET_PLAYER_CONTROL, Index, state);
+
+            // The opcode owns the pad bit now: forget the custom freeze so releasing it later
+            // does not clear what the opcode set.
+            InputFrozenByMod[Index] = false;
+            PadHadInputBit[Index] = false;
         }
 
-        /// <summary>Makes the player invulnerable.</summary>
+        /// <summary>
+        /// Enables or disables the player control and chooses whether the player becomes
+        /// invulnerable.
+        ///
+        /// <para>
+        /// With <paramref name="invulnerable"/> true this is the classic <see cref="SetControl(bool)"/>
+        /// (<c>SET_PLAYER_CONTROL</c> → <c>MakePlayerSafe</c>). With it false it undoes any
+        /// protection <c>MakePlayerSafe</c> left (the five proofs and
+        /// <c>bOnlyDamagedByPlayer</c>) and only takes the input away, so the ped is frozen but
+        /// can still be shot, run over or killed:
+        /// <c>SetControl(false, false)</c> freezes, <c>SetControl(true, false)</c> gives the
+        /// control back. It is the same freeze <see cref="FreezeInput"/> does, with the safety
+        /// that it never leaves the invulnerability behind.
+        /// </para>
+        /// </summary>
+        /// <param name="state">True to give the control back, false to take it away.</param>
+        /// <param name="invulnerable">True for <c>MakePlayerSafe</c>, false to leave the ped damageable.</param>
+        public void SetControl(bool state, bool invulnerable)
+        {
+            if (!Exists)
+                return;
+
+            if (invulnerable)
+            {
+                SetControl(state);
+                return;
+            }
+
+            // MakePlayerSafe(false) is the only way to undo every flag MakePlayerSafe(true)
+            // touched (proofs, immunity, wanted). It also re-enables the input, so it runs
+            // first and the freeze is applied after it.
+            FreezeInput(false);
+            ScriptCall.Call(ScriptCommands.SET_PLAYER_CONTROL, Index, true);
+
+            if (!state)
+                FreezeInput(true);
+        }
+
+        /// <summary>
+        /// Freezes or releases the input of the player without touching the damage flags: no
+        /// WASD, jump, shoot or camera input, but the ped can still be hurt. It switches the
+        /// <c>PLAYERCONTROL_PLAYERINFO</c> bit of <c>CPad.DisablePlayerControls</c>, the same
+        /// mask the game reads in every input getter (what <c>UiWindow.FreezePlayer</c> uses).
+        /// Use <see cref="IsInputFrozen"/> to read it.
+        ///
+        /// <para>
+        /// It only clears the bit when it was the one that set it: if a mission had disabled the
+        /// controls with its own <c>SET_PLAYER_CONTROL 0</c>, releasing the freeze leaves them
+        /// disabled. Freezing twice or releasing twice is safe.
+        /// </para>
+        /// </summary>
+        public void FreezeInput(bool state)
+        {
+            if (!Exists)
+                return;
+
+            CPad pad = CPad.GetPad(Index);
+            short bit = (short)ePlayerControl.PLAYERCONTROL_PLAYERINFO;
+
+            if (state)
+            {
+                if (InputFrozenByMod[Index])
+                    return;
+
+                PadHadInputBit[Index] = (pad.DisablePlayerControls & bit) != 0;
+                pad.SetDisablePlayerControls(ePlayerControl.PLAYERCONTROL_PLAYERINFO);
+                InputFrozenByMod[Index] = true;
+            }
+            else
+            {
+                if (!InputFrozenByMod[Index])
+                    return;
+
+                InputFrozenByMod[Index] = false;
+
+                if (!PadHadInputBit[Index])
+                    pad.SetEnablePlayerControls(ePlayerControl.PLAYERCONTROL_PLAYERINFO);
+            }
+        }
+
+        /// <summary>
+        /// Makes the player invulnerable (or damageable again) without touching the input or the
+        /// camera. It writes <c>CPlayerPed.CanBeDamaged</c> (reVC: <c>m_bCanBeDamaged</c>), the
+        /// flag <c>CPed::InflictDamage</c> and <c>CPed::SetDie</c> check for the player, so no
+        /// source hurts or kills it: bullets, fire, explosions, collisions, falls and drowning.
+        ///
+        /// <para>
+        /// Turning it off also clears the five proofs and <c>bOnlyDamagedByPlayer</c>, so a ped
+        /// protected earlier by <c>SET_PLAYER_CONTROL 0</c> (or <see cref="SetControl(bool)"/>)
+        /// really goes back to normal. Unlike <c>MakePlayerSafe</c> it does not stop the law
+        /// enforcers, clear fires or alter the wanted level. Use <see cref="IsProtected"/> to
+        /// read it.
+        /// </para>
+        /// </summary>
+        public void SetProtected(bool state)
+        {
+            if (!Exists)
+                return;
+
+            CPlayerPed player = Game.Player;
+            if (player == null)
+                return;
+
+            player.CanBeDamaged = !state;
+
+            if (state)
+                return;
+
+            // "Off" must undo what MakePlayerSafe(true) leaves behind, not only the damage gate.
+            CPed raw = Ped.Raw;
+            if (raw == null)
+                return;
+
+            raw.BulletProof = false;
+            raw.FireProof = false;
+            raw.ExplosionProof = false;
+            raw.CollisionProof = false;
+            raw.MeleeProof = false;
+            raw.ImmuneToNonPlayerDamage = false;
+        }
+
+        /// <summary>
+        /// True while the pad mask has the input of this player disabled, whether this API or the
+        /// game (a mission, a cutscene) took it.
+        /// </summary>
+        public bool IsInputFrozen
+        {
+            get
+            {
+                if (!Exists)
+                    return false;
+
+                return (CPad.GetPad(Index).DisablePlayerControls &
+                    (short)ePlayerControl.PLAYERCONTROL_PLAYERINFO) != 0;
+            }
+        }
+
+        /// <summary>True while <see cref="CPlayerPed.CanBeDamaged"/> is false for the player.</summary>
+        public bool IsProtected
+        {
+            get
+            {
+                if (!Exists)
+                    return false;
+
+                CPlayerPed player = Game.Player;
+                return player != null && !player.CanBeDamaged;
+            }
+        }
+
+        /// <summary>
+        /// Makes the player invulnerable or damageable again, with the input untouched.
+        ///
+        /// <para>
+        /// Vice City does not implement <c>SET_PLAYER_INVINCIBLE</c> (0x012D is marked
+        /// unsupported; the game has no handler for it), so this is an alias of
+        /// <see cref="SetProtected"/> and not a call to that opcode.
+        /// </para>
+        /// </summary>
         public void SetInvincible(bool state)
         {
-            if (Exists)
-                ScriptCall.Call(ScriptCommands.SET_PLAYER_INVINCIBLE, Index, state);
+            SetProtected(state);
         }
 
         /// <summary>Shows or hides the player.</summary>
