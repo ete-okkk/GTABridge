@@ -2106,7 +2106,11 @@ the player collected all five, with the callback and the package coroutine (`cor
 `coroutine finished`) and no AV. Health stayed `Collected` with `respawn=00:00:20`. The pass found
 that the models did not spin: clearing `bHasPreRenderEffects` to draw the custom aura also removes
 the native spin. The manager now reproduces the `DoPickUpEffects` spin/scale every tick with the
-object matrix (and `UpdateRwFrame`), and clears the flag on the weapon's extra object too.
+object matrix and `CEntity::UpdateRwFrame` (0x489360), and clears the flag on the weapon's extra
+object too. The first version called the generated `CEntity.UpdateRwFrame()`, which declares
+`CEntity thisArg`; the marshaler passes the **managed object address**, not `BaseAddress`. The crash
+minidump showed it (`Eip=0x489360`, `Ecx=0x0F0BFFEC`); the backend now calls 0x489360 with
+`(IntPtr)BaseAddress`.
 
 **Pending (blocking the closure).** Observe the 20 s respawn, the 5 minutes and a save load without
 an AV; the five kinds, the aura, the radii, the callback and one collection are already in the log.

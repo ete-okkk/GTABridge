@@ -179,6 +179,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **Custom pickup spin crashed inside `CEntity::UpdateRwFrame`.** The first rotation pass called
+  the generated `CEntity.UpdateRwFrame()`, whose delegate declares `CEntity thisArg`; the marshaler
+  passed the managed object address instead of `BaseAddress` (`Ecx=0x0F0BFFEC` in the minidump).
+  The native 0x489360 is now called with the real pointer, so the models spin and scale like the
+  native pickups.
 - **Pickup wrapper layouts.** `tPickupMessage` now names the real VC fields (`Pos`, `Scale`,
   `OutOfStock`, `Quantity`, `Money`); it is the floating label of `RenderPickUpText`, not a
   per-pickup aura. `CPickup.Effects` was really two bit flags at 0x30 and is now `Flags` +

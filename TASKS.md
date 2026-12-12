@@ -1261,8 +1261,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
     `OnCollected` callback and the collectable coroutine ran, and health armed its 20 s respawn,
     without an AV. The pass found the models **static**: clearing `bHasPreRenderEffects` removed
     the native spin. The manager now reproduces the `DoPickUpEffects` rotation/scale every tick
-    (and clears the flag on the extra weapon object). Still pending: observe the 20 s respawn,
-    5 minutes and a save load.
+    (and clears the flag on the extra weapon object). The first attempt crashed at
+    `CEntity::UpdateRwFrame` (0x489360) because the generated method passes the managed object, not
+    `BaseAddress`; the backend calls 0x489360 with the native pointer now. Still pending: observe
+    the 20 s respawn, 5 minutes and a save load.
 - [x] ~~**Risks / open questions to resolve before coding.**~~ **Resolved (2026-12-12).** The
   colour is **not** a per-pickup field: `tPickupMessage` is only the floating label and the aura
   comes from `aPickupColors[WeaponForModel(model)]`, so the manager draws its own. `StandProximity`

@@ -2112,8 +2112,12 @@ con sus modelos (366 salud, 368 armadura, 280 M4, 337 dinero, 410 paquete) y sus
 (`coroutine started` → `coroutine finished`) y sin AV. La salud quedó en `Collected` con
 `respawn=00:00:20`. La pasada descubrió que los modelos no giraban: al limpiar
 `bHasPreRenderEffects` para dibujar el aura propia se pierde también el giro nativo. El manager
-ahora reproduce el giro/escala de `DoPickUpEffects` en cada tick con la matriz del objeto (y
-`UpdateRwFrame`), y limpia la bandera también en el objeto extra de las armas.
+ahora reproduce el giro/escala de `DoPickUpEffects` en cada tick con la matriz del objeto y
+`CEntity::UpdateRwFrame` (0x489360), y limpia la bandera también en el objeto extra de las armas.
+La primera versión llamaba al método generado `CEntity.UpdateRwFrame()`, que declara
+`CEntity thisArg` y el marshaler pasa la **dirección del objeto managed**, no `BaseAddress`; el
+minidump del crash lo dejó claro (`Eip=0x489360`, `Ecx=0x0F0BFFEC`). El backend llama ahora a
+0x489360 con `(IntPtr)BaseAddress`.
 
 **Pendiente (bloqueante para cerrar).** Observar la reaparición de 20 s, los 5 minutos y una carga
 de partida sin AV; los cinco tipos, el aura, los radios, el callback y una recogida ya están en el

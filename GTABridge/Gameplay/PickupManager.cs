@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
@@ -319,6 +320,15 @@ namespace GTABridge.Gameplay
             public bool HasBlip;
         }
 
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _UpdateRwFrameFn(IntPtr self);
+
+        // CEntity::UpdateRwFrame (0x489360). The generated partial method takes a CEntity
+        // reference and the marshaler passes the managed object, not its BaseAddress: call the
+        // native function with the real pointer instead.
+        private static readonly _UpdateRwFrameFn UpdateRwFrame =
+            Memory.CallFunction<_UpdateRwFrameFn>(0x489360);
+
         private readonly Dictionary<int, Visual> _visuals = new Dictionary<int, Visual>();
         private int _nextKey = 1;
 
@@ -503,7 +513,7 @@ namespace GTABridge.Gameplay
             matrix.right = new CVector(c, s, 0f);
             matrix.at = new CVector(-s, c, 0f);
             matrix.up = new CVector(0f, 0f, scale);
-            objectWrapper.UpdateRwFrame();
+            UpdateRwFrame((IntPtr)objectWrapper.BaseAddress);
         }
 
         /// <summary>
