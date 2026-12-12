@@ -235,6 +235,14 @@ and its methods call the binary's functions.
   **UiKit 0.9.4** makes the `UiInput` type in the game: the `WS_EX_NOACTIVATE` menu window never
   receives `WM_CHAR`, so a low-level hook translates the keys and applies them to the field while
   it is the editing target, without swallowing them (the game and the mod's hotkeys keep them).
+  **UiKit 0.9.5** stops a field from editing just because it opened: Windows Forms gives the focus
+  to the first selectable control when the form is shown, and the hook then typed every game key
+  without a click (a menu also reopened on the page that hosted that field). A `UiInput` only
+  starts editing on a click in the game host (focus still works in a normal foreground window),
+  hiding the menu ends it, and a click on any `UiControl`/`UiPanel` (buttons, tabs, lists, cards)
+  or on the form background ends it too (`UiInput.BlurActive()` for a plain `Panel`/`GroupBox`).
+  `mimenu` sets `TabStop = false` on its console input and forces `SelectedIndex = 0` and no
+  `ActiveControl` on every open, so it starts on **Commands** with nothing capturing the keyboard.
   **Designer 0.2.6** adds **Window > Transparent background**: a top-level form cannot take
   `BackColor = Color.Transparent`, so it sets `TransparencyKey` equal to the background color, keeps
   the pair together when the color changes, saves both statements and paints a checkerboard on the

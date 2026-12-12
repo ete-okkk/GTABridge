@@ -14,6 +14,17 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   (246 unit tests) stay. Throwaway leftovers of the old name and templates (`GTASDKNET.dll`,
   `Example.net.dll.disabled`, `UiTemplate.net.dll.disabled`) were removed from the game folder too.
 
+### Fixed
+
+- **UiKit 0.9.5 — a menu no longer types without a click.** Windows Forms gives the focus to the
+  first selectable control when a form is shown; in the game host the `UiInput` keyboard hook then
+  applied every game key to the field without the player clicking it, and the tab control opened on
+  the page that hosted the field. A `UiInput` now starts editing only on a click when the host window
+  is not the foreground one (focus still works in a normal app), hiding the menu ends editing, and
+  a click on any `UiControl`/`UiPanel` (buttons, tabs, lists, cards) or on the form background ends
+  it too (`UiInput.BlurActive()` for a plain panel). `mimenu` sets `TabStop = false` on its console
+  input and forces **Commands** with no `ActiveControl` on every open.
+
 ### Added
 
 - **Custom pickups (`CustomPickup` + `PickupOptions`).** `GTABridge.Gameplay` can now create a
