@@ -54,7 +54,7 @@
     .\dev.ps1
 
 .EXAMPLE
-    .\dev.ps1 -Project VCTrainer\VCTrainer.csproj -NoLaunch
+    .\dev.ps1 -Project GTABridge.Smoke\GTABridge.Smoke.csproj -NoLaunch
 
 .EXAMPLE
     .\dev.ps1 -Once -Smoke

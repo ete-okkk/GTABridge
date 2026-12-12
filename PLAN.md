@@ -537,10 +537,12 @@ without blocking:
    `Weapon.GetModel/GetTypeForModel`, `World.CurrentWeather` and `World.Random*InSphere` without an AV.
    The AV on closing afterwards was the one from `Game.SpawnVehicle` (§5.31), fixed with
    `CVehicle.Delete()` on 2026-12-04 (`gtasdk-2026-12-04_214638.log`, without `crash-*`).
-4. **Deployment of the other examples.** `VCGameplayDemo` no longer gets in the way, but the game still
-   loads `VCTest`, `VCTrainer`, `VCGameDemo` and `VCVehicleSpawner`. Decide whether they stay in
-   the default `Deploy` or are moved to `_disabled_plugins_`/a test profile; their keys
-   (`F8`, `F12`/`F4`/`H`, `F6`, `J/K/L/O`) do not clash with WASD, but **H** is the horn.
+4. ~~**Deployment of the other examples.** `VCGameplayDemo` no longer gets in the way, but the game
+   still loads `VCTest`, `VCTrainer`, `VCGameDemo` and `VCVehicleSpawner`. Decide whether they stay
+   in the default `Deploy` or are moved to `_disabled_plugins_`/a test profile.~~
+   **Resolved 2026-12-12:** the six test/demo plugins (`VCTest`, `VCTrainer`, `VCVehicleSpawner`,
+   `VCGameDemo`, `VCGameplayDemo`, `VCGlobalVarDemo`) were removed from the repo and from the game
+   folder; `Deploy` now only copies `GTABridge.dll` and `GTABridge.Smoke.net.dll`.
 5. **`GameRules.HasSaveGameFinished`** (`03D9`): it still returns `True` in a new game;
    confirm which global it reads before documenting it (§2.1).
 6. **Phase 4** (closure and modder experience): it is the next block of work, not a bug.

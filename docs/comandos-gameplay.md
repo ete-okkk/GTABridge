@@ -788,7 +788,9 @@ registro de GTABridge evita choques entre plugins, pero no conoce las variables 
 juego. Para una variable nueva de un mod: usa un slot por encima de `$8583`
 (`IsSafeSlot`), o declara el `$n` en el `main.scm` si controlas su fuente. Los `$300-$303` de un
 `main.scm` normal son del juego. Si necesitas una marca que sobreviva a la partida y distinga
-lo tuyo de una variable ajena, mira el magic de `VCGlobalVarDemo` (`GlobalVariable.cs`).
+lo tuyo de una variable ajena, guarda una **marca** en los 24 bits altos y el valor en el byte bajo
+(por ejemplo `0x47564200 | valor`): si el slot contiene otra cosa, es del juego o de otro mod y no
+lo escribas.
 
 Cada slot guarda un `int` (4 bytes). `GetFloat`/`FloatValue` leen esos mismos 4 bytes como
 IEEE 754; el juego no distingue tipos, igual que `$var` y `$var@` en Sanny.

@@ -787,7 +787,9 @@ not create it. GTABridge's registry prevents collisions between plugins, but it 
 game script's variables. For a new mod variable: use a slot above `$8583` (`IsSafeSlot`), or declare
 the `$n` in the `main.scm` if you control its source. `$300-$303` in a normal `main.scm` belong to the
 game. If you need a mark that survives the save game and tells yours apart from someone else's
-variable, look at the magic in `VCGlobalVarDemo` (`GlobalVariable.cs`).
+variable, store a **mark** in the top 24 bits and the value in the low byte (for example
+`0x47564200 | value`): if the slot holds anything else, it belongs to the game or another mod and
+you must not write it.
 
 Each slot stores an `int` (4 bytes). `GetFloat`/`FloatValue` read those same 4 bytes as IEEE 754; the
 game does not distinguish types, just like `$var` and `$var@` in Sanny.

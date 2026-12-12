@@ -390,6 +390,8 @@ GTABridgeLoader/            ← C++/CLI: DllMain → thread → GTABridge.Main.I
 GTABridge.Tests/            ← xUnit outside the game (net48, x86)
 GTABridge.Smoke/            ← in-game verification plugin (GTABRIDGE_SMOKE=1 or F7)
 VCVBExample/ IIIExample/ SAExample/                             ← legacy/frozen (outside .slnf; see docs/herramientas.md)
+                             ← the VCTest/VCTrainer/VCVehicleSpawner/VCGameDemo/VCGameplayDemo/
+                               VCGlobalVarDemo test plugins were removed on 2026-12-12
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.0: Core (net8) + WinForms GUI (net8-windows) + tests
@@ -415,7 +417,7 @@ A precompiled plugin **must be named `X.net.dll`**.
 ## Commands
 
 ```powershell
-dotnet build GTABridge.Managed.slnf              # SDK + mods + tests + smoke (Debug)
+dotnet build GTABridge.Managed.slnf              # SDK + tests + smoke (Debug)
 dotnet build GTABridge.Managed.slnf -c Release   # Release
 dotnet build GTABridge.Managed.slnf -t:Deploy    # builds and copies to GameFolder
 .\dev.ps1                                         # watch + build + deploy + relaunch the game

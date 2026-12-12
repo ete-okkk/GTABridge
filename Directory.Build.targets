@@ -5,7 +5,7 @@
 
     Usage:
       dotnet build -t:Deploy                 (standalone project)
-      dotnet build GTABridge.Managed.slnf -t:Deploy   (SDK + the 4 mods, in order)
+      dotnet build GTABridge.Managed.slnf -t:Deploy   (SDK + the projects that set GTABridgeDeploy)
 
     It does not run on build: `Build` does not touch the game folder. This removes the
     historical bug where the VC SDK was copied into the GTA III folder and leaves a

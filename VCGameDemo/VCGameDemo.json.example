@@ -1,6 +1,0 @@
-// Copia este fichero como VCGameDemo.json en la carpeta GTABridge\<juego>\, junto a
-// VCGameDemo.net.dll. Se admiten comentarios. Las claves que falten conservan su valor por
-// defecto (el del campo de DemoSettings), asi que un fichero parcial es valido.
-{
-  "moneyPerPress": 5000
-}

@@ -5,6 +5,15 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ## [Unreleased]
 
+### Removed
+
+- **The internal test/demo plugins.** `VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameDemo`,
+  `VCGameplayDemo` and `VCGlobalVarDemo` were removed from the repo, from `GTABridge.sln`,
+  `GTABridge.Managed.slnf` and the game folder; `Deploy` now only copies `GTABridge.dll` and
+  `GTABridge.Smoke.net.dll`. `GTABridge.Smoke` (in-game verification) and `GTABridge.Tests`
+  (246 unit tests) stay. Throwaway leftovers of the old name and templates (`GTASDKNET.dll`,
+  `Example.net.dll.disabled`, `UiTemplate.net.dll.disabled`) were removed from the game folder too.
+
 ### Added
 
 - **Custom pickups (`CustomPickup` + `PickupOptions`).** `GTABridge.Gameplay` can now create a

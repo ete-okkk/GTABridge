@@ -96,7 +96,7 @@
 | `Gang` / `Garage` / `Restart` / `Phone` / `Txd` | `Gang.cs`, `Garage.cs`, `Restart.cs`, `Phone.cs`, `Txd.cs` | **Verified** (batch **B**, demo 0.4.6: 9 `Gang` slots, `Txd intro`, 5 `Phone` presses with ring and shake synchronised, `Garage` type 19 with `open=True closed=True` and `Restart` without AV) |
 | `Rc` / `Heli` / `Boat` / `Plane` / `Tank` | `SpecialVehicles.cs` | **Verified** (batch **V**, demo 0.5.3, `gtasdk-2026-12-03_103126.log`: RC 010C/0409/046E/04DB, heli 04A2/0564, boat 02D3/0323/02D4, plane 04D2 and tank 0493, without AV) |
 | `Cutscene` / `CutsceneObject` / `Debugger` | `Cutscene.cs`, `CutsceneObject.cs`, `Generated/Commands/*.g.cs` | **Verified** on 2026-12-04 (demo 0.9.3, `gtasdk-2026-12-04_231138.log`): model preload, `Load`/`Start`/`Clear`, `SetAnim`, `AttachToBone`/`Component`/`Vehicle`, heli dust and `Debugger` without AV; `AttachToComponent` validates the name (§5.33). `ObjectPath.Start`/`SetSpeed`/`SetPosition` remain `Generated` |
-| Vertical example | `VCGameplayDemo/` | **Verified** up to demo 0.8.1 (phases 0–3 with **U T C R G B V P F Y X N M Q S E A W**); since 0.9.0 it is a minimal example **F9**/**U** (ped with M4, blip, car, sphere and cleanup) so as not to clash with WASD |
+| Vertical example | *(removed)* | **Verified** up to demo 0.8.1 (phases 0–3 with **U T C R G B V P F Y X N M Q S E A W**); since 0.9.0 it was a minimal example **F9**/**U**, and the `VCGameplayDemo` project was removed from the repo on 2026-12-12 (the logs remain the evidence) |
 | Pure tests | `GTABridge.Tests/GameplayTests.cs` | Green (134 total cases, 18 of gameplay) |
 
 **Phase 1 closed in game (2026-12).** The demo confirmed the territory area in radar/map
@@ -159,13 +159,13 @@ GTABridge/Gameplay/
   SpecialVehicles.cs     Rc, Heli, Boat, Plane, Tank
   Script.cs              coroutine runtime, watchdog, restart, shutdown
   Wait.cs                Wait.Frames / Ms / Until / While
-VCGameplayDemo/
-  GameplayDemoScript.cs  demo: ped + M4 + blip + text + T territory + C car + R mission
-                         with MissionScope + cleanup
 ```
 
 The SDK `.csproj` compiles any `.cs` under `GTABridge\`: there is no `Compile` list to
-maintain. `VCGameplayDemo` is a separate project, added to `GTABridge.Managed.slnf`.
+maintain. The test demos (`VCGameplayDemo`, `VCGameDemo`, `VCGlobalVarDemo`, `VCTest`,
+`VCTrainer` and `VCVehicleSpawner`) were removed from the repo and from
+`GTABridge.Managed.slnf` on 2026-12-12; `-t:Deploy` now only copies `GTABridge.dll` and
+`GTABridge.Smoke.net.dll`.
 
 ---
 ## 4. Blueprints
@@ -1159,7 +1159,11 @@ The build must give **0 warnings** and the tests must pass (134 in the last cut;
 `GTABridge.Gameplay`). If you add a pure piece (Wait, Model, Territory, MissionScope, encoding),
 add its test in `GTABridge.Tests/GameplayTests.cs`.
 
-### 6.2 In game: `VCGameplayDemo`
+### 6.2 In game: `VCGameplayDemo` (removed; historical record)
+
+> The `VCGameplayDemo` project was removed from the repo on 2026-12-12. The steps below describe
+> the original pass and are kept as a record; the cited logs are still the evidence. For a new
+> verification use `GTABridge.Smoke` (**F7**) or create a separate mod project.
 
 1. Compile and deploy:
    ```powershell

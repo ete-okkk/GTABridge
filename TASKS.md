@@ -253,9 +253,10 @@
 
 - [ ] `ObjectPath.Start`/`SetSpeed`/`SetPosition` (a route recorded by a mission is missing).
 - [ ] `GameRules.HasSaveGameFinished` (`03D9` returns `True` on a new game).
-- [ ] Decide whether `VCTest`, `VCTrainer`, `VCGameDemo` and `VCVehicleSpawner` stay in the default
-  `Deploy` or move to a test profile (their keys do not clash with WASD, but **H** is the
-  horn).
+- [x] ~~Decide whether `VCTest`, `VCTrainer`, `VCGameDemo` and `VCVehicleSpawner` stay in the
+  default `Deploy` or move to a test profile.~~ **Resolved 2026-12-12:** the test/demo projects
+  were removed from the repo and from the game folder; `Deploy` now only copies `GTABridge.dll`
+  and `GTABridge.Smoke.net.dll`.
 - [ ] Optional 3D territory border: recover the `C3dMarkers` from the historic `VCTerritory` as a
   presentation extra, without putting it in the logic class.
 
@@ -394,7 +395,8 @@ exception); 118 tests and `-warnaserror` build green. **Remote CI green: run `47
   2026-12-06, with Studio 0.3.0. In 1.0.2, 0.3.1 rewrites only `Plugin.cs` and the package
   template stops carrying the G demo. The
   test mods (`VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameplayDemo`, `VCGameDemo`) and
-  `examples/` left the site and the public guides; they remain only as internal harnesses.
+  `examples/` left the site and the public guides; on 2026-12-12 the test mods were also removed
+  from the repo and the game folder, so only `GTABridge.Smoke` remains as an internal harness.
 
 ### 7.7 Assumed risks
 
@@ -1195,8 +1197,9 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 ### 10.3 Custom pickups (closed 2026-12-12)
 
 > **Status 2026-12-12: implemented and closed in game** (wrapper, easy layer, manager, tests, docs,
-> the P tour in `VCGameplayDemo` and three logged sessions). The closure evidence is the
-> `gtabridge-2026-12-12_134205.log` / `gtabridge-2026-12-12_135902.log` pair cited below.
+> the P tour in `VCGameplayDemo` — retired later the same day — and three logged sessions). The
+> closure evidence is the `gtabridge-2026-12-12_134205.log` / `gtabridge-2026-12-12_135902.log`
+> pair cited below.
 
 - [x] ~~**Goal.** Let a mod create a pickup with its own configuration from `GTABridge.Gameplay`, in
   the same easy style as the rest of the CLEO layer: position, model, aura color, collection
@@ -1249,9 +1252,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   bounds-checked `CPickups.TryGet`. `tPickupMessage` was added to `LayoutTests` (0x1C).
 - [x] ~~**Docs and demo.**~~ **Done (2026-12-12).** `docs/comandos-gameplay.md` and
   `docs/en/comandos-gameplay.md` have the section and the example; the API reference was
-  regenerated; `VCGameplayDemo` key **P** spawns one pickup per kind/colour (health with a 20 s
+  regenerated; `VCGameplayDemo` key **P** spawned one pickup per kind/colour (health with a 20 s
   respawn, armour, M4 with ammo, money, collectable with a coroutine callback) and **P** again or
-  **U** removes them.
+  **U** removed them. The demo was retired with the other test plugins on 2026-12-12; the logs
+  remain the evidence.
 - [x] ~~**Collection condition.**~~ **Done (2026-12-12).** `PickupOptions.CanCollect`
   (`Func<CustomPickup,bool>`) is checked every tick while the player is inside the radius; `false`
   leaves the pickup in the world and a throw is logged and treated as `false`. Without it, the

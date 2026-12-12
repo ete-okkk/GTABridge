@@ -184,7 +184,7 @@ namespace GTABridge.Smoke
             Report("  1. load a save (you should see 'RestartGame')");
             Report("  2. save (the GTAVCsf#.b file is detected) and load again (another 'RestartGame')");
             Report("  3. if your save has cutscenes or missions, enter and leave; otherwise skip it");
-            Report("  4. let them kill or arrest you (Wasted/Busted); with VCTrainer, get stars and wait");
+            Report("  4. let them kill or arrest you (Wasted/Busted); get stars by any means and wait");
             Report("  F7 = accumulated state; the summary is written on exit");
         }
 
