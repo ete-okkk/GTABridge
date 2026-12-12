@@ -2100,10 +2100,17 @@ money and a collectable package with a coroutine callback, each with its own aur
 again or **U** cleans up. The demo loads `health`, `bodyarmour`, `Money`, `package1` and the M4
 before creating the pickups.
 
-**Pending (blocking the closure).** The in-game pass with a log: the five kinds, a visible aura,
-two different radii, the callback, one respawn and one `Never`, a mid-run `Remove`,
-`MissionScope` cleanup, and 5 minutes plus a save load without an AV. Until then the closure
-criterion of `TASKS.md` §10.3 stays open.
+**First in-game pass.** `gtabridge-2026-12-12_125049.log`: the five pickups were created with their
+models (366 health, 368 armour, 280 M4, 337 money, 410 package) and radii (2 / 2.5 / 3 / 4 / 6);
+the player collected all five, with the callback and the package coroutine (`coroutine started` →
+`coroutine finished`) and no AV. Health stayed `Collected` with `respawn=00:00:20`. The pass found
+that the models did not spin: clearing `bHasPreRenderEffects` to draw the custom aura also removes
+the native spin. The manager now reproduces the `DoPickUpEffects` spin/scale every tick with the
+object matrix (and `UpdateRwFrame`), and clears the flag on the weapon's extra object too.
+
+**Pending (blocking the closure).** Observe the 20 s respawn, the 5 minutes and a save load without
+an AV; the five kinds, the aura, the radii, the callback and one collection are already in the log.
+Until then the closure criterion of `TASKS.md` §10.3 stays open.
 
 ## 7. Next steps
 

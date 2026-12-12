@@ -11,7 +11,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   pickup with its own model, aura colour/size, 3D collection radius, effect (`Weapon`, `Money`,
   `Health`, `Armour`, `Collectable`, `None`), blip, GXT key, respawn delay (or never), persistent
   flag and `OnCollected` action or coroutine. A single `PickupManager` on `GameTicking` owns the
-  distance check, the `DRAW_CORONA` aura, the effect, the callbacks and the timers; the native
+  distance check, the `DRAW_CORONA` aura, the native model spin/scale, the effect, the callbacks
+  and the timers; the native
   object is created with `CPickups::GenerateNewOne` and immediately detached from the 336-slot
   table, so the native update/save/cleanup never touch it and `MissionScope` can delete it. The
   wrapper also gained `CPickups.TryGet`/`TryGetActive`, `tPickupMessage`'s real fields and

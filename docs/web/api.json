@@ -68662,10 +68662,10 @@
    "mods": "sealed",
    "ns": "GTABridge.Gameplay",
    "base": null,
-   "summary": "A pickup whose position, model, aura, collection radius, effect and respawn are owned by the mod instead of by the native table alone. using (MissionScope.Begin(\"loot\")) { yield return Streaming.LoadModel(Model.Find(\"health\")); CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions { Kind = PickupKind.Health, Radius = 2.5f, AuraColor = new CRGBA(255, 40, 40), Respawn = TimeSpan.FromSeconds(30), }); } The native object is created through CPickups::GenerateNewOne (so weapon models get their extra object and the flags match the game), then detached from the native pickup table. draws the aura, checks the radius on GameTicking , applies the effect, runs the callbacks and owns the respawn timer. No native pickup slot is held while the pickup is alive, and nothing runs on a second thread. HUD and audio are not included: the effect and the callbacks are the mod's. The event (on ) receives every pickup collected in the process, which is convenient for one global counter.",
+   "summary": "A pickup whose position, model, aura, collection radius, effect and respawn are owned by the mod instead of by the native table alone. using (MissionScope.Begin(\"loot\")) { yield return Streaming.LoadModel(Model.Find(\"health\")); CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions { Kind = PickupKind.Health, Radius = 2.5f, AuraColor = new CRGBA(255, 40, 40), Respawn = TimeSpan.FromSeconds(30), }); } The native object is created through CPickups::GenerateNewOne (so weapon models get their extra object and the flags match the game), then detached from the native pickup table. draws the aura, reproduces the native model spin, checks the radius on GameTicking , applies the effect, runs the callbacks and owns the respawn timer. No native pickup slot is held while the pickup is alive, and nothing runs on a second thread. HUD and audio are not included: the effect and the callbacks are the mod's. The event (on ) receives every pickup collected in the process, which is convenient for one global counter.",
    "remarks": "",
    "file": "GTABridge/Gameplay/CustomPickup.cs",
-   "line": 39,
+   "line": 40,
    "members": [
     {
      "kind": "method",

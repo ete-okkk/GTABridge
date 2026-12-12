@@ -588,7 +588,9 @@ created them inside. `MapObject` and `Pickup` need the model loaded before being
   runtime. `Persistent` recreates the pickup after loading a save; it defaults to `false`, so a
   mission pickup disappears with the world. The `MissionScope` deletes it on close when it was
   created inside one. The native table has 336 slots and the distance check is 3D; VC's native aura
-  colour depends on the model, which is why `AuraColor` is drawn by the manager instead.
+  colour depends on the model, which is why `AuraColor` is drawn by the manager instead. The manager
+  also reproduces the spin and scale `DoPickUpEffects` applies to the model, so it looks like a
+  normal pickup.
 - **`ScriptFire`**: a fire created by the script, distinct from the engine's fires.
   `Create(x, y, z)`, `CreateCarFire(Car)`, `CreateCharFire(Ped)`. Curated: `Remove`, `Exists`.
   It goes out by itself over time or when you delete it; do not wait for the game to clean it up.

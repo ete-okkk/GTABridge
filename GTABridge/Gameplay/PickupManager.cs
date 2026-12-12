@@ -313,6 +313,8 @@ namespace GTABridge.Gameplay
         {
             public CObject Object;
             public CObject ExtraObject;
+            public float ObjectScale = 1f;
+            public float ExtraScale = 1f;
             public Blip Blip;
             public bool HasBlip;
         }
@@ -401,8 +403,17 @@ namespace GTABridge.Gameplay
             Visual visual = new Visual
             {
                 Object = objectWrapper,
+                ObjectScale = PickupScale(objectWrapper),
                 ExtraObject = extraPointer == IntPtr.Zero ? null : new CObject(extraPointer),
             };
+
+            if (visual.ExtraObject != null)
+            {
+                // The extra weapon object would otherwise keep the native rotation/aura and
+                // fight the manager's own animation.
+                visual.ExtraObject.PreRenderEffects = false;
+                visual.ExtraScale = PickupScale(visual.ExtraObject);
+            }
 
             if (options.Blip.HasValue)
             {
@@ -460,11 +471,68 @@ namespace GTABridge.Gameplay
 
         public void DrawAura(CustomPickup pickup)
         {
+            Visual visual;
+            if (pickup.Visual != 0 && _visuals.TryGetValue(pickup.Visual, out visual))
+            {
+                // DoPickUpEffects normally spins and scales the model every frame. The flag
+                // is cleared so the native aura does not override AuraColor, so the manager
+                // reproduces the same Z rotation here.
+                RotateObject(visual.Object, visual.ObjectScale);
+                RotateObject(visual.ExtraObject, visual.ExtraScale);
+            }
+
             CRGBA color = pickup.Options.AuraColor ?? DefaultColor(pickup.Kind.Effect);
             CVector position = pickup.Position;
             Fx.DrawCorona(position.X, position.Y, position.Z + 0.35f,
                 pickup.Options.AuraSize, CoronaType.Ring, FlareType.None,
                 color.r, color.g, color.b);
+        }
+
+        /// <summary>Same Z spin the native pickup effects use (one turn every 2048 ms).</summary>
+        private static void RotateObject(CObject objectWrapper, float scale)
+        {
+            if (objectWrapper == null || !objectWrapper.IsValid)
+                return;
+
+            float angle = (GameplayRuntime.NowMilliseconds & 0x7FF) *
+                (float)(System.Math.PI * 2.0 / 2048.0);
+            float c = (float)System.Math.Cos(angle) * scale;
+            float s = (float)System.Math.Sin(angle) * scale;
+
+            CPlaceable matrix = objectWrapper.Placement;
+            matrix.right = new CVector(c, s, 0f);
+            matrix.at = new CVector(-s, c, 0f);
+            matrix.up = new CVector(0f, 0f, scale);
+            objectWrapper.UpdateRwFrame();
+        }
+
+        /// <summary>
+        /// The scale <c>DoPickUpEffects</c> derives from the collision box, so small models
+        /// (a heart, a dollar) still look like a pickup.
+        /// </summary>
+        private static float PickupScale(CObject objectWrapper)
+        {
+            short modelIndex = Memory.ReadInt16(objectWrapper.BaseAddress + 0x5C);
+            if (modelIndex == 290 || modelIndex == 294) // minigun / minigun2
+                return 1.2f;
+
+            CBaseModelInfo info = CModelInfo.GetModelInfo(modelIndex);
+            if (info == null)
+                return 1f;
+
+            IntPtr colPointer = info.GetColModel();
+            if (colPointer == IntPtr.Zero)
+                return 1f;
+
+            CBox box = new CColModel(colPointer).BoundBox;
+            float lengthX = box.m_vecMax.X - box.m_vecMin.X;
+            float lengthY = box.m_vecMax.Y - box.m_vecMin.Y;
+            float lengthZ = box.m_vecMax.Z - box.m_vecMin.Z;
+            float max = System.Math.Max(lengthX, System.Math.Max(lengthY, lengthZ));
+            if (max <= 0.0001f)
+                return 1f;
+
+            return (System.Math.Max(1f, 1.2f / max) - 1f) * 0.6f + 1f;
         }
 
         public void ApplyEffect(CustomPickup pickup)

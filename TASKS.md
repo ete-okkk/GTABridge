@@ -1256,6 +1256,13 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   triggers close and one far), `OnCollected` running script code, one respawn after the configured
   delay and one `Never`, `Remove` in the middle, cleanup via `MissionScope`, and no access
   violation after 5 minutes and after loading a save.
+  - **Partial pass 2026-12-12** (`gtabridge-2026-12-12_125049.log`): the five kinds were created
+    (models 366/368/280/337/410) and collected, the aura and the radii were visible, the
+    `OnCollected` callback and the collectable coroutine ran, and health armed its 20 s respawn,
+    without an AV. The pass found the models **static**: clearing `bHasPreRenderEffects` removed
+    the native spin. The manager now reproduces the `DoPickUpEffects` rotation/scale every tick
+    (and clears the flag on the extra weapon object). Still pending: observe the 20 s respawn,
+    5 minutes and a save load.
 - [x] ~~**Risks / open questions to resolve before coding.**~~ **Resolved (2026-12-12).** The
   colour is **not** a per-pickup field: `tPickupMessage` is only the floating label and the aura
   comes from `aPickupColors[WeaponForModel(model)]`, so the manager draws its own. `StandProximity`

@@ -2106,10 +2106,18 @@ munición, dinero y paquete coleccionable con callback de corrutina, cada uno co
 **P** otra vez o **U** limpia. La demo carga `health`, `bodyarmour`, `Money`, `package1` y el M4
 antes de crear los recogibles.
 
-**Pendiente (bloqueante para cerrar).** La pasada en partida con log: los cinco tipos, aura visible,
-dos radios distintos, callback, una reaparición y un `Never`, `Remove` intermedio, limpieza por
-`MissionScope`, y 5 minutos + cargar partida sin AV. Hasta entonces §10.3 de `TASKS.md` queda
-abierto en su criterio de cierre.
+**Primera pasada en partida.** `gtabridge-2026-12-12_125049.log`: los cinco recogibles se crearon
+con sus modelos (366 salud, 368 armadura, 280 M4, 337 dinero, 410 paquete) y sus radios (2 / 2,5 /
+3 / 4 / 6); el jugador recogió los cinco, con el callback y la corrutina del paquete
+(`coroutine started` → `coroutine finished`) y sin AV. La salud quedó en `Collected` con
+`respawn=00:00:20`. La pasada descubrió que los modelos no giraban: al limpiar
+`bHasPreRenderEffects` para dibujar el aura propia se pierde también el giro nativo. El manager
+ahora reproduce el giro/escala de `DoPickUpEffects` en cada tick con la matriz del objeto (y
+`UpdateRwFrame`), y limpia la bandera también en el objeto extra de las armas.
+
+**Pendiente (bloqueante para cerrar).** Observar la reaparición de 20 s, los 5 minutos y una carga
+de partida sin AV; los cinco tipos, el aura, los radios, el callback y una recogida ya están en el
+log. Hasta entonces §10.3 de `TASKS.md` queda abierto en su criterio de cierre.
 
 ## 7. Próximos pasos
 

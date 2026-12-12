@@ -24,8 +24,9 @@ namespace GTABridge.Gameplay
     /// <para>
     /// The native object is created through <c>CPickups::GenerateNewOne</c> (so weapon models
     /// get their extra object and the flags match the game), then detached from the native
-    /// pickup table. <see cref="PickupManager"/> draws the aura, checks the radius on
-    /// <c>GameTicking</c>, applies the effect, runs the callbacks and owns the respawn timer.
+    /// pickup table. <see cref="PickupManager"/> draws the aura, reproduces the native model
+    /// spin, checks the radius on <c>GameTicking</c>, applies the effect, runs the callbacks and
+    /// owns the respawn timer.
     /// No native pickup slot is held while the pickup is alive, and nothing runs on a second
     /// thread.
     /// </para>
