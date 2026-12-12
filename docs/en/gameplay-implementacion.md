@@ -2126,9 +2126,23 @@ stars** that climb the model axis (ids `object`, `+1` and `+8+i`, like the nativ
 per turn) and the flicker pause with the game. `ModelMetrics` computes the scale and the largest
 `CColModel` dimension once; the spin and the stars share them.
 
-**Pending (blocking the closure).** Observe the 20 s respawn, the 5 minutes and a save load without
-an AV; the five kinds, the aura, the radii, the callback and one collection are already in the log.
-Until then the closure criterion of `TASKS.md` §10.3 stays open.
+**Collection condition (`CanCollect`).** `PickupOptions.CanCollect` is a `Func<CustomPickup,bool>`
+evaluated every tick **while the player is inside the radius**; returning `false` leaves the pickup
+in the world (and keeps drawing the aura). If it throws, the error is logged with
+`Diagnostics.Error` and treated as `false`, so a mod bug never consumes the pickup. Without a
+condition the native rule applies: `Health` only below `CPlayerInfo.MaxHealth`, `Armour` only below
+`MaxArmour`, and every other kind always; that is why a health pickup is no longer taken at full
+health. `PickupOptions.Clone` copies the condition. The backend exposes `EffectIsUseful` so the
+manager stays testable outside the game with a fake backend. The demo radii dropped to
+1.5 / 1.75 / 2 / 2.5 / 3.
+
+**Second in-game pass.** `gtabridge-2026-12-12_134205.log`: the five pickups again (radii 2 / 2.5 /
+3 / 4 / 6, the values before the tuning), five collections, health collected three more times
+(`13:44:22`, `13:44:56`, `13:46:43`) after respawning, and at `13:46:57` a save load
+(`new game/load; example restarted`) with no AV and without recreating the collected transient
+pickups. The session lasts 4 min 52 s without an AV and confirms the new spin and aura (screenshot
+of the pass). Only the in-game removal (`P` again or `U`, which writes `P pickups cleaned`) and the
+new condition are left to log; that log closes §10.3.
 
 ## 7. Next steps
 

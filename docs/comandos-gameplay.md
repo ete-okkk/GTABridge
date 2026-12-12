@@ -586,8 +586,13 @@ los creaste dentro. `MapObject` y `Pickup` necesitan el modelo cargado antes de 
   `bodyarmour`, `Money` o `package1`; para un arma sí hace falta el modelo (`WeaponModel.M4`, por
   ejemplo) y cargarlo antes. `Remove()` es idempotente, `RespawnNow()` lo revive y
   `IsAlive`/`IsCollected`/`HasBeenCollected`/`Position`/`Radius` se pueden consultar (y mover) en
-  caliente. `Persistent` re-crea el recogible tras cargar una partida; por defecto es `false`, así
-  que un pickup de misión desaparece con el mundo. El `MissionScope` lo borra al cerrar si lo creaste
+  caliente. `Persistent` re-crea el recogible tras cargar una partida o empezar una nueva; por
+  defecto es `false`, así que un pickup de misión desaparece con el mundo aunque no lo hayas
+  recogido. `CanCollect` es una condición opcional que se evalúa en cada tick mientras el jugador
+  está dentro del radio: si devuelve `false`, el recogible se queda en el mundo. Sin ella se aplica
+  la regla nativa: la salud solo se recoge por debajo de `CPlayerInfo.MaxHealth`, la armadura por
+  debajo de `MaxArmour` y el resto siempre (`p => false` lo bloquea, `p => true` lo permite aunque
+  estés al máximo). El `MissionScope` lo borra al cerrar si lo creaste
   dentro. La tabla nativa tiene 336 huecos y la comprobación de distancia es 3D; el color del aura
   nativo de VC depende del modelo, por eso `AuraColor` se dibuja aparte. El manager también
   reproduce el giro y la escala que `DoPickUpEffects` aplica al modelo, y pinta el aura con el mismo

@@ -585,9 +585,14 @@ created them inside. `MapObject` and `Pickup` need the model loaded before being
   `health`, `bodyarmour`, `Money` or `package1`; a weapon does need its model (`WeaponModel.M4`,
   for example) and it has to be loaded first. `Remove()` is idempotent, `RespawnNow()` revives it,
   and `IsAlive`/`IsCollected`/`HasBeenCollected`/`Position`/`Radius` can be queried (and moved) at
-  runtime. `Persistent` recreates the pickup after loading a save; it defaults to `false`, so a
-  mission pickup disappears with the world. The `MissionScope` deletes it on close when it was
-  created inside one. The native table has 336 slots and the distance check is 3D; VC's native aura
+  runtime. `Persistent` recreates the pickup after loading a save or starting a new game; it
+  defaults to `false`, so a mission pickup disappears with the world even if it was not collected.
+  `CanCollect` is an optional condition checked every tick while the player is inside the radius:
+  returning `false` leaves the pickup in the world. Without it the native rule applies: health is
+  only taken below `CPlayerInfo.MaxHealth`, armour below `MaxArmour`, and every other kind is
+  always taken (`p => false` blocks it, `p => true` allows it even at full health). The
+  `MissionScope` deletes it on close when it was created inside one. The native table has 336 slots
+  and the distance check is 3D; VC's native aura
   colour depends on the model, which is why `AuraColor` is drawn by the manager instead. The manager
   also reproduces the spin and scale `DoPickUpEffects` applies to the model, and draws the aura with
   the same pattern: two rings that alternate every 512 ms and four stars that climb the model axis,

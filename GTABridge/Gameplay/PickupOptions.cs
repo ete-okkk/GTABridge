@@ -169,9 +169,25 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Recreate the pickup after a new game or a loaded save. The default is
-        /// <c>false</c>: a mission pickup is transient and disappears with the world.
+        /// <c>false</c>: a mission pickup is transient and disappears with the world, even if
+        /// the player had not collected it yet.
         /// </summary>
         public bool Persistent { get; set; }
+
+        /// <summary>
+        /// Extra condition checked on the game thread every tick while the player is inside
+        /// <see cref="Radius"/>. Returning <c>false</c> leaves the pickup in the world, so it
+        /// can be taken later; a throwing handler is logged and treated as <c>false</c>.
+        ///
+        /// <para>
+        /// When it is left unset the native rule is used: a <see cref="PickupEffect.Health"/>
+        /// pickup is only taken below <c>CPlayerInfo.MaxHealth</c>, an
+        /// <see cref="PickupEffect.Armour"/> pickup below <c>CPlayerInfo.MaxArmour</c>, and every
+        /// other kind is always taken. Set it to force a different rule (return <c>true</c> to
+        /// ignore the default).
+        /// </para>
+        /// </summary>
+        public Func<CustomPickup, bool> CanCollect { get; set; }
 
         /// <summary>Runs on the game thread when the pickup is collected.</summary>
         public Action<CustomPickup> OnCollected { get; set; }
@@ -199,6 +215,7 @@ namespace GTABridge.Gameplay
                 Blip = Blip,
                 TextKey = TextKey,
                 Persistent = Persistent,
+                CanCollect = CanCollect,
                 OnCollected = OnCollected,
                 OnCollectedRoutine = OnCollectedRoutine,
             };

@@ -25,6 +25,7 @@ namespace GTABridge.Tests
             public int Moves;
             public int Draws;
             public int Effects;
+            public bool Useful = true;
             public Model LastModel;
 
             public bool IsReady
@@ -75,6 +76,11 @@ namespace GTABridge.Tests
             public void ApplyEffect(CustomPickup pickup)
             {
                 Effects++;
+            }
+
+            public bool EffectIsUseful(CustomPickup pickup)
+            {
+                return Useful;
             }
         }
 
@@ -170,6 +176,69 @@ namespace GTABridge.Tests
             Assert.Equal(1, backend.Despawns);
             Assert.Equal(1, backend.Effects);
             Assert.Equal(1, callbacks);
+        }
+
+        [Fact]
+        public void NativeRequirementKeepsThePickupWhenTheEffectIsNotUseful()
+        {
+            FakeBackend backend = new FakeBackend { Useful = false };
+            PickupManager manager = new PickupManager(backend);
+            CustomPickup pickup = CustomPickup.Create(manager, new PickupOptions { Radius = 2f });
+
+            manager.Tick(1000);
+
+            Assert.True(pickup.IsAlive);
+            Assert.Equal(0, backend.Despawns);
+            Assert.Equal(0, backend.Effects);
+            Assert.Equal(1, backend.Draws);
+
+            backend.Useful = true;
+            manager.Tick(1016);
+
+            Assert.False(pickup.IsAlive);
+            Assert.Equal(1, backend.Effects);
+        }
+
+        [Fact]
+        public void CustomConditionOverridesTheNativeRequirement()
+        {
+            FakeBackend backend = new FakeBackend();
+            PickupManager manager = new PickupManager(backend);
+            int asked = 0;
+            CustomPickup pickup = CustomPickup.Create(manager, new PickupOptions
+            {
+                Radius = 2f,
+                CanCollect = p =>
+                {
+                    asked++;
+                    return asked >= 2;
+                },
+            });
+
+            manager.Tick(1000);
+            Assert.True(pickup.IsAlive);
+            Assert.Equal(1, asked);
+
+            manager.Tick(1016);
+            Assert.False(pickup.IsAlive);
+            Assert.Equal(2, asked);
+        }
+
+        [Fact]
+        public void ThrowingConditionLeavesThePickupInTheWorld()
+        {
+            FakeBackend backend = new FakeBackend();
+            PickupManager manager = new PickupManager(backend);
+            CustomPickup pickup = CustomPickup.Create(manager, new PickupOptions
+            {
+                Radius = 1f,
+                CanCollect = p => throw new InvalidOperationException("boom"),
+            });
+
+            manager.Tick(1000);
+
+            Assert.True(pickup.IsAlive);
+            Assert.Equal(0, backend.Effects);
         }
 
         [Fact]

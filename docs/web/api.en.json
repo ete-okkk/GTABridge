@@ -140746,6 +140746,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "CanCollect",
+     "type": "Func<CustomPickup, bool>",
+     "accessors": "get; set;",
+     "sig": "public Func<CustomPickup, bool> CanCollect { get; set; }",
+     "isStatic": false,
+     "summary": "Extra condition checked on the game thread every tick while the player is inside . Returning false leaves the pickup in the world, so it can be taken later; a throwing handler is logged and treated as false . When it is left unset the native rule is used: a pickup is only taken below CPlayerInfo.MaxHealth , an pickup below CPlayerInfo.MaxArmour , and every other kind is always taken. Set it to force a different rule (return true to ignore the default).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Clone",
      "returns": "PickupOptions",
@@ -140807,7 +140818,7 @@
      "accessors": "get; set;",
      "sig": "public bool Persistent { get; set; }",
      "isStatic": false,
-     "summary": "Recreate the pickup after a new game or a loaded save. The default is false : a mission pickup is transient and disappears with the world.",
+     "summary": "Recreate the pickup after a new game or a loaded save. The default is false : a mission pickup is transient and disappears with the world, even if the player had not collected it yet.",
      "valueDoc": "",
      "note": ""
     },
@@ -172972,9 +172983,9 @@
    "missing": 0
   },
   "members": {
-   "total": 9285,
+   "total": 9286,
    "hand": 0,
-   "translated": 5993,
+   "translated": 5994,
    "auto": 3292,
    "missing": 0
   },

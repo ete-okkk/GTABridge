@@ -20,6 +20,8 @@ namespace GTABridge.Gameplay
         void Move(CustomPickup pickup, CVector position);
         void DrawAura(CustomPickup pickup);
         void ApplyEffect(CustomPickup pickup);
+        /// <summary>The native requirement check (health/armour below the maximum).</summary>
+        bool EffectIsUseful(CustomPickup pickup);
     }
 
     /// <summary>
@@ -221,13 +223,35 @@ namespace GTABridge.Gameplay
             float dz = player.Z - position.Z;
             float radius = pickup.Radius;
 
-            if (dx * dx + dy * dy + dz * dz <= radius * radius)
+            if (dx * dx + dy * dy + dz * dz <= radius * radius && CanCollect(pickup))
             {
                 Collect(pickup, nowMilliseconds, true);
                 return;
             }
 
             _backend.DrawAura(pickup);
+        }
+
+        /// <summary>
+        /// The options condition when it is set, otherwise the native requirement (health and
+        /// armour are only taken below the maximum). A throwing condition is logged and the
+        /// pickup stays in the world.
+        /// </summary>
+        private bool CanCollect(CustomPickup pickup)
+        {
+            Func<CustomPickup, bool> condition = pickup.Options.CanCollect;
+            if (condition == null)
+                return _backend.EffectIsUseful(pickup);
+
+            try
+            {
+                return condition(pickup);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("CustomPickup.CanCollect", ex);
+                return false;
+            }
         }
 
         private void Collect(CustomPickup pickup, int nowMilliseconds, bool applyEffect)
@@ -614,6 +638,27 @@ namespace GTABridge.Gameplay
                 return;
 
             scale = (System.Math.Max(1f, 1.2f / length) - 1f) * 0.6f + 1f;
+        }
+
+        public bool EffectIsUseful(CustomPickup pickup)
+        {
+            switch (pickup.Kind.Effect)
+            {
+                case PickupEffect.Health:
+                {
+                    CPlayerInfo info = Game.PlayerInfo;
+                    return info == null || Player.Local.Health < info.MaxHealth;
+                }
+
+                case PickupEffect.Armour:
+                {
+                    CPlayerInfo info = Game.PlayerInfo;
+                    return info == null || Player.Local.Armour < info.MaxArmour;
+                }
+
+                default:
+                    return true;
+            }
         }
 
         public void ApplyEffect(CustomPickup pickup)

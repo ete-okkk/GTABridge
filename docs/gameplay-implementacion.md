@@ -2133,9 +2133,23 @@ la fase usa `CTimer::TimeInMilliseconds`, así que el giro (2048 ms por vuelta) 
 pausan con el juego. `ModelMetrics` calcula de una vez la escala y la dimensión mayor del `CColModel`
 que usan el giro y las estrellas.
 
-**Pendiente (bloqueante para cerrar).** Observar la reaparición de 20 s, los 5 minutos y una carga
-de partida sin AV; los cinco tipos, el aura, los radios, el callback y una recogida ya están en el
-log. Hasta entonces §10.3 de `TASKS.md` queda abierto en su criterio de cierre.
+**Condición de recogida (`CanCollect`).** `PickupOptions.CanCollect` es un `Func<CustomPickup,bool>`
+que se evalúa en cada tick **mientras el jugador está dentro del radio**; si devuelve `false` el
+recogible se queda en el mundo (y sigue dibujando el aura). Si lanza, se registra con
+`Diagnostics.Error` y se trata como `false`, para no consumir nada por un error del mod. Sin
+condición se aplica la regla nativa: `Health` solo por debajo de `CPlayerInfo.MaxHealth`, `Armour`
+solo por debajo de `MaxArmour`, y el resto siempre; así el pickup de vida ya no se recoge con la
+barra llena. `PickupOptions.Clone` copia la condición. El backend expone `EffectIsUseful` para que
+el manager siga siendo comprobable fuera del juego con un backend falso. El radio de la demo bajó a
+1,5 / 1,75 / 2 / 2,5 / 3.
+
+**Segunda pasada en partida.** `gtabridge-2026-12-12_134205.log`: los cinco recogibles otra vez
+(radios 2 / 2,5 / 3 / 4 / 6, los de antes del ajuste), cinco recogidas, la salud recolectada tres
+veces más (`13:44:22`, `13:44:56`, `13:46:43`) tras reaparecer, y a las `13:46:57` una carga de
+partida (`new game/load; example restarted`) sin AV y sin recrear los recogibles transitorios ya
+recogidos. La sesión dura 4 min 52 s sin AV y confirma el giro y el aura nuevos (imagen del pase).
+Queda por registrar solo el borrado en caliente (`P` otra vez o `U`, que escribe
+`P pickups cleaned`) y la condición nueva en partida; con ese log se cierra §10.3.
 
 ## 7. Próximos pasos
 

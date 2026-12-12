@@ -314,7 +314,7 @@ namespace VCGameplayDemo
                 {
                     Model = healthModel,
                     Kind = PickupKind.Health,
-                    Radius = 2f,
+                    Radius = 1.5f,
                     AuraColor = new CRGBA(230, 40, 40),
                     Respawn = TimeSpan.FromSeconds(20),
                     OnCollected = LogPickupCollected,
@@ -326,7 +326,7 @@ namespace VCGameplayDemo
                 {
                     Model = armourModel,
                     Kind = PickupKind.Armour,
-                    Radius = 2.5f,
+                    Radius = 1.75f,
                     AuraColor = new CRGBA(80, 140, 255),
                     OnCollected = LogPickupCollected,
                 }));
@@ -338,7 +338,7 @@ namespace VCGameplayDemo
                     Model = weaponModel,
                     Type = PickupType.OnStreetSlow,
                     Kind = PickupKind.Weapon(eWeaponType.WEAPONTYPE_M4, 200),
-                    Radius = 3f,
+                    Radius = 2f,
                     AuraColor = new CRGBA(255, 210, 80),
                     OnCollected = LogPickupCollected,
                 }));
@@ -349,7 +349,7 @@ namespace VCGameplayDemo
                 {
                     Model = moneyModel,
                     Kind = PickupKind.Money(250),
-                    Radius = 4f,
+                    Radius = 2.5f,
                     AuraColor = new CRGBA(60, 220, 90),
                     OnCollected = LogPickupCollected,
                 }));
@@ -360,7 +360,7 @@ namespace VCGameplayDemo
                 {
                     Model = packageModel,
                     Kind = PickupKind.Collectable(100),
-                    Radius = 6f,
+                    Radius = 3f,
                     AuraColor = new CRGBA(255, 255, 255),
                     OnCollected = LogPickupCollected,
                     OnCollectedRoutine = PickupCollectedRoutine,

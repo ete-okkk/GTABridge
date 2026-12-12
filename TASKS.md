@@ -1223,8 +1223,9 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   - `CustomPickup.Create(options)` / `CustomPickup.SpawnAt(position, options)`; `PickupOptions`
     carries `Model`, `Position`, `Type`, `Kind` (`Weapon(weapon, ammo)`, `Money(amount)`,
     `Health`, `Armour`, `Collectable(reward)`, `None`), `Radius`, `AuraColor`, `AuraSize`,
-    `Respawn` (`TimeSpan?`, null = never), `Blip`, `TextKey`, `Persistent`, `OnCollected`
-    (`Action<CustomPickup>`) and `OnCollectedRoutine` (`Func<CustomPickup, IEnumerator>`).
+    `Respawn` (`TimeSpan?`, null = never), `Blip`, `TextKey`, `Persistent`, `CanCollect`
+    (`Func<CustomPickup, bool>`), `OnCollected` (`Action<CustomPickup>`) and
+    `OnCollectedRoutine` (`Func<CustomPickup, IEnumerator>`).
   - `OnCollectedRoutine` runs through `CoroutineRunner`, which follows the same `Wait`,
     `yield return null` and nested-enumerator rules as `Script`.
   - `CustomPickup.PickupCollected` (static event) reports every collection on the game thread.
@@ -1251,23 +1252,27 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   regenerated; `VCGameplayDemo` key **P** spawns one pickup per kind/colour (health with a 20 s
   respawn, armour, M4 with ammo, money, collectable with a coroutine callback) and **P** again or
   **U** removes them.
+- [x] ~~**Collection condition.**~~ **Done (2026-12-12).** `PickupOptions.CanCollect`
+  (`Func<CustomPickup,bool>`) is checked every tick while the player is inside the radius; `false`
+  leaves the pickup in the world and a throw is logged and treated as `false`. Without it, the
+  native rule applies: health below `CPlayerInfo.MaxHealth`, armour below `MaxArmour`, every other
+  kind always. `EffectIsUseful` on the backend keeps the manager testable. 3 new tests.
 - [ ] **Closure criterion (in game).** With the log cited: health, armour, weapon with ammo, money
   and collectable pickups, a visible aura color per pickup, two different radii (one that only
   triggers close and one far), `OnCollected` running script code, one respawn after the configured
   delay and one `Never`, `Remove` in the middle, cleanup via `MissionScope`, and no access
   violation after 5 minutes and after loading a save.
-  - **Partial pass 2026-12-12** (`gtabridge-2026-12-12_125049.log`): the five kinds were created
-    (models 366/368/280/337/410) and collected, the aura and the radii were visible, the
-    `OnCollected` callback and the collectable coroutine ran, and health armed its 20 s respawn,
-    without an AV. The pass found the models **static**: clearing `bHasPreRenderEffects` removed
-    the native spin. The manager now reproduces the `DoPickUpEffects` rotation/scale every tick
-    (and clears the flag on the extra weapon object). The first attempt crashed at
-    `CEntity::UpdateRwFrame` (0x489360) because the generated method passes the managed object, not
-    `BaseAddress`; the backend calls 0x489360 with the native pointer now. The spin still did not
-    show because the renderer draws the frame's `RwMatrix` and the matrix has to be copied with
-    `CMatrix::UpdateRW` (0x4DF8F0) first; the second pass also replaced the fixed ring with the
-    native flickering rings and stars. Still pending: 5 minutes and a save load (the 20 s respawn
-    was seen in game).
+  - **Pass 2026-12-12** (`gtabridge-2026-12-12_125049.log`): five kinds created (models
+    366/368/280/337/410) and collected, aura and radii visible, callbacks and the collectable
+    coroutine, health armed its 20 s respawn, no AV. It found the models static; the fix went
+    through `UpdateRwFrame` (0x489360, native pointer) and then `CMatrix::UpdateRW` (0x4DF8F0),
+    and the aura became the native flickering rings and stars.
+  - **Pass 2026-12-12** (`gtabridge-2026-12-12_134205.log`): the five kinds again with the new
+    spin and aura, health collected three more times after the respawn (`13:44:22`, `13:44:56`,
+    `13:46:43`), a save load at `13:46:57` without an AV and without recreating the collected
+    transient pickups, and 4 min 52 s of session without an AV. Pending to log: `Remove` in the
+    middle / `MissionScope` cleanup (`P` again or `U` writes `P pickups cleaned`) and the new
+    `CanCollect` condition. Those two close §10.3.
 - [x] ~~**Risks / open questions to resolve before coding.**~~ **Resolved (2026-12-12).** The
   colour is **not** a per-pickup field: `tPickupMessage` is only the floating label and the aura
   comes from `aPickupColors[WeaponForModel(model)]`, so the manager draws its own. `StandProximity`
