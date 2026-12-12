@@ -49,7 +49,8 @@ of a generic designer.
 > `SelectedIndex` is honored when the form is reopened. **UiKit 0.9.2** hides the non-selected pages
 > with `Visible` instead of clipping them with `Region`, so a control dragged over the visible page
 > cannot be reparented into a hidden one; **0.2.5** stops the snapshot from capturing `Visible` when
-> the control hides it (`UiTabPage`), so the page visibility stays out of the file. **0.2.4** makes
+> the control hides it (`UiTabPage`), so the page visibility stays out of the file. **UiKit 0.9.3**
+> fixes the `UiInput` caret after Backspace. **0.2.4** makes
 > the toolbox use the tab
 > page that is on screen: a selection left inside another page (or on a nested tab control) no
 > longer makes the new control land there. **0.2.3** stops saving the colours a
@@ -550,6 +551,12 @@ that output, so `UiFonts` finds the files next to `UiKit.dll` on the canvas and 
 because the `GTABridge.VC` package deploys the whole output, `dotnet build -t:Deploy` leaves them in
 `<game>\GTABridge\Fonts` too.
 
+**Build does not deploy.** The Designer's **Build** compiles and refreshes `<project output>\Fonts`,
+but the game keeps the copy in `<game>\GTABridge\Fonts` until you deploy (`dev.ps1`, or
+`dotnet build -t:Deploy`). A font that appears on the canvas and in the preview but silently falls
+back in the game is almost always a missing deploy, not a missing font: check that the family's
+`.ttf` is in `<game>\GTABridge\Fonts` (and in the mod's `bin\<config>\Fonts`).
+
 With **UiKit 0.9.0** the font is a property, not code: every `UiControl`/`UiPanel` shows
 **FontFamily**, **FontSize** and **FontStyle** in the **UiKit** category. `FontFamily` is a
 dropdown that lists the folder's families first and the installed ones after; it calls
@@ -607,7 +614,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **177 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **178 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

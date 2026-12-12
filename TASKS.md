@@ -5,13 +5,14 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 177 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> 158 Studio and 178 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release, now **0.2.5**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog, the first-save format fix, the form size saved, a
 > folder for private fonts and the derived-color save fix). **UiKit 0.9.0** adds the font
 > properties and `UiLabel`; **0.9.1** fixes dropping controls on a `UiTabControl` and the saved
 > `SelectedIndex`; **0.9.2** hides the non-selected pages with `Visible`, so a drag cannot reparent
-> a control into a hidden page.
+> a control into a hidden page; **0.9.3** fixes the `UiInput` caret after Backspace and the SDK
+> `Deploy` carries the project's `Fonts` folder.
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
@@ -71,7 +72,7 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **177 designer tests and 158 Studio tests green**;
+> them. **178 designer tests and 158 Studio tests green**;
 > `pack-designer.ps1` ships the x86 zip, now **0.2.4**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,

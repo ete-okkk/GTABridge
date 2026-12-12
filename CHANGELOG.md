@@ -101,6 +101,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   from the `*.Designer.cs` (the tab control owns it), and the snapshot skips it, so walking the
   tabs and saving still writes only `SelectedIndex`. Verified with `mimenu` in Designer 0.2.4:
   add a `UiBadge` on `Console`, drag it, save → it stays in `uiTabPage5`.
+- **UiKit 0.9.3 — the input caret after Backspace and the fonts on deploy.** `UiInput` deleted
+  the last character and then moved the caret twice: assigning `Text` already clamped it through
+  `OnTextChanged`, and the handler decremented it again. The caret ended one position before the
+  end, the last character stayed painted to its right and the next Backspace ate the character
+  before it; only clicking the field (which sends the caret to the end) recovered. The caret is now
+  placed at the index of the removed character. The Designer copies its font folder to
+  `<output>\Fonts` on every build, but the game only reads `<game>\GTABridge\Fonts`: a font added
+  after the last deploy showed on the canvas and in the preview and left the game on the fallback.
+  The SDK's `Deploy` target now also carries `<output>\Fonts` for the projects that deploy file by
+  file (the `GTABridge.VC` package already copied the whole output). Verified with the real
+  `mimenu` form in a real window: `abcde` plus three Backspaces leaves `ab` with the caret at 2,
+  and after `dotnet build -t:Deploy` the game folder received `Montserrat-Regular.ttf`.
 - **GTABridge Designer 0.2.5 — the snapshot respects a hidden property.** `UiTabPage` hides
   `Visible` because the tab control owns it. `DesignerSnapshot` used to add `Visible` explicitly
   for every control, so with UiKit 0.9.2 a page switch was captured as an edit and written as

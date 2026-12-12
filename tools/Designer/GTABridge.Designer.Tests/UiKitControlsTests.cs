@@ -399,6 +399,66 @@ namespace GTABridge.Designer.Tests
         }
 
         [Fact]
+        public void UiInput_BackspaceKeepsTheCaretAtTheEnd()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(kit);
+                Type inputType = assembly.GetType("UiKit.UiInput");
+                if (inputType == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    Control input = (Control)Activator.CreateInstance(inputType);
+                    try
+                    {
+                        MethodInfo keyDown = inputType.GetMethod("OnKeyDown",
+                            BindingFlags.Instance | BindingFlags.NonPublic);
+                        Assert.NotNull(keyDown);
+                        MethodInfo gotFocus = inputType.GetMethod("OnGotFocus",
+                            BindingFlags.Instance | BindingFlags.NonPublic);
+                        Assert.NotNull(gotFocus);
+                        FieldInfo caret = inputType.GetField("_caret",
+                            BindingFlags.Instance | BindingFlags.NonPublic);
+                        Assert.NotNull(caret);
+
+                        input.Text = "abc";
+
+                        // Focusing puts the caret at the end, which is the state the user is in
+                        // after typing.
+                        gotFocus.Invoke(input, new object[] { EventArgs.Empty });
+                        Assert.Equal(3, (int)caret.GetValue(input));
+
+                        keyDown.Invoke(input, new object[] { new KeyEventArgs(Keys.Back) });
+
+                        // Deleting the last character leaves the caret after the new last one.
+                        // It used to end one position early (clamped by OnTextChanged and then
+                        // decremented again), so the final character stayed to its right.
+                        Assert.Equal("ab", input.Text);
+                        Assert.Equal(2, (int)caret.GetValue(input));
+
+                        keyDown.Invoke(input, new object[] { new KeyEventArgs(Keys.Back) });
+                        Assert.Equal("a", input.Text);
+                        Assert.Equal(1, (int)caret.GetValue(input));
+                    }
+                    finally
+                    {
+                        input.Dispose();
+                    }
+                });
+            }
+        }
+
+        [Fact]
         public void TabControl_HonorsASelectedIndexSavedBeforeItsPages()
         {
             ProjectOutput output = BuildConfiguredProject();

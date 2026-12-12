@@ -228,7 +228,11 @@ and its methods call the binary's functions.
   `UiTabPage.Visible` is hidden from the designer snapshot, so walking the tabs still writes only
   `SelectedIndex`. **Designer 0.2.5** skips a property the control hides (`Visible` on
   `UiTabPage`) when the snapshot is taken, which is what keeps that hidden state out of the
-  `*.Designer.cs` even though the tab control toggles it. 177 designer tests.
+  `*.Designer.cs` even though the tab control toggles it. **UiKit 0.9.3** fixes the `UiInput` caret
+  after Backspace (the assignment had already clamped it, so the extra decrement left the last
+  character to its right) and the SDK `Deploy` copies a plugin's `<output>\Fonts` to the game, so a
+  private font that the Designer sees is not silently replaced by the fallback in the game.
+  178 designer tests.
   **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
   `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
   the preview and the game showed nothing) and `UiAccordion` grows/collapses pushing the controls

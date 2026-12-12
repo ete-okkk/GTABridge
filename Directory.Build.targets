@@ -43,13 +43,29 @@
       <_DeploySource Include="$(TargetDir)GTABridge.dll" Condition="Exists('$(TargetDir)GTABridge.dll')" />
       <_DeploySource Include="$(TargetDir)GTABridge.pdb" Condition="Exists('$(TargetDir)GTABridge.pdb')" />
       <_DeployDestination Include="@(_DeploySource->'$(_GameFolder)\%(Filename)%(Extension)')" />
+
+      <!--
+        Private fonts (UiKit.UiFonts) are loaded from Fonts next to UiKit.dll, which in the game
+        is <plugins>\Fonts. The Designer copies its font folder to the project output on every
+        build, so the deployment has to carry that folder too; otherwise a font that shows in
+        the Designer and in the preview silently falls back in the game.
+      -->
+      <_DeployFontSource Include="$(TargetDir)Fonts\**\*.*" />
+      <_DeployFontDestination Include="@(_DeployFontSource->'$(_GameFolder)\Fonts\%(RecursiveDir)%(Filename)%(Extension)')" />
     </ItemGroup>
 
     <Copy SourceFiles="@(_DeploySource)"
           DestinationFiles="@(_DeployDestination)"
           SkipUnchangedFiles="true" />
 
+    <Copy SourceFiles="@(_DeployFontSource)"
+          DestinationFiles="@(_DeployFontDestination)"
+          SkipUnchangedFiles="true"
+          Condition="'@(_DeployFontSource)' != ''" />
+
     <Message Importance="high" Text="[Deploy] $(TargetFileName) -> $(_GameFolder)" />
+    <Message Importance="high" Text="[Deploy] @(_DeployFontSource->'%(Filename)%(Extension)', ', ') -> $(_GameFolder)\Fonts"
+             Condition="'@(_DeployFontSource)' != ''" />
   </Target>
 
 </Project>
