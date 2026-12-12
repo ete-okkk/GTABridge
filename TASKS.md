@@ -1164,6 +1164,11 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [ ] **English translation (1.1.0).** Site (36 pages), the package READMEs and the **9,953
   XML comments** of 342 C# files. 1.0.x is published in Spanish by a deliberate decision; the
   scope and the glossary are in [`docs/publicacion.md`](docs/publicacion.md).
+- [ ] **Keyboard navigation while a window is open (idea, 2026-12-11).** The keys already reach
+  both the game (`Game.Input.IsKeyJustPressed`) and the menu, and `UiWindow<TForm>.IsOpen` lets a
+  mod implement arrows itself, which is enough for the mouse-first menus. A future convenience
+  would be a `UiWindow<TForm>` event with the keys pressed while the window is open, raised on the
+  window thread, so the form does not have to poll or marshal from the game thread.
 - [ ] Deprecation window: `[Obsolete]` in the N minor and removal in the next MAJOR.
 - [ ] Review offsets/wrappers when a fix affecting VC 1.0 EN appears.
 - [ ] Keep expanding `Verified` as the community exercises commands.
