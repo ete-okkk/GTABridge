@@ -304,7 +304,14 @@ namespace GTABridge.Gameplay
                 ScriptCall.Call(ScriptCommands.REMOVE_ALL_PLAYER_WEAPONS, Index);
         }
 
-        /// <summary>Enables or disables player control.</summary>
+        /// <summary>
+        /// Enables or disables the player control. In Vice City the opcode is
+        /// <c>CPlayerInfo::MakePlayerSafe(!state)</c>: disabling it also makes the ped
+        /// <b>invulnerable</b> (bullet, fire, explosion and collision proof and
+        /// <c>m_bCanBeDamaged = false</c>), stops the law enforcers and clears fires and
+        /// projectiles around it. It is not the same as taking the input away: for that use
+        /// <c>CPad.GetPad(0).SetDisablePlayerControls</c>, which leaves the player damageable.
+        /// </summary>
         public void SetControl(bool state)
         {
             if (Exists)

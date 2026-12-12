@@ -525,6 +525,72 @@ namespace GTABridge.ViceCity
         {
             Memory.CallFunction<_ActionInt>(0x4AB0C0)((IntPtr)BaseAddress, a2);
         }
+
+        /// <summary>
+        /// Adds control groups to the disabled mask of this pad (VC:
+        /// <c>CPad::SetDisablePlayerControls</c>, <c>DisablePlayerControls |= who</c>). While any
+        /// group is disabled every <c>Get*</c> of the pad (movement, look, fire, jump...) returns
+        /// nothing, so the game ignores the input. It does <b>not</b> touch the ped's damage
+        /// flags: a frozen ped can still be shot or run over. For invulnerability use
+        /// <see cref="CPlayerInfo.MakePlayerSafe"/> (<c>SET_PLAYER_CONTROL 0</c>).
+        /// </summary>
+        /// <param name="who">Groups to disable; <c>PLAYERCONTROL_PLAYERINFO</c> is the bit the game uses for the player.</param>
+        public void SetDisablePlayerControls(ePlayerControl who)
+        {
+            DisablePlayerControls = (short)(DisablePlayerControls | (short)who);
+        }
+
+        /// <summary>
+        /// Removes control groups from the disabled mask of this pad (VC:
+        /// <c>CPad::SetEnablePlayerControls</c>, <c>DisablePlayerControls &amp;= ~who</c>). Only the
+        /// groups named by <paramref name="who"/> are cleared; another caller's bits stay set.
+        /// </summary>
+        /// <param name="who">Groups to re-enable.</param>
+        public void SetEnablePlayerControls(ePlayerControl who)
+        {
+            DisablePlayerControls = (short)(DisablePlayerControls & ~(short)who);
+        }
+
+        /// <summary>
+        /// True while any group of the pad is disabled (VC: <c>CPad::ArePlayerControlsDisabled</c>).
+        /// The game checks it in every input getter, so it tells whether the player is ignored.
+        /// </summary>
+        public bool ArePlayerControlsDisabled
+        {
+            get { return DisablePlayerControls != 0; }
+        }
         #endregion
+    }
+
+    /// <summary>
+    /// Groups of player controls that <see cref="CPad.DisablePlayerControls"/> can switch off
+    /// (VC: the <c>PLAYERCONTROL_*</c> mask of <c>CPad</c>). The bits combine: while any of them
+    /// is set the pad returns no input, and each caller clears only its own. The game sets
+    /// <c>PLAYERCONTROL_PLAYERINFO</c> from <c>SET_PLAYER_CONTROL 0</c>, the cutscene bit while a
+    /// cutscene runs and the phone bit during a call.
+    /// </summary>
+    [Flags]
+    public enum ePlayerControl : short
+    {
+        /// <summary>No group disabled: the player has full control.</summary>
+        PLAYERCONTROL_ENABLED = 0,
+        /// <summary>Camera control (pad/mouse look).</summary>
+        PLAYERCONTROL_CAMERA = 1,
+        /// <summary>Unknown group 2; the game uses it like the others.</summary>
+        PLAYERCONTROL_UNK2 = 2,
+        /// <summary>Controls inside a garage.</summary>
+        PLAYERCONTROL_GARAGE = 4,
+        /// <summary>Unknown group 8; the game uses it like the others.</summary>
+        PLAYERCONTROL_UNK8 = 8,
+        /// <summary>Unknown group 16; the game uses it like the others.</summary>
+        PLAYERCONTROL_UNK10 = 16,
+        /// <summary>The bit <c>SET_PLAYER_CONTROL 0</c> sets (<c>MakePlayerSafe</c>).</summary>
+        PLAYERCONTROL_PLAYERINFO = 32,
+        /// <summary>Controls during a phone call.</summary>
+        PLAYERCONTROL_PHONE = 64,
+        /// <summary>Controls during a cutscene.</summary>
+        PLAYERCONTROL_CUTSCENE = 128,
+        /// <summary>Controls during a taxi shortcut.</summary>
+        PLAYERCONTROL_SHORTCUT_TAXI = 256
     }
 }

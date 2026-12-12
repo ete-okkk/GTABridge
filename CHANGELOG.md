@@ -24,13 +24,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   a click on any `UiControl`/`UiPanel` (buttons, tabs, lists, cards) or on the form background ends
   it too (`UiInput.BlurActive()` for a plain panel). `mimenu` sets `TabStop = false` on its console
   input and forces **Commands** with no `ActiveControl` on every open.
-- **`UiWindow.ControlPlayer` documents why nothing dies while the menu is open.** In Vice City
-  `SET_PLAYER_CONTROL 0` is `CPlayerInfo::MakePlayerSafe(true)`, so the ped becomes bullet, fire,
-  explosion and collision proof and `m_bCanBeDamaged = false`: `ExplodeHead` (1000 sniper damage) is
-  ignored and zero health does not start the death until the window closes and gives the control
-  back. A menu that kills the player closes first (`RequestClose()` + `RunInGame`, which the tick
-  runs in that order) or sets `ControlPlayer = false`; `Post` runs on the window thread and must not
-  execute opcodes. `mimenu`'s *Explode head* command now does the former.
+- **`UiWindow` freezes the player without making them invulnerable.** `ControlPlayer` used
+  `SET_PLAYER_CONTROL 0` → `CPlayerInfo::MakePlayerSafe(true)`, which also left the ped bullet,
+  fire, explosion and collision proof and `m_bCanBeDamaged = false`: `ExplodeHead` (1000 sniper
+  damage) was ignored and zero health did not start the death, so a menu that opened during a
+  mission made the player immortal. It is split into two options: `FreezePlayer` (true by default)
+  switches off the pad groups with `CPad.SetDisablePlayerControls`, so the ped stops receiving
+  input but stays damageable, and `ProtectPlayer` (false by default) adds the old `MakePlayerSafe`
+  for a real pause screen. Closing clears only the bit the window set, never a mission's own
+  `SET_PLAYER_CONTROL 0`. `CPad` gained `SetDisablePlayerControls`/`SetEnablePlayerControls`,
+  `ArePlayerControlsDisabled` and the `ePlayerControl` mask; `Player.SetControl` documents that it
+  makes the ped invulnerable. `mimenu`'s *Explode head* now kills with the menu open, no control
+  juggling.
 
 ### Added
 
@@ -44,10 +49,10 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   gore setting is on.
 - **`UiWindow<TForm>.KeepOpenOnDeath`.** False by default: a death or an arrest closes the window.
   When true, the form stays over the Wasted/Busted fade and the respawn, and `Update()` re-arms the
-  cursor and the player control when the player is playable again (`re-armed after death` in the
-  log); a load or a return to the frontend still closes it. It does not make the player killable: a
-  menu that kills has to give the control back for the hit (`Player.Local.SetControl(true)`, since
-  `ControlPlayer` uses `SET_PLAYER_CONTROL 0`) or set `ControlPlayer = false`.
+  cursor and freezes the input again when the player is playable again (`re-armed after death` in
+  the log); a load or a return to the frontend still closes it. It does not decide whether the
+  player can die: that is `FreezePlayer` and `ProtectPlayer`. With the defaults the player can die
+  with the window open, so a debug menu that kills needs nothing else.
 - **Custom pickups (`CustomPickup` + `PickupOptions`).** `GTABridge.Gameplay` can now create a
   pickup with its own model, aura colour/size, 3D collection radius, effect (`Weapon`, `Money`,
   `Health`, `Armour`, `Collectable`, `None`), blip, GXT key, respawn delay (or never), persistent

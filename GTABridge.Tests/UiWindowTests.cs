@@ -216,7 +216,8 @@ namespace GTABridge.Tests
             Assert.Null(UiWindow<Form>.Position);
             Assert.Equal(Point.Empty, UiWindow<Form>.Offset);
             Assert.False(UiWindow<Form>.ClickThrough);
-            Assert.True(UiWindow<Form>.ControlPlayer);
+            Assert.True(UiWindow<Form>.FreezePlayer);
+            Assert.False(UiWindow<Form>.ProtectPlayer);
             Assert.Equal(0, UiWindow<Form>.BackgroundOpacity);
             Assert.Equal(Color.Black, UiWindow<Form>.BackgroundColor);
             Assert.False(UiWindow<Form>.IsOpen);

@@ -1,5 +1,5 @@
 {
- "count": 456,
+ "count": 457,
  "types": [
   {
    "id": "_CMatrix",
@@ -37308,6 +37308,17 @@
     },
     {
      "kind": "property",
+     "name": "ArePlayerControlsDisabled",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool ArePlayerControlsDisabled { get; }",
+     "isStatic": false,
+     "summary": "True while any group of the pad is disabled (VC: CPad::ArePlayerControlsDisabled ). The game checks it in every input getter, so it tells whether the player is ignored.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "AverageEntries",
      "type": "int",
      "accessors": "get; set;",
@@ -38295,6 +38306,24 @@
     },
     {
      "kind": "method",
+     "name": "SetDisablePlayerControls",
+     "returns": "void",
+     "params": [
+      {
+       "name": "who",
+       "type": "ePlayerControl",
+       "mods": [],
+       "summary": "Groups to disable; PLAYERCONTROL_PLAYERINFO is the bit the game uses for the player."
+      }
+     ],
+     "sig": "public void SetDisablePlayerControls(ePlayerControl who)",
+     "isStatic": false,
+     "summary": "Adds control groups to the disabled mask of this pad (VC: CPad::SetDisablePlayerControls , DisablePlayerControls |= who ). While any group is disabled every Get* of the pad (movement, look, fire, jump...) returns nothing, so the game ignores the input. It does not touch the ped's damage flags: a frozen ped can still be shot or run over. For invulnerability use ( SET_PLAYER_CONTROL 0 ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetDrunkInputDelay",
      "returns": "void",
      "params": [
@@ -38312,6 +38341,24 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x4ad340"
+    },
+    {
+     "kind": "method",
+     "name": "SetEnablePlayerControls",
+     "returns": "void",
+     "params": [
+      {
+       "name": "who",
+       "type": "ePlayerControl",
+       "mods": [],
+       "summary": "Groups to re-enable."
+      }
+     ],
+     "sig": "public void SetEnablePlayerControls(ePlayerControl who)",
+     "isStatic": false,
+     "summary": "Removes control groups from the disabled mask of this pad (VC: CPad::SetEnablePlayerControls , DisablePlayerControls &amp;= ~who ). Only the groups named by are cleared; another caller's bits stay set.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -81255,6 +81302,82 @@
      "value": "39",
      "num": 39,
      "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
+   "id": "ePlayerControl",
+   "name": "ePlayerControl",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.ViceCity",
+   "base": "short",
+   "summary": "Groups of player controls that can switch off (VC: the PLAYERCONTROL_* mask of CPad ). The bits combine: while any of them is set the pad returns no input, and each caller clears only its own. The game sets PLAYERCONTROL_PLAYERINFO from SET_PLAYER_CONTROL 0 , the cutscene bit while a cutscene runs and the phone bit during a call.",
+   "remarks": "",
+   "file": "GTABridge/ViceCity/CPad.cs",
+   "line": 573,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "PLAYERCONTROL_ENABLED",
+     "value": "0",
+     "num": 0,
+     "summary": "No group disabled: the player has full control."
+    },
+    {
+     "name": "PLAYERCONTROL_CAMERA",
+     "value": "1",
+     "num": 1,
+     "summary": "Camera control (pad/mouse look)."
+    },
+    {
+     "name": "PLAYERCONTROL_UNK2",
+     "value": "2",
+     "num": 2,
+     "summary": "Unknown group 2; the game uses it like the others."
+    },
+    {
+     "name": "PLAYERCONTROL_GARAGE",
+     "value": "4",
+     "num": 4,
+     "summary": "Controls inside a garage."
+    },
+    {
+     "name": "PLAYERCONTROL_UNK8",
+     "value": "8",
+     "num": 8,
+     "summary": "Unknown group 8; the game uses it like the others."
+    },
+    {
+     "name": "PLAYERCONTROL_UNK10",
+     "value": "16",
+     "num": 16,
+     "summary": "Unknown group 16; the game uses it like the others."
+    },
+    {
+     "name": "PLAYERCONTROL_PLAYERINFO",
+     "value": "32",
+     "num": 32,
+     "summary": "The bit SET_PLAYER_CONTROL 0 sets ( MakePlayerSafe )."
+    },
+    {
+     "name": "PLAYERCONTROL_PHONE",
+     "value": "64",
+     "num": 64,
+     "summary": "Controls during a phone call."
+    },
+    {
+     "name": "PLAYERCONTROL_CUTSCENE",
+     "value": "128",
+     "num": 128,
+     "summary": "Controls during a cutscene."
+    },
+    {
+     "name": "PLAYERCONTROL_SHORTCUT_TAXI",
+     "value": "256",
+     "num": 256,
+     "summary": "Controls during a taxi shortcut."
     }
    ],
    "size": null
@@ -166904,23 +167027,23 @@
     },
     {
      "kind": "property",
-     "name": "ControlPlayer",
-     "type": "bool",
-     "accessors": "get; set;",
-     "sig": "public static bool ControlPlayer { get; set; }",
-     "isStatic": true,
-     "summary": "While the window is open the player loses control (no WASD, no pad), which is what an interactive menu wants. True by default. The restore assumes the control was enabled before the window opened. In Vice City, SET_PLAYER_CONTROL 0 is CPlayerInfo::MakePlayerSafe(true) : the ped also becomes invulnerable (bullet, fire, explosion and collision proof, and m_bCanBeDamaged = false ), so nothing kills it while the window is open, not even ExplodeHead or a health of zero. A menu that kills the player has to close first ( plus ) or leave this in false .",
-     "valueDoc": "",
-     "note": ""
-    },
-    {
-     "kind": "property",
      "name": "Corner",
      "type": "UiCorner",
      "accessors": "get; set;",
      "sig": "public static UiCorner Corner { get; set; }",
      "isStatic": true,
      "summary": "Corner of the game's client area the window opens at. Top-left by default.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "FreezePlayer",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool FreezePlayer { get; set; }",
+     "isStatic": true,
+     "summary": "While the window is open the player does not receive input (no walking, jumping, shooting, entering cars or moving the camera with WASD or the pad), which is what an interactive menu wants. True by default. It switches off the player-control groups of the pad ( , the CPad.DisablePlayerControls mask the game reads in every input getter). It does not touch the ped's damage flags, so the player can still be shot, run over, exploded or killed while the window is open: it is \"frozen\", not \"safe\". That is deliberate, because a menu that opens during a mission must not make the player invulnerable. For a real pause screen add . Only the bit this window writes is cleared on close (and only if the game had not already disabled the controls for another reason), so a mission's own SET_PLAYER_CONTROL 0 is left alone. Read when the window opens.",
      "valueDoc": "",
      "note": ""
     },
@@ -166994,7 +167117,7 @@
      "accessors": "get; set;",
      "sig": "public static bool KeepOpenOnDeath { get; set; }",
      "isStatic": true,
-     "summary": "False by default: a death or an arrest closes the window. When true the form stays open through Wasted/Busted and re-arms the cursor and the player control when the player respawns, so a debug menu can kill the player without closing itself. A load or a return to the frontend still closes it. It does not make the player killable: while is true the window uses SET_PLAYER_CONTROL 0 , which makes the ped invulnerable. To kill them with the menu open, set ControlPlayer = false before opening it, or give the control back for the hit ( Player.Local.SetControl(true) ) and take it again on the next respawn (this option does the latter for you).",
+     "summary": "False by default: a death or an arrest closes the window. When true the form stays open through Wasted/Busted and re-arms the cursor and the player control when the player respawns, so a debug menu can kill the player without closing itself. A load or a return to the frontend still closes it. It does not decide whether the player can die: that is (input only, the ped is still damageable) and (also invulnerable). With the defaults the player can be killed with the window open, so a debug menu needs nothing else; a menu that protects has to give the control back for the hit or turn off.",
      "valueDoc": "",
      "note": ""
     },
@@ -167059,6 +167182,17 @@
      "isStatic": true,
      "summary": "Runs an action on the window thread, from the game thread (data to paint, a hide, a confirmation). Actions posted while the window is closed or the game is minimized are discarded.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "ProtectPlayer",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool ProtectPlayer { get; set; }",
+     "isStatic": true,
+     "summary": "Additionally makes the player invulnerable while the window is open. False by default: only takes the input away. This is SET_PLAYER_CONTROL 0 → CPlayerInfo::MakePlayerSafe(true) : the ped becomes bullet, fire, explosion, collision and melee proof and m_bCanBeDamaged = false , so nothing kills it (not even ExplodeHead or a health of zero) until the window closes. It also stops the law enforcers, extinguishes fires and clears projectiles around the player. Use it for a real pause screen, not for a debug menu that has to be able to kill: with it on, a menu must close first or give the control back for the hit. It implies the input freeze. The restore assumes the player had control when the window opened. Read when the window opens.",
+     "valueDoc": "",
      "note": ""
     },
     {

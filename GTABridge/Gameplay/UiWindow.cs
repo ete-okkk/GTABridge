@@ -107,7 +107,8 @@ namespace GTABridge.Gameplay
         private static Point? _position;
         private static Point _offset;
         private static bool _clickThrough;
-        private static bool _controlPlayer = true;
+        private static bool _freezePlayer = true;
+        private static bool _protectPlayer;
         private static bool _keepOpenOnDeath;
         private static double _backgroundOpacity;
         private static Color _backgroundColor = Color.Black;
@@ -153,6 +154,8 @@ namespace GTABridge.Gameplay
         private static UiMode _ui;
         private static bool _needRestoreControl;
         private static bool _deathHold;
+        private static bool _inputFrozen;
+        private static bool _padAlreadyDisabled;
         private static IntPtr _gameWindow;
 
         // Started by the game thread and cleared by the window thread if the form cannot be
@@ -217,23 +220,55 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// While the window is open the player loses control (no WASD, no pad), which is what
-        /// an interactive menu wants. True by default. The restore assumes the control was
-        /// enabled before the window opened.
+        /// While the window is open the player does not receive input (no walking, jumping,
+        /// shooting, entering cars or moving the camera with WASD or the pad), which is what an
+        /// interactive menu wants. True by default.
         ///
         /// <para>
-        /// In Vice City, <c>SET_PLAYER_CONTROL 0</c> is <c>CPlayerInfo::MakePlayerSafe(true)</c>:
-        /// the ped also becomes invulnerable (bullet, fire, explosion and collision proof, and
-        /// <c>m_bCanBeDamaged = false</c>), so nothing kills it while the window is open, not
-        /// even <c>ExplodeHead</c> or a health of zero. A menu that kills the player has to close
-        /// first (<see cref="RequestClose"/> plus <see cref="RunInGame"/>) or leave this in
-        /// <c>false</c>.
+        /// It switches off the player-control groups of the pad
+        /// (<see cref="CPad.SetDisablePlayerControls"/>, the <c>CPad.DisablePlayerControls</c>
+        /// mask the game reads in every input getter). It does <b>not</b> touch the ped's damage
+        /// flags, so the player can still be shot, run over, exploded or killed while the window
+        /// is open: it is "frozen", not "safe". That is deliberate, because a menu that opens
+        /// during a mission must not make the player invulnerable. For a real pause screen add
+        /// <see cref="ProtectPlayer"/>.
+        /// </para>
+        ///
+        /// <para>
+        /// Only the bit this window writes is cleared on close (and only if the game had not
+        /// already disabled the controls for another reason), so a mission's own
+        /// <c>SET_PLAYER_CONTROL 0</c> is left alone. Read when the window opens.
         /// </para>
         /// </summary>
-        public static bool ControlPlayer
+        public static bool FreezePlayer
         {
-            get { return _controlPlayer; }
-            set { _controlPlayer = value; }
+            get { return _freezePlayer; }
+            set { _freezePlayer = value; }
+        }
+
+        /// <summary>
+        /// Additionally makes the player invulnerable while the window is open. False by default:
+        /// <see cref="FreezePlayer"/> only takes the input away.
+        ///
+        /// <para>
+        /// This is <c>SET_PLAYER_CONTROL 0</c> → <c>CPlayerInfo::MakePlayerSafe(true)</c>: the ped
+        /// becomes bullet, fire, explosion, collision and melee proof and
+        /// <c>m_bCanBeDamaged = false</c>, so nothing kills it (not even <c>ExplodeHead</c> or a
+        /// health of zero) until the window closes. It also stops the law enforcers, extinguishes
+        /// fires and clears projectiles around the player. Use it for a real pause screen, not for
+        /// a debug menu that has to be able to kill: with it on, a menu must close first or give
+        /// the control back for the hit.
+        /// </para>
+        ///
+        /// <para>
+        /// It implies the input freeze. The restore assumes the player had control when the
+        /// window opened. Read when the window opens.
+        /// </para>
+        /// </summary>
+        public static bool ProtectPlayer
+        {
+            get { return _protectPlayer; }
+            set { _protectPlayer = value; }
         }
 
         /// <summary>
@@ -277,11 +312,11 @@ namespace GTABridge.Gameplay
         /// or a return to the frontend still closes it.
         ///
         /// <para>
-        /// It does not make the player killable: while <see cref="ControlPlayer"/> is true the
-        /// window uses <c>SET_PLAYER_CONTROL 0</c>, which makes the ped invulnerable. To kill
-        /// them with the menu open, set <c>ControlPlayer = false</c> before opening it, or give
-        /// the control back for the hit (<c>Player.Local.SetControl(true)</c>) and take it again
-        /// on the next respawn (this option does the latter for you).
+        /// It does not decide whether the player can die: that is <see cref="FreezePlayer"/>
+        /// (input only, the ped is still damageable) and <see cref="ProtectPlayer"/> (also
+        /// invulnerable). With the defaults the player can be killed with the window open, so a
+        /// debug menu needs nothing else; a menu that protects has to give the control back for
+        /// the hit or turn <see cref="ProtectPlayer"/> off.
         /// </para>
         /// </summary>
         public static bool KeepOpenOnDeath
@@ -441,7 +476,8 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// The player respawned with the window held open by <see cref="KeepOpenOnDeath"/>:
-        /// UiMode restored the cursor on Wasted, so take it and the control again.
+        /// UiMode restored the cursor on Wasted, so take it and freeze the input again
+        /// (<see cref="ProtectPlayer"/> also makes the new ped safe again).
         /// </summary>
         private static void Rearm()
         {
@@ -449,7 +485,16 @@ namespace GTABridge.Gameplay
             {
                 _ui = UiMode.Begin();
 
-                if (_controlPlayer && Player.Local.Exists)
+                if (_freezePlayer)
+                {
+                    // Force the bit: a load may have reset the pad mask, and the ownership
+                    // recorded by Open is still the right one (do not recompute it here, or the
+                    // close would not clear our own bit).
+                    _inputFrozen = true;
+                    CPad.GetPad(0).SetDisablePlayerControls(ePlayerControl.PLAYERCONTROL_PLAYERINFO);
+                }
+
+                if (_protectPlayer && Player.Local.Exists)
                     Player.Local.SetControl(false);
             }
 
@@ -457,6 +502,38 @@ namespace GTABridge.Gameplay
             PublishClientRect();
 
             Diagnostics.Info("UiWindow<" + Name + ">: re-armed after death");
+        }
+
+        /// <summary>
+        /// Freezes or releases the player input through the pad mask. It records whether the game
+        /// had the bit set on its own (a mission's <c>SET_PLAYER_CONTROL 0</c>, a cutscene), so
+        /// closing the window never re-enables controls somebody else disabled.
+        /// </summary>
+        private static void FreezeInput(bool freeze)
+        {
+            CPad pad = CPad.GetPad(0);
+
+            if (freeze)
+            {
+                if (_inputFrozen)
+                    return;
+
+                _padAlreadyDisabled =
+                    (pad.DisablePlayerControls & (short)ePlayerControl.PLAYERCONTROL_PLAYERINFO) != 0;
+
+                pad.SetDisablePlayerControls(ePlayerControl.PLAYERCONTROL_PLAYERINFO);
+                _inputFrozen = true;
+            }
+            else
+            {
+                if (!_inputFrozen)
+                    return;
+
+                _inputFrozen = false;
+
+                if (!_padAlreadyDisabled)
+                    pad.SetEnablePlayerControls(ePlayerControl.PLAYERCONTROL_PLAYERINFO);
+            }
         }
 
         /// <summary>
@@ -487,7 +564,11 @@ namespace GTABridge.Gameplay
             if (!_clickThrough)
             {
                 _ui = UiMode.Begin();
-                if (_controlPlayer)
+
+                if (_freezePlayer)
+                    FreezeInput(true);
+
+                if (_protectPlayer && Player.Local.Exists)
                     Player.Local.SetControl(false);
             }
 
@@ -518,12 +599,17 @@ namespace GTABridge.Gameplay
                 _ui = null;
             }
 
-            if (!_clickThrough && _controlPlayer)
+            if (!_clickThrough)
             {
-                if (Player.Local.Exists)
-                    Player.Local.SetControl(true);
-                else
-                    _needRestoreControl = true;   // dead: the control goes to the next ped
+                FreezeInput(false);
+
+                if (_protectPlayer)
+                {
+                    if (Player.Local.Exists)
+                        Player.Local.SetControl(true);
+                    else
+                        _needRestoreControl = true;   // dead: the control goes to the next ped
+                }
             }
 
             Diagnostics.Info("UiWindow<" + Name + ">: closed");

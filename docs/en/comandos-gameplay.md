@@ -859,19 +859,25 @@ private void money_Click(object sender, EventArgs e)
   it moves.
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
-- `ControlPlayer` (true by default) removes the player control while the window is open. In Vice
-  City that is `SET_PLAYER_CONTROL 0` → `CPlayerInfo::MakePlayerSafe(true)`, which also makes the
-  ped **invulnerable**: `ExplodeHead` (1000 sniper damage) is ignored and zero health does not start
-  the death until the window closes and the control comes back. For a lethal action with the window
-  open, set `KeepOpenOnDeath = true` and give the control back only for the hit
-  (`Player.Local.SetControl(true)`); `Update()` takes it again on the respawn. Or set
-  `ControlPlayer = false` before opening it. The same holds for any game opcode: `Post` runs on the
-  window thread; use `RunInGame`/`InvokeInGame`.
+- `FreezePlayer` (true by default) takes the input away while the window is open: no WASD, no
+  jumping, no shooting and no camera. It uses the pad mask (`CPad.SetDisablePlayerControls`, the same
+  `CPad.DisablePlayerControls` the game checks in every `Get*`), so the ped stays **still but
+  damageable**: it can still be shot, run over or killed with the window open. That is what a debug
+  menu wants and it does not break a mission you open it in. Closing only clears this window's bit,
+  never the one a mission set with its own `SET_PLAYER_CONTROL 0`.
+- `ProtectPlayer` (false by default) adds invulnerability: `SET_PLAYER_CONTROL 0` →
+  `CPlayerInfo::MakePlayerSafe(true)`, which makes the ped bullet/fire/explosion/collision/melee
+  proof and `m_bCanBeDamaged = false`, so `ExplodeHead` (1000 sniper damage) or zero health does not
+  start the death until the window closes. It also stops the law enforcers and extinguishes fires
+  and projectiles around the player. For a real pause screen, not for a menu that has to kill: with
+  it on the menu must close first or give the control back for the hit. It implies the input freeze.
 - `KeepOpenOnDeath` (false by default): on death or arrest the window **does not close**; it stays
-  over the Wasted/Busted screen and, when the player respawns, `Update()` takes the cursor and the
-  control again (a `re-armed after death` line in the log). A save load or a return to the frontend
-  still closes it. It does not make the player killable: with `ControlPlayer` on, give the control
-  back for the hit, as above.
+  over the Wasted/Busted screen and, when the player respawns, `Update()` takes the cursor and
+  freezes the input again (a `re-armed after death` line in the log). A save load or a return to the
+  frontend still closes it. With the defaults the player can die with the menu open, so a debug menu
+  that kills needs nothing else.
+  The same holds for any game opcode: `Post` runs on the window thread; use
+  `RunInGame`/`InvokeInGame`.
 - **Transparent background.** A top-level form cannot take `BackColor = Color.Transparent`; the
   transparent background is a `TransparencyKey` equal to the form's `BackColor` (a color-keyed
   layered window). Set the pair in the property grid or, in the GTABridge Designer, with
