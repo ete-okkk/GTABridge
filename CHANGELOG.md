@@ -11,8 +11,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   pickup with its own model, aura colour/size, 3D collection radius, effect (`Weapon`, `Money`,
   `Health`, `Armour`, `Collectable`, `None`), blip, GXT key, respawn delay (or never), persistent
   flag and `OnCollected` action or coroutine. A single `PickupManager` on `GameTicking` owns the
-  distance check, the `DRAW_CORONA` aura, the native model spin/scale, the effect, the callbacks
-  and the timers; the native
+  distance check, the flickering rings and stars aura (registered like `DoPickUpEffects`), the
+  native model spin/scale, the effect, the callbacks and the timers; the native
   object is created with `CPickups::GenerateNewOne` and immediately detached from the 336-slot
   table, so the native update/save/cleanup never touch it and `MissionScope` can delete it. The
   wrapper also gained `CPickups.TryGet`/`TryGetActive`, `tPickupMessage`'s real fields and
@@ -179,11 +179,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
-- **Custom pickup spin crashed inside `CEntity::UpdateRwFrame`.** The first rotation pass called
-  the generated `CEntity.UpdateRwFrame()`, whose delegate declares `CEntity thisArg`; the marshaler
+- **Custom pickup spin: crash and then no visible motion.** The first rotation pass called the
+  generated `CEntity.UpdateRwFrame()`, whose delegate declares `CEntity thisArg`; the marshaler
   passed the managed object address instead of `BaseAddress` (`Ecx=0x0F0BFFEC` in the minidump).
-  The native 0x489360 is now called with the real pointer, so the models spin and scale like the
-  native pickups.
+  The backend now calls 0x489360 with the real pointer, but that is not what moves the model: the
+  renderer draws the frame's `RwMatrix`, so the `CMatrix` also has to be copied with
+  `CMatrix::UpdateRW` (0x4DF8F0) before `UpdateRwFrame`. `CMatrix` gained `UpdateRW()` (bound
+  lazily, because a static delegate breaks the off-game tests) and the models now spin and scale
+  like the native pickups. The aura also follows `DoPickUpEffects`: two rings that alternate every
+  512 ms plus four stars along the model axis, all with `AuraColor`/`AuraSize` and the game clock,
+  instead of one fixed `DRAW_CORONA`.
 - **Pickup wrapper layouts.** `tPickupMessage` now names the real VC fields (`Pos`, `Scale`,
   `OutOfStock`, `Quantity`, `Money`); it is the floating label of `RenderPickUpText`, not a
   per-pickup aura. `CPickup.Effects` was really two bit flags at 0x30 and is now `Flags` +

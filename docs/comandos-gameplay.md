@@ -590,8 +590,9 @@ los creaste dentro. `MapObject` y `Pickup` necesitan el modelo cargado antes de 
   que un pickup de misión desaparece con el mundo. El `MissionScope` lo borra al cerrar si lo creaste
   dentro. La tabla nativa tiene 336 huecos y la comprobación de distancia es 3D; el color del aura
   nativo de VC depende del modelo, por eso `AuraColor` se dibuja aparte. El manager también
-  reproduce el giro y la escala que `DoPickUpEffects` aplica al modelo, así que se ve como un
-  pickup normal.
+  reproduce el giro y la escala que `DoPickUpEffects` aplica al modelo, y pinta el aura con el mismo
+  patrón: dos anillos que se alternan cada 512 ms y cuatro estrellas que suben por el eje del
+  modelo, así que se ve y se mueve como un pickup normal.
 - **`ScriptFire`**: un fuego creado por el script, distinto de los incendios del motor.
   `Create(x, y, z)`, `CreateCarFire(Car)`, `CreateCharFire(Ped)`. Curados: `Remove`, `Exists`.
   Se apaga solo con el tiempo o al borrarlo; no esperes a que el juego lo limpie.

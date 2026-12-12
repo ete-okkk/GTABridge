@@ -2119,6 +2119,20 @@ La primera versión llamaba al método generado `CEntity.UpdateRwFrame()`, que d
 minidump del crash lo dejó claro (`Eip=0x489360`, `Ecx=0x0F0BFFEC`). El backend llama ahora a
 0x489360 con `(IntPtr)BaseAddress`.
 
+**Segunda pasada: el giro seguía sin verse.** Llamar a `UpdateRwFrame` no basta y no es el paso que
+mueve el modelo: lo que dibuja el renderer es el `RwMatrix` del frame, y el juego lo copia desde el
+`CMatrix` del `CPlaceable` en `CMatrix::UpdateRW` (0x4DF8F0), justo antes de `UpdateRwFrame`, en
+`CEntity::PreRender`. Escribir `right`/`at`/`up` en el `CMatrix` sin `UpdateRW` deja el frame con la
+matriz anterior (visible, pero estático). `CMatrix` tiene ahora `UpdateRW()` (liga el delegate de
+forma perezosa: un campo estático llamaría a `Marshal.GetDelegateForFunctionPointer` fuera del juego
+y `MathTests` revienta con 0xC0000005, como ya documenta ese test). El aura también se reescribió:
+en vez de un `DRAW_CORONA` fijo, se registran con `CCoronas::RegisterCorona` los **dos anillos** que
+`DoPickUpEffects` alterna cada 512 ms (`(CTimer & 0x200) >> 9`) y las **cuatro estrellas** que suben
+por el eje del modelo (ids `objeto`, `+1` y `+8+i`, como el nativo), con `AuraColor` y `AuraSize`;
+la fase usa `CTimer::TimeInMilliseconds`, así que el giro (2048 ms por vuelta) y el parpadeo se
+pausan con el juego. `ModelMetrics` calcula de una vez la escala y la dimensión mayor del `CColModel`
+que usan el giro y las estrellas.
+
 **Pendiente (bloqueante para cerrar).** Observar la reaparición de 20 s, los 5 minutos y una carga
 de partida sin AV; los cinco tipos, el aura, los radios, el callback y una recogida ya están en el
 log. Hasta entonces §10.3 de `TASKS.md` queda abierto en su criterio de cierre.

@@ -2112,6 +2112,20 @@ object too. The first version called the generated `CEntity.UpdateRwFrame()`, wh
 minidump showed it (`Eip=0x489360`, `Ecx=0x0F0BFFEC`); the backend now calls 0x489360 with
 `(IntPtr)BaseAddress`.
 
+**Second pass: the spin was still invisible.** Calling `UpdateRwFrame` is not enough and it is not
+the step that moves the model: the renderer draws the frame's `RwMatrix`, and the game copies it
+from the `CPlaceable`'s `CMatrix` in `CMatrix::UpdateRW` (0x4DF8F0), right before `UpdateRwFrame`,
+inside `CEntity::PreRender`. Writing `right`/`at`/`up` into the `CMatrix` without `UpdateRW` leaves
+the frame with the previous matrix (visible, but static). `CMatrix` now has `UpdateRW()` and binds
+the delegate lazily: a static field would call `Marshal.GetDelegateForFunctionPointer` outside the
+game and `MathTests` crashes with 0xC0000005, as that test already documents. The aura was rewritten
+too: instead of one fixed `DRAW_CORONA`, it registers with `CCoronas::RegisterCorona` the **two
+rings** that `DoPickUpEffects` alternates every 512 ms (`(CTimer & 0x200) >> 9`) and the **four
+stars** that climb the model axis (ids `object`, `+1` and `+8+i`, like the native code), using
+`AuraColor` and `AuraSize`. The phase comes from `CTimer::TimeInMilliseconds`, so the spin (2048 ms
+per turn) and the flicker pause with the game. `ModelMetrics` computes the scale and the largest
+`CColModel` dimension once; the spin and the stars share them.
+
 **Pending (blocking the closure).** Observe the 20 s respawn, the 5 minutes and a save load without
 an AV; the five kinds, the aura, the radii, the callback and one collection are already in the log.
 Until then the closure criterion of `TASKS.md` §10.3 stays open.

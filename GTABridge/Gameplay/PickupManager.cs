@@ -316,6 +316,8 @@ namespace GTABridge.Gameplay
             public CObject ExtraObject;
             public float ObjectScale = 1f;
             public float ExtraScale = 1f;
+            public float ObjectLength;
+            public float ExtraLength;
             public Blip Blip;
             public bool HasBlip;
         }
@@ -410,10 +412,15 @@ namespace GTABridge.Gameplay
             // manager draws its own corona every tick instead.
             objectWrapper.PreRenderEffects = false;
 
+            float objectScale;
+            float objectLength;
+            ModelMetrics(objectWrapper, out objectScale, out objectLength);
+
             Visual visual = new Visual
             {
                 Object = objectWrapper,
-                ObjectScale = PickupScale(objectWrapper),
+                ObjectScale = objectScale,
+                ObjectLength = objectLength,
                 ExtraObject = extraPointer == IntPtr.Zero ? null : new CObject(extraPointer),
             };
 
@@ -422,7 +429,12 @@ namespace GTABridge.Gameplay
                 // The extra weapon object would otherwise keep the native rotation/aura and
                 // fight the manager's own animation.
                 visual.ExtraObject.PreRenderEffects = false;
-                visual.ExtraScale = PickupScale(visual.ExtraObject);
+
+                float extraScale;
+                float extraLength;
+                ModelMetrics(visual.ExtraObject, out extraScale, out extraLength);
+                visual.ExtraScale = extraScale;
+                visual.ExtraLength = extraLength;
             }
 
             if (options.Blip.HasValue)
@@ -482,67 +494,126 @@ namespace GTABridge.Gameplay
         public void DrawAura(CustomPickup pickup)
         {
             Visual visual;
-            if (pickup.Visual != 0 && _visuals.TryGetValue(pickup.Visual, out visual))
-            {
-                // DoPickUpEffects normally spins and scales the model every frame. The flag
-                // is cleared so the native aura does not override AuraColor, so the manager
-                // reproduces the same Z rotation here.
-                RotateObject(visual.Object, visual.ObjectScale);
-                RotateObject(visual.ExtraObject, visual.ExtraScale);
-            }
+            if (pickup.Visual == 0 || !_visuals.TryGetValue(pickup.Visual, out visual))
+                return;
+
+            // DoPickUpEffects normally spins and scales the model every frame, and draws the
+            // flickering rings and stars. The entity flag is cleared so the native aura does
+            // not override AuraColor, so the manager reproduces both here.
+            RotateObject(visual.Object, visual.ObjectScale);
+            RotateObject(visual.ExtraObject, visual.ExtraScale);
 
             CRGBA color = pickup.Options.AuraColor ?? DefaultColor(pickup.Kind.Effect);
             CVector position = pickup.Position;
-            Fx.DrawCorona(position.X, position.Y, position.Z + 0.35f,
-                pickup.Options.AuraSize, CoronaType.Ring, FlareType.None,
-                color.r, color.g, color.b);
+            float auraSize = pickup.Options.AuraSize;
+            int coronaBase = visual.Object.BaseAddress;
+
+            // Two rings that alternate every 512 ms, like DoPickUpEffects: the small and
+            // bright one and the large and dim one. This is the native pickup "breathing".
+            int phase = (CTimer.TimeInMilliseconds >> 9) & 7;
+            if (phase >= 3)
+                Ring(coronaBase, position, auraSize, color, 0.45f);
+            if (((phase - 1) & 7) >= 3)
+                Ring(coronaBase + 1, position, auraSize * 0.79f, color, 0.55f);
+
+            // The four stars that climb the model axis, also from DoPickUpEffects.
+            if (visual.ObjectLength > 0.01f)
+            {
+                float step = visual.ObjectLength * visual.ObjectScale / 3f;
+                for (int i = 0; i < 4; i++)
+                {
+                    CVector star = position;
+                    star.Z += step * i;
+                    Star(coronaBase + 8 + i, star, color);
+                }
+            }
         }
 
-        /// <summary>Same Z spin the native pickup effects use (one turn every 2048 ms).</summary>
+        private static void Ring(int id, CVector position, float radius, CRGBA color, float factor)
+        {
+            CVector pos = position;
+            CCoronas.RegisterCorona((uint)id,
+                Channel(color.r, factor), Channel(color.g, factor), Channel(color.b, factor),
+                255, ref pos, radius, 65f, (byte)CoronaType.Ring, (byte)FlareType.None,
+                0, 0, 0, 0f, false, -0.4f);
+        }
+
+        private static void Star(int id, CVector position, CRGBA color)
+        {
+            CVector pos = position;
+            CCoronas.RegisterCorona((uint)id,
+                Channel(color.r, 0.15f), Channel(color.g, 0.15f), Channel(color.b, 0.15f),
+                255, ref pos, 1f, 65f, (byte)CoronaType.Star, (byte)FlareType.None,
+                0, 0, 0, 0f, false, -0.5f);
+        }
+
+        private static byte Channel(byte value, float factor)
+        {
+            int scaled = (int)(value * factor);
+            if (scaled < 1)
+                return 1;
+            return scaled > 255 ? (byte)255 : (byte)scaled;
+        }
+
+        /// <summary>
+        /// Same Z spin and scale the native pickup effects use (one turn every 2048 ms). The
+        /// game timer drives it so the motion pauses with the game and matches the native
+        /// pickups.
+        /// </summary>
         private static void RotateObject(CObject objectWrapper, float scale)
         {
             if (objectWrapper == null || !objectWrapper.IsValid)
                 return;
 
-            float angle = (GameplayRuntime.NowMilliseconds & 0x7FF) *
+            float angle = (CTimer.TimeInMilliseconds & 0x7FF) *
                 (float)(System.Math.PI * 2.0 / 2048.0);
             float c = (float)System.Math.Cos(angle) * scale;
             float s = (float)System.Math.Sin(angle) * scale;
 
-            CPlaceable matrix = objectWrapper.Placement;
+            CMatrix matrix = objectWrapper.Placement;
             matrix.right = new CVector(c, s, 0f);
             matrix.at = new CVector(-s, c, 0f);
             matrix.up = new CVector(0f, 0f, scale);
+            // Writing the CMatrix is not enough: the renderer draws the frame's RwMatrix and
+            // the game copies the placement into it in CEntity::PreRender (CMatrix::UpdateRW).
+            matrix.UpdateRW();
             UpdateRwFrame((IntPtr)objectWrapper.BaseAddress);
         }
 
         /// <summary>
-        /// The scale <c>DoPickUpEffects</c> derives from the collision box, so small models
-        /// (a heart, a dollar) still look like a pickup.
+        /// The scale and the main dimension <c>DoPickUpEffects</c> derives from the collision
+        /// box, so small models (a heart, a dollar) still look like a pickup.
         /// </summary>
-        private static float PickupScale(CObject objectWrapper)
+        private static void ModelMetrics(CObject objectWrapper, out float scale, out float length)
         {
-            short modelIndex = Memory.ReadInt16(objectWrapper.BaseAddress + 0x5C);
-            if (modelIndex == 290 || modelIndex == 294) // minigun / minigun2
-                return 1.2f;
+            scale = 1f;
+            length = 0f;
 
+            short modelIndex = Memory.ReadInt16(objectWrapper.BaseAddress + 0x5C);
             CBaseModelInfo info = CModelInfo.GetModelInfo(modelIndex);
             if (info == null)
-                return 1f;
+                return;
 
             IntPtr colPointer = info.GetColModel();
             if (colPointer == IntPtr.Zero)
-                return 1f;
+                return;
 
             CBox box = new CColModel(colPointer).BoundBox;
             float lengthX = box.m_vecMax.X - box.m_vecMin.X;
             float lengthY = box.m_vecMax.Y - box.m_vecMin.Y;
             float lengthZ = box.m_vecMax.Z - box.m_vecMin.Z;
-            float max = System.Math.Max(lengthX, System.Math.Max(lengthY, lengthZ));
-            if (max <= 0.0001f)
-                return 1f;
+            length = System.Math.Max(lengthX, System.Math.Max(lengthY, lengthZ));
 
-            return (System.Math.Max(1f, 1.2f / max) - 1f) * 0.6f + 1f;
+            if (modelIndex == 290 || modelIndex == 294) // minigun / minigun2
+            {
+                scale = 1.2f;
+                return;
+            }
+
+            if (length <= 0.0001f)
+                return;
+
+            scale = (System.Math.Max(1f, 1.2f / length) - 1f) * 0.6f + 1f;
         }
 
         public void ApplyEffect(CustomPickup pickup)

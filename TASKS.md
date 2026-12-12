@@ -1263,8 +1263,11 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
     the native spin. The manager now reproduces the `DoPickUpEffects` rotation/scale every tick
     (and clears the flag on the extra weapon object). The first attempt crashed at
     `CEntity::UpdateRwFrame` (0x489360) because the generated method passes the managed object, not
-    `BaseAddress`; the backend calls 0x489360 with the native pointer now. Still pending: observe
-    the 20 s respawn, 5 minutes and a save load.
+    `BaseAddress`; the backend calls 0x489360 with the native pointer now. The spin still did not
+    show because the renderer draws the frame's `RwMatrix` and the matrix has to be copied with
+    `CMatrix::UpdateRW` (0x4DF8F0) first; the second pass also replaced the fixed ring with the
+    native flickering rings and stars. Still pending: 5 minutes and a save load (the 20 s respawn
+    was seen in game).
 - [x] ~~**Risks / open questions to resolve before coding.**~~ **Resolved (2026-12-12).** The
   colour is **not** a per-pickup field: `tPickupMessage` is only the floating label and the aura
   comes from `aPickupColors[WeaponForModel(model)]`, so the manager draws its own. `StandProximity`

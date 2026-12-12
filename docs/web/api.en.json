@@ -11,7 +11,7 @@
    "summary": "Class _CMatrix. Wraps the native game structure (Vice City 1.0 EN).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CMatrix.cs",
-   "line": 55,
+   "line": 77,
    "members": [
     {
      "kind": "field",
@@ -31029,6 +31029,17 @@
      "note": "",
      "offset": "0x20",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "UpdateRW",
+     "returns": "void",
+     "params": [],
+     "sig": "public void UpdateRW()",
+     "isStatic": false,
+     "summary": "CMatrix::UpdateRW (VC 1.0 EN: 0x4DF8F0): copies the matrix into its attached RenderWare matrix (the entity frame) and calls RwMatrixUpdate . Writing the fields alone does not move the model; this is the step the game does before drawing.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -172961,9 +172972,9 @@
    "missing": 0
   },
   "members": {
-   "total": 9284,
+   "total": 9285,
    "hand": 0,
-   "translated": 5992,
+   "translated": 5993,
    "auto": 3292,
    "missing": 0
   },

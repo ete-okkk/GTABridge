@@ -9,7 +9,29 @@ namespace GTABridge.ViceCity
 {
     public class CMatrix
     {
+        private const int UpdateRWAddress = 0x4DF8F0; // CMatrix::UpdateRW (VC 1.0 EN)
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _UpdateRWFn(IntPtr _this);
+
+        // Bound lazily: a static field would call Marshal.GetDelegateForFunctionPointer when
+        // the type is first used, and outside gta-vc.exe that address is unmapped.
+        private static _UpdateRWFn _callUpdateRW;
+
         public int BaseAddress;
+
+        /// <summary>
+        /// <c>CMatrix::UpdateRW</c> (VC 1.0 EN: 0x4DF8F0): copies the matrix into its attached
+        /// RenderWare matrix (the entity frame) and calls <c>RwMatrixUpdate</c>. Writing the
+        /// fields alone does not move the model; this is the step the game does before drawing.
+        /// </summary>
+        public void UpdateRW()
+        {
+            if (_callUpdateRW == null)
+                _callUpdateRW = Memory.CallFunction<_UpdateRWFn>(UpdateRWAddress);
+            _callUpdateRW((IntPtr)BaseAddress);
+        }
+
         public CVector right
         {
             get => Memory.ReadVector(BaseAddress);
