@@ -24,6 +24,13 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   a click on any `UiControl`/`UiPanel` (buttons, tabs, lists, cards) or on the form background ends
   it too (`UiInput.BlurActive()` for a plain panel). `mimenu` sets `TabStop = false` on its console
   input and forces **Commands** with no `ActiveControl` on every open.
+- **`UiWindow.ControlPlayer` documents why nothing dies while the menu is open.** In Vice City
+  `SET_PLAYER_CONTROL 0` is `CPlayerInfo::MakePlayerSafe(true)`, so the ped becomes bullet, fire,
+  explosion and collision proof and `m_bCanBeDamaged = false`: `ExplodeHead` (1000 sniper damage) is
+  ignored and zero health does not start the death until the window closes and gives the control
+  back. A menu that kills the player closes first (`RequestClose()` + `RunInGame`, which the tick
+  runs in that order) or sets `ControlPlayer = false`; `Post` runs on the window thread and must not
+  execute opcodes. `mimenu`'s *Explode head* command now does the former.
 
 ### Added
 

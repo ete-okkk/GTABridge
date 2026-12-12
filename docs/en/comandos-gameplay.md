@@ -853,7 +853,13 @@ private void money_Click(object sender, EventArgs e)
   it moves.
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
-- `ControlPlayer` (true by default) removes the player control while the window is open.
+- `ControlPlayer` (true by default) removes the player control while the window is open. In Vice
+  City that is `SET_PLAYER_CONTROL 0` → `CPlayerInfo::MakePlayerSafe(true)`, which also makes the
+  ped **invulnerable**: `ExplodeHead` (1000 sniper damage) is ignored and zero health does not start
+  the death until the window closes and the control comes back. For a lethal action, close it first
+  with `RequestClose()` and queue the hit with `RunInGame` (the tick handles the close before the
+  queued actions), or set `ControlPlayer = false` before opening it. The same holds for any game
+  opcode: `Post` runs on the window thread; use `RunInGame`/`InvokeInGame`.
 - **Transparent background.** A top-level form cannot take `BackColor = Color.Transparent`; the
   transparent background is a `TransparencyKey` equal to the form's `BackColor` (a color-keyed
   layered window). Set the pair in the property grid or, in the GTABridge Designer, with

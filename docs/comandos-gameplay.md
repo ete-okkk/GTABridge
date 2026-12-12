@@ -855,7 +855,13 @@ private void money_Click(object sender, EventArgs e)
   del juego cuando se mueve.
 - `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
   juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
-- `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.
+- `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta. En Vice
+  City eso es `SET_PLAYER_CONTROL 0` → `CPlayerInfo::MakePlayerSafe(true)`, que también deja al ped
+  **invulnerable**: `ExplodeHead` (1000 de daño de sniper) se ignora y una salud a 0 no empieza la
+  muerte hasta que se cierra la ventana y se devuelve el control. Para una acción letal, ciérrala
+  primero con `RequestClose()` y encola el golpe con `RunInGame` (el tick atiende el cierre antes de
+  las acciones), o pon `ControlPlayer = false` antes de abrirla. Lo mismo vale para cualquier opcode
+  del juego: `Post` ejecuta en el hilo de la ventana; usa `RunInGame`/`InvokeInGame`.
 - **Fondo transparente.** Un formulario de nivel superior no admite `BackColor = Color.Transparent`;
   el fondo transparente es un `TransparencyKey` igual al `BackColor` del formulario (ventana
   layered con clave de color). El par se pone en la rejilla de propiedades o, en el Designer de

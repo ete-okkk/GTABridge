@@ -218,6 +218,15 @@ namespace GTABridge.Gameplay
         /// While the window is open the player loses control (no WASD, no pad), which is what
         /// an interactive menu wants. True by default. The restore assumes the control was
         /// enabled before the window opened.
+        ///
+        /// <para>
+        /// In Vice City, <c>SET_PLAYER_CONTROL 0</c> is <c>CPlayerInfo::MakePlayerSafe(true)</c>:
+        /// the ped also becomes invulnerable (bullet, fire, explosion and collision proof, and
+        /// <c>m_bCanBeDamaged = false</c>), so nothing kills it while the window is open, not
+        /// even <c>ExplodeHead</c> or a health of zero. A menu that kills the player has to close
+        /// first (<see cref="RequestClose"/> plus <see cref="RunInGame"/>) or leave this in
+        /// <c>false</c>.
+        /// </para>
         /// </summary>
         public static bool ControlPlayer
         {

@@ -166909,7 +166909,7 @@
      "accessors": "get; set;",
      "sig": "public static bool ControlPlayer { get; set; }",
      "isStatic": true,
-     "summary": "While the window is open the player loses control (no WASD, no pad), which is what an interactive menu wants. True by default. The restore assumes the control was enabled before the window opened.",
+     "summary": "While the window is open the player loses control (no WASD, no pad), which is what an interactive menu wants. True by default. The restore assumes the control was enabled before the window opened. In Vice City, SET_PLAYER_CONTROL 0 is CPlayerInfo::MakePlayerSafe(true) : the ped also becomes invulnerable (bullet, fire, explosion and collision proof, and m_bCanBeDamaged = false ), so nothing kills it while the window is open, not even ExplodeHead or a health of zero. A menu that kills the player has to close first ( plus ) or leave this in false .",
      "valueDoc": "",
      "note": ""
     },
