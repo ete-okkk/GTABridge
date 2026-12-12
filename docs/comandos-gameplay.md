@@ -845,7 +845,10 @@ private void money_Click(object sender, EventArgs e)
 }
 ```
 
-- `Tick()` se llama cada frame desde `OnTick`; la sobrecarga recibe la tecla que la abre y cierra.
+- `Tick()` se llama cada frame desde `OnTick` (en un `Script`, dentro del bucle de espera); la
+  sobrecarga recibe la tecla que la abre y cierra. Es la que **ejecuta la cola**: sin `Tick()`
+  `RunInGame`/`InvokeInGame` no corren, `RequestClose()` no cierra y el cierre por muerte, carga o
+  front-end no ocurre. `Open`, `Close` y `Toggle` solo abren o cierran la ventana.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` y `Shutdown` la controlan por código.
 - `Margin` y `Corner` (`UiCorner`) la colocan. `Corner` acepta `TopLeft`, `TopRight`,
   `BottomLeft`, `BottomRight`, `TopCenter`, `BottomCenter` y `Center`; `Margin` separa del borde y

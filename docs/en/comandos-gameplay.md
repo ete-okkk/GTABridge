@@ -843,7 +843,10 @@ private void money_Click(object sender, EventArgs e)
 }
 ```
 
-- `Tick()` must be called every frame from `OnTick`; the overload takes the toggle key.
+- `Tick()` must be called every frame from `OnTick` (inside the wait loop of a `Script`); the
+  overload takes the toggle key. It is the one that **runs the queue**: without `Tick()`,
+  `RunInGame`/`InvokeInGame` never run, `RequestClose()` never closes, and the close on death, load
+  or frontend never happens. `Open`, `Close` and `Toggle` only open or close the window.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` and `Shutdown` control it programmatically.
 - `Margin` and `Corner` (`UiCorner`) place it. `Corner` accepts `TopLeft`, `TopRight`,
   `BottomLeft`, `BottomRight`, `TopCenter`, `BottomCenter` and `Center`; `Margin` separates it
