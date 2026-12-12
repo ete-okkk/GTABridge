@@ -4,21 +4,34 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    /// <summary>tPickupMessage wrapper (Vice City 1.0 EN). Size: 0x1C . Layout verified against plugin-sdk (CPickups.h).</summary>
+    /// <summary>
+    /// tPickupMessage wrapper (Vice City 1.0 EN). Size: 0x1C. Layout verified against
+    /// plugin-sdk (CPickups.h) and the VC 1.0 reverse-engineered source (reVC, Pickups.h).
+    ///
+    /// <para>
+    /// It is the floating label the game draws over a pickup whose object asks for one
+    /// (shops, property signs, bonus/cost values), not the aura colour of every pickup. The
+    /// aura is chosen by <c>CPickups::DoPickUpEffects</c> from the pickup model, and
+    /// <c>RenderPickUpText</c> only consumes this message; see <see cref="CPickups.RenderPickUpText"/>.
+    /// </para>
+    /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct tPickupMessage
     {
         public const uint _Size = 0x1C;
 
+        /// <summary>Screen-space position (pixels) computed by <c>CSprite::CalcScreenCoors</c>.</summary>
         public CVector2D Pos;       // 0x0
         public eWeaponType WeaponType; // 0x8
-        public float fW;            // 0xC
-        public float fH;            // 0x10
+        /// <summary>Screen-space scale factor; <c>RenderPickUpText</c> divides it by 30.</summary>
+        public CVector2D Scale;     // 0xC
         public CRGBA Color;         // 0x14
-        public byte Flags;          // 0x18
-        public byte nTextID;        // 0x19
-        private byte _pad0;         // 0x1A
-        private byte _pad1;         // 0x1B
+        /// <summary>Non-zero for an out-of-stock shop pickup.</summary>
+        public byte OutOfStock;     // 0x18
+        /// <summary>Clothing/quantity selector used by <c>RenderPickUpText</c>.</summary>
+        public byte Quantity;       // 0x19
+        /// <summary>Cost value shown as <c>$n</c>; zero when the message uses another field.</summary>
+        public ushort Money;        // 0x1A
     }
 
     /// <summary>CPickup wrapper (Vice City 1.0 EN). Size: 0x34 . Layout and addresses verified against plugin-sdk (CPickups.h/.cpp).</summary>
@@ -44,7 +57,7 @@ namespace GTABridge.ViceCity
         private const int szPickupTextKeyOffset = 0x26;
         private const int bPickupTypeOffset = 0x2E;
         private const int bRemovedOffset = 0x2F;
-        private const int bEffectsOffset = 0x30;
+        private const int bFlagsOffset = 0x30;
 
         public CVector Pos
         {
@@ -114,10 +127,65 @@ namespace GTABridge.ViceCity
             set => Memory.Write1bBool(BaseAddress + bRemovedOffset, value);
         }
 
-        public bool Effects
+        /// <summary>
+        /// Byte at 0x30. VC keeps two bit flags here: <c>m_bWasAmmoCollected</c> (bit 0) and
+        /// <c>m_bWasControlMessageShown</c> (bit 1). The old <c>Effects</c> property read the
+        /// whole byte as a <c>bool</c>, which silently cleared both flags when written.
+        /// </summary>
+        public byte Flags
         {
-            get => Memory.Read1bBool(BaseAddress + bEffectsOffset);
-            set => Memory.Write1bBool(BaseAddress + bEffectsOffset, value);
+            get => Memory.ReadByte(BaseAddress + bFlagsOffset);
+            set => Memory.WriteByte(BaseAddress + bFlagsOffset, value);
+        }
+
+        /// <summary>The weapon ammo of this pickup was already collected once.</summary>
+        public bool WasAmmoCollected
+        {
+            get => (Flags & 1) != 0;
+            set => Flags = value ? (byte)(Flags | 1) : (byte)(Flags & ~1);
+        }
+
+        /// <summary>The "press to collect" control message was already shown.</summary>
+        public bool WasControlMessageShown
+        {
+            get => (Flags & 2) != 0;
+            set => Flags = value ? (byte)(Flags | 2) : (byte)(Flags & ~2);
+        }
+
+        /// <summary>True while the slot holds a pickup the game will process.</summary>
+        public bool IsActive => PickupType != 0;
+
+        /// <summary>The pickup object, or <c>null</c> when the slot has none.</summary>
+        public CObject ObjectWrapper
+        {
+            get
+            {
+                IntPtr pointer = Object;
+                return pointer == IntPtr.Zero ? null : new CObject(pointer);
+            }
+        }
+
+        /// <summary>The extra object used by weapon pickups, or <c>null</c>.</summary>
+        public CObject ExtraObjectWrapper
+        {
+            get
+            {
+                IntPtr pointer = ExtraObject;
+                return pointer == IntPtr.Zero ? null : new CObject(pointer);
+            }
+        }
+
+        /// <summary>
+        /// Returns the two object pointers and clears them from the slot. It is the safe way
+        /// to take ownership of the objects a pickup generated: the game can reuse the slot
+        /// without touching them later. The caller must delete them.
+        /// </summary>
+        public void DetachObjects(out IntPtr objectPointer, out IntPtr extraObjectPointer)
+        {
+            objectPointer = Object;
+            extraObjectPointer = ExtraObject;
+            Object = IntPtr.Zero;
+            ExtraObject = IntPtr.Zero;
         }
 
         // --- Methods (thiscall) ---
@@ -214,6 +282,28 @@ namespace GTABridge.ViceCity
 
         public static CPickup GetPickUp(int i) => new CPickup(PickUpsAddress + i * (int)CPickup._Size);
 
+        /// <summary>
+        /// Bounds-checked <see cref="GetPickUp"/>. It only validates the index; use
+        /// <see cref="TryGetActive"/> when the caller needs a slot the game is processing.
+        /// </summary>
+        public static bool TryGet(int index, out CPickup pickup)
+        {
+            if (index < 0 || index >= MaxPickUps)
+            {
+                pickup = null;
+                return false;
+            }
+
+            pickup = GetPickUp(index);
+            return true;
+        }
+
+        /// <summary>Bounds-checked lookup of a slot whose <c>PickupType</c> is not NONE.</summary>
+        public static bool TryGetActive(int index, out CPickup pickup)
+        {
+            return TryGet(index, out pickup) && pickup.IsActive;
+        }
+
         // --- Functions (cdecl) ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VecIntVoidFn(CVector posn, int arg1);
@@ -221,9 +311,10 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrVoidFn(IntPtr entity);
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int _GenerateFn(CVector posn, uint arg1, byte arg2, uint arg3, uint arg4,
-                                         [MarshalAs(UnmanagedType.U1)] bool arg5, IntPtr msg);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        private delegate int _GenerateFn(CVector posn, int modelId, byte pickupType, uint quantity,
+                                         uint moneySpeed, [MarshalAs(UnmanagedType.U1)] bool highPriority,
+                                         [MarshalAs(UnmanagedType.LPStr)] string textKey);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _IntIntFn(int handle);
@@ -260,8 +351,22 @@ namespace GTABridge.ViceCity
         public static void DoMoneyEffects(CEntity entity) => Memory.CallFunction<_PtrVoidFn>(0x43EAC0)((IntPtr)entity.BaseAddress);
         public static void DoPickUpEffects(CEntity entity) => Memory.CallFunction<_PtrVoidFn>(0x43F050)((IntPtr)entity.BaseAddress);
 
-        public static int GenerateNewOne(CVector posn, uint arg1, byte arg2, uint arg3, uint arg4, bool arg5, IntPtr msg)
-            => Memory.CallFunction<_GenerateFn>(0x4418C0)(posn, arg1, arg2, arg3, arg4, arg5, msg);
+        /// <summary>
+        /// <c>CPickups::GenerateNewOne</c> — 0x4418C0. Creates a pickup, owns its object and
+        /// returns the handle used by the SCM (<c>[slot] | ([index] &lt;&lt; 16)</c>), or -1 when
+        /// the table is full.
+        ///
+        /// <para>
+        /// <paramref name="pickupType"/> is a <c>PickupType</c> value (see
+        /// <c>GTABridge.Gameplay.PickupType</c>). <paramref name="textKey"/> is copied into the
+        /// pickup (at most 7 characters + terminator); pass <c>null</c> for no text. The native
+        /// function is cdecl and copies the string, so a managed string is safe here.
+        /// </para>
+        /// </summary>
+        public static int GenerateNewOne(CVector position, int modelId, byte pickupType,
+            uint quantity = 0, uint moneySpeed = 0, bool highPriority = false, string textKey = null)
+            => Memory.CallFunction<_GenerateFn>(0x4418C0)(position, modelId, pickupType, quantity,
+                moneySpeed, highPriority, textKey);
 
         public static int GetActualPickupIndex(int handle) => Memory.CallFunction<_IntIntFn>(0x43D360)(handle);
         public static bool GivePlayerGoodiesWithPickUpMI(ushort model, int plrIndex) => Memory.CallFunction<_GoodiesFn>(0x43D910)(model, plrIndex);

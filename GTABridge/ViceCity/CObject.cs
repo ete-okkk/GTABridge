@@ -141,6 +141,28 @@ namespace GTABridge.ViceCity
             set => SetFlagBit(7, value);
         }
 
+        // --- CEntity flags (byte 5, offset 0x55) ---
+        // CEntity: m_pRwObject 0x4C, type/state 0x50, flagsA 0x51 ... flagsE 0x55.
+        // SetModelIndex (0x4898B0) sets bit 6 of byte 0x55, which is this flag.
+
+        private const int m_nEntityFlagsEOffset = 0x55;
+
+        /// <summary>
+        /// <c>CEntity::bHasPreRenderEffects</c> (flagsE, bit 6). A pickup object sets it so
+        /// <c>CPickups::DoPickUpEffects</c> draws the native aura and rotates the model. Clear
+        /// it when the mod draws its own aura for the object.
+        /// </summary>
+        public bool PreRenderEffects
+        {
+            get => (Memory.ReadByte(BaseAddress + m_nEntityFlagsEOffset) & 0x40) != 0;
+            set
+            {
+                byte flags = Memory.ReadByte(BaseAddress + m_nEntityFlagsEOffset);
+                Memory.WriteByte(BaseAddress + m_nEntityFlagsEOffset,
+                    value ? (byte)(flags | 0x40) : (byte)(flags & ~0x40));
+            }
+        }
+
         private void SetFlagBit(int bit, bool value)
         {
             byte f = ObjectFlags;

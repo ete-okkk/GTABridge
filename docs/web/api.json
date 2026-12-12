@@ -1,5 +1,5 @@
 {
- "count": 452,
+ "count": 456,
  "types": [
   {
    "id": "_CMatrix",
@@ -34341,6 +34341,17 @@
     },
     {
      "kind": "property",
+     "name": "PreRenderEffects",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool PreRenderEffects { get; set; }",
+     "isStatic": false,
+     "summary": "CEntity::bHasPreRenderEffects (flagsE, bit 6). A pickup object sets it so CPickups::DoPickUpEffects draws the native aura and rotates the model. Clear it when the mod draws its own aura for the object.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "RefModelId",
      "type": "short",
      "accessors": "get; set;",
@@ -46557,7 +46568,7 @@
    "summary": "CPickup wrapper (Vice City 1.0 EN). Size: 0x34 . Layout y direcciones verificados contra plugin-sdk (CPickups.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPickups.cs",
-   "line": 25,
+   "line": 38,
    "members": [
     {
      "kind": "field",
@@ -46637,16 +46648,34 @@
      "auto": true
     },
     {
-     "kind": "property",
-     "name": "Effects",
-     "type": "bool",
-     "accessors": "get; set;",
-     "sig": "public bool Effects { get; set; }",
+     "kind": "method",
+     "name": "DetachObjects",
+     "returns": "void",
+     "params": [
+      {
+       "name": "objectPointer",
+       "type": "IntPtr",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Object pointer.",
+       "auto": true
+      },
+      {
+       "name": "extraObjectPointer",
+       "type": "IntPtr",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Extra object pointer.",
+       "auto": true
+      }
+     ],
+     "sig": "public void DetachObjects(out IntPtr objectPointer, out IntPtr extraObjectPointer)",
      "isStatic": false,
-     "summary": "Efectos.",
-     "valueDoc": "",
-     "note": "",
-     "auto": true
+     "summary": "Returns the two object pointers and clears them from the slot. It is the safe way to take ownership of the objects a pickup generated: the game can reuse the slot without touching them later. The caller must delete them.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -46659,6 +46688,28 @@
      "valueDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "ExtraObjectWrapper",
+     "type": "CObject",
+     "accessors": "get;",
+     "sig": "public CObject ExtraObjectWrapper { get; }",
+     "isStatic": false,
+     "summary": "The extra object used by weapon pickups, or null .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Flags",
+     "type": "byte",
+     "accessors": "get; set;",
+     "sig": "public byte Flags { get; set; }",
+     "isStatic": false,
+     "summary": "Byte at 0x30. VC keeps two bit flags here: m_bWasAmmoCollected (bit 0) and m_bWasControlMessageShown (bit 1). The old Effects property read the whole byte as a bool , which silently cleared both flags when written.",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -46706,6 +46757,17 @@
     },
     {
      "kind": "property",
+     "name": "IsActive",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsActive { get; }",
+     "isStatic": false,
+     "summary": "True while the slot holds a pickup the game will process.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "ModelId",
      "type": "short",
      "accessors": "get; set;",
@@ -46739,6 +46801,17 @@
      "valueDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "ObjectWrapper",
+     "type": "CObject",
+     "accessors": "get;",
+     "sig": "public CObject ObjectWrapper { get; }",
+     "isStatic": false,
+     "summary": "The pickup object, or null when the slot has none.",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -46868,6 +46941,28 @@
      "summary": "CPickup::Update — 0x440030.",
      "returnsDoc": "",
      "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "WasAmmoCollected",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool WasAmmoCollected { get; set; }",
+     "isStatic": false,
+     "summary": "The weapon ammo of this pickup was already collected once.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "WasControlMessageShown",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool WasControlMessageShown { get; set; }",
+     "isStatic": false,
+     "summary": "The \"press to collect\" control message was already shown.",
+     "valueDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -46883,7 +46978,7 @@
    "summary": "CPickups wrapper (Vice City 1.0 EN). Todo estático (cdecl) + globales. Direcciones verificadas contra plugin-sdk (CPickups.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPickups.cs",
-   "line": 150,
+   "line": 218,
    "members": [
     {
      "kind": "property",
@@ -47028,62 +47123,61 @@
      "returns": "int",
      "params": [
       {
-       "name": "posn",
+       "name": "position",
        "type": "CVector",
        "mods": [],
-       "summary": "Posn.",
+       "summary": "Posición.",
        "auto": true
       },
       {
-       "name": "arg1",
-       "type": "uint",
+       "name": "modelId",
+       "type": "int",
        "mods": [],
-       "summary": "Arg1.",
+       "summary": "Modelo identificador.",
        "auto": true
       },
       {
-       "name": "arg2",
+       "name": "pickupType",
        "type": "byte",
        "mods": [],
-       "summary": "Arg2.",
+       "summary": "Pickup tipo.",
        "auto": true
       },
       {
-       "name": "arg3",
+       "name": "quantity",
        "type": "uint",
        "mods": [],
-       "summary": "Arg3.",
+       "summary": "Quantity.",
        "auto": true
       },
       {
-       "name": "arg4",
+       "name": "moneySpeed",
        "type": "uint",
        "mods": [],
-       "summary": "Arg4.",
+       "summary": "Dinero velocidad.",
        "auto": true
       },
       {
-       "name": "arg5",
+       "name": "highPriority",
        "type": "bool",
        "mods": [],
-       "summary": "Arg5.",
+       "summary": "High priority.",
        "auto": true
       },
       {
-       "name": "msg",
-       "type": "IntPtr",
+       "name": "textKey",
+       "type": "string",
        "mods": [],
-       "summary": "Msg.",
+       "summary": "Texto key.",
        "auto": true
       }
      ],
-     "sig": "public static int GenerateNewOne(CVector posn, uint arg1, byte arg2, uint arg3, uint arg4, bool arg5, IntPtr msg)",
+     "sig": "public static int GenerateNewOne(CVector position, int modelId, byte pickupType,             uint quantity = 0, uint moneySpeed = 0, bool highPriority = false, string textKey = null)",
      "isStatic": true,
-     "summary": "Genera new one.",
+     "summary": "CPickups::GenerateNewOne — 0x4418C0. Creates a pickup, owns its object and returns the handle used by the SCM ( [slot] | ([index] &lt;&lt; 16) ), or -1 when the table is full. is a PickupType value (see GTABridge.Gameplay.PickupType ). is copied into the pickup (at most 7 characters + terminator); pass null for no text. The native function is cdecl and copies the string, so a managed string is safe here.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x4418c0",
-     "auto": true
+     "addr": "0x4418c0"
     },
     {
      "kind": "method",
@@ -47665,6 +47759,62 @@
      "summary": "Static cámara start tiempo dirección.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "TryGet",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      },
+      {
+       "name": "pickup",
+       "type": "CPickup",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Pickup.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGet(int index, out CPickup pickup)",
+     "isStatic": true,
+     "summary": "Bounds-checked . It only validates the index; use when the caller needs a slot the game is processing.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryGetActive",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      },
+      {
+       "name": "pickup",
+       "type": "CPickup",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Pickup.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetActive(int index, out CPickup pickup)",
+     "isStatic": true,
+     "summary": "Bounds-checked lookup of a slot whose PickupType is not NONE.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -68506,6 +68656,230 @@
    "size": null
   },
   {
+   "id": "CustomPickup",
+   "name": "CustomPickup",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "A pickup whose position, model, aura, collection radius, effect and respawn are owned by the mod instead of by the native table alone. using (MissionScope.Begin(\"loot\")) { yield return Streaming.LoadModel(Model.Find(\"health\")); CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions { Kind = PickupKind.Health, Radius = 2.5f, AuraColor = new CRGBA(255, 40, 40), Respawn = TimeSpan.FromSeconds(30), }); } The native object is created through CPickups::GenerateNewOne (so weapon models get their extra object and the flags match the game), then detached from the native pickup table. draws the aura, checks the radius on GameTicking , applies the effect, runs the callbacks and owns the respawn timer. No native pickup slot is held while the pickup is alive, and nothing runs on a second thread. HUD and audio are not included: the effect and the callbacks are the mod's. The event (on ) receives every pickup collected in the process, which is convenient for one global counter.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/CustomPickup.cs",
+   "line": 39,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Create",
+     "returns": "CustomPickup",
+     "params": [
+      {
+       "name": "options",
+       "type": "PickupOptions",
+       "mods": [],
+       "summary": "Options.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CustomPickup Create(PickupOptions options)",
+     "isStatic": true,
+     "summary": "Creates a pickup at .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "HasBeenCollected",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HasBeenCollected { get; }",
+     "isStatic": false,
+     "summary": "True after the player collected it at least once.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsAlive",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsAlive { get; }",
+     "isStatic": false,
+     "summary": "True while the pickup is in the world and can be collected.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsCollected",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsCollected { get; }",
+     "isStatic": false,
+     "summary": "True while the pickup waits for its respawn timer.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsRemoved",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsRemoved { get; }",
+     "isStatic": false,
+     "summary": "True when or a non-respawning collection removed it.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Kind",
+     "type": "PickupKind",
+     "accessors": "get;",
+     "sig": "public PickupKind Kind { get; }",
+     "isStatic": false,
+     "summary": "Effect applied on collection.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Model",
+     "type": "Model",
+     "accessors": "get;",
+     "sig": "public Model Model { get; }",
+     "isStatic": false,
+     "summary": "Model finally used for the object (resolved defaults included).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Options",
+     "type": "PickupOptions",
+     "accessors": "get;",
+     "sig": "public PickupOptions Options { get; }",
+     "isStatic": false,
+     "summary": "Options this pickup was created with (treat them as read-only).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Persistent",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Persistent { get; }",
+     "isStatic": false,
+     "summary": "True when the manager recreates the pickup after a save/new game.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "event",
+     "name": "PickupCollected",
+     "type": "Action<CustomPickup>",
+     "sig": "public static event Action<CustomPickup> PickupCollected;",
+     "isStatic": true,
+     "summary": "Raised on the game thread after any custom pickup is collected.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector Position { get; set; }",
+     "isStatic": false,
+     "summary": "World position of the pickup.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Radius",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public float Radius { get; set; }",
+     "isStatic": false,
+     "summary": "Collection radius in world units.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Remove",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Remove()",
+     "isStatic": false,
+     "summary": "Removes the pickup and its blip. Idempotent: calling it twice does nothing the second time.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Respawn",
+     "type": "TimeSpan?",
+     "accessors": "get;",
+     "sig": "public TimeSpan? Respawn { get; }",
+     "isStatic": false,
+     "summary": "Respawn delay, or null when the pickup never comes back.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RespawnNow",
+     "returns": "void",
+     "params": [],
+     "sig": "public void RespawnNow()",
+     "isStatic": false,
+     "summary": "Brings the pickup back now. It is idempotent while the pickup is alive; it also revives one removed with or a non-respawning collection.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SpawnAt",
+     "returns": "CustomPickup",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      },
+      {
+       "name": "options",
+       "type": "PickupOptions",
+       "mods": [],
+       "summary": "Options.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CustomPickup SpawnAt(CVector position, PickupOptions options)",
+     "isStatic": true,
+     "summary": "Creates a pickup at , using a copy of so the caller can reuse it.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "Readable state used by logs.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Cutscene",
    "name": "Cutscene",
    "kind": "class",
@@ -80216,7 +80590,7 @@
    "summary": "Tipo de objeto (from plugin-sdk eObjectType).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CObject.cs",
-   "line": 289,
+   "line": 309,
    "members": [],
    "enumValues": [
     {
@@ -140104,6 +140478,388 @@
    "size": null
   },
   {
+   "id": "PickupEffect",
+   "name": "PickupEffect",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "What a gives the player when it is collected.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/PickupOptions.cs",
+   "line": 9,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "None",
+     "value": "0",
+     "num": 0,
+     "summary": "The pickup only runs its callback; it does not change the player."
+    },
+    {
+     "name": "Weapon",
+     "value": "1",
+     "num": 1,
+     "summary": "Gives a weapon with rounds."
+    },
+    {
+     "name": "Money",
+     "value": "2",
+     "num": 2,
+     "summary": "Adds cash."
+    },
+    {
+     "name": "Health",
+     "value": "3",
+     "num": 3,
+     "summary": "Restores the player's health to CPlayerInfo.MaxHealth ."
+    },
+    {
+     "name": "Armour",
+     "value": "4",
+     "num": 4,
+     "summary": "Restores the player's armour to CPlayerInfo.MaxArmour ."
+    },
+    {
+     "name": "Collectable",
+     "value": "5",
+     "num": 5,
+     "summary": "Awards cash like the hidden packages and counts the collection."
+    }
+   ],
+   "size": null
+  },
+  {
+   "id": "PickupKind",
+   "name": "PickupKind",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "The effect of a custom pickup. It is a small value type with static factories so the call site reads like the Sanny command: Kind = PickupKind.Weapon(eWeaponType.WEAPONTYPE_M4, 200), Kind = PickupKind.Money(2500), Kind = PickupKind.Health,",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/PickupOptions.cs",
+   "line": 35,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Amount",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Amount;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Ammo, cash or collectable reward, depending on .",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Armour",
+     "type": "PickupKind",
+     "accessors": "get;",
+     "sig": "public static PickupKind Armour { get; }",
+     "isStatic": true,
+     "summary": "Restores armour to the player's maximum.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Collectable",
+     "returns": "PickupKind",
+     "params": [
+      {
+       "name": "reward",
+       "type": "int",
+       "mods": [],
+       "summary": "Reward.",
+       "auto": true
+      }
+     ],
+     "sig": "public static PickupKind Collectable(int reward = 100)",
+     "isStatic": true,
+     "summary": "A hidden-package style collectable; it awards cash.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Effect",
+     "type": "PickupEffect",
+     "init": null,
+     "sig": "public readonly PickupEffect Effect;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Which effect the pickup applies.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Health",
+     "type": "PickupKind",
+     "accessors": "get;",
+     "sig": "public static PickupKind Health { get; }",
+     "isStatic": true,
+     "summary": "Restores health to the player's maximum.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Money",
+     "returns": "PickupKind",
+     "params": [
+      {
+       "name": "amount",
+       "type": "int",
+       "mods": [],
+       "summary": "Cantidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public static PickupKind Money(int amount)",
+     "isStatic": true,
+     "summary": "A cash pickup.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "None",
+     "type": "PickupKind",
+     "accessors": "get;",
+     "sig": "public static PickupKind None { get; }",
+     "isStatic": true,
+     "summary": "No effect; only runs.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "Readable form used by logs and .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Weapon",
+     "returns": "PickupKind",
+     "params": [
+      {
+       "name": "weapon",
+       "type": "eWeaponType",
+       "mods": [],
+       "summary": "Arma.",
+       "auto": true
+      },
+      {
+       "name": "ammo",
+       "type": "int",
+       "mods": [],
+       "summary": "Munición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static PickupKind Weapon(eWeaponType weapon, int ammo)",
+     "isStatic": true,
+     "summary": "A weapon pickup with an explicit amount of ammo.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "WeaponType",
+     "type": "eWeaponType",
+     "init": null,
+     "sig": "public readonly eWeaponType WeaponType;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Weapon given by .",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "PickupOptions",
+   "name": "PickupOptions",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Everything needs. The object is mutable and every property is optional except a position (or a model for a weapon) when the pickup is actually spawned. CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions { Kind = PickupKind.Health, Radius = 2.5f, AuraColor = new CRGBA(255, 40, 40), Respawn = TimeSpan.FromSeconds(30), OnCollected = p => Text.Print(\"+health\", 2000), }); The model is loaded by the mod, like every other entity: request it with before creating the pickup. When is left unset, the layer uses the standard health , bodyarmour , Money or package1 model for the kind.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/PickupOptions.cs",
+   "line": 129,
+   "members": [
+    {
+     "kind": "property",
+     "name": "AuraColor",
+     "type": "CRGBA?",
+     "accessors": "get; set;",
+     "sig": "public CRGBA? AuraColor { get; set; }",
+     "isStatic": false,
+     "summary": "Colour of the managed aura. Unset uses the colour of the kind.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "AuraSize",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public float AuraSize { get; set; }",
+     "isStatic": false,
+     "summary": "Radius of the aura corona in world units.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Blip",
+     "type": "BlipColor?",
+     "accessors": "get; set;",
+     "sig": "public BlipColor? Blip { get; set; }",
+     "isStatic": false,
+     "summary": "Optional radar blip colour. The manager adds and removes it.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Clone",
+     "returns": "PickupOptions",
+     "params": [],
+     "sig": "public PickupOptions Clone()",
+     "isStatic": false,
+     "summary": "Copy of this object, used by .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Kind",
+     "type": "PickupKind",
+     "accessors": "get; set;",
+     "sig": "public PickupKind Kind { get; set; }",
+     "isStatic": false,
+     "summary": "Effect applied when the player enters .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Model",
+     "type": "Model",
+     "accessors": "get; set;",
+     "sig": "public Model Model { get; set; }",
+     "isStatic": false,
+     "summary": "Visual model. Leave unset to use the default for .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "OnCollected",
+     "type": "Action<CustomPickup>",
+     "accessors": "get; set;",
+     "sig": "public Action<CustomPickup> OnCollected { get; set; }",
+     "isStatic": false,
+     "summary": "Runs on the game thread when the pickup is collected.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "OnCollectedRoutine",
+     "type": "Func<CustomPickup, IEnumerator>",
+     "accessors": "get; set;",
+     "sig": "public Func<CustomPickup, IEnumerator> OnCollectedRoutine { get; set; }",
+     "isStatic": false,
+     "summary": "Coroutine version of : it is driven by the same rules as a , so it can wait and use the rest of the catalog.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Persistent",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public bool Persistent { get; set; }",
+     "isStatic": false,
+     "summary": "Recreate the pickup after a new game or a loaded save. The default is false : a mission pickup is transient and disappears with the world.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector Position { get; set; }",
+     "isStatic": false,
+     "summary": "World position. overwrites it.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Radius",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public float Radius { get; set; }",
+     "isStatic": false,
+     "summary": "Collection radius in world units. Must be greater than zero.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Respawn",
+     "type": "TimeSpan?",
+     "accessors": "get; set;",
+     "sig": "public TimeSpan? Respawn { get; set; }",
+     "isStatic": false,
+     "summary": "How long the pickup takes to come back after it is collected, or null to remove it for good. The manager owns the timer; there is no per-pickup thread.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "TextKey",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public string TextKey { get; set; }",
+     "isStatic": false,
+     "summary": "Optional GXT key stored in the native pickup (the game's own pickup label). The managed aura does not draw it; it is kept for native consumers.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Type",
+     "type": "PickupType",
+     "accessors": "get; set;",
+     "sig": "public PickupType Type { get; set; }",
+     "isStatic": false,
+     "summary": "Native pickup type passed to CPickups::GenerateNewOne . It decides how the object is built (weapon model, shop message, bonus flag); the custom manager owns collection, so it does not decide when the pickup is taken.",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "PickupType",
    "name": "PickupType",
    "kind": "enum",
@@ -165003,7 +165759,7 @@
    "summary": "tPickupMessage wrapper (Vice City 1.0 EN). Size: 0x1C . Layout verificado contra plugin-sdk (CPickups.h).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPickups.cs",
-   "line": 9,
+   "line": 19,
    "members": [
     {
      "kind": "field",
@@ -165033,55 +165789,27 @@
     },
     {
      "kind": "field",
-     "name": "fH",
-     "type": "float",
+     "name": "Money",
+     "type": "ushort",
      "init": null,
-     "sig": "public float fH;",
+     "sig": "public ushort Money;",
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "Altura del mensaje en píxeles.",
-     "note": "",
-     "auto": true
+     "summary": "Cost value shown as $n ; zero when the message uses another field.",
+     "note": ""
     },
     {
      "kind": "field",
-     "name": "Flags",
+     "name": "OutOfStock",
      "type": "byte",
      "init": null,
-     "sig": "public byte Flags;",
+     "sig": "public byte OutOfStock;",
      "isStatic": false,
      "isConst": false,
      "isReadonly": false,
-     "summary": "Flags.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "fW",
-     "type": "float",
-     "init": null,
-     "sig": "public float fW;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Anchura del mensaje en píxeles.",
-     "note": "",
-     "auto": true
-    },
-    {
-     "kind": "field",
-     "name": "nTextID",
-     "type": "byte",
-     "init": null,
-     "sig": "public byte nTextID;",
-     "isStatic": false,
-     "isConst": false,
-     "isReadonly": false,
-     "summary": "Texto identificador.",
-     "note": "",
-     "auto": true
+     "summary": "Non-zero for an out-of-stock shop pickup.",
+     "note": ""
     },
     {
      "kind": "field",
@@ -165093,8 +165821,31 @@
      "isConst": false,
      "isReadonly": false,
      "summary": "Posición.",
-     "note": "",
-     "auto": true
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Quantity",
+     "type": "byte",
+     "init": null,
+     "sig": "public byte Quantity;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Clothing/quantity selector used by RenderPickUpText .",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Scale",
+     "type": "CVector2D",
+     "init": null,
+     "sig": "public CVector2D Scale;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Screen-space scale factor; RenderPickUpText divides it by 30.",
+     "note": ""
     },
     {
      "kind": "field",

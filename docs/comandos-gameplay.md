@@ -557,6 +557,39 @@ los creaste dentro. `MapObject` y `Pickup` necesitan el modelo cargado antes de 
   `CreateClothes(...)`, `CreateProtection(...)`, `CreateForSaleProperty(...)`,
   `CreateLockedProperty(...)`. Curados: `Remove`, `Exists`. Si no lo recoge el jugador, queda en el
   mundo hasta que lo borres.
+- **`CustomPickup` + `PickupOptions`**: un recogible **gestionado**: tú eliges el modelo, el color y
+  el tamaño del aura, el radio de recogida, el efecto, el blip y si reaparece (y cuándo). El objeto
+  se crea con `CPickups::GenerateNewOne` para que un arma tenga su objeto extra y las banderas
+  correctas, pero el `PickupManager` lo saca de la tabla nativa y controla el ciclo de vida: aura
+  propia, comprobación de distancia en `GameTicking`, efecto, callbacks y temporizador de reaparición.
+  No hay un hilo ni un temporizador por recogible.
+
+  ```csharp
+  yield return Streaming.LoadModel(Model.Find("health"));
+
+  CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions
+  {
+      Kind = PickupKind.Health,
+      Radius = 2.5f,                                  // radio propio, en unidades
+      AuraColor = new CRGBA(255, 40, 40),             // aura roja
+      Respawn = TimeSpan.FromSeconds(30),             // null = nunca reaparece
+      Blip = BlipColor.Red,
+      OnCollected = p => Text.Print("+salud", 2000),
+  });
+
+  // También acepta una corrutina, con Wait y el resto del catálogo:
+  // OnCollectedRoutine = p => MyHandler(p)
+  ```
+
+  `Kind` es `PickupKind.Weapon(arma, munición)`, `Money(cantidad)`, `Health`, `Armour`,
+  `Collectable(recompensa)` o `None` (solo callback). Si no pones `Model`, la capa usa `health`,
+  `bodyarmour`, `Money` o `package1`; para un arma sí hace falta el modelo (`WeaponModel.M4`, por
+  ejemplo) y cargarlo antes. `Remove()` es idempotente, `RespawnNow()` lo revive y
+  `IsAlive`/`IsCollected`/`HasBeenCollected`/`Position`/`Radius` se pueden consultar (y mover) en
+  caliente. `Persistent` re-crea el recogible tras cargar una partida; por defecto es `false`, así
+  que un pickup de misión desaparece con el mundo. El `MissionScope` lo borra al cerrar si lo creaste
+  dentro. La tabla nativa tiene 336 huecos y la comprobación de distancia es 3D; el color del aura
+  nativo de VC depende del modelo, por eso `AuraColor` se dibuja aparte.
 - **`ScriptFire`**: un fuego creado por el script, distinto de los incendios del motor.
   `Create(x, y, z)`, `CreateCarFire(Car)`, `CreateCharFire(Ped)`. Curados: `Remove`, `Exists`.
   Se apaga solo con el tiempo o al borrarlo; no esperes a que el juego lo limpie.

@@ -2061,6 +2061,50 @@ restore/build errors; the tutorial already creates the ped at `Player.Local.Posi
 
 **Next:** the **closing criterion** (a junior writes the 30-line script with the
 documentation in < 15 minutes). Offline onboarding no longer blocks it.
+## 6.19 Custom pickups (`CustomPickup`) - implemented 2026-12-12 (in-game closure pending)
+
+**What was done.** `GTABridge.Gameplay.CustomPickup` + `PickupOptions`: position, model, aura colour
+and size, collection radius, effect (`Weapon`, `Money`, `Health`, `Armour`, `Collectable`, `None`),
+blip, `TextKey`, respawn (`TimeSpan?`; `null` = never), `Persistent`, `OnCollected` and
+`OnCollectedRoutine` (a coroutine with `Wait`, like a `Script`). `PickupManager` is a singleton
+subscribed to `GameTicking`; it performs the 3D distance check, the aura, the effect, the callbacks
+and the timers. There is no thread or timer per pickup. `CustomPickup.Create` registers `Remove` in
+the current `MissionScope`.
+
+**What the binary already had (and what it did not).** The object is created with
+`CPickups::GenerateNewOne` (0x4418C0), so a weapon keeps its extra object and the flags from
+`GiveUsAPickUpObject`. It is then detached from the native table: `CPickup.DetachObjects` clears
+`pObject`/`pExtraObject` and `PickupType` becomes `NONE`, so `CPickups::Update`, the save and the
+native cleanup never touch the object again; the manager owns its life. The native aura **cannot**
+be customised: `DoPickUpEffects` chooses it from `aPickupColors[WeaponForModel(model)]`, and
+`tPickupMessage` is only the floating label drawn by `RenderPickUpText` (screen position/scale,
+colour, out-of-stock/quantity and money), not a pickup field. `AuraColor` is therefore drawn with
+`DRAW_CORONA` (0x024F) every tick and `CEntity::bHasPreRenderEffects` is cleared so the model's
+fixed aura is not added on top.
+
+**Addresses and offsets checked against `gta-vc.exe`.** `CPickups::Init` (0x441D30) writes
+`[ecx+0x945D5E]` (type, +0x2E) and `[ecx+0x945D40/44]` (objects, +0x10/+0x14) with `ecx += 8*0x34`,
+which confirms that `aPickUps` is **inline** at 0x945D30 and the 0x34 size (plugin-sdk's `*(int*)`
+is a converter artifact). `CEntity::SetModelIndex` (0x4898B0) sets bit 6 of `[entity+0x55]`; the
+`bHasPreRenderEffects` flag is at **0x55**, not 0x54. `CPickup` had two bits at 0x30
+(`WasAmmoCollected`/`WasControlMessageShown`), not a `bool Effects`; the property and the
+documentation were corrected.
+
+**Tests.** 243/243 net48/x86 tests; 13 new in `CustomPickupTests` (option validation, radius,
+respawn, never, idempotent `Remove`, `RespawnNow`, coroutine, persistent/transient, live
+position/radius and the `CPickups.TryGet` bounds). `tPickupMessage` is covered by `LayoutTests` at
+0x1C. `api.json` regenerated (4 new types) and `check-i18n --strict` green.
+
+**Demo.** `VCGameplayDemo` 0.9.6, key **P**: health (respawns after 20 s), armour, M4 with ammo,
+money and a collectable package with a coroutine callback, each with its own aura and radius; **P**
+again or **U** cleans up. The demo loads `health`, `bodyarmour`, `Money`, `package1` and the M4
+before creating the pickups.
+
+**Pending (blocking the closure).** The in-game pass with a log: the five kinds, a visible aura,
+two different radii, the callback, one respawn and one `Never`, a mid-run `Remove`,
+`MissionScope` cleanup, and 5 minutes plus a save load without an AV. Until then the closure
+criterion of `TASKS.md` §10.3 stays open.
+
 ## 7. Next steps
 
 1. **Phase 0 closed in game** (§6.10) and **Phase 1 closed in game** (§6.11 and §6.12):

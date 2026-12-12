@@ -7,6 +7,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Custom pickups (`CustomPickup` + `PickupOptions`).** `GTABridge.Gameplay` can now create a
+  pickup with its own model, aura colour/size, 3D collection radius, effect (`Weapon`, `Money`,
+  `Health`, `Armour`, `Collectable`, `None`), blip, GXT key, respawn delay (or never), persistent
+  flag and `OnCollected` action or coroutine. A single `PickupManager` on `GameTicking` owns the
+  distance check, the `DRAW_CORONA` aura, the effect, the callbacks and the timers; the native
+  object is created with `CPickups::GenerateNewOne` and immediately detached from the 336-slot
+  table, so the native update/save/cleanup never touch it and `MissionScope` can delete it. The
+  wrapper also gained `CPickups.TryGet`/`TryGetActive`, `tPickupMessage`'s real fields and
+  `CObject.PreRenderEffects` (CEntity flags at 0x55). 13 new tests (243/243) and the **P** tour in
+  `VCGameplayDemo` 0.9.6.
 - **Transparent background and background-only opacity.** A top-level form cannot take
   `BackColor = Color.Transparent` (*Control does not support transparent background colors*): the
   transparent background is a `TransparencyKey` equal to the form's `BackColor`, the color-keyed
@@ -168,6 +178,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **Pickup wrapper layouts.** `tPickupMessage` now names the real VC fields (`Pos`, `Scale`,
+  `OutOfStock`, `Quantity`, `Money`); it is the floating label of `RenderPickUpText`, not a
+  per-pickup aura. `CPickup.Effects` was really two bit flags at 0x30 and is now `Flags` +
+  `WasAmmoCollected`/`WasControlMessageShown`. `CPickups.GenerateNewOne` takes semantic parameters
+  and a managed text key. Verified against `gta-vc.exe` (`CPickups::Init` and `SetModelIndex`).
 - **`UiBadge.Square` still had rounded corners.** The style named `Square` drew a 3 px radius; it
   now uses 0, like the new `Square` variants of the other controls. **UiKit 0.8.0.**
 - **The designer did not save the form's size.** `ClientSize` is `[Browsable(false)]` on `Control`,

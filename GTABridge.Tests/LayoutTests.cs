@@ -60,6 +60,7 @@ namespace GTABridge.Tests
             { typeof(CShotInfo), 0x2C },
             { typeof(CPointLight), 0x2C },
             { typeof(CFire), 0x30 },
+            { typeof(tPickupMessage), 0x1C },
             { typeof(CPedAttractor), 0x64 },
             { typeof(CPedAttractorManager), 0x54 },
             { typeof(CPedIK), 0x28 },

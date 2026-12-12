@@ -556,6 +556,39 @@ created them inside. `MapObject` and `Pickup` need the model loaded before being
   `CreateClothes(...)`, `CreateProtection(...)`, `CreateForSaleProperty(...)`,
   `CreateLockedProperty(...)`. Curated: `Remove`, `Exists`. If the player does not pick it up, it
   stays in the world until you delete it.
+- **`CustomPickup` + `PickupOptions`**: a **managed** pickup: you choose the model, the aura colour
+  and size, the collection radius, the effect, the blip and whether it respawns (and when). The
+  object is created with `CPickups::GenerateNewOne` so a weapon keeps its extra object and the right
+  flags, but `PickupManager` detaches it from the native table and owns the lifecycle: managed aura,
+  distance check on `GameTicking`, effect, callbacks and the respawn timer. There is no thread or
+  timer per pickup.
+
+  ```csharp
+  yield return Streaming.LoadModel(Model.Find("health"));
+
+  CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions
+  {
+      Kind = PickupKind.Health,
+      Radius = 2.5f,                                  // managed collection radius
+      AuraColor = new CRGBA(255, 40, 40),             // red aura
+      Respawn = TimeSpan.FromSeconds(30),             // null = never respawns
+      Blip = BlipColor.Red,
+      OnCollected = p => Text.Print("+health", 2000),
+  });
+
+  // A coroutine is accepted too, with Wait and the rest of the catalog:
+  // OnCollectedRoutine = p => MyHandler(p)
+  ```
+
+  `Kind` is `PickupKind.Weapon(weapon, ammo)`, `Money(amount)`, `Health`, `Armour`,
+  `Collectable(reward)` or `None` (callback only). If you leave `Model` unset the layer uses
+  `health`, `bodyarmour`, `Money` or `package1`; a weapon does need its model (`WeaponModel.M4`,
+  for example) and it has to be loaded first. `Remove()` is idempotent, `RespawnNow()` revives it,
+  and `IsAlive`/`IsCollected`/`HasBeenCollected`/`Position`/`Radius` can be queried (and moved) at
+  runtime. `Persistent` recreates the pickup after loading a save; it defaults to `false`, so a
+  mission pickup disappears with the world. The `MissionScope` deletes it on close when it was
+  created inside one. The native table has 336 slots and the distance check is 3D; VC's native aura
+  colour depends on the model, which is why `AuraColor` is drawn by the manager instead.
 - **`ScriptFire`**: a fire created by the script, distinct from the engine's fires.
   `Create(x, y, z)`, `CreateCarFire(Car)`, `CreateCharFire(Ped)`. Curated: `Remove`, `Exists`.
   It goes out by itself over time or when you delete it; do not wait for the game to clean it up.

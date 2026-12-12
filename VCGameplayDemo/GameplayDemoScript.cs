@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
 using GTABridge;
@@ -48,11 +49,12 @@ namespace VCGameplayDemo
     /// after, the deleted set is gone and the other two are still there.
     /// </para>
     /// </summary>
-    [PluginInfo(Author = "GTABridge", Version = "0.9.5", Id = "VCGameplayDemo", Game = "VC",
-        Hotkeys = "F9,F10,Y,X,U",
+    [PluginInfo(Author = "GTABridge", Version = "0.9.6", Id = "VCGameplayDemo", Game = "VC",
+        Hotkeys = "F9,F10,Y,X,P,U",
         Description = "Minimal GTABridge.Gameplay example: explicit streaming, armed ped, " +
             "blip, car, text, sphere and cleanup. F9 builds/cleans; F10 tests cutscenes " +
-            "and their commands; Y tests CleanupMode/Keep; X toggles UiMode; U exits.")]
+            "and their commands; Y tests CleanupMode/Keep; P tests custom pickups; " +
+            "X toggles UiMode; U exits.")]
     public sealed class GameplayDemoScript : Script
     {
         /// <summary>Short cutscene used by the F10 harness (<c>anim/cuts.img</c>).</summary>
@@ -99,6 +101,11 @@ namespace VCGameplayDemo
         private Car _car;
         private Blip _carBlip;
 
+        // P: managed pickups (GTABridge.Gameplay.CustomPickup) and the scope that owns them.
+        private readonly List<CustomPickup> _pickups = new List<CustomPickup>();
+        private MissionScope _pickupScope;
+        private bool _pickupsBuilt;
+
         // F10 harness: cutscene state, the objects it creates and the car used for AttachToVehicle.
         private UiMode _uiMode;
         private bool _cutsceneStartPending;
@@ -115,7 +122,7 @@ namespace VCGameplayDemo
         {
             yield return Wait.Until(() => Game.IsPlaying);
             Diagnostics.Info("GTABridge.Gameplay: example ready; F9 builds/cleans, F10 cutscene, " +
-                "Y = lifecycle, X = UiMode, U exits");
+                "Y = lifecycle, P = custom pickups, X = UiMode, U exits");
 
             while (!Game.Input.IsKeyJustPressed(Keys.U))
             {
@@ -146,6 +153,14 @@ namespace VCGameplayDemo
                     yield return RunLifecycleTest();
                 }
 
+                if (Game.Input.IsKeyJustPressed(Keys.P))
+                {
+                    if (_pickupsBuilt)
+                        TearDownPickups();
+                    else
+                        yield return BuildPickups();
+                }
+
                 if (_cutsceneStartPending)
                 {
                     // F10 only flags the request: loading the two models and creating the
@@ -172,6 +187,7 @@ namespace VCGameplayDemo
 
             FinishCutsceneTest();
             CloseUi();
+            TearDownPickups();
             TearDownExample();
             if (Game.IsPlaying)
                 Text.Print("GTABridge.Gameplay: example finished.", 3000);
@@ -233,6 +249,210 @@ namespace VCGameplayDemo
 
             Text.Print("Example active: ped with M4 and car. F9 cleans, U exits.", 5000);
             _built = true;
+        }
+
+        /// <summary>
+        /// P: one custom pickup per kind, each with its own aura and radius. The health pickup
+        /// respawns after 20 s; the rest never do. The collectable runs a coroutine callback
+        /// and every pickup logs its collection, so the tour also proves the callback, the
+        /// radius check and <see cref="CustomPickup"/> cleanup.
+        /// </summary>
+        private IEnumerator BuildPickups()
+        {
+            Diagnostics.Info("GTABridge.Gameplay: P custom pickups, loading models...");
+            Text.Print("Pickups: loading health, bodyarmour, money, package and M4...", 4000);
+
+            Model healthModel = Model.Find("health");
+            Model armourModel = Model.Find("bodyarmour");
+            Model moneyModel = Model.Find("Money");
+            Model packageModel = Model.Find("package1");
+            Model weaponModel = WeaponModel.M4;
+
+            Model[] models = { healthModel, armourModel, moneyModel, packageModel, weaponModel };
+            for (int i = 0; i < models.Length; i++)
+                Streaming.RequestModel(models[i]);
+
+            int loadStart = World.GameTimeMs;
+            yield return Wait.Until(() =>
+                PickupModelsLoaded(models) || World.GameTimeMs - loadStart > 8000);
+
+            if (!PickupModelsLoaded(models))
+            {
+                Diagnostics.Info("GTABridge.Gameplay: P model load timed out (one of health, " +
+                    "bodyarmour, Money, package1 or m4 is not loaded)");
+                Text.Print("Pickups: model load failed; see the log.", 4000);
+                yield break;
+            }
+
+            if (!Game.IsPlaying)
+                yield break;
+
+            CVector playerPosition = Game.Player.Placement.pos;
+            CVector forward = Game.Player.Placement.at;
+            float length = (float)System.Math.Sqrt((double)forward.X * forward.X +
+                (double)forward.Y * forward.Y);
+            if (length < 0.0001f)
+            {
+                forward.X = 0f;
+                forward.Y = 1f;
+            }
+            else
+            {
+                forward.X /= length;
+                forward.Y /= length;
+            }
+
+            // Right vector, so the line of pickups is visible and not under the camera.
+            CVector right = new CVector(forward.Y, -forward.X, 0f);
+
+            _pickupScope = MissionScope.Begin("custom pickups");
+            _pickupsBuilt = true;
+
+            AddPickup(CustomPickup.SpawnAt(
+                PickupSpot(playerPosition, forward, right, 2f, 0f),
+                new PickupOptions
+                {
+                    Model = healthModel,
+                    Kind = PickupKind.Health,
+                    Radius = 2f,
+                    AuraColor = new CRGBA(230, 40, 40),
+                    Respawn = TimeSpan.FromSeconds(20),
+                    OnCollected = LogPickupCollected,
+                }));
+
+            AddPickup(CustomPickup.SpawnAt(
+                PickupSpot(playerPosition, forward, right, 3.5f, -1.5f),
+                new PickupOptions
+                {
+                    Model = armourModel,
+                    Kind = PickupKind.Armour,
+                    Radius = 2.5f,
+                    AuraColor = new CRGBA(80, 140, 255),
+                    OnCollected = LogPickupCollected,
+                }));
+
+            AddPickup(CustomPickup.SpawnAt(
+                PickupSpot(playerPosition, forward, right, 4f, 1.5f),
+                new PickupOptions
+                {
+                    Model = weaponModel,
+                    Type = PickupType.OnStreetSlow,
+                    Kind = PickupKind.Weapon(eWeaponType.WEAPONTYPE_M4, 200),
+                    Radius = 3f,
+                    AuraColor = new CRGBA(255, 210, 80),
+                    OnCollected = LogPickupCollected,
+                }));
+
+            AddPickup(CustomPickup.SpawnAt(
+                PickupSpot(playerPosition, forward, right, 5.5f, -1.5f),
+                new PickupOptions
+                {
+                    Model = moneyModel,
+                    Kind = PickupKind.Money(250),
+                    Radius = 4f,
+                    AuraColor = new CRGBA(60, 220, 90),
+                    OnCollected = LogPickupCollected,
+                }));
+
+            AddPickup(CustomPickup.SpawnAt(
+                PickupSpot(playerPosition, forward, right, 7f, 1.5f),
+                new PickupOptions
+                {
+                    Model = packageModel,
+                    Kind = PickupKind.Collectable(100),
+                    Radius = 6f,
+                    AuraColor = new CRGBA(255, 255, 255),
+                    OnCollected = LogPickupCollected,
+                    OnCollectedRoutine = PickupCollectedRoutine,
+                }));
+
+            Text.Print("Pickups ready: walk over them. P cleans, U exits.", 5000);
+        }
+
+        /// <summary>Adds a pickup to the demo list, reporting a creation failure.</summary>
+        private void AddPickup(CustomPickup pickup)
+        {
+            _pickups.Add(pickup);
+            Diagnostics.Info("GTABridge.Gameplay: P pickup " + pickup + " radius=" +
+                pickup.Radius + " at " + pickup.Position.X.ToString("0.0") + ", " +
+                pickup.Position.Y.ToString("0.0"));
+        }
+
+        private static bool PickupModelsLoaded(Model[] models)
+        {
+            for (int i = 0; i < models.Length; i++)
+            {
+                if (!CStreaming.HasModelLoaded(models[i].Id))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private static CVector PickupSpot(CVector origin, CVector forward, CVector right,
+            float ahead, float side)
+        {
+            return origin + new CVector(
+                forward.X * ahead + right.X * side,
+                forward.Y * ahead + right.Y * side,
+                0.6f);
+        }
+
+        private static void LogPickupCollected(CustomPickup pickup)
+        {
+            Diagnostics.Info("GTABridge.Gameplay: P collected " + pickup +
+                "; lives=" + pickup.HasBeenCollected + "; respawn=" + pickup.Respawn);
+        }
+
+        private IEnumerator PickupCollectedRoutine(CustomPickup pickup)
+        {
+            Diagnostics.Info("GTABridge.Gameplay: P coroutine started for " + pickup.Kind);
+            yield return Wait.Ms(1000);
+            if (Game.IsPlaying)
+            {
+                Diagnostics.Info("GTABridge.Gameplay: P coroutine finished for " + pickup.Kind);
+                Text.Print("Pickup collected: " + pickup.Kind, 2000);
+            }
+        }
+
+        /// <summary>Removes the P tour: the pickups, the blips and the scope.</summary>
+        private void TearDownPickups()
+        {
+            if (!_pickupsBuilt)
+                return;
+
+            _pickupsBuilt = false;
+
+            if (Game.IsPlaying)
+            {
+                for (int i = 0; i < _pickups.Count; i++)
+                {
+                    try
+                    {
+                        _pickups[i].Remove();
+                    }
+                    catch (Exception ex)
+                    {
+                        Diagnostics.Info("GTABridge.Gameplay: P remove: " +
+                            ex.GetType().Name + ": " + ex.Message);
+                    }
+                }
+
+                Streaming.ReleaseModel(Model.Find("health"));
+                Streaming.ReleaseModel(Model.Find("bodyarmour"));
+                Streaming.ReleaseModel(Model.Find("Money"));
+                Streaming.ReleaseModel(Model.Find("package1"));
+                Streaming.ReleaseModel(WeaponModel.M4);
+            }
+
+            _pickups.Clear();
+            if (_pickupScope != null)
+            {
+                _pickupScope.Dispose();
+                _pickupScope = null;
+            }
+
+            Diagnostics.Info("GTABridge.Gameplay: P pickups cleaned");
         }
 
         /// <summary>
@@ -383,6 +603,12 @@ namespace VCGameplayDemo
             _pedBlip = default(Blip);
             _car = default(Car);
             _carBlip = default(Blip);
+
+            // Do not call Remove() here: the world is gone, so the manager already dropped its
+            // native bookkeeping and only the managed list is stale.
+            _pickups.Clear();
+            _pickupsBuilt = false;
+            _pickupScope = null;
             Diagnostics.Info("GTABridge.Gameplay: new game/load; example restarted");
         }
 

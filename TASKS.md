@@ -82,7 +82,8 @@
 > writes a new form (`<Name>.cs` + `<Name>.Designer.cs`) from the window or with `--new-form`,
 > and **0.2.1** saves the form's `ClientSize` (it is not browsable, so a resized form reopened at
 > its old size).
-> The remaining work is §9 (publication and community). **Next feature:** custom pickups (§10.3).
+> The remaining work is §9 (publication and community). **Custom pickups (§10.3) are
+> implemented** (2026-12-12); only their in-game closure is pending.
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -1193,61 +1194,76 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 ### 10.3 Custom pickups (next feature, 2026-12-12)
 
-- [ ] **Goal.** Let a mod create a pickup with its own configuration from `GTABridge.Gameplay`, in
+> **Status 2026-12-12: implemented** (wrapper, easy layer, manager, tests, docs and the P tour in
+> `VCGameplayDemo`). The only open item is the **in-game closure** below, which needs a session with
+> the log: implementation alone does not close a phase in this project.
+
+- [x] ~~**Goal.** Let a mod create a pickup with its own configuration from `GTABridge.Gameplay`, in
   the same easy style as the rest of the CLEO layer: position, model, aura color, collection
   radius, the action/script that runs when it is collected, whether it can respawn (and after how
   long), pickup kind (weapon with ammo, money, health/armour, collectable), optional radar blip
   and text key, and lifecycle inside `MissionScope`. It stays managed: no CLEO ABI or installed
-  CLEO is required (§11).
-- [ ] **Wrapper level (`GTABridge.ViceCity`).** Verify, complete and document what the binary
-  already exposes:
-  - `CPickup` already reads/writes `Pos`, `ModelId`, `PickupType`, `Removed`, `Effects`,
-    `StandProximity`, `Timer`, `PickupQuantity`, `MoneySpeed` and `TextKey`; the aura/glow color
-    is not a field of `CPickup` but the `Color` of a `tPickupMessage`, which
-    `CPickups.GenerateNewOne` takes and `CPickups.RenderPickUpText` draws.
-  - Add the missing curated helpers (a `TryGet(index, out CPickup)` and a documented
-    `GenerateNewOne`/`tPickupMessage` path) and confirm offsets and bool widths against
-    `docs/cobertura-vc.md` and an in-game check, without touching existing hooks.
-  - Decide and document whether the collection radius is the game's proximity rule per type, the
-    `StandProximity` field or a managed distance check; the last one needs the tick manager below.
-- [ ] **Easy layer (`GTABridge.Gameplay`).** New `CustomPickup` + `PickupOptions` built on the
-  existing `Pickup` struct and `PickupType`, with a small, discoverable API:
-  - `CustomPickup.Create(options)` / `CustomPickup.SpawnAt(position, options)`; `options` carries
-    `Model`, `Position`, `AuraColor` (a VC palette type or `RGBA`), `Radius`, `Respawn` (`Never`
-    or `After(TimeSpan)`), `Kind` (`Weapon(ammo)`, `Money(amount)`, `Health`, `Armour`,
-    `Collectable`), `Blip` and `OnCollected` (`Action<CustomPickup>`); a fluent
-    `PickupOptions.Named(...)` is optional, not the only path.
-  - `OnCollected` also accepted as a coroutine (`Script`/`Wait`) through the existing scheduler,
-    so the handler can wait and use the rest of the catalog, like in a mission.
-  - `PickupCollected` event on the manager for mods that prefer one listener; raised on the game
-    thread only.
-  - Idempotent `Remove()`, `RespawnNow()`, `IsCollected`, `IsAlive`, `Position` and `Radius` at
-    runtime; respawn reuses a free slot and never exceeds `CPickups.MaxPickUps`.
-- [ ] **Ticking and cleanup.** A single `PickupManager` subscribed to `GameTicking` (never its own
-  thread): distance check for the custom radius, `HAS_PICKUP_BEEN_COLLECTED` /
-  `IsPickUpPickedUp`, callback dispatch, respawn timers and `MissionScope` tracking with the same
-  `CleanupMode` semantics as the other entities. No per-pickup timer or thread.
-- [ ] **Persistence.** Document what a save does with these pickups (VC persists its own pickup
-  table) and either recreate them after `InitGame`/`RestartGame` or mark them `Transient`; no
-  silent duplicates after loading a save.
-- [ ] **Tests.** net48/x86 tests outside the game for the options validation (`BadModel`,
-  `ModelNotLoaded`, radius bounds, respawn interval) and for the manager state machine with a
-  fake backend; the catalog/spec entry (`Generated` → `Ported` → `Verified`) for the opcodes used.
-- [ ] **Docs and demo.** `docs/comandos-gameplay.md` section with a short example, the API
-  reference regenerated (`gen-api.js`), and a `VCGameplayDemo` tour key (e.g. **P**) that spawns
-  one pickup per kind/color, collects one, waits for a respawn and cleans up with **U**.
+  CLEO is required (§11).~~
+- [x] ~~**Wrapper level (`GTABridge.ViceCity`).** Verify, complete and document what the binary
+  already exposes.~~ **Done (2026-12-12).**
+  - Corrected the `tPickupMessage` fields against reVC: it is the **floating label** drawn by
+    `RenderPickUpText` (screen position, scale, colour, out-of-stock/quantity, money), **not** the
+    aura of every pickup. `CPickup.Effects` was really two bit flags at 0x30 and is now `Flags` +
+    `WasAmmoCollected`/`WasControlMessageShown`. `GenerateNewOne` takes a `string` text key and
+    semantic parameters; `TryGet`/`TryGetActive` and `DetachObjects` were added, and
+    `CObject.PreRenderEffects` exposes the CEntity flag at 0x55 bit 6.
+  - The native aura colour is selected by `CPickups::DoPickUpEffects` from the model/weapon, so a
+    custom colour is drawn by the manager (`DRAW_CORONA`) instead of writing the shared colour
+    table.
+  - Radius: the game's own touch test is hardcoded (~1.8 units of 3D distance); the custom radius
+    is a managed 3D distance check in `PickupManager`, which also removes the object from the
+    native table so the two rules never fight.
+- [x] ~~**Easy layer (`GTABridge.Gameplay`).** New `CustomPickup` + `PickupOptions` built on the
+  existing `Pickup` struct and `PickupType`.~~ **Done (2026-12-12).**
+  - `CustomPickup.Create(options)` / `CustomPickup.SpawnAt(position, options)`; `PickupOptions`
+    carries `Model`, `Position`, `Type`, `Kind` (`Weapon(weapon, ammo)`, `Money(amount)`,
+    `Health`, `Armour`, `Collectable(reward)`, `None`), `Radius`, `AuraColor`, `AuraSize`,
+    `Respawn` (`TimeSpan?`, null = never), `Blip`, `TextKey`, `Persistent`, `OnCollected`
+    (`Action<CustomPickup>`) and `OnCollectedRoutine` (`Func<CustomPickup, IEnumerator>`).
+  - `OnCollectedRoutine` runs through `CoroutineRunner`, which follows the same `Wait`,
+    `yield return null` and nested-enumerator rules as `Script`.
+  - `CustomPickup.PickupCollected` (static event) reports every collection on the game thread.
+  - Idempotent `Remove()`, `RespawnNow()`, `IsCollected`, `IsAlive`, `HasBeenCollected`,
+    `Position` and `Radius` at runtime; respawn calls `GenerateNewOne` again and reports -1 when
+    the 336-slot table is full.
+- [x] ~~**Ticking and cleanup.**~~ **Done (2026-12-12).** `PickupManager` is subscribed to
+  `GameTicking` once, draws the aura, checks the 3D radius, applies the effect, dispatches the
+  callbacks and owns the respawn timers. `CustomPickup.Create` registers `Remove` through
+  `MissionScope.TrackCleanup`, so the usual scope close deletes the pickup, its blip and its
+  object. No per-pickup timer or thread.
+- [x] ~~**Persistence.**~~ **Done (2026-12-12).** The object is detached from the native pickup
+  table (`PickupType = 0`, object pointers cleared), so VC's save writes no slot for it and can
+  never duplicate or reinterpret it. `Persistent = false` is the default (a mission pickup goes
+  with the world); `Persistent = true` recreates it on the first tick of the next
+  `GameGeneration` (`InitGame`/`RestartGame`), never from inside the reset event.
+- [x] ~~**Tests.**~~ **Done (2026-12-12).** 13 new net48/x86 tests (`CustomPickupTests`): option
+  validation (radius, aura size, respawn interval, weapon ammo, money amount, 7-char text key),
+  radius collection, respawn timing, never-respawn, idempotent `Remove`, `RespawnNow`, the
+  coroutine handler, the persistent/transient generation reset, live position/radius and
+  bounds-checked `CPickups.TryGet`. `tPickupMessage` was added to `LayoutTests` (0x1C).
+- [x] ~~**Docs and demo.**~~ **Done (2026-12-12).** `docs/comandos-gameplay.md` and
+  `docs/en/comandos-gameplay.md` have the section and the example; the API reference was
+  regenerated; `VCGameplayDemo` key **P** spawns one pickup per kind/colour (health with a 20 s
+  respawn, armour, M4 with ammo, money, collectable with a coroutine callback) and **P** again or
+  **U** removes them.
 - [ ] **Closure criterion (in game).** With the log cited: health, armour, weapon with ammo, money
   and collectable pickups, a visible aura color per pickup, two different radii (one that only
   triggers close and one far), `OnCollected` running script code, one respawn after the configured
   delay and one `Never`, `Remove` in the middle, cleanup via `MissionScope`, and no access
   violation after 5 minutes and after loading a save.
-- [ ] **Risks / open questions to resolve before coding.** The color may live in the message/aura
-  drawn by `RenderPickUpText`, not in a per-pickup field; `StandProximity` may be reset by
-  `CPickups::Update`, in which case the radius needs the managed check or a validated hook;
-  `MaxPickUps` is 336 and a save can own slots; `PickupType` decides respawn and effects in the
-  binary, so the manager must reconcile its own respawn with the native one; model availability
-  and `RequestModel`/`LoadAllModelsNow` still apply (the mod loads the model, as with every
-  entity).
+- [x] ~~**Risks / open questions to resolve before coding.**~~ **Resolved (2026-12-12).** The
+  colour is **not** a per-pickup field: `tPickupMessage` is only the floating label and the aura
+  comes from `aPickupColors[WeaponForModel(model)]`, so the manager draws its own. `StandProximity`
+  is not used by the VC touch test (it is the III/SA field layout); the radius is the managed 3D
+  check. `MaxPickUps` is 336; `GenerateNewOne` returns -1 when full and the wrapper reports it.
+  `PickupType` only builds the object/flags for us because the slot is immediately detached, so
+  the native respawn/effects do not run and cannot disagree with the manager. Models still have to
+  be loaded by the mod, like every entity.
 
 ---
 

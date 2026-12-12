@@ -2067,6 +2067,50 @@ de restore/build; el tutorial ya crea el ped en `Player.Local.Position`.
 **Siguiente:** el **criterio de cierre** (un junior escribe el script de 30 líneas con la
 documentación en < 15 minutos). El onboarding offline ya no lo bloquea.
 
+## 6.19 Recogibles personalizados (`CustomPickup`) — implementado 2026-12-12 (cierre en partida pendiente)
+
+**Qué se hizo.** `GTABridge.Gameplay.CustomPickup` + `PickupOptions`: posición, modelo, color y
+tamaño del aura, radio de recogida, efecto (`Weapon`, `Money`, `Health`, `Armour`, `Collectable`,
+`None`), blip, `TextKey`, reaparición (`TimeSpan?`; `null` = nunca), `Persistent`, `OnCollected` y
+`OnCollectedRoutine` (corrutina con `Wait`, como un `Script`). `PickupManager` es único, se suscribe
+a `GameTicking` y hace la comprobación de distancia 3D, el aura, el efecto, los callbacks y los
+temporizadores; no hay hilos ni timers por recogible. `CustomPickup.Create` registra `Remove` en el
+`MissionScope` actual.
+
+**Lo que el binario ya tenía (y lo que no).** El objeto se crea con
+`CPickups::GenerateNewOne` (0x4418C0), así que un arma conserva su objeto extra y las banderas de
+`GiveUsAPickUpObject`. Inmediatamente se desconecta de la tabla nativa: `CPickup.DetachObjects`
+vacía `pObject`/`pExtraObject` y `PickupType` pasa a `NONE`, de modo que `CPickups::Update`, el
+save y la limpieza nativa no vuelven a tocar el objeto; el manager es dueño de su vida. El aura
+nativa **no** se puede personalizar: `DoPickUpEffects` la elige de
+`aPickupColors[WeaponForModel(modelo)]`, y `tPickupMessage` es solo la etiqueta flotante que dibuja
+`RenderPickUpText` (posición/scale de pantalla, color, out-of-stock/cantidad y dinero), no un campo
+del recogible. Por eso `AuraColor` se pinta con `DRAW_CORONA` (0x024F) cada tick y se limpia
+`CEntity::bHasPreRenderEffects` para no sumar el aura fija del modelo.
+
+**Direcciones y offsets comprobados contra `gta-vc.exe`.** `CPickups::Init` (0x441D30) escribe
+`[ecx+0x945D5E]` (tipo, +0x2E) y `[ecx+0x945D40/44]` (objetos, +0x10/+0x14) con `ecx += 8*0x34`,
+lo que confirma que `aPickUps` está **inline** en 0x945D30 y el tamaño 0x34 (el `*(int*)` de
+plugin-sdk es un artefacto del conversor). `CEntity::SetModelIndex` (0x4898B0) pone el bit 6 de
+`[entity+0x55]`; el flag `bHasPreRenderEffects` está en **0x55**, no en 0x54. `CPickup` tenía dos
+bits en 0x30 (`WasAmmoCollected`/`WasControlMessageShown`), no un `bool Effects`; se corrigió la
+propiedad y la documentación.
+
+**Pruebas.** 243/243 tests net48/x86; 13 nuevos en `CustomPickupTests` (validación de opciones,
+radio, reaparición, nunca, `Remove` idempotente, `RespawnNow`, corrutina, persistente/transitorio,
+posición/radio en caliente y límites de `CPickups.TryGet`). `tPickupMessage` entra en
+`LayoutTests` con 0x1C. `api.json` regenerado (4 tipos nuevos) y `check-i18n --strict` verde.
+
+**Demo.** `VCGameplayDemo` 0.9.6, tecla **P**: salud (reaparece a los 20 s), armadura, M4 con
+munición, dinero y paquete coleccionable con callback de corrutina, cada uno con su aura y radio;
+**P** otra vez o **U** limpia. La demo carga `health`, `bodyarmour`, `Money`, `package1` y el M4
+antes de crear los recogibles.
+
+**Pendiente (bloqueante para cerrar).** La pasada en partida con log: los cinco tipos, aura visible,
+dos radios distintos, callback, una reaparición y un `Never`, `Remove` intermedio, limpieza por
+`MissionScope`, y 5 minutos + cargar partida sin AV. Hasta entonces §10.3 de `TASKS.md` queda
+abierto en su criterio de cierre.
+
 ## 7. Próximos pasos
 
 1. **Fase 0 cerrada en partida** (§6.10) y **Fase 1 cerrada en partida** (§6.11 y §6.12):
