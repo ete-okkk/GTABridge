@@ -7,6 +7,21 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Transparent background and background-only opacity.** A top-level form cannot take
+  `BackColor = Color.Transparent` (*Control does not support transparent background colors*): the
+  transparent background is a `TransparencyKey` equal to the form's `BackColor`, the color-keyed
+  layered window. **GTABridge Designer 0.2.6** adds **Window > Transparent background**, which sets
+  and clears that pair, keeps it together when the background color changes, saves both statements
+  and paints a checkerboard on the canvas and in the preview. The form's existing
+  `Opacity` fades the whole window; the new **`UiWindow<TForm>.BackgroundOpacity`** (0..1) and
+  **`BackgroundColor`** are its background-only counterpart: above zero the helper puts a
+  translucent, topmost and click-through window behind the transparent form (`WS_EX_NOACTIVATE`,
+  so the mouse and the game keep working; it follows the form when it moves), so the game shows
+  through the background dimmed while the controls stay opaque. 3 new designer tests and 1 for the
+  opacity clamp.
+- **`UiWindow<TForm>.ClickThrough` keeps a transparency key**: the HUD mode published `LWA_ALPHA`
+  alone, which clears the color key and the form's `Opacity`; it now sends
+  `LWA_ALPHA | LWA_COLORKEY` with the form's opacity.
 - **`UiKit\deploy.ps1` and the UiKit update rule**: the designer loads the kit from the *mod's*
   output (shadow-copied) and the game from `<game>\GTABridge`, so a `UiKit.dll` left in `UiKit\bin\`
   was used by neither. The script builds the kit, refreshes every `…\bin\<config>\` that already has

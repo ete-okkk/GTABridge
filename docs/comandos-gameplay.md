@@ -813,6 +813,19 @@ private void money_Click(object sender, EventArgs e)
 - `ClickThrough = true` la convierte en HUD: layered y transparente al mouse, así cada clic va al
   juego; sin `UiMode` y sin quitarle el control al jugador (sus botones no se pueden pulsar).
 - `ControlPlayer` (true por defecto) quita el control del jugador mientras está abierta.
+- **Fondo transparente.** Un formulario de nivel superior no admite `BackColor = Color.Transparent`;
+  el fondo transparente es un `TransparencyKey` igual al `BackColor` del formulario (ventana
+  layered con clave de color). El par se pone en la rejilla de propiedades o, en el Designer de
+  GTABridge, con **Window > Transparent background**, que además pinta el damero en el lienzo. Todo
+  control que pinte ese mismo color es parte del fondo; una tarjeta o un panel con su propia
+  superficie sigue opaco.
+- `BackgroundOpacity` (0 por defecto) es la versión para el fondo de la `Opacity` del formulario:
+  por encima de cero el helper pone detrás una ventana translúcida de `BackgroundColor` (negro por
+  defecto), así el juego se ve a través del fondo pero atenuado y los controles mantienen su propia
+  opacidad. Es una segunda ventana topmost y click-through con `WS_EX_NOACTIVATE`, así que el mouse
+  y el juego siguen funcionando, y acompaña al formulario cuando se mueve. El fondo del formulario
+  tiene que ser transparente para que se vea el velo; sin `TransparencyKey` el helper usa el
+  `BackColor` del formulario como clave.
 - Se oculta sola cuando la ventana del juego está minimizada, no es visible, pierde el foco o está
   abierto el menú de pausa, y vuelve a la misma posición al volver; el hilo de la ventana lo
   comprueba él mismo, así que también funciona si el juego deja de dar ticks con la ventana

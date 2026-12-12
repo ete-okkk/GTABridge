@@ -261,6 +261,14 @@ private void heal_Click(object sender, EventArgs e)
 the control. Not visible over exclusive fullscreen, exactly like the console. A complete example
 (the form designed in Visual Studio plus the three-call plugin) is in <code>examples/UiMenu/</code>.</p>
 
+<p>A top-level form cannot take <code>BackColor = Color.Transparent</code>; the transparent background
+is a <code>TransparencyKey</code> equal to the form's <code>BackColor</code> (the GTABridge Designer
+sets it with <b>Window &gt; Transparent background</b> and draws the checkerboard on the canvas).
+<code>UiWindow&lt;TForm&gt;.BackgroundOpacity</code> (0 by default) then puts a translucent, click-through
+window of <code>BackgroundColor</code> behind the form, so the game shows through the background
+dimmed while the controls stay opaque; the form's own <code>Opacity</code> fades everything,
+controls included.</p>
+
 <h2>Status: Generated, Ported, Verified</h2>
 <ul>
   <li><b>Generated</b>: wrapper from the generator; signature and opcode, may not have been tested in game.</li>

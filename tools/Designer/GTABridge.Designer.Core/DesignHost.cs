@@ -35,6 +35,7 @@ namespace GTABridge.Designer.Core
         private DesignerCommands _commands;
         private int _cascade;
         private bool _disposed;
+        private bool _changingTransparency;
 
         /// <summary>Creates the host with <paramref name="toolbox"/> (a default one if null).</summary>
         public DesignHost(DesignerToolbox toolbox = null, DesignerSettings settings = null)
@@ -251,6 +252,88 @@ namespace GTABridge.Designer.Core
         }
 
         /// <summary>
+        /// Whether the loaded form has a transparent background, i.e. a
+        /// <see cref="Form.TransparencyKey"/> equal to its background color (see
+        /// <see cref="SetTransparentBackground"/>). False when no form is loaded.
+        /// </summary>
+        public bool IsTransparentBackground
+        {
+            get { return DesignerTransparency.IsTransparent(RootComponent as Control); }
+        }
+
+        /// <summary>
+        /// Switches the transparent background of the form on or off.
+        /// </summary>
+        /// <remarks>
+        /// The transparent background of a top-level window is a color key, not
+        /// <c>Color.Transparent</c>: Windows Forms rejects the latter on a form. Turning it on
+        /// sets <see cref="Form.TransparencyKey"/> to the form's <see cref="Control.BackColor"/>,
+        /// so the background disappears and the game shows through it (the same rule as
+        /// <c>Window &gt; Transparent background</c> in the window). Every control that paints that
+        /// same background color is part of the background too; a card or a panel with its own
+        /// surface keeps painting it. Turning it off clears the key and the background is painted
+        /// again. The property goes through the change service, so undo and the save path see it.
+        /// </remarks>
+        public void SetTransparentBackground(bool transparent)
+        {
+            Form form = RootComponent as Form;
+            if (form == null)
+                return;
+
+            PropertyDescriptor transparencyKey = TypeDescriptor.GetProperties(form)["TransparencyKey"];
+            if (transparencyKey == null)
+                return;
+
+            Color wanted = transparent ? form.BackColor : Color.Empty;
+            if (form.TransparencyKey == wanted)
+                return;
+
+            _changingTransparency = true;
+            try
+            {
+                SetProperty(form, transparencyKey, wanted);
+            }
+            finally
+            {
+                _changingTransparency = false;
+            }
+
+            form.Invalidate(true);
+            SetModified(true);
+        }
+
+        /// <summary>
+        /// Writes <paramref name="value"/> through the change service, so the undo engine records
+        /// it and the property grid, the preview and the save path see the new value.
+        /// </summary>
+        private void SetProperty(Component component, PropertyDescriptor property, object value)
+        {
+            if (component == null || property == null || property.IsReadOnly)
+                return;
+
+            object current;
+            try
+            {
+                current = property.GetValue(component);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            if (Equals(current, value))
+                return;
+
+            if (_changes != null)
+                _changes.OnComponentChanging(component, property);
+
+            property.SetValue(component, value);
+
+            if (_changes != null)
+                _changes.OnComponentChanged(component, property, current, value);
+        }
+
+        /// <summary>
         /// Loads <paramref name="formType"/>. Returns <c>true</c> when the real form was loaded
         /// and <c>false</c> when it had to fall back to a plain <see cref="Form"/>.
         /// </summary>
@@ -447,6 +530,10 @@ namespace GTABridge.Designer.Core
             Control root = host.RootComponent as Control;
             if (root != null && !string.IsNullOrEmpty(root.Name) && root.Site != null)
                 root.Site.Name = root.Name;
+
+            // The form is transparent when its key equals its background; the canvas paints a
+            // checkerboard for it (a form cannot take Color.Transparent).
+            DesignerTransparency.Attach(root);
 
             // The constructor created the controls, so the framework marks them inherited and
             // read-only; make them owned by the designer so they can be edited and moved.
@@ -707,7 +794,45 @@ namespace GTABridge.Designer.Core
 
         private void OnComponentChanged(object sender, ComponentChangedEventArgs e)
         {
+            KeepTransparencyKey(e);
             SetModified(true);
+        }
+
+        /// <summary>
+        /// While the form background is transparent, changing the background color moves the
+        /// transparency key with it: the two must stay equal or the new background would be
+        /// painted instead of the game showing through.
+        /// </summary>
+        private void KeepTransparencyKey(ComponentChangedEventArgs e)
+        {
+            if (_changingTransparency || e == null || e.Member == null)
+                return;
+
+            Form form = e.Component as Form;
+            if (form == null || !ReferenceEquals(form, RootComponent))
+                return;
+            if (!string.Equals(e.Member.Name, "BackColor", StringComparison.Ordinal))
+                return;
+
+            Color oldBackground = e.OldValue is Color ? (Color)e.OldValue : Color.Empty;
+            Color key = form.TransparencyKey;
+            if (oldBackground.IsEmpty || key.IsEmpty || key.ToArgb() != oldBackground.ToArgb())
+                return;
+            if (form.BackColor.ToArgb() == key.ToArgb())
+                return;
+
+            PropertyDescriptor transparencyKey = TypeDescriptor.GetProperties(form)["TransparencyKey"];
+            _changingTransparency = true;
+            try
+            {
+                SetProperty(form, transparencyKey, form.BackColor);
+            }
+            finally
+            {
+                _changingTransparency = false;
+            }
+
+            form.Invalidate(true);
         }
 
         private void OnComponentAdded(object sender, ComponentEventArgs e)

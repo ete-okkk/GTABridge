@@ -166056,6 +166056,28 @@
    "line": 101,
    "members": [
     {
+     "kind": "property",
+     "name": "BackgroundColor",
+     "type": "Color",
+     "accessors": "get; set;",
+     "sig": "public static Color BackgroundColor { get; set; }",
+     "isStatic": true,
+     "summary": "Color of the veil painted behind the form when is above zero. Black by default: it dims the game like a dark menu background. Read when the form is created.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "BackgroundOpacity",
+     "type": "double",
+     "accessors": "get; set;",
+     "sig": "public static double BackgroundOpacity { get; set; }",
+     "isStatic": true,
+     "summary": "Opacity of the window background, from 0 (default) to 1. Zero leaves the keyed background fully transparent, as the form is: the game shows through it. Above zero the helper puts a translucent window of behind the form, so the game is still visible through the background but dimmed, while the controls are painted by the form at their own opacity (fully opaque unless the form sets ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Channel",
      "returns": "UiChannel<T>",
@@ -172188,9 +172210,9 @@
    "missing": 0
   },
   "members": {
-   "total": 9232,
+   "total": 9234,
    "hand": 0,
-   "translated": 5933,
+   "translated": 5935,
    "auto": 3299,
    "missing": 0
   },

@@ -129,6 +129,7 @@ namespace GTABridge.Designer.Core
                     form.Show();
 
                 _root = created;
+                DesignerTransparency.Attach(created);
                 ApplyInputMode(created);
                 Center();
                 return true;
@@ -222,6 +223,7 @@ namespace GTABridge.Designer.Core
             if (root == null)
                 return;
 
+            DesignerTransparency.Detach(root);
             _view.Controls.Remove(root);
             if (root.IsDisposed)
                 return;

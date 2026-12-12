@@ -811,6 +811,18 @@ private void money_Click(object sender, EventArgs e)
 - `ClickThrough = true` turns it into a HUD: layered and transparent to the mouse, so every click
   goes to the game; no `UiMode` and no player control (its buttons are unreachable).
 - `ControlPlayer` (true by default) removes the player control while the window is open.
+- **Transparent background.** A top-level form cannot take `BackColor = Color.Transparent`; the
+  transparent background is a `TransparencyKey` equal to the form's `BackColor` (a color-keyed
+  layered window). Set the pair in the property grid or, in the GTABridge Designer, with
+  **Window > Transparent background**, which also paints the checkerboard on the canvas. Every
+  control that paints that same color is part of the background too; a card or a panel with its own
+  surface stays opaque.
+- `BackgroundOpacity` (0 by default) is the background-only counterpart of the form's `Opacity`:
+  above zero the helper puts a translucent window of `BackgroundColor` (black by default) behind the
+  form, so the game shows through the background dimmed while the controls keep their own opacity.
+  It is a second topmost, click-through window with `WS_EX_NOACTIVATE`, so the mouse and the game
+  keep working, and it follows the form when it moves. The form background has to be transparent
+  for the veil to be seen; without a `TransparencyKey` the helper keys out the form's `BackColor`.
 - It hides itself when the game window is minimized, not visible, out of focus or showing the pause
   menu, and comes back in the same place; the window thread checks the game window itself, so it
   also works when the game stops ticking while minimized.

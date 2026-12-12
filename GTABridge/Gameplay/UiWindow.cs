@@ -108,6 +108,8 @@ namespace GTABridge.Gameplay
         private static Point _offset;
         private static bool _clickThrough;
         private static bool _controlPlayer = true;
+        private static double _backgroundOpacity;
+        private static Color _backgroundColor = Color.Black;
 
         // Shared state. Every field is written by the game thread and read by the window
         // thread (or the other way around); volatile makes the writes visible without locks.
@@ -221,6 +223,51 @@ namespace GTABridge.Gameplay
         {
             get { return _controlPlayer; }
             set { _controlPlayer = value; }
+        }
+
+        /// <summary>
+        /// Opacity of the window background, from 0 (default) to 1. Zero leaves the keyed
+        /// background fully transparent, as the form is: the game shows through it. Above zero
+        /// the helper puts a translucent window of <see cref="BackgroundColor"/> behind the form,
+        /// so the game is still visible through the background but dimmed, while the controls are
+        /// painted by the form at their own opacity (fully opaque unless the form sets
+        /// <see cref="Form.Opacity"/>).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is the background-only counterpart of <see cref="Form.Opacity"/>, which fades the
+        /// whole window, controls included: Windows Forms cannot paint a top-level window's
+        /// background with partial alpha, so the translucency is a second window underneath.
+        /// </para>
+        /// <para>
+        /// The form background has to disappear for the veil to be seen. If the form has no
+        /// <see cref="Form.TransparencyKey"/> the helper uses its <see cref="Control.BackColor"/>,
+        /// so every control that paints that same color is part of the background too; the
+        /// Designer's <b>Window &gt; Transparent background</b> sets the pair and shows it on the
+        /// canvas. Read when the form is created: set it before the first open.
+        /// </para>
+        /// </remarks>
+        public static double BackgroundOpacity
+        {
+            get { return _backgroundOpacity; }
+            set
+            {
+                if (double.IsNaN(value) || value < 0)
+                    _backgroundOpacity = 0;
+                else
+                    _backgroundOpacity = value > 1 ? 1 : value;
+            }
+        }
+
+        /// <summary>
+        /// Color of the veil painted behind the form when <see cref="BackgroundOpacity"/> is above
+        /// zero. Black by default: it dims the game like a dark menu background. Read when the
+        /// form is created.
+        /// </summary>
+        public static Color BackgroundColor
+        {
+            get { return _backgroundColor; }
+            set { _backgroundColor = value; }
         }
 
         #endregion
@@ -636,6 +683,7 @@ namespace GTABridge.Gameplay
 
                     TForm form = CreateForm();
                     ApplyWindowStyle(form);
+                    PrepareBackground(form);
 
                     // The helper owns the lifetime: a close request (Alt+F4, a menu item, a
                     // designer button) is a hide, so the next Open finds the same form alive.
@@ -646,7 +694,7 @@ namespace GTABridge.Gameplay
                             return;
 
                         e.Cancel = true;
-                        form.Hide();
+                        HideWindow(form);
                     };
 
                     // The form is created hidden and shown by the timer once the position is
@@ -692,7 +740,7 @@ namespace GTABridge.Gameplay
                     DiscardChannels();
 
                     if (form.Visible)
-                        form.Hide();
+                        HideWindow(form);
                     return;
                 }
 
@@ -711,7 +759,7 @@ namespace GTABridge.Gameplay
 
                     if (form.Visible)
                     {
-                        form.Hide();
+                        HideWindow(form);
                         _hiddenByGame = true;
                     }
                     return;
@@ -737,7 +785,7 @@ namespace GTABridge.Gameplay
                     // Back from minimized: show it where it was, without re-anchoring (that
                     // would lose the position the player dragged it to).
                     _hiddenByGame = false;
-                    form.Show();
+                    ShowWindow(form);
                     _lastClientX = _clientX;
                     _lastClientY = _clientY;
                     return;
@@ -748,7 +796,7 @@ namespace GTABridge.Gameplay
                     // Fresh open: anchor to the configured corner of the game's client area.
                     form.Location = ResolvePosition(ClientRect(), form.Size, _corner, _margin,
                         _position, _offset);
-                    form.Show();
+                    ShowWindow(form);
                     _lastClientX = _clientX;
                     _lastClientY = _clientY;
                     return;
@@ -764,6 +812,8 @@ namespace GTABridge.Gameplay
                     _lastClientY = _clientY;
                     form.Location = new Point(form.Left + dx, form.Top + dy);
                 }
+
+                SyncBackdrop(form);
             }
             catch (ObjectDisposedException)
             {
@@ -874,9 +924,117 @@ namespace GTABridge.Gameplay
 
             if (_clickThrough)
             {
-                // A layered window must publish its alpha or it does not paint.
-                UiWindowNative.SetLayeredWindowAttributes(handle, 0, 255,
-                    UiWindowNative.LWA_ALPHA);
+                // A layered window must publish its alpha or it does not paint, and LWA_ALPHA
+                // alone would clear a transparency key the form already has: send both.
+                double opacity = form.Opacity;
+                byte alpha = (byte)Math.Round(255 * (opacity < 0 ? 0 : (opacity > 1 ? 1 : opacity)));
+                uint flags = UiWindowNative.LWA_ALPHA;
+                uint key = 0;
+                Color transparency = form.TransparencyKey;
+                if (!transparency.IsEmpty)
+                {
+                    key = (uint)ColorTranslator.ToWin32(transparency);
+                    flags |= UiWindowNative.LWA_COLORKEY;
+                }
+
+                UiWindowNative.SetLayeredWindowAttributes(handle, key, alpha, flags);
+            }
+        }
+
+        // Window thread only.
+        private static Form _backdrop;
+
+        /// <summary>
+        /// Creates the veil window when <see cref="BackgroundOpacity"/> is above zero and makes
+        /// sure the form background disappears so the veil is seen: without a key the form paints
+        /// its background over the veil.
+        /// </summary>
+        private static void PrepareBackground(TForm form)
+        {
+            if (_backgroundOpacity <= 0)
+                return;
+
+            if (form.TransparencyKey.IsEmpty)
+                form.TransparencyKey = form.BackColor;
+
+            _backdrop = new BackdropWindow
+            {
+                FormBorderStyle = FormBorderStyle.None,
+                StartPosition = FormStartPosition.Manual,
+                ShowInTaskbar = false,
+                TopMost = true,
+                BackColor = _backgroundColor,
+                Opacity = _backgroundOpacity,
+                Bounds = form.Bounds
+            };
+
+            // The handle is created here, on the window thread, and the alpha is published
+            // explicitly: a layered window without attributes does not paint, and Opacity = 1
+            // makes Windows Forms skip its own call.
+            IntPtr handle = _backdrop.Handle;
+            byte alpha = (byte)Math.Round(255 * _backgroundOpacity);
+            UiWindowNative.SetLayeredWindowAttributes(handle, 0, alpha, UiWindowNative.LWA_ALPHA);
+        }
+
+        /// <summary>Shows the form, with the veil underneath when there is one.</summary>
+        private static void ShowWindow(TForm form)
+        {
+            if (_backdrop != null)
+            {
+                _backdrop.Bounds = form.Bounds;
+                if (!_backdrop.Visible)
+                    _backdrop.Show();
+            }
+
+            form.Show();
+
+            // Both are topmost: the veil is shown first and the form has to stay above it.
+            if (_backdrop != null)
+                form.BringToFront();
+        }
+
+        /// <summary>Hides the form and the veil together.</summary>
+        private static void HideWindow(TForm form)
+        {
+            if (_backdrop != null && _backdrop.Visible)
+                _backdrop.Hide();
+
+            if (form.Visible)
+                form.Hide();
+        }
+
+        /// <summary>Keeps the veil under the form when it moves or is resized.</summary>
+        private static void SyncBackdrop(TForm form)
+        {
+            if (_backdrop == null || !_backdrop.Visible || _backdrop.Bounds == form.Bounds)
+                return;
+
+            _backdrop.Bounds = form.Bounds;
+        }
+
+        /// <summary>
+        /// The veil behind a transparent form: topmost, never activated and click-through, so it
+        /// only paints the background color at the configured opacity and the game keeps the
+        /// mouse.
+        /// </summary>
+        private sealed class BackdropWindow : Form
+        {
+            protected override bool ShowWithoutActivation
+            {
+                get { return true; }
+            }
+
+            protected override CreateParams CreateParams
+            {
+                get
+                {
+                    CreateParams createParams = base.CreateParams;
+                    createParams.ExStyle |= UiWindowNative.WS_EX_NOACTIVATE |
+                                            UiWindowNative.WS_EX_TRANSPARENT |
+                                            UiWindowNative.WS_EX_LAYERED |
+                                            UiWindowNative.WS_EX_TOOLWINDOW;
+                    return createParams;
+                }
             }
         }
 
@@ -1035,6 +1193,8 @@ namespace GTABridge.Gameplay
         internal const int WS_EX_TRANSPARENT = 0x00000020;
         internal const int WS_EX_LAYERED = 0x00080000;
         internal const int WS_EX_NOACTIVATE = 0x08000000;
+        internal const int WS_EX_TOOLWINDOW = 0x00000080;
+        internal const uint LWA_COLORKEY = 0x1;
         internal const uint LWA_ALPHA = 0x2;
         internal const uint GW_OWNER = 4;
 

@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.2.5 (D1.0–D1.25).** The command line, the window, the project host, the design
+> **Status: 0.2.6 (D1.0–D1.25).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -59,7 +59,9 @@ of a generic designer.
 > another one (`FillColor` from `SurfaceColor`, `TextColor` from `ForeColor`, the hover/press/
 > disabled shades from the fill): they were written as explicit values, so a `Click` handler that
 > changed `SurfaceColor` or `ForeColor` at runtime no longer repainted anything; see
-> [Save](#save). The plan, the diagnosis of
+> [Save](#save). **0.2.6** adds **Window > Transparent background**, which sets the color key a
+> top-level form needs (it cannot take `Color.Transparent`) and paints the checkerboard on the
+> canvas; see [Transparent background](#transparent-background). The plan, the diagnosis of
 > the previous designer and the
 > compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
 
@@ -585,6 +587,33 @@ The `PropertyGrid` font editor lists **installed** fonts, not the private collec
 the constructor applies the private one. The `UiKitDemo` *Ajustes* page is the working example:
 `Fonts\Silkscreen-Regular.ttf`, a label with the private font and the same result in the designer
 and in the app. Details and the API are in `UiKit\README.md`.
+
+## Transparent background
+
+Windows Forms does not accept `Color.Transparent` in the `BackColor` of a top-level form
+(*Control does not support transparent background colors*): a window has no parent to paint
+through. The transparent background of a form is a **`TransparencyKey` equal to its
+`BackColor`**, the color-keyed layered window that Windows and the game support. The property
+grid offers both, and **Window > Transparent background** sets the pair for you (and clears it
+again when it is checked).
+
+While the pair matches, the canvas paints a **checkerboard** over the form background —the same
+signal Visual Studio gives for a transparent control— so the canvas shows what the game will show
+through. The checkerboard is design-time only: it is not saved and does not touch the form.
+
+The key is the form's own background color, so **every control that paints that same color is part
+of the background too**. With UiKit that is usually what a menu wants: the pages of a
+`UiTabControl` use `UiTheme.Background`, so the whole menu background becomes transparent and the
+text, buttons and cards (which paint their own `SurfaceColor`) stay. A control that must stay
+opaque needs its own background color (`SurfaceColor`, `BackColor`).
+
+To keep the game visible through the background but dimmed, instead of fully transparent, the mod
+sets `UiWindow<MainForm>.BackgroundOpacity` (0..1) and `BackgroundColor`; the helper puts a
+translucent, click-through window between the game and the form. Details in
+[`docs/comandos-gameplay.md`](../../docs/comandos-gameplay.md) §5.17.
+
+The pair is saved as two ordinary statements (`this.BackColor` and `this.TransparencyKey`), so the
+form keeps the transparent background in Visual Studio and in the game without the designer.
 
 ## Tests
 

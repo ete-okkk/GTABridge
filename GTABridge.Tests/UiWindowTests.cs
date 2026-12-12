@@ -186,6 +186,29 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void TheBackgroundOpacityIsClamped()
+        {
+            try
+            {
+                UiWindow<Form>.BackgroundOpacity = -0.5;
+                Assert.Equal(0, UiWindow<Form>.BackgroundOpacity);
+
+                UiWindow<Form>.BackgroundOpacity = 1.5;
+                Assert.Equal(1, UiWindow<Form>.BackgroundOpacity);
+
+                UiWindow<Form>.BackgroundOpacity = double.NaN;
+                Assert.Equal(0, UiWindow<Form>.BackgroundOpacity);
+
+                UiWindow<Form>.BackgroundOpacity = 0.6;
+                Assert.Equal(0.6, UiWindow<Form>.BackgroundOpacity);
+            }
+            finally
+            {
+                UiWindow<Form>.BackgroundOpacity = 0;
+            }
+        }
+
+        [Fact]
         public void TheDefaultsAreAnInteractiveWindowInTheTopLeftCorner()
         {
             Assert.Equal(24, UiWindow<Form>.Margin);
@@ -194,6 +217,8 @@ namespace GTABridge.Tests
             Assert.Equal(Point.Empty, UiWindow<Form>.Offset);
             Assert.False(UiWindow<Form>.ClickThrough);
             Assert.True(UiWindow<Form>.ControlPlayer);
+            Assert.Equal(0, UiWindow<Form>.BackgroundOpacity);
+            Assert.Equal(Color.Black, UiWindow<Form>.BackgroundColor);
             Assert.False(UiWindow<Form>.IsOpen);
         }
 

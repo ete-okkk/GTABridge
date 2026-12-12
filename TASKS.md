@@ -4,11 +4,12 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 178 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.2.5**, with **New form**, the interactive preview,
+> **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 231 SDK,
+> 158 Studio and 181 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.2.6**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog, the first-save format fix, the form size saved, a
-> folder for private fonts and the derived-color save fix). **UiKit 0.9.0** adds the font
+> folder for private fonts, the derived-color save fix and **Window > Transparent background**).
+> **UiKit 0.9.0** adds the font
 > properties and `UiLabel`; **0.9.1** fixes dropping controls on a `UiTabControl` and the saved
 > `SelectedIndex`; **0.9.2** hides the non-selected pages with `Visible`, so a drag cannot reparent
 > a control into a hidden page; **0.9.3** fixes the `UiInput` caret after Backspace and the SDK
@@ -964,6 +965,21 @@ A form/kit is designable when:
   `UiKitDemo` and the game. Packed as **Designer 0.2.5**: it also skips a property the control
   hides (`Visible` on `UiTabPage`) in the snapshot, so the visibility the tab control manages never
   reaches the file.
+- **Designer 0.2.6 — transparent background.** A top-level form cannot take
+  `BackColor = Color.Transparent` (Windows Forms throws *Control does not support transparent
+  background colors*): the transparent background is a `TransparencyKey` equal to the form's
+  `BackColor`. **Window > Transparent background** sets and clears the pair through the change
+  service (so undo and the save path see it), moves the key with the background color while the
+  form stays transparent, keeps the canvas honest by painting a checkerboard in the form's `Paint`
+  event (design-time only, and the preview does the same), and leaves the `*.Designer.cs` with the
+  ordinary `this.TransparencyKey = ...` statement, so Visual Studio and the game get it too.
+  `UiWindow<TForm>.BackgroundOpacity`/`BackgroundColor` add the background-only counterpart of
+  `Form.Opacity`: a translucent, topmost, click-through (`WS_EX_TRANSPARENT|WS_EX_LAYERED|
+  WS_EX_NOACTIVATE`, a tool window) veil behind the transparent form, so the game shows through the
+  background dimmed while the controls keep their own opacity. Verified on the real `mimenu` form
+  over a fake game window (the keyed background shows the 60 % veil; the checkerboard appears in
+  the canvas; WindowFromPoint over the keyed area returns the game, not the veil) and with
+  `WindowFromPoint`/`GetLayeredWindowAttributes`; 181 designer tests and 231 SDK tests.
 
 ### 8.7 Closure criterion
 

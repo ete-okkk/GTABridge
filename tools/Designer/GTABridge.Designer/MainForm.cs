@@ -63,6 +63,7 @@ namespace GTABridge.Designer
         private ToolStripMenuItem _redoItem;
         private ToolStripMenuItem _controlMenu;
         private ToolStripMenuItem _previewHandlersItem;
+        private ToolStripMenuItem _transparentItem;
         private ContextMenuStrip _designMenu;
         private readonly List<ToolStripMenuItem> _commandItems = new List<ToolStripMenuItem>();
 
@@ -334,7 +335,44 @@ namespace GTABridge.Designer
             view.DropDownItems.Add(_previewHandlersItem);
             menu.Items.Add(view);
 
+            // Window-wide options of the form: the transparent background is a form property
+            // (TransparencyKey), but WinForms rejects Color.Transparent in a top-level window, so
+            // it gets a menu that sets up the color key and keeps the canvas honest.
+            ToolStripMenuItem window = new ToolStripMenuItem("&Window");
+            window.DropDownOpening += delegate { RefreshWindowMenu(); };
+            _transparentItem = new ToolStripMenuItem("Transparent background");
+            _transparentItem.Click += TransparentBackground_Click;
+            window.DropDownItems.Add(_transparentItem);
+            menu.Items.Add(window);
+
             return menu;
+        }
+
+        private void RefreshWindowMenu()
+        {
+            bool hasForm = _designHost != null && _designHost.RootComponent is Form;
+            _transparentItem.Enabled = hasForm;
+            _transparentItem.Checked = hasForm && _designHost.IsTransparentBackground;
+        }
+
+        private void TransparentBackground_Click(object sender, EventArgs e)
+        {
+            if (_designHost == null || !(_designHost.RootComponent is Form))
+                return;
+
+            try
+            {
+                bool enable = !_designHost.IsTransparentBackground;
+                _designHost.SetTransparentBackground(enable);
+                SetStatus(enable
+                    ? "Transparent background: save to write TransparencyKey."
+                    : "Background painted again: save to write the change.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, ProgramInfo.Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private static ToolStripMenuItem TextItem(string text, Keys shortcut, EventHandler click)

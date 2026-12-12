@@ -235,7 +235,13 @@ and its methods call the binary's functions.
   **UiKit 0.9.4** makes the `UiInput` type in the game: the `WS_EX_NOACTIVATE` menu window never
   receives `WM_CHAR`, so a low-level hook translates the keys and applies them to the field while
   it is the editing target, without swallowing them (the game and the mod's hotkeys keep them).
-  178 designer tests.
+  **Designer 0.2.6** adds **Window > Transparent background**: a top-level form cannot take
+  `BackColor = Color.Transparent`, so it sets `TransparencyKey` equal to the background color, keeps
+  the pair together when the color changes, saves both statements and paints a checkerboard on the
+  canvas and in the preview. The SDK adds `UiWindow<TForm>.BackgroundOpacity`/`BackgroundColor`, a
+  translucent, click-through veil window behind the transparent form, so the game shows through the
+  background dimmed while the controls stay opaque (the background-only counterpart of
+  `Form.Opacity`). 181 designer tests.
   **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
   `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
   the preview and the game showed nothing) and `UiAccordion` grows/collapses pushing the controls
@@ -387,7 +393,7 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.0: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.2.5: x86 net48 design host (Core + WinForms GUI + tests)
+tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
