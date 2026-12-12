@@ -42,6 +42,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   opcode is a lethal 1000-damage sniper headshot (no `SetHealth` needed), and Vice City never
   removes the player's head (a normal death) while a ped's head is only hidden when the engine's
   gore setting is on.
+- **`UiWindow<TForm>.KeepOpenOnDeath`.** False by default: a death or an arrest closes the window.
+  When true, the form stays over the Wasted/Busted fade and the respawn, and `Update()` re-arms the
+  cursor and the player control when the player is playable again (`re-armed after death` in the
+  log); a load or a return to the frontend still closes it. It does not make the player killable: a
+  menu that kills has to give the control back for the hit (`Player.Local.SetControl(true)`, since
+  `ControlPlayer` uses `SET_PLAYER_CONTROL 0`) or set `ControlPlayer = false`.
 - **Custom pickups (`CustomPickup` + `PickupOptions`).** `GTABridge.Gameplay` can now create a
   pickup with its own model, aura colour/size, 3D collection radius, effect (`Weapon`, `Money`,
   `Health`, `Armour`, `Collectable`, `None`), blip, GXT key, respawn delay (or never), persistent

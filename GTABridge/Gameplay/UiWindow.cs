@@ -108,6 +108,7 @@ namespace GTABridge.Gameplay
         private static Point _offset;
         private static bool _clickThrough;
         private static bool _controlPlayer = true;
+        private static bool _keepOpenOnDeath;
         private static double _backgroundOpacity;
         private static Color _backgroundColor = Color.Black;
 
@@ -151,6 +152,7 @@ namespace GTABridge.Gameplay
         // Game thread only.
         private static UiMode _ui;
         private static bool _needRestoreControl;
+        private static bool _deathHold;
         private static IntPtr _gameWindow;
 
         // Started by the game thread and cleared by the window thread if the form cannot be
@@ -269,6 +271,26 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
+        /// False by default: a death or an arrest closes the window. When true the form stays
+        /// open through Wasted/Busted and re-arms the cursor and the player control when the
+        /// player respawns, so a debug menu can kill the player without closing itself. A load
+        /// or a return to the frontend still closes it.
+        ///
+        /// <para>
+        /// It does not make the player killable: while <see cref="ControlPlayer"/> is true the
+        /// window uses <c>SET_PLAYER_CONTROL 0</c>, which makes the ped invulnerable. To kill
+        /// them with the menu open, set <c>ControlPlayer = false</c> before opening it, or give
+        /// the control back for the hit (<c>Player.Local.SetControl(true)</c>) and take it again
+        /// on the next respawn (this option does the latter for you).
+        /// </para>
+        /// </summary>
+        public static bool KeepOpenOnDeath
+        {
+            get { return _keepOpenOnDeath; }
+            set { _keepOpenOnDeath = value; }
+        }
+
+        /// <summary>
         /// Color of the veil painted behind the form when <see cref="BackgroundOpacity"/> is above
         /// zero. Black by default: it dims the game like a dark menu background. Read when the
         /// form is created.
@@ -313,9 +335,17 @@ namespace GTABridge.Gameplay
 
             // The world the window was opened on is gone: the cursor and the control belong to
             // a ped that no longer exists. UiMode restores itself on those events; the player
-            // control is ours.
-            if (_open && !Game.IsPlaying)
+            // control is ours. With KeepOpenOnDeath a Wasted/Busted holds the window over the
+            // fade and the respawn instead of closing it.
+            if (_open && !Game.IsPlaying && !_deathHold)
                 Close();
+
+            // Back in the world after the death: take the cursor and the control again.
+            if (_open && _deathHold && Game.IsPlaying)
+            {
+                _deathHold = false;
+                Rearm();
+            }
 
             if (_needRestoreControl && Player.Local.Exists)
             {
@@ -373,8 +403,9 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Subscribes once to <see cref="GameEvents.GameProcess"/> to read the pause/front-end
-        /// menu state. It cannot be read from <see cref="Update"/>: the mod's tick is skipped
-        /// while the game is paused, which is exactly when the window has to hide.
+        /// menu state, and to the world events that hold or end the window. The pause state
+        /// cannot be read from <see cref="Update"/>: the mod's tick is skipped while the game is
+        /// paused, which is exactly when the window has to hide.
         /// </summary>
         private static void EnsureGameStateSubscription()
         {
@@ -383,6 +414,49 @@ namespace GTABridge.Gameplay
 
             _gameStateSubscribed = true;
             GameEvents.GameProcess += PublishGameState;
+            GameEvents.Wasted += OnDeathOrArrest;
+            GameEvents.Busted += OnDeathOrArrest;
+            GameEvents.RestartGame += OnWorldGone;
+            GameEvents.ExitGame += OnWorldGone;
+        }
+
+        /// <summary>
+        /// A Wasted/Busted with <see cref="KeepOpenOnDeath"/> keeps the window over the fade; the
+        /// respawn re-arms it. Without the option the update closes it, as always.
+        /// </summary>
+        private static void OnDeathOrArrest()
+        {
+            if (_open && _keepOpenOnDeath)
+                _deathHold = true;
+        }
+
+        /// <summary>
+        /// A load or a return to the frontend is not a death: the hold ends and the next update
+        /// closes the window as usual.
+        /// </summary>
+        private static void OnWorldGone()
+        {
+            _deathHold = false;
+        }
+
+        /// <summary>
+        /// The player respawned with the window held open by <see cref="KeepOpenOnDeath"/>:
+        /// UiMode restored the cursor on Wasted, so take it and the control again.
+        /// </summary>
+        private static void Rearm()
+        {
+            if (!_clickThrough)
+            {
+                _ui = UiMode.Begin();
+
+                if (_controlPlayer && Player.Local.Exists)
+                    Player.Local.SetControl(false);
+            }
+
+            _hiddenByGame = false;
+            PublishClientRect();
+
+            Diagnostics.Info("UiWindow<" + Name + ">: re-armed after death");
         }
 
         /// <summary>
@@ -429,6 +503,8 @@ namespace GTABridge.Gameplay
         /// </summary>
         public static void Close()
         {
+            _deathHold = false;
+
             if (!_open)
                 return;
 

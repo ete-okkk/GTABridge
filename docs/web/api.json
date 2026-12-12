@@ -166989,6 +166989,17 @@
     },
     {
      "kind": "property",
+     "name": "KeepOpenOnDeath",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool KeepOpenOnDeath { get; set; }",
+     "isStatic": true,
+     "summary": "False by default: a death or an arrest closes the window. When true the form stays open through Wasted/Busted and re-arms the cursor and the player control when the player respawns, so a debug menu can kill the player without closing itself. A load or a return to the frontend still closes it. It does not make the player killable: while is true the window uses SET_PLAYER_CONTROL 0 , which makes the ped invulnerable. To kill them with the menu open, set ControlPlayer = false before opening it, or give the control back for the hit ( Player.Local.SetControl(true) ) and take it again on the next respawn (this option does the latter for you).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "Margin",
      "type": "int",
      "accessors": "get; set;",

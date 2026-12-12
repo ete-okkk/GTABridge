@@ -862,10 +862,16 @@ private void money_Click(object sender, EventArgs e)
 - `ControlPlayer` (true by default) removes the player control while the window is open. In Vice
   City that is `SET_PLAYER_CONTROL 0` → `CPlayerInfo::MakePlayerSafe(true)`, which also makes the
   ped **invulnerable**: `ExplodeHead` (1000 sniper damage) is ignored and zero health does not start
-  the death until the window closes and the control comes back. For a lethal action, close it first
-  with `RequestClose()` and queue the hit with `RunInGame` (the tick handles the close before the
-  queued actions), or set `ControlPlayer = false` before opening it. The same holds for any game
-  opcode: `Post` runs on the window thread; use `RunInGame`/`InvokeInGame`.
+  the death until the window closes and the control comes back. For a lethal action with the window
+  open, set `KeepOpenOnDeath = true` and give the control back only for the hit
+  (`Player.Local.SetControl(true)`); `Update()` takes it again on the respawn. Or set
+  `ControlPlayer = false` before opening it. The same holds for any game opcode: `Post` runs on the
+  window thread; use `RunInGame`/`InvokeInGame`.
+- `KeepOpenOnDeath` (false by default): on death or arrest the window **does not close**; it stays
+  over the Wasted/Busted screen and, when the player respawns, `Update()` takes the cursor and the
+  control again (a `re-armed after death` line in the log). A save load or a return to the frontend
+  still closes it. It does not make the player killable: with `ControlPlayer` on, give the control
+  back for the hit, as above.
 - **Transparent background.** A top-level form cannot take `BackColor = Color.Transparent`; the
   transparent background is a `TransparencyKey` equal to the form's `BackColor` (a color-keyed
   layered window). Set the pair in the property grid or, in the GTABridge Designer, with
