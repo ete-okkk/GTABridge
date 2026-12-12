@@ -19,8 +19,8 @@
       Independent of the SDK version, like Studio. AssemblyVersion is overridden because
       Directory.Build.props pins it at 1.0.0.0 for the SDK; the window shows this version.
     -->
-    <Version>0.2.3</Version>
-    <AssemblyVersion>0.2.3.0</AssemblyVersion>
+    <Version>0.2.4</Version>
+    <AssemblyVersion>0.2.4.0</AssemblyVersion>
     <!-- Directory.Build.props sets FileVersion from the SDK Version (1.0.6) before this file. -->
     <FileVersion>$(AssemblyVersion)</FileVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>

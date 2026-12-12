@@ -5,8 +5,8 @@
 > this is the to-do list.
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
-> 158 Studio and 176 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.2.3**, with **New form**, the interactive preview,
+> 158 Studio and 177 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
+> designer ships from the next release, now **0.2.4**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog, the first-save format fix, the form size saved, a
 > folder for private fonts and the derived-color save fix). **UiKit 0.9.0** adds the font
 > properties and `UiLabel`; **0.9.1** fixes dropping controls on a `UiTabControl` and the saved
@@ -70,8 +70,8 @@
 > pair unnamed controls, verified with `MENUTEST` and in game
 > (`gtabridge-2026-12-10_114726.log`). **UiKit 0.5.0** adds `UiComboBox`, `UiRadioGroup`,
 > `UiAccordion` and `UiToolTip`; the catalog, the gallery and the four new end-to-end tests cover
-> them. **176 designer tests and 158 Studio tests green**;
-> `pack-designer.ps1` ships the x86 zip, now **0.2.3**: the `0.1.0` artifact was packed just
+> them. **177 designer tests and 158 Studio tests green**;
+> `pack-designer.ps1` ships the x86 zip, now **0.2.4**: the `0.1.0` artifact was packed just
 > before the interactive preview, so it kept the read-only one, `0.1.1` still failed to save
 > after deleting a container, `0.1.3` adds the settings dialog (`File > Settings...`,
 > `Ctrl+,`), `0.1.4` fixes the format of the first save on a form without fields, **0.2.0**
@@ -930,6 +930,20 @@ A form/kit is designable when:
   `NewControl_DroppedOnATabControl_GoesToItsSelectedPage` and
   `TabControl_HonorsASelectedIndexSavedBeforeItsPages`; **176 designer tests** green. The fix ships
   in **UiKit 0.9.1**; no Designer rebuild is needed.
+
+- [x] **D1.30** The toolbox uses the tab page that is on screen.
+  **Done on 2026-12-11.** After D1.29 the control was created, but it still landed in the page of
+  the **selected** component: with a `UiCard` selected in `Player` and the `Console` tab on screen,
+  `IToolboxUser.ToolPicked` used that page and the card appeared behind `Console` (only its selection
+  adorner was visible). `DesignHost.AddFromToolbox` now calls `SelectVisibleTabPage` first: it walks
+  the selected control's ancestors, and if it finds a tab page that is not the host's `SelectedPage`
+  (or a nested tab control inside such a page) it selects the visible page, so the framework creates
+  the control there. The host is recognised by its `SelectedPage` property, so the core keeps no
+  reference to the kit. Verified with the real `mimenu` in Designer 0.2.4: card selected in `Player`,
+  click `Console`, add a `UiCard` -> `this.uiTabPage5.Controls.Add(this.uiCard2)` and
+  `SelectedIndex = 2`; the card is on screen. Gated test
+  `Toolbox_UsesTheVisibleTabPage_EvenWhenTheSelectionIsOnAHiddenPage`; **177 designer tests** green.
+  Packed as **Designer 0.2.4**.
 
 ### 8.7 Closure criterion
 

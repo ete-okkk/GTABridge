@@ -501,6 +501,56 @@ namespace GTABridge.Designer.Tests
             }
         }
 
+        [Fact]
+        public void Toolbox_UsesTheVisibleTabPage_EvenWhenTheSelectionIsOnAHiddenPage()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            using (AssemblyShadow shadow = AssemblyShadow.Create(output.OutputDirectory))
+            using (AssemblyResolver resolver = new AssemblyResolver(shadow.Directory))
+            {
+                Assembly assembly = Assembly.LoadFrom(Path.Combine(shadow.Directory, "UiKit.dll"));
+                Type tabsType = assembly.GetType("UiKit.UiTabControl");
+                if (tabsType == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    DesignerToolbox toolbox = new DesignerToolbox();
+                    toolbox.AddAssembly(Path.Combine(shadow.Directory, "UiKit.dll"));
+
+                    using (DesignHost host = new DesignHost(toolbox))
+                    {
+                        Assert.True(host.Load(typeof(Form)),
+                            host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        Control tabs = Add(host, toolbox, "UiTabControl", "tabHost");
+                        Control first = tabs.Controls[0];
+                        Control second = tabs.Controls[1];
+
+                        Select(host, first);
+                        Control input = Add(host, toolbox, "UiInput", "pageOneInput");
+                        Assert.Same(first, input.Parent);
+
+                        // The user switches to the second tab and the control of the first one
+                        // stays selected; the toolbox must use the page that is on screen.
+                        tabsType.GetProperty("SelectedIndex").SetValue(tabs, 1, null);
+                        Select(host, input);
+
+                        Control card = Add(host, toolbox, "UiCard", "visiblePageCard");
+                        Assert.Same(second, card.Parent);
+                        Assert.NotSame(input, card);
+                    }
+                });
+            }
+        }
+
         private static void Select(DesignHost host, object component)
         {
             ISelectionService selection = host.Selection;

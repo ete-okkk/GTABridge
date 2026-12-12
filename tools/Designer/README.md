@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.2.3 (D1.0–D1.25).** The command line, the window, the project host, the design
+> **Status: 0.2.4 (D1.0–D1.25).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -46,7 +46,9 @@ of a generic designer.
 > new `.ttf` appears without restarting. **UiKit 0.9.1** fixes dropping a control on a
 > `UiTabControl`: it now goes to the selected page instead of vanishing (the framework moved it with
 > `SetChildIndex` on the tab control after the collection had redirected it), and the saved
-> `SelectedIndex` is honored when the form is reopened. **0.2.3** stops saving the colours a
+> `SelectedIndex` is honored when the form is reopened. **0.2.4** makes the toolbox use the tab
+> page that is on screen: a selection left inside another page (or on a nested tab control) no
+> longer makes the new control land there. **0.2.3** stops saving the colours a
 > control derives from
 > another one (`FillColor` from `SurfaceColor`, `TextColor` from `ForeColor`, the hover/press/
 > disabled shades from the fill): they were written as explicit values, so a `Click` handler that
@@ -273,6 +275,12 @@ In the designer, **clicking the strip changes page** — `UiTabControlDesigner` 
 `ParentControlDesigner` that handles `WM_LBUTTONDOWN` before the surface uses the click to select
 the control. The chosen page is visible and its controls are selectable, movable and configurable in
 the grid; the rest are clipped with `Region`.
+
+**0.2.4** makes the toolbox use the page that is on screen: if the selection is still a control of
+another page (or a nested `UiTabControl` inside a page that is no longer visible), `AddFromToolbox`
+selects the visible page before creating the control. Without that, the framework created it on the
+selected designer and it landed in the hidden page: it looked like the control "went back" to the
+previous tab.
 
 Pages are managed like the Windows Forms `TabControl`:
 
@@ -594,7 +602,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **176 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **177 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

@@ -313,6 +313,7 @@ namespace GTABridge.Designer.Core
             if (user == null)
                 throw new DesignerException("The current designer cannot create controls.");
 
+            SelectVisibleTabPage();
             user.ToolPicked(item);
 
             ISelectionService selection = Selection;
@@ -326,6 +327,64 @@ namespace GTABridge.Designer.Core
             }
 
             return created;
+        }
+
+        /// <summary>
+        /// When the primary selection is inside a tab page that is not the visible one, selects
+        /// the page the canvas is showing before creating the control.
+        /// </summary>
+        /// <remarks>
+        /// The framework creates a toolbox control on the designer of the <b>selected</b>
+        /// component. A selection left on a control of another page (or on a nested tab control)
+        /// makes the new control land there, hidden behind the visible page; from the user's point
+        /// of view it "goes back to the previous page". The visible page is what the toolbox means.
+        /// The tab host is found by its <c>SelectedPage</c> property, so the core stays free of a
+        /// reference to the kit.
+        /// </remarks>
+        private void SelectVisibleTabPage()
+        {
+            ISelectionService selection = Selection;
+            Control selected = selection == null ? null : selection.PrimarySelection as Control;
+            if (selected == null)
+                return;
+
+            Control visible = null;
+            Control child = selected;
+            while (child != null)
+            {
+                Control host = child.Parent;
+                Control selectedPage = TabHostSelectedPage(host);
+                if (selectedPage != null && !ReferenceEquals(child, selectedPage))
+                    visible = selectedPage;
+
+                child = host;
+            }
+
+            if (visible != null)
+                selection.SetSelectedComponents(new object[] { visible }, SelectionTypes.Primary);
+        }
+
+        /// <summary>The selected page of <paramref name="host"/> when it is a tab container, or null.</summary>
+        private static Control TabHostSelectedPage(Control host)
+        {
+            if (host == null)
+                return null;
+
+            PropertyInfo property = host.GetType().GetProperty("SelectedPage");
+            if (property == null || !typeof(Control).IsAssignableFrom(property.PropertyType))
+                return null;
+
+            Control page;
+            try
+            {
+                page = property.GetValue(host, null) as Control;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+
+            return page != null && page.Parent == host ? page : null;
         }
 
         /// <summary>Removes the loaded form and frees the surface.</summary>

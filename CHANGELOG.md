@@ -100,6 +100,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   a property that is not in the file yet (and still updates a statement that is already there), so
   a control keeps resolving the derived colours by itself. Three tests; the `mimenu` button now
   goes from purple/white to white/black on click.
+- **GTABridge Designer 0.2.4 — the toolbox goes to the page on screen.** After 0.2.3 the control was
+  no longer lost, but it still landed in the page of the **selected** component: with a control
+  selected in `Player` and the `Console` tab visible, `ToolPicked` created the new control in
+  `Player`, behind the visible page (only the selection adorner could be seen there). `DesignHost`
+  now selects the visible tab page before creating the control when the current selection lives in
+  another page, including a nested `UiTabControl` in a page that is no longer shown. The tab host is
+  recognised by its `SelectedPage` property, so the core does not reference UiKit. Verified with
+  `mimenu`: card selected in `Player`, click `Console`, add a `UiCard` → it is saved inside
+  `uiTabPage5` and `SelectedIndex = 2`. Gated test
+  `Toolbox_UsesTheVisibleTabPage_EvenWhenTheSelectionIsOnAHiddenPage`; 177 designer tests.
 - The version is now **1.0.6** (unreleased). `UiWindow` is documented in §5.17 of
   `docs/comandos-gameplay.md` and on the `/ref-comandos/` page of the site in both languages.
 
