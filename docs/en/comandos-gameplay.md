@@ -807,7 +807,8 @@ public sealed class Plugin : VCPlugin, IPlugin
 {
     public void OnTick()
     {
-        UiWindow<MainForm>.Tick(Keys.NumPad7);              // NUM7 opens and closes it
+        UiWindow<MainForm>.Toggle(Keys.NumPad7);            // NUM7 opens and closes it
+        UiWindow<MainForm>.Update();                        // queue, closes and position
 
         if (UiWindow<MainForm>.IsOpen)
         {
@@ -843,10 +844,12 @@ private void money_Click(object sender, EventArgs e)
 }
 ```
 
-- `Tick()` must be called every frame from `OnTick` (inside the wait loop of a `Script`); the
-  overload takes the toggle key. It is the one that **runs the queue**: without `Tick()`,
-  `RunInGame`/`InvokeInGame` never run, `RequestClose()` never closes, and the close on death, load
-  or frontend never happens. `Open`, `Close` and `Toggle` only open or close the window.
+- `Update()` must be called every frame from `OnTick` (inside the wait loop of a `Script`); it is
+  the one that **runs the queue**: without `Update()`, `RunInGame`/`InvokeInGame` never run,
+  `RequestClose()` never closes, and the close on death, load or frontend never happens. It does
+  not open or close the window: for the key there is `Toggle(Keys)` (or `Tick(Keys)`, which does
+  both) and, to choose the moment yourself, `Toggle()`, `Open()` and `Close()`. `Tick()` is the old
+  name of `Update()`.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` and `Shutdown` control it programmatically.
 - `Margin` and `Corner` (`UiCorner`) place it. `Corner` accepts `TopLeft`, `TopRight`,
   `BottomLeft`, `BottomRight`, `TopCenter`, `BottomCenter` and `Center`; `Margin` separates it

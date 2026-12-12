@@ -218,7 +218,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0353, Handle);
         }
 
-        /// <summary>Causes the character's head to explode, with the gore effect the engine reserves for powerful impacts. On its own it does not subtract health or kill: if you need to finish it off, combine it with a health change or a weapon. It is used for spectacular finishers in missions or to visually mark an execution. The character must exist and be alive for the effect to make sense.</summary>
+        /// <summary>Kills the character with a sniper shot to the head: the engine applies 1000 damage to the head piece, which is lethal, so it needs no extra SetHealth. The head model disappears and the blood particles appear only when the engine's gore setting (nastyGame) is on; Vice City does not throw flying limbs. The character must exist and be alive. On the player the engine never removes the head (see Player.ExplodeHead), so this is only visually a head explosion on other characters.</summary>
         [Sanny("EXPLODE_CHAR_HEAD", 0x0321, ClassName = "Char")]
         public void ExplodeHead()
         {

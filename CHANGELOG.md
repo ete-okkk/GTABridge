@@ -34,6 +34,14 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **`UiWindow<TForm>.Update()` and `Toggle(Keys)`.** The per-frame work is now `Update()` (the
+  queue of `RunInGame`/`InvokeInGame`, `RequestClose`, the safety close and the position) and
+  opening/closing is `Toggle()` or `Toggle(Keys)`; `Tick()` and `Tick(Keys)` stay as the old names.
+  A mod can toggle the menu however it wants (a key, a pad button, an event) and still call
+  `Update()` every frame. `mimenu` does exactly that. The `ExplodeHead` docs were corrected: the
+  opcode is a lethal 1000-damage sniper headshot (no `SetHealth` needed), and Vice City never
+  removes the player's head (a normal death) while a ped's head is only hidden when the engine's
+  gore setting is on.
 - **Custom pickups (`CustomPickup` + `PickupOptions`).** `GTABridge.Gameplay` can now create a
   pickup with its own model, aura colour/size, 3D collection radius, effect (`Weapon`, `Money`,
   `Health`, `Armour`, `Collectable`, `None`), blip, GXT key, respawn delay (or never), persistent

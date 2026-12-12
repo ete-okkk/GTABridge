@@ -133125,7 +133125,7 @@
      "params": [],
      "sig": "public void ExplodeHead()",
      "isStatic": false,
-     "summary": "Causes the character's head to explode, with the gore effect the engine reserves for powerful impacts. On its own it does not subtract health or kill: if you need to finish it off, combine it with a health change or a weapon. It is used for spectacular finishers in missions or to visually mark an execution. The character must exist and be alive for the effect to make sense.",
+     "summary": "Kills the character with a sniper shot to the head: the engine applies 1000 damage to the head piece, which is lethal, so it needs no extra SetHealth. The head model disappears and the blood particles appear only when the engine's gore setting (nastyGame) is on; Vice City does not throw flying limbs. The character must exist and be alive. On the player the engine never removes the head (see Player.ExplodeHead), so this is only visually a head explosion on other characters.",
      "returnsDoc": "",
      "note": ""
     },
@@ -141376,7 +141376,7 @@
      "params": [],
      "sig": "public void ExplodeHead()",
      "isStatic": false,
-     "summary": "Causes the visual explosion of the player's head, with the corresponding blood and particle effect. It does not apply lethal damage by itself: the player can survive with health intact, so it does not replace a death system. It is used in scripted gore scenes or as a visual joke in a mission. If you need to actually kill them, combine it with SetHealth(0) or a weapon; the effect is cosmetic and requires a session in progress.",
+     "summary": "Kills the player instantly with a sniper shot to the head: the engine applies 1000 damage to the head piece, scaled to a third for the player, and the death starts. It is a normal death, not a visual decapitation: Vice City's damage code skips the head removal when the target is the player, so the head is not hidden and no blood particle is spawned, even with gore enabled. Use it as an instant kill (for example from a debug menu after closing it, because UiWindow makes the player invulnerable while open); for a real head explosion use it on a Ped.",
      "returnsDoc": "",
      "note": ""
     },
@@ -167098,7 +167098,7 @@
      "params": [],
      "sig": "public static void Tick()",
      "isStatic": true,
-     "summary": "Runs the window logic: call it from OnTick every frame. Handles the queued actions, the safety close (death, arrest, load, frontend) and the restore of the player control.",
+     "summary": "Old name of .",
      "returnsDoc": "",
      "note": ""
     },
@@ -167116,7 +167116,7 @@
      ],
      "sig": "public static void Tick(Keys toggleKey)",
      "isStatic": true,
-     "summary": "plus a toggle key: one call per frame is enough, for example UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7) .",
+     "summary": "plus : one call per frame is enough, for example UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7) . Use and separately when the window is toggled by something else (a button, an event, your own key handling).",
      "returnsDoc": "",
      "note": ""
     },
@@ -167128,6 +167128,24 @@
      "sig": "public static void Toggle()",
      "isStatic": true,
      "summary": "Opens the window when it is closed and closes it when it is open.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Toggle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "toggleKey",
+       "type": "Keys",
+       "mods": [],
+       "summary": "Key that opens the window and closes it again."
+      }
+     ],
+     "sig": "public static void Toggle(Keys toggleKey)",
+     "isStatic": true,
+     "summary": "Toggles the window when was just pressed this frame: UiWindow&lt;MyForm&gt;.Toggle(Keys.NumPad7) .",
      "returnsDoc": "",
      "note": ""
     },
@@ -167190,6 +167208,17 @@
      "isStatic": true,
      "summary": "without throwing on timeout. The exception thrown by is rethrown here, on the caller's thread, with its original stack.",
      "returnsDoc": "True when the function ran; false when the wait timed out.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Update",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Update()",
+     "isStatic": true,
+     "summary": "Runs the window logic: call it from OnTick every frame (or from the loop of a ). Handles the queued actions ( , ), the safety close (death, arrest, load, frontend) and the restore of the player control. It does not open or close the window: for the toggle key use (or , which does both), and to choose the moment yourself call .",
+     "returnsDoc": "",
      "note": ""
     }
    ],
@@ -172983,15 +173012,15 @@
    "missing": 0
   },
   "members": {
-   "total": 9286,
+   "total": 9288,
    "hand": 0,
-   "translated": 5994,
+   "translated": 5996,
    "auto": 3292,
    "missing": 0
   },
   "params": {
-   "total": 4985,
-   "translated": 1547,
+   "total": 4986,
+   "translated": 1548,
    "auto": 3438,
    "missing": 0
   },

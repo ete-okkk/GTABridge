@@ -167098,7 +167098,7 @@
      "params": [],
      "sig": "public static void Tick()",
      "isStatic": true,
-     "summary": "Runs the window logic: call it from OnTick every frame. Handles the queued actions, the safety close (death, arrest, load, frontend) and the restore of the player control.",
+     "summary": "Old name of .",
      "returnsDoc": "",
      "note": ""
     },
@@ -167116,7 +167116,7 @@
      ],
      "sig": "public static void Tick(Keys toggleKey)",
      "isStatic": true,
-     "summary": "plus a toggle key: one call per frame is enough, for example UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7) .",
+     "summary": "plus : one call per frame is enough, for example UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7) . Use and separately when the window is toggled by something else (a button, an event, your own key handling).",
      "returnsDoc": "",
      "note": ""
     },
@@ -167128,6 +167128,24 @@
      "sig": "public static void Toggle()",
      "isStatic": true,
      "summary": "Opens the window when it is closed and closes it when it is open.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Toggle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "toggleKey",
+       "type": "Keys",
+       "mods": [],
+       "summary": "Key that opens the window and closes it again."
+      }
+     ],
+     "sig": "public static void Toggle(Keys toggleKey)",
+     "isStatic": true,
+     "summary": "Toggles the window when was just pressed this frame: UiWindow&lt;MyForm&gt;.Toggle(Keys.NumPad7) .",
      "returnsDoc": "",
      "note": ""
     },
@@ -167190,6 +167208,17 @@
      "isStatic": true,
      "summary": "without throwing on timeout. The exception thrown by is rethrown here, on the caller's thread, with its original stack.",
      "returnsDoc": "True when the function ran; false when the wait timed out.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Update",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Update()",
+     "isStatic": true,
+     "summary": "Runs the window logic: call it from OnTick every frame (or from the loop of a ). Handles the queued actions ( , ), the safety close (death, arrest, load, frontend) and the restore of the player control. It does not open or close the window: for the toggle key use (or , which does both), and to choose the moment yourself call .",
+     "returnsDoc": "",
      "note": ""
     }
    ],

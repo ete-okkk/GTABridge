@@ -290,11 +290,18 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Runs the window logic: call it from <c>OnTick</c> every frame. Handles the queued
-        /// actions, the safety close (death, arrest, load, frontend) and the restore of the
-        /// player control.
+        /// Runs the window logic: call it from <c>OnTick</c> every frame (or from the loop of a
+        /// <see cref="Script"/>). Handles the queued actions (<see cref="RunInGame"/>,
+        /// <see cref="RequestClose"/>), the safety close (death, arrest, load, frontend) and the
+        /// restore of the player control.
+        ///
+        /// <para>
+        /// It does <b>not</b> open or close the window: for the toggle key use
+        /// <see cref="Toggle(Keys)"/> (or <see cref="Tick(Keys)"/>, which does both), and to choose
+        /// the moment yourself call <see cref="Toggle()"/>.
+        /// </para>
         /// </summary>
-        public static void Tick()
+        public static void Update()
         {
             EnsureGameStateSubscription();
 
@@ -334,22 +341,39 @@ namespace GTABridge.Gameplay
                 PublishClientRect();
         }
 
+        /// <summary>Old name of <see cref="Update"/>.</summary>
+        public static void Tick()
+        {
+            Update();
+        }
+
         /// <summary>
-        /// <see cref="Tick()"/> plus a toggle key: one call per frame is enough, for example
-        /// <c>UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7)</c>.
+        /// <see cref="Toggle(Keys)"/> plus <see cref="Update"/>: one call per frame is enough,
+        /// for example <c>UiWindow&lt;MyForm&gt;.Tick(Keys.NumPad7)</c>. Use
+        /// <see cref="Toggle(Keys)"/> and <see cref="Update"/> separately when the window is
+        /// toggled by something else (a button, an event, your own key handling).
         /// </summary>
         /// <param name="toggleKey">Key that opens the window and closes it again.</param>
         public static void Tick(Keys toggleKey)
         {
+            Toggle(toggleKey);
+            Update();
+        }
+
+        /// <summary>
+        /// Toggles the window when <paramref name="toggleKey"/> was just pressed this frame:
+        /// <c>UiWindow&lt;MyForm&gt;.Toggle(Keys.NumPad7)</c>.
+        /// </summary>
+        /// <param name="toggleKey">Key that opens the window and closes it again.</param>
+        public static void Toggle(Keys toggleKey)
+        {
             if (GameEvents.IsKeyJustPressed(toggleKey))
                 Toggle();
-
-            Tick();
         }
 
         /// <summary>
         /// Subscribes once to <see cref="GameEvents.GameProcess"/> to read the pause/front-end
-        /// menu state. It cannot be read from <see cref="Tick()"/>: the mod's tick is skipped
+        /// menu state. It cannot be read from <see cref="Update"/>: the mod's tick is skipped
         /// while the game is paused, which is exactly when the window has to hide.
         /// </summary>
         private static void EnsureGameStateSubscription()

@@ -809,7 +809,8 @@ public sealed class Plugin : VCPlugin, IPlugin
 {
     public void OnTick()
     {
-        UiWindow<MainForm>.Tick(Keys.NumPad7);              // NUM7 la abre y la cierra
+        UiWindow<MainForm>.Toggle(Keys.NumPad7);            // NUM7 la abre y la cierra
+        UiWindow<MainForm>.Update();                        // cola, cierres y posición
 
         if (UiWindow<MainForm>.IsOpen)
         {
@@ -845,10 +846,11 @@ private void money_Click(object sender, EventArgs e)
 }
 ```
 
-- `Tick()` se llama cada frame desde `OnTick` (en un `Script`, dentro del bucle de espera); la
-  sobrecarga recibe la tecla que la abre y cierra. Es la que **ejecuta la cola**: sin `Tick()`
-  `RunInGame`/`InvokeInGame` no corren, `RequestClose()` no cierra y el cierre por muerte, carga o
-  front-end no ocurre. `Open`, `Close` y `Toggle` solo abren o cierran la ventana.
+- `Update()` se llama cada frame desde `OnTick` (en un `Script`, dentro del bucle de espera); es
+  la que **ejecuta la cola**: sin `Update()` `RunInGame`/`InvokeInGame` no corren, `RequestClose()`
+  no cierra y el cierre por muerte, carga o front-end no ocurre. No abre ni cierra la ventana: para
+  la tecla están `Toggle(Keys)` (o `Tick(Keys)`, que hace las dos cosas) y, para elegir tú el
+  momento, `Toggle()`, `Open()` y `Close()`. `Tick()` es el nombre antiguo de `Update()`.
 - `Open`/`Close`/`Toggle`/`IsOpen`/`RequestClose` y `Shutdown` la controlan por código.
 - `Margin` y `Corner` (`UiCorner`) la colocan. `Corner` acepta `TopLeft`, `TopRight`,
   `BottomLeft`, `BottomRight`, `TopCenter`, `BottomCenter` y `Center`; `Margin` separa del borde y

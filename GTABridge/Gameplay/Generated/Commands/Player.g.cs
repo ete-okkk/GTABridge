@@ -78,7 +78,7 @@ namespace GTABridge.Gameplay
             ScriptCall.Call((ScriptCommands)0x0563, Index, ammo);
         }
 
-        /// <summary>Causes the visual explosion of the player's head, with the corresponding blood and particle effect. It does not apply lethal damage by itself: the player can survive with health intact, so it does not replace a death system. It is used in scripted gore scenes or as a visual joke in a mission. If you need to actually kill them, combine it with SetHealth(0) or a weapon; the effect is cosmetic and requires a session in progress.</summary>
+        /// <summary>Kills the player instantly with a sniper shot to the head: the engine applies 1000 damage to the head piece, scaled to a third for the player, and the death starts. It is a normal death, not a visual decapitation: Vice City's damage code skips the head removal when the target is the player, so the head is not hidden and no blood particle is spawned, even with gore enabled. Use it as an instant kill (for example from a debug menu after closing it, because UiWindow makes the player invulnerable while open); for a real head explosion use it on a Ped.</summary>
         [Sanny("EXPLODE_PLAYER_HEAD", 0x0322, ClassName = "Player")]
         public void ExplodeHead()
         {
