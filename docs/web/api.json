@@ -80590,7 +80590,7 @@
    "summary": "Tipo de objeto (from plugin-sdk eObjectType).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CObject.cs",
-   "line": 309,
+   "line": 311,
    "members": [],
    "enumValues": [
     {
@@ -140487,7 +140487,7 @@
    "summary": "What a gives the player when it is collected.",
    "remarks": "",
    "file": "GTABridge/Gameplay/PickupOptions.cs",
-   "line": 9,
+   "line": 8,
    "members": [],
    "enumValues": [
     {
@@ -140539,7 +140539,7 @@
    "summary": "The effect of a custom pickup. It is a small value type with static factories so the call site reads like the Sanny command: Kind = PickupKind.Weapon(eWeaponType.WEAPONTYPE_M4, 200), Kind = PickupKind.Money(2500), Kind = PickupKind.Health,",
    "remarks": "",
    "file": "GTABridge/Gameplay/PickupOptions.cs",
-   "line": 35,
+   "line": 34,
    "members": [
     {
      "kind": "field",
@@ -140699,7 +140699,7 @@
    "summary": "Everything needs. The object is mutable and every property is optional except a position (or a model for a weapon) when the pickup is actually spawned. CustomPickup health = CustomPickup.SpawnAt(position, new PickupOptions { Kind = PickupKind.Health, Radius = 2.5f, AuraColor = new CRGBA(255, 40, 40), Respawn = TimeSpan.FromSeconds(30), OnCollected = p => Text.Print(\"+health\", 2000), }); The model is loaded by the mod, like every other entity: request it with before creating the pickup. When is left unset, the layer uses the standard health , bodyarmour , Money or package1 model for the kind.",
    "remarks": "",
    "file": "GTABridge/Gameplay/PickupOptions.cs",
-   "line": 129,
+   "line": 128,
    "members": [
     {
      "kind": "property",
