@@ -43,7 +43,11 @@ of a generic designer.
 > every build; see [Private fonts](#private-fonts). **UiKit 0.9.0** exposes `FontFamily`,
 > `FontSize` and `FontStyle` in the **UiKit** category of every kit control (the private family
 > wins over the standard `Font`) and adds `UiLabel`; the family dropdown re-scans the folder, so a
-> new `.ttf` appears without restarting. **0.2.3** stops saving the colours a control derives from
+> new `.ttf` appears without restarting. **UiKit 0.9.1** fixes dropping a control on a
+> `UiTabControl`: it now goes to the selected page instead of vanishing (the framework moved it with
+> `SetChildIndex` on the tab control after the collection had redirected it), and the saved
+> `SelectedIndex` is honored when the form is reopened. **0.2.3** stops saving the colours a
+> control derives from
 > another one (`FillColor` from `SurfaceColor`, `TextColor` from `ForeColor`, the hover/press/
 > disabled shades from the fill): they were written as explicit values, so a `Click` handler that
 > changed `SurfaceColor` or `ForeColor` at runtime no longer repainted anything; see
@@ -590,7 +594,7 @@ tooltip work outside the designer. The accordion check covers the current behavi
 to its header and the label below it moves up (and back), instead of keeping its height behind a
 clipped region. A fifth gated check loads the private `Silkscreen` font from
 the output `Fonts` folder, and loads `DemoForm` to assert that the designer process also sees it.
-The suite has **174 tests** and runs its design sessions sequentially: WinForms and the design
+The suite has **176 tests** and runs its design sessions sequentially: WinForms and the design
 surface keep process-wide state (`LicenseManager`, `TypeDescriptor`), so two surfaces must not
 overlap. `AddedControls_OnAFormWithoutFields_KeepTheDesignerLayout` locks the 0.1.4 fix: the same
 scenario that produced blank lines between the creations and a de-indented class brace.

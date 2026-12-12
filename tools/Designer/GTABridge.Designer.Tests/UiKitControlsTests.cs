@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.ComponentModel.Design;
 using System.Drawing;
 using System.Drawing.Design;
 using System.IO;
@@ -395,6 +396,116 @@ namespace GTABridge.Designer.Tests
                     }
                 });
             }
+        }
+
+        [Fact]
+        public void TabControl_HonorsASelectedIndexSavedBeforeItsPages()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            using (AssemblyResolver resolver = new AssemblyResolver(output.OutputDirectory))
+            {
+                Assembly assembly = Assembly.LoadFrom(kit);
+                Type tabsType = assembly.GetType("UiKit.UiTabControl");
+                Type pageType = assembly.GetType("UiKit.UiTabPage");
+                if (tabsType == null || pageType == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    Control tabs = (Control)Activator.CreateInstance(tabsType);
+                    try
+                    {
+                        PropertyInfo selectedIndex = tabsType.GetProperty("SelectedIndex");
+                        PropertyInfo selectedPage = tabsType.GetProperty("SelectedPage");
+
+                        // The *.Designer.cs writes SelectedIndex in the control's block, before
+                        // the Controls.Add lines of its pages.
+                        selectedIndex.SetValue(tabs, 1, null);
+
+                        Control first = (Control)Activator.CreateInstance(pageType);
+                        Control second = (Control)Activator.CreateInstance(pageType);
+                        tabs.Controls.Add(first);
+                        tabs.Controls.Add(second);
+
+                        Assert.Equal(1, (int)selectedIndex.GetValue(tabs, null));
+                        Assert.Same(second, selectedPage.GetValue(tabs, null));
+
+                        // An index beyond the pages is clamped, not kept broken.
+                        selectedIndex.SetValue(tabs, 0, null);
+                        selectedIndex.SetValue(tabs, 9, null);
+                        Assert.Equal(1, (int)selectedIndex.GetValue(tabs, null));
+                        Assert.Same(second, selectedPage.GetValue(tabs, null));
+                    }
+                    finally
+                    {
+                        tabs.Dispose();
+                    }
+                });
+            }
+        }
+
+        [Fact]
+        public void NewControl_DroppedOnATabControl_GoesToItsSelectedPage()
+        {
+            ProjectOutput output = BuildConfiguredProject();
+            if (output == null)
+                return;
+
+            string kit = Path.Combine(output.OutputDirectory, "UiKit.dll");
+            if (!File.Exists(kit))
+                return;
+
+            // The shadow copy is what lets the design surface resolve the custom
+            // UiTabControlDesigner, which is the designer the toolbox talks to.
+            using (AssemblyShadow shadow = AssemblyShadow.Create(output.OutputDirectory))
+            using (AssemblyResolver resolver = new AssemblyResolver(shadow.Directory))
+            {
+                Assembly assembly = Assembly.LoadFrom(Path.Combine(shadow.Directory, "UiKit.dll"));
+                Type tabsType = assembly.GetType("UiKit.UiTabControl");
+                if (tabsType == null)
+                    return;
+
+                OnSta(() =>
+                {
+                    DesignerToolbox toolbox = new DesignerToolbox();
+                    toolbox.AddAssembly(Path.Combine(shadow.Directory, "UiKit.dll"));
+
+                    using (DesignHost host = new DesignHost(toolbox))
+                    {
+                        Assert.True(host.Load(typeof(Form)),
+                            host.LoadError == null ? "fallback" : host.LoadError.ToString());
+
+                        Control tabs = (Control)host.AddFromToolbox(toolbox.Find("UiTabControl", "UiKit"));
+                        Assert.NotNull(tabs);
+                        Assert.Equal(2, tabs.Controls.Count); // Tab 1 and Tab 2
+
+                        tabsType.GetProperty("SelectedIndex").SetValue(tabs, 1, null);
+                        object page = tabsType.GetProperty("SelectedPage").GetValue(tabs, null);
+                        Assert.NotNull(page);
+
+                        Select(host, tabs);
+                        Control input = (Control)host.AddFromToolbox(toolbox.Find("UiInput", "UiKit"));
+
+                        Assert.NotNull(input);
+                        Assert.NotSame(tabs, input);
+                        Assert.Same(page, input.Parent);
+                    }
+                });
+            }
+        }
+
+        private static void Select(DesignHost host, object component)
+        {
+            ISelectionService selection = host.Selection;
+            Assert.NotNull(selection);
+            selection.SetSelectedComponents(new object[] { component }, SelectionTypes.Primary);
         }
 
         private static ProjectOutput BuildConfiguredProject()

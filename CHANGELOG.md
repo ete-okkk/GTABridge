@@ -82,6 +82,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   so a new `.ttf` shows up without restarting the designer; `UiLabel` is the label control with
   `TextAlign`, `UseMnemonic` and `AutoSize`. Verified in the designer: a property change repaints
   the canvas and **Save** writes `FontFamily = "..."`/`FontSize` to the `*.Designer.cs`.
+- **UiKit 0.9.1 — tabs that accept controls and keep the chosen one.** A control dropped from the
+  toolbox on a `UiTabControl` did nothing (or moved back to the previous page): `TabPageCollection`
+  sends it to the selected page, and the framework then moves it with `SetChildIndex` on the tab
+  control, where it is no longer a child, so the base collection threw `ArgumentException` ("child
+  is not a child control of this parent") and the designer swallowed it.
+  `TabPageCollection.SetChildIndex` now applies the index in the page that holds the child. The
+  control also honors a `SelectedIndex` written before its pages (the `*.Designer.cs` order), so the
+  form reopens on the tab that was chosen instead of the first one. Verified with `mimenu`: an input
+  added with the `Console` tab active is saved inside `uiTabPage5`, reopens there and a second save
+  is byte-identical.
 - **GTABridge Designer 0.2.3 — the derived colours are not written.** Changing `SurfaceColor` or
   `ForeColor` in code (a `Click` handler) did nothing on a button that had been saved once: the
   snapshot compares values, so the save also wrote the derived `FillColor`, `TextColor`,
