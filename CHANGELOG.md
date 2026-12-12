@@ -92,6 +92,20 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   form reopens on the tab that was chosen instead of the first one. Verified with `mimenu`: an input
   added with the `Console` tab active is saved inside `uiTabPage5`, reopens there and a second save
   is byte-identical.
+- **UiKit 0.9.2 — dragging a control no longer reparents it to a hidden tab.** The non-selected
+  pages were clipped with `Region`: they were not painted, but their control tree still answered
+  the designer's drop hit test, so a control dragged inside `Console` could be reparented into
+  `Player` (the nested tab control of the hidden `Commands` page). The selected page is now the
+  only one with `Visible = true`; the rest are hidden, which also hides their children from the
+  mouse, the painting and the designer. `UiTabPage.Visible` is hidden from the property grid and
+  from the `*.Designer.cs` (the tab control owns it), and the snapshot skips it, so walking the
+  tabs and saving still writes only `SelectedIndex`. Verified with `mimenu` in Designer 0.2.4:
+  add a `UiBadge` on `Console`, drag it, save → it stays in `uiTabPage5`.
+- **GTABridge Designer 0.2.5 — the snapshot respects a hidden property.** `UiTabPage` hides
+  `Visible` because the tab control owns it. `DesignerSnapshot` used to add `Visible` explicitly
+  for every control, so with UiKit 0.9.2 a page switch was captured as an edit and written as
+  `Visible = true/false`. It now only captures the local visibility when the property is browsable;
+  a control that hides it keeps that state out of the `*.Designer.cs`. No other behaviour changes.
 - **GTABridge Designer 0.2.3 — the derived colours are not written.** Changing `SurfaceColor` or
   `ForeColor` in code (a `Click` handler) did nothing on a button that had been saved once: the
   snapshot compares values, so the save also wrote the derived `FillColor`, `TextColor`,

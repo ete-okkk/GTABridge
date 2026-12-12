@@ -326,7 +326,7 @@ namespace GTABridge.Designer.Tests
                             Assert.NotNull(isChecked);
 
                             // Select the page that holds the toggle first: the other pages are
-                            // clipped, so a real click could not reach it.
+                            // hidden, so a real click could not reach it.
                             Control page = toggle;
                             while (page != null && page.Parent != null && page.Parent != tabs)
                                 page = page.Parent;
@@ -335,23 +335,17 @@ namespace GTABridge.Designer.Tests
                                 int pageIndex = tabs.Controls.GetChildIndex(page);
                                 tabs.GetType().GetProperty("SelectedIndex").SetValue(tabs, pageIndex, null);
 
-                                // A click on a page clipped by an empty Region never reaches the
-                                // control, so the page must really be the selected one.
+                                // A hidden page never reaches the control, so the page must
+                                // really be the selected one.
                                 Assert.Equal(pageIndex,
                                     (int)tabs.GetType().GetProperty("SelectedIndex").GetValue(tabs, null));
-                                using (Graphics graphics = preview.View.CreateGraphics())
-                                {
-                                    RectangleF region = page.Region == null
-                                        ? RectangleF.Empty
-                                        : page.Region.GetBounds(graphics);
-                                    Assert.True(region.Width > 0 && region.Height > 0,
-                                        "the page holding the toggle is still clipped: " +
-                                        page.Text + " / " + pageIndex);
-                                }
+                                Assert.True(page.Visible,
+                                    "the page holding the toggle is still hidden: " +
+                                    page.Text + " / " + pageIndex);
                             }
 
-                            // Let the new page region and the control handles settle before the
-                            // synthetic click: the preview is a real window, not a painting.
+                            // Let the new page visibility and the control handles settle before
+                            // the synthetic click: the preview is a real window, not a painting.
                             if (toggle.Parent != null)
                                 toggle.Parent.PerformLayout();
                             toggle.CreateControl();

@@ -4,7 +4,7 @@ Design host for GTABridge forms. It opens a plugin's `*.Designer.cs` with the `U
 the toolbox, without hiding assemblies, without choosing a `bin` folder and without the workarounds
 of a generic designer.
 
-> **Status: 0.2.4 (D1.0–D1.25).** The command line, the window, the project host, the design
+> **Status: 0.2.5 (D1.0–D1.25).** The command line, the window, the project host, the design
 > surface, the property grid, the save path, event wiring, editing, the live preview and the
 > Studio/packaging integration work: the project is built, its assemblies are resolved from the
 > output, the compiled form opens on a `DesignSurface` with the `UiKit` toolbox, the constructor's
@@ -46,7 +46,11 @@ of a generic designer.
 > new `.ttf` appears without restarting. **UiKit 0.9.1** fixes dropping a control on a
 > `UiTabControl`: it now goes to the selected page instead of vanishing (the framework moved it with
 > `SetChildIndex` on the tab control after the collection had redirected it), and the saved
-> `SelectedIndex` is honored when the form is reopened. **0.2.4** makes the toolbox use the tab
+> `SelectedIndex` is honored when the form is reopened. **UiKit 0.9.2** hides the non-selected pages
+> with `Visible` instead of clipping them with `Region`, so a control dragged over the visible page
+> cannot be reparented into a hidden one; **0.2.5** stops the snapshot from capturing `Visible` when
+> the control hides it (`UiTabPage`), so the page visibility stays out of the file. **0.2.4** makes
+> the toolbox use the tab
 > page that is on screen: a selection left inside another page (or on a nested tab control) no
 > longer makes the new control land there. **0.2.3** stops saving the colours a
 > control derives from
@@ -274,7 +278,8 @@ open the files are written and the window asks for a restart before opening the 
 In the designer, **clicking the strip changes page** — `UiTabControlDesigner` is a
 `ParentControlDesigner` that handles `WM_LBUTTONDOWN` before the surface uses the click to select
 the control. The chosen page is visible and its controls are selectable, movable and configurable in
-the grid; the rest are clipped with `Region`.
+the grid; the rest are hidden with `Visible = false` (since UiKit 0.9.2), so they do not paint, do
+not receive the mouse and do not take part in a drag's drop hit test.
 
 **0.2.4** makes the toolbox use the page that is on screen: if the selection is still a control of
 another page (or a nested `UiTabControl` inside a page that is no longer visible), `AddFromToolbox`
@@ -295,9 +300,9 @@ Pages are managed like the Windows Forms `TabControl`:
 - an empty control paints its frame at run time instead of disappearing from the preview or the
   game.
 
-Because `Region` is not part of the saved state and `Visible`/z-order never change, **Save** after
-walking the tabs writes only the changed `SelectedIndex` (and whatever was actually edited). That
-keeps the byte-for-byte round trip and the "only the edits" contract of
+Because the pages' `Visible` is hidden from the designer (the tab control owns it) and z-order never
+changes, **Save** after walking the tabs writes only the changed `SelectedIndex` (and whatever was
+actually edited). That keeps the byte-for-byte round trip and the "only the edits" contract of
 [Save](#save).
 
 ## New controls in 0.5.0

@@ -111,11 +111,13 @@ namespace GTABridge.Designer.Core
 
             // Visible returns the effective visibility: false as soon as a parent is hidden, and
             // the form is not shown while designing. The local flag is what the designer edits.
-            values["Visible"] = ControlState.GetVisible(control);
-            if (!descriptors.ContainsKey("Visible"))
+            // A control can hide the property (UiTabPage does: its tab control owns it), and then
+            // it must not enter the snapshot at all, or walking the tabs would write it.
+            PropertyDescriptor visible = TypeDescriptor.GetProperties(control)["Visible"];
+            if (visible != null && visible.IsBrowsable)
             {
-                PropertyDescriptor visible = TypeDescriptor.GetProperties(control)["Visible"];
-                if (visible != null)
+                values["Visible"] = ControlState.GetVisible(control);
+                if (!descriptors.ContainsKey("Visible"))
                     descriptors["Visible"] = visible;
             }
 

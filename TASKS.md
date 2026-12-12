@@ -6,11 +6,12 @@
 >
 > **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 187 SDK,
 > 158 Studio and 177 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
-> designer ships from the next release, now **0.2.4**, with **New form**, the interactive preview,
+> designer ships from the next release, now **0.2.5**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog, the first-save format fix, the form size saved, a
 > folder for private fonts and the derived-color save fix). **UiKit 0.9.0** adds the font
 > properties and `UiLabel`; **0.9.1** fixes dropping controls on a `UiTabControl` and the saved
-> `SelectedIndex`.
+> `SelectedIndex`; **0.9.2** hides the non-selected pages with `Visible`, so a drag cannot reparent
+> a control into a hidden page.
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the
@@ -944,6 +945,23 @@ A form/kit is designable when:
   `SelectedIndex = 2`; the card is on screen. Gated test
   `Toolbox_UsesTheVisibleTabPage_EvenWhenTheSelectionIsOnAHiddenPage`; **177 designer tests** green.
   Packed as **Designer 0.2.4**.
+
+- [x] **D1.31** A drag must not reparent a control into a hidden tab page.
+  **Done on 2026-12-11.** The user's step-by-step exposed the remaining path: a `UiBadge` added to
+  `Console` was **dragged** inside the visible page and ended up inside `uiTabPage3` (`Player`).
+  The non-selected pages were clipped with `Region`; the designer did not paint them, but their
+  control tree still answered the drop hit test, so the control under the pointer was the nested
+  `UiTabControl` of the hidden `Commands` page. **UiKit 0.9.2** hides the non-selected pages with
+  `Visible` and clears the old region: hidden pages, and all their children, are out of the
+  designer's hit test, the mouse and the painting. `UiTabPage.Visible` is `[Browsable(false)]` and
+  `DesignerSerializationVisibility.Hidden`, and `DesignerSnapshot` no longer captures `Visible`
+  when the property is hidden, so walking the tabs and saving still writes only `SelectedIndex`.
+  Verified with the packed Designer 0.2.4 + UiKit 0.9.2 on the real `mimenu`: add a `UiBadge` on
+  `Console`, drag it 150 px; **Save** keeps `this.uiTabPage5.Controls.Add(this.uiBadge1)` and a new
+  `Location`, with no `Visible` lines in the file. `UiKit 0.9.2` is deployed to `mimenu`,
+  `UiKitDemo` and the game. Packed as **Designer 0.2.5**: it also skips a property the control
+  hides (`Visible` on `UiTabPage`) in the snapshot, so the visibility the tab control manages never
+  reaches the file.
 
 ### 8.7 Closure criterion
 
