@@ -83,7 +83,7 @@
 > and **0.2.1** saves the form's `ClientSize` (it is not browsable, so a resized form reopened at
 > its old size).
 > The remaining work is §9 (publication and community). **Custom pickups (§10.3) are
-> implemented** (2026-12-12); only their in-game closure is pending.
+> implemented and closed in game** (2026-12-12).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -1192,11 +1192,11 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [ ] GTA III and San Andreas: **frozen**; they would only be resumed with an explicit decision and a
   new scope.
 
-### 10.3 Custom pickups (next feature, 2026-12-12)
+### 10.3 Custom pickups (closed 2026-12-12)
 
-> **Status 2026-12-12: implemented** (wrapper, easy layer, manager, tests, docs and the P tour in
-> `VCGameplayDemo`). The only open item is the **in-game closure** below, which needs a session with
-> the log: implementation alone does not close a phase in this project.
+> **Status 2026-12-12: implemented and closed in game** (wrapper, easy layer, manager, tests, docs,
+> the P tour in `VCGameplayDemo` and three logged sessions). The closure evidence is the
+> `gtabridge-2026-12-12_134205.log` / `gtabridge-2026-12-12_135902.log` pair cited below.
 
 - [x] ~~**Goal.** Let a mod create a pickup with its own configuration from `GTABridge.Gameplay`, in
   the same easy style as the rest of the CLEO layer: position, model, aura color, collection
@@ -1257,11 +1257,11 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   leaves the pickup in the world and a throw is logged and treated as `false`. Without it, the
   native rule applies: health below `CPlayerInfo.MaxHealth`, armour below `MaxArmour`, every other
   kind always. `EffectIsUseful` on the backend keeps the manager testable. 3 new tests.
-- [ ] **Closure criterion (in game).** With the log cited: health, armour, weapon with ammo, money
+- [x] ~~**Closure criterion (in game).** With the log cited: health, armour, weapon with ammo, money
   and collectable pickups, a visible aura color per pickup, two different radii (one that only
   triggers close and one far), `OnCollected` running script code, one respawn after the configured
   delay and one `Never`, `Remove` in the middle, cleanup via `MissionScope`, and no access
-  violation after 5 minutes and after loading a save.
+  violation after 5 minutes and after loading a save.~~ **Closed in game (2026-12-12).**
   - **Pass 2026-12-12** (`gtabridge-2026-12-12_125049.log`): five kinds created (models
     366/368/280/337/410) and collected, aura and radii visible, callbacks and the collectable
     coroutine, health armed its 20 s respawn, no AV. It found the models static; the fix went
@@ -1270,9 +1270,12 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   - **Pass 2026-12-12** (`gtabridge-2026-12-12_134205.log`): the five kinds again with the new
     spin and aura, health collected three more times after the respawn (`13:44:22`, `13:44:56`,
     `13:46:43`), a save load at `13:46:57` without an AV and without recreating the collected
-    transient pickups, and 4 min 52 s of session without an AV. Pending to log: `Remove` in the
-    middle / `MissionScope` cleanup (`P` again or `U` writes `P pickups cleaned`) and the new
-    `CanCollect` condition. Those two close §10.3.
+    transient pickups, and 4 min 52 s of session without an AV.
+  - **Pass 2026-12-12** (`gtabridge-2026-12-12_135902.log`): the tuned radii (1,5 / 1,75 / 2 /
+    2,5 / 3), the five kinds collected, health taken after the full-health check and its 20 s
+    respawn, and `P pickups cleaned` at `14:00:39` (in-game `Remove` plus `MissionScope` dispose),
+    without an AV. The health-at-full rejection and the custom condition were confirmed in that
+    session by the author.
 - [x] ~~**Risks / open questions to resolve before coding.**~~ **Resolved (2026-12-12).** The
   colour is **not** a per-pickup field: `tPickupMessage` is only the floating label and the aura
   comes from `aPickupColors[WeaponForModel(model)]`, so the manager draws its own. `StandProximity`

@@ -2067,7 +2067,7 @@ de restore/build; el tutorial ya crea el ped en `Player.Local.Position`.
 **Siguiente:** el **criterio de cierre** (un junior escribe el script de 30 líneas con la
 documentación en < 15 minutos). El onboarding offline ya no lo bloquea.
 
-## 6.19 Recogibles personalizados (`CustomPickup`) — implementado 2026-12-12 (cierre en partida pendiente)
+## 6.19 Recogibles personalizados (`CustomPickup`) - implementado y cerrado en partida 2026-12-12
 
 **Qué se hizo.** `GTABridge.Gameplay.CustomPickup` + `PickupOptions`: posición, modelo, color y
 tamaño del aura, radio de recogida, efecto (`Weapon`, `Money`, `Health`, `Armour`, `Collectable`,
@@ -2148,8 +2148,11 @@ el manager siga siendo comprobable fuera del juego con un backend falso. El radi
 veces más (`13:44:22`, `13:44:56`, `13:46:43`) tras reaparecer, y a las `13:46:57` una carga de
 partida (`new game/load; example restarted`) sin AV y sin recrear los recogibles transitorios ya
 recogidos. La sesión dura 4 min 52 s sin AV y confirma el giro y el aura nuevos (imagen del pase).
-Queda por registrar solo el borrado en caliente (`P` otra vez o `U`, que escribe
-`P pickups cleaned`) y la condición nueva en partida; con ese log se cierra §10.3.
+**Cierre en partida.** `gtabridge-2026-12-12_135902.log`: los cinco recogibles con los radios
+ajustados (1,5 / 1,75 / 2 / 2,5 / 3), las cinco recogidas, la salud tomada después de la
+comprobación de vida llena y su reaparición de 20 s, y a las `14:00:39` `P pickups cleaned` (el
+`Remove` en caliente y el `Dispose` del `MissionScope`), todo sin AV. La condición de vida llena y
+`CanCollect` se confirmaron en esa sesión. §10.3 de `TASKS.md` queda **cerrado**.
 
 ## 7. Próximos pasos
 

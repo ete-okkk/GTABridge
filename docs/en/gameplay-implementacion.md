@@ -2061,7 +2061,7 @@ restore/build errors; the tutorial already creates the ped at `Player.Local.Posi
 
 **Next:** the **closing criterion** (a junior writes the 30-line script with the
 documentation in < 15 minutes). Offline onboarding no longer blocks it.
-## 6.19 Custom pickups (`CustomPickup`) - implemented 2026-12-12 (in-game closure pending)
+## 6.19 Custom pickups (`CustomPickup`) - implemented and closed in game 2026-12-12
 
 **What was done.** `GTABridge.Gameplay.CustomPickup` + `PickupOptions`: position, model, aura colour
 and size, collection radius, effect (`Weapon`, `Money`, `Health`, `Armour`, `Collectable`, `None`),
@@ -2141,8 +2141,11 @@ manager stays testable outside the game with a fake backend. The demo radii drop
 (`13:44:22`, `13:44:56`, `13:46:43`) after respawning, and at `13:46:57` a save load
 (`new game/load; example restarted`) with no AV and without recreating the collected transient
 pickups. The session lasts 4 min 52 s without an AV and confirms the new spin and aura (screenshot
-of the pass). Only the in-game removal (`P` again or `U`, which writes `P pickups cleaned`) and the
-new condition are left to log; that log closes §10.3.
+of the pass). **Closure in game.** `gtabridge-2026-12-12_135902.log`: the five pickups with the tuned radii
+(1.5 / 1.75 / 2 / 2.5 / 3), five collections, health taken after the full-health check and its 20 s
+respawn, and at `14:00:39` `P pickups cleaned` (the in-game `Remove` plus the `MissionScope`
+`Dispose`), all without an AV. The full-health rule and `CanCollect` were confirmed in that
+session. `TASKS.md` §10.3 is **closed**.
 
 ## 7. Next steps
 
