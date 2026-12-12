@@ -4,7 +4,7 @@
 > still to do, in the order in which it is planned to be tackled. `PLAN.md` is the design document;
 > this is the to-do list.
 >
-> **Last updated:** 2026-12-11. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 231 SDK,
+> **Last updated:** 2026-12-12. **GTABridge 1.0.5 + Studio 0.4.0** published. Tests green: 231 SDK,
 > 158 Studio and 181 designer; `pack-studio.ps1` and `pack-designer.ps1` generate their zips (the
 > designer ships from the next release, now **0.2.6**, with **New form**, the interactive preview,
 > the container-delete fix, a settings dialog, the first-save format fix, the form size saved, a
@@ -82,7 +82,7 @@
 > writes a new form (`<Name>.cs` + `<Name>.Designer.cs`) from the window or with `--new-form`,
 > and **0.2.1** saves the form's `ClientSize` (it is not browsable, so a resized form reopened at
 > its old size).
-> The remaining work is §9 (publication and community).
+> The remaining work is §9 (publication and community). **Next feature:** custom pickups (§10.3).
 >
 > **Pending, non-blocking:** upload `GTABridge.VC.1.0.5.nupkg` and
 > `GTABridge.VC.Templates.1.0.5.nupkg` to nuget.org; unlist the 1.0.2
@@ -1190,6 +1190,64 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [ ] Keep expanding `Verified` as the community exercises commands.
 - [ ] GTA III and San Andreas: **frozen**; they would only be resumed with an explicit decision and a
   new scope.
+
+### 10.3 Custom pickups (next feature, 2026-12-12)
+
+- [ ] **Goal.** Let a mod create a pickup with its own configuration from `GTABridge.Gameplay`, in
+  the same easy style as the rest of the CLEO layer: position, model, aura color, collection
+  radius, the action/script that runs when it is collected, whether it can respawn (and after how
+  long), pickup kind (weapon with ammo, money, health/armour, collectable), optional radar blip
+  and text key, and lifecycle inside `MissionScope`. It stays managed: no CLEO ABI or installed
+  CLEO is required (§11).
+- [ ] **Wrapper level (`GTABridge.ViceCity`).** Verify, complete and document what the binary
+  already exposes:
+  - `CPickup` already reads/writes `Pos`, `ModelId`, `PickupType`, `Removed`, `Effects`,
+    `StandProximity`, `Timer`, `PickupQuantity`, `MoneySpeed` and `TextKey`; the aura/glow color
+    is not a field of `CPickup` but the `Color` of a `tPickupMessage`, which
+    `CPickups.GenerateNewOne` takes and `CPickups.RenderPickUpText` draws.
+  - Add the missing curated helpers (a `TryGet(index, out CPickup)` and a documented
+    `GenerateNewOne`/`tPickupMessage` path) and confirm offsets and bool widths against
+    `docs/cobertura-vc.md` and an in-game check, without touching existing hooks.
+  - Decide and document whether the collection radius is the game's proximity rule per type, the
+    `StandProximity` field or a managed distance check; the last one needs the tick manager below.
+- [ ] **Easy layer (`GTABridge.Gameplay`).** New `CustomPickup` + `PickupOptions` built on the
+  existing `Pickup` struct and `PickupType`, with a small, discoverable API:
+  - `CustomPickup.Create(options)` / `CustomPickup.SpawnAt(position, options)`; `options` carries
+    `Model`, `Position`, `AuraColor` (a VC palette type or `RGBA`), `Radius`, `Respawn` (`Never`
+    or `After(TimeSpan)`), `Kind` (`Weapon(ammo)`, `Money(amount)`, `Health`, `Armour`,
+    `Collectable`), `Blip` and `OnCollected` (`Action<CustomPickup>`); a fluent
+    `PickupOptions.Named(...)` is optional, not the only path.
+  - `OnCollected` also accepted as a coroutine (`Script`/`Wait`) through the existing scheduler,
+    so the handler can wait and use the rest of the catalog, like in a mission.
+  - `PickupCollected` event on the manager for mods that prefer one listener; raised on the game
+    thread only.
+  - Idempotent `Remove()`, `RespawnNow()`, `IsCollected`, `IsAlive`, `Position` and `Radius` at
+    runtime; respawn reuses a free slot and never exceeds `CPickups.MaxPickUps`.
+- [ ] **Ticking and cleanup.** A single `PickupManager` subscribed to `GameTicking` (never its own
+  thread): distance check for the custom radius, `HAS_PICKUP_BEEN_COLLECTED` /
+  `IsPickUpPickedUp`, callback dispatch, respawn timers and `MissionScope` tracking with the same
+  `CleanupMode` semantics as the other entities. No per-pickup timer or thread.
+- [ ] **Persistence.** Document what a save does with these pickups (VC persists its own pickup
+  table) and either recreate them after `InitGame`/`RestartGame` or mark them `Transient`; no
+  silent duplicates after loading a save.
+- [ ] **Tests.** net48/x86 tests outside the game for the options validation (`BadModel`,
+  `ModelNotLoaded`, radius bounds, respawn interval) and for the manager state machine with a
+  fake backend; the catalog/spec entry (`Generated` → `Ported` → `Verified`) for the opcodes used.
+- [ ] **Docs and demo.** `docs/comandos-gameplay.md` section with a short example, the API
+  reference regenerated (`gen-api.js`), and a `VCGameplayDemo` tour key (e.g. **P**) that spawns
+  one pickup per kind/color, collects one, waits for a respawn and cleans up with **U**.
+- [ ] **Closure criterion (in game).** With the log cited: health, armour, weapon with ammo, money
+  and collectable pickups, a visible aura color per pickup, two different radii (one that only
+  triggers close and one far), `OnCollected` running script code, one respawn after the configured
+  delay and one `Never`, `Remove` in the middle, cleanup via `MissionScope`, and no access
+  violation after 5 minutes and after loading a save.
+- [ ] **Risks / open questions to resolve before coding.** The color may live in the message/aura
+  drawn by `RenderPickUpText`, not in a per-pickup field; `StandProximity` may be reset by
+  `CPickups::Update`, in which case the radius needs the managed check or a validated hook;
+  `MaxPickUps` is 336 and a save can own slots; `PickupType` decides respawn and effects in the
+  binary, so the manager must reconcile its own respawn with the native one; model availability
+  and `RequestModel`/`LoadAllModelsNow` still apply (the mod loads the model, as with every
+  entity).
 
 ---
 
