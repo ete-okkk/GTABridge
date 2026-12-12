@@ -957,13 +957,19 @@ namespace GTABridge.Gameplay
             if (form.TransparencyKey.IsEmpty)
                 form.TransparencyKey = form.BackColor;
 
+            // A top-level window does not accept a transparent BackColor: keep the alpha out of
+            // the veil color (its opacity is BackgroundOpacity).
+            Color veil = _backgroundColor;
+            if (veil.A != 255)
+                veil = Color.FromArgb(255, veil);
+
             _backdrop = new BackdropWindow
             {
                 FormBorderStyle = FormBorderStyle.None,
                 StartPosition = FormStartPosition.Manual,
                 ShowInTaskbar = false,
                 TopMost = true,
-                BackColor = _backgroundColor,
+                BackColor = veil,
                 Opacity = _backgroundOpacity,
                 Bounds = form.Bounds
             };
