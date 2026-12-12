@@ -50,7 +50,8 @@ of a generic designer.
 > with `Visible` instead of clipping them with `Region`, so a control dragged over the visible page
 > cannot be reparented into a hidden one; **0.2.5** stops the snapshot from capturing `Visible` when
 > the control hides it (`UiTabPage`), so the page visibility stays out of the file. **UiKit 0.9.3**
-> fixes the `UiInput` caret after Backspace. **0.2.4** makes
+> fixes the `UiInput` caret after Backspace; **UiKit 0.9.4** makes the `UiInput` type in the game.
+> **0.2.4** makes
 > the toolbox use the tab
 > page that is on screen: a selection left inside another page (or on a nested tab control) no
 > longer makes the new control land there. **0.2.3** stops saving the colours a

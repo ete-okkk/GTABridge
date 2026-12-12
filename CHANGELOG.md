@@ -113,6 +113,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   file (the `GTABridge.VC` package already copied the whole output). Verified with the real
   `mimenu` form in a real window: `abcde` plus three Backspaces leaves `ab` with the caret at 2,
   and after `dotnet build -t:Deploy` the game folder received `Montserrat-Regular.ttf`.
+- **UiKit 0.9.4 — the input types inside the game.** `UiWindow` hosts the menu in a window that
+  never activates (`WS_EX_NOACTIVATE`) so Vice City does not pause, and Windows therefore sends
+  every key to the game window: the `UiInput` painted the caret and received the mouse but no
+  `WM_CHAR` arrived, which made the console field unusable in game. While the field is the editing
+  target (a click, not necessarily the WinForms focus, which a non-active window never gets), a
+  low-level keyboard hook translates the keys with the active layout and applies them to the
+  control: printable characters (Shift, Caps Lock, AltGr, dead keys), Backspace, Delete, arrows,
+  Home/End and Ctrl+V. The keys are forwarded, never swallowed, so the game and the mod's hotkeys
+  keep working; when the field's own window is in the foreground the hook does nothing, so a normal
+  WinForms application does not type twice. Verified with a menu over a second window of the same
+  process (the same process and thread layout the game has): `ab`, Shift+C, Left and Backspace
+  produce `abC`, `abxC` and `abC`; in a normal window the same keys produce `ab` once.
 - **GTABridge Designer 0.2.5 — the snapshot respects a hidden property.** `UiTabPage` hides
   `Visible` because the tab control owns it. `DesignerSnapshot` used to add `Visible` explicitly
   for every control, so with UiKit 0.9.2 a page switch was captured as an edit and written as

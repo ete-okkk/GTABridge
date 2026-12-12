@@ -12,7 +12,8 @@
 > properties and `UiLabel`; **0.9.1** fixes dropping controls on a `UiTabControl` and the saved
 > `SelectedIndex`; **0.9.2** hides the non-selected pages with `Visible`, so a drag cannot reparent
 > a control into a hidden page; **0.9.3** fixes the `UiInput` caret after Backspace and the SDK
-> `Deploy` carries the project's `Fonts` folder.
+> `Deploy` carries the project's `Fonts` folder; **0.9.4** makes the `UiInput` type in the game
+> (low-level hook while it is the editing target, without swallowing the keys).
 > **Phase 6 closed (2026-12-09):** **GTABridge Designer** (0.2.0), a 32-bit design host for
 > GTABridge forms. **D1.0-D1.20 done** (skeleton, project host, design surface, property grid, save
 > to `*.Designer.cs`, event wiring, editing, live preview, Studio/packaging integration, the

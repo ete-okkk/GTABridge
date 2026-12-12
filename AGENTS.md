@@ -232,6 +232,9 @@ and its methods call the binary's functions.
   after Backspace (the assignment had already clamped it, so the extra decrement left the last
   character to its right) and the SDK `Deploy` copies a plugin's `<output>\Fonts` to the game, so a
   private font that the Designer sees is not silently replaced by the fallback in the game.
+  **UiKit 0.9.4** makes the `UiInput` type in the game: the `WS_EX_NOACTIVATE` menu window never
+  receives `WM_CHAR`, so a low-level hook translates the keys and applies them to the field while
+  it is the editing target, without swallowing them (the game and the mod's hotkeys keep them).
   178 designer tests.
   **UiKit 0.6.0** (same day) fixes two things the real menu exposed: an empty `UiList` draws a muted
   `Sin elementos` outside the designer (the three rows of the canvas are a sample, not `Items`, so
