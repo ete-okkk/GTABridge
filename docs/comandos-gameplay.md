@@ -970,13 +970,23 @@ pestañas y clics sin cargar una partida.
 | `Density` | Multiplicador de densidad (0..3; 1 = normal). 0 corta la generación, pero no borra a los que ya están. |
 | `MaxPeds` | Tope de peds de ambiente (0..140, 25 por defecto). Es **pegajoso**: cargar partida no lo resetea. |
 | `MaxPedsInterior` | Tope dentro de interiores (40 por defecto). |
-| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Solo acepta tipos que el generador sabe crear. |
+| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Solo acepta los tipos que el generador sabe crear; `Cop` se rechaza porque revienta el motor (ver abajo). |
 | `Spawning` | `false` instala un detour en `CPopulation::AddToPopulation` (0x53BA80): no se genera ningún peatón a pie. Los que ya están siguen hasta `ClearAmbient()`. |
 | `Stats()` | Un escaneo del pool: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Instantánea y número de peds de ambiente (incluye los que van en coche). |
 | `ClearAmbient()` / `ClearAmbient(centro, radio)` | Borra peds de ambiente a pie con `CPopulation::RemovePed` (0x53B160), incluidos cadáveres. No toca al jugador, a los de misión, a los amigos del jugador ni a los que van dentro de un coche. |
 | `ApplyPersistent()` | Aplica los ajustes y se suscribe una vez a `InitGame`, `RestartGame` y `MissionEnd`: el juego resetea densidad y tipo forzado al cargar y al cerrar misión. |
 | `Reset()` | Vuelve a 1 / 25 / 40 / sin tipo forzado y enciende `Spawning`. |
+
+**`ForcedType` no cambia el modelo.** El motor aplica el tipo a la **clase** del ped, no al modelo
+que la zona ya eligió: `Emergency` y `Fireman` sí cambian la piel (5, médico, y 6, bombero), pero las
+bandas, `Criminal` y `Prostitute` solo cambian el tipo (comportamiento y reacción de la policía) y el
+ped sigue con la ropa del barrio, así que **visualmente no se nota**. **`Cop` está prohibido**:
+`CPopulation::AddPed` (0x53B600) le pasa el modelo a `CCopPed`, cuyo constructor espera un subtipo
+0..5; con el modelo de la zona el ped se queda con modelo -1 y `CWorld::Add` revienta (0x4BB5C0 ->
+0x4893D0). Para policías usa el nivel de búsqueda o `Ped.Create` con un modelo de policía. Que los
+peds nuevos nazcan ya con otra piel es el evento previo al spawn (Fase 9.4); mientras tanto, cámbialos
+con `Ped.SetModel` después de aparecer.
 
 **Zombis.** Cambiar el modelo es `Ped.SetModel`; ordenar que ataquen, `Ped.KillPlayer`. La piel debe
 estar cargada y conviene mantenerla con `KeepLoaded`:

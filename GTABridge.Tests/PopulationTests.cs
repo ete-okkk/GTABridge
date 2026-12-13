@@ -58,13 +58,16 @@ namespace GTABridge.Tests
         {
             Assert.True(Population.IsForceablePedType(PedType.CivMale));
             Assert.True(Population.IsForceablePedType(PedType.CivFemale));
-            Assert.True(Population.IsForceablePedType(PedType.Cop));
             for (int type = (int)PedType.Gang1; type <= (int)PedType.Gang9; type++)
                 Assert.True(Population.IsForceablePedType((PedType)type), "gang " + type);
             Assert.True(Population.IsForceablePedType(PedType.Emergency));
             Assert.True(Population.IsForceablePedType(PedType.Fireman));
             Assert.True(Population.IsForceablePedType(PedType.Criminal));
             Assert.True(Population.IsForceablePedType(PedType.Prostitute));
+
+            // 0x53B600 hands the model to CCopPed, whose constructor expects a subtype 0..5.
+            // Forcing Cop left the ped with model -1 and crashed CWorld::Add (0x4BB5C0).
+            Assert.False(Population.IsForceablePedType(PedType.Cop));
 
             Assert.False(Population.IsForceablePedType(PedType.Player1));
             Assert.False(Population.IsForceablePedType(PedType.Player2));

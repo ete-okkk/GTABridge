@@ -1216,8 +1216,20 @@ the model's components. Verified in game on 2026-12-04
   created by `CCarCtrl` through `AddPedInCar` and do not go through the hook; to empty the traffic
   too, lower `World.SetCarDensity` or remove the cars yourself. It is documented in §5.18 of
   `docs/en/comandos-gameplay.md`.
-- **Pending evidence:** the detour and the empty city for 5 minutes, after a save load and a mission
-  end, are tested in the 9.6 pass (log and `mimenu` *Population*).
+- **Trap confirmed by an AV (2026-12-13): `ForcedType = Cop` crashes the engine.** With
+  `AllRandomPedsThisType = COP` (6), `AddToPopulation` changes the ped **type** but not the model the
+  zone already picked (`WMORI`, 56). `CPopulation::AddPed` (0x53B600) hands it to `CCopPed`'s
+  constructor, which expects a subtype 0..5 and only calls `SetModelIndex` inside that range; with 56
+  the ped keeps `m_nModelIndex = -1` and the `CWorld::Add` inside `AddPed` ends in
+  `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0, `mov edx,[eax*4+0x92d4c8]` with `eax = -1`), which
+  reads `ms_modelInfoPtrs[-1]` and faults. Opcode 03DF would do the same. `ForcedType` now throws
+  `GameplayException` for `Cop`; `Emergency`/`Fireman` are safe because their constructor sets the
+  model (5 and 6), and the gangs/`Criminal`/`Prostitute` go through `CPed(type, model)`, so they keep
+  the model (no visible change).
+- **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
+  installed`, `gtabridge-2026-12-13_124027.log`) and the AV above is analysed from
+  `crash-20261213-124013`; the empty city for 5 minutes, after a save load and a mission end, and a
+  zombies/restore pass through the menu (`mimenu` *Population*) are still missing.
 
 ---
 ## 6. Validation

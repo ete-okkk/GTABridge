@@ -1410,9 +1410,16 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [x] Document that `Density`/`ForcedType` are reset by `CPopulation::Initialise` and
       `CMissionCleanup::Process`, while `MaxPeds` is sticky; `Density = 0` does not remove existing
       peds and `addCop` can still add cops. `PopulationTests` covers the clamping and the forceable
-      types (275 tests). In-game pass still pending.
-- [ ] In-game: confirm the `AddToPopulation` detour is installed and that no on-foot ambient ped
-      appears for 5 minutes, including after a load and after a mission.
+      types (275 tests).
+- [x] `ForcedType = Cop` rejected after the 2026-12-13 AV: `CPopulation::AddPed` (0x53B600) passes
+      the zone model to `CCopPed`, whose constructor expects a subtype 0..5, so the ped keeps
+      model -1 and `CWorld::Add` faults in `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0, the
+      minidump in `crash-20261213-124013`). The exception explains it and points at the wanted
+      level or `Ped.Create`; the `mimenu` dropdown no longer offers it.
+- [x] In-game: the `AddToPopulation` detour installs (`Population: AddToPopulation detour
+      installed`, `gtabridge-2026-12-13_124027.log`).
+- [ ] In-game: no on-foot ambient ped for 5 minutes with `Spawning = false`, including after a load
+      and after a mission.
 
 ### 13.5 Spawn lifecycle (9.4)
 
@@ -1430,9 +1437,13 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       sliders and steppers, *Forced type*, *No pedestrians (block + clear)*, *Zombies*, *Restore
       models*, *Clear*, *Reset*, *Refresh* and a live counts line. It runs every action through
       `InvokeInGame` and shows the result on the window thread.
+- [x] `mimenu` follow-up from the first pass: the *Forced type* dropdown is built from the same
+      array as the types (16 entries, no `Cop`); it used to show 8 labels, so `Gang 8` forced
+      `Prostitute`; every action logs an `INFO` line so the next in-game pass leaves evidence, and
+      *Zombies* now says "no ambient peds within 75 m" instead of a line ending in `0 failed`.
 - [x] `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`: `Population` section (5.18)
-      with the zombie and empty-city recipes, `Ped.SetModel`/`KillPlayer`, the traffic exception and
-      `ApplyPersistent`.
+      with the zombie and empty-city recipes, `Ped.SetModel`/`KillPlayer`, the traffic exception,
+      `ApplyPersistent` and the `ForcedType` limits (Cop rejected; gangs keep the model).
 - [ ] `docs/comandos-gameplay.md`: fix the §5.4 opcode table (`03DE`, `03DF`, `0503`, ...).
 - [x] `gen-api`, `api.json` and the web page regenerated; `CHANGELOG` updated.
 - [ ] Pass 1 (log): zombie horde + save/load, new spawns as zombies, no AV.

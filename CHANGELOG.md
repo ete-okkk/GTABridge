@@ -16,6 +16,23 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`Population.ForcedType = Cop` crashed the engine.** The setter wrote
+  `CPopulation.AllRandomPedsThisType = COP` (the same variable as `FORCE_RANDOM_PED_TYPE`), and
+  `CPopulation::AddToPopulation` then called `CPopulation::AddPed` (0x53B600) with the zone model
+  (`WMORI`, 56). `AddPed` hands it to `CCopPed`'s constructor, which expects a cop subtype 0..5 and
+  only calls `SetModelIndex` in that range, so the ped kept `m_nModelIndex = -1` and the
+  `CWorld::Add` inside `AddPed` faulted in `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0 reading
+  `ms_modelInfoPtrs[-1]`); the minidump is `crash-20261213-124013`. `ForcedType` now throws
+  `GameplayException` for `Cop` and explains the alternative (wanted level or `Ped.Create`), and
+  the `mimenu` dropdown no longer offers it. `Emergency`/`Fireman` stay (their constructor sets
+  model 5/6) and the gangs/`Criminal`/`Prostitute` stay (they change the type but keep the model).
+- **`mimenu` Population: the *Forced type* dropdown was out of sync with the types it applied.**
+  The designer listed 8 labels while the code had 16 types, so `Cop` (index 3) forced `Cop` (the
+  crash), `Gang 8` forced `Prostitute` and `Gang 9` forced `Gang 1`. The labels now come from the
+  same array as the types, with `Cop` removed, and the *Zombies* / *Restore* / *Apply* / *Clear* /
+  *Reset* / *No pedestrians* actions write an `INFO` line to the log so an in-game pass can be
+  checked afterwards. *Zombies* says "no ambient peds within 75 m" instead of a line ending in
+  `0 failed`.
 - **Generated `CEntity` virtual delegates marshaled `this` as a managed object.** The `vtable`
   entries emitted `public delegate void CEntity__SetModelIndex(CEntity thisArg, ...)` and invoked
   it with `this`. A class parameter is marshaled as the address of the **managed wrapper**, not

@@ -22,8 +22,13 @@ and its methods call the binary's functions.
   cops, `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.**
   **9.3 implemented** (`Population`: `AddToPopulation` detour for `Spawning`, `ClearAmbient` via
   `CPopulation::RemovePed`, `ApplyPersistent` on `InitGame`/`RestartGame`/`MissionEnd`, 275 tests);
-  its in-game pass, 9.4 (spawn events) and the 9.6 logs are still pending. **`mimenu` has a
-  Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*, *Restore*, live counts).
+  its first in-game pass confirmed the detour (`gtabridge-2026-12-13_124027.log`) and exposed two
+  bugs, both fixed: `ForcedType = Cop` crashed the engine (`CCopPed` expects a subtype 0..5, the ped
+  kept model -1 and `CWorld::Add` faulted; `crash-20261213-124013`) and is now rejected, and the
+  `mimenu` *Forced type* dropdown listed 8 labels while the code had 16 types (so `Gang 8` forced
+  `Prostitute`). The empty-city log, 9.4 (spawn events) and the rest of 9.6 are still pending.
+  **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
+  *Restore*, live counts) and logs every action at `INFO`.
 
 - **English translation (2026-12-07).** Every source comment and every XML/IntelliSense doc is in
   English. The site still publishes `/` (Spanish) and `/en/` (English) from the same sources: 30

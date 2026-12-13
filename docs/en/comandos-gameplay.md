@@ -967,13 +967,23 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 | `Density` | Density multiplier (0..3; 1 = normal). 0 stops generation but does not remove the peds already in the world. |
 | `MaxPeds` | Cap for ambient peds (0..140, 25 by default). It is **sticky**: loading a save does not reset it. |
 | `MaxPedsInterior` | Cap inside interiors (40 by default). |
-| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). Only the types the spawner can create are accepted. |
+| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). Only the types the spawner can create are accepted; `Cop` is rejected because it crashes the engine (see below). |
 | `Spawning` | `false` installs a detour on `CPopulation::AddToPopulation` (0x53BA80): no on-foot ped is generated. The ones already there stay until `ClearAmbient()`. |
 | `Stats()` | One pool scan: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Snapshot and number of ambient peds (including the ones inside vehicles). |
 | `ClearAmbient()` / `ClearAmbient(center, radius)` | Removes on-foot ambient peds with `CPopulation::RemovePed` (0x53B160), corpses included. It never touches the player, mission peds, player friends or peds inside a vehicle. |
 | `ApplyPersistent()` | Applies the settings and subscribes once to `InitGame`, `RestartGame` and `MissionEnd`: the game resets density and the forced type on a load and at the end of a mission. |
 | `Reset()` | Back to 1 / 25 / 40 / no forced type and turns `Spawning` on. |
+
+**`ForcedType` does not change the model.** The engine applies the type to the ped **class**, not
+to the model the zone already picked: `Emergency` and `Fireman` do change the skin (5, medic, and
+6, fireman), but the gangs, `Criminal` and `Prostitute` only change the type (behaviour and how
+the police reacts) and the ped keeps the neighbourhood clothes, so **there is no visible change**.
+**`Cop` is rejected**: `CPopulation::AddPed` (0x53B600) hands the model to `CCopPed`, whose
+constructor expects a subtype 0..5; with the zone model the ped is left with model -1 and
+`CWorld::Add` crashes (0x4BB5C0 -> 0x4893D0). For cops use the wanted level or `Ped.Create` with
+a cop model. Making new peds spawn with another skin is the pre-spawn event (Phase 9.4); meanwhile,
+swap them with `Ped.SetModel` after they appear.
 
 **Zombies.** Changing the model is `Ped.SetModel`; making them attack is `Ped.KillPlayer`. The skin
 must be loaded, and keeping it with `KeepLoaded` avoids a failed swap between spawns:
