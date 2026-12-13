@@ -1216,20 +1216,23 @@ the model's components. Verified in game on 2026-12-04
   created by `CCarCtrl` through `AddPedInCar` and do not go through the hook; to empty the traffic
   too, lower `World.SetCarDensity` or remove the cars yourself. It is documented in §5.18 of
   `docs/en/comandos-gameplay.md`.
-- **Trap confirmed by an AV (2026-12-13): `ForcedType = Cop` crashes the engine.** With
-  `AllRandomPedsThisType = COP` (6), `AddToPopulation` changes the ped **type** but not the model the
-  zone already picked (`WMORI`, 56). `CPopulation::AddPed` (0x53B600) hands it to `CCopPed`'s
-  constructor, which expects a subtype 0..5 and only calls `SetModelIndex` inside that range; with 56
-  the ped keeps `m_nModelIndex = -1` and the `CWorld::Add` inside `AddPed` ends in
-  `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0, `mov edx,[eax*4+0x92d4c8]` with `eax = -1`), which
-  reads `ms_modelInfoPtrs[-1]` and faults. Opcode 03DF would do the same. `ForcedType` now throws
-  `GameplayException` for `Cop`; `Emergency`/`Fireman` are safe because their constructor sets the
-  model (5 and 6), and the gangs/`Criminal`/`Prostitute` go through `CPed(type, model)`, so they keep
-  the model (no visible change).
+- **Trap confirmed by two AVs (2026-12-13): the types that switch the model cannot be forced.**
+  `AllRandomPedsThisType` replaces the **type** that `AddToPopulation` hands to `AddPed`, but not the
+  **model** the zone already picked. With `Cop` (6), `CPopulation::AddPed` (0x53B600) hands the model
+  (WMORI, 56) to `CCopPed`'s constructor, which expects a subtype 0..5 and only calls `SetModelIndex`
+  inside that range; the ped keeps `m_nModelIndex = -1` and the `CWorld::Add` inside `AddPed` faults
+  in `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0, `ms_modelInfoPtrs[-1]`; dump
+  `crash-20261213-124013`). With `Emergency`/`Fireman` the constructor switches to model 5/6, which
+  the population never requested from streaming, and `CPed::SetModelIndex` (0x50D900 -> 0x407890)
+  builds the clump from a null pointer (`0x640D0B` reading `[0+8]`; dump `crash-20261213-131942`).
+  Opcode 03DF would do the same. `ForcedType` therefore only accepts `CivMale`, `CivFemale`,
+  `Gang1..9`, `Criminal` and `Prostitute`: they go through `CPed(type, model)` and keep the model, so
+  the only ways to change the skin are the pre-spawn hook (9.4) or `Ped.SetModel` with the model
+  loaded.
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
-  installed`, `gtabridge-2026-12-13_124027.log`) and the AV above is analysed from
-  `crash-20261213-124013`; the empty city for 5 minutes, after a save load and a mission end, and a
-  zombies/restore pass through the menu (`mimenu` *Population*) are still missing.
+  installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
+  5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu
+  (`mimenu` *Population*) are still missing.
 
 ---
 ## 6. Validation

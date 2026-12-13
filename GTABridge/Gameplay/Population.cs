@@ -204,13 +204,15 @@ namespace GTABridge.Gameplay
         /// and only affects peds generated after it is set.
         ///
         /// <para>
-        /// The engine applies it to the ped class, not to the model. <c>Emergency</c> and
-        /// <c>Fireman</c> also switch the model (5, medic and 6, fireman), but the gang,
-        /// criminal and prostitute types keep the model of the zone and only change the type
-        /// (behaviour and how the police reacts). <c>Cop</c> is rejected: the <c>CCopPed</c>
-        /// constructor expects a cop subtype (0 to 5), not the model the population picked, so
-        /// the ped is left without a model and <c>CWorld::Add</c> crashes (0x4BB5C0 ->
-        /// 0x4893D0). Use the wanted level or <c>Ped.Create</c> with a cop model instead.
+        /// The engine applies it to the ped class, not to the model. The gang, criminal and
+        /// prostitute types keep the model of the zone and only change the type (behaviour and
+        /// how the police reacts), so the peds look the same. The types that switch to a model
+        /// the population did not stream cannot be forced: <c>Emergency</c> and <c>Fireman</c>
+        /// make <c>CPed::SetModelIndex</c> build model 5 or 6 when its clump is not loaded and
+        /// dereference a null pointer (0x640D0B), and <c>Cop</c> leaves the ped with model -1
+        /// because the <c>CCopPed</c> constructor expects a subtype 0 to 5 instead of the model
+        /// (0x4BB5C0). Use the wanted level, <c>Ped.Create</c> or <c>Ped.SetModel</c> with the
+        /// model loaded instead.
         /// </para>
         /// </summary>
         public static PedType? ForcedType
@@ -234,14 +236,21 @@ namespace GTABridge.Gameplay
                         "-1 and CWorld::Add\n        crashes (0x4BB5C0). Use " +
                         "World.SetWantedLevel(...) or Ped.Create with a cop model.");
 
+                if (value == PedType.Emergency || value == PedType.Fireman)
+                    throw new GameplayException(
+                        "Population.ForcedType: Emergency and Fireman cannot be forced by the " +
+                        "ambient\n        spawner. Their constructor switches the ped to model 5 " +
+                        "(medic) or 6 (fireman),\n        which the population did not stream; " +
+                        "CPed::SetModelIndex then builds the\n        clump from a null model " +
+                        "and crashes (0x640D0B). Load that model and use\n        Ped.SetModel, " +
+                        "or Ped.Create.");
+
                 if (value.HasValue && !IsForceablePedType(value.Value))
                     throw new GameplayException(
                         "Population.ForcedType: '" + value.Value + "' cannot be spawned by the " +
                         "ambient population.\n" +
-                        "        Use CivMale, CivFemale, Gang1..Gang9, Emergency, Fireman, " +
-                        "Criminal or Prostitute, or null for the normal mix.\n" +
-                        "        Emergency and Fireman also change the model; the gang and " +
-                        "criminal types keep the model of the zone.");
+                        "        Use CivMale, CivFemale, Gang1..Gang9, Criminal or Prostitute, " +
+                        "or null for the normal mix.");
 
                 _forcedType = value.HasValue ? (int)value.Value : NoForcedType;
                 _customForcedType = true;
@@ -627,16 +636,17 @@ namespace GTABridge.Gameplay
                 case PedType.Gang7:
                 case PedType.Gang8:
                 case PedType.Gang9:
-                case PedType.Emergency:
-                case PedType.Fireman:
                 case PedType.Criminal:
                 case PedType.Prostitute:
                     return true;
                 default:
-                    // Cop is out on purpose: CPopulation::AddPed (0x53B600) sends the model to
-                    // CCopPed, whose constructor expects a subtype 0..5; any other value leaves
-                    // the ped with model -1 and the next CWorld::Add crashes. Special and the
-                    // unused types fall into AddPed's default branch and drop the spawn.
+                    // Cop, Emergency and Fireman are out on purpose: they are the only types
+                    // whose CPopulation::AddPed branch (0x53B600) does not keep the model the
+                    // population streamed. CCopPed takes a subtype 0..5 instead of the model
+                    // (ped ends with model -1, AV in CWorld::Add, 0x4BB5C0), and the
+                    // Emergency/Fireman constructor switches to model 5/6, whose clump is not
+                    // loaded (AV in CPed::SetModelIndex, 0x640D0B). Special and the unused
+                    // types fall into AddPed's default branch and drop the spawn.
                     return false;
             }
         }

@@ -1411,11 +1411,14 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       `CMissionCleanup::Process`, while `MaxPeds` is sticky; `Density = 0` does not remove existing
       peds and `addCop` can still add cops. `PopulationTests` covers the clamping and the forceable
       types (275 tests).
-- [x] `ForcedType = Cop` rejected after the 2026-12-13 AV: `CPopulation::AddPed` (0x53B600) passes
-      the zone model to `CCopPed`, whose constructor expects a subtype 0..5, so the ped keeps
-      model -1 and `CWorld::Add` faults in `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0, the
-      minidump in `crash-20261213-124013`). The exception explains it and points at the wanted
-      level or `Ped.Create`; the `mimenu` dropdown no longer offers it.
+- [x] `ForcedType` limited to the types that keep the zone model (`CivMale`, `CivFemale`,
+      `Gang1..9`, `Criminal`, `Prostitute`) after two AVs on 2026-12-13: `Cop` makes
+      `CPopulation::AddPed` (0x53B600) hand the zone model to `CCopPed`, which expects a subtype
+      0..5, so the ped keeps model -1 and `CWorld::Add` faults in `CEntity::GetBoundRect`
+      (`crash-20261213-124013`); `Emergency`/`Fireman` switch to model 5/6, which the population
+      did not stream, and `CPed::SetModelIndex` faults on the null clump
+      (`crash-20261213-131942`). The exceptions explain it and point at `Ped.Create`/`Ped.SetModel`,
+      and the `mimenu` dropdown no longer offers them.
 - [x] In-game: the `AddToPopulation` detour installs (`Population: AddToPopulation detour
       installed`, `gtabridge-2026-12-13_124027.log`).
 - [ ] In-game: no on-foot ambient ped for 5 minutes with `Spawning = false`, including after a load
@@ -1438,9 +1441,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       models*, *Clear*, *Reset*, *Refresh* and a live counts line. It runs every action through
       `InvokeInGame` and shows the result on the window thread.
 - [x] `mimenu` follow-up from the first pass: the *Forced type* dropdown is built from the same
-      array as the types (16 entries, no `Cop`); it used to show 8 labels, so `Gang 8` forced
-      `Prostitute`; every action logs an `INFO` line so the next in-game pass leaves evidence, and
-      *Zombies* now says "no ambient peds within 75 m" instead of a line ending in `0 failed`.
+      array as the types (14 entries) and only lists the types that keep the zone model; it used to
+      show 8 labels, so `Gang 8` forced `Prostitute`. Every action logs an `INFO` line so the next
+      in-game pass leaves evidence, and *Zombies* now says "no ambient peds within 75 m" instead of
+      a line ending in `0 failed`.
 - [x] `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`: `Population` section (5.18)
       with the zombie and empty-city recipes, `Ped.SetModel`/`KillPlayer`, the traffic exception,
       `ApplyPersistent` and the `ForcedType` limits (Cop rejected; gangs keep the model).

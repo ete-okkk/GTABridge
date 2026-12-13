@@ -22,10 +22,13 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   (`WMORI`, 56). `AddPed` hands it to `CCopPed`'s constructor, which expects a cop subtype 0..5 and
   only calls `SetModelIndex` in that range, so the ped kept `m_nModelIndex = -1` and the
   `CWorld::Add` inside `AddPed` faulted in `CEntity::GetBoundRect` (0x4BB5C0 -> 0x4893D0 reading
-  `ms_modelInfoPtrs[-1]`); the minidump is `crash-20261213-124013`. `ForcedType` now throws
-  `GameplayException` for `Cop` and explains the alternative (wanted level or `Ped.Create`), and
-  the `mimenu` dropdown no longer offers it. `Emergency`/`Fireman` stay (their constructor sets
-  model 5/6) and the gangs/`Criminal`/`Prostitute` stay (they change the type but keep the model).
+  `ms_modelInfoPtrs[-1]`); the minidump is `crash-20261213-124013`. **`Emergency` and `Fireman` had
+  the same problem for another reason**: their constructor switches the ped to model 5 (medic) or 6
+  (fireman), which the population never streamed, so `CPed::SetModelIndex` built the clump from a
+  null pointer and faulted at `0x640D0B` (minidump `crash-20261213-131942`). `ForcedType` now only
+  accepts `CivMale`, `CivFemale`, `Gang1..9`, `Criminal` and `Prostitute` (they go through
+  `CPed(type, model)` and keep the zone model), and the exception explains the alternatives
+  (`Ped.Create` or `Ped.SetModel` with the model loaded). The `mimenu` dropdown lists only those.
 - **`mimenu` Population: the *Forced type* dropdown was out of sync with the types it applied.**
   The designer listed 8 labels while the code had 16 types, so `Cop` (index 3) forced `Cop` (the
   crash), `Gang 8` forced `Prostitute` and `Gang 9` forced `Gang 1`. The labels now come from the

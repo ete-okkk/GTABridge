@@ -686,12 +686,12 @@ the gap found in the 2026-12-13 review of the easy layer.
   `InitGame`, `RestartGame` and `MissionEnd` so the settings survive a load and the end of a
   mission; `MaxPeds` is the sticky lever for "no peds" because `Initialise` does not reset it.
   If the detour cannot be installed it falls back to `MaxPeds = 0` + `Density = 0` and logs why.
-  `ForcedType` keeps the engine semantics: `Emergency`/`Fireman` change the model (5/6), the
-  gangs/`Criminal`/`Prostitute` only change the type, and `Cop` is rejected because
-  `CPopulation::AddPed` gives the model to `CCopPed`, which expects a subtype 0..5 and otherwise
-  leaves the ped with model -1 (AV in `CWorld::Add`, verified 2026-12-13). The in-game pass
-  confirmed that the detour installs; the empty-city run is still pending. A real pre-spawn model
-  swap belongs to 9.4.
+  `ForcedType` keeps the engine semantics: the gangs/`Criminal`/`Prostitute` only change the type
+  and keep the zone model, and `Cop`, `Emergency` and `Fireman` are rejected because
+  `CPopulation::AddPed` either hands the model to `CCopPed` (subtype 0..5, ped with model -1 and AV
+  in `CWorld::Add`) or switches to model 5/6, which the population did not stream (AV in
+  `CPed::SetModelIndex`); both were verified on 2026-12-13. The in-game pass confirmed that the
+  detour installs; the empty-city run is still pending. A real pre-spawn model swap belongs to 9.4.
 - **9.4 - spawn lifecycle.** `Population.PedSpawning` (pre, can replace model/type) and
   `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
   `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`

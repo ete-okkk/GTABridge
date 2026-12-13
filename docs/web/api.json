@@ -146541,7 +146541,7 @@
      "accessors": "get; set;",
      "sig": "public static PedType? ForcedType { get; set; }",
      "isStatic": true,
-     "summary": "Type the engine gives to ambient peds, or null for the normal mix. It is the same variable as FORCE_RANDOM_PED_TYPE ( CPopulation.AllRandomPedsThisType ) and only affects peds generated after it is set. The engine applies it to the ped class, not to the model. Emergency and Fireman also switch the model (5, medic and 6, fireman), but the gang, criminal and prostitute types keep the model of the zone and only change the type (behaviour and how the police reacts). Cop is rejected: the CCopPed constructor expects a cop subtype (0 to 5), not the model the population picked, so the ped is left without a model and CWorld::Add crashes (0x4BB5C0 -> 0x4893D0). Use the wanted level or Ped.Create with a cop model instead.",
+     "summary": "Type the engine gives to ambient peds, or null for the normal mix. It is the same variable as FORCE_RANDOM_PED_TYPE ( CPopulation.AllRandomPedsThisType ) and only affects peds generated after it is set. The engine applies it to the ped class, not to the model. The gang, criminal and prostitute types keep the model of the zone and only change the type (behaviour and how the police reacts), so the peds look the same. The types that switch to a model the population did not stream cannot be forced: Emergency and Fireman make CPed::SetModelIndex build model 5 or 6 when its clump is not loaded and dereference a null pointer (0x640D0B), and Cop leaves the ped with model -1 because the CCopPed constructor expects a subtype 0 to 5 instead of the model (0x4BB5C0). Use the wanted level, Ped.Create or Ped.SetModel with the model loaded instead.",
      "valueDoc": "",
      "note": ""
     },
