@@ -12,6 +12,15 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
+- **Phase 10 started (2026-12-13).** **10.1, common entity model and queries, implemented:**
+  `Entity`/`EntityKind` (`Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`,
+  `AsPed/AsCar/AsObject`), `World.TryGetPed/Car/Object`, `TryGetEntity`,
+  `Count(EntityKind)`/`Count<T>`, `Nearest*` and `Peds/Cars/ObjectsInSphere`, plus `Car` and
+  `MapObject` `TryFromHandle/Count/All/ForEach/InSphere` and `MapObject.Model`. `IEntity` is
+  deliberately out (casting these structs to an interface boxes them); `EntityKind` + `As*` is the
+  allocation-free equivalent. The in-game pass is pending; 285 tests. Sub-milestones 10.2-10.8 are
+  planned (`PLAN.md` §2.10, `TASKS.md` §14).
+
 - **Phase 9 started (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,
   `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence),

@@ -761,9 +761,11 @@ are the documented exception.
 
 **Milestones:**
 
-- **10.1 - common entity model.** `Entity`/`IEntity` (`Handle`, `Exists`, `Position`, `Model`,
-  `Heading`, `Delete`, `IsOnScreen`), `World.TryGetPed/Car/Object`, `Ped.TryFromHandle` and
-  `World.Count`.
+- **10.1 - common entity model.** `Entity` (`Kind`, `Handle`, `Exists`, `Position`, `Model`,
+  `Heading`, `Delete`, `IsOnScreen`, `AsPed/AsCar/AsObject`), `EntityKind`, `World.TryGetPed/Car/
+  Object`, `World.TryGetEntity`, `World.Count`, `World.Nearest*`, `World.*InSphere` and
+  `Ped`/`Car`/`MapObject.TryFromHandle`. `IEntity` is deliberately out (casting the structs to an
+  interface boxes them; `EntityKind` + `As*` is the allocation-free equivalent).
 - **10.2 - ped state.** Getters for the flags that today are write-only (`IsFrozen`, `IsVisible`,
   `IsBleeding`, `IsCrouched`, `IsRunning`, `StaysInSamePlace`, `IsNeverTargeted`,
   `IsOnlyDamagedByPlayer`, `CanBeShotInVehicle`, `DrownsInWater`, `CantBeDraggedOut`,
@@ -785,6 +787,10 @@ are the documented exception.
 - **10.8 - quality and docs.** Allocation audit and tests, staleness tests over save/load,
   `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
   demo in `mimenu`.
+
+**Status (2026-12-13):** **10.1 implemented** in the tree (entity model, `TryGet*`, `Count`,
+`Nearest*`, `*InSphere`, plus the `Car`/`MapObject` query trio and `MapObject.Model`); its in-game
+pass is pending. 10.2-10.8 are planned. 285 tests.
 
 **Acceptance criteria:**
 

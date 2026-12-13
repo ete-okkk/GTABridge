@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
 {
+    /// <summary>Visits a live map object. Return <c>false</c> to stop the scan early.</summary>
+    public delegate bool MapObjectVisitor(MapObject mapObject);
+
     /// <summary>
     /// A dynamic map object. It is the task-oriented counterpart of <see cref="CObject"/>
     /// (Sanny calls these "objects"). Like <see cref="Ped.Create(Model, CVector, float)"/> and
@@ -24,6 +28,12 @@ namespace GTABridge.Gameplay
             Raw = raw;
             Handle = handle;
             _bound = true;
+        }
+
+        /// <summary>True when the value came from a constructor or a factory (not <c>default</c>).</summary>
+        internal bool IsBound
+        {
+            get { return _bound; }
         }
 
         /// <summary>True while the object still exists in the pool.</summary>
@@ -84,6 +94,23 @@ namespace GTABridge.Gameplay
                     ScriptCall.Call(ScriptCommands.SET_OBJECT_HEADING, Handle, value);
                 else
                     Raw.Placement.SetHeading(value * (float)System.Math.PI / 180f);
+            }
+        }
+
+        /// <summary>
+        /// Model the object is using, or an invalid model when the handle is stale. It reads the
+        /// engine field directly (objects have no <c>SET_OBJECT_MODEL</c>: change the model by
+        /// creating the object again).
+        /// </summary>
+        public Model Model
+        {
+            get
+            {
+                if (!Exists || Raw == null)
+                    return default(Model);
+
+                int id = Raw.ModelIndex;
+                return id >= 0 && CModelInfo.GetModelInfo(id) != null ? Model.FromId(id) : default(Model);
             }
         }
 
@@ -159,6 +186,123 @@ namespace GTABridge.Gameplay
             if (raw == null || !raw.IsValid)
                 return default(MapObject);
             return new MapObject(raw, GameplayRuntime.HandleFor(raw));
+        }
+
+        /// <summary>Wraps a handle and reports whether it still points to a live object.</summary>
+        public static bool TryFromHandle(int handle, out MapObject mapObject)
+        {
+            mapObject = FromHandle(handle);
+            return mapObject.Exists;
+        }
+
+        /// <summary>
+        /// Live objects in the pool. It scans every slot, so use it for a one-off query and not
+        /// every frame; <see cref="ForEach"/> and <see cref="InSphere"/> are the per-frame forms.
+        /// </summary>
+        public static int Count
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                CPool pool = CPools.ObjectPool;
+                return pool == null ? 0 : (int)pool.GetNoOfUsedSpaces();
+            }
+        }
+
+        /// <summary>
+        /// A snapshot of every live object. It allocates one array per call: use it for a one-off
+        /// query (a command, an event), not every frame.
+        /// </summary>
+        public static MapObject[] All()
+        {
+            GameplayRuntime.EnsureGameThread();
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return Array.Empty<MapObject>();
+
+            var result = new List<MapObject>(pool.m_nSize);
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CObject raw = new CObject(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                result.Add(From(raw));
+            }
+
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Scans the pool and calls <paramref name="visitor"/> for each live object until it
+        /// returns <c>false</c>. It does not allocate per object; the visitor is the only delegate.
+        /// Returns how many objects were visited.
+        /// </summary>
+        public static int ForEach(MapObjectVisitor visitor)
+        {
+            if (visitor == null)
+                throw new ArgumentNullException(nameof(visitor));
+
+            GameplayRuntime.EnsureGameThread();
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return 0;
+
+            int visited = 0;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CObject raw = new CObject(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                visited++;
+                if (!visitor(From(raw)))
+                    break;
+            }
+
+            return visited;
+        }
+
+        /// <summary>
+        /// Live objects within <paramref name="radius"/> of <paramref name="center"/>. It
+        /// allocates one array per call.
+        /// </summary>
+        public static MapObject[] InSphere(CVector center, float radius)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return Array.Empty<MapObject>();
+
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return Array.Empty<MapObject>();
+
+            var result = new List<MapObject>();
+            float radiusSquared = radius * radius;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CObject raw = new CObject(pointer);
+                if (!raw.IsValid)
+                    continue;
+                if (World.DistanceSquared(raw.Placement.pos, center) > radiusSquared)
+                    continue;
+
+                result.Add(From(raw));
+            }
+
+            return result.ToArray();
         }
 
         /// <summary>Moves the object.</summary>

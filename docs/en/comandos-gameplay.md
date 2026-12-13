@@ -1058,6 +1058,49 @@ Population.ApplyPersistent();   // still empty after loading a save
 `MaxPeds = 0` is the sticky cap. `Population` does not create peds: for one specific ped use
 `Ped.Create`.
 
+### 5.19 `Entity` and world queries
+
+`Entity` is the common shape of a ped, a car or an object when the mod does not care which one it
+is. It stores `Kind` (`Ped`, `Car`, `Object`) plus the handle and every property dispatches to the
+matching wrapper, so there is no duplicated native code:
+
+```csharp
+Entity entity = Entity.FromPed(ped);
+if (entity.Exists)
+{
+    entity.Position = spawn;
+    entity.Heading = 90f;    // degrees, like the rest of the layer
+    entity.Delete();
+}
+```
+
+| Member | What it does |
+|---|---|
+| `Kind` / `Handle` / `IsValid` | Family, SCM handle and whether the value is bound (a `default` is not). |
+| `Exists` | Re-reads the pool; a stale handle does not crash. |
+| `Position` / `Heading` | Get/set; `Heading` in **degrees** (Sanny convention). |
+| `Model` | Read-only; to change the skin, `entity.AsPed().Model = ...`. |
+| `IsOnScreen` | Camera, through the opcode of the type. |
+| `Delete()` | Deletes with the opcode of the type; a stale handle is a no-op. |
+| `AsPed()` / `AsCar()` / `AsObject()` | The concrete wrapper; a kind mismatch throws a `GameplayException` with the fix. |
+| `FromPed` / `FromCar` / `FromObject` | Builds the entity; a `default` wrapper gives an invalid entity (no memory is touched). |
+
+The queries are split between the type and `World`, with the same semantics:
+
+| Call | Result |
+|---|---|
+| `World.TryGetPed/Car/Object(handle, out ...)` | The wrapper, or `false` when the handle is stale. |
+| `World.TryGetEntity(handle, out Entity)` | Tries ped, car and object (the handles are separate spaces). `TryGetEntity(handle, kind, out ...)` when the family is known. |
+| `World.Count(EntityKind)` / `World.Count<Ped>()` | Live entities of one family; `Count<T>` rejects any other type with the fix. |
+| `World.PedsInSphere` / `CarsInSphere` / `ObjectsInSphere` | Shorthands for `Ped.InSphere`, `Car.InSphere` and `MapObject.InSphere`. |
+| `World.NearestPed/Car/Object(pos, maxDistance, predicate)` | The closest one; scans with `ForEach` (no array). |
+| `Ped.All/ForEach/InSphere`, `Car.All/ForEach/InSphere`, `MapObject.All/ForEach/InSphere` | Snapshot (allocates an array), per-entity allocation-free scan and sphere. |
+
+`All()` and `InSphere()` allocate one array per call: use them in a command or an event, not every
+frame. `ForEach` takes a visitor (`PedVisitor`, `CarVisitor`, `MapObjectVisitor`) that returns
+`false` to stop. `Nearest*` allocates only the condition delegate (or none when `null`).
+`Car.InSphere` skips health-0 cars by default (`skipWrecked`), like `World.RandomCarInSphere`.
+
 ## 6. Moving from Sanny/CLEO to this layer
 
 | In Sanny | Here |

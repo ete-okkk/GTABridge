@@ -367,6 +367,235 @@ namespace GTABridge.Gameplay
             return chosen == null ? default(MapObject) : MapObject.From(chosen);
         }
 
+        /// <summary>
+        /// Resolves an SCM handle to a ped, a vehicle or an object, in that order, and reports
+        /// whether it points to a live entity. The handle spaces are separate, so a ped and a
+        /// car can share the number: the first family that matches wins, which is why
+        /// <see cref="TryGetEntity(int, EntityKind, out Entity)"/> also exists.
+        /// </summary>
+        public static bool TryGetEntity(int handle, out Entity entity)
+        {
+            Ped ped;
+            if (Ped.TryFromHandle(handle, out ped))
+            {
+                entity = Entity.FromPed(ped);
+                return true;
+            }
+
+            Car car;
+            if (Car.TryFromHandle(handle, out car))
+            {
+                entity = Entity.FromCar(car);
+                return true;
+            }
+
+            MapObject mapObject;
+            if (MapObject.TryFromHandle(handle, out mapObject))
+            {
+                entity = Entity.FromObject(mapObject);
+                return true;
+            }
+
+            entity = default(Entity);
+            return false;
+        }
+
+        /// <summary>Resolves an SCM handle when the caller already knows the family.</summary>
+        public static bool TryGetEntity(int handle, EntityKind kind, out Entity entity)
+        {
+            switch (kind)
+            {
+                case EntityKind.Ped:
+                    Ped ped;
+                    if (Ped.TryFromHandle(handle, out ped))
+                    {
+                        entity = Entity.FromPed(ped);
+                        return true;
+                    }
+                    break;
+
+                case EntityKind.Car:
+                    Car car;
+                    if (Car.TryFromHandle(handle, out car))
+                    {
+                        entity = Entity.FromCar(car);
+                        return true;
+                    }
+                    break;
+
+                case EntityKind.Object:
+                    MapObject mapObject;
+                    if (MapObject.TryFromHandle(handle, out mapObject))
+                    {
+                        entity = Entity.FromObject(mapObject);
+                        return true;
+                    }
+                    break;
+            }
+
+            entity = default(Entity);
+            return false;
+        }
+
+        /// <summary>Wraps a ped handle; false when it is stale.</summary>
+        public static bool TryGetPed(int handle, out Ped ped)
+        {
+            return Ped.TryFromHandle(handle, out ped);
+        }
+
+        /// <summary>Wraps a vehicle handle; false when it is stale.</summary>
+        public static bool TryGetCar(int handle, out Car car)
+        {
+            return Car.TryFromHandle(handle, out car);
+        }
+
+        /// <summary>Wraps a map-object handle; false when it is stale.</summary>
+        public static bool TryGetObject(int handle, out MapObject mapObject)
+        {
+            return MapObject.TryFromHandle(handle, out mapObject);
+        }
+
+        /// <summary>Live entities of one family.</summary>
+        public static int Count(EntityKind kind)
+        {
+            switch (kind)
+            {
+                case EntityKind.Ped: return Ped.Count;
+                case EntityKind.Car: return Car.Count;
+                case EntityKind.Object: return MapObject.Count;
+                default: return 0;
+            }
+        }
+
+        /// <summary>
+        /// Live entities of one family by type: <c>World.Count&lt;Ped&gt;()</c>. It rejects any
+        /// other type with a <see cref="GameplayException"/> (there is no reflection here: every
+        /// branch is a direct call).
+        /// </summary>
+        public static int Count<T>() where T : struct
+        {
+            if (typeof(T) == typeof(Ped))
+                return Ped.Count;
+            if (typeof(T) == typeof(Car))
+                return Car.Count;
+            if (typeof(T) == typeof(MapObject))
+                return MapObject.Count;
+
+            throw new GameplayException(
+                "World.Count<T>: T must be Ped, Car or MapObject.\n" +
+                "        Use World.Count(EntityKind.Ped/Car/Object) for a runtime value.");
+        }
+
+        /// <summary>Peds within a sphere (same as <see cref="Ped.InSphere"/>).</summary>
+        public static Ped[] PedsInSphere(CVector center, float radius, bool skipDead = true,
+            bool skipPlayer = true)
+        {
+            return Ped.InSphere(center, radius, skipDead, skipPlayer);
+        }
+
+        /// <summary>Vehicles within a sphere (same as <see cref="Car.InSphere"/>).</summary>
+        public static Car[] CarsInSphere(CVector center, float radius, bool skipWrecked = true)
+        {
+            return Car.InSphere(center, radius, skipWrecked);
+        }
+
+        /// <summary>Map objects within a sphere (same as <see cref="MapObject.InSphere"/>).</summary>
+        public static MapObject[] ObjectsInSphere(CVector center, float radius)
+        {
+            return MapObject.InSphere(center, radius);
+        }
+
+        /// <summary>
+        /// Nearest live ped to <paramref name="position"/> within <paramref name="maxDistance"/>,
+        /// or an invalid handle. <paramref name="predicate"/> filters while scanning. It uses
+        /// <see cref="Ped.ForEach"/>, so it does not allocate an array.
+        /// </summary>
+        public static Ped NearestPed(CVector position, float maxDistance,
+            Func<Ped, bool> predicate = null)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (maxDistance <= 0f)
+                return default(Ped);
+
+            float best = maxDistance * maxDistance;
+            CPed chosen = null;
+            Ped.ForEach(delegate(Ped ped)
+            {
+                if (predicate != null && !predicate(ped))
+                    return true;
+                if (!ped.Exists)
+                    return true;
+
+                float distance = DistanceSquared(ped.Raw.Placement.pos, position);
+                if (distance > best)
+                    return true;
+
+                best = distance;
+                chosen = ped.Raw;
+                return true;
+            });
+
+            return chosen == null ? default(Ped) : Ped.From(chosen);
+        }
+
+        /// <summary>Nearest live vehicle within a distance, or an invalid handle.</summary>
+        public static Car NearestCar(CVector position, float maxDistance,
+            Func<Car, bool> predicate = null)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (maxDistance <= 0f)
+                return default(Car);
+
+            float best = maxDistance * maxDistance;
+            CVehicle chosen = null;
+            Car.ForEach(delegate(Car car)
+            {
+                if (predicate != null && !predicate(car))
+                    return true;
+                if (!car.Exists)
+                    return true;
+
+                float distance = DistanceSquared(car.Raw.Placement.pos, position);
+                if (distance > best)
+                    return true;
+
+                best = distance;
+                chosen = car.Raw;
+                return true;
+            });
+
+            return chosen == null ? default(Car) : Car.From(chosen);
+        }
+
+        /// <summary>Nearest live map object within a distance, or an invalid handle.</summary>
+        public static MapObject NearestObject(CVector position, float maxDistance,
+            Func<MapObject, bool> predicate = null)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (maxDistance <= 0f)
+                return default(MapObject);
+
+            float best = maxDistance * maxDistance;
+            CObject chosen = null;
+            MapObject.ForEach(delegate(MapObject mapObject)
+            {
+                if (predicate != null && !predicate(mapObject))
+                    return true;
+                if (!mapObject.Exists)
+                    return true;
+
+                float distance = DistanceSquared(mapObject.Raw.Placement.pos, position);
+                if (distance > best)
+                    return true;
+
+                best = distance;
+                chosen = mapObject.Raw;
+                return true;
+            });
+
+            return chosen == null ? default(MapObject) : MapObject.From(chosen);
+        }
+
         internal static float DistanceSquared(CVector a, CVector b)
         {
             float x = a.X - b.X;

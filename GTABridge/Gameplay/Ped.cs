@@ -87,6 +87,12 @@ namespace GTABridge.Gameplay
             _bound = true;
         }
 
+        /// <summary>True when the value came from a constructor or a factory (not <c>default</c>).</summary>
+        internal bool IsBound
+        {
+            get { return _bound; }
+        }
+
         /// <summary>
         /// True while the ped still exists in the world. It checks the pointer <b>and</b> the
         /// pool, so a handle saved across a save/load does not crash later.

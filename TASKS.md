@@ -1495,12 +1495,19 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 ### 14.1 Common entity model and queries (10.1)
 
-- [ ] `Entity`/`IEntity` with `Handle`, `Exists`, `Position`, `Model`, `Heading`, `Delete` and
-      `IsOnScreen`, shared by `Ped`, `Car` and `MapObject`.
-- [ ] `World.TryGetPed/Car/Object(handle)`, `World.Count<T>`/`World.Count(EntityKind)`.
-- [ ] `Ped.TryFromHandle`, `Car.TryFromHandle`, `MapObject.TryFromHandle`.
-- [ ] `World.NearestPed/Car/Object(position, maxDistance, predicate = null)`.
-- [ ] `World.PedsInSphere/CarsInSphere/ObjectsInSphere` (arrays and `ForEach` variants).
+- [x] `Entity` with `Handle`, `Exists`, `Position`, `Model`, `Heading`, `Delete` and
+      `IsOnScreen`, shared by `Ped`, `Car` and `MapObject` (`AsPed/AsCar/AsObject`,
+      `FromPed/FromCar/FromObject`). `IEntity` was left out on purpose: casting these structs to an
+      interface boxes them, which a per-frame query must not do; `EntityKind` plus the `As*`
+      methods covers the same use.
+- [x] `World.TryGetPed/Car/Object(handle)`, `World.TryGetEntity`, `World.Count<T>` /
+      `World.Count(EntityKind)`.
+- [x] `Ped.TryFromHandle`, `Car.TryFromHandle`, `MapObject.TryFromHandle`.
+- [x] `World.NearestPed/Car/Object(position, maxDistance, predicate = null)`.
+- [x] `World.PedsInSphere/CarsInSphere/ObjectsInSphere` (arrays; `Ped.ForEach`, `Car.ForEach`
+      and `MapObject.ForEach` are the allocation-free forms), plus `Car`/`MapObject`
+      `Count/All/ForEach/InSphere` and `MapObject.Model`.
+- [ ] In-game pass of 10.1 (queries, `Entity.Delete`, `IsOnScreen`, nearest and sphere) with a log.
 
 ### 14.2 Ped state and typed values (10.2)
 
@@ -1559,5 +1566,8 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 - Phase 9 and 10 continue the numbering of the closed modernization phases 0-8 (`AGENTS.md`); the
   earlier PLAN sections 2.1-2.8 keep their own names and history.
-- The phases are not started: there is no code for them yet and no in-game evidence. The status is
-  "planned" until the first milestone is closed in game (rule 12 of `AGENTS.md`).
+- Phase 9 is implemented: 9.0-9.2 and `PedSpawned` are verified in game, 9.3-9.5 are in the tree and
+  9.4's `PedSpawned` is verified; the empty-city run, the 9.2 classification pass and the
+  `PedSpawning`/`PedRemoved` logs are the only evidence missing. Phase 10 started with 10.1
+  (entity model and queries) implemented and its in-game pass pending. A milestone is not "closed"
+  until it is verified in game (rule 12 of `AGENTS.md`).

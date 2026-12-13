@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
 {
+    /// <summary>Visits a live vehicle. Return <c>false</c> to stop the scan early.</summary>
+    public delegate bool CarVisitor(Car car);
+
     /// <summary>
     /// A vehicle of the game. It keeps the <see cref="CVehicle"/> wrapper as <see cref="Raw"/>
     /// and adds the task-oriented surface a mission actually uses.
@@ -33,6 +37,12 @@ namespace GTABridge.Gameplay
             Raw = raw;
             Handle = handle;
             _bound = true;
+        }
+
+        /// <summary>True when the value came from a constructor or a factory (not <c>default</c>).</summary>
+        internal bool IsBound
+        {
+            get { return _bound; }
         }
 
         /// <summary>True while the vehicle still exists in the pool.</summary>
@@ -223,6 +233,126 @@ namespace GTABridge.Gameplay
                 return default(Car);
 
             return new Car(raw, GameplayRuntime.HandleFor(raw));
+        }
+
+        /// <summary>Wraps a handle and reports whether it still points to a live vehicle.</summary>
+        public static bool TryFromHandle(int handle, out Car car)
+        {
+            car = FromHandle(handle);
+            return car.Exists;
+        }
+
+        /// <summary>
+        /// Live vehicles in the pool. It scans every slot, so use it for a one-off query and not
+        /// every frame; <see cref="ForEach"/> and <see cref="InSphere"/> are the per-frame forms.
+        /// </summary>
+        public static int Count
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                CPool pool = CPools.VehiclePool;
+                return pool == null ? 0 : (int)pool.GetNoOfUsedSpaces();
+            }
+        }
+
+        /// <summary>
+        /// A snapshot of every live vehicle. It allocates one array per call: use it for a
+        /// one-off query (a command, an event), not every frame.
+        /// </summary>
+        public static Car[] All()
+        {
+            GameplayRuntime.EnsureGameThread();
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return Array.Empty<Car>();
+
+            var result = new List<Car>(pool.m_nSize);
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CVehicle raw = new CVehicle(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                result.Add(From(raw));
+            }
+
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Scans the pool and calls <paramref name="visitor"/> for each live vehicle until it
+        /// returns <c>false</c>. It does not allocate per vehicle; the visitor is the only delegate.
+        /// Returns how many vehicles were visited.
+        /// </summary>
+        public static int ForEach(CarVisitor visitor)
+        {
+            if (visitor == null)
+                throw new ArgumentNullException(nameof(visitor));
+
+            GameplayRuntime.EnsureGameThread();
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return 0;
+
+            int visited = 0;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CVehicle raw = new CVehicle(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                visited++;
+                if (!visitor(From(raw)))
+                    break;
+            }
+
+            return visited;
+        }
+
+        /// <summary>
+        /// Live vehicles within <paramref name="radius"/> of <paramref name="center"/>.
+        /// <paramref name="skipWrecked"/> (default) leaves out the ones with health 0, which is
+        /// the check the engine uses for a wreck. It allocates one array per call.
+        /// </summary>
+        public static Car[] InSphere(CVector center, float radius, bool skipWrecked = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return Array.Empty<Car>();
+
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return Array.Empty<Car>();
+
+            var result = new List<Car>();
+            float radiusSquared = radius * radius;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CVehicle raw = new CVehicle(pointer);
+                if (!raw.IsValid)
+                    continue;
+                if (skipWrecked && raw.Health <= 0f)
+                    continue;
+                if (World.DistanceSquared(raw.Placement.pos, center) > radiusSquared)
+                    continue;
+
+                result.Add(From(raw));
+            }
+
+            return result.ToArray();
         }
 
         /// <summary>Sets the heading in degrees (Sanny convention).</summary>

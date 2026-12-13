@@ -115,6 +115,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Common entity model and world queries (10.1).** New `Entity` (a `Kind` + handle value with
+  `Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`, `AsPed/AsCar/AsObject` and
+  `FromPed/FromCar/FromObject`) and `EntityKind`, so a radar, a cleanup pass or a horde mod does not
+  care whether it is holding a ped, a car or an object. `World.TryGetPed/Car/Object`,
+  `World.TryGetEntity`, `World.Count(EntityKind)`, `World.Count<T>()`, `World.Nearest*` and
+  `World.PedsInSphere/CarsInSphere/ObjectsInSphere`; `Car` and `MapObject` gained
+  `TryFromHandle`, `Count`, `All`, `ForEach` and `InSphere`, and `MapObject.Model` reads the engine
+  field. `IEntity` was left out on purpose: casting these structs to an interface boxes them.
+  Heading stays in degrees (Sanny convention); `Entity.Model` is read-only and `Car.InSphere`
+  skips health-0 cars by default. The in-game pass is pending.
 - **Spawn events: `Population.PedSpawning`, `PedSpawned` and `PedRemoved` (9.4).** `PedSpawning`
   runs inside `CPopulation::AddPed` (0x53B600) after `ForcedType`/`ModelOverride` and hands a
   `PedSpawn` whose `Type`/`Model` the handler may replace; the replacement is validated (forceable

@@ -1061,6 +1061,50 @@ Population.ApplyPersistent();   // tras cargar partida sigue vacía
 `Density = 0` es la alternativa suave (deja los spawns de policía por nivel de búsqueda), y
 `MaxPeds = 0` el tope pegajoso. `Population` no crea peds: para uno concreto usa `Ped.Create`.
 
+### 5.19 `Entity` y consultas del mundo
+
+`Entity` es la forma común de un ped, un coche o un objeto cuando el mod no necesita saber cuál es.
+Guarda `Kind` (`Ped`, `Car`, `Object`) y el handle, y cada propiedad delega en el wrapper que toca,
+así que no hay código nativo duplicado:
+
+```csharp
+Entity entity = Entity.FromPed(ped);
+if (entity.Exists)
+{
+    entity.Position = spawn;
+    entity.Heading = 90f;    // grados, como el resto de la capa
+    entity.Delete();
+}
+```
+
+| Miembro | Qué hace |
+|---|---|
+| `Kind` / `Handle` / `IsValid` | Familia, handle de SCM y si el valor está ligado (un `default` no lo está). |
+| `Exists` | Vuelve a mirar el pool; un handle viejo no revienta. |
+| `Position` / `Heading` | Get/set; `Heading` en **grados** (convención Sanny). |
+| `Model` | Solo lectura; para cambiar la piel, `entity.AsPed().Model = ...`. |
+| `IsOnScreen` | Cámara, vía el opcode del tipo. |
+| `Delete()` | Borra con el opcode del tipo; un handle viejo no hace nada. |
+| `AsPed()` / `AsCar()` / `AsObject()` | El wrapper concreto; si el tipo no coincide, `GameplayException` con la corrección. |
+| `FromPed` / `FromCar` / `FromObject` | Construye la entidad; un wrapper `default` da una entidad inválida (no toca memoria). |
+
+Las consultas están repartidas entre el tipo y `World`, con la misma semántica:
+
+| Llamada | Resultado |
+|---|---|
+| `World.TryGetPed/Car/Object(handle, out ...)` | El wrapper, o `false` si el handle está viejo. |
+| `World.TryGetEntity(handle, out Entity)` | Prueba ped, coche y objeto (los handles son espacios distintos). `TryGetEntity(handle, kind, out ...)` cuando ya sabes la familia. |
+| `World.Count(EntityKind)` / `World.Count<Ped>()` | Vivos de una familia; `Count<T>` rechaza cualquier otro tipo con la corrección. |
+| `World.PedsInSphere` / `CarsInSphere` / `ObjectsInSphere` | Atajos de `Ped.InSphere`, `Car.InSphere` y `MapObject.InSphere`. |
+| `World.NearestPed/Car/Object(pos, maxDistance, predicate)` | El más cercano; escanea con `ForEach` (sin array). |
+| `Ped.All/ForEach/InSphere`, `Car.All/ForEach/InSphere`, `MapObject.All/ForEach/InSphere` | Instantánea (asigna array), recorrido sin asignar por entidad y esfera. |
+
+`All()` y `InSphere()` asignan un array por llamada: úsalos en un comando o un evento, no cada
+frame. `ForEach` recibe un visitante (`PedVisitor`, `CarVisitor`, `MapObjectVisitor`) que devuelve
+`false` para parar. `Nearest*` asigna solo el delegado de la condición (o ninguno si pasas `null`).
+`Car.InSphere` salta por defecto los coches con salud 0 (`skipWrecked`), igual que
+`World.RandomCarInSphere`.
+
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 
 | En Sanny | Aquí |
