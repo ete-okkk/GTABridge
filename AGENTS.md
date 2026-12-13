@@ -17,8 +17,10 @@ and its methods call the binary's functions.
   `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence),
   `Ped.SetModel` and spawn events; **Phase 10** completes the easy layer with world queries,
   readable state, typed values and the same pattern for cars and objects. Plan in `PLAN.md`
-  §2.9-§2.10, backlog in `TASKS.md` §13-§14. **9.0-9.2 implemented (generator, queries, identity,
-  `SetModel`); pending in-game evidence.**
+  §2.9-§2.10, backlog in `TASKS.md` §13-§14. **9.0-9.2 implemented and verified in game
+  (2026-12-13, `gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including
+  cops, `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.**
+  9.3 (Population), 9.4 (spawn events) and 9.6 (demos) are still pending.
 
 - **English translation (2026-12-07).** Every source comment and every XML/IntelliSense doc is in
   English. The site still publishes `/` (Spanish) and `/en/` (English) from the same sources: 30

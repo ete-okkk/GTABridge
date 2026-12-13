@@ -1180,8 +1180,12 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `CStreaming::RequestSpecialModel` (0x40AA60) con el índice de modelo actual del ped; esa función
   **borra los demás peds que usan ese modelo** y reemplaza el modelo del slot. Es el camino de las
   skins del jugador (slot dedicado), no un cambio por ped.
-- **Pendiente de evidencia:** la corrección está en el árbol y en el paquete 1.0.6; falta la pasada
-  en juego con `PedPopTest` **NUM5/NUM6** y el log.
+- **Verificado en partida (2026-12-13, `gtabridge-2026-12-13_115707.log`):** **NUM5** cambió 10,
+  5, 9, 10 y 7 peds en cinco pulsaciones (incluidos cops con modelo 1, 97 y 98), con
+  `model OK`/`objective OK` para cada uno y `failed=0`; **NUM6** restauró 5, 9, 6 y 7 (los que
+  seguían vivos; la primera pasada dio `stale=10` porque la población ambiente ya había
+  desaparecido). **NUM8** dio las nueve comprobaciones `OK` y **NUM9** rechazó `infernus` con
+  `GameplayException`. Sin AV ni cierre.
 
 ---
 

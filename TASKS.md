@@ -1340,49 +1340,58 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 > `CMissionCleanup::Process` reset. This phase closes that gap; it is the enabler for zombie,
 > no-peds, horde and survivor mods.
 >
-> **Status (2026-12-13): 9.0, 9.1 and 9.2 implemented; pending in-game evidence.** The generator,
-> the wrapper fixes, the pool queries, the identity helpers and `SetModel` are in the tree and
-> covered by 256 tests. The checkboxes stay unchecked until the in-game passes of 9.6.
+> **Status (2026-12-13): 9.0, 9.1 and 9.2 implemented and verified in game.**
+> `gtabridge-2026-12-13_115707.log`: `Ped.SetModel` on 10 ambient peds including cops, `NUM6`
+> restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV. The checkboxes
+> for 9.3-9.6 stay unchecked; the pool iterator reuse and the mixed mission/gang/emergency pass
+> are still open.
 
 ### 13.1 Generator and wrappers (9.0)
 
-- [ ] Fix the `CPed*` returns of `CPopulation.AddPed`, `AddPedInCar` and
+- [x] Fix the `CPed*` returns of `CPopulation.AddPed`, `AddPedInCar` and
       `AddDeadPedInFrontOfCar`: the delegate returns `IntPtr` and the public method wraps it
       (`p != IntPtr.Zero ? new CPed(p) : null`). A formatted-class return copies the ped's vtable
-      pointer into `BaseAddress`.
-- [ ] Add a one-byte field kind to the generator (or a `partial` override) for
+      pointer into `BaseAddress`. Verified by `GeneratedDelegatesTests`.
+- [x] Add a one-byte field kind to the generator (or a `partial` override) for
       `CPopulation.ZoneChangeHasHappened` at `0xA10B31`.
-- [ ] Expose `CPopulation.MaxNumberOfPedsInUseInterior` (`0x694DCC`, default 40) and, if its
-      address is confirmed, `ms_bGivePedsWeapons`.
-- [ ] Static test: no delegate in `GTABridge/Generated` returns a wrapper class.
-- [ ] `dotnet run --project tools\Generator -- --check` clean.
+- [x] Expose `CPopulation.MaxNumberOfPedsInUseInterior` (`0x694DCC`, default 40). `ms_bGivePedsWeapons`
+      was not confirmed and is not exposed.
+- [x] Static test: no delegate in `GTABridge/Generated` returns a wrapper class, and no nested
+      delegate takes one as `this` (`NoDelegateTakesAViceCityWrapperAsThis`).
+- [x] `dotnet run --project tools\Generator -- --check` clean.
+- [x] `vtable`/`ThisCall` delegates pass `(IntPtr)BaseAddress`, not the managed wrapper (36
+      `CEntity` delegates regenerated; the first in-game pass crashed on the old signature).
 
 ### 13.2 Pool queries (9.1)
 
-- [ ] `Ped.Count`, `Ped.All()`, `Ped.ForEach(PedVisitor)` and
+- [x] `Ped.Count`, `Ped.All()`, `Ped.ForEach(PedVisitor)` and
       `Ped.InSphere(CVector, float, bool skipDead = true, bool skipPlayer = true)`.
 - [ ] `Car` and `MapObject` stay in Phase 10; the internal pool iterator is written once so they
-      reuse it without a second implementation.
-- [ ] `World.RandomCharInSphere` skips the player (today it can return it) and the doc says so.
-- [ ] Allocation policy: `All()` is a snapshot and is documented as "not per frame"; `ForEach` uses
-      a cached delegate and does not allocate. `Snapshot(List<Ped>)` overload for reuse.
-- [ ] Tests outside the game for the pure iterator/classification helpers.
+      reuse it without a second implementation (today each family has its own loop).
+- [x] `World.RandomCharInSphere` skips the player (today it can return it) and the doc says so.
+      `NUM8` saw `randomSeen=25`, `randomPlayer=OK`.
+- [ ] Allocation policy: `All()` is a snapshot and is documented as "not per frame"; `ForEach`
+      does not allocate per ped. `Snapshot(List<Ped>)` overload for reuse is still open.
+- [x] Tests outside the game for the pure iterator/classification helpers
+      (`PedClassificationTests`).
 
 ### 13.3 Identity (9.2)
 
-- [ ] `Ped.Type` (`PedType`, `CPed.PedType` @0x3D4).
-- [ ] `Ped.Origin` (`Random`/`Mission`/`Unknown`, `CharCreatedBy` @0x160) and `Ped.TryFromHandle`.
-- [ ] `IsPlayer`, `IsAmbient` (`Random && !IsPlayer`), `IsMission`, `IsGang` (`Gang1..Gang9`),
+- [x] `Ped.Type` (`PedType`, `CPed.PedType` @0x3D4).
+- [x] `Ped.Origin` (`Random`/`Mission`/`Unknown`, `CharCreatedBy` @0x160) and `Ped.TryFromHandle`.
+- [x] `IsPlayer`, `IsAmbient` (`Random && !IsPlayer`), `IsMission`, `IsGang` (`Gang1..Gang9`),
       `IsCop`, `IsEmergency`, `IsSpecial`, `IsPlayerFriend`.
-- [ ] `Ped.Model` setter and `Ped.SetModel(Model)` with the full skin-swap lifecycle
+- [x] `Ped.Model` setter and `Ped.SetModel(Model)` with the full skin-swap lifecycle
       (`RemoveWeaponModel(-1)`, `CWorld.Remove`, `DeleteRwObject`, `SetModelIndex`, `CWorld.Add`
       and the `Dress` task reset); the model must be loaded and `IsPed`; it throws for the player
       and for a ped inside a car, and releases the weapon in hand.
-- [ ] Generator: every `vtable`/`ThisCall` delegate uses `IntPtr thisArg` and passes
+- [x] Generator: every `vtable`/`ThisCall` delegate uses `IntPtr thisArg` and passes
       `(IntPtr)BaseAddress` (36 `CEntity` delegates regenerated); the
       `NoDelegateTakesAViceCityWrapperAsThis` test guards it.
-- [ ] `Streaming.KeepLoaded(Model)`/`ReleaseKeepLoaded(Model)` with `KeepInMemory`.
-- [ ] In-game check: player, ambient, mission, cop, gang and emergency classified correctly.
+- [x] `Streaming.KeepLoaded(Model)`/`ReleaseKeepLoaded(Model)` with `KeepInMemory`.
+- [x] In-game check: player, ambient and cop classified correctly; `NUM5` changed cops with
+      models 1/97/98 and civilians, `NUM6` restored them and `NUM9` rejected a vehicle model
+      (`gtabridge-2026-12-13_115707.log`). A mission/gang/emergency mix is still open for 9.6.
 
 ### 13.4 Population (9.3)
 

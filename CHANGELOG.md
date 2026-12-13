@@ -34,7 +34,9 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `SetModelIndex`, `CWorld.Add` (0x4DB3F0) and the `Dress` task reset (`PedState`, `LastAction`,
   objective, `WaitState`). It throws for the player (use `CPlayerInfo.SetPlayerSkin`) and for a ped
   inside a vehicle; the weapon in hand is released (give it again). See §5.37 of
-  `docs/gameplay-implementacion.md`.
+  `docs/gameplay-implementacion.md`. **Verified in game** (`gtabridge-2026-12-13_115707.log`):
+  `NUM5` changed 10 ambient peds including cops (models 1/97/98), `NUM6` restored them, `NUM8`
+  passed all nine checks and `NUM9` rejected `infernus`, without AV.
 - **The generator emitted `CPed*` returns as wrapper classes.** `CPopulation.AddPed`,
   `AddPedInCar` and `AddDeadPedInFrontOfCar` were marshaled as a formatted class: the CLR copied
   the first four bytes of the created ped (its vtable pointer) into `CPed.BaseAddress`, so the

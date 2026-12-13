@@ -1145,6 +1145,49 @@ the model's components. Verified in game on 2026-12-04
   bindings and access outside the game) — **187/187**. **Verified in game**
   (`gtabridge-2026-12-06_225648.log`): `$8584` created and retrieved with value 3, `varSpace=51204`.
 
+### 5.37 `Ped.SetModel`: the generated `this` and the lifecycle of a skin
+
+- **Problem:** the first Phase 9 harness (`PedPopTest`, **NUM5**) closed the game when changing the
+  model of the ambient peds. The log stopped right after `ped handle=... model=...`, without the
+  next line: there was no managed exception.
+- **Main cause (already studied):** `SetModel` called the generated methods
+  `Raw.DeleteRwObject()` and `Raw.SetModelIndex((uint)model.Id)`. `tools/Generator` emitted the
+  vtable delegates with `CEntity thisArg` (`public delegate void CEntity__SetModelIndex(CEntity
+  thisArg, uint modelIndex)`) and invoked them with `this`. A class parameter is marshaled as the
+  **address of the managed object**, not `BaseAddress`; the game read the wrapper fields as if they
+  were the native ped and faulted on the first call. It is exactly the same bug already documented
+  for `CEntity.UpdateRwFrame` (Eip=0x489360, Ecx=managed address) in the pickup batch; `SetModel`
+  reused those methods without remembering the rule.
+- **Secondary cause:** even with the right `this`, `CPed::SetModelIndex` is written for a ped
+  **being created**: no clump, no weapon in hand, no task and still outside `CWorld`. A live ped
+  has `m_pCurWeaponAtomic` (0x1F0) pointing inside the clump that is destroyed and is in the
+  sector/audio/renderer lists; destroying the clump leaves the weapon and the task references
+  dangling. `Ped.KillPlayer` (0x01CA) was not the culprit: its handler reads the char handle and
+  the player index and calls `CPed::SetObjective` (0x521F10).
+- **Generator fix:** `EmitVtable` and `EmitNative` emit `IntPtr thisArg` and pass
+  `(IntPtr)BaseAddress` for every `vtable`/`ThisCall` member; `CEntity.Methods.cs` was regenerated
+  (36 delegates). `GeneratedDelegatesTests` fails if a nested delegate takes a wrapper class as its
+  first parameter again. The `CEntity.SetModelIndex(short)` overload now delegates to the virtual
+  `uint` one (calling 0x4898B0 directly is `CEntity::SetModelIndex` and skips the
+  `CPed`/`CVehicle` override).
+- **`SetModel` fix:** it reproduces `CPed::Undress` (0x4EF030) + `CPed::Dress` (0x4EEFD0) without
+  their destructive `RequestSpecialModel`: `RemoveWeaponModel(-1)` (0x4FFD80) to release the
+  weapon, `CWorld.Remove` (0x4DB310) to unlink it, `DeleteRwObject`, `SetModelIndex` (creates the
+  new clump), `CWorld.Add` (0x4DB3F0) and the `Dress` task reset (`PedState = IDLE`,
+  `LastAction = 0`, `Objective/PreviousObjective = 0`, `WaitState = 0`). It throws
+  `GameplayException` for the player (use `CPlayerInfo.SetPlayerSkin`) and for a ped inside a
+  vehicle. **The visible weapon is lost**: give it again.
+- **What not to use for ambient peds:** `UNDRESS_CHAR` (0x0352) calls
+  `CStreaming::RequestSpecialModel` (0x40AA60) with the ped's current model index; that function
+  **deletes the other peds using that model** and replaces the slot's model. It is the player-skin
+  path (dedicated slot), not a per-ped change.
+- **Verified in game (2026-12-13, `gtabridge-2026-12-13_115707.log`):** **NUM5** changed 10, 5,
+  9, 10 and 7 peds over five presses (including cops with models 1, 97 and 98), with
+  `model OK`/`objective OK` for each and `failed=0`; **NUM6** restored 5, 9, 6 and 7 (the ones
+  still alive; the first pass reported `stale=10` because the ambient population had already
+  despawned). **NUM8** returned all nine checks `OK` and **NUM9** rejected `infernus` with
+  `GameplayException`. No AV and no close.
+
 ---
 ## 6. Validation
 
