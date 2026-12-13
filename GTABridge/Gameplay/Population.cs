@@ -475,9 +475,11 @@ namespace GTABridge.Gameplay
             _customMaxPeds = false;
             _customMaxPedsInterior = false;
             _customForcedType = false;
+            // Before clearing the override: a model both settings use must not lose its
+            // KeepLoaded flag.
+            ReleaseForcedTypeModels();
             _customModelOverride = false;
             _modelOverride = default(Model);
-            ReleaseForcedTypeModels();
 
             CPopulation.PedDensityMultiplier = DefaultDensity;
             CPopulation.MaxNumberOfPedsInUse = DefaultMaxPeds;
