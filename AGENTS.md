@@ -37,8 +37,9 @@ and its methods call the binary's functions.
   seen with `Criminal`. A forced type also brings its skin from `data/default.ide`: the setter keeps
   the gang/criminal/prostitute models loaded and the detour alternates them (`TypeModelNames`,
   `ForcedTypeModels`), so `Criminal`/`Gang 1` really fill the street; civilians and `Gang8`/`Gang9`
-  keep the zone skin and `ModelOverride` wins. The empty-city log, the 9.4 events and the rest of
-  9.6 are still pending.
+  keep the zone skin and `ModelOverride` wins. Verified in game on 2026-12-13
+  (`gtabridge-2026-12-13_150314.log`: `GANG1` 83/84, `GANG4` 89/90 and `Criminal` 30/48/73, no AV).
+  The empty-city log, the 9.4 events and the rest of 9.6 are still pending.
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
   *Restore*, live counts) and logs every action at `INFO`.
 

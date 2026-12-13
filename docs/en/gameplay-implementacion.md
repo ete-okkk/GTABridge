@@ -1256,12 +1256,14 @@ the model's components. Verified in game on 2026-12-04
   `ModelOverride` wins over the type skin. Evidence: `Population: ForcedType Gang1 spawns with
   model(s) CBa (83), CBb (84) ...` when applied, `Population: ambient spawns with ForcedType Gang1
   use the model 83 ...` on the first replacement, and `mimenu` showing the ids in *Live*
-  (`new peds: models 83/84`) and in its log (`forced GANG1, skin 83/84`).
+  (`new peds: models 83/84`) and in its log (`forced GANG1, skin 83/84`). **Verified in game on
+  2026-12-13** (`gtabridge-2026-12-13_150314.log`): `GANG1` (83/84), `GANG4` (89/90) and
+  `Criminal` (30/48/73) applied from `mimenu`, with `ambient spawns ... use the model 83/89/30`,
+  no AV; the user confirmed the street changes.
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
   5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu
-  (`mimenu` *Population*) are still missing. The forced type skin is new in 1.1.1 and needs its own
-  pass (`Criminal` and `Gang 1` with models 30/48/73 and 83/84).
+  (`mimenu` *Population*) are still missing.
 
 ---
 ## 6. Validation

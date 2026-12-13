@@ -1256,11 +1256,13 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `Population: ForcedType Gang1 spawns with model(s) CBa (83), CBb (84) ...`; la primera sustitución
   deja `Population: ambient spawns with ForcedType Gang1 use the model 83 ...`; `mimenu` muestra
   los ids en *Live* (`new peds: models 83/84`) y en su log (`forced GANG1, skin 83/84`).
+  **Verificado en partida el 2026-12-13** (`gtabridge-2026-12-13_150314.log`): `GANG1` (83/84),
+  `GANG4` (89/90) y `Criminal` (30/48/73) aplicados desde `mimenu`, con `ambient spawns ...
+  use the model 83/89/30`, sin AV; el usuario confirmó que la calle cambia de aspecto.
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
   ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de
-  zombis/restaurar con el menú (`mimenu` *Population*). La piel del tipo forzado es nueva en 1.1.1
-  y necesita su pasada (Criminal y Gang 1 con modelos 30/48/73 y 83/84).
+  zombis/restaurar con el menú (`mimenu` *Population*).
 
 ---
 

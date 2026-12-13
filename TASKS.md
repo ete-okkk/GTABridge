@@ -1439,6 +1439,9 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       `data/default.ide` declares for each type, the setter resolves them by name, keeps them with
       `KeepLoaded` and the detour alternates them (`ForcedTypeModels` exposes the list). Civilians
       and `Gang8`/`Gang9` keep the zone skin; `ModelOverride` wins. `mimenu` shows the ids.
+      **Verified in game (2026-12-13, `gtabridge-2026-12-13_150314.log`):** `GANG1` 83/84,
+      `GANG4` 89/90 and `Criminal` 30/48/73 applied from the menu, `ambient spawns ... use the
+      model 83/89/30`, no AV.
 - [ ] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
       `Model`/`Type` replacement; runs on the game thread.
 - [ ] `Population.PedSpawned` (post): `Ped` + `PedOrigin` + `Model`.
