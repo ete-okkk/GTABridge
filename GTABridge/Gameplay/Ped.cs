@@ -674,7 +674,12 @@ namespace GTABridge.Gameplay
             get { return Exists && Raw.PedType == (int)PedType.Special; }
         }
 
-        /// <summary>True when the ped was marked with <c>SET_CHAR_AS_PLAYER_FRIEND</c>.</summary>
+        /// <summary>
+        /// True when the ped was marked with <c>SET_CHAR_AS_PLAYER_FRIEND</c>. It reads
+        /// <c>bScriptPedIsPlayerAlly</c> (<c>bfFlagsK</c> at 0x156, bit 4; the opcode at 0x04F5
+        /// sets and clears exactly that bit). It is not a safe "do not touch" test: a script or
+        /// another mod can have the flag set on every ped, including the player.
+        /// </summary>
         public bool IsPlayerFriend
         {
             get { return Exists && IsPlayerFriendFlag(Raw.bfFlagsK); }

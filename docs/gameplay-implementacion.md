@@ -1201,8 +1201,8 @@ componentes del modelo. Verificado en partida el 2026-12-04
   encendido; `CPopulation::Update` y `GeneratePedsAtStartOfGame` pasan por ahí, así que la calle se
   queda sin spawns a pie sin tocar el reloj ni `CPopulation::ManagePopulation` (que también hace la
   limpieza de lejanos y de cadáveres).
-- **Limpiar:** `ClearAmbient` recorre una instantánea del pool y borra solo peds `IsAmbient` a pie que
-  no sean amigos del jugador, con `CPopulation::RemovePed` (0x53B160), que es exactamente
+- **Limpiar:** `ClearAmbient` recorre una instantánea del pool y borra solo peds `IsAmbient` a pie,
+  con `CPopulation::RemovePed` (0x53B160), que es exactamente
   `CWorld::Remove` + `delete` (el mismo camino que usa `CWorld::ClearPedsFromArea`). Incluye
   cadáveres. **Los que van dentro de un coche se saltan**: el vehículo guarda el puntero al asiento y
   borrarlos dejaría un `m_pDriver`/`pPassengers` colgando; se van con el coche.
@@ -1228,6 +1228,12 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `Criminal` y `Prostitute`: esos pasan por `CPed(type, model)` y conservan el modelo, así que la
   única forma de cambiar la piel es el hook previo al spawn (9.4) o `Ped.SetModel` con el modelo
   cargado.
+- **Trampa (2026-12-13, vista en partida): `IsPlayerFriend` no sirve como filtro de "no tocar".**
+  Es `bScriptPedIsPlayerAlly` (`bfFlagsK`, 0x156, bit 4; la opcode 04F5 pone y quita exactamente ese
+  bit), y en una partida con scripts o mods puede estar puesto en **todos** los peds, incluido el
+  jugador. `mimenu` lo usaba en *Zombies* y en *No pedestrians* y las dos cosas eran un no-op
+  (`near=12` y `removed 0` con la calle llena). Ni `Zombies` ni `ClearAmbient` lo consultan ya; el
+  filtro bueno es `IsAmbient` + a pie + no ir dentro de un coche.
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
   ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de

@@ -1403,8 +1403,11 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       trampoline while spawning is on. If the hook cannot be installed it falls back to
       `MaxPeds = 0` + `Density = 0` and says so in the log.
 - [x] `ClearAmbient()` / `ClearAmbient(CVector center, float radius)` using
-      `CPopulation::RemovePed` (0x53B160) on peds that are `IsAmbient`, on foot and not a player
-      friend; corpses included. In-car peds are left because the vehicle points at them.
+      `CPopulation::RemovePed` (0x53B160) on peds that are `IsAmbient`, on foot and not in a
+      vehicle; corpses included. In-car peds are left because the vehicle points at them.
+      `IsPlayerFriend` is **not** a filter: it reads `bScriptPedIsPlayerAlly` (0x156 bit 4, what
+      opcode 04F5 sets) and in the 2026-12-13 session it was set on every ped, so filtering by it
+      made `ClearAmbient` and `mimenu` *Zombies* no-ops (`near=12`, `removed 0`).
 - [x] `ApplyPersistent()` and automatic reapply on `InitGame`, `RestartGame` and `MissionEnd`, with
       a single set of subscriptions and `Persistent` to report it.
 - [x] Document that `Density`/`ForcedType` are reset by `CPopulation::Initialise` and
@@ -1443,8 +1446,8 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [x] `mimenu` follow-up from the first pass: the *Forced type* dropdown is built from the same
       array as the types (14 entries) and only lists the types that keep the zone model; it used to
       show 8 labels, so `Gang 8` forced `Prostitute`. Every action logs an `INFO` line so the next
-      in-game pass leaves evidence, and *Zombies* now says "no ambient peds within 75 m" instead of
-      a line ending in `0 failed`.
+      in-game pass leaves evidence. *Zombies* no longer filters by `IsPlayerFriend` (the ally flag
+      was set on every ped, so it did nothing) and logs `near/changed/inCar/notAmbient/failed`.
 - [x] `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`: `Population` section (5.18)
       with the zombie and empty-city recipes, `Ped.SetModel`/`KillPlayer`, the traffic exception,
       `ApplyPersistent` and the `ForcedType` limits (Cop rejected; gangs keep the model).

@@ -460,8 +460,12 @@ namespace GTABridge.Gameplay
         /// Removes every ambient ped that is on foot, including corpses, with
         /// <c>CPopulation::RemovePed</c> (0x53B160): the engine's own path
         /// (<c>CWorld::Remove</c> + delete). Peds inside a vehicle are left alone, because the
-        /// vehicle still points at them; they go away with the car. The player, mission peds and
-        /// player friends are never touched. Returns how many were removed.
+        /// vehicle still points at them; they go away with the car. The player and mission peds
+        /// are never touched (<c>Ped.Origin</c> and <c>Ped.IsAmbient</c>).
+        /// <c>IsPlayerFriend</c> is not used as a filter: it is
+        /// <c>bScriptPedIsPlayerAlly</c> (0x156 bit 4, the same flag as
+        /// <c>SET_CHAR_AS_PLAYER_FRIEND</c>) and scripts or other mods may have it set on every
+        /// ped, which would make this method a no-op. Returns how many were removed.
         /// </summary>
         public static int ClearAmbient()
         {
@@ -488,7 +492,7 @@ namespace GTABridge.Gameplay
             int removed = 0;
             foreach (Ped ped in peds)
             {
-                if (!ped.Exists || ped.IsInCar || ped.Raw.IsInVehicle || ped.IsPlayerFriend)
+                if (!ped.Exists || ped.IsInCar || ped.Raw.IsInVehicle)
                     continue;
                 if (limited && World.DistanceSquared(ped.Position, center) > radiusSquared)
                     continue;

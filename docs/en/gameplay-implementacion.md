@@ -1202,8 +1202,8 @@ the model's components. Verified in game on 2026-12-04
   `CPopulation::Update` and `GeneratePedsAtStartOfGame` go through it, so the street stops spawning
   on-foot peds without touching the clock or `CPopulation::ManagePopulation` (which also removes
   distant peds and corpses).
-- **Cleanup:** `ClearAmbient` takes a pool snapshot and removes only `IsAmbient` peds on foot that
-  are not player friends, with `CPopulation::RemovePed` (0x53B160), which is exactly
+- **Cleanup:** `ClearAmbient` takes a pool snapshot and removes only `IsAmbient` peds on foot,
+  with `CPopulation::RemovePed` (0x53B160), which is exactly
   `CWorld::Remove` + `delete` (the same path `CWorld::ClearPedsFromArea` uses). Corpses included.
   **Peds inside a vehicle are skipped**: the vehicle keeps the seat pointer, so removing them would
   leave a dangling `m_pDriver`/`pPassengers`; they leave with the car.
@@ -1229,6 +1229,12 @@ the model's components. Verified in game on 2026-12-04
   `Gang1..9`, `Criminal` and `Prostitute`: they go through `CPed(type, model)` and keep the model, so
   the only ways to change the skin are the pre-spawn hook (9.4) or `Ped.SetModel` with the model
   loaded.
+- **Trap (2026-12-13, seen in game): `IsPlayerFriend` is not a "do not touch" test.** It is
+  `bScriptPedIsPlayerAlly` (`bfFlagsK`, 0x156, bit 4; opcode 04F5 sets and clears exactly that
+  bit), and in a session with scripts or mods it can be set on **every** ped, including the player.
+  `mimenu` used it in *Zombies* and in *No pedestrians* and both were a no-op (`near=12` and
+  `removed 0` with a full street). Neither `Zombies` nor `ClearAmbient` checks it any more; the
+  right filter is `IsAmbient` + on foot + not inside a vehicle.
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
   5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu

@@ -974,7 +974,7 @@ pestañas y clics sin cargar una partida.
 | `Spawning` | `false` instala un detour en `CPopulation::AddToPopulation` (0x53BA80): no se genera ningún peatón a pie. Los que ya están siguen hasta `ClearAmbient()`. |
 | `Stats()` | Un escaneo del pool: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Instantánea y número de peds de ambiente (incluye los que van en coche). |
-| `ClearAmbient()` / `ClearAmbient(centro, radio)` | Borra peds de ambiente a pie con `CPopulation::RemovePed` (0x53B160), incluidos cadáveres. No toca al jugador, a los de misión, a los amigos del jugador ni a los que van dentro de un coche. |
+| `ClearAmbient()` / `ClearAmbient(centro, radio)` | Borra peds de ambiente a pie con `CPopulation::RemovePed` (0x53B160), incluidos cadáveres. No toca al jugador, a los de misión ni a los que van dentro de un coche. |
 | `ApplyPersistent()` | Aplica los ajustes y se suscribe una vez a `InitGame`, `RestartGame` y `MissionEnd`: el juego resetea densidad y tipo forzado al cargar y al cerrar misión. |
 | `Reset()` | Vuelve a 1 / 25 / 40 / sin tipo forzado y enciende `Spawning`. |
 

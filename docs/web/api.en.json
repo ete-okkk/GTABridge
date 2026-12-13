@@ -134633,7 +134633,7 @@
      "accessors": "get;",
      "sig": "public bool IsPlayerFriend { get; }",
      "isStatic": false,
-     "summary": "True when the ped was marked with SET_CHAR_AS_PLAYER_FRIEND .",
+     "summary": "True when the ped was marked with SET_CHAR_AS_PLAYER_FRIEND . It reads bScriptPedIsPlayerAlly ( bfFlagsK at 0x156, bit 4; the opcode at 0x04F5 sets and clears exactly that bit). It is not a safe \"do not touch\" test: a script or another mod can have the flag set on every ped, including the player.",
      "valueDoc": "",
      "note": ""
     },
@@ -146457,7 +146457,7 @@
      "params": [],
      "sig": "public static int ClearAmbient()",
      "isStatic": true,
-     "summary": "Removes every ambient ped that is on foot, including corpses, with CPopulation::RemovePed (0x53B160): the engine's own path ( CWorld::Remove + delete). Peds inside a vehicle are left alone, because the vehicle still points at them; they go away with the car. The player, mission peds and player friends are never touched. Returns how many were removed.",
+     "summary": "Removes every ambient ped that is on foot, including corpses, with CPopulation::RemovePed (0x53B160): the engine's own path ( CWorld::Remove + delete). Peds inside a vehicle are left alone, because the vehicle still points at them; they go away with the car. The player and mission peds are never touched ( Ped.Origin and Ped.IsAmbient ). IsPlayerFriend is not used as a filter: it is bScriptPedIsPlayerAlly (0x156 bit 4, the same flag as SET_CHAR_AS_PLAYER_FRIEND ) and scripts or other mods may have it set on every ped, which would make this method a no-op. Returns how many were removed.",
      "returnsDoc": "",
      "note": ""
     },

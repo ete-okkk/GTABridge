@@ -971,7 +971,7 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 | `Spawning` | `false` installs a detour on `CPopulation::AddToPopulation` (0x53BA80): no on-foot ped is generated. The ones already there stay until `ClearAmbient()`. |
 | `Stats()` | One pool scan: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Snapshot and number of ambient peds (including the ones inside vehicles). |
-| `ClearAmbient()` / `ClearAmbient(center, radius)` | Removes on-foot ambient peds with `CPopulation::RemovePed` (0x53B160), corpses included. It never touches the player, mission peds, player friends or peds inside a vehicle. |
+| `ClearAmbient()` / `ClearAmbient(center, radius)` | Removes on-foot ambient peds with `CPopulation::RemovePed` (0x53B160), corpses included. It never touches the player, mission peds or peds inside a vehicle. |
 | `ApplyPersistent()` | Applies the settings and subscribes once to `InitGame`, `RestartGame` and `MissionEnd`: the game resets density and the forced type on a load and at the end of a mission. |
 | `Reset()` | Back to 1 / 25 / 40 / no forced type and turns `Spawning` on. |
 

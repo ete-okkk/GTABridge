@@ -32,10 +32,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 - **`mimenu` Population: the *Forced type* dropdown was out of sync with the types it applied.**
   The designer listed 8 labels while the code had 16 types, so `Cop` (index 3) forced `Cop` (the
   crash), `Gang 8` forced `Prostitute` and `Gang 9` forced `Gang 1`. The labels now come from the
-  same array as the types, with `Cop` removed, and the *Zombies* / *Restore* / *Apply* / *Clear* /
-  *Reset* / *No pedestrians* actions write an `INFO` line to the log so an in-game pass can be
-  checked afterwards. *Zombies* says "no ambient peds within 75 m" instead of a line ending in
-  `0 failed`.
+  same array as the types, with only the model-preserving types (14 entries), and the *Zombies* /
+  *Restore* / *Apply* / *Clear* / *Reset* / *No pedestrians* actions write an `INFO` line to the log
+  so an in-game pass can be checked afterwards.
+- **`IsPlayerFriend` made *Zombies* and *ClearAmbient* no-ops.** The property reads
+  `bScriptPedIsPlayerAlly` (`bfFlagsK`, 0x156 bit 4, the bit opcode 04F5 sets and clears), and in
+  the 2026-12-13 session it was set on **every** ped, including the player. `mimenu` skipped those
+  peds in *Zombies* (12 peds in range, 0 changed) and `Population.ClearAmbient` removed 0. Neither
+  filters by that flag any more: the criterion is `IsAmbient` + on foot + not inside a vehicle. The
+  property is documented as unreliable for "do not touch" tests. *Zombies* now logs
+  `near/changed/already/inCar/notAmbient/invalidModel/failed`.
 - **Generated `CEntity` virtual delegates marshaled `this` as a managed object.** The `vtable`
   entries emitted `public delegate void CEntity__SetModelIndex(CEntity thisArg, ...)` and invoked
   it with `this`. A class parameter is marshaled as the address of the **managed wrapper**, not
