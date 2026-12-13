@@ -1395,17 +1395,24 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 ### 13.4 Population (9.3)
 
-- [ ] New `GTABridge.Gameplay.Population`: `Density`, `MaxPeds`, `MaxPedsInterior`, `ForcedType`,
-      `Total`, `AmbientCount`, per-type counts (`CivMale`, `CivFemale`, `Cop`, `Gang1..9`, ...).
-- [ ] `Spawning` with a hook on `CPopulation.AddToPopulation` (0x53BA80) that returns without
-      spawning; the hook is installed once and reused.
-- [ ] `ClearAmbient(area?)` / `ClearAmbient(CVector center, float radius)` using the pool or
-      `World.ClearPeds` (only `CanBeDeleted()` peds; mission peds are safe).
-- [ ] `ApplyPersistent()` and automatic reapply on `InitGame`, `RestartGame` and `MissionEnd` when
-      the mod configured it; no duplicate event subscriptions.
-- [ ] Document that `Density`/`ForcedType` are reset by `CPopulation::Initialise` and
+- [x] New `GTABridge.Gameplay.Population`: `Density`, `MaxPeds`, `MaxPedsInterior`, `ForcedType`,
+      `Total`, `AmbientCount`, `Stats()` (`PopulationStats` with `CivMale`, `CivFemale`, `Cops`,
+      `Gangs`, `Emergency`, `Special`, `OtherType`, origins) and `Ambient()`.
+- [x] `Spawning` with a lazy detour on `CPopulation::AddToPopulation` (0x53BA80) that returns
+      without spawning; the hook is installed once, kept in a static field and forwards to the
+      trampoline while spawning is on. If the hook cannot be installed it falls back to
+      `MaxPeds = 0` + `Density = 0` and says so in the log.
+- [x] `ClearAmbient()` / `ClearAmbient(CVector center, float radius)` using
+      `CPopulation::RemovePed` (0x53B160) on peds that are `IsAmbient`, on foot and not a player
+      friend; corpses included. In-car peds are left because the vehicle points at them.
+- [x] `ApplyPersistent()` and automatic reapply on `InitGame`, `RestartGame` and `MissionEnd`, with
+      a single set of subscriptions and `Persistent` to report it.
+- [x] Document that `Density`/`ForcedType` are reset by `CPopulation::Initialise` and
       `CMissionCleanup::Process`, while `MaxPeds` is sticky; `Density = 0` does not remove existing
-      peds and `addCop` can still add cops.
+      peds and `addCop` can still add cops. `PopulationTests` covers the clamping and the forceable
+      types (275 tests). In-game pass still pending.
+- [ ] In-game: confirm the `AddToPopulation` detour is installed and that no on-foot ambient ped
+      appears for 5 minutes, including after a load and after a mission.
 
 ### 13.5 Spawn lifecycle (9.4)
 
@@ -1419,11 +1426,15 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 ### 13.6 Demos, docs and verification (9.6)
 
-- [ ] `mimenu`: *Zombies* (model + `KillPlayer` on ambient, reapply after load), *No peds*
-      (`MaxPeds = 0`, `Spawning = false`, clear once) and *Population* (counts by type/origin).
-- [ ] `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`: `Population`, `Ped.All`,
-      identity, `SetModel` and recipes; fix the §5.4 opcode table (`03DE`, `03DF`, `0503`, ...).
-- [ ] `gen-api`, `api.json` and the web page regenerated; `CHANGELOG`.
+- [x] `mimenu`: a **Population** tab page under *Commands* with *Density* / *Max peds* / *Interior*
+      sliders and steppers, *Forced type*, *No pedestrians (block + clear)*, *Zombies*, *Restore
+      models*, *Clear*, *Reset*, *Refresh* and a live counts line. It runs every action through
+      `InvokeInGame` and shows the result on the window thread.
+- [x] `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`: `Population` section (5.18)
+      with the zombie and empty-city recipes, `Ped.SetModel`/`KillPlayer`, the traffic exception and
+      `ApplyPersistent`.
+- [ ] `docs/comandos-gameplay.md`: fix the §5.4 opcode table (`03DE`, `03DF`, `0503`, ...).
+- [x] `gen-api`, `api.json` and the web page regenerated; `CHANGELOG` updated.
 - [ ] Pass 1 (log): zombie horde + save/load, new spawns as zombies, no AV.
 - [ ] Pass 2 (log): empty city for 5 minutes, after a load and after a mission, no spawns, no AV.
 - [ ] Closure: all criteria of `PLAN.md` §2.9 checked and the logs cited in this section.

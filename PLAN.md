@@ -680,10 +680,12 @@ the gap found in the 2026-12-13 review of the easy layer.
   `CharCreatedBy`), `IsPlayer`, `IsAmbient` (`Random && !IsPlayer`), `IsMission`, `IsGang`, `IsCop`,
   `IsEmergency`, `IsSpecial`, `IsPlayerFriend` and `Ped.TryFromHandle`.
 - **9.3 - population.** New `Population` class: `Density`, `MaxPeds`, `MaxPedsInterior`,
-  `ForcedType`, `Total`, per-type counts, `Spawning` (suppress `AddToPopulation`),
-  `ClearAmbient(area?)` and `ApplyPersistent()`. `ApplyPersistent` subscribes to `InitGame`,
-  `RestartGame` and `MissionEnd` so the settings survive a load and the end of a mission;
-  `MaxPeds` is the sticky lever for "no peds" because `Initialise` does not reset it.
+  `ForcedType`, `Total`/`Stats()`, `Spawning` (a lazy detour on `CPopulation::AddToPopulation`,
+  0x53BA80, that keeps the trampoline and forwards while it is on), `ClearAmbient(area?)` through
+  `CPopulation::RemovePed` (0x53B160) and `ApplyPersistent()`. `ApplyPersistent` subscribes to
+  `InitGame`, `RestartGame` and `MissionEnd` so the settings survive a load and the end of a
+  mission; `MaxPeds` is the sticky lever for "no peds" because `Initialise` does not reset it.
+  If the detour cannot be installed it falls back to `MaxPeds = 0` + `Density = 0` and logs why.
 - **9.4 - spawn lifecycle.** `Population.PedSpawning` (pre, can replace model/type) and
   `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
   `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`
@@ -707,7 +709,10 @@ the gap found in the 2026-12-13 review of the easy layer.
 **Status (2026-12-13):** 9.0, 9.1 and 9.2 are implemented and **verified in game**
 (`gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including cops,
 `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.
-9.3 (Population), 9.4 (spawn events) and the 9.6 demos are still pending.
+**9.3 (`Population`) is implemented** in the tree (detour, cleanup, persistence and 275 tests);
+its in-game pass, the `mimenu` Population tab already exists and the 9.4 spawn events are still
+pending. **9.6:** the *Population* page of `mimenu` and the §5.18 recipe section are in; the two
+logs (zombie horde + save/load and empty city + mission) are what closes the phase.
 
 **Closure criteria:**
 

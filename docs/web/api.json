@@ -1,5 +1,5 @@
 {
- "count": 458,
+ "count": 460,
  "types": [
   {
    "id": "_CMatrix",
@@ -146380,6 +146380,441 @@
      "isConst": false,
      "isReadonly": false,
      "summary": "Load order: lower values are constructed first (default 0). Ties keep the order in which the assemblies were found, which is what a plugin that only has to come \"before the others\" needs. A declared dependency always wins over this number.",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Population",
+   "name": "Population",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Controls the ambient pedestrian population: density, caps, forced type, spawn suppression and cleanup. Settings are applied to the engine and, when is called, re-applied after a new game, a save load and the end of a mission, because the engine resets density and the forced type on those events. The class does not spawn peds; it changes what the engine generates. For a specific ped use and for an existing one .",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Population.cs",
+   "line": 91,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Ambient",
+     "returns": "Ped[]",
+     "params": [
+      {
+       "name": "aliveOnly",
+       "type": "bool",
+       "mods": [],
+       "summary": "Alive only.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Ped[] Ambient(bool aliveOnly = true)",
+     "isStatic": true,
+     "summary": "Snapshot of the ambient peds. (default) leaves out the corpses; they are included when it is false, which is what uses to clean them too. It allocates one array per call.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "AmbientCount",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int AmbientCount { get; }",
+     "isStatic": true,
+     "summary": "Ambient peds currently alive (on foot and inside vehicles).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Apply",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Apply()",
+     "isStatic": true,
+     "summary": "Writes the configured density, caps and forced type to the engine now.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyPersistent",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ApplyPersistent()",
+     "isStatic": true,
+     "summary": "Applies the current settings and subscribes to InitGame , RestartGame and MissionEnd once, so a load or a mission cleanup does not revert the density, the caps or the forced type. Call it once after the first , or assignment. It is idempotent.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ClearAmbient",
+     "returns": "int",
+     "params": [],
+     "sig": "public static int ClearAmbient()",
+     "isStatic": true,
+     "summary": "Removes every ambient ped that is on foot, including corpses, with CPopulation::RemovePed (0x53B160): the engine's own path ( CWorld::Remove + delete). Peds inside a vehicle are left alone, because the vehicle still points at them; they go away with the car. The player, mission peds and player friends are never touched. Returns how many were removed.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ClearAmbient",
+     "returns": "int",
+     "params": [
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      },
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int ClearAmbient(CVector center, float radius)",
+     "isStatic": true,
+     "summary": "limited to a sphere. Peds beyond are left in place; a radius of 0 or less removes nothing.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultDensity",
+     "type": "float",
+     "init": "1f",
+     "sig": "public const float DefaultDensity = 1f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Normal pedestrian density ( CPopulation.PedDensityMultiplier ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultMaxPeds",
+     "type": "int",
+     "init": "25",
+     "sig": "public const int DefaultMaxPeds = 25;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Engine default for (25).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultMaxPedsInterior",
+     "type": "int",
+     "init": "40",
+     "sig": "public const int DefaultMaxPedsInterior = 40;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Engine default for (40).",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Density",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float Density { get; set; }",
+     "isStatic": true,
+     "summary": "Pedestrian density multiplier (1 = normal). 0 stops new ambient peds but does not remove the ones already in the world: use or for that.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "ForcedType",
+     "type": "PedType?",
+     "accessors": "get; set;",
+     "sig": "public static PedType? ForcedType { get; set; }",
+     "isStatic": true,
+     "summary": "Type the engine gives to ambient peds, or null for the normal mix. It is the same variable as FORCE_RANDOM_PED_TYPE ( CPopulation.AllRandomPedsThisType ) and only affects peds generated after it is set.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxDensity",
+     "type": "float",
+     "init": "3f",
+     "sig": "public const float MaxDensity = 3f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Highest density accepts (the game uses up to 2).",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "MaxPeds",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public static int MaxPeds { get; set; }",
+     "isStatic": true,
+     "summary": "Highest number of ambient peds the engine keeps alive. 0 is the sticky \"no peds\" lever: CPopulation::Initialise does not reset it, so it survives a save load.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "MaxPedsInterior",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public static int MaxPedsInterior { get; set; }",
+     "isStatic": true,
+     "summary": "Highest number of ambient peds inside an interior (default 40).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "PedPoolSize",
+     "type": "int",
+     "init": "140",
+     "sig": "public const int PedPoolSize = 140;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Ped pool size: the highest value the caps accept.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Persistent",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool Persistent { get; }",
+     "isStatic": true,
+     "summary": "True when the settings are re-applied after a load or a mission.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Reset",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Reset()",
+     "isStatic": true,
+     "summary": "Returns density, caps and forced type to the engine defaults (1, 25, 40 and no forced type), turns spawning back on and forgets the persistence flags. It does not remove peds: call for that.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Spawning",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool Spawning { get; set; }",
+     "isStatic": true,
+     "summary": "True while the engine is allowed to generate ambient peds. Setting it to false detours CPopulation::AddToPopulation (0x53BA80), so no on-foot ped is generated and the peds already in the world are left alone; combine it with to empty the street. Setting it back to true passes every call through again. Peds inside vehicles are created by the traffic code and are not covered by this switch.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Stats",
+     "returns": "PopulationStats",
+     "params": [],
+     "sig": "public static PopulationStats Stats()",
+     "isStatic": true,
+     "summary": "One scan of the pool, split by origin and type. Use it for a report or a debug panel, not every frame: it visits every live ped once.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Total",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Total { get; }",
+     "isStatic": true,
+     "summary": "Live peds in the pool, including the players. It scans the 140 slots: cache it or use when you also need the split.",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "PopulationStats",
+   "name": "PopulationStats",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "A read-only snapshot of the ped pool, split by origin and by engine type. It is what returns: one scan, no per-ped allocation.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Population.cs",
+   "line": 12,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Ambient",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Ambient;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Peds created by the ambient population ( ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "CivFemale",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int CivFemale;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Civilian females, whatever their origin.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "CivMale",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int CivMale;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Civilian males, whatever their origin.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Cops",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Cops;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Police peds ( ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Emergency",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Emergency;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Emergency and fireman peds ( ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Gangs",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Gangs;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Gang members, GANG1 .. GANG9 ( ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Mission",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Mission;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Peds created by a script or a mission ( ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Other",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Other;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Live peds that are neither the player, ambient nor mission (rare).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "OtherType",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int OtherType;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Anything else, including criminals and prostitutes.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Players",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Players;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Player slots ( ).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Special",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Special;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Special peds ( ).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "One-line summary for a log or a debug label.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Total",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Total;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Live peds in the pool, including the players.",
      "note": ""
     }
    ],

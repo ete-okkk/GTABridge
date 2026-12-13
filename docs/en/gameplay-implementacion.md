@@ -1189,6 +1189,37 @@ the model's components. Verified in game on 2026-12-04
   `GameplayException`. No AV and no close.
 
 ---
+
+### 5.38 `Population`: switching the population off without touching peds
+
+- **Problem:** the easy layer could enumerate and classify peds but not control what the game
+  generates. `Density = 0` only lowers the target of `AddToPopulation` (and the wanted level can
+  still ask for cops); `MaxPeds = 0` is sticky but does not remove the peds already on the street,
+  and there was no clean way to empty the city.
+- **Solution:** `GTABridge.Gameplay.Population` groups density, caps, forced type, suppression and
+  cleanup with `PopulationStats` in a single scan. `Spawning = false` installs a lazy detour on
+  `CPopulation::AddToPopulation` (0x53BA80) that keeps the trampoline and calls it while enabled;
+  `CPopulation::Update` and `GeneratePedsAtStartOfGame` go through it, so the street stops spawning
+  on-foot peds without touching the clock or `CPopulation::ManagePopulation` (which also removes
+  distant peds and corpses).
+- **Cleanup:** `ClearAmbient` takes a pool snapshot and removes only `IsAmbient` peds on foot that
+  are not player friends, with `CPopulation::RemovePed` (0x53B160), which is exactly
+  `CWorld::Remove` + `delete` (the same path `CWorld::ClearPedsFromArea` uses). Corpses included.
+  **Peds inside a vehicle are skipped**: the vehicle keeps the seat pointer, so removing them would
+  leave a dangling `m_pDriver`/`pPassengers`; they leave with the car.
+- **Persistence:** `CPopulation::Initialise` resets `PedDensityMultiplier` and
+  `AllRandomPedsThisType` on a load or a new game, and `CMissionCleanup::Process` does the same at
+  the end of a mission; `MaxNumberOfPedsInUse` is not reset. `ApplyPersistent()` subscribes once to
+  `InitGame`, `RestartGame` and `MissionEnd` and re-applies what was configured; every assignment
+  remembers its value, so the engine defaults never overwrite something the mod did not touch.
+- **Trap:** `AddToPopulation` only creates on-foot ambient peds. Traffic drivers and passengers are
+  created by `CCarCtrl` through `AddPedInCar` and do not go through the hook; to empty the traffic
+  too, lower `World.SetCarDensity` or remove the cars yourself. It is documented in §5.18 of
+  `docs/en/comandos-gameplay.md`.
+- **Pending evidence:** the detour and the empty city for 5 minutes, after a save load and a mission
+  end, are tested in the 9.6 pass (log and `mimenu` *Population*).
+
+---
 ## 6. Validation
 
 ### 6.1 Outside the game

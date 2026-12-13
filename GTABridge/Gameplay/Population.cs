@@ -1,0 +1,621 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using GTABridge.ViceCity;
+
+namespace GTABridge.Gameplay
+{
+    /// <summary>
+    /// A read-only snapshot of the ped pool, split by origin and by engine type. It is what
+    /// <see cref="Population.Stats"/> returns: one scan, no per-ped allocation.
+    /// </summary>
+    public readonly struct PopulationStats
+    {
+        /// <summary>Live peds in the pool, including the players.</summary>
+        public readonly int Total;
+
+        /// <summary>Peds created by the ambient population (<see cref="Ped.IsAmbient"/>).</summary>
+        public readonly int Ambient;
+
+        /// <summary>Peds created by a script or a mission (<see cref="Ped.IsMission"/>).</summary>
+        public readonly int Mission;
+
+        /// <summary>Live peds that are neither the player, ambient nor mission (rare).</summary>
+        public readonly int Other;
+
+        /// <summary>Player slots (<see cref="Ped.IsPlayer"/>).</summary>
+        public readonly int Players;
+
+        /// <summary>Civilian males, whatever their origin.</summary>
+        public readonly int CivMale;
+
+        /// <summary>Civilian females, whatever their origin.</summary>
+        public readonly int CivFemale;
+
+        /// <summary>Police peds (<see cref="Ped.IsCop"/>).</summary>
+        public readonly int Cops;
+
+        /// <summary>Gang members, <c>GANG1</c>..<c>GANG9</c> (<see cref="Ped.IsGang"/>).</summary>
+        public readonly int Gangs;
+
+        /// <summary>Emergency and fireman peds (<see cref="Ped.IsEmergency"/>).</summary>
+        public readonly int Emergency;
+
+        /// <summary>Special peds (<see cref="Ped.IsSpecial"/>).</summary>
+        public readonly int Special;
+
+        /// <summary>Anything else, including criminals and prostitutes.</summary>
+        public readonly int OtherType;
+
+        internal PopulationStats(int total, int ambient, int mission, int other, int players,
+            int civMale, int civFemale, int cops, int gangs, int emergency, int special,
+            int otherType)
+        {
+            Total = total;
+            Ambient = ambient;
+            Mission = mission;
+            Other = other;
+            Players = players;
+            CivMale = civMale;
+            CivFemale = civFemale;
+            Cops = cops;
+            Gangs = gangs;
+            Emergency = emergency;
+            Special = special;
+            OtherType = otherType;
+        }
+
+        /// <summary>One-line summary for a log or a debug label.</summary>
+        public override string ToString()
+        {
+            return "total=" + Total + " ambient=" + Ambient + " mission=" + Mission +
+                " other=" + Other + " players=" + Players +
+                " | civM=" + CivMale + " civF=" + CivFemale + " cop=" + Cops +
+                " gang=" + Gangs + " emergency=" + Emergency + " special=" + Special +
+                " otherType=" + OtherType;
+        }
+    }
+
+    /// <summary>
+    /// Controls the ambient pedestrian population: density, caps, forced type, spawn
+    /// suppression and cleanup. Settings are applied to the engine and, when
+    /// <see cref="ApplyPersistent"/> is called, re-applied after a new game, a save load and the
+    /// end of a mission, because the engine resets density and the forced type on those events.
+    ///
+    /// <para>
+    /// The class does not spawn peds; it changes what the engine generates. For a specific ped use
+    /// <see cref="Ped.Create(Model, CVector, float)"/> and for an existing one
+    /// <see cref="Ped.SetModel(Model)"/>.
+    /// </para>
+    /// </summary>
+    public static class Population
+    {
+        /// <summary>Normal pedestrian density (<c>CPopulation.PedDensityMultiplier</c>).</summary>
+        public const float DefaultDensity = 1f;
+
+        /// <summary>Engine default for <see cref="MaxPeds"/> (25).</summary>
+        public const int DefaultMaxPeds = 25;
+
+        /// <summary>Engine default for <see cref="MaxPedsInterior"/> (40).</summary>
+        public const int DefaultMaxPedsInterior = 40;
+
+        /// <summary>Highest density <see cref="Density"/> accepts (the game uses up to 2).</summary>
+        public const float MaxDensity = 3f;
+
+        /// <summary>Ped pool size: the highest value the caps accept.</summary>
+        public const int PedPoolSize = 140;
+
+        /// <summary><c>CPopulation.AllRandomPedsThisType</c> when no type is forced.</summary>
+        private const int NoForcedType = -1;
+
+        /// <summary><c>CPopulation::AddToPopulation</c> (Vice City 1.0 EN).</summary>
+        private const int AddToPopulationAddress = 0x53BA80;
+
+        private static float _density = DefaultDensity;
+        private static int _maxPeds = DefaultMaxPeds;
+        private static int _maxPedsInterior = DefaultMaxPedsInterior;
+        private static int _forcedType = NoForcedType;
+
+        private static bool _customDensity;
+        private static bool _customMaxPeds;
+        private static bool _customMaxPedsInterior;
+        private static bool _customForcedType;
+
+        private static bool _spawning = true;
+        private static bool _fallbackSuppression;
+        private static float _fallbackDensity = DefaultDensity;
+        private static int _fallbackMaxPeds = DefaultMaxPeds;
+        private static int _fallbackMaxPedsInterior = DefaultMaxPedsInterior;
+
+        private static bool _persistent;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void AddToPopulationFn(float minDist, float maxDist, float minDistOffScreen,
+            float maxDistOffScreen);
+
+        private static Memory.HookHandle _spawnHook;
+        private static AddToPopulationFn _originalAddToPopulation;
+        private static bool _spawnHookTried;
+
+        /// <summary>
+        /// Pedestrian density multiplier (1 = normal). 0 stops new ambient peds but does not
+        /// remove the ones already in the world: use <see cref="ClearAmbient()"/> or
+        /// <see cref="Spawning"/> for that.
+        /// </summary>
+        public static float Density
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CPopulation.PedDensityMultiplier;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                _density = ClampDensity(value);
+                _customDensity = true;
+                if (!(_fallbackSuppression && !_spawning))
+                    CPopulation.PedDensityMultiplier = _density;
+            }
+        }
+
+        /// <summary>
+        /// Highest number of ambient peds the engine keeps alive. 0 is the sticky "no peds"
+        /// lever: <c>CPopulation::Initialise</c> does not reset it, so it survives a save load.
+        /// </summary>
+        public static int MaxPeds
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return (int)CPopulation.MaxNumberOfPedsInUse;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                _maxPeds = ClampMaxPeds(value);
+                _customMaxPeds = true;
+                if (!(_fallbackSuppression && !_spawning))
+                    CPopulation.MaxNumberOfPedsInUse = (uint)_maxPeds;
+            }
+        }
+
+        /// <summary>Highest number of ambient peds inside an interior (default 40).</summary>
+        public static int MaxPedsInterior
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return (int)CPopulation.MaxNumberOfPedsInUseInterior;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                _maxPedsInterior = ClampMaxPeds(value);
+                _customMaxPedsInterior = true;
+                if (!(_fallbackSuppression && !_spawning))
+                    CPopulation.MaxNumberOfPedsInUseInterior = (uint)_maxPedsInterior;
+            }
+        }
+
+        /// <summary>
+        /// Type the engine gives to ambient peds, or <c>null</c> for the normal mix. It is the
+        /// same variable as <c>FORCE_RANDOM_PED_TYPE</c> (<c>CPopulation.AllRandomPedsThisType</c>)
+        /// and only affects peds generated after it is set.
+        /// </summary>
+        public static PedType? ForcedType
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                int value = CPopulation.AllRandomPedsThisType;
+                return value > (int)PedType.Player1 && value < (int)PedType.NUM_PEDTYPES
+                    ? (PedType?)value
+                    : null;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                if (value.HasValue && !IsForceablePedType(value.Value))
+                    throw new GameplayException(
+                        "Population.ForcedType: '" + value.Value + "' cannot be spawned by the " +
+                        "ambient population.\n" +
+                        "        Use CivMale, CivFemale, Cop, Gang1..Gang9, Emergency, Fireman, " +
+                        "Criminal or Prostitute, or null for the normal mix.");
+
+                _forcedType = value.HasValue ? (int)value.Value : NoForcedType;
+                _customForcedType = true;
+                CPopulation.AllRandomPedsThisType = _forcedType;
+            }
+        }
+
+        /// <summary>
+        /// Live peds in the pool, including the players. It scans the 140 slots: cache it or use
+        /// <see cref="Stats"/> when you also need the split.
+        /// </summary>
+        public static int Total
+        {
+            get { return Ped.Count; }
+        }
+
+        /// <summary>Ambient peds currently alive (on foot and inside vehicles).</summary>
+        public static int AmbientCount
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                int count = 0;
+                Ped.ForEach(delegate(Ped ped)
+                {
+                    if (ped.IsAmbient)
+                        count++;
+                    return true;
+                });
+                return count;
+            }
+        }
+
+        /// <summary>
+        /// True while the engine is allowed to generate ambient peds. Setting it to false
+        /// detours <c>CPopulation::AddToPopulation</c> (0x53BA80), so no on-foot ped is generated
+        /// and the peds already in the world are left alone; combine it with
+        /// <see cref="ClearAmbient()"/> to empty the street. Setting it back to true passes every
+        /// call through again. Peds inside vehicles are created by the traffic code and are not
+        /// covered by this switch.
+        /// </summary>
+        public static bool Spawning
+        {
+            get { return _spawning; }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                if (value)
+                    ResumeSpawning();
+                else
+                    SuspendSpawning();
+            }
+        }
+
+        /// <summary>True when the settings are re-applied after a load or a mission.</summary>
+        public static bool Persistent
+        {
+            get { return _persistent; }
+        }
+
+        /// <summary>
+        /// Applies the current settings and subscribes to <c>InitGame</c>, <c>RestartGame</c> and
+        /// <c>MissionEnd</c> once, so a load or a mission cleanup does not revert the density, the
+        /// caps or the forced type. Call it once after the first <see cref="Density"/>,
+        /// <see cref="MaxPeds"/> or <see cref="ForcedType"/> assignment. It is idempotent.
+        /// </summary>
+        public static void ApplyPersistent()
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!_persistent)
+            {
+                _persistent = true;
+                GameEvents.InitGame += Reapply;
+                GameEvents.RestartGame += Reapply;
+                GameEvents.MissionEnd += Reapply;
+            }
+
+            Apply();
+        }
+
+        /// <summary>Writes the configured density, caps and forced type to the engine now.</summary>
+        public static void Apply()
+        {
+            GameplayRuntime.EnsureGameThread();
+
+            if (!_spawning && _fallbackSuppression)
+            {
+                CPopulation.PedDensityMultiplier = 0f;
+                CPopulation.MaxNumberOfPedsInUse = 0u;
+                CPopulation.MaxNumberOfPedsInUseInterior = 0u;
+            }
+            else
+            {
+                if (_customDensity)
+                    CPopulation.PedDensityMultiplier = _density;
+                if (_customMaxPeds)
+                    CPopulation.MaxNumberOfPedsInUse = (uint)_maxPeds;
+                if (_customMaxPedsInterior)
+                    CPopulation.MaxNumberOfPedsInUseInterior = (uint)_maxPedsInterior;
+            }
+
+            if (_customForcedType)
+                CPopulation.AllRandomPedsThisType = _forcedType;
+        }
+
+        /// <summary>
+        /// Returns density, caps and forced type to the engine defaults (1, 25, 40 and no forced
+        /// type), turns spawning back on and forgets the persistence flags. It does not remove
+        /// peds: call <see cref="ClearAmbient()"/> for that.
+        /// </summary>
+        public static void Reset()
+        {
+            GameplayRuntime.EnsureGameThread();
+
+            _spawning = true;
+            _fallbackSuppression = false;
+            _density = DefaultDensity;
+            _maxPeds = DefaultMaxPeds;
+            _maxPedsInterior = DefaultMaxPedsInterior;
+            _forcedType = NoForcedType;
+            _customDensity = false;
+            _customMaxPeds = false;
+            _customMaxPedsInterior = false;
+            _customForcedType = false;
+
+            CPopulation.PedDensityMultiplier = DefaultDensity;
+            CPopulation.MaxNumberOfPedsInUse = DefaultMaxPeds;
+            CPopulation.MaxNumberOfPedsInUseInterior = DefaultMaxPedsInterior;
+            CPopulation.AllRandomPedsThisType = NoForcedType;
+        }
+
+        /// <summary>
+        /// One scan of the pool, split by origin and type. Use it for a report or a debug panel,
+        /// not every frame: it visits every live ped once.
+        /// </summary>
+        public static PopulationStats Stats()
+        {
+            GameplayRuntime.EnsureGameThread();
+
+            int total = 0, ambient = 0, mission = 0, other = 0, players = 0;
+            int civMale = 0, civFemale = 0, cops = 0, gangs = 0, emergency = 0, special = 0;
+            int otherType = 0;
+
+            Ped.ForEach(delegate(Ped ped)
+            {
+                total++;
+                if (ped.IsPlayer)
+                {
+                    players++;
+                    return true;
+                }
+
+                if (ped.IsAmbient)
+                {
+                    ambient++;
+                }
+                else if (ped.IsMission)
+                {
+                    mission++;
+                }
+                else
+                {
+                    other++;
+                }
+
+                if (ped.IsGang)
+                    gangs++;
+                else if (ped.IsCop)
+                    cops++;
+                else if (ped.IsEmergency)
+                    emergency++;
+                else if (ped.IsSpecial)
+                    special++;
+                else if (ped.Type == PedType.CivMale)
+                    civMale++;
+                else if (ped.Type == PedType.CivFemale)
+                    civFemale++;
+                else
+                    otherType++;
+
+                return true;
+            });
+
+            return new PopulationStats(total, ambient, mission, other, players, civMale,
+                civFemale, cops, gangs, emergency, special, otherType);
+        }
+
+        /// <summary>
+        /// Snapshot of the ambient peds. <paramref name="aliveOnly"/> (default) leaves out the
+        /// corpses; they are included when it is false, which is what
+        /// <see cref="ClearAmbient()"/> uses to clean them too. It allocates one array per call.
+        /// </summary>
+        public static Ped[] Ambient(bool aliveOnly = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            var result = new List<Ped>();
+            Ped.ForEach(delegate(Ped ped)
+            {
+                if (ped.IsAmbient && (!aliveOnly || ped.IsAlive))
+                    result.Add(ped);
+                return true;
+            });
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Removes every ambient ped that is on foot, including corpses, with
+        /// <c>CPopulation::RemovePed</c> (0x53B160): the engine's own path
+        /// (<c>CWorld::Remove</c> + delete). Peds inside a vehicle are left alone, because the
+        /// vehicle still points at them; they go away with the car. The player, mission peds and
+        /// player friends are never touched. Returns how many were removed.
+        /// </summary>
+        public static int ClearAmbient()
+        {
+            return ClearAmbientCore(false, default(CVector), 0f);
+        }
+
+        /// <summary>
+        /// <see cref="ClearAmbient()"/> limited to a sphere. Peds beyond <paramref name="radius"/>
+        /// are left in place; a radius of 0 or less removes nothing.
+        /// </summary>
+        public static int ClearAmbient(CVector center, float radius)
+        {
+            if (radius <= 0f)
+                return 0;
+
+            return ClearAmbientCore(true, center, radius * radius);
+        }
+
+        private static int ClearAmbientCore(bool limited, CVector center, float radiusSquared)
+        {
+            GameplayRuntime.EnsureGameThread();
+
+            Ped[] peds = Ambient(false);
+            int removed = 0;
+            foreach (Ped ped in peds)
+            {
+                if (!ped.Exists || ped.IsInCar || ped.Raw.IsInVehicle || ped.IsPlayerFriend)
+                    continue;
+                if (limited && World.DistanceSquared(ped.Position, center) > radiusSquared)
+                    continue;
+
+                Diagnostics.Breadcrumb(
+                    "GTABridge.Gameplay Population.ClearAmbient: RemovePed handle " + ped.Handle);
+                CPopulation.RemovePed(ped.Raw);
+                removed++;
+            }
+
+            return removed;
+        }
+
+        private static void SuspendSpawning()
+        {
+            if (!_spawning)
+                return;
+
+            _spawning = false;
+
+            // The detour is the mechanism: AddToPopulation is the only place the engine creates
+            // ambient peds on foot (CPopulation::Update and GeneratePedsAtStartOfGame call it).
+            if (EnsureSpawnHook())
+                return;
+
+            // No hook (wrong build, hook rejected): fall back to the caps, which also stop the
+            // engine before it creates anything. The values are restored on resume.
+            Diagnostics.Once("Gameplay.Population.NoHook", LogLevel.Warn,
+                "Population.Spawning: the AddToPopulation detour is not available; falling back " +
+                "to MaxPeds = 0 and density 0.");
+            _fallbackSuppression = true;
+            _fallbackDensity = CPopulation.PedDensityMultiplier;
+            _fallbackMaxPeds = (int)CPopulation.MaxNumberOfPedsInUse;
+            _fallbackMaxPedsInterior = (int)CPopulation.MaxNumberOfPedsInUseInterior;
+            CPopulation.PedDensityMultiplier = 0f;
+            CPopulation.MaxNumberOfPedsInUse = 0u;
+            CPopulation.MaxNumberOfPedsInUseInterior = 0u;
+        }
+
+        private static void ResumeSpawning()
+        {
+            if (_spawning)
+                return;
+
+            _spawning = true;
+            if (!_fallbackSuppression)
+                return;
+
+            _fallbackSuppression = false;
+            CPopulation.PedDensityMultiplier = _customDensity ? _density : _fallbackDensity;
+            CPopulation.MaxNumberOfPedsInUse =
+                (uint)(_customMaxPeds ? _maxPeds : _fallbackMaxPeds);
+            CPopulation.MaxNumberOfPedsInUseInterior =
+                (uint)(_customMaxPedsInterior ? _maxPedsInterior : _fallbackMaxPedsInterior);
+        }
+
+        /// <summary>
+        /// Installs the <c>AddToPopulation</c> detour once. The detour forwards to the original
+        /// unless <see cref="Spawning"/> is false; the hook is kept alive for the process.
+        /// </summary>
+        private static bool EnsureSpawnHook()
+        {
+            if (_spawnHook != null)
+                return true;
+            if (_spawnHookTried)
+                return false;
+
+            _spawnHookTried = true;
+            try
+            {
+                if (!Memory.IsReadable(AddToPopulationAddress, 5))
+                {
+                    Diagnostics.Warn("Population: CPopulation::AddToPopulation at 0x" +
+                        AddToPopulationAddress.ToString("X") + " is not readable; this is not " +
+                        "Vice City 1.0 EN or the build does not match.");
+                    return false;
+                }
+
+                _spawnHook = Memory.HookEx((IntPtr)AddToPopulationAddress,
+                    new AddToPopulationFn(AddToPopulationDetour),
+                    delegate(Memory.HookHandle handle)
+                    {
+                        _originalAddToPopulation = handle.GetOriginal<AddToPopulationFn>();
+                    });
+
+                Diagnostics.Info("Population: AddToPopulation detour installed");
+                return _originalAddToPopulation != null;
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("Population.EnsureSpawnHook", ex);
+                return false;
+            }
+        }
+
+        private static void AddToPopulationDetour(float minDist, float maxDist,
+            float minDistOffScreen, float maxDistOffScreen)
+        {
+            if (!_spawning)
+                return;
+
+            AddToPopulationFn original = _originalAddToPopulation;
+            if (original != null)
+                original(minDist, maxDist, minDistOffScreen, maxDistOffScreen);
+        }
+
+        private static void Reapply()
+        {
+            if (!_persistent)
+                return;
+
+            Apply();
+        }
+
+        internal static float ClampDensity(float value)
+        {
+            if (float.IsNaN(value) || value < 0f)
+                return 0f;
+            if (value > MaxDensity)
+                return MaxDensity;
+            return value;
+        }
+
+        internal static int ClampMaxPeds(int value)
+        {
+            if (value < 0)
+                return 0;
+            if (value > PedPoolSize)
+                return PedPoolSize;
+            return value;
+        }
+
+        internal static bool IsForceablePedType(PedType type)
+        {
+            switch (type)
+            {
+                case PedType.CivMale:
+                case PedType.CivFemale:
+                case PedType.Cop:
+                case PedType.Gang1:
+                case PedType.Gang2:
+                case PedType.Gang3:
+                case PedType.Gang4:
+                case PedType.Gang5:
+                case PedType.Gang6:
+                case PedType.Gang7:
+                case PedType.Gang8:
+                case PedType.Gang9:
+                case PedType.Emergency:
+                case PedType.Fireman:
+                case PedType.Criminal:
+                case PedType.Prostitute:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+}

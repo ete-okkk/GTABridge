@@ -147,7 +147,8 @@ public sealed class MiMision : Script
 `Plane`, `Tank`, `Rc`): se obtienen con `Create`, `FromHandle` o `Player.Local`.
 
 Fuera del catálogo de Sanny, **`ScriptGlobals`** da acceso validado a las variables globales
-`$n` del `main.scm` (ver §5.16).
+`$n` del `main.scm` (ver §5.16) y **`Population`** controla la población ambiente: densidad, topes,
+tipo forzado, supresión de spawns y limpieza (ver §5.18).
 
 ## 5. Referencia por clase
 
@@ -957,6 +958,56 @@ El diseñador es **opcional**: un `Form` es una clase que agrega sus controles e
 diseñador sólo genera ese código. También se puede escribir a mano, en un solo `MenuForm.cs` sin
 `.Designer.cs`, en cualquier editor; `examples/UiMenu.Preview` lo abre fuera del juego para probar
 pestañas y clics sin cargar una partida.
+
+### 5.18 `Population` - la población ambiente
+
+`GTABridge.Gameplay.Population` controla los peatones que genera el juego sin crear ni tocar un
+`Ped` concreto. Es la pieza que faltaba para un mod de zombis o para una ciudad vacía:
+`Ped.All()`/`Ped.InSphere` dicen quién está, `Population` decide quién aparece.
+
+| Miembro | Qué hace |
+|---|---|
+| `Density` | Multiplicador de densidad (0..3; 1 = normal). 0 corta la generación, pero no borra a los que ya están. |
+| `MaxPeds` | Tope de peds de ambiente (0..140, 25 por defecto). Es **pegajoso**: cargar partida no lo resetea. |
+| `MaxPedsInterior` | Tope dentro de interiores (40 por defecto). |
+| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Solo acepta tipos que el generador sabe crear. |
+| `Spawning` | `false` instala un detour en `CPopulation::AddToPopulation` (0x53BA80): no se genera ningún peatón a pie. Los que ya están siguen hasta `ClearAmbient()`. |
+| `Stats()` | Un escaneo del pool: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
+| `Ambient()` / `AmbientCount` | Instantánea y número de peds de ambiente (incluye los que van en coche). |
+| `ClearAmbient()` / `ClearAmbient(centro, radio)` | Borra peds de ambiente a pie con `CPopulation::RemovePed` (0x53B160), incluidos cadáveres. No toca al jugador, a los de misión, a los amigos del jugador ni a los que van dentro de un coche. |
+| `ApplyPersistent()` | Aplica los ajustes y se suscribe una vez a `InitGame`, `RestartGame` y `MissionEnd`: el juego resetea densidad y tipo forzado al cargar y al cerrar misión. |
+| `Reset()` | Vuelve a 1 / 25 / 40 / sin tipo forzado y enciende `Spawning`. |
+
+**Zombis.** Cambiar el modelo es `Ped.SetModel`; ordenar que ataquen, `Ped.KillPlayer`. La piel debe
+estar cargada y conviene mantenerla con `KeepLoaded`:
+
+```csharp
+Streaming.KeepLoaded(Model.Male01);
+yield return Streaming.LoadModel(Model.Male01);
+
+Population.MaxPeds = 40;
+Population.ApplyPersistent();
+
+foreach (Ped ped in Ped.InSphere(Player.Local.Position, 60f))
+{
+    if (!ped.IsAmbient || ped.IsInCar) continue;
+    ped.SetModel(Model.Male01);   // suelta el arma que llevara en la mano
+    ped.KillPlayer();
+}
+```
+
+**Ciudad vacía.** `Spawning = false` corta `AddToPopulation`; `ClearAmbient()` limpia la calle. Los
+pasajeros y conductores de tráfico los crea `CCarCtrl` con `AddPedInCar` y no pasan por ese hook, así
+que se van con el coche; para un vacío absoluto usa `World.SetCarDensity(0)` y `Car` a mano.
+
+```csharp
+Population.Spawning = false;
+Population.ClearAmbient();
+Population.ApplyPersistent();   // tras cargar partida sigue vacía
+```
+
+`Density = 0` es la alternativa suave (deja los spawns de policía por nivel de búsqueda), y
+`MaxPeds = 0` el tope pegajoso. `Population` no crea peds: para uno concreto usa `Ped.Create`.
 
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 

@@ -146,7 +146,8 @@ public sealed class MiMision : Script
 `Plane`, `Tank`, `Rc`): they are obtained with `Create`, `FromHandle` or `Player.Local`.
 
 Outside the Sanny catalogue, **`ScriptGlobals`** gives validated access to the `main.scm` global
-variables `$n` (see §5.16).
+variables `$n` (see §5.16) and **`Population`** controls the ambient population: density, caps,
+forced type, spawn suppression and cleanup (see §5.18).
 
 ## 5. Reference by class
 
@@ -954,6 +955,58 @@ The designer is **optional**: a `Form` is a class that adds its controls in the 
 designer only generates that code. It can also be written by hand, in a single `MenuForm.cs` with no
 `.Designer.cs`, in any text editor; `examples/UiMenu.Preview` opens it outside the game to test tabs
 and clicks without loading a save.
+
+### 5.18 `Population` - the ambient population
+
+`GTABridge.Gameplay.Population` controls the peds the game generates without creating or touching a
+particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Ped.All()` and
+`Ped.InSphere` tell you who is there, `Population` decides who shows up.
+
+| Member | What it does |
+|---|---|
+| `Density` | Density multiplier (0..3; 1 = normal). 0 stops generation but does not remove the peds already in the world. |
+| `MaxPeds` | Cap for ambient peds (0..140, 25 by default). It is **sticky**: loading a save does not reset it. |
+| `MaxPedsInterior` | Cap inside interiors (40 by default). |
+| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). Only the types the spawner can create are accepted. |
+| `Spawning` | `false` installs a detour on `CPopulation::AddToPopulation` (0x53BA80): no on-foot ped is generated. The ones already there stay until `ClearAmbient()`. |
+| `Stats()` | One pool scan: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
+| `Ambient()` / `AmbientCount` | Snapshot and number of ambient peds (including the ones inside vehicles). |
+| `ClearAmbient()` / `ClearAmbient(center, radius)` | Removes on-foot ambient peds with `CPopulation::RemovePed` (0x53B160), corpses included. It never touches the player, mission peds, player friends or peds inside a vehicle. |
+| `ApplyPersistent()` | Applies the settings and subscribes once to `InitGame`, `RestartGame` and `MissionEnd`: the game resets density and the forced type on a load and at the end of a mission. |
+| `Reset()` | Back to 1 / 25 / 40 / no forced type and turns `Spawning` on. |
+
+**Zombies.** Changing the model is `Ped.SetModel`; making them attack is `Ped.KillPlayer`. The skin
+must be loaded, and keeping it with `KeepLoaded` avoids a failed swap between spawns:
+
+```csharp
+Streaming.KeepLoaded(Model.Male01);
+yield return Streaming.LoadModel(Model.Male01);
+
+Population.MaxPeds = 40;
+Population.ApplyPersistent();
+
+foreach (Ped ped in Ped.InSphere(Player.Local.Position, 60f))
+{
+    if (!ped.IsAmbient || ped.IsInCar) continue;
+    ped.SetModel(Model.Male01);   // releases the weapon it was holding
+    ped.KillPlayer();
+}
+```
+
+**Empty city.** `Spawning = false` cuts `AddToPopulation`; `ClearAmbient()` cleans the street.
+Traffic drivers and passengers are created by `CCarCtrl` through `AddPedInCar` and do not go through
+that hook, so they leave with the car; for a truly empty city use `World.SetCarDensity(0)` and `Car`
+yourself.
+
+```csharp
+Population.Spawning = false;
+Population.ClearAmbient();
+Population.ApplyPersistent();   // still empty after loading a save
+```
+
+`Density = 0` is the soft alternative (police spawns from the wanted level still happen), and
+`MaxPeds = 0` is the sticky cap. `Population` does not create peds: for one specific ped use
+`Ped.Create`.
 
 ## 6. Moving from Sanny/CLEO to this layer
 

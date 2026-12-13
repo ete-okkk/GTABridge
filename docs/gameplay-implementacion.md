@@ -1189,6 +1189,37 @@ componentes del modelo. Verificado en partida el 2026-12-04
 
 ---
 
+### 5.38 `Population`: apagar la población sin tocar los peds
+
+- **Problema:** la capa fácil sabía enumerar y clasificar peds, pero no controlar lo que el juego
+  genera. `Density = 0` solo reduce el objetivo de `AddToPopulation` (y el nivel de búsqueda puede
+  seguir pidiendo policías); `MaxPeds = 0` es pegajoso pero tampoco borra a los que ya están en la
+  calle, y no hay una forma limpia de vaciar la ciudad.
+- **Solución:** `GTABridge.Gameplay.Population` agrupa densidad, topes, tipo forzado, supresión y
+  limpieza con `PopulationStats` en un solo escaneo. `Spawning = false` instala un detour perezoso en
+  `CPopulation::AddToPopulation` (0x53BA80) que guarda el trampolín y lo llama mientras está
+  encendido; `CPopulation::Update` y `GeneratePedsAtStartOfGame` pasan por ahí, así que la calle se
+  queda sin spawns a pie sin tocar el reloj ni `CPopulation::ManagePopulation` (que también hace la
+  limpieza de lejanos y de cadáveres).
+- **Limpiar:** `ClearAmbient` recorre una instantánea del pool y borra solo peds `IsAmbient` a pie que
+  no sean amigos del jugador, con `CPopulation::RemovePed` (0x53B160), que es exactamente
+  `CWorld::Remove` + `delete` (el mismo camino que usa `CWorld::ClearPedsFromArea`). Incluye
+  cadáveres. **Los que van dentro de un coche se saltan**: el vehículo guarda el puntero al asiento y
+  borrarlos dejaría un `m_pDriver`/`pPassengers` colgando; se van con el coche.
+- **Persistencia:** `CPopulation::Initialise` resetea `PedDensityMultiplier` y
+  `AllRandomPedsThisType` al cargar o empezar partida, y `CMissionCleanup::Process` hace lo mismo al
+  cerrar misión; `MaxNumberOfPedsInUse` no se resetea. `ApplyPersistent()` se suscribe una sola vez a
+  `InitGame`, `RestartGame` y `MissionEnd` y reaplica lo configurado; cada asignación recuerda su
+  valor, para no pisar con los valores por defecto lo que nunca tocó el mod.
+- **Trampa:** `AddToPopulation` solo crea peds de ambiente a pie. Conductores y pasajeros de tráfico
+  los crea `CCarCtrl` con `AddPedInCar` y no pasan por el hook; para vaciar también el tráfico hay
+  que bajar `World.SetCarDensity` o quitarlos a mano. Está documentado en §5.18 de
+  `docs/comandos-gameplay.md`.
+- **Pendiente de evidencia:** el detour y la ciudad vacía durante 5 minutos, con carga de partida y
+  fin de misión, se prueban en la pasada 9.6 (log y `mimenu` *Population*).
+
+---
+
 ## 6. Validación
 
 ### 6.1 Fuera del juego

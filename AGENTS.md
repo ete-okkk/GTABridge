@@ -20,7 +20,10 @@ and its methods call the binary's functions.
   §2.9-§2.10, backlog in `TASKS.md` §13-§14. **9.0-9.2 implemented and verified in game
   (2026-12-13, `gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including
   cops, `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.**
-  9.3 (Population), 9.4 (spawn events) and 9.6 (demos) are still pending.
+  **9.3 implemented** (`Population`: `AddToPopulation` detour for `Spawning`, `ClearAmbient` via
+  `CPopulation::RemovePed`, `ApplyPersistent` on `InitGame`/`RestartGame`/`MissionEnd`, 275 tests);
+  its in-game pass, 9.4 (spawn events) and the 9.6 logs are still pending. **`mimenu` has a
+  Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*, *Restore*, live counts).
 
 - **English translation (2026-12-07).** Every source comment and every XML/IntelliSense doc is in
   English. The site still publishes `/` (Spanish) and `/en/` (English) from the same sources: 30

@@ -72,6 +72,20 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **`Population` in `GTABridge.Gameplay` (Phase 9.3).** `Density`, `MaxPeds`,
+  `MaxPedsInterior`, `ForcedType`, `Total`/`AmbientCount`/`Stats()` (`PopulationStats` with
+  origins and `CivMale`/`CivFemale`/`Cops`/`Gangs`/`Emergency`/`Special`), `Ambient()` and
+  `ClearAmbient()`/`ClearAmbient(center, radius)`. `Spawning = false` installs a lazy detour on
+  `CPopulation::AddToPopulation` (0x53BA80) that keeps the trampoline and forwards while on, so no
+  on-foot ambient ped is generated (it falls back to `MaxPeds = 0` + `Density = 0` with a log line
+  if the hook cannot be installed). `ClearAmbient` uses the engine's `CPopulation::RemovePed`
+  (0x53B160) on ambient peds on foot that are not player friends, corpses included, and leaves the
+  ones inside vehicles because the vehicle points at them. `ApplyPersistent()` subscribes once to
+  `InitGame`, `RestartGame` and `MissionEnd` (the engine resets density and the forced type there;
+  `MaxPeds` is sticky). `mimenu` gets a **Population** tab under *Commands* with the density/caps
+  sliders, forced type, *No pedestrians*, *Zombies*, *Restore models*, *Clear*, *Reset*, *Refresh*
+  and a live counts line. 18 new tests (275/275). In-game verification of the detour and the
+  empty-city pass is still pending.
 - **Population queries and identity in `GTABridge.Gameplay`.** `Ped.All()` (snapshot), `Ped.Count`,
   `Ped.ForEach(PedVisitor)` (allocation-free) and `Ped.InSphere(center, radius, skipDead,
   skipPlayer)` expose the 140-slot pool; `Ped.TryFromHandle` reports a live handle. `Ped.Type`,
