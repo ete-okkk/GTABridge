@@ -42080,6 +42080,25 @@
      "auto": true
     },
     {
+     "kind": "method",
+     "name": "RemoveWeaponModel",
+     "returns": "void",
+     "params": [
+      {
+       "name": "modelIndex",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice del modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void RemoveWeaponModel(int modelIndex)",
+     "isStatic": false,
+     "summary": "Releases the ped's current weapon model ( CPed::RemoveWeaponModel , 0x4FFD80). is a weapon model id, or -1 for the one the ped is holding. The weapon slot itself (type and ammo) is not changed.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "SayTimer",
      "type": "int",
@@ -137300,7 +137319,7 @@
      ],
      "sig": "public void SetModel(Model model)",
      "isStatic": false,
-     "summary": "Changes the ped's model. The model must be a ped and already loaded; the ped keeps its type and handle, and its animation restarts from idle. Use so streaming does not discard it between spawns. For the player use instead: the player's clump cannot be swapped this way.",
+     "summary": "Changes the model of a live ped on foot. The model must be a ped and already loaded; the ped keeps its type and handle. Use so streaming does not discard it between spawns. It follows the lifecycle of the engine's own skin swap ( CPed::Undress 0x4EF030 + CPed::Dress 0x4EEFD0): the weapon atomic is released, the ped is taken out of CWorld , the clump is destroyed and rebuilt with the new model, the ped is added back and its task state is reset. Calling only DeleteRwObject + SetModelIndex on a ped that is already in the world leaves the weapon atomic and the AI references pointing into the destroyed clump, which hangs the game the next frame. It throws for the player (use ) and for a ped inside a vehicle.",
      "returnsDoc": "",
      "note": ""
     },

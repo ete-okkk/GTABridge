@@ -1374,8 +1374,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [ ] `Ped.Origin` (`Random`/`Mission`/`Unknown`, `CharCreatedBy` @0x160) and `Ped.TryFromHandle`.
 - [ ] `IsPlayer`, `IsAmbient` (`Random && !IsPlayer`), `IsMission`, `IsGang` (`Gang1..Gang9`),
       `IsCop`, `IsEmergency`, `IsSpecial`, `IsPlayerFriend`.
-- [ ] `Ped.Model` setter and `Ped.SetModel(Model)` with `DeleteRwObject()` + virtual
-      `SetModelIndex(uint)`; the model must be loaded and `IsPed`.
+- [ ] `Ped.Model` setter and `Ped.SetModel(Model)` with the full skin-swap lifecycle
+      (`RemoveWeaponModel(-1)`, `CWorld.Remove`, `DeleteRwObject`, `SetModelIndex`, `CWorld.Add`
+      and the `Dress` task reset); the model must be loaded and `IsPed`; it throws for the player
+      and for a ped inside a car, and releases the weapon in hand.
 - [ ] `Streaming.KeepLoaded(Model)`/`ReleaseKeepLoaded(Model)` with `KeepInMemory`.
 - [ ] In-game check: player, ambient, mission, cop, gang and emergency classified correctly.
 

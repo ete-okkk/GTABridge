@@ -681,11 +681,20 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Changes the ped's model. The model must be a ped and already loaded; the ped keeps
-        /// its type and handle, and its animation restarts from idle. Use
-        /// <see cref="Streaming.KeepLoaded(Model)"/> so streaming does not discard it between
-        /// spawns. For the player use <see cref="CPlayerInfo.SetPlayerSkin(string)"/> instead:
-        /// the player's clump cannot be swapped this way.
+        /// Changes the model of a live ped on foot. The model must be a ped and already loaded;
+        /// the ped keeps its type and handle. Use <see cref="Streaming.KeepLoaded(Model)"/> so
+        /// streaming does not discard it between spawns.
+        ///
+        /// <para>
+        /// It follows the lifecycle of the engine's own skin swap (<c>CPed::Undress</c>
+        /// 0x4EF030 + <c>CPed::Dress</c> 0x4EEFD0): the weapon atomic is released, the ped is
+        /// taken out of <c>CWorld</c>, the clump is destroyed and rebuilt with the new model,
+        /// the ped is added back and its task state is reset. Calling only
+        /// <c>DeleteRwObject</c> + <c>SetModelIndex</c> on a ped that is already in the world
+        /// leaves the weapon atomic and the AI references pointing into the destroyed clump,
+        /// which hangs the game the next frame. It throws for the player (use
+        /// <see cref="CPlayerInfo.SetPlayerSkin(string)"/>) and for a ped inside a vehicle.
+        /// </para>
         /// </summary>
         public void SetModel(Model model)
         {
@@ -696,9 +705,38 @@ namespace GTABridge.Gameplay
                     "        Use a model from peds.ide (Model.IsPed) or a custom ped from the .ide.");
             if (!Streaming.HasModelLoaded(model))
                 throw GameplayException.ModelNotLoaded("Ped.SetModel", model);
+            if (IsPlayer)
+                throw new GameplayException(
+                    "Ped.SetModel: the player's clump cannot be swapped this way.\n" +
+                    "        Use CPlayerInfo.SetPlayerSkin(\"PLAYER2\") or the UNDRESS_CHAR/DRESS_CHAR pair.");
+            if (IsInCar)
+                throw new GameplayException(
+                    "Ped.SetModel: the ped is inside a vehicle.\n" +
+                    "        Take it out of the car first: the seat animation belongs to the old clump.");
 
+            Diagnostics.Breadcrumb(
+                "GTABridge.Gameplay Ped.SetModel: handle " + Handle + " -> #" + model.Id);
+
+            // CPed::Undress + CPed::Dress do more than the two clump calls, and every step is
+            // needed once the ped is already in the world:
+            //   1. release the weapon atomic (m_pCurWeaponAtomic at 0x1F0),
+            //   2. unlink the ped from CWorld (sector list, audio, renderer),
+            //   3. destroy the clump,
+            //   4. rebuild it with the new model (CPed::SetModelIndex also recreates the
+            //      animation data and refreshes the ped stats),
+            //   5. link it back to CWorld,
+            //   6. drop the task state, as CPed::Dress does.
+            Raw.RemoveWeaponModel(-1);
+            CWorld.Remove(Raw);
             Raw.DeleteRwObject();
             Raw.SetModelIndex((uint)model.Id);
+            CWorld.Add(Raw);
+
+            Raw.PedState = PedState.IDLE;
+            Raw.LastAction = PedState.NONE;
+            Raw.Objective = Objectives.None;
+            Raw.PreviousObjective = Objectives.None;
+            Raw.WaitState = WaiteState.FALSE;
         }
 
         /// <summary>True while the ped is alive and in a valid slot.</summary>

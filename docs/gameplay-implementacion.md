@@ -1143,6 +1143,35 @@ componentes del modelo. Verificado en partida el 2026-12-04
   bindings y acceso fuera del juego) — **187/187**. **Verificado en partida**
   (`gtabridge-2026-12-06_225648.log`): `$8584` creada y recuperada con valor 3, `varSpace=51204`.
 
+### 5.37 `Ped.SetModel`: `DeleteRwObject` + `SetModelIndex` no basta con un ped vivo
+
+- **Problema:** el primer arnés de la Fase 9 (`PedPopTest`, **NUM5**) cerraba el juego al cambiar el
+  modelo de los peds de ambiente. El log terminaba justo después de `ped handle=... model=...` sin
+  la línea siguiente: no había excepción gestionada, era una AV nativa en el frame siguiente.
+  `SetModel` copiaba solo las dos llamadas obvias de `CPed::SetModelIndex` (`DeleteRwObject` +
+  `SetModelIndex`) y dejaba fuera el resto del ciclo de vida que sí hace el juego al cambiar una
+  skin.
+- **Causa:** `CPed::SetModelIndex` está escrito para un ped **en creación**: sin clump, sin arma en
+  la mano, sin tarea y todavía fuera de `CWorld`. Un ped vivo tiene `m_pCurWeaponAtomic` (0x1F0)
+  apuntando dentro del clump que se destruye, y está en las listas de sector/audio/renderer. Al
+  liberar el clump, el arma y las referencias de la tarea quedan colgando; el siguiente frame las
+  toca y el juego se cuelga/cierra. `Ped.KillPlayer` (0x01CA) no era el culpable: su handler lee el
+  handle del char y el índice de jugador y llama a `CPed::SetObjective` (0x521F10).
+- **Solución:** `Ped.SetModel` reproduce el ciclo de `CPed::Undress` (0x4EF030) +
+  `CPed::Dress` (0x4EEFD0) sin el `RequestSpecialModel` destructivo:
+  `RemoveWeaponModel(-1)` (0x4FFD80) para soltar el arma,
+  `CWorld.Remove` (0x4DB310) para desengancharlo, `DeleteRwObject`,
+  `SetModelIndex` (crea el clump nuevo), `CWorld.Add` (0x4DB3F0) y el reset de tarea de `Dress`
+  (`PedState = IDLE`, `LastAction = 0`, `Objective/PreviousObjective = 0`, `WaitState = 0`).
+  Lanza `GameplayException` para el jugador (usa `CPlayerInfo.SetPlayerSkin`) y para un ped dentro
+  de un coche. **El arma visible se pierde**: hay que volver a dársela.
+- **Lo que no se debe usar para peds de ambiente:** `UNDRESS_CHAR` (0x0352) llama a
+  `CStreaming::RequestSpecialModel` (0x40AA60) con el índice de modelo actual del ped; esa función
+  **borra los demás peds que usan ese modelo** y reemplaza el modelo del slot. Es el camino de las
+  skins del jugador (slot dedicado), no un cambio por ped.
+- **Pendiente de evidencia:** la corrección está en el árbol y en el paquete 1.0.6; falta la pasada
+  en juego con `PedPopTest` **NUM5/NUM6** y el log.
+
 ---
 
 ## 6. Validación

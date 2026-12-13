@@ -688,9 +688,16 @@ the gap found in the 2026-12-13 review of the easy layer.
   `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
   `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`
   hook), not a null from `AddPed`, because the population code dereferences the result.
-- **9.5 - model and aspect.** `Ped.SetModel(Model)` with `DeleteRwObject()` + virtual
-  `SetModelIndex(uint)`; the model must be loaded and `IsPed`; `Streaming.KeepLoaded(Model)` requests
-  it with `KeepInMemory` and releases on demand. `Ped.Model` gets a setter.
+- **9.5 - model and aspect.** `Ped.SetModel(Model)` reproduces `CPed::Undress` + `CPed::Dress`
+  without the destructive `RequestSpecialModel` of 0x0352: `RemoveWeaponModel(-1)` (0x4FFD80),
+  `CWorld.Remove` (0x4DB310), `DeleteRwObject()`, virtual `SetModelIndex(uint)` (rebuilds the clump
+  and the animation data), `CWorld.Add` (0x4DB3F0) and the task reset of `Dress`
+  (`PedState`/`LastAction`/objective/`WaitState`). The model must be loaded and `IsPed`; it throws
+  for the player and for a ped inside a vehicle; the weapon in hand is released.
+  `Streaming.KeepLoaded(Model)` requests it with `KeepInMemory` and releases on demand.
+  `Ped.Model` gets a setter. The first in-game pass (2026-12-13) crashed because the initial
+  version only did `DeleteRwObject` + `SetModelIndex` on a live ped (see §5.37 of
+  `docs/gameplay-implementacion.md`).
 - **9.6 - demos, docs and verification.** `mimenu` entries *Zombies*, *No peds* and *Population*
   (counts by type/origin), the section and recipes in `docs/comandos-gameplay.md` and
   `docs/en/comandos-gameplay.md`, API regeneration and `CHANGELOG`. Two in-game passes with logs:

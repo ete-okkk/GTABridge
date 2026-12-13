@@ -203,7 +203,8 @@ actor.SetObjGotoCoordOnFoot(x, y);             // task: returns immediately
 | `SetShuffleIntoDriversSeat()` | `05D4` | Move to the driver's seat. |
 | `SetUsePednodeSeek(bool)` | `05F0` | Use (or not) pedestrian nodes. |
 | `ShutUp(bool)` | `05E9` | Mute its lines. |
-| `Undress(string)` | `05D8` | Change the model without creating another one. |
+| `Undress(string)` | `0352` | Changes the model by **reusing the ped's model slot**: it is the player-skin path and replaces that slot's model. For a live ped use `Ped.SetModel`. |
+| `Dress()` | `0353` | Rebuilds the clump after `Undress`; only meaningful with `0352`. |
 | `WanderDir(WanderDirection)` | `05F5` | Wander in a direction. |
 
 **Curated** (not generated, same idea): `Ped.Create(Model, CVector, heading)`, `Delete`,
@@ -217,8 +218,10 @@ every frame), `Ped.ForEach` visits without allocating and `Ped.InSphere` filters
 the engine `PedType`; `Origin` distinguishes `Random` (ambient population), `Mission` (script or
 mission) and `Unknown`; `IsAmbient` is the filter a zombie mod wants (it excludes the player and
 mission peds) and `IsPlayer/IsMission/IsGang/IsCop/IsEmergency/IsSpecial/IsPlayerFriend` cover the
-rest. `SetModel` changes the model of a live ped (the model must be a ped and be loaded) without
-touching its type or handle; for the player use `CPlayerInfo.SetPlayerSkin`.
+rest. `SetModel` changes the model of a live ped **on foot** (the model must be a ped and be loaded)
+without touching its type or handle: it releases the weapon in hand, takes the ped out of `CWorld`,
+rebuilds the clump and adds it back, so the visible weapon is lost and must be given again. It is not
+valid for the player (`CPlayerInfo.SetPlayerSkin`) or for a ped inside a vehicle (take it out first).
 
 ```csharp
 foreach (Ped ped in Ped.All())
