@@ -111,6 +111,13 @@ namespace GTABridge.Gameplay
         /// <summary><c>CPopulation::AddToPopulation</c> (Vice City 1.0 EN).</summary>
         private const int AddToPopulationAddress = 0x53BA80;
 
+        /// <summary><c>CPopulation::AddPed</c> (Vice City 1.0 EN).</summary>
+        private const int AddPedAddress = 0x53B600;
+
+        // Ped models used when the spawner hands out model 0 (PLAYER1, the player's skin):
+        // a zero in the zone group table would otherwise spawn a clone of the player.
+        private static readonly int[] FallbackModels = { 7, 9, 21, 33, 56, 13, 31, 12, 11, 67 };
+
         private static float _density = DefaultDensity;
         private static int _maxPeds = DefaultMaxPeds;
         private static int _maxPedsInterior = DefaultMaxPedsInterior;
@@ -120,6 +127,9 @@ namespace GTABridge.Gameplay
         private static bool _customMaxPeds;
         private static bool _customMaxPedsInterior;
         private static bool _customForcedType;
+        private static Model _modelOverride;
+        private static bool _customModelOverride;
+        private static int _fallbackModel = -1;
 
         private static bool _spawning = true;
         private static bool _fallbackSuppression;
@@ -133,9 +143,17 @@ namespace GTABridge.Gameplay
         private delegate void AddToPopulationFn(float minDist, float maxDist, float minDistOffScreen,
             float maxDistOffScreen);
 
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr AddPedFn(int pedType, uint modelIndex, IntPtr posn, int arg3);
+
         private static Memory.HookHandle _spawnHook;
         private static AddToPopulationFn _originalAddToPopulation;
         private static bool _spawnHookTried;
+        private static bool _insideAmbientSpawn;
+
+        private static Memory.HookHandle _addPedHook;
+        private static AddPedFn _originalAddPed;
+        private static bool _addPedHookTried;
 
         /// <summary>
         /// Pedestrian density multiplier (1 = normal). 0 stops new ambient peds but does not
@@ -199,20 +217,20 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Type the engine gives to ambient peds, or <c>null</c> for the normal mix. It is the
-        /// same variable as <c>FORCE_RANDOM_PED_TYPE</c> (<c>CPopulation.AllRandomPedsThisType</c>)
-        /// and only affects peds generated after it is set.
+        /// Type the ambient population gives to new peds, or <c>null</c> for the normal mix. The
+        /// value is applied inside <c>CPopulation::AddPed</c> (only for the peds that
+        /// <c>AddToPopulation</c> is spawning, never for a script's <c>CREATE_CHAR</c>), so it
+        /// does not touch <c>CPopulation.AllRandomPedsThisType</c> and cannot change the model
+        /// nor the placement the engine chose.
         ///
         /// <para>
-        /// The engine applies it to the ped class, not to the model. The gang, criminal and
-        /// prostitute types keep the model of the zone and only change the type (behaviour and
-        /// how the police reacts), so the peds look the same. The types that switch to a model
-        /// the population did not stream cannot be forced: <c>Emergency</c> and <c>Fireman</c>
-        /// make <c>CPed::SetModelIndex</c> build model 5 or 6 when its clump is not loaded and
-        /// dereference a null pointer (0x640D0B), and <c>Cop</c> leaves the ped with model -1
-        /// because the <c>CCopPed</c> constructor expects a subtype 0 to 5 instead of the model
-        /// (0x4BB5C0). Use the wanted level, <c>Ped.Create</c> or <c>Ped.SetModel</c> with the
-        /// model loaded instead.
+        /// The ped keeps the model of the zone: the gang, criminal and prostitute types change
+        /// the behaviour and how the police reacts, but the ped looks the same. <c>Cop</c>,
+        /// <c>Emergency</c> and <c>Fireman</c> are rejected: their constructors take a cop
+        /// subtype or switch to model 5/6, which the ambient population did not stream, and the
+        /// game crashes (0x4BB5C0 and 0x640D0B). To change the skin use
+        /// <see cref="ModelOverride"/>; for cops or medics use the wanted level,
+        /// <c>Ped.Create</c> or <c>Ped.SetModel</c> with the model loaded.
         /// </para>
         /// </summary>
         public static PedType? ForcedType
@@ -220,10 +238,7 @@ namespace GTABridge.Gameplay
             get
             {
                 GameplayRuntime.EnsureGameThread();
-                int value = CPopulation.AllRandomPedsThisType;
-                return value > (int)PedType.Player1 && value < (int)PedType.NUM_PEDTYPES
-                    ? (PedType?)value
-                    : null;
+                return _customForcedType ? (PedType?)_forcedType : null;
             }
             set
             {
@@ -252,9 +267,61 @@ namespace GTABridge.Gameplay
                         "        Use CivMale, CivFemale, Gang1..Gang9, Criminal or Prostitute, " +
                         "or null for the normal mix.");
 
+                if (value.HasValue && !EnsureAddPedHook())
+                    throw new GameplayException(
+                        "Population.ForcedType: the AddPed detour is not available (is this " +
+                        "Vice City 1.0 EN?).");
+
                 _forcedType = value.HasValue ? (int)value.Value : NoForcedType;
-                _customForcedType = true;
-                CPopulation.AllRandomPedsThisType = _forcedType;
+                _customForcedType = value.HasValue;
+                if (!value.HasValue)
+                {
+                    // Clear anything a previous version or a script left in the engine variable.
+                    CPopulation.AllRandomPedsThisType = NoForcedType;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Model that the ambient population gives to new peds, or <c>null</c> for the one the
+        /// zone picked. It is applied inside <c>CPopulation::AddPed</c> only while
+        /// <c>AddToPopulation</c> runs, so it does not touch script-created peds. The model must
+        /// be a ped model and loaded at spawn time: use <c>Streaming.KeepLoaded</c> (the setter
+        /// does it) and <c>Streaming.LoadModel</c> before the first spawn.
+        ///
+        /// <para>
+        /// This is what makes a zombie mode persistent: every new ambient ped is created with
+        /// <c>Model.Male01</c> instead of the zone model. It also replaces model 0 (PLAYER1,
+        /// the player's skin), which the zone group table can hand out and would spawn a clone
+        /// of the player.
+        /// </para>
+        /// </summary>
+        public static Model? ModelOverride
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return _customModelOverride ? _modelOverride : (Model?)null;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                if (value.HasValue)
+                {
+                    if (!value.Value.IsValid || !value.Value.IsPed)
+                        throw new GameplayException(
+                            "Population.ModelOverride: '" + value.Value + "' is not a ped model.\n" +
+                            "        Use a model from peds.ide (Model.IsPed) or a custom ped.");
+                    if (!EnsureAddPedHook())
+                        throw new GameplayException(
+                            "Population.ModelOverride: the AddPed detour is not available (is " +
+                            "this Vice City 1.0 EN?).");
+
+                    Streaming.KeepLoaded(value.Value);
+                }
+
+                _customModelOverride = value.HasValue;
+                _modelOverride = value.HasValue ? value.Value : default(Model);
             }
         }
 
@@ -331,7 +398,9 @@ namespace GTABridge.Gameplay
             Apply();
         }
 
-        /// <summary>Writes the configured density, caps and forced type to the engine now.</summary>
+        /// <summary>Writes the configured density and caps to the engine now. The forced type and
+        /// the model override are applied per spawn by the <c>AddPed</c> detour, so they need no
+        /// reapply.</summary>
         public static void Apply()
         {
             GameplayRuntime.EnsureGameThread();
@@ -351,14 +420,11 @@ namespace GTABridge.Gameplay
                 if (_customMaxPedsInterior)
                     CPopulation.MaxNumberOfPedsInUseInterior = (uint)_maxPedsInterior;
             }
-
-            if (_customForcedType)
-                CPopulation.AllRandomPedsThisType = _forcedType;
         }
 
         /// <summary>
-        /// Returns density, caps and forced type to the engine defaults (1, 25, 40 and no forced
-        /// type), turns spawning back on and forgets the persistence flags. It does not remove
+        /// Returns density, caps, forced type and the model override to the defaults (1, 25, 40,
+        /// none), turns spawning back on and forgets the persistence flags. It does not remove
         /// peds: call <see cref="ClearAmbient()"/> for that.
         /// </summary>
         public static void Reset()
@@ -375,6 +441,8 @@ namespace GTABridge.Gameplay
             _customMaxPeds = false;
             _customMaxPedsInterior = false;
             _customForcedType = false;
+            _customModelOverride = false;
+            _modelOverride = default(Model);
 
             CPopulation.PedDensityMultiplier = DefaultDensity;
             CPopulation.MaxNumberOfPedsInUse = DefaultMaxPeds;
@@ -595,8 +663,143 @@ namespace GTABridge.Gameplay
                 return;
 
             AddToPopulationFn original = _originalAddToPopulation;
-            if (original != null)
+            if (original == null)
+                return;
+
+            // Everything AddPed creates while this frame runs is an ambient ped (a script's
+            // CREATE_CHAR runs on its own, outside this call).
+            _insideAmbientSpawn = true;
+            try
+            {
                 original(minDist, maxDist, minDistOffScreen, maxDistOffScreen);
+            }
+            finally
+            {
+                _insideAmbientSpawn = false;
+            }
+        }
+
+        /// <summary>
+        /// Installs the <c>AddPed</c> detour once. It only rewrites the arguments when
+        /// <see cref="ForcedType"/> or <see cref="ModelOverride"/> are set and the ped is being
+        /// created by <c>AddToPopulation</c>.
+        /// </summary>
+        private static bool EnsureAddPedHook()
+        {
+            if (_addPedHook != null)
+                return true;
+            if (_addPedHookTried)
+                return false;
+
+            _addPedHookTried = true;
+            try
+            {
+                if (!Memory.IsReadable(AddPedAddress, 5))
+                {
+                    Diagnostics.Warn("Population: CPopulation::AddPed at 0x" +
+                        AddPedAddress.ToString("X") + " is not readable; this is not " +
+                        "Vice City 1.0 EN or the build does not match.");
+                    return false;
+                }
+
+                _addPedHook = Memory.HookEx((IntPtr)AddPedAddress, new AddPedFn(AddPedDetour),
+                    delegate(Memory.HookHandle handle)
+                    {
+                        _originalAddPed = handle.GetOriginal<AddPedFn>();
+                    });
+
+                Diagnostics.Info("Population: AddPed detour installed");
+
+                if (_originalAddPed == null)
+                    return false;
+
+                // The AddToPopulation detour is what marks "this ped is ambient". Without it the
+                // AddPed detour would never rewrite anything.
+                if (!EnsureSpawnHook())
+                {
+                    Diagnostics.Warn("Population: the AddToPopulation detour is not available; " +
+                        "ForcedType and ModelOverride cannot be applied.");
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("Population.EnsureAddPedHook", ex);
+                return false;
+            }
+        }
+
+        private static IntPtr AddPedDetour(int pedType, uint modelIndex, IntPtr posn, int arg3)
+        {
+            AddPedFn original = _originalAddPed;
+            if (original == null)
+                return IntPtr.Zero;
+
+            if (_insideAmbientSpawn)
+            {
+                // AddPed builds CCopPed from a cop subtype and the Emergency/Fireman
+                // constructors switch to model 5/6; with a zone model both paths crash (the
+                // engine's own FORCE_RANDOM_PED_TYPE has the same problem). Keep them as a
+                // civilian ped with the model the zone picked.
+                PedType type = (PedType)pedType;
+                if (type == PedType.Cop || type == PedType.Emergency || type == PedType.Fireman)
+                    type = PedType.CivMale;
+
+                if (_customForcedType && IsForceablePedType((PedType)_forcedType))
+                    type = (PedType)_forcedType;
+
+                if (_customModelOverride && _modelOverride.IsValid &&
+                    Streaming.HasModelLoaded(_modelOverride))
+                {
+                    modelIndex = (uint)_modelOverride.Id;
+                }
+                else if (modelIndex == 0u)
+                {
+                    // The zone group table can hand out 0 (PLAYER1): spawning it would create a
+                    // clone of the player. Swap it for a loaded civilian model.
+                    int fallback = LoadedFallbackModel();
+                    if (fallback >= 0)
+                    {
+                        modelIndex = (uint)fallback;
+                        Diagnostics.Once("Gameplay.Population.ModelZero", LogLevel.Warn,
+                            "Population: the spawner handed out model 0 (PLAYER1); using model " +
+                            fallback + " instead to avoid a clone of the player.");
+                    }
+                }
+
+                return original((int)type, modelIndex, posn, arg3);
+            }
+
+            return original(pedType, modelIndex, posn, arg3);
+        }
+
+        private static int LoadedFallbackModel()
+        {
+            if (_fallbackModel >= 0)
+            {
+                try
+                {
+                    if (Streaming.HasModelLoaded(Model.FromId(_fallbackModel)))
+                        return _fallbackModel;
+                }
+                catch (GameplayException)
+                {
+                    _fallbackModel = -1;
+                }
+            }
+
+            for (int i = 0; i < FallbackModels.Length; i++)
+            {
+                if (!Streaming.HasModelLoaded(Model.FromId(FallbackModels[i])))
+                    continue;
+
+                _fallbackModel = FallbackModels[i];
+                return _fallbackModel;
+            }
+
+            return -1;
         }
 
         private static void Reapply()

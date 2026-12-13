@@ -1235,6 +1235,15 @@ the model's components. Verified in game on 2026-12-04
   `mimenu` used it in *Zombies* and in *No pedestrians* and both were a no-op (`near=12` and
   `removed 0` with a full street). Neither `Zombies` nor `ClearAmbient` checks it any more; the
   right filter is `IsAmbient` + on foot + not inside a vehicle.
+- **Spawn hook (9.4):** `ForcedType` and `ModelOverride` no longer write
+  `AllRandomPedsThisType`; the `CPopulation::AddPed` detour (0x53B600) rewrites `(pedType,
+  modelIndex)` only while `AddToPopulation` runs (a static bool marks the window). That fixes three
+  things: **gangs spawn again** (the engine's group branch depended on `AllRandomPedsThisType` and
+  stopped creating normal peds), **model 0 (PLAYER1)** that the zone table can hand out is replaced
+  with a loaded civilian (before, `Criminal` produced **clones of the player**) and the
+  `Cop`/`Emergency`/`Fireman` types coming from the engine variable are turned into civilians
+  instead of crashing. `mimenu` *Zombies* now sets `ModelOverride = Male01` (persistent mode: new
+  spawns are zombies) and *Restore models* clears it.
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
   5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu

@@ -967,7 +967,8 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 | `Density` | Density multiplier (0..3; 1 = normal). 0 stops generation but does not remove the peds already in the world. |
 | `MaxPeds` | Cap for ambient peds (0..140, 25 by default). It is **sticky**: loading a save does not reset it. |
 | `MaxPedsInterior` | Cap inside interiors (40 by default). |
-| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). Only the types that keep the zone model are accepted; `Cop`, `Emergency` and `Fireman` are rejected because they crash the engine (see below). |
+| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). It is applied at spawn, keeps the zone model and rejects `Cop`, `Emergency` and `Fireman` (see below). |
+| `ModelOverride` | `Model?` forced on new peds: every one spawns with that skin. `Model.Male01` turns the city into persistent zombies. Ped models only, and only if the model is loaded; it also replaces model 0 (PLAYER1), which the zone table can hand out and used to spawn a clone of the player. |
 | `Spawning` | `false` installs a detour on `CPopulation::AddToPopulation` (0x53BA80): no on-foot ped is generated. The ones already there stay until `ClearAmbient()`. |
 | `Stats()` | One pool scan: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Snapshot and number of ambient peds (including the ones inside vehicles). |
@@ -975,15 +976,16 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 | `ApplyPersistent()` | Applies the settings and subscribes once to `InitGame`, `RestartGame` and `MissionEnd`: the game resets density and the forced type on a load and at the end of a mission. |
 | `Reset()` | Back to 1 / 25 / 40 / no forced type and turns `Spawning` on. |
 
-**`ForcedType` does not change the model.** The engine applies the type to the ped **class**, not
-to the model the zone already picked: the gangs, `Criminal` and `Prostitute` only change the type
-(behaviour and how the police reacts) and the ped keeps the neighbourhood clothes, so **there is no
-visible change**. The three types that would switch the skin are **rejected** because the engine
-forces a model the population did not stream: `Emergency` and `Fireman` switch to model 5 (medic)
-and 6 (fireman) and `CPed::SetModelIndex` builds the clump from a null model and crashes (0x640D0B);
-`Cop` is left with model -1 because `CCopPed` expects a subtype 0..5 (AV in `CWorld::Add`,
-0x4BB5C0). For medics, firemen or cops use `Ped.Create` with the model loaded, or `Ped.SetModel`
-after they appear. Making new peds spawn with another skin is the pre-spawn event (Phase 9.4).
+**`ForcedType` and `ModelOverride` are applied at spawn.** Both are applied inside
+`CPopulation::AddPed` (0x53B600) and only while `CPopulation::AddToPopulation` runs, so they do not
+touch script-created peds (`CREATE_CHAR`) and do not use the engine's
+`CPopulation.AllRandomPedsThisType`. `ForcedType` changes the ped **class** and keeps the zone
+model: gangs, `Criminal` and `Prostitute` change behaviour and the police reaction but not the
+clothes, and gangs spawn as singles again instead of "nothing spawns". `ModelOverride` changes the
+**skin** of every new ped (`Model.Male01` = persistent zombies). The hook also turns the three types
+that crash the engine (`Cop`, `Emergency`, `Fireman`) into a civilian and replaces model 0
+(PLAYER1) with a loaded civilian, which is what produced clones of the player. For specific cops or
+medics use `Ped.Create` or `Ped.SetModel` with the model loaded.
 
 **Zombies.** Changing the model is `Ped.SetModel`; making them attack is `Ped.KillPlayer`. The skin
 must be loaded, and keeping it with `KeepLoaded` avoids a failed swap between spawns:
@@ -993,6 +995,7 @@ Streaming.KeepLoaded(Model.Male01);
 yield return Streaming.LoadModel(Model.Male01);
 
 Population.MaxPeds = 40;
+Population.ModelOverride = Model.Male01;   // new spawns are zombies too
 Population.ApplyPersistent();
 
 foreach (Ped ped in Ped.InSphere(Player.Local.Position, 60f))

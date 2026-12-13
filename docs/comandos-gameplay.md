@@ -970,7 +970,8 @@ pestañas y clics sin cargar una partida.
 | `Density` | Multiplicador de densidad (0..3; 1 = normal). 0 corta la generación, pero no borra a los que ya están. |
 | `MaxPeds` | Tope de peds de ambiente (0..140, 25 por defecto). Es **pegajoso**: cargar partida no lo resetea. |
 | `MaxPedsInterior` | Tope dentro de interiores (40 por defecto). |
-| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Solo acepta los tipos que conservan el modelo de la zona; `Cop`, `Emergency` y `Fireman` se rechazan porque revientan el motor (ver abajo). |
+| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Se aplica en el spawn, conserva el modelo de la zona y rechaza `Cop`, `Emergency` y `Fireman` (ver abajo). |
+| `ModelOverride` | `Model?` que se impone a los peds nuevos: todos nacen con esa piel. `Model.Male01` deja la ciudad llena de zombis persistentes. Solo peds y solo si el modelo está cargado; también sustituye el modelo 0 (PLAYER1) que la tabla de la zona puede devolver y que creaba un clon del jugador. |
 | `Spawning` | `false` instala un detour en `CPopulation::AddToPopulation` (0x53BA80): no se genera ningún peatón a pie. Los que ya están siguen hasta `ClearAmbient()`. |
 | `Stats()` | Un escaneo del pool: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Instantánea y número de peds de ambiente (incluye los que van en coche). |
@@ -978,24 +979,27 @@ pestañas y clics sin cargar una partida.
 | `ApplyPersistent()` | Aplica los ajustes y se suscribe una vez a `InitGame`, `RestartGame` y `MissionEnd`: el juego resetea densidad y tipo forzado al cargar y al cerrar misión. |
 | `Reset()` | Vuelve a 1 / 25 / 40 / sin tipo forzado y enciende `Spawning`. |
 
-**`ForcedType` no cambia el modelo.** El motor aplica el tipo a la **clase** del ped, no al modelo
-que la zona ya eligió: las bandas, `Criminal` y `Prostitute` solo cambian el tipo (comportamiento y
-reacción de la policía) y el ped sigue con la ropa del barrio, así que **visualmente no se nota**.
-Los tres tipos que sí cambiarían de modelo están **prohibidos** porque el motor salta a un modelo que
-la población no ha cargado: `Emergency` y `Fireman` cambian a los modelos 5 (médico) y 6 (bombero) y
-`CPed::SetModelIndex` revienta al construir el clump nulo (0x640D0B); `Cop` se queda con modelo -1
-porque `CCopPed` espera un subtipo 0..5 (AV en `CWorld::Add`, 0x4BB5C0). Para médicos, bomberos o
-policías usa `Ped.Create` con el modelo cargado, o `Ped.SetModel` después de aparecer. Que los peds
-nuevos nazcan ya con otra piel es el evento previo al spawn (Fase 9.4).
+**`ForcedType` y `ModelOverride` se aplican en el spawn.** Los dos se aplican dentro de
+`CPopulation::AddPed` (0x53B600) y solo mientras corre `CPopulation::AddToPopulation`, así que no
+tocan a los peds que crea un script (`CREATE_CHAR`) ni la variable
+`CPopulation.AllRandomPedsThisType` del motor. `ForcedType` cambia la **clase** del ped y conserva el
+modelo de la zona: las bandas, `Criminal` y `Prostitute` cambian el comportamiento y la reacción de
+la policía, pero no la ropa, y las bandas vuelven a aparecer sueltas en vez de "no spawnear nada".
+`ModelOverride` cambia la **piel** de todos los peds nuevos (`Model.Male01` = zombis persistentes).
+El hook además convierte los tres tipos que revientan el motor (`Cop`, `Emergency`, `Fireman`) y
+sustituye el modelo 0 (PLAYER1) por un civil cargado, que es lo que producía clones del jugador.
+Para policías o médicos concretos usa `Ped.Create` o `Ped.SetModel` con el modelo cargado.
 
-**Zombis.** Cambiar el modelo es `Ped.SetModel`; ordenar que ataquen, `Ped.KillPlayer`. La piel debe
-estar cargada y conviene mantenerla con `KeepLoaded`:
+**Zombis.** Cambiar el modelo de los que ya están es `Ped.SetModel`; ordenar que ataquen,
+`Ped.KillPlayer`, y que los nuevos nazcan zombis, `Population.ModelOverride`. La piel debe estar
+cargada y conviene mantenerla con `KeepLoaded`:
 
 ```csharp
 Streaming.KeepLoaded(Model.Male01);
 yield return Streaming.LoadModel(Model.Male01);
 
 Population.MaxPeds = 40;
+Population.ModelOverride = Model.Male01;   // los spawns nuevos ya nacen zombis
 Population.ApplyPersistent();
 
 foreach (Ped ped in Ped.InSphere(Player.Local.Position, 60f))

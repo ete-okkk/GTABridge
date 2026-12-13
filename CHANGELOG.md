@@ -16,6 +16,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`ForcedType = Criminal` spawned clones of the player, and gang types stopped the spawns.** The
+  engine's `AllRandomPedsThisType` path hands the zone model to `CPopulation::AddPed`, and the zone
+  group table can return model 0 (PLAYER1): the ped is then a copy of the player (seen in
+  `gtabridge-2026-12-13_141223.log`, handle 6149, `type=Criminal model=0`). `ForcedType` now rewrites
+  the arguments in the `AddPed` detour instead of the engine variable, so gangs spawn as singles,
+  model 0 is replaced with a loaded civilian and the cop/emergency/fireman types cannot crash.
 - **`Population.ForcedType = Cop` crashed the engine.** The setter wrote
   `CPopulation.AllRandomPedsThisType = COP` (the same variable as `FORCE_RANDOM_PED_TYPE`), and
   `CPopulation::AddToPopulation` then called `CPopulation::AddPed` (0x53B600) with the zone model
@@ -98,6 +104,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **`Population.ModelOverride`: ambient spawns with a fixed model (9.4).** `Model?` that
+  `CPopulation::AddPed` (0x53B600) applies to every ped created by `AddToPopulation`, only while
+  that call runs (a static flag set by the `AddToPopulation` detour), so script-created peds are
+  untouched. `Model.Male01` turns the city into persistent zombies; the model must be a ped model
+  and loaded (`Streaming.KeepLoaded`), and `mimenu` loads Male01 when the plugin starts.
+  `Population.ForcedType` now uses the same hook instead of `CPopulation.AllRandomPedsThisType`,
+  which also fixes the gang types (the engine's group branch stopped normal spawns) and turns any
+  `Cop`/`Emergency`/`Fireman` that arrives through the engine variable into a civilian instead of
+  crashing. Model 0 (PLAYER1) is replaced by a loaded civilian, so the player clones that appeared
+  with `Criminal` are gone.
 - **`Population` in `GTABridge.Gameplay` (Phase 9.3).** `Density`, `MaxPeds`,
   `MaxPedsInterior`, `ForcedType`, `Total`/`AmbientCount`/`Stats()` (`PopulationStats` with
   origins and `CivMale`/`CivFemale`/`Cops`/`Gangs`/`Emergency`/`Special`), `Ambient()` and

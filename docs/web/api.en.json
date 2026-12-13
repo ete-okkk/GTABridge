@@ -146435,7 +146435,7 @@
      "params": [],
      "sig": "public static void Apply()",
      "isStatic": true,
-     "summary": "Writes the configured density, caps and forced type to the engine now.",
+     "summary": "Writes the configured density and caps to the engine now. The forced type and the model override are applied per spawn by the AddPed detour, so they need no reapply.",
      "returnsDoc": "",
      "note": ""
     },
@@ -146541,7 +146541,7 @@
      "accessors": "get; set;",
      "sig": "public static PedType? ForcedType { get; set; }",
      "isStatic": true,
-     "summary": "Type the engine gives to ambient peds, or null for the normal mix. It is the same variable as FORCE_RANDOM_PED_TYPE ( CPopulation.AllRandomPedsThisType ) and only affects peds generated after it is set. The engine applies it to the ped class, not to the model. The gang, criminal and prostitute types keep the model of the zone and only change the type (behaviour and how the police reacts), so the peds look the same. The types that switch to a model the population did not stream cannot be forced: Emergency and Fireman make CPed::SetModelIndex build model 5 or 6 when its clump is not loaded and dereference a null pointer (0x640D0B), and Cop leaves the ped with model -1 because the CCopPed constructor expects a subtype 0 to 5 instead of the model (0x4BB5C0). Use the wanted level, Ped.Create or Ped.SetModel with the model loaded instead.",
+     "summary": "Type the ambient population gives to new peds, or null for the normal mix. The value is applied inside CPopulation::AddPed (only for the peds that AddToPopulation is spawning, never for a script's CREATE_CHAR ), so it does not touch CPopulation.AllRandomPedsThisType and cannot change the model nor the placement the engine chose. The ped keeps the model of the zone: the gang, criminal and prostitute types change the behaviour and how the police reacts, but the ped looks the same. Cop , Emergency and Fireman are rejected: their constructors take a cop subtype or switch to model 5/6, which the ambient population did not stream, and the game crashes (0x4BB5C0 and 0x640D0B). To change the skin use ; for cops or medics use the wanted level, Ped.Create or Ped.SetModel with the model loaded.",
      "valueDoc": "",
      "note": ""
     },
@@ -146580,6 +146580,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "ModelOverride",
+     "type": "Model?",
+     "accessors": "get; set;",
+     "sig": "public static Model? ModelOverride { get; set; }",
+     "isStatic": true,
+     "summary": "Model that the ambient population gives to new peds, or null for the one the zone picked. It is applied inside CPopulation::AddPed only while AddToPopulation runs, so it does not touch script-created peds. The model must be a ped model and loaded at spawn time: use Streaming.KeepLoaded (the setter does it) and Streaming.LoadModel before the first spawn. This is what makes a zombie mode persistent: every new ambient ped is created with Model.Male01 instead of the zone model. It also replaces model 0 (PLAYER1, the player's skin), which the zone group table can hand out and would spawn a clone of the player.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "field",
      "name": "PedPoolSize",
      "type": "int",
@@ -146609,7 +146620,7 @@
      "params": [],
      "sig": "public static void Reset()",
      "isStatic": true,
-     "summary": "Returns density, caps and forced type to the engine defaults (1, 25, 40 and no forced type), turns spawning back on and forgets the persistence flags. It does not remove peds: call for that.",
+     "summary": "Returns density, caps, forced type and the model override to the defaults (1, 25, 40, none), turns spawning back on and forgets the persistence flags. It does not remove peds: call for that.",
      "returnsDoc": "",
      "note": ""
     },
@@ -174027,9 +174038,9 @@
    "missing": 0
   },
   "members": {
-   "total": 9352,
+   "total": 9353,
    "hand": 0,
-   "translated": 6059,
+   "translated": 6060,
    "auto": 3293,
    "missing": 0
   },

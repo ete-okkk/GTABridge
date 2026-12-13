@@ -691,7 +691,14 @@ the gap found in the 2026-12-13 review of the easy layer.
   `CPopulation::AddPed` either hands the model to `CCopPed` (subtype 0..5, ped with model -1 and AV
   in `CWorld::Add`) or switches to model 5/6, which the population did not stream (AV in
   `CPed::SetModelIndex`); both were verified on 2026-12-13. The in-game pass confirmed that the
-  detour installs; the empty-city run is still pending. A real pre-spawn model swap belongs to 9.4.
+  detour installs; the empty-city run is still pending.
+- **9.4 - spawn hook (started).** `Population.ForcedType` and the new `Population.ModelOverride` are
+  applied by a detour on `CPopulation::AddPed` (0x53B600) that only rewrites `(pedType, modelIndex)`
+  during `AddToPopulation`: gangs spawn as singles again (the engine's group branch needed
+  `AllRandomPedsThisType`), model 0 (PLAYER1) is replaced by a loaded civilian (it produced clones of
+  the player with `Criminal`) and the cop/emergency/fireman types coming from the engine variable are
+  turned into civilians instead of crashing. `ModelOverride = Model.Male01` is the persistent zombie
+  mode. Events (`PedSpawning`/`PedSpawned`/`PedRemoved`) are still to do.
 - **9.4 - spawn lifecycle.** `Population.PedSpawning` (pre, can replace model/type) and
   `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
   `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`

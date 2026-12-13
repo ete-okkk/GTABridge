@@ -1396,8 +1396,8 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 ### 13.4 Population (9.3)
 
 - [x] New `GTABridge.Gameplay.Population`: `Density`, `MaxPeds`, `MaxPedsInterior`, `ForcedType`,
-      `Total`, `AmbientCount`, `Stats()` (`PopulationStats` with `CivMale`, `CivFemale`, `Cops`,
-      `Gangs`, `Emergency`, `Special`, `OtherType`, origins) and `Ambient()`.
+      `ModelOverride`, `Total`, `AmbientCount`, `Stats()` (`PopulationStats` with `CivMale`,
+      `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`, origins) and `Ambient()`.
 - [x] `Spawning` with a lazy detour on `CPopulation::AddToPopulation` (0x53BA80) that returns
       without spawning; the hook is installed once, kept in a static field and forwards to the
       trampoline while spawning is on. If the hook cannot be installed it falls back to
@@ -1429,6 +1429,12 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 ### 13.5 Spawn lifecycle (9.4)
 
+- [x] Spawn hook: the `AddToPopulation` detour marks the window (static bool) and the
+      `CPopulation::AddPed` detour (0x53B600) rewrites `(pedType, modelIndex)` only for ambient
+      spawns. `Population.ForcedType` is applied there instead of `AllRandomPedsThisType` (gangs
+      spawn as singles again), `Population.ModelOverride` gives every new ambient ped that model
+      (persistent zombies) and model 0 (PLAYER1) is replaced by a loaded civilian, which is what
+      produced clones of the player under `Criminal`.
 - [ ] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
       `Model`/`Type` replacement; runs on the game thread.
 - [ ] `Population.PedSpawned` (post): `Ped` + `PedOrigin` + `Model`.
@@ -1448,6 +1454,8 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       show 8 labels, so `Gang 8` forced `Prostitute`. Every action logs an `INFO` line so the next
       in-game pass leaves evidence. *Zombies* no longer filters by `IsPlayerFriend` (the ally flag
       was set on every ped, so it did nothing) and logs `near/changed/inCar/notAmbient/failed`.
+      *Zombies* also enables the persistent `ModelOverride` (the plugin keeps Male01 loaded) and
+      *Restore models* clears it; the Live line shows the model of the new peds.
 - [x] `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`: `Population` section (5.18)
       with the zombie and empty-city recipes, `Ped.SetModel`/`KillPlayer`, the traffic exception,
       `ApplyPersistent` and the `ForcedType` limits (Cop rejected; gangs keep the model).

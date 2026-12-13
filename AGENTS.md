@@ -30,8 +30,11 @@ and its methods call the binary's functions.
   `ForcedType` now only accepts the types that keep the zone model, the `mimenu` *Forced type*
   dropdown listed 8 labels while the code had 16 types (so `Gang 8` forced `Prostitute`), and
   `IsPlayerFriend` (`bScriptPedIsPlayerAlly`, 0x156 bit 4) was set on every ped, which made
-  *Zombies* and `ClearAmbient` no-ops. The empty-city log, 9.4 (spawn events) and the rest of 9.6
-  are still pending.
+  *Zombies* and `ClearAmbient` no-ops. **9.4 started:** a detour on `CPopulation::AddPed` (0x53B600),
+  active only during `AddToPopulation`, applies `Population.ForcedType` (so gangs spawn again and
+  the engine variable is no longer written) and the new `Population.ModelOverride` (every new ped
+  with that model: persistent zombies), and replaces model 0 (PLAYER1) to stop the player clones
+  seen with `Criminal`. The empty-city log, the 9.4 events and the rest of 9.6 are still pending.
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
   *Restore*, live counts) and logs every action at `INFO`.
 
