@@ -1041,10 +1041,12 @@ anything else is ignored and logged). There is no cancellation: the population c
 reports the ped before it disappears (the handle becomes stale as soon as the event returns), so do
 not keep it.
 
-**Empty city.** `Spawning = false` cuts `AddToPopulation`; `ClearAmbient()` cleans the street.
-Traffic drivers and passengers are created by `CCarCtrl` through `AddPedInCar` and do not go through
-that hook, so they leave with the car; for a truly empty city use `World.SetCarDensity(0)` and `Car`
-yourself.
+**Empty city.** `Spawning = false` cuts `AddToPopulation`; `ClearAmbient()` cleans the street. The log
+leaves evidence: `Population: spawns suspended (Spawning = false)`, a
+`Population: AddToPopulation suppressed N times` line every 3000 calls (about one every 50 s at
+60 fps) and `Population: spawns resumed` when it comes back. Traffic drivers and passengers are
+created by `CCarCtrl` through `AddPedInCar` and do not go through that hook, so they leave with the
+car; for a truly empty city use `World.SetCarDensity(0)` and `Car` yourself.
 
 ```csharp
 Population.Spawning = false;

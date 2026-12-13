@@ -1045,9 +1045,12 @@ usa el puntero que devuelve `AddPed`, así que un `null` reventaría; para corta
 `Spawning = false`. `PedRemoved` avisa antes de que el ped desaparezca (el handle deja de ser válido
 al volver del evento), así que no lo guardes.
 
-**Ciudad vacía.** `Spawning = false` corta `AddToPopulation`; `ClearAmbient()` limpia la calle. Los
-pasajeros y conductores de tráfico los crea `CCarCtrl` con `AddPedInCar` y no pasan por ese hook, así
-que se van con el coche; para un vacío absoluto usa `World.SetCarDensity(0)` y `Car` a mano.
+**Ciudad vacía.** `Spawning = false` corta `AddToPopulation`; `ClearAmbient()` limpia la calle. El log
+deja evidencia: `Population: spawns suspended (Spawning = false)`, una línea
+`Population: AddToPopulation suppressed N times` cada 3000 llamadas (una cada ~50 s a 60 fps) y
+`Population: spawns resumed` al volver. Los pasajeros y conductores de tráfico los crea `CCarCtrl`
+con `AddPedInCar` y no pasan por ese hook, así que se van con el coche; para un vacío absoluto usa
+`World.SetCarDensity(0)` y `Car` a mano.
 
 ```csharp
 Population.Spawning = false;

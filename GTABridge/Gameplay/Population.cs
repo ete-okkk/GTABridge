@@ -183,6 +183,7 @@ namespace GTABridge.Gameplay
         private static int _fallbackModel = -1;
 
         private static bool _spawning = true;
+        private static int _suppressedCalls;
         private static bool _fallbackSuppression;
         private static float _fallbackDensity = DefaultDensity;
         private static int _fallbackMaxPeds = DefaultMaxPeds;
@@ -739,6 +740,8 @@ namespace GTABridge.Gameplay
                 return;
 
             _spawning = false;
+            _suppressedCalls = 0;
+            Diagnostics.Info("Population: spawns suspended (Spawning = false)");
 
             // The detour is the mechanism: AddToPopulation is the only place the engine creates
             // ambient peds on foot (CPopulation::Update and GeneratePedsAtStartOfGame call it).
@@ -765,6 +768,7 @@ namespace GTABridge.Gameplay
                 return;
 
             _spawning = true;
+            Diagnostics.Info("Population: spawns resumed");
             if (!_fallbackSuppression)
                 return;
 
@@ -819,7 +823,15 @@ namespace GTABridge.Gameplay
             float minDistOffScreen, float maxDistOffScreen)
         {
             if (!_spawning)
+            {
+                // Evidence for the empty-city run: AddToPopulation is called every frame, so a
+                // periodic line proves the detour keeps skipping it (and no ped is created).
+                _suppressedCalls++;
+                if (_suppressedCalls % 3000 == 0)
+                    Diagnostics.Info("Population: AddToPopulation suppressed " +
+                        _suppressedCalls + " times");
                 return;
+            }
 
             AddToPopulationFn original = _originalAddToPopulation;
             if (original == null)
