@@ -12,6 +12,13 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
+- **Phase 9 and 10 planned (2026-12-13).** The easy layer can order an existing entity but cannot
+  enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,
+  `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence),
+  `Ped.SetModel` and spawn events; **Phase 10** completes the easy layer with world queries,
+  readable state, typed values and the same pattern for cars and objects. Plan in `PLAN.md`
+  §2.9-§2.10, backlog in `TASKS.md` §13-§14. Not started; no in-game evidence yet.
+
 - **English translation (2026-12-07).** Every source comment and every XML/IntelliSense doc is in
   English. The site still publishes `/` (Spanish) and `/en/` (English) from the same sources: 30
   pages in `docs/web/content/en/`, 20 guides in `docs/en/`, the full English API reference (399

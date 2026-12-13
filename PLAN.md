@@ -16,9 +16,10 @@
 > commands (637 wrappers + 173 `CoveredBy`) and 18 excluded with a reason, with the 14 families
 > exercised on foot and with a car.
 >
-> **Next:** **Phase 4 (closure and modder experience)**. The detailed backlog, with completed work
-> struck through and the current phase between the closed and the future ones, is in
-> [`TASKS.md`](TASKS.md). The **Sanny → GTABridge migration guide** was published on 2026-12-05
+> **Next (2026-12-13):** **Phase 9 (world query and population, §2.9)** and **Phase 10
+> (easy-layer completeness, §2.10)**. The detailed backlog, with completed work struck through and
+> the current phase between the closed and the future ones, is in [`TASKS.md`](TASKS.md).
+> The **Sanny → GTABridge migration guide** was published on 2026-12-05
 > (`docs/web/content/guia-migracion.js`, `#/guia-migracion`). The **per-command `Verified` status**
 > and the **per-family smoke** were **closed in-game on 2026-12-05**
 > (`gtasdk-2026-12-05_133726.log`): **90 commands** with a log in `spec/verified.json`,
@@ -77,6 +78,9 @@ Phases **0, 1 and 2 closed in-game**:
   harness until demo 0.8.1, today reduced to a minimal **F9**/**U** example); the boat was
   fixed by detecting water with the real table (`CWaterLevel`).
 - Logbook, blueprints and pitfalls: [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
+- **Next (2026-12-13):** **Phase 9** (world query and population) and **Phase 10** (easy-layer
+  completeness) close the gap between "I have a handle" and "give me the population": enumeration,
+  identity, spawn control, persistence, readable state and typed values. Details in §2.9 and §2.10.
 
 ### 1.4 Typed catalog (Sanny Builder)
 
@@ -153,6 +157,8 @@ validate before calling. `ZoneKey` is kept only for `Zone.At`. Details in §5.29
 | **2** | **CLEO Redux parity + remaining classes** | `638` typed wrappers, native extras and `--objects=all`; no gaps except `Credits`/`Math` | 2–3 weeks | ✅ Closed in-game (2026-12-04) |
 | **3** | **Mouse / UI** | Cursor and look managed by the mod without fighting the game (**brief in §2.3**) | 1–2 weeks | ✅ Closed in-game (2026-12-04); cutscene as a non-blocking pending item |
 | **4** | **Closure and modder experience** | Per-class smoke, `Verified`, web "Getting started", Sanny → GTABridge guide, template and example | 4–8 weeks (continuous) | 🟡 Partial |
+| **9** | **Gameplay world query and population** | `Ped.All/ForEach/InSphere`, `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence), `Ped.SetModel`, spawn events and the zombie/empty-city demos | 2–3 weeks | ⬜ Planned (2026-12-13) |
+| **10** | **Easy-layer completeness** | Queries and readable state for `Ped`/`Car`/`MapObject`, a common entity model, typed enums, player/mission/camera/audio/HUD completion, allocation and staleness tests | 4–8 weeks (continuous) | ⬜ Planned (2026-12-13) |
 
 Realistic total: **~8–12 weeks to `Ported`** and **3–4 months for a broad `Verified`**.
 
@@ -641,6 +647,118 @@ architecture and flows in [`docs/studio.md`](docs/studio.md); checklist in [`TAS
   already published release; v1.0.1 fixed in place. The test mods and `examples/` were removed from the
   web and the public guides.
 - **It does not change the SDK scope:** VC 1.0 EN; III/SA frozen; the loader is not touched.
+
+### 2.9 Phase 9 — Gameplay world query and population (planned 2026-12-13)
+
+**Goal:** turn `GTABridge.Gameplay` from an entity-centric layer ("I have a handle, give it an
+order") into a world-centric one ("give me the population, classify it, observe it and control what
+spawns"). The reference case is a zombie mod: take every ambient ped, change its model, give it an
+objective and keep it working after a save is loaded; the inverse case is a city where no pedestrian
+ever spawns.
+
+**Why it is needed:** the verbs already exist (`Ped.KillPlayer`, `Kill`, `SetObj*`, `Flee`,
+`GoTo`), but there is no way to obtain the list of generated peds, to know whether a ped is ambient,
+mission, gang or the player, or to control the population without dropping to `CPools`, raw fields
+and opcodes that the engine resets. The engine exposes everything; the easy layer does not. This is
+the gap found in the 2026-12-13 review of the easy layer.
+
+**Milestones:**
+
+- **9.0 - generator and wrappers.** Fix the generated `CPed*` returns of `CPopulation.AddPed`,
+  `AddPedInCar` and `AddDeadPedInFrontOfCar` (delegate returns `IntPtr`, the public method wraps it):
+  a formatted-class return copies the first four bytes of the ped (its vtable pointer) instead of
+  wrapping the pointer, so the wrapper and its hook are unusable. Add a one-byte field kind for
+  `CPopulation.ZoneChangeHasHappened` (`0xA10B31`, native `bool`), expose
+  `MaxNumberOfPedsInUseInterior` (`0x694DCC`, default 40) and add a static test that no generated
+  delegate returns a wrapper class.
+- **9.1 - pool queries.** `Ped.Count`, `Ped.All()`, `Ped.ForEach(PedVisitor)` and
+  `Ped.InSphere(center, radius, skipDead, skipPlayer)`. `All()` is a snapshot and is documented as
+  not per-frame; `ForEach` reuses a cached delegate and does not allocate. `World.RandomCharInSphere`
+  stops returning the player. The pool iterator is written once, so Phase 10 can expose the same
+  shape for `Car` and `MapObject` without a second implementation.
+- **9.2 - identity.** `Ped.Type` (`PedType`), `Ped.Origin` (`Random`/`Mission`/`Unknown`, from
+  `CharCreatedBy`), `IsPlayer`, `IsAmbient` (`Random && !IsPlayer`), `IsMission`, `IsGang`, `IsCop`,
+  `IsEmergency`, `IsSpecial`, `IsPlayerFriend` and `Ped.TryFromHandle`.
+- **9.3 - population.** New `Population` class: `Density`, `MaxPeds`, `MaxPedsInterior`,
+  `ForcedType`, `Total`, per-type counts, `Spawning` (suppress `AddToPopulation`),
+  `ClearAmbient(area?)` and `ApplyPersistent()`. `ApplyPersistent` subscribes to `InitGame`,
+  `RestartGame` and `MissionEnd` so the settings survive a load and the end of a mission;
+  `MaxPeds` is the sticky lever for "no peds" because `Initialise` does not reset it.
+- **9.4 - spawn lifecycle.** `Population.PedSpawning` (pre, can replace model/type) and
+  `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
+  `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`
+  hook), not a null from `AddPed`, because the population code dereferences the result.
+- **9.5 - model and aspect.** `Ped.SetModel(Model)` with `DeleteRwObject()` + virtual
+  `SetModelIndex(uint)`; the model must be loaded and `IsPed`; `Streaming.KeepLoaded(Model)` requests
+  it with `KeepInMemory` and releases on demand. `Ped.Model` gets a setter.
+- **9.6 - demos, docs and verification.** `mimenu` entries *Zombies*, *No peds* and *Population*
+  (counts by type/origin), the section and recipes in `docs/comandos-gameplay.md` and
+  `docs/en/comandos-gameplay.md`, API regeneration and `CHANGELOG`. Two in-game passes with logs:
+  zombie horde + save/load, and empty city for 5 minutes + mission end.
+
+**Closure criteria:**
+
+- [ ] `Ped.All()` returns exactly the live pool slots; `ForEach` is allocation-free and `All()` is
+      not called per frame.
+- [ ] Player, ambient, mission, cop, gang and emergency peds are classified correctly in game.
+- [ ] Zombies keep the model and the objective after a save/load, and new ambient peds spawn as
+      zombies.
+- [ ] No pedestrian spawns for 5 minutes after `MaxPeds = 0` / `Spawning = false`, including after a
+      load and after a mission.
+- [ ] No AV, no stale handle, and build/tests/CI/API/i18n green.
+
+**Risks and limits:** the `AddPed` hook also sees `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` (they go
+through `AddPedInCar`); the model filter must be decided. `SetModel` is safe for peds, not for the
+player (use `CPlayerInfo.SetPlayerSkin`). The ped-group table (`ms_pPedGroups`) has no verified
+address yet; Phase 9 uses `AddPed`/`SetModel`, and the data route (`pedgrp.dat` + `Zone.SetGroup`) is
+documented as an alternative.
+
+### 2.10 Phase 10 — Easy-layer completeness (continuation, planned 2026-12-13)
+
+**Goal:** after Phase 9, finish the easy layer so an ambitious mod never needs `Raw`, `Memory` or a
+bare opcode: every entity family has query + readable state + typed values, and the action-only APIs
+are the documented exception.
+
+**Milestones:**
+
+- **10.1 - common entity model.** `Entity`/`IEntity` (`Handle`, `Exists`, `Position`, `Model`,
+  `Heading`, `Delete`, `IsOnScreen`), `World.TryGetPed/Car/Object`, `Ped.TryFromHandle` and
+  `World.Count`.
+- **10.2 - ped state.** Getters for the flags that today are write-only (`IsFrozen`, `IsVisible`,
+  `IsBleeding`, `IsCrouched`, `IsRunning`, `StaysInSamePlace`, `IsNeverTargeted`,
+  `IsOnlyDamagedByPlayer`, `CanBeShotInVehicle`, `DrownsInWater`, `CantBeDraggedOut`,
+  `StaysInCarWhenJacked`, proofs, `ThreatSearch`, `Money`, `PlayerFriend`), plus `Ped.Say`,
+  `Ped.Undress`/`Dress` where they make sense, typed `PedThreat`, `WanderDirection`, `WeaponSlot` and
+  a `PedTypeMask` for `SetThreatForPedType`.
+- **10.3 - vehicles.** `Car.All/ForEach/InSphere/Nearest`, `Driver`, `Passengers`, `Occupants`,
+  `Color1`/`Color2` get/set, `IsLawEnforcement`, `IsBoat/Heli/Plane/Bike`, `Fix`, `Burn`, `Explode`,
+  `SetDoorOpen`, `Damage`, `PlaceOnGround`; `Car.SetModel` only where verified.
+- **10.4 - objects.** `MapObject.All/ForEach/InSphere`, `IsStatic`, `HasCollision`, `SetCollision`,
+  `Break`, `Health`, `SetHealth` and `AttachTo`.
+- **10.5 - population and world.** `Population.PedGroup` access (after locating `ms_pPedGroups`),
+  per-zone helpers, `World.PedsInSphere/CarsInSphere/ObjectsInSphere/Nearest*`, `Clock`/weather
+  getters and `Stat` helpers.
+- **10.6 - player, mission, camera.** `Player.WantedLevel`, `Money`, `Weapon`, `Vehicle`, `Zone`,
+  `IsInVehicle`; mission state/objectives; camera mode, position, target, fade and shake.
+- **10.7 - audio, FX, text, HUD.** Typed front-end sounds, 3D play, mission audio, coronas and
+  particles, GXT helpers, HUD counters and radar.
+- **10.8 - quality and docs.** Allocation audit and tests, staleness tests over save/load,
+  `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
+  demo in `mimenu`.
+
+**Acceptance criteria:**
+
+- [ ] Every `SetX` in the easy layer has a matching getter or is documented as action-only.
+- [ ] No public API takes a magic `int` where the game has a table or enum; the exceptions are
+      documented.
+- [ ] The four reference mods (zombie horde, empty city, survivor ally, traffic control) can be
+      written without `Raw`, `Memory` or opcodes.
+- [ ] Query paths do not allocate per frame (measured against the 64 KB/frame gate).
+- [ ] Build, tests, `CommandGen --check`, i18n and API green; in-game pass with logs and no AV.
+
+**Out of scope:** reimplementing AI, pathfinding or physics; third-party assets; GTA III/SA;
+exposing raw memory as an easy API. **Effort:** 4–8 weeks continuous, prioritized by the reference
+mods; it is a catalog, not a single milestone.
 
 ---
 
