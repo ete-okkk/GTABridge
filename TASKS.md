@@ -1378,6 +1378,9 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       (`RemoveWeaponModel(-1)`, `CWorld.Remove`, `DeleteRwObject`, `SetModelIndex`, `CWorld.Add`
       and the `Dress` task reset); the model must be loaded and `IsPed`; it throws for the player
       and for a ped inside a car, and releases the weapon in hand.
+- [ ] Generator: every `vtable`/`ThisCall` delegate uses `IntPtr thisArg` and passes
+      `(IntPtr)BaseAddress` (36 `CEntity` delegates regenerated); the
+      `NoDelegateTakesAViceCityWrapperAsThis` test guards it.
 - [ ] `Streaming.KeepLoaded(Model)`/`ReleaseKeepLoaded(Model)` with `KeepInMemory`.
 - [ ] In-game check: player, ambient, mission, cop, gang and emergency classified correctly.
 

@@ -16,16 +16,24 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
-- **`Ped.SetModel` hung the game on a live ped.** The first version only called
-  `DeleteRwObject()` + `SetModelIndex`, the two clump calls of `CPed::SetModelIndex`, which is
-  written for a ped being created. A live ped keeps `m_pCurWeaponAtomic` (0x1F0) pointing inside the
-  clump that was destroyed and is registered in `CWorld`, so the next frame followed a stale
-  pointer (native AV, the game hung and closed; `PedPopTest` NUM5). It now reproduces
+- **Generated `CEntity` virtual delegates marshaled `this` as a managed object.** The `vtable`
+  entries emitted `public delegate void CEntity__SetModelIndex(CEntity thisArg, ...)` and invoked
+  it with `this`. A class parameter is marshaled as the address of the **managed wrapper**, not
+  `BaseAddress`, so the game read the wrapper fields as if they were the native entity. It is the
+  same trap already documented for `CEntity.UpdateRwFrame` (Eip=0x489360, Ecx=managed object); the
+  new `Ped.SetModel` hit it with `SetModelIndex`/`DeleteRwObject` and the game hung and closed on
+  `PedPopTest` NUM5. The generator now emits `IntPtr thisArg` and passes `(IntPtr)BaseAddress` for
+  every `vtable`/`ThisCall` member, `CEntity.Methods.cs` was regenerated (36 delegates) and a test
+  fails if a nested delegate takes a wrapper class as its first parameter.
+- **`Ped.SetModel` did not complete the live model swap.** Fixing `this` alone is not enough: the
+  first version only called `DeleteRwObject()` + `SetModelIndex`, which is written for a ped being
+  created. A live ped keeps `m_pCurWeaponAtomic` (0x1F0) pointing inside the destroyed clump and is
+  registered in `CWorld`, so the next frame could still follow a stale pointer. It now reproduces
   `CPed::Undress`/`CPed::Dress` without their destructive `RequestSpecialModel`:
   `RemoveWeaponModel(-1)` (0x4FFD80), `CWorld.Remove` (0x4DB310), `DeleteRwObject`,
   `SetModelIndex`, `CWorld.Add` (0x4DB3F0) and the `Dress` task reset (`PedState`, `LastAction`,
   objective, `WaitState`). It throws for the player (use `CPlayerInfo.SetPlayerSkin`) and for a ped
-  inside a vehicle, and the weapon in hand is released (give it again). See §5.37 of
+  inside a vehicle; the weapon in hand is released (give it again). See §5.37 of
   `docs/gameplay-implementacion.md`.
 - **The generator emitted `CPed*` returns as wrapper classes.** `CPopulation.AddPed`,
   `AddPedInCar` and `AddDeadPedInFrontOfCar` were marshaled as a formatted class: the CLR copied

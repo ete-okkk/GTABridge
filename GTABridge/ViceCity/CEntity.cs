@@ -17,15 +17,17 @@ namespace GTABridge.ViceCity
             BaseAddress = address.ToInt32();
         }
 
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-        private delegate void _SetModelIndex(IntPtr _this, short modelindex);
         /// <summary>
-        /// Sets Entity's Model index
+        /// Sets the entity model index through the virtual <c>SetModelIndex(uint)</c>, so the
+        /// most-derived override runs (<c>CPed</c> refreshes the ped stats and animation data,
+        /// <c>CVehicle</c> rebuilds its components). Calling <c>0x4898B0</c> directly is
+        /// <c>CEntity::SetModelIndex</c> and skips that work; use the <c>uint</c> overload
+        /// directly when you have a model id.
         /// </summary>
         /// <param name="modelIndex">Model ID to be set, Note: You must load the model using <see cref="CStreaming"/> functions</param>
         public virtual void SetModelIndex(short modelIndex)
         {
-            Memory.CallFunction<_SetModelIndex>(0x4898B0)((IntPtr)BaseAddress, modelIndex);
+            SetModelIndex((uint)(ushort)modelIndex);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

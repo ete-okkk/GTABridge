@@ -1143,25 +1143,36 @@ componentes del modelo. Verificado en partida el 2026-12-04
   bindings y acceso fuera del juego) — **187/187**. **Verificado en partida**
   (`gtabridge-2026-12-06_225648.log`): `$8584` creada y recuperada con valor 3, `varSpace=51204`.
 
-### 5.37 `Ped.SetModel`: `DeleteRwObject` + `SetModelIndex` no basta con un ped vivo
+### 5.37 `Ped.SetModel`: el `this` generado y el ciclo de vida de una skin
 
 - **Problema:** el primer arnés de la Fase 9 (`PedPopTest`, **NUM5**) cerraba el juego al cambiar el
   modelo de los peds de ambiente. El log terminaba justo después de `ped handle=... model=...` sin
-  la línea siguiente: no había excepción gestionada, era una AV nativa en el frame siguiente.
-  `SetModel` copiaba solo las dos llamadas obvias de `CPed::SetModelIndex` (`DeleteRwObject` +
-  `SetModelIndex`) y dejaba fuera el resto del ciclo de vida que sí hace el juego al cambiar una
-  skin.
-- **Causa:** `CPed::SetModelIndex` está escrito para un ped **en creación**: sin clump, sin arma en
-  la mano, sin tarea y todavía fuera de `CWorld`. Un ped vivo tiene `m_pCurWeaponAtomic` (0x1F0)
-  apuntando dentro del clump que se destruye, y está en las listas de sector/audio/renderer. Al
-  liberar el clump, el arma y las referencias de la tarea quedan colgando; el siguiente frame las
-  toca y el juego se cuelga/cierra. `Ped.KillPlayer` (0x01CA) no era el culpable: su handler lee el
-  handle del char y el índice de jugador y llama a `CPed::SetObjective` (0x521F10).
-- **Solución:** `Ped.SetModel` reproduce el ciclo de `CPed::Undress` (0x4EF030) +
-  `CPed::Dress` (0x4EEFD0) sin el `RequestSpecialModel` destructivo:
-  `RemoveWeaponModel(-1)` (0x4FFD80) para soltar el arma,
-  `CWorld.Remove` (0x4DB310) para desengancharlo, `DeleteRwObject`,
-  `SetModelIndex` (crea el clump nuevo), `CWorld.Add` (0x4DB3F0) y el reset de tarea de `Dress`
+  la línea siguiente: no había excepción gestionada.
+- **Causa principal (la que ya estaba estudiada):** `SetModel` llamaba a los métodos generados
+  `Raw.DeleteRwObject()` y `Raw.SetModelIndex((uint)model.Id)`. `tools/Generator` emitía los
+  delegados de la vtable con `CEntity thisArg` (`public delegate void CEntity__SetModelIndex(CEntity
+  thisArg, uint modelIndex)`) y los invocaba con `this`. Un parámetro de tipo clase se marshaliza
+  como la **dirección del objeto managed**, no como `BaseAddress`; el juego leía los campos del
+  wrapper como si fueran el ped nativo y saltaba la AV en la primera llamada. Es exactamente el
+  mismo fallo que ya se había documentado para `CEntity.UpdateRwFrame` (Eip=0x489360,
+  Ecx=dirección managed) en el lote de recogibles; al escribir `SetModel` se reutilizaron esos
+  métodos sin recordar la regla.
+- **Causa secundaria:** aun con el `this` correcto, `CPed::SetModelIndex` está escrito para un ped
+  **en creación**: sin clump, sin arma en la mano, sin tarea y todavía fuera de `CWorld`. Un ped
+  vivo tiene `m_pCurWeaponAtomic` (0x1F0) apuntando dentro del clump que se destruye y está en las
+  listas de sector/audio/renderer; liberar el clump deja el arma y las referencias de la tarea
+  colgando. `Ped.KillPlayer` (0x01CA) no era el culpable: su handler lee el handle del char y el
+  índice de jugador y llama a `CPed::SetObjective` (0x521F10).
+- **Solución generador:** `EmitVtable` y `EmitNative` emiten `IntPtr thisArg` y pasan
+  `(IntPtr)BaseAddress` en cualquier miembro `vtable`/`ThisCall`; `CEntity.Methods.cs` se regeneró
+  (36 delegados). `GeneratedDelegatesTests` falla si un delegado anidado vuelve a tomar una clase
+  wrapper como primer parámetro. El overload `CEntity.SetModelIndex(short)` ahora delega en el
+  `uint` virtual (llamar a 0x4898B0 directamente es `CEntity::SetModelIndex` y se salta el override
+  de `CPed`/`CVehicle`).
+- **Solución `SetModel`:** reproduce el ciclo de `CPed::Undress` (0x4EF030) + `CPed::Dress`
+  (0x4EEFD0) sin el `RequestSpecialModel` destructivo: `RemoveWeaponModel(-1)` (0x4FFD80) para
+  soltar el arma, `CWorld.Remove` (0x4DB310) para desengancharlo, `DeleteRwObject`, `SetModelIndex`
+  (crea el clump nuevo), `CWorld.Add` (0x4DB3F0) y el reset de tarea de `Dress`
   (`PedState = IDLE`, `LastAction = 0`, `Objective/PreviousObjective = 0`, `WaitState = 0`).
   Lanza `GameplayException` para el jugador (usa `CPlayerInfo.SetPlayerSkin`) y para un ped dentro
   de un coche. **El arma visible se pierde**: hay que volver a dársela.

@@ -598,10 +598,13 @@ namespace GTABridge.Generator
             string ret = member.ManagedReturn ?? (wrapReturn ? member.WrapReturn : ManagedType(member.Return ?? "void"));
             string delegateRet = wrapReturn ? "IntPtr" : ret;
             string delegateName = spec.Name + "__" + member.Name;
-            var delegateParams = new List<string> { spec.Name + " thisArg" };
+            // The native `this` is the object pointer (BaseAddress), never the managed wrapper:
+            // a delegate parameter typed as the wrapper class makes the CLR marshal the address
+            // of the managed object instead (the pickup crash: Eip=0x489360, Ecx=managed object).
+            var delegateParams = new List<string> { "IntPtr thisArg" };
             delegateParams.AddRange(member.Params.Select(p => ManagedParam(p, true)));
             var publicParams = member.Params.Select(p => ManagedParam(p, false)).ToList();
-            var callArgs = new List<string> { "this" };
+            var callArgs = new List<string> { "(IntPtr)BaseAddress" };
             callArgs.AddRange(member.Params.Select(CallArg));
             string call = "Memory.CallVirtualFunction<" + delegateName + ">(_vtable.ToInt32(), " +
                 member.Index + ")(" + string.Join(", ", callArgs) + ")";
@@ -639,13 +642,13 @@ namespace GTABridge.Generator
 
             var delegateParams = new List<string>();
             if (thisCall)
-                delegateParams.Add(spec.Name + " thisArg");
+                delegateParams.Add("IntPtr thisArg");
             delegateParams.AddRange(member.Params.Select(p => ManagedParam(p, true)));
 
             var publicParams = member.Params.Select(p => ManagedParam(p, false)).ToList();
             var callArgs = new List<string>();
             if (thisCall)
-                callArgs.Add("this");
+                callArgs.Add("(IntPtr)BaseAddress");
             callArgs.AddRange(member.Params.Select(CallArg));
             string call = callName + "(" + string.Join(", ", callArgs) + ")";
 

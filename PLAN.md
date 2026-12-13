@@ -695,9 +695,10 @@ the gap found in the 2026-12-13 review of the easy layer.
   (`PedState`/`LastAction`/objective/`WaitState`). The model must be loaded and `IsPed`; it throws
   for the player and for a ped inside a vehicle; the weapon in hand is released.
   `Streaming.KeepLoaded(Model)` requests it with `KeepInMemory` and releases on demand.
-  `Ped.Model` gets a setter. The first in-game pass (2026-12-13) crashed because the initial
-  version only did `DeleteRwObject` + `SetModelIndex` on a live ped (see §5.37 of
-  `docs/gameplay-implementacion.md`).
+  `Ped.Model` gets a setter. The first in-game pass (2026-12-13) crashed twice over: the generated
+  `CEntity` vtable delegates marshaled `this` as the managed wrapper (fixed: `IntPtr thisArg`, 36
+  delegates regenerated and a regression test), and the live swap needed the whole
+  Undress/Dress lifecycle (see §5.37 of `docs/gameplay-implementacion.md`).
 - **9.6 - demos, docs and verification.** `mimenu` entries *Zombies*, *No peds* and *Population*
   (counts by type/origin), the section and recipes in `docs/comandos-gameplay.md` and
   `docs/en/comandos-gameplay.md`, API regeneration and `CHANGELOG`. Two in-game passes with logs:

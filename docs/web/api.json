@@ -22770,7 +22770,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__Add",
-     "sig": "public delegate void CEntity__Add(CEntity thisArg);",
+     "sig": "public delegate void CEntity__Add(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: Add()",
@@ -22779,7 +22779,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__AttachToRwObject",
-     "sig": "public delegate void CEntity__AttachToRwObject(CEntity thisArg, IntPtr rwObject);",
+     "sig": "public delegate void CEntity__AttachToRwObject(IntPtr thisArg, IntPtr rwObject);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: AttachToRwObject(RwObject* rwObject)",
@@ -22788,7 +22788,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__CleanUpOldReference",
-     "sig": "public delegate void CEntity__CleanUpOldReference(CEntity thisArg, IntPtr pEntity);",
+     "sig": "public delegate void CEntity__CleanUpOldReference(IntPtr thisArg, IntPtr pEntity);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: CleanUpOldReference(CEntity** pEntity)",
@@ -22797,7 +22797,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__CreateRwObject",
-     "sig": "public delegate void CEntity__CreateRwObject(CEntity thisArg);",
+     "sig": "public delegate void CEntity__CreateRwObject(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: CreateRwObject()",
@@ -22806,7 +22806,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__DeleteRwObject",
-     "sig": "public delegate void CEntity__DeleteRwObject(CEntity thisArg);",
+     "sig": "public delegate void CEntity__DeleteRwObject(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: DeleteRwObject()",
@@ -22815,7 +22815,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__DetachFromRwObject",
-     "sig": "public delegate void CEntity__DetachFromRwObject(CEntity thisArg);",
+     "sig": "public delegate void CEntity__DetachFromRwObject(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: DetachFromRwObject()",
@@ -22824,7 +22824,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__FlagToDestroyWhenNextProcessed",
-     "sig": "public delegate void CEntity__FlagToDestroyWhenNextProcessed(CEntity thisArg);",
+     "sig": "public delegate void CEntity__FlagToDestroyWhenNextProcessed(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: FlagToDestroyWhenNextProcessed()",
@@ -22833,7 +22833,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetBoundCentre",
-     "sig": "public delegate void CEntity__GetBoundCentre(CEntity thisArg, ref CVector result);",
+     "sig": "public delegate void CEntity__GetBoundCentre(IntPtr thisArg, ref CVector result);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: GetBoundCentre(CVector& result)",
@@ -22842,7 +22842,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetBoundRect",
-     "sig": "public delegate void CEntity__GetBoundRect(CEntity thisArg, ref CRect result);",
+     "sig": "public delegate void CEntity__GetBoundRect(IntPtr thisArg, ref CRect result);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: GetBoundRect(CRect& result)",
@@ -22851,7 +22851,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetDistanceFromCentreOfMassToBaseOfModel",
-     "sig": "public delegate float CEntity__GetDistanceFromCentreOfMassToBaseOfModel(CEntity thisArg);",
+     "sig": "public delegate float CEntity__GetDistanceFromCentreOfMassToBaseOfModel(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: GetDistanceFromCentreOfMassToBaseOfModel()",
@@ -22860,7 +22860,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetIsOnScreen",
-     "sig": "public delegate int CEntity__GetIsOnScreen(CEntity thisArg);",
+     "sig": "public delegate int CEntity__GetIsOnScreen(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: GetIsOnScreen()",
@@ -22869,7 +22869,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetIsOnScreenComplex",
-     "sig": "public delegate int CEntity__GetIsOnScreenComplex(CEntity thisArg);",
+     "sig": "public delegate int CEntity__GetIsOnScreenComplex(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: GetIsOnScreenComplex()",
@@ -22878,7 +22878,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetIsTouching",
-     "sig": "public delegate int CEntity__GetIsTouching(CEntity thisArg, ref CVector posn, float radius);",
+     "sig": "public delegate int CEntity__GetIsTouching(IntPtr thisArg, ref CVector posn, float radius);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: GetIsTouching(CVector& posn, float radius)",
@@ -22887,7 +22887,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__GetIsVisible",
-     "sig": "public delegate int CEntity__GetIsVisible(CEntity thisArg);",
+     "sig": "public delegate int CEntity__GetIsVisible(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: GetIsVisible()",
@@ -22896,7 +22896,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__HasPreRenderEffects",
-     "sig": "public delegate int CEntity__HasPreRenderEffects(CEntity thisArg);",
+     "sig": "public delegate int CEntity__HasPreRenderEffects(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: HasPreRenderEffects()",
@@ -22905,7 +22905,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__IsEntityOccluded",
-     "sig": "public delegate int CEntity__IsEntityOccluded(CEntity thisArg);",
+     "sig": "public delegate int CEntity__IsEntityOccluded(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: IsEntityOccluded()",
@@ -22914,7 +22914,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__ModifyMatrixForTreeInWind",
-     "sig": "public delegate void CEntity__ModifyMatrixForTreeInWind(CEntity thisArg);",
+     "sig": "public delegate void CEntity__ModifyMatrixForTreeInWind(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: ModifyMatrixForTreeInWind()",
@@ -22923,7 +22923,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__PreRender",
-     "sig": "public delegate void CEntity__PreRender(CEntity thisArg);",
+     "sig": "public delegate void CEntity__PreRender(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: PreRender()",
@@ -22932,7 +22932,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__ProcessCollision",
-     "sig": "public delegate void CEntity__ProcessCollision(CEntity thisArg);",
+     "sig": "public delegate void CEntity__ProcessCollision(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: ProcessCollision()",
@@ -22941,7 +22941,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__ProcessControl",
-     "sig": "public delegate void CEntity__ProcessControl(CEntity thisArg);",
+     "sig": "public delegate void CEntity__ProcessControl(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: ProcessControl()",
@@ -22950,7 +22950,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__ProcessLightsForEntity",
-     "sig": "public delegate void CEntity__ProcessLightsForEntity(CEntity thisArg);",
+     "sig": "public delegate void CEntity__ProcessLightsForEntity(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: ProcessLightsForEntity()",
@@ -22959,7 +22959,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__ProcessShift",
-     "sig": "public delegate void CEntity__ProcessShift(CEntity thisArg);",
+     "sig": "public delegate void CEntity__ProcessShift(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: ProcessShift()",
@@ -22968,7 +22968,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__PruneReferences",
-     "sig": "public delegate void CEntity__PruneReferences(CEntity thisArg);",
+     "sig": "public delegate void CEntity__PruneReferences(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: PruneReferences()",
@@ -22977,7 +22977,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__RegisterReference",
-     "sig": "public delegate void CEntity__RegisterReference(CEntity thisArg, IntPtr pEntity);",
+     "sig": "public delegate void CEntity__RegisterReference(IntPtr thisArg, IntPtr pEntity);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: RegisterReference(CEntity** pEntity)",
@@ -22986,7 +22986,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__Remove",
-     "sig": "public delegate void CEntity__Remove(CEntity thisArg);",
+     "sig": "public delegate void CEntity__Remove(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: Remove()",
@@ -22995,7 +22995,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__RemoveLighting",
-     "sig": "public delegate void CEntity__RemoveLighting(CEntity thisArg, int resetWorldColors);",
+     "sig": "public delegate void CEntity__RemoveLighting(IntPtr thisArg, int resetWorldColors);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: RemoveLighting(bool resetWorldColors)",
@@ -23004,7 +23004,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__Render",
-     "sig": "public delegate void CEntity__Render(CEntity thisArg);",
+     "sig": "public delegate void CEntity__Render(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: Render()",
@@ -23013,7 +23013,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__ResolveReferences",
-     "sig": "public delegate void CEntity__ResolveReferences(CEntity thisArg);",
+     "sig": "public delegate void CEntity__ResolveReferences(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: ResolveReferences()",
@@ -23022,7 +23022,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__SetModelIndex",
-     "sig": "public delegate void CEntity__SetModelIndex(CEntity thisArg, uint modelIndex);",
+     "sig": "public delegate void CEntity__SetModelIndex(IntPtr thisArg, uint modelIndex);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: SetModelIndex(unsigned int modelIndex)",
@@ -23031,7 +23031,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__SetModelIndexNoCreate",
-     "sig": "public delegate void CEntity__SetModelIndexNoCreate(CEntity thisArg, uint modelIndex);",
+     "sig": "public delegate void CEntity__SetModelIndexNoCreate(IntPtr thisArg, uint modelIndex);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: SetModelIndexNoCreate(unsigned int modelIndex)",
@@ -23040,7 +23040,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__SetRwObjectAlpha",
-     "sig": "public delegate void CEntity__SetRwObjectAlpha(CEntity thisArg, int alpha);",
+     "sig": "public delegate void CEntity__SetRwObjectAlpha(IntPtr thisArg, int alpha);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: SetRwObjectAlpha(int alpha)",
@@ -23049,7 +23049,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__SetupBigBuilding",
-     "sig": "public delegate void CEntity__SetupBigBuilding(CEntity thisArg);",
+     "sig": "public delegate void CEntity__SetupBigBuilding(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: SetupBigBuilding()",
@@ -23058,7 +23058,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__SetupLighting",
-     "sig": "public delegate int CEntity__SetupLighting(CEntity thisArg);",
+     "sig": "public delegate int CEntity__SetupLighting(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: SetupLighting()",
@@ -23067,7 +23067,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__Teleport",
-     "sig": "public delegate void CEntity__Teleport(CEntity thisArg, CVector posn);",
+     "sig": "public delegate void CEntity__Teleport(IntPtr thisArg, CVector posn);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "VTable method: Teleport(CVector posn)",
@@ -23076,7 +23076,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__UpdateRpHAnim",
-     "sig": "public delegate void CEntity__UpdateRpHAnim(CEntity thisArg);",
+     "sig": "public delegate void CEntity__UpdateRpHAnim(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: UpdateRpHAnim()",
@@ -23085,7 +23085,7 @@
     {
      "kind": "delegate",
      "name": "CEntity__UpdateRwFrame",
-     "sig": "public delegate void CEntity__UpdateRwFrame(CEntity thisArg);",
+     "sig": "public delegate void CEntity__UpdateRwFrame(IntPtr thisArg);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: UpdateRwFrame()",
@@ -24155,8 +24155,7 @@
      "isStatic": false,
      "summary": "Sets Entity's Model index",
      "returnsDoc": "",
-     "note": "",
-     "addr": "0x4898b0"
+     "note": ""
     },
     {
      "kind": "method",

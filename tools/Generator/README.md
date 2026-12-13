@@ -96,6 +96,12 @@ one the hook must use) and the public method wraps it in `new CPed(pointer)` or 
 a class return would be marshaled as a formatted class: the CLR copies the first four bytes of the
 native object (its vtable pointer) instead of wrapping the pointer.
 
+The native `this` is never a wrapper class: the delegate of a `vtable` or `ThisCall` `method`
+entry always declares `IntPtr thisArg` and the call passes `(IntPtr)BaseAddress`. A class-typed
+`thisArg` makes the CLR marshal the address of the **managed object**; the game then reads the
+wrapper fields as if they were the native ped/entity and crashes (this is how
+`CEntity.UpdateRwFrame` and `Ped.SetModel` broke, see §5.37 of `docs/gameplay-implementacion.md`).
+
 ### Minimal example
 
 ```json
