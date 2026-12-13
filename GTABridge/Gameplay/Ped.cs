@@ -727,10 +727,16 @@ namespace GTABridge.Gameplay
             //   5. link it back to CWorld,
             //   6. drop the task state, as CPed::Dress does.
             Raw.RemoveWeaponModel(-1);
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.SetModel: CWorld.Remove");
             CWorld.Remove(Raw);
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.SetModel: DeleteRwObject");
             Raw.DeleteRwObject();
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.SetModel: SetModelIndex");
             Raw.SetModelIndex((uint)model.Id);
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.SetModel: CWorld.Add");
             CWorld.Add(Raw);
+
+            Diagnostics.Breadcrumb("GTABridge.Gameplay Ped.SetModel: reset task state");
 
             Raw.PedState = PedState.IDLE;
             Raw.LastAction = PedState.NONE;
