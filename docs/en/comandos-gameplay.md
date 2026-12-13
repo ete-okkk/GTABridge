@@ -967,8 +967,9 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 | `Density` | Density multiplier (0..3; 1 = normal). 0 stops generation but does not remove the peds already in the world. |
 | `MaxPeds` | Cap for ambient peds (0..140, 25 by default). It is **sticky**: loading a save does not reset it. |
 | `MaxPedsInterior` | Cap inside interiors (40 by default). |
-| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). It is applied at spawn, keeps the zone model and rejects `Cop`, `Emergency` and `Fireman` (see below). |
-| `ModelOverride` | `Model?` forced on new peds: every one spawns with that skin. `Model.Male01` turns the city into persistent zombies. Ped models only, and only if the model is loaded; it also replaces model 0 (PLAYER1), which the zone table can hand out and used to spawn a clone of the player. |
+| `ForcedType` | `PedType?` forced on new peds (`null` = normal mix). It is applied at spawn **with the type's skin**: gangs, `Criminal` and `Prostitute` use the models `data/default.ide` declares for them. Civilians and `Gang 8`/`Gang 9` keep the zone one. Rejects `Cop`, `Emergency` and `Fireman` (see below). |
+| `ForcedTypeModels` | Models the forced type spawns with (read from `default.ide`). Empty when the type keeps the zone skin. |
+| `ModelOverride` | `Model?` forced on new peds: every one spawns with that skin. `Model.Male01` turns the city into persistent zombies. Ped models only, and only if the model is loaded; it also replaces model 0 (PLAYER1), which the zone table can hand out and used to spawn a clone of the player. It wins over the `ForcedType` skin. |
 | `Spawning` | `false` installs a detour on `CPopulation::AddToPopulation` (0x53BA80): no on-foot ped is generated. The ones already there stay until `ClearAmbient()`. |
 | `Stats()` | One pool scan: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Snapshot and number of ambient peds (including the ones inside vehicles). |
@@ -979,13 +980,17 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 **`ForcedType` and `ModelOverride` are applied at spawn.** Both are applied inside
 `CPopulation::AddPed` (0x53B600) and only while `CPopulation::AddToPopulation` runs, so they do not
 touch script-created peds (`CREATE_CHAR`) and do not use the engine's
-`CPopulation.AllRandomPedsThisType`. `ForcedType` changes the ped **class** and keeps the zone
-model: gangs, `Criminal` and `Prostitute` change behaviour and the police reaction but not the
-clothes, and gangs spawn as singles again instead of "nothing spawns". `ModelOverride` changes the
-**skin** of every new ped (`Model.Male01` = persistent zombies). The hook also turns the three types
-that crash the engine (`Cop`, `Emergency`, `Fireman`) into a civilian and replaces model 0
-(PLAYER1) with a loaded civilian, which is what produced clones of the player. For specific cops or
-medics use `Ped.Create` or `Ped.SetModel` with the model loaded.
+`CPopulation.AllRandomPedsThisType`. `ForcedType` changes the ped **class and skin**: each type uses
+the models `data/default.ide` declares for it (`CBa`/`CBb` for `Gang1`, `HNa`/`HNb` for `Gang2`,
+..., `BMYCR`/`WMYCR`/`WMYPI` for `Criminal`, `HFYPR`/`BFYPR`/`WFYPR` for `Prostitute`), which the
+setter keeps loaded with `KeepLoaded` and the detour alternates so a gang with two models mixes
+both. That fills the street with that type instead of ordinary pedestrians. The civilians,
+`Gang 8` and `Gang 9` have no model in `default.ide`: they change the class and keep the zone
+skin. The type skin can be replaced with `ModelOverride`, which always wins. Gangs spawn as
+singles again instead of "nothing spawns". The hook also turns the three types that crash the
+engine (`Cop`, `Emergency`, `Fireman`) into a civilian and replaces model 0 (PLAYER1) with a
+loaded civilian, which is what produced clones of the player. For specific cops or medics use
+`Ped.Create` or `Ped.SetModel` with the model loaded.
 
 **Zombies.** Changing the model is `Ped.SetModel`; making them attack is `Ped.KillPlayer`. The skin
 must be loaded, and keeping it with `KeepLoaded` avoids a failed swap between spawns:

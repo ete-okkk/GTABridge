@@ -16,6 +16,17 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`Population.ForcedType` was invisible: the street looked the same.** The engine applies the
+  type to the `CPed` class, not to the model the zone picked, so `Criminal` or `Gang 1` only changed
+  behaviour and left ordinary pedestrians on screen (seen in `gtabridge-2026-12-13_143334.log`, a
+  full street of civilians with `forced Criminal` and later `forced GANG1`). The setter now reads
+  the models `data/default.ide` declares for each type (`CBa`/`CBb` = `Gang1`, `HNa`/`HNb` =
+  `Gang2`, `SGa`/`SGb` = `Gang3`, `CLa`/`CLb` = `Gang4`, `GDa`/`GDb` = `Gang5`, `BKa`/`BKb` =
+  `Gang6`, `PGa`/`PGb` = `Gang7`, `BMYCR`/`WMYCR`/`WMYPI` = `Criminal`, `HFYPR`/`BFYPR`/`WFYPR` =
+  `Prostitute`), resolves them by name, keeps them loaded with `Streaming.KeepLoaded` and the
+  `AddPed` detour alternates them (`Population.ForcedTypeModels` exposes the list). Civilians and
+  `Gang8`/`Gang9` have no model in this `default.ide` and keep the zone skin, and `ModelOverride`
+  still wins. `mimenu` shows the ids in *Live* and in its log.
 - **`ForcedType = Criminal` spawned clones of the player, and gang types stopped the spawns.** The
   engine's `AllRandomPedsThisType` path hands the zone model to `CPopulation::AddPed`, and the zone
   group table can return model 0 (PLAYER1): the ped is then a copy of the player (seen in

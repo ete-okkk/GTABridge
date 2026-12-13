@@ -146541,7 +146541,18 @@
      "accessors": "get; set;",
      "sig": "public static PedType? ForcedType { get; set; }",
      "isStatic": true,
-     "summary": "Type the ambient population gives to new peds, or null for the normal mix. The value is applied inside CPopulation::AddPed (only for the peds that AddToPopulation is spawning, never for a script's CREATE_CHAR ), so it does not touch CPopulation.AllRandomPedsThisType and cannot change the model nor the placement the engine chose. The ped keeps the model of the zone: the gang, criminal and prostitute types change the behaviour and how the police reacts, but the ped looks the same. Cop , Emergency and Fireman are rejected: their constructors take a cop subtype or switch to model 5/6, which the ambient population did not stream, and the game crashes (0x4BB5C0 and 0x640D0B). To change the skin use ; for cops or medics use the wanted level, Ped.Create or Ped.SetModel with the model loaded.",
+     "summary": "Type the ambient population gives to new peds, or null for the normal mix. The value is applied inside CPopulation::AddPed (only for the peds that AddToPopulation is spawning, never for a script's CREATE_CHAR ), so it does not touch CPopulation.AllRandomPedsThisType and cannot change the placement the engine chose. The type also brings its skin: every new ped uses one of the models that data/default.ide declares for it (the Cuban, Haitian, street, Diaz, security, biker and golfer gangs, or the criminal and prostitute models), so the street really fills with that type instead of looking like ordinary pedestrians. The models are kept in memory by the setter; if one is still streaming the ped keeps the zone model for that spawn. Gang8 and Gang9 have no model in default.ide , and the civilians keep the zone variety: for those only the type changes. The skin can be replaced at any time with , which wins. Cop , Emergency and Fireman are rejected: their constructors take a cop subtype or switch to model 5/6, which the ambient population did not stream, and the game crashes (0x4BB5C0 and 0x640D0B). For cops or medics use the wanted level, Ped.Create or Ped.SetModel with the model loaded.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "ForcedTypeModels",
+     "type": "IReadOnlyList<Model>",
+     "accessors": "get;",
+     "sig": "public static IReadOnlyList<Model> ForcedTypeModels { get; }",
+     "isStatic": true,
+     "summary": "Models the forced type spawns with, taken from data/default.ide . Empty when the type keeps the zone model (the civilians, Gang8 and Gang9 ). Read it for a debug label; it is the list the AddPed detour cycles through.",
      "valueDoc": "",
      "note": ""
     },
@@ -146586,7 +146597,7 @@
      "accessors": "get; set;",
      "sig": "public static Model? ModelOverride { get; set; }",
      "isStatic": true,
-     "summary": "Model that the ambient population gives to new peds, or null for the one the zone picked. It is applied inside CPopulation::AddPed only while AddToPopulation runs, so it does not touch script-created peds. The model must be a ped model and loaded at spawn time: use Streaming.KeepLoaded (the setter does it) and Streaming.LoadModel before the first spawn. This is what makes a zombie mode persistent: every new ambient ped is created with Model.Male01 instead of the zone model. It also replaces model 0 (PLAYER1, the player's skin), which the zone group table can hand out and would spawn a clone of the player.",
+     "summary": "Model that the ambient population gives to new peds, or null for the one the zone picked. It is applied inside CPopulation::AddPed only while AddToPopulation runs, so it does not touch script-created peds. The model must be a ped model and loaded at spawn time: use Streaming.KeepLoaded (the setter does it) and Streaming.LoadModel before the first spawn. This is what makes a zombie mode persistent: every new ambient ped is created with Model.Male01 instead of the zone model. It also replaces model 0 (PLAYER1, the player's skin), which the zone group table can hand out and would spawn a clone of the player. When a with its own skin is set this value wins: the type is still applied, but every ped uses this model.",
      "valueDoc": "",
      "note": ""
     },
@@ -174038,9 +174049,9 @@
    "missing": 0
   },
   "members": {
-   "total": 9353,
+   "total": 9354,
    "hand": 0,
-   "translated": 6060,
+   "translated": 6061,
    "auto": 3293,
    "missing": 0
   },

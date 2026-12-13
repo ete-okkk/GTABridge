@@ -698,7 +698,12 @@ the gap found in the 2026-12-13 review of the easy layer.
   `AllRandomPedsThisType`), model 0 (PLAYER1) is replaced by a loaded civilian (it produced clones of
   the player with `Criminal`) and the cop/emergency/fireman types coming from the engine variable are
   turned into civilians instead of crashing. `ModelOverride = Model.Male01` is the persistent zombie
-  mode. Events (`PedSpawning`/`PedSpawned`/`PedRemoved`) are still to do.
+  mode. A forced type also brings its skin: the setter reads the models `data/default.ide` declares
+  for it (`CBa`/`CBb` = `Gang1`, ..., `BMYCR`/`WMYCR`/`WMYPI` = `Criminal`,
+  `HFYPR`/`BFYPR`/`WFYPR` = `Prostitute`), keeps them loaded and the detour alternates them, so
+  `Criminal` and the gangs really fill the street; the civilians and `Gang8`/`Gang9` (no model in
+  this `default.ide`) keep the zone skin and `ModelOverride` wins. Events
+  (`PedSpawning`/`PedSpawned`/`PedRemoved`) are still to do.
 - **9.4 - spawn lifecycle.** `Population.PedSpawning` (pre, can replace model/type) and
   `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
   `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`

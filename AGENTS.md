@@ -34,7 +34,11 @@ and its methods call the binary's functions.
   active only during `AddToPopulation`, applies `Population.ForcedType` (so gangs spawn again and
   the engine variable is no longer written) and the new `Population.ModelOverride` (every new ped
   with that model: persistent zombies), and replaces model 0 (PLAYER1) to stop the player clones
-  seen with `Criminal`. The empty-city log, the 9.4 events and the rest of 9.6 are still pending.
+  seen with `Criminal`. A forced type also brings its skin from `data/default.ide`: the setter keeps
+  the gang/criminal/prostitute models loaded and the detour alternates them (`TypeModelNames`,
+  `ForcedTypeModels`), so `Criminal`/`Gang 1` really fill the street; civilians and `Gang8`/`Gang9`
+  keep the zone skin and `ModelOverride` wins. The empty-city log, the 9.4 events and the rest of
+  9.6 are still pending.
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
   *Restore*, live counts) and logs every action at `INFO`.
 

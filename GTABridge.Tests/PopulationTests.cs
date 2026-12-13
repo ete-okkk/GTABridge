@@ -115,5 +115,41 @@ namespace GTABridge.Tests
             Assert.Equal(1, stats.OtherType);
             Assert.Contains("ambient=6", stats.ToString());
         }
+
+        [Fact]
+        public void GangsGetTheModelsDefaultIdeDeclaresForThem()
+        {
+            Assert.Equal(new[] { "CBa", "CBb" }, Population.TypeModelNames(PedType.Gang1));
+            Assert.Equal(new[] { "HNa", "HNb" }, Population.TypeModelNames(PedType.Gang2));
+            Assert.Equal(new[] { "SGa", "SGb" }, Population.TypeModelNames(PedType.Gang3));
+            Assert.Equal(new[] { "CLa", "CLb" }, Population.TypeModelNames(PedType.Gang4));
+            Assert.Equal(new[] { "GDa", "GDb" }, Population.TypeModelNames(PedType.Gang5));
+            Assert.Equal(new[] { "BKa", "BKb" }, Population.TypeModelNames(PedType.Gang6));
+            Assert.Equal(new[] { "PGa", "PGb" }, Population.TypeModelNames(PedType.Gang7));
+        }
+
+        [Fact]
+        public void CriminalAndProstituteGetTheirModels()
+        {
+            // default.ide only declares CRIMINAL and PROSTITUTE for the models below.
+            Assert.Equal(new[] { "BMYCR", "WMYCR", "WMYPI" },
+                Population.TypeModelNames(PedType.Criminal));
+            Assert.Equal(new[] { "HFYPR", "BFYPR", "WFYPR" },
+                Population.TypeModelNames(PedType.Prostitute));
+        }
+
+        [Fact]
+        public void TypesWithoutAModelKeepTheZoneSkin()
+        {
+            // default.ide declares no GANG8/GANG9 model, and the civilians are dozens of
+            // models: the type changes but the skin stays whatever the zone picked.
+            Assert.Null(Population.TypeModelNames(PedType.Gang8));
+            Assert.Null(Population.TypeModelNames(PedType.Gang9));
+            Assert.Null(Population.TypeModelNames(PedType.CivMale));
+            Assert.Null(Population.TypeModelNames(PedType.CivFemale));
+            Assert.Null(Population.TypeModelNames(PedType.Cop));
+            Assert.Null(Population.TypeModelNames(PedType.Emergency));
+            Assert.Null(Population.TypeModelNames(PedType.Fireman));
+        }
     }
 }

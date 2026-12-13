@@ -118,6 +118,20 @@ namespace GTABridge.Gameplay
         // a zero in the zone group table would otherwise spawn a clone of the player.
         private static readonly int[] FallbackModels = { 7, 9, 21, 33, 56, 13, 31, 12, 11, 67 };
 
+        // Models declared for each type in data/default.ide ("modelId, ModelName, TxdName,
+        // Default pedtype"): they are what makes a forced type visible. The names never include
+        // Gang8/Gang9 because this build does not declare a model for them.
+        private static readonly string[] Gang1Models = { "CBa", "CBb" };
+        private static readonly string[] Gang2Models = { "HNa", "HNb" };
+        private static readonly string[] Gang3Models = { "SGa", "SGb" };
+        private static readonly string[] Gang4Models = { "CLa", "CLb" };
+        private static readonly string[] Gang5Models = { "GDa", "GDb" };
+        private static readonly string[] Gang6Models = { "BKa", "BKb" };
+        private static readonly string[] Gang7Models = { "PGa", "PGb" };
+        private static readonly string[] CriminalModels = { "BMYCR", "WMYCR", "WMYPI" };
+        private static readonly string[] ProstituteModels = { "HFYPR", "BFYPR", "WFYPR" };
+        private static readonly Model[] NoModels = new Model[0];
+
         private static float _density = DefaultDensity;
         private static int _maxPeds = DefaultMaxPeds;
         private static int _maxPedsInterior = DefaultMaxPedsInterior;
@@ -129,6 +143,9 @@ namespace GTABridge.Gameplay
         private static bool _customForcedType;
         private static Model _modelOverride;
         private static bool _customModelOverride;
+        private static Model[] _forcedTypeModels;
+        private static Model[] _keptTypeModels;
+        private static int _forcedTypeModelCursor;
         private static int _fallbackModel = -1;
 
         private static bool _spawning = true;
@@ -220,16 +237,24 @@ namespace GTABridge.Gameplay
         /// Type the ambient population gives to new peds, or <c>null</c> for the normal mix. The
         /// value is applied inside <c>CPopulation::AddPed</c> (only for the peds that
         /// <c>AddToPopulation</c> is spawning, never for a script's <c>CREATE_CHAR</c>), so it
-        /// does not touch <c>CPopulation.AllRandomPedsThisType</c> and cannot change the model
-        /// nor the placement the engine chose.
+        /// does not touch <c>CPopulation.AllRandomPedsThisType</c> and cannot change the
+        /// placement the engine chose.
         ///
         /// <para>
-        /// The ped keeps the model of the zone: the gang, criminal and prostitute types change
-        /// the behaviour and how the police reacts, but the ped looks the same. <c>Cop</c>,
-        /// <c>Emergency</c> and <c>Fireman</c> are rejected: their constructors take a cop
-        /// subtype or switch to model 5/6, which the ambient population did not stream, and the
-        /// game crashes (0x4BB5C0 and 0x640D0B). To change the skin use
-        /// <see cref="ModelOverride"/>; for cops or medics use the wanted level,
+        /// The type also brings its skin: every new ped uses one of the models that
+        /// <c>data/default.ide</c> declares for it (the Cuban, Haitian, street, Diaz, security,
+        /// biker and golfer gangs, or the criminal and prostitute models), so the street really
+        /// fills with that type instead of looking like ordinary pedestrians. The models are kept
+        /// in memory by the setter; if one is still streaming the ped keeps the zone model for
+        /// that spawn. <c>Gang8</c> and <c>Gang9</c> have no model in <c>default.ide</c>, and the
+        /// civilians keep the zone variety: for those only the type changes. The skin can be
+        /// replaced at any time with <see cref="ModelOverride"/>, which wins.
+        /// </para>
+        ///
+        /// <para>
+        /// <c>Cop</c>, <c>Emergency</c> and <c>Fireman</c> are rejected: their constructors take
+        /// a cop subtype or switch to model 5/6, which the ambient population did not stream, and
+        /// the game crashes (0x4BB5C0 and 0x640D0B). For cops or medics use the wanted level,
         /// <c>Ped.Create</c> or <c>Ped.SetModel</c> with the model loaded.
         /// </para>
         /// </summary>
@@ -272,13 +297,21 @@ namespace GTABridge.Gameplay
                         "Population.ForcedType: the AddPed detour is not available (is this " +
                         "Vice City 1.0 EN?).");
 
-                _forcedType = value.HasValue ? (int)value.Value : NoForcedType;
-                _customForcedType = value.HasValue;
-                if (!value.HasValue)
-                {
-                    // Clear anything a previous version or a script left in the engine variable.
-                    CPopulation.AllRandomPedsThisType = NoForcedType;
-                }
+                ApplyForcedType(value);
+            }
+        }
+
+        /// <summary>
+        /// Models the forced type spawns with, taken from <c>data/default.ide</c>. Empty when the
+        /// type keeps the zone model (the civilians, <c>Gang8</c> and <c>Gang9</c>). Read it for a
+        /// debug label; it is the list the <c>AddPed</c> detour cycles through.
+        /// </summary>
+        public static IReadOnlyList<Model> ForcedTypeModels
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return _forcedTypeModels ?? (IReadOnlyList<Model>)NoModels;
             }
         }
 
@@ -293,7 +326,8 @@ namespace GTABridge.Gameplay
         /// This is what makes a zombie mode persistent: every new ambient ped is created with
         /// <c>Model.Male01</c> instead of the zone model. It also replaces model 0 (PLAYER1,
         /// the player's skin), which the zone group table can hand out and would spawn a clone
-        /// of the player.
+        /// of the player. When a <see cref="ForcedType"/> with its own skin is set this value
+        /// wins: the type is still applied, but every ped uses this model.
         /// </para>
         /// </summary>
         public static Model? ModelOverride
@@ -443,6 +477,7 @@ namespace GTABridge.Gameplay
             _customForcedType = false;
             _customModelOverride = false;
             _modelOverride = default(Model);
+            ReleaseForcedTypeModels();
 
             CPopulation.PedDensityMultiplier = DefaultDensity;
             CPopulation.MaxNumberOfPedsInUse = DefaultMaxPeds;
@@ -755,17 +790,28 @@ namespace GTABridge.Gameplay
                 {
                     modelIndex = (uint)_modelOverride.Id;
                 }
-                else if (modelIndex == 0u)
+                else
                 {
-                    // The zone group table can hand out 0 (PLAYER1): spawning it would create a
-                    // clone of the player. Swap it for a loaded civilian model.
-                    int fallback = LoadedFallbackModel();
-                    if (fallback >= 0)
+                    int typeModel = NextLoadedTypeModel();
+                    if (typeModel >= 0)
                     {
-                        modelIndex = (uint)fallback;
-                        Diagnostics.Once("Gameplay.Population.ModelZero", LogLevel.Warn,
-                            "Population: the spawner handed out model 0 (PLAYER1); using model " +
-                            fallback + " instead to avoid a clone of the player.");
+                        modelIndex = (uint)typeModel;
+                        Diagnostics.Once("Gameplay.Population.TypeSkin." + type, LogLevel.Info,
+                            "Population: ambient spawns with ForcedType " + type +
+                            " use the model " + typeModel + " from data/default.ide.");
+                    }
+                    else if (modelIndex == 0u)
+                    {
+                        // The zone group table can hand out 0 (PLAYER1): spawning it would
+                        // create a clone of the player. Swap it for a loaded civilian model.
+                        int fallback = LoadedFallbackModel();
+                        if (fallback >= 0)
+                        {
+                            modelIndex = (uint)fallback;
+                            Diagnostics.Once("Gameplay.Population.ModelZero", LogLevel.Warn,
+                                "Population: the spawner handed out model 0 (PLAYER1); using " +
+                                "model " + fallback + " instead to avoid a clone of the player.");
+                        }
                     }
                 }
 
@@ -808,6 +854,166 @@ namespace GTABridge.Gameplay
                 return;
 
             Apply();
+        }
+
+        private static void ApplyForcedType(PedType? value)
+        {
+            ReleaseForcedTypeModels();
+
+            _forcedType = value.HasValue ? (int)value.Value : NoForcedType;
+            _customForcedType = value.HasValue;
+            if (!value.HasValue)
+            {
+                // Clear anything a previous version or a script left in the engine variable.
+                CPopulation.AllRandomPedsThisType = NoForcedType;
+                return;
+            }
+
+            Model[] models = ResolveTypeModels(value.Value);
+            if (models == null)
+                return;
+
+            _forcedTypeModels = models;
+            _forcedTypeModelCursor = 0;
+            _keptTypeModels = models;
+            for (int i = 0; i < models.Length; i++)
+            {
+                try
+                {
+                    Streaming.KeepLoaded(models[i]);
+                }
+                catch (GameplayException ex)
+                {
+                    Diagnostics.Warn("Population: the model " + models[i] + " of ForcedType " +
+                        value.Value + " could not be kept loaded: " + ex.Message);
+                }
+            }
+
+            Diagnostics.Info("Population: ForcedType " + value.Value + " spawns with model(s) " +
+                ModelList(models) + " from data/default.ide, kept in memory.");
+        }
+
+        private static void ReleaseForcedTypeModels()
+        {
+            Model[] kept = _keptTypeModels;
+            _keptTypeModels = null;
+            _forcedTypeModels = null;
+            _forcedTypeModelCursor = 0;
+            if (kept == null)
+                return;
+
+            for (int i = 0; i < kept.Length; i++)
+            {
+                // A model that ModelOverride also keeps must stay in memory.
+                if (_customModelOverride && _modelOverride.IsValid &&
+                    kept[i].Id == _modelOverride.Id)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Streaming.ReleaseKeepLoaded(kept[i]);
+                }
+                catch (GameplayException)
+                {
+                }
+            }
+        }
+
+        /// <summary>
+        /// Resolves the <c>data/default.ide</c> names of a type to real ped models. Returns
+        /// <c>null</c> when the type has no model (the civilians, <c>Gang8</c> and
+        /// <c>Gang9</c>) or none of the names exists in this build (a total conversion).
+        /// </summary>
+        private static Model[] ResolveTypeModels(PedType type)
+        {
+            string[] names = TypeModelNames(type);
+            if (names == null)
+                return null;
+
+            List<Model> models = new List<Model>(names.Length);
+            for (int i = 0; i < names.Length; i++)
+            {
+                try
+                {
+                    Model model = Model.Find(names[i]);
+                    if (model.IsPed)
+                        models.Add(model);
+                    else
+                        Diagnostics.Warn("Population: data/default.ide declares " + names[i] +
+                            " but it is not a ped model; ForcedType " + type + " skips it.");
+                }
+                catch (GameplayException)
+                {
+                    Diagnostics.Warn("Population: data/default.ide has no " + names[i] +
+                        "; ForcedType " + type + " will not use it.");
+                }
+            }
+
+            return models.Count == 0 ? null : models.ToArray();
+        }
+
+        /// <summary>
+        /// Next model of the forced type that is streamed, cycling through the list so a gang
+        /// with two models mixes both. <c>-1</c> when none is loaded yet: the caller keeps the
+        /// zone model for that spawn.
+        /// </summary>
+        private static int NextLoadedTypeModel()
+        {
+            Model[] models = _forcedTypeModels;
+            if (models == null || models.Length == 0)
+                return -1;
+
+            int count = models.Length;
+            int start = _forcedTypeModelCursor;
+            for (int i = 0; i < count; i++)
+            {
+                int index = (start + i) % count;
+                Model model = models[index];
+                if (!Streaming.HasModelLoaded(model))
+                    continue;
+
+                _forcedTypeModelCursor = (index + 1) % count;
+                return model.Id;
+            }
+
+            return -1;
+        }
+
+        private static string ModelList(Model[] models)
+        {
+            string list = "";
+            for (int i = 0; i < models.Length; i++)
+            {
+                if (i > 0)
+                    list += ", ";
+                list += models[i] + " (" + models[i].Id + ")";
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// Model names <c>data/default.ide</c> declares for a type. This build has no model for
+        /// <c>Gang8</c> or <c>Gang9</c>, and the civilians use the zone variety, so those types
+        /// only change the ped class. Pure (no game memory), so the tests cover it.
+        /// </summary>
+        internal static string[] TypeModelNames(PedType type)
+        {
+            switch (type)
+            {
+                case PedType.Gang1: return Gang1Models;
+                case PedType.Gang2: return Gang2Models;
+                case PedType.Gang3: return Gang3Models;
+                case PedType.Gang4: return Gang4Models;
+                case PedType.Gang5: return Gang5Models;
+                case PedType.Gang6: return Gang6Models;
+                case PedType.Gang7: return Gang7Models;
+                case PedType.Criminal: return CriminalModels;
+                case PedType.Prostitute: return ProstituteModels;
+                default: return null;
+            }
         }
 
         internal static float ClampDensity(float value)

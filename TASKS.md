@@ -1435,6 +1435,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       spawn as singles again), `Population.ModelOverride` gives every new ambient ped that model
       (persistent zombies) and model 0 (PLAYER1) is replaced by a loaded civilian, which is what
       produced clones of the player under `Criminal`.
+- [x] `ForcedType` brings its skin: `Population.TypeModelNames` returns the models
+      `data/default.ide` declares for each type, the setter resolves them by name, keeps them with
+      `KeepLoaded` and the detour alternates them (`ForcedTypeModels` exposes the list). Civilians
+      and `Gang8`/`Gang9` keep the zone skin; `ModelOverride` wins. `mimenu` shows the ids.
 - [ ] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
       `Model`/`Type` replacement; runs on the game thread.
 - [ ] `Population.PedSpawned` (post): `Ped` + `PedOrigin` + `Model`.

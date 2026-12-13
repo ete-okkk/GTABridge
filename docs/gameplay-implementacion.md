@@ -1243,10 +1243,24 @@ componentes del modelo. Verificado en partida el 2026-12-04
   con `Criminal`), y los tipos `Cop`/`Emergency`/`Fireman` que lleguen por la variable del motor se
   convierten a civiles en vez de reventar. `mimenu` *Zombies* ahora pone `ModelOverride = Male01`
   (modo persistente: los spawns nuevos nacen zombis) y *Restore models* lo quita.
+- **Piel del tipo forzado (9.4):** `ForcedType` solo cambiaba la clase, así que la calle seguía
+  llena de peatones normales y el ajuste no se veía. Ahora el setter lee de `data/default.ide` los
+  modelos que ese archivo declara para cada tipo (`CBa`/`CBb` = `Gang1`, `HNa`/`HNb` = `Gang2`,
+  `SGa`/`SGb` = `Gang3`, `CLa`/`CLb` = `Gang4`, `GDa`/`GDb` = `Gang5`, `BKa`/`BKb` = `Gang6`,
+  `PGa`/`PGb` = `Gang7`, `BMYCR`/`WMYCR`/`WMYPI` = `Criminal`, `HFYPR`/`BFYPR`/`WFYPR` =
+  `Prostitute`), los resuelve **por nombre** (`Model.Find`, nunca por id, para no romper una
+  conversión total) y los mantiene con `Streaming.KeepLoaded`. El detour alterna entre ellos y, si
+  el modelo todavía no está cargado, deja el de la zona para ese spawn. `Gang8`/`Gang9` no tienen
+  modelo en este `default.ide` y los civiles son decenas de modelos, así que esos tipos solo
+  cambian la clase. `ModelOverride` gana sobre la piel del tipo. Evidencia: al aplicar,
+  `Population: ForcedType Gang1 spawns with model(s) CBa (83), CBb (84) ...`; la primera sustitución
+  deja `Population: ambient spawns with ForcedType Gang1 use the model 83 ...`; `mimenu` muestra
+  los ids en *Live* (`new peds: models 83/84`) y en su log (`forced GANG1, skin 83/84`).
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
   ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de
-  zombis/restaurar con el menú (`mimenu` *Population*).
+  zombis/restaurar con el menú (`mimenu` *Population*). La piel del tipo forzado es nueva en 1.1.1
+  y necesita su pasada (Criminal y Gang 1 con modelos 30/48/73 y 83/84).
 
 ---
 

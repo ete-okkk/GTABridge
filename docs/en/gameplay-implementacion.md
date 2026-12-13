@@ -1244,10 +1244,24 @@ the model's components. Verified in game on 2026-12-04
   `Cop`/`Emergency`/`Fireman` types coming from the engine variable are turned into civilians
   instead of crashing. `mimenu` *Zombies* now sets `ModelOverride = Male01` (persistent mode: new
   spawns are zombies) and *Restore models* clears it.
+- **Forced type skin (9.4):** `ForcedType` only changed the class, so the street still looked like
+  ordinary pedestrians and the setting was invisible. The setter now reads the models
+  `data/default.ide` declares for each type (`CBa`/`CBb` = `Gang1`, `HNa`/`HNb` = `Gang2`,
+  `SGa`/`SGb` = `Gang3`, `CLa`/`CLb` = `Gang4`, `GDa`/`GDb` = `Gang5`, `BKa`/`BKb` = `Gang6`,
+  `PGa`/`PGb` = `Gang7`, `BMYCR`/`WMYCR`/`WMYPI` = `Criminal`, `HFYPR`/`BFYPR`/`WFYPR` =
+  `Prostitute`), resolves them **by name** (`Model.Find`, never by id, so a total conversion keeps
+  working) and keeps them with `Streaming.KeepLoaded`. The detour alternates between them and, when
+  a model is not streamed yet, that spawn keeps the zone model. `Gang8`/`Gang9` have no model in
+  this `default.ide` and the civilians are dozens of models, so those types only change the class.
+  `ModelOverride` wins over the type skin. Evidence: `Population: ForcedType Gang1 spawns with
+  model(s) CBa (83), CBb (84) ...` when applied, `Population: ambient spawns with ForcedType Gang1
+  use the model 83 ...` on the first replacement, and `mimenu` showing the ids in *Live*
+  (`new peds: models 83/84`) and in its log (`forced GANG1, skin 83/84`).
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
   5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu
-  (`mimenu` *Population*) are still missing.
+  (`mimenu` *Population*) are still missing. The forced type skin is new in 1.1.1 and needs its own
+  pass (`Criminal` and `Gang 1` with models 30/48/73 and 83/84).
 
 ---
 ## 6. Validation

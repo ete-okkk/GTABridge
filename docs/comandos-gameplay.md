@@ -970,8 +970,9 @@ pestañas y clics sin cargar una partida.
 | `Density` | Multiplicador de densidad (0..3; 1 = normal). 0 corta la generación, pero no borra a los que ya están. |
 | `MaxPeds` | Tope de peds de ambiente (0..140, 25 por defecto). Es **pegajoso**: cargar partida no lo resetea. |
 | `MaxPedsInterior` | Tope dentro de interiores (40 por defecto). |
-| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Se aplica en el spawn, conserva el modelo de la zona y rechaza `Cop`, `Emergency` y `Fireman` (ver abajo). |
-| `ModelOverride` | `Model?` que se impone a los peds nuevos: todos nacen con esa piel. `Model.Male01` deja la ciudad llena de zombis persistentes. Solo peds y solo si el modelo está cargado; también sustituye el modelo 0 (PLAYER1) que la tabla de la zona puede devolver y que creaba un clon del jugador. |
+| `ForcedType` | `PedType?` que se impone a los peds nuevos (`null` = mezcla normal). Se aplica en el spawn **con la piel del tipo**: las bandas, `Criminal` y `Prostitute` usan los modelos que `data/default.ide` declara para ellos. Los civiles y `Gang 8`/`Gang 9` conservan la de la zona. Rechaza `Cop`, `Emergency` y `Fireman` (ver abajo). |
+| `ForcedTypeModels` | Modelos que usa el tipo forzado (leído de `default.ide`). Vacío cuando el tipo conserva la piel de la zona. |
+| `ModelOverride` | `Model?` que se impone a los peds nuevos: todos nacen con esa piel. `Model.Male01` deja la ciudad llena de zombis persistentes. Solo peds y solo si el modelo está cargado; también sustituye el modelo 0 (PLAYER1) que la tabla de la zona puede devolver y que creaba un clon del jugador. Gana sobre la piel del `ForcedType`. |
 | `Spawning` | `false` instala un detour en `CPopulation::AddToPopulation` (0x53BA80): no se genera ningún peatón a pie. Los que ya están siguen hasta `ClearAmbient()`. |
 | `Stats()` | Un escaneo del pool: `Total`, `Ambient`, `Mission`, `Other`, `Players`, `CivMale`, `CivFemale`, `Cops`, `Gangs`, `Emergency`, `Special`, `OtherType`. |
 | `Ambient()` / `AmbientCount` | Instantánea y número de peds de ambiente (incluye los que van en coche). |
@@ -982,13 +983,18 @@ pestañas y clics sin cargar una partida.
 **`ForcedType` y `ModelOverride` se aplican en el spawn.** Los dos se aplican dentro de
 `CPopulation::AddPed` (0x53B600) y solo mientras corre `CPopulation::AddToPopulation`, así que no
 tocan a los peds que crea un script (`CREATE_CHAR`) ni la variable
-`CPopulation.AllRandomPedsThisType` del motor. `ForcedType` cambia la **clase** del ped y conserva el
-modelo de la zona: las bandas, `Criminal` y `Prostitute` cambian el comportamiento y la reacción de
-la policía, pero no la ropa, y las bandas vuelven a aparecer sueltas en vez de "no spawnear nada".
-`ModelOverride` cambia la **piel** de todos los peds nuevos (`Model.Male01` = zombis persistentes).
-El hook además convierte los tres tipos que revientan el motor (`Cop`, `Emergency`, `Fireman`) y
-sustituye el modelo 0 (PLAYER1) por un civil cargado, que es lo que producía clones del jugador.
-Para policías o médicos concretos usa `Ped.Create` o `Ped.SetModel` con el modelo cargado.
+`CPopulation.AllRandomPedsThisType` del motor. `ForcedType` cambia la **clase** del ped **y la
+piel**: cada tipo usa los modelos que `data/default.ide` declara para él (`CBa`/`CBb` para
+`Gang1`, `HNa`/`HNb` para `Gang2`, ..., `BMYCR`/`WMYCR`/`WMYPI` para `Criminal`,
+`HFYPR`/`BFYPR`/`WFYPR` para `Prostitute`), que el setter mantiene cargados con `KeepLoaded` y el
+detour va alternando para que una banda con dos modelos mezcle ambos. Así la calle se llena de
+verdad de ese tipo en vez de quedar llena de peatones normales. Los civiles y `Gang 8`/`Gang 9`
+no tienen modelo en `default.ide`: cambian la clase y conservan la piel de la zona. La piel del
+tipo se puede sustituir con `ModelOverride`, que gana siempre. Las bandas vuelven a aparecer
+sueltas en vez de "no spawnear nada". El hook además convierte los tres tipos que revientan el
+motor (`Cop`, `Emergency`, `Fireman`) y sustituye el modelo 0 (PLAYER1) por un civil cargado,
+que es lo que producía clones del jugador. Para policías o médicos concretos usa `Ped.Create` o
+`Ped.SetModel` con el modelo cargado.
 
 **Zombis.** Cambiar el modelo de los que ya están es `Ped.SetModel`; ordenar que ataquen,
 `Ped.KillPlayer`, y que los nuevos nazcan zombis, `Population.ModelOverride`. La piel debe estar
