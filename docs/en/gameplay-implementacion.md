@@ -1273,12 +1273,16 @@ the model's components. Verified in game on 2026-12-04
   queue in `OnRestart`, because a new world invalidates handles). `PedRemoved` is raised before the
   original so the ped can still be read. The hooks are not uninstalled on `ExitGame`: that event is
   `CGame::Shutdown`, also raised when returning to the menu, and removing them would break the next
-  session (a .NET plugin cannot unload either). Evidence pending: the three events still need their
-  in-game pass (new zombies attacking, `ClearAmbient` firing `PedRemoved`).
+  session (a .NET plugin cannot unload either). **`PedSpawned` verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_152735.log`): 1500 spawns queued (`zombie spawn N handle=... model=7 ->
+  attack`) and the user confirmed the new zombies attack. `mimenu` now also logs the first 3
+  `PedSpawning` (`PedSpawning N type=... model=... pos=...`) and `PedRemoved` (`ped removed N
+  handle=... ambient=...`) of each session, so the next pass leaves the evidence for the other two.
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
   5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu
-  (`mimenu` *Population*) are still missing.
+  (`mimenu` *Population*) are still missing. In `gtabridge-2026-12-13_152735.log` the suppression
+  only lasted 50 s (15:37:04-15:37:54), so it does not count as the 5 minutes.
 
 ---
 ## 6. Validation

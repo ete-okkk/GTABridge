@@ -1444,11 +1444,17 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       model 83/89/30`, no AV.
 - [x] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
       `Model`/`Type` replacement; runs on the game thread, after `ForcedType`/`ModelOverride`, and
-      validates the replacement (forceable type, loaded ped model) before `AddPed`.
-- [x] `Population.PedSpawned` (post): the real `Ped` (handle, type, model, origin). `mimenu` uses
-      it to queue new zombies and attack on the next tick.
+      validates the replacement (forceable type, loaded ped model) before `AddPed`. `mimenu` logs
+      the first 3 per session (`PedSpawning N type=... model=... pos=...`); its in-game pass is
+      pending.
+- [x] `Population.PedSpawned` (post): the real `Ped` (handle, type, model). `mimenu` uses it to
+      queue new zombies and attack on the next tick. **Verified in game (2026-12-13,
+      `gtabridge-2026-12-13_152735.log`):** 1500 spawns queued (`zombie spawn N handle=... model=7
+      -> attack`) and the user confirmed the new zombies attack.
 - [x] `Population.PedRemoved` on `CPopulation.RemovePed` (0x53B160), raised before the original so
       the ped is still readable; it fires for `ClearAmbient` and for the engine's stream-out.
+      `mimenu` logs the first 3 per session and one every 50 (`ped removed N handle=... ambient=...`);
+      its in-game pass is pending.
 - [x] Cancellation is `Spawning = false` (AddToPopulation), not null from `AddPed`; the
       `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` case (they go through `AddPedInCar`) is still not
       covered and is documented.

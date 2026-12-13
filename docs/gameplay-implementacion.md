@@ -1272,13 +1272,17 @@ componentes del modelo. Verificado en partida el 2026-12-04
   siguiente (y limpia la cola en `OnRestart`, porque un mundo nuevo invalida los handles).
   `PedRemoved` se lanza antes del original para que el ped aún se pueda leer. Los hooks no se
   desinstalan en `ExitGame`: ese evento es `CGame::Shutdown`, que también salta al volver al menú,
-  y quitarlos rompería la siguiente partida (un plugin .NET tampoco se descarga). Evidencia
-  pendiente: falta la pasada en partida de los tres eventos (zombis nuevos atacando, `ClearAmbient`
-  con `PedRemoved`).
+  y quitarlos rompería la siguiente partida (un plugin .NET tampoco se descarga). **`PedSpawned`
+  verificado en partida el 2026-12-13** (`gtabridge-2026-12-13_152735.log`): 1500 spawns encolados
+  (`zombie spawn N handle=... model=7 -> attack`) y el usuario confirmó que los zombis nuevos
+  atacan. `mimenu` registra ahora también los 3 primeros `PedSpawning`
+  (`PedSpawning N type=... model=... pos=...`) y `PedRemoved` (`ped removed N handle=... ambient=...`)
+  de cada partida, así que la siguiente pasada deja la evidencia de los otros dos.
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
   ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de
-  zombis/restaurar con el menú (`mimenu` *Population*).
+  zombis/restaurar con el menú (`mimenu` *Population*). En `gtabridge-2026-12-13_152735.log` la
+  suspensión solo duró 50 s (15:37:04-15:37:54), así que no cuenta como los 5 minutos.
 
 ---
 

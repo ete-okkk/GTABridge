@@ -43,8 +43,10 @@ and its methods call the binary's functions.
   replacement), `PedSpawned` (post, the real `Ped`) and `PedRemoved` (inside `RemovePed`, before the
   ped disappears); `mimenu` queues new zombies from `PedSpawned` and calls `KillPlayer` on the next
   tick. The events install their detours lazily, run on the game thread and have no cancellation
-  (`Spawning = false` is the switch). The empty-city log, the in-game pass of the events and the rest
-  of 9.6 are still pending.
+  (`Spawning = false` is the switch). `PedSpawned` is verified in game (2026-12-13,
+  `gtabridge-2026-12-13_152735.log`: 1500 spawns, `zombie spawn N -> attack`); `mimenu` now logs the
+  first `PedSpawning`/`PedRemoved` events of each session so the next pass covers them. The
+  empty-city log and the rest of 9.6 are still pending.
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
   *Restore*, live counts) and logs every action at `INFO`.
 
