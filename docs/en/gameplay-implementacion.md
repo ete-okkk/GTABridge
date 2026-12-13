@@ -1260,6 +1260,21 @@ the model's components. Verified in game on 2026-12-04
   2026-12-13** (`gtabridge-2026-12-13_150314.log`): `GANG1` (83/84), `GANG4` (89/90) and
   `Criminal` (30/48/73) applied from `mimenu`, with `ambient spawns ... use the model 83/89/30`,
   no AV; the user confirmed the street changes.
+- **Spawn events (9.4):** `PedSpawning` (`PedSpawn` with `Type`, `Model`, `Position`),
+  `PedSpawned` (`Ped`) and `PedRemoved` (`Ped` before the removal). They install their detours
+  **lazily** on the first subscription (`EnsureAddPedHook`/`EnsureRemovePedHook`, 0x53B600 and
+  0x53B160) and require the game thread in the `add`. `PedSpawning` runs **after** `ForcedType`/
+  `ModelOverride`, so the handler sees what will be used and may change it; the type must be
+  forceable and the model a loaded ped, and anything else is ignored with a warning (a `Cop` or an
+  unstreamed model crashes the engine). **There is no cancellation**: `AddToPopulation` uses the
+  pointer `AddPed` returns, so `null` would be an AV; use `Spawning = false` to stop spawns.
+  `PedSpawned` runs **inside** the `AddToPopulation` call stack, so a handler must not do heavy or
+  reentrant work: `mimenu` queues the handle and calls `KillPlayer` on the next tick (clearing the
+  queue in `OnRestart`, because a new world invalidates handles). `PedRemoved` is raised before the
+  original so the ped can still be read. The hooks are not uninstalled on `ExitGame`: that event is
+  `CGame::Shutdown`, also raised when returning to the menu, and removing them would break the next
+  session (a .NET plugin cannot unload either). Evidence pending: the three events still need their
+  in-game pass (new zombies attacking, `ClearAmbient` firing `PedRemoved`).
 - **Pending evidence:** the detour does install in game (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) and both AVs above are analysed; the empty city for
   5 minutes, after a save load and a mission end, and a zombies/restore pass through the menu

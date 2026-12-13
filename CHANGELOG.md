@@ -115,6 +115,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Spawn events: `Population.PedSpawning`, `PedSpawned` and `PedRemoved` (9.4).** `PedSpawning`
+  runs inside `CPopulation::AddPed` (0x53B600) after `ForcedType`/`ModelOverride` and hands a
+  `PedSpawn` whose `Type`/`Model` the handler may replace; the replacement is validated (forceable
+  type, loaded ped model) and an invalid one is ignored with a warning instead of crashing. There is
+  no cancellation on purpose (`AddToPopulation` dereferences the `AddPed` result; use
+  `Population.Spawning = false`). `PedSpawned` receives the real `Ped` right after it exists, and
+  `PedRemoved` fires inside `CPopulation::RemovePed` (0x53B160) before the ped disappears. The
+  detours install lazily when the first handler subscribes and require the game thread.
+  `mimenu` uses `PedSpawned` to queue new zombies and order `KillPlayer` on the next tick, outside
+  the population call stack.
 - **`Population.ModelOverride`: ambient spawns with a fixed model (9.4).** `Model?` that
   `CPopulation::AddPed` (0x53B600) applies to every ped created by `AddToPopulation`, only while
   that call runs (a static flag set by the `AddToPopulation` detour), so script-created peds are

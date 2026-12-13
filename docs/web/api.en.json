@@ -1,5 +1,5 @@
 {
- "count": 460,
+ "count": 461,
  "types": [
   {
    "id": "_CMatrix",
@@ -139123,6 +139123,58 @@
    "size": null
   },
   {
+   "id": "PedSpawn",
+   "name": "PedSpawn",
+   "kind": "class",
+   "mods": "sealed",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Arguments of an ambient spawn that may rewrite before CPopulation::AddPed creates the ped. The instance is only valid during the event; copy what you need. accepts the same types as (the engine cannot build a cop or a medic from the model the population picked) and must be a loaded ped model: an invalid or unstreamed value is ignored with a warning instead of crashing the game.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Population.cs",
+   "line": 91,
+   "members": [
+    {
+     "kind": "field",
+     "name": "Model",
+     "type": "Model",
+     "init": null,
+     "sig": "public Model Model;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Skin the engine is about to use. Must be a loaded ped model.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Position",
+     "type": "CVector",
+     "init": null,
+     "sig": "public readonly CVector Position;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Where the ped will appear ( AddPed takes it by pointer).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Type",
+     "type": "PedType",
+     "init": null,
+     "sig": "public PedType Type;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": false,
+     "summary": "Type the engine is about to use. Set it to another forceable type.",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "PedStat",
    "name": "PedStat",
    "kind": "enum",
@@ -146396,7 +146448,7 @@
    "summary": "Controls the ambient pedestrian population: density, caps, forced type, spawn suppression and cleanup. Settings are applied to the engine and, when is called, re-applied after a new game, a save load and the end of a mission, because the engine resets density and the forced type on those events. The class does not spawn peds; it changes what the engine generates. For a specific ped use and for an existing one .",
    "remarks": "",
    "file": "GTABridge/Gameplay/Population.cs",
-   "line": 91,
+   "line": 122,
    "members": [
     {
      "kind": "method",
@@ -146611,6 +146663,33 @@
      "isConst": true,
      "isReadonly": false,
      "summary": "Ped pool size: the highest value the caps accept.",
+     "note": ""
+    },
+    {
+     "kind": "event",
+     "name": "PedRemoved",
+     "type": "Action<Ped>",
+     "sig": "public static event Action<Ped> PedRemoved;",
+     "isStatic": true,
+     "summary": "Raised on the game thread inside CPopulation::RemovePed (0x53B160) before the engine removes a ped: the is still alive and can be read. It fires for the peds removed by and for the ones the engine streams out. Do not keep the handle: it is about to become stale.",
+     "note": ""
+    },
+    {
+     "kind": "event",
+     "name": "PedSpawned",
+     "type": "Action<Ped>",
+     "sig": "public static event Action<Ped> PedSpawned;",
+     "isStatic": true,
+     "summary": "Raised on the game thread for every ped that CPopulation::AddPed has just created, with the real handle, type and model. The origin may still be the engine's default because AddToPopulation marks it after AddPed returns, so check on a later tick. Script peds ( CREATE_CHAR ) do not go through this path. Handlers must be quick and must not throw: exceptions are logged and swallowed, but they run inside the AddToPopulation call stack, so prefer queueing the work for the next tick.",
+     "note": ""
+    },
+    {
+     "kind": "event",
+     "name": "PedSpawning",
+     "type": "Action<PedSpawn>",
+     "sig": "public static event Action<PedSpawn> PedSpawning;",
+     "isStatic": true,
+     "summary": "Raised inside CPopulation::AddPed (0x53B600) just before the engine creates the ped, after and have been applied (both only act during AddToPopulation ). The handler runs on the game thread and may replace and ; the values are validated before use, so a cop type or an unstreamed model keeps what the engine was going to use and logs why. There is no cancellation here: the population code dereferences the AddPed result, so a null would crash. Use = false to stop the ambient spawns.",
      "note": ""
     },
     {
@@ -174042,16 +174121,16 @@
  "lang": "en",
  "translation": {
   "types": {
-   "total": 460,
+   "total": 461,
    "hand": 0,
-   "translated": 411,
+   "translated": 412,
    "auto": 49,
    "missing": 0
   },
   "members": {
-   "total": 9354,
+   "total": 9360,
    "hand": 0,
-   "translated": 6061,
+   "translated": 6067,
    "auto": 3293,
    "missing": 0
   },

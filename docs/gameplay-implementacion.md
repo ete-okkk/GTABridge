@@ -1259,6 +1259,22 @@ componentes del modelo. Verificado en partida el 2026-12-04
   **Verificado en partida el 2026-12-13** (`gtabridge-2026-12-13_150314.log`): `GANG1` (83/84),
   `GANG4` (89/90) y `Criminal` (30/48/73) aplicados desde `mimenu`, con `ambient spawns ...
   use the model 83/89/30`, sin AV; el usuario confirmó que la calle cambia de aspecto.
+- **Eventos de spawn (9.4):** `PedSpawning` (`PedSpawn` con `Type`, `Model`, `Position`),
+  `PedSpawned` (`Ped`) y `PedRemoved` (`Ped` antes de borrar). Se instalan **perezosamente** al
+  suscribir el primer handler (`EnsureAddPedHook`/`EnsureRemovePedHook`, 0x53B600 y 0x53B160) y
+  exigen el hilo del juego en el `add`. `PedSpawning` corre **después** de `ForcedType`/
+  `ModelOverride`, así que el handler ve lo que se va a usar y puede cambiarlo; el tipo debe ser
+  forceable y el modelo un ped cargado, y lo que no cumpla se ignora con un warning (un `Cop` o un
+  modelo sin stream revientan el motor). **No hay cancelación**: `AddToPopulation` usa el puntero que
+  devuelve `AddPed`, así que devolver `null` sería un AV; para cortar spawns está `Spawning = false`.
+  `PedSpawned` corre **dentro** de la pila de `AddToPopulation`, así que un handler no debe hacer
+  trabajo pesado ni reentrante: `mimenu` encola el handle y llama a `KillPlayer` en el tick
+  siguiente (y limpia la cola en `OnRestart`, porque un mundo nuevo invalida los handles).
+  `PedRemoved` se lanza antes del original para que el ped aún se pueda leer. Los hooks no se
+  desinstalan en `ExitGame`: ese evento es `CGame::Shutdown`, que también salta al volver al menú,
+  y quitarlos rompería la siguiente partida (un plugin .NET tampoco se descarga). Evidencia
+  pendiente: falta la pasada en partida de los tres eventos (zombis nuevos atacando, `ClearAmbient`
+  con `PedRemoved`).
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
   ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de

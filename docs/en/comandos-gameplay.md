@@ -976,6 +976,9 @@ particular `Ped`. It is the missing piece for a zombie mod or an empty city: `Pe
 | `ClearAmbient()` / `ClearAmbient(center, radius)` | Removes on-foot ambient peds with `CPopulation::RemovePed` (0x53B160), corpses included. It never touches the player, mission peds or peds inside a vehicle. |
 | `ApplyPersistent()` | Applies the settings and subscribes once to `InitGame`, `RestartGame` and `MissionEnd`: the game resets density and the forced type on a load and at the end of a mission. |
 | `Reset()` | Back to 1 / 25 / 40 / no forced type and turns `Spawning` on. |
+| `PedSpawning` | Pre-spawn event (`PedSpawn`: `Type`, `Model`, `Position`). It runs on the game thread after `ForcedType`/`ModelOverride`; the handler can change type and skin, and both are validated before `AddPed`. |
+| `PedSpawned` | Post event: the real `Ped` (handle, type, model). The origin may still be the engine default (`AddToPopulation` marks it after `AddPed`), so check `IsAmbient` on a later tick. It is what a zombie mod uses to order the attack. |
+| `PedRemoved` | Event on `CPopulation::RemovePed` (0x53B160) before the removal: the `Ped` can still be read. It fires from `ClearAmbient()` and for the peds the engine streams out. |
 
 **`ForcedType` and `ModelOverride` are applied at spawn.** Both are applied inside
 `CPopulation::AddPed` (0x53B600) and only while `CPopulation::AddToPopulation` runs, so they do not
@@ -992,8 +995,10 @@ engine (`Cop`, `Emergency`, `Fireman`) into a civilian and replaces model 0 (PLA
 loaded civilian, which is what produced clones of the player. For specific cops or medics use
 `Ped.Create` or `Ped.SetModel` with the model loaded.
 
-**Zombies.** Changing the model is `Ped.SetModel`; making them attack is `Ped.KillPlayer`. The skin
-must be loaded, and keeping it with `KeepLoaded` avoids a failed swap between spawns:
+**Zombies.** Changing the model is `Ped.SetModel`; making them attack is `Ped.KillPlayer`, and new
+spawns become zombies with `Population.ModelOverride` plus `Population.PedSpawned`. The skin must be
+loaded, and keeping it with `KeepLoaded` avoids a failed swap between spawns. The event runs inside
+`AddPed`, so the attack is queued and done on the next tick:
 
 ```csharp
 Streaming.KeepLoaded(Model.Male01);
@@ -1009,7 +1014,32 @@ foreach (Ped ped in Ped.InSphere(Player.Local.Position, 60f))
     ped.SetModel(Model.Male01);   // releases the weapon it was holding
     ped.KillPlayer();
 }
+
+var pending = new Queue<int>();
+Population.PedSpawned += ped => { if (ped.Exists) pending.Enqueue(ped.Handle); };
+
+while (true)
+{
+    while (pending.Count > 0)
+    {
+        Ped ped;
+        if (Ped.TryFromHandle(pending.Dequeue(), out ped) && ped.Exists &&
+            !ped.IsInCar && !ped.IsDead && ped.Model.Id == Model.Male01.Id)
+        {
+            ped.KillPlayer();
+        }
+    }
+
+    yield return Wait.Frames(1);
+}
 ```
+
+**Spawn events.** `PedSpawning` lets you rewrite the type and skin before the ped exists
+(`PedSpawn.Model` must be loaded and `PedSpawn.Type` must be one of the types `ForcedType` accepts;
+anything else is ignored and logged). There is no cancellation: the population code uses the pointer
+`AddPed` returns, so a `null` would crash; use `Spawning = false` to stop the spawns. `PedRemoved`
+reports the ped before it disappears (the handle becomes stale as soon as the event returns), so do
+not keep it.
 
 **Empty city.** `Spawning = false` cuts `AddToPopulation`; `ClearAmbient()` cleans the street.
 Traffic drivers and passengers are created by `CCarCtrl` through `AddPedInCar` and do not go through

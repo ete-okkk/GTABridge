@@ -1442,13 +1442,20 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       **Verified in game (2026-12-13, `gtabridge-2026-12-13_150314.log`):** `GANG1` 83/84,
       `GANG4` 89/90 and `Criminal` 30/48/73 applied from the menu, `ambient spawns ... use the
       model 83/89/30`, no AV.
-- [ ] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
-      `Model`/`Type` replacement; runs on the game thread.
-- [ ] `Population.PedSpawned` (post): `Ped` + `PedOrigin` + `Model`.
-- [ ] `Population.PedRemoved` on `CPopulation.RemovePed` (0x53B160), only for peds that leave.
-- [ ] Cancellation is `Spawning = false` (AddToPopulation), not null from `AddPed`; document the
-      `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` case (they go through `AddPedInCar`).
-- [ ] Hook teardown on `ExitGame`; no dangling `LocalHook` (keep the handle in a static field).
+- [x] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
+      `Model`/`Type` replacement; runs on the game thread, after `ForcedType`/`ModelOverride`, and
+      validates the replacement (forceable type, loaded ped model) before `AddPed`.
+- [x] `Population.PedSpawned` (post): the real `Ped` (handle, type, model, origin). `mimenu` uses
+      it to queue new zombies and attack on the next tick.
+- [x] `Population.PedRemoved` on `CPopulation.RemovePed` (0x53B160), raised before the original so
+      the ped is still readable; it fires for `ClearAmbient` and for the engine's stream-out.
+- [x] Cancellation is `Spawning = false` (AddToPopulation), not null from `AddPed`; the
+      `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` case (they go through `AddPedInCar`) is still not
+      covered and is documented.
+- [x] Hook teardown: the handles live in static fields (no dangling `LocalHook`). Deliberately not
+      uninstalled on `ExitGame`: that event is `CGame::Shutdown`, also raised when returning to the
+      menu, and removing the detours there would break the next session; a .NET plugin cannot
+      unload anyway.
 
 ### 13.6 Demos, docs and verification (9.6)
 

@@ -132,6 +132,10 @@ namespace GTABridge.ViceCity
         public int GetRef(IntPtr pObject)
         {
             int idx = GetIndex(pObject);
+            // A pointer that is not inside the pool (a ped just deleted, a script's stack
+            // pointer...) would make FlagAt read past the byte map. Say "no handle" instead.
+            if (idx < 0 || idx >= m_nSize)
+                return -1;
             return (idx << 8) + FlagAt(idx);
         }
 

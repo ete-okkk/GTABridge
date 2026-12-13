@@ -979,6 +979,9 @@ pestañas y clics sin cargar una partida.
 | `ClearAmbient()` / `ClearAmbient(centro, radio)` | Borra peds de ambiente a pie con `CPopulation::RemovePed` (0x53B160), incluidos cadáveres. No toca al jugador, a los de misión ni a los que van dentro de un coche. |
 | `ApplyPersistent()` | Aplica los ajustes y se suscribe una vez a `InitGame`, `RestartGame` y `MissionEnd`: el juego resetea densidad y tipo forzado al cargar y al cerrar misión. |
 | `Reset()` | Vuelve a 1 / 25 / 40 / sin tipo forzado y enciende `Spawning`. |
+| `PedSpawning` | Evento previo al spawn (`PedSpawn`: `Type`, `Model`, `Position`). Corre en el hilo del juego después de `ForcedType`/`ModelOverride`; el handler puede cambiar tipo y piel, y se valida antes de `AddPed`. |
+| `PedSpawned` | Evento posterior: recibe el `Ped` real (handle, tipo, modelo). El origen puede aún ser el de por defecto (`AddToPopulation` lo marca después de `AddPed`), así que comprueba `IsAmbient` en un tick posterior. Es el que usa un mod de zombis para ordenar el ataque. |
+| `PedRemoved` | Evento en `CPopulation::RemovePed` (0x53B160) antes de borrar: el `Ped` aún se puede leer. Salta con `ClearAmbient()` y con los peds que el motor descarga. |
 
 **`ForcedType` y `ModelOverride` se aplican en el spawn.** Los dos se aplican dentro de
 `CPopulation::AddPed` (0x53B600) y solo mientras corre `CPopulation::AddToPopulation`, así que no
@@ -997,8 +1000,9 @@ que es lo que producía clones del jugador. Para policías o médicos concretos 
 `Ped.SetModel` con el modelo cargado.
 
 **Zombis.** Cambiar el modelo de los que ya están es `Ped.SetModel`; ordenar que ataquen,
-`Ped.KillPlayer`, y que los nuevos nazcan zombis, `Population.ModelOverride`. La piel debe estar
-cargada y conviene mantenerla con `KeepLoaded`:
+`Ped.KillPlayer`, y que los nuevos nazcan zombis, `Population.ModelOverride` más
+`Population.PedSpawned`. La piel debe estar cargada y conviene mantenerla con `KeepLoaded`. El
+evento corre dentro de `AddPed`, así que el ataque se encola y se hace en el tick siguiente:
 
 ```csharp
 Streaming.KeepLoaded(Model.Male01);
@@ -1014,7 +1018,32 @@ foreach (Ped ped in Ped.InSphere(Player.Local.Position, 60f))
     ped.SetModel(Model.Male01);   // suelta el arma que llevara en la mano
     ped.KillPlayer();
 }
+
+var pending = new Queue<int>();
+Population.PedSpawned += ped => { if (ped.Exists) pending.Enqueue(ped.Handle); };
+
+while (true)
+{
+    while (pending.Count > 0)
+    {
+        Ped ped;
+        if (Ped.TryFromHandle(pending.Dequeue(), out ped) && ped.Exists &&
+            !ped.IsInCar && !ped.IsDead && ped.Model.Id == Model.Male01.Id)
+        {
+            ped.KillPlayer();
+        }
+    }
+
+    yield return Wait.Frames(1);
+}
 ```
+
+**Eventos de spawn.** `PedSpawning` deja reescribir el tipo y la piel antes de que el ped exista
+(`PedSpawn.Model` debe estar cargado y `PedSpawn.Type` ser uno de los tipos que acepta
+`ForcedType`; si no, se ignora y se avisa en el log). No hay cancelación: el código de la población
+usa el puntero que devuelve `AddPed`, así que un `null` reventaría; para cortar spawns está
+`Spawning = false`. `PedRemoved` avisa antes de que el ped desaparezca (el handle deja de ser válido
+al volver del evento), así que no lo guardes.
 
 **Ciudad vacía.** `Spawning = false` corta `AddToPopulation`; `ClearAmbient()` limpia la calle. Los
 pasajeros y conductores de tráfico los crea `CCarCtrl` con `AddPedInCar` y no pasan por ese hook, así

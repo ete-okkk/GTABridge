@@ -702,12 +702,16 @@ the gap found in the 2026-12-13 review of the easy layer.
   for it (`CBa`/`CBb` = `Gang1`, ..., `BMYCR`/`WMYCR`/`WMYPI` = `Criminal`,
   `HFYPR`/`BFYPR`/`WFYPR` = `Prostitute`), keeps them loaded and the detour alternates them, so
   `Criminal` and the gangs really fill the street; the civilians and `Gang8`/`Gang9` (no model in
-  this `default.ide`) keep the zone skin and `ModelOverride` wins. Events
-  (`PedSpawning`/`PedSpawned`/`PedRemoved`) are still to do.
-- **9.4 - spawn lifecycle.** `Population.PedSpawning` (pre, can replace model/type) and
-  `Population.PedSpawned` (post, read-only info) on top of the fixed `AddPed` hook, and
-  `Population.PedRemoved` on `RemovePed`. Cancellation is `Spawning = false` (the `AddToPopulation`
-  hook), not a null from `AddPed`, because the population code dereferences the result.
+  this `default.ide`) keep the zone skin and `ModelOverride` wins. The spawn events are in the next
+  bullet.
+- **9.4 - spawn lifecycle (implemented, in-game pass pending).** `Population.PedSpawning` (pre,
+  `PedSpawn` with `Type`/`Model`/`Position`, the handler can replace type and skin and the values
+  are validated), `Population.PedSpawned` (post, the real `Ped`) and `Population.PedRemoved` (on the
+  `RemovePed` detour, before the ped disappears). The events install the detours lazily when the
+  first handler subscribes and run on the game thread. Cancellation is `Spawning = false` (the
+  `AddToPopulation` hook), not a null from `AddPed`, because the population code dereferences the
+  result; `mimenu` uses `PedSpawned` to queue new zombies and call `KillPlayer` on the next tick,
+  outside the population stack.
 - **9.5 - model and aspect.** `Ped.SetModel(Model)` reproduces `CPed::Undress` + `CPed::Dress`
   without the destructive `RequestSpecialModel` of 0x0352: `RemoveWeaponModel(-1)` (0x4FFD80),
   `CWorld.Remove` (0x4DB310), `DeleteRwObject()`, virtual `SetModelIndex(uint)` (rebuilds the clump

@@ -77,6 +77,37 @@ namespace GTABridge.Gameplay
     }
 
     /// <summary>
+    /// Arguments of an ambient spawn that <see cref="Population.PedSpawning"/> may rewrite before
+    /// <c>CPopulation::AddPed</c> creates the ped. The instance is only valid during the event;
+    /// copy what you need.
+    ///
+    /// <para>
+    /// <see cref="Type"/> accepts the same types as <see cref="Population.ForcedType"/> (the
+    /// engine cannot build a cop or a medic from the model the population picked) and
+    /// <see cref="Model"/> must be a loaded ped model: an invalid or unstreamed value is ignored
+    /// with a warning instead of crashing the game.
+    /// </para>
+    /// </summary>
+    public sealed class PedSpawn
+    {
+        internal PedSpawn(PedType type, Model model, CVector position)
+        {
+            Type = type;
+            Model = model;
+            Position = position;
+        }
+
+        /// <summary>Type the engine is about to use. Set it to another forceable type.</summary>
+        public PedType Type;
+
+        /// <summary>Skin the engine is about to use. Must be a loaded ped model.</summary>
+        public Model Model;
+
+        /// <summary>Where the ped will appear (<c>AddPed</c> takes it by pointer).</summary>
+        public readonly CVector Position;
+    }
+
+    /// <summary>
     /// Controls the ambient pedestrian population: density, caps, forced type, spawn
     /// suppression and cleanup. Settings are applied to the engine and, when
     /// <see cref="ApplyPersistent"/> is called, re-applied after a new game, a save load and the
@@ -113,6 +144,9 @@ namespace GTABridge.Gameplay
 
         /// <summary><c>CPopulation::AddPed</c> (Vice City 1.0 EN).</summary>
         private const int AddPedAddress = 0x53B600;
+
+        /// <summary><c>CPopulation::RemovePed</c> (Vice City 1.0 EN).</summary>
+        private const int RemovePedAddress = 0x53B160;
 
         // Ped models used when the spawner hands out model 0 (PLAYER1, the player's skin):
         // a zero in the zone group table would otherwise spawn a clone of the player.
@@ -163,6 +197,9 @@ namespace GTABridge.Gameplay
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr AddPedFn(int pedType, uint modelIndex, IntPtr posn, int arg3);
 
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void RemovePedFn(IntPtr ped);
+
         private static Memory.HookHandle _spawnHook;
         private static AddToPopulationFn _originalAddToPopulation;
         private static bool _spawnHookTried;
@@ -171,6 +208,14 @@ namespace GTABridge.Gameplay
         private static Memory.HookHandle _addPedHook;
         private static AddPedFn _originalAddPed;
         private static bool _addPedHookTried;
+
+        private static Memory.HookHandle _removePedHook;
+        private static RemovePedFn _originalRemovePed;
+        private static bool _removePedHookTried;
+
+        private static Action<PedSpawn> _pedSpawning;
+        private static Action<Ped> _pedSpawned;
+        private static Action<Ped> _pedRemoved;
 
         /// <summary>
         /// Pedestrian density multiplier (1 = normal). 0 stops new ambient peds but does not
@@ -313,6 +358,83 @@ namespace GTABridge.Gameplay
                 GameplayRuntime.EnsureGameThread();
                 return _forcedTypeModels ?? (IReadOnlyList<Model>)NoModels;
             }
+        }
+
+        /// <summary>
+        /// Raised inside <c>CPopulation::AddPed</c> (0x53B600) just before the engine creates the
+        /// ped, after <see cref="ForcedType"/> and <see cref="ModelOverride"/> have been applied
+        /// (both only act during <c>AddToPopulation</c>). The handler runs on the game thread and
+        /// may replace <see cref="PedSpawn.Type"/> and <see cref="PedSpawn.Model"/>; the values are
+        /// validated before use, so a cop type or an unstreamed model keeps what the engine was
+        /// going to use and logs why.
+        ///
+        /// <para>
+        /// There is no cancellation here: the population code dereferences the
+        /// <c>AddPed</c> result, so a null would crash. Use <see cref="Spawning"/> = <c>false</c>
+        /// to stop the ambient spawns.
+        /// </para>
+        /// </summary>
+        public static event Action<PedSpawn> PedSpawning
+        {
+            add
+            {
+                if (value == null)
+                    return;
+                GameplayRuntime.EnsureGameThread();
+                if (!EnsureAddPedHook())
+                    throw new GameplayException(
+                        "Population.PedSpawning: the AddPed detour is not available (is this " +
+                        "Vice City 1.0 EN?).");
+                _pedSpawning += value;
+            }
+            remove { _pedSpawning -= value; }
+        }
+
+        /// <summary>
+        /// Raised on the game thread for every ped that <c>CPopulation::AddPed</c> has just
+        /// created, with the real handle, type and model. The origin may still be the engine's
+        /// default because <c>AddToPopulation</c> marks it after <c>AddPed</c> returns, so check
+        /// <see cref="Ped.IsAmbient"/> on a later tick. Script peds (<c>CREATE_CHAR</c>) do not go
+        /// through this path. Handlers must be quick and must not throw: exceptions are logged and
+        /// swallowed, but they run inside the <c>AddToPopulation</c> call stack, so prefer
+        /// queueing the work for the next tick.
+        /// </summary>
+        public static event Action<Ped> PedSpawned
+        {
+            add
+            {
+                if (value == null)
+                    return;
+                GameplayRuntime.EnsureGameThread();
+                if (!EnsureAddPedHook())
+                    throw new GameplayException(
+                        "Population.PedSpawned: the AddPed detour is not available (is this " +
+                        "Vice City 1.0 EN?).");
+                _pedSpawned += value;
+            }
+            remove { _pedSpawned -= value; }
+        }
+
+        /// <summary>
+        /// Raised on the game thread inside <c>CPopulation::RemovePed</c> (0x53B160) before the
+        /// engine removes a ped: the <see cref="Ped"/> is still alive and can be read. It fires
+        /// for the peds removed by <see cref="ClearAmbient()"/> and for the ones the engine
+        /// streams out. Do not keep the handle: it is about to become stale.
+        /// </summary>
+        public static event Action<Ped> PedRemoved
+        {
+            add
+            {
+                if (value == null)
+                    return;
+                GameplayRuntime.EnsureGameThread();
+                if (!EnsureRemovePedHook())
+                    throw new GameplayException(
+                        "Population.PedRemoved: the RemovePed detour is not available (is this " +
+                        "Vice City 1.0 EN?).");
+                _pedRemoved += value;
+            }
+            remove { _pedRemoved -= value; }
         }
 
         /// <summary>
@@ -768,11 +890,71 @@ namespace GTABridge.Gameplay
             }
         }
 
+        private static bool EnsureRemovePedHook()
+        {
+            if (_removePedHook != null)
+                return true;
+            if (_removePedHookTried)
+                return false;
+
+            _removePedHookTried = true;
+            try
+            {
+                if (!Memory.IsReadable(RemovePedAddress, 5))
+                {
+                    Diagnostics.Warn("Population: CPopulation::RemovePed at 0x" +
+                        RemovePedAddress.ToString("X") + " is not readable; this is not " +
+                        "Vice City 1.0 EN or the build does not match.");
+                    return false;
+                }
+
+                _removePedHook = Memory.HookEx((IntPtr)RemovePedAddress,
+                    new RemovePedFn(RemovePedDetour),
+                    delegate(Memory.HookHandle handle)
+                    {
+                        _originalRemovePed = handle.GetOriginal<RemovePedFn>();
+                    });
+
+                Diagnostics.Info("Population: RemovePed detour installed");
+                return _originalRemovePed != null;
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("Population.EnsureRemovePedHook", ex);
+                return false;
+            }
+        }
+
+        private static void RemovePedDetour(IntPtr ped)
+        {
+            RemovePedFn original = _originalRemovePed;
+            if (original == null)
+                return;
+
+            Action<Ped> removed = _pedRemoved;
+            if (removed != null && ped != IntPtr.Zero)
+            {
+                try
+                {
+                    // Before the original: the CPed still exists, so the handler can read it.
+                    removed(Ped.From(new CPed(ped)));
+                }
+                catch (Exception ex)
+                {
+                    Diagnostics.Error("Population.PedRemoved", ex);
+                }
+            }
+
+            original(ped);
+        }
+
         private static IntPtr AddPedDetour(int pedType, uint modelIndex, IntPtr posn, int arg3)
         {
             AddPedFn original = _originalAddPed;
             if (original == null)
                 return IntPtr.Zero;
+
+            PedType type = (PedType)pedType;
 
             if (_insideAmbientSpawn)
             {
@@ -780,7 +962,6 @@ namespace GTABridge.Gameplay
                 // constructors switch to model 5/6; with a zone model both paths crash (the
                 // engine's own FORCE_RANDOM_PED_TYPE has the same problem). Keep them as a
                 // civilian ped with the model the zone picked.
-                PedType type = (PedType)pedType;
                 if (type == PedType.Cop || type == PedType.Emergency || type == PedType.Fireman)
                     type = PedType.CivMale;
 
@@ -816,11 +997,103 @@ namespace GTABridge.Gameplay
                         }
                     }
                 }
-
-                return original((int)type, modelIndex, posn, arg3);
             }
 
-            return original(pedType, modelIndex, posn, arg3);
+            Action<PedSpawn> spawning = _pedSpawning;
+            if (spawning != null)
+            {
+                PedType requestedType;
+                uint requestedModel;
+                ApplySpawnEvent(spawning, type, modelIndex, posn, out requestedType,
+                    out requestedModel);
+                type = requestedType;
+                modelIndex = requestedModel;
+            }
+
+            IntPtr result = original((int)type, modelIndex, posn, arg3);
+
+            Action<Ped> spawned = _pedSpawned;
+            if (spawned != null && result != IntPtr.Zero)
+            {
+                try
+                {
+                    spawned(Ped.From(new CPed(result)));
+                }
+                catch (Exception ex)
+                {
+                    Diagnostics.Error("Population.PedSpawned", ex);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Raises <see cref="PedSpawning"/> and validates what the handler left in the object.
+        /// The type must be one the engine can create from a zone model and the model must be a
+        /// loaded ped model; anything else keeps the value the engine was going to use.
+        /// </summary>
+        private static void ApplySpawnEvent(Action<PedSpawn> spawning, PedType type,
+            uint modelIndex, IntPtr posn, out PedType requestedType, out uint requestedModel)
+        {
+            requestedType = type;
+            requestedModel = modelIndex;
+
+            Model model;
+            try
+            {
+                model = Model.FromId((int)modelIndex);
+            }
+            catch (GameplayException)
+            {
+                model = default(Model);
+            }
+
+            PedSpawn spawn = new PedSpawn(type, model, ReadPosition(posn));
+            try
+            {
+                spawning(spawn);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("Population.PedSpawning", ex);
+                return;
+            }
+
+            if (spawn.Type != type)
+            {
+                if (IsForceablePedType(spawn.Type))
+                {
+                    requestedType = spawn.Type;
+                }
+                else
+                {
+                    Diagnostics.Once("Gameplay.Population.SpawningType." + spawn.Type,
+                        LogLevel.Warn, "Population.PedSpawning: '" + spawn.Type + "' cannot be " +
+                        "created by AddPed with a zone model; keeping " + type + ".");
+                }
+            }
+
+            if (spawn.Model.IsValid && spawn.Model != model)
+            {
+                if (spawn.Model.IsPed && Streaming.HasModelLoaded(spawn.Model))
+                {
+                    requestedModel = (uint)spawn.Model.Id;
+                }
+                else
+                {
+                    Diagnostics.Once("Gameplay.Population.SpawningModel." + spawn.Model.Id,
+                        LogLevel.Warn, "Population.PedSpawning: the model " + spawn.Model.Id +
+                        " is not a loaded ped model; keeping model " + modelIndex + ".");
+                }
+            }
+        }
+
+        private static CVector ReadPosition(IntPtr posn)
+        {
+            if (posn != IntPtr.Zero && Memory.IsReadable(posn, 12))
+                return Memory.ReadVector(posn.ToInt32());
+            return default(CVector);
         }
 
         private static int LoadedFallbackModel()
