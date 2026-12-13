@@ -212,6 +212,24 @@ actor.SetObjGotoCoordOnFoot(x, y);             // tarea: vuelve al instante
 `RemoveAllWeapons`, `IsInCarWith`, `IsDead`, `Freeze`, `SetProofs`, `WarpIntoCar`, `SetAccuracy`,
 `PlayAnimation`, `ClearTasks`... La referencia API los lista con su firma real.
 
+**Población y consultas.** Además de una entidad concreta, `Ped` sabe recorrer el pool (140 slots) y
+decir de dónde salió cada personaje. `Ped.All()` devuelve una foto y asigna un array (no la llames
+por frame), `Ped.ForEach` recorre sin asignar y `Ped.InSphere` filtra por radio. `Type` es el
+`PedType` del motor; `Origin` distingue `Random` (población ambiente), `Mission` (script o misión) y
+`Unknown`; `IsAmbient` es el filtro de un mod de zombies (excluye al jugador y a los peds de misión)
+y `IsPlayer/IsMission/IsGang/IsCop/IsEmergency/IsSpecial/IsPlayerFriend` cubren el resto. `SetModel`
+cambia el modelo de un ped vivo (el modelo debe ser de ped y estar cargado) sin tocar su tipo ni su
+handle; para el jugador usa `CPlayerInfo.SetPlayerSkin`.
+
+```csharp
+foreach (Ped ped in Ped.All())
+{
+    if (!ped.IsAmbient || ped.IsDead) continue;
+    ped.SetModel(Model.Male01);   // modelo de ped ya cargado
+    ped.KillPlayer();             // SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT
+}
+```
+
 **Áreas y localizaciones.** `Ped`, `Player` y `Car` comparten la misma familia de condiciones, y la
 diferencia entre `Is*InArea*` y `Locate*` importa:
 
@@ -448,6 +466,8 @@ el juego mientras el modelo termina de cargar. Si creas una entidad sin pedir su
 `Ped.Create`, `Car.Create` o `MapObject.Create` lanzan `GameplayException.ModelNotLoaded`. Además
 de modelos, aquí se cargan colisiones, interiores, animaciones IFP y modelos especiales de
 cutscene; el streaming se libera con `MarkModelAsNoLongerNeeded` o al cerrar el `MissionScope`.
+Para un modelo que se reutiliza (por ejemplo, el que un hook de spawn cambia), `KeepLoaded(Model)` lo
+pide con `KEEP_IN_MEMORY` y `ReleaseKeepLoaded(Model)` lo libera.
 
 ```csharp
 yield return Streaming.LoadModel(Model.Infernus);   // pide, bombea y espera
@@ -476,7 +496,7 @@ Streaming.MarkModelAsNoLongerNeeded(Model.Infernus);
 | `SetAreaVisible(Interior)` | `04AD` | Hacer visible un interior. |
 
 **Curados**: `Streaming.LoadModel` (Wait), `Streaming.Pump`, `Streaming.ReleaseModel`,
-`Streaming.GetNameOfVehicleModel`.
+`Streaming.KeepLoaded`, `Streaming.ReleaseKeepLoaded`, `Streaming.GetNameOfVehicleModel`.
 
 ### 5.7 `Camera`
 

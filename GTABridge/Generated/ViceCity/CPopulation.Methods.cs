@@ -72,29 +72,32 @@ namespace GTABridge.ViceCity
 
         // Method: AddDeadPedInFrontOfCar(CVector& posn, CVehicle* vehicle)
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public delegate CPed CPopulation__AddDeadPedInFrontOfCar(ref CVector posn, IntPtr vehicle);
+        public delegate IntPtr CPopulation__AddDeadPedInFrontOfCar(ref CVector posn, IntPtr vehicle);
         private static readonly CPopulation__AddDeadPedInFrontOfCar Call_CPopulation__AddDeadPedInFrontOfCar = Memory.CallFunction<CPopulation__AddDeadPedInFrontOfCar>(0x53B180);
         public static CPed AddDeadPedInFrontOfCar(ref CVector posn, CVehicle vehicle)
         {
-            return Call_CPopulation__AddDeadPedInFrontOfCar(ref posn, (IntPtr)vehicle.BaseAddress);
+            IntPtr __result = Call_CPopulation__AddDeadPedInFrontOfCar(ref posn, (IntPtr)vehicle.BaseAddress);
+            return __result != IntPtr.Zero ? new CPed(__result) : null;
         }
 
         // Method: AddPed(ePedType pedType, unsigned int modelIndex, CVector& posn, int arg3)
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public delegate CPed CPopulation__AddPed(ePedType pedType, uint modelIndex, ref CVector posn, int arg3);
+        public delegate IntPtr CPopulation__AddPed(ePedType pedType, uint modelIndex, ref CVector posn, int arg3);
         private static readonly CPopulation__AddPed Call_CPopulation__AddPed = Memory.CallFunction<CPopulation__AddPed>(0x53B600);
         public static CPed AddPed(ePedType pedType, uint modelIndex, ref CVector posn, int arg3)
         {
-            return Call_CPopulation__AddPed(pedType, modelIndex, ref posn, arg3);
+            IntPtr __result = Call_CPopulation__AddPed(pedType, modelIndex, ref posn, arg3);
+            return __result != IntPtr.Zero ? new CPed(__result) : null;
         }
 
         // Method: AddPedInCar(CVehicle* vehicle, bool driver)
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public delegate CPed CPopulation__AddPedInCar(IntPtr vehicle, int driver);
+        public delegate IntPtr CPopulation__AddPedInCar(IntPtr vehicle, int driver);
         private static readonly CPopulation__AddPedInCar Call_CPopulation__AddPedInCar = Memory.CallFunction<CPopulation__AddPedInCar>(0x53A8A0);
         public static CPed AddPedInCar(CVehicle vehicle, int driver)
         {
-            return Call_CPopulation__AddPedInCar((IntPtr)vehicle.BaseAddress, driver);
+            IntPtr __result = Call_CPopulation__AddPedInCar((IntPtr)vehicle.BaseAddress, driver);
+            return __result != IntPtr.Zero ? new CPed(__result) : null;
         }
 
         // Method: AddToPopulation(float arg0, float arg1, float arg2, float arg3)

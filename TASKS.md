@@ -1339,6 +1339,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 > without `CPools`, raw fields and opcodes that `CPopulation::Initialise` and
 > `CMissionCleanup::Process` reset. This phase closes that gap; it is the enabler for zombie,
 > no-peds, horde and survivor mods.
+>
+> **Status (2026-12-13): 9.0, 9.1 and 9.2 implemented; pending in-game evidence.** The generator,
+> the wrapper fixes, the pool queries, the identity helpers and `SetModel` are in the tree and
+> covered by 256 tests. The checkboxes stay unchecked until the in-game passes of 9.6.
 
 ### 13.1 Generator and wrappers (9.0)
 

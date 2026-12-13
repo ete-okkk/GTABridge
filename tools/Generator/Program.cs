@@ -51,6 +51,7 @@ namespace GTABridge.Generator
         public int Bit { get; set; }
         public int Width { get; set; }
         public bool Bool { get; set; }
+        public bool? OneByte { get; set; }
         public List<string> Docs { get; set; }
         public string Getter { get; set; }
         public string Setter { get; set; }
@@ -67,6 +68,7 @@ namespace GTABridge.Generator
         public string Name { get; set; }
         public string Return { get; set; }
         public string ManagedReturn { get; set; }
+        public string WrapReturn { get; set; }
         public string Address { get; set; }
         public string Convention { get; set; }
         public int Index { get; set; }
@@ -299,6 +301,28 @@ namespace GTABridge.Generator
             };
         }
 
+        /// <summary>
+        /// Read/write expressions for a scalar field. A native <c>bool</c> is normally a
+        /// four-byte <c>int</c> in this game, but plugin-sdk declares some of them as a
+        /// one-byte C++ <c>bool</c> (<c>"oneByte": true</c>); those need a byte accessor and
+        /// a cast on write, otherwise the wrapper clobbers the three bytes that follow.
+        /// </summary>
+        private static void ScalarAccess(FieldSpec field, string address, out string managed, out string get, out string set)
+        {
+            bool oneByteBool = string.Equals(field.Native, "bool", StringComparison.Ordinal)
+                && field.OneByte == true;
+            managed = oneByteBool ? "bool" : (field.Managed ?? ManagedType(field.Native));
+            if (oneByteBool)
+            {
+                get = "Memory.ReadByte(" + address + ") != 0";
+                set = "Memory.WriteByte(" + address + ", value ? (byte)1 : (byte)0)";
+                return;
+            }
+
+            get = "Memory." + ReadOp(field.Native) + "(" + address + ")";
+            set = "Memory." + WriteOp(field.Native) + "(" + address + ", value)";
+        }
+
         private static void AppendDocs(StringBuilder sb, IEnumerable<string> docs)
         {
             if (docs == null)
@@ -353,24 +377,26 @@ namespace GTABridge.Generator
             {
                 case "scalar":
                 {
-                    string managed = field.Managed ?? ManagedType(field.Native);
+                    string managed, get, set;
+                    ScalarAccess(field, "BaseAddress + " + Hex(field.Offset), out managed, out get, out set);
                     return FieldBlock(
                         field.Native + " at offset " + Hex(field.Offset),
                         managed + " " + field.Name,
-                        "Memory." + ReadOp(field.Native) + "(BaseAddress + " + Hex(field.Offset) + ")",
-                        "Memory." + WriteOp(field.Native) + "(BaseAddress + " + Hex(field.Offset) + ", value)",
+                        get,
+                        set,
                         field.Docs,
                         field.Visibility ?? "public");
                 }
 
                 case "static":
                 {
-                    string managed = field.Managed ?? ManagedType(field.Native);
+                    string managed, get, set;
+                    ScalarAccess(field, Hex(field.Address), out managed, out get, out set);
                     return FieldBlock(
                         "static " + field.Native + " at " + Hex(field.Address),
                         "static " + managed + " " + field.Name,
-                        "Memory." + ReadOp(field.Native) + "(" + Hex(field.Address) + ")",
-                        "Memory." + WriteOp(field.Native) + "(" + Hex(field.Address) + ", value)",
+                        get,
+                        set,
                         field.Docs,
                         field.Visibility ?? "public");
                 }
@@ -568,24 +594,35 @@ namespace GTABridge.Generator
 
         private static string EmitVtable(TypeSpec spec, MemberSpec member)
         {
-            string ret = member.ManagedReturn ?? ManagedType(member.Return ?? "void");
+            bool wrapReturn = !string.IsNullOrEmpty(member.WrapReturn);
+            string ret = member.ManagedReturn ?? (wrapReturn ? member.WrapReturn : ManagedType(member.Return ?? "void"));
+            string delegateRet = wrapReturn ? "IntPtr" : ret;
             string delegateName = spec.Name + "__" + member.Name;
             var delegateParams = new List<string> { spec.Name + " thisArg" };
             delegateParams.AddRange(member.Params.Select(p => ManagedParam(p, true)));
             var publicParams = member.Params.Select(p => ManagedParam(p, false)).ToList();
             var callArgs = new List<string> { "this" };
             callArgs.AddRange(member.Params.Select(CallArg));
+            string call = "Memory.CallVirtualFunction<" + delegateName + ">(_vtable.ToInt32(), " +
+                member.Index + ")(" + string.Join(", ", callArgs) + ")";
 
             var sb = new StringBuilder();
             sb.Append("        // VTable method: ").Append(NativeSignature(member)).Append('\n');
             sb.Append("        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]\n");
-            sb.Append("        public delegate ").Append(ret).Append(' ').Append(delegateName)
+            sb.Append("        public delegate ").Append(delegateRet).Append(' ').Append(delegateName)
                 .Append('(').Append(string.Join(", ", delegateParams)).Append(");\n");
             sb.Append("        public ").Append(ret).Append(' ').Append(member.Name)
                 .Append('(').Append(string.Join(", ", publicParams)).Append(")\n        {\n");
-            sb.Append("            ").Append(ret == "void" ? "" : "return ")
-                .Append("Memory.CallVirtualFunction<").Append(delegateName).Append(">(_vtable.ToInt32(), ")
-                .Append(member.Index).Append(")(").Append(string.Join(", ", callArgs)).Append(");\n");
+            if (wrapReturn)
+            {
+                sb.Append("            IntPtr __result = ").Append(call).Append(";\n");
+                sb.Append("            return __result != IntPtr.Zero ? new ").Append(member.WrapReturn)
+                    .Append("(__result) : null;\n");
+            }
+            else
+            {
+                sb.Append("            ").Append(ret == "void" ? "" : "return ").Append(call).Append(";\n");
+            }
             sb.Append("        }");
             return sb.ToString();
         }
@@ -594,7 +631,9 @@ namespace GTABridge.Generator
         {
             string convention = member.Convention ?? "ThisCall";
             bool thisCall = string.Equals(convention, "ThisCall", StringComparison.OrdinalIgnoreCase);
-            string ret = member.ManagedReturn ?? ManagedType(member.Return ?? "void");
+            bool wrapReturn = !string.IsNullOrEmpty(member.WrapReturn);
+            string ret = member.ManagedReturn ?? (wrapReturn ? member.WrapReturn : ManagedType(member.Return ?? "void"));
+            string delegateRet = wrapReturn ? "IntPtr" : ret;
             string delegateName = spec.Name + "__" + member.Name;
             string callName = "Call_" + delegateName;
 
@@ -608,18 +647,27 @@ namespace GTABridge.Generator
             if (thisCall)
                 callArgs.Add("this");
             callArgs.AddRange(member.Params.Select(CallArg));
+            string call = callName + "(" + string.Join(", ", callArgs) + ")";
 
             var sb = new StringBuilder();
             sb.Append("        // Method: ").Append(NativeSignature(member)).Append('\n');
             sb.Append("        [UnmanagedFunctionPointer(CallingConvention.").Append(convention).Append(")]\n");
-            sb.Append("        public delegate ").Append(ret).Append(' ').Append(delegateName)
+            sb.Append("        public delegate ").Append(delegateRet).Append(' ').Append(delegateName)
                 .Append('(').Append(string.Join(", ", delegateParams)).Append(");\n");
             sb.Append("        private static readonly ").Append(delegateName).Append(' ').Append(callName)
                 .Append(" = Memory.CallFunction<").Append(delegateName).Append(">(").Append(Hex(member.Address)).Append(");\n");
             sb.Append("        public ").Append(thisCall ? "" : "static ").Append(ret).Append(' ').Append(member.Name)
                 .Append('(').Append(string.Join(", ", publicParams)).Append(")\n        {\n");
-            sb.Append("            ").Append(ret == "void" ? "" : "return ")
-                .Append(callName).Append('(').Append(string.Join(", ", callArgs)).Append(");\n");
+            if (wrapReturn)
+            {
+                sb.Append("            IntPtr __result = ").Append(call).Append(";\n");
+                sb.Append("            return __result != IntPtr.Zero ? new ").Append(member.WrapReturn)
+                    .Append("(__result) : null;\n");
+            }
+            else
+            {
+                sb.Append("            ").Append(ret == "void" ? "" : "return ").Append(call).Append(";\n");
+            }
             sb.Append("        }");
             return sb.ToString();
         }

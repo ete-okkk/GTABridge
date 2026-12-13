@@ -11,11 +11,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `VCGameplayDemo` and `VCGlobalVarDemo` were removed from the repo, from `GTABridge.sln`,
   `GTABridge.Managed.slnf` and the game folder; `Deploy` now only copies `GTABridge.dll` and
   `GTABridge.Smoke.net.dll`. `GTABridge.Smoke` (in-game verification) and `GTABridge.Tests`
-  (246 unit tests) stay. Throwaway leftovers of the old name and templates (`GTASDKNET.dll`,
+  (256 unit tests) stay. Throwaway leftovers of the old name and templates (`GTASDKNET.dll`,
   `Example.net.dll.disabled`, `UiTemplate.net.dll.disabled`) were removed from the game folder too.
 
 ### Fixed
 
+- **The generator emitted `CPed*` returns as wrapper classes.** `CPopulation.AddPed`,
+  `AddPedInCar` and `AddDeadPedInFrontOfCar` were marshaled as a formatted class: the CLR copied
+  the first four bytes of the created ped (its vtable pointer) into `CPed.BaseAddress`, so the
+  returned handle and its hook were unusable. The spec now uses `"wrapReturn": "CPed"`: the
+  delegate returns `IntPtr` (the type a hook forwards) and the public method wraps it.
+  `CPopulation.ZoneChangeHasHappened` (`0xA10B31`) is a one-byte `bool`, not a four-byte `int`
+  that clobbered the next three bytes on write.
 - **`SetInvincible` no longer calls an opcode Vice City does not have.**
   `SET_PLAYER_INVINCIBLE`/`SET_CHAR_INVINCIBLE` (`012D`/`012C`) are marked unsupported in the VC
   catalogue (the game has no handler for them), so `Player.SetInvincible`/`Ped.SetInvincible` were
@@ -44,6 +51,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Population queries and identity in `GTABridge.Gameplay`.** `Ped.All()` (snapshot), `Ped.Count`,
+  `Ped.ForEach(PedVisitor)` (allocation-free) and `Ped.InSphere(center, radius, skipDead,
+  skipPlayer)` expose the 140-slot pool; `Ped.TryFromHandle` reports a live handle. `Ped.Type`,
+  `Ped.Origin` (`Random`/`Mission`/`Unknown`), `IsPlayer`, `IsAmbient`, `IsMission`, `IsGang`,
+  `IsCop`, `IsEmergency`, `IsSpecial` and `IsPlayerFriend` classify a ped without `Raw`, and
+  `Ped.SetModel`/`Ped.Model` swap a live ped's model with the native `DeleteRwObject` + virtual
+  `SetModelIndex` sequence. `Streaming.KeepLoaded`/`ReleaseKeepLoaded` keep a model such as a
+  zombie skin in memory between spawns; `World.RandomCharInSphere` no longer returns the player.
+  `CPopulation` gained `MaxNumberOfPedsInUseInterior` (`0x694DCC`, default 40). 10 new tests
+  (256/256).
 - **Control and invulnerability as separate player operations.** `Player.SetControl(bool state,
   bool invulnerable)` chooses the old `MakePlayerSafe` or an input-only freeze; `Player.FreezeInput`
   takes/releases the input without touching the damage flags, `Player.SetProtected` flips the

@@ -211,6 +211,24 @@ actor.SetObjGotoCoordOnFoot(x, y);             // task: returns immediately
 `RemoveAllWeapons`, `IsInCarWith`, `IsDead`, `Freeze`, `SetProofs`, `WarpIntoCar`, `SetAccuracy`,
 `PlayAnimation`, `ClearTasks`... The API reference lists them with their real signature.
 
+**Population and queries.** Besides a concrete entity, `Ped` can walk the pool (140 slots) and say
+where each character came from. `Ped.All()` returns a snapshot and allocates an array (do not call it
+every frame), `Ped.ForEach` visits without allocating and `Ped.InSphere` filters by radius. `Type` is
+the engine `PedType`; `Origin` distinguishes `Random` (ambient population), `Mission` (script or
+mission) and `Unknown`; `IsAmbient` is the filter a zombie mod wants (it excludes the player and
+mission peds) and `IsPlayer/IsMission/IsGang/IsCop/IsEmergency/IsSpecial/IsPlayerFriend` cover the
+rest. `SetModel` changes the model of a live ped (the model must be a ped and be loaded) without
+touching its type or handle; for the player use `CPlayerInfo.SetPlayerSkin`.
+
+```csharp
+foreach (Ped ped in Ped.All())
+{
+    if (!ped.IsAmbient || ped.IsDead) continue;
+    ped.SetModel(Model.Male01);   // ped model already loaded
+    ped.KillPlayer();             // SET_CHAR_OBJ_KILL_PLAYER_ON_FOOT
+}
+```
+
 **Areas and locations.** `Ped`, `Player` and `Car` share the same family of conditions, and the
 difference between `Is*InArea*` and `Locate*` matters:
 
@@ -445,7 +463,9 @@ returns a `Wait` that is composed with `yield return`, so the script pauses with
 while the model finishes loading. If you create an entity without requesting its model first,
 `Ped.Create`, `Car.Create` or `MapObject.Create` throw `GameplayException.ModelNotLoaded`. Besides
 models, this is where collisions, interiors, IFP animations and special cutscene models are loaded;
-streaming is released with `MarkModelAsNoLongerNeeded` or when the `MissionScope` closes.
+streaming is released with `MarkModelAsNoLongerNeeded` or when the `MissionScope` closes. For a model
+that is reused (for example, the one a spawn hook swaps in), `KeepLoaded(Model)` requests it with
+`KEEP_IN_MEMORY` and `ReleaseKeepLoaded(Model)` releases it.
 
 ```csharp
 yield return Streaming.LoadModel(Model.Infernus);   // requests, pumps and waits
@@ -474,7 +494,7 @@ Streaming.MarkModelAsNoLongerNeeded(Model.Infernus);
 | `SetAreaVisible(Interior)` | `04AD` | Make an interior visible. |
 
 **Curated**: `Streaming.LoadModel` (Wait), `Streaming.Pump`, `Streaming.ReleaseModel`,
-`Streaming.GetNameOfVehicleModel`.
+`Streaming.KeepLoaded`, `Streaming.ReleaseKeepLoaded`, `Streaming.GetNameOfVehicleModel`.
 
 ### 5.7 `Camera`
 

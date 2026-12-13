@@ -22,6 +22,13 @@ namespace GTABridge.ViceCity
             [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteUInt32(0x694DC8, value);
         }
 
+        // static unsigned int at 0x694DCC
+        public static uint MaxNumberOfPedsInUseInterior
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Memory.ReadUInt32(0x694DCC);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteUInt32(0x694DCC, value);
+        }
+
         // static unsigned char at 0xA10AE9
         public static byte CountDownToPedsAtStart
         {
@@ -170,10 +177,10 @@ namespace GTABridge.ViceCity
         }
 
         // static bool at 0xA10B31
-        public static int ZoneChangeHasHappened
+        public static bool ZoneChangeHasHappened
         {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Memory.ReadInt32(0xA10B31);
-            [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteInt32(0xA10B31, value);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Memory.ReadByte(0xA10B31) != 0;
+            [MethodImpl(MethodImplOptions.AggressiveInlining)] set => Memory.WriteByte(0xA10B31, value ? (byte)1 : (byte)0);
         }
 
         // static unsigned int at 0x9753FC

@@ -260,7 +260,8 @@ namespace GTABridge.Gameplay
         /// <summary>
         /// A live ped within <paramref name="radius"/> of <paramref name="center"/>, or an
         /// invalid handle when there is none. <paramref name="skipDead"/> ignores peds with no
-        /// health (CLEO's default).
+        /// health (CLEO's default) and the player is always excluded: this picks population,
+        /// not the player.
         /// </summary>
         public static Ped RandomCharInSphere(CVector center, float radius, bool skipDead = true)
         {
@@ -282,6 +283,8 @@ namespace GTABridge.Gameplay
 
                 CPed ped = new CPed(pointer);
                 if (!ped.IsValid)
+                    continue;
+                if (Ped.IsPlayerType(ped.PedType))
                     continue;
                 if (skipDead && ped.Health <= 0f)
                     continue;
@@ -364,7 +367,7 @@ namespace GTABridge.Gameplay
             return chosen == null ? default(MapObject) : MapObject.From(chosen);
         }
 
-        private static float DistanceSquared(CVector a, CVector b)
+        internal static float DistanceSquared(CVector a, CVector b)
         {
             float x = a.X - b.X;
             float y = a.Y - b.Y;

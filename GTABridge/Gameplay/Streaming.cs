@@ -134,5 +134,36 @@ namespace GTABridge.Gameplay
 
             ScriptCall.Call(ScriptCommands.MARK_MODEL_AS_NO_LONGER_NEEDED, model.Id);
         }
+
+        /// <summary>
+        /// Requests the model with <c>KEEP_IN_MEMORY</c> and priority, so the streaming system
+        /// does not discard it between uses. It only queues the request: load it with
+        /// <see cref="LoadModel"/> or <see cref="Pump"/> before creating entities. This is the
+        /// call a spawn hook makes once for the model it swaps in.
+        /// </summary>
+        public static void KeepLoaded(Model model)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!model.IsValid)
+                throw GameplayException.BadModel(model.ToString());
+
+            CStreaming.RequestModel(model.Id,
+                StreamingFlags.KeepInMemory | StreamingFlags.PriorityRequest);
+        }
+
+        /// <summary>
+        /// Releases a model requested with <see cref="KeepLoaded(Model)"/>: it becomes deletable
+        /// again and <c>MARK_MODEL_AS_NO_LONGER_NEEDED</c> is sent. Entities already using it
+        /// keep their own reference.
+        /// </summary>
+        public static void ReleaseKeepLoaded(Model model)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!model.IsValid)
+                return;
+
+            CStreaming.SetModelIsDeletable(model.Id);
+            ReleaseModel(model);
+        }
     }
 }

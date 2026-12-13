@@ -1048,7 +1048,7 @@
    "summary": "ParticleObject (Sanny ParticleObject)."
   },
   "Ped": {
-   "summary": "Struct Ped (deriva de IEquatable<Ped>). Envuelve la estructura nativa del juego (Vice City 1.0 EN)."
+    "summary": "Un personaje del juego: es un handle de valor. El CPed nativo se expone como Raw para el caso raro que necesita el motor, pero un mod normalmente solo usa este struct. Create no carga el modelo: comprueba que lo esté y lanza GameplayException con las llamadas de streaming que faltan, para que el modder aprenda el mismo orden que en Sanny Builder."
   },
   "PedAction": {
    "summary": "Enum PedAction. Envuelve la estructura nativa del juego (Vice City 1.0 EN)."
@@ -1333,7 +1333,7 @@
    "summary": "Weapon metadata (CLEO's Weapon class). It reads the game's aWeaponInfo table; it does not give or remove weapons. Use for that."
   },
   "WeaponInfo": {
-   "summary": "A ped of the game. It is a value handle: the native is exposed as for the rare case that needs the engine, but a mod normally only uses this struct. Streaming.RequestModel(Model.Male01); yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01)); var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f)); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); does not load the model . It checks that it is loaded and throws a that names the streaming calls to add. That is deliberate: the domain stays visible and the modder learns the same order Sanny Builder uses."
+   "summary": "Arma que el personaje lleva en una de sus ranuras."
   },
   "WeaponModel": {
    "summary": "Visual model of a weapon (the object the ped carries). It is not , which is the weapon the ped owns logically."

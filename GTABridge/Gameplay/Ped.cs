@@ -1,27 +1,9 @@
 using System;
+using System.Collections.Generic;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
 {
-    /// <summary>
-    /// A ped of the game. It is a value handle: the native <see cref="CPed"/> is exposed as
-    /// <see cref="Raw"/> for the rare case that needs the engine, but a mod normally only uses
-    /// this struct.
-    ///
-    /// <code>
-    /// Streaming.RequestModel(Model.Male01);
-    /// yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01));
-    /// var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f));
-    /// ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
-    /// </code>
-    ///
-    /// <para>
-    /// <see cref="Create(Model, CVector, float)"/> <b>does not load the model</b>. It checks
-    /// that it is loaded and throws a <see cref="GameplayException"/> that names the streaming
-    /// calls to add. That is deliberate: the domain stays visible and the modder learns the
-    /// same order Sanny Builder uses.
-    /// </para>
-    /// </summary>
     /// <summary>Weapon currently held in one of the ped slots.</summary>
     public readonly struct WeaponInfo
     {
@@ -47,8 +29,49 @@ namespace GTABridge.Gameplay
         }
     }
 
+    /// <summary>
+    /// How the engine created a ped (<c>CPed::CharCreatedBy</c>). It is the split between the
+    /// ambient population and the peds a script or a mission owns.
+    /// </summary>
+    public enum PedOrigin
+    {
+        /// <summary>Created by the ambient population system (<c>RANDOM_CHAR</c>).</summary>
+        Random = 1,
+
+        /// <summary>Created by a script or a mission (<c>MISSION_CHAR</c>).</summary>
+        Mission = 2,
+
+        /// <summary>
+        /// Any other value, including the engine's third state (<c>UNK_CHAR</c>) and garbage.
+        /// </summary>
+        Unknown = 3
+    }
+
+    /// <summary>Visits a live ped. Return <c>false</c> to stop the scan early.</summary>
+    public delegate bool PedVisitor(Ped ped);
+
+    /// <summary>
+    /// A ped of the game. It is a value handle: the native <see cref="CPed"/> is exposed as
+    /// <see cref="Raw"/> for the rare case that needs the engine, but a mod normally only uses
+    /// this struct.
+    ///
+    /// <code>
+    /// Streaming.RequestModel(Model.Male01);
+    /// yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01));
+    /// var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f));
+    /// ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500);
+    /// </code>
+    ///
+    /// <para>
+    /// <see cref="Create(Model, CVector, float)"/> <b>does not load the model</b>. It checks
+    /// that it is loaded and throws a <see cref="GameplayException"/> that names the streaming
+    /// calls to add. That is deliberate: the domain stays visible and the modder learns the
+    /// same order Sanny Builder uses.
+    /// </para>
+    /// </summary>
     public readonly partial struct Ped : IEquatable<Ped>
     {
+        private const byte PlayerFriendFlag = 0x10; // bfFlagsK @ 0x156 bit 4 (bScriptPedIsPlayerAlly)
         private readonly bool _bound;
 
         /// <summary>The raw <c>CPed</c> wrapper, or <c>null</c> when the handle is stale.</summary>
@@ -229,6 +252,135 @@ namespace GTABridge.Gameplay
                 return default(Ped);
 
             return new Ped(raw, GameplayRuntime.HandleFor(raw));
+        }
+
+        /// <summary>Wraps a handle and reports whether it still points to a live ped.</summary>
+        public static bool TryFromHandle(int handle, out Ped ped)
+        {
+            ped = FromHandle(handle);
+            return ped.Exists;
+        }
+
+        /// <summary>
+        /// Number of live peds in the pool, including the player. It scans the 140 slots, so
+        /// cache it or use <see cref="ForEach"/> instead of calling it every frame.
+        /// </summary>
+        public static int Count
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                CPool pool = CPools.PedPool;
+                return pool == null ? 0 : (int)pool.GetNoOfUsedSpaces();
+            }
+        }
+
+        /// <summary>
+        /// A snapshot of every live ped in the pool, including the player. Filter with
+        /// <see cref="IsAmbient"/>, <see cref="IsMission"/> or <see cref="IsPlayer"/>.
+        ///
+        /// <para>
+        /// It allocates one array per call: use it for a one-off query (a command, an event),
+        /// not every frame. For a per-frame scan use <see cref="ForEach"/> or
+        /// <see cref="InSphere"/>.
+        /// </para>
+        /// </summary>
+        public static Ped[] All()
+        {
+            GameplayRuntime.EnsureGameThread();
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return Array.Empty<Ped>();
+
+            var result = new List<Ped>(pool.m_nSize);
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CPed raw = new CPed(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                result.Add(From(raw));
+            }
+
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Scans the pool and calls <paramref name="visitor"/> for each live ped until it returns
+        /// <c>false</c>. It does not allocate per ped; the visitor is the only delegate. Returns
+        /// how many peds were visited.
+        /// </summary>
+        public static int ForEach(PedVisitor visitor)
+        {
+            if (visitor == null)
+                throw new ArgumentNullException(nameof(visitor));
+
+            GameplayRuntime.EnsureGameThread();
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return 0;
+
+            int visited = 0;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CPed raw = new CPed(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                visited++;
+                if (!visitor(From(raw)))
+                    break;
+            }
+
+            return visited;
+        }
+
+        /// <summary>
+        /// Live peds within <paramref name="radius"/> of <paramref name="center"/>.
+        /// <paramref name="skipDead"/> ignores peds with no health and
+        /// <paramref name="skipPlayer"/> (default) leaves the player out, so a mod never turns
+        /// the player into a zombie by accident. It allocates one array per call.
+        /// </summary>
+        public static Ped[] InSphere(CVector center, float radius, bool skipDead = true, bool skipPlayer = true)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (radius <= 0f)
+                return Array.Empty<Ped>();
+
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return Array.Empty<Ped>();
+
+            var result = new List<Ped>();
+            float radiusSquared = radius * radius;
+            for (int i = 0; i < pool.m_nSize; i++)
+            {
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
+
+                CPed raw = new CPed(pointer);
+                if (!raw.IsValid)
+                    continue;
+                if (skipPlayer && IsPlayerType(raw.PedType))
+                    continue;
+                if (skipDead && raw.Health <= 0f)
+                    continue;
+                if (World.DistanceSquared(raw.Placement.pos, center) > radiusSquared)
+                    continue;
+
+                result.Add(From(raw));
+            }
+
+            return result.ToArray();
         }
 
         /// <summary>Moves the ped to <paramref name="position"/>.</summary>
@@ -422,7 +574,10 @@ namespace GTABridge.Gameplay
             set { SetHeading(value); }
         }
 
-        /// <summary>Model the ped is using, or an invalid model when the handle is stale.</summary>
+        /// <summary>
+        /// Model the ped is using, or an invalid model when the handle is stale. Assigning it
+        /// calls <see cref="SetModel(Model)"/>.
+        /// </summary>
         public Model Model
         {
             get
@@ -433,6 +588,117 @@ namespace GTABridge.Gameplay
                 int id = Raw.ModelIndex;
                 return id >= 0 && CModelInfo.GetModelInfo(id) != null ? Model.FromId(id) : default(Model);
             }
+            set { SetModel(value); }
+        }
+
+        /// <summary>Engine ped type. Throws when the handle is stale.</summary>
+        public PedType Type
+        {
+            get
+            {
+                Ensure("Ped.Type");
+                return (PedType)Raw.PedType;
+            }
+        }
+
+        /// <summary>
+        /// How the engine created the ped. Throws when the handle is stale. The player is
+        /// reported as <see cref="PedOrigin.Mission"/> after the game's script creates it, so
+        /// check <see cref="IsPlayer"/> first when you mean the ambient population.
+        /// </summary>
+        public PedOrigin Origin
+        {
+            get
+            {
+                Ensure("Ped.Origin");
+                return OriginFrom(Raw.CreatedBy);
+            }
+        }
+
+        /// <summary>True when this is one of the four player slots.</summary>
+        public bool IsPlayer
+        {
+            get { return Exists && IsPlayerType(Raw.PedType); }
+        }
+
+        /// <summary>
+        /// True when the ped belongs to the ambient population: created by the engine, not by a
+        /// script, and not the player. This is the filter a zombie or horde mod wants.
+        /// </summary>
+        public bool IsAmbient
+        {
+            get
+            {
+                return Exists
+                    && Raw.CreatedBy == (byte)PedOrigin.Random
+                    && !IsPlayerType(Raw.PedType);
+            }
+        }
+
+        /// <summary>True for a script or mission ped (the player is not counted).</summary>
+        public bool IsMission
+        {
+            get
+            {
+                return Exists
+                    && !IsPlayerType(Raw.PedType)
+                    && Raw.CreatedBy == (byte)PedOrigin.Mission;
+            }
+        }
+
+        /// <summary>True for <c>GANG1</c>..<c>GANG9</c>.</summary>
+        public bool IsGang
+        {
+            get { return Exists && IsGangType(Raw.PedType); }
+        }
+
+        /// <summary>True for a police ped (<c>PEDTYPE_COP</c>).</summary>
+        public bool IsCop
+        {
+            get { return Exists && Raw.PedType == (int)PedType.Cop; }
+        }
+
+        /// <summary>True for an emergency or fireman ped.</summary>
+        public bool IsEmergency
+        {
+            get
+            {
+                return Exists
+                    && (Raw.PedType == (int)PedType.Emergency || Raw.PedType == (int)PedType.Fireman);
+            }
+        }
+
+        /// <summary>True for a <c>SPECIAL</c> ped (story characters, special models).</summary>
+        public bool IsSpecial
+        {
+            get { return Exists && Raw.PedType == (int)PedType.Special; }
+        }
+
+        /// <summary>True when the ped was marked with <c>SET_CHAR_AS_PLAYER_FRIEND</c>.</summary>
+        public bool IsPlayerFriend
+        {
+            get { return Exists && IsPlayerFriendFlag(Raw.bfFlagsK); }
+        }
+
+        /// <summary>
+        /// Changes the ped's model. The model must be a ped and already loaded; the ped keeps
+        /// its type and handle, and its animation restarts from idle. Use
+        /// <see cref="Streaming.KeepLoaded(Model)"/> so streaming does not discard it between
+        /// spawns. For the player use <see cref="CPlayerInfo.SetPlayerSkin(string)"/> instead:
+        /// the player's clump cannot be swapped this way.
+        /// </summary>
+        public void SetModel(Model model)
+        {
+            Ensure("Ped.SetModel");
+            if (!model.IsValid || !model.IsPed)
+                throw new GameplayException(
+                    "Ped.SetModel: '" + model + "' is not a ped model.\n" +
+                    "        Use a model from peds.ide (Model.IsPed) or a custom ped from the .ide.");
+            if (!Streaming.HasModelLoaded(model))
+                throw GameplayException.ModelNotLoaded("Ped.SetModel", model);
+
+            Raw.DeleteRwObject();
+            Raw.SetModelIndex((uint)model.Id);
         }
 
         /// <summary>True while the ped is alive and in a valid slot.</summary>
@@ -1054,6 +1320,30 @@ namespace GTABridge.Gameplay
         private static int Clamp(int value, int min, int max)
         {
             return value < min ? min : (value > max ? max : value);
+        }
+
+        internal static bool IsPlayerType(int pedType)
+        {
+            return pedType >= (int)PedType.Player1 && pedType <= (int)PedType.Player4;
+        }
+
+        internal static bool IsGangType(int pedType)
+        {
+            return pedType >= (int)PedType.Gang1 && pedType <= (int)PedType.Gang9;
+        }
+
+        internal static PedOrigin OriginFrom(int createdBy)
+        {
+            if (createdBy == (int)PedOrigin.Random)
+                return PedOrigin.Random;
+            if (createdBy == (int)PedOrigin.Mission)
+                return PedOrigin.Mission;
+            return PedOrigin.Unknown;
+        }
+
+        internal static bool IsPlayerFriendFlag(byte flags)
+        {
+            return (flags & PlayerFriendFlag) != 0;
         }
 
         private void Ensure(string action)

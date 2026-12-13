@@ -696,6 +696,9 @@ the gap found in the 2026-12-13 review of the easy layer.
   `docs/en/comandos-gameplay.md`, API regeneration and `CHANGELOG`. Two in-game passes with logs:
   zombie horde + save/load, and empty city for 5 minutes + mission end.
 
+**Status (2026-12-13):** 9.0, 9.1 and 9.2 are implemented in the tree (generator, pool queries,
+identity and `SetModel`); the in-game passes of 9.6 are still pending.
+
 **Closure criteria:**
 
 - [ ] `Ped.All()` returns exactly the live pool slots; `ForEach` is allocation-free and `All()` is

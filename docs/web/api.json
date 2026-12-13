@@ -1,5 +1,5 @@
 {
- "count": 457,
+ "count": 458,
  "types": [
   {
    "id": "_CMatrix",
@@ -51403,7 +51403,7 @@
     {
      "kind": "delegate",
      "name": "CPopulation__AddDeadPedInFrontOfCar",
-     "sig": "public delegate CPed CPopulation__AddDeadPedInFrontOfCar(ref CVector posn, IntPtr vehicle);",
+     "sig": "public delegate IntPtr CPopulation__AddDeadPedInFrontOfCar(ref CVector posn, IntPtr vehicle);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: AddDeadPedInFrontOfCar(CVector& posn, CVehicle* vehicle)",
@@ -51412,7 +51412,7 @@
     {
      "kind": "delegate",
      "name": "CPopulation__AddPed",
-     "sig": "public delegate CPed CPopulation__AddPed(ePedType pedType, uint modelIndex, ref CVector posn, int arg3);",
+     "sig": "public delegate IntPtr CPopulation__AddPed(ePedType pedType, uint modelIndex, ref CVector posn, int arg3);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: AddPed(ePedType pedType, unsigned int modelIndex, CVector& posn, int arg3)",
@@ -51421,7 +51421,7 @@
     {
      "kind": "delegate",
      "name": "CPopulation__AddPedInCar",
-     "sig": "public delegate CPed CPopulation__AddPedInCar(IntPtr vehicle, int driver);",
+     "sig": "public delegate IntPtr CPopulation__AddPedInCar(IntPtr vehicle, int driver);",
      "isStatic": false,
      "summary": "Tipo de delegado para enlazar una función nativa.",
      "note": "Method: AddPedInCar(CVehicle* vehicle, bool driver)",
@@ -51811,6 +51811,19 @@
      "valueDoc": "",
      "note": "static unsigned int at 0x694DC8",
      "addr": "0x694dc8",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "MaxNumberOfPedsInUseInterior",
+     "type": "uint",
+     "accessors": "get; set;",
+     "sig": "public static uint MaxNumberOfPedsInUseInterior { get; set; }",
+     "isStatic": true,
+     "summary": "Máximo número of peds entrada use interior.",
+     "valueDoc": "",
+     "note": "static unsigned int at 0x694DCC",
+     "addr": "0x694dcc",
      "auto": true
     },
     {
@@ -52337,9 +52350,9 @@
     {
      "kind": "property",
      "name": "ZoneChangeHasHappened",
-     "type": "int",
+     "type": "bool",
      "accessors": "get; set;",
-     "sig": "public static int ZoneChangeHasHappened { get; set; }",
+     "sig": "public static bool ZoneChangeHasHappened { get; set; }",
      "isStatic": true,
      "summary": "Zona change has happened.",
      "valueDoc": "",
@@ -132431,7 +132444,7 @@
    "mods": "readonly partial",
    "ns": "GTABridge.Gameplay",
    "base": "IEquatable<Ped>",
-   "summary": "Struct Ped (deriva de IEquatable<Ped>). Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
+   "summary": "Un personaje del juego: es un handle de valor. El CPed nativo se expone como Raw para el caso raro que necesita el motor, pero un mod normalmente solo usa este struct. Create no carga el modelo: comprueba que lo esté y lanza GameplayException con las llamadas de streaming que faltan, para que el modder aprenda el mismo orden que en Sanny Builder.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Generated/Commands/Ped.g.cs",
    "line": 10,
@@ -132560,6 +132573,17 @@
      "sig": "public void AimGunAt(Ped target)",
      "isStatic": false,
      "summary": "Makes the ped aim a gun at another ped.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "All",
+     "returns": "Ped[]",
+     "params": [],
+     "sig": "public static Ped[] All()",
+     "isStatic": true,
+     "summary": "A snapshot of every live ped in the pool, including the player. Filter with , or . It allocates one array per call: use it for a one-off query (a command, an event), not every frame. For a per-frame scan use or .",
      "returnsDoc": "",
      "note": ""
     },
@@ -132786,6 +132810,17 @@
      "isStatic": false,
      "summary": "Clears the wait state.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Count",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Count { get; }",
+     "isStatic": true,
+     "summary": "Number of live peds in the pool, including the player. It scans the 140 slots, so cache it or use instead of calling it every frame.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -133354,6 +133389,25 @@
     },
     {
      "kind": "method",
+     "name": "ForEach",
+     "returns": "int",
+     "params": [
+      {
+       "name": "visitor",
+       "type": "PedVisitor",
+       "mods": [],
+       "summary": "Visitor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int ForEach(PedVisitor visitor)",
+     "isStatic": true,
+     "summary": "Scans the pool and calls for each live ped until it returns false . It does not allocate per ped; the visitor is the only delegate. Returns how many peds were visited.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Freeze",
      "returns": "void",
      "params": [
@@ -133807,6 +133861,46 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "InSphere",
+     "returns": "Ped[]",
+     "params": [
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      },
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      },
+      {
+       "name": "skipDead",
+       "type": "bool",
+       "mods": [],
+       "summary": "Skip muerto.",
+       "auto": true
+      },
+      {
+       "name": "skipPlayer",
+       "type": "bool",
+       "mods": [],
+       "summary": "Skip jugador.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Ped[] InSphere(CVector center, float radius, bool skipDead = true, bool skipPlayer = true)",
+     "isStatic": true,
+     "summary": "Live peds within of . ignores peds with no health and (default) leaves the player out, so a mod never turns the player into a zombie by accident. It allocates one array per call.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "IsAlive",
      "type": "bool",
@@ -133814,6 +133908,28 @@
      "sig": "public bool IsAlive { get; }",
      "isStatic": false,
      "summary": "True while the ped is alive and in a valid slot.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsAmbient",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsAmbient { get; }",
+     "isStatic": false,
+     "summary": "True when the ped belongs to the ambient population: created by the engine, not by a script, and not the player. This is the filter a zombie or horde mod wants.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsCop",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsCop { get; }",
+     "isStatic": false,
+     "summary": "True for a police ped ( PEDTYPE_COP ).",
      "valueDoc": "",
      "note": ""
     },
@@ -133865,6 +133981,28 @@
      "sig": "public bool IsDucking { get; }",
      "isStatic": false,
      "summary": "True when the ped is crouching.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsEmergency",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsEmergency { get; }",
+     "isStatic": false,
+     "summary": "True for an emergency or fireman ped.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsGang",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsGang { get; }",
+     "isStatic": false,
+     "summary": "True for GANG1 .. GANG9 .",
      "valueDoc": "",
      "note": ""
     },
@@ -134376,6 +134514,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "IsMission",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsMission { get; }",
+     "isStatic": false,
+     "summary": "True for a script or mission ped (the player is not counted).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "IsModel",
      "returns": "bool",
@@ -134450,6 +134599,28 @@
     },
     {
      "kind": "property",
+     "name": "IsPlayer",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsPlayer { get; }",
+     "isStatic": false,
+     "summary": "True when this is one of the four player slots.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsPlayerFriend",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsPlayerFriend { get; }",
+     "isStatic": false,
+     "summary": "True when the ped was marked with SET_CHAR_AS_PLAYER_FRIEND .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsShooting",
      "type": "bool",
      "accessors": "get;",
@@ -134486,6 +134657,17 @@
      "isStatic": false,
      "summary": "Comprueba si el personaje está sentado en el vehículo indicado, ya sea como conductor o como pasajero. No basta con estar cerca del coche ni con subirse a él: el ped debe ocupar un asiento. Se usa para confirmar que un NPC entró en el vehículo antes de arrancar o de iniciar una secuencia. Si el vehículo cambió o el ped se bajó, devuelve false.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsSpecial",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsSpecial { get; }",
+     "isStatic": false,
+     "summary": "True for a SPECIAL ped (story characters, special models).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -136275,10 +136457,10 @@
      "kind": "property",
      "name": "Model",
      "type": "Model",
-     "accessors": "get;",
-     "sig": "public Model Model { get; }",
+     "accessors": "get; set;",
+     "sig": "public Model Model { get; set; }",
      "isStatic": false,
-     "summary": "Model the ped is using, or an invalid model when the handle is stale.",
+     "summary": "Model the ped is using, or an invalid model when the handle is stale. Assigning it calls .",
      "valueDoc": "",
      "note": ""
     },
@@ -136375,6 +136557,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "Origin",
+     "type": "PedOrigin",
+     "accessors": "get;",
+     "sig": "public PedOrigin Origin { get; }",
+     "isStatic": false,
+     "summary": "How the engine created the ped. Throws when the handle is stale. The player is reported as after the game's script creates it, so check first when you mean the ambient population.",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -137089,6 +137282,25 @@
      "sig": "public void SetLoadCollisionFlag(bool state)",
      "isStatic": false,
      "summary": "Fuerza la carga de la colisión del terreno alrededor del personaje, para que el suelo exista antes de que llegue. Con state=true el juego mantiene esa zona cargada; con false vuelve al comportamiento normal; no devuelve nada. Se usa justo antes de teletransportar a un actor lejos, sobre todo a otro barrio, para evitar que caiga a través del mapa. Actívalo antes de SetCoordinates y desactívalo cuando el personaje ya esté estable.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetModel",
+     "returns": "void",
+     "params": [
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetModel(Model model)",
+     "isStatic": false,
+     "summary": "Changes the ped's model. The model must be a ped and already loaded; the ped keeps its type and handle, and its animation restarts from idle. Use so streaming does not discard it between spawns. For the player use instead: the player's clump cannot be swapped this way.",
      "returnsDoc": "",
      "note": ""
     },
@@ -138047,6 +138259,34 @@
     },
     {
      "kind": "method",
+     "name": "TryFromHandle",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "handle",
+       "type": "int",
+       "mods": [],
+       "summary": "Handle (referencia al pool).",
+       "auto": true
+      },
+      {
+       "name": "ped",
+       "type": "Ped",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Ped.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryFromHandle(int handle, out Ped ped)",
+     "isStatic": true,
+     "summary": "Wraps a handle and reports whether it still points to a live ped.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "TurnToFace",
      "returns": "void",
      "params": [
@@ -138147,6 +138387,17 @@
      "isStatic": false,
      "summary": "Gira al personaje sobre su propio eje para que mire al jugador, sin desplazarlo del sitio. No devuelve nada y el giro es inmediato. Se usa en diálogos, amenazas y escenas donde un PNJ debe encarar al jugador al hablarle o al recibirle. Es un giro puntual: si el jugador se mueve, el personaje no lo sigue; para una mirada persistente usa LookAtPlayerAlways.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Type",
+     "type": "PedType",
+     "accessors": "get;",
+     "sig": "public PedType Type { get; }",
+     "isStatic": false,
+     "summary": "Engine ped type. Throws when the handle is stale.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -138345,8 +138596,7 @@
     }
    ],
    "enumValues": [],
-   "size": null,
-   "auto": true
+   "size": null
   },
   {
    "id": "PedAction",
@@ -138819,6 +139069,40 @@
    ],
    "size": null,
    "auto": true
+  },
+  {
+   "id": "PedOrigin",
+   "name": "PedOrigin",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "How the engine created a ped ( CPed::CharCreatedBy ). It is the split between the ambient population and the peds a script or a mission owns.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Ped.cs",
+   "line": 36,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Random",
+     "value": "1",
+     "num": 1,
+     "summary": "Created by the ambient population system ( RANDOM_CHAR )."
+    },
+    {
+     "name": "Mission",
+     "value": "2",
+     "num": 2,
+     "summary": "Created by a script or a mission ( MISSION_CHAR )."
+    },
+    {
+     "name": "Unknown",
+     "value": "3",
+     "num": 3,
+     "summary": "Any other value, including the engine's third state ( UNK_CHAR ) and garbage."
+    }
+   ],
+   "size": null
   },
   {
    "id": "PedStat",
@@ -160647,6 +160931,25 @@
     },
     {
      "kind": "method",
+     "name": "KeepLoaded",
+     "returns": "void",
+     "params": [
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void KeepLoaded(Model model)",
+     "isStatic": true,
+     "summary": "Requests the model with KEEP_IN_MEMORY and priority, so the streaming system does not discard it between uses. It only queues the request: load it with or before creating entities. This is the call a spawn hook makes once for the model it swaps in.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "LoadAllModelsNow",
      "returns": "void",
      "params": [],
@@ -160794,6 +161097,25 @@
      "sig": "public static void Pump(bool onlyPriorityRequests = false)",
      "isStatic": true,
      "summary": "Processes the streaming queue now (Sanny's LOAD_ALL_MODELS_NOW , 0x038B). Call it after if you do not use .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ReleaseKeepLoaded",
+     "returns": "void",
+     "params": [
+      {
+       "name": "model",
+       "type": "Model",
+       "mods": [],
+       "summary": "Modelo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ReleaseKeepLoaded(Model model)",
+     "isStatic": true,
+     "summary": "Releases a model requested with : it becomes deletable again and MARK_MODEL_AS_NO_LONGER_NEEDED is sent. Entities already using it keep their own reference.",
      "returnsDoc": "",
      "note": ""
     },
@@ -168295,10 +168617,10 @@
    "mods": "readonly",
    "ns": "GTABridge.Gameplay",
    "base": null,
-   "summary": "A ped of the game. It is a value handle: the native is exposed as for the rare case that needs the engine, but a mod normally only uses this struct. Streaming.RequestModel(Model.Male01); yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01)); var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f)); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); does not load the model . It checks that it is loaded and throws a that names the streaming calls to add. That is deliberate: the domain stays visible and the modder learns the same order Sanny Builder uses.",
+   "summary": "Arma que el personaje lleva en una de sus ranuras.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Ped.cs",
-   "line": 26,
+   "line": 8,
    "members": [
     {
      "kind": "field",

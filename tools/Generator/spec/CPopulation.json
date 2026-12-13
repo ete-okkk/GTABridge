@@ -5,6 +5,7 @@
   "fields": [
     { "kind": "static", "native": "int", "name": "AllRandomPedsThisType", "address": "0x694DC4" },
     { "kind": "static", "native": "unsigned int", "name": "MaxNumberOfPedsInUse", "address": "0x694DC8" },
+    { "kind": "static", "native": "unsigned int", "name": "MaxNumberOfPedsInUseInterior", "address": "0x694DCC" },
     { "kind": "static", "native": "unsigned char", "name": "CountDownToPedsAtStart", "address": "0xA10AE9" },
     { "kind": "static", "native": "unsigned int", "name": "TotalPeds", "address": "0xA1069C" },
     { "kind": "static", "native": "unsigned int", "name": "TotalCivPeds", "address": "0x97F284" },
@@ -26,17 +27,17 @@
     { "kind": "static", "native": "unsigned int", "name": "NumGang9", "address": "0x9786CC" },
     { "kind": "static", "native": "unsigned int", "name": "NumDummy", "address": "0x9785F0" },
     { "kind": "static", "native": "float", "name": "PedDensityMultiplier", "address": "0x694DC0" },
-    { "kind": "static", "native": "bool", "name": "ZoneChangeHasHappened", "address": "0xA10B31" },
+    { "kind": "static", "native": "bool", "name": "ZoneChangeHasHappened", "address": "0xA10B31", "oneByte": true },
     { "kind": "static", "native": "unsigned int", "name": "NumMiamiViceCops", "address": "0x9753FC" }
   ],
   "members": [
-    { "kind": "method", "name": "AddDeadPedInFrontOfCar", "return": "CPed*", "managedReturn": "CPed",
+    { "kind": "method", "name": "AddDeadPedInFrontOfCar", "return": "CPed*", "wrapReturn": "CPed",
       "address": "0x53B180", "convention": "Cdecl",
       "params": [
         { "native": "CVector&", "name": "posn" },
         { "native": "CVehicle*", "name": "vehicle", "wrap": "CVehicle" }
       ] },
-    { "kind": "method", "name": "AddPed", "return": "CPed*", "managedReturn": "CPed",
+    { "kind": "method", "name": "AddPed", "return": "CPed*", "wrapReturn": "CPed",
       "address": "0x53B600", "convention": "Cdecl",
       "params": [
         { "native": "ePedType", "name": "pedType" },
@@ -44,7 +45,7 @@
         { "native": "CVector&", "name": "posn" },
         { "native": "int", "name": "arg3" }
       ] },
-    { "kind": "method", "name": "AddPedInCar", "return": "CPed*", "managedReturn": "CPed",
+    { "kind": "method", "name": "AddPedInCar", "return": "CPed*", "wrapReturn": "CPed",
       "address": "0x53A8A0", "convention": "Cdecl",
       "params": [
         { "native": "CVehicle*", "name": "vehicle", "wrap": "CVehicle" },

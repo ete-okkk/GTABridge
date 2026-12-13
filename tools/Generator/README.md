@@ -73,7 +73,9 @@ One file per type in `spec/`:
 | `comment` | `text` | a comment line (gaps that are not exposed) |
 
 `native` is the C++ type as it appears in the comment (`unsigned int`, `char`, `bool`…) and
-determines the managed type and the `Memory` function (`bool` → `int`).
+determines the managed type and the `Memory` function (`bool` → `int`). A native `bool` declared as
+a one-byte C++ `bool` (plugin-sdk `bool&`) needs `"oneByte": true`: the wrapper then exposes a
+managed `bool` and reads/writes one byte, so setting it cannot clobber the next three bytes.
 
 ### Members (`members`)
 
@@ -82,12 +84,17 @@ The array order is the file order (the hooks come from the `method` entries, in 
 | `kind` | Fields | Emits |
 |---|---|---|
 | `vtable` | `index`, `name`, `return`, `params[]` | delegate + `Memory.CallVirtualFunction<...>(_vtable.ToInt32(), index)` |
-| `method` | `name`, `return`, `address`, `convention` (`ThisCall`/`Cdecl`), `params[]`, `managedReturn`, `hook` | delegate + `Memory.CallFunction<T>(addr)`, and an entry in `Hook` |
+| `method` | `name`, `return`, `address`, `convention` (`ThisCall`/`Cdecl`), `params[]`, `managedReturn`, `wrapReturn`, `hook` | delegate + `Memory.CallFunction<T>(addr)`, and an entry in `Hook` |
 | `partial` | `name`, `return`, `impl`, `offset` | overload that delegates to the hand-written partial helper |
 
 Parameters: `{ "native": "CVector&", "name": "posn" }`. They are translated to `ref CVector`,
 `int` (for `bool`), `IntPtr` (for pointers) or, if they carry `"wrap": "CVehicle"`, to `CVehicle`
 in the public API and `IntPtr` in the delegate (with `(IntPtr)vehicle.BaseAddress` in the call).
+
+`"wrapReturn": "CPed"` does the same for a pointer **return**: the delegate returns `IntPtr` (the
+one the hook must use) and the public method wraps it in `new CPed(pointer)` or `null`. Without it,
+a class return would be marshaled as a formatted class: the CLR copies the first four bytes of the
+native object (its vtable pointer) instead of wrapping the pointer.
 
 ### Minimal example
 
@@ -96,7 +103,7 @@ in the public API and `IntPtr` in the delegate (with `(IntPtr)vehicle.BaseAddres
   "kind": "method",
   "name": "AddPedInCar",
   "return": "CPed*",
-  "managedReturn": "CPed",
+  "wrapReturn": "CPed",
   "address": "0x53A8A0",
   "convention": "Cdecl",
   "params": [
