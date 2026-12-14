@@ -1344,6 +1344,46 @@ componentes del modelo. Verificado en partida el 2026-12-04
   cerrada por `CloseDoors`, `PopBoot`, salud 1000→600→1000, la altura de 0.99 y la chatarra tras
   `Explode`.
 
+### 5.41 Objetos y mundo: daño sin salud, handles de pickup y tablas globales
+
+- **`CObject::ObjectDamage` no es "quita salud".** Vice City no guarda salud de objetos: la función
+  (VC 1.0 EN, **0x4E0990**) sale enseguida si `m_nCollisionDamageEffect == 0` o si
+  `!bUsesCollision`, y solo aplica el efecto de `data/object.dat` cuando
+  `amount * m_fCollisionDamageMultiplier > 150`. El efecto `60` de `woodenbox` (multiplicador 1.5)
+  necesita más de 100 de daño: `Damage(50)` no hace nada y `Break()` (1000) lo destruye. No lo borra:
+  pone `bIsVisible` y `bUsesCollision` a `false` y el objeto sigue en el pool, así que
+  `MapObject.Exists` sigue siendo `true` y lo que se comprueba es `HasCollision`. Por eso la prueba
+  de partida usa `woodenbox` y no una caja cualquiera: sin entrada en `object.dat` el golpe se
+  ignora en silencio.
+- **El handle de un pickup codifica hueco y contador.** En VC es
+  `slot | (m_nIndex << 16)` (`CPickups::GetNewUniquePickupIndex`), y `GetActualPickupIndex`
+  (0x43D360) comprueba que el contador del handle coincide con el del hueco antes de devolver el
+  índice bajo. El campo del wrapper en `0x24` que plugin-sdk llama `wUniqueId` es ese `m_nIndex`.
+  `Pickup.TryGetAt(slot)` reconstruye el handle para que `Remove` (que vuelve a validar el contador)
+  funcione sobre un recogible encontrado al recorrer `aPickUps`; devolver solo el hueco habría hecho
+  que el borrado fallara en silencio.
+- **`CTheCarGenerators` sí tiene direcciones verificadas.** El array `aCarGenerators` está en
+  **0xA0DC94** (stride 0x2C) y el contador `NumOfCarGenerators` en **0x975360**; `Create` devuelve el
+  índice, así que es el handle. Un modelo negativo significa «elige un coche de la zona». No hay
+  opcode para borrar un generador: se apaga con `Switch(0)`.
+- **`CZoneInfo::pedGroup` (0x42) es el grupo de `pedgrp.dat`.** Lo confirma
+  `CTheZones::SetPedGroup`, que escribe ese campo en el hueco de día o de noche. La tabla
+  `CPopulation::ms_pPedGroups` no tiene dirección verificada, así que la capa lee el grupo de la zona
+  y para cambiarlo usa el opcode `SET_ZONE_PED_GROUP` (`Zone.SetGroup`), no una copia propia.
+- **Lo que no se expone y por qué.** Los blips no se enumeran porque `ClearBlip`/`ChangeBlip*`
+  necesitan el handle completo con su contador y `CRadar` solo guarda el hueco; `Stats` no tiene un
+  `GetStatValue(indice)` porque en VC los contadores son globales sueltos; y `MapObject` no tiene
+  `Health` ni `AttachTo` entre objetos (para seguir a otro, offset + `SetPosition` cada frame).
+- **Verificado en partida el 2026-12-14** (`gtabridge-2026-12-14_092603.log`): `mimenu test
+  10.4-objects-world: PASS` con `woodenbox` (estático, colisión, `Damage(50)` sin efecto,
+  `Break()` que apaga la colisión), la zona del jugador con su `PedGroup`, el clima forzado y
+  restaurado (`ExtraSunny`, `forced=None` tras `ReleaseWeather`), un pickup de $100 creado y
+  encontrado en la tabla (`handle=131072 slot=0 actual=0`) y un generador creado con `admiral`
+  (`model=#175`, apéndice en 0, `Switch(0)` y `enabled=False`). No se ve ningún coche porque el
+  generador nace desactivado; además `COMMAND_CREATE_CAR_GENERATOR` suma **0.015** a la Z
+  (`Script2.cpp`), por eso la posición vuelve `10.828` cuando se pidió `10.813` y la comprobación
+  usa 0.05 de margen.
+
 ---
 
 ## 6. Validación

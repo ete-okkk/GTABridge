@@ -84,6 +84,14 @@ namespace GTABridge
             return (float)((double)a.X * (double)b.X + (double)a.Y * (double)b.Y + (double)a.Z * (double)b.Z);
         }
 
+        /// <summary>Readable form for logs: <c>(x, y, z)</c> with up to three decimals.</summary>
+        public override string ToString()
+        {
+            return "(" + X.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                ", " + Y.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) +
+                ", " + Z.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ")";
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float DistanceBetweenPoints(CVector a, CVector b)
         {

@@ -454,10 +454,14 @@ condición se consulta aparte o se usa `Wait.Until`.
 | `CreateSwatRope(x, y, z)` | `0503` | Cuerda de SWAT. |
 
 **Curados** (más cómodos): `SetWeather`, `SetWeatherNow`, `ReleaseWeather`, `CurrentWeather`,
-`GameTimeMs`, `SetTimeScale`, `SetCarDensity`, `SetPedDensity`, `GroundZ`, `HasLineOfSight`,
-`Explosion`, `ExplosionNoSound`, `CreateFire`, `ClearArea`, `ClearCars`, `ClearPeds`,
-`DrawSphere`, `IsAreaOccupied`, `RandomCar`, `RandomCharInSphere`, `RandomCarInSphere`,
-`RandomObjectInSphere`, `Add/Remove`.
+`PreviousWeather`, `ForcedWeather`, `GameTimeMs`, `SetTimeScale`, `SetCarDensity`, `SetPedDensity`,
+`GroundZ`, `HasLineOfSight`, `Explosion`, `ExplosionNoSound`, `CreateFire`, `ClearArea`, `ClearCars`,
+`ClearPeds`, `DrawSphere`, `IsAreaOccupied`, `RandomCar`, `RandomCharInSphere`,
+`RandomCarInSphere`, `RandomObjectInSphere`, `Add/Remove`.
+
+**Estado del clima (10.5).** `CurrentWeather` lee `CWeather::NewWeather` (el tipo al que el motor
+va), `PreviousWeather` lee `OldWeather` (el que se está fundiendo) y `ForcedWeather` el que fijó
+`SetWeather` (`Weather.None` cuando no hay ninguno forzado); los tres son `Weather`, no un `short`.
 
 ### 5.5 `Text` y `Hud`
 
@@ -609,6 +613,12 @@ traza como libre al frame siguiente, así que un blip recién creado puede respo
 **Curados**: `Blip.AddForPed`, `Blip.AddForCar`, `Blip.AddForCoord`, `Blip.Remove`, `SetColor`,
 `SetDisplay`, `SetScale`, `AddForPickup`.
 
+**No hay enumeración de blips (10.5).** El array `CRadar::ms_RadarTrace` (32 huecos) se puede leer,
+pero `ClearBlip`/`ChangeBlip*` no reciben el hueco: exigen el handle completo
+`(contador << 16) | hueco` y el contador no está expuesto con una dirección verificada. Devolver
+handles inventados que fallan en silencio sería peor que no tener la consulta, así que se conserva
+el handle que devuelve el `Add`.
+
 ### 5.9 `Clock`, `Stats`, `GameRules`
 
 Tres clases estáticas que no crean nada: se llaman por tipo desde cualquier `Script` o evento. El
@@ -628,6 +638,9 @@ mientras el jugador está en partida.
   `RegisterFireExtinguished`, `RegisterPassengerDroppedOffTaxi`, `RegisterMoneyMadeTaxi`,
   `SetPropertyAsOwned`, `SetTotalNumberOfMissions`, `SetTotalNumberOfKillFrenzies`... Varias
   suman al progreso; no las llames dos veces para el mismo evento.
+  Vice City no tiene un `GetStatValue(indice)` como San Andreas: los contadores son globales
+  sueltos, así que la capa expone propiedades tipadas (`PeopleKilledByPlayer`, `CarsExploded`,
+  `ProgressMade`…) en vez de un índice que no existe.
 - **`GameRules`**: las reglas globales de la partida. `IsPcVersion()`, `IsFrench()`, `IsGerman()`,
   `IsAustralian()`, `AreMeasurementsInMeters()`, `GetCollectablesCollected()`,
   `SetMaxWantedLevel(int)`, `SetWantedMultiplier(float)`, `SetPoliceIgnorePlayer(Player, bool)`,
@@ -650,11 +663,27 @@ los creaste dentro. `MapObject` y `Pickup` necesitan el modelo cargado antes de 
   `IsInArea3D`, `HasCollidedWithAnything`, `MakeTargetable`, `SetRecordsCollisions`, `DontRemove`,
   `SetAreaVisible`, `SortOutCollisionWithCar`, `GetOffsetInWorldCoords`. Curados: `Delete`,
   `MarkAsNoLongerNeeded`, `Position`, `Heading`, `IsValid`.
+  **Estado y daño (10.4).** `IsStatic` y `HasCollision` leen los bits de `CEntity` (`0x51` bit 2 y
+  bit 0); `Create` deja el objeto estático y con colisión, y `SetDynamic`/`SetCollision` los
+  cambian. `Damage(float)` y `Break()` llaman al nativo `CObject::ObjectDamage` (0x4E0990), que es
+  lo que el motor ejecuta cuando algo golpea el objeto. **Vice City no guarda salud de objetos**:
+  el resultado depende de la columna *collision damage effect* de `data/object.dat` y de
+  `amount * m_fCollisionDamageMultiplier > 150`; un modelo destructible (`woodenbox`, `cardbox`,
+  `trafficcone`…) reproduce su efecto y desaparece, y uno sin efecto ignora el golpe. `Break()` es
+  el golpe máximo (1000), lo más parecido al `BREAK_OBJECT` de San Andreas, que VC no tiene. No hay
+  `Health`/`SetHealth` ni `AttachTo` entre objetos: para algo que siga a otro, guarda el offset y
+  llama a `SetPosition` cada frame.
 - **`Pickup`**: un recogible: arma, dinero, salud, ropa, propiedad o protección.
   `Create(Model, PickupType, x, y, z)`, `CreateWithAmmo(...)`, `CreateMoney(x, y, z, cash)`,
   `CreateClothes(...)`, `CreateProtection(...)`, `CreateForSaleProperty(...)`,
   `CreateLockedProperty(...)`. Curados: `Remove`, `Exists`. Si no lo recoge el jugador, queda en el
   mundo hasta que lo borres.
+  **Consultar la tabla (10.5).** `Pickup.Count`, `All()` (asigna un array) y
+  `ForEach(PickupVisitor)` (sin asignar por recogible) recorren los 336 huecos de
+  `CPickups::aPickUps` y devuelven solo los activos. `TryGetAt(slot, out pickup)` envuelve uno y
+  `Slot`, `IsActive`, `Model` y `Position` lo describen. El handle de VC codifica el hueco y un
+  contador (`slot | (m_nIndex << 16)`), que es lo que valida `CPickups::GetActualPickupIndex`; la
+  capa lo reconstruye para que `Remove` funcione sobre un recogible encontrado.
 - **`CustomPickup` + `PickupOptions`**: un recogible **gestionado**: tú eliges el modelo, el color y
   el tamaño del aura, el radio de recogida, el efecto, el blip y si reaparece (y cuándo). El objeto
   se crea con `CPickups::GenerateNewOne` para que un arma tenga su objeto extra y las banderas
@@ -739,6 +768,11 @@ a toda la partida y no solo a tu escena; comprueba el estado antes de tocarlas.
   `ZoneKey` (`info.zon`); los opcodes de zona (`IsInZone`, `IsPlayerInZone`) usan `NavZoneKey`
   (`navig.zon`). **No los cruces**: un `ZoneKey` en `IS_PLAYER_IN_ZONE` cae en AV (`0x004DD75A`).
   `Zone.SetCivilianCarInfo(...)` es la tabla de coches civiles por zona.
+  El `ZoneInfo` de `At` incluye `CarDensity` y `PedDensity` (el hueco de día o de noche, según la
+  hora) y `PedGroup`, el grupo de `pedgrp.dat` que la zona usa; `Zone.PedGroupAt(pos)` lo devuelve
+  sin construir el snapshot. La tabla `ms_pPedGroups` de `CPopulation` no tiene dirección
+  verificada, así que para cambiar qué skins salen se usa `Zone.SetGroup(NavZoneKey, DayOrNight,
+  pedGroup)`, que es el opcode del juego, no una copia propia.
 - **`Roads`**: la red de nodos de tráfico y de peatones. `GetClosestCarNode`,
   `GetClosestCarNodeWithHeading`, `GetClosestPedNode`, `GetNthClosestCarNode`,
   `GetClosestStraightRoad`, `SwitchOn`/`SwitchOff`, `SwitchPedOn`/`SwitchPedOff`,
@@ -810,6 +844,11 @@ cuando tu script necesite que el juego reaccione (morir, fallar, reaparecer), no
 - **`CarGenerator`**: un punto de generación de vehículos del mapa. `Create(...)` (12 argumentos),
   `Switch(int)`; curado `CarGenerator.Exists`. No crea el coche al instante: el juego lo genera
   cuando el jugador se acerca, así que no cuentes con él en el mismo frame.
+  **Listar la tabla (10.5).** `CarGenerator.Count` lee `CTheCarGenerators::NumOfCarGenerators`
+  (0x975360), `At(index)`, `TryGet`, `All()` y `ForEach(CarGeneratorVisitor)` recorren el array
+  global (índice = handle) y `Model`, `Position` e `IsEnabled` describen uno. Un modelo negativo
+  significa «elige un coche de la zona» y `Model` devuelve un modelo inválido. VC no tiene un
+  comando para borrar un generador: se crea una vez y se apaga con `Switch(0)`.
 
 ### 5.15 Vehículos especiales: `Boat`, `Heli`, `Plane`, `Tank`, `Rc`
 

@@ -129,6 +129,27 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Objects and world state (10.4/10.5).** `MapObject.IsStatic` and `HasCollision` read the
+  `CEntity` bits; `MapObject.Damage(float)` and `Break()` call the native
+  `CObject::ObjectDamage` (0x4E0990). Vice City keeps **no object health** and no
+  object-to-object `AttachTo`, so there is no `Health`/`SetHealth`: the hit only applies the
+  `data/object.dat` effect when `amount * multiplier > 150`, and a broken object stays in the
+  pool with `bIsVisible`/`bUsesCollision` cleared. `Pickup` gains
+  `Count/All/ForEach/TryGetAt/Slot/IsActive/Model/Position` over `aPickUps`, rebuilding the
+  `slot | (m_nIndex << 16)` handle so `Remove` validates its counter. New `CarGenerator`
+  enumeration (`Count`, `MaxGenerators` 185, `At`, `TryGet`, `All`, `ForEach`, `Model`,
+  `Position`, `IsEnabled`) over `aCarGenerators` (0xA0DC94) and `NumOfCarGenerators` (0x975360).
+  `ZoneInfo.PedGroup`/`Zone.PedGroupAt` read `CZoneInfo.pedGroup` (0x42); `Population.PedGroup`
+  stays out because `ms_pPedGroups` has no verified address (`Zone.SetGroup` is the route).
+  `World.PreviousWeather`/`ForcedWeather` are typed and `Weather.None` (-1) is the value the
+  engine keeps when nothing is forced. Blips are not enumerable (the handle needs its counter)
+  and VC has no `Stats.GetStatValue(index)`; both limits are documented, as is the follower
+  recipe (`SetPosition` per frame). 11 new tests (310/310). **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_092603.log`): `mimenu test 10.4-objects-world: PASS`, with a `woodenbox`
+  that reports static + collision, survives `Damage(50)` and loses collision on `Break()`, the
+  player's zone and `PedGroup`, the weather forced to `Foggy` and restored, a $100 pickup found by
+  slot (`handle=131072 slot=0 actual=0`) and a car generator created with `admiral`, appended at
+  index 0 and disabled.
 - **Vehicle state, occupants and actions (10.3).** `Car.CreatedBy` (`VehicleOrigin`),
   `Appearance` (`VehicleAppearance`) and `IsAutomobile/Bike/Heli/Plane/Boat`; `IsLawEnforcement`
   calls `CVehicle::IsLawEnforcementVehicle` (0x5B7D60), a **model** switch (the `bIsLawEnforcer`

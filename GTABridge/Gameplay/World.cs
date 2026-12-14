@@ -258,6 +258,33 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
+        /// The weather the engine is blending away from (<c>CWeather::OldWeather</c>): during a
+        /// transition it is the previous type, and <see cref="CurrentWeather"/> is the target.
+        /// </summary>
+        public static Weather PreviousWeather
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CWeather.OldWeather;
+            }
+        }
+
+        /// <summary>
+        /// The weather pinned by <see cref="SetWeather"/>/<see cref="SetWeatherNow"/>, or
+        /// <see cref="Weather.None"/> when nothing is forced (<c>CWeather::ForcedWeather</c>
+        /// holds -1 in that case).
+        /// </summary>
+        public static Weather ForcedWeather
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CWeather.ForcedWeather;
+            }
+        }
+
+        /// <summary>
         /// A live ped within <paramref name="radius"/> of <paramref name="center"/>, or an
         /// invalid handle when there is none. <paramref name="skipDead"/> ignores peds with no
         /// health (CLEO's default) and the player is always excluded: this picks population,

@@ -8,6 +8,8 @@ namespace GTABridge.ViceCity
 {
     public enum Weather : short
     {
+        /// <summary>No weather is forced (<c>CWeather::ForcedWeather</c> is -1).</summary>
+        None = -1,
         Sunny = 0,
         Cloudy = 1,
         Rainy = 2,

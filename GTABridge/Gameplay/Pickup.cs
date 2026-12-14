@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
@@ -35,6 +36,9 @@ namespace GTABridge.Gameplay
         PropertyForSale = PropertyForsale
     }
 
+    /// <summary>Visits a live pickup. Return <c>false</c> to stop the scan early.</summary>
+    public delegate bool PickupVisitor(Pickup pickup);
+
     /// <summary>
     /// A pickup on the map. Create it with <see cref="Create(Model, PickupType, CVector)"/>,
     /// <see cref="CreateWeapon(Model, int, CVector)"/> or <see cref="CreateMoney(int, CVector)"/>.
@@ -42,10 +46,22 @@ namespace GTABridge.Gameplay
     /// </summary>
     public readonly partial struct Pickup : IEquatable<Pickup>
     {
+        /// <summary>Slots of <c>CPickups::aPickUps</c> (336 in Vice City).</summary>
+        public const int MaxSlots = CPickups.MaxPickUps;
+
         private readonly bool _bound;
 
         /// <summary>Pickup handle returned by the opcode.</summary>
         public readonly int Handle;
+
+        /// <summary>
+        /// Slot in <c>CPickups::aPickUps</c>: the low 16 bits of the handle
+        /// (<c>slot | (m_nIndex &lt;&lt; 16)</c>), or -1 for <c>default</c>.
+        /// </summary>
+        public int Slot
+        {
+            get { return _bound ? Handle & 0xFFFF : -1; }
+        }
 
         private Pickup(int handle)
         {
@@ -69,6 +85,141 @@ namespace GTABridge.Gameplay
             {
                 return Exists && ScriptCall.Condition(ScriptCommands.HAS_PICKUP_BEEN_COLLECTED, Handle);
             }
+        }
+
+        /// <summary>
+        /// True while the slot still holds a pickup the game processes (its
+        /// <c>m_eType</c> is not <c>PICKUP_NONE</c>). It is the game's own answer, unlike
+        /// <see cref="Exists"/>, which only says the value wraps a handle.
+        /// </summary>
+        public bool IsActive
+        {
+            get
+            {
+                CPickup raw;
+                return TryGetRaw(out raw) && raw.IsActive;
+            }
+        }
+
+        /// <summary>Model on the ground for this pickup.</summary>
+        public Model Model
+        {
+            get
+            {
+                CPickup raw;
+                if (!TryGetRaw(out raw))
+                    return default(Model);
+
+                int id = raw.ModelId;
+                return id >= 0 && CModelInfo.GetModelInfo(id) != null ? Model.FromId(id) : default(Model);
+            }
+        }
+
+        /// <summary>World position of the pickup.</summary>
+        public CVector Position
+        {
+            get
+            {
+                CPickup raw;
+                return TryGetRaw(out raw) ? raw.Pos : default(CVector);
+            }
+        }
+
+        /// <summary>
+        /// Live pickups in <c>CPickups::aPickUps</c> (the table holds 336 slots). It scans the
+        /// whole table, so use it for a one-off query and not every frame.
+        /// </summary>
+        public static int Count
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                int count = 0;
+                for (int slot = 0; slot < CPickups.MaxPickUps; slot++)
+                {
+                    if (CPickups.GetPickUp(slot).IsActive)
+                        count++;
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>
+        /// A snapshot of every live pickup. It allocates one array per call: use it for a one-off
+        /// query, not every frame.
+        /// </summary>
+        public static Pickup[] All()
+        {
+            GameplayRuntime.EnsureGameThread();
+            var result = new List<Pickup>();
+            for (int slot = 0; slot < CPickups.MaxPickUps; slot++)
+            {
+                Pickup pickup;
+                if (TryGetAt(slot, out pickup))
+                    result.Add(pickup);
+            }
+
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Scans the table and calls <paramref name="visitor"/> for each live pickup until it
+        /// returns <c>false</c>. It does not allocate per pickup; the visitor is the only
+        /// delegate. Returns how many pickups were visited.
+        /// </summary>
+        public static int ForEach(PickupVisitor visitor)
+        {
+            if (visitor == null)
+                throw new ArgumentNullException(nameof(visitor));
+
+            GameplayRuntime.EnsureGameThread();
+            int visited = 0;
+            for (int slot = 0; slot < CPickups.MaxPickUps; slot++)
+            {
+                Pickup pickup;
+                if (!TryGetAt(slot, out pickup))
+                    continue;
+
+                visited++;
+                if (!visitor(pickup))
+                    break;
+            }
+
+            return visited;
+        }
+
+        /// <summary>
+        /// Wraps a live slot of the native table. The handle is rebuilt from the slot and its
+        /// <c>m_nIndex</c> (<c>slot | (index &lt;&lt; 16)</c>), which is what
+        /// <c>CPickups::GetActualPickupIndex</c> validates, so <see cref="Remove"/> and the
+        /// opcode queries work on it. Returns <c>false</c> when the slot is out of range or
+        /// empty.
+        /// </summary>
+        public static bool TryGetAt(int slot, out Pickup pickup)
+        {
+            GameplayRuntime.EnsureGameThread();
+            pickup = default(Pickup);
+            if (slot < 0 || slot >= CPickups.MaxPickUps)
+                return false;
+
+            CPickup raw = CPickups.GetPickUp(slot);
+            if (!raw.IsActive)
+                return false;
+
+            pickup = FromHandle(slot | ((int)raw.UniqueId << 16));
+            return true;
+        }
+
+        private bool TryGetRaw(out CPickup raw)
+        {
+            raw = null;
+            int slot = Slot;
+            if (!Exists || slot < 0 || slot >= CPickups.MaxPickUps)
+                return false;
+
+            raw = CPickups.GetPickUp(slot);
+            return true;
         }
 
         /// <summary>Creates a pickup with an explicit model and type.</summary>

@@ -34,12 +34,21 @@ namespace GTABridge.Gameplay
         /// <summary>Ped density configured for the zone at the current time of day.</summary>
         public readonly int PedDensity;
 
-        internal ZoneInfo(string name, eLevelName level, int carDensity, int pedDensity)
+        /// <summary>
+        /// Ped-group table the zone uses (<c>CZoneInfo::m_nPedGroup</c>, 0x42). It selects the
+        /// <c>pedgrp.dat</c> line that decides which skins spawn; 0 means the zone does not name
+        /// one and the game falls back to the default group.
+        /// </summary>
+        public readonly int PedGroup;
+
+        internal ZoneInfo(string name, eLevelName level, int carDensity, int pedDensity,
+            int pedGroup)
         {
             Name = name;
             Level = level;
             CarDensity = carDensity;
             PedDensity = pedDensity;
+            PedGroup = pedGroup;
             _bound = true;
         }
 
@@ -52,7 +61,7 @@ namespace GTABridge.Gameplay
         {
             return _bound
                 ? "ZoneInfo('" + Name + "', " + Level + ", cars " + CarDensity + ", peds " +
-                    PedDensity + ")"
+                    PedDensity + ", group " + PedGroup + ")"
                 : "ZoneInfo(invalid)";
         }
     }
@@ -91,30 +100,63 @@ namespace GTABridge.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
 
-            CVector point = position;
-            CZone zone = CTheZones.FindInformationZoneForPosition(ref point);
-            if (zone == null || !Memory.IsReadable(zone.BaseAddress, (int)CZone._Size))
+            CZone zone;
+            CZoneInfo info;
+            eLevelName level;
+            if (!TryGetZoneInfo(position, out zone, out info, out level))
                 return default(ZoneInfo);
 
-            // The native table keeps two CZoneInfo slots per zone; the same day/night switch the
-            // game uses for traffic density decides which one applies (see Zones.cpp).
+            return new ZoneInfo(zone.Name, level,
+                info == null ? 0 : info.CarDensity,
+                info == null ? 0 : info.PedDensity,
+                info == null ? 0 : info.PedGroup);
+        }
+
+        /// <summary>
+        /// Ped-group table of the information zone at a position (the same value as
+        /// <see cref="ZoneInfo.PedGroup"/>, without building the snapshot), or 0 when there is no
+        /// zone there.
+        /// </summary>
+        public static int PedGroupAt(CVector position)
+        {
+            GameplayRuntime.EnsureGameThread();
+
+            CZone zone;
+            CZoneInfo info;
+            eLevelName level;
+            return TryGetZoneInfo(position, out zone, out info, out level) && info != null
+                ? info.PedGroup
+                : 0;
+        }
+
+        /// <summary>
+        /// Resolves the information zone and its day/night <c>CZoneInfo</c> slot. The native
+        /// table keeps two slots per zone; the same day/night switch the game uses for traffic
+        /// density decides which one applies (see Zones.cpp). <paramref name="info"/> is
+        /// <c>null</c> when the slot is out of range or unreadable.
+        /// </summary>
+        private static bool TryGetZoneInfo(CVector position, out CZone zone, out CZoneInfo info,
+            out eLevelName level)
+        {
+            CVector point = position;
+            zone = CTheZones.FindInformationZoneForPosition(ref point);
+            info = null;
+            level = eLevelName.LEVEL_GENERIC;
+
+            if (zone == null || !Memory.IsReadable(zone.BaseAddress, (int)CZone._Size))
+                return false;
+
             bool day = CClock.GetIsTimeInRange(8, 19);
             int infoIndex = day ? zone.ZoneInfoDay : zone.ZoneInfoNight;
-
-            int carDensity = 0;
-            int pedDensity = 0;
             if (infoIndex < CTheZones.TotalNumberOfInfoZones * 2)
             {
-                CZoneInfo info = CTheZones.GetZoneInfoByIndex(infoIndex);
-                if (info != null && Memory.IsReadable(info.BaseAddress, CTheZones.ZoneInfoSize))
-                {
-                    carDensity = info.CarDensity;
-                    pedDensity = info.PedDensity;
-                }
+                info = CTheZones.GetZoneInfoByIndex(infoIndex);
+                if (info != null && !Memory.IsReadable(info.BaseAddress, CTheZones.ZoneInfoSize))
+                    info = null;
             }
 
-            return new ZoneInfo(zone.Name, CTheZones.GetLevelFromPosition(ref point),
-                carDensity, pedDensity);
+            level = CTheZones.GetLevelFromPosition(ref point);
+            return true;
         }
 
         /// <summary>Name of the information zone at a position, or an empty string.</summary>

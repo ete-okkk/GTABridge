@@ -47,8 +47,25 @@ and its methods call the binary's functions.
   families (`admiral`, `police`, `speeder`, `maverick`, `skimmer`, `pcj600`), occupancy, origin,
   appearance, law enforcement, colours, 1000→600→1000 health, `height above the road=0.99`, the
   front-left door opened by the ped entering and closed by `CloseDoors`, the boot opened by
-  `PopBoot`, and the wreck after `Explode`. 299 tests. Sub-milestones 10.4-10.8 are planned
-  (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
+  `PopBoot`, and the wreck after `Explode`. **10.4, objects, implemented:** `MapObject.IsStatic`,
+  `HasCollision`, `Damage(float)` and `Break()` through the native `CObject::ObjectDamage`
+  (0x4E0990). VC keeps **no object health**: the hit only applies the `data/object.dat` effect
+  when `amount * multiplier > 150`, so `Break()` is a 1000 hit and the result is checked through
+  `HasCollision` (the destroyed object stays in the pool). **10.5, population and world,
+  implemented:** `Pickup.Count/All/ForEach/TryGetAt/Slot/IsActive/Model/Position` over `aPickUps`
+  (the handle is `slot | (m_nIndex << 16)` and the layer rebuilds it so `Remove` validates),
+  `CarGenerator.Count/MaxGenerators(185)/At/TryGet/All/ForEach/Model/Position/IsEnabled` over
+  `aCarGenerators` (0xA0DC94) and `NumOfCarGenerators` (0x975360), `ZoneInfo.PedGroup`/
+  `Zone.PedGroupAt` (`CZoneInfo.pedGroup`, 0x42), `World.PreviousWeather`/`ForcedWeather` and
+  `Weather.None` (-1). `Population.PedGroup` stays out (no verified `ms_pPedGroups` address;
+  `Zone.SetGroup` is the route), blips are not enumerable (the handle needs its counter) and VC has
+  no `Stats.GetStatValue(index)`. **10.4 and 10.5 verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_092603.log`, `mimenu test 10.4-objects-world: PASS`): a `woodenbox` was
+  static with collision, survived `Damage(50)` and lost collision with `Break()`, the player's zone
+  carried its `PedGroup`, the weather was forced to `Foggy` and restored (`forced=None`), a $100
+  pickup was found by slot (`handle=131072 slot=0 actual=0`) and a generator created with `admiral`
+  was appended at index 0 and disabled. 310 tests. **10.6-10.8 remain** (`PLAN.md` §2.10,
+  prioritized backlog in `TASKS.md`).
 
 - **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

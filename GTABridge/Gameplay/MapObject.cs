@@ -139,6 +139,55 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
+        /// True when the engine treats the object as static map geometry
+        /// (<c>CEntity::bIsStatic</c>, 0x51 bit 2). <see cref="Create"/> makes a static object;
+        /// a collision can move it and <see cref="SetDynamic"/>(true) clears the bit.
+        /// </summary>
+        public bool IsStatic
+        {
+            get { return Exists && Raw != null && Raw.IsStatic; }
+        }
+
+        /// <summary>
+        /// True when the object takes part in collisions (<c>CEntity::bUsesCollision</c>,
+        /// 0x51 bit 0, the bit <c>SET_OBJECT_COLLISION</c> writes).
+        /// </summary>
+        public bool HasCollision
+        {
+            get { return Exists && Raw != null && Raw.UseCollision; }
+        }
+
+        /// <summary>
+        /// Applies damage through <c>CObject::ObjectDamage</c> (0x4E0990), the native the engine
+        /// calls when something hits the object. Vice City keeps no health for objects: what
+        /// happens depends on the model's entry in <c>data/object.dat</c> (the
+        /// <i>collision damage effect</i> column). A smashable model (a <c>woodenbox</c>, a
+        /// <c>cardbox</c>, a <c>trafficcone</c>...) plays its effect and disappears, while a
+        /// model without an effect ignores the hit. A value of 0 or less does nothing.
+        /// </summary>
+        public void Damage(float amount)
+        {
+            Ensure("MapObject.Damage");
+            if (amount <= 0f)
+                return;
+
+            Raw.ObjectDamage(amount);
+        }
+
+        /// <summary>
+        /// Breaks the object with the heaviest hit the native understands
+        /// (<c>CObject::ObjectDamage(1000)</c>, the value the engine uses by default). It is the
+        /// closest thing to Sanny's <c>BREAK_OBJECT</c>, which Vice City does not have: a model
+        /// with a smash effect in <c>object.dat</c> breaks, a static prop ignores it. After the
+        /// call the handle can already be stale, so check <see cref="Exists"/>.
+        /// </summary>
+        public void Break()
+        {
+            Ensure("MapObject.Break");
+            Raw.ObjectDamage(1000f);
+        }
+
+        /// <summary>
         /// Creates an object. The model must already be loaded.
         /// </summary>
         public static MapObject Create(Model model, CVector position, float headingDegrees = 0f)

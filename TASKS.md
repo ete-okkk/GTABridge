@@ -13,41 +13,45 @@
 > and the documents listed in the task. The full test contract is in
 > [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md).
 
-## 0. State (2026-12-13)
+## 0. State (2026-12-14)
 
 - SDK **1.4.1** in the tree; last published release **1.0.5** (the 1.4.1 packages are in
   `artifacts/` for the next release).
 - **Phase 9 is closed:** 9.0-9.6 verified in game. 9.6 closed on 2026-12-13 with
   `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
   attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
-- **Phase 10:** 10.1 (entity model and queries), 10.2 (ped readable state) and 10.3 (vehicle state
-  and actions) verified in game. 10.4-10.8 are the planned backlog (P1-P3 below).
+- **Phase 10:** 10.1 (entity model and queries), 10.2 (ped readable state), 10.3 (vehicle state
+  and actions) and 10.4/10.5 (objects, pickups, car generators, zones and weather) verified in
+  game. 10.4/10.5 closed on 2026-12-14 with `mimenu test 10.4-objects-world: PASS`
+  (`gtabridge-2026-12-14_092603.log`). 10.6-10.8 are the planned backlog (P2-P3 below).
 - **In-game queue:** the following tests are verified and no longer run:
-  `10.1-entity`, `10.3-vehicles`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
-  `9.3-empty-city-mission` and `9.6-zombies-save`.
+  `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `9.2-classification`, `9.4-spawn-events`,
+  `9.3-empty-city-save`, `9.3-empty-city-mission` and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with section 1 (P1/P2, 10.4/10.5).
+**Next agent:** start with section 2 (P2, 10.6 player, mission and camera).
 
-## 1. P1/P2 - 10.4/10.5 Objects and world
+## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 
-Corrections against Vice City's real API (do not promise SA-only members):
+Verified in game with `mimenu test 10.4-objects-world: PASS`
+(`gtabridge-2026-12-14_092603.log`). Corrections against Vice City's real API:
 
-- [ ] `MapObject.IsStatic` and `HasCollision` reading the `CEntity` bits (`IsStatic`,
-      `UseCollision`); `SetCollision` already exists.
-- [ ] `MapObject.Damage(float)` and `Break()` through `CObject::ObjectDamage` (native, no health
-      getter in VC). There is no `Health`/`SetHealth` and no object-to-object `AttachTo`; document
-      both and show the `SetPosition`-per-frame recipe.
-- [ ] `Population.PedGroup`/`ms_pPedGroups` only after locating the address; otherwise document
-      the limit and use `Zone.SetGroup` (already present).
-- [ ] `World` weather getters and a typed `Stat` helper; `Clock` and `Stats` already exist.
-- [ ] `Zone` beyond `At`: groups/gangs and thresholds where `CTheZones` exposes them (`ZoneInfo`
-      already has name, level and densities).
-- [ ] `Pickup`/`Blip`/`CarGenerator` enumeration (`All/Count/ForEach`) if the pool or table
-      exposes it; otherwise document why not.
-- [ ] In-game test for the new members; docs and status.
+- [x] `MapObject.IsStatic` and `HasCollision` read the `CEntity` bits (`IsStatic`,
+      `UseCollision`); `SetCollision` already existed.
+- [x] `MapObject.Damage(float)` and `Break()` through `CObject::ObjectDamage` (0x4E0990). VC has
+      no object health, so there is no `Health`/`SetHealth` and no object-to-object `AttachTo`;
+      both are documented, with the `SetPosition`-per-frame recipe.
+- [x] `Population.PedGroup` is **not** exposed (`ms_pPedGroups` has no verified address); the
+      zone group is read through `ZoneInfo.PedGroup`/`Zone.PedGroupAt` and changed with
+      `Zone.SetGroup`.
+- [x] `World.PreviousWeather`/`ForcedWeather` typed, plus `Weather.None` (-1, the value the engine
+      keeps when nothing is forced); `Clock` and `Stats` already existed.
+- [x] `Zone` beyond `At`: `ZoneInfo.PedGroup` and `Zone.PedGroupAt`.
+- [x] `Pickup` and `CarGenerator` enumeration over their tables; blips stay out (the handle needs
+      its counter) and both limits are documented.
+- [x] In-game test, docs and status.
 
 ## 2. P2 - 10.6 Player, mission and camera
 
@@ -122,12 +126,13 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 | GTABridge Designer 0.2.6 and UiKit 0.9.5 | 2026-12-11/12 | `tools/Designer/README.md`, `CHANGELOG.md` |
 | Custom pickups | 2026-12-12 | `CHANGELOG.md`, `docs/gameplay-implementacion.md` |
 | Phase 9, 9.0-9.6 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md` |
-| Phase 10, 10.1-10.3 | 2026-12-13 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.4-10.8 are P1-P3 |
+| Phase 10, 10.1-10.5 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.6-10.8 are P2-P3 |
 
 The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 `9.3-empty-city-save` and `9.3-empty-city-mission` on 2026-12-13
 (`gtabridge-2026-12-13_214113.log` and `_220831.log`), `9.6-zombies-save` the same day
-(`gtabridge-2026-12-13_225917.log`) and `10.3-vehicles` (`gtabridge-2026-12-13_235104.log`).
+(`gtabridge-2026-12-13_225917.log`), `10.3-vehicles` (`gtabridge-2026-12-13_235104.log`) and
+`10.4-objects-world` on 2026-12-14 (`gtabridge-2026-12-14_092603.log`).
 
 ## 8. Discarded by decision (not tasks)
 

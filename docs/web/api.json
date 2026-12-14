@@ -9826,8 +9826,49 @@
    "summary": "A car generator created from a script (Sanny's CarGenerator handle). VC has no command to remove one, so treat it as part of the mission's world: create it once and switch its state. CarGenerator generator = CarGenerator.Create( new CVector(x, y, z), heading, Model.Infernus, 0, 0, forceSpawn: true, alarmChance: 0, doorLockChance: 0, minDelay: 30000, maxDelay: 60000); generator.Switch(1);",
    "remarks": "",
    "file": "GTABridge/Gameplay/CarGenerator.cs",
-   "line": 17,
+   "line": 22,
    "members": [
+    {
+     "kind": "method",
+     "name": "All",
+     "returns": "CarGenerator[]",
+     "params": [],
+     "sig": "public static CarGenerator[] All()",
+     "isStatic": true,
+     "summary": "A snapshot of every registered generator. It allocates one array per call: use it for a one-off query, not every frame.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "At",
+     "returns": "CarGenerator",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CarGenerator At(int index)",
+     "isStatic": true,
+     "summary": "The generator at an index of the global array, or an invalid one when the index is out of range. The index is the handle returned and tells how many are registered.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Count",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Count { get; }",
+     "isStatic": true,
+     "summary": "Number of generators the game has registered ( CTheCarGenerators::NumOfCarGenerators , 0x975360). The main.scm generators and the ones created by scripts are both counted; the array has room for (185, NUM_CARGENS ).",
+     "valueDoc": "",
+     "note": ""
+    },
     {
      "kind": "method",
      "name": "Create",
@@ -9965,6 +10006,25 @@
     },
     {
      "kind": "method",
+     "name": "ForEach",
+     "returns": "int",
+     "params": [
+      {
+       "name": "visitor",
+       "type": "CarGeneratorVisitor",
+       "mods": [],
+       "summary": "Visitor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int ForEach(CarGeneratorVisitor visitor)",
+     "isStatic": true,
+     "summary": "Calls for each registered generator until it returns false . It does not allocate per generator; the visitor is the only delegate. Returns how many were visited.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "FromHandle",
      "returns": "CarGenerator",
      "params": [
@@ -10004,6 +10064,40 @@
      "isConst": false,
      "isReadonly": true,
      "summary": "Index returned by the game.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsEnabled",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsEnabled { get; }",
+     "isStatic": false,
+     "summary": "True while the generator is producing cars ( m_nUsesRemaining != 0 ). (0) clears it, a positive value turns it back on.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxGenerators",
+     "type": "int",
+     "init": "185",
+     "sig": "public const int MaxGenerators = 185;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Largest number of generators the array holds ( NUM_CARGENS , 185).",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Model",
+     "type": "Model",
+     "accessors": "get;",
+     "sig": "public Model Model { get; }",
+     "isStatic": false,
+     "summary": "Model the generator spawns, or an invalid model when it picks one by zone.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -10061,6 +10155,17 @@
      "auto": true
     },
     {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector Position { get; }",
+     "isStatic": false,
+     "summary": "World position of the generator.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Switch",
      "returns": "void",
@@ -10089,6 +10194,34 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "TryGet",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      },
+      {
+       "name": "generator",
+       "type": "CarGenerator",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Generator.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGet(int index, out CarGenerator generator)",
+     "isStatic": true,
+     "summary": "Wraps an index and reports whether the game has a generator there.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -70564,6 +70697,17 @@
      "auto": true
     },
     {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "Readable form for logs: (x, y, z) with up to three decimals.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "field",
      "name": "X",
      "type": "float",
@@ -74123,7 +74267,7 @@
    "summary": "Clase CWeather. Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeather.fields.cs",
-   "line": 24,
+   "line": 26,
    "members": [
     {
      "kind": "delegate",
@@ -121504,6 +121648,17 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "Break",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Break()",
+     "isStatic": false,
+     "summary": "Breaks the object with the heaviest hit the native understands ( CObject::ObjectDamage(1000) , the value the engine uses by default). It is the closest thing to Sanny's BREAK_OBJECT , which Vice City does not have: a model with a smash effect in object.dat breaks, a static prop ignores it. After the call the handle can already be stale, so check .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "Count",
      "type": "int",
@@ -121616,6 +121771,25 @@
      "sig": "public static MapObject CreateNoOffset(Model modelId, float x, float y, float z)",
      "isStatic": true,
      "summary": "Crea un objeto del modelo indicado exactamente en la coordenada del mundo, sin el offset por defecto de Create. Devuelve un handle de MapObject que se registra en el MissionScope y se puede mover o borrar después. El modelo debe estar cargado antes, igual que en Create; sin streaming previo el wrapper lanza GameplayException.ModelNotLoaded. Se usa cuando necesitas que la pieza encaje al milímetro, como una puerta o un cartel colocado a mano.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Damage",
+     "returns": "void",
+     "params": [
+      {
+       "name": "amount",
+       "type": "float",
+       "mods": [],
+       "summary": "Cantidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Damage(float amount)",
+     "isStatic": false,
+     "summary": "Applies damage through CObject::ObjectDamage (0x4E0990), the native the engine calls when something hits the object. Vice City keeps no health for objects: what happens depends on the model's entry in data/object.dat (the collision damage effect column). A smashable model (a woodenbox , a cardbox , a trafficcone ...) plays its effect and disappears, while a model without an effect ignores the hit. A value of 0 or less does nothing.",
      "returnsDoc": "",
      "note": ""
     },
@@ -121915,6 +122089,17 @@
     },
     {
      "kind": "property",
+     "name": "HasCollision",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HasCollision { get; }",
+     "isStatic": false,
+     "summary": "True when the object takes part in collisions ( CEntity::bUsesCollision , 0x51 bit 0, the bit SET_OBJECT_COLLISION writes).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "Heading",
      "type": "float",
      "accessors": "get; set;",
@@ -122065,6 +122250,17 @@
      "sig": "public bool IsOnScreen { get; }",
      "isStatic": false,
      "summary": "True when the object is visible on screen.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsStatic",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsStatic { get; }",
+     "isStatic": false,
+     "summary": "True when the engine treats the object as static map geometry ( CEntity::bIsStatic , 0x51 bit 2). makes a static object; a collision can move it and (true) clears the bit.",
      "valueDoc": "",
      "note": ""
     },
@@ -141975,6 +142171,28 @@
     },
     {
      "kind": "method",
+     "name": "All",
+     "returns": "Pickup[]",
+     "params": [],
+     "sig": "public static Pickup[] All()",
+     "isStatic": true,
+     "summary": "A snapshot of every live pickup. It allocates one array per call: use it for a one-off query, not every frame.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Count",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Count { get; }",
+     "isStatic": true,
+     "summary": "Live pickups in CPickups::aPickUps (the table holds 336 slots). It scans the whole table, so use it for a one-off query and not every frame.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Create",
      "returns": "Pickup",
      "params": [
@@ -142400,6 +142618,25 @@
     },
     {
      "kind": "method",
+     "name": "ForEach",
+     "returns": "int",
+     "params": [
+      {
+       "name": "visitor",
+       "type": "PickupVisitor",
+       "mods": [],
+       "summary": "Visitor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int ForEach(PickupVisitor visitor)",
+     "isStatic": true,
+     "summary": "Scans the table and calls for each live pickup until it returns false . It does not allocate per pickup; the visitor is the only delegate. Returns how many pickups were visited.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "FromHandle",
      "returns": "Pickup",
      "params": [
@@ -142449,6 +142686,40 @@
      "sig": "public bool HasBeenCollected { get; }",
      "isStatic": false,
      "summary": "True after the player collected the pickup.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsActive",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsActive { get; }",
+     "isStatic": false,
+     "summary": "True while the slot still holds a pickup the game processes (its m_eType is not PICKUP_NONE ). It is the game's own answer, unlike , which only says the value wraps a handle.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxSlots",
+     "type": "int",
+     "init": "CPickups.MaxPickUps",
+     "sig": "public const int MaxSlots = CPickups.MaxPickUps;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Slots of CPickups::aPickUps (336 in Vice City).",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Model",
+     "type": "Model",
+     "accessors": "get;",
+     "sig": "public Model Model { get; }",
+     "isStatic": false,
+     "summary": "Model on the ground for this pickup.",
      "valueDoc": "",
      "note": ""
     },
@@ -142507,6 +142778,17 @@
      "auto": true
     },
     {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector Position { get; }",
+     "isStatic": false,
+     "summary": "World position of the pickup.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Remove",
      "returns": "void",
@@ -142515,6 +142797,17 @@
      "isStatic": false,
      "summary": "Removes the pickup.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Slot",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Slot { get; }",
+     "isStatic": false,
+     "summary": "Slot in CPickups::aPickUps : the low 16 bits of the handle ( slot | (m_nIndex &lt;&lt; 16) ), or -1 for default .",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -142528,6 +142821,34 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "TryGetAt",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "pickup",
+       "type": "Pickup",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Pickup.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetAt(int slot, out Pickup pickup)",
+     "isStatic": true,
+     "summary": "Wraps a live slot of the native table. The handle is rebuilt from the slot and its m_nIndex ( slot | (index &lt;&lt; 16) ), which is what CPickups::GetActualPickupIndex validates, so and the opcode queries work on it. Returns false when the slot is out of range or empty.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -142936,7 +143257,7 @@
    "summary": "Pickup kinds accepted by CREATE_PICKUP . The numeric values are the ones used by Vice City scripts; , and are the common ones.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Pickup.cs",
-   "line": 11,
+   "line": 12,
    "members": [],
    "enumValues": [
     {
@@ -171940,6 +172261,12 @@
    "members": [],
    "enumValues": [
     {
+     "name": "None",
+     "value": "-1",
+     "num": -1,
+     "summary": "No weather is forced ( CWeather::ForcedWeather is -1)."
+    },
+    {
      "name": "Sunny",
      "value": "0",
      "num": 0,
@@ -172819,6 +173146,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "ForcedWeather",
+     "type": "Weather",
+     "accessors": "get;",
+     "sig": "public static Weather ForcedWeather { get; }",
+     "isStatic": true,
+     "summary": "The weather pinned by / , or when nothing is forced ( CWeather::ForcedWeather holds -1 in that case).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "ForceRandomPedType",
      "returns": "void",
@@ -173670,6 +174008,17 @@
      "isStatic": true,
      "summary": "Peds within a sphere (same as ).",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PreviousWeather",
+     "type": "Weather",
+     "accessors": "get;",
+     "sig": "public static Weather PreviousWeather { get; }",
+     "isStatic": true,
+     "summary": "The weather the engine is blending away from ( CWeather::OldWeather ): during a transition it is the previous type, and is the target.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -174640,6 +174989,25 @@
     },
     {
      "kind": "method",
+     "name": "PedGroupAt",
+     "returns": "int",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int PedGroupAt(CVector position)",
+     "isStatic": true,
+     "summary": "Ped-group table of the information zone at a position (the same value as , without building the snapshot), or 0 when there is no zone there.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetCarInfo",
      "returns": "void",
      "params": [
@@ -175394,6 +175762,18 @@
      "isConst": false,
      "isReadonly": true,
      "summary": "Ped density configured for the zone at the current time of day.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "PedGroup",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int PedGroup;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Ped-group table the zone uses ( CZoneInfo::m_nPedGroup , 0x42). It selects the pedgrp.dat line that decides which skins spawn; 0 means the zone does not name one and the game falls back to the default group.",
      "note": ""
     },
     {

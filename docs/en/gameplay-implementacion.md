@@ -1350,6 +1350,44 @@ the model's components. Verified in game on 2026-12-04
   ped and closed by `CloseDoors`, `PopBoot`, health 1000→600→1000, the height of 0.99 and the
   wreck after `Explode`.
 
+### 5.41 Objects and world: damage without health, pickup handles and global tables
+
+- **`CObject::ObjectDamage` is not "subtract health".** Vice City keeps no object health: the
+  function (VC 1.0 EN, **0x4E0990**) returns early when `m_nCollisionDamageEffect == 0` or
+  `!bUsesCollision`, and only applies the `data/object.dat` effect when
+  `amount * m_fCollisionDamageMultiplier > 150`. The `60` effect of `woodenbox` (multiplier 1.5)
+  needs more than 100 damage: `Damage(50)` does nothing and `Break()` (1000) destroys it. It does
+  not delete it: it clears `bIsVisible` and `bUsesCollision` and the object stays in the pool, so
+  `MapObject.Exists` is still `true` and the check is `HasCollision`. That is why the in-game test
+  uses `woodenbox` and not any crate: without an `object.dat` entry the hit is ignored silently.
+- **A pickup handle encodes slot and counter.** In VC it is
+  `slot | (m_nIndex << 16)` (`CPickups::GetNewUniquePickupIndex`), and `GetActualPickupIndex`
+  (0x43D360) checks that the handle's counter matches the slot's before returning the low index.
+  The wrapper field at `0x24` that plugin-sdk calls `wUniqueId` is that `m_nIndex`.
+  `Pickup.TryGetAt(slot)` rebuilds the handle so that `Remove` (which validates the counter again)
+  works on a pickup found by walking `aPickUps`; returning the slot alone would make the removal
+  fail silently.
+- **`CTheCarGenerators` does have verified addresses.** The `aCarGenerators` array is at
+  **0xA0DC94** (stride 0x2C) and `NumOfCarGenerators` at **0x975360**; `Create` returns the index,
+  which is the handle. A negative model means "choose a car from the zone". There is no opcode to
+  delete a generator: switch it off with `Switch(0)`.
+- **`CZoneInfo::pedGroup` (0x42) is the `pedgrp.dat` group.** `CTheZones::SetPedGroup` confirms it
+  by writing that field in the day or night slot. `CPopulation::ms_pPedGroups` has no verified
+  address, so the layer reads the group from the zone and uses the `SET_ZONE_PED_GROUP` opcode
+  (`Zone.SetGroup`) to change it, not a private copy.
+- **What is not exposed, and why.** Blips are not enumerated because `ClearBlip`/`ChangeBlip*` need
+  the full handle with its counter and `CRadar` only stores the slot; `Stats` has no
+  `GetStatValue(index)` because VC keeps individual globals; and `MapObject` has no `Health` or
+  object-to-object `AttachTo` (to follow another object, offset + `SetPosition` every frame).
+- **Verified in game on 2026-12-14** (`gtabridge-2026-12-14_092603.log`): `mimenu test
+  10.4-objects-world: PASS` with `woodenbox` (static, collision, `Damage(50)` with no effect,
+  `Break()` clearing the collision), the player's zone with its `PedGroup`, the weather forced and
+  restored (`ExtraSunny`, `forced=None` after `ReleaseWeather`), a $100 pickup created and found in
+  the table (`handle=131072 slot=0 actual=0`) and a generator created with `admiral` (`model=#175`,
+  appended at 0, `Switch(0)` and `enabled=False`). No car appears because the generator is born
+  disabled; also `COMMAND_CREATE_CAR_GENERATOR` adds **0.015** to Z (`Script2.cpp`), which is why
+  the position reads back `10.828` when `10.813` was requested and the check allows 0.05.
+
 ---
 ## 6. Validation
 

@@ -818,11 +818,23 @@ are the documented exception.
   (`gtabridge-2026-12-13_235104.log`): `mimenu test 10.3-vehicles: PASS`, with the six families,
   the front-left door seen open while the ped entered and closed by `CloseDoors`, the boot opened
   by `PopBoot`, health 1000→600→1000, `height above the road=0.99` and the wreck after `Explode`.
-- **10.4 - objects.** `MapObject.All/ForEach/InSphere`, `IsStatic`, `HasCollision`, `SetCollision`,
-  `Break`, `Health`, `SetHealth` and `AttachTo`.
-- **10.5 - population and world.** `Population.PedGroup` access (after locating `ms_pPedGroups`),
-  per-zone helpers, `World.PedsInSphere/CarsInSphere/ObjectsInSphere/Nearest*`, `Clock`/weather
-  getters and `Stat` helpers.
+- **10.4 - objects.** `MapObject.IsStatic` and `HasCollision` (the `CEntity` bits), `Damage(float)`
+  and `Break()` through the native `CObject::ObjectDamage` (0x4E0990); `SetCollision` already
+  existed. VC has **no object health and no object-to-object `AttachTo`**, so there is no
+  `Health`/`SetHealth`: the outcome depends on the model's entry in `data/object.dat`, and a
+  follower is `SetPosition` per frame. **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_092603.log`, together with 10.5): a `woodenbox` reports `IsStatic=True`
+  and `HasCollision=True`, `Damage(50)` leaves it intact and `Break()` turns its collision off.
+- **10.5 - population and world.** Enumeration of the pickup table (`Pickup.Count/All/ForEach/
+  TryGetAt`, slot + `m_nIndex` handle) and of the car generators (`CarGenerator.Count/At/All/
+  ForEach`, `Model`/`Position`/`IsEnabled`), `ZoneInfo.PedGroup`/`Zone.PedGroupAt`, the typed
+  weather getters `World.PreviousWeather`/`ForcedWeather`, and the in-sphere/nearest queries that
+  10.1 already shipped. `Population.PedGroup` stays out because `ms_pPedGroups` has no verified
+  address (`Zone.SetGroup` is the opcode route), blips are not enumerable (the handle needs its
+  counter) and `Stats` has no `GetStatValue(index)` in VC. **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_092603.log`, same test): the player's zone with its `PedGroup`, the
+  weather forced and restored (`forced=None` afterwards), a $100 pickup found by slot with the
+  rebuilt handle and a generator created with `admiral`, appended at index 0 and disabled.
 - **10.6 - player, mission, camera.** `Player.WantedLevel`, `Money`, `Weapon`, `Vehicle`, `Zone`,
   `IsInVehicle`; mission state/objectives; camera mode, position, target, fade and shake.
 - **10.7 - audio, FX, text, HUD.** Typed front-end sounds, 3D play, mission audio, coronas and
@@ -831,13 +843,15 @@ are the documented exception.
   `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
   demo in `mimenu`.
 
-**Status (2026-12-13):** **10.1 is verified in game** (`gtabridge-2026-12-13_220831.log`:
+**Status (2026-12-14):** **10.1 is verified in game** (`gtabridge-2026-12-13_220831.log`:
 `mimenu test 10.1-entity: PASS`, entity model and all queries). **10.2 is verified in game**
 (`gtabridge-2026-12-13_203522.log`: player and nearest ambient ped read, and the
 freeze/visible/proofs/money/accuracy/threats round-trip returned `OK`). **10.3 is verified in
 game** (`gtabridge-2026-12-13_235104.log`: six vehicle families, occupancy, appearance, law
-enforcement, colours, damage/repair, ground, doors, burn and wreck). 10.4-10.8 are planned.
-299 tests.
+enforcement, colours, damage/repair, ground, doors, burn and wreck). **10.4 and 10.5 are verified
+in game** (`gtabridge-2026-12-14_092603.log`: `mimenu test 10.4-objects-world: PASS`, with the
+`woodenbox` flags/damage/break, the zone and its `PedGroup`, the weather round-trip, the pickup
+table and a car generator). 10.6-10.8 are planned. 310 tests.
 
 **Acceptance criteria:**
 
