@@ -44,6 +44,31 @@ namespace GTABridge.ViceCity
             return (eVehicleAppearance)Call_GetVehicleAppearance((IntPtr)BaseAddress);
         }
 
+        private const int IsLawEnforcementVehicleAddr = 0x5B7D60;
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _IsLawEnforcementVehicleFn(IntPtr _this);
+
+        private static readonly _IsLawEnforcementVehicleFn Call_IsLawEnforcementVehicle =
+            Memory.CallFunction<_IsLawEnforcementVehicleFn>(IsLawEnforcementVehicleAddr);
+
+        /// <summary>
+        /// <c>CVehicle::IsLawEnforcementVehicle</c> (VC 1.0 EN: 0x5B7D60): a switch over the
+        /// <b>model</b> that returns true for the police cruiser, the VCPD Cheetah, the enforcer,
+        /// the FBI Rancher, the barracks, the Rhino and the Predator.
+        ///
+        /// <para>
+        /// It does not look at the driver, at the wanted level or at the <c>bIsLawEnforcer</c>
+        /// flag (bit 0 of 0x1FC, which only says the car is chasing the player at this moment),
+        /// so a parked police car created by a script is law enforcement.
+        /// </para>
+        /// </summary>
+        public bool IsLawEnforcementVehicle()
+        {
+            return Call_IsLawEnforcementVehicle((IntPtr)BaseAddress);
+        }
+
         /// <summary>
         /// Creates a vehicle of the <b>correct subclass</b> according to the model type
         /// (<see cref="eVehicleType"/>), following the game's class table

@@ -1,5 +1,5 @@
 {
- "count": 465,
+ "count": 468,
  "types": [
   {
    "id": "_CMatrix",
@@ -6678,6 +6678,28 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "Appearance",
+     "type": "VehicleAppearance",
+     "accessors": "get;",
+     "sig": "public VehicleAppearance Appearance { get; }",
+     "isStatic": false,
+     "summary": "Appearance of the vehicle ( GetVehicleAppearance ). for an invalid handle, so this never calls the game with a stale pointer.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Burn",
+     "returns": "ScriptFire",
+     "params": [],
+     "sig": "public ScriptFire Burn()",
+     "isStatic": false,
+     "summary": "Sets the vehicle on fire through START_CAR_FIRE (0x0325) and returns the so the mod can it. It returns an invalid fire when the vehicle has no SCM handle. The car keeps burning until it is repaired, extinguished or destroyed.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "BurstTire",
      "returns": "void",
@@ -6919,6 +6941,17 @@
     },
     {
      "kind": "property",
+     "name": "CreatedBy",
+     "type": "VehicleOrigin",
+     "accessors": "get;",
+     "sig": "public VehicleOrigin CreatedBy { get; }",
+     "isStatic": false,
+     "summary": "Origin of the vehicle ( m_nCreatedBy ). creates a vehicle; the engine's traffic is .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "CurrentGear",
      "type": "int",
      "accessors": "get;",
@@ -6926,6 +6959,25 @@
      "isStatic": false,
      "summary": "Gear the transmission is in (only meaningful while the engine is on).",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Damage",
+     "returns": "void",
+     "params": [
+      {
+       "name": "amount",
+       "type": "float",
+       "mods": [],
+       "summary": "Cantidad.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Damage(float amount)",
+     "isStatic": false,
+     "summary": "Subtracts from the health (never below 0); a value of 0 or less is ignored. It does not create visual damage, smoke or an explosion: the engine only swaps the damaged components and burns the car at 0 through (or the collision code).",
+     "returnsDoc": "",
      "note": ""
     },
     {
@@ -6947,6 +6999,25 @@
      "sig": "public void DisarmBomb()",
      "isStatic": false,
      "summary": "Desactiva la bomba que tenga instalada el vehículo, de modo que deja de contar como coche con bomba. No elimina el vehículo ni repara los daños que ya haya sufrido. Se usa cuando el script quiere entregar un coche seguro al jugador o cuando una misión debe perdonar el vehículo tras una inspección. Si la bomba ya detonó, esta llamada no revierte la explosión ni devuelve la salud perdida.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoorState",
+     "returns": "CarDoorState",
+     "params": [
+      {
+       "name": "door",
+       "type": "CarDoor",
+       "mods": [],
+       "summary": "Puerta.",
+       "auto": true
+      }
+     ],
+     "sig": "public CarDoorState DoorState(CarDoor door)",
+     "isStatic": false,
+     "summary": "State of one door of a car ( ). It throws for a bike, boat or train: the engine keeps the six doors only in CAutomobile . It is the swing state ( CDoor::nState , ), which only changes when CDoor::Process runs; is the question a mod normally asks.",
      "returnsDoc": "",
      "note": ""
     },
@@ -7050,6 +7121,25 @@
      "sig": "public static int ForEach(CarVisitor visitor)",
      "isStatic": true,
      "summary": "Scans the pool and calls for each live vehicle until it returns false . It does not allocate per vehicle; the visitor is the only delegate. Returns how many vehicles were visited.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ForEachOccupant",
+     "returns": "int",
+     "params": [
+      {
+       "name": "visitor",
+       "type": "PedVisitor",
+       "mods": [],
+       "summary": "Visitor.",
+       "auto": true
+      }
+     ],
+     "sig": "public int ForEachOccupant(PedVisitor visitor)",
+     "isStatic": false,
+     "summary": "Visits the driver first and then each seated passenger (0..7), calling until it returns false . It does not allocate an array and does not use LINQ; like it wraps each occupant. Returns how many occupants were visited.",
      "returnsDoc": "",
      "note": ""
     },
@@ -7522,6 +7612,39 @@
     },
     {
      "kind": "property",
+     "name": "IsAutomobile",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsAutomobile { get; }",
+     "isStatic": false,
+     "summary": "True for a car, van, truck or RC car ( ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsBike",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsBike { get; }",
+     "isStatic": false,
+     "summary": "True for a motorcycle or scooter.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsBoat",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsBoat { get; }",
+     "isStatic": false,
+     "summary": "True for a boat.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsDead",
      "type": "bool",
      "accessors": "get;",
@@ -7529,6 +7652,25 @@
      "isStatic": false,
      "summary": "True when the vehicle is destroyed or no longer exists.",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsDoorOpen",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "door",
+       "type": "CarDoor",
+       "mods": [],
+       "summary": "Puerta.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsDoorOpen(CarDoor door)",
+     "isStatic": false,
+     "summary": "True when the door is not at its closed angle, i.e. open, half open or still swinging. It follows the engine's own CDoor::IsClosed (the angle against m_fMinAngle / m_fMaxAngle ), not nState : POP_CAR_BOOT moves the angle without touching the swing state. For a bike, boat or train it returns false instead of throwing, so a caller can ask any vehicle.",
+     "returnsDoc": "",
      "note": ""
     },
     {
@@ -7558,6 +7700,17 @@
      "isStatic": false,
      "summary": "Comprueba si la salud actual del vehículo supera el umbral indicado en puntos. Devuelve true cuando queda más salud que el valor y false cuando está igual o por debajo. Se usa para fases de misión, para decidir cuándo un coche empieza a echar humo o para comprobar si merece la pena repararlo. Para leer el valor exacto usa GetHealth y para fijarlo SetHealth.",
      "returnsDoc": "true si se cumple la condición; false si no.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsHeli",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsHeli { get; }",
+     "isStatic": false,
+     "summary": "True for a helicopter, whatever the .ide declares ( maverick included).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -7701,6 +7854,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "IsLawEnforcement",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsLawEnforcement { get; }",
+     "isStatic": false,
+     "summary": "True when the engine classifies the model as law enforcement ( CVehicle::IsLawEnforcementVehicle , 0x5B7D60): the police cruiser, the police cheetah, the enforcer, the FBI Rancher, the army and the Predator. It is decided by the model , not by who is driving or by the bIsLawEnforcer flag (which only says the car is chasing the player right now); a script-created police car is law enforcement even with no driver.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "IsModel",
      "returns": "bool",
@@ -7716,6 +7880,17 @@
      "isStatic": false,
      "summary": "Comprueba si el vehículo pertenece al modelo indicado, comparando su identificador interno. No requiere que el modelo esté cargado en streaming, porque solo mira el tipo del coche existente. Se usa para ramificar el comportamiento sin llamar antes a GetModel, por ejemplo al distinguir taxis, furgonetas o coches de policía. Si necesitas el modelo para otras operaciones, GetModel lo devuelve ya resuelto.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsOccupied",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsOccupied { get; }",
+     "isStatic": false,
+     "summary": "True when at least one ped is inside ( &gt; 0).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -7756,6 +7931,17 @@
      "isStatic": false,
      "summary": "Comprueba si el asiento indicado del vehículo está libre en este momento. El asiento se elige con SeatId y la consulta solo responde sobre ese hueco, no sobre el resto del coche. Se usa antes de montar a un personaje con WarpPedIn o al comprobar si cabe un acompañante en una misión. Ten en cuenta que solo responde por ese asiento; para contar los huecos libres, combínalo con GetNumberOfPassengers y GetMaximumNumberOfPassengers.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsPlane",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsPlane { get; }",
+     "isStatic": false,
+     "summary": "True for a plane.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -7974,6 +8160,17 @@
      "isStatic": false,
      "summary": "Comprueba si el vehículo está esperando a que el mundo termine de cargar la colisión a su alrededor. Mientras devuelve true, la colisión del mundo alrededor del coche aún no está lista. Se usa justo después de teletransportarlo o de crear un coche en una zona nueva, antes de dejarlo circular o de montar una escena. Espera a que la condición pase a false y, si hace falta, fuerza la carga con SetLoadCollisionFlag.",
      "valueDoc": "true si se cumple la condición; false si no.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsWrecked",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsWrecked { get; }",
+     "isStatic": false,
+     "summary": "True when the health reached 0 ( Health &lt;= 0 ), which is what the engine treats as a wreck: the car burns, its occupants are thrown out and it can still exist in the pool until it is recycled. also reports a handle that is gone.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -8280,6 +8477,28 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "OccupantCount",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int OccupantCount { get; }",
+     "isStatic": false,
+     "summary": "Driver plus passengers currently inside. It reads the pointers and m_nNumPassengers (0x1CC) and does not call an opcode; a ped that is getting in or out may not be counted until it is seated.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Occupants",
+     "type": "Ped[]",
+     "accessors": "get;",
+     "sig": "public Ped[] Occupants { get; }",
+     "isStatic": false,
+     "summary": "Driver first, then the eight passenger seats, as invalid handles for the empty ones. It allocates one array per call: use in a per-frame loop.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "operator !=",
      "returns": "bool",
@@ -8424,6 +8643,17 @@
     },
     {
      "kind": "method",
+     "name": "PlaceOnGround",
+     "returns": "void",
+     "params": [],
+     "sig": "public void PlaceOnGround()",
+     "isStatic": false,
+     "summary": "Drops the vehicle on the ground below its current position with GET_GROUND_Z_FOR_3D_COORD (0x02CE). Over water or beyond the map the opcode returns the Z it was given, so the vehicle stays at its height: does not land a boat or a plane on anything.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "PopBoot",
      "returns": "void",
      "params": [],
@@ -8486,6 +8716,17 @@
      "sig": "public void RemoveUpsidedownCheck()",
      "isStatic": false,
      "summary": "Desactiva la comprobación de vuelco que avisa o explosiona el vehículo cuando queda boca abajo. Es la operación inversa de AddUpsidedownCheck y no cambia la física ni la salud actual. Se usa en coches de acrobacias, vehículos de exposición o escenas donde el vuelco forma parte del guion. Si además quieres evitar el daño mientras está volcado, combínalo con SetUpsidedownNotDamaged.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Repair",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Repair()",
+     "isStatic": false,
+     "summary": "Puts the health back to 1000 and, when the model is a car, heli or plane ( ), resets the damage manager (doors, panels, wheels, lights and engine) and closes every door. A bike, boat or train only gets the health: it has no damage manager in this engine. The paint keeps whatever colour it had.",
      "returnsDoc": "",
      "note": ""
     },
@@ -9542,6 +9783,40 @@
    "size": null
   },
   {
+   "id": "CarDoorState",
+   "name": "CarDoorState",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "State of a door ( CDoor::nState , plugin-sdk VC CDoor.h ). The door is while it moves; the engine writes or when it reaches the end of its travel. A door created with the car starts at (0) until the car is processed once.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Car.State.cs",
+   "line": 64,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Swinging",
+     "value": "0",
+     "num": 0,
+     "summary": "The door is moving (0)."
+    },
+    {
+     "name": "Open",
+     "value": "1",
+     "num": 1,
+     "summary": "The door reached the open position (1)."
+    },
+    {
+     "name": "Closed",
+     "value": "2",
+     "num": 2,
+     "summary": "The door reached the closed position (2)."
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "CarGenerator",
    "name": "CarGenerator",
    "kind": "struct",
@@ -10466,8 +10741,8 @@
    "base": "CVehicle",
    "summary": "Clase CAutomobile (deriva de CVehicle). Envuelve la estructura nativa del juego (Vice City 1.0 EN).",
    "remarks": "",
-   "file": "GTABridge/ViceCity/CAutomobile.fields.cs",
-   "line": 9,
+   "file": "GTABridge/ViceCity/CAutomobile.extras.cs",
+   "line": 11,
    "members": [
     {
      "kind": "delegate",
@@ -10525,11 +10800,40 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "DamageManager",
+     "type": "CDamageManager",
+     "accessors": "get;",
+     "sig": "public CDamageManager DamageManager { get; }",
+     "isStatic": false,
+     "summary": "Damage manager of the car ( CDamageManager m_carDamage , 0x2A0): doors, panels, wheels, lights and the engine. puts all of them back to OK , which is what a repair does.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetDoor",
+     "returns": "CDoor",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public CDoor GetDoor(int index)",
+     "isStatic": false,
+     "summary": "Door as the engine keeps it ( m_aDoors[6] , 0x2BC). The order is : bonnet, boot, front-left, front-right, rear-left and rear-right. nState is only meaningful after the engine has processed the car at least once (a fresh door starts as 0, SWINGING ).",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
-   "size": null,
-   "auto": true
+   "size": null
   },
   {
    "id": "CAutoPilot",
@@ -71119,6 +71423,17 @@
      "valueDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "IsLawEnforcementVehicle",
+     "returns": "bool",
+     "params": [],
+     "sig": "public bool IsLawEnforcementVehicle()",
+     "isStatic": false,
+     "summary": "CVehicle::IsLawEnforcementVehicle (VC 1.0 EN: 0x5B7D60): a switch over the model that returns true for the police cruiser, the VCPD Cheetah, the enforcer, the FBI Rancher, the barracks, the Rhino and the Predator. It does not look at the driver, at the wanted level or at the bIsLawEnforcer flag (bit 0 of 0x1FC, which only says the car is chasing the player at this moment), so a parked police car created by a script is law enforcement.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -169711,6 +170026,104 @@
    "enumValues": [],
    "size": null,
    "auto": true
+  },
+  {
+   "id": "VehicleAppearance",
+   "name": "VehicleAppearance",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "How the vehicle behaves, from CVehicle::GetVehicleAppearance (0x5BAA80, bits 16-19 of the handling flags). It is what decides whether a model flies, not the class or the .ide type: maverick is declared car and reads .",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Car.State.cs",
+   "line": 37,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "None",
+     "value": "0",
+     "num": 0,
+     "summary": "Not a live vehicle (0)."
+    },
+    {
+     "name": "Automobile",
+     "value": "1",
+     "num": 1,
+     "summary": "Car, van, truck and the RC cars (1)."
+    },
+    {
+     "name": "Bike",
+     "value": "2",
+     "num": 2,
+     "summary": "Motorcycle or scooter (2)."
+    },
+    {
+     "name": "Heli",
+     "value": "3",
+     "num": 3,
+     "summary": "Helicopter (3)."
+    },
+    {
+     "name": "Boat",
+     "value": "4",
+     "num": 4,
+     "summary": "Boat (4)."
+    },
+    {
+     "name": "Plane",
+     "value": "5",
+     "num": 5,
+     "summary": "Plane (5)."
+    }
+   ],
+   "size": null
+  },
+  {
+   "id": "VehicleOrigin",
+   "name": "VehicleOrigin",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Who created the vehicle, from CVehicle::m_nCreatedBy (0x1F8, plugin-sdk eVehicleCreatedBy ). uses , so the traffic code never steals the vehicle; a car the engine spawned for traffic reads .",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Car.State.cs",
+   "line": 13,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Unknown",
+     "value": "0",
+     "num": 0,
+     "summary": "Not written by the engine (0)."
+    },
+    {
+     "name": "Random",
+     "value": "1",
+     "num": 1,
+     "summary": "Random traffic created by the engine (1)."
+    },
+    {
+     "name": "Mission",
+     "value": "2",
+     "num": 2,
+     "summary": "Created by a mission/script (2)."
+    },
+    {
+     "name": "Parked",
+     "value": "3",
+     "num": 3,
+     "summary": "Parked in the world by the map (3)."
+    },
+    {
+     "name": "Permanent",
+     "value": "4",
+     "num": 4,
+     "summary": "Permanent vehicle (4): traffic leaves it alone."
+    }
+   ],
+   "size": null
   },
   {
    "id": "Wait",
