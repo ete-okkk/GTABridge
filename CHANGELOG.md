@@ -153,11 +153,13 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `Armor=3`/`Health=4`/`Radar=8`; `Audio.PlayFrontEndSound` only the `FrontEndSound` ids;
   `Mission.LoadAndLaunch` rejects negative indexes; and `Text.LoadMissionText` requires a 1..7
   character name before the `main.scm` table check. They validate before the thread/game check.
-  `GTABridge.Tests/QualityTests.cs` adds 8 tests (330 total). The in-game evidence is
-  `10.8-quality` (kitchen-sink demo, the 8 guards and a full query sweep measured with
-  `GC.GetAllocatedBytesForCurrentThread` against 64 KB/frame, 3 warm-up + 20 sweeps) and
-  `10.8-staleness-save` (ped, car, object, pickup, `Entity` and car generator stale after a load),
-  both in the `mimenu` queue.
+  `GTABridge.Tests/QualityTests.cs` adds 8 tests (330 total). **Verified in game on 2026-12-14:**
+  `10.8-quality` PASS (`gtabridge-2026-12-14_103842.log`: kitchen-sink demo, 8/8 guards, recycled
+  handles and a full query sweep of 10,088 B with `GC.GetAllocatedBytesForCurrentThread` against
+  64 KB/frame, 3 warm-up + 20 sweeps) and `10.8-staleness-save` PASS
+  (`gtabridge-2026-12-14_105222.log`: ped 257, car 769, object 7425 and pickup 131072 rejected
+  after `RestartGame`, plus the three `Entity` values). The car generator check only runs when the
+  save has one (this `main.scm` declares none and VC cannot remove it). **Phase 10 is closed.**
 - **Audio, FX, text and HUD state (10.7).** `FrontEndSound` + `Audio.PlayFrontEndSound`: VC has no
   `PLAY_FRONTEND_SOUND` opcode, so the layer calls `cDMAudio::PlayFrontEndSound` (0x5F9960, the menu
   path) with the `eSound` ids `MenuStarting=169`, radio `176/177`, `Hud=179`,

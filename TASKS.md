@@ -26,17 +26,20 @@
   2026-12-14 with `mimenu test 10.4-objects-world: PASS`
   (`gtabridge-2026-12-14_092603.log`). 10.6 closed the same day with
   `mimenu test 10.6-player-mission-camera: PASS` (`gtabridge-2026-12-14_094600.log`) and 10.7 with
-  `mimenu test 10.7-audio-fx-hud: PASS` (`gtabridge-2026-12-14_101345.log`). 10.8 is implemented
-  (generation, allocation audit, guards, docs and two in-game tests); its evidence is pending.
+  `mimenu test 10.7-audio-fx-hud: PASS` (`gtabridge-2026-12-14_101345.log`). 10.8 closed the same
+  day with `mimenu test 10.8-quality: PASS` (`gtabridge-2026-12-14_103842.log`: 10,088 B/sweep,
+  8/8 guards, recycled handles) and `mimenu test 10.8-staleness-save: PASS`
+  (`gtabridge-2026-12-14_105222.log`: ped/car/object/pickup/Entity rejected after `RestartGame`).
+  **Phase 10 is closed.**
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
-  `10.7-audio-fx-hud`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
-  `9.3-empty-city-mission` and `9.6-zombies-save`.
+  `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `9.2-classification`,
+  `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission` and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with section 4 (P3, 10.8 quality and docs).
+**Next agent:** start with section 5 (P3, publication and maintenance); Phase 10 is closed.
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 
@@ -104,10 +107,11 @@ Verified in game with `mimenu test 10.7-audio-fx-hud: PASS`
       `MissionAudioSlot`, `TimerDirection`, `CounterDisplay`).
 - [x] In-game test `10.7-audio-fx-hud`; docs and status. 322 tests.
 
-## 4. P3 - 10.8 Quality and docs
+## 4. P3 - 10.8 Quality and docs (closed 2026-12-14)
 
-**Implemented on 2026-12-14; in-game evidence pending** (`10.8-quality` and
-`10.8-staleness-save` are in the `mimenu` queue).
+Verified in game with `mimenu test 10.8-quality: PASS`
+(`gtabridge-2026-12-14_103842.log`, 10,088 B/sweep) and
+`mimenu test 10.8-staleness-save: PASS` (`gtabridge-2026-12-14_105222.log`).
 
 - [x] Every new wrapper validates pointers, handles and thread and throws `GameplayException`
       with a fix: the table/argument guards of `Fx.Particle` (0..82), `Fx.MovingParticle` (0..21),
@@ -117,8 +121,9 @@ Verified in game with `mimenu test 10.7-audio-fx-hud: PASS`
 - [x] Staleness tests across save/load for every entity family: every handle wrapper carries the
       world generation (`GameplayRuntime.WorldGeneration`/`IsCurrentWorld`), so `Exists` is false
       after `InitGame`/`RestartGame` even when the engine reused the slot and address.
-      `10.8-staleness-save` checks ped, car, object, pickup, `Entity` and car generator; the
-      pure part is `QualityTests.HandlesFromThePreviousWorldAreStale`.
+      `10.8-staleness-save` checks ped, car, object, pickup and `Entity` (car generator when the
+      save has one; this `main.scm` has none); the pure part is
+      `QualityTests.HandlesFromThePreviousWorldAreStale`.
 - [x] Allocation audit: `World.Nearest*` no longer allocate a closure/delegate; `10.8-quality`
       measures a full sweep with `GC.GetAllocatedBytesForCurrentThread` against 64 KB/frame
       (3 warm-up + 20 measured sweeps). No LINQ in the hot paths (`CatalogTypes`/`Zone` only use
@@ -126,8 +131,9 @@ Verified in game with `mimenu test 10.7-audio-fx-hud: PASS`
 - [x] Docs, recipes, API, i18n and a "kitchen sink" demo in `mimenu`: §5.44 (es/en), the
       easy-layer section of `recetas-entidades` (es/en), the guide, and `10.8-quality` as the demo
       (entities, state, world, player/mission/camera, audio/HUD).
-- [ ] Close Phase 10 only with the criteria of `PLAN.md` §2.10 and the logs cited (waiting for
-      `mimenu test 10.8-quality: PASS` and `mimenu test 10.8-staleness-save: PASS`).
+- [x] Close Phase 10 with the criteria of `PLAN.md` §2.10 and the logs cited:
+      `10.8-quality` PASS (10,088 B/sweep, 8 guards) and `10.8-staleness-save` PASS (every old
+      handle rejected after a load).
 
 ## 5. P3 - Publication and maintenance
 
@@ -168,7 +174,7 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 | GTABridge Designer 0.2.6 and UiKit 0.9.5 | 2026-12-11/12 | `tools/Designer/README.md`, `CHANGELOG.md` |
 | Custom pickups | 2026-12-12 | `CHANGELOG.md`, `docs/gameplay-implementacion.md` |
 | Phase 9, 9.0-9.6 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md` |
-| Phase 10, 10.1-10.7 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.8 is P3 |
+| Phase 10, 10.1-10.8 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`, `docs/gameplay-implementacion.md` §5.44 |
 
 The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 `9.3-empty-city-save` and `9.3-empty-city-mission` on 2026-12-13

@@ -1485,12 +1485,26 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `Audio.PlayFrontEndSound` solo los ids del enum `FrontEndSound`. Son errores del mod, así que se
   validan **antes** de la comprobación de hilo/partida y el mensaje dice qué usar.
 - **Pruebas.** Fuera del juego, `GTABridge.Tests/QualityTests.cs` fija las tablas, los mensajes y la
-  generación (con `TestSupport.SetGameplayAttached` y una generación falsa). En partida,
-  `10.8-quality` es la demo «kitchen sink» (entidades, estado, mundo, jugador/misión/cámara,
-  audio/HUD), las 8 guardas y la auditoría; `10.8-staleness-save` crea un ped, un coche, un objeto,
-  un pickup, un `Entity` y el generador 0 antes de una carga manual y exige que **todos** los
-  valores viejos estén stale después, aunque el número vuelva a estar vivo (se registra el
-  re-resolve). La evidencia y los logs se citan en §5.44.
+  generación (con `TestSupport.SetGameplayAttached` y una generación falsa sobre el mismo handle).
+  En partida, `10.8-quality` es la demo «kitchen sink» (entidades, estado, mundo, jugador/misión/
+  cámara, audio/HUD), las 8 guardas y la auditoría; `10.8-staleness-save` crea un ped (congelado),
+  un coche, un objeto, un pickup y un `Entity` antes de una carga manual y exige que los valores
+  viejos estén stale después; el generador 0 se comprueba cuando el save trae alguno (este
+  `main.scm` no declara ninguno y VC no permite borrarlo, así que la prueba no lo crea).
+- **Verificado en partida el 2026-12-14.** `10.8-quality`: PASS en
+  `gtabridge-2026-12-14_103842.log` con los handles 257/769/6146, el estado leído
+  (`proofs=None threat=Gun, Explosion, DeadPeds money=10 accuracy=60 animGroup=Man
+  personality=SensibleGuy slot1=UNARMED`), el coche (`origin=Permanent appearance=Automobile
+  law=False occupants=0 health=1000 door=Swinging`), el objeto (`static=True collision=True`),
+  `World.Count=2/4/28`, `zone='STREET3'`, el pickup en el slot 0, la cámara `FollowPed` y las 8
+  guardas; la auditoría dio **10 088 B/pasada** (20 pasadas, tope 65 536) y los descartes/reemplazos
+  fueron `old=257 new=3585`, `old=769 new=1025`, `old=6146 new=8193`. `10.8-staleness-save`: PASS
+  en `gtabridge-2026-12-14_105222.log` (`RestartGame=1`) con el ped 257, el coche 769, el objeto
+  7425 y el pickup 131072 rechazados (`old=False`), las tres `Entity` y el `Entity` del coche
+  también, y el jugador presente en el mundo cargado. En esa pasada el save recargado no reutilizó
+  los números (`new=False`); el caso «mismo handle, mundo nuevo» lo fija
+  `QualityTests.HandlesFromThePreviousWorldAreStale` con una generación falsa, y el log deja
+  `new=False` explícito. **Phase 10 cerrada.**
 
 ---
 

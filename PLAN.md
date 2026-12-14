@@ -16,9 +16,10 @@
 > commands (637 wrappers + 173 `CoveredBy`) and 18 excluded with a reason, with the 14 families
 > exercised on foot and with a car.
 >
-> **Next (2026-12-13):** **Phase 9 (world query and population, §2.9)** and **Phase 10
-> (easy-layer completeness, §2.10)**. The detailed backlog, with completed work struck through and
-> the current phase between the closed and the future ones, is in [`TASKS.md`](TASKS.md).
+> **Next (2026-12-14):** **Phase 9 and Phase 10 are closed in game**; the remaining backlog is
+> publication and maintenance (`TASKS.md` §5). The detailed backlog, with completed work struck
+> through and the current phase between the closed and the future ones, is in
+> [`TASKS.md`](TASKS.md).
 > The **Sanny → GTABridge migration guide** was published on 2026-12-05
 > (`docs/web/content/guia-migracion.js`, `#/guia-migracion`). The **per-command `Verified` status**
 > and the **per-family smoke** were **closed in-game on 2026-12-05**
@@ -78,9 +79,10 @@ Phases **0, 1 and 2 closed in-game**:
   harness until demo 0.8.1, today reduced to a minimal **F9**/**U** example); the boat was
   fixed by detecting water with the real table (`CWaterLevel`).
 - Logbook, blueprints and pitfalls: [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md).
-- **Next (2026-12-13):** **Phase 9** (world query and population) and **Phase 10** (easy-layer
-  completeness) close the gap between "I have a handle" and "give me the population": enumeration,
-  identity, spawn control, persistence, readable state and typed values. Details in §2.9 and §2.10.
+- **Closed (2026-12-14):** **Phase 9** (world query and population) and **Phase 10** (easy-layer
+  completeness) closed the gap between "I have a handle" and "give me the population":
+  enumeration, identity, spawn control, persistence, readable state and typed values. Details in
+  §2.9 and §2.10.
 
 ### 1.4 Typed catalog (Sanny Builder)
 
@@ -868,8 +870,13 @@ are the documented exception.
   `Hud.Flash`, `Audio.PlayFrontEndSound`, `Mission.LoadAndLaunch` and `Text.LoadMissionText`
   guarded with a `GameplayException` and a fix; the docs and recipes updated. In game,
   `10.8-quality` is the "kitchen sink" demo plus the 64 KB/frame allocation audit and the guards,
-  and `10.8-staleness-save` loads a save with a ped, a car, an object, a pickup, an `Entity` and
-  car generator 0 alive and rejects every old value. **In-game evidence pending**.
+  and `10.8-staleness-save` loads a save with a ped, a car, an object, a pickup and `Entity`
+  values alive and rejects every old value. **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_103842.log`: `mimenu test 10.8-quality: PASS`, with 10,088 B/sweep, the
+  8 guards and the recycled handles; `gtabridge-2026-12-14_105222.log`:
+  `mimenu test 10.8-staleness-save: PASS`, with ped 257, car 769, object 7425 and pickup 131072
+  rejected after `RestartGame=1`; the reloaded save did not reuse the numbers, so the same-handle
+  case is covered by `QualityTests`). **Phase 10 closed; 330 tests.**
 
 **Status (2026-12-14):** **10.1 is verified in game** (`gtabridge-2026-12-13_220831.log`:
 `mimenu test 10.1-entity: PASS`, entity model and all queries). **10.2 is verified in game**
@@ -885,8 +892,10 @@ the admiral as `Vehicle`, `Camera.Mode`/`Camera.Target`, and the mission flag ra
 (`Mission.IsActive` true then false, `Mission.Name` empty)). **10.7 is verified in game**
 (`gtabridge-2026-12-14_101345.log`: `mimenu test 10.7-audio-fx-hud: PASS`, with the script sounds
 and loop, the front-end beeps, the mission slots, the GXT `M_PASS`/`HELP1`, the grenade/mine
-explosions, the typed particles/coronas and the HUD timers/counters/radar/flash). 10.8 remains.
-322 tests.
+explosions, the typed particles/coronas and the HUD timers/counters/radar/flash). **10.8 is verified
+in game** (`gtabridge-2026-12-14_103842.log`: `mimenu test 10.8-quality: PASS`, kitchen sink, 8/8
+guards and 10,088 B/sweep; `gtabridge-2026-12-14_105222.log`: `mimenu test 10.8-staleness-save:
+PASS`, every old handle rejected after a load). **Phase 10 is closed. 330 tests.**
 
 **Acceptance criteria:**
 

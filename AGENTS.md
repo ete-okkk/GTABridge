@@ -12,7 +12,7 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **Phase 10 started (2026-12-13).** **10.1, common entity model and queries, implemented:**
+- **Phase 10 closed (2026-12-14).** **10.1, common entity model and queries, implemented:**
   `Entity`/`EntityKind` (`Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`,
   `AsPed/AsCar/AsObject`), `World.TryGetPed/Car/Object`, `TryGetEntity`,
   `Count(EntityKind)`/`Count<T>`, `Nearest*` and `Peds/Cars/ObjectsInSphere`, plus `Car` and
@@ -94,16 +94,17 @@ and its methods call the binary's functions.
   loop (`Sound(257)`), the four menu beeps, the mission slots, `M_PASS`/`HELP1`, the grenade and
   mine explosions (protected player, health 100), `ParticleType.Smoke`, `PavementSteam`, the
   coronas/gun flash and the HUD timers/counters/radar. 322 tests. **10.8, quality and docs,
-  implemented (in-game evidence pending):** every handle wrapper (`Ped`, `Car`, `MapObject`,
-  `Entity`, `Pickup`, `CarGenerator`, `Blip`, `ScriptFire`, `Sound`) stores the
+  verified in game on 2026-12-14:** every handle wrapper (`Ped`, `Car`, `MapObject`, `Entity`,
+  `Pickup`, `CarGenerator`, `Blip`, `ScriptFire`, `Sound`) stores the
   `GameEvents.GameGeneration` it was built in, so `Exists` is false after `InitGame`/`RestartGame`
   even when the engine reused the slot and address; `World.Nearest*` no longer allocate a
   closure/delegate; `Fx.Particle` (0..82), `Fx.MovingParticle` (0..21), `Hud.Flash(HudObject)`,
   `Audio.PlayFrontEndSound`, `Mission.LoadAndLaunch` and `Text.LoadMissionText` are guarded with a
   `GameplayException` and a fix. Docs §5.44, the easy-layer recipe and 8 `QualityTests` (330
-  tests). The in-game evidence is `10.8-quality` (kitchen-sink demo, 8 guards and the
-  64 KB/frame allocation sweep) and `10.8-staleness-save` (ped/car/object/pickup/Entity/car
-  generator stale after a load).
+  tests). `mimenu test 10.8-quality: PASS` (`gtabridge-2026-12-14_103842.log`: kitchen-sink demo,
+  8/8 guards and 10,088 B/sweep) and `mimenu test 10.8-staleness-save: PASS`
+  (`gtabridge-2026-12-14_105222.log`: ped/car/object/pickup/Entity rejected after a load).
+  **Phase 10 is closed.**
 
 - **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,
