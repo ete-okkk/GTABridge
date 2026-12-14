@@ -1490,7 +1490,7 @@ componentes del modelo. Verificado en partida el 2026-12-04
   audio/HUD), las 8 guardas y la auditoría; `10.8-staleness-save` crea un ped, un coche, un objeto,
   un pickup, un `Entity` y el generador 0 antes de una carga manual y exige que **todos** los
   valores viejos estén stale después, aunque el número vuelva a estar vivo (se registra el
-  re-resolve). Resultado y logs en §6.3.
+  re-resolve). La evidencia y los logs se citan en §5.44.
 
 ---
 

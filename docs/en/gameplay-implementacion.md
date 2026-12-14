@@ -1495,8 +1495,8 @@ the model's components. Verified in game on 2026-12-04
   `10.8-quality` is the "kitchen sink" demo (entities, state, world, player/mission/camera,
   audio/HUD), the 8 guards and the audit; `10.8-staleness-save` creates a ped, a car, an object, a
   pickup, an `Entity` and generator 0 before a manual load and requires **every** old value to be
-  stale afterwards, even when the number is live again (the re-resolve is logged). Result and logs
-  in §6.3.
+  stale afterwards, even when the number is live again (the re-resolve is logged). The evidence and
+  logs are cited in §5.44.
 
 ---
 ## 6. Validation
