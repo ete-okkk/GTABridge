@@ -131,6 +131,7 @@ full.
 | `GTABRIDGE_LOG=0` | No file (console only) |
 | `GTABRIDGE_LOGDIR=<path>` | Changes the log folder |
 | `GTABRIDGE_CONSOLE=0` | Does not open the SDK console |
+| `GTABRIDGE_CONSOLE_STYLE=plain\|color` | Disables or forces ANSI/VT console colours (`NO_COLOR` also disables them) |
 | `GTABRIDGE_ALLOWPATCHEDEXE=1` | Allows installing hooks with an executable that does not match the fingerprint (diagnosis only) |
 
 Start with `GTABRIDGE_SAFEMODE=1`. If it does not fail in safe mode and does with a single plugin, the culprit is

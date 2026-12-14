@@ -43,6 +43,7 @@ namespace GTABridge
     ///   <item><term>GTABRIDGE_LOGLEVEL=Trace|Debug|Info|Warn|Error</term><description>Minimum level written. Default <c>Info</c>.</description></item>
     ///   <item><term>GTABRIDGE_LOGDIR=&lt;path&gt;</term><description>Where the log lives. Default <c>&lt;plugins&gt;\logs</c>.</description></item>
     ///   <item><term>GTABRIDGE_CONSOLE=0</term><description>Do not allocate a console window.</description></item>
+    ///   <item><term>GTABRIDGE_CONSOLE_STYLE=plain|color</term><description>Console presentation: <c>plain</c> disables the ANSI colours, <c>color</c> forces them; default is automatic. <c>NO_COLOR</c> also disables them.</description></item>
     ///   <item><term>GTABRIDGE_SAFEMODE=1</term><description>Load the SDK but install no hooks and no plugins (bisection).</description></item>
     ///   <item><term>GTABRIDGE_DISABLE=Id1,Id2</term><description>Skip those plugins without deleting files (bisection).</description></item>
     ///   <item><term>GTABRIDGE_MINIDUMP=0</term><description>Do not write a crash dump on a native exception.</description></item>
@@ -457,7 +458,10 @@ namespace GTABridge
             if (level < _level || level == LogLevel.Off)
                 return;
 
-            string line = Format(level, message);
+            string time = DateTime.Now.ToString("HH:mm:ss.fff");
+            string label = Label(level);
+            string prefix = ContextPrefix();
+            string line = time + " " + label + " " + prefix + message;
 
             lock (Sync)
             {
@@ -475,12 +479,7 @@ namespace GTABridge
             System.Diagnostics.Debug.WriteLine(line);
 
             if (level >= LogLevel.Info)
-                WriteConsole(line);
-        }
-
-        private static string Format(LogLevel level, string message)
-        {
-            return DateTime.Now.ToString("HH:mm:ss.fff") + " " + Label(level) + " " + ContextPrefix() + message;
+                WriteConsole(level, time, label, prefix, message, line);
         }
 
         private static string Label(LogLevel level)
@@ -496,12 +495,19 @@ namespace GTABridge
             }
         }
 
-        private static void WriteConsole(string line)
+        private static void WriteConsole(LogLevel level, string time, string label,
+            string prefix, string message, string line)
         {
             if (!_consoleEnabled)
                 return;
 
-            try { Console.WriteLine(line); }
+            try
+            {
+                if (ConsolePresentation.ColorEnabled)
+                    Console.WriteLine(ConsolePresentation.FormatLine(level, time, label, prefix, message, true));
+                else
+                    Console.WriteLine(line);
+            }
             catch
             {
                 // No console handle (game started without one): the log file is the record.

@@ -15,8 +15,13 @@
 
 ## 0. State (2026-12-14)
 
-- SDK **1.4.1** in the tree; last published release **1.0.5** (the 1.4.1 packages are in
+- SDK **1.5.0** in the tree; last published release **1.0.5** (the 1.5.0 packages are in
   `artifacts/` for the next release).
+- **Phase 11 in progress (2026-12-14): 11.1 console, 11.2 camera FOV/aim and 11.3 save-slot title
+  verified in game.** `mimenu test 11.1-console: PASS` and `mimenu test 11.3-save-title: PASS`
+  (`gtabridge-2026-12-14_180654.log`), `mimenu test 11.2-camera-fov-aim: PASS`
+  (`gtabridge-2026-12-14_180654.log`). 11.4 (generic combat/projectile/crosshair helpers) and
+  11.5 (experimental drive-by/CarTurret probe, not a shipped mechanic) are planned, not started.
 - **Phase 9 is closed:** 9.0-9.6 verified in game. 9.6 closed on 2026-12-13 with
   `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
   attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
@@ -33,13 +38,42 @@
   **Phase 10 is closed.**
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
-  `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `9.2-classification`,
+  `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
+  `11.2-camera-fov-aim`, `11.3-save-title`, `9.2-classification`,
   `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission` and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with section 5 (P3, publication and maintenance); Phase 10 is closed.
+### Phase 11 - polish, camera and save title (11.1-11.3 closed 2026-12-14)
+
+- [x] **11.1 Console presentation.** `ConsolePresentation` (internal): window title
+      `GTABridge <version> - GTA Vice City`, 2000-row scrollback, console-only ASCII banner,
+      ANSI/VT colours for time/level/plugin context and plain fallback (`NO_COLOR`,
+      `GTABRIDGE_CONSOLE_STYLE=plain|color`, redirected output, no VT); the log file is unchanged.
+      `ConsolePresentationTests`; `mimenu test 11.1-console: PASS`
+      (`gtabridge-2026-12-14_180654.log`).
+- [x] **11.2 Camera FOV, aim point and weapon mode.** `Camera.FieldOfView`/`ResetFieldOfView`
+      (20..150, rewrite of `CDraw.FOV` after `CGame::Process`), `Camera.AimPoint`/`ResetAimPoint`
+      (`CCamera.ThirdPersonChairMultX/Y`, 0..1, defaults 0.53/0.40), `Camera.AimTarget`
+      (`UpdateAimingCoors`), `Camera.SetWeaponMode`/`ClearWeaponMode`/
+      `IsFirstPersonWeaponMode`; new `CCamera` wrappers (`AimingTargetCoors`,
+      `PlayerWeaponMode*`, `SetNewPlayerWeaponMode`, `ClearPlayerWeaponMode`,
+      `UpdateAimingCoors`, `Using1stPersonWeaponMode`, `Find3rdPersonQuickAimPitch`).
+      `PlayerMissionCameraTests`; `mimenu test 11.2-camera-fov-aim: PASS`
+      (`gtabridge-2026-12-14_180654.log`).
+- [x] **11.3 Save-slot title.** `SaveGame` (`Title`, `SetSlotTitle`, `SlotTitle`,
+      `TryGetSlotTitle`, `GetSlotPath`; lazy `C_PcSave::SaveSlot` detour, additive checksum,
+      `PopulateSlotInfo`, slots 0..7, titles 1..22 chars, UTF-16LE 0x30-byte description) and
+      pure `SaveFileFormat`; `SaveGameTests` with synthetic and temp files; `mimenu test
+      11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`).
+- [ ] **11.4 Planned:** generic combat helpers (`CWeapon` fire methods, projectiles/bullets,
+      crosshair). Not started.
+- [ ] **11.5 Planned:** experimental drive-by/CarTurret probe plugin, kept out of the SDK release;
+      only generic helpers go in the SDK. Not started.
+
+**Next agent:** Phase 11 has 11.1-11.3 closed; 11.4/11.5 remain planned, and section 5 (P3,
+publication and maintenance) is still open.
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 

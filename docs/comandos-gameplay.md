@@ -585,6 +585,17 @@ completa usa `PointAtCar`/`PointAtChar`/`PointAtPlayer`/`SetFixedPosition` y `Re
 `Camera.Target` devuelve la entidad a la que apunta (`CCam::m_pCamTargetEntity`) como `Entity`, o
 una entidad inválida cuando no hay objetivo o no es un peatón, un coche o un objeto.
 
+**FOV, mira y modo de arma (11.2).** `Camera.FieldOfView` fija un override persistente de 20 a 150
+grados que se aplica a `CDraw.FOV` después de `CGame::Process` (el juego lo sobrescribe cada frame
+desde `CCamera::Process`); `ResetFieldOfView()` vuelve al valor del motor y una nueva partida o
+carga también lo limpia. `Camera.AimPoint` lee y escribe el punto de mira normalizado
+(`CCamera::m_f3rdPersonCHairMultX/Y`, 0..1, por defecto 0.53/0.40) y `ResetAimPoint()` restaura
+los valores del motor. `Camera.AimTarget` lee y escribe `m_vecAimingTargetCoors` mediante
+`UpdateAimingCoors`. `Camera.SetWeaponMode(CameraMode, minZoom?, maxZoom?)` encola un modo de cámara
+de arma (Sniper, RocketLauncher, FirstPerson, M16FirstPerson, HelicannonFirstPerson o Camera),
+`ClearWeaponMode()` lo limpia e `IsFirstPersonWeaponMode` consulta si el motor está en primera
+persona de arma; los valores fuera de rango lanzan `GameplayException` con el remedio.
+
 | Comando | Opcode | Qué hace |
 |---|---|---|
 | `Shake(int)` (curado) | `0003` | Sacudir la cámara. |
@@ -667,6 +678,14 @@ mientras el jugador está en partida.
   `SetAllCarsCanBeDamaged(bool)`, `SetAllTaxisHaveNitro(bool)`, `SetCharsChatting(Ped, Ped, ms)`,
   `SetThreatForPedType(PedType, int)`, `ClearThreatForPedType(PedType, int)`,
   `ActivateSaveMenu()`, `HasSaveGameFinished()` (ojo: en partida nueva devuelve `True`).
+- **`SaveGame` (11.3)**: título de las ranuras de guardado en lugar del `ITBEG` del juego
+  ("Al principio..."). `SaveGame.Title` se aplica a cada guardado que haga el juego mientras esté
+  puesto (`C_PcSave::SaveSlot` se engancha de forma perezosa, parchea el fichero y su checksum
+  aditivo y refresca `PopulateSlotInfo`); `SetSlotTitle(slot, title)` parchea un save existente;
+  `SlotTitle(slot)`/`TryGetSlotTitle(slot, out title)` lo leen y `GetSlotPath(slot)` devuelve la
+  ruta. Las ranuras van de 0 a 7 (`GTAVCsf1..8.b`) y el título admite 1..22 caracteres imprimibles;
+  los errores (ranura, título, fichero ausente/corrupto) lanzan `GameplayException` con la
+  solución. `Title = null` devuelve el texto original del juego.
 
 ### 5.10 `MapObject` (Sanny `Object`), `Pickup`, `ScriptFire`, `Sphere`
 

@@ -585,6 +585,17 @@ the scene ends. `Camera.Target` returns the entity the camera points at
 (`CCam::m_pCamTargetEntity`) as an `Entity`, or an invalid entity when there is no target or it is
 not a ped, a car or an object.
 
+**FOV, aim and weapon mode (11.2).** `Camera.FieldOfView` sets a persistent 20..150 degree
+override applied to `CDraw.FOV` after `CGame::Process` (the game overwrites it every frame from
+`CCamera::Process`); `ResetFieldOfView()` returns to the engine value and a new game or load also
+clears it. `Camera.AimPoint` reads and writes the normalised screen aim point
+(`CCamera::m_f3rdPersonCHairMultX/Y`, 0..1, defaults 0.53/0.40) and `ResetAimPoint()` restores the
+engine defaults. `Camera.AimTarget` reads and writes `m_vecAimingTargetCoors` through
+`UpdateAimingCoors`. `Camera.SetWeaponMode(CameraMode, minZoom?, maxZoom?)` queues a player weapon
+camera mode (Sniper, RocketLauncher, FirstPerson, M16FirstPerson, HelicannonFirstPerson or
+Camera), `ClearWeaponMode()` clears it and `IsFirstPersonWeaponMode` reports whether the engine is
+in a first-person weapon mode; out-of-range values throw `GameplayException` with the fix.
+
 | Command | Opcode | What it does |
 |---|---|---|
 | `Shake(int)` (curated) | `0003` | Shake the camera. |
@@ -667,6 +678,13 @@ a save game.
   `SetAllCarsCanBeDamaged(bool)`, `SetAllTaxisHaveNitro(bool)`, `SetCharsChatting(Ped, Ped, ms)`,
   `SetThreatForPedType(PedType, int)`, `ClearThreatForPedType(PedType, int)`,
   `ActivateSaveMenu()`, `HasSaveGameFinished()` (careful: on a new game it returns `True`).
+- **`SaveGame` (11.3)**: save-slot titles instead of the game's `ITBEG` ("Al principio...").
+  `SaveGame.Title` is applied to every save the game writes while set (`C_PcSave::SaveSlot` is
+  hooked lazily; it patches the file, recomputes the additive checksum and calls
+  `PopulateSlotInfo`); `SetSlotTitle(slot, title)` patches an existing save; `SlotTitle(slot)` /
+  `TryGetSlotTitle(slot, out title)` read it and `GetSlotPath(slot)` returns the path. Slots are
+  0..7 (`GTAVCsf1..8.b`) and titles are 1..22 printable characters; errors (slot, title, missing
+  or corrupt file) throw `GameplayException` with the fix. `Title = null` restores the game text.
 
 ### 5.10 `MapObject` (Sanny `Object`), `Pickup`, `ScriptFire`, `Sphere`
 

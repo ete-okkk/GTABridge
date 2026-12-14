@@ -1512,6 +1512,56 @@ the model's components. Verified in game on 2026-12-04
   `QualityTests.HandlesFromThePreviousWorldAreStale` with a fake generation, and the log keeps
   `new=False` explicit. **Phase 10 closed.**
 
+### 5.45 Console, camera and save title (Phase 11, 11.1-11.3)
+
+- **Console (11.1).** `ConsolePresentation` (internal, `Base/ConsolePresentation.cs`) only touches
+  the console window created by `Main.EnsureConsole`: title `GTABridge <version> - GTA Vice City`,
+  a 2000-row scrollback buffer, an ASCII banner at startup and ANSI/VT colours for the timestamp,
+  level and `[Id]` plugin prefix. The file log stays plain text (the tests prove there is no
+  `\x1b` in the log or in `RecentLines`). Colour is disabled with `NO_COLOR`,
+  `GTABRIDGE_CONSOLE_STYLE=plain`, redirected output or when the console host rejects
+  `ENABLE_VIRTUAL_TERMINAL_PROCESSING`; `=color` forces the attempt. The pure tests
+  (`ConsolePresentationTests`) pin the plain format, colour stripping, switch policy and the
+  banner. **Verified in game on 2026-12-14** (`gtabridge-2026-12-14_180654.log`,
+  `mimenu test 11.1-console: PASS`): title `GTABridge 1.5.0 - GTA Vice City`, banner at the top of
+  the console buffer, console mode `0x7` (VT enabled) and a session log without ANSI sequences.
+- **Camera: FOV, aim point and weapon mode (11.2).** `CCamera::Process` (inside `CGame::Process`)
+  copies the active camera's FOV to `CDraw::SetFOV` every frame, so `Camera.FieldOfView` does not
+  only write `CCam.FOV`: it keeps a persistent override (20..150) that
+  `Gameplay.CameraFovOverride` applies to `CDraw.FOV` (0x696658) in the `GameEvents.GameProcess`
+  event, after `CGame::Process` and before rendering. The override is cleared with
+  `Camera.ResetFieldOfView()` or when `GameEvents.GameGeneration` changes (new game/load).
+  `Camera.AimPoint` reads/writes `CCamera::m_f3rdPersonCHairMultX/Y` (0xA0D91C/0xA0D924, 0..1,
+  defaults 0.53/0.40) and `ResetAimPoint()` restores them; `Camera.AimTarget` uses
+  `CCamera::UpdateAimingCoors` (0x467A8C) on `m_vecAimingTargetCoors` (+0x724).
+  `Camera.SetWeaponMode(CameraMode, minZoom, maxZoom)` / `ClearWeaponMode()` /
+  `IsFirstPersonWeaponMode` validate the weapon modes (Sniper, RocketLauncher, FirstPerson,
+  M16FirstPerson, HelicannonFirstPerson, Camera) and call `SetNewPlayerWeaponMode` (0x46B90D),
+  `ClearPlayerWeaponMode` (0x46FE51) and `Using1stPersonWeaponMode` (0x46B8E2). `CCamera` adds the
+  wrappers `AimingTargetCoors`, `PlayerWeaponMode/MinZoom/MaxZoom` (0x700/0x708/0x70A),
+  `Find3rdPersonQuickAimPitch` (0x46F7C6) and the methods above. Every out-of-range value throws
+  `GameplayException` with the fix before touching the game. **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_180654.log`, `mimenu test 11.2-camera-fov-aim: PASS`): base FOV 91.91,
+  overrides 95 and 55 applied to `CDraw.FOV`, reset to 91.91, `AimPoint` 0.60/0.45 and reset
+  0.53/0.40, `AimTarget` round-trip and mode 34 with min 3/max 12 cleared to 0.
+- **Save-slot title (11.3).** VC saves (`GTAVCsf*.b`) are a chain of `[uint32 size][data]` blocks
+  with a 4-byte additive checksum at the end; block 0 starts with a 0x30-byte UTF-16LE description
+  (24 wchar, zero padded) and the `SYSTEMTIME`. The game always writes the last mission name or
+  the GXT key `ITBEG` ("Al principio..."). `SaveFileFormat` (internal) validates the block chain
+  and checksum, reads the description and rewrites it zero-padded with a recomputed checksum.
+  `SaveGame` exposes `Title` (lazily installs a detour on `C_PcSave::SaveSlot` 0x61D8B0: after the
+  original save it patches the file with the title, recomputes the checksum and calls
+  `C_PcSave::PopulateSlotInfo` 0x61D4A0 to refresh the slot table), `SetSlotTitle(slot, title)`
+  (patches an existing save and refreshes the table), `SlotTitle`/`TryGetSlotTitle` and
+  `GetSlotPath`; slots are 0..7 and titles 1..22 printable characters. Errors (slot, empty/long/
+  control-character title, missing or corrupt file) are `GameplayException` before touching the
+  game or the disk. Pure tests (`SaveGameTests`) use synthetic saves and temp files. **Verified in
+  game on 2026-12-14** (`gtabridge-2026-12-14_180654.log`, `mimenu test 11.3-save-title: PASS`):
+  `SaveSlot` with `Title='GTABridge test'` patches the file and table, `SetSlotTitle` goes from
+  `Patched existing` to `Año Nuevo` with a valid checksum and an updated `PopulateSlotInfo`, and
+  clearing `Title` makes the game write `Al principio...` again; the throwaway slot is deleted in
+  `Cleanup`. **SDK 1.5.0, 346 tests.**
+
 ---
 ## 6. Validation
 
@@ -2723,7 +2773,12 @@ what there is and what is missing; it does not replace the signatures.
   `IsBetween`, `SetTimeScale`.
 - `Camera`: `Restore`, `RestoreJumpCut`, `BehindPlayer`, `InFrontOfPlayer`, `SetZoom`,
   `Shake`, `Fade`, `SetFadeColour`, `IsFading`, `IsPointOnScreen`, `PointAt` (point, ped,
-  car, player), `SetFixedPosition`, `SetNearClip`, `SetWidescreen`, `Position`.
+  car, player), `SetFixedPosition`, `SetNearClip`, `SetWidescreen`, `Position`, `Mode`,
+  `Target`, `FieldOfView`/`ResetFieldOfView`, `AimPoint`/`ResetAimPoint`, `AimTarget`,
+  `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`, `IsFirstPersonWeaponMode`.
+- `SaveGame`: `Title`, `SetSlotTitle(slot, title)`, `SlotTitle`, `TryGetSlotTitle`,
+  `GetSlotPath`, `SlotCount`, `MaxTitleLength`; slots 0..7, titles 1..22 characters, 0x30-byte
+  UTF-16LE description with additive checksum and refreshed `PopulateSlotInfo`.
 
 ### `Text` / `Hud` / `Stats` / `Audio` / `Fx`
 

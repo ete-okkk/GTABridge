@@ -5,6 +5,40 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ## [Unreleased]
 
+### Added
+
+- **Console presentation (11.1).** The allocated console gets the title
+  `GTABridge <version> - GTA Vice City`, a taller scrollback buffer, a console-only ASCII banner
+  and ANSI/VT colours for timestamp, level (`Trace`/`Debug`/`Info`/`Warn`/`Error`) and plugin
+  context; the log file keeps the plain lines (`ConsolePresentation`, internal). Colours fall back
+  to plain on old consoles, redirected output, `NO_COLOR` or `GTABRIDGE_CONSOLE_STYLE=plain`
+  (`=color` forces them). Verified in game with `mimenu test 11.1-console: PASS`
+  (`gtabridge-2026-12-14_180654.log`): title, banner in the console buffer, console mode `0x7`
+  (VT enabled) and a log file without escape sequences.
+- **Camera FOV, aim point and weapon mode (11.2).** `Camera.FieldOfView` /
+  `ResetFieldOfView()` apply a persistent override (20..150 degrees) to `CDraw.FOV` after
+  `CGame::Process` so the next render uses it; `Camera.AimPoint` / `ResetAimPoint()` read/write the
+  normalised screen aim point (`CCamera::m_f3rdPersonCHairMultX/Y`, 0..1, defaults
+  `0.53`/`0.40`); `Camera.AimTarget` round-trips `CCamera::UpdateAimingCoors`;
+  `Camera.SetWeaponMode` / `ClearWeaponMode` / `IsFirstPersonWeaponMode` queue and clear a player
+  weapon camera mode with validation. New `CCamera` wrappers: `AimingTargetCoors`,
+  `PlayerWeaponMode`/`MinZoom`/`MaxZoom`, `SetNewPlayerWeaponMode` (0x46B90D),
+  `ClearPlayerWeaponMode` (0x46FE51), `UpdateAimingCoors` (0x467A8C),
+  `Using1stPersonWeaponMode` (0x46B8E2) and `Find3rdPersonQuickAimPitch` (0x46F7C6). Verified in
+  game with `mimenu test 11.2-camera-fov-aim: PASS` (`gtabridge-2026-12-14_180654.log`).
+- **Save-slot titles (11.3).** `GTABridge.Gameplay.SaveGame` lets a mod write the slot description
+  instead of the game's `ITBEG` fallback ("Al principio..."): `SaveGame.Title` sets the title for
+  every save the game writes while active (lazy `C_PcSave::SaveSlot` detour patches the freshly
+  written file, recomputes the additive checksum and calls `PopulateSlotInfo`),
+  `SaveGame.SetSlotTitle(slot, title)` patches an existing save file (+ `PopulateSlotInfo`),
+  `SlotTitle`/`TryGetSlotTitle` read it back and `GetSlotPath` returns the game's path. Slots are
+  0..7, titles 1..22 printable characters, stored in the 0x30-byte UTF-16LE description of block
+  0. The pure `SaveFileFormat` helper validates the block chain and checksum and is covered by
+  temp-file tests. Verified in game with `mimenu test 11.3-save-title: PASS`
+  (`gtabridge-2026-12-14_180654.log`): SaveSlot override, existing-slot patch with accents, slot
+  table refresh and the default description restored after clearing `Title`.
+- **Version 1.5.0.** SDK version bumped to 1.5.0; 346 unit tests.
+
 ### Removed
 
 - **The internal test/demo plugins.** `VCTest`, `VCTrainer`, `VCVehicleSpawner`, `VCGameDemo`,

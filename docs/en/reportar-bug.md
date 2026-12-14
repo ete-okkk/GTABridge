@@ -77,6 +77,7 @@ WARN  [GTABridge]   skipped MyMod.MyPlugin (disabled by GTABRIDGE_DISABLE (VCTer
 | `GTABRIDGE_LOGLEVEL` | `Trace`, `Debug`, `Info`, `Warn`, `Error` | `Info` |
 | `GTABRIDGE_LOGDIR` | alternative path for the logs | `<plugins>\logs` |
 | `GTABRIDGE_CONSOLE` | `0` does not open a console window | window open |
+| `GTABRIDGE_CONSOLE_STYLE` | `plain` disables ANSI colours, `color` forces them; `NO_COLOR` also disables them | automatic |
 | `GTABRIDGE_SAFEMODE` | `1` without hooks or plugins | disabled |
 | `GTABRIDGE_DISABLE` | comma-separated list | empty |
 | `GTABRIDGE_MINIDUMP` | `0` does not write a dump | dump active |

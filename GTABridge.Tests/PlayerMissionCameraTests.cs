@@ -44,6 +44,52 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void CameraWeaponModesAndAimDefaultsArePinned()
+        {
+            Assert.Equal(7, (int)CameraMode.Sniper);
+            Assert.Equal(8, (int)CameraMode.RocketLauncher);
+            Assert.Equal(16, (int)CameraMode.FirstPerson);
+            Assert.Equal(34, (int)CameraMode.M16FirstPerson);
+            Assert.Equal(45, (int)CameraMode.HelicannonFirstPerson);
+            Assert.Equal(46, (int)CameraMode.Camera);
+
+            Assert.True(Camera.IsWeaponMode(CameraMode.Sniper));
+            Assert.True(Camera.IsWeaponMode(CameraMode.RocketLauncher));
+            Assert.True(Camera.IsWeaponMode(CameraMode.FirstPerson));
+            Assert.True(Camera.IsWeaponMode(CameraMode.M16FirstPerson));
+            Assert.True(Camera.IsWeaponMode(CameraMode.HelicannonFirstPerson));
+            Assert.True(Camera.IsWeaponMode(CameraMode.Camera));
+            Assert.False(Camera.IsWeaponMode(CameraMode.FollowPed));
+            Assert.False(Camera.IsWeaponMode(CameraMode.Fixed));
+
+            Assert.Equal(20f, Camera.MinFieldOfView);
+            Assert.Equal(150f, Camera.MaxFieldOfView);
+            Assert.Equal(0.53f, Camera.DefaultAimPointX);
+            Assert.Equal(0.40f, Camera.DefaultAimPointY);
+        }
+
+        [Fact]
+        public void CameraGuardsRejectBadValuesBeforeTouchingTheGame()
+        {
+            Assert.Throws<GameplayException>(() => Camera.FieldOfView = 19.9f);
+            Assert.Throws<GameplayException>(() => Camera.FieldOfView = 150.1f);
+            Assert.Throws<GameplayException>(() => Camera.FieldOfView = float.NaN);
+            Assert.Throws<GameplayException>(() => Camera.FieldOfView = float.PositiveInfinity);
+
+            Assert.Throws<GameplayException>(() => Camera.AimPoint = new CVector2D(-0.1f, 0.5f));
+            Assert.Throws<GameplayException>(() => Camera.AimPoint = new CVector2D(0.5f, 1.1f));
+            Assert.Throws<GameplayException>(() => Camera.AimPoint = new CVector2D(float.NaN, 0.5f));
+            Assert.Throws<GameplayException>(() => Camera.SetWeaponMode(CameraMode.FollowPed));
+            Assert.Throws<GameplayException>(() => Camera.SetWeaponMode((CameraMode)999));
+
+            // The pure validators accept the boundary values.
+            Camera.ValidateFieldOfView(20f, "test");
+            Camera.ValidateFieldOfView(150f, "test");
+            Camera.ValidateAimPoint(0f, 0f, "test");
+            Camera.ValidateAimPoint(1f, 1f, "test");
+        }
+
+        [Fact]
         public void UnboundPlayerStaysInert()
         {
             // A default handle has no game behind it: the new getters must short-circuit on

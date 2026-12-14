@@ -12,6 +12,23 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
+- **Phase 11 started (2026-12-14): 11.1 console, 11.2 camera and 11.3 save title verified in
+  game; SDK 1.5.0, 346 tests.** `mimenu test 11.1-console: PASS` and
+  `mimenu test 11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`), `mimenu test
+  11.2-camera-fov-aim: PASS` (`gtabridge-2026-12-14_180654.log`). The allocated console gets a
+  GTABridge title, an ASCII banner, taller scrollback and ANSI/VT colours (levels, timestamp and
+  `[Id]` context) with plain fallback (`GTABRIDGE_CONSOLE_STYLE=plain|color`, `NO_COLOR`,
+  redirected output or no VT); the log file stays plain. `Camera.FieldOfView`/`ResetFieldOfView`
+  rewrites `CDraw.FOV` after `CGame::Process` (range 20..150), `Camera.AimPoint`/`ResetAimPoint`
+  wraps `CCamera.ThirdPersonChairMultX/Y` (0..1, defaults 0.53/0.40), `Camera.AimTarget` wraps
+  `UpdateAimingCoors`, and `Camera.SetWeaponMode`/`ClearWeaponMode`/`IsFirstPersonWeaponMode` are
+  backed by new `CCamera` wrappers (`AimingTargetCoors`, `PlayerWeaponMode*` at 0x700/0x708/0x70A,
+  `SetNewPlayerWeaponMode`, `ClearPlayerWeaponMode`, `UpdateAimingCoors`,
+  `Using1stPersonWeaponMode`, `Find3rdPersonQuickAimPitch`). `SaveGame` adds `Title` (lazy
+  `C_PcSave::SaveSlot` detour that patches the title, zero padding and additive checksum and calls
+  `PopulateSlotInfo`), `SetSlotTitle`, `SlotTitle`/`TryGetSlotTitle`, `GetSlotPath` and the pure
+  `SaveFileFormat` reader/patcher (0x30-byte UTF-16LE description, 22 chars max, 0..7 slots). See
+  §5.45 of `docs/gameplay-implementacion.md`.
 - **Phase 10 closed (2026-12-14).** **10.1, common entity model and queries, implemented:**
   `Entity`/`EntityKind` (`Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`,
   `AsPed/AsCar/AsObject`), `World.TryGetPed/Car/Object`, `TryGetEntity`,

@@ -260,6 +260,9 @@ namespace GTABridge
             {
                 // No usable standard handle: keep whatever Console already has.
             }
+
+            // Title, ASCII banner and ANSI colours (console only; the log file stays plain).
+            ConsolePresentation.Configure();
         }
 
         /// <summary>Appends one line to the startup trace; never throws.</summary>

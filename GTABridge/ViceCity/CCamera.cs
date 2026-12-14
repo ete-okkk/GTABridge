@@ -40,6 +40,8 @@ namespace GTABridge.ViceCity
         private const int m_fOrientationOffset = 0x160;
         private const int m_fPlayerExhaustionOffset = 0x168;
         private const int m_asCamsOffset = 0x188;   // CCam[3]
+        private const int m_PlayerWeaponModeOffset = 0x700;       // tQueuedMode (0xC)
+        private const int m_vecAimingTargetCoorsOffset = 0x724;   // CVector
         private const int m_bFadingOffset = 0x86B;
         private const int m_bMusicFadingOffset = 0x86C;
         private const int m_fFLOATingFadeOffset = 0x910;
@@ -71,6 +73,11 @@ namespace GTABridge.ViceCity
         private const int GetGameCamPositionAddr = 0x46F730;
         private const int GetScreenFadeStatusAddr = 0x46F737;
         private const int GetFadingAddr = 0x46F777;
+        private const int SetNewPlayerWeaponModeAddr = 0x46B90D;
+        private const int ClearPlayerWeaponModeAddr = 0x46FE51;
+        private const int UpdateAimingCoorsAddr = 0x467A8C;
+        private const int Using1stPersonWeaponModeAddr = 0x46B8E2;
+        private const int Find3rdPersonQuickAimPitchAddr = 0x46F7C6;
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
@@ -89,6 +96,12 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisBoolFn(IntPtr _this);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _SetNewPlayerWeaponModeFn(IntPtr _this, short mode, short minZoom, short maxZoom);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _UpdateAimingCoorsFn(IntPtr _this, ref CVector target);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate float _ThisFloatFn(IntPtr _this);
 
         private static readonly _ThisVoidFn _Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
         private static readonly _ThisVoidFn _Process = Memory.CallFunction<_ThisVoidFn>(ProcessAddr);
@@ -104,6 +117,16 @@ namespace GTABridge.ViceCity
         private static readonly _GetGameCamPositionFn _GetGameCamPosition = Memory.CallFunction<_GetGameCamPositionFn>(GetGameCamPositionAddr);
         private static readonly _ThisBoolFn _GetScreenFadeStatus = Memory.CallFunction<_ThisBoolFn>(GetScreenFadeStatusAddr);
         private static readonly _ThisBoolFn _GetFading = Memory.CallFunction<_ThisBoolFn>(GetFadingAddr);
+        private static readonly _SetNewPlayerWeaponModeFn _SetNewPlayerWeaponMode =
+            Memory.CallFunction<_SetNewPlayerWeaponModeFn>(SetNewPlayerWeaponModeAddr);
+        private static readonly _ThisVoidFn _ClearPlayerWeaponMode =
+            Memory.CallFunction<_ThisVoidFn>(ClearPlayerWeaponModeAddr);
+        private static readonly _UpdateAimingCoorsFn _UpdateAimingCoors =
+            Memory.CallFunction<_UpdateAimingCoorsFn>(UpdateAimingCoorsAddr);
+        private static readonly _ThisBoolFn _Using1stPersonWeaponMode =
+            Memory.CallFunction<_ThisBoolFn>(Using1stPersonWeaponModeAddr);
+        private static readonly _ThisFloatFn _Find3rdPersonQuickAimPitch =
+            Memory.CallFunction<_ThisFloatFn>(Find3rdPersonQuickAimPitchAddr);
 
         // --- Field properties ---
 
@@ -233,6 +256,42 @@ namespace GTABridge.ViceCity
             set => Memory.WriteFloat(BaseAddress + m_fPedZoomValueSmoothOffset, value);
         }
 
+        /// <summary>Queued player weapon camera mode (<c>m_PlayerWeaponMode.Mode</c>, 0x700).</summary>
+        public short PlayerWeaponMode
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadInt16(BaseAddress + m_PlayerWeaponModeOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt16(BaseAddress + m_PlayerWeaponModeOffset, value);
+        }
+
+        /// <summary>Minimum zoom of the queued player weapon mode (<c>m_PlayerWeaponMode.MinZoom</c>, 0x708).</summary>
+        public short PlayerWeaponModeMinZoom
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadInt16(BaseAddress + m_PlayerWeaponModeOffset + 0x8);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt16(BaseAddress + m_PlayerWeaponModeOffset + 0x8, value);
+        }
+
+        /// <summary>Maximum zoom of the queued player weapon mode (<c>m_PlayerWeaponMode.MaxZoom</c>, 0x70A).</summary>
+        public short PlayerWeaponModeMaxZoom
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadInt16(BaseAddress + m_PlayerWeaponModeOffset + 0xA);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt16(BaseAddress + m_PlayerWeaponModeOffset + 0xA, value);
+        }
+
+        /// <summary>Aiming target coordinates used by the weapon/camera aiming code (<c>m_vecAimingTargetCoors</c>, 0x724).</summary>
+        public CVector AimingTargetCoors
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadVector(BaseAddress + m_vecAimingTargetCoorsOffset);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteVector(BaseAddress + m_vecAimingTargetCoorsOffset, value);
+        }
+
         /// <summary>Gets the active CCam instance.</summary>
         public CCam ActiveCam
         {
@@ -342,5 +401,21 @@ namespace GTABridge.ViceCity
 
         /// <summary>Returns true if a fade is in progress.</summary>
         public bool GetFading() => _GetFading((IntPtr)BaseAddress);
+
+        /// <summary><c>CCamera::SetNewPlayerWeaponMode</c> — 0x46B90D. Sets the queued weapon camera mode and its zoom range.</summary>
+        public void SetNewPlayerWeaponMode(short mode, short minZoom, short maxZoom)
+            => _SetNewPlayerWeaponMode((IntPtr)BaseAddress, mode, minZoom, maxZoom);
+
+        /// <summary><c>CCamera::ClearPlayerWeaponMode</c> — 0x46FE51. Returns the camera to the normal player mode.</summary>
+        public void ClearPlayerWeaponMode() => _ClearPlayerWeaponMode((IntPtr)BaseAddress);
+
+        /// <summary><c>CCamera::UpdateAimingCoors</c> — 0x467A8C. Stores the aim target (<c>m_vecAimingTargetCoors</c>).</summary>
+        public void UpdateAimingCoors(CVector target) => _UpdateAimingCoors((IntPtr)BaseAddress, ref target);
+
+        /// <summary><c>CCamera::Using1stPersonWeaponMode</c> — 0x46B8E2.</summary>
+        public bool Using1stPersonWeaponMode() => _Using1stPersonWeaponMode((IntPtr)BaseAddress);
+
+        /// <summary><c>CCamera::Find3rdPersonQuickAimPitch</c> — 0x46F7C6.</summary>
+        public float Find3rdPersonQuickAimPitch() => _Find3rdPersonQuickAimPitch((IntPtr)BaseAddress);
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
@@ -273,6 +274,200 @@ namespace GTABridge.Gameplay
             {
                 GameplayRuntime.EnsureGameThread();
                 return CCamera.TheCamera.GetGameCamPosition();
+            }
+        }
+
+        /// <summary>Lowest field of view accepted by <see cref="FieldOfView"/> (degrees).</summary>
+        public const float MinFieldOfView = 20f;
+
+        /// <summary>Highest field of view accepted by <see cref="FieldOfView"/> (degrees).</summary>
+        public const float MaxFieldOfView = 150f;
+
+        /// <summary>Default horizontal multiplier used to reset <see cref="AimPoint"/> X.</summary>
+        public const float DefaultAimPointX = 0.53f;
+
+        /// <summary>Default vertical multiplier used to reset <see cref="AimPoint"/> Y.</summary>
+        public const float DefaultAimPointY = 0.40f;
+
+        /// <summary>
+        /// Field of view in degrees applied every frame to the rendered camera through
+        /// <see cref="CDraw.FOV"/> after <c>CGame::Process</c> (the game overwrites it from the
+        /// active camera in <c>CCamera::Process</c>). The value stays across camera modes and
+        /// transitions until <see cref="ResetFieldOfView"/> or a new game / loaded save.
+        /// Reading it returns the override when active, otherwise the engine's current
+        /// <see cref="CDraw.FOV"/>.
+        ///
+        /// <para>
+        /// Valid range is <see cref="MinFieldOfView"/>..<see cref="MaxFieldOfView"/>; anything
+        /// else throws <see cref="GameplayException"/> before touching the game.
+        /// </para>
+        /// </summary>
+        public static float FieldOfView
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                float over;
+                if (CameraFovOverride.TryGet(out over))
+                    return over;
+                return CDraw.FOV;
+            }
+            set
+            {
+                ValidateFieldOfView(value, "Camera.FieldOfView");
+                GameplayRuntime.EnsureGameThread();
+                CameraFovOverride.Set(value);
+            }
+        }
+
+        /// <summary>Drops the FOV override and returns to the engine's camera FOV (default 70).</summary>
+        public static void ResetFieldOfView()
+        {
+            GameplayRuntime.EnsureGameThread();
+            CameraFovOverride.Clear();
+        }
+
+        /// <summary>
+        /// Normalised screen aim point (<c>CCamera::m_f3rdPersonCHairMultX/Y</c>,
+        /// 0xA0D91C/0xA0D924). X and Y are fractions of the screen in 0..1; the engine defaults
+        /// are 0.53 and 0.40 and <c>CCamera::Init</c> resets them on a new game or a load.
+        /// Changing them moves the third-person aiming origin used by
+        /// <c>Find3rdPersonCamTargetVector</c>, quick aim and the HUD crosshair.
+        /// </summary>
+        public static CVector2D AimPoint
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return new CVector2D(CCamera.ThirdPersonChairMultX, CCamera.ThirdPersonChairMultY);
+            }
+            set
+            {
+                ValidateAimPoint(value.X, value.Y, "Camera.AimPoint");
+                GameplayRuntime.EnsureGameThread();
+                CCamera.ThirdPersonChairMultX = value.X;
+                CCamera.ThirdPersonChairMultY = value.Y;
+            }
+        }
+
+        /// <summary>Restores <see cref="AimPoint"/> to the engine defaults (0.53, 0.40).</summary>
+        public static void ResetAimPoint()
+        {
+            GameplayRuntime.EnsureGameThread();
+            CCamera.ThirdPersonChairMultX = DefaultAimPointX;
+            CCamera.ThirdPersonChairMultY = DefaultAimPointY;
+        }
+
+        /// <summary>
+        /// Aim target coordinates (<c>CCamera::m_vecAimingTargetCoors</c>, 0x724) updated through
+        /// <c>CCamera::UpdateAimingCoors</c> (0x467A8C).
+        /// </summary>
+        public static CVector AimTarget
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return CCamera.TheCamera.AimingTargetCoors;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                CCamera.TheCamera.UpdateAimingCoors(value);
+            }
+        }
+
+        /// <summary>
+        /// Queues a player weapon camera mode through <c>CCamera::SetNewPlayerWeaponMode</c>
+        /// (0x46B90D). Only the weapon modes of <see cref="CameraMode"/> are accepted:
+        /// <see cref="CameraMode.Sniper"/>, <see cref="CameraMode.RocketLauncher"/>,
+        /// <see cref="CameraMode.FirstPerson"/>, <see cref="CameraMode.M16FirstPerson"/>,
+        /// <see cref="CameraMode.HelicannonFirstPerson"/> and <see cref="CameraMode.Camera"/>.
+        /// Call <see cref="ClearWeaponMode"/> (or <see cref="Restore"/>) to return to normal.
+        /// </summary>
+        public static void SetWeaponMode(CameraMode mode, short minZoom = 0, short maxZoom = 0)
+        {
+            if (!IsWeaponMode(mode))
+            {
+                throw new GameplayException(string.Format(
+                    "Camera.SetWeaponMode: mode {0} is not a weapon camera mode.\n" +
+                    "        Use Sniper(7), RocketLauncher(8), FirstPerson(16), M16FirstPerson(34),\n" +
+                    "        HelicannonFirstPerson(45) or Camera(46); call ClearWeaponMode() when done.",
+                    (int)mode));
+            }
+
+            GameplayRuntime.EnsureGameThread();
+            ApplyWeaponMode(mode, minZoom, maxZoom);
+        }
+
+        // Kept out of line so the guard above can throw outside the game without the JIT
+        // touching CCamera's static delegates (which point at game addresses).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyWeaponMode(CameraMode mode, short minZoom, short maxZoom)
+        {
+            CCamera.TheCamera.SetNewPlayerWeaponMode((short)mode, minZoom, maxZoom);
+        }
+
+        /// <summary>Clears the queued player weapon camera mode (<c>CCamera::ClearPlayerWeaponMode</c>, 0x46FE51).</summary>
+        public static void ClearWeaponMode()
+        {
+            GameplayRuntime.EnsureGameThread();
+            ClearWeaponModeNative();
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ClearWeaponModeNative()
+        {
+            CCamera.TheCamera.ClearPlayerWeaponMode();
+        }
+
+        /// <summary>True when the engine is in a first-person weapon camera mode.</summary>
+        public static bool IsFirstPersonWeaponMode
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return IsFirstPersonWeaponModeNative();
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool IsFirstPersonWeaponModeNative()
+        {
+            return CCamera.TheCamera.Using1stPersonWeaponMode();
+        }
+
+        /// <summary>True for the <see cref="CameraMode"/> values accepted by <see cref="SetWeaponMode"/>.</summary>
+        public static bool IsWeaponMode(CameraMode mode)
+        {
+            return mode == CameraMode.Sniper
+                || mode == CameraMode.RocketLauncher
+                || mode == CameraMode.FirstPerson
+                || mode == CameraMode.M16FirstPerson
+                || mode == CameraMode.HelicannonFirstPerson
+                || mode == CameraMode.Camera;
+        }
+
+        internal static void ValidateFieldOfView(float value, string operation)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value) ||
+                value < MinFieldOfView || value > MaxFieldOfView)
+            {
+                throw new GameplayException(string.Format(
+                    "{0}: {1} is outside {2}..{3} degrees.\n" +
+                    "        Use a value in that range (the engine default is 70) and call ResetFieldOfView() when done.",
+                    operation, value, MinFieldOfView, MaxFieldOfView));
+            }
+        }
+
+        internal static void ValidateAimPoint(float x, float y, string operation)
+        {
+            if (float.IsNaN(x) || float.IsInfinity(x) || x < 0f || x > 1f ||
+                float.IsNaN(y) || float.IsInfinity(y) || y < 0f || y > 1f)
+            {
+                throw new GameplayException(string.Format(
+                    "{0}: ({1}, {2}) is outside 0..1.\n" +
+                    "        X and Y are fractions of the screen; call ResetAimPoint() for the defaults (0.53, 0.40).",
+                    operation, x, y));
             }
         }
     }

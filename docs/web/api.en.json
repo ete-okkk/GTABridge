@@ -1,5 +1,5 @@
 {
- "count": 470,
+ "count": 471,
  "types": [
   {
    "id": "_CMatrix",
@@ -4113,8 +4113,30 @@
    "summary": "Camera commands. The script camera is a temporary override; call when the set piece ends or the player loses control forever.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Camera.cs",
-   "line": 10,
+   "line": 11,
    "members": [
+    {
+     "kind": "property",
+     "name": "AimPoint",
+     "type": "CVector2D",
+     "accessors": "get; set;",
+     "sig": "public static CVector2D AimPoint { get; set; }",
+     "isStatic": true,
+     "summary": "Normalised screen aim point ( CCamera::m_f3rdPersonCHairMultX/Y , 0xA0D91C/0xA0D924). X and Y are fractions of the screen in 0..1; the engine defaults are 0.53 and 0.40 and CCamera::Init resets them on a new game or a load. Changing them moves the third-person aiming origin used by Find3rdPersonCamTargetVector , quick aim and the HUD crosshair.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "AimTarget",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public static CVector AimTarget { get; set; }",
+     "isStatic": true,
+     "summary": "Aim target coordinates ( CCamera::m_vecAimingTargetCoors , 0x724) updated through CCamera::UpdateAimingCoors (0x467A8C).",
+     "valueDoc": "",
+     "note": ""
+    },
     {
      "kind": "method",
      "name": "BehindPlayer",
@@ -4124,6 +4146,41 @@
      "isStatic": true,
      "summary": "Puts the camera behind the player.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ClearWeaponMode",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ClearWeaponMode()",
+     "isStatic": true,
+     "summary": "Clears the queued player weapon camera mode ( CCamera::ClearPlayerWeaponMode , 0x46FE51).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultAimPointX",
+     "type": "float",
+     "init": "0.53f",
+     "sig": "public const float DefaultAimPointX = 0.53f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Default horizontal multiplier used to reset X.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "DefaultAimPointY",
+     "type": "float",
+     "init": "0.40f",
+     "sig": "public const float DefaultAimPointY = 0.40f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Default vertical multiplier used to reset Y.",
      "note": ""
     },
     {
@@ -4174,6 +4231,17 @@
      "isStatic": true,
      "summary": "Fades the screen in or out.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "FieldOfView",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float FieldOfView { get; set; }",
+     "isStatic": true,
+     "summary": "Field of view in degrees applied every frame to the rendered camera through after CGame::Process (the game overwrites it from the active camera in CCamera::Process ). The value stays across camera modes and transitions until or a new game / loaded save. Reading it returns the override when active, otherwise the engine's current . Valid range is .. ; anything else throws before touching the game.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -4228,6 +4296,17 @@
      "sig": "public static bool IsFading { get; }",
      "isStatic": true,
      "summary": "True while a fade is in progress.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsFirstPersonWeaponMode",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsFirstPersonWeaponMode { get; }",
+     "isStatic": true,
+     "summary": "True when the engine is in a first-person weapon camera mode.",
      "valueDoc": "",
      "note": ""
     },
@@ -4294,6 +4373,25 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "IsWeaponMode",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "mode",
+       "type": "CameraMode",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool IsWeaponMode(CameraMode mode)",
+     "isStatic": true,
+     "summary": "True for the values accepted by .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "IsWidescreen",
      "type": "bool",
@@ -4302,6 +4400,30 @@
      "isStatic": true,
      "summary": "True when the engine is rendering the widescreen (cinematic) mode ( CCamera::m_bWideScreenOn ). CLEO's IS_CAMERA_IN_WIDESCREEN_MODE .",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxFieldOfView",
+     "type": "float",
+     "init": "150f",
+     "sig": "public const float MaxFieldOfView = 150f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Highest field of view accepted by (degrees).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MinFieldOfView",
+     "type": "float",
+     "init": "20f",
+     "sig": "public const float MinFieldOfView = 20f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Lowest field of view accepted by (degrees).",
      "note": ""
     },
     {
@@ -4702,6 +4824,28 @@
     },
     {
      "kind": "method",
+     "name": "ResetAimPoint",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ResetAimPoint()",
+     "isStatic": true,
+     "summary": "Restores to the engine defaults (0.53, 0.40).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ResetFieldOfView",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ResetFieldOfView()",
+     "isStatic": true,
+     "summary": "Drops the FOV override and returns to the engine's camera FOV (default 70).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Restore",
      "returns": "void",
      "params": [],
@@ -4950,6 +5094,39 @@
      "sig": "public static void SetNearClip(float distance)",
      "isStatic": true,
      "summary": "Near clipping plane of the script camera.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetWeaponMode",
+     "returns": "void",
+     "params": [
+      {
+       "name": "mode",
+       "type": "CameraMode",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      },
+      {
+       "name": "minZoom",
+       "type": "short",
+       "mods": [],
+       "summary": "Min zoom.",
+       "auto": true
+      },
+      {
+       "name": "maxZoom",
+       "type": "short",
+       "mods": [],
+       "summary": "Max zoom.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetWeaponMode(CameraMode mode, short minZoom = 0, short maxZoom = 0)",
+     "isStatic": true,
+     "summary": "Queues a player weapon camera mode through CCamera::SetNewPlayerWeaponMode (0x46B90D). Only the weapon modes of are accepted: , , , , and . Call (or ) to return to normal.",
      "returnsDoc": "",
      "note": ""
     },
@@ -14023,6 +14200,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "AimingTargetCoors",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector AimingTargetCoors { get; set; }",
+     "isStatic": false,
+     "summary": "Aiming target coordinates used by the weapon/camera aiming code ( m_vecAimingTargetCoors , 0x724).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "CamShake",
      "returns": "void",
@@ -14126,6 +14314,17 @@
     },
     {
      "kind": "method",
+     "name": "ClearPlayerWeaponMode",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ClearPlayerWeaponMode()",
+     "isStatic": false,
+     "summary": "CCamera::ClearPlayerWeaponMode — 0x46FE51. Returns the camera to the normal player mode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Fade",
      "returns": "void",
      "params": [
@@ -14179,6 +14378,17 @@
      "isStatic": false,
      "summary": "Fade direction (-1 = fade to black, 1 = from black).",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Find3rdPersonQuickAimPitch",
+     "returns": "float",
+     "params": [],
+     "sig": "public float Find3rdPersonQuickAimPitch()",
+     "isStatic": false,
+     "summary": "CCamera::Find3rdPersonQuickAimPitch — 0x46F7C6.",
+     "returnsDoc": "",
      "note": ""
     },
     {
@@ -14358,6 +14568,39 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "PlayerWeaponMode",
+     "type": "short",
+     "accessors": "get; set;",
+     "sig": "public short PlayerWeaponMode { get; set; }",
+     "isStatic": false,
+     "summary": "Queued player weapon camera mode ( m_PlayerWeaponMode.Mode , 0x700).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PlayerWeaponModeMaxZoom",
+     "type": "short",
+     "accessors": "get; set;",
+     "sig": "public short PlayerWeaponModeMaxZoom { get; set; }",
+     "isStatic": false,
+     "summary": "Maximum zoom of the queued player weapon mode ( m_PlayerWeaponMode.MaxZoom , 0x70A).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PlayerWeaponModeMinZoom",
+     "type": "short",
+     "accessors": "get; set;",
+     "sig": "public short PlayerWeaponModeMinZoom { get; set; }",
+     "isStatic": false,
+     "summary": "Minimum zoom of the queued player weapon mode ( m_PlayerWeaponMode.MinZoom , 0x708).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "Process",
      "returns": "void",
@@ -14475,6 +14718,39 @@
     },
     {
      "kind": "method",
+     "name": "SetNewPlayerWeaponMode",
+     "returns": "void",
+     "params": [
+      {
+       "name": "mode",
+       "type": "short",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      },
+      {
+       "name": "minZoom",
+       "type": "short",
+       "mods": [],
+       "summary": "Min zoom.",
+       "auto": true
+      },
+      {
+       "name": "maxZoom",
+       "type": "short",
+       "mods": [],
+       "summary": "Max zoom.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetNewPlayerWeaponMode(short mode, short minZoom, short maxZoom)",
+     "isStatic": false,
+     "summary": "CCamera::SetNewPlayerWeaponMode — 0x46B90D. Sets the queued weapon camera mode and its zoom range.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetWideScreenOff",
      "returns": "void",
      "params": [],
@@ -14533,6 +14809,25 @@
      "auto": true
     },
     {
+     "kind": "method",
+     "name": "UpdateAimingCoors",
+     "returns": "void",
+     "params": [
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      }
+     ],
+     "sig": "public void UpdateAimingCoors(CVector target)",
+     "isStatic": false,
+     "summary": "CCamera::UpdateAimingCoors — 0x467A8C. Stores the aim target ( m_vecAimingTargetCoors ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "UseMouse3rdPerson",
      "type": "bool",
@@ -14543,6 +14838,17 @@
      "valueDoc": "",
      "note": "--- Static fields ---",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Using1stPersonWeaponMode",
+     "returns": "bool",
+     "params": [],
+     "sig": "public bool Using1stPersonWeaponMode()",
+     "isStatic": false,
+     "summary": "CCamera::Using1stPersonWeaponMode — 0x46B8E2.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -79157,9 +79463,9 @@
    "ns": "GTABridge",
    "base": null,
    "summary": "File logging, breadcrumbs and crash dumps for the SDK and for plugins. Why this exists: the SDK runs inside a 2003 game process addressed by hardcoded absolute addresses. When something goes wrong the process usually dies with a native access violation (0xC0000005), and in .NET 4 a corrupted-state exception can not be caught by try/catch : there is no stack trace, no message and no witness. Without a log written to disk (with the last actions recorded as breadcrumbs) every bug report is \"it crashed\" and nothing can be investigated. Everything here is optional and fail-safe: it never throws into the game, never blocks and does nothing at all when disabled.",
-   "remarks": "Environment switches (read once, at ): GTABRIDGE_LOG=0 No log file (console only). GTABRIDGE_LOGLEVEL=Trace|Debug|Info|Warn|Error Minimum level written. Default Info . GTABRIDGE_LOGDIR=&lt;path&gt; Where the log lives. Default &lt;plugins&gt;\\logs . GTABRIDGE_CONSOLE=0 Do not allocate a console window. GTABRIDGE_SAFEMODE=1 Load the SDK but install no hooks and no plugins (bisection). GTABRIDGE_DISABLE=Id1,Id2 Skip those plugins without deleting files (bisection). GTABRIDGE_MINIDUMP=0 Do not write a crash dump on a native exception.",
+   "remarks": "Environment switches (read once, at ): GTABRIDGE_LOG=0 No log file (console only). GTABRIDGE_LOGLEVEL=Trace|Debug|Info|Warn|Error Minimum level written. Default Info . GTABRIDGE_LOGDIR=&lt;path&gt; Where the log lives. Default &lt;plugins&gt;\\logs . GTABRIDGE_CONSOLE=0 Do not allocate a console window. GTABRIDGE_CONSOLE_STYLE=plain|color Console presentation: plain disables the ANSI colours, color forces them; default is automatic. NO_COLOR also disables them. GTABRIDGE_SAFEMODE=1 Load the SDK but install no hooks and no plugins (bisection). GTABRIDGE_DISABLE=Id1,Id2 Skip those plugins without deleting files (bisection). GTABRIDGE_MINIDUMP=0 Do not write a crash dump on a native exception.",
    "file": "GTABridge/Base/Diagnostics.cs",
-   "line": 51,
+   "line": 52,
    "members": [
     {
      "kind": "property",
@@ -151795,6 +152101,149 @@
    "auto": true
   },
   {
+   "id": "SaveGame",
+   "name": "SaveGame",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Save-slot title support for Vice City PC saves. The game always derives a new save's description from the last passed mission or the GXT key ITBEG (\"Al principio...\"). This helper can: set : while non-empty, every save written through C_PcSave::SaveSlot (0x61D8B0, the pause-menu save path) is patched afterwards with that title and the slot info is refreshed; patch an existing slot from disk with (title + padded description + checksum + PopulateSlotInfo ); read it back with / . Slots are 0-based (0 = GTAVCsf1.b .. 7 = GTAVCsf8.b ), matching the engine's slot index. Titles are 1..22 printable characters; Vice City stores them as a 0x30-byte UTF-16LE description with zero padding.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/SaveGame.cs",
+   "line": 28,
+   "members": [
+    {
+     "kind": "method",
+     "name": "GetSlotPath",
+     "returns": "string",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string GetSlotPath(int slot)",
+     "isStatic": true,
+     "summary": "Path of 's save file as the game builds it.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxTitleLength",
+     "type": "int MaxTitleLength = SaveFileFormat.",
+     "init": "SaveFileFormat.MaxTitleLength",
+     "sig": "public const int MaxTitleLength = SaveFileFormat.MaxTitleLength;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Maximum slot title length in characters (1..22).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetSlotTitle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "title",
+       "type": "string",
+       "mods": [],
+       "summary": "Title.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetSlotTitle(int slot, string title)",
+     "isStatic": true,
+     "summary": "Patches the description of an existing save file on disk, recomputes its checksum and refreshes the pause-menu slot info ( C_PcSave::PopulateSlotInfo , 0x61D4A0). Titles are 1..22 printable characters. The file must be a valid Vice City save.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "SlotCount",
+     "type": "int",
+     "init": "8",
+     "sig": "public const int SlotCount = 8;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Number of save slots (0..7).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SlotTitle",
+     "returns": "string",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string SlotTitle(int slot)",
+     "isStatic": true,
+     "summary": "Reads the title of (0..7) from its save file, or returns null when that slot has no file. Throws when the file exists but is corrupt or not a Vice City save.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Title",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public static string Title { get; set; }",
+     "isStatic": true,
+     "summary": "Title applied to every save the game writes while set (through C_PcSave::SaveSlot ). null or empty restores the game's own description. Setting the first non-empty title installs the SaveSlot hook lazily.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TryGetSlotTitle",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "title",
+       "type": "string",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Title.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetSlotTitle(int slot, out string title)",
+     "isStatic": true,
+     "summary": "Non-throwing variant of : false when the slot has no save file. An invalid slot still throws; a corrupt file throws on purpose (see ).",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Script",
    "name": "Script",
    "kind": "class",
@@ -177861,23 +178310,23 @@
  "lang": "en",
  "translation": {
   "types": {
-   "total": 470,
+   "total": 471,
    "hand": 0,
-   "translated": 423,
+   "translated": 424,
    "auto": 47,
    "missing": 0
   },
   "members": {
-   "total": 9520,
+   "total": 9549,
    "hand": 0,
-   "translated": 6222,
+   "translated": 6251,
    "auto": 3298,
    "missing": 0
   },
   "params": {
-   "total": 5128,
+   "total": 5142,
    "translated": 1552,
-   "auto": 3576,
+   "auto": 3590,
    "missing": 0
   },
   "returns": {

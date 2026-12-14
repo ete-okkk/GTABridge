@@ -16,8 +16,11 @@
 > commands (637 wrappers + 173 `CoveredBy`) and 18 excluded with a reason, with the 14 families
 > exercised on foot and with a car.
 >
-> **Next (2026-12-14):** **Phase 9 and Phase 10 are closed in game**; the remaining backlog is
-> publication and maintenance (`TASKS.md` §5). The detailed backlog, with completed work struck
+> **Next (2026-12-14):** **Phase 9 and Phase 10 are closed in game**; **Phase 11 has 11.1 console,
+> 11.2 camera FOV/aim and 11.3 save title verified in game** (`mimenu test 11.1-console`,
+> `11.2-camera-fov-aim` and `11.3-save-title: PASS`), with 11.4 generic combat helpers and 11.5 the
+> experimental drive-by probe still planned. The remaining backlog also includes publication and
+> maintenance (`TASKS.md` §5). The detailed backlog, with completed work struck
 > through and the current phase between the closed and the future ones, is in
 > [`TASKS.md`](TASKS.md).
 > The **Sanny → GTABridge migration guide** was published on 2026-12-05
@@ -910,6 +913,35 @@ PASS`, every old handle rejected after a load). **Phase 10 is closed. 330 tests.
 **Out of scope:** reimplementing AI, pathfinding or physics; third-party assets; GTA III/SA;
 exposing raw memory as an easy API. **Effort:** 4–8 weeks continuous, prioritized by the reference
 mods; it is a catalog, not a single milestone.
+
+### 2.11 Phase 11 - Console, camera and save title (11.1-11.3 closed 2026-12-14)
+
+The first three follow-up tasks are closed in game; 11.4 (generic combat/projectile/crosshair
+helpers) and 11.5 (experimental drive-by/CarTurret probe, not a native mechanic and not shipped in
+the SDK release) remain planned. The detailed entries are in `TASKS.md` §0 and
+`docs/gameplay-implementacion.md` §5.45.
+
+- **11.1 Console.** The allocated console has a GTABridge title, taller scrollback, an ASCII
+  banner and ANSI/VT colours for timestamp, level and plugin context, with fallback to plain
+  (`NO_COLOR`, `GTABRIDGE_CONSOLE_STYLE=plain|color`, redirected output, missing VT); the file log
+  stays plain. Verified with `mimenu test 11.1-console: PASS`
+  (`gtabridge-2026-12-14_180654.log`: title `GTABridge 1.5.0 - GTA Vice City`, banner at the top
+  of the console buffer, console mode `0x7`, no escape sequences in the log).
+- **11.2 Camera FOV, aim point and weapon mode.** `Camera.FieldOfView`/`ResetFieldOfView`
+  (20..150, applied to `CDraw.FOV` after `CGame::Process`), `Camera.AimPoint`/`ResetAimPoint`
+  (`CCamera.ThirdPersonChairMultX/Y`, 0..1, defaults 0.53/0.40), `Camera.AimTarget`
+  (`UpdateAimingCoors`) and `Camera.SetWeaponMode`/`ClearWeaponMode`/`IsFirstPersonWeaponMode`,
+  plus the `CCamera` wrappers and validation tests. Verified with
+  `mimenu test 11.2-camera-fov-aim: PASS` (`gtabridge-2026-12-14_180654.log`: FOV 95/55/reset,
+  aim point 0.60,0.45/reset, aim target round-trip and queued mode 34 with min 3/max 12 cleared
+  to 0).
+- **11.3 Save-slot title.** `SaveGame.Title` (lazy `C_PcSave::SaveSlot` detour that patches the
+  saved file title, zero padding and additive checksum and refreshes `PopulateSlotInfo`),
+  `SetSlotTitle`, `SlotTitle`/`TryGetSlotTitle`, `GetSlotPath`, and the pure `SaveFileFormat`
+  reader/patcher (slots 0..7, 1..22 printable chars, 0x30-byte UTF-16LE description). Verified with
+  `mimenu test 11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`: SaveSlot override,
+  existing-slot patch incl. accents, slot table refreshed and the default "Al principio..."
+  restored after clearing `Title`). **346 tests; SDK 1.5.0.**
 
 ---
 

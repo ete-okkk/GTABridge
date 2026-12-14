@@ -96,6 +96,7 @@ Useful environment variables (all optional):
 | `GTABRIDGE_LOGLEVEL=Debug` | More detail in the log (`Trace`/`Debug`/`Info`/`Warn`/`Error`). |
 | `GTABRIDGE_LOG=0` | Does not write the log to a file. |
 | `GTABRIDGE_CONSOLE=0` | Does not open the console. |
+| `GTABRIDGE_CONSOLE_STYLE=plain\|color` | Console presentation: `plain` without ANSI colours, `color` forces them; `NO_COLOR` also disables them. |
 | `GTABRIDGE_SAFEMODE=1` | Installs no hooks and loads no plugins. |
 | `GTABRIDGE_DISABLE=Id1,Id2` | Skips those plugins (by `[PluginInfo(Id=...)]` or class name). |
 | `GTABRIDGE_MINIDUMP=0` | Does not generate minidumps. |
