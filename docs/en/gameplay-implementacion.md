@@ -1284,6 +1284,37 @@ the model's components. Verified in game on 2026-12-04
   (`mimenu` *Population*) are still missing. In `gtabridge-2026-12-13_152735.log` the suppression
   only lasted 50 s (15:37:04-15:37:54), so it does not count as the 5 minutes.
 
+### 5.39 Ped readable state: the flags have no opcode back
+
+- **Problem:** Vice City has no `IS_CHAR_FROZEN`, `IS_CHAR_VISIBLE` or equivalents for almost every
+  flag the `SET_CHAR_*` commands write. The setter stored a bit and the mod could not ask it back;
+  the only alternative was to mirror the state in a mod variable, which desynchronises as soon as
+  the engine or another mod changes it.
+- **Solution:** `Ped` reads the native field directly (`Memory.ReadBit` for bits,
+  `Memory.ReadByte`/`ReadInt16` for values). It calls no opcode, allocates nothing and returns
+  `false`/`0` on a stale handle. The offsets are verified against the Vice City decompilation:
+  `FREEZE_CHAR_POSITION` (04D7) writes `CPhysical::bIsFrozen` (0x11B bit 0), `SET_CHAR_VISIBLE`
+  (0337) `CEntity::bIsVisible` (0x52 bit 2), `SET_CHAR_PROOFS` (02AB) the five `CEntity::b*Proof`
+  bits (0x52-0x53) and `SET_CHAR_ONLY_DAMAGED_BY_PLAYER` (02B8)
+  `CEntity::bOnlyDamagedByPlayer` (0x53 bit 5).
+- **Ped bit map:** `CPed::bfFlagsA` (0x14C) to `bfFlagsM` (0x158), eight bits per byte, in the
+  decompiled order. Some plugin-sdk names do not match the real use (`bIsBeingJacked` is
+  `bGonnaKillTheCarJacker`; `bFiringWeapon` is `bIsShooting`), so the layer exposes the ones with a
+  `SET_CHAR_*` writer or a clear meaning. **Trap:** the order is linear by bit, not by "thematic"
+  byte: `bPedIsBleeding` is `bfFlagsD` 0x14F **bit 2**, not 0x14E; one byte off shifts every getter
+  after it. `IsBleeding` was fixed in the first compile.
+- **Threat masks:** `SET_CHAR_THREAT_SEARCH` (011A) does `m_fearFlags |= pedThreat`, it does not
+  replace. Bits 0..19 are ped types (`PED_FLAG_CIVMALE`, `PED_FLAG_GANG1`, ...) and bits 20..25 the
+  special sources (`PED_FLAG_GUN`, `COP_CAR`, `FAST_CAR`, `EXPLOSION`, `FIREMAN`, `DEADPEDS`).
+  `PedThreat` names them; `ClearThreatSearch` (01ED) sets `m_fearFlags = 0`.
+- **Weapons:** `GET_CHAR_WEAPON_IN_SLOT` (04B8) subtracts one from the slot, so it is **1-based**;
+  `WeaponSlot.Slot1..Slot10` already carries that number and `Ped.GetWeapon(int)` documents it.
+  `SET_CHAR_SAY` does not exist in Vice City (the opcode table marks it *unsupported*), and the
+  internal `CPed::Say` (0x5226B0) takes ids from the private sound table, so `Ped.Say` is not
+  exposed.
+- **Pending:** the 10.2 in-game pass (freeze/visible/proofs/money/accuracy/threats round-trip with
+  `mimenu`'s `PedState`, which writes the before/after into `gtabridge-*.log`).
+
 ---
 ## 6. Validation
 

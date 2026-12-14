@@ -18,8 +18,16 @@ and its methods call the binary's functions.
   `Count(EntityKind)`/`Count<T>`, `Nearest*` and `Peds/Cars/ObjectsInSphere`, plus `Car` and
   `MapObject` `TryFromHandle/Count/All/ForEach/InSphere` and `MapObject.Model`. `IEntity` is
   deliberately out (casting these structs to an interface boxes them); `EntityKind` + `As*` is the
-  allocation-free equivalent. The in-game pass is pending; 285 tests. Sub-milestones 10.2-10.8 are
-  planned (`PLAN.md` §2.10, `TASKS.md` §14).
+  allocation-free equivalent. **10.2, ped readable state, implemented:** getters that read the
+  native flags directly (`IsFrozen`, `IsVisible`, `IsBleeding`, `IsInAir`, `IsLanding`,
+  `IsRunning`, `IsAimingGun`, `IsPointingGunAt`, `IsLooking`, `IsTalking`, `IsFiringWeapon`,
+  `HeedsThreats`, `StaysInSamePlace`, `CantBeDraggedOut`, `NeverTargeted`,
+  `IsOnlyDamagedByPlayer`, `DrownsInWater`, `CanBeShotInVehicle`, `StaysInCarWhenJacked`,
+  `KnockedUpIntoAir`, `HasFallenDown`, `HasMoneyFromScript`, `Proofs`, `ThreatSearch`, `Money`,
+  `Accuracy`, `AnimGroup`, `Personality`), `PedThreat`/`PedProofs`, `GetWeapon(WeaponSlot)` and
+  the `PedThreat` overloads of `SetThreatSearch` and `GameRules.Set/ClearThreatForPedType`. The
+  in-game pass is pending; 291 tests. Sub-milestones 10.3-10.8 are planned (`PLAN.md` §2.10,
+  `TASKS.md` §14).
 
 - **Phase 9 started (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

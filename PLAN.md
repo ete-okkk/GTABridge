@@ -766,12 +766,15 @@ are the documented exception.
   Object`, `World.TryGetEntity`, `World.Count`, `World.Nearest*`, `World.*InSphere` and
   `Ped`/`Car`/`MapObject.TryFromHandle`. `IEntity` is deliberately out (casting the structs to an
   interface boxes them; `EntityKind` + `As*` is the allocation-free equivalent).
-- **10.2 - ped state.** Getters for the flags that today are write-only (`IsFrozen`, `IsVisible`,
-  `IsBleeding`, `IsCrouched`, `IsRunning`, `StaysInSamePlace`, `IsNeverTargeted`,
-  `IsOnlyDamagedByPlayer`, `CanBeShotInVehicle`, `DrownsInWater`, `CantBeDraggedOut`,
-  `StaysInCarWhenJacked`, proofs, `ThreatSearch`, `Money`, `PlayerFriend`), plus `Ped.Say`,
-  `Ped.Undress`/`Dress` where they make sense, typed `PedThreat`, `WanderDirection`, `WeaponSlot` and
-  a `PedTypeMask` for `SetThreatForPedType`.
+- **10.2 - ped state.** Done in the tree: getters that read the native flags directly (`IsFrozen`,
+  `IsVisible`, `IsBleeding`, `IsInAir`, `IsLanding`, `IsRunning`, `IsAimingGun`, `IsPointingGunAt`,
+  `IsLooking`, `IsTalking`, `IsFiringWeapon`, `HeedsThreats`, `StaysInSamePlace`, `CantBeDraggedOut`,
+  `NeverTargeted`, `IsOnlyDamagedByPlayer`, `DrownsInWater`, `CanBeShotInVehicle`,
+  `StaysInCarWhenJacked`, `KnockedUpIntoAir`, `HasFallenDown`, `HasMoneyFromScript`, `Proofs`,
+  `ThreatSearch`, `Money`, `Accuracy`, `AnimGroup`, `Personality`), typed `PedThreat`, `PedProofs`,
+  `GetWeapon(WeaponSlot)` and the `PedThreat` overloads of `SetThreatSearch` and
+  `GameRules.Set/ClearThreatForPedType`. `IsCrouched` is the opcode `IsDucking`; `Ped.Say` is not
+  possible (no `SET_CHAR_SAY` in VC); `Undress`/`Dress` already existed. The in-game pass is pending.
 - **10.3 - vehicles.** `Car.All/ForEach/InSphere/Nearest`, `Driver`, `Passengers`, `Occupants`,
   `Color1`/`Color2` get/set, `IsLawEnforcement`, `IsBoat/Heli/Plane/Bike`, `Fix`, `Burn`, `Explode`,
   `SetDoorOpen`, `Damage`, `PlaceOnGround`; `Car.SetModel` only where verified.
@@ -788,9 +791,9 @@ are the documented exception.
   `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
   demo in `mimenu`.
 
-**Status (2026-12-13):** **10.1 implemented** in the tree (entity model, `TryGet*`, `Count`,
-`Nearest*`, `*InSphere`, plus the `Car`/`MapObject` query trio and `MapObject.Model`); its in-game
-pass is pending. 10.2-10.8 are planned. 285 tests.
+**Status (2026-12-13):** **10.1 and 10.2 implemented** in the tree (entity model and queries;
+ped readable state, `PedThreat`, `PedProofs` and the weapon-slot overload). Their in-game pass is
+pending. 10.3-10.8 are planned. 291 tests.
 
 **Acceptance criteria:**
 

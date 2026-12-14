@@ -213,6 +213,37 @@ actor.SetObjGotoCoordOnFoot(x, y);             // task: returns immediately
 `RemoveAllWeapons`, `IsInCarWith`, `IsDead`, `Freeze`, `SetProofs`, `WarpIntoCar`, `SetAccuracy`,
 `PlayAnimation`, `ClearTasks`... The API reference lists them with their real signature.
 
+**Readable state.** Vice City has no `IS_CHAR_*` opcode for almost every flag the `SET_CHAR_*`
+commands write: the setter stored a bit and there was no way to ask it back. These getters read the
+native field directly (no opcode, no allocation) and return `false`/`0` on a stale handle:
+
+| Member | Field read | What it says |
+|---|---|---|
+| `IsFrozen` | `CPhysical::bIsFrozen` | `Freeze`/`FreezePosition` is active, set by the mod or the engine. |
+| `IsVisible` | `CEntity::bIsVisible` | `SetVisible`. |
+| `Proofs` | `CEntity::b*Proof` | The five proofs of `SetProofs`/`SetInvincible` as `PedProofs`. |
+| `IsOnlyDamagedByPlayer` | `CEntity::bOnlyDamagedByPlayer` | `SetOnlyDamagedByPlayer`. |
+| `IsBleeding`, `IsInAir`, `IsLanding`, `IsRunning`, `IsAimingGun`, `IsPointingGunAt`, `IsLooking`, `IsTalking`, `IsFiringWeapon` | `CPed::b*` | Engine animation and combat state. |
+| `HeedsThreats`, `StaysInSamePlace`, `CantBeDraggedOut`, `NeverTargeted` | `CPed::b*` | `SetHeedThreats`, `SetStayInSamePlace`, `SetCantBeDraggedOut` and `SetNeverTargeted`. |
+| `DrownsInWater`, `CanBeShotInVehicle`, `StaysInCarWhenJacked` | `CPed::b*` | The three vehicle/water `Set*` commands. |
+| `KnockedUpIntoAir`, `HasFallenDown`, `HasMoneyFromScript` | `CPed::b*` | Events the engine remembers. |
+| `Money` | `CPed::m_nPedMoney` | `SetMoney` (unsigned 16-bit field). |
+| `Accuracy` | `CPed::m_wepAccuracy` | `SetAccuracy` (0..100). |
+| `AnimGroup` / `Personality` | `CPed::m_nAnimGroupId` / `m_pPedStats` | Animation group and the `PedStat` of `SetPersonality` (`null` on no match). |
+| `ThreatSearch` | `CPed::m_fearFlags` | The `SetThreatSearch`/`ClearThreatSearch` mask. |
+
+`PedThreat` is the named mask: bits 0..19 are ped types (`PedThreat.Gang1`, `CivilianMale`, ...)
+and bits 20..25 the special sources the AI scans (`Gun`, `CopCar`, `FastCar`, `Explosion`,
+`Fireman`, `DeadPeds`). `SetThreatSearch(PedThreat)` **adds** bits (the opcode does `OR`): call
+`ClearThreatSearch` first when you want to replace the mask. `GameRules.SetThreatForPedType(PedType,
+PedThreat)` takes the same enum.
+
+`GetWeapon(int)` is **1-based** (the opcode subtracts one): use
+`GetWeapon(WeaponSlot.Slot1..Slot10)`. `Undress`/`Dress` already exist as generated commands;
+`SET_CHAR_SAY` does not exist in Vice City, so there is no `Ped.Say` in this layer (the internal
+`CPed::Say` needs sound ids from the private table).
+
+
 **Population and queries.** Besides a concrete entity, `Ped` can walk the pool (140 slots) and say
 where each character came from. `Ped.All()` returns a snapshot and allocates an array (do not call it
 every frame), `Ped.ForEach` visits without allocating and `Ped.InSphere` filters by radius. `Type` is

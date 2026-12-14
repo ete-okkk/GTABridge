@@ -1,5 +1,5 @@
 {
- "count": 463,
+ "count": 465,
  "types": [
   {
    "id": "_CMatrix",
@@ -85233,6 +85233,32 @@
     },
     {
      "kind": "method",
+     "name": "ClearThreatForPedType",
+     "returns": "void",
+     "params": [
+      {
+       "name": "type",
+       "type": "PedType",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      },
+      {
+       "name": "threatMask",
+       "type": "PedThreat",
+       "mods": [],
+       "summary": "Threat máscara.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ClearThreatForPedType(PedType type, PedThreat threatMask)",
+     "isStatic": true,
+     "summary": "Removes from the threats in ( CLEAR_THREAT_FOR_PED_TYPE ). The mask must match the one that was set.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "CreateCollectable",
      "returns": "void",
      "params": [
@@ -85557,6 +85583,32 @@
     },
     {
      "kind": "method",
+     "name": "SetThreatForPedType",
+     "returns": "void",
+     "params": [
+      {
+       "name": "type",
+       "type": "PedType",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      },
+      {
+       "name": "threatMask",
+       "type": "PedThreat",
+       "mods": [],
+       "summary": "Threat máscara.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetThreatForPedType(PedType type, PedThreat threatMask)",
+     "isStatic": true,
+     "summary": "Makes treat the ped types and sources in as threats ( SET_THREAT_FOR_PED_TYPE ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetWantedMultiplier",
      "returns": "void",
      "params": [
@@ -85575,8 +85627,7 @@
     }
    ],
    "enumValues": [],
-   "size": null,
-   "auto": true
+   "size": null
   },
   {
    "id": "GameVersion",
@@ -133040,6 +133091,17 @@
    "line": 10,
    "members": [
     {
+     "kind": "property",
+     "name": "Accuracy",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Accuracy { get; }",
+     "isStatic": false,
+     "summary": "Weapon accuracy from 0 to 100 ( SET_CHAR_ACCURACY ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "AddAmmo",
      "returns": "void",
@@ -133179,6 +133241,17 @@
     },
     {
      "kind": "property",
+     "name": "AnimGroup",
+     "type": "AnimGroup",
+     "accessors": "get;",
+     "sig": "public AnimGroup AnimGroup { get; }",
+     "isStatic": false,
+     "summary": "Animation group of the ped ( CPed::m_nAnimGroupId ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "Armour",
      "type": "float",
      "accessors": "get; set;",
@@ -133297,6 +133370,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "CanBeShotInVehicle",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool CanBeShotInVehicle { get; }",
+     "isStatic": false,
+     "summary": "True when the ped can be shot inside a vehicle ( SET_CHAR_CAN_BE_SHOT_IN_VEHICLE ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "CanSeeDeadChar",
      "returns": "bool",
@@ -133312,6 +133396,17 @@
      "isStatic": false,
      "summary": "Comprueba si el personaje tiene a la vista un cadáver del tipo de ped indicado, es decir, si su percepción detecta un cuerpo muerto de esa clase. Devuelve true solo cuando la condición se cumple en ese instante; no memoriza el avistamiento. Se usa en misiones de ambulancia o rescate para dar por localizado el cuerpo antes de iniciar la recogida. No equivale a medir la distancia: el ped debe poder verlo y el tipo debe coincidir.",
      "returnsDoc": "true si se cumple la condición; false si no.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "CantBeDraggedOut",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool CantBeDraggedOut { get; }",
+     "isStatic": false,
+     "summary": "True while the ped cannot be dragged out of a car ( SET_CHAR_CANT_BE_DRAGGED_OUT ).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -133789,6 +133884,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "DrownsInWater",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool DrownsInWater { get; }",
+     "isStatic": false,
+     "summary": "True when the ped drowns in water ( SET_CHAR_DROWNS_IN_WATER ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "EnterCarAsDriver",
      "returns": "void",
@@ -134200,6 +134306,25 @@
     },
     {
      "kind": "method",
+     "name": "GetWeapon",
+     "returns": "WeaponInfo",
+     "params": [
+      {
+       "name": "slot",
+       "type": "WeaponSlot",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public WeaponInfo GetWeapon(WeaponSlot slot)",
+     "isStatic": false,
+     "summary": "Reads a weapon slot with the 1-based enum ( GET_CHAR_WEAPON_IN_SLOT subtracts one internally).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GiveWeapon",
      "returns": "void",
      "params": [
@@ -134390,6 +134515,28 @@
     },
     {
      "kind": "property",
+     "name": "HasFallenDown",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HasFallenDown { get; }",
+     "isStatic": false,
+     "summary": "True after the ped has fallen down.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "HasMoneyFromScript",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HasMoneyFromScript { get; }",
+     "isStatic": false,
+     "summary": "True when the last money of the ped came from SET_CHAR_MONEY .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "HasObjectivePassed",
      "type": "bool",
      "accessors": "get;",
@@ -134436,6 +134583,17 @@
      "sig": "public float Health { get; set; }",
      "isStatic": false,
      "summary": "Ped health (float, as the engine stores it).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "HeedsThreats",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool HeedsThreats { get; }",
+     "isStatic": false,
+     "summary": "True while the ped pays attention to threats ( SET_CHAR_HEED_THREATS ).",
      "valueDoc": "",
      "note": ""
     },
@@ -134492,6 +134650,17 @@
     },
     {
      "kind": "property",
+     "name": "IsAimingGun",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsAimingGun { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is aiming a gun (the engine flag, not a task query).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsAlive",
      "type": "bool",
      "accessors": "get;",
@@ -134509,6 +134678,17 @@
      "sig": "public bool IsAmbient { get; }",
      "isStatic": false,
      "summary": "True when the ped belongs to the ambient population: created by the engine, not by a script, and not the player. This is the filter a zombie or horde mod wants.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsBleeding",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsBleeding { get; }",
+     "isStatic": false,
+     "summary": "True while the ped loses blood ( SET_CHAR_BLEEDING ).",
      "valueDoc": "",
      "note": ""
     },
@@ -134587,6 +134767,28 @@
     },
     {
      "kind": "property",
+     "name": "IsFiringWeapon",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsFiringWeapon { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is firing its weapon.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsFrozen",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsFrozen { get; }",
+     "isStatic": false,
+     "summary": "True while FREEZE_CHAR_POSITION holds the ped in place. It reads CPhysical::bIsFrozen (0x11B bit 0), so it also reports a freeze applied by the engine or by another mod.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsGang",
      "type": "bool",
      "accessors": "get;",
@@ -134612,6 +134814,17 @@
      "isStatic": false,
      "summary": "Comprueba si la salud actual del personaje supera el umbral indicado en puntos. La comparación es estricta: con la misma salud que el umbral devuelve false. Se usa para disparar fases de una misión cuando un aliado aún aguanta, o para decidir si merece la pena curarlo. No tiene en cuenta el blindaje, que se consulta aparte con GetArmor.",
      "returnsDoc": "true si se cumple la condición; false si no.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsInAir",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsInAir { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is in the air (jumping, falling or knocked up).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -135083,6 +135296,17 @@
     },
     {
      "kind": "property",
+     "name": "IsLanding",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsLanding { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is landing after a jump or a fall.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsLeavingVehicleToDie",
      "type": "bool",
      "accessors": "get;",
@@ -135090,6 +135314,17 @@
      "isStatic": false,
      "summary": "Indica si el personaje está saliendo del vehículo porque está herido de muerte, es decir, si el motor ha iniciado la animación de abandono para caer muerto. Devuelve true solo durante esa transición, no mientras conduce herido. Se usa para disparar la fase final de una persecución o para saber que el objetivo ya no supone una amenaza. Si el ped muere dentro del coche, la condición no se activa.",
      "valueDoc": "true si se cumple la condición; false si no.",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsLooking",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsLooking { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is turning its head to look at something.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -135178,6 +135413,17 @@
     },
     {
      "kind": "property",
+     "name": "IsOnlyDamagedByPlayer",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsOnlyDamagedByPlayer { get; }",
+     "isStatic": false,
+     "summary": "True when only the player can damage the ped ( SET_CHAR_ONLY_DAMAGED_BY_PLAYER , CEntity::bOnlyDamagedByPlayer ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsOnScreen",
      "type": "bool",
      "accessors": "get;",
@@ -135206,6 +135452,28 @@
      "sig": "public bool IsPlayerFriend { get; }",
      "isStatic": false,
      "summary": "True when the ped was marked with SET_CHAR_AS_PLAYER_FRIEND . It reads bScriptPedIsPlayerAlly ( bfFlagsK at 0x156, bit 4; the opcode at 0x04F5 sets and clears exactly that bit). It is not a safe \"do not touch\" test: a script or another mod can have the flag set on every ped, including the player.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsPointingGunAt",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsPointingGunAt { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is pointing a gun at a target.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsRunning",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsRunning { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is running ( SET_CHAR_RUNNING ).",
      "valueDoc": "",
      "note": ""
     },
@@ -135572,6 +135840,28 @@
     },
     {
      "kind": "property",
+     "name": "IsTalking",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsTalking { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is playing a talking animation.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsVisible",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsVisible { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is rendered ( SET_CHAR_VISIBLE , CEntity::bIsVisible ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "IsWaitingForWorldCollision",
      "type": "bool",
      "accessors": "get;",
@@ -135645,6 +135935,17 @@
      "isStatic": false,
      "summary": "Makes the ped kill the player on foot.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "KnockedUpIntoAir",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool KnockedUpIntoAir { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is knocked up into the air by a car collision.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -137055,6 +137356,28 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "Money",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Money { get; }",
+     "isStatic": false,
+     "summary": "Money the ped drops when it dies ( SET_CHAR_MONEY , unsigned 16-bit field).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "NeverTargeted",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool NeverTargeted { get; }",
+     "isStatic": false,
+     "summary": "True when other peds cannot target this one ( SET_CHAR_NEVER_TARGETTED ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "operator !=",
      "returns": "bool",
@@ -137160,6 +137483,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "Personality",
+     "type": "PedStat?",
+     "accessors": "get;",
+     "sig": "public PedStat? Personality { get; }",
+     "isStatic": false,
+     "summary": "Personality set with SET_CHAR_PERSONALITY , or null when the pointer does not match any entry of CPedStats::ms_apPedStats . It compares the 40 entries, so use it in a command or a log, not every frame.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "PlayAnimation",
      "returns": "CAnimBlendAssociation",
@@ -137226,6 +137560,17 @@
      "sig": "public CVector Position { get; set; }",
      "isStatic": false,
      "summary": "World position. Reading or writing a stale handle throws.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Proofs",
+     "type": "PedProofs",
+     "accessors": "get;",
+     "sig": "public PedProofs Proofs { get; }",
+     "isStatic": false,
+     "summary": "Damage proofs currently active ( SET_CHAR_PROOFS ).",
      "valueDoc": "",
      "note": ""
     },
@@ -138554,6 +138899,25 @@
     },
     {
      "kind": "method",
+     "name": "SetProofs",
+     "returns": "void",
+     "params": [
+      {
+       "name": "proofs",
+       "type": "PedProofs",
+       "mods": [],
+       "summary": "Proofs.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetProofs(PedProofs proofs)",
+     "isStatic": false,
+     "summary": "Sets the five proofs at once.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetRunning",
      "returns": "void",
      "params": [
@@ -138695,6 +139059,25 @@
     },
     {
      "kind": "method",
+     "name": "SetThreatSearch",
+     "returns": "void",
+     "params": [
+      {
+       "name": "threats",
+       "type": "PedThreat",
+       "mods": [],
+       "summary": "Threats.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetThreatSearch(PedThreat threats)",
+     "isStatic": false,
+     "summary": "Adds threat sources to the search ( SET_CHAR_THREAT_SEARCH ). The engine ORs the mask, so call first when you want to replace it instead of adding to it.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetUsePednodeSeek",
      "returns": "void",
      "params": [
@@ -138803,6 +139186,28 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "StaysInCarWhenJacked",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool StaysInCarWhenJacked { get; }",
+     "isStatic": false,
+     "summary": "True when the ped stays in the car while it is jacked ( SET_CHAR_STAY_IN_CAR_WHEN_JACKED ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "StaysInSamePlace",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool StaysInSamePlace { get; }",
+     "isStatic": false,
+     "summary": "True while the ped stays in place but can turn ( SET_CHAR_STAY_IN_SAME_PLACE ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "StopLooking",
      "returns": "void",
@@ -138833,6 +139238,17 @@
      "isStatic": false,
      "summary": "Devuelve el coche en el que viaja el personaje sin tocar la variable persistente de coche del jugador que se guarda con la partida. Si va a pie devuelve un handle inválido, no null, así que compruébalo con Exists; no modifica nada más. Se usa para consultar el vehículo de un actor en bucles o condiciones sin alterar el estado que se serializa al guardar. Si necesitas el comportamiento clásico que sí actualiza esa variable, usa StoreCarIsIn.",
      "returnsDoc": "Coche en el que viaja, o un Car inválido (comprueba Exists).",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "ThreatSearch",
+     "type": "PedThreat",
+     "accessors": "get;",
+     "sig": "public PedThreat ThreatSearch { get; }",
+     "isStatic": false,
+     "summary": "Threat mask of the ped ( CPed::m_fearFlags , SET_CHAR_THREAT_SEARCH ).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -139695,6 +140111,64 @@
    "size": null
   },
   {
+   "id": "PedProofs",
+   "name": "PedProofs",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Damage proofs of a ped, as the five flags CEntity keeps for the engine ( SET_CHAR_PROOFS ). reads them and writes them.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Ped.State.cs",
+   "line": 11,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "None",
+     "value": "0",
+     "num": 0,
+     "summary": "No proof: every damage source hurts the ped."
+    },
+    {
+     "name": "Bullet",
+     "value": "1 << 0",
+     "num": null,
+     "summary": "Bullets do not damage the ped."
+    },
+    {
+     "name": "Fire",
+     "value": "1 << 1",
+     "num": null,
+     "summary": "Fire does not damage the ped."
+    },
+    {
+     "name": "Explosion",
+     "value": "1 << 2",
+     "num": null,
+     "summary": "Explosions do not damage the ped."
+    },
+    {
+     "name": "Collision",
+     "value": "1 << 3",
+     "num": null,
+     "summary": "Collisions (cars, falls) do not damage the ped."
+    },
+    {
+     "name": "Melee",
+     "value": "1 << 4",
+     "num": null,
+     "summary": "Melee attacks do not damage the ped."
+    },
+    {
+     "name": "All",
+     "value": "Bullet | Fire | Explosion | Collision | Melee",
+     "num": null,
+     "summary": "The five proofs at once, like ."
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "PedSpawn",
    "name": "PedSpawn",
    "kind": "class",
@@ -140402,6 +140876,202 @@
    ],
    "size": null,
    "auto": true
+  },
+  {
+   "id": "PedThreat",
+   "name": "PedThreat",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Mask of the ped types and the special threat sources the engine uses in CPed::m_fearFlags . It is what SET_CHAR_THREAT_SEARCH ( ) combines and what SET_THREAT_FOR_PED_TYPE stores per ped type ( ). Bits 0 to 19 are the ped types ( PED_FLAG_* ); bits 20 to 25 are the special sources the AI scans ( Gun , CopCar , ...). The names come from the Vice City decompilation: Sanny passes the same bits as an int .",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Ped.State.cs",
+   "line": 48,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "None",
+     "value": "0",
+     "num": 0,
+     "summary": "Empty mask: no threat is searched."
+    },
+    {
+     "name": "Player1",
+     "value": "1 << 0",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Player2",
+     "value": "1 << 1",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Player3",
+     "value": "1 << 2",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Player4",
+     "value": "1 << 3",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "CivilianMale",
+     "value": "1 << 4",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "CivilianFemale",
+     "value": "1 << 5",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Cop",
+     "value": "1 << 6",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang1",
+     "value": "1 << 7",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang2",
+     "value": "1 << 8",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang3",
+     "value": "1 << 9",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang4",
+     "value": "1 << 10",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang5",
+     "value": "1 << 11",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang6",
+     "value": "1 << 12",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang7",
+     "value": "1 << 13",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang8",
+     "value": "1 << 14",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gang9",
+     "value": "1 << 15",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Emergency",
+     "value": "1 << 16",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Prostitute",
+     "value": "1 << 17",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Criminal",
+     "value": "1 << 18",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Special",
+     "value": "1 << 19",
+     "num": null,
+     "summary": ""
+    },
+    {
+     "name": "Gun",
+     "value": "1 << 20",
+     "num": null,
+     "summary": "Peds holding a gun."
+    },
+    {
+     "name": "CopCar",
+     "value": "1 << 21",
+     "num": null,
+     "summary": "Cop cars."
+    },
+    {
+     "name": "FastCar",
+     "value": "1 << 22",
+     "num": null,
+     "summary": "Fast cars."
+    },
+    {
+     "name": "Explosion",
+     "value": "1 << 23",
+     "num": null,
+     "summary": "Explosions."
+    },
+    {
+     "name": "Fireman",
+     "value": "1 << 24",
+     "num": null,
+     "summary": "Firemen."
+    },
+    {
+     "name": "DeadPeds",
+     "value": "1 << 25",
+     "num": null,
+     "summary": "Dead peds."
+    },
+    {
+     "name": "AllPedTypes",
+     "value": "0x000FFFFF",
+     "num": 1048575,
+     "summary": "Every ped type (bits 0 to 19)."
+    },
+    {
+     "name": "AllThreats",
+     "value": "0x03F00000",
+     "num": 66060288,
+     "summary": "The six special sources (bits 20 to 25)."
+    },
+    {
+     "name": "All",
+     "value": "AllPedTypes | AllThreats",
+     "num": null,
+     "summary": "Every bit the engine uses."
+    }
+   ],
+   "size": null
   },
   {
    "id": "PedType",

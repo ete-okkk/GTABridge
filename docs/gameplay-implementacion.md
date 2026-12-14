@@ -1278,6 +1278,38 @@ componentes del modelo. Verificado en partida el 2026-12-04
   atacan. `mimenu` registra ahora también los 3 primeros `PedSpawning`
   (`PedSpawning N type=... model=... pos=...`) y `PedRemoved` (`ped removed N handle=... ambient=...`)
   de cada partida, así que la siguiente pasada deja la evidencia de los otros dos.
+
+### 5.39 Estado legible del ped: los flags no tienen opcode de vuelta
+
+- **Problema:** Vice City no tiene `IS_CHAR_FROZEN`, `IS_CHAR_VISIBLE` ni equivalentes para casi
+  todos los flags que escriben los `SET_CHAR_*`. El setter ponía un bit y el mod no tenía forma de
+  preguntarlo; la única alternativa era repetir el estado en una variable propia que se desincroniza
+  en cuanto el motor o otro mod lo cambia.
+- **Solución:** `Ped` lee el campo nativo directamente (`Memory.ReadBit` para los bits y
+  `Memory.ReadByte`/`ReadInt16` para los valores). No llama a ningún opcode, no asigna memoria y
+  devuelve `false`/`0` en un handle viejo. Los offsets están verificados contra el decompilado de
+  Vice City: `FREEZE_CHAR_POSITION` (04D7) escribe `CPhysical::bIsFrozen` (0x11B bit 0),
+  `SET_CHAR_VISIBLE` (0337) `CEntity::bIsVisible` (0x52 bit 2), `SET_CHAR_PROOFS` (02AB) los cinco
+  `CEntity::b*Proof` (0x52-0x53) y `SET_CHAR_ONLY_DAMAGED_BY_PLAYER` (02B8)
+  `CEntity::bOnlyDamagedByPlayer` (0x53 bit 5).
+- **Mapa de bits del ped:** `CPed::bfFlagsA` (0x14C) a `bfFlagsM` (0x158), ocho bits por byte, en el
+  orden del decompilado. Algunos nombres de plugin-sdk no coinciden con el uso real
+  (`bIsBeingJacked` es `bGonnaKillTheCarJacker`; `bFiringWeapon` es `bIsShooting`), así que la capa
+  expone los que tienen un `SET_CHAR_*` que los escriba o un significado claro. **Trampa:** el orden
+  es por bit lineal, no por byte "temático": `bPedIsBleeding` es `bfFlagsD` 0x14F **bit 2**, no
+  0x14E; contar mal desplaza todos los getters siguientes. `IsBleeding` se corrigió en la primera
+  compilación.
+- **Máscaras de amenaza:** `SET_CHAR_THREAT_SEARCH` (011A) hace `m_fearFlags |= pedThreat`, no
+  reemplaza. Los bits 0..19 son tipos de ped (`PED_FLAG_CIVMALE`, `PED_FLAG_GANG1`, ...) y los bits
+  20..25 las fuentes especiales (`PED_FLAG_GUN`, `COP_CAR`, `FAST_CAR`, `EXPLOSION`, `FIREMAN`,
+  `DEADPEDS`). `PedThreat` los nombra; `ClearThreatSearch` (01ED) pone `m_fearFlags = 0`.
+- **Armas:** `GET_CHAR_WEAPON_IN_SLOT` (04B8) resta uno al slot, así que es **1-based**;
+  `WeaponSlot.Slot1..Slot10` ya lleva ese número y `Ped.GetWeapon(int)` lo documenta. `SET_CHAR_SAY`
+  no existe en Vice City (la tabla de opcodes lo marca *unsupported*), y el `CPed::Say` interno
+  (0x5226B0) recibe ids de la tabla privada de sonidos, así que no se expone `Ped.Say`.
+- **Pendiente:** pasada en partida de 10.2 (ciclo freeze/visible/proofs/money/accuracy/threats con
+  `PedState` de `mimenu`, que deja el antes/después en `gtabridge-*.log`).
+
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
   ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de

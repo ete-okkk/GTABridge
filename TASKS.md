@@ -1511,16 +1511,21 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 
 ### 14.2 Ped state and typed values (10.2)
 
-- [ ] Getters for the write-only flags: `IsFrozen`, `IsVisible`, `IsBleeding`, `IsCrouched`,
-      `IsRunning`, `StaysInSamePlace`, `IsNeverTargeted`, `IsOnlyDamagedByPlayer`,
-      `CanBeShotInVehicle`, `DrownsInWater`, `CantBeDraggedOut`, `StaysInCarWhenJacked`, `Proofs`,
-      `ThreatSearch`, `Money`, `PlayerFriend`, `PedStat`, `AnimGroup`.
-- [ ] `Ped.Say` and `Ped.Undress`/`Dress` (special models), verified in game.
-- [ ] Typed `PedThreat`, `WanderDirection`, `WeaponSlot`, `PedTypeMask` (for
-      `SetThreatForPedType`) and `PedOrigin`.
-- [ ] `Ped.SetStats(PedStat)`, `Ped.GiveWeapon(WeaponSlot, ...)` and `Ped.SetMoney(int)` with
-      getter.
-- [ ] `Ped.ForEach`/`Snapshot` allocation-free and covered by the perf notes.
+- [x] Getters for the write-only flags: `IsFrozen`, `IsVisible`, `IsBleeding`, `IsRunning`,
+      `IsAimingGun`, `IsPointingGunAt`, `IsLooking`, `IsTalking`, `IsFiringWeapon`, `IsInAir`,
+      `IsLanding`, `StaysInSamePlace`, `NeverTargeted`, `IsOnlyDamagedByPlayer`,
+      `CanBeShotInVehicle`, `DrownsInWater`, `CantBeDraggedOut`, `StaysInCarWhenJacked`,
+      `HeedsThreats`, `KnockedUpIntoAir`, `HasFallenDown`, `HasMoneyFromScript`, `Proofs`,
+      `ThreatSearch`, `Money`, `Accuracy`, `AnimGroup` and `Personality`. `IsCrouched` is the
+      existing `IsDucking` (opcode) and `PlayerFriend` the existing `IsPlayerFriend`.
+- [x] Typed `PedThreat` (also the mask for `SetThreatForPedType`), `PedProofs`,
+      `WanderDirection`, `WeaponSlot` and `PedOrigin`; `GetWeapon(WeaponSlot)` overload.
+      `Ped.Say` is not possible: Vice City has no `SET_CHAR_SAY` and `CPed::Say` takes private
+      sound ids; `Undress`/`Dress` already exist as generated commands.
+- [x] `SetMoney(int)` with `Money`, `SetThreatSearch(PedThreat)`, `SetProofs(PedProofs)` and
+      `GameRules.Set/ClearThreatForPedType(PedType, PedThreat)`.
+- [ ] In-game pass of 10.2 (freeze/visible/proofs round-trip, money, accuracy, threats and a
+      `Personality` read) with a log.
 
 ### 14.3 Vehicles (10.3)
 
@@ -1568,6 +1573,6 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   earlier PLAN sections 2.1-2.8 keep their own names and history.
 - Phase 9 is implemented: 9.0-9.2 and `PedSpawned` are verified in game, 9.3-9.5 are in the tree and
   9.4's `PedSpawned` is verified; the empty-city run, the 9.2 classification pass and the
-  `PedSpawning`/`PedRemoved` logs are the only evidence missing. Phase 10 started with 10.1
-  (entity model and queries) implemented and its in-game pass pending. A milestone is not "closed"
-  until it is verified in game (rule 12 of `AGENTS.md`).
+  `PedSpawning`/`PedRemoved` logs are the only evidence missing. Phase 10 has 10.1 (entity model and
+  queries) and 10.2 (ped readable state) implemented, with their in-game pass pending. A milestone
+  is not "closed" until it is verified in game (rule 12 of `AGENTS.md`).

@@ -896,7 +896,7 @@ namespace GTABridge.Gameplay
                 Raw.Armour += amount;
         }
 
-        /// <summary>Sets weapon accuracy from 0 to 100.</summary>
+        /// <summary>Sets weapon accuracy from 0 to 100. <see cref="Accuracy"/> reads it back.</summary>
         public void SetAccuracy(int accuracy)
         {
             Ensure("Ped.SetAccuracy");
@@ -950,7 +950,8 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Reads the weapon of a slot (weapon, ammo and model).</summary>
+        /// <summary>Reads the weapon of a slot. The opcode is 1-based: pass 1..10 (or <see
+        /// cref="WeaponSlot"/>). <see cref="GetWeapon(WeaponSlot)"/> is the typed overload.</summary>
         public WeaponInfo GetWeapon(int slot)
         {
             Ensure("Ped.GetWeapon");
@@ -1082,7 +1083,10 @@ namespace GTABridge.Gameplay
                 ScriptCall.Call(ScriptCommands.SET_CHAR_STAY_IN_CAR_WHEN_JACKED, Handle, state);
         }
 
-        /// <summary>Money the ped drops when it dies.</summary>
+        /// <summary>
+        /// Money the ped drops when it dies. The engine takes the int and stores it in the
+        /// unsigned 16-bit field; <see cref="Money"/> reads it back.
+        /// </summary>
         public void SetMoney(int amount)
         {
             Ensure("Ped.SetMoney");
@@ -1090,7 +1094,13 @@ namespace GTABridge.Gameplay
                 ScriptCall.Call(ScriptCommands.SET_CHAR_MONEY, Handle, amount);
         }
 
-        /// <summary>Threat-search mode (Sanny's <c>SET_CHAR_THREAT_SEARCH</c>).</summary>
+        /// <summary>
+        /// Threat-search mode (Sanny's <c>SET_CHAR_THREAT_SEARCH</c>). The engine ORs the mask
+        /// into <c>CPed::m_fearFlags</c>, so call <see cref="ClearThreatSearch"/> first to
+        /// replace it. <see cref="SetThreatSearch(PedThreat)"/> is the typed overload and
+        /// <see cref="ThreatSearch"/> reads the current mask. The raw int overload stays for
+        /// values the enum does not name.
+        /// </summary>
         public void SetThreatSearch(int mode)
         {
             Ensure("Ped.SetThreatSearch");

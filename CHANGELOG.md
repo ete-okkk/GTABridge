@@ -115,6 +115,20 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Ped readable state (10.2).** Vice City has no `IS_CHAR_*` opcode for most of the flags the
+  `SET_CHAR_*` commands write, so the setters were one-way. `Ped` now reads the native fields
+  directly (no opcode, no allocation): `IsFrozen` (`CPhysical::bIsFrozen`), `IsVisible`,
+  `Proofs`/`SetProofs(PedProofs)` (`CEntity` proof bits), `IsOnlyDamagedByPlayer`, `IsBleeding`,
+  `IsInAir`, `IsLanding`, `IsRunning`, `IsAimingGun`, `IsPointingGunAt`, `IsLooking`, `IsTalking`,
+  `IsFiringWeapon`, `HeedsThreats`, `StaysInSamePlace`, `CantBeDraggedOut`, `NeverTargeted`,
+  `DrownsInWater`, `CanBeShotInVehicle`, `StaysInCarWhenJacked`, `KnockedUpIntoAir`,
+  `HasFallenDown`, `HasMoneyFromScript`, `Money`, `Accuracy`, `AnimGroup`, `Personality` and
+  `ThreatSearch`. New `PedThreat` mask (ped types plus `Gun`/`CopCar`/`FastCar`/`Explosion`/
+  `Fireman`/`DeadPeds`) with `SetThreatSearch(PedThreat)` and
+  `GameRules.Set/ClearThreatForPedType(PedType, PedThreat)`, and a `GetWeapon(WeaponSlot)`
+  overload (`GET_CHAR_WEAPON_IN_SLOT` is 1-based). `Ped.Say` is not possible: Vice City has no
+  `SET_CHAR_SAY` and the internal `CPed::Say` takes private sound ids; `Undress`/`Dress` already
+  existed as generated commands. The in-game pass is pending.
 - **Common entity model and world queries (10.1).** New `Entity` (a `Kind` + handle value with
   `Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`, `AsPed/AsCar/AsObject` and
   `FromPed/FromCar/FromObject`) and `EntityKind`, so a radar, a cleanup pass or a horde mod does not
