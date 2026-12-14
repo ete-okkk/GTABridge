@@ -629,9 +629,11 @@ in the answer (like the other deliverables).
     run it again). Cite the `mimenu test <id>: PASS ...` lines as the evidence. The queue calls
     `Population.Reset()` before every test, so a check never depends on how populated the save
     happens to be; the tests that need entities create their own. The empty-city mission test
-    launches mission 2 (`HOTEL`, "An Old Friend") and fails it itself, so no manual mission is
-    needed. The verified file starts with a version header (`# mimenu tests v2`): bump it when a
-    test changes, or stale PASS lines would be reused.
+    raises the `MissionStart`/`MissionEnd` pair through the mission flag (this install's
+    `main.scm` has no mission table, and launching a missing mission restarts the script), then
+    restores the flag; it needs no real mission and no player action. The verified file starts
+    with a version header (`# mimenu tests v2`): bump it when a test changes, or stale PASS lines
+    would be reused.
 13. **A native AV (`0xC0000005`) is not caught by `try/catch`** in .NET 4: validate the pointers
     before calling (`Memory.IsReadable`, `IsValidPointer`, `TryReadPointer`). Mark breadcrumbs before
     dangerous native calls.

@@ -235,12 +235,14 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 **Tests** de `mimenu`: un solo botón ejecuta la cola, con **10 s entre pruebas** y mensajes en el HUD
 que dicen qué hacer y cuánto queda. Antes de cada prueba la cola llama a `Population.Reset()`, así
 que ninguna comprobación depende de la población que traiga la partida; las que necesitan entidades
-las crean. La prueba de ciudad vacía tras misión lanza y falla la misión 2 (`HOTEL`, "An Old
-Friend") por sí sola, sin que el jugador tenga que buscar una. Al pasar, la prueba se apunta en
-`%APPDATA%\GTABridge\mimenu-tests.txt` y desaparece de la cola; borra ese archivo para repetirla. El
-archivo lleva una cabecera de versión (`# mimenu tests v2`): súbela al cambiar una prueba para que
-no se reutilicen PASS antiguos. El log deja `mimenu test <id>: PASS/FAIL/SKIP ...` y esas líneas son
-la evidencia que se cita. El botón permanece en la pestaña aunque no queden pruebas.
+las crean. La prueba de ciudad vacía tras misión levanta el par `MissionStart`/`MissionEnd` a través
+del flag de misión (el `main.scm` de esta instalación no trae tabla de misiones, y lanzar una que no
+existe reinicia el script), y después restaura el flag: no necesita una misión real ni que el
+jugador haga nada. Al pasar, la prueba se apunta en `%APPDATA%\GTABridge\mimenu-tests.txt` y
+desaparece de la cola; borra ese archivo para repetirla. El archivo lleva una cabecera de versión
+(`# mimenu tests v2`): súbela al cambiar una prueba para que no se reutilicen PASS antiguos. El log
+deja `mimenu test <id>: PASS/FAIL/SKIP ...` y esas líneas son la evidencia que se cita. El botón
+permanece en la pestaña aunque no queden pruebas.
 
 ---
 
