@@ -231,6 +231,13 @@ ejerza la ruta nueva **de punta a punta** y ejecútalo.
 * Si añade eventos → **disparar cada evento** nuevo.
 * Empieza por **lecturas**; pon todo `call` detrás de una **comprobación de puntero**.
 
+**Cola de pruebas en `mimenu`.** Las comprobaciones pendientes de una fase viven en la pestaña
+**Tests** de `mimenu`: un solo botón ejecuta la cola, con **10 s entre pruebas** y mensajes en el HUD
+que dicen qué hacer y cuánto queda. Al pasar, la prueba se apunta en
+`%APPDATA%\GTABridge\mimenu-tests.txt` y desaparece de la cola; borra ese archivo para repetirla. El
+log deja `mimenu test <id>: PASS/FAIL/SKIP ...` y esas líneas son la evidencia que se cita. El botón
+permanece en la pestaña aunque no queden pruebas.
+
 ---
 
 ## 7. Cómo reproducir / comprobar discrepancias (flujo típico)

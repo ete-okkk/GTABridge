@@ -231,6 +231,13 @@ exercises the new path **end to end** and run it.
 * If it adds events → **fire every** new event.
 * Start with **reads**; put every `call` behind a **pointer check**.
 
+**In-game test queue in `mimenu`.** The checks a phase still owes live in `mimenu`'s **Tests** tab: a
+single button runs the queue, with **10 s between tests** and HUD messages that say what to do and
+how much time is left. A passed test is recorded in `%APPDATA%\GTABridge\mimenu-tests.txt` and
+disappears from the queue; delete that file to run it again. The log leaves
+`mimenu test <id>: PASS/FAIL/SKIP ...` and those lines are the evidence to cite. The button stays in
+the tab even when nothing is pending.
+
 ---
 
 ## 7. How to reproduce / check discrepancies (typical flow)

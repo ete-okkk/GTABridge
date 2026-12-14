@@ -623,6 +623,10 @@ in the answer (like the other deliverables).
     Whether a vehicle flies is decided by `tHandlingData::uFlags`, not by the `.ide` type.
 12. **A phase is closed IN GAME**, not only with the smoke: exercise the new path end-to-end and,
     when there is a class hierarchy, one instance of **each** subtype. "It compiles" ≠ "it works".
+    Every pending in-game check also lives in `mimenu`'s **Tests** tab: one button runs the queue
+    (10 s between tests, HUD instructions and countdown), and a passed test is recorded in
+    `%APPDATA%\GTABridge\mimenu-tests.txt` so it disappears from the queue (delete that file to
+    run it again). Cite the `mimenu test <id>: PASS ...` lines as the evidence.
 13. **A native AV (`0xC0000005`) is not caught by `try/catch`** in .NET 4: validate the pointers
     before calling (`Memory.IsReadable`, `IsValidPointer`, `TryReadPointer`). Mark breadcrumbs before
     dangerous native calls.
