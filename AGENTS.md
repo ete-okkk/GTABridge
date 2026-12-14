@@ -78,7 +78,23 @@ and its methods call the binary's functions.
   `money=0 wanted=0 health=100/100 armour=0/100 zone='STREET3' weapon=Unarmed`, the admiral as
   `Vehicle` (handle 769), `Camera.Mode=CamOnAString` with `Camera.Target=Car#769`, the mission flag
   raised at `$8585` (`IsActive=true`, `Name=''`) and cleared again, and the objective help box.
-  314 tests. **10.7-10.8 remain** (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
+  **10.7, audio, FX, text and HUD, implemented:** typed `FrontEndSound` (there is no
+  `PLAY_FRONTEND_SOUND` opcode: `Audio.PlayFrontEndSound` calls `cDMAudio::PlayFrontEndSound`,
+  0x5F9960, with the `eSound` ids) and `ScriptSound` overloads of `PlaySfx`/`PlayLoop`; typed
+  `Explosion`, `Corona`, `WeaponshopCorona`, `MovingParticle` (`ParticleObject`) and
+  `Particle` (`ParticleType`, the `tParticleType` table of `CREATE_SINGLE_PARTICLE`, new 83-value
+  enum); `Text.LoadMissionText(string)` with the `HasMissionTextOffsets` guard; and typed HUD
+  `Flash(HudObject)`, `ShowTimer(int, bool, GxtKey)`, `ShowCounter(int, CounterDisplay, GxtKey)`
+  and `ShowNthCounter`. **`LOAD_MISSION_TEXT` is a trap:** `CText::LoadMissionText` can spin
+  forever when the name is not a mission table declared by the loaded `main.scm` (the first 10.7
+  pass hung there, `gtabridge-2026-12-14_100140.log`), so it is documented and never called
+  blindly. `FLASH_HUD_OBJECT` only sets `CHud::m_ItemToFlash`: radar flashes visibly, health and
+  armour are subtle at full values. **10.7 verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_101345.log`, `mimenu test 10.7-audio-fx-hud: PASS`): script sound and
+  loop (`Sound(257)`), the four menu beeps, the mission slots, `M_PASS`/`HELP1`, the grenade and
+  mine explosions (protected player, health 100), `ParticleType.Smoke`, `PavementSteam`, the
+  coronas/gun flash and the HUD timers/counters/radar. 322 tests. **10.8 remains** (`PLAN.md`
+  §2.10, prioritized backlog in `TASKS.md`).
 
 - **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

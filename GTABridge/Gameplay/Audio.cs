@@ -43,6 +43,36 @@ namespace GTABridge.Gameplay
     }
 
     /// <summary>
+    /// Front-end (menu) sound ids from the audio manager's <c>eSound</c> table. They are not SCM
+    /// opcodes: <see cref="Audio.PlayFrontEndSound"/> calls <c>cDMAudio::PlayFrontEndSound</c>
+    /// (0x5F9960), the same path the game's own menus use. The values were read from the reversed
+    /// VC 1.0 source (<c>src/audio/soundlist.h</c>) and are pinned by the unit tests.
+    /// </summary>
+    public enum FrontEndSound
+    {
+        /// <summary>Sound of a menu opening.</summary>
+        MenuStarting = 169,
+        /// <summary>Click when the radio is turned off.</summary>
+        RadioTurnOff = 176,
+        /// <summary>Click when the radio is turned on.</summary>
+        RadioTurnOn = 177,
+        /// <summary>Front-end hurricane ambience.</summary>
+        Hurricane = 178,
+        /// <summary>Generic HUD notice.</summary>
+        Hud = 179,
+        /// <summary>Tick when moving the selection in a menu.</summary>
+        HighlightOption = 195,
+        /// <summary>Confirm / adjust a menu option.</summary>
+        EnterOrAdjust = 196,
+        /// <summary>Back out of a menu.</summary>
+        Back = 197,
+        /// <summary>Menu error / denied action.</summary>
+        Fail = 198,
+        /// <summary>Audio test burst of the menu.</summary>
+        AudioTest = 199,
+    }
+
+    /// <summary>
     /// Script sounds. The sound ids are the ones from the game's audio table
     /// (<c>ScriptSound</c>); this layer keeps them as an <see cref="int"/> so a mod can also use
     /// a documented raw id from the SCM reference.
@@ -57,12 +87,24 @@ namespace GTABridge.Gameplay
                 position.X, position.Y, position.Z, soundId);
         }
 
+        /// <summary>Plays a one-off 3D sound with the typed <see cref="ScriptSound"/> id.</summary>
+        public static void PlaySfx(CVector position, ScriptSound soundId)
+        {
+            PlaySfx(position, (int)soundId);
+        }
+
         /// <summary>Plays a one-off sound at the player position.</summary>
         public static void PlaySfx(int soundId)
         {
             CPlayerPed ped = Game.Player;
             CVector position = ped == null ? default(CVector) : ped.Placement.pos;
             PlaySfx(position, soundId);
+        }
+
+        /// <summary>Plays a one-off sound at the player position.</summary>
+        public static void PlaySfx(ScriptSound soundId)
+        {
+            PlaySfx((int)soundId);
         }
 
         /// <summary>Starts a looping 3D sound.</summary>
@@ -73,6 +115,32 @@ namespace GTABridge.Gameplay
                 position.X, position.Y, position.Z, soundId, new LocalVar(0));
             int handle = ScriptCall.IntAt(locals, 0);
             return Sound.FromHandle(handle);
+        }
+
+        /// <summary>Starts a looping 3D sound with the typed <see cref="ScriptSound"/> id.</summary>
+        public static Sound PlayLoop(CVector position, ScriptSound soundId)
+        {
+            return PlayLoop(position, (int)soundId);
+        }
+
+        /// <summary>
+        /// Plays a front-end (menu) sound through the audio manager, like the game's own menus.
+        /// The engine uses its fixed front-end volume: the <c>volume</c> of the native is ignored
+        /// for these ids. Outside the game the audio manager does not exist, so the call throws
+        /// instead of touching the hardcoded address.
+        /// </summary>
+        public static void PlayFrontEndSound(FrontEndSound sound)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!GameplayRuntime.IsAttached)
+            {
+                throw new GameplayException(
+                    "Audio.PlayFrontEndSound: no game is attached, so there is no audio manager.\n" +
+                    "        Call it from a plugin (OnTick/OnDraw) or from a GTABridge.Gameplay " +
+                    "Script.");
+            }
+
+            cDMAudio.DMAudio.PlayFrontEndSound((ushort)sound, 0);
         }
 
         /// <summary>Plays the mission-passed tune.</summary>

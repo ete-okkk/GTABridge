@@ -16,6 +16,13 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`Fx.Particle` indexed the wrong particle table, and `LOAD_MISSION_TEXT` can hang.** In the
+  unreleased 10.7 work the typed overload took `ParticleObject` (`eParticleObjectType`, the table
+  of `ADD_MOVING_PARTICLE_EFFECT`) while `CREATE_SINGLE_PARTICLE` indexes `tParticleType`; it now
+  takes the new `ParticleType` enum. Also, `Text.LoadMissionText("MAIN")` in the in-game test hung
+  the game (`gtabridge-2026-12-14_100140.log`): `CText::LoadMissionText` loops forever when the
+  name is not a mission table the loaded `main.scm` declares. The test no longer calls it and the
+  curated method checks `CText::HasMissionTextOffsets` and documents the trap.
 - **`Car.PlaceOnGround` buried the car.** It put the origin (the middle of the chassis) on the
   ground Z, so half the vehicle ended under the pavement (seen in game on 2026-12-13). It now adds
   the height of the model's bounding box (`-CColModel.m_boundBox.min.z`, the
@@ -129,6 +136,26 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Audio, FX, text and HUD state (10.7).** `FrontEndSound` + `Audio.PlayFrontEndSound`: VC has no
+  `PLAY_FRONTEND_SOUND` opcode, so the layer calls `cDMAudio::PlayFrontEndSound` (0x5F9960, the menu
+  path) with the `eSound` ids `MenuStarting=169`, radio `176/177`, `Hud=179`,
+  `HighlightOption=195`, `EnterOrAdjust=196`, `Back=197`, `Fail=198`, `AudioTest=199`; outside the
+  game it throws `GameplayException`. `PlaySfx`/`PlayLoop` accept `ScriptSound`. `Fx` gains typed
+  `Explosion`/`ExplosionNoSound` (`ExplosionType`), `Corona` (`CoronaType`/`FlareType`),
+  `WeaponshopCorona`, `MovingParticle` (`ParticleObject`) and `Particle` (`ParticleType`, a new
+  83-value enum for the `tParticleType` table of `CREATE_SINGLE_PARTICLE`, which is **not** the
+  particle-object table). `Text.LoadMissionText(string)` is guarded by
+  `CText::HasMissionTextOffsets` and documented: `CText::LoadMissionText` can spin forever when the
+  name is not a mission table declared by the loaded `main.scm`. Typed HUD `Flash(HudObject)`,
+  `ShowTimer(int, bool, GxtKey)`, `ShowCounter(int, CounterDisplay, GxtKey)` and
+  `ShowNthCounter`. `FLASH_HUD_OBJECT` only sets `CHud::m_ItemToFlash`: radar flashes visibly,
+  health/armour are subtle at full values. 8 new tests (322/322). **Verified in game on
+  2026-12-14** (`gtabridge-2026-12-14_101345.log`): `mimenu test 10.7-audio-fx-hud: PASS`, with the
+  loop handle `Sound(257)`, the four menu beeps, the mission slots, `M_PASS`/`HELP1`, a grenade and
+  a silent mine explosion (player protected, health 100), `ParticleType.Smoke`, `PavementSteam`,
+  the coronas/gun flash and the HUD timer/counter/radar/flash. The first pass
+  (`gtabridge-2026-12-14_100140.log`) hung in `CText::LoadMissionText("MAIN")`, which is why the
+  test no longer calls it blindly.
 - **Player, mission and camera state (10.6).** `Player.CurrentWeapon` reads the active slot of
   `CPed::m_aWeapons` (`m_currentWeapon` at 0x504, `CWeapon` at 0x408, stride 0x18), the same value
   `GET_CURRENT_PLAYER_WEAPON` returns; `Player.Vehicle` is the alias of `CurrentCar`, `Player.Zone`

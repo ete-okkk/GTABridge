@@ -95,6 +95,36 @@ namespace GTABridge.Gameplay
             ScriptCall.Call(ScriptCommands.PRINT_HELP, key.ToScriptString());
         }
 
+        /// <summary>
+        /// Loads a mission GXT table (7 characters max), the <c>LOAD_MISSION_TEXT</c> the stock
+        /// missions use. <b>VC reads the table offset from the loaded main.scm</b>, so only a name
+        /// that main.scm declares works. An unknown name can make <c>CText::LoadMissionText</c>
+        /// spin forever inside the engine (the chunk loop does not advance when the offset does
+        /// not point at a GXT table), so do not call it speculatively: for stock keys use the
+        /// already loaded table and <see cref="Print(GxtKey, int)"/>.
+        /// </summary>
+        public static void LoadMissionText(string tableName)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!GameplayRuntime.IsAttached)
+            {
+                throw new GameplayException(
+                    "Text.LoadMissionText: no game is attached, so there is no GXT table.\n" +
+                    "        Call it from a plugin (OnTick/OnDraw) or from a GTABridge.Gameplay " +
+                    "Script.");
+            }
+
+            if (!CText.TheText.HasMissionTextOffsets)
+            {
+                throw new GameplayException(
+                    "Text.LoadMissionText: the loaded main.scm declares no mission text tables.\n" +
+                    "        Use the stock GXT keys (Text.Print(GxtKey...)) or ship a main.scm " +
+                    "that declares the table.");
+            }
+
+            ScriptCall.Call(ScriptCommands.LOAD_MISSION_TEXT, new ScriptString(tableName));
+        }
+
         /// <summary>Shows a help box that stays until <see cref="ClearHelp"/>.</summary>
         public static void PrintHelpForever(string message)
         {

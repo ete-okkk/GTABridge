@@ -1417,6 +1417,42 @@ componentes del modelo. Verificado en partida el 2026-12-04
   con `Camera.Target=Car#769`, el flag de misión instalado en `$8585` y subido por la prueba
   (`IsActive=true`, `Name=''`), la caja de objetivo y el flag bajado (`IsActive=false`).
 
+### 5.43 Audio, FX, texto y HUD: tablas tipadas y dos trampas del motor
+
+- **Los sonidos de menú no son opcodes.** VC no tiene `PLAY_FRONTEND_SOUND`; el camino real es
+  `cDMAudio::PlayFrontEndSound` (**0x5F9960**), que llama a `PlayOneShot` sobre
+  `m_nFrontEndEntity`. `FrontEndSound` fija los ids de `eSound`: `MenuStarting=169`,
+  radio `176/177`, `Hud=179`, `HighlightOption=195`, `EnterOrAdjust=196`, `Back=197`, `Fail=198`,
+  `AudioTest=199`. `ProcessFrontEnd` usa siempre `FRONTEND_VOLUME` y solo lee el volumen del evento
+  para los `BULLETTRACE`, así que el `volume` del nativo no cambia estos sonidos. La capa llama al
+  nativo directo (no por SCM): fuera del juego lanza `GameplayException` en vez de tocar 0x5F9960.
+- **Hay dos tablas de partículas y no son intercambiables.** `CREATE_SINGLE_PARTICLE` indexa
+  `tParticleType` (`Spark=0`, `Smoke=20`, `ExplosionMedium=42`, … hasta `HeatHazeInDist=82`) y
+  `ADD_MOVING_PARTICLE_EFFECT` indexa `eParticleObjectType` (`PavementSteam=0`, `DarkSmoke=4`,
+  `ExplosionOnce=19`, …). La primera versión del overload tipado usaba `ParticleObject` para
+  `Fx.Particle`, que es la tabla equivocada; se sustituyó por el enum `ParticleType` (83 valores de
+  `src/renderer/ParticleType.h`) y `Fx.MovingParticle` se queda con `ParticleObject`.
+- **`LOAD_MISSION_TEXT` puede colgar el juego.** `CText::LoadMissionText` busca el nombre en la
+  tabla de offsets que declara el `main.scm` y recorre chunks hasta encontrar TKEY+TDAT; si el
+  offset no apunta a una tabla GXT válida, el bucle no avanza (`m_ChunkHeader.size == 0`) y el hilo
+  del juego se queda dentro para siempre (no es un AV: es un cuelgue, y Windows marca la ventana
+  como «No responde»). Pasó en la primera pasada de 10.7 (`gtabridge-2026-12-14_100140.log`, última
+  línea `Fx: player health=100`): la prueba llamaba `LoadMissionText("MAIN")`. La prueba ya no lo
+  usa; el método curado comprueba `CText::HasMissionTextOffsets` (0x21) y documenta que solo vale
+  con una tabla que el propio `main.scm` declare.
+- **`FLASH_HUD_OBJECT` solo marca el elemento.** El handler escribe `CHud::m_ItemToFlash`; el HUD
+  lo pinta durante unos frames. El radar (`8`) se ve claramente porque se redibuja entero, mientras
+  que salud (`4`) y armadura (`3`) son un matiz sobre las barras y con los valores al máximo casi no
+  se aprecian; la llamada se comprueba por el log, no por el destello.
+- **Verificado en partida el 2026-12-14** (`gtabridge-2026-12-14_101345.log`): `mimenu test
+  10.7-audio-fx-hud: PASS` con el sonido one-off y el loop (`Sound(257)`), los cuatro beeps de
+  menú, los slots de misión vacíos (`slot1 loaded=False finished=False`), los GXT (`M_PASS` en
+  centro y abajo-derecha, caja `HELP1`), dos explosiones (una de granada y otra silenciosa de mina
+  con el jugador protegido a 100 de salud), la partícula `Smoke` y el `PavementSteam` de 1500 ms,
+  las coronas y el fogonazo, y el HUD (radar oculto y restaurado, dos timers, tres contadores,
+  barras de widescreen y `Flash(Health/Armor/Radar)`). El audio y los textos se comprobaron a ojo y
+  oído durante la prueba.
+
 ---
 
 ## 6. Validación

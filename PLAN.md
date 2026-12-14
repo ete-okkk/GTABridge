@@ -849,8 +849,18 @@ are the documented exception.
   VC stores no mission names (the `main.scm` table only has offsets and threads are born `"noname"`)
   and `MISSION_HAS_FINISHED` only acts inside a mission script, so `Finish`/`End` from a plugin are
   documented as no-ops.
-- **10.7 - audio, FX, text, HUD.** Typed front-end sounds, 3D play, mission audio, coronas and
-  particles, GXT helpers, HUD counters and radar.
+- **10.7 - audio, FX, text, HUD.** Typed `FrontEndSound` (the `cDMAudio::PlayFrontEndSound` path,
+  since VC has no opcode), `ScriptSound`/mission-audio overloads, typed `ExplosionType`/`Corona`/
+  `WeaponshopCorona`/`MovingParticle`, the separate `ParticleType` table for `Fx.Particle` (not
+  `ParticleObject`), the GXT helpers already generated plus a guarded `LoadMissionText`, and the
+  typed HUD (`Flash(HudObject)`, timers/counters with a `GxtKey` label). **Verified in game on
+  2026-12-14** (`gtabridge-2026-12-14_101345.log`): `mimenu test 10.7-audio-fx-hud: PASS`, with the
+  one-off sound and loop (`Sound(257)`), the four menu beeps, the mission slots, `M_PASS`/`HELP1`,
+  the grenade/mine explosions (player protected, health 100), `ParticleType.Smoke` and
+  `PavementSteam`, the coronas/gun flash and the HUD timer/counter/radar/flash. The first pass
+  (`gtabridge-2026-12-14_100140.log`) hung in `CText::LoadMissionText("MAIN")`: that opcode only
+  accepts a table declared by the loaded `main.scm` and can spin forever otherwise, so the test no
+  longer calls it blindly.
 - **10.8 - quality and docs.** Allocation audit and tests, staleness tests over save/load,
   `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
   demo in `mimenu`.
@@ -866,7 +876,11 @@ in game** (`gtabridge-2026-12-14_092603.log`: `mimenu test 10.4-objects-world: P
 table and a car generator). **10.6 is verified in game** (`gtabridge-2026-12-14_094600.log`:
 `mimenu test 10.6-player-mission-camera: PASS`, with the player state and zone, the weapon in hand,
 the admiral as `Vehicle`, `Camera.Mode`/`Camera.Target`, and the mission flag raised and cleared
-(`Mission.IsActive` true then false, `Mission.Name` empty)). 10.7-10.8 are planned. 314 tests.
+(`Mission.IsActive` true then false, `Mission.Name` empty)). **10.7 is verified in game**
+(`gtabridge-2026-12-14_101345.log`: `mimenu test 10.7-audio-fx-hud: PASS`, with the script sounds
+and loop, the front-end beeps, the mission slots, the GXT `M_PASS`/`HELP1`, the grenade/mine
+explosions, the typed particles/coronas and the HUD timers/counters/radar/flash). 10.8 remains.
+322 tests.
 
 **Acceptance criteria:**
 

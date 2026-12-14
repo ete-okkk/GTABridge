@@ -30,6 +30,15 @@ namespace GTABridge.Gameplay
                 countDown ? 1 : 0, new ScriptString(label));
         }
 
+        /// <summary>Shows an on-screen timer labelled with a GXT key.</summary>
+        public static void ShowTimer(int timerId, bool countDown, GxtKey label)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.DISPLAY_ONSCREEN_TIMER_WITH_STRING, timerId,
+                countDown ? (int)TimerDirection.Down : (int)TimerDirection.Up,
+                label.ToScriptString());
+        }
+
         /// <summary>Removes an on-screen timer.</summary>
         public static void HideTimer(int timerId)
         {
@@ -52,6 +61,26 @@ namespace GTABridge.Gameplay
                 new ScriptString(label));
         }
 
+        /// <summary>Shows an on-screen counter with a typed display style and GXT label.</summary>
+        public static void ShowCounter(int counterId, CounterDisplay display, GxtKey label)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.DISPLAY_ONSCREEN_COUNTER_WITH_STRING, counterId,
+                (int)display, label.ToScriptString());
+        }
+
+        /// <summary>
+        /// Shows a counter with a GXT label in a specific screen slot, so several counters can be
+        /// on screen at once.
+        /// </summary>
+        public static void ShowNthCounter(int counterId, CounterDisplay display, int slot,
+            GxtKey label)
+        {
+            GameplayRuntime.EnsureGameThread();
+            ScriptCall.Call(ScriptCommands.DISPLAY_NTH_ONSCREEN_COUNTER_WITH_STRING, counterId,
+                (int)display, slot, label.ToScriptString());
+        }
+
         /// <summary>Removes an on-screen counter.</summary>
         public static void HideCounter(int counterId)
         {
@@ -71,6 +100,12 @@ namespace GTABridge.Gameplay
         {
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.FLASH_HUD_OBJECT, hudObject);
+        }
+
+        /// <summary>Flashes a HUD element with the typed <see cref="HudObject"/>.</summary>
+        public static void Flash(HudObject hudObject)
+        {
+            Flash((int)hudObject);
         }
 
         /// <summary>Shows a help box; alias of <see cref="Text.PrintHelp"/>.</summary>

@@ -21,20 +21,22 @@
   `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
   attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
 - **Phase 10:** 10.1 (entity model and queries), 10.2 (ped readable state), 10.3 (vehicle state
-  and actions), 10.4/10.5 (objects, pickups, car generators, zones and weather) and 10.6 (player,
-  mission and camera) verified in game. 10.4/10.5 closed on 2026-12-14 with
-  `mimenu test 10.4-objects-world: PASS` (`gtabridge-2026-12-14_092603.log`). 10.6 closed the same
-  day with `mimenu test 10.6-player-mission-camera: PASS`
-  (`gtabridge-2026-12-14_094600.log`). 10.7-10.8 are the planned backlog (P3 below).
+  and actions), 10.4/10.5 (objects, pickups, car generators, zones and weather), 10.6 (player,
+  mission and camera) and 10.7 (audio, FX, text and HUD) verified in game. 10.4/10.5 closed on
+  2026-12-14 with `mimenu test 10.4-objects-world: PASS`
+  (`gtabridge-2026-12-14_092603.log`). 10.6 closed the same day with
+  `mimenu test 10.6-player-mission-camera: PASS` (`gtabridge-2026-12-14_094600.log`) and 10.7 with
+  `mimenu test 10.7-audio-fx-hud: PASS` (`gtabridge-2026-12-14_101345.log`). 10.8 is the remaining
+  backlog (P3 below).
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
-  `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission` and
-  `9.6-zombies-save`.
+  `10.7-audio-fx-hud`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
+  `9.3-empty-city-mission` and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with section 3 (P3, 10.7 audio, FX, text and HUD).
+**Next agent:** start with section 4 (P3, 10.8 quality and docs).
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 
@@ -75,17 +77,32 @@ Verified in game with `mimenu test 10.6-player-mission-camera: PASS`
       `Entity`) and typed enums; the rest already existed.
 - [x] In-game test `10.6-player-mission-camera`; docs and status.
 
-## 3. P3 - 10.7 Audio, FX, text and HUD
+## 3. P3 - 10.7 Audio, FX, text and HUD (closed 2026-12-14)
 
-- [ ] Typed `FrontEndSound` and `Audio.PlayFrontEndSound(FrontEndSound)`; mission audio slots.
-      `PlaySfx`, `PlayLoop` and 3D playback already exist.
-- [ ] Missing `Fx` effects and a typed `ExplosionType` overload; coronas, particles and the
-      explosion calls already exist.
-- [ ] `Text` GXT helpers that the engine exposes.
-- [ ] Typed `HudObject` and the missing HUD counters/radar helpers; `ShowTimer`, `ShowCounter`,
-      `SetRadarVisible` and `Flash(int)` already exist.
-- [ ] Typed IDs wherever the game has a table (`FrontEndSound`, `HudObject`, `ExplosionType`, ...).
-- [ ] In-game test `10.7-audio-fx-hud`; docs and status.
+Verified in game with `mimenu test 10.7-audio-fx-hud: PASS`
+(`gtabridge-2026-12-14_101345.log`).
+
+- [x] Typed `FrontEndSound` and `Audio.PlayFrontEndSound(FrontEndSound)`; mission audio slots.
+      VC has **no** `PLAY_FRONTEND_SOUND` opcode: the layer calls `cDMAudio::PlayFrontEndSound`
+      (0x5F9960), the game's menu path, with the `eSound` ids (195-199, 169, 176-179).
+      `PlaySfx`/`PlayLoop` also accept `ScriptSound`.
+- [x] Missing `Fx` effects and typed `ExplosionType` overloads: `Corona` (`CoronaType`/`FlareType`),
+      `WeaponshopCorona`, `MovingParticle(ParticleObject, ...)` and `Particle(ParticleType, ...)`.
+      `CREATE_SINGLE_PARTICLE` indexes the **`tParticleType`** table, not `ParticleObject`; the new
+      83-value `ParticleType` enum fixes the overload.
+- [x] `Text` GXT helpers (generated `Print`/`PrintBigQ`/`PrintHelp`/`Clear*`) and a curated
+      `LoadMissionText(string)` with the `HasMissionTextOffsets` guard. **Do not call it with an
+      arbitrary name:** `CText::LoadMissionText` can spin forever when the name is not a table the
+      loaded `main.scm` declares (the first 10.7 pass hung there, log `_100140`).
+- [x] Typed `HudObject` and HUD helpers: `Flash(HudObject)`, `ShowTimer(int, bool, GxtKey)`,
+      `ShowCounter(int, CounterDisplay, GxtKey)` and `ShowNthCounter(...)`; `ShowTimer`,
+      `ShowCounter`, `SetRadarVisible`, `Flash(int)`, `AreWantedStarsFlashing`, `SwitchWidescreen`,
+      `DrawRect` and `SetSpritesDrawBeforeFade` already existed. `FLASH_HUD_OBJECT` only sets
+      `CHud::m_ItemToFlash`: radar is visible, health/armour are subtle at full values.
+- [x] Typed IDs wherever the game has a table (`FrontEndSound`, `ScriptSound`, `HudObject`,
+      `ExplosionType`, `CoronaType`, `FlareType`, `ParticleType`, `ParticleObject`,
+      `MissionAudioSlot`, `TimerDirection`, `CounterDisplay`).
+- [x] In-game test `10.7-audio-fx-hud`; docs and status. 322 tests.
 
 ## 4. P3 - 10.8 Quality and docs
 
@@ -135,14 +152,15 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 | GTABridge Designer 0.2.6 and UiKit 0.9.5 | 2026-12-11/12 | `tools/Designer/README.md`, `CHANGELOG.md` |
 | Custom pickups | 2026-12-12 | `CHANGELOG.md`, `docs/gameplay-implementacion.md` |
 | Phase 9, 9.0-9.6 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md` |
-| Phase 10, 10.1-10.6 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.7-10.8 are P3 |
+| Phase 10, 10.1-10.7 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.8 is P3 |
 
 The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 `9.3-empty-city-save` and `9.3-empty-city-mission` on 2026-12-13
 (`gtabridge-2026-12-13_214113.log` and `_220831.log`), `9.6-zombies-save` the same day
 (`gtabridge-2026-12-13_225917.log`), `10.3-vehicles` (`gtabridge-2026-12-13_235104.log`),
-`10.4-objects-world` on 2026-12-14 (`gtabridge-2026-12-14_092603.log`) and
-`10.6-player-mission-camera` the same day (`gtabridge-2026-12-14_094600.log`).
+`10.4-objects-world` on 2026-12-14 (`gtabridge-2026-12-14_092603.log`),
+`10.6-player-mission-camera` the same day (`gtabridge-2026-12-14_094600.log`) and
+`10.7-audio-fx-hud` the same day (`gtabridge-2026-12-14_101345.log`).
 
 ## 8. Discarded by decision (not tasks)
 

@@ -488,42 +488,48 @@ Hud.SetRadarVisible(false);
 
 | Comando | Opcode | Qué hace |
 |---|---|---|
-| `Print(GxtKey, ms, flag)` | `00BB` | Mensaje central. |
-| `PrintNow(GxtKey, ms, flag)` | `00BC` | Igual, inmediato. |
-| `PrintBig(GxtKey, ms, style)` | `00BA` | Estilo grande (misión pasada). |
-| `PrintHelpForever(GxtKey)` | `03E5` | Caja de ayuda persistente. |
-| `PrintWithNumber(GxtKey, int, ms, flag)` | `00BE` | Mensaje con número. |
-| `Display(offsetX, offsetY, GxtKey)` | `033E` | Texto libre en pantalla. |
-| `DisplayWithNumber(x, y, GxtKey, int)` | `045A` | Texto libre con número. |
-| `ClearPrints()` / `ClearSmallPrints()` | `00BE` / `03E5` | Borrar mensajes. |
-| `ClearThisPrint(GxtKey)` | `03E5` | Borrar uno. |
-| `SetColor(r, g, b, a)` | `03E5` | Color del texto. |
-| `SetScale(w, h)` | `03E5` | Escala. |
-| `SetCenter(bool)` | `03E5` | Centrar. |
-| `SetWrapX(width)` | `03E5` | Ancho de línea. |
-| `UseCommands(bool)` | `03F0` | Activar el sistema de texto. |
-| `LoadMissionText(string)` | `03E5` | Cargar tabla GXT. |
-| `Hud.DisplayRadar(bool)` | `0581` | Radar. |
-| `Hud.DisplayTimer(int, TimerDirection)` | `014E` | Temporizador. |
-| `Hud.DisplayTimerWithString(...)` | `014F` | Temporizador con etiqueta. |
-| `Hud.ClearTimer(int)` | `0150` | Quitarlo. |
-| `Hud.DisplayCounter(int, CounterDisplay)` | `0151` | Contador. |
-| `Hud.DisplayCounterWithString(...)` | `0152` | Contador con etiqueta. |
-| `Hud.DisplayNthCounterWithString(...)` | `0153` | Varios contadores. |
-| `Hud.ClearCounter(int)` | `0154` | Quitarlo. |
-| `Hud.DrawRect(x, y, w, h, r, g, b, a)` | `03F0` | Rectángulo (barras/paneles). |
-| `Hud.DrawSprite(slot, x, y, w, h, r, g, b, a)` | `03F0` | Sprite de un TXD. |
-| `Hud.SwitchWidescreen(bool)` | `03F0` | Bandas negras. |
-| `Hud.FlashObject(HudObject)` | `03F0` | Parpadear un elemento. |
-| `Hud.AreWantedStarsFlashing()` | `03F0` | ¿Parpadean las estrellas? |
-| `Hud.SetSpritesDrawBeforeFade(bool)` | `03F0` | Sprites antes del fundido. |
-| `Hud.LoadSplash(string)` | `03F0` | Pantalla de presentación. |
+| `Text.Print(string, ms)` / `PrintNow` / `PrintSoon` | — | Texto libre por `CMessages` (buffer persistente, sin GXT). |
+| `Text.Print(GxtKey, ms)` | `00BB` | Mensaje central con clave GXT. |
+| `Text.PrintBig(GxtKey, style, ms)` | `00BA` | Estilo grande (misión pasada). |
+| `Text.PrintBigQ(GxtKey, ms, style)` | `0217` | Texto grande abajo. |
+| `Text.PrintHelp(GxtKey)` | `03E5` | Caja de ayuda. |
+| `Text.PrintHelp(string)` / `PrintHelpForever(string)` | — | `CHud::SetHelpMessage` con el buffer del SDK. |
+| `Text.PrintHelpForever(GxtKey)` | `0512` | Caja de ayuda persistente. |
+| `Text.PrintWithNumber(GxtKey, int, ms, flag)` | `01E4` | Mensaje GXT con número. |
+| `Text.PrintWithNumber(string, int, ms)` | — | Texto libre con número (`CMessages`). |
+| `Text.Display(x, y, GxtKey)` | `033E` | Texto en una posición de pantalla. |
+| `Text.DisplayWithNumber(x, y, GxtKey, int)` | `045A` | Igual con número. |
+| `Text.ClearPrints()` / `ClearSmallPrints()` | `00BE` / `03EB` | Borrar mensajes. |
+| `Text.ClearThisPrint(GxtKey)` / `ClearThisBigPrint(GxtKey)` | `03D5` / `03D6` | Borrar uno concreto. |
+| `Text.SetColor` / `SetScale` / `SetCenter` / `SetWrapX` | `0340` / `033F` / `0342` / `0343` | Formato del texto. |
+| `Text.UseCommands(bool)` | `03F0` | Activar el sistema de texto. |
+| `Text.LoadMissionText(string)` | `054C` | Tabla GXT de misión (ver aviso abajo). |
+| `Hud.SetRadarVisible(bool)` | `0581` | Radar. |
+| `Hud.ShowTimer(int, bool[, label])` | `014E` / `03C3` | Temporizador, con etiqueta `string` o `GxtKey`. |
+| `Hud.ShowCounter(int, display[, label])` | `0150` / `03C4` | Contador, con etiqueta `string` o `GxtKey`. |
+| `Hud.ShowNthCounter(int, CounterDisplay, slot, GxtKey)` | `04F7` | Varios contadores. |
+| `Hud.HideTimer(int)` / `HideCounter(int)` | `014F` / `0151` | Quitarlos. |
+| `Hud.FreezeTimer(bool)` | `0396` | Congelar el reloj. |
+| `Hud.Flash(int)` / `Hud.Flash(HudObject)` | `03E7` | Parpadear un elemento. |
+| `Hud.AreWantedStarsFlashing()` | `057B` | ¿Parpadean las estrellas? |
+| `Hud.DrawRect(x, y, w, h, r, g, b, a)` | `038E` | Rectángulo (barras/paneles), un frame. |
+| `Hud.DrawSprite(slot, x, y, w, h, r, g, b, a)` | `038D` | Sprite de un TXD, un frame. |
+| `Hud.SwitchWidescreen(bool)` | `02A3` | Bandas negras. |
+| `Hud.SetSpritesDrawBeforeFade(bool)` | `03E3` | Orden de dibujo de los sprites. |
+| `Hud.LoadSplash(string)` | `044D` | Pantalla de presentación. |
 
-**Curados**: `Text.Print(string, ms)` (texto libre), `Text.PrintBig`, `Text.PrintNow`,
-`Text.PrintSoon`, `Text.PrintWithNumber`, `Text.PrintBigWithNumber`, `Text.PrintHelp`,
-`Text.PrintHelpForever`, `Text.Clear`, `Text.ClearHelp`, `Hud.SetRadarVisible`,
-`Hud.ShowTimer`, `Hud.ShowCounter`, `Hud.HideTimer`, `Hud.HideCounter`, `Hud.FreezeTimer`,
-`Hud.Flash`, `Hud.ShowHelp`, `Hud.ClearHelp`.
+**Tipado (10.7)**: `Hud.Flash(HudObject)` (Armor/Health/Radar), `Hud.ShowTimer(int, bool,
+GxtKey)`, `Hud.ShowCounter(int, CounterDisplay, GxtKey)` y `Hud.ShowNthCounter(...)`; siguen
+existiendo las versiones con `string` para texto libre. `FLASH_HUD_OBJECT` solo escribe
+`CHud::m_ItemToFlash`: el radar se ve parpadear claro, mientras salud y armadura son un matiz sobre
+las barras y al máximo casi no se notan.
+
+> **Aviso: `LOAD_MISSION_TEXT` no es «carga la tabla principal».** VC busca el nombre en la tabla
+> de offsets que declara el `main.scm`; si no encaja, `CText::LoadMissionText` puede quedarse en un
+> bucle infinito (no es un AV, es un cuelgue). `Text.LoadMissionText(string)` comprueba
+> `CText::HasMissionTextOffsets` y lanza `GameplayException` fuera del juego, pero solo debes
+> llamarlo con una tabla que tu propio `main.scm` declare; para las claves normales usa
+> `Text.Print(GxtKey...)` sin cargar nada.
 
 ### 5.6 `Streaming`
 
@@ -759,10 +765,18 @@ HUD se pinta cada frame y un sprite o textura mal liberado se nota en el siguien
   `SetRadioChannel(channel, ms)`, `SetMusicDoesFade(bool)`, `PlayAnnouncement(track)`,
   `PoliceRadioMessage(x, y, z)`, `LoadEndOfGameTune()`, `PlayEndOfGameTune()`,
   `StopEndOfGameTune()`. Los slots son fijos: carga uno, úsalo y límpialo antes de reutilizarlo.
-- **`Fx`**: efectos de un frame cuyo dueño es el juego. `AddExplosion(x, y, z, ExplosionType)`
-  (`020C`), `AddExplosionNoSound`, `AddBigGunFlash(...)`, `AddMovingParticleEffect(...)`,
-  `CreateSingleParticle(...)`, `DrawCorona(...)`, `DrawWeaponshopCorona(...)`. No intentes
-  conservarlos ni moverlos después: si necesitas algo persistente, crea el efecto cada frame.
+  `PlaySfx`/`PlayLoop` aceptan `ScriptSound` (tabla de sonidos de script) además del id crudo.
+  **Sonidos de menú (10.7):** no hay opcode; `Audio.PlayFrontEndSound(FrontEndSound)` llama a
+  `cDMAudio::PlayFrontEndSound` (0x5F9960), el mismo camino de los menús
+  (`HighlightOption=195`, `EnterOrAdjust=196`, `Back=197`, `Fail=198`). Fuera del juego lanza
+  `GameplayException` en vez de tocar la dirección.
+- **`Fx`**: efectos de un frame cuyo dueño es el juego. `Explosion(pos, ExplosionType)` (`020C`),
+  `ExplosionNoSound`, `BigGunFlash(...)`, `MovingParticle(ParticleObject, ...)` (`039D`),
+  `Particle(ParticleType, ...)` (`0437`), `Corona(...)` (`024F`), `WeaponshopCorona(...)`
+  (`04D5`). No intentes conservarlos ni moverlos después: si necesitas algo persistente, crea el
+  efecto cada frame. **Ojo con las dos tablas:** `CREATE_SINGLE_PARTICLE` indexa `ParticleType`
+  (`Spark=0`, `Smoke=20`, …) y `ADD_MOVING_PARTICLE_EFFECT` indexa `ParticleObject`
+  (`PavementSteam=0`, `DarkSmoke=4`, …); no son intercambiables.
 - **`Txd`**: diccionarios de texturas para sprites y fuentes. `LoadDictionary(string)`,
   `LoadSprite(slot, string)`. Los nombres son de 7 caracteres, como en el juego. Curado:
   `Txd.Remove()`. Carga el TXD antes de dibujar el sprite y libera ambos al cerrar la UI.

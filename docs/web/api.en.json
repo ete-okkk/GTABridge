@@ -1,5 +1,5 @@
 {
- "count": 468,
+ "count": 470,
  "types": [
   {
    "id": "_CMatrix",
@@ -1037,7 +1037,7 @@
    "summary": "Script sounds. The sound ids are the ones from the game's audio table ( ScriptSound ); this layer keeps them as an so a mod can also use a documented raw id from the SCM reference.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Audio.cs",
-   "line": 50,
+   "line": 80,
    "members": [
     {
      "kind": "method",
@@ -1159,6 +1159,25 @@
     },
     {
      "kind": "method",
+     "name": "PlayFrontEndSound",
+     "returns": "void",
+     "params": [
+      {
+       "name": "sound",
+       "type": "FrontEndSound",
+       "mods": [],
+       "summary": "Sound.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void PlayFrontEndSound(FrontEndSound sound)",
+     "isStatic": true,
+     "summary": "Plays a front-end (menu) sound through the audio manager, like the game's own menus. The engine uses its fixed front-end volume: the volume of the native is ignored for these ids. Outside the game the audio manager does not exist, so the call throws instead of touching the hardcoded address.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "PlayLoop",
      "returns": "Sound",
      "params": [
@@ -1180,6 +1199,32 @@
      "sig": "public static Sound PlayLoop(CVector position, int soundId)",
      "isStatic": true,
      "summary": "Starts a looping 3D sound.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PlayLoop",
+     "returns": "Sound",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "soundId",
+       "type": "ScriptSound",
+       "mods": [],
+       "summary": "Sound id.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Sound PlayLoop(CVector position, ScriptSound soundId)",
+     "isStatic": true,
+     "summary": "Starts a looping 3D sound with the typed id.",
      "returnsDoc": "",
      "note": ""
     },
@@ -1262,6 +1307,32 @@
      "returns": "void",
      "params": [
       {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "soundId",
+       "type": "ScriptSound",
+       "mods": [],
+       "summary": "Sound id.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void PlaySfx(CVector position, ScriptSound soundId)",
+     "isStatic": true,
+     "summary": "Plays a one-off 3D sound with the typed id.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PlaySfx",
+     "returns": "void",
+     "params": [
+      {
        "name": "soundId",
        "type": "int",
        "mods": [],
@@ -1270,6 +1341,25 @@
       }
      ],
      "sig": "public static void PlaySfx(int soundId)",
+     "isStatic": true,
+     "summary": "Plays a one-off sound at the player position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PlaySfx",
+     "returns": "void",
+     "params": [
+      {
+       "name": "soundId",
+       "type": "ScriptSound",
+       "mods": [],
+       "summary": "Sound id.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void PlaySfx(ScriptSound soundId)",
      "isStatic": true,
      "summary": "Plays a one-off sound at the player position.",
      "returnsDoc": "",
@@ -83474,6 +83564,82 @@
    "size": null
   },
   {
+   "id": "FrontEndSound",
+   "name": "FrontEndSound",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Front-end (menu) sound ids from the audio manager's eSound table. They are not SCM opcodes: calls cDMAudio::PlayFrontEndSound (0x5F9960), the same path the game's own menus use. The values were read from the reversed VC 1.0 source ( src/audio/soundlist.h ) and are pinned by the unit tests.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Audio.cs",
+   "line": 51,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "MenuStarting",
+     "value": "169",
+     "num": 169,
+     "summary": "Sound of a menu opening."
+    },
+    {
+     "name": "RadioTurnOff",
+     "value": "176",
+     "num": 176,
+     "summary": "Click when the radio is turned off."
+    },
+    {
+     "name": "RadioTurnOn",
+     "value": "177",
+     "num": 177,
+     "summary": "Click when the radio is turned on."
+    },
+    {
+     "name": "Hurricane",
+     "value": "178",
+     "num": 178,
+     "summary": "Front-end hurricane ambience."
+    },
+    {
+     "name": "Hud",
+     "value": "179",
+     "num": 179,
+     "summary": "Generic HUD notice."
+    },
+    {
+     "name": "HighlightOption",
+     "value": "195",
+     "num": 195,
+     "summary": "Tick when moving the selection in a menu."
+    },
+    {
+     "name": "EnterOrAdjust",
+     "value": "196",
+     "num": 196,
+     "summary": "Confirm / adjust a menu option."
+    },
+    {
+     "name": "Back",
+     "value": "197",
+     "num": 197,
+     "summary": "Back out of a menu."
+    },
+    {
+     "name": "Fail",
+     "value": "198",
+     "num": 198,
+     "summary": "Menu error / denied action."
+    },
+    {
+     "name": "AudioTest",
+     "value": "199",
+     "num": 199,
+     "summary": "Audio test burst of the menu."
+    }
+   ],
+   "size": null
+  },
+  {
    "id": "Fx",
    "name": "Fx",
    "kind": "class",
@@ -83483,7 +83649,7 @@
    "summary": "Visual effects: explosions, coronas, big gun flashes and simple particles. They are one-frame/one-shot effects; the game owns their lifetime.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Fx.cs",
-   "line": 9,
+   "line": 103,
    "members": [
     {
      "kind": "method",
@@ -83712,6 +83878,67 @@
      "sig": "public static void BigGunFlash(CVector from, CVector to)",
      "isStatic": true,
      "summary": "Draws a big gun flash between two points.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Corona",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "float",
+       "mods": [],
+       "summary": "Size.",
+       "auto": true
+      },
+      {
+       "name": "coronaType",
+       "type": "CoronaType",
+       "mods": [],
+       "summary": "Corona type.",
+       "auto": true
+      },
+      {
+       "name": "flareType",
+       "type": "FlareType",
+       "mods": [],
+       "summary": "Flare type.",
+       "auto": true
+      },
+      {
+       "name": "red",
+       "type": "int",
+       "mods": [],
+       "summary": "Red component.",
+       "auto": true
+      },
+      {
+       "name": "green",
+       "type": "int",
+       "mods": [],
+       "summary": "Green component.",
+       "auto": true
+      },
+      {
+       "name": "blue",
+       "type": "int",
+       "mods": [],
+       "summary": "Blue component.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Corona(CVector position, float size, CoronaType coronaType,             FlareType flareType, int red, int green, int blue)",
+     "isStatic": true,
+     "summary": "Draws a corona with the typed and . It is a single-frame draw: call it again every frame while the glow must stay visible.",
      "returnsDoc": "",
      "note": ""
     },
@@ -83996,6 +84223,32 @@
     },
     {
      "kind": "method",
+     "name": "Explosion",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "type",
+       "type": "ExplosionType",
+       "mods": [],
+       "summary": "Type.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Explosion(CVector position, ExplosionType type)",
+     "isStatic": true,
+     "summary": "Creates an explosion with the typed Sanny .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "ExplosionNoSound",
      "returns": "void",
      "params": [
@@ -84017,6 +84270,100 @@
      "sig": "public static void ExplosionNoSound(CVector position, eExplosionType type)",
      "isStatic": true,
      "summary": "Creates a silent explosion.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ExplosionNoSound",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "type",
+       "type": "ExplosionType",
+       "mods": [],
+       "summary": "Type.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ExplosionNoSound(CVector position, ExplosionType type)",
+     "isStatic": true,
+     "summary": "Creates a silent explosion with the typed enum.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "MovingParticle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "particle",
+       "type": "ParticleObject",
+       "mods": [],
+       "summary": "Particle.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "strength",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Strength.",
+       "auto": true
+      },
+      {
+       "name": "scale",
+       "type": "float",
+       "mods": [],
+       "summary": "Scale.",
+       "auto": true
+      },
+      {
+       "name": "red",
+       "type": "int",
+       "mods": [],
+       "summary": "Red component.",
+       "auto": true
+      },
+      {
+       "name": "green",
+       "type": "int",
+       "mods": [],
+       "summary": "Green component.",
+       "auto": true
+      },
+      {
+       "name": "blue",
+       "type": "int",
+       "mods": [],
+       "summary": "Blue component.",
+       "auto": true
+      },
+      {
+       "name": "durationMs",
+       "type": "int",
+       "mods": [],
+       "summary": "Duration ms.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void MovingParticle(ParticleObject particle, CVector position,             CVector strength, float scale, int red, int green, int blue, int durationMs)",
+     "isStatic": true,
+     "summary": "Creates a moving particle effect with a force, scale, colour and duration. The typed variant of ADD_MOVING_PARTICLE_EFFECT .",
      "returnsDoc": "",
      "note": ""
     },
@@ -84062,6 +84409,46 @@
     },
     {
      "kind": "method",
+     "name": "Particle",
+     "returns": "void",
+     "params": [
+      {
+       "name": "particle",
+       "type": "ParticleType",
+       "mods": [],
+       "summary": "Particle.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "strength",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Strength.",
+       "auto": true
+      },
+      {
+       "name": "scale",
+       "type": "float",
+       "mods": [],
+       "summary": "Scale.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Particle(ParticleType particle, CVector position, CVector strength,             float scale)",
+     "isStatic": true,
+     "summary": "Creates a single particle with the typed table. This is the tParticleType table (spark, smoke, flame...), not the particle-object table of .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "RemoveParticles",
      "returns": "void",
      "params": [
@@ -84083,6 +84470,67 @@
      "sig": "public static void RemoveParticles(CVector min, CVector max)",
      "isStatic": true,
      "summary": "Removes particle effects inside a box.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "WeaponshopCorona",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "float",
+       "mods": [],
+       "summary": "Size.",
+       "auto": true
+      },
+      {
+       "name": "coronaType",
+       "type": "CoronaType",
+       "mods": [],
+       "summary": "Corona type.",
+       "auto": true
+      },
+      {
+       "name": "flareType",
+       "type": "FlareType",
+       "mods": [],
+       "summary": "Flare type.",
+       "auto": true
+      },
+      {
+       "name": "red",
+       "type": "int",
+       "mods": [],
+       "summary": "Red component.",
+       "auto": true
+      },
+      {
+       "name": "green",
+       "type": "int",
+       "mods": [],
+       "summary": "Green component.",
+       "auto": true
+      },
+      {
+       "name": "blue",
+       "type": "int",
+       "mods": [],
+       "summary": "Blue component.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void WeaponshopCorona(CVector position, float size, CoronaType coronaType,             FlareType flareType, int red, int green, int blue)",
+     "isStatic": true,
+     "summary": "Draws the corona of a weapon shop (typed overload).",
      "returnsDoc": "",
      "note": ""
     }
@@ -118945,6 +119393,25 @@
      "params": [
       {
        "name": "hudObject",
+       "type": "HudObject",
+       "mods": [],
+       "summary": "Hud object.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Flash(HudObject hudObject)",
+     "isStatic": true,
+     "summary": "Flashes a HUD element with the typed .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Flash",
+     "returns": "void",
+     "params": [
+      {
+       "name": "hudObject",
        "type": "int",
        "mods": [],
        "summary": "Hud object.",
@@ -119101,6 +119568,39 @@
       },
       {
        "name": "display",
+       "type": "CounterDisplay",
+       "mods": [],
+       "summary": "Display mode.",
+       "auto": true
+      },
+      {
+       "name": "label",
+       "type": "GxtKey",
+       "mods": [],
+       "summary": "Label.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ShowCounter(int counterId, CounterDisplay display, GxtKey label)",
+     "isStatic": true,
+     "summary": "Shows an on-screen counter with a typed display style and GXT label.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ShowCounter",
+     "returns": "void",
+     "params": [
+      {
+       "name": "counterId",
+       "type": "int",
+       "mods": [],
+       "summary": "Counter id.",
+       "auto": true
+      },
+      {
+       "name": "display",
        "type": "int",
        "mods": [],
        "summary": "Display mode.",
@@ -119174,6 +119674,46 @@
     },
     {
      "kind": "method",
+     "name": "ShowNthCounter",
+     "returns": "void",
+     "params": [
+      {
+       "name": "counterId",
+       "type": "int",
+       "mods": [],
+       "summary": "Counter id.",
+       "auto": true
+      },
+      {
+       "name": "display",
+       "type": "CounterDisplay",
+       "mods": [],
+       "summary": "Display mode.",
+       "auto": true
+      },
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      },
+      {
+       "name": "label",
+       "type": "GxtKey",
+       "mods": [],
+       "summary": "Label.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ShowNthCounter(int counterId, CounterDisplay display, int slot,             GxtKey label)",
+     "isStatic": true,
+     "summary": "Shows a counter with a GXT label in a specific screen slot, so several counters can be on screen at once.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "ShowTimer",
      "returns": "void",
      "params": [
@@ -119195,6 +119735,39 @@
      "sig": "public static void ShowTimer(int timerId, bool countDown = false)",
      "isStatic": true,
      "summary": "Shows an on-screen timer. selects the direction.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ShowTimer",
+     "returns": "void",
+     "params": [
+      {
+       "name": "timerId",
+       "type": "int",
+       "mods": [],
+       "summary": "Timer id.",
+       "auto": true
+      },
+      {
+       "name": "countDown",
+       "type": "bool",
+       "mods": [],
+       "summary": "Count down.",
+       "auto": true
+      },
+      {
+       "name": "label",
+       "type": "GxtKey",
+       "mods": [],
+       "summary": "Label.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void ShowTimer(int timerId, bool countDown, GxtKey label)",
+     "isStatic": true,
+     "summary": "Shows an on-screen timer labelled with a GXT key.",
      "returnsDoc": "",
      "note": ""
     },
@@ -133742,6 +134315,520 @@
      "name": "CatalinasShotgunflash",
      "value": "21",
      "num": 21,
+     "summary": ""
+    }
+   ],
+   "size": null
+  },
+  {
+   "id": "ParticleType",
+   "name": "ParticleType",
+   "kind": "enum",
+   "mods": "",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Particle types of CParticle::AddParticle (the tParticleType table). This is the table CREATE_SINGLE_PARTICLE indexes, and it is not the particle-object table ( , used by ). Values come from the reversed VC 1.0 source ( src/renderer/ParticleType.h ) and are pinned by the unit tests.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Fx.cs",
+   "line": 12,
+   "members": [],
+   "enumValues": [
+    {
+     "name": "Spark",
+     "value": "0",
+     "num": 0,
+     "summary": ""
+    },
+    {
+     "name": "SparkSmall",
+     "value": "1",
+     "num": 1,
+     "summary": ""
+    },
+    {
+     "name": "WaterSpark",
+     "value": "2",
+     "num": 2,
+     "summary": ""
+    },
+    {
+     "name": "WheelDirt",
+     "value": "3",
+     "num": 3,
+     "summary": ""
+    },
+    {
+     "name": "Sand",
+     "value": "4",
+     "num": 4,
+     "summary": ""
+    },
+    {
+     "name": "WheelWater",
+     "value": "5",
+     "num": 5,
+     "summary": ""
+    },
+    {
+     "name": "Blood",
+     "value": "6",
+     "num": 6,
+     "summary": ""
+    },
+    {
+     "name": "BloodSmall",
+     "value": "7",
+     "num": 7,
+     "summary": ""
+    },
+    {
+     "name": "BloodSpurt",
+     "value": "8",
+     "num": 8,
+     "summary": ""
+    },
+    {
+     "name": "Debris",
+     "value": "9",
+     "num": 9,
+     "summary": ""
+    },
+    {
+     "name": "Debris2",
+     "value": "10",
+     "num": 10,
+     "summary": ""
+    },
+    {
+     "name": "Flyers",
+     "value": "11",
+     "num": 11,
+     "summary": ""
+    },
+    {
+     "name": "Water",
+     "value": "12",
+     "num": 12,
+     "summary": ""
+    },
+    {
+     "name": "Flame",
+     "value": "13",
+     "num": 13,
+     "summary": ""
+    },
+    {
+     "name": "Fireball",
+     "value": "14",
+     "num": 14,
+     "summary": ""
+    },
+    {
+     "name": "Gunflash",
+     "value": "15",
+     "num": 15,
+     "summary": ""
+    },
+    {
+     "name": "GunflashNoanim",
+     "value": "16",
+     "num": 16,
+     "summary": ""
+    },
+    {
+     "name": "Gunsmoke",
+     "value": "17",
+     "num": 17,
+     "summary": ""
+    },
+    {
+     "name": "Gunsmoke2",
+     "value": "18",
+     "num": 18,
+     "summary": ""
+    },
+    {
+     "name": "CigaretteSmoke",
+     "value": "19",
+     "num": 19,
+     "summary": ""
+    },
+    {
+     "name": "Smoke",
+     "value": "20",
+     "num": 20,
+     "summary": ""
+    },
+    {
+     "name": "SmokeSlowmotion",
+     "value": "21",
+     "num": 21,
+     "summary": ""
+    },
+    {
+     "name": "DryIce",
+     "value": "22",
+     "num": 22,
+     "summary": ""
+    },
+    {
+     "name": "Teargas",
+     "value": "23",
+     "num": 23,
+     "summary": ""
+    },
+    {
+     "name": "GaragepaintSpray",
+     "value": "24",
+     "num": 24,
+     "summary": ""
+    },
+    {
+     "name": "Shard",
+     "value": "25",
+     "num": 25,
+     "summary": ""
+    },
+    {
+     "name": "Splash",
+     "value": "26",
+     "num": 26,
+     "summary": ""
+    },
+    {
+     "name": "Carflame",
+     "value": "27",
+     "num": 27,
+     "summary": ""
+    },
+    {
+     "name": "Steam",
+     "value": "28",
+     "num": 28,
+     "summary": ""
+    },
+    {
+     "name": "Steam2",
+     "value": "29",
+     "num": 29,
+     "summary": ""
+    },
+    {
+     "name": "SteamNy",
+     "value": "30",
+     "num": 30,
+     "summary": ""
+    },
+    {
+     "name": "SteamNySlowmotion",
+     "value": "31",
+     "num": 31,
+     "summary": ""
+    },
+    {
+     "name": "GroundSteam",
+     "value": "32",
+     "num": 32,
+     "summary": ""
+    },
+    {
+     "name": "EngineSteam",
+     "value": "33",
+     "num": 33,
+     "summary": ""
+    },
+    {
+     "name": "Raindrop",
+     "value": "34",
+     "num": 34,
+     "summary": ""
+    },
+    {
+     "name": "RaindropSmall",
+     "value": "35",
+     "num": 35,
+     "summary": ""
+    },
+    {
+     "name": "RainSplash",
+     "value": "36",
+     "num": 36,
+     "summary": ""
+    },
+    {
+     "name": "RainSplashBiggrow",
+     "value": "37",
+     "num": 37,
+     "summary": ""
+    },
+    {
+     "name": "RainSplashup",
+     "value": "38",
+     "num": 38,
+     "summary": ""
+    },
+    {
+     "name": "Waterspray",
+     "value": "39",
+     "num": 39,
+     "summary": ""
+    },
+    {
+     "name": "Waterdrop",
+     "value": "40",
+     "num": 40,
+     "summary": ""
+    },
+    {
+     "name": "Blooddrop",
+     "value": "41",
+     "num": 41,
+     "summary": ""
+    },
+    {
+     "name": "ExplosionMedium",
+     "value": "42",
+     "num": 42,
+     "summary": ""
+    },
+    {
+     "name": "ExplosionLarge",
+     "value": "43",
+     "num": 43,
+     "summary": ""
+    },
+    {
+     "name": "ExplosionMfast",
+     "value": "44",
+     "num": 44,
+     "summary": ""
+    },
+    {
+     "name": "ExplosionLfast",
+     "value": "45",
+     "num": 45,
+     "summary": ""
+    },
+    {
+     "name": "CarSplash",
+     "value": "46",
+     "num": 46,
+     "summary": ""
+    },
+    {
+     "name": "BoatSplash",
+     "value": "47",
+     "num": 47,
+     "summary": ""
+    },
+    {
+     "name": "BoatThrustjet",
+     "value": "48",
+     "num": 48,
+     "summary": ""
+    },
+    {
+     "name": "WaterHydrant",
+     "value": "49",
+     "num": 49,
+     "summary": ""
+    },
+    {
+     "name": "WaterCannon",
+     "value": "50",
+     "num": 50,
+     "summary": ""
+    },
+    {
+     "name": "ExtinguishSteam",
+     "value": "51",
+     "num": 51,
+     "summary": ""
+    },
+    {
+     "name": "PedSplash",
+     "value": "52",
+     "num": 52,
+     "summary": ""
+    },
+    {
+     "name": "PedfootDust",
+     "value": "53",
+     "num": 53,
+     "summary": ""
+    },
+    {
+     "name": "CarDust",
+     "value": "54",
+     "num": 54,
+     "summary": ""
+    },
+    {
+     "name": "HeliDust",
+     "value": "55",
+     "num": 55,
+     "summary": ""
+    },
+    {
+     "name": "HeliAttack",
+     "value": "56",
+     "num": 56,
+     "summary": ""
+    },
+    {
+     "name": "EngineSmoke",
+     "value": "57",
+     "num": 57,
+     "summary": ""
+    },
+    {
+     "name": "EngineSmoke2",
+     "value": "58",
+     "num": 58,
+     "summary": ""
+    },
+    {
+     "name": "CarflameSmoke",
+     "value": "59",
+     "num": 59,
+     "summary": ""
+    },
+    {
+     "name": "FireballSmoke",
+     "value": "60",
+     "num": 60,
+     "summary": ""
+    },
+    {
+     "name": "PaintSmoke",
+     "value": "61",
+     "num": 61,
+     "summary": ""
+    },
+    {
+     "name": "TreeLeaves",
+     "value": "62",
+     "num": 62,
+     "summary": ""
+    },
+    {
+     "name": "CarcollisionDust",
+     "value": "63",
+     "num": 63,
+     "summary": ""
+    },
+    {
+     "name": "CarDebris",
+     "value": "64",
+     "num": 64,
+     "summary": ""
+    },
+    {
+     "name": "BirdDebris",
+     "value": "65",
+     "num": 65,
+     "summary": ""
+    },
+    {
+     "name": "HeliDebris",
+     "value": "66",
+     "num": 66,
+     "summary": ""
+    },
+    {
+     "name": "ExhaustFumes",
+     "value": "67",
+     "num": 67,
+     "summary": ""
+    },
+    {
+     "name": "RubberSmoke",
+     "value": "68",
+     "num": 68,
+     "summary": ""
+    },
+    {
+     "name": "BurningrubberSmoke",
+     "value": "69",
+     "num": 69,
+     "summary": ""
+    },
+    {
+     "name": "BullethitSmoke",
+     "value": "70",
+     "num": 70,
+     "summary": ""
+    },
+    {
+     "name": "GunshellFirst",
+     "value": "71",
+     "num": 71,
+     "summary": ""
+    },
+    {
+     "name": "Gunshell",
+     "value": "72",
+     "num": 72,
+     "summary": ""
+    },
+    {
+     "name": "GunshellBump1",
+     "value": "73",
+     "num": 73,
+     "summary": ""
+    },
+    {
+     "name": "GunshellBump2",
+     "value": "74",
+     "num": 74,
+     "summary": ""
+    },
+    {
+     "name": "RocketSmoke",
+     "value": "75",
+     "num": 75,
+     "summary": ""
+    },
+    {
+     "name": "Test",
+     "value": "76",
+     "num": 76,
+     "summary": ""
+    },
+    {
+     "name": "BirdFront",
+     "value": "77",
+     "num": 77,
+     "summary": ""
+    },
+    {
+     "name": "ShipSide",
+     "value": "78",
+     "num": 78,
+     "summary": ""
+    },
+    {
+     "name": "Beastie",
+     "value": "79",
+     "num": 79,
+     "summary": ""
+    },
+    {
+     "name": "Raindrop2D",
+     "value": "80",
+     "num": 80,
+     "summary": ""
+    },
+    {
+     "name": "Heathaze",
+     "value": "81",
+     "num": 81,
+     "summary": ""
+    },
+    {
+     "name": "HeathazeInDist",
+     "value": "82",
+     "num": 82,
      "summary": ""
     }
    ],
@@ -166410,6 +167497,25 @@
     },
     {
      "kind": "method",
+     "name": "LoadMissionText",
+     "returns": "void",
+     "params": [
+      {
+       "name": "tableName",
+       "type": "string",
+       "mods": [],
+       "summary": "Table name.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadMissionText(string tableName)",
+     "isStatic": true,
+     "summary": "Loads a mission GXT table (7 characters max), the LOAD_MISSION_TEXT the stock missions use. VC reads the table offset from the loaded main.scm , so only a name that main.scm declares works. An unknown name can make CText::LoadMissionText spin forever inside the engine (the chunk loop does not advance when the offset does not point at a GXT table), so do not call it speculatively: for stock keys use the already loaded table and .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Print",
      "returns": "void",
      "params": [
@@ -176755,23 +177861,23 @@
  "lang": "en",
  "translation": {
   "types": {
-   "total": 468,
+   "total": 470,
    "hand": 0,
-   "translated": 421,
+   "translated": 423,
    "auto": 47,
    "missing": 0
   },
   "members": {
-   "total": 9505,
+   "total": 9520,
    "hand": 0,
-   "translated": 6207,
+   "translated": 6222,
    "auto": 3298,
    "missing": 0
   },
   "params": {
-   "total": 5080,
+   "total": 5128,
    "translated": 1552,
-   "auto": 3528,
+   "auto": 3576,
    "missing": 0
   },
   "returns": {

@@ -1422,6 +1422,44 @@ the model's components. Verified in game on 2026-12-04
   and raised by the test (`IsActive=true`, `Name=''`), the objective help box and the flag cleared
   again (`IsActive=false`).
 
+### 5.43 Audio, FX, text and HUD: typed tables and two engine traps
+
+- **Menu sounds are not opcodes.** VC has no `PLAY_FRONTEND_SOUND`; the real path is
+  `cDMAudio::PlayFrontEndSound` (**0x5F9960**), which calls `PlayOneShot` on
+  `m_nFrontEndEntity`. `FrontEndSound` pins the `eSound` ids: `MenuStarting=169`, radio
+  `176/177`, `Hud=179`, `HighlightOption=195`, `EnterOrAdjust=196`, `Back=197`, `Fail=198`,
+  `AudioTest=199`. `ProcessFrontEnd` always uses `FRONTEND_VOLUME` and only reads the event volume
+  for the `BULLETTRACE` sounds, so the native's `volume` changes nothing for these ids. The layer
+  calls the native directly (not through SCM): outside the game it throws `GameplayException`
+  instead of touching 0x5F9960.
+- **There are two particle tables and they are not interchangeable.**
+  `CREATE_SINGLE_PARTICLE` indexes `tParticleType` (`Spark=0`, `Smoke=20`, `ExplosionMedium=42`, …
+  up to `HeatHazeInDist=82`) and `ADD_MOVING_PARTICLE_EFFECT` indexes `eParticleObjectType`
+  (`PavementSteam=0`, `DarkSmoke=4`, `ExplosionOnce=19`, …). The first typed overload used
+  `ParticleObject` for `Fx.Particle`, which is the wrong table; it was replaced by the
+  `ParticleType` enum (83 values from `src/renderer/ParticleType.h`) and `Fx.MovingParticle` keeps
+  `ParticleObject`.
+- **`LOAD_MISSION_TEXT` can hang the game.** `CText::LoadMissionText` looks the name up in the
+  offset table declared by `main.scm` and walks chunks until it finds TKEY+TDAT; when the offset
+  does not point at a valid GXT table the loop never advances (`m_ChunkHeader.size == 0`) and the
+  game thread stays inside forever (not an AV: a hang, and Windows marks the window "Not
+  responding"). It happened on the first 10.7 pass (`gtabridge-2026-12-14_100140.log`, last line
+  `Fx: player health=100`): the test called `LoadMissionText("MAIN")`. The test no longer uses it;
+  the curated method checks `CText::HasMissionTextOffsets` (0x21) and documents that it only works
+  with a table the loaded `main.scm` declares.
+- **`FLASH_HUD_OBJECT` only marks the element.** The handler writes `CHud::m_ItemToFlash` and the
+  HUD paints it for a few frames. The radar (`8`) is clearly visible because it is redrawn whole,
+  while health (`4`) and armour (`3`) are a tint over the bars and at full values are almost
+  imperceptible; the call is checked from the log, not from the flash.
+- **Verified in game on 2026-12-14** (`gtabridge-2026-12-14_101345.log`): `mimenu test
+  10.7-audio-fx-hud: PASS` with the one-off sound and the loop (`Sound(257)`), the four menu
+  beeps, the empty mission slots (`slot1 loaded=False finished=False`), the GXT keys (`M_PASS`
+  centre and bottom-right, the `HELP1` box), two explosions (grenade plus a silent mine, with the
+  player protected at 100 health), the `Smoke` particle and the 1500 ms `PavementSteam`, the
+  coronas and gun flash, and the HUD (radar hidden and restored, two timers, three counters,
+  widescreen bars and `Flash(Health/Armor/Radar)`). Audio and text were confirmed by eye and ear
+  during the pass.
+
 ---
 ## 6. Validation
 
