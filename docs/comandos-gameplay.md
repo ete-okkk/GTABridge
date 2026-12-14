@@ -303,6 +303,21 @@ coche.SetColors(1, 1);
 coche.GotoCoordinates(new CVector(200f, 300f, 10f));
 ```
 
+**Estado y acciones (10.3).** `Car` lee la clasificación nativa: `CreatedBy` (`VehicleOrigin`),
+`Appearance` (`VehicleAppearance`), `IsAutomobile`/`IsBike`/`IsHeli`/`IsPlane`/`IsBoat` y
+`IsLawEnforcement` (el switch por **modelo** de `CVehicle::IsLawEnforcementVehicle`, no el flag
+`bIsLawEnforcer`, que solo dice si persigue al jugador en ese momento). `IsWrecked` es
+`Health <= 0`. La ocupación es una consulta: `OccupantCount`, `IsOccupied`, `Occupants` y
+`ForEachOccupant(PedVisitor)` (conductor primero y luego los ocho asientos, sin array). Las
+acciones son `Burn()` (devuelve el `ScriptFire`), `Repair()` (salud 1000 +
+`CDamageManager.ResetDamageStatus` + cerrar puertas, solo en coche/heli/avión), `Damage(float)`
+(resta salud; no crea daño visual ni explosión) y `PlaceOnGround()` (baja el coche a la altura del
+suelo **más** su altura sobre la carretera, así que queda sobre las ruedas; no lo alabea a la
+pendiente). Las puertas son `DoorState(CarDoor)` (estado de vaivén) e `IsDoorOpen(CarDoor)` (por
+ángulo, lo que pregunta el motor: `POP_CAR_BOOT` mueve el ángulo sin tocar `nState`); `CloseDoors()`
+ya existía. `Car.SetModel` **no** se expone: cambiar a un modelo de otra apariencia puede tumbar el
+juego.
+
 | Comando | Opcode | Qué hace |
 |---|---|---|
 | `Create(Model, x, y, z)` | `00A5` | Crea el vehículo; registra el handle. |
@@ -337,10 +352,12 @@ coche.GotoCoordinates(new CVector(200f, 300f, 10f));
 | `CloseAllDoors()` / `DisarmBomb()` | `0508` / `059B` | Puertas / bomba. |
 
 **Curados**: `Delete`, `MarkAsNoLongerNeeded`, `Position`, `Heading`, `Velocity`, `Health`,
-`SetColors`, `SetProofs`, `LockDoors`, `UnlockDoors`, `SetCanBeDamaged`, `SetVisible`, `Freeze`,
-`SetHeavy`, `SetStrong`, `SetWatertight`, `SetOnlyDamagedByPlayer`, `SetTaxiLights`, `SetSiren`,
-`Explode`, `PopBoot`, `WarpPedIn`, `SetForwardSpeed`, `SetCruiseSpeed`, `SetIdle`, `WanderRandomly`,
-`AddBlip`...
+`CreatedBy`, `Appearance`, `IsAutomobile`/`IsBike`/`IsHeli`/`IsPlane`/`IsBoat`, `IsLawEnforcement`,
+`IsWrecked`, `OccupantCount`, `IsOccupied`, `Occupants`, `ForEachOccupant`, `Burn`, `Repair`,
+`Damage`, `PlaceOnGround`, `IsDoorOpen`, `DoorState`, `SetColors`, `SetProofs`, `LockDoors`,
+`UnlockDoors`, `SetCanBeDamaged`, `SetVisible`, `Freeze`, `SetHeavy`, `SetStrong`, `SetWatertight`,
+`SetOnlyDamagedByPlayer`, `SetTaxiLights`, `SetSiren`, `Explode`, `PopBoot`, `WarpPedIn`,
+`SetForwardSpeed`, `SetCruiseSpeed`, `SetIdle`, `WanderRandomly`, `AddBlip`...
 
 ### 5.3 `Player` (Sanny `Player`)
 

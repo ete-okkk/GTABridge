@@ -15,98 +15,23 @@
 
 ## 0. State (2026-12-13)
 
-- SDK **1.4.0** in the tree; last published release **1.0.5** (the 1.4.0 packages are in
+- SDK **1.4.1** in the tree; last published release **1.0.5** (the 1.4.1 packages are in
   `artifacts/` for the next release).
 - **Phase 9 is closed:** 9.0-9.6 verified in game. 9.6 closed on 2026-12-13 with
   `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
   attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
-- **Phase 10:** 10.1 (entity model and queries) and 10.2 (ped readable state) verified in game.
-  10.3-10.8 are the planned backlog (P1-P3 below).
+- **Phase 10:** 10.1 (entity model and queries), 10.2 (ped readable state) and 10.3 (vehicle state
+  and actions) verified in game. 10.4-10.8 are the planned backlog (P1-P3 below).
 - **In-game queue:** the following tests are verified and no longer run:
-  `10.1-entity`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
+  `10.1-entity`, `10.3-vehicles`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
   `9.3-empty-city-mission` and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with **1.1** (P1, 10.3). Do not start 10.4/10.5 before 10.3 is closed; the
-decisions at the top of section 1 are already approved.
+**Next agent:** start with section 1 (P1/P2, 10.4/10.5).
 
-## 1. P1 - 10.3 Vehicles
-
-Decisions approved on 2026-12-13, do not reopen:
-
-- `IsWrecked` = `Health <= 0` (verified after `Explode()`); no native status field in VC.
-- `Repair()` = health + `CDamageManager.ResetDamageStatus` for `CAutomobile` + close doors.
-- `Damage(float)` = lower `Health` and document that it does not create visual damage or an
-  explosion; `Explode()` is the action for that.
-- Individual `OpenDoor` is **not** exposed unless its `componentId` is validated; expose
-  `IsDoorOpen` and keep `CloseDoors` (all doors).
-- Keep `PrimaryColor`/`SecondaryColor` setters; do not add duplicate `Color1`/`Color2` names.
-- `Car.SetModel` only if the target has the same `GetVehicleAppearance` and both models are
-  loaded; otherwise document it as unsupported.
-
-### 1.1 Occupants and origin
-
-- [ ] `Car.Occupants` (driver + passengers) and `Car.ForEachOccupant` allocation-free.
-- [ ] `Car.OccupantCount` and `Car.IsOccupied`.
-- [ ] `Car.CreatedBy` typed as `VehicleOrigin` (`Random`, `Mission`, `Parked`, `Permanent`) from
-      `CVehicle.m_nCreatedBy` (0x1F8).
-
-Offsets: driver 0x1A8, passengers 0x1AC (8 pointers), count 0x1CC. `Car.All/ForEach/InSphere` already
-exist and `World.NearestCar` covers the nearest query; add a `Car.Nearest` convenience only if it
-reads better in the docs.
-
-### 1.2 Type and state
-
-- [ ] `IsBoat`, `IsHeli`, `IsPlane`, `IsBike` through `CVehicle.GetVehicleAppearance` (0x5BAA80;
-      values 1-5) and a typed `VehicleAppearance` enum. Remember `maverick` is declared as a car
-      but its handling flags make it a helicopter.
-- [ ] `IsLawEnforcement` from `bIsLawEnforcementVeh` (bit 0 of 0x1FC; verify in game with a police
-      car and a civilian car) or the `CVehicle::IsLawEnforcementVehicle` native.
-- [ ] `IsWrecked` = `Health <= 0` (see the decisions above).
-
-### 1.3 Colors
-
-- [ ] Setters for `PrimaryColor`/`SecondaryColor` (0x1A0/0x1A1). `SetColors(int,int)` stays as
-      the opcode path (`CHANGE_CAR_COLOUR`, 0x0229).
-
-### 1.4 Actions
-
-- [ ] `Burn()` wrapping `ScriptFire.CreateCarFire(Car)` (`START_CAR_FIRE`, 0x0325); return the
-      `ScriptFire`.
-- [ ] `Repair()`: health 1000 + `CAutomobile.m_carDamage` (0x2A0)
-      `ResetDamageStatus()` + `CloseDoors()` only for `VehicleAppearance.Automobile`; other
-      vehicles get health only. Verify with a damaged car in game.
-- [ ] `Damage(float)`: subtract from `Health`, clamp at 0, document the visual/explosion limit.
-- [ ] `PlaceOnGround()`: `World.GetGroundZFor3DCoord(x, y, z)` + set Z; document water/air behavior.
-
-### 1.5 Doors
-
-- [ ] `IsDoorOpen(CarDoor)` reading `CAutomobile.m_aDoors` (0x2BC, 6 doors, `nState` at +0xA).
-- [ ] `CarDoor` enum (bonnet, boot, front/rear left/right) verified against the binary.
-- [ ] `CloseDoors()` already exists. Do not expose `OpenDoor` unless the `componentId` call is
-      tested; document the limitation.
-
-### 1.6 Model (only if verified)
-
-- [ ] `Car.SetModel` only for the same appearance and with both models loaded; otherwise document
-      it as unsupported (a car-to-boat swap can crash).
-
-### 1.7 In-game test `10.3-vehicles`
-
-- [ ] Create an `admiral`, a police car, a `speeder`, a `maverick`, a `skimmer` and a `pcj600`
-      (or the models that load on this install).
-- [ ] Check `Occupants`, `Driver`, `CreatedBy`, colors round-trip, `IsLawEnforcement`, the
-      appearance of each vehicle, `PlaceOnGround`, `Damage`/`Repair`, `Burn`, `Explode`/
-      `IsWrecked` and `IsDoorOpen`/`CloseDoors`.
-- [ ] Delete everything in `Cleanup()`; no AV.
-- [ ] Update `docs/comandos-gameplay.md` and `docs/en/comandos-gameplay.md`, the API reference,
-      `CHANGELOG.md` and the status rows of `AGENTS.md`/`PLAN.md`.
-
-Acceptance: `mimenu test 10.3-vehicles: PASS ...` with the checks above and no AV.
-
-## 2. P1/P2 - 10.4/10.5 Objects and world
+## 1. P1/P2 - 10.4/10.5 Objects and world
 
 Corrections against Vice City's real API (do not promise SA-only members):
 
@@ -124,7 +49,7 @@ Corrections against Vice City's real API (do not promise SA-only members):
       exposes it; otherwise document why not.
 - [ ] In-game test for the new members; docs and status.
 
-## 3. P2 - 10.6 Player, mission and camera
+## 2. P2 - 10.6 Player, mission and camera
 
 Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`, `InCar`,
 `IsOnFoot`; `Camera.Position`, `Fade`, `Shake`, `IsWidescreen`; `Mission.LoadAndLaunch/Finish/Fail`.
@@ -137,7 +62,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 - [ ] `Camera.Mode` (get/set), `Camera.Target` and typed enums; the rest already exists.
 - [ ] In-game test `10.6-player-mission-camera`; docs and status.
 
-## 4. P3 - 10.7 Audio, FX, text and HUD
+## 3. P3 - 10.7 Audio, FX, text and HUD
 
 - [ ] Typed `FrontEndSound` and `Audio.PlayFrontEndSound(FrontEndSound)`; mission audio slots.
       `PlaySfx`, `PlayLoop` and 3D playback already exist.
@@ -149,7 +74,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 - [ ] Typed IDs wherever the game has a table (`FrontEndSound`, `HudObject`, `ExplosionType`, ...).
 - [ ] In-game test `10.7-audio-fx-hud`; docs and status.
 
-## 5. P3 - 10.8 Quality and docs
+## 4. P3 - 10.8 Quality and docs
 
 - [ ] Every new wrapper validates pointers, handles and thread and throws `GameplayException`
       with a fix.
@@ -158,7 +83,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 - [ ] Docs, recipes, API, i18n and a "kitchen sink" demo in `mimenu`.
 - [ ] Close Phase 10 only with the criteria of `PLAN.md` §2.10 and the logs cited.
 
-## 6. P3 - Publication and maintenance
+## 5. P3 - Publication and maintenance
 
 - [ ] Own Discord linked from `README`, the package README and the site.
 - [ ] Reserve the `GTABridge.*` prefix on nuget.org (email to `account@nuget.org`).
@@ -172,7 +97,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 
 The English translation is closed in 1.0.5; do not reopen it as a pending task.
 
-## 7. P4 - Loose ends and refactors
+## 6. P4 - Loose ends and refactors
 
 - [ ] `GameVersion` is `internal` and only detects VC; revisit only if a real need appears.
 - [ ] `CPauseMenu` does not exist in plugin-sdk VC; keep the decision documented.
@@ -187,7 +112,7 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 - [ ] Cover the closing AV with the smoke (fixed with `CVehicle.Delete()`, worth a regression
       check).
 
-## 8. Closed phases (summary)
+## 7. Closed phases (summary)
 
 | Block | Closed | Where |
 |---|---|---|
@@ -197,14 +122,14 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 | GTABridge Designer 0.2.6 and UiKit 0.9.5 | 2026-12-11/12 | `tools/Designer/README.md`, `CHANGELOG.md` |
 | Custom pickups | 2026-12-12 | `CHANGELOG.md`, `docs/gameplay-implementacion.md` |
 | Phase 9, 9.0-9.6 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md` |
-| Phase 10, 10.1-10.2 | 2026-12-13 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.3-10.8 are P1-P3 |
+| Phase 10, 10.1-10.3 | 2026-12-13 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.4-10.8 are P1-P3 |
 
 The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 `9.3-empty-city-save` and `9.3-empty-city-mission` on 2026-12-13
-(`gtabridge-2026-12-13_214113.log` and `_220831.log`), and `9.6-zombies-save` the same day
-(`gtabridge-2026-12-13_225917.log`).
+(`gtabridge-2026-12-13_214113.log` and `_220831.log`), `9.6-zombies-save` the same day
+(`gtabridge-2026-12-13_225917.log`) and `10.3-vehicles` (`gtabridge-2026-12-13_235104.log`).
 
-## 9. Discarded by decision (not tasks)
+## 8. Discarded by decision (not tasks)
 
 - SCM interpreter, transpiler or running third-party `.cs`/`.cleo`.
 - CLEO ABI or dependency on an installed CLEO.
@@ -218,7 +143,7 @@ The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 - GTA III and San Andreas support (frozen).
 - A code editor inside Studio or distribution as a `dotnet tool`.
 
-## 10. Identity, license and credits (closed)
+## 9. Identity, license and credits (closed)
 
 - MIT license in `LICENSE` and in the packages; copyright `(c) 2020 Zeyad A.` and
   `(c) 2026 GTABridge contributors`.
@@ -229,3 +154,4 @@ The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
   with Rockstar/Take-Two.
 - Own banner and icon; README with lineage, support and license; publication metadata, public
   repo, Pages, Issues, Discussions and secret scanning.
+

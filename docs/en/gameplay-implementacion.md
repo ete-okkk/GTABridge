@@ -1319,6 +1319,37 @@ the model's components. Verified in game on 2026-12-04
   `threats Gun, Explosion, DeadPeds->Gun, Explosion` returned `OK`; it then restored the values.
   No AV and no SDK warnings.
 
+### 5.40 Vehicles: the police flag, the doors and the height of the car
+
+- **`IsLawEnforcement` is not the `bIsLawEnforcementVeh` flag.** plugin-sdk VC gives that name to
+  bit 0 of 0x1FC, but the decompilation (`reVC`, `CVehicle.h`) shows that the bit is
+  `bIsLawEnforcer` ("chasing the player right now") and that
+  `CVehicle::IsLawEnforcementVehicle` (VC 1.0 EN: **0x5B7D60**) is a **model switch**
+  (`MI_POLICE`, `MI_ENFORCER`, `MI_PREDATOR`, `MI_RHINO`, `MI_BARRACKS`, `MI_FBIRANCH`,
+  `MI_VICECHEE`). The layer calls the native: a police car created by a script is law enforcement
+  with no driver, and a civilian car painted like one is not.
+- **`CDoor::nState` is not "is it open".** It is the swing state
+  (`DOORST_SWINGING/OPEN/CLOSED`) and only `CDoor::Process` writes it, which runs when the door
+  damage status is `DOOR_STATUS_SWINGING`. `POP_CAR_BOOT` (0x04E1) sets the door **angle** to its
+  open position and rotates the node without touching `nState`; `CLOSE_ALL_CAR_DOORS` (0x0508)
+  calls `CAutomobile::CloseAllDoors`, which only closes the four side doors (not the boot or the
+  bonnet). `Car.IsDoorOpen` therefore compares the angle with the closed one, like
+  `CDoor::IsClosed`, and the test opens the front-left door with a ped's enter animation (visible)
+  and checks that `CloseDoors` leaves it closed.
+- **`PlaceOnGround` has to add the height of the car.** The first version put the **origin** (the
+  middle of the chassis) on the ground Z and the car ended half buried (seen in game on
+  2026-12-13). The engine adds `-CColModel.m_boundBox.min.z` (`CVehicle::GetHeightAboveRoad`) in
+  `CAutomobile::PlaceOnRoadProperly`; `PlaceOnGround` now does the same (`height above the
+  road=0.99` in the log). It does not tilt the car to a slope and, when there is no ground below
+  (water, out of the map), it leaves it alone.
+- **`Car.SetModel` is not exposed.** Swapping a car for a model of another appearance
+  (car→boat) can crash the game; it is documented as unsupported and `Car.Create` keeps picking
+  the correct class from the `.ide`.
+- **Verified in game on 2026-12-13** (`gtabridge-2026-12-13_235104.log`): `mimenu test
+  10.3-vehicles: PASS` with the six models, `police` as law enforcement, the door opened by the
+  ped and closed by `CloseDoors`, `PopBoot`, health 1000→600→1000, the height of 0.99 and the
+  wreck after `Explode`.
+
 ---
 ## 6. Validation
 

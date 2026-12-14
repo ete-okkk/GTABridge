@@ -34,8 +34,21 @@ and its methods call the binary's functions.
   queries, position, heading, delete and stale handles`): the player, a `male01` ped, an `admiral`
   and a `briefcase` were queried through the typed and untyped overloads, moved, deleted, and the
   stale handles rejected; the log also records the untyped `World.TryGetEntity(object handle=1) ->
-  Ped` collision that makes the typed overload the correct call. 291 tests. Sub-milestones 10.3-10.8
-  are planned (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
+  Ped` collision that makes the typed overload the correct call. **10.3, vehicle state and
+  actions, implemented:** `Car.CreatedBy` (`VehicleOrigin`), `Appearance` (`VehicleAppearance`) and
+  `IsAutomobile/Bike/Heli/Plane/Boat`, `IsLawEnforcement` through the native
+  `CVehicle::IsLawEnforcementVehicle` (0x5B7D60; the `bIsLawEnforcer` bit is "chasing the player
+  right now", not the classification), `IsWrecked`, `OccupantCount`/`IsOccupied`/`Occupants`/
+  `ForEachOccupant`, `Burn()`, `Repair()`, `Damage(float)`, `PlaceOnGround()` (ground plus
+  `CVehicle::GetHeightAboveRoad`) and `DoorState`/`IsDoorOpen` (`CAutomobile.m_aDoors`, 0x2BC; the
+  angle, like `CDoor::IsClosed`, not `nState`); `CAutomobile.DamageManager`/`GetDoor`,
+  `CVehicle.IsLawEnforcementVehicle`; `Car.SetModel` stays out. **10.3 verified in game on
+  2026-12-13** (`gtabridge-2026-12-13_235104.log`, `mimenu test 10.3-vehicles: PASS`): the six
+  families (`admiral`, `police`, `speeder`, `maverick`, `skimmer`, `pcj600`), occupancy, origin,
+  appearance, law enforcement, colours, 1000→600→1000 health, `height above the road=0.99`, the
+  front-left door opened by the ped entering and closed by `CloseDoors`, the boot opened by
+  `PopBoot`, and the wreck after `Explode`. 299 tests. Sub-milestones 10.4-10.8 are planned
+  (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
 
 - **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

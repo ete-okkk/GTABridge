@@ -16,6 +16,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **`Car.PlaceOnGround` buried the car.** It put the origin (the middle of the chassis) on the
+  ground Z, so half the vehicle ended under the pavement (seen in game on 2026-12-13). It now adds
+  the height of the model's bounding box (`-CColModel.m_boundBox.min.z`, the
+  `CVehicle::GetHeightAboveRoad` that the engine's `PlaceOnRoadProperly` adds), so the car sits on
+  its wheels; it does not tilt it to a slope. When there is no ground below (water, out of the
+  map) the vehicle is left alone.
 - **The `World` section of the guide listed the San Andreas opcodes.** `docs/comandos-gameplay.md`
   and `docs/en/comandos-gameplay.md` §5.4 had `SET_PED_DENSITY_MULTIPLIER` as `01EC`,
   `FORCE_RANDOM_PED_TYPE` as `03E7`, `CREATE_SWAT_ROPE` as `03F2` and the same shift in the rest of
@@ -123,6 +129,22 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Vehicle state, occupants and actions (10.3).** `Car.CreatedBy` (`VehicleOrigin`),
+  `Appearance` (`VehicleAppearance`) and `IsAutomobile/Bike/Heli/Plane/Boat`; `IsLawEnforcement`
+  calls `CVehicle::IsLawEnforcementVehicle` (0x5B7D60), a **model** switch (the `bIsLawEnforcer`
+  bit only says the car is chasing the player right now); `IsWrecked` (`Health <= 0`);
+  `OccupantCount`, `IsOccupied`, `Occupants` and `ForEachOccupant(PedVisitor)` (driver first, then
+  the eight seats); `Burn()` (returns the `ScriptFire`), `Repair()` (health 1000 +
+  `CDamageManager.ResetDamageStatus` + `CloseDoors`, only for `CAutomobile`), `Damage(float)` (no
+  visual damage or explosion) and `PlaceOnGround()`; `DoorState`/`IsDoorOpen(CarDoor)` read
+  `CAutomobile.m_aDoors` (0x2BC) and compare the angle, like `CDoor::IsClosed` (`nState` is the
+  swing state, which `POP_CAR_BOOT` does not touch). New `CAutomobile.DamageManager`/`GetDoor` and
+  `CVehicle.IsLawEnforcementVehicle`. `Car.SetModel` is not exposed (a swap to another appearance
+  can crash). 8 new tests (299/299). **Verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_235104.log`): `mimenu test 10.3-vehicles: PASS`, with the six families,
+  occupancy, origin, appearance, law enforcement, colours, health 1000→600→1000, the front-left
+  door opened by the entering ped and closed by `CloseDoors`, the boot opened by `PopBoot` and the
+  wreck after `Explode`.
 - **The zombie mode survives a save/load (9.6, Phase 9 closed).** `Population.ModelOverride`
   (`male01`), `Population.ApplyPersistent` and the `AddPed`/`AddToPopulation` detours keep working
   in a loaded game: the peds saved in the file stay, every new ambient ped spawns as `male01` and

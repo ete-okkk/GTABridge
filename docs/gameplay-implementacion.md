@@ -1314,11 +1314,35 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `accuracy 60->77`, `threats Gun, Explosion, DeadPeds->Gun, Explosion` devolvió `OK`; después
   restauró los valores. Sin AV ni warnings del SDK.
 
-- **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
-  installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la
-  ciudad vacía durante 5 minutos, con carga de partida y fin de misión, y una pasada de
-  zombis/restaurar con el menú (`mimenu` *Population*). En `gtabridge-2026-12-13_152735.log` la
-  suspensión solo duró 50 s (15:37:04-15:37:54), así que no cuenta como los 5 minutos.
+### 5.40 Vehículos: el flag de policía, las puertas y la altura del coche
+
+- **`IsLawEnforcement` no es el flag `bIsLawEnforcementVeh`.** plugin-sdk VC llama así al bit 0 de
+  0x1FC, pero el decompilado (`reVC`, `CVehicle.h`) demuestra que ese bit es `bIsLawEnforcer`
+  ("persiguiendo al jugador ahora") y que `CVehicle::IsLawEnforcementVehicle` (VC 1.0 EN:
+  **0x5B7D60**) es un **switch por modelo** (`MI_POLICE`, `MI_ENFORCER`, `MI_PREDATOR`, `MI_RHINO`,
+  `MI_BARRACKS`, `MI_FBIRANCH`, `MI_VICECHEE`). La capa llama al nativo: un coche de policía creado
+  por script es ley aunque no tenga conductor, y uno pintado de policía no lo es.
+- **`CDoor::nState` no es "está abierta".** Es el estado de vaivén (`DOORST_SWINGING/OPEN/CLOSED`)
+  y solo lo escribe `CDoor::Process`, que corre cuando el estado de daño de la puerta es
+  `DOOR_STATUS_SWINGING`. `POP_CAR_BOOT` (0x04E1) pone el **ángulo** de la puerta en su posición
+  abierta y rota el nodo, sin tocar `nState`; `CLOSE_ALL_CAR_DOORS` (0x0508) llama a
+  `CAutomobile::CloseAllDoors`, que solo cierra las cuatro puertas laterales (ni maletero ni capó).
+  Por eso `Car.IsDoorOpen` compara el ángulo con el de cerrado, igual que `CDoor::IsClosed`, y la
+  prueba abre la puerta delantera izquierda con la animación de entrada de un peatón (visible) y
+  comprueba que `CloseDoors` la deja cerrada.
+- **`PlaceOnGround` tiene que sumar la altura del coche.** La primera versión ponía el **origen**
+  (el centro del chasis) a la altura del suelo y el coche quedaba medio enterrado (visto en
+  partida, 2026-12-13). El motor suma `-CColModel.m_boundBox.min.z`
+  (`CVehicle::GetHeightAboveRoad`) en `CAutomobile::PlaceOnRoadProperly`; ahora `PlaceOnGround` hace
+  lo mismo (`height above the road=0.99` en el log). No alabea el coche a la pendiente y, si no hay
+  suelo debajo (agua, fuera del mapa), lo deja como estaba.
+- **`Car.SetModel` no se expone.** Cambiar un coche por un modelo de otra apariencia (coche→barco)
+  puede tumbar el juego; se documenta como no soportado y `Car.Create` sigue eligiendo la clase
+  correcta por el `.ide`.
+- **Verificado en partida el 2026-12-13** (`gtabridge-2026-12-13_235104.log`): `mimenu test
+  10.3-vehicles: PASS` con los seis modelos, `police` como ley, la puerta abierta por el peatón y
+  cerrada por `CloseDoors`, `PopBoot`, salud 1000→600→1000, la altura de 0.99 y la chatarra tras
+  `Explode`.
 
 ---
 

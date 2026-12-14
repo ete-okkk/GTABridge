@@ -158,7 +158,7 @@ validate before calling. `ZoneKey` is kept only for `Zone.At`. Details in §5.29
 | **3** | **Mouse / UI** | Cursor and look managed by the mod without fighting the game (**brief in §2.3**) | 1–2 weeks | ✅ Closed in-game (2026-12-04); cutscene as a non-blocking pending item |
 | **4** | **Closure and modder experience** | Per-class smoke, `Verified`, web "Getting started", Sanny → GTABridge guide, template and example | 4–8 weeks (continuous) | 🟡 Partial |
 | **9** | **Gameplay world query and population** | `Ped.All/ForEach/InSphere`, `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence), `Ped.SetModel`, spawn events and the zombie/empty-city demos | 2–3 weeks | ✅ Closed in-game (2026-12-13) |
-| **10** | **Easy-layer completeness** | Queries and readable state for `Ped`/`Car`/`MapObject`, a common entity model, typed enums, player/mission/camera/audio/HUD completion, allocation and staleness tests | 4–8 weeks (continuous) | 🟡 In progress (10.1 and 10.2 verified in game, 2026-12-13) |
+| **10** | **Easy-layer completeness** | Queries and readable state for `Ped`/`Car`/`MapObject`, a common entity model, typed enums, player/mission/camera/audio/HUD completion, allocation and staleness tests | 4–8 weeks (continuous) | 🟡 In progress (10.1, 10.2 and 10.3 verified in game, 2026-12-13) |
 
 Realistic total: **~8–12 weeks to `Ported`** and **3–4 months for a broad `Verified`**.
 
@@ -799,9 +799,25 @@ are the documented exception.
   `GameRules.Set/ClearThreatForPedType`. `IsCrouched` is the opcode `IsDucking`; `Ped.Say` is not
   possible (no `SET_CHAR_SAY` in VC); `Undress`/`Dress` already existed. **Verified in game on
   2026-12-13** (`gtabridge-2026-12-13_203522.log`).
-- **10.3 - vehicles.** `Car.All/ForEach/InSphere/Nearest`, `Driver`, `Passengers`, `Occupants`,
-  `Color1`/`Color2` get/set, `IsLawEnforcement`, `IsBoat/Heli/Plane/Bike`, `Fix`, `Burn`, `Explode`,
-  `SetDoorOpen`, `Damage`, `PlaceOnGround`; `Car.SetModel` only where verified.
+- **10.3 - vehicles.** `Car.CreatedBy` (`VehicleOrigin`), `Appearance` (`VehicleAppearance`) and
+  `IsAutomobile/Bike/Heli/Plane/Boat`, `IsLawEnforcement` through the native
+  `CVehicle::IsLawEnforcementVehicle` (0x5B7D60, a **model** switch: `bIsLawEnforcer`, bit 0 of
+  0x1FC, only means "chasing the player right now"), `IsWrecked` (`Health <= 0`), `OccupantCount`,
+  `IsOccupied`, `Occupants` and `ForEachOccupant(PedVisitor)` (driver first, then the eight seats,
+  no array), `Burn()` (returns the `ScriptFire`), `Repair()` (health 1000 +
+  `CDamageManager.ResetDamageStatus` + close doors, only for `CAutomobile`: car, heli, plane),
+  `Damage(float)` (no visual damage or explosion), `PlaceOnGround()`
+  (`GET_GROUND_Z_FOR_3D_COORD` **plus** `-CColModel.boundBox.min.z`, the
+  `CVehicle::GetHeightAboveRoad` that the engine's `PlaceOnRoadProperly` adds, so the car sits on
+  its wheels; it does not tilt it to a slope) and `DoorState`/`IsDoorOpen`
+  (`CAutomobile.m_aDoors`, 0x2BC; `nState` is the swing state and only `CDoor::Process` writes it,
+  so `IsDoorOpen` compares the angle with the closed one, like the engine's `CDoor::IsClosed`).
+  `Car.SetModel` is not exposed (a swap to another appearance can crash). The `CarDoor` enum
+  already existed in the catalog. Queue safety: the test paces every step with a HUD message so
+  the pass can be watched. **Verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_235104.log`): `mimenu test 10.3-vehicles: PASS`, with the six families,
+  the front-left door seen open while the ped entered and closed by `CloseDoors`, the boot opened
+  by `PopBoot`, health 1000→600→1000, `height above the road=0.99` and the wreck after `Explode`.
 - **10.4 - objects.** `MapObject.All/ForEach/InSphere`, `IsStatic`, `HasCollision`, `SetCollision`,
   `Break`, `Health`, `SetHealth` and `AttachTo`.
 - **10.5 - population and world.** `Population.PedGroup` access (after locating `ms_pPedGroups`),
@@ -818,8 +834,10 @@ are the documented exception.
 **Status (2026-12-13):** **10.1 is verified in game** (`gtabridge-2026-12-13_220831.log`:
 `mimenu test 10.1-entity: PASS`, entity model and all queries). **10.2 is verified in game**
 (`gtabridge-2026-12-13_203522.log`: player and nearest ambient ped read, and the
-freeze/visible/proofs/money/accuracy/threats round-trip returned `OK`). 10.3-10.8 are planned.
-291 tests.
+freeze/visible/proofs/money/accuracy/threats round-trip returned `OK`). **10.3 is verified in
+game** (`gtabridge-2026-12-13_235104.log`: six vehicle families, occupancy, appearance, law
+enforcement, colours, damage/repair, ground, doors, burn and wreck). 10.4-10.8 are planned.
+299 tests.
 
 **Acceptance criteria:**
 
