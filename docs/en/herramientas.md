@@ -12,6 +12,7 @@
 | `GTABridge.Tests/` | xUnit tests outside the game: memory, layouts, SCM, manifest, settings, diagnostics and allocations. What needs `gta-vc.exe` is skipped if it is not there. |
 | `GTABridge.Smoke/` | Internal verification plugin **in game**. It counts per-frame events, checks the overlay, creates one vehicle of each subtype, validates `CMessages`, measures allocations and creates/reads/modifies/deletes the families with an entity inside a `MissionScope`. It is activated with `GTABRIDGE_SMOKE=1` or **F7** and leaves `SMOKE OK`/`SMOKE FAIL`; with `GTABRIDGE_SMOKE=guided` it prints a checklist and records the evidence for saving/loading, cutscene and Wasted/Busted. **It is not included in the release.** |
 | `tools/CrashTest/` | Forces a native AV to verify logs, breadcrumbs and minidump. **Only on a test installation.** |
+| `mimenu` (external, `C:\Users\ete\Documents\GTABridge\mimenu`) | In-game menu and test queue: **Tests** tab, one button, 10 s between tests and persisted PASS. The contract for adding a test is in [`pruebas-mimenu.md`](pruebas-mimenu.md). |
 
 ## Generators
 

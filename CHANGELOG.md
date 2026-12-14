@@ -409,7 +409,7 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   (1.5 / 1.75 / 2 / 2.5 / 3). Custom pickups are **closed in game** with
   `gtabridge-2026-12-12_134205.log` (respawn, save load, 4 min 52 s without an AV) and
   `gtabridge-2026-12-12_135902.log` (tuned radii, full-health rule, `P pickups cleaned` at
-  `14:00:39`); see `TASKS.md` §10.3.
+  `14:00:39`); see the custom pickups entry in this changelog.
 - **Pickup wrapper layouts.** `tPickupMessage` now names the real VC fields (`Pos`, `Scale`,
   `OutOfStock`, `Quantity`, `Money`); it is the floating label of `RenderPickUpText`, not a
   per-pickup aura. `CPickup.Effects` was really two bit flags at 0x30 and is now `Flags` +

@@ -24,8 +24,8 @@
 > **Version:** Studio `0.4.0` (`0.1.0` P0, `0.2.0` P1, `0.2.1` fix for *Add existing*,
 > `0.3.0` P2, `0.3.1` minimal template/examples and `0.4.0` `Plugin`/`Script` base), with versioning
 > **independent** of the SDK.
-> **Actionable backlog:** [`TASKS.md`](../TASKS.md) §7.3. This document explains the design, the
-> decisions and the closing criteria.
+> **Block status:** closed; the summary is in [`TASKS.md`](../TASKS.md). This document explains the
+> design, the decisions and the closing criteria.
 > **The SDK scope does not change:** Vice City 1.0 EN. GTA III and San Andreas remain **frozen**
 > (`IIIExample/`, `SAExample/`, `GTABridge/III`, `GTABridge/SanAndreas` are not touched).
 

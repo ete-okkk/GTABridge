@@ -2323,7 +2323,7 @@ of the pass). **Closure in game.** `gtabridge-2026-12-12_135902.log`: the five p
 (1.5 / 1.75 / 2 / 2.5 / 3), five collections, health taken after the full-health check and its 20 s
 respawn, and at `14:00:39` `P pickups cleaned` (the in-game `Remove` plus the `MissionScope`
 `Dispose`), all without an AV. The full-health rule and `CanCollect` were confirmed in that
-session. `TASKS.md` §10.3 is **closed**.
+session. The custom pickups block is **closed** (see `TASKS.md` and `CHANGELOG.md`).
 
 ## 7. Next steps
 

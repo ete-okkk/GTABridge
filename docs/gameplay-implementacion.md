@@ -2333,7 +2333,8 @@ recogidos. La sesión dura 4 min 52 s sin AV y confirma el giro y el aura nuevos
 ajustados (1,5 / 1,75 / 2 / 2,5 / 3), las cinco recogidas, la salud tomada después de la
 comprobación de vida llena y su reaparición de 20 s, y a las `14:00:39` `P pickups cleaned` (el
 `Remove` en caliente y el `Dispose` del `MissionScope`), todo sin AV. La condición de vida llena y
-`CanCollect` se confirmaron en esa sesión. §10.3 de `TASKS.md` queda **cerrado**.
+`CanCollect` se confirmaron en esa sesión. El bloque de pickups personalizados queda **cerrado**
+(ver `TASKS.md` y `CHANGELOG.md`).
 
 ## 7. Próximos pasos
 

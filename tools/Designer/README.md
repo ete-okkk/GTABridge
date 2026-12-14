@@ -61,9 +61,9 @@ of a generic designer.
 > changed `SurfaceColor` or `ForeColor` at runtime no longer repainted anything; see
 > [Save](#save). **0.2.6** adds **Window > Transparent background**, which sets the color key a
 > top-level form needs (it cannot take `Color.Transparent`) and paints the checkerboard on the
-> canvas; see [Transparent background](#transparent-background). The plan, the diagnosis of
-> the previous designer and the
-> compatibility contract are in [`TASKS.md`](../../TASKS.md) §8.
+> canvas; see [Transparent background](#transparent-background). The plan and the diagnosis of
+> the previous designer are in [`docs/studio.md`](../../docs/studio.md); the designability
+> contract is in [Designability contract](#designability-contract).
 
 ## Why its own host
 
@@ -77,8 +77,21 @@ the same pixels as the game.
 - Windows 10/11.
 - **.NET Framework 4.8** (already present on Windows 10/11).
 - The .NET SDK only to build this tool, not to run it.
-- The mod project must follow the designability contract in `TASKS.md` §8.5 (layout in
-  `InitializeComponent`, `partial class`, parameterless constructor, no game calls in it).
+- The mod project must follow the [designability contract](#designability-contract).
+
+## Designability contract
+
+A form opens and saves with this designer when:
+
+- the layout lives in `InitializeComponent` (nothing laid out in the constructor);
+- the class is `partial`, has a parameterless constructor and no `Application.Run`;
+- the constructor does not touch the game (`UiWindow` is safe, `Player`/`Game` are not);
+- controls are `public`, with a parameterless constructor and `[ToolboxItem(true)]`;
+- properties are designer-serializable (`enum`, `string`, `int`, `float`, `Color`, `string[]`);
+- events are `public event EventHandler`;
+- `[DefaultValue]`, `[Category]` and `[Description]` are present (clean grid);
+- there is no `UiWindow` inside the form (it belongs to the plugin);
+- the designer runs **DPI-unaware**, like the game, so the preview matches.
 
 ## Build and test
 

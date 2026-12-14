@@ -243,6 +243,9 @@ to run it again. The file carries a version header (`# mimenu tests v2`): bump i
 changes so old PASS lines are not reused. The log leaves `mimenu test <id>: PASS/FAIL/SKIP ...` and
 those lines are the evidence to cite. The button stays in the tab even when nothing is pending.
 
+The full contract for writing a test (base class, registration in `CreateTests()`, queue,
+persistence, timeouts and cleanup) is in [`pruebas-mimenu.md`](pruebas-mimenu.md).
+
 ---
 
 ## 7. How to reproduce / check discrepancies (typical flow)

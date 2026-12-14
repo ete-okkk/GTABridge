@@ -182,7 +182,7 @@ dotnet build
 - [ ] **Prueba del junior** desde el paquete público: una persona nueva escribe el script de 30
       líneas en **< 15 minutos** usando solo la documentación publicada. Es el criterio de cierre
       de la Fase 4.
-- [ ] Anotar la evidencia (fecha, versión, resultado) en `TASKS.md` §6.2 y actualizar `PLAN.md`.
+- [ ] Anotar la evidencia (fecha, versión, resultado) en `CHANGELOG.md` y actualizar `PLAN.md`.
 - [ ] Revisar el tráfico y las estrellas; el repo público ya se puede compartir en foros/Discord.
 
 ## Incidente 1.0.0 → 1.0.1

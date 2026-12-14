@@ -244,6 +244,9 @@ desaparece de la cola; borra ese archivo para repetirla. El archivo lleva una ca
 deja `mimenu test <id>: PASS/FAIL/SKIP ...` y esas líneas son la evidencia que se cita. El botón
 permanece en la pestaña aunque no queden pruebas.
 
+El contrato completo para escribir una prueba (clase base, registro en `CreateTests()`, cola,
+persistencia, timeouts y limpieza) está en [`pruebas-mimenu.md`](pruebas-mimenu.md).
+
 ---
 
 ## 7. Cómo reproducir / comprobar discrepancias (flujo típico)

@@ -35,14 +35,14 @@ and its methods call the binary's functions.
   and a `briefcase` were queried through the typed and untyped overloads, moved, deleted, and the
   stale handles rejected; the log also records the untyped `World.TryGetEntity(object handle=1) ->
   Ped` collision that makes the typed overload the correct call. 291 tests. Sub-milestones 10.3-10.8
-  are planned (`PLAN.md` §2.10, `TASKS.md` §14).
+  are planned (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
 
 - **Phase 9 started (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,
   `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence),
   `Ped.SetModel` and spawn events; **Phase 10** completes the easy layer with world queries,
   readable state, typed values and the same pattern for cars and objects. Plan in `PLAN.md`
-  §2.9-§2.10, backlog in `TASKS.md` §13-§14. **9.0-9.2 implemented and verified in game
+  §2.9-§2.10, backlog in `TASKS.md`. **9.0-9.2 implemented and verified in game
   (2026-12-13, `gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including
   cops, `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.**
   **9.3 implemented** (`Population`: `AddToPopulation` detour for `Spawning`, `ClearAmbient` via
@@ -83,7 +83,7 @@ and its methods call the binary's functions.
 
 - **English translation (2026-12-07).** Every source comment and every XML/IntelliSense doc is in
   English. The site still publishes `/` (Spanish) and `/en/` (English) from the same sources: 30
-  pages in `docs/web/content/en/`, 20 guides in `docs/en/`, the full English API reference (399
+  pages in `docs/web/content/en/`, 21 guides in `docs/en/`, the full English API reference (399
   types, 5,902 members, 4,957 parameters and 236 returns) generated from the code, and the
   `gen-api`/`build-static`/`check-i18n --strict` flow in CI. The Spanish API reference is preserved
   from `docs/web/i18n/api.es.json`, an overlay applied on top of the English XML docs, so `/` does
@@ -365,7 +365,7 @@ and its methods call the binary's functions.
   pages are split only from 50,000 characters (the AFDocs threshold), between sections and never
   inside a code block. Do not recommend `llms-full.txt` to a chat: it is for agents with file
   access. `examples/PluginModular/` (several `.cs` files, NuGet and a menu with `UiMode`) is part of
-  CI (run `47658046414`). **P2** was closed in Studio 0.3.0 (§7.6 of `TASKS.md`).
+  CI (run `47658046414`). **P2** was closed in Studio 0.3.0 (see `docs/studio.md`).
 - **Release composition (2026-12-06).** `release.ps1` always attaches `GTABridge.Studio-<ver>.zip`,
   `GTABridge.Designer-<ver>.zip`, `GTABridgeLoader.asi` on its own and `GTABridge.VC-<ver>.zip` with
   `GTABridgeLoader.asi` at the
@@ -644,7 +644,8 @@ in the answer (like the other deliverables).
     `main.scm` has no mission table, and launching a missing mission restarts the script), then
     restores the flag; it needs no real mission and no player action. The verified file starts
     with a version header (`# mimenu tests v2`): bump it when a test changes, or stale PASS lines
-    would be reused.
+    would be reused. The full contract (base class, registration, persistence, timeouts and
+    cleanup rules) is in [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md).
 13. **A native AV (`0xC0000005`) is not caught by `try/catch`** in .NET 4: validate the pointers
     before calling (`Memory.IsReadable`, `IsValidPointer`, `TryReadPointer`). Mark breadcrumbs before
     dangerous native calls.
@@ -669,7 +670,8 @@ in the answer (like the other deliverables).
 | Project plan: what is done and what is next (phases 1–5 and closure criteria) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, architecture, flows and closure criteria | [`docs/studio.md`](docs/studio.md) |
 | GTABridge Designer: usage, save/preview and packaging | [`tools/Designer/README.md`](tools/Designer/README.md) |
-| Single backlog: done tasks (struck through), current phase, future work and identity/license | [`TASKS.md`](TASKS.md) |
+| Single backlog: current state, prioritized missing work, decisions and identity/license | [`TASKS.md`](TASKS.md) |
+| In-game tests for `mimenu`: base class, registration, queue, persistence and rules | [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md) |
 | Publication: operational checklist, public repo, packages and verification | [`docs/publicacion.md`](docs/publicacion.md) |
 | Catalog of the 1,436 VC natives (opcode, Sanny, class and arguments) | [`docs/comandos-vc.md`](docs/comandos-vc.md) |
 | Catalogs of enums, weapons, zones and GXT keys | [`docs/catalogos-vc.md`](docs/catalogos-vc.md) |

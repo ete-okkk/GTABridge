@@ -183,7 +183,7 @@ dotnet build
 - [ ] **Junior test** from the public package: a new person writes the 30-line script in
       **< 15 minutes** using only the published documentation. It is the closing criterion
       of Phase 4.
-- [ ] Note the evidence (date, version, result) in `TASKS.md` §6.2 and update `PLAN.md`.
+- [ ] Note the evidence (date, version, result) in `CHANGELOG.md` and update `PLAN.md`.
 - [ ] Review the traffic and stars; the public repo can now be shared on forums/Discord.
 
 ## Incident 1.0.0 → 1.0.1

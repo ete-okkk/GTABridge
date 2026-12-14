@@ -490,7 +490,7 @@ is in §6.14 of `docs/gameplay-implementacion.md` and in git.
 - **Criterion:** a junior writes, using only the documentation, a 30-line script that creates a ped
   with a weapon, a blip and a text, and cleans it up, in **< 15 minutes**. **It will be done from the published
   package on nuget.org**, so the test can be run on any computer and not only in
-  this repo; offline onboarding no longer blocks (§6.2 of [`TASKS.md`](TASKS.md)).
+  this repo; offline onboarding no longer blocks (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 Part of the Phase 4 documentation can be done in parallel with Phase 2.
 
@@ -601,8 +601,8 @@ because they have no "no longer needed" opcode.
 
 **Goal:** that a modder can create, list, compile, deploy and launch their plugins without
 writing commands, choosing the **package version**, without losing the CLI path. Full plan,
-architecture and flows in [`docs/studio.md`](docs/studio.md); checklist in [`TASKS.md`](TASKS.md)
-§7.3.
+architecture and flows in [`docs/studio.md`](docs/studio.md), with the closure summary in
+[`TASKS.md`](TASKS.md).
 
 - **What it is:** WinForms application (`net8.0-windows`, framework-dependent with
   `RollForward=LatestMajor`) in `tools/Studio/`, with a testable net8 `Core`, a thin UI and xUnit tests.
