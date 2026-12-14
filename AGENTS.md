@@ -25,9 +25,12 @@ and its methods call the binary's functions.
   `IsOnlyDamagedByPlayer`, `DrownsInWater`, `CanBeShotInVehicle`, `StaysInCarWhenJacked`,
   `KnockedUpIntoAir`, `HasFallenDown`, `HasMoneyFromScript`, `Proofs`, `ThreatSearch`, `Money`,
   `Accuracy`, `AnimGroup`, `Personality`), `PedThreat`/`PedProofs`, `GetWeapon(WeaponSlot)` and
-  the `PedThreat` overloads of `SetThreatSearch` and `GameRules.Set/ClearThreatForPedType`. The
-  in-game pass is pending; 291 tests. Sub-milestones 10.3-10.8 are planned (`PLAN.md` §2.10,
-  `TASKS.md` §14).
+  the `PedThreat` overloads of `SetThreatSearch` and `GameRules.Set/ClearThreatForPedType`. **10.2
+  verified in game on 2026-12-13** (`gtabridge-2026-12-13_203522.log`): the player and the nearest
+  ambient ped read correctly (`model=56 money=400 accuracy=60 personality=SensibleGuy threat=Gun,
+  Explosion, DeadPeds`) and the freeze/visible/proofs/money/accuracy/threats round-trip returned
+  `OK`, then restored. 10.1's in-game pass is pending; 291 tests. Sub-milestones 10.3-10.8 are
+  planned (`PLAN.md` §2.10, `TASKS.md` §14).
 
 - **Phase 9 started (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

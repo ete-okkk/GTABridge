@@ -1524,8 +1524,12 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       sound ids; `Undress`/`Dress` already exist as generated commands.
 - [x] `SetMoney(int)` with `Money`, `SetThreatSearch(PedThreat)`, `SetProofs(PedProofs)` and
       `GameRules.Set/ClearThreatForPedType(PedType, PedThreat)`.
-- [ ] In-game pass of 10.2 (freeze/visible/proofs round-trip, money, accuracy, threats and a
-      `Personality` read) with a log.
+- [x] In-game pass of 10.2 **verified in game** on 2026-12-13
+      (`gtabridge-2026-12-13_203522.log`): player and nearest ambient ped read
+      (`model=56`, `money=400`, `accuracy=60`, `anim=Man`, `personality=SensibleGuy`,
+      `threat=Gun, Explosion, DeadPeds`) and the round-trip `frozen False->True`, `visible True->False`,
+      `proofs None->All`, `money 400->1234`, `accuracy 60->77`, `threats ...->Gun, Explosion`
+      returned `OK`, then the values were restored.
 
 ### 14.3 Vehicles (10.3)
 
@@ -1574,5 +1578,6 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - Phase 9 is implemented: 9.0-9.2 and `PedSpawned` are verified in game, 9.3-9.5 are in the tree and
   9.4's `PedSpawned` is verified; the empty-city run, the 9.2 classification pass and the
   `PedSpawning`/`PedRemoved` logs are the only evidence missing. Phase 10 has 10.1 (entity model and
-  queries) and 10.2 (ped readable state) implemented, with their in-game pass pending. A milestone
-  is not "closed" until it is verified in game (rule 12 of `AGENTS.md`).
+  queries) implemented, with its in-game pass pending, and **10.2 (ped readable state) verified in
+  game** (`gtabridge-2026-12-13_203522.log`). A milestone is not "closed" until it is verified in
+  game (rule 12 of `AGENTS.md`).

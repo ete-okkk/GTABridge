@@ -1312,8 +1312,12 @@ the model's components. Verified in game on 2026-12-04
   `SET_CHAR_SAY` does not exist in Vice City (the opcode table marks it *unsupported*), and the
   internal `CPed::Say` (0x5226B0) takes ids from the private sound table, so `Ped.Say` is not
   exposed.
-- **Pending:** the 10.2 in-game pass (freeze/visible/proofs/money/accuracy/threats round-trip with
-  `mimenu`'s `PedState`, which writes the before/after into `gtabridge-*.log`).
+- **Verified in game on 2026-12-13** (`gtabridge-2026-12-13_203522.log`): `mimenu`'s *Ped state*
+  button read the player and the nearest ambient ped (`model=56 money=400 accuracy=60 anim=Man
+  personality=SensibleGuy threat=Gun, Explosion, DeadPeds`) and the cycle `frozen False->True`,
+  `visible True->False`, `proofs None->All`, `money 400->1234`, `accuracy 60->77`,
+  `threats Gun, Explosion, DeadPeds->Gun, Explosion` returned `OK`; it then restored the values.
+  No AV and no SDK warnings.
 
 ---
 ## 6. Validation

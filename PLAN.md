@@ -791,9 +791,10 @@ are the documented exception.
   `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
   demo in `mimenu`.
 
-**Status (2026-12-13):** **10.1 and 10.2 implemented** in the tree (entity model and queries;
-ped readable state, `PedThreat`, `PedProofs` and the weapon-slot overload). Their in-game pass is
-pending. 10.3-10.8 are planned. 291 tests.
+**Status (2026-12-13):** **10.1 implemented** in the tree (entity model and queries); its in-game
+pass is pending. **10.2 is verified in game** (`gtabridge-2026-12-13_203522.log`: player and nearest
+ambient ped read, and the freeze/visible/proofs/money/accuracy/threats round-trip returned `OK`).
+10.3-10.8 are planned. 291 tests.
 
 **Acceptance criteria:**
 

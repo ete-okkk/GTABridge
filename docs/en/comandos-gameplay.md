@@ -243,6 +243,11 @@ PedThreat)` takes the same enum.
 `SET_CHAR_SAY` does not exist in Vice City, so there is no `Ped.Say` in this layer (the internal
 `CPed::Say` needs sound ids from the private table).
 
+Verified in game on 2026-12-13 (`gtabridge-2026-12-13_203522.log`): the player and an ambient ped
+read (`money=400 accuracy=60 anim=Man personality=SensibleGuy threat=Gun, Explosion, DeadPeds`) and
+the cycle `frozen False->True`, `visible True->False`, `proofs None->All`, `money 400->1234`,
+`accuracy 60->77`, `threats ...->Gun, Explosion` returned `OK`, then restored.
+
 
 **Population and queries.** Besides a concrete entity, `Ped` can walk the pool (140 slots) and say
 where each character came from. `Ped.All()` returns a snapshot and allocates an array (do not call it

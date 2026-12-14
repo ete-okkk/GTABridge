@@ -1307,8 +1307,12 @@ componentes del modelo. Verificado en partida el 2026-12-04
   `WeaponSlot.Slot1..Slot10` ya lleva ese número y `Ped.GetWeapon(int)` lo documenta. `SET_CHAR_SAY`
   no existe en Vice City (la tabla de opcodes lo marca *unsupported*), y el `CPed::Say` interno
   (0x5226B0) recibe ids de la tabla privada de sonidos, así que no se expone `Ped.Say`.
-- **Pendiente:** pasada en partida de 10.2 (ciclo freeze/visible/proofs/money/accuracy/threats con
-  `PedState` de `mimenu`, que deja el antes/después en `gtabridge-*.log`).
+- **Verificado en partida el 2026-12-13** (`gtabridge-2026-12-13_203522.log`): el botón *Ped state*
+  de `mimenu` leyó al jugador y al peatón ambiente más cercano (`model=56 money=400 accuracy=60
+  anim=Man personality=SensibleGuy threat=Gun, Explosion, DeadPeds`) y el ciclo
+  `frozen False->True`, `visible True->False`, `proofs None->All`, `money 400->1234`,
+  `accuracy 60->77`, `threats Gun, Explosion, DeadPeds->Gun, Explosion` devolvió `OK`; después
+  restauró los valores. Sin AV ni warnings del SDK.
 
 - **Pendiente de evidencia:** el detour sí se instala en partida (`Population: AddToPopulation detour
   installed`, `gtabridge-2026-12-13_124027.log`) y los dos AV de arriba están analizados; falta la

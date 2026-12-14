@@ -243,6 +243,11 @@ opcode hace `OR`): llama antes a `ClearThreatSearch` si quieres reemplazar la m�
 `Undress`/`Dress` ya existen como comandos generados; `SET_CHAR_SAY` no existe en Vice City, así que
 no hay `Ped.Say` en esta capa (el `CPed::Say` interno necesita ids de sonido de la tabla privada).
 
+Verificado en partida el 2026-12-13 (`gtabridge-2026-12-13_203522.log`): lectura del jugador y de un
+peatón ambiente (`money=400 accuracy=60 anim=Man personality=SensibleGuy threat=Gun, Explosion,
+DeadPeds`) y ciclo `frozen False->True`, `visible True->False`, `proofs None->All`, `money 400->1234`,
+`accuracy 60->77`, `threats ...->Gun, Explosion` con resultado `OK` y restauración posterior.
+
 
 **Población y consultas.** Además de una entidad concreta, `Ped` sabe recorrer el pool (140 slots) y
 decir de dónde salió cada personaje. `Ped.All()` devuelve una foto y asigna un array (no la llames

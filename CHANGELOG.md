@@ -128,7 +128,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `GameRules.Set/ClearThreatForPedType(PedType, PedThreat)`, and a `GetWeapon(WeaponSlot)`
   overload (`GET_CHAR_WEAPON_IN_SLOT` is 1-based). `Ped.Say` is not possible: Vice City has no
   `SET_CHAR_SAY` and the internal `CPed::Say` takes private sound ids; `Undress`/`Dress` already
-  existed as generated commands. The in-game pass is pending.
+  existed as generated commands. **Verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_203522.log`): the player and the nearest ambient ped read
+  `model=56 money=400 accuracy=60 anim=Man personality=SensibleGuy threat=Gun, Explosion,
+  DeadPeds`, and the round-trip `frozen False->True`, `visible True->False`, `proofs None->All`,
+  `money 400->1234`, `accuracy 60->77`, `threats ...->Gun, Explosion` returned `OK`, then the
+  values were restored.
 - **Common entity model and world queries (10.1).** New `Entity` (a `Kind` + handle value with
   `Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`, `AsPed/AsCar/AsObject` and
   `FromPed/FromCar/FromObject`) and `EntityKind`, so a radar, a cleanup pass or a horde mod does not
