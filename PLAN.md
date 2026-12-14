@@ -16,13 +16,14 @@
 > commands (637 wrappers + 173 `CoveredBy`) and 18 excluded with a reason, with the 14 families
 > exercised on foot and with a car.
 >
-> **Next (2026-12-14):** **Phase 9 and Phase 10 are closed in game**; **Phase 11 has 11.1 console,
-> 11.2 camera FOV/aim and 11.3 save title verified in game** (`mimenu test 11.1-console`,
-> `11.2-camera-fov-aim` and `11.3-save-title: PASS`), with 11.4 generic combat helpers and 11.5 the
-> experimental drive-by probe still planned. The remaining backlog also includes publication and
-> maintenance (`TASKS.md` §5). The detailed backlog, with completed work struck
-> through and the current phase between the closed and the future ones, is in
-> [`TASKS.md`](TASKS.md).
+> **Next (2026-12-14):** **Phases 9, 10 and 11 are closed in game**; Phase 11 includes 11.1
+> console, 11.2 camera FOV/aim, 11.3 save title, 11.4 generic combat helpers and 11.5 the
+> experimental drive-by/CarTurret probe (`mimenu test 11.1-console`, `11.2-camera-fov-aim`,
+> `11.3-save-title`, `11.4-combat` and `11.5-driveby-turret: PASS`). The 11.5 probe plugin lives
+> outside the SDK repository and release; only the generic helpers ship (SDK 1.6.0, 351 tests).
+> The remaining backlog is publication and maintenance (`TASKS.md` §5). The detailed backlog,
+> with completed work struck through and the current phase between the closed and the future
+> ones, is in [`TASKS.md`](TASKS.md).
 > The **Sanny → GTABridge migration guide** was published on 2026-12-05
 > (`docs/web/content/guia-migracion.js`, `#/guia-migracion`). The **per-command `Verified` status**
 > and the **per-family smoke** were **closed in-game on 2026-12-05**
@@ -914,12 +915,12 @@ PASS`, every old handle rejected after a load). **Phase 10 is closed. 330 tests.
 exposing raw memory as an easy API. **Effort:** 4–8 weeks continuous, prioritized by the reference
 mods; it is a catalog, not a single milestone.
 
-### 2.11 Phase 11 - Console, camera and save title (11.1-11.3 closed 2026-12-14)
+### 2.11 Phase 11 - Console, camera, save title and combat (11.1-11.5 closed 2026-12-14)
 
-The first three follow-up tasks are closed in game; 11.4 (generic combat/projectile/crosshair
-helpers) and 11.5 (experimental drive-by/CarTurret probe, not a native mechanic and not shipped in
-the SDK release) remain planned. The detailed entries are in `TASKS.md` §0 and
-`docs/gameplay-implementacion.md` §5.45.
+All five follow-up tasks are closed in game; 11.4 ships generic combat/projectile/crosshair
+helpers and 11.5 stays an experimental drive-by/CarTurret probe outside the SDK release (no
+CarTurret API is shipped). The detailed entries are in `TASKS.md` §0 and
+`docs/gameplay-implementacion.md` §5.45-§5.46.
 
 - **11.1 Console.** The allocated console has a GTABridge title, taller scrollback, an ASCII
   banner and ANSI/VT colours for timestamp, level and plugin context, with fallback to plain
@@ -941,7 +942,22 @@ the SDK release) remain planned. The detailed entries are in `TASKS.md` §0 and
   reader/patcher (slots 0..7, 1..22 printable chars, 0x30-byte UTF-16LE description). Verified with
   `mimenu test 11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`: SaveSlot override,
   existing-slot patch incl. accents, slot table refreshed and the default "Al principio..."
-  restored after clearing `Title`). **346 tests; SDK 1.5.0.**
+  restored after clearing `Title`).
+- **11.4 Generic combat helpers.** `CWeapon` fire methods (0x5D45E0 `Fire`, 0x5D44E0 `FireFromCar`,
+  0x5D1140 `FireInstantHit`, 0x5CCF90 `FireProjectile`, shotgun/melee/area/sniper/camera/1st-person
+  and static helpers), `CProjectileInfo.MaxProjectiles`, `CBulletInfo.TryAddBullet`, `Combat`,
+  `Crosshair`, `Bullet`, `Projectile` and `GameplayRuntime.EntityFromPointer`. The VC
+  `FireProjectile` player path needs an aiming camera mode (`RocketLauncher` etc.) and returns
+  false otherwise; the test arms and restores `Camera.Mode`. Verified with `mimenu test
+  11.4-combat: PASS` (`gtabridge-2026-12-14_185835.log`: crosshair, bullet/projectile
+  spawn-tracking-removal, MP5 `Combat.Fire` clip 100->99, `FireInstantHit`, rocket
+  `FireProjectile`).
+- **11.5 Experimental drive-by/CarTurret probe.** `mimenu test 11.5-driveby-turret: PASS`
+  (`gtabridge-2026-12-14_190715.log`: Uzi drive-by left/right from an admiral clips 50->49->48,
+  on-foot guard, car crosshair, rocket from `Entity.FromCar` resolved to `Car#769`). The
+  `CarTurretProbe` plugin (F8 arm/disarm, F9 report, logs `shot=1 ... clip=30->29`) lives in
+  `C:\Users\ete\Documents\GTABridge\CarTurretProbe`, outside the SDK repo/release; the SDK only
+  ships the generic helpers. **351 tests; SDK 1.6.0.**
 
 ---
 

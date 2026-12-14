@@ -15,13 +15,17 @@
 
 ## 0. State (2026-12-14)
 
-- SDK **1.5.0** in the tree; last published release **1.0.5** (the 1.5.0 packages are in
+- SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
   `artifacts/` for the next release).
-- **Phase 11 in progress (2026-12-14): 11.1 console, 11.2 camera FOV/aim and 11.3 save-slot title
-  verified in game.** `mimenu test 11.1-console: PASS` and `mimenu test 11.3-save-title: PASS`
-  (`gtabridge-2026-12-14_180654.log`), `mimenu test 11.2-camera-fov-aim: PASS`
-  (`gtabridge-2026-12-14_180654.log`). 11.4 (generic combat/projectile/crosshair helpers) and
-  11.5 (experimental drive-by/CarTurret probe, not a shipped mechanic) are planned, not started.
+- **Phase 11 closed (2026-12-14): 11.1 console, 11.2 camera FOV/aim, 11.3 save-slot title,
+  11.4 generic combat helpers and 11.5 experimental drive-by/CarTurret probe verified in game.**
+  `mimenu test 11.1-console: PASS`, `mimenu test 11.2-camera-fov-aim: PASS` and
+  `mimenu test 11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`); `mimenu test
+  11.4-combat: PASS` (`gtabridge-2026-12-14_185835.log`); `mimenu test 11.5-driveby-turret:
+  PASS` (`gtabridge-2026-12-14_190715.log`, with the external probe firing `shots=3 missed=0`).
+  11.5 stays experimental outside the SDK: the `CarTurretProbe` plugin is in
+  `C:\Users\ete\Documents\GTABridge\CarTurretProbe`, not in this repo or release; only the
+  generic helpers ship.
 - **Phase 9 is closed:** 9.0-9.6 verified in game. 9.6 closed on 2026-12-13 with
   `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
   attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
@@ -39,13 +43,14 @@
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
-  `11.2-camera-fov-aim`, `11.3-save-title`, `9.2-classification`,
-  `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission` and `9.6-zombies-save`.
+  `11.2-camera-fov-aim`, `11.3-save-title`, `11.4-combat`, `11.5-driveby-turret`,
+  `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission`
+  and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-### Phase 11 - polish, camera and save title (11.1-11.3 closed 2026-12-14)
+### Phase 11 - polish, camera, save title and combat (11.1-11.5 closed 2026-12-14)
 
 - [x] **11.1 Console presentation.** `ConsolePresentation` (internal): window title
       `GTABridge <version> - GTA Vice City`, 2000-row scrollback, console-only ASCII banner,
@@ -67,13 +72,23 @@
       `PopulateSlotInfo`, slots 0..7, titles 1..22 chars, UTF-16LE 0x30-byte description) and
       pure `SaveFileFormat`; `SaveGameTests` with synthetic and temp files; `mimenu test
       11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`).
-- [ ] **11.4 Planned:** generic combat helpers (`CWeapon` fire methods, projectiles/bullets,
-      crosshair). Not started.
-- [ ] **11.5 Planned:** experimental drive-by/CarTurret probe plugin, kept out of the SDK release;
-      only generic helpers go in the SDK. Not started.
+- [x] **11.4 Generic combat helpers.** `CWeapon` fire methods (`Fire`, `FireFromCar`, `FireMelee`,
+      `FireInstantHit`, `FireShotgun`, `FireProjectile`, `FireAreaEffect`, `FireSniper`,
+      `TakePhotograph`, `FireM16_1stPerson`, `FireInstantHitFromCar`, `LaserScopeDot`,
+      `AddGunshell`, `DoBulletImpact`, lifecycle/update and static helpers),
+      `CProjectileInfo.MaxProjectiles = 32`, `CBulletInfo.TryAddBullet` (bool result),
+      `Combat.Fire`/`FireFromCar`, `Crosshair` over `CWeaponEffects`, `Bullet`/`Projectile` live
+      slot structs (`Count/All/ForEach/At/TryGetAt`, `Spawn`, `RemoveAll`/`RemoveDetonators`) and
+      `GameplayRuntime.EntityFromPointer`. Pure `CombatTests` (351 tests total). `mimenu test
+      11.4-combat: PASS` (`gtabridge-2026-12-14_185835.log`).
+- [x] **11.5 Experimental drive-by/CarTurret probe.** `mimenu test 11.5-driveby-turret: PASS`
+      (`gtabridge-2026-12-14_190715.log`): Uzi drive-by left/right from an admiral, on-foot
+      guard, car crosshair and a car-sourced rocket tracked back to `Car#769`. The experimental
+      `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
+      `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 has 11.1-11.3 closed; 11.4/11.5 remain planned, and section 5 (P3,
-publication and maintenance) is still open.
+**Next agent:** Phase 11 is closed (11.1-11.5); section 5 (P3, publication and maintenance) is
+still open.
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 

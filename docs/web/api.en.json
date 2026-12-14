@@ -1,5 +1,5 @@
 {
- "count": 471,
+ "count": 475,
  "types": [
   {
    "id": "_CMatrix",
@@ -2914,6 +2914,369 @@
      "summary": ""
     }
    ],
+   "size": null
+  },
+  {
+   "id": "Bullet",
+   "name": "Bullet",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTABridge.Gameplay",
+   "base": "IEquatable<Bullet>",
+   "summary": "A bullet in flight ( CBulletInfo::aBulletInfos , 100 slots). The engine uses this table for the simulated rounds of weapons such as the M4 and the sniper rifle; each entry stores the weapon, creator, position, velocity, damage and the engine time at which it disappears. Like , the value is a live view of a slot: reads CBulletInfo::m_bExists . Use , , or from the game thread, and to add a round without going through a ped's weapon.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Bullet.cs",
+   "line": 23,
+   "members": [
+    {
+     "kind": "method",
+     "name": "All",
+     "returns": "Bullet[]",
+     "params": [],
+     "sig": "public static Bullet[] All()",
+     "isStatic": true,
+     "summary": "A snapshot of every bullet in flight. It allocates one array per call: use it for a one-off query, not every frame.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "At",
+     "returns": "Bullet",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Index.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Bullet At(int index)",
+     "isStatic": true,
+     "summary": "Wraps a slot index (0..99); out of range returns an invalid value.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Count",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Count { get; }",
+     "isStatic": true,
+     "summary": "Number of bullets in flight right now.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Creator",
+     "type": "Entity",
+     "accessors": "get;",
+     "sig": "public Entity Creator { get; }",
+     "isStatic": false,
+     "summary": "Entity that fired the bullet, resolved from m_pCreator , or an invalid entity when there is none.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Damage",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int Damage { get; }",
+     "isStatic": false,
+     "summary": "Damage applied on impact (read from the weapon info when the bullet was created).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "DestroyTime",
+     "type": "uint",
+     "accessors": "get;",
+     "sig": "public uint DestroyTime { get; }",
+     "isStatic": false,
+     "summary": "Engine time at which the bullet is removed ( m_nDestroyTime ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "Bullet",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(Bullet other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "obj",
+       "type": "object",
+       "mods": [],
+       "summary": "Obj.",
+       "auto": true
+      }
+     ],
+     "sig": "public override bool Equals(object obj)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "Exists",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Exists { get; }",
+     "isStatic": false,
+     "summary": "True while this slot holds a bullet in the current world.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ForEach",
+     "returns": "int",
+     "params": [
+      {
+       "name": "visitor",
+       "type": "BulletVisitor",
+       "mods": [],
+       "summary": "Visitor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int ForEach(BulletVisitor visitor)",
+     "isStatic": true,
+     "summary": "Scans the table and calls for each live bullet until it returns false . It does not allocate per bullet; the visitor is the only delegate. Returns how many bullets were visited.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Returns hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Index",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Index;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Slot in the global bullet table (0..99).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxCount",
+     "type": "int",
+     "init": "CBulletInfo.MaxBulletInfos",
+     "sig": "public const int MaxCount = CBulletInfo.MaxBulletInfos;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Number of slots in CBulletInfo::aBulletInfos (100).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Bullet",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Bullet",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(Bullet a, Bullet b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Bullet",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Bullet",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(Bullet a, Bullet b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector Position { get; }",
+     "isStatic": false,
+     "summary": "Current world position of the bullet.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Spawn",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "creator",
+       "type": "Entity",
+       "mods": [],
+       "summary": "Creator.",
+       "auto": true
+      },
+      {
+       "name": "weapon",
+       "type": "WeaponType",
+       "mods": [],
+       "summary": "Weapon.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "velocity",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Velocity.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Spawn(Entity creator, WeaponType weapon, CVector position, CVector velocity)",
+     "isStatic": true,
+     "summary": "Adds a bullet to CBulletInfo::aBulletInfos through CBulletInfo::AddBullet (0x5C47C0). Returns false when the 100-slot table is full. must be a live entity; the weapon must be a real weapon type (1..36).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To string.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "TryGetAt",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Index.",
+       "auto": true
+      },
+      {
+       "name": "bullet",
+       "type": "Bullet",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Bullet.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetAt(int index, out Bullet bullet)",
+     "isStatic": true,
+     "summary": "Wraps a slot index and reports whether it currently holds a live bullet.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Velocity",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector Velocity { get; }",
+     "isStatic": false,
+     "summary": "Velocity of the bullet in world units per game tick.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Weapon",
+     "type": "WeaponType",
+     "accessors": "get;",
+     "sig": "public WeaponType Weapon { get; }",
+     "isStatic": false,
+     "summary": "Weapon type that fired the bullet.",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
    "size": null
   },
   {
@@ -12903,10 +13266,9 @@
      ],
      "sig": "public static void AddBullet(CEntity creator, eWeaponType weaponType, CVector position, CVector velocity)",
      "isStatic": true,
-     "summary": "CBulletInfo::AddBullet — 0x5C47C0.",
+     "summary": "CBulletInfo::AddBullet - 0x5C47C0.",
      "returnsDoc": "",
-     "note": "",
-     "addr": "0x5c47c0"
+     "note": ""
     },
     {
      "kind": "field",
@@ -13096,6 +13458,47 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x5c3b20"
+    },
+    {
+     "kind": "method",
+     "name": "TryAddBullet",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "creator",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Creator.",
+       "auto": true
+      },
+      {
+       "name": "weaponType",
+       "type": "eWeaponType",
+       "mods": [],
+       "summary": "Weapon type.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "velocity",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Velocity.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryAddBullet(CEntity creator, eWeaponType weaponType, CVector position, CVector velocity)",
+     "isStatic": true,
+     "summary": "CBulletInfo::AddBullet - 0x5C47C0. The native function returns false when the 100-slot table is full; this form exposes that result.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x5c47c0"
     },
     {
      "kind": "method",
@@ -36171,6 +36574,100 @@
    "size": null
   },
   {
+   "id": "Combat",
+   "name": "Combat",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Generic combat helpers built on the CWeapon fire methods. They operate on the weapon the ped already holds (select it with ) and return the native result: true when the shot was actually fired. Player.Local.SetProtected(true); // keep the test shots harmless Combat.Fire(Player.Local.Ped); // on-foot shot with the weapon in hand Combat.FireFromCar(Player.Local.Ped, false, true); // drive-by shot to the right The methods do not load weapon models or give weapons: like the rest of the easy layer, the mod streams the model and equips the ped first. A stale handle, an unarmed ped or a ped that is not in a vehicle gives a with the fix.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Combat.cs",
+   "line": 24,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Fire",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "shooter",
+       "type": "Ped",
+       "mods": [],
+       "summary": "Shooter.",
+       "auto": true
+      },
+      {
+       "name": "sourcePosition",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Source position.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Fire(Ped shooter, CVector sourcePosition)",
+     "isStatic": true,
+     "summary": "Fires the weapon in the ped's hand from an explicit world position ( CWeapon::Fire , 0x5D45E0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Fire",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "shooter",
+       "type": "Ped",
+       "mods": [],
+       "summary": "Shooter.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Fire(Ped shooter)",
+     "isStatic": true,
+     "summary": "Fires the weapon in the ped's hand with CWeapon::Fire (0x5D45E0), letting the game compute the muzzle position from the ped. The weapon dispatch follows its type (instant hit, shotgun, projectile, area effect or melee).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireFromCar",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "shooter",
+       "type": "Ped",
+       "mods": [],
+       "summary": "Shooter.",
+       "auto": true
+      },
+      {
+       "name": "lookLeft",
+       "type": "bool",
+       "mods": [],
+       "summary": "Look left.",
+       "auto": true
+      },
+      {
+       "name": "lookRight",
+       "type": "bool",
+       "mods": [],
+       "summary": "Look right.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool FireFromCar(Ped shooter, bool lookLeft = false, bool lookRight = false)",
+     "isStatic": true,
+     "summary": "Fires a drive-by shot from the vehicle the ped is sitting in ( CWeapon::FireFromCar , 0x5D44E0): and select the side the shot aims at. The native drive-by auto-aim picks a nearby target in that direction.",
+     "returnsDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Command",
    "name": "Command",
    "kind": "class",
@@ -53664,6 +54161,18 @@
      "auto": true
     },
     {
+     "kind": "field",
+     "name": "MaxProjectiles",
+     "type": "int",
+     "init": "32",
+     "sig": "public const int MaxProjectiles = 32;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Number of entries in the global projectile array (32).",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "Position",
      "type": "CVector",
@@ -57391,6 +57900,147 @@
      "summary": "White.",
      "note": "",
      "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
+   "id": "Crosshair",
+   "name": "Crosshair",
+   "kind": "class",
+   "mods": "static",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "The game's 3D weapon crosshair/target marker ( CWeaponEffects , the global gCrossHair at 0x9786EC). marks a world position with a colour and size; the engine's CWeaponEffects::Render draws it every frame while active. Call when the target is lost, or call again each frame while it must stay visible.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Combat.cs",
+   "line": 140,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Clear",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Clear()",
+     "isStatic": true,
+     "summary": "Hides the crosshair ( CWeaponEffects::ClearCrossHair , 0x5D5050).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Color",
+     "type": "CRGBA",
+     "accessors": "get; set;",
+     "sig": "public static CRGBA Color { get; set; }",
+     "isStatic": true,
+     "summary": "Marker colour. Set before ; does it for you.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public static CVector Position { get; set; }",
+     "isStatic": true,
+     "summary": "World position the marker is drawn at.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Rotation",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float Rotation { get; set; }",
+     "isStatic": true,
+     "summary": "Marker rotation in radians ( CWeaponEffects::m_fRotation ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Show",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "color",
+       "type": "CRGBA",
+       "mods": [],
+       "summary": "Colour.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "float",
+       "mods": [],
+       "summary": "Size.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Show(CVector position, CRGBA color, float size = 1f)",
+     "isStatic": true,
+     "summary": "Shows the crosshair at with and through CWeaponEffects::MarkTarget (0x5D5060). The engine's Render draws it while active; call to hide it.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Show",
+     "returns": "void",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "float",
+       "mods": [],
+       "summary": "Size.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Show(CVector position, float size = 1f)",
+     "isStatic": true,
+     "summary": "Shows the crosshair with the default red colour.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Size",
+     "type": "float",
+     "accessors": "get; set;",
+     "sig": "public static float Size { get; set; }",
+     "isStatic": true,
+     "summary": "Marker size in world units. rejects non-positive or non-finite values.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Visible",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool Visible { get; }",
+     "isStatic": true,
+     "summary": "True while the marker is active ( CWeaponEffects::m_bActive ).",
+     "valueDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -73778,6 +74428,76 @@
    "line": 8,
    "members": [
     {
+     "kind": "method",
+     "name": "AddGunFlashBigGuns",
+     "returns": "void",
+     "params": [
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [],
+       "summary": "End.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddGunFlashBigGuns(CVector start, CVector end)",
+     "isStatic": true,
+     "summary": "CWeapon::AddGunFlashBigGuns (0x5D0740).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AddGunshell",
+     "returns": "void",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      },
+      {
+       "name": "direction",
+       "type": "CVector2D",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Direction.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "float",
+       "mods": [],
+       "summary": "Size.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AddGunshell(CEntity firingEntity, ref CVector sourcePos, ref CVector2D direction, float size)",
+     "isStatic": false,
+     "summary": "CWeapon::AddGunshell (0x5D0560).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "AddRotOffset",
      "type": "bool",
@@ -73865,12 +74585,652 @@
     },
     {
      "kind": "method",
+     "name": "DoBulletImpact",
+     "returns": "void",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "collideEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Collide entity.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      },
+      {
+       "name": "colPoint",
+       "type": "CColPoint",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Col point.",
+       "auto": true
+      },
+      {
+       "name": "ahead",
+       "type": "CVector2D",
+       "mods": [],
+       "summary": "Ahead.",
+       "auto": true
+      }
+     ],
+     "sig": "public void DoBulletImpact(CEntity firingEntity, CEntity collideEntity, ref CVector start, ref CVector end,             ref CColPoint colPoint, CVector2D ahead)",
+     "isStatic": false,
+     "summary": "CWeapon::DoBulletImpact (0x5CEE60).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoDoomAiming",
+     "returns": "void",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DoDoomAiming(CEntity firingEntity, ref CVector start, ref CVector end)",
+     "isStatic": true,
+     "summary": "CWeapon::DoDoomAiming (0x5CAD20).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoDriveByAutoAiming",
+     "returns": "void",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "firingVehicle",
+       "type": "CVehicle",
+       "mods": [],
+       "summary": "Firing vehicle.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DoDriveByAutoAiming(CEntity firingEntity, CVehicle firingVehicle, ref CVector start, ref CVector end)",
+     "isStatic": true,
+     "summary": "CWeapon::DoDriveByAutoAiming (0x5CA400).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoTankDoomAiming",
+     "returns": "void",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "targetEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Target entity.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DoTankDoomAiming(CEntity firingEntity, CEntity targetEntity, ref CVector start, ref CVector end)",
+     "isStatic": true,
+     "summary": "CWeapon::DoTankDoomAiming (0x5CA8B0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Fire",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Fire(CEntity firingEntity, ref CVector sourcePos)",
+     "isStatic": false,
+     "summary": "CWeapon::Fire (0x5D45E0) from an explicit source position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Fire",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Fire(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::Fire (0x5D45E0) with the source position computed from the entity.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireAreaEffect",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireAreaEffect(CEntity firingEntity, ref CVector sourcePos)",
+     "isStatic": false,
+     "summary": "CWeapon::FireAreaEffect (0x5CCBB0) from an explicit source position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireAreaEffect",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireAreaEffect(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::FireAreaEffect (0x5CCBB0): tear gas and similar area effects.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireFromCar",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingVehicle",
+       "type": "CVehicle",
+       "mods": [],
+       "summary": "Firing vehicle.",
+       "auto": true
+      },
+      {
+       "name": "lookLeft",
+       "type": "bool",
+       "mods": [],
+       "summary": "Look left.",
+       "auto": true
+      },
+      {
+       "name": "lookRight",
+       "type": "bool",
+       "mods": [],
+       "summary": "Look right.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireFromCar(CVehicle firingVehicle, bool lookLeft, bool lookRight)",
+     "isStatic": false,
+     "summary": "CWeapon::FireFromCar (0x5D44E0): drive-by shot from a vehicle, looking left/right.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireInstantHit",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireInstantHit(CEntity firingEntity, ref CVector sourcePos)",
+     "isStatic": false,
+     "summary": "CWeapon::FireInstantHit (0x5D1140) from an explicit source position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireInstantHit",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireInstantHit(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::FireInstantHit (0x5D1140) with the source position computed from the entity.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireInstantHitFromCar",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingVehicle",
+       "type": "CVehicle",
+       "mods": [],
+       "summary": "Firing vehicle.",
+       "auto": true
+      },
+      {
+       "name": "lookLeft",
+       "type": "bool",
+       "mods": [],
+       "summary": "Look left.",
+       "auto": true
+      },
+      {
+       "name": "lookRight",
+       "type": "bool",
+       "mods": [],
+       "summary": "Look right.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireInstantHitFromCar(CVehicle firingVehicle, bool lookLeft, bool lookRight)",
+     "isStatic": false,
+     "summary": "CWeapon::FireInstantHitFromCar (0x5CB0A0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireM16_1stPerson",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireM16_1stPerson(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::FireM16_1stPerson (0x5CBFF0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireMelee",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireMelee(CEntity firingEntity, ref CVector sourcePos)",
+     "isStatic": false,
+     "summary": "CWeapon::FireMelee (0x5D2CE0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireOneInstantHitRound",
+     "returns": "void",
+     "params": [
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      },
+      {
+       "name": "damage",
+       "type": "int",
+       "mods": [],
+       "summary": "Damage.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void FireOneInstantHitRound(ref CVector start, ref CVector end, int damage)",
+     "isStatic": true,
+     "summary": "FireOneInstantHitRound (0x5C9BB0, cdecl): one instant-hit round between two points.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireProjectile",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "force",
+       "type": "float",
+       "mods": [],
+       "summary": "Force.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireProjectile(CEntity firingEntity, float force)",
+     "isStatic": false,
+     "summary": "CWeapon::FireProjectile (0x5CCF90): launches a grenade, molotov or rocket. For the player, the native function only launches while the aiming camera is active ( Camera.Mode set to RocketLauncher / Sniper / M16 or their runabout variants); otherwise it returns false without spawning a projectile.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireProjectile",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      },
+      {
+       "name": "force",
+       "type": "float",
+       "mods": [],
+       "summary": "Force.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireProjectile(CEntity firingEntity, ref CVector sourcePos, float force)",
+     "isStatic": false,
+     "summary": "CWeapon::FireProjectile (0x5CCF90) from an explicit source position. For the player, arm the aiming camera first ( Camera.Mode = CameraMode.RocketLauncher ) or the engine returns false without launching; non-player peds fire without that camera.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireShotgun",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "sourcePos",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source pos.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireShotgun(CEntity firingEntity, ref CVector sourcePos)",
+     "isStatic": false,
+     "summary": "CWeapon::FireShotgun (0x5CD340) from an explicit source position.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireShotgun",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireShotgun(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::FireShotgun (0x5CD340).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FireSniper",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool FireSniper(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::FireSniper (0x5CC730).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "HasWeaponAmmoToBeUsed",
      "returns": "bool",
      "params": [],
      "sig": "public bool HasWeaponAmmoToBeUsed()",
      "isStatic": false,
      "summary": "Does it have ammo to use?",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Initialise",
+     "returns": "void",
+     "params": [
+      {
+       "name": "type",
+       "type": "eWeaponType",
+       "mods": [],
+       "summary": "Type.",
+       "auto": true
+      },
+      {
+       "name": "ammoTotal",
+       "type": "int",
+       "mods": [],
+       "summary": "Ammo total.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Initialise(eWeaponType type, int ammoTotal)",
+     "isStatic": false,
+     "summary": "CWeapon::Initialise (0x5D4D00).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "InitialiseWeapons",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void InitialiseWeapons()",
+     "isStatic": true,
+     "summary": "CWeapon::InitialiseWeapons (0x5D4DF0).",
      "returnsDoc": "",
      "note": ""
     },
@@ -73897,6 +75257,36 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "LaserScopeDot",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Distance.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool LaserScopeDot(ref CVector position, out float distance)",
+     "isStatic": false,
+     "summary": "CWeapon::LaserScopeDot (0x5CC9E0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "NextShotTime",
      "type": "uint",
@@ -73905,6 +75295,29 @@
      "isStatic": false,
      "summary": "Time of the next shot (ms).",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "PhotographHasBeenTaken",
+     "type": "bool",
+     "accessors": "get; set;",
+     "sig": "public static bool PhotographHasBeenTaken { get; set; }",
+     "isStatic": true,
+     "summary": "CWeapon::bPhotographHasBeenTaken (0xA10AF4).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "PhotographHasBeenTakenAddress",
+     "type": "int",
+     "init": "0xA10AF4",
+     "sig": "public const int PhotographHasBeenTakenAddress = 0xA10AF4;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "CWeapon::bPhotographHasBeenTaken @ 0xA10AF4.",
      "note": ""
     },
     {
@@ -73919,6 +75332,28 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "Shutdown",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Shutdown()",
+     "isStatic": false,
+     "summary": "CWeapon::Shutdown (0x5D4C90).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ShutdownWeapons",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ShutdownWeapons()",
+     "isStatic": true,
+     "summary": "CWeapon::ShutdownWeapons (0x5D4DD0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "field",
      "name": "Size",
      "type": "int",
@@ -73928,6 +75363,62 @@
      "isConst": true,
      "isReadonly": false,
      "summary": "Native sizeof(CWeapon).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TakePhotograph",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool TakePhotograph(CEntity firingEntity)",
+     "isStatic": false,
+     "summary": "CWeapon::TakePhotograph (0x5CC450).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Update",
+     "returns": "void",
+     "params": [
+      {
+       "name": "audioEntityId",
+       "type": "int",
+       "mods": [],
+       "summary": "Audio entity id.",
+       "auto": true
+      },
+      {
+       "name": "ped",
+       "type": "CPed",
+       "mods": [],
+       "summary": "Ped.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Update(int audioEntityId, CPed ped)",
+     "isStatic": false,
+     "summary": "CWeapon::Update (0x5CA0B0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "UpdateWeapons",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void UpdateWeapons()",
+     "isStatic": true,
+     "summary": "CWeapon::UpdateWeapons (0x5D4DB0).",
+     "returnsDoc": "",
      "note": ""
     },
     {
@@ -83218,7 +84709,7 @@
    "summary": "Weapon state (from plugin-sdk eWeaponState).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 112,
+   "line": 343,
    "members": [],
    "enumValues": [
     {
@@ -83258,7 +84749,7 @@
    "summary": "Weapon type (from plugin-sdk eWeaponType, VC).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 121,
+   "line": 352,
    "members": [],
    "enumValues": [
     {
@@ -150418,6 +151909,369 @@
    "size": null
   },
   {
+   "id": "Projectile",
+   "name": "Projectile",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTABridge.Gameplay",
+   "base": "IEquatable<Projectile>",
+   "summary": "A projectile in flight ( CProjectileInfo::ms_apProjectile , 32 slots). It is a live view of one slot of the native table: reads CProjectileInfo::m_bInUse , so it turns false as soon as the projectile explodes or is removed by the game or . Use , , or from the game thread. The slot index is stable only while the world lives; a save load invalidates the value.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Projectile.cs",
+   "line": 22,
+   "members": [
+    {
+     "kind": "method",
+     "name": "All",
+     "returns": "Projectile[]",
+     "params": [],
+     "sig": "public static Projectile[] All()",
+     "isStatic": true,
+     "summary": "A snapshot of every projectile in flight. It allocates one array per call: use it for a one-off query, not every frame.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "At",
+     "returns": "Projectile",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Index.",
+       "auto": true
+      }
+     ],
+     "sig": "public static Projectile At(int index)",
+     "isStatic": true,
+     "summary": "Wraps a slot index (0..31); out of range returns an invalid value.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Count",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int Count { get; }",
+     "isStatic": true,
+     "summary": "Number of projectiles in flight right now.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "other",
+       "type": "Projectile",
+       "mods": [],
+       "summary": "Other.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Equals(Projectile other)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Equals",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "obj",
+       "type": "object",
+       "mods": [],
+       "summary": "Obj.",
+       "auto": true
+      }
+     ],
+     "sig": "public override bool Equals(object obj)",
+     "isStatic": false,
+     "summary": "Equals.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "Exists",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool Exists { get; }",
+     "isStatic": false,
+     "summary": "True while this slot holds an active projectile in the current world.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ForEach",
+     "returns": "int",
+     "params": [
+      {
+       "name": "visitor",
+       "type": "ProjectileVisitor",
+       "mods": [],
+       "summary": "Visitor.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int ForEach(ProjectileVisitor visitor)",
+     "isStatic": true,
+     "summary": "Scans the table and calls for each live projectile until it returns false . It does not allocate per projectile; the visitor is the only delegate. Returns how many projectiles were visited.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetHashCode",
+     "returns": "int",
+     "params": [],
+     "sig": "public override int GetHashCode()",
+     "isStatic": false,
+     "summary": "Returns hash code.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Index",
+     "type": "int",
+     "init": null,
+     "sig": "public readonly int Index;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Slot in the global projectile table (0..31).",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "MaxCount",
+     "type": "int",
+     "init": "CProjectileInfo.MaxProjectiles",
+     "sig": "public const int MaxCount = CProjectileInfo.MaxProjectiles;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Number of slots in CProjectileInfo::ms_apProjectile (32).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "operator !=",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Projectile",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Projectile",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator !=(Projectile a, Projectile b)",
+     "isStatic": true,
+     "summary": "Operator !=.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "operator ==",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "a",
+       "type": "Projectile",
+       "mods": [],
+       "summary": "A.",
+       "auto": true
+      },
+      {
+       "name": "b",
+       "type": "Projectile",
+       "mods": [],
+       "summary": "B.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool operator ==(Projectile a, Projectile b)",
+     "isStatic": true,
+     "summary": "Operator ==.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "Position",
+     "type": "CVector",
+     "accessors": "get;",
+     "sig": "public CVector Position { get; }",
+     "isStatic": false,
+     "summary": "Current world position of the projectile.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveAll",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void RemoveAll()",
+     "isStatic": true,
+     "summary": "Removes every projectile in flight ( CProjectileInfo::RemoveAllProjectiles ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveDetonators",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void RemoveDetonators()",
+     "isStatic": true,
+     "summary": "Removes the detonator projectiles ( CProjectileInfo::RemoveDetonatorProjectiles ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Source",
+     "type": "Entity",
+     "accessors": "get;",
+     "sig": "public Entity Source { get; }",
+     "isStatic": false,
+     "summary": "Entity that fired the projectile, resolved from CProjectileInfo::m_pSource , or an invalid entity when there is none.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Spawn",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "source",
+       "type": "Entity",
+       "mods": [],
+       "summary": "Source.",
+       "auto": true
+      },
+      {
+       "name": "weapon",
+       "type": "WeaponType",
+       "mods": [],
+       "summary": "Weapon.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "power",
+       "type": "float",
+       "mods": [],
+       "summary": "Power.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool Spawn(Entity source, WeaponType weapon, CVector position, float power)",
+     "isStatic": true,
+     "summary": "Launches a projectile from at with the given through CProjectileInfo::AddProjectile (0x5C7250). Only the projectile weapons are accepted: grenade, detonator grenade, tear gas, molotov and rocket. Returns false when the native table has no free slot.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Timer",
+     "type": "uint",
+     "accessors": "get;",
+     "sig": "public uint Timer { get; }",
+     "isStatic": false,
+     "summary": "Time left before the projectile detonates or expires (engine timer).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To string.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "TryGetAt",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Index.",
+       "auto": true
+      },
+      {
+       "name": "projectile",
+       "type": "Projectile",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Projectile.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool TryGetAt(int index, out Projectile projectile)",
+     "isStatic": true,
+     "summary": "Wraps a slot index and reports whether it currently holds a live projectile.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Weapon",
+     "type": "WeaponType",
+     "accessors": "get;",
+     "sig": "public WeaponType Weapon { get; }",
+     "isStatic": false,
+     "summary": "Weapon type of the projectile (grenade, molotov, rocket...).",
+     "valueDoc": "",
+     "note": ""
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "Property",
    "name": "Property",
    "kind": "enum",
@@ -178310,23 +180164,23 @@
  "lang": "en",
  "translation": {
   "types": {
-   "total": 471,
+   "total": 475,
    "hand": 0,
-   "translated": 424,
+   "translated": 428,
    "auto": 47,
    "missing": 0
   },
   "members": {
-   "total": 9549,
+   "total": 9636,
    "hand": 0,
-   "translated": 6251,
-   "auto": 3298,
+   "translated": 6326,
+   "auto": 3310,
    "missing": 0
   },
   "params": {
-   "total": 5142,
+   "total": 5245,
    "translated": 1552,
-   "auto": 3590,
+   "auto": 3693,
    "missing": 0
   },
   "returns": {

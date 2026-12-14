@@ -1560,6 +1560,75 @@ componentes del modelo. Verificado en partida el 2026-12-04
   vuelve a escribir `Al principio...`; la ranura de prueba se borra en `Cleanup`. **SDK 1.5.0,
   346 tests.**
 
+### 5.46 Combate, balas, proyectiles y punto de mira (Phase 11, 11.4-11.5)
+
+- **CWeapon (11.4).** `GTABridge/ViceCity/CWeapon.cs` añade los métodos de disparo del binario
+  VC 1.0 EN con sus firmas de plugin-sdk: `Fire` (0x5D45E0), `FireFromCar` (0x5D44E0),
+  `FireMelee` (0x5D2CE0), `FireInstantHit` (0x5D1140), `FireShotgun` (0x5CD340), `FireProjectile`
+  (0x5CCF90), `FireAreaEffect` (0x5CCBB0), `FireSniper` (0x5CC730), `TakePhotograph` (0x5CC450),
+  `FireM16_1stPerson` (0x5CBFF0), `FireInstantHitFromCar` (0x5CB0A0), `LaserScopeDot`
+  (0x5CC9E0), `AddGunshell` (0x5D0560), `DoBulletImpact` (0x5CEE60), `Update` (0x5CA0B0),
+  `Initialise`/`Shutdown`, los helpers estáticos (`InitialiseWeapons`, `ShutdownWeapons`,
+  `UpdateWeapons`, `AddGunFlashBigGuns`, `DoDoomAiming`, `DoTankDoomAiming`,
+  `DoDriveByAutoAiming`, `MakePedsJumpAtShot`, `BlowUpExplosiveThings`,
+  `CheckForShootingVehicleOccupant`) y `PhotographHasBeenTaken`. **Trampa nativa:** el camino de
+  jugador de `FireProjectile` (0x5CCF90) solo lanza si la cámara activa está en un modo de
+  puntería (`RocketLauncher` 8, `Sniper` 7, `M16_1stPerson` 34 o sus variantes runabout
+  39/40/42); con la cámara normal devuelve `false` sin crear el proyectil. El test arma
+  `Camera.Mode = CameraMode.RocketLauncher` durante la llamada y lo restaura; para un ped que no
+  es el jugador no hace falta. `CProjectileInfo` expone `MaxProjectiles = 32` y `CBulletInfo`
+  añade `TryAddBullet` (devuelve el bool nativo) manteniendo `AddBullet` como `void`.
+- **Capa fácil (11.4).** `Combat.Fire(Ped)`/`Fire(Ped, CVector)` y
+  `Combat.FireFromCar(Ped, lookLeft, lookRight)` usan el arma en la mano (slot activo de
+  `CPed::m_aWeapons`), validan el hilo del juego, el handle, el slot, el arma y que el ped esté
+  dentro de un vehículo, y lanzan `GameplayException` con la corrección antes de tocar el nativo.
+  `Crosshair` envuelve `CWeaponEffects` (`gCrossHair`, 0x9786EC): `Visible`, `Position`, `Color`,
+  `Size` (solo finito > 0), `Rotation`, `Show(CVector, CRGBA, float = 1f)`,
+  `Show(CVector, float = 1f)` y `Clear()`. `Show` escribe primero `Global.Color` porque
+  `MarkTarget` (0x5D5060) del binario solo actualiza activo/posición/tamaño e ignora los
+  argumentos de color. `Bullet` (100 slots de `CBulletInfo::aBulletInfos`) y `Projectile`
+  (32 slots de `CProjectileInfo::ms_apProjectile`) son vistas vivas al slot con `Exists`,
+  `Weapon`, `Position`, `Creator`/`Source`, `Velocity`/`Damage`/`DestroyTime` o `Timer`,
+  `Count`, `All()`, `ForEach`, `At`, `TryGetAt`, `Spawn` (con validación de argumentos y
+  `CBulletInfo.TryAddBullet`/`CProjectileInfo.AddProjectile`), `Projectile.RemoveAll()` y
+  `RemoveDetonators()`. `GameplayRuntime.EntityFromPointer` resuelve `m_pCreator`/`m_pSource`
+  recorriendo los pools de peds, coches y objetos, de modo que `Projectile.Spawn` puede usar
+  cualquier `Entity` vivo (incluido `Entity.FromCar(car)`).
+- **Tests puros y evidencia (11.4).** `GTABridge.Tests/CombatTests.cs` fija los tamaños
+  (100/32, `CWeapon` 0x18, `CWeaponEffects` 0x1C), los valores `default` inertes, las guardas
+  de `Combat`/`Bullet`/`Projectile` y la validación de `Crosshair.Size`; el total queda en
+  **351 tests**. **Verificado en partida el 2026-12-14**
+  (`gtabridge-2026-12-14_185835.log`, `mimenu test 11.4-combat: PASS`): modelos
+  `mp5=284 rocketlauncher=287 rocket=273`; crosshair `Show`/lectura/`Clear` con color y tamaño
+  1.5; `Bullet.Spawn`/`ForEach`/`TryGetAt` con velocidad, daño 25, `DestroyTime` y caducidad;
+  `Projectile.Spawn`/`ForEach`/`TryGetAt` con `source=Ped`, temporizador y `RemoveAll`;
+  `Combat.Fire` con la MP5 (clip 100->99, estado `WEAPONSTATE_FIRING`); `FireInstantHit`;
+  `FireProjectile` con el lanzacohetes y cámara `RocketLauncher` restaurada a `FollowPed`
+  (`projectiles=1`, clip 10->10 porque el lanzamiento lo gestiona el nativo, y `RemoveAll`).
+  Dos tropiezos de la primera pasada quedaron como lecciones: `GiveWeapon`/`SetCurrentWeapon`
+  no actualizan el slot activo hasta el frame siguiente y hay que esperar un tick, y
+  `FireProjectile` devuelve `false` con la cámara `FollowPed`.
+- **Sonda drive-by/CarTurret (11.5).** El SDK **no** añade una mecánica CarTurret: solo
+  exporta los helpers genéricos anteriores. La sonda experimental vive fuera del repositorio en
+  `C:\Users\ete\Documents\GTABridge\CarTurretProbe` (proyecto net48/x86
+  `CarTurretProbe.net.dll`, paquete local `GTABridge.VC` 1.6.0, no se empaqueta en NuGet ni en
+  el zip de release). Es un plugin `Script` con F8 para armar/desarmar y F9 para informe: armado
+  y dentro de un coche con un arma en la mano elige el ped vivo más cercano en 45 m, marca su
+  posición con `Crosshair.Show`, elige lado izquierdo/derecho según la posición relativa al
+  coche y llama a `Combat.FireFromCar` cada 6 frames; sin objetivo alterna lados y marca un
+  punto a 8 m. No da armas, no crea coches ni mueve al jugador; en pie avisa y espera, y el
+  informe muestra `armed/place/shots/missed/bullets/projectiles`. `mimenu test
+  11.5-driveby-turret` crea un admiral, carga Uzi (modelo 282), comprueba la guarda en pie,
+  `Player.InCar`, `SetCanDoDriveBy(true)`, el crosshair dentro del coche, dos disparos
+  `Combat.FireFromCar` derecha e izquierda (clip 50->49->48, estado `WEAPONSTATE_FIRING`), y un
+  cohete `Projectile.Spawn(Entity.FromCar(car), WeaponType.Rocket, ...)` cuyo `Source` se
+  resuelve a `Car#769`, seguido de `RemoveAll`, salida del coche y limpieza. **Verificado en
+  partida el 2026-12-14** (`gtabridge-2026-12-14_190715.log`): `mimenu test
+  11.5-driveby-turret: PASS` y el plugin cargado con `[CarTurretProbe] shot=1 side=right
+  target=Ped#513 weapon=Uzi clip=30->29 bullets=0 projectiles=0`, `off (shots=3 missed=0)`;
+  también se verificaron F8/F9 en pie (`armed ... on foot`, `report armed=True place=on foot`,
+  `off`). **SDK 1.6.0, 351 tests. Phase 11 cerrada.**
+
 ---
 
 ## 6. Validación

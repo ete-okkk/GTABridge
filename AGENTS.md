@@ -12,8 +12,33 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
+- **Phase 11 closed (2026-12-14): 11.1-11.5 verified in game; SDK 1.6.0, 351 tests.**
+  **11.4 generic combat helpers:** `CWeapon` adds the VC fire methods (`Fire` 0x5D45E0,
+  `FireFromCar` 0x5D44E0, `FireMelee`, `FireInstantHit` 0x5D1140, `FireShotgun`, `FireProjectile`
+  0x5CCF90, `FireAreaEffect`, `FireSniper`, `TakePhotograph`, `FireM16_1stPerson`,
+  `FireInstantHitFromCar`, `LaserScopeDot`, `AddGunshell`, `DoBulletImpact`, lifecycle/update and
+  static helpers); `CProjectileInfo.MaxProjectiles = 32`; `CBulletInfo.TryAddBullet` exposes the
+  native boolean while `AddBullet` stays void. The easy layer adds `Combat.Fire`/`FireFromCar`,
+  `Crosshair` over `CWeaponEffects` (show/clear/visible/position/color/size/rotation),
+  `Bullet` and `Projectile` live-slot structs (`Count/All/ForEach/At/TryGetAt`, `Spawn`, and
+  battle-tested `RemoveAll`/`RemoveDetonators`) plus `GameplayRuntime.EntityFromPointer` for
+  resolving raw creator/source pointers through the entity pools. `CWeapon.FireProjectile` for
+  the player only launches while an aiming camera mode is active (e.g.
+  `Camera.Mode = CameraMode.RocketLauncher`) and returns false without it; the test arms and
+  restores the camera. `CombatTests` (table sizes, inert defaults, guards, crosshair size); 351
+  tests. Verified with `mimenu test 11.4-combat: PASS`
+  (`gtabridge-2026-12-14_185835.log`: MP5 `Combat.Fire` clip 100->99, `FireInstantHit`,
+  `FireProjectile` with camera armed, bullet/projectile spawn/track/remove and crosshair
+  round-trip). **11.5 experimental drive-by/CarTurret probe:** `mimenu test
+  11.5-driveby-turret: PASS` (`gtabridge-2026-12-14_190715.log`: Uzi drive-by left/right in an
+  admiral clips 50->49->48, on-foot guard, car crosshair, rocket spawned with the car as creator
+  and resolved back to `Car#769`). The experimental `CarTurretProbe` plugin (F8 arm/disarm, F9
+  report; logs `[CarTurretProbe] shot=...`) lives outside the repo in
+  `C:\\Users\\ete\\Documents\\GTABridge\\CarTurretProbe`, is not in the SDK release/NuGet and adds
+  no CarTurret API: only the generic helpers ship. See §5.45-§5.46 of
+  `docs/gameplay-implementacion.md`.
 - **Phase 11 started (2026-12-14): 11.1 console, 11.2 camera and 11.3 save title verified in
-  game; SDK 1.5.0, 346 tests.** `mimenu test 11.1-console: PASS` and
+  game (SDK 1.5.0, 346 tests at that cut).** `mimenu test 11.1-console: PASS` and
   `mimenu test 11.3-save-title: PASS` (`gtabridge-2026-12-14_180654.log`), `mimenu test
   11.2-camera-fov-aim: PASS` (`gtabridge-2026-12-14_180654.log`). The allocated console gets a
   GTABridge title, an ASCII banner, taller scrollback and ANSI/VT colours (levels, timestamp and

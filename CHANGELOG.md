@@ -37,7 +37,32 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   temp-file tests. Verified in game with `mimenu test 11.3-save-title: PASS`
   (`gtabridge-2026-12-14_180654.log`): SaveSlot override, existing-slot patch with accents, slot
   table refresh and the default description restored after clearing `Title`.
-- **Version 1.5.0.** SDK version bumped to 1.5.0; 346 unit tests.
+- **Generic combat helpers (11.4).** `CWeapon` wraps the VC fire methods (`Fire` 0x5D45E0,
+  `FireFromCar` 0x5D44E0, `FireMelee`, `FireInstantHit` 0x5D1140, `FireShotgun` 0x5CD340,
+  `FireProjectile` 0x5CCF90, `FireAreaEffect`, `FireSniper`, `TakePhotograph`,
+  `FireM16_1stPerson`, `FireInstantHitFromCar`, `LaserScopeDot`, `AddGunshell`, `DoBulletImpact`,
+  lifecycle/update and static helpers). `CProjectileInfo.MaxProjectiles = 32`;
+  `CBulletInfo.TryAddBullet` exposes the native boolean result while `AddBullet` stays void. The
+  easy layer adds `Combat.Fire`/`FireFromCar` (guards with fixes, no allocation), `Crosshair`
+  over `CWeaponEffects` (`Show`/`Clear`/`Visible`/`Position`/`Color`/`Size`/`Rotation`; `Show`
+  stores the colour before `MarkTarget`), and live-slot structs `Bullet` (100 slots) and
+  `Projectile` (32 slots) with `Count`/`All`/`ForEach`/`At`/`TryGetAt`, `Spawn`, `RemoveAll`/
+  `RemoveDetonators` and creator/source resolution through `GameplayRuntime.EntityFromPointer`.
+  `CWeapon.FireProjectile` for the player only launches while an aiming camera mode is active
+  (`Camera.Mode = CameraMode.RocketLauncher`, etc.); the test arms and restores it. `CombatTests`
+  add table-size, inert-default, guard and crosshair-size checks (351 tests). Verified in game
+  with `mimenu test 11.4-combat: PASS` (`gtabridge-2026-12-14_185835.log`): crosshair
+  round-trip, bullet spawn/forEach/tryGet/expiry, projectile spawn/track/remove, MP5
+  `Combat.Fire` clip 100->99, `FireInstantHit` and rocket `FireProjectile` with the camera armed.
+- **Experimental drive-by/CarTurret probe (11.5).** `mimenu test 11.5-driveby-turret: PASS`
+  (`gtabridge-2026-12-14_190715.log`) proves the generic helpers are enough without adding a
+  CarTurret API to the SDK: Uzi drive-by left/right inside an admiral consumes a round per shot
+  (clip 50->49->48), the on-foot guard throws, the target crosshair round-trips in the car, and
+  a rocket spawned with the car as creator is tracked back to `Car#769` and removed. The
+  experimental `CarTurretProbe` plugin (F8 arm/disarm, F9 report; logs `shot=1 ... clip=30->29`)
+  stays outside the repository in `C:\Users\ete\Documents\GTABridge\CarTurretProbe` and is not
+  part of the SDK release or packages.
+- **Version 1.6.0.** SDK version bumped from 1.5.0 to 1.6.0; 351 unit tests.
 
 ### Removed
 

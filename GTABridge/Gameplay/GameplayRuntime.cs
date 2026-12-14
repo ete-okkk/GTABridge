@@ -228,5 +228,72 @@ namespace GTABridge.Gameplay
         {
             return !_attached || generation == GameEvents.GameGeneration;
         }
+
+        /// <summary>
+        /// Resolves a raw <c>CEntity*</c> (for example the creator of a bullet or the source of
+        /// a projectile) to an <see cref="Entity"/> when the pointer is a live slot of one of
+        /// the three entity pools. Any other pointer, including null or a stale slot, returns
+        /// an invalid entity.
+        /// </summary>
+        internal static Entity EntityFromPointer(IntPtr pointer)
+        {
+            if (pointer == IntPtr.Zero)
+                return default(Entity);
+
+            int handle;
+            if (TryHandleForPointer(CPools.PedPool, pointer, out handle))
+                return Entity.FromPed(Ped.FromHandle(handle));
+            if (TryHandleForPointer(CPools.VehiclePool, pointer, out handle))
+                return Entity.FromCar(Car.FromHandle(handle));
+            if (TryHandleForPointer(CPools.ObjectPool, pointer, out handle))
+                return Entity.FromObject(MapObject.FromHandle(handle));
+            return default(Entity);
+        }
+
+        private static bool TryHandleForPointer(CPool pool, IntPtr pointer, out int handle)
+        {
+            handle = -1;
+            if (pool == null || pointer == IntPtr.Zero)
+                return false;
+
+            int index = pool.GetIndex(pointer);
+            if (index < 0 || index >= pool.m_nSize || pool.IsFreeSlotAtIndex(index))
+                return false;
+            if (pool.GetAt(index) != pointer)
+                return false;
+
+            handle = pool.GetRef(pointer);
+            return handle >= 0;
+        }
+
+        /// <summary>Raw <c>CEntity*</c> of a live entity, or zero when it is not bound/existing.</summary>
+        internal static IntPtr PointerFor(Entity entity)
+        {
+            if (!entity.IsValid || !entity.Exists)
+                return IntPtr.Zero;
+
+            switch (entity.Kind)
+            {
+                case EntityKind.Ped:
+                    return entity.AsPed().Raw != null ? (IntPtr)entity.AsPed().Raw.BaseAddress : IntPtr.Zero;
+                case EntityKind.Car:
+                    return entity.AsCar().Raw != null ? (IntPtr)entity.AsCar().Raw.BaseAddress : IntPtr.Zero;
+                case EntityKind.Object:
+                    return entity.AsObject().Raw != null ? (IntPtr)entity.AsObject().Raw.BaseAddress : IntPtr.Zero;
+                default:
+                    return IntPtr.Zero;
+            }
+        }
+
+        /// <summary>
+        /// Entity of the engine wrapper used by the combat helpers, with the stale check the
+        /// easy layer already does, or zero when it is null/invalid.
+        /// </summary>
+        internal static IntPtr PointerFor(CEntity entity)
+        {
+            if (entity == null || !entity.IsValid)
+                return IntPtr.Zero;
+            return (IntPtr)entity.BaseAddress;
+        }
     }
 }

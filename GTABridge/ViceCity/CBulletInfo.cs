@@ -33,7 +33,8 @@ namespace GTABridge.ViceCity
 
         // --- Funciones (cdecl) ---
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void _AddBulletFn(IntPtr creator, eWeaponType weaponType, CVector position, CVector velocity);
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _AddBulletFn(IntPtr creator, eWeaponType weaponType, CVector position, CVector velocity);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _NoArgVoidFn();
@@ -41,9 +42,17 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _SixFloatFn(float x1, float y1, float z1, float x2, float y2, float z2);
 
-        /// <summary>CBulletInfo::AddBullet — 0x5C47C0.</summary>
+        /// <summary>CBulletInfo::AddBullet - 0x5C47C0.</summary>
         public static void AddBullet(CEntity creator, eWeaponType weaponType, CVector position, CVector velocity)
-            => Memory.CallFunction<_AddBulletFn>(0x5C47C0)((IntPtr)creator.BaseAddress, weaponType, position, velocity);
+            => TryAddBullet(creator, weaponType, position, velocity);
+
+        /// <summary>
+        /// CBulletInfo::AddBullet - 0x5C47C0. The native function returns false when the
+        /// 100-slot table is full; this form exposes that result.
+        /// </summary>
+        public static bool TryAddBullet(CEntity creator, eWeaponType weaponType, CVector position, CVector velocity)
+            => Memory.CallFunction<_AddBulletFn>(0x5C47C0)(
+                creator != null ? (IntPtr)creator.BaseAddress : IntPtr.Zero, weaponType, position, velocity);
 
         /// <summary>CBulletInfo::Initialise — 0x5C48C0.</summary>
         public static void Initialise() => Memory.CallFunction<_NoArgVoidFn>(0x5C48C0)();

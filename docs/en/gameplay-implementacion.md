@@ -1562,6 +1562,73 @@ the model's components. Verified in game on 2026-12-04
   clearing `Title` makes the game write `Al principio...` again; the throwaway slot is deleted in
   `Cleanup`. **SDK 1.5.0, 346 tests.**
 
+### 5.46 Combat, bullets, projectiles and crosshair (Phase 11, 11.4-11.5)
+
+- **CWeapon (11.4).** `GTABridge/ViceCity/CWeapon.cs` adds the VC 1.0 EN binary fire methods with
+  their plugin-sdk signatures: `Fire` (0x5D45E0), `FireFromCar` (0x5D44E0), `FireMelee` (0x5D2CE0),
+  `FireInstantHit` (0x5D1140), `FireShotgun` (0x5CD340), `FireProjectile` (0x5CCF90),
+  `FireAreaEffect` (0x5CCBB0), `FireSniper` (0x5CC730), `TakePhotograph` (0x5CC450),
+  `FireM16_1stPerson` (0x5CBFF0), `FireInstantHitFromCar` (0x5CB0A0), `LaserScopeDot` (0x5CC9E0),
+  `AddGunshell` (0x5D0560), `DoBulletImpact` (0x5CEE60), `Update` (0x5CA0B0),
+  `Initialise`/`Shutdown`, the static helpers (`InitialiseWeapons`, `ShutdownWeapons`,
+  `UpdateWeapons`, `AddGunFlashBigGuns`, `DoDoomAiming`, `DoTankDoomAiming`,
+  `DoDriveByAutoAiming`, `MakePedsJumpAtShot`, `BlowUpExplosiveThings`,
+  `CheckForShootingVehicleOccupant`) and `PhotographHasBeenTaken`. **Native trap:** the player path
+  of `FireProjectile` (0x5CCF90) only launches while the active camera is in an aiming mode
+  (`RocketLauncher` 8, `Sniper` 7, `M16_1stPerson` 34 or the runabout variants 39/40/42); with the
+  normal camera it returns `false` without creating the projectile. The test arms
+  `Camera.Mode = CameraMode.RocketLauncher` for the call and restores it; a non-player ped does not
+  need that camera. `CProjectileInfo` exposes `MaxProjectiles = 32` and `CBulletInfo` adds
+  `TryAddBullet` (returns the native bool) while `AddBullet` stays `void`.
+- **Easy layer (11.4).** `Combat.Fire(Ped)`/`Fire(Ped, CVector)` and
+  `Combat.FireFromCar(Ped, lookLeft, lookRight)` use the weapon in hand (active slot of
+  `CPed::m_aWeapons`), validate the game thread, handle, slot, weapon and that the ped is inside a
+  vehicle, and throw `GameplayException` with the fix before touching native code. `Crosshair`
+  wraps `CWeaponEffects` (`gCrossHair`, 0x9786EC): `Visible`, `Position`, `Color`, `Size` (finite
+  and positive only), `Rotation`, `Show(CVector, CRGBA, float = 1f)`, `Show(CVector, float = 1f)`
+  and `Clear()`. `Show` stores `Global.Color` first because the binary's `MarkTarget` (0x5D5060)
+  only updates active/position/size and ignores the colour arguments. `Bullet` (100 slots of
+  `CBulletInfo::aBulletInfos`) and `Projectile` (32 slots of `CProjectileInfo::ms_apProjectile`)
+  are live views of a slot with `Exists`, `Weapon`, `Position`, `Creator`/`Source`,
+  `Velocity`/`Damage`/`DestroyTime` or `Timer`, `Count`, `All()`, `ForEach`, `At`, `TryGetAt`,
+  `Spawn` (validating arguments and calling `CBulletInfo.TryAddBullet`/`CProjectileInfo.AddProjectile`),
+  `Projectile.RemoveAll()` and `RemoveDetonators()`. `GameplayRuntime.EntityFromPointer` resolves
+  `m_pCreator`/`m_pSource` through the ped, vehicle and object pools, so `Projectile.Spawn`
+  accepts any live `Entity` (including `Entity.FromCar(car)`).
+- **Pure tests and evidence (11.4).** `GTABridge.Tests/CombatTests.cs` pins the table sizes
+  (100/32, `CWeapon` 0x18, `CWeaponEffects` 0x1C), inert `default` values, guards of
+  `Combat`/`Bullet`/`Projectile` and `Crosshair.Size` validation; the total is **351 tests**.
+  **Verified in game on 2026-12-14** (`gtabridge-2026-12-14_185835.log`, `mimenu test
+  11.4-combat: PASS`): models `mp5=284 rocketlauncher=287 rocket=273`; crosshair
+  `Show`/read-back/`Clear` with colour and size 1.5; `Bullet.Spawn`/`ForEach`/`TryGetAt` with
+  velocity, damage 25, `DestroyTime` and expiry; `Projectile.Spawn`/`ForEach`/`TryGetAt` with
+  `source=Ped`, timer and `RemoveAll`; MP5 `Combat.Fire` (clip 100->99, `WEAPONSTATE_FIRING`);
+  `FireInstantHit`; rocket launcher `FireProjectile` with the camera armed as `RocketLauncher`
+  and restored to `FollowPed` (`projectiles=1`, clip stays 10 because the native launch manages
+  it, then `RemoveAll`). Two first-pass lessons are documented: `GiveWeapon`/`SetCurrentWeapon`
+  do not update the active slot until the next frame, so wait one tick, and `FireProjectile`
+  returns `false` while the camera is `FollowPed`.
+- **Drive-by/CarTurret probe (11.5).** The SDK adds **no** CarTurret mechanic: it only exports the
+  generic helpers above. The experimental probe lives outside the repository in
+  `C:\Users\ete\Documents\GTABridge\CarTurretProbe` (net48/x86 project, `CarTurretProbe.net.dll`,
+  local `GTABridge.VC` 1.6.0 package, not packed in NuGet or the release zip). It is a `Script`
+  plugin with F8 to arm/disarm and F9 for a report: when armed inside a car with a gun in hand it
+  picks the nearest live ped within 45 m, marks its position with `Crosshair.Show`, chooses the
+  left/right side from the target relative to the car and calls `Combat.FireFromCar` every 6
+  frames; without a target it alternates sides and marks a point 8 m away. It does not give
+  weapons, create cars or move the player; on foot it warns and waits, and the report shows
+  `armed/place/shots/missed/bullets/projectiles`. `mimenu test 11.5-driveby-turret` creates an
+  admiral, loads the Uzi (model 282), checks the on-foot guard, `Player.InCar`,
+  `SetCanDoDriveBy(true)`, the crosshair inside the car, two `Combat.FireFromCar` shots right and
+  left (clip 50->49->48, `WEAPONSTATE_FIRING`), and a
+  `Projectile.Spawn(Entity.FromCar(car), WeaponType.Rocket, ...)` whose `Source` resolves to
+  `Car#769`, then `RemoveAll`, leaves the car and cleans up. **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_190715.log`): `mimenu test 11.5-driveby-turret: PASS` and the loaded
+  plugin logging `[CarTurretProbe] shot=1 side=right target=Ped#513 weapon=Uzi clip=30->29
+  bullets=0 projectiles=0` and `off (shots=3 missed=0)`; F8/F9 on foot were also verified
+  (`armed ... on foot`, `report armed=True place=on foot`, `off`). **SDK 1.6.0, 351 tests. Phase 11
+  closed.**
+
 ---
 ## 6. Validation
 

@@ -147,8 +147,9 @@ public sealed class MiMision : Script
 `Plane`, `Tank`, `Rc`): se obtienen con `Create`, `FromHandle` o `Player.Local`.
 
 Fuera del catálogo de Sanny, **`ScriptGlobals`** da acceso validado a las variables globales
-`$n` del `main.scm` (ver §5.16) y **`Population`** controla la población ambiente: densidad, topes,
-tipo forzado, supresión de spawns y limpieza (ver §5.18).
+`$n` del `main.scm` (ver §5.16), **`Population`** controla la población ambiente: densidad, topes,
+tipo forzado, supresión de spawns y limpieza (ver §5.18), y **`Combat`, `Crosshair`, `Bullet` y
+`Projectile`** cubren disparo genérico, punto de mira, balas y proyectiles (ver §5.20).
 
 ## 5. Referencia por clase
 
@@ -1247,6 +1248,71 @@ frame. `ForEach` recibe un visitante (`PedVisitor`, `CarVisitor`, `MapObjectVisi
 `false` para parar. `Nearest*` asigna solo el delegado de la condición (o ninguno si pasas `null`).
 `Car.InSphere` salta por defecto los coches con salud 0 (`skipWrecked`), igual que
 `World.RandomCarInSphere`.
+
+### 5.20 `Combat`, `Crosshair`, `Bullet` y `Projectile`
+
+Estos cuatro tipos son la superficie genérica de combate de 11.4; no incluyen ninguna mecánica de
+turret de coche (la sonda `CarTurretProbe` de 11.5 vive fuera del SDK). `Combat` dispara el arma
+que el ped ya tiene en la mano y devuelve el resultado nativo: `true` si el disparo salió.
+
+```csharp
+Player.Local.SetProtected(true);                       // disparo de prueba inocuo
+Ped ped = Player.Local.Ped;
+Player.Local.GiveWeapon(WeaponType.Mp5, 500);
+Player.Local.SetCurrentWeapon(WeaponType.Mp5);
+// El opcode de arma actualiza el slot activo en el frame siguiente.
+bool fired = Combat.Fire(ped);
+
+// En un coche: lado izquierdo o derecho del disparo.
+Player.Local.WarpIntoCar(car);
+Player.Local.SetCanDoDriveBy(true);
+bool driveBy = Combat.FireFromCar(ped, false, true);
+
+// Punto de mira del motor sobre un objetivo.
+Crosshair.Show(targetPosition, new CRGBA(255, 96, 32, 220), 1.5f);
+Crosshair.Clear();
+
+// Balas y proyectiles: vistas vivas sobre las tablas nativas.
+int bullets = Bullet.Count;
+int rockets = Projectile.Count;
+bool launched = Projectile.Spawn(Entity.FromPed(ped), WeaponType.Rocket, position, 1f);
+Projectile.RemoveAll();
+```
+
+| Miembro de `Combat` | Qué hace |
+|---|---|
+| `Fire(Ped)` | `CWeapon::Fire` (0x5D45E0) con la boca calculada por el motor; despacha por tipo de arma (hitscan, escopeta, proyectil, área, melee). |
+| `Fire(Ped, CVector)` | Igual desde una posición de origen explícita; rechaza NaN/infinito. |
+| `FireFromCar(Ped, lookLeft = false, lookRight = false)` | `CWeapon::FireFromCar` (0x5D44E0): disparo drive-by desde el vehículo en el que está el ped. |
+
+Las tres llamadas validan hilo del juego, `Exists`, slot activo, arma utilizable y (en
+`FireFromCar`) que el ped esté dentro de un vehículo válido; si no, `GameplayException` con la
+corrección. `GiveWeapon`/`SetCurrentWeapon` no cambian el slot activo hasta el frame siguiente:
+espera un `yield return Wait.Frames(1)`. `CWeapon.FireProjectile` (0x5CCF90) solo lanza para el
+**jugador** si la cámara activa está en un modo de puntería (`Camera.Mode = CameraMode.RocketLauncher`,
+`Sniper`, `M16FirstPerson` o variantes runabout); con la cámara normal devuelve `false` sin crear el
+proyectil.
+
+| Miembro de `Crosshair` | Qué hace |
+|---|---|
+| `Show(CVector, CRGBA, float size = 1f)` / `Show(CVector, float size = 1f)` | Marca una posición del mundo con `CWeaponEffects::MarkTarget` (0x5D5060); guarda el color antes porque el binario ignora los argumentos de color. `size` debe ser finito y > 0. |
+| `Clear()` | Oculta el marcador (`CWeaponEffects::ClearCrossHair`). |
+| `Visible`, `Position`, `Color`, `Size`, `Rotation` | Get/set del marcador global `gCrossHair` (0x9786EC). `Size` rechaza valores no válidos. |
+
+| Miembro de `Bullet` (100 slots) y `Projectile` (32 slots) | Qué hace |
+|---|---|
+| `Exists`, `Index` | Vista viva del slot en el mundo actual; un `default` o un slot de antes de cargar partida no existe. |
+| `Bullet.Weapon` / `Position` / `Velocity` / `Damage` / `DestroyTime` / `Creator` | Lectura de la bala; `Creator` resuelve el puntero al pool de peds, coches u objetos y devuelve `Entity`. |
+| `Projectile.Weapon` / `Position` / `Timer` / `Source` | Lectura del proyectil; `Source` resuelve igual que `Creator` (puede ser un coche). |
+| `Count`, `All()`, `ForEach(visitor)`, `At(index)`, `TryGetAt(index, out ...)` | Recorrido de la tabla; `ForEach` no asigna por elemento y se corta si el visitante devuelve `false`; `All()` asigna un array. |
+| `Bullet.Spawn(Entity creator, WeaponType weapon, CVector pos, CVector velocity)` | Añade una bala con `CBulletInfo::AddBullet` (0x5C47C0); arma 1..36 y coordenadas finitas. Devuelve `false` si la tabla está llena. |
+| `Projectile.Spawn(Entity source, WeaponType weapon, CVector pos, float power)` | Lanza con `CProjectileInfo::AddProjectile` (0x5C7250); solo `Grenade`, `DetonatorGrenade`, `Teargas`, `Molotov` o `Rocket` y `power` finito >= 0. |
+| `Projectile.RemoveAll()` / `RemoveDetonators()` | Vacía todos los proyectiles o solo los de detonador. |
+
+`Bullet.Spawn` y `Projectile.Spawn` aceptan cualquier `Entity` vivo (`Entity.FromPed`,
+`Entity.FromCar`, `Entity.FromObject`), así que un mod puede lanzar un cohete con el coche como
+origen sin API nueva. Los errores de argumento son `GameplayException` con remedio antes de tocar
+el juego.
 
 ## 6. Cómo pasar de Sanny/CLEO a esta capa
 

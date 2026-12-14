@@ -31,6 +31,9 @@ namespace GTABridge.ViceCity
         /// <summary>CProjectileInfo ms_apProjectile[32] @ 0x7DB888.</summary>
         public const int ProjectileArrayAddress = 0x7DB888;
 
+        /// <summary>Number of entries in the global projectile array (32).</summary>
+        public const int MaxProjectiles = 32;
+
         public int BaseAddress;
 
         public CProjectileInfo(IntPtr address) => BaseAddress = address.ToInt32();
