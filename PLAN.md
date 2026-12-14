@@ -157,7 +157,7 @@ validate before calling. `ZoneKey` is kept only for `Zone.At`. Details in §5.29
 | **2** | **CLEO Redux parity + remaining classes** | `638` typed wrappers, native extras and `--objects=all`; no gaps except `Credits`/`Math` | 2–3 weeks | ✅ Closed in-game (2026-12-04) |
 | **3** | **Mouse / UI** | Cursor and look managed by the mod without fighting the game (**brief in §2.3**) | 1–2 weeks | ✅ Closed in-game (2026-12-04); cutscene as a non-blocking pending item |
 | **4** | **Closure and modder experience** | Per-class smoke, `Verified`, web "Getting started", Sanny → GTABridge guide, template and example | 4–8 weeks (continuous) | 🟡 Partial |
-| **9** | **Gameplay world query and population** | `Ped.All/ForEach/InSphere`, `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence), `Ped.SetModel`, spawn events and the zombie/empty-city demos | 2–3 weeks | 🟡 Implemented; 9.0-9.5 verified in game (2026-12-13), zombie save/load leg open |
+| **9** | **Gameplay world query and population** | `Ped.All/ForEach/InSphere`, `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence), `Ped.SetModel`, spawn events and the zombie/empty-city demos | 2–3 weeks | ✅ Closed in-game (2026-12-13) |
 | **10** | **Easy-layer completeness** | Queries and readable state for `Ped`/`Car`/`MapObject`, a common entity model, typed enums, player/mission/camera/audio/HUD completion, allocation and staleness tests | 4–8 weeks (continuous) | 🟡 In progress (10.1 and 10.2 verified in game, 2026-12-13) |
 
 Realistic total: **~8–12 weeks to `Ported`** and **3–4 months for a broad `Verified`**.
@@ -715,7 +715,7 @@ the gap found in the 2026-12-13 review of the easy layer.
   result; `mimenu` uses `PedSpawned` to queue new zombies and call `KillPlayer` on the next tick,
   outside the population stack. `gtabridge-2026-12-13_152735.log` (1500 zombie spawns) and
   `_214113.log` (`mimenu test 9.4-spawn-events: PASS: PedSpawning and PedRemoved fired (1 spawns, 14
-  removals)`) close the events; a save/load round-trip of a zombie horde is still open.
+  removals)`) close the events; the save/load round-trip of a zombie horde was closed by 9.6 below.
 - **9.5 - model and aspect.** `Ped.SetModel(Model)` reproduces `CPed::Undress` + `CPed::Dress`
   without the destructive `RequestSpecialModel` of 0x0352: `RemoveWeaponModel(-1)` (0x4FFD80),
   `CWorld.Remove` (0x4DB310), `DeleteRwObject()`, virtual `SetModelIndex(uint)` (rebuilds the clump
@@ -730,29 +730,42 @@ the gap found in the 2026-12-13 review of the easy layer.
 - **9.6 - demos, docs and verification.** `mimenu` entries *Zombies*, *No peds* and *Population*
   (counts by type/origin), the section and recipes in `docs/comandos-gameplay.md` and
   `docs/en/comandos-gameplay.md`, API regeneration and `CHANGELOG`. Two in-game passes with logs:
-  zombie horde + save/load, and empty city for 5 minutes + mission end.
+  zombie horde + save/load, and empty city for 5 minutes + mission end. **Verified in game
+  (2026-12-13, `gtabridge-2026-12-13_225917.log`):** `mimenu test 9.6-zombies-save: PASS: zombies
+  survive a save/load (loads=1, spawns=15, attacks=15, model=7)`; the horde saved during the test
+  was still in the loaded game and the new ambient peds were male01 and attacked (the `PedSpawned`
+  handler ordered `KillPlayer` in the new world). The §5.4 opcode table of the guide was corrected
+  against `docs/comandos-vc.md`, because it carried the San Andreas opcodes: `SET_PED_DENSITY_MULTIPLIER`
+  is `03DE` (not `01EC`), `FORCE_RANDOM_PED_TYPE` `03DF` (not `03E7`), `CREATE_SWAT_ROPE` `0503`
+  (not `03F2`), plus `03B7`/`03AD` (processing/rubbish), `04F9`/`04FA` (extra colours),
+  `0591`/`04C0`/`04C1` (doors/roadblocks), `0469`/`0327` (random cop/car), `057C` (hurricanes),
+  `054D` (radio event), `031A`/`03AE` (fires/particles), `0523`/`048C` (glass/pickup),
+  `04F8` (set piece) and `03BA`/`042B`/`0339` (clear/occupied area).
 
 **Status (2026-12-13):** 9.0, 9.1 and 9.2 are implemented and **verified in game**
 (`gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including cops,
 `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV. **9.3
 (`Population`) is verified in game** (`gtabridge-2026-12-13_214113.log` and `_220831.log`: empty
 city after a save load and after a mission end), **9.4 spawn events are verified**
-(`mimenu test 9.4-spawn-events: PASS`) and **9.5 `Ped.SetModel` is verified with 9.0-9.2**. **9.6:**
-the *Population* page of `mimenu` and the §5.18 recipe section are in; the zombie-horde save/load
-leg and the remaining documentation items are what closes the phase.
+(`mimenu test 9.4-spawn-events: PASS`) and **9.5 `Ped.SetModel` is verified with 9.0-9.2**. **9.6
+is verified in game** (`gtabridge-2026-12-13_225917.log`: the zombie mode survives a save load,
+the horde persisted and new ambient peds spawned as male01 and attacked) and its documentation
+items are closed, so **Phase 9 is closed**.
 
 **Closure criteria:**
 
-- [ ] `Ped.All()` returns exactly the live pool slots; `ForEach` is allocation-free and `All()` is
-      not called per frame.
+- [x] `Ped.All()` returns exactly the live pool slots; `ForEach` is allocation-free and `All()` is
+      not called per frame (9.1 verified in game, `gtabridge-2026-12-13_115707.log`; the unit tests
+      cover the snapshot and the visitor).
 - [x] Player, ambient, mission, cop, gang and emergency peds are classified correctly in game
       (`mimenu test 9.2-classification: PASS`, `gtabridge-2026-12-13_214113.log`).
-- [ ] Zombies keep the model and the objective after a save/load, and new ambient peds spawn as
-      zombies.
+- [x] Zombies keep the model and the objective after a save/load, and new ambient peds spawn as
+      zombies (`mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1,
+      spawns=15, attacks=15, model=7)`, `gtabridge-2026-12-13_225917.log`).
 - [x] No pedestrian spawns for 5 minutes after `MaxPeds = 0` / `Spawning = false`, including after a
       load and after a mission (`mimenu test 9.3-empty-city-save`/`-mission: PASS`,
       `gtabridge-2026-12-13_214113.log` and `_220831.log`).
-- [ ] No AV, no stale handle, and build/tests/CI/API/i18n green.
+- [x] No AV, no stale handle, and build/tests/CI/API/i18n green (no AV in the Phase 9 logs).
 
 **Risks and limits:** the `AddPed` hook also sees `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` (they go
 through `AddPedInCar`); the model filter must be decided. `SetModel` is safe for peds, not for the

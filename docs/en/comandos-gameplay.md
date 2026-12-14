@@ -414,26 +414,26 @@ separately or `Wait.Until` is used.
 |---|---|---|
 | `GetGroundZFor3DCoord(x, y, z)` | `02CE` | Ground height. |
 | `ClearArea(x, y, z, radius, particles)` | `0395` | Clears a sphere of the world. |
-| `ClearAreaOfCars(...)` / `ClearAreaOfChars(...)` | `03C4` / `03C3` | Clears cars or peds from a box. |
-| `IsAreaOccupied(...)` | `03CA` | Is there anything in the box? |
+| `ClearAreaOfCars(...)` / `ClearAreaOfChars(...)` | `03BA` / `042B` | Clears cars or peds from a box. |
+| `IsAreaOccupied(...)` | `0339` | Is there anything in the box? |
 | `SetCarDensityMultiplier(float)` | `01EB` | Traffic. |
-| `SetPedDensityMultiplier(float)` | `01EC` | Pedestrians. |
-| `SetExtraColors(int, bool)` / `ClearExtraColors(bool)` | `03E0` / `03E1` | Global extra colour. |
-| `SwitchProcessing(bool)` | `03E2` | Freezes AI/physics. |
-| `SwitchRubbish(bool)` | `03E3` | Street rubbish. |
-| `UnlockAllCarDoorsInArea(...)` | `03E4` | Open cars in an area. |
-| `CreateScriptRoadblock(...)` / `ClearAllScriptRoadblocks()` | `03E5` / `03E6` | Police checkpoint. |
-| `ForceRandomPedType(PedType)` | `03E7` | Force the pedestrian type. |
-| `GetRandomCopInArea(...)` | `03E8` | Random cop. |
-| `GetRandomCarOfTypeInArea(...)` | `03E9` | Random car. |
-| `SetAllowHurricanes(bool)` | `03EA` | Hurricanes. |
-| `SetTonightsEvent(ScrollbarMessage)` | `03EB` | Radio event. |
-| `RemoveAllScriptFires()` | `03EC` | Put out script fires. |
-| `RemoveParticleEffectsInArea(...)` | `03ED` | Delete particles. |
-| `HasGlassBeenShatteredNearby(x, y, z)` | `03EE` | Broken glass nearby. |
-| `IsAnyPickupAtCoords(x, y, z)` | `03EF` | Pickup at the point. |
-| `AddSetPiece(...)` | `03F1` | Chase/ambush. |
-| `CreateSwatRope(x, y, z)` | `03F2` | SWAT rope. |
+| `SetPedDensityMultiplier(float)` | `03DE` | Pedestrians. |
+| `SetExtraColors(int, bool)` / `ClearExtraColors(bool)` | `04F9` / `04FA` | Global extra colour. |
+| `SwitchProcessing(bool)` | `03B7` | Freezes AI/physics. |
+| `SwitchRubbish(bool)` | `03AD` | Street rubbish. |
+| `UnlockAllCarDoorsInArea(...)` | `0591` | Open cars in an area. |
+| `CreateScriptRoadblock(...)` / `ClearAllScriptRoadblocks()` | `04C0` / `04C1` | Police checkpoint. |
+| `ForceRandomPedType(PedType)` | `03DF` | Force the pedestrian type. |
+| `GetRandomCopInArea(...)` | `0469` | Random cop. |
+| `GetRandomCarOfTypeInArea(...)` | `0327` | Random car. |
+| `SetAllowHurricanes(bool)` | `057C` | Hurricanes. |
+| `SetTonightsEvent(ScrollbarMessage)` | `054D` | Radio event. |
+| `RemoveAllScriptFires()` | `031A` | Put out script fires. |
+| `RemoveParticleEffectsInArea(...)` | `03AE` | Delete particles. |
+| `HasGlassBeenShatteredNearby(x, y, z)` | `0523` | Broken glass nearby. |
+| `IsAnyPickupAtCoords(x, y, z)` | `048C` | Pickup at the point. |
+| `AddSetPiece(...)` | `04F8` | Chase/ambush. |
+| `CreateSwatRope(x, y, z)` | `0503` | SWAT rope. |
 
 **Curated** (more convenient): `SetWeather`, `SetWeatherNow`, `ReleaseWeather`, `CurrentWeather`,
 `GameTimeMs`, `SetTimeScale`, `SetCarDensity`, `SetPedDensity`, `GroundZ`, `HasLineOfSight`,

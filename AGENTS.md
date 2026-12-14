@@ -37,7 +37,7 @@ and its methods call the binary's functions.
   Ped` collision that makes the typed overload the correct call. 291 tests. Sub-milestones 10.3-10.8
   are planned (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
 
-- **Phase 9 started (2026-12-13).** The easy layer can order an existing entity but cannot
+- **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,
   `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence),
   `Ped.SetModel` and spawn events; **Phase 10** completes the easy layer with world queries,
@@ -76,8 +76,16 @@ and its methods call the binary's functions.
   Random origin=13`), `9.4-spawn-events` (`PedSpawning`/`PedRemoved` observed) and both empty-city
   runs, `9.3-empty-city-save` and `9.3-empty-city-mission` (`empty for 5 min after a save load/mission
   end`, with `AddToPopulation suppressed 9000 times` and no AV). The mission variant raises
-  `MissionStart`/`MissionEnd` through the mission flag instead of launching a mission. Still open in
-  9.6: the zombie-horde save/load pass and the `documentation` items.
+  `MissionStart`/`MissionEnd` through the mission flag instead of launching a mission. **9.6 closed
+  in game on 2026-12-13** (`gtabridge-2026-12-13_225917.log`): `mimenu test 9.6-zombies-save: PASS:
+  zombies survive a save/load (loads=1, spawns=15, attacks=15, model=7)`; the horde saved during the
+  test was still there after the load and the new ambient peds spawned as male01 and attacked. The
+  test protects the player, restores the population and leaves male01 loaded (the plugin keeps it),
+  and `mimenu`'s start-up now pumps the model with a 15 s cap instead of `Streaming.LoadModel`,
+  because a throw there stopped the coroutine (and with it the test queue) for good. The guide's
+  §5.4 opcode table was corrected against `docs/comandos-vc.md`: it carried the San Andreas opcodes
+  (`SET_PED_DENSITY_MULTIPLIER` is `03DE`, `FORCE_RANDOM_PED_TYPE` `03DF`, `CREATE_SWAT_ROPE`
+  `0503`, and the same shift in the rest of the table).
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
   *Restore*, live counts) and logs every action at `INFO`.
 

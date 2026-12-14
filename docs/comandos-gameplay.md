@@ -415,26 +415,26 @@ condición se consulta aparte o se usa `Wait.Until`.
 |---|---|---|
 | `GetGroundZFor3DCoord(x, y, z)` | `02CE` | Altura del suelo. |
 | `ClearArea(x, y, z, radius, particles)` | `0395` | Borra una esfera del mundo. |
-| `ClearAreaOfCars(...)` / `ClearAreaOfChars(...)` | `03C4` / `03C3` | Borra coches o peds de una caja. |
-| `IsAreaOccupied(...)` | `03CA` | ¿Hay algo en la caja? |
+| `ClearAreaOfCars(...)` / `ClearAreaOfChars(...)` | `03BA` / `042B` | Borra coches o peds de una caja. |
+| `IsAreaOccupied(...)` | `0339` | ¿Hay algo en la caja? |
 | `SetCarDensityMultiplier(float)` | `01EB` | Tráfico. |
-| `SetPedDensityMultiplier(float)` | `01EC` | Peatones. |
-| `SetExtraColors(int, bool)` / `ClearExtraColors(bool)` | `03E0` / `03E1` | Color extra global. |
-| `SwitchProcessing(bool)` | `03E2` | Congela IA/física. |
-| `SwitchRubbish(bool)` | `03E3` | Basura de la calle. |
-| `UnlockAllCarDoorsInArea(...)` | `03E4` | Abrir coches en un área. |
-| `CreateScriptRoadblock(...)` / `ClearAllScriptRoadblocks()` | `03E5` / `03E6` | Control policial. |
-| `ForceRandomPedType(PedType)` | `03E7` | Forzar tipo de peatones. |
-| `GetRandomCopInArea(...)` | `03E8` | Policía aleatorio. |
-| `GetRandomCarOfTypeInArea(...)` | `03E9` | Coche aleatorio. |
-| `SetAllowHurricanes(bool)` | `03EA` | Huracanes. |
-| `SetTonightsEvent(ScrollbarMessage)` | `03EB` | Evento de la radio. |
-| `RemoveAllScriptFires()` | `03EC` | Apagar fuegos de script. |
-| `RemoveParticleEffectsInArea(...)` | `03ED` | Borrar partículas. |
-| `HasGlassBeenShatteredNearby(x, y, z)` | `03EE` | Cristal roto cerca. |
-| `IsAnyPickupAtCoords(x, y, z)` | `03EF` | Pickup en el punto. |
-| `AddSetPiece(...)` | `03F1` | Persecución/emboscada. |
-| `CreateSwatRope(x, y, z)` | `03F2` | Cuerda de SWAT. |
+| `SetPedDensityMultiplier(float)` | `03DE` | Peatones. |
+| `SetExtraColors(int, bool)` / `ClearExtraColors(bool)` | `04F9` / `04FA` | Color extra global. |
+| `SwitchProcessing(bool)` | `03B7` | Congela IA/física. |
+| `SwitchRubbish(bool)` | `03AD` | Basura de la calle. |
+| `UnlockAllCarDoorsInArea(...)` | `0591` | Abrir coches en un área. |
+| `CreateScriptRoadblock(...)` / `ClearAllScriptRoadblocks()` | `04C0` / `04C1` | Control policial. |
+| `ForceRandomPedType(PedType)` | `03DF` | Forzar tipo de peatones. |
+| `GetRandomCopInArea(...)` | `0469` | Policía aleatorio. |
+| `GetRandomCarOfTypeInArea(...)` | `0327` | Coche aleatorio. |
+| `SetAllowHurricanes(bool)` | `057C` | Huracanes. |
+| `SetTonightsEvent(ScrollbarMessage)` | `054D` | Evento de la radio. |
+| `RemoveAllScriptFires()` | `031A` | Apagar fuegos de script. |
+| `RemoveParticleEffectsInArea(...)` | `03AE` | Borrar partículas. |
+| `HasGlassBeenShatteredNearby(x, y, z)` | `0523` | Cristal roto cerca. |
+| `IsAnyPickupAtCoords(x, y, z)` | `048C` | Pickup en el punto. |
+| `AddSetPiece(...)` | `04F8` | Persecución/emboscada. |
+| `CreateSwatRope(x, y, z)` | `0503` | Cuerda de SWAT. |
 
 **Curados** (más cómodos): `SetWeather`, `SetWeatherNow`, `ReleaseWeather`, `CurrentWeather`,
 `GameTimeMs`, `SetTimeScale`, `SetCarDensity`, `SetPedDensity`, `GroundZ`, `HasLineOfSight`,

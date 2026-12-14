@@ -16,6 +16,14 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **The `World` section of the guide listed the San Andreas opcodes.** `docs/comandos-gameplay.md`
+  and `docs/en/comandos-gameplay.md` §5.4 had `SET_PED_DENSITY_MULTIPLIER` as `01EC`,
+  `FORCE_RANDOM_PED_TYPE` as `03E7`, `CREATE_SWAT_ROPE` as `03F2` and the same shift in the rest of
+  the table (those are SA ids). Every row was corrected against `docs/comandos-vc.md`: `03DE`,
+  `03DF`, `0503`, `03BA`/`042B`/`0339` (clear/occupied area), `04F9`/`04FA` (extra colours),
+  `03B7`/`03AD` (processing/rubbish), `0591`/`04C0`/`04C1` (doors/roadblocks), `0469`/`0327`
+  (random cop/car), `057C` (hurricanes), `054D` (radio event), `031A`/`03AE` (fires/particles),
+  `0523`/`048C` (glass/pickup) and `04F8` (set piece).
 - **`Population.ForcedType` was invisible: the street looked the same.** The engine applies the
   type to the `CPed` class, not to the model the zone picked, so `Criminal` or `Gang 1` only changed
   behaviour and left ordinary pedestrians on screen (seen in `gtabridge-2026-12-13_143334.log`, a
@@ -115,6 +123,17 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **The zombie mode survives a save/load (9.6, Phase 9 closed).** `Population.ModelOverride`
+  (`male01`), `Population.ApplyPersistent` and the `AddPed`/`AddToPopulation` detours keep working
+  in a loaded game: the peds saved in the file stay, every new ambient ped spawns as `male01` and
+  the `PedSpawned` handler orders `KillPlayer` again. **Verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_225917.log`): `mimenu test 9.6-zombies-save: PASS: zombies survive a
+  save/load (loads=1, spawns=15, attacks=15, model=7)`; the horde saved during the test was still
+  in the loaded game. The test (`mimenu`, outside the repo) protects the player while it runs and
+  restores the protection and the population in `Cleanup()`, and does not release `male01` because
+  the plugin keeps it loaded. `mimenu`'s start-up now pumps `male01` with a 15 s cap instead of
+  `Streaming.LoadModel`: that wait throws on a timeout and the exception ended the whole coroutine,
+  which also stopped the test queue. Phase 9 (9.0-9.6) is closed.
 - **Ped readable state (10.2).** Vice City has no `IS_CHAR_*` opcode for most of the flags the
   `SET_CHAR_*` commands write, so the setters were one-way. `Ped` now reads the native fields
   directly (no opcode, no allocation): `IsFrozen` (`CPhysical::bIsFrozen`), `IsVisible`,

@@ -17,64 +17,22 @@
 
 - SDK **1.4.0** in the tree; last published release **1.0.5** (the 1.4.0 packages are in
   `artifacts/` for the next release).
-- **Phase 9:** 9.0-9.5 verified in game. Only the zombie save/load leg of 9.6 and the 9.6
-  documentation/closure remain (P0 below).
+- **Phase 9 is closed:** 9.0-9.6 verified in game. 9.6 closed on 2026-12-13 with
+  `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
+  attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
 - **Phase 10:** 10.1 (entity model and queries) and 10.2 (ped readable state) verified in game.
   10.3-10.8 are the planned backlog (P1-P3 below).
 - **In-game queue:** the following tests are verified and no longer run:
-  `10.1-entity`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save` and
-  `9.3-empty-city-mission`. `9.6-zombies-save` is not written yet.
+  `10.1-entity`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
+  `9.3-empty-city-mission` and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with **1.1** (P0); after its PASS, do **2.1-2.7** (P1, 10.3). Do not start
-10.4/10.5 before 10.3 is closed; the decisions at the top of section 2 are already approved.
+**Next agent:** start with **1.1** (P1, 10.3). Do not start 10.4/10.5 before 10.3 is closed; the
+decisions at the top of section 1 are already approved.
 
-## 1. P0 - close Phase 9 (9.6)
-
-### 1.1 `9.6-zombies-save` (code not started)
-
-Goal: prove that the zombie mode survives a save/load and that the new ambient peds after the
-load are still zombies that attack.
-
-Where: `mimenu/Menus/GameplayTests.cs` (new `GameplayTest`), `mimenu/Plugin.cs` (counter).
-
-Steps:
-
-1. Save the previous `Population.ModelOverride` (normally `null` after `Population.Reset()`).
-2. Set `Population.ModelOverride = Model.Male01`, call `Streaming.KeepLoaded(Model.Male01)` and
-   wait for `Streaming.HasModelLoaded(Model.Male01)` (30 s timeout -> `SKIP`).
-3. Expose a zombie counter in `Plugin` (`ZombieAttackCount` or equivalent), increment it in
-   `ProcessPendingZombies` after `KillPlayer`, and reset it from the test before the load.
-4. Ask by HUD: *"Zombies active: save and load a game, then drive around"* with a countdown.
-   The load is **manual** because Vice City has no `CGame::LoadGame`/`SaveGame` wrapper (verified
-   in plugin-sdk) and driving the frontend is fragile. This was accepted on 2026-12-13.
-5. Detect the load with `GameEvents.RestartGame`/`InitGame` (the `EmptyCityTest` shows the
-   pattern). After the load wait again for `Streaming.HasModelLoaded(Model.Male01)`; the plugin's
-   `Main` re-requests it, but the test must not assume it is already loaded.
-6. Wait for ambient spawns: at least 1 ped with `Model.Male01`, and the plugin counter must grow
-   (the `PedSpawned` handler ordered `KillPlayer`).
-7. `PASS: zombies survive a save/load (loads=1, spawns=N, attacks=N, model=7)`.
-8. `Cleanup()`: restore the previous `ModelOverride`; do not release `Male01` because the plugin
-   keeps it loaded. Do not leave the player invulnerable or the population suppressed.
-
-Acceptance:
-
-- `mimenu test 9.6-zombies-save: PASS ...` in a log, with `loads=1`, `spawns>=1`, `attacks>=1`
-  and no AV.
-- If the load never happens, `SKIP` with the reason (not `FAIL`); if it loads but the model is not
-  loaded, `FAIL` with the state and investigate `Script.Main`/`RestartGame`.
-- Then update `AGENTS.md` (Phase 9 status), `PLAN.md` §2.9/9.6 and its closure criteria,
-  `TASKS.md` §1, and `CHANGELOG.md` with the log line.
-
-### 1.2 9.6 documentation
-
-- [ ] Fix the §5.4 opcode table of `docs/comandos-gameplay.md` (`03DE`, `03DF`, `0503`, ...)
-      against `docs/comandos-vc.md`.
-- [ ] Close 9.6 only after 1.1 passes; cite the log in `PLAN.md`, `TASKS.md` and `CHANGELOG.md`.
-
-## 2. P1 - 10.3 Vehicles
+## 1. P1 - 10.3 Vehicles
 
 Decisions approved on 2026-12-13, do not reopen:
 
@@ -88,7 +46,7 @@ Decisions approved on 2026-12-13, do not reopen:
 - `Car.SetModel` only if the target has the same `GetVehicleAppearance` and both models are
   loaded; otherwise document it as unsupported.
 
-### 2.1 Occupants and origin
+### 1.1 Occupants and origin
 
 - [ ] `Car.Occupants` (driver + passengers) and `Car.ForEachOccupant` allocation-free.
 - [ ] `Car.OccupantCount` and `Car.IsOccupied`.
@@ -99,7 +57,7 @@ Offsets: driver 0x1A8, passengers 0x1AC (8 pointers), count 0x1CC. `Car.All/ForE
 exist and `World.NearestCar` covers the nearest query; add a `Car.Nearest` convenience only if it
 reads better in the docs.
 
-### 2.2 Type and state
+### 1.2 Type and state
 
 - [ ] `IsBoat`, `IsHeli`, `IsPlane`, `IsBike` through `CVehicle.GetVehicleAppearance` (0x5BAA80;
       values 1-5) and a typed `VehicleAppearance` enum. Remember `maverick` is declared as a car
@@ -108,12 +66,12 @@ reads better in the docs.
       car and a civilian car) or the `CVehicle::IsLawEnforcementVehicle` native.
 - [ ] `IsWrecked` = `Health <= 0` (see the decisions above).
 
-### 2.3 Colors
+### 1.3 Colors
 
 - [ ] Setters for `PrimaryColor`/`SecondaryColor` (0x1A0/0x1A1). `SetColors(int,int)` stays as
       the opcode path (`CHANGE_CAR_COLOUR`, 0x0229).
 
-### 2.4 Actions
+### 1.4 Actions
 
 - [ ] `Burn()` wrapping `ScriptFire.CreateCarFire(Car)` (`START_CAR_FIRE`, 0x0325); return the
       `ScriptFire`.
@@ -123,19 +81,19 @@ reads better in the docs.
 - [ ] `Damage(float)`: subtract from `Health`, clamp at 0, document the visual/explosion limit.
 - [ ] `PlaceOnGround()`: `World.GetGroundZFor3DCoord(x, y, z)` + set Z; document water/air behavior.
 
-### 2.5 Doors
+### 1.5 Doors
 
 - [ ] `IsDoorOpen(CarDoor)` reading `CAutomobile.m_aDoors` (0x2BC, 6 doors, `nState` at +0xA).
 - [ ] `CarDoor` enum (bonnet, boot, front/rear left/right) verified against the binary.
 - [ ] `CloseDoors()` already exists. Do not expose `OpenDoor` unless the `componentId` call is
       tested; document the limitation.
 
-### 2.6 Model (only if verified)
+### 1.6 Model (only if verified)
 
 - [ ] `Car.SetModel` only for the same appearance and with both models loaded; otherwise document
       it as unsupported (a car-to-boat swap can crash).
 
-### 2.7 In-game test `10.3-vehicles`
+### 1.7 In-game test `10.3-vehicles`
 
 - [ ] Create an `admiral`, a police car, a `speeder`, a `maverick`, a `skimmer` and a `pcj600`
       (or the models that load on this install).
@@ -148,7 +106,7 @@ reads better in the docs.
 
 Acceptance: `mimenu test 10.3-vehicles: PASS ...` with the checks above and no AV.
 
-## 3. P1/P2 - 10.4/10.5 Objects and world
+## 2. P1/P2 - 10.4/10.5 Objects and world
 
 Corrections against Vice City's real API (do not promise SA-only members):
 
@@ -166,7 +124,7 @@ Corrections against Vice City's real API (do not promise SA-only members):
       exposes it; otherwise document why not.
 - [ ] In-game test for the new members; docs and status.
 
-## 4. P2 - 10.6 Player, mission and camera
+## 3. P2 - 10.6 Player, mission and camera
 
 Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`, `InCar`,
 `IsOnFoot`; `Camera.Position`, `Fade`, `Shake`, `IsWidescreen`; `Mission.LoadAndLaunch/Finish/Fail`.
@@ -179,7 +137,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 - [ ] `Camera.Mode` (get/set), `Camera.Target` and typed enums; the rest already exists.
 - [ ] In-game test `10.6-player-mission-camera`; docs and status.
 
-## 5. P3 - 10.7 Audio, FX, text and HUD
+## 4. P3 - 10.7 Audio, FX, text and HUD
 
 - [ ] Typed `FrontEndSound` and `Audio.PlayFrontEndSound(FrontEndSound)`; mission audio slots.
       `PlaySfx`, `PlayLoop` and 3D playback already exist.
@@ -191,7 +149,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 - [ ] Typed IDs wherever the game has a table (`FrontEndSound`, `HudObject`, `ExplosionType`, ...).
 - [ ] In-game test `10.7-audio-fx-hud`; docs and status.
 
-## 6. P3 - 10.8 Quality and docs
+## 5. P3 - 10.8 Quality and docs
 
 - [ ] Every new wrapper validates pointers, handles and thread and throws `GameplayException`
       with a fix.
@@ -200,7 +158,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 - [ ] Docs, recipes, API, i18n and a "kitchen sink" demo in `mimenu`.
 - [ ] Close Phase 10 only with the criteria of `PLAN.md` §2.10 and the logs cited.
 
-## 7. P3 - Publication and maintenance
+## 6. P3 - Publication and maintenance
 
 - [ ] Own Discord linked from `README`, the package README and the site.
 - [ ] Reserve the `GTABridge.*` prefix on nuget.org (email to `account@nuget.org`).
@@ -214,7 +172,7 @@ Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`
 
 The English translation is closed in 1.0.5; do not reopen it as a pending task.
 
-## 8. P4 - Loose ends and refactors
+## 7. P4 - Loose ends and refactors
 
 - [ ] `GameVersion` is `internal` and only detects VC; revisit only if a real need appears.
 - [ ] `CPauseMenu` does not exist in plugin-sdk VC; keep the decision documented.
@@ -229,7 +187,7 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 - [ ] Cover the closing AV with the smoke (fixed with `CVehicle.Delete()`, worth a regression
       check).
 
-## 9. Closed phases (summary)
+## 8. Closed phases (summary)
 
 | Block | Closed | Where |
 |---|---|---|
@@ -238,14 +196,15 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 | GTABridge Studio 0.4.0 (P0-P2) | 2026-12-11 | `docs/studio.md` |
 | GTABridge Designer 0.2.6 and UiKit 0.9.5 | 2026-12-11/12 | `tools/Designer/README.md`, `CHANGELOG.md` |
 | Custom pickups | 2026-12-12 | `CHANGELOG.md`, `docs/gameplay-implementacion.md` |
-| Phase 9, 9.0-9.5 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md`; 9.6 is P0 |
+| Phase 9, 9.0-9.6 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md` |
 | Phase 10, 10.1-10.2 | 2026-12-13 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.3-10.8 are P1-P3 |
 
 The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 `9.3-empty-city-save` and `9.3-empty-city-mission` on 2026-12-13
-(`gtabridge-2026-12-13_214113.log` and `_220831.log`).
+(`gtabridge-2026-12-13_214113.log` and `_220831.log`), and `9.6-zombies-save` the same day
+(`gtabridge-2026-12-13_225917.log`).
 
-## 10. Discarded by decision (not tasks)
+## 9. Discarded by decision (not tasks)
 
 - SCM interpreter, transpiler or running third-party `.cs`/`.cleo`.
 - CLEO ABI or dependency on an installed CLEO.
@@ -259,7 +218,7 @@ The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 - GTA III and San Andreas support (frozen).
 - A code editor inside Studio or distribution as a `dotnet tool`.
 
-## 11. Identity, license and credits (closed)
+## 10. Identity, license and credits (closed)
 
 - MIT license in `LICENSE` and in the packages; copyright `(c) 2020 Zeyad A.` and
   `(c) 2026 GTABridge contributors`.
