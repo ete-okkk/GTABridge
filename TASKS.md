@@ -26,8 +26,8 @@
   2026-12-14 with `mimenu test 10.4-objects-world: PASS`
   (`gtabridge-2026-12-14_092603.log`). 10.6 closed the same day with
   `mimenu test 10.6-player-mission-camera: PASS` (`gtabridge-2026-12-14_094600.log`) and 10.7 with
-  `mimenu test 10.7-audio-fx-hud: PASS` (`gtabridge-2026-12-14_101345.log`). 10.8 is the remaining
-  backlog (P3 below).
+  `mimenu test 10.7-audio-fx-hud: PASS` (`gtabridge-2026-12-14_101345.log`). 10.8 is implemented
+  (generation, allocation audit, guards, docs and two in-game tests); its evidence is pending.
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`,
@@ -106,12 +106,28 @@ Verified in game with `mimenu test 10.7-audio-fx-hud: PASS`
 
 ## 4. P3 - 10.8 Quality and docs
 
-- [ ] Every new wrapper validates pointers, handles and thread and throws `GameplayException`
-      with a fix.
-- [ ] Staleness tests across save/load for every entity family.
-- [ ] Allocation audit: query paths within 64 KB/frame; no LINQ or closures in hot paths.
-- [ ] Docs, recipes, API, i18n and a "kitchen sink" demo in `mimenu`.
-- [ ] Close Phase 10 only with the criteria of `PLAN.md` §2.10 and the logs cited.
+**Implemented on 2026-12-14; in-game evidence pending** (`10.8-quality` and
+`10.8-staleness-save` are in the `mimenu` queue).
+
+- [x] Every new wrapper validates pointers, handles and thread and throws `GameplayException`
+      with a fix: the table/argument guards of `Fx.Particle` (0..82), `Fx.MovingParticle` (0..21),
+      `Hud.Flash(HudObject)` (3/4/8), `Audio.PlayFrontEndSound`, `Mission.LoadAndLaunch` (>= 0)
+      and `Text.LoadMissionText` (1..7 chars + `main.scm` table), all validated before the
+      thread/game check. `QualityTests` pins them.
+- [x] Staleness tests across save/load for every entity family: every handle wrapper carries the
+      world generation (`GameplayRuntime.WorldGeneration`/`IsCurrentWorld`), so `Exists` is false
+      after `InitGame`/`RestartGame` even when the engine reused the slot and address.
+      `10.8-staleness-save` checks ped, car, object, pickup, `Entity` and car generator; the
+      pure part is `QualityTests.HandlesFromThePreviousWorldAreStale`.
+- [x] Allocation audit: `World.Nearest*` no longer allocate a closure/delegate; `10.8-quality`
+      measures a full sweep with `GC.GetAllocatedBytesForCurrentThread` against 64 KB/frame
+      (3 warm-up + 20 measured sweeps). No LINQ in the hot paths (`CatalogTypes`/`Zone` only use
+      it in error messages).
+- [x] Docs, recipes, API, i18n and a "kitchen sink" demo in `mimenu`: §5.44 (es/en), the
+      easy-layer section of `recetas-entidades` (es/en), the guide, and `10.8-quality` as the demo
+      (entities, state, world, player/mission/camera, audio/HUD).
+- [ ] Close Phase 10 only with the criteria of `PLAN.md` §2.10 and the logs cited (waiting for
+      `mimenu test 10.8-quality: PASS` and `mimenu test 10.8-staleness-save: PASS`).
 
 ## 5. P3 - Publication and maintenance
 

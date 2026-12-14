@@ -93,6 +93,45 @@ for (int i = 0; i < found; i++)
   <b>Radius</b>: you want the ones near a point (cheaper if the radius is small).
 </div>
 
+<h2>With the easy layer (Phase 10)</h2>
+<p>You do not need to touch <code>CPools</code>: <code>Entity</code> wraps a ped, a car or an
+object, the per-frame queries allocate no arrays when you use <code>ForEach</code>/<code>Nearest*</code>,
+and every handle remembers the world it was created in.</p>
+${Docs.csharp`
+using GTABridge.Gameplay;
+
+// One entity without knowing its family
+Entity entity = Entity.FromPed(Ped.FromHandle(handle));
+if (entity.Exists)
+{
+    Console.WriteLine(entity.Kind + " #" + entity.Handle + " " + entity.Position);
+    entity.Delete();
+}
+
+// Per-frame query without arrays
+Ped nearest = World.NearestPed(Player.Local.Position, 50f);
+Car.ForEach(car => { if (car.Exists) { /* ... */ } return true; });
+
+// After a save load the old handle no longer exists
+Ped resolved;
+if (!entity.Exists && World.TryGetPed(handle, out resolved))
+    Console.WriteLine("new handle " + resolved.Handle);
+`}
+<div class="callout warn">
+  <span class="callout-title">Do not keep handles across saves</span>
+  A load rebuilds the pools and can reuse the same slot and address. The wrappers carry the world
+  generation, so <code>Exists</code> returns <code>false</code> and an action throws
+  <code>GameplayException</code> with the fix; re-resolve the handle with
+  <code>World.TryGet*</code>.
+</div>
+<div class="callout tip">
+  <span class="callout-title">Per-frame budget</span>
+  A complete sweep (the three pools, <code>Count</code>, <code>Nearest*</code>, <code>Random*</code>
+  and the ped/car/object state) is measured in game by <code>10.8-quality</code> against the
+  64 KB/frame gate. Use <code>ForEach</code>, avoid LINQ, and do not call
+  <code>All()</code>/<code>InSphere()</code> every frame: they allocate an array.
+</div>
+
 <h2>The player and their vehicle</h2>
 ${Docs.csharp`
 CVehicle v = Common.FindPlayerVehicle();   // null if on foot

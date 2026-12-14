@@ -1460,6 +1460,44 @@ the model's components. Verified in game on 2026-12-04
   widescreen bars and `Flash(Health/Armor/Radar)`). Audio and text were confirmed by eye and ear
   during the pass.
 
+### 5.44 Layer quality: world generation, allocations and guards
+
+- **Loading a save rebuilds the pools and can reuse the address.** The engine destroys the
+  entities and recreates the ones in the save; a ped's slot and memory address can be the same as
+  before. Comparing the pointer with the pool, which `Ped.Exists`/`Car.Exists` did, is not enough:
+  the old handle would control the new entity. `CGame::ReInitGameObjectVariables` (`RestartGame`)
+  and `CGame::InitialiseGame` (`InitGame`) bump `GameEvents.GameGeneration` **before** raising the
+  event, and every handle wrapper remembers the generation it was built in. `Exists` compares it
+  with `GameplayRuntime.IsCurrentWorld` and returns `false` when it does not match. The wrappers
+  are `Ped`, `Car`, `MapObject`, `Entity`, `Pickup`, `CarGenerator`, `Blip`, `ScriptFire` and
+  `Sound`. `Ensure` throws `GameplayException.Stale`, which already says the fix: **do not keep
+  handles across saves**, re-resolve them with `World.TryGetPed/Car/Object` or `TryFromHandle`.
+  Pure tests (runtime not attached) skip the check, since there is no world to load.
+- **No closures or LINQ in the per-frame queries.** `World.NearestPed/Car/Object` captured
+  `best`/`chosen` in an anonymous delegate, so every call allocated a closure and a delegate. They
+  now scan the pool inline, like `RandomCharInSphere`/`RandomCarInSphere`, and allocate nothing of
+  their own. `ForEach` is still the no-array shape; `All()`/`InSphere()` allocate an array (by
+  design) and are meant for one-off queries.
+- **Allocation audit.** `10.8-quality` measures `GC.GetAllocatedBytesForCurrentThread` over 20
+  complete sweeps (the three `ForEach`, `Count`, `Nearest*`, `Random*InSphere`, the
+  ped/car/object state and `Entity`) after 3 warm-up sweeps, and requires less than 64 KB per
+  sweep, the same gate as the smoke (reference 3176 B/frame with 6 plugins). The result goes to the
+  log; those paths use no LINQ and no `Span<T>`.
+- **Table and argument guards.** The new wrappers validate before calling the native:
+  `Fx.Particle` accepts `tParticleType` 0..82 and `Fx.MovingParticle` `eParticleObjectType` 0..21
+  (crossing the two tables was the first 10.7 bug); `Text.LoadMissionText` requires a 1..7
+  character name and the `main.scm` table; `Mission.LoadAndLaunch` rejects negative indexes;
+  `Hud.Flash(HudObject)` only accepts `Armor=3`, `Health=4` and `Radar=8`; and
+  `Audio.PlayFrontEndSound` only the `FrontEndSound` ids. They are mod errors, so they are
+  validated **before** the thread/game check and the message says what to use.
+- **Tests.** Outside the game, `GTABridge.Tests/QualityTests.cs` pins the tables, the messages and
+  the generation (with `TestSupport.SetGameplayAttached` and a fake generation). In game,
+  `10.8-quality` is the "kitchen sink" demo (entities, state, world, player/mission/camera,
+  audio/HUD), the 8 guards and the audit; `10.8-staleness-save` creates a ped, a car, an object, a
+  pickup, an `Entity` and generator 0 before a manual load and requires **every** old value to be
+  stale afterwards, even when the number is live again (the re-resolve is logged). Result and logs
+  in §6.3.
+
 ---
 ## 6. Validation
 

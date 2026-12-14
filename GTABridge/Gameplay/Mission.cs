@@ -101,6 +101,10 @@ namespace GTABridge.Gameplay
         /// </summary>
         public static void LoadAndLaunch(int index)
         {
+            if (index < 0)
+                throw new GameplayException(
+                    "Mission.LoadAndLaunch: the index is 0-based and cannot be negative.\n" +
+                    "        Use the mission slot from the main.scm table (0 is the first one).");
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.LOAD_AND_LAUNCH_MISSION_INTERNAL, index);
         }

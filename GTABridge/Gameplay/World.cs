@@ -10,6 +10,7 @@ namespace GTABridge.Gameplay
     public readonly partial struct ScriptFire
     {
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>Fire handle returned by the opcode.</summary>
         public readonly int Handle;
@@ -17,16 +18,17 @@ namespace GTABridge.Gameplay
         private ScriptFire(int handle)
         {
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
         /// <summary>
-        /// <c>true</c> while the handle was created by this API. The game exposes whether the
-        /// fire was extinguished, not whether it still exists.
+        /// <c>true</c> while the handle was created by this API in the current world. The game
+        /// exposes whether the fire was extinguished, not whether it still exists.
         /// </summary>
         public bool Exists
         {
-            get { return _bound && Handle >= 0; }
+            get { return _bound && Handle >= 0 && GameplayRuntime.IsCurrentWorld(_generation); }
         }
 
         /// <summary>True after the fire went out by itself.</summary>
@@ -534,8 +536,8 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Nearest live ped to <paramref name="position"/> within <paramref name="maxDistance"/>,
-        /// or an invalid handle. <paramref name="predicate"/> filters while scanning. It uses
-        /// <see cref="Ped.ForEach"/>, so it does not allocate an array.
+        /// or an invalid handle. <paramref name="predicate"/> filters while scanning. It scans
+        /// the pool in place: no array and no closure of its own.
         /// </summary>
         public static Ped NearestPed(CVector position, float maxDistance,
             Func<Ped, bool> predicate = null)
@@ -544,23 +546,35 @@ namespace GTABridge.Gameplay
             if (maxDistance <= 0f)
                 return default(Ped);
 
+            CPool pool = CPools.PedPool;
+            if (pool == null)
+                return default(Ped);
+
             float best = maxDistance * maxDistance;
             CPed chosen = null;
-            Ped.ForEach(delegate(Ped ped)
+            for (int i = 0; i < pool.m_nSize; i++)
             {
-                if (predicate != null && !predicate(ped))
-                    return true;
-                if (!ped.Exists)
-                    return true;
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
 
-                float distance = DistanceSquared(ped.Raw.Placement.pos, position);
+                CPed raw = new CPed(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                Ped ped = Ped.From(raw);
+                if (!ped.Exists)
+                    continue;
+                if (predicate != null && !predicate(ped))
+                    continue;
+
+                float distance = DistanceSquared(raw.Placement.pos, position);
                 if (distance > best)
-                    return true;
+                    continue;
 
                 best = distance;
-                chosen = ped.Raw;
-                return true;
-            });
+                chosen = raw;
+            }
 
             return chosen == null ? default(Ped) : Ped.From(chosen);
         }
@@ -573,23 +587,35 @@ namespace GTABridge.Gameplay
             if (maxDistance <= 0f)
                 return default(Car);
 
+            CPool pool = CPools.VehiclePool;
+            if (pool == null)
+                return default(Car);
+
             float best = maxDistance * maxDistance;
             CVehicle chosen = null;
-            Car.ForEach(delegate(Car car)
+            for (int i = 0; i < pool.m_nSize; i++)
             {
-                if (predicate != null && !predicate(car))
-                    return true;
-                if (!car.Exists)
-                    return true;
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
 
-                float distance = DistanceSquared(car.Raw.Placement.pos, position);
+                CVehicle raw = new CVehicle(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                Car car = Car.From(raw);
+                if (!car.Exists)
+                    continue;
+                if (predicate != null && !predicate(car))
+                    continue;
+
+                float distance = DistanceSquared(raw.Placement.pos, position);
                 if (distance > best)
-                    return true;
+                    continue;
 
                 best = distance;
-                chosen = car.Raw;
-                return true;
-            });
+                chosen = raw;
+            }
 
             return chosen == null ? default(Car) : Car.From(chosen);
         }
@@ -602,23 +628,35 @@ namespace GTABridge.Gameplay
             if (maxDistance <= 0f)
                 return default(MapObject);
 
+            CPool pool = CPools.ObjectPool;
+            if (pool == null)
+                return default(MapObject);
+
             float best = maxDistance * maxDistance;
             CObject chosen = null;
-            MapObject.ForEach(delegate(MapObject mapObject)
+            for (int i = 0; i < pool.m_nSize; i++)
             {
-                if (predicate != null && !predicate(mapObject))
-                    return true;
-                if (!mapObject.Exists)
-                    return true;
+                IntPtr pointer = pool.GetAt(i);
+                if (pointer == IntPtr.Zero)
+                    continue;
 
-                float distance = DistanceSquared(mapObject.Raw.Placement.pos, position);
+                CObject raw = new CObject(pointer);
+                if (!raw.IsValid)
+                    continue;
+
+                MapObject mapObject = MapObject.From(raw);
+                if (!mapObject.Exists)
+                    continue;
+                if (predicate != null && !predicate(mapObject))
+                    continue;
+
+                float distance = DistanceSquared(raw.Placement.pos, position);
                 if (distance > best)
-                    return true;
+                    continue;
 
                 best = distance;
-                chosen = mapObject.Raw;
-                return true;
-            });
+                chosen = raw;
+            }
 
             return chosen == null ? default(MapObject) : MapObject.From(chosen);
         }

@@ -1037,7 +1037,7 @@
    "summary": "Script sounds. The sound ids are the ones from the game's audio table ( ScriptSound ); this layer keeps them as an so a mod can also use a documented raw id from the SCM reference.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Audio.cs",
-   "line": 80,
+   "line": 82,
    "members": [
     {
      "kind": "method",
@@ -2346,7 +2346,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while the game still has the blip in use.",
+     "summary": "True while the game still has the blip in use in the current world.",
      "valueDoc": "",
      "note": ""
     },
@@ -7203,7 +7203,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while the vehicle still exists in the pool.",
+     "summary": "True while the vehicle still exists in the pool and belongs to the current world: a save load rebuilds the pool, so an old handle that points at a reused slot reports false instead of controlling another car.",
      "valueDoc": "",
      "note": ""
     },
@@ -10113,7 +10113,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while this handle came from the game (created or wrapped).",
+     "summary": "True while this handle came from the game and belongs to the current world.",
      "valueDoc": "",
      "note": ""
     },
@@ -81379,7 +81379,7 @@
      ],
      "sig": "public bool Equals(Entity other)",
      "isStatic": false,
-     "summary": "True when both values point at the same kind and handle.",
+     "summary": "True when both values point at the same kind and handle in the same world.",
      "returnsDoc": "",
      "note": ""
     },
@@ -81410,7 +81410,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while the entity still exists in its pool.",
+     "summary": "True while the entity still exists in its pool and belongs to the current world. After a save load every value built before it reports false , even when the engine reused the same pool slot and address.",
      "valueDoc": "",
      "note": ""
     },
@@ -83573,7 +83573,7 @@
    "summary": "Front-end (menu) sound ids from the audio manager's eSound table. They are not SCM opcodes: calls cDMAudio::PlayFrontEndSound (0x5F9960), the same path the game's own menus use. The values were read from the reversed VC 1.0 source ( src/audio/soundlist.h ) and are pinned by the unit tests.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Audio.cs",
-   "line": 51,
+   "line": 53,
    "members": [],
    "enumValues": [
     {
@@ -122529,7 +122529,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while the object still exists in the pool.",
+     "summary": "True while the object still exists in the pool and belongs to the current world: a save load rebuilds the pool, so a handle from before the load reports false even if the engine reused its slot and address.",
      "valueDoc": "",
      "note": ""
     },
@@ -135735,7 +135735,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while the ped still exists in the world. It checks the pointer and the pool, so a handle saved across a save/load does not crash later.",
+     "summary": "True while the ped still exists in the world. It checks the world generation, the pointer and the pool, so a handle saved across a save/load does not crash later and a reloaded slot that reused the same address is still rejected.",
      "valueDoc": "",
      "note": ""
     },
@@ -143857,7 +143857,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "true while the handle was created by this API. Use for the game's own answer.",
+     "summary": "true while the handle was created by this API in the current world. Use for the game's own answer.",
      "valueDoc": "",
      "note": ""
     },
@@ -161169,7 +161169,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "true while the handle was created by this API. The game exposes whether the fire was extinguished, not whether it still exists.",
+     "summary": "true while the handle was created by this API in the current world. The game exposes whether the fire was extinguished, not whether it still exists.",
      "valueDoc": "",
      "note": ""
     },
@@ -163165,7 +163165,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while this API created the sound.",
+     "summary": "True while this API created the sound in the current world.",
      "valueDoc": "",
      "note": ""
     },
@@ -175270,7 +175270,7 @@
      ],
      "sig": "public static Ped NearestPed(CVector position, float maxDistance,             Func<Ped, bool> predicate = null)",
      "isStatic": true,
-     "summary": "Nearest live ped to within , or an invalid handle. filters while scanning. It uses , so it does not allocate an array.",
+     "summary": "Nearest live ped to within , or an invalid handle. filters while scanning. It scans the pool in place: no array and no closure of its own.",
      "returnsDoc": "",
      "note": ""
     },

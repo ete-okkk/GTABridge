@@ -49,6 +49,7 @@ namespace GTABridge.Gameplay
 
         private readonly bool _bound;
         private readonly uint _createdFrame;
+        private readonly int _generation;
 
         /// <summary>
         /// Slot in <c>CRadar::ms_RadarTrace</c> (the low 16 bits of the game handle). Use it to
@@ -69,15 +70,17 @@ namespace GTABridge.Gameplay
             Handle = handle;
             Index = handle & 0xFFFF;
             _createdFrame = CTimer.FrameCounter;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
-        /// <summary>True while the game still has the blip in use.</summary>
+        /// <summary>True while the game still has the blip in use in the current world.</summary>
         public bool Exists
         {
             get
             {
-                if (!_bound || Index < 0 || Index >= RadarTraceCount)
+                if (!_bound || !GameplayRuntime.IsCurrentWorld(_generation) ||
+                    Index < 0 || Index >= RadarTraceCount)
                     return false;
 
                 if (CTimer.FrameCounter <= _createdFrame + 1)
@@ -259,7 +262,8 @@ namespace GTABridge.Gameplay
             return handle <= 0 ? default(Blip) : new Blip(handle);
         }
 
-        public bool Equals(Blip other) => _bound == other._bound && Handle == other.Handle;
+        public bool Equals(Blip other) =>
+            _bound == other._bound && _generation == other._generation && Handle == other.Handle;
 
         public override bool Equals(object obj) => obj is Blip other && Equals(other);
 

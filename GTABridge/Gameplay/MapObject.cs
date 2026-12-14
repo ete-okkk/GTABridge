@@ -16,6 +16,7 @@ namespace GTABridge.Gameplay
     public readonly partial struct MapObject : IEquatable<MapObject>
     {
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>The raw <c>CObject</c> wrapper, or <c>null</c> when the handle is stale.</summary>
         public readonly CObject Raw;
@@ -27,6 +28,7 @@ namespace GTABridge.Gameplay
         {
             Raw = raw;
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
@@ -36,12 +38,16 @@ namespace GTABridge.Gameplay
             get { return _bound; }
         }
 
-        /// <summary>True while the object still exists in the pool.</summary>
+        /// <summary>
+        /// True while the object still exists in the pool and belongs to the current world: a
+        /// save load rebuilds the pool, so a handle from before the load reports <c>false</c>
+        /// even if the engine reused its slot and address.
+        /// </summary>
         public bool Exists
         {
             get
             {
-                if (!_bound)
+                if (!_bound || !GameplayRuntime.IsCurrentWorld(_generation))
                     return false;
 
                 CPool pool = CPools.ObjectPool;
@@ -469,7 +475,7 @@ namespace GTABridge.Gameplay
 
         public bool Equals(MapObject other)
         {
-            if (_bound != other._bound)
+            if (_bound != other._bound || _generation != other._generation)
                 return false;
             if (Handle >= 0 && other.Handle >= 0)
                 return Handle == other.Handle;

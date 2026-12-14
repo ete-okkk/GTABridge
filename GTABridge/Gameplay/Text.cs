@@ -105,6 +105,11 @@ namespace GTABridge.Gameplay
         /// </summary>
         public static void LoadMissionText(string tableName)
         {
+            if (string.IsNullOrEmpty(tableName) || tableName.Length > 7)
+                throw new GameplayException(
+                    "Text.LoadMissionText: the table name must be 1..7 characters (a SCM " +
+                    "string).\n" +
+                    "        Use the name declared by the main.scm header, e.g. \"MAIN\".");
             GameplayRuntime.EnsureGameThread();
             if (!GameplayRuntime.IsAttached)
             {

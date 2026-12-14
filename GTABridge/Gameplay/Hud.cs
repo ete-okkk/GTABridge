@@ -105,6 +105,12 @@ namespace GTABridge.Gameplay
         /// <summary>Flashes a HUD element with the typed <see cref="HudObject"/>.</summary>
         public static void Flash(HudObject hudObject)
         {
+            if (hudObject != HudObject.Armor && hudObject != HudObject.Health &&
+                hudObject != HudObject.Radar)
+                throw new GameplayException(
+                    "Hud.Flash: " + (int)hudObject + " is not a HUD object of VC.\n" +
+                    "        Use HudObject.Armor (3), Health (4) or Radar (8); other HUD " +
+                    "elements have no flash in this game.");
             Flash((int)hudObject);
         }
 

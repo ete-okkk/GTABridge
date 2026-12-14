@@ -16,6 +16,17 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **A handle from before a save load could control the reloaded entity.** `Ped.Exists`/`Car.Exists`
+  compared the raw pointer with the pool slot, but loading a save destroys and recreates the
+  entities: the engine can reuse the same slot and address, so the old handle silently pointed at a
+  different ped/car/object. Every handle wrapper now stores the `GameEvents.GameGeneration` it was
+  built in (`InitGame` and `RestartGame` bump it before raising the event) and `Exists` is false in
+  the new world; `Ensure` reports `GameplayException.Stale` and the fix (re-resolve with
+  `World.TryGet*`). The wrappers are `Ped`, `Car`, `MapObject`, `Entity`, `Pickup`, `CarGenerator`,
+  `Blip`, `ScriptFire` and `Sound`. Pure tests (runtime not attached) skip the check.
+- **`World.NearestPed/Car/Object` allocated a closure on every call.** The anonymous delegate
+  captured `best`/`chosen`, so a per-frame "nearest" query created garbage; they now scan the pool
+  inline like `Random*InSphere`, with no closure or LINQ.
 - **`Fx.Particle` indexed the wrong particle table, and `LOAD_MISSION_TEXT` can hang.** In the
   unreleased 10.7 work the typed overload took `ParticleObject` (`eParticleObjectType`, the table
   of `ADD_MOVING_PARTICLE_EFFECT`) while `CREATE_SINGLE_PARTICLE` indexes `tParticleType`; it now
@@ -136,6 +147,17 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Quality pass (10.8): world generation, allocation audit and guards.** The handle generation
+  above; `Fx.Particle` (0..82) and `Fx.MovingParticle` (0..21) reject values outside their tables
+  with a `GameplayException` that names the enum; `Hud.Flash(HudObject)` only accepts
+  `Armor=3`/`Health=4`/`Radar=8`; `Audio.PlayFrontEndSound` only the `FrontEndSound` ids;
+  `Mission.LoadAndLaunch` rejects negative indexes; and `Text.LoadMissionText` requires a 1..7
+  character name before the `main.scm` table check. They validate before the thread/game check.
+  `GTABridge.Tests/QualityTests.cs` adds 8 tests (330 total). The in-game evidence is
+  `10.8-quality` (kitchen-sink demo, the 8 guards and a full query sweep measured with
+  `GC.GetAllocatedBytesForCurrentThread` against 64 KB/frame, 3 warm-up + 20 sweeps) and
+  `10.8-staleness-save` (ped, car, object, pickup, `Entity` and car generator stale after a load),
+  both in the `mimenu` queue.
 - **Audio, FX, text and HUD state (10.7).** `FrontEndSound` + `Audio.PlayFrontEndSound`: VC has no
   `PLAY_FRONTEND_SOUND` opcode, so the layer calls `cDMAudio::PlayFrontEndSound` (0x5F9960, the menu
   path) with the `eSound` ids `MenuStarting=169`, radio `176/177`, `Hud=179`,

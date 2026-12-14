@@ -51,6 +51,7 @@ namespace GTABridge.Gameplay
     public readonly struct Entity : IEquatable<Entity>
     {
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>Family of the entity.</summary>
         public readonly EntityKind Kind;
@@ -62,6 +63,7 @@ namespace GTABridge.Gameplay
         {
             Kind = kind;
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
@@ -71,11 +73,24 @@ namespace GTABridge.Gameplay
             get { return _bound && Kind != EntityKind.None && Handle >= 0; }
         }
 
-        /// <summary>True while the entity still exists in its pool.</summary>
+        /// <summary>True while this value belongs to the world the game is running now.</summary>
+        private bool InWorld
+        {
+            get { return _bound && GameplayRuntime.IsCurrentWorld(_generation); }
+        }
+
+        /// <summary>
+        /// True while the entity still exists in its pool <b>and</b> belongs to the current
+        /// world. After a save load every value built before it reports <c>false</c>, even when
+        /// the engine reused the same pool slot and address.
+        /// </summary>
         public bool Exists
         {
             get
             {
+                if (!InWorld)
+                    return false;
+
                 switch (Kind)
                 {
                     case EntityKind.Ped: return AsPed().Exists;
@@ -91,6 +106,9 @@ namespace GTABridge.Gameplay
         {
             get
             {
+                if (!InWorld)
+                    return default(CVector);
+
                 switch (Kind)
                 {
                     case EntityKind.Ped: return AsPed().Position;
@@ -127,6 +145,9 @@ namespace GTABridge.Gameplay
         {
             get
             {
+                if (!InWorld)
+                    return default(Model);
+
                 switch (Kind)
                 {
                     case EntityKind.Ped: return AsPed().Model;
@@ -142,6 +163,9 @@ namespace GTABridge.Gameplay
         {
             get
             {
+                if (!InWorld)
+                    return 0f;
+
                 switch (Kind)
                 {
                     case EntityKind.Ped: return AsPed().Heading;
@@ -175,6 +199,9 @@ namespace GTABridge.Gameplay
         {
             get
             {
+                if (!InWorld)
+                    return false;
+
                 switch (Kind)
                 {
                     case EntityKind.Ped: return AsPed().IsOnScreen;
@@ -188,6 +215,9 @@ namespace GTABridge.Gameplay
         /// <summary>Deletes the entity through the matching opcode. A stale handle is a no-op.</summary>
         public void Delete()
         {
+            if (!InWorld)
+                return;
+
             switch (Kind)
             {
                 case EntityKind.Ped: AsPed().Delete(); return;
@@ -241,16 +271,23 @@ namespace GTABridge.Gameplay
                 throw new GameplayException(
                     "Entity: this value is not bound to an entity.\n" +
                     "        Build it with Entity.FromPed/FromCar/FromObject.");
+            if (!GameplayRuntime.IsCurrentWorld(_generation))
+                throw new GameplayException(
+                    "Entity: this value belongs to a world that no longer exists (a save was " +
+                    "loaded or a new game started).\n" +
+                    "        Re-resolve it with World.TryGetPed/TryGetCar/TryGetObject; do not " +
+                    "keep entity values across saves.");
             if (Kind != kind)
                 throw new GameplayException(
                     "Entity: this is a " + Kind + ", not a " + kind + ".\n" +
                     "        Check Entity.Kind before calling As" + kind + ".");
         }
 
-        /// <summary>True when both values point at the same kind and handle.</summary>
+        /// <summary>True when both values point at the same kind and handle in the same world.</summary>
         public bool Equals(Entity other)
         {
-            return _bound == other._bound && Kind == other.Kind && Handle == other.Handle;
+            return _bound == other._bound && _generation == other._generation &&
+                Kind == other.Kind && Handle == other.Handle;
         }
 
         public override bool Equals(object obj)

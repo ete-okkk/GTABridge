@@ -73,6 +73,7 @@ namespace GTABridge.Gameplay
     {
         private const byte PlayerFriendFlag = 0x10; // bfFlagsK @ 0x156 bit 4 (bScriptPedIsPlayerAlly)
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>The raw <c>CPed</c> wrapper, or <c>null</c> when the handle is stale.</summary>
         public readonly CPed Raw;
@@ -84,6 +85,7 @@ namespace GTABridge.Gameplay
         {
             Raw = raw;
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
@@ -94,14 +96,15 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// True while the ped still exists in the world. It checks the pointer <b>and</b> the
-        /// pool, so a handle saved across a save/load does not crash later.
+        /// True while the ped still exists in the world. It checks the world generation, the
+        /// pointer <b>and</b> the pool, so a handle saved across a save/load does not crash
+        /// later <b>and</b> a reloaded slot that reused the same address is still rejected.
         /// </summary>
         public bool Exists
         {
             get
             {
-                if (!_bound)
+                if (!_bound || !GameplayRuntime.IsCurrentWorld(_generation))
                     return false;
 
                 CPool pool = CPools.PedPool;
@@ -1423,7 +1426,7 @@ namespace GTABridge.Gameplay
 
         public bool Equals(Ped other)
         {
-            if (_bound != other._bound)
+            if (_bound != other._bound || _generation != other._generation)
                 return false;
             if (Handle >= 0 && other.Handle >= 0)
                 return Handle == other.Handle;

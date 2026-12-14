@@ -22,6 +22,7 @@ namespace GTABridge.Gameplay
     public readonly partial struct CarGenerator : IEquatable<CarGenerator>
     {
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>Index returned by the game.</summary>
         public readonly int Handle;
@@ -29,13 +30,14 @@ namespace GTABridge.Gameplay
         private CarGenerator(int handle)
         {
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
-        /// <summary>True while this handle came from the game (created or wrapped).</summary>
+        /// <summary>True while this handle came from the game and belongs to the current world.</summary>
         public bool Exists
         {
-            get { return _bound && Handle >= 0; }
+            get { return _bound && Handle >= 0 && GameplayRuntime.IsCurrentWorld(_generation); }
         }
 
         /// <summary>
@@ -164,7 +166,8 @@ namespace GTABridge.Gameplay
                 throw GameplayException.Stale("car generator", action);
         }
 
-        public bool Equals(CarGenerator other) => _bound == other._bound && Handle == other.Handle;
+        public bool Equals(CarGenerator other) =>
+            _bound == other._bound && _generation == other._generation && Handle == other.Handle;
 
         public override bool Equals(object obj) => obj is CarGenerator other && Equals(other);
 

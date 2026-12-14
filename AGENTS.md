@@ -93,8 +93,17 @@ and its methods call the binary's functions.
   (`gtabridge-2026-12-14_101345.log`, `mimenu test 10.7-audio-fx-hud: PASS`): script sound and
   loop (`Sound(257)`), the four menu beeps, the mission slots, `M_PASS`/`HELP1`, the grenade and
   mine explosions (protected player, health 100), `ParticleType.Smoke`, `PavementSteam`, the
-  coronas/gun flash and the HUD timers/counters/radar. 322 tests. **10.8 remains** (`PLAN.md`
-  §2.10, prioritized backlog in `TASKS.md`).
+  coronas/gun flash and the HUD timers/counters/radar. 322 tests. **10.8, quality and docs,
+  implemented (in-game evidence pending):** every handle wrapper (`Ped`, `Car`, `MapObject`,
+  `Entity`, `Pickup`, `CarGenerator`, `Blip`, `ScriptFire`, `Sound`) stores the
+  `GameEvents.GameGeneration` it was built in, so `Exists` is false after `InitGame`/`RestartGame`
+  even when the engine reused the slot and address; `World.Nearest*` no longer allocate a
+  closure/delegate; `Fx.Particle` (0..82), `Fx.MovingParticle` (0..21), `Hud.Flash(HudObject)`,
+  `Audio.PlayFrontEndSound`, `Mission.LoadAndLaunch` and `Text.LoadMissionText` are guarded with a
+  `GameplayException` and a fix. Docs §5.44, the easy-layer recipe and 8 `QualityTests` (330
+  tests). The in-game evidence is `10.8-quality` (kitchen-sink demo, 8 guards and the
+  64 KB/frame allocation sweep) and `10.8-staleness-save` (ped/car/object/pickup/Entity/car
+  generator stale after a load).
 
 - **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

@@ -861,9 +861,15 @@ are the documented exception.
   (`gtabridge-2026-12-14_100140.log`) hung in `CText::LoadMissionText("MAIN")`: that opcode only
   accepts a table declared by the loaded `main.scm` and can spin forever otherwise, so the test no
   longer calls it blindly.
-- **10.8 - quality and docs.** Allocation audit and tests, staleness tests over save/load,
-  `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
-  demo in `mimenu`.
+- **10.8 - quality and docs.** World-generation stamp on every handle wrapper (`Ped`, `Car`,
+  `MapObject`, `Entity`, `Pickup`, `CarGenerator`, `Blip`, `ScriptFire` and `Sound`) so a handle
+  from a loaded save is stale even when the pool slot and address were reused; the
+  `World.Nearest*` closures removed from the per-frame paths; `Fx.Particle`/`MovingParticle`,
+  `Hud.Flash`, `Audio.PlayFrontEndSound`, `Mission.LoadAndLaunch` and `Text.LoadMissionText`
+  guarded with a `GameplayException` and a fix; the docs and recipes updated. In game,
+  `10.8-quality` is the "kitchen sink" demo plus the 64 KB/frame allocation audit and the guards,
+  and `10.8-staleness-save` loads a save with a ped, a car, an object, a pickup, an `Entity` and
+  car generator 0 alive and rejects every old value. **In-game evidence pending**.
 
 **Status (2026-12-14):** **10.1 is verified in game** (`gtabridge-2026-12-13_220831.log`:
 `mimenu test 10.1-entity: PASS`, entity model and all queries). **10.2 is verified in game**

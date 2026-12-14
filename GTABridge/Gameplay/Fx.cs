@@ -168,11 +168,23 @@ namespace GTABridge.Gameplay
         public static void Particle(int particleType, CVector position, CVector strength,
             float scale)
         {
+            if (particleType < 0 || particleType > MaxParticleType)
+                throw new GameplayException(
+                    "Fx.Particle: particle type " + particleType + " is outside the tParticleType " +
+                    "table (0.." + MaxParticleType + ").\n" +
+                    "        Use the ParticleType enum. ParticleObject is a different table " +
+                    "(MovingParticle).");
             GameplayRuntime.EnsureGameThread();
             ScriptCall.Call(ScriptCommands.CREATE_SINGLE_PARTICLE, particleType,
                 position.X, position.Y, position.Z,
                 strength.X, strength.Y, strength.Z, scale);
         }
+
+        /// <summary>Last valid value of the <c>tParticleType</c> table (HeathazeInDist).</summary>
+        private const int MaxParticleType = 82;
+
+        /// <summary>Last valid value of the <c>eParticleObjectType</c> table.</summary>
+        private const int MaxParticleObject = 21;
 
         /// <summary>
         /// Creates a single particle with the typed <see cref="ParticleType"/> table. This is the
@@ -192,8 +204,16 @@ namespace GTABridge.Gameplay
         public static void MovingParticle(ParticleObject particle, CVector position,
             CVector strength, float scale, int red, int green, int blue, int durationMs)
         {
+            int id = (int)particle;
+            if (id < 0 || id > MaxParticleObject)
+                throw new GameplayException(
+                    "Fx.MovingParticle: particle object " + id + " is outside the " +
+                    "eParticleObjectType table (0.." + MaxParticleObject + ").\n" +
+                    "        Use the ParticleObject enum. ParticleType is a different table " +
+                    "(Fx.Particle).");
+
             GameplayRuntime.EnsureGameThread();
-            ScriptCall.Call(ScriptCommands.ADD_MOVING_PARTICLE_EFFECT, (int)particle,
+            ScriptCall.Call(ScriptCommands.ADD_MOVING_PARTICLE_EFFECT, id,
                 position.X, position.Y, position.Z,
                 strength.X, strength.Y, strength.Z, scale, red, green, blue, durationMs);
         }

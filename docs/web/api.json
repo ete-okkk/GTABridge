@@ -1037,7 +1037,7 @@
    "summary": "Script sounds. The sound ids are the ones from the game's audio table ( ScriptSound ); this layer keeps them as an so a mod can also use a documented raw id from the SCM reference.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Audio.cs",
-   "line": 80,
+   "line": 82,
    "members": [
     {
      "kind": "method",
@@ -81379,7 +81379,7 @@
      ],
      "sig": "public bool Equals(Entity other)",
      "isStatic": false,
-     "summary": "True when both values point at the same kind and handle.",
+     "summary": "True when both values point at the same kind and handle in the same world.",
      "returnsDoc": "",
      "note": ""
     },
@@ -81410,7 +81410,7 @@
      "accessors": "get;",
      "sig": "public bool Exists { get; }",
      "isStatic": false,
-     "summary": "True while the entity still exists in its pool.",
+     "summary": "True while the entity still exists in its pool and belongs to the current world. After a save load every value built before it reports false , even when the engine reused the same pool slot and address.",
      "valueDoc": "",
      "note": ""
     },
@@ -83573,7 +83573,7 @@
    "summary": "Front-end (menu) sound ids from the audio manager's eSound table. They are not SCM opcodes: calls cDMAudio::PlayFrontEndSound (0x5F9960), the same path the game's own menus use. The values were read from the reversed VC 1.0 source ( src/audio/soundlist.h ) and are pinned by the unit tests.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Audio.cs",
-   "line": 51,
+   "line": 53,
    "members": [],
    "enumValues": [
     {
@@ -175270,7 +175270,7 @@
      ],
      "sig": "public static Ped NearestPed(CVector position, float maxDistance,             Func<Ped, bool> predicate = null)",
      "isStatic": true,
-     "summary": "Nearest live ped to within , or an invalid handle. filters while scanning. It uses , so it does not allocate an array.",
+     "summary": "Nearest live ped to within , or an invalid handle. filters while scanning. It scans the pool in place: no array and no closure of its own.",
      "returnsDoc": "",
      "note": ""
     },

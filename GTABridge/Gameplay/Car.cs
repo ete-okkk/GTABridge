@@ -25,6 +25,7 @@ namespace GTABridge.Gameplay
     public readonly partial struct Car : IEquatable<Car>
     {
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>The raw <c>CVehicle</c> wrapper, or <c>null</c> when the handle is stale.</summary>
         public readonly CVehicle Raw;
@@ -36,6 +37,7 @@ namespace GTABridge.Gameplay
         {
             Raw = raw;
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
@@ -45,12 +47,16 @@ namespace GTABridge.Gameplay
             get { return _bound; }
         }
 
-        /// <summary>True while the vehicle still exists in the pool.</summary>
+        /// <summary>
+        /// True while the vehicle still exists in the pool and belongs to the current world: a
+        /// save load rebuilds the pool, so an old handle that points at a reused slot reports
+        /// <c>false</c> instead of controlling another car.
+        /// </summary>
         public bool Exists
         {
             get
             {
-                if (!_bound)
+                if (!_bound || !GameplayRuntime.IsCurrentWorld(_generation))
                     return false;
 
                 CPool pool = CPools.VehiclePool;
@@ -919,7 +925,7 @@ namespace GTABridge.Gameplay
 
         public bool Equals(Car other)
         {
-            if (_bound != other._bound)
+            if (_bound != other._bound || _generation != other._generation)
                 return false;
             if (Handle >= 0 && other.Handle >= 0)
                 return Handle == other.Handle;

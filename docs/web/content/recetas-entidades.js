@@ -92,6 +92,45 @@ for (int i = 0; i < found; i++)
   <b>Radio</b>: quieres las cercanas a un punto (más barato si el radio es pequeño).
 </div>
 
+<h2>Con la capa fácil (Phase 10)</h2>
+<p>No hace falta tocar <code>CPools</code>: <code>Entity</code> envuelve un ped, un coche o un
+objeto, las consultas por frame no reservan arrays si usas <code>ForEach</code>/<code>Nearest*</code>,
+y cada handle recuerda el mundo en que se creó.</p>
+${Docs.csharp`
+using GTABridge.Gameplay;
+
+// Una entidad sin saber la familia
+Entity entity = Entity.FromPed(Ped.FromHandle(handle));
+if (entity.Exists)
+{
+    Console.WriteLine(entity.Kind + " #" + entity.Handle + " " + entity.Position);
+    entity.Delete();
+}
+
+// Consulta por frame sin arrays
+Ped nearest = World.NearestPed(Player.Local.Position, 50f);
+Car.ForEach(car => { if (car.Exists) { /* ... */ } return true; });
+
+// Tras cargar partida, el handle viejo ya no existe
+Ped resolved;
+if (!entity.Exists && World.TryGetPed(handle, out resolved))
+    Console.WriteLine("nuevo handle " + resolved.Handle);
+`}
+<div class="callout warn">
+  <span class="callout-title">No guardes handles entre partidas</span>
+  Una carga reconstruye los pools y puede reutilizar el mismo slot y la misma dirección. Los
+  wrappers llevan la generación del mundo, así que <code>Exists</code> devuelve <code>false</code>
+  y una acción lanza <code>GameplayException</code> con la solución; vuelve a resolver el handle
+  con <code>World.TryGet*</code>.
+</div>
+<div class="callout tip">
+  <span class="callout-title">Presupuesto por frame</span>
+  Una pasada completa (los tres pools, <code>Count</code>, <code>Nearest*</code>,
+  <code>Random*</code> y el estado del ped/coche/objeto) se mide en partida en
+  <code>10.8-quality</code> contra el tope de 64 KB/frame. Usa <code>ForEach</code>, evita LINQ y
+  no llames a <code>All()</code>/<code>InSphere()</code> cada frame: reservan un array.
+</div>
+
 <h2>Jugador y su vehículo</h2>
 ${Docs.csharp`
 CVehicle v = Common.FindPlayerVehicle();   // null si va a pie

@@ -8,6 +8,7 @@ namespace GTABridge.Gameplay
     public readonly struct Sound
     {
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>Sound handle returned by the opcode.</summary>
         public readonly int Handle;
@@ -15,13 +16,14 @@ namespace GTABridge.Gameplay
         private Sound(int handle)
         {
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
-        /// <summary>True while this API created the sound.</summary>
+        /// <summary>True while this API created the sound in the current world.</summary>
         public bool Exists
         {
-            get { return _bound && Handle >= 0; }
+            get { return _bound && Handle >= 0 && GameplayRuntime.IsCurrentWorld(_generation); }
         }
 
         internal static Sound FromHandle(int handle)
@@ -131,6 +133,12 @@ namespace GTABridge.Gameplay
         /// </summary>
         public static void PlayFrontEndSound(FrontEndSound sound)
         {
+            int id = (int)sound;
+            if (!IsFrontEndSound(id))
+                throw new GameplayException(
+                    "Audio.PlayFrontEndSound: " + id + " is not a front-end id of this enum.\n" +
+                    "        Use FrontEndSound.HighlightOption/EnterOrAdjust/Back/Fail or the " +
+                    "announcement ids; SCM sounds belong to Audio.PlaySfx.");
             GameplayRuntime.EnsureGameThread();
             if (!GameplayRuntime.IsAttached)
             {
@@ -140,7 +148,31 @@ namespace GTABridge.Gameplay
                     "Script.");
             }
 
-            cDMAudio.DMAudio.PlayFrontEndSound((ushort)sound, 0);
+            cDMAudio.DMAudio.PlayFrontEndSound((ushort)id, 0);
+        }
+
+        /// <summary>
+        /// The <c>eSound</c> ids this enum exposes. The front-end ids are sparse in the table,
+        /// so a raw cast is checked instead of passing it to the audio manager.
+        /// </summary>
+        private static bool IsFrontEndSound(int id)
+        {
+            switch (id)
+            {
+                case (int)FrontEndSound.MenuStarting:
+                case (int)FrontEndSound.RadioTurnOff:
+                case (int)FrontEndSound.RadioTurnOn:
+                case (int)FrontEndSound.Hurricane:
+                case (int)FrontEndSound.Hud:
+                case (int)FrontEndSound.HighlightOption:
+                case (int)FrontEndSound.EnterOrAdjust:
+                case (int)FrontEndSound.Back:
+                case (int)FrontEndSound.Fail:
+                case (int)FrontEndSound.AudioTest:
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         /// <summary>Plays the mission-passed tune.</summary>

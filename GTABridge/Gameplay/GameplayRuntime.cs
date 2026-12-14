@@ -207,5 +207,26 @@ namespace GTABridge.Gameplay
             CPool pool = CPools.VehiclePool;
             return pool == null ? -1 : pool.GetRef((IntPtr)vehicle.BaseAddress);
         }
+
+        /// <summary>
+        /// World the layer is working in. It is <see cref="GameEvents.GameGeneration"/>: a new
+        /// game or a loaded save bumps it, and every handle wrapper remembers the value it was
+        /// created with.
+        /// </summary>
+        internal static int WorldGeneration
+        {
+            get { return GameEvents.GameGeneration; }
+        }
+
+        /// <summary>
+        /// True while a wrapper created in <paramref name="generation"/> still belongs to the
+        /// live world. A save load rebuilds the pools, so an old handle can point at the same
+        /// slot and address but a different entity; the generation is what tells them apart.
+        /// Pure C# tests (not attached) skip the check, since they never load a world.
+        /// </summary>
+        internal static bool IsCurrentWorld(int generation)
+        {
+            return !_attached || generation == GameEvents.GameGeneration;
+        }
     }
 }

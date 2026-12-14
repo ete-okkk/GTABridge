@@ -97,6 +97,33 @@ namespace GTABridge.Tests
         }
 
         /// <summary>
+        /// Marks the runtime as attached without a game, so the world-generation checks can be
+        /// exercised by pure tests (they never read game memory: only handle arithmetic).
+        /// </summary>
+        public static void SetGameplayAttached(bool attached)
+        {
+            typeof(GTABridge.Gameplay.GameplayRuntime)
+                .GetField("_attached", BindingFlags.NonPublic | BindingFlags.Static)
+                .SetValue(null, attached);
+        }
+
+        /// <summary>Reads <c>GameEvents.GameGeneration</c> for a test that fakes a load.</summary>
+        public static int WorldGeneration()
+        {
+            return (int)typeof(GameEvents)
+                .GetField("_gameGeneration", BindingFlags.NonPublic | BindingFlags.Static)
+                .GetValue(null);
+        }
+
+        /// <summary>Writes <c>GameEvents.GameGeneration</c>; used only by the staleness test.</summary>
+        public static void SetWorldGeneration(int generation)
+        {
+            typeof(GameEvents)
+                .GetField("_gameGeneration", BindingFlags.NonPublic | BindingFlags.Static)
+                .SetValue(null, generation);
+        }
+
+        /// <summary>
         /// Sets the thread the runtime considers the game thread. <c>-1</c> means "nobody", so a
         /// call from the test thread takes the queued path instead of running inline.
         /// </summary>

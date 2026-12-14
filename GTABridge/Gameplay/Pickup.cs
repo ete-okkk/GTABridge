@@ -50,6 +50,7 @@ namespace GTABridge.Gameplay
         public const int MaxSlots = CPickups.MaxPickUps;
 
         private readonly bool _bound;
+        private readonly int _generation;
 
         /// <summary>Pickup handle returned by the opcode.</summary>
         public readonly int Handle;
@@ -66,16 +67,17 @@ namespace GTABridge.Gameplay
         private Pickup(int handle)
         {
             Handle = handle;
+            _generation = GameplayRuntime.WorldGeneration;
             _bound = true;
         }
 
         /// <summary>
-        /// <c>true</c> while the handle was created by this API. Use
+        /// <c>true</c> while the handle was created by this API in the current world. Use
         /// <see cref="HasBeenCollected"/> for the game's own answer.
         /// </summary>
         public bool Exists
         {
-            get { return _bound && Handle >= 0; }
+            get { return _bound && Handle >= 0 && GameplayRuntime.IsCurrentWorld(_generation); }
         }
 
         /// <summary>True after the player collected the pickup.</summary>
@@ -290,7 +292,8 @@ namespace GTABridge.Gameplay
                 ScriptCall.Call(ScriptCommands.REMOVE_PICKUP, Handle);
         }
 
-        public bool Equals(Pickup other) => _bound == other._bound && Handle == other.Handle;
+        public bool Equals(Pickup other) =>
+            _bound == other._bound && _generation == other._generation && Handle == other.Handle;
 
         private void Ensure(string action)
         {
