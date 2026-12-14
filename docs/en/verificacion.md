@@ -233,10 +233,14 @@ exercises the new path **end to end** and run it.
 
 **In-game test queue in `mimenu`.** The checks a phase still owes live in `mimenu`'s **Tests** tab: a
 single button runs the queue, with **10 s between tests** and HUD messages that say what to do and
-how much time is left. A passed test is recorded in `%APPDATA%\GTABridge\mimenu-tests.txt` and
-disappears from the queue; delete that file to run it again. The log leaves
-`mimenu test <id>: PASS/FAIL/SKIP ...` and those lines are the evidence to cite. The button stays in
-the tab even when nothing is pending.
+how much time is left. Before every test the queue calls `Population.Reset()`, so no check depends
+on how populated the save happens to be; the checks that need entities create their own. The
+empty-city test after a mission launches and fails mission 2 (`HOTEL`, "An Old Friend") by itself,
+so the player does not have to find a mission. A passed test is recorded in
+`%APPDATA%\GTABridge\mimenu-tests.txt` and disappears from the queue; delete that file to run it
+again. The file carries a version header (`# mimenu tests v2`): bump it when a test changes so old
+PASS lines are not reused. The log leaves `mimenu test <id>: PASS/FAIL/SKIP ...` and those lines are
+the evidence to cite. The button stays in the tab even when nothing is pending.
 
 ---
 

@@ -1577,8 +1577,11 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   earlier PLAN sections 2.1-2.8 keep their own names and history.
 - **In-game validation queue:** every pending check lives in `mimenu` > **Tests** (one button; 10 s
   between tests; HUD instructions and countdown); a pass is persisted in
-  `%APPDATA%\GTABridge\mimenu-tests.txt` and disappears from the queue. See rule 12 of `AGENTS.md`
-  and `docs/verificacion.md` §6.
+  `%APPDATA%\GTABridge\mimenu-tests.txt` and disappears from the queue. Before every test the queue
+  calls `Population.Reset()` (a check never depends on the save's population) and the empty-city
+  mission test launches and fails mission 2 (`HOTEL`, "An Old Friend") by itself. The verified file
+  has a `# mimenu tests v2` header; bump it when a test changes. See rule 12 of `AGENTS.md` and
+  `docs/verificacion.md` §6.
 - Phase 9 is implemented: 9.0-9.2 and `PedSpawned` are verified in game, 9.3-9.5 are in the tree and
   9.4's `PedSpawned` is verified; the empty-city run, the 9.2 classification pass and the
   `PedSpawning`/`PedRemoved` logs are the only evidence missing. Phase 10 has 10.1 (entity model and

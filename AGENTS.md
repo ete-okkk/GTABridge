@@ -626,7 +626,12 @@ in the answer (like the other deliverables).
     Every pending in-game check also lives in `mimenu`'s **Tests** tab: one button runs the queue
     (10 s between tests, HUD instructions and countdown), and a passed test is recorded in
     `%APPDATA%\GTABridge\mimenu-tests.txt` so it disappears from the queue (delete that file to
-    run it again). Cite the `mimenu test <id>: PASS ...` lines as the evidence.
+    run it again). Cite the `mimenu test <id>: PASS ...` lines as the evidence. The queue calls
+    `Population.Reset()` before every test, so a check never depends on how populated the save
+    happens to be; the tests that need entities create their own. The empty-city mission test
+    launches mission 2 (`HOTEL`, "An Old Friend") and fails it itself, so no manual mission is
+    needed. The verified file starts with a version header (`# mimenu tests v2`): bump it when a
+    test changes, or stale PASS lines would be reused.
 13. **A native AV (`0xC0000005`) is not caught by `try/catch`** in .NET 4: validate the pointers
     before calling (`Memory.IsReadable`, `IsValidPointer`, `TryReadPointer`). Mark breadcrumbs before
     dangerous native calls.
