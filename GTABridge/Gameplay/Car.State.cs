@@ -304,17 +304,48 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
-        /// Drops the vehicle on the ground below its current position with
-        /// <c>GET_GROUND_Z_FOR_3D_COORD</c> (0x02CE). Over water or beyond the map the opcode
-        /// returns the Z it was given, so the vehicle stays at its height: <see cref="PlaceOnGround"/>
-        /// does not land a boat or a plane on anything.
+        /// Puts the vehicle on the ground below it with <c>GET_GROUND_Z_FOR_3D_COORD</c> (0x02CE)
+        /// plus the height of its bounding box (<c>CVehicle::GetHeightAboveRoad</c>, the distance
+        /// from the origin to the lowest point), which is what
+        /// <c>CAutomobile::PlaceOnRoadProperly</c> adds. Without that offset the origin, which is
+        /// at the middle of the chassis, would sit on the pavement and the car would appear half
+        /// buried. It does not tilt the car to a slope.
+        /// <para>
+        /// Over water or beyond the map the opcode returns the Z it was given, so the vehicle is
+        /// left at its height: <see cref="PlaceOnGround"/> does not land a boat or a plane.
+        /// </para>
         /// </summary>
         public void PlaceOnGround()
         {
             Ensure("Car.PlaceOnGround");
             CVector position = Raw.Placement.pos;
-            position.Z = World.GetGroundZFor3DCoord(position.X, position.Y, position.Z);
+            float ground = World.GetGroundZFor3DCoord(position.X, position.Y, position.Z);
+            if (Math.Abs(ground - position.Z) < 0.01f)
+                return;
+
+            position.Z = ground + HeightAboveRoad();
             Raw.Placement.pos = position;
+        }
+
+        /// <summary>
+        /// <c>-CColModel::m_boundBox.min.z</c> of the model: how far the origin is above the
+        /// lowest point of the car (<c>CVehicle::GetHeightAboveRoad</c>). 0 when the model or its
+        /// collision are not available.
+        /// </summary>
+        private float HeightAboveRoad()
+        {
+            Model model = Model;
+            CBaseModelInfo info = model.IsValid ? model.Info : null;
+            if (info == null)
+                return 0f;
+
+            IntPtr colModel = info.GetColModel();
+            if (colModel == IntPtr.Zero)
+                return 0f;
+
+            CBox box = new CColModel(colModel).BoundBox;
+            float height = -box.m_vecMin.Z;
+            return height > 0f ? height : 0f;
         }
 
         /// <summary>

@@ -8648,7 +8648,7 @@
      "params": [],
      "sig": "public void PlaceOnGround()",
      "isStatic": false,
-     "summary": "Drops the vehicle on the ground below its current position with GET_GROUND_Z_FOR_3D_COORD (0x02CE). Over water or beyond the map the opcode returns the Z it was given, so the vehicle stays at its height: does not land a boat or a plane on anything.",
+     "summary": "Puts the vehicle on the ground below it with GET_GROUND_Z_FOR_3D_COORD (0x02CE) plus the height of its bounding box ( CVehicle::GetHeightAboveRoad , the distance from the origin to the lowest point), which is what CAutomobile::PlaceOnRoadProperly adds. Without that offset the origin, which is at the middle of the chassis, would sit on the pavement and the car would appear half buried. It does not tilt the car to a slope. Over water or beyond the map the opcode returns the Z it was given, so the vehicle is left at its height: does not land a boat or a plane.",
      "returnsDoc": "",
      "note": ""
     },
