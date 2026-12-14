@@ -384,6 +384,17 @@ namespace GTABridge
         /// <summary>Current ePlayerState of player 0 (0 = playing, 1 = wasted, 2 = busted...).</summary>
         public static byte PlayerState { get; private set; }
 
+        /// <summary>
+        /// True while <c>CTheScripts::IsPlayerOnAMission</c> (0x44FE30) reports a mission: the
+        /// mission flag is installed and its global is 1. It is the native the engine exposes to
+        /// scripts, called on the current thread, so read it from the game thread. When the
+        /// function was not bound (another build) it returns <c>false</c>.
+        /// </summary>
+        public static bool IsPlayerOnAMission
+        {
+            get { return _isPlayerOnAMission != null && _isPlayerOnAMission(); }
+        }
+
         private static bool _playerStateSeeded;
         #endregion
 

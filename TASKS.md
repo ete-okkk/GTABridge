@@ -21,17 +21,20 @@
   `mimenu test 9.6-zombies-save: PASS: zombies survive a save/load (loads=1, spawns=15,
   attacks=15, model=7)` (`gtabridge-2026-12-13_225917.log`).
 - **Phase 10:** 10.1 (entity model and queries), 10.2 (ped readable state), 10.3 (vehicle state
-  and actions) and 10.4/10.5 (objects, pickups, car generators, zones and weather) verified in
-  game. 10.4/10.5 closed on 2026-12-14 with `mimenu test 10.4-objects-world: PASS`
-  (`gtabridge-2026-12-14_092603.log`). 10.6-10.8 are the planned backlog (P2-P3 below).
+  and actions), 10.4/10.5 (objects, pickups, car generators, zones and weather) and 10.6 (player,
+  mission and camera) verified in game. 10.4/10.5 closed on 2026-12-14 with
+  `mimenu test 10.4-objects-world: PASS` (`gtabridge-2026-12-14_092603.log`). 10.6 closed the same
+  day with `mimenu test 10.6-player-mission-camera: PASS`
+  (`gtabridge-2026-12-14_094600.log`). 10.7-10.8 are the planned backlog (P3 below).
 - **In-game queue:** the following tests are verified and no longer run:
-  `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `9.2-classification`, `9.4-spawn-events`,
-  `9.3-empty-city-save`, `9.3-empty-city-mission` and `9.6-zombies-save`.
+  `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
+  `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission` and
+  `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
   (`C:\Users\ete\Documents\GTABridge\mimenu`). It is the user-facing test mod, not part of the SDK
   build.
 
-**Next agent:** start with section 2 (P2, 10.6 player, mission and camera).
+**Next agent:** start with section 3 (P3, 10.7 audio, FX, text and HUD).
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 
@@ -53,18 +56,24 @@ Verified in game with `mimenu test 10.4-objects-world: PASS`
       its counter) and both limits are documented.
 - [x] In-game test, docs and status.
 
-## 2. P2 - 10.6 Player, mission and camera
+## 2. P2 - 10.6 Player, mission and camera (closed 2026-12-14)
 
-Already present: `Player.Money`, `WantedLevel`, `Health`, `Armour`, `CurrentCar`, `InCar`,
-`IsOnFoot`; `Camera.Position`, `Fade`, `Shake`, `IsWidescreen`; `Mission.LoadAndLaunch/Finish/Fail`.
+Verified in game with `mimenu test 10.6-player-mission-camera: PASS`
+(`gtabridge-2026-12-14_094600.log`). Already present: `Player.Money`, `WantedLevel`, `Health`,
+`Armour`, `CurrentCar`, `InCar`, `IsOnFoot`; `Camera.Position`, `Fade`, `Shake`, `IsWidescreen`;
+`Mission.LoadAndLaunch/Finish/Fail`.
 
-- [ ] `Player.CurrentWeapon` (getter), `Player.Vehicle` (alias of `CurrentCar`), `Player.Zone`,
-      `Player.IsOnMission`, `Player.MaxHealth`/`MaxArmour`.
-- [ ] `Mission.IsActive` (native `IsPlayerOnAMission`), `Mission.Name` (empty when the loaded
-      `main.scm` has no mission table), `Mission.Start/End` aliases, and `SetObjective` as a
-      HUD/text helper, not an engine state.
-- [ ] `Camera.Mode` (get/set), `Camera.Target` and typed enums; the rest already exists.
-- [ ] In-game test `10.6-player-mission-camera`; docs and status.
+- [x] `Player.CurrentWeapon` (the active slot of `CPed::m_aWeapons`, 0x408/0x504),
+      `Player.Vehicle` (alias of `CurrentCar`), `Player.Zone` (`ZoneInfo`),
+      `Player.IsOnMission` and `Player.MaxHealth`/`MaxArmour` (`CPlayerInfo` 0x143/0x144).
+- [x] `Mission.IsActive` (native `CTheScripts::IsPlayerOnAMission`, 0x44FE30), `Mission.Name` (the
+      active mission thread: VC stores no names, so it is empty for the stock missions),
+      `Mission.Start(index)`/`End()` aliases, and `SetObjective`/`ClearObjective` as the `Text`
+      help box, not an engine state. `MISSION_HAS_FINISHED` only acts inside a mission script, so
+      `Finish`/`End` from a plugin are documented no-ops.
+- [x] `Camera.Mode` (get/set `CCam::m_nCamMode`), `Camera.Target` (`CCam::m_pCamTargetEntity` as
+      `Entity`) and typed enums; the rest already existed.
+- [x] In-game test `10.6-player-mission-camera`; docs and status.
 
 ## 3. P3 - 10.7 Audio, FX, text and HUD
 
@@ -126,13 +135,14 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 | GTABridge Designer 0.2.6 and UiKit 0.9.5 | 2026-12-11/12 | `tools/Designer/README.md`, `CHANGELOG.md` |
 | Custom pickups | 2026-12-12 | `CHANGELOG.md`, `docs/gameplay-implementacion.md` |
 | Phase 9, 9.0-9.6 | 2026-12-13 | `PLAN.md` §2.9, `CHANGELOG.md` |
-| Phase 10, 10.1-10.5 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.6-10.8 are P2-P3 |
+| Phase 10, 10.1-10.6 | 2026-12-13/14 | `PLAN.md` §2.10, `CHANGELOG.md`; 10.7-10.8 are P3 |
 
 The test queue verified `10.1-entity`, `9.2-classification`, `9.4-spawn-events`,
 `9.3-empty-city-save` and `9.3-empty-city-mission` on 2026-12-13
 (`gtabridge-2026-12-13_214113.log` and `_220831.log`), `9.6-zombies-save` the same day
-(`gtabridge-2026-12-13_225917.log`), `10.3-vehicles` (`gtabridge-2026-12-13_235104.log`) and
-`10.4-objects-world` on 2026-12-14 (`gtabridge-2026-12-14_092603.log`).
+(`gtabridge-2026-12-13_225917.log`), `10.3-vehicles` (`gtabridge-2026-12-13_235104.log`),
+`10.4-objects-world` on 2026-12-14 (`gtabridge-2026-12-14_092603.log`) and
+`10.6-player-mission-camera` the same day (`gtabridge-2026-12-14_094600.log`).
 
 ## 8. Discarded by decision (not tasks)
 

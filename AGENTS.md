@@ -64,8 +64,21 @@ and its methods call the binary's functions.
   static with collision, survived `Damage(50)` and lost collision with `Break()`, the player's zone
   carried its `PedGroup`, the weather was forced to `Foggy` and restored (`forced=None`), a $100
   pickup was found by slot (`handle=131072 slot=0 actual=0`) and a generator created with `admiral`
-  was appended at index 0 and disabled. 310 tests. **10.6-10.8 remain** (`PLAN.md` §2.10,
-  prioritized backlog in `TASKS.md`).
+  was appended at index 0 and disabled. **10.6, player, mission and camera, implemented:**
+  `Player.CurrentWeapon` (the active slot of `CPed::m_aWeapons`, 0x408/0x504, not the opcode),
+  `Vehicle` (alias of `CurrentCar`), `Zone` (`ZoneInfo`), `IsOnMission` and
+  `MaxHealth`/`MaxArmour` (`CPlayerInfo` 0x143/0x144); `Mission.IsActive` through the native
+  `CTheScripts::IsPlayerOnAMission` (0x44FE30), `Mission.Name` (the active mission thread), the
+  `Start(index)`/`End()` aliases and `SetObjective`/`ClearObjective` as the `Text` help box;
+  `Camera.Mode` (`CCam::m_nCamMode`) and `Camera.Target` (`CCam::m_pCamTargetEntity` as `Entity`).
+  VC stores no mission names (the `main.scm` table only has offsets and `CRunningScript::Init`
+  writes `"noname"`) and `MISSION_HAS_FINISHED` only acts inside a mission script, so
+  `Mission.Finish`/`End` from a plugin are documented no-ops. **10.6 verified in game on
+  2026-12-14** (`gtabridge-2026-12-14_094600.log`, `mimenu test 10.6-player-mission-camera: PASS`):
+  `money=0 wanted=0 health=100/100 armour=0/100 zone='STREET3' weapon=Unarmed`, the admiral as
+  `Vehicle` (handle 769), `Camera.Mode=CamOnAString` with `Camera.Target=Car#769`, the mission flag
+  raised at `$8585` (`IsActive=true`, `Name=''`) and cleared again, and the objective help box.
+  314 tests. **10.7-10.8 remain** (`PLAN.md` §2.10, prioritized backlog in `TASKS.md`).
 
 - **Phase 9 closed (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,

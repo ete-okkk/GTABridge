@@ -129,6 +129,25 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **Player, mission and camera state (10.6).** `Player.CurrentWeapon` reads the active slot of
+  `CPed::m_aWeapons` (`m_currentWeapon` at 0x504, `CWeapon` at 0x408, stride 0x18), the same value
+  `GET_CURRENT_PLAYER_WEAPON` returns; `Player.Vehicle` is the alias of `CurrentCar`, `Player.Zone`
+  returns the `ZoneInfo` of the player, `Player.IsOnMission` follows `Mission.IsActive`, and
+  `Player.MaxHealth`/`MaxArmour` read `CPlayerInfo` (0x143/0x144). `Mission.IsActive` calls the
+  native `CTheScripts::IsPlayerOnAMission` (0x44FE30, also public as
+  `GameEvents.IsPlayerOnAMission`); `Mission.Name` reads the active mission thread (VC stores no
+  names: the `main.scm` table only has offsets and `CRunningScript::Init` writes `"noname"`);
+  `Mission.Start(index)`/`End()` are aliases of `LoadAndLaunch`/`Finish`; and
+  `Mission.SetObjective`/`ClearObjective` are the `Text` help box, not an engine state.
+  `MISSION_HAS_FINISHED` only runs when the calling thread is a mission script, so `Finish`/`End`
+  from a plugin are documented no-ops. `Camera.Mode` reads/writes `CCam::m_nCamMode` (the setter
+  does not set a target: `PointAt*`/`SetFixedPosition` do) and `Camera.Target` returns
+  `CCam::m_pCamTargetEntity` as an `Entity`. New `CPed.GetWeapon(slot)`/`ActiveWeaponSlot` over
+  `m_aWeapons`. 4 new tests (314/314). **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_094600.log`): `mimenu test 10.6-player-mission-camera: PASS`, with
+  `money=0 wanted=0 health=100/100 armour=0/100 zone='STREET3' weapon=Unarmed`, the admiral as
+  `Vehicle` (handle 769), `Camera.Mode=CamOnAString` with `Camera.Target=Car#769`, the mission flag
+  raised at `$8585` (`IsActive=true`, `Name=''`) and cleared again, and the objective help box.
 - **Objects and world state (10.4/10.5).** `MapObject.IsStatic` and `HasCollision` read the
   `CEntity` bits; `MapObject.Damage(float)` and `Break()` call the native
   `CObject::ObjectDamage` (0x4E0990). Vice City keeps **no object health** and no

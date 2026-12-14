@@ -1388,6 +1388,40 @@ the model's components. Verified in game on 2026-12-04
   disabled; also `COMMAND_CREATE_CAR_GENERATOR` adds **0.015** to Z (`Script2.cpp`), which is why
   the position reads back `10.828` when `10.813` was requested and the check allows 0.05.
 
+### 5.42 Player, mission and camera: what Vice City stores and what it does not
+
+- **A mission is a flag, not an object.** `CTheScripts::IsPlayerOnAMission` (0x44FE30) returns
+  `OnAMissionFlag != 0 && ScriptSpace[OnAMissionFlag] == 1`; the flag index lives at **0x978748**
+  and the engine sets it when it launches a mission. The layer exposes that native as
+  `GameEvents.IsPlayerOnAMission` and `Mission.IsActive` (and `Player.IsOnMission`), so the in-game
+  test raises the flag by hand to check the round trip without launching a mission.
+- **`MISSION_HAS_FINISHED` only does something inside a mission thread.** The handler checks
+  `CRunningScript::m_bIsMissionScript` and returns when it is false (reVC `Script.cpp`), so
+  `Mission.Finish`/`End` from a plugin thread is a no-op; a mod's real cleanup is `MissionScope`.
+  `Fail` does write `FailCurrentMission`, which the mission script processes.
+- **VC stores no mission names.** The `main.scm` header only carries sizes and offsets
+  (`ReadMultiScriptFileOffsetsFromScript` fills `MultiScriptArray`), and `CRunningScript::Init`
+  writes `"noname"` into every thread, so `Mission.Name` is empty for the stock missions; a thread
+  a mod names with `CRunningScript.Name` reads back while it is the active mission.
+- **There is no objective field.** `Mission.SetObjective`/`ClearObjective` are the `Text` help box
+  (`CHud.SetHelpMessage` with the permanent flag, and `CLEAR_HELP`), not engine state.
+- **`Player.CurrentWeapon` reads the real weapon table.** `CPed::m_aWeapons` is at **0x408**
+  (`CWeapon[10]`, stride `0x18`, the type at `CWeapon::m_eWeaponType` +0) and the slot in hand is
+  `m_currentWeapon` at **0x504**; the value matches the `GET_CURRENT_PLAYER_WEAPON` opcode.
+  `MaxHealth`/`MaxArmour` are the `CPlayerInfo` bytes at **0x143/0x144** (100 in a normal game),
+  `Zone` is `Zone.At(Position)` and `Vehicle` the alias of `CurrentCar`.
+- **The camera does have a readable mode and target.** `CCam::m_nCamMode` is at **0xC** and
+  `m_pCamTargetEntity` at **0x1B0**. `Camera.Mode` reads and writes that `short` (the setter does
+  not set up a target or position: `PointAt*`/`SetFixedPosition` do), and `Camera.Target` turns the
+  pointer into an `Entity` by looking at the 3 bits of `CEntity::m_nType` at **0x50** (`2` vehicle,
+  `3` ped, `4` object) and the pool's `GetRef`.
+- **Verified in game on 2026-12-14** (`gtabridge-2026-12-14_094600.log`): `mimenu test
+  10.6-player-mission-camera: PASS` with `money=0 wanted=0 health=100/100 armour=0/100
+  zone='STREET3' weapon=Unarmed`, the admiral as `Vehicle` (handle 769),
+  `Camera.Mode=CamOnAString` with `Camera.Target=Car#769`, the mission flag installed at `$8585`
+  and raised by the test (`IsActive=true`, `Name=''`), the objective help box and the flag cleared
+  again (`IsActive=false`).
+
 ---
 ## 6. Validation
 

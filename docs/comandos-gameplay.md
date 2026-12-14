@@ -420,6 +420,13 @@ ahogarse) sin tocar el input; al apagarlo limpia también los cinco proofs y
 `SetInvincible` no existe como opcode en VC (`012D` está marcado unsupported): ahora es un alias de
 `SetProtected` y, en `Ped`, de `SetProofs`.
 
+**Estado legible (10.6).** `MaxHealth` y `MaxArmour` leen los techos de `CPlayerInfo` (`0x143` y
+`0x144`, 100 en una partida normal; no hay opcode que los fije). `Zone` devuelve el `ZoneInfo` del
+jugador (`Zone.At(Position)`, con nombre, nivel, densidades y `PedGroup`). `Vehicle` es el alias de
+`CurrentCar` y `IsOnMission` sigue a `Mission.IsActive`. `CurrentWeapon` lee el slot activo de
+`CPed::m_aWeapons` (`m_currentWeapon` en `0x504`, arma en `0x408`), el mismo valor que devuelve
+`GET_CURRENT_PLAYER_WEAPON`: vale `WeaponType.Unarmed` cuando no lleva nada en la mano.
+
 ### 5.4 `World` (Sanny `World` + `Weather`)
 
 Comandos globales: no necesitan handle ni entidad. Aquí están el clima, la hora y la densidad de
@@ -565,6 +572,12 @@ La cámara de script es un override temporal: **devuélvela** con `RestoreJumpcu
 aquí se hacen fundidos, sacudidas, miradas a una entidad o a un punto, cámaras fijas y consultas
 sobre si un punto está en pantalla. Los cambios de cámara no se acumulan: el último gana, y la
 cámara normal solo vuelve cuando se restaura explícitamente o el script termina con limpieza.
+
+**Modo y objetivo (10.6).** `Camera.Mode` lee y escribe `CCam::m_nCamMode` de la cámara activa con
+el enum `CameraMode`; el setter solo escribe el campo (no da objetivo ni posición): para una cámara
+completa usa `PointAtCar`/`PointAtChar`/`PointAtPlayer`/`SetFixedPosition` y `Restore` al terminar.
+`Camera.Target` devuelve la entidad a la que apunta (`CCam::m_pCamTargetEntity`) como `Entity`, o
+una entidad inválida cuando no hay objetivo o no es un peatón, un coche o un objeto.
 
 | Comando | Opcode | Qué hace |
 |---|---|---|
@@ -831,7 +844,13 @@ cuando tu script necesite que el juego reaccione (morir, fallar, reaparecer), no
   el jugador tras morir o ser detenido; si no lo cancelas, el override sigue activo.
 - **`Mission`**: el estado de la misión interna. `LoadAndLaunchInternal(index)`; curados `Finish`,
   `Fail`. Marca el resultado para que el juego muestre «misión pasada» o «fallida» y actualice el
-  progreso; no lo llames dos veces por el mismo final.
+  progreso; no lo llames dos veces por el mismo final. **Estado legible (10.6).** `IsActive` llama
+  al nativo `CTheScripts::IsPlayerOnAMission` (0x44FE30), el mismo que consulta el motor;
+  `Name` devuelve el nombre del hilo de misión activo o vacío (VC no guarda nombres en `main.scm`:
+  su tabla solo tiene offsets y `CRunningScript::Init` escribe `"noname"`); `Start(index)` es el
+  alias de `LoadAndLaunch` y `End()` el de `Finish`; `SetObjective(texto)`/`ClearObjective()` son la
+  caja de ayuda de `Text` (HUD), no un campo del motor. `MISSION_HAS_FINISHED` solo actúa si el hilo
+  que llama tiene `m_bIsMissionScript`, así que desde un plugin `Finish`/`End` es un no-op.
 - **`TaxiShortcut`**: el viaje en taxi de una misión. `SetUpTaxi(...)`, `SetPickupPoint(...)`,
   `SetDropoffPointForMission(...)`, `ClearTaxi()`. Define los dos puntos y limpia el taxi al
   terminar la carrera; sin `ClearTaxi` el pasajero puede quedarse esperando.

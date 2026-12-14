@@ -396,6 +396,13 @@ and the states the HUD shows for the player.
 `SetNeverGetsTired`, `SetFastReload`, `SetCanDoDriveBy`, `SetAutoAim`, `SetFireProof`,
 `AddArmour`, `WarpIntoCar`, `WarpFromCarTo`, `SetSkin`...
 
+**Readable state (10.6).** `MaxHealth` and `MaxArmour` read the `CPlayerInfo` ceilings (`0x143` and
+`0x144`, 100 in a normal game; no opcode sets them). `Zone` returns the player's `ZoneInfo`
+(`Zone.At(Position)`, with name, level, densities and `PedGroup`). `Vehicle` is the alias of
+`CurrentCar` and `IsOnMission` follows `Mission.IsActive`. `CurrentWeapon` reads the active slot of
+`CPed::m_aWeapons` (`m_currentWeapon` at `0x504`, weapons at `0x408`), the same value
+`GET_CURRENT_PLAYER_WEAPON` returns: `WeaponType.Unarmed` when nothing is in hand.
+
 **Control and invulnerability, separately.** `SetControl(state)` is the `SET_PLAYER_CONTROL`
 opcode (`MakePlayerSafe`): it takes the input away **and** makes the player invulnerable. To keep
 only one half:
@@ -564,6 +571,13 @@ The script camera is a temporary override: **give it back** with `RestoreJumpcut
 shakes, looks at an entity or a point, fixed cameras and queries about whether a point is on screen.
 Camera changes do not accumulate: the last one wins, and the normal camera only comes back when it
 is explicitly restored or the script ends with cleanup.
+
+**Mode and target (10.6).** `Camera.Mode` reads and writes `CCam::m_nCamMode` of the active camera
+with the `CameraMode` enum; the setter only writes the field (it gives no target or position): for a
+complete camera use `PointAtCar`/`PointAtChar`/`PointAtPlayer`/`SetFixedPosition` and `Restore` when
+the scene ends. `Camera.Target` returns the entity the camera points at
+(`CCam::m_pCamTargetEntity`) as an `Entity`, or an invalid entity when there is no target or it is
+not a ped, a car or an object.
 
 | Command | Opcode | What it does |
 |---|---|---|
@@ -830,7 +844,13 @@ react (die, fail, respawn), not to move objects.
   player respawns after dying or being busted; if you do not cancel it, the override stays active.
 - **`Mission`**: the internal mission state. `LoadAndLaunchInternal(index)`; curated `Finish`,
   `Fail`. It marks the result so that the game shows "mission passed" or "failed" and updates
-  progress; do not call it twice for the same ending.
+  progress; do not call it twice for the same ending. **Readable state (10.6).** `IsActive` calls the
+  native `CTheScripts::IsPlayerOnAMission` (0x44FE30), the same check the engine runs; `Name` returns
+  the name of the active mission thread or empty (VC stores no names in `main.scm`: its table only
+  has offsets and `CRunningScript::Init` writes `"noname"`); `Start(index)` is the alias of
+  `LoadAndLaunch` and `End()` the alias of `Finish`; `SetObjective(text)`/`ClearObjective()` are the
+  `Text` help box (HUD), not an engine field. `MISSION_HAS_FINISHED` only runs when the calling
+  thread has `m_bIsMissionScript`, so from a plugin `Finish`/`End` is a no-op.
 - **`TaxiShortcut`**: a mission's taxi ride. `SetUpTaxi(...)`, `SetPickupPoint(...)`,
   `SetDropoffPointForMission(...)`, `ClearTaxi()`. It defines the two points and clears the taxi when
   the ride ends; without `ClearTaxi` the passenger may be left waiting.

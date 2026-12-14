@@ -835,8 +835,20 @@ are the documented exception.
   (`gtabridge-2026-12-14_092603.log`, same test): the player's zone with its `PedGroup`, the
   weather forced and restored (`forced=None` afterwards), a $100 pickup found by slot with the
   rebuilt handle and a generator created with `admiral`, appended at index 0 and disabled.
-- **10.6 - player, mission, camera.** `Player.WantedLevel`, `Money`, `Weapon`, `Vehicle`, `Zone`,
-  `IsInVehicle`; mission state/objectives; camera mode, position, target, fade and shake.
+- **10.6 - player, mission, camera.** `Player.CurrentWeapon` (the active slot of `CPed::m_aWeapons`,
+  not the opcode), `Vehicle` (alias of `CurrentCar`), `Zone` (the `ZoneInfo` of the player),
+  `IsOnMission`, `MaxHealth`/`MaxArmour` (`CPlayerInfo`); `Mission.IsActive` through the native
+  `CTheScripts::IsPlayerOnAMission`, `Mission.Name` (the active mission thread), `Start(index)`/
+  `End()` aliases and `SetObjective`/`ClearObjective` as the `Text` help box; `Camera.Mode`
+  (`CCam::m_nCamMode`) and `Camera.Target` (`CCam::m_pCamTargetEntity` as `Entity`). Wanted level,
+  money and the rest of the state already existed. **Verified in game on 2026-12-14**
+  (`gtabridge-2026-12-14_094600.log`): `mimenu test 10.6-player-mission-camera: PASS`, with the
+  player state `money=0 wanted=0 health=100/100 armour=0/100 zone='STREET3' weapon=Unarmed`, the
+  admiral as `Vehicle` (handle 769), `Camera.Mode=CamOnAString`/`Camera.Target=Car#769`, the mission
+  flag raised at `$8585` (`IsActive=true`, `Name=''`) and cleared again, and the objective HUD.
+  VC stores no mission names (the `main.scm` table only has offsets and threads are born `"noname"`)
+  and `MISSION_HAS_FINISHED` only acts inside a mission script, so `Finish`/`End` from a plugin are
+  documented as no-ops.
 - **10.7 - audio, FX, text, HUD.** Typed front-end sounds, 3D play, mission audio, coronas and
   particles, GXT helpers, HUD counters and radar.
 - **10.8 - quality and docs.** Allocation audit and tests, staleness tests over save/load,
@@ -851,7 +863,10 @@ game** (`gtabridge-2026-12-13_235104.log`: six vehicle families, occupancy, appe
 enforcement, colours, damage/repair, ground, doors, burn and wreck). **10.4 and 10.5 are verified
 in game** (`gtabridge-2026-12-14_092603.log`: `mimenu test 10.4-objects-world: PASS`, with the
 `woodenbox` flags/damage/break, the zone and its `PedGroup`, the weather round-trip, the pickup
-table and a car generator). 10.6-10.8 are planned. 310 tests.
+table and a car generator). **10.6 is verified in game** (`gtabridge-2026-12-14_094600.log`:
+`mimenu test 10.6-player-mission-camera: PASS`, with the player state and zone, the weapon in hand,
+the admiral as `Vehicle`, `Camera.Mode`/`Camera.Target`, and the mission flag raised and cleared
+(`Mission.IsActive` true then false, `Mission.Name` empty)). 10.7-10.8 are planned. 314 tests.
 
 **Acceptance criteria:**
 

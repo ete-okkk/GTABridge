@@ -4023,7 +4023,7 @@
    "summary": "Camera commands. The script camera is a temporary override; call when the set piece ends or the player loses control forever.",
    "remarks": "",
    "file": "GTABridge/Gameplay/Camera.cs",
-   "line": 9,
+   "line": 10,
    "members": [
     {
      "kind": "method",
@@ -4211,6 +4211,17 @@
      "sig": "public static bool IsWidescreen { get; }",
      "isStatic": true,
      "summary": "True when the engine is rendering the widescreen (cinematic) mode ( CCamera::m_bWideScreenOn ). CLEO's IS_CAMERA_IN_WIDESCREEN_MODE .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Mode",
+     "type": "CameraMode",
+     "accessors": "get; set;",
+     "sig": "public static CameraMode Mode { get; set; }",
+     "isStatic": true,
+     "summary": "Current camera mode of the active camera ( CCam::m_nCamMode ). Reading it is the state the engine is rendering with, whatever set it. The setter writes that field directly, the way the script opcodes store a mode, but it does not give the camera a target or a fixed position: a mode that needs them will run with the previous setup. Use , , or for the complete calls, and when the set piece ends.",
      "valueDoc": "",
      "note": ""
     },
@@ -4968,6 +4979,18 @@
      "isReadonly": false,
      "summary": "Interpolate from the current shot to the new one.",
      "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Target",
+     "type": "Entity",
+     "accessors": "get;",
+     "sig": "public static Entity Target { get; }",
+     "isStatic": true,
+     "summary": "Entity the active camera is looking at ( CCam::m_pCamTargetEntity ), or an invalid entity when it has no target or the target is not a ped, a vehicle or an object.",
+     "valueDoc": "",
+     "note": "",
+     "offset": "0x50"
     }
    ],
    "enumValues": [],
@@ -41022,6 +41045,17 @@
     },
     {
      "kind": "property",
+     "name": "ActiveWeaponSlot",
+     "type": "int",
+     "accessors": "get; set;",
+     "sig": "public int ActiveWeaponSlot { get; set; }",
+     "isStatic": false,
+     "summary": "Slot of the weapon in hand ( CPed::m_currentWeapon , 0x504). It is the index takes, not the 1-based the opcodes use.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "AngleToEvent",
      "type": "float",
      "accessors": "get; set;",
@@ -41871,6 +41905,25 @@
      "note": "",
      "offset": "0x538",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "GetWeapon",
+     "returns": "CWeapon",
+     "params": [
+      {
+       "name": "slot",
+       "type": "int",
+       "mods": [],
+       "summary": "Slot.",
+       "auto": true
+      }
+     ],
+     "sig": "public CWeapon GetWeapon(int slot)",
+     "isStatic": false,
+     "summary": "Weapon in a slot of m_aWeapons (0..9). It is the storage the engine uses; changing here edits the inventory directly, while the script opcodes do the bookkeeping (ammo, model, HUD).",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -42971,6 +43024,18 @@
      "note": "",
      "offset": "0x5b0",
      "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "WeaponSlots",
+     "type": "int",
+     "init": "10",
+     "sig": "public const int WeaponSlots = 10;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Weapon slots the ped carries ( TOTAL_WEAPON_SLOTS ).",
+     "note": ""
     },
     {
      "kind": "property",
@@ -84485,6 +84550,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "IsPlayerOnAMission",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsPlayerOnAMission { get; }",
+     "isStatic": true,
+     "summary": "True while CTheScripts::IsPlayerOnAMission (0x44FE30) reports a mission: the mission flag is installed and its global is 1. It is the native the engine exposes to scripts, called on the current thread, so read it from the game thread. When the function was not bound (another build) it returns false .",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "IsPluginEnabled",
      "returns": "bool",
@@ -124578,11 +124654,33 @@
    "mods": "static partial",
    "ns": "GTABridge.Gameplay",
    "base": null,
-   "summary": "Mission-level opcodes that are not entity handles: finish, fail and launch a mission from the main.scm table. Use for the entities and models a mission creates. This class is for the mission state itself, the commands Sanny exposes as Mission.Finish , Mission.Fail and Mission.LoadAndLaunchInternal .",
+   "summary": "Mission-level opcodes that are not entity handles: finish, fail and launch a mission from the main.scm table, plus the readable mission state. Use for the entities and models a mission creates. This class is for the mission state itself, the commands Sanny exposes as Mission.Finish , Mission.Fail and Mission.LoadAndLaunchInternal .",
    "remarks": "",
    "file": "GTABridge/Gameplay/Generated/Commands/Mission.g.cs",
    "line": 10,
    "members": [
+    {
+     "kind": "method",
+     "name": "ClearObjective",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void ClearObjective()",
+     "isStatic": true,
+     "summary": "Clears the help box shows.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "End",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void End()",
+     "isStatic": true,
+     "summary": "Alias of (Sanny's Mission.End ).",
+     "returnsDoc": "",
+     "note": ""
+    },
     {
      "kind": "method",
      "name": "Fail",
@@ -124601,8 +124699,19 @@
      "params": [],
      "sig": "public static void Finish()",
      "isStatic": true,
-     "summary": "Resets the mission flags ( MISSION_HAS_FINISHED ), the way the final command of a Sanny mission does. It does not delete entities: that is 's job.",
+     "summary": "Resets the mission flags ( MISSION_HAS_FINISHED ), the way the final command of a Sanny mission does. It does not delete entities: that is 's job. The engine only runs the handler when the calling thread has the mission flag ( CRunningScript::m_bIsMissionScript ), so from a plugin thread it is a no-op. Use it in a script that really is the mission; to clean up a mod's entities use .",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsActive",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public static bool IsActive { get; }",
+     "isStatic": true,
+     "summary": "True while the player is in a mission: the native CTheScripts::IsPlayerOnAMission (0x44FE30), the same check the engine runs. In Vice City the reader walks the internal mission script, so the call is cheap but must run on the game thread.",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -124620,7 +124729,7 @@
      ],
      "sig": "public static void LoadAndLaunch(int index)",
      "isStatic": true,
-     "summary": "Loads a mission from the list in the main.scm header. This is an advanced command: index 0 is usually the first mission slot of the original game.",
+     "summary": "Loads a mission from the list in the main.scm header. This is an advanced command: index 0 is usually the first mission slot of the original game. A build without a mission table has no entry for the index and the call restarts the script instead of launching anything, so check /the table before using it.",
      "returnsDoc": "",
      "note": ""
     },
@@ -124639,6 +124748,55 @@
      "sig": "public static void LoadAndLaunchInternal(int index)",
      "isStatic": true,
      "summary": "Loads and starts an internal game mission from its index in the main.scm table. It is the mechanism the engine uses to chain storyline missions, not a mission written in C#. It is used in advanced scripts that want to reproduce the original flow or jump to a specific mission. The index must exist in the table; to close or fail the current mission there are Mission.Finish and Mission.Fail.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Name",
+     "type": "string",
+     "accessors": "get;",
+     "sig": "public static string Name { get; }",
+     "isStatic": true,
+     "summary": "Name of the running mission script, or an empty string when there is none. Vice City does not store mission names in main.scm : its table only holds the byte offsets ( CTheScripts::MultiScriptArray ), and CRunningScript::Init writes \"noname\" into every thread it creates. So a stock mission reports an empty name; a thread a mod started and named through reads back as long as it is the active mission script.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetObjective",
+     "returns": "void",
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "mods": [],
+       "summary": "Text.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetObjective(string text)",
+     "isStatic": true,
+     "summary": "Shows the mission objective as a help box that stays until : it is the HUD helper, not an engine field. Vice City keeps no objective string; a mission script prints its own text.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Start",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Index.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void Start(int index)",
+     "isStatic": true,
+     "summary": "Alias of (Sanny's Mission.Start ).",
      "returnsDoc": "",
      "note": ""
     }
@@ -143667,6 +143825,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "CurrentWeapon",
+     "type": "WeaponType",
+     "accessors": "get;",
+     "sig": "public WeaponType CurrentWeapon { get; }",
+     "isStatic": false,
+     "summary": "Weapon in hand. It reads the active slot of CPed::m_aWeapons (the same value GET_CURRENT_PLAYER_WEAPON returns), so it is when the player carries nothing.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "EnsureHasDriveByWeapon",
      "returns": "void",
@@ -144969,6 +145138,17 @@
      "sig": "public bool IsOnFoot { get; }",
      "isStatic": false,
      "summary": "True when the player is on foot.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsOnMission",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsOnMission { get; }",
+     "isStatic": false,
+     "summary": "True while the player is in a mission ( , the native CTheScripts::IsPlayerOnAMission ). It is the same state the engine's mission flag holds, not \"has a mission script loaded\".",
      "valueDoc": "",
      "note": ""
     },
@@ -146904,6 +147084,28 @@
     },
     {
      "kind": "property",
+     "name": "MaxArmour",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int MaxArmour { get; }",
+     "isStatic": false,
+     "summary": "Ceiling the game applies to armour ( CPlayerInfo::m_nMaxArmour , 0x144); 100 in a normal game. Read-only: no opcode sets it.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "MaxHealth",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public int MaxHealth { get; }",
+     "isStatic": false,
+     "summary": "Ceiling the game applies when it restores or rewards health ( CPlayerInfo::m_nMaxHealth , 0x143). It is 100 in a normal game; it is read-only because no opcode sets it (the value comes from the save slot).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "Money",
      "type": "int",
      "accessors": "get; set;",
@@ -147682,6 +147884,17 @@
     },
     {
      "kind": "property",
+     "name": "Vehicle",
+     "type": "Car",
+     "accessors": "get;",
+     "sig": "public Car Vehicle { get; }",
+     "isStatic": false,
+     "summary": "Alias of , the name the task list uses.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "WantedLevel",
      "type": "int",
      "accessors": "get; set;",
@@ -147757,6 +147970,17 @@
      "isStatic": false,
      "summary": "Warps the player into a vehicle as driver.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Zone",
+     "type": "ZoneInfo",
+     "accessors": "get;",
+     "sig": "public ZoneInfo Zone { get; }",
+     "isStatic": false,
+     "summary": "Information zone the player is standing in, the readable form of Zone.At . It is default(ZoneInfo) when there is no game in progress.",
+     "valueDoc": "",
      "note": ""
     }
    ],
@@ -176538,16 +176762,16 @@
    "missing": 0
   },
   "members": {
-   "total": 9487,
+   "total": 9505,
    "hand": 0,
-   "translated": 6189,
+   "translated": 6207,
    "auto": 3298,
    "missing": 0
   },
   "params": {
-   "total": 5077,
+   "total": 5080,
    "translated": 1552,
-   "auto": 3525,
+   "auto": 3528,
    "missing": 0
   },
   "returns": {

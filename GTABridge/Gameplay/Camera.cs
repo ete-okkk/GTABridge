@@ -1,3 +1,4 @@
+using System;
 using GTABridge.ViceCity;
 
 namespace GTABridge.Gameplay
@@ -183,6 +184,63 @@ namespace GTABridge.Gameplay
             SwitchType switchStyle = SwitchType.JumpCut)
         {
             PointAt(car, (int)mode, (int)switchStyle);
+        }
+
+        /// <summary>
+        /// Current camera mode of the active camera (<c>CCam::m_nCamMode</c>). Reading it is the
+        /// state the engine is rendering with, whatever set it.
+        ///
+        /// <para>
+        /// The setter writes that field directly, the way the script opcodes store a mode, but it
+        /// does <b>not</b> give the camera a target or a fixed position: a mode that needs them
+        /// will run with the previous setup. Use <see cref="PointAt(Car,int,int)"/>,
+        /// <see cref="PointAt(Ped,int,int)"/>, <see cref="PointAtPlayer(int,int)"/> or
+        /// <see cref="SetFixedPosition"/> for the complete calls, and
+        /// <see cref="Restore"/> when the set piece ends.
+        /// </para>
+        /// </summary>
+        public static CameraMode Mode
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return (CameraMode)CCamera.TheCamera.ActiveCam.CamMode;
+            }
+            set
+            {
+                GameplayRuntime.EnsureGameThread();
+                CCamera.TheCamera.ActiveCam.CamMode = (short)value;
+            }
+        }
+
+        /// <summary>
+        /// Entity the active camera is looking at (<c>CCam::m_pCamTargetEntity</c>), or an invalid
+        /// entity when it has no target or the target is not a ped, a vehicle or an object.
+        /// </summary>
+        public static Entity Target
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+
+                CEntity raw = CCamera.TheCamera.ActiveCam.CamTargetEntity;
+                if (raw == null || raw.BaseAddress == 0 ||
+                    !Memory.IsReadable(raw.BaseAddress + 0x50, 1))
+                    return default(Entity);
+
+                // CEntity::m_nType (3 bits at 0x50): 2 = vehicle, 3 = ped, 4 = object.
+                switch (raw.Type)
+                {
+                    case 2:
+                        return Entity.FromCar(Car.From(new CVehicle((IntPtr)raw.BaseAddress)));
+                    case 3:
+                        return Entity.FromPed(Ped.From(new CPed((IntPtr)raw.BaseAddress)));
+                    case 4:
+                        return Entity.FromObject(MapObject.From(new CObject((IntPtr)raw.BaseAddress)));
+                    default:
+                        return default(Entity);
+                }
+            }
         }
 
         /// <summary>Fixes the camera at a position, looking along <paramref name="upOffset"/>.</summary>

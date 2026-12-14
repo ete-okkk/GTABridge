@@ -86,6 +86,21 @@ namespace GTABridge.Gameplay
             }
         }
 
+        /// <summary>
+        /// Information zone the player is standing in, the readable form of <c>Zone.At</c>.
+        /// It is <c>default(ZoneInfo)</c> when there is no game in progress.
+        /// </summary>
+        public ZoneInfo Zone
+        {
+            get
+            {
+                if (!Exists)
+                    return default(ZoneInfo);
+
+                return GTABridge.Gameplay.Zone.At(Position);
+            }
+        }
+
         /// <summary>Heading in degrees (Sanny convention).</summary>
         public float Heading
         {
@@ -134,6 +149,39 @@ namespace GTABridge.Gameplay
                 CPlayerPed ped = Game.Player;
                 if (ped != null)
                     ped.Armour = value;
+            }
+        }
+
+        /// <summary>
+        /// Ceiling the game applies when it restores or rewards health
+        /// (<c>CPlayerInfo::m_nMaxHealth</c>, 0x143). It is 100 in a normal game; it is read-only
+        /// because no opcode sets it (the value comes from the save slot).
+        /// </summary>
+        public int MaxHealth
+        {
+            get
+            {
+                if (!Exists)
+                    return 0;
+
+                CPlayerInfo info = Game.PlayerInfo;
+                return info == null ? 0 : info.MaxHealth;
+            }
+        }
+
+        /// <summary>
+        /// Ceiling the game applies to armour (<c>CPlayerInfo::m_nMaxArmour</c>, 0x144); 100 in a
+        /// normal game. Read-only: no opcode sets it.
+        /// </summary>
+        public int MaxArmour
+        {
+            get
+            {
+                if (!Exists)
+                    return 0;
+
+                CPlayerInfo info = Game.PlayerInfo;
+                return info == null ? 0 : info.MaxArmour;
             }
         }
 
@@ -197,6 +245,36 @@ namespace GTABridge.Gameplay
             }
         }
 
+        /// <summary>Alias of <see cref="CurrentCar"/>, the name the task list uses.</summary>
+        public Car Vehicle
+        {
+            get { return Exists ? CurrentCar : default(Car); }
+        }
+
+        /// <summary>
+        /// Weapon in hand. It reads the active slot of <c>CPed::m_aWeapons</c> (the same value
+        /// <c>GET_CURRENT_PLAYER_WEAPON</c> returns), so it is <see cref="WeaponType.Unarmed"/>
+        /// when the player carries nothing.
+        /// </summary>
+        public WeaponType CurrentWeapon
+        {
+            get
+            {
+                if (!Exists)
+                    return WeaponType.Unarmed;
+
+                CPlayerPed ped = Game.Player;
+                if (ped == null)
+                    return WeaponType.Unarmed;
+
+                int slot = ped.ActiveWeaponSlot;
+                if (slot < 0 || slot >= CPed.WeaponSlots)
+                    return WeaponType.Unarmed;
+
+                return (WeaponType)(int)ped.GetWeapon(slot).WeaponType;
+            }
+        }
+
         /// <summary>True when the player is inside a vehicle.</summary>
         public bool InCar
         {
@@ -207,6 +285,16 @@ namespace GTABridge.Gameplay
         public bool IsOnFoot
         {
             get { return Ped.IsOnFoot; }
+        }
+
+        /// <summary>
+        /// True while the player is in a mission (<see cref="Mission.IsActive"/>, the native
+        /// <c>CTheScripts::IsPlayerOnAMission</c>). It is the same state the engine's mission
+        /// flag holds, not "has a mission script loaded".
+        /// </summary>
+        public bool IsOnMission
+        {
+            get { return Exists && Mission.IsActive; }
         }
 
         /// <summary>Current skin name, or an empty string when unavailable.</summary>
