@@ -1391,7 +1391,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [x] `Streaming.KeepLoaded(Model)`/`ReleaseKeepLoaded(Model)` with `KeepInMemory`.
 - [x] In-game check: player, ambient and cop classified correctly; `NUM5` changed cops with
       models 1/97/98 and civilians, `NUM6` restored them and `NUM9` rejected a vehicle model
-      (`gtabridge-2026-12-13_115707.log`). A mission/gang/emergency mix is still open for 9.6.
+      (`gtabridge-2026-12-13_115707.log`). ~~A mission/gang/emergency mix is still open for 9.6.~~
+      **Closed on 2026-12-13** (`gtabridge-2026-12-13_214113.log`): `mimenu test 9.2-classification:
+      PASS: civ, gang, cop, medic and fireman classified; 13 ambient peds scanned`, with `total=19
+      ambient=13 mission=5 players=1` and `ambient peds=13 with Random origin=13`.
 
 ### 13.4 Population (9.3)
 
@@ -1424,8 +1427,14 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       and the `mimenu` dropdown no longer offers them.
 - [x] In-game: the `AddToPopulation` detour installs (`Population: AddToPopulation detour
       installed`, `gtabridge-2026-12-13_124027.log`).
-- [ ] In-game: no on-foot ambient ped for 5 minutes with `Spawning = false`, including after a load
-      and after a mission.
+- [x] In-game: no on-foot ambient ped for 5 minutes with `Spawning = false`, including after a load
+      and after a mission. **Verified on 2026-12-13:** `mimenu test 9.3-empty-city-save: PASS: empty
+      for 5 min after a save load (125 known drivers)` in `gtabridge-2026-12-13_214113.log`, and
+      `mimenu test 9.3-empty-city-mission: PASS: empty for 5 min after a mission end (loads=0,
+      missions=1, spawns=0, known drivers=0)` in `gtabridge-2026-12-13_220831.log`, with
+      `AddToPopulation suppressed 9000 times`, no AV. The mission run raises
+      `MissionStart`/`MissionEnd` through the mission flag (the installed `main.scm` has no mission
+      table), then restores the slot.
 
 ### 13.5 Spawn lifecycle (9.4)
 
@@ -1445,16 +1454,21 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [x] `Population.PedSpawning` (pre): `PedSpawn` with `PedType`, `Model`, `Position` and a
       `Model`/`Type` replacement; runs on the game thread, after `ForcedType`/`ModelOverride`, and
       validates the replacement (forceable type, loaded ped model) before `AddPed`. `mimenu` logs
-      the first 3 per session (`PedSpawning N type=... model=... pos=...`); its in-game pass is
-      pending.
+      the first 3 per session (`PedSpawning N type=... model=... pos=...`). **Verified in game
+      (2026-12-13, `gtabridge-2026-12-13_214113.log`):** `mimenu test 9.4-spawn-events: PASS:
+      PedSpawning and PedRemoved fired (1 spawns, 14 removals)`; the 220831 log shows the same
+      lines at startup (`PedSpawning 1..3 type=CIVFEMALE/CIVMALE ...`).
 - [x] `Population.PedSpawned` (post): the real `Ped` (handle, type, model). `mimenu` uses it to
       queue new zombies and attack on the next tick. **Verified in game (2026-12-13,
       `gtabridge-2026-12-13_152735.log`):** 1500 spawns queued (`zombie spawn N handle=... model=7
       -> attack`) and the user confirmed the new zombies attack.
 - [x] `Population.PedRemoved` on `CPopulation.RemovePed` (0x53B160), raised before the original so
       the ped is still readable; it fires for `ClearAmbient` and for the engine's stream-out.
-      `mimenu` logs the first 3 per session and one every 50 (`ped removed N handle=... ambient=...`);
-      its in-game pass is pending.
+      `mimenu` logs the first 3 per session and one every 50 (`ped removed N handle=... ambient=...`).
+      **Verified in game (2026-12-13, `gtabridge-2026-12-13_214113.log`):** the
+      `9.4-spawn-events` PASS follows `ClearAmbient removed 14 peds, PedRemoved=14`; the 220831 log
+      shows `ped removed 1 handle=770 ambient=True model=11`, `2 handle=1025 ... model=33` and
+      `3 handle=1537 ... model=69`.
 - [x] Cancellation is `Spawning = false` (AddToPopulation), not null from `AddPed`; the
       `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` case (they go through `AddPedInCar`) is still not
       covered and is documented.
@@ -1481,8 +1495,13 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
       `ApplyPersistent` and the `ForcedType` limits (Cop rejected; gangs keep the model).
 - [ ] `docs/comandos-gameplay.md`: fix the §5.4 opcode table (`03DE`, `03DF`, `0503`, ...).
 - [x] `gen-api`, `api.json` and the web page regenerated; `CHANGELOG` updated.
-- [ ] Pass 1 (log): zombie horde + save/load, new spawns as zombies, no AV.
-- [ ] Pass 2 (log): empty city for 5 minutes, after a load and after a mission, no spawns, no AV.
+- [ ] Pass 1 (log): zombie horde + save/load, new spawns as zombies, no AV. *(The horde and new
+      spawns are verified (2026-12-13, `gtabridge-2026-12-13_152735.log`); the save/load leg is the
+      only part still open.)*
+- [x] Pass 2 (log): empty city for 5 minutes, after a load and after a mission, no spawns, no AV.
+      `gtabridge-2026-12-13_214113.log` (save) and `gtabridge-2026-12-13_220831.log` (mission):
+      `mimenu test 9.3-empty-city-save: PASS` and `9.3-empty-city-mission: PASS`, `AddToPopulation
+      suppressed 9000 times`, `0 on-foot`.
 - [ ] Closure: all criteria of `PLAN.md` §2.9 checked and the logs cited in this section.
 
 ---
@@ -1507,7 +1526,13 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
 - [x] `World.PedsInSphere/CarsInSphere/ObjectsInSphere` (arrays; `Ped.ForEach`, `Car.ForEach`
       and `MapObject.ForEach` are the allocation-free forms), plus `Car`/`MapObject`
       `Count/All/ForEach/InSphere` and `MapObject.Model`.
-- [ ] In-game pass of 10.1 (queries, `Entity.Delete`, `IsOnScreen`, nearest and sphere) with a log.
+- [x] In-game pass of 10.1 (queries, `Entity.Delete`, `IsOnScreen`, nearest and sphere) with a log.
+      **Verified on 2026-12-13** (`gtabridge-2026-12-13_220831.log`): `mimenu test 10.1-entity:
+      PASS: entity, ped, car and object queries, position, heading, delete and stale handles` (the
+      player, a `male01` ped, an `admiral` and a `briefcase`, with `Entity.Position/Heading`
+      setters and the stale handles rejected). The log keeps the untyped `World.TryGetEntity(object
+      handle=1) -> Ped` line as evidence of the handle-space collision; the typed overload is what
+      the test asserts.
 
 ### 14.2 Ped state and typed values (10.2)
 
@@ -1583,9 +1608,10 @@ toggle. `UiKit.csproj` moved to **0.4.0**; 109 designer tests and 158 Studio tes
   mission table; launching a missing mission restarts the script), then restores it. The verified
   file has a `# mimenu tests v2` header; bump it when a test changes. See rule 12 of `AGENTS.md`
   and `docs/verificacion.md` §6.
-- Phase 9 is implemented: 9.0-9.2 and `PedSpawned` are verified in game, 9.3-9.5 are in the tree and
-  9.4's `PedSpawned` is verified; the empty-city run, the 9.2 classification pass and the
-  `PedSpawning`/`PedRemoved` logs are the only evidence missing. Phase 10 has 10.1 (entity model and
-  queries) implemented, with its in-game pass pending, and **10.2 (ped readable state) verified in
-  game** (`gtabridge-2026-12-13_203522.log`). A milestone is not "closed" until it is verified in
-  game (rule 12 of `AGENTS.md`).
+- Phase 9 is implemented: 9.0-9.5 are verified in game and the in-game queue closed 9.2, 9.4 and
+  both empty-city runs on 2026-12-13 (`gtabridge-2026-12-13_214113.log` and
+  `gtabridge-2026-12-13_220831.log`); the zombie-horde save/load leg and the 9.6 documentation items
+  are the only evidence missing. Phase 10 has **10.1 (entity model and queries) verified in game**
+  (`gtabridge-2026-12-13_220831.log`: `mimenu test 10.1-entity: PASS`) and **10.2 (ped readable
+  state) verified in game** (`gtabridge-2026-12-13_203522.log`). A milestone is not "closed" until
+  it is verified in game (rule 12 of `AGENTS.md`).

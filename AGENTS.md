@@ -29,8 +29,13 @@ and its methods call the binary's functions.
   verified in game on 2026-12-13** (`gtabridge-2026-12-13_203522.log`): the player and the nearest
   ambient ped read correctly (`model=56 money=400 accuracy=60 personality=SensibleGuy threat=Gun,
   Explosion, DeadPeds`) and the freeze/visible/proofs/money/accuracy/threats round-trip returned
-  `OK`, then restored. 10.1's in-game pass is pending; 291 tests. Sub-milestones 10.3-10.8 are
-  planned (`PLAN.md` §2.10, `TASKS.md` §14).
+  `OK`, then restored. **10.1 verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_220831.log`, `mimenu test 10.1-entity: PASS: entity, ped, car and object
+  queries, position, heading, delete and stale handles`): the player, a `male01` ped, an `admiral`
+  and a `briefcase` were queried through the typed and untyped overloads, moved, deleted, and the
+  stale handles rejected; the log also records the untyped `World.TryGetEntity(object handle=1) ->
+  Ped` collision that makes the typed overload the correct call. 291 tests. Sub-milestones 10.3-10.8
+  are planned (`PLAN.md` §2.10, `TASKS.md` §14).
 
 - **Phase 9 started (2026-12-13).** The easy layer can order an existing entity but cannot
   enumerate, classify or control the population. **Phase 9** adds `Ped.All/ForEach/InSphere`,
@@ -65,8 +70,14 @@ and its methods call the binary's functions.
   tick. The events install their detours lazily, run on the game thread and have no cancellation
   (`Spawning = false` is the switch). `PedSpawned` is verified in game (2026-12-13,
   `gtabridge-2026-12-13_152735.log`: 1500 spawns, `zombie spawn N -> attack`); `mimenu` now logs the
-  first `PedSpawning`/`PedRemoved` events of each session so the next pass covers them. The
-  empty-city log and the rest of 9.6 are still pending.
+  first `PedSpawning`/`PedRemoved` events of each session so the next pass covers them. **The
+  `mimenu` Tests queue closed the remaining Phase 9 evidence on 2026-12-13**
+  (`gtabridge-2026-12-13_214113.log` and `_220831.log`): `9.2-classification` (`ambient peds=13 with
+  Random origin=13`), `9.4-spawn-events` (`PedSpawning`/`PedRemoved` observed) and both empty-city
+  runs, `9.3-empty-city-save` and `9.3-empty-city-mission` (`empty for 5 min after a save load/mission
+  end`, with `AddToPopulation suppressed 9000 times` and no AV). The mission variant raises
+  `MissionStart`/`MissionEnd` through the mission flag instead of launching a mission. Still open in
+  9.6: the zombie-horde save/load pass and the `documentation` items.
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
   *Restore*, live counts) and logs every action at `INFO`.
 

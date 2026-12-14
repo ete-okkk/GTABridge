@@ -143,7 +143,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `TryFromHandle`, `Count`, `All`, `ForEach` and `InSphere`, and `MapObject.Model` reads the engine
   field. `IEntity` was left out on purpose: casting these structs to an interface boxes them.
   Heading stays in degrees (Sanny convention); `Entity.Model` is read-only and `Car.InSphere`
-  skips health-0 cars by default. The in-game pass is pending.
+  skips health-0 cars by default. **Verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_220831.log`): `mimenu test 10.1-entity: PASS`, with the player, a `male01`,
+  an `admiral` and a `briefcase` queried, moved, deleted and their stale handles rejected; the log
+  also records the untyped `World.TryGetEntity(object handle=1) -> Ped` handle collision that makes
+  the typed overload the correct call.
 - **Spawn events: `Population.PedSpawning`, `PedSpawned` and `PedRemoved` (9.4).** `PedSpawning`
   runs inside `CPopulation::AddPed` (0x53B600) after `ForcedType`/`ModelOverride` and hands a
   `PedSpawn` whose `Type`/`Model` the handler may replace; the replacement is validated (forceable
@@ -176,8 +180,11 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `InitGame`, `RestartGame` and `MissionEnd` (the engine resets density and the forced type there;
   `MaxPeds` is sticky). `mimenu` gets a **Population** tab under *Commands* with the density/caps
   sliders, forced type, *No pedestrians*, *Zombies*, *Restore models*, *Clear*, *Reset*, *Refresh*
-  and a live counts line. 18 new tests (275/275). In-game verification of the detour and the
-  empty-city pass is still pending.
+  and a live counts line. 18 new tests (275/275). **Verified in game on 2026-12-13**
+  (`gtabridge-2026-12-13_214113.log` and `_220831.log`): the empty city held for 5 minutes after a
+  save load and after a mission end (`mimenu test 9.3-empty-city-save`/`-mission: PASS`, no AV), the
+  mission variant raising `MissionStart`/`MissionEnd` through the mission flag because this install's
+  `main.scm` has no mission table.
 - **Population queries and identity in `GTABridge.Gameplay`.** `Ped.All()` (snapshot), `Ped.Count`,
   `Ped.ForEach(PedVisitor)` (allocation-free) and `Ped.InSphere(center, radius, skipDead,
   skipPlayer)` expose the 140-slot pool; `Ped.TryFromHandle` reports a live handle. `Ped.Type`,

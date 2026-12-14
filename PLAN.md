@@ -157,8 +157,8 @@ validate before calling. `ZoneKey` is kept only for `Zone.At`. Details in §5.29
 | **2** | **CLEO Redux parity + remaining classes** | `638` typed wrappers, native extras and `--objects=all`; no gaps except `Credits`/`Math` | 2–3 weeks | ✅ Closed in-game (2026-12-04) |
 | **3** | **Mouse / UI** | Cursor and look managed by the mod without fighting the game (**brief in §2.3**) | 1–2 weeks | ✅ Closed in-game (2026-12-04); cutscene as a non-blocking pending item |
 | **4** | **Closure and modder experience** | Per-class smoke, `Verified`, web "Getting started", Sanny → GTABridge guide, template and example | 4–8 weeks (continuous) | 🟡 Partial |
-| **9** | **Gameplay world query and population** | `Ped.All/ForEach/InSphere`, `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence), `Ped.SetModel`, spawn events and the zombie/empty-city demos | 2–3 weeks | ⬜ Planned (2026-12-13) |
-| **10** | **Easy-layer completeness** | Queries and readable state for `Ped`/`Car`/`MapObject`, a common entity model, typed enums, player/mission/camera/audio/HUD completion, allocation and staleness tests | 4–8 weeks (continuous) | ⬜ Planned (2026-12-13) |
+| **9** | **Gameplay world query and population** | `Ped.All/ForEach/InSphere`, `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence), `Ped.SetModel`, spawn events and the zombie/empty-city demos | 2–3 weeks | 🟡 Implemented; 9.0-9.5 verified in game (2026-12-13), zombie save/load leg open |
+| **10** | **Easy-layer completeness** | Queries and readable state for `Ped`/`Car`/`MapObject`, a common entity model, typed enums, player/mission/camera/audio/HUD completion, allocation and staleness tests | 4–8 weeks (continuous) | 🟡 In progress (10.1 and 10.2 verified in game, 2026-12-13) |
 
 Realistic total: **~8–12 weeks to `Ported`** and **3–4 months for a broad `Verified`**.
 
@@ -690,8 +690,10 @@ the gap found in the 2026-12-13 review of the easy layer.
   and keep the zone model, and `Cop`, `Emergency` and `Fireman` are rejected because
   `CPopulation::AddPed` either hands the model to `CCopPed` (subtype 0..5, ped with model -1 and AV
   in `CWorld::Add`) or switches to model 5/6, which the population did not stream (AV in
-  `CPed::SetModelIndex`); both were verified on 2026-12-13. The in-game pass confirmed that the
-  detour installs; the empty-city run is still pending.
+  `CPed::SetModelIndex`); both were verified on 2026-12-13. **Verified in game (2026-12-13,
+  `gtabridge-2026-12-13_214113.log` and `_220831.log`):** the empty-city runs after a save load and
+  after a mission end held for the full 5 minutes (`mimenu test 9.3-empty-city-save: PASS` and
+  `9.3-empty-city-mission: PASS`, `AddToPopulation suppressed 9000 times`, no AV).
 - **9.4 - spawn hook (started).** `Population.ForcedType` and the new `Population.ModelOverride` are
   applied by a detour on `CPopulation::AddPed` (0x53B600) that only rewrites `(pedType, modelIndex)`
   during `AddToPopulation`: gangs spawn as singles again (the engine's group branch needed
@@ -704,14 +706,16 @@ the gap found in the 2026-12-13 review of the easy layer.
   `Criminal` and the gangs really fill the street; the civilians and `Gang8`/`Gang9` (no model in
   this `default.ide`) keep the zone skin and `ModelOverride` wins. The spawn events are in the next
   bullet.
-- **9.4 - spawn lifecycle (implemented, in-game pass pending).** `Population.PedSpawning` (pre,
+- **9.4 - spawn lifecycle (verified in game, 2026-12-13).** `Population.PedSpawning` (pre,
   `PedSpawn` with `Type`/`Model`/`Position`, the handler can replace type and skin and the values
   are validated), `Population.PedSpawned` (post, the real `Ped`) and `Population.PedRemoved` (on the
   `RemovePed` detour, before the ped disappears). The events install the detours lazily when the
   first handler subscribes and run on the game thread. Cancellation is `Spawning = false` (the
   `AddToPopulation` hook), not a null from `AddPed`, because the population code dereferences the
   result; `mimenu` uses `PedSpawned` to queue new zombies and call `KillPlayer` on the next tick,
-  outside the population stack.
+  outside the population stack. `gtabridge-2026-12-13_152735.log` (1500 zombie spawns) and
+  `_214113.log` (`mimenu test 9.4-spawn-events: PASS: PedSpawning and PedRemoved fired (1 spawns, 14
+  removals)`) close the events; a save/load round-trip of a zombie horde is still open.
 - **9.5 - model and aspect.** `Ped.SetModel(Model)` reproduces `CPed::Undress` + `CPed::Dress`
   without the destructive `RequestSpecialModel` of 0x0352: `RemoveWeaponModel(-1)` (0x4FFD80),
   `CWorld.Remove` (0x4DB310), `DeleteRwObject()`, virtual `SetModelIndex(uint)` (rebuilds the clump
@@ -730,21 +734,24 @@ the gap found in the 2026-12-13 review of the easy layer.
 
 **Status (2026-12-13):** 9.0, 9.1 and 9.2 are implemented and **verified in game**
 (`gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including cops,
-`NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.
-**9.3 (`Population`) is implemented** in the tree (detour, cleanup, persistence and 275 tests);
-its in-game pass, the `mimenu` Population tab already exists and the 9.4 spawn events are still
-pending. **9.6:** the *Population* page of `mimenu` and the §5.18 recipe section are in; the two
-logs (zombie horde + save/load and empty city + mission) are what closes the phase.
+`NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV. **9.3
+(`Population`) is verified in game** (`gtabridge-2026-12-13_214113.log` and `_220831.log`: empty
+city after a save load and after a mission end), **9.4 spawn events are verified**
+(`mimenu test 9.4-spawn-events: PASS`) and **9.5 `Ped.SetModel` is verified with 9.0-9.2**. **9.6:**
+the *Population* page of `mimenu` and the §5.18 recipe section are in; the zombie-horde save/load
+leg and the remaining documentation items are what closes the phase.
 
 **Closure criteria:**
 
 - [ ] `Ped.All()` returns exactly the live pool slots; `ForEach` is allocation-free and `All()` is
       not called per frame.
-- [ ] Player, ambient, mission, cop, gang and emergency peds are classified correctly in game.
+- [x] Player, ambient, mission, cop, gang and emergency peds are classified correctly in game
+      (`mimenu test 9.2-classification: PASS`, `gtabridge-2026-12-13_214113.log`).
 - [ ] Zombies keep the model and the objective after a save/load, and new ambient peds spawn as
       zombies.
-- [ ] No pedestrian spawns for 5 minutes after `MaxPeds = 0` / `Spawning = false`, including after a
-      load and after a mission.
+- [x] No pedestrian spawns for 5 minutes after `MaxPeds = 0` / `Spawning = false`, including after a
+      load and after a mission (`mimenu test 9.3-empty-city-save`/`-mission: PASS`,
+      `gtabridge-2026-12-13_214113.log` and `_220831.log`).
 - [ ] No AV, no stale handle, and build/tests/CI/API/i18n green.
 
 **Risks and limits:** the `AddPed` hook also sees `CREATE_RANDOM_CHAR_AS_DRIVER/PASSENGER` (they go
@@ -765,7 +772,10 @@ are the documented exception.
   `Heading`, `Delete`, `IsOnScreen`, `AsPed/AsCar/AsObject`), `EntityKind`, `World.TryGetPed/Car/
   Object`, `World.TryGetEntity`, `World.Count`, `World.Nearest*`, `World.*InSphere` and
   `Ped`/`Car`/`MapObject.TryFromHandle`. `IEntity` is deliberately out (casting the structs to an
-  interface boxes them; `EntityKind` + `As*` is the allocation-free equivalent).
+  interface boxes them; `EntityKind` + `As*` is the allocation-free equivalent). **Verified in game
+  (2026-12-13, `gtabridge-2026-12-13_220831.log`):** `mimenu test 10.1-entity: PASS`, with the
+  player, a `male01`, an `admiral` and a `briefcase` queried, moved, deleted and their stale handles
+  rejected.
 - **10.2 - ped state.** Done in the tree: getters that read the native flags directly (`IsFrozen`,
   `IsVisible`, `IsBleeding`, `IsInAir`, `IsLanding`, `IsRunning`, `IsAimingGun`, `IsPointingGunAt`,
   `IsLooking`, `IsTalking`, `IsFiringWeapon`, `HeedsThreats`, `StaysInSamePlace`, `CantBeDraggedOut`,
@@ -774,7 +784,8 @@ are the documented exception.
   `ThreatSearch`, `Money`, `Accuracy`, `AnimGroup`, `Personality`), typed `PedThreat`, `PedProofs`,
   `GetWeapon(WeaponSlot)` and the `PedThreat` overloads of `SetThreatSearch` and
   `GameRules.Set/ClearThreatForPedType`. `IsCrouched` is the opcode `IsDucking`; `Ped.Say` is not
-  possible (no `SET_CHAR_SAY` in VC); `Undress`/`Dress` already existed. The in-game pass is pending.
+  possible (no `SET_CHAR_SAY` in VC); `Undress`/`Dress` already existed. **Verified in game on
+  2026-12-13** (`gtabridge-2026-12-13_203522.log`).
 - **10.3 - vehicles.** `Car.All/ForEach/InSphere/Nearest`, `Driver`, `Passengers`, `Occupants`,
   `Color1`/`Color2` get/set, `IsLawEnforcement`, `IsBoat/Heli/Plane/Bike`, `Fix`, `Burn`, `Explode`,
   `SetDoorOpen`, `Damage`, `PlaceOnGround`; `Car.SetModel` only where verified.
@@ -791,10 +802,11 @@ are the documented exception.
   `GameplayException` with a fix for every new wrapper, docs/recipes/API/i18n and a "kitchen sink"
   demo in `mimenu`.
 
-**Status (2026-12-13):** **10.1 implemented** in the tree (entity model and queries); its in-game
-pass is pending. **10.2 is verified in game** (`gtabridge-2026-12-13_203522.log`: player and nearest
-ambient ped read, and the freeze/visible/proofs/money/accuracy/threats round-trip returned `OK`).
-10.3-10.8 are planned. 291 tests.
+**Status (2026-12-13):** **10.1 is verified in game** (`gtabridge-2026-12-13_220831.log`:
+`mimenu test 10.1-entity: PASS`, entity model and all queries). **10.2 is verified in game**
+(`gtabridge-2026-12-13_203522.log`: player and nearest ambient ped read, and the
+freeze/visible/proofs/money/accuracy/threats round-trip returned `OK`). 10.3-10.8 are planned.
+291 tests.
 
 **Acceptance criteria:**
 
