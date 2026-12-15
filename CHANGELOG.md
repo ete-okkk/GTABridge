@@ -90,7 +90,10 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `KnockPedOutCar`, `DoDriveByShootings` and `VehicleDamage`. Subtypes add `CBike.Fix`/
   `KnockOffRider`/`DoDriveByShootings`/`VehicleDamage`, `CBoat.AddWakePoint`/`PruneWakeTrail`/
   `ApplyWaterResistance`/`DoDriveByShootings`, `CHeli.SendDownSwat`, static `CPlane.LoadPath` and
-  `CTrain.AddPassenger`. `VehicleWrapperTests` and the prologue/vtable checks cover the build.
+  `CTrain.AddPassenger`. `DoDriveByShootings` on `CAutomobile`, `CBike` and `CBoat` skips the
+  native when there is no valid driver (the native dereferences `m_pDriver` at `+0x1A8`
+  unconditionally), and `CBoat.ApplyWaterResistance` guards a missing `m_pBoatHandling` block.
+  `VehicleWrapperTests` and the prologue/vtable checks cover the build.
 - **P1 W1 `CPed` practical wrapper methods.** `CPed` now wraps the mission/mod-facing
   `CPed.cpp` subset with validated `this` and pointer arguments: state (`AimGun`, `Attack`,
   `Avoid`, `Flee`, `Idle`, `Pause`, `SetIdle`, `ClearObjective`, `ClearFollowPath`,

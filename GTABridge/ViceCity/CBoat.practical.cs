@@ -48,16 +48,33 @@ namespace GTABridge.ViceCity
             if (IsValid) _PruneWakeTrail((IntPtr)BaseAddress);
         }
 
-        /// <summary><c>CBoat::ApplyWaterResistance</c> (0x59FB30).</summary>
+        /// <summary>
+        /// <c>CBoat::ApplyWaterResistance</c> (0x59FB30). The native dereferences
+        /// <c>m_pBoatHandling</c> (+0x2F0), so a missing handling block is a no-op here.
+        /// </summary>
         public void ApplyWaterResistance()
         {
-            if (IsValid) _ApplyWaterResistance((IntPtr)BaseAddress);
+            if (!IsValid)
+                return;
+            int boatHandling;
+            if (!Memory.TryReadPointer(BaseAddress + 0x2F0, out boatHandling) ||
+                boatHandling == 0)
+                return;
+            _ApplyWaterResistance((IntPtr)BaseAddress);
         }
 
-        /// <summary><c>CBoat::DoDriveByShootings</c> (0x5C9540).</summary>
+        /// <summary>
+        /// <c>CBoat::DoDriveByShootings</c> (0x5C9540). The native reads the driver pointer
+        /// at +0x1A8 without checking it, so an empty boat is a no-op here.
+        /// </summary>
         public void DoDriveByShootings()
         {
-            if (IsValid) _DoDriveByShootings((IntPtr)BaseAddress);
+            if (!IsValid)
+                return;
+            CPed driver = Driver;
+            if (driver == null || !driver.IsValid)
+                return;
+            _DoDriveByShootings((IntPtr)BaseAddress);
         }
     }
 }

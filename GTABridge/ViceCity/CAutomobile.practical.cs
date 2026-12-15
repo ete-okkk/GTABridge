@@ -144,10 +144,18 @@ namespace GTABridge.ViceCity
             return new CPed(result);
         }
 
-        /// <summary><c>CAutomobile::DoDriveByShootings</c> (0x5C97B0).</summary>
+        /// <summary>
+        /// <c>CAutomobile::DoDriveByShootings</c> (0x5C97B0). The native reads the driver
+        /// pointer at +0x1A8 without checking it, so an empty vehicle is a no-op here.
+        /// </summary>
         public void DoDriveByShootings()
         {
-            if (IsValid) _DoDriveByShootings((IntPtr)BaseAddress);
+            if (!IsValid)
+                return;
+            CPed driver = Driver;
+            if (driver == null || !driver.IsValid)
+                return;
+            _DoDriveByShootings((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CAutomobile::VehicleDamage</c> (0x59B550).</summary>

@@ -35,10 +35,18 @@ namespace GTABridge.ViceCity
             if (IsValid) _Fix((IntPtr)BaseAddress);
         }
 
-        /// <summary><c>CBike::DoDriveByShootings</c> (0x5C91E0).</summary>
+        /// <summary>
+        /// <c>CBike::DoDriveByShootings</c> (0x5C91E0). The native reads the driver/rider
+        /// pointer at +0x1A8 without checking it, so an empty bike is a no-op here.
+        /// </summary>
         public void DoDriveByShootings()
         {
-            if (IsValid) _DoDriveByShootings((IntPtr)BaseAddress);
+            if (!IsValid)
+                return;
+            CPed driver = Driver;
+            if (driver == null || !driver.IsValid)
+                return;
+            _DoDriveByShootings((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CBike::VehicleDamage</c> (0x614860).</summary>
