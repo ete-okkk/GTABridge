@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
     /// <summary>CWeaponInfo wrapper (Vice City 1.0 EN). Size: 0x64. Static array aWeaponInfo[37] (pointer at 0x782A14). Offsets verified against plugin-sdk (CWeaponInfo.h / CWeaponInfo.cpp).</summary>
-    public class CWeaponInfo
+    public partial class CWeaponInfo
     {
         private const int aWeaponInfoAddr = 0x782A14;      // CWeaponInfo aWeaponInfo[37]
         private const int WeaponInfoSize = 0x64;

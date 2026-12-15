@@ -281,5 +281,46 @@ namespace GTABridge.Tests
                 Assert.Equal(item.Bytes, bytes);
             }
         }
+
+        [Fact]
+        public void PhysicsMatrixAndWeaponWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            var expected = new[]
+            {
+                new { Address = 0x4B39F0, Bytes = new byte[] { 0x53, 0x56, 0x89, 0xCB } },       // ApplyFriction(phys,...)
+                new { Address = 0x4B5200, Bytes = new byte[] { 0x53, 0x56, 0x89, 0xCB } },       // ApplyFriction(float,...)
+                new { Address = 0x4B8EC0, Bytes = new byte[] { 0x53, 0x56, 0x89, 0xCB } },       // ApplyTurnSpeed
+                new { Address = 0x4B9010, Bytes = new byte[] { 0x8A, 0x41, 0x51, 0x53 } },       // GetHasCollidedWith
+                new { Address = 0x4B9450, Bytes = new byte[] { 0x53, 0x89, 0xCB, 0x8A } },       // CheckCollision
+                new { Address = 0x4BAC70, Bytes = new byte[] { 0x8A, 0x81, 0x1B, 0x01 } },       // ApplyMoveSpeed
+                new { Address = 0x4BACC0, Bytes = new byte[] { 0x53, 0x56, 0x89, 0xCB } },       // ApplyTurnForce
+                new { Address = 0x4BADC0, Bytes = new byte[] { 0x89, 0xC8, 0x56, 0x57 } },       // ApplyMoveForce
+                new { Address = 0x4BAE30, Bytes = new byte[] { 0x53, 0x89, 0xCB, 0x8B } },       // RemoveFromMovingList
+                new { Address = 0x4BAE90, Bytes = new byte[] { 0x53, 0x89, 0xCB, 0x8A } },       // AddToMovingList
+                new { Address = 0x4BAEE0, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // RemoveAndAdd
+                new { Address = 0x4DE960, Bytes = new byte[] { 0x89, 0xC8, 0x53, 0xD9 } },       // CopyToRwMatrix
+                new { Address = 0x4DF970, Bytes = new byte[] { 0x8B, 0x41, 0x40, 0xD9 } },       // CMatrix::Update
+                new { Address = 0x4DF9E0, Bytes = new byte[] { 0x53, 0x89, 0xCB, 0x8B } },       // CMatrix::Detach
+                new { Address = 0x4DFA40, Bytes = new byte[] { 0x53, 0x89, 0xCB, 0x8B } },       // CMatrix::Attach
+                new { Address = 0x5D5170, Bytes = new byte[] { 0x8B, 0x44, 0x24, 0x04 } }        // FindWeaponFireType
+            };
+
+            foreach (var item in expected)
+            {
+                byte[] bytes;
+                Assert.True(GameInfo.TryReadImageBytes(exe, item.Address, item.Bytes.Length, out bytes),
+                    "could not read 0x" + item.Address.ToString("X"));
+                Assert.Equal(item.Bytes, bytes);
+            }
+
+            // CPhysical::ProcessEntityCollision is virtual slot 17 (0x69C9F4 + 17*4): 0x4AF240.
+            byte[] processCollision;
+            Assert.True(GameInfo.TryReadImageBytes(exe, 0x69CA38, 4, out processCollision));
+            Assert.Equal(new byte[] { 0x40, 0xF2, 0x4A, 0x00 }, processCollision);
+        }
     }
 }

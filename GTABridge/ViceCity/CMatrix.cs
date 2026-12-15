@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
-    public class CMatrix
+    public partial class CMatrix
     {
         private const int UpdateRWAddress = 0x4DF8F0; // CMatrix::UpdateRW (VC 1.0 EN)
 

@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 namespace GTABridge.ViceCity
 {
 
-    public class CPhysical : CEntity
+    public partial class CPhysical : CEntity
     {
         public const float DefaultGravity = 0.008f;
 
@@ -129,29 +129,56 @@ namespace GTABridge.ViceCity
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => Memory.WriteVector(BaseAddress + 0x00D0, value);
         }
+        /// <summary><c>m_collisionList</c> (CEntryInfoList, 0xDC).</summary>
+        public CEntryInfoList CollisionList
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => new CEntryInfoList(BaseAddress + 0x00DC);
+        }
+
+        /// <summary><c>m_pMovingListNode</c> (CPtrNode*, 0xE0).</summary>
+        public IntPtr MovingListNode
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => (IntPtr)Memory.ReadInt32(BaseAddress + 0x00E0);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteInt32(BaseAddress + 0x00E0, value.ToInt32());
+        }
+
+        /// <summary><c>uCollideExtra</c> (0xE4).</summary>
+        public byte CollideExtra
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + 0x00E4);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x00E4, value);
+        }
+
+        /// <summary><c>uCollideInfo</c> (0xE5).</summary>
         public byte CollideInfo
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadByte(BaseAddress + 0x00E0);
+            get => Memory.ReadByte(BaseAddress + 0x00E5);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteByte(BaseAddress + 0x00E0, value);
+            set => Memory.WriteByte(BaseAddress + 0x00E5, value);
         }
+        /// <summary><c>m_nNumCollisionRecords</c> (0xE6).</summary>
         public byte NumCollisionRecords
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadByte(BaseAddress + 0x00EC);
+            get => Memory.ReadByte(BaseAddress + 0x00E6);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteByte(BaseAddress + 0x00EC, value);
+            set => Memory.WriteByte(BaseAddress + 0x00E6, value);
         }
         public byte field_E7
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Memory.ReadByte(BaseAddress + 0x00F8);
+            get => Memory.ReadByte(BaseAddress + 0x00E7);
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Memory.WriteByte(BaseAddress + 0x00F8, value);
+            set => Memory.WriteByte(BaseAddress + 0x00E7, value);
         }
 
-        // CEntity *m_apCollisionRecords[6];
+        // CEntity *m_apCollisionRecords[6] at 0xE8; see GetCollisionRecord/TryGetCollisionRecord.
 
         public float TotalSpeed
         {
@@ -164,7 +191,19 @@ namespace GTABridge.ViceCity
             get => Memory.ReadFloat(BaseAddress + 0x104);
             set => Memory.WriteFloat(BaseAddress + 0x104, value);
         }
-        // int PhyscColliding;
+        /// <summary><c>m_pPhysColliding</c> (CPhysical*, 0x108), or null.</summary>
+        public CPhysical PhysColliding
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                int pointer;
+                if (!Memory.TryReadPointer(BaseAddress + 0x108, 0x120, out pointer))
+                    return null;
+                return new CPhysical((IntPtr)pointer);
+            }
+        }
+
         public CVector CollisionPowerVector
         {
             get => Memory.ReadVector(BaseAddress + 0x10C);
@@ -175,6 +214,42 @@ namespace GTABridge.ViceCity
         {
             get => Memory.ReadInt16(BaseAddress + 0x118);
             set => Memory.WriteInt16(BaseAddress + 0x118, value);
+        }
+
+        /// <summary><c>m_nMoveFlags</c> (0x11A).</summary>
+        public byte MoveFlags
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + 0x11A);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x11A, value);
+        }
+
+        /// <summary><c>m_nCollFlags</c> (0x11B): bit 0 is <c>bIsFrozen</c>.</summary>
+        public byte CollFlags
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + 0x11B);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x11B, value);
+        }
+
+        /// <summary><c>m_nLastCollType</c> (0x11C).</summary>
+        public byte LastCollType
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + 0x11C);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x11C, value);
+        }
+
+        /// <summary><c>m_nZoneLevel</c> (0x11D).</summary>
+        public byte ZoneLevel
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Memory.ReadByte(BaseAddress + 0x11D);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Memory.WriteByte(BaseAddress + 0x11D, value);
         }
     }
 

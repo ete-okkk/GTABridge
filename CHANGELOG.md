@@ -7,6 +7,21 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 W6 `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** `CPhysical` wraps
+  `ApplyMoveForce`, `ApplyTurnForce`, `ApplyMoveSpeed`, `ApplyTurnSpeed`, `ApplyAirResistance`,
+  both `ApplyFriction` overloads, `CheckCollision`, `GetHasCollidedWith`, `AddCollisionRecord`,
+  `AddToMovingList`/`RemoveFromMovingList`/`RemoveAndAdd`, virtual `ProcessEntityCollision`
+  (vtable slot 17) and the collision-record array (`GetCollisionRecord`/`TryGetCollisionRecord`),
+  and fixes the `CollideInfo`/`NumCollisionRecords`/`field_E7` offsets plus adds
+  `CollisionList`, `MovingListNode`, `CollideExtra`, `PhysColliding`, `MoveFlags`, `CollFlags`,
+  `LastCollType` and `ZoneLevel`. `CMatrix` adds `GetPosition`/`GetRight`/`GetForward`/`GetUp`,
+  `Translate`, `Rotate*`, `SetRotate*` (including inline `SetRotateYOnly`), `SetTranslate*`,
+  `SetScale`, `ResetOrientation`, `SetUnity`, `Reorthogonalise`, `CopyOnlyMatrix`,
+  `CopyToRwMatrix`, `Update`, `Attach`/`AttachRW`/`Detach`, `TransformPoint` and `Multiply3x3`,
+  with lazy native binding so the type stays safe outside the game. `CEntity` adds
+  `GetColModel`, `GetBoundRadius`, `GetHeading`, `SetPosition` and `TransformFromObjectSpace`;
+  `CWeaponInfo` adds `FindWeaponFireType`. `PhysicsWrapperTests` and the prologue/vtable checks
+  cover it.
 - **P1 W5 `CTheScripts` cleanup/mission helpers and `CRunningScript`/`CTheZones` helpers.**
   `CTheScripts` adds `IsPlayerOnAMission`, `IsPlayerStopped`, `IsVehicleStopped`,
   `CleanUpThisPed`/`CleanUpThisVehicle`/`CleanUpThisObject`, `RemoveThisPed`,

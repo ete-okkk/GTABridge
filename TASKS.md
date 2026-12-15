@@ -155,7 +155,8 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `UpdateObjectIndices`, `RemoveScriptTextureDictionary`; implement or explicitly document
       `StartNewScript(string)` (it currently throws `NotImplementedException`) and complete the
       missing `CRunningScript`/`CTheZones` helpers used by those flows.
-- [ ] **W6. `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** `CPhysical` exposes
+- [ ] **W6. `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** *(Implementation and
+      pure/prologue tests done 2026-12-15; pending in-game `mimenu` PASS.)* `CPhysical` exposes
       fields only; wrap the force/collision API (`ApplyMoveForce`, `ApplyTurnForce`,
       `ApplyMoveSpeed`, `ApplyTurnSpeed`, `ApplyFriction`, `CheckCollision`,
       `GetHasCollidedWith`, `AddToMovingList`/`RemoveFromMovingList`, `ProcessEntityCollision`)
