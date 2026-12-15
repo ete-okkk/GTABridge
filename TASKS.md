@@ -87,8 +87,140 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5); section 5 (P3, publication and maintenance) is
-still open.
+**Next agent:** Phase 11 is closed (11.1-11.5). The main implementation tasks are the
+wrapper/easy-layer gaps below, in this order; section 5 (P3, publication and maintenance) stays
+open in parallel.
+
+## Main tasks - wrapper and easy-layer gaps (investigation 2026-12-14)
+
+Investigation against plugin-sdk VC headers (`plugin_vc/game_vc`, commit `15f15b6`) and
+`docs/coverage.json`: the easy layer already covers every opcode with a Sanny class (`810`
+wrapped + `18` excluded on purpose out of `828`; `1,436` natives total), so the missing work is
+low-level wrapper methods and higher-level easy-layer capabilities. Method counts are
+approximate name matches; verify each native prologue against `gta-vc.exe` and close each task
+with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
+
+### P1 - wrapper (`GTABridge.ViceCity` / `Generated`)
+
+- [ ] **W1. `CPed` practical methods.** The wrapper currently exposes only a handful of methods
+      (`FindPlayerPed`, `AnswerMobile`, `RemoveWeaponModel`, `PlayAnimation`, `GetWeapon`,
+      vehicle/animation helpers) while `CPed.h` declares 220. Add the mission/mod-facing subset,
+      with validated pointers and `this` calls: state/task methods (`SetPedState`,
+      `ClearObjective`, `ClearFollowPath`, `ClearWaitState`, `AimGun`, `Attack`, `Avoid`, `Flee`,
+      `Idle`, `Pause`), perception (`CanSeeEntity`, `OurPedCanSeeThisOne`,
+      `CheckThreatValidity`, `ReactToAttack`, `ReactToPointGun`), weapons/damage
+      (`AddWeaponModel`, `GiveDelayedWeapon`, `GrantAmmo`, `GetWeaponSlot`, `InflictDamage`,
+      `ClearWeapons`, `Dress`, `Undress`), and attachments/collision (`AttachPedToEntity`,
+      `DettachPedFromEntity`, `PositionPedOutOfCollision`, `PlacePedOnDryLand`,
+      `IsPedShootable`, `IsGangMember`, `GetNearestDoor`). Also replace the raw `bfFlagsA..M`
+      bytes and `pNextPathNode`/`pLastPathNode` placeholder fields with typed bit/pointer
+      properties where verified; keep the raw accessors for compatibility if needed.
+- [ ] **W2. `CVehicle` and `CAutomobile` methods.** `CVehicle` has 64 of 68 header methods
+      missing; add `BlowUpCar`, `BurstTyre`, `IsUpsideDown`, `IsOnItsSide`, `IsDoorClosed`/
+      `IsDoorFullyOpen`/`IsDoorMissing`, `IsOpenTopCar`, `CanPedEnterCar`/`CanPedExitCar`,
+      `GetHeightAboveRoad`, `OpenDoor`, `PlayCarHorn`, `ExtinguishCarFire`, `InflictDamage`,
+      `AddPassenger`, `RemovePassenger`, `SetDriver`, `GetComponentWorldPosition`,
+      `IsComponentPresent`. `CAutomobile` has no header methods wrapped (only `DamageManager`
+      and `GetDoor`): add `Fix`, `PopBoot`, `CloseBoot`, `SetDoorDamage`, `SetBumperDamage`,
+      `SetPanelDamage`, `SetTaxiLight`, `KnockPedOutCar`, `DoDriveByShootings`, `VehicleDamage`,
+      `PlaceOnRoadProperly`. Also cover the subtype methods (`CBike`, `CBoat`, `CHeli`, `CPlane`,
+      `CTrain`) at least for `Fix`, `KnockOffRider`, `AddWakePoint`, `SendDownSwat`, `LoadPath`,
+      `AddPassenger`.
+- [ ] **W3. `CPlayerInfo` and `CPlayerPed` methods and fields.** Add `KillPlayer`,
+      `ArrestPlayer`, `MakePlayerSafe`, `CancelPlayerEnteringCars`, `BlowUpRCBuggy`,
+      `IsPlayerInRemoteMode`, `IsRestartingAfterDeath`/`IsRestartingAfterArrest`,
+      `SavePlayerInfo`/`LoadPlayerInfo`, `Process`, `Clear`, `FindClosestCarSectorList`, and
+      properties for the fields that have offset constants but no accessor (`m_pVehicleEx`,
+      `m_nHookerMoneyTimer`, `m_nHookerTime`, `m_bFadeAfterRemoteVehicleExplosion`,
+      `m_nBustedAudioStatus`, `m_nLastBustMessageNumber`, `m_pSkinTexture`). Add the practical
+      `CPlayerPed` methods: `ReactivatePlayerPed`, `DeactivatePlayerPed`,
+      `GetPlayerInfoForThisPlayerPed`, `ProcessPlayerWeapon`, `MakeObjectTargettable`,
+      `KeepAreaAroundPlayerClear`, `DoStuffToGoOnFire`, `FindWeaponLockOnTarget`,
+      `EvaluateTarget`.
+- [ ] **W4. `CHud` complete and safe.** `CHud.cs` only wraps `SetHelpMessage`; add the rest of
+      the 17 methods (`SetMessage`, `SetBigMessage`, `SetZoneName`, `SetVehicleName`,
+      `IsHelpMessageBeingDisplayed`, `GetRidOfAllHudMessages`, `Draw`, `DrawAfterFade`,
+      `DrawFadeState`, `Initialise`, `ReInitialise`, `ResetWastedText`, `Shutdown`) and the
+      needed static HUD state fields. Audit `SetHelpMessage` against hard rule 10: it passes a
+      managed `string` as `LPWStr`; confirm whether the native copies it or stores the pointer,
+      and use a persistent buffer if it stores it.
+- [ ] **W5. `CTheScripts` cleanup and mission helpers.** Add `IsPlayerOnAMission`,
+      `CleanUpThisPed`/`CleanUpThisVehicle`/`CleanUpThisObject`, `ClearSpaceForMissionEntity`,
+      `Process`, `DrawScriptSpheres`, `UndoBuildingSwaps`, `UndoEntityInvisibilitySettings`,
+      `UpdateObjectIndices`, `RemoveScriptTextureDictionary`; implement or explicitly document
+      `StartNewScript(string)` (it currently throws `NotImplementedException`) and complete the
+      missing `CRunningScript`/`CTheZones` helpers used by those flows.
+- [ ] **W6. `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** `CPhysical` exposes
+      fields only; wrap the force/collision API (`ApplyMoveForce`, `ApplyTurnForce`,
+      `ApplyMoveSpeed`, `ApplyTurnSpeed`, `ApplyFriction`, `CheckCollision`,
+      `GetHasCollidedWith`, `AddToMovingList`/`RemoveFromMovingList`, `ProcessEntityCollision`)
+      and expose the collision-record array. `CMatrix` needs `Attach`, `Detach`,
+      `GetForward`/`GetRight`/`GetUp`/`GetPosition`, `Rotate*`, `SetRotate*`, `SetScale`,
+      `SetTranslate*`, `Translate`, `Update`, `CopyToRwMatrix`. Add
+      `CEntity.GetBoundRadius`, `CEntity.GetColModel`, `CEntity.GetHeading`,
+      `CEntity.SetPosition`, `CEntity.TransformFromObjectSpace`, and
+      `CWeaponInfo.FindWeaponFireType`; replace the `CEntity` RW union `IntPtr` placeholders only
+      where a safe typed wrapper exists.
+
+### P1 - easy layer (`GTABridge.Gameplay`)
+
+- [ ] **E1. Detailed world raycast/collision.** Wrap `CWorld.ProcessLineOfSight`,
+      `ProcessVerticalLine` and `TestSphereAgainstWorld` in a high-level `World.Raycast`/`Trace`
+      API returning hit, point, normal, surface/material, entity and distance; keep
+      `HasLineOfSight`/`GroundZ` as the fast queries. Validate the game thread, finite vectors,
+      flags and out-entity resolution through the entity pools.
+- [ ] **E2. Weapon metadata.** `Weapon` only exposes `GetModel`, `GetTypeForModel` and
+      `GetSlot`, while `CWeaponInfo` already has `Range`, `Damage`, `FiringRate`, `ReloadTime`,
+      `Ammunition`, `Speed`, `Radius`, `Lifespan`, `Spread`, `WeaponFire`, `FireOffset`,
+      `AnimToPlay`, `ModelId`, `Model2Id`, `WeaponFlags` and `WeaponSlot`. Expose a read-only
+      `Weapon.Info(WeaponType)` view (or equivalent) and typed fire-type helper, with guards for
+      non-weapon enum values and the game thread.
+- [ ] **E3. 3D markers and world fire/explosion helpers.** Expose `C3dMarkers`/`C3dMarker`
+      through the easy layer (place/update/remove marker, typed marker type/colour/size/pulse)
+      and add typed `World` helpers over `CWorld.SetPedsOnFire`, `SetCarsOnFire`,
+      `SetPedsChoking`, `TriggerExplosion(CVector, ..., CEntity creator, bool)` and
+      `UseDetonator`; keep the existing SCM `Explosion` as the simple variant. Include cleanup
+      and stale-creator handling.
+- [ ] **E4. Save-slot operations.** `SaveGame` only manages titles and slot paths. Expose
+      guarded slot operations over `C_PcSave.SaveSlot`, `DeleteSlot`, `PopulateSlotInfo`,
+      `ErrorCode` and `GenericGameStorage.CheckSlotDataValid` (and document the menu/game-state
+      preconditions, return `eSaveSlot`/`eSaveStatus` and never trigger them outside the game
+      thread). Cover slot validation and corrupt/empty files.
+- [ ] **E5. `Model` metadata.** `Model.Info` is internal and only `Id`/`Name`/`Type`/`IsPed`/
+      `IsVehicle`/`IsLoaded` are public. Add safe read-only metadata: model bounds/dimensions,
+      vehicle type/class, game name, wheel/doors/handling data where verified, and guards for
+      invalid/out-of-range ids. Keep streaming explicit.
+- [ ] **E6. HUD, text and screen helpers.** Expose the `CHud` state that the easy layer lacks
+      (`Hud.IsHelpMessageDisplayed`, zone/vehicle name override, `GetRidOfAllHudMessages`), add
+      text measurement over `CFont.GetStringWidth`, and expose `Camera.GetScreenRect` so mods
+      can do screen-space math without dropping to the raw camera wrapper. Decide and document
+      whether custom screen-space drawing belongs here or stays in the low-level `CSprite2d`/
+      `CFont` layer.
+
+### P2 - remaining wrapper and easy-layer work
+
+- [ ] **W7. Camera, animation, radar, zones and small classes.** Add `CCamera` control/query
+      methods (`GetLookDirection`, `GetLookingForwardFirstPerson`, `GetLookingLRBFirstPerson`,
+      `TakeControl*`, `SetCamPositionForFixedMode`, `SetZoomValue*`, spline/cutscene/motion-blur
+      helpers), `CAnimManager` block lifecycle (`LoadAnimFile(s)`, `AddAnimBlockRef`,
+      `RemoveAnimBlock*`, `UncompressAnimation`, `GetAnimation`, `GetAnimGroupName`), `CRadar`
+      unique blip/transform/draw/load-save methods, `CTheZones` creation/loading/saving and
+      `SetZone*` methods, `CPlaceable` orientation/matrix methods, `CFileLoader.AddTexDictionaries`/
+      `SaveTexDictionary`, `CClumpModelInfo.GetFrameFromName`, and the small geometry/type
+      helpers (`CBox.Set`, `CSphere.Set`, `CColSphere.Set`, `CColBox.Set`, `CQuaternion.Get/Set`,
+      `CKeyboardState.Clear`, `CPad` cheat/input helpers, `CWeapon` remaining three methods).
+- [ ] **E7. Physics, attachments, pathfinding, audio zones and audio control.** Once W6 exists,
+      expose forces/impulses on `Ped`/`Car`/`MapObject`; add generic entity attachment/detachment
+      where the native supports it; wrap `CPathFind.DoPathSearch` for route queries; expose
+      `Zone` audio-zone queries over the existing `CTheZones` audio helpers; expose useful
+      `cDMAudio` volume/radio/front-end-track methods not covered by SCM opcodes, with guards.
+- [ ] **D1. Documentation and consistency cleanup.** Reconcile `Player.MaxHealth`/`MaxArmour`
+      docs with generated `IncreaseMaxHealth` (0x055E)/`IncreaseMaxArmor` (0x055F) and the
+      `CPlayerInfo` setters; fix `docs/comandos-gameplay.md` (`IncreaseMaxArmour` spelling and
+      `055F/0560` opcode references); update `docs/gameplay-implementacion.md` where
+      `Ped.ClearFollowPath` is listed as pending although it is generated; refresh the coverage
+      notes for `CHud`, `CTheScripts.StartNewScript(string)` and the newly wrapped APIs, plus
+      the API/i18n artefacts (`gen-api`, `build-static`, `check-i18n --strict`).
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 
