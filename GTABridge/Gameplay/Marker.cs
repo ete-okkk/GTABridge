@@ -75,13 +75,24 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Number of active markers reported by the engine.</summary>
+        /// <summary>
+        /// Number of live marker slots (same criterion as <see cref="Exists"/> and
+        /// <see cref="All"/>). Not the engine's <c>C3dMarkers.NumActiveMarkers</c>, which
+        /// <c>C3dMarkers::Render</c> resets and rebuilds each frame for markers drawn in that
+        /// pass and is therefore 0 right after a same-tick <see cref="Create"/>.
+        /// </summary>
         public static int Count
         {
             get
             {
                 GameplayRuntime.EnsureGameThread();
-                return C3dMarkers.NumActiveMarkers;
+                int count = 0;
+                for (int i = 0; i < C3dMarkers.MaxMarkers; i++)
+                {
+                    if (new Marker(i).Exists)
+                        count++;
+                }
+                return count;
             }
         }
 

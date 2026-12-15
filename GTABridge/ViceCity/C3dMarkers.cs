@@ -24,7 +24,11 @@ namespace GTABridge.ViceCity
         public const int MarkerArrayAddress = 0x814018;
         /// <summary>C3dMarkers::m_pRpClumpArray — RpClump** @ 0x974C10.</summary>
         public const int RpClumpArrayAddress = 0x974C10;
-        /// <summary>C3dMarkers::NumActiveMarkers — int @ 0x978E10.</summary>
+        /// <summary>
+        /// C3dMarkers::NumActiveMarkers — int @ 0x978E10. <c>Render</c> resets it at the start
+        /// of each frame and increments it for each marker it draws, so it is the render-pass
+        /// counter of the last frame, not the count of live slots in the array.
+        /// </summary>
         public const int NumActiveMarkersAddress = 0x978E10;
         public const int MaxMarkers = 32;
 

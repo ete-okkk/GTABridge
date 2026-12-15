@@ -131803,7 +131803,7 @@
      "accessors": "get;",
      "sig": "public static int Count { get; }",
      "isStatic": true,
-     "summary": "Number of active markers reported by the engine.",
+     "summary": "Number of live marker slots (same criterion as and ). Not the engine's C3dMarkers.NumActiveMarkers , which C3dMarkers::Render resets and rebuilds each frame for markers drawn in that pass and is therefore 0 right after a same-tick .",
      "valueDoc": "",
      "note": ""
     },

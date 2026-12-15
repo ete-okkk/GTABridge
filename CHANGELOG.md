@@ -17,7 +17,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   non-weapon enum guards. `Marker`/`MarkerType` expose the 32 3D markers (create with
   Arrow/Cylinder, typed properties for id/type/position/size/colour/pulse/rotation/range/
   brightness, idempotent remove; `PlaceMarker` distance-modulates the alpha of Cylinder markers
-  while the `Colour` setter writes the exact RGBA) and are tracked by `MissionScope`; `World` adds
+  while the `Colour` setter writes the exact RGBA, and `Marker.Count` scans live slots instead of
+  the per-frame `C3dMarkers.NumActiveMarkers` render counter) and are tracked by `MissionScope`; `World` adds
   `SetPedsOnFire`, `SetCarsOnFire`, `SetPedsChoking`, creator-aware `TriggerExplosion`,
   `UseDetonator` and `ExtinguishCarFires` with stale-creator checks. `SaveGame` adds guarded
   `SaveSlot`, `DeleteSlot`, `PopulateSlotInfo`, `ErrorCode`, `CheckSlotDataValid`/`IsSlotValid`,
