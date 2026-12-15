@@ -10,7 +10,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 - **P1 easy layer E1-E6.** `World.Raycast`/`Trace` return a `RaycastHit` (hit, point, normal,
   surface/piece ids A/B, resolved `Entity`, raw pointer, distance) over
   `CWorld.ProcessLineOfSight`, with `RaycastFlags` validation, game-thread/finite guards;
-  `World.RaycastVertical`/`TraceVertical` wrap `ProcessVerticalLine`, `World.TestSphere` wraps
+  `World.RaycastVertical`/`TraceVertical` wrap `ProcessVerticalLine` (passing the ending Z the
+  native expects, `origin.Z - distance`), `World.TestSphere` wraps
   `TestSphereAgainstWorld` with stale-ignore handling. `Weapon.Info`/`TryGetInfo` expose
   read-only `WeaponStats` from `CWeaponInfo` plus `GetFireType` (weapon or weapon.dat name), with
   non-weapon enum guards. `Marker`/`MarkerType` expose the 32 3D markers (create with
@@ -50,6 +51,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   binding so touching the type outside the game stays safe; `StartNewScript(int)` validates the
   ScriptSpace range and `StartNewScript(string)` now throws a documented
   `NotSupportedException` (VC `main.scm` has offsets, not engine-visible names).
+  `GetScriptSlot`/`AllScriptSlots` return the 128 static slots active or not (`IsActive` tells
+  them apart), matching the free-list pool at `0x7DFC40`.
   `CRunningScript` adds `Init`, `CollectParameters` (pointer and `int[]`), `UpdateCompareFlag`
   and `GetScriptSpaceBase`. `CTheZones` adds the remaining header helpers: `CreateZone`,
   `FindNextZoneByLabelAndReturnIndex`, `Init`, `InitialiseAudioZoneArray`,
@@ -90,7 +93,9 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `KnockPedOutCar`, `DoDriveByShootings` and `VehicleDamage`. Subtypes add `CBike.Fix`/
   `KnockOffRider`/`DoDriveByShootings`/`VehicleDamage`, `CBoat.AddWakePoint`/`PruneWakeTrail`/
   `ApplyWaterResistance`/`DoDriveByShootings`, `CHeli.SendDownSwat`, static `CPlane.LoadPath` and
-  `CTrain.AddPassenger`. `DoDriveByShootings` on `CAutomobile`, `CBike` and `CBoat` skips the
+  `CTrain.AddPassenger`. `CloseBoot` closes the boot through virtual `OpenDoor` (boot node 18,
+  `eDoors.BOOT`, ratio 0); plugin-sdk's 0x585D80 is really the side-door closer. `DoDriveByShootings` on
+  `CAutomobile`, `CBike` and `CBoat` skips the
   native when there is no valid driver (the native dereferences `m_pDriver` at `+0x1A8`
   unconditionally), and `CBoat.ApplyWaterResistance` guards a missing `m_pBoatHandling` block.
   `VehicleWrapperTests` and the prologue/vtable checks cover the build.

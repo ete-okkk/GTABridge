@@ -204,9 +204,11 @@ namespace GTABridge.Gameplay
             GameplayRuntime.EnsureGameThread();
 
             CVector from = origin;
+            // CWorld::ProcessVerticalLine takes the ending Z coordinate, not a distance.
+            float targetZ = origin.Z - distance;
             CColPoint col = default(CColPoint);
             IntPtr entityPointer = IntPtr.Zero;
-            bool hit = CWorld.ProcessVerticalLine(ref from, distance, ref col, ref entityPointer,
+            bool hit = CWorld.ProcessVerticalLine(ref from, targetZ, ref col, ref entityPointer,
                 (flags & RaycastFlags.Buildings) != 0,
                 (flags & RaycastFlags.Vehicles) != 0,
                 (flags & RaycastFlags.Peds) != 0,

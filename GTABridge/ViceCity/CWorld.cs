@@ -167,7 +167,7 @@ namespace GTABridge.ViceCity
             bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doSeeThroughCheck, bool doCameraIgnoreCheck, bool doShootThroughCheck);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
-        private delegate bool _ProcessVerticalLineFn(ref CVector origin, float distance, ref CColPoint outColPoint, ref IntPtr outEntity,
+        private delegate bool _ProcessVerticalLineFn(ref CVector origin, float targetZ, ref CColPoint outColPoint, ref IntPtr outEntity,
             bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doSeeThroughCheck, IntPtr outCollPoly);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
@@ -223,9 +223,16 @@ namespace GTABridge.ViceCity
             bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doSeeThroughCheck, bool doCameraIgnoreCheck, bool doShootThroughCheck)
             => Memory.CallFunction<_ProcessLoSFn>(0x4D92D0)(ref origin, ref target, ref outColPoint, ref outEntity, buildings, vehicles, peds, objects, dummies, doSeeThroughCheck, doCameraIgnoreCheck, doShootThroughCheck);
 
-        public static bool ProcessVerticalLine(ref CVector origin, float distance, ref CColPoint outColPoint, ref IntPtr outEntity,
+        /// <summary>
+        /// Vertical world line from <paramref name="origin"/> to <paramref name="targetZ"/>
+        /// (<c>CWorld::ProcessVerticalLine</c>, 0x4D8B00). The second native argument is the
+        /// ending Z coordinate, not a length: the binary builds the second point as
+        /// <c>(origin.x, origin.y, targetZ)</c> (game callers pass e.g. <c>1000</c> or
+        /// <c>origin.z - 2</c>).
+        /// </summary>
+        public static bool ProcessVerticalLine(ref CVector origin, float targetZ, ref CColPoint outColPoint, ref IntPtr outEntity,
             bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doSeeThroughCheck, IntPtr outCollPoly)
-            => Memory.CallFunction<_ProcessVerticalLineFn>(0x4D8B00)(ref origin, distance, ref outColPoint, ref outEntity, buildings, vehicles, peds, objects, dummies, doSeeThroughCheck, outCollPoly);
+            => Memory.CallFunction<_ProcessVerticalLineFn>(0x4D8B00)(ref origin, targetZ, ref outColPoint, ref outEntity, buildings, vehicles, peds, objects, dummies, doSeeThroughCheck, outCollPoly);
 
         public static bool IsWanderPathClear(ref CVector origin, ref CVector target, float arg2, int arg3) => Memory.CallFunction<_IsWanderPathClearFn>(0x4D2620)(ref origin, ref target, arg2, arg3);
 

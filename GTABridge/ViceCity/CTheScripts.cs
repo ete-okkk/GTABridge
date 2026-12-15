@@ -363,16 +363,18 @@ namespace GTABridge.ViceCity
                 yield return new CRunningScript((IntPtr)address);
         }
 
-        /// <summary>Get the static script pool array (128 slots).</summary>
+        /// <summary>Wrap slot <paramref name="index"/> of the static script pool (128 slots), active or not.</summary>
         public static CRunningScript GetScriptSlot(int index)
         {
             if (index < 0 || index >= MaxScripts)
                 throw new ArgumentOutOfRangeException(nameof(index));
             int addr = ScriptsArrayAddr + index * ScriptSize;
-            // Check if active (m_bIsActive at 0x78)
-            if (Memory.IsReadable(addr + 0x78, 1) && Memory.Read1bBool(addr + 0x78))
-                return new CRunningScript((IntPtr)addr);
-            return null;
+            // The pool holds 128 CRunningScript objects reused through a free list; free slots
+            // are still valid memory, just with m_bIsActive false. Return the slot unconditionally
+            // and let callers inspect IsActive.
+            return Memory.IsValidPointer(addr, ScriptSize)
+                ? new CRunningScript((IntPtr)addr)
+                : null;
         }
 
         /// <summary>Iterate all 128 script slots (active or not).</summary>

@@ -11660,7 +11660,7 @@
      "params": [],
      "sig": "public void CloseBoot()",
      "isStatic": false,
-     "summary": "CAutomobile::CloseBoot (0x585D80).",
+     "summary": "Closes the boot through the vehicle's virtual OpenDoor (boot node CAR_BOOT=18 , , ratio 0). The plugin-sdk symbol named CloseBoot at 0x585D80 is really the side-door closer (it only touches doors 2..5), so it does not close the boot.",
      "returnsDoc": "",
      "note": ""
     },
@@ -84695,10 +84695,10 @@
        "auto": true
       },
       {
-       "name": "distance",
+       "name": "targetZ",
        "type": "float",
        "mods": [],
-       "summary": "Distancia.",
+       "summary": "Objetivo z.",
        "auto": true
       },
       {
@@ -84769,13 +84769,12 @@
        "auto": true
       }
      ],
-     "sig": "public static bool ProcessVerticalLine(ref CVector origin, float distance, ref CColPoint outColPoint, ref IntPtr outEntity,             bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doSeeThroughCheck, IntPtr outCollPoly)",
+     "sig": "public static bool ProcessVerticalLine(ref CVector origin, float targetZ, ref CColPoint outColPoint, ref IntPtr outEntity,             bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doSeeThroughCheck, IntPtr outCollPoly)",
      "isStatic": true,
-     "summary": "Procesa vertical línea.",
+     "summary": "Vertical world line from to ( CWorld::ProcessVerticalLine , 0x4D8B00). The second native argument is the ending Z coordinate, not a length: the binary builds the second point as (origin.x, origin.y, targetZ) (game callers pass e.g. 1000 or origin.z - 2 ).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x4d8b00",
-     "auto": true
+     "addr": "0x4d8b00"
     },
     {
      "kind": "method",

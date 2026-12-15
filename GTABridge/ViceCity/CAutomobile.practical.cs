@@ -10,7 +10,6 @@ namespace GTABridge.ViceCity
     /// </summary>
     public partial class CAutomobile
     {
-        private const int CloseBootAddr = 0x585D80;
         private const int DoDriveByShootingsAddr = 0x5C97B0;
         private const int FixAddr = 0x588530;
         private const int KnockPedOutCarAddr = 0x585F20;
@@ -43,8 +42,6 @@ namespace GTABridge.ViceCity
         private delegate IntPtr _AutoThisWeaponUShortPedPtr(IntPtr _this, eWeaponType weapon,
             ushort arg1, IntPtr ped);
 
-        private static readonly _AutoThisVoid _CloseBoot =
-            Memory.CallFunction<_AutoThisVoid>(CloseBootAddr);
         private static readonly _AutoThisVoid _DoDriveByShootings =
             Memory.CallFunction<_AutoThisVoid>(DoDriveByShootingsAddr);
         private static readonly _AutoThisVoid _Fix =
@@ -82,10 +79,16 @@ namespace GTABridge.ViceCity
             if (IsValid) _Fix((IntPtr)BaseAddress);
         }
 
-        /// <summary><c>CAutomobile::CloseBoot</c> (0x585D80).</summary>
+        /// <summary>
+        /// Closes the boot through the vehicle's virtual <c>OpenDoor</c> (boot node
+        /// <c>CAR_BOOT=18</c>, <see cref="eDoors.BOOT"/>, ratio 0). The plugin-sdk symbol
+        /// named <c>CloseBoot</c> at 0x585D80 is really the side-door closer (it only touches
+        /// doors 2..5), so it does not close the boot.
+        /// </summary>
         public void CloseBoot()
         {
-            if (IsValid) _CloseBoot((IntPtr)BaseAddress);
+            if (IsValid)
+                OpenDoor(18, eDoors.BOOT, 0f);
         }
 
         /// <summary><c>CAutomobile::PopBoot</c> (0x585E60).</summary>
