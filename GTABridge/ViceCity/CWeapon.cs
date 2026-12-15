@@ -57,6 +57,9 @@ namespace GTABridge.ViceCity
         private const int DoTankDoomAimingAddr = 0x5CA8B0;
         private const int DoDriveByAutoAimingAddr = 0x5CA400;
         private const int FireOneInstantHitRoundAddr = 0x5C9BB0;
+        private const int MakePedsJumpAtShotAddr = 0x5C8C30;
+        private const int BlowUpExplosiveThingsAddr = 0x5C8AE0;
+        private const int CheckForShootingVehicleOccupantAddr = 0x5C8520;
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
@@ -106,11 +109,14 @@ namespace GTABridge.ViceCity
         private delegate void _TwoEntitiesTwoRefVectorsFn(IntPtr first, IntPtr second, ref CVector start, ref CVector end);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _TwoRefVectorsIntFn(ref CVector start, ref CVector end, int damage);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _PhysicalTwoRefVectorsFn(IntPtr firingEntity, ref CVector start, ref CVector end);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _EntityVoidFn(IntPtr thing);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _CheckShootingOccupantFn(ref IntPtr collideEntity, ref CColPoint colPoint,
+            eWeaponType type, ref CVector start, ref CVector end);
 
-        private static readonly _ThisBoolFn _HasWeaponAmmoToBeUsed = Memory.CallFunction<_ThisBoolFn>(HasWeaponAmmoToBeUsedAddr);
-        private static readonly _ThisBoolFn _IsTypeMelee = Memory.CallFunction<_ThisBoolFn>(IsTypeMeleeAddr);
-        private static readonly _ThisBoolFn _IsType2Handed = Memory.CallFunction<_ThisBoolFn>(IsType2HandedAddr);
-        private static readonly _ThisVoidFn _Reload = Memory.CallFunction<_ThisVoidFn>(ReloadAddr);
 
         /// <summary>Weapon type (eWeaponType).</summary>
         public eWeaponType WeaponType
@@ -174,16 +180,16 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>Does it have ammo to use?</summary>
-        public bool HasWeaponAmmoToBeUsed() => _HasWeaponAmmoToBeUsed((IntPtr)BaseAddress);
+        public bool HasWeaponAmmoToBeUsed() => Memory.CallFunction<_ThisBoolFn>(HasWeaponAmmoToBeUsedAddr)((IntPtr)BaseAddress);
 
         /// <summary>Is it a melee weapon?</summary>
-        public bool IsTypeMelee() => _IsTypeMelee((IntPtr)BaseAddress);
+        public bool IsTypeMelee() => Memory.CallFunction<_ThisBoolFn>(IsTypeMeleeAddr)((IntPtr)BaseAddress);
 
         /// <summary>Is it a two-handed weapon?</summary>
-        public bool IsType2Handed() => _IsType2Handed((IntPtr)BaseAddress);
+        public bool IsType2Handed() => Memory.CallFunction<_ThisBoolFn>(IsType2HandedAddr)((IntPtr)BaseAddress);
 
         /// <summary>Reloads the weapon.</summary>
-        public void Reload() => _Reload((IntPtr)BaseAddress);
+        public void Reload() => Memory.CallFunction<_ThisVoidFn>(ReloadAddr)((IntPtr)BaseAddress);
 
         /// <summary>CWeapon::Initialise (0x5D4D00).</summary>
         public void Initialise(eWeaponType type, int ammoTotal)
@@ -327,6 +333,46 @@ namespace GTABridge.ViceCity
         /// <summary>FireOneInstantHitRound (0x5C9BB0, cdecl): one instant-hit round between two points.</summary>
         public static void FireOneInstantHitRound(ref CVector start, ref CVector end, int damage)
             => Memory.CallFunction<_TwoRefVectorsIntFn>(FireOneInstantHitRoundAddr)(ref start, ref end, damage);
+
+        /// <summary>
+        /// <c>CWeapon::MakePedsJumpAtShot(CPhysical*, CVector*, CVector*)</c> (0x5C8C30):
+        /// makes nearby peds react to a shot travelling from <paramref name="start"/> to
+        /// <paramref name="end"/>.
+        /// </summary>
+        public static void MakePedsJumpAtShot(CPhysical firingEntity, ref CVector start, ref CVector end)
+        {
+            if (firingEntity == null || firingEntity.BaseAddress == 0 ||
+                !Memory.IsViceCityImage())
+                return;
+            Memory.CallFunction<_PhysicalTwoRefVectorsFn>(MakePedsJumpAtShotAddr)(
+                (IntPtr)firingEntity.BaseAddress, ref start, ref end);
+        }
+
+        /// <summary>
+        /// <c>CWeapon::BlowUpExplosiveThings(CEntity*)</c> (0x5C8AE0): detonates the
+        /// explosive entities affected by a blast centred on <paramref name="thing"/>.
+        /// </summary>
+        public static void BlowUpExplosiveThings(CEntity thing)
+        {
+            if (thing == null || thing.BaseAddress == 0 || !Memory.IsViceCityImage())
+                return;
+            Memory.CallFunction<_EntityVoidFn>(BlowUpExplosiveThingsAddr)((IntPtr)thing.BaseAddress);
+        }
+
+        /// <summary>
+        /// <c>CWeapon::CheckForShootingVehicleOccupant(CEntity**, CColPoint*, eWeaponType, CVector const&amp;, CVector const&amp;)</c>
+        /// (0x5C8520): if the bullet hit a vehicle, replaces the collided entity behind
+        /// <paramref name="collideEntity"/> with the occupant when appropriate. The entity is
+        /// passed as a pointer-to-pointer (<c>ref IntPtr</c>) exactly like the native signature.
+        /// </summary>
+        public static void CheckForShootingVehicleOccupant(ref IntPtr collideEntity, ref CColPoint colPoint,
+            eWeaponType type, ref CVector start, ref CVector end)
+        {
+            if (!Memory.IsViceCityImage())
+                return;
+            Memory.CallFunction<_CheckShootingOccupantFn>(CheckForShootingVehicleOccupantAddr)(
+                ref collideEntity, ref colPoint, type, ref start, ref end);
+        }
 
         private static IntPtr Ptr(CEntity entity)
         {

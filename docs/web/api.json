@@ -6837,6 +6837,25 @@
      "addr": "0x4058b0"
     },
     {
+     "kind": "method",
+     "name": "AddAnimBlockRef",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddAnimBlockRef(int index)",
+     "isStatic": true,
+     "summary": "CAnimManager::AddAnimBlockRef(int) - 0x404980.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "AnimAssocDefinitions",
      "type": "IntPtr",
@@ -7047,6 +7066,17 @@
     },
     {
      "kind": "method",
+     "name": "CreateAnimAssocGroups",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void CreateAnimAssocGroups()",
+     "isStatic": true,
+     "summary": "CAnimManager::CreateAnimAssocGroups() - 0x405430.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "FindFrame",
      "returns": "IntPtr",
      "params": [
@@ -7128,6 +7158,32 @@
     },
     {
      "kind": "method",
+     "name": "GetAnimation",
+     "returns": "IntPtr",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      },
+      {
+       "name": "animBlock",
+       "type": "CAnimBlock",
+       "mods": [],
+       "summary": "Animación bloque.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IntPtr GetAnimation(string name, CAnimBlock animBlock)",
+     "isStatic": true,
+     "summary": "CAnimManager::GetAnimation(char const*, CAnimBlock*) - 0x405990. Returns the hierarchy pointer inside ms_aAnimations , or zero when the name/block is invalid.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetAnimationBlock",
      "returns": "CAnimBlock",
      "params": [
@@ -7187,6 +7243,25 @@
     },
     {
      "kind": "method",
+     "name": "GetAnimGroupName",
+     "returns": "string",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string GetAnimGroupName(int index)",
+     "isStatic": true,
+     "summary": "CAnimManager::GetAnimGroupName(int) - 0x405980. Null for an index outside 0..60.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetClumpAnimationData",
      "returns": "IntPtr",
      "params": [
@@ -7220,6 +7295,25 @@
      "sig": "public static string[] GetFrameNames(IntPtr clump)",
      "isStatic": true,
      "summary": "Names the frames of answer to, for error messages: the .dff node name and the bone name of each AnimBlendFrameData . It reads memory only and skips anything it cannot (null frame, unknown id); never call it per frame.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetNumRefsToAnimBlock",
+     "returns": "int",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int GetNumRefsToAnimBlock(int index)",
+     "isStatic": true,
+     "summary": "CAnimManager::GetNumRefsToAnimBlock(int) - 0x404930.",
      "returnsDoc": "",
      "note": ""
     },
@@ -7268,6 +7362,87 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x407520"
+    },
+    {
+     "kind": "method",
+     "name": "Initialise",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Initialise()",
+     "isStatic": true,
+     "summary": "CAnimManager::Initialise() - 0x405BF0.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadAnimFile",
+     "returns": "void",
+     "params": [
+      {
+       "name": "stream",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Stream.",
+       "auto": true
+      },
+      {
+       "name": "arg2",
+       "type": "bool",
+       "mods": [],
+       "summary": "Arg2.",
+       "auto": true
+      },
+      {
+       "name": "names",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Nombres.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadAnimFile(IntPtr stream, bool arg2, IntPtr names)",
+     "isStatic": true,
+     "summary": "CAnimManager::LoadAnimFile(RwStream*, bool, char const (*)[32]) - 0x404A50. may be zero (the game passes null in ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadAnimFile",
+     "returns": "void",
+     "params": [
+      {
+       "name": "stream",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Stream.",
+       "auto": true
+      },
+      {
+       "name": "arg2",
+       "type": "bool",
+       "mods": [],
+       "summary": "Arg2.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadAnimFile(IntPtr stream, bool arg2)",
+     "isStatic": true,
+     "summary": "Convenience overload with a null third argument.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadAnimFiles",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void LoadAnimFiles()",
+     "isStatic": true,
+     "summary": "CAnimManager::LoadAnimFiles() - 0x4055E0.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "field",
@@ -7331,6 +7506,142 @@
      "summary": "Número animación blocks dirección.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "RegisterAnimBlock",
+     "returns": "int",
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int RegisterAnimBlock(string name)",
+     "isStatic": true,
+     "summary": "CAnimManager::RegisterAnimBlock(char const*) - 0x4053A0. Returns the block index, or -1 for an empty name.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveAnimBlock",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RemoveAnimBlock(int index)",
+     "isStatic": true,
+     "summary": "CAnimManager::RemoveAnimBlock(int) - 0x404990 (destroys associations, hierarchies and resets the block).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveAnimBlockRef",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RemoveAnimBlockRef(int index)",
+     "isStatic": true,
+     "summary": "CAnimManager::RemoveAnimBlockRef(int) - 0x404950 (releases the streaming block when the ref count reaches 0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveAnimBlockRefWithoutDelete",
+     "returns": "void",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RemoveAnimBlockRefWithoutDelete(int index)",
+     "isStatic": true,
+     "summary": "CAnimManager::RemoveAnimBlockRefWithoutDelete(int) - 0x404940.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveFromUncompressedCache",
+     "returns": "void",
+     "params": [
+      {
+       "name": "hierarchy",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Hierarchy.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void RemoveFromUncompressedCache(IntPtr hierarchy)",
+     "isStatic": true,
+     "summary": "CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy*) - 0x405AA0.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveLastAnimFile",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void RemoveLastAnimFile()",
+     "isStatic": true,
+     "summary": "CAnimManager::RemoveLastAnimFile() - 0x404A00.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Shutdown",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void Shutdown()",
+     "isStatic": true,
+     "summary": "CAnimManager::Shutdown() - 0x405B80.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "UncompressAnimation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "hierarchy",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Hierarchy.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void UncompressAnimation(IntPtr hierarchy)",
+     "isStatic": true,
+     "summary": "CAnimManager::UncompressAnimation(CAnimBlendHierarchy*) - 0x405AC0.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -13116,6 +13427,32 @@
      "summary": "Mínimo.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Set",
+     "returns": "void",
+     "params": [
+      {
+       "name": "min",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Mínimo.",
+       "auto": true
+      },
+      {
+       "name": "max",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Máximo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Set(CVector min, CVector max)",
+     "isStatic": false,
+     "summary": "CBox::Set(CVector const&amp;, CVector const&amp;) (0x410910). Although the plugin-sdk VC header declares it static, the native routine is thiscall and copies the two corners into the box; the managed setter is identical and allocation-free.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -15039,6 +15376,74 @@
     },
     {
      "kind": "method",
+     "name": "AvoidTheGeometry",
+     "returns": "void",
+     "params": [
+      {
+       "name": "vector1",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Vector1.",
+       "auto": true
+      },
+      {
+       "name": "vector2",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Vector2.",
+       "auto": true
+      },
+      {
+       "name": "vector3",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Vector3.",
+       "auto": true
+      },
+      {
+       "name": "arg4",
+       "type": "float",
+       "mods": [],
+       "summary": "Arg4.",
+       "auto": true
+      }
+     ],
+     "sig": "public void AvoidTheGeometry(ref CVector vector1, ref CVector vector2, ref CVector vector3, float arg4)",
+     "isStatic": false,
+     "summary": "CCamera::AvoidTheGeometry - 0x473AA4.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "CalculateDerivedValues",
+     "returns": "void",
+     "params": [],
+     "sig": "public void CalculateDerivedValues()",
+     "isStatic": false,
+     "summary": "CCamera::CalculateDerivedValues - 0x46C3B6.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "CamControl",
+     "returns": "void",
+     "params": [],
+     "sig": "public void CamControl()",
+     "isStatic": false,
+     "summary": "CCamera::CamControl - 0x4700E7.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "CamShake",
      "returns": "void",
      "params": [
@@ -15147,6 +15552,39 @@
      "sig": "public void ClearPlayerWeaponMode()",
      "isStatic": false,
      "summary": "CCamera::ClearPlayerWeaponMode — 0x46FE51. Returns the camera to the normal player mode.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DeleteCutSceneCamDataMemory",
+     "returns": "void",
+     "params": [],
+     "sig": "public void DeleteCutSceneCamDataMemory()",
+     "isStatic": false,
+     "summary": "CCamera::DeleteCutSceneCamDataMemory - 0x46FE25.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DontProcessObbeCinemaCamera",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void DontProcessObbeCinemaCamera()",
+     "isStatic": true,
+     "summary": "CCamera::DontProcessObbeCinemaCamera - 0x46FE13 (static).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DrawBordersForWideScreen",
+     "returns": "void",
+     "params": [],
+     "sig": "public void DrawBordersForWideScreen()",
+     "isStatic": false,
+     "summary": "CCamera::DrawBordersForWideScreen - 0x46FC1C.",
      "returnsDoc": "",
      "note": ""
     },
@@ -15263,6 +15701,17 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "FinishCutscene",
+     "returns": "void",
+     "params": [],
+     "sig": "public void FinishCutscene()",
+     "isStatic": false,
+     "summary": "CCamera::FinishCutscene - 0x46FB3C.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "FloatFade",
      "type": "float",
@@ -15286,6 +15735,45 @@
     },
     {
      "kind": "method",
+     "name": "Get_Just_Switched_Status",
+     "returns": "bool",
+     "params": [],
+     "sig": "public bool Get_Just_Switched_Status()",
+     "isStatic": false,
+     "summary": "CCamera::Get_Just_Switched_Status - 0x46F773.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetArrPosForVehicleType",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "vehicleType",
+       "type": "int",
+       "mods": [],
+       "summary": "Vehículo tipo.",
+       "auto": true
+      },
+      {
+       "name": "arrPos",
+       "type": "int",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Arr posición.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool GetArrPosForVehicleType(int vehicleType, out int arrPos)",
+     "isStatic": true,
+     "summary": "CCamera::GetArrPosForVehicleType - 0x46F659 (static).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetCam",
      "returns": "CCam",
      "params": [
@@ -15300,6 +15788,17 @@
      "sig": "public CCam GetCam(int index)",
      "isStatic": false,
      "summary": "Obtiene una cámara por índice (0..2).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetCutSceneFinishTime",
+     "returns": "int",
+     "params": [],
+     "sig": "public int GetCutSceneFinishTime()",
+     "isStatic": false,
+     "summary": "CCamera::GetCutSceneFinishTime - 0x46F77E.",
      "returnsDoc": "",
      "note": ""
     },
@@ -15322,6 +15821,50 @@
      "sig": "public CVector GetGameCamPosition()",
      "isStatic": false,
      "summary": "Obtiene la posición de la cámara de juego.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetLookDirection",
+     "returns": "int",
+     "params": [],
+     "sig": "public int GetLookDirection()",
+     "isStatic": false,
+     "summary": "CCamera::GetLookDirection - 0x46F6CE.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetLookingForwardFirstPerson",
+     "returns": "bool",
+     "params": [],
+     "sig": "public bool GetLookingForwardFirstPerson()",
+     "isStatic": false,
+     "summary": "CCamera::GetLookingForwardFirstPerson - 0x46F6A9.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetLookingLRBFirstPerson",
+     "returns": "bool",
+     "params": [],
+     "sig": "public bool GetLookingLRBFirstPerson()",
+     "isStatic": false,
+     "summary": "CCamera::GetLookingLRBFirstPerson - 0x46F70B.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetPositionAlongSpline",
+     "returns": "float",
+     "params": [],
+     "sig": "public float GetPositionAlongSpline()",
+     "isStatic": false,
+     "summary": "CCamera::GetPositionAlongSpline - 0x46F652.",
      "returnsDoc": "",
      "note": ""
     },
@@ -15358,6 +15901,51 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "IsItTimeForNewcam",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "arg1",
+       "type": "int",
+       "mods": [],
+       "summary": "Arg1.",
+       "auto": true
+      },
+      {
+       "name": "timer",
+       "type": "int",
+       "mods": [],
+       "summary": "Temporizador.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsItTimeForNewcam(int arg1, int timer)",
+     "isStatic": false,
+     "summary": "CCamera::IsItTimeForNewcam - 0x46E2C4.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadPathSplines",
+     "returns": "void",
+     "params": [
+      {
+       "name": "filePtr",
+       "type": "int",
+       "mods": [],
+       "summary": "Fichero puntero.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadPathSplines(int filePtr)",
+     "isStatic": true,
+     "summary": "CCamera::LoadPathSplines - 0x46E140 (static).",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -15485,6 +16073,72 @@
     },
     {
      "kind": "method",
+     "name": "ProcessFade",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ProcessFade()",
+     "isStatic": false,
+     "summary": "CCamera::ProcessFade - 0x46C278.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ProcessMusicFade",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ProcessMusicFade()",
+     "isStatic": false,
+     "summary": "CCamera::ProcessMusicFade - 0x46C10D.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ProcessObbeCinemaCameraCar",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ProcessObbeCinemaCameraCar()",
+     "isStatic": false,
+     "summary": "CCamera::ProcessObbeCinemaCameraCar - 0x46BFEE.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ProcessObbeCinemaCameraHeli",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ProcessObbeCinemaCameraHeli()",
+     "isStatic": false,
+     "summary": "CCamera::ProcessObbeCinemaCameraHeli - 0x46BEE6.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ProcessObbeCinemaCameraPed",
+     "returns": "void",
+     "params": [],
+     "sig": "public void ProcessObbeCinemaCameraPed()",
+     "isStatic": false,
+     "summary": "CCamera::ProcessObbeCinemaCameraPed - 0x46BE18.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RenderMotionBlur",
+     "returns": "void",
+     "params": [],
+     "sig": "public void RenderMotionBlur()",
+     "isStatic": false,
+     "summary": "CCamera::RenderMotionBlur - 0x46BDE0.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Restore",
      "returns": "void",
      "params": [],
@@ -15506,6 +16160,79 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "SetCamCutSceneOffSet",
+     "returns": "void",
+     "params": [
+      {
+       "name": "cutSceneOffset",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Cut scene offset.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetCamCutSceneOffSet(ref CVector cutSceneOffset)",
+     "isStatic": false,
+     "summary": "CCamera::SetCamCutSceneOffSet - 0x46BB03.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCameraDirectlyBehindForFollowPed_CamOnAString",
+     "returns": "void",
+     "params": [],
+     "sig": "public void SetCameraDirectlyBehindForFollowPed_CamOnAString()",
+     "isStatic": false,
+     "summary": "CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString - 0x46BADE.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCameraDirectlyInFrontForFollowPed_CamOnAString",
+     "returns": "void",
+     "params": [],
+     "sig": "public void SetCameraDirectlyInFrontForFollowPed_CamOnAString()",
+     "isStatic": false,
+     "summary": "CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString - 0x46BAB9.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetCamPositionForFixedMode",
+     "returns": "void",
+     "params": [
+      {
+       "name": "source",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source.",
+       "auto": true
+      },
+      {
+       "name": "upOffset",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Up offset.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetCamPositionForFixedMode(ref CVector source, ref CVector upOffset)",
+     "isStatic": false,
+     "summary": "CCamera::SetCamPositionForFixedMode - 0x46BA72.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -15589,6 +16316,44 @@
     },
     {
      "kind": "method",
+     "name": "SetMotionBlurAlpha",
+     "returns": "void",
+     "params": [
+      {
+       "name": "alpha",
+       "type": "int",
+       "mods": [],
+       "summary": "Canal alfa (transparencia).",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetMotionBlurAlpha(int alpha)",
+     "isStatic": false,
+     "summary": "CCamera::SetMotionBlurAlpha - 0x46B9F3.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetNearClipScript",
+     "returns": "void",
+     "params": [
+      {
+       "name": "nearClip",
+       "type": "float",
+       "mods": [],
+       "summary": "Near cargador.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetNearClipScript(float nearClip)",
+     "isStatic": false,
+     "summary": "CCamera::SetNearClipScript - 0x46B9E2.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetNewPlayerWeaponMode",
      "returns": "void",
      "params": [
@@ -15622,6 +16387,58 @@
     },
     {
      "kind": "method",
+     "name": "SetParametersForScriptInterpolation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "stopMoving",
+       "type": "float",
+       "mods": [],
+       "summary": "Stop moving.",
+       "auto": true
+      },
+      {
+       "name": "catchUp",
+       "type": "float",
+       "mods": [],
+       "summary": "Catch up.",
+       "auto": true
+      },
+      {
+       "name": "timeForInterpolation",
+       "type": "uint",
+       "mods": [],
+       "summary": "Tiempo for interpolation.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetParametersForScriptInterpolation(float stopMoving, float catchUp, uint timeForInterpolation)",
+     "isStatic": false,
+     "summary": "CCamera::SetParametersForScriptInterpolation - 0x46B8AE.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetRwCamera",
+     "returns": "void",
+     "params": [
+      {
+       "name": "rwCamera",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Rw cámara.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetRwCamera(IntPtr rwCamera)",
+     "isStatic": false,
+     "summary": "CCamera::SetRwCamera - 0x46B87A.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetWideScreenOff",
      "returns": "void",
      "params": [],
@@ -15643,6 +16460,224 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "SetZoomValueCamStringScript",
+     "returns": "void",
+     "params": [
+      {
+       "name": "mode",
+       "type": "short",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetZoomValueCamStringScript(short mode)",
+     "isStatic": false,
+     "summary": "CCamera::SetZoomValueCamStringScript - 0x46B743.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetZoomValueFollowPedScript",
+     "returns": "void",
+     "params": [
+      {
+       "name": "mode",
+       "type": "short",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetZoomValueFollowPedScript(short mode)",
+     "isStatic": false,
+     "summary": "CCamera::SetZoomValueFollowPedScript - 0x46B817.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "StartTransition",
+     "returns": "void",
+     "params": [
+      {
+       "name": "mode",
+       "type": "short",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      }
+     ],
+     "sig": "public void StartTransition(short mode)",
+     "isStatic": false,
+     "summary": "CCamera::StartTransition - 0x46AB08.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "StartTransitionWhenNotFinishedInter",
+     "returns": "void",
+     "params": [
+      {
+       "name": "mode",
+       "type": "short",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      }
+     ],
+     "sig": "public void StartTransitionWhenNotFinishedInter(short mode)",
+     "isStatic": false,
+     "summary": "CCamera::StartTransitionWhenNotFinishedInter - 0x46AAF5.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "StoreValuesDuringInterPol",
+     "returns": "void",
+     "params": [
+      {
+       "name": "source",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Objetivo.",
+       "auto": true
+      },
+      {
+       "name": "up",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Up.",
+       "auto": true
+      },
+      {
+       "name": "fov",
+       "type": "float",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Fov.",
+       "auto": true
+      }
+     ],
+     "sig": "public void StoreValuesDuringInterPol(ref CVector source, ref CVector target, ref CVector up, ref float fov)",
+     "isStatic": false,
+     "summary": "CCamera::StoreValuesDuringInterPol - 0x46AA01.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TakeControl",
+     "returns": "void",
+     "params": [
+      {
+       "name": "entity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Entidad.",
+       "auto": true
+      },
+      {
+       "name": "mode",
+       "type": "short",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      },
+      {
+       "name": "typeOfSwitch",
+       "type": "short",
+       "mods": [],
+       "summary": "Tipo of switch.",
+       "auto": true
+      },
+      {
+       "name": "whoIsInControlOfTheCamera",
+       "type": "int",
+       "mods": [],
+       "summary": "Who is entrada control of the cámara.",
+       "auto": true
+      }
+     ],
+     "sig": "public void TakeControl(CEntity entity, short mode, short typeOfSwitch, int whoIsInControlOfTheCamera)",
+     "isStatic": false,
+     "summary": "CCamera::TakeControl - 0x46A4F8.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TakeControlNoEntity",
+     "returns": "void",
+     "params": [
+      {
+       "name": "fixedModeVector",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Fixed mode vector.",
+       "auto": true
+      },
+      {
+       "name": "typeOfSwitch",
+       "type": "short",
+       "mods": [],
+       "summary": "Tipo of switch.",
+       "auto": true
+      },
+      {
+       "name": "whoIsInControlOfTheCamera",
+       "type": "int",
+       "mods": [],
+       "summary": "Who is entrada control of the cámara.",
+       "auto": true
+      }
+     ],
+     "sig": "public void TakeControlNoEntity(ref CVector fixedModeVector, short typeOfSwitch, int whoIsInControlOfTheCamera)",
+     "isStatic": false,
+     "summary": "CCamera::TakeControlNoEntity - 0x46A494.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TakeControlWithSpline",
+     "returns": "void",
+     "params": [
+      {
+       "name": "typeOfSwitch",
+       "type": "short",
+       "mods": [],
+       "summary": "Tipo of switch.",
+       "auto": true
+      }
+     ],
+     "sig": "public void TakeControlWithSpline(short typeOfSwitch)",
+     "isStatic": false,
+     "summary": "CCamera::TakeControlWithSpline - 0x46A46A.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "property",
@@ -15681,6 +16716,25 @@
     },
     {
      "kind": "method",
+     "name": "TryToStartNewCamMode",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "mode",
+       "type": "int",
+       "mods": [],
+       "summary": "Mode.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool TryToStartNewCamMode(int mode)",
+     "isStatic": false,
+     "summary": "CCamera::TryToStartNewCamMode - 0x467AAD.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "UpdateAimingCoors",
      "returns": "void",
      "params": [
@@ -15695,6 +16749,28 @@
      "sig": "public void UpdateAimingCoors(CVector target)",
      "isStatic": false,
      "summary": "CCamera::UpdateAimingCoors — 0x467A8C. Stores the aim target ( m_vecAimingTargetCoors ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "UpdateSoundDistances",
+     "returns": "void",
+     "params": [],
+     "sig": "public void UpdateSoundDistances()",
+     "isStatic": false,
+     "summary": "CCamera::UpdateSoundDistances - 0x46A885.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "UpdateTargetEntity",
+     "returns": "void",
+     "params": [],
+     "sig": "public void UpdateTargetEntity()",
+     "isStatic": false,
+     "summary": "CCamera::UpdateTargetEntity - 0x46A5A3.",
      "returnsDoc": "",
      "note": ""
     },
@@ -18186,6 +19262,32 @@
     },
     {
      "kind": "method",
+     "name": "GetFrameFromName",
+     "returns": "IntPtr",
+     "params": [
+      {
+       "name": "clump",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Clump.",
+       "auto": true
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "mods": [],
+       "summary": "Nombre.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IntPtr GetFrameFromName(IntPtr clump, string name)",
+     "isStatic": true,
+     "summary": "CClumpModelInfo::GetFrameFromName(RpClump*, char const*) (inline in plugin-sdk): walks the clump's frame hierarchy from clump-&gt;object.parent with RwFrameForAllChildren and compares the RenderWare node names case-insensitively. Returns the RwFrame* or zero; null/invalid inputs and runs without the game are rejected before any native call.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetAtomicRendererCB",
      "returns": "void",
      "params": [
@@ -18291,6 +19393,25 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "CopyFrom",
+     "returns": "void",
+     "params": [
+      {
+       "name": "right",
+       "type": "CColBox",
+       "mods": [],
+       "summary": "Right.",
+       "auto": true
+      }
+     ],
+     "sig": "public void CopyFrom(CColBox right)",
+     "isStatic": false,
+     "summary": "CColBox::operator= (0x410890), managed copy.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "field",
      "name": "m_nFlags",
      "type": "byte",
@@ -18341,6 +19462,46 @@
      "summary": "Mínimo.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Set",
+     "returns": "void",
+     "params": [
+      {
+       "name": "min",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Mínimo.",
+       "auto": true
+      },
+      {
+       "name": "max",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Máximo.",
+       "auto": true
+      },
+      {
+       "name": "material",
+       "type": "byte",
+       "mods": [],
+       "summary": "Material.",
+       "auto": true
+      },
+      {
+       "name": "flags",
+       "type": "byte",
+       "mods": [],
+       "summary": "Flags.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Set(CVector min, CVector max, byte material, byte flags)",
+     "isStatic": false,
+     "summary": "CColBox::Set(CVector const&amp; sup, CVector const&amp; inf, uchar material, uchar flags) (0x4108D0): copies the first corner to and the second to plus the two bytes. Managed equivalent, safe outside the game.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -18947,7 +20108,7 @@
    "summary": "CColSphere wrapper (Vice City 1.0 EN). Size: 0x14 . OJO : el header de plugin-sdk VC declara VALIDATE_SIZE(CColSphere, 0x10) y CColSphere : CSphere sin campos, pero eso es incorrecto . El desensamblado de CColSphere::Set (0x4173A0) escribe material en [this+0x10] y flags en [this+0x11] , y el código que copia arrays de CColSphere usa stride 0x14 (ver 0x48A45A). Los campos van aquí tal cual.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CColSphere.cs",
-   "line": 16,
+   "line": 17,
    "members": [
     {
      "kind": "field",
@@ -18960,6 +20121,51 @@
      "isReadonly": false,
      "summary": "Size of this type in native code, in bytes.",
      "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IntersectRay",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "rayStart",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Ray start.",
+       "auto": true
+      },
+      {
+       "name": "rayEnd",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Ray end.",
+       "auto": true
+      },
+      {
+       "name": "intPoint1",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Int point1.",
+       "auto": true
+      },
+      {
+       "name": "intPoint2",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Int point2.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IntersectRay(CVector rayStart, CVector rayEnd, out CVector intPoint1, out CVector intPoint2)",
+     "isStatic": false,
+     "summary": "CColSphere::IntersectRay(CVector const&amp;, CVector const&amp;, CVector&amp;, CVector&amp;) (0x417260): tests the segment .. against the sphere and returns the two intersection points. Copies the struct to native memory for the thiscall and restores them on return.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x417260"
     },
     {
      "kind": "field",
@@ -19012,6 +20218,46 @@
      "summary": "Center.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Set",
+     "returns": "void",
+     "params": [
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      },
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      },
+      {
+       "name": "material",
+       "type": "byte",
+       "mods": [],
+       "summary": "Material.",
+       "auto": true
+      },
+      {
+       "name": "flags",
+       "type": "byte",
+       "mods": [],
+       "summary": "Flags.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Set(float radius, CVector center, byte material, byte flags)",
+     "isStatic": false,
+     "summary": "CColSphere::Set(float radius, CVector const&amp; center, uchar material, uchar flags) (0x4173A0). Managed equivalent, safe outside the game.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -26793,6 +28039,51 @@
    "members": [
     {
      "kind": "method",
+     "name": "AddTexDictionaries",
+     "returns": "void",
+     "params": [
+      {
+       "name": "dst",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Dst.",
+       "auto": true
+      },
+      {
+       "name": "src",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Src.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void AddTexDictionaries(IntPtr dst, IntPtr src)",
+     "isStatic": true,
+     "summary": "CFileLoader::AddTexDictionaries(RwTexDictionary* dst, RwTexDictionary* src) : moves every texture of into using RwTexDictionaryForAllTextures and RwTexDictionaryAddTexture .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DestroyTexDictionary",
+     "returns": "void",
+     "params": [
+      {
+       "name": "dictionary",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Dictionary.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DestroyTexDictionary(IntPtr dictionary)",
+     "isStatic": true,
+     "summary": "RwTexDictionaryDestroy (0x64DD90): frees a texture dictionary created by .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "FindRelatedModelInfoCB",
      "returns": "IntPtr",
      "params": [
@@ -27193,6 +28484,25 @@
     },
     {
      "kind": "method",
+     "name": "LoadTexDictionary",
+     "returns": "IntPtr",
+     "params": [
+      {
+       "name": "filename",
+       "type": "string",
+       "mods": [],
+       "summary": "Filename.",
+       "auto": true
+      }
+     ],
+     "sig": "public static IntPtr LoadTexDictionary(string filename)",
+     "isStatic": true,
+     "summary": "CFileLoader::LoadTexDictionary(char const*) (inline in plugin-sdk, the same code as 0x48DA46 in LoadLevel): opens the .txd, finds the RwID_TEXDICTIONARY chunk (0x16), reads the dictionary and closes the stream. Returns a new empty dictionary when the file cannot be loaded, or zero for an empty name/without the game.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "LoadTimeObject",
      "returns": "int",
      "params": [
@@ -27226,6 +28536,32 @@
      "sig": "public static void LoadVehicleObject(string line)",
      "isStatic": true,
      "summary": "CFileLoader::LoadVehicleObject — 0x48BEA0.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SaveTexDictionary",
+     "returns": "void",
+     "params": [
+      {
+       "name": "dictionary",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Dictionary.",
+       "auto": true
+      },
+      {
+       "name": "filename",
+       "type": "string",
+       "mods": [],
+       "summary": "Filename.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SaveTexDictionary(IntPtr dictionary, string filename)",
+     "isStatic": true,
+     "summary": "CFileLoader::SaveTexDictionary(RwTexDictionary const*, char const*) (inline in plugin-sdk): writes the dictionary to a .txd file through a RenderWare stream.",
      "returnsDoc": "",
      "note": ""
     },
@@ -32563,6 +33899,17 @@
      "returnsDoc": "",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Clear",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Clear()",
+     "isStatic": false,
+     "summary": "CKeyboardState::Clear (0x4AE1C0): zeroes the whole 0x270-byte snapshot. The native routine is a plain memset, so the managed version is identical and safe outside the game.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -40746,6 +42093,17 @@
      "offset": "0xf0"
     },
     {
+     "kind": "method",
+     "name": "DoCheats",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void DoCheats()",
+     "isStatic": true,
+     "summary": "CPad::DoCheats() (0x4AB090). In VC 1.0 EN the routine is a single ret (a leftover from III/SA), so this wrapper is a managed no-op and safe outside the game.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "DrunkDrivingBufferUsed",
      "type": "int",
@@ -40769,6 +42127,33 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x4aa430"
+    },
+    {
+     "kind": "method",
+     "name": "EditCodesForControls",
+     "returns": "void",
+     "params": [
+      {
+       "name": "outKeyCode",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Salida key code.",
+       "auto": true
+      },
+      {
+       "name": "a2",
+       "type": "int",
+       "mods": [],
+       "summary": "A2.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void EditCodesForControls(IntPtr outKeyCode, int a2)",
+     "isStatic": true,
+     "summary": "CPad::EditCodesForControls(int* outKeyCode, int a2) (0x4A90B0): scans the current key states and writes the selected control key code into (at least 4 readable bytes). Null pointers are ignored.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4a90b0"
     },
     {
      "kind": "method",
@@ -41330,6 +42715,29 @@
     },
     {
      "kind": "property",
+     "name": "KeyBoardCheatString",
+     "type": "string",
+     "accessors": "get; set;",
+     "sig": "public static string KeyBoardCheatString { get; set; }",
+     "isStatic": true,
+     "summary": "The 30-byte keyboard cheat buffer ( CPad::KeyBoardCheatString ). Reads an empty string and ignores writes without the game mapped; otherwise clamps to 29 characters and null-terminates.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "KeyBoardCheatStringAddress",
+     "type": "int",
+     "init": "0xA10942",
+     "sig": "public const int KeyBoardCheatStringAddress = 0xA10942;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "char CPad::KeyBoardCheatString[30] @ 0xA10942.",
+     "note": ""
+    },
+    {
+     "kind": "property",
      "name": "LastTimeTouched",
      "type": "int",
      "accessors": "get; set;",
@@ -41496,6 +42904,37 @@
      "returnsDoc": "",
      "note": "",
      "addr": "0x4a9660"
+    },
+    {
+     "kind": "method",
+     "name": "ReconcileTwoControllersInput",
+     "returns": "CControllerState",
+     "params": [
+      {
+       "name": "controller1",
+       "type": "CControllerState",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Controller1.",
+       "auto": true
+      },
+      {
+       "name": "controller2",
+       "type": "CControllerState",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Controller2.",
+       "auto": true
+      }
+     ],
+     "sig": "public CControllerState ReconcileTwoControllersInput(ref CControllerState controller1,             ref CControllerState controller2)",
+     "isStatic": false,
+     "summary": "CPad::ReconcileTwoControllersInput(CControllerState const&amp;, CControllerState const&amp;) (0x4AD350, instance method, returns 0x2A bytes through a hidden result pointer). Merges two controller snapshots into one. Returns the default state without a valid pad or outside the game.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4ad350"
     },
     {
      "kind": "method",
@@ -53448,6 +54887,150 @@
     },
     {
      "kind": "method",
+     "name": "GetMatrix",
+     "returns": "CMatrix",
+     "params": [],
+     "sig": "public CMatrix GetMatrix()",
+     "isStatic": false,
+     "summary": "CPlaceable::GetMatrix() (inline): this object is the matrix.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetOrientation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Coordenada Z.",
+       "auto": true
+      }
+     ],
+     "sig": "public void GetOrientation(out float x, out float y, out float z)",
+     "isStatic": false,
+     "summary": "CPlaceable::GetOrientation(float&amp; x, float&amp; y, float&amp; z) (inline in plugin-sdk CPlaceable.cpp): extracts the Euler angles from the matrix axes.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsWithinArea",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x1",
+       "type": "float",
+       "mods": [],
+       "summary": "X1.",
+       "auto": true
+      },
+      {
+       "name": "y1",
+       "type": "float",
+       "mods": [],
+       "summary": "Y1.",
+       "auto": true
+      },
+      {
+       "name": "x2",
+       "type": "float",
+       "mods": [],
+       "summary": "X2.",
+       "auto": true
+      },
+      {
+       "name": "y2",
+       "type": "float",
+       "mods": [],
+       "summary": "Y2.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsWithinArea(float x1, float y1, float x2, float y2)",
+     "isStatic": false,
+     "summary": "CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) (0x4BB9E0): true when the placement position is inside the 2D rectangle.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "IsWithinArea",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "x1",
+       "type": "float",
+       "mods": [],
+       "summary": "X1.",
+       "auto": true
+      },
+      {
+       "name": "y1",
+       "type": "float",
+       "mods": [],
+       "summary": "Y1.",
+       "auto": true
+      },
+      {
+       "name": "z1",
+       "type": "float",
+       "mods": [],
+       "summary": "Z1.",
+       "auto": true
+      },
+      {
+       "name": "x2",
+       "type": "float",
+       "mods": [],
+       "summary": "X2.",
+       "auto": true
+      },
+      {
+       "name": "y2",
+       "type": "float",
+       "mods": [],
+       "summary": "Y2.",
+       "auto": true
+      },
+      {
+       "name": "z2",
+       "type": "float",
+       "mods": [],
+       "summary": "Z2.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2)",
+     "isStatic": false,
+     "summary": "CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) (0x4BB900): true when the placement position is inside the 3D box.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetHeading",
      "returns": "void",
      "params": [
@@ -53462,6 +55045,39 @@
      "sig": "public void SetHeading(float heading)",
      "isStatic": false,
      "summary": "CPlaceable::SetHeading (VC 1.0 EN: 0x4BBA80): orienta la matriz hacia (radianes, como el resto del juego). La posición no cambia.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetOrientation",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Z.",
+       "auto": true
+      }
+     ],
+     "sig": "public void SetOrientation(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "CPlaceable::SetOrientation(float x, float y, float z) (inline in plugin-sdk CPlaceable.cpp): applies the rotation with while preserving the placement position.",
      "returnsDoc": "",
      "note": ""
     }
@@ -59388,6 +61004,55 @@
     },
     {
      "kind": "method",
+     "name": "Get",
+     "returns": "void",
+     "params": [
+      {
+       "name": "outMatrix",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Salida matriz.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Get(IntPtr outMatrix)",
+     "isStatic": false,
+     "summary": "Alias of (plugin-sdk header name Get ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Get",
+     "returns": "void",
+     "params": [
+      {
+       "name": "axis",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Axis.",
+       "auto": true
+      },
+      {
+       "name": "angle",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Ángulo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Get(out CVector axis, out float angle)",
+     "isStatic": false,
+     "summary": "Alias of (plugin-sdk header name Get ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetAxisAngle",
      "returns": "void",
      "params": [
@@ -59433,7 +61098,8 @@
      "isStatic": false,
      "summary": "CQuaternion::Get(RwMatrixTag*) (0x4DFD30): quaternion to rotation matrix.",
      "returnsDoc": "",
-     "note": ""
+     "note": "",
+     "addr": "0x4dfd30"
     },
     {
      "kind": "property",
@@ -59520,6 +61186,67 @@
     },
     {
      "kind": "method",
+     "name": "Set",
+     "returns": "void",
+     "params": [
+      {
+       "name": "right",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Right.",
+       "auto": true
+      },
+      {
+       "name": "up",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Up.",
+       "auto": true
+      },
+      {
+       "name": "at",
+       "type": "CVector",
+       "mods": [],
+       "summary": "At.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Set(CVector right, CVector up, CVector at)",
+     "isStatic": false,
+     "summary": "Alias of (plugin-sdk Set ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Set",
+     "returns": "void",
+     "params": [
+      {
+       "name": "axis",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Axis.",
+       "auto": true
+      },
+      {
+       "name": "angle",
+       "type": "float",
+       "mods": [],
+       "summary": "Ángulo.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Set(ref CVector axis, float angle)",
+     "isStatic": false,
+     "summary": "Alias of (plugin-sdk header name Set ).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetFromAxisAngle",
      "returns": "void",
      "params": [
@@ -59544,7 +61271,8 @@
      "isStatic": false,
      "summary": "CQuaternion::Set(RwV3d*, float) (0x4DFE20): quaternion from axis and angle.",
      "returnsDoc": "",
-     "note": ""
+     "note": "",
+     "addr": "0x4dfe20"
     },
     {
      "kind": "method",
@@ -59624,7 +61352,8 @@
      "isStatic": false,
      "summary": "CQuaternion::Slerp (0x4DFBE0): spherical linear interpolation.",
      "returnsDoc": "",
-     "note": ""
+     "note": "",
+     "addr": "0x4dfbe0"
     },
     {
      "kind": "method",
@@ -59914,6 +61643,80 @@
     },
     {
      "kind": "method",
+     "name": "DrawCoordBlip",
+     "returns": "void",
+     "params": [
+      {
+       "name": "i",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawCoordBlip(int i)",
+     "isStatic": true,
+     "summary": "CRadar::DrawCoordBlip(int) - 0x4C5680.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c5680"
+    },
+    {
+     "kind": "method",
+     "name": "DrawEntityBlip",
+     "returns": "void",
+     "params": [
+      {
+       "name": "i",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawEntityBlip(int i)",
+     "isStatic": true,
+     "summary": "CRadar::DrawEntityBlip(int) - 0x4C5170.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c5170"
+    },
+    {
+     "kind": "method",
+     "name": "DrawLegend",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "int",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "int",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "sprite",
+       "type": "int",
+       "mods": [],
+       "summary": "Sprite.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawLegend(int x, int y, int sprite)",
+     "isStatic": true,
+     "summary": "CRadar::DrawLegend(int x, int y, int sprite) - 0x4C4A10.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c4a10"
+    },
+    {
+     "kind": "method",
      "name": "DrawMap",
      "returns": "void",
      "params": [],
@@ -59937,6 +61740,246 @@
      "note": "",
      "addr": "0x4c17c0",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "DrawRadarMask",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void DrawRadarMask()",
+     "isStatic": true,
+     "summary": "CRadar::DrawRadarMask() - 0x4C1A20.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c1a20"
+    },
+    {
+     "kind": "method",
+     "name": "DrawRadarSection",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "int",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "int",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawRadarSection(int x, int y)",
+     "isStatic": true,
+     "summary": "CRadar::DrawRadarSection(int x, int y) - 0x4C1D60.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c1d60"
+    },
+    {
+     "kind": "method",
+     "name": "DrawRadarSprite",
+     "returns": "void",
+     "params": [
+      {
+       "name": "sprite",
+       "type": "ushort",
+       "mods": [],
+       "summary": "Sprite.",
+       "auto": true
+      },
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "alpha",
+       "type": "byte",
+       "mods": [],
+       "summary": "Canal alfa (transparencia).",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawRadarSprite(ushort sprite, float x, float y, byte alpha)",
+     "isStatic": true,
+     "summary": "CRadar::DrawRadarSprite(ushort sprite, float x, float y, uchar alpha) - 0x4C2D00.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c2d00"
+    },
+    {
+     "kind": "method",
+     "name": "DrawRotatingRadarSprite",
+     "returns": "void",
+     "params": [
+      {
+       "name": "sprite",
+       "type": "CSprite2d",
+       "mods": [],
+       "summary": "Sprite.",
+       "auto": true
+      },
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "angle",
+       "type": "float",
+       "mods": [],
+       "summary": "Ángulo.",
+       "auto": true
+      },
+      {
+       "name": "alpha",
+       "type": "byte",
+       "mods": [],
+       "summary": "Canal alfa (transparencia).",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawRotatingRadarSprite(CSprite2d sprite, float x, float y, float angle, byte alpha)",
+     "isStatic": true,
+     "summary": "CRadar::DrawRotatingRadarSprite(CSprite2d*, float x, float y, float angle, uchar alpha) - 0x4C2E70.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DrawRotatingRadarSprite",
+     "returns": "void",
+     "params": [
+      {
+       "name": "sprite",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Sprite.",
+       "auto": true
+      },
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      },
+      {
+       "name": "angle",
+       "type": "float",
+       "mods": [],
+       "summary": "Ángulo.",
+       "auto": true
+      },
+      {
+       "name": "alpha",
+       "type": "byte",
+       "mods": [],
+       "summary": "Canal alfa (transparencia).",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawRotatingRadarSprite(IntPtr sprite, float x, float y, float angle, byte alpha)",
+     "isStatic": true,
+     "summary": "CRadar::DrawRotatingRadarSprite(CSprite2d*, ...) with a raw sprite pointer.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c2e70"
+    },
+    {
+     "kind": "method",
+     "name": "DrawYouAreHereSprite",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void DrawYouAreHereSprite(float x, float y)",
+     "isStatic": true,
+     "summary": "CRadar::DrawYouAreHereSprite(float x, float y) - 0x4C2980.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c2980"
+    },
+    {
+     "kind": "method",
+     "name": "GetActualBlipArrayIndex",
+     "returns": "int",
+     "params": [
+      {
+       "name": "blipHandle",
+       "type": "int",
+       "mods": [],
+       "summary": "Blip handle.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int GetActualBlipArrayIndex(int blipHandle)",
+     "isStatic": true,
+     "summary": "CRadar::GetActualBlipArrayIndex(int blipHandle) - 0x4C5D70. A handle carries the slot in the low 16 bits and its unique counter in the high 16 bits; returns the slot index (0..74) when both match, or -1. Reimplemented in managed code with bounds checking because the native routine does not validate the slot.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "GetNewUniqueBlipIndex",
+     "returns": "int",
+     "params": [
+      {
+       "name": "blipArrId",
+       "type": "int",
+       "mods": [],
+       "summary": "Blip arr identificador.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int GetNewUniqueBlipIndex(int blipArrId)",
+     "isStatic": true,
+     "summary": "CRadar::GetNewUniqueBlipIndex(int blipArrId) - the allocation logic inlined in SetCoordBlip/SetEntityBlip: increments the trace slot's 16-bit counter (wrapping 0xFFFE back to 1) and returns (counter &lt;&lt; 16) | slot , or -1 when the slot is invalid or the radar array is not available.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -59984,6 +62027,18 @@
      "summary": "Devuelve el blip del array ms_RadarTrace.",
      "returnsDoc": "",
      "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "InitFrontEndMap",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void InitFrontEndMap()",
+     "isStatic": true,
+     "summary": "CRadar::InitFrontEndMap() - 0x4C5B30.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c5b30"
     },
     {
      "kind": "method",
@@ -60038,6 +62093,33 @@
      "summary": "CRadar::LimitRadarPoint(CVector2D&amp;) — reimplementado en C#.",
      "returnsDoc": "",
      "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "LoadAllRadarBlips",
+     "returns": "void",
+     "params": [
+      {
+       "name": "buf",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Buf.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "uint",
+       "mods": [],
+       "summary": "Tamaño.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void LoadAllRadarBlips(IntPtr buf, uint size)",
+     "isStatic": true,
+     "summary": "CRadar::LoadAllRadarBlips(unsigned char* buf, unsigned int size) - 0x4C15D0.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c15d0"
     },
     {
      "kind": "method",
@@ -60119,6 +62201,35 @@
      "note": "",
      "addr": "0x4c2930",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "SaveAllRadarBlips",
+     "returns": "void",
+     "params": [
+      {
+       "name": "buf",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Buf.",
+       "auto": true
+      },
+      {
+       "name": "size",
+       "type": "uint",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Tamaño.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SaveAllRadarBlips(IntPtr buf, ref uint size)",
+     "isStatic": true,
+     "summary": "CRadar::SaveAllRadarBlips(unsigned char* buf, unsigned int* size) - 0x4C16B0.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4c16b0"
     },
     {
      "kind": "method",
@@ -60230,6 +62341,32 @@
      "note": "",
      "addr": "0x4c3b40",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "SetRadarMarkerState",
+     "returns": "void",
+     "params": [
+      {
+       "name": "i",
+       "type": "int",
+       "mods": [],
+       "summary": "Índice.",
+       "auto": true
+      },
+      {
+       "name": "flag",
+       "type": "byte",
+       "mods": [],
+       "summary": "Flag.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetRadarMarkerState(int i, byte flag)",
+     "isStatic": true,
+     "summary": "CRadar::SetRadarMarkerState(int i, uchar flag): sets or clears bHasBlip (CEntity flags byte at 0x4E, bit 0x20) on the entity referenced by trace . The engine stopped calling this helper, so the managed implementation reproduces the III/VC semantics with bounds and pointer checks.",
+     "returnsDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -60631,6 +62768,48 @@
      "sig": "public static void TransformRealWorldPointToScreenSpace(out CVector2D result, CVector2D point)",
      "isStatic": true,
      "summary": "Punto del mundo → pantalla, usando el estado actual del juego (mapa del menú o radar in-game). Combina con .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "TransformRealWorldToTexCoordSpace",
+     "returns": "void",
+     "params": [
+      {
+       "name": "result",
+       "type": "CVector2D",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Resultado.",
+       "auto": true
+      },
+      {
+       "name": "point",
+       "type": "CVector2D",
+       "mods": [],
+       "summary": "Punto.",
+       "auto": true
+      },
+      {
+       "name": "x",
+       "type": "int",
+       "mods": [],
+       "summary": "Coordenada X.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "int",
+       "mods": [],
+       "summary": "Coordenada Y.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void TransformRealWorldToTexCoordSpace(out CVector2D result, CVector2D point, int x, int y)",
+     "isStatic": true,
+     "summary": "CRadar::TransformRealWorldToTexCoordSpace(CVector2D&amp; out, CVector2D const&amp; in, int x, int y). VC uses 500-unit tiles and an 8x8 grid spanning -2000..+2000 (constants at 0x68fd00/0x68fd44 and the arithmetic in DrawRadarMap/DrawRadarSection).",
      "returnsDoc": "",
      "note": ""
     }
@@ -66411,6 +68590,32 @@
      "summary": "Center.",
      "note": "",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Set",
+     "returns": "void",
+     "params": [
+      {
+       "name": "radius",
+       "type": "float",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      },
+      {
+       "name": "center",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Center.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Set(float radius, CVector center)",
+     "isStatic": false,
+     "summary": "CSphere::Set(float, CVector const&amp;) (0x4173D0): note the native order (radius first, center second). Managed equivalent, safe outside the game.",
+     "returnsDoc": "",
+     "note": ""
     }
    ],
    "enumValues": [],
@@ -80670,6 +82875,80 @@
      "auto": true
     },
     {
+     "kind": "method",
+     "name": "BlowUpExplosiveThings",
+     "returns": "void",
+     "params": [
+      {
+       "name": "thing",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Thing.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void BlowUpExplosiveThings(CEntity thing)",
+     "isStatic": true,
+     "summary": "CWeapon::BlowUpExplosiveThings(CEntity*) (0x5C8AE0): detonates the explosive entities affected by a blast centred on .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "CheckForShootingVehicleOccupant",
+     "returns": "void",
+     "params": [
+      {
+       "name": "collideEntity",
+       "type": "IntPtr",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Collide entity.",
+       "auto": true
+      },
+      {
+       "name": "colPoint",
+       "type": "CColPoint",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Col punto.",
+       "auto": true
+      },
+      {
+       "name": "type",
+       "type": "eWeaponType",
+       "mods": [],
+       "summary": "Tipo.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void CheckForShootingVehicleOccupant(ref IntPtr collideEntity, ref CColPoint colPoint,             eWeaponType type, ref CVector start, ref CVector end)",
+     "isStatic": true,
+     "summary": "CWeapon::CheckForShootingVehicleOccupant(CEntity**, CColPoint*, eWeaponType, CVector const&amp;, CVector const&amp;) (0x5C8520): if the bullet hit a vehicle, replaces the collided entity behind with the occupant when appropriate. The entity is passed as a pointer-to-pointer ( ref IntPtr ) exactly like the native signature.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "constructor",
      "name": "CWeapon",
      "returns": "",
@@ -81409,6 +83688,43 @@
      "sig": "public bool LaserScopeDot(ref CVector position, out float distance)",
      "isStatic": false,
      "summary": "CWeapon::LaserScopeDot (0x5CC9E0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "MakePedsJumpAtShot",
+     "returns": "void",
+     "params": [
+      {
+       "name": "firingEntity",
+       "type": "CPhysical",
+       "mods": [],
+       "summary": "Firing entity.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "end",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "End.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void MakePedsJumpAtShot(CPhysical firingEntity, ref CVector start, ref CVector end)",
+     "isStatic": true,
+     "summary": "CWeapon::MakePedsJumpAtShot(CPhysical*, CVector*, CVector*) (0x5C8C30): makes nearby peds react to a shot travelling from to .",
      "returnsDoc": "",
      "note": ""
     },
@@ -90379,7 +92695,7 @@
    "summary": "Groups of player controls that can switch off (VC: the PLAYERCONTROL_* mask of CPad ). The bits combine: while any of them is set the pad returns no input, and each caller clears only its own. The game sets PLAYERCONTROL_PLAYERINFO from SET_PLAYER_CONTROL 0 , the cutscene bit while a cutscene runs and the phone bit during a call.",
    "remarks": "",
    "file": "GTABridge/ViceCity/CPad.cs",
-   "line": 573,
+   "line": 653,
    "members": [],
    "enumValues": [
     {
@@ -90853,7 +93169,7 @@
    "summary": "Estado del arma (from plugin-sdk eWeaponState).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 343,
+   "line": 389,
    "members": [],
    "enumValues": [
     {
@@ -90893,7 +93209,7 @@
    "summary": "Tipo de arma (from plugin-sdk eWeaponType, VC).",
    "remarks": "",
    "file": "GTABridge/ViceCity/CWeapon.cs",
-   "line": 352,
+   "line": 398,
    "members": [],
    "enumValues": [
     {
@@ -126917,7 +129233,7 @@
    "summary": "Keeps the EasyHook handle alive together with the trampoline used to call the original (unhooked) function.",
    "remarks": "",
    "file": "GTABridge/Base/Memory.cs",
-   "line": 710,
+   "line": 729,
    "members": [
     {
      "kind": "method",

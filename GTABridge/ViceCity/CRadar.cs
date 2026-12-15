@@ -307,5 +307,229 @@ namespace GTABridge.ViceCity
         private delegate int _ClipRadarPolyFn(IntPtr outPoints, IntPtr inPoints);
         public static int ClipRadarPoly(IntPtr outPoints, IntPtr inPoints)
             => Memory.CallFunction<_ClipRadarPolyFn>(0x4C2280)(outPoints, inPoints);
+
+        // --- Draw, unique blip, marker and save/load helpers (VC 1.0 EN) ---
+        private const int MaxRadarTraces = 0x4B;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _DrawBlipsIntFn(int i);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _DrawLegendFn(int x, int y, int sprite);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _DrawSectionFn(int x, int y);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _DrawSpriteFn(ushort sprite, float x, float y, byte alpha);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _DrawRotatingSpriteFn(IntPtr sprite, float x, float y, float angle, byte alpha);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _DrawYouAreHereFn(float x, float y);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _RadarBufferFn(IntPtr buf, uint size);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _RadarSaveFn(IntPtr buf, ref uint size);
+
+        private static bool GameReady
+        {
+            get { return Memory.IsViceCityImage(); }
+        }
+
+        /// <summary>CRadar::DrawCoordBlip(int) - 0x4C5680.</summary>
+        public static void DrawCoordBlip(int i)
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_DrawBlipsIntFn>(0x4C5680)(i);
+        }
+
+        /// <summary>CRadar::DrawEntityBlip(int) - 0x4C5170.</summary>
+        public static void DrawEntityBlip(int i)
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_DrawBlipsIntFn>(0x4C5170)(i);
+        }
+
+        /// <summary>CRadar::DrawLegend(int x, int y, int sprite) - 0x4C4A10.</summary>
+        public static void DrawLegend(int x, int y, int sprite)
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_DrawLegendFn>(0x4C4A10)(x, y, sprite);
+        }
+
+        /// <summary>CRadar::DrawRadarMask() - 0x4C1A20.</summary>
+        public static void DrawRadarMask()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_Void>(0x4C1A20)();
+        }
+
+        /// <summary>CRadar::DrawRadarSection(int x, int y) - 0x4C1D60.</summary>
+        public static void DrawRadarSection(int x, int y)
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_DrawSectionFn>(0x4C1D60)(x, y);
+        }
+
+        /// <summary>CRadar::DrawRadarSprite(ushort sprite, float x, float y, uchar alpha) - 0x4C2D00.</summary>
+        public static void DrawRadarSprite(ushort sprite, float x, float y, byte alpha)
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_DrawSpriteFn>(0x4C2D00)(sprite, x, y, alpha);
+        }
+
+        /// <summary>CRadar::DrawRotatingRadarSprite(CSprite2d*, float x, float y, float angle, uchar alpha) - 0x4C2E70.</summary>
+        public static void DrawRotatingRadarSprite(CSprite2d sprite, float x, float y, float angle, byte alpha)
+        {
+            if (sprite == null)
+                return;
+            DrawRotatingRadarSprite((IntPtr)sprite.BaseAddress, x, y, angle, alpha);
+        }
+
+        /// <summary>CRadar::DrawRotatingRadarSprite(CSprite2d*, ...) with a raw sprite pointer.</summary>
+        public static void DrawRotatingRadarSprite(IntPtr sprite, float x, float y, float angle, byte alpha)
+        {
+            if (sprite == IntPtr.Zero || !GameReady)
+                return;
+            Memory.CallFunction<_DrawRotatingSpriteFn>(0x4C2E70)(sprite, x, y, angle, alpha);
+        }
+
+        /// <summary>CRadar::DrawYouAreHereSprite(float x, float y) - 0x4C2980.</summary>
+        public static void DrawYouAreHereSprite(float x, float y)
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_DrawYouAreHereFn>(0x4C2980)(x, y);
+        }
+
+        /// <summary>CRadar::InitFrontEndMap() - 0x4C5B30.</summary>
+        public static void InitFrontEndMap()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_Void>(0x4C5B30)();
+        }
+
+        /// <summary>
+        /// CRadar::GetActualBlipArrayIndex(int blipHandle) - 0x4C5D70. A handle carries the
+        /// slot in the low 16 bits and its unique counter in the high 16 bits; returns the
+        /// slot index (0..74) when both match, or -1. Reimplemented in managed code with
+        /// bounds checking because the native routine does not validate the slot.
+        /// </summary>
+        public static int GetActualBlipArrayIndex(int blipHandle)
+        {
+            if (blipHandle == -1 || !GameReady)
+                return -1;
+            int slot = blipHandle & 0xFFFF;
+            int counter = (blipHandle >> 16) & 0xFFFF;
+            if (slot < 0 || slot >= MaxRadarTraces)
+                return -1;
+            int address = ms_RadarTraceAddr + slot * (int)tRadarTrace._Size + 0x24;
+            if (!Memory.IsReadable(address, 2))
+                return -1;
+            return Memory.ReadUInt16(address) == counter ? slot : -1;
+        }
+
+        /// <summary>
+        /// CRadar::GetNewUniqueBlipIndex(int blipArrId) - the allocation logic inlined in
+        /// SetCoordBlip/SetEntityBlip: increments the trace slot's 16-bit counter (wrapping
+        /// 0xFFFE back to 1) and returns <c>(counter &lt;&lt; 16) | slot</c>, or -1 when the
+        /// slot is invalid or the radar array is not available.
+        /// </summary>
+        public static int GetNewUniqueBlipIndex(int blipArrId)
+        {
+            if (blipArrId < 0 || blipArrId >= MaxRadarTraces ||
+                !Memory.IsReadable(ms_RadarTraceAddr, MaxRadarTraces * (int)tRadarTrace._Size))
+                return -1;
+            int address = ms_RadarTraceAddr + blipArrId * (int)tRadarTrace._Size + 0x24;
+            ushort counter = Memory.ReadUInt16(address);
+            if (counter >= 0xFFFE)
+                counter = 1;
+            else
+                counter++;
+            Memory.WriteUInt16(address, counter);
+            return (counter << 16) | blipArrId;
+        }
+
+        /// <summary>
+        /// CRadar::SetRadarMarkerState(int i, uchar flag): sets or clears <c>bHasBlip</c>
+        /// (CEntity flags byte at 0x4E, bit 0x20) on the entity referenced by trace
+        /// <paramref name="i"/>. The engine stopped calling this helper, so the managed
+        /// implementation reproduces the III/VC semantics with bounds and pointer checks.
+        /// </summary>
+        public static void SetRadarMarkerState(int i, byte flag)
+        {
+            if (i < 0 || i >= MaxRadarTraces || !GameReady)
+                return;
+            int address = ms_RadarTraceAddr + i * (int)tRadarTrace._Size;
+            if (!Memory.IsReadable(address, (int)tRadarTrace._Size))
+                return;
+            tRadarTrace trace = Memory.ReadStruct<tRadarTrace>(address);
+            if (trace.m_bInUse == 0 || trace.m_nEntityHandle == 0)
+                return;
+
+            IntPtr entity = IntPtr.Zero;
+            switch ((eBlipType)trace.m_nBlipType)
+            {
+                case eBlipType.BLIP_CAR:
+                    CVehicle vehicle = CPools.GetVehicle(trace.m_nEntityHandle);
+                    if (vehicle != null)
+                        entity = (IntPtr)vehicle.BaseAddress;
+                    break;
+                case eBlipType.BLIP_CHAR:
+                    CPed ped = CPools.GetPed(trace.m_nEntityHandle);
+                    if (ped != null)
+                        entity = (IntPtr)ped.BaseAddress;
+                    break;
+                case eBlipType.BLIP_OBJECT:
+                    CObject mapObject = CPools.GetObject(trace.m_nEntityHandle);
+                    if (mapObject != null)
+                        entity = (IntPtr)mapObject.BaseAddress;
+                    break;
+            }
+            if (entity == IntPtr.Zero)
+                return;
+            int flagsAddress = entity.ToInt32() + 0x4E;
+            if (!Memory.IsReadable(flagsAddress, 1))
+                return;
+            byte bits = Memory.ReadByte(flagsAddress);
+            bits = flag != 0 ? (byte)(bits | 0x20) : (byte)(bits & ~0x20);
+            Memory.WriteByte(flagsAddress, bits);
+        }
+
+        /// <summary>
+        /// CRadar::TransformRealWorldToTexCoordSpace(CVector2D&amp; out, CVector2D const&amp; in, int x, int y).
+        /// VC uses 500-unit tiles and an 8x8 grid spanning -2000..+2000 (constants at
+        /// 0x68fd00/0x68fd44 and the arithmetic in DrawRadarMap/DrawRadarSection).
+        /// </summary>
+        public static void TransformRealWorldToTexCoordSpace(out CVector2D result, CVector2D point, int x, int y)
+        {
+            const float tile = 500f;
+            const float worldMin = 2000f;
+            const int heightTiles = 8;
+            result = new CVector2D(
+                (point.X - ((tile * x) - worldMin)) / tile,
+                -(point.Y - ((tile * (heightTiles - y)) - worldMin)) / tile);
+        }
+
+        /// <summary>CRadar::LoadAllRadarBlips(unsigned char* buf, unsigned int size) - 0x4C15D0.</summary>
+        public static void LoadAllRadarBlips(IntPtr buf, uint size)
+        {
+            if (buf == IntPtr.Zero || size == 0 || size > 0x1000000 || !GameReady ||
+                !Memory.IsReadable(buf, (int)size))
+                return;
+            Memory.CallFunction<_RadarBufferFn>(0x4C15D0)(buf, size);
+        }
+
+        /// <summary>CRadar::SaveAllRadarBlips(unsigned char* buf, unsigned int* size) - 0x4C16B0.</summary>
+        public static void SaveAllRadarBlips(IntPtr buf, ref uint size)
+        {
+            if (buf == IntPtr.Zero || !GameReady || !Memory.IsReadable(buf, 4))
+                return;
+            Memory.CallFunction<_RadarSaveFn>(0x4C16B0)(buf, ref size);
+        }
     }
 }

@@ -38,19 +38,28 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _SlerpFn(IntPtr self, IntPtr from, IntPtr to, float halftheta, float sinthetaInv, float t);
 
-        private static readonly _GetMatrixFn _GetMatrix = Memory.CallFunction<_GetMatrixFn>(0x4DFD30);
-        private static readonly _SetAxisAngleFn _SetAxisAngle = Memory.CallFunction<_SetAxisAngleFn>(0x4DFE20);
-        private static readonly _SlerpFn _Slerp = Memory.CallFunction<_SlerpFn>(0x4DFBE0);
 
         /// <summary>CQuaternion::Get(RwMatrixTag*) (0x4DFD30): quaternion to rotation matrix.</summary>
-        public void GetMatrix(IntPtr outMatrix) => _GetMatrix((IntPtr)BaseAddress, outMatrix);
+        public void GetMatrix(IntPtr outMatrix) => Memory.CallFunction<_GetMatrixFn>(0x4DFD30)((IntPtr)BaseAddress, outMatrix);
+
+        /// <summary>Alias of <see cref="GetMatrix"/> (plugin-sdk header name <c>Get</c>).</summary>
+        public void Get(IntPtr outMatrix) => GetMatrix(outMatrix);
+
+        /// <summary>Alias of <see cref="GetAxisAngle"/> (plugin-sdk header name <c>Get</c>).</summary>
+        public void Get(out CVector axis, out float angle) => GetAxisAngle(out axis, out angle);
 
         /// <summary>CQuaternion::Set(RwV3d*, float) (0x4DFE20): quaternion from axis and angle.</summary>
-        public void SetFromAxisAngle(ref CVector axis, float angle) => _SetAxisAngle((IntPtr)BaseAddress, ref axis, angle);
+        public void SetFromAxisAngle(ref CVector axis, float angle) => Memory.CallFunction<_SetAxisAngleFn>(0x4DFE20)((IntPtr)BaseAddress, ref axis, angle);
+
+        /// <summary>Alias of <see cref="SetFromAxisAngle"/> (plugin-sdk header name <c>Set</c>).</summary>
+        public void Set(ref CVector axis, float angle) => SetFromAxisAngle(ref axis, angle);
+
+        /// <summary>Alias of <see cref="SetFromMatrix(CVector, CVector, CVector)"/> (plugin-sdk <c>Set</c>).</summary>
+        public void Set(CVector right, CVector up, CVector at) => SetFromMatrix(right, up, at);
 
         /// <summary>CQuaternion::Slerp (0x4DFBE0): spherical linear interpolation.</summary>
         public void Slerp(CQuaternion from, CQuaternion to, float halftheta, float sinthetaInv, float t)
-            => _Slerp((IntPtr)BaseAddress, (IntPtr)from.BaseAddress, (IntPtr)to.BaseAddress, halftheta, sinthetaInv, t);
+            => Memory.CallFunction<_SlerpFn>(0x4DFBE0)((IntPtr)BaseAddress, (IntPtr)from.BaseAddress, (IntPtr)to.BaseAddress, halftheta, sinthetaInv, t);
 
         /// <summary>Multiplies the quaternion by a scalar.</summary>
         public void Scale(float multiplier)
@@ -103,13 +112,30 @@ namespace GTABridge.ViceCity
             imag = new CVector(-i.X, -i.Y, -i.Z);
         }
 
-        /// <summary>Quaternion to axis &amp; angle (ported from plugin-sdk).</summary>
+        /// <summary>
+        /// Quaternion to axis &amp; angle. The game's <c>Set(axis, angle)</c> stores
+        /// <c>real = cos(angle / 2)</c> and <c>imag = axis * sin(angle / 2)</c>, so the
+        /// inverse is <c>angle = 2 * acos(real)</c> (clamped) and <c>axis = imag / sin(angle/2)</c>.
+        /// The plugin-sdk snippet used <c>acos(real + real)</c>, which yields NaN for any
+        /// normal rotation.
+        /// </summary>
         public void GetAxisAngle(out CVector axis, out float angle)
         {
             CVector i = imag;
-            float a = (float)Math.Acos(real + real);
-            angle = a;
-            float r = 1.0f / (float)Math.Sin(a);
+            float realClamped = real;
+            if (realClamped > 1f) realClamped = 1f;
+            if (realClamped < -1f) realClamped = -1f;
+            float half = (float)Math.Acos(realClamped);
+            angle = half * 2f;
+            float s = (float)Math.Sin(half);
+            if (Math.Abs(s) < 1e-6f)
+            {
+                float magnitude = i.Magnitude();
+                axis = magnitude > 1e-6f ? new CVector(i.X / magnitude, i.Y / magnitude, i.Z / magnitude)
+                    : new CVector(0f, 0f, 1f);
+                return;
+            }
+            float r = 1.0f / s;
             axis = new CVector(r * i.X, r * i.Y, r * i.Z);
         }
 

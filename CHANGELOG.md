@@ -7,6 +7,23 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P2 W7 wrappers.** `CCamera` adds the remaining control/query methods (look direction,
+  first-person and spline queries, `TakeControl*`, fixed-mode/zoom/transition/interpolation,
+  cutscene/motion-blur and `TryToStartNewCamMode`); `CAnimManager` wraps the VC block lifecycle
+  found in gta-vc.exe (refs, add/remove block, `LoadAnimFile(s)`, `RegisterAnimBlock`,
+  `CreateAnimAssocGroups`, `GetAnimGroupName`, `GetAnimation`, `UncompressAnimation`,
+  `Shutdown`/`Initialise`); `CRadar` adds draw helpers, `GetActualBlipArrayIndex`,
+  `GetNewUniqueBlipIndex`, `SetRadarMarkerState`, `TransformRealWorldToTexCoordSpace` and
+  radar blip save/load; `CPlaceable` adds `IsWithinArea`, `SetOrientation`/`GetOrientation` and
+  `GetMatrix`; `CFileLoader` adds RenderWare-backed texture dictionary load/save/add/destroy;
+  `CClumpModelInfo` adds `GetFrameFromName`; the small helpers add `CBox.Set`, `CSphere.Set`,
+  `CColSphere.Set`/`IntersectRay`, `CColBox.Set`/`CopyFrom`, `CQuaternion.Get`/`Set` (fixing
+  `GetAxisAngle` to the half-angle convention), `CKeyboardState.Clear`, `CPad` cheat/input helpers
+  (`DoCheats`, `EditCodesForControls`, `ReconcileTwoControllersInput`, `KeyBoardCheatString`) and
+  the three remaining `CWeapon` static methods. Native delegates are lazily bound and new paths
+  validate pointers/game image so they are inert outside gta-vc.exe. `WrapperW7Tests` cover the
+  pure surface/guards; verified in game with `mimenu test p2-w7-wrappers: PASS`
+  (`gtabridge-2026-12-15_165634.log`).
 - **P1 easy layer E1-E6.** `World.Raycast`/`Trace` return a `RaycastHit` (hit, point, normal,
   surface/piece ids A/B, resolved `Entity`, raw pointer, distance) over
   `CWorld.ProcessLineOfSight`, with `RaycastFlags` validation, game-thread/finite guards;

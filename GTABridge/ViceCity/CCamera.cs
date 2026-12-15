@@ -79,6 +79,47 @@ namespace GTABridge.ViceCity
         private const int Using1stPersonWeaponModeAddr = 0x46B8E2;
         private const int Find3rdPersonQuickAimPitchAddr = 0x46F7C6;
         private const int Find3rdPersonCamTargetVectorAddr = 0x46F890;
+        private const int AvoidTheGeometryAddr = 0x473AA4;
+        private const int CalculateDerivedValuesAddr = 0x46C3B6;
+        private const int CamControlAddr = 0x4700E7;
+        private const int DeleteCutSceneCamDataMemoryAddr = 0x46FE25;
+        private const int DontProcessObbeCinemaCameraAddr = 0x46FE13;
+        private const int DrawBordersForWideScreenAddr = 0x46FC1C;
+        private const int FinishCutsceneAddr = 0x46FB3C;
+        private const int GetArrPosForVehicleTypeAddr = 0x46F659;
+        private const int GetCutSceneFinishTimeAddr = 0x46F77E;
+        private const int GetLookDirectionAddr = 0x46F6CE;
+        private const int GetLookingForwardFirstPersonAddr = 0x46F6A9;
+        private const int GetLookingLRBFirstPersonAddr = 0x46F70B;
+        private const int GetPositionAlongSplineAddr = 0x46F652;
+        private const int Get_Just_Switched_StatusAddr = 0x46F773;
+        private const int IsItTimeForNewcamAddr = 0x46E2C4;
+        private const int LoadPathSplinesAddr = 0x46E140;
+        private const int ProcessFadeAddr = 0x46C278;
+        private const int ProcessMusicFadeAddr = 0x46C10D;
+        private const int ProcessObbeCinemaCameraCarAddr = 0x46BFEE;
+        private const int ProcessObbeCinemaCameraHeliAddr = 0x46BEE6;
+        private const int ProcessObbeCinemaCameraPedAddr = 0x46BE18;
+        private const int RenderMotionBlurAddr = 0x46BDE0;
+        private const int SetCamCutSceneOffSetAddr = 0x46BB03;
+        private const int SetCamPositionForFixedModeAddr = 0x46BA72;
+        private const int SetCameraDirectlyBehindForFollowPed_CamOnAStringAddr = 0x46BADE;
+        private const int SetCameraDirectlyInFrontForFollowPed_CamOnAStringAddr = 0x46BAB9;
+        private const int SetMotionBlurAlphaAddr = 0x46B9F3;
+        private const int SetNearClipScriptAddr = 0x46B9E2;
+        private const int SetParametersForScriptInterpolationAddr = 0x46B8AE;
+        private const int SetRwCameraAddr = 0x46B87A;
+        private const int SetZoomValueCamStringScriptAddr = 0x46B743;
+        private const int SetZoomValueFollowPedScriptAddr = 0x46B817;
+        private const int StartTransitionAddr = 0x46AB08;
+        private const int StartTransitionWhenNotFinishedInterAddr = 0x46AAF5;
+        private const int StoreValuesDuringInterPolAddr = 0x46AA01;
+        private const int TakeControlAddr = 0x46A4F8;
+        private const int TakeControlNoEntityAddr = 0x46A494;
+        private const int TakeControlWithSplineAddr = 0x46A46A;
+        private const int TryToStartNewCamModeAddr = 0x467AAD;
+        private const int UpdateSoundDistancesAddr = 0x46A885;
+        private const int UpdateTargetEntityAddr = 0x46A5A3;
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
@@ -104,36 +145,54 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate float _ThisFloatFn(IntPtr _this);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate int _ThisIntFn(IntPtr _this);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _ThisBoolIntIntFn(IntPtr _this, int arg1, int timer);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _ThisBoolIntFn(IntPtr _this, int arg);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisShortFn(IntPtr _this, short mode);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisIntArgFn(IntPtr _this, int value);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisFloatArgFn(IntPtr _this, float value);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisFloatFloatUIntFn(IntPtr _this, float a, float b, uint c);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisPtrArgFn(IntPtr _this, IntPtr ptr);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisRefVectorFn(IntPtr _this, ref CVector vec);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ThisTwoRefVectorsFn(IntPtr _this, ref CVector a, ref CVector b);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _AvoidGeometryFn(IntPtr _this, ref CVector vector1, ref CVector vector2,
+            ref CVector vector3, float arg4);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _StoreInterpolFn(IntPtr _this, ref CVector source, ref CVector target,
+            ref CVector up, ref float fov);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _TakeControlFn(IntPtr _this, IntPtr entity, short mode, short typeOfSwitch, int who);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _TakeControlNoEntityFn(IntPtr _this, ref CVector fixedModeVector, short typeOfSwitch, int who);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _CdeclVoidFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _LoadPathSplinesFn(int filePtr);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _GetArrPosFn(int vehicleType, out int arrPos);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _Find3rdPersonCamTargetVectorFn(IntPtr _this, float distance,
             CVector weaponPos, ref CVector vecSource, ref CVector vecTarget);
 
-        private static readonly _ThisVoidFn _Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
-        private static readonly _ThisVoidFn _Process = Memory.CallFunction<_ThisVoidFn>(ProcessAddr);
-        private static readonly _FadeFn _Fade = Memory.CallFunction<_FadeFn>(FadeAddr);
-        private static readonly _ThisVoidFn _SetWideScreenOn = Memory.CallFunction<_ThisVoidFn>(SetWideScreenOnAddr);
-        private static readonly _ThisVoidFn _SetWideScreenOff = Memory.CallFunction<_ThisVoidFn>(SetWideScreenOffAddr);
-        private static readonly _CamShakeFn _CamShake = Memory.CallFunction<_CamShakeFn>(CamShakeAddr);
-        private static readonly _SetMotionBlurFn _SetMotionBlur = Memory.CallFunction<_SetMotionBlurFn>(SetMotionBlurAddr);
-        private static readonly _SetFadeColourFn _SetFadeColour = Memory.CallFunction<_SetFadeColourFn>(SetFadeColourAddr);
-        private static readonly _ThisVoidFn _Restore = Memory.CallFunction<_ThisVoidFn>(RestoreAddr);
-        private static readonly _ThisVoidFn _RestoreWithJumpCut = Memory.CallFunction<_ThisVoidFn>(RestoreWithJumpCutAddr);
-        private static readonly _GetScreenRectFn _GetScreenRect = Memory.CallFunction<_GetScreenRectFn>(GetScreenRectAddr);
-        private static readonly _GetGameCamPositionFn _GetGameCamPosition = Memory.CallFunction<_GetGameCamPositionFn>(GetGameCamPositionAddr);
-        private static readonly _ThisBoolFn _GetScreenFadeStatus = Memory.CallFunction<_ThisBoolFn>(GetScreenFadeStatusAddr);
-        private static readonly _ThisBoolFn _GetFading = Memory.CallFunction<_ThisBoolFn>(GetFadingAddr);
-        private static readonly _SetNewPlayerWeaponModeFn _SetNewPlayerWeaponMode =
-            Memory.CallFunction<_SetNewPlayerWeaponModeFn>(SetNewPlayerWeaponModeAddr);
-        private static readonly _ThisVoidFn _ClearPlayerWeaponMode =
-            Memory.CallFunction<_ThisVoidFn>(ClearPlayerWeaponModeAddr);
-        private static readonly _UpdateAimingCoorsFn _UpdateAimingCoors =
-            Memory.CallFunction<_UpdateAimingCoorsFn>(UpdateAimingCoorsAddr);
-        private static readonly _ThisBoolFn _Using1stPersonWeaponMode =
-            Memory.CallFunction<_ThisBoolFn>(Using1stPersonWeaponModeAddr);
-        private static readonly _ThisFloatFn _Find3rdPersonQuickAimPitch =
-            Memory.CallFunction<_ThisFloatFn>(Find3rdPersonQuickAimPitchAddr);
-        private static readonly _Find3rdPersonCamTargetVectorFn _Find3rdPersonCamTargetVector =
-            Memory.CallFunction<_Find3rdPersonCamTargetVectorFn>(Find3rdPersonCamTargetVectorAddr);
+
+        private bool IsUsable
+        {
+            get { return BaseAddress != 0 && Memory.IsReadable(BaseAddress, 4); }
+        }
 
         // --- Field properties ---
 
@@ -360,70 +419,70 @@ namespace GTABridge.ViceCity
 
         // --- Methods ---
 
-        public void Init() => _Init((IntPtr)BaseAddress);
+        public void Init() => Memory.CallFunction<_ThisVoidFn>(InitAddr)((IntPtr)BaseAddress);
 
-        public void Process() => _Process((IntPtr)BaseAddress);
+        public void Process() => Memory.CallFunction<_ThisVoidFn>(ProcessAddr)((IntPtr)BaseAddress);
 
         /// <summary>Starts a fade.</summary>
         /// <param name="timeToFade">Time in seconds.</param>
         /// <param name="fadingDirection">-1 = fade to black, 1 = from black.</param>
-        public void Fade(float timeToFade, short fadingDirection) => _Fade((IntPtr)BaseAddress, timeToFade, fadingDirection);
+        public void Fade(float timeToFade, short fadingDirection) => Memory.CallFunction<_FadeFn>(FadeAddr)((IntPtr)BaseAddress, timeToFade, fadingDirection);
 
-        public void SetWideScreenOn() => _SetWideScreenOn((IntPtr)BaseAddress);
+        public void SetWideScreenOn() => Memory.CallFunction<_ThisVoidFn>(SetWideScreenOnAddr)((IntPtr)BaseAddress);
 
-        public void SetWideScreenOff() => _SetWideScreenOff((IntPtr)BaseAddress);
+        public void SetWideScreenOff() => Memory.CallFunction<_ThisVoidFn>(SetWideScreenOffAddr)((IntPtr)BaseAddress);
 
         /// <summary>Shakes the camera.</summary>
-        public void CamShake(float force, float x, float y, float z) => _CamShake((IntPtr)BaseAddress, force, x, y, z);
+        public void CamShake(float force, float x, float y, float z) => Memory.CallFunction<_CamShakeFn>(CamShakeAddr)((IntPtr)BaseAddress, force, x, y, z);
 
         /// <summary>Applies motion blur.</summary>
         public void SetMotionBlur(int red, int green, int blue, int motionBlur, int blurType)
-            => _SetMotionBlur((IntPtr)BaseAddress, red, green, blue, motionBlur, blurType);
+            => Memory.CallFunction<_SetMotionBlurFn>(SetMotionBlurAddr)((IntPtr)BaseAddress, red, green, blue, motionBlur, blurType);
 
         /// <summary>Sets the fade colour.</summary>
         public void SetFadeColour(byte red, byte green, byte blue)
-            => _SetFadeColour((IntPtr)BaseAddress, red, green, blue);
+            => Memory.CallFunction<_SetFadeColourFn>(SetFadeColourAddr)((IntPtr)BaseAddress, red, green, blue);
 
-        public void Restore() => _Restore((IntPtr)BaseAddress);
+        public void Restore() => Memory.CallFunction<_ThisVoidFn>(RestoreAddr)((IntPtr)BaseAddress);
 
-        public void RestoreWithJumpCut() => _RestoreWithJumpCut((IntPtr)BaseAddress);
+        public void RestoreWithJumpCut() => Memory.CallFunction<_ThisVoidFn>(RestoreWithJumpCutAddr)((IntPtr)BaseAddress);
 
         /// <summary>Gets the screen rectangle (to position the HUD).</summary>
         public CRect GetScreenRect()
         {
-            _GetScreenRect((IntPtr)BaseAddress, out CRect rect);
+            Memory.CallFunction<_GetScreenRectFn>(GetScreenRectAddr)((IntPtr)BaseAddress, out CRect rect);
             return rect;
         }
 
         /// <summary>Gets the game camera position.</summary>
         public CVector GetGameCamPosition()
         {
-            IntPtr vecPtr = _GetGameCamPosition((IntPtr)BaseAddress);
+            IntPtr vecPtr = Memory.CallFunction<_GetGameCamPositionFn>(GetGameCamPositionAddr)((IntPtr)BaseAddress);
             if (vecPtr == IntPtr.Zero) return default;
             return Memory.ReadVector(vecPtr.ToInt32());
         }
 
         /// <summary>Returns true if the screen is faded to black.</summary>
-        public bool GetScreenFadeStatus() => _GetScreenFadeStatus((IntPtr)BaseAddress);
+        public bool GetScreenFadeStatus() => Memory.CallFunction<_ThisBoolFn>(GetScreenFadeStatusAddr)((IntPtr)BaseAddress);
 
         /// <summary>Returns true if a fade is in progress.</summary>
-        public bool GetFading() => _GetFading((IntPtr)BaseAddress);
+        public bool GetFading() => Memory.CallFunction<_ThisBoolFn>(GetFadingAddr)((IntPtr)BaseAddress);
 
         /// <summary><c>CCamera::SetNewPlayerWeaponMode</c> — 0x46B90D. Sets the queued weapon camera mode and its zoom range.</summary>
         public void SetNewPlayerWeaponMode(short mode, short minZoom, short maxZoom)
-            => _SetNewPlayerWeaponMode((IntPtr)BaseAddress, mode, minZoom, maxZoom);
+            => Memory.CallFunction<_SetNewPlayerWeaponModeFn>(SetNewPlayerWeaponModeAddr)((IntPtr)BaseAddress, mode, minZoom, maxZoom);
 
         /// <summary><c>CCamera::ClearPlayerWeaponMode</c> — 0x46FE51. Returns the camera to the normal player mode.</summary>
-        public void ClearPlayerWeaponMode() => _ClearPlayerWeaponMode((IntPtr)BaseAddress);
+        public void ClearPlayerWeaponMode() => Memory.CallFunction<_ThisVoidFn>(ClearPlayerWeaponModeAddr)((IntPtr)BaseAddress);
 
         /// <summary><c>CCamera::UpdateAimingCoors</c> — 0x467A8C. Stores the aim target (<c>m_vecAimingTargetCoors</c>).</summary>
-        public void UpdateAimingCoors(CVector target) => _UpdateAimingCoors((IntPtr)BaseAddress, ref target);
+        public void UpdateAimingCoors(CVector target) => Memory.CallFunction<_UpdateAimingCoorsFn>(UpdateAimingCoorsAddr)((IntPtr)BaseAddress, ref target);
 
         /// <summary><c>CCamera::Using1stPersonWeaponMode</c> — 0x46B8E2.</summary>
-        public bool Using1stPersonWeaponMode() => _Using1stPersonWeaponMode((IntPtr)BaseAddress);
+        public bool Using1stPersonWeaponMode() => Memory.CallFunction<_ThisBoolFn>(Using1stPersonWeaponModeAddr)((IntPtr)BaseAddress);
 
         /// <summary><c>CCamera::Find3rdPersonQuickAimPitch</c> — 0x46F7C6.</summary>
-        public float Find3rdPersonQuickAimPitch() => _Find3rdPersonQuickAimPitch((IntPtr)BaseAddress);
+        public float Find3rdPersonQuickAimPitch() => Memory.CallFunction<_ThisFloatFn>(Find3rdPersonQuickAimPitchAddr)((IntPtr)BaseAddress);
 
         /// <summary>
         /// <c>CCamera::Find3rdPersonCamTargetVector</c> — 0x46F890. Builds the third-person
@@ -435,7 +494,317 @@ namespace GTABridge.ViceCity
         /// </summary>
         public bool Find3rdPersonCamTargetVector(float distance, CVector weaponPos,
             ref CVector vecSource, ref CVector vecTarget)
-            => _Find3rdPersonCamTargetVector((IntPtr)BaseAddress, distance, weaponPos,
+            => Memory.CallFunction<_Find3rdPersonCamTargetVectorFn>(Find3rdPersonCamTargetVectorAddr)((IntPtr)BaseAddress, distance, weaponPos,
                 ref vecSource, ref vecTarget);
+
+        // --- Additional control/query helpers (VC 1.0 EN) ---
+
+        /// <summary><c>CCamera::AvoidTheGeometry</c> - 0x473AA4.</summary>
+        public void AvoidTheGeometry(ref CVector vector1, ref CVector vector2, ref CVector vector3, float arg4)
+        {
+            if (!IsUsable)
+                return;
+            Memory.CallFunction<_AvoidGeometryFn>(AvoidTheGeometryAddr)((IntPtr)BaseAddress,
+                ref vector1, ref vector2, ref vector3, arg4);
+        }
+
+        /// <summary><c>CCamera::CalculateDerivedValues</c> - 0x46C3B6.</summary>
+        public void CalculateDerivedValues()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(CalculateDerivedValuesAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::CamControl</c> - 0x4700E7.</summary>
+        public void CamControl()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(CamControlAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::DeleteCutSceneCamDataMemory</c> - 0x46FE25.</summary>
+        public void DeleteCutSceneCamDataMemory()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(DeleteCutSceneCamDataMemoryAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::DontProcessObbeCinemaCamera</c> - 0x46FE13 (static).</summary>
+        public static void DontProcessObbeCinemaCamera()
+        {
+            if (Memory.IsViceCityImage())
+                Memory.CallFunction<_CdeclVoidFn>(DontProcessObbeCinemaCameraAddr)();
+        }
+
+        /// <summary><c>CCamera::DrawBordersForWideScreen</c> - 0x46FC1C.</summary>
+        public void DrawBordersForWideScreen()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(DrawBordersForWideScreenAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::FinishCutscene</c> - 0x46FB3C.</summary>
+        public void FinishCutscene()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(FinishCutsceneAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::GetArrPosForVehicleType</c> - 0x46F659 (static).</summary>
+        public static bool GetArrPosForVehicleType(int vehicleType, out int arrPos)
+        {
+            arrPos = 0;
+            if (!Memory.IsViceCityImage())
+                return false;
+            return Memory.CallFunction<_GetArrPosFn>(GetArrPosForVehicleTypeAddr)(vehicleType, out arrPos);
+        }
+
+        /// <summary><c>CCamera::GetCutSceneFinishTime</c> - 0x46F77E.</summary>
+        public int GetCutSceneFinishTime()
+        {
+            return IsUsable
+                ? Memory.CallFunction<_ThisIntFn>(GetCutSceneFinishTimeAddr)((IntPtr)BaseAddress)
+                : 0;
+        }
+
+        /// <summary><c>CCamera::GetLookDirection</c> - 0x46F6CE.</summary>
+        public int GetLookDirection()
+        {
+            return IsUsable
+                ? Memory.CallFunction<_ThisIntFn>(GetLookDirectionAddr)((IntPtr)BaseAddress)
+                : 0;
+        }
+
+        /// <summary><c>CCamera::GetLookingForwardFirstPerson</c> - 0x46F6A9.</summary>
+        public bool GetLookingForwardFirstPerson()
+        {
+            return IsUsable &&
+                Memory.CallFunction<_ThisBoolFn>(GetLookingForwardFirstPersonAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::GetLookingLRBFirstPerson</c> - 0x46F70B.</summary>
+        public bool GetLookingLRBFirstPerson()
+        {
+            return IsUsable &&
+                Memory.CallFunction<_ThisBoolFn>(GetLookingLRBFirstPersonAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::GetPositionAlongSpline</c> - 0x46F652.</summary>
+        public float GetPositionAlongSpline()
+        {
+            return IsUsable
+                ? Memory.CallFunction<_ThisFloatFn>(GetPositionAlongSplineAddr)((IntPtr)BaseAddress)
+                : 0f;
+        }
+
+        /// <summary><c>CCamera::Get_Just_Switched_Status</c> - 0x46F773.</summary>
+        public bool Get_Just_Switched_Status()
+        {
+            return IsUsable &&
+                Memory.CallFunction<_ThisBoolFn>(Get_Just_Switched_StatusAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::IsItTimeForNewcam</c> - 0x46E2C4.</summary>
+        public bool IsItTimeForNewcam(int arg1, int timer)
+        {
+            return IsUsable &&
+                Memory.CallFunction<_ThisBoolIntIntFn>(IsItTimeForNewcamAddr)((IntPtr)BaseAddress, arg1, timer);
+        }
+
+        /// <summary><c>CCamera::LoadPathSplines</c> - 0x46E140 (static).</summary>
+        public static void LoadPathSplines(int filePtr)
+        {
+            if (Memory.IsViceCityImage())
+                Memory.CallFunction<_LoadPathSplinesFn>(LoadPathSplinesAddr)(filePtr);
+        }
+
+        /// <summary><c>CCamera::ProcessFade</c> - 0x46C278.</summary>
+        public void ProcessFade()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(ProcessFadeAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::ProcessMusicFade</c> - 0x46C10D.</summary>
+        public void ProcessMusicFade()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(ProcessMusicFadeAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::ProcessObbeCinemaCameraCar</c> - 0x46BFEE.</summary>
+        public void ProcessObbeCinemaCameraCar()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(ProcessObbeCinemaCameraCarAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::ProcessObbeCinemaCameraHeli</c> - 0x46BEE6.</summary>
+        public void ProcessObbeCinemaCameraHeli()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(ProcessObbeCinemaCameraHeliAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::ProcessObbeCinemaCameraPed</c> - 0x46BE18.</summary>
+        public void ProcessObbeCinemaCameraPed()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(ProcessObbeCinemaCameraPedAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::RenderMotionBlur</c> - 0x46BDE0.</summary>
+        public void RenderMotionBlur()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(RenderMotionBlurAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::SetCamCutSceneOffSet</c> - 0x46BB03.</summary>
+        public void SetCamCutSceneOffSet(ref CVector cutSceneOffset)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisRefVectorFn>(SetCamCutSceneOffSetAddr)((IntPtr)BaseAddress, ref cutSceneOffset);
+        }
+
+        /// <summary><c>CCamera::SetCamPositionForFixedMode</c> - 0x46BA72.</summary>
+        public void SetCamPositionForFixedMode(ref CVector source, ref CVector upOffset)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisTwoRefVectorsFn>(SetCamPositionForFixedModeAddr)((IntPtr)BaseAddress,
+                    ref source, ref upOffset);
+        }
+
+        /// <summary><c>CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString</c> - 0x46BADE.</summary>
+        public void SetCameraDirectlyBehindForFollowPed_CamOnAString()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(SetCameraDirectlyBehindForFollowPed_CamOnAStringAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString</c> - 0x46BAB9.</summary>
+        public void SetCameraDirectlyInFrontForFollowPed_CamOnAString()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(SetCameraDirectlyInFrontForFollowPed_CamOnAStringAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::SetMotionBlurAlpha</c> - 0x46B9F3.</summary>
+        public void SetMotionBlurAlpha(int alpha)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisIntArgFn>(SetMotionBlurAlphaAddr)((IntPtr)BaseAddress, alpha);
+        }
+
+        /// <summary><c>CCamera::SetNearClipScript</c> - 0x46B9E2.</summary>
+        public void SetNearClipScript(float nearClip)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisFloatArgFn>(SetNearClipScriptAddr)((IntPtr)BaseAddress, nearClip);
+        }
+
+        /// <summary><c>CCamera::SetParametersForScriptInterpolation</c> - 0x46B8AE.</summary>
+        public void SetParametersForScriptInterpolation(float stopMoving, float catchUp, uint timeForInterpolation)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisFloatFloatUIntFn>(SetParametersForScriptInterpolationAddr)(
+                    (IntPtr)BaseAddress, stopMoving, catchUp, timeForInterpolation);
+        }
+
+        /// <summary><c>CCamera::SetRwCamera</c> - 0x46B87A.</summary>
+        public void SetRwCamera(IntPtr rwCamera)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisPtrArgFn>(SetRwCameraAddr)((IntPtr)BaseAddress, rwCamera);
+        }
+
+        /// <summary><c>CCamera::SetZoomValueCamStringScript</c> - 0x46B743.</summary>
+        public void SetZoomValueCamStringScript(short mode)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisShortFn>(SetZoomValueCamStringScriptAddr)((IntPtr)BaseAddress, mode);
+        }
+
+        /// <summary><c>CCamera::SetZoomValueFollowPedScript</c> - 0x46B817.</summary>
+        public void SetZoomValueFollowPedScript(short mode)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisShortFn>(SetZoomValueFollowPedScriptAddr)((IntPtr)BaseAddress, mode);
+        }
+
+        /// <summary><c>CCamera::StartTransition</c> - 0x46AB08.</summary>
+        public void StartTransition(short mode)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisShortFn>(StartTransitionAddr)((IntPtr)BaseAddress, mode);
+        }
+
+        /// <summary><c>CCamera::StartTransitionWhenNotFinishedInter</c> - 0x46AAF5.</summary>
+        public void StartTransitionWhenNotFinishedInter(short mode)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisShortFn>(StartTransitionWhenNotFinishedInterAddr)((IntPtr)BaseAddress, mode);
+        }
+
+        /// <summary><c>CCamera::StoreValuesDuringInterPol</c> - 0x46AA01.</summary>
+        public void StoreValuesDuringInterPol(ref CVector source, ref CVector target, ref CVector up, ref float fov)
+        {
+            if (!IsUsable)
+            {
+                source = default(CVector);
+                target = default(CVector);
+                up = default(CVector);
+                fov = 0f;
+                return;
+            }
+            Memory.CallFunction<_StoreInterpolFn>(StoreValuesDuringInterPolAddr)((IntPtr)BaseAddress,
+                ref source, ref target, ref up, ref fov);
+        }
+
+        /// <summary><c>CCamera::TakeControl</c> - 0x46A4F8.</summary>
+        public void TakeControl(CEntity entity, short mode, short typeOfSwitch, int whoIsInControlOfTheCamera)
+        {
+            if (!IsUsable || entity == null)
+                return;
+            Memory.CallFunction<_TakeControlFn>(TakeControlAddr)((IntPtr)BaseAddress,
+                (IntPtr)entity.BaseAddress, mode, typeOfSwitch, whoIsInControlOfTheCamera);
+        }
+
+        /// <summary><c>CCamera::TakeControlNoEntity</c> - 0x46A494.</summary>
+        public void TakeControlNoEntity(ref CVector fixedModeVector, short typeOfSwitch, int whoIsInControlOfTheCamera)
+        {
+            if (!IsUsable)
+                return;
+            Memory.CallFunction<_TakeControlNoEntityFn>(TakeControlNoEntityAddr)((IntPtr)BaseAddress,
+                ref fixedModeVector, typeOfSwitch, whoIsInControlOfTheCamera);
+        }
+
+        /// <summary><c>CCamera::TakeControlWithSpline</c> - 0x46A46A.</summary>
+        public void TakeControlWithSpline(short typeOfSwitch)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisShortFn>(TakeControlWithSplineAddr)((IntPtr)BaseAddress, typeOfSwitch);
+        }
+
+        /// <summary><c>CCamera::TryToStartNewCamMode</c> - 0x467AAD.</summary>
+        public bool TryToStartNewCamMode(int mode)
+        {
+            return IsUsable &&
+                Memory.CallFunction<_ThisBoolIntFn>(TryToStartNewCamModeAddr)((IntPtr)BaseAddress, mode);
+        }
+
+        /// <summary><c>CCamera::UpdateSoundDistances</c> - 0x46A885.</summary>
+        public void UpdateSoundDistances()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(UpdateSoundDistancesAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CCamera::UpdateTargetEntity</c> - 0x46A5A3.</summary>
+        public void UpdateTargetEntity()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(UpdateTargetEntityAddr)((IntPtr)BaseAddress);
+        }
     }
 }

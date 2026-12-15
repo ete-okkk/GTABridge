@@ -21,5 +21,27 @@ namespace GTABridge.ViceCity
         public CVector m_vecMax;   // 0xC
         public byte m_nMaterial;   // 0x18
         public byte m_nFlags;      // 0x19
+
+        /// <summary>
+        /// <c>CColBox::Set(CVector const&amp; sup, CVector const&amp; inf, uchar material, uchar flags)</c>
+        /// (0x4108D0): copies the first corner to <see cref="m_vecMin"/> and the second to
+        /// <see cref="m_vecMax"/> plus the two bytes. Managed equivalent, safe outside the game.
+        /// </summary>
+        public void Set(CVector min, CVector max, byte material, byte flags)
+        {
+            m_vecMin = min;
+            m_vecMax = max;
+            m_nMaterial = material;
+            m_nFlags = flags;
+        }
+
+        /// <summary><c>CColBox::operator=</c> (0x410890), managed copy.</summary>
+        public void CopyFrom(CColBox right)
+        {
+            m_vecMin = right.m_vecMin;
+            m_vecMax = right.m_vecMax;
+            m_nMaterial = right.m_nMaterial;
+            m_nFlags = right.m_nFlags;
+        }
     }
 }

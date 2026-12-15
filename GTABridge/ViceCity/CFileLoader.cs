@@ -49,27 +49,6 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _BufColModelStrFn(IntPtr buf, IntPtr model, IntPtr modelname);
 
-        private static readonly _StrPtrFn _LoadAtomicFile2Return = Memory.CallFunction<_StrPtrFn>(LoadAtomicFile2ReturnAddr);
-        private static readonly _AtomicCbFn _FindRelatedModelInfoCB = Memory.CallFunction<_AtomicCbFn>(FindRelatedModelInfoCBAddr);
-        private static readonly _AtomicCbFn _SetRelatedModelInfoCB = Memory.CallFunction<_AtomicCbFn>(SetRelatedModelInfoCBAddr);
-        private static readonly _StrVoidFn _LoadLevel = Memory.CallFunction<_StrVoidFn>(LoadLevelAddr);
-        private static readonly _StrByteVoidFn _LoadCollisionFileStr = Memory.CallFunction<_StrByteVoidFn>(LoadCollisionFileStrAddr);
-        private static readonly _BufSizeByteBoolFn _LoadCollisionFileBuf = Memory.CallFunction<_BufSizeByteBoolFn>(LoadCollisionFileBufAddr);
-        private static readonly _BufSizeByteBoolFn _LoadCollisionFileFirstTime = Memory.CallFunction<_BufSizeByteBoolFn>(LoadCollisionFileFirstTimeAddr);
-        private static readonly _StreamUIntBoolFn _LoadAtomicFile = Memory.CallFunction<_StreamUIntBoolFn>(LoadAtomicFileAddr);
-        private static readonly _StrVoidFn _LoadClumpFileStr = Memory.CallFunction<_StrVoidFn>(LoadClumpFileStrAddr);
-        private static readonly _StreamUIntBoolFn _LoadClumpFileStream = Memory.CallFunction<_StreamUIntBoolFn>(LoadClumpFileStreamAddr);
-        private static readonly _StreamUIntBoolFn _StartLoadClumpFile = Memory.CallFunction<_StreamUIntBoolFn>(StartLoadClumpFileAddr);
-        private static readonly _StreamUIntBoolFn _FinishLoadClumpFile = Memory.CallFunction<_StreamUIntBoolFn>(FinishLoadClumpFileAddr);
-        private static readonly _StrVoidFn _LoadObjectTypes = Memory.CallFunction<_StrVoidFn>(LoadObjectTypesAddr);
-        private static readonly _StrVoidFn _LoadScene = Memory.CallFunction<_StrVoidFn>(LoadSceneAddr);
-        private static readonly _StrIntFn _LoadObject = Memory.CallFunction<_StrIntFn>(LoadObjectAddr);
-        private static readonly _StrIntFn _LoadTimeObject = Memory.CallFunction<_StrIntFn>(LoadTimeObjectAddr);
-        private static readonly _StrVoidFn _LoadVehicleObject = Memory.CallFunction<_StrVoidFn>(LoadVehicleObjectAddr);
-        private static readonly _StrVoidFn _LoadPedObject = Memory.CallFunction<_StrVoidFn>(LoadPedObjectAddr);
-        private static readonly _StrVoidFn _Load2dEffect = Memory.CallFunction<_StrVoidFn>(Load2dEffectAddr);
-        private static readonly _StrVoidFn _LoadObjectInstance = Memory.CallFunction<_StrVoidFn>(LoadObjectInstanceAddr);
-        private static readonly _BufColModelStrFn _LoadCollisionModel = Memory.CallFunction<_BufColModelStrFn>(LoadCollisionModelAddr);
 
         private static IntPtr AllocAscii(string s)
         {
@@ -80,67 +59,188 @@ namespace GTABridge.ViceCity
         }
 
         /// <summary>CFileLoader::LoadAtomicFile2Return — 0x48D7C0 (loads a .dff → RpClump*).</summary>
-        public static IntPtr LoadAtomicFile2Return(string file) => _LoadAtomicFile2Return(AllocAscii(file));
+        public static IntPtr LoadAtomicFile2Return(string file) => Memory.CallFunction<_StrPtrFn>(LoadAtomicFile2ReturnAddr)(AllocAscii(file));
 
         /// <summary>CFileLoader::FindRelatedModelInfoCB — 0x48D810 (callback RpAtomic).</summary>
-        public static IntPtr FindRelatedModelInfoCB(IntPtr atomic, IntPtr data) => _FindRelatedModelInfoCB(atomic, data);
+        public static IntPtr FindRelatedModelInfoCB(IntPtr atomic, IntPtr data) => Memory.CallFunction<_AtomicCbFn>(FindRelatedModelInfoCBAddr)(atomic, data);
 
         /// <summary>CFileLoader::SetRelatedModelInfoCB — 0x48D690 (RpAtomic callback).</summary>
-        public static IntPtr SetRelatedModelInfoCB(IntPtr atomic, IntPtr data) => _SetRelatedModelInfoCB(atomic, data);
+        public static IntPtr SetRelatedModelInfoCB(IntPtr atomic, IntPtr data) => Memory.CallFunction<_AtomicCbFn>(SetRelatedModelInfoCBAddr)(atomic, data);
 
         /// <summary>CFileLoader::LoadLevel — 0x48D950.</summary>
-        public static void LoadLevel(string filename) => _LoadLevel(AllocAscii(filename));
+        public static void LoadLevel(string filename) => Memory.CallFunction<_StrVoidFn>(LoadLevelAddr)(AllocAscii(filename));
 
         /// <summary>CFileLoader::LoadCollisionFile — 0x48AAA0.</summary>
-        public static void LoadCollisionFile(string filename, byte colId) => _LoadCollisionFileStr(AllocAscii(filename), colId);
+        public static void LoadCollisionFile(string filename, byte colId) => Memory.CallFunction<_StrByteVoidFn>(LoadCollisionFileStrAddr)(AllocAscii(filename), colId);
 
         /// <summary>CFileLoader::LoadCollisionFile (buffer) — 0x48A910.</summary>
-        public static bool LoadCollisionFile(IntPtr buf, uint size, byte colId) => _LoadCollisionFileBuf(buf, size, colId);
+        public static bool LoadCollisionFile(IntPtr buf, uint size, byte colId) => Memory.CallFunction<_BufSizeByteBoolFn>(LoadCollisionFileBufAddr)(buf, size, colId);
 
         /// <summary>CFileLoader::LoadCollisionFileFirstTime — 0x48A7E0.</summary>
-        public static bool LoadCollisionFileFirstTime(IntPtr buf, uint size, byte colId) => _LoadCollisionFileFirstTime(buf, size, colId);
+        public static bool LoadCollisionFileFirstTime(IntPtr buf, uint size, byte colId) => Memory.CallFunction<_BufSizeByteBoolFn>(LoadCollisionFileFirstTimeAddr)(buf, size, colId);
 
         /// <summary>CFileLoader::LoadAtomicFile — 0x48D630.</summary>
-        public static bool LoadAtomicFile(IntPtr stream, uint id) => _LoadAtomicFile(stream, id);
+        public static bool LoadAtomicFile(IntPtr stream, uint id) => Memory.CallFunction<_StreamUIntBoolFn>(LoadAtomicFileAddr)(stream, id);
 
         /// <summary>CFileLoader::LoadClumpFile — 0x48D710.</summary>
-        public static void LoadClumpFile(string filename) => _LoadClumpFileStr(AllocAscii(filename));
+        public static void LoadClumpFile(string filename) => Memory.CallFunction<_StrVoidFn>(LoadClumpFileStrAddr)(AllocAscii(filename));
 
         /// <summary>CFileLoader::LoadClumpFile (stream) — 0x48D5E0.</summary>
-        public static bool LoadClumpFile(IntPtr stream, uint id) => _LoadClumpFileStream(stream, id);
+        public static bool LoadClumpFile(IntPtr stream, uint id) => Memory.CallFunction<_StreamUIntBoolFn>(LoadClumpFileStreamAddr)(stream, id);
 
         /// <summary>CFileLoader::StartLoadClumpFile — 0x48D590.</summary>
-        public static bool StartLoadClumpFile(IntPtr stream, uint id) => _StartLoadClumpFile(stream, id);
+        public static bool StartLoadClumpFile(IntPtr stream, uint id) => Memory.CallFunction<_StreamUIntBoolFn>(StartLoadClumpFileAddr)(stream, id);
 
         /// <summary>CFileLoader::FinishLoadClumpFile — 0x48D540.</summary>
-        public static bool FinishLoadClumpFile(IntPtr stream, uint id) => _FinishLoadClumpFile(stream, id);
+        public static bool FinishLoadClumpFile(IntPtr stream, uint id) => Memory.CallFunction<_StreamUIntBoolFn>(FinishLoadClumpFileAddr)(stream, id);
 
         /// <summary>CFileLoader::LoadObjectTypes — 0x48C810.</summary>
-        public static void LoadObjectTypes(string filename) => _LoadObjectTypes(AllocAscii(filename));
+        public static void LoadObjectTypes(string filename) => Memory.CallFunction<_StrVoidFn>(LoadObjectTypesAddr)(AllocAscii(filename));
 
         /// <summary>CFileLoader::LoadScene — 0x48B050.</summary>
-        public static void LoadScene(string filename) => _LoadScene(AllocAscii(filename));
+        public static void LoadScene(string filename) => Memory.CallFunction<_StrVoidFn>(LoadSceneAddr)(AllocAscii(filename));
 
         /// <summary>CFileLoader::LoadObject — 0x48C530.</summary>
-        public static int LoadObject(string line) => _LoadObject(AllocAscii(line));
+        public static int LoadObject(string line) => Memory.CallFunction<_StrIntFn>(LoadObjectAddr)(AllocAscii(line));
 
         /// <summary>CFileLoader::LoadTimeObject — 0x48C330.</summary>
-        public static int LoadTimeObject(string line) => _LoadTimeObject(AllocAscii(line));
+        public static int LoadTimeObject(string line) => Memory.CallFunction<_StrIntFn>(LoadTimeObjectAddr)(AllocAscii(line));
 
         /// <summary>CFileLoader::LoadVehicleObject — 0x48BEA0.</summary>
-        public static void LoadVehicleObject(string line) => _LoadVehicleObject(AllocAscii(line));
+        public static void LoadVehicleObject(string line) => Memory.CallFunction<_StrVoidFn>(LoadVehicleObjectAddr)(AllocAscii(line));
 
         /// <summary>CFileLoader::LoadPedObject — 0x48BD80.</summary>
-        public static void LoadPedObject(string line) => _LoadPedObject(AllocAscii(line));
+        public static void LoadPedObject(string line) => Memory.CallFunction<_StrVoidFn>(LoadPedObjectAddr)(AllocAscii(line));
 
         /// <summary>CFileLoader::Load2dEffect — 0x48BA80.</summary>
-        public static void Load2dEffect(string line) => _Load2dEffect(AllocAscii(line));
+        public static void Load2dEffect(string line) => Memory.CallFunction<_StrVoidFn>(Load2dEffectAddr)(AllocAscii(line));
 
         /// <summary>CFileLoader::LoadObjectInstance — 0x48ABB0.</summary>
-        public static void LoadObjectInstance(string line) => _LoadObjectInstance(AllocAscii(line));
+        public static void LoadObjectInstance(string line) => Memory.CallFunction<_StrVoidFn>(LoadObjectInstanceAddr)(AllocAscii(line));
 
         /// <summary>CFileLoader::LoadCollisionModel — 0x48A3A0 (native CColModel&amp;).</summary>
         public static void LoadCollisionModel(IntPtr buf, IntPtr model, string modelname)
-            => _LoadCollisionModel(buf, model, AllocAscii(modelname));
+            => Memory.CallFunction<_BufColModelStrFn>(LoadCollisionModelAddr)(buf, model, AllocAscii(modelname));
+
+        // --- RenderWare texture dictionary helpers (inline in plugin-sdk CFileLoader.h) ---
+        private const int RwStreamOpenAddr = 0x6459C0;
+        private const int RwStreamCloseAddr = 0x6458F0;
+        private const int RwStreamFindChunkAddr = 0x64FAC0;
+        private const int RwTexDictionaryCreateAddr = 0x64DCF0;
+        private const int RwTexDictionaryDestroyAddr = 0x64DD90;
+        private const int RwTexDictionaryStreamReadAddr = 0x61E710;
+        private const int RwTexDictionaryStreamWriteAddr = 0x650CD0;
+        private const int RwTexDictionaryAddTextureAddr = 0x64E020;
+        private const int RwTexDictionaryForAllTexturesAddr = 0x64DE20;
+
+        private const int RwStreamFilename = 2; // rwSTREAMFILENAME
+        private const int RwStreamRead = 1;     // rwSTREAMREAD
+        private const int RwStreamWrite = 2;    // rwSTREAMWRITE
+        private const uint RwIdTexDictionary = 0x16;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwStreamOpenFn(int type, int access, [MarshalAs(UnmanagedType.LPStr)] string filename);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int _RwStreamCloseFn(IntPtr stream, IntPtr data);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int _RwStreamFindChunkFn(IntPtr stream, uint type, IntPtr length, IntPtr version);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwVoidPtrFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwStreamPtrFn(IntPtr stream);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int _RwDictDestroyFn(IntPtr dict);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwDictStreamWriteFn(IntPtr dict, IntPtr stream);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwDictAddTextureFn(IntPtr dict, IntPtr texture);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwDictForAllTexturesFn(IntPtr dict, IntPtr callback, IntPtr data);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _RwTextureCallbackFn(IntPtr texture, IntPtr data);
+
+        private static readonly _RwTextureCallbackFn _moveTextureCallback = MoveTextureCB;
+        private static readonly IntPtr _moveTextureCallbackPtr =
+            Marshal.GetFunctionPointerForDelegate(_moveTextureCallback);
+
+        private static bool RenderWareReady
+        {
+            get { return Memory.IsViceCityImage(); }
+        }
+
+        private static IntPtr MoveTextureCB(IntPtr texture, IntPtr data)
+        {
+            if (texture != IntPtr.Zero && data != IntPtr.Zero)
+                Memory.CallFunction<_RwDictAddTextureFn>(RwTexDictionaryAddTextureAddr)(data, texture);
+            return texture;
+        }
+
+        /// <summary>
+        /// <c>CFileLoader::LoadTexDictionary(char const*)</c> (inline in plugin-sdk, the same
+        /// code as 0x48DA46 in LoadLevel): opens the .txd, finds the RwID_TEXDICTIONARY chunk
+        /// (0x16), reads the dictionary and closes the stream. Returns a new empty dictionary
+        /// when the file cannot be loaded, or zero for an empty name/without the game.
+        /// </summary>
+        public static IntPtr LoadTexDictionary(string filename)
+        {
+            if (string.IsNullOrEmpty(filename) || !RenderWareReady)
+                return IntPtr.Zero;
+            IntPtr stream = Memory.CallFunction<_RwStreamOpenFn>(RwStreamOpenAddr)(
+                RwStreamFilename, RwStreamRead, filename);
+            if (stream != IntPtr.Zero)
+            {
+                int found = Memory.CallFunction<_RwStreamFindChunkFn>(RwStreamFindChunkAddr)(
+                    stream, RwIdTexDictionary, IntPtr.Zero, IntPtr.Zero);
+                if (found != 0)
+                {
+                    IntPtr dict = Memory.CallFunction<_RwStreamPtrFn>(RwTexDictionaryStreamReadAddr)(stream);
+                    if (dict != IntPtr.Zero)
+                    {
+                        Memory.CallFunction<_RwStreamCloseFn>(RwStreamCloseAddr)(stream, IntPtr.Zero);
+                        return dict;
+                    }
+                }
+                Memory.CallFunction<_RwStreamCloseFn>(RwStreamCloseAddr)(stream, IntPtr.Zero);
+            }
+            return Memory.CallFunction<_RwVoidPtrFn>(RwTexDictionaryCreateAddr)();
+        }
+
+        /// <summary>
+        /// <c>CFileLoader::SaveTexDictionary(RwTexDictionary const*, char const*)</c> (inline
+        /// in plugin-sdk): writes the dictionary to a .txd file through a RenderWare stream.
+        /// </summary>
+        public static void SaveTexDictionary(IntPtr dictionary, string filename)
+        {
+            if (dictionary == IntPtr.Zero || string.IsNullOrEmpty(filename) || !RenderWareReady)
+                return;
+            IntPtr stream = Memory.CallFunction<_RwStreamOpenFn>(RwStreamOpenAddr)(
+                RwStreamFilename, RwStreamWrite, filename);
+            if (stream == IntPtr.Zero)
+                return;
+            Memory.CallFunction<_RwDictStreamWriteFn>(RwTexDictionaryStreamWriteAddr)(dictionary, stream);
+            Memory.CallFunction<_RwStreamCloseFn>(RwStreamCloseAddr)(stream, IntPtr.Zero);
+        }
+
+        /// <summary><c>RwTexDictionaryDestroy</c> (0x64DD90): frees a texture dictionary created by <see cref="LoadTexDictionary"/>.</summary>
+        public static void DestroyTexDictionary(IntPtr dictionary)
+        {
+            if (dictionary == IntPtr.Zero || !RenderWareReady)
+                return;
+            Memory.CallFunction<_RwDictDestroyFn>(RwTexDictionaryDestroyAddr)(dictionary);
+        }
+
+        /// <summary>
+        /// <c>CFileLoader::AddTexDictionaries(RwTexDictionary* dst, RwTexDictionary* src)</c>:
+        /// moves every texture of <paramref name="src"/> into <paramref name="dst"/> using
+        /// <c>RwTexDictionaryForAllTextures</c> and <c>RwTexDictionaryAddTexture</c>.
+        /// </summary>
+        public static void AddTexDictionaries(IntPtr dst, IntPtr src)
+        {
+            if (dst == IntPtr.Zero || src == IntPtr.Zero || !RenderWareReady)
+                return;
+            Memory.CallFunction<_RwDictForAllTexturesFn>(RwTexDictionaryForAllTexturesAddr)(
+                src, _moveTextureCallbackPtr, dst);
+        }
     }
 }

@@ -47,13 +47,19 @@
   `p1-w5-scripts` (`gtabridge-2026-12-15_155638.log`); `p1-e3-markers`
   (`gtabridge-2026-12-15_160437.log`). `%APPDATA%\GTABridge\mimenu-tests.txt` records all of
   them. The fixed `Population` `AddPed` detour no longer turns ambient cops into `male01`.
+- **P2 W7 closed (2026-12-15): camera, animation, radar, placeable, file loader and small
+  wrappers implemented and verified in game.** `mimenu test p2-w7-wrappers: PASS`
+  (`gtabridge-2026-12-15_165634.log`): placeable geometry/orientation, quaternion and col-sphere
+  math, animation blocks/groups/hierarchy (`PED`, `abseil`), radar blip save/load/unique index,
+  texture dictionary load/save/add/destroy, clump frame lookup (`chassis_dummy`), pad/weapon
+  helpers and camera queries.
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
   `11.2-camera-fov-aim`, `11.3-save-title`, `11.4-combat`, `11.5-driveby-turret`,
   `p1-w1-ped`, `p1-w2-vehicles`, `p1-w3-player`, `p1-w4-hud`, `p1-w5-scripts`,
   `p1-w6-physics`, `p1-e1-raycast`, `p1-e2-weapon-info`, `p1-e3-markers`,
-  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`,
+  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`, `p2-w7-wrappers`,
   `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission`
   and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
@@ -209,16 +215,35 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
 
 ### P2 - remaining wrapper and easy-layer work
 
-- [ ] **W7. Camera, animation, radar, zones and small classes.** Add `CCamera` control/query
-      methods (`GetLookDirection`, `GetLookingForwardFirstPerson`, `GetLookingLRBFirstPerson`,
-      `TakeControl*`, `SetCamPositionForFixedMode`, `SetZoomValue*`, spline/cutscene/motion-blur
-      helpers), `CAnimManager` block lifecycle (`LoadAnimFile(s)`, `AddAnimBlockRef`,
-      `RemoveAnimBlock*`, `UncompressAnimation`, `GetAnimation`, `GetAnimGroupName`), `CRadar`
-      unique blip/transform/draw/load-save methods, `CTheZones` creation/loading/saving and
-      `SetZone*` methods, `CPlaceable` orientation/matrix methods, `CFileLoader.AddTexDictionaries`/
-      `SaveTexDictionary`, `CClumpModelInfo.GetFrameFromName`, and the small geometry/type
-      helpers (`CBox.Set`, `CSphere.Set`, `CColSphere.Set`, `CColBox.Set`, `CQuaternion.Get/Set`,
-      `CKeyboardState.Clear`, `CPad` cheat/input helpers, `CWeapon` remaining three methods).
+- [x] **W7. Camera, animation, radar, zones and small classes.** *(Closed 2026-12-15:
+      `mimenu test p2-w7-wrappers: PASS` in `gtabridge-2026-12-15_165634.log`.)*
+      `CCamera` adds the control/query methods (`AvoidTheGeometry`, `CalculateDerivedValues`,
+      `CamControl`, `DeleteCutSceneCamDataMemory`, `DontProcessObbeCinemaCamera`,
+      `DrawBordersForWideScreen`, `FinishCutscene`, `GetArrPosForVehicleType`,
+      `GetCutSceneFinishTime`, `GetLookDirection`, `GetLookingForwardFirstPerson`,
+      `GetLookingLRBFirstPerson`, `GetPositionAlongSpline`, `Get_Just_Switched_Status`,
+      `IsItTimeForNewcam`, `LoadPathSplines`, `ProcessFade`, `ProcessMusicFade`,
+      `ProcessObbeCinemaCamera*`, `RenderMotionBlur`, `SetCamCutSceneOffSet`,
+      `SetCamPositionForFixedMode`, `SetCameraDirectly*`, `SetMotionBlurAlpha`,
+      `SetNearClipScript`, `SetParametersForScriptInterpolation`, `SetRwCamera`,
+      `SetZoomValue*`, `StartTransition*`, `StoreValuesDuringInterPol`, `TakeControl*`,
+      `TryToStartNewCamMode`, `UpdateSoundDistances`, `UpdateTargetEntity`).
+      `CAnimManager` locates and wraps the block lifecycle in gta-vc.exe (`GetNumRefsToAnimBlock`,
+      `RemoveAnimBlockRef*`, `AddAnimBlockRef`, `RemoveAnimBlock`, `RemoveLastAnimFile`,
+      `LoadAnimFile(s)`, `RegisterAnimBlock`, `CreateAnimAssocGroups`, `GetAnimGroupName`,
+      `GetAnimation`, `RemoveFromUncompressedCache`, `UncompressAnimation`, `Shutdown`,
+      `Initialise`); `CRadar` adds draw/save/load, `GetActualBlipArrayIndex`,
+      `GetNewUniqueBlipIndex`, `SetRadarMarkerState` and `TransformRealWorldToTexCoordSpace`;
+      `CTheZones` was already completed in P1 W5. `CPlaceable` adds both `IsWithinArea` overloads,
+      `SetOrientation`/`GetOrientation` and `GetMatrix`; `CFileLoader` adds
+      `LoadTexDictionary`/`SaveTexDictionary`/`AddTexDictionaries`/`DestroyTexDictionary`;
+      `CClumpModelInfo` adds `GetFrameFromName`; the small helpers add `CBox.Set`, `CSphere.Set`,
+      `CColSphere.Set`/`IntersectRay`, `CColBox.Set`/`CopyFrom`, `CQuaternion.Get`/`Set` (and
+      fixes `GetAxisAngle` to the real half-angle convention), `CKeyboardState.Clear`, `CPad`
+      `DoCheats`/`EditCodesForControls`/`ReconcileTwoControllersInput`/`KeyBoardCheatString` and
+      `CWeapon.MakePedsJumpAtShot`/`BlowUpExplosiveThings`/`CheckForShootingVehicleOccupant`.
+      `WrapperW7Tests` cover the reflection surface, pure math and guards; native delegates are
+      lazily bound and wrappers stay inert outside gta-vc.exe.
 - [ ] **E7. Physics, attachments, pathfinding, audio zones and audio control.** Once W6 exists,
       expose forces/impulses on `Ped`/`Car`/`MapObject`; add generic entity attachment/detachment
       where the native supports it; wrap `CPathFind.DoPathSearch` for route queries; expose

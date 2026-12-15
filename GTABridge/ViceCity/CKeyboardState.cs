@@ -45,6 +45,18 @@ namespace GTABridge.ViceCity
             BaseAddress = address.ToInt32();
         }
 
+        /// <summary>
+        /// <c>CKeyboardState::Clear</c> (0x4AE1C0): zeroes the whole 0x270-byte snapshot. The
+        /// native routine is a plain memset, so the managed version is identical and safe
+        /// outside the game.
+        /// </summary>
+        public void Clear()
+        {
+            if (BaseAddress == 0 || !Memory.IsReadable(BaseAddress, (int)_Size))
+                return;
+            Memory.ZeroMemory((IntPtr)BaseAddress, _Size);
+        }
+
         /// <summary>Raw value of an F-key slot: 0 = up, non-zero = down (F1 is index 0).</summary>
         public short GetFKey(int fIndex)
         {

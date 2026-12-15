@@ -118,6 +118,25 @@ namespace GTABridge
         public static bool IsReadable(int address, int size) => IsReadable((IntPtr)address, size);
 
         /// <summary>
+        /// True only when the current process has the Vice City 1.0 EN executable mapped at
+        /// its fixed image base 0x400000 (PE signature plus the build timestamp and image
+        /// size). Wrapper guards use it to stay inert outside gta-vc.exe even when a global
+        /// address happens to fall inside mapped test-host memory.
+        /// </summary>
+        internal static bool IsViceCityImage()
+        {
+            const int imageBase = 0x400000;
+            if (!IsReadable(imageBase, 0x40) || ReadUInt16(imageBase) != 0x5A4D)
+                return false;
+            int pe = ReadInt32(imageBase + 0x3C);
+            if (pe <= 0 || pe > 0x1000 || !IsReadable(imageBase + pe, 0x58))
+                return false;
+            return ReadUInt32(imageBase + pe) == 0x00004550 &&
+                   ReadUInt32(imageBase + pe + 8) == 0x504D6947 &&
+                   ReadUInt32(imageBase + pe + 0x50) == 0x00614000;
+        }
+
+        /// <summary>
         /// Reads a 32-bit pointer stored at <paramref name="address"/> and verifies that the
         /// pointer itself is readable. Returns false (and a zero pointer) instead of handing
         /// back null or garbage, which is what a <c>new CEntity(ptr)</c> would then dereference.

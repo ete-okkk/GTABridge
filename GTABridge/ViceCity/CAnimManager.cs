@@ -120,7 +120,7 @@ namespace GTABridge.ViceCity
         public IntPtr CallbackData => (IntPtr)Memory.ReadInt32(BaseAddress + 0x38);
     }
 
-    /// <summary>CAnimManager wrapper (Vice City 1.0 EN). All static (cdecl). Addresses/globals from plugin-sdk (CAnimManager.h/.cpp). plugin-sdk VC only implements these 6 methods (the rest of the header has no address).</summary>
+    /// <summary>CAnimManager wrapper (Vice City 1.0 EN). All static (cdecl). Globals from plugin-sdk (CAnimManager.h/.cpp); lifecycle and cache methods located in gta-vc.exe 1.0 EN.</summary>
     public static class CAnimManager
     {
         public const int NumAnimationsAddress = 0x978540;       // int ms_numAnimations
@@ -220,6 +220,203 @@ namespace GTABridge.ViceCity
         {
             IntPtr p = Memory.CallFunction<_GetAssocIntFn>(0x405960)(assocGroupId, animationId);
             return p == IntPtr.Zero ? null : new CAnimBlendAssociation(p);
+        }
+
+        // --- Block lifecycle and hierarchy cache (VC 1.0 EN addresses) ---
+        private const int GetNumRefsToAnimBlockAddr = 0x404930;
+        private const int RemoveAnimBlockRefWithoutDeleteAddr = 0x404940;
+        private const int RemoveAnimBlockRefAddr = 0x404950;
+        private const int AddAnimBlockRefAddr = 0x404980;
+        private const int RemoveAnimBlockAddr = 0x404990;
+        private const int RemoveLastAnimFileAddr = 0x404A00;
+        private const int LoadAnimFileAddr = 0x404A50;
+        private const int RegisterAnimBlockAddr = 0x4053A0;
+        private const int CreateAnimAssocGroupsAddr = 0x405430;
+        private const int LoadAnimFilesAddr = 0x4055E0;
+        private const int GetAnimGroupNameAddr = 0x405980;
+        private const int GetAnimationAddr = 0x405990;
+        private const int RemoveFromUncompressedCacheAddr = 0x405AA0;
+        private const int UncompressAnimationAddr = 0x405AC0;
+        private const int ShutdownAddr = 0x405B80;
+        private const int InitialiseAddr = 0x405BF0;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int _IndexIntFn(int index);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _IndexVoidFn(int index);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _CdeclVoidFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _LoadAnimFileFn(IntPtr stream, [MarshalAs(UnmanagedType.U1)] bool arg2, IntPtr names);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int _PtrIntFn(IntPtr name);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _IndexPtrFn(int index);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate IntPtr _GetAnimationFn([MarshalAs(UnmanagedType.LPStr)] string name, IntPtr animBlock);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _HierarchyVoidFn(IntPtr hierarchy);
+
+        private static bool GameReady
+        {
+            get { return Memory.IsViceCityImage(); }
+        }
+
+        private static bool ValidBlockIndex(int index)
+        {
+            return index >= 0 && GameReady && index < NumAnimBlocks;
+        }
+
+        /// <summary>CAnimManager::GetNumRefsToAnimBlock(int) - 0x404930.</summary>
+        public static int GetNumRefsToAnimBlock(int index)
+        {
+            if (!ValidBlockIndex(index))
+                return 0;
+            return Memory.CallFunction<_IndexIntFn>(GetNumRefsToAnimBlockAddr)(index);
+        }
+
+        /// <summary>CAnimManager::RemoveAnimBlockRefWithoutDelete(int) - 0x404940.</summary>
+        public static void RemoveAnimBlockRefWithoutDelete(int index)
+        {
+            if (!ValidBlockIndex(index))
+                return;
+            Memory.CallFunction<_IndexVoidFn>(RemoveAnimBlockRefWithoutDeleteAddr)(index);
+        }
+
+        /// <summary>CAnimManager::RemoveAnimBlockRef(int) - 0x404950 (releases the streaming block when the ref count reaches 0).</summary>
+        public static void RemoveAnimBlockRef(int index)
+        {
+            if (!ValidBlockIndex(index))
+                return;
+            Memory.CallFunction<_IndexVoidFn>(RemoveAnimBlockRefAddr)(index);
+        }
+
+        /// <summary>CAnimManager::AddAnimBlockRef(int) - 0x404980.</summary>
+        public static void AddAnimBlockRef(int index)
+        {
+            if (!ValidBlockIndex(index))
+                return;
+            Memory.CallFunction<_IndexVoidFn>(AddAnimBlockRefAddr)(index);
+        }
+
+        /// <summary>CAnimManager::RemoveAnimBlock(int) - 0x404990 (destroys associations, hierarchies and resets the block).</summary>
+        public static void RemoveAnimBlock(int index)
+        {
+            if (!ValidBlockIndex(index))
+                return;
+            Memory.CallFunction<_IndexVoidFn>(RemoveAnimBlockAddr)(index);
+        }
+
+        /// <summary>CAnimManager::RemoveLastAnimFile() - 0x404A00.</summary>
+        public static void RemoveLastAnimFile()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_CdeclVoidFn>(RemoveLastAnimFileAddr)();
+        }
+
+        /// <summary>
+        /// CAnimManager::LoadAnimFile(RwStream*, bool, char const (*)[32]) - 0x404A50.
+        /// <paramref name="names"/> may be zero (the game passes null in <see cref="LoadAnimFiles"/>).
+        /// </summary>
+        public static void LoadAnimFile(IntPtr stream, bool arg2, IntPtr names)
+        {
+            if (stream == IntPtr.Zero || !Memory.IsReadable(stream, 4) || !GameReady)
+                return;
+            Memory.CallFunction<_LoadAnimFileFn>(LoadAnimFileAddr)(stream, arg2, names);
+        }
+
+        /// <summary>Convenience overload with a null third argument.</summary>
+        public static void LoadAnimFile(IntPtr stream, bool arg2)
+        {
+            LoadAnimFile(stream, arg2, IntPtr.Zero);
+        }
+
+        /// <summary>CAnimManager::RegisterAnimBlock(char const*) - 0x4053A0. Returns the block index, or -1 for an empty name.</summary>
+        public static int RegisterAnimBlock(string name)
+        {
+            if (string.IsNullOrEmpty(name) || !GameReady)
+                return -1;
+            IntPtr buffer = Memory.Allocate(20);
+            try
+            {
+                Memory.ZeroMemory(buffer, 20);
+                Memory.WriteString(buffer.ToInt32(), name, 20);
+                return Memory.CallFunction<_PtrIntFn>(RegisterAnimBlockAddr)(buffer);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+
+        /// <summary>CAnimManager::CreateAnimAssocGroups() - 0x405430.</summary>
+        public static void CreateAnimAssocGroups()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_CdeclVoidFn>(CreateAnimAssocGroupsAddr)();
+        }
+
+        /// <summary>CAnimManager::LoadAnimFiles() - 0x4055E0.</summary>
+        public static void LoadAnimFiles()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_CdeclVoidFn>(LoadAnimFilesAddr)();
+        }
+
+        /// <summary>CAnimManager::GetAnimGroupName(int) - 0x405980. Null for an index outside 0..60.</summary>
+        public static string GetAnimGroupName(int index)
+        {
+            if (index < 0 || index >= NumAnimAssocDefinitions || !GameReady)
+                return null;
+            IntPtr p = Memory.CallFunction<_IndexPtrFn>(GetAnimGroupNameAddr)(index);
+            return p == IntPtr.Zero ? null : Memory.ReadString(p.ToInt32(), 32);
+        }
+
+        /// <summary>
+        /// CAnimManager::GetAnimation(char const*, CAnimBlock*) - 0x405990. Returns the
+        /// hierarchy pointer inside <c>ms_aAnimations</c>, or zero when the name/block is invalid.
+        /// </summary>
+        public static IntPtr GetAnimation(string name, CAnimBlock animBlock)
+        {
+            if (string.IsNullOrEmpty(name) || animBlock == null || animBlock.BaseAddress == 0 ||
+                !Memory.IsValidPointer(animBlock.BaseAddress, (int)CAnimBlock._Size, 1) || !GameReady)
+                return IntPtr.Zero;
+            return Memory.CallFunction<_GetAnimationFn>(GetAnimationAddr)(name, (IntPtr)animBlock.BaseAddress);
+        }
+
+        /// <summary>CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy*) - 0x405AA0.</summary>
+        public static void RemoveFromUncompressedCache(IntPtr hierarchy)
+        {
+            if (hierarchy == IntPtr.Zero || !Memory.IsReadable(hierarchy, 0x28) || !GameReady)
+                return;
+            Memory.CallFunction<_HierarchyVoidFn>(RemoveFromUncompressedCacheAddr)(hierarchy);
+        }
+
+        /// <summary>CAnimManager::UncompressAnimation(CAnimBlendHierarchy*) - 0x405AC0.</summary>
+        public static void UncompressAnimation(IntPtr hierarchy)
+        {
+            if (hierarchy == IntPtr.Zero || !Memory.IsReadable(hierarchy, 0x28) || !GameReady)
+                return;
+            Memory.CallFunction<_HierarchyVoidFn>(UncompressAnimationAddr)(hierarchy);
+        }
+
+        /// <summary>CAnimManager::Shutdown() - 0x405B80.</summary>
+        public static void Shutdown()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_CdeclVoidFn>(ShutdownAddr)();
+        }
+
+        /// <summary>CAnimManager::Initialise() - 0x405BF0.</summary>
+        public static void Initialise()
+        {
+            if (!GameReady)
+                return;
+            Memory.CallFunction<_CdeclVoidFn>(InitialiseAddr)();
         }
 
         #region Clump animation (RpAnimBlend plugin)

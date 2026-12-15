@@ -43,6 +43,31 @@ namespace GTABridge.ViceCity
         /// <summary>Keyboard state of the previous frame; compare it with <see cref="NewKeyState"/> for edges.</summary>
         public static CKeyboardState OldKeyState { get { return _oldKeyState; } }
 
+        /// <summary>char CPad::KeyBoardCheatString[30] @ 0xA10942.</summary>
+        public const int KeyBoardCheatStringAddress = 0xA10942;
+
+        /// <summary>
+        /// The 30-byte keyboard cheat buffer (<c>CPad::KeyBoardCheatString</c>). Reads an empty
+        /// string and ignores writes without the game mapped; otherwise clamps to 29 characters
+        /// and null-terminates.
+        /// </summary>
+        public static string KeyBoardCheatString
+        {
+            get
+            {
+                if (!Memory.IsViceCityImage())
+                    return string.Empty;
+                return Memory.ReadString(KeyBoardCheatStringAddress, 30);
+            }
+            set
+            {
+                if (!Memory.IsViceCityImage())
+                    return;
+                Memory.ZeroMemory((IntPtr)KeyBoardCheatStringAddress, 30);
+                Memory.WriteString(KeyBoardCheatStringAddress, value, 30);
+            }
+        }
+
         /// <summary>True while the key is down (state of the game of the current frame).</summary>
         public static bool IsKeyDown(System.Windows.Forms.Keys key)
         {
@@ -150,6 +175,31 @@ namespace GTABridge.ViceCity
         public static void StopPadsShaking()
         {
             Memory.CallFunction<_CdeclAction>(0x4AB080)();
+        }
+
+        /// <summary>
+        /// <c>CPad::DoCheats()</c> (0x4AB090). In VC 1.0 EN the routine is a single
+        /// <c>ret</c> (a leftover from III/SA), so this wrapper is a managed no-op and safe
+        /// outside the game.
+        /// </summary>
+        public static void DoCheats()
+        {
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _EditCodesFn(IntPtr outKeyCode, int a2);
+
+        /// <summary>
+        /// <c>CPad::EditCodesForControls(int* outKeyCode, int a2)</c> (0x4A90B0): scans the
+        /// current key states and writes the selected control key code into
+        /// <paramref name="outKeyCode"/> (at least 4 readable bytes). Null pointers are ignored.
+        /// </summary>
+        public static void EditCodesForControls(IntPtr outKeyCode, int a2)
+        {
+            if (outKeyCode == IntPtr.Zero || !Memory.IsReadable(outKeyCode, 4) ||
+                !Memory.IsViceCityImage())
+                return;
+            Memory.CallFunction<_EditCodesFn>(0x4A90B0)(outKeyCode, a2);
         }
         #endregion
 
@@ -524,6 +574,36 @@ namespace GTABridge.ViceCity
         public void Update(int a2)
         {
             Memory.CallFunction<_ActionInt>(0x4AB0C0)((IntPtr)BaseAddress, a2);
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _ReconcileControllersFn(IntPtr _this, IntPtr result,
+            ref CControllerState controller1, ref CControllerState controller2);
+
+        /// <summary>
+        /// <c>CPad::ReconcileTwoControllersInput(CControllerState const&amp;, CControllerState const&amp;)</c>
+        /// (0x4AD350, instance method, returns 0x2A bytes through a hidden result pointer).
+        /// Merges two controller snapshots into one. Returns the default state without a
+        /// valid pad or outside the game.
+        /// </summary>
+        public CControllerState ReconcileTwoControllersInput(ref CControllerState controller1,
+            ref CControllerState controller2)
+        {
+            if (BaseAddress == 0 || !Memory.IsReadable(BaseAddress, 4) ||
+                !Memory.IsViceCityImage())
+                return default(CControllerState);
+            IntPtr result = Memory.Allocate(CControllerState._Size);
+            try
+            {
+                Memory.ZeroMemory(result, CControllerState._Size);
+                Memory.CallFunction<_ReconcileControllersFn>(0x4AD350)(
+                    (IntPtr)BaseAddress, result, ref controller1, ref controller2);
+                return Memory.ReadStruct<CControllerState>(result.ToInt32());
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(result);
+            }
         }
 
         /// <summary>
