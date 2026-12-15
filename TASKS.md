@@ -148,7 +148,8 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       needed static HUD state fields. Audit `SetHelpMessage` against hard rule 10: it passes a
       managed `string` as `LPWStr`; confirm whether the native copies it or stores the pointer,
       and use a persistent buffer if it stores it.
-- [ ] **W5. `CTheScripts` cleanup and mission helpers.** Add `IsPlayerOnAMission`,
+- [ ] **W5. `CTheScripts` cleanup and mission helpers.** *(Implementation and pure/prologue tests
+      done 2026-12-15; pending in-game `mimenu` PASS.)* Add `IsPlayerOnAMission`,
       `CleanUpThisPed`/`CleanUpThisVehicle`/`CleanUpThisObject`, `ClearSpaceForMissionEntity`,
       `Process`, `DrawScriptSpheres`, `UndoBuildingSwaps`, `UndoEntityInvisibilitySettings`,
       `UpdateObjectIndices`, `RemoveScriptTextureDictionary`; implement or explicitly document

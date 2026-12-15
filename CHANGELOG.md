@@ -7,6 +7,23 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 W5 `CTheScripts` cleanup/mission helpers and `CRunningScript`/`CTheZones` helpers.**
+  `CTheScripts` adds `IsPlayerOnAMission`, `IsPlayerStopped`, `IsVehicleStopped`,
+  `CleanUpThisPed`/`CleanUpThisVehicle`/`CleanUpThisObject`, `RemoveThisPed`,
+  `ClearSpaceForMissionEntity` (with vector finite + entity validation), `Process`,
+  `DrawScriptSpheres`, `UndoBuildingSwaps`, `UndoEntityInvisibilitySettings`,
+  `UpdateObjectIndices`, `RemoveScriptTextureDictionary`, `Init`, `StartTestScript`,
+  `ReadMultiScriptFileOffsetsFromScript` and `ReadObjectNamesFromScript`, all with lazy delegate
+  binding so touching the type outside the game stays safe; `StartNewScript(int)` validates the
+  ScriptSpace range and `StartNewScript(string)` now throws a documented
+  `NotSupportedException` (VC `main.scm` has offsets, not engine-visible names).
+  `CRunningScript` adds `Init`, `CollectParameters` (pointer and `int[]`), `UpdateCompareFlag`
+  and `GetScriptSpaceBase`. `CTheZones` adds the remaining header helpers: `CreateZone`,
+  `FindNextZoneByLabelAndReturnIndex`, `Init`, `InitialiseAudioZoneArray`,
+  `InsertZoneIntoZoneHierRecursive`, `ZoneIsEntirelyContainedWithinOtherZone`, `LoadAllZones`,
+  `LoadOneZone`, `SaveAllZones`, `SaveOneZone`, `PostZoneCreation`, `SetPedGroup`,
+  `SetZoneCarInfo`, `SetZoneCivilianCarInfo` and `SetZonePedInfo`, with pointer/enum/array
+  guards. `ScriptsWrapperTests` and the prologue checks cover it.
 - **P1 W4 `CHud` complete and safe.** `CHud` now wraps `Draw`, `DrawAfterFade`, `DrawFadeState`,
   `GetRidOfAllHudMessages`, `Initialise`, `IsHelpMessageBeingDisplayed`, `ReInitialise`,
   `ResetWastedText`, `SetBigMessage`, `SetMessage`, `SetPagerMessage`, `SetVehicleName`,

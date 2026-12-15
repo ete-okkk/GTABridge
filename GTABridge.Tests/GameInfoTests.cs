@@ -215,6 +215,44 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void ScriptsPracticalWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            var expected = new[]
+            {
+                new { Address = 0x45EB10, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // CleanUpThisPed
+                new { Address = 0x45EAD0, Bytes = new byte[] { 0x53, 0x8B, 0x5C, 0x24 } },       // CleanUpThisVehicle
+                new { Address = 0x45EA80, Bytes = new byte[] { 0x8B, 0x4C, 0x24, 0x04 } },       // CleanUpThisObject
+                new { Address = 0x45F180, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // ClearSpaceForMissionEntity
+                new { Address = 0x44FED0, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // Process
+                new { Address = 0x458E50, Bytes = new byte[] { 0x53, 0x56, 0x31, 0xDB } },       // DrawScriptSpheres
+                new { Address = 0x458CC0, Bytes = new byte[] { 0x53, 0x55, 0x31, 0xDB } },       // UndoBuildingSwaps
+                new { Address = 0x458C90, Bytes = new byte[] { 0x31, 0xC9, 0x53, 0x0F } },       // UndoEntityInvisibility
+                new { Address = 0x45E820, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // UpdateObjectIndices
+                new { Address = 0x450C80, Bytes = new byte[] { 0x53, 0x31, 0xDB, 0x56 } },       // RemoveScriptTextureDictionary
+                new { Address = 0x44FE60, Bytes = new byte[] { 0x53, 0x8B, 0x1D, 0xDC } },       // StartTestScript
+                new { Address = 0x450CF0, Bytes = new byte[] { 0x89, 0xCA, 0x56, 0xBE } },       // CRunningScript::Init
+                new { Address = 0x451010, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // CollectParameters
+                new { Address = 0x463F00, Bytes = new byte[] { 0x80, 0xB9, 0x82, 0x00 } },       // UpdateCompareFlag
+                new { Address = 0x4DDB80, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // CTheZones::CreateZone
+                new { Address = 0x4DD4A0, Bytes = new byte[] { 0x55, 0x66, 0xFF, 0x05 } },       // FindNextZoneByLabel
+                new { Address = 0x4DDFA0, Bytes = new byte[] { 0xD9, 0xEE, 0x31, 0xC0 } },       // CTheZones::Init
+                new { Address = 0x4DCC30, Bytes = new byte[] { 0x0F, 0xB7, 0x44, 0x24 } }        // SetPedGroup
+            };
+
+            foreach (var item in expected)
+            {
+                byte[] bytes;
+                Assert.True(GameInfo.TryReadImageBytes(exe, item.Address, item.Bytes.Length, out bytes),
+                    "could not read 0x" + item.Address.ToString("X"));
+                Assert.Equal(item.Bytes, bytes);
+            }
+        }
+
+        [Fact]
         public void HudPracticalWrappersStartWithTheDocumentedBytes()
         {
             string exe = TestSupport.FindGameExecutable();

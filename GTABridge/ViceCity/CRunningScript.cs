@@ -175,7 +175,86 @@ namespace GTABridge.ViceCity
         public delegate void _ProcessOneCommand(IntPtr _this);
         public void ProcessOneCommand()
         {
+            if (!IsValid) return;
             Memory.CallFunction<_ProcessOneCommand>(0x44FBE0)((IntPtr)BaseAddress);
+        }
+
+        // --- Missing CRunningScript helpers (plugin-sdk CRunningScript.cpp, VC 1.0 EN) ---
+
+        private const int InitAddr = 0x450CF0;
+        private const int CollectParametersAddr = 0x451010;
+        private const int UpdateCompareFlagAddr = 0x463F00;
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _RunThisVoid(IntPtr _this);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _RunCollectFn(IntPtr _this, IntPtr args, short count);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _RunUpdateCompareFn(IntPtr _this, byte flag);
+
+        /// <summary><c>CRunningScript::Init</c> (0x450CF0).</summary>
+        public void Init()
+        {
+            if (!IsValid) return;
+            Memory.CallFunction<_RunThisVoid>(InitAddr)((IntPtr)BaseAddress);
+        }
+
+        /// <summary>
+        /// <c>CRunningScript::CollectParameters</c> (0x451010). Writes <paramref name="count"/>
+        /// 32-bit parameters to the native buffer <paramref name="args"/>.
+        /// </summary>
+        public void CollectParameters(IntPtr args, short count)
+        {
+            if (!IsValid || args == IntPtr.Zero || count <= 0)
+                return;
+            int bytes = count * 4;
+            if (!Memory.IsReadable(args, bytes))
+                return;
+            Memory.CallFunction<_RunCollectFn>(CollectParametersAddr)(
+                (IntPtr)BaseAddress, args, count);
+        }
+
+        /// <summary>Convenience overload of <see cref="CollectParameters(IntPtr, short)"/>.</summary>
+        public int[] CollectParameters(short count)
+        {
+            if (!IsValid || count <= 0)
+                return new int[0];
+            IntPtr buffer = Memory.Allocate((uint)(count * 4));
+            try
+            {
+                Memory.ZeroMemory(buffer, (uint)(count * 4));
+                CollectParameters(buffer, count);
+                int[] result = new int[count];
+                for (int i = 0; i < count; i++)
+                    result[i] = Memory.ReadInt32(buffer.ToInt32() + i * 4);
+                return result;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+
+        /// <summary><c>CRunningScript::UpdateCompareFlag</c> (0x463F00).</summary>
+        public void UpdateCompareFlag(byte flag)
+        {
+            if (!IsValid) return;
+            Memory.CallFunction<_RunUpdateCompareFn>(UpdateCompareFlagAddr)(
+                (IntPtr)BaseAddress, flag);
+        }
+
+        /// <summary>Convenience overload: true = 1, false = 0.</summary>
+        public void UpdateCompareFlag(bool flag)
+        {
+            UpdateCompareFlag(flag ? (byte)1 : (byte)0);
+        }
+
+        /// <summary><c>CRunningScript::GetScriptSpaceBase</c> (inline): ScriptSpace base.</summary>
+        public static IntPtr GetScriptSpaceBase()
+        {
+            return (IntPtr)CTheScripts.ScriptSpaceBase;
         }
     }
 }

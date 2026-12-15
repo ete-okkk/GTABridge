@@ -225,5 +225,254 @@ namespace GTABridge.ViceCity
 
         /// <summary>CTheZones::Update() — 0x4DDDF0.</summary>
         public static void Update() => Memory.CallFunction<_Update>(0x4DDDF0)();
+
+        // --- Remaining CTheZones helpers (plugin-sdk CTheZones.cpp, VC 1.0 EN) ---
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _CreateZoneFn(IntPtr name, eZoneType type,
+            float posX1, float posY1, float posZ1, float posX2, float posY2, float posZ2,
+            eLevelName island);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate short _FindNextZoneFn(IntPtr name, eZoneType type);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _CdeclZonesVoid();
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _ZonesTwoZoneBool(IntPtr first, IntPtr second);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesPtrUInt(IntPtr data, uint size);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesOneZoneFn(IntPtr zone, ref IntPtr data, ref uint size, eZoneType type);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate byte _ZonesPostCreationFn();
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesSaveAllFn(IntPtr data, ref uint size);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesSetPedGroupFn(ushort zoneIndex, byte dayOrNight, ushort group);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesSetCarInfoFn(int zoneIndex, byte dayOrNight,
+            short density, short copThreshold, IntPtr carThresholds);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesSetCivilianCarInfoFn(int zoneIndex, byte dayOrNight,
+            IntPtr carThresholds, IntPtr boatThresholds);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _ZonesSetPedInfoFn(int zoneIndex, byte dayOrNight,
+            short p0, short p1, short p2, short p3, short p4,
+            short p5, short p6, short p7, short p8, short p9, short p10);
+
+        private static readonly object ZoneNameLock = new object();
+        private static IntPtr _zoneNameBuffer;
+
+        private static IntPtr PinZoneName(string name)
+        {
+            if (_zoneNameBuffer == IntPtr.Zero)
+                _zoneNameBuffer = Memory.AllocateZeroed(32);
+            int length = name == null ? 0 : name.Length;
+            if (length > 7)
+                length = 7;
+            lock (ZoneNameLock)
+            {
+                Memory.ZeroMemory(_zoneNameBuffer, 32);
+                for (int i = 0; i < length; i++)
+                    Marshal.WriteByte(_zoneNameBuffer, i, (byte)name[i]);
+            }
+            return _zoneNameBuffer;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static bool ValidZone(CZone zone)
+        {
+            return zone != null && Memory.IsValidPointer(zone.BaseAddress, (int)CZone._Size, 1);
+        }
+
+        private static bool ValidInfoZoneIndex(int index)
+        {
+            return index >= 0 && index < 169;
+        }
+
+        private static bool ValidZoneType(eZoneType type)
+        {
+            return (int)type >= 0 && (int)type <= 3;
+        }
+
+        /// <summary><c>CTheZones::CreateZone</c> (0x4DDB80). Name is limited to 7 chars.</summary>
+        public static void CreateZone(string name, eZoneType type,
+            float posX1, float posY1, float posZ1, float posX2, float posY2, float posZ2,
+            eLevelName island)
+        {
+            if (string.IsNullOrEmpty(name) || !ValidZoneType(type) || (int)island < 0 || (int)island > 2)
+                return;
+            if (!IsFinite(posX1) || !IsFinite(posY1) || !IsFinite(posZ1) ||
+                !IsFinite(posX2) || !IsFinite(posY2) || !IsFinite(posZ2))
+                return;
+            lock (ZoneNameLock)
+            {
+                IntPtr buffer = PinZoneName(name);
+                Memory.CallFunction<_CreateZoneFn>(0x4DDB80)(buffer, type,
+                    posX1, posY1, posZ1, posX2, posY2, posZ2, island);
+            }
+        }
+
+        /// <summary><c>CTheZones::FindNextZoneByLabelAndReturnIndex</c> (0x4DD4A0).</summary>
+        public static short FindNextZoneByLabelAndReturnIndex(string name, eZoneType type)
+        {
+            if (string.IsNullOrEmpty(name) || !ValidZoneType(type))
+                return -1;
+            lock (ZoneNameLock)
+            {
+                IntPtr buffer = PinZoneName(name);
+                return Memory.CallFunction<_FindNextZoneFn>(0x4DD4A0)(buffer, type);
+            }
+        }
+
+        /// <summary><c>CTheZones::Init</c> (0x4DDFA0).</summary>
+        public static void Init() => Memory.CallFunction<_CdeclZonesVoid>(0x4DDFA0)();
+
+        /// <summary><c>CTheZones::InitialiseAudioZoneArray</c> (0x4DC430).</summary>
+        public static void InitialiseAudioZoneArray() => Memory.CallFunction<_CdeclZonesVoid>(0x4DC430)();
+
+        /// <summary><c>CTheZones::InsertZoneIntoZoneHierRecursive</c> (0x4DD9D0).</summary>
+        public static bool InsertZoneIntoZoneHierRecursive(CZone currentZone, CZone otherZone)
+        {
+            if (!ValidZone(currentZone) || !ValidZone(otherZone))
+                return false;
+            return Memory.CallFunction<_ZonesTwoZoneBool>(0x4DD9D0)(
+                (IntPtr)currentZone.BaseAddress, (IntPtr)otherZone.BaseAddress);
+        }
+
+        /// <summary><c>CTheZones::ZoneIsEntirelyContainedWithinOtherZone</c> (0x4DD7D0).</summary>
+        public static bool ZoneIsEntirelyContainedWithinOtherZone(CZone currentZone, CZone otherZone)
+        {
+            if (!ValidZone(currentZone) || !ValidZone(otherZone))
+                return false;
+            return Memory.CallFunction<_ZonesTwoZoneBool>(0x4DD7D0)(
+                (IntPtr)currentZone.BaseAddress, (IntPtr)otherZone.BaseAddress);
+        }
+
+        /// <summary><c>CTheZones::LoadAllZones</c> (0x4DBCB0).</summary>
+        public static void LoadAllZones(IntPtr data, uint size)
+        {
+            if (data == IntPtr.Zero || size == 0 || size > 0x1000000 || !Memory.IsReadable(data, (int)size))
+                return;
+            Memory.CallFunction<_ZonesPtrUInt>(0x4DBCB0)(data, size);
+        }
+
+        /// <summary><c>CTheZones::LoadOneZone</c> (0x4DBB80).</summary>
+        public static void LoadOneZone(CZone zone, ref IntPtr data, ref uint size, eZoneType type)
+        {
+            if (!ValidZone(zone) || data == IntPtr.Zero || size == 0 || !ValidZoneType(type))
+                return;
+            if (!Memory.IsReadable(data, 1))
+                return;
+            Memory.CallFunction<_ZonesOneZoneFn>(0x4DBB80)(
+                (IntPtr)zone.BaseAddress, ref data, ref size, type);
+        }
+
+        /// <summary><c>CTheZones::SaveAllZones</c> (0x4DC090).</summary>
+        public static void SaveAllZones(IntPtr data, ref uint size)
+        {
+            if (data == IntPtr.Zero || size > 0x1000000 || !Memory.IsReadable(data, 1))
+                return;
+            Memory.CallFunction<_ZonesSaveAllFn>(0x4DC090)(data, ref size);
+        }
+
+        /// <summary><c>CTheZones::SaveOneZone</c> (0x4DBF30).</summary>
+        public static void SaveOneZone(CZone zone, ref IntPtr data, ref uint size, eZoneType type)
+        {
+            if (!ValidZone(zone) || data == IntPtr.Zero || size == 0 || !ValidZoneType(type))
+                return;
+            if (!Memory.IsReadable(data, 1))
+                return;
+            Memory.CallFunction<_ZonesOneZoneFn>(0x4DBF30)(
+                (IntPtr)zone.BaseAddress, ref data, ref size, type);
+        }
+
+        /// <summary><c>CTheZones::PostZoneCreation</c> (0x4DDA90).</summary>
+        public static byte PostZoneCreation()
+        {
+            return Memory.CallFunction<_ZonesPostCreationFn>(0x4DDA90)();
+        }
+
+        /// <summary><c>CTheZones::SetPedGroup</c> (0x4DCC30).</summary>
+        public static void SetPedGroup(ushort zoneIndex, byte dayOrNight, ushort group)
+        {
+            if (!ValidInfoZoneIndex(zoneIndex))
+                return;
+            Memory.CallFunction<_ZonesSetPedGroupFn>(0x4DCC30)(zoneIndex, dayOrNight, group);
+        }
+
+        /// <summary>
+        /// <c>CTheZones::SetZoneCarInfo</c> (0x4DCDF0). <paramref name="carThresholds"/> must
+        /// contain 9 short values (the native car-threshold table).
+        /// </summary>
+        public static void SetZoneCarInfo(int zoneIndex, byte dayOrNight, short density,
+            short copThreshold, short[] carThresholds)
+        {
+            if (!ValidInfoZoneIndex(zoneIndex) || carThresholds == null || carThresholds.Length < 9)
+                return;
+            IntPtr buffer = Memory.Allocate(18);
+            try
+            {
+                Marshal.Copy(carThresholds, 0, buffer, 9);
+                Memory.CallFunction<_ZonesSetCarInfoFn>(0x4DCDF0)(
+                    zoneIndex, dayOrNight, density, copThreshold, buffer);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+
+        /// <summary>
+        /// <c>CTheZones::SetZoneCivilianCarInfo</c> (0x4DCD40). <paramref name="carThresholds"/>
+        /// has 9 shorts and <paramref name="boatThresholds"/> has 2 shorts.
+        /// </summary>
+        public static void SetZoneCivilianCarInfo(int zoneIndex, byte dayOrNight,
+            short[] carThresholds, short[] boatThresholds)
+        {
+            if (!ValidInfoZoneIndex(zoneIndex) || carThresholds == null || carThresholds.Length < 9 ||
+                boatThresholds == null || boatThresholds.Length < 2)
+                return;
+            IntPtr carBuffer = Memory.Allocate(18);
+            IntPtr boatBuffer = Memory.Allocate(4);
+            try
+            {
+                Marshal.Copy(carThresholds, 0, carBuffer, 9);
+                Marshal.Copy(boatThresholds, 0, boatBuffer, 2);
+                Memory.CallFunction<_ZonesSetCivilianCarInfoFn>(0x4DCD40)(
+                    zoneIndex, dayOrNight, carBuffer, boatBuffer);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(carBuffer);
+                Marshal.FreeHGlobal(boatBuffer);
+            }
+        }
+
+        /// <summary><c>CTheZones::SetZonePedInfo</c> (0x4DCC70).</summary>
+        public static void SetZonePedInfo(int zoneIndex, byte dayOrNight,
+            short p0, short p1, short p2, short p3, short p4,
+            short p5, short p6, short p7, short p8, short p9, short p10)
+        {
+            if (!ValidInfoZoneIndex(zoneIndex))
+                return;
+            Memory.CallFunction<_ZonesSetPedInfoFn>(0x4DCC70)(zoneIndex, dayOrNight,
+                p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        }
     }
 }
