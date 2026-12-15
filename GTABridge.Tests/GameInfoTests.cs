@@ -213,5 +213,35 @@ namespace GTABridge.Tests
                 Assert.Equal(item.Bytes, bytes);
             }
         }
+
+        [Fact]
+        public void HudPracticalWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            var expected = new[]
+            {
+                new { Address = 0x557320, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // CHud::Draw
+                new { Address = 0x55BD20, Bytes = new byte[] { 0x53, 0x55, 0x83, 0xEC } },       // DrawFadeState
+                new { Address = 0x55C200, Bytes = new byte[] { 0x31, 0xC0, 0x53, 0x0F } },       // GetRidOfAllHudMessages
+                new { Address = 0x55BFB0, Bytes = new byte[] { 0x83, 0x3D, 0xCC, 0xDB } },       // IsHelpMessageBeingDisplayed
+                new { Address = 0x5565B0, Bytes = new byte[] { 0x8B, 0x54, 0x24, 0x08 } },       // SetBigMessage
+                new { Address = 0x55BFC0, Bytes = new byte[] { 0x80, 0x3D, 0xF6, 0x0A } },       // SetHelpMessage
+                new { Address = 0x5566A0, Bytes = new byte[] { 0x31, 0xC9, 0x53, 0x8B } },       // SetMessage
+                new { Address = 0x55BFA0, Bytes = new byte[] { 0x8B, 0x44, 0x24, 0x04 } },       // SetVehicleName (store ptr)
+                new { Address = 0x55C1F0, Bytes = new byte[] { 0x8B, 0x44, 0x24, 0x04 } },       // SetZoneName (store ptr)
+                new { Address = 0x55C7F0, Bytes = new byte[] { 0x53, 0x31, 0xDB, 0x55 } }        // Shutdown
+            };
+
+            foreach (var item in expected)
+            {
+                byte[] bytes;
+                Assert.True(GameInfo.TryReadImageBytes(exe, item.Address, item.Bytes.Length, out bytes),
+                    "could not read 0x" + item.Address.ToString("X"));
+                Assert.Equal(item.Bytes, bytes);
+            }
+        }
     }
 }

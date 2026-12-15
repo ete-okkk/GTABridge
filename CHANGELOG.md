@@ -7,6 +7,15 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 W4 `CHud` complete and safe.** `CHud` now wraps `Draw`, `DrawAfterFade`, `DrawFadeState`,
+  `GetRidOfAllHudMessages`, `Initialise`, `IsHelpMessageBeingDisplayed`, `ReInitialise`,
+  `ResetWastedText`, `SetBigMessage`, `SetMessage`, `SetPagerMessage`, `SetVehicleName`,
+  `SetZoneName` and `Shutdown`, plus typed HUD state fields (message/zone/vehicle timers and
+  states, wanted/energy/weapon/clock state, flash and draw flags, current names and stored
+  message text). `SetHelpMessage` was fixed to marshal both bool flags as U1 and to pass a
+  persistent UTF-16 buffer instead of a managed string; `SetZoneName`/`SetVehicleName` store
+  the pointer natively, so they always pass persistent native buffers (hard rule 10).
+  `HudWrapperTests` and the prologue checks cover it.
 - **P1 W3 `CPlayerInfo` and `CPlayerPed` wrapper methods and fields.** `CPlayerInfo` adds
   `Clear`, `Process`, `IsPlayerInRemoteMode`, `IsRestartingAfterDeath`/`IsRestartingAfterArrest`,
   `KillPlayer`, `ArrestPlayer`, `CancelPlayerEnteringCars`, `MakePlayerSafe`, `BlowUpRCBuggy`,

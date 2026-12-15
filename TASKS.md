@@ -140,7 +140,8 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `GetPlayerInfoForThisPlayerPed`, `ProcessPlayerWeapon`, `MakeObjectTargettable`,
       `KeepAreaAroundPlayerClear`, `DoStuffToGoOnFire`, `FindWeaponLockOnTarget`,
       `EvaluateTarget`.
-- [ ] **W4. `CHud` complete and safe.** `CHud.cs` only wraps `SetHelpMessage`; add the rest of
+- [ ] **W4. `CHud` complete and safe.** *(Implementation and pure/prologue tests done
+      2026-12-15; pending in-game `mimenu` PASS.)* `CHud.cs` only wraps `SetHelpMessage`; add the rest of
       the 17 methods (`SetMessage`, `SetBigMessage`, `SetZoneName`, `SetVehicleName`,
       `IsHelpMessageBeingDisplayed`, `GetRidOfAllHudMessages`, `Draw`, `DrawAfterFade`,
       `DrawFadeState`, `Initialise`, `ReInitialise`, `ResetWastedText`, `Shutdown`) and the
