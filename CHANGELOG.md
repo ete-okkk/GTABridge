@@ -7,6 +7,24 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 easy layer E1-E6.** `World.Raycast`/`Trace` return a `RaycastHit` (hit, point, normal,
+  surface/piece ids A/B, resolved `Entity`, raw pointer, distance) over
+  `CWorld.ProcessLineOfSight`, with `RaycastFlags` validation, game-thread/finite guards;
+  `World.RaycastVertical`/`TraceVertical` wrap `ProcessVerticalLine`, `World.TestSphere` wraps
+  `TestSphereAgainstWorld` with stale-ignore handling. `Weapon.Info`/`TryGetInfo` expose
+  read-only `WeaponStats` from `CWeaponInfo` plus `GetFireType` (weapon or weapon.dat name), with
+  non-weapon enum guards. `Marker`/`MarkerType` expose the 32 3D markers (create with
+  Arrow/Cylinder, typed properties for id/type/position/size/colour/pulse/rotation/range/
+  brightness, idempotent remove) and are tracked by `MissionScope`; `World` adds
+  `SetPedsOnFire`, `SetCarsOnFire`, `SetPedsChoking`, creator-aware `TriggerExplosion`,
+  `UseDetonator` and `ExtinguishCarFires` with stale-creator checks. `SaveGame` adds guarded
+  `SaveSlot`, `DeleteSlot`, `PopulateSlotInfo`, `ErrorCode`, `CheckSlotDataValid`/`IsSlotValid`,
+  `InspectSlot`/`InspectSlotFile` (empty/corrupt/valid), with playable-game preconditions.
+  `Model` adds read-only metadata (`InfoName`, game name, bounds/dimensions/radius/colmodel,
+  vehicle type/class/doors/wheels/handling id/flags, ped fields). `Hud` exposes
+  `IsHelpMessageDisplayed`, state, zone/vehicle name overrides, `GetRidOfAllHudMessages`;
+  `Text.MeasureWidth`/`Measure` wrap `CFont.GetStringWidth`; `Camera.GetScreenRect`/`ScreenRect`
+  expose the HUD screen rectangle. `EasyLayerP1Tests` cover the pure guards and file inspection.
 - **P1 W6 `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** `CPhysical` wraps
   `ApplyMoveForce`, `ApplyTurnForce`, `ApplyMoveSpeed`, `ApplyTurnSpeed`, `ApplyAirResistance`,
   both `ApplyFriction` overloads, `CheckCollision`, `GetHasCollidedWith`, `AddCollisionRecord`,

@@ -25,7 +25,7 @@ namespace GTABridge.Gameplay
     /// UTF-16LE description with zero padding.
     /// </para>
     /// </summary>
-    public static class SaveGame
+    public static partial class SaveGame
     {
         /// <summary>Number of save slots (0..7).</summary>
         public const int SlotCount = 8;

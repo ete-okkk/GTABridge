@@ -91,6 +91,7 @@ namespace GTABridge.Gameplay
         private readonly List<Sphere> _spheres = new List<Sphere>();
         private readonly List<Pickup> _pickups = new List<Pickup>();
         private readonly List<ScriptFire> _fires = new List<ScriptFire>();
+        private readonly List<Marker> _markers = new List<Marker>();
         private readonly List<Model> _models = new List<Model>();
         private readonly List<Action> _custom = new List<Action>();
 
@@ -166,7 +167,7 @@ namespace GTABridge.Gameplay
             get
             {
                 return _peds.Count + _cars.Count + _objects.Count + _blips.Count +
-                    _spheres.Count + _pickups.Count + _fires.Count;
+                    _spheres.Count + _pickups.Count + _fires.Count + _markers.Count;
             }
         }
 
@@ -263,7 +264,7 @@ namespace GTABridge.Gameplay
             // Automatic cleanup is invisible without this line: it is the first thing a modder
             // needs when a mission leaves something behind ("did the scope close at all?").
             int entities = _peds.Count + _cars.Count + _objects.Count + _blips.Count +
-                _spheres.Count + _pickups.Count + _fires.Count;
+                _spheres.Count + _pickups.Count + _fires.Count + _markers.Count;
             if (entities > 0 || _models.Count > 0)
             {
                 string reason = _worldGone
@@ -309,6 +310,9 @@ namespace GTABridge.Gameplay
 
             for (int i = 0; i < _fires.Count; i++)
                 TryRemoveFire(_fires[i]);
+
+            for (int i = 0; i < _markers.Count; i++)
+                TryRemoveMarker(_markers[i]);
 
             // Models last: every entity that used them is already gone.
             for (int i = 0; i < _models.Count; i++)
@@ -390,6 +394,13 @@ namespace GTABridge.Gameplay
             MissionScope scope = fire.Exists ? ScopeForCurrentContext() : null;
             if (scope != null)
                 scope._fires.Add(fire);
+        }
+
+        internal static void Track(Marker marker)
+        {
+            MissionScope scope = marker.Exists ? ScopeForCurrentContext() : null;
+            if (scope != null)
+                scope._markers.Add(marker);
         }
 
         internal static void TrackModel(Model model)
@@ -482,6 +493,7 @@ namespace GTABridge.Gameplay
             _spheres.Clear();
             _pickups.Clear();
             _fires.Clear();
+            _markers.Clear();
             _models.Clear();
             _custom.Clear();
             _kept.Clear();
@@ -600,6 +612,19 @@ namespace GTABridge.Gameplay
             catch (Exception ex)
             {
                 Diagnostics.Error("MissionScope(" + _name + ").RemoveFire", ex);
+            }
+        }
+
+        private void TryRemoveMarker(Marker marker)
+        {
+            try
+            {
+                if (marker.Exists)
+                    marker.Remove();
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Error("MissionScope(" + _name + ").RemoveMarker", ex);
             }
         }
     }

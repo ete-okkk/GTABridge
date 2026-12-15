@@ -170,33 +170,39 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
 
 ### P1 - easy layer (`GTABridge.Gameplay`)
 
-- [ ] **E1. Detailed world raycast/collision.** Wrap `CWorld.ProcessLineOfSight`,
+- [ ] **E1. Detailed world raycast/collision.** *(Implementation and pure guard tests done
+      2026-12-15; pending in-game `mimenu` PASS.)* Wrap `CWorld.ProcessLineOfSight`,
       `ProcessVerticalLine` and `TestSphereAgainstWorld` in a high-level `World.Raycast`/`Trace`
       API returning hit, point, normal, surface/material, entity and distance; keep
       `HasLineOfSight`/`GroundZ` as the fast queries. Validate the game thread, finite vectors,
       flags and out-entity resolution through the entity pools.
-- [ ] **E2. Weapon metadata.** `Weapon` only exposes `GetModel`, `GetTypeForModel` and
+- [ ] **E2. Weapon metadata.** *(Implementation and pure guard tests done 2026-12-15; pending
+      in-game `mimenu` PASS.)* `Weapon` only exposes `GetModel`, `GetTypeForModel` and
       `GetSlot`, while `CWeaponInfo` already has `Range`, `Damage`, `FiringRate`, `ReloadTime`,
       `Ammunition`, `Speed`, `Radius`, `Lifespan`, `Spread`, `WeaponFire`, `FireOffset`,
       `AnimToPlay`, `ModelId`, `Model2Id`, `WeaponFlags` and `WeaponSlot`. Expose a read-only
       `Weapon.Info(WeaponType)` view (or equivalent) and typed fire-type helper, with guards for
       non-weapon enum values and the game thread.
-- [ ] **E3. 3D markers and world fire/explosion helpers.** Expose `C3dMarkers`/`C3dMarker`
+- [ ] **E3. 3D markers and world fire/explosion helpers.** *(Implementation and pure guard tests
+      done 2026-12-15; pending in-game `mimenu` PASS.)* Expose `C3dMarkers`/`C3dMarker`
       through the easy layer (place/update/remove marker, typed marker type/colour/size/pulse)
       and add typed `World` helpers over `CWorld.SetPedsOnFire`, `SetCarsOnFire`,
       `SetPedsChoking`, `TriggerExplosion(CVector, ..., CEntity creator, bool)` and
       `UseDetonator`; keep the existing SCM `Explosion` as the simple variant. Include cleanup
       and stale-creator handling.
-- [ ] **E4. Save-slot operations.** `SaveGame` only manages titles and slot paths. Expose
+- [ ] **E4. Save-slot operations.** *(Implementation and pure guard/file tests done 2026-12-15;
+      pending in-game `mimenu` PASS.)* `SaveGame` only manages titles and slot paths. Expose
       guarded slot operations over `C_PcSave.SaveSlot`, `DeleteSlot`, `PopulateSlotInfo`,
       `ErrorCode` and `GenericGameStorage.CheckSlotDataValid` (and document the menu/game-state
       preconditions, return `eSaveSlot`/`eSaveStatus` and never trigger them outside the game
       thread). Cover slot validation and corrupt/empty files.
-- [ ] **E5. `Model` metadata.** `Model.Info` is internal and only `Id`/`Name`/`Type`/`IsPed`/
+- [ ] **E5. `Model` metadata.** *(Implementation and pure default tests done 2026-12-15; pending
+      in-game `mimenu` PASS.)* `Model.Info` is internal and only `Id`/`Name`/`Type`/`IsPed`/
       `IsVehicle`/`IsLoaded` are public. Add safe read-only metadata: model bounds/dimensions,
       vehicle type/class, game name, wheel/doors/handling data where verified, and guards for
       invalid/out-of-range ids. Keep streaming explicit.
-- [ ] **E6. HUD, text and screen helpers.** Expose the `CHud` state that the easy layer lacks
+- [ ] **E6. HUD, text and screen helpers.** *(Implementation and pure surface tests done
+      2026-12-15; pending in-game `mimenu` PASS.)* Expose the `CHud` state that the easy layer lacks
       (`Hud.IsHelpMessageDisplayed`, zone/vehicle name override, `GetRidOfAllHudMessages`), add
       text measurement over `CFont.GetStringWidth`, and expose `Camera.GetScreenRect` so mods
       can do screen-space math without dropping to the raw camera wrapper. Decide and document
