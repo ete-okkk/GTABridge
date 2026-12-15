@@ -4609,6 +4609,50 @@
     },
     {
      "kind": "method",
+     "name": "GetAimRay",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [],
+       "summary": "Distancia.",
+       "auto": true
+      },
+      {
+       "name": "weaponPos",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Arma posición.",
+       "auto": true
+      },
+      {
+       "name": "source",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Source.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Salida: Objetivo.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool GetAimRay(float distance, CVector weaponPos,             out CVector source, out CVector target)",
+     "isStatic": true,
+     "summary": "Computes the third-person aiming ray through CCamera::Find3rdPersonCamTargetVector (0x46F890), the same function the engine uses to aim the player's shot from the active camera and . receives the ray origin projected onto and the point at along the aim direction. Returns true on the normal third-person crosshair path. It returns false while the player holds the look-behind key; in that case and are still filled with the fallback ray along the active camera's front vector from . must be finite and greater than 0; must contain finite coordinates. Invalid values throw before touching the game.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetDebugCoordinates",
      "returns": "CVector",
      "params": [],

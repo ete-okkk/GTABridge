@@ -597,6 +597,14 @@ de arma (Sniper, RocketLauncher, FirstPerson, M16FirstPerson, HelicannonFirstPer
 `ClearWeaponMode()` lo limpia e `IsFirstPersonWeaponMode` consulta si el motor está en primera
 persona de arma; los valores fuera de rango lanzan `GameplayException` con el remedio.
 
+**Rayo de puntería (11.4, wrapper).** `Camera.GetAimRay(distance, weaponPos, out source, out target)`
+llama a `CCamera::Find3rdPersonCamTargetVector` (0x46F890), la misma función con la que el motor
+apunta el disparo del jugador desde la cámara activa y `Camera.AimPoint`: `source` recibe el origen
+del rayo proyectado sobre `weaponPos` y `target` el punto a `distance` unidades en la dirección de
+mira. Devuelve `true` en el camino normal de tercera persona y `false` mientras el jugador mantiene
+pulsado mirar atrás; en ambos casos rellena `source` y `target`. Comprueba el hilo del juego y
+rechaza con `GameplayException` una `distance` no finita o <= 0 y un `weaponPos` con NaN/infinito.
+
 | Comando | Opcode | Qué hace |
 |---|---|---|
 | `Shake(int)` (curado) | `0003` | Sacudir la cámara. |
@@ -611,6 +619,7 @@ persona de arma; los valores fuera de rango lanzan `GameplayException` con el re
 | `RestoreJumpcut()` | `0169` | Volver a la cámara normal. |
 | `SetBehindPlayer()` | `016A` | Detrás del jugador. |
 | `SetFixedPosition(...)` | `015F` | Cámara fija. |
+| `GetAimRay(float, CVector, out CVector, out CVector)` (curado) | `0x46F890` | Rayo de puntería en tercera persona. |
 | `SetInFrontOfPlayer()` | `0160` | Delante del jugador. |
 | `SetInterpolationParameters(float, ms)` | `0161` | Suavizado. |
 | `SetGenerateCarsAround(bool)` | `0162` | Tráfico alrededor de la cámara. |

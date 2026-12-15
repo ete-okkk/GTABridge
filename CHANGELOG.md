@@ -65,7 +65,12 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 - **RecoilModes low-level wrappers.** Added the two wrappers the external `RecoilModes`
   experiment needed: `CCamera.Find3rdPersonCamTargetVector` (0x46F890) and the
   `CSprite2d.Draw(CRect, CRGBA, u1..v4)` overload (0x5786A0) used by the HUD crosshair.
-  `GameInfoTests` checks both prologues when `gta-vc.exe` is present (352 tests).
+  The easy layer adds `Camera.GetAimRay(distance, weaponPos, out source, out target)`, which
+  validates the game thread, a finite positive distance and a finite weapon position, returns the
+  native bool (true on the normal third-person path, false while look-behind is held) and still
+  fills both vectors in both cases. `PlayerMissionCameraTests` adds the guard checks;
+  `GameInfoTests` checks both prologues when `gta-vc.exe` is present (352 tests). The UV overload
+  stays in the ViceCity drawing layer: the easy layer's HUD sprites are SCM slots without UVs.
 - **Version 1.6.0.** SDK version bumped from 1.5.0 to 1.6.0; 351 unit tests.
 
 ### Removed

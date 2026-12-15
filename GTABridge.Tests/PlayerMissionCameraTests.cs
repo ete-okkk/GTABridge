@@ -1,3 +1,4 @@
+using GTABridge;
 using GTABridge.Gameplay;
 using GTABridge.ViceCity;
 using Xunit;
@@ -82,11 +83,29 @@ namespace GTABridge.Tests
             Assert.Throws<GameplayException>(() => Camera.SetWeaponMode(CameraMode.FollowPed));
             Assert.Throws<GameplayException>(() => Camera.SetWeaponMode((CameraMode)999));
 
+            CVector source, target;
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(0f,
+                new CVector(1f, 2f, 3f), out source, out target));
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(-5f,
+                new CVector(1f, 2f, 3f), out source, out target));
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(float.NaN,
+                new CVector(1f, 2f, 3f), out source, out target));
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(float.PositiveInfinity,
+                new CVector(1f, 2f, 3f), out source, out target));
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(100f,
+                new CVector(float.NaN, 2f, 3f), out source, out target));
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(100f,
+                new CVector(1f, float.PositiveInfinity, 3f), out source, out target));
+            Assert.Throws<GameplayException>(() => Camera.GetAimRay(100f,
+                new CVector(1f, 2f, float.NegativeInfinity), out source, out target));
+
             // The pure validators accept the boundary values.
             Camera.ValidateFieldOfView(20f, "test");
             Camera.ValidateFieldOfView(150f, "test");
             Camera.ValidateAimPoint(0f, 0f, "test");
             Camera.ValidateAimPoint(1f, 1f, "test");
+            Camera.ValidateAimRay(0.1f, new CVector(1f, 2f, 3f), "test");
+            Camera.ValidateAimRay(100f, default(CVector), "test");
         }
 
         [Fact]

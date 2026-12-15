@@ -1629,6 +1629,27 @@ the model's components. Verified in game on 2026-12-04
   (`armed ... on foot`, `report armed=True place=on foot`, `off`). **SDK 1.6.0, 351 tests. Phase 11
   closed.**
 
+### 5.47 Third-person aiming ray and crosshair drawing
+
+- **Wrappers (ViceCity).** `CCamera.Find3rdPersonCamTargetVector` (0x46F890) mirrors the plugin-sdk
+  signature: `bool Find3rdPersonCamTargetVector(float distance, CVector weaponPos, ref CVector
+  vecSource, ref CVector vecTarget)`. It uses the active camera and the
+  `CCamera::m_f3rdPersonCHairMultX/Y` aim point; it fills `vecSource` with the origin projected onto
+  `weaponPos` and `vecTarget` with the point at `distance` along the aim direction. It returns
+  `true` on the normal third-person path and `false` while look-behind is held
+  (`CPad::GetLookBehindForPed`); in that case it still fills the pair with the fallback ray from
+  `weaponPos` along the active camera front. `CSprite2d.Draw(CRect, CRGBA, u1..v4)` (0x5786A0) is
+  the texture-coordinate overload used by the HUD crosshair routine. `GameInfoTests` checks both
+  prologues when `gta-vc.exe` is present.
+- **Easy layer.** `Camera.GetAimRay(distance, weaponPos, out source, out target)` wraps
+  `Find3rdPersonCamTargetVector`: it checks the game thread, requires a finite `distance` > 0 and a
+  finite `weaponPos` (otherwise `GameplayException` with the fix before touching the game) and
+  returns the same native boolean while keeping `source` and `target` on both paths.
+  `PlayerMissionCameraTests` covers the pure guards. The UV overload of `CSprite2d.Draw` stays in
+  the ViceCity layer like the rest of the drawing primitives (`ref-dibujo`): the easy layer draws
+  the HUD through the script slots of `Txd`/`Hud.DrawSprite`, with no `CSprite2d` object or UVs of
+  its own.
+
 ---
 ## 6. Validation
 
@@ -2842,7 +2863,7 @@ what there is and what is missing; it does not replace the signatures.
   `Shake`, `Fade`, `SetFadeColour`, `IsFading`, `IsPointOnScreen`, `PointAt` (point, ped,
   car, player), `SetFixedPosition`, `SetNearClip`, `SetWidescreen`, `Position`, `Mode`,
   `Target`, `FieldOfView`/`ResetFieldOfView`, `AimPoint`/`ResetAimPoint`, `AimTarget`,
-  `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`, `IsFirstPersonWeaponMode`.
+  `GetAimRay`, `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`, `IsFirstPersonWeaponMode`.
 - `SaveGame`: `Title`, `SetSlotTitle(slot, title)`, `SlotTitle`, `TryGetSlotTitle`,
   `GetSlotPath`, `SlotCount`, `MaxTitleLength`; slots 0..7, titles 1..22 characters, 0x30-byte
   UTF-16LE description with additive checksum and refreshed `PopulateSlotInfo`.

@@ -4609,6 +4609,50 @@
     },
     {
      "kind": "method",
+     "name": "GetAimRay",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [],
+       "summary": "Distance.",
+       "auto": true
+      },
+      {
+       "name": "weaponPos",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Weapon pos.",
+       "auto": true
+      },
+      {
+       "name": "source",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Source.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Target.",
+       "auto": true
+      }
+     ],
+     "sig": "public static bool GetAimRay(float distance, CVector weaponPos,             out CVector source, out CVector target)",
+     "isStatic": true,
+     "summary": "Computes the third-person aiming ray through CCamera::Find3rdPersonCamTargetVector (0x46F890), the same function the engine uses to aim the player's shot from the active camera and . receives the ray origin projected onto and the point at along the aim direction. Returns true on the normal third-person crosshair path. It returns false while the player holds the look-behind key; in that case and are still filled with the fallback ray along the active camera's front vector from . must be finite and greater than 0; must contain finite coordinates. Invalid values throw before touching the game.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetDebugCoordinates",
      "returns": "CVector",
      "params": [],
@@ -180302,16 +180346,16 @@
    "missing": 0
   },
   "members": {
-   "total": 9638,
+   "total": 9639,
    "hand": 0,
-   "translated": 6328,
+   "translated": 6329,
    "auto": 3310,
    "missing": 0
   },
   "params": {
-   "total": 5259,
+   "total": 5263,
    "translated": 1552,
-   "auto": 3707,
+   "auto": 3711,
    "missing": 0
   },
   "returns": {

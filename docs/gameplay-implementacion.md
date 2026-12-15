@@ -1629,6 +1629,26 @@ componentes del modelo. Verificado en partida el 2026-12-04
   también se verificaron F8/F9 en pie (`armed ... on foot`, `report armed=True place=on foot`,
   `off`). **SDK 1.6.0, 351 tests. Phase 11 cerrada.**
 
+### 5.47 Rayo de puntería de tercera persona y dibujo del crosshair
+
+- **Wrappers (ViceCity).** `CCamera.Find3rdPersonCamTargetVector` (0x46F890) reproduce la firma de
+  plugin-sdk: `bool Find3rdPersonCamTargetVector(float distance, CVector weaponPos, ref CVector
+  vecSource, ref CVector vecTarget)`. Usa la cámara activa y el punto de mira
+  `CCamera::m_f3rdPersonCHairMultX/Y`; rellena `vecSource` con el origen proyectado sobre
+  `weaponPos` y `vecTarget` con el punto a `distance` en la dirección de mira. Devuelve `true` en el
+  camino normal de tercera persona y `false` con mirar atrás pulsado (`CPad::GetLookBehindForPed`),
+  caso en el que también rellena la pareja con el rayo de respaldo desde `weaponPos` a lo largo del
+  frente de la cámara activa. `CSprite2d.Draw(CRect, CRGBA, u1..v4)` (0x5786A0) es el overload con
+  coordenadas de textura que usa la rutina del crosshair de la HUD. `GameInfoTests` comprueba los
+  prólogos de ambas direcciones cuando `gta-vc.exe` está presente.
+- **Capa fácil.** `Camera.GetAimRay(distance, weaponPos, out source, out target)` envuelve
+  `Find3rdPersonCamTargetVector`: valida el hilo del juego, exige una `distance` finita y > 0 y un
+  `weaponPos` finito (si no, `GameplayException` con el remedio antes de tocar el juego) y devuelve
+  el mismo booleano nativo conservando `source` y `target` en ambos caminos. `PlayerMissionCameraTests`
+  cubre las guardas puras. El overload UV de `CSprite2d.Draw` se queda en la capa ViceCity, como el
+  resto de primitivas de dibujo (`ref-dibujo`): la capa fácil dibuja el HUD con las ranuras de script
+  de `Txd`/`Hud.DrawSprite`, sin objeto `CSprite2d` ni coordenadas UV propias.
+
 ---
 
 ## 6. Validación
@@ -2854,7 +2874,7 @@ qué hay y qué falta; no sustituye a las firmas.
   `Shake`, `Fade`, `SetFadeColour`, `IsFading`, `IsPointOnScreen`, `PointAt` (punto, ped,
   coche, jugador), `SetFixedPosition`, `SetNearClip`, `SetWidescreen`, `Position`, `Mode`,
   `Target`, `FieldOfView`/`ResetFieldOfView`, `AimPoint`/`ResetAimPoint`, `AimTarget`,
-  `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`, `IsFirstPersonWeaponMode`.
+  `GetAimRay`, `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`, `IsFirstPersonWeaponMode`.
 - `SaveGame`: `Title`, `SetSlotTitle(slot, title)`, `SlotTitle`, `TryGetSlotTitle`,
   `GetSlotPath`, `SlotCount`, `MaxTitleLength`; ranuras 0..7, títulos de 1..22 caracteres,
   descripción UTF-16LE de 0x30 bytes con checksum aditivo y `PopulateSlotInfo` refrescado.

@@ -597,6 +597,14 @@ camera mode (Sniper, RocketLauncher, FirstPerson, M16FirstPerson, HelicannonFirs
 Camera), `ClearWeaponMode()` clears it and `IsFirstPersonWeaponMode` reports whether the engine is
 in a first-person weapon mode; out-of-range values throw `GameplayException` with the fix.
 
+**Aiming ray (11.4, wrapper).** `Camera.GetAimRay(distance, weaponPos, out source, out target)`
+calls `CCamera::Find3rdPersonCamTargetVector` (0x46F890), the same function the engine uses to aim
+the player's shot from the active camera and `Camera.AimPoint`: `source` receives the ray origin
+projected onto `weaponPos` and `target` the point `distance` units along the aim direction. It
+returns `true` on the normal third-person path and `false` while the player holds look-behind; in
+both cases it fills `source` and `target`. It checks the game thread and rejects with
+`GameplayException` a non-finite or <= 0 `distance` and a `weaponPos` with NaN/infinity.
+
 | Command | Opcode | What it does |
 |---|---|---|
 | `Shake(int)` (curated) | `0003` | Shake the camera. |
@@ -611,6 +619,7 @@ in a first-person weapon mode; out-of-range values throw `GameplayException` wit
 | `RestoreJumpcut()` | `0169` | Return to the normal camera. |
 | `SetBehindPlayer()` | `016A` | Behind the player. |
 | `SetFixedPosition(...)` | `015F` | Fixed camera. |
+| `GetAimRay(float, CVector, out CVector, out CVector)` (curated) | `0x46F890` | Third-person aiming ray. |
 | `SetInFrontOfPlayer()` | `0160` | In front of the player. |
 | `SetInterpolationParameters(float, ms)` | `0161` | Smoothing. |
 | `SetGenerateCarsAround(bool)` | `0162` | Traffic around the camera. |

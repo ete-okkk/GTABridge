@@ -377,6 +377,50 @@ namespace GTABridge.Gameplay
         }
 
         /// <summary>
+        /// Computes the third-person aiming ray through
+        /// <c>CCamera::Find3rdPersonCamTargetVector</c> (0x46F890), the same function the
+        /// engine uses to aim the player's shot from the active camera and <see cref="AimPoint"/>.
+        /// <paramref name="source"/> receives the ray origin projected onto
+        /// <paramref name="weaponPos"/> and <paramref name="target"/> the point at
+        /// <paramref name="distance"/> along the aim direction.
+        ///
+        /// <para>
+        /// Returns true on the normal third-person crosshair path. It returns false while the
+        /// player holds the look-behind key; in that case <paramref name="source"/> and
+        /// <paramref name="target"/> are still filled with the fallback ray along the active
+        /// camera's front vector from <paramref name="weaponPos"/>.
+        /// </para>
+        ///
+        /// <para>
+        /// <paramref name="distance"/> must be finite and greater than 0;
+        /// <paramref name="weaponPos"/> must contain finite coordinates. Invalid values throw
+        /// <see cref="GameplayException"/> before touching the game.
+        /// </para>
+        /// </summary>
+        public static bool GetAimRay(float distance, CVector weaponPos,
+            out CVector source, out CVector target)
+        {
+            ValidateAimRay(distance, weaponPos, "Camera.GetAimRay");
+            GameplayRuntime.EnsureGameThread();
+            return GetAimRayNative(distance, weaponPos, out source, out target);
+        }
+
+        // Kept out of line so the guard above can throw outside the game without the JIT
+        // touching CCamera's static delegates (which point at game addresses).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool GetAimRayNative(float distance, CVector weaponPos,
+            out CVector source, out CVector target)
+        {
+            CVector from = default(CVector);
+            CVector to = default(CVector);
+            bool thirdPerson = CCamera.TheCamera.Find3rdPersonCamTargetVector(distance,
+                weaponPos, ref from, ref to);
+            source = from;
+            target = to;
+            return thirdPerson;
+        }
+
+        /// <summary>
         /// Queues a player weapon camera mode through <c>CCamera::SetNewPlayerWeaponMode</c>
         /// (0x46B90D). Only the weapon modes of <see cref="CameraMode"/> are accepted:
         /// <see cref="CameraMode.Sniper"/>, <see cref="CameraMode.RocketLauncher"/>,
@@ -468,6 +512,26 @@ namespace GTABridge.Gameplay
                     "{0}: ({1}, {2}) is outside 0..1.\n" +
                     "        X and Y are fractions of the screen; call ResetAimPoint() for the defaults (0.53, 0.40).",
                     operation, x, y));
+            }
+        }
+
+        internal static void ValidateAimRay(float distance, CVector weaponPos, string operation)
+        {
+            if (float.IsNaN(distance) || float.IsInfinity(distance) || distance <= 0f)
+            {
+                throw new GameplayException(string.Format(
+                    "{0}: distance {1} must be a finite positive number.\n" +
+                    "        Pass the ray length in world units (for example 100f).",
+                    operation, distance));
+            }
+
+            if (float.IsNaN(weaponPos.X) || float.IsInfinity(weaponPos.X) ||
+                float.IsNaN(weaponPos.Y) || float.IsInfinity(weaponPos.Y) ||
+                float.IsNaN(weaponPos.Z) || float.IsInfinity(weaponPos.Z))
+            {
+                throw new GameplayException(
+                    operation + ": the weapon position contains NaN or infinity.\n" +
+                    "        Pass finite world coordinates, such as Player.Local.Position.");
             }
         }
     }
