@@ -67,6 +67,38 @@ namespace GTABridge.Gameplay
     }
 
     /// <summary>
+    /// Read-only snapshot of the navigation zone pointed to by the audio-zone table under a
+    /// world position. It is a value, not a live pointer.
+    /// </summary>
+    public readonly struct ZoneAudioInfo
+    {
+        private readonly bool _bound;
+
+        /// <summary>Zone label of the navigation zone selected by the audio-zone table.</summary>
+        public readonly string Name;
+
+        /// <summary>Island level of that navigation zone.</summary>
+        public readonly eLevelName Level;
+
+        internal ZoneAudioInfo(string name, eLevelName level)
+        {
+            Name = name;
+            Level = level;
+            _bound = true;
+        }
+
+        public bool IsValid
+        {
+            get { return _bound; }
+        }
+
+        public override string ToString()
+        {
+            return _bound ? "ZoneAudioInfo('" + Name + "', " + Level + ")" : "ZoneAudioInfo(invalid)";
+        }
+    }
+
+    /// <summary>
     /// Map-zone queries and density commands (Sanny's <c>Zone</c> class), plus a convenience
     /// snapshot for the current position.
     ///
@@ -302,6 +334,76 @@ namespace GTABridge.Gameplay
         public static void SetGroup(NavZoneKey navZoneKey, DayOrNight dayOrNight, int pedGroup)
         {
             SetGroup(navZoneKey.Key, dayOrNight, pedGroup);
+        }
+
+        // --- Audio zones over CTheZones' audio helpers ---
+
+        /// <summary>Number of audio zones currently in the audio-zone table (<c>CTheZones::NumberOfAudioZones</c>).</summary>
+        public static int AudioZoneCount
+        {
+            get
+            {
+                GameplayRuntime.EnsureGameThread();
+                return Memory.IsViceCityImage() ? Math.Max(0, (int)CTheZones.NumberOfAudioZones) : 0;
+            }
+        }
+
+        /// <summary>
+        /// Audio-zone table index containing <paramref name="position"/> (<c>CTheZones::FindAudioZoneIndex</c>),
+        /// or -1 when the point is not inside an audio zone or outside the game. Validates the
+        /// game thread and finite coordinates.
+        /// </summary>
+        public static int AudioZoneIndexAt(CVector position)
+        {
+            GameplayRuntime.EnsureGameThread();
+            World.ValidateFinite(position, "Zone.AudioZoneIndexAt", "position");
+            if (!Memory.IsViceCityImage())
+                return -1;
+            CVector point = position;
+            short index = CTheZones.FindAudioZoneIndex(ref point);
+            if (index < 0)
+                return -1;
+            short count = CTheZones.NumberOfAudioZones;
+            if (count > 0 && index >= count)
+                return -1;
+            return index;
+        }
+
+        /// <summary>
+        /// Audio zone containing <paramref name="position"/> as a <see cref="ZoneAudioInfo"/>
+        /// snapshot (invalid when there is no audio zone). Uses the same native audio-zone
+        /// tables as <see cref="CTheZones.FindAudioZone"/>.
+        /// </summary>
+        public static ZoneAudioInfo AudioZoneAt(CVector position)
+        {
+            int index = AudioZoneIndexAt(position);
+            if (index < 0)
+                return default(ZoneAudioInfo);
+            CVector point = position;
+            CZone zone = CTheZones.FindAudioZone(ref point);
+            if (zone == null || zone.BaseAddress == 0 ||
+                !Memory.IsReadable(zone.BaseAddress, (int)CZone._Size))
+                return default(ZoneAudioInfo);
+            return new ZoneAudioInfo(zone.Name, zone.Level);
+        }
+
+        /// <summary>Name of the audio zone at <paramref name="position"/>, or an empty string.</summary>
+        public static string AudioZoneNameAt(CVector position)
+        {
+            ZoneAudioInfo zone = AudioZoneAt(position);
+            return zone.IsValid ? zone.Name : string.Empty;
+        }
+
+        /// <summary>Navigation zone stored at audio-zone slot <paramref name="index"/>, or null when out of range.</summary>
+        public static CZone AudioZoneByIndex(int index)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!Memory.IsViceCityImage() || index < 0 || index >= 256)
+                return null;
+            short count = CTheZones.NumberOfAudioZones;
+            if (count > 0 && index >= count)
+                return null;
+            return CTheZones.GetAudioZoneByIndex(index);
         }
 
         /// <summary>

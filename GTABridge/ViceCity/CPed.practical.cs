@@ -598,6 +598,34 @@ namespace GTABridge.ViceCity
             if (IsValid) _DettachPedFromEntity((IntPtr)BaseAddress);
         }
 
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _PedThisPositionAttachedFn(IntPtr _this);
+
+        /// <summary><c>CPed::PositionAttachedPed</c> (0x4EF0A0): recomputes the ped transform from the attached entity.</summary>
+        public void PositionAttachedPed()
+        {
+            if (!IsValid)
+                return;
+            Memory.CallFunction<_PedThisPositionAttachedFn>(0x4EF0A0)((IntPtr)BaseAddress);
+        }
+
+        /// <summary>
+        /// <c>CPed::m_pAttachedTo</c> (0x5A0) as a validated <see cref="CEntity"/>, or null when
+        /// the ped is not attached (or the stored pointer is unreadable).
+        /// </summary>
+        public CEntity AttachedTo
+        {
+            get
+            {
+                if (!IsValid)
+                    return null;
+                int pointer = pAttachedTo;
+                if (pointer == 0 || !CEntity.IsValidAddress(pointer))
+                    return null;
+                return new CEntity((IntPtr)pointer);
+            }
+        }
+
         /// <summary><c>CPed::PositionPedOutOfCollision</c> (0x511B10).</summary>
         public bool PositionPedOutOfCollision()
         {

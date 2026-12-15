@@ -1,5 +1,5 @@
 {
- "count": 480,
+ "count": 481,
  "types": [
   {
    "id": "_CMatrix",
@@ -1095,6 +1095,17 @@
     },
     {
      "kind": "method",
+     "name": "IsMp3RadioAvailable",
+     "returns": "bool",
+     "params": [],
+     "sig": "public static bool IsMp3RadioAvailable()",
+     "isStatic": true,
+     "summary": "True when the audio manager reports an available MP3 radio channel ( cDMAudio::IsMP3RadioChannelAvailable , 0x5F9BB0).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "LoadEndOfGameTune",
      "returns": "void",
      "params": [],
@@ -1173,6 +1184,32 @@
      "sig": "public static void PlayFrontEndSound(FrontEndSound sound)",
      "isStatic": true,
      "summary": "Plays a front-end (menu) sound through the audio manager, like the game's own menus. The engine uses its fixed front-end volume: the volume of the native is ignored for these ids. Outside the game the audio manager does not exist, so the call throws instead of touching the hardcoded address.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "PlayFrontEndTrack",
+     "returns": "void",
+     "params": [
+      {
+       "name": "track",
+       "type": "uint",
+       "mods": [],
+       "summary": "Track.",
+       "auto": true
+      },
+      {
+       "name": "flag",
+       "type": "sbyte",
+       "mods": [],
+       "summary": "Flag.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void PlayFrontEndTrack(uint track, sbyte flag = 0)",
+     "isStatic": true,
+     "summary": "Plays a front-end music track through cDMAudio::PlayFrontEndTrack (0x5F9910).",
      "returnsDoc": "",
      "note": ""
     },
@@ -1416,6 +1453,44 @@
     },
     {
      "kind": "method",
+     "name": "SetEffectsFadeVolume",
+     "returns": "void",
+     "params": [
+      {
+       "name": "volume",
+       "type": "byte",
+       "mods": [],
+       "summary": "Volume.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetEffectsFadeVolume(byte volume)",
+     "isStatic": true,
+     "summary": "Sets the sound-effects fade volume (0..127; higher values clamp in the native).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetEffectsMasterVolume",
+     "returns": "void",
+     "params": [
+      {
+       "name": "volume",
+       "type": "byte",
+       "mods": [],
+       "summary": "Volume.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetEffectsMasterVolume(byte volume)",
+     "isStatic": true,
+     "summary": "Sets the master sound-effects volume (0..127; higher values clamp in the native).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "SetMissionAudioPosition",
      "returns": "void",
      "params": [
@@ -1465,6 +1540,44 @@
      "sig": "public static void SetMusicDoesFade(bool state)",
      "isStatic": true,
      "summary": "Controls whether the game music fades when changing station or entering a cutscene. With true the engine applies the usual fade; with false the change is abrupt. It is used in scripts that manipulate the radio or need a hard music cut. It does not affect mission audio or sound effects, only the background music.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetMusicFadeVolume",
+     "returns": "void",
+     "params": [
+      {
+       "name": "volume",
+       "type": "byte",
+       "mods": [],
+       "summary": "Volume.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetMusicFadeVolume(byte volume)",
+     "isStatic": true,
+     "summary": "Sets the music fade volume (0..127; higher values clamp in the native).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "SetMusicMasterVolume",
+     "returns": "void",
+     "params": [
+      {
+       "name": "volume",
+       "type": "byte",
+       "mods": [],
+       "summary": "Volume.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetMusicMasterVolume(byte volume)",
+     "isStatic": true,
+     "summary": "Sets the master music volume (0..127; higher values clamp in the native).",
      "returnsDoc": "",
      "note": ""
     },
@@ -1520,12 +1633,42 @@
     },
     {
      "kind": "method",
+     "name": "SetRadioInCar",
+     "returns": "void",
+     "params": [
+      {
+       "name": "radio",
+       "type": "uint",
+       "mods": [],
+       "summary": "Radio.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void SetRadioInCar(uint radio)",
+     "isStatic": true,
+     "summary": "Sets the radio station in the player's car through cDMAudio::SetRadioInCar (0x5F9730), the audio-manager path used when the radio list changes station.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "StopEndOfGameTune",
      "returns": "void",
      "params": [],
      "sig": "public static void StopEndOfGameTune()",
      "isStatic": true,
      "summary": "Stops the end-of-game music if it was playing. It is the counterpart of PlayEndOfGameTune and does not affect other tracks or mission audio. Use it when the closing scene is interrupted, when the player cancels or when you want to reuse the silence for another effect. The loaded music stays in memory until the game releases it on its own.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "StopFrontEndTrack",
+     "returns": "void",
+     "params": [],
+     "sig": "public static void StopFrontEndTrack()",
+     "isStatic": true,
+     "summary": "Stops the front-end music track through cDMAudio::StopFrontEndTrack (0x5F98F0).",
      "returnsDoc": "",
      "note": ""
     }
@@ -7720,6 +7863,183 @@
     },
     {
      "kind": "method",
+     "name": "ApplyForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "force",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Force.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyForce(CVector force)",
+     "isStatic": false,
+     "summary": "Applies a physical force through CPhysical::ApplyMoveForce .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "X coordinate.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Y coordinate.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Z coordinate.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyForce(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "Applies a physical force (x, y, z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "impulse",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Impulse.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyImpulse(CVector impulse)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous velocity change to (engine units per frame).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "X coordinate.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Y coordinate.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Z coordinate.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyImpulse(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous velocity change (x, y, z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyTurnForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "forceX",
+       "type": "float",
+       "mods": [],
+       "summary": "Force x.",
+       "auto": true
+      },
+      {
+       "name": "forceY",
+       "type": "float",
+       "mods": [],
+       "summary": "Force y.",
+       "auto": true
+      },
+      {
+       "name": "forceZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Force z.",
+       "auto": true
+      },
+      {
+       "name": "posX",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos x.",
+       "auto": true
+      },
+      {
+       "name": "posY",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos y.",
+       "auto": true
+      },
+      {
+       "name": "posZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos z.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyTurnForce(float forceX, float forceY, float forceZ, float posX, float posY, float posZ)",
+     "isStatic": false,
+     "summary": "Applies a rotational force through CPhysical::ApplyTurnForce (six floats).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyTurnImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "impulse",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Impulse.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyTurnImpulse(CVector impulse)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous angular velocity change to .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Burn",
      "returns": "ScriptFire",
      "params": [],
@@ -10616,6 +10936,17 @@
      "note": ""
     },
     {
+     "kind": "property",
+     "name": "TurnSpeed",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector TurnSpeed { get; set; }",
+     "isStatic": false,
+     "summary": "Angular velocity (engine units per frame).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "TurnToFace",
      "returns": "void",
@@ -11509,7 +11840,7 @@
    "summary": "cAudioManager wrapper (Vice City 1.0 EN). Size: 0x70 . Global instance AudioManager @ 0x78D718 . Addresses/layout from plugin-sdk (cAudioManager.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/cAudio.cs",
-   "line": 62,
+   "line": 155,
    "members": [
     {
      "kind": "field",
@@ -11731,7 +12062,7 @@
    "summary": "cAudioScriptObject wrapper (Vice City 1.0 EN). Size: 0x14 . Addresses/layout from plugin-sdk (cAudioScriptObject.h/.cpp).",
    "remarks": "",
    "file": "GTABridge/ViceCity/cAudio.cs",
-   "line": 142,
+   "line": 235,
    "members": [
     {
      "kind": "field",
@@ -24549,11 +24880,10 @@
      ],
      "sig": "public void ClearMissionAudio(byte slot)",
      "isStatic": false,
-     "summary": "Clears mission audio.",
+     "summary": "cDMAudio::ClearMissionAudio(uchar) - 0x5F9770 (slot 0..1).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9770",
-     "auto": true
+     "addr": "0x5f9770"
     },
     {
      "kind": "property",
@@ -24586,11 +24916,10 @@
      "params": [],
      "sig": "public bool IsMP3RadioChannelAvailable()",
      "isStatic": false,
-     "summary": "Checks whether mp3 radio channel available.",
+     "summary": "cDMAudio::IsMP3RadioChannelAvailable() - 0x5F9BB0.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9bb0",
-     "auto": true
+     "addr": "0x5f9bb0"
     },
     {
      "kind": "method",
@@ -24614,11 +24943,10 @@
      ],
      "sig": "public void PlayFrontEndSound(ushort frontend, uint volume)",
      "isStatic": false,
-     "summary": "Plays front end sound.",
+     "summary": "cDMAudio::PlayFrontEndSound(ushort, uint) - 0x5F9960.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9960",
-     "auto": true
+     "addr": "0x5f9960"
     },
     {
      "kind": "method",
@@ -24642,11 +24970,10 @@
      ],
      "sig": "public void PlayFrontEndTrack(uint track, sbyte flag)",
      "isStatic": false,
-     "summary": "Plays front end track.",
+     "summary": "cDMAudio::PlayFrontEndTrack(uint, char) - 0x5F9910.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9910",
-     "auto": true
+     "addr": "0x5f9910"
     },
     {
      "kind": "method",
@@ -24663,11 +24990,10 @@
      ],
      "sig": "public void PlayLoadedMissionAudio(byte slot)",
      "isStatic": false,
-     "summary": "Plays loaded mission audio.",
+     "summary": "cDMAudio::PlayLoadedMissionAudio(uchar) - 0x5F97B0 (slot 0..1).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f97b0",
-     "auto": true
+     "addr": "0x5f97b0"
     },
     {
      "kind": "method",
@@ -24698,11 +25024,10 @@
      ],
      "sig": "public void PlayOneShot(int audioEntity, ushort shot, float volume)",
      "isStatic": false,
-     "summary": "Plays one shot.",
+     "summary": "cDMAudio::PlayOneShot(int, ushort, float) - 0x5F9DA0 (finite volume).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9da0",
-     "auto": true
+     "addr": "0x5f9da0"
     },
     {
      "kind": "method",
@@ -24726,11 +25051,10 @@
      ],
      "sig": "public void PreloadMissionAudio(byte slot, string missionAudio)",
      "isStatic": false,
-     "summary": "Preload mission audio.",
+     "summary": "cDMAudio::PreloadMissionAudio(uchar, char const*) - 0x5F9820 (slot 0..1, non-empty name up to 15 chars).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9820",
-     "auto": true
+     "addr": "0x5f9820"
     },
     {
      "kind": "method",
@@ -24747,11 +25071,10 @@
      ],
      "sig": "public void SetEffectsFadeVol(byte volume)",
      "isStatic": false,
-     "summary": "Sets effects fade vol.",
+     "summary": "cDMAudio::SetEffectsFadeVol(uchar) - 0x5F9CC0 (values above 127 clamp to 127).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9cc0",
-     "auto": true
+     "addr": "0x5f9cc0"
     },
     {
      "kind": "method",
@@ -24768,11 +25091,10 @@
      ],
      "sig": "public void SetEffectsMasterVolume(byte volume)",
      "isStatic": false,
-     "summary": "Sets effects master volume.",
+     "summary": "cDMAudio::SetEffectsMasterVolume(uchar) - 0x5F9D50 (values above 127 clamp to 127).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9d50",
-     "auto": true
+     "addr": "0x5f9d50"
     },
     {
      "kind": "method",
@@ -24789,11 +25111,10 @@
      ],
      "sig": "public void SetMusicFadeVol(byte volume)",
      "isStatic": false,
-     "summary": "Sets music fade vol.",
+     "summary": "cDMAudio::SetMusicFadeVol(uchar) - 0x5F9C90 (values above 127 clamp to 127).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9c90",
-     "auto": true
+     "addr": "0x5f9c90"
     },
     {
      "kind": "method",
@@ -24810,11 +25131,10 @@
      ],
      "sig": "public void SetMusicMasterVolume(byte volume)",
      "isStatic": false,
-     "summary": "Sets music master volume.",
+     "summary": "cDMAudio::SetMusicMasterVolume(uchar) - 0x5F9D20 (values above 127 clamp to 127).",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9d20",
-     "auto": true
+     "addr": "0x5f9d20"
     },
     {
      "kind": "method",
@@ -24831,11 +25151,10 @@
      ],
      "sig": "public void SetRadioInCar(uint radio)",
      "isStatic": false,
-     "summary": "Sets radio in car.",
+     "summary": "cDMAudio::SetRadioInCar(uint) - 0x5F9730.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f9730",
-     "auto": true
+     "addr": "0x5f9730"
     },
     {
      "kind": "method",
@@ -24844,11 +25163,10 @@
      "params": [],
      "sig": "public void StopFrontEndTrack()",
      "isStatic": false,
-     "summary": "Stops front end track.",
+     "summary": "cDMAudio::StopFrontEndTrack() - 0x5F98F0.",
      "returnsDoc": "",
      "note": "",
-     "addr": "0x5f98f0",
-     "auto": true
+     "addr": "0x5f98f0"
     }
    ],
    "enumValues": [],
@@ -44575,6 +44893,249 @@
      "auto": true
     },
     {
+     "kind": "field",
+     "name": "DefaultDistanceLimit",
+     "type": "float",
+     "init": "100000f",
+     "sig": "public const float DefaultDistanceLimit = 100000f;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Default distance limit passed by the game (0x68707c = 100000.0f).",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoPathSearch",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "type",
+       "type": "byte",
+       "mods": [],
+       "summary": "Type.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "startNodeId",
+       "type": "int",
+       "mods": [],
+       "summary": "Start node id.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      },
+      {
+       "name": "nodeArray",
+       "type": "IntPtr",
+       "mods": [],
+       "summary": "Node array.",
+       "auto": true
+      },
+      {
+       "name": "numNodes",
+       "type": "short",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Num nodes.",
+       "auto": true
+      },
+      {
+       "name": "maxNumNodes",
+       "type": "short",
+       "mods": [],
+       "summary": "Max num nodes.",
+       "auto": true
+      },
+      {
+       "name": "vehicle",
+       "type": "CVehicle",
+       "mods": [],
+       "summary": "Vehicle.",
+       "auto": true
+      },
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Distance.",
+       "auto": true
+      },
+      {
+       "name": "distLimit",
+       "type": "float",
+       "mods": [],
+       "summary": "Dist limit.",
+       "auto": true
+      },
+      {
+       "name": "forcedTargetNode",
+       "type": "int",
+       "mods": [],
+       "summary": "Forced target node.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool DoPathSearch(byte type, CVector start, int startNodeId, CVector target,             IntPtr nodeArray, out short numNodes, short maxNumNodes, CVehicle vehicle,             out float distance, float distLimit, int forcedTargetNode)",
+     "isStatic": false,
+     "summary": "Low-level CPathFind::DoPathSearch (0x439070): void (uchar type, CVector start, int startNodeId, CVector target, CPathNode** nodes, short* numNodes, short maxNumNodes, CVehicle* vehicle, float* dist, float distLimit, int forcedTargetNode) . must point to at least pointers (4 bytes each); the native writes CPathNode* pointers into it. Returns true when at least one node was produced.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoPathSearch",
+     "returns": "CPathNode[]",
+     "params": [
+      {
+       "name": "type",
+       "type": "byte",
+       "mods": [],
+       "summary": "Type.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      },
+      {
+       "name": "maxNumNodes",
+       "type": "short",
+       "mods": [],
+       "summary": "Max num nodes.",
+       "auto": true
+      },
+      {
+       "name": "vehicle",
+       "type": "CVehicle",
+       "mods": [],
+       "summary": "Vehicle.",
+       "auto": true
+      },
+      {
+       "name": "distLimit",
+       "type": "float",
+       "mods": [],
+       "summary": "Dist limit.",
+       "auto": true
+      },
+      {
+       "name": "forcedTargetNode",
+       "type": "int",
+       "mods": [],
+       "summary": "Forced target node.",
+       "auto": true
+      }
+     ],
+     "sig": "public CPathNode[] DoPathSearch(byte type, CVector start, CVector target, short maxNumNodes = 8,             CVehicle vehicle = null, float distLimit = DefaultDistanceLimit, int forcedTargetNode = -1)",
+     "isStatic": false,
+     "summary": "Managed-friendly overload with the standard start/forced-target defaults.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "DoPathSearch",
+     "returns": "CPathNode[]",
+     "params": [
+      {
+       "name": "type",
+       "type": "byte",
+       "mods": [],
+       "summary": "Type.",
+       "auto": true
+      },
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "startNodeId",
+       "type": "int",
+       "mods": [],
+       "summary": "Start node id.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      },
+      {
+       "name": "maxNumNodes",
+       "type": "short",
+       "mods": [],
+       "summary": "Max num nodes.",
+       "auto": true
+      },
+      {
+       "name": "vehicle",
+       "type": "CVehicle",
+       "mods": [],
+       "summary": "Vehicle.",
+       "auto": true
+      },
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [
+        "out"
+       ],
+       "summary": "Out: Distance.",
+       "auto": true
+      },
+      {
+       "name": "distLimit",
+       "type": "float",
+       "mods": [],
+       "summary": "Dist limit.",
+       "auto": true
+      },
+      {
+       "name": "forcedTargetNode",
+       "type": "int",
+       "mods": [],
+       "summary": "Forced target node.",
+       "auto": true
+      }
+     ],
+     "sig": "public CPathNode[] DoPathSearch(byte type, CVector start, int startNodeId, CVector target,             short maxNumNodes, CVehicle vehicle, out float distance,             float distLimit = DefaultDistanceLimit, int forcedTargetNode = -1)",
+     "isStatic": false,
+     "summary": "Typed route query over CPathFind::DoPathSearch (0x439070). Allocates the native pointer array, copies the produced values and returns them in order (empty on an invalid request, no game or no route). is (0) or (1).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "method",
      "name": "FindNodeClosestToCoors",
      "returns": "int",
@@ -44728,7 +45289,7 @@
      ],
      "sig": "public bool GenerateCarCreationCoors(float a1, float a2, float a3, float a4, float a5, float a6, bool b,             IntPtr outCoors, IntPtr outI1, IntPtr outI2, IntPtr outF, bool b2)",
      "isStatic": false,
-     "summary": "CPathFind::GenerateCarCreationCoors(...) — 0x4382B0. (Not tested in-game.)",
+     "summary": "CPathFind::GenerateCarCreationCoors(...) - 0x4382B0. (Not tested in-game.)",
      "returnsDoc": "",
      "note": "",
      "addr": "0x4382b0"
@@ -44864,6 +45425,30 @@
      "isConst": true,
      "isReadonly": false,
      "summary": "Size of a node.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "PathTypeCar",
+     "type": "byte",
+     "init": "0",
+     "sig": "public const byte PathTypeCar = 0;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Path-type byte for car route searches (the type the vehicle AI passes).",
+     "note": "--- Route queries (CPathFind::DoPathSearch, 0x439070) ---"
+    },
+    {
+     "kind": "field",
+     "name": "PathTypePed",
+     "type": "byte",
+     "init": "1",
+     "sig": "public const byte PathTypePed = 1;",
+     "isStatic": false,
+     "isConst": true,
+     "isReadonly": false,
+     "summary": "Path-type byte for pedestrian route searches (CPed passes 1).",
      "note": ""
     },
     {
@@ -45269,6 +45854,17 @@
      "note": "",
      "offset": "0x5b8",
      "auto": true
+    },
+    {
+     "kind": "property",
+     "name": "AttachedTo",
+     "type": "CEntity",
+     "accessors": "get;",
+     "sig": "public CEntity AttachedTo { get; }",
+     "isStatic": false,
+     "summary": "CPed::m_pAttachedTo (0x5A0) as a validated , or null when the ped is not attached (or the stored pointer is unreadable).",
+     "valueDoc": "",
+     "note": ""
     },
     {
      "kind": "method",
@@ -47692,6 +48288,18 @@
      "note": "type: byte[3] name: __f0331 offset: 0x335 size: 3\ntype: byte[3] name: __f0331 offset: 0x335 size: 3",
      "offset": "0x338",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "PositionAttachedPed",
+     "returns": "void",
+     "params": [],
+     "sig": "public void PositionAttachedPed()",
+     "isStatic": false,
+     "summary": "CPed::PositionAttachedPed (0x4EF0A0): recomputes the ped transform from the attached entity.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4ef0a0"
     },
     {
      "kind": "method",
@@ -53421,6 +54029,40 @@
     },
     {
      "kind": "method",
+     "name": "PlacePhysicalRelativeToOtherPhysical",
+     "returns": "void",
+     "params": [
+      {
+       "name": "phys1",
+       "type": "CPhysical",
+       "mods": [],
+       "summary": "Phys1.",
+       "auto": true
+      },
+      {
+       "name": "phys2",
+       "type": "CPhysical",
+       "mods": [],
+       "summary": "Phys2.",
+       "auto": true
+      },
+      {
+       "name": "offset",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Offset.",
+       "auto": true
+      }
+     ],
+     "sig": "public static void PlacePhysicalRelativeToOtherPhysical(CPhysical phys1, CPhysical phys2, CVector offset)",
+     "isStatic": true,
+     "summary": "CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical*, CPhysical*, CVector) (0x4AF100, cdecl static): positions at relative to . Rejects null/invalid physicals and non-finite offsets.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4af100"
+    },
+    {
+     "kind": "method",
      "name": "ProcessEntityCollision",
      "returns": "void",
      "params": [
@@ -53468,6 +54110,26 @@
      "summary": "CPhysical::RemoveFromMovingList (0x4BAE30).",
      "returnsDoc": "",
      "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "RemoveRefsToEntity",
+     "returns": "void",
+     "params": [
+      {
+       "name": "entity",
+       "type": "CEntity",
+       "mods": [],
+       "summary": "Entity.",
+       "auto": true
+      }
+     ],
+     "sig": "public void RemoveRefsToEntity(CEntity entity)",
+     "isStatic": false,
+     "summary": "CPhysical::RemoveRefsToEntity(CEntity*) (0x4AF1D0).",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x4af1d0"
     },
     {
      "kind": "property",
@@ -75804,7 +76466,7 @@
      ],
      "sig": "public static CZone GetAudioZoneByIndex(int i)",
      "isStatic": true,
-     "summary": "Navigation zone pointed to by AudioZoneArray[i] (index -1 → null ).",
+     "summary": "Navigation zone pointed to by AudioZoneArray[i] (out of range or -1 results in null).",
      "returnsDoc": "",
      "note": ""
     },
@@ -132643,10 +133305,10 @@
    "mods": "readonly partial",
    "ns": "GTABridge.Gameplay",
    "base": "IEquatable<MapObject>",
-   "summary": "A dynamic map object. It is the task-oriented counterpart of (Sanny calls these \"objects\"). Like and , does not load the model: request it first with .",
+   "summary": "Easy-layer forces and impulses for .",
    "remarks": "",
-   "file": "GTABridge/Gameplay/Generated/Commands/MapObject.g.cs",
-   "line": 10,
+   "file": "GTABridge/Gameplay/EntityPhysics.cs",
+   "line": 173,
    "members": [
     {
      "kind": "method",
@@ -132731,6 +133393,183 @@
      "sig": "public static MapObject[] All()",
      "isStatic": true,
      "summary": "A snapshot of every live object. It allocates one array per call: use it for a one-off query (a command, an event), not every frame.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "force",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Force.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyForce(CVector force)",
+     "isStatic": false,
+     "summary": "Applies a physical force through CPhysical::ApplyMoveForce .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "X coordinate.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Y coordinate.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Z coordinate.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyForce(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "Applies a physical force (x, y, z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "impulse",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Impulse.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyImpulse(CVector impulse)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous velocity change to (engine units per frame).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "X coordinate.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Y coordinate.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Z coordinate.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyImpulse(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous velocity change (x, y, z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyTurnForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "forceX",
+       "type": "float",
+       "mods": [],
+       "summary": "Force x.",
+       "auto": true
+      },
+      {
+       "name": "forceY",
+       "type": "float",
+       "mods": [],
+       "summary": "Force y.",
+       "auto": true
+      },
+      {
+       "name": "forceZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Force z.",
+       "auto": true
+      },
+      {
+       "name": "posX",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos x.",
+       "auto": true
+      },
+      {
+       "name": "posY",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos y.",
+       "auto": true
+      },
+      {
+       "name": "posZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos z.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyTurnForce(float forceX, float forceY, float forceZ, float posX, float posY, float posZ)",
+     "isStatic": false,
+     "summary": "Applies a rotational force through CPhysical::ApplyTurnForce (six floats).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyTurnImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "impulse",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Impulse.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyTurnImpulse(CVector impulse)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous angular velocity change to .",
      "returnsDoc": "",
      "note": ""
     },
@@ -134031,6 +134870,28 @@
      "isStatic": true,
      "summary": "Wraps a handle and reports whether it still points to a live object.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "TurnSpeed",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector TurnSpeed { get; set; }",
+     "isStatic": false,
+     "summary": "Angular velocity (engine units per frame).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "Velocity",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector Velocity { get; set; }",
+     "isStatic": false,
+     "summary": "Movement vector in world units per frame (engine units, direct field access).",
+     "valueDoc": "",
      "note": ""
     }
    ],
@@ -146077,10 +146938,10 @@
    "mods": "readonly partial",
    "ns": "GTABridge.Gameplay",
    "base": "IEquatable<Ped>",
-   "summary": "A ped of the game. It is a value handle: the native is exposed as for the rare case that needs the engine, but a mod normally only uses this struct. Streaming.RequestModel(Model.Male01); yield return Wait.Until(() => Streaming.HasModelLoaded(Model.Male01)); var ped = Ped.Create(Model.Male01, new CVector(10f, 20f, 30f)); ped.GiveWeapon(eWeaponType.WEAPONTYPE_M4, 500); does not load the model . It checks that it is loaded and throws a that names the streaming calls to add. That is deliberate: the domain stays visible and the modder learns the same order Sanny Builder uses.",
+   "summary": "Easy-layer forces, impulses and attachment for .",
    "remarks": "",
-   "file": "GTABridge/Gameplay/Generated/Commands/Ped.g.cs",
-   "line": 10,
+   "file": "GTABridge/Gameplay/EntityPhysics.cs",
+   "line": 7,
    "members": [
     {
      "kind": "property",
@@ -146243,6 +147104,183 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "ApplyForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "force",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Force.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyForce(CVector force)",
+     "isStatic": false,
+     "summary": "Applies a physical force through CPhysical::ApplyMoveForce (the engine divides by Mass).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "X coordinate.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Y coordinate.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Z coordinate.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyForce(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "Applies a physical force (x, y, z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "impulse",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Impulse.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyImpulse(CVector impulse)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous velocity change to (engine units per frame).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "x",
+       "type": "float",
+       "mods": [],
+       "summary": "X coordinate.",
+       "auto": true
+      },
+      {
+       "name": "y",
+       "type": "float",
+       "mods": [],
+       "summary": "Y coordinate.",
+       "auto": true
+      },
+      {
+       "name": "z",
+       "type": "float",
+       "mods": [],
+       "summary": "Z coordinate.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyImpulse(float x, float y, float z)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous velocity change (x, y, z).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyTurnForce",
+     "returns": "void",
+     "params": [
+      {
+       "name": "forceX",
+       "type": "float",
+       "mods": [],
+       "summary": "Force x.",
+       "auto": true
+      },
+      {
+       "name": "forceY",
+       "type": "float",
+       "mods": [],
+       "summary": "Force y.",
+       "auto": true
+      },
+      {
+       "name": "forceZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Force z.",
+       "auto": true
+      },
+      {
+       "name": "posX",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos x.",
+       "auto": true
+      },
+      {
+       "name": "posY",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos y.",
+       "auto": true
+      },
+      {
+       "name": "posZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Pos z.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyTurnForce(float forceX, float forceY, float forceZ, float posX, float posY, float posZ)",
+     "isStatic": false,
+     "summary": "Applies a rotational force through CPhysical::ApplyTurnForce (six floats, same order as the native).",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ApplyTurnImpulse",
+     "returns": "void",
+     "params": [
+      {
+       "name": "impulse",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Impulse.",
+       "auto": true
+      }
+     ],
+     "sig": "public void ApplyTurnImpulse(CVector impulse)",
+     "isStatic": false,
+     "summary": "Adds an instantaneous angular velocity change to .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "Armour",
      "type": "float",
@@ -146251,6 +147289,67 @@
      "isStatic": false,
      "summary": "Ped armour.",
      "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AttachTo",
+     "returns": "CEntity",
+     "params": [
+      {
+       "name": "target",
+       "type": "Entity",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      },
+      {
+       "name": "offsetX",
+       "type": "float",
+       "mods": [],
+       "summary": "Offset x.",
+       "auto": true
+      },
+      {
+       "name": "offsetY",
+       "type": "float",
+       "mods": [],
+       "summary": "Offset y.",
+       "auto": true
+      },
+      {
+       "name": "offsetZ",
+       "type": "float",
+       "mods": [],
+       "summary": "Offset z.",
+       "auto": true
+      },
+      {
+       "name": "position",
+       "type": "ushort",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      },
+      {
+       "name": "angle",
+       "type": "float",
+       "mods": [],
+       "summary": "Angle.",
+       "auto": true
+      },
+      {
+       "name": "weapon",
+       "type": "WeaponType",
+       "mods": [],
+       "summary": "Weapon.",
+       "auto": true
+      }
+     ],
+     "sig": "public CEntity AttachTo(Entity target, float offsetX, float offsetY, float offsetZ,             ushort position = 0, float angle = 0f, WeaponType weapon = WeaponType.Unarmed)",
+     "isStatic": false,
+     "summary": "Generic entity attachment through CPed::AttachPedToEntity (0x4EF490): attaches this ped to a ped, vehicle or object with local offsets, attach type/position, angle and weapon. Returns the attached entity wrapper (or null when the native refuses it).",
+     "returnsDoc": "",
      "note": ""
     },
     {
@@ -146821,6 +147920,17 @@
      "sig": "public void DestroyObject(MapObject mapObject)",
      "isStatic": false,
      "summary": "Makes the ped destroy a map object.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "Detach",
+     "returns": "void",
+     "params": [],
+     "sig": "public void Detach()",
+     "isStatic": false,
+     "summary": "Detaches this ped through CPed::DettachPedFromEntity (0x4EF370).",
      "returnsDoc": "",
      "note": ""
     },
@@ -147670,6 +148780,17 @@
      "sig": "public bool IsAmbient { get; }",
      "isStatic": false,
      "summary": "True when the ped belongs to the ambient population: created by the engine, not by a script, and not the player. This is the filter a zombie or horde mod wants.",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "IsAttached",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsAttached { get; }",
+     "isStatic": false,
+     "summary": "True while the ped is attached to another entity (native m_pAttachedTo ).",
      "valueDoc": "",
      "note": ""
     },
@@ -152281,6 +153402,17 @@
      "isStatic": true,
      "summary": "Wraps a handle and reports whether it still points to a live ped.",
      "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "TurnSpeed",
+     "type": "CVector",
+     "accessors": "get; set;",
+     "sig": "public CVector TurnSpeed { get; set; }",
+     "isStatic": false,
+     "summary": "Angular velocity (engine units per frame).",
+     "valueDoc": "",
      "note": ""
     },
     {
@@ -187032,6 +188164,114 @@
      "note": ""
     },
     {
+     "kind": "method",
+     "name": "FindPath",
+     "returns": "CPathNode[]",
+     "params": [
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      },
+      {
+       "name": "pedestrian",
+       "type": "bool",
+       "mods": [],
+       "summary": "Pedestrian.",
+       "auto": true
+      },
+      {
+       "name": "maxNodes",
+       "type": "int",
+       "mods": [],
+       "summary": "Max nodes.",
+       "auto": true
+      },
+      {
+       "name": "forcedTargetNode",
+       "type": "int",
+       "mods": [],
+       "summary": "Forced target node.",
+       "auto": true
+      },
+      {
+       "name": "distLimit",
+       "type": "float",
+       "mods": [],
+       "summary": "Dist limit.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CPathNode[] FindPath(CVector start, CVector target, bool pedestrian = true,             int maxNodes = 8, int forcedTargetNode = -1, float distLimit = CPathFind.DefaultDistanceLimit)",
+     "isStatic": true,
+     "summary": "Pedestrian or car route query over CPathFind::DoPathSearch (0x439070). Returns the route nodes in order (empty when no route exists). Validates the game thread, finite endpoints, maxNodes 1..64, distLimit &gt; 0 and the forced node range.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "FindPath",
+     "returns": "CPathNode[]",
+     "params": [
+      {
+       "name": "start",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Start.",
+       "auto": true
+      },
+      {
+       "name": "target",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Target.",
+       "auto": true
+      },
+      {
+       "name": "car",
+       "type": "Car",
+       "mods": [],
+       "summary": "Car.",
+       "auto": true
+      },
+      {
+       "name": "maxNodes",
+       "type": "int",
+       "mods": [],
+       "summary": "Max nodes.",
+       "auto": true
+      },
+      {
+       "name": "forcedTargetNode",
+       "type": "int",
+       "mods": [],
+       "summary": "Forced target node.",
+       "auto": true
+      },
+      {
+       "name": "distLimit",
+       "type": "float",
+       "mods": [],
+       "summary": "Dist limit.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CPathNode[] FindPath(CVector start, CVector target, Car car,             int maxNodes = 8, int forcedTargetNode = -1, float distLimit = CPathFind.DefaultDistanceLimit)",
+     "isStatic": true,
+     "summary": "Car route query over CPathFind::DoPathSearch with the vehicle bound to the search.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
      "kind": "property",
      "name": "ForcedWeather",
      "type": "Weather",
@@ -189004,6 +190244,93 @@
     },
     {
      "kind": "method",
+     "name": "AudioZoneAt",
+     "returns": "ZoneAudioInfo",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      }
+     ],
+     "sig": "public static ZoneAudioInfo AudioZoneAt(CVector position)",
+     "isStatic": true,
+     "summary": "Audio zone containing as a snapshot (invalid when there is no audio zone). Uses the same native audio-zone tables as .",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AudioZoneByIndex",
+     "returns": "CZone",
+     "params": [
+      {
+       "name": "index",
+       "type": "int",
+       "mods": [],
+       "summary": "Index.",
+       "auto": true
+      }
+     ],
+     "sig": "public static CZone AudioZoneByIndex(int index)",
+     "isStatic": true,
+     "summary": "Navigation zone stored at audio-zone slot , or null when out of range.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "property",
+     "name": "AudioZoneCount",
+     "type": "int",
+     "accessors": "get;",
+     "sig": "public static int AudioZoneCount { get; }",
+     "isStatic": true,
+     "summary": "Number of audio zones currently in the audio-zone table ( CTheZones::NumberOfAudioZones ).",
+     "valueDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AudioZoneIndexAt",
+     "returns": "int",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      }
+     ],
+     "sig": "public static int AudioZoneIndexAt(CVector position)",
+     "isStatic": true,
+     "summary": "Audio-zone table index containing ( CTheZones::FindAudioZoneIndex ), or -1 when the point is not inside an audio zone or outside the game. Validates the game thread and finite coordinates.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "AudioZoneNameAt",
+     "returns": "string",
+     "params": [
+      {
+       "name": "position",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Position.",
+       "auto": true
+      }
+     ],
+     "sig": "public static string AudioZoneNameAt(CVector position)",
+     "isStatic": true,
+     "summary": "Name of the audio zone at , or an empty string.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "GetRandomChar",
      "returns": "Ped",
      "params": [
@@ -189916,6 +191243,70 @@
    "size": null
   },
   {
+   "id": "ZoneAudioInfo",
+   "name": "ZoneAudioInfo",
+   "kind": "struct",
+   "mods": "readonly",
+   "ns": "GTABridge.Gameplay",
+   "base": null,
+   "summary": "Read-only snapshot of the navigation zone pointed to by the audio-zone table under a world position. It is a value, not a live pointer.",
+   "remarks": "",
+   "file": "GTABridge/Gameplay/Zone.cs",
+   "line": 73,
+   "members": [
+    {
+     "kind": "property",
+     "name": "IsValid",
+     "type": "bool",
+     "accessors": "get;",
+     "sig": "public bool IsValid { get; }",
+     "isStatic": false,
+     "summary": "Checks whether valid.",
+     "valueDoc": "",
+     "note": "",
+     "auto": true
+    },
+    {
+     "kind": "field",
+     "name": "Level",
+     "type": "eLevelName",
+     "init": null,
+     "sig": "public readonly eLevelName Level;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Island level of that navigation zone.",
+     "note": ""
+    },
+    {
+     "kind": "field",
+     "name": "Name",
+     "type": "string",
+     "init": null,
+     "sig": "public readonly string Name;",
+     "isStatic": false,
+     "isConst": false,
+     "isReadonly": true,
+     "summary": "Zone label of the navigation zone selected by the audio-zone table.",
+     "note": ""
+    },
+    {
+     "kind": "method",
+     "name": "ToString",
+     "returns": "string",
+     "params": [],
+     "sig": "public override string ToString()",
+     "isStatic": false,
+     "summary": "To string.",
+     "returnsDoc": "",
+     "note": "",
+     "auto": true
+    }
+   ],
+   "enumValues": [],
+   "size": null
+  },
+  {
    "id": "ZoneInfo",
    "name": "ZoneInfo",
    "kind": "struct",
@@ -190754,23 +192145,23 @@
  "lang": "en",
  "translation": {
   "types": {
-   "total": 480,
+   "total": 481,
    "hand": 0,
-   "translated": 435,
+   "translated": 436,
    "auto": 45,
    "missing": 0
   },
   "members": {
-   "total": 10207,
+   "total": 10261,
    "hand": 0,
-   "translated": 6811,
-   "auto": 3396,
+   "translated": 6876,
+   "auto": 3385,
    "missing": 0
   },
   "params": {
-   "total": 5760,
+   "total": 5866,
    "translated": 1549,
-   "auto": 4211,
+   "auto": 4317,
    "missing": 0
   },
   "returns": {

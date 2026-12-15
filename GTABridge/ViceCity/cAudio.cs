@@ -40,19 +40,112 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisBoolFn(IntPtr _this);
 
-        public void PlayFrontEndSound(ushort frontend, uint volume) => Memory.CallFunction<_ThisUShortUIntFn>(0x5F9960)((IntPtr)BaseAddress, frontend, volume);
-        public void PlayLoadedMissionAudio(byte slot) => Memory.CallFunction<_ThisByteVoidFn>(0x5F97B0)((IntPtr)BaseAddress, slot);
-        public void ClearMissionAudio(byte slot) => Memory.CallFunction<_ThisByteVoidFn>(0x5F9770)((IntPtr)BaseAddress, slot);
-        public void PreloadMissionAudio(byte slot, string missionAudio) => Memory.CallFunction<_ThisByteStrFn>(0x5F9820)((IntPtr)BaseAddress, slot, missionAudio);
-        public void PlayOneShot(int audioEntity, ushort shot, float volume) => Memory.CallFunction<_ThisIntUShortFloatFn>(0x5F9DA0)((IntPtr)BaseAddress, audioEntity, shot, volume);
-        public void SetRadioInCar(uint radio) => Memory.CallFunction<_ThisUIntVoidFn>(0x5F9730)((IntPtr)BaseAddress, radio);
-        public void PlayFrontEndTrack(uint track, sbyte flag) => Memory.CallFunction<_ThisUIntSByteFn>(0x5F9910)((IntPtr)BaseAddress, track, flag);
-        public void StopFrontEndTrack() => Memory.CallFunction<_ThisVoidFn>(0x5F98F0)((IntPtr)BaseAddress);
-        public bool IsMP3RadioChannelAvailable() => Memory.CallFunction<_ThisBoolFn>(0x5F9BB0)((IntPtr)BaseAddress);
-        public void SetEffectsFadeVol(byte volume) => Memory.CallFunction<_ThisByteVoidFn>(0x5F9CC0)((IntPtr)BaseAddress, volume);
-        public void SetMusicFadeVol(byte volume) => Memory.CallFunction<_ThisByteVoidFn>(0x5F9C90)((IntPtr)BaseAddress, volume);
-        public void SetEffectsMasterVolume(byte volume) => Memory.CallFunction<_ThisByteVoidFn>(0x5F9D50)((IntPtr)BaseAddress, volume);
-        public void SetMusicMasterVolume(byte volume) => Memory.CallFunction<_ThisByteVoidFn>(0x5F9D20)((IntPtr)BaseAddress, volume);
+        private bool IsUsable
+        {
+            get { return BaseAddress != 0 && Memory.IsViceCityImage(); }
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static byte ClampVolume(byte volume)
+        {
+            // The native volume functions clamp every value above 0x7F to 0x7F (0x5F9D50..).
+            return volume > 127 ? (byte)127 : volume;
+        }
+
+        /// <summary><c>cDMAudio::PlayFrontEndSound(ushort, uint)</c> - 0x5F9960.</summary>
+        public void PlayFrontEndSound(ushort frontend, uint volume)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisUShortUIntFn>(0x5F9960)((IntPtr)BaseAddress, frontend, volume);
+        }
+
+        /// <summary><c>cDMAudio::PlayLoadedMissionAudio(uchar)</c> - 0x5F97B0 (slot 0..1).</summary>
+        public void PlayLoadedMissionAudio(byte slot)
+        {
+            if (IsUsable && slot < 2)
+                Memory.CallFunction<_ThisByteVoidFn>(0x5F97B0)((IntPtr)BaseAddress, slot);
+        }
+
+        /// <summary><c>cDMAudio::ClearMissionAudio(uchar)</c> - 0x5F9770 (slot 0..1).</summary>
+        public void ClearMissionAudio(byte slot)
+        {
+            if (IsUsable && slot < 2)
+                Memory.CallFunction<_ThisByteVoidFn>(0x5F9770)((IntPtr)BaseAddress, slot);
+        }
+
+        /// <summary><c>cDMAudio::PreloadMissionAudio(uchar, char const*)</c> - 0x5F9820 (slot 0..1, non-empty name up to 15 chars).</summary>
+        public void PreloadMissionAudio(byte slot, string missionAudio)
+        {
+            if (!IsUsable || slot >= 2 || string.IsNullOrEmpty(missionAudio) || missionAudio.Length > 15)
+                return;
+            Memory.CallFunction<_ThisByteStrFn>(0x5F9820)((IntPtr)BaseAddress, slot, missionAudio);
+        }
+
+        /// <summary><c>cDMAudio::PlayOneShot(int, ushort, float)</c> - 0x5F9DA0 (finite volume).</summary>
+        public void PlayOneShot(int audioEntity, ushort shot, float volume)
+        {
+            if (IsUsable && IsFinite(volume))
+                Memory.CallFunction<_ThisIntUShortFloatFn>(0x5F9DA0)((IntPtr)BaseAddress, audioEntity, shot, volume);
+        }
+
+        /// <summary><c>cDMAudio::SetRadioInCar(uint)</c> - 0x5F9730.</summary>
+        public void SetRadioInCar(uint radio)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisUIntVoidFn>(0x5F9730)((IntPtr)BaseAddress, radio);
+        }
+
+        /// <summary><c>cDMAudio::PlayFrontEndTrack(uint, char)</c> - 0x5F9910.</summary>
+        public void PlayFrontEndTrack(uint track, sbyte flag)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisUIntSByteFn>(0x5F9910)((IntPtr)BaseAddress, track, flag);
+        }
+
+        /// <summary><c>cDMAudio::StopFrontEndTrack()</c> - 0x5F98F0.</summary>
+        public void StopFrontEndTrack()
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisVoidFn>(0x5F98F0)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>cDMAudio::IsMP3RadioChannelAvailable()</c> - 0x5F9BB0.</summary>
+        public bool IsMP3RadioChannelAvailable()
+        {
+            return IsUsable && Memory.CallFunction<_ThisBoolFn>(0x5F9BB0)((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>cDMAudio::SetEffectsFadeVol(uchar)</c> - 0x5F9CC0 (values above 127 clamp to 127).</summary>
+        public void SetEffectsFadeVol(byte volume)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisByteVoidFn>(0x5F9CC0)((IntPtr)BaseAddress, ClampVolume(volume));
+        }
+
+        /// <summary><c>cDMAudio::SetMusicFadeVol(uchar)</c> - 0x5F9C90 (values above 127 clamp to 127).</summary>
+        public void SetMusicFadeVol(byte volume)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisByteVoidFn>(0x5F9C90)((IntPtr)BaseAddress, ClampVolume(volume));
+        }
+
+        /// <summary><c>cDMAudio::SetEffectsMasterVolume(uchar)</c> - 0x5F9D50 (values above 127 clamp to 127).</summary>
+        public void SetEffectsMasterVolume(byte volume)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisByteVoidFn>(0x5F9D50)((IntPtr)BaseAddress, ClampVolume(volume));
+        }
+
+        /// <summary><c>cDMAudio::SetMusicMasterVolume(uchar)</c> - 0x5F9D20 (values above 127 clamp to 127).</summary>
+        public void SetMusicMasterVolume(byte volume)
+        {
+            if (IsUsable)
+                Memory.CallFunction<_ThisByteVoidFn>(0x5F9D20)((IntPtr)BaseAddress, ClampVolume(volume));
+        }
     }
 
     /// <summary>

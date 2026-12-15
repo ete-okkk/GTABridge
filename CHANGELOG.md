@@ -7,6 +7,22 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P2 E7 physics, attachments, pathfinding, audio zones and audio controls.** `Ped`, `Car` and
+  `MapObject` gain `ApplyForce`, `ApplyImpulse`, `ApplyTurnForce` and `ApplyTurnImpulse`
+  (native `ApplyMoveForce`/`ApplyTurnForce` and direct `MoveSpeed`/`TurnSpeed` deltas), plus
+  `TurnSpeed` and `MapObject.Velocity`; `Ped.AttachTo`/`Detach`/`IsAttached` use
+  `CPed.AttachPedToEntity`/`DettachPedFromEntity`/`AttachedTo` with `PositionAttachedPed`, and
+  `CPhysical` adds `PlacePhysicalRelativeToOtherPhysical`/`RemoveRefsToEntity`. `CPathFind`
+  wraps the native `DoPathSearch` with typed `CPathNode[]` results and
+  `PathTypeCar`/`PathTypePed`/`DefaultDistanceLimit`; `World.FindPath` adds pedestrian/car
+  overloads. `Zone` exposes audio-zone queries (`AudioZoneAt`, `AudioZoneNameAt`,
+  `AudioZoneIndexAt`, `AudioZoneByIndex`, `AudioZoneCount`, `ZoneAudioInfo`) over `CTheZones`.
+  `Audio` adds guarded `cDMAudio` controls (`SetEffectsMasterVolume`, `SetMusicMasterVolume`,
+  `SetEffectsFadeVolume`, `SetMusicFadeVolume`, `SetRadioInCar`, `PlayFrontEndTrack`,
+  `StopFrontEndTrack`, `IsMp3RadioAvailable`). Native delegates are lazily bound and guarded so
+  the new paths stay inert outside gta-vc.exe. `EasyLayerE7Tests` cover the surface and pure
+  guards; verified in game with `mimenu test p2-e7-physics-path-audio: PASS`
+  (`gtabridge-2026-12-15_171334.log`).
 - **P2 W7 wrappers.** `CCamera` adds the remaining control/query methods (look direction,
   first-person and spline queries, `TakeControl*`, fixed-mode/zoom/transition/interpolation,
   cutscene/motion-blur and `TryToStartNewCamMode`); `CAnimManager` wraps the VC block lifecycle

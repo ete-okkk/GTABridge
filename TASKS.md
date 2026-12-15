@@ -53,13 +53,21 @@
   math, animation blocks/groups/hierarchy (`PED`, `abseil`), radar blip save/load/unique index,
   texture dictionary load/save/add/destroy, clump frame lookup (`chassis_dummy`), pad/weapon
   helpers and camera queries.
+- **P2 E7 closed (2026-12-15): physics, attachments, pathfinding, audio zones and audio
+  controls implemented and verified in game.** `mimenu test p2-e7-physics-path-audio: PASS`
+  (`gtabridge-2026-12-15_171334.log`): `ApplyForce`/`ApplyImpulse`/`ApplyTurnForce`/
+  `ApplyTurnImpulse` on `Car`, `Ped` and `MapObject`, `Ped.AttachTo`/`Detach` with
+  `CPed.AttachedTo` and `PositionAttachedPed`, `World.FindPath` returning 2 pedestrian and 3 car
+  nodes through `CPathFind.DoPathSearch`, `Zone` audio queries (`count=12`, `BEACH2`/`LEVEL_BEACH`)
+  and `Audio`/`cDMAudio` volume, radio, front-end track and MP3 checks.
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
   `11.2-camera-fov-aim`, `11.3-save-title`, `11.4-combat`, `11.5-driveby-turret`,
   `p1-w1-ped`, `p1-w2-vehicles`, `p1-w3-player`, `p1-w4-hud`, `p1-w5-scripts`,
   `p1-w6-physics`, `p1-e1-raycast`, `p1-e2-weapon-info`, `p1-e3-markers`,
-  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`, `p2-w7-wrappers`,
+  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`, `p2-e7-physics-path-audio`,
+  `p2-w7-wrappers`,
   `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission`
   and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
@@ -244,11 +252,24 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `CWeapon.MakePedsJumpAtShot`/`BlowUpExplosiveThings`/`CheckForShootingVehicleOccupant`.
       `WrapperW7Tests` cover the reflection surface, pure math and guards; native delegates are
       lazily bound and wrappers stay inert outside gta-vc.exe.
-- [ ] **E7. Physics, attachments, pathfinding, audio zones and audio control.** Once W6 exists,
-      expose forces/impulses on `Ped`/`Car`/`MapObject`; add generic entity attachment/detachment
-      where the native supports it; wrap `CPathFind.DoPathSearch` for route queries; expose
-      `Zone` audio-zone queries over the existing `CTheZones` audio helpers; expose useful
-      `cDMAudio` volume/radio/front-end-track methods not covered by SCM opcodes, with guards.
+- [x] **E7. Physics, attachments, pathfinding, audio zones and audio control.** *(Closed
+      2026-12-15: `mimenu test p2-e7-physics-path-audio: PASS` in
+      `gtabridge-2026-12-15_171334.log`.)* `EntityPhysics.cs` adds `ApplyForce` (native
+      `CPhysical.ApplyMoveForce`), `ApplyImpulse` (direct `MoveSpeed` delta), `ApplyTurnForce`
+      (native `CPhysical.ApplyTurnForce`) and `ApplyTurnImpulse` (direct `TurnSpeed` delta) on
+      `Ped`, `Car` and `MapObject`, plus `TurnSpeed` and `MapObject.Velocity`; `Ped.AttachTo`/
+      `Detach`/`IsAttached` wrap `CPed.AttachPedToEntity`/`DettachPedFromEntity`/`AttachedTo`
+      with `PositionAttachedPed` refresh, and `CPhysical` exposes
+      `PlacePhysicalRelativeToOtherPhysical`/`RemoveRefsToEntity`. `CPathFind.DoPathSearch`
+      wraps the native `CPathFind::DoPathSearch` with a typed `CPathNode[]` result and
+      `PathTypeCar`/`PathTypePed`/`DefaultDistanceLimit`, and `World.FindPath` exposes typed
+      vector/pedestrian/car overloads. `Zone` adds `AudioZoneAt`/`AudioZoneNameAt`/
+      `AudioZoneIndexAt`/`AudioZoneByIndex`/`AudioZoneCount` over the `CTheZones` helpers with
+      `ZoneAudioInfo`. `Audio` exposes `SetEffectsMasterVolume`/`SetMusicMasterVolume`/
+      `SetEffectsFadeVolume`/`SetMusicFadeVolume`/`SetRadioInCar`/`PlayFrontEndTrack`/
+      `StopFrontEndTrack`/`IsMp3RadioAvailable` over guarded `cDMAudio` wrappers (game-image
+      and range/string validation). `EasyLayerE7Tests` cover the public surface and pure guards;
+      all native delegates are lazily bound and inert outside `gta-vc.exe`.
 - [ ] **D1. Documentation and consistency cleanup.** Reconcile `Player.MaxHealth`/`MaxArmour`
       docs with generated `IncreaseMaxHealth` (0x055E)/`IncreaseMaxArmor` (0x055F) and the
       `CPlayerInfo` setters; fix `docs/comandos-gameplay.md` (`IncreaseMaxArmour` spelling and

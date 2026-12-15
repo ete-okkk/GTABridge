@@ -196,5 +196,78 @@ namespace GTABridge.Gameplay
             ScriptCall.Call(ScriptCommands.POLICE_RADIO_MESSAGE,
                 position.X, position.Y, position.Z);
         }
+
+        // --- Audio manager (cDMAudio) controls not covered by SCM opcodes ---
+
+        private static void EnsureAudioManager(string operation)
+        {
+            GameplayRuntime.EnsureGameThread();
+            if (!GameplayRuntime.IsAttached || !Memory.IsViceCityImage())
+            {
+                throw new GameplayException(
+                    operation + ": no game is attached, so there is no audio manager.\n" +
+                    "        Call it from a plugin (OnTick/OnDraw) or from a GTABridge.Gameplay " +
+                    "Script.");
+            }
+        }
+
+        /// <summary>Sets the master sound-effects volume (0..127; higher values clamp in the native).</summary>
+        public static void SetEffectsMasterVolume(byte volume)
+        {
+            EnsureAudioManager("Audio.SetEffectsMasterVolume");
+            cDMAudio.DMAudio.SetEffectsMasterVolume(volume);
+        }
+
+        /// <summary>Sets the master music volume (0..127; higher values clamp in the native).</summary>
+        public static void SetMusicMasterVolume(byte volume)
+        {
+            EnsureAudioManager("Audio.SetMusicMasterVolume");
+            cDMAudio.DMAudio.SetMusicMasterVolume(volume);
+        }
+
+        /// <summary>Sets the sound-effects fade volume (0..127; higher values clamp in the native).</summary>
+        public static void SetEffectsFadeVolume(byte volume)
+        {
+            EnsureAudioManager("Audio.SetEffectsFadeVolume");
+            cDMAudio.DMAudio.SetEffectsFadeVol(volume);
+        }
+
+        /// <summary>Sets the music fade volume (0..127; higher values clamp in the native).</summary>
+        public static void SetMusicFadeVolume(byte volume)
+        {
+            EnsureAudioManager("Audio.SetMusicFadeVolume");
+            cDMAudio.DMAudio.SetMusicFadeVol(volume);
+        }
+
+        /// <summary>
+        /// Sets the radio station in the player's car through <c>cDMAudio::SetRadioInCar</c>
+        /// (0x5F9730), the audio-manager path used when the radio list changes station.
+        /// </summary>
+        public static void SetRadioInCar(uint radio)
+        {
+            EnsureAudioManager("Audio.SetRadioInCar");
+            cDMAudio.DMAudio.SetRadioInCar(radio);
+        }
+
+        /// <summary>Plays a front-end music track through <c>cDMAudio::PlayFrontEndTrack</c> (0x5F9910).</summary>
+        public static void PlayFrontEndTrack(uint track, sbyte flag = 0)
+        {
+            EnsureAudioManager("Audio.PlayFrontEndTrack");
+            cDMAudio.DMAudio.PlayFrontEndTrack(track, flag);
+        }
+
+        /// <summary>Stops the front-end music track through <c>cDMAudio::StopFrontEndTrack</c> (0x5F98F0).</summary>
+        public static void StopFrontEndTrack()
+        {
+            EnsureAudioManager("Audio.StopFrontEndTrack");
+            cDMAudio.DMAudio.StopFrontEndTrack();
+        }
+
+        /// <summary>True when the audio manager reports an available MP3 radio channel (<c>cDMAudio::IsMP3RadioChannelAvailable</c>, 0x5F9BB0).</summary>
+        public static bool IsMp3RadioAvailable()
+        {
+            EnsureAudioManager("Audio.IsMp3RadioAvailable");
+            return cDMAudio.DMAudio.IsMP3RadioChannelAvailable();
+        }
     }
 }

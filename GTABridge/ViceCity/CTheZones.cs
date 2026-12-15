@@ -183,13 +183,27 @@ namespace GTABridge.ViceCity
         /// <c>AudioZoneArray</c>, or -1. The zone is resolved with <see cref="GetAudioZoneByIndex"/>.
         /// </summary>
         public static short FindAudioZoneIndex(ref CVector point)
-            => Memory.CallFunction<_FindAudioZone>(0x4DC370)(ref point);
+        {
+            if (!Memory.IsViceCityImage())
+                return -1;
+            return Memory.CallFunction<_FindAudioZone>(0x4DC370)(ref point);
+        }
 
-        /// <summary>Navigation zone pointed to by <c>AudioZoneArray[i]</c> (index -1 → <c>null</c>).</summary>
+        /// <summary>Navigation zone pointed to by <c>AudioZoneArray[i]</c> (out of range or -1 results in null).</summary>
         public static CZone GetAudioZoneByIndex(int i)
         {
+            if (i < 0 || i >= 256 || !Memory.IsViceCityImage())
+                return null;
+            short audioZones = Memory.ReadInt16(NumberOfAudioZonesAddr);
+            if (audioZones > 0 && i >= audioZones)
+                return null;
+            if (!Memory.IsReadable(AudioZoneArrayAddress + i * 2, 2))
+                return null;
             short navigationIndex = Memory.ReadInt16(AudioZoneArrayAddress + i * 2);
-            return navigationIndex < 0 ? null : GetNavigationZoneByIndex(navigationIndex);
+            short navZones = Memory.ReadInt16(TotalNumberOfNavigationZonesAddr);
+            if (navigationIndex < 0 || (navZones > 0 && navigationIndex >= navZones))
+                return null;
+            return GetNavigationZoneByIndex(navigationIndex);
         }
 
         /// <summary>Audio zone containing the point, or <c>null</c>.</summary>

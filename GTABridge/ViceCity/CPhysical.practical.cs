@@ -62,32 +62,6 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _PhysThisEntityRefColVoid(IntPtr _this, IntPtr entity, ref CColPoint colPoint);
 
-        private static readonly _PhysThisVoid _ApplyTurnSpeed =
-            Memory.CallFunction<_PhysThisVoid>(ApplyTurnSpeedAddr);
-        private static readonly _PhysThisBool _CheckCollision =
-            Memory.CallFunction<_PhysThisBool>(CheckCollisionAddr);
-        private static readonly _PhysThisEntityBool _GetHasCollidedWith =
-            Memory.CallFunction<_PhysThisEntityBool>(GetHasCollidedWithAddr);
-        private static readonly _PhysThisEntityVoid _AddCollisionRecord =
-            Memory.CallFunction<_PhysThisEntityVoid>(AddCollisionRecordAddr);
-        private static readonly _PhysThisFloatRefColBool _ApplyFriction =
-            Memory.CallFunction<_PhysThisFloatRefColBool>(ApplyFrictionAddr);
-        private static readonly _PhysThisPhysFloatRefColBool _ApplyFrictionPhysical =
-            Memory.CallFunction<_PhysThisPhysFloatRefColBool>(ApplyFrictionPhysicalAddr);
-        private static readonly _PhysThisVoid _ApplyAirResistance =
-            Memory.CallFunction<_PhysThisVoid>(ApplyAirResistanceAddr);
-        private static readonly _PhysThisVoid _ApplyMoveSpeed =
-            Memory.CallFunction<_PhysThisVoid>(ApplyMoveSpeedAddr);
-        private static readonly _PhysThisSixFloats _ApplyTurnForce =
-            Memory.CallFunction<_PhysThisSixFloats>(ApplyTurnForceAddr);
-        private static readonly _PhysThisThreeFloats _ApplyMoveForce =
-            Memory.CallFunction<_PhysThisThreeFloats>(ApplyMoveForceAddr);
-        private static readonly _PhysThisVoid _RemoveFromMovingList =
-            Memory.CallFunction<_PhysThisVoid>(RemoveFromMovingListAddr);
-        private static readonly _PhysThisVoid _AddToMovingList =
-            Memory.CallFunction<_PhysThisVoid>(AddToMovingListAddr);
-        private static readonly _PhysThisVoid _RemoveAndAdd =
-            Memory.CallFunction<_PhysThisVoid>(RemoveAndAddAddr);
 
         private static bool IsFinite(float value)
         {
@@ -99,7 +73,7 @@ namespace GTABridge.ViceCity
         {
             if (!IsValid || !IsFinite(x) || !IsFinite(y) || !IsFinite(z))
                 return;
-            _ApplyMoveForce((IntPtr)BaseAddress, x, y, z);
+            Memory.CallFunction<_PhysThisThreeFloats>(ApplyMoveForceAddr)((IntPtr)BaseAddress, x, y, z);
         }
 
         /// <summary><c>CPhysical::ApplyMoveForce</c> overload taking a vector.</summary>
@@ -114,25 +88,25 @@ namespace GTABridge.ViceCity
             if (!IsValid || !IsFinite(arg0) || !IsFinite(arg1) || !IsFinite(arg2) ||
                 !IsFinite(arg3) || !IsFinite(arg4) || !IsFinite(arg5))
                 return;
-            _ApplyTurnForce((IntPtr)BaseAddress, arg0, arg1, arg2, arg3, arg4, arg5);
+            Memory.CallFunction<_PhysThisSixFloats>(ApplyTurnForceAddr)((IntPtr)BaseAddress, arg0, arg1, arg2, arg3, arg4, arg5);
         }
 
         /// <summary><c>CPhysical::ApplyMoveSpeed</c> (0x4BAC70).</summary>
         public void ApplyMoveSpeed()
         {
-            if (IsValid) _ApplyMoveSpeed((IntPtr)BaseAddress);
+            if (IsValid) Memory.CallFunction<_PhysThisVoid>(ApplyMoveSpeedAddr)((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CPhysical::ApplyTurnSpeed</c> (0x4B8EC0).</summary>
         public void ApplyTurnSpeed()
         {
-            if (IsValid) _ApplyTurnSpeed((IntPtr)BaseAddress);
+            if (IsValid) Memory.CallFunction<_PhysThisVoid>(ApplyTurnSpeedAddr)((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CPhysical::ApplyAirResistance</c> (0x4BAB00).</summary>
         public void ApplyAirResistance()
         {
-            if (IsValid) _ApplyAirResistance((IntPtr)BaseAddress);
+            if (IsValid) Memory.CallFunction<_PhysThisVoid>(ApplyAirResistanceAddr)((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CPhysical::ApplyFriction(float, CColPoint&amp;)</c> (0x4B5200).</summary>
@@ -140,7 +114,7 @@ namespace GTABridge.ViceCity
         {
             if (!IsValid || !IsFinite(arg0))
                 return false;
-            return _ApplyFriction((IntPtr)BaseAddress, arg0, ref colPoint);
+            return Memory.CallFunction<_PhysThisFloatRefColBool>(ApplyFrictionAddr)((IntPtr)BaseAddress, arg0, ref colPoint);
         }
 
         /// <summary><c>CPhysical::ApplyFriction(CPhysical*, float, CColPoint&amp;)</c> (0x4B39F0).</summary>
@@ -148,13 +122,13 @@ namespace GTABridge.ViceCity
         {
             if (!IsValid || phys == null || !phys.IsValid || !IsFinite(arg1))
                 return false;
-            return _ApplyFrictionPhysical((IntPtr)BaseAddress, (IntPtr)phys.BaseAddress, arg1, ref colPoint);
+            return Memory.CallFunction<_PhysThisPhysFloatRefColBool>(ApplyFrictionPhysicalAddr)((IntPtr)BaseAddress, (IntPtr)phys.BaseAddress, arg1, ref colPoint);
         }
 
         /// <summary><c>CPhysical::CheckCollision</c> (0x4B9450).</summary>
         public bool CheckCollision()
         {
-            return IsValid && _CheckCollision((IntPtr)BaseAddress);
+            return IsValid && Memory.CallFunction<_PhysThisBool>(CheckCollisionAddr)((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CPhysical::GetHasCollidedWith</c> (0x4B9010).</summary>
@@ -162,7 +136,7 @@ namespace GTABridge.ViceCity
         {
             if (!IsValid || entity == null || !entity.IsValid)
                 return false;
-            return _GetHasCollidedWith((IntPtr)BaseAddress, (IntPtr)entity.BaseAddress);
+            return Memory.CallFunction<_PhysThisEntityBool>(GetHasCollidedWithAddr)((IntPtr)BaseAddress, (IntPtr)entity.BaseAddress);
         }
 
         /// <summary><c>CPhysical::AddCollisionRecord</c> (0x4B9050).</summary>
@@ -170,25 +144,54 @@ namespace GTABridge.ViceCity
         {
             if (!IsValid || entity == null || !entity.IsValid)
                 return;
-            _AddCollisionRecord((IntPtr)BaseAddress, (IntPtr)entity.BaseAddress);
+            Memory.CallFunction<_PhysThisEntityVoid>(AddCollisionRecordAddr)((IntPtr)BaseAddress, (IntPtr)entity.BaseAddress);
         }
 
         /// <summary><c>CPhysical::AddToMovingList</c> (0x4BAE90).</summary>
         public void AddToMovingList()
         {
-            if (IsValid) _AddToMovingList((IntPtr)BaseAddress);
+            if (IsValid) Memory.CallFunction<_PhysThisVoid>(AddToMovingListAddr)((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CPhysical::RemoveFromMovingList</c> (0x4BAE30).</summary>
         public void RemoveFromMovingList()
         {
-            if (IsValid) _RemoveFromMovingList((IntPtr)BaseAddress);
+            if (IsValid) Memory.CallFunction<_PhysThisVoid>(RemoveFromMovingListAddr)((IntPtr)BaseAddress);
         }
 
         /// <summary><c>CPhysical::RemoveAndAdd</c> (0x4BAEE0).</summary>
         public void RemoveAndAdd()
         {
-            if (IsValid) _RemoveAndAdd((IntPtr)BaseAddress);
+            if (IsValid) Memory.CallFunction<_PhysThisVoid>(RemoveAndAddAddr)((IntPtr)BaseAddress);
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _PhysPlaceRelativeFn(IntPtr phys1, IntPtr phys2, CVector offset);
+
+        /// <summary>
+        /// <c>CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical*, CPhysical*, CVector)</c>
+        /// (0x4AF100, cdecl static): positions <paramref name="phys1"/> at
+        /// <paramref name="offset"/> relative to <paramref name="phys2"/>. Rejects null/invalid
+        /// physicals and non-finite offsets.
+        /// </summary>
+        public static void PlacePhysicalRelativeToOtherPhysical(CPhysical phys1, CPhysical phys2, CVector offset)
+        {
+            if (phys1 == null || phys2 == null || !phys1.IsValid || !phys2.IsValid ||
+                !IsFinite(offset.X) || !IsFinite(offset.Y) || !IsFinite(offset.Z))
+                return;
+            Memory.CallFunction<_PhysPlaceRelativeFn>(0x4AF100)(
+                (IntPtr)phys1.BaseAddress, (IntPtr)phys2.BaseAddress, offset);
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _PhysThisEntityPtrVoid(IntPtr _this, IntPtr entity);
+
+        /// <summary><c>CPhysical::RemoveRefsToEntity(CEntity*)</c> (0x4AF1D0).</summary>
+        public void RemoveRefsToEntity(CEntity entity)
+        {
+            if (!IsValid || entity == null || !entity.IsValid)
+                return;
+            Memory.CallFunction<_PhysThisEntityPtrVoid>(0x4AF1D0)((IntPtr)BaseAddress, (IntPtr)entity.BaseAddress);
         }
 
         /// <summary>
