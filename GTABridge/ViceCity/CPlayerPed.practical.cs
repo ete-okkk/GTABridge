@@ -28,9 +28,11 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _PedProcessWeaponFn(IntPtr _this, IntPtr pad);
 
+        // The VC 1.0 EN function pops 4 bytes (ret 4): a single integer argument. The
+        // plugin-sdk header lists a second bool parameter, but the binary never reads it and
+        // does not reserve a stack slot for it (passing it would unbalance the stack).
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
-        private delegate void _PedMakeTargettableFn(IntPtr _this, int arg0,
-            [MarshalAs(UnmanagedType.U1)] bool arg1);
+        private delegate void _PedMakeTargettableFn(IntPtr _this, int objectHandle);
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         [return: MarshalAs(UnmanagedType.U1)]
@@ -100,11 +102,16 @@ namespace GTABridge.ViceCity
             _ProcessPlayerWeapon((IntPtr)BaseAddress, (IntPtr)pad.BaseAddress);
         }
 
-        /// <summary><c>CPlayerPed::MakeObjectTargettable</c> (0x531FD0).</summary>
-        public void MakeObjectTargettable(int index, bool targettable)
+        /// <summary>
+        /// <c>CPlayerPed::MakeObjectTargettable</c> (0x531FD0): stores a targettable object
+        /// pool handle in the first free slot of <c>m_nTargettableObjects</c>. The native takes
+        /// one integer argument (verified: every return is <c>ret 4</c>) and validates it
+        /// against the object pool (<c>CPools.ObjectPool.GetRef</c>).
+        /// </summary>
+        public void MakeObjectTargettable(int objectHandle)
         {
             if (IsValid)
-                _MakeObjectTargettable((IntPtr)BaseAddress, index, targettable);
+                _MakeObjectTargettable((IntPtr)BaseAddress, objectHandle);
         }
 
         /// <summary><c>CPlayerPed::KeepAreaAroundPlayerClear</c> (0x531D60).</summary>

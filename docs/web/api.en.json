@@ -54947,23 +54947,16 @@
      "returns": "void",
      "params": [
       {
-       "name": "index",
+       "name": "objectHandle",
        "type": "int",
        "mods": [],
-       "summary": "Index.",
-       "auto": true
-      },
-      {
-       "name": "targettable",
-       "type": "bool",
-       "mods": [],
-       "summary": "Targettable.",
+       "summary": "Object handle.",
        "auto": true
       }
      ],
-     "sig": "public void MakeObjectTargettable(int index, bool targettable)",
+     "sig": "public void MakeObjectTargettable(int objectHandle)",
      "isStatic": false,
-     "summary": "CPlayerPed::MakeObjectTargettable (0x531FD0).",
+     "summary": "CPlayerPed::MakeObjectTargettable (0x531FD0): stores a targettable object pool handle in the first free slot of m_nTargettableObjects . The native takes one integer argument (verified: every return is ret 4 ) and validates it against the object pool ( CPools.ObjectPool.GetRef ).",
      "returnsDoc": "",
      "note": ""
     },
@@ -188459,9 +188452,9 @@
    "missing": 0
   },
   "params": {
-   "total": 5613,
+   "total": 5612,
    "translated": 1549,
-   "auto": 4064,
+   "auto": 4063,
    "missing": 0
   },
   "returns": {

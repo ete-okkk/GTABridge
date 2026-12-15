@@ -75,7 +75,10 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `ReactivatePlayerPed`/`DeactivatePlayerPed`, `GetPlayerInfoForThisPlayerPed`,
   `ProcessPlayerWeapon`, `MakeObjectTargettable`, `KeepAreaAroundPlayerClear`,
   `DoStuffToGoOnFire`, `FindWeaponLockOnTarget` and `EvaluateTarget`, with validated pointers,
-  player indices and finite arguments. `PlayerWrapperTests` and the prologue checks cover it.
+  player indices and finite arguments. `MakeObjectTargettable` takes the single object-handle
+  argument verified in the binary (`ret 4`); the plugin-sdk header's second bool does not exist
+  in VC 1.0 EN and passing it would unbalance the stack. `PlayerWrapperTests` and the prologue
+  checks cover it.
 - **P1 W2 `CVehicle`, `CAutomobile` and subtype wrapper methods.** `CVehicle` adds virtual
   dispatchers for `GetComponentWorldPosition`, `IsComponentPresent`, `SetComponentRotation`,
   `OpenDoor`, `IsDoorReady`/`IsDoorFullyOpen`/`IsDoorClosed`/`IsDoorMissing`, `IsOpenTopCar`,
