@@ -194,6 +194,13 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **Ambient police and emergency spawns turned into `male01` civilians.** The `Population`
+  `AddPed` detour converted every `Cop`/`Emergency`/`Fireman` ambient spawn into `CivMale`, but
+  the engine's second `AddPed` argument for `Cop` is a cop subtype (0..5), not a ped model index:
+  subtype 0 hit the model-0 fallback and became model 7 (`male01`), and subtypes 1..5 became
+  unrelated models. Legitimate special spawns are now left untouched; they are only reinterpreted
+  as civilians when `ForcedType`/`ModelOverride` is active or the engine-forced special argument
+  is invalid (subtype > 5 or an unloaded medic/fireman model).
 - **A handle from before a save load could control the reloaded entity.** `Ped.Exists`/`Car.Exists`
   compared the raw pointer with the pool slot, but loading a save destroys and recreates the
   entities: the engine can reuse the same slot and address, so the old handle silently pointed at a

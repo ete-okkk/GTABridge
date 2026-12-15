@@ -970,42 +970,81 @@ namespace GTABridge.Gameplay
 
             if (_insideAmbientSpawn)
             {
-                // AddPed builds CCopPed from a cop subtype and the Emergency/Fireman
-                // constructors switch to model 5/6; with a zone model both paths crash (the
-                // engine's own FORCE_RANDOM_PED_TYPE has the same problem). Keep them as a
-                // civilian ped with the model the zone picked.
-                if (type == PedType.Cop || type == PedType.Emergency || type == PedType.Fireman)
-                    type = PedType.CivMale;
+                bool specialCtor = type == PedType.Cop || type == PedType.Emergency ||
+                    type == PedType.Fireman;
+                bool hasForced = _customForcedType && IsForceablePedType((PedType)_forcedType);
+                bool hasModelOverride = _customModelOverride && _modelOverride.IsValid &&
+                    Streaming.HasModelLoaded(_modelOverride);
 
-                if (_customForcedType && IsForceablePedType((PedType)_forcedType))
-                    type = (PedType)_forcedType;
-
-                if (_customModelOverride && _modelOverride.IsValid &&
-                    Streaming.HasModelLoaded(_modelOverride))
+                if (specialCtor && !hasForced && !hasModelOverride)
                 {
-                    modelIndex = (uint)_modelOverride.Id;
+                    // CPopulation::AddPed passes a cop subtype (0..5) instead of a ped model
+                    // index for Cop, and the Emergency/Fireman constructors pick model 5/6
+                    // themselves. Those are the engine's normal police/medic/fireman spawns,
+                    // so keep them untouched. Only an engine-forced special type (a zone model
+                    // in the second argument, e.g. FORCE_RANDOM_PED_TYPE) is invalid and would
+                    // crash the constructor; turn that one into a civilian ped.
+                    bool validSpecial;
+                    if (type == PedType.Cop)
+                    {
+                        validSpecial = modelIndex <= 5u;
+                    }
+                    else
+                    {
+                        int requiredModel = type == PedType.Emergency ? 5 : 6;
+                        validSpecial = Streaming.HasModelLoaded(Model.FromId(requiredModel));
+                    }
+
+                    if (!validSpecial)
+                    {
+                        type = PedType.CivMale;
+                        if (modelIndex == 0u)
+                            ReplaceZeroModel(ref modelIndex);
+                    }
                 }
                 else
                 {
-                    int typeModel = NextLoadedTypeModel();
-                    if (typeModel >= 0)
+                    if (hasForced)
                     {
-                        modelIndex = (uint)typeModel;
-                        Diagnostics.Once("Gameplay.Population.TypeSkin." + type, LogLevel.Info,
-                            "Population: ambient spawns with ForcedType " + type +
-                            " use the model " + typeModel + " from data/default.ide.");
+                        type = (PedType)_forcedType;
                     }
-                    else if (modelIndex == 0u)
+                    else if (specialCtor)
                     {
-                        // The zone group table can hand out 0 (PLAYER1): spawning it would
-                        // create a clone of the player. Swap it for a loaded civilian model.
-                        int fallback = LoadedFallbackModel();
-                        if (fallback >= 0)
+                        // ModelOverride cannot be applied to CCopPed/CEmergencyPed (they choose
+                        // their own skin): use the normal CPed constructor for that spawn.
+                        type = PedType.CivMale;
+                    }
+
+                    if (hasModelOverride)
+                    {
+                        modelIndex = (uint)_modelOverride.Id;
+                    }
+                    else
+                    {
+                        int typeModel = NextLoadedTypeModel();
+                        if (typeModel >= 0)
                         {
-                            modelIndex = (uint)fallback;
-                            Diagnostics.Once("Gameplay.Population.ModelZero", LogLevel.Warn,
-                                "Population: the spawner handed out model 0 (PLAYER1); using " +
-                                "model " + fallback + " instead to avoid a clone of the player.");
+                            modelIndex = (uint)typeModel;
+                            Diagnostics.Once("Gameplay.Population.TypeSkin." + type, LogLevel.Info,
+                                "Population: ambient spawns with ForcedType " + type +
+                                " use the model " + typeModel + " from data/default.ide.");
+                        }
+                        else if (specialCtor)
+                        {
+                            // The slot held a cop subtype (or a forced-type model slot), not a
+                            // model index for the civilian ctor: swap it for a loaded model.
+                            int fallback = LoadedFallbackModel();
+                            if (fallback >= 0)
+                            {
+                                modelIndex = (uint)fallback;
+                                Diagnostics.Once("Gameplay.Population.SpecialModel",
+                                    LogLevel.Info, "Population: converted special ambient " +
+                                    "spawn uses model " + fallback + ".");
+                            }
+                        }
+                        else if (modelIndex == 0u)
+                        {
+                            ReplaceZeroModel(ref modelIndex);
                         }
                     }
                 }
@@ -1106,6 +1145,21 @@ namespace GTABridge.Gameplay
             if (posn != IntPtr.Zero && Memory.IsReadable(posn, 12))
                 return Memory.ReadVector(posn.ToInt32());
             return default(CVector);
+        }
+
+        /// <summary>
+        /// Replaces model 0 (PLAYER1, the player's skin) with a loaded civilian fallback so the
+        /// zone group table cannot spawn a clone of the player.
+        /// </summary>
+        private static void ReplaceZeroModel(ref uint modelIndex)
+        {
+            int fallback = LoadedFallbackModel();
+            if (fallback < 0)
+                return;
+            modelIndex = (uint)fallback;
+            Diagnostics.Once("Gameplay.Population.ModelZero", LogLevel.Warn,
+                "Population: the spawner handed out model 0 (PLAYER1); using " +
+                "model " + fallback + " instead to avoid a clone of the player.");
         }
 
         private static int LoadedFallbackModel()

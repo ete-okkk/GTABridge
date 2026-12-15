@@ -40,10 +40,20 @@
   8/8 guards, recycled handles) and `mimenu test 10.8-staleness-save: PASS`
   (`gtabridge-2026-12-14_105222.log`: ped/car/object/pickup/Entity rejected after `RestartGame`).
   **Phase 10 is closed.**
+- **P1 closed (2026-12-15): W1-W6 and E1-E6 implemented and verified in game.** The twelve
+  `mimenu test p1-*` tests passed: `p1-w1-ped`, `p1-w3-player`, `p1-w4-hud`, `p1-w6-physics`,
+  `p1-e2-weapon-info`, `p1-e4-save-slots` and `p1-e5-model` (`gtabridge-2026-12-15_151625.log`);
+  `p1-w2-vehicles`, `p1-e1-raycast` and `p1-e6-hud-text` (`gtabridge-2026-12-15_155000.log`);
+  `p1-w5-scripts` (`gtabridge-2026-12-15_155638.log`); `p1-e3-markers`
+  (`gtabridge-2026-12-15_160437.log`). `%APPDATA%\GTABridge\mimenu-tests.txt` records all of
+  them. The fixed `Population` `AddPed` detour no longer turns ambient cops into `male01`.
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
   `11.2-camera-fov-aim`, `11.3-save-title`, `11.4-combat`, `11.5-driveby-turret`,
+  `p1-w1-ped`, `p1-w2-vehicles`, `p1-w3-player`, `p1-w4-hud`, `p1-w5-scripts`,
+  `p1-w6-physics`, `p1-e1-raycast`, `p1-e2-weapon-info`, `p1-e3-markers`,
+  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`,
   `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission`
   and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
@@ -102,8 +112,7 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
 
 ### P1 - wrapper (`GTABridge.ViceCity` / `Generated`)
 
-- [ ] **W1. `CPed` practical methods.** *(Implementation and pure/prologue tests done
-      2026-12-15; pending in-game `mimenu` PASS.)* The wrapper currently exposes only a handful of methods
+- [x] **W1. `CPed` practical methods.** *(Closed 2026-12-15: `mimenu test p1-w1-ped: PASS`.)* The wrapper currently exposes only a handful of methods
       (`FindPlayerPed`, `AnswerMobile`, `RemoveWeaponModel`, `PlayAnimation`, `GetWeapon`,
       vehicle/animation helpers) while `CPed.h` declares 220. Add the mission/mod-facing subset,
       with validated pointers and `this` calls: state/task methods (`SetPedState`,
@@ -116,8 +125,7 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `IsPedShootable`, `IsGangMember`, `GetNearestDoor`). Also replace the raw `bfFlagsA..M`
       bytes and `pNextPathNode`/`pLastPathNode` placeholder fields with typed bit/pointer
       properties where verified; keep the raw accessors for compatibility if needed.
-- [ ] **W2. `CVehicle` and `CAutomobile` methods.** *(Implementation and pure/prologue tests done
-      2026-12-15; pending in-game `mimenu` PASS.)* `CVehicle` has 64 of 68 header methods
+- [x] **W2. `CVehicle` and `CAutomobile` methods.** *(Closed 2026-12-15: `mimenu test p1-w2-vehicles: PASS`.)* `CVehicle` has 64 of 68 header methods
       missing; add `BlowUpCar`, `BurstTyre`, `IsUpsideDown`, `IsOnItsSide`, `IsDoorClosed`/
       `IsDoorFullyOpen`/`IsDoorMissing`, `IsOpenTopCar`, `CanPedEnterCar`/`CanPedExitCar`,
       `GetHeightAboveRoad`, `OpenDoor`, `PlayCarHorn`, `ExtinguishCarFire`, `InflictDamage`,
@@ -128,8 +136,7 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `PlaceOnRoadProperly`. Also cover the subtype methods (`CBike`, `CBoat`, `CHeli`, `CPlane`,
       `CTrain`) at least for `Fix`, `KnockOffRider`, `AddWakePoint`, `SendDownSwat`, `LoadPath`,
       `AddPassenger`.
-- [ ] **W3. `CPlayerInfo` and `CPlayerPed` methods and fields.** *(Implementation and pure/prologue
-      tests done 2026-12-15; pending in-game `mimenu` PASS.)* Add `KillPlayer`,
+- [x] **W3. `CPlayerInfo` and `CPlayerPed` methods and fields.** *(Closed 2026-12-15: `mimenu test p1-w3-player: PASS`.)* Add `KillPlayer`,
       `ArrestPlayer`, `MakePlayerSafe`, `CancelPlayerEnteringCars`, `BlowUpRCBuggy`,
       `IsPlayerInRemoteMode`, `IsRestartingAfterDeath`/`IsRestartingAfterArrest`,
       `SavePlayerInfo`/`LoadPlayerInfo`, `Process`, `Clear`, `FindClosestCarSectorList`, and
@@ -140,23 +147,20 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `GetPlayerInfoForThisPlayerPed`, `ProcessPlayerWeapon`, `MakeObjectTargettable`,
       `KeepAreaAroundPlayerClear`, `DoStuffToGoOnFire`, `FindWeaponLockOnTarget`,
       `EvaluateTarget`.
-- [ ] **W4. `CHud` complete and safe.** *(Implementation and pure/prologue tests done
-      2026-12-15; pending in-game `mimenu` PASS.)* `CHud.cs` only wraps `SetHelpMessage`; add the rest of
+- [x] **W4. `CHud` complete and safe.** *(Closed 2026-12-15: `mimenu test p1-w4-hud: PASS`.)* `CHud.cs` only wraps `SetHelpMessage`; add the rest of
       the 17 methods (`SetMessage`, `SetBigMessage`, `SetZoneName`, `SetVehicleName`,
       `IsHelpMessageBeingDisplayed`, `GetRidOfAllHudMessages`, `Draw`, `DrawAfterFade`,
       `DrawFadeState`, `Initialise`, `ReInitialise`, `ResetWastedText`, `Shutdown`) and the
       needed static HUD state fields. Audit `SetHelpMessage` against hard rule 10: it passes a
       managed `string` as `LPWStr`; confirm whether the native copies it or stores the pointer,
       and use a persistent buffer if it stores it.
-- [ ] **W5. `CTheScripts` cleanup and mission helpers.** *(Implementation and pure/prologue tests
-      done 2026-12-15; pending in-game `mimenu` PASS.)* Add `IsPlayerOnAMission`,
+- [x] **W5. `CTheScripts` cleanup and mission helpers.** *(Closed 2026-12-15: `mimenu test p1-w5-scripts: PASS`.)* Add `IsPlayerOnAMission`,
       `CleanUpThisPed`/`CleanUpThisVehicle`/`CleanUpThisObject`, `ClearSpaceForMissionEntity`,
       `Process`, `DrawScriptSpheres`, `UndoBuildingSwaps`, `UndoEntityInvisibilitySettings`,
       `UpdateObjectIndices`, `RemoveScriptTextureDictionary`; implement or explicitly document
       `StartNewScript(string)` (it currently throws `NotImplementedException`) and complete the
       missing `CRunningScript`/`CTheZones` helpers used by those flows.
-- [ ] **W6. `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** *(Implementation and
-      pure/prologue tests done 2026-12-15; pending in-game `mimenu` PASS.)* `CPhysical` exposes
+- [x] **W6. `CPhysical`, `CMatrix`, `CEntity` and `CWeaponInfo` basics.** *(Closed 2026-12-15: `mimenu test p1-w6-physics: PASS`.)* `CPhysical` exposes
       fields only; wrap the force/collision API (`ApplyMoveForce`, `ApplyTurnForce`,
       `ApplyMoveSpeed`, `ApplyTurnSpeed`, `ApplyFriction`, `CheckCollision`,
       `GetHasCollidedWith`, `AddToMovingList`/`RemoveFromMovingList`, `ProcessEntityCollision`)
@@ -170,39 +174,33 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
 
 ### P1 - easy layer (`GTABridge.Gameplay`)
 
-- [ ] **E1. Detailed world raycast/collision.** *(Implementation and pure guard tests done
-      2026-12-15; pending in-game `mimenu` PASS.)* Wrap `CWorld.ProcessLineOfSight`,
+- [x] **E1. Detailed world raycast/collision.** *(Closed 2026-12-15: `mimenu test p1-e1-raycast: PASS`.)* Wrap `CWorld.ProcessLineOfSight`,
       `ProcessVerticalLine` and `TestSphereAgainstWorld` in a high-level `World.Raycast`/`Trace`
       API returning hit, point, normal, surface/material, entity and distance; keep
       `HasLineOfSight`/`GroundZ` as the fast queries. Validate the game thread, finite vectors,
       flags and out-entity resolution through the entity pools.
-- [ ] **E2. Weapon metadata.** *(Implementation and pure guard tests done 2026-12-15; pending
-      in-game `mimenu` PASS.)* `Weapon` only exposes `GetModel`, `GetTypeForModel` and
+- [x] **E2. Weapon metadata.** *(Closed 2026-12-15: `mimenu test p1-e2-weapon-info: PASS`.)* `Weapon` only exposes `GetModel`, `GetTypeForModel` and
       `GetSlot`, while `CWeaponInfo` already has `Range`, `Damage`, `FiringRate`, `ReloadTime`,
       `Ammunition`, `Speed`, `Radius`, `Lifespan`, `Spread`, `WeaponFire`, `FireOffset`,
       `AnimToPlay`, `ModelId`, `Model2Id`, `WeaponFlags` and `WeaponSlot`. Expose a read-only
       `Weapon.Info(WeaponType)` view (or equivalent) and typed fire-type helper, with guards for
       non-weapon enum values and the game thread.
-- [ ] **E3. 3D markers and world fire/explosion helpers.** *(Implementation and pure guard tests
-      done 2026-12-15; pending in-game `mimenu` PASS.)* Expose `C3dMarkers`/`C3dMarker`
+- [x] **E3. 3D markers and world fire/explosion helpers.** *(Closed 2026-12-15: `mimenu test p1-e3-markers: PASS`.)* Expose `C3dMarkers`/`C3dMarker`
       through the easy layer (place/update/remove marker, typed marker type/colour/size/pulse)
       and add typed `World` helpers over `CWorld.SetPedsOnFire`, `SetCarsOnFire`,
       `SetPedsChoking`, `TriggerExplosion(CVector, ..., CEntity creator, bool)` and
       `UseDetonator`; keep the existing SCM `Explosion` as the simple variant. Include cleanup
       and stale-creator handling.
-- [ ] **E4. Save-slot operations.** *(Implementation and pure guard/file tests done 2026-12-15;
-      pending in-game `mimenu` PASS.)* `SaveGame` only manages titles and slot paths. Expose
+- [x] **E4. Save-slot operations.** *(Closed 2026-12-15: `mimenu test p1-e4-save-slots: PASS`.)* `SaveGame` only manages titles and slot paths. Expose
       guarded slot operations over `C_PcSave.SaveSlot`, `DeleteSlot`, `PopulateSlotInfo`,
       `ErrorCode` and `GenericGameStorage.CheckSlotDataValid` (and document the menu/game-state
       preconditions, return `eSaveSlot`/`eSaveStatus` and never trigger them outside the game
       thread). Cover slot validation and corrupt/empty files.
-- [ ] **E5. `Model` metadata.** *(Implementation and pure default tests done 2026-12-15; pending
-      in-game `mimenu` PASS.)* `Model.Info` is internal and only `Id`/`Name`/`Type`/`IsPed`/
+- [x] **E5. `Model` metadata.** *(Closed 2026-12-15: `mimenu test p1-e5-model: PASS`.)* `Model.Info` is internal and only `Id`/`Name`/`Type`/`IsPed`/
       `IsVehicle`/`IsLoaded` are public. Add safe read-only metadata: model bounds/dimensions,
       vehicle type/class, game name, wheel/doors/handling data where verified, and guards for
       invalid/out-of-range ids. Keep streaming explicit.
-- [ ] **E6. HUD, text and screen helpers.** *(Implementation and pure surface tests done
-      2026-12-15; pending in-game `mimenu` PASS.)* Expose the `CHud` state that the easy layer lacks
+- [x] **E6. HUD, text and screen helpers.** *(Closed 2026-12-15: `mimenu test p1-e6-hud-text: PASS`.)* Expose the `CHud` state that the easy layer lacks
       (`Hud.IsHelpMessageDisplayed`, zone/vehicle name override, `GetRidOfAllHudMessages`), add
       text measurement over `CFont.GetStringWidth`, and expose `Camera.GetScreenRect` so mods
       can do screen-space math without dropping to the raw camera wrapper. Decide and document
