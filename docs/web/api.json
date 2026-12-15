@@ -14785,6 +14785,50 @@
     },
     {
      "kind": "method",
+     "name": "Find3rdPersonCamTargetVector",
+     "returns": "bool",
+     "params": [
+      {
+       "name": "distance",
+       "type": "float",
+       "mods": [],
+       "summary": "Distancia.",
+       "auto": true
+      },
+      {
+       "name": "weaponPos",
+       "type": "CVector",
+       "mods": [],
+       "summary": "Arma posición.",
+       "auto": true
+      },
+      {
+       "name": "vecSource",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Source.",
+       "auto": true
+      },
+      {
+       "name": "vecTarget",
+       "type": "CVector",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Objetivo.",
+       "auto": true
+      }
+     ],
+     "sig": "public bool Find3rdPersonCamTargetVector(float distance, CVector weaponPos,             ref CVector vecSource, ref CVector vecTarget)",
+     "isStatic": false,
+     "summary": "CCamera::Find3rdPersonCamTargetVector — 0x46F890. Builds the third-person aiming ray from the active camera and the engine aim point ( / ): receives the ray origin projected onto the weapon position and the point at along the aim direction. Returns true on the third-person crosshair path.",
+     "returnsDoc": "",
+     "note": ""
+    },
+    {
+     "kind": "method",
      "name": "Find3rdPersonQuickAimPitch",
      "returns": "float",
      "params": [],
@@ -62126,6 +62170,93 @@
      "note": "",
      "addr": "0x5785d0",
      "auto": true
+    },
+    {
+     "kind": "method",
+     "name": "Draw",
+     "returns": "void",
+     "params": [
+      {
+       "name": "rect",
+       "type": "CRect",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Rectángulo.",
+       "auto": true
+      },
+      {
+       "name": "color",
+       "type": "CRGBA",
+       "mods": [
+        "ref"
+       ],
+       "summary": "Color.",
+       "auto": true
+      },
+      {
+       "name": "u1",
+       "type": "float",
+       "mods": [],
+       "summary": "U1.",
+       "auto": true
+      },
+      {
+       "name": "v1",
+       "type": "float",
+       "mods": [],
+       "summary": "V1.",
+       "auto": true
+      },
+      {
+       "name": "u2",
+       "type": "float",
+       "mods": [],
+       "summary": "U2.",
+       "auto": true
+      },
+      {
+       "name": "v2",
+       "type": "float",
+       "mods": [],
+       "summary": "V2.",
+       "auto": true
+      },
+      {
+       "name": "u3",
+       "type": "float",
+       "mods": [],
+       "summary": "U3.",
+       "auto": true
+      },
+      {
+       "name": "v3",
+       "type": "float",
+       "mods": [],
+       "summary": "V3.",
+       "auto": true
+      },
+      {
+       "name": "u4",
+       "type": "float",
+       "mods": [],
+       "summary": "U4.",
+       "auto": true
+      },
+      {
+       "name": "v4",
+       "type": "float",
+       "mods": [],
+       "summary": "V4.",
+       "auto": true
+      }
+     ],
+     "sig": "public void Draw(ref CRect rect, ref CRGBA color,             float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4)",
+     "isStatic": false,
+     "summary": "Draws the sprite over with explicit texture coordinates (0x5786A0, CSprite2d::Draw(CRect const&amp;, CRGBA const&amp;, float, float, ...) ). The HUD crosshair routine uses this overload.",
+     "returnsDoc": "",
+     "note": "",
+     "addr": "0x5786a0"
     },
     {
      "kind": "method",

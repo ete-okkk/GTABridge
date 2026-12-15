@@ -95,5 +95,23 @@ namespace GTABridge.Tests
             Assert.Equal(0x83, mission[0]);
             Assert.Equal(0x3D, mission[1]);
         }
+
+        [Fact]
+        public void RecoilModesWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            // CCamera::Find3rdPersonCamTargetVector: push ebx; push esi; push ebp; mov ebp, ecx.
+            byte[] aim;
+            Assert.True(GameInfo.TryReadImageBytes(exe, 0x46F890, 5, out aim));
+            Assert.Equal(new byte[] { 0x53, 0x56, 0x55, 0x89, 0xCD }, aim);
+
+            // CSprite2d::Draw(CRect, CRGBA, u1..v4): mov eax,[esp+4]; mov edx,[esp+8]; push ebx.
+            byte[] sprite;
+            Assert.True(GameInfo.TryReadImageBytes(exe, 0x5786A0, 9, out sprite));
+            Assert.Equal(new byte[] { 0x8B, 0x44, 0x24, 0x04, 0x8B, 0x54, 0x24, 0x08, 0x53 }, sprite);
+        }
     }
 }

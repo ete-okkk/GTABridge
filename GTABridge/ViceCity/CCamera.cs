@@ -78,6 +78,7 @@ namespace GTABridge.ViceCity
         private const int UpdateAimingCoorsAddr = 0x467A8C;
         private const int Using1stPersonWeaponModeAddr = 0x46B8E2;
         private const int Find3rdPersonQuickAimPitchAddr = 0x46F7C6;
+        private const int Find3rdPersonCamTargetVectorAddr = 0x46F890;
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
@@ -102,6 +103,10 @@ namespace GTABridge.ViceCity
         private delegate void _UpdateAimingCoorsFn(IntPtr _this, ref CVector target);
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate float _ThisFloatFn(IntPtr _this);
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _Find3rdPersonCamTargetVectorFn(IntPtr _this, float distance,
+            CVector weaponPos, ref CVector vecSource, ref CVector vecTarget);
 
         private static readonly _ThisVoidFn _Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
         private static readonly _ThisVoidFn _Process = Memory.CallFunction<_ThisVoidFn>(ProcessAddr);
@@ -127,6 +132,8 @@ namespace GTABridge.ViceCity
             Memory.CallFunction<_ThisBoolFn>(Using1stPersonWeaponModeAddr);
         private static readonly _ThisFloatFn _Find3rdPersonQuickAimPitch =
             Memory.CallFunction<_ThisFloatFn>(Find3rdPersonQuickAimPitchAddr);
+        private static readonly _Find3rdPersonCamTargetVectorFn _Find3rdPersonCamTargetVector =
+            Memory.CallFunction<_Find3rdPersonCamTargetVectorFn>(Find3rdPersonCamTargetVectorAddr);
 
         // --- Field properties ---
 
@@ -417,5 +424,18 @@ namespace GTABridge.ViceCity
 
         /// <summary><c>CCamera::Find3rdPersonQuickAimPitch</c> — 0x46F7C6.</summary>
         public float Find3rdPersonQuickAimPitch() => _Find3rdPersonQuickAimPitch((IntPtr)BaseAddress);
+
+        /// <summary>
+        /// <c>CCamera::Find3rdPersonCamTargetVector</c> — 0x46F890. Builds the third-person
+        /// aiming ray from the active camera and the engine aim point
+        /// (<see cref="ThirdPersonChairMultX"/>/<see cref="ThirdPersonChairMultY"/>):
+        /// <paramref name="vecSource"/> receives the ray origin projected onto the weapon
+        /// position and <paramref name="vecTarget"/> the point at <paramref name="distance"/>
+        /// along the aim direction. Returns true on the third-person crosshair path.
+        /// </summary>
+        public bool Find3rdPersonCamTargetVector(float distance, CVector weaponPos,
+            ref CVector vecSource, ref CVector vecTarget)
+            => _Find3rdPersonCamTargetVector((IntPtr)BaseAddress, distance, weaponPos,
+                ref vecSource, ref vecTarget);
     }
 }

@@ -166,6 +166,19 @@ namespace GTABridge.ViceCity
             => Memory.CallFunction<_DrawRectInstFn>(0x578710)((IntPtr)BaseAddress, ref rect, ref color);
 
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _DrawRectUvFn(IntPtr _this, ref CRect rect, ref CRGBA color,
+            float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4);
+        /// <summary>
+        /// Draws the sprite over <paramref name="rect"/> with explicit texture coordinates
+        /// (0x5786A0, <c>CSprite2d::Draw(CRect const&amp;, CRGBA const&amp;, float, float, ...)</c>).
+        /// The HUD crosshair routine uses this overload.
+        /// </summary>
+        public void Draw(ref CRect rect, ref CRGBA color,
+            float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4)
+            => Memory.CallFunction<_DrawRectUvFn>(0x5786A0)((IntPtr)BaseAddress, ref rect, ref color,
+                u1, v1, u2, v2, u3, v3, u4, v4);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _SetTextureFn(IntPtr _this, [MarshalAs(UnmanagedType.LPStr)] string name);
         public void SetTexture(string name) => Memory.CallFunction<_SetTextureFn>(0x5789E0)((IntPtr)BaseAddress, name);
 

@@ -62,6 +62,10 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   experimental `CarTurretProbe` plugin (F8 arm/disarm, F9 report; logs `shot=1 ... clip=30->29`)
   stays outside the repository in `C:\Users\ete\Documents\GTABridge\CarTurretProbe` and is not
   part of the SDK release or packages.
+- **RecoilModes low-level wrappers.** Added the two wrappers the external `RecoilModes`
+  experiment needed: `CCamera.Find3rdPersonCamTargetVector` (0x46F890) and the
+  `CSprite2d.Draw(CRect, CRGBA, u1..v4)` overload (0x5786A0) used by the HUD crosshair.
+  `GameInfoTests` checks both prologues when `gta-vc.exe` is present (352 tests).
 - **Version 1.6.0.** SDK version bumped from 1.5.0 to 1.6.0; 351 unit tests.
 
 ### Removed
