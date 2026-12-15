@@ -288,6 +288,13 @@ The **42** variants of `Ped`, the **48** of `Player` and the **8** of `Car` are 
 in the wrapper XML (and therefore in IntelliSense and the API reference), with the meaning of each
 parameter.
 
+**Physics and attachments (E7).** `Ped`, `Car` and `MapObject` share `ApplyForce`, `ApplyImpulse`,
+`ApplyTurnForce` (six components, force and point of application), `ApplyTurnImpulse` and
+`TurnSpeed`. `Ped.AttachTo(Entity, offsetX, offsetY, offsetZ, ...)` wraps
+`CPed::AttachPedToEntity` and `Ped.Detach()` wraps `DettachPedFromEntity`; `IsAttached` and
+`CPed.AttachedTo` read `m_pAttachedTo` (`0x5A0`). It is not an object attachment: `MapObject` has
+no object-to-object `AttachTo`.
+
 ### 5.2 `Car` (Sanny `Car`)
 
 A vehicle: car, bike, boat, helicopter, plane, tank or RC. `Car.Create` picks **the correct native
@@ -381,8 +388,8 @@ and the states the HUD shows for the player.
 | `IsInZone(NavZoneKey)` | `0121` | Navigation zone. |
 | `SetDrunkenness(int)` | `052C` | Drunkenness. |
 | `MakeFireProof(bool)` | `055D` | Immune to fire. |
-| `SetFreeHealthCare(bool)` | `055E` | Free hospital. |
-| `IncreaseMaxHealth(int)` / `IncreaseMaxArmour(int)` | `055F` / `0560` | Raise the maximums. |
+| `SetFreeHealthCare(bool)` | `0414` | Free hospital. |
+| `IncreaseMaxHealth(int)` / `IncreaseMaxArmor(int)` | `055E` / `055F` | Raise the maximums. |
 | `GetHeading()` | `0256` | Heading in degrees. |
 | `SetMood(PlayerMood, ms)` | `0565` | Mood. |
 | `TurnToFaceChar(Ped)` | `05E1` | Look at a character. |
@@ -398,7 +405,8 @@ and the states the HUD shows for the player.
 `AddArmour`, `WarpIntoCar`, `WarpFromCarTo`, `SetSkin`...
 
 **Readable state (10.6).** `MaxHealth` and `MaxArmour` read the `CPlayerInfo` ceilings (`0x143` and
-`0x144`, 100 in a normal game; no opcode sets them). `Zone` returns the player's `ZoneInfo`
+`0x144`, 100 in a normal game); they rise with `IncreaseMaxHealth` (`055E`) and
+`IncreaseMaxArmor` (`055F`) or by writing `CPlayerInfo.MaxHealth`/`MaxArmour`. `Zone` returns the player's `ZoneInfo`
 (`Zone.At(Position)`, with name, level, densities and `PedGroup`). `Vehicle` is the alias of
 `CurrentCar` and `IsOnMission` follows `Mission.IsActive`. `CurrentWeapon` reads the active slot of
 `CPed::m_aWeapons` (`m_currentWeapon` at `0x504`, weapons at `0x408`), the same value
@@ -464,6 +472,12 @@ separately or `Wait.Until` is used.
 `GroundZ`, `HasLineOfSight`, `Explosion`, `ExplosionNoSound`, `CreateFire`, `ClearArea`, `ClearCars`,
 `ClearPeds`, `DrawSphere`, `IsAreaOccupied`, `RandomCar`, `RandomCharInSphere`,
 `RandomCarInSphere`, `RandomObjectInSphere`, `Add/Remove`.
+
+**Routes (E7).** `World.FindPath(start, target, pedestrian = true, maxNodes = 8, ...)` returns a
+`CPathNode[]` with the route from `CPathFind::DoPathSearch` (`0x439070`); the `Car` overload uses
+the vehicle type and its vtable. `PathTypeCar = 0`, `PathTypePed = 1` and `DefaultDistanceLimit =
+100000f`; the result is bounded by `maxNodes` (1..64) and empty outside the game or without a
+route.
 
 **Weather state (10.5).** `CurrentWeather` reads `CWeather::NewWeather` (the type the engine is
 heading to), `PreviousWeather` reads `OldWeather` (the one it is blending away from) and
@@ -719,7 +733,9 @@ created them inside. `MapObject` and `Pickup` need the model loaded before being
   `trafficcone`...) plays its effect and disappears, and one without an effect ignores the hit.
   `Break()` is the heaviest hit (1000), the closest thing to San Andreas' `BREAK_OBJECT`, which VC
   does not have. There is no `Health`/`SetHealth` and no object-to-object `AttachTo`: for something
-  that follows another object, keep the offset and call `SetPosition` every frame.
+  that follows another object, keep the offset and call `SetPosition` every frame. `Velocity` and
+  `TurnSpeed` are the linear and angular velocity; `ApplyForce`, `ApplyImpulse`, `ApplyTurnForce`
+  and `ApplyTurnImpulse` (E7) apply forces and impulses through the object's `CPhysical`.
 - **`Pickup`**: a pickup: weapon, money, health, clothes, property or protection.
   `Create(Model, PickupType, x, y, z)`, `CreateWithAmmo(...)`, `CreateMoney(x, y, z, cash)`,
   `CreateClothes(...)`, `CreateProtection(...)`, `CreateForSaleProperty(...)`,
@@ -798,6 +814,9 @@ frame and a sprite or texture that is not released properly shows up on the next
   `cDMAudio::PlayFrontEndSound` (0x5F9960), the same path the game menus use
   (`HighlightOption=195`, `EnterOrAdjust=196`, `Back=197`, `Fail=198`). Outside the game it throws
   `GameplayException` instead of touching the address.
+  **Controls without an opcode (E7):** `SetEffectsMasterVolume`, `SetMusicMasterVolume`,
+  `SetEffectsFadeVolume`, `SetMusicFadeVolume` (0..127), `SetRadioInCar`, `PlayFrontEndTrack`,
+  `StopFrontEndTrack` and `IsMp3RadioAvailable` call `cDMAudio` with the game-image guard.
 - **`Fx`**: single-frame effects owned by the game. `Explosion(pos, ExplosionType)` (`020C`),
   `ExplosionNoSound`, `BigGunFlash(...)`, `MovingParticle(ParticleObject, ...)` (`039D`),
   `Particle(ParticleType, ...)` (`0437`), `Corona(...)` (`024F`), `WeaponshopCorona(...)`
@@ -828,6 +847,10 @@ your scene; check the state before touching them.
   it without building the snapshot. `CPopulation::ms_pPedGroups` has no verified address, so to
   change which skins spawn use `Zone.SetGroup(NavZoneKey, DayOrNight, pedGroup)`, which is the game
   opcode, not a private copy.
+  **Audio zones (E7):** `Zone.AudioZoneAt(pos)`, `AudioZoneNameAt(pos)`, `AudioZoneIndexAt(pos)`,
+  `AudioZoneByIndex(index)` and `AudioZoneCount` resolve `CTheZones::FindAudioZone` (`0x4DC370`)
+  and `AudioZoneArray` (`0x9787B8`); `ZoneAudioInfo` is a snapshot of the navigation zone pointed
+  to, not a live pointer.
 - **`Roads`**: the traffic and pedestrian node network. `GetClosestCarNode`,
   `GetClosestCarNodeWithHeading`, `GetClosestPedNode`, `GetNthClosestCarNode`,
   `GetClosestStraightRoad`, `SwitchOn`/`SwitchOff`, `SwitchPedOn`/`SwitchPedOff`,

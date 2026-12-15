@@ -160544,7 +160544,7 @@
      "accessors": "get;",
      "sig": "public int MaxArmour { get; }",
      "isStatic": false,
-     "summary": "Ceiling the game applies to armour ( CPlayerInfo::m_nMaxArmour , 0x144); 100 in a normal game. Read-only: no opcode sets it.",
+     "summary": "Ceiling the game applies to armour ( CPlayerInfo::m_nMaxArmour , 0x144); 100 in a normal game. It rises with ( INCREASE_PLAYER_MAX_ARMOUR , 0x055F) and can also be written through CPlayerInfo.MaxArmour . Read-only here: use one of those two to raise it.",
      "valueDoc": "",
      "note": ""
     },
@@ -160555,7 +160555,7 @@
      "accessors": "get;",
      "sig": "public int MaxHealth { get; }",
      "isStatic": false,
-     "summary": "Ceiling the game applies when it restores or rewards health ( CPlayerInfo::m_nMaxHealth , 0x143). It is 100 in a normal game; it is read-only because no opcode sets it (the value comes from the save slot).",
+     "summary": "Ceiling the game applies when it restores or rewards health ( CPlayerInfo::m_nMaxHealth , 0x143). It is 100 in a normal game; it rises with ( INCREASE_PLAYER_MAX_HEALTH , 0x055E) and can also be written through CPlayerInfo.MaxHealth . Read-only here: use one of those two to raise it.",
      "valueDoc": "",
      "note": ""
     },

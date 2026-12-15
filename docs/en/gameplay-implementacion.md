@@ -1408,8 +1408,10 @@ the model's components. Verified in game on 2026-12-04
 - **`Player.CurrentWeapon` reads the real weapon table.** `CPed::m_aWeapons` is at **0x408**
   (`CWeapon[10]`, stride `0x18`, the type at `CWeapon::m_eWeaponType` +0) and the slot in hand is
   `m_currentWeapon` at **0x504**; the value matches the `GET_CURRENT_PLAYER_WEAPON` opcode.
-  `MaxHealth`/`MaxArmour` are the `CPlayerInfo` bytes at **0x143/0x144** (100 in a normal game),
-  `Zone` is `Zone.At(Position)` and `Vehicle` the alias of `CurrentCar`.
+  `MaxHealth`/`MaxArmour` are the `CPlayerInfo` bytes at **0x143/0x144** (100 in a normal game);
+  they rise with `IncreaseMaxHealth`/`IncreaseMaxArmor` (`055E`/`055F`) or by writing
+  `CPlayerInfo.MaxHealth`/`MaxArmour`. `Zone` is `Zone.At(Position)` and `Vehicle` the alias of
+  `CurrentCar`.
 - **The camera does have a readable mode and target.** `CCam::m_nCamMode` is at **0xC** and
   `m_pCamTargetEntity` at **0x1B0**. `Camera.Mode` reads and writes that `short` (the setter does
   not set up a target or position: `PointAt*`/`SetFixedPosition` do), and `Camera.Target` turns the
@@ -1649,6 +1651,42 @@ the model's components. Verified in game on 2026-12-04
   the ViceCity layer like the rest of the drawing primitives (`ref-dibujo`): the easy layer draws
   the HUD through the script slots of `Txd`/`Hud.DrawSprite`, with no `CSprite2d` object or UVs of
   its own.
+
+### 5.48 P1/P2 coverage and documentation cleanup (W4-W7, E7, D1)
+
+- **Complete `CHud` (W4).** `CHud.cs` covers the 15 methods of `CHud.cpp` (10EN): `Draw` 0x557320,
+  `DrawAfterFade` 0x5566E0, `DrawFadeState` 0x55BD20, `GetRidOfAllHudMessages` 0x55C200,
+  `Initialise` 0x55C8A0, `IsHelpMessageBeingDisplayed` 0x55BFB0, `ReInitialise` 0x55C440,
+  `ResetWastedText` 0x556570, `SetBigMessage` 0x5565B0, `SetHelpMessage` 0x55BFC0,
+  `SetMessage` 0x5566A0, `SetPagerMessage` 0x5565A0, `SetVehicleName` 0x55BFA0,
+  `SetZoneName` 0x55C1F0 and `Shutdown` 0x55C7F0, plus the state fields
+  (0x78C5F8..0xA10B45). **Rule 10:** `SetZoneName` and `SetVehicleName` store the pointer
+  (`0x97537C` and `0xA0FC98`), so the wrapper copies into persistent UTF-16 buffers; booleans
+  use `MarshalAs(U1)`. The easy layer exposes `Hud.IsHelpMessageDisplayed`,
+  `SetZoneName`/`ZoneName`, `SetVehicleName`/`VehicleName` and `GetRidOfAllHudMessages`.
+  Verified in game with `p1-w4-hud`.
+- **`CTheScripts.StartNewScript(string)` (W5).** It throws `NotSupportedException`: Vice City's
+  `main.scm` entry points are byte offsets (`MultiScriptArray`) and `CRunningScript::Init`
+  writes `"noname"`, with no name table. Use `StartNewScript(int)` (0x450270) with a known offset
+  inside `ScriptSpace` (0x821280, 260512 bytes) or `StartTestScript()` (0x44FE60);
+  `ReadMultiScriptFileOffsetsFromScript` (0x45E530) fills the offset table. Verified in game with
+  `p1-w5-scripts`.
+- **W7 and E7.** The new wrappers live in `GTABridge/ViceCity` and `GTABridge/Gameplay`; their
+  addresses and ABI notes are in `docs/cobertura-vc.md` (§ P1/P2 additions) and in the XML.
+  **W7:** `CCamera`, `CAnimManager`, `CRadar`, `CPlaceable`, `CFileLoader`, `CClumpModelInfo`,
+  `CBox`/`CSphere`/`CColSphere`/`CColBox`, `CQuaternion` (real convention
+  `angle = 2*acos(real)`), `CKeyboardState.Clear`, `CPad`, `CWeapon`. **E7:** forces/impulses on
+  `Ped`/`Car`/`MapObject`, `Ped.AttachTo`/`Detach`, `CPathFind.DoPathSearch` 0x439070,
+  `World.FindPath`, `Zone.AudioZone*` and `Audio.*` over `cDMAudio`. Native delegates are lazy or
+  bound after `Memory.IsViceCityImage()`; outside `gta-vc.exe` the paths are inert or throw
+  `GameplayException`. Evidence: `p2-w7-wrappers` and `p2-e7-physics-path-audio`.
+- **D1 (this cleanup).** `Player.MaxHealth`/`MaxArmour` reconciled with
+  `CPlayerInfo.MaxHealth`/`MaxArmour` (0x143/0x144) and the opcodes `INCREASE_PLAYER_MAX_HEALTH`
+  0x055E / `INCREASE_PLAYER_MAX_ARMOUR` 0x055F; `SET_FREE_HEALTH_CARE` is 0x0414.
+  `docs/comandos-gameplay.md` (ES/EN) fixes `IncreaseMaxArmor` and the opcodes, and
+  `Ped.ClearFollowPath` (0x0549) is listed as generated. Consistency is pinned by
+  `GTABridge.Tests/DocsConsistencyD1Tests.cs` and in game by `mimenu test
+  p2-d1-docs-consistency`.
 
 ---
 ## 6. Validation
@@ -2793,9 +2831,11 @@ what there is and what is missing; it does not replace the signatures.
   `SetRunning`, `SetStayInSamePlace`, `SetNeverTargeted`, `SetOnlyDamagedByPlayer`,
   `SetCanBeShotInVehicle`, `SetDrownsInWater`, `SetCantBeDraggedOut`,
   `SetStayInCarWhenJacked`, `SetMoney`, `SetThreatSearch`, `ClearThreatSearch`.
+- **Physics/attachments (E7):** `ApplyForce`, `ApplyImpulse`, `ApplyTurnForce`,
+  `ApplyTurnImpulse`, `TurnSpeed`, `AttachTo`, `Detach`, `IsAttached`.
 - **Tasks:** `GoTo`, `RunTo`, `SprintTo`, `WalkTo`, `Kill`, `KillPlayer`, `Flee`,
   `GuardSpot`, `WaitOnFoot`, `WaitInCar`, `Idle`, `Wander`, `ClearObjective`,
-  `ClearWaitState`, `ClearFollowPath` (pending exposure), `EnterCarAsDriver`,
+  `ClearWaitState`, `ClearFollowPath` (`0549`, generated), `EnterCarAsDriver`,
   `EnterCarAsPassenger`, `LeaveCar`, `LeaveAnyCar`, `DestroyCar`, `DestroyObject`,
   `AimGunAt`, `LookAt`, `LookAtPlayer`, `StopLooking`, `TurnToFace`, `WarpIntoCar`,
   `WarpIntoCarAsPassenger`, `WarpFromCarTo`, `SetLeader`, `SetAsPlayerFriend`.
@@ -2815,15 +2855,18 @@ what there is and what is missing; it does not replace the signatures.
   `SetForwardSpeed`, `SetCruiseSpeed`, `SetDrivingStyle`, `SetMission`, `GotoCoordinates`,
   `GotoCoordinatesAccurate`, `WanderRandomly`, `SetIdle`, `TurnToFace`, `SetTempAction`,
   `SetTraction`, `SetRandomRouteSeed`, `AddBlip`.
+- **Physics (E7):** `ApplyForce`, `ApplyImpulse`, `ApplyTurnForce`, `ApplyTurnImpulse`,
+  `TurnSpeed`.
 - **Lifecycle:** `Create`, `FromHandle`, `From`, `Delete`, `MarkAsNoLongerNeeded`, `WarpPedIn`.
 
 ### `Player`
 
 - `Local`, `From`, `Index`, `Exists`, `Ped`, `Position`, `Heading`, `Health`, `Armour`,
-  `Money`, `WantedLevel`, `IsPlaying`, `IsDead`, `CurrentCar`, `InCar`, `IsOnFoot`,
-  `SkinName`.
+  `MaxHealth`, `MaxArmour`, `Money`, `WantedLevel`, `IsPlaying`, `IsDead`, `CurrentCar`,
+  `InCar`, `IsOnFoot`, `SkinName`.
 - `SetSkin`, `AddMoney`, `SetWantedLevel`, `ClearWantedLevel`, `AlterWantedLevel`,
-  `SetMaxWantedLevel`, `GiveWeapon`, `SetAmmo`, `SetCurrentWeapon`, `RemoveAllWeapons`,
+  `SetMaxWantedLevel`, `IncreaseMaxHealth` (`055E`), `IncreaseMaxArmor` (`055F`),
+  `GiveWeapon`, `SetAmmo`, `SetCurrentWeapon`, `RemoveAllWeapons`,
   `SetControl`, `SetInvincible`, `SetVisible`, `SetNeverGetsTired`, `SetFastReload`,
   `SetCanDoDriveBy`, `SetAutoAim`, `SetFireProof`, `AddArmour`, `WarpIntoCar`,
   `WarpFromCarTo`, `SetPosition`, `SetHeading`.
@@ -2833,7 +2876,8 @@ what there is and what is missing; it does not replace the signatures.
 `Create`, `FromHandle`, `From`, `Exists`, `Raw`, `Handle`, `Position`, `Heading`,
 `IsInWater`, `IsOnScreen`, `HasBeenDamaged`, `HasCollided`, `SetPosition`, `SetRotation`,
 `SetVelocity`, `AddVelocity`, `SetCollision`, `SetDynamic`, `Freeze`, `SetDrawLast`,
-`AddBlip`, `MarkAsNoLongerNeeded`, `Delete`.
+`AddBlip`, `MarkAsNoLongerNeeded`, `Delete`; physics (E7): `Velocity`, `TurnSpeed`,
+`ApplyForce`, `ApplyImpulse`, `ApplyTurnForce`, `ApplyTurnImpulse`.
 
 ### `Blip` / `BlipColor` / `BlipDisplay`
 
@@ -2856,14 +2900,15 @@ what there is and what is missing; it does not replace the signatures.
 - `World`: `GameTimeMs`, `SetTimeScale`, `SetCarDensity`, `SetPedDensity`, `SetWeather`,
   `SetWeatherNow`, `ReleaseWeather`, `GroundZ`, `HasLineOfSight`, `Explosion`,
   `ExplosionNoSound`, `CreateFire`, `RemoveAllFires`, `ClearArea`, `ClearCars`, `ClearPeds`,
-  `DrawSphere`, `IsAreaOccupied`, `RandomCar`.
+  `DrawSphere`, `IsAreaOccupied`, `RandomCar`; `FindPath` (E7, pedestrian or car).
 - `Clock`: `Hours`, `Minutes`, `GameTimeMs`, `Set`, `Store`, `Restore`, `MinutesUntil`,
   `IsBetween`, `SetTimeScale`.
 - `Camera`: `Restore`, `RestoreJumpCut`, `BehindPlayer`, `InFrontOfPlayer`, `SetZoom`,
   `Shake`, `Fade`, `SetFadeColour`, `IsFading`, `IsPointOnScreen`, `PointAt` (point, ped,
   car, player), `SetFixedPosition`, `SetNearClip`, `SetWidescreen`, `Position`, `Mode`,
   `Target`, `FieldOfView`/`ResetFieldOfView`, `AimPoint`/`ResetAimPoint`, `AimTarget`,
-  `GetAimRay`, `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`, `IsFirstPersonWeaponMode`.
+  `GetAimRay`, `GetScreenRect`/`ScreenRect`, `SetWeaponMode`/`ClearWeaponMode`, `IsWeaponMode`,
+  `IsFirstPersonWeaponMode`.
 - `SaveGame`: `Title`, `SetSlotTitle(slot, title)`, `SlotTitle`, `TryGetSlotTitle`,
   `GetSlotPath`, `SlotCount`, `MaxTitleLength`; slots 0..7, titles 1..22 characters, 0x30-byte
   UTF-16LE description with additive checksum and refreshed `PopulateSlotInfo`.
@@ -2872,13 +2917,18 @@ what there is and what is missing; it does not replace the signatures.
 
 - `Text`: `Print`, `PrintBig`, `PrintNow`, `PrintSoon`, `PrintWithNumber`,
   `PrintBigWithNumber`, `PrintHelp`, `PrintHelpForever`, `Clear`, `ClearHelp`, `ClearSmall`,
-  `ClearThis`.
+  `ClearThis`, `MeasureWidth`/`Measure`.
 - `Hud`: `SetRadarVisible`, `ShowTimer`, `HideTimer`, `ShowCounter`, `HideCounter`,
-  `FreezeTimer`, `Flash`, `ShowHelp`, `ClearHelp`.
+  `FreezeTimer`, `Flash`, `ShowHelp`, `ClearHelp`, `IsHelpMessageDisplayed`,
+  `SetZoneName`/`ClearZoneName`/`ZoneName`, `SetVehicleName`/`ClearVehicleName`/`VehicleName`,
+  `GetRidOfAllHudMessages`.
 - `Stats`: persistent counters (`PeopleKilledByPlayer`, `CarsExploded`, `MissionsPassed`,
   `TimesDied`, `ProgressMade`, `Percentage`, ...), `AddProgress`, `SetProgressTotal`,
   `SetTotalMissions`, `SetUniqueJumpsTotal`.
-- `Audio`: `PlaySfx`, `PlayLoop`, `PlayMissionPassedTune`, `SetRadioChannel`, `PoliceRadio`.
+- `Audio`: `PlaySfx`, `PlayLoop`, `PlayMissionPassedTune`, `SetRadioChannel`, `PoliceRadio`;
+  E7: `SetEffectsMasterVolume`, `SetMusicMasterVolume`, `SetEffectsFadeVolume`,
+  `SetMusicFadeVolume`, `SetRadioInCar`, `PlayFrontEndTrack`, `StopFrontEndTrack`,
+  `IsMp3RadioAvailable`.
 - `Fx`: `Explosion`, `ExplosionNoSound`, `Corona`, `BigGunFlash`, `Particle`,
   `RemoveParticles`.
 
@@ -2906,7 +2956,9 @@ what there is and what is missing; it does not replace the signatures.
   `GetClosestPedNode`, `GetClosestCarNodeWithHeading`, `GetNthClosestCarNode`,
   `GetClosestStraightRoad`; values `RoadNode` (position, heading in degrees) and `StraightRoad`.
 - `Zone`: `At`, `NameAt`, `LevelAt`, `IsPlayerIn`, `IsPedIn`, `GetRandomChar`, `SetCarInfo`,
-  `SetPedInfo`, `SetCivilianCarInfo`, `SetGroup`; `DayOrNight`, `ZoneInfo`.
+  `SetPedInfo`, `SetCivilianCarInfo`, `SetGroup`; E7: `AudioZoneAt`, `AudioZoneNameAt`,
+  `AudioZoneIndexAt`, `AudioZoneByIndex`, `AudioZoneCount`; `DayOrNight`, `ZoneInfo`,
+  `ZoneAudioInfo`.
 
 ### `Gang` / `Garage` / `Restart` / `Phone` / `Txd`
 

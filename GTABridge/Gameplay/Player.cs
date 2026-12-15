@@ -154,8 +154,10 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Ceiling the game applies when it restores or rewards health
-        /// (<c>CPlayerInfo::m_nMaxHealth</c>, 0x143). It is 100 in a normal game; it is read-only
-        /// because no opcode sets it (the value comes from the save slot).
+        /// (<c>CPlayerInfo::m_nMaxHealth</c>, 0x143). It is 100 in a normal game; it rises with
+        /// <see cref="IncreaseMaxHealth"/> (<c>INCREASE_PLAYER_MAX_HEALTH</c>, 0x055E) and can
+        /// also be written through <c>CPlayerInfo.MaxHealth</c>. Read-only here: use one of those
+        /// two to raise it.
         /// </summary>
         public int MaxHealth
         {
@@ -171,7 +173,9 @@ namespace GTABridge.Gameplay
 
         /// <summary>
         /// Ceiling the game applies to armour (<c>CPlayerInfo::m_nMaxArmour</c>, 0x144); 100 in a
-        /// normal game. Read-only: no opcode sets it.
+        /// normal game. It rises with <see cref="IncreaseMaxArmor"/>
+        /// (<c>INCREASE_PLAYER_MAX_ARMOUR</c>, 0x055F) and can also be written through
+        /// <c>CPlayerInfo.MaxArmour</c>. Read-only here: use one of those two to raise it.
         /// </summary>
         public int MaxArmour
         {

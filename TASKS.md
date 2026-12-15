@@ -60,14 +60,23 @@
   `CPed.AttachedTo` and `PositionAttachedPed`, `World.FindPath` returning 2 pedestrian and 3 car
   nodes through `CPathFind.DoPathSearch`, `Zone` audio queries (`count=12`, `BEACH2`/`LEVEL_BEACH`)
   and `Audio`/`cDMAudio` volume, radio, front-end track and MP3 checks.
+- **P2 D1 closed (2026-12-15): documentation and consistency cleanup.** `mimenu test
+  p2-d1-docs-consistency: PASS` (`gtabridge-2026-12-15_172533.log`): `Player.MaxHealth`/
+  `MaxArmour` matched `CPlayerInfo` (100/100), `IncreaseMaxHealth` (055E) and `IncreaseMaxArmor`
+  (055F) raised them to 110 and the `CPlayerInfo` setters restored 100/100;
+  `CTheScripts.StartNewScript(string)` rejected named entry points, `Ped.ClearFollowPath` (0549)
+  ran, and `Hud.IsHelpMessageDisplayed` matched `CHud.IsHelpMessageBeingDisplayed`. Docs now fix
+  `SetFreeHealthCare` (0414), `IncreaseMaxArmor`, `ClearFollowPath` and the CHud/W5/W7/E7 notes in
+  ES/EN (`comandos-gameplay.md`, `gameplay-implementacion.md`, `cobertura-vc.md`); `gen-api`,
+  `build-static` and `check-i18n --strict` are green and `DocsConsistencyD1Tests` add 5 pure tests.
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
   `11.2-camera-fov-aim`, `11.3-save-title`, `11.4-combat`, `11.5-driveby-turret`,
   `p1-w1-ped`, `p1-w2-vehicles`, `p1-w3-player`, `p1-w4-hud`, `p1-w5-scripts`,
   `p1-w6-physics`, `p1-e1-raycast`, `p1-e2-weapon-info`, `p1-e3-markers`,
-  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`, `p2-e7-physics-path-audio`,
-  `p2-w7-wrappers`,
+  `p1-e4-save-slots`, `p1-e5-model`, `p1-e6-hud-text`, `p2-d1-docs-consistency`,
+  `p2-e7-physics-path-audio`, `p2-w7-wrappers`,
   `9.2-classification`, `9.4-spawn-events`, `9.3-empty-city-save`, `9.3-empty-city-mission`
   and `9.6-zombies-save`.
 - The queue lives in `mimenu`, outside this repository
@@ -270,13 +279,19 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `StopFrontEndTrack`/`IsMp3RadioAvailable` over guarded `cDMAudio` wrappers (game-image
       and range/string validation). `EasyLayerE7Tests` cover the public surface and pure guards;
       all native delegates are lazily bound and inert outside `gta-vc.exe`.
-- [ ] **D1. Documentation and consistency cleanup.** Reconcile `Player.MaxHealth`/`MaxArmour`
-      docs with generated `IncreaseMaxHealth` (0x055E)/`IncreaseMaxArmor` (0x055F) and the
-      `CPlayerInfo` setters; fix `docs/comandos-gameplay.md` (`IncreaseMaxArmour` spelling and
-      `055F/0560` opcode references); update `docs/gameplay-implementacion.md` where
-      `Ped.ClearFollowPath` is listed as pending although it is generated; refresh the coverage
-      notes for `CHud`, `CTheScripts.StartNewScript(string)` and the newly wrapped APIs, plus
-      the API/i18n artefacts (`gen-api`, `build-static`, `check-i18n --strict`).
+- [x] **D1. Documentation and consistency cleanup.** *(Closed 2026-12-15: `mimenu test
+      p2-d1-docs-consistency: PASS` in `gtabridge-2026-12-15_172533.log`.)* `Player.MaxHealth`/
+      `MaxArmour` XML docs now name `IncreaseMaxHealth` (0x055E)/`IncreaseMaxArmor` (0x055F)
+      and the `CPlayerInfo` setters; `docs/comandos-gameplay.md` ES/EN fixes
+      `SetFreeHealthCare` (0414), `IncreaseMaxArmor` spelling and `055E/055F`; the E7/W7 easy-layer
+      additions (`FindPath`, forces/attachments, audio zones/controls) are documented in the same
+      guides. `docs/gameplay-implementacion.md` ES/EN removes the pending `ClearFollowPath`
+      (generated 0549), reconciles the ceilings and adds the `CHud`, `CTheScripts.StartNewScript(string)`,
+      W7/E7 coverage notes (§5.48 and §11); `docs/cobertura-vc.md` ES/EN adds the P1/P2 addresses and
+      notes (`CHud`, `CTheScripts`, `CPhysical`/`CPed`, `CPathFind`, `CTheZones`, `cDMAudio`, W7 and
+      the player ceilings). `GTABridge.Tests/DocsConsistencyD1Tests.cs` adds 5 pure tests (404 total
+      excluding the pre-existing hanging `VehicleTests.CarDoorStateKeepsTheEngineValues`), and
+      `gen-api`, `build-static` and `check-i18n --strict` are green.
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 

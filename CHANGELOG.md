@@ -7,6 +7,19 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P2 D1 documentation and consistency cleanup.** `Player.MaxHealth`/`MaxArmour` XML docs now
+  match the generated `IncreaseMaxHealth` (0x055E)/`IncreaseMaxArmor` (0x055F) and the
+  `CPlayerInfo` setters. `docs/comandos-gameplay.md` (ES/EN) fixes `SetFreeHealthCare` (0414),
+  the `IncreaseMaxArmor` spelling and the ceiling opcodes, and documents the E7 physics/attachment,
+  `World.FindPath`, audio-zone and `cDMAudio` controls. `docs/gameplay-implementacion.md` (ES/EN)
+  removes the pending `Ped.ClearFollowPath` (generated 0549), reconciles the health/armour
+  ceilings, refreshes the easy-layer catalogue and adds §5.48 with the `CHud` buffers/state,
+  `CTheScripts.StartNewScript(string)` limitation, W7/E7 notes and D1 evidence.
+  `docs/cobertura-vc.md` (ES/EN) adds the P1/P2 addresses and coverage notes (`CHud`,
+  `CTheScripts`, `CPhysical`/`CPed`, `CPathFind`, `CTheZones`, `cDMAudio`, W7, player ceilings).
+  `DocsConsistencyD1Tests` cover the docs/opcode agreement without native calls; API snapshots,
+  static docs and `check-i18n --strict` regenerated; verified in game with `mimenu test
+  p2-d1-docs-consistency: PASS` (`gtabridge-2026-12-15_172533.log`).
 - **P2 E7 physics, attachments, pathfinding, audio zones and audio controls.** `Ped`, `Car` and
   `MapObject` gain `ApplyForce`, `ApplyImpulse`, `ApplyTurnForce` and `ApplyTurnImpulse`
   (native `ApplyMoveForce`/`ApplyTurnForce` and direct `MoveSpeed`/`TurnSpeed` deltas), plus

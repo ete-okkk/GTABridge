@@ -36,7 +36,7 @@ logging a archivo con breadcrumbs/minidump, fachada `Game` y publicación de la 
       | `CTimer` | Estático. Globals: `TimeInMilliseconds` 0x974B2C, `TimeScale` 0x97F264, `FrameCounter` 0xA0D898, `UserPause` 0xA10B36, `CodePause` 0xA10B76. Métodos: `Update` 0x4D0F30, `Initialise` 0x4D1300, `Suspend` 0x4D0ED0, `Resume` 0x4D0E50 |
       | `CCamera`/`CCam` | `TheCamera` @ **0x7E4688**. `m_asCams` @ +0x188 (3×`CCam.Size` 0x1CC). `m_nActiveCam` +0x76, `m_bWideScreenOn` +0x6D, `m_bFading` +0x86B. Métodos: `Process` 0x46C58C, `Fade` 0x46FBCB, `CamShake` 0x46FF21, `SetMotionBlur` 0x46BA00 |
       | `CPlayerPed` (extiende `CPed`, tam. **0x6D8**) | `SetWantedLevel` 0x532090, `SetWantedLevelNoDrop` 0x532070, `GetWantedLevel` 0x599B20, `ClearAdrenaline` 0x531CC0, `ClearWeaponTarget` 0x533B30, `MakeChangesForNewWeapon` 0x534450/0x534580, `GetPlayerInfoForThisPlayerPed` 0x531D40 |
-      | `CPlayerInfo` (tam. **0x170**) | Array `CWorld::Players` @ **0x94AD28**. `m_pPed` +0x0, `m_nMoney` +0xA0, `m_nPlayerState` +0xCC (byte), `m_szSkinName` +0x14C |
+      | `CPlayerInfo` (tam. **0x170**) | Array `CWorld::Players` @ **0x94AD28**. `m_pPed` +0x0, `m_nMoney` +0xA0, `m_nPlayerState` +0xCC (byte), `m_nMaxHealth` +0x143 (byte), `m_nMaxArmour` +0x144 (byte), `m_szSkinName` +0x14C. Los topes se suben con `INCREASE_PLAYER_MAX_HEALTH` 0x055E / `INCREASE_PLAYER_MAX_ARMOUR` 0x055F o con los setters `CPlayerInfo.MaxHealth`/`MaxArmour` |
       | `CWeapon` (tam. **0x18**) | `IsTypeMelee` 0x5C9B90, `IsType2Handed` 0x5C9B50, `HasWeaponAmmoToBeUsed` 0x5C8AB0, `Reload` 0x5CA3C0. Enum `eWeaponType` 0..47 (VC) |
       | `CWeaponInfo` (tam. **0x64**) | Array `aWeaponInfo[37]` (puntero en **0x782A14**). `GetWeaponInfo` 0x5D5710, `LoadWeaponData` 0x5D5250 |
       | `CObject` (extiende `CPhysical`, tam. **0x194**) | `Init` 0x4E3E50, `CanBeDeleted` 0x4E3E20, `ObjectDamage` 0x4E0990, `RefModelInfo` 0x4E0970, `DeleteAllMissionObjects` 0x4E0820. `nNoTempObjects` @ 0xA10A64 |
@@ -79,7 +79,7 @@ logging a archivo con breadcrumbs/minidump, fachada `Game` y publicación de la 
       | `CColPoint` (0x28) | point 0x0, field_C 0xC, normal 0x10, field_1C 0x1C, surfaceA/pieceA/surfaceB/pieceB 0x20-0x23, field_24 0x24. |
       | `CColLine` (0x1C) | start 0x0, gapC 0xC, end 0x10. |
       | `CColModel` (0x4C) | **boundSphere es `CSphere` (0x10), NO `CColSphere`**; boundBox (CBox) 0x10; numSpheres 0x28, numBoxes 0x2A, numTriangles 0x2C, numLines 0x2E, colStoreIndex 0x2F, bLoaded 0x30, pSpheres 0x34, pLines 0x38, pBoxes 0x3C, pVertices 0x40, pTriangles 0x44, pTrianglePlanes 0x48. Ctor 0x417120, `CalculateTrianglePlanes` 0x416AE0, `GetLinkPtr` 0x416A70, `GetTrianglePoint` 0x416B40, `RemoveCollisionVolumes` 0x4169B0, `RemoveTrianglePlanes` 0x416AB0, `operator new` 0x417100, `operator delete` 0x4170E0. |
-      | `CPathFind` | `ThePaths` @ **0x9B6E5C**; `nodes[9650]` (CPathNode 0x14, `GetPosition()` = w/8). `FindNodeClosestToCoors` 0x437150, `GeneratePedCreationCoors` 0x437B10, `GenerateCarCreationCoors` 0x4382B0. |
+      | `CPathFind` | `ThePaths` @ **0x9B6E5C**; `nodes[9650]` (CPathNode 0x14, `GetPosition()` = w/8). `FindNodeClosestToCoors` 0x437150, `GeneratePedCreationCoors` 0x437B10, `GenerateCarCreationCoors` 0x4382B0, `DoPathSearch` 0x439070 (tipos 0=coche, 1=peatón; límite por defecto 100000f). |
       | `CRadar` | `cachedCos` 0x704840, `cachedSin` 0x70483C, `vec2DRadarOrigin` 0x704734, `m_radarRange` 0x974BEC, `ms_RadarTrace` 0x7D7D38 (tRadarTrace 0x38), `MapLegendCounter` 0xA10A40. `Initialise` 0x4C6200, `SetCoordBlip` 0x4C3C80, `SetEntityBlip` 0x4C3B40, `ShowRadarMarker` 0x4C3100, `ClearBlip` 0x4C3990, `GetRadarTraceColour` 0x4C3050. Transformaciones (`TransformRealWorldPointToRadarSpace` / `TransformRadarPointToRealWorldSpace`) reimplementadas en C# (sólo usan sen/cos/rango/origen).
       **GOTCHA ABI (`CVector` por valor)**: `CRadar::SetCoordBlip` (0x4C3C80), `SetShortRangeCoordBlip` (0x4C3C00) y `ShowRadarMarker` (0x4C3100) reciben el `CVector` **por valor** (12 bytes en la pila: `[esp+8/0xC/0x10]`), NO por referencia, aunque plugin-sdk declare `CVector const&`. Pasar un puntero (`ref`) hacía que el juego leyera el puntero como coordenada → blip en el vacío. Los wrappers de `CRadar.cs` pasan `CVector` por valor (delegate con parámetro struct). Comprobado en el desensamblado (`SetCoordBlip` hace `fld dword ptr [esp+8]` directamente, y `SetShortRangeCoordBlip` reenvía 3 floats + type/colour/display a `SetCoordBlip`). |
       | `CTheZones` | `m_CurrLevel` 0x97F204, `TotalNumberOfMapZones` 0xA10A32, `TotalNumberOfInfoZones` 0xA1096A, `TotalNumberOfNavigationZones` 0xA10A58, `NumberOfAudioZones` 0xA10A46, `FindIndex` 0xA1096C. **Arrays (OJO: el header de plugin-sdk miente):** `ZoneInfoArray` @ 0x7FA370 es `CZoneInfo[]` (**stride 0x44**, NO CZone); `NavigationZoneArray` @ 0x94B990, info-zones @ **0x862508** y `MapZoneArray` @ 0x78BD20 son `CZone[]` con **stride 0x38**; `AudioZoneArray` @ 0x9787B8 es `int16[]` (índices a `NavigationZoneArray`, -1 = libre). `GetNavigationZone(ushort)` 0x4DCC20 (= `0x94B990 + i*0x38`), `GetZoneInfo` 0x4DCEA0 (busca en 0x862508 y **devuelve un `CZoneInfo*`** = `0x7FA370 + idx*0x44`), `GetLevelFromPosition` 0x4DD300, `GetZoneInfoForTimeOfDay` 0x4DC500, `FindZoneByLabelAndReturnIndex` 0x4DD5F0, `PointLiesWithinZone` 0x4DD750, `FindInformationZoneForPosition` 0x4DD160 (**devuelve `CZone*`, no un índice**), `FindSmallestNavigationZoneForPosition` 0x4DD060 (`CZone*`), `FindAudioZone` 0x4DC370 (**devuelve un índice `short` en `AudioZoneArray`, o -1**), `Update` 0x4DDDF0. `CZone` (0x38): `name[8]` 0x0, bounds `float` 0x8..0x1C, `type` 0x20, `level` 0x24, `zoneinfoDay/Night` 0x28/0x2A, `child/parent/next` 0x2C/0x30/0x34. |
@@ -288,3 +288,52 @@ logging a archivo con breadcrumbs/minidump, fachada `Game` y publicación de la 
       | `CPager` | cdecl: `ClearMessages` 0x584B40, `Display` 0x584B90, `Init` 0x584DB0, `Process` 0x584C40 (instancia global en 0x978AA8). |
       | `NodeName` | `gPluginOffset` @ **0x77F470** (verificado). cdecl: `GetFrameNodeName` 0x580600, `NodeNamePluginAttach` 0x580620, `NodeNameStreamGetSize` 0x580670, `NodeNameStreamRead` 0x5806A0, `NodeNameStreamWrite` 0x5806D0, `NodeNameCopy` 0x580700, `NodeNameDestructor` 0x580730, `NodeNameConstructor` 0x580740. |
       | `common` | cdecl: `FindPlayerHeading` 0x4BBF70, `FindPlayerCentreOfWorld_NoSniperShift` 0x4BC020, `FindPlayerCentreOfWorld` 0x4BC0A0, `FindPlayerPed` 0x4BC120, `FindPlayerTrain` 0x4BC140, `FindPlayerEntity` 0x4BC1B0, `FindPlayerVehicle` 0x4BC1E0, `FindPlayerSpeed` 0x4BC210, `FindPlayerCoors` 0x4BC240; Rw (`GetFirstTexture` 0x57F900, `GetFirstObject` 0x57F940, `GetFirstAtomic` 0x57F980); luz (`SetAmbientColours` 0x57FAD0/0x57FB10, `SetFullAmbient` 0x57FB30, `Activate/DeActivateDirectional` 0x57FB50/0x57FB60, `SetBrightMarkerColours` 0x57FBA0, `SetAmbientAndDirectionalColours` 0x57FC50, `LightsCreate/Destroy` 0x57FF50/0x57FE80, `SetLightsWithTimeOfDayColour` 0x5800F0); anim (`RpAnimBlend*` 0x407520..0x407890, `RpAnimBlendPluginAttach` 0x4074D0); `DefinedState` 0x57F9C0. **NO** se expone `GetD3DDevice` (0x662EF0, obsoleto). |
+
+## Añadidos P1/P2 (2026-12-15)
+
+- **`CHud` (W4, verificado en `p1-w4-hud`).** 15 métodos: `Draw` 0x557320, `DrawAfterFade`
+  0x5566E0, `DrawFadeState` 0x55BD20, `GetRidOfAllHudMessages` 0x55C200, `Initialise` 0x55C8A0,
+  `IsHelpMessageBeingDisplayed` 0x55BFB0, `ReInitialise` 0x55C440, `ResetWastedText` 0x556570,
+  `SetBigMessage` 0x5565B0, `SetHelpMessage` 0x55BFC0, `SetMessage` 0x5566A0, `SetPagerMessage`
+  0x5565A0, `SetVehicleName` 0x55BFA0, `SetZoneName` 0x55C1F0 y `Shutdown` 0x55C7F0, más los
+  campos de estado 0x78C5F8..0xA10B45. **Regla 10:** `SetZoneName`/`SetVehicleName` guardan el
+  puntero (`0x97537C`/`0xA0FC98`); el wrapper copia a buffers UTF-16 persistentes y marca los
+  `bool` con `MarshalAs(U1)`.
+- **`CTheScripts` (W5, verificado en `p1-w5-scripts`).** `ScriptSpace` 0x821280 (260512 bytes),
+  `ScriptsArray` 0x7DFC40 (128×0x88), `ActiveScripts` 0x975338. `StartNewScript` 0x450270,
+  `StartTestScript` 0x44FE60, `IsPlayerOnAMission` 0x44FE30, `IsPlayerStopped` 0x45ED50,
+  `IsVehicleStopped` 0x45ED20, `CleanUpThisPed/Vehicle/Object` 0x45EB10/0x45EAD0/0x45EA80,
+  `RemoveThisPed` 0x45EC70, `ClearSpaceForMissionEntity` 0x45F180, `Process` 0x44FED0,
+  `DrawScriptSpheres` 0x458E50, `UndoBuildingSwaps` 0x458CC0, `UndoEntityInvisibilitySettings`
+  0x458C90, `UpdateObjectIndices` 0x45E820, `RemoveScriptTextureDictionary` 0x450C80, `Init`
+  0x450330, `ReadMultiScriptFileOffsetsFromScript` 0x45E530, `ReadObjectNamesFromScript` 0x45E910.
+  `StartNewScript(string)` lanza `NotSupportedException`: VC solo tiene offsets de byte, sin
+  nombres.
+- **`CPhysical`/`CPed` (E7).** `PlacePhysicalRelativeToOtherPhysical` 0x4AF100 (cdecl),
+  `RemoveRefsToEntity` 0x4AF1D0; `CPed::AttachPedToEntity` 0x4EF490, `DettachPedFromEntity`
+  0x4EF370, `PositionAttachedPed` 0x4EF0A0, `m_pAttachedTo` 0x5A0.
+- **`CPathFind`/`CTheZones`/`cDMAudio` (E7).** `CPathFind::DoPathSearch` 0x439070 (ver fila del
+  bloque 4); audio zones: `FindAudioZone` 0x4DC370 (índice `short`, -1 fuera), `AudioZoneArray`
+  0x9787B8, `NumberOfAudioZones` 0xA10A46, `GetNavigationZone` 0x4DCC20; `cDMAudio`: los métodos
+  del bloque 6 (`SetEffectsMasterVolume` 0x5F9D50, `SetMusicMasterVolume` 0x5F9D20,
+  `SetEffectsFadeVol` 0x5F9CC0, `SetMusicFadeVol` 0x5F9C90, `SetRadioInCar` 0x5F9730,
+  `PlayFrontEndTrack` 0x5F9910, `StopFrontEndTrack` 0x5F98F0, `IsMP3RadioChannelAvailable`
+  0x5F9BB0).
+- **W7 (verificado en `p2-w7-wrappers`).** `CCamera` añade control/consulta en 0x467AAD..0x473AA4
+  (por ejemplo `GetLookDirection` 0x46F6CE, `TakeControl` 0x46A4F8, `StartTransition` 0x46AB08,
+  `SetCamPositionForFixedMode` 0x46BA72, `LoadPathSplines` 0x46E140); `CAnimManager` añade el
+  ciclo de bloques 0x404930..0x405BF0 (`GetNumRefsToAnimBlock`, `Add/RemoveAnimBlockRef`,
+  `RemoveAnimBlock`, `LoadAnimFile(s)`, `RegisterAnimBlock`, `CreateAnimAssocGroups`,
+  `GetAnimGroupName`, `GetAnimation`, `UncompressAnimation`, `Shutdown`/`Initialise`); `CRadar`
+  añade dibujo/guardado/índice (`GetActualBlipArrayIndex` 0x4C5D70, `GetNewUniqueBlipIndex`,
+  `SetRadarMarkerState`, `TransformRealWorldToTexCoordSpace`, `Load/SaveAllRadarBlips`
+  0x4C15D0/0x4C16B0); `CFileLoader` añade el TXD RenderWare (`RwStreamOpen` 0x6459C0,
+  `RwStreamClose` 0x6458F0, `RwStreamFindChunk` 0x64FAC0, `RwTexDictionaryCreate` 0x64DCF0,
+  `...Destroy` 0x64DD90, `...StreamRead` 0x61E710, `...StreamWrite` 0x650CD0,
+  `...AddTexture` 0x64E020); `CClumpModelInfo.GetFrameFromName` 0x407BB0; `CColSphere` mide
+  0x14 y `CColBox` 0x1C; `CQuaternion.GetAxisAngle` usa `angle = 2*acos(real)`; `CKeyboardState.Clear`
+  es managed; `CWeapon` añade `MakePedsJumpAtShot` 0x5C8C30, `BlowUpExplosiveThings` 0x5C8AE0,
+  `CheckForShootingVehicleOccupant` 0x5C8520.
+- **`Player` topes (D1).** `CPlayerInfo.MaxHealth`/`MaxArmour` en 0x143/0x144; `INCREASE_PLAYER_MAX_HEALTH`
+  0x055E, `INCREASE_PLAYER_MAX_ARMOUR` 0x055F y `SET_FREE_HEALTH_CARE` 0x0414. `Player.MaxHealth`/
+  `MaxArmour` leen esos bytes; los métodos generados `IncreaseMaxHealth`/`IncreaseMaxArmor` los suben.
