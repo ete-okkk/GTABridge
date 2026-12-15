@@ -11682,7 +11682,7 @@
      "params": [],
      "sig": "public void DoDriveByShootings()",
      "isStatic": false,
-     "summary": "CAutomobile::DoDriveByShootings (0x5C97B0).",
+     "summary": "CAutomobile::DoDriveByShootings (0x5C97B0). The native reads the driver pointer at +0x1A8 without checking it, so an empty vehicle is a no-op here.",
      "returnsDoc": "",
      "note": ""
     },
@@ -12869,7 +12869,7 @@
      "params": [],
      "sig": "public void DoDriveByShootings()",
      "isStatic": false,
-     "summary": "CBike::DoDriveByShootings (0x5C91E0).",
+     "summary": "CBike::DoDriveByShootings (0x5C91E0). The native reads the driver/rider pointer at +0x1A8 without checking it, so an empty bike is a no-op here.",
      "returnsDoc": "",
      "note": ""
     },
@@ -12989,9 +12989,10 @@
      "params": [],
      "sig": "public void ApplyWaterResistance()",
      "isStatic": false,
-     "summary": "CBoat::ApplyWaterResistance (0x59FB30).",
+     "summary": "CBoat::ApplyWaterResistance (0x59FB30). The native dereferences m_pBoatHandling (+0x2F0), so a missing handling block is a no-op here.",
      "returnsDoc": "",
-     "note": ""
+     "note": "",
+     "offset": "0x2f0"
     },
     {
      "kind": "constructor",
@@ -13047,7 +13048,7 @@
      "params": [],
      "sig": "public void DoDriveByShootings()",
      "isStatic": false,
-     "summary": "CBoat::DoDriveByShootings (0x5C9540).",
+     "summary": "CBoat::DoDriveByShootings (0x5C9540). The native reads the driver pointer at +0x1A8 without checking it, so an empty boat is a no-op here.",
      "returnsDoc": "",
      "note": ""
     },
