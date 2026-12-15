@@ -46,7 +46,9 @@ namespace GTABridge.ViceCity
         // CEntryInfoList::Flush (0x489B60), thiscall.
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _FlushFn(IntPtr self);
-        private static readonly _FlushFn _Flush = Memory.CallFunction<_FlushFn>(0x489B60);
+        private static _FlushFn _FlushStorage;
+        private static _FlushFn _Flush =>
+            _FlushStorage ?? (_FlushStorage = Memory.CallFunction<_FlushFn>(0x489B60));
 
         /// <summary>Removes every entry node (the entry info data is left untouched).</summary>
         public void Flush() => _Flush((IntPtr)BaseAddress);

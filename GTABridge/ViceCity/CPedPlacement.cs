@@ -13,17 +13,23 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _FindZCoorForPedFn(ref CVector posn);
-        private static readonly _FindZCoorForPedFn _FindZCoorForPed = Memory.CallFunction<_FindZCoorForPedFn>(FindZCoorForPedAddr);
+        private static _FindZCoorForPedFn _FindZCoorForPedStorage;
+        private static _FindZCoorForPedFn _FindZCoorForPed =>
+            _FindZCoorForPedStorage ?? (_FindZCoorForPedStorage = Memory.CallFunction<_FindZCoorForPedFn>(FindZCoorForPedAddr));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IsPositionClearForPedFn(ref CVector posn, float arg1, int arg2, out IntPtr entity);
-        private static readonly _IsPositionClearForPedFn _IsPositionClearForPed = Memory.CallFunction<_IsPositionClearForPedFn>(IsPositionClearForPedAddr);
+        private static _IsPositionClearForPedFn _IsPositionClearForPedStorage;
+        private static _IsPositionClearForPedFn _IsPositionClearForPed =>
+            _IsPositionClearForPedStorage ?? (_IsPositionClearForPedStorage = Memory.CallFunction<_IsPositionClearForPedFn>(IsPositionClearForPedAddr));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IsPositionClearOfCarsFn(ref CVector posn);
-        private static readonly _IsPositionClearOfCarsFn _IsPositionClearOfCars = Memory.CallFunction<_IsPositionClearOfCarsFn>(IsPositionClearOfCarsAddr);
+        private static _IsPositionClearOfCarsFn _IsPositionClearOfCarsStorage;
+        private static _IsPositionClearOfCarsFn _IsPositionClearOfCars =>
+            _IsPositionClearOfCarsStorage ?? (_IsPositionClearOfCarsStorage = Memory.CallFunction<_IsPositionClearOfCarsFn>(IsPositionClearOfCarsAddr));
 
         /// <summary>Adjusts the Z coordinate to place a ped.</summary>
         public static bool FindZCoorForPed(ref CVector posn) => _FindZCoorForPed(ref posn);

@@ -109,10 +109,18 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
 
-        private static readonly _CalcDriveAccelFn _CalculateDriveAcceleration = Memory.CallFunction<_CalcDriveAccelFn>(CalculateDriveAccelerationAddr);
-        private static readonly _CalcGearFn _CalculateGearForSimpleCar = Memory.CallFunction<_CalcGearFn>(CalculateGearForSimpleCarAddr);
-        private static readonly _ThisVoidFn _InitGearRatios = Memory.CallFunction<_ThisVoidFn>(InitGearRatiosAddr);
-        private static readonly _ThisVoidFn _Constructor = Memory.CallFunction<_ThisVoidFn>(ConstructorAddr);
+        private static _CalcDriveAccelFn _CalculateDriveAccelerationStorage;
+        private static _CalcDriveAccelFn _CalculateDriveAcceleration =>
+            _CalculateDriveAccelerationStorage ?? (_CalculateDriveAccelerationStorage = Memory.CallFunction<_CalcDriveAccelFn>(CalculateDriveAccelerationAddr));
+        private static _CalcGearFn _CalculateGearForSimpleCarStorage;
+        private static _CalcGearFn _CalculateGearForSimpleCar =>
+            _CalculateGearForSimpleCarStorage ?? (_CalculateGearForSimpleCarStorage = Memory.CallFunction<_CalcGearFn>(CalculateGearForSimpleCarAddr));
+        private static _ThisVoidFn _InitGearRatiosStorage;
+        private static _ThisVoidFn _InitGearRatios =>
+            _InitGearRatiosStorage ?? (_InitGearRatiosStorage = Memory.CallFunction<_ThisVoidFn>(InitGearRatiosAddr));
+        private static _ThisVoidFn _ConstructorStorage;
+        private static _ThisVoidFn _Constructor =>
+            _ConstructorStorage ?? (_ConstructorStorage = Memory.CallFunction<_ThisVoidFn>(ConstructorAddr));
 
         /// <summary>cTransmission::CalculateDriveAcceleration — 0x5B2E20.</summary>
         public float CalculateDriveAcceleration(ref float gasPedal, ref byte currentGear, ref float arg2, ref float arg3, bool arg4)

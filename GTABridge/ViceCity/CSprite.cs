@@ -19,8 +19,12 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _CalcScreenCoorsFn(ref CVector posn, out CVector outPos, out float w, out float h, bool checkMaxVisible);
 
-        private static readonly _RenderOneXLUSpriteFn _RenderOneXLUSprite = Memory.CallFunction<_RenderOneXLUSpriteFn>(RenderOneXLUSpriteAddr);
-        private static readonly _CalcScreenCoorsFn _CalcScreenCoors = Memory.CallFunction<_CalcScreenCoorsFn>(CalcScreenCoorsAddr);
+        private static _RenderOneXLUSpriteFn _RenderOneXLUSpriteStorage;
+        private static _RenderOneXLUSpriteFn _RenderOneXLUSprite =>
+            _RenderOneXLUSpriteStorage ?? (_RenderOneXLUSpriteStorage = Memory.CallFunction<_RenderOneXLUSpriteFn>(RenderOneXLUSpriteAddr));
+        private static _CalcScreenCoorsFn _CalcScreenCoorsStorage;
+        private static _CalcScreenCoorsFn _CalcScreenCoors =>
+            _CalcScreenCoorsStorage ?? (_CalcScreenCoorsStorage = Memory.CallFunction<_CalcScreenCoorsFn>(CalcScreenCoorsAddr));
 
         /// <summary>Renders a 2D sprite at a 3D position (screen-space, set by rhw).</summary>
         public static void RenderOneXLUSprite(float x, float y, float z, float halfWidth, float halfHeight,

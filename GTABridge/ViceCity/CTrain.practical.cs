@@ -14,8 +14,9 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _TrainThisPedVoid(IntPtr _this, IntPtr ped);
 
-        private static readonly _TrainThisPedVoid _AddPassenger =
-            Memory.CallFunction<_TrainThisPedVoid>(AddPassengerAddr);
+        private static _TrainThisPedVoid _AddPassengerStorage;
+        private static _TrainThisPedVoid _AddPassenger =>
+            _AddPassengerStorage ?? (_AddPassengerStorage = Memory.CallFunction<_TrainThisPedVoid>(AddPassengerAddr));
 
         /// <summary>
         /// <c>CTrain::AddPassenger</c> (0x5B2C60). The native implementation is empty; it is

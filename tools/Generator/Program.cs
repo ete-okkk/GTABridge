@@ -657,8 +657,14 @@ namespace GTABridge.Generator
             sb.Append("        [UnmanagedFunctionPointer(CallingConvention.").Append(convention).Append(")]\n");
             sb.Append("        public delegate ").Append(delegateRet).Append(' ').Append(delegateName)
                 .Append('(').Append(string.Join(", ", delegateParams)).Append(");\n");
-            sb.Append("        private static readonly ").Append(delegateName).Append(' ').Append(callName)
-                .Append(" = Memory.CallFunction<").Append(delegateName).Append(">(").Append(Hex(member.Address)).Append(");\n");
+            // The delegate is bound on first use, not in a field initializer: a field
+            // initializer runs as soon as the type is touched, and Marshal.GetDelegateForFunctionPointer
+            // against an unmapped game address faults outside gta-vc.exe (test host, Studio,
+            // preview). A lazy property keeps the wrapper type safe to touch.
+            sb.Append("        private static ").Append(delegateName).Append(' ').Append(callName).Append("Storage;\n");
+            sb.Append("        private static ").Append(delegateName).Append(' ').Append(callName).Append(" =>\n");
+            sb.Append("            ").Append(callName).Append("Storage ?? (").Append(callName).Append("Storage = Memory.CallFunction<")
+                .Append(delegateName).Append(">(").Append(Hex(member.Address)).Append("));\n");
             sb.Append("        public ").Append(thisCall ? "" : "static ").Append(ret).Append(' ').Append(member.Name)
                 .Append('(').Append(string.Join(", ", publicParams)).Append(")\n        {\n");
             if (wrapReturn)

@@ -82,22 +82,54 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidPtrUIntPtrFn(IntPtr buffer, IntPtr outSize);
 
-        private static readonly _VoidFn _CheckPoolsEmpty = Memory.CallFunction<_VoidFn>(CheckPoolsEmptyAddr);
-        private static readonly _IntPtrIntFn _GetObject = Memory.CallFunction<_IntPtrIntFn>(GetObjectAddr);
-        private static readonly _IntIntPtrFn _GetObjectRef = Memory.CallFunction<_IntIntPtrFn>(GetObjectRefAddr);
-        private static readonly _IntPtrIntFn _GetPed = Memory.CallFunction<_IntPtrIntFn>(GetPedAddr);
-        private static readonly _IntIntPtrFn _GetPedRef = Memory.CallFunction<_IntIntPtrFn>(GetPedRefAddr);
-        private static readonly _IntPtrIntFn _GetVehicle = Memory.CallFunction<_IntPtrIntFn>(GetVehicleAddr);
-        private static readonly _IntIntPtrFn _GetVehicleRef = Memory.CallFunction<_IntIntPtrFn>(GetVehicleRefAddr);
-        private static readonly _VoidFn _Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
-        private static readonly _VoidPtrUIntFn _LoadObjectPool = Memory.CallFunction<_VoidPtrUIntFn>(LoadObjectPoolAddr);
-        private static readonly _VoidPtrUIntFn _LoadPedPool = Memory.CallFunction<_VoidPtrUIntFn>(LoadPedPoolAddr);
-        private static readonly _VoidPtrUIntFn _LoadVehiclePool = Memory.CallFunction<_VoidPtrUIntFn>(LoadVehiclePoolAddr);
-        private static readonly _VoidIntFn _MakeSureSlotInObjectPoolIsEmpty = Memory.CallFunction<_VoidIntFn>(MakeSureSlotInObjectPoolIsEmptyAddr);
-        private static readonly _VoidPtrUIntPtrFn _SaveObjectPool = Memory.CallFunction<_VoidPtrUIntPtrFn>(SaveObjectPoolAddr);
-        private static readonly _VoidPtrUIntPtrFn _SavePedPool = Memory.CallFunction<_VoidPtrUIntPtrFn>(SavePedPoolAddr);
-        private static readonly _VoidPtrUIntPtrFn _SaveVehiclePool = Memory.CallFunction<_VoidPtrUIntPtrFn>(SaveVehiclePoolAddr);
-        private static readonly _VoidFn _ShutDown = Memory.CallFunction<_VoidFn>(ShutDownAddr);
+        private static _VoidFn _CheckPoolsEmptyStorage;
+        private static _VoidFn _CheckPoolsEmpty =>
+            _CheckPoolsEmptyStorage ?? (_CheckPoolsEmptyStorage = Memory.CallFunction<_VoidFn>(CheckPoolsEmptyAddr));
+        private static _IntPtrIntFn _GetObjectStorage;
+        private static _IntPtrIntFn _GetObject =>
+            _GetObjectStorage ?? (_GetObjectStorage = Memory.CallFunction<_IntPtrIntFn>(GetObjectAddr));
+        private static _IntIntPtrFn _GetObjectRefStorage;
+        private static _IntIntPtrFn _GetObjectRef =>
+            _GetObjectRefStorage ?? (_GetObjectRefStorage = Memory.CallFunction<_IntIntPtrFn>(GetObjectRefAddr));
+        private static _IntPtrIntFn _GetPedStorage;
+        private static _IntPtrIntFn _GetPed =>
+            _GetPedStorage ?? (_GetPedStorage = Memory.CallFunction<_IntPtrIntFn>(GetPedAddr));
+        private static _IntIntPtrFn _GetPedRefStorage;
+        private static _IntIntPtrFn _GetPedRef =>
+            _GetPedRefStorage ?? (_GetPedRefStorage = Memory.CallFunction<_IntIntPtrFn>(GetPedRefAddr));
+        private static _IntPtrIntFn _GetVehicleStorage;
+        private static _IntPtrIntFn _GetVehicle =>
+            _GetVehicleStorage ?? (_GetVehicleStorage = Memory.CallFunction<_IntPtrIntFn>(GetVehicleAddr));
+        private static _IntIntPtrFn _GetVehicleRefStorage;
+        private static _IntIntPtrFn _GetVehicleRef =>
+            _GetVehicleRefStorage ?? (_GetVehicleRefStorage = Memory.CallFunction<_IntIntPtrFn>(GetVehicleRefAddr));
+        private static _VoidFn _InitialiseStorage;
+        private static _VoidFn _Initialise =>
+            _InitialiseStorage ?? (_InitialiseStorage = Memory.CallFunction<_VoidFn>(InitialiseAddr));
+        private static _VoidPtrUIntFn _LoadObjectPoolStorage;
+        private static _VoidPtrUIntFn _LoadObjectPool =>
+            _LoadObjectPoolStorage ?? (_LoadObjectPoolStorage = Memory.CallFunction<_VoidPtrUIntFn>(LoadObjectPoolAddr));
+        private static _VoidPtrUIntFn _LoadPedPoolStorage;
+        private static _VoidPtrUIntFn _LoadPedPool =>
+            _LoadPedPoolStorage ?? (_LoadPedPoolStorage = Memory.CallFunction<_VoidPtrUIntFn>(LoadPedPoolAddr));
+        private static _VoidPtrUIntFn _LoadVehiclePoolStorage;
+        private static _VoidPtrUIntFn _LoadVehiclePool =>
+            _LoadVehiclePoolStorage ?? (_LoadVehiclePoolStorage = Memory.CallFunction<_VoidPtrUIntFn>(LoadVehiclePoolAddr));
+        private static _VoidIntFn _MakeSureSlotInObjectPoolIsEmptyStorage;
+        private static _VoidIntFn _MakeSureSlotInObjectPoolIsEmpty =>
+            _MakeSureSlotInObjectPoolIsEmptyStorage ?? (_MakeSureSlotInObjectPoolIsEmptyStorage = Memory.CallFunction<_VoidIntFn>(MakeSureSlotInObjectPoolIsEmptyAddr));
+        private static _VoidPtrUIntPtrFn _SaveObjectPoolStorage;
+        private static _VoidPtrUIntPtrFn _SaveObjectPool =>
+            _SaveObjectPoolStorage ?? (_SaveObjectPoolStorage = Memory.CallFunction<_VoidPtrUIntPtrFn>(SaveObjectPoolAddr));
+        private static _VoidPtrUIntPtrFn _SavePedPoolStorage;
+        private static _VoidPtrUIntPtrFn _SavePedPool =>
+            _SavePedPoolStorage ?? (_SavePedPoolStorage = Memory.CallFunction<_VoidPtrUIntPtrFn>(SavePedPoolAddr));
+        private static _VoidPtrUIntPtrFn _SaveVehiclePoolStorage;
+        private static _VoidPtrUIntPtrFn _SaveVehiclePool =>
+            _SaveVehiclePoolStorage ?? (_SaveVehiclePoolStorage = Memory.CallFunction<_VoidPtrUIntPtrFn>(SaveVehiclePoolAddr));
+        private static _VoidFn _ShutDownStorage;
+        private static _VoidFn _ShutDown =>
+            _ShutDownStorage ?? (_ShutDownStorage = Memory.CallFunction<_VoidFn>(ShutDownAddr));
 
         public static void CheckPoolsEmpty() => _CheckPoolsEmpty();
         public static void Initialise() => _Initialise();

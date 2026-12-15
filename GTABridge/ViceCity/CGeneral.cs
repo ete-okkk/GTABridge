@@ -28,13 +28,27 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate byte _SolveQuadraticFn(float a, float b, float c, ref float x1, ref float x2);
 
-        private static readonly _FFn _GetATanOfXY = Memory.CallFunction<_FFn>(GetATanOfXYAddr);
-        private static readonly _FFFFFn _GetAngleBetweenPoints = Memory.CallFunction<_FFFFFn>(GetAngleBetweenPointsAddr);
-        private static readonly _IntFFFn _GetNodeHeadingFromVector = Memory.CallFunction<_IntFFFn>(GetNodeHeadingFromVectorAddr);
-        private static readonly _FFFFFn _GetRadianAngleBetweenPoints = Memory.CallFunction<_FFFFFn>(GetRadianAngleBetweenPointsAddr);
-        private static readonly _FFn2 _LimitAngle = Memory.CallFunction<_FFn2>(LimitAngleAddr);
-        private static readonly _FFn2 _LimitRadianAngle = Memory.CallFunction<_FFn2>(LimitRadianAngleAddr);
-        private static readonly _SolveQuadraticFn _SolveQuadratic = Memory.CallFunction<_SolveQuadraticFn>(SolveQuadraticAddr);
+        private static _FFn _GetATanOfXYStorage;
+        private static _FFn _GetATanOfXY =>
+            _GetATanOfXYStorage ?? (_GetATanOfXYStorage = Memory.CallFunction<_FFn>(GetATanOfXYAddr));
+        private static _FFFFFn _GetAngleBetweenPointsStorage;
+        private static _FFFFFn _GetAngleBetweenPoints =>
+            _GetAngleBetweenPointsStorage ?? (_GetAngleBetweenPointsStorage = Memory.CallFunction<_FFFFFn>(GetAngleBetweenPointsAddr));
+        private static _IntFFFn _GetNodeHeadingFromVectorStorage;
+        private static _IntFFFn _GetNodeHeadingFromVector =>
+            _GetNodeHeadingFromVectorStorage ?? (_GetNodeHeadingFromVectorStorage = Memory.CallFunction<_IntFFFn>(GetNodeHeadingFromVectorAddr));
+        private static _FFFFFn _GetRadianAngleBetweenPointsStorage;
+        private static _FFFFFn _GetRadianAngleBetweenPoints =>
+            _GetRadianAngleBetweenPointsStorage ?? (_GetRadianAngleBetweenPointsStorage = Memory.CallFunction<_FFFFFn>(GetRadianAngleBetweenPointsAddr));
+        private static _FFn2 _LimitAngleStorage;
+        private static _FFn2 _LimitAngle =>
+            _LimitAngleStorage ?? (_LimitAngleStorage = Memory.CallFunction<_FFn2>(LimitAngleAddr));
+        private static _FFn2 _LimitRadianAngleStorage;
+        private static _FFn2 _LimitRadianAngle =>
+            _LimitRadianAngleStorage ?? (_LimitRadianAngleStorage = Memory.CallFunction<_FFn2>(LimitRadianAngleAddr));
+        private static _SolveQuadraticFn _SolveQuadraticStorage;
+        private static _SolveQuadraticFn _SolveQuadratic =>
+            _SolveQuadraticStorage ?? (_SolveQuadraticStorage = Memory.CallFunction<_SolveQuadraticFn>(SolveQuadraticAddr));
 
         /// <summary>Arctangent for the specified X/Y coords.</summary>
         public static float GetATanOfXY(float x, float y) => _GetATanOfXY(x, y);

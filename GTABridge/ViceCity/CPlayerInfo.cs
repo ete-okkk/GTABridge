@@ -17,13 +17,19 @@ namespace GTABridge.ViceCity
         // CPlayerInfo::SetPlayerSkin(char const*) 0x4BBB70 (thiscall)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _SetPlayerSkinFn(IntPtr _this, IntPtr skinName);
-        private static readonly _SetPlayerSkinFn _SetPlayerSkin = Memory.CallFunction<_SetPlayerSkinFn>(0x4BBB70);
+        private static _SetPlayerSkinFn _SetPlayerSkinStorage;
+        private static _SetPlayerSkinFn _SetPlayerSkin =>
+            _SetPlayerSkinStorage ?? (_SetPlayerSkinStorage = Memory.CallFunction<_SetPlayerSkinFn>(0x4BBB70));
 
         // CPlayerInfo::LoadPlayerSkin() 0x4BBB30 / DeletePlayerSkin() 0x4BBB10
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
-        private static readonly _ThisVoidFn _LoadPlayerSkin = Memory.CallFunction<_ThisVoidFn>(0x4BBB30);
-        private static readonly _ThisVoidFn _DeletePlayerSkin = Memory.CallFunction<_ThisVoidFn>(0x4BBB10);
+        private static _ThisVoidFn _LoadPlayerSkinStorage;
+        private static _ThisVoidFn _LoadPlayerSkin =>
+            _LoadPlayerSkinStorage ?? (_LoadPlayerSkinStorage = Memory.CallFunction<_ThisVoidFn>(0x4BBB30));
+        private static _ThisVoidFn _DeletePlayerSkinStorage;
+        private static _ThisVoidFn _DeletePlayerSkin =>
+            _DeletePlayerSkinStorage ?? (_DeletePlayerSkinStorage = Memory.CallFunction<_ThisVoidFn>(0x4BBB10));
 
         // Persistent native buffer for the name (the function stores the pointer, rule 10).
         private static IntPtr _skinNameBuffer;

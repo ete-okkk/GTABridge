@@ -84,7 +84,7 @@ The array order is the file order (the hooks come from the `method` entries, in 
 | `kind` | Fields | Emits |
 |---|---|---|
 | `vtable` | `index`, `name`, `return`, `params[]` | delegate + `Memory.CallVirtualFunction<...>(_vtable.ToInt32(), index)` |
-| `method` | `name`, `return`, `address`, `convention` (`ThisCall`/`Cdecl`), `params[]`, `managedReturn`, `wrapReturn`, `hook` | delegate + `Memory.CallFunction<T>(addr)`, and an entry in `Hook` |
+| `method` | `name`, `return`, `address`, `convention` (`ThisCall`/`Cdecl`), `params[]`, `managedReturn`, `wrapReturn`, `hook` | delegate + lazy `Memory.CallFunction<T>(addr)` on first use, and an entry in `Hook` |
 | `partial` | `name`, `return`, `impl`, `offset` | overload that delegates to the hand-written partial helper |
 
 Parameters: `{ "native": "CVector&", "name": "posn" }`. They are translated to `ref CVector`,

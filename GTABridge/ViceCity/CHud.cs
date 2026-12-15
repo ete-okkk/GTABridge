@@ -97,25 +97,51 @@ namespace GTABridge.ViceCity
             [MarshalAs(UnmanagedType.U1)] bool quickMessage,
             [MarshalAs(UnmanagedType.U1)] bool permanent);
 
-        private static readonly _CdeclVoid _Draw = Memory.CallFunction<_CdeclVoid>(DrawAddr);
-        private static readonly _CdeclVoid _DrawAfterFade = Memory.CallFunction<_CdeclVoid>(DrawAfterFadeAddr);
-        private static readonly _CdeclIntIntVoid _DrawFadeState = Memory.CallFunction<_CdeclIntIntVoid>(DrawFadeStateAddr);
-        private static readonly _CdeclVoid _GetRidOfAllHudMessages =
-            Memory.CallFunction<_CdeclVoid>(GetRidOfAllHudMessagesAddr);
-        private static readonly _CdeclVoid _Initialise = Memory.CallFunction<_CdeclVoid>(InitialiseAddr);
-        private static readonly _CdeclBool _IsHelpMessageBeingDisplayed =
-            Memory.CallFunction<_CdeclBool>(IsHelpMessageBeingDisplayedAddr);
-        private static readonly _CdeclVoid _ReInitialise = Memory.CallFunction<_CdeclVoid>(ReInitialiseAddr);
-        private static readonly _CdeclVoid _ResetWastedText = Memory.CallFunction<_CdeclVoid>(ResetWastedTextAddr);
-        private static readonly _CdeclTextStyleFn _SetBigMessage =
-            Memory.CallFunction<_CdeclTextStyleFn>(SetBigMessageAddr);
-        private static readonly _CdeclHelpFn _SetHelpMessage =
-            Memory.CallFunction<_CdeclHelpFn>(SetHelpMessageAddr);
-        private static readonly _CdeclTextFn _SetMessage = Memory.CallFunction<_CdeclTextFn>(SetMessageAddr);
-        private static readonly _CdeclTextFn _SetPagerMessage = Memory.CallFunction<_CdeclTextFn>(SetPagerMessageAddr);
-        private static readonly _CdeclTextFn _SetVehicleName = Memory.CallFunction<_CdeclTextFn>(SetVehicleNameAddr);
-        private static readonly _CdeclTextFn _SetZoneName = Memory.CallFunction<_CdeclTextFn>(SetZoneNameAddr);
-        private static readonly _CdeclVoid _Shutdown = Memory.CallFunction<_CdeclVoid>(ShutdownAddr);
+        private static _CdeclVoid _DrawStorage;
+        private static _CdeclVoid _Draw =>
+            _DrawStorage ?? (_DrawStorage = Memory.CallFunction<_CdeclVoid>(DrawAddr));
+        private static _CdeclVoid _DrawAfterFadeStorage;
+        private static _CdeclVoid _DrawAfterFade =>
+            _DrawAfterFadeStorage ?? (_DrawAfterFadeStorage = Memory.CallFunction<_CdeclVoid>(DrawAfterFadeAddr));
+        private static _CdeclIntIntVoid _DrawFadeStateStorage;
+        private static _CdeclIntIntVoid _DrawFadeState =>
+            _DrawFadeStateStorage ?? (_DrawFadeStateStorage = Memory.CallFunction<_CdeclIntIntVoid>(DrawFadeStateAddr));
+        private static _CdeclVoid _GetRidOfAllHudMessagesStorage;
+        private static _CdeclVoid _GetRidOfAllHudMessages =>
+            _GetRidOfAllHudMessagesStorage ?? (_GetRidOfAllHudMessagesStorage = Memory.CallFunction<_CdeclVoid>(GetRidOfAllHudMessagesAddr));
+        private static _CdeclVoid _InitialiseStorage;
+        private static _CdeclVoid _Initialise =>
+            _InitialiseStorage ?? (_InitialiseStorage = Memory.CallFunction<_CdeclVoid>(InitialiseAddr));
+        private static _CdeclBool _IsHelpMessageBeingDisplayedStorage;
+        private static _CdeclBool _IsHelpMessageBeingDisplayed =>
+            _IsHelpMessageBeingDisplayedStorage ?? (_IsHelpMessageBeingDisplayedStorage = Memory.CallFunction<_CdeclBool>(IsHelpMessageBeingDisplayedAddr));
+        private static _CdeclVoid _ReInitialiseStorage;
+        private static _CdeclVoid _ReInitialise =>
+            _ReInitialiseStorage ?? (_ReInitialiseStorage = Memory.CallFunction<_CdeclVoid>(ReInitialiseAddr));
+        private static _CdeclVoid _ResetWastedTextStorage;
+        private static _CdeclVoid _ResetWastedText =>
+            _ResetWastedTextStorage ?? (_ResetWastedTextStorage = Memory.CallFunction<_CdeclVoid>(ResetWastedTextAddr));
+        private static _CdeclTextStyleFn _SetBigMessageStorage;
+        private static _CdeclTextStyleFn _SetBigMessage =>
+            _SetBigMessageStorage ?? (_SetBigMessageStorage = Memory.CallFunction<_CdeclTextStyleFn>(SetBigMessageAddr));
+        private static _CdeclHelpFn _SetHelpMessageStorage;
+        private static _CdeclHelpFn _SetHelpMessage =>
+            _SetHelpMessageStorage ?? (_SetHelpMessageStorage = Memory.CallFunction<_CdeclHelpFn>(SetHelpMessageAddr));
+        private static _CdeclTextFn _SetMessageStorage;
+        private static _CdeclTextFn _SetMessage =>
+            _SetMessageStorage ?? (_SetMessageStorage = Memory.CallFunction<_CdeclTextFn>(SetMessageAddr));
+        private static _CdeclTextFn _SetPagerMessageStorage;
+        private static _CdeclTextFn _SetPagerMessage =>
+            _SetPagerMessageStorage ?? (_SetPagerMessageStorage = Memory.CallFunction<_CdeclTextFn>(SetPagerMessageAddr));
+        private static _CdeclTextFn _SetVehicleNameStorage;
+        private static _CdeclTextFn _SetVehicleName =>
+            _SetVehicleNameStorage ?? (_SetVehicleNameStorage = Memory.CallFunction<_CdeclTextFn>(SetVehicleNameAddr));
+        private static _CdeclTextFn _SetZoneNameStorage;
+        private static _CdeclTextFn _SetZoneName =>
+            _SetZoneNameStorage ?? (_SetZoneNameStorage = Memory.CallFunction<_CdeclTextFn>(SetZoneNameAddr));
+        private static _CdeclVoid _ShutdownStorage;
+        private static _CdeclVoid _Shutdown =>
+            _ShutdownStorage ?? (_ShutdownStorage = Memory.CallFunction<_CdeclVoid>(ShutdownAddr));
 
         private static IntPtr PinText(ref IntPtr buffer, int capacity, string text)
         {

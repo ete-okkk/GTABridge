@@ -240,6 +240,19 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Fixed
 
+- **The full Release test suite crashed/hung in a test host because wrapper types bound native
+  delegates eagerly.** `CVehicle`, `CObject` and the other Vice City classes initialized
+  `Memory.CallFunction` delegates in `static readonly` field initializers. Touching a type outside
+  `gta-vc.exe` (test host, Studio, preview) called `Marshal.GetDelegateForFunctionPointer` against
+  an unmapped game address; the optimized JIT initialized those types before the `Exists`/guard
+  branch, so `VehicleTests` and `ObjectAndWorldTests` faulted the host and `dotnet test -c Release`
+  reported a blocked test host. All 464 wrapper delegates (414 hand-written across 50 files and 50
+  generated in `CEntity`/`CPopulation`) are now lazy properties bound on first use, and the
+  generator emits the same pattern (`Generated/` regenerated). `WrapperInitializationTests` runs
+  every `GTABridge.ViceCity` class constructor outside the game; the full suite is 406/406 green
+  in Debug and Release.
+- **The smoke still expected `CMessages.GetWideStringLength("GTABridge")` to return 6** (the
+  length of the old `GTASDK` name); it now expects 9, so the in-game smoke reports `SMOKE OK`.
 - **Ambient police and emergency spawns turned into `male01` civilians.** The `Population`
   `AddPed` detour converted every `Cop`/`Emergency`/`Fireman` ambient spawn into `CivMale`, but
   the engine's second `AddPed` argument for `Cop` is a cop subtype (0..5), not a ped model index:

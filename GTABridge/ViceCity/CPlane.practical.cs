@@ -15,7 +15,9 @@ namespace GTABridge.ViceCity
         private delegate void _LoadPathFn([MarshalAs(UnmanagedType.LPStr)] string name,
             ref int pathId, ref float speed, [MarshalAs(UnmanagedType.U1)] bool loop);
 
-        private static readonly _LoadPathFn _LoadPath = Memory.CallFunction<_LoadPathFn>(LoadPathAddr);
+        private static _LoadPathFn _LoadPathStorage;
+        private static _LoadPathFn _LoadPath =>
+            _LoadPathStorage ?? (_LoadPathStorage = Memory.CallFunction<_LoadPathFn>(LoadPathAddr));
 
         /// <summary>
         /// <c>CPlane::LoadPath</c> (0x5B1FF0, cdecl). The path file must already be available

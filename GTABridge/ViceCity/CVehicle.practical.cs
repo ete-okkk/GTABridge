@@ -106,26 +106,36 @@ namespace GTABridge.ViceCity
         private delegate void _VehicleThisEntityWeaponFloatVectorVoid(IntPtr _this, IntPtr damager,
             eWeaponType weapon, float intensity, CVector coords);
 
-        private static readonly _VehicleThisU1Bool _CanPedExitCar =
-            Memory.CallFunction<_VehicleThisU1Bool>(CanPedExitCarAddr);
-        private static readonly _VehicleThisPedByteBool _AddPassengerSeat =
-            Memory.CallFunction<_VehicleThisPedByteBool>(AddPassengerSeatAddr);
-        private static readonly _VehicleThisPedBool _AddPassenger =
-            Memory.CallFunction<_VehicleThisPedBool>(AddPassengerAddr);
-        private static readonly _VehicleThisPedVoid _RemovePassenger =
-            Memory.CallFunction<_VehicleThisPedVoid>(RemovePassengerAddr);
-        private static readonly _VehicleThisPedVoid _SetDriver =
-            Memory.CallFunction<_VehicleThisPedVoid>(SetDriverAddr);
-        private static readonly _VThisBool _IsUpsideDown =
-            Memory.CallFunction<_VThisBool>(IsUpsideDownAddr);
-        private static readonly _VThisBool _IsOnItsSide =
-            Memory.CallFunction<_VThisBool>(IsOnItsSideAddr);
-        private static readonly _VThisBool _CanPedEnterCar =
-            Memory.CallFunction<_VThisBool>(CanPedEnterCarAddr);
-        private static readonly _VThisVoid _ExtinguishCarFire =
-            Memory.CallFunction<_VThisVoid>(ExtinguishCarFireAddr);
-        private static readonly _VehicleThisEntityWeaponFloatVectorVoid _InflictDamage =
-            Memory.CallFunction<_VehicleThisEntityWeaponFloatVectorVoid>(InflictDamageAddr);
+        private static _VehicleThisU1Bool _CanPedExitCarStorage;
+        private static _VehicleThisU1Bool _CanPedExitCar =>
+            _CanPedExitCarStorage ?? (_CanPedExitCarStorage = Memory.CallFunction<_VehicleThisU1Bool>(CanPedExitCarAddr));
+        private static _VehicleThisPedByteBool _AddPassengerSeatStorage;
+        private static _VehicleThisPedByteBool _AddPassengerSeat =>
+            _AddPassengerSeatStorage ?? (_AddPassengerSeatStorage = Memory.CallFunction<_VehicleThisPedByteBool>(AddPassengerSeatAddr));
+        private static _VehicleThisPedBool _AddPassengerStorage;
+        private static _VehicleThisPedBool _AddPassenger =>
+            _AddPassengerStorage ?? (_AddPassengerStorage = Memory.CallFunction<_VehicleThisPedBool>(AddPassengerAddr));
+        private static _VehicleThisPedVoid _RemovePassengerStorage;
+        private static _VehicleThisPedVoid _RemovePassenger =>
+            _RemovePassengerStorage ?? (_RemovePassengerStorage = Memory.CallFunction<_VehicleThisPedVoid>(RemovePassengerAddr));
+        private static _VehicleThisPedVoid _SetDriverStorage;
+        private static _VehicleThisPedVoid _SetDriver =>
+            _SetDriverStorage ?? (_SetDriverStorage = Memory.CallFunction<_VehicleThisPedVoid>(SetDriverAddr));
+        private static _VThisBool _IsUpsideDownStorage;
+        private static _VThisBool _IsUpsideDown =>
+            _IsUpsideDownStorage ?? (_IsUpsideDownStorage = Memory.CallFunction<_VThisBool>(IsUpsideDownAddr));
+        private static _VThisBool _IsOnItsSideStorage;
+        private static _VThisBool _IsOnItsSide =>
+            _IsOnItsSideStorage ?? (_IsOnItsSideStorage = Memory.CallFunction<_VThisBool>(IsOnItsSideAddr));
+        private static _VThisBool _CanPedEnterCarStorage;
+        private static _VThisBool _CanPedEnterCar =>
+            _CanPedEnterCarStorage ?? (_CanPedEnterCarStorage = Memory.CallFunction<_VThisBool>(CanPedEnterCarAddr));
+        private static _VThisVoid _ExtinguishCarFireStorage;
+        private static _VThisVoid _ExtinguishCarFire =>
+            _ExtinguishCarFireStorage ?? (_ExtinguishCarFireStorage = Memory.CallFunction<_VThisVoid>(ExtinguishCarFireAddr));
+        private static _VehicleThisEntityWeaponFloatVectorVoid _InflictDamageStorage;
+        private static _VehicleThisEntityWeaponFloatVectorVoid _InflictDamage =>
+            _InflictDamageStorage ?? (_InflictDamageStorage = Memory.CallFunction<_VehicleThisEntityWeaponFloatVectorVoid>(InflictDamageAddr));
 
         private static bool IsFinite(float value)
         {

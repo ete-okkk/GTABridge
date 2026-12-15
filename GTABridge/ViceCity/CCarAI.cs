@@ -38,22 +38,54 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrPtrVoidFn(IntPtr vehicle, IntPtr other);
 
-        private static readonly _PtrVoidFn Call_AddAmbulanceOccupants = Memory.CallFunction<_PtrVoidFn>(AddAmbulanceOccupantsAddr);
-        private static readonly _PtrVoidFn Call_AddFiretruckOccupants = Memory.CallFunction<_PtrVoidFn>(AddFiretruckOccupantsAddr);
-        private static readonly _PtrVoidFn Call_AddPoliceCarOccupants = Memory.CallFunction<_PtrVoidFn>(AddPoliceCarOccupantsAddr);
-        private static readonly _PtrVoidFn Call_CarHasReasonToStop = Memory.CallFunction<_PtrVoidFn>(CarHasReasonToStopAddr);
-        private static readonly _NoArgByteFn Call_FindPoliceBoatMissionForWantedLevel = Memory.CallFunction<_NoArgByteFn>(FindPoliceBoatMissionForWantedLevelAddr);
-        private static readonly _NoArgByteFn Call_FindPoliceCarMissionForWantedLevel = Memory.CallFunction<_NoArgByteFn>(FindPoliceCarMissionForWantedLevelAddr);
-        private static readonly _PtrIntFn Call_FindPoliceCarSpeedForWantedLevel = Memory.CallFunction<_PtrIntFn>(FindPoliceCarSpeedForWantedLevelAddr);
-        private static readonly _PtrRefVecFloatFn Call_GetCarToGoToCoors = Memory.CallFunction<_PtrRefVecFloatFn>(GetCarToGoToCoorsAddr);
-        private static readonly _PtrRefVecFloatFn Call_GetCarToParkAtCoors = Memory.CallFunction<_PtrRefVecFloatFn>(GetCarToParkAtCoorsAddr);
-        private static readonly _PtrVoidFn Call_MakeWayForCarWithSiren = Memory.CallFunction<_PtrVoidFn>(MakeWayForCarWithSirenAddr);
-        private static readonly _PtrVoidFn Call_MellowOutChaseSpeed = Memory.CallFunction<_PtrVoidFn>(MellowOutChaseSpeedAddr);
-        private static readonly _PtrVoidFn Call_MellowOutChaseSpeedBoat = Memory.CallFunction<_PtrVoidFn>(MellowOutChaseSpeedBoatAddr);
-        private static readonly _PtrPtrVoidFn Call_TellCarToRamOtherCar = Memory.CallFunction<_PtrPtrVoidFn>(TellCarToRamOtherCarAddr);
-        private static readonly _PtrVoidFn Call_TellOccupantsToFleeCar = Memory.CallFunction<_PtrVoidFn>(TellOccupantsToFleeCarAddr);
-        private static readonly _PtrVoidFn Call_TellOccupantsToLeaveCar = Memory.CallFunction<_PtrVoidFn>(TellOccupantsToLeaveCarAddr);
-        private static readonly _PtrVoidFn Call_UpdateCarAI = Memory.CallFunction<_PtrVoidFn>(UpdateCarAIAddr);
+        private static _PtrVoidFn Call_AddAmbulanceOccupantsStorage;
+        private static _PtrVoidFn Call_AddAmbulanceOccupants =>
+            Call_AddAmbulanceOccupantsStorage ?? (Call_AddAmbulanceOccupantsStorage = Memory.CallFunction<_PtrVoidFn>(AddAmbulanceOccupantsAddr));
+        private static _PtrVoidFn Call_AddFiretruckOccupantsStorage;
+        private static _PtrVoidFn Call_AddFiretruckOccupants =>
+            Call_AddFiretruckOccupantsStorage ?? (Call_AddFiretruckOccupantsStorage = Memory.CallFunction<_PtrVoidFn>(AddFiretruckOccupantsAddr));
+        private static _PtrVoidFn Call_AddPoliceCarOccupantsStorage;
+        private static _PtrVoidFn Call_AddPoliceCarOccupants =>
+            Call_AddPoliceCarOccupantsStorage ?? (Call_AddPoliceCarOccupantsStorage = Memory.CallFunction<_PtrVoidFn>(AddPoliceCarOccupantsAddr));
+        private static _PtrVoidFn Call_CarHasReasonToStopStorage;
+        private static _PtrVoidFn Call_CarHasReasonToStop =>
+            Call_CarHasReasonToStopStorage ?? (Call_CarHasReasonToStopStorage = Memory.CallFunction<_PtrVoidFn>(CarHasReasonToStopAddr));
+        private static _NoArgByteFn Call_FindPoliceBoatMissionForWantedLevelStorage;
+        private static _NoArgByteFn Call_FindPoliceBoatMissionForWantedLevel =>
+            Call_FindPoliceBoatMissionForWantedLevelStorage ?? (Call_FindPoliceBoatMissionForWantedLevelStorage = Memory.CallFunction<_NoArgByteFn>(FindPoliceBoatMissionForWantedLevelAddr));
+        private static _NoArgByteFn Call_FindPoliceCarMissionForWantedLevelStorage;
+        private static _NoArgByteFn Call_FindPoliceCarMissionForWantedLevel =>
+            Call_FindPoliceCarMissionForWantedLevelStorage ?? (Call_FindPoliceCarMissionForWantedLevelStorage = Memory.CallFunction<_NoArgByteFn>(FindPoliceCarMissionForWantedLevelAddr));
+        private static _PtrIntFn Call_FindPoliceCarSpeedForWantedLevelStorage;
+        private static _PtrIntFn Call_FindPoliceCarSpeedForWantedLevel =>
+            Call_FindPoliceCarSpeedForWantedLevelStorage ?? (Call_FindPoliceCarSpeedForWantedLevelStorage = Memory.CallFunction<_PtrIntFn>(FindPoliceCarSpeedForWantedLevelAddr));
+        private static _PtrRefVecFloatFn Call_GetCarToGoToCoorsStorage;
+        private static _PtrRefVecFloatFn Call_GetCarToGoToCoors =>
+            Call_GetCarToGoToCoorsStorage ?? (Call_GetCarToGoToCoorsStorage = Memory.CallFunction<_PtrRefVecFloatFn>(GetCarToGoToCoorsAddr));
+        private static _PtrRefVecFloatFn Call_GetCarToParkAtCoorsStorage;
+        private static _PtrRefVecFloatFn Call_GetCarToParkAtCoors =>
+            Call_GetCarToParkAtCoorsStorage ?? (Call_GetCarToParkAtCoorsStorage = Memory.CallFunction<_PtrRefVecFloatFn>(GetCarToParkAtCoorsAddr));
+        private static _PtrVoidFn Call_MakeWayForCarWithSirenStorage;
+        private static _PtrVoidFn Call_MakeWayForCarWithSiren =>
+            Call_MakeWayForCarWithSirenStorage ?? (Call_MakeWayForCarWithSirenStorage = Memory.CallFunction<_PtrVoidFn>(MakeWayForCarWithSirenAddr));
+        private static _PtrVoidFn Call_MellowOutChaseSpeedStorage;
+        private static _PtrVoidFn Call_MellowOutChaseSpeed =>
+            Call_MellowOutChaseSpeedStorage ?? (Call_MellowOutChaseSpeedStorage = Memory.CallFunction<_PtrVoidFn>(MellowOutChaseSpeedAddr));
+        private static _PtrVoidFn Call_MellowOutChaseSpeedBoatStorage;
+        private static _PtrVoidFn Call_MellowOutChaseSpeedBoat =>
+            Call_MellowOutChaseSpeedBoatStorage ?? (Call_MellowOutChaseSpeedBoatStorage = Memory.CallFunction<_PtrVoidFn>(MellowOutChaseSpeedBoatAddr));
+        private static _PtrPtrVoidFn Call_TellCarToRamOtherCarStorage;
+        private static _PtrPtrVoidFn Call_TellCarToRamOtherCar =>
+            Call_TellCarToRamOtherCarStorage ?? (Call_TellCarToRamOtherCarStorage = Memory.CallFunction<_PtrPtrVoidFn>(TellCarToRamOtherCarAddr));
+        private static _PtrVoidFn Call_TellOccupantsToFleeCarStorage;
+        private static _PtrVoidFn Call_TellOccupantsToFleeCar =>
+            Call_TellOccupantsToFleeCarStorage ?? (Call_TellOccupantsToFleeCarStorage = Memory.CallFunction<_PtrVoidFn>(TellOccupantsToFleeCarAddr));
+        private static _PtrVoidFn Call_TellOccupantsToLeaveCarStorage;
+        private static _PtrVoidFn Call_TellOccupantsToLeaveCar =>
+            Call_TellOccupantsToLeaveCarStorage ?? (Call_TellOccupantsToLeaveCarStorage = Memory.CallFunction<_PtrVoidFn>(TellOccupantsToLeaveCarAddr));
+        private static _PtrVoidFn Call_UpdateCarAIStorage;
+        private static _PtrVoidFn Call_UpdateCarAI =>
+            Call_UpdateCarAIStorage ?? (Call_UpdateCarAIStorage = Memory.CallFunction<_PtrVoidFn>(UpdateCarAIAddr));
 
         public static void AddAmbulanceOccupants(CVehicle vehicle) => Call_AddAmbulanceOccupants((IntPtr)vehicle.BaseAddress);
         public static void AddFiretruckOccupants(CVehicle vehicle) => Call_AddFiretruckOccupants((IntPtr)vehicle.BaseAddress);

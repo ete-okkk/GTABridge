@@ -103,46 +103,126 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrRefVecFn(IntPtr p, ref CVector v);
 
-        private static readonly _IIIFn Call_AddToLoadedVehicleArray = Memory.CallFunction<_IIIFn>(AddToLoadedVehicleArrayAddr);
-        private static readonly _IIFn Call_AddToVehicleArray = Memory.CallFunction<_IIFn>(AddToVehicleArrayAddr);
-        private static readonly _IFn Call_ChooseCarModel = Memory.CallFunction<_IFn>(ChooseCarModelAddr);
-        private static readonly _IFn Call_ChooseCarModelToLoad = Memory.CallFunction<_IFn>(ChooseCarModelToLoadAddr);
-        private static readonly _PtrFn Call_ChooseCarRating = Memory.CallFunction<_PtrFn>(ChooseCarRatingAddr);
-        private static readonly _PtrRefIntFn Call_ChooseModel = Memory.CallFunction<_PtrRefIntFn>(ChooseModelAddr);
-        private static readonly _NoArgIntFn Call_ChoosePoliceCarModel = Memory.CallFunction<_NoArgIntFn>(ChoosePoliceCarModelAddr);
-        private static readonly _VoidFn Call_ClearInterestingVehicleList = Memory.CallFunction<_VoidFn>(ClearInterestingVehicleListAddr);
-        private static readonly _PtrRefVecFn Call_DragCarToPoint = Memory.CallFunction<_PtrRefVecFn>(DragCarToPointAddr);
-        private static readonly _PtrPtrFFFn Call_FindAngleToWeaveThroughTraffic = Memory.CallFunction<_PtrPtrFFFn>(FindAngleToWeaveThroughTrafficAddr);
-        private static readonly _PtrFn Call_FindLinksToGoWithTheseNodes = Memory.CallFunction<_PtrFn>(FindLinksToGoWithTheseNodesAddr);
-        private static readonly _PtrFloatFn Call_FindMaximumSpeedForThisCarInTraffic = Memory.CallFunction<_PtrFloatFn>(FindMaximumSpeedForThisCarInTrafficAddr);
-        private static readonly _IIISByteFn Call_FindPathDirection = Memory.CallFunction<_IIISByteFn>(FindPathDirectionAddr);
-        private static readonly _VoidFn Call_GenerateEmergencyServicesCar = Memory.CallFunction<_VoidFn>(GenerateEmergencyServicesCarAddr);
-        private static readonly _UIntVecBoolFn Call_GenerateOneEmergencyServicesCar = Memory.CallFunction<_UIntVecBoolFn>(GenerateOneEmergencyServicesCarAddr);
-        private static readonly _VoidFn Call_GenerateOneRandomCar = Memory.CallFunction<_VoidFn>(GenerateOneRandomCarAddr);
-        private static readonly _VoidFn Call_GenerateRandomCars = Memory.CallFunction<_VoidFn>(GenerateRandomCarsAddr);
-        private static readonly _VoidFn Call_Init = Memory.CallFunction<_VoidFn>(InitAddr);
-        private static readonly _PtrBoolFn Call_IsThisVehicleInteresting = Memory.CallFunction<_PtrBoolFn>(IsThisVehicleInterestingAddr);
-        private static readonly _PtrVoidFn Call_JoinCarWithRoadSystem = Memory.CallFunction<_PtrVoidFn>(JoinCarWithRoadSystemAddr);
-        private static readonly _PtrVecBoolFn Call_JoinCarWithRoadSystemGotoCoors = Memory.CallFunction<_PtrVecBoolFn>(JoinCarWithRoadSystemGotoCoorsAddr);
-        private static readonly _FFBoolFn Call_MapCouldMoveInThisArea = Memory.CallFunction<_FFBoolFn>(MapCouldMoveInThisAreaAddr);
-        private static readonly _PtrSByteFn Call_PickNextNodeAccordingStrategy = Memory.CallFunction<_PtrSByteFn>(PickNextNodeAccordingStrategyAddr);
-        private static readonly _PtrFn Call_PickNextNodeRandomly = Memory.CallFunction<_PtrFn>(PickNextNodeRandomlyAddr);
-        private static readonly _PtrFFPtrFn Call_PickNextNodeToChaseCar = Memory.CallFunction<_PtrFFPtrFn>(PickNextNodeToChaseCarAddr);
-        private static readonly _PtrBoolFn Call_PickNextNodeToFollowPath = Memory.CallFunction<_PtrBoolFn>(PickNextNodeToFollowPathAddr);
-        private static readonly _PtrVoidFn Call_PossiblyRemoveVehicle = Memory.CallFunction<_PtrVoidFn>(PossiblyRemoveVehicleAddr);
-        private static readonly _VoidFn Call_ReInit = Memory.CallFunction<_VoidFn>(ReInitAddr);
-        private static readonly _PtrVoidFn Call_RegisterVehicleOfInterest = Memory.CallFunction<_PtrVoidFn>(RegisterVehicleOfInterestAddr);
-        private static readonly _VoidFn Call_RemoveCarsIfThePoolGetsFull = Memory.CallFunction<_VoidFn>(RemoveCarsIfThePoolGetsFullAddr);
-        private static readonly _VoidFn Call_RemoveDistantCars = Memory.CallFunction<_VoidFn>(RemoveDistantCarsAddr);
-        private static readonly _PtrVoidFn Call_RemoveFromInterestingVehicleList = Memory.CallFunction<_PtrVoidFn>(RemoveFromInterestingVehicleListAddr);
-        private static readonly _IIFn Call_RemoveFromLoadedVehicleArray = Memory.CallFunction<_IIFn>(RemoveFromLoadedVehicleArrayAddr);
-        private static readonly _PtrVoidFn Call_ScanForPedDanger = Memory.CallFunction<_PtrVoidFn>(ScanForPedDangerAddr);
-        private static readonly _PtrVoidFn Call_SlowCarOnRailsDownForTrafficAndLights = Memory.CallFunction<_PtrVoidFn>(SlowCarOnRailsDownForTrafficAndLightsAddr);
-        private static readonly _PtrVoidFn Call_SteerAICarWithPhysics = Memory.CallFunction<_PtrVoidFn>(SteerAICarWithPhysicsAddr);
-        private static readonly _PtrVoidFn Call_SteerAIHeliTowardsTargetCoors = Memory.CallFunction<_PtrVoidFn>(SteerAIHeliTowardsTargetCoorsAddr);
-        private static readonly _PtrVoidFn Call_SteerAIPlaneTowardsTargetCoors = Memory.CallFunction<_PtrVoidFn>(SteerAIPlaneTowardsTargetCoorsAddr);
-        private static readonly _PtrVoidFn Call_SwitchVehicleToRealPhysics = Memory.CallFunction<_PtrVoidFn>(SwitchVehicleToRealPhysicsAddr);
-        private static readonly _PtrVoidFn Call_UpdateCarOnRails = Memory.CallFunction<_PtrVoidFn>(UpdateCarOnRailsAddr);
+        private static _IIIFn Call_AddToLoadedVehicleArrayStorage;
+        private static _IIIFn Call_AddToLoadedVehicleArray =>
+            Call_AddToLoadedVehicleArrayStorage ?? (Call_AddToLoadedVehicleArrayStorage = Memory.CallFunction<_IIIFn>(AddToLoadedVehicleArrayAddr));
+        private static _IIFn Call_AddToVehicleArrayStorage;
+        private static _IIFn Call_AddToVehicleArray =>
+            Call_AddToVehicleArrayStorage ?? (Call_AddToVehicleArrayStorage = Memory.CallFunction<_IIFn>(AddToVehicleArrayAddr));
+        private static _IFn Call_ChooseCarModelStorage;
+        private static _IFn Call_ChooseCarModel =>
+            Call_ChooseCarModelStorage ?? (Call_ChooseCarModelStorage = Memory.CallFunction<_IFn>(ChooseCarModelAddr));
+        private static _IFn Call_ChooseCarModelToLoadStorage;
+        private static _IFn Call_ChooseCarModelToLoad =>
+            Call_ChooseCarModelToLoadStorage ?? (Call_ChooseCarModelToLoadStorage = Memory.CallFunction<_IFn>(ChooseCarModelToLoadAddr));
+        private static _PtrFn Call_ChooseCarRatingStorage;
+        private static _PtrFn Call_ChooseCarRating =>
+            Call_ChooseCarRatingStorage ?? (Call_ChooseCarRatingStorage = Memory.CallFunction<_PtrFn>(ChooseCarRatingAddr));
+        private static _PtrRefIntFn Call_ChooseModelStorage;
+        private static _PtrRefIntFn Call_ChooseModel =>
+            Call_ChooseModelStorage ?? (Call_ChooseModelStorage = Memory.CallFunction<_PtrRefIntFn>(ChooseModelAddr));
+        private static _NoArgIntFn Call_ChoosePoliceCarModelStorage;
+        private static _NoArgIntFn Call_ChoosePoliceCarModel =>
+            Call_ChoosePoliceCarModelStorage ?? (Call_ChoosePoliceCarModelStorage = Memory.CallFunction<_NoArgIntFn>(ChoosePoliceCarModelAddr));
+        private static _VoidFn Call_ClearInterestingVehicleListStorage;
+        private static _VoidFn Call_ClearInterestingVehicleList =>
+            Call_ClearInterestingVehicleListStorage ?? (Call_ClearInterestingVehicleListStorage = Memory.CallFunction<_VoidFn>(ClearInterestingVehicleListAddr));
+        private static _PtrRefVecFn Call_DragCarToPointStorage;
+        private static _PtrRefVecFn Call_DragCarToPoint =>
+            Call_DragCarToPointStorage ?? (Call_DragCarToPointStorage = Memory.CallFunction<_PtrRefVecFn>(DragCarToPointAddr));
+        private static _PtrPtrFFFn Call_FindAngleToWeaveThroughTrafficStorage;
+        private static _PtrPtrFFFn Call_FindAngleToWeaveThroughTraffic =>
+            Call_FindAngleToWeaveThroughTrafficStorage ?? (Call_FindAngleToWeaveThroughTrafficStorage = Memory.CallFunction<_PtrPtrFFFn>(FindAngleToWeaveThroughTrafficAddr));
+        private static _PtrFn Call_FindLinksToGoWithTheseNodesStorage;
+        private static _PtrFn Call_FindLinksToGoWithTheseNodes =>
+            Call_FindLinksToGoWithTheseNodesStorage ?? (Call_FindLinksToGoWithTheseNodesStorage = Memory.CallFunction<_PtrFn>(FindLinksToGoWithTheseNodesAddr));
+        private static _PtrFloatFn Call_FindMaximumSpeedForThisCarInTrafficStorage;
+        private static _PtrFloatFn Call_FindMaximumSpeedForThisCarInTraffic =>
+            Call_FindMaximumSpeedForThisCarInTrafficStorage ?? (Call_FindMaximumSpeedForThisCarInTrafficStorage = Memory.CallFunction<_PtrFloatFn>(FindMaximumSpeedForThisCarInTrafficAddr));
+        private static _IIISByteFn Call_FindPathDirectionStorage;
+        private static _IIISByteFn Call_FindPathDirection =>
+            Call_FindPathDirectionStorage ?? (Call_FindPathDirectionStorage = Memory.CallFunction<_IIISByteFn>(FindPathDirectionAddr));
+        private static _VoidFn Call_GenerateEmergencyServicesCarStorage;
+        private static _VoidFn Call_GenerateEmergencyServicesCar =>
+            Call_GenerateEmergencyServicesCarStorage ?? (Call_GenerateEmergencyServicesCarStorage = Memory.CallFunction<_VoidFn>(GenerateEmergencyServicesCarAddr));
+        private static _UIntVecBoolFn Call_GenerateOneEmergencyServicesCarStorage;
+        private static _UIntVecBoolFn Call_GenerateOneEmergencyServicesCar =>
+            Call_GenerateOneEmergencyServicesCarStorage ?? (Call_GenerateOneEmergencyServicesCarStorage = Memory.CallFunction<_UIntVecBoolFn>(GenerateOneEmergencyServicesCarAddr));
+        private static _VoidFn Call_GenerateOneRandomCarStorage;
+        private static _VoidFn Call_GenerateOneRandomCar =>
+            Call_GenerateOneRandomCarStorage ?? (Call_GenerateOneRandomCarStorage = Memory.CallFunction<_VoidFn>(GenerateOneRandomCarAddr));
+        private static _VoidFn Call_GenerateRandomCarsStorage;
+        private static _VoidFn Call_GenerateRandomCars =>
+            Call_GenerateRandomCarsStorage ?? (Call_GenerateRandomCarsStorage = Memory.CallFunction<_VoidFn>(GenerateRandomCarsAddr));
+        private static _VoidFn Call_InitStorage;
+        private static _VoidFn Call_Init =>
+            Call_InitStorage ?? (Call_InitStorage = Memory.CallFunction<_VoidFn>(InitAddr));
+        private static _PtrBoolFn Call_IsThisVehicleInterestingStorage;
+        private static _PtrBoolFn Call_IsThisVehicleInteresting =>
+            Call_IsThisVehicleInterestingStorage ?? (Call_IsThisVehicleInterestingStorage = Memory.CallFunction<_PtrBoolFn>(IsThisVehicleInterestingAddr));
+        private static _PtrVoidFn Call_JoinCarWithRoadSystemStorage;
+        private static _PtrVoidFn Call_JoinCarWithRoadSystem =>
+            Call_JoinCarWithRoadSystemStorage ?? (Call_JoinCarWithRoadSystemStorage = Memory.CallFunction<_PtrVoidFn>(JoinCarWithRoadSystemAddr));
+        private static _PtrVecBoolFn Call_JoinCarWithRoadSystemGotoCoorsStorage;
+        private static _PtrVecBoolFn Call_JoinCarWithRoadSystemGotoCoors =>
+            Call_JoinCarWithRoadSystemGotoCoorsStorage ?? (Call_JoinCarWithRoadSystemGotoCoorsStorage = Memory.CallFunction<_PtrVecBoolFn>(JoinCarWithRoadSystemGotoCoorsAddr));
+        private static _FFBoolFn Call_MapCouldMoveInThisAreaStorage;
+        private static _FFBoolFn Call_MapCouldMoveInThisArea =>
+            Call_MapCouldMoveInThisAreaStorage ?? (Call_MapCouldMoveInThisAreaStorage = Memory.CallFunction<_FFBoolFn>(MapCouldMoveInThisAreaAddr));
+        private static _PtrSByteFn Call_PickNextNodeAccordingStrategyStorage;
+        private static _PtrSByteFn Call_PickNextNodeAccordingStrategy =>
+            Call_PickNextNodeAccordingStrategyStorage ?? (Call_PickNextNodeAccordingStrategyStorage = Memory.CallFunction<_PtrSByteFn>(PickNextNodeAccordingStrategyAddr));
+        private static _PtrFn Call_PickNextNodeRandomlyStorage;
+        private static _PtrFn Call_PickNextNodeRandomly =>
+            Call_PickNextNodeRandomlyStorage ?? (Call_PickNextNodeRandomlyStorage = Memory.CallFunction<_PtrFn>(PickNextNodeRandomlyAddr));
+        private static _PtrFFPtrFn Call_PickNextNodeToChaseCarStorage;
+        private static _PtrFFPtrFn Call_PickNextNodeToChaseCar =>
+            Call_PickNextNodeToChaseCarStorage ?? (Call_PickNextNodeToChaseCarStorage = Memory.CallFunction<_PtrFFPtrFn>(PickNextNodeToChaseCarAddr));
+        private static _PtrBoolFn Call_PickNextNodeToFollowPathStorage;
+        private static _PtrBoolFn Call_PickNextNodeToFollowPath =>
+            Call_PickNextNodeToFollowPathStorage ?? (Call_PickNextNodeToFollowPathStorage = Memory.CallFunction<_PtrBoolFn>(PickNextNodeToFollowPathAddr));
+        private static _PtrVoidFn Call_PossiblyRemoveVehicleStorage;
+        private static _PtrVoidFn Call_PossiblyRemoveVehicle =>
+            Call_PossiblyRemoveVehicleStorage ?? (Call_PossiblyRemoveVehicleStorage = Memory.CallFunction<_PtrVoidFn>(PossiblyRemoveVehicleAddr));
+        private static _VoidFn Call_ReInitStorage;
+        private static _VoidFn Call_ReInit =>
+            Call_ReInitStorage ?? (Call_ReInitStorage = Memory.CallFunction<_VoidFn>(ReInitAddr));
+        private static _PtrVoidFn Call_RegisterVehicleOfInterestStorage;
+        private static _PtrVoidFn Call_RegisterVehicleOfInterest =>
+            Call_RegisterVehicleOfInterestStorage ?? (Call_RegisterVehicleOfInterestStorage = Memory.CallFunction<_PtrVoidFn>(RegisterVehicleOfInterestAddr));
+        private static _VoidFn Call_RemoveCarsIfThePoolGetsFullStorage;
+        private static _VoidFn Call_RemoveCarsIfThePoolGetsFull =>
+            Call_RemoveCarsIfThePoolGetsFullStorage ?? (Call_RemoveCarsIfThePoolGetsFullStorage = Memory.CallFunction<_VoidFn>(RemoveCarsIfThePoolGetsFullAddr));
+        private static _VoidFn Call_RemoveDistantCarsStorage;
+        private static _VoidFn Call_RemoveDistantCars =>
+            Call_RemoveDistantCarsStorage ?? (Call_RemoveDistantCarsStorage = Memory.CallFunction<_VoidFn>(RemoveDistantCarsAddr));
+        private static _PtrVoidFn Call_RemoveFromInterestingVehicleListStorage;
+        private static _PtrVoidFn Call_RemoveFromInterestingVehicleList =>
+            Call_RemoveFromInterestingVehicleListStorage ?? (Call_RemoveFromInterestingVehicleListStorage = Memory.CallFunction<_PtrVoidFn>(RemoveFromInterestingVehicleListAddr));
+        private static _IIFn Call_RemoveFromLoadedVehicleArrayStorage;
+        private static _IIFn Call_RemoveFromLoadedVehicleArray =>
+            Call_RemoveFromLoadedVehicleArrayStorage ?? (Call_RemoveFromLoadedVehicleArrayStorage = Memory.CallFunction<_IIFn>(RemoveFromLoadedVehicleArrayAddr));
+        private static _PtrVoidFn Call_ScanForPedDangerStorage;
+        private static _PtrVoidFn Call_ScanForPedDanger =>
+            Call_ScanForPedDangerStorage ?? (Call_ScanForPedDangerStorage = Memory.CallFunction<_PtrVoidFn>(ScanForPedDangerAddr));
+        private static _PtrVoidFn Call_SlowCarOnRailsDownForTrafficAndLightsStorage;
+        private static _PtrVoidFn Call_SlowCarOnRailsDownForTrafficAndLights =>
+            Call_SlowCarOnRailsDownForTrafficAndLightsStorage ?? (Call_SlowCarOnRailsDownForTrafficAndLightsStorage = Memory.CallFunction<_PtrVoidFn>(SlowCarOnRailsDownForTrafficAndLightsAddr));
+        private static _PtrVoidFn Call_SteerAICarWithPhysicsStorage;
+        private static _PtrVoidFn Call_SteerAICarWithPhysics =>
+            Call_SteerAICarWithPhysicsStorage ?? (Call_SteerAICarWithPhysicsStorage = Memory.CallFunction<_PtrVoidFn>(SteerAICarWithPhysicsAddr));
+        private static _PtrVoidFn Call_SteerAIHeliTowardsTargetCoorsStorage;
+        private static _PtrVoidFn Call_SteerAIHeliTowardsTargetCoors =>
+            Call_SteerAIHeliTowardsTargetCoorsStorage ?? (Call_SteerAIHeliTowardsTargetCoorsStorage = Memory.CallFunction<_PtrVoidFn>(SteerAIHeliTowardsTargetCoorsAddr));
+        private static _PtrVoidFn Call_SteerAIPlaneTowardsTargetCoorsStorage;
+        private static _PtrVoidFn Call_SteerAIPlaneTowardsTargetCoors =>
+            Call_SteerAIPlaneTowardsTargetCoorsStorage ?? (Call_SteerAIPlaneTowardsTargetCoorsStorage = Memory.CallFunction<_PtrVoidFn>(SteerAIPlaneTowardsTargetCoorsAddr));
+        private static _PtrVoidFn Call_SwitchVehicleToRealPhysicsStorage;
+        private static _PtrVoidFn Call_SwitchVehicleToRealPhysics =>
+            Call_SwitchVehicleToRealPhysicsStorage ?? (Call_SwitchVehicleToRealPhysicsStorage = Memory.CallFunction<_PtrVoidFn>(SwitchVehicleToRealPhysicsAddr));
+        private static _PtrVoidFn Call_UpdateCarOnRailsStorage;
+        private static _PtrVoidFn Call_UpdateCarOnRails =>
+            Call_UpdateCarOnRailsStorage ?? (Call_UpdateCarOnRailsStorage = Memory.CallFunction<_PtrVoidFn>(UpdateCarOnRailsAddr));
 
         public static int AddToLoadedVehicleArray(int a, int b, int c) => Call_AddToLoadedVehicleArray(a, b, c);
         public static int AddToVehicleArray(int a, int b) => Call_AddToVehicleArray(a, b);

@@ -37,13 +37,27 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VectorFloatFn(CVector point, float radius);
 
-        private static readonly _ThisVoidFn _Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
-        private static readonly _ThisBoolFn _CanBeDeleted = Memory.CallFunction<_ThisBoolFn>(CanBeDeletedAddr);
-        private static readonly _ThisFloatFn _ObjectDamage = Memory.CallFunction<_ThisFloatFn>(ObjectDamageAddr);
-        private static readonly _ThisIntFn _RefModelInfo = Memory.CallFunction<_ThisIntFn>(RefModelInfoAddr);
-        private static readonly _VoidFn _DeleteAllMissionObjects = Memory.CallFunction<_VoidFn>(DeleteAllMissionObjectsAddr);
-        private static readonly _VoidFn _DeleteAllTempObjects = Memory.CallFunction<_VoidFn>(DeleteAllTempObjectsAddr);
-        private static readonly _VectorFloatFn _DeleteAllTempObjectsInArea = Memory.CallFunction<_VectorFloatFn>(DeleteAllTempObjectsInAreaAddr);
+        private static _ThisVoidFn _InitStorage;
+        private static _ThisVoidFn _Init =>
+            _InitStorage ?? (_InitStorage = Memory.CallFunction<_ThisVoidFn>(InitAddr));
+        private static _ThisBoolFn _CanBeDeletedStorage;
+        private static _ThisBoolFn _CanBeDeleted =>
+            _CanBeDeletedStorage ?? (_CanBeDeletedStorage = Memory.CallFunction<_ThisBoolFn>(CanBeDeletedAddr));
+        private static _ThisFloatFn _ObjectDamageStorage;
+        private static _ThisFloatFn _ObjectDamage =>
+            _ObjectDamageStorage ?? (_ObjectDamageStorage = Memory.CallFunction<_ThisFloatFn>(ObjectDamageAddr));
+        private static _ThisIntFn _RefModelInfoStorage;
+        private static _ThisIntFn _RefModelInfo =>
+            _RefModelInfoStorage ?? (_RefModelInfoStorage = Memory.CallFunction<_ThisIntFn>(RefModelInfoAddr));
+        private static _VoidFn _DeleteAllMissionObjectsStorage;
+        private static _VoidFn _DeleteAllMissionObjects =>
+            _DeleteAllMissionObjectsStorage ?? (_DeleteAllMissionObjectsStorage = Memory.CallFunction<_VoidFn>(DeleteAllMissionObjectsAddr));
+        private static _VoidFn _DeleteAllTempObjectsStorage;
+        private static _VoidFn _DeleteAllTempObjects =>
+            _DeleteAllTempObjectsStorage ?? (_DeleteAllTempObjectsStorage = Memory.CallFunction<_VoidFn>(DeleteAllTempObjectsAddr));
+        private static _VectorFloatFn _DeleteAllTempObjectsInAreaStorage;
+        private static _VectorFloatFn _DeleteAllTempObjectsInArea =>
+            _DeleteAllTempObjectsInAreaStorage ?? (_DeleteAllTempObjectsInAreaStorage = Memory.CallFunction<_VectorFloatFn>(DeleteAllTempObjectsInAreaAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_matDummyInitialOffset = 0x120;      // CMatrix

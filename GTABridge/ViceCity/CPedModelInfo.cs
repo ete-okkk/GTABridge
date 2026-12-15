@@ -21,9 +21,15 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisClumpVoidFn(IntPtr _this, IntPtr clump);
 
-        private static readonly _ThisClumpVoidFn Call_AnimatePedColModelSkinned = Memory.CallFunction<_ThisClumpVoidFn>(AnimatePedColModelSkinnedAddr);
-        private static readonly _ThisClumpVoidFn Call_AnimatePedColModelSkinnedWorld = Memory.CallFunction<_ThisClumpVoidFn>(AnimatePedColModelSkinnedWorldAddr);
-        private static readonly _ThisClumpVoidFn Call_CreateHitColModelSkinned = Memory.CallFunction<_ThisClumpVoidFn>(CreateHitColModelSkinnedAddr);
+        private static _ThisClumpVoidFn Call_AnimatePedColModelSkinnedStorage;
+        private static _ThisClumpVoidFn Call_AnimatePedColModelSkinned =>
+            Call_AnimatePedColModelSkinnedStorage ?? (Call_AnimatePedColModelSkinnedStorage = Memory.CallFunction<_ThisClumpVoidFn>(AnimatePedColModelSkinnedAddr));
+        private static _ThisClumpVoidFn Call_AnimatePedColModelSkinnedWorldStorage;
+        private static _ThisClumpVoidFn Call_AnimatePedColModelSkinnedWorld =>
+            Call_AnimatePedColModelSkinnedWorldStorage ?? (Call_AnimatePedColModelSkinnedWorldStorage = Memory.CallFunction<_ThisClumpVoidFn>(AnimatePedColModelSkinnedWorldAddr));
+        private static _ThisClumpVoidFn Call_CreateHitColModelSkinnedStorage;
+        private static _ThisClumpVoidFn Call_CreateHitColModelSkinned =>
+            Call_CreateHitColModelSkinnedStorage ?? (Call_CreateHitColModelSkinnedStorage = Memory.CallFunction<_ThisClumpVoidFn>(CreateHitColModelSkinnedAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_nAnigGroupIdOffset = 0x30;

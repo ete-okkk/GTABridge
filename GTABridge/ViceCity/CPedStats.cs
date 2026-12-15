@@ -76,19 +76,27 @@ namespace GTABridge.ViceCity
 
         [UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
         public delegate void CPedStats__Initialise();
-        private static readonly CPedStats__Initialise Call_CPedStats__Initialise = Memory.CallFunction<CPedStats__Initialise>(InitialiseAddr);
+        private static CPedStats__Initialise Call_CPedStats__InitialiseStorage;
+        private static CPedStats__Initialise Call_CPedStats__Initialise =>
+            Call_CPedStats__InitialiseStorage ?? (Call_CPedStats__InitialiseStorage = Memory.CallFunction<CPedStats__Initialise>(InitialiseAddr));
 
         [UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
         public delegate void CPedStats__Shutdown();
-        private static readonly CPedStats__Shutdown Call_CPedStats__Shutdown = Memory.CallFunction<CPedStats__Shutdown>(ShutdownAddr);
+        private static CPedStats__Shutdown Call_CPedStats__ShutdownStorage;
+        private static CPedStats__Shutdown Call_CPedStats__Shutdown =>
+            Call_CPedStats__ShutdownStorage ?? (Call_CPedStats__ShutdownStorage = Memory.CallFunction<CPedStats__Shutdown>(ShutdownAddr));
 
         [UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
         public delegate void CPedStats__LoadPedStats();
-        private static readonly CPedStats__LoadPedStats Call_CPedStats__LoadPedStats = Memory.CallFunction<CPedStats__LoadPedStats>(LoadPedStatsAddr);
+        private static CPedStats__LoadPedStats Call_CPedStats__LoadPedStatsStorage;
+        private static CPedStats__LoadPedStats Call_CPedStats__LoadPedStats =>
+            Call_CPedStats__LoadPedStatsStorage ?? (Call_CPedStats__LoadPedStatsStorage = Memory.CallFunction<CPedStats__LoadPedStats>(LoadPedStatsAddr));
 
         [UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
         public delegate uint CPedStats__GetPedStatType(string pedStatName);
-        private static readonly CPedStats__GetPedStatType Call_CPedStats__GetPedStatType = Memory.CallFunction<CPedStats__GetPedStatType>(GetPedStatTypeAddr);
+        private static CPedStats__GetPedStatType Call_CPedStats__GetPedStatTypeStorage;
+        private static CPedStats__GetPedStatType Call_CPedStats__GetPedStatType =>
+            Call_CPedStats__GetPedStatTypeStorage ?? (Call_CPedStats__GetPedStatTypeStorage = Memory.CallFunction<CPedStats__GetPedStatType>(GetPedStatTypeAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_PersonalityOffset = 0x0;

@@ -19,8 +19,12 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
 
-        private static readonly _ThisVoidFn _Constructor = Memory.CallFunction<_ThisVoidFn>(0x4E04D0);
-        private static readonly _ThisVoidFn _CreateShadow = Memory.CallFunction<_ThisVoidFn>(0x4E03E0);
+        private static _ThisVoidFn _ConstructorStorage;
+        private static _ThisVoidFn _Constructor =>
+            _ConstructorStorage ?? (_ConstructorStorage = Memory.CallFunction<_ThisVoidFn>(0x4E04D0));
+        private static _ThisVoidFn _CreateShadowStorage;
+        private static _ThisVoidFn _CreateShadow =>
+            _CreateShadowStorage ?? (_CreateShadowStorage = Memory.CallFunction<_ThisVoidFn>(0x4E03E0));
 
         /// <summary>Associated cutscene shadow (CCutsceneShadow*).</summary>
         public IntPtr CutsceneShadow

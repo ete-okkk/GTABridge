@@ -57,19 +57,45 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _StrFn(IntPtr dir);
 
-        private static readonly _IntFn _GetErrorReadWrite = Memory.CallFunction<_IntFn>(GetErrorReadWriteAddr);
-        private static readonly _IntFn _CloseFile = Memory.CallFunction<_IntFn>(CloseFileAddr);
-        private static readonly _ReadLineFn _ReadLine = Memory.CallFunction<_ReadLineFn>(ReadLineAddr);
-        private static readonly _SeekFn _Seek = Memory.CallFunction<_SeekFn>(SeekAddr);
-        private static readonly _ReadWriteFn _Write = Memory.CallFunction<_ReadWriteFn>(WriteAddr);
-        private static readonly _ReadWriteFn _Read = Memory.CallFunction<_ReadWriteFn>(ReadAddr);
-        private static readonly _OpenFn _OpenFileForWriting = Memory.CallFunction<_OpenFn>(OpenFileForWritingAddr);
-        private static readonly _OpenModeFn _OpenFile = Memory.CallFunction<_OpenModeFn>(OpenFileAddr);
-        private static readonly _LoadFileFn _LoadFile = Memory.CallFunction<_LoadFileFn>(LoadFileAddr);
-        private static readonly _VoidFn _SetDirMyDocuments = Memory.CallFunction<_VoidFn>(SetDirMyDocumentsAddr);
-        private static readonly _StrFn _SetDir = Memory.CallFunction<_StrFn>(SetDirAddr);
-        private static readonly _StrFn _ChangeDir = Memory.CallFunction<_StrFn>(ChangeDirAddr);
-        private static readonly _VoidFn _Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
+        private static _IntFn _GetErrorReadWriteStorage;
+        private static _IntFn _GetErrorReadWrite =>
+            _GetErrorReadWriteStorage ?? (_GetErrorReadWriteStorage = Memory.CallFunction<_IntFn>(GetErrorReadWriteAddr));
+        private static _IntFn _CloseFileStorage;
+        private static _IntFn _CloseFile =>
+            _CloseFileStorage ?? (_CloseFileStorage = Memory.CallFunction<_IntFn>(CloseFileAddr));
+        private static _ReadLineFn _ReadLineStorage;
+        private static _ReadLineFn _ReadLine =>
+            _ReadLineStorage ?? (_ReadLineStorage = Memory.CallFunction<_ReadLineFn>(ReadLineAddr));
+        private static _SeekFn _SeekStorage;
+        private static _SeekFn _Seek =>
+            _SeekStorage ?? (_SeekStorage = Memory.CallFunction<_SeekFn>(SeekAddr));
+        private static _ReadWriteFn _WriteStorage;
+        private static _ReadWriteFn _Write =>
+            _WriteStorage ?? (_WriteStorage = Memory.CallFunction<_ReadWriteFn>(WriteAddr));
+        private static _ReadWriteFn _ReadStorage;
+        private static _ReadWriteFn _Read =>
+            _ReadStorage ?? (_ReadStorage = Memory.CallFunction<_ReadWriteFn>(ReadAddr));
+        private static _OpenFn _OpenFileForWritingStorage;
+        private static _OpenFn _OpenFileForWriting =>
+            _OpenFileForWritingStorage ?? (_OpenFileForWritingStorage = Memory.CallFunction<_OpenFn>(OpenFileForWritingAddr));
+        private static _OpenModeFn _OpenFileStorage;
+        private static _OpenModeFn _OpenFile =>
+            _OpenFileStorage ?? (_OpenFileStorage = Memory.CallFunction<_OpenModeFn>(OpenFileAddr));
+        private static _LoadFileFn _LoadFileStorage;
+        private static _LoadFileFn _LoadFile =>
+            _LoadFileStorage ?? (_LoadFileStorage = Memory.CallFunction<_LoadFileFn>(LoadFileAddr));
+        private static _VoidFn _SetDirMyDocumentsStorage;
+        private static _VoidFn _SetDirMyDocuments =>
+            _SetDirMyDocumentsStorage ?? (_SetDirMyDocumentsStorage = Memory.CallFunction<_VoidFn>(SetDirMyDocumentsAddr));
+        private static _StrFn _SetDirStorage;
+        private static _StrFn _SetDir =>
+            _SetDirStorage ?? (_SetDirStorage = Memory.CallFunction<_StrFn>(SetDirAddr));
+        private static _StrFn _ChangeDirStorage;
+        private static _StrFn _ChangeDir =>
+            _ChangeDirStorage ?? (_ChangeDirStorage = Memory.CallFunction<_StrFn>(ChangeDirAddr));
+        private static _VoidFn _InitialiseStorage;
+        private static _VoidFn _Initialise =>
+            _InitialiseStorage ?? (_InitialiseStorage = Memory.CallFunction<_VoidFn>(InitialiseAddr));
 
         /// <summary>
         /// Persistent native buffer with the NUL-terminated ASCII string <paramref name="s"/>.

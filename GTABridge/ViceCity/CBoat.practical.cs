@@ -20,14 +20,18 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _BoatThisVectorVoid(IntPtr _this, CVector position);
 
-        private static readonly _BoatThisVectorVoid _AddWakePoint =
-            Memory.CallFunction<_BoatThisVectorVoid>(AddWakePointAddr);
-        private static readonly _BoatThisVoid _ApplyWaterResistance =
-            Memory.CallFunction<_BoatThisVoid>(ApplyWaterResistanceAddr);
-        private static readonly _BoatThisVoid _DoDriveByShootings =
-            Memory.CallFunction<_BoatThisVoid>(DoDriveByShootingsAddr);
-        private static readonly _BoatThisVoid _PruneWakeTrail =
-            Memory.CallFunction<_BoatThisVoid>(PruneWakeTrailAddr);
+        private static _BoatThisVectorVoid _AddWakePointStorage;
+        private static _BoatThisVectorVoid _AddWakePoint =>
+            _AddWakePointStorage ?? (_AddWakePointStorage = Memory.CallFunction<_BoatThisVectorVoid>(AddWakePointAddr));
+        private static _BoatThisVoid _ApplyWaterResistanceStorage;
+        private static _BoatThisVoid _ApplyWaterResistance =>
+            _ApplyWaterResistanceStorage ?? (_ApplyWaterResistanceStorage = Memory.CallFunction<_BoatThisVoid>(ApplyWaterResistanceAddr));
+        private static _BoatThisVoid _DoDriveByShootingsStorage;
+        private static _BoatThisVoid _DoDriveByShootings =>
+            _DoDriveByShootingsStorage ?? (_DoDriveByShootingsStorage = Memory.CallFunction<_BoatThisVoid>(DoDriveByShootingsAddr));
+        private static _BoatThisVoid _PruneWakeTrailStorage;
+        private static _BoatThisVoid _PruneWakeTrail =>
+            _PruneWakeTrailStorage ?? (_PruneWakeTrailStorage = Memory.CallFunction<_BoatThisVoid>(PruneWakeTrailAddr));
 
         private static bool IsFinite(float value)
         {

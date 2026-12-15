@@ -19,7 +19,9 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IntBoolFn(int slot);
 
-        private static readonly _IntBoolFn _CheckSlotDataValid = Memory.CallFunction<_IntBoolFn>(0x61A6C0);
+        private static _IntBoolFn _CheckSlotDataValidStorage;
+        private static _IntBoolFn _CheckSlotDataValid =>
+            _CheckSlotDataValidStorage ?? (_CheckSlotDataValidStorage = Memory.CallFunction<_IntBoolFn>(0x61A6C0));
 
         /// <summary>CheckSlotDataValid — 0x61A6C0.</summary>
         public static bool CheckSlotDataValid(int slot) => _CheckSlotDataValid(slot);

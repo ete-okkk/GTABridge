@@ -267,40 +267,108 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int _IntIntFn(int value);
 
-        private static readonly _VoidIntIntFn _RegisterFastestTime = Memory.CallFunction<_VoidIntIntFn>(RegisterFastestTimeAddr);
-        private static readonly _VoidIntIntFn _RegisterHighestScore = Memory.CallFunction<_VoidIntIntFn>(RegisterHighestScoreAddr);
-        private static readonly _VoidIntIntFn _RegisterBestPosition = Memory.CallFunction<_VoidIntIntFn>(RegisterBestPositionAddr);
-        private static readonly _VoidFn _Init = Memory.CallFunction<_VoidFn>(InitAddr);
-        private static readonly _FloatIntFn _GetFavoriteRadioStationList = Memory.CallFunction<_FloatIntFn>(GetFavoriteRadioStationListAddr);
-        private static readonly _VoidFn _AnotherLifeSavedWithAmbulance = Memory.CallFunction<_VoidFn>(AnotherLifeSavedWithAmbulanceAddr);
-        private static readonly _VoidFn _AnotherCriminalCaught = Memory.CallFunction<_VoidFn>(AnotherCriminalCaughtAddr);
-        private static readonly _VoidFn _AnotherFireExtinguished = Memory.CallFunction<_VoidFn>(AnotherFireExtinguishedAddr);
-        private static readonly _VoidIntFn _RegisterLevelVigilanteMission = Memory.CallFunction<_VoidIntFn>(RegisterLevelVigilanteMissionAddr);
-        private static readonly _VoidIntFn _RegisterLevelAmbulanceMission = Memory.CallFunction<_VoidIntFn>(RegisterLevelAmbulanceMissionAddr);
-        private static readonly _VoidIntFn _RegisterLevelFireMission = Memory.CallFunction<_VoidIntFn>(RegisterLevelFireMissionAddr);
-        private static readonly _PtrFloatFn _FindChaseString = Memory.CallFunction<_PtrFloatFn>(FindChaseStringAddr);
-        private static readonly _VoidFn _AnotherKillFrenzyPassed = Memory.CallFunction<_VoidFn>(AnotherKillFrenzyPassedAddr);
-        private static readonly _VoidIntFn _SetTotalNumberKillFrenzies = Memory.CallFunction<_VoidIntFn>(SetTotalNumberKillFrenziesAddr);
-        private static readonly _VoidIntFn _SetTotalNumberMissions = Memory.CallFunction<_VoidIntFn>(SetTotalNumberMissionsAddr);
-        private static readonly _VoidIntFn _MoneySpentOnWeapons = Memory.CallFunction<_VoidIntFn>(MoneySpentOnWeaponsAddr);
-        private static readonly _VoidIntFn _MoneySpentOnProperty = Memory.CallFunction<_VoidIntFn>(MoneySpentOnPropertyAddr);
-        private static readonly _VoidIntFn _MoneySpentOnFashion = Memory.CallFunction<_VoidIntFn>(MoneySpentOnFashionAddr);
-        private static readonly _VoidIntFn _NumOfStoresKnockedOff = Memory.CallFunction<_VoidIntFn>(NumOfStoresKnockedOffAddr);
-        private static readonly _VoidIntFn _NumOfAssassinations = Memory.CallFunction<_VoidIntFn>(NumOfAssassinationsAddr);
-        private static readonly _VoidIntFn _NumOfPizzasDelivered = Memory.CallFunction<_VoidIntFn>(NumOfPizzasDeliveredAddr);
-        private static readonly _VoidIntFn _NumOfIceCreamSold = Memory.CallFunction<_VoidIntFn>(NumOfIceCreamSoldAddr);
-        private static readonly _VoidIntFn _AddPropertyAsOwned = Memory.CallFunction<_VoidIntFn>(AddPropertyAsOwnedAddr);
-        private static readonly _VoidIntFn _AddNumBloodRingKills = Memory.CallFunction<_VoidIntFn>(AddNumBloodRingKillsAddr);
-        private static readonly _VoidIntFn _LongestTimeInBloodRing = Memory.CallFunction<_VoidIntFn>(LongestTimeInBloodRingAddr);
-        private static readonly _VoidFn _CheckPointReachedSuccessfully = Memory.CallFunction<_VoidFn>(CheckPointReachedSuccessfullyAddr);
-        private static readonly _VoidFn _CheckPointReachedUnsuccessfully = Memory.CallFunction<_VoidFn>(CheckPointReachedUnsuccessfullyAddr);
-        private static readonly _IntFn _FindCriminalRatingNumber = Memory.CallFunction<_IntFn>(FindCriminalRatingNumberAddr);
-        private static readonly _PtrFn _FindCriminalRatingString = Memory.CallFunction<_PtrFn>(FindCriminalRatingStringAddr);
-        private static readonly _FloatFn _GetPercentageProgress = Memory.CallFunction<_FloatFn>(GetPercentageProgressAddr);
-        private static readonly _BuildStatLineFn _BuildStatLine = Memory.CallFunction<_BuildStatLineFn>(BuildStatLineAddr);
-        private static readonly _SaveStatsFn _SaveStats = Memory.CallFunction<_SaveStatsFn>(SaveStatsAddr);
-        private static readonly _LoadStatsFn _LoadStats = Memory.CallFunction<_LoadStatsFn>(LoadStatsAddr);
-        private static readonly _IntIntFn _ConstructStatLine = Memory.CallFunction<_IntIntFn>(ConstructStatLineAddr);
+        private static _VoidIntIntFn _RegisterFastestTimeStorage;
+        private static _VoidIntIntFn _RegisterFastestTime =>
+            _RegisterFastestTimeStorage ?? (_RegisterFastestTimeStorage = Memory.CallFunction<_VoidIntIntFn>(RegisterFastestTimeAddr));
+        private static _VoidIntIntFn _RegisterHighestScoreStorage;
+        private static _VoidIntIntFn _RegisterHighestScore =>
+            _RegisterHighestScoreStorage ?? (_RegisterHighestScoreStorage = Memory.CallFunction<_VoidIntIntFn>(RegisterHighestScoreAddr));
+        private static _VoidIntIntFn _RegisterBestPositionStorage;
+        private static _VoidIntIntFn _RegisterBestPosition =>
+            _RegisterBestPositionStorage ?? (_RegisterBestPositionStorage = Memory.CallFunction<_VoidIntIntFn>(RegisterBestPositionAddr));
+        private static _VoidFn _InitStorage;
+        private static _VoidFn _Init =>
+            _InitStorage ?? (_InitStorage = Memory.CallFunction<_VoidFn>(InitAddr));
+        private static _FloatIntFn _GetFavoriteRadioStationListStorage;
+        private static _FloatIntFn _GetFavoriteRadioStationList =>
+            _GetFavoriteRadioStationListStorage ?? (_GetFavoriteRadioStationListStorage = Memory.CallFunction<_FloatIntFn>(GetFavoriteRadioStationListAddr));
+        private static _VoidFn _AnotherLifeSavedWithAmbulanceStorage;
+        private static _VoidFn _AnotherLifeSavedWithAmbulance =>
+            _AnotherLifeSavedWithAmbulanceStorage ?? (_AnotherLifeSavedWithAmbulanceStorage = Memory.CallFunction<_VoidFn>(AnotherLifeSavedWithAmbulanceAddr));
+        private static _VoidFn _AnotherCriminalCaughtStorage;
+        private static _VoidFn _AnotherCriminalCaught =>
+            _AnotherCriminalCaughtStorage ?? (_AnotherCriminalCaughtStorage = Memory.CallFunction<_VoidFn>(AnotherCriminalCaughtAddr));
+        private static _VoidFn _AnotherFireExtinguishedStorage;
+        private static _VoidFn _AnotherFireExtinguished =>
+            _AnotherFireExtinguishedStorage ?? (_AnotherFireExtinguishedStorage = Memory.CallFunction<_VoidFn>(AnotherFireExtinguishedAddr));
+        private static _VoidIntFn _RegisterLevelVigilanteMissionStorage;
+        private static _VoidIntFn _RegisterLevelVigilanteMission =>
+            _RegisterLevelVigilanteMissionStorage ?? (_RegisterLevelVigilanteMissionStorage = Memory.CallFunction<_VoidIntFn>(RegisterLevelVigilanteMissionAddr));
+        private static _VoidIntFn _RegisterLevelAmbulanceMissionStorage;
+        private static _VoidIntFn _RegisterLevelAmbulanceMission =>
+            _RegisterLevelAmbulanceMissionStorage ?? (_RegisterLevelAmbulanceMissionStorage = Memory.CallFunction<_VoidIntFn>(RegisterLevelAmbulanceMissionAddr));
+        private static _VoidIntFn _RegisterLevelFireMissionStorage;
+        private static _VoidIntFn _RegisterLevelFireMission =>
+            _RegisterLevelFireMissionStorage ?? (_RegisterLevelFireMissionStorage = Memory.CallFunction<_VoidIntFn>(RegisterLevelFireMissionAddr));
+        private static _PtrFloatFn _FindChaseStringStorage;
+        private static _PtrFloatFn _FindChaseString =>
+            _FindChaseStringStorage ?? (_FindChaseStringStorage = Memory.CallFunction<_PtrFloatFn>(FindChaseStringAddr));
+        private static _VoidFn _AnotherKillFrenzyPassedStorage;
+        private static _VoidFn _AnotherKillFrenzyPassed =>
+            _AnotherKillFrenzyPassedStorage ?? (_AnotherKillFrenzyPassedStorage = Memory.CallFunction<_VoidFn>(AnotherKillFrenzyPassedAddr));
+        private static _VoidIntFn _SetTotalNumberKillFrenziesStorage;
+        private static _VoidIntFn _SetTotalNumberKillFrenzies =>
+            _SetTotalNumberKillFrenziesStorage ?? (_SetTotalNumberKillFrenziesStorage = Memory.CallFunction<_VoidIntFn>(SetTotalNumberKillFrenziesAddr));
+        private static _VoidIntFn _SetTotalNumberMissionsStorage;
+        private static _VoidIntFn _SetTotalNumberMissions =>
+            _SetTotalNumberMissionsStorage ?? (_SetTotalNumberMissionsStorage = Memory.CallFunction<_VoidIntFn>(SetTotalNumberMissionsAddr));
+        private static _VoidIntFn _MoneySpentOnWeaponsStorage;
+        private static _VoidIntFn _MoneySpentOnWeapons =>
+            _MoneySpentOnWeaponsStorage ?? (_MoneySpentOnWeaponsStorage = Memory.CallFunction<_VoidIntFn>(MoneySpentOnWeaponsAddr));
+        private static _VoidIntFn _MoneySpentOnPropertyStorage;
+        private static _VoidIntFn _MoneySpentOnProperty =>
+            _MoneySpentOnPropertyStorage ?? (_MoneySpentOnPropertyStorage = Memory.CallFunction<_VoidIntFn>(MoneySpentOnPropertyAddr));
+        private static _VoidIntFn _MoneySpentOnFashionStorage;
+        private static _VoidIntFn _MoneySpentOnFashion =>
+            _MoneySpentOnFashionStorage ?? (_MoneySpentOnFashionStorage = Memory.CallFunction<_VoidIntFn>(MoneySpentOnFashionAddr));
+        private static _VoidIntFn _NumOfStoresKnockedOffStorage;
+        private static _VoidIntFn _NumOfStoresKnockedOff =>
+            _NumOfStoresKnockedOffStorage ?? (_NumOfStoresKnockedOffStorage = Memory.CallFunction<_VoidIntFn>(NumOfStoresKnockedOffAddr));
+        private static _VoidIntFn _NumOfAssassinationsStorage;
+        private static _VoidIntFn _NumOfAssassinations =>
+            _NumOfAssassinationsStorage ?? (_NumOfAssassinationsStorage = Memory.CallFunction<_VoidIntFn>(NumOfAssassinationsAddr));
+        private static _VoidIntFn _NumOfPizzasDeliveredStorage;
+        private static _VoidIntFn _NumOfPizzasDelivered =>
+            _NumOfPizzasDeliveredStorage ?? (_NumOfPizzasDeliveredStorage = Memory.CallFunction<_VoidIntFn>(NumOfPizzasDeliveredAddr));
+        private static _VoidIntFn _NumOfIceCreamSoldStorage;
+        private static _VoidIntFn _NumOfIceCreamSold =>
+            _NumOfIceCreamSoldStorage ?? (_NumOfIceCreamSoldStorage = Memory.CallFunction<_VoidIntFn>(NumOfIceCreamSoldAddr));
+        private static _VoidIntFn _AddPropertyAsOwnedStorage;
+        private static _VoidIntFn _AddPropertyAsOwned =>
+            _AddPropertyAsOwnedStorage ?? (_AddPropertyAsOwnedStorage = Memory.CallFunction<_VoidIntFn>(AddPropertyAsOwnedAddr));
+        private static _VoidIntFn _AddNumBloodRingKillsStorage;
+        private static _VoidIntFn _AddNumBloodRingKills =>
+            _AddNumBloodRingKillsStorage ?? (_AddNumBloodRingKillsStorage = Memory.CallFunction<_VoidIntFn>(AddNumBloodRingKillsAddr));
+        private static _VoidIntFn _LongestTimeInBloodRingStorage;
+        private static _VoidIntFn _LongestTimeInBloodRing =>
+            _LongestTimeInBloodRingStorage ?? (_LongestTimeInBloodRingStorage = Memory.CallFunction<_VoidIntFn>(LongestTimeInBloodRingAddr));
+        private static _VoidFn _CheckPointReachedSuccessfullyStorage;
+        private static _VoidFn _CheckPointReachedSuccessfully =>
+            _CheckPointReachedSuccessfullyStorage ?? (_CheckPointReachedSuccessfullyStorage = Memory.CallFunction<_VoidFn>(CheckPointReachedSuccessfullyAddr));
+        private static _VoidFn _CheckPointReachedUnsuccessfullyStorage;
+        private static _VoidFn _CheckPointReachedUnsuccessfully =>
+            _CheckPointReachedUnsuccessfullyStorage ?? (_CheckPointReachedUnsuccessfullyStorage = Memory.CallFunction<_VoidFn>(CheckPointReachedUnsuccessfullyAddr));
+        private static _IntFn _FindCriminalRatingNumberStorage;
+        private static _IntFn _FindCriminalRatingNumber =>
+            _FindCriminalRatingNumberStorage ?? (_FindCriminalRatingNumberStorage = Memory.CallFunction<_IntFn>(FindCriminalRatingNumberAddr));
+        private static _PtrFn _FindCriminalRatingStringStorage;
+        private static _PtrFn _FindCriminalRatingString =>
+            _FindCriminalRatingStringStorage ?? (_FindCriminalRatingStringStorage = Memory.CallFunction<_PtrFn>(FindCriminalRatingStringAddr));
+        private static _FloatFn _GetPercentageProgressStorage;
+        private static _FloatFn _GetPercentageProgress =>
+            _GetPercentageProgressStorage ?? (_GetPercentageProgressStorage = Memory.CallFunction<_FloatFn>(GetPercentageProgressAddr));
+        private static _BuildStatLineFn _BuildStatLineStorage;
+        private static _BuildStatLineFn _BuildStatLine =>
+            _BuildStatLineStorage ?? (_BuildStatLineStorage = Memory.CallFunction<_BuildStatLineFn>(BuildStatLineAddr));
+        private static _SaveStatsFn _SaveStatsStorage;
+        private static _SaveStatsFn _SaveStats =>
+            _SaveStatsStorage ?? (_SaveStatsStorage = Memory.CallFunction<_SaveStatsFn>(SaveStatsAddr));
+        private static _LoadStatsFn _LoadStatsStorage;
+        private static _LoadStatsFn _LoadStats =>
+            _LoadStatsStorage ?? (_LoadStatsStorage = Memory.CallFunction<_LoadStatsFn>(LoadStatsAddr));
+        private static _IntIntFn _ConstructStatLineStorage;
+        private static _IntIntFn _ConstructStatLine =>
+            _ConstructStatLineStorage ?? (_ConstructStatLineStorage = Memory.CallFunction<_IntIntFn>(ConstructStatLineAddr));
 
         public static void RegisterFastestTime(int statID, int time) => _RegisterFastestTime(statID, time);
         public static void RegisterHighestScore(int statID, int score) => _RegisterHighestScore(statID, score);

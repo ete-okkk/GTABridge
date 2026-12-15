@@ -38,15 +38,33 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate IntPtr _ThisNoArgPtrFn(IntPtr _this);
 
-        private static readonly _ThisVoidFn Call_RemoveRef = Memory.CallFunction<_ThisVoidFn>(RemoveRefAddr);
-        private static readonly _ThisVoidFn Call_AddRef = Memory.CallFunction<_ThisVoidFn>(AddRefAddr);
-        private static readonly _ThisVoidFn Call_RemoveTexDictionaryRef = Memory.CallFunction<_ThisVoidFn>(RemoveTexDictionaryRefAddr);
-        private static readonly _ThisVoidFn Call_AddTexDictionaryRef = Memory.CallFunction<_ThisVoidFn>(AddTexDictionaryRefAddr);
-        private static readonly _ThisVoidFn Call_ClearTexDictionary = Memory.CallFunction<_ThisVoidFn>(ClearTexDictionaryAddr);
-        private static readonly _ThisStrFn Call_SetTexDictionary = Memory.CallFunction<_ThisStrFn>(SetTexDictionaryAddr);
-        private static readonly _ThisPtrFn Call_Add2dEffect = Memory.CallFunction<_ThisPtrFn>(Add2dEffectAddr);
-        private static readonly _ThisIntPtrFn Call_Get2dEffect = Memory.CallFunction<_ThisIntPtrFn>(Get2dEffectAddr);
-        private static readonly _ThisNoArgPtrFn Call_GetColModel = Memory.CallFunction<_ThisNoArgPtrFn>(GetColModelAddr);
+        private static _ThisVoidFn Call_RemoveRefStorage;
+        private static _ThisVoidFn Call_RemoveRef =>
+            Call_RemoveRefStorage ?? (Call_RemoveRefStorage = Memory.CallFunction<_ThisVoidFn>(RemoveRefAddr));
+        private static _ThisVoidFn Call_AddRefStorage;
+        private static _ThisVoidFn Call_AddRef =>
+            Call_AddRefStorage ?? (Call_AddRefStorage = Memory.CallFunction<_ThisVoidFn>(AddRefAddr));
+        private static _ThisVoidFn Call_RemoveTexDictionaryRefStorage;
+        private static _ThisVoidFn Call_RemoveTexDictionaryRef =>
+            Call_RemoveTexDictionaryRefStorage ?? (Call_RemoveTexDictionaryRefStorage = Memory.CallFunction<_ThisVoidFn>(RemoveTexDictionaryRefAddr));
+        private static _ThisVoidFn Call_AddTexDictionaryRefStorage;
+        private static _ThisVoidFn Call_AddTexDictionaryRef =>
+            Call_AddTexDictionaryRefStorage ?? (Call_AddTexDictionaryRefStorage = Memory.CallFunction<_ThisVoidFn>(AddTexDictionaryRefAddr));
+        private static _ThisVoidFn Call_ClearTexDictionaryStorage;
+        private static _ThisVoidFn Call_ClearTexDictionary =>
+            Call_ClearTexDictionaryStorage ?? (Call_ClearTexDictionaryStorage = Memory.CallFunction<_ThisVoidFn>(ClearTexDictionaryAddr));
+        private static _ThisStrFn Call_SetTexDictionaryStorage;
+        private static _ThisStrFn Call_SetTexDictionary =>
+            Call_SetTexDictionaryStorage ?? (Call_SetTexDictionaryStorage = Memory.CallFunction<_ThisStrFn>(SetTexDictionaryAddr));
+        private static _ThisPtrFn Call_Add2dEffectStorage;
+        private static _ThisPtrFn Call_Add2dEffect =>
+            Call_Add2dEffectStorage ?? (Call_Add2dEffectStorage = Memory.CallFunction<_ThisPtrFn>(Add2dEffectAddr));
+        private static _ThisIntPtrFn Call_Get2dEffectStorage;
+        private static _ThisIntPtrFn Call_Get2dEffect =>
+            Call_Get2dEffectStorage ?? (Call_Get2dEffectStorage = Memory.CallFunction<_ThisIntPtrFn>(Get2dEffectAddr));
+        private static _ThisNoArgPtrFn Call_GetColModelStorage;
+        private static _ThisNoArgPtrFn Call_GetColModel =>
+            Call_GetColModelStorage ?? (Call_GetColModelStorage = Memory.CallFunction<_ThisNoArgPtrFn>(GetColModelAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_szNameOffset = 0x4;              // char[21]

@@ -42,26 +42,36 @@ namespace GTABridge.ViceCity
         private delegate IntPtr _AutoThisWeaponUShortPedPtr(IntPtr _this, eWeaponType weapon,
             ushort arg1, IntPtr ped);
 
-        private static readonly _AutoThisVoid _DoDriveByShootings =
-            Memory.CallFunction<_AutoThisVoid>(DoDriveByShootingsAddr);
-        private static readonly _AutoThisVoid _Fix =
-            Memory.CallFunction<_AutoThisVoid>(FixAddr);
-        private static readonly _AutoThisWeaponUShortPedPtr _KnockPedOutCar =
-            Memory.CallFunction<_AutoThisWeaponUShortPedPtr>(KnockPedOutCarAddr);
-        private static readonly _AutoThisVoid _PlaceOnRoadProperly =
-            Memory.CallFunction<_AutoThisVoid>(PlaceOnRoadProperlyAddr);
-        private static readonly _AutoThisVoid _PopBoot =
-            Memory.CallFunction<_AutoThisVoid>(PopBootAddr);
-        private static readonly _AutoThisIntPanelU1Void _SetBumperDamage =
-            Memory.CallFunction<_AutoThisIntPanelU1Void>(SetBumperDamageAddr);
-        private static readonly _AutoThisIntDoorU1Void _SetDoorDamage =
-            Memory.CallFunction<_AutoThisIntDoorU1Void>(SetDoorDamageAddr);
-        private static readonly _AutoThisIntPanelU1Void _SetPanelDamage =
-            Memory.CallFunction<_AutoThisIntPanelU1Void>(SetPanelDamageAddr);
-        private static readonly _AutoThisU1Void _SetTaxiLight =
-            Memory.CallFunction<_AutoThisU1Void>(SetTaxiLightAddr);
-        private static readonly _AutoThisFloatIntVoid _VehicleDamage =
-            Memory.CallFunction<_AutoThisFloatIntVoid>(VehicleDamageAddr);
+        private static _AutoThisVoid _DoDriveByShootingsStorage;
+        private static _AutoThisVoid _DoDriveByShootings =>
+            _DoDriveByShootingsStorage ?? (_DoDriveByShootingsStorage = Memory.CallFunction<_AutoThisVoid>(DoDriveByShootingsAddr));
+        private static _AutoThisVoid _FixStorage;
+        private static _AutoThisVoid _Fix =>
+            _FixStorage ?? (_FixStorage = Memory.CallFunction<_AutoThisVoid>(FixAddr));
+        private static _AutoThisWeaponUShortPedPtr _KnockPedOutCarStorage;
+        private static _AutoThisWeaponUShortPedPtr _KnockPedOutCar =>
+            _KnockPedOutCarStorage ?? (_KnockPedOutCarStorage = Memory.CallFunction<_AutoThisWeaponUShortPedPtr>(KnockPedOutCarAddr));
+        private static _AutoThisVoid _PlaceOnRoadProperlyStorage;
+        private static _AutoThisVoid _PlaceOnRoadProperly =>
+            _PlaceOnRoadProperlyStorage ?? (_PlaceOnRoadProperlyStorage = Memory.CallFunction<_AutoThisVoid>(PlaceOnRoadProperlyAddr));
+        private static _AutoThisVoid _PopBootStorage;
+        private static _AutoThisVoid _PopBoot =>
+            _PopBootStorage ?? (_PopBootStorage = Memory.CallFunction<_AutoThisVoid>(PopBootAddr));
+        private static _AutoThisIntPanelU1Void _SetBumperDamageStorage;
+        private static _AutoThisIntPanelU1Void _SetBumperDamage =>
+            _SetBumperDamageStorage ?? (_SetBumperDamageStorage = Memory.CallFunction<_AutoThisIntPanelU1Void>(SetBumperDamageAddr));
+        private static _AutoThisIntDoorU1Void _SetDoorDamageStorage;
+        private static _AutoThisIntDoorU1Void _SetDoorDamage =>
+            _SetDoorDamageStorage ?? (_SetDoorDamageStorage = Memory.CallFunction<_AutoThisIntDoorU1Void>(SetDoorDamageAddr));
+        private static _AutoThisIntPanelU1Void _SetPanelDamageStorage;
+        private static _AutoThisIntPanelU1Void _SetPanelDamage =>
+            _SetPanelDamageStorage ?? (_SetPanelDamageStorage = Memory.CallFunction<_AutoThisIntPanelU1Void>(SetPanelDamageAddr));
+        private static _AutoThisU1Void _SetTaxiLightStorage;
+        private static _AutoThisU1Void _SetTaxiLight =>
+            _SetTaxiLightStorage ?? (_SetTaxiLightStorage = Memory.CallFunction<_AutoThisU1Void>(SetTaxiLightAddr));
+        private static _AutoThisFloatIntVoid _VehicleDamageStorage;
+        private static _AutoThisFloatIntVoid _VehicleDamage =>
+            _VehicleDamageStorage ?? (_VehicleDamageStorage = Memory.CallFunction<_AutoThisFloatIntVoid>(VehicleDamageAddr));
 
         private static bool IsFinite(float value)
         {

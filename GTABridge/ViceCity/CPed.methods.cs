@@ -31,8 +31,9 @@ namespace GTABridge.ViceCity
         // pointer into freed memory.
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void CPed__RemoveWeaponModel(IntPtr _this, int modelIndex);
-        private static readonly CPed__RemoveWeaponModel _RemoveWeaponModel =
-            Memory.CallFunction<CPed__RemoveWeaponModel>(0x4FFD80);
+        private static CPed__RemoveWeaponModel _RemoveWeaponModelStorage;
+        private static CPed__RemoveWeaponModel _RemoveWeaponModel =>
+            _RemoveWeaponModelStorage ?? (_RemoveWeaponModelStorage = Memory.CallFunction<CPed__RemoveWeaponModel>(0x4FFD80));
 
         /// <summary>
         /// Releases the ped's current weapon model (<c>CPed::RemoveWeaponModel</c>, 0x4FFD80).

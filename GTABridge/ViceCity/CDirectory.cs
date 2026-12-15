@@ -84,11 +84,21 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _ThisStrBoolFn(IntPtr _this, IntPtr filename);
 
-        private static readonly _ThisIntVoidFn _Ctor = Memory.CallFunction<_ThisIntVoidFn>(0x487430);
-        private static readonly _ThisPtrVoidFn _AddItem = Memory.CallFunction<_ThisPtrVoidFn>(0x4873F0);
-        private static readonly _FindItemFn _FindItem = Memory.CallFunction<_FindItemFn>(0x487220);
-        private static readonly _ThisStrVoidFn _ReadDirFile = Memory.CallFunction<_ThisStrVoidFn>(0x487370);
-        private static readonly _ThisStrBoolFn _WriteDirFile = Memory.CallFunction<_ThisStrBoolFn>(0x487320);
+        private static _ThisIntVoidFn _CtorStorage;
+        private static _ThisIntVoidFn _Ctor =>
+            _CtorStorage ?? (_CtorStorage = Memory.CallFunction<_ThisIntVoidFn>(0x487430));
+        private static _ThisPtrVoidFn _AddItemStorage;
+        private static _ThisPtrVoidFn _AddItem =>
+            _AddItemStorage ?? (_AddItemStorage = Memory.CallFunction<_ThisPtrVoidFn>(0x4873F0));
+        private static _FindItemFn _FindItemStorage;
+        private static _FindItemFn _FindItem =>
+            _FindItemStorage ?? (_FindItemStorage = Memory.CallFunction<_FindItemFn>(0x487220));
+        private static _ThisStrVoidFn _ReadDirFileStorage;
+        private static _ThisStrVoidFn _ReadDirFile =>
+            _ReadDirFileStorage ?? (_ReadDirFileStorage = Memory.CallFunction<_ThisStrVoidFn>(0x487370));
+        private static _ThisStrBoolFn _WriteDirFileStorage;
+        private static _ThisStrBoolFn _WriteDirFile =>
+            _WriteDirFileStorage ?? (_WriteDirFileStorage = Memory.CallFunction<_ThisStrBoolFn>(0x487320));
 
         private static readonly IntPtr _nameBuffer = Memory.AllocateZeroed(64);
 

@@ -171,13 +171,27 @@ namespace GTABridge.ViceCity
                                        byte forceSpawn, byte alarm, byte doorLock,
                                        ushort minDelay, ushort maxDelay);
 
-        private static readonly _ThisIntBoolFn _CheckForBlockage = Memory.CallFunction<_ThisIntBoolFn>(CheckForBlockageAddr);
-        private static readonly _ThisBoolFn _CheckIfWithinRangeOfAnyPlayers = Memory.CallFunction<_ThisBoolFn>(CheckIfWithinRangeOfAnyPlayersAddr);
-        private static readonly _ThisVoidFn _DoInternalProcessing = Memory.CallFunction<_ThisVoidFn>(DoInternalProcessingAddr);
-        private static readonly _ThisVoidFn _Process = Memory.CallFunction<_ThisVoidFn>(ProcessAddr);
-        private static readonly _SetupFn _Setup = Memory.CallFunction<_SetupFn>(SetupAddr);
-        private static readonly _ThisVoidFn _SwitchOff = Memory.CallFunction<_ThisVoidFn>(SwitchOffAddr);
-        private static readonly _ThisVoidFn _SwitchOn = Memory.CallFunction<_ThisVoidFn>(SwitchOnAddr);
+        private static _ThisIntBoolFn _CheckForBlockageStorage;
+        private static _ThisIntBoolFn _CheckForBlockage =>
+            _CheckForBlockageStorage ?? (_CheckForBlockageStorage = Memory.CallFunction<_ThisIntBoolFn>(CheckForBlockageAddr));
+        private static _ThisBoolFn _CheckIfWithinRangeOfAnyPlayersStorage;
+        private static _ThisBoolFn _CheckIfWithinRangeOfAnyPlayers =>
+            _CheckIfWithinRangeOfAnyPlayersStorage ?? (_CheckIfWithinRangeOfAnyPlayersStorage = Memory.CallFunction<_ThisBoolFn>(CheckIfWithinRangeOfAnyPlayersAddr));
+        private static _ThisVoidFn _DoInternalProcessingStorage;
+        private static _ThisVoidFn _DoInternalProcessing =>
+            _DoInternalProcessingStorage ?? (_DoInternalProcessingStorage = Memory.CallFunction<_ThisVoidFn>(DoInternalProcessingAddr));
+        private static _ThisVoidFn _ProcessStorage;
+        private static _ThisVoidFn _Process =>
+            _ProcessStorage ?? (_ProcessStorage = Memory.CallFunction<_ThisVoidFn>(ProcessAddr));
+        private static _SetupFn _SetupStorage;
+        private static _SetupFn _Setup =>
+            _SetupStorage ?? (_SetupStorage = Memory.CallFunction<_SetupFn>(SetupAddr));
+        private static _ThisVoidFn _SwitchOffStorage;
+        private static _ThisVoidFn _SwitchOff =>
+            _SwitchOffStorage ?? (_SwitchOffStorage = Memory.CallFunction<_ThisVoidFn>(SwitchOffAddr));
+        private static _ThisVoidFn _SwitchOnStorage;
+        private static _ThisVoidFn _SwitchOn =>
+            _SwitchOnStorage ?? (_SwitchOnStorage = Memory.CallFunction<_ThisVoidFn>(SwitchOnAddr));
 
         /// <summary>CCarGenerator::CheckForBlockage — 0x5A6FC0.</summary>
         public bool CheckForBlockage(int modelId) => _CheckForBlockage((IntPtr)BaseAddress, modelId);

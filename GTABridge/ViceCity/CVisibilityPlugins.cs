@@ -10,7 +10,9 @@ namespace GTABridge.ViceCity
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrPtrVoidFn(IntPtr atomic, IntPtr callback);
-        private static readonly _PtrPtrVoidFn Call_SetAtomicRenderCallback = Memory.CallFunction<_PtrPtrVoidFn>(SetAtomicRenderCallbackAddr);
+        private static _PtrPtrVoidFn Call_SetAtomicRenderCallbackStorage;
+        private static _PtrPtrVoidFn Call_SetAtomicRenderCallback =>
+            Call_SetAtomicRenderCallbackStorage ?? (Call_SetAtomicRenderCallbackStorage = Memory.CallFunction<_PtrPtrVoidFn>(SetAtomicRenderCallbackAddr));
 
         /// <summary>Assigns the render callback to an atomic.</summary>
         public static void SetAtomicRenderCallback(IntPtr atomic, IntPtr callback) => Call_SetAtomicRenderCallback(atomic, callback);

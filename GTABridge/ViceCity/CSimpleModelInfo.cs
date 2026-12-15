@@ -37,13 +37,27 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisIntPtrVoidFn(IntPtr _this, int atomicIndex, IntPtr atomic);
 
-        private static readonly _ThisFloatPtrFn Call_GetAtomicFromDistance = Memory.CallFunction<_ThisFloatPtrFn>(GetAtomicFromDistanceAddr);
-        private static readonly _ThisFloatFn Call_GetLargestLodDistance = Memory.CallFunction<_ThisFloatFn>(GetLargestLodDistanceAddr);
-        private static readonly _ThisFloatPtrFn Call_GetLastAtomic = Memory.CallFunction<_ThisFloatPtrFn>(GetLastAtomicAddr);
-        private static readonly _ThisIntFloatFn Call_GetLodDistance = Memory.CallFunction<_ThisIntFloatFn>(GetLodDistanceAddr);
-        private static readonly _ThisVoidFn Call_Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
-        private static readonly _ThisPtrFn Call_SetLodDistances = Memory.CallFunction<_ThisPtrFn>(SetLodDistancesAddr);
-        private static readonly _ThisIIFn Call_SetupBigBuilding = Memory.CallFunction<_ThisIIFn>(SetupBigBuildingAddr);
+        private static _ThisFloatPtrFn Call_GetAtomicFromDistanceStorage;
+        private static _ThisFloatPtrFn Call_GetAtomicFromDistance =>
+            Call_GetAtomicFromDistanceStorage ?? (Call_GetAtomicFromDistanceStorage = Memory.CallFunction<_ThisFloatPtrFn>(GetAtomicFromDistanceAddr));
+        private static _ThisFloatFn Call_GetLargestLodDistanceStorage;
+        private static _ThisFloatFn Call_GetLargestLodDistance =>
+            Call_GetLargestLodDistanceStorage ?? (Call_GetLargestLodDistanceStorage = Memory.CallFunction<_ThisFloatFn>(GetLargestLodDistanceAddr));
+        private static _ThisFloatPtrFn Call_GetLastAtomicStorage;
+        private static _ThisFloatPtrFn Call_GetLastAtomic =>
+            Call_GetLastAtomicStorage ?? (Call_GetLastAtomicStorage = Memory.CallFunction<_ThisFloatPtrFn>(GetLastAtomicAddr));
+        private static _ThisIntFloatFn Call_GetLodDistanceStorage;
+        private static _ThisIntFloatFn Call_GetLodDistance =>
+            Call_GetLodDistanceStorage ?? (Call_GetLodDistanceStorage = Memory.CallFunction<_ThisIntFloatFn>(GetLodDistanceAddr));
+        private static _ThisVoidFn Call_InitStorage;
+        private static _ThisVoidFn Call_Init =>
+            Call_InitStorage ?? (Call_InitStorage = Memory.CallFunction<_ThisVoidFn>(InitAddr));
+        private static _ThisPtrFn Call_SetLodDistancesStorage;
+        private static _ThisPtrFn Call_SetLodDistances =>
+            Call_SetLodDistancesStorage ?? (Call_SetLodDistancesStorage = Memory.CallFunction<_ThisPtrFn>(SetLodDistancesAddr));
+        private static _ThisIIFn Call_SetupBigBuildingStorage;
+        private static _ThisIIFn Call_SetupBigBuilding =>
+            Call_SetupBigBuildingStorage ?? (Call_SetupBigBuildingStorage = Memory.CallFunction<_ThisIIFn>(SetupBigBuildingAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_apAtomicsOffset = 0x28;        // RpAtomic*[2]

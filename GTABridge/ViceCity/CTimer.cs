@@ -42,17 +42,39 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _BoolFn();
 
-        private static readonly _VoidFn _EndUserPause = Memory.CallFunction<_VoidFn>(EndUserPauseAddr);
-        private static readonly _VoidFn _Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
-        private static readonly _VoidFn _Resume = Memory.CallFunction<_VoidFn>(ResumeAddr);
-        private static readonly _VoidFn _Shutdown = Memory.CallFunction<_VoidFn>(ShutdownAddr);
-        private static readonly _VoidFn _StartUserPause = Memory.CallFunction<_VoidFn>(StartUserPauseAddr);
-        private static readonly _VoidFn _Stop = Memory.CallFunction<_VoidFn>(StopAddr);
-        private static readonly _VoidFn _Suspend = Memory.CallFunction<_VoidFn>(SuspendAddr);
-        private static readonly _VoidFn _Update = Memory.CallFunction<_VoidFn>(UpdateAddr);
-        private static readonly _UIntFn _GetCurrentTimeInCycles = Memory.CallFunction<_UIntFn>(GetCurrentTimeInCyclesAddr);
-        private static readonly _IntFn _GetCyclesPerMillisecond = Memory.CallFunction<_IntFn>(GetCyclesPerMillisecondAddr);
-        private static readonly _BoolFn _GetIsSlowMotionActive = Memory.CallFunction<_BoolFn>(GetIsSlowMotionActiveAddr);
+        private static _VoidFn _EndUserPauseStorage;
+        private static _VoidFn _EndUserPause =>
+            _EndUserPauseStorage ?? (_EndUserPauseStorage = Memory.CallFunction<_VoidFn>(EndUserPauseAddr));
+        private static _VoidFn _InitialiseStorage;
+        private static _VoidFn _Initialise =>
+            _InitialiseStorage ?? (_InitialiseStorage = Memory.CallFunction<_VoidFn>(InitialiseAddr));
+        private static _VoidFn _ResumeStorage;
+        private static _VoidFn _Resume =>
+            _ResumeStorage ?? (_ResumeStorage = Memory.CallFunction<_VoidFn>(ResumeAddr));
+        private static _VoidFn _ShutdownStorage;
+        private static _VoidFn _Shutdown =>
+            _ShutdownStorage ?? (_ShutdownStorage = Memory.CallFunction<_VoidFn>(ShutdownAddr));
+        private static _VoidFn _StartUserPauseStorage;
+        private static _VoidFn _StartUserPause =>
+            _StartUserPauseStorage ?? (_StartUserPauseStorage = Memory.CallFunction<_VoidFn>(StartUserPauseAddr));
+        private static _VoidFn _StopStorage;
+        private static _VoidFn _Stop =>
+            _StopStorage ?? (_StopStorage = Memory.CallFunction<_VoidFn>(StopAddr));
+        private static _VoidFn _SuspendStorage;
+        private static _VoidFn _Suspend =>
+            _SuspendStorage ?? (_SuspendStorage = Memory.CallFunction<_VoidFn>(SuspendAddr));
+        private static _VoidFn _UpdateStorage;
+        private static _VoidFn _Update =>
+            _UpdateStorage ?? (_UpdateStorage = Memory.CallFunction<_VoidFn>(UpdateAddr));
+        private static _UIntFn _GetCurrentTimeInCyclesStorage;
+        private static _UIntFn _GetCurrentTimeInCycles =>
+            _GetCurrentTimeInCyclesStorage ?? (_GetCurrentTimeInCyclesStorage = Memory.CallFunction<_UIntFn>(GetCurrentTimeInCyclesAddr));
+        private static _IntFn _GetCyclesPerMillisecondStorage;
+        private static _IntFn _GetCyclesPerMillisecond =>
+            _GetCyclesPerMillisecondStorage ?? (_GetCyclesPerMillisecondStorage = Memory.CallFunction<_IntFn>(GetCyclesPerMillisecondAddr));
+        private static _BoolFn _GetIsSlowMotionActiveStorage;
+        private static _BoolFn _GetIsSlowMotionActive =>
+            _GetIsSlowMotionActiveStorage ?? (_GetIsSlowMotionActiveStorage = Memory.CallFunction<_BoolFn>(GetIsSlowMotionActiveAddr));
 
         /// <summary>Time in ms in pause mode (pause menu).</summary>
         public static int TimeInMillisecondsPauseMode

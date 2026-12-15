@@ -77,8 +77,12 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _DeleteFn(IntPtr data);
 
-        private static readonly _NewFn _New = Memory.CallFunction<_NewFn>(0x4C1520);
-        private static readonly _DeleteFn _Delete = Memory.CallFunction<_DeleteFn>(0x4C1500);
+        private static _NewFn _NewStorage;
+        private static _NewFn _New =>
+            _NewStorage ?? (_NewStorage = Memory.CallFunction<_NewFn>(0x4C1520));
+        private static _DeleteFn _DeleteStorage;
+        private static _DeleteFn _Delete =>
+            _DeleteStorage ?? (_DeleteStorage = Memory.CallFunction<_DeleteFn>(0x4C1500));
 
         public static CPtrNode New()
         {

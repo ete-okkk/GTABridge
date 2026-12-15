@@ -23,8 +23,9 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate int _GetVehicleAppearanceFn(IntPtr _this);
 
-        private static readonly _GetVehicleAppearanceFn Call_GetVehicleAppearance =
-            Memory.CallFunction<_GetVehicleAppearanceFn>(GetVehicleAppearanceAddr);
+        private static _GetVehicleAppearanceFn Call_GetVehicleAppearanceStorage;
+        private static _GetVehicleAppearanceFn Call_GetVehicleAppearance =>
+            Call_GetVehicleAppearanceStorage ?? (Call_GetVehicleAppearanceStorage = Memory.CallFunction<_GetVehicleAppearanceFn>(GetVehicleAppearanceAddr));
 
         /// <summary>
         /// <c>CVehicle::GetVehicleAppearance</c> (VC 1.0 EN: 0x5BAA80): how the vehicle
@@ -50,8 +51,9 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IsLawEnforcementVehicleFn(IntPtr _this);
 
-        private static readonly _IsLawEnforcementVehicleFn Call_IsLawEnforcementVehicle =
-            Memory.CallFunction<_IsLawEnforcementVehicleFn>(IsLawEnforcementVehicleAddr);
+        private static _IsLawEnforcementVehicleFn Call_IsLawEnforcementVehicleStorage;
+        private static _IsLawEnforcementVehicleFn Call_IsLawEnforcementVehicle =>
+            Call_IsLawEnforcementVehicleStorage ?? (Call_IsLawEnforcementVehicleStorage = Memory.CallFunction<_IsLawEnforcementVehicleFn>(IsLawEnforcementVehicleAddr));
 
         /// <summary>
         /// <c>CVehicle::IsLawEnforcementVehicle</c> (VC 1.0 EN: 0x5B7D60): a switch over the

@@ -48,20 +48,48 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
-        private static readonly _ThisPtrPtrVoidFn Call_AvoidSameVehicleColour = Memory.CallFunction<_ThisPtrPtrVoidFn>(AvoidSameVehicleColourAddr);
-        private static readonly _ThisIntFn Call_ChooseComponent = Memory.CallFunction<_ThisIntFn>(ChooseComponentAddr);
-        private static readonly _ThisIntFn Call_ChooseSecondComponent = Memory.CallFunction<_ThisIntFn>(ChooseSecondComponentAddr);
-        private static readonly _ThisRefBRefBVoidFn Call_ChooseVehicleColour = Memory.CallFunction<_ThisRefBRefBVoidFn>(ChooseVehicleColourAddr);
-        private static readonly _ThisIntFn Call_FindEditableMaterialList = Memory.CallFunction<_ThisIntFn>(FindEditableMaterialListAddr);
-        private static readonly _IntIntFn Call_GetMaximumNumberOfPassengersFromNumberOfDoors = Memory.CallFunction<_IntIntFn>(GetMaximumNumberOfPassengersFromNumberOfDoorsAddr);
-        private static readonly _ThisIntRefVecVoidFn Call_GetWheelPosn = Memory.CallFunction<_ThisIntRefVecVoidFn>(GetWheelPosnAddr);
-        private static readonly _ThisVoidFn Call_PreprocessHierarchy = Memory.CallFunction<_ThisVoidFn>(PreprocessHierarchyAddr);
-        private static readonly _ThisBBVoidFn Call_SetVehicleColour = Memory.CallFunction<_ThisBBVoidFn>(SetVehicleColourAddr);
-        private static readonly _ThisPtrUIntVoidFn Call_SetVehicleComponentFlags = Memory.CallFunction<_ThisPtrUIntVoidFn>(SetVehicleComponentFlagsAddr);
-        private static readonly _VoidFn Call_LoadVehicleColours = Memory.CallFunction<_VoidFn>(LoadVehicleColoursAddr);
-        private static readonly _VoidFn Call_DeleteVehicleColourTextures = Memory.CallFunction<_VoidFn>(DeleteVehicleColourTexturesAddr);
-        private static readonly _VoidFn Call_LoadEnvironmentMaps = Memory.CallFunction<_VoidFn>(LoadEnvironmentMapsAddr);
-        private static readonly _VoidFn Call_ShutdownEnvironmentMaps = Memory.CallFunction<_VoidFn>(ShutdownEnvironmentMapsAddr);
+        private static _ThisPtrPtrVoidFn Call_AvoidSameVehicleColourStorage;
+        private static _ThisPtrPtrVoidFn Call_AvoidSameVehicleColour =>
+            Call_AvoidSameVehicleColourStorage ?? (Call_AvoidSameVehicleColourStorage = Memory.CallFunction<_ThisPtrPtrVoidFn>(AvoidSameVehicleColourAddr));
+        private static _ThisIntFn Call_ChooseComponentStorage;
+        private static _ThisIntFn Call_ChooseComponent =>
+            Call_ChooseComponentStorage ?? (Call_ChooseComponentStorage = Memory.CallFunction<_ThisIntFn>(ChooseComponentAddr));
+        private static _ThisIntFn Call_ChooseSecondComponentStorage;
+        private static _ThisIntFn Call_ChooseSecondComponent =>
+            Call_ChooseSecondComponentStorage ?? (Call_ChooseSecondComponentStorage = Memory.CallFunction<_ThisIntFn>(ChooseSecondComponentAddr));
+        private static _ThisRefBRefBVoidFn Call_ChooseVehicleColourStorage;
+        private static _ThisRefBRefBVoidFn Call_ChooseVehicleColour =>
+            Call_ChooseVehicleColourStorage ?? (Call_ChooseVehicleColourStorage = Memory.CallFunction<_ThisRefBRefBVoidFn>(ChooseVehicleColourAddr));
+        private static _ThisIntFn Call_FindEditableMaterialListStorage;
+        private static _ThisIntFn Call_FindEditableMaterialList =>
+            Call_FindEditableMaterialListStorage ?? (Call_FindEditableMaterialListStorage = Memory.CallFunction<_ThisIntFn>(FindEditableMaterialListAddr));
+        private static _IntIntFn Call_GetMaximumNumberOfPassengersFromNumberOfDoorsStorage;
+        private static _IntIntFn Call_GetMaximumNumberOfPassengersFromNumberOfDoors =>
+            Call_GetMaximumNumberOfPassengersFromNumberOfDoorsStorage ?? (Call_GetMaximumNumberOfPassengersFromNumberOfDoorsStorage = Memory.CallFunction<_IntIntFn>(GetMaximumNumberOfPassengersFromNumberOfDoorsAddr));
+        private static _ThisIntRefVecVoidFn Call_GetWheelPosnStorage;
+        private static _ThisIntRefVecVoidFn Call_GetWheelPosn =>
+            Call_GetWheelPosnStorage ?? (Call_GetWheelPosnStorage = Memory.CallFunction<_ThisIntRefVecVoidFn>(GetWheelPosnAddr));
+        private static _ThisVoidFn Call_PreprocessHierarchyStorage;
+        private static _ThisVoidFn Call_PreprocessHierarchy =>
+            Call_PreprocessHierarchyStorage ?? (Call_PreprocessHierarchyStorage = Memory.CallFunction<_ThisVoidFn>(PreprocessHierarchyAddr));
+        private static _ThisBBVoidFn Call_SetVehicleColourStorage;
+        private static _ThisBBVoidFn Call_SetVehicleColour =>
+            Call_SetVehicleColourStorage ?? (Call_SetVehicleColourStorage = Memory.CallFunction<_ThisBBVoidFn>(SetVehicleColourAddr));
+        private static _ThisPtrUIntVoidFn Call_SetVehicleComponentFlagsStorage;
+        private static _ThisPtrUIntVoidFn Call_SetVehicleComponentFlags =>
+            Call_SetVehicleComponentFlagsStorage ?? (Call_SetVehicleComponentFlagsStorage = Memory.CallFunction<_ThisPtrUIntVoidFn>(SetVehicleComponentFlagsAddr));
+        private static _VoidFn Call_LoadVehicleColoursStorage;
+        private static _VoidFn Call_LoadVehicleColours =>
+            Call_LoadVehicleColoursStorage ?? (Call_LoadVehicleColoursStorage = Memory.CallFunction<_VoidFn>(LoadVehicleColoursAddr));
+        private static _VoidFn Call_DeleteVehicleColourTexturesStorage;
+        private static _VoidFn Call_DeleteVehicleColourTextures =>
+            Call_DeleteVehicleColourTexturesStorage ?? (Call_DeleteVehicleColourTexturesStorage = Memory.CallFunction<_VoidFn>(DeleteVehicleColourTexturesAddr));
+        private static _VoidFn Call_LoadEnvironmentMapsStorage;
+        private static _VoidFn Call_LoadEnvironmentMaps =>
+            Call_LoadEnvironmentMapsStorage ?? (Call_LoadEnvironmentMapsStorage = Memory.CallFunction<_VoidFn>(LoadEnvironmentMapsAddr));
+        private static _VoidFn Call_ShutdownEnvironmentMapsStorage;
+        private static _VoidFn Call_ShutdownEnvironmentMaps =>
+            Call_ShutdownEnvironmentMapsStorage ?? (Call_ShutdownEnvironmentMapsStorage = Memory.CallFunction<_VoidFn>(ShutdownEnvironmentMapsAddr));
 
         // --- Static globals (VC 1.0 EN) ---
         private const int ms_colourTextureTableAddr = 0x939228;

@@ -41,13 +41,27 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _BoolByteByteFn(byte a, byte b);
 
-        private static readonly _UIntByteByteFn _GetGameClockMinutesUntil = Memory.CallFunction<_UIntByteByteFn>(GetGameClockMinutesUntilAddr);
-        private static readonly _BoolByteByteFn _GetIsTimeInRange = Memory.CallFunction<_BoolByteByteFn>(GetIsTimeInRangeAddr);
-        private static readonly _VoidUIntFn _Initialise = Memory.CallFunction<_VoidUIntFn>(InitialiseAddr);
-        private static readonly _VoidFn _RestoreClock = Memory.CallFunction<_VoidFn>(RestoreClockAddr);
-        private static readonly _VoidByteByteFn _SetGameClock = Memory.CallFunction<_VoidByteByteFn>(SetGameClockAddr);
-        private static readonly _VoidFn _StoreClock = Memory.CallFunction<_VoidFn>(StoreClockAddr);
-        private static readonly _VoidFn _Update = Memory.CallFunction<_VoidFn>(UpdateAddr);
+        private static _UIntByteByteFn _GetGameClockMinutesUntilStorage;
+        private static _UIntByteByteFn _GetGameClockMinutesUntil =>
+            _GetGameClockMinutesUntilStorage ?? (_GetGameClockMinutesUntilStorage = Memory.CallFunction<_UIntByteByteFn>(GetGameClockMinutesUntilAddr));
+        private static _BoolByteByteFn _GetIsTimeInRangeStorage;
+        private static _BoolByteByteFn _GetIsTimeInRange =>
+            _GetIsTimeInRangeStorage ?? (_GetIsTimeInRangeStorage = Memory.CallFunction<_BoolByteByteFn>(GetIsTimeInRangeAddr));
+        private static _VoidUIntFn _InitialiseStorage;
+        private static _VoidUIntFn _Initialise =>
+            _InitialiseStorage ?? (_InitialiseStorage = Memory.CallFunction<_VoidUIntFn>(InitialiseAddr));
+        private static _VoidFn _RestoreClockStorage;
+        private static _VoidFn _RestoreClock =>
+            _RestoreClockStorage ?? (_RestoreClockStorage = Memory.CallFunction<_VoidFn>(RestoreClockAddr));
+        private static _VoidByteByteFn _SetGameClockStorage;
+        private static _VoidByteByteFn _SetGameClock =>
+            _SetGameClockStorage ?? (_SetGameClockStorage = Memory.CallFunction<_VoidByteByteFn>(SetGameClockAddr));
+        private static _VoidFn _StoreClockStorage;
+        private static _VoidFn _StoreClock =>
+            _StoreClockStorage ?? (_StoreClockStorage = Memory.CallFunction<_VoidFn>(StoreClockAddr));
+        private static _VoidFn _UpdateStorage;
+        private static _VoidFn _Update =>
+            _UpdateStorage ?? (_UpdateStorage = Memory.CallFunction<_VoidFn>(UpdateAddr));
 
         public static uint MillisecondsPerGameMinute
         {

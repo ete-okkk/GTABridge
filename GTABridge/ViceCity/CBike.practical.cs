@@ -21,13 +21,18 @@ namespace GTABridge.ViceCity
         private delegate IntPtr _BikeKnockOffRiderFn(IntPtr _this, eWeaponType weapon,
             byte arg1, IntPtr ped, [MarshalAs(UnmanagedType.U1)] bool arg3);
 
-        private static readonly _BikeThisVoid _Fix = Memory.CallFunction<_BikeThisVoid>(FixAddr);
-        private static readonly _BikeThisVoid _DoDriveByShootings =
-            Memory.CallFunction<_BikeThisVoid>(DoDriveByShootingsAddr);
-        private static readonly _BikeThisVoid _VehicleDamage =
-            Memory.CallFunction<_BikeThisVoid>(VehicleDamageAddr);
-        private static readonly _BikeKnockOffRiderFn _KnockOffRider =
-            Memory.CallFunction<_BikeKnockOffRiderFn>(KnockOffRiderAddr);
+        private static _BikeThisVoid _FixStorage;
+        private static _BikeThisVoid _Fix =>
+            _FixStorage ?? (_FixStorage = Memory.CallFunction<_BikeThisVoid>(FixAddr));
+        private static _BikeThisVoid _DoDriveByShootingsStorage;
+        private static _BikeThisVoid _DoDriveByShootings =>
+            _DoDriveByShootingsStorage ?? (_DoDriveByShootingsStorage = Memory.CallFunction<_BikeThisVoid>(DoDriveByShootingsAddr));
+        private static _BikeThisVoid _VehicleDamageStorage;
+        private static _BikeThisVoid _VehicleDamage =>
+            _VehicleDamageStorage ?? (_VehicleDamageStorage = Memory.CallFunction<_BikeThisVoid>(VehicleDamageAddr));
+        private static _BikeKnockOffRiderFn _KnockOffRiderStorage;
+        private static _BikeKnockOffRiderFn _KnockOffRider =>
+            _KnockOffRiderStorage ?? (_KnockOffRiderStorage = Memory.CallFunction<_BikeKnockOffRiderFn>(KnockOffRiderAddr));
 
         /// <summary><c>CBike::Fix</c> (0x609F00).</summary>
         public void Fix()

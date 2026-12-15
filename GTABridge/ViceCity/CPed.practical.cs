@@ -168,76 +168,165 @@ namespace GTABridge.ViceCity
         private delegate void _PedThisStrVoid(IntPtr _this, [MarshalAs(UnmanagedType.LPStr)] string modelName);
 
         // --- Cached function pointers ---
-        private static readonly _PedThisIntVoid _AddWeaponModel = Memory.CallFunction<_PedThisIntVoid>(AddWeaponModelAddr);
-        private static readonly _PedThisByte _AimGun = Memory.CallFunction<_PedThisByte>(AimGunAddr);
-        private static readonly _PedThisEntityFloatsUShortFloatWeaponPtr _AttachPedToEntity =
-            Memory.CallFunction<_PedThisEntityFloatsUShortFloatWeaponPtr>(AttachPedToEntityAddr);
-        private static readonly _PedThisUInt _Attack = Memory.CallFunction<_PedThisUInt>(AttackAddr);
-        private static readonly _PedThisVoid _Avoid = Memory.CallFunction<_PedThisVoid>(AvoidAddr);
-        private static readonly _PedThisEntityFloatBool _CanSeeEntity =
-            Memory.CallFunction<_PedThisEntityFloatBool>(CanSeeEntityAddr);
-        private static readonly _PedThisInt _CheckThreatValidity = Memory.CallFunction<_PedThisInt>(CheckThreatValidityAddr);
-        private static readonly _PedThisVoid _ClearAimFlag = Memory.CallFunction<_PedThisVoid>(ClearAimFlagAddr);
-        private static readonly _PedThisVoid _ClearFollowPath = Memory.CallFunction<_PedThisVoid>(ClearFollowPathAddr);
-        private static readonly _PedThisVoid _ClearLookFlag = Memory.CallFunction<_PedThisVoid>(ClearLookFlagAddr);
-        private static readonly _PedThisVoid _ClearObjective = Memory.CallFunction<_PedThisVoid>(ClearObjectiveAddr);
-        private static readonly _PedThisVoid _ClearWaitState = Memory.CallFunction<_PedThisVoid>(ClearWaitStateAddr);
-        private static readonly _PedThisVoid _ClearWeapons = Memory.CallFunction<_PedThisVoid>(ClearWeaponsAddr);
-        private static readonly _PedThisVoid _DettachPedFromEntity = Memory.CallFunction<_PedThisVoid>(DettachPedFromEntityAddr);
-        private static readonly _PedThisVoid _Dress = Memory.CallFunction<_PedThisVoid>(DressAddr);
-        private static readonly _PedThisVoid _Flee = Memory.CallFunction<_PedThisVoid>(FleeAddr);
-        private static readonly _PedThisVehicleRefVectorInt _GetNearestDoor =
-            Memory.CallFunction<_PedThisVehicleRefVectorInt>(GetNearestDoorAddr);
-        private static readonly _PedThisWeaponInt _GetWeaponSlot = Memory.CallFunction<_PedThisWeaponInt>(GetWeaponSlotAddr);
-        private static readonly _PedThisWeaponUIntVoid _GiveDelayedWeapon =
-            Memory.CallFunction<_PedThisWeaponUIntVoid>(GiveDelayedWeaponAddr);
-        private static readonly _PedThisWeaponUIntVoid _GrantAmmo = Memory.CallFunction<_PedThisWeaponUIntVoid>(GrantAmmoAddr);
-        private static readonly _PedThisVoid _Idle = Memory.CallFunction<_PedThisVoid>(IdleAddr);
-        private static readonly _PedThisPtrWeaponFloatIntByteVoid _InflictDamage =
-            Memory.CallFunction<_PedThisPtrWeaponFloatIntByteVoid>(InflictDamageAddr);
-        private static readonly _PedThisBool _IsGangMember = Memory.CallFunction<_PedThisBool>(IsGangMemberAddr);
-        private static readonly _PedThisBool _IsPedShootable = Memory.CallFunction<_PedThisBool>(IsPedShootableAddr);
-        private static readonly _PedThisVehicleFloatVoid _KillPedWithCar =
-            Memory.CallFunction<_PedThisVehicleFloatVoid>(KillPedWithCarAddr);
-        private static readonly _PedThisEntityU1Bool _OurPedCanSeeThisOne =
-            Memory.CallFunction<_PedThisEntityU1Bool>(OurPedCanSeeThisOneAddr);
-        private static readonly _PedThisVoid _Pause = Memory.CallFunction<_PedThisVoid>(PauseAddr);
-        private static readonly _PedThisBool _PlacePedOnDryLand = Memory.CallFunction<_PedThisBool>(PlacePedOnDryLandAddr);
-        private static readonly _PedThisBool _PositionPedOutOfCollision =
-            Memory.CallFunction<_PedThisBool>(PositionPedOutOfCollisionAddr);
-        private static readonly _PedThisEntityVoid _ReactToAttack = Memory.CallFunction<_PedThisEntityVoid>(ReactToAttackAddr);
-        private static readonly _PedThisEntityVoid _ReactToPointGun = Memory.CallFunction<_PedThisEntityVoid>(ReactToPointGunAddr);
-        private static readonly _PedThisEntityVoid _SetAimFlagEntity = Memory.CallFunction<_PedThisEntityVoid>(SetAimFlagEntityAddr);
-        private static readonly _PedThisFloatVoid _SetAimFlagHeading = Memory.CallFunction<_PedThisFloatVoid>(SetAimFlagHeadingAddr);
-        private static readonly _PedThisWeaponUIntVoid _SetAmmo = Memory.CallFunction<_PedThisWeaponUIntVoid>(SetAmmoAddr);
-        private static readonly _PedThisEntityVoid _SetAttack = Memory.CallFunction<_PedThisEntityVoid>(SetAttackAddr);
-        private static readonly _PedThisUIntVoid _SetAttackTimer = Memory.CallFunction<_PedThisUIntVoid>(SetAttackTimerAddr);
-        private static readonly _PedThisWeaponTypeVoid _SetCurrentWeaponType =
-            Memory.CallFunction<_PedThisWeaponTypeVoid>(SetCurrentWeaponTypeAddr);
-        private static readonly _PedThisIntVoid _SetCurrentWeaponSlot =
-            Memory.CallFunction<_PedThisIntVoid>(SetCurrentWeaponSlotAddr);
-        private static readonly _PedThisEntityIntVoid _SetFleeEntity = Memory.CallFunction<_PedThisEntityIntVoid>(SetFleeEntityAddr);
-        private static readonly _PedThisRefVector2DIntVoid _SetFleePos = Memory.CallFunction<_PedThisRefVector2DIntVoid>(SetFleePosAddr);
-        private static readonly _PedThisVoid _SetIdle = Memory.CallFunction<_PedThisVoid>(SetIdleAddr);
-        private static readonly _PedThisEntityVoid _SetLook = Memory.CallFunction<_PedThisEntityVoid>(SetLookAddr);
-        private static readonly _PedThisEntityU1U1Void _SetLookFlagEntity =
-            Memory.CallFunction<_PedThisEntityU1U1Void>(SetLookFlagEntityAddr);
-        private static readonly _PedThisFloatU1U1Void _SetLookFlagHeading =
-            Memory.CallFunction<_PedThisFloatU1U1Void>(SetLookFlagHeadingAddr);
-        private static readonly _PedThisMoveStateVoid _SetMoveState = Memory.CallFunction<_PedThisMoveStateVoid>(SetMoveStateAddr);
-        private static readonly _PedThisObjectiveVoid _SetObjective = Memory.CallFunction<_PedThisObjectiveVoid>(SetObjectiveAddr);
-        private static readonly _PedThisObjectiveVectorVoid _SetObjectiveVector =
-            Memory.CallFunction<_PedThisObjectiveVectorVoid>(SetObjectiveVectorAddr);
-        private static readonly _PedThisFloatRefVectorVoid _SetObjectiveAngleVector =
-            Memory.CallFunction<_PedThisFloatRefVectorVoid>(SetObjectiveAngleVectorAddr);
-        private static readonly _PedThisObjectiveShortsVoid _SetObjectiveShorts =
-            Memory.CallFunction<_PedThisObjectiveShortsVoid>(SetObjectiveShortsAddr);
-        private static readonly _PedThisObjectivePtrVoid _SetObjectivePointer =
-            Memory.CallFunction<_PedThisObjectivePtrVoid>(SetObjectivePointerAddr);
-        private static readonly _PedThisIntVoid _SetPedStats = Memory.CallFunction<_PedThisIntVoid>(SetPedStatsAddr);
-        private static readonly _PedThisStrVoid _Undress = Memory.CallFunction<_PedThisStrVoid>(UndressAddr);
-        private static readonly _PedThisEntityVoid _WarpPedIntoCar =
-            Memory.CallFunction<_PedThisEntityVoid>(WarpPedIntoCarAddr);
+        private static _PedThisIntVoid _AddWeaponModelStorage;
+        private static _PedThisIntVoid _AddWeaponModel =>
+            _AddWeaponModelStorage ?? (_AddWeaponModelStorage = Memory.CallFunction<_PedThisIntVoid>(AddWeaponModelAddr));
+        private static _PedThisByte _AimGunStorage;
+        private static _PedThisByte _AimGun =>
+            _AimGunStorage ?? (_AimGunStorage = Memory.CallFunction<_PedThisByte>(AimGunAddr));
+        private static _PedThisEntityFloatsUShortFloatWeaponPtr _AttachPedToEntityStorage;
+        private static _PedThisEntityFloatsUShortFloatWeaponPtr _AttachPedToEntity =>
+            _AttachPedToEntityStorage ?? (_AttachPedToEntityStorage = Memory.CallFunction<_PedThisEntityFloatsUShortFloatWeaponPtr>(AttachPedToEntityAddr));
+        private static _PedThisUInt _AttackStorage;
+        private static _PedThisUInt _Attack =>
+            _AttackStorage ?? (_AttackStorage = Memory.CallFunction<_PedThisUInt>(AttackAddr));
+        private static _PedThisVoid _AvoidStorage;
+        private static _PedThisVoid _Avoid =>
+            _AvoidStorage ?? (_AvoidStorage = Memory.CallFunction<_PedThisVoid>(AvoidAddr));
+        private static _PedThisEntityFloatBool _CanSeeEntityStorage;
+        private static _PedThisEntityFloatBool _CanSeeEntity =>
+            _CanSeeEntityStorage ?? (_CanSeeEntityStorage = Memory.CallFunction<_PedThisEntityFloatBool>(CanSeeEntityAddr));
+        private static _PedThisInt _CheckThreatValidityStorage;
+        private static _PedThisInt _CheckThreatValidity =>
+            _CheckThreatValidityStorage ?? (_CheckThreatValidityStorage = Memory.CallFunction<_PedThisInt>(CheckThreatValidityAddr));
+        private static _PedThisVoid _ClearAimFlagStorage;
+        private static _PedThisVoid _ClearAimFlag =>
+            _ClearAimFlagStorage ?? (_ClearAimFlagStorage = Memory.CallFunction<_PedThisVoid>(ClearAimFlagAddr));
+        private static _PedThisVoid _ClearFollowPathStorage;
+        private static _PedThisVoid _ClearFollowPath =>
+            _ClearFollowPathStorage ?? (_ClearFollowPathStorage = Memory.CallFunction<_PedThisVoid>(ClearFollowPathAddr));
+        private static _PedThisVoid _ClearLookFlagStorage;
+        private static _PedThisVoid _ClearLookFlag =>
+            _ClearLookFlagStorage ?? (_ClearLookFlagStorage = Memory.CallFunction<_PedThisVoid>(ClearLookFlagAddr));
+        private static _PedThisVoid _ClearObjectiveStorage;
+        private static _PedThisVoid _ClearObjective =>
+            _ClearObjectiveStorage ?? (_ClearObjectiveStorage = Memory.CallFunction<_PedThisVoid>(ClearObjectiveAddr));
+        private static _PedThisVoid _ClearWaitStateStorage;
+        private static _PedThisVoid _ClearWaitState =>
+            _ClearWaitStateStorage ?? (_ClearWaitStateStorage = Memory.CallFunction<_PedThisVoid>(ClearWaitStateAddr));
+        private static _PedThisVoid _ClearWeaponsStorage;
+        private static _PedThisVoid _ClearWeapons =>
+            _ClearWeaponsStorage ?? (_ClearWeaponsStorage = Memory.CallFunction<_PedThisVoid>(ClearWeaponsAddr));
+        private static _PedThisVoid _DettachPedFromEntityStorage;
+        private static _PedThisVoid _DettachPedFromEntity =>
+            _DettachPedFromEntityStorage ?? (_DettachPedFromEntityStorage = Memory.CallFunction<_PedThisVoid>(DettachPedFromEntityAddr));
+        private static _PedThisVoid _DressStorage;
+        private static _PedThisVoid _Dress =>
+            _DressStorage ?? (_DressStorage = Memory.CallFunction<_PedThisVoid>(DressAddr));
+        private static _PedThisVoid _FleeStorage;
+        private static _PedThisVoid _Flee =>
+            _FleeStorage ?? (_FleeStorage = Memory.CallFunction<_PedThisVoid>(FleeAddr));
+        private static _PedThisVehicleRefVectorInt _GetNearestDoorStorage;
+        private static _PedThisVehicleRefVectorInt _GetNearestDoor =>
+            _GetNearestDoorStorage ?? (_GetNearestDoorStorage = Memory.CallFunction<_PedThisVehicleRefVectorInt>(GetNearestDoorAddr));
+        private static _PedThisWeaponInt _GetWeaponSlotStorage;
+        private static _PedThisWeaponInt _GetWeaponSlot =>
+            _GetWeaponSlotStorage ?? (_GetWeaponSlotStorage = Memory.CallFunction<_PedThisWeaponInt>(GetWeaponSlotAddr));
+        private static _PedThisWeaponUIntVoid _GiveDelayedWeaponStorage;
+        private static _PedThisWeaponUIntVoid _GiveDelayedWeapon =>
+            _GiveDelayedWeaponStorage ?? (_GiveDelayedWeaponStorage = Memory.CallFunction<_PedThisWeaponUIntVoid>(GiveDelayedWeaponAddr));
+        private static _PedThisWeaponUIntVoid _GrantAmmoStorage;
+        private static _PedThisWeaponUIntVoid _GrantAmmo =>
+            _GrantAmmoStorage ?? (_GrantAmmoStorage = Memory.CallFunction<_PedThisWeaponUIntVoid>(GrantAmmoAddr));
+        private static _PedThisVoid _IdleStorage;
+        private static _PedThisVoid _Idle =>
+            _IdleStorage ?? (_IdleStorage = Memory.CallFunction<_PedThisVoid>(IdleAddr));
+        private static _PedThisPtrWeaponFloatIntByteVoid _InflictDamageStorage;
+        private static _PedThisPtrWeaponFloatIntByteVoid _InflictDamage =>
+            _InflictDamageStorage ?? (_InflictDamageStorage = Memory.CallFunction<_PedThisPtrWeaponFloatIntByteVoid>(InflictDamageAddr));
+        private static _PedThisBool _IsGangMemberStorage;
+        private static _PedThisBool _IsGangMember =>
+            _IsGangMemberStorage ?? (_IsGangMemberStorage = Memory.CallFunction<_PedThisBool>(IsGangMemberAddr));
+        private static _PedThisBool _IsPedShootableStorage;
+        private static _PedThisBool _IsPedShootable =>
+            _IsPedShootableStorage ?? (_IsPedShootableStorage = Memory.CallFunction<_PedThisBool>(IsPedShootableAddr));
+        private static _PedThisVehicleFloatVoid _KillPedWithCarStorage;
+        private static _PedThisVehicleFloatVoid _KillPedWithCar =>
+            _KillPedWithCarStorage ?? (_KillPedWithCarStorage = Memory.CallFunction<_PedThisVehicleFloatVoid>(KillPedWithCarAddr));
+        private static _PedThisEntityU1Bool _OurPedCanSeeThisOneStorage;
+        private static _PedThisEntityU1Bool _OurPedCanSeeThisOne =>
+            _OurPedCanSeeThisOneStorage ?? (_OurPedCanSeeThisOneStorage = Memory.CallFunction<_PedThisEntityU1Bool>(OurPedCanSeeThisOneAddr));
+        private static _PedThisVoid _PauseStorage;
+        private static _PedThisVoid _Pause =>
+            _PauseStorage ?? (_PauseStorage = Memory.CallFunction<_PedThisVoid>(PauseAddr));
+        private static _PedThisBool _PlacePedOnDryLandStorage;
+        private static _PedThisBool _PlacePedOnDryLand =>
+            _PlacePedOnDryLandStorage ?? (_PlacePedOnDryLandStorage = Memory.CallFunction<_PedThisBool>(PlacePedOnDryLandAddr));
+        private static _PedThisBool _PositionPedOutOfCollisionStorage;
+        private static _PedThisBool _PositionPedOutOfCollision =>
+            _PositionPedOutOfCollisionStorage ?? (_PositionPedOutOfCollisionStorage = Memory.CallFunction<_PedThisBool>(PositionPedOutOfCollisionAddr));
+        private static _PedThisEntityVoid _ReactToAttackStorage;
+        private static _PedThisEntityVoid _ReactToAttack =>
+            _ReactToAttackStorage ?? (_ReactToAttackStorage = Memory.CallFunction<_PedThisEntityVoid>(ReactToAttackAddr));
+        private static _PedThisEntityVoid _ReactToPointGunStorage;
+        private static _PedThisEntityVoid _ReactToPointGun =>
+            _ReactToPointGunStorage ?? (_ReactToPointGunStorage = Memory.CallFunction<_PedThisEntityVoid>(ReactToPointGunAddr));
+        private static _PedThisEntityVoid _SetAimFlagEntityStorage;
+        private static _PedThisEntityVoid _SetAimFlagEntity =>
+            _SetAimFlagEntityStorage ?? (_SetAimFlagEntityStorage = Memory.CallFunction<_PedThisEntityVoid>(SetAimFlagEntityAddr));
+        private static _PedThisFloatVoid _SetAimFlagHeadingStorage;
+        private static _PedThisFloatVoid _SetAimFlagHeading =>
+            _SetAimFlagHeadingStorage ?? (_SetAimFlagHeadingStorage = Memory.CallFunction<_PedThisFloatVoid>(SetAimFlagHeadingAddr));
+        private static _PedThisWeaponUIntVoid _SetAmmoStorage;
+        private static _PedThisWeaponUIntVoid _SetAmmo =>
+            _SetAmmoStorage ?? (_SetAmmoStorage = Memory.CallFunction<_PedThisWeaponUIntVoid>(SetAmmoAddr));
+        private static _PedThisEntityVoid _SetAttackStorage;
+        private static _PedThisEntityVoid _SetAttack =>
+            _SetAttackStorage ?? (_SetAttackStorage = Memory.CallFunction<_PedThisEntityVoid>(SetAttackAddr));
+        private static _PedThisUIntVoid _SetAttackTimerStorage;
+        private static _PedThisUIntVoid _SetAttackTimer =>
+            _SetAttackTimerStorage ?? (_SetAttackTimerStorage = Memory.CallFunction<_PedThisUIntVoid>(SetAttackTimerAddr));
+        private static _PedThisWeaponTypeVoid _SetCurrentWeaponTypeStorage;
+        private static _PedThisWeaponTypeVoid _SetCurrentWeaponType =>
+            _SetCurrentWeaponTypeStorage ?? (_SetCurrentWeaponTypeStorage = Memory.CallFunction<_PedThisWeaponTypeVoid>(SetCurrentWeaponTypeAddr));
+        private static _PedThisIntVoid _SetCurrentWeaponSlotStorage;
+        private static _PedThisIntVoid _SetCurrentWeaponSlot =>
+            _SetCurrentWeaponSlotStorage ?? (_SetCurrentWeaponSlotStorage = Memory.CallFunction<_PedThisIntVoid>(SetCurrentWeaponSlotAddr));
+        private static _PedThisEntityIntVoid _SetFleeEntityStorage;
+        private static _PedThisEntityIntVoid _SetFleeEntity =>
+            _SetFleeEntityStorage ?? (_SetFleeEntityStorage = Memory.CallFunction<_PedThisEntityIntVoid>(SetFleeEntityAddr));
+        private static _PedThisRefVector2DIntVoid _SetFleePosStorage;
+        private static _PedThisRefVector2DIntVoid _SetFleePos =>
+            _SetFleePosStorage ?? (_SetFleePosStorage = Memory.CallFunction<_PedThisRefVector2DIntVoid>(SetFleePosAddr));
+        private static _PedThisVoid _SetIdleStorage;
+        private static _PedThisVoid _SetIdle =>
+            _SetIdleStorage ?? (_SetIdleStorage = Memory.CallFunction<_PedThisVoid>(SetIdleAddr));
+        private static _PedThisEntityVoid _SetLookStorage;
+        private static _PedThisEntityVoid _SetLook =>
+            _SetLookStorage ?? (_SetLookStorage = Memory.CallFunction<_PedThisEntityVoid>(SetLookAddr));
+        private static _PedThisEntityU1U1Void _SetLookFlagEntityStorage;
+        private static _PedThisEntityU1U1Void _SetLookFlagEntity =>
+            _SetLookFlagEntityStorage ?? (_SetLookFlagEntityStorage = Memory.CallFunction<_PedThisEntityU1U1Void>(SetLookFlagEntityAddr));
+        private static _PedThisFloatU1U1Void _SetLookFlagHeadingStorage;
+        private static _PedThisFloatU1U1Void _SetLookFlagHeading =>
+            _SetLookFlagHeadingStorage ?? (_SetLookFlagHeadingStorage = Memory.CallFunction<_PedThisFloatU1U1Void>(SetLookFlagHeadingAddr));
+        private static _PedThisMoveStateVoid _SetMoveStateStorage;
+        private static _PedThisMoveStateVoid _SetMoveState =>
+            _SetMoveStateStorage ?? (_SetMoveStateStorage = Memory.CallFunction<_PedThisMoveStateVoid>(SetMoveStateAddr));
+        private static _PedThisObjectiveVoid _SetObjectiveStorage;
+        private static _PedThisObjectiveVoid _SetObjective =>
+            _SetObjectiveStorage ?? (_SetObjectiveStorage = Memory.CallFunction<_PedThisObjectiveVoid>(SetObjectiveAddr));
+        private static _PedThisObjectiveVectorVoid _SetObjectiveVectorStorage;
+        private static _PedThisObjectiveVectorVoid _SetObjectiveVector =>
+            _SetObjectiveVectorStorage ?? (_SetObjectiveVectorStorage = Memory.CallFunction<_PedThisObjectiveVectorVoid>(SetObjectiveVectorAddr));
+        private static _PedThisFloatRefVectorVoid _SetObjectiveAngleVectorStorage;
+        private static _PedThisFloatRefVectorVoid _SetObjectiveAngleVector =>
+            _SetObjectiveAngleVectorStorage ?? (_SetObjectiveAngleVectorStorage = Memory.CallFunction<_PedThisFloatRefVectorVoid>(SetObjectiveAngleVectorAddr));
+        private static _PedThisObjectiveShortsVoid _SetObjectiveShortsStorage;
+        private static _PedThisObjectiveShortsVoid _SetObjectiveShorts =>
+            _SetObjectiveShortsStorage ?? (_SetObjectiveShortsStorage = Memory.CallFunction<_PedThisObjectiveShortsVoid>(SetObjectiveShortsAddr));
+        private static _PedThisObjectivePtrVoid _SetObjectivePointerStorage;
+        private static _PedThisObjectivePtrVoid _SetObjectivePointer =>
+            _SetObjectivePointerStorage ?? (_SetObjectivePointerStorage = Memory.CallFunction<_PedThisObjectivePtrVoid>(SetObjectivePointerAddr));
+        private static _PedThisIntVoid _SetPedStatsStorage;
+        private static _PedThisIntVoid _SetPedStats =>
+            _SetPedStatsStorage ?? (_SetPedStatsStorage = Memory.CallFunction<_PedThisIntVoid>(SetPedStatsAddr));
+        private static _PedThisStrVoid _UndressStorage;
+        private static _PedThisStrVoid _Undress =>
+            _UndressStorage ?? (_UndressStorage = Memory.CallFunction<_PedThisStrVoid>(UndressAddr));
+        private static _PedThisEntityVoid _WarpPedIntoCarStorage;
+        private static _PedThisEntityVoid _WarpPedIntoCar =>
+            _WarpPedIntoCarStorage ?? (_WarpPedIntoCarStorage = Memory.CallFunction<_PedThisEntityVoid>(WarpPedIntoCarAddr));
 
         private const uint LastWeaponType = (uint)eWeaponType.WEAPONTYPE_ANYWEAPON;
         private const uint LastRealWeaponType = (uint)eWeaponType.WEAPONTYPE_CAMERA;

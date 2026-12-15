@@ -198,9 +198,15 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate void _ThisVoidFn(IntPtr _this);
 
-        private static readonly _GiveObjectFn _GiveUsAPickUpObject = Memory.CallFunction<_GiveObjectFn>(0x43D3B0);
-        private static readonly _UpdateFn _Update = Memory.CallFunction<_UpdateFn>(0x440030);
-        private static readonly _ThisVoidFn _Constructor = Memory.CallFunction<_ThisVoidFn>(0x441F30);
+        private static _GiveObjectFn _GiveUsAPickUpObjectStorage;
+        private static _GiveObjectFn _GiveUsAPickUpObject =>
+            _GiveUsAPickUpObjectStorage ?? (_GiveUsAPickUpObjectStorage = Memory.CallFunction<_GiveObjectFn>(0x43D3B0));
+        private static _UpdateFn _UpdateStorage;
+        private static _UpdateFn _Update =>
+            _UpdateStorage ?? (_UpdateStorage = Memory.CallFunction<_UpdateFn>(0x440030));
+        private static _ThisVoidFn _ConstructorStorage;
+        private static _ThisVoidFn _Constructor =>
+            _ConstructorStorage ?? (_ConstructorStorage = Memory.CallFunction<_ThisVoidFn>(0x441F30));
 
         /// <summary>CPickup::GiveUsAPickUpObject — 0x43D3B0.</summary>
         public int GiveUsAPickUpObject(ref IntPtr arg0, ref IntPtr arg1, int arg2, int arg3)

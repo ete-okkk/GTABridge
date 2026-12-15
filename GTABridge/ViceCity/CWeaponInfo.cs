@@ -27,10 +27,18 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
-        private static readonly _GetWeaponInfoFn _GetWeaponInfo = Memory.CallFunction<_GetWeaponInfoFn>(GetWeaponInfoAddr);
-        private static readonly _VoidFn _Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
-        private static readonly _VoidFn _LoadWeaponData = Memory.CallFunction<_VoidFn>(LoadWeaponDataAddr);
-        private static readonly _VoidFn _Shutdown = Memory.CallFunction<_VoidFn>(ShutdownAddr);
+        private static _GetWeaponInfoFn _GetWeaponInfoStorage;
+        private static _GetWeaponInfoFn _GetWeaponInfo =>
+            _GetWeaponInfoStorage ?? (_GetWeaponInfoStorage = Memory.CallFunction<_GetWeaponInfoFn>(GetWeaponInfoAddr));
+        private static _VoidFn _InitialiseStorage;
+        private static _VoidFn _Initialise =>
+            _InitialiseStorage ?? (_InitialiseStorage = Memory.CallFunction<_VoidFn>(InitialiseAddr));
+        private static _VoidFn _LoadWeaponDataStorage;
+        private static _VoidFn _LoadWeaponData =>
+            _LoadWeaponDataStorage ?? (_LoadWeaponDataStorage = Memory.CallFunction<_VoidFn>(LoadWeaponDataAddr));
+        private static _VoidFn _ShutdownStorage;
+        private static _VoidFn _Shutdown =>
+            _ShutdownStorage ?? (_ShutdownStorage = Memory.CallFunction<_VoidFn>(ShutdownAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_eWeaponFireOffset = 0x0;

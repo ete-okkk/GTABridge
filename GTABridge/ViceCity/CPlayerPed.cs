@@ -71,15 +71,33 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate IntPtr _ThisRetPtrFn(IntPtr _this);
 
-        private static readonly _ThisVoidFn _ClearAdrenaline = Memory.CallFunction<_ThisVoidFn>(ClearAdrenalineAddr);
-        private static readonly _ThisVoidFn _ClearWeaponTarget = Memory.CallFunction<_ThisVoidFn>(ClearWeaponTargetAddr);
-        private static readonly _ThisRetPtrFn _GetPlayerInfoForThisPlayerPed = Memory.CallFunction<_ThisRetPtrFn>(GetPlayerInfoForThisPlayerPedAddr);
-        private static readonly _ThisVoidFn _SetInitialState = Memory.CallFunction<_ThisVoidFn>(SetInitialStateAddr);
-        private static readonly _ThisIntFn _SetWantedLevel = Memory.CallFunction<_ThisIntFn>(SetWantedLevelAddr);
-        private static readonly _ThisIntFn _SetWantedLevelNoDrop = Memory.CallFunction<_ThisIntFn>(SetWantedLevelNoDropAddr);
-        private static readonly _ThisRetIntFn _GetWantedLevel = Memory.CallFunction<_ThisRetIntFn>(GetWantedLevelAddr);
-        private static readonly _ThisWeaponTypeFn _MakeChangesForNewWeaponType = Memory.CallFunction<_ThisWeaponTypeFn>(MakeChangesForNewWeaponTypeAddr);
-        private static readonly _ThisIntFn _MakeChangesForNewWeaponSlot = Memory.CallFunction<_ThisIntFn>(MakeChangesForNewWeaponSlotAddr);
+        private static _ThisVoidFn _ClearAdrenalineStorage;
+        private static _ThisVoidFn _ClearAdrenaline =>
+            _ClearAdrenalineStorage ?? (_ClearAdrenalineStorage = Memory.CallFunction<_ThisVoidFn>(ClearAdrenalineAddr));
+        private static _ThisVoidFn _ClearWeaponTargetStorage;
+        private static _ThisVoidFn _ClearWeaponTarget =>
+            _ClearWeaponTargetStorage ?? (_ClearWeaponTargetStorage = Memory.CallFunction<_ThisVoidFn>(ClearWeaponTargetAddr));
+        private static _ThisRetPtrFn _GetPlayerInfoForThisPlayerPedStorage;
+        private static _ThisRetPtrFn _GetPlayerInfoForThisPlayerPed =>
+            _GetPlayerInfoForThisPlayerPedStorage ?? (_GetPlayerInfoForThisPlayerPedStorage = Memory.CallFunction<_ThisRetPtrFn>(GetPlayerInfoForThisPlayerPedAddr));
+        private static _ThisVoidFn _SetInitialStateStorage;
+        private static _ThisVoidFn _SetInitialState =>
+            _SetInitialStateStorage ?? (_SetInitialStateStorage = Memory.CallFunction<_ThisVoidFn>(SetInitialStateAddr));
+        private static _ThisIntFn _SetWantedLevelStorage;
+        private static _ThisIntFn _SetWantedLevel =>
+            _SetWantedLevelStorage ?? (_SetWantedLevelStorage = Memory.CallFunction<_ThisIntFn>(SetWantedLevelAddr));
+        private static _ThisIntFn _SetWantedLevelNoDropStorage;
+        private static _ThisIntFn _SetWantedLevelNoDrop =>
+            _SetWantedLevelNoDropStorage ?? (_SetWantedLevelNoDropStorage = Memory.CallFunction<_ThisIntFn>(SetWantedLevelNoDropAddr));
+        private static _ThisRetIntFn _GetWantedLevelStorage;
+        private static _ThisRetIntFn _GetWantedLevel =>
+            _GetWantedLevelStorage ?? (_GetWantedLevelStorage = Memory.CallFunction<_ThisRetIntFn>(GetWantedLevelAddr));
+        private static _ThisWeaponTypeFn _MakeChangesForNewWeaponTypeStorage;
+        private static _ThisWeaponTypeFn _MakeChangesForNewWeaponType =>
+            _MakeChangesForNewWeaponTypeStorage ?? (_MakeChangesForNewWeaponTypeStorage = Memory.CallFunction<_ThisWeaponTypeFn>(MakeChangesForNewWeaponTypeAddr));
+        private static _ThisIntFn _MakeChangesForNewWeaponSlotStorage;
+        private static _ThisIntFn _MakeChangesForNewWeaponSlot =>
+            _MakeChangesForNewWeaponSlotStorage ?? (_MakeChangesForNewWeaponSlotStorage = Memory.CallFunction<_ThisIntFn>(MakeChangesForNewWeaponSlotAddr));
 
         // --- Field properties ---
 

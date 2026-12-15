@@ -187,7 +187,9 @@ namespace GTABridge.ViceCity
         // Method: SetRwObjectAlpha(int alpha)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__SetRwObjectAlpha(IntPtr thisArg, int alpha);
-        private static readonly CEntity__SetRwObjectAlpha Call_CEntity__SetRwObjectAlpha = Memory.CallFunction<CEntity__SetRwObjectAlpha>(0x487990);
+        private static CEntity__SetRwObjectAlpha Call_CEntity__SetRwObjectAlphaStorage;
+        private static CEntity__SetRwObjectAlpha Call_CEntity__SetRwObjectAlpha =>
+            Call_CEntity__SetRwObjectAlphaStorage ?? (Call_CEntity__SetRwObjectAlphaStorage = Memory.CallFunction<CEntity__SetRwObjectAlpha>(0x487990));
         public void SetRwObjectAlpha(int alpha)
         {
             Call_CEntity__SetRwObjectAlpha((IntPtr)BaseAddress, alpha);
@@ -196,7 +198,9 @@ namespace GTABridge.ViceCity
         // Method: ModifyMatrixForTreeInWind()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__ModifyMatrixForTreeInWind(IntPtr thisArg);
-        private static readonly CEntity__ModifyMatrixForTreeInWind Call_CEntity__ModifyMatrixForTreeInWind = Memory.CallFunction<CEntity__ModifyMatrixForTreeInWind>(0x487A20);
+        private static CEntity__ModifyMatrixForTreeInWind Call_CEntity__ModifyMatrixForTreeInWindStorage;
+        private static CEntity__ModifyMatrixForTreeInWind Call_CEntity__ModifyMatrixForTreeInWind =>
+            Call_CEntity__ModifyMatrixForTreeInWindStorage ?? (Call_CEntity__ModifyMatrixForTreeInWindStorage = Memory.CallFunction<CEntity__ModifyMatrixForTreeInWind>(0x487A20));
         public void ModifyMatrixForTreeInWind()
         {
             Call_CEntity__ModifyMatrixForTreeInWind((IntPtr)BaseAddress);
@@ -205,7 +209,9 @@ namespace GTABridge.ViceCity
         // Method: SetupBigBuilding()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__SetupBigBuilding(IntPtr thisArg);
-        private static readonly CEntity__SetupBigBuilding Call_CEntity__SetupBigBuilding = Memory.CallFunction<CEntity__SetupBigBuilding>(0x487C70);
+        private static CEntity__SetupBigBuilding Call_CEntity__SetupBigBuildingStorage;
+        private static CEntity__SetupBigBuilding Call_CEntity__SetupBigBuilding =>
+            Call_CEntity__SetupBigBuildingStorage ?? (Call_CEntity__SetupBigBuildingStorage = Memory.CallFunction<CEntity__SetupBigBuilding>(0x487C70));
         public void SetupBigBuilding()
         {
             Call_CEntity__SetupBigBuilding((IntPtr)BaseAddress);
@@ -214,7 +220,9 @@ namespace GTABridge.ViceCity
         // Method: GetDistanceFromCentreOfMassToBaseOfModel()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate float CEntity__GetDistanceFromCentreOfMassToBaseOfModel(IntPtr thisArg);
-        private static readonly CEntity__GetDistanceFromCentreOfMassToBaseOfModel Call_CEntity__GetDistanceFromCentreOfMassToBaseOfModel = Memory.CallFunction<CEntity__GetDistanceFromCentreOfMassToBaseOfModel>(0x487D10);
+        private static CEntity__GetDistanceFromCentreOfMassToBaseOfModel Call_CEntity__GetDistanceFromCentreOfMassToBaseOfModelStorage;
+        private static CEntity__GetDistanceFromCentreOfMassToBaseOfModel Call_CEntity__GetDistanceFromCentreOfMassToBaseOfModel =>
+            Call_CEntity__GetDistanceFromCentreOfMassToBaseOfModelStorage ?? (Call_CEntity__GetDistanceFromCentreOfMassToBaseOfModelStorage = Memory.CallFunction<CEntity__GetDistanceFromCentreOfMassToBaseOfModel>(0x487D10));
         public float GetDistanceFromCentreOfMassToBaseOfModel()
         {
             return Call_CEntity__GetDistanceFromCentreOfMassToBaseOfModel((IntPtr)BaseAddress);
@@ -223,7 +231,9 @@ namespace GTABridge.ViceCity
         // Method: GetIsOnScreenComplex()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate int CEntity__GetIsOnScreenComplex(IntPtr thisArg);
-        private static readonly CEntity__GetIsOnScreenComplex Call_CEntity__GetIsOnScreenComplex = Memory.CallFunction<CEntity__GetIsOnScreenComplex>(0x488250);
+        private static CEntity__GetIsOnScreenComplex Call_CEntity__GetIsOnScreenComplexStorage;
+        private static CEntity__GetIsOnScreenComplex Call_CEntity__GetIsOnScreenComplex =>
+            Call_CEntity__GetIsOnScreenComplexStorage ?? (Call_CEntity__GetIsOnScreenComplexStorage = Memory.CallFunction<CEntity__GetIsOnScreenComplex>(0x488250));
         public int GetIsOnScreenComplex()
         {
             return Call_CEntity__GetIsOnScreenComplex((IntPtr)BaseAddress);
@@ -232,7 +242,9 @@ namespace GTABridge.ViceCity
         // Method: GetIsOnScreen()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate int CEntity__GetIsOnScreen(IntPtr thisArg);
-        private static readonly CEntity__GetIsOnScreen Call_CEntity__GetIsOnScreen = Memory.CallFunction<CEntity__GetIsOnScreen>(0x4885D0);
+        private static CEntity__GetIsOnScreen Call_CEntity__GetIsOnScreenStorage;
+        private static CEntity__GetIsOnScreen Call_CEntity__GetIsOnScreen =>
+            Call_CEntity__GetIsOnScreenStorage ?? (Call_CEntity__GetIsOnScreenStorage = Memory.CallFunction<CEntity__GetIsOnScreen>(0x4885D0));
         public int GetIsOnScreen()
         {
             return Call_CEntity__GetIsOnScreen((IntPtr)BaseAddress);
@@ -241,7 +253,9 @@ namespace GTABridge.ViceCity
         // Method: GetIsVisible()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate int CEntity__GetIsVisible(IntPtr thisArg);
-        private static readonly CEntity__GetIsVisible Call_CEntity__GetIsVisible = Memory.CallFunction<CEntity__GetIsVisible>(0x488720);
+        private static CEntity__GetIsVisible Call_CEntity__GetIsVisibleStorage;
+        private static CEntity__GetIsVisible Call_CEntity__GetIsVisible =>
+            Call_CEntity__GetIsVisibleStorage ?? (Call_CEntity__GetIsVisibleStorage = Memory.CallFunction<CEntity__GetIsVisible>(0x488720));
         public int GetIsVisible()
         {
             return Call_CEntity__GetIsVisible((IntPtr)BaseAddress);
@@ -250,7 +264,9 @@ namespace GTABridge.ViceCity
         // Method: GetIsTouching(CVector& posn, float radius)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate int CEntity__GetIsTouching(IntPtr thisArg, ref CVector posn, float radius);
-        private static readonly CEntity__GetIsTouching Call_CEntity__GetIsTouching = Memory.CallFunction<CEntity__GetIsTouching>(0x488740);
+        private static CEntity__GetIsTouching Call_CEntity__GetIsTouchingStorage;
+        private static CEntity__GetIsTouching Call_CEntity__GetIsTouching =>
+            Call_CEntity__GetIsTouchingStorage ?? (Call_CEntity__GetIsTouchingStorage = Memory.CallFunction<CEntity__GetIsTouching>(0x488740));
         public int GetIsTouching(ref CVector posn, float radius)
         {
             return Call_CEntity__GetIsTouching((IntPtr)BaseAddress, ref posn, radius);
@@ -259,7 +275,9 @@ namespace GTABridge.ViceCity
         // Method: HasPreRenderEffects()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate int CEntity__HasPreRenderEffects(IntPtr thisArg);
-        private static readonly CEntity__HasPreRenderEffects Call_CEntity__HasPreRenderEffects = Memory.CallFunction<CEntity__HasPreRenderEffects>(0x489170);
+        private static CEntity__HasPreRenderEffects Call_CEntity__HasPreRenderEffectsStorage;
+        private static CEntity__HasPreRenderEffects Call_CEntity__HasPreRenderEffects =>
+            Call_CEntity__HasPreRenderEffectsStorage ?? (Call_CEntity__HasPreRenderEffectsStorage = Memory.CallFunction<CEntity__HasPreRenderEffects>(0x489170));
         public int HasPreRenderEffects()
         {
             return Call_CEntity__HasPreRenderEffects((IntPtr)BaseAddress);
@@ -268,7 +286,9 @@ namespace GTABridge.ViceCity
         // Method: UpdateRpHAnim()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__UpdateRpHAnim(IntPtr thisArg);
-        private static readonly CEntity__UpdateRpHAnim Call_CEntity__UpdateRpHAnim = Memory.CallFunction<CEntity__UpdateRpHAnim>(0x489330);
+        private static CEntity__UpdateRpHAnim Call_CEntity__UpdateRpHAnimStorage;
+        private static CEntity__UpdateRpHAnim Call_CEntity__UpdateRpHAnim =>
+            Call_CEntity__UpdateRpHAnimStorage ?? (Call_CEntity__UpdateRpHAnimStorage = Memory.CallFunction<CEntity__UpdateRpHAnim>(0x489330));
         public void UpdateRpHAnim()
         {
             Call_CEntity__UpdateRpHAnim((IntPtr)BaseAddress);
@@ -277,7 +297,9 @@ namespace GTABridge.ViceCity
         // Method: UpdateRwFrame()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__UpdateRwFrame(IntPtr thisArg);
-        private static readonly CEntity__UpdateRwFrame Call_CEntity__UpdateRwFrame = Memory.CallFunction<CEntity__UpdateRwFrame>(0x489360);
+        private static CEntity__UpdateRwFrame Call_CEntity__UpdateRwFrameStorage;
+        private static CEntity__UpdateRwFrame Call_CEntity__UpdateRwFrame =>
+            Call_CEntity__UpdateRwFrameStorage ?? (Call_CEntity__UpdateRwFrameStorage = Memory.CallFunction<CEntity__UpdateRwFrame>(0x489360));
         public void UpdateRwFrame()
         {
             Call_CEntity__UpdateRwFrame((IntPtr)BaseAddress);
@@ -286,7 +308,9 @@ namespace GTABridge.ViceCity
         // Method: GetBoundCentre(CVector& result)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__GetBoundCentre(IntPtr thisArg, ref CVector result);
-        private static readonly CEntity__GetBoundCentre Call_CEntity__GetBoundCentre = Memory.CallFunction<CEntity__GetBoundCentre>(0x489380);
+        private static CEntity__GetBoundCentre Call_CEntity__GetBoundCentreStorage;
+        private static CEntity__GetBoundCentre Call_CEntity__GetBoundCentre =>
+            Call_CEntity__GetBoundCentreStorage ?? (Call_CEntity__GetBoundCentreStorage = Memory.CallFunction<CEntity__GetBoundCentre>(0x489380));
         public void GetBoundCentre(ref CVector result)
         {
             Call_CEntity__GetBoundCentre((IntPtr)BaseAddress, ref result);
@@ -301,7 +325,9 @@ namespace GTABridge.ViceCity
         // Method: DetachFromRwObject()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__DetachFromRwObject(IntPtr thisArg);
-        private static readonly CEntity__DetachFromRwObject Call_CEntity__DetachFromRwObject = Memory.CallFunction<CEntity__DetachFromRwObject>(0x489790);
+        private static CEntity__DetachFromRwObject Call_CEntity__DetachFromRwObjectStorage;
+        private static CEntity__DetachFromRwObject Call_CEntity__DetachFromRwObject =>
+            Call_CEntity__DetachFromRwObjectStorage ?? (Call_CEntity__DetachFromRwObjectStorage = Memory.CallFunction<CEntity__DetachFromRwObject>(0x489790));
         public void DetachFromRwObject()
         {
             Call_CEntity__DetachFromRwObject((IntPtr)BaseAddress);
@@ -310,7 +336,9 @@ namespace GTABridge.ViceCity
         // Method: AttachToRwObject(RwObject* rwObject)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__AttachToRwObject(IntPtr thisArg, IntPtr rwObject);
-        private static readonly CEntity__AttachToRwObject Call_CEntity__AttachToRwObject = Memory.CallFunction<CEntity__AttachToRwObject>(0x4897C0);
+        private static CEntity__AttachToRwObject Call_CEntity__AttachToRwObjectStorage;
+        private static CEntity__AttachToRwObject Call_CEntity__AttachToRwObject =>
+            Call_CEntity__AttachToRwObjectStorage ?? (Call_CEntity__AttachToRwObjectStorage = Memory.CallFunction<CEntity__AttachToRwObject>(0x4897C0));
         public void AttachToRwObject(IntPtr rwObject)
         {
             Call_CEntity__AttachToRwObject((IntPtr)BaseAddress, rwObject);
@@ -319,7 +347,9 @@ namespace GTABridge.ViceCity
         // Method: PruneReferences()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__PruneReferences(IntPtr thisArg);
-        private static readonly CEntity__PruneReferences Call_CEntity__PruneReferences = Memory.CallFunction<CEntity__PruneReferences>(0x4C69F0);
+        private static CEntity__PruneReferences Call_CEntity__PruneReferencesStorage;
+        private static CEntity__PruneReferences Call_CEntity__PruneReferences =>
+            Call_CEntity__PruneReferencesStorage ?? (Call_CEntity__PruneReferencesStorage = Memory.CallFunction<CEntity__PruneReferences>(0x4C69F0));
         public void PruneReferences()
         {
             Call_CEntity__PruneReferences((IntPtr)BaseAddress);
@@ -328,7 +358,9 @@ namespace GTABridge.ViceCity
         // Method: ResolveReferences()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__ResolveReferences(IntPtr thisArg);
-        private static readonly CEntity__ResolveReferences Call_CEntity__ResolveReferences = Memory.CallFunction<CEntity__ResolveReferences>(0x4C6A30);
+        private static CEntity__ResolveReferences Call_CEntity__ResolveReferencesStorage;
+        private static CEntity__ResolveReferences Call_CEntity__ResolveReferences =>
+            Call_CEntity__ResolveReferencesStorage ?? (Call_CEntity__ResolveReferencesStorage = Memory.CallFunction<CEntity__ResolveReferences>(0x4C6A30));
         public void ResolveReferences()
         {
             Call_CEntity__ResolveReferences((IntPtr)BaseAddress);
@@ -337,7 +369,9 @@ namespace GTABridge.ViceCity
         // Method: CleanUpOldReference(CEntity** pEntity)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__CleanUpOldReference(IntPtr thisArg, IntPtr pEntity);
-        private static readonly CEntity__CleanUpOldReference Call_CEntity__CleanUpOldReference = Memory.CallFunction<CEntity__CleanUpOldReference>(0x4C6A80);
+        private static CEntity__CleanUpOldReference Call_CEntity__CleanUpOldReferenceStorage;
+        private static CEntity__CleanUpOldReference Call_CEntity__CleanUpOldReference =>
+            Call_CEntity__CleanUpOldReferenceStorage ?? (Call_CEntity__CleanUpOldReferenceStorage = Memory.CallFunction<CEntity__CleanUpOldReference>(0x4C6A80));
         public void CleanUpOldReference(IntPtr pEntity)
         {
             Call_CEntity__CleanUpOldReference((IntPtr)BaseAddress, pEntity);
@@ -346,7 +380,9 @@ namespace GTABridge.ViceCity
         // Method: RegisterReference(CEntity** pEntity)
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__RegisterReference(IntPtr thisArg, IntPtr pEntity);
-        private static readonly CEntity__RegisterReference Call_CEntity__RegisterReference = Memory.CallFunction<CEntity__RegisterReference>(0x4C6AC0);
+        private static CEntity__RegisterReference Call_CEntity__RegisterReferenceStorage;
+        private static CEntity__RegisterReference Call_CEntity__RegisterReference =>
+            Call_CEntity__RegisterReferenceStorage ?? (Call_CEntity__RegisterReferenceStorage = Memory.CallFunction<CEntity__RegisterReference>(0x4C6AC0));
         public void RegisterReference(IntPtr pEntity)
         {
             Call_CEntity__RegisterReference((IntPtr)BaseAddress, pEntity);
@@ -355,7 +391,9 @@ namespace GTABridge.ViceCity
         // Method: ProcessLightsForEntity()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate void CEntity__ProcessLightsForEntity(IntPtr thisArg);
-        private static readonly CEntity__ProcessLightsForEntity Call_CEntity__ProcessLightsForEntity = Memory.CallFunction<CEntity__ProcessLightsForEntity>(0x541590);
+        private static CEntity__ProcessLightsForEntity Call_CEntity__ProcessLightsForEntityStorage;
+        private static CEntity__ProcessLightsForEntity Call_CEntity__ProcessLightsForEntity =>
+            Call_CEntity__ProcessLightsForEntityStorage ?? (Call_CEntity__ProcessLightsForEntityStorage = Memory.CallFunction<CEntity__ProcessLightsForEntity>(0x541590));
         public void ProcessLightsForEntity()
         {
             Call_CEntity__ProcessLightsForEntity((IntPtr)BaseAddress);
@@ -364,7 +402,9 @@ namespace GTABridge.ViceCity
         // Method: IsEntityOccluded()
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         public delegate int CEntity__IsEntityOccluded(IntPtr thisArg);
-        private static readonly CEntity__IsEntityOccluded Call_CEntity__IsEntityOccluded = Memory.CallFunction<CEntity__IsEntityOccluded>(0x634AE0);
+        private static CEntity__IsEntityOccluded Call_CEntity__IsEntityOccludedStorage;
+        private static CEntity__IsEntityOccluded Call_CEntity__IsEntityOccluded =>
+            Call_CEntity__IsEntityOccludedStorage ?? (Call_CEntity__IsEntityOccludedStorage = Memory.CallFunction<CEntity__IsEntityOccluded>(0x634AE0));
         public int IsEntityOccluded()
         {
             return Call_CEntity__IsEntityOccluded((IntPtr)BaseAddress);

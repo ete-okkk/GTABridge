@@ -71,11 +71,21 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _StrVoidFn(IntPtr path);
 
-        private static readonly _ThisIntBoolFn _DeleteSlot = Memory.CallFunction<_ThisIntBoolFn>(0x61D430);
-        private static readonly _SaveRoutineFn _PcClassSaveRoutine = Memory.CallFunction<_SaveRoutineFn>(0x61D7A0);
-        private static readonly _ThisVoidFn _PopulateSlotInfo = Memory.CallFunction<_ThisVoidFn>(0x61D4A0);
-        private static readonly _ThisIntByteFn _SaveSlot = Memory.CallFunction<_ThisIntByteFn>(0x61D8B0);
-        private static readonly _StrVoidFn _SetSaveDirectory = Memory.CallFunction<_StrVoidFn>(0x61D930);
+        private static _ThisIntBoolFn _DeleteSlotStorage;
+        private static _ThisIntBoolFn _DeleteSlot =>
+            _DeleteSlotStorage ?? (_DeleteSlotStorage = Memory.CallFunction<_ThisIntBoolFn>(0x61D430));
+        private static _SaveRoutineFn _PcClassSaveRoutineStorage;
+        private static _SaveRoutineFn _PcClassSaveRoutine =>
+            _PcClassSaveRoutineStorage ?? (_PcClassSaveRoutineStorage = Memory.CallFunction<_SaveRoutineFn>(0x61D7A0));
+        private static _ThisVoidFn _PopulateSlotInfoStorage;
+        private static _ThisVoidFn _PopulateSlotInfo =>
+            _PopulateSlotInfoStorage ?? (_PopulateSlotInfoStorage = Memory.CallFunction<_ThisVoidFn>(0x61D4A0));
+        private static _ThisIntByteFn _SaveSlotStorage;
+        private static _ThisIntByteFn _SaveSlot =>
+            _SaveSlotStorage ?? (_SaveSlotStorage = Memory.CallFunction<_ThisIntByteFn>(0x61D8B0));
+        private static _StrVoidFn _SetSaveDirectoryStorage;
+        private static _StrVoidFn _SetSaveDirectory =>
+            _SetSaveDirectoryStorage ?? (_SetSaveDirectoryStorage = Memory.CallFunction<_StrVoidFn>(0x61D930));
 
         /// <summary>C_PcSave::DeleteSlot — 0x61D430 (side-effects: deletes a save file).</summary>
         public bool DeleteSlot(int slot) => _DeleteSlot((IntPtr)BaseAddress, slot);

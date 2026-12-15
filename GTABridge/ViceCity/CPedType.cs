@@ -28,23 +28,33 @@ namespace GTABridge.ViceCity
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void CPedType__Initialise();
-        private static readonly CPedType__Initialise Call_CPedType__Initialise = Memory.CallFunction<CPedType__Initialise>(InitialiseAddr);
+        private static CPedType__Initialise Call_CPedType__InitialiseStorage;
+        private static CPedType__Initialise Call_CPedType__Initialise =>
+            Call_CPedType__InitialiseStorage ?? (Call_CPedType__InitialiseStorage = Memory.CallFunction<CPedType__Initialise>(InitialiseAddr));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void CPedType__Shutdown();
-        private static readonly CPedType__Shutdown Call_CPedType__Shutdown = Memory.CallFunction<CPedType__Shutdown>(ShutdownAddr);
+        private static CPedType__Shutdown Call_CPedType__ShutdownStorage;
+        private static CPedType__Shutdown Call_CPedType__Shutdown =>
+            Call_CPedType__ShutdownStorage ?? (Call_CPedType__ShutdownStorage = Memory.CallFunction<CPedType__Shutdown>(ShutdownAddr));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void CPedType__LoadPedData();
-        private static readonly CPedType__LoadPedData Call_CPedType__LoadPedData = Memory.CallFunction<CPedType__LoadPedData>(LoadPedDataAddr);
+        private static CPedType__LoadPedData Call_CPedType__LoadPedDataStorage;
+        private static CPedType__LoadPedData Call_CPedType__LoadPedData =>
+            Call_CPedType__LoadPedDataStorage ?? (Call_CPedType__LoadPedDataStorage = Memory.CallFunction<CPedType__LoadPedData>(LoadPedDataAddr));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate uint CPedType__FindPedType(string pedName);
-        private static readonly CPedType__FindPedType Call_CPedType__FindPedType = Memory.CallFunction<CPedType__FindPedType>(FindPedTypeAddr);
+        private static CPedType__FindPedType Call_CPedType__FindPedTypeStorage;
+        private static CPedType__FindPedType Call_CPedType__FindPedType =>
+            Call_CPedType__FindPedTypeStorage ?? (Call_CPedType__FindPedTypeStorage = Memory.CallFunction<CPedType__FindPedType>(FindPedTypeAddr));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate uint CPedType__FindPedFlag(string flagName);
-        private static readonly CPedType__FindPedFlag Call_CPedType__FindPedFlag = Memory.CallFunction<CPedType__FindPedFlag>(FindPedFlagAddr);
+        private static CPedType__FindPedFlag Call_CPedType__FindPedFlagStorage;
+        private static CPedType__FindPedFlag Call_CPedType__FindPedFlag =>
+            Call_CPedType__FindPedFlagStorage ?? (Call_CPedType__FindPedFlagStorage = Memory.CallFunction<CPedType__FindPedFlag>(FindPedFlagAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_TypeOffset = 0x0;

@@ -48,26 +48,66 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _IStrBoolFn(int index, string filename);
 
-        private static readonly _IPtrFn Call_AddRef = Memory.CallFunction<_IPtrFn>(AddRefAddr);
-        private static readonly _StrFn Call_AddTxdSlot = Memory.CallFunction<_StrFn>(AddTxdSlotAddr);
-        private static readonly _IVoidFn Call_Create = Memory.CallFunction<_IVoidFn>(CreateAddr);
-        private static readonly _StrFn Call_FindTxdSlot = Memory.CallFunction<_StrFn>(FindTxdSlotAddr);
-        private static readonly _IStreamBoolFn Call_FinishLoadTxd = Memory.CallFunction<_IStreamBoolFn>(FinishLoadTxdAddr);
-        private static readonly _VoidFn Call_GameShutdown = Memory.CallFunction<_VoidFn>(GameShutdownAddr);
-        private static readonly _IFn Call_GetNumRefs = Memory.CallFunction<_IFn>(GetNumRefsAddr);
-        private static readonly _IFn Call_GetTxdName = Memory.CallFunction<_IFn>(GetTxdNameAddr);
-        private static readonly _IStreamBoolFn Call_LoadTxdStream = Memory.CallFunction<_IStreamBoolFn>(LoadTxdStreamAddr);
-        private static readonly _IStrBoolFn Call_LoadTxdFile = Memory.CallFunction<_IStrBoolFn>(LoadTxdFileAddr);
-        private static readonly _VoidFn Call_PopCurrentTxd = Memory.CallFunction<_VoidFn>(PopCurrentTxdAddr);
-        private static readonly _VoidFn Call_PushCurrentTxd = Memory.CallFunction<_VoidFn>(PushCurrentTxdAddr);
-        private static readonly _IVoidFn Call_RemoveRef = Memory.CallFunction<_IVoidFn>(RemoveRefAddr);
-        private static readonly _IPtrFn Call_RemoveRefWithoutDelete = Memory.CallFunction<_IPtrFn>(RemoveRefWithoutDeleteAddr);
-        private static readonly _IVoidFn Call_RemoveTxd = Memory.CallFunction<_IVoidFn>(RemoveTxdAddr);
-        private static readonly _IVoidFn Call_RemoveTxdSlot = Memory.CallFunction<_IVoidFn>(RemoveTxdSlotAddr);
-        private static readonly _IVoidFn Call_SetCurrentTxd = Memory.CallFunction<_IVoidFn>(SetCurrentTxdAddr);
-        private static readonly _VoidFn Call_Shutdown = Memory.CallFunction<_VoidFn>(ShutdownAddr);
-        private static readonly _IStreamBoolFn Call_StartLoadTxd = Memory.CallFunction<_IStreamBoolFn>(StartLoadTxdAddr);
-        private static readonly _VoidFn Call_Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
+        private static _IPtrFn Call_AddRefStorage;
+        private static _IPtrFn Call_AddRef =>
+            Call_AddRefStorage ?? (Call_AddRefStorage = Memory.CallFunction<_IPtrFn>(AddRefAddr));
+        private static _StrFn Call_AddTxdSlotStorage;
+        private static _StrFn Call_AddTxdSlot =>
+            Call_AddTxdSlotStorage ?? (Call_AddTxdSlotStorage = Memory.CallFunction<_StrFn>(AddTxdSlotAddr));
+        private static _IVoidFn Call_CreateStorage;
+        private static _IVoidFn Call_Create =>
+            Call_CreateStorage ?? (Call_CreateStorage = Memory.CallFunction<_IVoidFn>(CreateAddr));
+        private static _StrFn Call_FindTxdSlotStorage;
+        private static _StrFn Call_FindTxdSlot =>
+            Call_FindTxdSlotStorage ?? (Call_FindTxdSlotStorage = Memory.CallFunction<_StrFn>(FindTxdSlotAddr));
+        private static _IStreamBoolFn Call_FinishLoadTxdStorage;
+        private static _IStreamBoolFn Call_FinishLoadTxd =>
+            Call_FinishLoadTxdStorage ?? (Call_FinishLoadTxdStorage = Memory.CallFunction<_IStreamBoolFn>(FinishLoadTxdAddr));
+        private static _VoidFn Call_GameShutdownStorage;
+        private static _VoidFn Call_GameShutdown =>
+            Call_GameShutdownStorage ?? (Call_GameShutdownStorage = Memory.CallFunction<_VoidFn>(GameShutdownAddr));
+        private static _IFn Call_GetNumRefsStorage;
+        private static _IFn Call_GetNumRefs =>
+            Call_GetNumRefsStorage ?? (Call_GetNumRefsStorage = Memory.CallFunction<_IFn>(GetNumRefsAddr));
+        private static _IFn Call_GetTxdNameStorage;
+        private static _IFn Call_GetTxdName =>
+            Call_GetTxdNameStorage ?? (Call_GetTxdNameStorage = Memory.CallFunction<_IFn>(GetTxdNameAddr));
+        private static _IStreamBoolFn Call_LoadTxdStreamStorage;
+        private static _IStreamBoolFn Call_LoadTxdStream =>
+            Call_LoadTxdStreamStorage ?? (Call_LoadTxdStreamStorage = Memory.CallFunction<_IStreamBoolFn>(LoadTxdStreamAddr));
+        private static _IStrBoolFn Call_LoadTxdFileStorage;
+        private static _IStrBoolFn Call_LoadTxdFile =>
+            Call_LoadTxdFileStorage ?? (Call_LoadTxdFileStorage = Memory.CallFunction<_IStrBoolFn>(LoadTxdFileAddr));
+        private static _VoidFn Call_PopCurrentTxdStorage;
+        private static _VoidFn Call_PopCurrentTxd =>
+            Call_PopCurrentTxdStorage ?? (Call_PopCurrentTxdStorage = Memory.CallFunction<_VoidFn>(PopCurrentTxdAddr));
+        private static _VoidFn Call_PushCurrentTxdStorage;
+        private static _VoidFn Call_PushCurrentTxd =>
+            Call_PushCurrentTxdStorage ?? (Call_PushCurrentTxdStorage = Memory.CallFunction<_VoidFn>(PushCurrentTxdAddr));
+        private static _IVoidFn Call_RemoveRefStorage;
+        private static _IVoidFn Call_RemoveRef =>
+            Call_RemoveRefStorage ?? (Call_RemoveRefStorage = Memory.CallFunction<_IVoidFn>(RemoveRefAddr));
+        private static _IPtrFn Call_RemoveRefWithoutDeleteStorage;
+        private static _IPtrFn Call_RemoveRefWithoutDelete =>
+            Call_RemoveRefWithoutDeleteStorage ?? (Call_RemoveRefWithoutDeleteStorage = Memory.CallFunction<_IPtrFn>(RemoveRefWithoutDeleteAddr));
+        private static _IVoidFn Call_RemoveTxdStorage;
+        private static _IVoidFn Call_RemoveTxd =>
+            Call_RemoveTxdStorage ?? (Call_RemoveTxdStorage = Memory.CallFunction<_IVoidFn>(RemoveTxdAddr));
+        private static _IVoidFn Call_RemoveTxdSlotStorage;
+        private static _IVoidFn Call_RemoveTxdSlot =>
+            Call_RemoveTxdSlotStorage ?? (Call_RemoveTxdSlotStorage = Memory.CallFunction<_IVoidFn>(RemoveTxdSlotAddr));
+        private static _IVoidFn Call_SetCurrentTxdStorage;
+        private static _IVoidFn Call_SetCurrentTxd =>
+            Call_SetCurrentTxdStorage ?? (Call_SetCurrentTxdStorage = Memory.CallFunction<_IVoidFn>(SetCurrentTxdAddr));
+        private static _VoidFn Call_ShutdownStorage;
+        private static _VoidFn Call_Shutdown =>
+            Call_ShutdownStorage ?? (Call_ShutdownStorage = Memory.CallFunction<_VoidFn>(ShutdownAddr));
+        private static _IStreamBoolFn Call_StartLoadTxdStorage;
+        private static _IStreamBoolFn Call_StartLoadTxd =>
+            Call_StartLoadTxdStorage ?? (Call_StartLoadTxdStorage = Memory.CallFunction<_IStreamBoolFn>(StartLoadTxdAddr));
+        private static _VoidFn Call_InitialiseStorage;
+        private static _VoidFn Call_Initialise =>
+            Call_InitialiseStorage ?? (Call_InitialiseStorage = Memory.CallFunction<_VoidFn>(InitialiseAddr));
 
         /// <summary>Address of the CPool&lt;TxdDef&gt; (value of ms_pTxdPool), or 0 if not initialised.</summary>
         public static int TxdPoolAddress => Memory.ReadInt32(TxdPoolPointerAddress);

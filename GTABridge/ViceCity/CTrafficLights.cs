@@ -26,11 +26,21 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _PtrBoolVoidFn(IntPtr vehicle, [MarshalAs(UnmanagedType.U1)] bool arg2);
 
-        private static readonly _PtrVoidFn Call_DisplayActualLight = Memory.CallFunction<_PtrVoidFn>(DisplayActualLightAddr);
-        private static readonly _NoArgVoidFn Call_LightForPeds = Memory.CallFunction<_NoArgVoidFn>(LightForPedsAddr);
-        private static readonly _NoArgVoidFn Call_ScanForLightsOnMap = Memory.CallFunction<_NoArgVoidFn>(ScanForLightsOnMapAddr);
-        private static readonly _NoArgVoidFn Call_ShouldCarStopForBridge = Memory.CallFunction<_NoArgVoidFn>(ShouldCarStopForBridgeAddr);
-        private static readonly _PtrBoolVoidFn Call_ShouldCarStopForLight = Memory.CallFunction<_PtrBoolVoidFn>(ShouldCarStopForLightAddr);
+        private static _PtrVoidFn Call_DisplayActualLightStorage;
+        private static _PtrVoidFn Call_DisplayActualLight =>
+            Call_DisplayActualLightStorage ?? (Call_DisplayActualLightStorage = Memory.CallFunction<_PtrVoidFn>(DisplayActualLightAddr));
+        private static _NoArgVoidFn Call_LightForPedsStorage;
+        private static _NoArgVoidFn Call_LightForPeds =>
+            Call_LightForPedsStorage ?? (Call_LightForPedsStorage = Memory.CallFunction<_NoArgVoidFn>(LightForPedsAddr));
+        private static _NoArgVoidFn Call_ScanForLightsOnMapStorage;
+        private static _NoArgVoidFn Call_ScanForLightsOnMap =>
+            Call_ScanForLightsOnMapStorage ?? (Call_ScanForLightsOnMapStorage = Memory.CallFunction<_NoArgVoidFn>(ScanForLightsOnMapAddr));
+        private static _NoArgVoidFn Call_ShouldCarStopForBridgeStorage;
+        private static _NoArgVoidFn Call_ShouldCarStopForBridge =>
+            Call_ShouldCarStopForBridgeStorage ?? (Call_ShouldCarStopForBridgeStorage = Memory.CallFunction<_NoArgVoidFn>(ShouldCarStopForBridgeAddr));
+        private static _PtrBoolVoidFn Call_ShouldCarStopForLightStorage;
+        private static _PtrBoolVoidFn Call_ShouldCarStopForLight =>
+            Call_ShouldCarStopForLightStorage ?? (Call_ShouldCarStopForLightStorage = Memory.CallFunction<_PtrBoolVoidFn>(ShouldCarStopForLightAddr));
 
         public static void DisplayActualLight(CEntity entity) => Call_DisplayActualLight((IntPtr)entity.BaseAddress);
         public static void LightForPeds() => Call_LightForPeds();

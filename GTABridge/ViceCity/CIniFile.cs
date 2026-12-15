@@ -19,7 +19,9 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void _VoidFn();
 
-        private static readonly _VoidFn _LoadIniFile = Memory.CallFunction<_VoidFn>(LoadIniFileAddr);
+        private static _VoidFn _LoadIniFileStorage;
+        private static _VoidFn _LoadIniFile =>
+            _LoadIniFileStorage ?? (_LoadIniFileStorage = Memory.CallFunction<_VoidFn>(LoadIniFileAddr));
 
         /// <summary>CIniFile::LoadIniFile — 0x627FE0 (side-effects: reloads the configuration).</summary>
         public static void LoadIniFile() => _LoadIniFile();

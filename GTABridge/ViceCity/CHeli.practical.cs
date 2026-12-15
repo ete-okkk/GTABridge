@@ -15,8 +15,9 @@ namespace GTABridge.ViceCity
         [return: MarshalAs(UnmanagedType.U1)]
         private delegate bool _HeliThisBool(IntPtr _this);
 
-        private static readonly _HeliThisBool _SendDownSwat =
-            Memory.CallFunction<_HeliThisBool>(SendDownSwatAddr);
+        private static _HeliThisBool _SendDownSwatStorage;
+        private static _HeliThisBool _SendDownSwat =>
+            _SendDownSwatStorage ?? (_SendDownSwatStorage = Memory.CallFunction<_HeliThisBool>(SendDownSwatAddr));
 
         /// <summary><c>CHeli::SendDownSwat</c> (0x5ABE20).</summary>
         public bool SendDownSwat()

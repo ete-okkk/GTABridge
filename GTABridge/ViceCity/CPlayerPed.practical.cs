@@ -43,22 +43,30 @@ namespace GTABridge.ViceCity
             out IntPtr outTarget, out float outTargetPriority, float maxDistance, float arg4,
             [MarshalAs(UnmanagedType.U1)] bool arg5, [MarshalAs(UnmanagedType.U1)] bool arg6);
 
-        private static readonly _PedPlayerIdFn _ReactivatePlayerPed =
-            Memory.CallFunction<_PedPlayerIdFn>(ReactivatePlayerPedAddr);
-        private static readonly _PedPlayerIdFn _DeactivatePlayerPed =
-            Memory.CallFunction<_PedPlayerIdFn>(DeactivatePlayerPedAddr);
-        private static readonly _PedThisVoid _DoStuffToGoOnFire =
-            Memory.CallFunction<_PedThisVoid>(DoStuffToGoOnFireAddr);
-        private static readonly _PedEvaluateTargetFn _EvaluateTarget =
-            Memory.CallFunction<_PedEvaluateTargetFn>(EvaluateTargetAddr);
-        private static readonly _PedThisBool _FindWeaponLockOnTarget =
-            Memory.CallFunction<_PedThisBool>(FindWeaponLockOnTargetAddr);
-        private static readonly _PedThisVoid _KeepAreaAroundPlayerClear =
-            Memory.CallFunction<_PedThisVoid>(KeepAreaAroundPlayerClearAddr);
-        private static readonly _PedMakeTargettableFn _MakeObjectTargettable =
-            Memory.CallFunction<_PedMakeTargettableFn>(MakeObjectTargettableAddr);
-        private static readonly _PedProcessWeaponFn _ProcessPlayerWeapon =
-            Memory.CallFunction<_PedProcessWeaponFn>(ProcessPlayerWeaponAddr);
+        private static _PedPlayerIdFn _ReactivatePlayerPedStorage;
+        private static _PedPlayerIdFn _ReactivatePlayerPed =>
+            _ReactivatePlayerPedStorage ?? (_ReactivatePlayerPedStorage = Memory.CallFunction<_PedPlayerIdFn>(ReactivatePlayerPedAddr));
+        private static _PedPlayerIdFn _DeactivatePlayerPedStorage;
+        private static _PedPlayerIdFn _DeactivatePlayerPed =>
+            _DeactivatePlayerPedStorage ?? (_DeactivatePlayerPedStorage = Memory.CallFunction<_PedPlayerIdFn>(DeactivatePlayerPedAddr));
+        private static _PedThisVoid _DoStuffToGoOnFireStorage;
+        private static _PedThisVoid _DoStuffToGoOnFire =>
+            _DoStuffToGoOnFireStorage ?? (_DoStuffToGoOnFireStorage = Memory.CallFunction<_PedThisVoid>(DoStuffToGoOnFireAddr));
+        private static _PedEvaluateTargetFn _EvaluateTargetStorage;
+        private static _PedEvaluateTargetFn _EvaluateTarget =>
+            _EvaluateTargetStorage ?? (_EvaluateTargetStorage = Memory.CallFunction<_PedEvaluateTargetFn>(EvaluateTargetAddr));
+        private static _PedThisBool _FindWeaponLockOnTargetStorage;
+        private static _PedThisBool _FindWeaponLockOnTarget =>
+            _FindWeaponLockOnTargetStorage ?? (_FindWeaponLockOnTargetStorage = Memory.CallFunction<_PedThisBool>(FindWeaponLockOnTargetAddr));
+        private static _PedThisVoid _KeepAreaAroundPlayerClearStorage;
+        private static _PedThisVoid _KeepAreaAroundPlayerClear =>
+            _KeepAreaAroundPlayerClearStorage ?? (_KeepAreaAroundPlayerClearStorage = Memory.CallFunction<_PedThisVoid>(KeepAreaAroundPlayerClearAddr));
+        private static _PedMakeTargettableFn _MakeObjectTargettableStorage;
+        private static _PedMakeTargettableFn _MakeObjectTargettable =>
+            _MakeObjectTargettableStorage ?? (_MakeObjectTargettableStorage = Memory.CallFunction<_PedMakeTargettableFn>(MakeObjectTargettableAddr));
+        private static _PedProcessWeaponFn _ProcessPlayerWeaponStorage;
+        private static _PedProcessWeaponFn _ProcessPlayerWeapon =>
+            _ProcessPlayerWeaponStorage ?? (_ProcessPlayerWeaponStorage = Memory.CallFunction<_PedProcessWeaponFn>(ProcessPlayerWeaponAddr));
 
         private static bool ValidPlayerId(int playerId)
         {

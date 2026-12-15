@@ -1195,7 +1195,7 @@ namespace GTABridge.Smoke
             try
             {
                 short length = CMessages.GetWideStringLength("GTABridge");
-                Check("CMessages.GetWideStringLength('GTABridge') == 6", length == 6, length);
+                Check("CMessages.GetWideStringLength('GTABridge') == 9", length == 9, length);
 
                 Check("CMessages.WideStringCompare(cadenas iguales)",
                     CMessages.WideStringCompare("GTABridge", "GTABridge", 6), 0);

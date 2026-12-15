@@ -69,6 +69,10 @@
   `SetFreeHealthCare` (0414), `IncreaseMaxArmor`, `ClearFollowPath` and the CHud/W5/W7/E7 notes in
   ES/EN (`comandos-gameplay.md`, `gameplay-implementacion.md`, `cobertura-vc.md`); `gen-api`,
   `build-static` and `check-i18n --strict` are green and `DocsConsistencyD1Tests` add 5 pure tests.
+- **Test host hang fixed (2026-12-15):** the Vice City wrapper delegates are lazy-bound on first
+  use (414 hand-written + 50 generated), so touching a wrapper type outside `gta-vc.exe` no longer
+  faults the test host, Studio or preview. `WrapperInitializationTests` runs every
+  `GTABridge.ViceCity` class constructor; the full suite is **406/406** green in Debug and Release.
 - **In-game queue:** the following tests are verified and no longer run:
   `10.1-entity`, `10.3-vehicles`, `10.4-objects-world`, `10.6-player-mission-camera`,
   `10.7-audio-fx-hud`, `10.8-quality`, `10.8-staleness-save`, `11.1-console`,
@@ -289,9 +293,9 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       (generated 0549), reconciles the ceilings and adds the `CHud`, `CTheScripts.StartNewScript(string)`,
       W7/E7 coverage notes (§5.48 and §11); `docs/cobertura-vc.md` ES/EN adds the P1/P2 addresses and
       notes (`CHud`, `CTheScripts`, `CPhysical`/`CPed`, `CPathFind`, `CTheZones`, `cDMAudio`, W7 and
-      the player ceilings). `GTABridge.Tests/DocsConsistencyD1Tests.cs` adds 5 pure tests (404 total
-      excluding the pre-existing hanging `VehicleTests.CarDoorStateKeepsTheEngineValues`), and
-      `gen-api`, `build-static` and `check-i18n --strict` are green.
+      the player ceilings). `GTABridge.Tests/DocsConsistencyD1Tests.cs` adds 5 pure tests (404
+      total at that cut; the `VehicleTests` hang fixed later, 406 total), and `gen-api`,
+      `build-static` and `check-i18n --strict` are green.
 
 ## 1. P1/P2 - 10.4/10.5 Objects and world (closed 2026-12-14)
 

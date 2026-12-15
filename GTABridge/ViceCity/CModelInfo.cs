@@ -56,20 +56,48 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate IntPtr _StrIIPtrFn(string name, int minModelId, int maxModelId);
 
-        private static readonly _VoidFn Call_Initialise = Memory.CallFunction<_VoidFn>(InitialiseAddr);
-        private static readonly _VoidFn Call_ShutDown = Memory.CallFunction<_VoidFn>(ShutDownAddr);
-        private static readonly _IPtrFn Call_AddClumpModel = Memory.CallFunction<_IPtrFn>(AddClumpModelAddr);
-        private static readonly _IPtrFn Call_AddPedModel = Memory.CallFunction<_IPtrFn>(AddPedModelAddr);
-        private static readonly _IPtrFn Call_AddSimpleModel = Memory.CallFunction<_IPtrFn>(AddSimpleModelAddr);
-        private static readonly _IPtrFn Call_AddTimeModel = Memory.CallFunction<_IPtrFn>(AddTimeModelAddr);
-        private static readonly _IPtrFn Call_AddVehicleModel = Memory.CallFunction<_IPtrFn>(AddVehicleModelAddr);
-        private static readonly _IPtrFn Call_AddWeaponModel = Memory.CallFunction<_IPtrFn>(AddWeaponModelAddr);
-        private static readonly _NoArgPtrFn Call_Get2dEffectStore = Memory.CallFunction<_NoArgPtrFn>(Get2dEffectStoreAddr);
-        private static readonly _StrRefIntPtrFn Call_GetModelInfoByName = Memory.CallFunction<_StrRefIntPtrFn>(GetModelInfoByNameAddr);
-        private static readonly _StrIIPtrFn Call_GetModelInfoByRange = Memory.CallFunction<_StrIIPtrFn>(GetModelInfoByRangeAddr);
-        private static readonly _IBoolFn Call_IsBikeModel = Memory.CallFunction<_IBoolFn>(IsBikeModelAddr);
-        private static readonly _IBoolFn Call_IsCarModel = Memory.CallFunction<_IBoolFn>(IsCarModelAddr);
-        private static readonly _IBoolFn Call_IsBoatModel = Memory.CallFunction<_IBoolFn>(IsBoatModelAddr);
+        private static _VoidFn Call_InitialiseStorage;
+        private static _VoidFn Call_Initialise =>
+            Call_InitialiseStorage ?? (Call_InitialiseStorage = Memory.CallFunction<_VoidFn>(InitialiseAddr));
+        private static _VoidFn Call_ShutDownStorage;
+        private static _VoidFn Call_ShutDown =>
+            Call_ShutDownStorage ?? (Call_ShutDownStorage = Memory.CallFunction<_VoidFn>(ShutDownAddr));
+        private static _IPtrFn Call_AddClumpModelStorage;
+        private static _IPtrFn Call_AddClumpModel =>
+            Call_AddClumpModelStorage ?? (Call_AddClumpModelStorage = Memory.CallFunction<_IPtrFn>(AddClumpModelAddr));
+        private static _IPtrFn Call_AddPedModelStorage;
+        private static _IPtrFn Call_AddPedModel =>
+            Call_AddPedModelStorage ?? (Call_AddPedModelStorage = Memory.CallFunction<_IPtrFn>(AddPedModelAddr));
+        private static _IPtrFn Call_AddSimpleModelStorage;
+        private static _IPtrFn Call_AddSimpleModel =>
+            Call_AddSimpleModelStorage ?? (Call_AddSimpleModelStorage = Memory.CallFunction<_IPtrFn>(AddSimpleModelAddr));
+        private static _IPtrFn Call_AddTimeModelStorage;
+        private static _IPtrFn Call_AddTimeModel =>
+            Call_AddTimeModelStorage ?? (Call_AddTimeModelStorage = Memory.CallFunction<_IPtrFn>(AddTimeModelAddr));
+        private static _IPtrFn Call_AddVehicleModelStorage;
+        private static _IPtrFn Call_AddVehicleModel =>
+            Call_AddVehicleModelStorage ?? (Call_AddVehicleModelStorage = Memory.CallFunction<_IPtrFn>(AddVehicleModelAddr));
+        private static _IPtrFn Call_AddWeaponModelStorage;
+        private static _IPtrFn Call_AddWeaponModel =>
+            Call_AddWeaponModelStorage ?? (Call_AddWeaponModelStorage = Memory.CallFunction<_IPtrFn>(AddWeaponModelAddr));
+        private static _NoArgPtrFn Call_Get2dEffectStoreStorage;
+        private static _NoArgPtrFn Call_Get2dEffectStore =>
+            Call_Get2dEffectStoreStorage ?? (Call_Get2dEffectStoreStorage = Memory.CallFunction<_NoArgPtrFn>(Get2dEffectStoreAddr));
+        private static _StrRefIntPtrFn Call_GetModelInfoByNameStorage;
+        private static _StrRefIntPtrFn Call_GetModelInfoByName =>
+            Call_GetModelInfoByNameStorage ?? (Call_GetModelInfoByNameStorage = Memory.CallFunction<_StrRefIntPtrFn>(GetModelInfoByNameAddr));
+        private static _StrIIPtrFn Call_GetModelInfoByRangeStorage;
+        private static _StrIIPtrFn Call_GetModelInfoByRange =>
+            Call_GetModelInfoByRangeStorage ?? (Call_GetModelInfoByRangeStorage = Memory.CallFunction<_StrIIPtrFn>(GetModelInfoByRangeAddr));
+        private static _IBoolFn Call_IsBikeModelStorage;
+        private static _IBoolFn Call_IsBikeModel =>
+            Call_IsBikeModelStorage ?? (Call_IsBikeModelStorage = Memory.CallFunction<_IBoolFn>(IsBikeModelAddr));
+        private static _IBoolFn Call_IsCarModelStorage;
+        private static _IBoolFn Call_IsCarModel =>
+            Call_IsCarModelStorage ?? (Call_IsCarModelStorage = Memory.CallFunction<_IBoolFn>(IsCarModelAddr));
+        private static _IBoolFn Call_IsBoatModelStorage;
+        private static _IBoolFn Call_IsBoatModel =>
+            Call_IsBoatModelStorage ?? (Call_IsBoatModelStorage = Memory.CallFunction<_IBoolFn>(IsBoatModelAddr));
 
         // --- Addresses of the static stores (m_nCount @ base, m_sObject @ base+4) ---
         public const int ClumpModelStoreAddress = 0x752988;   // [5]

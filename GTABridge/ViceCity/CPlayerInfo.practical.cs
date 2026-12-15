@@ -58,24 +58,45 @@ namespace GTABridge.ViceCity
             float cornerAX, float cornerAY, float cornerBX, float cornerBY,
             ref float distance, out IntPtr closestCar);
 
-        private static readonly _InfoThisVoid _Clear = Memory.CallFunction<_InfoThisVoid>(ClearAddr);
-        private static readonly _InfoThisVoid _Process = Memory.CallFunction<_InfoThisVoid>(ProcessAddr);
-        private static readonly _InfoThisBool _IsPlayerInRemoteMode =
-            Memory.CallFunction<_InfoThisBool>(IsPlayerInRemoteModeAddr);
-        private static readonly _InfoSaveFn _SavePlayerInfo = Memory.CallFunction<_InfoSaveFn>(SavePlayerInfoAddr);
-        private static readonly _InfoLoadFn _LoadPlayerInfo = Memory.CallFunction<_InfoLoadFn>(LoadPlayerInfoAddr);
-        private static readonly _InfoFindClosestCarFn _FindClosestCarSectorList =
-            Memory.CallFunction<_InfoFindClosestCarFn>(FindClosestCarSectorListAddr);
-        private static readonly _InfoThisBool _IsRestartingAfterDeath =
-            Memory.CallFunction<_InfoThisBool>(IsRestartingAfterDeathAddr);
-        private static readonly _InfoThisBool _IsRestartingAfterArrest =
-            Memory.CallFunction<_InfoThisBool>(IsRestartingAfterArrestAddr);
-        private static readonly _InfoThisVoid _KillPlayer = Memory.CallFunction<_InfoThisVoid>(KillPlayerAddr);
-        private static readonly _InfoThisVoid _ArrestPlayer = Memory.CallFunction<_InfoThisVoid>(ArrestPlayerAddr);
-        private static readonly _InfoThisVehicleVoid _CancelPlayerEnteringCars =
-            Memory.CallFunction<_InfoThisVehicleVoid>(CancelPlayerEnteringCarsAddr);
-        private static readonly _InfoThisU1Void _MakePlayerSafe = Memory.CallFunction<_InfoThisU1Void>(MakePlayerSafeAddr);
-        private static readonly _InfoThisU1Void _BlowUpRCBuggy = Memory.CallFunction<_InfoThisU1Void>(BlowUpRCBuggyAddr);
+        private static _InfoThisVoid _ClearStorage;
+        private static _InfoThisVoid _Clear =>
+            _ClearStorage ?? (_ClearStorage = Memory.CallFunction<_InfoThisVoid>(ClearAddr));
+        private static _InfoThisVoid _ProcessStorage;
+        private static _InfoThisVoid _Process =>
+            _ProcessStorage ?? (_ProcessStorage = Memory.CallFunction<_InfoThisVoid>(ProcessAddr));
+        private static _InfoThisBool _IsPlayerInRemoteModeStorage;
+        private static _InfoThisBool _IsPlayerInRemoteMode =>
+            _IsPlayerInRemoteModeStorage ?? (_IsPlayerInRemoteModeStorage = Memory.CallFunction<_InfoThisBool>(IsPlayerInRemoteModeAddr));
+        private static _InfoSaveFn _SavePlayerInfoStorage;
+        private static _InfoSaveFn _SavePlayerInfo =>
+            _SavePlayerInfoStorage ?? (_SavePlayerInfoStorage = Memory.CallFunction<_InfoSaveFn>(SavePlayerInfoAddr));
+        private static _InfoLoadFn _LoadPlayerInfoStorage;
+        private static _InfoLoadFn _LoadPlayerInfo =>
+            _LoadPlayerInfoStorage ?? (_LoadPlayerInfoStorage = Memory.CallFunction<_InfoLoadFn>(LoadPlayerInfoAddr));
+        private static _InfoFindClosestCarFn _FindClosestCarSectorListStorage;
+        private static _InfoFindClosestCarFn _FindClosestCarSectorList =>
+            _FindClosestCarSectorListStorage ?? (_FindClosestCarSectorListStorage = Memory.CallFunction<_InfoFindClosestCarFn>(FindClosestCarSectorListAddr));
+        private static _InfoThisBool _IsRestartingAfterDeathStorage;
+        private static _InfoThisBool _IsRestartingAfterDeath =>
+            _IsRestartingAfterDeathStorage ?? (_IsRestartingAfterDeathStorage = Memory.CallFunction<_InfoThisBool>(IsRestartingAfterDeathAddr));
+        private static _InfoThisBool _IsRestartingAfterArrestStorage;
+        private static _InfoThisBool _IsRestartingAfterArrest =>
+            _IsRestartingAfterArrestStorage ?? (_IsRestartingAfterArrestStorage = Memory.CallFunction<_InfoThisBool>(IsRestartingAfterArrestAddr));
+        private static _InfoThisVoid _KillPlayerStorage;
+        private static _InfoThisVoid _KillPlayer =>
+            _KillPlayerStorage ?? (_KillPlayerStorage = Memory.CallFunction<_InfoThisVoid>(KillPlayerAddr));
+        private static _InfoThisVoid _ArrestPlayerStorage;
+        private static _InfoThisVoid _ArrestPlayer =>
+            _ArrestPlayerStorage ?? (_ArrestPlayerStorage = Memory.CallFunction<_InfoThisVoid>(ArrestPlayerAddr));
+        private static _InfoThisVehicleVoid _CancelPlayerEnteringCarsStorage;
+        private static _InfoThisVehicleVoid _CancelPlayerEnteringCars =>
+            _CancelPlayerEnteringCarsStorage ?? (_CancelPlayerEnteringCarsStorage = Memory.CallFunction<_InfoThisVehicleVoid>(CancelPlayerEnteringCarsAddr));
+        private static _InfoThisU1Void _MakePlayerSafeStorage;
+        private static _InfoThisU1Void _MakePlayerSafe =>
+            _MakePlayerSafeStorage ?? (_MakePlayerSafeStorage = Memory.CallFunction<_InfoThisU1Void>(MakePlayerSafeAddr));
+        private static _InfoThisU1Void _BlowUpRCBuggyStorage;
+        private static _InfoThisU1Void _BlowUpRCBuggy =>
+            _BlowUpRCBuggyStorage ?? (_BlowUpRCBuggyStorage = Memory.CallFunction<_InfoThisU1Void>(BlowUpRCBuggyAddr));
 
         private bool IsValid
         {

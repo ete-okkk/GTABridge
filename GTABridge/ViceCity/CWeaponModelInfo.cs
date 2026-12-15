@@ -25,9 +25,15 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate int _ThisIntIntFn(IntPtr _this, int weaponType);
 
-        private static readonly _ThisIntFn Call_GetWeaponInfo = Memory.CallFunction<_ThisIntFn>(GetWeaponInfoAddr);
-        private static readonly _ThisVoidFn Call_Init = Memory.CallFunction<_ThisVoidFn>(InitAddr);
-        private static readonly _ThisIntIntFn Call_SetWeaponInfo = Memory.CallFunction<_ThisIntIntFn>(SetWeaponInfoAddr);
+        private static _ThisIntFn Call_GetWeaponInfoStorage;
+        private static _ThisIntFn Call_GetWeaponInfo =>
+            Call_GetWeaponInfoStorage ?? (Call_GetWeaponInfoStorage = Memory.CallFunction<_ThisIntFn>(GetWeaponInfoAddr));
+        private static _ThisVoidFn Call_InitStorage;
+        private static _ThisVoidFn Call_Init =>
+            Call_InitStorage ?? (Call_InitStorage = Memory.CallFunction<_ThisVoidFn>(InitAddr));
+        private static _ThisIntIntFn Call_SetWeaponInfoStorage;
+        private static _ThisIntIntFn Call_SetWeaponInfo =>
+            Call_SetWeaponInfoStorage ?? (Call_SetWeaponInfoStorage = Memory.CallFunction<_ThisIntIntFn>(SetWeaponInfoAddr));
 
         // --- Field offsets (VALIDATE_OFFSET, VC 1.0 EN) ---
         private const int m_pszAnimFileNameOffset = 0x44; // char* / int m_nAnimFileIndex
