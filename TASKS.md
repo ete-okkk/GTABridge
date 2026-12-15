@@ -414,6 +414,12 @@ The English translation is closed in 1.0.5; do not reopen it as a pending task.
 - [ ] `ObjectPath.Start/SetSpeed/SetPosition` to cover a route recorded by a real mission.
 - [ ] `GameRules.HasSaveGameFinished` (`03D9` returns `True` on a new game).
 - [ ] Optional 3D territory border with `C3dMarkers`, outside the logic class.
+- [ ] Territory capture progress from kills inside the zone (e.g. `Territory` adds progress
+      per enemy killed within its radius, combinable with the stay-in-range capture; feedback
+      from `UltimoEncargo`'s final fight).
+- [ ] Custom pickup aura parity: native weapon pickups play the normal animation plus a blink
+      and custom pickups do not; investigate `CustomPickup`/`PickupManager` and the creation
+      path to match the native effect (minor cosmetic difference, feedback from `UltimoEncargo`).
 - [ ] Keyboard navigation while a `UiWindow` is open (convenience event; the current mods poll).
 - [ ] Reuse one pool iterator for `Car`/`MapObject` instead of one loop per family, and add
       `Snapshot(List<Ped>)`; measure the allocation budget.
