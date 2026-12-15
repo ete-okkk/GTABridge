@@ -7,6 +7,18 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 W2 `CVehicle`, `CAutomobile` and subtype wrapper methods.** `CVehicle` adds virtual
+  dispatchers for `GetComponentWorldPosition`, `IsComponentPresent`, `SetComponentRotation`,
+  `OpenDoor`, `IsDoorReady`/`IsDoorFullyOpen`/`IsDoorClosed`/`IsDoorMissing`, `IsOpenTopCar`,
+  `BlowUpCar`, `BurstTyre`, `GetHeightAboveRoad` and `PlayCarHorn`, and thiscall wrappers for
+  `CanPedEnterCar`/`CanPedExitCar`, `IsUpsideDown`/`IsOnItsSide`, `ExtinguishCarFire`,
+  `InflictDamage`, `AddPassenger` (two overloads), `RemovePassenger` and `SetDriver`, all with
+  pointer/entity/enum/finite guards. `CAutomobile` adds `Fix`, `PopBoot`, `CloseBoot`,
+  `PlaceOnRoadProperly`, `SetTaxiLight`, `SetDoorDamage`/`SetBumperDamage`/`SetPanelDamage`,
+  `KnockPedOutCar`, `DoDriveByShootings` and `VehicleDamage`. Subtypes add `CBike.Fix`/
+  `KnockOffRider`/`DoDriveByShootings`/`VehicleDamage`, `CBoat.AddWakePoint`/`PruneWakeTrail`/
+  `ApplyWaterResistance`/`DoDriveByShootings`, `CHeli.SendDownSwat`, static `CPlane.LoadPath` and
+  `CTrain.AddPassenger`. `VehicleWrapperTests` and the prologue/vtable checks cover the build.
 - **P1 W1 `CPed` practical wrapper methods.** `CPed` now wraps the mission/mod-facing
   `CPed.cpp` subset with validated `this` and pointer arguments: state (`AimGun`, `Attack`,
   `Avoid`, `Flee`, `Idle`, `Pause`, `SetIdle`, `ClearObjective`, `ClearFollowPath`,

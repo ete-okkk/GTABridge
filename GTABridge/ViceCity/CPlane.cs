@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
     /// <summary>CPlane wrapper (Vice City 1.0 EN). Extends CVehicle (size 0x2B4). Offsets/addresses verified against plugin-sdk (CPlane.h/.cpp).</summary>
-    public class CPlane : CVehicle
+    public partial class CPlane : CVehicle
     {
         /// <summary>Size of the object in memory (VALIDATE_SIZE(CPlane, 0x2B4)).</summary>
         public new const uint _Size = 0x2B4;
@@ -35,7 +35,7 @@ namespace GTABridge.ViceCity
         [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
         private delegate IntPtr _Constructor(IntPtr _this, int modelIndex, byte createdBy);
 
-        /// <summary>CPlane::CPlane(int modelIndex, uchar createdBy) — VC 1.0 EN: 0x5B2B50.</summary>
+        /// <summary>CPlane::CPlane(int modelIndex, uchar createdBy) â€” VC 1.0 EN: 0x5B2B50.</summary>
         public CPlane(int modelIndex, byte createdBy) : base(IntPtr.Zero)
         {
             IntPtr p = New(0x2B4);

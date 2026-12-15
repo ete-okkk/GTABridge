@@ -142,5 +142,42 @@ namespace GTABridge.Tests
                 Assert.Equal(item.Bytes, bytes);
             }
         }
+
+        [Fact]
+        public void VehiclePracticalWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            var expected = new[]
+            {
+                new { Address = 0x5B8E60, Bytes = new byte[] { 0x53, 0x55, 0x89, 0xCD } },       // AddPassenger
+                new { Address = 0x5B8370, Bytes = new byte[] { 0x89, 0xCA, 0x56, 0x57 } },       // CanPedEnterCar
+                new { Address = 0x5B84F0, Bytes = new byte[] { 0x8D, 0x49, 0x24, 0xD9, 0x41 } }, // IsUpsideDown
+                new { Address = 0x5B7A80, Bytes = new byte[] { 0x53, 0x55, 0x89, 0xCD } },       // ExtinguishCarFire
+                new { Address = 0x588530, Bytes = new byte[] { 0x53, 0x55, 0x89, 0xCB } },       // CAutomobile::Fix
+                new { Address = 0x5882F0, Bytes = new byte[] { 0x8A, 0x44, 0x24, 0x04 } },       // SetTaxiLight
+                new { Address = 0x59B550, Bytes = new byte[] { 0xD9, 0x05, 0xEC, 0xA8, 0x69 } }, // VehicleDamage
+                new { Address = 0x609F00, Bytes = new byte[] { 0x8A, 0x81, 0xFB, 0x01 } },       // CBike::Fix
+                new { Address = 0x59F580, Bytes = new byte[] { 0xD9, 0xEE, 0xD9, 0x44, 0x24 } }, // CBoat::AddWakePoint
+                new { Address = 0x5ABE20, Bytes = new byte[] { 0x53, 0x56, 0x89, 0xCB } },       // CHeli::SendDownSwat
+                new { Address = 0x5B1FF0, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // CPlane::LoadPath
+                new { Address = 0x5B2C60, Bytes = new byte[] { 0x83, 0xEC, 0x08, 0x89 } }        // CTrain::AddPassenger
+            };
+
+            foreach (var item in expected)
+            {
+                byte[] bytes;
+                Assert.True(GameInfo.TryReadImageBytes(exe, item.Address, item.Bytes.Length, out bytes),
+                    "could not read 0x" + item.Address.ToString("X"));
+                Assert.Equal(item.Bytes, bytes);
+            }
+
+            // Virtual methods live in the CVehicle vtable at 0x69C9F4 (slot 19 = 0x69CA40).
+            byte[] vtableEntry;
+            Assert.True(GameInfo.TryReadImageBytes(exe, 0x69CA40, 4, out vtableEntry));
+            Assert.Equal(new byte[] { 0xE0, 0x3D, 0x51, 0x00 }, vtableEntry);
+        }
     }
 }

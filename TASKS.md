@@ -116,7 +116,8 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `IsPedShootable`, `IsGangMember`, `GetNearestDoor`). Also replace the raw `bfFlagsA..M`
       bytes and `pNextPathNode`/`pLastPathNode` placeholder fields with typed bit/pointer
       properties where verified; keep the raw accessors for compatibility if needed.
-- [ ] **W2. `CVehicle` and `CAutomobile` methods.** `CVehicle` has 64 of 68 header methods
+- [ ] **W2. `CVehicle` and `CAutomobile` methods.** *(Implementation and pure/prologue tests done
+      2026-12-15; pending in-game `mimenu` PASS.)* `CVehicle` has 64 of 68 header methods
       missing; add `BlowUpCar`, `BurstTyre`, `IsUpsideDown`, `IsOnItsSide`, `IsDoorClosed`/
       `IsDoorFullyOpen`/`IsDoorMissing`, `IsOpenTopCar`, `CanPedEnterCar`/`CanPedExitCar`,
       `GetHeightAboveRoad`, `OpenDoor`, `PlayCarHorn`, `ExtinguishCarFire`, `InflictDamage`,
