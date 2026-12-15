@@ -113,5 +113,34 @@ namespace GTABridge.Tests
             Assert.True(GameInfo.TryReadImageBytes(exe, 0x5786A0, 9, out sprite));
             Assert.Equal(new byte[] { 0x8B, 0x44, 0x24, 0x04, 0x8B, 0x54, 0x24, 0x08, 0x53 }, sprite);
         }
+
+        [Fact]
+        public void PedPracticalWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            var expected = new[]
+            {
+                new { Address = 0x521720, Bytes = new byte[] { 0x53, 0x89, 0xCB } },             // ClearObjective
+                new { Address = 0x51C870, Bytes = new byte[] { 0x53, 0x89, 0xCB } },             // CanSeeEntity
+                new { Address = 0x4FFE40, Bytes = new byte[] { 0x53, 0x8B, 0x5C, 0x24 } },       // AddWeaponModel
+                new { Address = 0x4EF490, Bytes = new byte[] { 0x53, 0x56, 0x55, 0x89, 0xCD } }, // AttachPedToEntity
+                new { Address = 0x5160E0, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // GetNearestDoor
+                new { Address = 0x4FB820, Bytes = new byte[] { 0x53, 0x56, 0x55, 0x89, 0xCD } }, // SetFlee(CEntity*, int)
+                new { Address = 0x525B20, Bytes = new byte[] { 0xD9, 0x05, 0x70, 0x41, 0x69 } }, // InflictDamage
+                new { Address = 0x4EF8B0, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55, 0x89 } }, // WarpPedIntoCar
+                new { Address = 0x4FF900, Bytes = new byte[] { 0x53, 0x8B, 0x5C, 0x24 } },       // SetCurrentWeapon(int)
+            };
+
+            foreach (var item in expected)
+            {
+                byte[] bytes;
+                Assert.True(GameInfo.TryReadImageBytes(exe, item.Address, item.Bytes.Length, out bytes),
+                    "could not read 0x" + item.Address.ToString("X"));
+                Assert.Equal(item.Bytes, bytes);
+            }
+        }
     }
 }

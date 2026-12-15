@@ -102,7 +102,8 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
 
 ### P1 - wrapper (`GTABridge.ViceCity` / `Generated`)
 
-- [ ] **W1. `CPed` practical methods.** The wrapper currently exposes only a handful of methods
+- [ ] **W1. `CPed` practical methods.** *(Implementation and pure/prologue tests done
+      2026-12-15; pending in-game `mimenu` PASS.)* The wrapper currently exposes only a handful of methods
       (`FindPlayerPed`, `AnswerMobile`, `RemoveWeaponModel`, `PlayAnimation`, `GetWeapon`,
       vehicle/animation helpers) while `CPed.h` declares 220. Add the mission/mod-facing subset,
       with validated pointers and `this` calls: state/task methods (`SetPedState`,

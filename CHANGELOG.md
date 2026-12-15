@@ -7,6 +7,20 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 W1 `CPed` practical wrapper methods.** `CPed` now wraps the mission/mod-facing
+  `CPed.cpp` subset with validated `this` and pointer arguments: state (`AimGun`, `Attack`,
+  `Avoid`, `Flee`, `Idle`, `Pause`, `SetIdle`, `ClearObjective`, `ClearFollowPath`,
+  `ClearWaitState`, `SetMoveState`, `SetAttackTimer`), perception (`CanSeeEntity`,
+  `OurPedCanSeeThisOne`, `CheckThreatValidity`, `ReactToAttack`, `ReactToPointGun`, `SetAttack`,
+  `SetLook`, `SetLookFlag`, `ClearLookFlag`, `SetAimFlag`, `ClearAimFlag`, `SetFlee`),
+  weapons/damage (`AddWeaponModel`, `GiveDelayedWeapon`, `GrantAmmo`, `SetAmmo`,
+  `GetWeaponSlot`, `SetCurrentWeapon`, `InflictDamage`, `ClearWeapons`, `Dress`, `Undress`),
+  objectives (`SetObjective` overloads, `SetPedStats`), attachments/collision
+  (`AttachPedToEntity`, `DettachPedFromEntity`, `PositionPedOutOfCollision`,
+  `PlacePedOnDryLand`, `IsPedShootable`, `IsGangMember`, `GetNearestDoor`, `KillPedWithCar`,
+  `WarpPedIntoCar`) and typed `bfFlagsA..M` bit properties plus `NextPathNode`/`LastPathNode`
+  and `GetPathNodeState`. Raw flag/path-node fields stay for compatibility. `PedWrapperTests`
+  and the prologue check cover the build.
 - **Console presentation (11.1).** The allocated console gets the title
   `GTABridge <version> - GTA Vice City`, a taller scrollback buffer, a console-only ASCII banner
   and ANSI/VT colours for timestamp, level (`Trace`/`Debug`/`Info`/`Warn`/`Error`) and plugin
