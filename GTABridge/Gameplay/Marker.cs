@@ -205,7 +205,12 @@ namespace GTABridge.Gameplay
             }
         }
 
-        /// <summary>Marker colour (<c>m_colour</c>, 0x58).</summary>
+        /// <summary>
+        /// Marker colour (<c>m_colour</c>, 0x58). The setter writes the exact RGBA value, but
+        /// <c>C3dMarkers::PlaceMarker</c> modulates the alpha of newly created Cylinder markers
+        /// by distance, so read <c>r</c>/<c>g</c>/<c>b</c> (or assign <see cref="Colour"/> after
+        /// creation) when an exact alpha matters.
+        /// </summary>
         public CRGBA Colour
         {
             get { return Exists ? Raw.Colour : default(CRGBA); }

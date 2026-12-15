@@ -40,6 +40,7 @@ namespace GTABridge.ViceCity
     /// </summary>
     public static class CTheZones
     {
+        private const int ZoneSerializedSize = 0x38;
         private const int m_CurrLevelAddr = 0x97F204;
         private const int TotalNumberOfMapZonesAddr = 0xA10A32;
         private const int TotalNumberOfInfoZonesAddr = 0xA1096A;
@@ -372,18 +373,30 @@ namespace GTABridge.ViceCity
             Memory.CallFunction<_ZonesPtrUInt>(0x4DBCB0)(data, size);
         }
 
-        /// <summary><c>CTheZones::LoadOneZone</c> (0x4DBB80).</summary>
+        /// <summary>
+        /// <c>CTheZones::LoadOneZone</c> (0x4DBB80). Advances <paramref name="data"/> and
+        /// increments <paramref name="size"/> by the 56 serialized bytes of one zone; the native
+        /// reads those bytes unconditionally, so <paramref name="size"/> is a running counter
+        /// (which may start at 0), not a remaining-capacity limit.
+        /// </summary>
         public static void LoadOneZone(CZone zone, ref IntPtr data, ref uint size, eZoneType type)
         {
-            if (!ValidZone(zone) || data == IntPtr.Zero || size == 0 || !ValidZoneType(type))
+            if (!ValidZone(zone) || data == IntPtr.Zero || !ValidZoneType(type))
                 return;
-            if (!Memory.IsReadable(data, 1))
+            if (size > uint.MaxValue - ZoneSerializedSize)
+                return;
+            if (!Memory.IsReadable(data, ZoneSerializedSize))
                 return;
             Memory.CallFunction<_ZonesOneZoneFn>(0x4DBB80)(
                 (IntPtr)zone.BaseAddress, ref data, ref size, type);
         }
 
-        /// <summary><c>CTheZones::SaveAllZones</c> (0x4DC090).</summary>
+        /// <summary>
+        /// <c>CTheZones::SaveAllZones</c> (0x4DC090). Writes the whole zone block (35808 bytes in
+        /// vanilla VC) to <paramref name="data"/> and overwrites <paramref name="size"/> with the
+        /// byte count (0x8BE0); the native does not check the input size as a capacity, so the
+        /// buffer must be large enough.
+        /// </summary>
         public static void SaveAllZones(IntPtr data, ref uint size)
         {
             if (data == IntPtr.Zero || size > 0x1000000 || !Memory.IsReadable(data, 1))
@@ -391,12 +404,20 @@ namespace GTABridge.ViceCity
             Memory.CallFunction<_ZonesSaveAllFn>(0x4DC090)(data, ref size);
         }
 
-        /// <summary><c>CTheZones::SaveOneZone</c> (0x4DBF30).</summary>
+        /// <summary>
+        /// <c>CTheZones::SaveOneZone</c> (0x4DBF30). Writes the 56 serialized bytes of
+        /// <paramref name="zone"/> at <paramref name="data"/> and advances <paramref name="data"/>
+        /// by 56 while incrementing <paramref name="size"/> by 56. <paramref name="size"/> is an
+        /// in/out running byte counter (it may start at 0); the native does not use it as a
+        /// capacity limit.
+        /// </summary>
         public static void SaveOneZone(CZone zone, ref IntPtr data, ref uint size, eZoneType type)
         {
-            if (!ValidZone(zone) || data == IntPtr.Zero || size == 0 || !ValidZoneType(type))
+            if (!ValidZone(zone) || data == IntPtr.Zero || !ValidZoneType(type))
                 return;
-            if (!Memory.IsReadable(data, 1))
+            if (size > uint.MaxValue - ZoneSerializedSize)
+                return;
+            if (!Memory.IsReadable(data, ZoneSerializedSize))
                 return;
             Memory.CallFunction<_ZonesOneZoneFn>(0x4DBF30)(
                 (IntPtr)zone.BaseAddress, ref data, ref size, type);

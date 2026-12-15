@@ -73909,7 +73909,7 @@
      ],
      "sig": "public static void LoadOneZone(CZone zone, ref IntPtr data, ref uint size, eZoneType type)",
      "isStatic": true,
-     "summary": "CTheZones::LoadOneZone (0x4DBB80).",
+     "summary": "CTheZones::LoadOneZone (0x4DBB80). Advances and increments by the 56 serialized bytes of one zone; the native reads those bytes unconditionally, so is a running counter (which may start at 0), not a remaining-capacity limit.",
      "returnsDoc": "",
      "note": "",
      "addr": "0x4dbb80"
@@ -74015,7 +74015,7 @@
      ],
      "sig": "public static void SaveAllZones(IntPtr data, ref uint size)",
      "isStatic": true,
-     "summary": "CTheZones::SaveAllZones (0x4DC090).",
+     "summary": "CTheZones::SaveAllZones (0x4DC090). Writes the whole zone block (35808 bytes in vanilla VC) to and overwrites with the byte count (0x8BE0); the native does not check the input size as a capacity, so the buffer must be large enough.",
      "returnsDoc": "",
      "note": "",
      "addr": "0x4dc090"
@@ -74060,7 +74060,7 @@
      ],
      "sig": "public static void SaveOneZone(CZone zone, ref IntPtr data, ref uint size, eZoneType type)",
      "isStatic": true,
-     "summary": "CTheZones::SaveOneZone (0x4DBF30).",
+     "summary": "CTheZones::SaveOneZone (0x4DBF30). Writes the 56 serialized bytes of at and advances by 56 while incrementing by 56. is an in/out running byte counter (it may start at 0); the native does not use it as a capacity limit.",
      "returnsDoc": "",
      "note": "",
      "addr": "0x4dbf30"
@@ -131792,7 +131792,7 @@
      "accessors": "get; set;",
      "sig": "public CRGBA Colour { get; set; }",
      "isStatic": false,
-     "summary": "Marker colour ( m_colour , 0x58).",
+     "summary": "Marker colour ( m_colour , 0x58). The setter writes the exact RGBA value, but C3dMarkers::PlaceMarker modulates the alpha of newly created Cylinder markers by distance, so read r / g / b (or assign after creation) when an exact alpha matters.",
      "valueDoc": "",
      "note": ""
     },

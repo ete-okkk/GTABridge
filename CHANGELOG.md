@@ -16,7 +16,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   read-only `WeaponStats` from `CWeaponInfo` plus `GetFireType` (weapon or weapon.dat name), with
   non-weapon enum guards. `Marker`/`MarkerType` expose the 32 3D markers (create with
   Arrow/Cylinder, typed properties for id/type/position/size/colour/pulse/rotation/range/
-  brightness, idempotent remove) and are tracked by `MissionScope`; `World` adds
+  brightness, idempotent remove; `PlaceMarker` distance-modulates the alpha of Cylinder markers
+  while the `Colour` setter writes the exact RGBA) and are tracked by `MissionScope`; `World` adds
   `SetPedsOnFire`, `SetCarsOnFire`, `SetPedsChoking`, creator-aware `TriggerExplosion`,
   `UseDetonator` and `ExtinguishCarFires` with stale-creator checks. `SaveGame` adds guarded
   `SaveSlot`, `DeleteSlot`, `PopulateSlotInfo`, `ErrorCode`, `CheckSlotDataValid`/`IsSlotValid`,
@@ -57,7 +58,9 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   and `GetScriptSpaceBase`. `CTheZones` adds the remaining header helpers: `CreateZone`,
   `FindNextZoneByLabelAndReturnIndex`, `Init`, `InitialiseAudioZoneArray`,
   `InsertZoneIntoZoneHierRecursive`, `ZoneIsEntirelyContainedWithinOtherZone`, `LoadAllZones`,
-  `LoadOneZone`, `SaveAllZones`, `SaveOneZone`, `PostZoneCreation`, `SetPedGroup`,
+  `LoadOneZone`, `SaveAllZones`, `SaveOneZone` (the per-zone calls advance `data` and use
+  `size` as a running byte counter incremented by 0x38, not a capacity limit; `SaveAllZones`
+  overwrites `size` with 0x8BE0), `PostZoneCreation`, `SetPedGroup`,
   `SetZoneCarInfo`, `SetZoneCivilianCarInfo` and `SetZonePedInfo`, with pointer/enum/array
   guards. `ScriptsWrapperTests` and the prologue checks cover it.
 - **P1 W4 `CHud` complete and safe.** `CHud` now wraps `Draw`, `DrawAfterFade`, `DrawFadeState`,
