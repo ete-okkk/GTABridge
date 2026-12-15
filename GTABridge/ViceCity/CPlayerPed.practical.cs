@@ -1,0 +1,150 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace GTABridge.ViceCity
+{
+    /// <summary>
+    /// Practical <see cref="CPlayerPed"/> methods (Vice City 1.0 EN, plugin-sdk
+    /// <c>CPlayerPed.cpp</c> commit 15f15b6). Instance methods validate <c>this</c>; the two
+    /// static player-slot functions validate the player index (0..7).
+    /// </summary>
+    public partial class CPlayerPed
+    {
+        private const int ReactivatePlayerPedAddr = 0x5383A0;
+        private const int DeactivatePlayerPedAddr = 0x5383C0;
+        private const int DoStuffToGoOnFireAddr = 0x531D20;
+        private const int EvaluateTargetAddr = 0x532360;
+        private const int FindWeaponLockOnTargetAddr = 0x533030;
+        private const int KeepAreaAroundPlayerClearAddr = 0x531D60;
+        private const int MakeObjectTargettableAddr = 0x531FD0;
+        private const int ProcessPlayerWeaponAddr = 0x534890;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void _PedPlayerIdFn(int playerId);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _PedThisVoid(IntPtr _this);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _PedProcessWeaponFn(IntPtr _this, IntPtr pad);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _PedMakeTargettableFn(IntPtr _this, int arg0,
+            [MarshalAs(UnmanagedType.U1)] bool arg1);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        [return: MarshalAs(UnmanagedType.U1)]
+        private delegate bool _PedThisBool(IntPtr _this);
+
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)]
+        private delegate void _PedEvaluateTargetFn(IntPtr _this, IntPtr target,
+            out IntPtr outTarget, out float outTargetPriority, float maxDistance, float arg4,
+            [MarshalAs(UnmanagedType.U1)] bool arg5, [MarshalAs(UnmanagedType.U1)] bool arg6);
+
+        private static readonly _PedPlayerIdFn _ReactivatePlayerPed =
+            Memory.CallFunction<_PedPlayerIdFn>(ReactivatePlayerPedAddr);
+        private static readonly _PedPlayerIdFn _DeactivatePlayerPed =
+            Memory.CallFunction<_PedPlayerIdFn>(DeactivatePlayerPedAddr);
+        private static readonly _PedThisVoid _DoStuffToGoOnFire =
+            Memory.CallFunction<_PedThisVoid>(DoStuffToGoOnFireAddr);
+        private static readonly _PedEvaluateTargetFn _EvaluateTarget =
+            Memory.CallFunction<_PedEvaluateTargetFn>(EvaluateTargetAddr);
+        private static readonly _PedThisBool _FindWeaponLockOnTarget =
+            Memory.CallFunction<_PedThisBool>(FindWeaponLockOnTargetAddr);
+        private static readonly _PedThisVoid _KeepAreaAroundPlayerClear =
+            Memory.CallFunction<_PedThisVoid>(KeepAreaAroundPlayerClearAddr);
+        private static readonly _PedMakeTargettableFn _MakeObjectTargettable =
+            Memory.CallFunction<_PedMakeTargettableFn>(MakeObjectTargettableAddr);
+        private static readonly _PedProcessWeaponFn _ProcessPlayerWeapon =
+            Memory.CallFunction<_PedProcessWeaponFn>(ProcessPlayerWeaponAddr);
+
+        private static bool ValidPlayerId(int playerId)
+        {
+            return playerId >= 0 && playerId < 8;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        /// <summary><c>CPlayerPed::ReactivatePlayerPed</c> (0x5383A0, cdecl).</summary>
+        public static void ReactivatePlayerPed(int playerId)
+        {
+            if (ValidPlayerId(playerId))
+                _ReactivatePlayerPed(playerId);
+        }
+
+        /// <summary><c>CPlayerPed::DeactivatePlayerPed</c> (0x5383C0, cdecl).</summary>
+        public static void DeactivatePlayerPed(int playerId)
+        {
+            if (ValidPlayerId(playerId))
+                _DeactivatePlayerPed(playerId);
+        }
+
+        /// <summary><c>CPlayerPed::GetPlayerInfoForThisPlayerPed</c> (0x531D40).</summary>
+        public CPlayerInfo GetPlayerInfoForThisPlayerPed()
+        {
+            if (!IsValid)
+                return null;
+            IntPtr pointer = _GetPlayerInfoForThisPlayerPed((IntPtr)BaseAddress);
+            return pointer != IntPtr.Zero ? new CPlayerInfo(pointer) : null;
+        }
+
+        /// <summary><c>CPlayerPed::ProcessPlayerWeapon</c> (0x534890).</summary>
+        public void ProcessPlayerWeapon(CPad pad)
+        {
+            if (!IsValid || pad == null ||
+                !Memory.IsValidPointer(pad.BaseAddress, 0x114, 1))
+                return;
+            _ProcessPlayerWeapon((IntPtr)BaseAddress, (IntPtr)pad.BaseAddress);
+        }
+
+        /// <summary><c>CPlayerPed::MakeObjectTargettable</c> (0x531FD0).</summary>
+        public void MakeObjectTargettable(int index, bool targettable)
+        {
+            if (IsValid)
+                _MakeObjectTargettable((IntPtr)BaseAddress, index, targettable);
+        }
+
+        /// <summary><c>CPlayerPed::KeepAreaAroundPlayerClear</c> (0x531D60).</summary>
+        public void KeepAreaAroundPlayerClear()
+        {
+            if (IsValid) _KeepAreaAroundPlayerClear((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CPlayerPed::DoStuffToGoOnFire</c> (0x531D20).</summary>
+        public void DoStuffToGoOnFire()
+        {
+            if (IsValid) _DoStuffToGoOnFire((IntPtr)BaseAddress);
+        }
+
+        /// <summary><c>CPlayerPed::FindWeaponLockOnTarget</c> (0x533030).</summary>
+        public bool FindWeaponLockOnTarget()
+        {
+            return IsValid && _FindWeaponLockOnTarget((IntPtr)BaseAddress);
+        }
+
+        /// <summary>
+        /// <c>CPlayerPed::EvaluateTarget</c> (0x532360). <paramref name="target"/> must be a
+        /// valid entity; <paramref name="outTarget"/> is null when the native returns no target.
+        /// </summary>
+        public void EvaluateTarget(CEntity target, out CEntity outTarget, out float outTargetPriority,
+            float maxDistance, float arg4, bool arg5, bool arg6)
+        {
+            outTarget = null;
+            outTargetPriority = 0f;
+            if (!IsValid || target == null || !target.IsValid ||
+                !IsFinite(maxDistance) || !IsFinite(arg4))
+                return;
+
+            IntPtr result;
+            float priority;
+            _EvaluateTarget((IntPtr)BaseAddress, (IntPtr)target.BaseAddress, out result, out priority,
+                maxDistance, arg4, arg5, arg6);
+            outTargetPriority = priority;
+            if (result != IntPtr.Zero && CEntity.IsValidAddress(result.ToInt32()))
+                outTarget = new CEntity(result);
+        }
+    }
+}

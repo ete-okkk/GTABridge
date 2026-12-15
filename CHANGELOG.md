@@ -7,6 +7,16 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **P1 W3 `CPlayerInfo` and `CPlayerPed` wrapper methods and fields.** `CPlayerInfo` adds
+  `Clear`, `Process`, `IsPlayerInRemoteMode`, `IsRestartingAfterDeath`/`IsRestartingAfterArrest`,
+  `KillPlayer`, `ArrestPlayer`, `CancelPlayerEnteringCars`, `MakePlayerSafe`, `BlowUpRCBuggy`,
+  `SavePlayerInfo`/`LoadPlayerInfo`, `FindClosestCarSectorList` and the missing
+  `VehicleEx`/`HookerMoneyTimer`/`HookerTime`/`FadeAfterRemoteVehicleExplosion`/
+  `BustedAudioStatus`/`LastBustMessageNumber`/`SkinTexture` properties. `CPlayerPed` adds
+  `ReactivatePlayerPed`/`DeactivatePlayerPed`, `GetPlayerInfoForThisPlayerPed`,
+  `ProcessPlayerWeapon`, `MakeObjectTargettable`, `KeepAreaAroundPlayerClear`,
+  `DoStuffToGoOnFire`, `FindWeaponLockOnTarget` and `EvaluateTarget`, with validated pointers,
+  player indices and finite arguments. `PlayerWrapperTests` and the prologue checks cover it.
 - **P1 W2 `CVehicle`, `CAutomobile` and subtype wrapper methods.** `CVehicle` adds virtual
   dispatchers for `GetComponentWorldPosition`, `IsComponentPresent`, `SetComponentRotation`,
   `OpenDoor`, `IsDoorReady`/`IsDoorFullyOpen`/`IsDoorClosed`/`IsDoorMissing`, `IsOpenTopCar`,

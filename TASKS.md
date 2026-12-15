@@ -128,7 +128,8 @@ with pure tests plus an in-game `mimenu test <id>: PASS` or equivalent log.
       `PlaceOnRoadProperly`. Also cover the subtype methods (`CBike`, `CBoat`, `CHeli`, `CPlane`,
       `CTrain`) at least for `Fix`, `KnockOffRider`, `AddWakePoint`, `SendDownSwat`, `LoadPath`,
       `AddPassenger`.
-- [ ] **W3. `CPlayerInfo` and `CPlayerPed` methods and fields.** Add `KillPlayer`,
+- [ ] **W3. `CPlayerInfo` and `CPlayerPed` methods and fields.** *(Implementation and pure/prologue
+      tests done 2026-12-15; pending in-game `mimenu` PASS.)* Add `KillPlayer`,
       `ArrestPlayer`, `MakePlayerSafe`, `CancelPlayerEnteringCars`, `BlowUpRCBuggy`,
       `IsPlayerInRemoteMode`, `IsRestartingAfterDeath`/`IsRestartingAfterArrest`,
       `SavePlayerInfo`/`LoadPlayerInfo`, `Process`, `Clear`, `FindClosestCarSectorList`, and

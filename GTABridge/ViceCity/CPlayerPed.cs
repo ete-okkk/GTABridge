@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
     /// <summary>CPlayerPed wrapper (Vice City 1.0 EN). Extends CPed (size 0x6D8). Offsets verified against plugin-sdk (CPlayerPed.h) and method addresses against CPlayerPed.cpp (10en).</summary>
-    public class CPlayerPed : CPed
+    public partial class CPlayerPed : CPed
     {
         public CPlayerPed(IntPtr address) : base(address) { }
 
@@ -311,6 +311,7 @@ namespace GTABridge.ViceCity
         /// <summary>Gets the CPlayerInfo of this CPlayerPed.</summary>
         public CPlayerInfo GetPlayerInfo()
         {
+            if (!IsValid) return null;
             IntPtr ptr = _GetPlayerInfoForThisPlayerPed((IntPtr)BaseAddress);
             return ptr != IntPtr.Zero ? new CPlayerInfo(ptr) : null;
         }

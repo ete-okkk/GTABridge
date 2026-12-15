@@ -179,5 +179,39 @@ namespace GTABridge.Tests
             Assert.True(GameInfo.TryReadImageBytes(exe, 0x69CA40, 4, out vtableEntry));
             Assert.Equal(new byte[] { 0xE0, 0x3D, 0x51, 0x00 }, vtableEntry);
         }
+
+        [Fact]
+        public void PlayerPracticalWrappersStartWithTheDocumentedBytes()
+        {
+            string exe = TestSupport.FindGameExecutable();
+            if (exe == null)
+                return;
+
+            var expected = new[]
+            {
+                new { Address = 0x4BE870, Bytes = new byte[] { 0xC7, 0x01, 0x00, 0x00 } },       // CPlayerInfo::Clear
+                new { Address = 0x4BCA90, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // CPlayerInfo::Process
+                new { Address = 0x4BCA60, Bytes = new byte[] { 0x83, 0x79, 0x04, 0x00 } },       // IsPlayerInRemoteMode
+                new { Address = 0x4BC800, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x83 } },       // SavePlayerInfo
+                new { Address = 0x4BC2F0, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // FindClosestCarSectorList
+                new { Address = 0x4BBEE0, Bytes = new byte[] { 0x80, 0xB9, 0xCC, 0x00 } },       // KillPlayer
+                new { Address = 0x4BBC10, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x89 } },       // MakePlayerSafe
+                new { Address = 0x4BBBC0, Bytes = new byte[] { 0x53, 0x55, 0x89, 0xCD } },       // BlowUpRCBuggy
+                new { Address = 0x5383A0, Bytes = new byte[] { 0x8B, 0x4C, 0x24, 0x04 } },       // ReactivatePlayerPed
+                new { Address = 0x531D20, Bytes = new byte[] { 0x83, 0xB9, 0x44, 0x02 } },       // DoStuffToGoOnFire
+                new { Address = 0x532360, Bytes = new byte[] { 0x53, 0x56, 0x57, 0x55 } },       // EvaluateTarget
+                new { Address = 0x533030, Bytes = new byte[] { 0x89, 0xC8, 0x53, 0x56 } },       // FindWeaponLockOnTarget
+                new { Address = 0x531FD0, Bytes = new byte[] { 0x53, 0x55, 0x89, 0xCD } },       // MakeObjectTargettable
+                new { Address = 0x534890, Bytes = new byte[] { 0x53, 0x56, 0x89, 0xCB } }        // ProcessPlayerWeapon
+            };
+
+            foreach (var item in expected)
+            {
+                byte[] bytes;
+                Assert.True(GameInfo.TryReadImageBytes(exe, item.Address, item.Bytes.Length, out bytes),
+                    "could not read 0x" + item.Address.ToString("X"));
+                Assert.Equal(item.Bytes, bytes);
+            }
+        }
     }
 }

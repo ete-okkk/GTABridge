@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace GTABridge.ViceCity
 {
     /// <summary>CPlayerInfo wrapper (Vice City 1.0 EN). Size: 0x170. Array of 8 players at CWorld::Players @ 0x94AD28. Offsets verified against plugin-sdk (CPlayerInfo.h).</summary>
-    public class CPlayerInfo
+    public partial class CPlayerInfo
     {
         /// <summary>Base address of the CPlayerInfo[8] array (CWorld::Players).</summary>
         private const int PlayersArrayAddr = 0x94AD28;
