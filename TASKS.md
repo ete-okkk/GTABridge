@@ -169,8 +169,10 @@ below, in this order; section 5 (P3, publication and maintenance) stays open in 
 
 > **Status:** **Phases 1-5 and all Phase 6 items except remote attach implemented and verified
 > in game (2026-12-17), version 0.5.0.** Remaining backlog: remote attach across machines
-> (needs authenticated transport design). `eval` shipped as an explicit opt-in, confirmed,
-> single-expression feature and is documented as not a security sandbox.
+> (design ready in `docs/devconsole-remote.md`: opt-in TLS listener, ephemeral certificate
+> pinning, shared token, host-enforced `observe|control|full` policy, pending implementation in
+> 0.6.0). `eval` shipped as an explicit opt-in, confirmed, single-expression feature and is
+> documented as not a security sandbox.
 > **Priority: P1 (closed).** This is the single source of truth for the external DevConsole:
 > a terminal development tool attached to a running GTABridge session, not a passive log tail.
 > Terminal.Gui lives **only in the external process** (net10.0 x64, published self-contained);
@@ -564,7 +566,14 @@ the repo; docs exact; in-game evidence for each mode; fallback verified; deliver
       `= value` results/8 KiB cap, compile/run log lines; verified enabled (`gtabridge-2026-12-17_100943.log`,
       selftest `eval=ok`, `Player.Local.Health => = 100`) and disabled (`gtabridge-2026-12-17_101026.log`,
       `eval=none`); queue timeout moved to monotonic ticks after observing UTC clock jumps.
-- [ ] Remote/Attach across machines (needs authenticated transport design).
+- [ ] Remote/Attach across machines: **design done** (`docs/devconsole-remote.md`, 2026-12-17),
+      pending implementation in 0.6.0: opt-in `GTABRIDGE_DEVCONSOLE_LISTEN` TCP + TLS 1.2 with
+      ephemeral self-signed certificate pinned by SHA-256 (`--fingerprint`), shared token
+      (`GTABRIDGE_DEVCONSOLE_TOKEN`/`_TOKEN_FILE`, no data before auth), host-enforced
+      `GTABRIDGE_DEVCONSOLE_REMOTE=observe|control|full` policy (`observe` default; `eval` only
+      in `full` + eval opt-in; `snapshot` host-write gated), single viewer slot shared with the
+      local pipe, viewer `--connect` and `--generate-token`, redacted secrets, no discovery or
+      file download.
 
 ### Verification matrix for an implementing agent
 

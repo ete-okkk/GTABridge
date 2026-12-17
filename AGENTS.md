@@ -59,8 +59,10 @@ and its methods call the binary's functions.
   (35.9 MB, SHA-256 `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`),
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
-  `docs/devconsole.md`; packaging/CI `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml`
-  `devconsole` job.
+  `docs/devconsole.md`; remote attach across machines is designed (opt-in TLS listener,
+  ephemeral certificate pinning, shared token, host-enforced observe/control/full policy) in
+  `docs/devconsole-remote.md` and pending implementation in 0.6.0; packaging/CI
+  `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml` `devconsole` job.
 
 - **Studio 0.4.2 (2026-12-16): new projects always use the latest available and work with Designer; DevConsole button.**
   The version catalog merges the local `Documents\GTABridge\artifacts` packages (or
@@ -853,6 +855,8 @@ in the answer (like the other deliverables).
 | English translation: status, flow, API and decisions | [`docs/i18n.md`](docs/i18n.md) |
 | Project plan: what is done and what is next (phases 1–5 and closure criteria) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, architecture, flows and closure criteria | [`docs/studio.md`](docs/studio.md) |
+| GTABridge DevConsole: external development terminal, host contract, eval and UI | [`docs/devconsole.md`](docs/devconsole.md) |
+| GTABridge DevConsole remote attach: authenticated TLS design (pending 0.6.0) | [`docs/devconsole-remote.md`](docs/devconsole-remote.md) |
 | GTABridge Designer: usage, save/preview and packaging | [`tools/Designer/README.md`](tools/Designer/README.md) |
 | Single backlog: current state, prioritized missing work, decisions and identity/license | [`TASKS.md`](TASKS.md) |
 | In-game tests for `mimenu`: base class, registration, queue, persistence and rules | [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md) |

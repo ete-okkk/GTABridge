@@ -167,8 +167,9 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 - **Multiple local game instances:** each game host owns `\\.\pipe\GTABridge.DevConsole.<pid>`;
   `--list` enumerates the live pipes (pid/name/process) and `--pid` / `--pipe` attach to a
   specific instance. `PipeDiscovery` and the client now both keep the full protocol name
-  (fixed in 0.3.0). Remote attach across machines is still not implemented (it needs an
-  authenticated transport design).
+  (fixed in 0.3.0). Remote attach across machines is designed (authenticated TLS transport,
+  token, certificate pinning and host-enforced command policies) in
+  [`devconsole-remote.md`](devconsole-remote.md); it is not implemented yet.
 
 ### Artifact links (0.4.0)
 
@@ -237,7 +238,10 @@ rail against accidents.
 
 ### Not included yet
 
-Remote attach across machines (authenticated transport design) is still backlog. `eval` is
+Remote attach across machines (authenticated transport design) is still backlog; the design
+is in [`devconsole-remote.md`](devconsole-remote.md) (opt-in TLS listener, ephemeral
+certificate with SHA-256 pinning, shared token, `observe|control|full` host-enforced command
+policy, single viewer/live) and awaits implementation in DevConsole 0.6.0. `eval` is
 implemented as the opt-in single-expression guard-railed feature described above (0.5.0);
 multi-statement scripts and a true OS sandbox are intentionally out of scope.
 
