@@ -354,6 +354,288 @@ namespace GTABridge.DevConsole.Core.Commands
             return names.ToArray();
         }
 
+        /// <summary>One autocomplete suggestion: the token, a short description and the resulting line.</summary>
+        public sealed class CommandCompletion
+        {
+            public string Value { get; set; } = string.Empty;
+            public string Detail { get; set; } = string.Empty;
+            public string Kind { get; set; } = string.Empty;
+            public string CompletedLine { get; set; } = string.Empty;
+        }
+
+        private sealed class Candidate
+        {
+            public string Value;
+            public string Detail;
+            public string Kind;
+        }
+
+        private static CommandCompletion[] BuildItems(string input, List<Candidate> candidates,
+            IEnumerable<string> extraCommands, IEnumerable<string> macroNames)
+        {
+            if (candidates == null || candidates.Count == 0)
+                return Array.Empty<CommandCompletion>();
+            var values = new List<string>(candidates.Count);
+            foreach (Candidate candidate in candidates)
+                values.Add(candidate.Value);
+            var result = new CommandCompletion[candidates.Count];
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Candidate candidate = candidates[i];
+                result[i] = new CommandCompletion
+                {
+                    Value = candidate.Value,
+                    Detail = candidate.Detail ?? string.Empty,
+                    Kind = candidate.Kind ?? string.Empty,
+                    CompletedLine = ApplyCompletionFromMatches(input, values, i, extraCommands, macroNames)
+                };
+            }
+            return result;
+        }
+
+        private static void AddMatching(List<Candidate> candidates, string[] choices, string prefix, string kind,
+            Func<string, string> detail = null)
+        {
+            foreach (string choice in choices)
+            {
+                if (choice.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    candidates.Add(new Candidate
+                    {
+                        Value = choice,
+                        Kind = kind,
+                        Detail = detail != null ? detail(choice) : string.Empty
+                    });
+            }
+        }
+
+        private static string InspectDetail(string choice)
+        {
+            switch (choice)
+            {
+                case "player": return "estado del jugador";
+                case "nearest": return "entidad mas cercana (ped/car/object)";
+                case "ped": return "ped <handle>";
+                case "car": return "car <handle>";
+                case "object": return "object <handle>";
+                default: return string.Empty;
+            }
+        }
+
+        private static void AddMacroCandidates(List<Candidate> candidates, IEnumerable<string> macroNames, string prefix)
+        {
+            if (macroNames == null)
+                return;
+            var names = new List<string>();
+            foreach (string macro in macroNames)
+            {
+                if (!string.IsNullOrWhiteSpace(macro) &&
+                    macro.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    names.Add(macro);
+            }
+            names.Sort(StringComparer.OrdinalIgnoreCase);
+            foreach (string macro in names)
+                candidates.Add(new Candidate { Value = macro, Detail = "macro guardada", Kind = "macro" });
+        }
+
+        /// <summary>
+        /// Returns completion suggestions for the current input with details for the
+        /// interactive suggestion list: command names for the first token, contextual
+        /// argument choices, macro names, and plugin ids for <c>plugins info</c>.
+        /// </summary>
+        public static CommandCompletion[] CompleteItems(string input, IEnumerable<string> extraCommands = null,
+            IEnumerable<string> macroNames = null)
+        {
+            input = input ?? string.Empty;
+            bool endsWithSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
+            var candidates = new List<Candidate>();
+
+            string trimmedStart = input.TrimStart();
+            if (trimmedStart.StartsWith("@", StringComparison.Ordinal) &&
+                trimmedStart.IndexOfAny(new[] { ' ', '\t' }) < 0)
+            {
+                string atPrefix = trimmedStart.Substring(1);
+                if (macroNames != null)
+                {
+                    var names = new List<string>();
+                    foreach (string macro in macroNames)
+                    {
+                        if (!string.IsNullOrWhiteSpace(macro) &&
+                            macro.StartsWith(atPrefix, StringComparison.OrdinalIgnoreCase))
+                            names.Add(macro);
+                    }
+                    names.Sort(StringComparer.OrdinalIgnoreCase);
+                    foreach (string macro in names)
+                        candidates.Add(new Candidate
+                        {
+                            Value = "@" + macro,
+                            Detail = "macro guardada (equivale a run " + macro + ")",
+                            Kind = "macro"
+                        });
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            string[] tokens = input.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+
+            if (tokens.Length == 0 || (tokens.Length == 1 && !endsWithSpace))
+            {
+                string prefix = tokens.Length == 0 ? string.Empty : tokens[0];
+                foreach (string name in GetCommandNames(extraCommands))
+                {
+                    if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    CommandSpec spec = Find(name);
+                    candidates.Add(new Candidate
+                    {
+                        Value = name,
+                        Detail = spec != null ? spec.Summary : "comando de plugin",
+                        Kind = spec == null ? "plugin" : (spec.Mutation ? "mutacion" : (spec.LocalOnly ? "visor" : "comando"))
+                    });
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            string command = tokens[0].ToLowerInvariant();
+            CommandSpec commandSpec = Find(command);
+            if (commandSpec == null)
+                return Array.Empty<CommandCompletion>();
+
+            if (command == "run" || command == "unmacro")
+            {
+                if ((tokens.Length == 1 && endsWithSpace) || (tokens.Length == 2 && !endsWithSpace))
+                {
+                    string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
+                    AddMacroCandidates(candidates, macroNames, prefix);
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            if (command == "plugins")
+            {
+                if (tokens.Length == 1 && endsWithSpace)
+                {
+                    candidates.Add(new Candidate
+                    {
+                        Value = "info",
+                        Detail = "detalle de un plugin cargado",
+                        Kind = "arg"
+                    });
+                }
+                else if (tokens.Length == 2 && !endsWithSpace)
+                {
+                    string prefix = tokens[1];
+                    if ("info".StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(new Candidate
+                        {
+                            Value = "info",
+                            Detail = "detalle de un plugin cargado",
+                            Kind = "arg"
+                        });
+                }
+                else if ((tokens.Length == 2 && endsWithSpace && string.Equals(tokens[1], "info", StringComparison.OrdinalIgnoreCase)) ||
+                         (tokens.Length == 3 && !endsWithSpace && string.Equals(tokens[1], "info", StringComparison.OrdinalIgnoreCase)))
+                {
+                    string prefix = endsWithSpace ? string.Empty : tokens[2];
+                    var pluginIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    if (extraCommands != null)
+                    {
+                        foreach (string extra in extraCommands)
+                        {
+                            if (string.IsNullOrWhiteSpace(extra))
+                                continue;
+                            string trimmed = extra.Trim();
+                            int dot = trimmed.IndexOf('.');
+                            if (dot > 0)
+                                pluginIds.Add(trimmed.Substring(0, dot));
+                        }
+                    }
+                    var ids = new List<string>(pluginIds);
+                    ids.Sort(StringComparer.OrdinalIgnoreCase);
+                    foreach (string id in ids)
+                    {
+                        if (id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                            candidates.Add(new Candidate { Value = id, Detail = "plugin id", Kind = "arg" });
+                    }
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            if (command == "inspect")
+            {
+                if (tokens.Length == 1 && endsWithSpace)
+                {
+                    var first = new List<Candidate>
+                    {
+                        new Candidate { Value = "player", Detail = "estado del jugador", Kind = "arg" },
+                        new Candidate { Value = "nearest", Detail = "nearest ped|car|object", Kind = "arg" },
+                        new Candidate { Value = "ped", Detail = "ped <handle>", Kind = "arg" },
+                        new Candidate { Value = "car", Detail = "car <handle>", Kind = "arg" },
+                        new Candidate { Value = "object", Detail = "object <handle>", Kind = "arg" }
+                    };
+                    candidates.AddRange(first);
+                }
+                else if (tokens.Length == 2 && !endsWithSpace)
+                {
+                    string prefix = tokens[1];
+                    AddMatching(candidates, new[] { "player", "nearest", "ped", "car", "object" }, prefix, "arg", InspectDetail);
+                }
+                else if ((tokens.Length == 2 && endsWithSpace && string.Equals(tokens[1], "nearest", StringComparison.OrdinalIgnoreCase)) ||
+                         (tokens.Length == 3 && !endsWithSpace && string.Equals(tokens[1], "nearest", StringComparison.OrdinalIgnoreCase)))
+                {
+                    string prefix = endsWithSpace ? string.Empty : tokens[2];
+                    AddMatching(candidates, new[] { "ped", "car", "object" }, prefix, "arg", InspectDetail);
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            if (command == "log")
+            {
+                if ((tokens.Length == 1 && endsWithSpace) || (tokens.Length == 2 && !endsWithSpace))
+                {
+                    string prefix = endsWithSpace ? string.Empty : tokens[1];
+                    if ("tail".StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(new Candidate { Value = "tail", Detail = "ultimas n lineas del log de archivo", Kind = "arg" });
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            if (command == "help")
+            {
+                if ((tokens.Length == 1 && endsWithSpace) || (tokens.Length == 2 && !endsWithSpace))
+                {
+                    string prefix = endsWithSpace ? string.Empty : tokens[1];
+                    foreach (string name in GetCommandNames(extraCommands))
+                    {
+                        if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        CommandSpec spec = Find(name);
+                        candidates.Add(new Candidate
+                        {
+                            Value = name,
+                            Detail = spec != null ? spec.Summary : "comando de plugin",
+                            Kind = spec != null ? "arg" : "plugin"
+                        });
+                    }
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            if (command == "export")
+            {
+                if ((tokens.Length == 1 && endsWithSpace) || (tokens.Length == 2 && !endsWithSpace))
+                {
+                    string prefix = endsWithSpace ? string.Empty : tokens[1];
+                    if ("html".StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(new Candidate { Value = "html", Detail = "exportar timeline a HTML", Kind = "arg" });
+                    if ("text".StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(new Candidate { Value = "text", Detail = "exportar timeline a texto plano", Kind = "arg" });
+                }
+                return BuildItems(input, candidates, extraCommands, macroNames);
+            }
+
+            return Array.Empty<CommandCompletion>();
+        }
+
         /// <summary>
         /// Returns completion candidates for the current input: command names for the first
         /// token, argument hints (from the built-in usage) for later tokens.
@@ -361,71 +643,11 @@ namespace GTABridge.DevConsole.Core.Commands
         public static string[] Complete(string input, IEnumerable<string> extraCommands = null,
             IEnumerable<string> macroNames = null)
         {
-            input = input ?? string.Empty;
-            bool endsWithSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
-            string[] tokens = input.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-            var names = GetCommandNames(extraCommands);
-
-            if (tokens.Length == 0 || (tokens.Length == 1 && !endsWithSpace))
-            {
-                string prefix = tokens.Length == 0 ? string.Empty : tokens[0];
-                var matches = new List<string>();
-                foreach (string name in names)
-                {
-                    if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                        matches.Add(name);
-                }
-                return matches.ToArray();
-            }
-
-            string command = tokens[0].ToLowerInvariant();
-            CommandSpec spec = Find(command);
-            if (spec == null)
-                return Array.Empty<string>();
-
-            if (command == "run" || command == "unmacro")
-            {
-                if (macroNames == null)
-                    return Array.Empty<string>();
-                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
-                var matches = new List<string>();
-                foreach (string macro in macroNames)
-                {
-                    if (!string.IsNullOrWhiteSpace(macro) &&
-                        macro.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                        matches.Add(macro);
-                }
-                matches.Sort(StringComparer.OrdinalIgnoreCase);
-                return matches.ToArray();
-            }
-
-            if (command == "plugins" && (tokens.Length == 1 || (tokens.Length == 2 && !endsWithSpace)))
-            {
-                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
-                if ("info".StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                    return new[] { "info" };
-                return Array.Empty<string>();
-            }
-            if (command == "inspect")
-            {
-                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
-                var choices = new List<string> { "player", "nearest", "ped", "car", "object" };
-                var matches = new List<string>();
-                foreach (string choice in choices)
-                {
-                    if (choice.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                        matches.Add(choice);
-                }
-                return matches.ToArray();
-            }
-            if (command == "log" && (tokens.Length == 1 || (tokens.Length == 2 && !endsWithSpace)))
-            {
-                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
-                return "tail".StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
-                    ? new[] { "tail" }
-                    : Array.Empty<string>();
-            }
-            return Array.Empty<string>();
+            CommandCompletion[] items = CompleteItems(input, extraCommands, macroNames);
+            var result = new string[items.Length];
+            for (int i = 0; i < items.Length; i++)
+                result[i] = items[i].Value;
+            return result;
         }
 
         /// <summary>Applies the first/next completion candidate to an input line.</summary>
@@ -434,10 +656,17 @@ namespace GTABridge.DevConsole.Core.Commands
         {
             input = input ?? string.Empty;
             string[] matches = Complete(input, extraCommands, macroNames);
-            if (matches.Length == 0)
+            return ApplyCompletionFromMatches(input, matches, cycleIndex, extraCommands, macroNames);
+        }
+
+        private static string ApplyCompletionFromMatches(string input, IList<string> matches, int cycleIndex,
+            IEnumerable<string> extraCommands, IEnumerable<string> macroNames)
+        {
+            input = input ?? string.Empty;
+            if (matches == null || matches.Count == 0)
                 return input;
 
-            if (cycleIndex < 0 || cycleIndex >= matches.Length)
+            if (cycleIndex < 0 || cycleIndex >= matches.Count)
                 cycleIndex = 0;
 
             bool endsWithSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
@@ -449,7 +678,7 @@ namespace GTABridge.DevConsole.Core.Commands
             }
             string prefix = input.Substring(0, lastTokenStart);
             string replacement = matches[cycleIndex];
-            return prefix + replacement + (matches.Length == 1 ? " " : string.Empty);
+            return prefix + replacement + (matches.Count == 1 ? " " : string.Empty);
         }
     }
 

@@ -4,6 +4,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using GTABridge.DevConsole.Core.Client;
+using Spectre.Console;
 using Terminal.Gui.App;
 
 namespace GTABridge.DevConsole
@@ -66,7 +67,7 @@ namespace GTABridge.DevConsole
 
     internal static class Program
     {
-        private const string ViewerVersion = "0.6.1";
+        private const string ViewerVersion = "0.7.0";
         public const string TokenEnvironmentVariable = "GTABRIDGE_DEVCONSOLE_TOKEN";
 
         private static int Main(string[] args)
@@ -368,11 +369,20 @@ namespace GTABridge.DevConsole
             IReadOnlyList<int> pids = PipeDiscovery.ListLivePids();
             if (pids == null || pids.Count == 0)
             {
-                Console.WriteLine("No live GTABridge DevConsole sessions found.");
+                AnsiConsole.Write(new Panel(new Markup(
+                    "[bold]GTABridge DevConsole " + ViewerVersion + "[/] - sesiones locales\n" +
+                    "[yellow]No live GTABridge DevConsole sessions found.[/]\n" +
+                    "[grey]Arranca el juego con GTABRIDGE_CONSOLE_HOST=auto|external|internal, o usa --connect para un host remoto.[/]"))
+                    .Border(BoxBorder.Rounded));
                 return;
             }
 
-            Console.WriteLine("GTABridge DevConsole " + ViewerVersion + " - live sessions (" + pids.Count + "):");
+            AnsiConsole.Write(new Rule("[bold cyan]GTABridge DevConsole " + ViewerVersion +
+                "[/] - live sessions (" + pids.Count + ")"));
+            var table = new Table().Border(TableBorder.Rounded).Expand();
+            table.AddColumn("[bold cyan]PID[/]");
+            table.AddColumn("[bold cyan]Pipe[/]");
+            table.AddColumn("[bold cyan]Proceso[/]");
             foreach (int pid in pids)
             {
                 string name = "?";
@@ -384,39 +394,42 @@ namespace GTABridge.DevConsole
                 catch
                 {
                 }
-                Console.WriteLine("  pid " + pid.ToString(System.Globalization.CultureInfo.InvariantCulture) +
-                    "  pipe " + GTABridge.DevConsole.Core.Protocol.DevConsoleProtocol.PipeNamePrefix + pid +
-                    "  [" + name + "]");
+                table.AddRow(
+                    pid.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    Markup.Escape(GTABridge.DevConsole.Core.Protocol.DevConsoleProtocol.PipeNamePrefix + pid),
+                    Markup.Escape(name));
             }
-            Console.WriteLine("Attach with --pid <pid> or --pipe <name>; without flags the newest live session is used.");
+            AnsiConsole.Write(table);
+            AnsiConsole.MarkupLine("[grey]Attach with [white]--pid <pid>[/] or [white]--pipe <name>[/]; sin flags se usa la sesion viva mas reciente.[/]");
         }
 
         private static void PrintUsage()
         {
-            Console.WriteLine("GTABridge DevConsole " + ViewerVersion);
-            Console.WriteLine("Herramienta interactiva de desarrollo para una sesion GTABridge.");
-            Console.WriteLine();
-            Console.WriteLine("Uso: GTABridge.DevConsole [--pipe <nombre>] [--pid <pid>] [--list]");
-            Console.WriteLine("                         [--connect <host:puerto> --fingerprint <sha256> [--token <secreto>]]");
-            Console.WriteLine("                         [--record <archivo>] [--replay <archivo>] [--theme dark|light] [--ascii]");
-            Console.WriteLine();
-            Console.WriteLine("  --pipe <nombre>   Named pipe GTABridge.DevConsole.<pid> de la sesion");
-            Console.WriteLine("  --pid <pid>       Conecta al proceso gta-vc.exe indicado");
-            Console.WriteLine("  --list            Lista las sesiones locales vivas (multiples instancias)");
-            Console.WriteLine("  --connect <h:p>   Adjunta por TLS a un host remoto (GTABRIDGE_DEVCONSOLE_LISTEN)");
-            Console.WriteLine("  --fingerprint <h> SHA-256 del certificado del host (64 hex; sale en el log del host)");
-            Console.WriteLine("  --token <secreto> Token compartido; mejor variable GTABRIDGE_DEVCONSOLE_TOKEN");
-            Console.WriteLine("  --generate-token  Imprime un token aleatorio de 32 bytes y sale");
-            Console.WriteLine("  --record <file>   Graba la sesion en vivo como archivo NDJSON");
-            Console.WriteLine("  --replay <file>   Abre una sesion grabada (solo lectura, sin conexion)");
-            Console.WriteLine("  --theme <nombre>  dark (por defecto) o light");
-            Console.WriteLine("  --ascii           Usa sparklines ASCII en vez de Unicode");
-            Console.WriteLine("  --selftest        Recorre todas las secciones y sale (diagnostico)");
-            Console.WriteLine("  --help            Muestra esta ayuda");
-            Console.WriteLine();
-            Console.WriteLine("Sin --pipe/--pid/--connect/--replay busca una sesion viva con GTABridge.DevConsole.<pid>.");
-            Console.WriteLine("Comandos locales: export [html|text] [ruta], macro, macros, run, unmacro, artifacts, open.");
-            Console.WriteLine("Log del visor: " + ViewerLog.LogPath);
+            AnsiConsole.Write(new Rule("[bold cyan]GTABridge DevConsole " + ViewerVersion + "[/]"));
+            AnsiConsole.MarkupLine("[grey]Herramienta interactiva de desarrollo para una sesion GTABridge.[/]");
+            var options = new Table().Border(TableBorder.Rounded).Expand();
+            options.AddColumn("[bold cyan]Opcion[/]");
+            options.AddColumn("[bold cyan]Uso[/]");
+            options.AddRow("[cyan]--pipe <nombre>[/]", "Named pipe GTABridge.DevConsole.<pid> de la sesion");
+            options.AddRow("[cyan]--pid <pid>[/]", "Conecta al proceso gta-vc.exe indicado");
+            options.AddRow("[cyan]--list[/]", "Lista las sesiones locales vivas (multiples instancias)");
+            options.AddRow("[cyan]--connect <h:p>[/]", "Adjunta por TLS a un host remoto (GTABRIDGE_DEVCONSOLE_LISTEN)");
+            options.AddRow("[cyan]--fingerprint <sha256>[/]", "SHA-256 del certificado del host (64 hex; sale en el log del host)");
+            options.AddRow("[cyan]--token <secreto>[/]", "Token compartido; mejor variable GTABRIDGE_DEVCONSOLE_TOKEN");
+            options.AddRow("[cyan]--generate-token[/]", "Imprime un token aleatorio de 32 bytes y sale");
+            options.AddRow("[cyan]--record <archivo>[/]", "Graba la sesion en vivo como archivo NDJSON");
+            options.AddRow("[cyan]--replay <archivo>[/]", "Abre una grabacion en modo solo lectura, sin conexion");
+            options.AddRow("[cyan]--theme <nombre>[/]", "dark (por defecto) o light");
+            options.AddRow("[cyan]--ascii[/]", "Usa sparklines ASCII en vez de Unicode");
+            options.AddRow("[cyan]--selftest[/]", "Recorre todas las secciones y sale (diagnostico)");
+            options.AddRow("[cyan]--help[/]", "Muestra esta ayuda");
+            AnsiConsole.Write(options);
+            AnsiConsole.WriteLine();
+            AnsiConsole.MarkupLine("[grey]Sin --pipe/--pid/--connect/--replay busca una sesion viva con GTABridge.DevConsole.<pid>.[/]");
+            AnsiConsole.MarkupLine("[bold]Comandos locales:[/] [cyan]export[/] " +
+                Markup.Escape("[html|text] [ruta], ") +
+                "[cyan]macro[/], [cyan]macros[/], [cyan]run[/], [cyan]unmacro[/], [cyan]artifacts[/], [cyan]open[/].");
+            AnsiConsole.MarkupLine("[grey]Log del visor: " + Markup.Escape(ViewerLog.LogPath) + "[/]");
         }
     }
 }

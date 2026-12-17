@@ -22,15 +22,19 @@
   `GTABridge.Designer-<version>` folder. Adds the **DevConsole** button (toolbar + Game tab):
   finds/launches the external viewer for the selected/running game (`--pid` when open) and
   shows a clear install hint when missing (9 `DevConsoleLauncherTests`). 181/181 Studio tests.
-- **DevConsole 0.6.1 implemented and verified in game (2026-12-17): Phases 1-5 and all Phase 6
+- **DevConsole 0.7.0 implemented and verified in game (2026-12-17): Phases 1-5 and all Phase 6
   items done, including remote attach.** External interactive terminal tool: game-side
   host/protocol/queues/commands/panels/artifacts/eval/remote listener in
   `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new NuGet packages), viewer in
-  `tools/DevConsole/` (Core + Terminal.Gui 2.6.0, net10.0 x64 self-contained 35.9 MB zip).
+  `tools/DevConsole/` (Core + Terminal.Gui 2.6.0 + Spectre.Console 0.57.2, net10.0 x64
+  self-contained 36.4 MB zip).
   0.2.0 added recording/replay, export, macros and sparklines; 0.3.0 added plugin panels and
   local multi-instance selection; 0.4.0 added artifact links; 0.5.0 added opt-in single-expression
   C# eval (`GTABRIDGE_DEVCONSOLE_EVAL=1`, confirmed, screened, out-of-process Roslyn compile,
-  game-thread run, not a sandbox) and monotonic queue timeouts. **0.6.1** fixes the viewer
+  game-thread run, not a sandbox) and monotonic queue timeouts. **0.7.0** renders rich
+  Spectre.Console output (Dashboard/Help/command output/CLI help+list; off-screen ANSI parsed
+  into styled spans drawn by `UiRichView`) and adds live autocomplete suggestions in Comandos
+  (context args, macros, plugin ids; `Tab` cycles, `Esc` closes). **0.6.1** fixed the viewer
   Comandos keyboard focus (`CanFocus` on content/section containers, selecting Comandos or
   Enter on the sidebar focuses the input, selftest logs `focus command-input=ok`). **0.6.0 adds authenticated
   remote attach:** opt-in `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>` TCP + TLS 1.2 listener with
@@ -43,7 +47,13 @@
   command refusal, remote artifacts not scanned/opened locally, secret redaction in
   `env`/logs/archives, auth lines excluded from recordings. Design/contract:
   `docs/devconsole-remote.md`.
-  Evidence (final DLL + DevConsole 0.6.0 zip, clean game folder `hooks: 11 | plugins: 0`,
+  Evidence 0.7.0 (clean game folder `hooks: 11 | plugins: 0`, pipe pid 13960): live selftest
+  `gtabridge-2026-12-17_115127.log` (`focus command-input=ok`, `PASS sections=9 ... events=8
+  state=Running panels=0 artifacts=9 export=ok ping=ok eval=none`), archive
+  `devconsole-session-0.7.0-live.ndjson` (74,793 B / 55 lines); replay selftest PASS; visual
+  captures of Dashboard and Help Spectre tables; 27 Core tests (+3: completion details and
+  Spectre parser/renderer).
+  Evidence 0.6.0 remote attach (clean game folder `hooks: 11 | plugins: 0`,
   loopback `127.0.0.1`): observe `gtabridge-2026-12-17_104828.log` (`policy=observe`,
   `tls-sha256=8a63ef26...`, wire probe authOk/hello tls/observe/no eval, ping/player ok, host
   rejected tp/snapshot/eval, viewer selftest `PASS sections=9 ... artifacts=0 export=ok ping=ok
@@ -54,9 +64,9 @@
   `= 100` compiled 763 ms, wrong token -> `authFail` + `remote auth failed from 127.0.0.1`
   without token, viewer selftest `eval=ok`/`ping=ok`, archive 76,830 B / 67 lines with
   capability `eval`, result `["= 100"]` and `TOKEN=<redacted>`). Tests: 432 SDK
-  (26 `DevConsoleTests`) + 24 Core + 181 Studio. Deliverables:
-  `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, SHA-256
-  `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`),
+  (26 `DevConsoleTests`) + 27 Core + 181 Studio. Deliverables:
+  `artifacts/GTABridge.DevConsole-0.7.0.zip` (36.4 MB, SHA-256
+  `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`),
   `artifacts/GTABridge.Studio-0.4.2.zip` + `Documents\GTABridge-Setup` copies;
   `docs/devconsole.md`, `docs/devconsole-remote.md`, `tools/DevConsole/README.md`.
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
@@ -168,7 +178,7 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.6.1 is
+**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.7.0 is
 implemented and verified in game on 2026-12-17 (Phases 1-5 and all Phase 6 items: recording/
 replay, export with artifact links, macros, metric sparklines, plugin panels, local
 multi-instance selection, crash/screenshot artifacts, the Studio DevConsole button, opt-in C#
@@ -176,12 +186,13 @@ eval and authenticated remote attach over TLS with host-enforced policy). The ma
 implementation tasks are the wrapper/easy-layer gaps below, in this order; section 5 (P3,
 publication and maintenance) stays open in parallel.
 
-## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.6.1)
+## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.7.0)
 
 > **Status:** **Phases 1-5 and all Phase 6 items implemented and verified in game
-> (2026-12-17), version 0.6.1.** Remote attach across machines shipped in 0.6.0; 0.6.1 fixes
-the viewer Comandos keyboard focus (focusable containers + input focus on section selection,
-selftest `focus command-input=ok`). opt-in TLS
+> (2026-12-17), version 0.7.0.** Remote attach across machines shipped in 0.6.0; 0.6.1 fixed
+the viewer Comandos keyboard focus; 0.7.0 adds Spectre.Console rich output (Dashboard, Help,
+command output, CLI help/list) and live autocomplete suggestions in Comandos (Tab cycles,
+Esc closes; selftest still logs `focus command-input=ok`). opt-in TLS
 > listener, ephemeral certificate pinning, shared token, host-enforced `observe|control|full`
 > policy (design/contract in `docs/devconsole-remote.md`). `eval` is an explicit opt-in,
 > confirmed, single-expression feature documented as not a security sandbox. Local pipe plus
@@ -209,12 +220,16 @@ selftest `focus command-input=ok`). opt-in TLS
 > `GTABridge.DevConsole.<pid>` after stripping only `\\.\pipe\`), and added the Studio
 > **DevConsole** button (0.4.2); 0.3.0 adds plugin panels (`DevConsole.RegisterPanel`, state
 > `panels`, viewer Paneles section) and local multi-instance selection (`--list`, `--pid`/`--pipe`).
-> **Evidence:** 0.6.0 remote attach: `gtabridge-2026-12-17_104828.log` (observe),
+> **Evidence:** 0.7.0 rich output/autocomplete: live selftest `gtabridge-2026-12-17_115127.log`
+> (`focus command-input=ok`, `PASS sections=9 ... state=Running panels=0 artifacts=9 export=ok
+> ping=ok eval=none`), archive `devconsole-session-0.7.0-live.ndjson` (74,793 B / 55 lines);
+> replay selftest PASS; visual captures of Dashboard/Help; 27 Core tests (new completion
+> details + Spectre parser/renderer). 0.6.0 remote attach: `gtabridge-2026-12-17_104828.log` (observe),
 > `gtabridge-2026-12-17_105434.log` (control), `gtabridge-2026-12-17_105738.log` (full + eval,
 > `Player.Local.Health => = 100`), viewer selftest PASS observe/control `eval=none`, full
 > `eval=ok`, archives `devconsole-session-0.6.0-observe|control|full-eval.ndjson`, 432 SDK tests
-> (26 `DevConsoleTests`) + 24 Core tests, `artifacts/GTABridge.DevConsole-0.6.1.zip` SHA-256
-> `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`; earlier 0.5.0 evidence
+> (26 `DevConsoleTests`) + 27 Core tests, `artifacts/GTABridge.DevConsole-0.7.0.zip` SHA-256
+> `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`; earlier 0.5.0 evidence
 > `gtabridge-2026-12-17_100943.log` (eval enabled opt-in: warning on start, host
 > pipe `GTABridge.DevConsole.2664`, `hooks: 11 | plugins: 0`, `eval started (opt-in C#):
 > Player.Local.Health`, `eval compiled in 289 ms`, `eval ok (compile 289 ms, run 0 ms) ... => =
@@ -225,11 +240,11 @@ selftest `focus command-input=ok`). opt-in TLS
 > (0.4.0 artifact probe + panel + record/replay), `gtabridge-2026-12-16_234224.log` (panels +
 > `--list` pid 12804), `gtabridge-2026-12-16_230701.log` (record/replay/export),
 > `gtabridge-2026-12-16_222635.log` (`autotest PASS ... commands=14`, live Dashboard,
-> `logs/devconsole-selftest.txt`), 432 SDK tests (26 `DevConsoleTests`) + 24 Core tests + 181
+> `logs/devconsole-selftest.txt`), 432 SDK tests (26 `DevConsoleTests`) + 27 Core tests + 181
 > Studio tests green, Release `-warnaserror` green for SDK, viewer and Studio,
 > `tools/Generator --check` up to date, deliverables
-> `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, SHA-256
-> `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`) and
+> `artifacts/GTABridge.DevConsole-0.7.0.zip` (36.4 MB, SHA-256
+> `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`) and
 > `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
 > `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
@@ -554,7 +569,7 @@ Deliverables:
 **Acceptance:** all tests/builds `-warnaserror` green; zip deployable on a clean machine without
 the repo; docs exact; in-game evidence for each mode; fallback verified; deliverables refreshed.
 
-#### Phase 6 - Optional backlog after the core is closed (0.6.0/0.6.1 done 2026-12-17)
+#### Phase 6 - Optional backlog after the core is closed (0.6.0/0.6.1/0.7.0 done 2026-12-17)
 
 - [x] Record/replay sessions: `--record <archive>` (raw NDJSON wire transcript) and offline
       `--replay <archive>` read-only viewer mode with warnings for malformed lines.

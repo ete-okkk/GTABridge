@@ -1,6 +1,6 @@
 # GTABridge DevConsole - remote attach design
 
-Status: **implemented in DevConsole 0.6.0 and verified in game (2026-12-17); 0.6.1 only fixes the viewer Comandos keyboard focus (no protocol or host changes)**. This document
+Status: **implemented in DevConsole 0.6.0 and verified in game (2026-12-17); 0.6.1 fixed the viewer Comandos keyboard focus and 0.7.0 adds Spectre.Console rich output and autocomplete (viewer-only; no protocol or host changes)**. This document
 started as the design for the last Phase 6 backlog item, "Remote/Attach across machines
 (needs authenticated transport design)", and is kept as the contract; §11 records the
 implementation files, tests and in-game evidence. The local named pipe and
@@ -434,11 +434,12 @@ Implemented as designed, with these concrete choices:
     error contains `fingerprint mismatch`). All in-game runs used loopback on one machine;
     **a two-machine LAN/VPN transfer was not physically exercised** (the same TCP/TLS/auth
     stack is used, but firewall/LAN routing is untested).
-- Current deliverable: `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, `FileVersion
- 0.6.1.0`, SHA-256 `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`), copied to `Documents\GTABridge-Setup`
- with 0.6.0 removed. The 0.6.0 remote evidence above was collected with the 0.6.0 zip (same
- host/protocol code; 0.6.1 is the viewer Comandos focus fix: focusable `_content`/section
- views, selecting Comandos focuses the input, selftest `focus command-input=ok`).
+- Current deliverable: `artifacts/GTABridge.DevConsole-0.7.0.zip` (36.4 MB, `FileVersion
+  0.7.0.0`, SHA-256 `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`), copied to `Documents\GTABridge-Setup`
+  with 0.6.1 removed. The remote evidence above was collected with 0.6.0 (same host/protocol
+  code; 0.6.1 fixed the viewer Comandos focus and 0.7.0 adds Spectre.Console output and live
+  suggestions). 0.7.0 live/replay selftest evidence is recorded in `docs/devconsole.md`
+  (`gtabridge-2026-12-17_115127.log`, archive `devconsole-session-0.7.0-live.ndjson`).
 
 ## 12. Alternatives rejected
 

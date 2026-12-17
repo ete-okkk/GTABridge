@@ -70,6 +70,7 @@ namespace GTABridge.DevConsole
 
         private long _lastVersion = -1;
         private long _lastHeaderTick;
+        private int _lastScreenCols;
         private bool _sidebarUpdating;
 
         private readonly StringBuilder _statusMessage = new StringBuilder();
@@ -349,6 +350,8 @@ namespace GTABridge.DevConsole
             _helpVisible = false;
             _helpView.Visible = false;
             _currentSection = section;
+            if (section != Section.Commands)
+                HideCommandSuggestions();
 
             _dashboardView.Visible = section == Section.Dashboard;
             _eventsView.Visible = section == Section.Events || section == Section.Errors;
@@ -541,6 +544,16 @@ namespace GTABridge.DevConsole
                 foreach (CompletedCommand completed in _model.DrainCompleted())
                     HandleCompletedCommand(completed);
 
+                int cols = ScreenCols;
+                if (cols != _lastScreenCols)
+                {
+                    _lastScreenCols = cols;
+                    if (_helpVisible)
+                        RefreshHelp();
+                    else
+                        RefreshVisible();
+                }
+
                 long version = _model.Version;
                 if (version != _lastVersion)
                 {
@@ -646,6 +659,7 @@ namespace GTABridge.DevConsole
             _helpVisible = true;
             RefreshHelp();
             _helpView.Visible = true;
+            _helpRichView.SetFocus();
         }
 
         private void CloseHelp()

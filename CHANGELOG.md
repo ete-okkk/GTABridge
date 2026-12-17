@@ -7,6 +7,33 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.7.0 (Spectre.Console rich output and Comandos autocomplete, 2026-12-17).**
+  Viewer-only feature (host/protocol unchanged; SDK still zero new NuGet packages):
+  `Spectre.Console 0.57.2` is referenced only by the external viewer Core. New
+  `Formatting/SpectreRichOutput.cs` renders renderables off-screen at the content width and
+  parses ANSI SGR (truecolor, 256-color, bold/dim/italic/underline/inverse) into a UI-neutral
+  `RichDocument`; `UiRichView` draws the spans with Terminal.Gui RGB attributes and supports
+  wheel/key scrolling. Dashboard, the `F1` Help overlay, Comandos output (`help` tables/panels,
+  styled echoes/errors/warnings/results) and CLI `--help`/`--list` now use Spectre tables,
+  rules, panels and markup (the command-output renderer escapes literal brackets; a visual
+  replay pass caught and fixed an unescaped `[mutacion]` tag). `CommandCatalog.CompleteItems`
+  adds structured suggestions (value, detail, kind, completed line) plus contextual completion
+  for `help`, `plugins info <id>`, `inspect`/`nearest`, `log tail`, `export html|text`, macros
+  (`run`/`unmacro`/`@name`) and plugin ids; Comandos shows a live up-to-6-row suggestion list
+  above the input as you type, `Tab` applies/cycles, `Esc` closes the list (second `Esc` returns
+  to the sidebar), `Enter` submits. Themed help/command output uses the active dark/light
+  palette and ANSI-only rendering; redirected CLI output stays plain. Tests: 27 Core tests
+  (new `CompletionItemsIncludeDetailsContextAndPluginIds` and two `SpectreOutputTests`), 432
+  SDK and 181 Studio green; viewer Release `-warnaserror` clean. Evidence: live selftest
+  against a clean game folder (`GTABRIDGE_CONSOLE_HOST=internal`, `hooks: 11 | plugins: 0`,
+  pipe pid 13960, `gtabridge-2026-12-17_115127.log`) logged `viewer selftest focus
+  command-input=ok` and `viewer selftest PASS sections=9 unicode=False theme=dark mode=live
+  events=8 state=Running panels=0 artifacts=9 export=ok ping=ok eval=none`; archive
+  `devconsole-session-0.7.0-live.ndjson` (74,793 B / 55 lines); replay selftest PASS; visual
+  captures of Dashboard and Help Spectre tables. Deliverable:
+  `artifacts/GTABridge.DevConsole-0.7.0.zip` (36.4 MB, SHA-256
+  `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`) refreshed in
+  `Documents\GTABridge-Setup` (0.6.1 removed).
 - **GTABridge DevConsole 0.6.1 (Comandos keyboard focus fix, 2026-12-17).**
   Viewer-only fix (no host/protocol changes): Terminal.Gui v2 does not focus a subview when a
   superview has `CanFocus=false`, so the command `TextField` in **Comandos** could never receive

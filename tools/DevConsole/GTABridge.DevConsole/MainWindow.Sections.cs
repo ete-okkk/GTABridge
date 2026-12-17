@@ -8,6 +8,12 @@ using GTABridge.DevConsole.Core.Commands;
 using GTABridge.DevConsole.Core.Formatting;
 using GTABridge.DevConsole.Core.Protocol;
 using GTABridge.DevConsole.Core.Session;
+using SpectreBoxBorder = Spectre.Console.BoxBorder;
+using SpectreMarkup = Spectre.Console.Markup;
+using SpectrePanel = Spectre.Console.Panel;
+using SpectreRule = Spectre.Console.Rule;
+using SpectreTable = Spectre.Console.Table;
+using SpectreTableBorder = Spectre.Console.TableBorder;
 using Terminal.Gui.App;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.Drivers;
@@ -27,7 +33,7 @@ namespace GTABridge.DevConsole
         private View _inspectorView;
         private View _helpView;
 
-        private UiListView _dashboardList;
+        private UiRichView _dashboardRichView;
 
         private Label _filterInfo;
         private TextField _eventFilterInput;
@@ -53,15 +59,26 @@ namespace GTABridge.DevConsole
         private readonly List<string> _entityHistory = new List<string>();
         private int _entityHistoryIndex = -1;
 
-        private UiListView _commandsOutput;
+        private sealed class CommandOutputEntry
+        {
+            public string Text;
+            public UiTone Tone;
+            public Action<Spectre.Console.IAnsiConsole> Rich;
+        }
+
+        private UiRichView _commandsOutput;
         private TextField _commandInput;
-        private readonly List<string> _commandLines = new List<string>();
-        private readonly List<UiTone> _commandTones = new List<UiTone>();
+        private UiListView _suggestionList;
+        private readonly List<CommandOutputEntry> _commandEntries = new List<CommandOutputEntry>();
         private readonly List<string> _commandHistory = new List<string>();
         private int _commandHistoryIndex = -1;
         private bool _commandsOutputDirty = true;
+        private int _commandsRenderedWidth = -1;
+        private CommandCatalog.CommandCompletion[] _suggestionItems = Array.Empty<CommandCatalog.CommandCompletion>();
         private string _completionBase;
         private int _completionIndex;
+        private bool _updatingCommandInput;
+        private bool _settingCommandText;
 
         private UiListView _inspectorList;
         private TextField _inspectorInput;
@@ -72,7 +89,7 @@ namespace GTABridge.DevConsole
         private int _inspectorHistoryIndex = -1;
         private readonly List<string> _inspectorHistory = new List<string>();
 
-        private UiListView _helpList;
+        private UiRichView _helpRichView;
 
         private void BuildSections()
         {
@@ -147,156 +164,27 @@ namespace GTABridge.DevConsole
         private void BuildDashboard()
         {
             _dashboardView = NewSectionView(_theme);
-            _dashboardList = new UiListView(_theme, _theme.ListScheme);
-            _dashboardList.View.X = 0;
-            _dashboardList.View.Y = 0;
-            _dashboardList.View.Width = Dim.Fill();
-            _dashboardList.View.Height = Dim.Fill();
-            _dashboardView.Add(_dashboardList.View);
+            _dashboardRichView = new UiRichView(_theme, _theme.PanelScheme);
+            _dashboardRichView.X = 0;
+            _dashboardRichView.Y = 0;
+            _dashboardRichView.Width = Dim.Fill();
+            _dashboardRichView.Height = Dim.Fill();
+            _dashboardView.Add(_dashboardRichView);
         }
 
         private void RefreshDashboard()
         {
-            var lines = new List<string>();
-            var tones = new List<UiTone>();
-            Action<string, UiTone> add = (text, tone) =>
+            int width = ContentWidth();
+            RichDocument document;
+            try
             {
-                lines.Add(text);
-                tones.Add(tone);
-            };
-
-            HelloMessage hello = _model.Hello;
-            StateMessage state = _model.State;
-            ConnectionState conn = _model.ConnectionState;
-
-            add("SESION", UiTone.Accent);
-            add("  SDK " + (hello != null ? hello.SdkVersion : "?") +
-                "  ·  " + (hello != null ? hello.GameVersion : "VC 1.0 EN") +
-                "  ·  pid " + (hello != null ? hello.Pid.ToString(CultureInfo.InvariantCulture) : "?") +
-                "  ·  sesion " + (hello != null ? hello.SessionId : "?"), UiTone.Default);
-            add("  " + (_model.IsReplay ? "replay " : (_model.IsRemote ? "tls " : "pipe ")) + _model.PipeName + "  ·  estado " + (_model.IsReplay ? "Replay (solo lectura)" : conn.ToString()) +
-                "  ·  gaps " + _model.GapCount + "  ·  reconexiones " + _model.ReconnectCount, UiTone.Default);
-            if (conn != ConnectionState.Connected && conn != ConnectionState.Connecting &&
-                !string.IsNullOrEmpty(_model.ConnectionError))
-                add("  conexion: " + _model.ConnectionError,
-                    (conn == ConnectionState.ProtocolMismatch || conn == ConnectionState.AuthFailed)
-                        ? UiTone.Error : UiTone.Warn);
-            if (hello != null)
-            {
-                add("  capacidades: " + string.Join(", ", hello.Capabilities) + "  ·  stateHz " + hello.StateHz +
-                    "  ·  replay " + hello.RingCapacity +
-                    "  ·  transporte " + (hello.IsRemote ? "tls (" + _model.RemotePolicy + ")" : "pipe"), UiTone.Muted);
-                if (_model.EvalEnabled)
-                    add("  AVISO: capability eval activa (opt-in) - C# arbitrario en el juego; confirma cada eval con F8", UiTone.Warn);
-                if (hello.IsRemote)
-                {
-                    string policy = _model.RemotePolicy;
-                    if (policy == "observe")
-                        add("  AVISO: sesion remota en modo observe (solo lectura): mutaciones, snapshot y eval los rechaza el host", UiTone.Warn);
-                    else if (policy == "control")
-                        add("  REMOTO control: mutaciones con F8 permitidas; eval no permitido en esta politica", UiTone.Warn);
-                    else if (policy == "full")
-                        add("  REMOTO full: mismas capacidades que el pipe local (eval solo con opt-in y F8)", UiTone.Warn);
-                }
+                document = SpectreRichRenderer.Render(width, RenderDashboard);
             }
-            add("", UiTone.Default);
-
-            add("JUEGO", UiTone.Accent);
-            if (state == null)
+            catch (Exception ex)
             {
-                add("  sin estado todavia (arrancando, menu o esperando ticks del juego)", UiTone.Muted);
+                document = FallbackDocument("ERROR al renderizar el Dashboard: " + ex.Message);
             }
-            else
-            {
-                string fps = state.Fps.HasValue ? state.Fps.Value.ToString("0.0", CultureInfo.InvariantCulture) + " fps" : "fps --";
-                string frame = state.FrameMs.HasValue ? state.FrameMs.Value.ToString("0.0", CultureInfo.InvariantCulture) + " ms" : "frame --";
-                add("  estado " + (state.GameState ?? "Unknown") + "  ·  uptime " + TextFormatting.FormatUptime(state.UptimeMs) +
-                    "  ·  " + fps + "  ·  " + frame, state.GameState == "Running" ? UiTone.Success : UiTone.Info);
-                if (state.Player != null)
-                {
-                    PlayerState p = state.Player;
-                    add("  jugador: vida " + p.Health.ToString("0.#", CultureInfo.InvariantCulture) +
-                        "  ·  chaleco " + p.Armour.ToString("0.#", CultureInfo.InvariantCulture) +
-                        "  ·  dinero $" + p.Money + "  ·  wanted " + p.Wanted +
-                        "  ·  arma " + (string.IsNullOrEmpty(p.Weapon) ? "?" : p.Weapon), UiTone.Default);
-                    if (p.InCar && p.VehicleHandle.HasValue)
-                        add("  vehiculo: Car#" + p.VehicleHandle.Value + " (en vehiculo)", UiTone.Default);
-                    else
-                        add("  vehiculo: a pie", UiTone.Default);
-                }
-                else
-                {
-                    add("  jugador: sin partida en curso", UiTone.Muted);
-                }
-                if (state.World != null)
-                {
-                    add("  mundo: zona " + (string.IsNullOrEmpty(state.World.Zone) ? "?" : state.World.Zone) +
-                        "  ·  clima " + (string.IsNullOrEmpty(state.World.Weather) ? "?" : state.World.Weather) +
-                        "  ·  mision " + (state.Mission != null && state.Mission.Active ? "activa " + state.Mission.Name : "inactiva"),
-                        UiTone.Default);
-                }
-            }
-            add("", UiTone.Default);
-
-            HistoryCounts counts = _model.History.Counts;
-            int[] activity = _model.History.SampleActivity(24);
-            add("ACTIVIDAD", UiTone.Accent);
-            add("  eventos " + counts.TotalAdded + "  ·  info " + counts.Info + "  ·  warn " + counts.Warn +
-                "  ·  error " + counts.Error + "  ·  dominio " + counts.Events + "  ·  descartados " + counts.Dropped,
-                counts.Error > 0 ? UiTone.Error : UiTone.Default);
-            add("  ultimos 24 s: " + TextFormatting.FormatSparkline(activity, _unicode) +
-                "  ·  en historial " + _model.History.Count + "/" + _model.History.Capacity, UiTone.Info);
-
-            HistoryQueryResult errors = _model.History.Query(new HistoryFilter { Level = LevelFilter.ErrorsOnly }, 1);
-            if (errors.Entries.Length > 0)
-                add("  ultimo error: " + TextFormatting.FormatLine(errors.Entries[errors.Entries.Length - 1]), UiTone.Error);
-            else
-                add("  ultimo error: ninguno", UiTone.Success);
-            add("", UiTone.Default);
-
-            PluginState[] plugins = state != null && state.Plugins != null ? state.Plugins.ToArray() : Array.Empty<PluginState>();
-            add("PLUGINS (" + plugins.Length + ")", UiTone.Accent);
-            if (plugins.Length == 0)
-                add("  (ninguno cargado)", UiTone.Muted);
-            else
-            {
-                foreach (PluginState plugin in plugins)
-                {
-                    add("  " + (plugin.Errors > 0 ? "x" : "o") + " " + plugin.Id +
-                        "  eventos=" + plugin.Events + "  errores=" + plugin.Errors,
-                        plugin.Errors > 0 ? UiTone.Error : UiTone.Default);
-                }
-            }
-            add("", UiTone.Default);
-
-            MetricMessage[] metrics = _model.GetMetrics();
-            add("METRICAS (" + metrics.Length + ")", UiTone.Accent);
-            if (metrics.Length == 0)
-                add("  (ninguna publicada; los plugins pueden usar DevConsole.PublishMetric)", UiTone.Muted);
-            else
-            {
-                int shown = Math.Min(metrics.Length, 10);
-                for (int i = 0; i < shown; i++)
-                {
-                    MetricMessage m = metrics[i];
-                    string spark = _model.GetMetricSparkline(m.Scope, m.Key, _unicode);
-                    add("  " + TextFormatting.FormatMetric(m.Scope, m.Key, m.ValueText, m.Unit, m.UpdatedUtc) +
-                        (spark.Length > 0 ? "  " + spark : string.Empty), UiTone.Info);
-                }
-                if (metrics.Length > shown)
-                    add("  ... " + (metrics.Length - shown) + " metricas mas en Plugins", UiTone.Muted);
-            }
-
-            string[] warnings = _model.GetWarnings();
-            if (warnings.Length > 0)
-            {
-                add("", UiTone.Default);
-                add("AVISOS DEL VISOR", UiTone.Warn);
-                for (int i = Math.Max(0, warnings.Length - 3); i < warnings.Length; i++)
-                    add("  " + warnings[i], UiTone.Warn);
-            }
-
-            _dashboardList.SetLines(lines, tones);
+            _dashboardRichView.SetDocument(document, false);
         }
 
         #endregion
@@ -905,12 +793,21 @@ namespace GTABridge.DevConsole
         {
             _commandsView = NewSectionView(_theme);
 
-            _commandsOutput = new UiListView(_theme, _theme.ListScheme);
-            _commandsOutput.View.X = 0;
-            _commandsOutput.View.Y = 0;
-            _commandsOutput.View.Width = Dim.Fill();
-            _commandsOutput.View.Height = Dim.Fill(Dim.Absolute(2));
-            _commandsView.Add(_commandsOutput.View);
+            _commandsOutput = new UiRichView(_theme, _theme.PanelScheme);
+            _commandsOutput.X = 0;
+            _commandsOutput.Y = 0;
+            _commandsOutput.Width = Dim.Fill();
+            _commandsOutput.Height = Dim.Fill(Dim.Absolute(2));
+            _commandsView.Add(_commandsOutput);
+
+            _suggestionList = new UiListView(_theme, _theme.ListScheme);
+            _suggestionList.View.X = 0;
+            _suggestionList.View.Width = Dim.Fill();
+            _suggestionList.View.Height = Dim.Absolute(1);
+            _suggestionList.View.Y = Pos.AnchorEnd(3);
+            _suggestionList.View.CanFocus = false;
+            _suggestionList.View.Visible = false;
+            _commandsView.Add(_suggestionList.View);
 
             var hint = new Label
             {
@@ -918,7 +815,7 @@ namespace GTABridge.DevConsole
                 Y = Pos.AnchorEnd(2),
                 Width = Dim.Fill(),
                 Height = Dim.Absolute(1),
-                Text = " Enter envia · Tab completa · ↑↓ historial · help para la lista · F8 confirma mutaciones"
+                Text = " Escribe para sugerencias · Tab completa · ↑↓ historial · Enter envia · F8 confirma mutaciones"
             };
             hint.SetScheme(_theme.FooterScheme);
             _commandsView.Add(hint);
@@ -944,6 +841,14 @@ namespace GTABridge.DevConsole
             };
             _commandInput.SetScheme(_theme.InputScheme);
             _commandInput.KeyDown += OnCommandInputKeyDown;
+            _commandInput.ValueChanged += delegate
+            {
+                if (_updatingCommandInput || _settingCommandText)
+                    return;
+                _completionBase = null;
+                _completionIndex = 0;
+                UpdateCommandSuggestions();
+            };
             _commandsView.Add(_commandInput);
 
             AppendCommandOutput("DevConsole listo. Escribe 'help' para ver comandos; Ctrl+K enfoca esta linea.", UiTone.Muted);
@@ -957,10 +862,18 @@ namespace GTABridge.DevConsole
             {
                 key.Handled = true;
                 string line = _commandInput.Text ?? string.Empty;
+                _settingCommandText = true;
                 _commandInput.Text = string.Empty;
+                _settingCommandText = false;
                 _completionBase = null;
                 _completionIndex = 0;
+                HideCommandSuggestions();
                 SubmitCommandLine(line);
+            }
+            else if (key.KeyCode == KeyCode.Tab)
+            {
+                key.Handled = true;
+                CompleteCommandInput();
             }
             else if (key.KeyCode == KeyCode.CursorUp)
             {
@@ -972,10 +885,11 @@ namespace GTABridge.DevConsole
                 key.Handled = true;
                 NavigateHistory(_commandHistory, ref _commandHistoryIndex, 1, _commandInput);
             }
-            else if (key.KeyCode == KeyCode.Tab)
+            else if (key.KeyCode == KeyCode.Esc && _suggestionList != null &&
+                _suggestionList.View.Visible)
             {
                 key.Handled = true;
-                CompleteCommandInput();
+                HideCommandSuggestions();
             }
         }
 
@@ -988,18 +902,102 @@ namespace GTABridge.DevConsole
                 _completionIndex = 0;
             }
             string[] macros = _macros.Names;
-            string[] matches = CommandCatalog.Complete(_completionBase, _model.GetCommandNames(), macros);
-            if (matches.Length == 0)
+            CommandCatalog.CommandCompletion[] items = CommandCatalog.CompleteItems(_completionBase,
+                _model.GetCommandNames(), macros);
+            if (items.Length == 0)
             {
-                _commandInput.Text = input;
                 _completionBase = null;
+                _completionIndex = 0;
+                UpdateCommandSuggestions();
                 return;
             }
-            string completed = CommandCatalog.ApplyCompletion(_completionBase, _model.GetCommandNames(),
-                _completionIndex % matches.Length, macros);
+            int index = _completionIndex % items.Length;
+            string completed = items[index].CompletedLine;
+            _settingCommandText = true;
             _commandInput.Text = completed;
             _commandInput.InsertionPoint = completed.Length;
-            _completionIndex++;
+            _settingCommandText = false;
+            if (items.Length == 1)
+            {
+                _completionBase = null;
+                _completionIndex = 0;
+                UpdateCommandSuggestions();
+            }
+            else
+            {
+                _completionIndex = index + 1;
+                UpdateCommandSuggestions(_completionBase, index);
+            }
+        }
+
+        private void UpdateCommandSuggestions()
+        {
+            UpdateCommandSuggestions(null, 0);
+        }
+
+        private void UpdateCommandSuggestions(string baseInput, int highlightIndex)
+        {
+            if (_suggestionList == null)
+                return;
+            string source = baseInput ?? _commandInput.Text ?? string.Empty;
+            if (source.Trim().Length == 0)
+            {
+                HideCommandSuggestions();
+                return;
+            }
+            CommandCatalog.CommandCompletion[] items = CommandCatalog.CompleteItems(source,
+                _model.GetCommandNames(), _macros.Names);
+            if (items.Length == 0)
+            {
+                HideCommandSuggestions();
+                return;
+            }
+            _suggestionItems = items;
+            int nameWidth = 12;
+            foreach (CommandCatalog.CommandCompletion item in items)
+            {
+                if (item.Value.Length > nameWidth)
+                    nameWidth = item.Value.Length;
+            }
+            if (nameWidth > 24)
+                nameWidth = 24;
+            int width = ContentWidth();
+            var lines = new List<string>();
+            var tones = new List<UiTone>();
+            foreach (CommandCatalog.CommandCompletion item in items)
+            {
+                string name = item.Value.Length > nameWidth
+                    ? item.Value.Substring(0, nameWidth)
+                    : item.Value;
+                string detail = item.Detail ?? string.Empty;
+                int detailWidth = Math.Max(8, width - nameWidth - 5);
+                lines.Add("  " + name.PadRight(nameWidth) + "  " +
+                    TextFormatting.Truncate(detail, detailWidth));
+                tones.Add(UiTone.Default);
+            }
+            int height = Math.Min(6, items.Length);
+            _suggestionList.View.Height = Dim.Absolute(height);
+            _suggestionList.View.Y = Pos.AnchorEnd(2 + height);
+            _suggestionList.SetLines(lines, tones);
+            _suggestionList.View.Visible = true;
+            _suggestionList.SelectedIndex = highlightIndex >= 0 && highlightIndex < items.Length
+                ? highlightIndex
+                : 0;
+            _suggestionList.View.SetNeedsDraw();
+            if (_commandsView != null)
+                _commandsView.SetNeedsDraw();
+        }
+
+        private void HideCommandSuggestions()
+        {
+            if (_suggestionList == null)
+                return;
+            _suggestionItems = Array.Empty<CommandCatalog.CommandCompletion>();
+            _suggestionList.View.Visible = false;
+            _suggestionList.View.Height = Dim.Absolute(1);
+            _suggestionList.View.SetNeedsDraw();
+            if (_commandsView != null)
+                _commandsView.SetNeedsDraw();
         }
 
         private void SubmitCommandLine(string rawLine)
@@ -1060,8 +1058,10 @@ namespace GTABridge.DevConsole
                 if (command.Args.Length > 1)
                     AppendCommandOutput("ERROR: usage: help [comando]", UiTone.Error);
                 else
-                    AppendTextLines(CommandCatalog.FormatHelp(command.Args.Length == 1 ? command.Args[0] : null),
-                        UiTone.Default);
+                {
+                    string helpTarget = command.Args.Length == 1 ? command.Args[0] : null;
+                    AppendRichCommandOutput(console => RenderCommandHelp(console, helpTarget));
+                }
                 RefreshCommandsOutput();
                 return;
             }
@@ -1075,8 +1075,8 @@ namespace GTABridge.DevConsole
                 else
                 {
                     _model.History.Clear();
-                    _commandLines.Clear();
-                    _commandTones.Clear();
+                    _commandEntries.Clear();
+                    _commandsRenderedWidth = -1;
                     AppendCommandOutput("Vista de eventos limpiada (el log del juego no se toca).", UiTone.Muted);
                 }
                 RefreshCommandsOutput();
@@ -1196,15 +1196,25 @@ namespace GTABridge.DevConsole
                 return;
             foreach (string part in text.Replace("\r\n", "\n").Split('\n'))
             {
-                _commandLines.Add(part);
-                _commandTones.Add(tone);
+                _commandEntries.Add(new CommandOutputEntry { Text = part, Tone = tone });
             }
-            while (_commandLines.Count > 3000)
-            {
-                _commandLines.RemoveAt(0);
-                _commandTones.RemoveAt(0);
-            }
+            TrimCommandEntries();
             _commandsOutputDirty = true;
+        }
+
+        private void AppendRichCommandOutput(Action<Spectre.Console.IAnsiConsole> render)
+        {
+            if (render == null)
+                return;
+            _commandEntries.Add(new CommandOutputEntry { Rich = render });
+            TrimCommandEntries();
+            _commandsOutputDirty = true;
+        }
+
+        private void TrimCommandEntries()
+        {
+            while (_commandEntries.Count > 3000)
+                _commandEntries.RemoveAt(0);
         }
 
         private void AppendTextLines(string text, UiTone tone)
@@ -1217,13 +1227,30 @@ namespace GTABridge.DevConsole
 
         private void RefreshCommandsOutput()
         {
-            if (_commandsOutputDirty)
+            int width = ContentWidth();
+            if (!_commandsOutputDirty && width == _commandsRenderedWidth)
+                return;
+            _commandsOutputDirty = false;
+            _commandsRenderedWidth = width;
+            RichDocument document;
+            try
             {
-                _commandsOutputDirty = false;
-                _commandsOutput.SetLines(_commandLines, _commandTones);
-                if (_commandLines.Count > 0)
-                    _commandsOutput.SelectedIndex = _commandLines.Count - 1;
+                document = SpectreRichRenderer.Render(width, console =>
+                {
+                    foreach (CommandOutputEntry entry in _commandEntries)
+                    {
+                        if (entry.Rich != null)
+                            entry.Rich(console);
+                        else
+                            WriteStyledCommandLine(console, entry.Text, entry.Tone);
+                    }
+                });
             }
+            catch (Exception ex)
+            {
+                document = FallbackDocument("ERROR al renderizar la salida de comandos: " + ex.Message);
+            }
+            _commandsOutput.SetDocument(document, true);
         }
 
         #endregion
@@ -1470,67 +1497,28 @@ namespace GTABridge.DevConsole
         private void BuildHelp()
         {
             _helpView = NewSectionView(_theme);
-            _helpList = new UiListView(_theme, _theme.ListScheme);
-            _helpList.View.X = 0;
-            _helpList.View.Y = 0;
-            _helpList.View.Width = Dim.Fill();
-            _helpList.View.Height = Dim.Fill();
-            _helpView.Add(_helpList.View);
+            _helpRichView = new UiRichView(_theme, _theme.PanelScheme);
+            _helpRichView.X = 0;
+            _helpRichView.Y = 0;
+            _helpRichView.Width = Dim.Fill();
+            _helpRichView.Height = Dim.Fill();
+            _helpView.Add(_helpRichView);
             _helpView.Visible = false;
         }
 
         private void RefreshHelp()
         {
-            var lines = new List<string>();
-            var tones = new List<UiTone>();
-            Action<string, UiTone> add = (text, tone) =>
+            int width = ContentWidth();
+            RichDocument document;
+            try
             {
-                lines.Add(text);
-                tones.Add(tone);
-            };
-            add("GTABridge DevConsole " + ViewerVersion + " - Herramienta de desarrollo externa", UiTone.Accent);
-            add("", UiTone.Default);
-            add("NAVEGACION (lista izquierda, flechas / raton)", UiTone.Accent);
-            add("  Dashboard   estado de la sesion, jugador, plugins y metricas", UiTone.Default);
-            add("  Eventos     feed en vivo con filtros, pausa y detalle", UiTone.Default);
-            add("  Plugins     plugins cargados, eventos/errores y metricas", UiTone.Default);
-            add("  Paneles     paneles de solo lectura aportados por plugins (DevConsole.RegisterPanel)", UiTone.Default);
-            add("  Artefactos  crashes en logs, capturas y ficheros publicados (Enter/Ctrl+O abre)", UiTone.Default);
-            add("  Entidades   inspector read-only: jugador, nearest ped/car/object, handles", UiTone.Default);
-            add("  Comandos    REPL con historial, Tab de autocompletado y ayuda", UiTone.Default);
-            add("  Inspector   sesion, estado, env, hooks y snapshot", UiTone.Default);
-            add("  Errores     acceso directo a Eventos filtrado por Error", UiTone.Default);
-            add("", UiTone.Default);
-            add("TECLAS", UiTone.Accent);
-            add("  F1  Ayuda                 F2  Seguir/pausar auto-scroll de Eventos", UiTone.Default);
-            add("  F3  Filtro errores        F4  Ciclo de filtro por plugin", UiTone.Default);
-            add("  F8  Confirmar mutacion    Esc cancela confirmacion / vuelve al foco", UiTone.Default);
-            add("  Ctrl+K  Ir a Comandos     Ctrl+E  Exportar HTML de la sesion", UiTone.Default);
-            add("  Ctrl+O  Abrir artefacto/enlace del evento seleccionado (solo tipos permitidos)", UiTone.Default);
-            add("  Tab  Foco entre paneles   Q  Salir (Ctrl+Q siempre sale)", UiTone.Default);
-            add("  Enter  Ejecuta comando / abre detalle en listas", UiTone.Default);
-            add("", UiTone.Default);
-            add("SESION (CLI / comandos locales)", UiTone.Accent);
-            add("  --record <archivo>  graba el protocolo NDJSON de la sesion en vivo", UiTone.Default);
-            add("  --replay <archivo>  abre una grabacion en modo solo lectura", UiTone.Default);
-            add("  --connect <h:p> --fingerprint <sha256> --token <secreto>  adjunta remoto por TLS", UiTone.Default);
-            add("  remoto: observe (solo lectura, por defecto) / control (mutaciones F8) / full (eval si opt-in);", UiTone.Default);
-            add("      el host impone la politica (GTABRIDGE_DEVCONSOLE_REMOTE); el token va en GTABRIDGE_DEVCONSOLE_TOKEN", UiTone.Muted);
-            add("  --generate-token    imprime un token aleatorio de 32 bytes (usar en host y visor)", UiTone.Default);
-            add("  export [html|text] [ruta]  exporta la timeline (Ctrl+E = HTML por defecto)", UiTone.Default);
-            add("  macro <nombre> = <comando...>, macros, run <nombre>, @<nombre>, unmacro <nombre>", UiTone.Default);
-            add("  artifacts lista crashes/capturas; open [indice|ruta] abre un artefacto permitido", UiTone.Default);
-            add("  eval <expresion C#>  opt-in del host (GTABRIDGE_DEVCONSOLE_EVAL=1); requiere F8 y ejecuta", UiTone.Warn);
-            add("      C# arbitrario con tus privilegios; una sola expresion, sin IO/reflection/threads", UiTone.Warn);
-            add("", UiTone.Default);
-            add("COMANDOS", UiTone.Accent);
-            foreach (string line in CommandCatalog.FormatHelp().Split('\n'))
-                add("  " + line.TrimEnd(), UiTone.Default);
-            add("", UiTone.Default);
-            add("Los comandos se ejecutan en el hilo del juego via named pipe local;", UiTone.Muted);
-            add("si el visor se cierra o la partida no esta, el juego sigue igual (fallback interno).", UiTone.Muted);
-
-            _helpList.SetLines(lines, tones);
+                document = SpectreRichRenderer.Render(width, RenderHelp);
+            }
+            catch (Exception ex)
+            {
+                document = FallbackDocument("ERROR al renderizar la ayuda: " + ex.Message);
+            }
+            _helpRichView.SetDocument(document, false);
         }
 
         #endregion

@@ -19,6 +19,7 @@ using GTABridge.DevConsole.Core.Commands;
 using GTABridge.DevConsole.Core.Formatting;
 using GTABridge.DevConsole.Core.Protocol;
 using GTABridge.DevConsole.Core.Session;
+using Spectre.Console;
 using Xunit;
 
 namespace GTABridge.DevConsole.Tests
@@ -936,6 +937,104 @@ namespace GTABridge.DevConsole.Tests
                 CommandCatalog.Complete("run st", null, new[] { "status" }));
             Assert.Equal("run status ", CommandCatalog.ApplyCompletion("run st", null, 0, new[] { "status" }));
             Assert.Contains("unmacro", CommandCatalog.GetCommandNames());
+        }
+
+        [Fact]
+        public void CompletionItemsIncludeDetailsContextAndPluginIds()
+        {
+            CommandCatalog.CommandCompletion[] help = CommandCatalog.CompleteItems("he");
+            CommandCatalog.CommandCompletion helpItem = Assert.Single(help, i => i.Value == "help");
+            Assert.False(string.IsNullOrEmpty(helpItem.Detail));
+            Assert.Equal("help ", helpItem.CompletedLine);
+            Assert.Equal("comando", helpItem.Kind);
+
+            CommandCatalog.CommandCompletion[] helpArgs = CommandCatalog.CompleteItems("help pl");
+            Assert.Contains(helpArgs, i => i.Value == "player" && i.CompletedLine == "help player");
+            Assert.Contains(helpArgs, i => i.Value == "plugins");
+
+            CommandCatalog.CommandCompletion[] pluginArgs = CommandCatalog.CompleteItems("plugins info ",
+                new[] { "mymod.status", "mymod.reset", "other.cmd" });
+            Assert.Equal(new[] { "mymod", "other" }, pluginArgs.Select(i => i.Value).ToArray());
+            Assert.All(pluginArgs, i => Assert.Equal("plugin id", i.Detail));
+
+            CommandCatalog.CommandCompletion[] inspectArgs = CommandCatalog.CompleteItems("inspect p");
+            Assert.Contains(inspectArgs, i => i.Value == "player" && !string.IsNullOrEmpty(i.Detail));
+            Assert.Contains(inspectArgs, i => i.Value == "ped" && !string.IsNullOrEmpty(i.Detail));
+            Assert.Equal(new[] { "ped" },
+                CommandCatalog.CompleteItems("inspect nearest p").Select(i => i.Value).ToArray());
+
+            Assert.Equal(new[] { "html" }, CommandCatalog.CompleteItems("export h").Select(i => i.Value).ToArray());
+            Assert.Equal(new[] { "text" }, CommandCatalog.CompleteItems("export t").Select(i => i.Value).ToArray());
+            Assert.Equal(new[] { "tail" }, CommandCatalog.CompleteItems("log t").Select(i => i.Value).ToArray());
+
+            CommandCatalog.CommandCompletion[] macros = CommandCatalog.CompleteItems("@st", null, new[] { "status", "spawn" });
+            CommandCatalog.CommandCompletion macro = Assert.Single(macros);
+            Assert.Equal("@status", macro.Value);
+            Assert.Equal("@status ", macro.CompletedLine);
+            Assert.Equal("macro", macro.Kind);
+        }
+    }
+
+    public class SpectreOutputTests
+    {
+        [Fact]
+        public void ParsesAnsiStylesColorsAndLines()
+        {
+            RichDocument doc = AnsiDocumentParser.Parse(
+                "\u001b[1;38;2;255;0;0mred\u001b[0m plain\n" +
+                "\u001b[38;5;2mgreen\u001b[0m \u001b[3;4mstyled\u001b[0m");
+            Assert.Equal(2, doc.Lines.Count);
+            RichLine first = doc.Lines[0];
+            Assert.Equal(2, first.Spans.Count);
+            Assert.Equal("red", first.Spans[0].Text);
+            Assert.True(first.Spans[0].Style.Bold);
+            Assert.Equal(new RichColor(255, 0, 0), first.Spans[0].Style.Foreground.Value);
+            Assert.Equal(" plain", first.Spans[1].Text);
+            Assert.True(first.Spans[1].Style.IsDefault);
+
+            RichLine second = doc.Lines[1];
+            Assert.Equal("green", second.Spans[0].Text);
+            Assert.Equal(new RichColor(0, 128, 0), second.Spans[0].Style.Foreground.Value);
+            Assert.Equal("styled", second.Spans[2].Text);
+            Assert.True(second.Spans[2].Style.Italic);
+            Assert.True(second.Spans[2].Style.Underline);
+            Assert.Equal("red plain\ngreen styled", doc.ToPlainText());
+
+            RichDocument reset = AnsiDocumentParser.Parse("\u001b[31mred\u001b[39mdefault");
+            Assert.Null(reset.Lines[0].Spans[1].Style.Foreground);
+        }
+
+        [Fact]
+        public void SpectreRendererCapturesMarkupAndTables()
+        {
+            RichDocument markup = SpectreRichRenderer.Render(50, console =>
+            {
+                console.MarkupLine("[bold #ff0000]red[/] [italic]plain[/]");
+            });
+            Assert.Single(markup.Lines);
+            Assert.Equal("red plain", markup.Lines[0].PlainText);
+            Assert.True(markup.Lines[0].Spans[0].Style.Bold);
+            Assert.Equal(new RichColor(255, 0, 0), markup.Lines[0].Spans[0].Style.Foreground.Value);
+            Assert.True(markup.Lines.First(s => s.PlainText.Contains("plain")).Spans.Last().Style.Italic);
+
+            RichDocument table = SpectreRichRenderer.Render(50, console =>
+            {
+                var grid = new Spectre.Console.Table().Border(Spectre.Console.TableBorder.Rounded);
+                grid.AddColumn("Name");
+                grid.AddColumn("Value");
+                grid.AddRow("player", "100");
+                console.Write(grid);
+            });
+            Assert.True(table.Lines.Count >= 4);
+            Assert.Contains("player", table.ToPlainText());
+            Assert.False(table.ToPlainText().Contains('\u001b'), "ESC in: " + table.ToPlainText().Replace("\u001b", "<ESC>"));
+
+            RichDocument plain = SpectreRichRenderer.Render(40, console =>
+            {
+                console.MarkupLine("[bold #ff0000]red[/]");
+            }, false);
+            Assert.Equal("red", plain.ToPlainText().Trim());
+            Assert.True(plain.Lines[0].Spans[0].Style.IsDefault);
         }
     }
 

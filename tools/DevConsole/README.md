@@ -1,4 +1,4 @@
-# GTABridge DevConsole 0.6.1
+# GTABridge DevConsole 0.7.0
 
 External interactive development terminal for a running **GTABridge** session on
 **GTA Vice City 1.0 EN**. It connects to the game through a local named pipe (or, since
@@ -9,6 +9,27 @@ with no new dependencies. 0.6.1 fixes keyboard input in **Comandos**: selecting 
 (sidebar click/arrows, or Enter/Space on it) moves focus to the command field, and the
 content/section containers are focusable as Terminal.Gui v2 requires; `Esc` returns to the
 sidebar. `--selftest` logs `viewer selftest focus command-input=ok|fail` (0.6.1).
+
+0.7.0 adds **rich Spectre.Console output** (tables, rules, panels, markup and truecolor spans
+rendered off-screen and mapped into Terminal.Gui) and **live autocomplete suggestions** in
+Comandos, with contextual arguments, macros and plugin ids. The game still requires zero new
+NuGet packages: Spectre.Console 0.57.2 is referenced only by the external viewer/Core.
+
+## Rich output and autocomplete (0.7.0)
+
+- `Spectre.Console 0.57.2` renders **Dashboard**, the **Help** overlay (`F1`) and command
+  output (`help`, errors/warnings/echo tones, result lines). Renderables are captured to ANSI
+  and parsed into a UI-independent `RichDocument` (`SpectreRichRenderer`,
+  `AnsiDocumentParser`) with per-span RGB foreground/background and bold/dim/italic/underline/
+  inverse flags; `UiRichView` draws them in Terminal.Gui with mouse wheel and
+  `Up`/`Down`/`PageUp`/`PageDown`/`Home`/`End` scrolling. `--help` and `--list` on the CLI are
+  also rendered as Spectre tables/panels.
+- **Command suggestions** appear above the input as you type: matching commands with
+  summaries, argument choices (`help`, `plugins info`, `inspect`, `log`, `export`), saved
+  macros (`run`, `unmacro`, `@<name>`) and plugin ids. `Tab` applies/cycles the highlighted
+  candidate, `Esc` closes the suggestion list (a second `Esc` returns to the sidebar), and
+  `Enter` submits the typed line. `CommandCatalog.CompleteItems` in Core returns value,
+  detail, kind and resulting line for each suggestion.
 
 ## Remote attach (0.6.0)
 
@@ -115,7 +136,7 @@ disables the host; `internal` starts the host without auto-launching the viewer.
 | `F3` | Toggle errors-only filter |
 | `F4` | Cycle plugin filter |
 | `F8` | Confirm a pending mutation (`tp`, `spawn`, `eval`) |
-| `Esc` | Cancel mutation / close help / back to sidebar |
+| `Esc` | Close suggestions / cancel a pending mutation / close help / back to sidebar |
 | `Ctrl+K` | Jump to Comandos and focus the input |
 | `Ctrl+E` | Export the current session timeline to HTML |
 | `Ctrl+O` | Open the selected artifact or the file link in the selected event (allow-listed types only) |
@@ -123,14 +144,16 @@ disables the host; `internal` starts the host without auto-launching the viewer.
 | `Q` / `Ctrl+Q` | Quit the viewer (the game keeps running) |
 
 Sections: **Dashboard** (session, game/player state, activity sparkline, alerts, plugins,
-metrics with per-metric sparklines), **Eventos** (filterable feed + detail), **Plugins**
-(loaded plugins, commands, metrics, recent errors), **Paneles** (read-only panels contributed
-by plugins, with title and content), **Artefactos** (crash folders found in the logs folder,
-plugin-published screenshots/files; Enter or `Ctrl+O` opens allow-listed paths), **Entidades**
-(read-only `player` / `nearest ped|car|object` / `ped|car|object <handle>` inspector),
-**Comandos** (REPL with history, `Tab` completion, usage validation and non-modal confirmation
+metrics with per-metric sparklines; Spectre rules/tables with truecolor), **Eventos**
+(filterable feed + detail), **Plugins** (loaded plugins, commands, metrics, recent errors),
+**Paneles** (read-only panels contributed by plugins, with title and content), **Artefactos**
+(crash folders found in the logs folder, plugin-published screenshots/files; Enter or `Ctrl+O`
+opens allow-listed paths), **Entidades** (read-only `player` / `nearest ped|car|object` /
+`ped|car|object <handle>` inspector), **Comandos** (REPL with history, live suggestion list,
+`Tab` completion/cycling, Spectre-rendered output, usage validation and non-modal confirmation
 for mutations), **Inspector** (session, state, `env`, `hooks`, `snapshot`), **Errores**
-(Eventos filtered to Error).
+(Eventos filtered to Error). The **Help** overlay (`F1`) is a scrollable Spectre document with
+navigation, keys, CLI and command tables; `Esc` closes it.
 
 Only one viewer client is served at a time; closing it lets the host accept a reconnect and
 replay the recent ring. `--replay` opens a recorded archive offline in read-only mode (the

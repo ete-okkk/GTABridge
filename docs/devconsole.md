@@ -1,6 +1,6 @@
 ﻿# GTABridge DevConsole
 
-**Version 0.6.1 (2026-12-17).** An external, interactive development terminal for a running
+**Version 0.7.0 (2026-12-17).** An external, interactive development terminal for a running
 GTABridge session on GTA Vice City 1.0 EN. It is not a log tail: it observes live state,
 inspects entities, records/replays sessions, exports timelines with artifact links, shows
 read-only panels contributed by plugins and crash/screenshot artifacts, executes validated
@@ -8,19 +8,23 @@ commands on the game thread, offers an explicit **opt-in** single-expression C# 
 (disabled by default, arbitrary code with game privileges), and since 0.6.0 can attach across
 machines over an authenticated TLS transport (opt-in listener, ephemeral pinned certificate,
 shared token and a host-enforced command policy); 0.6.1 fixes keyboard input in **Comandos**
-(selecting the section focuses the command field; Terminal.Gui v2 required focusable containers).
-The game never depends on it.
+(selecting the section focuses the command field; Terminal.Gui v2 required focusable containers);
+0.7.0 renders rich Spectre.Console output (Dashboard, Help overlay, command output and CLI
+`--help`/`--list`) and adds a live autocomplete suggestion list in Comandos. The game never
+depends on it.
 
 ## Why external
 
 `gta-vc.exe` is a 32-bit `net48` process with no binding redirects and already ships pinned
 `System.Memory 4.5.4` / `System.Buffers` / `System.Collections.Immutable`. Terminal.Gui 2.6.0
-is `net10.0`-only and would drag newer framework assemblies into the game. Therefore:
+and Spectre.Console 0.57.2 are `net10.0` viewer-only packages and would drag newer framework
+assemblies into the game. Therefore:
 
 - `GTABridge.dll` stays `net48/x86`, C# 7.3, **zero new NuGet packages**, no changes to
   `SourceCompiler.References()` or hot `.cs` scripts.
 - The viewer is `tools/DevConsole/GTABridge.DevConsole/GTABridge.DevConsole.exe`, `net10.0`
-  x64, Terminal.Gui 2.6.0, published self-contained win-x64 (no runtime needed on the PC).
+  x64, Terminal.Gui 2.6.0 + Spectre.Console 0.57.2 (in Core), published self-contained win-x64
+  (no runtime needed on the PC).
 - The game side only enqueues bounded records and owns one background pipe writer thread.
   If the viewer is absent, slow or closes, the game keeps running and the plain log file is
   unchanged.
@@ -30,10 +34,10 @@ is `net10.0`-only and would drag newer framework assemblies into the game. There
 | Component | Path | Notes |
 |---|---|---|
 | Game host, protocol, queues | `GTABridge/Base/DevConsole*.cs` | Named-pipe server, ring, metrics, state collector, command/panel/artifact registries, builtins, launcher, autotest probe, opt-in eval screener/compiler/runner (`DevConsoleEval.cs`) and remote TLS listener/token/policy/certificate helpers (`DevConsoleRemote.cs`) |
-| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, transports (`PipeDevConsoleTransport`, `TlsTcpTransport` with certificate pinning + auth), client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker (including raw `eval` expression extraction), remote-policy mirror, session archive/export, macros, metric sampler, pipe discovery/listing, artifact/crash scanner and path extractor |
-| Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores, Help, local commands |
-| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion (including opt-in `eval` validation and raw-expression extraction), fake pipe client/reconnect/gaps/mismatch/unknown messages, remote hello/endpoint/fingerprint/policy and TLS pinning/auth loopback, recording/replay, export with artifact links, macros, metric sampler, pipe naming, panels, artifacts/crashes and path extraction |
-| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.6.1.zip` |
+| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, transports (`PipeDevConsoleTransport`, `TlsTcpTransport` with certificate pinning + auth), client with reconnect, bounded history, filters, formatting, Spectre.Console off-screen renderer and ANSI-to-`RichDocument` parser (`Formatting/SpectreRichOutput.cs`), command catalog/parser/tracker with contextual suggestions (including raw `eval` expression extraction), remote-policy mirror, session archive/export, macros, metric sampler, pipe discovery/listing, artifact/crash scanner and path extractor |
+| Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores, Help, local commands; `UiRichView` truecolor span drawing, `MainWindow.Spectre.cs` renderers, live suggestion popup, Spectre CLI `--help`/`--list` |
+| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion (incl. details, context args, macros, plugin ids, opt-in `eval` validation and raw-expression extraction), Spectre capture/ANSI parsing/styles/tables, fake pipe client/reconnect/gaps/mismatch/unknown messages, remote hello/endpoint/fingerprint/policy and TLS pinning/auth loopback, recording/replay, export with artifact links, macros, metric sampler, pipe naming, panels, artifacts/crashes and path extraction |
+| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.7.0.zip` |
 
 ## Environment switches (game side)
 
@@ -80,6 +84,9 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
   temporary HTML (verified and removed) and logs `viewer selftest PASS ...` with
   mode/events/state/panels/artifacts/export/ping/eval (`eval=none` when not offered); since
   0.6.1 it also logs `viewer selftest focus command-input=ok|fail` after selecting Comandos.
+- `--help` and `--list` print Spectre.Console panels/tables (when stdout is a real terminal;
+  redirected output stays plain). `--help` lists all options and local commands, `--list` shows
+  PID/pipe/process columns for live local sessions.
 - Settings: `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json` (`theme`, `unicode`); CLI wins.
 - Macros: `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json` (`version`, `macros` map).
 - Default exports: `%LOCALAPPDATA%\GTABridge\DevConsole\exports\devconsole-<session>-<stamp>.html|txt`.
@@ -95,9 +102,10 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 - Sidebar: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores.
 - Footer: connection/session status (`REC <lines>` while recording), pending mutation
   confirmation, key hints.
-- Dashboard: session/transport (pipe or TLS + remote policy)/replay source, game/player/world/mission state, event counters and
-  24 s activity sparkline (Unicode or ASCII with `--ascii`), last error, plugins, metrics with
-  per-metric sparklines, viewer warnings.
+- Dashboard: rendered with Spectre.Console `Rule`/`Table`/markup and truecolor spans
+  (session/transport including pipe or TLS + remote policy and replay source, game/player/world/
+  mission state, event counters and 24 s activity sparkline (Unicode or ASCII with `--ascii`),
+  last error, plugins table, metrics table with per-metric sparklines, viewer warnings).
 - Eventos: live feed (server ring replay + live logs/domain events), filters by level/plugin/
   text, follow/pause, detail pane with seq/level/source/time/repeat/payload, bounded 10,000
   entry history; `clear` clears only the viewer view.
@@ -113,18 +121,23 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 - Dashboard: when `hello` advertises the `eval` capability, a WARN line states that
   arbitrary C# is enabled (opt-in) and that each eval asks for F8 confirmation.
 - Entidades: read-only inspector via `inspect player|nearest ped|car|object|<kind> <handle>`.
-- Comandos: REPL with history, `Tab` completion from builtins + `state.commands` + macro
-  names, local commands, validation, async results with 5 s timeout (20 s for `eval`),
-  non-modal confirmation on `F8`/`Esc` for mutations (`eval` shows an extra security warning
-  and is refused locally when the host does not advertise the capability), command palette
-  via `Ctrl+K`, quick HTML export via `Ctrl+E`. Since 0.6.1 selecting **Comandos** in the sidebar
+- Comandos: REPL with history (`Up`/`Down`), live suggestion list above the input as you type
+  (command names + summaries, contextual args, macros, plugin ids; up to 6 visible rows), `Tab`
+  applies/cycles the highlighted candidate, `Esc` closes suggestions (a second `Esc` returns to
+  the sidebar), `Enter` submits. Output is a scrollable `UiRichView` rendered by Spectre.Console
+  markup (echoes, errors/warnings/success tones, plugin result lines, `help` tables/panels),
+  with local commands, validation, async results with 5 s timeout (20 s for `eval`), non-modal
+  confirmation on `F8`/`Esc` for mutations (`eval` shows an extra security warning and is
+  refused locally when the host does not advertise the capability), command palette via
+  `Ctrl+K`, quick HTML export via `Ctrl+E`. Since 0.6.1 selecting **Comandos** in the sidebar
   (mouse or keyboard) or pressing Enter/Space on it moves focus to the command input, and the
-  content/section containers are focusable (`CanFocus=true`) so the field accepts typing; `Esc`
-  returns focus to the sidebar.
+  content/section containers are focusable (`CanFocus=true`) so the field accepts typing.
 - Inspector: session/hello/state/selected event, automatic `env` + `hooks` request when live,
   input for read-only commands (`env`, `hooks`, `metrics`, `snapshot [ruta]`); mutations and
   replay commands are rejected.
-- Help overlay: `F1` (includes the opt-in eval warning).
+- Help overlay: `F1`, a scrollable Spectre.Console document with navigation, keys, CLI and
+  command tables (includes the opt-in eval warning); wheel or `Up`/`Down`/`PageUp`/`PageDown`/
+  `Home`/`End` scroll it, `Esc` closes it.
 - Themes: dark (default) and light; all roles set through `ConsoleTheme` schemes.
 - Works from 80x24; tiny/unknown widths are clipped safely by Terminal.Gui, text is fitted to
   the driver's columns and nothing throws on resize.
@@ -392,11 +405,30 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
   fingerprint, policy matrix and host enforcement, `env` token redaction, TLS loopback
   connect/auth/hello/replay/command/policy-rejection/bad-token integration and local-pipe/
   remote slot priority, plus the previous protocol/queue/eval/panel/artifact tests);
-  **24 DevConsole Core tests** green (remote hello parsing, endpoint/fingerprint/policy
+  **27 DevConsole Core tests** green (remote hello parsing, endpoint/fingerprint/policy
   validation, `TlsTcpTransport` pinning/token/authOk/authFail/refused-port retry against a
-  loopback TLS server, plus previous suite); 181 Studio tests green (including 9
+  loopback TLS server, contextual completion details/plugin ids/macros, Spectre capture and
+  ANSI style/color/table parsing, plus previous suite); 181 Studio tests green (including 9
   `DevConsoleLauncherTests`). Release builds `-warnaserror` clean for SDK, viewer and Studio;
   `tools/Generator --check` up to date.
+- **0.7.0 Spectre.Console output and autocomplete (2026-12-17):** `Spectre.Console 0.57.2` is
+  referenced by viewer/Core only (SDK `GTABridge.dll` still `net48/x86` with zero new NuGet
+  packages). `SpectreRichRenderer` captures off-screen ANSI at the content width and
+  `AnsiDocumentParser` decodes SGR truecolor/256-color/styles into `RichDocument`; `UiRichView`
+  draws spans with Terminal.Gui RGB attributes and supports wheel/key scrolling. Dashboard,
+  Help overlay (`F1`), Comandos output and CLI `--help`/`--list` use Spectre tables/rules/
+  markup (verified with replay and visual captures of the Dashboard and Help table rendering;
+  fixed an unescaped `[mutacion]` markup in the command help table). Live selftest against a
+  clean game folder (`GTABRIDGE_CONSOLE_HOST=internal`, `gtabridge-2026-12-17_115127.log`,
+  `hooks: 11 | plugins: 0`, pipe pid 13960) logged `viewer selftest focus command-input=ok` and
+  `viewer selftest PASS sections=9 unicode=False theme=dark mode=live events=8 state=Running
+  panels=0 artifacts=9 export=ok ping=ok eval=none`; archive
+  `devconsole-session-0.7.0-live.ndjson` (74,793 B, 55 lines). Replay selftest also passed
+  (`mode=replay ... events=8 state=Running artifacts=9 export=ok ping=none eval=none`).
+  Comandos suggestions are covered by the new Core test
+  `CompletionItemsIncludeDetailsContextAndPluginIds` (names, `help`/`plugins info`/`inspect`/
+  `log`/`export` args, macros, `@` macros, plugin ids) and the `SpectreOutputTests` pair (ANSI
+  colors/styles/lines, markup/table capture, plain no-ANSI mode).
 - **0.6.1 Comandos focus fix (2026-12-17):** `MainWindow` `_content` and `NewSectionView`
   containers are focusable (Terminal.Gui v2 refuses to focus a subview when a superview cannot
   focus) and `SelectSection(Section.Commands)` calls `SetFocus` on `_commandInput`; the sidebar
@@ -458,9 +490,9 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
   `gtabridge-2026-12-17_085952.log` (artifacts/panel/replay),
   `gtabridge-2026-12-16_234224.log` (panels/`--list`), `gtabridge-2026-12-16_230701.log`
   (record/replay/export), `gtabridge-2026-12-16_222635.log` (autotest commands=14).
-- Packaging: `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, PE x64, `FileVersion
-  0.6.1.0`, self-contained runtimeconfig, SHA-256
-  `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`) and
+- Packaging: `artifacts/GTABridge.DevConsole-0.7.0.zip` (36.4 MB, PE x64, `FileVersion
+  0.7.0.0`, self-contained runtimeconfig, SHA-256
+  `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`) and
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`). Setup copy refreshed
   (0.5.0 removed).

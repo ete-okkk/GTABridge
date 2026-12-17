@@ -12,7 +12,7 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **DevConsole 0.6.1 (2026-12-17): external interactive development terminal implemented and
+- **DevConsole 0.7.0 (2026-12-17): external interactive development terminal implemented and
   verified in game (Phases 1-5 closed; all Phase 6 items done including remote attach).**
   `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
   `GTABridge/Base/DevConsole*.cs` add a bounded lock-guarded ring/metric/command queue, one
@@ -67,9 +67,19 @@ and its methods call the binary's functions.
   Comandos (sidebar mouse/arrows or Enter/Space) sets focus on `_commandInput`; `Esc` returns to
   the sidebar; selftest logs `viewer selftest focus command-input=ok|fail` (live 0.6.1:
   `focus command-input=ok`, `PASS ... ping=ok`, archive `devconsole-session-0.6.1-focus.ndjson`
-  64,702 B; manual typing `ping` + Enter submitted and showed `> ping`). Tests: 432 SDK
-  (26 `DevConsoleTests`) + 24 Core + 181
-  Studio. Evidence 0.6.0 remote attach (loopback `127.0.0.1`, clean game folder `hooks: 11 |
+  64,702 B; manual typing `ping` + Enter submitted and showed `> ping`). 0.7.0 adds
+  **Spectre.Console 0.57.2 rich output** (viewer/Core only; off-screen ANSI parsed into a
+  `RichDocument` and drawn by `UiRichView` in Terminal.Gui: Dashboard/Help/command output as
+  rules, tables, panels and truecolor spans; CLI `--help`/`--list` Spectre tables/panels) and
+  **live autocomplete suggestions** in Comandos (`CommandCatalog.CompleteItems`: command names +
+  summaries, contextual args, macros and plugin ids; suggestion list above the input, `Tab`
+  applies/cycles, `Esc` closes, `Enter` submits). Tests: 432 SDK
+  (26 `DevConsoleTests`) + 27 Core + 181
+  Studio. Evidence 0.7.0: live selftest `gtabridge-2026-12-17_115127.log` (clean folder
+  `hooks: 11 | plugins: 0`, pipe pid 13960; `focus command-input=ok`, `PASS sections=9 ...
+  events=8 state=Running panels=0 artifacts=9 export=ok ping=ok eval=none`), archive
+  `devconsole-session-0.7.0-live.ndjson` (74,793 B / 55 lines); replay selftest PASS; visual
+  captures of Dashboard/Help Spectre tables. Evidence 0.6.0 remote attach (loopback `127.0.0.1`, clean game folder `hooks: 11 |
   plugins: 0`): `gtabridge-2026-12-17_104828.log` (observe, policy rejections tp/snapshot/eval,
   selftest `PASS ... artifacts=0 export=ok ping=ok eval=none`, archive 76,171 B / 61 lines),
   `gtabridge-2026-12-17_105434.log` (control, tp/snapshot ok, eval rejected, selftest `ping=ok
@@ -85,8 +95,8 @@ and its methods call the binary's functions.
   55-line archive), `gtabridge-2026-12-17_085952.log` (0.4.0 artifact probe + panel + replay),
   `gtabridge-2026-12-16_234224.log` (panels/`--list` pid 12804),
   `gtabridge-2026-12-16_230701.log` (record/replay/export), `gtabridge-2026-12-16_222635.log`
-  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.6.1.zip`
-  (35.9 MB, SHA-256 `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`),
+  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.7.0.zip`
+  (36.4 MB, SHA-256 `5ADB3FBA188E8D2FD2A979E3A3AAB4E7B1C4DB080FDD5CE146A3906664B49FB3`),
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
   `docs/devconsole.md`, `docs/devconsole-remote.md` (remote TLS design/contract implemented in
@@ -686,7 +696,7 @@ tools/Generator/          ← generates GTABridge/Generated from tools/Generator
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
 tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
-tools/DevConsole/         ← GTABridge DevConsole 0.6.1: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval, remote TLS attach)
+tools/DevConsole/         ← GTABridge DevConsole 0.7.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval, remote TLS attach)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
