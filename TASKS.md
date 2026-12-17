@@ -22,7 +22,7 @@
   `GTABridge.Designer-<version>` folder. Adds the **DevConsole** button (toolbar + Game tab):
   finds/launches the external viewer for the selected/running game (`--pid` when open) and
   shows a clear install hint when missing (9 `DevConsoleLauncherTests`). 181/181 Studio tests.
-- **DevConsole 0.6.0 implemented and verified in game (2026-12-17): Phases 1-5 and all Phase 6
+- **DevConsole 0.6.1 implemented and verified in game (2026-12-17): Phases 1-5 and all Phase 6
   items done, including remote attach.** External interactive terminal tool: game-side
   host/protocol/queues/commands/panels/artifacts/eval/remote listener in
   `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new NuGet packages), viewer in
@@ -30,7 +30,9 @@
   0.2.0 added recording/replay, export, macros and sparklines; 0.3.0 added plugin panels and
   local multi-instance selection; 0.4.0 added artifact links; 0.5.0 added opt-in single-expression
   C# eval (`GTABRIDGE_DEVCONSOLE_EVAL=1`, confirmed, screened, out-of-process Roslyn compile,
-  game-thread run, not a sandbox) and monotonic queue timeouts. **0.6.0 adds authenticated
+  game-thread run, not a sandbox) and monotonic queue timeouts. **0.6.1** fixes the viewer
+  Comandos keyboard focus (`CanFocus` on content/section containers, selecting Comandos or
+  Enter on the sidebar focuses the input, selftest logs `focus command-input=ok`). **0.6.0 adds authenticated
   remote attach:** opt-in `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>` TCP + TLS 1.2 listener with
   an ephemeral self-signed certificate pinned by SHA-256 (`--fingerprint`), shared token
   (`GTABRIDGE_DEVCONSOLE_TOKEN`/`_TOKEN_FILE`, constant-time compare, no data before `authOk`,
@@ -53,8 +55,8 @@
   without token, viewer selftest `eval=ok`/`ping=ok`, archive 76,830 B / 67 lines with
   capability `eval`, result `["= 100"]` and `TOKEN=<redacted>`). Tests: 432 SDK
   (26 `DevConsoleTests`) + 24 Core + 181 Studio. Deliverables:
-  `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, SHA-256
-  `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`),
+  `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, SHA-256
+  `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`),
   `artifacts/GTABridge.Studio-0.4.2.zip` + `Documents\GTABridge-Setup` copies;
   `docs/devconsole.md`, `docs/devconsole-remote.md`, `tools/DevConsole/README.md`.
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
@@ -166,7 +168,7 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.6.0 is
+**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.6.1 is
 implemented and verified in game on 2026-12-17 (Phases 1-5 and all Phase 6 items: recording/
 replay, export with artifact links, macros, metric sparklines, plugin panels, local
 multi-instance selection, crash/screenshot artifacts, the Studio DevConsole button, opt-in C#
@@ -174,10 +176,12 @@ eval and authenticated remote attach over TLS with host-enforced policy). The ma
 implementation tasks are the wrapper/easy-layer gaps below, in this order; section 5 (P3,
 publication and maintenance) stays open in parallel.
 
-## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.6.0)
+## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.6.1)
 
 > **Status:** **Phases 1-5 and all Phase 6 items implemented and verified in game
-> (2026-12-17), version 0.6.0.** Remote attach across machines shipped in 0.6.0: opt-in TLS
+> (2026-12-17), version 0.6.1.** Remote attach across machines shipped in 0.6.0; 0.6.1 fixes
+the viewer Comandos keyboard focus (focusable containers + input focus on section selection,
+selftest `focus command-input=ok`). opt-in TLS
 > listener, ephemeral certificate pinning, shared token, host-enforced `observe|control|full`
 > policy (design/contract in `docs/devconsole-remote.md`). `eval` is an explicit opt-in,
 > confirmed, single-expression feature documented as not a security sandbox. Local pipe plus
@@ -209,8 +213,8 @@ publication and maintenance) stays open in parallel.
 > `gtabridge-2026-12-17_105434.log` (control), `gtabridge-2026-12-17_105738.log` (full + eval,
 > `Player.Local.Health => = 100`), viewer selftest PASS observe/control `eval=none`, full
 > `eval=ok`, archives `devconsole-session-0.6.0-observe|control|full-eval.ndjson`, 432 SDK tests
-> (26 `DevConsoleTests`) + 24 Core tests, `artifacts/GTABridge.DevConsole-0.6.0.zip` SHA-256
-> `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`; earlier 0.5.0 evidence
+> (26 `DevConsoleTests`) + 24 Core tests, `artifacts/GTABridge.DevConsole-0.6.1.zip` SHA-256
+> `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`; earlier 0.5.0 evidence
 > `gtabridge-2026-12-17_100943.log` (eval enabled opt-in: warning on start, host
 > pipe `GTABridge.DevConsole.2664`, `hooks: 11 | plugins: 0`, `eval started (opt-in C#):
 > Player.Local.Health`, `eval compiled in 289 ms`, `eval ok (compile 289 ms, run 0 ms) ... => =
@@ -224,8 +228,8 @@ publication and maintenance) stays open in parallel.
 > `logs/devconsole-selftest.txt`), 432 SDK tests (26 `DevConsoleTests`) + 24 Core tests + 181
 > Studio tests green, Release `-warnaserror` green for SDK, viewer and Studio,
 > `tools/Generator --check` up to date, deliverables
-> `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, SHA-256
-> `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`) and
+> `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, SHA-256
+> `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`) and
 > `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
 > `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
@@ -550,7 +554,7 @@ Deliverables:
 **Acceptance:** all tests/builds `-warnaserror` green; zip deployable on a clean machine without
 the repo; docs exact; in-game evidence for each mode; fallback verified; deliverables refreshed.
 
-#### Phase 6 - Optional backlog after the core is closed (0.6.0 done 2026-12-17)
+#### Phase 6 - Optional backlog after the core is closed (0.6.0/0.6.1 done 2026-12-17)
 
 - [x] Record/replay sessions: `--record <archive>` (raw NDJSON wire transcript) and offline
       `--replay <archive>` read-only viewer mode with warnings for malformed lines.

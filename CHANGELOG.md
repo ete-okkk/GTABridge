@@ -7,6 +7,21 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.6.1 (Comandos keyboard focus fix, 2026-12-17).**
+  Viewer-only fix (no host/protocol changes): Terminal.Gui v2 does not focus a subview when a
+  superview has `CanFocus=false`, so the command `TextField` in **Comandos** could never receive
+  keyboard focus (typing did nothing unless commands were sent programmatically). `_content` and
+  all section views created by `NewSectionView` are now focusable; `SelectSection(Section.Commands)`
+  calls `SetFocus()` on `_commandInput`, and pressing Enter/Space on the sidebar Comandos entry
+  calls `ShowCommandsInput()`; `Esc` still returns focus to the sidebar. `--selftest` now logs
+  `viewer selftest focus command-input=ok|fail` after selecting Comandos. Tests: 24 Core green,
+  viewer Release `-warnaserror` clean (SDK 432 and Studio 181 unchanged). Evidence:
+  `viewer selftest focus command-input=ok` + `viewer selftest PASS sections=9 ... events=8
+  state=Running panels=0 artifacts=9 export=ok ping=ok eval=none` with the 0.6.1 build
+  (`gtabridge-2026-12-17_111435.log`, archive `devconsole-session-0.6.1-focus.ndjson` 64,702 B);
+  manual UI check typed `ping` + Enter and showed/submitted `> ping`. Deliverable:
+  `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, SHA-256
+  `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`) refreshed in `Documents\GTABridge-Setup` (0.6.0 removed).
 - **GTABridge DevConsole 0.6.0 (authenticated remote attach, 2026-12-17).**
   SDK: opt-in `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>` starts a TCP + TLS 1.2 listener in a
   background thread (`DevConsoleRemote.cs`, net48/x86 BCL only) with a per-start ephemeral

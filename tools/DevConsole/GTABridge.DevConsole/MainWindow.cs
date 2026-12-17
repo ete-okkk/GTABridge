@@ -53,6 +53,7 @@ namespace GTABridge.DevConsole
         private string _selfTestError;
         private string _selfTestPing;
         private string _selfTestEval;
+        private string _selfTestFocus;
         private bool _selfTestEvalRequested;
         private readonly Stopwatch _selfTestEvalWatch = Stopwatch.StartNew();
 
@@ -145,6 +146,13 @@ namespace GTABridge.DevConsole
                 {
                     key.Handled = true;
                     RequestStop();
+                    return;
+                }
+                if ((key.KeyCode == KeyCode.Enter || key.KeyCode == KeyCode.Space) &&
+                    _currentSection == Section.Commands)
+                {
+                    key.Handled = true;
+                    ShowCommandsInput();
                 }
             };
             Add(_sidebar);
@@ -154,7 +162,8 @@ namespace GTABridge.DevConsole
                 X = Pos.Absolute(22),
                 Y = Pos.Absolute(1),
                 Width = Dim.Fill(),
-                Height = Dim.Fill(Dim.Absolute(2))
+                Height = Dim.Fill(Dim.Absolute(2)),
+                CanFocus = true
             };
             _content.SetScheme(_theme.PanelScheme);
             Add(_content);
@@ -378,6 +387,10 @@ namespace GTABridge.DevConsole
                     break;
                 case Section.Commands:
                     RefreshCommandsOutput();
+                    // Selecting Comandos from the sidebar (mouse or arrows) must put the cursor
+                    // in the command field so typing works immediately; Esc returns to the sidebar.
+                    if (_commandInput != null && _commandsView.Visible)
+                        _commandInput.SetFocus();
                     break;
                 case Section.Inspector:
                     if (requestInspector)
@@ -669,6 +682,7 @@ namespace GTABridge.DevConsole
                     break;
                 case 6:
                     SelectSection(Section.Commands, true);
+                    _selfTestFocus = (_commandInput != null && _commandInput.HasFocus) ? "ok" : "fail";
                     SubmitCommandLine("ping");
                     if (_selfTest && !_model.IsReplay && _model.EvalEnabled &&
                         _model.State != null &&
@@ -716,6 +730,8 @@ namespace GTABridge.DevConsole
                     }
                     break;
                 default:
+                    if (!string.IsNullOrEmpty(_selfTestFocus))
+                        ViewerLog.Write("viewer selftest focus command-input=" + _selfTestFocus);
                     ViewerLog.Write("viewer selftest " + (string.IsNullOrEmpty(_selfTestError) ? "PASS" : "FAIL " + _selfTestError) +
                         " sections=" + _selfTestSections + " unicode=" + _unicode + " theme=" + _theme.Name +
                         " mode=" + (_model.IsReplay ? "replay" : "live") +

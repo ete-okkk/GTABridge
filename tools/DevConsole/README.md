@@ -1,11 +1,14 @@
-# GTABridge DevConsole 0.6.0
+# GTABridge DevConsole 0.6.1
 
 External interactive development terminal for a running **GTABridge** session on
 **GTA Vice City 1.0 EN**. It connects to the game through a local named pipe (or, since
 0.6.0, over an authenticated remote TLS transport) and shows live logs, game state, plugins,
 metrics, entity inspection and a command REPL. It is a separate process (`net10.0 x64`,
 self-contained in the zip, Terminal.Gui 2.6.0), so `gta-vc.exe` keeps its `net48/x86` runtime
-with no new dependencies.
+with no new dependencies. 0.6.1 fixes keyboard input in **Comandos**: selecting the section
+(sidebar click/arrows, or Enter/Space on it) moves focus to the command field, and the
+content/section containers are focusable as Terminal.Gui v2 requires; `Esc` returns to the
+sidebar. `--selftest` logs `viewer selftest focus command-input=ok|fail` (0.6.1).
 
 ## Remote attach (0.6.0)
 
@@ -94,7 +97,7 @@ Options: `--pipe <name>`, `--pid <pid>`, `--list`, `--connect <host:port>`, `--f
 `--record <archivo>`, `--replay <archivo>`,
 `--theme dark|light`, `--ascii`, `--unicode`, `--selftest` (cycles every section, sends
 `ping`, runs a confirmed eval when the host offers the opt-in `eval` capability, exports to a
-temporary HTML and exits), `--help`, `--version`. Theme and Unicode preference are saved in
+temporary HTML and exits; logs `focus command-input=ok|fail` in 0.6.1), `--help`, `--version`. Theme and Unicode preference are saved in
 `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json`; CLI flags win. Macros live in
 `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json`, default exports in
 `%LOCALAPPDATA%\GTABridge\DevConsole\exports\`, and viewer diagnostics in `viewer.log`.

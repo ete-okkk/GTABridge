@@ -1,6 +1,6 @@
 # GTABridge DevConsole - remote attach design
 
-Status: **implemented in DevConsole 0.6.0 and verified in game (2026-12-17)**. This document
+Status: **implemented in DevConsole 0.6.0 and verified in game (2026-12-17); 0.6.1 only fixes the viewer Comandos keyboard focus (no protocol or host changes)**. This document
 started as the design for the last Phase 6 backlog item, "Remote/Attach across machines
 (needs authenticated transport design)", and is kept as the contract; §11 records the
 implementation files, tests and in-game evidence. The local named pipe and
@@ -434,10 +434,11 @@ Implemented as designed, with these concrete choices:
     error contains `fingerprint mismatch`). All in-game runs used loopback on one machine;
     **a two-machine LAN/VPN transfer was not physically exercised** (the same TCP/TLS/auth
     stack is used, but firewall/LAN routing is untested).
-- Deliverable: `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, `FileVersion 0.6.0.0`,
-  SHA-256 `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`, re-packed with
-  the updated README after the in-game evidence run; the executable/Core code is the same)
-  copied to `Documents\GTABridge-Setup` with 0.5.0 removed.
+- Current deliverable: `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, `FileVersion
+ 0.6.1.0`, SHA-256 `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`), copied to `Documents\GTABridge-Setup`
+ with 0.6.0 removed. The 0.6.0 remote evidence above was collected with the 0.6.0 zip (same
+ host/protocol code; 0.6.1 is the viewer Comandos focus fix: focusable `_content`/section
+ views, selecting Comandos focuses the input, selftest `focus command-input=ok`).
 
 ## 12. Alternatives rejected
 

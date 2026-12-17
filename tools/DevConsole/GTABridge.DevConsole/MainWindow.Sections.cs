@@ -104,7 +104,9 @@ namespace GTABridge.DevConsole
                 X = Pos.Absolute(0),
                 Y = Pos.Absolute(0),
                 Width = Dim.Fill(),
-                Height = Dim.Fill()
+                Height = Dim.Fill(),
+                // Terminal.Gui v2 only focuses a subview when every superview can focus too.
+                CanFocus = true
             };
             view.SetScheme(theme.PanelScheme);
             return view;

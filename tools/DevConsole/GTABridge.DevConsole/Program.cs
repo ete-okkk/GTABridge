@@ -66,7 +66,7 @@ namespace GTABridge.DevConsole
 
     internal static class Program
     {
-        private const string ViewerVersion = "0.6.0";
+        private const string ViewerVersion = "0.6.1";
         public const string TokenEnvironmentVariable = "GTABRIDGE_DEVCONSOLE_TOKEN";
 
         private static int Main(string[] args)

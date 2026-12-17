@@ -12,7 +12,7 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **DevConsole 0.6.0 (2026-12-17): external interactive development terminal implemented and
+- **DevConsole 0.6.1 (2026-12-17): external interactive development terminal implemented and
   verified in game (Phases 1-5 closed; all Phase 6 items done including remote attach).**
   `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
   `GTABridge/Base/DevConsole*.cs` add a bounded lock-guarded ring/metric/command queue, one
@@ -62,7 +62,13 @@ and its methods call the binary's functions.
   `--connect`/`--token`/`--fingerprint`/`--generate-token`, TLS transport consumes auth lines
   privately (never in recordings/exports), `REMOTE <POLICY>` badge, local command refusals,
   remote artifacts not scanned against local `logDir` and `open`/`Ctrl+O` refused, tokens
-  redacted in `env`/logs/archives. Tests: 432 SDK (26 `DevConsoleTests`) + 24 Core + 181
+  redacted in `env`/logs/archives. 0.6.1 fixes keyboard input in **Comandos**: Terminal.Gui v2
+  requires focusable superviews (`_content` + section views `CanFocus=true`) and selecting
+  Comandos (sidebar mouse/arrows or Enter/Space) sets focus on `_commandInput`; `Esc` returns to
+  the sidebar; selftest logs `viewer selftest focus command-input=ok|fail` (live 0.6.1:
+  `focus command-input=ok`, `PASS ... ping=ok`, archive `devconsole-session-0.6.1-focus.ndjson`
+  64,702 B; manual typing `ping` + Enter submitted and showed `> ping`). Tests: 432 SDK
+  (26 `DevConsoleTests`) + 24 Core + 181
   Studio. Evidence 0.6.0 remote attach (loopback `127.0.0.1`, clean game folder `hooks: 11 |
   plugins: 0`): `gtabridge-2026-12-17_104828.log` (observe, policy rejections tp/snapshot/eval,
   selftest `PASS ... artifacts=0 export=ok ping=ok eval=none`, archive 76,171 B / 61 lines),
@@ -79,8 +85,8 @@ and its methods call the binary's functions.
   55-line archive), `gtabridge-2026-12-17_085952.log` (0.4.0 artifact probe + panel + replay),
   `gtabridge-2026-12-16_234224.log` (panels/`--list` pid 12804),
   `gtabridge-2026-12-16_230701.log` (record/replay/export), `gtabridge-2026-12-16_222635.log`
-  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.6.0.zip`
-  (35.9 MB, SHA-256 `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`),
+  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.6.1.zip`
+  (35.9 MB, SHA-256 `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`),
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
   `docs/devconsole.md`, `docs/devconsole-remote.md` (remote TLS design/contract implemented in
@@ -879,7 +885,7 @@ in the answer (like the other deliverables).
 | Project plan: what is done and what is next (phases 1–5 and closure criteria) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, architecture, flows and closure criteria | [`docs/studio.md`](docs/studio.md) |
 | GTABridge DevConsole: external development terminal, host contract, eval and UI | [`docs/devconsole.md`](docs/devconsole.md) |
-| GTABridge DevConsole remote attach: authenticated TLS design and 0.6.0 implementation | [`docs/devconsole-remote.md`](docs/devconsole-remote.md) |
+| GTABridge DevConsole remote attach: authenticated TLS design and 0.6.x implementation | [`docs/devconsole-remote.md`](docs/devconsole-remote.md) |
 | GTABridge Designer: usage, save/preview and packaging | [`tools/Designer/README.md`](tools/Designer/README.md) |
 | Single backlog: current state, prioritized missing work, decisions and identity/license | [`TASKS.md`](TASKS.md) |
 | In-game tests for `mimenu`: base class, registration, queue, persistence and rules | [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md) |

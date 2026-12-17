@@ -12,7 +12,7 @@ namespace GTABridge.DevConsole
 {
     public sealed partial class MainWindow
     {
-        private const string ViewerVersion = "0.6.0";
+        private const string ViewerVersion = "0.6.1";
 
         private readonly CommandMacroStore _macros = CommandMacroStore.LoadDefault();
         private int _macroDepth;

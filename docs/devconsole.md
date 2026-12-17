@@ -1,13 +1,15 @@
 ﻿# GTABridge DevConsole
 
-**Version 0.6.0 (2026-12-17).** An external, interactive development terminal for a running
+**Version 0.6.1 (2026-12-17).** An external, interactive development terminal for a running
 GTABridge session on GTA Vice City 1.0 EN. It is not a log tail: it observes live state,
 inspects entities, records/replays sessions, exports timelines with artifact links, shows
 read-only panels contributed by plugins and crash/screenshot artifacts, executes validated
 commands on the game thread, offers an explicit **opt-in** single-expression C# `eval`
 (disabled by default, arbitrary code with game privileges), and since 0.6.0 can attach across
 machines over an authenticated TLS transport (opt-in listener, ephemeral pinned certificate,
-shared token and a host-enforced command policy). The game never depends on it.
+shared token and a host-enforced command policy); 0.6.1 fixes keyboard input in **Comandos**
+(selecting the section focuses the command field; Terminal.Gui v2 required focusable containers).
+The game never depends on it.
 
 ## Why external
 
@@ -31,7 +33,7 @@ is `net10.0`-only and would drag newer framework assemblies into the game. There
 | Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, transports (`PipeDevConsoleTransport`, `TlsTcpTransport` with certificate pinning + auth), client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker (including raw `eval` expression extraction), remote-policy mirror, session archive/export, macros, metric sampler, pipe discovery/listing, artifact/crash scanner and path extractor |
 | Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores, Help, local commands |
 | Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion (including opt-in `eval` validation and raw-expression extraction), fake pipe client/reconnect/gaps/mismatch/unknown messages, remote hello/endpoint/fingerprint/policy and TLS pinning/auth loopback, recording/replay, export with artifact links, macros, metric sampler, pipe naming, panels, artifacts/crashes and path extraction |
-| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.6.0.zip` |
+| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.6.1.zip` |
 
 ## Environment switches (game side)
 
@@ -76,7 +78,8 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
   eval when the connected host advertises the opt-in `eval` capability and the game is
   `Running` (waiting up to 20 s for the compile/execution result), exports the timeline to a
   temporary HTML (verified and removed) and logs `viewer selftest PASS ...` with
-  mode/events/state/panels/artifacts/export/ping/eval (`eval=none` when not offered).
+  mode/events/state/panels/artifacts/export/ping/eval (`eval=none` when not offered); since
+  0.6.1 it also logs `viewer selftest focus command-input=ok|fail` after selecting Comandos.
 - Settings: `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json` (`theme`, `unicode`); CLI wins.
 - Macros: `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json` (`version`, `macros` map).
 - Default exports: `%LOCALAPPDATA%\GTABridge\DevConsole\exports\devconsole-<session>-<stamp>.html|txt`.
@@ -114,7 +117,10 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
   names, local commands, validation, async results with 5 s timeout (20 s for `eval`),
   non-modal confirmation on `F8`/`Esc` for mutations (`eval` shows an extra security warning
   and is refused locally when the host does not advertise the capability), command palette
-  via `Ctrl+K`, quick HTML export via `Ctrl+E`.
+  via `Ctrl+K`, quick HTML export via `Ctrl+E`. Since 0.6.1 selecting **Comandos** in the sidebar
+  (mouse or keyboard) or pressing Enter/Space on it moves focus to the command input, and the
+  content/section containers are focusable (`CanFocus=true`) so the field accepts typing; `Esc`
+  returns focus to the sidebar.
 - Inspector: session/hello/state/selected event, automatic `env` + `hooks` request when live,
   input for read-only commands (`env`, `hooks`, `metrics`, `snapshot [ruta]`); mutations and
   replay commands are rejected.
@@ -391,6 +397,19 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
   loopback TLS server, plus previous suite); 181 Studio tests green (including 9
   `DevConsoleLauncherTests`). Release builds `-warnaserror` clean for SDK, viewer and Studio;
   `tools/Generator --check` up to date.
+- **0.6.1 Comandos focus fix (2026-12-17):** `MainWindow` `_content` and `NewSectionView`
+  containers are focusable (Terminal.Gui v2 refuses to focus a subview when a superview cannot
+  focus) and `SelectSection(Section.Commands)` calls `SetFocus` on `_commandInput`; the sidebar
+  Enter/Space on Comandos calls `ShowCommandsInput`. Live selftest with the 0.6.1 build
+  (`GTABRIDGE_CONSOLE_HOST=internal`, `gtabridge-2026-12-17_111435.log`, pipe pid 10692) logged
+  `viewer selftest focus command-input=ok` and `viewer selftest PASS sections=9 ... events=8
+  state=Running panels=0 artifacts=9 export=ok ping=ok eval=none`, archive
+  `devconsole-session-0.6.1-focus.ndjson` (64,702 B). A manual UI check moved from Dashboard to
+  Comandos with the keyboard and typed `ping` + Enter: the screen showed `> ping` and submitted
+  it (that separate viewer was intentionally opened without the game, so the submitted command
+  reported `not connected`; input capture and focus are what the check verified, while the
+  connected selftest above answered `ping=ok`). Core tests 24 green; viewer Release
+  `-warnaserror` clean.
 - In-game **remote attach 0.6.0** (clean game folder `hooks: 11 | plugins: 0`, final
   `GTABridge.dll` and 0.6.0 zip, loopback `127.0.0.1`, token generated for this run):
   - **observe** (`GTABRIDGE_CONSOLE_HOST=internal`, `GTABRIDGE_DEVCONSOLE_LISTEN=127.0.0.1:47123`,
@@ -439,9 +458,9 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
   `gtabridge-2026-12-17_085952.log` (artifacts/panel/replay),
   `gtabridge-2026-12-16_234224.log` (panels/`--list`), `gtabridge-2026-12-16_230701.log`
   (record/replay/export), `gtabridge-2026-12-16_222635.log` (autotest commands=14).
-- Packaging: `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, PE x64, `FileVersion
-  0.6.0.0`, self-contained runtimeconfig, SHA-256
-  `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`) and
+- Packaging: `artifacts/GTABridge.DevConsole-0.6.1.zip` (35.9 MB, PE x64, `FileVersion
+  0.6.1.0`, self-contained runtimeconfig, SHA-256
+  `BB5DF137201D969AB90DB5EBC5C2C6B9407B4F68618AB62D1D37E7E6DFE9A07E`) and
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`). Setup copy refreshed
   (0.5.0 removed).
