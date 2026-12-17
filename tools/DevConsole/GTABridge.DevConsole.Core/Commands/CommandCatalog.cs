@@ -1,0 +1,440 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace GTABridge.DevConsole.Core.Commands
+{
+    public sealed class CommandSpec
+    {
+        public string Name { get; set; }
+        public string Usage { get; set; }
+        public string Summary { get; set; }
+        public bool Mutation { get; set; }
+        public bool LocalOnly { get; set; }
+        public int MinArgs { get; set; }
+        public int MaxArgs { get; set; } = int.MaxValue;
+    }
+
+    public sealed class ParsedCommand
+    {
+        public string Name { get; set; } = string.Empty;
+        public string[] Args { get; set; } = Array.Empty<string>();
+        public string Raw { get; set; } = string.Empty;
+        public bool IsEmpty => string.IsNullOrEmpty(Name);
+    }
+
+    public static class CommandLineParser
+    {
+        public const int MaxArgs = 64;
+        public const int MaxArgLength = 4096;
+        public const int MaxLineLength = 8192;
+
+        public static bool TryParse(string line, out ParsedCommand command, out string error)
+        {
+            command = new ParsedCommand { Raw = line ?? string.Empty };
+            error = null;
+
+            if (string.IsNullOrWhiteSpace(line))
+                return true;
+            if (line.Length > MaxLineLength)
+            {
+                error = "line too long (max " + MaxLineLength + " characters)";
+                return false;
+            }
+
+            var tokens = new List<string>();
+            var current = new StringBuilder();
+            bool inToken = false;
+            char quote = '\0';
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (quote != '\0')
+                {
+                    if (c == quote)
+                    {
+                        quote = '\0';
+                        continue;
+                    }
+                    if (c == '\\' && quote == '"' && i + 1 < line.Length)
+                    {
+                        char next = line[i + 1];
+                        if (next == '"' || next == '\\')
+                        {
+                            current.Append(next);
+                            i++;
+                            continue;
+                        }
+                    }
+                    current.Append(c);
+                    inToken = true;
+                    continue;
+                }
+
+                if (char.IsWhiteSpace(c))
+                {
+                    if (inToken)
+                    {
+                        tokens.Add(current.ToString());
+                        current.Clear();
+                        inToken = false;
+                    }
+                    continue;
+                }
+
+                if (c == '"' || c == '\'')
+                {
+                    quote = c;
+                    inToken = true;
+                    continue;
+                }
+
+                current.Append(c);
+                inToken = true;
+            }
+
+            if (quote != '\0')
+            {
+                error = "unterminated quote";
+                return false;
+            }
+            if (inToken)
+                tokens.Add(current.ToString());
+
+            if (tokens.Count == 0)
+                return true;
+
+            if (tokens.Count - 1 > MaxArgs)
+            {
+                error = "too many arguments (max " + MaxArgs + ")";
+                return false;
+            }
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i].Length > MaxArgLength)
+                {
+                    error = "argument is too long (max " + MaxArgLength + " characters)";
+                    return false;
+                }
+            }
+
+            command.Name = tokens[0].ToLowerInvariant();
+            if (tokens.Count > 1)
+            {
+                command.Args = new string[tokens.Count - 1];
+                for (int i = 1; i < tokens.Count; i++)
+                    command.Args[i - 1] = tokens[i];
+            }
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Built-in command catalog for help, validation and autocomplete. The authoritative
+    /// execution always happens in the game thread via the SDK command registry; plugin
+    /// commands are accepted without a local spec.
+    /// </summary>
+    public static class CommandCatalog
+    {
+        private static readonly CommandSpec[] Builtins =
+        {
+            new CommandSpec { Name = "help", Usage = "help [comando]", MinArgs = 0, MaxArgs = 1,
+                Summary = "Muestra la ayuda general o de un comando" },
+            new CommandSpec { Name = "ping", Usage = "ping", MinArgs = 0, MaxArgs = 0,
+                Summary = "Comprueba que el hilo del juego responde" },
+            new CommandSpec { Name = "plugins", Usage = "plugins [info <id>]", MinArgs = 0, MaxArgs = 2,
+                Summary = "Lista los plugins cargados o muestra el detalle de uno" },
+            new CommandSpec { Name = "player", Usage = "player", MinArgs = 0, MaxArgs = 0,
+                Summary = "Muestra el estado del jugador" },
+            new CommandSpec { Name = "inspect", Usage = "inspect player | nearest <ped|car|object> | <ped|car|object> <handle>",
+                MinArgs = 1, MaxArgs = 2, Summary = "Inspecciona el jugador o una entidad" },
+            new CommandSpec { Name = "tp", Usage = "tp <x> <y> <z>", MinArgs = 3, MaxArgs = 3,
+                Mutation = true, Summary = "Teleporta al jugador (requiere confirmacion)" },
+            new CommandSpec { Name = "spawn", Usage = "spawn <modelo> [x y z]", MinArgs = 1, MaxArgs = 4,
+                Mutation = true, Summary = "Crea un vehiculo (requiere confirmacion)" },
+            new CommandSpec { Name = "hooks", Usage = "hooks", MinArgs = 0, MaxArgs = 0,
+                Summary = "Lista los hooks instalados y su estado" },
+            new CommandSpec { Name = "env", Usage = "env", MinArgs = 0, MaxArgs = 0,
+                Summary = "Muestra version, rutas, switches y sesion" },
+            new CommandSpec { Name = "log", Usage = "log tail [n]", MinArgs = 1, MaxArgs = 2,
+                Summary = "Lee las ultimas n lineas del log de archivo" },
+            new CommandSpec { Name = "metrics", Usage = "metrics", MinArgs = 0, MaxArgs = 0,
+                Summary = "Lista las metricas publicadas por el SDK y los plugins" },
+            new CommandSpec { Name = "snapshot", Usage = "snapshot [ruta]", MinArgs = 0, MaxArgs = 1,
+                Summary = "Exporta el estado y el historial de la sesion" },
+            new CommandSpec { Name = "clear", Usage = "clear", MinArgs = 0, MaxArgs = 0,
+                LocalOnly = true, Summary = "Limpia la vista de eventos (no borra el log del juego)" }
+        };
+
+        private static readonly Dictionary<string, CommandSpec> ByName = BuildMap();
+
+        private static Dictionary<string, CommandSpec> BuildMap()
+        {
+            var map = new Dictionary<string, CommandSpec>(StringComparer.OrdinalIgnoreCase);
+            foreach (CommandSpec spec in Builtins)
+                map[spec.Name] = spec;
+            return map;
+        }
+
+        public static IReadOnlyList<CommandSpec> All => Builtins;
+
+        public static CommandSpec Find(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return null;
+            CommandSpec spec;
+            return ByName.TryGetValue(name, out spec) ? spec : null;
+        }
+
+        public static bool IsMutation(string name)
+        {
+            CommandSpec spec = Find(name);
+            return spec != null && spec.Mutation;
+        }
+
+        public static bool TryValidate(ParsedCommand command, out string error)
+        {
+            error = null;
+            if (command == null || command.IsEmpty)
+            {
+                error = "empty command";
+                return false;
+            }
+
+            CommandSpec spec = Find(command.Name);
+            if (spec == null)
+                return true; // plugin command: the server resolves it
+
+            int count = command.Args == null ? 0 : command.Args.Length;
+            if (count < spec.MinArgs || count > spec.MaxArgs)
+            {
+                error = "usage: " + spec.Usage;
+                return false;
+            }
+
+            // Numeric arguments of built-ins that clearly require numbers are validated
+            // locally so a typo never reaches the game thread.
+            if (string.Equals(command.Name, "tp", StringComparison.OrdinalIgnoreCase))
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    if (!double.TryParse(command.Args[i], NumberStyles.Float,
+                        CultureInfo.InvariantCulture, out _))
+                    {
+                        error = "tp expects three numbers: tp <x> <y> <z>";
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        public static string FormatHelp(string commandName = null)
+        {
+            if (!string.IsNullOrEmpty(commandName))
+            {
+                CommandSpec spec = Find(commandName);
+                if (spec == null)
+                    return "No hay ayuda local para '" + commandName + "' (puede ser un comando de plugin).";
+                return spec.Usage + Environment.NewLine + "  " + spec.Summary +
+                    (spec.Mutation ? Environment.NewLine + "  Cambia el estado del juego: pide confirmacion." : string.Empty);
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Comandos integrados:");
+            foreach (CommandSpec spec in Builtins)
+            {
+                sb.Append("  ").Append(spec.Usage.PadRight(52));
+                sb.Append(spec.Summary);
+                if (spec.Mutation)
+                    sb.Append(" [mutacion]");
+                sb.AppendLine();
+            }
+            sb.AppendLine();
+            sb.AppendLine("Comandos de plugins: registrados con DevConsole.RegisterCommand(scope, name, ...) y");
+            sb.AppendLine("visibles al escribir su nombre (por ejemplo mymod.status). Tab completa.");
+            sb.AppendLine("Teclas: F1 ayuda  F2 seguir  F3 errores  Ctrl+K comandos  / buscar  Q salir");
+            return sb.ToString().TrimEnd();
+        }
+
+        public static string[] GetCommandNames(IEnumerable<string> extraCommands = null)
+        {
+            var names = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (CommandSpec spec in Builtins)
+            {
+                if (seen.Add(spec.Name))
+                    names.Add(spec.Name);
+            }
+            if (extraCommands != null)
+            {
+                foreach (string extra in extraCommands)
+                {
+                    if (!string.IsNullOrWhiteSpace(extra) && seen.Add(extra.Trim()))
+                        names.Add(extra.Trim());
+                }
+            }
+            names.Sort(StringComparer.OrdinalIgnoreCase);
+            return names.ToArray();
+        }
+
+        /// <summary>
+        /// Returns completion candidates for the current input: command names for the first
+        /// token, argument hints (from the built-in usage) for later tokens.
+        /// </summary>
+        public static string[] Complete(string input, IEnumerable<string> extraCommands = null)
+        {
+            input = input ?? string.Empty;
+            bool endsWithSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
+            string[] tokens = input.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            var names = GetCommandNames(extraCommands);
+
+            if (tokens.Length == 0 || (tokens.Length == 1 && !endsWithSpace))
+            {
+                string prefix = tokens.Length == 0 ? string.Empty : tokens[0];
+                var matches = new List<string>();
+                foreach (string name in names)
+                {
+                    if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        matches.Add(name);
+                }
+                return matches.ToArray();
+            }
+
+            string command = tokens[0].ToLowerInvariant();
+            CommandSpec spec = Find(command);
+            if (spec == null)
+                return Array.Empty<string>();
+
+            if (command == "plugins" && (tokens.Length == 1 || (tokens.Length == 2 && !endsWithSpace)))
+            {
+                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
+                if ("info".StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    return new[] { "info" };
+                return Array.Empty<string>();
+            }
+            if (command == "inspect")
+            {
+                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
+                var choices = new List<string> { "player", "nearest", "ped", "car", "object" };
+                var matches = new List<string>();
+                foreach (string choice in choices)
+                {
+                    if (choice.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        matches.Add(choice);
+                }
+                return matches.ToArray();
+            }
+            if (command == "log" && (tokens.Length == 1 || (tokens.Length == 2 && !endsWithSpace)))
+            {
+                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
+                return "tail".StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    ? new[] { "tail" }
+                    : Array.Empty<string>();
+            }
+            return Array.Empty<string>();
+        }
+
+        /// <summary>Applies the first/next completion candidate to an input line.</summary>
+        public static string ApplyCompletion(string input, IEnumerable<string> extraCommands,
+            int cycleIndex = 0)
+        {
+            input = input ?? string.Empty;
+            string[] matches = Complete(input, extraCommands);
+            if (matches.Length == 0)
+                return input;
+
+            if (cycleIndex < 0 || cycleIndex >= matches.Length)
+                cycleIndex = 0;
+
+            bool endsWithSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
+            int lastTokenStart = input.Length;
+            if (!endsWithSpace)
+            {
+                while (lastTokenStart > 0 && !char.IsWhiteSpace(input[lastTokenStart - 1]))
+                    lastTokenStart--;
+            }
+            string prefix = input.Substring(0, lastTokenStart);
+            string replacement = matches[cycleIndex];
+            return prefix + replacement + (matches.Length == 1 ? " " : string.Empty);
+        }
+    }
+
+    /// <summary>Tracks sent commands for timeout and result matching in the UI.</summary>
+    public sealed class CommandTracker
+    {
+        public sealed class Pending
+        {
+            public string Id { get; set; }
+            public string Name { get; set; }
+            public DateTimeOffset SentAt { get; set; }
+            public TimeSpan Timeout { get; set; }
+            public string Tag { get; set; }
+        }
+
+        private readonly object _sync = new object();
+        private readonly Dictionary<string, Pending> _pending = new Dictionary<string, Pending>(StringComparer.Ordinal);
+
+        public int Count { get { lock (_sync) return _pending.Count; } }
+
+        public void Begin(string id, string name, TimeSpan timeout, string tag = null)
+        {
+            lock (_sync)
+            {
+                _pending[id] = new Pending
+                {
+                    Id = id,
+                    Name = name,
+                    SentAt = DateTimeOffset.UtcNow,
+                    Timeout = timeout,
+                    Tag = tag
+                };
+            }
+        }
+
+        public bool Complete(string id, out Pending pending)
+        {
+            lock (_sync)
+            {
+                if (!_pending.TryGetValue(id, out pending))
+                    return false;
+                _pending.Remove(id);
+                return true;
+            }
+        }
+
+        public Pending[] TakeTimedOut(DateTimeOffset now)
+        {
+            lock (_sync)
+            {
+                List<Pending> expired = null;
+                foreach (Pending item in _pending.Values)
+                {
+                    if (now - item.SentAt <= item.Timeout)
+                        continue;
+                    if (expired == null)
+                        expired = new List<Pending>();
+                    expired.Add(item);
+                }
+                if (expired == null)
+                    return Array.Empty<Pending>();
+                foreach (Pending item in expired)
+                    _pending.Remove(item.Id);
+                return expired.ToArray();
+            }
+        }
+
+        public Pending[] Clear()
+        {
+            lock (_sync)
+            {
+                var all = new Pending[_pending.Count];
+                _pending.Values.CopyTo(all, 0);
+                _pending.Clear();
+                return all;
+            }
+        }
+    }
+}

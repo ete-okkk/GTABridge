@@ -167,3 +167,44 @@ jobs:
           name: nuget
           path: artifacts/*.nupkg
           if-no-files-found: error
+
+  devconsole:
+    runs-on: windows-latest
+
+    # External DevConsole: net10.0 x64 with Terminal.Gui 2.6.0. It is a separate tool
+    # outside GTABridge.Managed.slnf and never referenced by the net48/x86 SDK runtime.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build DevConsole Core and viewer
+        run: |
+          dotnet build tools\DevConsole\GTABridge.DevConsole.Core\GTABridge.DevConsole.Core.csproj -c Release --nologo -warnaserror
+          dotnet build tools\DevConsole\GTABridge.DevConsole\GTABridge.DevConsole.csproj -c Release --nologo -warnaserror
+
+      - name: Test DevConsole Core
+        run: dotnet test tools\DevConsole\GTABridge.DevConsole.Tests\GTABridge.DevConsole.Tests.csproj -c Release --nologo --logger "trx;LogFileName=devconsole-tests.trx"
+
+      - name: Pack DevConsole
+        shell: pwsh
+        run: .\pack-console.ps1
+
+      - name: Upload DevConsole
+        uses: actions/upload-artifact@v7
+        with:
+          name: devconsole
+          path: artifacts/GTABridge.DevConsole-*.zip
+          if-no-files-found: error
+
+      - name: Upload DevConsole test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: devconsole-test-results
+          path: tools/DevConsole/GTABridge.DevConsole.Tests/TestResults/**/*.trx
+          if-no-files-found: ignore

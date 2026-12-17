@@ -1,0 +1,621 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using GTABridge.DevConsole.Core.Client;
+using GTABridge.DevConsole.Core.Commands;
+using GTABridge.DevConsole.Core.Formatting;
+using GTABridge.DevConsole.Core.Protocol;
+using GTABridge.DevConsole.Core.Session;
+using Terminal.Gui.App;
+using Terminal.Gui.Drawing;
+using Terminal.Gui.Drivers;
+using Terminal.Gui.Input;
+using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
+
+namespace GTABridge.DevConsole
+{
+    public sealed partial class MainWindow : Window
+    {
+        private static readonly string[] SectionNames =
+        {
+            "Dashboard", "Eventos", "Plugins", "Entidades", "Comandos", "Inspector", "Errores"
+        };
+
+        private enum Section
+        {
+            Dashboard = 0,
+            Events = 1,
+            Plugins = 2,
+            Entities = 3,
+            Commands = 4,
+            Inspector = 5,
+            Errors = 6
+        }
+
+        private readonly IApplication _app;
+        private readonly SessionModel _model;
+        private readonly ConsoleTheme _theme;
+        private readonly bool _unicode;
+        private readonly bool _selfTest;
+        private readonly Stopwatch _tickWatch = Stopwatch.StartNew();
+        private readonly Stopwatch _selfTestWatch = Stopwatch.StartNew();
+        private int _selfTestStep;
+        private int _selfTestSections;
+        private string _selfTestError;
+        private string _selfTestPing;
+
+        private Label _header;
+        private Label _status;
+        private Label _keys;
+        private ListView _sidebar;
+        private ObservableCollection<string> _sidebarItems;
+        private View _content;
+
+        private Section _currentSection = Section.Dashboard;
+        private Section _helpReturnSection = Section.Dashboard;
+        private bool _helpVisible;
+
+        private long _lastVersion = -1;
+        private long _lastHeaderTick;
+        private bool _sidebarUpdating;
+
+        private readonly StringBuilder _statusMessage = new StringBuilder();
+        private string _lastCommandStatus = string.Empty;
+
+        private ParsedCommand _pendingMutation;
+        private string _pendingMutationText;
+
+        public MainWindow(IApplication app, SessionModel model, ConsoleTheme theme, bool unicode,
+            bool selfTest = false)
+        {
+            _app = app;
+            _model = model;
+            _theme = theme;
+            _unicode = unicode;
+            _selfTest = selfTest;
+
+            Title = "GTABridge DevConsole 0.1.0";
+            BorderStyle = LineStyle.None;
+            X = 0;
+            Y = 0;
+            Width = Dim.Fill();
+            Height = Dim.Fill();
+            SetScheme(theme.BaseScheme);
+
+            BuildShell();
+            BuildSections();
+            SelectSection(Section.Dashboard, false);
+            UpdateHeader();
+            UpdateFooter();
+        }
+
+        private void BuildShell()
+        {
+            _header = new Label
+            {
+                X = Pos.Absolute(0),
+                Y = Pos.Absolute(0),
+                Width = Dim.Fill(),
+                Height = Dim.Absolute(1),
+                Text = "GTABridge DevConsole"
+            };
+            _header.SetScheme(_theme.HeaderScheme);
+            Add(_header);
+
+            _sidebar = new ListView
+            {
+                X = Pos.Absolute(0),
+                Y = Pos.Absolute(1),
+                Width = Dim.Absolute(22),
+                Height = Dim.Fill(Dim.Absolute(2))
+            };
+            _sidebar.SetScheme(_theme.SidebarScheme);
+            _sidebarItems = new ObservableCollection<string>();
+            _sidebar.SetSource(_sidebarItems);
+            _sidebar.ValueChanged += delegate(object sender, ValueChangedEventArgs<int?> args)
+            {
+                if (_sidebarUpdating || !args.NewValue.HasValue)
+                    return;
+                int index = args.NewValue.Value;
+                if (index >= 0 && index < SectionNames.Length)
+                {
+                    Section section = (Section)index;
+                    if (section == Section.Errors)
+                        _eventsLevelFilter = LevelFilter.ErrorsOnly;
+                    else if (section == Section.Events && _eventsLevelFilter == LevelFilter.ErrorsOnly)
+                        _eventsLevelFilter = LevelFilter.All;
+                    SelectSection(section, true);
+                }
+            };
+            _sidebar.KeyDown += delegate(object sender, Key key)
+            {
+                if (key.KeyCode == KeyCode.Q && !key.IsCtrl)
+                {
+                    key.Handled = true;
+                    RequestStop();
+                }
+            };
+            Add(_sidebar);
+
+            _content = new View
+            {
+                X = Pos.Absolute(22),
+                Y = Pos.Absolute(1),
+                Width = Dim.Fill(),
+                Height = Dim.Fill(Dim.Absolute(2))
+            };
+            _content.SetScheme(_theme.PanelScheme);
+            Add(_content);
+
+            _status = new Label
+            {
+                X = Pos.Absolute(0),
+                Y = Pos.AnchorEnd(2),
+                Width = Dim.Fill(),
+                Height = Dim.Absolute(1),
+                Text = string.Empty
+            };
+            _status.SetScheme(_theme.FooterScheme);
+            Add(_status);
+
+            _keys = new Label
+            {
+                X = Pos.Absolute(0),
+                Y = Pos.AnchorEnd(1),
+                Width = Dim.Fill(),
+                Height = Dim.Absolute(1),
+                Text = " F1 Ayuda  F2 Seguir  F3 Errores  F4 Plugin  Ctrl+K Comandos  / Buscar  Tab Foco  Q Salir"
+            };
+            _keys.SetScheme(_theme.FooterScheme);
+            Add(_keys);
+
+            KeyDown += OnWindowKeyDown;
+        }
+
+        private void OnWindowKeyDown(object sender, Key key)
+        {
+            if (key == null)
+                return;
+
+            if (key.IsCtrl && key.KeyCode == KeyCode.K)
+            {
+                key.Handled = true;
+                ShowCommandsInput();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.F1)
+            {
+                key.Handled = true;
+                ToggleHelp();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.F2)
+            {
+                key.Handled = true;
+                _eventsFollow = !_eventsFollow;
+                SetStatus(_eventsFollow ? "Eventos: siguiendo el final" : "Eventos: pausado (F2 reanuda)", UiTone.Accent);
+                RefreshEvents();
+                UpdateFooter();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.F3)
+            {
+                key.Handled = true;
+                if (_eventsLevelFilter == LevelFilter.ErrorsOnly)
+                    _eventsLevelFilter = LevelFilter.All;
+                else
+                    _eventsLevelFilter = LevelFilter.ErrorsOnly;
+                if (_currentSection == Section.Events || _currentSection == Section.Errors)
+                    RefreshEvents();
+                SetStatus("Filtro de nivel: " + TextFormatting.FormatLevelFilter(_eventsLevelFilter), UiTone.Accent);
+                UpdateFooter();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.F4)
+            {
+                key.Handled = true;
+                CyclePluginFilter();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.F8)
+            {
+                key.Handled = true;
+                ConfirmPendingMutation();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.Esc)
+            {
+                key.Handled = true;
+                if (_pendingMutation != null)
+                {
+                    CancelPendingMutation();
+                    return;
+                }
+                if (_helpVisible)
+                {
+                    CloseHelp();
+                    return;
+                }
+                if (_sidebar.HasFocus)
+                    return;
+                _sidebar.SetFocus();
+                return;
+            }
+
+            if (key.KeyCode == KeyCode.Q && !key.IsCtrl && !IsTextInputFocused())
+            {
+                key.Handled = true;
+                RequestStop();
+                return;
+            }
+
+            if (key.AsRune.Value == '/' && !IsTextInputFocused())
+            {
+                key.Handled = true;
+                ShowSearchField();
+                return;
+            }
+
+            if (key.IsCtrl && key.KeyCode == KeyCode.Q)
+            {
+                key.Handled = true;
+                RequestStop();
+            }
+        }
+
+        private bool IsTextInputFocused()
+        {
+            return (_eventFilterInput != null && _eventFilterInput.HasFocus) ||
+                (_commandInput != null && _commandInput.HasFocus) ||
+                (_entityInput != null && _entityInput.HasFocus) ||
+                (_inspectorInput != null && _inspectorInput.HasFocus);
+        }
+
+        private void ShowSidebarItems()
+        {
+            _sidebarUpdating = true;
+            _sidebarItems.Clear();
+            if (_unicode)
+            {
+                _sidebarItems.Add(" ◆ Dashboard");
+                _sidebarItems.Add(" ▤ Eventos");
+                _sidebarItems.Add(" ◉ Plugins");
+                _sidebarItems.Add(" ⚙ Entidades");
+                _sidebarItems.Add(" ⌘ Comandos");
+                _sidebarItems.Add(" {} Inspector");
+                _sidebarItems.Add(" ⚠ Errores");
+            }
+            else
+            {
+                _sidebarItems.Add(" * Dashboard");
+                _sidebarItems.Add(" > Eventos");
+                _sidebarItems.Add(" o Plugins");
+                _sidebarItems.Add(" # Entidades");
+                _sidebarItems.Add(" $ Comandos");
+                _sidebarItems.Add(" {} Inspector");
+                _sidebarItems.Add(" ! Errores");
+            }
+            _sidebar.Value = (int)_currentSection;
+            _sidebarUpdating = false;
+        }
+
+        private void SelectSection(Section section, bool requestInspector)
+        {
+            _helpVisible = false;
+            _helpView.Visible = false;
+            _currentSection = section;
+
+            _dashboardView.Visible = section == Section.Dashboard;
+            _eventsView.Visible = section == Section.Events || section == Section.Errors;
+            _pluginsView.Visible = section == Section.Plugins;
+            _entitiesView.Visible = section == Section.Entities;
+            _commandsView.Visible = section == Section.Commands;
+            _inspectorView.Visible = section == Section.Inspector;
+
+            if (section == Section.Errors)
+                _eventsLevelFilter = LevelFilter.ErrorsOnly;
+
+            ShowSidebarItems();
+
+            switch (section)
+            {
+                case Section.Dashboard:
+                    RefreshDashboard();
+                    break;
+                case Section.Events:
+                case Section.Errors:
+                    RefreshEvents();
+                    break;
+                case Section.Plugins:
+                    RefreshPlugins();
+                    break;
+                case Section.Entities:
+                    RefreshEntities();
+                    break;
+                case Section.Commands:
+                    RefreshCommandsOutput();
+                    break;
+                case Section.Inspector:
+                    if (requestInspector)
+                        RequestInspectorInfo();
+                    RefreshInspector();
+                    break;
+            }
+            UpdateHeader();
+            UpdateFooter();
+        }
+
+        private int ScreenCols
+        {
+            get
+            {
+                int cols = 0;
+                try { cols = _app.Driver != null ? _app.Driver.Cols : 0; } catch { }
+                if (cols < 20)
+                    cols = Frame.Width > 0 ? Frame.Width : (Viewport.Width > 0 ? Viewport.Width : 80);
+                return Math.Max(20, cols);
+            }
+        }
+
+        private void SetStatus(string text, UiTone tone)
+        {
+            _statusMessage.Clear();
+            _statusMessage.Append(text ?? string.Empty);
+            _status.Text = " " + TextFormatting.Truncate(_statusMessage.ToString(), Math.Max(10, ScreenCols - 2));
+            _status.SetNeedsDraw();
+        }
+
+        private void UpdateHeader()
+        {
+            _lastHeaderTick = _tickWatch.ElapsedMilliseconds;
+            HelloMessage hello = _model.Hello;
+            StateMessage state = _model.State;
+            ConnectionState conn = _model.ConnectionState;
+            string version = hello != null ? hello.SdkVersion : "0.1.0";
+            string game = hello != null && !string.IsNullOrEmpty(hello.GameVersion) ? hello.GameVersion : "VC 1.0 EN";
+            string pid = hello != null ? hello.Pid.ToString(CultureInfo.InvariantCulture) : "?";
+            string connText;
+            switch (conn)
+            {
+                case ConnectionState.Connected: connText = "CONECTADO"; break;
+                case ConnectionState.Connecting: connText = "CONECTANDO"; break;
+                case ConnectionState.ProtocolMismatch: connText = "PROTOCOLO INCOMPATIBLE"; break;
+                case ConnectionState.Stopped: connText = "DETENIDO"; break;
+                default: connText = "DESCONECTADO"; break;
+            }
+
+            var sb = new StringBuilder();
+            sb.Append(" GTABridge DevConsole 0.1.0");
+            sb.Append(" · SDK ").Append(version);
+            sb.Append(" · ").Append(game);
+            sb.Append(" · pid ").Append(pid);
+            if (state != null)
+            {
+                sb.Append(" · ").Append((state.GameState ?? "Unknown").ToUpperInvariant());
+                sb.Append(" · ").Append(TextFormatting.FormatUptime(state.UptimeMs));
+                if (state.Fps.HasValue)
+                    sb.Append(" · ").Append(state.Fps.Value.ToString("0.0", CultureInfo.InvariantCulture)).Append(" fps");
+            }
+            sb.Append(" · ").Append(connText);
+            sb.Append(' ');
+            _header.Text = TextFormatting.Fit(sb.ToString(), ScreenCols);
+            _header.SetNeedsDraw();
+        }
+
+        private void UpdateFooter()
+        {
+            if (_pendingMutation != null)
+            {
+                _status.Text = " CONFIRMAR MUTACION: " + TextFormatting.Truncate(_pendingMutationText, Math.Max(10, ScreenCols - 46)) +
+                    "  [F8 confirmar · Esc cancelar]";
+                _status.SetScheme(_theme.FooterScheme);
+                _status.SetNeedsDraw();
+                return;
+            }
+
+            string status = _statusMessage.ToString();
+            if (string.IsNullOrEmpty(status))
+            {
+                ConnectionState conn = _model.ConnectionState;
+                if (conn != ConnectionState.Connected)
+                {
+                    string error = _model.ConnectionError;
+                    status = conn == ConnectionState.ProtocolMismatch
+                        ? "Protocolo incompatible: " + error
+                        : (conn == ConnectionState.Connecting ? "Conectando con " + _model.PipeName + "..."
+                            : "Desconectado de " + _model.PipeName + (string.IsNullOrEmpty(error) ? string.Empty : " (" + error + ")"));
+                }
+                else
+                {
+                    status = "Sesion " + (_model.Hello != null ? _model.Hello.SessionId : "?") +
+                        " · pipe " + _model.PipeName +
+                        " · eventos " + _model.History.Count;
+                    if (_model.GapCount > 0)
+                        status += " · gaps " + _model.GapCount;
+                }
+            }
+            _status.Text = " " + TextFormatting.Truncate(status, Math.Max(10, ScreenCols - 2));
+            _status.SetNeedsDraw();
+
+            string keys = " F1 Ayuda  F2 Seguir(" + (_eventsFollow ? "on" : "off") + ")  F3 Errores(" +
+                TextFormatting.FormatLevelFilter(_eventsLevelFilter) + ")  F4 Plugin(" +
+                (string.IsNullOrEmpty(_eventsPluginFilter) ? "todos" : _eventsPluginFilter) +
+                ")  Ctrl+K Comandos  / Buscar  Tab Foco  Q Salir";
+            _keys.Text = TextFormatting.Fit(keys, ScreenCols);
+            _keys.SetNeedsDraw();
+        }
+
+        /// <summary>Called from the application iteration event; throttled inside.</summary>
+        public void Tick()
+        {
+            if (_tickWatch.ElapsedMilliseconds < 80)
+                return;
+
+            try
+            {
+                _model.Poll();
+                foreach (CompletedCommand completed in _model.DrainCompleted())
+                    HandleCompletedCommand(completed);
+
+                long version = _model.Version;
+                if (version != _lastVersion)
+                {
+                    _lastVersion = version;
+                    RefreshVisible();
+                }
+
+                if (_tickWatch.ElapsedMilliseconds - _lastHeaderTick >= 500)
+                    UpdateHeader();
+                UpdateFooter();
+                if (_selfTest)
+                    RunSelfTestStep();
+            }
+            catch (Exception ex)
+            {
+                _selfTestError = ex.Message;
+                _lastCommandStatus = ex.Message;
+                SetStatus("viewer error: " + ex.Message, UiTone.Error);
+            }
+        }
+
+        private void RefreshVisible()
+        {
+            if (_helpVisible)
+                return;
+            switch (_currentSection)
+            {
+                case Section.Dashboard: RefreshDashboard(); break;
+                case Section.Events:
+                case Section.Errors: RefreshEvents(); break;
+                case Section.Plugins: RefreshPlugins(); break;
+                case Section.Entities: RefreshEntities(); break;
+                case Section.Commands: RefreshCommandsOutput(); break;
+                case Section.Inspector: RefreshInspector(); break;
+            }
+            UpdateHeader();
+        }
+
+        private void HandleCompletedCommand(CompletedCommand completed)
+        {
+            if (completed == null || completed.Result == null)
+                return;
+            CommandResultMessage result = completed.Result;
+            string tag = completed.Tag ?? string.Empty;
+            string text = result.Ok
+                ? (result.Lines != null && result.Lines.Length > 0 ? string.Join(Environment.NewLine, result.Lines) : "(ok)")
+                : ("ERROR: " + (result.Error ?? "command failed"));
+            if (tag == "entities")
+            {
+                AppendEntityOutput(result.Ok ? text : "ERROR: " + result.Error, result.Ok ? UiTone.Default : UiTone.Error);
+                AppendEntityOutput("  (" + completed.Name + ", " + result.DurationMs + " ms)", UiTone.Muted);
+                RefreshEntities();
+            }
+            else if (tag == "inspector")
+            {
+                AppendInspectorResult(completed.Name, result);
+                RefreshInspector();
+            }
+            else if (tag == "commands")
+            {
+                if (_selfTest && string.Equals(completed.Name, "ping", StringComparison.OrdinalIgnoreCase))
+                    _selfTestPing = result.Ok ? "ok" : "error";
+                AppendCommandOutput(result.Ok ? text : "ERROR: " + result.Error, result.Ok ? UiTone.Default : UiTone.Error);
+                AppendCommandOutput("  (" + result.DurationMs + " ms)", UiTone.Muted);
+                _lastCommandStatus = result.Ok ? "ok" : ("error: " + (result.Error ?? "?"));
+                SetStatus("Comando " + completed.Name + (result.Ok ? " completado" : " fallido") +
+                    " (" + result.DurationMs + " ms)" + (result.Ok ? string.Empty : ": " + result.Error), result.Ok ? UiTone.Success : UiTone.Error);
+                RefreshCommandsOutput();
+            }
+            else
+            {
+                AppendCommandOutput(result.Ok ? text : "ERROR: " + result.Error, result.Ok ? UiTone.Default : UiTone.Error);
+                RefreshCommandsOutput();
+            }
+            UpdateFooter();
+        }
+
+        private void ToggleHelp()
+        {
+            if (_helpVisible)
+            {
+                CloseHelp();
+                return;
+            }
+            _helpReturnSection = _currentSection == Section.Errors ? Section.Events : _currentSection;
+            _dashboardView.Visible = false;
+            _eventsView.Visible = false;
+            _pluginsView.Visible = false;
+            _entitiesView.Visible = false;
+            _commandsView.Visible = false;
+            _inspectorView.Visible = false;
+            _helpVisible = true;
+            RefreshHelp();
+            _helpView.Visible = true;
+        }
+
+        private void CloseHelp()
+        {
+            _helpVisible = false;
+            _helpView.Visible = false;
+            SelectSection(_helpReturnSection, false);
+        }
+
+        private void RunSelfTestStep()
+        {
+            if (_selfTestWatch.ElapsedMilliseconds < 900)
+                return;
+            _selfTestWatch.Restart();
+            switch (_selfTestStep)
+            {
+                case 0:
+                    SelectSection(Section.Dashboard, true);
+                    break;
+                case 1:
+                    SelectSection(Section.Events, true);
+                    break;
+                case 2:
+                    SelectSection(Section.Plugins, true);
+                    break;
+                case 3:
+                    SelectSection(Section.Entities, true);
+                    break;
+                case 4:
+                    SelectSection(Section.Commands, true);
+                    SubmitCommandLine("ping");
+                    break;
+                case 5:
+                    SelectSection(Section.Inspector, true);
+                    break;
+                case 6:
+                    SelectSection(Section.Errors, true);
+                    break;
+                case 7:
+                    ToggleHelp();
+                    break;
+                case 8:
+                    CloseHelp();
+                    _selfTestSections = 7;
+                    break;
+                default:
+                    ViewerLog.Write("viewer selftest " + (string.IsNullOrEmpty(_selfTestError) ? "PASS" : "FAIL " + _selfTestError) +
+                        " sections=" + _selfTestSections + " unicode=" + _unicode + " theme=" + _theme.Name +
+                        " ping=" + (_selfTestPing ?? "none"));
+                    RequestStop();
+                    break;
+            }
+            _selfTestStep++;
+        }
+    }
+}

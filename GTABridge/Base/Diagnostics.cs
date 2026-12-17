@@ -478,6 +478,10 @@ namespace GTABridge
 
             System.Diagnostics.Debug.WriteLine(line);
 
+            // The external DevConsole mirrors the plain log line into its bounded ring; the
+            // file writer and console output above stay exactly as they were.
+            DevConsoleRuntime.OnLog(level, time, prefix, message);
+
             if (level >= LogLevel.Info)
                 WriteConsole(level, time, label, prefix, message, line);
         }

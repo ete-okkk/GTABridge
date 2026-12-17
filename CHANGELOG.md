@@ -7,6 +7,28 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.1.0 (external interactive development terminal, 2026-12-16).**
+  Game side (`GTABridge/Base/DevConsole*.cs`, net48/x86, zero new NuGet packages): bounded
+  lock-guarded ring/metric/command queue, background named-pipe writer
+  (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1 with hello/replay), guarded O(1)
+  state snapshots at ~4 Hz (including `plugins` and `commands`), game-thread command draining
+  with 5 s timeout, public `DevConsole` API (`PublishMetric`, `RegisterCommand`, `Event`) and
+  builtins (`help`, `ping`, `plugins [info]`, `player`, `inspect`, `tp`/`spawn` guarded by
+  `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`). Switches:
+  `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
+  `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`; internal ANSI console and
+  plain log files unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui 2.6.0 net10.0
+  x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos (filters/follow/
+  detail, 10k bounded history), Plugins, Entidades (read-only inspector), Comandos (history,
+  Tab completion, F8 mutation confirmation, 5 s timeout), Inspector (`env`/`hooks`/`snapshot`),
+  Errores, F1 help, dark/light themes, `--ascii`, `--selftest`, settings/viewer log in
+  `%LOCALAPPDATA%\GTABridge\DevConsole`. Packaging `pack-console.ps1`, release/CI `devconsole`
+  job, `docs/devconsole.md`, `tools/DevConsole/README.md`. Evidence:
+  `gtabridge-2026-12-16_222635.log` (`autotest PASS protocol=1 ... commands=14`, auto-launch
+  and live Dashboard with SDK 1.6.0/RUNNING), 13 SDK `DevConsoleTests` + 12 Core tests (419 SDK
+  tests total), viewer selftest `PASS sections=7 ... ping=ok`, deliverable
+  `artifacts/GTABridge.DevConsole-0.1.0.zip` (35.9 MB, SHA-256
+  `C794969425E9010B93A1D18A2D45B53E10E1E59AD52CC1B9A61035BB10227817`).
 - **P2 D1 documentation and consistency cleanup.** `Player.MaxHealth`/`MaxArmour` XML docs now
   match the generated `IncreaseMaxHealth` (0x055E)/`IncreaseMaxArmor` (0x055F) and the
   `CPlayerInfo` setters. `docs/comandos-gameplay.md` (ES/EN) fixes `SetFreeHealthCare` (0414),

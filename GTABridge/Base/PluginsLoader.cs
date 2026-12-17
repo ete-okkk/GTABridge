@@ -156,6 +156,7 @@ namespace GTABridge
                 Diagnostics.Warn("[GTABridge]   " + message);
 
             Classes = classes;
+            _loadedPluginTypes = classes.ToArray();
             RememberLoaded(classes, pluginBases);
             ReportHotkeys(classes);
 
@@ -389,6 +390,13 @@ namespace GTABridge
 
         private static readonly object DescriptionsLock = new object();
         private static string _loadedDescriptions = "(none)";
+        private static volatile IReadOnlyList<Type> _loadedPluginTypes = new Type[0];
+
+        /// <summary>Plugin classes accepted by the last <see cref="InitAllScripts"/> run.</summary>
+        internal static IReadOnlyList<Type> LoadedPluginTypes
+        {
+            get { return _loadedPluginTypes; }
+        }
 
         /// <summary>
         /// Human-readable label of a plugin: full type name plus its declared version and

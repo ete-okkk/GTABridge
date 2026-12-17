@@ -12,6 +12,32 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
+- **DevConsole 0.1.0 (2026-12-16): external interactive development terminal implemented and
+  verified in game (Phases 1-5 closed; Phase 6 optional backlog).** `GTABridge.dll` keeps
+  `net48/x86` and zero new NuGet packages: `GTABridge/Base/DevConsole*.cs` add a bounded
+  lock-guarded ring/metric/command queue, one background named-pipe writer
+  (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1), a guarded O(1) state collector
+  (~4 Hz, carries `plugins` and `commands`), game-thread command draining with 5 s timeout,
+  `DevConsole` public API (`PublishMetric`, `RegisterCommand`, `Event`) and builtins
+  (`help`, `ping`, `plugins [info]`, `player`, `inspect`, `tp`/`spawn` mutations requiring
+  `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`). Env switches:
+  `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
+  `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`; auto launches
+  `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI console and
+  plain log files are unchanged. Viewer: `tools/DevConsole/GTABridge.DevConsole.Core` +
+  `GTABridge.DevConsole` (Terminal.Gui 2.6.0, `net10.0` x64, self-contained publish; direct
+  `System.Text.Json 11.0.1`) with Dashboard, Eventos (filters/follow/detail), Plugins, Entidades,
+  Comandos (history, Tab completion, F8 mutation confirmation), Inspector, Errores, F1 help,
+  dark/light themes, `--ascii`, `--selftest`, settings in `%LOCALAPPDATA%\GTABridge\DevConsole`.
+  Single active viewer per session; reconnect/replay supported. 13 SDK `DevConsoleTests` +
+  12 Core tests (419 SDK tests total); evidence: `gtabridge-2026-12-16_222635.log`
+  (`autotest PASS ... commands=14`, `viewer=launched`, `viewer connected`, live Dashboard with
+  SDK 1.6.0/RUNNING), `logs/devconsole-selftest.txt`, viewer selftest `PASS sections=7 ... ping=ok`.
+  Deliverable: `artifacts/GTABridge.DevConsole-0.1.0.zip` (35.9 MB, SHA-256
+  `C794969425E9010B93A1D18A2D45B53E10E1E59AD52CC1B9A61035BB10227817`) + Setup copy; docs
+  `docs/devconsole.md`; packaging/CI `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml`
+  `devconsole` job.
+
 - **Studio 0.4.1 (2026-12-16): new projects always use the latest available and work with Designer.**
   The version catalog merges the local `Documents\GTABridge\artifacts` packages (or
   `GTABRIDGE_ARTIFACTS`), creation installs the newest local template (`GTABridge.VC.Templates::1.6.0`
@@ -664,7 +690,7 @@ Every **big update or finished milestone** ends by refreshing these two folders.
   (`GTABridge.VC.<ver>.nupkg` and `GTABridge.VC.Templates.<ver>.nupkg`), same rule (current version
   only).
 
-The source is the repo's `artifacts\` (`pack-studio.ps1`, `pack-designer.ps1`, `pack.ps1`). Copy from
+The source is the repo's `artifacts\` (`pack-studio.ps1`, `pack-designer.ps1`, `pack-console.ps1`, `pack.ps1`). Copy from
 there and verify before copying: `GTABridge.Studio.exe`/`GTABridge.Designer.exe` `FileVersion` inside
 the zip and the nupkgs by SHA-256. Never hand-edit a zip or a nupkg, and report the copied versions
 in the answer.

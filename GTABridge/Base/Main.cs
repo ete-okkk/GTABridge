@@ -59,6 +59,10 @@ namespace GTABridge
                 // dump pointing at the breadcrumb that was executing.
                 Diagnostics.EnableCrashDumps();
 
+                // External DevConsole host: starts its own background pipe thread and only
+                // enqueues log/state/command work; a missing viewer changes nothing in game.
+                DevConsoleRuntime.Start(pluginDirectory);
+
                 // Game detection (game + build) lives in GameInfo; null means the
                 // executable was not recognised and every plugin base is initialised.
                 GTAGame? game = GameInfo.Game;
@@ -143,6 +147,8 @@ namespace GTABridge
                         string loaded = "[GTABridge]   loaded " + PluginsLoader.DescribePlugin(plugin);
                         Diagnostics.Info(loaded);
                         Log(logPath, loaded);
+                        DevConsoleRuntime.Event("pluginLoaded",
+                            Diagnostics.LabelFor(plugin) ?? plugin.Name, null);
                     }
                 }
             }

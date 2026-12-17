@@ -171,6 +171,21 @@ try {
     }
     Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $designerZip -Leaf), ((Get-Item $designerZip).Length / 1KB))
 
+    # ---------------------------------------------------------------- devconsole
+    # External interactive terminal tool (net10.0 x64, Terminal.Gui 2.6.0).
+    Step "GTABridge DevConsole"
+    & "$root\pack-console.ps1" -Configuration $Configuration -Output $Output
+    if ($LASTEXITCODE -ne 0) { Fail "pack-console.ps1 failed." }
+    [xml]$consoleProject = Get-Content (Join-Path $root "tools\DevConsole\GTABridge.DevConsole\GTABridge.DevConsole.csproj")
+    $consoleVersion = ($consoleProject.Project.PropertyGroup | Where-Object { $_.Version } |
+        Select-Object -First 1).Version
+    if (-not $consoleVersion) { Fail "The DevConsole .csproj does not declare <Version>." }
+    $consoleZip = Join-Path $outDir "GTABridge.DevConsole-$consoleVersion.zip"
+    if (-not (Test-Path $consoleZip)) {
+        Fail "GTABridge.DevConsole-$consoleVersion.zip was not generated; the release would ship without the DevConsole."
+    }
+    Write-Host ("  {0}  ({1:N0} KB)" -f (Split-Path $consoleZip -Leaf), ((Get-Item $consoleZip).Length / 1KB))
+
     # ----------------------------------------------------------------- loader
     Step "Prebuilt loader"
     $prebuiltLoader = Join-Path $root "GTABridgeLoader\prebuilt\GTABridgeLoader.asi"
@@ -312,7 +327,7 @@ try {
 
         Step "GitHub release"
         if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-            Fail "gh is not installed: create the release by hand and attach $zip, Studio, the designer and the loader."
+            Fail "gh is not installed: create the release by hand and attach $zip, Studio, the designer, the DevConsole and the loader."
         }
         if (-not $env:GH_TOKEN -and -not (gh auth status 2>$null)) {
             Fail "gh is not authenticated (gh auth login or GH_TOKEN)."
@@ -324,6 +339,7 @@ try {
         $assets += $zip
         $assets += $studioZip
         $assets += $designerZip
+        $assets += $consoleZip
         $assets += $loaderAsset
         $assets = @($assets | Where-Object { Test-Path $_ })
 
@@ -343,6 +359,7 @@ try {
     Write-Host "  zip      $(Split-Path $zip -Leaf)  (GTABridgeLoader.asi + GTABridge\)"
     Write-Host "  studio   $(Split-Path $studioZip -Leaf)"
     Write-Host "  designer $(Split-Path $designerZip -Leaf)"
+    Write-Host "  console  $(Split-Path $consoleZip -Leaf)"
     Write-Host "  loader   $(Split-Path $loaderAsset -Leaf)"
     Write-Host ""
     Write-Host "  The zip carries no mods: only the loader and the runtime." -ForegroundColor Green

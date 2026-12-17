@@ -525,6 +525,24 @@ namespace GTABridge
         }
 
         /// <summary>
+        /// Hook table for the DevConsole <c>hooks</c> command: name and absolute address
+        /// of every event detour, or why that address cannot be hooked on this executable.
+        /// </summary>
+        internal static string[] DescribeHooks()
+        {
+            var lines = new string[Specs.Length];
+            for (int i = 0; i < Specs.Length; i++)
+            {
+                HookSpec spec = Specs[i];
+                string reason;
+                bool ok = Matches(spec, out reason);
+                lines[i] = string.Format("0x{0:X8} {1,-20} {2}",
+                    spec.Address, spec.Name, ok ? "verified" : "mismatch: " + reason);
+            }
+            return lines;
+        }
+
+        /// <summary>
         /// Hooks one address. The original function is bound <b>before</b> the hook starts
         /// intercepting threads, so the handler can never run with a missing trampoline; if the
         /// binding fails the hook is never activated and the event is simply reported as missing.
