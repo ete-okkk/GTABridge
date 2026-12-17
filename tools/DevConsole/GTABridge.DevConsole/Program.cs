@@ -16,6 +16,8 @@ namespace GTABridge.DevConsole
         public bool ShowHelp;
         public bool ShowVersion;
         public bool SelfTest;
+        public string RecordPath;
+        public string ReplayPath;
     }
 
     internal static class ViewerLog
@@ -57,7 +59,7 @@ namespace GTABridge.DevConsole
 
     internal static class Program
     {
-        private const string ViewerVersion = "0.1.0";
+        private const string ViewerVersion = "0.2.0";
 
         private static int Main(string[] args)
         {
@@ -72,8 +74,18 @@ namespace GTABridge.DevConsole
                 PrintUsage();
                 return 0;
             }
+            if (!string.IsNullOrWhiteSpace(options.ReplayPath) && !string.IsNullOrWhiteSpace(options.RecordPath))
+            {
+                Console.Error.WriteLine("--replay and --record cannot be used together.");
+                return 2;
+            }
+            if (!string.IsNullOrWhiteSpace(options.ReplayPath) && !File.Exists(options.ReplayPath))
+            {
+                Console.Error.WriteLine("Session archive not found: " + options.ReplayPath);
+                return 2;
+            }
 
-            if (string.IsNullOrEmpty(options.PipeName))
+            if (string.IsNullOrWhiteSpace(options.ReplayPath) && string.IsNullOrEmpty(options.PipeName))
             {
                 options.PipeName = PipeDiscovery.FindDefaultPipe();
                 if (string.IsNullOrEmpty(options.PipeName))
@@ -94,15 +106,20 @@ namespace GTABridge.DevConsole
 
             try
             {
-                ViewerLog.Write("starting viewer " + ViewerVersion + " pipe=" + options.PipeName +
+                ViewerLog.Write("starting viewer " + ViewerVersion +
+                    (options.ReplayPath != null
+                        ? " replay=" + options.ReplayPath
+                        : " pipe=" + options.PipeName + (options.RecordPath != null ? " record=" + options.RecordPath : string.Empty)) +
                     " theme=" + options.Theme + " unicode=" + options.Unicode +
                     (options.SelfTest ? " selftest=1" : string.Empty));
-                using (var model = new SessionModel(options.PipeName))
+                using (SessionModel model = options.ReplayPath != null
+                    ? SessionModel.OpenReplay(options.ReplayPath)
+                    : new SessionModel(options.PipeName, 1500, options.RecordPath))
                 {
                     model.Start();
                     using IApplication app = Application.Create();
                     app.Init();
-                    try { Console.Title = "GTABridge DevConsole 0.1.0"; } catch { }
+                    try { Console.Title = "GTABridge DevConsole " + ViewerVersion; } catch { }
                     ConsoleTheme theme = ConsoleTheme.Create(options.Theme);
                     var window = new MainWindow(app, model, theme, options.Unicode, options.SelfTest);
                     app.Iteration += delegate { window.Tick(); };
@@ -157,6 +174,26 @@ namespace GTABridge.DevConsole
                     options.SelfTest = true;
                     continue;
                 }
+                if (arg == "--record" && i + 1 < args.Length)
+                {
+                    options.RecordPath = args[++i];
+                    continue;
+                }
+                if (arg.StartsWith("--record=", StringComparison.Ordinal))
+                {
+                    options.RecordPath = arg.Substring("--record=".Length);
+                    continue;
+                }
+                if (arg == "--replay" && i + 1 < args.Length)
+                {
+                    options.ReplayPath = args[++i];
+                    continue;
+                }
+                if (arg.StartsWith("--replay=", StringComparison.Ordinal))
+                {
+                    options.ReplayPath = arg.Substring("--replay=".Length);
+                    continue;
+                }
                 if (arg == "--pipe" && i + 1 < args.Length)
                 {
                     options.PipeName = args[++i];
@@ -209,16 +246,20 @@ namespace GTABridge.DevConsole
             Console.WriteLine("GTABridge DevConsole " + ViewerVersion);
             Console.WriteLine("Herramienta interactiva de desarrollo para una sesion GTABridge.");
             Console.WriteLine();
-            Console.WriteLine("Uso: GTABridge.DevConsole [--pipe <nombre>] [--pid <pid>] [--theme dark|light] [--ascii]");
+            Console.WriteLine("Uso: GTABridge.DevConsole [--pipe <nombre>] [--pid <pid>] [--record <archivo>]");
+            Console.WriteLine("                         [--replay <archivo>] [--theme dark|light] [--ascii]");
             Console.WriteLine();
             Console.WriteLine("  --pipe <nombre>   Named pipe GTABridge.DevConsole.<pid> de la sesion");
             Console.WriteLine("  --pid <pid>       Conecta al proceso gta-vc.exe indicado");
+            Console.WriteLine("  --record <file>   Graba la sesion en vivo como archivo NDJSON");
+            Console.WriteLine("  --replay <file>   Abre una sesion grabada (solo lectura, sin conexion)");
             Console.WriteLine("  --theme <nombre>  dark (por defecto) o light");
             Console.WriteLine("  --ascii           Usa sparklines ASCII en vez de Unicode");
             Console.WriteLine("  --selftest        Recorre todas las secciones y sale (diagnostico)");
             Console.WriteLine("  --help            Muestra esta ayuda");
             Console.WriteLine();
-            Console.WriteLine("Sin --pipe/--pid busca una sesion viva con GTABridge.DevConsole.<pid>.");
+            Console.WriteLine("Sin --pipe/--pid/--replay busca una sesion viva con GTABridge.DevConsole.<pid>.");
+            Console.WriteLine("Comandos locales: export [html|text] [ruta], macro, macros, run, unmacro.");
             Console.WriteLine("Log del visor: " + ViewerLog.LogPath);
         }
     }

@@ -522,3 +522,15 @@ esa evidencia (regla 12 de `AGENTS.md`).
 - **Verificaci?n:** 171/171 tests de Studio y 181/181 del Designer; proyecto creado con
   `--create-headless` fuera de `Documents\GTABridge`, `GTABridge.VC 1.6.0` resuelto, `UiKit 0.9.5` en
   `bin\Debug`, `MainForm.cs`/`MainForm.Designer.cs` creados por Designer 0.2.6 y compilaci?n sin errores.
+
+## 17. Actualizaci?n 0.4.2 (2026-12-16)
+
+- **Bot?n DevConsole:** la barra de herramientas y la pesta?a Juego abren el visor externo para
+  el juego seleccionado o en ejecuci?n (`--pid` si el juego est? abierto). Studio busca
+  `GTABridge.DevConsole.exe` en `<juego>\GTABridge\DevConsole\`, junto a Studio, en `DevConsole\`,
+  en una carpeta hermana `GTABridge.DevConsole-<versi?n>`, en el build del repositorio y en el
+  `PATH`; si falta, muestra una pista clara para descomprimir `GTABridge.DevConsole-<versi?n>.zip`.
+- **Pruebas:** 181/181 tests de Studio (9 nuevos `DevConsoleLauncherTests`); build Release
+  `-warnaserror` limpio.
+- **Visor:** DevConsole 0.2.0 verificado en partida con grabaci?n/reproducci?n y exportaci?n
+  (`gtabridge-2026-12-16_230701.log`); sin cambios de API del SDK.

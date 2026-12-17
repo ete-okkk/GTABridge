@@ -17,6 +17,8 @@ namespace GTABridge.Studio
         public static string Play => Localization.T("Play");
         public static string DevLoop => Localization.T("DevLoop");
         public static string Design => Localization.T("Design");
+        public static string DevConsole => Localization.T("DevConsole");
+        public static string DevConsoleOpened => Localization.T("DevConsoleOpened");
         public static string ChangeVersion => Localization.T("ChangeVersion");
         public static string OpenFolder => Localization.T("OpenFolder");
         public static string OpenEditor => Localization.T("OpenEditor");

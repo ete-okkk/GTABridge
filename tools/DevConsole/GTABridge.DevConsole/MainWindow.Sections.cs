@@ -168,7 +168,7 @@ namespace GTABridge.DevConsole
                 "  ·  " + (hello != null ? hello.GameVersion : "VC 1.0 EN") +
                 "  ·  pid " + (hello != null ? hello.Pid.ToString(CultureInfo.InvariantCulture) : "?") +
                 "  ·  sesion " + (hello != null ? hello.SessionId : "?"), UiTone.Default);
-            add("  pipe " + _model.PipeName + "  ·  estado " + conn +
+            add("  " + (_model.IsReplay ? "replay " : "pipe ") + _model.PipeName + "  ·  estado " + (_model.IsReplay ? "Replay (solo lectura)" : conn.ToString()) +
                 "  ·  gaps " + _model.GapCount + "  ·  reconexiones " + _model.ReconnectCount, UiTone.Default);
             if (conn != ConnectionState.Connected && !string.IsNullOrEmpty(_model.ConnectionError))
                 add("  conexion: " + _model.ConnectionError, conn == ConnectionState.ProtocolMismatch ? UiTone.Error : UiTone.Warn);
@@ -255,7 +255,9 @@ namespace GTABridge.DevConsole
                 for (int i = 0; i < shown; i++)
                 {
                     MetricMessage m = metrics[i];
-                    add("  " + TextFormatting.FormatMetric(m.Scope, m.Key, m.ValueText, m.Unit, m.UpdatedUtc), UiTone.Info);
+                    string spark = _model.GetMetricSparkline(m.Scope, m.Key, _unicode);
+                    add("  " + TextFormatting.FormatMetric(m.Scope, m.Key, m.ValueText, m.Unit, m.UpdatedUtc) +
+                        (spark.Length > 0 ? "  " + spark : string.Empty), UiTone.Info);
                 }
                 if (metrics.Length > shown)
                     add("  ... " + (metrics.Length - shown) + " metricas mas en Plugins", UiTone.Muted);
@@ -655,7 +657,9 @@ namespace GTABridge.DevConsole
             {
                 foreach (MetricMessage metric in metrics)
                 {
-                    lines.Add("  " + TextFormatting.FormatMetric(metric.Scope, metric.Key, metric.ValueText, metric.Unit, metric.UpdatedUtc));
+                    string spark = _model.GetMetricSparkline(metric.Scope, metric.Key, _unicode);
+                    lines.Add("  " + TextFormatting.FormatMetric(metric.Scope, metric.Key, metric.ValueText,
+                        metric.Unit, metric.UpdatedUtc) + (spark.Length > 0 ? "  " + spark : string.Empty));
                     tones.Add(UiTone.Info);
                 }
             }
@@ -950,7 +954,8 @@ namespace GTABridge.DevConsole
                 _completionBase = input;
                 _completionIndex = 0;
             }
-            string[] matches = CommandCatalog.Complete(_completionBase, _model.GetCommandNames());
+            string[] macros = _macros.Names;
+            string[] matches = CommandCatalog.Complete(_completionBase, _model.GetCommandNames(), macros);
             if (matches.Length == 0)
             {
                 _commandInput.Text = input;
@@ -958,7 +963,7 @@ namespace GTABridge.DevConsole
                 return;
             }
             string completed = CommandCatalog.ApplyCompletion(_completionBase, _model.GetCommandNames(),
-                _completionIndex % matches.Length);
+                _completionIndex % matches.Length, macros);
             _commandInput.Text = completed;
             _commandInput.InsertionPoint = completed.Length;
             _completionIndex++;
@@ -974,6 +979,20 @@ namespace GTABridge.DevConsole
             _commandHistoryIndex = _commandHistory.Count;
             AppendCommandOutput("> " + line, UiTone.Accent);
 
+            if (line.StartsWith("@", StringComparison.Ordinal))
+            {
+                ExpandAtMacro(line);
+                return;
+            }
+            ExecuteCommandLine(line);
+        }
+
+        private void ExecuteCommandLine(string line)
+        {
+            line = (line ?? string.Empty).Trim();
+            if (line.Length == 0)
+                return;
+
             ParsedCommand command;
             string error;
             if (!CommandLineParser.TryParse(line, out command, out error))
@@ -987,6 +1006,9 @@ namespace GTABridge.DevConsole
                 RefreshCommandsOutput();
                 return;
             }
+
+            if (TryHandleLocalCommand(command, line, line))
+                return;
 
             if (string.Equals(command.Name, "help", StringComparison.OrdinalIgnoreCase))
             {
@@ -1255,7 +1277,7 @@ namespace GTABridge.DevConsole
             _inspectorSessionId = sessionId;
             _inspectorCommandLines.Clear();
             _inspectorCommandTones.Clear();
-            if (!_model.IsConnected)
+            if (!_model.IsConnected || _model.IsReplay)
                 return;
             SendInspectorCommand("env", Array.Empty<string>(), "env");
             SendInspectorCommand("hooks", Array.Empty<string>(), "hooks");
@@ -1282,8 +1304,18 @@ namespace GTABridge.DevConsole
             HelloMessage h = _model.Hello;
             ConnectionState conn = _model.ConnectionState;
             add("SESION Y ENTORNO", UiTone.Accent);
-            add("  visor: GTABridge DevConsole 0.1.0  ·  pipe " + _model.PipeName, UiTone.Default);
-            add("  conexion: " + conn + "  ·  " + (string.IsNullOrEmpty(_model.ConnectionError) ? "sin error" : _model.ConnectionError) +
+            if (_model.IsReplay)
+            {
+                add("  visor: GTABridge DevConsole " + ViewerVersion + "  ·  REPLAY " + _model.ReplayPath, UiTone.Default);
+                add("  modo: solo lectura (los comandos al juego estan deshabilitados)", UiTone.Muted);
+            }
+            else
+            {
+                add("  visor: GTABridge DevConsole " + ViewerVersion + "  ·  pipe " + _model.PipeName +
+                    (string.IsNullOrEmpty(_model.RecordPath) ? string.Empty : "  ·  grabando " + _model.RecordedCount + " lineas en " + _model.RecordPath),
+                    UiTone.Default);
+            }
+            add("  conexion: " + (_model.IsReplay ? "REPLAY (solo lectura)" : conn.ToString()) + "  ·  " + (string.IsNullOrEmpty(_model.ConnectionError) ? "sin error" : _model.ConnectionError) +
                 "  ·  reconexiones " + _model.ReconnectCount + "  ·  gaps " + _model.GapCount +
                 "  ·  parseErrors " + _model.ParseErrorCount, UiTone.Default);
             if (h != null)
@@ -1380,7 +1412,7 @@ namespace GTABridge.DevConsole
                 lines.Add(text);
                 tones.Add(tone);
             };
-            add("GTABridge DevConsole 0.1.0 - Herramienta de desarrollo externa", UiTone.Accent);
+            add("GTABridge DevConsole " + ViewerVersion + " - Herramienta de desarrollo externa", UiTone.Accent);
             add("", UiTone.Default);
             add("NAVEGACION (lista izquierda, flechas / raton)", UiTone.Accent);
             add("  Dashboard   estado de la sesion, jugador, plugins y metricas", UiTone.Default);
@@ -1395,9 +1427,15 @@ namespace GTABridge.DevConsole
             add("  F1  Ayuda                 F2  Seguir/pausar auto-scroll de Eventos", UiTone.Default);
             add("  F3  Filtro errores        F4  Ciclo de filtro por plugin", UiTone.Default);
             add("  F8  Confirmar mutacion    Esc cancela confirmacion / vuelve al foco", UiTone.Default);
-            add("  Ctrl+K  Ir a Comandos     /  Buscar en Eventos", UiTone.Default);
+            add("  Ctrl+K  Ir a Comandos     Ctrl+E  Exportar HTML de la sesion", UiTone.Default);
             add("  Tab  Foco entre paneles   Q  Salir (Ctrl+Q siempre sale)", UiTone.Default);
             add("  Enter  Ejecuta comando / abre detalle en listas", UiTone.Default);
+            add("", UiTone.Default);
+            add("SESION (CLI / comandos locales)", UiTone.Accent);
+            add("  --record <archivo>  graba el protocolo NDJSON de la sesion en vivo", UiTone.Default);
+            add("  --replay <archivo>  abre una grabacion en modo solo lectura", UiTone.Default);
+            add("  export [html|text] [ruta]  exporta la timeline (Ctrl+E = HTML por defecto)", UiTone.Default);
+            add("  macro <nombre> = <comando...>, macros, run <nombre>, @<nombre>, unmacro <nombre>", UiTone.Default);
             add("", UiTone.Default);
             add("COMANDOS", UiTone.Accent);
             foreach (string line in CommandCatalog.FormatHelp().Split('\n'))

@@ -345,6 +345,7 @@ namespace GTABridge.DevConsole.Tests
             var messages = new ConcurrentQueue<ProtocolMessage>();
             var results = new ConcurrentQueue<CommandResultMessage>();
             var warnings = new ConcurrentQueue<string>();
+            var wires = new ConcurrentQueue<string>();
             var gaps = new ConcurrentQueue<(long, long)>();
             string receivedCommand = null;
             int connectionNumber = 0;
@@ -415,14 +416,17 @@ namespace GTABridge.DevConsole.Tests
                 client.CommandResultReceived += r => results.Enqueue(r);
                 client.ProtocolWarning += w => warnings.Enqueue(w);
                 client.SequenceGap += (a, b) => gaps.Enqueue((a, b));
+                client.WireLine += wire => wires.Enqueue(wire);
                 client.Start();
 
                 Assert.True(WaitFor(() => client.IsConnected), "client connects");
                 Assert.True(WaitFor(() => messages.Any(m => m is HelloMessage)), "hello is delivered to subscribers");
+                Assert.True(WaitFor(() => wires.Any(l => l.Contains("\"type\":\"hello\"") && l.Contains("sess1"))));
                 var deliveredHello = messages.OfType<HelloMessage>().First();
                 Assert.Equal("1.6.0", deliveredHello.SdkVersion);
                 Assert.Equal(1234, deliveredHello.Pid);
                 Assert.True(WaitFor(() => messages.Any(m => m is LogMessage l && l.Message == "gap")));
+                Assert.Contains(wires, l => l.Contains("\"message\":\"gap\""));
                 Assert.Equal(1, client.GapCount);
                 Assert.True(gaps.TryDequeue(out (long, long) gap));
                 Assert.Equal((1L, 3L), gap);
@@ -512,6 +516,217 @@ namespace GTABridge.DevConsole.Tests
                 Assert.Equal(1, warnings.Count(w => w.Contains("line ignored")));
             }
             server2.Join(1000);
+        }
+    }
+
+    public class Phase6SessionToolsTests
+    {
+        private const string HelloLine = "{\"type\":\"hello\",\"protocol\":1,\"sessionId\":\"sess42\",\"pid\":1234," +
+            "\"sdkVersion\":\"1.6.0\",\"gameVersion\":\"VC 1.0 EN\"," +
+            "\"startedUtc\":\"2026-12-16T10:00:00.000Z\"," +
+            "\"capabilities\":[\"log\",\"state\",\"event\",\"metric\",\"command\"],\"stateHz\":4,\"ringCapacity\":512}";
+        private const string LogLine = "{\"type\":\"log\",\"seq\":1,\"time\":\"14:32:10.120\",\"level\":\"Info\"," +
+            "\"source\":\"Demo\",\"message\":\"first <script>alert(1)</script>\"}";
+        private const string StateLine = "{\"type\":\"state\",\"seq\":2,\"uptimeMs\":1000,\"gameState\":\"Running\"," +
+            "\"fps\":60,\"frameMs\":16,\"player\":{\"health\":100,\"armour\":0,\"money\":400,\"wanted\":0," +
+            "\"weapon\":\"M4\",\"inCar\":false},\"world\":{\"zone\":\"STREET3\",\"weather\":\"Clear\",\"gameTimeMs\":1000}," +
+            "\"mission\":{\"active\":false,\"name\":\"\"},\"plugins\":[],\"pluginsSummary\":{\"count\":0,\"events\":0,\"errors\":0}}";
+        private const string MetricLine = "{\"type\":\"metric\",\"seq\":3,\"scope\":\"mymod\",\"key\":\"active\"," +
+            "\"value\":3,\"unit\":\"peds\",\"tags\":null,\"updatedUtc\":\"2026-12-16T10:00:00.000Z\"}";
+        private const string EventLine = "{\"type\":\"event\",\"seq\":4,\"kind\":\"missionStart\",\"source\":\"GTABridge\",\"payload\":{\"id\":1}}";
+
+        private static string TempFile(string name)
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "gtabridge-devconsole-tests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            return Path.Combine(dir, name);
+        }
+
+        private static void Cleanup(string path)
+        {
+            try
+            {
+                string dir = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                    Directory.Delete(dir, true);
+            }
+            catch { }
+        }
+
+        [Fact]
+        public void RecorderWritesRawLinesAndReplayReportsMalformedLines()
+        {
+            string path = TempFile("session.ndjson");
+            try
+            {
+                using (var recorder = new SessionRecorder(path))
+                {
+                    string error;
+                    Assert.True(recorder.TryWrite(HelloLine, out error));
+                    Assert.True(recorder.TryWrite(LogLine, out error));
+                    Assert.True(recorder.TryWrite("{broken json", out error));
+                    Assert.True(recorder.TryWrite(StateLine, out error));
+                    Assert.True(recorder.TryWrite(MetricLine, out error));
+                    Assert.True(recorder.TryWrite(EventLine, out error));
+                    Assert.Equal(6, recorder.Count);
+                }
+
+                var messages = new List<ProtocolMessage>();
+                var warnings = new List<string>();
+                SessionReplayResult result = SessionArchive.ReplayFile(path, messages.Add, warnings.Add);
+                Assert.Equal(6, result.Lines);
+                Assert.Equal(5, result.Messages);
+                Assert.Equal(1, result.Warnings);
+                Assert.Equal(1, result.Logs);
+                Assert.Equal(1, result.States);
+                Assert.Equal(1, result.Metrics);
+                Assert.Equal(1, result.Events);
+                Assert.Single(warnings);
+                Assert.IsType<HelloMessage>(messages[0]);
+                Assert.IsType<LogMessage>(messages[1]);
+                Assert.IsType<StateMessage>(messages[2]);
+                Assert.IsType<MetricMessage>(messages[3]);
+                Assert.IsType<EventMessage>(messages[4]);
+
+                IReadOnlyList<ProtocolMessage> loaded = SessionArchive.LoadMessages(path, out string[] loadWarnings);
+                Assert.Equal(5, loaded.Count);
+                Assert.Single(loadWarnings);
+                Assert.Throws<FileNotFoundException>(() => SessionArchive.ReplayFile(path + ".missing", messages.Add, warnings.Add));
+            }
+            finally
+            {
+                Cleanup(path);
+            }
+        }
+
+        [Fact]
+        public void ExportRendersTextAndEscapedHtmlTimeline()
+        {
+            string htmlPath = TempFile("timeline.html");
+            string textPath = TempFile("timeline.txt");
+            try
+            {
+                var history = new EventHistory();
+                var log = new LogMessage(1) { Time = "14:32:10.120", Level = "Info", Source = "Demo", Message = "first <script>alert(1)</script>" };
+                history.AddLog(log);
+                history.AddEvent(new EventMessage(4) { KindName = "missionStart", Source = "GTABridge", PayloadJson = "{\"id\":1}" });
+                var data = new SessionExportData
+                {
+                    Hello = new HelloMessage { SessionId = "sess42", Pid = 1234, SdkVersion = "1.6.0", GameVersion = "VC 1.0 EN", StartedUtc = "2026-12-16T10:00:00.000Z", Capabilities = new[] { "log", "state" }, StateHz = 4, RingCapacity = 512 },
+                    State = new StateMessage(2) { UptimeMs = 1000, GameState = "Running", Fps = 60, FrameMs = 16, Player = new PlayerState { Health = 100, Money = 400, Weapon = "M4" }, World = new WorldState { Zone = "STREET3", Weather = "Clear" }, Mission = new MissionState() },
+                    Metrics = new[] { new MetricMessage(3) { Scope = "mymod", Key = "active", ValueText = "3", Unit = "peds" } },
+                    Entries = history.Query(new HistoryFilter(), EventHistory.DefaultCapacity).Entries,
+                    Counts = history.Counts,
+                    Warnings = new[] { "record failed <x>" },
+                    Source = "pipe GTABridge.DevConsole.1234",
+                    ExportedAt = new DateTimeOffset(2026, 12, 16, 12, 0, 0, TimeSpan.Zero)
+                };
+
+                string html = SessionExport.RenderHtml(data);
+                Assert.Contains("<!DOCTYPE html>", html);
+                Assert.Contains("sess42", html);
+                Assert.Contains("STREET3", html);
+                Assert.Contains("mymod/active = 3 peds", html);
+                Assert.Contains("missionStart", html);
+                Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html);
+                Assert.DoesNotContain("<script>alert(1)</script>", html);
+                Assert.Contains("record failed &lt;x&gt;", html);
+                Assert.Contains("autonomo", html);
+
+                string text = SessionExport.RenderText(data);
+                Assert.Contains("GTABridge DevConsole - session timeline", text);
+                Assert.Contains("Sesion: sess42", text);
+                Assert.Contains("missionStart", text);
+                Assert.Contains("first <script>alert(1)</script>", text);
+                Assert.Contains("Metricas (1):", text);
+
+                string written = SessionExport.WriteHtml(htmlPath, data);
+                Assert.Equal(Path.GetFullPath(htmlPath), written);
+                Assert.True(new FileInfo(htmlPath).Length > 100);
+                string writtenText = SessionExport.WriteText(textPath, data);
+                Assert.Equal(Path.GetFullPath(textPath), writtenText);
+                Assert.Contains("missionStart", File.ReadAllText(textPath));
+            }
+            finally
+            {
+                Cleanup(htmlPath);
+                Cleanup(textPath);
+            }
+        }
+
+        [Fact]
+        public void MacroStoreValidatesPersistsAndRoundTrips()
+        {
+            string path = TempFile("macros.json");
+            try
+            {
+                var store = new CommandMacroStore(path);
+                string error;
+                Assert.True(store.Set("status", "inspect player", out error));
+                Assert.True(store.Set("nearest", "inspect nearest ped", out error));
+                Assert.False(store.Set("bad name", "ping", out error));
+                Assert.False(store.Set("x", "@status", out error));
+                Assert.False(store.Set("x", string.Empty, out error));
+                Assert.True(store.Save(out error), error);
+
+                var loaded = CommandMacroStore.Load(path);
+                Assert.Equal(new[] { "nearest", "status" }, loaded.Names);
+                string line;
+                Assert.True(loaded.TryGet("STATUS", out line));
+                Assert.Equal("inspect player", line);
+                Assert.True(loaded.Set("MISSION", "player", out error));
+                Assert.True(loaded.TryGet("mission", out line));
+                Assert.Equal("player", line);
+                Assert.Equal(3, loaded.All.Length);
+                Assert.True(loaded.Remove("mission", out error));
+                Assert.False(loaded.Remove("mission", out error));
+                Assert.Equal(2, loaded.Names.Length);
+
+                File.WriteAllText(path, "{corrupt");
+                var recovered = CommandMacroStore.Load(path);
+                Assert.Empty(recovered.Names);
+            }
+            finally
+            {
+                Cleanup(path);
+            }
+        }
+
+        [Fact]
+        public void MetricSamplerKeepsNumericRingAndSparkline()
+        {
+            var sampler = new MetricSampler(4);
+            Assert.False(sampler.Add(new MetricMessage(1) { Scope = "m", Key = "text", ValueText = "abc" }));
+            foreach (int value in new[] { 1, 2, 3, 4, 5, 6 })
+                Assert.True(sampler.Add(new MetricMessage(value) { Scope = "m", Key = "fps", ValueText = value.ToString() }));
+
+            double[] samples = sampler.GetSamples("M", "FPS");
+            Assert.Equal(new[] { 3.0, 4.0, 5.0, 6.0 }, samples);
+            string unicode = sampler.FormatSparkline("m", "fps", true);
+            string ascii = sampler.FormatSparkline("m", "fps", false);
+            Assert.Equal(4, unicode.Length);
+            Assert.Equal(4, ascii.Length);
+            Assert.NotEqual(unicode, ascii);
+            Assert.Equal(string.Empty, sampler.FormatSparkline("m", "unknown", true));
+
+            sampler.Add(new MetricMessage(9) { Scope = "m", Key = "single", ValueText = "7" });
+            Assert.Equal(string.Empty, sampler.FormatSparkline("m", "single", true));
+        }
+
+        [Fact]
+        public void CatalogListsLocalCommandsAndCompletesMacroNames()
+        {
+            string help = CommandCatalog.FormatHelp();
+            Assert.Contains("export [html|text] [ruta]", help);
+            Assert.Contains("macro <nombre> = <comando...>", help);
+            Assert.Contains("run <nombre>", help);
+            Assert.True(CommandCatalog.Find("export").LocalOnly);
+            Assert.False(CommandCatalog.IsMutation("export"));
+            Assert.Contains("run", CommandCatalog.Complete("ru"));
+            Assert.Equal(new[] { "status" },
+                CommandCatalog.Complete("run st", null, new[] { "status" }));
+            Assert.Equal("run status ", CommandCatalog.ApplyCompletion("run st", null, 0, new[] { "status" }));
+            Assert.Contains("unmacro", CommandCatalog.GetCommandNames());
         }
     }
 }

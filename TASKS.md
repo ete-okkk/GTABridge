@@ -15,22 +15,29 @@
 
 ## 0. State (2026-12-16)
 
-- **Studio 0.4.1:** sees local `artifacts` (template + package source) so any new project resolves
+- **Studio 0.4.2:** sees local `artifacts` (template + package source) so any new project resolves
   the newest available `GTABridge.VC` (1.6.0 here), references the sibling `UiKit\UiKit.csproj`
   (latest `UiKit.dll` in the designer output and deployed to the game), creates `MainForm` through
   Designer `--new-form` when the project has no form, and finds the Designer packed in a sibling
-  `GTABridge.Designer-<version>` folder. 171/171 Studio tests and 181/181 Designer tests.
-- **DevConsole 0.1.0 implemented and verified in game (2026-12-16), Phases 1-5 closed.**
-  External interactive terminal tool: game-side host/protocol/queues/commands in
-  `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new NuGet packages), viewer in
-  `tools/DevConsole/` (Core + Terminal.Gui 2.6.0, net10.0 x64 self-contained 35.9 MB zip).
-  Evidence: `gtabridge-2026-12-16_220616.log` (Phase 1 probe PASS),
-  `gtabridge-2026-12-16_222635.log` (`autotest PASS protocol=1 ... commands=14`, auto-launch
-  `viewer=launched`, `viewer connected`, live Dashboard screenshot with SDK 1.6.0/RUNNING),
-  `logs/devconsole-selftest.txt`, 13 SDK DevConsole tests + 12 Core tests green, viewer
-  selftest `PASS sections=7 unicode=True theme=dark ping=ok`. Deliverable:
-  `artifacts/GTABridge.DevConsole-0.1.0.zip` + `Documents\GTABridge-Setup` copy,
-  `pack-console.ps1`, `docs/devconsole.md`, `tools/DevConsole/README.md`.
+  `GTABridge.Designer-<version>` folder. Adds the **DevConsole** button (toolbar + Game tab):
+  finds/launches the external viewer for the selected/running game (`--pid` when open) and
+  shows a clear install hint when missing (9 `DevConsoleLauncherTests`). 181/181 Studio tests.
+- **DevConsole 0.2.0 implemented and verified in game (2026-12-16): Phases 1-5 closed and the
+  practical Phase 6 backlog items done.** External interactive terminal tool: game-side
+  host/protocol/queues/commands in `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new NuGet
+  packages), viewer in `tools/DevConsole/` (Core + Terminal.Gui 2.6.0, net10.0 x64
+  self-contained 35.9 MB zip). 0.2.0 adds session recording (`--record`) and offline replay
+  (`--replay`), HTML/text timeline export (`export`, Ctrl+E), persistent command macros
+  (`macro`/`macros`/`run`/`@name`/`unmacro`), per-metric sparklines, and fixes the host pipe
+  name normalization so `--pid`/`--pipe`/discovery use `\.\pipe\GTABridge.DevConsole.<pid>`.
+  Evidence: `gtabridge-2026-12-16_230701.log` (host pipe/connect/disconnect, live record
+  selftest `mode=live events=8 state=Running export=ok ping=ok`, offline replay selftest
+  `mode=replay events=8 state=Running export=ok ping=none`, 49-line archive), earlier
+  `gtabridge-2026-12-16_222635.log` (autotest PASS commands=14, live Dashboard),
+  420 SDK tests (14 DevConsoleTests), 17 Core tests, 181 Studio tests. Deliverables:
+  `artifacts/GTABridge.DevConsole-0.2.0.zip` and `artifacts/GTABridge.Studio-0.4.2.zip`
+  (+ `Documents\GTABridge-Setup` copies), `pack-console.ps1`, `docs/devconsole.md`,
+  `tools/DevConsole/README.md`.
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
   `artifacts/` for the next release).
 - **Phase 11 closed (2026-12-14): 11.1 console, 11.2 camera FOV/aim, 11.3 save-slot title,
@@ -140,37 +147,47 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole Phases 1-5 are
-implemented and verified in game on 2026-12-16 (0.1.0; Phase 6 is the optional backlog in its
-section below). The main implementation tasks are the wrapper/easy-layer gaps below, in this
-order; section 5 (P3, publication and maintenance) stays open in parallel.
+**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.2.0 is
+implemented and verified in game on 2026-12-16 (Phases 1-5 plus recording/replay, export,
+macros, metric sparklines and the Studio DevConsole button; the remaining Phase 6 backlog is
+listed in its section below). The main implementation tasks are the wrapper/easy-layer gaps
+below, in this order; section 5 (P3, publication and maintenance) stays open in parallel.
 
-## GTABridge DevConsole - live external development terminal (implemented 2026-12-16, v0.1.0)
+## GTABridge DevConsole - live external development terminal (implemented 2026-12-16, v0.2.0)
 
-> **Status:** **Phases 1-5 implemented and verified in game (2026-12-16), version 0.1.0.**
-> Phase 6 is optional backlog. **Priority: P1 (closed).** This is the single source of truth for the
-> external DevConsole: a terminal development tool attached to a running GTABridge session, not a
-> passive log tail. Terminal.Gui lives **only in the external process** (net10.0 x64, published
-> self-contained); `GTABridge.dll` stays net48/x86 with **zero new NuGet dependencies** and the
-> existing internal ANSI console remains the fallback.
+> **Status:** **Phases 1-5 and the practical Phase 6 items implemented and verified in game
+> (2026-12-16), version 0.2.0.** Remaining backlog: `eval` (needs explicit sandbox/opt-in
+> design), plugin-contributed panels, remote/multi-instance attach and screenshot/crash links.
+> **Priority: P1 (closed).** This is the single source of truth for the external DevConsole:
+> a terminal development tool attached to a running GTABridge session, not a passive log tail.
+> Terminal.Gui lives **only in the external process** (net10.0 x64, published self-contained);
+> `GTABridge.dll` stays net48/x86 with **zero new NuGet dependencies** and the existing
+> internal ANSI console remains the fallback.
 >
 > **Implementation summary:** game side in `GTABridge/Base/DevConsoleProtocol.cs`,
 > `DevConsoleState.cs`, `DevConsoleQueue.cs`, `DevConsoleHost.cs` (runtime, pipe writer,
 > launcher, autotest, public `DevConsole` API) and `DevConsoleCommands.cs` (builtins);
-> viewer in `tools/DevConsole/GTABridge.DevConsole.Core` and `GTABridge.DevConsole`
-> (Terminal.Gui 2.6.0); tests in `tools/DevConsole/GTABridge.DevConsole.Tests`; packaging
-> `pack-console.ps1`, release/CI hooks, `docs/devconsole.md` and `tools/DevConsole/README.md`.
-> State also carries a `commands` array (builtins + plugin commands) for completion.
-> Single active viewer per session: the host accepts a new client after the previous one
-> disconnects (the autotest probe therefore needs the viewer closed or `internal` mode).
-> **Evidence:** `gtabridge-2026-12-16_220616.log`
-> (`autotest PASS protocol=1 ...`), `gtabridge-2026-12-16_222635.log`
-> (`autotest PASS ... commands=14`, `host started ... viewer=launched`, `viewer connected`,
-> live Dashboard with SDK 1.6.0/RUNNING, `logs/devconsole-selftest.txt`), viewer selftest
-> `PASS sections=7 ... ping=ok` against a mock pipe, 13 SDK `DevConsoleTests` + 12 Core tests,
-> 419 SDK tests green, Release `-warnaserror` green for SDK and UI, `tools/Generator --check`
-> up to date, deliverable `artifacts/GTABridge.DevConsole-0.1.0.zip` (35.9 MB, SHA-256
-> `C794969425E9010B93A1D18A2D45B53E10E1E59AD52CC1B9A61035BB10227817`).
+> viewer in `tools/DevConsole/GTABridge.DevConsole.Core` (including `Session/SessionArchive.cs`,
+> `Session/SessionExport.cs`, `Session/MetricSampler.cs`, `Commands/CommandMacros.cs`) and
+> `GTABridge.DevConsole` (Terminal.Gui 2.6.0); tests in
+> `tools/DevConsole/GTABridge.DevConsole.Tests`; packaging `pack-console.ps1`, release/CI
+> hooks, `docs/devconsole.md` and `tools/DevConsole/README.md`. State carries a `commands`
+> array (builtins + plugin commands) for completion. Single active viewer per session: the
+> host accepts a new client after the previous one disconnects (the autotest probe therefore
+> needs the viewer closed or `internal` mode). 0.2.0 also fixes pipe normalization (host keeps
+> `GTABridge.DevConsole.<pid>` after stripping only `\.\pipe\`) and adds the Studio
+> **DevConsole** button (0.4.2).
+> **Evidence:** `gtabridge-2026-12-16_230701.log` (`host started pipe=GTABridge.DevConsole.9364`,
+> `viewer connected`, `viewer disconnected`, live selftest `mode=live events=8 state=Running
+> export=ok ping=ok`, replay selftest `mode=replay events=8 state=Running export=ok ping=none`,
+> 49-line archive), `gtabridge-2026-12-16_222635.log` (`autotest PASS ... commands=14`,
+> live Dashboard with SDK 1.6.0/RUNNING, `logs/devconsole-selftest.txt`), 420 SDK tests
+> (14 `DevConsoleTests`) + 17 Core tests + 181 Studio tests green, Release `-warnaserror`
+> green for SDK, viewer and Studio, `tools/Generator --check` up to date, deliverables
+> `artifacts/GTABridge.DevConsole-0.2.0.zip` (35.9 MB, SHA-256
+> `E2D55B98C3ED77C46CB1C00D1ADA045A3CBD53808289A643B46C39E3F2239168`) and
+> `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
+> `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
 ### Why this tool exists
 
@@ -277,7 +294,7 @@ Minimum sections and behavior:
   `*.net.dll`, so this folder is inert until launched). `pack-console.ps1` publishes a
   `GTABridge.DevConsole-<version>.zip`; add it to the release/Setup deliverables and update
   `Documents\GTABridge-Setup\README.txt` (new deliverable folder entry, verify `FileVersion` and
-  SHA-256 like Studio/Designer). The external tool has its own version `0.1.0`, independent of the
+  SHA-256 like Studio/Designer). The external tool has its own version `0.2.0`, independent of the
   SDK version, and shake-hands protocol `1`.
 - Do **not** use `SourceCompiler` or arbitrary `eval` in Phases 1-4. `eval`/REPL is a separate
   Phase 6 backlog item requiring explicit safety review and a sandbox/opt-in design.
@@ -491,17 +508,22 @@ Deliverables:
 **Acceptance:** all tests/builds `-warnaserror` green; zip deployable on a clean machine without
 the repo; docs exact; in-game evidence for each mode; fallback verified; deliverables refreshed.
 
-#### Phase 6 - Optional backlog after the core is closed (do not start early)
+#### Phase 6 - Optional backlog after the core is closed (0.2.0 done 2026-12-16)
 
+- [x] Record/replay sessions: `--record <archive>` (raw NDJSON wire transcript) and offline
+      `--replay <archive>` read-only viewer mode with warnings for malformed lines.
+- [x] Export HTML/text timeline: local `export [html|text] [ruta]` and `Ctrl+E`; self-contained
+      escaped HTML report or plain text.
+- [x] Richer charts: per-metric numeric ring (last 60 samples) and sparklines in Dashboard/Plugins.
+- [x] Command macros/favorites: persistent `macro`/`macros`/`run`/`@name`/`unmacro` store and
+      completion.
+- [x] Studio integration button "Open DevConsole" (toolbar + Game tab) for the selected/running
+      game with clear install hint when the viewer zip is missing (Studio 0.4.2).
 - [ ] `eval` REPL / C# snippet execution: only with explicit sandbox/opt-in design, out-of-process
       Roslyn or existing `SourceCompiler` policy, timeout and clear security warning; not part of
-      the core acceptance.
-- [ ] Record/replay sessions, export HTML/text timeline, richer charts, plugin-contributed panels,
-      command macros/favorites, remote/Attach across processes or multiple game instances,
+      the core acceptance (intentionally not started).
+- [ ] Plugin-contributed panels, remote/Attach across processes or multiple game instances,
       screenshot/crash timeline links.
-- [ ] Studio integration button "Open DevConsole" for the selected/running game if the plain file
-      protocol is enough; keep it optional and fail with a clear install hint when the zip is not
-      installed.
 
 ### Verification matrix for an implementing agent
 

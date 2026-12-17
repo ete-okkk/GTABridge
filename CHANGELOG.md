@@ -7,6 +7,29 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.2.0 (recording/replay, export, macros, metric sparklines, 2026-12-16).**
+  Viewer: `--record <archive>` saves the raw NDJSON wire transcript; `--replay <archive>` opens it
+  offline read-only (`REPLAY`; commands rejected; malformed lines become warnings); `export
+  [html|text] [ruta]` and `Ctrl+E` write a self-contained escaped HTML timeline or plain text;
+  persistent command macros (`macro <nombre> = <comando...>`, `macros`, `run <nombre>`,
+  `@<nombre>`, `unmacro <nombre>`) in `macros.json`; per-metric 60-sample sparklines in
+  Dashboard/Plugins. Core adds `SessionArchive`, `SessionExport`, `CommandMacroStore`,
+  `MetricSampler` and `DevConsoleClient.WireLine`. Game host fixes pipe normalization so
+  `\\.\pipe\GTABridge.DevConsole.<pid>` keeps its protocol prefix (manual `--pid`/`--pipe` and
+  pipe discovery now work); timeout results log one warning. Tests: 420 SDK (14
+  `DevConsoleTests` including pipe normalization) + 17 Core tests. Evidence:
+  `gtabridge-2026-12-16_230701.log` (live record selftest `mode=live events=8 state=Running
+  export=ok ping=ok`, replay `mode=replay ... ping=none`, 49-line archive). Deliverable:
+  `artifacts/GTABridge.DevConsole-0.2.0.zip` (35.9 MB, SHA-256
+  `E2D55B98C3ED77C46CB1C00D1ADA045A3CBD53808289A643B46C39E3F2239168`). `eval`/C# execution is
+  not included (needs explicit sandbox/opt-in design); plugin panels/remote attach remain backlog.
+- **GTABridge Studio 0.4.2 (DevConsole button, 2026-12-16).** Toolbar and Game tab add a
+  **DevConsole** button that finds and starts `GTABridge.DevConsole.exe` for the selected or
+  running game (`--pid` when open), searching `<game>\GTABridge\DevConsole\`, next to Studio,
+  `DevConsole`, setup sibling folders, repository build and `PATH`, with a clear install hint
+  when the zip is not extracted. 181/181 Studio tests (9 `DevConsoleLauncherTests`); deliverable
+  `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
+  `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 - **GTABridge DevConsole 0.1.0 (external interactive development terminal, 2026-12-16).**
   Game side (`GTABridge/Base/DevConsole*.cs`, net48/x86, zero new NuGet packages): bounded
   lock-guarded ring/metric/command queue, background named-pipe writer

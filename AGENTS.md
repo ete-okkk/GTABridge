@@ -12,40 +12,49 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **DevConsole 0.1.0 (2026-12-16): external interactive development terminal implemented and
-  verified in game (Phases 1-5 closed; Phase 6 optional backlog).** `GTABridge.dll` keeps
-  `net48/x86` and zero new NuGet packages: `GTABridge/Base/DevConsole*.cs` add a bounded
-  lock-guarded ring/metric/command queue, one background named-pipe writer
-  (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1), a guarded O(1) state collector
-  (~4 Hz, carries `plugins` and `commands`), game-thread command draining with 5 s timeout,
-  `DevConsole` public API (`PublishMetric`, `RegisterCommand`, `Event`) and builtins
-  (`help`, `ping`, `plugins [info]`, `player`, `inspect`, `tp`/`spawn` mutations requiring
-  `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`). Env switches:
-  `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
+- **DevConsole 0.2.0 (2026-12-16): external interactive development terminal implemented and
+  verified in game (Phases 1-5 closed; practical Phase 6 items done; `eval`/panels/remote remain
+  optional backlog).** `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
+  `GTABridge/Base/DevConsole*.cs` add a bounded lock-guarded ring/metric/command queue, one
+  background named-pipe writer (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1),
+  a guarded O(1) state collector (~4 Hz, carries `plugins` and `commands`), game-thread command
+  draining with 5 s timeout, `DevConsole` public API (`PublishMetric`, `RegisterCommand`,
+  `Event`) and builtins (`help`, `ping`, `plugins [info]`, `player`, `inspect`, `tp`/`spawn`
+  mutations requiring `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`).
+  Env switches: `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
   `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`; auto launches
   `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI console and
-  plain log files are unchanged. Viewer: `tools/DevConsole/GTABridge.DevConsole.Core` +
-  `GTABridge.DevConsole` (Terminal.Gui 2.6.0, `net10.0` x64, self-contained publish; direct
-  `System.Text.Json 11.0.1`) with Dashboard, Eventos (filters/follow/detail), Plugins, Entidades,
-  Comandos (history, Tab completion, F8 mutation confirmation), Inspector, Errores, F1 help,
-  dark/light themes, `--ascii`, `--selftest`, settings in `%LOCALAPPDATA%\GTABridge\DevConsole`.
-  Single active viewer per session; reconnect/replay supported. 13 SDK `DevConsoleTests` +
-  12 Core tests (419 SDK tests total); evidence: `gtabridge-2026-12-16_222635.log`
-  (`autotest PASS ... commands=14`, `viewer=launched`, `viewer connected`, live Dashboard with
-  SDK 1.6.0/RUNNING), `logs/devconsole-selftest.txt`, viewer selftest `PASS sections=7 ... ping=ok`.
-  Deliverable: `artifacts/GTABridge.DevConsole-0.1.0.zip` (35.9 MB, SHA-256
-  `C794969425E9010B93A1D18A2D45B53E10E1E59AD52CC1B9A61035BB10227817`) + Setup copy; docs
+  plain log files are unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui 2.6.0 net10.0
+  x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos (filters/follow/
+  detail, 10k bounded history), Plugins, Entidades (read-only inspector), Comandos (history,
+  Tab completion, F8 mutation confirmation, 5 s timeout), Inspector (`env`/`hooks`/`snapshot`),
+  Errores, F1 help, dark/light themes, `--ascii`, `--selftest`, settings in
+  `%LOCALAPPDATA%\GTABridge\DevConsole`. 0.2.0 adds `--record <archive>` and offline `--replay`
+  (`REPLAY` read-only), `export [html|text] [ruta]` + `Ctrl+E` timeline export, persistent
+  `macro`/`macros`/`run`/`@name`/`unmacro`, metric sparklines, and fixes host pipe normalization
+  (`\\.\pipe\GTABridge.DevConsole.<pid>` preserved for `--pid`/`--pipe`/discovery). 420 SDK tests
+  (14 `DevConsoleTests`) + 17 Core tests + 181 Studio tests. Evidence:
+  `gtabridge-2026-12-16_230701.log` (host pipe/connect/disconnect, live selftest
+  `mode=live events=8 state=Running export=ok ping=ok`, replay `mode=replay ... ping=none`,
+  49-line archive), `gtabridge-2026-12-16_222635.log` (`autotest PASS ... commands=14`, live
+  Dashboard with SDK 1.6.0/RUNNING), `logs/devconsole-selftest.txt`. Deliverables:
+  `artifacts/GTABridge.DevConsole-0.2.0.zip` (35.9 MB, SHA-256
+  `E2D55B98C3ED77C46CB1C00D1ADA045A3CBD53808289A643B46C39E3F2239168`),
+  `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
+  `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
   `docs/devconsole.md`; packaging/CI `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml`
   `devconsole` job.
 
-- **Studio 0.4.1 (2026-12-16): new projects always use the latest available and work with Designer.**
+- **Studio 0.4.2 (2026-12-16): new projects always use the latest available and work with Designer; DevConsole button.**
   The version catalog merges the local `Documents\GTABridge\artifacts` packages (or
   `GTABRIDGE_ARTIFACTS`), creation installs the newest local template (`GTABridge.VC.Templates::1.6.0`
   with `--nuget-source`), passes `--Artifacts` when the feed is not the sibling default, and adds a
   reference to the sibling `UiKit\UiKit.csproj` (project output carries the latest `UiKit.dll`, 0.9.5).
   Studio's **Design** button creates `MainForm` through Designer `--new-form` when the project has no
   form yet, and Designer lookup also finds a sibling `GTABridge.Designer-<version>` folder (the Setup
-  layout). 171/171 Studio tests and 181/181 Designer tests green; verified end to end with a fresh
+  layout). 0.4.2 adds the **DevConsole** button (toolbar + Game tab) for the selected/running game with
+  a clear install hint when missing; 181/181 Studio tests (9 `DevConsoleLauncherTests`) and 181/181
+  Designer tests green; verified end to end with a fresh
   Studio project outside `Documents\GTABridge` resolving `GTABridge.VC 1.6.0`, building UiKit 0.9.5
   into its output and Designer 0.2.6 opening the new form.
 
@@ -627,8 +636,9 @@ VCVBExample/ IIIExample/ SAExample/                             ← legacy/froze
                                VCGlobalVarDemo test plugins were removed on 2026-12-12
 tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
-tools/Studio/             ← GTABridge Studio 0.4.0: Core (net8) + WinForms GUI (net8-windows) + tests
+tools/Studio/             ← GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
 tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
+tools/DevConsole/         ← GTABridge DevConsole 0.2.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
@@ -683,15 +693,16 @@ Every **big update or finished milestone** ends by refreshing these two folders.
 **outside the repo**, are never committed and are not published:
 
 - `C:\Users\ete\Documents\GTABridge-Setup\` (next to `GTABridge\`, never inside it): the newest
-  packed **Studio** and **Designer** (`GTABridge.Studio-<ver>.zip`,
-  `GTABridge.Designer-<ver>.zip`). Only the current version stays: the previous zip is replaced,
-  not accumulated. `README.txt` lists the versions and the date.
+  packed **Studio**, **Designer** and **DevConsole** (`GTABridge.Studio-<ver>.zip`,
+  `GTABridge.Designer-<ver>.zip`, `GTABridge.DevConsole-<ver>.zip`). Only the current version
+  stays: the previous zip is replaced, not accumulated. `README.txt` lists the versions, hashes
+  and the date.
 - `C:\Users\ete\Documents\GTABridge\artifacts\`: the newest **NuGet** packages
   (`GTABridge.VC.<ver>.nupkg` and `GTABridge.VC.Templates.<ver>.nupkg`), same rule (current version
   only).
 
 The source is the repo's `artifacts\` (`pack-studio.ps1`, `pack-designer.ps1`, `pack-console.ps1`, `pack.ps1`). Copy from
-there and verify before copying: `GTABridge.Studio.exe`/`GTABridge.Designer.exe` `FileVersion` inside
+there and verify before copying: `GTABridge.Studio.exe`/`GTABridge.Designer.exe`/`GTABridge.DevConsole.exe` `FileVersion` inside
 the zip and the nupkgs by SHA-256. Never hand-edit a zip or a nupkg, and report the copied versions
 in the answer.
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -80,7 +81,7 @@ namespace GTABridge.DevConsole
             _unicode = unicode;
             _selfTest = selfTest;
 
-            Title = "GTABridge DevConsole 0.1.0";
+            Title = "GTABridge DevConsole " + ViewerVersion;
             BorderStyle = LineStyle.None;
             X = 0;
             Y = 0;
@@ -170,7 +171,7 @@ namespace GTABridge.DevConsole
                 Y = Pos.AnchorEnd(1),
                 Width = Dim.Fill(),
                 Height = Dim.Absolute(1),
-                Text = " F1 Ayuda  F2 Seguir  F3 Errores  F4 Plugin  Ctrl+K Comandos  / Buscar  Tab Foco  Q Salir"
+                Text = " F1 Ayuda  F2 Seguir  F3 Errores  F4 Plugin  Ctrl+K Comandos  Ctrl+E Exportar  / Buscar  Tab Foco  Q Salir"
             };
             _keys.SetScheme(_theme.FooterScheme);
             Add(_keys);
@@ -187,6 +188,13 @@ namespace GTABridge.DevConsole
             {
                 key.Handled = true;
                 ShowCommandsInput();
+                return;
+            }
+
+            if (key.IsCtrl && key.KeyCode == KeyCode.E)
+            {
+                key.Handled = true;
+                ExportFromShortcut();
                 return;
             }
 
@@ -383,13 +391,13 @@ namespace GTABridge.DevConsole
             HelloMessage hello = _model.Hello;
             StateMessage state = _model.State;
             ConnectionState conn = _model.ConnectionState;
-            string version = hello != null ? hello.SdkVersion : "0.1.0";
+            string version = hello != null ? hello.SdkVersion : "?";
             string game = hello != null && !string.IsNullOrEmpty(hello.GameVersion) ? hello.GameVersion : "VC 1.0 EN";
             string pid = hello != null ? hello.Pid.ToString(CultureInfo.InvariantCulture) : "?";
             string connText;
             switch (conn)
             {
-                case ConnectionState.Connected: connText = "CONECTADO"; break;
+                case ConnectionState.Connected: connText = _model.IsReplay ? "REPLAY" : "CONECTADO"; break;
                 case ConnectionState.Connecting: connText = "CONECTANDO"; break;
                 case ConnectionState.ProtocolMismatch: connText = "PROTOCOLO INCOMPATIBLE"; break;
                 case ConnectionState.Stopped: connText = "DETENIDO"; break;
@@ -397,7 +405,7 @@ namespace GTABridge.DevConsole
             }
 
             var sb = new StringBuilder();
-            sb.Append(" GTABridge DevConsole 0.1.0");
+            sb.Append(" GTABridge DevConsole ").Append(ViewerVersion);
             sb.Append(" · SDK ").Append(version);
             sb.Append(" · ").Append(game);
             sb.Append(" · pid ").Append(pid);
@@ -429,7 +437,16 @@ namespace GTABridge.DevConsole
             if (string.IsNullOrEmpty(status))
             {
                 ConnectionState conn = _model.ConnectionState;
-                if (conn != ConnectionState.Connected)
+                if (_model.IsReplay)
+                {
+                    status = "REPLAY " + Path.GetFileName(_model.ReplayPath) +
+                        "  ·  eventos " + _model.History.Count +
+                        "  ·  solo lectura (comandos deshabilitados)" +
+                        (_model.ReplayResult != null && _model.ReplayResult.Warnings > 0
+                            ? "  ·  avisos " + _model.ReplayResult.Warnings
+                            : string.Empty);
+                }
+                else if (conn != ConnectionState.Connected)
                 {
                     string error = _model.ConnectionError;
                     status = conn == ConnectionState.ProtocolMismatch
@@ -440,10 +457,12 @@ namespace GTABridge.DevConsole
                 else
                 {
                     status = "Sesion " + (_model.Hello != null ? _model.Hello.SessionId : "?") +
-                        " · pipe " + _model.PipeName +
-                        " · eventos " + _model.History.Count;
+                        "  ·  pipe " + _model.PipeName +
+                        "  ·  eventos " + _model.History.Count;
                     if (_model.GapCount > 0)
-                        status += " · gaps " + _model.GapCount;
+                        status += "  ·  gaps " + _model.GapCount;
+                    if (!string.IsNullOrEmpty(_model.RecordPath))
+                        status += "  ·  REC " + _model.RecordedCount;
                 }
             }
             _status.Text = " " + TextFormatting.Truncate(status, Math.Max(10, ScreenCols - 2));
@@ -452,7 +471,7 @@ namespace GTABridge.DevConsole
             string keys = " F1 Ayuda  F2 Seguir(" + (_eventsFollow ? "on" : "off") + ")  F3 Errores(" +
                 TextFormatting.FormatLevelFilter(_eventsLevelFilter) + ")  F4 Plugin(" +
                 (string.IsNullOrEmpty(_eventsPluginFilter) ? "todos" : _eventsPluginFilter) +
-                ")  Ctrl+K Comandos  / Buscar  Tab Foco  Q Salir";
+                ")  Ctrl+K Comandos  Ctrl+E Exportar  / Buscar  Tab Foco  Q Salir";
             _keys.Text = TextFormatting.Fit(keys, ScreenCols);
             _keys.SetNeedsDraw();
         }
@@ -607,10 +626,23 @@ namespace GTABridge.DevConsole
                 case 8:
                     CloseHelp();
                     _selfTestSections = 7;
+                    {
+                        string exportPath = Path.Combine(Path.GetDirectoryName(ViewerSettings.SettingsPath) ?? Path.GetTempPath(),
+                            "selftest-export.html");
+                        string result;
+                        bool ok = TryExportSession("html", exportPath, out result) &&
+                            File.Exists(exportPath) && new FileInfo(exportPath).Length > 0;
+                        _selfTestExport = ok ? "ok" : "fail";
+                        try { if (File.Exists(exportPath)) File.Delete(exportPath); } catch { }
+                    }
                     break;
                 default:
                     ViewerLog.Write("viewer selftest " + (string.IsNullOrEmpty(_selfTestError) ? "PASS" : "FAIL " + _selfTestError) +
                         " sections=" + _selfTestSections + " unicode=" + _unicode + " theme=" + _theme.Name +
+                        " mode=" + (_model.IsReplay ? "replay" : "live") +
+                        " events=" + _model.History.Count +
+                        " state=" + (_model.State != null ? _model.State.GameState : "none") +
+                        " export=" + (_selfTestExport ?? "none") +
                         " ping=" + (_selfTestPing ?? "none"));
                     RequestStop();
                     break;

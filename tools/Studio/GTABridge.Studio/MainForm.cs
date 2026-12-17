@@ -70,6 +70,7 @@ namespace GTABridge.Studio
             AddButton(toolbar, Strings.Play, OnPlay);
             AddButton(toolbar, Strings.DevLoop, OnDevLoop);
             AddButton(toolbar, Strings.Design, OnDesign);
+            AddButton(toolbar, Strings.DevConsole, OnOpenDevConsole);
             AddButton(toolbar, Strings.OpenFolder, OnOpenFolder);
             AddButton(toolbar, Strings.OpenEditor, OnOpenEditor);
             AddButton(toolbar, Strings.ChangeVersion, OnChangeVersion);
@@ -728,6 +729,54 @@ namespace GTABridge.Studio
             catch (Exception ex)
             {
                 MessageBox.Show(this, Strings.OpenDesignerFailed + ex.Message, Strings.Design,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void OnOpenDevConsole(object sender, EventArgs e)
+        {
+            try
+            {
+                GameLocation game = null;
+                ProjectEntry entry = SelectedEntry();
+                if (entry != null)
+                {
+                    try
+                    {
+                        ProjectDetails details = ProjectInspector.Inspect(entry.CsprojPath, _state.Settings);
+                        string candidate = details != null && !string.IsNullOrWhiteSpace(details.PluginsFolder)
+                            ? details.PluginsFolder
+                            : _state.Settings.DefaultGameFolder;
+                        if (!string.IsNullOrWhiteSpace(candidate))
+                            game = GameInstall.Resolve(candidate);
+                    }
+                    catch (Exception)
+                    {
+                        // The project/game folder may be missing: fall back to the default/running game.
+                    }
+                }
+
+                if (game == null && !string.IsNullOrWhiteSpace(_state.Settings.DefaultGameFolder))
+                {
+                    try { game = GameInstall.Resolve(_state.Settings.DefaultGameFolder); }
+                    catch (Exception) { }
+                }
+
+                string gameRoot = game != null
+                    ? game.GameRoot
+                    : DevConsoleLauncher.FindRunningGameRoot();
+                string executable = DevConsoleLauncher.FindExecutable(null, gameRoot, AppDomain.CurrentDomain.BaseDirectory);
+                DevConsoleLauncher.Launch(executable, DevConsoleLauncher.FindRunningGamePid());
+                _status.Text = Strings.DevConsoleOpened;
+            }
+            catch (StudioException ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.DevConsole,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.DevConsole,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

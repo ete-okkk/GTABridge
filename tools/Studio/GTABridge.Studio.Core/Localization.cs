@@ -76,6 +76,8 @@ namespace GTABridge.Studio.Core
                 { "Play", new[] { "Jugar", "Play" } },
                 { "DevLoop", new[] { "Dev loop", "Dev loop" } },
                 { "Design", new[] { "Diseñar", "Design" } },
+                { "DevConsole", new[] { "DevConsole", "DevConsole" } },
+                { "DevConsoleOpened", new[] { "DevConsole abierto.", "DevConsole opened." } },
                 { "ChangeVersion", new[] { "Cambiar versión", "Change version" } },
                 { "OpenFolder", new[] { "Abrir carpeta", "Open folder" } },
                 { "OpenEditor", new[] { "Abrir en el editor", "Open in editor" } },

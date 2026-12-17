@@ -80,8 +80,8 @@ namespace GTABridge
             string pipeName = _options.PipeName;
             if (string.IsNullOrEmpty(pipeName))
                 pipeName = DevConsoleProtocol.PipeNameFor(Process.GetCurrentProcess().Id);
-            if (pipeName.StartsWith(DevConsoleProtocol.PipePrefix, StringComparison.OrdinalIgnoreCase))
-                pipeName = pipeName.Substring(DevConsoleProtocol.PipePrefix.Length);
+            if (pipeName.StartsWith(@"\\.\pipe\", StringComparison.OrdinalIgnoreCase))
+                pipeName = pipeName.Substring(@"\\.\pipe\".Length);
             _options.PipeName = pipeName;
 
             if (_options.StateHz < 1) _options.StateHz = 1;
@@ -220,10 +220,12 @@ namespace GTABridge
 
             try
             {
-                long ageMs = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds -
-                    request.EnqueuedUtcMs;
+                long nowUtcMs = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                long ageMs = nowUtcMs - request.EnqueuedUtcMs;
                 if (ageMs > _options.CommandTimeoutMs)
                 {
+                    Diagnostics.Warn("[DevConsole] command '" + request.Name + "' timed out before execution (age=" +
+                        ageMs + " ms, id=" + request.Id + ")");
                     _queue.EnqueueResult(new DevConsoleCommandResponse
                     {
                         Id = request.Id,
@@ -1644,7 +1646,7 @@ namespace GTABridge
             {
                 DevConsoleHost host = DevConsoleRuntime.Active;
                 if (host != null)
-                    return DevConsoleProtocol.PipePrefix + host.PipeName;
+                    return @"\\.\pipe\" + host.PipeName;
                 return DevConsoleProtocol.PipeNameFor(Process.GetCurrentProcess().Id);
             }
         }

@@ -23,6 +23,7 @@ namespace GTABridge.Studio
         private Button _refresh;
         private Button _openGame;
         private Button _openLogs;
+        private Button _devConsole;
         private Label _folder;
         private Label _summary;
         private Label _notice;
@@ -175,10 +176,12 @@ namespace GTABridge.Studio
             _toggle = MakeButton(Strings.EnableDisable, OnToggle);
             _openGame = MakeButton(Strings.OpenGameFolder, OnOpenGame);
             _openLogs = MakeButton(Strings.OpenLogs, OnOpenLogs);
+            _devConsole = MakeButton(Strings.DevConsole, OnOpenDevConsole);
             buttons.Controls.Add(_refresh);
             buttons.Controls.Add(_toggle);
             buttons.Controls.Add(_openGame);
             buttons.Controls.Add(_openLogs);
+            buttons.Controls.Add(_devConsole);
 
             _notice = new Label
             {
@@ -274,6 +277,7 @@ namespace GTABridge.Studio
             _refresh.Enabled = enabled;
             _openGame.Enabled = enabled;
             _openLogs.Enabled = enabled;
+            _devConsole.Enabled = enabled;
             _follow.Enabled = enabled;
             UpdateToggleButton();
         }
@@ -436,6 +440,30 @@ namespace GTABridge.Studio
             catch (Exception ex)
             {
                 MessageBox.Show(this, Strings.LogReadError + ex.Message, Strings.AppTitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void OnOpenDevConsole(object sender, EventArgs e)
+        {
+            try
+            {
+                string gameRoot = _game != null
+                    ? _game.GameRoot
+                    : DevConsoleLauncher.FindRunningGameRoot();
+                string executable = DevConsoleLauncher.FindExecutable(
+                    null, gameRoot, AppDomain.CurrentDomain.BaseDirectory);
+                DevConsoleLauncher.Launch(executable, DevConsoleLauncher.FindRunningGamePid());
+                _notice.Text = Strings.DevConsoleOpened;
+            }
+            catch (StudioException ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.DevConsole,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, Strings.DevConsole,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

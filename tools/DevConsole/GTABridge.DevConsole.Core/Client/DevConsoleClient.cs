@@ -52,6 +52,9 @@ namespace GTABridge.DevConsole.Core.Client
         public event Action<string> ProtocolWarning;
         public event Action<long, long> SequenceGap;
 
+        /// <summary>Every non-empty NDJSON line received from the game (for session recording).</summary>
+        public event Action<string> WireLine;
+
         public DevConsoleClient(string pipeName, int connectTimeoutMs = 1500,
             int maxReconnectDelayMs = 5000)
         {
@@ -65,8 +68,6 @@ namespace GTABridge.DevConsole.Core.Client
             if (string.IsNullOrWhiteSpace(pipeName))
                 throw new ArgumentException("pipe name is required", nameof(pipeName));
             string name = pipeName.Trim();
-            if (name.StartsWith(DevConsoleProtocol.PipePrefix, StringComparison.OrdinalIgnoreCase))
-                return name.Substring(DevConsoleProtocol.PipePrefix.Length);
             if (name.StartsWith(@"\\.\pipe\", StringComparison.OrdinalIgnoreCase))
                 return name.Substring(@"\\.\pipe\".Length);
             return name;
@@ -216,6 +217,7 @@ namespace GTABridge.DevConsole.Core.Client
                     string first = reader.ReadLine();
                     if (first == null)
                         throw new IOException("connection closed before hello");
+                    Raise(() => WireLine?.Invoke(first));
 
                     ProtocolMessage helloMessage;
                     string parseError;
@@ -254,6 +256,8 @@ namespace GTABridge.DevConsole.Core.Client
                     string line;
                     while (!_stop && (line = reader.ReadLine()) != null)
                     {
+                        if (line.Length > 0)
+                            Raise(() => WireLine?.Invoke(line));
                         ProtocolMessage message;
                         string error;
                         if (!DevConsoleParser.TryParse(line, out message, out error))

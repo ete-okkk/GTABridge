@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
     Logica de GTABridge Studio, sin UI.
@@ -16,7 +16,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <AssemblyName>GTABridge.Studio.Core</AssemblyName>
     <RootNamespace>GTABridge.Studio.Core</RootNamespace>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GTABridgeDeploy>false</GTABridgeDeploy>
     <!-- Herramienta, no SDK: los analyzers de estilo no aportan y la CI exige -warnaserror. -->

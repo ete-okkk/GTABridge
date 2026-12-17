@@ -433,6 +433,16 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void HostNormalizesWindowsPipePathWithoutLosingProtocolPrefix()
+        {
+            string full = DevConsoleProtocol.PipeNameFor(Process.GetCurrentProcess().Id);
+            var host = new DevConsoleHost(NewOptions(full));
+            Assert.Equal(full.Substring(@"\\.\pipe\".Length), host.PipeName);
+            Assert.StartsWith(DevConsoleProtocol.PipePrefix, @"\\.\pipe\" + host.PipeName);
+            Assert.Equal(full, @"\\.\pipe\" + host.PipeName);
+        }
+
+        [Fact]
         public void PipeHostStreamsHelloLogEventMetricStateAndCommands()
         {
             DevConsoleCommandRegistry.Clear();

@@ -1,9 +1,9 @@
 # GTABridge DevConsole
 
-**Version 0.1.0 (2026-12-16).** An external, interactive development terminal for a running
+**Version 0.2.0 (2026-12-16).** An external, interactive development terminal for a running
 GTABridge session on GTA Vice City 1.0 EN. It is not a log tail: it observes live state,
-inspects entities and executes validated commands on the game thread while never making the
-game depend on it.
+inspects entities, records/replays sessions, exports timelines and executes validated commands
+on the game thread while never making the game depend on it.
 
 ## Why external
 
@@ -24,10 +24,10 @@ is `net10.0`-only and would drag newer framework assemblies into the game. There
 | Component | Path | Notes |
 |---|---|---|
 | Game host, protocol, queues | `GTABridge/Base/DevConsole*.cs` | Named-pipe server, ring, metrics, state collector, command registry, builtins, launcher, autotest probe |
-| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, named-pipe client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker, pipe discovery |
-| Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Entidades, Comandos, Inspector, Errores, Help |
-| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion, fake pipe client/reconnect/gaps/mismatch/unknown messages |
-| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.1.0.zip` |
+| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, named-pipe client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker, session archive/export, macros, metric sampler, pipe discovery |
+| Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Entidades, Comandos, Inspector, Errores, Help, local commands |
+| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion, fake pipe client/reconnect/gaps/mismatch/unknown messages, recording/replay, export, macros and metric sampler |
+| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.2.0.zip` |
 
 ## Environment switches (game side)
 
@@ -43,37 +43,101 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 
 ## Viewer CLI and storage
 
-`GTABridge.DevConsole.exe [--pipe <name>] [--pid <pid>] [--theme dark|light] [--ascii|--unicode] [--selftest] [--help] [--version]`
+`GTABridge.DevConsole.exe [--pipe <name>] [--pid <pid>] [--record <archive>] [--replay <archive>] [--theme dark|light] [--ascii|--unicode] [--selftest] [--help] [--version]`
 
-- Without `--pipe`/`--pid`, discovers a live `GTABridge.DevConsole.<pid>` pipe.
+- Without `--pipe`/`--pid`/`--replay`, discovers a live `GTABridge.DevConsole.<pid>` pipe.
+- `--record <archive>` writes every raw NDJSON wire line received from the game (hello, log,
+  event, state, metric, commandResult, pong) to the file while the viewer runs. `--record` and
+  `--replay` cannot be combined.
+- `--replay <archive>` opens a recorded session offline in read-only mode (`REPLAY` in the
+  header/footer; commands are rejected and never sent anywhere).
+- `--selftest` cycles all seven sections, sends `ping`, exports the timeline to a temporary
+  HTML (verified and removed) and logs `viewer selftest PASS ...` with mode/events/state/export/ping.
 - Settings: `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json` (`theme`, `unicode`); CLI wins.
+- Macros: `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json` (`version`, `macros` map).
+- Default exports: `%LOCALAPPDATA%\GTABridge\DevConsole\exports\devconsole-<session>-<stamp>.html|txt`.
 - Viewer diagnostics: `%LOCALAPPDATA%\GTABridge\DevConsole\viewer.log`.
 - Install layout: `<game>\GTABridge\DevConsole\` (self-contained). The loader only scans top-level
   `*.net.dll`, so the folder is inert until launched.
 
 ## UI
 
-- Header: viewer version, SDK version, game version, pid, game state, uptime, FPS, connection.
+- Header: viewer version, SDK version, game version, pid, game state, uptime, FPS, connection
+  (`CONECTADO`/`REPLAY`/`DESCONECTADO`).
 - Sidebar: Dashboard, Eventos, Plugins, Entidades, Comandos, Inspector, Errores.
-- Footer: connection/session status, pending mutation confirmation, key hints.
-- Dashboard: session/pipe/hello capabilities, game/player/world/mission state, event counters
-  and 24 s activity sparkline (Unicode or ASCII with `--ascii`), last error, plugins, metrics,
-  viewer warnings.
+- Footer: connection/session status (`REC <lines>` while recording), pending mutation
+  confirmation, key hints.
+- Dashboard: session/pipe/replay source, game/player/world/mission state, event counters and
+  24 s activity sparkline (Unicode or ASCII with `--ascii`), last error, plugins, metrics with
+  per-metric sparklines, viewer warnings.
 - Eventos: live feed (server ring replay + live logs/domain events), filters by level/plugin/
   text, follow/pause, detail pane with seq/level/source/time/repeat/payload, bounded 10,000
   entry history; `clear` clears only the viewer view.
 - Plugins: loaded plugins with events/errors/metric counts, detail pane with plugin commands,
-  metrics and recent errors.
+  metrics (+ sparklines) and recent errors.
 - Entidades: read-only inspector via `inspect player|nearest ped|car|object|<kind> <handle>`.
-- Comandos: REPL with history (↑↓), `Tab` completion from builtins + `state.commands`,
-  local `help`/`clear`, validation, async results with 5 s timeout, non-modal confirmation on
-  `F8`/`Esc` for mutations, command palette via `Ctrl+K`.
-- Inspector: session/hello/state/selected event, automatic `env` + `hooks` request, input for
-  read-only commands (`env`, `hooks`, `metrics`, `snapshot [ruta]`); mutations rejected here.
+- Comandos: REPL with history (↑/↓), `Tab` completion from builtins + `state.commands` + macro
+  names, local commands, validation, async results with 5 s timeout, non-modal confirmation on
+  `F8`/`Esc` for mutations, command palette via `Ctrl+K`, quick HTML export via `Ctrl+E`.
+- Inspector: session/hello/state/selected event, automatic `env` + `hooks` request when live,
+  input for read-only commands (`env`, `hooks`, `metrics`, `snapshot [ruta]`); mutations and
+  replay commands are rejected.
 - Help overlay: `F1`.
 - Themes: dark (default) and light; all roles set through `ConsoleTheme` schemes.
 - Works from 80x24; tiny/unknown widths are clipped safely by Terminal.Gui, text is fitted to
   the driver's columns and nothing throws on resize.
+
+## Session tools (0.2.0)
+
+### Recording and replay
+
+- `SessionRecorder` (Core `Session/SessionArchive.cs`) appends raw NDJSON lines to an archive,
+  thread-safely, with a line counter and clear I/O error capture (recording failures become a
+  viewer warning; the live viewer keeps working).
+- `SessionArchive.ReplayFile` feeds a recorded archive through the same parser and message
+  types as the live pipe. Malformed/unknown archive lines are counted and reported as warnings;
+  a missing archive fails with a clear CLI error. `SessionModel.OpenReplay` uses this path and
+  exposes `IsReplay`/`ReplayResult`; `TrySendCommand` refuses commands while replaying.
+- `DevConsoleClient.WireLine` emits every non-empty line read from the host, so the recording
+  is the actual wire transcript (including the hello line and command results).
+
+### Export
+
+- `SessionExport.WriteHtml`/`WriteText` render the current timeline (hello, state, metrics,
+  counts, warnings and bounded history entries) to a self-contained UTF-8 file. HTML uses
+  inline dark CSS, summary cards and a timeline table; every game/plugin value is HTML-escaped
+  (`SessionExport.EscapeHtml`) and no remote resource is referenced. Text is plain and
+  readable in any editor.
+- Viewer-local command `export [html|text] [ruta]`: defaults to HTML in `exports\`; `export
+  text` selects `.txt`; `export <ruta>.txt` infers text; `Ctrl+E` exports HTML to the default
+  name. It never sends anything to the game.
+
+### Command macros / favorites
+
+- `CommandMacroStore` persists named command lines in `macros.json` (max 100 macros, names
+  `[A-Za-z0-9_.-]{1,32}`, command line max 8,000 chars, single line, no nested `@`/`macro`
+  definition). It round-trips JSON safely and ignores corrupt files.
+- In Comandos:
+  - `macro <nombre> = <comando...>` saves a macro (`macro` or `macros` lists them);
+  - `unmacro <nombre>` removes one;
+  - `run <nombre>` or `@<nombre>` expands it with the usual parser, validation and `F8`
+    confirmation; macro chains are limited to depth 4.
+  - `Tab` completes macro names after `run`/`unmacro`.
+- Macros can wrap read-only commands, plugin commands, mutations (confirm with `F8`) and
+  local commands such as `export`.
+
+### Metric sparklines
+
+- `MetricSampler` keeps the last 60 numeric samples per `scope/key` (non-numeric metrics still
+  update the latest value table but produce no sparkline). Dashboard and Plugins render the
+  sparkline next to the latest value in Unicode or ASCII.
+
+### Not included yet
+
+`eval`/C# snippet execution is intentionally **not** implemented: it needs an explicit
+sandbox/opt-in design and security review (the backlog keeps it separate). Plugin-contributed
+panels, remote/multi-instance attach and screenshot/crash timeline links also remain in the
+Phase 6 backlog.
 
 ## Protocol (version 1)
 
@@ -99,20 +163,25 @@ On connect the host sends `hello` and replays the last `ringCapacity` log/event 
 `seq` is assigned monotonically when messages are written; the client reports gaps (dropped
 ring entries) in the footer/dashboard.
 
+**Pipe name:** the host consumes `\\.\pipe\GTABridge.DevConsole.<pid>` as the short name
+`GTABridge.DevConsole.<pid>` (only the `\\.\pipe\` prefix is stripped). 0.2.0 fixes a 0.1.0
+normalization bug that left only the pid as the pipe name and broke manual `--pid`/`--pipe`
+attachment and pipe discovery (`HostNormalizesWindowsPipePathWithoutLosingProtocolPrefix`).
+
 ## Queues and threading rules
 
 - `DevConsoleQueue`: lock-guarded bounded ring (default 2,048 entries, replay 512). `TryEnqueueLog` never blocks. Repeated identical pending lines coalesce (`repeat`). Overflow evicts the oldest `Trace`/`Debug` first, counts dropped lines and emits one `logsDropped` event when room exists; `Warn`/`Error` are not silently lost beyond the ring bound (the file log is the durable record).
 - State snapshots coalesce to the latest; dirty metrics coalesce per key (latest wins).
 - One background thread `GTABridge.DevConsole.Pipe` owns the pipe server, JSON writing and short write timeouts (100 ms); a slow/dead client is disconnected. A short-lived reader thread per client reads/parses lines and enqueues commands/pongs. One client is served at a time.
-- The game thread (`GameEvents.GameProcess` -> `DevConsoleRuntime`) only measures frame time, collects the O(1) state snapshot at 4 Hz (only when Vice City process is recognised; all reads guarded/try-catch) and drains at most one command per tick with a 5 s timeout budget.
+- The game thread (`GameEvents.GameProcess` -> `DevConsoleRuntime`) only measures frame time, collects the O(1) state snapshot at 4 Hz (only when Vice City process is recognised; all reads guarded/try-catch) and drains at most one command per tick with a 5 s timeout budget. Timeout results are logged (`command '<name>' timed out before execution ...`).
 - Every command handler is wrapped in `try/catch` (`GameplayException`/validation errors become `ok:false` lines) and runs on the game thread. `Game.IsPlaying` and pointer guards protect native calls.
 - Shutdown happens on process exit (`ProcessExit`/`DomainUnload`); the host deliberately stays alive across `CGame::Shutdown` when returning to the menu so the viewer keeps working for the next game/save. Host lifecycle logs `[DevConsole] host started`, `viewer connected`, `viewer disconnected`, `autotest PASS/FAIL`.
 
-## Built-in commands
+## Built-in and local commands
 
 | Command | Behaviour |
 |---|---|
-| `help [comando]` | Lists registered commands (SDK + plugins) or one command |
+| `help [comando]` | Lists registered commands (SDK + plugins + local) or one command |
 | `ping` | Replies `pong`; verifies the game thread drains commands |
 | `plugins [info <id>]` | Lists loaded plugins or shows class/version/description/hotkeys/commands/metrics |
 | `player` | Health, armour, money, wanted, weapon, position, heading, zone, skin, vehicle, mission |
@@ -124,30 +193,52 @@ ring entries) in the footer/dashboard.
 | `log tail [n]` | Last n (1..200, default 20) lines of the plain file log, shared read |
 | `metrics` | Latest values published via `DevConsole.PublishMetric` |
 | `snapshot [ruta]` | Writes a plain-text snapshot (env/state/metrics/recent ring) to the log directory or given path |
-| `clear` | Viewer-local: clears the Eventos view (never touches the game log) |
+| `clear` *(local)* | Clears the Eventos view (never touches the game log) |
+| `export [html|text] [ruta]` *(local)* | Writes the session timeline to a standalone file |
+| `macro <nombre> = <comando...>` / `macros` *(local)* | Saves/list persistent command macros |
+| `unmacro <nombre>` / `run <nombre>` / `@<nombre>` *(local)* | Removes/executes persistent command macros |
 
 Plugin API (public, BCL-only, C# 7.3): `DevConsole.PublishMetric(key, double|string|bool, unit?)`,
 `DevConsole.RegisterCommand(scope, name, summary, Func<string[], string>)`,
 `DevConsole.RegisterCommand(name, summary, handler)`, `DevConsole.Event(kind, payloadJson?)`,
-`DevConsole.PipeName`.
+`DevConsole.PipeName` (full `\\.\pipe\GTABridge.DevConsole.<pid>` path).
 
 ## Verification evidence (2026-12-16)
 
-- Unit: 419 SDK tests green (including 13 `DevConsoleTests`: golden NDJSON, parser limits, queue coalescing/drop/summary, metrics/state, registry/builtins, fake pipe end-to-end + reconnect, non-blocking enqueue, timeout conversion, plain-log mirror, internal/off modes); 12 DevConsole Core tests green (protocol parse/encode, history ring/filters/sparkline, command parser/catalog/completion/tracker, fake pipe connect/reconnect/gap/mismatch/unknown warning). SDK build Release `-warnaserror` and UI build `-warnaserror` clean; `tools/Generator --check` up to date.
-- In-game Phase 1/4 probe (`GTABRIDGE_CONSOLE_HOST=internal`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`, `gtabridge-2026-12-16_222635.log`):
-  `22:28:02.603 INFO [DevConsole] autotest PASS protocol=1 client=first hello+command+state+metric(no) commands=14 client=reconnect hello+command+state+metric(yes)`;
-  snapshot written `logs/devconsole-selftest.txt`; no AV.
-- In-game Phase 2/3 viewer (`GTABRIDGE_CONSOLE_HOST=auto`, `gtabridge-2026-12-16_222635.log`):
-  `22:26:36.145 INFO [DevConsole] host started pipe=12176 mode=auto viewer=launched (C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge\DevConsole\GTABridge.DevConsole.exe)`;
-  `22:26:37.491 INFO [DevConsole] viewer connected`; Terminal.Gui Dashboard showed `SDK 1.6.0 · VC 1.0 EN · pid 12176 · RUNNING · FPS 29.6 · CONECTADO`, live player `vida 100 · dinero $0 · wanted 0 · arma Unarmed`, zone `STREET3`, weather `ExtraSunny`.
-- Viewer self-test against a mock pipe (dark/light, Unicode/ASCII): `viewer selftest PASS sections=7 unicode=True theme=dark ping=ok`; exits code 0.
-- Packaging: `pack-console.ps1` produced `artifacts/GTABridge.DevConsole-0.1.0.zip` (35.9 MB, PE x64, `FileVersion 0.1.0.0`, self-contained `includedFrameworks`, SHA-256 `C794969425E9010B93A1D18A2D45B53E10E1E59AD52CC1B9A61035BB10227817`).
+- Unit: 420 SDK tests green (14 `DevConsoleTests`: golden NDJSON, parser limits, queue
+  coalescing/drop/summary, metrics/state, registry/builtins, pipe name normalization, fake pipe
+  end-to-end + reconnect, non-blocking enqueue, timeout conversion, plain-log mirror,
+  internal/off modes); 17 DevConsole Core tests green (protocol parse/encode, history
+  ring/filters/sparkline, command parser/catalog/completion/tracker, fake pipe
+  connect/reconnect/gap/mismatch/unknown warning, recorder/replay warnings, export HTML
+  escaping/text, macro store validation/round-trip, metric sampler); 181 Studio tests green
+  (including 9 `DevConsoleLauncherTests`). Release builds `-warnaserror` clean for SDK, viewer
+  and Studio; `tools/Generator --check` up to date.
+- In-game live record + replay (`GTABRIDGE_CONSOLE_HOST=internal`,
+  `gtabridge-2026-12-16_230701.log`):
+  `23:07:01.571 INFO  [DevConsole] host started pipe=GTABridge.DevConsole.9364 mode=internal viewer=manual`;
+  `23:07:16.313 INFO  [DevConsole] viewer connected`; `23:07:25.833 INFO  [DevConsole] viewer disconnected`.
+  Viewer log:
+  `2026-12-16 23:07:16.288 starting viewer 0.2.0 pipe=GTABridge.DevConsole.9364 record=...devconsole-session-0.2.0-final.ndjson ... selftest=1`;
+  `2026-12-16 23:07:25.756 viewer selftest PASS sections=7 unicode=True theme=dark mode=live events=8 state=Running export=ok ping=ok`;
+  `2026-12-16 23:07:26.345 starting viewer 0.2.0 replay=...devconsole-session-0.2.0-final.ndjson ... selftest=1`;
+  `2026-12-16 23:07:35.773 viewer selftest PASS sections=7 unicode=True theme=dark mode=replay events=8 state=Running export=ok ping=none`.
+  Archive: 49 NDJSON lines, 58,268 bytes; replay shows the same 8 events and `Running` state.
+- Earlier Phase 1-5 evidence remains in `gtabridge-2026-12-16_222635.log` (autotest PASS
+  protocol=1 commands=14, auto-launch live Dashboard) and `logs/devconsole-selftest.txt`.
+- Packaging: `artifacts/GTABridge.DevConsole-0.2.0.zip` (35.9 MB, PE x64, `FileVersion
+  0.2.0.0`, self-contained runtimeconfig, SHA-256
+  `E2D55B98C3ED77C46CB1C00D1ADA045A3CBD53808289A643B46C39E3F2239168`); Studio
+  `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
+  `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
 ## Troubleshooting
 
-- **Viewer says DESCONECTADO/CONECTANDO**: check the game is running with the DevConsole host (`GTABRIDGE_CONSOLE_HOST` not `off`), the viewer matches the game's pid (`--pid`/`--pipe`), and the log contains `[DevConsole] host started pipe=<pid>`.
+- **Viewer says DESCONECTADO/CONECTANDO**: check the game is running with the DevConsole host (`GTABRIDGE_CONSOLE_HOST` not `off`), the viewer matches the game's pid (`--pid`/`--pipe`), and the log contains `[DevConsole] host started pipe=GTABridge.DevConsole.<pid>`. The current host keeps the full protocol prefix; if you use an older `GTABridge.dll` with 0.2.0, update the SDK runtime too.
 - **Auto-launch does not open a window**: ensure `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` exists or set `GTABRIDGE_DEVCONSOLE_PATH`; the launch failure is logged once and the internal console fallback remains.
-- **Commands say "not connected"**: the pipe client is reconnecting; commands are only sent while connected. Wait for `CONECTADO` in the header.
+- **Commands say "not connected" or "replay is read-only"**: the pipe client is reconnecting, or the viewer is in `--replay` mode (commands are disabled by design). Wait for `CONECTADO` in the header; in replay open a live session instead.
 - **Viewer opens with light/ASCII unexpectedly**: delete `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json` or pass `--theme dark --unicode`.
+- **A macro is missing or wrong**: check `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json` or run `macros`; a corrupt file is ignored safely (the viewer opens with no macros).
+- **Replay says "session archive not found"**: pass an existing archive path to `--replay`; the error is printed before the UI starts (exit code 2).
 - **Autotest never passes while the viewer is open**: the host serves one client at a time; close the viewer or run the autotest without auto-launch (`GTABRIDGE_CONSOLE_HOST=internal`).
 - **Protocol mismatch**: viewer and `GTABridge.dll` must both speak protocol 1 (`hello` reports it).

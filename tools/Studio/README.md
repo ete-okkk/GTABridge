@@ -29,6 +29,11 @@ using the terminal, plus day-to-day work:
 - **Dev loop**: opens the project's `dev.ps1` in a console (Ctrl+C works).
 - **Design**: opens GTABridge Designer on the project form. The designer is a separate x86 tool
   shipped as its own zip (`GTABridge.Designer-<version>.zip`).
+- **DevConsole**: opens the external GTABridge DevConsole viewer for the selected/running game
+  (also available in the Game tab). The viewer is shipped separately as
+  `GTABridge.DevConsole-<version>.zip`; if it is not extracted in
+  `<game>\GTABridge\DevConsole\` (or next to Studio / in the repository build), Studio shows
+  the install hint instead of failing silently.
 - **Change version**: patches the `.csproj`, restores, verifies the resolved version and rolls back
   on failure.
 - **Sample gallery**: when creating a plugin you can start from a minimal, already written
@@ -43,8 +48,8 @@ The editor and breakpoint debugging are out of scope by design.
 
 1. Unzip `GTABridge.Studio-<version>.zip` into a folder, for example
    `%LOCALAPPDATA%\GTABridge\StudioApp`. The zip is generated with `.\pack-studio.ps1` or downloaded
-   from the SDK release assets on GitHub (`v1.0.4` ships `GTABridge.Studio-0.4.0.zip`; a
-   `studio-v*` release only exists when Studio is published separately).
+   from the SDK release assets on GitHub (`0.4.2` is the current Studio version; a `studio-v*`
+   release only exists when Studio is published separately).
 2. Run `GTABridge.Studio.exe`.
 3. The first time, Windows may show **SmartScreen** ("Windows protected your PC") because the
    executable is not signed: *More info* -> *Run anyway*.
@@ -71,6 +76,9 @@ The editor and breakpoint debugging are out of scope by design.
 7. **Change version**: pick another `GTABridge.VC` version without editing the `.csproj` by hand.
 8. **Design**: opens the x86 designer on the project's form; save there and back in Studio press
    **Build** or **Deploy**.
+9. **DevConsole**: opens the external terminal for the selected/running game; it needs
+   `GTABridge.DevConsole-<version>.zip` extracted to `<game>\GTABridge\DevConsole\` (or next to
+   Studio). The same button is in the **Game** tab. See [DevConsole](../DevConsole/README.md).
 
 The project list lives in `%LOCALAPPDATA%\GTABridge\Studio\projects.json`. The game folder is read
 from each project's `local.props`.
@@ -113,6 +121,17 @@ Both are stored with the project list in `%LOCALAPPDATA%\GTABridge\Studio\projec
 back on the next start. The **Updates** button checks the latest published `GTABridge.VC` version on
 nuget.org and offers to open the package page; on startup it checks in the background and, if there
 is a new one, announces it in the status bar.
+
+## DevConsole
+
+**DevConsole** (toolbar and **Game** tab) starts `GTABridge.DevConsole.exe` for the selected
+project's game (or the running `gta-vc.exe`), passing `--pid <pid>` when the game is open.
+Studio looks for the viewer in `<game>\GTABridge\DevConsole\`, next to Studio, in a `DevConsole`
+subfolder, in a sibling `GTABridge.DevConsole-<version>` Setup folder (newest wins), in the
+repository build and on the `PATH`. If it is missing, a dialog explains where to extract
+`GTABridge.DevConsole-<version>.zip` from the release. Double-clicking a log line is not needed:
+the viewer has its own live Eventos, Dashboard and Comandos tabs; see
+[DevConsole](../DevConsole/README.md).
 
 ## Game tab
 
@@ -158,6 +177,12 @@ GTABridge.Studio.exe --create-headless --name MyPlugin --author Tester `
 
 The exit code is 0 when everything went well. The log includes `RESULT` lines with paths and the
 resolved version. It is not the normal way to use it.
+
+## Changes 0.4.2
+
+- Added the **DevConsole** button (toolbar and Game tab) to open the external DevConsole viewer
+  for the selected/running game, with a clear install hint when the viewer zip is not extracted.
+- 181/181 Studio tests (9 new `DevConsoleLauncherTests`).
 
 ## Changes 0.4.1
 

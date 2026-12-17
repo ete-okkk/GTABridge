@@ -1,4 +1,4 @@
-# GTABridge DevConsole 0.1.0
+# GTABridge DevConsole 0.2.0
 
 External interactive development terminal for a running **GTABridge** session on
 **GTA Vice City 1.0 EN**. It connects to the game through a local named pipe and shows live
@@ -14,19 +14,23 @@ its `net48/x86` runtime with no new dependencies.
 3. Start the game. With the default `GTABRIDGE_CONSOLE_HOST=auto`, the SDK launches
    `GTABridge\DevConsole\GTABridge.DevConsole.exe --pipe GTABridge.DevConsole.<pid>`.
 
-Manual start (connect to an already running session):
+Manual start / live recording / offline replay:
 
 ```powershell
 GTABridge.DevConsole.exe --pid <gta-vc-pid>
 GTABridge.DevConsole.exe --pipe GTABridge.DevConsole.<gta-vc-pid>
+GTABridge.DevConsole.exe --record C:\logs\session.ndjson --pid <gta-vc-pid>
+GTABridge.DevConsole.exe --replay C:\logs\session.ndjson
 GTABridge.DevConsole.exe                      # discovers a live session pipe
 GTABridge.DevConsole.exe --theme light --ascii
 ```
 
-Options: `--pipe <name>`, `--pid <pid>`, `--theme dark|light`, `--ascii`, `--unicode`,
-`--selftest` (cycles every section and exits), `--help`, `--version`. Theme and Unicode
-preference are saved in `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json`; CLI flags win.
-Viewer diagnostics go to `%LOCALAPPDATA%\GTABridge\DevConsole\viewer.log`.
+Options: `--pipe <name>`, `--pid <pid>`, `--record <archivo>`, `--replay <archivo>`,
+`--theme dark|light`, `--ascii`, `--unicode`, `--selftest` (cycles every section, runs a
+local export and exits), `--help`, `--version`. Theme and Unicode preference are saved in
+`%LOCALAPPDATA%\GTABridge\DevConsole\settings.json`; CLI flags win. Macros live in
+`%LOCALAPPDATA%\GTABridge\DevConsole\macros.json`, default exports in
+`%LOCALAPPDATA%\GTABridge\DevConsole\exports\`, and viewer diagnostics in `viewer.log`.
 
 The viewer is optional: if it is absent, closed or slow, the game keeps running and writes
 the same plain file log (`<game>\GTABridge\logs\gtabridge-*.log`). `GTABRIDGE_CONSOLE_HOST=off`
@@ -43,28 +47,52 @@ disables the host; `internal` starts the host without auto-launching the viewer.
 | `F8` | Confirm a pending mutation (`tp`, `spawn`) |
 | `Esc` | Cancel mutation / close help / back to sidebar |
 | `Ctrl+K` | Jump to Comandos and focus the input |
+| `Ctrl+E` | Export the current session timeline to HTML |
 | `/` | Search in Eventos (focus text filter) |
 | `Q` / `Ctrl+Q` | Quit the viewer (the game keeps running) |
 
 Sections: **Dashboard** (session, game/player state, activity sparkline, alerts, plugins,
-metrics), **Eventos** (filterable feed + detail), **Plugins** (loaded plugins, commands,
-metrics, recent errors), **Entidades** (read-only `player` / `nearest ped|car|object` /
-`ped|car|object <handle>` inspector), **Comandos** (REPL with history, `Tab` completion,
-usage validation and non-modal confirmation for mutations), **Inspector** (session, state,
-`env`, `hooks`, `snapshot`), **Errores** (Eventos filtered to Error).
+metrics with per-metric sparklines), **Eventos** (filterable feed + detail), **Plugins**
+(loaded plugins, commands, metrics, recent errors), **Entidades** (read-only `player` /
+`nearest ped|car|object` / `ped|car|object <handle>` inspector), **Comandos** (REPL with
+history, `Tab` completion, usage validation and non-modal confirmation for mutations),
+**Inspector** (session, state, `env`, `hooks`, `snapshot`), **Errores** (Eventos filtered to
+Error).
 
 Only one viewer client is served at a time; closing it lets the host accept a reconnect and
-replay the recent ring. The viewer's own history (10,000 entries) is independent from the
-game's log file.
+replay the recent ring. `--replay` opens a recorded archive offline in read-only mode (the
+header and footer show `REPLAY`, and commands are rejected without touching the game).
 
-## Built-in commands
+## Built-in and local commands
 
 `help [comando]`, `ping`, `plugins [info <id>]`, `player`, `inspect player|nearest <ped|car|object>|<ped|car|object> <handle>`,
 `tp <x> <y> <z>` *(mutation)*, `spawn <modelo> [x y z]` *(mutation)*, `hooks`, `env`,
-`log tail [n]`, `metrics`, `snapshot [ruta]`, `clear` (viewer local view only).
+`log tail [n]`, `metrics`, `snapshot [ruta]`.
+
+Viewer-local commands (never sent to the game):
+
+- `clear` — clears the viewer Eventos view only.
+- `export [html|text] [ruta]` — exports the current timeline to a standalone HTML page or
+  plain text (default path under `exports\`). `Ctrl+E` exports HTML with the default name.
+- `macro <nombre> = <comando...>` — saves a named command line in `macros.json`
+  (`macro` alone lists them); `macros` lists; `unmacro <nombre>` deletes;
+  `run <nombre>` or `@<nombre>` expands it with the same parser, validation and `F8`
+  confirmation. Macros can call built-ins, plugin commands and other macros (depth limit 4).
 
 Mutations are never executed directly from the UI: the viewer asks for `F8` confirmation and
 sends `confirmed:true`; the SDK still validates arguments, game state and pointers.
+
+## Recording, replay and export
+
+- `--record <archivo>` stores every raw NDJSON wire line received from the game host:
+  `hello`, `log`, `event`, `state`, `metric`, `commandResult`, `pong`. The archive is plain
+  UTF-8 NDJSON and can be opened later with `--replay <archivo>`.
+- `--replay` uses the same parser and view model as the live pipe, shows `REPLAY` in the
+  header/footer, keeps commands disabled, and reports malformed or unknown archive lines as
+  viewer warnings without crashing.
+- `SessionExport` produces a self-contained HTML report (inline dark CSS, summary cards,
+  metrics, warnings, escaped timeline table) or plain text; every game/plugin field is
+  HTML-escaped and nothing is fetched remotely.
 
 ## Plugin API (C# 7.3 / net48 safe)
 

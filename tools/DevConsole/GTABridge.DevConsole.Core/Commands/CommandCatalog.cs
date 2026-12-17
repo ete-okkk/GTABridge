@@ -165,7 +165,17 @@ namespace GTABridge.DevConsole.Core.Commands
             new CommandSpec { Name = "snapshot", Usage = "snapshot [ruta]", MinArgs = 0, MaxArgs = 1,
                 Summary = "Exporta el estado y el historial de la sesion" },
             new CommandSpec { Name = "clear", Usage = "clear", MinArgs = 0, MaxArgs = 0,
-                LocalOnly = true, Summary = "Limpia la vista de eventos (no borra el log del juego)" }
+                LocalOnly = true, Summary = "Limpia la vista de eventos (no borra el log del juego)" },
+            new CommandSpec { Name = "export", Usage = "export [html|text] [ruta]", MinArgs = 0, MaxArgs = 2,
+                LocalOnly = true, Summary = "Exporta la sesion a HTML o texto (visor)" },
+            new CommandSpec { Name = "macros", Usage = "macros", MinArgs = 0, MaxArgs = 0,
+                LocalOnly = true, Summary = "Lista las macros de comandos guardadas (visor)" },
+            new CommandSpec { Name = "macro", Usage = "macro <nombre> = <comando...>", MinArgs = 0, MaxArgs = 64,
+                LocalOnly = true, Summary = "Guarda una macro de comando (visor; usar run <nombre> o @nombre)" },
+            new CommandSpec { Name = "unmacro", Usage = "unmacro <nombre>", MinArgs = 1, MaxArgs = 1,
+                LocalOnly = true, Summary = "Borra una macro de comandos (visor)" },
+            new CommandSpec { Name = "run", Usage = "run <nombre>", MinArgs = 1, MaxArgs = 1,
+                LocalOnly = true, Summary = "Ejecuta una macro de comandos (visor)" }
         };
 
         private static readonly Dictionary<string, CommandSpec> ByName = BuildMap();
@@ -250,9 +260,13 @@ namespace GTABridge.DevConsole.Core.Commands
                 sb.Append(spec.Summary);
                 if (spec.Mutation)
                     sb.Append(" [mutacion]");
+                else if (spec.LocalOnly)
+                    sb.Append(" [visor]");
                 sb.AppendLine();
             }
             sb.AppendLine();
+            sb.AppendLine("Exportar: export [html|text] [ruta] (por defecto HTML en %LOCALAPPDATA%\\GTABridge\\DevConsole\\exports).");
+            sb.AppendLine("Macros: macro <nombre> = <comando...>  |  macros  |  run <nombre>  |  @<nombre>  |  unmacro <nombre>.");
             sb.AppendLine("Comandos de plugins: registrados con DevConsole.RegisterCommand(scope, name, ...) y");
             sb.AppendLine("visibles al escribir su nombre (por ejemplo mymod.status). Tab completa.");
             sb.AppendLine("Teclas: F1 ayuda  F2 seguir  F3 errores  Ctrl+K comandos  / buscar  Q salir");
@@ -284,7 +298,8 @@ namespace GTABridge.DevConsole.Core.Commands
         /// Returns completion candidates for the current input: command names for the first
         /// token, argument hints (from the built-in usage) for later tokens.
         /// </summary>
-        public static string[] Complete(string input, IEnumerable<string> extraCommands = null)
+        public static string[] Complete(string input, IEnumerable<string> extraCommands = null,
+            IEnumerable<string> macroNames = null)
         {
             input = input ?? string.Empty;
             bool endsWithSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
@@ -307,6 +322,22 @@ namespace GTABridge.DevConsole.Core.Commands
             CommandSpec spec = Find(command);
             if (spec == null)
                 return Array.Empty<string>();
+
+            if (command == "run" || command == "unmacro")
+            {
+                if (macroNames == null)
+                    return Array.Empty<string>();
+                string prefix = endsWithSpace ? string.Empty : tokens[tokens.Length - 1];
+                var matches = new List<string>();
+                foreach (string macro in macroNames)
+                {
+                    if (!string.IsNullOrWhiteSpace(macro) &&
+                        macro.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        matches.Add(macro);
+                }
+                matches.Sort(StringComparer.OrdinalIgnoreCase);
+                return matches.ToArray();
+            }
 
             if (command == "plugins" && (tokens.Length == 1 || (tokens.Length == 2 && !endsWithSpace)))
             {
@@ -339,10 +370,10 @@ namespace GTABridge.DevConsole.Core.Commands
 
         /// <summary>Applies the first/next completion candidate to an input line.</summary>
         public static string ApplyCompletion(string input, IEnumerable<string> extraCommands,
-            int cycleIndex = 0)
+            int cycleIndex = 0, IEnumerable<string> macroNames = null)
         {
             input = input ?? string.Empty;
-            string[] matches = Complete(input, extraCommands);
+            string[] matches = Complete(input, extraCommands, macroNames);
             if (matches.Length == 0)
                 return input;
 
