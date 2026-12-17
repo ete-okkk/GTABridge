@@ -423,10 +423,35 @@ namespace GTABridge
                 if (!string.IsNullOrEmpty(value))
                     sb.AppendLine("env " + name + "=" + value);
             }
+            AppendRemoteEnvironment(sb);
             sb.AppendLine("pipe: " + DevConsole.PipeName);
             sb.AppendLine("coreClr: " + Environment.Version);
             sb.AppendLine("process: pid=" + System.Diagnostics.Process.GetCurrentProcess().Id);
             return sb.ToString().TrimEnd();
+        }
+
+        internal static void AppendRemoteEnvironment(StringBuilder sb)
+        {
+            string listen = null;
+            string policy = null;
+            string token = null;
+            string tokenFile = null;
+            try
+            {
+                listen = Environment.GetEnvironmentVariable(DevConsoleRemote.ListenVariable);
+                policy = Environment.GetEnvironmentVariable(DevConsoleRemote.PolicyVariable);
+                token = Environment.GetEnvironmentVariable(DevConsoleRemote.TokenVariable);
+                tokenFile = Environment.GetEnvironmentVariable(DevConsoleRemote.TokenFileVariable);
+            }
+            catch { }
+            if (!string.IsNullOrEmpty(listen))
+                sb.AppendLine("env " + DevConsoleRemote.ListenVariable + "=" + listen);
+            if (!string.IsNullOrEmpty(policy))
+                sb.AppendLine("env " + DevConsoleRemote.PolicyVariable + "=" + policy);
+            if (!string.IsNullOrEmpty(token))
+                sb.AppendLine("env " + DevConsoleRemote.TokenVariable + "=<redacted>");
+            if (!string.IsNullOrEmpty(tokenFile))
+                sb.AppendLine("env " + DevConsoleRemote.TokenFileVariable + "=<redacted path>");
         }
 
         private static string LogTail(string[] args)

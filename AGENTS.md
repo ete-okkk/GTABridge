@@ -12,8 +12,8 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **DevConsole 0.5.0 (2026-12-17): external interactive development terminal implemented and
-  verified in game (Phases 1-5 closed; Phase 6 done except remote attach).**
+- **DevConsole 0.6.0 (2026-12-17): external interactive development terminal implemented and
+  verified in game (Phases 1-5 closed; all Phase 6 items done including remote attach).**
   `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
   `GTABridge/Base/DevConsole*.cs` add a bounded lock-guarded ring/metric/command queue, one
   background named-pipe writer (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1),
@@ -24,7 +24,9 @@ and its methods call the binary's functions.
   `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`, opt-in `eval`). Env
   switches: `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
   `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`,
-  `GTABRIDGE_DEVCONSOLE_EVAL=1` (opt-in, default off); auto launches
+  `GTABRIDGE_DEVCONSOLE_EVAL=1` (opt-in, default off), `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>`
+  (remote TLS listener, default off), `GTABRIDGE_DEVCONSOLE_TOKEN`/`_TOKEN_FILE`,
+  `GTABRIDGE_DEVCONSOLE_REMOTE=observe|control|full` (default observe); auto launches
   `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI console and
   plain log files are unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui 2.6.0 net10.0
   x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos, Plugins, Paneles,
@@ -46,8 +48,30 @@ and its methods call the binary's functions.
   same toolchain as `SourceCompiler`, 15 s kill timeout, diagnostics remapped, no CodeDom
   fallback) and executed on the game thread (`DrainEvalReady`), 20 s viewer timeout, `= value`
   results capped at 8 KiB; queue timeout now uses monotonic `Stopwatch` ticks (fixes false
-  timeouts from system UTC clock jumps). Tests: 425 SDK (19 `DevConsoleTests`) + 20 Core + 181
-  Studio. Evidence: `gtabridge-2026-12-17_100943.log` (eval enabled, host pid 2664,
+  timeouts from system UTC clock jumps). 0.6.0 adds **authenticated remote attach**: opt-in TCP +
+  TLS 1.2 listener with a per-start ephemeral self-signed RSA-2048 certificate re-imported via
+  PKCS#12 and pinned by SHA-256 (`--fingerprint`, mismatch fatal); shared token via
+  `GTABRIDGE_DEVCONSOLE_TOKEN`/`_TOKEN_FILE` (16..512 chars, hash + constant-time compare, sent
+  only inside TLS, no hello/log/state before `authOk`, identical `authFail`, 5 failures/60 s pauses
+  30 s); host-enforced `GTABRIDGE_DEVCONSOLE_REMOTE=observe|control|full` checked in
+  `DrainOneCommand` before handlers (`observe` default: read-only observation/commands only,
+  rejects mutations, host-write `snapshot` and `eval`; `control`: confirmed mutations + snapshot;
+  `full`: adds `eval` only with `GTABRIDGE_DEVCONSOLE_EVAL=1`); remote hello filters `eval` and
+  adds `transport:"tls"`/`remotePolicy` (local pipe adds `transport:"pipe"`); local pipe and
+  remote listener share one viewer slot (local priority, remote rejected while busy); viewer
+  `--connect`/`--token`/`--fingerprint`/`--generate-token`, TLS transport consumes auth lines
+  privately (never in recordings/exports), `REMOTE <POLICY>` badge, local command refusals,
+  remote artifacts not scanned against local `logDir` and `open`/`Ctrl+O` refused, tokens
+  redacted in `env`/logs/archives. Tests: 432 SDK (26 `DevConsoleTests`) + 24 Core + 181
+  Studio. Evidence 0.6.0 remote attach (loopback `127.0.0.1`, clean game folder `hooks: 11 |
+  plugins: 0`): `gtabridge-2026-12-17_104828.log` (observe, policy rejections tp/snapshot/eval,
+  selftest `PASS ... artifacts=0 export=ok ping=ok eval=none`, archive 76,171 B / 61 lines),
+  `gtabridge-2026-12-17_105434.log` (control, tp/snapshot ok, eval rejected, selftest `ping=ok
+  eval=none`, archive 75,641 B), `gtabridge-2026-12-17_105738.log` (full + eval, `Player.Local.Health
+  => = 100` compiled 763 ms, wrong token -> `authFail`/`remote auth failed` without token,
+  selftest `ping=ok eval=ok`, archive 76,830 B / 67 lines capability `eval`, `["= 100"]`, env
+  `TOKEN=<redacted>`); wrong pin covered by Core TLS test; two-machine LAN not physically tested.
+  Earlier evidence: `gtabridge-2026-12-17_100943.log` (eval enabled, host pid 2664,
   `hooks: 11 | plugins: 0`, `eval started ... Player.Local.Health`, `eval compiled in 289 ms`,
   `eval ok ... => = 100`, live selftest `sections=9 ... state=Running panels=0 artifacts=9
   export=ok ping=ok eval=ok`, 61-line archive with capability `eval`), `gtabridge-2026-12-17_101026.log`
@@ -55,14 +79,13 @@ and its methods call the binary's functions.
   55-line archive), `gtabridge-2026-12-17_085952.log` (0.4.0 artifact probe + panel + replay),
   `gtabridge-2026-12-16_234224.log` (panels/`--list` pid 12804),
   `gtabridge-2026-12-16_230701.log` (record/replay/export), `gtabridge-2026-12-16_222635.log`
-  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.5.0.zip`
-  (35.9 MB, SHA-256 `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`),
+  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.6.0.zip`
+  (35.9 MB, SHA-256 `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`),
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
-  `docs/devconsole.md`; remote attach across machines is designed (opt-in TLS listener,
-  ephemeral certificate pinning, shared token, host-enforced observe/control/full policy) in
-  `docs/devconsole-remote.md` and pending implementation in 0.6.0; packaging/CI
-  `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml` `devconsole` job.
+  `docs/devconsole.md`, `docs/devconsole-remote.md` (remote TLS design/contract implemented in
+  0.6.0); packaging/CI `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml` `devconsole`
+  job.
 
 - **Studio 0.4.2 (2026-12-16): new projects always use the latest available and work with Designer; DevConsole button.**
   The version catalog merges the local `Documents\GTABridge\artifacts` packages (or
@@ -657,7 +680,7 @@ tools/Generator/          ← generates GTABridge/Generated from tools/Generator
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
 tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
-tools/DevConsole/         ← GTABridge DevConsole 0.5.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval)
+tools/DevConsole/         ← GTABridge DevConsole 0.6.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval, remote TLS attach)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
@@ -856,7 +879,7 @@ in the answer (like the other deliverables).
 | Project plan: what is done and what is next (phases 1–5 and closure criteria) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, architecture, flows and closure criteria | [`docs/studio.md`](docs/studio.md) |
 | GTABridge DevConsole: external development terminal, host contract, eval and UI | [`docs/devconsole.md`](docs/devconsole.md) |
-| GTABridge DevConsole remote attach: authenticated TLS design (pending 0.6.0) | [`docs/devconsole-remote.md`](docs/devconsole-remote.md) |
+| GTABridge DevConsole remote attach: authenticated TLS design and 0.6.0 implementation | [`docs/devconsole-remote.md`](docs/devconsole-remote.md) |
 | GTABridge Designer: usage, save/preview and packaging | [`tools/Designer/README.md`](tools/Designer/README.md) |
 | Single backlog: current state, prioritized missing work, decisions and identity/license | [`TASKS.md`](TASKS.md) |
 | In-game tests for `mimenu`: base class, registration, queue, persistence and rules | [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md) |

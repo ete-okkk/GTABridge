@@ -15,6 +15,7 @@ namespace GTABridge.DevConsole.Core.Client
         Connecting,
         Connected,
         ProtocolMismatch,
+        AuthFailed,
         Stopped
     }
 
@@ -25,14 +26,14 @@ namespace GTABridge.DevConsole.Core.Client
     /// </summary>
     public sealed class DevConsoleClient : IDisposable
     {
-        private readonly string _pipeName;
+        private readonly IDevConsoleTransport _transport;
         private readonly int _connectTimeoutMs;
         private readonly int _maxReconnectDelayMs;
 
         private readonly object _writeSync = new object();
         private readonly ManualResetEventSlim _stopEvent = new ManualResetEventSlim(false);
         private StreamWriter _writer;
-        private NamedPipeClientStream _stream;
+        private Stream _stream;
         private Thread _thread;
         private volatile bool _stop;
         private int _state;
@@ -57,8 +58,14 @@ namespace GTABridge.DevConsole.Core.Client
 
         public DevConsoleClient(string pipeName, int connectTimeoutMs = 1500,
             int maxReconnectDelayMs = 5000)
+            : this(new PipeDevConsoleTransport(pipeName), connectTimeoutMs, maxReconnectDelayMs)
         {
-            _pipeName = NormalizePipeName(pipeName);
+        }
+
+        public DevConsoleClient(IDevConsoleTransport transport, int connectTimeoutMs = 1500,
+            int maxReconnectDelayMs = 5000)
+        {
+            _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _connectTimeoutMs = connectTimeoutMs < 100 ? 100 : connectTimeoutMs;
             _maxReconnectDelayMs = maxReconnectDelayMs < 100 ? 100 : maxReconnectDelayMs;
         }
@@ -73,7 +80,8 @@ namespace GTABridge.DevConsole.Core.Client
             return name;
         }
 
-        public string PipeName => _pipeName;
+        public string PipeName => _transport.Description;
+        public string Description => _transport.Description;
         public HelloMessage Hello { get { lock (_writeSync) return _hello; } }
         public ConnectionState State { get { return (ConnectionState)_state; } }
         public bool IsConnected => State == ConnectionState.Connected;
@@ -114,6 +122,7 @@ namespace GTABridge.DevConsole.Core.Client
         public void Dispose()
         {
             Stop();
+            try { _transport.Dispose(); } catch { }
             _stopEvent.Dispose();
         }
 
@@ -156,7 +165,7 @@ namespace GTABridge.DevConsole.Core.Client
             error = null;
             lock (_writeSync)
             {
-                if (_writer == null || _stream == null || !_stream.IsConnected)
+                if (_writer == null || _stream == null)
                 {
                     error = "not connected to the game";
                     return false;
@@ -182,7 +191,7 @@ namespace GTABridge.DevConsole.Core.Client
             {
                 StreamWriter writer = _writer;
                 _writer = null;
-                NamedPipeClientStream stream = _stream;
+                Stream stream = _stream;
                 _stream = null;
                 try { writer?.Dispose(); } catch { }
                 try { stream?.Dispose(); } catch { }
@@ -195,13 +204,23 @@ namespace GTABridge.DevConsole.Core.Client
             while (!_stop)
             {
                 SetState(ConnectionState.Connecting, null);
-                NamedPipeClientStream stream = null;
+                Stream stream = null;
                 StreamReader reader = null;
                 try
                 {
-                    stream = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut,
-                        PipeOptions.Asynchronous);
-                    stream.Connect(_connectTimeoutMs);
+                    bool fatal;
+                    string connectError;
+                    stream = _transport.Connect(_connectTimeoutMs, out fatal, out connectError);
+                    if (stream == null)
+                    {
+                        if (fatal)
+                        {
+                            _lastError = connectError ?? "connection rejected";
+                            SetState(ConnectionState.AuthFailed, _lastError);
+                            return;
+                        }
+                        throw new IOException(connectError ?? "could not connect to the game");
+                    }
 
                     lock (_writeSync)
                     {

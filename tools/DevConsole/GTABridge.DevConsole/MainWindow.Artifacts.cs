@@ -95,7 +95,10 @@ namespace GTABridge.DevConsole
 
         private ArtifactLink[] CollectArtifacts()
         {
-            return ArtifactScanner.Collect(_model.State, _model.LogDirectory);
+            // A remote hello.logDir points to the game machine; never scan the viewer's local
+            // disk with it. Published artifact entries still come from state.artifacts.
+            string logDirectory = _model.IsRemote ? null : _model.LogDirectory;
+            return ArtifactScanner.Collect(_model.State, logDirectory);
         }
 
         private void RefreshArtifacts()
@@ -197,14 +200,24 @@ namespace GTABridge.DevConsole
                         link.ModifiedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
                     tones.Add(UiTone.Default);
                 }
-                lines.Add(ArtifactScanner.IsOpenAllowed(link.Path)
-                    ? "Enter / Ctrl+O / 'open' abre con el visor del sistema (extension permitida)."
-                    : "Extension no permitida para abrir desde el visor; abrelo manualmente.");
-                tones.Add(ArtifactScanner.IsOpenAllowed(link.Path) ? UiTone.Info : UiTone.Warn);
+                if (_model.IsRemote)
+                {
+                    lines.Add("Artefacto remoto: la ruta pertenece a la maquina del juego; open/Ctrl+O es solo local.");
+                    tones.Add(UiTone.Warn);
+                }
+                else
+                {
+                    lines.Add(ArtifactScanner.IsOpenAllowed(link.Path)
+                        ? "Enter / Ctrl+O / 'open' abre con el visor del sistema (extension permitida)."
+                        : "Extension no permitida para abrir desde el visor; abrelo manualmente.");
+                    tones.Add(ArtifactScanner.IsOpenAllowed(link.Path) ? UiTone.Info : UiTone.Warn);
+                }
             }
             else
             {
-                lines.Add("El fichero/carpeta ya no existe en disco; puede haberse movido o borrado.");
+                lines.Add(_model.IsRemote
+                    ? "Artefacto remoto: la ruta pertenece a la maquina del juego (no se comprueba en local)."
+                    : "El fichero/carpeta ya no existe en disco; puede haberse movido o borrado.");
                 tones.Add(UiTone.Muted);
             }
             _artifactsDetailList.SetLines(lines, tones);
@@ -248,6 +261,11 @@ namespace GTABridge.DevConsole
             if (link == null || string.IsNullOrWhiteSpace(link.Path))
             {
                 error = "artefacto sin ruta";
+                return false;
+            }
+            if (_model.IsRemote)
+            {
+                error = "artefacto remoto: la ruta pertenece a la maquina del juego; open es solo local";
                 return false;
             }
             if (!ArtifactScanner.IsOpenAllowed(link.Path))

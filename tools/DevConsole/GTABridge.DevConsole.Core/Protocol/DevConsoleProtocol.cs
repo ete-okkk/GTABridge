@@ -13,6 +13,10 @@ namespace GTABridge.DevConsole.Core.Protocol
         public const string PipePrefix = @"\\.\pipe\GTABridge.DevConsole.";
         public const string PipeNamePrefix = "GTABridge.DevConsole.";
         public const int MaxLineLength = 1024 * 1024;
+        public const int MaxAuthLineLength = 8 * 1024;
+        public const int MaxAuthTokenLength = 512;
+        public const string TransportPipe = "pipe";
+        public const string TransportTls = "tls";
 
         public static void AppendJsonString(StringBuilder builder, string value)
         {
@@ -76,6 +80,18 @@ namespace GTABridge.DevConsole.Core.Protocol
             sb.Append('}');
             return sb.ToString();
         }
+
+        /// <summary>Remote TLS transport authentication line (before the protocol hello).</summary>
+        public static string EncodeAuth(string token)
+        {
+            var sb = new StringBuilder(96);
+            sb.Append("{\"type\":\"auth\",\"protocol\":");
+            sb.Append(Version.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"token\":");
+            AppendJsonString(sb, token ?? string.Empty);
+            sb.Append('}');
+            return sb.ToString();
+        }
     }
 
     public enum ProtocolMessageKind
@@ -109,6 +125,12 @@ namespace GTABridge.DevConsole.Core.Protocol
         public int StateHz { get; set; }
         public int RingCapacity { get; set; }
         public string LogDirectory { get; set; } = string.Empty;
+        /// <summary>"pipe" (local, default when absent) or "tls" (remote).</summary>
+        public string Transport { get; set; } = DevConsoleProtocol.TransportPipe;
+        /// <summary>"observe", "control" or "full" on remote connections; empty on local pipes.</summary>
+        public string RemotePolicy { get; set; } = string.Empty;
+        public bool IsRemote => string.Equals(Transport, DevConsoleProtocol.TransportTls,
+            StringComparison.OrdinalIgnoreCase);
         public override bool HasSequence => false;
 
         public HelloMessage()
@@ -412,7 +434,9 @@ namespace GTABridge.DevConsole.Core.Protocol
                 StartedUtc = GetString(root, "startedUtc") ?? string.Empty,
                 StateHz = GetInt(root, "stateHz") ?? 0,
                 RingCapacity = GetInt(root, "ringCapacity") ?? 0,
-                LogDirectory = GetString(root, "logDir") ?? string.Empty
+                LogDirectory = GetString(root, "logDir") ?? string.Empty,
+                Transport = GetString(root, "transport") ?? DevConsoleProtocol.TransportPipe,
+                RemotePolicy = GetString(root, "remotePolicy") ?? string.Empty
             };
 
             JsonElement capabilities;

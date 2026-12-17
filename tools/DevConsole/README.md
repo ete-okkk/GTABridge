@@ -1,10 +1,52 @@
-# GTABridge DevConsole 0.5.0
+# GTABridge DevConsole 0.6.0
 
 External interactive development terminal for a running **GTABridge** session on
-**GTA Vice City 1.0 EN**. It connects to the game through a local named pipe and shows live
-logs, game state, plugins, metrics, entity inspection and a command REPL. It is a separate
-process (`net10.0 x64`, self-contained in the zip, Terminal.Gui 2.6.0), so `gta-vc.exe` keeps
-its `net48/x86` runtime with no new dependencies.
+**GTA Vice City 1.0 EN**. It connects to the game through a local named pipe (or, since
+0.6.0, over an authenticated remote TLS transport) and shows live logs, game state, plugins,
+metrics, entity inspection and a command REPL. It is a separate process (`net10.0 x64`,
+self-contained in the zip, Terminal.Gui 2.6.0), so `gta-vc.exe` keeps its `net48/x86` runtime
+with no new dependencies.
+
+## Remote attach (0.6.0)
+
+The host only listens remotely when explicitly enabled; the default remains the local pipe.
+
+Game machine (environment before launching `gta-vc.exe`):
+
+```powershell
+$env:GTABRIDGE_DEVCONSOLE_LISTEN  = '192.168.1.20:47123'  # or 127.0.0.1:47123 / [::1]:47123
+$env:GTABRIDGE_DEVCONSOLE_TOKEN   = '<32+ random token, see --generate-token>'
+$env:GTABRIDGE_DEVCONSOLE_REMOTE  = 'observe'             # observe (default) | control | full
+```
+
+The log line `[DevConsole] remote listener on ... tls-sha256=<64 hex> policy=...` gives the
+ephemeral certificate fingerprint (it changes every game restart). Viewer machine:
+
+```powershell
+$env:GTABRIDGE_DEVCONSOLE_TOKEN = '<same token>'
+GTABridge.DevConsole.exe --generate-token                # optional: print a random 32-byte token
+GTABridge.DevConsole.exe --connect 192.168.1.20:47123 --fingerprint <64 hex> --record remote.ndjson
+```
+
+- Transport: TCP + TLS 1.2 with a per-start self-signed certificate; the viewer pins its
+  SHA-256 (`--fingerprint` required, no TOFU/insecure mode). The token is sent only inside
+  TLS, compared in constant time, and never logged/recorded (`env` prints `<redacted>`).
+- Nothing (hello, logs, state) is sent before `authOk`. Wrong token, missing token and protocol
+  mismatch get the same `authFail` and disconnect. Five failures in 60 s pause accepts for 30 s.
+- Policies are enforced by the **host**: `observe` allows observation and non-mutating
+  commands and rejects mutations (`tp`, `spawn`, plugin mutations), `snapshot` and `eval`;
+  `control` allows confirmed mutations and `snapshot`; `full` adds `eval` only when
+  `GTABRIDGE_DEVCONSOLE_EVAL=1` is also set. The viewer refuses locally too and shows a
+  `REMOTE <POLICY>` badge; in remote mode it does not scan local crash folders with the
+  remote `logDir` and refuses `open`/`Ctrl+O` for game-machine artifact paths.
+- One viewer per session across both transports (local pipe has priority; a remote attempt
+  while busy is rejected with `remote viewer session busy` in the host log). `--list` remains
+  local only. `--connect` cannot be combined with `--pipe`/`--pid`/`--replay`/`--list`.
+- `GTABRIDGE_DEVCONSOLE_TOKEN_FILE` (first line, max 4 KiB) is an alternative to the token env
+  var on the host. Missing/short tokens or invalid listen addresses disable the listener with a
+  WARN; never expose the listener to the Internet. `full` + eval is effectively remote code
+  execution with the game user's privileges. The design and threat model are in
+  `docs/devconsole-remote.md` in the SDK repository.
 
 ## Opt-in C# eval (0.5.0)
 
@@ -42,10 +84,14 @@ GTABridge.DevConsole.exe --list                 # live local sessions (multiple 
 GTABridge.DevConsole.exe --record C:\logs\session.ndjson --pid <gta-vc-pid>
 GTABridge.DevConsole.exe --replay C:\logs\session.ndjson
 GTABridge.DevConsole.exe                      # discovers a live session pipe
+GTABridge.DevConsole.exe --connect 192.168.1.20:47123 --fingerprint <sha256-hex> --record remote.ndjson
+GTABridge.DevConsole.exe --generate-token     # prints a random 32-byte base64url token
 GTABridge.DevConsole.exe --theme light --ascii
 ```
 
-Options: `--pipe <name>`, `--pid <pid>`, `--list`, `--record <archivo>`, `--replay <archivo>`,
+Options: `--pipe <name>`, `--pid <pid>`, `--list`, `--connect <host:port>`, `--fingerprint
+<hex>`, `--token <secret>` (prefer `GTABRIDGE_DEVCONSOLE_TOKEN`), `--generate-token`,
+`--record <archivo>`, `--replay <archivo>`,
 `--theme dark|light`, `--ascii`, `--unicode`, `--selftest` (cycles every section, sends
 `ping`, runs a confirmed eval when the host offers the opt-in `eval` capability, exports to a
 temporary HTML and exits), `--help`, `--version`. Theme and Unicode preference are saved in
@@ -177,10 +223,11 @@ instead of disturbing the game. Duplicate or invalid names return `false` and lo
 ## Protocol and build
 
 The wire contract is UTF-8 NDJSON, protocol version 1 over
-`\\.\pipe\GTABridge.DevConsole.<pid>` (`hello` with optional `logDir` and optional `eval`
-capability, `log`, `event`, `state` with optional `panels`/`artifacts`, `metric`, `command`,
-`commandResult`, `pong`). See `docs/devconsole.md` at the repository root for the full
-contract, threading rules and verification evidence.
+`\\.\pipe\GTABridge.DevConsole.<pid>` or the remote TLS transport (`auth`/`authOk`/`authFail`
+prelude before `hello`, `hello` with `transport`/`remotePolicy`/optional `logDir` and optional
+`eval` capability, `log`, `event`, `state` with optional `panels`/`artifacts`, `metric`, `command`,
+`commandResult`, `pong`). See `docs/devconsole.md` and `docs/devconsole-remote.md` at the
+repository root for the full contract, threading rules, threat model and verification evidence.
 
 From the repository: `dotnet build tools\DevConsole\GTABridge.DevConsole\GTABridge.DevConsole.csproj -c Release`,
 `dotnet test tools\DevConsole\GTABridge.DevConsole.Tests\GTABridge.DevConsole.Tests.csproj -c Release`,

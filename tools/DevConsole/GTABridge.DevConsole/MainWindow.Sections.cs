@@ -172,16 +172,30 @@ namespace GTABridge.DevConsole
                 "  ·  " + (hello != null ? hello.GameVersion : "VC 1.0 EN") +
                 "  ·  pid " + (hello != null ? hello.Pid.ToString(CultureInfo.InvariantCulture) : "?") +
                 "  ·  sesion " + (hello != null ? hello.SessionId : "?"), UiTone.Default);
-            add("  " + (_model.IsReplay ? "replay " : "pipe ") + _model.PipeName + "  ·  estado " + (_model.IsReplay ? "Replay (solo lectura)" : conn.ToString()) +
+            add("  " + (_model.IsReplay ? "replay " : (_model.IsRemote ? "tls " : "pipe ")) + _model.PipeName + "  ·  estado " + (_model.IsReplay ? "Replay (solo lectura)" : conn.ToString()) +
                 "  ·  gaps " + _model.GapCount + "  ·  reconexiones " + _model.ReconnectCount, UiTone.Default);
-            if (conn != ConnectionState.Connected && !string.IsNullOrEmpty(_model.ConnectionError))
-                add("  conexion: " + _model.ConnectionError, conn == ConnectionState.ProtocolMismatch ? UiTone.Error : UiTone.Warn);
+            if (conn != ConnectionState.Connected && conn != ConnectionState.Connecting &&
+                !string.IsNullOrEmpty(_model.ConnectionError))
+                add("  conexion: " + _model.ConnectionError,
+                    (conn == ConnectionState.ProtocolMismatch || conn == ConnectionState.AuthFailed)
+                        ? UiTone.Error : UiTone.Warn);
             if (hello != null)
             {
                 add("  capacidades: " + string.Join(", ", hello.Capabilities) + "  ·  stateHz " + hello.StateHz +
-                    "  ·  replay " + hello.RingCapacity, UiTone.Muted);
+                    "  ·  replay " + hello.RingCapacity +
+                    "  ·  transporte " + (hello.IsRemote ? "tls (" + _model.RemotePolicy + ")" : "pipe"), UiTone.Muted);
                 if (_model.EvalEnabled)
                     add("  AVISO: capability eval activa (opt-in) - C# arbitrario en el juego; confirma cada eval con F8", UiTone.Warn);
+                if (hello.IsRemote)
+                {
+                    string policy = _model.RemotePolicy;
+                    if (policy == "observe")
+                        add("  AVISO: sesion remota en modo observe (solo lectura): mutaciones, snapshot y eval los rechaza el host", UiTone.Warn);
+                    else if (policy == "control")
+                        add("  REMOTO control: mutaciones con F8 permitidas; eval no permitido en esta politica", UiTone.Warn);
+                    else if (policy == "full")
+                        add("  REMOTO full: mismas capacidades que el pipe local (eval solo con opt-in y F8)", UiTone.Warn);
+                }
             }
             add("", UiTone.Default);
 
@@ -1074,7 +1088,15 @@ namespace GTABridge.DevConsole
                 return;
             }
 
-            if (CommandCatalog.IsMutation(command.Name))
+            string policyRefusal = _model.GetCommandPolicyRefusal(command.Name);
+            if (policyRefusal != null)
+            {
+                AppendCommandOutput("ERROR: " + policyRefusal, UiTone.Error);
+                RefreshCommandsOutput();
+                return;
+            }
+
+            if (CommandCatalog.IsMutation(command.Name) || _model.IsMutationCommand(command.Name))
             {
                 if (string.Equals(command.Name, "eval", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1361,7 +1383,8 @@ namespace GTABridge.DevConsole
             }
             else
             {
-                add("  visor: GTABridge DevConsole " + ViewerVersion + "  ·  pipe " + _model.PipeName +
+                add("  visor: GTABridge DevConsole " + ViewerVersion + "  ·  " +
+                    (_model.IsRemote ? "TLS " : "pipe ") + _model.PipeName +
                     (string.IsNullOrEmpty(_model.RecordPath) ? string.Empty : "  ·  grabando " + _model.RecordedCount + " lineas en " + _model.RecordPath),
                     UiTone.Default);
             }
@@ -1373,7 +1396,8 @@ namespace GTABridge.DevConsole
                 add("  hello: protocol " + h.Protocol + "  ·  sdk " + h.SdkVersion + "  ·  " + h.GameVersion +
                     "  ·  pid " + h.Pid + "  ·  inicio " + h.StartedUtc, UiTone.Default);
                 add("  capacidades: " + string.Join(", ", h.Capabilities) +
-                    "  ·  stateHz " + h.StateHz + "  ·  ring " + h.RingCapacity, UiTone.Muted);
+                    "  ·  stateHz " + h.StateHz + "  ·  ring " + h.RingCapacity +
+                    "  ·  transporte " + (h.IsRemote ? "tls/" + _model.RemotePolicy : "pipe"), UiTone.Muted);
             }
             add("", UiTone.Default);
 
@@ -1487,6 +1511,10 @@ namespace GTABridge.DevConsole
             add("SESION (CLI / comandos locales)", UiTone.Accent);
             add("  --record <archivo>  graba el protocolo NDJSON de la sesion en vivo", UiTone.Default);
             add("  --replay <archivo>  abre una grabacion en modo solo lectura", UiTone.Default);
+            add("  --connect <h:p> --fingerprint <sha256> --token <secreto>  adjunta remoto por TLS", UiTone.Default);
+            add("  remoto: observe (solo lectura, por defecto) / control (mutaciones F8) / full (eval si opt-in);", UiTone.Default);
+            add("      el host impone la politica (GTABRIDGE_DEVCONSOLE_REMOTE); el token va en GTABRIDGE_DEVCONSOLE_TOKEN", UiTone.Muted);
+            add("  --generate-token    imprime un token aleatorio de 32 bytes (usar en host y visor)", UiTone.Default);
             add("  export [html|text] [ruta]  exporta la timeline (Ctrl+E = HTML por defecto)", UiTone.Default);
             add("  macro <nombre> = <comando...>, macros, run <nombre>, @<nombre>, unmacro <nombre>", UiTone.Default);
             add("  artifacts lista crashes/capturas; open [indice|ruta] abre un artefacto permitido", UiTone.Default);

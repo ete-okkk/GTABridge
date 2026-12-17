@@ -424,6 +424,7 @@ namespace GTABridge.DevConsole
                 case ConnectionState.Connected: connText = _model.IsReplay ? "REPLAY" : "CONECTADO"; break;
                 case ConnectionState.Connecting: connText = "CONECTANDO"; break;
                 case ConnectionState.ProtocolMismatch: connText = "PROTOCOLO INCOMPATIBLE"; break;
+                case ConnectionState.AuthFailed: connText = "AUTENTICACION FALLIDA"; break;
                 case ConnectionState.Stopped: connText = "DETENIDO"; break;
                 default: connText = "DESCONECTADO"; break;
             }
@@ -441,6 +442,11 @@ namespace GTABridge.DevConsole
                     sb.Append(" · ").Append(state.Fps.Value.ToString("0.0", CultureInfo.InvariantCulture)).Append(" fps");
             }
             sb.Append(" · ").Append(connText);
+            if (_model.IsRemote)
+            {
+                string policy = _model.RemotePolicy;
+                sb.Append(" · REMOTE ").Append(string.IsNullOrEmpty(policy) ? "OBSERVE" : policy.ToUpperInvariant());
+            }
             if (_model.EvalEnabled)
                 sb.Append(" · EVAL");
             sb.Append(' ');
@@ -477,15 +483,21 @@ namespace GTABridge.DevConsole
                 else if (conn != ConnectionState.Connected)
                 {
                     string error = _model.ConnectionError;
+                    string target = (_model.IsRemote ? "TLS " : "pipe ") + _model.PipeName;
                     status = conn == ConnectionState.ProtocolMismatch
                         ? "Protocolo incompatible: " + error
-                        : (conn == ConnectionState.Connecting ? "Conectando con " + _model.PipeName + "..."
-                            : "Desconectado de " + _model.PipeName + (string.IsNullOrEmpty(error) ? string.Empty : " (" + error + ")"));
+                        : (conn == ConnectionState.AuthFailed
+                            ? "Autenticacion rechazada (" + target + "): " + error
+                            : (conn == ConnectionState.Connecting ? "Conectando con " + target + "..."
+                                : "Desconectado de " + target + (string.IsNullOrEmpty(error) ? string.Empty : " (" + error + ")")));
                 }
                 else
                 {
+                    string transport = _model.IsRemote
+                        ? "TLS " + _model.PipeName + "  ·  politica " + _model.RemotePolicy
+                        : "pipe " + _model.PipeName;
                     status = "Sesion " + (_model.Hello != null ? _model.Hello.SessionId : "?") +
-                        "  ·  pipe " + _model.PipeName +
+                        "  ·  " + transport +
                         "  ·  eventos " + _model.History.Count;
                     if (_model.GapCount > 0)
                         status += "  ·  gaps " + _model.GapCount;

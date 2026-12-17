@@ -5,7 +5,12 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
+using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
 using System.Reflection;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,6 +37,7 @@ namespace GTABridge
         public bool Autotest;
         public string PluginDirectory;
         public string LogDirectory;
+        public DevConsoleRemoteConfig Remote;
     }
 
     /// <summary>
@@ -60,6 +66,21 @@ namespace GTABridge
         private NamedPipeServerStream _waitingPipe;
         private volatile bool _stopped;
         private long _wireSeq;
+
+        // One viewer per session across both transports: the local pipe waits for the slot,
+        // the remote listener rejects while it is held (local priority).
+        private readonly SemaphoreSlim _viewerSlot = new SemaphoreSlim(1, 1);
+        private DevConsoleRemoteConfig _remoteConfig;
+        private TcpListener _remoteListener;
+        private Thread _remoteThread;
+        private X509Certificate2 _remoteCertificate;
+        private string _remoteFingerprint;
+        private int _remotePort;
+        private volatile TcpClient _remoteClient;
+        private readonly object _remoteAuthSync = new object();
+        private int _remoteAuthFailures;
+        private long _remoteFailureWindowTicks;
+        private long _remotePauseUntilTicks;
 
         private double _fps;
         private double _frameMs;
@@ -116,6 +137,17 @@ namespace GTABridge
 
         public int StateHz { get { return _options.StateHz; } }
 
+        public bool RemoteEnabled { get { return _remoteListener != null; } }
+
+        public int RemotePort { get { return _remotePort; } }
+
+        public string RemoteFingerprint { get { return _remoteFingerprint; } }
+
+        public DevConsoleRemotePolicy RemotePolicy
+        {
+            get { return _remoteConfig != null ? _remoteConfig.Policy : DevConsoleRemotePolicy.Observe; }
+        }
+
         public long UptimeMs
         {
             get { return _uptime.ElapsedMilliseconds; }
@@ -157,11 +189,79 @@ namespace GTABridge
                 Name = "GTABridge.DevConsole.Pipe"
             };
             _writerThread.Start();
+
+            if (_options.Remote != null && _options.Remote.IsEnabled)
+                StartRemoteListener();
+        }
+
+        private void StartRemoteListener()
+        {
+            try
+            {
+                _remoteConfig = _options.Remote;
+                X509Certificate2 certificate;
+                string fingerprint;
+                string certError;
+                if (!DevConsoleRemote.TryCreateCertificate(_options.SessionId, out certificate,
+                    out fingerprint, out certError))
+                {
+                    Diagnostics.Warn("[DevConsole] remote listener disabled: certificate failed (" +
+                        (certError ?? "unknown") + ")");
+                    _remoteConfig = null;
+                    return;
+                }
+
+                var listener = new TcpListener(_remoteConfig.Address, _remoteConfig.Port);
+                listener.Start();
+                int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+                _remoteCertificate = certificate;
+                _remoteFingerprint = fingerprint;
+                _remotePort = port;
+                _remoteListener = listener;
+                _remoteThread = new Thread(RemoteLoop)
+                {
+                    IsBackground = true,
+                    Name = "GTABridge.DevConsole.Remote"
+                };
+                _remoteThread.Start();
+
+                Diagnostics.Info("[DevConsole] remote listener on " +
+                    FormatEndpoint(_remoteConfig.Address, port) + " tls-sha256=" + fingerprint +
+                    " policy=" + DevConsoleRemote.PolicyName(_remoteConfig.Policy));
+            }
+            catch (Exception ex)
+            {
+                try { if (_remoteListener != null) _remoteListener.Stop(); } catch { }
+                try { if (_remoteCertificate != null) _remoteCertificate.Dispose(); } catch { }
+                _remoteListener = null;
+                _remoteThread = null;
+                _remoteCertificate = null;
+                _remoteFingerprint = null;
+                _remoteConfig = null;
+                _remotePort = 0;
+                Diagnostics.Warn("[DevConsole] remote listener disabled: " + ex.Message);
+            }
+        }
+
+        private static string FormatEndpoint(IPAddress address, int port)
+        {
+            string host = address != null && address.AddressFamily == AddressFamily.InterNetworkV6
+                ? "[" + address + "]"
+                : (address != null ? address.ToString() : "?");
+            return host + ":" + port.ToString(CultureInfo.InvariantCulture);
         }
 
         public void Stop()
         {
             _stopped = true;
+
+            try { if (_remoteListener != null) _remoteListener.Stop(); } catch { }
+            TcpClient remoteClient = _remoteClient;
+            if (remoteClient != null)
+            {
+                try { remoteClient.Close(); } catch { }
+            }
 
             NamedPipeServerStream waiting;
             lock (_pipeSync)
@@ -180,6 +280,17 @@ namespace GTABridge
             {
                 try { thread.Join(1000); } catch { }
             }
+
+            Thread remoteThread = _remoteThread;
+            _remoteThread = null;
+            if (remoteThread != null && remoteThread.IsAlive)
+            {
+                try { remoteThread.Join(1000); } catch { }
+            }
+            _remoteListener = null;
+            try { if (_remoteCertificate != null) _remoteCertificate.Dispose(); } catch { }
+            _remoteCertificate = null;
+
             try { _queue.ClearCommands(); } catch { }
             lock (_evalSync)
                 _evalBusy = false;
@@ -255,6 +366,19 @@ namespace GTABridge
                         DurationMs = ageMs > 0 ? ageMs : 0
                     });
                     return;
+                }
+
+                if (request.IsRemote)
+                {
+                    string denial = DevConsoleRemote.CheckCommandPolicy(request.RemotePolicy, request.Name);
+                    if (denial != null)
+                    {
+                        Diagnostics.Warn("[DevConsole] remote command rejected (" +
+                            DevConsoleRemote.PolicyName(request.RemotePolicy) + "): " +
+                            DevConsoleProtocol.Truncate(request.Name, 64) + " - " + denial);
+                        EnqueueCommandError(request.Id, denial, 0);
+                        return;
+                    }
                 }
 
                 if (IsEvalRequest(request.Name))
@@ -705,16 +829,36 @@ namespace GTABridge
 
         private sealed class Connection
         {
+            public Stream Io;
             public NamedPipeServerStream Pipe;
+            public SslStream Ssl;
+            public TcpClient Tcp;
+            public bool Remote;
+            public DevConsoleRemotePolicy RemotePolicy;
             public volatile bool Closed;
             public Thread Reader;
+
+            public bool IsAlive()
+            {
+                if (Closed || Io == null)
+                    return false;
+                if (Pipe != null)
+                {
+                    try { return Pipe.IsConnected; }
+                    catch { return false; }
+                }
+                return true;
+            }
 
             public void Close()
             {
                 if (Closed)
                     return;
                 Closed = true;
-                try { if (Pipe != null) Pipe.Dispose(); } catch { }
+                try { if (Io != null) Io.Dispose(); } catch { }
+                try { if (Pipe != null && !ReferenceEquals(Pipe, Io)) Pipe.Dispose(); } catch { }
+                try { if (Ssl != null && !ReferenceEquals(Ssl, Io)) Ssl.Dispose(); } catch { }
+                try { if (Tcp != null) Tcp.Close(); } catch { }
             }
         }
 
@@ -723,6 +867,7 @@ namespace GTABridge
             while (!_stopped)
             {
                 Connection connection = null;
+                bool slotHeld = false;
                 try
                 {
                     var pipe = new NamedPipeServerStream(_options.PipeName, PipeDirection.InOut, 1,
@@ -758,7 +903,22 @@ namespace GTABridge
                         }
                     }
 
-                    connection = new Connection { Pipe = pipe };
+                    while (!_viewerSlot.Wait(50))
+                    {
+                        if (_stopped)
+                        {
+                            try { pipe.Dispose(); } catch { }
+                            return;
+                        }
+                    }
+                    slotHeld = true;
+                    if (_stopped)
+                    {
+                        try { pipe.Dispose(); } catch { }
+                        return;
+                    }
+
+                    connection = new Connection { Pipe = pipe, Io = pipe };
                     Diagnostics.Info("[DevConsole] viewer connected");
                     try
                     {
@@ -784,10 +944,287 @@ namespace GTABridge
                             try { reader.Join(150); } catch { }
                         }
                     }
+                    if (slotHeld)
+                    {
+                        try { _viewerSlot.Release(); } catch { }
+                    }
                 }
 
                 if (!_stopped)
                     Thread.Sleep(50);
+            }
+        }
+
+        private void RemoteLoop()
+        {
+            while (!_stopped)
+            {
+                WaitRemotePause();
+                if (_stopped)
+                    break;
+
+                TcpClient client = null;
+                Connection connection = null;
+                bool slotHeld = false;
+                try
+                {
+                    client = _remoteListener.AcceptTcpClientAsync().GetAwaiter().GetResult();
+                    if (_stopped)
+                    {
+                        try { client.Close(); } catch { }
+                        break;
+                    }
+
+                    if (!_viewerSlot.Wait(0))
+                    {
+                        Diagnostics.Warn("[DevConsole] remote viewer rejected: session busy");
+                        try { client.Close(); } catch { }
+                        client = null;
+                        continue;
+                    }
+                    slotHeld = true;
+
+                    string remoteIp = "?";
+                    try
+                    {
+                        var endpoint = client.Client.RemoteEndPoint as IPEndPoint;
+                        if (endpoint != null)
+                            remoteIp = endpoint.Address.ToString();
+                    }
+                    catch { }
+
+                    string failure;
+                    connection = EstablishRemoteConnection(client, remoteIp, out failure);
+                    if (connection == null)
+                    {
+                        client = null; // EstablishRemoteConnection already closed it
+                        continue;
+                    }
+                    _remoteClient = client;
+                    client = null; // connection.Close() owns the socket from here
+
+                    Diagnostics.Info("[DevConsole] remote viewer connected from " + remoteIp +
+                        " policy=" + DevConsoleRemote.PolicyName(connection.RemotePolicy));
+                    try
+                    {
+                        ServeConnection(connection);
+                    }
+                    finally
+                    {
+                        Diagnostics.Info("[DevConsole] remote viewer disconnected");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    if (!_stopped)
+                    {
+                        Diagnostics.Once("devconsole-remote-accept-failed", LogLevel.Warn,
+                            "[DevConsole] remote listener error: " + ex.Message);
+                        Thread.Sleep(100);
+                    }
+                }
+                finally
+                {
+                    if (connection != null)
+                    {
+                        connection.Close();
+                        Thread reader = connection.Reader;
+                        if (reader != null && reader.IsAlive)
+                        {
+                            try { reader.Join(150); } catch { }
+                        }
+                    }
+                    TcpClient active = _remoteClient;
+                    _remoteClient = null;
+                    if (active != null)
+                    {
+                        try { active.Close(); } catch { }
+                    }
+                    if (client != null)
+                    {
+                        try { client.Close(); } catch { }
+                    }
+                    if (slotHeld)
+                    {
+                        try { _viewerSlot.Release(); } catch { }
+                    }
+                }
+            }
+        }
+
+        private Connection EstablishRemoteConnection(TcpClient client, string remoteIp,
+            out string failure)
+        {
+            failure = null;
+            SslStream ssl = null;
+            try
+            {
+                client.NoDelay = true;
+                client.ReceiveTimeout = DevConsoleRemote.HandshakeTimeoutMs;
+                client.SendTimeout = DevConsoleRemote.HandshakeTimeoutMs;
+                ssl = new SslStream(client.GetStream(), false);
+                ssl.AuthenticateAsServer(_remoteCertificate, false, SslProtocols.Tls12, false);
+
+                string line;
+                if (!TryReadAuthLine(ssl, DevConsoleRemote.HandshakeTimeoutMs, out line, out failure))
+                {
+                    RecordRemoteAuthFailure();
+                    Diagnostics.Warn("[DevConsole] remote handshake failed from " + remoteIp +
+                        ": " + (failure ?? "no auth line"));
+                    try { ssl.Dispose(); } catch { }
+                    try { client.Close(); } catch { }
+                    return null;
+                }
+
+                int protocol;
+                string token;
+                string authError;
+                bool parsed = DevConsoleProtocol.TryDecodeAuthLine(line, out protocol, out token,
+                    out authError);
+                if (!parsed || protocol != DevConsoleProtocol.Version ||
+                    !DevConsoleRemote.TokenMatches(_remoteConfig.TokenHash, token))
+                {
+                    RecordRemoteAuthFailure();
+                    Diagnostics.Warn("[DevConsole] remote auth failed from " + remoteIp);
+                    try
+                    {
+                        byte[] fail = Encoding.UTF8.GetBytes(DevConsoleProtocol.EncodeAuthFail() + "\n");
+                        ssl.Write(fail, 0, fail.Length);
+                        ssl.Flush();
+                    }
+                    catch { }
+                    try { ssl.Dispose(); } catch { }
+                    try { client.Close(); } catch { }
+                    return null;
+                }
+
+                ResetRemoteAuthFailures();
+                byte[] ok = Encoding.UTF8.GetBytes(DevConsoleProtocol.EncodeAuthOk() + "\n");
+                ssl.Write(ok, 0, ok.Length);
+                ssl.Flush();
+
+                return new Connection
+                {
+                    Io = ssl,
+                    Ssl = ssl,
+                    Tcp = client,
+                    Remote = true,
+                    RemotePolicy = _remoteConfig.Policy
+                };
+            }
+            catch (Exception ex)
+            {
+                failure = "handshake error";
+                RecordRemoteAuthFailure();
+                Diagnostics.Warn("[DevConsole] remote handshake failed from " + remoteIp + ": " +
+                    ex.Message);
+                try { if (ssl != null) ssl.Dispose(); } catch { }
+                try { client.Close(); } catch { }
+                return null;
+            }
+        }
+
+        private static bool TryReadAuthLine(Stream stream, int timeoutMs, out string line,
+            out string failure)
+        {
+            line = null;
+            failure = null;
+            var watch = Stopwatch.StartNew();
+            var bytes = new MemoryStream();
+            var one = new byte[1];
+            while (true)
+            {
+                if (watch.ElapsedMilliseconds > timeoutMs)
+                {
+                    failure = "auth line timed out";
+                    return false;
+                }
+                int read;
+                try
+                {
+                    read = stream.Read(one, 0, 1);
+                }
+                catch (IOException)
+                {
+                    failure = "auth read timed out or closed";
+                    return false;
+                }
+                if (read <= 0)
+                {
+                    failure = "connection closed before auth";
+                    return false;
+                }
+                if (one[0] == (byte)'\n')
+                {
+                    string text = Encoding.UTF8.GetString(bytes.GetBuffer(), 0, (int)bytes.Length);
+                    if (text.Length > 0 && text[text.Length - 1] == '\r')
+                        text = text.Substring(0, text.Length - 1);
+                    line = text;
+                    return true;
+                }
+                bytes.WriteByte(one[0]);
+                if (bytes.Length > DevConsoleProtocol.MaxAuthLineLength)
+                {
+                    failure = "auth line too long";
+                    return false;
+                }
+            }
+        }
+
+        private void RecordRemoteAuthFailure()
+        {
+            lock (_remoteAuthSync)
+            {
+                long now = Stopwatch.GetTimestamp();
+                long elapsedMs = _remoteFailureWindowTicks > 0
+                    ? (now - _remoteFailureWindowTicks) * 1000L / Stopwatch.Frequency
+                    : long.MaxValue;
+                if (_remoteFailureWindowTicks == 0 || elapsedMs > DevConsoleRemote.AuthFailureWindowMs)
+                {
+                    _remoteFailureWindowTicks = now;
+                    _remoteAuthFailures = 0;
+                }
+                _remoteAuthFailures++;
+                if (_remoteAuthFailures >= DevConsoleRemote.MaxAuthFailures)
+                {
+                    _remotePauseUntilTicks = now + Stopwatch.Frequency *
+                        (DevConsoleRemote.AuthFailurePauseMs / 1000L);
+                    _remoteAuthFailures = 0;
+                    _remoteFailureWindowTicks = 0;
+                    Diagnostics.Warn("[DevConsole] remote listener paused for " +
+                        (DevConsoleRemote.AuthFailurePauseMs / 1000) +
+                        " s after repeated auth failures");
+                }
+            }
+        }
+
+        private void ResetRemoteAuthFailures()
+        {
+            lock (_remoteAuthSync)
+            {
+                _remoteAuthFailures = 0;
+                _remoteFailureWindowTicks = 0;
+            }
+        }
+
+        private void WaitRemotePause()
+        {
+            while (!_stopped)
+            {
+                long pauseUntil;
+                lock (_remoteAuthSync)
+                    pauseUntil = _remotePauseUntilTicks;
+                if (pauseUntil == 0)
+                    return;
+                long now = Stopwatch.GetTimestamp();
+                if (now >= pauseUntil)
+                {
+                    lock (_remoteAuthSync)
+                        _remotePauseUntilTicks = 0;
+                    return;
+                }
+                long remainingMs = (pauseUntil - now) * 1000L / Stopwatch.Frequency;
+                Thread.Sleep(remainingMs > 100 ? 100 : (remainingMs > 1 ? (int)remainingMs : 1));
             }
         }
 
@@ -809,6 +1246,7 @@ namespace GTABridge
                     logDirectory = null;
                 }
             }
+            bool remote = connection != null && connection.Remote;
             string hello = DevConsoleProtocol.EncodeHello(
                 _options.SessionId ?? "devconsole",
                 Process.GetCurrentProcess().Id,
@@ -818,7 +1256,9 @@ namespace GTABridge
                 _options.CollectState ? _options.StateHz : 0,
                 _options.ReplayCapacity,
                 logDirectory,
-                _options.EvalEnabled);
+                _options.EvalEnabled,
+                remote ? DevConsoleProtocol.TransportTls : DevConsoleProtocol.TransportPipe,
+                remote ? DevConsoleRemote.PolicyName(connection.RemotePolicy) : null);
 
             if (!WriteLine(connection, hello))
                 return;
@@ -911,10 +1351,17 @@ namespace GTABridge
             // a few dozen milliseconds and the game thread is never involved.
             try
             {
-                if (connection.Pipe != null && connection.Pipe.IsConnected)
-                    Thread.Sleep(20);
+                if (connection.Pipe != null)
+                {
+                    if (connection.Pipe.IsConnected)
+                        Thread.Sleep(20);
+                    else
+                        connection.Closed = true;
+                }
                 else
-                    connection.Closed = true;
+                {
+                    Thread.Sleep(20);
+                }
             }
             catch
             {
@@ -938,21 +1385,21 @@ namespace GTABridge
 
         private bool WriteLine(Connection connection, string line)
         {
-            if (connection == null || connection.Closed || connection.Pipe == null)
+            if (connection == null || connection.Closed || connection.Io == null)
                 return false;
             if (line == null)
                 return true;
 
             try
             {
-                if (!connection.Pipe.IsConnected)
+                if (!connection.IsAlive())
                 {
                     connection.Closed = true;
                     return false;
                 }
 
                 byte[] bytes = Encoding.UTF8.GetBytes(line + "\n");
-                Task write = connection.Pipe.WriteAsync(bytes, 0, bytes.Length);
+                Task write = connection.Io.WriteAsync(bytes, 0, bytes.Length);
                 int timeout = _options.PipeWriteTimeoutMs > 0 ? _options.PipeWriteTimeoutMs : 100;
                 if (!write.Wait(timeout))
                 {
@@ -983,7 +1430,7 @@ namespace GTABridge
             {
                 while (!_stopped && !connection.Closed)
                 {
-                    Task<int> readTask = connection.Pipe.ReadAsync(buffer, 0, buffer.Length);
+                    Task<int> readTask = connection.Io.ReadAsync(buffer, 0, buffer.Length);
                     int read = readTask.GetAwaiter().GetResult();
                     if (read <= 0)
                         break;
@@ -1055,7 +1502,9 @@ namespace GTABridge
                     Name = message.Name,
                     Args = message.Args ?? new string[0],
                     Confirmed = message.Confirmed,
-                    EnqueuedTicks = Stopwatch.GetTimestamp()
+                    EnqueuedTicks = Stopwatch.GetTimestamp(),
+                    IsRemote = connection != null && connection.Remote,
+                    RemotePolicy = connection != null ? connection.RemotePolicy : DevConsoleRemotePolicy.Observe
                 };
 
                 if (!_queue.TryEnqueueCommand(request))
@@ -1232,6 +1681,11 @@ namespace GTABridge
                     bool stateEnabled = !IsFalse(GetEnvironment("GTABRIDGE_DEVCONSOLE_STATE"));
                     bool autotest = IsTrue(GetEnvironment("GTABRIDGE_DEVCONSOLE_AUTOTEST"));
                     bool evalEnabled = IsTrue(GetEnvironment("GTABRIDGE_DEVCONSOLE_EVAL"));
+                    string remoteWarning;
+                    DevConsoleRemoteConfig remote = DevConsoleRemote.FromEnvironment(GetEnvironment,
+                        out remoteWarning);
+                    if (!string.IsNullOrEmpty(remoteWarning))
+                        Diagnostics.Warn("[DevConsole] " + remoteWarning);
 
                     var options = new DevConsoleHostOptions
                     {
@@ -1241,7 +1695,8 @@ namespace GTABridge
                         GameVersion = "VC 1.0 EN",
                         SessionId = Guid.NewGuid().ToString("N").Substring(0, 8),
                         PluginDirectory = pluginDirectory,
-                        Autotest = autotest
+                        Autotest = autotest,
+                        Remote = remote
                     };
 
                     var host = new DevConsoleHost(options);

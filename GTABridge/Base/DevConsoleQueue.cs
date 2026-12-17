@@ -43,6 +43,8 @@ namespace GTABridge
         public string[] Args;
         public bool Confirmed;
         public long EnqueuedTicks;
+        public bool IsRemote;
+        public DevConsoleRemotePolicy RemotePolicy;
     }
 
     internal sealed class DevConsoleCommandResponse

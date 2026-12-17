@@ -1,11 +1,13 @@
 ﻿# GTABridge DevConsole
 
-**Version 0.5.0 (2026-12-17).** An external, interactive development terminal for a running
+**Version 0.6.0 (2026-12-17).** An external, interactive development terminal for a running
 GTABridge session on GTA Vice City 1.0 EN. It is not a log tail: it observes live state,
 inspects entities, records/replays sessions, exports timelines with artifact links, shows
 read-only panels contributed by plugins and crash/screenshot artifacts, executes validated
-commands on the game thread, and offers an explicit **opt-in** single-expression C# `eval`
-(disabled by default, arbitrary code with game privileges). The game never depends on it.
+commands on the game thread, offers an explicit **opt-in** single-expression C# `eval`
+(disabled by default, arbitrary code with game privileges), and since 0.6.0 can attach across
+machines over an authenticated TLS transport (opt-in listener, ephemeral pinned certificate,
+shared token and a host-enforced command policy). The game never depends on it.
 
 ## Why external
 
@@ -25,11 +27,11 @@ is `net10.0`-only and would drag newer framework assemblies into the game. There
 
 | Component | Path | Notes |
 |---|---|---|
-| Game host, protocol, queues | `GTABridge/Base/DevConsole*.cs` | Named-pipe server, ring, metrics, state collector, command/panel/artifact registries, builtins, launcher, autotest probe, opt-in eval screener/compiler/runner (`DevConsoleEval.cs`) |
-| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, named-pipe client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker (including raw `eval` expression extraction), session archive/export, macros, metric sampler, pipe discovery/listing, artifact/crash scanner and path extractor |
+| Game host, protocol, queues | `GTABridge/Base/DevConsole*.cs` | Named-pipe server, ring, metrics, state collector, command/panel/artifact registries, builtins, launcher, autotest probe, opt-in eval screener/compiler/runner (`DevConsoleEval.cs`) and remote TLS listener/token/policy/certificate helpers (`DevConsoleRemote.cs`) |
+| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, transports (`PipeDevConsoleTransport`, `TlsTcpTransport` with certificate pinning + auth), client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker (including raw `eval` expression extraction), remote-policy mirror, session archive/export, macros, metric sampler, pipe discovery/listing, artifact/crash scanner and path extractor |
 | Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores, Help, local commands |
-| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion (including opt-in `eval` validation and raw-expression extraction), fake pipe client/reconnect/gaps/mismatch/unknown messages, recording/replay, export with artifact links, macros, metric sampler, pipe naming, panels, artifacts/crashes and path extraction |
-| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.5.0.zip` |
+| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion (including opt-in `eval` validation and raw-expression extraction), fake pipe client/reconnect/gaps/mismatch/unknown messages, remote hello/endpoint/fingerprint/policy and TLS pinning/auth loopback, recording/replay, export with artifact links, macros, metric sampler, pipe naming, panels, artifacts/crashes and path extraction |
+| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.6.0.zip` |
 
 ## Environment switches (game side)
 
@@ -40,15 +42,28 @@ is `net10.0`-only and would drag newer framework assemblies into the game. There
 | `GTABRIDGE_DEVCONSOLE_STATE` | `0`/`false` disables | Disables periodic state snapshots (`stateHz` 0). |
 | `GTABRIDGE_DEVCONSOLE_AUTOTEST` | `1` enables | In-game probe: waits for a running game, connects over the pipe, validates hello/replay, ping + 14 built-in commands (including unconfirmed mutation guards), state, metric, disconnect and reconnect; writes `[DevConsole] autotest PASS ...` to the plain log. Because the server serves one client at a time, a connected viewer must be closed for the probe to connect (or run with `internal` and no viewer). |
 | `GTABRIDGE_DEVCONSOLE_EVAL` | unset/`0` disabled (default); `1`/`true`/`yes`/`on` enables | **Opt-in** for `eval <expresion C#>`: compiles a single-expression snippet with out-of-process Roslyn (15 s timeout) and executes it on the game thread with the user privileges. Logs a WARN on host start and advertises the `eval` capability in `hello`. Keep unset for normal play; see the eval section for limits (not a sandbox). |
+| `GTABRIDGE_DEVCONSOLE_LISTEN` | unset/empty = disabled (default); `<ip>:<port>` (`[ipv6]:port`) | Starts the **remote TLS listener** on that address (port `0` picks an ephemeral port; logged). Invalid address or busy port logs a WARN and only disables the listener; the game and local pipe keep working. |
+| `GTABRIDGE_DEVCONSOLE_TOKEN` / `GTABRIDGE_DEVCONSOLE_TOKEN_FILE` | token 16..512 chars or file (first line, max 4 KiB) | Shared secret required when `LISTEN` is set (env wins over file). Missing/short/read error fails closed with a WARN; no unauthenticated listener is ever opened. The token is sent only inside TLS, compared in constant time and never logged (`env` prints `<redacted>`). |
+| `GTABRIDGE_DEVCONSOLE_REMOTE` | `observe` (default), `control`, `full` | Host-enforced policy for remote viewers: `observe` = observation + read-only commands (`tp`/`spawn`/plugin mutations, `snapshot` and `eval` rejected); `control` = mutations (`confirmed=true`) and `snapshot`; `full` = everything, with `eval` only when `GTABRIDGE_DEVCONSOLE_EVAL=1` too. Unknown values WARN and use `observe`. |
 
 Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 `<plugins parent>\DevConsole\GTABridge.DevConsole.exe`, then `<plugins parent>\GTABridge.DevConsole.exe`.
 
 ## Viewer CLI and storage
 
-`GTABridge.DevConsole.exe [--pipe <name>] [--pid <pid>] [--list] [--record <archive>] [--replay <archive>] [--theme dark|light] [--ascii|--unicode] [--selftest] [--help] [--version]`
+`GTABridge.DevConsole.exe [--pipe <name>] [--pid <pid>] [--list] [--connect <host:port> --fingerprint <sha256> [--token <secret>]] [--generate-token] [--record <archive>] [--replay <archive>] [--theme dark|light] [--ascii|--unicode] [--selftest] [--help] [--version]`
 
-- Without `--pipe`/`--pid`/`--replay`, discovers a live `GTABridge.DevConsole.<pid>` pipe.
+- Without `--pipe`/`--pid`/`--replay`/`--connect`, discovers a live `GTABridge.DevConsole.<pid>` pipe.
+- `--connect <host:port>` attaches to a remote host over TLS. Requires `--fingerprint` (the
+  host's 64-hex SHA-256 certificate fingerprint, printed in its `remote listener on ...` log
+  line) and the shared token via `GTABRIDGE_DEVCONSOLE_TOKEN` (recommended) or `--token`.
+  `--connect` cannot be combined with `--pipe`/`--pid`/`--replay`/`--list`; can be combined
+  with `--record`, `--theme`, `--ascii` and `--selftest`. The token is never echoed or written
+  to archives; the certificate is pinned (mismatch is fatal, no TOFU/insecure mode).
+- `--generate-token` prints a fresh random 32-byte base64url token (43 chars) and exits; it is
+  a local helper, no connection is made.
+- `--list` prints every live local `GTABridge.DevConsole.<pid>` session (pid, pipe, process
+  name) and exits; remote sessions are not discoverable.
 - `--list` prints every live local `GTABridge.DevConsole.<pid>` session (pid, pipe, process
   name) and exits; use `--pid <pid>` or `--pipe <name>` to choose between several game
   instances. Without flags the newest live pipe is used.
@@ -72,11 +87,12 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 ## UI
 
 - Header: viewer version, SDK version, game version, pid, game state, uptime, FPS, connection
-  (`CONECTADO`/`REPLAY`/`DESCONECTADO`) and `EVAL` when the host advertises opt-in eval.
+  (`CONECTADO`/`REPLAY`/`DESCONECTADO`/`AUTENTICACION FALLIDA`) and `REMOTE <POLICY>` / `EVAL` badges
+  when the session is remote (TLS) and/or the host advertises opt-in eval.
 - Sidebar: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores.
 - Footer: connection/session status (`REC <lines>` while recording), pending mutation
   confirmation, key hints.
-- Dashboard: session/pipe/replay source, game/player/world/mission state, event counters and
+- Dashboard: session/transport (pipe or TLS + remote policy)/replay source, game/player/world/mission state, event counters and
   24 s activity sparkline (Unicode or ASCII with `--ascii`), last error, plugins, metrics with
   per-metric sparklines, viewer warnings.
 - Eventos: live feed (server ring replay + live logs/domain events), filters by level/plugin/
@@ -167,9 +183,9 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 - **Multiple local game instances:** each game host owns `\\.\pipe\GTABridge.DevConsole.<pid>`;
   `--list` enumerates the live pipes (pid/name/process) and `--pid` / `--pipe` attach to a
   specific instance. `PipeDiscovery` and the client now both keep the full protocol name
-  (fixed in 0.3.0). Remote attach across machines is designed (authenticated TLS transport,
-  token, certificate pinning and host-enforced command policies) in
-  [`devconsole-remote.md`](devconsole-remote.md); it is not implemented yet.
+  (fixed in 0.3.0). Remote attach across machines is implemented in 0.6.0 (authenticated TLS
+  transport, token, certificate pinning and host-enforced command policies); see the
+  Remote attach section below and [`devconsole-remote.md`](devconsole-remote.md).
 
 ### Artifact links (0.4.0)
 
@@ -236,14 +252,59 @@ rail against accidents.
 - **Never enable it for untrusted users/plugins or a public session.** Keep
   `GTABRIDGE_DEVCONSOLE_EVAL` unset for normal play.
 
+## Remote attach (0.6.0)
+
+Full contract, threat model and verification notes: [`devconsole-remote.md`](devconsole-remote.md).
+
+- **Opt-in listener:** `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>` starts a TCP + TLS 1.2 listener
+  in a background thread (`GTABridge.DevConsole.Remote`); unset means no listener (default).
+  Each host start generates an ephemeral self-signed RSA-2048 certificate
+  (`CertificateRequest.CreateSelfSigned`, re-imported via PKCS#12 for SChannel, never written
+  to disk) and logs `[DevConsole] remote listener on <ip>:<port> tls-sha256=<64 hex>
+  policy=<observe|control|full>`. The certificate changes on every game restart, so the viewer
+  must be started with the new fingerprint after a restart.
+- **Authentication:** after TLS the viewer sends one `auth` NDJSON line (protocol 1 + token);
+  the host compares the SHA-256 of the token in constant time and answers `authOk` (then the
+  normal `hello` + replay + stream) or the identical `authFail` and closes. Nothing (hello,
+  logs, state, events) is sent before authentication. 5 failed handshakes/auth attempts in
+  60 s pause accepts for 30 s. The token comes from `GTABRIDGE_DEVCONSOLE_TOKEN` or
+  `GTABRIDGE_DEVCONSOLE_TOKEN_FILE` (first line, max 4 KiB); missing/short tokens disable the
+  listener with a WARN (**fail closed**).
+- **Host-enforced policy:** `GTABRIDGE_DEVCONSOLE_REMOTE` (default `observe`). Remote
+  commands are checked in `DrainOneCommand` before any handler: `observe` allows observation
+  and non-mutating commands only and rejects mutating commands (`tp`, `spawn`, plugin
+  mutations), the host-write `snapshot` and `eval`; `control` allows confirmed mutations and
+  `snapshot` but rejects `eval`; `full` allows `eval` only when `GTABRIDGE_DEVCONSOLE_EVAL=1`
+  is also set. The rejection is a normal `commandResult` (`ok:false`, `remote policy '...'
+  does not allow ...`) and a host WARN log line. Remote `hello` filters the `eval` capability
+  to the `full` policy + opt-in and adds `transport:"tls"` / `remotePolicy`; local pipe
+  `hello` adds `transport:"pipe"` and keeps the old semantics.
+- **Single viewer:** the local pipe and the remote listener share one viewer slot. The pipe
+  waits for the slot (local priority); a remote connection while the slot is held is closed
+  and logged as `remote viewer rejected: session busy`.
+- **Viewer:** `TlsTcpTransport` validates the pinned SHA-256 certificate before sending the
+  token, consumes `auth`/`authOk`/`authFail` privately (never in recordings, exports or
+  protocol warnings), treats fingerprint mismatch/authFail as terminal
+  (`ConnectionState.AuthFailed`) and keeps retrying network/connect failures. The UI shows
+  `REMOTE <POLICY>` next to `EVAL`, explains the policy in Dashboard/Inspector/help and refuses
+  locally commands the policy does not allow (the host still enforces). In remote mode
+  `hello.logDir` is not used to scan local crash folders, and `open`/`Ctrl+O` refuses
+  artifact paths that belong to the game machine. `--selftest` runs eval only when the host
+  advertises it (full + opt-in) and logs `eval=none` otherwise.
+- **Secrets:** the token never appears in logs, `hello`, state, `env` (`<redacted>` /
+  `<redacted path>`), recordings or exports. `GTABRIDGE_CSC`/plugin settings are unchanged.
+- **Trust model:** trusted local/LAN/VPN development only. `full` + eval is effectively remote
+  code execution with the game user's privileges; `eval` is still not a sandbox. Never expose
+  the listener to the Internet or enable it for untrusted players; use `127.0.0.1` or a
+  LAN/VPN address and firewall rules you control. The tool never edits firewall rules and has
+  no discovery, relay, file download or remote UI.
+
 ### Not included yet
 
-Remote attach across machines (authenticated transport design) is still backlog; the design
-is in [`devconsole-remote.md`](devconsole-remote.md) (opt-in TLS listener, ephemeral
-certificate with SHA-256 pinning, shared token, `observe|control|full` host-enforced command
-policy, single viewer/live) and awaits implementation in DevConsole 0.6.0. `eval` is
-implemented as the opt-in single-expression guard-railed feature described above (0.5.0);
-multi-statement scripts and a true OS sandbox are intentionally out of scope.
+Multi-statement eval scripts and a true OS sandbox are intentionally out of scope. Remote
+file download / remote artifact opening and remote discovery are not implemented; a two-machine
+LAN check is still pending physical verification (loopback exercises the full TCP/TLS/auth
+stack).
 
 ## Protocol (version 1)
 
@@ -252,7 +313,8 @@ closes only that client; unknown types are ignored with a one-time warning and n
 
 Game -> viewer:
 
-- `hello`: `{"type":"hello","protocol":1,"sessionId":"...","pid":1234,"sdkVersion":"1.6.0","gameVersion":"VC 1.0 EN","startedUtc":"...","capabilities":["log","state","event","metric","command"],"stateHz":4,"ringCapacity":512,"logDir":"C:\\game\\GTABridge\\logs"}` (`logDir` optional/additive; `"eval"` is appended to `capabilities` only when `GTABRIDGE_DEVCONSOLE_EVAL` is enabled)
+- `hello`: `{"type":"hello","protocol":1,"sessionId":"...","pid":1234,"sdkVersion":"1.6.0","gameVersion":"VC 1.0 EN","startedUtc":"...","capabilities":["log","state","event","metric","command"],"stateHz":4,"ringCapacity":512,"transport":"pipe","logDir":"C:\\game\\GTABridge\\logs"}` (`transport` is `"pipe"` or `"tls"`; `remotePolicy` is added only on `tls`; `logDir` optional/additive; `"eval"` is appended to `capabilities` when `GTABRIDGE_DEVCONSOLE_EVAL` is enabled on a local pipe, and on a remote connection only when the policy is `full` too)
+- `auth` / `authOk` / `authFail` (remote TLS transport only, before `hello`): viewer sends `{"type":"auth","protocol":1,"token":"<secret>"}`; host replies `{"type":"authOk","protocol":1}` (then normal protocol) or `{"type":"authFail","error":"authentication failed"}` and closes. The viewer consumes these lines privately.
 - `log`: `type`, `seq`, `time`, `level` (`Trace|Debug|Info|Warn|Error`), `source`, `message`, optional `repeat` (coalesced duplicates).
 - `event`: `seq`, `kind`, `source`, `payload` (object or null). Domain events: `newGame`, `load`, `missionStart`, `missionEnd`, `wasted`, `busted`, `sessionEnd`, `pluginLoaded`, `logsDropped` (with dropped counters).
 - `state` (~4 Hz on the game thread): `seq`, `uptimeMs`, `gameState`, `fps`, `frameMs`, `player` (health/armour/money/wanted/weapon/inCar/vehicle or null), `world` (zone/weather/gameTimeMs or null), `mission` (active/name or null), `plugins` (`id/events/errors`), `pluginsSummary`, `commands` (`name/summary/mutation` including plugin commands), `panels` (`id/title/lines` contributed by plugins), `artifacts` (`id/kind/label/path` published by plugins).
@@ -278,7 +340,8 @@ attachment and pipe discovery (`HostNormalizesWindowsPipePathWithoutLosingProtoc
 
 - `DevConsoleQueue`: lock-guarded bounded ring (default 2,048 entries, replay 512). `TryEnqueueLog` never blocks. Repeated identical pending lines coalesce (`repeat`). Overflow evicts the oldest `Trace`/`Debug` first, counts dropped lines and emits one `logsDropped` event when room exists; `Warn`/`Error` are not silently lost beyond the ring bound (the file log is the durable record).
 - State snapshots coalesce to the latest; dirty metrics coalesce per key (latest wins).
-- One background thread `GTABridge.DevConsole.Pipe` owns the pipe server, JSON writing and short write timeouts (100 ms); a slow/dead client is disconnected. A short-lived reader thread per client reads/parses lines and enqueues commands/pongs. One client is served at a time.
+- One background thread `GTABridge.DevConsole.Pipe` owns the pipe server, JSON writing and short write timeouts (100 ms); a slow/dead client is disconnected. A short-lived reader thread per client reads/parses lines and enqueues commands/pongs. One client is served at a time across both transports: the optional remote listener thread (`GTABridge.DevConsole.Remote`) shares the viewer slot, rejects while the local pipe holds it and serves TLS connections on the same protocol writer/reader path. Remote handshake/TLS/auth errors only close that connection and never touch the game thread.
+- Server-side remote policy is applied to each queued request (`IsRemote`/`RemotePolicy` tags) in `DrainOneCommand` before dispatch; `eval`, mutating commands and host-write `snapshot` are rejected there with a normal `ok:false` result and a WARN log line. Remote auth/authOk/authFail lines are consumed by the TLS transport in the viewer, never written to `--record` archives.
 - The game thread (`GameEvents.GameProcess` -> `DevConsoleRuntime`) only measures frame time, collects the O(1) state snapshot at 4 Hz (only when Vice City process is recognised; all reads guarded/try-catch) and drains at most one command per tick with a 5 s timeout budget. Timeout results are logged (`command '<name>' timed out before execution ...`).
 - Every command handler is wrapped in `try/catch` (`GameplayException`/validation errors become `ok:false` lines) and runs on the game thread. `Game.IsPlaying` and pointer guards protect native calls. `eval` is the one asynchronous path: validation/confirmation happen on the game thread, Roslyn compilation runs on a named background thread (one at a time, 15 s timeout), and the compiled snippet executes on the game thread in `Tick` (`DrainEvalReady`); compile failures respond from the compile thread through the lock-guarded result queue.
 - Shutdown happens on process exit (`ProcessExit`/`DomainUnload`); the host deliberately stays alive across `CGame::Shutdown` when returning to the menu so the viewer keeps working for the next game/save. Host lifecycle logs `[DevConsole] host started`, `viewer connected`, `viewer disconnected`, `autotest PASS/FAIL`.
@@ -318,56 +381,70 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
 
 ## Verification evidence (2026-12-17)
 
-- Unit: **425 SDK tests** green (19 `DevConsoleTests`: previous 16 plus opt-in eval screener,
-  out-of-process Roslyn compile/run with remapped diagnostics/runtime errors, host opt-in/
-  confirmation/screen/playing guards and `hello` eval capability; also the existing golden
-  NDJSON, parser limits, queue coalescing/drop/summary, metrics/state, registry/builtins,
-  pipe normalization, panel/artifact registries, fake pipe end-to-end + reconnect, monotonic
-  timeout conversion, plain-log mirror and internal/off modes); **20 DevConsole Core tests**
-  green (previous 19 plus opt-in `eval` catalog/validation/help and raw-expression extraction,
-  plus `hello` capability parsing); 181 Studio tests green (including 9
+- Unit: **432 SDK tests** green (26 `DevConsoleTests`: remote hello/auth golden lines,
+  config/token/policy parsing and fail-closed rules, ephemeral certificate + SHA-256
+  fingerprint, policy matrix and host enforcement, `env` token redaction, TLS loopback
+  connect/auth/hello/replay/command/policy-rejection/bad-token integration and local-pipe/
+  remote slot priority, plus the previous protocol/queue/eval/panel/artifact tests);
+  **24 DevConsole Core tests** green (remote hello parsing, endpoint/fingerprint/policy
+  validation, `TlsTcpTransport` pinning/token/authOk/authFail/refused-port retry against a
+  loopback TLS server, plus previous suite); 181 Studio tests green (including 9
   `DevConsoleLauncherTests`). Release builds `-warnaserror` clean for SDK, viewer and Studio;
   `tools/Generator --check` up to date.
-- In-game **eval enabled** + live record (`GTABRIDGE_CONSOLE_HOST=internal`,
-  `GTABRIDGE_DEVCONSOLE_EVAL=1`, final `GTABridge.dll` and DevConsole 0.5.0 zip,
-  `gtabridge-2026-12-17_100943.log`):
-  `10:09:43.732 WARN  [DevConsole] eval enabled (opt-in): C# expressions compile out of process and run on the game thread with your user privileges; ...`;
-  `10:09:43.738 INFO  [DevConsole] host started pipe=GTABridge.DevConsole.2664 mode=internal viewer=manual`;
-  `10:09:43.787 INFO  [GTABridge] ... | hooks: 11 | plugins: 0`;
-  `10:10:02.269 INFO  [DevConsole] viewer connected`;
-  `10:10:08.967 INFO  [DevConsole] eval started (opt-in C#): Player.Local.Health`;
-  `10:10:09.261 INFO  [DevConsole] eval compiled in 289 ms`;
-  `10:10:09.265 INFO  [DevConsole] eval ok (compile 289 ms, run 0 ms): Player.Local.Health => = 100`;
-  `10:10:13.620 INFO  [DevConsole] viewer disconnected`.
-  Viewer log:
-  `2026-12-17 10:10:02.252 starting viewer 0.5.0 pipe=GTABridge.DevConsole.2664 record=...devconsole-session-0.5.0-eval.ndjson ... selftest=1`;
-  `2026-12-17 10:10:09.307 viewer selftest eval ok lines== 100`;
-  `2026-12-17 10:10:13.539 viewer selftest PASS sections=9 unicode=True theme=dark mode=live events=12 state=Running panels=0 artifacts=9 export=ok ping=ok eval=ok`.
-  Archive: 61 NDJSON lines / 77,392 bytes; `hello.capabilities` =
-  `["log","state","event","metric","command","eval"]`; `commandResult` for eval:
-  `{"id":"c2","ok":true,"lines":["= 100"],"error":null,"durationMs":289}`.
-- In-game **eval disabled (default)** (`GTABRIDGE_CONSOLE_HOST=internal`, no
-  `GTABRIDGE_DEVCONSOLE_EVAL`, final DLL/viewer, `gtabridge-2026-12-17_101026.log`):
-  `10:10:26.370 INFO  [DevConsole] host started pipe=GTABridge.DevConsole.13176 mode=internal viewer=manual`
-  (no eval-enabled warning), `hooks: 11 | plugins: 0`; viewer log
-  `viewer selftest PASS sections=9 unicode=True theme=dark mode=live events=8 state=Running panels=0 artifacts=9 export=ok ping=ok eval=none`;
-  archive `hello.capabilities` = `["log","state","event","metric","command"]` (no `eval`).
-  The queue age timeout now uses monotonic `Stopwatch` ticks (`ElapsedMs`), fixing false
-  `command timed out` results caused by system UTC clock adjustments observed during this
-  session; both final runs report `ping=ok`.
-- Earlier 0.4.0 evidence remains: `gtabridge-2026-12-17_085952.log` (artifact probe + panel +
-  record/replay; `sections=9 ... panels=1 artifacts=11 export=ok ping=ok`),
-  `gtabridge-2026-12-16_234224.log` (panels + `--list` pid 12804),
-  `gtabridge-2026-12-16_230701.log` (record/replay/export),
-  `gtabridge-2026-12-16_222635.log` (autotest PASS commands=14, live Dashboard) and
-  `logs/devconsole-selftest.txt`. The temporary 0.4.0 probe and crash folder were removed;
-  the game plugins folder has no `*.cs`/`*.net.dll` and only the 9 historical `crash-*`
-  folders remain.
-- Packaging: `artifacts/GTABridge.DevConsole-0.5.0.zip` (35.9 MB, PE x64, `FileVersion
-  0.5.0.0`, self-contained runtimeconfig, SHA-256
-  `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`); Studio remains
+- In-game **remote attach 0.6.0** (clean game folder `hooks: 11 | plugins: 0`, final
+  `GTABridge.dll` and 0.6.0 zip, loopback `127.0.0.1`, token generated for this run):
+  - **observe** (`GTABRIDGE_CONSOLE_HOST=internal`, `GTABRIDGE_DEVCONSOLE_LISTEN=127.0.0.1:47123`,
+    `GTABRIDGE_DEVCONSOLE_REMOTE=observe`, `gtabridge-2026-12-17_104828.log`):
+    `[DevConsole] remote listener on 127.0.0.1:47123 tls-sha256=8a63ef2688d0b31303849cbe1c4f4b5cbd5ac881259b22c2072f99675089f9ce policy=observe`;
+    wire probe got `authOk`, `hello` with `transport:"tls"`, `remotePolicy:"observe"` and
+    capabilities `["log","state","event","metric","command"]` (no `eval`), `state:Running`,
+    `ping`/`player` ok; host WARN lines `remote command rejected (observe): tp - remote policy
+    'observe' does not allow mutating command 'tp'`, `snapshot - ... host-write command
+    'snapshot'`, `eval - ... does not allow 'eval'`. Viewer
+    `--connect 127.0.0.1:47123 --fingerprint ... --record ... --selftest` (token via env):
+    `viewer selftest PASS sections=9 unicode=True theme=dark mode=live events=14
+    state=Running panels=0 artifacts=0 export=ok ping=ok eval=none`; archive
+    `devconsole-session-0.6.0-observe.ndjson` (76,171 bytes, 61 lines) has hello `transport=tls`,
+    `remotePolicy=observe`, no auth/authOk line, no token and no command result for rejected
+    commands.
+  - **control** (`LISTEN=127.0.0.1:47126`, `REMOTE=control`, `gtabridge-2026-12-17_105434.log`,
+    `tls-sha256=71f65a9d189e25bee853bc11b1e0220c92f86daa40a7ddfefb8a0e76c3f6bb83`): probe
+    confirmed confirmed `tp`/`snapshot` executed (`teleported player to (83, -849.8, 10.31)`,
+    snapshot file written) and `eval` rejected with `remote policy 'control' does not allow
+    'eval'` (host WARN); viewer selftest `PASS sections=9 ... events=12 state=Running
+    panels=0 artifacts=0 export=ok ping=ok eval=none`, game alive; archive
+    `devconsole-session-0.6.0-control.ndjson` (75,641 bytes).
+  - **full + eval** (`LISTEN=127.0.0.1:47127`, `REMOTE=full`, `GTABRIDGE_DEVCONSOLE_EVAL=1`,
+    `gtabridge-2026-12-17_105738.log`,
+    `tls-sha256=a7e4f258a4a5e36d54fef519756bb7c7ddcc4f89e00517b62a61db171cd5aa5e`):
+    opt-in WARN logged; probe `hello` included capability `eval` and policies; `tp`/`snapshot`
+    ok; `eval Player.Local.Health` returned `lines:["= 100"]` (`eval compiled in 763 ms`,
+    `eval ok (compile 763 ms, run 0 ms): Player.Local.Health => = 100`). Wrong token got
+    `{"type":"authFail","error":"authentication failed"}` and close; host logged `remote auth
+    failed from 127.0.0.1` without the token. Viewer selftest recorded
+    `viewer selftest eval ok lines== 100` and `viewer selftest PASS sections=9 ... events=19
+    state=Running panels=0 artifacts=0 export=ok ping=ok eval=ok`; archive
+    `devconsole-session-0.6.0-full-eval.ndjson` (76,830 bytes, 67 lines) has capability `eval`,
+    `commandResult` lines `["= 100"]`, `env ... GTABRIDGE_DEVCONSOLE_TOKEN=<redacted>`, and no
+    auth/token line. No token appears in the host logs or archives.
+  - Wrong fingerprint is covered by `TlsTransportFailsFatalOnPinMismatchAndAuthFailAndRetriesRefused`
+    (fatal before auth, error contains `fingerprint mismatch`). All in-game runs used loopback
+    on one machine; **a two-machine LAN/VPN transfer was not physically exercised** (same
+    TCP/TLS/auth stack, but firewall/LAN routing untested).
+- **Local pipe and eval regression:** the previous 0.5.0 evidence remains valid behavior (the
+  pipe protocol only gained additive `hello.transport:"pipe"`); `PipeHostStreamsHelloLogEventMetricStateAndCommands`
+  and `EvalHostEnforcesOptInConfirmationAndExpressionScreen` pass. Historical evidence:
+  `gtabridge-2026-12-17_100943.log` (eval enabled, `Player.Local.Health => = 100`, selftest
+  `eval=ok`), `gtabridge-2026-12-17_101026.log` (eval disabled, `eval=none`),
+  `gtabridge-2026-12-17_085952.log` (artifacts/panel/replay),
+  `gtabridge-2026-12-16_234224.log` (panels/`--list`), `gtabridge-2026-12-16_230701.log`
+  (record/replay/export), `gtabridge-2026-12-16_222635.log` (autotest commands=14).
+- Packaging: `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, PE x64, `FileVersion
+  0.6.0.0`, self-contained runtimeconfig, SHA-256
+  `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`) and
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
-  `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
+  `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`). Setup copy refreshed
+  (0.5.0 removed).
 
 ## Troubleshooting
 
@@ -400,4 +477,8 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
 - **A macro is missing or wrong**: check `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json` or run `macros`; a corrupt file is ignored safely (the viewer opens with no macros).
 - **Replay says "session archive not found"**: pass an existing archive path to `--replay`; the error is printed before the UI starts (exit code 2).
 - **Autotest never passes while the viewer is open**: the host serves one client at a time; close the viewer or run the autotest without auto-launch (`GTABRIDGE_CONSOLE_HOST=internal`).
+- **Remote attach not found / connection refused**: start the game with `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>` and a token of 16..512 chars (`GTABRIDGE_DEVCONSOLE_TOKEN` or `_TOKEN_FILE`); check the host log for `remote listener on ... tls-sha256=...`. The listener is disabled by default and fails closed on a missing/short token.
+- **Remote auth failed/fingerprint mismatch**: copy the current `tls-sha256=` value from the host log (it changes every game restart), pass it to `--fingerprint`, and use the same token as the game (`GTABRIDGE_DEVCONSOLE_TOKEN`). A fingerprint mismatch or `authFail` is fatal by design; restart the viewer after fixing the values. Repeated bad attempts pause accepts for 30 s.
+- **Remote command rejected**: the host policy (`GTABRIDGE_DEVCONSOLE_REMOTE`) does not allow it: `observe` (default) rejects mutations, `snapshot` and `eval`; `control` still rejects `eval`; `eval` needs `full` plus `GTABRIDGE_DEVCONSOLE_EVAL=1` and `confirmed=true`. The viewer refuses the same commands locally and shows `REMOTE <POLICY>`.
+- **Remote artifacts**: `hello.logDir` belongs to the game machine, so remote mode does not scan local crash folders and `open`/`Ctrl+O` refuses published artifact paths; inspect or copy files on the game machine. `--list` only enumerates local pipes.
 - **Protocol mismatch**: viewer and `GTABridge.dll` must both speak protocol 1 (`hello` reports it).

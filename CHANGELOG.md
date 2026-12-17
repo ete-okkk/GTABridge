@@ -7,6 +7,50 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.6.0 (authenticated remote attach, 2026-12-17).**
+  SDK: opt-in `GTABRIDGE_DEVCONSOLE_LISTEN=<ip>:<port>` starts a TCP + TLS 1.2 listener in a
+  background thread (`DevConsoleRemote.cs`, net48/x86 BCL only) with a per-start ephemeral
+  RSA-2048/SHA-256 self-signed certificate re-imported through PKCS#12 (never persisted); the
+  host logs `remote listener on <ip>:<port> tls-sha256=<64 hex> policy=<...>`. Authentication
+  requires `GTABRIDGE_DEVCONSOLE_TOKEN` or `GTABRIDGE_DEVCONSOLE_TOKEN_FILE` (16..512 chars,
+  first line max 4 KiB; missing/short/invalid config disables the listener with a WARN; fail
+  closed): the viewer sends `{"type":"auth","protocol":1,"token":"..."}` after TLS, the host
+  compares SHA-256 hashes in constant time, replies `authOk` + normal `hello`/replay/stream or
+  the identical `authFail` and closes; nothing is sent before auth and 5 failures in 60 s pause
+  accepts for 30 s. `GTABRIDGE_DEVCONSOLE_REMOTE=observe|control|full` (default observe) is
+  enforced in `DrainOneCommand` before handlers: observe rejects mutating commands (`tp`,
+  `spawn`, plugin mutations), host-write `snapshot` and `eval`; control allows confirmed
+  mutations and `snapshot`; `full` adds `eval` only with `GTABRIDGE_DEVCONSOLE_EVAL=1` (normal
+  eval opt-in/confirmation/screen/timeouts remain). `hello` always carries
+  `transport:"pipe"|"tls"`, remote connections add `remotePolicy` and filter the `eval`
+  capability to full+opt-in. Local pipe and remote listener share one viewer slot (local pipe
+  waits, remote is rejected while busy). `env` redacts the token/token-file values. Viewer
+  Core: `IDevConsoleTransport`/`PipeDevConsoleTransport`/`TlsTcpTransport` (TCP connect, TLS
+  1.2/1.3, SHA-256 certificate pinning, auth exchange consumed before the NDJSON reader; auth
+  lines never written to recordings/exports or reported as unknown messages), fatal
+  `ConnectionState.AuthFailed` on pin mismatch/authFail, retryable network failures,
+  `DevConsoleRemotePolicies` refusal mirror. Viewer 0.6.0: `--connect <host:port>`,
+  `--token` (or `GTABRIDGE_DEVCONSOLE_TOKEN`), `--fingerprint <64 hex>`, `--generate-token`,
+  `REMOTE <POLICY>` badge, Dashboard/Inspector/help policy text, local refusals for disallowed
+  mutation/snapshot/eval, remote sessions skip local crash scanning (`hello.logDir`) and refuse
+  local `open`/`Ctrl+O` for game-machine artifact paths, selftest runs eval only when offered
+  (`eval=ok` full+eval; `eval=none` observe/control).
+  Tests: 432 SDK (26 `DevConsoleTests`) + 24 Core + 181 Studio; Release `-warnaserror` clean.
+  In-game evidence (loopback `127.0.0.1`, clean game folder `hooks: 11 | plugins: 0`):
+  `gtabridge-2026-12-17_104828.log` (observe, wire probe authOk/hello tls/observe/no eval,
+  ping/player ok, host rejects tp/snapshot/eval, viewer selftest `PASS sections=9 ...
+  artifacts=0 export=ok ping=ok eval=none`, archive `devconsole-session-0.6.0-observe.ndjson`
+  76,171 B / 61 lines, no auth/token), `gtabridge-2026-12-17_105434.log` (control, tp/snapshot
+  executed, eval rejected, selftest `ping=ok eval=none`, archive 75,641 B), `gtabridge-2026-12-17_105738.log`
+  (full + `GTABRIDGE_DEVCONSOLE_EVAL=1`, `Player.Local.Health` => `= 100` compiled 763 ms,
+  wrong token -> `authFail` + `remote auth failed from 127.0.0.1` without token, selftest
+  `eval ok lines== 100` and `PASS ... events=19 ... export=ok ping=ok eval=ok`, archive
+  `devconsole-session-0.6.0-full-eval.ndjson` 76,830 B / 67 lines capability `eval`,
+  `commandResult` `["= 100"]`, `TOKEN=<redacted>`). Wrong fingerprint covered by Core TLS test;
+  two-machine LAN not physically exercised. Design/contract: `docs/devconsole-remote.md`.
+  Deliverable: `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, SHA-256
+  `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`) refreshed in
+  `Documents\GTABridge-Setup` (0.5.0 removed).
 - **GTABridge DevConsole 0.5.0 (opt-in C# eval, 2026-12-17).**
   SDK: `GTABRIDGE_DEVCONSOLE_EVAL=1` opts in (default off; a WARN is logged on host start
   and `"eval"` is appended to `hello.capabilities`). `eval <expresion C#>` is a builtin
@@ -34,8 +78,8 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
   `eval` and `lines:["= 100"]`), `gtabridge-2026-12-17_101026.log` (disabled: no warning,
   capability list without `eval`, selftest `... ping=ok eval=none`, 55-line archive).
   Deliverable: `artifacts/GTABridge.DevConsole-0.5.0.zip` (35.9 MB, SHA-256
-  `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`). Remote attach across
-  machines remains backlog (needs authenticated transport design).
+  `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`). Remote attach shipped
+  in 0.6.0.
 - **GTABridge DevConsole 0.4.0 (artifact links: crash folders, screenshots and timeline links, 2026-12-17).**
   SDK: `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)` (no-scope overload)
   publishes screenshot/file links (max 32, same scope/name latest wins, absolute single-line

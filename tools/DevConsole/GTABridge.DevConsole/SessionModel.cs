@@ -49,8 +49,13 @@ namespace GTABridge.DevConsole
         private long _lastStateSeq;
 
         public SessionModel(string pipeName, int connectTimeoutMs = 1500, string recordPath = null)
+            : this(new DevConsoleClient(pipeName, connectTimeoutMs), recordPath)
         {
-            _client = new DevConsoleClient(pipeName, connectTimeoutMs);
+        }
+
+        private SessionModel(DevConsoleClient client, string recordPath)
+        {
+            _client = client;
             _client.MessageReceived += OnMessage;
             _client.StateChanged += OnStateChanged;
             _client.ProtocolWarning += OnWarning;
@@ -61,6 +66,15 @@ namespace GTABridge.DevConsole
                 _recorder = new SessionRecorder(recordPath);
                 _client.WireLine += OnWireLine;
             }
+        }
+
+        /// <summary>Opens a live model connected over the remote TLS transport.</summary>
+        public static SessionModel OpenRemote(TlsConnectionOptions options, string recordPath = null)
+        {
+            if (options == null)
+                throw new ArgumentNullException(nameof(options));
+            var client = new DevConsoleClient(new TlsTcpTransport(options), 5000, 5000);
+            return new SessionModel(client, recordPath);
         }
 
         private SessionModel(string replayPath, bool replay)
@@ -106,6 +120,70 @@ namespace GTABridge.DevConsole
                     return false;
                 }
             }
+        }
+
+        /// <summary>True when the session uses the remote TLS transport (hello.transport == "tls").</summary>
+        public bool IsRemote
+        {
+            get
+            {
+                lock (_sync)
+                    return _hello != null && _hello.IsRemote;
+            }
+        }
+
+        /// <summary>Normalized remote policy ("observe", "control" or "full"); empty for local pipes.</summary>
+        public string RemotePolicy
+        {
+            get
+            {
+                lock (_sync)
+                {
+                    if (_hello == null || !_hello.IsRemote)
+                        return string.Empty;
+                    return DevConsoleRemotePolicies.Normalize(_hello.RemotePolicy);
+                }
+            }
+        }
+
+        public bool IsMutationCommand(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+            if (CommandCatalog.IsMutation(name))
+                return true;
+            lock (_sync)
+            {
+                if (_state == null || _state.Commands == null)
+                    return false;
+                foreach (PluginCommandInfo command in _state.Commands)
+                {
+                    if (command != null && command.Mutation &&
+                        string.Equals(command.Name, name, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Local refusal message for commands the remote policy (or eval opt-in) does not allow;
+        /// null when the viewer may send the command (the host still enforces its policy).
+        /// </summary>
+        public string GetCommandPolicyRefusal(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return null;
+            bool remote;
+            string policy;
+            lock (_sync)
+            {
+                remote = _hello != null && _hello.IsRemote;
+                policy = remote ? _hello.RemotePolicy : string.Empty;
+            }
+            if (!remote)
+                return null;
+            return DevConsoleRemotePolicies.GetRefusal(true, policy, name, IsMutationCommand(name));
         }
         public EventHistory History => _history;
         public int GapCount => _client != null ? _client.GapCount : 0;

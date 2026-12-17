@@ -5,6 +5,12 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -930,6 +936,252 @@ namespace GTABridge.DevConsole.Tests
                 CommandCatalog.Complete("run st", null, new[] { "status" }));
             Assert.Equal("run status ", CommandCatalog.ApplyCompletion("run st", null, 0, new[] { "status" }));
             Assert.Contains("unmacro", CommandCatalog.GetCommandNames());
+        }
+    }
+
+    public class RemoteAttachTests
+    {
+        private const string TestToken = "0123456789abcdef0123456789ABCDEF";
+
+        [Fact]
+        public void ParsesRemoteHelloFieldsAndDefaultsOldHostsToPipe()
+        {
+            string remoteHello = "{\"type\":\"hello\",\"protocol\":1,\"sessionId\":\"sess1\",\"pid\":1234," +
+                "\"sdkVersion\":\"1.6.0\",\"gameVersion\":\"VC 1.0 EN\"," +
+                "\"startedUtc\":\"2026-12-17T10:00:00.000Z\"," +
+                "\"capabilities\":[\"log\",\"state\",\"event\",\"metric\",\"command\"]," +
+                "\"stateHz\":4,\"ringCapacity\":512,\"transport\":\"tls\",\"remotePolicy\":\"observe\"," +
+                "\"logDir\":\"C:\\\\game\\\\logs\"}";
+            ProtocolMessage message;
+            string error;
+            Assert.True(DevConsoleParser.TryParse(remoteHello, out message, out error));
+            var hello = Assert.IsType<HelloMessage>(message);
+            Assert.Equal("tls", hello.Transport);
+            Assert.Equal("observe", hello.RemotePolicy);
+            Assert.True(hello.IsRemote);
+            Assert.Equal(@"C:\game\logs", hello.LogDirectory);
+
+            string oldHello = "{\"type\":\"hello\",\"protocol\":1,\"sessionId\":\"s\",\"pid\":1," +
+                "\"sdkVersion\":\"1.6.0\",\"gameVersion\":\"VC 1.0 EN\",\"startedUtc\":\"x\"," +
+                "\"capabilities\":[\"log\"],\"stateHz\":4,\"ringCapacity\":512}";
+            Assert.True(DevConsoleParser.TryParse(oldHello, out message, out error));
+            var old = Assert.IsType<HelloMessage>(message);
+            Assert.Equal("pipe", old.Transport);
+            Assert.False(old.IsRemote);
+            Assert.Equal(string.Empty, old.RemotePolicy);
+
+            Assert.Equal("{\"type\":\"auth\",\"protocol\":1,\"token\":\"" + TestToken + "\"}",
+                DevConsoleProtocol.EncodeAuth(TestToken));
+        }
+
+        [Fact]
+        public void ValidatesRemoteEndpointFingerprintAndPolicyRefusals()
+        {
+            string host;
+            int port;
+            string error;
+            Assert.True(TlsConnectionOptions.TryParseEndpoint("192.168.1.20:47123", out host, out port, out error));
+            Assert.Equal("192.168.1.20", host);
+            Assert.Equal(47123, port);
+            Assert.True(TlsConnectionOptions.TryParseEndpoint("game-pc:54321", out host, out port, out error));
+            Assert.Equal("game-pc", host);
+            Assert.True(TlsConnectionOptions.TryParseEndpoint("[::1]:47124", out host, out port, out error));
+            Assert.Equal("::1", host);
+            Assert.False(TlsConnectionOptions.TryParseEndpoint("host", out host, out port, out error));
+            Assert.False(TlsConnectionOptions.TryParseEndpoint("host:0", out host, out port, out error));
+            Assert.False(TlsConnectionOptions.TryParseEndpoint("host:70000", out host, out port, out error));
+            Assert.False(TlsConnectionOptions.TryParseEndpoint(":47123", out host, out port, out error));
+
+            string normalized;
+            string upper = new string('A', 64);
+            Assert.True(TlsConnectionOptions.TryNormalizeFingerprint(
+                upper.Substring(0, 16) + ":" + upper.Substring(16, 16) + "-" + upper.Substring(32),
+                out normalized, out error));
+            Assert.Equal(new string('a', 64), normalized);
+            Assert.False(TlsConnectionOptions.TryNormalizeFingerprint("abc", out normalized, out error));
+            Assert.False(TlsConnectionOptions.TryNormalizeFingerprint(new string('z', 64), out normalized, out error));
+            Assert.False(TlsConnectionOptions.TryNormalizeFingerprint("", out normalized, out error));
+
+            var options = new TlsConnectionOptions("127.0.0.1", 47123, TestToken, upper);
+            Assert.Equal("127.0.0.1:47123", options.Endpoint);
+            Assert.Equal(new string('a', 64), options.Fingerprint);
+            Assert.DoesNotContain(TestToken, options.Endpoint);
+            Assert.Throws<ArgumentException>(() => new TlsConnectionOptions("127.0.0.1", 1, TestToken, "bad"));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TlsConnectionOptions("127.0.0.1", 0, TestToken, upper));
+
+            Assert.Equal("observe", DevConsoleRemotePolicies.Normalize(""));
+            Assert.Equal("observe", DevConsoleRemotePolicies.Normalize("unknown"));
+            Assert.Equal("control", DevConsoleRemotePolicies.Normalize(" CONTROL "));
+            Assert.Equal("full", DevConsoleRemotePolicies.Normalize("Full"));
+
+            Assert.Null(DevConsoleRemotePolicies.GetRefusal(false, "observe", "tp", true));
+            Assert.Null(DevConsoleRemotePolicies.GetRefusal(true, "observe", "ping", false));
+            Assert.Contains("does not allow mutating command 'tp'",
+                DevConsoleRemotePolicies.GetRefusal(true, "observe", "tp", true));
+            Assert.Contains("host-write command 'snapshot'",
+                DevConsoleRemotePolicies.GetRefusal(true, "observe", "snapshot", false));
+            Assert.Contains("does not allow 'eval'",
+                DevConsoleRemotePolicies.GetRefusal(true, "observe", "eval", true));
+            Assert.Null(DevConsoleRemotePolicies.GetRefusal(true, "control", "tp", true));
+            Assert.Null(DevConsoleRemotePolicies.GetRefusal(true, "control", "snapshot", false));
+            Assert.Contains("does not allow 'eval'",
+                DevConsoleRemotePolicies.GetRefusal(true, "control", "eval", true));
+            Assert.Null(DevConsoleRemotePolicies.GetRefusal(true, "full", "eval", true));
+            Assert.Null(DevConsoleRemotePolicies.GetRefusal(true, "full", "tp", true));
+        }
+
+        private sealed class TestTlsServer : IDisposable
+        {
+            private readonly string _response;
+            private readonly TcpListener _listener;
+            private readonly X509Certificate2 _certificate;
+            private readonly Thread _thread;
+            public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
+            public string Fingerprint { get; }
+            public string ReceivedAuth;
+            public Exception ServerError;
+            public string SentHello = "{\"type\":\"hello\",\"protocol\":1,\"sessionId\":\"s\",\"pid\":1," +
+                "\"sdkVersion\":\"1.6.0\",\"gameVersion\":\"VC 1.0 EN\",\"startedUtc\":\"x\"," +
+                "\"capabilities\":[\"log\"],\"stateHz\":4,\"ringCapacity\":512,\"transport\":\"tls\"," +
+                "\"remotePolicy\":\"observe\"}";
+
+            public TestTlsServer(string response)
+            {
+                _response = response;
+                using (RSA rsa = RSA.Create())
+                {
+                    rsa.KeySize = 2048;
+                    var request = new CertificateRequest("CN=DevConsoleTest", rsa,
+                        HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                    X509Certificate2 generated = request.CreateSelfSigned(
+                        DateTimeOffset.UtcNow.AddHours(-1), DateTimeOffset.UtcNow.AddHours(12));
+                    byte[] pfx = generated.Export(X509ContentType.Pfx);
+                    generated.Dispose();
+                    _certificate = X509CertificateLoader.LoadPkcs12(pfx, null);
+                }
+                Fingerprint = Convert.ToHexString(SHA256.HashData(_certificate.RawData)).ToLowerInvariant();
+                _listener = new TcpListener(IPAddress.Loopback, 0);
+                _listener.Start();
+                _thread = new Thread(Serve) { IsBackground = true, Name = "DevConsole.TestTlsServer" };
+                _thread.Start();
+            }
+
+            private void Serve()
+            {
+                try
+                {
+                    using (TcpClient client = _listener.AcceptTcpClient())
+                    {
+                        client.ReceiveTimeout = 4000;
+                        client.SendTimeout = 4000;
+                        using (SslStream ssl = new SslStream(client.GetStream(), false))
+                        {
+                            ssl.AuthenticateAsServer(_certificate, false, SslProtocols.Tls12, false);
+                            using (var reader = new StreamReader(ssl, new UTF8Encoding(false), false, 4096, true))
+                            {
+                                ReceivedAuth = reader.ReadLine();
+                            }
+                            if (_response != null)
+                            {
+                                byte[] bytes = Encoding.UTF8.GetBytes(_response + "\n");
+                                ssl.Write(bytes, 0, bytes.Length);
+                                ssl.Flush();
+                            }
+                            if (_response != null && _response.Contains("authOk"))
+                            {
+                                byte[] hello = Encoding.UTF8.GetBytes(SentHello + "\n");
+                                ssl.Write(hello, 0, hello.Length);
+                                ssl.Flush();
+                                Thread.Sleep(300);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ServerError = ex;
+                }
+            }
+
+            public void Dispose()
+            {
+                try { _listener.Stop(); } catch { }
+                try { _thread.Join(1000); } catch { }
+                try { _certificate.Dispose(); } catch { }
+            }
+        }
+
+        [Fact]
+        public void TlsTransportPinsCertificateSendsTokenAndConsumesAuthExchange()
+        {
+            using (var server = new TestTlsServer("{\"type\":\"authOk\",\"protocol\":1}"))
+            {
+                var transport = new TlsTcpTransport(new TlsConnectionOptions("127.0.0.1", server.Port,
+                    TestToken, server.Fingerprint));
+                bool fatal;
+                string error;
+                Stream stream = transport.Connect(3000, out fatal, out error);
+                Assert.True(stream != null, error ?? "null stream");
+                Assert.False(fatal, error ?? "fatal");
+                Assert.Null(error);
+                using (stream)
+                {
+                    Assert.Equal(DevConsoleProtocol.EncodeAuth(TestToken), server.ReceivedAuth);
+                    using (var reader = new StreamReader(stream, new UTF8Encoding(false), false, 4096, true))
+                    {
+                        string hello = reader.ReadLine();
+                        Assert.NotNull(hello);
+                        Assert.Contains("\"type\":\"hello\"", hello);
+                        Assert.Contains("\"transport\":\"tls\"", hello);
+                        Assert.DoesNotContain("authOk", hello);
+                    }
+                }
+            }
+        }
+
+        [Fact]
+        public void TlsTransportFailsFatalOnPinMismatchAndAuthFailAndRetriesRefused()
+        {
+            using (var server = new TestTlsServer("{\"type\":\"authOk\",\"protocol\":1}"))
+            {
+                var wrongPin = new TlsTcpTransport(new TlsConnectionOptions("127.0.0.1", server.Port,
+                    TestToken, new string('0', 64)));
+                bool fatal;
+                string error;
+                Stream stream = wrongPin.Connect(3000, out fatal, out error);
+                Assert.Null(stream);
+                Assert.True(fatal, error ?? "not fatal");
+                Assert.Contains("fingerprint mismatch", error);
+            }
+
+            using (var server = new TestTlsServer("{\"type\":\"authFail\",\"error\":\"authentication failed\"}"))
+            {
+                var transport = new TlsTcpTransport(new TlsConnectionOptions("127.0.0.1", server.Port,
+                    TestToken, server.Fingerprint));
+                bool fatal;
+                string error;
+                Stream stream = transport.Connect(3000, out fatal, out error);
+                Assert.Null(stream);
+                Assert.True(fatal);
+                Assert.Contains("authentication failed", error);
+                Assert.Equal(DevConsoleProtocol.EncodeAuth(TestToken), server.ReceivedAuth);
+            }
+
+            // Refused port: retryable (not fatal), the game may still be starting.
+            int closedPort;
+            using (var temporary = new TcpListener(IPAddress.Loopback, 0))
+            {
+                temporary.Start();
+                closedPort = ((IPEndPoint)temporary.LocalEndpoint).Port;
+                temporary.Stop();
+            }
+            var refused = new TlsTcpTransport(new TlsConnectionOptions("127.0.0.1", closedPort,
+                TestToken, new string('a', 64)));
+            bool closedFatal;
+            string closedError;
+            Assert.Null(refused.Connect(300, out closedFatal, out closedError));
+            Assert.False(closedFatal);
+            Assert.False(string.IsNullOrEmpty(closedError));
         }
     }
 }

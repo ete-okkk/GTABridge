@@ -4,7 +4,12 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
 using System.Reflection;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -56,7 +61,7 @@ namespace GTABridge.Tests
                 "\"sdkVersion\":\"1.6.0\",\"gameVersion\":\"VC 1.0 EN\"," +
                 "\"startedUtc\":\"2026-12-16T10:00:00.000Z\"," +
                 "\"capabilities\":[\"log\",\"state\",\"event\",\"metric\",\"command\"]," +
-                "\"stateHz\":4,\"ringCapacity\":512}", hello);
+                "\"stateHz\":4,\"ringCapacity\":512,\"transport\":\"pipe\"}", hello);
 
             string log = DevConsoleProtocol.EncodeLog(41, "14:32:10.120", LogLevel.Warn, "Demo",
                 "Model not loaded", 1);
@@ -1033,6 +1038,615 @@ namespace GTABridge.Tests
             {
                 DevConsoleRuntime.Stop();
                 TestSupport.ResetDiagnostics();
+                DevConsoleCommandRegistry.Clear();
+                DevConsoleCommandRegistry.EnsureBuiltins();
+            }
+        }
+
+        private const string RemoteTestToken = "0123456789abcdef0123456789ABCDEF";
+
+        private static DevConsoleRemoteConfig NewRemoteConfig(string policy, string token = RemoteTestToken)
+        {
+            string warning;
+            DevConsoleRemoteConfig config = DevConsoleRemote.Build("127.0.0.1:0", token, policy,
+                out warning);
+            Assert.NotNull(config);
+            Assert.Null(warning);
+            return config;
+        }
+
+        [Fact]
+        public void RemoteProtocolHelloPolicyAndAuthLinesMatchContract()
+        {
+            string remoteObserve = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                "2026-12-17T10:00:00.000Z", 4, 512, @"C:\logs", true,
+                DevConsoleProtocol.TransportTls, "observe");
+            Assert.Contains("\"transport\":\"tls\"", remoteObserve);
+            Assert.Contains("\"remotePolicy\":\"observe\"", remoteObserve);
+            Assert.DoesNotContain("\"eval\"", remoteObserve);
+
+            string remoteControl = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                "2026-12-17T10:00:00.000Z", 4, 512, null, true,
+                DevConsoleProtocol.TransportTls, "control");
+            Assert.Contains("\"remotePolicy\":\"control\"", remoteControl);
+            Assert.DoesNotContain("\"eval\"", remoteControl);
+
+            string remoteFull = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                "2026-12-17T10:00:00.000Z", 4, 512, null, true,
+                DevConsoleProtocol.TransportTls, "full");
+            Assert.Contains("\"remotePolicy\":\"full\"", remoteFull);
+            Assert.Contains("\"capabilities\":[\"log\",\"state\",\"event\",\"metric\",\"command\",\"eval\"]",
+                remoteFull);
+
+            string remoteFullNoOptIn = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                "2026-12-17T10:00:00.000Z", 4, 512, null, false,
+                DevConsoleProtocol.TransportTls, "full");
+            Assert.DoesNotContain("\"eval\"", remoteFullNoOptIn);
+
+            string local = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                "2026-12-17T10:00:00.000Z", 4, 512, null, true);
+            Assert.Contains("\"transport\":\"pipe\"", local);
+            Assert.Contains("\"eval\"", local);
+
+            string authLine = DevConsoleProtocol.EncodeAuth(RemoteTestToken);
+            Assert.Equal("{\"type\":\"auth\",\"protocol\":1,\"token\":\"" + RemoteTestToken + "\"}", authLine);
+            int protocol;
+            string token;
+            string error;
+            Assert.True(DevConsoleProtocol.TryDecodeAuthLine(authLine, out protocol, out token, out error));
+            Assert.Equal(1, protocol);
+            Assert.Equal(RemoteTestToken, token);
+
+            Assert.False(DevConsoleProtocol.TryDecodeAuthLine("not json", out protocol, out token, out error));
+            Assert.False(DevConsoleProtocol.TryDecodeAuthLine(
+                "{\"type\":\"command\",\"protocol\":1,\"token\":\"x\"}", out protocol, out token, out error));
+            Assert.False(DevConsoleProtocol.TryDecodeAuthLine(
+                "{\"type\":\"auth\",\"protocol\":1}", out protocol, out token, out error));
+            Assert.False(DevConsoleProtocol.TryDecodeAuthLine(
+                "{\"type\":\"auth\",\"protocol\":1,\"token\":\"" + new string('x', 513) + "\"}",
+                out protocol, out token, out error));
+            Assert.False(DevConsoleProtocol.TryDecodeAuthLine(
+                "{\"type\":\"auth\",\"protocol\":1,\"token\":\"" + new string('x', 8192) + "\"}",
+                out protocol, out token, out error));
+
+            Assert.Equal("{\"type\":\"authOk\",\"protocol\":1}", DevConsoleProtocol.EncodeAuthOk());
+            Assert.Equal("{\"type\":\"authFail\",\"error\":\"authentication failed\"}",
+                DevConsoleProtocol.EncodeAuthFail());
+        }
+
+        [Fact]
+        public void RemoteConfigParsesListenTokenPolicyAndFailsClosed()
+        {
+            IPAddress address;
+            int port;
+            string error;
+            Assert.True(DevConsoleRemote.TryParseListen("127.0.0.1:47123", out address, out port, out error));
+            Assert.Equal(IPAddress.Loopback, address);
+            Assert.Equal(47123, port);
+            Assert.True(DevConsoleRemote.TryParseListen("[::1]:0", out address, out port, out error));
+            Assert.Equal(IPAddress.IPv6Loopback, address);
+            Assert.Equal(0, port);
+            Assert.False(DevConsoleRemote.TryParseListen("127.0.0.1", out address, out port, out error));
+            Assert.False(DevConsoleRemote.TryParseListen("127.0.0.1:99999", out address, out port, out error));
+            Assert.False(DevConsoleRemote.TryParseListen("::1:47123", out address, out port, out error));
+            Assert.False(DevConsoleRemote.TryParseListen("localhost:47123", out address, out port, out error));
+            Assert.False(DevConsoleRemote.TryParseListen(":47123", out address, out port, out error));
+
+            string warning;
+            DevConsoleRemotePolicy policy;
+            Assert.True(DevConsoleRemote.TryParsePolicy("", out policy));
+            Assert.Equal(DevConsoleRemotePolicy.Observe, policy);
+            Assert.True(DevConsoleRemote.TryParsePolicy("CONTROL", out policy));
+            Assert.Equal(DevConsoleRemotePolicy.Control, policy);
+            Assert.True(DevConsoleRemote.TryParsePolicy("full", out policy));
+            Assert.Equal(DevConsoleRemotePolicy.Full, policy);
+            Assert.False(DevConsoleRemote.TryParsePolicy("bogus", out policy));
+            Assert.Equal(DevConsoleRemotePolicy.Observe, policy);
+
+            Assert.Null(DevConsoleRemote.Build("127.0.0.1:47123", null, "observe", out warning));
+            Assert.Contains("disabled", warning);
+            Assert.Null(DevConsoleRemote.Build("127.0.0.1:47123", "short", "observe", out warning));
+            Assert.Contains("token", warning);
+            Assert.Null(DevConsoleRemote.Build("bad", RemoteTestToken, "observe", out warning));
+            Assert.Contains("LISTEN", warning);
+
+            DevConsoleRemoteConfig config = DevConsoleRemote.Build(" 127.0.0.1:47123 ",
+                "  " + RemoteTestToken + "  ", "FULL", out warning);
+            Assert.NotNull(config);
+            Assert.Null(warning);
+            Assert.True(config.IsEnabled);
+            Assert.Equal(DevConsoleRemotePolicy.Full, config.Policy);
+            Assert.Equal(32, config.TokenHash.Length);
+            Assert.True(DevConsoleRemote.TokenMatches(config.TokenHash, RemoteTestToken));
+            Assert.False(DevConsoleRemote.TokenMatches(config.TokenHash, RemoteTestToken + "x"));
+            Assert.False(DevConsoleRemote.TokenMatches(config.TokenHash, "short"));
+
+            Assert.NotNull(DevConsoleRemote.Build("127.0.0.1:47123", RemoteTestToken, "weird", out warning));
+            Assert.Contains("unknown", warning);
+
+            // Environment parsing: unset listen = no listener; token file first line; token env wins.
+            string file = Path.Combine(TestSupport.NewTempDirectory("devconsole-token"),
+                "token.txt");
+            try
+            {
+                File.WriteAllText(file, "  " + RemoteTestToken + "  \r\nsecond line ignored");
+                var env = new Dictionary<string, string>
+                {
+                    { DevConsoleRemote.ListenVariable, "127.0.0.1:47124" },
+                    { DevConsoleRemote.TokenFileVariable, file },
+                    { DevConsoleRemote.PolicyVariable, "control" }
+                };
+                config = DevConsoleRemote.FromEnvironment(name =>
+                {
+                    string value;
+                    return env.TryGetValue(name, out value) ? value : null;
+                }, out warning);
+                Assert.NotNull(config);
+                Assert.Null(warning);
+                Assert.Equal(47124, config.Port);
+                Assert.Equal(DevConsoleRemotePolicy.Control, config.Policy);
+                Assert.True(DevConsoleRemote.TokenMatches(config.TokenHash, RemoteTestToken));
+
+                env[DevConsoleRemote.ListenVariable] = "";
+                Assert.Null(DevConsoleRemote.FromEnvironment(name =>
+                {
+                    string value;
+                    return env.TryGetValue(name, out value) ? value : null;
+                }, out warning));
+                Assert.Null(warning);
+
+                env[DevConsoleRemote.ListenVariable] = "127.0.0.1:47124";
+                env[DevConsoleRemote.TokenFileVariable] = file + ".missing";
+                Assert.Null(DevConsoleRemote.FromEnvironment(name =>
+                {
+                    string value;
+                    return env.TryGetValue(name, out value) ? value : null;
+                }, out warning));
+                Assert.Contains("token file", warning);
+                Assert.DoesNotContain(file, warning);
+
+                env[DevConsoleRemote.TokenVariable] = RemoteTestToken;
+                config = DevConsoleRemote.FromEnvironment(name =>
+                {
+                    string value;
+                    return env.TryGetValue(name, out value) ? value : null;
+                }, out warning);
+                Assert.NotNull(config);
+                Assert.Null(warning);
+            }
+            finally
+            {
+                try { if (Directory.Exists(Path.GetDirectoryName(file))) Directory.Delete(Path.GetDirectoryName(file), true); } catch { }
+            }
+        }
+
+        [Fact]
+        public void RemoteCertificateIsEphemeralAndPinsSha256Fingerprint()
+        {
+            X509Certificate2 certificate;
+            string fingerprint;
+            string error;
+            Assert.True(DevConsoleRemote.TryCreateCertificate("test-session", out certificate,
+                out fingerprint, out error), error);
+            try
+            {
+                Assert.True(certificate.HasPrivateKey);
+                Assert.Matches("^[0-9a-f]{64}$", fingerprint);
+                Assert.Equal(fingerprint, DevConsoleRemote.ComputeFingerprint(certificate));
+            }
+            finally
+            {
+                certificate.Dispose();
+            }
+
+            X509Certificate2 second;
+            string secondFingerprint;
+            Assert.True(DevConsoleRemote.TryCreateCertificate("test-session", out second,
+                out secondFingerprint, out error), error);
+            try
+            {
+                Assert.NotEqual(fingerprint, secondFingerprint);
+            }
+            finally
+            {
+                second.Dispose();
+            }
+        }
+
+        [Fact]
+        public void RemoteCommandPolicyMatrixIsEnforcedByHost()
+        {
+            DevConsoleCommandRegistry.Clear();
+            DevConsoleCommandRegistry.EnsureBuiltins();
+            string error;
+            Assert.True(DevConsoleCommandRegistry.Register(new DevConsoleCommandDefinition
+            {
+                Scope = "probe",
+                Name = "mutate",
+                Summary = "Mutation probe",
+                Mutation = true,
+                Handler = delegate(string[] args) { return "mutated"; }
+            }, out error), error);
+
+            Assert.Null(DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Observe, "ping"));
+            Assert.Null(DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Observe, "player"));
+            Assert.NotNull(DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Observe, "probe.mutate"));
+
+            string denial = DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Observe, "probe.mutate");
+            Assert.NotNull(denial);
+            Assert.Contains("remote policy 'observe' does not allow mutating command 'probe.mutate'", denial);
+            Assert.Contains("mutating command", DevConsoleRemote.CheckCommandPolicy(
+                DevConsoleRemotePolicy.Observe, "tp"));
+            Assert.Contains("host-write command 'snapshot'", DevConsoleRemote.CheckCommandPolicy(
+                DevConsoleRemotePolicy.Observe, "snapshot"));
+            Assert.Contains("does not allow 'eval'", DevConsoleRemote.CheckCommandPolicy(
+                DevConsoleRemotePolicy.Observe, "eval"));
+
+            Assert.Null(DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Control, "probe.mutate"));
+            Assert.Null(DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Control, "snapshot"));
+            Assert.Contains("does not allow 'eval'", DevConsoleRemote.CheckCommandPolicy(
+                DevConsoleRemotePolicy.Control, "eval"));
+            Assert.Null(DevConsoleRemote.CheckCommandPolicy(DevConsoleRemotePolicy.Full, "eval"));
+
+            string pipe = UniquePipe("remote-policy");
+            var options = NewOptions(pipe);
+            options.CollectState = false;
+            options.EvalEnabled = true;
+            var host = new DevConsoleHost(options);
+            host.Start();
+            try
+            {
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "r-mut",
+                    Name = "probe.mutate",
+                    Args = new string[0],
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks(),
+                    IsRemote = true,
+                    RemotePolicy = DevConsoleRemotePolicy.Observe
+                });
+                host.DrainOneCommand();
+                DevConsoleCommandResponse[] results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.False(results[0].Ok);
+                Assert.Contains("remote policy 'observe' does not allow mutating command 'probe.mutate'",
+                    results[0].Error);
+
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "r-snap",
+                    Name = "snapshot",
+                    Args = new string[] { "x.txt" },
+                    Confirmed = false,
+                    EnqueuedTicks = NowTicks(),
+                    IsRemote = true,
+                    RemotePolicy = DevConsoleRemotePolicy.Observe
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.Contains("host-write command 'snapshot'", results[0].Error);
+
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "r-eval-observe",
+                    Name = "eval",
+                    Args = new[] { "1 + 1" },
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks(),
+                    IsRemote = true,
+                    RemotePolicy = DevConsoleRemotePolicy.Observe
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.Contains("does not allow 'eval'", results[0].Error);
+
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "r-eval-control",
+                    Name = "eval",
+                    Args = new[] { "1 + 1" },
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks(),
+                    IsRemote = true,
+                    RemotePolicy = DevConsoleRemotePolicy.Control
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.Contains("does not allow 'eval'", results[0].Error);
+
+                // Full reaches the normal eval handler, which then enforces the opt-in and the
+                // running-game check (outside the game no compile thread starts).
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "r-eval-full",
+                    Name = "eval",
+                    Args = new[] { "1 + 1" },
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks(),
+                    IsRemote = true,
+                    RemotePolicy = DevConsoleRemotePolicy.Full
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.Contains("needs a game in progress", results[0].Error);
+
+                // Local requests remain unaffected by the remote policy.
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "l-mut",
+                    Name = "probe.mutate",
+                    Args = new string[0],
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks()
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.False(results[0].Ok);
+                Assert.Contains("needs a game in progress", results[0].Error);
+                Assert.DoesNotContain("remote policy", results[0].Error);
+            }
+            finally
+            {
+                host.Stop();
+                DevConsoleCommandRegistry.Clear();
+                DevConsoleCommandRegistry.EnsureBuiltins();
+            }
+        }
+
+        [Fact]
+        public void EnvRedactsRemoteTokenAndShowsRemoteSwitches()
+        {
+            using (new TestSupport.EnvScope(
+                DevConsoleRemote.TokenVariable, RemoteTestToken,
+                DevConsoleRemote.TokenFileVariable, @"C:\secret\token.txt",
+                DevConsoleRemote.ListenVariable, "127.0.0.1:47123",
+                DevConsoleRemote.PolicyVariable, "control"))
+            {
+                var sb = new StringBuilder();
+                DevConsoleBuiltins.AppendRemoteEnvironment(sb);
+                string text = sb.ToString();
+                Assert.DoesNotContain(RemoteTestToken, text);
+                Assert.Contains(DevConsoleRemote.TokenVariable + "=<redacted>", text);
+                Assert.Contains(DevConsoleRemote.TokenFileVariable + "=<redacted path>", text);
+                Assert.Contains(DevConsoleRemote.ListenVariable + "=127.0.0.1:47123", text);
+                Assert.Contains(DevConsoleRemote.PolicyVariable + "=control", text);
+            }
+        }
+
+        private static void DrainPendingCommand(DevConsoleHost host)
+        {
+            var watch = Stopwatch.StartNew();
+            while (watch.ElapsedMilliseconds < 2000)
+            {
+                if (host.Queue.PendingCommandCount > 0)
+                {
+                    host.DrainOneCommand();
+                    return;
+                }
+                Thread.Sleep(10);
+            }
+            Assert.True(host.Queue.PendingCommandCount > 0, "command was not enqueued");
+            host.DrainOneCommand();
+        }
+
+        private sealed class RemoteTestClient : IDisposable
+        {
+            public TcpClient Tcp;
+            public SslStream Ssl;
+            public StreamReader Reader;
+            public StreamWriter Writer;
+            public string AuthResponse;
+
+            public static RemoteTestClient Connect(int port, string token, string fingerprint)
+            {
+                var client = new RemoteTestClient();
+                try
+                {
+                    client.Tcp = new TcpClient();
+                    client.Tcp.ReceiveTimeout = 4000;
+                    client.Tcp.SendTimeout = 4000;
+                    client.Tcp.Connect(IPAddress.Loopback, port);
+                    client.Ssl = new SslStream(client.Tcp.GetStream(), false, delegate(
+                        object sender, X509Certificate certificate, X509Chain chain,
+                        SslPolicyErrors errors)
+                    {
+                        string actual = DevConsoleRemote.ComputeFingerprint(
+                            new X509Certificate2(certificate));
+                        return string.Equals(actual, fingerprint, StringComparison.Ordinal);
+                    });
+                    client.Ssl.AuthenticateAsClient("gtabridge", null, SslProtocols.Tls12, false);
+                    client.Writer = new StreamWriter(client.Ssl, new UTF8Encoding(false), 4096, true)
+                    {
+                        AutoFlush = true,
+                        NewLine = "\n"
+                    };
+                    client.Reader = new StreamReader(client.Ssl, new UTF8Encoding(false), false, 4096, true);
+                    client.Writer.WriteLine(DevConsoleProtocol.EncodeAuth(token));
+                    client.AuthResponse = client.Reader.ReadLine();
+                    return client;
+                }
+                catch
+                {
+                    client.Dispose();
+                    throw;
+                }
+            }
+
+            public string ReadLine()
+            {
+                return Reader.ReadLine();
+            }
+
+            public string ReadUntil(string fragment, int timeoutMs)
+            {
+                var watch = Stopwatch.StartNew();
+                while (watch.ElapsedMilliseconds < timeoutMs)
+                {
+                    string line;
+                    try { line = Reader.ReadLine(); }
+                    catch { return null; }
+                    if (line != null && line.Contains(fragment))
+                        return line;
+                    if (line == null)
+                        return null;
+                }
+                return null;
+            }
+
+            public void Dispose()
+            {
+                try { Reader?.Dispose(); } catch { }
+                try { Writer?.Dispose(); } catch { }
+                try { Ssl?.Dispose(); } catch { }
+                try { Tcp?.Close(); } catch { }
+            }
+        }
+
+        [Fact]
+        public void RemoteListenerServesTlsAuthHelloPolicyAndRejectsBadToken()
+        {
+            DevConsoleCommandRegistry.Clear();
+            DevConsoleCommandRegistry.EnsureBuiltins();
+            string pipe = UniquePipe("remote-e2e");
+            var options = NewOptions(pipe);
+            options.CollectState = false;
+            options.EvalEnabled = true;
+            options.Remote = NewRemoteConfig("observe");
+            options.Remote.Port = 0;
+            var host = new DevConsoleHost(options);
+            host.Start();
+            try
+            {
+                Assert.True(host.RemoteEnabled);
+                Assert.True(host.RemotePort > 0);
+                Assert.Equal(64, host.RemoteFingerprint.Length);
+                Assert.Equal(DevConsoleRemotePolicy.Observe, host.RemotePolicy);
+
+                host.OnLog(LogLevel.Info, "t", "RemoteProbe", "remote-ring-line");
+
+                using (var client = RemoteTestClient.Connect(host.RemotePort, RemoteTestToken,
+                    host.RemoteFingerprint))
+                {
+                    Assert.Equal(DevConsoleProtocol.EncodeAuthOk(), client.AuthResponse);
+                    string hello = client.ReadLine();
+                    Assert.Contains("\"type\":\"hello\"", hello);
+                    Assert.Contains("\"transport\":\"tls\"", hello);
+                    Assert.Contains("\"remotePolicy\":\"observe\"", hello);
+                    Assert.DoesNotContain("\"eval\"", hello);
+                    string replay = client.ReadUntil("remote-ring-line", 3000);
+                    Assert.NotNull(replay);
+
+                    client.Writer.WriteLine("{\"type\":\"ping\",\"id\":\"p1\"}");
+                    string pong = client.ReadUntil("\"type\":\"pong\"", 3000);
+                    Assert.NotNull(pong);
+                    Assert.Contains("\"id\":\"p1\"", pong);
+
+                    client.Writer.WriteLine(
+                        "{\"type\":\"command\",\"id\":\"c-ping\",\"name\":\"ping\",\"args\":[]}");
+                    DrainPendingCommand(host);
+                    string readResult = client.ReadUntil("c-ping", 3000);
+                    Assert.NotNull(readResult);
+                    Assert.Contains("\"ok\":true", readResult);
+
+                    client.Writer.WriteLine(
+                        "{\"type\":\"command\",\"id\":\"c-tp\",\"name\":\"tp\",\"args\":[\"1\",\"2\",\"3\"],\"confirmed\":true}");
+                    DrainPendingCommand(host);
+                    string mutResult = client.ReadUntil("c-tp", 3000);
+                    Assert.NotNull(mutResult);
+                    Assert.Contains("\"ok\":false", mutResult);
+                    Assert.Contains("remote policy 'observe' does not allow mutating command 'tp'", mutResult);
+                }
+
+                // Bad token: identical authFail, no hello/log data, connection closed.
+                using (var bad = RemoteTestClient.Connect(host.RemotePort, "wrong-token-1234567890",
+                    host.RemoteFingerprint))
+                {
+                    Assert.Contains("authFail", bad.AuthResponse);
+                    Assert.Equal("{\"type\":\"authFail\",\"error\":\"authentication failed\"}",
+                        bad.AuthResponse);
+                    string afterFail;
+                    try { afterFail = bad.Reader.ReadLine(); }
+                    catch { afterFail = null; }
+                    Assert.Null(afterFail);
+                }
+
+                // Server is still alive and accepts a good connection after the failure.
+                using (var again = RemoteTestClient.Connect(host.RemotePort, RemoteTestToken,
+                    host.RemoteFingerprint))
+                {
+                    Assert.Contains("authOk", again.AuthResponse);
+                    Assert.Contains("\"type\":\"hello\"", again.ReadLine());
+                }
+            }
+            finally
+            {
+                host.Stop();
+                DevConsoleCommandRegistry.Clear();
+                DevConsoleCommandRegistry.EnsureBuiltins();
+            }
+        }
+
+        [Fact]
+        public void RemoteListenerRejectsWhileLocalPipeViewerIsConnected()
+        {
+            DevConsoleCommandRegistry.Clear();
+            DevConsoleCommandRegistry.EnsureBuiltins();
+            string pipe = UniquePipe("remote-slot");
+            var options = NewOptions(pipe);
+            options.CollectState = false;
+            options.Remote = NewRemoteConfig("control");
+            var host = new DevConsoleHost(options);
+            host.Start();
+            try
+            {
+                using (var local = new NamedPipeClientStream(".", pipe, PipeDirection.InOut,
+                    PipeOptions.Asynchronous))
+                {
+                    local.Connect(3000);
+                    using (var pump = NewPump(local))
+                    {
+                        string hello;
+                        Assert.True(pump.TryRead(2000, out hello));
+                        Assert.Contains("\"transport\":\"pipe\"", hello);
+
+                        bool rejected = false;
+                        try
+                        {
+                            using (var remote = RemoteTestClient.Connect(host.RemotePort,
+                                RemoteTestToken, host.RemoteFingerprint))
+                            {
+                                // The host takes the slot check before TLS and closes the socket.
+                                rejected = remote.AuthResponse == null;
+                            }
+                        }
+                        catch
+                        {
+                            rejected = true;
+                        }
+                        Assert.True(rejected, "remote viewer must be rejected while the local pipe holds the slot");
+                    }
+                }
+
+                // Once the local viewer disconnects the remote slot is free again.
+                Thread.Sleep(350);
+                using (var remote = RemoteTestClient.Connect(host.RemotePort, RemoteTestToken,
+                    host.RemoteFingerprint))
+                {
+                    Assert.Contains("authOk", remote.AuthResponse);
+                    string hello = remote.ReadLine();
+                    Assert.Contains("\"transport\":\"tls\"", hello);
+                    Assert.Contains("\"remotePolicy\":\"control\"", hello);
+                }
+            }
+            finally
+            {
+                host.Stop();
                 DevConsoleCommandRegistry.Clear();
                 DevConsoleCommandRegistry.EnsureBuiltins();
             }

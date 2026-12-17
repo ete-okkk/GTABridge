@@ -48,6 +48,10 @@ namespace GTABridge
         public const int DefaultCommandQueueCapacity = 64;
         public const int DefaultResultQueueCapacity = 256;
         public const int DefaultCommandTimeoutMs = 5000;
+        public const int MaxAuthLineLength = 8 * 1024;
+        public const int MaxAuthTokenLength = 512;
+        public const string TransportPipe = "pipe";
+        public const string TransportTls = "tls";
 
         public const string CapabilitiesJson = "[\"log\",\"state\",\"event\",\"metric\",\"command\"]";
         public const string CapabilitiesWithEvalJson =
@@ -199,8 +203,14 @@ namespace GTABridge
 
         public static string EncodeHello(string sessionId, int pid, string sdkVersion,
             string gameVersion, string startedUtc, int stateHz, int ringCapacity,
-            string logDirectory = null, bool evalEnabled = false)
+            string logDirectory = null, bool evalEnabled = false,
+            string transport = TransportPipe, string remotePolicy = null)
         {
+            string effectiveTransport = string.IsNullOrEmpty(transport) ? TransportPipe : transport;
+            bool evalAllowed = evalEnabled &&
+                (!string.Equals(effectiveTransport, TransportTls, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(remotePolicy, "full", StringComparison.OrdinalIgnoreCase));
+
             var sb = new StringBuilder(256);
             sb.Append("{\"type\":\"hello\"");
             AppendProperty(sb, "protocol", Version);
@@ -211,13 +221,101 @@ namespace GTABridge
             AppendProperty(sb, "startedUtc", startedUtc);
             sb.Append(',');
             AppendString(sb, "capabilities");
-            sb.Append(':').Append(evalEnabled ? CapabilitiesWithEvalJson : CapabilitiesJson);
+            sb.Append(':').Append(evalAllowed ? CapabilitiesWithEvalJson : CapabilitiesJson);
             AppendProperty(sb, "stateHz", stateHz);
             AppendProperty(sb, "ringCapacity", ringCapacity);
+            AppendProperty(sb, "transport", effectiveTransport);
+            if (!string.IsNullOrEmpty(remotePolicy))
+                AppendProperty(sb, "remotePolicy", remotePolicy);
             if (!string.IsNullOrEmpty(logDirectory))
                 AppendProperty(sb, "logDir", logDirectory);
             sb.Append('}');
             return sb.ToString();
+        }
+
+        /// <summary>Viewer -> host authentication line, only used on the remote TLS transport.</summary>
+        public static string EncodeAuth(string token)
+        {
+            var sb = new StringBuilder(96);
+            sb.Append("{\"type\":\"auth\",\"protocol\":");
+            sb.Append(Version.ToString(CultureInfo.InvariantCulture));
+            AppendProperty(sb, "token", token ?? string.Empty);
+            sb.Append('}');
+            return sb.ToString();
+        }
+
+        public static string EncodeAuthOk()
+        {
+            return "{\"type\":\"authOk\",\"protocol\":" + Version.ToString(CultureInfo.InvariantCulture) + "}";
+        }
+
+        public static string EncodeAuthFail()
+        {
+            return "{\"type\":\"authFail\",\"error\":\"authentication failed\"}";
+        }
+
+        /// <summary>
+        /// Parses the first line of a remote connection. The caller compares the token in
+        /// constant time; this parser only enforces shape and limits.
+        /// </summary>
+        public static bool TryDecodeAuthLine(string line, out int protocol, out string token,
+            out string error)
+        {
+            protocol = 0;
+            token = null;
+            error = null;
+            if (line == null)
+            {
+                error = "empty auth line";
+                return false;
+            }
+            if (line.Length > MaxAuthLineLength)
+            {
+                error = "auth line exceeds maximum length";
+                return false;
+            }
+            string trimmed = line.Trim();
+            if (trimmed.Length == 0)
+            {
+                error = "empty auth line";
+                return false;
+            }
+            JsonValue root;
+            if (!JsonValue.TryParse(trimmed, out root, out error))
+                return false;
+            if (root == null || root.Kind != JsonKind.Object)
+            {
+                error = "auth message must be a JSON object";
+                return false;
+            }
+            JsonValue type = root["type"];
+            if (type == null || type.Kind != JsonKind.String ||
+                !string.Equals(type.Text, "auth", StringComparison.Ordinal))
+            {
+                error = "expected auth message";
+                return false;
+            }
+            JsonValue protocolValue = root["protocol"];
+            if (protocolValue == null || protocolValue.Kind != JsonKind.Number)
+            {
+                error = "auth message without numeric 'protocol'";
+                return false;
+            }
+            protocol = (int)protocolValue.Number;
+            JsonValue tokenValue = root["token"];
+            if (tokenValue == null || tokenValue.Kind != JsonKind.String ||
+                string.IsNullOrEmpty(tokenValue.Text))
+            {
+                error = "auth message without string 'token'";
+                return false;
+            }
+            if (tokenValue.Text.Length > MaxAuthTokenLength)
+            {
+                error = "auth token is too long";
+                return false;
+            }
+            token = tokenValue.Text;
+            return true;
         }
 
         public static string EncodeLog(long seq, string time, LogLevel level, string source,

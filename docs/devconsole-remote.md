@@ -1,9 +1,10 @@
 # GTABridge DevConsole - remote attach design
 
-Status: **design only, not implemented** (2026-12-17, for DevConsole 0.6.0). This document is
-the design required by the last open Phase 6 backlog item, "Remote/Attach across machines
-(needs authenticated transport design)". Until it is implemented, the host only serves the
-local named pipe and `--list`/`--pid`/`--pipe` remain local-only.
+Status: **implemented in DevConsole 0.6.0 and verified in game (2026-12-17)**. This document
+started as the design for the last Phase 6 backlog item, "Remote/Attach across machines
+(needs authenticated transport design)", and is kept as the contract; §11 records the
+implementation files, tests and in-game evidence. The local named pipe and
+`--list`/`--pid`/`--pipe` remain unchanged.
 
 ## 1. Goal and non-goals
 
@@ -357,7 +358,88 @@ Studio "DevConsole" button keeps launching the viewer locally.
    exports, no unauthenticated remote listener, no remote command bypassing policy or
    confirmation, no protocol break for local 0.5.0 viewers/hosts other than additive fields.
 
-## 11. Alternatives rejected
+## 11. Implementation notes and verification (DevConsole 0.6.0, 2026-12-17)
+
+Implemented as designed, with these concrete choices:
+
+- Host: `GTABridge/Base/DevConsoleRemote.cs` adds `DevConsoleRemotePolicy`,
+  `DevConsoleRemoteConfig`, env parsing (`GTABRIDGE_DEVCONSOLE_LISTEN`,
+  `_TOKEN`/`_TOKEN_FILE`, `_REMOTE`), SHA-256 token hashing with a constant-time comparison,
+  listen address parsing (IPv4, `[IPv6]`, port `0` allowed for tests), `CheckCommandPolicy`,
+  ephemeral RSA-2048 certificate creation with a SHA-256 fingerprint and the `GTABridge.DevConsole.Remote`
+  TCP/TLS accept loop with synchronous TLS/auth timeouts, auth-failure rate limit (5 failures
+  per 60 s pauses accepts for 30 s) and one shared viewer slot with the pipe loop. The
+  certificate is re-imported through PKCS#12 so SChannel owns a self-contained private key
+  independent of the temporary RSA object. `DevConsoleProtocol.cs` adds the auth/authOk/authFail
+  lines, `transport`/`remotePolicy` in `hello` and remote capability filtering.
+  `DevConsoleQueue.cs` tags queued requests with `IsRemote`/`RemotePolicy`; `DevConsoleHost.cs`
+  applies the policy in `DrainOneCommand` before the normal handler; `DevConsoleCommands.cs`
+  redacts the token/token-file values in `env`.
+- Viewer Core: `Client/DevConsoleTransports.cs` (`IDevConsoleTransport`,
+  `PipeDevConsoleTransport`, `TlsConnectionOptions`, `TlsTcpTransport`) performs TCP connect,
+  TLS 1.2/1.3 with SHA-256 certificate pinning and the auth exchange before the NDJSON reader
+  starts (auth/authOk/authFail lines never reach recordings or protocol warnings);
+  `DevConsoleClient` consumes the transport and treats fingerprint mismatch/authFail as fatal
+  (`ConnectionState.AuthFailed`) while connection failures keep reconnecting;
+  `Protocol/RemotePolicy.cs` mirrors the refusal messages; `HelloMessage` parses
+  `transport`/`remotePolicy`.
+- Viewer: `--connect`, `--token` (or `GTABRIDGE_DEVCONSOLE_TOKEN`), `--fingerprint`,
+  `--generate-token`; remote `REMOTE <POLICY>` header badge, Dashboard/Inspector/help policy
+  text, local command refusal for disallowed mutations/`snapshot`/`eval`, remote artifacts skip
+  local crash scanning and refuse local `open`/`Ctrl+O`, selftest runs eval only when the
+  capability is advertised (full + opt-in) and logs `eval=none` otherwise. Version bumped to
+  0.6.0 (Core + viewer + packaging).
+- Tests: **432 SDK tests** green (26 `DevConsoleTests`: 7 new for remote hello/auth golden
+  lines, config/token/policy parsing and fail-closed behaviour, ephemeral certificate and
+  fingerprint, policy matrix and host enforcement, `env` redaction, TLS loopback
+  connect/auth/hello/replay/command + policy rejection + bad-token authFail, and local-pipe/
+  remote slot priority); **24 DevConsole Core tests** green (4 new for remote hello parsing,
+  endpoint/fingerprint/policy validation, and `TlsTcpTransport` pinning/token/authOk/authFail/
+  retryable refused port against a loopback TLS server); 181 Studio tests unchanged; Release
+  builds `-warnaserror` clean for SDK, viewer and Studio; `tools/Generator --check` up to date.
+- In-game evidence (loopback `127.0.0.1`, clean game folder `hooks: 11 | plugins: 0`, token
+  generated for this verification, final 0.6.0 zip):
+  - **observe** (`gtabridge-2026-12-17_104828.log`, listener `127.0.0.1:47123`,
+    `tls-sha256=8a63ef2688d0b31303849cbe1c4f4b5cbd5ac881259b22c2072f99675089f9ce`,
+    `policy=observe`): Python wire probe got `authOk`, `hello` with `transport:"tls"`,
+    `remotePolicy:"observe"`, capabilities without `eval`, `state:Running`; `ping` and
+    `player` succeeded; `tp`, `snapshot` and `eval` were rejected by the host (logged as
+    `remote command rejected (observe) ...`); viewer `--selftest --record` exited 0 with
+    `viewer selftest PASS sections=9 ... mode=live events=14 state=Running panels=0
+    artifacts=0 export=ok ping=ok eval=none`; archive
+    `devconsole-session-0.6.0-observe.ndjson` (76,171 bytes, 61 lines) has
+    `hello.transport=tls`, `remotePolicy=observe`, no `eval` capability, no auth/authOk line
+    and no token.
+  - **control** (`gtabridge-2026-12-17_105434.log`, listener `127.0.0.1:47126`,
+    `tls-sha256=71f65a9d189e25bee853bc11b1e0220c92f86daa40a7ddfefb8a0e76c3f6bb83`,
+    `policy=control`): wire probe confirmed `tp` and `snapshot` executed (teleport/snapshot
+    results, snapshot file written) and `eval` rejected with
+    `remote policy 'control' does not allow 'eval'` (host WARN logged); viewer selftest
+    `PASS ... events=12 state=Running panels=0 artifacts=0 export=ok ping=ok eval=none`
+    (archive `devconsole-session-0.6.0-control.ndjson`, 75,641 bytes). The selftest passed
+    while the game process stayed alive (`alive=14324`).
+  - **full + eval** (`gtabridge-2026-12-17_105738.log`, listener `127.0.0.1:47127`,
+    `tls-sha256=a7e4f258a4a5e36d54fef519756bb7c7ddcc4f89e00517b62a61db171cd5aa5e`,
+    `policy=full`, `GTABRIDGE_DEVCONSOLE_EVAL=1`): opt-in WARN logged; wire probe got
+    `hello` with capability `eval`, `tp`/`snapshot` executed and `eval Player.Local.Health`
+    returned `lines:["= 100"]` (compiled in 763 ms, run 0 ms); wrong token got the identical
+    `{"type":"authFail","error":"authentication failed"}` and closed (host logged
+    `remote auth failed from 127.0.0.1` without the token); viewer `--selftest --record`
+    logged `viewer selftest eval ok lines== 100` and `viewer selftest PASS sections=9 ...
+    events=19 state=Running panels=0 artifacts=0 export=ok ping=ok eval=ok`; archive
+    `devconsole-session-0.6.0-full-eval.ndjson` (76,830 bytes, 67 lines) has `hello`
+    capability `eval`, eval `commandResult` `["= 100"]`, and `env ... TOKEN=<redacted>`;
+    no token appears in logs or archives. Game process stayed alive (`alive=8856`).
+  - Wrong fingerprint is covered by the Core `TlsTcpTransport` test (fatal error before auth,
+    error contains `fingerprint mismatch`). All in-game runs used loopback on one machine;
+    **a two-machine LAN/VPN transfer was not physically exercised** (the same TCP/TLS/auth
+    stack is used, but firewall/LAN routing is untested).
+- Deliverable: `artifacts/GTABridge.DevConsole-0.6.0.zip` (35.9 MB, `FileVersion 0.6.0.0`,
+  SHA-256 `FD7958250A9C9C5E87C0C2544D493C8C29F5265EB67A3AB8785F3D453EED588F`, re-packed with
+  the updated README after the in-game evidence run; the executable/Core code is the same)
+  copied to `Documents\GTABridge-Setup` with 0.5.0 removed.
+
+## 12. Alternatives rejected
 
 - **Plain TCP + token:** token and game data travel in clear; rejected.
 - **Reusing the named pipe over SMB (`\\host\pipe\...`):** not remote-accessible by default,
