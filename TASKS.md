@@ -20,7 +20,9 @@
   (latest `UiKit.dll` in the designer output and deployed to the game), creates `MainForm` through
   Designer `--new-form` when the project has no form, and finds the Designer packed in a sibling
   `GTABridge.Designer-<version>` folder. 171/171 Studio tests and 181/181 Designer tests.
-
+- **DevConsole planned (2026-12-16):** the external interactive terminal development tool
+  (Terminal.Gui, net10.0 x64) is specified below in "GTABridge DevConsole - live external
+  development terminal"; the game side stays net48/x86 with no new package dependencies.
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
   `artifacts/` for the next release).
 - **Phase 11 closed (2026-12-14): 11.1 console, 11.2 camera FOV/aim, 11.3 save-slot title,
@@ -130,9 +132,370 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5). The main implementation tasks are the
+**Next agent:** Phase 11 is closed (11.1-11.5). The external DevConsole is planned in the
+section above (Phase 1 first); the main implementation tasks are the
 wrapper/easy-layer gaps below, in this order; section 5 (P3, publication and maintenance) stays
 open in parallel.
+
+## GTABridge DevConsole - live external development terminal (planned 2026-12-16)
+
+> **Status:** planned, not started. **Priority: P1.** This is the single source of truth for the
+> external DevConsole: a terminal development tool attached to a running GTABridge session, not a
+> passive log tail. Terminal.Gui lives **only in the external process** (net10.0 x64, published
+> self-contained); `GTABridge.dll` stays net48/x86 with **zero new NuGet dependencies** and the
+> existing internal ANSI console remains the fallback. Do not start Phase 2 before Phase 1 is
+> green and verified in game: the game-side host and protocol are the contract every UI module
+> depends on.
+
+### Why this tool exists
+
+Today the allocated console prints the SDK/plugin log line by line and the `logs\gtabridge-*.log`
+file is the only durable record. That is useful for reproduction, but it is not a development tool:
+the modder cannot see live state, inspect an entity, filter one plugin, run a command against the
+running game, or read a structured error without editing code and rebuilding.
+
+The DevConsole turns that console into an interactive development terminal:
+
+- **Observe:** live session, player, world, plugins, metrics and event activity, not only text.
+- **Inspect:** structured event details, ped/car/object/player state, hooks and environment.
+- **Act:** typed commands executed on the game thread with asynchronous results, history and help.
+- **Extend:** plugins publish metrics, events and commands through a small SDK API.
+- **Never interfere:** if the viewer is absent, slow or closed, the game and the file log continue
+  exactly as before; the game thread never waits for the tool.
+
+**Why the UI must be external:** `gta-vc.exe` is a 32-bit net48 process with no `gta-vc.exe.config`
+binding redirects; it already ships `System.Memory 4.5.4`, `System.Collections.Immutable` and
+`System.Buffers`. Spectre.Console latest pulls newer `System.Memory`/new helper assemblies and
+Terminal.Gui 2.x is net10.0-only; loading either in-process risks `FileLoadException`/AV and would
+also need `SourceCompiler` references for hot `.cs` scripts. The external process has its own
+runtime and dependency graph, can use the latest Terminal.Gui, and keeps Roslyn/C# 7.3 hot
+compilation untouched.
+
+### Product shape (what a finished build looks like)
+
+```text
+? Navigation ?????? GTABridge DevConsole 1.6.0 ? RUNNING ? 00:14:32 ? FPS 60 ??
+? ? Dashboard     ?                                                           ?
+? ? Eventos       ?   [ main panel for the selected section ]                ?
+? ? Plugins       ?                                                           ?
+? ? Entidades     ?                                                           ?
+? ? Comandos      ?                                                           ?
+? {} Inspector    ?                                                           ?
+? ? Errores       ?                                                           ?
+???????????????????????????????????????????????????????????????????????????????
+? > spawn admiral 120 200                                                   ?
+? F1 Ayuda  F2 Seguir  F3 Errores  Tab Foco  Ctrl+K Comandos  Q Salir       ?
+?????????????????????????????????????????????????????????????????????????????
+```
+
+Minimum sections and behavior:
+
+- **Dashboard:** game state (`RUNNING/MENU/LOADING/PAUSED/WASTED/BUSTED`), session uptime, FPS/frame
+  time, SDK version/fingerprint/hooks, player summary (health, armour, money, wanted, weapon,
+  vehicle, zone, mission), event counters (`info/warn/error`), events/s sparkline, last error
+  marker, started plugins.
+- **Events:** scrolling feed with severity/time/plugin/message, filters by level/plugin/text,
+  follow/pause, jump to latest error, select an event to inspect full text, structured fields and
+  stack trace; bounded client history (10,000 events) and replay of the server ring at connect.
+- **Plugins:** loaded plugin list with status, event counts, last warn/error, last activity and
+  plugin-published metrics; open a plugin detail (capabilities, commands, custom fields).
+- **Entities/World:** read-only live inspector for peds/cars/objects: handle, model, position,
+  heading, health/flags where safe, frozen/visible; nearest/lookup helpers and selectable detail.
+  Mutating actions are commands, not direct clicks, and require confirmation in the UI.
+- **Commands:** command input with history, autocomplete, `help <cmd>`, argument validation and
+  async result pane. Built-ins: `help`, `plugins`, `plugins info <id>`, `player`, `tp <x> <y> <z>`,
+  `spawn <model> [x y z]`, `inspect player|ped <handle>|car <handle>|object <handle>`,
+  `hooks`, `env`, `log tail [n]`, `snapshot [path]`, `metrics`, `clear`. Plugins can register
+  commands (example API shape, exact names settled in Phase 1/4):
+  `DevConsole.RegisterCommand("mymod", "status", "Show my mod state", args => ...)` and
+  `DevConsole.PublishMetric("mymod/active", 3)`.
+- **Inspector/Debug:** selected entity/event/plugin detail, environment and hook table, export
+  snapshot, copy selected line/field, jump to log file; optional theme/layout persistence in
+  `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json` (Phase 5).
+- **Keyboard/mouse:** `F1` help, `F2` follow toggle, `F3` errors filter, `Tab` focus cycle,
+  `Ctrl+K` command palette/commands, `/` search, `Enter` detail, `Esc` back, `Q` quit; mouse
+  navigation allowed. Works from 80x24; tiny/unknown width must never crash. No key input is ever
+  captured inside the game process.
+
+### Fixed decisions and boundaries
+
+- External executable name: **`GTABridge.DevConsole.exe`**; project tree under
+  `tools/DevConsole/` (`GTABridge.DevConsole`, `GTABridge.DevConsole.Core`, tests). The game-side
+  host lives in `GTABridge/Base/` and is compiled into `GTABridge.dll`.
+- External target: **`net10.0` x64** with Terminal.Gui **2.6.0** (the current stable at
+  2026-12-16). Publish **self-contained win-x64** in the release zip to avoid requiring a runtime
+  on modder machines; keep `RollForward=LatestMajor` in the project for local `dotnet run`.
+  Terminal.Gui is never referenced by `GTABridge.dll` or by a hot plugin source.
+- Transport: **Windows named pipe** (local only, no TCP/UDP/firewall):
+  `\\.\pipe\GTABridge.DevConsole.<pid>`. Protocol version `1`, UTF-8 NDJSON (one JSON object per
+  line, `\n` terminated, max line 1 MiB; reject malformed/oversized lines and close only that
+  client). The game is the pipe server; the viewer is the client. A viewer can reconnect; the game
+  accepts a new client when the previous one disconnects.
+- SDK API stays **C# 7.3 / net48 / x86**, no `Span<T>`/`Memory<T>` hot paths, no new NuGet
+  packages, no reflection/unsafe command execution, and no changes to `SourceCompiler.References()`
+  for the console feature. The public API uses only BCL types and primitives.
+- The game thread never calls pipe/UI methods synchronously. Logging hooks enqueue a lightweight
+  event and return. State snapshots are collected on the game thread (safe SDK reads) at most
+  4 Hz and queued; commands are queued and drained on the game thread at a safe tick point.
+- `Diagnostics` log files remain byte-for-byte plain (no ANSI, no JSON, no extra framing). Existing
+  `ConsolePresentation` behavior/env vars (`GTABRIDGE_CONSOLE_STYLE=plain|color`, `NO_COLOR`,
+  redirected output) and all `ConsolePresentationTests` stay green.
+- New env switches:
+  - `GTABRIDGE_CONSOLE_HOST=internal|external|auto|off` (default `auto`; `auto` launches the
+    configured external exe when present, otherwise uses the internal ANSI console).
+  - `GTABRIDGE_DEVCONSOLE_PATH=<exe>` (explicit path; otherwise
+    `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then next to the plugins folder).
+  - `GTABRIDGE_DEVCONSOLE_STATE=0` disables periodic state snapshots; `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`
+    enables the in-game verification probe/log described below.
+- Install layout: the extracted self-contained host lives in
+  `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` (the loader only scans top-level
+  `*.net.dll`, so this folder is inert until launched). `pack-console.ps1` publishes a
+  `GTABridge.DevConsole-<version>.zip`; add it to the release/Setup deliverables and update
+  `Documents\GTABridge-Setup\README.txt` (new deliverable folder entry, verify `FileVersion` and
+  SHA-256 like Studio/Designer). The external tool has its own version `0.1.0`, independent of the
+  SDK version, and shake-hands protocol `1`.
+- Do **not** use `SourceCompiler` or arbitrary `eval` in Phases 1-4. `eval`/REPL is a separate
+  Phase 6 backlog item requiring explicit safety review and a sandbox/opt-in design.
+- Do **not** put Terminal.Gui or Spectre.Console inside `GTABridge.dll`, do not remove the internal
+  ANSI console, and do not make the game depend on the viewer being open.
+
+### Wire protocol (Phase 1 contract)
+
+All messages are one-line JSON objects with `"type"` and a monotonically increasing `"seq"` when
+applicable. Exact field names are defined in `GTABridge/Base/DevConsoleProtocol.cs` and mirrored by
+`tools/DevConsole/GTABridge.DevConsole.Core/Protocol/` with shared golden JSON tests in both test
+projects.
+
+- `hello`: game -> viewer on connect (`protocol`, `sessionId`, `pid`, `sdkVersion`,
+  `gameVersion`, `startedUtc`, `capabilities`, `stateHz`, `ringCapacity`).
+- `log`: game -> viewer (`seq`, `time`, `level`, `source`, `message`, `fields`/`exception`
+  optional). Mirrors the plain log exactly; viewer formats colors/badges.
+- `event`: game -> viewer (`seq`, `kind`, `source`, `payload`), e.g. `missionStart`, `missionEnd`,
+  `save`, `load`, `wasted`, `busted`, `pluginLoaded`, `pluginError`, `entityDeleted`.
+- `state`: game -> viewer (`seq`, `uptimeMs`, `gameState`, `fps`, `frameMs`, `player`, `world`,
+  `mission`, `plugins`, `pluginsSummary`) at ~4 Hz; null-safe fields when not playing.
+- `metric`: game -> viewer (`scope`, `key`, `value`, `unit`, `tags`, `updatedUtc`), latest value
+  per key, coalesced in the game queue; plugins may publish their own keys.
+- `command`: viewer -> game (`id`, `name`, `args` string array, optional `confirmed` bool).
+- `commandResult`: game -> viewer (`id`, `ok`, `lines` string[], `error`, `durationMs`);
+  one response per command, even on exception. `ping`/`pong` optional for liveness.
+- Unknown message types are ignored with a one-time warning; malformed JSON never crashes either
+  side. `seq` lets the viewer detect gaps after reconnect; client shows a reconnect notice.
+
+Example (one line per message):
+
+```json
+{"type":"hello","protocol":1,"sessionId":"a4e15a6","pid":1234,"sdkVersion":"1.6.0","gameVersion":"VC 1.0 EN","capabilities":["log","state","command"],"stateHz":4,"ringCapacity":512}
+{"type":"log","seq":41,"time":"14:32:10.120","level":"Warn","source":"Demo","message":"Model not loaded","fields":{"model":110}}
+{"type":"state","seq":42,"uptimeMs":872340,"gameState":"Running","fps":60,"player":{"health":100,"money":400,"wanted":2,"weapon":"M4"},"plugins":[{"id":"MiMod","events":128,"errors":0}]}
+{"type":"command","id":"c7","name":"inspect","args":["ped","77"]}
+{"type":"commandResult","id":"c7","ok":true,"lines":["Ped#77 model=110 pos=(...)"],"error":null,"durationMs":8}
+```
+
+### Game-side queues and threading rules
+
+- `ConsoleEventQueue`: bounded ring (default 2,048 entries, configurable) guarded by a short lock;
+  `TryEnqueue` never blocks and returns false when full. Overflow policy: drop `Trace`/`Debug`
+  first, coalesce repeated identical lines, increment dropped counters (`info/warn/error`) and
+  emit a single summary event when space is free. Warn/error are never silently lost in the ring
+  beyond the same bound (the file log is the durable record).
+- Dedicated `ConsolePipeWriter` background thread (`IsBackground=true`, name
+  `GTABridge.DevConsole.Pipe`): connects/accepts on the named pipe, serializes messages, writes with
+  short timeouts (e.g. 100 ms) and never touches game objects. One writer thread owns the pipe.
+- `DevConsoleRuntime`/`ConsoleHost` lifecycle: create in `Main` after `EnsureConsole`; destroy on
+  `ExitGame`/`Shutdown` (join with short timeout, close pipe, restore no state in game). A missing
+  or disappeared viewer leaves the host idle and retrying without log spam (rate-limit warnings).
+- State collector: runs on the game thread at ~4 Hz only while `Game.IsPlaying` (and safely skips
+  when loading/menu/dead); uses existing validated SDK getters (`Player`, `World`, `Mission`,
+  `Entity` wrappers) and never reads raw pointers from the pipe thread. Collection must be O(1)
+  and allocation-bounded; no `World` full sweeps every tick unless explicitly requested by an
+  inspector query.
+- Command queue: viewer `command` -> bounded concurrent queue; a drain hook in the game thread
+  executes at most a small budget per tick (e.g. one command or 2 ms) while `Game.IsPlaying`, then
+  returns `commandResult`. If the game is not playing, commands remain queued until available or
+  time out (viewer shows timeout/error; game is never paused). Every handler is wrapped in
+  `try/catch`; `StudioException`/`GameplayException`/validation errors become `ok:false` lines,
+  never an unhandled exception/AV. Dangerous/mutating commands (`tp`, `spawn`, delete/damage if
+  added) require `confirmed:true` sent only after an explicit UI confirmation; the server also
+  validates arguments, state and pointer guards before executing.
+- Metrics registry: thread-safe by key, bounded (e.g. 512 keys), latest value wins; plugins can
+  publish from any thread without touching the pipe.
+
+### Phases, rationale and acceptance
+
+#### Phase 1 - Game-side host, protocol, queue and fallback (foundation)
+
+**Why first:** every later panel/command depends on a stable, non-blocking, versioned contract.
+It must be proven that adding the host to `GTABridge.dll` changes no startup/runtime behavior and
+does not add dependencies or touch Roslyn.
+
+Deliverables:
+- [ ] `GTABridge/Base/DevConsoleHost.cs`, `DevConsoleProtocol.cs`, `DevConsoleQueue.cs` (names may be
+      refined, keep `DevConsole*` prefix); hook `Diagnostics.Write` to enqueue to the host while
+      still writing the plain file log exactly as today; hook `GameEvents`/`Main.EnsureConsole`.
+- [ ] NDJSON encode/decode with explicit limits, ring buffer, overflow/drop policy, sequence
+      numbers, reconnect, graceful shutdown, optional ring replay on connect.
+- [ ] Env switches (`GTABRIDGE_CONSOLE_HOST`, `GTABRIDGE_DEVCONSOLE_PATH`,
+      `GTABRIDGE_DEVCONSOLE_STATE`, `GTABRIDGE_DEVCONSOLE_AUTOTEST`) and launcher (process started
+      detached, path validation, no shell; log launch failure once and fall back).
+- [ ] Public minimal API stubs for plugins: `DevConsole.PublishMetric`, `DevConsole.RegisterCommand`
+      descriptors (implementation of handlers can be completed in Phase 4; keep API C# 7.3).
+- [ ] Pure unit tests: NDJSON round-trip/golden samples in both the SDK and external Core project;
+      bad/oversized JSON ignored; queue full drop/coalesce policy; no blocking with no reader;
+      writer timeout/disconnect; command queue timeout/exception conversion; state serializer
+      null-safety; C# 7.3/`SourceCompiler` compatibility (no new references).
+- [ ] In-game verification probe (`GTABRIDGE_DEVCONSOLE_AUTOTEST=1`) or temporary plugin: start
+      game, connect a test pipe client, write logs/metrics/state, ensure the game runs without
+      frame hitching/AV, file log unchanged, closing the client leaves the game running; cite
+      `gtabridge-*.log` evidence.
+
+**Acceptance:** `GTABridge.Managed.slnf` build/tests green; no new package references in
+`GTABridge.csproj`; existing `ConsolePresentationTests` and log format tests unchanged; game
+keeps running with viewer absent/closed/slow, and no game-thread wait on pipe. **Do not start
+Phase 2 until this is green.**
+
+#### Phase 2 - External Terminal.Gui shell, launcher and live event feed
+
+**Why:** validates the UX and process boundary early: if the viewer cannot connect/reconnect and
+display a pleasant live feed, deeper panels are wasted. Keep the first UI useful but small.
+
+Deliverables:
+- [ ] `tools/DevConsole/` solution projects: `GTABridge.DevConsole.Core` (net10.0: protocol client,
+      models, ring history, filters, formatting, command parser/validation deterministic and
+      testable without a terminal) and `GTABridge.DevConsole` (net10.0, Terminal.Gui 2.6.0,
+      x64 self-contained publish; no WinForms/WPF).
+- [ ] Terminal.Gui shell: sidebar sections, header session/status line, footer key hints, status
+      line, minimum 80x24 layout, resize/tiny-terminal handling, theme (dark default, readable
+      light option), `Q` quit, `F1` help.
+- [ ] Named-pipe client with reconnect/backoff, `hello` handshake, protocol-version check, initial
+      ring replay, graceful EOF/close, no modal dialogs that can hang the terminal; log to a
+      separate diagnostic file when the viewer itself fails.
+- [ ] Events section: live feed, level/plugin colors/badges, follow/pause, filter by level/plugin/
+      text, select and detail view, clear view only (never clears game log), history cap 10,000.
+- [ ] Launcher integration and env switches: `auto` launches external when available; manual
+      viewer connects to existing game by pid/pipe; single launch per session; close viewer does
+      not stop game. Update Studio/Game tab or README later (Phase 5) if a button is added.
+- [ ] Unit tests for Core filters/history/parser/formatting and pipe framing with in-memory streams;
+      manual smoke in a real terminal + in-game log evidence (`GTABRIDGE_DEVCONSOLE_AUTOTEST=1`).
+
+**Acceptance:** a fresh game session with `GTABRIDGE_CONSOLE_HOST=auto` opens a responsive
+Terminal.Gui window with live logs, colors, filters and replay; closing/reopening viewer works;
+with `mixed`/bad/closed pipe the game continues; `GTABRIDGE_CONSOLE_HOST=internal|off` still works
+and log file is plain; tests green.
+
+#### Phase 3 - Live state, plugins, metrics and read-only inspector
+
+**Why:** this is what makes the tool more than a log viewer: the modder can see what the game and
+plugins are doing without adding temporary `Debug` prints.
+
+Deliverables:
+- [ ] SDK state collector at ~4 Hz on the game thread: session/uptime/FPS/frame time, player
+      summary, vehicle/zone/mission summary, plugin summaries, event counters; all null-safe and
+      guarded when not playing. State payload versioned in protocol.
+- [ ] Plugin metrics/events API and registry; plugin list with event counts/errors/last activity;
+      plugin detail view (metrics, commands, capabilities).
+- [ ] External Dashboard panel (compact, live sparkline for events/s and error counter; ASCII/
+      Unicode fallback), session header, plugin summary, alert strip on new errors.
+- [ ] Entities/World tab (read-only): nearest ped/car/object and by handle lookup using existing
+      `World.TryGet*`/entity queries; detail fields via validated SDK getters on the game thread;
+      refresh on demand (not a full-world sweep every tick); clear "no entity/not playing" states.
+- [ ] Inspector/Debug tab base: selected entity/event/plugin detail, `env`/hooks/session info,
+      copy/export snapshot text, open log folder. No mutation from UI yet.
+- [ ] Unit tests for state/metric serializers, formatters, null safety and entity detail mapping;
+      in-game probe logs for state + metric + inspector output; no frame-time regression beyond
+      bounded snapshot cost (measure and report).
+
+**Acceptance:** dashboard updates smoothly without game hitches; plugin metrics reach the viewer;
+inspecting player/nearest ped/car/object and opening details works while playing; menu/loading/
+dead states show safe placeholders; tests and build `-warnaserror` green.
+
+#### Phase 4 - Interactive commands, plugin command registry and safe actions
+
+**Why:** commands turn observation into a development tool (reproduce a bug, spawn/teleport,
+inspect state, ask a plugin for its status) while keeping the game thread and pointer rules safe.
+
+Deliverables:
+- [ ] Command registry in SDK: name, aliases, summary/help, argument schema (string/int/float/
+      bool/enum/optional), handler runs on game thread, result lines/error, mutation marker;
+      plugin registration API stable and C# 7.3-safe; duplicate/conflict handling.
+- [ ] Built-in commands with validation and tests: `help`, `plugins`, `plugins info <id>`,
+      `player`, `tp <x> <y> <z>`, `spawn <model> [x y z]`, `inspect player|ped|car|object ...`,
+      `hooks`, `env`, `log tail [n]`, `metrics`, `snapshot [path]`, `clear`. Use existing validated
+      wrappers (`Game.SpawnVehicle`, `Player`/`Entity.Teleport`, `World`, etc.) and clear
+      `GameplayException` messages; never touch raw pointers without guards.
+- [ ] External Commands tab: input line, history (persist optional), autocomplete from registered
+      commands/args, `F1`/`help`, result/error pane, running spinner, timeout (e.g. 5 s) and
+      cancellation-safe UI when no game; confirmation dialog for mutation-marked commands;
+      command palette (`Ctrl+K`).
+- [ ] Command audit/rate limits: bounded queue, one command budget per tick, no shell execution,
+      max args/line length, dangerous actions require explicit confirm; unknown/invalid args show
+      usage, never crash.
+- [ ] Tests: registry/validation/completion/help pure tests; fake game-thread executor tests for
+      success/error/timeout/confirmation; in-game probe executes a safe command sequence
+      (e.g. `player`, `inspect`, `spawn`/`tp` if designed) and verifies state/log without AV.
+
+**Acceptance:** commands execute on the game thread and respond asynchronously; UI stays
+responsive while game is busy; `tp`/`spawn` guarded; a plugin can register and run its own
+command; closing viewer mid-command does not leak work or crash; tests and in-game log evidence.
+
+#### Phase 5 - Polish, packaging, documentation and deliverables
+
+**Why:** the tool must be installable without the repo, discoverable, tested and safe to ship; this
+is where it stops being a developer prototype and becomes part of the GTABridge toolset.
+
+Deliverables:
+- [ ] UX polish: consistent colors/theme, empty/error/loading states, keyboard help overlay,
+      resize/min-size polish, Unicode/ASCII glyph fallback, optional layout/theme persistence in
+      `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json`; verify no blocking modal paths.
+- [ ] Packaging: `pack-console.ps1` publishes self-contained win-x64 (no trimming surprises),
+      produces `artifacts\GTABridge.DevConsole-<ver>.zip`, verifies PE/version/runtimeconfig,
+      attaches to release/Setup; update `Documents\GTABridge-Setup` and `README.txt` (version,
+      SHA-256, install path `<game>\GTABridge\DevConsole\`). Do not add it to the game folder
+      automatically unless `Deploy`/docs say how it is installed.
+- [ ] Docs: `docs/devconsole.md` (overview, requirements, launch/env vars, layout, every command,
+      plugin API example, protocol overview, troubleshooting/fallback, verification logs),
+      update `tools/Studio/README.md`/`docs/studio.md` if a Studio "Open DevConsole" button is
+      added, update `AGENTS.md` (status/commands/map), `CHANGELOG.md`, `TASKS.md` and site docs as
+      applicable; bilingual docs follow the repo's i18n flow if published.
+- [ ] CI: build/test projects in their own job (net10 SDK; keep `.slnf` untouched), include
+      `pack-console.ps1` artifact; ensure Studio/Designer jobs remain green.
+- [ ] Final in-game verification with a clean game folder and `auto`/`external`/`internal`/`off`
+      modes; evidence `gtabridge-*.log` lines for launch/connect/state/command/cleanup; no AV,
+      no frame hitch, log file plain; update deliverable copies and report versions/hashes.
+
+**Acceptance:** all tests/builds `-warnaserror` green; zip deployable on a clean machine without
+the repo; docs exact; in-game evidence for each mode; fallback verified; deliverables refreshed.
+
+#### Phase 6 - Optional backlog after the core is closed (do not start early)
+
+- [ ] `eval` REPL / C# snippet execution: only with explicit sandbox/opt-in design, out-of-process
+      Roslyn or existing `SourceCompiler` policy, timeout and clear security warning; not part of
+      the core acceptance.
+- [ ] Record/replay sessions, export HTML/text timeline, richer charts, plugin-contributed panels,
+      command macros/favorites, remote/Attach across processes or multiple game instances,
+      screenshot/crash timeline links.
+- [ ] Studio integration button "Open DevConsole" for the selected/running game if the plain file
+      protocol is enough; keep it optional and fail with a clear install hint when the zip is not
+      installed.
+
+### Verification matrix for an implementing agent
+
+1. **Pure tests (no game/network):** protocol golden JSON + malformed/oversize; queue overflow and
+   coalescing; reconnect/gaps; command registry/help/autocomplete/validation; filters/history;
+   state/formatter null-safety; serialization order; no `Span`/`Memory`; C# 7.3 compatibility.
+2. **Process/pipe test:** fake game pipe server + external Core client; disconnect/reconnect;
+   blocked reader with timeout; bounded queue memory; multiple sequential clients; shutdown.
+3. **In-game (required evidence):** clean game folder (expected `gta-vc.exe` size), plugin list,
+   `GTABRIDGE_DEVCONSOLE_AUTOTEST=1` or temporary test plugin; verify viewer absent and present,
+   auto/internal/external/off, resize/minimize, console QuickEdit/selection, game save/load/menu,
+   command timeout/error, close viewer during streaming; cite `gtabridge-YYYY-MM-DD_HHMMSS.log`
+   lines and note any AV/exception (must be none).
+4. **Regression:** `dotnet build GTABridge.Managed.slnf -c Release -warnaserror`, SDK tests,
+   Studio/Designer tests if touched, `dotnet run --project tools/Generator -- --check`, docs/i18n
+   checks when docs touch published site, and existing console tests unchanged.
+5. **No-go checks:** any new package in `GTABridge.dll`, any Terminal.Gui/Spectre reference in
+   game process, any blocking pipe call on game thread, any command touching game memory off the
+   game thread, any change to plain log format, any arbitrary eval before Phase 6 review.
 
 ## Main tasks - wrapper and easy-layer gaps (investigation 2026-12-14)
 
