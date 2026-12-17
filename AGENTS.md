@@ -1,4 +1,4 @@
-# AGENTS.md — GTABridge
+# AGENTS.md â€” GTABridge
 
 .NET SDK (net48, x86) for building plugins/mods for **GTA Vice City 1.0 EN**: a C# wrapper around
 [plugin-sdk](https://github.com/DK22Pac/plugin-sdk) where every game class has the real layout
@@ -129,7 +129,7 @@ and its methods call the binary's functions.
   and resolved back to `Car#769`). The experimental `CarTurretProbe` plugin (F8 arm/disarm, F9
   report; logs `[CarTurretProbe] shot=...`) lives outside the repo in
   `C:\\Users\\ete\\Documents\\GTABridge\\CarTurretProbe`, is not in the SDK release/NuGet and adds
-  no CarTurret API: only the generic helpers ship. See §5.45-§5.46 of
+  no CarTurret API: only the generic helpers ship. See Â§5.45-Â§5.46 of
   `docs/gameplay-implementacion.md`.
 - **Phase 11 started (2026-12-14): 11.1 console, 11.2 camera and 11.3 save title verified in
   game (SDK 1.5.0, 346 tests at that cut).** `mimenu test 11.1-console: PASS` and
@@ -147,7 +147,7 @@ and its methods call the binary's functions.
   `C_PcSave::SaveSlot` detour that patches the title, zero padding and additive checksum and calls
   `PopulateSlotInfo`), `SetSlotTitle`, `SlotTitle`/`TryGetSlotTitle`, `GetSlotPath` and the pure
   `SaveFileFormat` reader/patcher (0x30-byte UTF-16LE description, 22 chars max, 0..7 slots). See
-  §5.45 of `docs/gameplay-implementacion.md`.
+  Â§5.45 of `docs/gameplay-implementacion.md`.
 - **Phase 10 closed (2026-12-14).** **10.1, common entity model and queries, implemented:**
   `Entity`/`EntityKind` (`Exists`, `Position`, `Model`, `Heading`, `IsOnScreen`, `Delete`,
   `AsPed/AsCar/AsObject`), `World.TryGetPed/Car/Object`, `TryGetEntity`,
@@ -181,7 +181,7 @@ and its methods call the binary's functions.
   `CVehicle.IsLawEnforcementVehicle`; `Car.SetModel` stays out. **10.3 verified in game on
   2026-12-13** (`gtabridge-2026-12-13_235104.log`, `mimenu test 10.3-vehicles: PASS`): the six
   families (`admiral`, `police`, `speeder`, `maverick`, `skimmer`, `pcj600`), occupancy, origin,
-  appearance, law enforcement, colours, 1000→600→1000 health, `height above the road=0.99`, the
+  appearance, law enforcement, colours, 1000â†’600â†’1000 health, `height above the road=0.99`, the
   front-left door opened by the ped entering and closed by `CloseDoors`, the boot opened by
   `PopBoot`, and the wreck after `Explode`. **10.4, objects, implemented:** `MapObject.IsStatic`,
   `HasCollision`, `Damage(float)` and `Break()` through the native `CObject::ObjectDamage`
@@ -236,7 +236,7 @@ and its methods call the binary's functions.
   even when the engine reused the slot and address; `World.Nearest*` no longer allocate a
   closure/delegate; `Fx.Particle` (0..82), `Fx.MovingParticle` (0..21), `Hud.Flash(HudObject)`,
   `Audio.PlayFrontEndSound`, `Mission.LoadAndLaunch` and `Text.LoadMissionText` are guarded with a
-  `GameplayException` and a fix. Docs §5.44, the easy-layer recipe and 8 `QualityTests` (330
+  `GameplayException` and a fix. Docs Â§5.44, the easy-layer recipe and 8 `QualityTests` (330
   tests). `mimenu test 10.8-quality: PASS` (`gtabridge-2026-12-14_103842.log`: kitchen-sink demo,
   8/8 guards and 10,088 B/sweep) and `mimenu test 10.8-staleness-save: PASS`
   (`gtabridge-2026-12-14_105222.log`: ped/car/object/pickup/Entity rejected after a load).
@@ -247,7 +247,7 @@ and its methods call the binary's functions.
   `Ped.Type/Origin/Is*`, `Population` (density, caps, forced type, spawn suppression, persistence),
   `Ped.SetModel` and spawn events; **Phase 10** completes the easy layer with world queries,
   readable state, typed values and the same pattern for cars and objects. Plan in `PLAN.md`
-  §2.9-§2.10, backlog in `TASKS.md`. **9.0-9.2 implemented and verified in game
+  Â§2.9-Â§2.10, backlog in `TASKS.md`. **9.0-9.2 implemented and verified in game
   (2026-12-13, `gtabridge-2026-12-13_115707.log`): `Ped.SetModel` on 10 ambient peds including
   cops, `NUM6` restore, `NUM8` queries all OK and `NUM9` rejecting a vehicle model, without AV.**
   **9.3 implemented** (`Population`: `AddToPopulation` detour for `Spawning`, `ClearAmbient` via
@@ -288,7 +288,7 @@ and its methods call the binary's functions.
   test protects the player, restores the population and leaves male01 loaded (the plugin keeps it),
   and `mimenu`'s start-up now pumps the model with a 15 s cap instead of `Streaming.LoadModel`,
   because a throw there stopped the coroutine (and with it the test queue) for good. The guide's
-  §5.4 opcode table was corrected against `docs/comandos-vc.md`: it carried the San Andreas opcodes
+  Â§5.4 opcode table was corrected against `docs/comandos-vc.md`: it carried the San Andreas opcodes
   (`SET_PED_DENSITY_MULTIPLIER` is `03DE`, `FORCE_RANDOM_PED_TYPE` `03DF`, `CREATE_SWAT_ROPE`
   `0503`, and the same shift in the rest of the table).
   **`mimenu` has a Population tab** (density/caps/forced type, *No pedestrians*, *Zombies*,
@@ -319,7 +319,7 @@ and its methods call the binary's functions.
   without collisions between plugins. 187/187 tests and **verified in game** with
   `VCGlobalVarDemo` (`gtabridge-2026-12-06_225648.log`: `$8584` created and read back with value 3,
   `varSpace=51204`). Release `v1.0.4` **published**; the `.nupkg` files are in `artifacts/` and
-  attached to the release, still to be uploaded to nuget.org. Details in §5.36 of
+  attached to the release, still to be uploaded to nuget.org. Details in Â§5.36 of
   `docs/gameplay-implementacion.md`.
 - **1.0.3 withdrawn from GitHub (2026-12-06).** The release and tag were deleted; its 1.0.3
   packages remain on nuget.org. Fix for the lifecycle when returning to the menu: `ExitGame` is
@@ -329,7 +329,7 @@ and its methods call the binary's functions.
   safety net. `Game.IsShuttingDown` returns to `false` on `InitGame`/`RestartGame` (before, it left
   `Game.Hud.Print`, `Game.SpawnVehicle`, `GameMouse` and `UiMode` inert forever). 162/162 tests and
   **verified in game** (`gtabridge-2026-12-06_202926.log`). **1.0.2 was withdrawn** (release and
-  tag deleted; NuGet only allows unlisting). Details in §5.35 of
+  tag deleted; NuGet only allows unlisting). Details in Â§5.35 of
   `docs/gameplay-implementacion.md`.
 - **Renamed to GTABridge (2026-12-05).** The project is no longer called GTASDK.NET: namespace
   `GTABridge`, assembly `GTABridge.dll`, packages `GTABridge.VC` and `GTABridge.VC.Templates`,
@@ -337,12 +337,12 @@ and its methods call the binary's functions.
   `GTABRIDGE_*` variables. It breaks existing mods (pre-1.0, a deliberate decision). Historical logs
   keep the `gtasdk-` prefix as evidence and the README explains the lineage from
   `EightyVice/GTASDKNET`.
-- Phases 0–8 of the modernization are closed. Phase 8 (modder experience) was **validated in game**:
-  M1, M2.1–M2.5 and M3.1–M3.4 (dev loop, `[Id]` prefix in the log, `Diagnostics.Once`, real shutdown
+- Phases 0â€“8 of the modernization are closed. Phase 8 (modder experience) was **validated in game**:
+  M1, M2.1â€“M2.5 and M3.1â€“M3.4 (dev loop, `[Id]` prefix in the log, `Diagnostics.Once`, real shutdown
   of `IPlugin`, declared keys with conflict warnings, guided smoke with save/load and Busted on a
   `main.scm` without cutscenes; `Game.SpawnVehicle`, `Game.Hud`, `LogOverlay` and the new template
   tested with `VCVehicleSpawner` J/K/L/O).
-- Full VC coverage with respect to plugin-sdk (199 headers, blocks 1–18), verified in game with the
+- Full VC coverage with respect to plugin-sdk (199 headers, blocks 1â€“18), verified in game with the
   smoke and the sample mods.
 - **`GTABridge.Gameplay`** (Sanny-style command and script layer on top of the wrappers): Phase 0
   **validated in game** (opcode bridge, `Model`, `Streaming`, `Ped`, `Car`, `Script`/`Wait`, blip and
@@ -353,10 +353,10 @@ and its methods call the binary's functions.
   6 s and `STREET3`/`LEVEL_BEACH` zone). Batch **B** of `VCGameplayDemo` became **`Verified`** in
   game (demo 0.4.6): `Gang` (9 slots), `Txd`, `Phone` (5 presses with ring and shake synchronized),
   `Garage` (`open=True closed=True`) and `Restart`, without an access violation. The cabin ring turned
-  out to be the 1880 ms phase of `CPhoneInfo::Update` (§5.22), not handle reuse. Demo **0.5.3** adds
+  out to be the 1880 ms phase of `CPhoneInfo::Update` (Â§5.22), not handle reuse. Demo **0.5.3** adds
   the special-vehicle batch with **V** (`Rc`/`Heli`/`Boat`/`Plane`/`Tank`) and was **`Verified`** in
   game on 2026-12-03. In 0.5.2 the helicopter, the `deaddodo` and the tank were already fine; 0.5.3
-  fixed the boat, which spawned under the map because water was detected as "no ground" (§5.26 of
+  fixed the boat, which spawned under the map because water was detected as "no ground" (Â§5.26 of
   `docs/gameplay-implementacion.md`). The Phase 1 catalog (`MapObject`, `Pickup`, `Stats`, `Audio`,
   `Fx`, `Camera`, extended `Hud`) became **Verified** with tour **G** of `VCGameplayDemo` (log and
   visual confirmation). `VCTerritory` was withdrawn as a mod. See
@@ -364,8 +364,8 @@ and its methods call the binary's functions.
 - Performance measured in game: **3176 B/frame** with 6 plugins loaded (gate: < 64 KB/frame).
 - Discarded by decision: real hot-reload (without an isolated AppDomain an assembly cannot be
   reloaded; `dev.ps1` is used instead), closing hooks in `ExitGame` and replacing `EasyHook` (no
-  measured failure). Details in [`PLAN.md`](PLAN.md) §1.1.
-- **Phase 6 — GTABridge Designer closed (2026-12-09):** a 32-bit
+  measured failure). Details in [`PLAN.md`](PLAN.md) Â§1.1.
+- **Phase 6 â€” GTABridge Designer closed (2026-12-09):** a 32-bit
   design host for GTABridge forms, with the `UiKit` toolbox built in, no assembly hiding and a live
   preview of the real form. **D1.0-D1.18 done**: `tools/Designer/`
   (`GTABridge.Designer.Core` net48, `GTABridge.Designer.exe` x86 and DPI-unaware,
@@ -404,7 +404,7 @@ and its methods call the binary's functions.
   not a `UserControl`, so each page is edited in place), six styles (`Segmented`, `Underline`,
   `Pills`, `Folder`, `Boxed`, `Rail`), **`UiInput`**, **`UiStepper`**, **`UiBadge`** and
   **`UiDivider`**, and shape-based variants in every existing control (`Raised`, `Notch`, `Timeline`,
-  `DayNight`, `Traffic`, …). `UiTabControlDesigner : ParentControlDesigner` handles the click on the
+  `DayNight`, `Traffic`, â€¦). `UiTabControlDesigner : ParentControlDesigner` handles the click on the
   strip so the designer switches pages, and the non-selected pages are clipped with `Region` so
   **Save** after walking the tabs writes only `SelectedIndex` (no `Visible`/z-order noise). Verified
   in the designer (`UiKitDemo`: *Ajustes* switched with a click; `UITest`: *Ajustes* switched, the
@@ -415,7 +415,7 @@ and its methods call the binary's functions.
   `TextColor`, `MutedColor`, `AccentColor`, `OnAccentColor`, `TrackColor`, `KnobColor`, `FillColor`,
   `HoverColor`, `PressedColor`, `DisabledColor`, `SelectionColor`, `GlowColor`, `ShadowColor` and
   `HighlightColor`) that follow `UiTheme` until the mod changes one, plus three more styles per
-  control (13 button variants, 10 cards, 9 progress bars, 8 lists/sliders/tabs, …) and
+  control (13 button variants, 10 cards, 9 progress bars, 8 lists/sliders/tabs, â€¦) and
   `AnimationEnabled`/`AnimationDuration`/`AnimationEasing` (the hover, press, toggle, progress and
   per-row hover animations now really tween: the shared animator used to start every channel at the
   destination). The **2026-12-10 follow-up** closed the three rough edges found with
@@ -435,7 +435,7 @@ and its methods call the binary's functions.
   the tab control and to the page, so it was recorded twice and the save failed with
   `Two edits overlap at offset 2769`; each line is removed once now, and the gated test deletes
   `MENUTEST`'s `UiTabControl` and saves a copy. **0.1.3 adds the settings dialog** (`File > Settings...`,
-  `Ctrl+,`): build configuration, design grid (show/snap, 2–64 px, snap lines, smart tags), property
+  `Ctrl+,`): build configuration, design grid (show/snap, 2â€“64 px, snap lines, smart tags), property
   order, confirm-on-close, preview handlers and remembered window layout, persisted in
   `%APPDATA%\GTABridge\Designer\settings.ini` (plain `key=value`, validated on load) and applied to the
   live canvas through `DesignHost.ApplySettings`; `GTABRIDGE_DESIGNER_SETTINGS` points at another
@@ -506,7 +506,7 @@ and its methods call the binary's functions.
   visible page first, so the new control no longer lands in the hidden page (which looked like it
   "went back" to the previous tab). **UiKit 0.9.2** hides the non-selected pages with `Visible`
   instead of `Region`: a clipped page still answered the designer's drag hit test, so a control
-  dragged over the visible page could be reparented into a hidden one (`Console` → `Player`).
+  dragged over the visible page could be reparented into a hidden one (`Console` â†’ `Player`).
   `UiTabPage.Visible` is hidden from the designer snapshot, so walking the tabs still writes only
   `SelectedIndex`. **Designer 0.2.5** skips a property the control hides (`Visible` on
   `UiTabPage`) when the snapshot is taken, which is what keeps that hidden state out of the
@@ -540,8 +540,8 @@ and its methods call the binary's functions.
   two sections stack without the upper one owning the empty space, and the canvas pushes the
   siblings like the game (a folded `Size` is saved with `ExpandedHeight`, and opening the form moves
   nothing). Verified with the gated suite against `UiKitDemo` and with `mimenu` in the designer.
-  Next: §9 (publication and community).
-- **Studio (closed, 2026-12-06):** **Phase 5 — GTABridge Studio**. **P0, P1 and P2 implemented and
+  Next: Â§9 (publication and community).
+- **Studio (closed, 2026-12-06):** **Phase 5 â€” GTABridge Studio**. **P0, P1 and P2 implemented and
   verified**: `tools/Studio/` (Core net8 + WinForms GUI + 160 tests), `pack-studio.ps1`, CI and the
   asset in `release.ps1`. **0.4.0 repacked (2026-12-11):** the zip shipped `GTABridge Studio 0.3.0`
   in the window title (a string hardcoded in `Localization`, never bumped). The title is built from
@@ -589,10 +589,10 @@ and its methods call the binary's functions.
   SDK release). Release **v1.0.2** (2026-12-06) publishes the minimal template and **Studio 0.3.1**;
   its NuGet packages are left in `artifacts\` to upload them. The test mods left the site and the
   public guides; `examples/` is not documented as a sample either.
-- **Phase 4 closed** (closure and modder experience). The **Sanny → GTABridge migration guide** was
+- **Phase 4 closed** (closure and modder experience). The **Sanny â†’ GTABridge migration guide** was
   **published on 2026-12-05** (`docs/web/content/guia-migracion.js`, `/guia-migracion/`; examples
   compiled against the SDK outside the game). The **per-command `Verified` status** and the
-  **per-family smoke** were **closed in game on 2026-12-05** (§6.17 of the log,
+  **per-family smoke** were **closed in game on 2026-12-05** (Â§6.17 of the log,
   `gtasdk-2026-12-05_133726.log`): `spec/verified.json` stores the evidence (**90 commands** with a
   log), `coverage.json` publishes `typed.commands` (`Generated`/`Ported`/`Verified`) and
   `GTABridge.Smoke.CheckFamilies` created/read/modified/deleted the families with an entity inside a
@@ -601,7 +601,7 @@ and its methods call the binary's functions.
   `Game`/`Gameplay`/`MissionScope`, live keys) and the **performance budget** documented (64 KB/frame,
   configurable with `GTABRIDGE_SMOKE_MAX_ALLOC_KB`; reference 3,176 B/frame). **Offline onboarding
   was closed on 2026-12-05**: the template adds `artifacts\` as an extra source only if the folder
-  exists (`Artifacts` parameter, no `nuget.config`), documented in `docs/build.md` §7–§8, quickstart,
+  exists (`Artifacts` parameter, no `nuget.config`), documented in `docs/build.md` Â§7â€“Â§8, quickstart,
   template, tutorial, `README` and the package READMEs; validated with an empty NuGet cache, inside
   and outside the repo, with 0 restore/build errors. **1.0.0 was published on 2026-12-05**
   (`GTABridge.VC` and `GTABridge.VC.Templates` indexed on nuget.org), with the public repo, Pages
@@ -610,7 +610,7 @@ and its methods call the binary's functions.
   `<game>\GTABridge\`); `Main.Init` now registers an `AssemblyResolve` and the fix ships as
   **1.0.1**. Verified without EasyHook at the root: `hooks: 11` and the vehicle is created.
   **Next task:** create the Discord, request the `GTABridge.*` prefix reservation and review the
-  public documentation (§9). The project remains closed to contributions.
+  public documentation (Â§9). The project remains closed to contributions.
   The tutorial now creates the ped at `Player.Local.Position`.
   The **`dotnet new` template + loose `.cs` sample** was **closed in game on 2026-12-05**
   (`gtasdk-2026-12-05_121400.log`, clean sample): the `.cs` is compiled in memory, creates ped + M4 +
@@ -620,11 +620,11 @@ and its methods call the binary's functions.
   demo, `MiMod.json` or `Settings`. Studio 0.3.1 writes that same `Plugin.cs` for *Empty*, so it does
   not depend on the installed version of the template package. The pass uncovered two real bugs,
   already closed: hot source loading did not resolve `GTABridge`, and the game clock moves backwards
-  when loading a save and hung `Wait.Ms` (§5.34 of the log, `GameplayRuntime.MonotonicClock`);
-  `Blip.Remove` also ignored handle `0`. §2.7.1 (typed models) was closed in game on 2026-12-05
+  when loading a save and hung `Wait.Ms` (Â§5.34 of the log, `GameplayRuntime.MonotonicClock`);
+  `Blip.Remove` also ignored handle `0`. Â§2.7.1 (typed models) was closed in game on 2026-12-05
   (`gtasdk-2026-12-05_102635.log`, demo 0.9.5). **Catalog Phases 0 and 1 closed in game**
   (2026-12-03: `gtasdk-2026-12-03_194603.log` on foot and `gtasdk-2026-12-03_195516.log` with a car,
-  demo **0.7.1**): 38 Sanny classes → 36 types, with the 14 demo families exercised without an AV.
+  demo **0.7.1**): 38 Sanny classes â†’ 36 types, with the 14 demo families exercised without an AV.
   Catalog Phase 2 later closed the 5 cutscene classes and left **810/828** commands with a class
   (**637 generated wrappers + 173 `CoveredBy`**) and **18 excluded** with a reason. **Phase 3**
   (`Mouse`/`UiMode`) was **closed in game on 2026-12-04**: core validated on 2026-12-03
@@ -645,61 +645,61 @@ and its methods call the binary's functions.
   `CoveredBy` = **810/828** commands with a class. Keys **E** (extras), **A** (cutscene from
   `cuts.img`) and **W** (`ObjectPath`/`CardDecks`/`Debugger`). After closing it, `VCGameplayDemo` was
   reduced to a **minimal sample** (demo **0.9.0**, **F9** mounts/cleans and **U** exits): the tours
-  from phases 0–3 were removed because **A**/**W**/**S** clashed with player movement and kept old
+  from phases 0â€“3 were removed because **A**/**W**/**S** clashed with player movement and kept old
   tests mapped on every start. 0.9.0 was **verified in game on 2026-12-04**
   (`gtasdk-2026-12-04_115417.log`): clean start, **F9** mounted the ped/car and **U** cleaned up,
   without an AV. Demo **0.9.3** (`gtasdk-2026-12-04_231138.log`, key **F10**) closed the rest of
   Phase 2 in game: preloading of the 4 scene models, `Load`/`Start`/`Clear`, `SetAnim`,
   `AttachToBone`/`Component`/`Vehicle`, heli dust and `Debugger`, without an AV. `AttachToComponent`
   is a curated wrapper that validates the name with `0x407BB0` and throws `GameplayException` with
-  the real component list (the opcode crashes at `0x00406599` if the name does not exist, §5.33).
-  The history is in §6.14 of `docs/gameplay-implementacion.md`. See [`PLAN.md`](PLAN.md) §2.2, §2.3
-  and §2.6. Demo **0.9.5** (key **Y**) also closed the explicit lifecycle of §2.7.2
+  the real component list (the opcode crashes at `0x00406599` if the name does not exist, Â§5.33).
+  The history is in Â§6.14 of `docs/gameplay-implementacion.md`. See [`PLAN.md`](PLAN.md) Â§2.2, Â§2.3
+  and Â§2.6. Demo **0.9.5** (key **Y**) also closed the explicit lifecycle of Â§2.7.2
   (`gtasdk-2026-12-04_232221.log` with **K** and `gtasdk-2026-12-04_233349.log` with **Y**):
   `MissionScope` accepts `CleanupMode.MarkAsNoLongerNeeded` and `Keep` per entity; five passes per
   key gave `delete=False/False/False; mark=True/True/True; keep=True/True/True`, without an AV.
   **K** clashed with `VCVehicleSpawner`; the pass with **Y** no longer shows the conflict warning.
-  Details in §6.15.
+  Details in Â§6.15.
   Open, not blocking: `GameRules.HasSaveGameFinished` (`03D9` returns `True` on a new game) and
   `ObjectPath.Start`/`SetSpeed`/`SetPosition`, which remain `Generated` until there is a route
   recorded by a mission.
-  Details in §6.12 of [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) and in
+  Details in Â§6.12 of [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) and in
   [`PLAN.md`](PLAN.md).
   Mind the zones: `ZoneKey` comes from `info.zon` (only `Zone.At`); the zone opcodes use `NavZoneKey`
   (`navig.zon`, byte-by-byte comparison). A `ZoneKey` in `IS_PLAYER_IN_ZONE` ends in an AV
-  (`0x004DD75A`); it is documented in §5.29 of `docs/gameplay-implementacion.md`.
+  (`0x004DD75A`); it is documented in Â§5.29 of `docs/gameplay-implementacion.md`.
 
 ## Repository map
 
 ```
-GTABridge.sln / GTABridge.Managed.slnf   ← what dotnet builds (without the C++/CLI loader)
-GTABridge/                  ← the SDK: Base/ (Memory, loader, events, diagnostics, Game facade),
+GTABridge.sln / GTABridge.Managed.slnf   â† what dotnet builds (without the C++/CLI loader)
+GTABridge/                  â† the SDK: Base/ (Memory, loader, events, diagnostics, Game facade),
                              ViceCity/ (hand-written wrappers), Generated/ViceCity/ (offsets, generated),
                              III/ and SanAndreas/ (frozen)
-GTABridgeLoader/            ← C++/CLI: DllMain → thread → GTABridge.Main.Init (do not change without a reason)
-GTABridge.Tests/            ← xUnit outside the game (net48, x86)
-GTABridge.Smoke/            ← in-game verification plugin (GTABRIDGE_SMOKE=1 or F7)
-VCVBExample/ IIIExample/ SAExample/                             ← legacy/frozen (outside .slnf; see docs/herramientas.md)
-                             ← the VCTest/VCTrainer/VCVehicleSpawner/VCGameDemo/VCGameplayDemo/
+GTABridgeLoader/            â† C++/CLI: DllMain â†’ thread â†’ GTABridge.Main.Init (do not change without a reason)
+GTABridge.Tests/            â† xUnit outside the game (net48, x86)
+GTABridge.Smoke/            â† in-game verification plugin (GTABRIDGE_SMOKE=1 or F7)
+VCVBExample/ IIIExample/ SAExample/                             â† legacy/frozen (outside .slnf; see docs/herramientas.md)
+                             â† the VCTest/VCTrainer/VCVehicleSpawner/VCGameDemo/VCGameplayDemo/
                                VCGlobalVarDemo test plugins were removed on 2026-12-12
-tools/Generator/          ← generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
-tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
-tools/Studio/             ← GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
-tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
-tools/DevConsole/         ← GTABridge DevConsole 0.6.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval, remote TLS attach)
-packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
-docs/                     ← documentation (see index below); docs/web/ = published static site
-Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target
-dev.ps1                   ← development loop: watch, build, deploy and (re)launch the game
-sync.ps1                  ← checks/synchronizes the worktrees with origin/master
-pack.ps1 / release.ps1    ← packages in artifacts/; tests + zip (loader + GTABridge/) + Studio + Designer
-tools/git-hooks/          ← optional local hooks (pre-commit/post-commit)
-local.props               ← machine paths (gitignored; see local.props.example)
+tools/Generator/          â† generates GTABridge/Generated from tools/Generator/spec (net8, outside .slnf)
+tools/CommandGen/         â† generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
+tools/Studio/             â† GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
+tools/Designer/           â† GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
+tools/DevConsole/         â† GTABridge DevConsole 0.6.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval, remote TLS attach)
+packaging/ templates/     â† GTABridge.VC NuGet packages + dotnet new template
+docs/                     â† documentation (see index below); docs/web/ = published static site
+Directory.Build.props/.targets â† net48/x86/C# 7.3/version and Deploy target
+dev.ps1                   â† development loop: watch, build, deploy and (re)launch the game
+sync.ps1                  â† checks/synchronizes the worktrees with origin/master
+pack.ps1 / release.ps1    â† packages in artifacts/; tests + zip (loader + GTABridge/) + Studio + Designer
+tools/git-hooks/          â† optional local hooks (pre-commit/post-commit)
+local.props               â† machine paths (gitignored; see local.props.example)
 ```
 
-**Startup:** `GTABridgeLoader.dll` (injected as `.asi`) → `Main.Init()` → `PluginsLoader` (loads
-`<folder>\*.net.dll`, `*.cs`, `*.vb`) → `PluginInit()` 1× per base type → each plugin's ctor → tick
-hook → `GameTicking` / `GameEvents` events.
+**Startup:** `GTABridgeLoader.dll` (injected as `.asi`) â†’ `Main.Init()` â†’ `PluginsLoader` (loads
+`<folder>\*.net.dll`, `*.cs`, `*.vb`) â†’ `PluginInit()` 1Ã— per base type â†’ each plugin's ctor â†’ tick
+hook â†’ `GameTicking` / `GameEvents` events.
 
 **Deployment:** `GameFolder` = `GTABRIDGE_GAME_FOLDER` or `local.props`, and points to the **plugins
 folder** (`<game>\GTABridge`), not the game root. `Build` does not touch the game; `Deploy` copies.
@@ -758,7 +758,7 @@ in the answer.
 
 `UiKit` lives outside this repo (`C:\Users\ete\Documents\GTABridge\UiKit`), but neither the designer
 nor the game reads it from there: the designer loads the **project output**
-(`…\bin\<config>\UiKit.dll`, shadow-copied when the form opens) and the game loads
+(`â€¦\bin\<config>\UiKit.dll`, shadow-copied when the form opens) and the game loads
 `<game>\GTABridge\UiKit.dll`. A freshly built `UiKit.dll` that stays in `UiKit\bin\` is invisible to
 both, and the symptom is a fix that "does not work" in the preview or in the game.
 
@@ -770,7 +770,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\ete\Documents\GTABr
 ```
 
 It builds the kit, copies `UiKit.dll` (plus `.pdb`/`.xml`) to every project output that already has a
-copy under `…\bin\<config>\` (`mimenu`, `UiKitDemo`, …) and to the game folder
+copy under `â€¦\bin\<config>\` (`mimenu`, `UiKitDemo`, â€¦) and to the game folder
 (`GTABRIDGE_GAME_FOLDER`, the known path or `-GameFolder`), and prints the `ProductVersion`, the size
 and the SHA-256 of every copy; it fails if they differ. `-Configuration Release` does the same for a
 Release output, `-Check` only verifies, and `-SkipGame`/`-NoBuild` narrow it down. Then reopen the
@@ -791,9 +791,9 @@ in the answer (like the other deliverables).
    histories. Every work branch must follow `origin/master` (or its own remote branch if a PR is
    ever opened).
 2. **When starting a session or task:** `git fetch --prune` and compare `HEAD` with `origin/master`.
-   - `0 N` → fast-forward (`git merge --ff-only origin/master`) before reading documents or editing.
-   - `N 0` → there are unpushed commits: `git push` immediately.
-   - `N M` → diverged: `git fetch`, rebase onto `origin/master`; never a merge with a commit on
+   - `0 N` â†’ fast-forward (`git merge --ff-only origin/master`) before reading documents or editing.
+   - `N 0` â†’ there are unpushed commits: `git push` immediately.
+   - `N M` â†’ diverged: `git fetch`, rebase onto `origin/master`; never a merge with a commit on
      `master`.
    - If you cannot synchronize (no network, local changes), **do not claim the repo state is
      current**; say which commit you are on.
@@ -824,19 +824,19 @@ in the answer (like the other deliverables).
 
 1. **Never call the address you just hooked** inside the handler: infinite recursion. Use the
    `Memory.HookEx` trampoline.
-2. `PluginInit()` runs **1× per base type**, not per plugin (otherwise duplicated hooks and N×
+2. `PluginInit()` runs **1Ã— per base type**, not per plugin (otherwise duplicated hooks and NÃ—
    events).
 3. **No `Span<T>`/`Memory<T>`** on critical paths: without binding redirects, `Unsafe` blows up
    startup.
 4. Hooks are live objects: keep the `LocalHook` in a static field (EasyHook uninstalls it from its
    finalizer).
-5. Hardcoded addresses = **VC 1.0 EN**. Another build → crash.
+5. Hardcoded addresses = **VC 1.0 EN**. Another build â†’ crash.
 6. `Scripting` and `Command.Call` run **on the game thread** (`GameTicking`), never on their own
    threads; static buffers with a lock.
 7. Supported script arguments: `int, uint, short, ushort, byte, sbyte, bool, float, double, Enum`;
    anything else throws `NotSupportedException`. Script strings are `ScriptString` (8 bytes: 7
    characters + terminator) and must be wrapped explicitly; a raw `string` fails in game (it
-   happened to `Txd` and `Zone`, see §5.19 of `docs/gameplay-implementacion.md`).
+   happened to `Txd` and `Zone`, see Â§5.19 of `docs/gameplay-implementacion.md`).
 8. `SourceCompiler` compiles `.cs` sources with **out-of-process Roslyn** (modern C#); without a
    toolchain it falls back to C# 5 and warns. Roslyn is **never** loaded inside the game. VB still
    uses `VBCodeProvider`.
@@ -845,10 +845,10 @@ in the answer (like the other deliverables).
     buffer (`IntPtr`), never a `string`: the marshaler frees it on return and it dangles.
     `CMessages` already does it with its ring of buffers.
 11. Create entities with the **correct class** for the model: use `CVehicle.Create` (dispatches by
-    `eVehicleType`), do not imitate `CREATE_CAR` (it sends `plane` models to `CAutomobile` → AV).
+    `eVehicleType`), do not imitate `CREATE_CAR` (it sends `plane` models to `CAutomobile` â†’ AV).
     Whether a vehicle flies is decided by `tHandlingData::uFlags`, not by the `.ide` type.
 12. **A phase is closed IN GAME**, not only with the smoke: exercise the new path end-to-end and,
-    when there is a class hierarchy, one instance of **each** subtype. "It compiles" ≠ "it works".
+    when there is a class hierarchy, one instance of **each** subtype. "It compiles" â‰  "it works".
     Every pending in-game check also lives in `mimenu`'s **Tests** tab: one button runs the queue
     (10 s between tests, HUD instructions and countdown), and a passed test is recorded in
     `%APPDATA%\GTABridge\mimenu-tests.txt` so it disappears from the queue (delete that file to
@@ -874,7 +874,7 @@ in the answer (like the other deliverables).
 | Detailed map, startup flow, build, deployment, diagnostics, conventions and phase status | [`docs/arquitectura.md`](docs/arquitectura.md) |
 | Class-by-class coverage with offsets, sizes and addresses (ground truth) | [`docs/cobertura-vc.md`](docs/cobertura-vc.md) |
 | The 14 full rules and the confirmed traps | [`docs/gotchas.md`](docs/gotchas.md) |
-| Verification method against `gta-vc.exe` (plugin-sdk → binary → game) | [`docs/verificacion.md`](docs/verificacion.md) |
+| Verification method against `gta-vc.exe` (plugin-sdk â†’ binary â†’ game) | [`docs/verificacion.md`](docs/verificacion.md) |
 | Compatibility (builds, Windows, ASI, Windowed Mode, .NET) | [`docs/compatibilidad.md`](docs/compatibilidad.md) |
 | Installing the SDK and building (including the C++/CLI loader) | [`docs/build.md`](docs/build.md), [`docs/instalacion.md`](docs/instalacion.md) |
 | `Game` facade for new mods | [`docs/fachada-game.md`](docs/fachada-game.md) |
@@ -882,7 +882,7 @@ in the answer (like the other deliverables).
 | Git, branches and worktrees: synchronization, push and hooks | [`docs/git-worktrees.md`](docs/git-worktrees.md) |
 | Command and script layer (`GTABridge.Gameplay`): log, challenges, blueprints and validation | [`docs/gameplay-implementacion.md`](docs/gameplay-implementacion.md) |
 | English translation: status, flow, API and decisions | [`docs/i18n.md`](docs/i18n.md) |
-| Project plan: what is done and what is next (phases 1–5 and closure criteria) | [`PLAN.md`](PLAN.md) |
+| Project plan: what is done and what is next (phases 1â€“5 and closure criteria) | [`PLAN.md`](PLAN.md) |
 | GTABridge Studio: plan, architecture, flows and closure criteria | [`docs/studio.md`](docs/studio.md) |
 | GTABridge DevConsole: external development terminal, host contract, eval and UI | [`docs/devconsole.md`](docs/devconsole.md) |
 | GTABridge DevConsole remote attach: authenticated TLS design and 0.6.x implementation | [`docs/devconsole-remote.md`](docs/devconsole-remote.md) |
